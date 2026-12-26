@@ -5,17 +5,59 @@
 //
 // No pisa lo publicado si una lista no se pudo leer o vino corta (sale con 1): una lista cortada haría
 // decir a la página que residenciales habilitados dejaron de estarlo.
+//
+// Además pone al día lo que se sabe de cada uno fuera de las listas (`residencialprofiles`,
+// classes/residenciales/profiles.ts): ficha de Google Maps, punto en el mapa y sitio web. Se guarda por
+// ficha apenas llega, así una corrida cortada no vuelve a pagar nada, y si falla se publican igual las
+// listas con lo que ya se sabía.
 // `--dry-run` lee y muestra sin escribir; `--json=<archivo>` guarda además el documento.
 import "./sentry_job";
 import "dotenv/config";
 
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { uyDay } from "./classes/armadores/build";
+import { ResidencialProfileModel } from "./classes/models/ResidencialProfile";
+import { geocodeBranch } from "./classes/bcuregistry/geocode";
 import { ResidencialesSnapshotModel } from "./classes/models/ResidencialesSnapshot";
-import { barrioOf, lookUpBarrios } from "./classes/residenciales/barrio";
-import { STATUS_ORDER, buildEntries, listsAreThin } from "./classes/residenciales/build";
+import { barrioOf, geocoderWorks, lookUpBarrios } from "./classes/residenciales/barrio";
+import { STATUS_ORDER, buildEntries, keepIds, listsAreThin } from "./classes/residenciales/build";
+import { placesGateway } from "./classes/residenciales/places";
+import { GEOCODER, publishEntries, refreshProfiles, republishEntries } from "./classes/residenciales/profiles";
 import { OPEN_DATA_MONTH, readOfficialLists } from "./classes/residenciales/sources";
-import { RESIDENCIALES_KEY, type ResidencialesSnapshot } from "./classes/residenciales/types";
+import { RESIDENCIALES_KEY, type ResidencialEntry, type ResidencialesSnapshot, type ResidencialProfile } from "./classes/residenciales/types";
+import { surveySite } from "./classes/residenciales/website";
+
+const GOOGLE_BASE = process.env.ARMADORES_GMAPS_URL || process.env.STORES_GMAPS_URL || "http://127.0.0.1:2221";
+/** La primera corrida pide unas 370 fichas; después, las que vencen. El tope es por si algo las vence a todas. */
+const GOOGLE_PER_RUN = 500;
+const SITES_MINUTES = 25;
+
+const storedProfiles = async (): Promise<ResidencialProfile[]> =>
+  appDbConfigured() ? ResidencialProfileModel.find().select({ _id: 0 }).lean<ResidencialProfile[]>().exec() : [];
+
+/** Con `--dry-run` no se guarda nada y tampoco se pregunta: Google cobra cada pedido (`--refresh` lo pide igual). */
+async function profilesOf(entries: ResidencialEntry[], day: string, dryRun: boolean): Promise<{ profiles: Map<string, ResidencialProfile>; down: string[] }> {
+  const stored = await storedProfiles();
+  if (dryRun && !process.argv.includes("--refresh")) return { profiles: new Map(stored.map(profile => [profile.homeId, profile])), down: [] };
+  const { profiles, done, down } = await refreshProfiles(
+    entries, stored, day,
+    {
+      google: placesGateway(GOOGLE_BASE),
+      locate: async ({ address, area, locality, department }) => {
+        const { point } = await geocodeBranch(address!, department === "Montevideo" ? department : (area ?? locality ?? department), department);
+        return point && { lat: point.latitude, lng: point.longitude };
+      },
+      locateWorks: geocoderWorks,
+      survey: website => surveySite(website, day),
+      save: async profile => {
+        if (!dryRun) await ResidencialProfileModel.updateOne({ homeId: profile.homeId }, { $set: profile }, { upsert: true });
+      },
+    },
+    { google: GOOGLE_PER_RUN, sitesUntil: Date.now() + SITES_MINUTES * 60_000 }
+  );
+  console.log(`[residenciales] hoy: ${done.google} fichas de Google, ${done.points} direcciones ubicadas, ${done.sites} sitios web leídos`);
+  return { profiles, down };
+}
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
@@ -27,6 +69,7 @@ async function main(): Promise<void> {
     ? await appConnection().asPromise().then(() => ResidencialesSnapshotModel.findOne({ key: RESIDENCIALES_KEY }).lean<ResidencialesSnapshot>().exec())
     : null;
 
+  let failed = false;
   const now = new Date();
   const day = uyDay(now);
   const lists = await readOfficialLists();
@@ -41,11 +84,28 @@ async function main(): Promise<void> {
   }
 
   const inMontevideo = buildEntries(lists, []).filter(entry => entry.department === "Montevideo" && entry.address);
-  const { barrios, asked } = await lookUpBarrios(inMontevideo.map(entry => entry.address!), previous?.barrios ?? [], day, barrioOf());
-  const entries = buildEntries(lists, barrios);
+  const { barrios, asked, answered } = await lookUpBarrios(inMontevideo.map(entry => entry.address!), previous?.barrios ?? [], day, barrioOf());
+  const listed = keepIds(buildEntries(lists, barrios), previous?.entries ?? []);
+  // Lo que se averigua de cada uno es un agregado: si falla, las listas oficiales se publican igual.
+  const looked = await profilesOf(listed, day, dryRun).catch(error => {
+    console.error("[residenciales] no se pudieron poner al día los perfiles:", error instanceof Error ? error.message : error);
+    failed = true;
+    return null;
+  });
+  for (const service of new Set([...(looked?.down ?? []), ...(answered ? [] : [GEOCODER])])) {
+    console.error(`[residenciales] ${service} no contesta: queda lo anterior, con su fecha.`);
+    failed = true;
+  }
+  const entries = looked ? publishEntries(listed, looked.profiles, previous?.entries ?? []) : republishEntries(listed, previous?.entries ?? []);
   const count = (status: string): number => entries.filter(entry => entry.status === status).length;
   console.log(`[residenciales] ${entries.length} fichas: ${STATUS_ORDER.map(status => `${status} ${count(status)}`).join(", ")}`);
   console.log(`[residenciales] barrio en ${barrios.filter(lookup => lookup.barrio).length} de ${barrios.length} direcciones de Montevideo (${asked} preguntadas hoy)`);
+
+  const having = (what: "google" | "lat" | "website"): number => entries.filter(entry => entry[what] !== null).length;
+  console.log(
+    `[residenciales] en Google ${having("google")}, con punto ${having("lat")}, con sitio web ${having("website")}, ` +
+      `con fotos ${entries.filter(entry => entry.photos.length).length}`
+  );
 
   const snapshot: ResidencialesSnapshot = {
     key: RESIDENCIALES_KEY,
@@ -62,7 +122,7 @@ async function main(): Promise<void> {
   }
   await ResidencialesSnapshotModel.updateOne({ key: RESIDENCIALES_KEY }, { $set: snapshot }, { upsert: true });
   console.log(`[residenciales] guardado ${snapshot.generatedAt}`);
-  process.exit(0);
+  process.exit(failed ? 1 : 0);
 }
 
 main().catch(error => {

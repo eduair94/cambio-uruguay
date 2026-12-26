@@ -421,7 +421,7 @@ for (const width of [390, 1100])
     await expect(card).toBeVisible()
     const photo = (await card.locator('.property-card__photo').boundingBox())!
     const main = (await card.locator('.property-card__main').boundingBox())!
-    const frame = (await page.locator('.sale-map__frame').boundingBox())!
+    const frame = (await page.locator('.map-frame').boundingBox())!
     const box = (await panel.boundingBox())!
     if (width < 960) {
       expect(photo.x + photo.width).toBeLessThanOrEqual(main.x)

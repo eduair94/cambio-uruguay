@@ -123,10 +123,16 @@ export const RESIDENCIALES_FAQ: FaqItem[] = [
       'Desde los 65 años. Alguien menor puede entrar con autorización expresa del Ministerio de Salud Pública, si su situación lo justifica.',
   },
   {
+    id: 'fotos-y-opiniones',
+    question: '¿De dónde salen las fotos, los servicios y las opiniones?',
+    answer:
+      'Las fotos y los servicios son del sitio web del residencial, y sólo los tienen los que publican uno. El puntaje y las opiniones son de Google Maps, escritas por sus usuarios. No comprobamos ninguna de las dos cosas: sirven para saber a quién llamar, no para elegir sin visitarlo.',
+  },
+  {
     id: 'corregir',
     question: '¿Es tu residencial y hay un dato mal?',
     answer:
-      'Los datos son los que publican los ministerios, así que conviene corregirlos también ahí. Escribinos desde la página de contacto y lo arreglamos o lo sacamos. Nadie paga por aparecer.',
+      'El estado y la dirección son los que publican los ministerios, así que conviene corregirlos también ahí. Escribinos desde la página de contacto y lo arreglamos, sacamos las fotos o sacamos la ficha. Nadie paga por aparecer.',
     link: { label: 'Ir a contacto.', to: '/contacto' },
   },
 ]

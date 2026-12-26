@@ -30,7 +30,7 @@ export interface LicensedEdition {
 }
 
 export interface ResidencialEntry {
-  /** Estable mientras no cambien el nombre ni la dirección: identidad de la tarjeta. */
+  /** Identidad de la ficha: sale del nombre y la dirección, y se conserva cuando una lista los escribe distinto (`keepIds`). */
   id: string;
   name: string;
   status: ResidencialStatus;
@@ -52,6 +52,74 @@ export interface ResidencialEntry {
   lastLicensed: string | null;
 }
 
+/** Un servicio que el sitio web del residencial nombra, con la frase que lo dice. */
+export interface SiteService {
+  /** Clave de `SITE_SERVICES` (website.ts); el nombre visible está en app/utils/residenciales.ts. */
+  key: string;
+  quote: string;
+}
+/** La última lectura buena del sitio web propio (website.ts). */
+export interface SiteSurvey {
+  url: string;
+  /** Día en que se leyó. */
+  readAt: string;
+  /** Fotos que publica el sitio, sin revisar: incluyen retratos y bancos de imágenes. No se muestran tal cual. */
+  photos: string[];
+  services: SiteService[];
+  instagram: string | null;
+  facebook: string | null;
+}
+
+/** Lo que se guarda de la ficha de Google Maps. Las opiniones y las fotos no: se piden en vivo. */
+export interface GoogleFacts {
+  placeId: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  phone: string | null;
+  website: string | null;
+  rating: number | null;
+  count: number;
+  /** Google lo da por cerrado definitivamente. */
+  closed: boolean;
+}
+
+/**
+ * Lo que se averiguó de UN residencial fuera de las listas oficiales (`residencialprofiles`). Se guarda
+ * apenas llega, así una corrida cortada no vuelve a pagar nada, y cada parte lleva la fecha de su lectura.
+ */
+export interface ResidencialProfile {
+  /** El `id` de la ficha. */
+  homeId: string;
+  google: GoogleFacts | null;
+  /** Día en que se buscó o releyó su ficha de Google; null si nunca. */
+  googleDay: string | null;
+  /** El punto de su dirección, sólo cuando no hay ficha de Google. */
+  point: { lat: number; lng: number } | null;
+  pointDay: string | null;
+  site: SiteSurvey | null;
+  /** Día del último intento de leer su sitio, haya andado o no. */
+  siteDay: string | null;
+}
+
+/** Una ficha del directorio: la entrada de las listas más lo averiguado, sin los textos largos. */
+export interface PublishedEntry extends ResidencialEntry {
+  /** La dirección de su página; no cambia una vez dada. */
+  slug: string;
+  lat: number | null;
+  lng: number | null;
+  /** Puntaje en Google Maps, con el día en que se leyó. */
+  google: { placeId: string; rating: number | null; count: number; closed: boolean; day: string } | null;
+  website: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  /** Fotos de la casa que publica su sitio web, enlazadas; sólo las revisadas (reviewed.json). */
+  photos: string[];
+  /** Claves de los servicios que nombra su sitio web. */
+  services: string[];
+}
+
 export interface BarrioLookup {
   address: string;
   barrio: string | null;
@@ -66,7 +134,7 @@ export interface ResidencialesSnapshot {
   readAt: string;
   /** Las fechas que declara cada lista, no las de nuestra lectura. */
   editions: { licensed: string; licensedUrl: string; social: string; registry: string };
-  entries: ResidencialEntry[];
+  entries: PublishedEntry[];
   /** Direcciones de Montevideo ya preguntadas al geocodificador y el barrio que dieron. No sale en la API. */
   barrios: BarrioLookup[];
 }

@@ -3,21 +3,34 @@
 import { describe, expect, it } from 'vitest'
 import { pageTitle } from '../../utils/pageSeo'
 import {
+  RESIDENCIAL_FEATURE_KEYS,
+  RESIDENCIAL_SERVICES,
   RESIDENCIAL_ZONES,
   RESIDENCIALES_PATH,
   RESIDENCIALES_PER_PAGE,
   type ResidencialEntry,
   type ResidencialesDocument,
+  residencialBusinessNode,
+  residencialDescription,
+  residencialEntry,
+  residencialFicha,
   residencialGroupRows,
+  residencialIndexable,
+  residencialListings,
   residencialMapsUrl,
   residencialMonth,
+  residencialPath,
   residencialPhone,
   residencialPlace,
+  residencialTitle,
   residencialZone,
   residencialZoneTitle,
   residencialesChips,
+  residencialesDepartment,
   residencialesFilterKeys,
   residencialesList,
+  residencialesMap,
+  residencialesNear,
   residencialesNormalizeQuery,
   residencialesQueryParams,
   residencialesQueryWithout,
@@ -27,9 +40,11 @@ import {
   RESIDENCIALES_FAQ,
   RESIDENCIALES_SOURCES,
 } from '../../utils/residencialesContent'
+import { normalizeSharePath } from '../../utils/sharedLinks'
+import { SITE_SERVICES } from '../../../classes/residenciales/services'
 
 function entry(name: string, patch: Partial<ResidencialEntry> = {}): ResidencialEntry {
-  return {
+  return residencialEntry({
     id: name,
     name,
     status: 'habilitado',
@@ -43,7 +58,7 @@ function entry(name: string, patch: Partial<ResidencialEntry> = {}): Residencial
     socialCertificate: true,
     lastLicensed: null,
     ...patch,
-  }
+  })
 }
 const COSTA = { department: 'Canelones', locality: 'Ciudad de la Costa', area: 'Solymar' }
 const entries = [
@@ -151,8 +166,8 @@ describe('las zonas', () => {
     expect(names({}, 'ciudad-de-la-costa')).toEqual(['Los Pinos'])
     // El departamento ya está puesto: en la URL no cambia nada.
     expect(names({ departamento: 'salto' }, 'montevideo')).toHaveLength(4)
-    expect(residencialesFilterKeys(zone('montevideo'))).toEqual(['lugar', 'estado'])
-    expect(residencialesFilterKeys(zone('pocitos'))).toEqual(['estado'])
+    expect(residencialesFilterKeys(zone('montevideo'))).toEqual(['lugar', 'estado', 'tiene'])
+    expect(residencialesFilterKeys(zone('pocitos'))).toEqual(['estado', 'tiene'])
   })
 
   it('el resumen cuenta toda la zona aunque haya filtros puestos', () => {
@@ -217,4 +232,158 @@ describe('cómo se escribe cada dato', () => {
     for (const source of RESIDENCIALES_SOURCES) expect(source.url).toMatch(/^https:\/\//)
     expect(new Set(RESIDENCIALES_FAQ.map(item => item.id)).size).toBe(RESIDENCIALES_FAQ.length)
   })
+})
+
+// Tres casas con lo que se averiguó de cada una: puntaje, punto en el mapa, sitio web y servicios.
+const google = (rating: number | null, count: number, closed = false) => ({
+  placeId: `place-${count}`,
+  rating,
+  count,
+  closed,
+  day: '2026-12-26',
+})
+const rich = {
+  ...doc,
+  entries: [
+    entry('Una opinión', {
+      slug: 'una-opinion',
+      lat: -34.9,
+      lng: -56.15,
+      google: google(5, 1),
+      website: 'https://www.red.com.uy/pocitos',
+      photos: ['https://www.red.com.uy/1.jpg', 'https://www.red.com.uy/2.jpg'],
+      services: ['jardin', 'enfermeria'],
+    }),
+    entry('Muy opinado', {
+      slug: 'muy-opinado',
+      lat: -34.91,
+      lng: -56.15,
+      google: google(4.8, 60),
+      website: 'https://red.com.uy',
+      services: ['enfermeria'],
+    }),
+    entry('Cerró', {
+      slug: 'cerro',
+      lat: -34.901,
+      lng: -56.15,
+      google: google(4, 9, true),
+      status: 'registro',
+    }),
+    entry('Sin punto', { slug: 'sin-punto', status: 'registro', registeredIn: 2019 }),
+  ],
+} satisfies ResidencialesDocument
+const richSearch = (raw: Record<string, unknown>) =>
+  residencialesList(rich, null, residencialesNormalizeQuery(null, raw))
+
+describe('lo averiguado de cada casa', () => {
+  it('«Que tenga» pide todo a la vez y cuenta lo que queda si se suma otra cosa', () => {
+    expect(richSearch({ tiene: 'enfermeria' }).matched).toBe(2)
+    const { items, facets } = richSearch({ tiene: 'enfermeria,jardin' })
+    expect(items.map(item => item.name)).toEqual(['Una opinión'])
+    expect(facets.tiene.map(option => [option.value, option.count])).toEqual([
+      ['fotos', 1],
+      ['web', 1],
+      ['opiniones', 1],
+      ['enfermeria', 1],
+      ['jardin', 1],
+    ])
+    const query = residencialesNormalizeQuery(null, { tiene: 'enfermeria,jardin,inventado' })
+    expect(residencialesChips(query, facets)[0]!.label).toBe(
+      'Enfermería + Jardín o espacio al aire libre'
+    )
+  })
+
+  it('un 5 con una sola opinión no le gana a un 4,8 con sesenta', () => {
+    expect(richSearch({ orden: 'google' }).items.map(item => item.name)).toEqual([
+      'Muy opinado',
+      'Una opinión',
+      'Cerró',
+      'Sin punto',
+    ])
+  })
+
+  it('la lista lleva una sola foto por casa y la ficha todas', () => {
+    expect(richSearch({ tiene: 'fotos' }).items[0]!.photos).toHaveLength(1)
+    expect(residencialFicha(rich, 'una-opinion', null)!.entry.photos).toHaveLength(2)
+  })
+
+  it('el mapa trae los que tienen punto y dice cuántos quedaron afuera', () => {
+    const query = residencialesNormalizeQuery(null, { vista: 'mapa', pagina: '3' })
+    const { items, total } = residencialesMap(rich, null, query)
+    expect([items.length, total]).toEqual([3, 4])
+    expect(residencialesQueryParams(query)).toEqual({ vista: 'mapa', pagina: '3' })
+    const where = (raw: Record<string, unknown>, slug?: string) =>
+      residencialesDepartment(
+        slug ? zone(slug) : null,
+        residencialesNormalizeQuery(slug ? zone(slug) : null, raw)
+      )
+    expect(where({ departamento: 'salto' })).toBe('Salto')
+    expect(where({ departamento: 'salto,rivera' })).toBeNull()
+    expect(where({}, 'canelones')).toBe('Canelones')
+  })
+
+  it('los más cercanos van por distancia, sin los cerrados', () => {
+    const near = residencialesNear(rich.entries, { lat: -34.9, lng: -56.15 }, 5)
+    expect(near.map(item => item.entry.name)).toEqual(['Una opinión', 'Muy opinado'])
+    expect(near[1]!.km).toBeCloseTo(1.11, 1)
+  })
+
+  it('la ficha junta las otras casas del mismo sitio web y las cercanas', () => {
+    const ficha = residencialFicha(rich, 'una-opinion', null)!
+    expect(ficha.sameSite.map(item => item.slug)).toEqual(['muy-opinado'])
+    expect(ficha.nearby.map(item => item.entry.slug)).toEqual(['muy-opinado'])
+    expect(residencialFicha(rich, 'no-existe', null)).toBeNull()
+    expect(residencialPath(ficha.entry)).toBe(`${RESIDENCIALES_PATH}/residencial/una-opinion`)
+  })
+
+  it('se indexa sólo la ficha que dice algo más que un renglón de una planilla', () => {
+    const [full, , closed, bare] = rich.entries
+    expect(residencialIndexable(full!)).toBe(true)
+    expect(residencialIndexable(closed!)).toBe(false)
+    expect(residencialIndexable(bare!)).toBe(false)
+    expect(residencialIndexable({ ...bare!, status: 'habilitado' })).toBe(true)
+    expect(residencialIndexable({ ...full!, slug: null })).toBe(false)
+  })
+
+  it('una ficha escrita antes de averiguar nada se lee igual', () => {
+    const old = residencialEntry({ id: 'a', name: 'Vieja' })
+    expect(old).toMatchObject({ slug: null, photos: [], services: [], google: null })
+    expect(residencialPath(old)).toBeNull()
+  })
+
+  it('título, descripción y datos estructurados dicen el lugar y nunca un puntaje propio', () => {
+    const [full] = rich.entries
+    expect(residencialTitle(full!)).toBe('Residencial Una opinión en Pocitos')
+    expect(residencialTitle(entry('Hogar Pocitos'))).toBe('Hogar Pocitos')
+    expect(residencialDescription(full!, doc.editions)).toBe(
+      'Bv. España 2488, Pocitos: habilitado por el MSP en la lista de junio de 2026. Teléfono, fotos, servicios, opiniones y mapa.'
+    )
+    const node = residencialBusinessNode(full!)
+    expect(node).toMatchObject({ telephone: '27120590', geo: { latitude: -34.9 } })
+    expect(JSON.stringify(node)).not.toMatch(/rating/i)
+  })
+
+  it('cuenta qué lista lo nombra, y que no está en la vigente', () => {
+    const said = residencialListings(
+      entry('Ex', { status: 'estuvo-habilitado', places: null, lastLicensed: '2026-01' }),
+      doc.editions
+    )
+    expect(said.map(item => item.says)).toEqual([
+      'No figura con este nombre y dirección. La última que lo nombró es la de enero de 2026',
+      'Está',
+    ])
+  })
+
+  it('los servicios son los mismos que lee el job', () => {
+    expect(Object.keys(RESIDENCIAL_SERVICES)).toEqual(SITE_SERVICES.map(([key]) => key))
+    expect(RESIDENCIAL_FEATURE_KEYS).toHaveLength(SITE_SERVICES.length + 3)
+  })
+})
+
+it('compartir la búsqueda, una zona o una ficha lleva lo que se está viendo', () => {
+  const view = 'departamento=Montevideo&tiene=fotos&vista=mapa'
+  for (const path of [RESIDENCIALES_PATH, `${RESIDENCIALES_PATH}/montevideo`])
+    expect(normalizeSharePath(`${path}?${view}&lat=-34.9`)).toBe(`${path}?${view}`)
+  const home = residencialPath(entries[0]!)
+  expect(normalizeSharePath(home)).toBe(home)
 })

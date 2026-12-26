@@ -84,6 +84,7 @@ const retailFilters = keys(
 const partsFilters = keys(
   'q tipo modelo anio sistema pieza estado lado posicion precioMin precioMax vendedor orden pagina'
 )
+const careHomeFilters = keys('q departamento lugar estado tiene orden vista pagina')
 const queryKeys: Record<string, Set<string>> = {
   '/': keys('from to amount dir house canal dep'),
   '/autos-usados-uruguay': carFilters,
@@ -108,7 +109,7 @@ const queryKeys: Record<string, Set<string>> = {
   '/armar-pc-uruguay': keys('uso presupuesto modo piezas tengo'),
   '/repuestos-de-autos-uruguay': partsFilters,
   '/desarmaderos-de-autos-uruguay': keys('q departamento tipo orden'),
-  '/residenciales-para-adultos-mayores-uruguay': keys('q departamento lugar estado orden pagina'),
+  '/residenciales-para-adultos-mayores-uruguay': careHomeFilters,
   '/alquileres-uruguay': rentalFilters,
   '/venta-viviendas-uruguay': propertyFilters,
   '/oportunidades-inmobiliarias-uruguay': keys(
@@ -159,6 +160,7 @@ function allowedQueryKeys(path: string): Set<string> | undefined {
   )
     return retailFilters
   if (path.startsWith('/repuestos-de-autos-uruguay/')) return partsFilters
+  if (path.startsWith('/residenciales-para-adultos-mayores-uruguay/')) return careHomeFilters
   if (path === '/historico' || path.startsWith('/historico/'))
     return keys('currency type period origin')
   if (path.startsWith('/precio/')) return keys('depto local viejos ofertas orden dir')

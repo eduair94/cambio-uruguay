@@ -48,10 +48,16 @@ import {
   type CarPartMetaDoc,
 } from '../../../utils/carPartsDirectory'
 import { CAR_BUDGETS, carBudgetPath } from '../../../utils/carBudget'
-import { RESIDENCIAL_ZONES, residencialZonePath } from '../../../utils/residenciales'
+import {
+  RESIDENCIAL_ZONES,
+  residencialIndexable,
+  residencialPath,
+  residencialZonePath,
+} from '../../../utils/residenciales'
 import { SEARCH_LANDINGS } from '../../../utils/searchLandings/all'
 import { carQuestionPath } from '../../../utils/carQuestions'
 import { loadCarQuestionIndex } from '../../utils/carQuestions'
+import { readResidenciales } from '../../utils/residenciales'
 import { isStoreDirectoryKey } from '../../../utils/storeDirectory'
 import { storeIndexable, type StorePublicProfile } from '../../../utils/storeProfiles'
 import { ChairCatalogProductModel } from '../../models/ChairCatalogProduct'
@@ -717,6 +723,16 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   RESIDENCIAL_ZONES.forEach(zone => {
     urls.push({ loc: residencialZonePath(zone), changefreq: 'weekly', priority: 0.6 })
   })
+  // Los que tienen algo más que un renglón en el registro del ministerio.
+  try {
+    const residenciales = await readResidenciales()
+    if (!residenciales) complete = false
+    residenciales?.entries.filter(residencialIndexable).forEach(entry => {
+      urls.push({ loc: residencialPath(entry)!, changefreq: 'monthly', priority: 0.5 })
+    })
+  } finally {
+    await disconnectDbAfterPrerender()
+  }
 
   // --- Used-car questions: only the ones with enough adverts to answer ------------------------
   try {

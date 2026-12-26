@@ -335,6 +335,7 @@ const NOINDEXED = [
   // Residenciales (26/12/2026): el país y cada zona se indexan; una búsqueda con filtros, no.
   'residenciales-para-adultos-mayores-uruguay/[zona].vue',
   'residenciales-para-adultos-mayores-uruguay/index.vue',
+  'residenciales-para-adultos-mayores-uruguay/residencial/[slug].vue',
   // Los enlaces guardados de Compartir: selecciones del lector, nunca contenido propio.
   's/[id].vue',
   // La página de un local del SIPC: indexable con 30 precios vigentes o más, como su entrada del
