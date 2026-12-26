@@ -15,16 +15,19 @@
     <div v-if="evolutionData?.localData" class="cu-hist" @click="onAnchorClick">
       <div class="cu-hist__grid">
         <header class="cu-hist__head">
-          <h1 class="cu-section-title">
-            {{
-              isBcu
-                ? bcuText.detailHeading(currencyLabel)
-                : $t('historical.heading', {
-                    currency: currencyLabel,
-                    origin: exchangeHouseName,
-                  })
-            }}
-          </h1>
+          <div>
+            <ShareButtons corner />
+            <h1 class="cu-section-title">
+              {{
+                isBcu
+                  ? bcuText.detailHeading(currencyLabel)
+                  : $t('historical.heading', {
+                      currency: currencyLabel,
+                      origin: exchangeHouseName,
+                    })
+              }}
+            </h1>
+          </div>
 
           <!-- Una casa con dos precios (BROU: pizarra y eBROU): se mira uno por vez, y todo lo de
                la página —cifras, gráfico, récords, cambios y tabla— es de ése. -->

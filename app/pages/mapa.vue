@@ -1,5 +1,6 @@
 <template>
   <v-container fluid class="px-4 py-2 pa-sm-4">
+    <ShareButtons corner />
     <h1 class="cu-section-title mb-2">{{ t('map.title') }}</h1>
     <p class="text-body-2 mb-4">{{ t('map.subtitle') }}</p>
 

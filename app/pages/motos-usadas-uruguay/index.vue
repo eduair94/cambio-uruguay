@@ -11,7 +11,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
 -->
 <template>
   <VContainer class="motos-hub py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: DIRECTORIOS_HUB.label, to: localePath(DIRECTORIOS_HUB.path) },

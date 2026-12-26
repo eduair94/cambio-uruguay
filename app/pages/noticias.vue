@@ -4,14 +4,12 @@
       <!-- Header -->
       <PageHead :title="t('noticias.title')">
         {{ t('noticias.intro') }}
+        <template #share><ShareButtons corner :text="t('noticias.metaTitle')" /></template>
         <template #after>
-          <div class="d-flex align-center justify-center flex-wrap ga-3">
-            <VChip color="success" size="small" variant="tonal">
-              <VIcon start size="small">mdi-autorenew</VIcon>
-              {{ t('noticias.updatedAuto') }}
-            </VChip>
-            <ShareButtons :text="t('noticias.metaTitle')" />
-          </div>
+          <VChip color="success" size="small" variant="tonal">
+            <VIcon start size="small">mdi-autorenew</VIcon>
+            {{ t('noticias.updatedAuto') }}
+          </VChip>
         </template>
       </PageHead>
 

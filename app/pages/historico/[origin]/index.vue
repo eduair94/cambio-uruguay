@@ -41,6 +41,7 @@
             <ClientOnly v-if="!isBcu">
               <Updated />
             </ClientOnly>
+            <ShareButtons compact variant="tonal" color="link" />
           </v-card-title>
 
           <v-card-text v-if="isBcu" class="pt-0 pb-2">

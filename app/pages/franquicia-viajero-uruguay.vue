@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">Equipaje de viajero · Julio 2026</p>
       <h1 class="cu-page-title mb-2">¿Tu equipaje paga impuesto al entrar a Uruguay?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">

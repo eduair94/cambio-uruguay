@@ -1,9 +1,7 @@
 <template>
   <VContainer fluid class="ro-page py-6">
-    <div class="ro-head mb-1">
-      <h1 class="cu-page-title">Hilos para contestar en Reddit</h1>
-      <ShareButtons :url="shareUrl" :text="SHARE_TEXT" variant="tonal" color="primary" />
-    </div>
+    <ShareButtons corner :url="shareUrl" :text="SHARE_TEXT" variant="tonal" color="primary" />
+    <h1 class="cu-page-title mb-1">Hilos para contestar en Reddit</h1>
     <p class="text-body-2 text-medium-emphasis mb-2 ro-lead">
       Preguntas de los últimos 30 días en los subreddits uruguayos que una página de Cambio Uruguay
       contesta: cuál, por qué y qué dato aportar al responder. Se actualiza todos los días a las
@@ -691,17 +689,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.ro-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-/* El h1 trae un margen global de abajo que, dentro de esta fila, se sumaba al del bloque. */
-.ro-head h1 {
-  margin: 0;
-}
 .ro-lead {
   max-width: 72ch;
 }

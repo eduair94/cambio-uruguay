@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">Compras en el exterior · verificado el {{ LAST_RESEARCHED_LABEL }}</p>
       <h1 class="cu-page-title mb-2">¿Tu compra del exterior paga IVA?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">

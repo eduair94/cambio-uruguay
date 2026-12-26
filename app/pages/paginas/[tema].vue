@@ -11,6 +11,7 @@
         Todas las páginas
       </VBtn>
 
+      <ShareButtons corner />
       <header class="cu-page-head sp-head">
         <span class="sp-head-icon" aria-hidden="true">
           <VIcon>{{ section.icon }}</VIcon>

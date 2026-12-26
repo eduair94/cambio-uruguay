@@ -15,6 +15,11 @@ eea14b93, staged as a verdict followed by a public record.
     <VContainer class="comparison-shell py-5 py-md-8">
       <section class="comparison-hero mb-7" aria-labelledby="comparison-title">
         <div class="comparison-hero__content">
+          <ShareButtons
+            corner
+            :text="t('platformComparison.metaDescription')"
+            :url="canonicalUrl"
+          />
           <div class="comparison-kicker">
             <VIcon size="16">mdi-shield-check-outline</VIcon>
             {{ t('platformComparison.eyebrow') }}
@@ -30,13 +35,6 @@ eea14b93, staged as a verdict followed by a public record.
             <VBtn :to="localePath('/analiticas')" variant="outlined" size="large">
               {{ t('platformComparison.secondaryCta') }}
             </VBtn>
-            <ShareButtons
-              label
-              variant="text"
-              color="primary"
-              :text="t('platformComparison.metaDescription')"
-              :url="canonicalUrl"
-            />
           </div>
 
           <div class="comparison-disclosure">

@@ -7,7 +7,7 @@ FIRST VIEWPORT: el H1, el selector y la tabla con los modelos de la URL.
 -->
 <template>
   <VContainer class="comparar-page py-6 py-md-10">
-    <VBreadcrumbs :items="crumbs" class="px-0 mb-2" />
+    <PageCrumbs :items="crumbs" class="px-0 mb-2" />
 
     <header>
       <h1 class="comparar-title cu-page-title">Comparar bicicletas eléctricas</h1>

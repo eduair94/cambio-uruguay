@@ -1,6 +1,7 @@
 <template>
   <VContainer class="nov-page py-6 py-md-10 cu-prose">
     <header class="nov-hero mb-8">
+      <ShareButtons corner />
       <p class="nov-eyebrow mb-2">Cambio Uruguay · actualizado el {{ lastUpdated }}</p>
       <h1 class="cu-page-title mb-3">Novedades del sitio</h1>
       <p class="nov-lead text-body-1 mb-5">

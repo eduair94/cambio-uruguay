@@ -1,6 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">Fraude y medios de pago · Uruguay</p>
       <h1 class="cu-page-title mb-2">Me estafaron: ¿qué me tienen que devolver?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">

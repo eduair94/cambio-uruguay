@@ -3,6 +3,7 @@
     <VContainer class="about-container cu-prose">
       <!-- Header -->
       <header class="about-header">
+        <ShareButtons corner />
         <p class="about-eyebrow">{{ t('acerca.tag') }}</p>
         <h1 class="cu-page-title">{{ t('acerca.h1') }}</h1>
         <p class="about-intro">{{ t('acerca.intro') }}</p>

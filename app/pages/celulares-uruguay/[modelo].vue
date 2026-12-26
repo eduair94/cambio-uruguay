@@ -8,7 +8,7 @@ hay un precio para hoy).
 -->
 <template>
   <VContainer class="phone-detail py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: 'Celulares', to: localePath('/celulares-uruguay') },

@@ -1,6 +1,7 @@
 <template>
   <div class="sp-page">
     <VContainer>
+      <ShareButtons corner />
       <header class="cu-page-head sp-head">
         <span class="sp-head-icon" aria-hidden="true"><VIcon>mdi-view-grid-outline</VIcon></span>
         <p class="cu-eyebrow">Páginas por tema</p>

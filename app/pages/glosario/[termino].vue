@@ -13,6 +13,7 @@
 
           <!-- Header -->
           <header class="mb-5">
+            <ShareButtons corner />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               {{ categoryLabel }}
             </VChip>

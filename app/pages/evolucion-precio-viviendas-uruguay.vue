@@ -8,6 +8,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="cu-eyebrow">Viviendas en venta · Uruguay</p>
       <h1 class="cu-page-title mb-2">
         Cuánto se mueve el precio de las viviendas en venta en Uruguay

@@ -1,7 +1,7 @@
 <template>
   <div class="brand-page">
     <VContainer class="py-6">
-      <VBreadcrumbs class="px-0 pb-2" :items="breadcrumbs" />
+      <PageCrumbs class="px-0 pb-2" :items="breadcrumbs" />
 
       <!-- Lo primero: qué es el comercio y cuántos bancos lo descuentan. -->
       <header class="mb-6">

@@ -17,6 +17,7 @@
           </div>
 
           <header class="mb-8">
+            <ShareButtons corner />
             <div class="d-flex flex-wrap ga-2 mb-3">
               <VChip color="primary" size="small" variant="tonal">
                 <VIcon start size="small">mdi-credit-card-outline</VIcon>

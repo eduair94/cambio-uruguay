@@ -8,6 +8,7 @@
       <v-col cols="12">
         <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-dolar pa-6 on-dark">
+            <ShareButtons corner />
             <div class="d-flex align-center ga-4">
               <v-avatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
                 <v-icon size="32" color="primary">mdi-map-marker-radius</v-icon>

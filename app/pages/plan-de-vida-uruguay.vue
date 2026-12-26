@@ -1,6 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero on-dark mb-8">
+      <ShareButtons corner />
       <p class="eyebrow">Plan de vida · {{ ratesLabel }}</p>
       <h1 class="cu-page-title mb-3">Cómo distribuir tu sueldo</h1>
       <p class="hero-lead text-body-1 mb-4">

@@ -15,6 +15,7 @@
     </div>
 
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="eyebrow">
         <VIcon size="small" class="mr-1">{{ topic.icon }}</VIcon>
         {{ topic.label }} · se actualiza solo

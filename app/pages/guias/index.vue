@@ -2,6 +2,7 @@
   <div class="guides-page">
     <VContainer>
       <!-- Head: the title, how many there are, and the search as the first action. -->
+      <ShareButtons corner />
       <header class="cu-page-head gi-head text-center pt-0">
         <h1 class="gi-title cu-page-title">{{ t('guias.h1') }}</h1>
         <p class="gi-lead">

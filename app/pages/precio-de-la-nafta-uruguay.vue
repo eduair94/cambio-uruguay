@@ -1,6 +1,6 @@
 <template>
   <VContainer class="nafta py-8">
-    <VBreadcrumbs :items="crumbs" class="px-0 pb-2" />
+    <PageCrumbs :items="crumbs" class="px-0 pb-2" />
 
     <header class="mb-6">
       <VChip color="primary" variant="tonal" size="small" class="mb-3">

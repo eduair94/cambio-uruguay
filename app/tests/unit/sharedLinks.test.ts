@@ -108,6 +108,12 @@ describe('public share targets', () => {
     )
   })
 
+  it('keeps the filters of the pages out of the index that are read by link', () => {
+    expect(normalizeSharePath('/oportunidades-reddit?sub=AutosUy&fresh=1&page=3')).toBe(
+      '/oportunidades-reddit?fresh=1&sub=AutosUy'
+    )
+  })
+
   it('reuses an existing share URL and rejects malformed IDs', () => {
     expect(normalizeSharePath('/s/AbCd_0123-xy?token=secret')).toBe('/s/AbCd_0123-xy')
     expect(isSharedLinkId('AbCd_0123-xy')).toBe(true)

@@ -16,6 +16,7 @@
           </div>
 
           <header class="mb-6">
+            <ShareButtons corner />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">{{ family.icon }}</VIcon>
               {{ pairs.length }} comparaciones

@@ -1,6 +1,6 @@
 <!-- An article of /actualidad on the site's page frame (`ContentPage`). Its text is data. -->
 <template>
-  <ContentPage :page="page" share>
+  <ContentPage :page="page">
     <template #lead><RichText :text="nota.lead" /></template>
     <template #after>
       <p class="text-body-2 text-medium-emphasis mb-0">

@@ -11,6 +11,7 @@
     </nav>
 
     <header class="mb-6 mb-md-8">
+      <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">EMPLEADOR</VChip>
       <h1 class="cu-page-title mb-4">¿Cuánto le cuesta a una empresa un empleado en Uruguay?</h1>
       <p class="lead">

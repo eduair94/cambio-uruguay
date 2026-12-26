@@ -12,6 +12,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
       :trail="crumbTrail"
       title="Dónde buscar alquiler en Uruguay: los portales, comparados"
     >
+      <template #share><ShareButtons corner /></template>
       <p>
         En Uruguay los alquileres se publican en varios portales a la vez, y no en todos los mismos.
         Leemos los cinco grandes —Mercado Libre, InfoCasas, Inmuebles El País, Casasweb y Facebook

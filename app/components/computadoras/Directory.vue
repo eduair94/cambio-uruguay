@@ -10,7 +10,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
 -->
 <template>
   <VContainer class="pc-hub py-6 py-md-10">
-    <VBreadcrumbs
+    <PageCrumbs
       :items="[
         { title: 'Inicio', to: localePath('/') },
         { title: DIRECTORIOS_HUB.label, to: localePath(DIRECTORIOS_HUB.path) },

@@ -2,6 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
+      <ShareButtons corner />
       <p class="eyebrow">Videos de economía · se actualiza solo</p>
       <h1 class="cu-page-title mb-2">Videos de economía en Uruguay, al día</h1>
       <p class="text-body-1 text-medium-emphasis mb-4 lead">
