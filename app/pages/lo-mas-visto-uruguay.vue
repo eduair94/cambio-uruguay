@@ -43,9 +43,14 @@
           />
         </ol>
         <template #footer>
-          <VBtn :to="localePath(card.page.path)" variant="outlined" size="small"
-            >Ver el ranking</VBtn
+          <VBtn
+            :to="localePath(card.page.path)"
+            variant="outlined"
+            size="small"
+            append-icon="mdi-chevron-right"
           >
+            Ver el ranking
+          </VBtn>
         </template>
       </SurfaceCard>
     </div>

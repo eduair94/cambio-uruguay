@@ -6025,13 +6025,12 @@
       "routes": [
         "/lo-mas-visto-uruguay",
         "/autos-usados-uruguay/mas-vistos",
-        "/alquileres-uruguay/mas-vistos",
         "/venta-viviendas-uruguay/mas-vistas",
         "/motos-usadas-uruguay/mas-vistas",
         "/computadoras-usadas-uruguay/mas-vistas",
         "/celulares-uruguay/mas-vistos"
       ],
-      "hypothesis": "Paginas nuevas pedidas por el dueno: que miran las personas en cada directorio, con marcas, barrios y precios comparados con lo que se ofrece. Nadie mas en Uruguay publica el interes por aviso, modelo o barrio; se espera poca busqueda directa («autos mas buscados uruguay», «barrios mas buscados») y visitas desde cada directorio y cada ficha. Exito a 28 dias: impresiones propias y que las siete esten indexadas."
+      "hypothesis": "Paginas nuevas pedidas por el dueno: que miran las personas en cada directorio, con marcas, barrios y precios comparados con lo que se ofrece. Nadie mas en Uruguay publica el interes por aviso, modelo o barrio; se espera poca busqueda directa («autos mas buscados uruguay», «barrios mas buscados») y visitas desde cada directorio y cada ficha. Exito a 28 dias: impresiones propias y que las seis esten indexadas (alquileres tambien tiene la suya, y no se declara: su ruta ya la mide paginas-de-busqueda-alquileres)."
     }
   ]
 }
