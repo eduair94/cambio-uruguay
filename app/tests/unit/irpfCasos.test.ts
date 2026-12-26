@@ -35,6 +35,7 @@ import {
   IRPF_MNI_ANNUAL_2025,
   IRPF_MNI_ANNUAL_2026,
   IRPF_MNI_MONTHLY_2026,
+  IRPF_MONTHLY_BRACKETS_2025,
   IRPF_MONTHLY_BRACKETS_2026,
   IRPF_MORA_RATES_2026,
   IRPF_NEGATIVE_MEANING,
@@ -87,6 +88,31 @@ describe('BPC y mínimo no imponible 2026', () => {
     expect(IRPF_CHILD_DEDUCTION_MONTHLY_2026).toBe(11_440)
     expect(IRPF_DISABLED_CHILD_DEDUCTION_MONTHLY_2026).toBe(22_880)
     expect(ALL_TEXT).not.toMatch(/13 BPC/)
+  })
+})
+
+describe('escala mensual 2025', () => {
+  it('reproduce la planilla oficial de DGI, franja por franja', () => {
+    expect(IRPF_MONTHLY_BRACKETS_2025.map(b => [b.from, b.to, b.rate])).toEqual([
+      [0, 46_032, 0],
+      [46_032, 65_760, 10],
+      [65_760, 98_640, 15],
+      [98_640, 197_280, 24],
+      [197_280, 328_800, 25],
+      [328_800, 493_200, 27],
+      [493_200, 756_240, 31],
+      [756_240, null, 36],
+    ])
+  })
+
+  it('la calculadora muestra los dos años desde estas tablas, sin copiar cifras', () => {
+    const page = readFileSync(
+      join(__dirname, '../../pages/herramientas/calculadora-irpf.vue'),
+      'utf8'
+    )
+    expect(page).toContain('IRPF_MONTHLY_BRACKETS_2025[i]')
+    expect(page).toContain('in IRPF_MONTHLY_BRACKETS_2026')
+    expect(page).not.toMatch(/46[._]?032|48[._]?048/)
   })
 })
 

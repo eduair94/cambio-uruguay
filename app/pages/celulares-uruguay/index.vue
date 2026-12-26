@@ -30,6 +30,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
           >.
         </template>
       </p>
+      <DirectoryMostViewedLink page="celulares" />
     </header>
 
     <!-- ── Filtros ────────────────────────────────────────────────────────── -->

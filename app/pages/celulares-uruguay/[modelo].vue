@@ -173,6 +173,8 @@ hay un precio para hoy).
       <p v-else class="section-intro">Todavía no tenemos historia de precio para este modelo.</p>
     </section>
 
+    <DirectoryInterest directory="celulares" :item="model.slug" section class="detail-section" />
+
     <!-- ── Traerlo de Estados Unidos ──────────────────────────────────────── -->
     <section class="detail-section" aria-labelledby="traer-title">
       <h2 id="traer-title" class="cu-section-title">Traerlo de Estados Unidos</h2>

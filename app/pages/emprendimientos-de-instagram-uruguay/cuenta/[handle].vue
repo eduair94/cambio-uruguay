@@ -142,6 +142,14 @@ fichas finas no suman. Se comparte y se navega; el directorio y los rubros son l
       </p>
     </section>
 
+    <DirectoryInterest
+      directory="emprendimientos"
+      :item="listing.handle"
+      :links="[instagramUrl(listing.handle), listing.website ? `https://${listing.website}` : null]"
+      section
+      class="emp-section"
+    />
+
     <section v-if="similares.length" class="emp-section" aria-labelledby="emp-parecidas">
       <h2 id="emp-parecidas" class="emp-section__title cu-section-title">Parecidas</h2>
       <div class="emp-grid">

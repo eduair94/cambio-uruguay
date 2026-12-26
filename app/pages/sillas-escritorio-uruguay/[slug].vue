@@ -226,6 +226,8 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
         </p>
       </section>
 
+      <DirectoryInterest directory="sillas" :item="product.slug" class="detail-block" />
+
       <section
         v-if="product.history.length > 1"
         class="detail-block"

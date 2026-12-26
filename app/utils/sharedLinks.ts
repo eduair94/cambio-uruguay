@@ -2,6 +2,7 @@
 import { CLOSED_PAGES, closedPage } from './closedPages'
 import { CLOSED_SCOPE_KEYS } from './closedScope'
 import { DYNAMIC_ROUTE_KEYS, EXCLUDED_ROUTES, navRoutes, UNLISTED_ROUTES } from './siteNav'
+import { MOST_VIEWED_PAGES } from './mostViewed'
 import { searchLandingDirectory } from './searchLandings/core'
 import { toolSlugs } from './tools'
 
@@ -42,6 +43,8 @@ const SHAREABLE_EXCLUDED: ReadonlySet<string> = new Set([
   '/bicicletas-electricas-uruguay/comparar',
   // Public and read by link; out of the index because it is mostly quoted text from Reddit.
   '/oportunidades-reddit',
+  // Con pocas visitas para un buscador, pero con su botón de compartir.
+  ...MOST_VIEWED_PAGES.filter(page => !page.indexed).map(page => page.path),
 ])
 const staticRoutes = new Set([
   '/',

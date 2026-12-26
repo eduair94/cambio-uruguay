@@ -196,6 +196,8 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
       </p>
     </section>
 
+    <DirectoryInterest directory="tiendas" :item="entry.key" section class="tienda-section" />
+
     <!-- ── Cómo comprar con menos riesgo ──────────────────────────────────── -->
     <section class="tienda-section" aria-labelledby="riesgo-title">
       <h2 id="riesgo-title" class="cu-section-title">{{ buyingAdvice.title }}</h2>

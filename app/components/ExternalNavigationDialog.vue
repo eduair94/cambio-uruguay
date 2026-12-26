@@ -85,6 +85,7 @@ import {
   remainingExitSeconds,
   type ExternalDestination,
 } from '~/utils/externalNavigation'
+import { announceExit } from '~/utils/outboundExit'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -115,7 +116,10 @@ function complete(action: 'now' | 'countdown' | 'cancel') {
   stopCountdown()
   savePreference()
   if (destination.value) {
-    if (action !== 'cancel') track('outbound_click', externalExitTracking(destination.value))
+    if (action !== 'cancel') {
+      track('outbound_click', externalExitTracking(destination.value))
+      announceExit(destination.value.href)
+    }
     track('external_exit', { action, link_domain: destination.value.host })
   }
   destination.value = null

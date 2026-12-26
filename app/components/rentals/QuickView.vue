@@ -114,6 +114,13 @@
         :title="property.title"
       />
     </section>
+    <DirectoryInterest
+      v-if="index !== null && !property.closed"
+      directory="alquileres"
+      :item="property.key"
+      :links="property.offers.map(item => item.url)"
+      heading-tag="h3"
+    />
   </DirectoryQuickView>
 </template>
 

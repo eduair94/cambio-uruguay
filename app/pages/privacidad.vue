@@ -64,6 +64,16 @@
                 almacenamiento local) con hasta cuándo tu cuenta no tiene anuncios, para no esperar
                 al servidor en cada página.
               </li>
+              <li>
+                <strong>Qué se mira en los directorios:</strong> cuando abrís la ficha o la vista
+                rápida de un aviso, un modelo o un negocio desde Uruguay, le sumamos una visita en
+                nuestro servidor, y otra cuenta si seguís a su sitio original. Con eso armamos
+                <NuxtLink :to="localePath('/lo-mas-visto-uruguay')">lo más visto</NuxtLink> y las
+                cifras de cada ficha. Guardamos sólo el total de cada día, no quién miró qué. Para
+                no contarte dos veces en el día usamos un código que sale de tu IP y tu navegador,
+                distinto para cada aviso y cada día, hecho con una clave que sólo tiene nuestro
+                servidor; se borra a los dos días. No usa cookies.
+              </li>
               <li><strong>Cookies y tecnologías similares:</strong> ver la sección 4.</li>
               <li>
                 <strong>Datos de cuenta (opcional):</strong> podés entrar con Google, con correo y

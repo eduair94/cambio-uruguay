@@ -32,6 +32,7 @@ import {
   type DirectorioAnalisisBloque,
 } from './directorioAnalisis'
 import { DIRECTORIOS, type DirectorioEntry } from './directorios'
+import { mostViewedOf, type MostViewedPage } from './mostViewed'
 import { normalizeRelatedPath } from './relatedPages'
 import { NAV_SECTIONS } from './siteNav'
 import { searchLandingDirectory } from './searchLandings/core'
@@ -256,14 +257,21 @@ const INTERNAL: ReadonlySet<string> = new Set(
     .map(entry => entry.to as string)
 )
 
-/** Las rutas de la familia de un directorio, en orden: directorio, `tambien`, análisis. */
+/** Lo más visto de cada directorio de una familia que ya dibuja barra: no la abre por sí solo. */
+function masVistosDe(entry: DirectorioEntry, routes: readonly string[]): MostViewedPage[] {
+  if (routes.length < 2 && !GRUPOS[entry.id]?.length) return []
+  return routes.flatMap(route => mostViewedOf(route) ?? [])
+}
+
+/** Las rutas de la familia de un directorio, en orden: directorio, `tambien`, análisis, lo más visto. */
 export function familiaDe(entry: DirectorioEntry): string[] {
   const routes = [
     entry.to,
     ...(entry.tambien ?? []).map(link => link.to),
     ...(entry.analisis ?? []).filter(route => !SHARED.has(route)),
   ].filter(route => !INTERNAL.has(route))
-  return [...new Set(routes)]
+  const own = [...new Set(routes)]
+  return [...own, ...masVistosDe(entry, own).map(page => page.path)]
 }
 
 /** La barra que corresponde a `path`, o `null` si la página no es de exactamente una familia. */
@@ -288,6 +296,7 @@ export function familiaNavParaRuta(path: string): FamiliaNav | null {
   // diferencia de que acá la causa era una regla nuestra y no el orden del layout.
   if (routes.length < 2 && !(GRUPOS[entry.id] ?? []).length) return null
   const tambienLabel = new Map((entry.tambien ?? []).map(link => [link.to, link.label]))
+  const masVistos = new Map(masVistosDe(entry, routes).map(page => [page.path, page]))
   // Una ruta aparece UNA vez en toda la barra: la hermana gana sobre el grupo, y el primer grupo
   // sobre los siguientes. Repetirla fue exactamente lo que volvió confusa la cabecera de alquileres.
   const seen = new Set(routes)
@@ -316,7 +325,10 @@ export function familiaNavParaRuta(path: string): FamiliaNav | null {
   return {
     directorio: entry.id,
     items: routes.map(to => {
-      const nav = navEntryForPath(to)
+      const viewed = masVistos.get(to)
+      const nav = viewed
+        ? { labelKey: viewed.navKey, icon: 'mdi-eye-outline' }
+        : navEntryForPath(to)
       return {
         to,
         labelKey: nav?.labelKey ?? null,
@@ -362,10 +374,23 @@ export function familiaNavRutas(path: string): string[] {
  */
 export function directorioAnalisisVisible(path: string): DirectorioAnalisisBloque | null {
   const bloque = directorioAnalisisParaRuta(path)
-  if (!bloque) return null
   const enLaBarra = new Set(familiaNavRutas(path))
-  const links = bloque.links.filter(link => !enLaBarra.has(link.to) && !INTERNAL.has(link.to))
-  return links.length ? { ...bloque, links } : null
+  const viewed = mostViewedOf(normalizeRelatedPath(path))
+  const links = [
+    ...(bloque?.links ?? []),
+    // Un directorio sin barra lleva acá a lo más visto, también en el teléfono.
+    ...(viewed
+      ? [
+          {
+            to: viewed.path,
+            kind: 'analisis',
+            labelKey: viewed.navKey,
+            icon: 'mdi-eye-outline',
+          } as const,
+        ]
+      : []),
+  ].filter(link => !enLaBarra.has(link.to) && !INTERNAL.has(link.to))
+  return links.length ? { rol: 'directorio', directorios: 1, ...bloque, links } : null
 }
 
 /**

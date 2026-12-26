@@ -19,6 +19,7 @@
       <NuxtLink :to="localePath('/alquiler-ideal-uruguay')" class="agencies-planner-link">{{
         globalT('nav.rentalFit')
       }}</NuxtLink>
+      <DirectoryMostViewedLink page="inmobiliarias" class="ml-4" />
     </header>
     <form class="agencies-search" role="search" @submit.prevent="apply">
       <VTextField

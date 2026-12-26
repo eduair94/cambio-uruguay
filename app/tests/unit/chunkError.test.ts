@@ -27,6 +27,12 @@ describe('failed module detection', () => {
     new Error('Unable to preload CSS for /_nuxt/route.css'),
     { name: 'ChunkLoadError', message: 'request failed' },
     new Error('Page failed', { cause: new Error('wrapper', { cause: failedChunk }) }),
+    // The page came with 200 and one of its scripts was the wrong file (CAMBIO-URUGUAY-BACKEND-3Y).
+    new Error('Server Error', {
+      cause: new SyntaxError("The requested module './a.js' does not provide an export named 'b'"),
+    }),
+    new SyntaxError("Unexpected token '<'"),
+    new SyntaxError('Unexpected end of input'),
   ])('recognizes the browser asset failure: %s', error => {
     expect(isChunkLoadError(error)).toBe(true)
   })
@@ -39,6 +45,10 @@ describe('failed module detection', () => {
     new Error('Loading chunk statistics'),
     new Error('Chunk processing failed in our calculator'),
     new Error('Cannot read properties of undefined'),
+    new Error("Unexpected token '<'"),
+    new SyntaxError('Unexpected token \'<\', "<!DOCTYPE "... is not valid JSON'),
+    new SyntaxError('Unexpected end of JSON input'),
+    new SyntaxError('Invalid regular expression: missing /'),
   ])('does not replace an unrelated error with stale page content: %s', error => {
     expect(isChunkLoadError(error)).toBe(false)
   })
@@ -81,6 +91,13 @@ describe('initial SSR lifetime', () => {
     recovery.capture(document, URL, true, null)
     expect(recovery.forUrl(`${URL}?store=other`)).toBeNull()
     expect(recovery.forUrl('https://cambio-uruguay.com/guias')).toBeNull()
+  })
+
+  it('knows the address after the router rewrites its spaces', () => {
+    const recovery = createSsrRecovery()
+    recovery.capture(document, `${URL}?q=papa%20rosada`, true, null)
+    expect(recovery.forUrl(`${URL}?q=papa+rosada`)).not.toBeNull()
+    expect(recovery.forUrl(`${URL}?q=papa`)).toBeNull()
   })
 
   it('releases a healthy boot after hydration', () => {

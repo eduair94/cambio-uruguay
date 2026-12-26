@@ -372,6 +372,10 @@
           "label": "Avisos vendidos y retirados"
         },
         {
+          "to": "/lo-mas-visto-uruguay",
+          "label": "Lo más visto en cada directorio"
+        },
+        {
           "to": "/historico",
           "label": "Histórico del dólar"
         },

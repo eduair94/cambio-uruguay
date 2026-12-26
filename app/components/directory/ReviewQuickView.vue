@@ -43,6 +43,13 @@
         heading-tag="h3"
       />
     </slot>
+    <DirectoryInterest
+      v-if="interest"
+      :directory="interest"
+      :item="review.keyOf(item)"
+      :links="[view.externalHref]"
+      heading-tag="h3"
+    />
   </DirectoryQuickView>
 </template>
 
@@ -51,6 +58,7 @@ import type { DirectoryReview } from '~/composables/useDirectoryReview'
 import { closedQuickView } from '~/utils/closedQuickView'
 import type { MaybeClosed } from '~/utils/closedScope'
 import type { QuickViewModel } from '~/utils/directoryQuickView'
+import { mostViewedFeed } from '~/utils/mostViewed'
 
 const props = withDefaults(
   defineProps<{
@@ -80,6 +88,12 @@ const item = computed(() => shown.value)
 // En una página de lo que ya no se ofrece, qué pasó va adelante y nadie ofrece llamar ni seguirlo.
 const closed = useClosed()
 const { locale } = useI18n()
+/** «Cuánto se mira», que también cuenta esta visita: sólo con la vista abierta y de algo en venta. */
+const interest = computed(() =>
+  closed || item.value === null || props.review.index.value === null
+    ? null
+    : mostViewedFeed(props.review.feed, item.value)
+)
 const view = computed(() => {
   if (item.value === null) return null
   const model = props.model(item.value)

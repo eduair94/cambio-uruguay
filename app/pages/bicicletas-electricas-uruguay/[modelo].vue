@@ -162,6 +162,14 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
       </VTable>
     </section>
 
+    <DirectoryInterest
+      directory="bicicletas"
+      :item="`modelo:${model.slug}`"
+      :links="model.offers.map(offer => offer.url)"
+      section
+      class="modelo-section"
+    />
+
     <!-- ── Cuánto rinde ───────────────────────────────────────────────────── -->
     <section v-if="rinde.length" class="modelo-section" aria-labelledby="rinde-title">
       <h2 id="rinde-title" class="cu-section-title">Cuánto rinde de verdad</h2>

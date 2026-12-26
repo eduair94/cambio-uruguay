@@ -210,6 +210,13 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
           </p>
         </PageSection>
 
+        <DirectoryInterest
+          directory="residenciales"
+          :item="entry.slug"
+          section
+          class="cu-gap-below"
+        />
+
         <PageSection v-if="entry.google" id="opiniones" title="Opiniones en Google Maps">
           <ResidencialesGoogleLive :entry="entry" />
         </PageSection>

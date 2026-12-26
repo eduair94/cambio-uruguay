@@ -9,6 +9,7 @@ import {
   sentryPageName,
   sentryRouteCategory,
   sentryThrownShape,
+  sentryMissingExport,
   sentryVueTags,
 } from '~/utils/sentryPrivacy'
 
@@ -61,6 +62,8 @@ export default defineNuxtPlugin({
           ...(documentStatus ? { document_status: documentStatus } : {}),
           // What was thrown (class only) and whether it had a stack: a frameless 500.
           ...sentryThrownShape(error),
+          // Which module lacked an export, when that is the SyntaxError (issue 3Y).
+          ...sentryMissingExport(error),
           // Only the component's file name and Vue's lifecycle code, never the instance itself.
           ...sentryVueTags(instance, info),
         },
