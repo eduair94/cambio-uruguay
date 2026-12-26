@@ -54,6 +54,11 @@ describe("foldNewCarCopies", () => {
     expect(keysOf("premier", null, null)).toBe(1);
     expect(keysOf("premier", "ltz", null)).toBe(3);
     expect(keysOf(null, null)).toBe(1);
+    const [offer, ...rest] = foldNewCarCopies([
+      car({ sellerId: "a", key: "ml-1", trim: "premier", trimLabel: "Premier", lastSeen: "2026-12-20T00:00:00.000Z" }), car({ sellerId: "a", key: "ml-2" }),
+    ]);
+    expect(rest).toEqual([]);
+    expect(offer).toMatchObject({ key: "ml-2", trim: "premier", trimLabel: "Premier" });
   });
 });
 

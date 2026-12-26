@@ -75,7 +75,8 @@ export function foldNewCarCopies(listings: readonly CarListing[]): CarListing[] 
     const sameDay = Date.parse(byDate[0]!.lastSeen) - 86_400_000;
     const newest = byDate.find(copy => copy.detail && Date.parse(copy.lastSeen) >= sameDay) ?? byDate[0]!;
     const firstSeen = copies.reduce((first, copy) => (copy.firstSeen < first ? copy.firstSeen : first), newest.firstSeen);
-    return { ...newest, firstSeen };
+    const named = newest.trim ? newest : copies.find(copy => copy.trim) ?? newest;
+    return { ...newest, trim: named.trim, trimLabel: named.trimLabel, firstSeen };
   });
 }
 
