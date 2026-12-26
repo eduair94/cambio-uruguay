@@ -30,11 +30,7 @@
         :note="`${solarNumber(plan.kwp)} kWp, unos ${formatNumber(plan.panels * ROOF_M2_PER_PANEL, 0)} m² de techo`"
       />
       <StatTile label="Cuesta" :value="priceText" :note="priceNote" />
-      <StatTile
-        label="Ahorro por mes"
-        :value="formatUYU(plan.monthlySaving, 0)"
-        :note="`La factura baja de ${formatUYU(billBefore, 0)} a ${formatUYU(billBefore - plan.monthlySaving, 0)}`"
-      />
+      <StatTile :label="bill.label" :value="bill.value" :note="bill.note" />
       <StatTile
         v-if="plan.loan"
         label="Cuota por mes"
@@ -78,6 +74,7 @@ import {
   type SolarWhatIf,
 } from '~/utils/solarCalculator'
 import {
+  solarBillChange,
   solarNumber,
   solarPanels,
   solarTariffTip,
@@ -98,6 +95,7 @@ const emit = defineEmits<{ 'use-recommended': [] }>()
 
 const horizon = computed(() => props.inputs.assumptions.horizonYears)
 const billBefore = computed(() => props.plan.firstYear.billBefore / MONTHS_PER_YEAR)
+const bill = computed(() => solarBillChange(billBefore.value, props.plan.monthlySaving))
 const reform = computed(() => props.whatIfs.find(w => w.id === 'reforma-2027'))
 
 const usd = (amount: number) => formatNumber(amount, 0)

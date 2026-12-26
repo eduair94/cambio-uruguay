@@ -96,6 +96,20 @@ export function solarHeadline(
   }
 }
 
+/** Un sistema muy grande obliga a contratar más potencia y puede encarecer la factura. */
+export function solarBillChange(
+  billBefore: number,
+  monthlySaving: number
+): { label: string; value: string; note: string } {
+  const rises = Math.round(monthlySaving) < 0
+  const range = `de ${formatUYU(billBefore, 0)} a ${formatUYU(billBefore - monthlySaving, 0)}`
+  return {
+    label: rises ? 'Pagás de más por mes' : 'Ahorro por mes',
+    value: formatUYU(Math.abs(monthlySaving), 0),
+    note: `La factura ${rises ? 'sube' : 'baja'} ${range}`,
+  }
+}
+
 /** Cambiar de tarifa no cuesta nada, así que va al lado del veredicto cuando mueve la factura. */
 export function solarTariffTip(
   { tariff, monthlySaving, paybackYears }: SolarTariffSwitch,

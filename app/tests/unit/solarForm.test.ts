@@ -21,6 +21,7 @@ import {
 import {
   SOLAR_GOALS,
   SOLAR_WHAT_IF_LABELS,
+  solarBillChange,
   solarCheck,
   solarHeadline,
   solarTariffTip,
@@ -232,5 +233,18 @@ describe('las frases', () => {
       'potencia-actual',
     ])
     expect(Object.values(SOLAR_WHAT_IF_LABELS).every(Boolean)).toBe(true)
+  })
+})
+
+describe('la factura con un sistema que la encarece', () => {
+  it('dice que sube y cuánto de más, nunca un ahorro negativo', () => {
+    expect(solarBillChange(4000, -231).label).toBe('Pagás de más por mes')
+    expect(solarBillChange(4000, -231).value).not.toContain('-')
+    expect(solarBillChange(4000, -231).note).toMatch(/^La factura sube de .*4\.000.* a .*4\.231/)
+  })
+
+  it('con ahorro sigue igual', () => {
+    expect(solarBillChange(4000, 1500).label).toBe('Ahorro por mes')
+    expect(solarBillChange(4000, 1500).note).toMatch(/^La factura baja de .*4\.000.* a .*2\.500/)
   })
 })

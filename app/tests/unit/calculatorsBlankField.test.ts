@@ -26,4 +26,9 @@ describe('las calculadoras piden el dato que falta', () => {
     expect(source).toContain('inflationPct.value === null || inflationPct.value <= -100')
     expect(source).not.toContain('inflationPct.value || 0')
   })
+
+  it('la de aguinaldo no muestra un sueldo del mes negativo', () => {
+    const source = page('herramientas/calculadora-aguinaldo.vue')
+    expect(source).toMatch(/const sueldoMensual = computed\(\(\) =>\s+nonNegative\(/)
+  })
 })

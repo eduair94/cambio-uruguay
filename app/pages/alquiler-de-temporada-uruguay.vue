@@ -127,8 +127,9 @@
             <p class="text-body-1 temporada-prose mb-0">
               El decreto (art. 11) remite a las sanciones de la Ley 19.253, la ley de turismo:
               advertencia, amonestación y una multa de hasta <strong>{{ maxFineText }}</strong
-              >, el doble si hay reincidencia. La clausura sólo la puede dictar un juez. Cuánto es
-              en pesos depende del valor del día de la unidad indexada: lo pasás en el
+              >, el doble si hay reincidencia. La clausura la dicta un juez, salvo la preventiva,
+              que puede ordenar el Ministerio dándole cuenta en 72 horas. Cuánto es en pesos depende
+              del valor del día de la unidad indexada: lo pasás en el
               <NuxtLink :to="localePath('/herramientas/conversor-unidad-indexada')" class="cu-link">
                 conversor de UI</NuxtLink
               >.

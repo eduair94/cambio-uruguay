@@ -39,6 +39,7 @@ describe('guía: cómo saber si tengo deudas en Uruguay', () => {
     expect(g).toBeDefined()
     expect(g.updatedAt).toBe('2026-10-21')
     expect(g.tag).toBe('DEUDAS')
+    expect(g.title).toBe('Cómo saber si tengo deudas en Uruguay')
     expect(g.title.length).toBeLessThanOrEqual(43)
     expect(`${g.title} | Cambio Uruguay`.length).toBeLessThanOrEqual(60)
     expect(g.description.length).toBeGreaterThanOrEqual(100)

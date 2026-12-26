@@ -181,3 +181,11 @@ describe('la fecha de cotejo', () => {
     expect(new Date(`${SEASONAL_VERIFIED_AT}T00:00:00Z`).getTime()).toBeLessThanOrEqual(Date.now())
   })
 })
+
+describe('la clausura del art. 37 de la Ley 19.253', () => {
+  it('no dice que sólo un juez clausura: la preventiva la ordena el Ministerio', () => {
+    const answers = SEASONAL_FAQ.map(faq => faq.answer).join(' ')
+    expect(answers).toContain('clausura preventiva')
+    expect(answers).not.toMatch(/clausura[^.]*sólo las? puede dictar un juez/)
+  })
+})

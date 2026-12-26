@@ -151,3 +151,12 @@ describe('adjustByInflation', () => {
     expect(r.purchasingPower).toBeLessThan(1000)
   })
 })
+
+describe('irpfBracketsUyu con una BPC que no puede ser', () => {
+  it('usa la vigente en vez de franjas negativas', () => {
+    for (const bpc of [-5000, 0, Number.NaN]) {
+      expect(irpfBracketsUyu(bpc), String(bpc)).toEqual(irpfBracketsUyu())
+    }
+    expect(progressiveTax(80000, irpfBracketsUyu(-5000)).total).toBeGreaterThan(0)
+  })
+})

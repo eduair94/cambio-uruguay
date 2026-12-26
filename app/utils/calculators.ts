@@ -288,8 +288,10 @@ export const URUGUAY = {
 
 /** Build the IRPF monthly bracket table in UYU from the BPC table + a BPC value. */
 export function irpfBracketsUyu(bpc: number = URUGUAY.bpc): TaxBracket[] {
+  // Una BPC negativa daba franjas «-$ 575.000 – ∞» e IRPF cero.
+  const safeBpc = nonNegative(bpc) || URUGUAY.bpc
   return URUGUAY.irpfBracketsBpc.map(b => ({
-    upTo: b.upToBpc === null ? null : round(b.upToBpc * bpc, 2),
+    upTo: b.upToBpc === null ? null : round(b.upToBpc * safeBpc, 2),
     rate: b.rate,
   }))
 }
