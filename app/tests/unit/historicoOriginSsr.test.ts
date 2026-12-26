@@ -9,6 +9,7 @@ import * as vue from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import * as format from '../../utils/format'
 import * as rates from '../../utils/rateSource'
+import { canonicalRoutePath } from '../../utils/routeCase'
 import * as brandPage from '../../utils/casaBrandPage'
 
 // Run the real page setup: an exception in its items computed used to turn the
@@ -23,8 +24,11 @@ const { outputText } = ts.transpileModule(script.content, {
 function setupHistory(
   origin: string,
   payload: unknown,
-  localData: unknown = { itau: {}, brou: {}, bcu: {}, gales: {}, scotiabank: {} }
+  localData: unknown = { itau: {}, brou: {}, bcu: {}, gales: {}, scotiabank: {} },
+  prefix = ''
 ) {
+  const navigateTo = vi.fn()
+  const window = { getSelection: () => null as { toString: () => string } | null }
   const seo = vi.fn()
   const head = vi.fn()
   // Records every key + params the page asks i18n for, so the test can prove the
@@ -78,7 +82,10 @@ function setupHistory(
       }
       return { data, error, pending: vue.ref(false), refresh: vi.fn() }
     },
-    useLocalePath: () => (path: string) => path,
+    useLocalePath: () => (path: string) => prefix + path,
+    canonicalRoutePath,
+    navigateTo,
+    window,
     useSeoMeta: seo,
     useHead: head,
     defineOgImageComponent: vi.fn(),
@@ -89,7 +96,7 @@ function setupHistory(
   }
   runInNewContext(outputText, context)
   const setup = context.exports.default.setup({}, { expose: () => {} })
-  return { setup, seo, head, t }
+  return { setup, seo, head, t, navigateTo, window }
 }
 
 const quotes = [
@@ -206,5 +213,23 @@ describe('la primera frase de la descripción sale de claves i18n, no de un lite
     expect(format.dateLocale('en')).toBe('en-US')
     expect((40).toLocaleString(format.dateLocale('en'), { minimumFractionDigits: 2 })).toBe('40.00')
     expect((40).toLocaleString(format.dateLocale('es'), { minimumFractionDigits: 2 })).toBe('40,00')
+  })
+
+  // Clarity, 2026-12-25: on a phone every currency is a card, the visitor pressed the card and then
+  // its price, nothing answered, and they left the page.
+  it('opens the history of a currency from anywhere on its row, in the language of the page', async () => {
+    const { setup, navigateTo, window } = setupHistory('brou', quotes, undefined, '/en')
+    const page = await setup
+    const item = page.filteredItems.value[0]
+    const press = (inside: string | null) =>
+      page.openQuote({ target: { closest: () => inside } }, { item })
+    expect(page.getLink(item)).toBe('/en/historico/brou/usd/billete')
+    press(null)
+    expect(navigateTo).toHaveBeenCalledExactlyOnceWith('/en/historico/brou/usd/billete')
+    // The link of the code navigates by itself, and selecting a price to copy it is not a press.
+    press('a')
+    window.getSelection = () => ({ toString: () => '42,00' })
+    press(null)
+    expect(navigateTo).toHaveBeenCalledOnce()
   })
 })
