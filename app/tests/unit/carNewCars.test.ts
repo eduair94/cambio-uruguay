@@ -102,6 +102,7 @@ describe('la búsqueda de autos y sus 0 km', () => {
       estado: '0km',
       rep: 'facil',
       repcosto: 'economico',
+      puntaje: 'alto',
       costMax: '9000',
       l100Max: '7',
       doors: '5',
@@ -110,7 +111,7 @@ describe('la búsqueda de autos y sus 0 km', () => {
       sort: 'cost_asc',
     }
     expect(carsQueryParams(normalizeCarsQuery(asked))).toEqual(asked)
-    for (const sort of ['parts_easy', 'parts_cheap', 'patente_asc', 'consumption_asc'])
+    for (const sort of ['parts_easy', 'parts_cheap', 'rating', 'patente_asc', 'consumption_asc'])
       expect(normalizeCarsQuery({ estado: '0km', sort }).sort).toBe(sort)
   })
 

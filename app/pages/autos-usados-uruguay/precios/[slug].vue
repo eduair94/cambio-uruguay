@@ -79,6 +79,8 @@
         <CarsPatenteTable :years="data.market.patentes" />
       </section>
 
+      <CarsOwnerReviews id="duenos" :slug="slug" :name="name" ssr class="mb-8" />
+
       <CarsPartsForSale
         :brand-slug="data.market.brandSlug"
         :model-slug="data.market.slug"
@@ -242,6 +244,12 @@ const sections = computed(() => {
       label: 'Patente',
       icon: 'mdi-card-text-outline',
       note: 'Cuánto paga según el año',
+    },
+    {
+      href: '#duenos',
+      label: 'Dueños',
+      icon: 'mdi-account-star-outline',
+      note: 'Qué opinan quienes lo tienen',
     },
     view.care?.recalls.length && {
       href: '#retiros',

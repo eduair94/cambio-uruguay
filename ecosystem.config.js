@@ -1162,6 +1162,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // El puntaje de dueños de cada modelo (`/autos-usados-uruguay`): lee hilos de cinco comunidades por
+      // la API oficial de Reddit (unos 20 minutos, 900 pedidos) y le pregunta a la OMEN 15 cuáles son
+      // opiniones de quien tuvo el auto (40 preguntas por corrida, 80 por día). Ningún otro job del
+      // puente de Mercado Libre se cruza con éste. Necesita APP_MONGO_URI, API_ADMIN_TOKEN y Reddit.
+      name: "currency-car-reviews",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_car_reviews.js",
+      cron_restart: "26 4,16 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // El plan de ingreso: las oportunidades de Search Console, valuadas por lo que paga la
       // familia de página que recibiría el clic.
       //

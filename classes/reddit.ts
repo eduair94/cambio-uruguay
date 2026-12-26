@@ -311,7 +311,12 @@ export interface SearchOptions {
  * results ('all' for the first harvest, 'year' for the incremental daily pass).
  */
 export async function searchPosts(sub: string, query: string, opts: SearchOptions = {}): Promise<RedditPostRaw[]> {
-  if (!redditConfigured()) return [];
+  return (await searchPostsOrNull(sub, query, opts)) ?? [];
+}
+
+/** Igual, pero `null` si Reddit no contestó: «no hay hilos» y «no pude preguntar» no son lo mismo. */
+export async function searchPostsOrNull(sub: string, query: string, opts: SearchOptions = {}): Promise<RedditPostRaw[] | null> {
+  if (!redditConfigured()) return null;
 
   const out: RedditPostRaw[] = [];
   const maxPages = opts.maxPages ?? MAX_SEARCH_PAGES;
@@ -328,10 +333,11 @@ export async function searchPosts(sub: string, query: string, opts: SearchOption
     if (after) q.after = after;
 
     const res = await api<Listing<RawPost>>(`/r/${sub}/search`, q);
-    const children = res?.data?.children ?? [];
+    if (!res) return out.length ? out : null;
+    const children = res.data?.children ?? [];
     out.push(...children.filter((c) => c.kind === "t3").map((c) => toPost(c.data)));
 
-    after = res?.data?.after ?? undefined;
+    after = res.data?.after ?? undefined;
     if (!after || children.length === 0) break;
   }
   return out;
@@ -618,7 +624,9 @@ interface MoreChildrenResponse {
 export async function fetchComments(
   sub: string,
   postId: string,
-  known: ReadonlySet<string> = new Set()
+  known: ReadonlySet<string> = new Set(),
+  /** 0 = un solo pedido: los 500 comentarios más votados alcanzan y el gasto se sabe de antemano. */
+  maxMoreRounds = MAX_MORE_ROUNDS
 ): Promise<RedditCommentRaw[]> {
   if (!redditConfigured()) return [];
 
@@ -643,7 +651,7 @@ export async function fetchComments(
     out.push(c);
   }
 
-  for (let round = 0; round < MAX_MORE_ROUNDS; round++) {
+  for (let round = 0; round < maxMoreRounds; round++) {
     // Never ask Reddit for a comment we already have.
     const batch = pending.splice(0, MORE_BATCH).filter((id) => !seen.has(id));
     if (!batch.length) {

@@ -14,7 +14,7 @@
 import { EXCLUDING_FLAGS } from "./normalize";
 import { CAR_CATALOG_FRESH_DAYS, publicCarListing } from "./project";
 import type {
-  PublicCarListing, PublicCarNewCatalogMeta, PublicCarNewModel, PublicCarNewPrice, PublicCarOwnership, PublicCarPartsGrade, PublicCarUsedPrice,
+  PublicCarListing, PublicCarNewCatalogMeta, PublicCarNewModel, PublicCarNewPrice, PublicCarOwnership, PublicCarPartsGrade, PublicCarReviewGrade, PublicCarUsedPrice,
 } from "./publicTypes";
 import { declaredRisks } from "./risk";
 import { quantile } from "./stats";
@@ -248,11 +248,12 @@ export interface NewCarExtras {
   hasContact?: boolean;
   ownership?: PublicCarOwnership | null;
   parts?: PublicCarPartsGrade | null;
+  review?: PublicCarReviewGrade | null;
 }
 
 /** Una fila pública de 0 km: la misma forma que un usado, sin lo que sólo significa algo en un usado. */
 export function publicNewCar(listing: CarListing, usedPrice: PublicCarUsedPrice | null = null, extras: NewCarExtras = {}): PublicCarListing | null {
-  const row = publicCarListing(listing, null, !!extras.hasContact, extras.ownership ?? null, null, null, extras.parts ?? null);
+  const row = publicCarListing(listing, null, !!extras.hasContact, extras.ownership ?? null, null, null, extras.parts ?? null, null, extras.review ?? null);
   if (!row) return null;
   return {
     ...row,
@@ -282,6 +283,7 @@ export function buildNewCarCatalog(listings: readonly CarListing[], context: {
   prices: NewCarPrices; used: UsedCarPrices;
   ownershipOf?: (listing: CarListing) => PublicCarOwnership;
   partsOf?: (listing: CarListing) => PublicCarPartsGrade | null;
+  reviewOf?: (listing: CarListing) => PublicCarReviewGrade | null;
   contactKeys?: ReadonlySet<string>;
 }): { listings: PublicCarListing[]; meta: PublicCarNewCatalogMeta } {
   const cutoff = context.now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
@@ -290,6 +292,7 @@ export function buildNewCarCatalog(listings: readonly CarListing[], context: {
     hasContact: !!context.contactKeys?.has(listing.key),
     ownership: context.ownershipOf?.(listing) ?? null,
     parts: context.partsOf?.(listing) ?? null,
+    review: context.reviewOf?.(listing) ?? null,
   })).filter((row): row is PublicCarListing => !!row).sort((a, b) => a.key.localeCompare(b.key));
   const models = [...groupBy(fresh, listing => listing.marketSlug)].map(([slug, group]): PublicCarNewModel => {
     const from = context.prices.modelFrom(slug);

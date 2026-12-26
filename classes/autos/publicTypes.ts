@@ -413,6 +413,8 @@ export interface PublicCarListing {
   saleSpeed?: PublicCarSaleSpeed | null;
   /** Repuestos de su modelo y año (classes/autos/repuestosGrade.ts). Null sin calificación. */
   parts?: PublicCarPartsGrade | null;
+  /** El puntaje de sus dueños (classes/carreviews). Null si el modelo todavía no juntó opiniones suficientes. */
+  review?: PublicCarReviewGrade | null;
   /** Los daños que se ven en las fotos del aviso, cada uno con su foto; sólo la sirve la ficha. */
   photoInspection?: PublicCarPhotoInspection | null;
   /** Ausente en un usado; "new" en un 0 km (colección `carnewcatalog`). */
@@ -988,4 +990,49 @@ export interface PublicCarAdvisorSnapshot {
   generatedAt: string;
   usdUyu: number;
   data: PublicCarAdvisorSnapshotData;
+}
+
+/** Lo que un dueño elogia o critica de su auto: lista cerrada (classes/carreviews/themes.ts). */
+export type PublicCarReviewTheme =
+  | "consumo" | "confiabilidad" | "mantenimiento" | "repuestos" | "motor" | "caja" | "manejo" | "confort"
+  | "espacio" | "seguridad" | "terminacion" | "tecnologia" | "precio" | "autonomia";
+
+/** El puntaje de dueños del modelo, en cada aviso: de 1 a 5 y de cuántas personas sale. */
+export interface PublicCarReviewGrade {
+  score: number;
+  people: number;
+}
+
+export interface PublicCarReviewThemeCount {
+  theme: PublicCarReviewTheme;
+  people: number;
+}
+
+export type PublicCarReviewCountry = "uy" | "ar" | "br" | "cl";
+
+/** Un hilo público de donde salieron opiniones: su título y su enlace, nunca lo que dijo alguien. */
+export interface PublicCarReviewThread {
+  title: string;
+  sub: string;
+  url: string;
+  people: number;
+}
+
+/** Las opiniones de dueños de un modelo (colección `carreviewreports`, un documento por modelo). */
+export interface PublicCarReviewReport {
+  marketSlug: string;
+  brand: string;
+  model: string;
+  /** Null con menos de las personas necesarias: todavía sin puntaje. */
+  score: number | null;
+  people: number;
+  /** Cuántas personas pusieron 1, 2, 3, 4 y 5. */
+  histogram: number[];
+  likes: PublicCarReviewThemeCount[];
+  dislikes: PublicCarReviewThemeCount[];
+  countries: Partial<Record<PublicCarReviewCountry, number>>;
+  /** De esas personas, las que calificaron en este sitio. */
+  site: number;
+  threads: PublicCarReviewThread[];
+  updatedAt: string;
 }

@@ -30,6 +30,12 @@ import {
   CAR_PARTS_EASES,
   CAR_PARTS_EASE_LABELS,
 } from './carParts'
+import {
+  CAR_REVIEW_BANDS,
+  CAR_REVIEW_BAND_LABELS,
+  carReviewScoresIn,
+  type CarReviewBand,
+} from './carReviews'
 import { CAR_SIZES, CAR_SIZE_LABELS } from './carSize'
 import type { FacebookItemView } from './facebookItem'
 import type {
@@ -83,6 +89,7 @@ export const CAR_SORTS = [
   'sale_fast',
   'parts_easy',
   'parts_cheap',
+  'rating',
 ] as const
 export type CarSort = (typeof CAR_SORTS)[number]
 /**
@@ -107,6 +114,7 @@ export const CAR_NEW_SORTS: readonly CarSort[] = [
   'patente_asc',
   'parts_easy',
   'parts_cheap',
+  'rating',
 ]
 /** Las oportunidades son todas de usados: con ese orden, «los dos» no mostraría un 0 km en la primera página. */
 export const carsDefaultSort = (estado: CarState | ''): CarSort =>
@@ -313,6 +321,7 @@ export const CAR_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
   sale: CAR_SALE_SPEEDS,
   rep: CAR_PARTS_EASES,
   repcosto: CAR_PARTS_COSTS,
+  puntaje: CAR_REVIEW_BANDS,
   color: CAR_COLORS,
   department: CAR_DEPARTMENTS,
   seller: CAR_SELLERS,
@@ -375,6 +384,8 @@ export interface CarsQuery {
   /** Repuestos de su modelo y año (utils/carParts.ts): qué tan fáciles y qué tan caros. Sin calificación, no aparece. */
   rep: PublicCarPartsEase[]
   repcosto: PublicCarPartsCost[]
+  /** Puntaje de sus dueños, por tramos (utils/carReviews.ts). Un modelo sin puntaje no aparece. */
+  puntaje: CarReviewBand[]
   /** Puertas y color, que sólo conocemos de la ficha propia del aviso. */
   doors: number | null
   color: string
@@ -427,6 +438,7 @@ export interface CarsResponse {
     saleSpeeds?: CarFacet[]
     partsEases?: CarFacet[]
     partsCosts?: CarFacet[]
+    ratings?: CarFacet[]
   }
   /** Los 0 km que hay para sumar; null si todavía no se publicó ninguno. */
   newCars?: Pick<PublicCarNewCatalogMeta, 'listings' | 'lastReadAt'> | null
@@ -624,6 +636,7 @@ function anyCarsQuery(input: Record<string, unknown>): CarsQuery {
     sale: listOf(input.sale, CAR_SALE_SPEEDS),
     rep: listOf(input.rep, CAR_PARTS_EASES),
     repcosto: listOf(input.repcosto, CAR_PARTS_COSTS),
+    puntaje: listOf(input.puntaje, CAR_REVIEW_BANDS),
     doors: integer(input.doors, 1, 9),
     color: oneOf(input.color, CAR_COLORS),
     department: oneOf(input.department, CAR_DEPARTMENTS),
@@ -726,6 +739,7 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   // Y con los repuestos: un modelo-año sin medir no es «fácil» ni «difícil».
   if (query.rep.length) match['parts.ease'] = { $in: query.rep }
   if (query.repcosto.length) match['parts.cost'] = { $in: query.repcosto }
+  if (query.puntaje.length) match['review.score'] = { $in: carReviewScoresIn(query.puntaje) }
   if (query.doors !== null) match.doors = query.doors
   if (query.color) match.color = query.color
   if (query.department) match.department = query.department
@@ -784,6 +798,7 @@ export function carsSortField(query: Pick<CarsQuery, 'sort' | 'costKm' | 'cover'
   if (query.sort === 'sale_fast') return 'saleSpeed.share'
   if (query.sort === 'parts_easy') return 'parts.easeRank'
   if (query.sort === 'parts_cheap') return 'parts.costIndex'
+  if (query.sort === 'rating') return 'review.score'
   return null
 }
 
@@ -792,11 +807,13 @@ export function carsSort(
 ): Record<string, 1 | -1> {
   const { sort } = query
   if (sort === 'km_asc') return { km: 1, key: 1 }
-  // El único orden por un dato que va de mayor a menor: primero los que más rápido se van.
+  // De mayor a menor: primero los que más rápido se van.
   if (sort === 'sale_fast') return { 'saleSpeed.share': -1, priceUsd: 1, key: 1 }
   // Los repuestos más fáciles primero; a igual facilidad, los más baratos.
   if (sort === 'parts_easy')
     return { 'parts.easeRank': -1, 'parts.costIndex': 1, priceUsd: 1, key: 1 }
+  // A igual puntaje, el que lo saca de más personas.
+  if (sort === 'rating') return { 'review.score': -1, 'review.people': -1, priceUsd: 1, key: 1 }
   const field = carsSortField(query)
   if (field) return { [field]: 1, priceUsd: 1, key: 1 }
   if (sort === 'price_asc') return { priceUsd: 1, key: 1 }
@@ -1098,6 +1115,12 @@ export function carsFilterChips(
       'repcosto',
       `Repuestos ${query.repcosto.map(cost => CAR_PARTS_COST_CHIP[cost]).join(' o ')}`,
       ['repcosto']
+    )
+  if (query.puntaje.length)
+    add(
+      'puntaje',
+      `Puntaje de dueños: ${query.puntaje.map(band => CAR_REVIEW_BAND_LABELS[band].toLowerCase()).join(' o ')}`,
+      ['puntaje']
     )
 
   if (query.yearMin && query.yearMax)

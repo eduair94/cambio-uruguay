@@ -333,7 +333,7 @@
 
         <!-- Los mismos bloques que la vista rápida del directorio (components/cars/). -->
         <section
-          v-if="car.safety || car.parts || hasConsumption || car.dimensions"
+          v-if="car.safety || car.parts || hasConsumption || car.dimensions || car.review"
           id="seguridad-y-medidas"
           class="car-page__section"
           aria-labelledby="car-figures-title"
@@ -363,6 +363,11 @@
                 :fuel="car.fuel"
                 :economy="car.fuelEconomy"
                 :costs="data.insight?.costs"
+              />
+              <CarsOwnerReviews
+                :slug="car.marketSlug"
+                :name="`${car.brand} ${car.model}`"
+                :grade="car.review"
               />
             </div>
           </div>
@@ -656,6 +661,7 @@ const figures = computed(() =>
     car.value?.parts || partsForSale.value ? 'repuestos' : null,
     hasConsumption.value ? 'consumo' : null,
     car.value?.dimensions ? 'medidas' : null,
+    car.value?.review ? 'opiniones de dueños' : null,
   ].filter((part): part is string => !!part)
 )
 const figuresTitle = computed(() => joinFigures(figures.value))

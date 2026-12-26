@@ -31,9 +31,12 @@ export interface CarMatchHints {
 // nothing ("vendo uno de mis autos", "punto de venta").
 const NEEDS_BRAND = new Set(["uno", "up", "ka", "punto", "idea", "city", "fit", "one", "move", "life", "sol", "linea", "classic", "master"]);
 
+/** Lo que hace falta de un modelo para reconocerlo en un texto. */
+export type NamedModel = Pick<CarDictionaryModel, "names">;
+
 const has = (text: string, name: string): boolean => !!name && text.includes(` ${name} `);
 // "v5", "c3", "x1", "i30": short names with a digit belong to several brands (FAW V5, Brilliance V5).
-const needsBrand = (name: string): boolean =>
+export const needsBrand = (name: string): boolean =>
   NEEDS_BRAND.has(name) || /^\d+$/.test(name.replace(/ /g, "")) || (name.length <= 3 && /\d/.test(name));
 
 function findBrand(text: string, dictionary: CarDictionary, hint: string | null | undefined): CarDictionaryBrand | null {
