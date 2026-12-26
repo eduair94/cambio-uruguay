@@ -28,7 +28,7 @@
         <StatTile
           v-if="page.exit"
           :class="{ interest__none: !data?.exits }"
-          label="Siguieron"
+          label="Clics"
           :value="figure(data?.exits)"
           :note="page.exit"
         />

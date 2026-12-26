@@ -6,14 +6,18 @@
       segundos. Cada persona cuenta una vez por día en cada una.
     </li>
     <li>
-      Sólo cuenta quien entra desde Uruguay, y se descartan los programas automáticos. Lo que se
-      mira en Mercado Libre, Facebook u otros sitios no está acá.
+      Sólo cuenta quien entra desde Uruguay, y se descartan los programas automáticos. Las visitas
+      que un aviso recibe en Mercado Libre, Facebook u otros sitios no están incluidas.
     </li>
     <li v-if="ownSince">
-      Contamos nuestras propias visitas desde el <b>{{ viewsDay(ownSince) }}</b
-      >. Las de antes son de Google Analytics y son menos, porque ahí sólo está quien aceptó las
-      cookies. Por eso un período se compara con el anterior sólo cuando contamos los dos nosotros.
-      Cuántos siguieron al sitio original también se cuenta desde ese día.
+      Este sitio cuenta sus propias visitas y los clics hacia el aviso original desde el
+      <b>{{ viewsDay(ownSince) }}</b
+      >.
+    </li>
+    <li v-if="ownSince">
+      Las visitas anteriores a esa fecha salen de Google Analytics y son menos, porque sólo incluyen
+      a quien aceptó las cookies. Por eso un período se compara con el anterior sólo si las visitas
+      de los dos las contó este sitio.
     </li>
     <li>
       No guardamos quién miró qué: sólo el total de cada día.
