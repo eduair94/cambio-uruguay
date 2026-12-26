@@ -58,14 +58,19 @@ function groupBy<T>(items: readonly T[], keyOf: (item: T) => string): Map<string
  * Un aviso por auto ofrecido: la misma concesionaria repite el mismo modelo, versión y precio en
  * varios avisos (uno por color o por sucursal). Queda el visto más recientemente —o uno del mismo día
  * del que ya leímos la ficha, que trae las fotos y el equipamiento—, con la primera fecha en que se
- * vio cualquiera de ellos.
+ * vio cualquiera de ellos. Una copia sin versión es la misma oferta que la única versión nombrada entre
+ * las demás: la versión puede venir de la ficha, y las fichas se leen de a una.
  */
 export function foldNewCarCopies(listings: readonly CarListing[]): CarListing[] {
-  const offers = groupBy(listings, listing => [
-    sellerOf(listing), listing.marketSlug, listing.year, listing.trim, listing.engine, listing.transmission, listing.fuel,
+  const alike = groupBy(listings, listing => [
+    sellerOf(listing), listing.marketSlug, listing.year, listing.engine, listing.transmission, listing.fuel,
     listing.price, listing.currency,
   ].join("|"));
-  return [...offers.values()].map(copies => {
+  const offers = [...alike.values()].flatMap(copies => {
+    const versions = groupBy(copies, copy => copy.trim ?? "");
+    return versions.size === 2 && versions.has("") ? [copies] : [...versions.values()];
+  });
+  return offers.map(copies => {
     const byDate = [...copies].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || a.key.localeCompare(b.key));
     const sameDay = Date.parse(byDate[0]!.lastSeen) - 86_400_000;
     const newest = byDate.find(copy => copy.detail && Date.parse(copy.lastSeen) >= sameDay) ?? byDate[0]!;

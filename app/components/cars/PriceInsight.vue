@@ -96,7 +96,7 @@
         {{ formatCarUsd(car.priceUsd) }}.
       </p>
       <p v-if="isNew && !car.trim" class="text-body-2 text-medium-emphasis mb-2">
-        El aviso no deja claro qué versión es, así que no damos un veredicto: entre versiones de un
+        No pudimos identificar qué versión es, así que no damos un veredicto: entre versiones de un
         {{ car.model }} el precio cambia mucho.
       </p>
       <p v-else-if="isNew" class="text-body-2 text-medium-emphasis mb-2">

@@ -49,6 +49,12 @@ describe("foldNewCarCopies", () => {
     expect(copies("2026-12-23T03:00:00.000Z")).toEqual(["ml-1"]);
     expect(copies("2026-12-16T03:00:00.000Z")).toEqual(["ml-2"]);
   });
+  it("una copia sin versión es la misma oferta que la única versión nombrada; entre dos versiones no se adivina", () => {
+    const keysOf = (...trims: (string | null)[]) => foldNewCarCopies(trims.map((trim, index) => car({ sellerId: "a", key: `ml-${index}`, trim }))).length;
+    expect(keysOf("premier", null, null)).toBe(1);
+    expect(keysOf("premier", "ltz", null)).toBe(3);
+    expect(keysOf(null, null)).toBe(1);
+  });
 });
 
 describe("la versión de un 0 km", () => {

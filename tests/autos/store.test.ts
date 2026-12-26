@@ -261,6 +261,9 @@ describe("publishCarContacts", () => {
     collections.set("carcontacts", collection);
     await publishCarContacts([{ ...record, phones: [...record.phones] }], "2026-09-21T00:00:00.000Z", ["ml-MLU2"]);
     expect(collection.deleteMany).toHaveBeenCalledWith({ key: { $nin: ["ml-MLU1", "ml-MLU2"] } });
+    collection.deleteMany.mockClear();
+    expect(await publishCarContacts([{ ...record, phones: [...record.phones] }], "2026-09-21T00:00:00.000Z", null)).toEqual({ written: 1, removed: 0 });
+    expect(collection.deleteMany).not.toHaveBeenCalled();
   });
 
   it("with no adverts left it empties the base instead of keeping stale numbers", async () => {

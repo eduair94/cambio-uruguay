@@ -566,9 +566,10 @@ const dealerContactKey = (source: CarSource): string => `uy-cars-dealer-contact-
  * La base de teléfonos se reescribe ENTERA con cada catálogo publicado: lo que salió del catálogo
  * (vendido, retirado, no visto en 4 días) se borra acá, así la base nunca guarda el número de un
  * aviso que ya no existe. Ver classes/autos/contacts/build.ts. `keep`: los avisos de un catálogo que
- * esta corrida no reescribió (./publishedCarKeys): siguen publicados, así que su número también.
+ * esta corrida no reescribió (./publishedCarKeys): siguen publicados, así que su número también. `null`
+ * si no se pudieron leer: esta vez no se borra ninguno.
  */
-export async function publishCarContacts(records: readonly CarContactRecord[], updatedAt: string, keep: readonly string[] = []): Promise<{ written: number; removed: number }> {
+export async function publishCarContacts(records: readonly CarContactRecord[], updatedAt: string, keep: readonly string[] | null = []): Promise<{ written: number; removed: number }> {
   await nativeReady();
   const collection = appConnection().collection(CAR_CONTACTS_COLLECTION);
   await collection.createIndex({ key: 1 }, { unique: true });
@@ -577,6 +578,7 @@ export async function publishCarContacts(records: readonly CarContactRecord[], u
       replaceOne: { filter: { key: record.key }, replacement: { ...record, updatedAt }, upsert: true },
     })), { ordered: false });
   }
+  if (!keep) return { written: records.length, removed: 0 };
   const removed = await collection.deleteMany({ key: { $nin: [...records.map(record => record.key), ...keep] } });
   return { written: records.length, removed: removed.deletedCount ?? 0 };
 }

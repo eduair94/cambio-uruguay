@@ -606,10 +606,11 @@ async function main(): Promise<void> {
   // Los teléfonos, después de los dos catálogos: de cada uno que se reescribió, los de sus avisos; del que
   // se conservó, los que ya tenía. Si no, sus botones quedarían sin número.
   const rewritten = new Set([...(catalogRefusal ? [] : catalog.listings), ...(newPublished ? newCatalog!.listings : [])].map(row => row.key));
-  const keptKeys = [
-    ...(catalogRefusal ? await publishedCarKeys(CAR_CATALOG_COLLECTION) : []),
-    ...(newPublished ? [] : await publishedCarKeys(CAR_NEW_CATALOG_COLLECTION)),
-  ];
+  const untouched = [...(catalogRefusal ? [CAR_CATALOG_COLLECTION] : []), ...(newPublished ? [] : [CAR_NEW_CATALOG_COLLECTION])];
+  const keptKeys = await Promise.all(untouched.map(publishedCarKeys)).then(keys => keys.flat()).catch(error => {
+    console.error("[autos] no se pudo leer un catálogo conservado; esta vez no se borra ningún teléfono:", error);
+    return null;
+  });
   const published = await publishCarContacts(contacts.filter(contact => rewritten.has(contact.key)), generatedAt, keptKeys);
   console.log(`[autos] teléfonos publicados ${published.written}, borrados ${published.removed}`);
   const previousStats = await loadOpportunityStats();
