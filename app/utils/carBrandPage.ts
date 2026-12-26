@@ -78,7 +78,8 @@ export interface CarBrandResponse {
   indexable: boolean
 }
 
-const plain = (value: string): string =>
+/** Sin tildes ni mayúsculas: los avisos escriben «Byd» y «Citroen» donde Mercado Libre dice otra cosa. */
+export const plainCarName = (value: string): string =>
   value
     .normalize('NFD')
     .replace(/[\u0300-\u036F]/g, '')
@@ -95,11 +96,11 @@ export function filterCarModels(
   rows: readonly CarModelIndexRow[],
   { search, bodies = [] }: CarModelFilter
 ): CarModelIndexRow[] {
-  const words = plain(search ?? '')
+  const words = plainCarName(search ?? '')
     .split(/\s+/)
     .filter(Boolean)
   return rows.filter(row => {
-    const name = plain(`${row.brand} ${row.model}`)
+    const name = plainCarName(`${row.brand} ${row.model}`)
     return (
       words.every(word => name.includes(word)) &&
       (!bodies.length || (row.body !== null && bodies.includes(row.body)))
@@ -115,6 +116,11 @@ export function carModelBrands(
   rows: readonly CarModelIndexRow[],
   totals: ReadonlyMap<string, number> = new Map()
 ): CarBrandModels[] {
+  const counts = new Map<string, number>()
+  for (const [name, listings] of totals) {
+    const key = plainCarName(name)
+    counts.set(key, (counts.get(key) ?? 0) + listings)
+  }
   const brands = new Map<string, CarBrandModels & { names: Set<string> }>()
   for (const row of rows) {
     const slug = carBrandSlug(row.brandSlug)
@@ -126,14 +132,14 @@ export function carModelBrands(
       names: new Set<string>(),
     }
     if (row.brandSlug === slug) brand.name = row.brand
-    brand.names.add(row.brand)
+    brand.names.add(plainCarName(row.brand))
     brand.models.push(row)
     brands.set(slug, brand)
   }
   return [...brands.values()]
     .map(({ names, ...brand }) => {
       const summed = brand.models.reduce((sum, row) => sum + row.listings, 0)
-      const counted = [...names].reduce((sum, name) => sum + (totals.get(name) ?? 0), 0)
+      const counted = [...names].reduce((sum, name) => sum + (counts.get(name) ?? 0), 0)
       return { ...brand, listings: Math.max(summed, counted) }
     })
     .sort((a, b) => b.listings - a.listings || a.name.localeCompare(b.name, 'es'))

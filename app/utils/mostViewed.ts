@@ -72,7 +72,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todos los autos',
     crumb: 'Autos usados',
     title: 'Los autos usados más vistos en Uruguay',
-    lead: 'Qué autos abre la gente en el directorio, qué marcas y modelos se miran más y en qué precios.',
+    lead: 'Qué autos consulta la gente en el directorio, qué marcas y modelos se miran más y en qué precios.',
     description:
       'Los autos usados que más se miran en Uruguay esta semana y este mes: ranking de avisos, marcas, modelos y precios con más interés.',
     itemPath: under('/autos-usados-uruguay'),
@@ -83,7 +83,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todos los alquileres',
     crumb: 'Alquileres',
     title: 'Los alquileres más vistos en Uruguay',
-    lead: 'Qué casas y apartamentos abre la gente, qué barrios se miran más y en qué precios.',
+    lead: 'Qué casas y apartamentos consulta la gente, qué barrios se miran más y en qué precios.',
     description:
       'Los alquileres que más se miran en Uruguay esta semana y este mes: ranking de avisos, barrios, dormitorios y precios con más interés.',
     itemPath: under('/alquileres'),
@@ -94,7 +94,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todas las viviendas',
     crumb: 'Viviendas en venta',
     title: 'Las viviendas en venta más vistas en Uruguay',
-    lead: 'Qué casas y apartamentos en venta abre la gente, qué barrios se miran más y en qué precios.',
+    lead: 'Qué casas y apartamentos en venta consulta la gente, qué barrios se miran más y en qué precios.',
     description:
       'Las casas y los apartamentos en venta que más se miran en Uruguay: ranking de avisos, barrios y precios con más interés.',
     itemPath: under('/venta-viviendas-uruguay'),
@@ -105,7 +105,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todas las motos',
     crumb: 'Motos usadas',
     title: 'Las motos usadas más vistas en Uruguay',
-    lead: 'Qué motos abre la gente en el directorio, qué marcas y cilindradas se miran más y en qué precios.',
+    lead: 'Qué motos consulta la gente en el directorio, qué marcas y cilindradas se miran más y en qué precios.',
     description:
       'Las motos usadas que más se miran en Uruguay esta semana y este mes: ranking de avisos, marcas, cilindradas y precios con más interés.',
     itemPath: under('/motos-usadas-uruguay/aviso'),
@@ -116,7 +116,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todas las computadoras',
     crumb: 'Computadoras usadas',
     title: 'Las computadoras usadas más vistas en Uruguay',
-    lead: 'Qué notebooks, PC y piezas abre la gente, qué líneas se miran más y en qué precios.',
+    lead: 'Qué notebooks, PC y piezas consulta la gente, qué líneas se miran más y en qué precios.',
     description:
       'Las notebooks y PC usadas que más se miran en Uruguay: ranking de avisos, líneas y precios con más interés.',
     itemPath: under('/computadoras-usadas-uruguay/aviso'),
@@ -141,7 +141,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todos los monopatines',
     crumb: 'Monopatines eléctricos',
     title: 'Los monopatines eléctricos más vistos en Uruguay',
-    lead: 'Qué modelos y avisos de monopatines abre la gente, y qué marcas se miran más.',
+    lead: 'Qué modelos y avisos de monopatines consulta la gente, y qué marcas se miran más.',
     description:
       'Los monopatines eléctricos que más se miran en Uruguay: ranking de modelos, avisos y marcas con más interés.',
     itemPath: models('/monopatines-electricos-uruguay'),
@@ -153,7 +153,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todas las bicicletas',
     crumb: 'Bicicletas eléctricas',
     title: 'Las bicicletas eléctricas más vistas en Uruguay',
-    lead: 'Qué modelos y avisos de bicicletas eléctricas abre la gente, y qué marcas se miran más.',
+    lead: 'Qué modelos y avisos de bicicletas eléctricas consulta la gente, y qué marcas se miran más.',
     description:
       'Las bicicletas eléctricas que más se miran en Uruguay: ranking de modelos, avisos y marcas con más interés.',
     itemPath: models('/bicicletas-electricas-uruguay'),
@@ -164,7 +164,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todos los productos',
     crumb: 'Equipar una casa',
     title: 'Los productos para la casa más vistos en Uruguay',
-    lead: 'Qué heladeras, lavarropas, colchones y muebles abre la gente, y qué se mira más.',
+    lead: 'Qué heladeras, lavarropas, colchones y muebles consulta la gente, y qué se mira más.',
     description:
       'Las heladeras, los lavarropas, los colchones y los muebles que más se miran en Uruguay: ranking de avisos y categorías con más interés.',
     itemPath: none,
@@ -174,7 +174,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todas las cortadoras',
     crumb: 'Cortadoras de césped',
     title: 'Las cortadoras de césped más vistas en Uruguay',
-    lead: 'Qué cortadoras, tractores y robots abre la gente, y qué marcas y motores se miran más.',
+    lead: 'Qué cortadoras, tractores y robots consulta la gente, y qué marcas y motores se miran más.',
     description:
       'Las cortadoras de césped, los tractores y los robots que más se miran en Uruguay: ranking de avisos, marcas y motores con más interés.',
     itemPath: none,
@@ -184,7 +184,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todos los repuestos',
     crumb: 'Repuestos de autos',
     title: 'Los repuestos de autos más vistos en Uruguay',
-    lead: 'Qué repuestos abre la gente, para qué marcas y qué piezas se buscan más.',
+    lead: 'Qué repuestos consulta la gente, para qué marcas y qué piezas se buscan más.',
     description:
       'Los repuestos de autos que más se miran en Uruguay: ranking de avisos, marcas y piezas con más interés.',
     itemPath: none,
@@ -233,7 +233,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todos los emprendimientos',
     crumb: 'Emprendimientos',
     title: 'Los emprendimientos de Instagram más vistos en Uruguay',
-    lead: 'Qué emprendimientos abre la gente y qué rubros se miran más.',
+    lead: 'Qué emprendimientos consulta la gente y qué rubros se miran más.',
     description:
       'Los emprendimientos uruguayos de Instagram que más se miran: ranking de cuentas y rubros con más interés.',
     one: 'emprendimiento',
@@ -246,7 +246,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todas las apps',
     crumb: 'Apps hechas en Uruguay',
     title: 'Las apps y los juegos uruguayos más vistos',
-    lead: 'Qué apps y juegos hechos en Uruguay abre la gente, y de qué tipo.',
+    lead: 'Qué apps y juegos hechos en Uruguay consulta la gente, y de qué tipo.',
     description:
       'Las apps y los juegos hechos en Uruguay que más se miran: ranking de esta semana y de este mes, con la ficha de cada uno.',
     one: 'app o juego',
@@ -259,7 +259,7 @@ export const MOST_VIEWED_PAGES = [
     liveLabel: 'Todos los residenciales',
     crumb: 'Residenciales',
     title: 'Los residenciales para adultos mayores más consultados',
-    lead: 'Qué residenciales mira la gente en el directorio y en qué departamentos.',
+    lead: 'Qué residenciales para adultos mayores consulta la gente y en qué departamentos de Uruguay.',
     description:
       'Los residenciales para adultos mayores que más se consultan en Uruguay: ranking de esta semana y de este mes, con la ficha de cada uno.',
     one: 'residencial',
@@ -407,8 +407,8 @@ export function interestRatio(row: Pick<MostViewedSegmentRow, 'visitsPct' | 'lis
   if (row.listedPct <= 0) return ''
   const ratio = row.visitsPct / row.listedPct
   if (ratio >= 1.3)
-    return `Se mira ${ratio.toLocaleString('es-UY', { maximumFractionDigits: 1 })} veces lo que pesa en la oferta`
-  if (ratio <= 0.7) return 'Se mira menos de lo que se ofrece'
+    return `${ratio.toLocaleString('es-UY', { maximumFractionDigits: 1 })} veces más interés que oferta`
+  if (ratio <= 0.7) return 'Menos interés que oferta'
   return ''
 }
 
