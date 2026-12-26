@@ -18,7 +18,9 @@
     </template>
     <template #item.price="{ item }">
       <template v-if="item.price">
-        <strong>{{ formatCarUsdSpan(item.price.low, item.price.high) }}</strong>
+        <strong>{{
+          formatCarUsdSpan(resaleHundreds(item.price.low), resaleHundreds(item.price.high))
+        }}</strong>
       </template>
       <template v-else-if="item.adverts">Pocos avisos para decirlo</template>
       <template v-else>—</template>
@@ -28,6 +30,7 @@
 
 <script setup lang="ts">
 import { formatCarUsdSpan } from '~/utils/carOpportunitySummary'
+import { resaleHundreds } from '~/utils/carResale'
 import { CARS_PATH } from '~/utils/cars'
 import type { PublicCarResaleFamily } from '~/utils/carsPublic'
 

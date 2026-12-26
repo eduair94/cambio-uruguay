@@ -24,16 +24,15 @@
           title="Conservan más que el resto y además se van rápido"
         >
           <template #block>
-            <p>
-              <template v-for="(model, index) in both" :key="model.marketSlug"
-                >{{ index ? ', ' : ''
-                }}<NuxtLink
-                  :to="localePath(carMarketPath(model.marketSlug))"
-                  class="cu-link notranslate"
-                  translate="no"
-                  >{{ resaleModelName(model) }}</NuxtLink
-                ></template
-              >.
+            <p class="d-flex flex-wrap ga-3">
+              <NuxtLink
+                v-for="model in both"
+                :key="model.marketSlug"
+                :to="localePath(carMarketPath(model.marketSlug))"
+                class="cu-link notranslate"
+                translate="no"
+                >{{ resaleModelName(model) }}</NuxtLink
+              >
             </p>
           </template>
         </KeyNote>
@@ -96,10 +95,7 @@
       <ul>
         <li>
           <strong>No es un pronóstico.</strong> Compara autos de distinta edad con los precios de
-          hoy. Si baja todo el mercado, bajan todos:
-          <NuxtLink :to="localePath('/evolucion-precio-autos-usados-uruguay')"
-            >mirá cómo viene</NuxtLink
-          >.
+          hoy. Si baja todo el mercado, bajan todos.
         </li>
         <li>
           <strong>Los baratos tienen un piso.</strong> Un auto de pocos miles de dólares ya no baja
