@@ -95,4 +95,14 @@ describe('the share button is on the page, not only in the footer', () => {
     const missing = files.filter(page => !withButton(page.source)).map(page => page.url)
     expect(missing.sort()).toEqual([...NO_BUTTON].sort())
   })
+
+  // `ShareButtons` draws nothing on an address that may not be shared, and says nothing about it:
+  // /oportunidades-reddit asked for the button for two months and never showed it.
+  it('no page asks for a button that is never drawn', () => {
+    const silent = routes(PAGES)
+      .filter(file => /<(?:ShareButtons|PageCrumbs)\b/.test(readFileSync(file, 'utf8')))
+      .map(sampleUrl)
+      .filter(url => normalizeSharePath(url) === null && !NOT_SHAREABLE.has(url))
+    expect(silent).toEqual([])
+  })
 })

@@ -1,6 +1,6 @@
 <template>
   <VContainer class="ine-page py-6">
-    <VBreadcrumbs
+    <PageCrumbs
       class="px-0 pb-2"
       :items="[
         { title: 'Inicio', to: localePath('/') },
@@ -35,7 +35,6 @@
           <VBtn variant="text" prepend-icon="mdi-chat-processing-outline" :to="assistantLink">
             Preguntarle al asistente
           </VBtn>
-          <ShareButtons :url="canonicalUrl" :text="title" :description="description" />
         </div>
       </div>
       <div class="ine-hero__art" aria-hidden="true">

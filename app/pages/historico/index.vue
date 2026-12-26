@@ -10,7 +10,7 @@
             <ClientOnly>
               <Updated />
             </ClientOnly>
-            <ShareButtons compact variant="tonal" color="link" />
+            <ShareButtons compact variant="tonal" color="link" class="ms-auto" />
           </v-card-title>
           <!-- Filtros -->
           <v-card-text>

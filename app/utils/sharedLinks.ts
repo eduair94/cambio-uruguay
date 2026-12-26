@@ -40,6 +40,8 @@ const SHAREABLE_EXCLUDED: ReadonlySet<string> = new Set([
   '/motos-usadas-uruguay/comparar',
   '/monopatines-electricos-uruguay/comparar',
   '/bicicletas-electricas-uruguay/comparar',
+  // Public and read by link; out of the index because it is mostly quoted text from Reddit.
+  '/oportunidades-reddit',
 ])
 const staticRoutes = new Set([
   '/',
@@ -127,6 +129,7 @@ const queryKeys: Record<string, Set<string>> = {
     'currency currency_with amount wantTo location date notInterBank notConditional exchangeHouses'
   ),
   '/buscar': keys('q'),
+  '/oportunidades-reddit': keys('q sub family state sort fresh'),
   '/sucursales': keys('location search'),
   '/mapa': keys('cash'),
   '/pizarra': keys('c'),

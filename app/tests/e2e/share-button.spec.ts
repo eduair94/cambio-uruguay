@@ -26,7 +26,12 @@ const SAMPLE = [
   '/pizarra',
   '/que-auto-comprar-uruguay',
 ]
-const routes = SHOTS ? staticRoutes(/<(?:ShareButtons|PageCrumbs|ContentPage)\b/) : SAMPLE
+/** `/mi-lista` shares a list, and has none to share until something is saved. The home keeps the
+ *  button among the actions of its hero, under the rates. */
+const ELSEWHERE = new Set(['/', '/mi-lista'])
+const routes = SHOTS
+  ? staticRoutes(/<(?:ShareButtons|PageCrumbs|ContentPage)\b/).filter(r => !ELSEWHERE.has(r))
+  : SAMPLE
 
 /** How far down the first button may start: the first screen of a phone. */
 const FIRST_SCREEN = 640
@@ -42,14 +47,17 @@ async function readButton(page: Page) {
     const box = trigger.getBoundingClientRect()
 
     // The lines of text of the title and the crumbs, not their boxes: a title floated around the
-    // button has a box that passes under it and no letter there.
+    // button has a box that passes under it and no letter there. A line's rectangle is the font's
+    // whole ascent and descent, taller than the letters (a 44px one for 30px capitals), so its
+    // first and last sixth do not count.
     const covered: string[] = []
     for (const el of Array.from(document.querySelectorAll('main h1, main .v-breadcrumbs-item'))) {
       const range = document.createRange()
       range.selectNodeContents(el)
       for (const line of Array.from(range.getClientRects())) {
         const across = Math.min(line.right, box.right) - Math.max(line.left, box.left)
-        const down = Math.min(line.bottom, box.bottom) - Math.max(line.top, box.top)
+        const air = line.height / 6
+        const down = Math.min(line.bottom - air, box.bottom) - Math.max(line.top + air, box.top)
         if (across > 1 && down > 3) covered.push((el.textContent ?? '').trim().slice(0, 60))
       }
     }

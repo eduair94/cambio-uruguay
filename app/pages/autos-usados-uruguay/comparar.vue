@@ -16,6 +16,12 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
       >
         {{ t('directory') }}
       </VBtn>
+      <ShareButtons
+        corner
+        :url="shareUrl"
+        :text="shareTitle"
+        :description="entries.length ? shareDescription : undefined"
+      />
       <h1 class="cu-page-title mb-3">{{ t('title') }}</h1>
       <p class="comparison-prose text-body-1 mb-0">{{ t('intro') }}</p>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
@@ -42,17 +48,14 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
             t('clearSelection')
           }}</VBtn>
         </div>
-        <div v-if="entries.length >= 2" class="d-flex flex-wrap ga-2">
-          <VBtn
-            v-if="keys.length < CAR_COMPARISON_LIMIT"
-            href="#comparison-search"
-            variant="outlined"
-            size="small"
-            prepend-icon="mdi-plus"
-            >{{ t('addAnother') }}</VBtn
-          >
-          <ShareButtons :url="shareUrl" :text="shareTitle" :description="shareDescription" />
-        </div>
+        <VBtn
+          v-if="entries.length >= 2 && keys.length < CAR_COMPARISON_LIMIT"
+          href="#comparison-search"
+          variant="outlined"
+          size="small"
+          prepend-icon="mdi-plus"
+          >{{ t('addAnother') }}</VBtn
+        >
       </div>
       <VProgressLinear
         v-if="status === 'pending'"

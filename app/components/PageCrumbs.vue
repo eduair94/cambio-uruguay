@@ -37,6 +37,8 @@ defineProps<{ items: ReadonlyArray<{ title: string; to?: string; disabled?: bool
   position: absolute;
   inset-block-start: -6px;
   inset-inline-end: 0;
+  /* It is a row of the list only for the browser: no bullet beside the button. */
+  list-style: none;
 }
 /* From 600px the button carries its label (ShareButtons `compact`). */
 @media (min-width: 600px) {
