@@ -180,6 +180,27 @@ export function sentryThrownShape(error: unknown): Record<string, string> {
   return { thrown_kind: kind, stack_status: stack }
 }
 
+/**
+ * For a "Module lacks an expected export" SyntaxError (CAMBIO-URUGUAY-BACKEND-3Y, issue Y): the
+ * file name of the module that lacked it and the name it was asked for. Both are build output (a
+ * hashed `/_nuxt/` chunk name, a minified identifier), never page text, and say whether the file
+ * belongs to the build that is live, a retained one, or something that is not ours at all.
+ */
+export function sentryMissingExport(error: unknown): Record<string, string> {
+  for (const message of originalMessages(error)) {
+    const match = message.match(
+      /requested module '([^']{1,300})' does not provide an export named '([^']{1,80})'/
+    )
+    if (!match) continue
+    const file = match[1]!.split(/[?#]/)[0]!.split('/').pop() || ''
+    return {
+      ...(/^[\w.-]{1,80}\.m?js$/.test(file) ? { missing_export_file: file } : {}),
+      ...(/^[\w$]{1,40}$/.test(match[2]!) ? { missing_export_name: match[2]! } : {}),
+    }
+  }
+  return {}
+}
+
 export function sentryErrorCode(error: unknown): string | undefined {
   const seen = new Set<unknown>()
   let current = error
@@ -422,6 +443,8 @@ const diagnosticTags: Array<[string, RegExp]> = [
   ['document_status', /^[1-5]\d{2}$/],
   ['thrown_kind', /^(?:[A-Z][A-Za-z]{1,30}|object|string|unlisted|primitive)$/],
   ['stack_status', /^(?:present|absent)$/],
+  ['missing_export_file', /^[\w.-]{1,80}\.m?js$/],
+  ['missing_export_name', /^[\w$]{1,40}$/],
   ['dom_parent', DOM_NODE_SHAPE],
   ['dom_target', DOM_NODE_SHAPE],
 ]
