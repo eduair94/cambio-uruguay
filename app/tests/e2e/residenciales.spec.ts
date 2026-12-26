@@ -218,6 +218,17 @@ for (const theme of ['light', 'dark'] as const) {
         'tel:+59826047480'
       )
       await expect(page.locator('#precio .stat-tile')).toHaveCount(2)
+      // On the phone the photo leads: above the name and as wide as the card. Wider, a thumbnail.
+      const photo = (await first.getByTestId('residencial-card-photo').boundingBox())!
+      const name = (await first.locator('h3').boundingBox())!
+      const card = (await first.boundingBox())!
+      if (width < 600) {
+        expect(photo.y + photo.height).toBeLessThanOrEqual(name.y)
+        expect(photo.width).toBeGreaterThanOrEqual(card.width - 3)
+        expect(photo.height).toBeGreaterThan(200)
+      } else {
+        expect(photo.width).toBe(88)
+      }
       await expectNoSideScroll(page)
       await shot(page, `arriba-${width}-${theme}`)
       await shot(page, `completa-${width}-${theme}`, true)
@@ -276,7 +287,10 @@ for (const theme of ['light', 'dark'] as const) {
       await page.setViewportSize({ width, height: width < 960 ? 800 : 900 })
       const [home] = entries
       await open(page, residencialPath(home!)!, theme, home!.name)
-      await expect(page.getByTestId('residencial-gallery')).toBeVisible()
+      const stage = page.getByTestId('residencial-gallery').locator('.dir-gallery__stage')
+      await expect(stage).toBeVisible()
+      // On the phone the photo goes from edge to edge.
+      if (width < 600) expect((await stage.boundingBox())!.width).toBe(width)
       await expect(page.locator('#servicios')).toContainText('«Amplio jardín con parrillero.»')
       await expect(page.locator('#servicios')).toContainText('red con más de una casa')
       await expect(page.locator('#cerca').getByTestId('residencial-card').first()).toBeVisible()
