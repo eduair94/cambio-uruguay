@@ -41,7 +41,9 @@
       </p>
       <p v-if="facts" class="cu-listing-card__meta">{{ facts }}</p>
       <p v-if="listing.place" class="cu-listing-card__meta" translate="no">{{ listing.place }}</p>
-      <p class="cu-listing-card__meta">{{ closedSinceLine(listing) }}</p>
+      <p v-if="day" class="cu-listing-card__meta">
+        <span>{{ closedSinceLabel(listing) }}</span> <span translate="no">{{ day }}</span>
+      </p>
       <p class="cu-listing-card__meta cu-listing-card__source">{{ closedSourceLabel(listing) }}</p>
     </div>
   </article>
@@ -51,9 +53,10 @@
 import { DirectoryQuickLink } from '#components'
 import {
   CLOSED_RUBRO,
+  closedDay,
   closedFactsLine,
   closedPriceLine,
-  closedSinceLine,
+  closedSinceLabel,
   closedSourceLabel,
   closedStateLabel,
   type ClosedPublicListing,
@@ -67,6 +70,8 @@ const props = withDefaults(
   }>(),
   { eager: false }
 )
+const { locale } = useI18n()
+const day = computed(() => closedDay(props.listing.since, locale.value))
 const price = computed(() => closedPriceLine(props.listing))
 const facts = computed(() => closedFactsLine(props.listing))
 </script>

@@ -1,6 +1,7 @@
 // `/avisos-vendidos-uruguay`: lo que dejó de ofrecerse en cada directorio. Lo escribe
 // `sync_closed_listings.ts` (docs/app/AVISOS_VENDIDOS.md); rubros y estados son espejo de
 // `classes/closedlistings/types.ts` (tests/closedlistings/build.test.ts compara las dos listas).
+import { dateLocale, siteTimeZone } from './format'
 import { multiFilterList, multiFilterOf } from './multiFilter'
 
 export const CLOSED_PATH = '/avisos-vendidos-uruguay'
@@ -302,22 +303,22 @@ export function closedStateLabel(listing: Pick<ClosedPublicListing, 'state' | 'r
   return 'Ya no está publicado'
 }
 
-const dayFormat = new Intl.DateTimeFormat('es-UY', {
-  day: 'numeric',
-  month: 'long',
-  timeZone: 'America/Montevideo',
-})
-/** «24 de diciembre», en hora de Uruguay. Una fecha sin hora es ese día, no la noche anterior. */
-export function closedDay(value: string): string {
-  const at = Date.parse(value.length === 10 ? `${value}T12:00:00Z` : value)
-  return Number.isFinite(at) ? dayFormat.format(at) : ''
+/** «24 de diciembre», en el idioma del lector y en hora de Uruguay. */
+export function closedDay(value: string, locale = 'es'): string {
+  const at = Date.parse(value)
+  if (!Number.isFinite(at)) return ''
+  return new Intl.DateTimeFormat(dateLocale(locale), {
+    day: 'numeric',
+    month: 'long',
+    timeZone: siteTimeZone(value),
+  }).format(at)
 }
-/** Cuándo: el día que lo vimos así, o el último que estuvo publicado. */
-export function closedSinceLine(listing: Pick<ClosedPublicListing, 'state' | 'since'>): string {
-  const day = closedDay(listing.since)
-  if (!day) return ''
-  return listing.state === 'unlisted' ? `Publicado hasta el ${day}` : `Desde el ${day}`
-}
+/**
+ * Lo que va delante de la fecha: el día que lo vimos así, o el último que estuvo publicado. Aparte de
+ * ella, porque la frase entera es otra cada día y la traducción por máquina nunca la tendría.
+ */
+export const closedSinceLabel = ({ state }: Pick<ClosedPublicListing, 'state'>): string =>
+  state === 'unlisted' ? 'Publicado hasta el' : 'Desde el'
 
 export const closedPriceLine = (
   listing: Pick<ClosedPublicListing, 'price' | 'currency'>
