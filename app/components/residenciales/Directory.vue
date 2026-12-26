@@ -89,8 +89,7 @@ filtrado) y lo lee `useResidencialesDirectory`.
       @remove="removeChip"
       @clear="clear"
     >
-      Que no aparezca acá quiere decir que ninguna de las tres listas oficiales lo nombra con esas
-      palabras. Buscalo también por la calle o el teléfono.
+      Las listas oficiales a veces usan otro nombre: buscalo también por la calle o el teléfono.
     </EmptyResults>
     <DirectoryResultsLoading v-else :busy="pending" label="Buscando residenciales…">
       <ul class="rs-dir__grid cu-list-reset">

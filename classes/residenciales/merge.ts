@@ -35,10 +35,11 @@ function sameName(a: string, b: string): boolean {
 const sharesOwnWord = (a: string, b: string): boolean =>
   a.split(" ").some(word => word.length >= 5 && b.split(" ").some(other => nearlySame(word, other)));
 
-/** 2516 y 2520 son la misma cuadra y vereda, 157 y 517 una errata: con el mismo nombre, es la misma casa. */
+/** 2516 y 2520 son la misma cuadra y vereda, 157 y 517 una errata: con el mismo nombre es la misma casa. En una ruta, el km 90 y el 91,500. */
 function numbersAlmost(a: AddressKey, b: AddressKey): boolean {
+  const km = (value: string): number => (value.startsWith("km") ? Number(value.slice(2)) : NaN);
   return [...a.numbers].some(x =>
-    [...b.numbers].some(y => Math.abs(Number(x) - Number(y)) <= 10 || (x.length > 2 && [...x].sort().join("") === [...y].sort().join("")))
+    [...b.numbers].some(y => Math.abs(km(x) - km(y)) <= 2 || Math.abs(Number(x) - Number(y)) <= 10 || (x.length > 2 && [...x].sort().join("") === [...y].sort().join("")))
   );
 }
 
@@ -50,22 +51,25 @@ export function matchHomes(a: Draft, b: Draft): Match {
   const phone = a.phones.some(value => b.phones.includes(value));
   const street = sharesStreet(a.spot, b.spot);
   const number = overlaps(a.spot.numbers, b.spot.numbers);
-  // Una cadena comparte el teléfono entre sucursales: solo no alcanza, con la calle o la puerta sí.
-  if (phone && (street || number)) return "same";
+  const unnumbered = !a.spot.numbers.size || !b.spot.numbers.size;
+  const doorFits = number || (street && (unnumbered || numbersAlmost(a.spot, b.spot)));
+  // El teléfono confirma una puerta que no se contradice, y nada más: las listas repiten el mismo en casas
+  // sin relación, y «Bv. Artigas 1308» y «Bvar. Artigas 3999» son dos aunque lo compartan.
+  if (phone && doorFits) return "same";
   // El mismo kilómetro de la misma ruta es un solo lugar aunque cada lista nombre otro pueblo.
   const milestone = street && [...a.spot.numbers].some(value => value.startsWith("km") && b.spot.numbers.has(value));
   if (localitiesClash(a, b) && !milestone) return null;
   const named = sameName(a.key, b.key);
   if (street && number) return named || sharesOwnWord(a.key, b.key) ? "same" : "same-place";
   if (!named) return null;
-  const unnumbered = !a.spot.numbers.size || !b.spot.numbers.size;
-  if (street && (unnumbered || numbersAlmost(a.spot, b.spot))) return "same";
+  if (street && doorFits) return "same";
   if (!nearlySame(a.key, b.key)) return null;
   // Talabi, «Bilbao N° 15» en una lista y «Bilbao 1570» en otra: el mismo nombre entero en la misma calle.
   if (street || (phone && unnumbered)) return "same";
   // El mismo nombre y la misma puerta con la calle escrita de otra manera, o la única de ese nombre en un pueblo.
   const town = a.department !== "Montevideo" && !!a.locality && a.locality === b.locality;
-  return number || (town && unnumbered) ? "same" : null;
+  // Sin puerta que lo confirme, el nombre tiene que ser igual: «El Naranjo» y «La Casa Naranja» son dos.
+  return number || (town && unnumbered && a.key === b.key) ? "same" : null;
 }
 
 const draftOf = (home: ListedHome): Draft => ({
@@ -136,6 +140,9 @@ export function mergeLists(lists: Pick<OfficialLists, "licensed" | "social" | "s
   const [current, ...previous] = lists.licensed;
   const licensed = current.homes.map(home => ({ ...draftOf(home), licensed: true }));
   const drafts: Draft[] = [...licensed];
+  // Estuvieron habilitados y la lista vigente nombra algo parecido: pueden ser el mismo, mudado o renombrado.
+  // No se publican, tampoco por el registro, que los mostraría como si nunca hubieran pasado de ahí.
+  const unsure: Draft[] = [];
 
   const joinEdition = (edition: LicensedEdition): void =>
     join(
@@ -145,7 +152,9 @@ export function mergeLists(lists: Pick<OfficialLists, "licensed" | "social" | "s
       },
       home => {
         const draft = draftOf(home);
-        return hasLicensedLookalike(draft, licensed) ? null : { ...draft, lastLicensed: edition.month };
+        if (!hasLicensedLookalike(draft, licensed)) return { ...draft, lastLicensed: edition.month };
+        unsure.push(draft);
+        return null;
       }
     );
   const joinSocial = (): void =>
@@ -170,7 +179,10 @@ export function mergeLists(lists: Pick<OfficialLists, "licensed" | "social" | "s
       draft => {
         draft.registeredIn = Math.max(draft.registeredIn ?? 0, home.year ?? 0) || null;
       },
-      () => ({ ...draftOf(home), registeredIn: home.year })
+      () => {
+        const draft = draftOf(home);
+        return unsure.some(other => matchHomes(other, draft) === "same") ? null : { ...draft, registeredIn: home.year };
+      }
     );
   }
   return drafts;

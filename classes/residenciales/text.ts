@@ -18,7 +18,7 @@ const INITIALS = /^(ASSE|SRL|SAS|SA|[IVX]+)$/;
  * «RESIDENCIAL LA CASONA DE LOS ABUELOS II» queda «Residencial La Casona de los Abuelos II».
  */
 export function tidyName(raw: string): string {
-  const text = raw.replace(/\s+/g, " ").replace(/\s+([.,])/g, "$1").trim();
+  const text = raw.replace(/\(modificaci[oó]n[^)]*\)/i, "").replace(/\s+/g, " ").replace(/\s+([.,])/g, "$1").trim();
   const shouting = text === text.toUpperCase() && /\p{Lu}{4}/u.test(text);
   const calm = text.replace(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu, run =>
     INITIALS.test(run) || (!shouting && run.length < 4) ? run : run.charAt(0) + run.slice(1).toLowerCase()

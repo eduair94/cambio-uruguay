@@ -14,7 +14,7 @@ más (`classes/residenciales/sources.ts`):
 | Certificado social (MIDES) | Una página por departamento | 279, al 12/1/2026. El MIDES habla de 319 y sus páginas nombran 279 |
 | Certificado de registro (MSP) | Planilla de datos abiertos | 852 filas, de julio de 2024. No se actualizó |
 
-Unidas dan 762 fichas: 212 habilitados, 89 con certificado social, 35 que estuvieron habilitados y 426
+Unidas dan 756 fichas: 212 habilitados, 89 con certificado social, 35 que estuvieron habilitados y 420
 que sólo están en el registro. Todo entra en un documento (`residencialessnapshots`, APP DB, `key: "uy"`),
 que `GET /api/residenciales` filtra y pagina.
 
@@ -23,15 +23,19 @@ que `GET /api/residenciales` filtra y pagina.
 - **El estado es la lista más avanzada que nombra al establecimiento**, con las palabras del ministerio.
   «Estuvo habilitado» quiere decir que figuraba en una edición anterior y no en la vigente: puede haber
   vencido, cerrado o cambiado de nombre. La página lo explica y no elige.
-- **Unir dos filas pide la dirección o el teléfono además del nombre** (`merge.ts`). Un teléfono solo no
-  alcanza: las cadenas lo comparten entre sucursales. Con dudas quedan separadas; repetir una ficha es
-  menos grave que darle a uno la habilitación de otro.
+- **Unir dos filas pide la dirección además del nombre o del teléfono** (`merge.ts`). Un teléfono solo no
+  alcanza, porque las listas repiten el mismo en casas sin relación. Con dudas quedan separadas; repetir
+  una ficha es menos grave que darle a uno la habilitación de otro.
+- **Lo que no se puede saber no se publica.** Una fila que estuvo habilitada y se parece a una de la lista
+  vigente puede ser la misma casa, mudada o renombrada: sale, también del registro.
 - **En una misma puerta manda la lista más nueva.** Una fila vieja con otro nombre no se publica.
-- **Una lista corta no pisa lo publicado** (`listsAreThin`, sale con 1): menos de 85 % de los habilitados
-  de la edición anterior, menos de 70 % de los certificados sociales o menos de 600 filas del registro.
+- **Una lista corta o vieja no pisa lo publicado** (`listsAreThin`, sale con 1). La misma edición no puede
+  traer menos filas que lo publicado; una nueva puede bajar hasta 10 %; una más vieja no entra. En la del
+  MIDES se mira departamento por departamento.
 - **El barrio** se busca sólo para Montevideo, por la dirección y una vez por dirección (`barrio.ts`).
-  401 de 417 direcciones lo tienen. Si el servicio no contesta, la ficha sale sin barrio.
-- No se publican directores técnicos, correos ni nada de los residentes.
+  396 de 412 direcciones lo tienen. Si el servicio no contesta, la ficha sale sin barrio.
+- No se publican directores técnicos, correos ni nada de los residentes. Ocho filas del registro traen a
+  quien hizo el trámite en lugar del nombre: salen como «Residencial sin nombre comercial».
 - No visitamos ninguno ni lo recomendamos. Tampoco van reseñas ni puntajes de Google.
 
 `--dry-run` lee sin escribir; `--json=<archivo>` guarda el documento. pm2 corre el job al registrarlo.

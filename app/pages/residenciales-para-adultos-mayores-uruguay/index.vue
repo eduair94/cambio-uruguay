@@ -93,8 +93,9 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
             No hay una lista oficial de precios. La
             <a :href="RESIDENCIALES_PRECIOS" target="_blank" rel="noopener">Red de Residenciales</a
             >, un sitio comercial del rubro, publicó en agosto de 2026 que en Montevideo una
-            habitación compartida arranca en $ 60.000 por mes y que lo más común va de $ 65.000 a $
-            150.000. Avisa que por debajo de $ 50.000 conviene desconfiar.
+            habitación compartida arranca en $&nbsp;60.000 por mes y que lo más común va de
+            $&nbsp;65.000 a $&nbsp;150.000. Avisa que por debajo de $&nbsp;50.000 conviene
+            desconfiar.
           </p>
           <p>
             Pedí el precio por escrito y preguntá qué queda afuera: pañales, medicamentos,
@@ -182,6 +183,8 @@ const onSpaClick = createSpaLinkHandler(path => navigateTo(path))
 const { locale } = useI18n()
 const directory = useResidencialesDirectory(null)
 await directory.ready
+// Sin la lista, lo demás de la página (la visita, el contrato, las denuncias) sirve igual.
+usePageUnavailable(directory.payload.value.unavailable, { keepStatus: true })
 
 const summary = computed(() => directory.payload.value.summary)
 const editions = computed(() => directory.payload.value.editions)

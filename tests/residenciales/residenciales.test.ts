@@ -59,6 +59,32 @@ describe("una casa en varias listas es una ficha", () => {
   });
 });
 
+describe("dos casas distintas no quedan en una ficha", () => {
+  const costa = { department: "Canelones", locality: "Ciudad de la Costa" };
+  it("un nombre parecido en otra calle del mismo pueblo", () => {
+    const found = merged({
+      now: [home("El Naranjo", "Emilio de Franco M9 S21", { ...costa, phones: ["26950000"] })],
+      social: [home("La Casa Naranja", "Marisol 1030 Esq Gestido", { ...costa, phones: ["097381595"] })],
+    });
+    expect(found.map(entry => [entry.name, entry.phones, entry.socialCertificate])).toEqual([
+      ["El Naranjo", ["26950000"], false], ["La Casa Naranja", ["097381595"], true],
+    ]);
+  });
+
+  it("el mismo teléfono en dos puertas de la misma avenida", () => {
+    const phones = ["099175033"];
+    expect(merged({ now: [home("Antares", "Bv. Artigas 1308", { phones })], social: [home("Los Pinos", "Bvar Artigas 3999", { phones })] })).toHaveLength(2);
+  });
+
+  it("con una puerta que no se contradice, el teléfono sí confirma", () => {
+    const sanJose = { department: "San José", locality: "San José de Mayo", phones: ["43422730"] };
+    expect(merged({
+      now: [home("Hogar de Ancianos", "Ruta 3 km 90 y continuación 18 de Julio", sanJose)],
+      social: [home("Hogar de Ancianos de San José", "Ruta 3 – Gral. Artigas Km 91,500", sanJose)],
+    })).toHaveLength(1);
+  });
+});
+
 describe("decir que uno ya no está entre los habilitados", () => {
   const status = (over: Parameters<typeof lists>[0]) => buildEntries(lists(over), []).map(entry => [entry.name, entry.status, entry.lastLicensed]);
 
@@ -68,8 +94,15 @@ describe("decir que uno ya no está entre los habilitados", () => {
       ["Residencial Talabi", "habilitado", null], ["Residencial Los Aromos", "estuvo-habilitado", "2024-07"],
     ]);
     // El mismo nombre en otra calle: pudo mudarse, así que no se afirma nada.
-    expect(status({ now: [home("Valle Vilcabamba", "Alejandro Fleming 1741")], before: [home("Residencial Valle Vilcabamba", "Copacabana 6815")] }))
+    // Tampoco por el registro, que lo mostraría como si nunca hubiera pasado de la primera etapa.
+    const moved = home("Residencial Valle Vilcabamba", "Copacabana 6815");
+    expect(status({ now: [home("Valle Vilcabamba", "Alejandro Fleming 1741")], before: [moved], registry: [{ ...moved, year: 2018 }] }))
       .toEqual([["Valle Vilcabamba", "habilitado", null]]);
+  });
+
+  it("una fila del registro a nombre de quien hizo el trámite no publica a la persona", () => {
+    const registry = [home("Iris Ejemplo", "Calle Uno 100"), home("Sin nombre", "Calle Dos 200"), home("Hogar Iris", "Calle Tres 300")];
+    expect(status({ registry }).map(([name]) => name).sort()).toEqual(["Hogar Iris", "Residencial sin nombre comercial", "Residencial sin nombre comercial"]);
   });
 
   it("en una puerta con otro nombre queda el de la lista más nueva", () => {
@@ -134,6 +167,8 @@ describe("los lectores", () => {
     ]);
     // Sin la columna del departamento la edición no se puede leer, y se dice.
     expect(licensedRows([[...head.slice(1), ...rows]])).toBeNull();
+    // Un departamento que no se reconoce pegaría su fila a la vecina.
+    expect(licensedRows([[...head, ...rows, cell("Sato", 0, 60), cell("Otro", 100, 60)]])).toBeNull();
   });
 
   it("lee la tabla del MIDES y la planilla de datos abiertos", () => {
@@ -146,18 +181,47 @@ describe("los lectores", () => {
 });
 
 describe("una lista cortada no pisa lo publicado", () => {
-  const many = (count: number) => Array.from({ length: count }, (_, index) => home(`Casa ${index}`, `Calle ${index}`));
-  const full = { now: many(212), before: many(207), social: many(279), registry: many(852) };
+  const many = (count: number, department = "Montevideo") =>
+    Array.from({ length: count }, (_, index) => home(`${department} ${index}`, `Calle ${index}`, { department }));
+  const full = { now: many(212), before: many(207), social: [...many(255), ...many(24, "Canelones")], registry: many(852) };
+  const complete = lists(full);
+  const published = {
+    editions: { licensed: "2026-06", licensedUrl: "", social: "2026-01-12", registry: "2024-07" },
+    entries: [
+      ...full.now.map(({ department }) => ({ department, status: "habilitado", socialCertificate: false })),
+      ...full.social.map(({ department }) => ({ department, status: "certificado-social", socialCertificate: true })),
+    ],
+  } as unknown as Parameters<typeof listsAreThin>[1];
+  const onlyMontevideo = { social: many(255) };
+
   it.each([
     ["completa", {}, null],
     ["la vigente perdió un quinto", { now: many(160) }, /trae 160 habilitados/],
     ["la vigente casi vacía", { now: many(30), before: [] }, /trae 30/],
-    ["el MIDES perdió departamentos", { social: many(120) }, /MIDES/],
+    ["el MIDES perdió casi todo", { social: many(120) }, /MIDES/],
     ["la planilla vino cortada", { registry: many(80) }, /registro/],
-  ])("%s", (_, over, reason) => {
-    const thin = listsAreThin(lists({ ...full, ...over }), []);
+  ])("la primera vez: %s", (_, over, reason) => {
+    const thin = listsAreThin(lists({ ...full, ...over }), null);
     if (reason) expect(thin).toMatch(reason);
     else expect(thin).toBeNull();
+  });
+
+  it("la misma edición con una fila menos es una lectura cortada; una más nueva puede bajar un poco", () => {
+    expect(listsAreThin(complete, published)).toBeNull();
+    const shorter = lists({ ...full, now: many(211) });
+    expect(listsAreThin(shorter, published)).toMatch(/hay 212 publicados/);
+    shorter.licensed[0].month = "2026-12";
+    expect(listsAreThin(shorter, published)).toBeNull();
+  });
+
+  it("si el MSP deja de enlazar la última edición, la anterior no la reemplaza", () => {
+    const older = { ...complete, licensed: [{ month: "2026-01", homes: many(212) }, complete.licensed[1]] };
+    expect(listsAreThin(older, published)).toMatch(/enlaza la lista de 2026-01/);
+  });
+
+  it("un departamento que el MIDES sirve vacío no borra sus certificados, ni con fecha nueva", () => {
+    expect(listsAreThin(lists({ ...full, ...onlyMontevideo }), published)).toMatch(/0 certificados sociales en Canelones/);
+    expect(listsAreThin({ ...lists({ ...full, ...onlyMontevideo }), socialDate: "2026-09-01" }, published)).toMatch(/Canelones/);
   });
 });
 

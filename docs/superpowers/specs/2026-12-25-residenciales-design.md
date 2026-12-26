@@ -29,7 +29,7 @@ datos en tres listas que no se cruzan: un PDF por edición, una página por depa
 | --- | --- | --- |
 | **Las tres listas oficiales, unidas (elegido)** | Dice quién está habilitado, desde cuándo y con cuántas plazas; se puede citar | Hay que cruzar nombres y direcciones escritos distinto |
 | Google Places, como desarmaderos | Teléfonos y puntos en el mapa al día | No dice quién está habilitado, que es la pregunta |
-| Sólo la lista vigente del MSP | Nada que cruzar | 212 de unas 760: calla a los que están en trámite y a los que dejaron de figurar |
+| Sólo la lista vigente del MSP | Nada que cruzar | 212 de unos 750: calla a los que están en trámite y a los que dejaron de figurar |
 
 ## Reglas
 

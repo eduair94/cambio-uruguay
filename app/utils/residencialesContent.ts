@@ -98,7 +98,7 @@ export const RESIDENCIALES_FAQ: FaqItem[] = [
     id: 'no-aparece',
     question: '¿Y si el residencial que busco no aparece?',
     answer:
-      'Ninguna de las tres listas lo nombra con esas palabras. Puede haber abierto hace poco, haber cambiado de nombre o no haber empezado el trámite. Preguntale al residencial y confirmalo con el Ministerio de Salud Pública: funcionar sin registro ni habilitación es una infracción grave.',
+      'Probá con la calle o el teléfono: las listas a veces usan otro nombre. Si tampoco, puede haber abierto hace poco, haberse mudado o no haber empezado el trámite. Preguntale al residencial y confirmalo con el Ministerio de Salud Pública: funcionar sin registro ni habilitación es una infracción grave.',
   },
   {
     id: 'diferencia',

@@ -34,7 +34,7 @@ async function main(): Promise<void> {
     `[residenciales] habilitados ${lists.licensed.map(edition => `${edition.month}: ${edition.homes.length}`).join(", ")}; ` +
       `certificado social ${lists.social.length} (${lists.socialDate}); registro ${lists.registry.length}`
   );
-  const thin = listsAreThin(lists, previous?.entries ?? []);
+  const thin = listsAreThin(lists, previous);
   if (thin) {
     console.error(`[residenciales] ${thin}; no se pisa lo publicado.`);
     process.exit(1);

@@ -12,10 +12,14 @@ const LANES = 6;
 /** Tantas seguidas sin ubicar no son direcciones raras: es el geocodificador caído, y no se anotan. */
 const OUTAGE = 25;
 
+/** El geocodificador puso «Soca 1588» en Peñarol, y Soca 1539 y 1595 en el Parque Batlle. */
+const BY_HAND: Record<string, string> = { "Soca 1588": "Parque Batlle, Villa Dolores" };
+
 export function barrioOf(): Locate {
   const zones = loadOfficialPropertyZoneGeometry().zones;
   const locate = areaLocator(zones.map(zone => ({ id: zone.officialCode, geometry: zone.geometry })));
   return async address => {
+    if (BY_HAND[address]) return BY_HAND[address];
     const { point } = await geocodeBranch(address, "Montevideo", "Montevideo");
     return point ? (INE_DISPLAY_NAMES[locate(point.longitude, point.latitude) ?? ""] ?? null) : null;
   };

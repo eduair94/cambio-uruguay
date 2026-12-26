@@ -43,7 +43,10 @@ export async function pdfCells(data: Uint8Array): Promise<PdfCell[][]> {
   return pages;
 }
 
-/** Las filas de una lista de habilitados, o `null` si la planilla no trae el departamento. */
+/**
+ * Las filas de una lista de habilitados, o `null` si no se puede leer entera: falta la columna del
+ * departamento, o una celda de esa columna no es un departamento y su fila se pegaría a la de al lado.
+ */
 export function licensedRows(pages: readonly PdfCell[][]): ListedHome[] | null {
   const heads = new Map<Column, PdfCell>();
   for (const cell of pages[0] ?? []) {
@@ -65,12 +68,15 @@ export function licensedRows(pages: readonly PdfCell[][]): ListedHome[] | null {
   };
 
   const homes: ListedHome[] = [];
+  let unread = false;
   pages.forEach((page, index) => {
     const cells = page
       // «Plazas habilitadas» ocupa dos renglones en alguna edición: el segundo queda debajo del encabezado.
       .filter(cell => (index > 0 || cell.y > headLine + 1) && !/^habilitadas$/i.test(cell.text))
       .map(cell => ({ ...cell, column: columnOf(cell) }));
-    const anchors = cells.filter(cell => cell.column === "department" && departmentNamed(cell.text));
+    const inDepartment = cells.filter(cell => cell.column === "department" && !COLUMNS.department.test(cell.text));
+    const anchors = inDepartment.filter(cell => departmentNamed(cell.text));
+    unread ||= anchors.length < inDepartment.length;
     const rows = anchors.map(anchor => ({ anchor, text: {} as Partial<Record<Column, string>> }));
     for (const cell of cells.sort((a, b) => a.y - b.y || a.x - b.x)) {
       if (!cell.column || !rows.length) continue;
@@ -95,5 +101,5 @@ export function licensedRows(pages: readonly PdfCell[][]): ListedHome[] | null {
       });
     }
   });
-  return homes;
+  return unread ? null : homes;
 }
