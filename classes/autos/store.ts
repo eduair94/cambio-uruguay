@@ -507,6 +507,8 @@ export async function publishCarCatalog(rows: readonly PublicCarListing[], meta:
   // "Repuestos más fáciles de conseguir" y "Repuestos más baratos" (app/utils/cars.ts).
   await collection.createIndex({ "parts.easeRank": -1, "parts.costIndex": 1 });
   await collection.createIndex({ "parts.costIndex": 1 });
+  // "Mejor puntuados por sus dueños".
+  await collection.createIndex({ "review.score": -1, "review.people": -1 });
   await replaceCatalogRows(CAR_CATALOG_COLLECTION, rows);
   await CarCatalogMetaModel.updateOne({ key: "uy-cars" }, { $set: { generatedAt: meta.generatedAt, meta } }, { upsert: true });
 }

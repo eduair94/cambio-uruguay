@@ -289,8 +289,12 @@ for (const theme of ['light', 'dark'] as const) {
       await open(page, residencialPath(home!)!, theme, home!.name)
       const stage = page.getByTestId('residencial-gallery').locator('.dir-gallery__stage')
       await expect(stage).toBeVisible()
-      // On the phone the photo goes from edge to edge.
+      // On the phone the photo goes from edge to edge and fills its frame, a portrait one too.
       if (width < 600) expect((await stage.boundingBox())!.width).toBe(width)
+      await expect(stage.locator('.dir-gallery__photo').first()).toHaveCSS(
+        'object-fit',
+        width < 600 ? 'cover' : 'contain'
+      )
       await expect(page.locator('#servicios')).toContainText('«Amplio jardín con parrillero.»')
       await expect(page.locator('#servicios')).toContainText('red con más de una casa')
       await expect(page.locator('#cerca').getByTestId('residencial-card').first()).toBeVisible()

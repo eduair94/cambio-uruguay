@@ -321,6 +321,7 @@ const emptyFacets = {
   saleSpeeds: [],
   partsEases: [],
   partsCosts: [],
+  ratings: [],
 }
 // `short` es lo que dice el boton de la barra en mobile; `title`, lo que dice el menu.
 const SORT_ITEMS: Array<{ title: string; value: CarSort; short: string }> = [
@@ -345,6 +346,7 @@ const SORT_ITEMS: Array<{ title: string; value: CarSort; short: string }> = [
     short: 'Repuestos fáciles',
   },
   { title: 'Repuestos más baratos', value: 'parts_cheap', short: 'Repuestos baratos' },
+  { title: 'Mejor puntuados por sus dueños', value: 'rating', short: 'Mejor puntuados' },
 ]
 const sortItems = computed(() =>
   onlyNew.value ? SORT_ITEMS.filter(item => CAR_NEW_SORTS.includes(item.value)) : SORT_ITEMS

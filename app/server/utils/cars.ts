@@ -46,6 +46,7 @@ import type {
 import { validCarAdvisorSnapshot } from '../../utils/carAdvisor'
 import { carOwnershipRow } from '../../utils/carOwnership'
 import { carDealerOfferRow, carPhotoInspectionRow } from '../../utils/carDealerOffer'
+import { carReviewRow } from '../../utils/carReviews'
 import { validCarCare, type PublicCarCare } from '../../utils/carCare'
 import { validCarModelInfo, type PublicCarModelInfo } from '../../utils/carModelInfo'
 import { connectDb } from './db'
@@ -76,6 +77,7 @@ const CAR_FIELDS = [
   'size',
   'saleSpeed',
   'parts',
+  'review',
   'doors',
   'color',
   'engine',
@@ -436,6 +438,7 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
     size: sizeOf(row.size),
     saleSpeed: carSaleSpeedRow(row.saleSpeed),
     parts: carPartsRow(row.parts),
+    review: carReviewRow(row.review),
     modelFacts: modelFactsOf(row.modelFacts),
     safety: safetyOf(row.safety),
     hasContact: row.hasContact === true,

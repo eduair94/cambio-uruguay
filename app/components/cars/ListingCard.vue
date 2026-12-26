@@ -126,6 +126,13 @@
           >{{ partsLine }}</span
         >
       </p>
+      <!-- Lo que opinan de su modelo quienes lo tienen (utils/carReviews.ts). -->
+      <p v-if="car.review" class="car-card__kml" data-testid="car-review-line">
+        <VIcon size="16" aria-hidden="true">mdi-account-star-outline</VIcon>
+        <span class="car-card__kml-label">Puntaje de sus dueños</span>
+        <span class="car-card__kml-value">{{ carReviewScoreText(car.review.score) }} de 5</span>
+        <span class="car-card__kml-note">según dueños</span>
+      </p>
       <!-- Latin NCAP, sólo con un único ensayo que aplica; con versiones el detalle queda en la vista rápida. -->
       <p v-if="safetyLine" class="car-card__safety" data-testid="car-safety-line">
         <span class="car-card__kml-label">{{ safetyCardLabel(safetyLine) }}</span>
@@ -169,6 +176,7 @@
 <script setup lang="ts">
 import { CAR_SALE_SPEED_LABELS, carSaleSpeedSentence } from '~/utils/carSaleSpeed'
 import { carPartsCardValue } from '~/utils/carParts'
+import { carReviewScoreText } from '~/utils/carReviews'
 import {
   carFuelEconomySource,
   carListedPriceNote,

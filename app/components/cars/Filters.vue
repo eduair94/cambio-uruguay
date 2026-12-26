@@ -110,6 +110,25 @@
         />
       </template>
     </VSelect>
+    <VSelect
+      v-model="draft.puntaje"
+      :items="ratingItems"
+      label="Puntaje de sus dueños"
+      placeholder="Cualquier puntaje"
+      hide-details
+      multiple
+      clearable
+      density="comfortable"
+      variant="outlined"
+      data-testid="car-filter-puntaje"
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Puntaje de sus dueños"
+          text="De 1 a 5, por modelo, según quienes lo tienen o lo tuvieron; un modelo con pocas opiniones no tiene puntaje y no aparece al filtrar"
+        />
+      </template>
+    </VSelect>
     <!-- Repuestos del modelo y año: dos ejes, juntos bajo una leyenda con el peso de «Año» (RangeFields). -->
     <fieldset class="car-filters__group-fields car-filters__parts" data-testid="car-filters-parts">
       <legend class="car-filters__legend">Repuestos</legend>
@@ -372,6 +391,7 @@ import {
   CAR_PARTS_EASES,
   CAR_PARTS_EASE_LABELS,
 } from '~/utils/carParts'
+import { CAR_REVIEW_BANDS, CAR_REVIEW_BAND_LABELS } from '~/utils/carReviews'
 import { CAR_SIZES, CAR_SIZE_LABELS } from '~/utils/carSize'
 import {
   CAR_BODY_LABELS,
@@ -419,6 +439,7 @@ const props = withDefaults(
       saleSpeeds?: CarFacet[]
       partsEases?: CarFacet[]
       partsCosts?: CarFacet[]
+      ratings?: CarFacet[]
     }
     /** En mobile los filtros son un cajón a pantalla completa; en desktop, la columna de siempre. */
     mobile?: boolean
@@ -448,6 +469,7 @@ const toDraft = (query: CarsQuery) => ({
   sale: [...query.sale] as string[],
   rep: [...query.rep] as string[],
   repcosto: [...query.repcosto] as string[],
+  puntaje: [...query.puntaje] as string[],
   doors: query.doors?.toString() ?? '',
   color: query.color,
   department: query.department,
@@ -568,6 +590,11 @@ const partsCostItems = computed(() =>
     ? facet(props.facets.partsCosts)
     : CAR_PARTS_COSTS.map(value => ({ title: CAR_PARTS_COST_LABELS[value], value }))
 )
+const ratingItems = computed(() =>
+  props.facets.ratings?.length
+    ? facet(props.facets.ratings)
+    : CAR_REVIEW_BANDS.map(value => ({ title: CAR_REVIEW_BAND_LABELS[value], value }))
+)
 const fuelItems = CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value }))
 // En la unidad que eligió la persona; el valor del filtro sigue siendo litros cada 100 km.
 const { unit: economyUnit } = useCarEconomyUnit()
@@ -639,6 +666,7 @@ function apply() {
       sale: draft.sale ?? [],
       rep: draft.rep ?? [],
       repcosto: draft.repcosto ?? [],
+      puntaje: draft.puntaje ?? [],
       ...Object.fromEntries(CAR_SWITCHES.map(key => [key, draft[key] ? '1' : ''])),
       estado: props.query.estado,
       sort: props.query.sort,

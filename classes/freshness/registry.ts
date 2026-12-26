@@ -40,6 +40,7 @@ export const WATCHED: readonly Watched[] = [
   app(3, "propertyopportunitysnapshots", "sale", "oportunidades de venta", "snapshot.sourceReadAt"),
   app(2, "carcatalogmetas", "uy-cars", "autos usados"),
   app(3, "carcatalogmetas", "uy-cars-new", "autos 0 km", "meta.lastReadAt"),
+  app(3, "carreviewmetas", "run", "puntaje de dueños de los autos", "workedAt"),
   app(2, "motocatalogmetas", "uy-motos", "motos usadas"),
   app(2, "computermetas", "uy-computadoras", "computadoras usadas"),
   app(3, "computermetas", "uy-computadoras-refs", "precios de componentes"),

@@ -3,6 +3,8 @@ import "dotenv/config";
 import fs from "fs";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { analyzeCars } from "./classes/autos/analyze";
+import { reviewGrades } from "./classes/carreviews/score";
+import { loadReviewReports } from "./classes/carreviews/store";
 import { buildCarDictionary } from "./classes/autos/catalog/dictionary";
 import { guideKey, type CarGuideEntry } from "./classes/autos/catalog/guide";
 import { attachReferences, dedupeAcrossSources, referenceMedians, sourceCoverage } from "./classes/autos/dedupe";
@@ -37,7 +39,7 @@ import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATAL
 import { buildCarAdvisor } from "./classes/autos/advisor";
 import { electricModels, gradeModelYears } from "./classes/autos/repuestosGrade";
 import { partsIndex, type CarPartsRecord } from "./classes/autos/repuestos";
-import type { PublicCarPartsGrade, PublicCarPartsReport } from "./classes/autos/publicTypes";
+import type { PublicCarPartsGrade, PublicCarPartsReport, PublicCarReviewGrade } from "./classes/autos/publicTypes";
 import { createDealerOffer } from "./classes/autos/dealerOffer";
 import { buildCarReport, CAR_REPORT_POLICY } from "./classes/autos/report";
 import { fitSaleSpeed, saleSpeedOf, type SaleSpeedModel } from "./classes/autos/saleSpeed";
@@ -531,6 +533,13 @@ async function main(): Promise<void> {
   });
   // Repuestos de su modelo y año, para un usado y para un 0 km.
   const partsOf = partsByYear.size ? (listing: CarListing): PublicCarPartsGrade | null => partsByYear.get(`${listing.marketSlug}|${listing.year}`) ?? null : undefined;
+  // El puntaje de los dueños del modelo (sync_car_reviews.ts). Si no se puede leer, el catálogo sale sin él.
+  const reviews = await loadReviewReports().then(reviewGrades).catch(error => {
+    console.error("[autos] puntajes de dueños no disponibles; el catálogo sale sin ellos:", error);
+    return null;
+  });
+  const reviewOf = reviews?.size ? (listing: CarListing): PublicCarReviewGrade | null => reviews.get(listing.marketSlug) ?? null : undefined;
+  if (reviewOf) console.log(`[autos] puntaje de dueños: ${reviews!.size} modelos, ${listings.filter(listing => reviewOf(listing)).length} usados`);
   let newPrices: NewCarPrices | null = null;
   let newCatalog: ReturnType<typeof buildNewCarCatalog> | null = null;
   try {
@@ -539,7 +548,7 @@ async function main(): Promise<void> {
       const read0km = (newSnapshotFile || dryRun ? null : await loadHarvestMeta(CAR_NEW_META_KEY)) as { finishedAt?: string; reportedTotal?: number | null } | null;
       newPrices = newCarPrices(foldNewCarCopies(newCars));
       newCatalog = buildNewCarCatalog(newCars, {
-        contactKeys, partsOf, ownershipOf: listing => ownershipOf(listing, true),
+        contactKeys, partsOf, reviewOf, ownershipOf: listing => ownershipOf(listing, true),
         now, generatedAt, usdUyu, prices: newPrices, used: usedCarPrices(listings, now), lastReadAt: read0km?.finishedAt ?? null, reportedTotal: read0km?.reportedTotal ?? null,
       });
       const compared = listings.filter(listing => newPrices!.of(listing)).length;
@@ -557,6 +566,7 @@ async function main(): Promise<void> {
     newPriceOf: newPrices?.of,
     saleSpeedOf: saleModel ? listing => saleSpeedOf(saleModel!, listing) : undefined,
     partsOf,
+    reviewOf,
     lastFullReadAt: (lastFull?.lastOkAt as string | undefined) ?? (harvest?.mode === "full" ? harvest.finishedAt : null),
     lastReadAt: (lastRun?.finishedAt as string | undefined) ?? harvest?.finishedAt ?? null,
     reportedTotal: (lastFull?.reportedTotal as number | undefined) ?? harvest?.reportedTotal ?? null,
@@ -656,7 +666,7 @@ async function main(): Promise<void> {
       const dated = dropImpossibleYears([...listings.filter(listing => !keys.has(listing.key)), ...read]).kept;
       const all = describe(attachReferences(attachModelFuel(dated), guide));
       const rows = dropImplausiblePrices(all).kept.filter(listing => keys.has(listing.key))
-        .flatMap(listing => publicCarListing(listing, null, false, ownershipOf(listing), null, null, partsOf?.(listing) ?? null) ?? []);
+        .flatMap(listing => publicCarListing(listing, null, false, ownershipOf(listing), null, null, partsOf?.(listing) ?? null, null, reviewOf?.(listing) ?? null) ?? []);
       console.log(`[autos] copias de cerrados ${JSON.stringify(await keepWanted("autos", wanted, rows, now))}, ${Date.now() - startedAt} ms`);
     }
   } catch (error) {

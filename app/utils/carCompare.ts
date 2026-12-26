@@ -30,6 +30,7 @@ import {
 import { CAR_ADVISOR_FIGURES, CAR_PART_LABELS, type LatinNcapEntry } from './carAdvisorFigures'
 import { DEFAULT_CAR_ECONOMY_UNIT, formatEconomy, type CarEconomyUnit } from './carEconomyUnits'
 import { CAR_PARTS_EASE_LABELS, type CarComparePartsYear } from './carParts'
+import { carReviewScoreText } from './carReviews'
 import type { FaqItem } from './faqAnswers'
 import {
   CAR_BODY_LABELS,
@@ -43,6 +44,7 @@ import {
 import type {
   PublicCarAdvisorModel,
   PublicCarAdvisorParts,
+  PublicCarReviewGrade,
   PublicCarAdvisorShare,
   PublicCarAdvisorSnapshot,
   PublicCarAdvisorVariant,
@@ -205,6 +207,8 @@ export interface CarCompareColumn {
    * armarla; la tabla toma el año que eligió cada columna. Sin esto, las filas dicen «Sin medir».
    */
   partsYears?: CarComparePartsYear[]
+  /** El puntaje de sus dueños (utils/carReviews.ts): lo pega la API, como los repuestos. */
+  review?: PublicCarReviewGrade | null
   /** Ensayos de Latin NCAP del modelo, para mostrar: nunca puntúan. */
   ncap: LatinNcapEntry[]
 }
@@ -1178,6 +1182,34 @@ export function compareCars(
       },
     ])
   )
+
+  // -- Dueños ------------------------------------------------------------------------------------
+  if (columns.some(column => column.review))
+    built.push(
+      rowsToGroup('duenos', 'Lo que opinan sus dueños', [
+        {
+          key: 'puntaje',
+          label: 'Puntaje de sus dueños',
+          hint: 'De 1 a 5, del modelo en general, según quienes lo tienen o lo tuvieron.',
+          better: 'high',
+          tolerance: { abs: 0.25 },
+          values: columns.map(column => column.review?.score ?? null),
+          cells: columns.map(({ review }) =>
+            review
+              ? {
+                  text: `${carReviewScoreText(review.score)} de 5`,
+                  sub: `${grouped(review.people)} personas`,
+                }
+              : { text: 'Sin puntaje', sub: 'pocas opiniones' }
+          ),
+          verdict: {
+            win: 'Sus dueños están más conformes',
+            loss: 'Sus dueños están menos conformes',
+            detail: (own, others) => `${own}, contra ${others}.`,
+          },
+        },
+      ])
+    )
 
   // -- Motor y consumo ---------------------------------------------------------------------------
   built.push(

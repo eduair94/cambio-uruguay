@@ -23,6 +23,14 @@
       <!-- De acá para abajo, lo que se pide aparte y llega un segundo después: si se insertara entre
            los de arriba, movería lo que ya se está leyendo (24/12/2026). -->
       <CarsParts :key="`parts-${car.key}`" :car="car" />
+      <CarsOwnerReviews
+        v-if="car.review"
+        :key="`reviews-${car.key}`"
+        :slug="car.marketSlug"
+        :name="`${car.brand} ${car.model}`"
+        :grade="car.review"
+        :votable="false"
+      />
       <!-- Sólo la ficha trae la oferta y la revisión de fotos: la lista no las proyecta. Una
            automotora toma usados: en un 0 km no va. -->
       <CarsDealerOfferSummary

@@ -360,6 +360,11 @@ const { canonicalUrl } = usePageSeo(() => {
     border-inline: 0;
     border-radius: 0;
   }
+  /* Llena el cuadro: una foto vertical quedaba angosta entre dos franjas negras. «Ampliar» la muestra
+     entera. */
+  .rs-home__media--photos :deep(.dir-gallery__photo) {
+    object-fit: cover;
+  }
   .rs-home__topbar :deep(.v-breadcrumbs-item:last-child),
   .rs-home__topbar :deep(.v-breadcrumbs-divider:nth-last-child(2)) {
     display: none;

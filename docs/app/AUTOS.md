@@ -1728,3 +1728,44 @@ para la cuenta mensual: el rendimiento viene redondeado a un entero. Los autos a
 tampoco: son 0 km en ciclo de homologación, y el consumo que declaran los vendedores es más real.
 «E-tron» e «Ioniq» no publican autonomía: Mercado Libre junta ahí autos distintos y el rango entre ellos no es
 el de ninguno (`ELECTRIC_UMBRELLA_MODELS`).
+
+## Puntaje de dueños (2026-12-26)
+
+Pedido del dueño: «¿se puede agregar a la ficha un puntaje basado en reseñas del modelo? Poder filtrar y
+ordenar por dicha información». Diseño: `docs/superpowers/specs/2026-12-26-autos-puntaje-duenos-design.md`.
+
+**De dónde sale.** De quienes tienen o tuvieron el auto, por dos vías que se suman en una nota de 1 a 5:
+
+1. Comentarios públicos de r/AutosUy, r/uruguay, r/ArAutos, r/carros y r/chile_autos. `currency-car-reviews`
+   los busca por modelo (API oficial de Reddit) y Claude Haiku, en la OMEN 15 con el plan, dice cuáles son
+   de un dueño, de qué modelo, qué nota le pone y qué elogia o critica (lista cerrada de 14 temas,
+   `classes/carreviews/themes.ts`). El texto se borra al clasificarlo, o a los 30 días si nadie lo clasificó, y del autor queda una huella con clave.
+   **Nunca se publica en Reddit ni se cita a nadie**: salen cuentas, y el título y el enlace del hilo.
+2. «¿Lo tenés? Calificalo», en la ficha y en la página de precios del modelo: estrellas y temas de la misma
+   lista, sin texto libre. Una conexión (IPv4, o el /64 de una IPv6), un voto por modelo; volver a votar lo
+   cambia. Prueba de trabajo, límite por conexión y trampa, como los otros formularios.
+
+**Opinautos no se copia.** Es la fuente obvia (miles de reseñas del Río de la Plata), y sus términos
+prohíben extraerlas y usarlas comercialmente. Sin un permiso escrito no se lee; si lo dan, su nota iría al
+lado de ésta y nunca mezclada.
+
+**La nota** (`classes/carreviews/score.ts`): una persona cuenta una vez por modelo; de los votos del sitio
+cuentan los cinco primeros de cada día (de Montevideo) y pesan, juntos, a lo sumo lo mismo que los foros;
+se le suman ocho opiniones imaginarias con la media de todos los
+modelos, para que ocho conformes no sean un 5; **con menos de 8 personas, o menos de 4 de un foro, no hay puntaje**, y ese aviso no
+aparece al filtrar ni al ordenar. Es del modelo entero, de todos sus años, y la página lo dice; también que
+quien tuvo un problema escribe más.
+
+**Medido antes de publicar** (diez modelos, 721 comentarios): 293 opiniones de 52 modelos, siete con
+puntaje, entre 3,5 (Kwid, 19 personas) y 4,0 (Celerio, 14). De ahí los tramos del filtro: «4 o más», «De 3,5
+a 3,9», «Menos de 3,5». Contra Sonnet, a ciegas sobre 150 comentarios: 60 y 62 opiniones, 55 en común, la
+misma nota en 45 y a un punto en las otras 10.
+
+**Por dónde viaja.** `carreviewreports` (pública, un documento por modelo) → `currency-autos` copia
+`review: { score, people }` a cada fila de `carcatalog`, `carnewcatalog` y lo cerrado → filtro `puntaje`
+(varios tramos), orden `rating` («Mejor puntuados por sus dueños»), renglón de la tarjeta. El detalle lo pide
+el bloque (`components/cars/OwnerReviews.vue`) a `/api/cars/opiniones/<modelo>`. En el comparador es un grupo
+propio que sólo aparece si algún modelo tiene puntaje, y gana por más de 0,25. La primera vuelta por todos los
+modelos tarda unos días: el tope son 900 pedidos a Reddit y 30 preguntas por corrida, dos corridas por día (la mitad
+de las 120 preguntas diarias del plan). Se leen los modelos con 10 avisos o más, sumando los 0 km. El vigía de datos
+viejos mira `workedAt`, que sólo avanza si Reddit y la OMEN 15 contestaron.
