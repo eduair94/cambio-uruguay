@@ -86,8 +86,8 @@ describe('lo que dice la tarjeta', () => {
   it('la fecha sale en el idioma del lector y va aparte de la frase que la presenta', () => {
     expect(closedDay('2026-12-20', 'en')).toBe('December 20')
     expect(closedDay('2026-12-20', 'fr')).toBe('20 décembre')
-    expect(closedSinceLabel({ state: 'unlisted' })).toBe('Publicado hasta el')
-    expect(closedSinceLabel({ state: 'sold' })).toBe('Desde el')
+    expect(closedSinceLabel({ state: 'unlisted' })).toBe('Publicado por última vez:')
+    expect(closedSinceLabel({ state: 'sold' })).toBe('Cambio detectado:')
   })
   it('escribe precio y datos como los demás directorios', () => {
     expect(closedPriceLine({ price: 55_000, currency: 'UYU' })).toBe('$ 55.000')
