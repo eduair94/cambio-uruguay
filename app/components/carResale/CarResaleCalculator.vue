@@ -54,11 +54,12 @@
         <DecimalField
           v-model="profit"
           thousands
-          label="Cuánto querés ganar (opcional)"
+          label="Cuánto querés ganar"
           prefix="US$"
           variant="outlined"
           density="comfortable"
-          hide-details
+          persistent-hint
+          hint="Opcional"
         />
       </VCol>
     </VRow>
