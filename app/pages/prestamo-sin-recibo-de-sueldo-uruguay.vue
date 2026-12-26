@@ -25,6 +25,8 @@
       </div>
     </VCard>
 
+    <OwnVideoHook page="/prestamo-sin-recibo-de-sueldo-uruguay" class="mb-5" />
+
     <RelatedInline class="mb-5" />
 
     <!-- Las tres puertas -->

@@ -1,5 +1,9 @@
 <template>
-  <ComputadorasDirectory />
+  <ComputadorasDirectory>
+    <template #links>
+      <OwnVideoLink page="/computadoras-usadas-uruguay" short />
+    </template>
+  </ComputadorasDirectory>
 </template>
 
 <script setup lang="ts">

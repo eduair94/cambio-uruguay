@@ -7,6 +7,7 @@
     :seo-description="snippet.description"
     content-layout="below"
   >
+    <div class="mb-2"><OwnVideoLink page="/herramientas/calculadora-sueldo-liquido" /></div>
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- Mode -->
       <VBtnToggle
