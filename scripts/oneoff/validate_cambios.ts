@@ -4,8 +4,6 @@ import { origins } from "../../classes/origins";
 import { CambioObj } from "../../interfaces/Cambio";
 import "dotenv/config";
 
-// Some UY gov / casa de cambio sites have invalid TLS chains
-process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
 
 const PER_SCRAPER_TIMEOUT = 30000;
 

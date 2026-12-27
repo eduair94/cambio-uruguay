@@ -5,9 +5,11 @@ import { describe, expect, it } from "vitest";
 const root = join(__dirname, "..");
 const sources = [
   ...readdirSync(root).filter((name) => name.endsWith(".ts")),
-  ...readdirSync(join(root, "classes"), { recursive: true })
-    .map((name) => `classes/${String(name).replace(/\\/g, "/")}`)
-    .filter((name) => name.endsWith(".ts")),
+  ...["classes", "scripts"].flatMap((folder) =>
+    readdirSync(join(root, folder), { recursive: true })
+      .map((name) => `${folder}/${String(name).replace(/\\/g, "/")}`)
+      .filter((name) => name.endsWith(".ts")),
+  ),
 ];
 
 /** Checks the certificate itself: only a recently expired one of the right host is accepted. */

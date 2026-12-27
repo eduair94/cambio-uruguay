@@ -70,7 +70,7 @@ abstract class Cambio {
 
   protected async get_web_data() {
     console.log("GET WEB DATA", this.favicon);
-    const web_data = await axios.get(this.favicon).then((res) => res.data);
+    const web_data = await axios.get(this.favicon, { httpsAgent: bcuHttpsAgent }).then((res) => res.data);
     const $ = load(web_data);
     return {
       origin: this.origin,

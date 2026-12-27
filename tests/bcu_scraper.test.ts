@@ -2,6 +2,7 @@ import axios from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import CambioBCU from "../classes/cambios/bcu";
 import * as bcuSoap from "../classes/bcu_soap";
+import { BCU_CERT_CHAIN } from "../classes/bcurates/certs";
 
 // One HTML row in the post-2025-redesign layout the cheerio fallback expects.
 const HTML_FIXTURE = `
@@ -60,6 +61,8 @@ describe("CambioBCU.get_data — HTML fallback", () => {
     const data = await cambio.get_data();
 
     expect(axiosSpy).toHaveBeenCalledOnce();
+    // The page is served without its intermediate certificates: without this agent it never loads.
+    expect(axiosSpy.mock.calls[0]![1]?.httpsAgent?.options.ca).toContain(BCU_CERT_CHAIN);
     expect(data).toHaveLength(1);
     expect(data[0]).toMatchObject({ code: "USD", type: "BILLETE" });
   });
