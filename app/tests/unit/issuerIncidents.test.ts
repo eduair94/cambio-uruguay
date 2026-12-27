@@ -190,7 +190,7 @@ it('cada página que lista al emisor muestra el aviso', () => {
     'pages/prestamos-uruguay.vue',
     'pages/clonacion-de-tarjetas-uruguay.vue',
     'pages/tarjetas-sin-recibo-de-sueldo-uruguay.vue',
-    'pages/apps-economia-uruguay.vue',
+    'pages/apps-economia-uruguay/index.vue',
     'components/usefulApps/UsefulAppsCard.vue',
   ]) {
     expect(existsSync(join(APP, file)), file).toBe(true)

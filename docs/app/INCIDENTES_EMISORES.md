@@ -29,6 +29,7 @@ textos a mano.
 | `/clonacion-de-tarjetas-uruguay` | `rankIssuers()` |
 | `/tarjetas-sin-recibo-de-sueldo-uruguay` | última prepaga, y ningún perfil la recomienda |
 | `/apps-economia-uruguay`, `/apps-utiles-uruguay` | cierra su grupo |
+| `/apps-economia-uruguay/<app>` | aviso arriba, título «qué funciona hoy» y última entre sus hermanas |
 | `/como-sacar-tarjeta` y `/como-sacar-tarjeta/<tarjeta>` | última de su grupo; aviso arriba de los pasos |
 | `/comparativas/tarjetas-de-debito/<par>` | «Hoy conviene la otra», con los dos puntajes de la rúbrica |
 | JSON-LD de los listados | el mismo orden que se ve |

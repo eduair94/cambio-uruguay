@@ -19,7 +19,7 @@
     "api-cotizaciones-regionales.vue",
     "apostillar-un-documento-uruguay.vue",
     "apps-de-beneficios-uruguay.vue",
-    "apps-economia-uruguay.vue",
+    "apps-economia-uruguay/index.vue",
     "apps-hechas-en-uruguay/[slug].vue",
     "apps-hechas-en-uruguay/index.vue",
     "apps-utiles-uruguay.vue",
