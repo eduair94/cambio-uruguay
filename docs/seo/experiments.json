@@ -6251,6 +6251,21 @@
         "colchon divino"
       ],
       "hypothesis": "Familia nueva: una pagina por producto y marca (unas 190), la primera del sistema de paginas de datos. Los resultados de esas consultas son la web de una sola tienda o el listado de Mercado Libre, y ninguno pone el mismo modelo de varias tiendas lado a lado. Volumen medido en Uruguay: 145 de 196 pares con busquedas, unas 24.000 a 36.000 por mes. Exito a 28 dias: mas de la mitad indexada y con impresiones propias en esas consultas."
+    },
+    {
+      "id": "sucursales-brou-cajas-horarios-y-cajeros",
+      "shippedOn": "2026-12-27",
+      "routes": [
+        "/sucursales/brou",
+        "/sucursales/brou/*"
+      ],
+      "queries": [
+        "horario brou",
+        "brou maldonado",
+        "cajeros brou",
+        "brou punta del este"
+      ],
+      "hypothesis": "La familia de sucursales del BROU pierde clics y su tabla es el padron del BCU, que no dice que sucursal tiene caja ni donde hay cajeros, y que en diez sucursales da otro horario que el banco (Aigua, Conchillas, Quebracho, Olimar, Vergara, Velazquez, Cerro Chato, la terminal de Mercedes y las de Nuevo Centro y Punta Carretas): el lector viajaba un dia que esta cerrado. Desde hoy cada departamento muestra, leidos en la pagina de sucursales del banco el 27/12/2026, los horarios y las cajas de cada local y los cajeros con su horario (255 en el pais), y las filas corregidas dicen al lado que figura en el BCU. No cambia la plantilla del titulo ni la de la descripcion; el conteo de sucursales que abren de 13 a 18 se corrige solo. Se espera que la porcion de clics de /sucursales/brou/* deje de caer frente a sus hermanas de /sucursales/*, a 28 dias archivados del deploy, sin el dia del deploy."
     }
   ]
 }

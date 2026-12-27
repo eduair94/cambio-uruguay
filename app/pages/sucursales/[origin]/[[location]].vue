@@ -209,6 +209,13 @@
           </v-card-text>
         </v-card>
 
+        <BrouNetwork
+          v-if="origin === 'brou'"
+          :dept="location"
+          :dept-label="locationLabel"
+          :discrepancy="hoursDiscrepancy"
+          class="mt-6"
+        />
         <BrouContact v-if="origin === 'brou'" :has-email="hasEmails" class="mt-6" />
 
         <!-- El árbol que el sitemap ya declaraba y el HTML no tenía.
@@ -260,6 +267,7 @@ import {
 } from '~/utils/branches'
 import { applyBranchCorrections, type BranchFieldSources } from '~/utils/branchCorrections'
 import { trustedLocality } from '~/utils/branchLocality'
+import { brouHoursDiscrepancy } from '~/utils/brouNetwork'
 import { casaHubPath } from '~/utils/casaBrandPage'
 
 interface BranchDirectory {
@@ -572,6 +580,11 @@ const mapBranches = computed(() =>
 
 /** The BCU lists a mailbox for some of these branches (today, only the BROU's: `branchEmail`). */
 const hasEmails = computed(() => (branchesData.value ?? []).some(row => row.CorreoElectronico))
+
+/** Sólo por departamento: en el hub, cada fila ya dice al lado qué figura en el BCU. */
+const hoursDiscrepancy = computed(() =>
+  origin === 'brou' && location ? brouHoursDiscrepancy(branchesData.value ?? []) : null
+)
 
 // Table headers
 const headers = computed(() => [

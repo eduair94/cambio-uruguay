@@ -1,0 +1,2524 @@
+{
+  "readOn": "2026-12-27",
+  "departments": {
+    "artigas": {
+      "branches": [
+        {
+          "name": "Artigas",
+          "address": "Rincón 299",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Baltasar Brum",
+          "address": "Gral. Artigas 2",
+          "hours": "Martes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Bella Unión",
+          "address": "Gral. Rivera 513",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Tomás Gomensoro",
+          "address": "Circunvalación 19 de Abril 417",
+          "hours": "Lunes y jueves de 13 a 16",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Artigas",
+          "area": "Artigas",
+          "address": "Rincón 299",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Baltasar Brum",
+          "area": "Baltasar Brum",
+          "address": "Gral. Artigas N 2",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Bella Unión",
+          "area": "Bella Unión",
+          "address": "Gral. Rivera 513",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Tomás Gomensoro",
+          "area": "Tomás Gomensoro",
+          "address": "Circunvalación 19 de Abril 417",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "canelones": {
+      "branches": [
+        {
+          "name": "Atlántida",
+          "address": "Calle 1 esq. Roger Balet",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Canelones",
+          "address": "Batlle y Ordóñez 601",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Costa Urbana",
+          "address": "Av. Giannattasio Km. 20.500 - Costa Urbana Shopping - Local 24",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Parque Roosevelt",
+          "address": "Av. Giannattasio esq. Av. de la Playa - Centro Comercial Parque Roosevelt - Local 003",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "La Paz",
+          "address": "José Enrique Rodó 202",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Las Piedras",
+          "address": "Av. Artigas 602",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Los Cerrillos",
+          "address": "Zorrilla de San Martín S/N",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Migues",
+          "address": "Gregorio Migues S/N",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Pando",
+          "address": "Av. Artigas 901",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "San Bautista",
+          "address": "Treinta y Tres S/N",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "San Jacinto",
+          "address": "Av. Artigas S/N esq. María Vera",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "San Ramón",
+          "address": "Av. José Batlle y Ordóñez 1402",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Santa Lucía",
+          "address": "Dr. Antonio Legnani 527",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Sauce",
+          "address": "Cnel. Peirán 1550",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Tala",
+          "address": "18 de Julio e Ildefonso de León",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "18 de Mayo - Municipio",
+          "area": "18 de Mayo",
+          "address": "Av. Dr. Enrique Pouey y Solís S/N Cp 15900",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Aguas Corrientes",
+          "area": "Aguas Corrientes",
+          "address": "Av. 18 de Julio esq. Calle Ambrosio P. Lezica",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Disco de Atlántida",
+          "area": "Atlántida",
+          "address": "Av. Artigas entre 22 y 24",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Atlántida",
+          "area": "Atlántida",
+          "address": "Calle 1 y Roger Balet",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Tienda Inglesa Atlántida",
+          "area": "Atlántida",
+          "address": "Ruta Interb. Gral. L. Seregni Km. 45,500",
+          "hours": "De 7:30 a 22"
+        },
+        {
+          "place": "Sucursal Canelones",
+          "area": "Canelones",
+          "address": "Batlle y Ordóñez 601",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Canelones, módulo exterior",
+          "area": "Canelones",
+          "address": "Batlle y Ordóñez 601",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Disco 26 de Canelones",
+          "area": "Canelones",
+          "address": "Florencio Sánchez 729 Canelones",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Tienda Inglesa Lagomar",
+          "area": "Ciudad de la Costa",
+          "address": "Av. Giannattasio Km. 21.800 (Canelones)",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Disco Solymar",
+          "area": "Ciudad de la Costa",
+          "address": "Av. Giannattasio Km. 23.500",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Tienda Inglesa Car One",
+          "area": "Ciudad de la Costa",
+          "address": "Cno. de los Horneros y Ruta Interbalnearia",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Costa Urbana",
+          "area": "Ciudad de la Costa",
+          "address": "Costa Urbana Shopping L24 Av Giannattasio Km20.500",
+          "hours": "De 8 a 23"
+        },
+        {
+          "place": "Sucursal Costa Urbana Lado Sur",
+          "area": "Ciudad de la Costa",
+          "address": "Costa Urbana Shopping L24 Av Giannattasio Km20.500",
+          "hours": "De 8 a 23"
+        },
+        {
+          "place": "Sucursal Parque Roosevelt",
+          "area": "Ciudad de la Costa",
+          "address": "Ctro Com Pque Roosevelt Av Playa/Giannattasio L003",
+          "hours": "De 8 a 22"
+        },
+        {
+          "place": "El Pinar - Disco",
+          "area": "Ciudad de la Costa",
+          "address": "Rbla. Naciones Unidas y Costanera",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Aeropuerto de Carrasco",
+          "area": "Ciudad de la Costa",
+          "address": "Ruta 101 Km 19.950 (Arribos)",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Juanicó",
+          "area": "Juanicó",
+          "address": "Padrón Rural 4570 Calle San Marcos esquina Perú",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Seccional 23 La Floresta",
+          "area": "La Floresta",
+          "address": "Av Artigas y San José",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal La Paz",
+          "area": "La Paz",
+          "address": "José E. Rodó 202",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Las Piedras",
+          "area": "Las Piedras",
+          "address": "Av. Artigas 602",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Las Piedras-Anexo",
+          "area": "Las Piedras",
+          "address": "Av. Gral. Artigas 584 entre L. Gómez y Rivera",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Ancap Las Piedras",
+          "area": "Las Piedras",
+          "address": "Dr. Pouey 662",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Los Cerrillos",
+          "area": "Los Cerrillos",
+          "address": "Zorrilla de San Martín S/N",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Migues",
+          "area": "Migues",
+          "address": "Gregorio Migues S/N",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Montes",
+          "area": "Montes",
+          "address": "Padrón 17 Man. 5 Sol. 2 Código Municipal 76639",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Pando",
+          "area": "Pando",
+          "address": "Artigas 901",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Devoto Pando",
+          "area": "Pando",
+          "address": "Ruta 8 Km. 30,500 (Canelones)",
+          "hours": "De 8 a 22"
+        },
+        {
+          "place": "Parque del Plata - Comisaría",
+          "area": "Parque del Plata",
+          "address": "Calle 1 y Av. Mario Ferreira (Canelones)",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Ancap Pinamar",
+          "area": "Pinamar",
+          "address": "Ruta Interbalnearia Km. 36.200 (Canelones)",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Progreso - Super Covadonga",
+          "area": "Progreso",
+          "address": "Calle General Artigas Km 28.300 esquina Av. Brasil",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal San Bautista",
+          "area": "San Bautista",
+          "address": "Treinta y Tres S/N",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal San Jacinto",
+          "area": "San Jacinto",
+          "address": "Av. Artigas S/N esq. María Vera",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal San Ramón",
+          "area": "San Ramón",
+          "address": "Av. José Batlle y Ordóñez 1402",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Santa Lucía",
+          "area": "Santa Lucía",
+          "address": "Dr. Antonio Legnani 527",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Sauce",
+          "area": "Sauce",
+          "address": "Cnel. Peirán 1550",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Seccional de Soca",
+          "area": "Soca",
+          "address": "Av. Zenón Burgueño esquina 25 de Mayo",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Tala",
+          "area": "Tala",
+          "address": "18 de Julio e Ildefonso de León",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Toledo Supermercado Gandini",
+          "area": "Toledo",
+          "address": "Ruta 6 Km23",
+          "hours": "De 6 a 22"
+        }
+      ]
+    },
+    "cerro largo": {
+      "branches": [
+        {
+          "name": "Fraile Muerto",
+          "address": "Gral. José Artigas 1055",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Melo",
+          "address": "Av. Aparicio Saravia 650",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Río Branco",
+          "address": "Av. Gral. Artigas 301",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Mauá",
+          "address": "Virrey Arredondo 21",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Fraile Muerto",
+          "area": "Fraile Muerto",
+          "address": "Gral. Artigas 1055",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Isidoro Noblía",
+          "area": "Isidoro Noblía",
+          "address": "Aparicio Saravia (Calle8) esq. Monegal Padron 112",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Lago Merín - Información Turística",
+          "area": "Lago Merín",
+          "address": "Calle 18 Manzana 90",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Melo",
+          "area": "Melo",
+          "address": "Aparicio Saravia 650",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Río Branco",
+          "area": "Río Branco",
+          "address": "Gral. Artigas 301",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Mauá",
+          "area": "Río Branco",
+          "address": "Virrey Arredondo N 21",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Tupambaé-Municipio",
+          "area": "Tupambaé",
+          "address": "Ruta 7 S/N esq. Gral. Gervasio Artigas",
+          "hours": "De 6 a 22"
+        }
+      ]
+    },
+    "colonia": {
+      "branches": [
+        {
+          "name": "Carmelo",
+          "address": "Juan Zorrilla de San Martin 399",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Colonia",
+          "address": "Av. Gral. Flores 151",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Colonia Miguelete",
+          "address": "Jose Artigas S/N esq. 18 de Julio",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Colonia Valdense",
+          "address": "José Pedro Varela 1167",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Conchillas",
+          "address": "David Evans S/N",
+          "hours": "Martes y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Juan Lacaze",
+          "address": "José Enrique Rodó S/N esq. Campomar",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Nueva Helvecia",
+          "address": "Berna 1301",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Nueva Palmira",
+          "address": "Gral. Artigas 1102",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Ombúes de Lavalle",
+          "address": "Zorrilla de San Martín 799",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Rosario",
+          "address": "Sarandí esq. Leopoldo Fuica",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Tarariras",
+          "address": "Bartolomé Bacigalupe 2292",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Carmelo, local provisorio",
+          "area": "Carmelo",
+          "address": "Zorrilla de San Martín 399",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Terminal Ómnibus Colonia",
+          "area": "Colonia",
+          "address": "Av. Roosevelt y Manuel Lobos (Colonia)",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Colonia",
+          "area": "Colonia",
+          "address": "Av. Gral. Flores 151",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Colonia Shopping",
+          "area": "Colonia",
+          "address": "Roosevelt 458",
+          "hours": "De 10 a 21"
+        },
+        {
+          "place": "Sucursal Colonia Miguelete",
+          "area": "Colonia Miguelete",
+          "address": "José Artigas S/N esq. 18 de Julio",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Conchillas",
+          "area": "Conchillas",
+          "address": "David Evans S/N",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Fomento (Balneario) - Colonia",
+          "area": "Fomento",
+          "address": "Rincón del Rey, esq. La Capilla S/N",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Juan Lacaze",
+          "area": "Juan Lacaze",
+          "address": "José Enrique Rodó, esq. Campomar",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Nueva Helvecia",
+          "area": "Nueva Helvecia",
+          "address": "Berna 1301",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Ombúes de Lavalle",
+          "area": "Ombúes de Lavalle",
+          "address": "Zorrilla de S. Martín 799",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Rosario",
+          "area": "Rosario",
+          "address": "Sarandí y Leopoldo Fuica",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Tarariras",
+          "area": "Tarariras",
+          "address": "Bartolomé Bacigalupe (Ex Roosevelt) 2292",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Colonia Valdense",
+          "area": "Valdense",
+          "address": "José Pedro Varela 1167",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "durazno": {
+      "branches": [
+        {
+          "name": "Durazno",
+          "address": "Dr. Luis Alberto de Herrera 900",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Durazno Ruta 5",
+          "address": "Ruta 5 esq. Ruta 14",
+          "hours": "Sin atención al público",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "La Paloma",
+          "address": "Severino Cristiano S/N",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Sarandí del Yí",
+          "address": "Sosa Bernadet 511",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Carmen",
+          "address": "Dr. Schunk S/N",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "Carlos Reyles - Plaza Artigas",
+          "area": "Carlos Reyles",
+          "address": "Estanislao de Portillo entre Oribe y Rivera",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Durazno",
+          "area": "Durazno",
+          "address": "Dr. Luis Alberto de Herrera 900",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Ancap Durazno",
+          "area": "Durazno",
+          "address": "Ruta 5 y Joaquín Suárez",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Carmen",
+          "area": "Pueblo del Carmen",
+          "address": "Dr. Schunk S/N",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal La Paloma",
+          "area": "Pueblo La Paloma",
+          "address": "Severino Cristiano S/N",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Sarandí del Yi",
+          "area": "Sarandí del Yi",
+          "address": "Sosa Bernadet 515",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "flores": {
+      "branches": [
+        {
+          "name": "Trinidad",
+          "address": "Francisco Fondar 796",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        }
+      ],
+      "atms": [
+        {
+          "place": "Ismael Cortinas Comisaría",
+          "area": "Ismael Cortinas",
+          "address": "AV Artigas esq. Guillermo Peile S/N",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Trinidad",
+          "area": "Trinidad",
+          "address": "Francisco Fondar 796",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "florida": {
+      "branches": [
+        {
+          "name": "Casupá",
+          "address": "José Pedro Varela 968",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Cerro Chato",
+          "address": "Julio Alberto Goday S/N",
+          "hours": "Lunes, miércoles y jueves de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Florida",
+          "address": "Ituzaingó 551",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Independencia",
+          "address": "Independencia 725",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Sarandí Grande",
+          "address": "Av. Artigas 901",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        }
+      ],
+      "atms": [
+        {
+          "place": "25 de Agosto",
+          "area": "25 de Agosto",
+          "address": "Juan Aguiar 230",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Alejandro Gallinal Junta Local",
+          "area": "Alejandro Gallinal",
+          "address": "Ruta 7 y Cno. San Pedro de Timote",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Casupá",
+          "area": "Casupá",
+          "address": "José P. Varela 968",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Cerro Chato",
+          "area": "Cerro Chato",
+          "address": "Julio Alberto Goday S/N",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Independencia",
+          "area": "Florida",
+          "address": "Independencia 725",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Florida",
+          "area": "Florida",
+          "address": "Ituzaingó 551",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Sarandí",
+          "area": "Sarandí Grande",
+          "address": "Av. Artigas 901",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "lavalleja": {
+      "branches": [
+        {
+          "name": "José Batlle y Ordóñez",
+          "address": "Rivera 44",
+          "hours": "Martes, jueves y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "José Pedro Varela",
+          "address": "Gral. Artigas S/N esq. Rivera",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Minas",
+          "address": "25 de Mayo 478",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Solís",
+          "address": "Av. Eduardo Fabini 798",
+          "hours": "Lunes, miércoles y jueves de 13 a 18",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Batlle y Ordóñez",
+          "area": "Batlle y Ordóñez",
+          "address": "Rivera 44",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal José P. Varela",
+          "area": "José P. Varela",
+          "address": "Gral. Artigas esq. Rivera",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Mariscala-Municipio",
+          "area": "Mariscala",
+          "address": "Av. Artigas esq. 25 de Mayo",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Minas",
+          "area": "Minas",
+          "address": "25 de Mayo 478",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Solís",
+          "area": "Solís de Mataojo",
+          "address": "Av. Eduardo Fabini 798",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "maldonado": {
+      "branches": [
+        {
+          "name": "Aiguá",
+          "address": "Margarita Muniz 706",
+          "hours": "Martes y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Maldonado",
+          "address": "Florida 774",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Campus de Maldonado",
+          "address": "Av. Francisco Acuña de Figueroa esq. Burnett",
+          "hours": "Lunes a viernes de 9:45 a 14:45",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Pan de Azúcar",
+          "address": "Félix de Lizarza 751",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Piriápolis",
+          "address": "Rambla de los Argentinos 1405",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Punta del Este",
+          "address": "Av. Gorlero esq. 25",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Punta Shopping",
+          "address": "Parada 7 y ½ Roosevelt - Punta Shopping – Local 113",
+          "hours": "Sin atención al público",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "San Carlos",
+          "address": "18 de Julio 651",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Aiguá",
+          "area": "Aiguá",
+          "address": "Margarita Muniz 706",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Ancap La Barra",
+          "area": "Barra de Maldonado",
+          "address": "Barra de Maldonado Ruta 10 Km. 159,800",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "La Capuera",
+          "area": "La Capuera",
+          "address": "Autoservice La Laguna Sobre Ruta Interbalnearia",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Atlántico Shopping",
+          "area": "Maldonado",
+          "address": "Antonio Camacho S/N esq. Av. Roosevelt",
+          "hours": "De 10 a 22"
+        },
+        {
+          "place": "Macromercado Maldonado",
+          "area": "Maldonado",
+          "address": "Bvar. Artigas esq. 3 de Febrero (Maldonado)",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Campus de Maldonado",
+          "area": "Maldonado",
+          "address": "Calle Burnett y Francisco Acuña de Figueroa",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Maldonado",
+          "area": "Maldonado",
+          "address": "Florida 774",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Pan de Azúcar",
+          "area": "Pan de Azúcar",
+          "address": "Félix de Lizarza 751",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Hiper-Devoto Piriápolis",
+          "area": "Piriápolis",
+          "address": "Av. Piria esq. Buenos Aires",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Piriápolis",
+          "area": "Piriápolis",
+          "address": "Rbla de los Argentinos 1405",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Devoto Piriápolis",
+          "area": "Piriápolis",
+          "address": "Rbla. de los Argentinos/S. Vazquez",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Punta del Este",
+          "area": "Punta del Este",
+          "address": "Av. Gorlero esq. 25",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Casino Nogaró",
+          "area": "Punta del Este",
+          "address": "Gorlero y 31 (Punta del Este)",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Punta Shopping",
+          "area": "Punta del Este",
+          "address": "Punta Shopping Local 113 Parada 7 y Roosevelt",
+          "hours": "De 9 a 23"
+        },
+        {
+          "place": "Sucursal San Carlos",
+          "area": "San Carlos",
+          "address": "18 de Julio 651",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "montevideo": {
+      "branches": [
+        {
+          "name": "Aguada",
+          "address": "Av. Gral. Rondeau 1754",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Brazo Oriental",
+          "address": "Av. San Martín 3380",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Av. Italia",
+          "address": "Solferino 4098",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Anexo Av. Italia",
+          "address": "Av. Italia 3778",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Montevideo Shopping",
+          "address": "Av. Luis Alberto de Herrera 1290 - Montevideo Shopping - Nivel 1 y 1/2",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Carrasco",
+          "address": "Av. Alfredo Arocena 1637",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Portones",
+          "address": "Bolonia S/N esq. Av. Italia - LATU",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Av. Uruguay",
+          "address": "Av. Uruguay 1002",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Centro",
+          "address": "Av. 18 de Julio 1271",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Convención",
+          "address": "Convención 1300",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Torre Ejecutiva",
+          "address": "Liniers esq. Plaza Independencia - Edif. Torre Ejecutiva",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Cerro",
+          "address": "Ramón Tabárez 4321",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Ciudad Vieja",
+          "address": "Piedras 369",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Colón",
+          "address": "Av. Gral. Eugenio Garzón 1864",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "19 de Junio",
+          "address": "Av. 18 de Julio 1670",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Av. Gral. Flores",
+          "address": "Av. Gral. Flores 2551",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Nuevo Centro Shopping",
+          "address": "Av. Luis Alberto de Herrera esq. Bvar. Artigas - Nuevocentro Shopping - Local 152",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "UAM",
+          "address": "Luis Eduardo Pérez 6651 esq. Ruta 5 - Local C 002",
+          "hours": "Lunes a viernes de 9 a 14",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Paso de la Arena",
+          "address": "Av. Luis Batlle Berres 6655",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Paso Molino",
+          "address": "Av. Agraciada 3902",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Piedras Blancas",
+          "address": "Av. José Belloni 4296",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Av. Gral. Rivera",
+          "address": "Av. Gral. Rivera 2700",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Pocitos",
+          "address": "Av. Brasil 3049",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Prado",
+          "address": "Av. Joaquín Suárez 3781",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Punta Carretas Shopping",
+          "address": "Ellauri 350 - Punta Carretas Shopping - Local 148",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Punta de Rieles",
+          "address": "Camino Maldonado 6847",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Unión",
+          "address": "Av. 8 de Octubre 3847",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Villa Biarritz",
+          "address": "21 de Septiembre 2851",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        }
+      ],
+      "atms": [
+        {
+          "place": "Cooperativa Policial",
+          "area": "Aguada",
+          "address": "Av. Libertador Brig. Gral. Lavalleja 1856",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Palacio Legislativo",
+          "area": "Aguada",
+          "address": "Av. de las Leyes S/N Edificio Anexo",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Aguada",
+          "area": "Aguada",
+          "address": "Av. Gral. Rondeau 1754",
+          "hours": "Horario bancario"
+        },
+        {
+          "place": "Torre de Antel",
+          "area": "Aguada",
+          "address": "Paraguay 2097 esq. Panamá",
+          "hours": "Lunes a viernes de 10 a 17"
+        },
+        {
+          "place": "UTE - Palacio de la Luz",
+          "area": "Aguada",
+          "address": "Paraguay 2431 y Aguilar (Hall Principal)",
+          "hours": "Lunes a viernes de 9 a 17"
+        },
+        {
+          "place": "Banco de Seguros del Estado (BSE)",
+          "area": "Atahualpa",
+          "address": "Bvar. Artigas 3821 y Burgues",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Disco Maldonado y Herrera y Obes",
+          "area": "Barrio Sur",
+          "address": "Maldonado 1024 esq. J.H. y Obes",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Casino Victoria Slots",
+          "area": "Belvedere",
+          "address": "Av. Agraciada 4279",
+          "hours": "De 9 a 1"
+        },
+        {
+          "place": "Ancap Uruguayana y Salvo",
+          "area": "Belvedere",
+          "address": "Uruguayana 3410 esq. A. Salvo",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Brazo Oriental",
+          "area": "Brazo Oriental",
+          "address": "Av. San Martín 3380",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Ancap Marne",
+          "area": "Brazo Oriental",
+          "address": "Bvar. Batlle y Ordóñez esq. Marne",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Av. Italia Anexo",
+          "area": "Buceo",
+          "address": "Av. Italia 3778",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Montevideo Shopping, autoservicio",
+          "area": "Buceo",
+          "address": "Dr. Luis A. de Herrera 1290",
+          "hours": "De 9 a 24"
+        },
+        {
+          "place": "Sucursal Montevideo Shopping",
+          "area": "Buceo",
+          "address": "Dr. Luis A. de Herrera 1290",
+          "hours": "De 9 a 24"
+        },
+        {
+          "place": "Disco Magariños",
+          "area": "Buceo",
+          "address": "Magariños Cervantes 2052",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Maroñas Entertainment, Montevideo Shopping",
+          "area": "Buceo",
+          "address": "Maronas Entertainment",
+          "hours": "De 9 a 5"
+        },
+        {
+          "place": "Sucursal Av. Italia",
+          "area": "Buceo",
+          "address": "Solferino 4098",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Carrasco",
+          "area": "Carrasco",
+          "address": "Av. Alfredo Arocena 1637",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Macromercado de la Costa",
+          "area": "Carrasco",
+          "address": "Av. del Parque 2495",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Tienda Inglesa Casa Central",
+          "area": "Carrasco",
+          "address": "Av. Italia 5820 esq. Bolivia",
+          "hours": "De 7 a 22"
+        },
+        {
+          "place": "Sucursal Portones",
+          "area": "Carrasco",
+          "address": "Bolonia S/N casi Av. Italia (Edificio de la Ciu)",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Centro de Políticas Sociales",
+          "area": "Casavalle",
+          "address": "Bv. Aparicio Saravia 3250",
+          "hours": "Lunes a viernes de 9 a 17"
+        },
+        {
+          "place": "Sucursal Centro",
+          "area": "Centro",
+          "address": "18 de Julio 1271",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Centro, piso 1",
+          "area": "Centro",
+          "address": "18 de Julio 1271 Piso 1 Edificio Canales",
+          "hours": "Horario bancario"
+        },
+        {
+          "place": "Intendencia de Montevideo, Santiago de Chile",
+          "area": "Centro",
+          "address": "18 de Julio 1374 (Explanada)",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Intendencia de Montevideo, Ejido",
+          "area": "Centro",
+          "address": "18 de Julio 1374 (Explanada)",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Convención",
+          "area": "Centro",
+          "address": "Convención 1300",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Intendencia de Montevideo, hall interior",
+          "area": "Centro",
+          "address": "Hall Interior - 1 Piso Tesoreria",
+          "hours": "Lunes a viernes de 10 a 16"
+        },
+        {
+          "place": "BROU, Edificio Uruguay",
+          "area": "Centro",
+          "address": "Julio Herrera y Obes 1476",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Torre Ejecutiva",
+          "area": "Centro",
+          "address": "P Baja Edif Torre Ejecutiva Pza Independencia",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Terminal Río Branco",
+          "area": "Centro",
+          "address": "Rbla. Franklin D. Roosevelt esq. Galicia",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Cerro",
+          "area": "Cerro",
+          "address": "Ramón Tabárez 4321 esq. Carlos Ma. Ramirez",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Hospital Maciel",
+          "area": "Ciudad Vieja",
+          "address": "25 de Mayo 174",
+          "hours": "24 horas"
+        },
+        {
+          "place": "BROU, 25 de Mayo 506",
+          "area": "Ciudad Vieja",
+          "address": "25 de Mayo 506 esq. Treinta y Tres",
+          "hours": "De 8 a 22"
+        },
+        {
+          "place": "Teatro Solís",
+          "area": "Ciudad Vieja",
+          "address": "Buenos Aires esq. Bartolomé Mitre",
+          "hours": "De 15 a 19"
+        },
+        {
+          "place": "Casa Central, hall",
+          "area": "Ciudad Vieja",
+          "address": "Cerrito 351",
+          "hours": "Horario bancario"
+        },
+        {
+          "place": "Banco Central (BCU)",
+          "area": "Ciudad Vieja",
+          "address": "Diagonal Fabini S/N esq. Florida",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Ciudad Vieja",
+          "area": "Ciudad Vieja",
+          "address": "Piedras 369",
+          "hours": "Lunes a viernes de 9 a 18"
+        },
+        {
+          "place": "Buquebus - Puerto",
+          "area": "Ciudad Vieja",
+          "address": "Puerto de Montevideo Edif. Buquebus",
+          "hours": "De 9 a 21"
+        },
+        {
+          "place": "Ministerio de Transporte y Obras Públicas",
+          "area": "Ciudad Vieja",
+          "address": "Rincon 561 entre Ituzaingó y J.C. Gómez",
+          "hours": "24 horas"
+        },
+        {
+          "place": "BPS Plaza Matriz",
+          "area": "Ciudad Vieja",
+          "address": "Sarandí 570",
+          "hours": "Lunes a viernes de 9 a 16"
+        },
+        {
+          "place": "Sucursal Colón",
+          "area": "Colón",
+          "address": "Av. Gral. Eugenio Garzon 1864",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal 19 de Junio, ala Magallanes",
+          "area": "Cordón",
+          "address": "18 de Julio 1670",
+          "hours": "De 8 a 22"
+        },
+        {
+          "place": "Sucursal 19 de Junio, ala Minas",
+          "area": "Cordón",
+          "address": "18 de Julio 1670",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal 19 de Junio, piso 4",
+          "area": "Cordón",
+          "address": "18 de Julio 1670 4.º piso",
+          "hours": "Horario bancario"
+        },
+        {
+          "place": "República Afap",
+          "area": "Cordón",
+          "address": "18 de Julio 1883 esq. F. Crespo",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Universidad (UdeLAR)",
+          "area": "Cordón",
+          "address": "18 de Julio 1968 y Arenal Grande",
+          "hours": "24 horas"
+        },
+        {
+          "place": "OSE",
+          "area": "Cordón",
+          "address": "Carlos Roxlo 1275 y Constituyente",
+          "hours": "Lunes a viernes de 9:30 a 16"
+        },
+        {
+          "place": "BPS Cordón",
+          "area": "Cordón",
+          "address": "Fernández Crespo / Mercedes y Colonia",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Banco Hipotecario (BHU)",
+          "area": "Cordón",
+          "address": "Fernández Crespo 1508 y 18 de Julio",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Disco Fernández Crespo",
+          "area": "Cordón",
+          "address": "Fernández Crespo 1727 y Uruguay",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Disco 8 de Octubre y Vicenza",
+          "area": "Curva de Maroñas",
+          "address": "Av. 8 de Octubre 4786 y Vicenza",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Gral. Flores",
+          "area": "Goes",
+          "address": "Gral. Flores 2551",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Gral. Flores, módulo exterior",
+          "area": "Goes",
+          "address": "Gral. Flores 2551",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Hospital Policial",
+          "area": "Jacinto Vera",
+          "address": "Bvar. José Batlle y Ordóñez 3574",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Géant, Nuevo Centro Shopping",
+          "area": "Jacinto Vera",
+          "address": "Nuevo Centro Shopping",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Disco 8 de Octubre y Garibaldi",
+          "area": "La Blanqueada",
+          "address": "8 de Octubre 2881 esq. Garibaldi",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Ancap Centenario",
+          "area": "La Blanqueada",
+          "address": "8 de Octubre esq. Larranaga y Centenario",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Nuevo Centro",
+          "area": "La Blanqueada",
+          "address": "Av L A de Herrera esq. Bvar. Artigas Loc152",
+          "hours": "De 9 a 22"
+        },
+        {
+          "place": "Sucursal Nuevo Centro Exterior",
+          "area": "La Blanqueada",
+          "address": "Av L A de Herrera esq. Bvar. Artigas Loc152",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Macromercado La Teja",
+          "area": "La Teja",
+          "address": "Carlos Maria Ramirez y Real",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Refinería Ancap (La Teja)",
+          "area": "La Teja",
+          "address": "Humbold 3900 esq. Ruta 1",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Ta-Ta Lezica",
+          "area": "Lezica",
+          "address": "Av. Lezica 6345 y Guanahany",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Unidad Agroalimentaria Metropolitana (UAM)",
+          "area": "Los Bulevares",
+          "address": "Cno. Luis Eduardo Pérez 6651",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Ancap Av. Italia Caldas",
+          "area": "Malvín",
+          "address": "Av. Italia 4304 esq. Caldas",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Disco Av. Legrand 5085",
+          "area": "Malvín",
+          "address": "Av. Legrand 5085 y Michigan",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Rural del Prado",
+          "area": "Montevideo",
+          "address": "Av. Lucas Obes 1011",
+          "hours": "De 9 a 0"
+        },
+        {
+          "place": "Ancap Rambla y Ejido",
+          "area": "Palermo",
+          "address": "Rambla Rep. Argentina y Ejido",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Hospital de Clínicas",
+          "area": "Parque Batlle",
+          "address": "Av. Italia 2870 y Las Heras",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Hospital Pereira Rossell",
+          "area": "Parque Batlle",
+          "address": "Bvar. Artigas 1550 y F. Canaro",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Casino Parque Hotel",
+          "area": "Parque Rodó",
+          "address": "J. de Salterain 930",
+          "hours": "De 7 a 0"
+        },
+        {
+          "place": "Sucursal Paso de la Arena",
+          "area": "Paso de la Arena",
+          "address": "Av. Luis Batlle Berres 6655",
+          "hours": "24 horas"
+        },
+        {
+          "place": "UTE - Paso Molino",
+          "area": "Paso Molino",
+          "address": "Agraciada 4100 esq. Francisco Piria",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Paso Molino",
+          "area": "Paso Molino",
+          "address": "Av. Agraciada 3902",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Tienda Inglesa Propios",
+          "area": "Pérez Castellanos",
+          "address": "Bvar. José Batlle y Ordóñez 3770",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Piedras Blancas",
+          "area": "Piedras Blancas",
+          "address": "Av. José Belloni 4296",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Pocitos",
+          "area": "Pocitos",
+          "address": "Av. Brasil 3049",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Gral. Rivera",
+          "area": "Pocitos",
+          "address": "Av. Gral. Rivera 2700",
+          "hours": "24 horas"
+        },
+        {
+          "place": "BROU, Bulevar España 2912",
+          "area": "Pocitos",
+          "address": "Bvar. España 2912 esq. R. Graseras",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Disco Scoseria 2628",
+          "area": "Pocitos",
+          "address": "Scoseria 2628 y Luis de la Torre",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Disco Agraciada y Asencio",
+          "area": "Prado",
+          "address": "Agraciada 2986 esq. Asencio",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Prado",
+          "area": "Prado",
+          "address": "Joaquín Suárez 3781",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Ancap Millán y Suárez",
+          "area": "Prado",
+          "address": "Millán y Suárez",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Punta Carretas Shopping",
+          "area": "Punta Carretas",
+          "address": "Ellauri 350 Nivel 1 Loc148B Punta Carretas Shop",
+          "hours": "De 8 a 24"
+        },
+        {
+          "place": "Ancap El Faro",
+          "area": "Punta Carretas",
+          "address": "Rbla. Pdte. Wilson S/N y Bvar. Artigas",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Disco Shopping Punta Carretas",
+          "area": "Punta Carretas",
+          "address": "Shopping Punta Carretas / J. Ellauri 400",
+          "hours": "De 8 a 22:30"
+        },
+        {
+          "place": "Sucursal Punta de Rieles",
+          "area": "Punta de Rieles",
+          "address": "Camino Maldonado 6847",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Devoto Punta Gorda",
+          "area": "Punta Gorda",
+          "address": "Gral. Paz 1404 esq. P. y Ombues",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Antel Aguada",
+          "area": "Reducto",
+          "address": "Av. Gral. San Martín 2677 y Vilardebo",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "BROU Sayago",
+          "area": "Sayago",
+          "address": "Bvar. José Batlle y Ordóñez 5935",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Asociación Española",
+          "area": "Tres Cruces",
+          "address": "Br. Artigas 1465",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Tres Cruces Nivel 1",
+          "area": "Tres Cruces",
+          "address": "Bvar. Artigas 1825",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Tres Cruces Terminal",
+          "area": "Tres Cruces",
+          "address": "Bvar. Artigas 1825",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Cooperativa COFAS",
+          "area": "Tres Cruces",
+          "address": "Colonia y Acevedo Diaz",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Devoto 8 de Octubre",
+          "area": "Unión",
+          "address": "8 de Octubre entre Comercio y Pernas",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Unión",
+          "area": "Unión",
+          "address": "Av. 8 de Octubre 3847",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Villa Biarritz",
+          "area": "Villa Biarritz",
+          "address": "21 de Septiembre 2851",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "paysandu": {
+      "branches": [
+        {
+          "name": "Guichón",
+          "address": "18 de Julio 353",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Paysandú",
+          "address": "18 de Julio 1047",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Río de los Pájaros",
+          "address": "Br. Artigas 770 - Paysandú Shopping Terminal - Local 019",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Quebracho",
+          "address": "18 de Julio S/N esq. Martini",
+          "hours": "Martes y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Guichón",
+          "area": "Guichón",
+          "address": "18 de Julio 353",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Lorenzo Geyres - Municipio",
+          "area": "Lorenzo Geyres",
+          "address": "Cuareim S/N entre Ibirapitá y Guayabo",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Paysandú",
+          "area": "Paysandú",
+          "address": "18 de Julio 1047",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Río de los Pájaros",
+          "area": "Paysandú",
+          "address": "Bvar. Artigas 770 Local 19 Tnal Shopping Paysandú",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Piedras Coloradas",
+          "area": "Piedras Coloradas",
+          "address": "Caja Bancaria, entre 18 de Mayo y Ruta 90",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Quebracho",
+          "area": "Quebracho",
+          "address": "18 de Julio y Martini",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "rio negro": {
+      "branches": [
+        {
+          "name": "Fray Bentos",
+          "address": "Av. 25 de Mayo 3375",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Nuevo Berlín",
+          "address": "18 de Julio S/N esq. Lavalleja",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "San Javier",
+          "address": "Av. Artigas S/N esq. B. Lubkov",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Young",
+          "address": "José Ugarte 1690",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Fray Bentos",
+          "area": "Fray Bentos",
+          "address": "25 de Mayo 3375",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Nuevo Berlín",
+          "area": "Nuevo Berlín",
+          "address": "18 de Julio y Lavalleja",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal San Javier",
+          "area": "San Javier",
+          "address": "Av. Artigas S/N esq. B. Lubkov",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Young",
+          "area": "Young",
+          "address": "José Ugarte 1690",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "rivera": {
+      "branches": [
+        {
+          "name": "Minas de Corrales",
+          "address": "Av. Dr. Davidson esq. Enrique Ros",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Rivera",
+          "address": "Av. Sarandí 561",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Frontera de La Paz",
+          "address": "Av. Sarandí 950",
+          "hours": "Sin atención al público",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Tranqueras",
+          "address": "18 de Julio 640",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Vichadero",
+          "address": "Br. Gral. Artigas 094",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Minas de Corrales",
+          "area": "Minas de Corrales",
+          "address": "Av. Dr. Davidson esq. E.Ros",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Rivera",
+          "area": "Rivera",
+          "address": "Sarandí 561",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Rivera Chico - Seccional 10",
+          "area": "Rivera",
+          "address": "J. M. Damborearena 543 esquina Mons. Jacinto Vera",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Tranqueras",
+          "area": "Tranqueras",
+          "address": "18 de Julio 640",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Vichadero",
+          "area": "Vichadero",
+          "address": "Br. Gral. Artigas 094",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "rocha": {
+      "branches": [
+        {
+          "name": "Castillos",
+          "address": "Dr. Pedro E. Ferrer 1347",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Chuy",
+          "address": "Bernardo Ventura 542",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Balneario La Paloma",
+          "address": "Av. Solaris S/N esq. Titania",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Lascano",
+          "address": "Ituzaingó 1251",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Rocha",
+          "address": "Gral. Artigas 113",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Velázquez",
+          "address": "Gral. Artigas S/N",
+          "hours": "Martes y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Balneario La Paloma",
+          "area": "Balneario La Paloma",
+          "address": "Av. Solari S/N esq. Titania",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Cabo Polonio - Ingreso",
+          "area": "Cabo Polonio",
+          "address": "Ruta 10 Km 264.500- Ingreso Al Cabo Polonio",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Castillos",
+          "area": "Castillos",
+          "address": "Dr. Pedro E. Ferrer 1347",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Cebollatí Centro, atención ciudadana",
+          "area": "Cebollatí",
+          "address": "Lascano esq. del Chuy",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Chuy",
+          "area": "Chuy",
+          "address": "Bernardo Ventura 542",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Santa Teresa - Capatacía",
+          "area": "Fortaleza Santa Teresa",
+          "address": "Cap.de Parq. Sta. Teresa Ruta 9 Km. 302 (Rocha)",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Centro Cultural La Coronilla",
+          "area": "La Coronilla",
+          "address": "Lorenzo Fernández Tunon entre Los Laureles y Las P.",
+          "hours": "24 horas"
+        },
+        {
+          "place": "La Pedrera Paseo de las Compras",
+          "area": "La Pedrera",
+          "address": "Av. Principal S/N- Paseo de las Compras",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Lascano",
+          "area": "Lascano",
+          "address": "Ituzaingó 1251",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Punta del Diablo Super Sandra",
+          "area": "Punta del Diablo",
+          "address": "Av. General San Martín esq. Rivera",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Rocha",
+          "area": "Rocha",
+          "address": "Gral. Artigas 113",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Velázquez",
+          "area": "Velázquez",
+          "address": "Gral. Artigas S/N",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "salto": {
+      "branches": [
+        {
+          "name": "Salto",
+          "address": "Uruguay 509",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Salto Ayuí",
+          "address": "Av. Batlle 2265 - Salto Shopping Terminal - Local 127",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        }
+      ],
+      "atms": [
+        {
+          "place": "Belén Centro Mec",
+          "area": "Belén",
+          "address": "Colón esq. Nicolas Balbela",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Salto Ayuí",
+          "area": "Salto",
+          "address": "Av. Batlle N 2265 Local N 127",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Ta-Ta Salto - Cerro",
+          "area": "Salto",
+          "address": "Grito de Asencio 1499 (Salto)",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Ta-Ta Salto",
+          "area": "Salto",
+          "address": "Soca 220 esq. 19 de Abril",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Salto",
+          "area": "Salto",
+          "address": "Uruguay 509",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Termas Daymán Terminal Ómnibus",
+          "area": "Termas del Daymán",
+          "address": "Terminal de Ómnibus Salto",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Villa Constitución - Comisaría",
+          "area": "Villa Constitución",
+          "address": "Oxandabarat entre 25 de Agosto y Treinta y Tres",
+          "hours": "De 6 a 22"
+        }
+      ]
+    },
+    "san jose": {
+      "branches": [
+        {
+          "name": "Ecilda Paullier",
+          "address": "Av. Artigas 1619",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Libertad",
+          "address": "25 de Agosto 1152",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Rafael Perazza",
+          "address": "Ruta 1 Km 72",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Rodríguez",
+          "address": "Av. Santiago Rodriguez 980",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "San José",
+          "address": "Gral. Artigas 601",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Paco Espínola",
+          "address": "25 de Mayo 500",
+          "hours": "Sin atención al público",
+          "cash": false,
+          "deposit": true
+        }
+      ],
+      "atms": [
+        {
+          "place": "Sucursal Ecilda Paullier",
+          "area": "Ecilda Paullier",
+          "address": "Av. Artigas S/N",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Libertad",
+          "area": "Libertad",
+          "address": "25 de Agosto 1152",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Rafael Perazza",
+          "area": "Rafael Perazza",
+          "address": "Ruta 1 Km 72",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Paco Espínola",
+          "area": "San José",
+          "address": "25 de Mayo 500",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal San José",
+          "area": "San José",
+          "address": "Gral. Artigas 601",
+          "hours": "Horario bancario"
+        },
+        {
+          "place": "Sucursal Rodríguez",
+          "area": "Villa Rodríguez",
+          "address": "Santiago Rodríguez 980",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "soriano": {
+      "branches": [
+        {
+          "name": "Cardona",
+          "address": "Fructuoso Rivera 18",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Dolores",
+          "address": "Av. Asencio 1548",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "José Enrique Rodó",
+          "address": "Ruta 2 Km 209,500",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Mercedes",
+          "address": "Colón 256",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Terminal Mercedes",
+          "address": "Don Bosco 734 - Mercedes Shopping Terminal - Local 019",
+          "hours": "Lunes y jueves de 13 a 18",
+          "cash": false,
+          "deposit": true
+        },
+        {
+          "name": "Palmitas",
+          "address": "Vicente Orcoyen S/N esq. Carlos Reyles",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "Agraciada Junta Local",
+          "area": "Agraciada",
+          "address": "Gral. Artigas y T. Balestie",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Cardona",
+          "area": "Cardona",
+          "address": "Fructuoso Rivera 18",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Dolores",
+          "area": "Dolores",
+          "address": "Avenida Asencio 1548",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Disa Dolores",
+          "area": "Dolores",
+          "address": "Ruta 21 Cno. Perim. J.M. Blanes (Soriano)",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Egaña - Junta Local",
+          "area": "Egaña",
+          "address": "Guaycurú y del Corralito Padrón 38",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal José E. Rodó",
+          "area": "José Enrique Rodó",
+          "address": "Ruta 2 Km 209,500",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Mercedes",
+          "area": "Mercedes",
+          "address": "Colón 256",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Mercedes, local provisorio",
+          "area": "Mercedes",
+          "address": "Colón 263",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Terminal Mercedes Shopping",
+          "area": "Mercedes",
+          "address": "Don Bosco E/Artigas y Colón Shopping Tnal Mercedes",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Palmitas",
+          "area": "Palmitas",
+          "address": "Vicente Orcoyen y Carlos Reyles",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Ancap Villa Soriano",
+          "area": "Villa Soriano",
+          "address": "Lavalleja S/N esquina 25 de Agosto",
+          "hours": "De 6 a 22"
+        }
+      ]
+    },
+    "tacuarembo": {
+      "branches": [
+        {
+          "name": "Paso de Los Toros",
+          "address": "Sarandí 400",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "San Gregorio",
+          "address": "Artigas 148",
+          "hours": "Lunes, miércoles y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Tacuarembó",
+          "address": "18 de Julio 251",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Tambores",
+          "address": "Av. Fernandez Lascano esq. D. Villa",
+          "hours": "Martes y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "Ansina Municipio",
+          "area": "Ansina",
+          "address": "Leandro Gómez S/N esquina Malaquias de Mattos",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Paso de los Toros",
+          "area": "Paso de los Toros",
+          "address": "Sarandí 400",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal San Gregorio",
+          "area": "San Gregorio de Polanco",
+          "address": "Artigas 148",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Tacuarembó",
+          "area": "Tacuarembó",
+          "address": "18 de Julio 251",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Carlos Gardel",
+          "area": "Tacuarembó",
+          "address": "Joaquín Suárez 259 esq. Treinta y Tres",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Tambores",
+          "area": "Tambores",
+          "address": "Av. Fernández Lascano y D. Villa",
+          "hours": "24 horas"
+        }
+      ]
+    },
+    "treinta y tres": {
+      "branches": [
+        {
+          "name": "Olimar",
+          "address": "25 de Agosto S/N esq. Miguel Echandi",
+          "hours": "Martes y viernes de 13 a 18",
+          "cash": true,
+          "deposit": false
+        },
+        {
+          "name": "Treinta Y Tres",
+          "address": "Juan Antonio Lavalleja 1250",
+          "hours": "Lunes a viernes de 13 a 18",
+          "cash": true,
+          "deposit": true
+        },
+        {
+          "name": "Vergara",
+          "address": "Marcelo Barreto S/N esq. Fransisco Tajes",
+          "hours": "Lunes y jueves de 13 a 18",
+          "cash": true,
+          "deposit": false
+        }
+      ],
+      "atms": [
+        {
+          "place": "La Charqueada",
+          "area": "La Charqueada",
+          "address": "Avenida Agustin Muñoz y Coronel de la Pena",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Olimar",
+          "area": "Santa Clara de Olimar",
+          "address": "25 de Agosto y Miguel Echandi",
+          "hours": "De 6 a 22"
+        },
+        {
+          "place": "Sucursal Treinta y Tres",
+          "area": "Treinta y Tres",
+          "address": "Juan Antonio Lavalleja 1250",
+          "hours": "24 horas"
+        },
+        {
+          "place": "Sucursal Vergara",
+          "area": "Vergara",
+          "address": "Marcelo Barreto, esq. Francisco Tajes",
+          "hours": "24 horas"
+        }
+      ]
+    }
+  }
+}
