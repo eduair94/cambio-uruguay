@@ -45,6 +45,7 @@ import {
   type CourierParcelQuote,
 } from './courierShipping'
 import { courierPagePath } from './entityPageSlugs'
+import { activeIncident } from './issuerIncidents'
 import {
   DEBIT_RUBRIC,
   KIND_LABELS as DEBIT_KIND_LABELS,
@@ -116,6 +117,8 @@ export interface ComparableEntity {
   scores: Record<string, number>
   /** Weighted overall, or `null` for families with no rubric (couriers). */
   overall: number | null
+  /** What the rubric alone gives, where an active incident can cap `overall`. */
+  rubricScore?: number
   /** Hard facts to place side by side. */
   facts: ComparableFact[]
   pros: readonly string[]
@@ -260,6 +263,7 @@ function debitEntity(card: RankedCard): ComparableEntity {
     subtitle: `${DEBIT_KIND_LABELS[card.kind]} · ${card.issuer}`,
     scores: { ...card.scores },
     overall: card.overall,
+    rubricScore: card.rubricScore,
     facts: [
       { label: 'Tipo', value: DEBIT_KIND_LABELS[card.kind] },
       { label: 'Comisión por compra en el exterior', value: commission },
@@ -761,6 +765,17 @@ export function comparativaTitle(pair: ComparativaPair): string {
 }
 
 /**
+ * The side of the pair that has an active incident, when the other one has none: the verdict says that
+ * first, because its capped score is not a judgement of the product and must not read as one.
+ */
+function incidentSide(pair: ComparativaPair) {
+  const [a, b] = [activeIncident(pair.a.id), activeIncident(pair.b.id)]
+  if (a && !b) return { entity: pair.a, other: pair.b, incident: a }
+  if (b && !a) return { entity: pair.b, other: pair.a, incident: b }
+  return null
+}
+
+/**
  * The verdict paragraph, assembled from the two entities' own scores.
  *
  * Every clause is derived: which one leads overall and by how much, the axes
@@ -772,8 +787,14 @@ export function comparativaSummary(pair: ComparativaPair): string {
 
   const comparison = compareEntities(pair)
   const parts: string[] = []
+  const stopped = incidentSide(pair)
 
-  if (comparison.overallWinner === 'tie' && pair.a.overall !== null) {
+  if (stopped) {
+    parts.push(
+      `Hoy conviene ${stopped.other.shortName}: ${stopped.entity.shortName} tiene un incidente abierto. ${stopped.incident.short}`,
+      `Sin contarlo, la rúbrica da ${Math.round(stopped.other.overall ?? 0)} puntos a ${stopped.other.shortName} y ${Math.round(stopped.entity.rubricScore ?? stopped.entity.overall ?? 0)} a ${stopped.entity.shortName}.`
+    )
+  } else if (comparison.overallWinner === 'tie' && pair.a.overall !== null) {
     parts.push(
       `${pair.a.shortName} y ${pair.b.shortName} quedan prácticamente empatados (${Math.round(
         pair.a.overall
@@ -1109,8 +1130,10 @@ export function comparativaDescription(pair: ComparativaPair): string {
   const comparison = compareEntities(pair)
   const family = getComparativaFamily(pair.family)
 
-  const lead =
-    comparison.overallWinner === 'tie'
+  const stopped = incidentSide(pair)
+  const lead = stopped
+    ? `Hoy conviene ${stopped.other.shortName}: ${stopped.entity.shortName} tiene un incidente abierto`
+    : comparison.overallWinner === 'tie'
       ? `${pair.a.shortName} y ${pair.b.shortName} empatan en el puntaje general`
       : comparison.overallWinner === 'a'
         ? `Gana ${pair.a.shortName} con ${Math.round(pair.a.overall ?? 0)} puntos contra ${Math.round(pair.b.overall ?? 0)}`

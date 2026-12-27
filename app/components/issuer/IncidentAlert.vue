@@ -9,6 +9,10 @@
     <template v-if="compact">
       <p class="text-body-2 mt-0 mb-1">
         <strong>{{ incident.issuerName }}:</strong> <span>{{ incident.short }}</span>
+        <span v-if="capped" class="d-block mt-1">
+          Mientras dure, su puntaje queda en {{ score }}; sin el incidente sumaría
+          {{ rubricScore }}.
+        </span>
       </p>
       <NuxtLink :to="localePath(incident.notePath)" class="cu-link text-body-2">
         Qué funciona hoy
@@ -20,7 +24,13 @@
         <span>{{ incident.issuerName }}</span
         >: <span>{{ incident.title }}</span>
       </p>
-      <p class="text-body-2 cu-prose mt-0 mb-3">{{ incident.summary }}</p>
+      <p class="text-body-2 cu-prose mt-0 mb-3">
+        <span>{{ incident.summary }}</span>
+        <span v-if="capped" class="d-block mt-1">
+          Mientras dure, su puntaje queda en {{ score }}; sin el incidente sumaría
+          {{ rubricScore }}.
+        </span>
+      </p>
       <VRow dense>
         <VCol v-for="list in lists" :key="list.title" cols="12" md="6">
           <p class="text-body-2 font-weight-bold mt-0 mb-1">{{ list.title }}</p>
@@ -72,11 +82,18 @@ const props = defineProps<{
   issuerId: string
   /** Un renglón y el enlace a la nota, para una fila de una lista. */
   compact?: boolean
+  /** El puntaje publicado y el de la rúbrica, donde la lista muestra uno: el aviso explica el tope. */
+  score?: number
+  rubricScore?: number
 }>()
 
 const localePath = useLocalePath()
 
 const incident = computed(() => activeIncident(props.issuerId))
+const capped = computed(
+  () =>
+    props.score !== undefined && props.rubricScore !== undefined && props.score < props.rubricScore
+)
 const updatedLabel = computed(() => (incident.value ? dateLabel(incident.value.updatedAt) : ''))
 const lists = computed(() => [
   { title: 'Funciona', icon: 'mdi-check', items: incident.value?.works ?? [] },

@@ -5,7 +5,7 @@
 // Un ranking de costos no ve que la billetera dejó de andar: MiDinero seguía quinta, con 65 puntos,
 // una semana después del ciberataque del 20/12/2026. La regla vive acá una sola vez:
 //
-//   1. con un incidente activo el puntaje no pasa de INCIDENT_SCORE_CAP, y
+//   1. con un incidente activo el puntaje no pasa de INCIDENT_SCORE_CAP ni del peor de su lista, y
 //   2. ese emisor va siempre último, también en las listas que no llevan puntaje.
 //
 // El dato es fechado y con fuentes, y no depende del reloj: lo cierra una persona (o la tarea diaria,
@@ -50,7 +50,10 @@ export interface IssuerIncident {
   unknown: string
   /** Qué hacer si ya sos cliente. */
   advice: string
-  /** Reemplazan el veredicto y el «ideal para» de la ficha mientras dure. */
+  /**
+   * Mientras dure: `verdict` va adelante del veredicto de la ficha y `bestFor` lo reemplaza. Los leen
+   * la ficha de la tarjeta y la del préstamo, así que no hablan de ningún producto en particular.
+   */
   verdict: string
   bestFor: string
   /** La nota del sitio que lo sigue día a día. */
@@ -88,6 +91,7 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
       'Enviar transferencias',
       'Las transferencias instantáneas',
       'Recargar la cuenta de otra persona',
+      'Bloquear la tarjeta o mover sus topes desde la app',
       'Reponer la tarjeta: no figura entre lo disponible',
     ],
     unknown:
@@ -95,15 +99,19 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
     advice:
       'Sus SMS salen sólo del 1555, no traen enlaces y nunca piden contraseña, PIN, códigos ni una transferencia. Si te llega algo distinto, no contestes.',
     verdict:
-      'Hoy va última: un ciberataque la dejó sin app ni web desde el 20 de diciembre de 2026 y no hay fecha de vuelta. La tarjeta sigue pagando y retirando efectivo. Sus costos no cambiaron: son casi los de Prex.',
+      'Hoy va al final de la lista: un ciberataque dejó a MiDinero sin app ni web desde el 20 de diciembre de 2026 y no hay fecha de vuelta. La tarjeta sigue pagando y retirando efectivo.',
     bestFor:
-      'Hoy, para nadie que esté eligiendo tarjeta. Si ya la tenés, podés pagar en comercios y retirar efectivo mientras vuelve la app.',
+      'Hoy, para nadie que esté por abrir la cuenta. Si ya sos cliente, podés pagar en comercios y retirar efectivo mientras vuelve la app.',
     notePath: '/actualidad/midinero-caido-que-funciona',
     sources: [
       { label: 'MiDinero: servicios disponibles', url: 'https://www.midinero.com.uy/' },
       {
         label: 'Comunicado del Banco Central',
         url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=581&title=Comunicado-del-Banco-Central-del-Uruguay',
+      },
+      {
+        label: 'Subrayado: el presidente del BCU, sobre los saldos',
+        url: 'https://www.subrayado.com.uy/no-hay-afectacion-los-saldos-las-cuentas-midinero-afirmo-presidente-del-bcu-y-explico-el-protocolo-el-caso-n1026768',
       },
       {
         label: 'BPS: sus pagos no se ven afectados',
@@ -125,13 +133,41 @@ export function activeIncident(
   return incidents.find(i => i.issuerId === issuerId && i.status !== 'closed')
 }
 
+/**
+ * El techo que rige en UNA lista: INCIDENT_SCORE_CAP, o el peor puntaje de los que no tienen un
+ * incidente si es más bajo. Sin esto el último de la lista podía mostrar más puntos que el anteúltimo.
+ */
+export function incidentCap<T>(
+  items: readonly T[],
+  issuerIdOf: (item: T) => string,
+  scoreOf: (item: T) => number,
+  incidents: readonly IssuerIncident[] = ISSUER_INCIDENTS
+): number {
+  const healthy = items.filter(item => !activeIncident(issuerIdOf(item), incidents))
+  return Math.min(INCIDENT_SCORE_CAP, ...healthy.map(scoreOf))
+}
+
 /** El puntaje que se publica: el calculado, con techo si hay un incidente activo. */
 export function scoreWithIncident(
   issuerId: string,
   score: number,
+  cap: number = INCIDENT_SCORE_CAP,
   incidents: readonly IssuerIncident[] = ISSUER_INCIDENTS
 ): number {
-  return activeIncident(issuerId, incidents) ? Math.min(score, INCIDENT_SCORE_CAP) : score
+  return activeIncident(issuerId, incidents) ? Math.min(score, cap) : score
+}
+
+/**
+ * Un texto que recomienda a un emisor: `text` mientras opera, `otherwise` con un incidente activo. Así
+ * la recomendación se retira y vuelve sola, sin que nadie tenga que acordarse de reescribirla.
+ */
+export function whileOperating(
+  issuerId: string,
+  text: string,
+  otherwise = '',
+  incidents: readonly IssuerIncident[] = ISSUER_INCIDENTS
+): string {
+  return activeIncident(issuerId, incidents) ? otherwise : text
 }
 
 /** Manda al final a los emisores con un incidente activo, sin tocar el orden de los demás. */
@@ -153,8 +189,9 @@ interface OpinionatedEntry {
 }
 
 /**
- * La ficha como se publica hoy: con un incidente activo, el veredicto y el «ideal para» son los del
- * incidente (los de siempre recomendarían una app que no abre) y encabeza la lista de contras.
+ * La ficha como se publica hoy: con un incidente activo, el veredicto empieza por él y después dice lo
+ * propio del producto, el «ideal para» es el suyo (el de siempre recomendaría una app que no abre) y
+ * encabeza la lista de contras.
  */
 export function withIncident<T extends OpinionatedEntry>(
   entry: T,
@@ -164,7 +201,7 @@ export function withIncident<T extends OpinionatedEntry>(
   if (!incident) return entry
   return {
     ...entry,
-    verdict: incident.verdict,
+    verdict: `${incident.verdict} Sobre el producto, sin contar el incidente: ${entry.verdict}`,
     bestFor: incident.bestFor,
     cons: [incident.short, ...entry.cons],
   }

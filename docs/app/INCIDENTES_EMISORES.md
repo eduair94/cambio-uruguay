@@ -9,13 +9,16 @@ quinta con 65 puntos, porque la rúbrica sólo mira costos.
 
 Con un incidente `open` o `watch`:
 
-1. el puntaje publicado no pasa de `INCIDENT_SCORE_CAP` (20: el tier F de todas las escalas), y
+1. el puntaje publicado no pasa de `INCIDENT_SCORE_CAP` (20: el tier F de todas las escalas) ni del
+   peor de los que operan en esa lista (`incidentCap`), y
 2. el emisor va último, también en las listas sin puntaje.
 
-El puntaje de la rúbrica no se toca: viaja en `rubricScore` y la ficha dice los dos números. El
-veredicto, el «ideal para» y la primera contra de la ficha salen del incidente (`withIncident`), así
-que **al pasar `status` a `closed` todo vuelve solo**. No se escriben textos del incidente dentro de
-las fichas.
+El puntaje de la rúbrica no se toca: viaja en `rubricScore`, y el aviso dice los dos números donde se
+muestra uno (props `score` y `rubric-score`). El veredicto empieza por el incidente y sigue con el del
+producto; el «ideal para» y la primera contra salen del incidente (`withIncident`). Un texto que
+recomienda al emisor (un perfil, una pregunta frecuente, una descripción) lo nombra con
+`whileOperating()`. Así, **al pasar `status` a `closed` todo vuelve solo**: no se escriben ni se borran
+textos a mano.
 
 | Dónde | Cómo |
 |---|---|
@@ -25,7 +28,9 @@ las fichas.
 | `/clonacion-de-tarjetas-uruguay` | `rankIssuers()` |
 | `/tarjetas-sin-recibo-de-sueldo-uruguay` | última prepaga, y ningún perfil la recomienda |
 | `/apps-economia-uruguay`, `/apps-utiles-uruguay` | cierra su grupo |
-| `/como-sacar-tarjeta/<tarjeta>` | aviso arriba de los pasos |
+| `/como-sacar-tarjeta` y `/como-sacar-tarjeta/<tarjeta>` | última de su grupo; aviso arriba de los pasos |
+| `/comparativas/tarjetas-de-debito/<par>` | «Hoy conviene la otra», con los dos puntajes de la rúbrica |
+| JSON-LD de los listados | el mismo orden que se ve |
 
 El aviso es `<IssuerIncidentAlert issuer-id="…" />` (`compact` para una fila). Sin incidente no dibuja
 nada. `tests/unit/issuerIncidents.test.ts` comprueba el último puesto en cada ranking para todo

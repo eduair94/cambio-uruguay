@@ -225,6 +225,7 @@ history.replaceState.
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { replaceUrlInPlace } from '~/utils/historyQuery'
+import { sinkIncidents } from '~/utils/issuerIncidents'
 import {
   USEFUL_APP_CATEGORIES,
   USEFUL_APPS_DEFAULT_STATE,
@@ -445,7 +446,7 @@ useHead(() => ({
             '@type': 'ItemList',
             name: 'Apps útiles en Uruguay',
             numberOfItems: USEFUL_APPS.length,
-            itemListElement: USEFUL_APPS.map((app, index) => ({
+            itemListElement: sinkIncidents(USEFUL_APPS, app => app.id).map((app, index) => ({
               '@type': 'ListItem',
               position: index + 1,
               name: `${app.name} — ${app.organization}`,

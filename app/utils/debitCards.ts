@@ -21,7 +21,7 @@
 // few are secondary (press/comparators) or derived — those carry estimate=true
 // and say so in feeNote. Informational, not financial advice.
 
-import { scoreWithIncident, sinkIncidents, withIncident } from './issuerIncidents'
+import { incidentCap, scoreWithIncident, sinkIncidents, withIncident } from './issuerIncidents'
 
 /** Date (YYYY-MM-DD) the fees below were last verified against sources. */
 export const DEBIT_CARDS_LAST_REVIEWED = '2026-08-17'
@@ -905,10 +905,15 @@ export interface RankedCard extends DebitCard {
  * incident (`utils/issuerIncidents.ts`) is capped, goes last and carries the incident's verdict.
  */
 export function rankedCards(cards: readonly DebitCard[] = DEBIT_CARDS): RankedCard[] {
+  const cap = incidentCap(
+    cards,
+    c => c.id,
+    c => computeOverall(c.scores)
+  )
   const scored = cards
     .map(c => {
       const rubricScore = computeOverall(c.scores)
-      return { ...withIncident(c), rubricScore, overall: scoreWithIncident(c.id, rubricScore) }
+      return { ...withIncident(c), rubricScore, overall: scoreWithIncident(c.id, rubricScore, cap) }
     })
     .sort((a, b) => b.overall - a.overall || a.name.localeCompare(b.name))
   return sinkIncidents(scored, c => c.id).map((c, i) => ({ ...c, rank: i + 1 }))

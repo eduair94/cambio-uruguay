@@ -31,6 +31,10 @@
               <VCard :to="localePath(item.path)" variant="flat" class="cu-panel pa-4 h-100">
                 <p class="text-subtitle-1 font-weight-bold mt-0 mb-1">{{ item.name }}</p>
                 <p class="text-body-2 text-medium-emphasis mt-0 mb-3">{{ item.issuer }}</p>
+                <p v-if="item.incident" class="text-body-2 incident-line mt-0 mb-3">
+                  <VIcon size="18" class="mr-1" aria-hidden="true">mdi-shield-alert-outline</VIcon>
+                  <span>{{ item.incident }}</span>
+                </p>
                 <div class="d-flex flex-wrap ga-1">
                   <VChip v-for="way in item.ways" :key="way" size="x-small" variant="outlined">
                     {{ way }}
@@ -140,6 +144,9 @@ useHead({
 </script>
 
 <style scoped>
+.incident-line {
+  color: var(--cu-warning-ink);
+}
 .hub-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }

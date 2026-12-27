@@ -25,6 +25,7 @@ import {
   MAX_TITLE,
 } from '../../utils/entityPages'
 import { cardGuidePath, ENTITY_PAGE_ROUTES } from '../../utils/entityPageSlugs'
+import { activeIncident, sinkIncidents } from '../../utils/issuerIncidents'
 
 export type CardGuideKind = 'debito' | 'credito'
 export type CardGuideChannelType = 'online' | 'app' | 'sucursal' | 'telefono' | 'whatsapp'
@@ -202,6 +203,9 @@ export interface CardGuidePage {
   siblings: CardGuideLink[]
 }
 
+/** El id de la guía es el del emisor en todos los catálogos. */
+const issuerIdOfGuide = (guide: CardGuide): string => guide.id
+
 export function cardGuidePage(slug: string): CardGuidePage | undefined {
   const guide = cardGuideBySlug(slug)
   if (!guide) return undefined
@@ -224,9 +228,9 @@ export function cardGuidePage(slug: string): CardGuidePage | undefined {
     sources: [...new Set(urls)].map(url => ({ url, label: sourceLabel(url) })),
     rankingPath: ENTITY_PAGE_ROUTES[family].index,
     rankingLabel: ENTITY_PAGE_ROUTES[family].label,
-    siblings: CARD_GUIDES.filter(other => other.kind === guide.kind && other.slug !== slug).map(
-      other => ({ to: cardGuidePath(other.slug), label: other.name })
-    ),
+    siblings: sinkIncidents(CARD_GUIDES, issuerIdOfGuide)
+      .filter(other => other.kind === guide.kind && other.slug !== slug)
+      .map(other => ({ to: cardGuidePath(other.slug), label: other.name })),
   }
 }
 
@@ -240,10 +244,12 @@ export interface CardGuideSummary {
   fichaPath: string
   /** Por dónde se pide, en el orden de los botones: «online», «app», «sucursal»… */
   ways: string[]
+  /** El renglón de su incidente, si tiene uno activo: va en la tarjeta y la deja al final. */
+  incident?: string
 }
 
 export function cardGuideSummaries(): CardGuideSummary[] {
-  return CARD_GUIDES.map(guide => ({
+  return sinkIncidents(CARD_GUIDES, issuerIdOfGuide).map(guide => ({
     slug: guide.slug,
     kind: guide.kind,
     name: guide.name,
@@ -251,6 +257,7 @@ export function cardGuideSummaries(): CardGuideSummary[] {
     path: cardGuidePath(guide.slug),
     fichaPath: guide.fichaPath,
     ways: channelWords(guide.channels),
+    incident: activeIncident(issuerIdOfGuide(guide))?.short,
   }))
 }
 

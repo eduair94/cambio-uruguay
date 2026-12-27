@@ -375,7 +375,7 @@
 </template>
 
 <script setup lang="ts">
-import { sinkIncidents } from '~/utils/issuerIncidents'
+import { sinkIncidents, whileOperating } from '~/utils/issuerIncidents'
 import { LENDERS, LENDER_TYPES, rateLabel, type RatedLender } from '~/utils/loans'
 
 const localePath = useLocalePath()
@@ -643,7 +643,7 @@ useHead(() => ({
           {
             '@type': 'ItemList',
             name: 'Entidades de crédito en Uruguay',
-            itemListElement: lenders.value.map((l, i) => ({
+            itemListElement: sinkIncidents(lenders.value, l => l.id).map((l, i) => ({
               '@type': 'ListItem',
               position: i + 1,
               name: l.name,
@@ -675,7 +675,7 @@ useHead(() => ({
                 name: '¿Dónde puedo pedir un préstamo en Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'En Uruguay podés solicitar préstamos personales en bancos (BROU, Itaú, Santander, Scotiabank, BBVA, HSBC), financieras (Creditel, Pronto!, OCA, Crediton, Microfin), cooperativas (Verde/FUCAC, ANDA, ACAC, FUCEREP, COFAC) y fintech (Prex, Midinero, Cash, Pago Después, PayFlex). Cada tipo de entidad tiene distintos requisitos y tasas.',
+                  text: `En Uruguay podés solicitar préstamos personales en bancos (BROU, Itaú, Santander, Scotiabank, BBVA, HSBC), financieras (Creditel, Pronto!, OCA, Crediton, Microfin), cooperativas (Verde/FUCAC, ANDA, ACAC, FUCEREP, COFAC) y fintech (Prex, ${whileOperating('midinero', 'Midinero, ')}Cash, Pago Después, PayFlex). Cada tipo de entidad tiene distintos requisitos y tasas.`,
                 },
               },
               {

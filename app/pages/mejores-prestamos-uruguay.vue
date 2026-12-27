@@ -575,7 +575,12 @@
           </div>
         </VExpansionPanelTitle>
         <VExpansionPanelText>
-          <IssuerIncidentAlert :issuer-id="r.entity.id" class="mb-4" />
+          <IssuerIncidentAlert
+            :issuer-id="r.entity.id"
+            :score="r.score"
+            :rubric-score="r.rubricScore"
+            class="mb-4"
+          />
           <VAlert
             v-if="r.entity.flag"
             type="warning"

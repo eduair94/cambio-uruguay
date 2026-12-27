@@ -231,6 +231,7 @@
 </template>
 
 <script setup lang="ts">
+import { sinkIncidents, whileOperating } from '~/utils/issuerIncidents'
 import {
   MONEY_APPS,
   PLATFORM_META,
@@ -277,8 +278,7 @@ const groups = computed(() => moneyAppsByCategory(filtered.value))
 
 const canonicalUrl = 'https://cambio-uruguay.com/apps-economia-uruguay'
 const title = 'Apps de economía y dinero en Uruguay 2026'
-const description =
-  'Directorio de apps para tu plata en Uruguay: BROU, Itaú, Santander, BBVA, Scotiabank, Mercado Pago, Prex y MiDinero, más inversión, cripto, BPS y DGI.'
+const description = `Directorio de apps para tu plata en Uruguay: BROU, Itaú, Santander, BBVA, Scotiabank, Mercado Pago${whileOperating('midinero', ', Prex y MiDinero', ' y Prex')}, más inversión, cripto, BPS y DGI.`
 
 defineOgImageComponent('Cambio', {
   title: 'Apps de dinero en Uruguay',
@@ -333,7 +333,7 @@ useHead(() => ({
           {
             '@type': 'ItemList',
             name: 'Apps de economía y dinero en Uruguay',
-            itemListElement: MONEY_APPS.map((a, idx) => ({
+            itemListElement: sinkIncidents(MONEY_APPS, a => a.id).map((a, idx) => ({
               '@type': 'ListItem',
               position: idx + 1,
               name: a.name,
@@ -348,7 +348,7 @@ useHead(() => ({
                 name: '¿Cuáles son las mejores apps de dinero en Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Depende de para qué las necesites: para operar con tu banco, la app oficial de tu banco (BROU, Itaú, Santander, BBVA, Scotiabank); para pagar y transferir, billeteras como Mercado Pago o Prex; para trámites e impuestos, las apps del BPS y de gub.uy; y para invertir, apps como Prex o Balanz. Descargá siempre desde la tienda oficial y verificá el desarrollador.',
+                  text: `Depende de para qué las necesites: para operar con tu banco, la app oficial de tu banco (BROU, Itaú, Santander, BBVA, Scotiabank); para pagar y transferir, billeteras como Mercado Pago${whileOperating('midinero', ', Prex o MiDinero', ' o Prex')}; para trámites e impuestos, las apps del BPS y de gub.uy; y para invertir, apps como Prex o Balanz. Descargá siempre desde la tienda oficial y verificá el desarrollador.`,
                 },
               },
               {

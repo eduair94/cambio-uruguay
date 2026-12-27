@@ -419,7 +419,12 @@
             </div>
 
             <p class="text-body-2 mt-2 mb-2">{{ r.verdict }}</p>
-            <IssuerIncidentAlert :issuer-id="r.id" class="mb-3" />
+            <IssuerIncidentAlert
+              :issuer-id="r.id"
+              :score="r.overall"
+              :rubric-score="r.rubricScore"
+              class="mb-3"
+            />
 
             <div class="fee-line">
               <VIcon size="15" color="primary">mdi-percent-outline</VIcon>
@@ -539,7 +544,7 @@
         Costo estimado de comprar un ítem de <strong>US$ 50</strong> pagando con saldo en pesos,
         convertido a <strong>$&nbsp;{{ fmtNum(tableFxVenta) }}/US$</strong> (venta) frente a un
         mayorista de <strong>$&nbsp;{{ fmtNum(tableFxMid) }}</strong
-        >. Ordenado del más barato al más caro.
+        >. Ordenado del más barato al más caro; un emisor con un incidente abierto va al final.
       </p>
       <DataTableTools :headers="h2hHeaders" noun="tarjetas" :items="h2hRows" class="h2h">
         <template #item.name="{ item: row }">
@@ -605,6 +610,7 @@
           Mejores bancos (tier list)
         </RowItem>
         <RowItem
+          v-if="activeIncident('midinero')"
           :to="localePath('/actualidad/midinero-caido-que-funciona')"
           icon="mdi-shield-alert-outline"
         >

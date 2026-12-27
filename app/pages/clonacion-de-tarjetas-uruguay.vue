@@ -118,6 +118,7 @@
         <strong>«Sin publicar» no es «no tiene»</strong>: es que el emisor no lo documenta, y acá
         una casilla no se rellena con la app de otro país ni con lo que cuenta un usuario. El
         puntaje mide lo publicado, y por eso se muestra al lado cuántas casillas quedaron en blanco.
+        Un emisor con un incidente abierto va último, con el puntaje topeado.
       </p>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-4">
@@ -139,7 +140,13 @@
             {{ item.label }}
           </button>
           <span class="cu-hint d-block">{{ KIND_LABEL[item.issuer.kind] }}</span>
-          <IssuerIncidentAlert :issuer-id="item.id" compact class="mt-2 text-start" />
+          <IssuerIncidentAlert
+            :issuer-id="item.id"
+            :score="item.score"
+            :rubric-score="item.rubricScore"
+            compact
+            class="mt-2 text-start"
+          />
         </template>
         <template v-for="id in controlIds" :key="id" #[`item.${id}`]="{ item }">
           <VChip
@@ -479,6 +486,7 @@ const rankingRows = computed(() =>
     label: row.issuer.label,
     issuer: row.issuer,
     score: row.score.score,
+    rubricScore: row.score.rubricScore,
     unpublished: row.score.unpublished,
   }))
 )

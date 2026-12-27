@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { getComparativaFamily } from '../../utils/comparativas'
+import { cardGuideSummaries } from '../../server/utils/cardGuides'
+import {
+  comparativaDescription,
+  comparativaSummary,
+  getComparativaFamily,
+} from '../../utils/comparativas'
 import { rankIssuers } from '../../utils/cardSecurity'
 import { NO_PAYSLIP_PREPAIDS, NO_PAYSLIP_PROFILES } from '../../utils/cardsNoPayslip'
 import { DEBIT_CARDS, computeOverall, rankedCards } from '../../utils/debitCards'
@@ -10,8 +15,10 @@ import {
   INCIDENT_SCORE_CAP,
   ISSUER_INCIDENTS,
   activeIncident,
+  incidentCap,
   scoreWithIncident,
   sinkIncidents,
+  whileOperating,
   withIncident,
   type IssuerIncident,
 } from '../../utils/issuerIncidents'
@@ -40,10 +47,30 @@ describe('la regla', () => {
 
   it('el tope baja un puntaje alto y nunca sube uno bajo', () => {
     const open = [incidentFor('x', 'open')]
-    expect(scoreWithIncident('x', 65, open)).toBe(INCIDENT_SCORE_CAP)
-    expect(scoreWithIncident('x', 12, open)).toBe(12)
-    expect(scoreWithIncident('y', 65, open)).toBe(65)
+    expect(scoreWithIncident('x', 65, INCIDENT_SCORE_CAP, open)).toBe(INCIDENT_SCORE_CAP)
+    expect(scoreWithIncident('x', 12, INCIDENT_SCORE_CAP, open)).toBe(12)
+    expect(scoreWithIncident('y', 65, INCIDENT_SCORE_CAP, open)).toBe(65)
     expect(rankingTierForScore(INCIDENT_SCORE_CAP)).toBe('F')
+  })
+
+  it('el techo de una lista no supera al peor de los que operan', () => {
+    const open = [incidentFor('x', 'open')]
+    const cap = (scores: Record<string, number>) =>
+      incidentCap(
+        Object.entries(scores),
+        ([id]) => id,
+        ([, score]) => score,
+        open
+      )
+    expect(cap({ x: 5, a: 70, b: 13 })).toBe(13)
+    expect(cap({ x: 90, a: 70, b: 60 })).toBe(INCIDENT_SCORE_CAP)
+    expect(cap({ x: 90 })).toBe(INCIDENT_SCORE_CAP)
+  })
+
+  it('una recomendación se retira sola y vuelve sola', () => {
+    expect(whileOperating('x', ' o X', '', [incidentFor('x', 'open')])).toBe('')
+    expect(whileOperating('x', 'con X', 'sin X', [incidentFor('x', 'watch')])).toBe('sin X')
+    expect(whileOperating('x', 'con X', 'sin X', [incidentFor('x', 'closed')])).toBe('con X')
   })
 
   it('manda al final sin tocar el orden de los demás', () => {
@@ -56,7 +83,8 @@ describe('la regla', () => {
     const entry = { id: 'x', verdict: 'v', bestFor: 'b', cons: ['c'] }
     expect(withIncident(entry, [incidentFor('x', 'closed')])).toBe(entry)
     const open = withIncident(entry, [incidentFor('x', 'open')])
-    expect(open.verdict).not.toBe('v')
+    expect(open.verdict.startsWith(ISSUER_INCIDENTS[0]!.verdict)).toBe(true)
+    expect(open.verdict.endsWith(': v')).toBe(true)
     expect(last(open.cons)).toBe('c')
     expect(entry.cons).toEqual(['c'])
   })
@@ -97,10 +125,41 @@ describe.each(ISSUER_INCIDENTS.filter(i => i.status !== 'closed').map(i => i.iss
       if (entity) expect(entity.overall).toBeLessThanOrEqual(INCIDENT_SCORE_CAP)
     })
 
+    it('la comparativa dice el incidente y no que perdió por puntos', () => {
+      const { entities } = getComparativaFamily('tarjetas-de-debito')!
+      const hit = entities.find(e => e.id === id)
+      if (!hit) return
+      for (const other of entities.filter(e => !activeIncident(e.id)))
+        for (const [a, b] of [
+          [hit, other],
+          [other, hit],
+        ] as const) {
+          const pair = { family: 'tarjetas-de-debito' as const, slug: '', a, b }
+          for (const text of [comparativaSummary(pair), comparativaDescription(pair)]) {
+            expect(text).toContain(`Hoy conviene ${other.shortName}`)
+            expect(text).toContain('incidente abierto')
+            expect(text).not.toMatch(/[Gg]ana /)
+          }
+          expect(comparativaSummary(pair)).toContain(
+            `${Math.round(hit.rubricScore!)} a ${hit.shortName}`
+          )
+        }
+    })
+
+    it('guías para sacar una tarjeta: última de su grupo y con el renglón del incidente', () => {
+      const guides = cardGuideSummaries()
+      const hit = guides.find(g => g.incident === activeIncident(id)!.short)
+      if (hit) expect(last(guides.filter(g => g.kind === hit.kind)).slug).toBe(hit.slug)
+    })
+
     it('préstamos: último con cualquier prioridad que elija el lector', () => {
       if (!LENDER_TIERLIST.some(l => l.id === id)) return
       expect(last(rankLenders()).entity.id).toBe(id)
-      for (const dim of LOAN_DIM_IDS) expect(last(rankLenders([dim])).entity.id, dim).toBe(id)
+      for (const dim of LOAN_DIM_IDS) {
+        const ranked = rankLenders([dim])
+        expect(last(ranked).entity.id, dim).toBe(id)
+        expect(last(ranked).score, dim).toBe(Math.min(...ranked.map(r => r.score)))
+      }
     })
 
     it('seguridad de la tarjeta', () => {
@@ -126,6 +185,7 @@ it('cada página que lista al emisor muestra el aviso', () => {
     'pages/tarjetas-de-debito-uruguay/index.vue',
     'pages/tarjetas-de-debito-uruguay/[tarjeta].vue',
     'pages/como-sacar-tarjeta/[tarjeta].vue',
+    'pages/comparativas/[familia]/[par].vue',
     'pages/mejores-prestamos-uruguay.vue',
     'pages/prestamos-uruguay.vue',
     'pages/clonacion-de-tarjetas-uruguay.vue',

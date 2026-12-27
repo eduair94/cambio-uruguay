@@ -25,7 +25,7 @@ import {
   type Signal,
 } from './debitCards'
 import { ENTITY_PAGE_ROUTES, debitCardPagePath, entityIdForSlug } from './entityPageSlugs'
-import { INCIDENT_SCORE_CAP, activeIncident } from './issuerIncidents'
+import { activeIncident } from './issuerIncidents'
 import {
   SIBLING_LIMIT,
   comparisonLinks,
@@ -315,7 +315,7 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
   // below still add up to something the reader can check.
   const incident = activeIncident(card.id)
   const summary = incident
-    ? `Por la rúbrica suma ${self.rubricScore} puntos; mientras dure el incidente el puntaje no pasa de ${INCIDENT_SCORE_CAP} y la tarjeta va última. ${scoreSummary(scores)}`
+    ? `Por la rúbrica suma ${self.rubricScore} puntos; mientras dure el incidente queda en ${self.overall} y la tarjeta va última. ${scoreSummary(scores)}`
     : scoreSummary(scores)
 
   const title = fitTitle([

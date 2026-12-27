@@ -25,6 +25,15 @@
             <p class="text-body-1 comparativa-lead">{{ summary }}</p>
           </header>
 
+          <IssuerIncidentAlert
+            v-for="entity in [pair.a, pair.b]"
+            :key="entity.id"
+            :issuer-id="entity.id"
+            :score="entity.overall ?? undefined"
+            :rubric-score="entity.rubricScore"
+            class="mb-8"
+          />
+
           <!-- Each side's own page, linked by its name: whoever searched for ONE of the two and
                landed on the comparison gets there in one tap. -->
           <section v-if="entityLinks.length" class="mb-8" aria-labelledby="comparativa-fichas">
