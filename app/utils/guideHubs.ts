@@ -780,6 +780,11 @@ const hubs: readonly GuideHub[] = [
         to: '/venta-viviendas-uruguay',
       },
       {
+        label: 'Oportunidades de compra para alquilar',
+        description: 'Viviendas en venta que alquiladas dejan más que lo usual en su zona.',
+        to: '/oportunidades-compra-para-alquilar-uruguay',
+      },
+      {
         label: 'Terrenos en venta',
         description: 'Terrenos, chacras y campos, con lo que se pide por m² o por hectárea.',
         to: '/terrenos-en-venta-uruguay',

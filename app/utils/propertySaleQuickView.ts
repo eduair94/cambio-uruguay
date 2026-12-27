@@ -7,6 +7,7 @@ import {
   type PropertySaleSummary,
 } from '~/utils/propertySales'
 import { propertySaleRentSummaries } from '~/utils/propertySaleRentText'
+import { rentalDealTexts } from '~/utils/rentalDealText'
 import { propertySaleSourceName } from '~/utils/propertySalesMessages'
 
 /** El `t` de la página con `propertySalesMessages`, con plural como el de vue-i18n. */
@@ -43,6 +44,7 @@ export function propertySaleQuickView(
     propertySaleMoney(amount, currency, locale)
   const area = property.areas[areaBasis]
   const { bedrooms, bathrooms } = property
+  const rentalDeal = rentalDealTexts(property.rentability, property, t, locale)
   return {
     title: property.title,
     subtitle: propertyCardPlace(property.neighborhood, property.locality || property.department),
@@ -56,7 +58,13 @@ export function propertySaleQuickView(
           basis: t(areaBasis),
         })
       : null,
-    notices: property.conditions.map(id => ({ type: 'warning' as const, text: t(id) })),
+    notices: [
+      ...(rentalDeal ? [{ type: 'info' as const, text: rentalDeal.line }] : []),
+      ...property.conditions.map(id => ({ type: 'warning' as const, text: t(id) })),
+      ...(rentalDeal?.warnings ?? [])
+        .filter(({ id }) => !(property.conditions as readonly string[]).includes(id))
+        .map(({ text, note }) => ({ type: 'warning' as const, text: `${text}. ${note}` })),
+    ],
     facts: quickFacts([
       [t('type'), t(property.propertyType)],
       [

@@ -293,9 +293,11 @@ export function relatedEnabledForPath(path: string): boolean {
 }
 
 const OPPORTUNITIES_PATH = '/oportunidades-inmobiliarias-uruguay'
+const RENT_DEALS = '/oportunidades-compra-para-alquilar-uruguay'
 
 const SALE_SEARCH_RELATED = [
   '/venta-viviendas-uruguay',
+  RENT_DEALS,
   OPPORTUNITIES_PATH,
   '/evolucion-precio-viviendas-uruguay',
   '/comprar-o-alquilar-uruguay',
@@ -677,6 +679,7 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   ],
   [OPPORTUNITIES_PATH]: OPPORTUNITY_RELATED.rent,
   '/venta-viviendas-uruguay': [
+    RENT_DEALS,
     OPPORTUNITIES_PATH,
     '/inmobiliarias-uruguay',
     '/comprar-o-alquilar-uruguay',
@@ -715,6 +718,7 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   ],
   // Las viviendas en venta con un filtro puesto (docs/app/PAGINAS_DE_BUSQUEDA.md).
   '/casas-en-venta': SALE_SEARCH_RELATED,
+  [RENT_DEALS]: SALE_SEARCH_RELATED.filter(to => to !== RENT_DEALS),
   '/apartamentos-en-venta': SALE_SEARCH_RELATED,
   '/terrenos-en-venta-uruguay': LAND_SEARCH_RELATED.slice(1),
   '/oportunidades-terrenos-uruguay': LAND_SEARCH_RELATED.filter(

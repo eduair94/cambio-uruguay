@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-27',
+    kind: 'nuevo',
+    title: 'Oportunidades de compra para alquilar',
+    body: 'Las viviendas en venta que, alquiladas, dejan más que lo usual en su zona, ordenadas por lo que queda al año después de gastos. Cada una dice qué alquiler contamos, con qué avisos lo comparamos y qué revisar antes de comprar.',
+    to: '/oportunidades-compra-para-alquilar-uruguay',
+  },
+  {
     date: '2026-12-26',
     kind: 'mejora',
     title: 'Autos usados por marca, modelo y año, con foto',

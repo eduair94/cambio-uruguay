@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { banded, buildYieldModel, quantile, rentalTerm, validationRows, YIELD_POLICY } from "../../classes/propertyyield/estimate";
+import { banded, buildYieldModel, quantile, rentalTerm, saleFeatures, validationRows, YIELD_POLICY } from "../../classes/propertyyield/estimate";
 import { seasonalHarvestRefusal, yieldSnapshotRefusal } from "../../classes/propertyyield/store";
 import type { OpportunityListing } from "../../classes/propertyopportunities/types";
 import type { PublicSaleListing } from "../../classes/propertysales/types";
@@ -99,11 +99,25 @@ describe("buildYieldModel: year-round", () => {
   const sales = Array.from({ length: 10 }, (_, index) => sale(index));
   const model = buildYieldModel({ rentals, seasonal: [], sales, now: NOW, usdUyu: USD_UYU });
 
-  it("estimates rent from the cohort median and the gross yield on the asking price", () => {
-    const result = model.rentabilityOf(sale(0))!;
-    expect(result.annual).toMatchObject({ rentUsd: 1045, n: 10, scope: "barrio", sizeAdjusted: false, summerMarket: false });
-    expect(result.annual!.grossPct).toBeCloseTo(1200 * 1045 / 200_000, 2);
+  it("estimates rent from the comparable adverts, with its range, its yields and who they are", () => {
+    const result = model.rentabilityOf(sale(0))!, annual = result.annual!;
+    expect(annual).toMatchObject({ n: 10, scope: "barrio", summerMarket: false, declaredRentUsd: null });
+    expect(Math.abs(annual.rentUsd - 1045)).toBeLessThanOrEqual(2);
+    expect(annual.lowUsd).toBeLessThan(annual.rentUsd);
+    expect(annual.highUsd).toBeGreaterThan(annual.rentUsd);
+    expect(annual.grossPct).toBeCloseTo(1200 * annual.rentUsd / 200_000, 1);
+    expect(annual.netPct).toBeLessThan(annual.grossPct);
+    expect(annual.comparables).toHaveLength(YIELD_POLICY.comparables);
+    expect(rentals.map(row => row.propertyKey)).toEqual(expect.arrayContaining(annual.comparables.map(item => item.key)));
     expect(result.season).toBeNull();
+  });
+
+  it("keeps the rent its tenant pays apart from the estimate, and drops one that cannot be", () => {
+    const says = (description: string) => model.rentabilityOf(sale(0, { description }))!.annual!;
+    const told = says("Se vende con renta, alquilado en $ 36.000 por mes");
+    expect(told.declaredRentUsd).toBe(900);
+    expect(told.rentUsd).toBe(says("").rentUsd);
+    expect(says("Alquilado en U$S 5.000").declaredRentUsd).toBeNull();
   });
 
   it("never mixes bedrooms, types or zones", () => {
@@ -141,15 +155,7 @@ describe("buildYieldModel: year-round", () => {
 
   it("converts peso rents with the day's rate", () => {
     const pesos = rentals.map(row => ({ ...row, price: { amount: row.price.amount * USD_UYU, currency: "UYU" as const } }));
-    expect(buildYieldModel({ rentals: pesos, seasonal: [], sales, now: NOW, usdUyu: USD_UYU }).rentabilityOf(sale(0))!.annual!.rentUsd).toBe(1045);
-  });
-
-  it("adjusts by size but stays inside the cohort's central range", () => {
-    const sized = rentals.map((row, index) => ({ ...row, area: { value: 60 + index, basis: "built" as const } }));
-    const big = buildYieldModel({ rentals: sized, seasonal: [], sales, now: NOW, usdUyu: USD_UYU })
-      .rentabilityOf(sale(0, { areas: { built: 400, total: null, land: null, terrace: null, reported: null } }))!;
-    expect(big.annual!.sizeAdjusted).toBe(true);
-    expect(big.annual!.rentUsd).toBe(big.annual!.q75Usd);
+    expect(buildYieldModel({ rentals: pesos, seasonal: [], sales, now: NOW, usdUyu: USD_UYU }).rentabilityOf(sale(0))!.annual!.rentUsd).toBe(model.rentabilityOf(sale(0))!.annual!.rentUsd);
   });
 
   it("marks a price above the 90th percentile of clean comparable sales", () => {
@@ -157,6 +163,24 @@ describe("buildYieldModel: year-round", () => {
     expect(priced.rentabilityOf(sale(99, { price: { amount: 300_000, currency: "USD" } }))!.pricePosition).toBe("premium");
     expect(priced.rentabilityOf(sale(99, { price: { amount: 150_000, currency: "USD" } }))!.pricePosition).toBe("below");
     expect(priced.rentabilityOf(sale(5))!.pricePosition).toBeNull();
+  });
+});
+
+describe("buildYieldModel: opportunities", () => {
+  const surface = (built: number) => ({ built, total: null, land: null, terrace: null, reported: null });
+  const rentals = Array.from({ length: 30 }, (_, index) => rental(index, { area: { value: 60, basis: "built" }, price: { amount: 1000 + index, currency: "USD" } }));
+  const sales = Array.from({ length: 30 }, (_, index) => sale(index, { areas: surface(60), lastSeen: "2026-12-05T00:00:00.000Z" }));
+
+  it("marks the advert that leaves more than its zone even at the bottom of the range, and only it", () => {
+    const bargain = sale(500, { areas: surface(60), lastSeen: "2026-12-05T00:00:00.000Z", price: { amount: 150_000, currency: "USD" } });
+    const model = buildYieldModel({ rentals, seasonal: [], sales: [...sales, bargain], now: NOW, usdUyu: USD_UYU });
+    const found = [...model.estimates()].filter(([, row]) => row.deal);
+    expect(found.map(([key]) => key)).toEqual([bargain.key]);
+    const { annual, deal } = found[0]![1];
+    expect(deal).toMatchObject({ basis: "lowest", rentUsd: annual!.lowUsd, zoneScope: "barrio" });
+    expect(deal!.score).toBeGreaterThan(deal!.zonePct);
+    expect(deal!.score).toBeLessThan(annual!.netPct);
+    expect(model.snapshot(null).coverage.deals).toBe(1);
   });
 });
 
@@ -185,7 +209,7 @@ describe("buildYieldModel: summer season", () => {
     const snapshot = buildYieldModel({ rentals: [], seasonal: summer, sales, now: NOW, usdUyu: USD_UYU }).snapshot("2026-12-05T00:00:00.000Z");
     expect(snapshot.seasonZones).toHaveLength(1);
     expect(snapshot.seasonZones[0]).toMatchObject({ neighborhood: "La Barra", bedrooms: 2, seasonN: 8, saleN: 10 });
-    expect(snapshot.coverage).toEqual({ withAnnual: 0, withSeason: 10 });
+    expect(snapshot.coverage).toEqual({ withAnnual: 0, withSeason: 10, deals: 0 });
     const laBarra = snapshot.validation.find(row => row.id === "la-barra-apartments")!;
     expect(laBarra.reportedPct).toBe(5.1);
     expect(laBarra.ourPct).toBeCloseTo(snapshot.seasonZones[0]!.januaryPct, 2);
@@ -248,7 +272,8 @@ describe("rentalTerm and summer zones", () => {
       { ...zone, title: "Alquiler anual", price: { amount: 1500 + index * 10, currency: "USD" } }));
     const sales = Array.from({ length: 10 }, (_, index) => sale(index, zone));
     const model = buildYieldModel({ rentals: [...silent, ...annual], seasonal: summer, sales, now: NOW, usdUyu: USD_UYU });
-    expect(model.rentabilityOf(sales[0]!)!.annual).toMatchObject({ n: 8, rentUsd: 1535, summerMarket: true });
+    expect(model.rentabilityOf(sales[0]!)!.annual).toMatchObject({ n: 8, summerMarket: true });
+    expect(Math.abs(model.rentabilityOf(sales[0]!)!.annual!.rentUsd - 1535)).toBeLessThanOrEqual(3);
     // Without a summer market every advert counts (a dearer home keeps the mixed median inside the band).
     const dear = sales.map(row => ({ ...row, price: { amount: 400_000, currency: "USD" as const } }));
     const inland = buildYieldModel({ rentals: [...silent, ...annual], seasonal: [], sales: dear, now: NOW, usdUyu: USD_UYU });
@@ -259,5 +284,13 @@ describe("rentalTerm and summer zones", () => {
     const rentals = Array.from({ length: 10 }, (_, index) => rental(index, { title: "Alquiler por temporada" }));
     const sales = Array.from({ length: 10 }, (_, index) => sale(index));
     expect(buildYieldModel({ rentals, seasonal: [], sales, now: NOW, usdUyu: USD_UYU }).rentabilityOf(sales[0]!)).toBeNull();
+  });
+});
+
+describe("the home a sale advert describes", () => {
+  it("does not count a garage that is sold apart", () => {
+    const withGarage = sale(1, { description: "Con cochera fija", parkingSpaces: 1 });
+    expect(saleFeatures(withGarage, 2).garage).toBe(true);
+    expect(saleFeatures({ ...withGarage, conditions: ["optional_parking"] }, 2).garage).toBe(false);
   });
 });

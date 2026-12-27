@@ -6200,6 +6200,19 @@
       "hypothesis": "Guia nueva, nacida de una pregunta de r/AutosUy (que auto no cuesta tenerlo). El sitio explicaba como pagar la patente y cuanto paga un electrico, y en ningun lado que un modelo 1975 o anterior tiene patente cero, que el corte es fijo y no de cincuenta anios, ni que la tabla no mira el motor. Las respuestas que hoy circulan son foros. Exito a 28 dias: indexada y con impresiones propias en esas consultas, sin que /guias/pagar-patente-sucive-uruguay pierda porcion."
     },
     {
+      "id": "oportunidades-compra-para-alquilar-pagina-nueva",
+      "shippedOn": "2026-12-27",
+      "routes": ["/oportunidades-compra-para-alquilar-uruguay"],
+      "queries": [
+        "comprar para alquilar uruguay",
+        "comprar apartamento para alquilar uruguay",
+        "rentabilidad alquiler montevideo",
+        "apartamentos para inversion montevideo",
+        "invertir en propiedades uruguay"
+      ],
+      "hypothesis": "Pagina nueva. El directorio de ventas ya estimaba el alquiler, pero su lista filtrada es noindex y nadie que busca comprar para alquilar podia llegar. Junta las viviendas en venta que, con el alquiler mas bajo que estimamos y los gastos descontados, dejan mas que lo usual en su zona, con el error medido del metodo a la vista. Exito a 28 dias: indexada y con impresiones propias en esas consultas, sin que /venta-viviendas-uruguay pierda porcion."
+    },
+    {
       "id": "contribucion-inmobiliaria-colonia",
       "shippedOn": "2026-12-27",
       "routes": [

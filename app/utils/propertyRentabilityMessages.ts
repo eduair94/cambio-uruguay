@@ -1,7 +1,10 @@
+import { rentalDealMessages } from './rentalDealText'
+
 // Textos del calculador de rentabilidad de la ficha de venta (components/property-sales/Rentability.vue).
 const es = {
+  ...rentalDealMessages.es,
   title: '¿Conviene comprarla para alquilar?',
-  lead: 'Estimamos el alquiler con lo que piden hoy las propiedades parecidas (mismo tipo y cantidad de dormitorios) de {zone}. Es lo que se pide, no lo que se firma: tomalo como punto de partida y cambiá los números.',
+  lead: 'Estimamos el alquiler con lo que piden hoy las viviendas más parecidas de {zone}, corregido por lo que cambia: superficie, dormitorios, baños, cochera y muebles. Es lo que se pide, no lo que se firma: tomalo como punto de partida y cambiá los números.',
   annualTab: 'Alquiler todo el año',
   seasonTab: 'Temporada de verano',
   scopebarrio: 'del barrio',
@@ -10,8 +13,16 @@ const es = {
   rentEstimate: 'Alquiler estimado',
   perMonth: '{amount} por mes',
   approxPesos: '≈ {amount}',
-  typicalRange: 'Rango típico {low} a {high}, de {n} avisos {scope}.',
-  sizeAdjusted: 'Ajustado por el tamaño, dentro de ese rango.',
+  likelyRange:
+    'Entre {low} y {high} por mes: 8 de cada 10 alquileres que probamos cayeron en su rango. Sale de {n} avisos {scope}.',
+  sampleOnly: 'Sale de {n} avisos {scope}.',
+  expectedError: 'En casos como este, la mitad de las veces le erramos por {pct} o menos.',
+  declaredRent: 'El aviso dice que hoy se alquila a {amount} por mes.',
+  comparablesTitle: 'Alquileres parecidos que siguen publicados',
+  comparablesNote:
+    'A la derecha, lo que pide cada uno y lo que pediría con el tamaño y las comodidades de esta vivienda.',
+  comparableAdjusted: 'como esta: {amount}',
+  comparableBedrooms: 'monoambiente | {n} dormitorio | {n} dormitorios',
   summerMarket:
     'Zona de temporada: acá muchos alquileres "anuales" son de marzo a diciembre y piden más que en una ciudad. Contamos sólo los avisos que dicen anual y pusimos 2 meses vacía; si la alquilás en verano, mirá la pestaña de temporada.',
   grossYield: 'Rentabilidad bruta',
@@ -109,12 +120,15 @@ const es = {
   seasonalRead: 'Precios de temporada leídos el {date}.',
   coverageLine:
     '{annual} viviendas en venta tienen alquiler estimado y {season} tienen el enero de temporada.',
+  accuracyLine:
+    'Probamos el método con {n} alquileres publicados, sin mirar su precio: la mitad de las veces le erramos por {pct} o menos.',
   empty: 'Todavía no hay datos suficientes para esta tabla.',
 }
 type Messages = typeof es
 const en: Messages = {
+  ...rentalDealMessages.en,
   title: 'Is it worth buying to rent out?',
-  lead: 'We estimate the rent from what similar homes (same type and number of bedrooms) in {zone} are asking today. Asking prices, not signed leases: use it as a starting point and change the numbers.',
+  lead: 'We estimate the rent from what the most similar homes in {zone} are asking today, corrected for what differs: surface, bedrooms, bathrooms, parking and furniture. Asking prices, not signed leases: use it as a starting point and change the numbers.',
   annualTab: 'Year-round rental',
   seasonTab: 'Summer season',
   scopebarrio: 'in the neighbourhood',
@@ -123,8 +137,16 @@ const en: Messages = {
   rentEstimate: 'Estimated rent',
   perMonth: '{amount} a month',
   approxPesos: '≈ {amount}',
-  typicalRange: 'Typical range {low} to {high}, from {n} adverts {scope}.',
-  sizeAdjusted: 'Adjusted for size, within that range.',
+  likelyRange:
+    'Between {low} and {high} a month: 8 out of 10 rentals we tested fell inside their range. From {n} adverts {scope}.',
+  sampleOnly: 'From {n} adverts {scope}.',
+  expectedError: 'In cases like this one, half the time we are off by {pct} or less.',
+  declaredRent: 'The listing says it is rented today for {amount} a month.',
+  comparablesTitle: 'Similar rentals still published',
+  comparablesNote:
+    'On the right, what each one asks and what it would ask with the size and features of this home.',
+  comparableAdjusted: 'like this one: {amount}',
+  comparableBedrooms: 'studio | {n} bedroom | {n} bedrooms',
   summerMarket:
     'Summer area: many "year-round" rentals here run March to December and ask more than in a city. We count only adverts that say annual and assume 2 empty months; if you let it in summer, see the season tab.',
   grossYield: 'Gross yield',
@@ -222,11 +244,14 @@ const en: Messages = {
   seasonalRead: 'Summer prices read {date}.',
   coverageLine:
     '{annual} homes for sale have an estimated rent and {season} have a summer January.',
+  accuracyLine:
+    'We tested the method on {n} published rentals without looking at their price: half the time we were off by {pct} or less.',
   empty: 'There is not enough data for this table yet.',
 }
 const pt: Messages = {
+  ...rentalDealMessages.pt,
   title: 'Vale a pena comprar para alugar?',
-  lead: 'Estimamos o aluguel com o que pedem hoje os imóveis parecidos (mesmo tipo e número de quartos) de {zone}. É o preço pedido, não o contrato assinado: use como ponto de partida e mude os números.',
+  lead: 'Estimamos o aluguel pelo que pedem hoje os imóveis mais parecidos de {zone}, corrigido pelo que muda: área, quartos, banheiros, vaga e móveis. É o que se pede, não o que se assina: use como ponto de partida e mude os números.',
   annualTab: 'Aluguel o ano todo',
   seasonTab: 'Temporada de verão',
   scopebarrio: 'do bairro',
@@ -235,8 +260,16 @@ const pt: Messages = {
   rentEstimate: 'Aluguel estimado',
   perMonth: '{amount} por mês',
   approxPesos: '≈ {amount}',
-  typicalRange: 'Faixa típica de {low} a {high}, de {n} anúncios {scope}.',
-  sizeAdjusted: 'Ajustado pelo tamanho, dentro dessa faixa.',
+  likelyRange:
+    'Entre {low} e {high} por mês: 8 de cada 10 aluguéis que testamos caíram na sua faixa. Sai de {n} anúncios {scope}.',
+  sampleOnly: 'Sai de {n} anúncios {scope}.',
+  expectedError: 'Em casos como este, metade das vezes erramos por {pct} ou menos.',
+  declaredRent: 'O anúncio diz que hoje está alugada por {amount} por mês.',
+  comparablesTitle: 'Aluguéis parecidos que continuam publicados',
+  comparablesNote:
+    'À direita, o que cada um pede e o que pediria com o tamanho e as comodidades deste imóvel.',
+  comparableAdjusted: 'como este: {amount}',
+  comparableBedrooms: 'estúdio | {n} quarto | {n} quartos',
   summerMarket:
     'Região de temporada: aqui muitos aluguéis "anuais" vão de março a dezembro e pedem mais que numa cidade. Contamos só os anúncios que dizem anual e supomos 2 meses vazio; se alugar no verão, veja a aba de temporada.',
   grossYield: 'Rentabilidade bruta',
@@ -333,6 +366,8 @@ const pt: Messages = {
   seasonalRead: 'Preços de temporada lidos em {date}.',
   coverageLine:
     '{annual} imóveis à venda têm aluguel estimado e {season} têm o janeiro de temporada.',
+  accuracyLine:
+    'Testamos o método com {n} aluguéis publicados, sem olhar o preço: metade das vezes erramos por {pct} ou menos.',
   empty: 'Ainda não há dados suficientes para esta tabela.',
 }
 export const propertyRentabilityMessages = { es, en, pt }

@@ -76,6 +76,8 @@ type Directory = {
   values: Readonly<Record<string, readonly string[]>>
   sorts: readonly string[]
   sortParam: string
+  /** Un orden que es el de por defecto de su propio filtro: la URL lleva el filtro y no el orden. */
+  sortAsFilter?: Readonly<Record<string, string>>
   /** Los parámetros que el visitante escribe o que salen de los datos: nunca con valor. */
   free: readonly string[]
   roundTrip: (input: Record<string, unknown>) => Record<string, string>
@@ -100,6 +102,7 @@ const DIRECTORIES: Directory[] = [
     values: PROPERTY_SALES_TRACKED_VALUES,
     sorts: PROPERTY_SALES_TRACKED_SORTS,
     sortParam: 'sort',
+    sortAsFilter: { rent_deal: 'rentDeal' },
     roundTrip: input => propertySalesQueryToParams(normalizePropertySalesQuery(input)),
   },
   {
@@ -181,32 +184,40 @@ const DIRECTORIES: Directory[] = [
 // Un tipo solo se escribe `type`; dos o más, `types`.
 const LIST_ONLY = new Set(['alquileres:types'])
 
-describe.each(DIRECTORIES)('$name', ({ name, values, sorts, sortParam, free, roundTrip }) => {
-  it('cada valor declarado es una opción que la consulta acepta tal cual', () => {
-    for (const [param, options] of Object.entries(values)) {
-      expect(options.length, `${name}.${param} sin opciones`).toBeGreaterThan(0)
-      if (LIST_ONLY.has(`${name}:${param}`)) {
-        const pair = [...options].sort().slice(0, 2).join(',')
-        expect(roundTrip({ [param]: pair })[param], `${name}.${param}=${pair}`).toBe(pair)
-        continue
+describe.each(DIRECTORIES)(
+  '$name',
+  ({ name, values, sorts, sortParam, sortAsFilter, free, roundTrip }) => {
+    it('cada valor declarado es una opción que la consulta acepta tal cual', () => {
+      for (const [param, options] of Object.entries(values)) {
+        expect(options.length, `${name}.${param} sin opciones`).toBeGreaterThan(0)
+        if (LIST_ONLY.has(`${name}:${param}`)) {
+          const pair = [...options].sort().slice(0, 2).join(',')
+          expect(roundTrip({ [param]: pair })[param], `${name}.${param}=${pair}`).toBe(pair)
+          continue
+        }
+        for (const option of options)
+          expect(roundTrip({ [param]: option })[param], `${name}.${param}=${option}`).toBe(option)
       }
-      for (const option of options)
-        expect(roundTrip({ [param]: option })[param], `${name}.${param}=${option}`).toBe(option)
-    }
-  })
+    })
 
-  it('cada orden declarado es uno que la consulta acepta', () => {
-    const fallback = roundTrip({})[sortParam]
-    expect(fallback, 'el orden por defecto no va en la URL').toBeUndefined()
-    const accepted = sorts.filter(sort => roundTrip({ [sortParam]: sort })[sortParam] === sort)
-    // Todos menos el de por defecto, que no se escribe.
-    expect(accepted.length).toBe(sorts.length - 1)
-  })
+    it('cada orden declarado es uno que la consulta acepta', () => {
+      const fallback = roundTrip({})[sortParam]
+      expect(fallback, 'el orden por defecto no va en la URL').toBeUndefined()
+      const accepted = sorts.filter(sort => roundTrip({ [sortParam]: sort })[sortParam] === sort)
+      const asFilter = Object.entries(sortAsFilter ?? {})
+      for (const [sort, param] of asFilter) {
+        expect(sorts).toContain(sort)
+        expect(roundTrip({ [sortParam]: sort }), sort).toEqual({ [param]: '1' })
+      }
+      // Todos menos el de por defecto, que no se escribe.
+      expect(accepted.length).toBe(sorts.length - 1 - asFilter.length)
+    })
 
-  it('no deja viajar texto libre, precios ni lugares escritos a mano', () => {
-    for (const param of free) expect(Object.keys(values), `${name}.${param}`).not.toContain(param)
-  })
-})
+    it('no deja viajar texto libre, precios ni lugares escritos a mano', () => {
+      for (const param of free) expect(Object.keys(values), `${name}.${param}`).not.toContain(param)
+    })
+  }
+)
 
 describe('trackedValue', () => {
   const allowed = ['nafta', 'diesel', 'hibrido']

@@ -80,6 +80,7 @@ test('matches property SSR paths and locales, while APIs, fletes and non-reads b
     '/terrenos-en-venta-uruguay',
     '/en/terrenos-en-venta-uruguay/infocasas-123?a=1',
     '/oportunidades-terrenos-uruguay',
+    '/oportunidades-compra-para-alquilar-uruguay',
     '/terrenos-en-venta/punta-del-este',
     '/chacras-en-venta',
   ])

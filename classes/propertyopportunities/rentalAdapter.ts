@@ -7,7 +7,8 @@ import type { OpportunityListing } from "./types";
  * test that hands the adapter a whole object still passes. Add the field here in the same change.
  */
 export const RENTAL_OPPORTUNITY_SELECT: Record<string, 0 | 1> = {
-  _id: 0, key: 1, "offers.identity": 1, "offers.source": 1, "offers.listingId": 1,
+  // The point of the home, for the rent of the next streets (propertyyield/askingModel.ts).
+  _id: 0, key: 1, latitude: 1, longitude: 1, "offers.identity": 1, "offers.source": 1, "offers.listingId": 1,
   "offers.title": 1, "offers.url": 1, "offers.image": 1, "offers.sellerName": 1,
   "offers.price": 1, "offers.currency": 1, "offers.currencyInferred": 1, "offers.stayPriceSuspect": 1, "offers.commonExpenses": 1, "offers.commonExpensesCurrency": 1,
   // Both were read below and never loaded: the gastos comunes read from the text (#279) entered the rent
@@ -26,10 +27,13 @@ function explicitNoExpenses(title: string, description: string): boolean {
 
 /** Never reconstruct a legacy advert's physical facts from the canonical property. */
 export function rentalOpportunityListings(
-  properties: readonly Pick<RentalProperty, "key" | "offers">[],
+  properties: readonly (Pick<RentalProperty, "key" | "offers"> & Partial<Pick<RentalProperty, "latitude" | "longitude">>)[],
 ): OpportunityListing[] {
   const result: OpportunityListing[] = [];
   for (const property of properties) {
+    const { latitude, longitude } = property;
+    const geo = typeof latitude === "number" && typeof longitude === "number"
+      ? { lat: latitude, lng: longitude, precision: "approximate" as const } : null;
     for (const offer of property.offers) {
       const own = offer.identity;
       if (!own || own.version !== 1 || !["apartamento", "casa"].includes(own.propertyType)) continue;
@@ -63,7 +67,7 @@ export function rentalOpportunityListings(
         propertyType: own.propertyType as "apartamento" | "casa", bedrooms: own.bedrooms, bathrooms: own.bathrooms,
         area, price: { amount: offer.price, currency: offer.currency }, expenses,
         lastSeen: offer.lastSeen, publishedAt: offer.publishedAt,
-        description,
+        description, geo,
         parkingSpaces: offer.parkingSpaces, furnished: offer.furnished === true ? true : null,
         landArea: details?.landArea ?? null,
         amenities: details?.amenities ?? [],

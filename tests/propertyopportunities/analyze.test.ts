@@ -270,7 +270,7 @@ describe("local asking-price opportunities", () => {
 
   it.each([
     ["Precio de la cuota: USD 400", "partial_price"], ["Entrega inicial 60%", "partial_price"],
-    ["Desde USD 80000", "partial_price"], ["Vivienda con renta", "occupied"],
+    ["Desde USD 80000", "partial_price"], ["USD 60.000 + Cuota ANV", "partial_price"], ["Más cuotas de BHU", "partial_price"], ["Vivienda con renta", "occupied"],
     ["Casa a reciclar", "needs_renovation"], ["Se venden derechos posesorios", "restricted_rights"],
     ["Cooperativa de vivienda", "restricted_rights"], ["Apartamento en pozo", "project"],
     ["Dos casas independientes", "multiple_units"], ["Garaje se vende por separado", "extra_purchase_costs"],

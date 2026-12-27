@@ -686,6 +686,10 @@
           "label": "Venta de viviendas"
         },
         {
+          "to": "/oportunidades-compra-para-alquilar-uruguay",
+          "label": "Oportunidades de compra para alquilar"
+        },
+        {
           "to": "/terrenos-en-venta-uruguay",
           "label": "Terrenos en venta"
         },

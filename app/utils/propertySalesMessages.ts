@@ -1,7 +1,9 @@
 import { propertyDealMessages } from './propertyDealText'
+import { rentalDealMessages } from './rentalDealText'
 
 const es = {
   ...propertyDealMessages.es,
+  ...rentalDealMessages.es,
   detailNotFoundTitle: 'Este aviso ya no está disponible',
   detailNotFoundHint:
     'El enlace puede ser incorrecto o el aviso ya no está en el catálogo. Volvé a la búsqueda para consultar otras viviendas.',
@@ -259,6 +261,7 @@ const es = {
 type Messages = Record<keyof typeof es, string>
 const en: Messages = {
   ...propertyDealMessages.en,
+  ...rentalDealMessages.en,
   detailNotFoundTitle: 'This advert is no longer available',
   detailNotFoundHint:
     'The link may be incorrect or the advert may no longer be in the catalogue. Return to search to find other homes.',
@@ -514,6 +517,7 @@ const en: Messages = {
 }
 const pt: Messages = {
   ...propertyDealMessages.pt,
+  ...rentalDealMessages.pt,
   detailNotFoundTitle: 'Este anúncio não está mais disponível',
   detailNotFoundHint:
     'O link pode estar incorreto ou o anúncio pode ter saído do catálogo. Volte à busca para consultar outros imóveis.',
