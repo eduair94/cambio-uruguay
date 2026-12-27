@@ -43,7 +43,8 @@ const DIRECTORIES = [
  */
 const EQUIPAR_MOUNTS: Readonly<Record<string, string>> = Object.freeze({
   'pages/equipar-casa-uruguay/productos/index.vue': 'como-leer-title',
-  'pages/equipar-casa-uruguay/productos/[categoria].vue': 'como-leer-title',
+  'pages/equipar-casa-uruguay/productos/[categoria]/index.vue': 'como-leer-title',
+  'pages/equipar-casa-uruguay/productos/[categoria]/[marca].vue': 'como-leer-title',
   'pages/monopatines-electricos-uruguay/index.vue': 'metodo-title',
   'pages/bicicletas-electricas-uruguay/index.vue': 'metodo-title',
 })

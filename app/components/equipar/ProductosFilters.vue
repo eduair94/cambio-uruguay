@@ -51,6 +51,7 @@
       label="Precio en $"
     />
     <VSelect
+      v-if="!fixedMarca"
       v-model="draft.marca"
       :items="marcaItems"
       label="Marca"
@@ -248,6 +249,7 @@ const props = withDefaults(
     facets: EquiparProductosFacets
     /** On a per-category page the category comes from the route and is not a field. */
     fixedCategoria?: string
+    fixedMarca?: string
     /** Mobile: a full-height drawer; desktop: the sticky column. Same panel as autos. */
     mobile?: boolean
     open?: boolean
@@ -256,7 +258,14 @@ const props = withDefaults(
      * movilidad borraba su propia categoría (el normalizador la validaba contra la de equipar). */
     vertical?: RetailProductosVertical
   }>(),
-  { fixedCategoria: '', mobile: false, open: false, total: null, vertical: 'equipar' }
+  {
+    fixedCategoria: '',
+    fixedMarca: '',
+    mobile: false,
+    open: false,
+    total: null,
+    vertical: 'equipar',
+  }
 )
 const emit = defineEmits<{
   apply: [query: EquiparProductosQuery]

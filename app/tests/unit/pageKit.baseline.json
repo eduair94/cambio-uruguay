@@ -158,7 +158,7 @@
     "equipar-casa-uruguay/[categoria].vue",
     "equipar-casa-uruguay/index.vue",
     "equipar-casa-uruguay/mi-lista.vue",
-    "equipar-casa-uruguay/productos/[categoria].vue",
+    "equipar-casa-uruguay/productos/[categoria]/index.vue",
     "equipar-casa-uruguay/productos/index.vue",
     "estadisticas-del-sitio.vue",
     "estadisticas-reddit.vue",

@@ -305,6 +305,8 @@ export type EquiparQueryKey =
 const EQUIPAR_Q_MAX = 80
 const SLUG = /^[a-z0-9-]{1,60}$/
 const KEY = /^[a-z0-9:_.-]{1,80}$/
+/** «richmond house», «black+decker»: a brand key keeps what `norm` keeps (classes/equipar/classify.ts). */
+const BRAND_KEY = /^[a-z0-9][a-z0-9%"' .,+-]{0,79}$/
 
 const text = (value: unknown): string => {
   const raw = Array.isArray(value) ? value[0] : value
@@ -362,7 +364,7 @@ export function equiparProductosNormalize(
     condicion: condicion === 'nuevo' || condicion === 'usado' ? condicion : '',
     fuente: fuente === 'mercadolibre' || fuente === 'facebook' || fuente === 'tienda' ? fuente : '',
     vendedor: slugOf(raw.vendedor, KEY),
-    marca: slugOf(raw.marca, KEY),
+    marca: slugOf(raw.marca, BRAND_KEY),
     precioMin,
     // A range whose ends crossed is a typo, not a query: keep the lower bound only.
     precioMax: precioMin !== null && precioMax !== null && precioMax < precioMin ? null : precioMax,
@@ -481,7 +483,8 @@ const facetName = (
 export function equiparProductosChips(
   query: EquiparProductosQuery,
   facets?: EquiparProductosFacets,
-  fixedCategoria?: string
+  fixedCategoria?: string,
+  fixedMarca?: string
 ): EquiparFilterChip[] {
   const chips: EquiparFilterChip[] = []
   if (query.categoria && query.categoria !== fixedCategoria) {
@@ -508,7 +511,7 @@ export function equiparProductosChips(
   if (query.fuente) {
     chips.push({ key: 'fuente', label: EQUIPAR_FUENTE_LABELS[query.fuente], keys: ['fuente'] })
   }
-  if (query.marca) {
+  if (query.marca && query.marca !== fixedMarca) {
     chips.push({
       key: 'marca',
       label: facetName(facets?.marcas, query.marca, query.marca),

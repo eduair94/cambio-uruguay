@@ -32,7 +32,7 @@ const CATEGORY_BUTTONS = new Set([
   'pages/autos-usados-uruguay/index.vue',
   'pages/equipar-casa-uruguay/mi-lista.vue',
   'pages/equipar-casa-uruguay/productos/index.vue',
-  'pages/equipar-casa-uruguay/productos/[categoria].vue',
+  'pages/equipar-casa-uruguay/productos/[categoria]/index.vue',
   'pages/comparativas/[familia]/[par].vue',
   // Tres acciones sobre lo mismo (npm, código, buscar), no páginas para seguir leyendo.
   'components/McpConfigCard.vue',
