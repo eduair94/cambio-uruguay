@@ -6231,6 +6231,21 @@
       "routes": ["/indicadores/unidad-reajustable"],
       "queries": ["valor ur", "valor ur hoy", "valor de la ur", "ur valor", "unidad reajustable"],
       "hypothesis": "La pagina del valor de la UR aparece en la posicion 7 con muchas impresiones y muy pocos clics (Search Console, Uruguay, 28 dias), y cuatro paginas que hablan de montos en UR no la enlazaban: la multa por no votar, el carne de manipulacion, defensa al consumidor y el conversor de UI. Pasan a enlazarla en la frase donde nombran la UR, con las palabras de la busqueda. No cambia el titulo ni la descripcion. Se mide por la porcion de clics del sitio que trae la pagina a 28 dias del deploy contra los 28 previos."
+    },
+    {
+      "id": "sucursales-brou-cajas-horarios-y-cajeros",
+      "shippedOn": "2026-12-27",
+      "routes": [
+        "/sucursales/brou",
+        "/sucursales/brou/*"
+      ],
+      "queries": [
+        "horario brou",
+        "brou maldonado",
+        "cajeros brou",
+        "brou punta del este"
+      ],
+      "hypothesis": "La familia de sucursales del BROU pierde clics y su tabla es el padron del BCU, que no dice que sucursal tiene caja ni donde hay cajeros, y que en diez sucursales da otro horario que el banco (Aigua, Conchillas, Quebracho, Olimar, Vergara, Velazquez, Cerro Chato, la terminal de Mercedes y las de Nuevo Centro y Punta Carretas): el lector viajaba un dia que esta cerrado. Desde hoy cada departamento muestra, leidos en la pagina de sucursales del banco el 27/12/2026, los horarios y las cajas de cada local y los cajeros con su horario (255 en el pais), y las filas corregidas dicen al lado que figura en el BCU. No cambia la plantilla del titulo ni la de la descripcion; el conteo de sucursales que abren de 13 a 18 se corrige solo. Se espera que la porcion de clics de /sucursales/brou/* deje de caer frente a sus hermanas de /sucursales/*, a 28 dias archivados del deploy, sin el dia del deploy."
     }
   ]
 }
