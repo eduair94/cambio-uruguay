@@ -2368,22 +2368,24 @@ export const redditGuides: readonly Guide[] = [
         heading: 'Scotiabank y BTG Pactual, el que era HSBC',
         body: 'Los dos prestan a 25 años en UI y financian hasta el 90 % de la primera vivienda. La cartilla de Scotiabank publica 4,50 % y 4,65 % según el segmento; BTG Pactual, 3,75 % o 4,75 % según el monto.',
         blocks: [
+          { type: 'text', text: 'En Scotiabank:' },
           {
             type: 'list',
             items: [
-              '**Scotiabank, tasa:** es efectiva anual, según la cartilla vigente.',
-              '**Scotiabank, segunda vivienda:** financia hasta el 75 %.',
-              '**Scotiabank, ingresos:** líquidos mínimos desde $ 50.000 en la línea en UI.',
+              '**Tasa:** es efectiva anual, según la cartilla vigente.',
+              '**Segunda vivienda:** financia hasta el 75 %.',
+              '**Ingresos:** líquidos mínimos desde $ 50.000 en la línea en UI.',
             ],
           },
+          { type: 'text', text: 'En BTG Pactual:' },
           {
             type: 'list',
             items: [
-              '**BTG Pactual, tasa en UI:** 3,75 % de USD 99.999 a 500.000 y 4,75 % entre USD 30.000 y 99.999.',
-              '**BTG Pactual, dólares:** hasta 20 años, a 5,75 % fijo.',
-              '**BTG Pactual, financiación:** baja al 80 % por encima de USD 150.000.',
-              '**BTG Pactual, ingreso:** $ 60.000 nominales del núcleo.',
-              '**BTG Pactual y el Fondo de Garantía:** continúa el producto de HSBC y su cartilla se declara operativa del Fondo, pero la ANV todavía lista a HSBC y no a BTG Pactual.',
+              '**Tasa en UI:** 3,75 % de USD 99.999 a 500.000 y 4,75 % entre USD 30.000 y 99.999.',
+              '**Dólares:** hasta 20 años, a 5,75 % fijo.',
+              '**Financiación:** baja al 80 % por encima de USD 150.000.',
+              '**Ingreso:** $ 60.000 nominales del núcleo.',
+              '**Fondo de Garantía:** continúa el producto de HSBC y su cartilla se declara operativa del Fondo, pero la ANV todavía lista a HSBC y no a BTG Pactual.',
             ],
           },
           {
