@@ -31,7 +31,12 @@
           <!-- Site-wide share entry point: lets visitors share the site from
                any page. Kept as its own labelled action above the icon strip so
                it stays discoverable. -->
-          <ShareButtons label variant="tonal" color="white" class="cu-footer__share" />
+          <ShareButtons
+            label
+            variant="tonal"
+            color="rgb(var(--v-theme-on-surface))"
+            class="cu-footer__share"
+          />
           <!-- What else a visitor can do from any page, as one list with the rows below it:
                install the site, browse without ads (hidden for a donor). Each comes from its own
                component and all three draw the same row (`footer-row`, in the styles). -->
@@ -107,7 +112,6 @@
             v-model="openSections"
             multiple
             flat
-            theme="dark"
             bg-color="transparent"
             class="cu-footer__panels"
           >
@@ -330,19 +334,26 @@ const seeAllLabel = (section: FooterSection) =>
 </script>
 
 <style lang="scss" scoped>
-// The footer is a permanently-dark brand band in BOTH themes. All colors are
-// hardcoded here (not theme tokens) so the light theme can't repaint the
-// white-on-navy text — same rationale as the old scoped override, kept.
-$ink: #ffffff;
-$muted: rgba(255, 255, 255, 0.6);
-$faint: rgba(255, 255, 255, 0.5);
-$line: rgba(255, 255, 255, 0.09);
-$teal: #4dd0e1;
+// The footer follows the theme like the rest of the page. Until 2026-12-27 it was navy in both:
+// under a light page it read as a page that had half loaded. What the two themes need different
+// (the ground, two opacities, the accent) is in the custom properties below; the rest is the
+// theme's own ink at some alpha. tests/unit/footerTheme.test.ts keeps fixed colours out.
+$ink: rgba(var(--v-theme-on-surface), var(--v-high-emphasis-opacity));
+$muted: rgba(var(--v-theme-on-surface), var(--cu-footer-muted));
+$faint: rgba(var(--v-theme-on-surface), var(--cu-footer-faint));
+$line: rgba(var(--v-border-color), 0.09);
+$teal: var(--cu-footer-accent);
 
 .cu-footer.v-footer {
+  // White like the site bar, one step up from the page's grey.
+  --cu-footer-muted: var(--v-medium-emphasis-opacity);
+  --cu-footer-faint: 0.66;
+  --cu-footer-accent: var(--cu-info-ink);
+  --cu-footer-rule-end: rgba(var(--v-border-color), var(--v-border-opacity));
+
   display: block;
   padding: 0;
-  background-color: #0a0e1a;
+  background-color: rgb(var(--v-theme-surface));
   color: $ink;
 
   // Signature: a single hairline top rule that fades a teal accent out from the
@@ -350,12 +361,21 @@ $teal: #4dd0e1;
   border-top: 1px solid transparent;
   border-image: linear-gradient(
       90deg,
-      rgba(77, 208, 225, 0.55) 0%,
-      rgba(77, 208, 225, 0.12) 22%,
-      rgba(255, 255, 255, 0.06) 55%,
-      transparent 100%
+      color-mix(in srgb, #{$teal} 55%, transparent) 0%,
+      color-mix(in srgb, #{$teal} 12%, transparent) 22%,
+      rgba(var(--v-border-color), 0.06) 55%,
+      var(--cu-footer-rule-end) 100%
     )
     1;
+}
+
+.cu-footer.v-footer.v-theme--dark {
+  --cu-footer-muted: 0.6;
+  --cu-footer-faint: 0.5;
+  --cu-footer-accent: #4dd0e1;
+  --cu-footer-rule-end: transparent;
+
+  background-color: rgb(var(--v-theme-background));
 }
 
 .cu-footer__inner {
@@ -398,7 +418,7 @@ $teal: #4dd0e1;
 }
 
 // Every action of the rail under the share button is the same row: an 18px teal icon, 8px, the
-// label in white at 0.9rem/600, 44px tall to tap, starting on the rail's edge. Three components
+// label in full ink at 0.9rem/600, 44px tall to tap, starting on the rail's edge. Three components
 // draw it (the install action, the ad-free link, the feedback links) and until 2026-11-30 each
 // brought its own: the install action was a text button in capitals whose icon sat 16px in
 // from every other row, the ad-free link was lighter and tighter. One definition, so the
@@ -469,7 +489,7 @@ $teal: #4dd0e1;
 }
 
 .cu-footer__social-btn {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(var(--v-theme-on-surface), 0.72);
 
   &:hover {
     color: $teal;
@@ -555,7 +575,7 @@ $teal: #4dd0e1;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(var(--v-theme-on-surface), 0.82);
   font-size: var(--cu-font-meta);
   font-weight: 600;
   line-height: 1.35;
@@ -587,7 +607,6 @@ $teal: #4dd0e1;
   gap: 10px 20px;
   margin-top: 24px;
   padding-top: 18px;
-  /* on-dark */
   border-top: 1px solid $line;
   font-size: 0.75rem;
 }
@@ -600,7 +619,7 @@ $teal: #4dd0e1;
 }
 
 .cu-footer__dot {
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(var(--v-theme-on-surface), 0.3);
 }
 
 // Es la única forma de volver a abrir el consentimiento: 44 px de alto para el dedo (medía 18).
@@ -633,7 +652,7 @@ $teal: #4dd0e1;
   color: $faint;
 
   a {
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(var(--v-theme-on-surface), 0.78);
     text-decoration: none;
 
     &:hover {
@@ -682,7 +701,6 @@ $teal: #4dd0e1;
   }
 
   .cu-footer__col {
-    /* on-dark */
     border-bottom: 1px solid $line;
   }
 
@@ -707,14 +725,14 @@ $teal: #4dd0e1;
   }
 }
 
-// The accordion keeps the site's panel look (assets/css/collapsibles.css) in the dark theme; the
-// band only supplies its own ground and the footer's quieter heading.
+// The accordion keeps the site's panel look (assets/css/collapsibles.css); the footer only supplies
+// its own ground and a quieter heading.
 .cu-footer__panels {
   --cu-panel-line: #{$line};
 }
 
 .cu-footer__panel-title {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(var(--v-theme-on-surface), 0.78);
   font-size: 0.875rem;
 }
 

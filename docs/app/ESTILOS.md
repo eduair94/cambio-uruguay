@@ -61,7 +61,7 @@ manda en 0. Un `scroll-margin-top` sí cuenta siempre con la barra a la vista. L
 `.08` de borde es blanco sobre blanco en el tema claro: el recuadro desaparece. Para un recuadro va
 `.cu-panel` o los tokens `--cu-panel-fill` / `--cu-panel-stroke`; para una línea de tabla o un
 borde con otra opacidad, `rgba(var(--v-border-color), a)` (blanco en oscuro, negro en claro, el
-mismo número). La excepción es un bloque oscuro en los dos temas (un héroe, el pie, una foto, lo
+mismo número). La excepción es un bloque oscuro en los dos temas (un héroe, una foto, lo
 que en la plantilla lleva la clase `.on-dark`): esa regla lo declara con un comentario
 `/* on-dark */` como primera línea.
 

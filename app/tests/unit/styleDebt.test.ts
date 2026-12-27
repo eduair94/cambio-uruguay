@@ -154,7 +154,7 @@ const lastClasses = (rule: Rule) =>
 
 /**
  * darkOnlySurface: a white-alpha fill or stroke with no light rule for that class and property.
- * Right on a block that is dark in both themes (a hero, the footer, a photo): that rule says so
+ * Right on a block that is dark in both themes (a hero, a photo): that rule says so
  * with an `on-dark` comment. Anywhere else it vanishes in light: use a token
  * (`--cu-panel-fill`, `--cu-panel-stroke`) or `rgba(var(--v-border-color), a)`.
  */
