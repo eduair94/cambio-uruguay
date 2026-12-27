@@ -5,9 +5,11 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { MONEY_APP_FACTS, moneyAppPagePayload } from '../../server/utils/moneyAppPages'
+import { BANKOS_BANK_PAGES } from '../../utils/bankosPages'
 import { contentPageIssues } from '../../utils/contentPage'
 import { getDebitCard } from '../../utils/debitCards'
-import { activeIncident } from '../../utils/issuerIncidents'
+import { DEBIT_CARD_PAGE_SLUGS } from '../../utils/entityPageSlugs'
+import { activeIncident, ISSUER_INCIDENTS } from '../../utils/issuerIncidents'
 import { moneyAppPageMeta, siblingApps, supportHref, supportRows } from '../../utils/moneyAppPage'
 import {
   MONEY_APP_PAGES,
@@ -20,6 +22,13 @@ import { REDDIT_ENTITIES } from '../../utils/redditSentiment'
 import { USEFUL_APPS } from '../../utils/usefulAppsCatalog'
 
 const PAGES = join(__dirname, '..', '..', 'pages')
+/** The pages whose last part is an entry of a map, and the entries it has. */
+const SLUGS_OF: Record<string, readonly string[]> = {
+  'apps-economia-uruguay': MONEY_APP_PAGES.map(page => page.slug),
+  'como-sacar-tarjeta': Object.values(DEBIT_CARD_PAGE_SLUGS),
+  'descuentos-con-tarjeta-uruguay': BANKOS_BANK_PAGES.map(page => page.slug),
+  actualidad: ISSUER_INCIDENTS.map(incident => incident.notePath.replace('/actualidad/', '')),
+}
 const channel = (type: 'phone' | 'whatsapp' | 'email' | 'web', value: string) => ({
   type,
   value,
@@ -80,12 +89,15 @@ describe.each(MONEY_APP_PAGES.map(page => [page.slug, page] as const))('%s', (sl
   it('links pages that exist', () => {
     for (const { to } of meta.related) {
       const rel = to.slice(1)
-      const app = to.match(/^\/apps-economia-uruguay\/(.+)$/)?.[1]
-      const parent = join(PAGES, rel.split('/')[0]!)
+      const [family, slug] = [
+        rel.slice(0, rel.lastIndexOf('/')),
+        rel.slice(rel.lastIndexOf('/') + 1),
+      ]
+      const known = SLUGS_OF[family]
       expect(
-        app
-          ? moneyAppPageBySlug(app) !== undefined
-          : existsSync(join(PAGES, `${rel}.vue`)) || existsSync(parent),
+        known
+          ? known.includes(slug)
+          : existsSync(join(PAGES, `${rel}.vue`)) || existsSync(join(PAGES, rel, 'index.vue')),
         to
       ).toBe(true)
     }
@@ -95,7 +107,7 @@ describe.each(MONEY_APP_PAGES.map(page => [page.slug, page] as const))('%s', (sl
     const incident = activeIncident(page.id)
     if (incident) {
       expect(meta.title).toContain('qué funciona hoy')
-      expect(meta.description).toContain(incident.short)
+      expect(meta.description.toLowerCase()).toContain(incident.short.toLowerCase())
     } else expect(meta.title).not.toContain('qué funciona hoy')
   })
 })
@@ -105,6 +117,39 @@ it('an app with an incident is the last of the ones it is compared with', () => 
   for (const page of down) {
     const other = MONEY_APP_PAGES.find(entry => entry.group === page.group && entry.id !== page.id)
     if (other) expect(siblingApps(other, 99).at(-1)?.to).toBe(moneyAppPagePath(page.slug))
+  }
+})
+
+describe('an app whose account is another issuer’s', () => {
+  const payload = moneyAppPagePayload('miredpagos', null)!
+  const meta = moneyAppPageMeta(payload)
+
+  it('takes on its incident, by name and without claiming the app is down', () => {
+    const incident = activeIncident('miredpagos')
+    if (!incident) return expect(meta.lead).toBe(payload.app.summary)
+    expect(incident.issuerId).toBe('midinero')
+    expect(meta.lead).toContain('cuenta de MiDinero')
+    expect(meta.lead).toContain('puede no dejarte entrar')
+  })
+})
+
+it.each(MONEY_APP_PAGES.filter(page => activeIncident(page.id)).map(page => page.slug))(
+  '%s: with an incident nothing invites to start using it',
+  slug => {
+    const payload = moneyAppPagePayload(slug, null)!
+    const meta = moneyAppPageMeta(payload)
+    expect(meta.lead).not.toBe(payload.app.summary)
+    expect(JSON.stringify(meta.faqs)).not.toContain('Bajala')
+    expect(meta.related.some(link => link.to.startsWith('/como-sacar-tarjeta'))).toBe(false)
+  }
+)
+
+it.each(MONEY_APP_PAGES.map(page => page.slug))('%s: promises only what it has', slug => {
+  const payload = moneyAppPagePayload(slug, null)!
+  const { description } = moneyAppPageMeta(payload)
+  if (!payload.facts.cost) expect(description).not.toMatch(/cuesta|costo/)
+  if (!payload.facts.support.some(entry => entry.type === 'phone')) {
+    expect(description).not.toContain('a quién llamar')
   }
 })
 

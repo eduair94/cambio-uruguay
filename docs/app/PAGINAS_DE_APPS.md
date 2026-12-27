@@ -16,8 +16,9 @@ La página de la app muestra de la tarjeta sólo el puesto, el puntaje y el cost
 ## De dónde sale cada cosa
 
 - `app/utils/moneyAppPageSlugs.ts`: qué apps tienen página y con qué ids se cruzan. **Un slug publicado no
-  se renombra.** `loginOf` marca una app que usa la cuenta de otra (Miredpagos entra con la de MiDinero):
-  muestra el incidente de esa otra.
+  se renombra.** Una app que entra con la cuenta de otro
+  emisor (Miredpagos, con la de MiDinero) se declara en `ACCOUNT_OF` de `issuerIncidents.ts`: el incidente
+  de esa cuenta la alcanza en todo el sitio.
 - `app/server/data/moneyAppFacts.json`: empresa, regulador, costo, registro, contacto, robo o pérdida,
   límites y problemas. **Cada dato lleva la página oficial y la frase literal (`quote`)** de donde salió.
   Sólo sitio del emisor, tiendas de Uruguay, BCU o gub.uy; lo que no se encontró queda en `notFound`.

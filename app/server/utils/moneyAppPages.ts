@@ -47,9 +47,12 @@ function cardOf(page: MoneyAppPageRef): MoneyAppCard | null {
 function linksOf(page: MoneyAppPageRef): EntityLink[] {
   const incident = activeIncident(page.id)
   const links: EntityLink[] = []
-  if (incident) links.push({ to: incident.notePath, label: `${page.name} hoy: qué funciona` })
+  if (incident)
+    links.push({ to: incident.notePath, label: `${incident.issuerName} hoy: qué funciona` })
   const slug = page.cardId && DEBIT_CARD_PAGE_SLUGS[page.cardId]
-  if (slug) links.push({ to: cardGuidePath(slug), label: `Cómo sacar la tarjeta de ${page.name}` })
+  // Nobody should ask today for a card whose issuer is in trouble.
+  if (slug && !incident)
+    links.push({ to: cardGuidePath(slug), label: `Cómo sacar la tarjeta de ${page.name}` })
   const discounts = bankPageForBankId(BANKOS_BANK_BY_DEBIT_CARD[page.cardId ?? ''] ?? '')
   if (discounts) {
     links.push({

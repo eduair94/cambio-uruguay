@@ -65,7 +65,7 @@
         "value": "2623 8183",
         "hours": "24/7",
         "url": "https://www.prexcard.com/canalesContacto",
-        "quote": "llamá al 2623 8183 . Disponible 24/7."
+        "quote": "llamá al +598 2623 8183 . Disponible 24/7."
       },
       {
         "type": "email",
@@ -351,7 +351,7 @@
         "type": "phone",
         "label": "Atención al cliente",
         "value": "1730",
-        "hours": "Días hábiles de 10 a 19",
+        "hours": "Consultas y reclamos: días hábiles de 10 a 19",
         "url": "https://oca.uy/download/Cartilla_OCABlue.pdf",
         "quote": "call center de OCA a través del 1730, todos los días hábiles entre las 10:00 y las 19:00"
       },
@@ -410,6 +410,552 @@
     "notFound": [
       "Costo anual o de mantenimiento de la tarjeta de crédito OCA (lo gratuito publicado es OCA Blue).",
       "Qué hacer al cambiar de celular o si no llega un código."
+    ]
+  },
+  {
+    "id": "ebrou",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Banco de la República Oriental del Uruguay (BROU), el banco estatal, fundado en 1896.",
+      "url": "https://www.brou.com.uy/web-institucional",
+      "quote": "El Banco de la República Oriental del Uruguay, fundado en 1896, es el banco más importante"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco oficial.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANCO DE LA REPUBLICA ORIENTAL DEL URUGUAY"
+    },
+    "cost": {
+      "text": "Depende de la cuenta. En la Caja de Ahorro se cobran UI 30 por mes, salvo saldo promedio mayor a $ 40.600 (o U$S 1.000 / € 1.000).",
+      "url": "https://www.brou.com.uy/personas/cuentas/comisiones-cuentas",
+      "quote": "Exoneración de dicha comisión en caso de saldo promedio mensual mayor a $ 40.600"
+    },
+    "signup": [
+      {
+        "title": "Hacete cliente",
+        "text": "Abrí una cuenta en BROU con tu cédula. La Cuenta Sueldo y la de Ahorro se pueden pedir con la solicitud digital.",
+        "url": "https://www.brou.com.uy/personas/requisitos-para-operar-con-el-banco",
+        "quote": "Documento de identidad (original y fotocopia)"
+      },
+      {
+        "title": "Pedí la clave de eBROU",
+        "text": "Solicitala en un cajero BROU, terminal de autoservicio o sucursal. El usuario es tu número de cédula.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/e-brou",
+        "quote": "Para acceder a eBROU es necesario solicitar tu clave de ingreso en nuestros Cajeros Automáticos"
+      },
+      {
+        "title": "Activá la Llave Digital",
+        "text": "En la app, tocá «Solicitar» en el cuadro Llave Digital. Pide iOS 16 o Android 10 como mínimo.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/llave-digital",
+        "quote": "En la app eBROU ingresá a la opción “Solicitar” en el cuadro “Llave Digital”"
+      }
+    ],
+    "support": [
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp automático",
+        "value": "2 1996 000",
+        "hours": "24 horas, todos los días",
+        "url": "https://www.brou.com.uy/web/guest/contactenos",
+        "quote": "WhatsApp automático las 24 horas, los 365 días del año."
+      },
+      {
+        "type": "phone",
+        "label": "Teléfono",
+        "value": "2 1996",
+        "hours": "Días hábiles de 10:00 a 19:00",
+        "url": "https://www.brou.com.uy/web/guest/contactenos",
+        "quote": "Días hábiles al Tel. (+598 2) 1996"
+      },
+      {
+        "type": "web",
+        "label": "Sitio de asistencia eBROU",
+        "value": "https://www.asistencia.brou.com.uy",
+        "url": "https://www.brou.com.uy/web/guest/contactenos",
+        "quote": "Sitio de asistencia eBROU:"
+      }
+    ],
+    "block": {
+      "text": "Débito: llamá a FonoBROU (2) 1996, opción 1. Mastercard de Fiserv (crédito o prepaga): (+598) 2902 6800.",
+      "url": "https://www.brou.com.uy/web/guest/institucional/denuncia-de-tarjetas",
+      "quote": "Comuníquese con Fonobrou al Tel (2) 1996 – opción 1."
+    },
+    "limits": {
+      "text": "Tarjeta de débito: retiro de $ 30.000 en cajeros de dependencias y $ 10.000 fuera. Compras en Uruguay: $ 40.000. O el equivalente en dólares.",
+      "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas",
+      "quote": "En cajeros ubicados en dependencias: $ 30.000 o el equivalente en dólares."
+    },
+    "trouble": [
+      {
+        "q": "Olvidé la clave de eBROU",
+        "a": "La recuperás desde la app eBROU, desde brou.com.uy o en un cajero automático.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/e-brou",
+        "quote": "Podés recuperar tu clave de usuario de eBROU a través de la App eBROU"
+      },
+      {
+        "q": "Cambié de celular y necesito la Llave Digital",
+        "a": "Pedí una nueva desde eBROU: así se da de baja la anterior.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/llave-digital",
+        "quote": "Para dar de baja la Llave Digital anterior, solicitá una nueva a través de eBROU"
+      },
+      {
+        "q": "Mandé una transferencia equivocada",
+        "a": "Una transferencia confirmada no se anula. Podés pedir la devolución en eBROU: Administrar > Trámites varios > Transferencias.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/e-brou",
+        "quote": "No es posible anular una transferencia ya confirmada."
+      }
+    ],
+    "notFound": [
+      "No encontré un costo propio de la app o del servicio eBROU fuera de las comisiones de cada cuenta.",
+      "No encontré montos máximos publicados para transferencias desde eBROU."
+    ]
+  },
+  {
+    "id": "itau",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Banco Itaú Uruguay S.A., del grupo Itaú Unibanco, con sede en Brasil.",
+      "url": "https://www.itau.com.uy/inst/sobreItau.html",
+      "quote": "Banco Itaú Uruguay S.A. es una de las instituciones bancarias privadas más prestigiosas"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANCO ITAU URUGUAY S.A. Dr. Luis Bonavita"
+    },
+    "cost": {
+      "text": "En pesos, las cuentas de personas no pagan por bajo promedio. En dólares hay promedio mínimo (U$S 750 caja de ahorro, U$S 2.500 cuenta corriente) o se cobra.",
+      "url": "https://www.itau.com.uy/inst/aci/docs/tarifario.pdf",
+      "quote": "Las Cuentas Corrientes y las Cajas de Ahorro en Moneda Nacional para Personas Físicas no tienen costo por bajo promedio."
+    },
+    "signup": [
+      {
+        "title": "Abrí la cuenta",
+        "text": "Escaneá el código QR de la página con el celular y seguí los pasos. Tené a mano tu cédula vigente.",
+        "url": "https://www.itau.com.uy/inst/abriTuCuenta.html",
+        "quote": "Para empezar solo tenés que escanear el código QR con tu celular"
+      },
+      {
+        "title": "Obtené tu contraseña",
+        "text": "Ingresá tu número de cédula para generar la contraseña de acceso.",
+        "url": "https://www.itau.com.uy/inst/abriTuCuenta.html",
+        "quote": "Para obtener tu contraseña, ingresá tu documento de identidad"
+      },
+      {
+        "title": "Activá el iToken",
+        "text": "Entrá a la app Itaú y tocá el ícono de iToken para habilitarlo en tu celular.",
+        "url": "https://www.itau.com.uy/inst/itoken.html",
+        "quote": "Ingresá a tu app Itaú. Hacé click en el ícono de iToken."
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención al cliente",
+        "value": "1784",
+        "url": "https://www.itau.com.uy/inst/atencionParaTi.html",
+        "quote": "Teléfono: 1784 Desde el exterior: (+598) 2917 0555."
+      },
+      {
+        "type": "phone",
+        "label": "Desde el exterior",
+        "value": "(+598) 2917 0555",
+        "url": "https://www.itau.com.uy/inst/atencionParaTi.html",
+        "quote": "Teléfono: 1784 Desde el exterior: (+598) 2917 0555."
+      }
+    ],
+    "block": {
+      "text": "Llamá al (2) 1784 para bloquear la tarjeta. Desde el exterior: (+598) 29170555.",
+      "url": "https://www.itau.com.uy/inst/emergencias.html",
+      "quote": "Deberás dar la orden de bloqueo de la tarjeta llamando al (2) 1784"
+    },
+    "limits": {
+      "text": "Desde U$S 50 las transferencias se validan con iToken. Podés bajar tu límite de transferencias, incluso a 0.",
+      "url": "https://www.itau.com.uy/inst/itoken.html",
+      "quote": "no vas a necesitar ningún otro método de validación para realizar transferencias a partir de U$S 50"
+    },
+    "trouble": [
+      {
+        "q": "Voy a cambiar de celular",
+        "a": "Antes del cambio, dá de baja el iToken desde la web, en Gestión de Tokens.",
+        "url": "https://www.itau.com.uy/inst/itoken.html",
+        "quote": "Previo a hacer el cambio es necesario que realices la baja del iToken."
+      },
+      {
+        "q": "¿Puedo tener el iToken en dos celulares?",
+        "a": "No. Funciona en un solo celular y con una cédula.",
+        "url": "https://www.itau.com.uy/inst/itoken.html",
+        "quote": "por seguridad iToken solo puede estar habilitado en un celular y con una cédula."
+      },
+      {
+        "q": "Creo que me estafaron",
+        "a": "Llamá al 1784 enseguida.",
+        "url": "https://www.itau.com.uy/inst/ciberseguridad.html",
+        "quote": "Si sospechás que caíste en un fraude, llamá al 1784"
+      }
+    ],
+    "notFound": [
+      "No encontré el horario de la atención telefónica.",
+      "No encontré montos máximos publicados de transferencias o pagos."
+    ]
+  },
+  {
+    "id": "santander",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Banco Santander S.A.",
+      "url": "https://www.santander.com.uy/centro-de-ayuda",
+      "quote": "Banco Santander S.A. es supervisado por el Banco Central del Uruguay"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANCO SANTANDER S.A. Julio Herrera y Obes"
+    },
+    "cost": {
+      "text": "Cuenta Soy Santander: primer año gratis (tres para jóvenes). Después, costo bonificado si cobrás el sueldo ahí o sos cliente joven.",
+      "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander",
+      "quote": "Pasado el plazo de exoneración, si cobrás el sueldo en Santander o sos cliente joven"
+    },
+    "signup": [
+      {
+        "title": "Abrí una cuenta",
+        "text": "Se pide desde la web. Tenés que ser mayor de 18 años.",
+        "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander",
+        "quote": "Personas físicas, mayores de 18 años al momento de otorgamiento de la cuenta."
+      },
+      {
+        "title": "Creá tu usuario",
+        "text": "Si todavía no tenés usuario, registrate desde el acceso de la web del banco.",
+        "url": "https://www.santander.com.uy/santander-digital/app-santander-uruguay",
+        "quote": "Si aún no tenés usuario, registrate aquí"
+      },
+      {
+        "title": "Activá la Llave Digital",
+        "text": "Se activa en una terminal de depósito o buzonera. Tu celular pasa a confirmar las operaciones.",
+        "url": "https://www.santander.com.uy/santander-digital/llave-digital",
+        "quote": "¿Cómo activar la Llave Digital en nuestra Terminal de Depósito o Buzonera?"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención al cliente",
+        "value": "132",
+        "hours": "Lunes a viernes de 8 a 21",
+        "url": "https://www.santander.com.uy/preguntas-frecuentes/como-puedo-contactarme-con-el-banco?tipo=305",
+        "quote": "Contactanos al 132, de lunes a viernes, de 8 a 21hs."
+      },
+      {
+        "type": "phone",
+        "label": "Desde el exterior",
+        "value": "+598 2915 4411",
+        "url": "https://www.santander.com.uy/preguntas-frecuentes/como-puedo-contactarme-con-el-banco?tipo=305",
+        "quote": "Si estás en el exterior llamá al +598 2915 4411."
+      },
+      {
+        "type": "email",
+        "label": "Sugerencias y reclamos",
+        "value": "atencionalcliente@santander.com.uy",
+        "url": "https://www.santander.com.uy/sites/default/files/2026-03/Cartilla-tarjeta-de-d%C3%A9bito%20032026.pdf",
+        "quote": "Por sugerencias y reclamos, diríjase a: atencionalcliente@santander.com.uy"
+      }
+    ],
+    "block": {
+      "text": "Débito: avisá enseguida a Banred al 2916-1234 (24 x 7) para inhabilitarla y hacé la denuncia policial. El banco también atiende denuncias las 24 h.",
+      "url": "https://www.santander.com.uy/sites/default/files/2026-03/Cartilla-tarjeta-de-d%C3%A9bito%20032026.pdf",
+      "quote": "dar aviso en forma telefónica e inmediata a BANRED a fin de inhabilitar la misma"
+    },
+    "limits": null,
+    "trouble": [
+      {
+        "q": "No me llega la notificación push",
+        "a": "Revisá que las notificaciones de la app Santander estén activadas en el celular.",
+        "url": "https://www.santander.com.uy/santander-digital/tutoriales-para-vos",
+        "quote": "Recordá activar las notificaciones de tu celular para la app Santander."
+      },
+      {
+        "q": "Veo algo sospechoso",
+        "a": "Reportalo por los canales oficiales del banco o llamando al 132.",
+        "url": "https://www.santander.com.uy/ciberseguridad/Si-sospechas-reportalo",
+        "quote": "reportalo a través de nuestros canales oficiales o al 132"
+      }
+    ],
+    "notFound": [
+      "No encontré los montos de los límites diarios de transferencias, retiros o compras.",
+      "Las respuestas sobre clave olvidada o cambio de celular no se pudieron leer: el centro de ayuda redirige a una página genérica."
+    ]
+  },
+  {
+    "id": "bbva",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "BBVA Uruguay (Banco Bilbao Vizcaya Argentaria Uruguay S.A.), supervisado por el BCU.",
+      "url": "https://www.bbva.com.uy/personas/servicios/app-bbva.html",
+      "quote": "Institución supervisada por el Banco Central del Uruguay."
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANCO BILBAO VIZCAYA ARGENTARIA URUGUAY S.A."
+    },
+    "cost": {
+      "text": "Según la cuenta. Puede ser gratis si acreditás sueldo, jubilación u honorarios, o si tenés de 18 a 25 años. Si no, hay opciones con costo mensual.",
+      "url": "https://www.bbva.com.uy/personas/productos/cuentas.html",
+      "quote": "También gratuita si acreditás tu sueldo, jubilación, honorarios o servicios personales."
+    },
+    "signup": [
+      {
+        "title": "Hacete cliente",
+        "text": "La cuenta se abre 100% en línea con tu cédula vigente e internet.",
+        "url": "https://www.bbva.com.uy/personas/productos/cuentas.html",
+        "quote": "Cédula vigente y conexión a internet. El proceso es 100% digital."
+      },
+      {
+        "title": "Creá tu usuario",
+        "text": "Bajá la app y date de alta con la autogestión. Vas a necesitar tu tarjeta de débito.",
+        "url": "https://play.google.com/store/apps/details?id=com.bbva.glomo.uy&hl=es_419&gl=UY",
+        "quote": "Creá tu usuario ahora, solo necesitas tu tarjeta de débito"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Línea BBVA",
+        "value": "(2) 1929",
+        "hours": "Lunes a viernes de 9 a 20",
+        "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/cartilla-contractual-de-producto/Cartilla-Instrumentos-Electronicos.pdf",
+        "quote": "comunicarse a nuestra línea BBVA (2) 1929 de lunes a viernes"
+      },
+      {
+        "type": "phone",
+        "label": "Desde el exterior",
+        "value": "+598 2409 8835",
+        "url": "https://www.bbva.com.uy/personas/servicios/app-bbva.html",
+        "quote": "Para llamar desde el exterior +598 2409 8835"
+      },
+      {
+        "type": "web",
+        "label": "Reclamos",
+        "value": "https://www.bbva.com.uy/personas/atencion-al-cliente/atencion-de-reclamos.html",
+        "hours": "Respuesta en hasta 15 días corridos",
+        "url": "https://www.bbva.com.uy/personas/atencion-al-cliente/atencion-de-reclamos.html",
+        "quote": "no será mayor a quince días corridos"
+      }
+    ],
+    "block": {
+      "text": "Débito: denunciá a Banred al 2916 1234 (24 h) y avisá al banco para pedir otra. Crédito: llamá al 21929, opción 1 y opción 1.",
+      "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/cartilla-contractual-de-producto/Cartilla-Instrumentos-Electronicos.pdf",
+      "quote": "la denuncia ante Banred, al teléfono 2916 1234"
+    },
+    "limits": {
+      "text": "Débito: retiro diario de $ 15.000 y USD 500, y compra diaria por los mismos montos, salvo pacto en contrario. Hasta 5 extracciones por día.",
+      "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/cartilla-contractual-de-producto/Cartilla-Instrumentos-Electronicos.pdf",
+      "quote": "es de $15.000 y USD 500, asimismo el límite diario de compra"
+    },
+    "trouble": [
+      {
+        "q": "Ya tenía usuario y dejé de usarlo",
+        "a": "Podés reactivar tu clave con la tarjeta de débito o el Token SMS.",
+        "url": "https://www.bbva.com.uy/personas/servicios/app-bbva.html",
+        "quote": "Si ya tenías un usuario y no estabas operando podés reactivar tu clave"
+      },
+      {
+        "q": "Perdí el token físico",
+        "a": "Llamá al 29160686, opción 2, para bloquearlo.",
+        "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/cartilla-contractual-de-producto/Cartilla-Instrumentos-Electronicos.pdf",
+        "quote": "comunicándose con el teléfono 29160686, opción 2"
+      }
+    ],
+    "notFound": [
+      "No encontré montos máximos de transferencias desde la app.",
+      "No pude leer la página de desbloqueo ni la de emergencias (en mantenimiento o cargada en un marco)."
+    ]
+  },
+  {
+    "id": "scotiabank",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Scotiabank Uruguay S.A.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "SCOTIABANK URUGUAY S.A. Misiones 1399"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "SCOTIABANK URUGUAY S.A. Misiones 1399"
+    },
+    "cost": {
+      "text": "Cuenta Digital: sin costo fijo mensual. Si el saldo promedio del mes es menor a $ 5.000, se cobran UI 13.",
+      "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital",
+      "quote": "La Cuenta Digital es una cuenta sin costo fijo mensual."
+    },
+    "signup": [
+      {
+        "title": "Bajá ScotiaMóvil",
+        "text": "Si sos cliente y no tenés usuario, descargá la app y registrate con tu tarjeta de débito.",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/ScotiaMovil",
+        "quote": "Si aún no tenés usuario y sos cliente de Scotiabank descargala y registrate"
+      },
+      {
+        "title": "Activá la Clave Digital",
+        "text": "Es el método de seguridad para validar las operaciones. Pide número y vencimiento de la débito y el PIN de cajero.",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/ScotiaMovil",
+        "quote": "El método de seguridad que necesitas para validar todas tus operaciones digitales."
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención al cliente",
+        "value": "1991",
+        "hours": "Lunes a viernes de 9:00 a 19:00",
+        "url": "https://cdn.aglty.io/scotiabank-uruguay/pdf/personas/instructivos/Folleto_Digital_ClaveDigital.pdf",
+        "quote": "atención al cliente al teléfono 1991, de lunes a viernes"
+      },
+      {
+        "type": "email",
+        "label": "Servicio al cliente",
+        "value": "servicioalcliente@scotiabank.com.uy",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/contactanos",
+        "quote": "presentar un reclamo escribinos a servicioalcliente@scotiabank.com.uy"
+      },
+      {
+        "type": "branch",
+        "label": "Sucursales",
+        "value": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/sucursales",
+        "hours": "Lunes a viernes de 13 a 17",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/sucursales",
+        "quote": "Todas las sucursales Scotiabank están abiertas de Lunes a Viernes"
+      }
+    ],
+    "block": {
+      "text": "Llamá enseguida al (+598 2) 140 1800, las 24 h: interno 1 crédito, 2 débito, 3 otras. La débito se repone en sucursal. Después hacé la denuncia policial.",
+      "url": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/central-de-denuncias",
+      "quote": "En caso de robo y extravío de alguna de tus Tarjetas Scotiabank llamá"
+    },
+    "limits": null,
+    "trouble": [
+      {
+        "q": "Olvidé la clave",
+        "a": "Llamá al (02) 1991 para generar una clave de acceso nueva.",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/preguntas-frecuentes",
+        "quote": "te solicitamos te comuniques al teléfono (02)1991"
+      },
+      {
+        "q": "¿Cómo entro con la huella?",
+        "a": "En ScotiaMóvil activá el inicio de sesión con huella digital.",
+        "url": "https://www.scotiabank.com.uy/Personas/guia-banca-digital/primeros-pasos/default",
+        "quote": "¿Cómo configurar mi App ScotiaMóvil para ingresar con huella digital?"
+      },
+      {
+        "q": "No encuentro la tarjeta de crédito",
+        "a": "Podés bloquearla temporalmente desde la app, también las de tus adicionales.",
+        "url": "https://www.scotiabank.com.uy/Personas/guia-banca-digital/funcionalidades-destacadas/bloqueo-temporal",
+        "quote": "podés bloquear temporalmente tu tarjeta de crédito"
+      }
+    ],
+    "notFound": [
+      "No encontré montos máximos de transferencias, pagos o retiros (sólo cupos de operaciones sin costo).",
+      "No encontré cómo recuperar el acceso al cambiar de celular."
+    ]
+  },
+  {
+    "id": "heritage",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Banque Heritage (Uruguay) S.A., 100% propiedad de Banque Heritage Suiza, con casa matriz en Ginebra.",
+      "url": "https://www.heritage.com.uy/",
+      "quote": "100% propiedad de Banque Heritage Suiza, con Casa Matriz en Ginebra"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANQUE HERITAGE (URUGUAY) S.A."
+    },
+    "cost": {
+      "text": "Residentes (tarifario dic. 2026): 90 UI por mes de mantenimiento y otras 90 UI si el saldo promedio es menor a USD 10.000.",
+      "url": "https://www.heritage.com.uy/Files/tarifarios/TARIFARIO-RESIDENTES.pdf",
+      "quote": "Costo mensual por saldo promedio inferior a USD 10.000"
+    },
+    "signup": [
+      {
+        "title": "Abrí una cuenta",
+        "text": "La Cuenta Smart se abre en línea con la ID digital de Abitab. Por teléfono: 2916 0177, opción 2.",
+        "url": "https://www.heritage.com.uy/cuentasmart/",
+        "quote": "Por más información contactanos al: Abrila Online aquí con ID digital Abitab"
+      },
+      {
+        "title": "Descargá la app",
+        "text": "Bajá HeritageUy. Desde ella se generan y recuperan las contraseñas.",
+        "url": "https://www.heritage.com.uy/app/",
+        "quote": "Descargá la app HeritageUy y accedé a tu banco desde donde quieras."
+      },
+      {
+        "title": "Ingresá con código",
+        "text": "Se pide usuario, contraseña y un código temporal por SMS, WhatsApp, mail o TOKEN.",
+        "url": "https://www.heritage.com.uy/comunicado_cambio_accesos_ebanking.pdf",
+        "quote": "y un código único y temporal (OTP-One Time Password)"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Banco",
+        "value": "(+598) 2916 0177",
+        "url": "https://www.heritage.com.uy/",
+        "quote": "Tel.: (+598) 2916 0177"
+      },
+      {
+        "type": "email",
+        "label": "Contacto",
+        "value": "banqueheritage@heritage.com.uy",
+        "url": "https://www.heritage.com.uy/",
+        "quote": "Fax: (+598) 2916 5256 Email: banqueheritage@heritage.com.uy"
+      },
+      {
+        "type": "email",
+        "label": "Reclamos",
+        "value": "atenciondereclamos@heritage.com.uy",
+        "hours": "Respuesta en hasta 15 días corridos",
+        "url": "https://www.heritage.com.uy/",
+        "quote": "Por consultas o reclamos dirigirse a atenciondereclamos@heritage.com.uy"
+      }
+    ],
+    "block": {
+      "text": "Débito: llamá al 2901 9880, las 24 h. Crédito: el banco publica 2902 6800 (exterior 005411 4340 5656) y 2901 9880 según la tarjeta. También desde la app.",
+      "url": "https://www.heritage.com.uy/",
+      "quote": "Por denuncias de robo o extravío comuníquese al 2901 9880 las 24 horas"
+    },
+    "limits": {
+      "text": "Débito: retiro y compras de hasta UYU 30.000 y USD 1.000 por día. Se puede pedir aumento en sucursal (dato de 2020).",
+      "url": "https://www.heritage.com.uy/Files/faq/Preguntas_Frecuentes_de_Tarjetas_de_Debito.pdf",
+      "quote": "usted puede retirar diariamente hasta UYU 30.000 pesos uruguayos"
+    },
+    "trouble": [
+      {
+        "q": "Olvidé el PIN de la débito",
+        "a": "Pedí una reimpresión a tu ejecutivo de cuenta o a serviciosdecuenta@heritage.com.uy.",
+        "url": "https://www.heritage.com.uy/Files/faq/Preguntas_Frecuentes_de_Tarjetas_de_Debito.pdf",
+        "quote": "Debe solicitar una reimpresión del plástico a su ejecutivo de cuenta"
+      },
+      {
+        "q": "El cajero se quedó con la tarjeta",
+        "a": "Las tarjetas retenidas se destruyen: pedí una reimpresión a tu ejecutivo o a serviciosdecuenta.",
+        "url": "https://www.heritage.com.uy/Files/faq/Preguntas_Frecuentes_de_Tarjetas_de_Debito.pdf",
+        "quote": "Las tarjetas retenidas por los cajeros son destruidas"
+      },
+      {
+        "q": "Voy a usar la débito en otro país",
+        "a": "Avisá antes países y fechas a tu ejecutivo o a serviciosdecuenta, para que no se bloquee.",
+        "url": "https://www.heritage.com.uy/Files/faq/Preguntas_Frecuentes_de_Tarjetas_de_Debito.pdf",
+        "quote": "Por seguridad y para evitar el bloqueo de la tarjeta deberá avisar"
+      }
+    ],
+    "notFound": [
+      "No encontré el horario de la atención telefónica general.",
+      "No encontré límites de transferencias por app o e-banking.",
+      "La FAQ de débito (2020) todavía indica el 2916 0177 opción 1 para extravío; la portada actual publica 2901 9880 (se usó ésta)."
     ]
   },
   {
@@ -517,9 +1063,9 @@
       },
       {
         "q": "Veo una compra que no hice",
-        "a": "Bloqueá la tarjeta llamando al 2908 0000 y hacé el reclamo en una sucursal o por teléfono. Tenés 60 días desde la compra.",
+        "a": "Bloqueá la tarjeta llamando al 2908 0000 y hacé el reclamo en una sucursal o por teléfono, dentro de los 60 días. Sin el seguro Tarjeta Protegida Plus, Creditel dice que la compra la pagás vos.",
         "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
-        "quote": "Tenés 60 días desde la fecha en que se realizó la compra",
+        "quote": "En caso contrario el cliente deberá asumir la compra en cuestión.",
         "rendered": true
       }
     ],
@@ -785,7 +1331,7 @@
       }
     ],
     "block": {
-      "text": "Tarjeta perdida o robada: llamá a Visa al 2901 9880, las 24 horas. Si perdés el celular o tu clave de Verde en línea, avisá a Verde dentro de las 24 horas (1787).",
+      "text": "Tarjeta perdida o robada: llamá a Visa al 2901 9880, las 24 horas.",
       "url": "https://verde.com.uy/tu_verde_preguntas_frecuentes.php",
       "quote": "Visa - Tel: 2901 9880, las 24hs los 365 días"
     },
@@ -796,6 +1342,12 @@
         "a": "Te pueden gestionar el cobro, anotar en el Clearing y retener el 20% del sueldo o pasividad. Podés pedir refinanciación llamando al 1787, opción 2.",
         "url": "https://verde.com.uy/tu_verde_preguntas_frecuentes.php",
         "quote": "comunicate con el Departamento de Cobranza llamando al 1787, opción 2"
+      },
+      {
+        "q": "Perdí el celular o mi clave de Verde en línea",
+        "a": "Avisá a Verde dentro de las 24 horas. El teléfono de atención es el 1787.",
+        "url": "https://verde.com.uy/documentos/Terminos_y_Condiciones_Generales_de_uso_del_servicio_VERDE_en_linea.pdf",
+        "quote": "el Usuario se obliga a realizar dentro de las 24 horas de ocurrido el hecho la correspondiente denuncia ante VERDE"
       }
     ],
     "notFound": [
@@ -951,9 +1503,9 @@
       "quote": "La Billetera móvil opera bajo licencia de Institución Emisora de Dinero Electrónico (IEDE) supervisada"
     },
     "cost": {
-      "text": "Bajar y usar la app, y mantener la cuenta, no tiene costo. Pagar con tarjeta de débito suma 1,67% más IVA y cargar o retirar efectivo en Redpagos tiene cargo.",
+      "text": "Bajar y usar la app es gratis. Pagar con tarjeta de débito suma 1,67% más IVA y cargar o retirar efectivo en Redpagos tiene cargo. Una cuenta sin movimientos por 12 meses paga $ 140 por mes más IVA.",
       "url": "https://www.paganza.com/TerminosYCondicionesApp",
-      "quote": "La descarga y uso de la (“App”) no tiene costo."
+      "quote": "Cuenta inmovilizada es aquella que en los últimos 12 meses no computó ninguna transacción."
     },
     "signup": [
       {
@@ -1010,10 +1562,10 @@
         "quote": "se verifica que el acceso se está realizando desde un dispositivo validado."
       },
       {
-        "q": "¿Qué pasa si dejo saldo sin habilitar la billetera?",
-        "a": "Al año se empieza a cobrar la comisión por cuenta inmovilizada: $ 140 por mes más IVA, o el saldo si es menor.",
+        "q": "¿Qué pasa si dejo la cuenta sin usar?",
+        "a": "Si en 12 meses no hacés ningún movimiento, cobran $ 140 por mes más IVA, o el saldo si es menor. La cuenta nunca queda en rojo.",
         "url": "https://www.paganza.com/TerminosYCondicionesApp",
-        "quote": "se aplicará la comisión por cuenta inmovilizada, que se debitará del saldo de la cuenta del usuario."
+        "quote": "$140 mensual más IVA o el saldo total en caso de ser menor"
       }
     ],
     "notFound": [

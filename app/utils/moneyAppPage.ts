@@ -143,7 +143,29 @@ export function siblingApps(page: MoneyAppPageRef, limit = 5): PageLink[] {
     .map(other => ({ to: moneyAppPagePath(other.slug), label: other.name }))
 }
 
+/** What an incident changes in the texts: its own, or the one of the account the app signs in with. */
+function incidentTexts(page: MoneyAppPageRef) {
+  const incident = activeIncident(page.id)
+  if (!incident) return undefined
+  if (incident.issuerId !== page.id) {
+    return {
+      short: `Entra con la cuenta de ${incident.issuerName}: ${lowerFirst(incident.short)}`,
+      ask: 'Qué hacer si no te deja entrar.',
+      lead: `Entra con la cuenta de ${incident.issuerName}, que tiene un incidente. Mientras dure, puede no dejarte entrar.`,
+    }
+  }
+  return {
+    short: incident.short,
+    ask: 'Qué funciona, qué no y qué hacer si ya sos cliente.',
+    lead:
+      incident.status === 'open'
+        ? 'Hoy no funciona con normalidad. Acá está qué anda, qué no y a quién llamar.'
+        : 'Volvió después de un incidente. Acá está cómo sigue y a quién llamar.',
+  }
+}
+
 function faqs({ page, app, facts }: MoneyAppPagePayload): FaqItem[] {
+  const incident = activeIncident(page.id)
   const developers = [...new Set([app.android?.developer, app.ios?.developer])].filter(Boolean)
   return [
     ...facts.trouble.map((item, index) => ({
@@ -154,7 +176,7 @@ function faqs({ page, app, facts }: MoneyAppPagePayload): FaqItem[] {
     {
       id: 'app-verdadera',
       question: `¿Cómo sé que la app de ${page.name} es la verdadera?`,
-      answer: `Bajala desde los botones de esta página o buscala en la tienda y mirá quién la publica: tiene que decir ${developers.map(name => `«${name}»`).join(' en Google Play y ')}${developers.length > 1 ? ' en el App Store' : ''}. ${page.name} no necesita que instales nada desde un enlace que te llegó por SMS o por WhatsApp.`,
+      answer: `${incident ? 'En la tienda, mirá' : 'Bajala desde los botones de esta página o buscala en la tienda y mirá'} quién la publica: tiene que decir ${developers.map(name => `«${name}»`).join(' en Google Play y ')}${developers.length > 1 ? ' en el App Store' : ''}. ${page.name} no necesita que instales nada desde un enlace que te llegó por SMS o por WhatsApp.`,
     },
     {
       id: 'quien-esta-detras',
@@ -166,7 +188,7 @@ function faqs({ page, app, facts }: MoneyAppPagePayload): FaqItem[] {
 
 export function moneyAppPageMeta(payload: MoneyAppPagePayload): ContentPageMeta {
   const { page, app, facts, links } = payload
-  const incident = activeIncident(page.id)
+  const incident = incidentTexts(page)
   const phone = facts.support.find(channel => channel.type === 'phone')
   const title = fitTitle(
     incident
@@ -181,9 +203,9 @@ export function moneyAppPageMeta(payload: MoneyAppPagePayload): ContentPageMeta 
   const what = app.summary.replace(/\.$/, '')
   const description = fitDescription(
     [
-      incident && `${incident.short} Qué funciona, qué no y qué hacer si ya sos cliente.`,
-      `${what}. Cómo empezar, cuánto cuesta y a quién llamar si no anda.`,
-      `${what}. Cómo empezar, costo y contacto.`,
+      incident && `${incident.short} ${incident.ask}`,
+      `${what}. Cómo empezar, ${facts.cost ? 'cuánto cuesta ' : ''}y ${phone ? 'a quién llamar' : 'dónde pedir ayuda'} si no anda.`,
+      `${what}. Cómo empezar y contacto.`,
       `${what}.`,
     ].map(text => (text && text.length <= 155 ? text : undefined))
   )
@@ -211,7 +233,7 @@ export function moneyAppPageMeta(payload: MoneyAppPagePayload): ContentPageMeta 
     icon: 'mdi-cellphone',
     crumb: page.name,
     parents: [{ path: MONEY_APPS_PATH, label: 'Apps de dinero' }],
-    lead: app.summary,
+    lead: incident ? incident.lead : app.summary,
     verifiedAt: facts.checkedOn,
     sources: [...cited.values()],
     sourcesNote: 'La nota y las opiniones de las tiendas se leen todas las semanas.',

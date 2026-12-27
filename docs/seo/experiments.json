@@ -6300,7 +6300,8 @@
         "telefono prex",
         "mercado pago uruguay telefono",
         "app oca",
-        "paganza telefono"
+        "paganza telefono",
+        "scotiabank uruguay telefono"
       ],
       "hypothesis": "Paginas nuevas: una por app de dinero, aunque no publique cotizaciones. Hasta hoy el nombre de cada app solo tenia una tarjeta dentro del directorio, la ficha de su tarjeta de debito o la guia para sacarla, y ninguna contestaba para que sirve la app, como se empieza, que cuesta y a que telefono llamar si no anda. Cada dato enlaza a la pagina oficial de donde salio. Reciben enlace desde cada tarjeta del directorio. El antes es cero: se mira si entran al indice y con que consultas a 28 dias. Confusor: el ciberataque de MiDinero (19/12) trae trafico de noticia a su pagina."
     }

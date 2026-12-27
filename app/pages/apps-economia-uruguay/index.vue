@@ -129,9 +129,9 @@
                   size="small"
                   variant="flat"
                   color="primary"
-                  :aria-label="`Costo, contacto y opiniones de ${app.name}`"
+                  :aria-label="`Ayuda y contacto de ${app.name}`"
                 >
-                  Costo y contacto
+                  Ayuda y contacto
                 </VBtn>
                 <VBtn
                   v-if="app.androidUrl"

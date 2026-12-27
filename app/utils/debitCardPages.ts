@@ -464,7 +464,7 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
   const app = MONEY_APP_PAGES.find(entry => entry.cardId === card.id)
   const tools: EntityLink[] = [
     ...(app
-      ? [{ to: moneyAppPagePath(app.slug), label: `La app de ${app.name}: costo y contacto` }]
+      ? [{ to: moneyAppPagePath(app.slug), label: `La app de ${app.name}: ayuda y contacto` }]
       : []),
     { to: ROUTE.index, label: 'La tier list completa' },
     { to: USD_PURCHASE_PATH, label: 'Calculadora: comprar en dólares con tarjeta' },

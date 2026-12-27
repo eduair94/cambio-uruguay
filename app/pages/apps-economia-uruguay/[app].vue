@@ -6,6 +6,11 @@
 <template>
   <ContentPage v-if="data" :page="meta">
     <template #after>
+      <IssuerIncidentAlert
+        :issuer-id="data.page.id"
+        :compact="incident && incident.issuerId !== data.page.id"
+        class="mb-5"
+      />
       <div class="money-app">
         <UsefulAppsIcon :name="data.page.name" :src="icon" :size="64" />
         <div>
@@ -16,7 +21,8 @@
           >
             {{ data.app.organization }}
           </p>
-          <div class="cu-actions">
+          <!-- Nobody should install today an app that does not let them in. -->
+          <div v-if="!incident" class="cu-actions">
             <VBtn
               v-for="button in store.buttons"
               :key="button.store"
@@ -36,14 +42,6 @@
           </p>
         </div>
       </div>
-      <IssuerIncidentAlert :issuer-id="data.page.id" class="mt-5" />
-      <!-- Its users sign in with the account of another issuer: that one's trouble is theirs too. -->
-      <IssuerIncidentAlert
-        v-if="data.page.loginOf"
-        :issuer-id="data.page.loginOf"
-        compact
-        class="mt-5"
-      />
     </template>
 
     <PageSection

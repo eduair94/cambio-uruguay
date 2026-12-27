@@ -22,8 +22,6 @@ export interface MoneyAppPageRef {
   readonly cardId?: string
   /** Id in REDDIT_ENTITIES, when there are enough opinions about the issuer to show them. */
   readonly redditId?: string
-  /** Its users sign in with the account of this other issuer, so its incidents reach them too. */
-  readonly loginOf?: string
   readonly group: 'banco' | 'cuenta' | 'credito' | 'pagos'
 }
 
@@ -64,6 +62,52 @@ export const MONEY_APP_PAGES: readonly MoneyAppPageRef[] = Object.freeze([
     redditId: 'oca',
     group: 'cuenta',
   },
+  {
+    id: 'ebrou',
+    slug: 'brou',
+    name: 'BROU',
+    directoryId: 'brou-ebrou',
+    cardId: 'brou-debito',
+    redditId: 'brou',
+    group: 'banco',
+  },
+  {
+    id: 'itau',
+    slug: 'itau',
+    name: 'Itaú',
+    directoryId: 'itau-uruguay',
+    cardId: 'itau-debito',
+    redditId: 'itau',
+    group: 'banco',
+  },
+  {
+    id: 'santander',
+    slug: 'santander',
+    name: 'Santander',
+    directoryId: 'santander-uruguay',
+    cardId: 'santander-debito',
+    redditId: 'santander',
+    group: 'banco',
+  },
+  {
+    id: 'bbva',
+    slug: 'bbva',
+    name: 'BBVA',
+    directoryId: 'bbva-uruguay',
+    cardId: 'bbva-debito',
+    redditId: 'bbva',
+    group: 'banco',
+  },
+  {
+    id: 'scotiabank',
+    slug: 'scotiabank',
+    name: 'Scotiabank',
+    directoryId: 'scotiabank-uruguay-scotia-movil',
+    cardId: 'scotiabank-debito',
+    redditId: 'scotiabank',
+    group: 'banco',
+  },
+  { id: 'heritage', slug: 'heritage', name: 'Heritage', group: 'banco' },
   { id: 'creditel', slug: 'creditel', name: 'Creditel', redditId: 'creditel', group: 'credito' },
   { id: 'cabal', slug: 'cabal', name: 'Cabal', group: 'credito' },
   { id: 'passcard', slug: 'passcard', name: 'Passcard', redditId: 'passcard', group: 'credito' },
@@ -74,7 +118,6 @@ export const MONEY_APP_PAGES: readonly MoneyAppPageRef[] = Object.freeze([
     slug: 'miredpagos',
     name: 'Miredpagos',
     directoryId: 'miredpagos',
-    loginOf: 'midinero',
     group: 'pagos',
   },
   { id: 'paganza', slug: 'paganza', name: 'Paganza', directoryId: 'paganza', group: 'pagos' },
