@@ -13,14 +13,12 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
 
     <header class="modelo-hero">
       <div class="modelo-hero__media">
-        <img
+        <MovilidadModelPhoto
           v-if="model.image"
+          class="modelo-hero__photo"
           :src="model.image"
-          :alt="model.name"
-          width="280"
-          height="280"
-          fetchpriority="high"
-          decoding="async"
+          :name="model.name"
+          :offers="model.offers"
         />
         <VIcon v-else icon="mdi-bicycle-electric" size="96" aria-hidden="true" />
       </div>
@@ -100,7 +98,12 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
               icon="mdi-bicycle-electric"
             />
             <div class="offer-row__main">
-              <a :href="offer.url" target="_blank" rel="nofollow noopener" class="offer-row__title">
+              <a
+                :href="offer.url"
+                target="_blank"
+                rel="nofollow noopener"
+                class="offer-row__title cu-stretched-link"
+              >
                 {{ offer.title }}
               </a>
               <span class="offer-row__meta">
@@ -562,10 +565,8 @@ useHead(() => {
   border: 1px solid rgba(var(--v-border-color), 0.25);
   overflow: hidden;
 }
-.modelo-hero__media img {
+.modelo-hero__photo {
   width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 .modelo-hero__media .v-icon {
   color: rgba(0, 0, 0, 0.4);
@@ -632,7 +633,10 @@ useHead(() => {
   border-radius: 12px;
   overflow: hidden;
 }
+/* Toda la fila abre el aviso (`cu-stretched-link` en el título): en el teléfono se tocaba la foto y
+   el precio, que no eran enlaces. El de la tienda queda por encima y sigue llevando a su ficha. */
 .offer-row {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -656,6 +660,10 @@ useHead(() => {
   color: rgb(var(--v-theme-link));
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.offer-row__meta a {
+  position: relative;
+  z-index: 1;
 }
 .offer-row__meta {
   color: rgba(var(--v-theme-on-surface), 0.72);

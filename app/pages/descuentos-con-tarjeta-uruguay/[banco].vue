@@ -63,8 +63,14 @@
         </VCol>
       </VRow>
 
+      <!-- La búsqueda por comercio va primero: es la pregunta con la que se llega y en el teléfono la
+           tabla empieza a ~3.800 px, sin ningún botón que llevara a ella (27/12/2026). -->
       <div class="d-flex flex-wrap ga-2 mt-3 cu-actions">
-        <VBtn :to="mapLink" color="primary" size="small">
+        <VBtn v-if="data?.totals.brands" href="#marcas-por-rubro" color="primary" size="small">
+          <VIcon start size="small">mdi-magnify</VIcon>
+          Buscar un comercio
+        </VBtn>
+        <VBtn :to="mapLink" variant="tonal" size="small">
           <VIcon start size="small">mdi-map-marker-radius-outline</VIcon>
           Ver en el mapa los locales cerca tuyo
         </VBtn>
