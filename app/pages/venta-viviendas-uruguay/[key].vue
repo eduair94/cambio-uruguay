@@ -256,6 +256,7 @@
             v-for="item in data.similar.slice(0, 4)"
             :key="item.key"
             :property="item"
+            photo-first
           />
         </div>
       </section>
@@ -722,6 +723,10 @@ defineOgImageComponent('Cambio', {
   margin-bottom: 24px;
 }
 @media (max-width: 959px) {
+  /* La foto manda y la tarjeta no lleva caja: el aire separa un aviso del otro. */
+  .sale-detail__similar > div {
+    row-gap: 32px;
+  }
   /* Una sola columna para toda la ficha: el índice va después de las fotos y los datos, y al ser
      hermano de todas las secciones queda fijo hasta la última. */
   .sale-detail {

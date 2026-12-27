@@ -20,6 +20,10 @@ const bicicletaSource = readFileSync(
   join(PAGES, 'bicicletas-electricas-uruguay', 'index.vue'),
   'utf8'
 )
+const cheapOffersSource = readFileSync(
+  join(__dirname, '..', '..', 'components', 'movilidad', 'CheapOffers.vue'),
+  'utf8'
+)
 const offerCardSource = readFileSync(
   join(__dirname, '..', '..', 'components', 'movilidad', 'MovilidadOfferCard.vue'),
   'utf8'
@@ -60,9 +64,9 @@ describe('MovilidadOfferCard.vue — el enlace al vendedor de cada oferta', () =
     const storeLinkStart = src.indexOf('<NuxtLink')
     expect(storeLinkStart).toBeGreaterThan(-1)
     const anchorsBefore = src.slice(0, storeLinkStart)
-    expect((anchorsBefore.match(/<a\s/g) ?? []).length).toBe(
-      (anchorsBefore.match(/<\/a>/g) ?? []).length
-    )
+    const opened = (anchorsBefore.match(/<DirectoryQuickLink\s/g) ?? []).length
+    expect(opened).toBe(2)
+    expect((anchorsBefore.match(/<\/DirectoryQuickLink\s*>/g) ?? []).length).toBe(opened)
   })
 })
 
@@ -71,10 +75,12 @@ describe.each([
   ['monopatines-electricos-uruguay.vue', monopatinSource],
   ['bicicletas-electricas-uruguay/index.vue', bicicletaSource],
 ])('%s — las dos listas de "las más baratas" usan la tarjeta compartida', (_file, src) => {
-  it('renders MovilidadOfferCard for both cheapestNew and cheapestUsed', () => {
-    expect(src).toMatch(/v-for="row in cheapestNew"/)
-    expect(src).toMatch(/v-for="row in cheapestUsed"/)
-    expect([...src.matchAll(/<MovilidadOfferCard/g)].length).toBe(2)
+  it('hands both cheapestNew and cheapestUsed to the list that draws MovilidadOfferCard', () => {
+    const list = /<MovilidadCheapOffers[\s\S]*?\/>/.exec(src)![0]
+    expect(list).toContain('rows: cheapestNew')
+    expect(list).toContain('rows: cheapestUsed')
+    expect(cheapOffersSource).toMatch(/v-for="row in group\.rows"/)
+    expect(cheapOffersSource).toContain('<MovilidadOfferCard')
   })
 })
 

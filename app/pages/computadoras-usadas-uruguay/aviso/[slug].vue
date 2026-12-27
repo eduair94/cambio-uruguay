@@ -303,7 +303,7 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
 
       <section v-if="data.similar.length" class="pc-page__section">
         <h2 class="cu-block-title mb-3">{{ similarTitle }}</h2>
-        <div class="pc-grid">
+        <div class="cu-listing-grid pc-grid">
           <ComputadorasListingCard
             v-for="other in data.similar"
             :key="other.slug"
@@ -771,15 +771,9 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .pc-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  --listing-min: 230px;
 }
 @media (min-width: 600px) {
-  .pc-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-    gap: 16px;
-  }
 }
 @media (min-width: 960px) {
   .pc-page__hero,

@@ -273,7 +273,7 @@ ficha técnica, historia de precio, comparación, parecidas).
 
       <section v-if="data.similar.length" class="mt-8">
         <h2 class="cu-block-title mb-3">Otras {{ motoName(moto) }} publicadas</h2>
-        <div class="motos-grid">
+        <div class="cu-listing-grid">
           <MotosListingCard v-for="other in data.similar" :key="other.key" :moto="other" />
         </div>
       </section>
@@ -538,15 +538,6 @@ useHead(() => ({
 .moto-specs__table {
   max-width: 560px;
 }
-.motos-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
 @media (min-width: 600px) {
-  .motos-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
-    gap: 16px;
-  }
 }
 </style>

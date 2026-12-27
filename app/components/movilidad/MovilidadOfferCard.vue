@@ -14,15 +14,20 @@
 -->
 <template>
   <article class="cu-listing-card cu-listing-card--product">
-    <a
+    <!-- Con `quickView`, un toque abre la ficha emergente; el enlace sigue siendo el aviso original. -->
+    <DirectoryQuickLink
       :href="offer.url"
-      target="_blank"
-      rel="nofollow noopener"
+      :quick-view="quickView"
       class="cu-listing-card__photo cu-listing-card__photo--product"
-      :aria-label="`${offer.title} (abre el aviso en ${sourceLabel})`"
+      :aria-label="
+        quickView
+          ? `Fotos y datos de ${offer.title}`
+          : `${offer.title} (abre el aviso en ${sourceLabel})`
+      "
+      @quick-view="emit('quick-view')"
     >
       <DirectoryCardImage :src="offer.image" :alt="offer.title" :icon="icon" />
-    </a>
+    </DirectoryQuickLink>
 
     <div class="cu-listing-card__body">
       <div class="cu-listing-card__badges">
@@ -40,9 +45,13 @@
       </div>
 
       <h3 class="cu-listing-card__title cu-listing-card__title--product">
-        <a :href="offer.url" target="_blank" rel="nofollow noopener" class="cu-stretched-link">{{
-          offer.title
-        }}</a>
+        <DirectoryQuickLink
+          :href="offer.url"
+          :quick-view="quickView"
+          class="cu-stretched-link"
+          @quick-view="emit('quick-view')"
+          >{{ offer.title }}</DirectoryQuickLink
+        >
       </h3>
 
       <p class="cu-listing-card__price">
@@ -90,7 +99,10 @@ const props = defineProps<{
   variantLabel: string
   /** `monopatin-electrico` / `bicicleta-electrica`: decide el ícono del aviso sin foto. */
   categoria: string
+  /** El toque abre la ficha emergente de la lista. */
+  quickView?: boolean
 }>()
+const emit = defineEmits<{ 'quick-view': [] }>()
 
 const localePath = useLocalePath()
 

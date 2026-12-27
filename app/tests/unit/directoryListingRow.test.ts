@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import * as vue from 'vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { compileComponent, evaluateComponent } from './helpers/sfc'
 
 // Una fila de una lista corta de avisos (components/directory/ListingRow.vue): guardados y ocultos.
@@ -11,6 +11,10 @@ const ListingRow = evaluateComponent(
   compileComponent('components/directory/ListingRow.vue', 'lr'),
   { useImageFallback: () => vue.ref(false) }
 )
+
+const QuickLink = evaluateComponent(compileComponent('components/directory/QuickLink.vue', 'ql'), {
+  useRouter: () => ({ push: () => {} }),
+})
 
 const nuxtLink = vue.defineComponent({
   props: { to: { type: String, required: true } },
@@ -32,6 +36,7 @@ function mountRow(props: Record<string, unknown>) {
     render: () => vue.h('ul', [vue.h(ListingRow, { title: 'Cortadora Gamma', ...props })]),
   })
   app.component('NuxtLink', nuxtLink)
+  app.component('DirectoryQuickLink', QuickLink)
   app.component('VIcon', { render: () => vue.h('i') })
   const root = document.createElement('div')
   document.body.appendChild(root)
@@ -61,6 +66,30 @@ describe('DirectoryListingRow', () => {
     expect(main.getAttribute('href')).toBe('https://articulo.mercadolibre.com.uy/MLU-9')
     expect(main.getAttribute('target')).toBe('_blank')
     expect(main.getAttribute('rel')).toBe('nofollow noopener')
+  })
+
+  it('sin ficha propia y con ficha emergente, el toque la abre y el enlace queda para otra pestaña', () => {
+    const open = vi.fn()
+    const main = mountRow({
+      href: 'https://articulo.mercadolibre.com.uy/MLU-9',
+      quickView: true,
+      onQuickView: open,
+    })
+    expect(main.getAttribute('href')).toBe('https://articulo.mercadolibre.com.uy/MLU-9')
+    main.click()
+    expect(open).toHaveBeenCalledOnce()
+  })
+
+  it('con la foto arriba en el teléfono sólo si hay foto', () => {
+    const classes = (props: Record<string, unknown>) => {
+      const list = mountRow({ photo: 'cover', ...props }).closest('li')!.className
+      mounted!.app.unmount()
+      mounted!.root.remove()
+      mounted = null
+      return list
+    }
+    expect(classes({ picture: 'https://x.uy/a.jpg' })).toContain('listing-row--photo')
+    expect(classes({})).not.toContain('listing-row--photo')
   })
 
   it('sin destino es texto, no un enlace', () => {

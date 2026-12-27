@@ -768,4 +768,45 @@ useHead({
     text-align: left;
   }
 }
+/* La foto manda en el teléfono, como en toda lista (assets/css/listing-cards.css). */
+@media (min-width: 360px) and (max-width: 599px) {
+  .moto-val__list {
+    display: grid;
+    gap: 16px;
+    overflow: visible;
+    border: 0;
+  }
+  .moto-val__list li {
+    overflow: hidden;
+    border: 1px solid var(--cu-panel-stroke);
+    border-radius: 12px;
+    background: rgb(var(--v-theme-surface));
+  }
+  .moto-val__list li + li {
+    border-top: 1px solid var(--cu-panel-stroke);
+  }
+  .moto-val__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 16px 16px;
+  }
+  .moto-val__row:focus-visible {
+    outline-offset: -2px;
+  }
+  .moto-val__thumb {
+    width: calc(100% + 32px);
+    height: auto;
+    margin-inline: -16px;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+  }
+  .moto-val__thumb--empty {
+    height: 8px;
+    aspect-ratio: auto;
+    background: none;
+  }
+  .moto-val__row-price {
+    grid-column: 1;
+  }
+}
 </style>
