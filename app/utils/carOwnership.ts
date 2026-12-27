@@ -36,7 +36,8 @@ export const CAR_COST_COVER_HINTS: Record<PublicCarCover, string> = {
 }
 /** Los escalones de «Costo por mes» y «Patente por año», en pesos. */
 export const CAR_COST_MONTH_STEPS = [10_000, 12_000, 14_000, 16_000, 20_000, 25_000] as const
-export const CAR_PATENTE_STEPS = [15_000, 22_000, 30_000, 45_000, 70_000] as const
+/** El cero es un tramo de verdad: hasta 1975 no se paga (/guias/autos-que-no-pagan-patente-uruguay). */
+export const CAR_PATENTE_STEPS = [0, 15_000, 22_000, 30_000, 45_000, 70_000] as const
 
 /** Con qué kilómetros y qué cobertura mira los costos una persona. */
 export interface CarCostPreference {
@@ -61,6 +62,9 @@ const grouped = (value: number): string =>
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 export const formatCarUyu = (value: number): string => `$ ${grouped(value)}`
+/** El tope de patente, como chip y como opción del filtro. */
+export const carPatenteCapName = (value: number): string =>
+  value === 0 ? 'No paga patente' : `Patente hasta ${formatCarUyu(value)}`
 
 /** Las patentes que salen de una fórmula y no de lo que declaran los avisos. */
 const ESTIMATED_BASES: ReadonlySet<PublicCarPatenteBasis> = new Set(['model', 'price', 'new'])
