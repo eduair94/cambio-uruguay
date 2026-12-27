@@ -60,7 +60,7 @@ mes) y los resultados son la web de una sola tienda o el listado de Mercado Libr
   título.
 - **Mínimo para abrir:** 10 avisos, 5 nuevos y 3 vendedores. La marca propia de una sola tienda no entra.
 - Nuevo y usado no comparten ninguna cifra; un precio dudoso o de moneda deducida no cuenta.
-- Medido con los avisos de ese día: 191 páginas, 112 con comparación entre tiendas, 2 s de cálculo.
+- Medido con los avisos de ese día: 191 páginas, 111 con comparación entre tiendas, 2 s de cálculo.
 
 **Siguiente familia candidata:** componentes de PC por modelo (unas 142 páginas, 13.000 búsquedas por mes).
 Autos por modelo y año queda para después del 24/1/2027: antes ensuciaría las mediciones abiertas el 26/12.

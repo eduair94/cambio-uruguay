@@ -115,7 +115,7 @@ export const HOME_BRANDS: readonly HomeBrand[] = [
 ];
 
 /** `norm` keeps «+», quotes and hyphens; a name in a title is matched without them. */
-const words = (text: string): string[] => norm(text).split(/[^a-z0-9]+/).filter(Boolean);
+const words = (text: string): string[] => norm(text).replace(/\bnew york\b/g, " ").split(/[^a-z0-9]+/).filter(Boolean);
 
 /** Every way to write a brand, by its first word: a title looks up its own words, not the whole list. */
 const BY_FIRST_WORD = new Map<string, { brand: HomeBrand; rest: string[] }[]>();

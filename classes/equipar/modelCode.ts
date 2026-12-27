@@ -9,7 +9,7 @@
 import { norm } from "./classify";
 
 /** «420 L», «1400W», «12000 Btu»: what follows a number that measures. */
-const UNIT = /^(?:l|lt|lts|litros?|w|watts?|btu|kg|kgs|cm|mm|hz|rpm|v|ml|mah|g|gr|pa|pulgadas?)$/;
+const UNIT = /^(?:l|lt|lts|litros?|w|watts?|btu|kg|kgs|cm|mm|hz|rpm|v|ml|mah|g|gr|pa|hilos|min|minutos|plazas?|pulgadas?)$/;
 
 /** Letters that go before a number without being the start of a code. */
 const NOT_A_CODE = new Set(
@@ -21,13 +21,24 @@ const NOT_A_CODE = new Set(
     .split(" ")
 );
 
+/** Apart from its number it is a word («Gel 140», «Lisa 100»); stuck to it, a code («Philips HD7461»). */
+const A_WORD_WHEN_APART = new Set(["hd", "fhd", "oled", "gel", "box", "vel", "lisa", "liso"]);
+
+/** «100%», «43"», «140 x 190»: «1080p»: numbers that are never part of a code, gone before the title is cut into words. */
+const PLAIN_MEASURES = /\b(?:u?hd|fhd)?(?:480|720|1080|1440|2160)p\b|\d+(?:[.,]\d+)?\s*(?:%|"|''|″|”)|\b\d{1,3}(?:[.,]\d+)?(?:\s*(?:cm|mts?|m)?\s*x\s*\d{1,3}(?:[.,]\d+)?)+\b/g;
+
+/** What a shop puts right after the code when it is another machine: «VX100» and «VX100 Ultra». */
+const VARIANT = new Set(["pro", "plus", "max", "ultra", "lite", "mini"]);
+
 const measures = (number: string, after = "") => UNIT.test(number.replace(/^\d+/, "") || after);
 
 export function modelCode(title: string, brand: string): string | null {
   const own = new Set(norm(brand).split(/[^a-z0-9]+/));
+  // The brand leaves a gap: «Lisa Richmond House 100» does not say «lisa 100».
   const words = norm(title)
-    .split(/[^a-z0-9]+/)
-    .filter((word) => word && !own.has(word));
+    .replace(PLAIN_MEASURES, " / ")
+    .split(/([^a-z0-9]+)/)
+    .flatMap((part, index) => (index % 2 ? (/[/|,;:]/.test(part) ? [""] : []) : [own.has(part) ? "" : part]));
   for (let at = 0; at < words.length; at += 1) {
     const word = words[at]!;
     const next = words[at + 1] ?? "";
@@ -37,14 +48,15 @@ export function modelCode(title: string, brand: string): string | null {
     // «PET250W», «ALGO 500g»: a measure that lost its space.
     if (joined && measures(word.slice(joined[1]!.length))) continue;
     if (joined && !NOT_A_CODE.has(joined[1]!) && (joined[1]!.length > 1 || joined[2]!.length >= 3)) code = word;
-    else if (/^[a-z]{2,4}$/.test(word) && !NOT_A_CODE.has(word) && /^\d{3,5}[a-z]{0,4}$/.test(next) && !measures(next, words[at + 2])) {
+    else if (/^[a-z]{2,4}$/.test(word) && !NOT_A_CODE.has(word) && !A_WORD_WHEN_APART.has(word) && /^\d{3,5}[a-z]{0,4}$/.test(next) && !measures(next, words[at + 2])) {
       code = word + next;
       after = at + 2;
     }
     if (!code) continue;
     // «LR 1006 Inv G6»: the generation is another machine, with another price.
     const generation = words.slice(after, after + 3).find((other) => /^g\d{1,2}$/.test(other));
-    return generation && !code.endsWith(generation) ? `${code} ${generation}` : code;
+    if (generation && !code.endsWith(generation)) return `${code} ${generation}`;
+    return VARIANT.has(words[after] ?? "") ? `${code} ${words[after]}` : code;
   }
   return null;
 }

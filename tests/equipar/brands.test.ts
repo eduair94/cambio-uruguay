@@ -20,6 +20,10 @@ describe("homeBrandFromTitle", () => {
     expect(brandOf("Heladera Samsung Samsung RT38")).toBe("Samsung");
   });
 
+  it("New York is not the brand York", () => {
+    expect(homeBrandFromTitle("Sofá New York 3 cuerpos")).toBeNull();
+    expect(homeBrandFromTitle("Aire acondicionado York 12000 Btu")?.brandKey).toBe("york");
+  });
   it("a brand that is also a common word needs a shop behind", () => {
     expect(brandOf("Sillón divino, impecable", true)).toBeNull();
     expect(brandOf("Colchón Divino 1 plaza")).toBe("Divino");

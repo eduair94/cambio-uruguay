@@ -205,7 +205,8 @@ function modelsOf(brand: string, fresh: readonly BrandPageRow[]): Model[] {
     if (ranged && value === null) continue;
     const motor = row.category === "aire-acondicionado" ? motorOf(row) : "";
     if (motor === null) continue;
-    const measure = value === null ? "" : row.category === "tv" ? `${value}″` : SIZES[row.category]!.label(value);
+    // The exact size, never a range: one Enxuta code goes from 9.000 to 36.000 BTU.
+    const measure = value === null ? "" : row.category === "tv" ? `${value}″` : `${Math.round(value / 1000)}.000 BTU`;
     const size = `${measure} ${motor}`.trim();
     const key = `${code}|${size}`;
     const group = groups.get(key) ?? { code, size, rows: [] };

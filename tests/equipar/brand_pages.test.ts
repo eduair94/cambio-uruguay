@@ -96,6 +96,24 @@ describe("buildBrandPages", () => {
     expect((table as { rows: string[][] }).rows.map((row) => row[0])).toEqual(["U8000H 55″"]);
   });
 
+  it("one code in two sizes is two models", () => {
+    const air = (seller: number, btu: number, price: number) =>
+      at(seller, "Aire Futura AAENXI222S Inverter", price, {
+        category: "aire-acondicionado",
+        brand: "Futura",
+        brandKey: "futura",
+        ficha: { values: { btu }, from: {} } as unknown as BrandPageRow["ficha"],
+      });
+    const rows = [
+      ...many(8, { category: "aire-acondicionado", brand: "Futura", brandKey: "futura" }),
+      air(1, 24_000, 40_990),
+      air(2, 36_000, 57_400),
+    ];
+    const page = JSON.stringify(buildBrandPages(rows)[0]!.page);
+    expect(page).toContain("24.000 BTU");
+    expect(page).toContain("36.000 BTU");
+    expect(page).not.toContain("16.410");
+  });
   it("an on/off air conditioner is not the inverter of the same code", () => {
     const air = (seller: number, title: string, price: number) =>
       at(seller, title, price, {
