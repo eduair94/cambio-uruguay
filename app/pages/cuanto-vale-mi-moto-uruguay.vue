@@ -795,6 +795,7 @@ useHead({
   }
   .moto-val__thumb {
     width: calc(100% + 32px);
+    max-width: none;
     height: auto;
     margin-inline: -16px;
     aspect-ratio: 4 / 3;

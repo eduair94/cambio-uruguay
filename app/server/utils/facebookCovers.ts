@@ -6,7 +6,7 @@
 // Una lectura por página de resultados, por el índice único `id`, sólo con los ids de esa página. Un
 // aviso sin copia todavía, o una lectura que falla, deja la foto que ya traía.
 import mongoose from 'mongoose'
-import { facebookItemIdFromUrl, facebookPhotoUrl } from '../../utils/facebookItem'
+import { facebookItemIdOfMark, facebookPhotoUrl } from '../../utils/facebookItem'
 
 const MAX_TIME_MS = 1_500
 
@@ -17,9 +17,15 @@ const text = (row: Row, field: string): string | null => {
   return typeof value === 'string' ? value : null
 }
 
+const itemId = (row: Row, field: string): string | null => {
+  const value = text(row, field)
+  return value ? facebookItemIdOfMark({ key: value, href: value }) : null
+}
+
 /**
  * Las mismas filas con la copia propia en `photo` donde la hay. `link` es el campo con el enlace al
- * aviso original, que es de donde sale el id.
+ * aviso original, que es de donde sale el id; vale también la clave del aviso (`fb-<id>`), para las
+ * filas que no llevan enlace.
  */
 export async function withFacebookCovers<T extends Row>(
   rows: T[],
@@ -27,14 +33,23 @@ export async function withFacebookCovers<T extends Row>(
 ): Promise<T[]> {
   const ids = new Set<string>()
   for (const row of rows) {
-    const id = facebookItemIdFromUrl(text(row, fields.link))
+    const id = itemId(row, fields.link)
     if (id) ids.add(id)
   }
   if (!ids.size) return rows
-  const covers = await facebookCovers([...ids]).catch(() => new Map<string, string>())
+  // `maxTimeMS` no cuenta la espera de una conexión libre: el tope de acá sí, porque la foto es
+  // opcional y ninguna ficha espera por ella.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const none = new Map<string, string>()
+  const covers = await Promise.race([
+    facebookCovers([...ids]).catch(() => none),
+    new Promise<Map<string, string>>(resolve => {
+      timer = setTimeout(() => resolve(none), MAX_TIME_MS)
+    }),
+  ]).finally(() => clearTimeout(timer))
   if (!covers.size) return rows
   return rows.map(row => {
-    const cover = covers.get(facebookItemIdFromUrl(text(row, fields.link)) ?? '')
+    const cover = covers.get(itemId(row, fields.link) ?? '')
     return cover ? { ...row, [fields.photo]: cover } : row
   })
 }
@@ -46,7 +61,8 @@ async function facebookCovers(ids: string[]): Promise<Map<string, string>> {
   if (!collection) return covers
   const docs = await collection
     .find(
-      { id: { $in: ids } },
+      // De un aviso retirado el sitio no muestra la foto (utils/closedRemoved.ts).
+      { id: { $in: ids }, state: { $ne: 'removed' } },
       { projection: { _id: 0, id: 1, photos: { $slice: 1 } }, maxTimeMS: MAX_TIME_MS }
     )
     .toArray()

@@ -40,6 +40,14 @@ vi.mock('../../server/models/MovilidadSpecSnapshot', () => ({
   },
 }))
 
+// La copia propia de la foto de un aviso de Facebook, por el enlace de cada oferta.
+vi.mock('../../server/utils/facebookCovers', () => ({
+  withFacebookCovers: async (rows: { url: string }[]) =>
+    rows.map(row =>
+      row.url.includes('facebook') ? { ...row, image: `${row.url}/copia.jpg` } : row
+    ),
+}))
+
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('getRouterParam', (event: any, key: string) => event[key])
 vi.stubGlobal('setResponseHeader', (_event: unknown, name: string, value: string) =>
@@ -103,6 +111,28 @@ describe('la ficha técnica de los modelos de monopatín', () => {
     condition: 'new',
     source: 'mercadolibre',
     observedAt: '2026-11-03',
+  })
+
+  it('le pone su foto a cada oferta de Facebook, en su mismo tipo', async () => {
+    connectDb.mockResolvedValue(undefined)
+    leanOneMock.mockResolvedValue(null)
+    const facebook = (id: string) => ({
+      ...offer(`fb:${id}`),
+      source: 'facebook',
+      url: `https://www.facebook.com/marketplace/item/${id}`,
+    })
+    leanMock.mockResolvedValue([
+      { ...item([]), offers: [offer('ml:1'), facebook('7')] },
+      { ...item([]), key: 'monopatin-electrico:plegable', variantRank: 3, offers: [facebook('8')] },
+    ])
+    const { items } = await handler({ categoria: 'monopatin-electrico' } as never)
+    expect(items.map(row => row.offers.map(({ listingId, image }) => [listingId, image]))).toEqual([
+      [
+        ['ml:1', undefined],
+        ['fb:7', 'https://www.facebook.com/marketplace/item/7/copia.jpg'],
+      ],
+      [['fb:8', 'https://www.facebook.com/marketplace/item/8/copia.jpg']],
+    ])
   })
 
   it('pega a cada modelo la ficha de su primera oferta leída y las medianas por tipo', async () => {

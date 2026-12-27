@@ -19,6 +19,7 @@ import {
   loadCarReport,
   publicCarRow,
 } from '../../utils/cars'
+import { withFacebookCovers } from '../../utils/facebookCovers'
 
 /** Pares del mismo modelo y año ±1 que se leen para elegir los comparables que se muestran. */
 const MAX_PEERS = 400
@@ -122,11 +123,14 @@ export default defineEventHandler(async (event): Promise<CarAppraisalResponse> =
     },
     insight,
     dealerOffer,
-    comparables: carAppraisalComparables(
-      peers,
-      subject,
-      new Date().getUTCFullYear(),
-      CAR_APPRAISAL_COMPARABLES
+    comparables: await withFacebookCovers(
+      carAppraisalComparables(
+        peers,
+        subject,
+        new Date().getUTCFullYear(),
+        CAR_APPRAISAL_COMPARABLES
+      ),
+      { link: 'permalink', photo: 'picture' }
     ),
   }
 })
