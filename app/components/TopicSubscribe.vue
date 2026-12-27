@@ -195,6 +195,6 @@ async function submit() {
 .topic-subscribe__privacy {
   margin: 8px 0 0;
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

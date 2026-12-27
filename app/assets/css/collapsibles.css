@@ -51,6 +51,13 @@
   .v-expansion-panels:not(.v-expansion-panels--variant-accordion) > .v-expansion-panel::after {
     opacity: 0;
   }
+  /* Closed cards touch each other: one line between them, not the bottom border of one on top of
+   * the top border of the next. An open card is on its own, with a gap, and keeps its four sides. */
+  .v-expansion-panels:not(.v-expansion-panels--variant-accordion)
+    > .v-expansion-panel:not(.v-expansion-panel--active)
+    + .v-expansion-panel:not(.v-expansion-panel--active) {
+    border-top-width: 0;
+  }
 
   .v-expansion-panel-title {
     gap: 12px;

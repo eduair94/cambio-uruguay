@@ -111,7 +111,7 @@ function meta(item: LinkItem): string {
 }
 .link-meta {
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   overflow-wrap: anywhere;
 }
 .link-snippet {

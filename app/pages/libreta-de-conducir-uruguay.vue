@@ -448,7 +448,7 @@ useHead({
 
 .price-pesos {
   font-size: var(--cu-font-list);
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .extra-amount {

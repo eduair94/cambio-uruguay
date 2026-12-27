@@ -687,11 +687,11 @@ useHead(() => ({
 }
 
 .v-theme--light .courier-rate small {
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 .v-theme--light .courier-specs dt {
-  color: rgba(0, 0, 0, 0.62);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 .v-theme--light .courier-specs dd {

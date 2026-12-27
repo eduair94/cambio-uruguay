@@ -1497,7 +1497,7 @@ useHead(() => ({
   color: rgba(255, 255, 255, 0.6);
 }
 .v-theme--light .imp-law {
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 .imp-muted {

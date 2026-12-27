@@ -463,7 +463,7 @@ const dateLabel = (iso: string) =>
 }
 .ro-path {
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   overflow-wrap: anywhere;
   margin-bottom: 6px;
 }

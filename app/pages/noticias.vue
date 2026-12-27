@@ -299,7 +299,7 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.87);
 }
 .v-theme--light .ai-pulse-content :deep(em) {
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(0, 0, 0, 0.74);
 }
 .v-theme--light .ai-pulse-content :deep(ul),
 .v-theme--light .ai-pulse-content :deep(ol) {

@@ -3778,7 +3778,7 @@ html[data-cu-bankos-cards] .results-empty {
 }
 .brand-pill__count {
   font-size: var(--cu-font-label);
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
 }
 /* El tope y su advertencia se apoyan en el lienzo de la tarjeta, no en un panel tintado, así que

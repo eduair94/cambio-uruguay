@@ -211,7 +211,7 @@ function onKey(e: KeyboardEvent) {
   width: 52px;
   transform: translateY(-50%);
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
   text-align: right;
   padding-right: 8px;
@@ -252,7 +252,7 @@ function onKey(e: KeyboardEvent) {
 }
 
 .ine-chart__tip-period {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .ine-chart__axis {
@@ -261,7 +261,7 @@ function onKey(e: KeyboardEvent) {
   padding-left: 56px;
   margin-top: 4px;
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
 }
 </style>

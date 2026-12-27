@@ -791,7 +791,7 @@ useHead(() => ({
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-bottom: 4px;
   padding: 0;
 }
@@ -879,7 +879,7 @@ useHead(() => ({
   font-weight: 700;
   letter-spacing: 0.0333em;
   text-transform: uppercase;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin: 0 0 8px;
 }
 
@@ -894,7 +894,7 @@ useHead(() => ({
 .station-meta {
   font-size: 0.875rem;
   line-height: 1.45;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin: 0;
 }
 
@@ -1024,7 +1024,7 @@ useHead(() => ({
   margin: 16px 0 0;
   font-size: 0.8rem;
   line-height: 1.35;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .verdict-figure {

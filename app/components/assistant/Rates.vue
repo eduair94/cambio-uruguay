@@ -120,7 +120,7 @@ const strips = computed(() =>
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .figure-value {
   margin-top: 4px;
@@ -148,7 +148,7 @@ const strips = computed(() =>
 .strip-avg {
   white-space: nowrap;
   font-weight: 400;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
 }
 /* 8px of breathing room on each side, so the end dots are not clipped by the panel. */
@@ -199,7 +199,7 @@ const strips = computed(() =>
   justify-content: space-between;
   margin-top: 4px;
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
 }
 .rates-foot {
@@ -214,7 +214,7 @@ const strips = computed(() =>
   align-items: center;
   gap: 8px;
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .legend-dot {
   position: static;

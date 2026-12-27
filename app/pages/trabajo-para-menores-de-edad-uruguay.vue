@@ -364,7 +364,7 @@ useHead({
 }
 
 .teen-requires {
-  color: rgba(var(--v-theme-on-surface), 0.62);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .teen-table th,
@@ -382,6 +382,6 @@ useHead({
   text-decoration: var(--cu-link-hover, underline);
 }
 .source-publisher {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>
