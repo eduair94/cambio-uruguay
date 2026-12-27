@@ -3,7 +3,7 @@
   "title": "Autos que no pagan patente: hasta 1975",
   "description": "Un auto modelo 1975 o anterior tiene patente $ 0 y uno de 1976 a 1991, un monto fijo. La tabla mira el año, no el motor: qué pasa si lo hacés eléctrico.",
   "tag": "AUTOS",
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "sections": [
     {
       "heading": "La respuesta corta: manda el año del modelo",
@@ -46,8 +46,14 @@
     },
     {
       "heading": "¿Pasarlo a eléctrico hace que pague patente?",
-      "body": "Si es modelo 1975 o anterior, por lo que dice la norma, no. La tabla de montos fijos separa por año del modelo y no nombra el motor ni el combustible. Las alícuotas para eléctricos son para autos desde 1992. Ésa es nuestra lectura del texto: ni el de 2026 ni el de 2027 hablan de un auto convertido, así que pedile a tu intendencia que te lo confirme por escrito.",
+      "body": "Si es modelo 1975 o anterior, por lo que dice la norma, no. La tabla de montos fijos separa por año del modelo y no nombra el motor ni el combustible. Las alícuotas para eléctricos son para autos desde 1992.",
       "blocks": [
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Es nuestra lectura, no una respuesta oficial",
+          "text": "Ni el texto del SUCIVE de 2026 ni el de 2027 hablan de un auto convertido, y no encontramos una resolución oficial que lo aclare. La última palabra la tiene la intendencia donde está empadronado. **Antes de gastar en la conversión, pedile la respuesta por escrito.**"
+        },
         {
           "type": "table",
           "caption": "Qué pasa con la patente al convertir el auto, según el año del modelo",
@@ -57,8 +63,12 @@
             { "title": "Qué tan claro está", "prose": true }
           ],
           "rows": [
-            ["Hasta 1975", "Sigue en $ 0", "La tabla no distingue por motor"],
-            ["1976 a 1991", "El mismo monto fijo de siempre", "La tabla no distingue por motor"],
+            ["Hasta 1975", "Seguiría en $ 0", "Nuestra lectura: la tabla no distingue por motor"],
+            [
+              "1976 a 1991",
+              "Seguiría con el mismo monto fijo",
+              "Nuestra lectura: la tabla no distingue por motor"
+            ],
             [
               "1992 en adelante",
               "No está escrito si pasa a pagar como eléctrico",
@@ -67,10 +77,8 @@
           ]
         },
         {
-          "type": "note",
-          "tone": "info",
-          "title": "Un auto eléctrico de fábrica sí paga",
-          "text": "En 2027 un 0 km eléctrico paga 3 %, 4 % o 5 % de su valor sin IVA, según el precio. Uno empadronado hasta 2025 paga 2,25 %. Está explicado en [impuestos de los autos eléctricos](/impuesto-autos-electricos-uruguay)."
+          "type": "text",
+          "text": "**Un auto eléctrico de fábrica sí paga.** En 2027 un 0 km eléctrico paga 3 %, 4 % o 5 % de su valor sin IVA, según el precio. Uno empadronado hasta 2025 paga 2,25 %. Está explicado en [impuestos de los autos eléctricos](/impuesto-autos-electricos-uruguay)."
         }
       ]
     },
@@ -241,7 +249,7 @@
     },
     {
       "q": "¿Si convierto mi auto de 1970 a eléctrico empieza a pagar patente?",
-      "a": "Por lo que dice el Texto Ordenado del SUCIVE, no: la tabla de montos fijos mira el año del modelo y no el motor. Ningún artículo habla de autos convertidos, así que conviene pedir la confirmación por escrito a la intendencia."
+      "a": "Por lo que dice el Texto Ordenado del SUCIVE, no: la tabla de montos fijos mira el año del modelo y no el motor. Es nuestra lectura, no una respuesta oficial: ningún artículo habla de autos convertidos. Pedile la confirmación por escrito a la intendencia antes de gastar en la conversión."
     },
     {
       "q": "¿Un auto antiguo sin patente puede circular sin seguro?",
