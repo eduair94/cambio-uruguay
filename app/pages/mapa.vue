@@ -127,7 +127,7 @@
                   {{ nameFor(r.branch) }} — {{ formatRate(r.rate) }}
                 </v-list-item-title>
                 <v-list-item-subtitle>
-                  {{ r.branch.locality }} · {{ r.distanceKm.toFixed(1) }} km
+                  {{ r.branch.locality || r.branch.dept }} · {{ r.distanceKm.toFixed(1) }} km
                 </v-list-item-subtitle>
               </v-list-item>
             </v-list>
@@ -149,6 +149,7 @@ import { VSlider } from 'vuetify/components'
 import { computed, onMounted, ref } from 'vue'
 import LocationsMap from '~/components/map/LocationsMap.vue'
 import ReferenceAddress from '~/components/rentals/ReferenceAddress.vue'
+import { localityAndDept } from '~/utils/branchLocality'
 import { buildRatesByOrigin, rankNearby, type RatesByOrigin } from '~/utils/nearbyRates'
 import {
   registryMapPoints,
@@ -244,7 +245,7 @@ function popupFor(b: any): string {
   const rawDir =
     b.mapUrl && /^https?:\/\//i.test(b.mapUrl)
       ? b.mapUrl
-      : `https://www.google.com/maps/search/${encodeURIComponent(`${b.name} ${b.address} ${b.locality}`)}`
+      : `https://www.google.com/maps/search/${encodeURIComponent(`${b.name} ${b.address} ${b.locality || b.dept}`)}`
   const dir = esc(rawDir)
   const rateLine = rate
     ? `<br>${esc(currency.value)}: ${t('compra')} ${rate.buy ?? '—'} / ${t('venta')} ${rate.sell ?? '—'}`
@@ -255,7 +256,7 @@ function popupFor(b: any): string {
       ? `<br><a href="${esc(hoursSource.url)}" target="_blank" rel="noopener noreferrer">${esc(hoursSource.publisher)}</a> · ${esc(hoursSource.verifiedAt)}`
       : ''
   return (
-    `<strong>${esc(nameFor(b))}</strong><br>${esc(b.address)}<br>${esc(b.locality)}, ${esc(b.dept)}` +
+    `<strong>${esc(nameFor(b))}</strong><br>${esc(b.address)}<br>${esc(localityAndDept(b))}` +
     (b.hours ? `<br><em>${esc(b.hours)}</em>` : '') +
     sourceLine +
     rateLine +

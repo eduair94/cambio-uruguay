@@ -7,12 +7,13 @@
 // pedido vuelve a intentar en vez de heredar el hueco, y la página dice que todavía no hay lectura
 // en lugar de publicar ceros.
 import { emptyRegistry, isRegistryResponse, type RegistryResponse } from '../../utils/bcuRegistry'
+import { correctRegistryPlaces } from '../../utils/branchLocality'
 
 async function readRegistry(): Promise<RegistryResponse> {
   const base = useRuntimeConfig().apiBaseServer
   try {
     const res = await $fetch<unknown>(`${base}/bcu-registry`, { timeout: 12000 })
-    return isRegistryResponse(res) ? res : emptyRegistry()
+    return isRegistryResponse(res) ? correctRegistryPlaces(res) : emptyRegistry()
   } catch {
     return emptyRegistry()
   }
@@ -23,7 +24,7 @@ const cachedRegistry = defineCachedFunction(readRegistry, {
   maxAge: 60 * 30,
   swr: true,
   staleMaxAge: 60 * 60 * 24,
-  getKey: () => 'v1',
+  getKey: () => 'v2',
   validate: (entry: { value?: RegistryResponse }) => Boolean(entry.value?.updatedAt),
 })
 

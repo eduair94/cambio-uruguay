@@ -84,6 +84,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { BranchFieldSources } from '~/utils/branchCorrections'
+import { localityAndDept } from '~/utils/branchLocality'
 import { MAP_TILE_REFERRER_POLICY, MAP_TILE_URL_FALLBACK } from '~/utils/mapTiles'
 import { mapContainerAvailable } from '~/utils/mapContainer'
 import { boundsWithin, type GeoBox, type MapView } from '~/utils/mapFit'
@@ -554,7 +555,7 @@ function defaultPopup(b: Branch): string {
   const rawDir =
     b.mapUrl && /^https?:\/\//i.test(b.mapUrl)
       ? b.mapUrl
-      : `https://www.google.com/maps/search/${encodeURIComponent(`${b.name} ${b.address} ${b.locality}`)}`
+      : `https://www.google.com/maps/search/${encodeURIComponent(`${b.name} ${b.address} ${b.locality || b.dept}`)}`
   const dir = esc(rawDir)
   const fieldSources = Object.values(b.fieldSources || {})
     .filter((source, index, all) => all.findIndex(other => other.url === source.url) === index)
@@ -565,7 +566,7 @@ function defaultPopup(b: Branch): string {
     )
     .join('')
   return (
-    `<strong>${esc(b.name || b.origin)}</strong><br>${esc(b.address)}<br>${esc(b.locality)}, ${esc(b.dept)}` +
+    `<strong>${esc(b.name || b.origin)}</strong><br>${esc(b.address)}<br>${esc(localityAndDept(b))}` +
     (b.hours ? `<br><em>${esc(b.hours)}</em>` : '') +
     (b.phone ? `<br>📞 ${esc(b.phone)}` : '') +
     fieldSources +
