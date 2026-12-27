@@ -20,9 +20,11 @@
               data-testid="car-models-search"
             />
           </VCol>
-          <VCol cols="12"><CarsBodyChips v-model="bodies" :options="bodyOptions" /></VCol>
+          <VCol cols="12" class="mt-2">
+            <CarsBodyChips v-model="bodies" :options="bodyOptions" />
+          </VCol>
         </VRow>
-        <p class="text-body-2 text-medium-emphasis mt-2 mb-0" aria-live="polite">
+        <p class="text-body-2 text-medium-emphasis mt-4 mb-0" aria-live="polite">
           <span v-if="matches.length === 1">1 modelo con diez avisos o más.</span>
           <span v-else>{{ matches.length }} modelos con diez avisos o más.</span>
           Leídos el <span>{{ formatCarDate(data.generatedAt) }}</span
