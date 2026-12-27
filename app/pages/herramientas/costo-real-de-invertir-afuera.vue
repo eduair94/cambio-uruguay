@@ -640,7 +640,7 @@
         Ésta es la pregunta textual del post, y no tiene una sola respuesta porque conviven dos
         modelos:
       </p>
-      <ul>
+      <BulletList>
         <li>
           <strong>Por operación, sin importar el monto.</strong> Interactive Brokers cobra
           <strong>por acción</strong> con un mínimo por orden y un tope del 1% del valor operado.
@@ -660,7 +660,7 @@
           1,5% anual sobre USD 20.000 son USD 300 <strong>por año</strong> — más que todo el viaje
           de ida y vuelta de los giros, y repetido.
         </li>
-      </ul>
+      </BulletList>
       <p>
         Por eso la calculadora no corona un ganador: el cruce depende del monto y de cuántas veces
         movés la plata. Para <em>un</em> viaje de ida y vuelta de USD 20.000, un corredor local
@@ -689,7 +689,7 @@
       </p>
 
       <h2 class="cu-block-title">Qué NO te cobra Estados Unidos</h2>
-      <ul>
+      <BulletList>
         <li>
           <strong>La ganancia de capital.</strong> Un no residente que estuvo
           <strong>menos de {{ US_PRESENCE_DAYS_THRESHOLD }} días</strong> en EE.UU. durante el año
@@ -718,10 +718,10 @@
           Un wire debitado de una cuenta de bróker o de banco no encaja. Sí le puede pegar a quien
           mande plata a Uruguay desde un local de remesas pagando en efectivo.
         </li>
-      </ul>
+      </BulletList>
 
       <h2 class="cu-block-title">Qué SÍ te cobra Estados Unidos</h2>
-      <ul>
+      <BulletList>
         <li>
           <strong
             >{{ US_DIVIDEND_WITHHOLDING_PCT }}% sobre los dividendos, del bruto y en la
@@ -754,7 +754,7 @@
           USD 22.000 te pueden retener sobre los 22.000 enteros y no sobre los 2.000 de ganancia.
           Recuperarlo exige presentar un Form 1040-NR al año siguiente y esperar el reembolso.
         </li>
-      </ul>
+      </BulletList>
 
       <h2 class="cu-block-title">
         El estate tax: {{ usd(US_ESTATE_TAX_THRESHOLD_USD, 0) }}, y no depende de que hagas nada mal
@@ -833,16 +833,16 @@
         Cada afirmación legal de esta página tiene su norma y su fuente primaria. Están todas acá,
         con la fecha en que se re-chequearon ({{ readOnLabel }}):
       </p>
-      <ul>
+      <BulletList>
         <li v-for="f in confirmedFacts" :key="f.id" data-testid="hecho-confirmado">
           <strong v-if="f.pct !== null">{{ f.pct }}% — </strong>{{ f.title }}.
           <em>{{ f.law }}</em> —
           <a :href="f.sourceUrl" target="_blank" rel="noopener noreferrer">ver la fuente</a>.
         </li>
-      </ul>
+      </BulletList>
 
       <h2 class="cu-block-title">Lo que no publicamos, y por qué</h2>
-      <ul>
+      <BulletList>
         <li v-for="f in unresolvedFacts" :key="f.id">
           <strong>{{ f.title }}.</strong> {{ f.law }} —
           <a :href="f.sourceUrl" target="_blank" rel="noopener noreferrer">ver la fuente</a>.
@@ -859,7 +859,7 @@
           No lo verificamos en fuente primaria, así que no lo sumamos. Si tu banco te lo cobra,
           cargalo dentro de la comisión de entrada.
         </li>
-      </ul>
+      </BulletList>
 
       <h2 class="cu-block-title">El lado uruguayo: traer la plata no es el hecho generador</h2>
       <p>

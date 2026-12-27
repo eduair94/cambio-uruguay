@@ -108,17 +108,17 @@
               <VCol cols="12" md="6">
                 <VCard variant="flat" class="entity-card cu-panel pa-4 h-100">
                   <p class="entity-sublabel mb-2">A favor</p>
-                  <ul class="entity-bullets mb-0">
+                  <BulletList class="entity-bullets mb-0">
                     <li v-for="(item, i) in page.pros" :key="`p-${i}`">{{ item }}</li>
-                  </ul>
+                  </BulletList>
                 </VCard>
               </VCol>
               <VCol cols="12" md="6">
                 <VCard variant="flat" class="entity-card cu-panel pa-4 h-100">
                   <p class="entity-sublabel mb-2">En contra</p>
-                  <ul class="entity-bullets mb-0">
+                  <BulletList class="entity-bullets mb-0">
                     <li v-for="(item, i) in page.cons" :key="`c-${i}`">{{ item }}</li>
-                  </ul>
+                  </BulletList>
                 </VCard>
               </VCol>
             </VRow>
@@ -459,13 +459,8 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.62);
 }
 .entity-bullets {
-  padding-left: 1.1rem;
-  line-height: 1.65;
   font-size: var(--cu-font-secondary);
   color: rgba(var(--v-theme-on-surface), 0.86);
-}
-.entity-bullets li {
-  margin-bottom: 0.35rem;
 }
 
 .entity-table th,

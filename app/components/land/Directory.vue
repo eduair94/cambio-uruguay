@@ -222,13 +222,13 @@
       title="De dónde salen los avisos"
       intro="Contamos avisos, no terrenos: el mismo lote puede estar publicado más de una vez."
     >
-      <ul class="cu-list cu-prose">
+      <BulletList>
         <li v-for="source in coverageRows" :key="source.id">
           <b translate="no">{{ source.name }}</b
           >: <span>{{ source.count }}</span> avisos. <span>{{ source.note }}</span>
         </li>
         <li v-for="note in COVERAGE_NOTES" :key="note">{{ note }}</li>
-      </ul>
+      </BulletList>
     </PageSection>
 
     <slot />

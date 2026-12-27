@@ -246,7 +246,7 @@
     </div>
 
     <CollapsibleSection class="asesor__rules" title="Cómo lo calculamos">
-      <ul>
+      <BulletList>
         <li v-if="categoria === 'heladera'">
           <strong>Litros:</strong> {{ EQUIPAR_ASESOR_LITROS_BASE }} L más
           {{ EQUIPAR_ASESOR_LITROS_PERSONA }} L por persona. Una pareja anda bien con 260 L; una
@@ -281,7 +281,7 @@
           Sólo entran avisos de Mercado Libre con ficha técnica leída, y nunca uno con precio
           dudoso. La ficha es lo que declara el vendedor: confirmalo en el aviso antes de comprar.
         </li>
-      </ul>
+      </BulletList>
     </CollapsibleSection>
   </div>
 </template>

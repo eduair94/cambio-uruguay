@@ -100,6 +100,9 @@ const landFilters = keys(
 const containerFilters = keys(
   'q op tipo dormitorios tamano uso estado incluye terreno departamento vende precioMinUsd precioMaxUsd m2Min m2Max orden pagina'
 )
+const warehouseFilters = keys(
+  'q tipo departamento zona carga comodidades condicion fuente m2Min m2Max precioMin precioMax usdm2Min usdm2Max alturaMin alturaMax gastosMin gastosMax dias orden pagina'
+)
 const queryKeys: Record<string, Set<string>> = {
   '/': keys('from to amount dir house canal dep'),
   '/autos-usados-uruguay': carFilters,
@@ -127,6 +130,8 @@ const queryKeys: Record<string, Set<string>> = {
   ),
   '/casas-contenedor-uruguay': containerFilters,
   '/contenedores-uruguay': containerFilters,
+  '/depositos-y-galpones-en-alquiler-uruguay': warehouseFilters,
+  '/depositos-y-galpones-en-venta-uruguay': warehouseFilters,
   '/desarmaderos-de-autos-uruguay': keys('q departamento tipo orden'),
   '/residenciales-para-adultos-mayores-uruguay': careHomeFilters,
   '/alquileres-uruguay': rentalFilters,

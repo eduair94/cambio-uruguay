@@ -54,7 +54,7 @@
         <VIcon size="20" color="primary">mdi-lightbulb-on-outline</VIcon>
         <h2 class="cu-block-title mb-0">La respuesta corta</h2>
       </div>
-      <ul class="answer-list">
+      <BulletList class="mb-0">
         <li>
           <strong>La vía barata es Itaú, y por lejos.</strong> Visa Platinum, Visa Infinite y
           Mastercard Black traen una bolsa de
@@ -92,7 +92,7 @@
           provisoria frente a las puertas 7 y 8, sin duchas, sin área de silencio y sin espacio
           infantil. Entrás igual con cualquier programa, pero no es la sala de las fotos.
         </li>
-      </ul>
+      </BulletList>
       <p class="text-caption text-medium-emphasis mb-0 mt-3">
         Datos verificados al {{ fmtDate(LOUNGE_LAST_REVIEWED) }} contra las páginas de cada emisor y
         del operador de las salas. Es información, no asesoramiento financiero.
@@ -346,14 +346,14 @@
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ lounge.name }}</h3>
             <div class="text-caption text-medium-emphasis mb-2">{{ lounge.airport }}</div>
             <p class="text-body-2 mb-2">{{ lounge.location }}</p>
-            <ul class="plain-list text-body-2">
+            <BulletList class="text-body-2 mb-0">
               <li>{{ lounge.hours }}</li>
               <li>Estadía máxima: {{ lounge.maxStayHours }} horas.</li>
               <li v-if="lounge.walkInUsd">
                 Ingreso suelto: US$&nbsp;{{ lounge.walkInUsd }} por persona.
               </li>
               <li>Menores de {{ CHILD_FREE_UNDER }}: sin cargo con un adulto.</li>
-            </ul>
+            </BulletList>
             <VAlert
               v-if="lounge.status"
               type="warning"
@@ -394,9 +394,9 @@
             <VIcon size="20" color="error" class="mr-1">mdi-close-circle-outline</VIcon>
             Lo que no te va a dejar entrar
           </h3>
-          <ul class="plain-list">
+          <BulletList class="mb-0">
             <li v-for="(item, i) in NO_ACCESS" :key="i">{{ item }}</li>
-          </ul>
+          </BulletList>
         </VCard>
       </VCol>
       <VCol cols="12" md="6">
@@ -405,9 +405,9 @@
             <VIcon size="20" color="warning" class="mr-1">mdi-help-circle-outline</VIcon>
             Lo que nadie publica
           </h3>
-          <ul class="plain-list">
+          <BulletList class="mb-0">
             <li v-for="(item, i) in GAPS" :key="i">{{ item }}</li>
-          </ul>
+          </BulletList>
         </VCard>
       </VCol>
     </VRow>
@@ -744,16 +744,9 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
 }
-.answer-list,
-.plain-list,
 .sources-list {
   margin: 0;
   padding-left: 1.1rem;
-}
-.answer-list li,
-.plain-list li {
-  margin-bottom: 0.6rem;
-  line-height: 1.55;
 }
 .sources-list li {
   margin-bottom: 0.35rem;

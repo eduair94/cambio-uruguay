@@ -135,23 +135,23 @@
 
       <template v-if="comparison.outOfLimits.length">
         <h3 class="lenders-subtitle">Fuera de lo que prestan</h3>
-        <ul class="lenders-list">
+        <BulletList class="lenders-list mb-0">
           <li v-for="o in comparison.outOfLimits" :key="o.id">
             <strong>{{ o.name }}</strong
             >: {{ o.detail }}.
           </li>
-        </ul>
+        </BulletList>
       </template>
       <template v-if="comparison.unpublished.length">
         <h3 class="lenders-subtitle">Sin tasa para hacer la cuenta</h3>
-        <ul class="lenders-list">
+        <BulletList class="lenders-list mb-0">
           <li v-for="o in comparison.unpublished" :key="o.id">
             <a :href="o.sourceUrl" target="_blank" rel="noopener noreferrer" class="tool-link">{{
               o.name
             }}</a
             >: {{ o.detail }}.
           </li>
-        </ul>
+        </BulletList>
       </template>
 
       <p class="lenders-foot">
@@ -371,13 +371,6 @@ const faq = computed(() => {
 
 .lenders-list {
   font-size: 0.875rem;
-  line-height: 1.6;
-  padding-left: 16px;
-  margin-bottom: 0;
-}
-
-.lenders-list li + li {
-  margin-top: 4px;
 }
 
 .lenders-note {

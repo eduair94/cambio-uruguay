@@ -168,7 +168,7 @@
         {{ signless(VALUATION_BACKTEST.regression.errorWhereCohortAbstains, 1) }} y el escalón nuevo
         a {{ signless(VALUATION_BACKTEST.ladder.errorWhereCohortAbstained, 1) }}.
       </p>
-      <ul class="text-body-1 pl-5 mb-0">
+      <BulletList class="text-body-1 mb-0">
         <li>
           <strong>En precisión, casi empate.</strong> Donde los dos contestan, nuestro cálculo queda
           a {{ signless(VALUATION_BACKTEST.cohort.error, 1) }} y la recta a
@@ -206,7 +206,7 @@
           {{ signless(VALUATION_BACKTEST.farKm.errorWithoutKm, 0) }}; corregida,
           {{ signless(VALUATION_BACKTEST.farKm.errorWithKm, 0) }}.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section id="veredicto" class="cu-gap-above">
@@ -500,15 +500,15 @@
       <VRow>
         <VCol cols="12" md="6">
           <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ VALUATION_REFERENCE.name }}</h3>
-          <ul class="text-body-1 pl-5 mb-0">
+          <BulletList class="text-body-1 mb-0">
             <li v-for="item in VALUATION_REFERENCE_STRENGTHS" :key="item">{{ item }}</li>
-          </ul>
+          </BulletList>
         </VCol>
         <VCol cols="12" md="6">
           <h3 class="text-subtitle-1 font-weight-bold mb-2">Cambio Uruguay</h3>
-          <ul class="text-body-1 pl-5 mb-0">
+          <BulletList class="text-body-1 mb-0">
             <li v-for="item in VALUATION_OURS_STRENGTHS" :key="item">{{ item }}</li>
-          </ul>
+          </BulletList>
         </VCol>
       </VRow>
     </section>
@@ -533,14 +533,14 @@
         </article>
       </div>
       <h3 class="text-subtitle-1 font-weight-bold mt-5 mb-2">Lo que nos queda pendiente</h3>
-      <ul class="text-body-1 pl-5 mb-0">
+      <BulletList class="text-body-1 mb-0">
         <li v-for="item in VALUATION_PENDING" :key="item">{{ item }}</li>
-      </ul>
+      </BulletList>
     </section>
 
     <section id="como" class="cu-gap-above">
       <h2 class="cu-section-title mb-2">Cómo se hizo esta comparación</h2>
-      <ul class="text-body-1 pl-5 mb-0">
+      <BulletList class="text-body-1 mb-0">
         <li>
           Los números de {{ VALUATION_REFERENCE.name }} se leyeron el {{ capturedOn }} de sus
           páginas públicas por modelo y año, las mismas que ve cualquiera y que están en su mapa del
@@ -565,7 +565,7 @@
         <li>
           ¿Algo está mal? Escribinos por el buzón al pie de la página y lo corregimos con su fecha.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection
@@ -576,14 +576,14 @@
 
     <section class="cu-gap-above">
       <h2 class="cu-block-title mb-2">Probalas vos</h2>
-      <ul class="text-body-1 pl-5 mb-0">
+      <BulletList class="text-body-1 mb-0">
         <li v-for="tool in VALUATION_COMPARISON_TOOLS" :key="tool.to">
           <NuxtLink :to="localePath(tool.to)">{{ tool.label }}</NuxtLink>
         </li>
         <li>
           <a :href="VALUATION_REFERENCE.url" v-bind="NEW_TAB">{{ VALUATION_REFERENCE.name }}</a>
         </li>
-      </ul>
+      </BulletList>
     </section>
   </VContainer>
 </template>

@@ -86,7 +86,7 @@
           <p class="about-prose">
             Trabajamos con fuentes oficiales y públicas del mercado uruguayo:
           </p>
-          <ul class="about-list">
+          <BulletList class="about-list mt-4">
             <li>
               <strong>Banco Central del Uruguay (BCU):</strong> regulador y fuente de referencia del
               mercado cambiario.
@@ -99,7 +99,7 @@
               <strong>Bancos y plataformas digitales:</strong> incluidas opciones como eBROU, cuando
               difunden cotizaciones para el público.
             </li>
-          </ul>
+          </BulletList>
         </section>
 
         <!-- Quién está detrás -->
@@ -619,14 +619,7 @@ useHead({
 }
 
 .about-list {
-  margin-top: 16px;
-  line-height: 1.75;
-  padding-left: 1.2rem;
   color: rgba(var(--v-theme-on-surface), 0.82);
-}
-
-.about-list li + li {
-  margin-top: 16px;
 }
 
 .about-types {

@@ -88,7 +88,7 @@
               (no de invitado) y vale en todos los dispositivos donde inicies sesión con ella. Esa
               página detalla el precio y qué incluye cada plan.
             </p>
-            <ul class="legal-prose text-body-1 text-grey-lighten-1 mt-3 ps-6">
+            <BulletList class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
               <li>
                 <strong>Aporte único:</strong> dura {{ AD_FREE_MONTHS }} meses desde que se acredita
                 (o desde que termina el período anterior, si todavía tenías uno). No se renueva y no
@@ -100,7 +100,7 @@
                 quieras, desde esa misma página o desde el medio de pago: no se te cobra más y lo
                 que ya pagaste sigue hasta el final de su mes.
               </li>
-            </ul>
+            </BulletList>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
               El pago lo procesan Mercado Pago o PayPal con sus propios términos. Podés pedir la
               devolución completa dentro de los 5 días hábiles del pago escribiendo a contacto (Ley

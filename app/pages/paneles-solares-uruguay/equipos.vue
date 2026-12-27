@@ -184,7 +184,7 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
 
     <section id="como-leer" class="cu-gap-above" aria-labelledby="sol-eq-leer">
       <h2 id="sol-eq-leer" class="cu-section-title mt-0 mb-3">Cómo leer un aviso</h2>
-      <ul class="cu-list cu-measure sol-eq-list">
+      <BulletList>
         <li>
           <strong>La potencia y la capacidad son las del título.</strong> No las verificamos. Un
           aviso que no dice los W del panel, los kW del inversor o los kWh de la batería no entra,
@@ -214,7 +214,7 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
           una tienda con un particular.
         </li>
         <li v-if="readAt">Última lectura: {{ readAt }}. {{ LIMIT_NOTE }}</li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
@@ -468,9 +468,5 @@ useHead({
 }
 .sol-eq-prices td {
   font-variant-numeric: tabular-nums;
-}
-.sol-eq-list {
-  display: grid;
-  gap: 8px;
 }
 </style>

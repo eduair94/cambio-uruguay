@@ -135,9 +135,9 @@
         </VExpansionPanelTitle>
         <VExpansionPanelText>
           <p class="text-body-2 mb-2">{{ o.who }}</p>
-          <ul class="req-list mb-3">
+          <BulletList class="req-list mb-3">
             <li v-for="r in o.requirements" :key="r">{{ r }}</li>
-          </ul>
+          </BulletList>
           <a :href="o.source.url" target="_blank" rel="noopener" class="cu-link text-body-2">
             {{ o.source.label }}
           </a>
@@ -361,12 +361,8 @@ useHead(() => ({
 .sources li {
   margin-bottom: 4px;
 }
-.req-list {
-  padding-left: 1.1rem;
-}
 .req-list li {
   font-size: var(--cu-font-list);
-  margin-bottom: 4px;
 }
 .benchmark {
   border: 1px solid rgba(var(--v-border-color), 0.12);

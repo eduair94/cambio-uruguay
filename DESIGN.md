@@ -900,6 +900,7 @@ and one had already lost the rule that kept its source line at the foot.
 | The questions of a page                          | `Faq/FaqSection`; under a heading of its own, `Faq/FaqPanels`               | `faqPanels.test.ts`           |
 | The pages to read next, chosen by hand           | `<PageNextSteps>`                                                           | `contentPages.test.ts`        |
 | Steps the reader follows                         | `<StepList>` / `<StepListItem>`                                             | `stepListVuetify.test.ts`     |
+| A bulleted list of text                          | `<BulletList>` (`:items` with **bold** and links, or its `<li>`)             | `bulletList.test.ts`          |
 | Something that folds (method notes, detail)      | `<CollapsibleSection>` / one `VExpansionPanels`                             | `collapsiblesVuetify.test.ts` |
 | A table of records                               | `<DataTableTools>`; a short one, `<FactTable>`                              | `nativeControls.test.ts`      |
 | Two to four things side by side                  | `<CompareTable>`                                                            | —                             |
@@ -1295,6 +1296,16 @@ computer show in a frame (`framed`): the whole photo on Midnight Canvas, never c
 de N», «Ampliar» to the viewer, and a thumbnail strip with no browser scrollbar that fades on the
 side with more photos, shows its arrows only to a mouse when it overflows, and keeps the current
 thumbnail in view.
+
+### Bulleted lists
+
+- **`<BulletList>`** (`app/components/BulletList.vue`) for reasons, conditions, notes: data form
+  `:items="[…]"`, or its own `<li>` in the slot. A page passes margins and `text-body-2`, never an
+  indent, a gap or a line height.
+- **Look:** 20px indent, 8px between lines, text at 72ch and 1.6, the dot in `--cu-primary-ink`.
+- **On `VSheet`, not `VList`:** Vuetify's list is a menu, with a tab stop and arrow keys on every one.
+- **Not a bulleted list:** steps (`<StepList>`), links in a row (`<RowList>`), a layout of cards or
+  chips (`.cu-list-reset`), the sources at the foot (`<PageSources>`).
 
 ### Step lists
 

@@ -185,7 +185,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
 
     <section class="next-step" aria-labelledby="seguir">
       <h2 id="seguir" class="cu-section-title section-title mb-2">Seguir por acá</h2>
-      <ul class="next-list">
+      <BulletList>
         <li>
           <NuxtLink :to="localePath(page.indexPath)">{{ page.indexLabel }}</NuxtLink> — las
           {{ totalInstitutions }} instituciones, columna por columna y con la celda de origen.
@@ -200,7 +200,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
           <NuxtLink :to="localePath('/devolucion-fonasa-uruguay')">Devolución de FONASA</NuxtLink> —
           lo que se devuelve del aporte, que es otra cosa que el ticket.
         </li>
-      </ul>
+      </BulletList>
     </section>
   </VContainer>
 </template>
@@ -394,14 +394,12 @@ useHead({
   margin-top: 2px;
   font-size: var(--cu-font-meta);
 }
-.regime-list,
-.next-list {
+.regime-list {
   margin-top: 0;
   padding-left: 20px;
   line-height: 1.7;
 }
-.regime-list li,
-.next-list li {
+.regime-list li {
   margin-bottom: 10px;
 }
 .regime-note {

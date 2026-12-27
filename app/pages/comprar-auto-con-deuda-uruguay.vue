@@ -102,9 +102,9 @@
 
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-5">
         <div class="text-overline mb-3">Qué cubre</div>
-        <ul class="cardebt-covers mb-0">
+        <BulletList class="mb-0">
           <li v-for="(item, i) in CERTIFICADO_COVERS" :key="i">{{ item }}</li>
-        </ul>
+        </BulletList>
       </VCard>
 
       <VRow>
@@ -289,7 +289,7 @@
                 <span class="text-body-2 font-weight-medium">{{ cuotas }} cuotas</span>
               </template>
             </VSlider>
-            <ul class="cardebt-plan mb-0">
+            <BulletList class="mb-0">
               <li>
                 Entrega inicial: <strong>{{ money(convenio.entregaInicial) }}</strong>
                 <span class="text-caption text-medium-emphasis d-block">
@@ -305,7 +305,7 @@
                   {{ money(convenio.costoFinanciero) }} de costo financiero
                 </span>
               </li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -639,16 +639,6 @@ useHead(() => ({
   letter-spacing: -0.02em;
   color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
-}
-
-.cardebt-covers,
-.cardebt-plan {
-  padding-left: 1.15rem;
-  line-height: 1.6;
-}
-.cardebt-covers li,
-.cardebt-plan li {
-  margin-bottom: 0.5rem;
 }
 
 .cardebt-table th,

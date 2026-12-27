@@ -161,7 +161,7 @@
     <!-- 4. Los límites -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Lo que esta página no dice</h2>
-      <ul class="plain-list">
+      <BulletList>
         <li>
           <strong>No elige «el auto más seguro».</strong> Un ranking pediría comparar notas de
           protocolos distintos y de versiones distintas del mismo modelo, que es exactamente lo que
@@ -181,7 +181,7 @@
           circular en Uruguay lo fija la normativa nacional, no un ensayo privado, y acá no se
           publica ninguna cifra de ese lado.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
@@ -407,13 +407,11 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.16);
 }
 
-.plain-list,
 .sources {
   margin-top: 0;
   padding-left: 1.25rem;
 }
 
-.plain-list li,
 .sources li {
   margin-top: 0.5rem;
 }

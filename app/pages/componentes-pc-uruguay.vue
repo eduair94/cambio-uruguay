@@ -140,7 +140,7 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
     </CarsSidebarLayout>
 
     <PageSection id="como-leer" class="cu-gap-above" title="Cómo leer un precio">
-      <ul class="cu-list cu-measure pco-list">
+      <BulletList>
         <li>
           <strong>La mediana es de la misma pieza y el mismo estado.</strong> Una RTX 3060 usada se
           compara con las demás RTX 3060 usadas, nunca con las nuevas. Con menos de tres avisos no
@@ -160,7 +160,7 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
           transferencia o más en cuotas: el aviso manda.
         </li>
         <li v-if="readAt">Última lectura: {{ readAt }}.</li>
-      </ul>
+      </BulletList>
     </PageSection>
 
     <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
@@ -332,10 +332,3 @@ usePageSeo(() => ({
       : ROBOTS_INDEXABLE,
 }))
 </script>
-
-<style scoped>
-.pco-list {
-  display: grid;
-  gap: var(--cu-space-2);
-}
-</style>

@@ -118,15 +118,15 @@
 
           <template v-if="c.requirements.length">
             <h3 class="text-subtitle-2 mb-1">Requisitos</h3>
-            <ul class="text-body-2 pl-5 mb-3">
+            <BulletList class="text-body-2 mb-3">
               <li v-for="(r, i) in c.requirements" :key="i" class="mb-1">{{ r }}</li>
-            </ul>
+            </BulletList>
           </template>
 
           <h3 class="text-subtitle-2 mb-1">Qué da</h3>
-          <ul class="text-body-2 pl-5 mb-3">
+          <BulletList class="text-body-2 mb-3">
             <li v-for="(b, i) in c.benefits" :key="i" class="mb-1">{{ b }}</li>
-          </ul>
+          </BulletList>
 
           <p v-if="c.whereValid" class="text-body-2 mb-3">
             <strong>Dónde vale:</strong> {{ c.whereValid }}

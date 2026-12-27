@@ -615,6 +615,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Depósitos, galpones y locales industriales de InfoCasas, Casasweb y Mercado Libre
+      // (docs/app/DEPOSITOS.md). A los :13, en el hueco del puente de ML entre :07 y :23, y a una hora sin
+      // otra diaria del puente ni otra lectura entera de InfoCasas.
+      name: "currency-depositos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_depositos.js",
+      cron_restart: "13 19 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Summer prices of InfoCasas temporary rentals (Enero, quincenas, Réveillon, Febrero) for the
       // yield estimate of /venta-viviendas-uruguay (docs/app/PROPERTY_YIELD.md). Weekly: a summer's
       // prices are set once. Tuesday 00:37 UTC, ~150 min at ~8 s a page, so it ends long before the

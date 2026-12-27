@@ -89,9 +89,9 @@
         convenio le da.
       </p>
       <VCard variant="flat" class="cu-panel pa-5">
-        <ul class="mb-0 pl-4">
+        <BulletList class="mb-0">
           <li v-for="(b, i) in WAGE_BEYOND_MINIMUM" :key="i" class="mb-2">{{ b }}</li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 

@@ -307,7 +307,7 @@
 
           <section class="cu-panel cu-gap-below pa-4 pa-md-5" aria-labelledby="bcu-metodo">
             <h2 id="bcu-metodo" class="cu-block-title mb-0">De dónde sale esta lista</h2>
-            <ul class="cu-list bcu-list">
+            <BulletList class="bcu-list mt-3">
               <li>
                 <strong>Del Banco Central, no de nosotros.</strong> La Superintendencia de Servicios
                 Financieros publica dos listas: las casas de cambio y las empresas de servicios
@@ -330,18 +330,18 @@
                 institución declara: un local puede cambiar de horario o cerrar antes de que el BCU
                 lo actualice. Antes de ir, llamá.
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <section class="mb-8" aria-labelledby="bcu-seguir">
             <h2 id="bcu-seguir" class="cu-block-title mb-0">Seguir desde acá</h2>
-            <ul class="cu-list bcu-list">
+            <BulletList class="bcu-list mt-3">
               <li v-for="link in nextLinks" :key="link.to">
                 <NuxtLink :to="localePath(link.to)" class="cu-link">
                   {{ link.label }}
                 </NuxtLink>
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <PageSources :sources="BCU_OFFICIAL_LISTS" />
@@ -665,13 +665,7 @@ useHead(() => ({
   margin-top: var(--cu-space-1);
   color: var(--cu-success-ink);
 }
-
-.bcu-list {
-  margin-top: 0.75rem;
-}
 .bcu-list li {
-  margin-top: 0.6rem;
-  line-height: 1.7;
   font-size: var(--cu-font-secondary);
 }
 </style>

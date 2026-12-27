@@ -36,7 +36,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
       <section class="cu-gap-above">
         <h2 class="cu-section-title mb-3">Antes de comprar un repuesto usado</h2>
-        <ul class="cr-list">
+        <BulletList class="mb-0">
           <li>
             <strong>Pasale al vendedor el número de chasis</strong> (o el número OEM que trae
             grabado la pieza vieja). Es lo que confirma que sirve: el modelo y el año no siempre
@@ -63,7 +63,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             <NuxtLink :to="localePath('/desarmaderos-de-autos-uruguay')">desarmadero</NuxtLink> de
             tu zona y preguntá.
           </li>
-        </ul>
+        </BulletList>
       </section>
 
       <section class="cu-gap-above">
@@ -218,14 +218,6 @@ useHead({
 .cr-lead {
   max-width: 68ch;
   margin: 0;
-}
-.cr-list {
-  margin: 0;
-  padding-left: 20px;
-  max-width: 76ch;
-}
-.cr-list li {
-  margin-top: 8px;
 }
 .cr-card-title {
   margin: 0;

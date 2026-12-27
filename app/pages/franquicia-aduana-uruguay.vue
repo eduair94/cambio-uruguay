@@ -147,9 +147,9 @@
         <!-- The verdict -->
         <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
-          <ul class="verdict-reasons">
+          <BulletList class="verdict-reasons mb-0">
             <li v-for="(r, i) in decision.reasons" :key="i">{{ r }}</li>
-          </ul>
+          </BulletList>
           <p v-if="taxLine" class="mt-2 mb-0 text-body-2">
             <strong>{{ taxLine }}</strong>
           </p>
@@ -209,7 +209,7 @@
               <VIcon color="success">mdi-check-decagram-outline</VIcon>
               <span class="text-subtitle-1 font-weight-bold">Franquicia anual</span>
             </div>
-            <ul class="regime-list">
+            <BulletList class="regime-list mb-0">
               <li><strong>US$ 800 por año</strong>, acumulados — no por envío.</li>
               <li>
                 Da igual si llega por <strong>Correo</strong> (exprés o no) o por
@@ -221,7 +221,7 @@
                 Única excepción: compras de <strong>EE.UU. de hasta US$ 200</strong> → sin IVA
                 (acuerdo TIFA).
               </li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
 
@@ -231,7 +231,7 @@
               <VIcon color="warning">mdi-percent-outline</VIcon>
               <span class="text-subtitle-1 font-weight-bold">Prestación única</span>
             </div>
-            <ul class="regime-list">
+            <BulletList class="regime-list mb-0">
               <li>
                 Todo lo que <strong>no entra</strong> en la franquicia (ya usaste los 3 envíos, o el
                 cupo no alcanza).
@@ -242,7 +242,7 @@
               </li>
               <li>Reemplaza todo: no se le suma IVA aparte.</li>
               <li>Se aplica al <strong>envío entero</strong>, no al "excedente".</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -462,7 +462,7 @@
 
       <VAlert type="warning" variant="tonal" density="comfortable" class="mb-4" icon="mdi-alert">
         <p class="mb-2"><strong>Tres cosas que parecen la consulta y no lo son.</strong></p>
-        <ul class="regime-list">
+        <BulletList class="regime-list mb-0">
           <li>
             La "Consulta por CI" del chatbot de la DNA sólo dice si tenés encomiendas
             <em>retenidas</em> a disposición de la Aduana (cédula sin puntos ni guiones). No muestra
@@ -476,7 +476,7 @@
             El "Verificar franquicia DNA" de Gripper y los formularios parecidos de otros couriers
             son un servicio de la empresa, no la consulta oficial.
           </li>
-        </ul>
+        </BulletList>
         <p class="mb-0 mt-2">
           Y el enlace viejo
           <code class="text-break"
@@ -1161,10 +1161,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .verdict-reasons {
-  margin: 0;
-  padding-left: 18px;
   font-size: var(--cu-font-list);
-  line-height: 1.6;
 }
 .channel-toggle {
   --cu-btn-grid-min: 12rem;
@@ -1176,7 +1173,6 @@ useHead(() => ({
 .channel-table tbody td:first-child {
   font-weight: 700;
 }
-.regime-list,
 .trap-list {
   margin: 0;
   padding-left: 18px;
@@ -1185,6 +1181,9 @@ useHead(() => ({
   gap: 8px;
   font-size: var(--cu-font-list);
   line-height: 1.6;
+}
+.regime-list {
+  font-size: var(--cu-font-list);
 }
 .tl-row {
   display: grid;

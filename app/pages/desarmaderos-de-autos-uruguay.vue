@@ -147,7 +147,7 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
       <h2 id="dz-comprar-title" class="cu-section-title mb-3">
         Qué pedir al comprar una pieza usada
       </h2>
-      <ul class="dz-list">
+      <BulletList class="mb-0">
         <li>
           <strong>Llamá antes de ir.</strong> Tené a mano marca, modelo, año, motor y el número de
           chasis, que está en la libreta: es lo que confirma que la pieza sirve.
@@ -173,7 +173,7 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
           <strong>Compará el precio</strong> con lo que se pide por la misma pieza en
           <NuxtLink :to="localePath(CAR_PARTS_PATH)">repuestos de autos</NuxtLink>, usada y nueva.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section id="vender" class="dz-block cu-prose" aria-labelledby="dz-vender-title">
@@ -433,12 +433,5 @@ useHead({
 .dz-block {
   margin-block: var(--cu-section-gap);
   scroll-margin-top: 84px;
-}
-.dz-list {
-  display: grid;
-  gap: 8px;
-  max-width: 72ch;
-  margin-bottom: 0;
-  padding-left: 24px;
 }
 </style>

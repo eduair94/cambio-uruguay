@@ -198,17 +198,17 @@
             <div class="advisor-card__grid">
               <section>
                 <h3 class="advisor-card__label">Por qué</h3>
-                <ul class="text-body-2 pl-4 mb-0">
+                <BulletList class="text-body-2 mb-0">
                   <li v-for="line in carAdvisorReasonsIn(result, economyUnit)" :key="line">
                     {{ line }}
                   </li>
-                </ul>
+                </BulletList>
               </section>
               <section v-if="result.tradeoffs.length">
                 <h3 class="advisor-card__label">Lo que resignás</h3>
-                <ul class="text-body-2 pl-4 mb-0">
+                <BulletList class="text-body-2 mb-0">
                   <li v-for="line in result.tradeoffs" :key="line">{{ line }}</li>
-                </ul>
+                </BulletList>
               </section>
             </div>
 
@@ -304,12 +304,12 @@
                     Ensayos de Latin NCAP de este modelo. Cada uno es de una versión y un año:
                     confirmá cuál es el del auto que mirás.
                   </p>
-                  <ul class="text-body-2 pl-4 mb-1">
+                  <BulletList class="text-body-2 mb-1">
                     <li v-for="test in result.safety.ncap" :key="test.url">
                       <a :href="test.url" target="_blank" rel="noopener">{{ test.testedName }}</a
                       >: {{ latinNcapLabel(test) }}.
                     </li>
-                  </ul>
+                  </BulletList>
                 </template>
                 <p v-else class="text-body-2 mb-1">
                   No tenemos un ensayo de Latin NCAP de este modelo.
@@ -372,13 +372,13 @@
             Poné cuánto tenés para el auto y tocá «Buscar mi auto». Si no sabés por dónde empezar,
             probá uno de estos perfiles:
           </p>
-          <ul class="text-body-1 pl-5 mb-0">
+          <BulletList class="text-body-1 mb-0">
             <li v-for="profile in EXAMPLE_PROFILES" :key="profile.title">
               <NuxtLink :to="localePath({ path: CAR_ADVISOR_PATH, query: profile.query })">
                 {{ profile.title }}
               </NuxtLink>
             </li>
-          </ul>
+          </BulletList>
         </section>
       </VCol>
     </VRow>
@@ -417,7 +417,7 @@
 
     <section class="cu-gap-above">
       <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
-      <ul class="text-body-1 pl-5">
+      <BulletList class="text-body-1">
         <li>
           <strong>El año.</strong> Para cada modelo, combustible y caja, el año más nuevo cuya
           mediana de precio entra en tu presupuesto, con al menos tres avisos. Un modelo necesita 12
@@ -473,7 +473,7 @@
           ajuste a tu uso. Lo que marcás como importante pesa el triple. Un dato que falta vale el
           punto medio: no castiga ni premia.
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 text-medium-emphasis">
         Lo que no podemos decirte: cuánto falla cada modelo (nadie lo publica en Uruguay), a qué
         precio se cierra la venta (sólo vemos lo que se pide) {{ CAR_INSURANCE_LIMIT }}

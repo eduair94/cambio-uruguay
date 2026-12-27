@@ -573,7 +573,7 @@
 
     <template #tips>
       <h2 class="cu-block-title">Ojo con estos detalles</h2>
-      <ul>
+      <BulletList>
         <li>
           <strong>Sobre qué se calcula:</strong> el valor es el <em>total de la factura</em> de
           compra, con todos los conceptos que figuren en ella (Decreto 50/026, art. 5) — no un
@@ -638,7 +638,7 @@
           <strong>Guardá la factura:</strong> el envío debe ir acompañado de la documentación que
           acredite el valor (art. 5).
         </li>
-      </ul>
+      </BulletList>
     </template>
 
     <template #content>
@@ -651,7 +651,7 @@
             — un envío entra en uno o en el otro, nunca se parte entre los dos (Decreto 50/026, art.
             15).
           </p>
-          <ul>
+          <BulletList>
             <li>
               <strong>Franquicia:</strong> hasta <strong>US$ 800 por año</strong> en un máximo de
               <strong>3 envíos</strong>, sin <em>aranceles</em>. Igual paga
@@ -666,7 +666,7 @@
               <strong>60% del valor, con un mínimo de US$ 20</strong> por envío. El envío completo,
               no "el excedente".
             </li>
-          </ul>
+          </BulletList>
           <p>
             <strong>¿Cambia algo si llega por el Correo y no por un courier?</strong> Desde el 1.º
             de mayo de 2026, <strong>no</strong>: el Decreto 50/026 (art. 1) regula por igual los
@@ -754,7 +754,7 @@
             Elegí el <strong>tipo de producto</strong> para ajustar el IVA y ver si necesitás
             trámites:
           </p>
-          <ul>
+          <BulletList>
             <li>
               <strong>No pagan IVA:</strong> libros, diarios y revistas están exentos. Los
               <strong>medicamentos</strong> pagan la tasa mínima del 10%.
@@ -779,7 +779,7 @@
               tabaco, perfumería y vehículos pagan IMESI y no entran en la franquicia ni en la
               prestación única.
             </li>
-          </ul>
+          </BulletList>
           <p>
             Las listas son orientativas y <strong>no taxativas</strong>: pueden variar según la
             cantidad, el uso y la normativa vigente. Confirmá siempre con Aduanas y el organismo

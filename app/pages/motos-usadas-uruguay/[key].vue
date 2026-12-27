@@ -193,7 +193,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
     <!-- ── Cómo leer esto ─────────────────────────────────────────────────── -->
     <section class="ficha-section">
       <h2 class="cu-section-title">Cómo leer esta ficha</h2>
-      <ul class="guide-list">
+      <BulletList class="mb-0">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados. En
           Uruguay las transferencias de usados no se publican por modelo, así que lo que se mide es
@@ -219,7 +219,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
           vendedor en su título. Es su afirmación, no una conclusión nuestra, y la ausencia de una
           marca no afirma nada.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section class="ficha-section">
@@ -537,14 +537,6 @@ useHead(() => ({
   margin: 12px 0;
   max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.guide-list {
-  margin: 0;
-  padding-left: 20px;
-  max-width: 76ch;
-}
-.guide-list li {
-  margin-top: 8px;
 }
 .table-wrap {
   overflow-x: auto;

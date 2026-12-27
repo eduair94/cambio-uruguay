@@ -110,9 +110,9 @@
         En el orden en que sirven. El último es el que casi todos se saltean.
       </p>
       <VCard variant="flat" class="docs pa-5">
-        <ul class="docs-list">
+        <BulletList class="mb-0">
           <li v-for="(doc, i) in DOCUMENTS_TO_ASK" :key="i">{{ doc }}</li>
-        </ul>
+        </BulletList>
         <VAlert
           type="info"
           variant="tonal"
@@ -166,9 +166,9 @@
         manda a discutir con un argumento que no se sostiene.
       </p>
       <VCard variant="flat" class="gaps pa-5">
-        <ul class="gaps-list">
+        <BulletList class="mb-0">
           <li v-for="(gap, i) in CHARGE_GAPS" :key="i">{{ gap }}</li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -378,18 +378,6 @@ useHead({
   font-style: italic;
   line-height: 1.7;
   color: rgba(var(--v-theme-on-surface), 0.9);
-}
-
-.docs-list,
-.gaps-list {
-  margin: 0;
-  padding-left: 1.1rem;
-  line-height: 1.7;
-}
-
-.docs-list li + li,
-.gaps-list li + li {
-  margin-top: 8px;
 }
 
 .who-table th,

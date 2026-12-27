@@ -203,7 +203,7 @@
 
     <section class="cu-gap-above" aria-labelledby="como-title">
       <h2 id="como-title" class="cu-section-title mb-3">Cómo funciona</h2>
-      <ul class="text-body-1 pl-5">
+      <BulletList class="text-body-1">
         <li>
           La lista se guarda en tu navegador (hasta {{ EQUIPAR_LISTA_MAX }} avisos). Si borrás los
           datos del sitio o cambiás de dispositivo, empieza vacía.
@@ -218,7 +218,7 @@
           primero), no el de precio: así se ve enseguida qué imprescindible falta.
         </li>
         <li>Los avisos en dólares se suman en pesos a la cotización del día del relevamiento.</li>
-      </ul>
+      </BulletList>
     </section>
     <UndoSnackbar :undo="undo" />
   </VContainer>

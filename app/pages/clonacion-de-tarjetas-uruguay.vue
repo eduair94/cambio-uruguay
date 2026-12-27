@@ -83,17 +83,17 @@
               <VCol cols="12" md="6">
                 <div class="panel panel--ok pa-3 h-100">
                   <p class="text-caption font-weight-bold mb-2">Lo frena</p>
-                  <ul class="tight-list text-body-2 mb-0">
+                  <BulletList class="text-body-2 mb-0">
                     <li v-for="(item, i) in vector.stops" :key="i">{{ item }}</li>
-                  </ul>
+                  </BulletList>
                 </div>
               </VCol>
               <VCol cols="12" md="6">
                 <div class="panel panel--bad pa-3 h-100">
                   <p class="text-caption font-weight-bold mb-2">No lo frena, aunque se diga</p>
-                  <ul class="tight-list text-body-2 mb-0">
+                  <BulletList class="text-body-2 mb-0">
                     <li v-for="(item, i) in vector.doesNotStop" :key="i">{{ item }}</li>
-                  </ul>
+                  </BulletList>
                 </div>
               </VCol>
             </VRow>
@@ -663,12 +663,6 @@ useHead(() => ({
 }
 .panel--bad {
   background: rgba(var(--v-theme-error), 0.08);
-}
-.tight-list {
-  padding-left: 1.1rem;
-}
-.tight-list li + li {
-  margin-top: 0.35rem;
 }
 /*
  * La cita textual del emisor, separada del texto propio SIN barra lateral: lo que

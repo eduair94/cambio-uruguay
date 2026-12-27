@@ -493,11 +493,11 @@
             </div>
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <ul class="supuestos-list">
+            <BulletList class="mb-0">
               <li v-for="s in supuestos" :key="s.label">
                 <strong>{{ s.label }}:</strong> {{ s.detalle }}
               </li>
-            </ul>
+            </BulletList>
             <p class="text-caption text-medium-emphasis mt-3 mb-0">
               Usamos el perfil <strong>austero</strong> del modelo a propósito: es el escenario más
               favorable a la respuesta «sí se puede». Si la cuenta no cierra ahí, no cierra.
@@ -1695,15 +1695,6 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;
-}
-
-.supuestos-list {
-  padding-left: 1.1rem;
-  margin: 0;
-  line-height: 1.6;
-}
-.supuestos-list li + li {
-  margin-top: 0.6rem;
 }
 .quote {
   font-style: italic;

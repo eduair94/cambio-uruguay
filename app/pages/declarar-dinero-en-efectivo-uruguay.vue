@@ -96,7 +96,7 @@
       </p>
 
       <VCard variant="flat" class="practica pa-5">
-        <ul class="practica-list">
+        <BulletList class="practica-list mb-0">
           <li>
             <strong>No todos declaran en el mismo lugar.</strong> Bancos, casas de cambio y demás
             sujetos bajo control del BCU le <em>comunican</em> el transporte al Banco Central.
@@ -130,7 +130,7 @@
             {{ FORFEITURE_MONTHS }} meses sin esa prueba, la fiscalía pide el decomiso de pleno
             derecho.
           </li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -403,13 +403,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .practica-list {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   font-size: var(--cu-font-list);
-  line-height: 1.6;
 }
 .changes-table th,
 .changes-table td {

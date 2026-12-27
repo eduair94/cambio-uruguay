@@ -190,9 +190,9 @@
         >.
       </p>
       <p class="text-body-2 mb-2"><strong>Deducciones admitidas</strong> (Título 7, art. 16):</p>
-      <ul class="imp-list mb-3">
+      <BulletList class="imp-list mb-3">
         <li v-for="d in rentDeductions" :key="d">{{ d }}</li>
-      </ul>
+      </BulletList>
 
       <VAlert
         type="info"
@@ -270,7 +270,7 @@
       </VAlert>
 
       <p class="text-body-2 mb-2"><strong>Exoneraciones</strong> (Título 7, art. 38):</p>
-      <ul class="imp-list mb-3">
+      <BulletList class="imp-list mb-3">
         <li>
           <strong>lit. I)</strong> Operaciones de hasta
           <strong>{{ formatInt(EXEMPT_PER_OPERATION_UI) }} UI</strong> cada una ({{
@@ -290,7 +290,7 @@
           }}), reinvirtiendo al menos el 50% en una nueva vivienda permanente dentro de 12 meses, de
           hasta 1.800.000 UI ({{ formatUYU(uiToPesos(1_800_000), 0) }}).
         </li>
-      </ul>
+      </BulletList>
 
       <VAlert type="success" variant="tonal" density="compact" class="mb-3" icon="mdi-currency-usd">
         <strong>Tener dólares y que suba el dólar NO genera IRPF.</strong> La diferencia de cambio
@@ -332,7 +332,7 @@
           <strong>No publicamos un porcentaje para cripto, porque la ley no lo fija.</strong> Esto
           es lo que se sabe y lo que no:
         </p>
-        <ul class="imp-list mb-2">
+        <BulletList class="imp-list mb-2">
           <li>
             <strong>No hay norma tributaria específica</strong> para criptomonedas. La única
             posición oficial conocida es la <strong>Consulta DGI Nº 6.419 (2021)</strong>, que
@@ -348,7 +348,7 @@
             (uruguaya o extranjera) <strong>sigue sin definirse</strong>. Ni el Decreto 95/026 ni la
             Resolución DGI 1517/2026 mencionan cripto.
           </li>
-        </ul>
+        </BulletList>
         <p class="mb-0">
           Hay dos lecturas posibles y ninguna está zanjada.
           <strong>Consultá un contador antes de declarar cripto</strong>: cualquier número que te
@@ -385,7 +385,7 @@
         al 12%. <strong>Las ganancias de capital del exterior no estaban gravadas.</strong>
       </p>
       <p class="text-body-2 mb-2"><strong>Ahora</strong> (Título 7, art. 6 num. 2, sustituido):</p>
-      <ul class="imp-list mb-3">
+      <BulletList class="imp-list mb-3">
         <li>
           Se amplía a <strong>todos los rendimientos de capital</strong>, incluido el inmobiliario
           (el alquiler de un inmueble en el exterior).
@@ -399,7 +399,7 @@
           llaves, derechos de autor, arrendamiento de bienes muebles, cesión de imagen e
           <strong>instrumentos financieros derivados</strong>.
         </li>
-      </ul>
+      </BulletList>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">
         La tasa es 12%. El 8% es una retención, no una tasa
@@ -604,7 +604,7 @@
         >, por única vez, y solo sobre las rentas del art. 6 num. 2. Requiere no haber sido
         residente en los 2 ejercicios anteriores y cumplir <strong>una</strong> de:
       </p>
-      <ul class="imp-list mb-3">
+      <BulletList class="imp-list mb-3">
         <li>
           Inmuebles por más de <strong>UI 12.500.000</strong> ({{
             formatUYU(uiToPesos(12_500_000), 0)
@@ -617,7 +617,7 @@
         <li>
           <strong>Más de 183 días en cada ejercicio fiscal</strong> → sin necesidad de inversión.
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mb-3">
         Al vencer los 11 años, y por hasta 20 ejercicios más, se puede optar por: (i) IRPF al
         <strong>6%</strong> (la mitad de la tasa) por 5 ejercicios, si mantiene la condición de
@@ -709,14 +709,14 @@
       </p>
 
       <p class="text-body-2 mb-2"><strong>No computables:</strong></p>
-      <ul class="imp-list mb-3">
+      <BulletList class="imp-list mb-3">
         <li>
           Deuda pública, valores del BHU y del BCU (incluidas las LRM), Bonos y Letras de Tesorería.
         </li>
         <li>Acciones de la CND.</li>
         <li>Fondos acumulados en las AFAP.</li>
         <li>Obligaciones negociables de empresas que cotizan en bolsa.</li>
-      </ul>
+      </BulletList>
 
       <p class="text-body-2 mb-0">
         <strong>Depósitos bancarios de personas físicas:</strong> el art. 23 los lista «al solo
@@ -787,7 +787,7 @@
         <VIcon start size="small" color="primary">mdi-file-document-edit-outline</VIcon>
         Cómo se declara
       </h2>
-      <ul class="imp-list mb-3">
+      <BulletList class="imp-list mb-3">
         <li>
           <strong>Formulario 1101</strong> = IRPF Categoría I (rentas de capital). Los formularios
           1102 y 1103 son de Categoría II (trabajo).
@@ -812,9 +812,9 @@
           <strong>Los brókers del exterior no retienen nada en Uruguay.</strong> Ahí te corresponden
           los anticipos semestrales al {{ pct(FOREIGN_GENERAL_PCT) }} o la declaración jurada.
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mb-2"><strong>Multas por mora</strong> (Código Tributario, art. 94):</p>
-      <ul class="imp-list mb-0">
+      <BulletList class="imp-list mb-0">
         <li><strong>5%</strong> dentro de los 5 días hábiles.</li>
         <li><strong>10%</strong> hasta 90 días corridos.</li>
         <li><strong>20%</strong> después, más un recargo mensual.</li>
@@ -822,7 +822,7 @@
           Declaración jurada fuera de plazo: <strong>$ 910</strong>, monto uniforme sin importar
           cuánto te atrasaste (Res. DGI 097/026).
         </li>
-      </ul>
+      </BulletList>
     </VCard>
 
     <!-- 14. CRS -->
@@ -1489,16 +1489,8 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.72);
 }
 
-/* El margen de abajo lo pone cada lista (`mb-*`): un `margin: 0` acá se lo comía y el aviso
-   siguiente quedaba pegado. */
-.imp-list {
-  padding-left: 1.15rem;
-}
-
 .imp-list li {
-  margin-bottom: 0.4rem;
   font-size: var(--cu-font-list);
-  line-height: 1.6;
 }
 
 .imp-law {

@@ -72,9 +72,9 @@
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Qué interrumpe el plazo</h3>
-            <ul class="mb-0 pl-4 text-medium-emphasis">
+            <BulletList class="mb-0 text-medium-emphasis">
               <li v-for="(c, i) in FINE_PRESCRIPTION_INTERRUPTS" :key="i">{{ c }}</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
         <VCol cols="12" md="6">

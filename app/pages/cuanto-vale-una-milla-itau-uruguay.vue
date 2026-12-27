@@ -57,7 +57,7 @@
       <div class="known-grid">
         <div class="known-box known-box--yes">
           <div class="known-tag">Lo que sí se sabe</div>
-          <ul class="known-list">
+          <BulletList class="known-list mb-0">
             <li v-for="r in MILES_EARN" :key="r.card">
               <strong>{{ r.label }}</strong
               >: 1 milla cada US$&nbsp;{{ r.usdPerMile }}
@@ -66,15 +66,15 @@
               Anualidad del crédito: UI {{ ITAU_ANNUAL_FEE_UI }} ≈ $&nbsp;{{ fmtPesos(annualFee) }}
             </li>
             <li>Las millas vencen a los 5 años</li>
-          </ul>
+          </BulletList>
         </div>
         <div class="known-box known-box--no">
           <div class="known-tag">Lo que no se publica</div>
-          <ul class="known-list">
+          <BulletList class="known-list mb-0">
             <li>Cuánto vale una milla en pesos</li>
             <li>Cuántas millas pide cada pasaje, sin entrar al catálogo</li>
             <li>Si esa relación cambia entre un canje y otro</li>
-          </ul>
+          </BulletList>
         </div>
       </div>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
@@ -760,10 +760,7 @@ function fmtDate(iso: string): string {
   margin-bottom: 0.4rem;
 }
 .known-list {
-  margin: 0;
-  padding-left: 1.1rem;
   font-size: var(--cu-font-list);
-  line-height: 1.7;
 }
 
 /* Calculators */

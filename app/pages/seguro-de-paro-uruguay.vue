@@ -226,9 +226,9 @@
           BPS no discute el fondo en la ventanilla. Para pelear la causal pide uno de estos dos
           papeles, y nada más:
         </p>
-        <ul class="mb-3 pl-4">
+        <BulletList class="mb-3">
           <li v-for="(p, i) in CAUSAL_DISPUTE_PROOF" :key="i" class="mb-1">{{ p }}</li>
-        </ul>
+        </BulletList>
         <p class="mb-0 text-medium-emphasis">
           Conseguirlos lleva meses, así que reservá el derecho en plazo mientras tanto: son trámites
           separados.
@@ -346,9 +346,9 @@
         asusta a gente que no está en esa situación.
       </p>
       <VCard variant="flat" class="cu-panel warn-card pa-5">
-        <ul class="mb-0 pl-4">
+        <BulletList class="mb-0">
           <li v-for="(c, i) in TERMINATION_CAUSES" :key="i" class="mb-2">{{ c }}</li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -361,9 +361,9 @@
         tensión real entre lo que dice la norma y lo que dice la restricción de BPS.
       </p>
       <VCard variant="flat" class="cu-panel warn-card pa-5">
-        <ul class="mb-0 pl-4">
+        <BulletList class="mb-0">
           <li v-for="(u, i) in UNIPERSONAL_WHILE_ON_BENEFIT" :key="i" class="mb-2">{{ u }}</li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 

@@ -348,9 +348,9 @@
         <strong>Vigencias de la pizarra del BROU</strong> (nota iv. del PDF, que las abre por moneda
         y no coinciden con la fecha del documento): {{ vigenciasText }}.
       </p>
-      <ul class="text-caption text-medium-emphasis mb-0 pl-4">
+      <BulletList class="text-caption text-medium-emphasis mb-0">
         <li v-for="note in BROU_DEPOSIT_BOARD.notes" :key="note">{{ note }}</li>
-      </ul>
+      </BulletList>
     </VCard>
 
     <template #content>

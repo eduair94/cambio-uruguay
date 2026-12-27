@@ -1,33 +1,5 @@
 import type { LandCondition, LandFacts, LandSeaBand } from "./types";
-import { denied, plain, readNumber } from "./text";
-
-/** True only when the text states it at least once without denying it. Silence stays `null`. */
-function states(text: string, pattern: RegExp): true | null {
-  for (const match of text.matchAll(pattern)) if (!denied(text, match.index ?? 0)) return true;
-  return null;
-}
-
-/** true = stated, false = the advert says it does not have it, null = it does not say. */
-function service(text: string, pattern: RegExp): boolean | null {
-  let refused = false;
-  for (const match of text.matchAll(pattern)) {
-    if (!denied(text, match.index ?? 0)) return true;
-    refused = true;
-  }
-  return refused ? false : null;
-}
-
-/** A single measure the text gives for one thing; two different ones say nothing. */
-function measure(text: string, patterns: readonly RegExp[], min: number, max: number): number | null {
-  const values = new Set<number>();
-  for (const pattern of patterns) for (const match of text.matchAll(pattern)) {
-    const value = readNumber(match[1]!);
-    if (value !== null && value >= min && value <= max) values.add(value);
-  }
-  const all = [...values];
-  if (!all.length) return null;
-  return all.every(value => Math.abs(value - all[0]!) <= 1) ? all[0]! : null;
-}
+import { denied, measure, plain, readNumber, service, states } from "./text";
 
 const N = "(\\d{1,4}(?:[.,]\\d{1,2})?)";
 const METRE = "(?:m|mts?|mtrs?|metros)\\b\\.?";

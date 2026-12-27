@@ -190,11 +190,11 @@
           El calendario que tenemos ya pasó. Mientras el BCU no publique el próximo (sale los
           viernes), la regla de su documento de instrumentos es esta:
         </p>
-        <ul class="plain-list">
+        <BulletList>
           <li v-for="s in LRM_SCHEDULE" :key="s.termRef">
             <strong>{{ LRM_TERM_LABEL[s.termRef] }}:</strong> {{ s.rule }}.
           </li>
-        </ul>
+        </BulletList>
       </template>
     </section>
 
@@ -1064,13 +1064,6 @@ useHead(() => ({
 }
 .best-row td {
   background: rgba(var(--v-theme-primary), 0.08);
-}
-.plain-list {
-  padding-left: 1.25rem;
-  max-width: 68ch;
-}
-.plain-list li {
-  margin-top: 8px;
 }
 .source-links {
   display: inline-flex;

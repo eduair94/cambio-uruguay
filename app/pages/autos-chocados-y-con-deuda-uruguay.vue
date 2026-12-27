@@ -248,7 +248,7 @@
 
     <section class="cu-gap-above">
       <h2 class="cu-section-title mb-3">Cómo se arma esta lista</h2>
-      <ul class="text-body-1 pl-5">
+      <BulletList class="text-body-1">
         <li>
           Todo lo que dice esta página de un auto lo dice su propio aviso, y va con la cita al lado.
           El sitio no revisa autos ni dictamina que uno esté chocado.
@@ -275,7 +275,7 @@
           Lo que falta se lee por orden de utilidad, empezando por los que están baratos sin
           explicación.
         </li>
-      </ul>
+      </BulletList>
     </section>
   </VContainer>
 </template>

@@ -102,7 +102,7 @@
         <VCard variant="elevated" class="mb-5" elevation="2">
           <VCardTitle class="text-subtitle-1 font-weight-bold py-4">Cómo está medido</VCardTitle>
           <VCardText>
-            <ul class="method-list text-body-2">
+            <BulletList class="text-body-2">
               <li>
                 <strong>Sólo mostradores.</strong> La pregunta que contesta la respuesta de arriba
                 es banco contra casa de cambio para el que va con efectivo, así que se compara el
@@ -139,7 +139,7 @@
                 <NuxtLink :to="localePath('/sucursales')">las sucursales</NuxtLink> y
                 <NuxtLink :to="localePath('/mapa')">el mapa</NuxtLink>.
               </li>
-            </ul>
+            </BulletList>
           </VCardText>
         </VCard>
 
@@ -510,14 +510,5 @@ useHead(() => ({
 
 .kinds-table td {
   vertical-align: top;
-}
-
-.method-list {
-  margin-top: 0;
-  padding-left: 1.25rem;
-}
-
-.method-list li + li {
-  margin-top: 10px;
 }
 </style>

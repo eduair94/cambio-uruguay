@@ -103,7 +103,7 @@
 
     <VCard variant="outlined" class="pa-4">
       <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
-      <ul class="related">
+      <BulletList class="related mb-0">
         <li>
           <NuxtLink :to="localePath('/denunciar-trabajo-en-negro-uruguay')">
             Trabajo en negro: dónde se denuncia y qué pasa después
@@ -114,7 +114,7 @@
             Cuánto te tienen que pagar
           </NuxtLink>
         </li>
-      </ul>
+      </BulletList>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Verificado contra el texto de la ley el {{ fmtDate(WORK_ACCIDENT_REVIEWED) }}. Informativo,
         no es asesoramiento legal: si te queda una secuela permanente, consultá a un abogado
@@ -250,9 +250,6 @@ useHead({
   font-style: italic;
 }
 .related {
-  margin: 0;
-  padding-left: 1.1rem;
   font-size: 0.875rem;
-  line-height: 1.9;
 }
 </style>

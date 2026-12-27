@@ -550,9 +550,6 @@ useHead({
   max-width: var(--cu-measure);
   line-height: 1.7;
 }
-.guide-blocks > :deep(ul) {
-  padding-inline-start: 1.1rem;
-}
 
 /* FAQ question: multi-line titles were cramped (Vuetify's default title
    line-height is tight). Give them breathing room top/bottom and per-line. */

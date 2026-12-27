@@ -109,7 +109,7 @@ su guía (docs/app/CONTENEDORES.md).
 
     <section id="como-leer" class="cu-gap-above" aria-labelledby="contenedores-leer">
       <h2 id="contenedores-leer" class="cu-section-title mt-0 mb-3">Cómo leer estos datos</h2>
-      <ul class="cu-list cu-measure">
+      <BulletList>
         <li>
           Son precios <strong>pedidos</strong> en avisos y listas vigentes, no precios de venta
           cerrados. El precio típico es el del medio: la mitad pide menos y la mitad pide más.
@@ -132,7 +132,7 @@ su guía (docs/app/CONTENEDORES.md).
           original.
         </li>
         <li v-if="readAt">Última lectura: {{ readAt }}. {{ LIMIT_NOTE }}</li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />

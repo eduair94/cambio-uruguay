@@ -304,7 +304,7 @@
 
     <section v-if="data" id="metodo" class="cu-gap-above">
       <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
-      <ul class="text-body-1 pl-5">
+      <BulletList class="text-body-1">
         <li>
           Cada aviso se compara sólo contra avisos del mismo modelo, año, versión, motor y caja, con
           kilómetros dentro de {{ formatCarKm(data.policy.kmToleranceMin) }} o
@@ -342,7 +342,7 @@
           Un mismo auto publicado en varias fuentes cuenta una sola vez. Los avisos de Facebook
           Marketplace cuya moneda dedujimos nunca cuentan como oportunidad ni entran a la muestra.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- `:ad="false"`: la página ya lleva su unidad dentro de la grilla (FeedAd, feedAd.test.ts). -->

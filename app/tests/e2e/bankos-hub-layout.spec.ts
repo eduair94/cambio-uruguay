@@ -188,9 +188,9 @@ for (const [width, height] of [
       await expect(board.locator('#descuentos-itau')).toContainText('Descuentos Itaú')
       // Las aclaraciones de la tabla se abren a pedido y ya están en el DOM.
       const notes = board.getByRole('button', { name: 'Cómo leer esta tabla' })
-      await expect(board.locator('.issuer-board__notes')).toBeHidden()
+      await expect(board.locator('.cu-bullets')).toBeHidden()
       await notes.click()
-      await expect(board.locator('.issuer-board__notes')).toContainText('Es cobertura, no ahorro')
+      await expect(board.locator('.cu-bullets')).toContainText('Es cobertura, no ahorro')
 
       // Por rubro: el nombre del rubro lleva a su comparativa.
       const rubros = page.locator('.category-board')

@@ -67,7 +67,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
       <section id="como-leer" class="cu-gap-above">
         <h2 class="cu-section-title mb-3">Cómo leer estos datos</h2>
-        <ul class="text-body-1 pl-5">
+        <BulletList class="text-body-1">
           <li>
             Son precios <strong>publicados</strong>. Preguntá el precio final con el empadronamiento
             y los gastos de gestoría: cada aviso incluye cosas distintas.
@@ -108,7 +108,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
               >calculadora de patente</NuxtLink
             >.
           </li>
-        </ul>
+        </BulletList>
       </section>
     </CarsDirectory>
     <!-- :ad="false": el directorio ya lleva su unidad en la grilla (tests/unit/feedAd.test.ts). -->

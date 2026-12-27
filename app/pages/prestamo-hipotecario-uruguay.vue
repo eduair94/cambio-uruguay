@@ -141,9 +141,9 @@
       </p>
     </VAlert>
     <p class="body text-body-2 mb-2" style="max-width: 68ch">La DGI admite las cuotas de:</p>
-    <ul class="req-list mb-2">
+    <BulletList class="req-list mb-2">
       <li v-for="lender in DEDUCTIBLE_LENDERS" :key="lender">{{ lender }}</li>
-    </ul>
+    </BulletList>
     <p class="note cu-links text-caption text-medium-emphasis mb-6">
       La DGI publicó este tope en pesos para el ejercicio {{ DGI_PUBLISHED_DEDUCTION.year }}:
       {{ money(DGI_PUBLISHED_DEDUCTION.amountUyu) }}. El monto sube cada enero con la BPC, así que
@@ -161,12 +161,12 @@
       haya superado los <strong>USD {{ PLAN_UR_MAX_ORIGINAL_USD.toLocaleString('es-UY') }}</strong>
       a la fecha de otorgamiento y que el crédito haya sido para vivienda propia.
     </p>
-    <ul class="req-list mb-6">
+    <BulletList class="req-list mb-6">
       <li v-for="benefit in PLAN_UR_BENEFITS" :key="benefit.id">
         Créditos {{ benefit.window }}: quedan a <strong>{{ benefit.rate }}</strong
         >.
       </li>
-    </ul>
+    </BulletList>
 
     <!-- Lo que no está acá -->
     <h2 class="cu-block-title section-heading mb-2">Lo que esta página no publica</h2>
@@ -410,12 +410,8 @@ useHead(() => ({
 .sources li {
   margin-bottom: 4px;
 }
-.req-list {
-  padding-left: 1.1rem;
-}
 .req-list li {
   font-size: var(--cu-font-list);
-  margin-bottom: 4px;
 }
 .benchmark {
   border: 1px solid rgba(var(--v-border-color), 0.12);

@@ -43,13 +43,13 @@
             <VRow>
               <VCol cols="12" md="6">
                 <div class="text-subtitle-2 font-weight-bold mb-2">Qué pide</div>
-                <ul class="tight-list mb-0">
+                <BulletList class="mb-0">
                   <li v-for="(r, i) in d.requirements" :key="i">{{ r }}</li>
-                </ul>
+                </BulletList>
               </VCol>
               <VCol cols="12" md="6">
                 <div class="text-subtitle-2 font-weight-bold mb-2">Por dónde</div>
-                <ul class="tight-list mb-0">
+                <BulletList class="mb-0">
                   <li v-for="(c, i) in d.channels" :key="i">
                     <span class="font-weight-medium">{{ c.label }}:</span>{{ ' ' }}
                     <a v-if="c.url" :href="c.url" target="_blank" rel="noopener noreferrer">
@@ -57,7 +57,7 @@
                     </a>
                     <template v-else>{{ c.value }}</template>
                   </li>
-                </ul>
+                </BulletList>
               </VCol>
             </VRow>
 
@@ -144,9 +144,9 @@
         mostrar que trabajabas bajo las órdenes de alguien, en qué horario y por cuánto.
       </p>
       <VCard variant="flat" class="cu-panel pa-5">
-        <ul class="mb-0 pl-4">
+        <BulletList class="mb-0">
           <li v-for="(e, i) in UNDECLARED_EVIDENCE" :key="i" class="mb-2">{{ e }}</li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -298,14 +298,6 @@ useHead(() => ({
 .door-head {
   flex: 1 1 0;
   min-width: 0;
-}
-
-.tight-list {
-  padding-left: 1.1rem;
-  line-height: 1.55;
-}
-.tight-list li {
-  margin-bottom: 0.4rem;
 }
 
 .norm-tag {

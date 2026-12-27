@@ -189,11 +189,11 @@
 
       <section class="mb-8">
         <h2 class="cu-block-title mb-2">Antes de alquilar</h2>
-        <ul class="barrio-guides">
+        <BulletList>
           <li v-for="guide in GUIDES" :key="guide.to">
             <NuxtLink :to="localePath(guide.to)">{{ guide.label }}</NuxtLink>
           </li>
-        </ul>
+        </BulletList>
       </section>
 
       <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
@@ -464,8 +464,5 @@ useHead(() => ({
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-.barrio-guides {
-  padding-left: 1.25rem;
 }
 </style>

@@ -36,12 +36,12 @@
         class="mb-4"
       >
         <p class="text-body-2 text-medium-emphasis mb-3">{{ t('advancedGuide.intro') }}</p>
-        <ul class="advanced-guide">
+        <BulletList class="mb-0">
           <li v-for="key in GUIDE_KEYS" :key="key">
             <strong>{{ t(`advancedGuide.${key}.title`) }}.</strong>
             {{ t(`advancedGuide.${key}.desc`) }}
           </li>
-        </ul>
+        </BulletList>
       </CollapsibleSection>
     </div>
 
@@ -1343,13 +1343,6 @@ defineOgImageComponent('Cambio', {
 </script>
 
 <style scoped>
-.advanced-guide {
-  display: grid;
-  gap: 8px;
-  padding-left: 20px;
-  margin: 0;
-}
-
 .preferential-methodology {
   border-color: rgba(77, 182, 172, 0.35);
   background:
