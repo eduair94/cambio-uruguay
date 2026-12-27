@@ -228,6 +228,11 @@ onBeforeUnmount(() => {
 .interest__more {
   justify-self: start;
 }
+@container (min-width: 440px) {
+  .interest__rank {
+    min-height: 0;
+  }
+}
 /* Con lugar, las cifras de un lado y los días del otro. */
 @container (min-width: 640px) {
   .interest__panel {
