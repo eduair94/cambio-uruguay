@@ -22,6 +22,7 @@ export type FilterDirectory =
   | 'juegos'
   | 'residenciales'
   | 'contenedores'
+  | 'depositos'
   | 'cerrados'
 
 /**

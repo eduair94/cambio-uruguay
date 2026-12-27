@@ -18,6 +18,13 @@ import {
   contenedorParams,
 } from '../../utils/contenedores'
 import {
+  DEPOSITO_PARAMS,
+  DEPOSITO_TRACKED_SORTS,
+  DEPOSITO_TRACKED_VALUES,
+  depositoNormalize,
+  depositoParams,
+} from '../../utils/depositos'
+import {
   cortacespedNormalizeQuery,
   cortacespedQueryParams,
   CORTACESPED_TRACKED_SORTS,
@@ -142,6 +149,16 @@ const DIRECTORIES: Directory[] = [
     sorts: CONTENEDOR_TRACKED_SORTS,
     sortParam: 'orden',
     roundTrip: input => contenedorParams(contenedorNormalize(input)),
+  },
+  {
+    name: 'depositos',
+    free: DEPOSITO_PARAMS.filter(
+      name => !(name in DEPOSITO_TRACKED_VALUES) && !['orden', 'pagina'].includes(name)
+    ),
+    values: DEPOSITO_TRACKED_VALUES,
+    sorts: DEPOSITO_TRACKED_SORTS,
+    sortParam: 'orden',
+    roundTrip: input => depositoParams(depositoNormalize(input)),
   },
   {
     name: 'solar',

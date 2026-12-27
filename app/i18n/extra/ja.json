@@ -1760,6 +1760,8 @@
     "propertySales": "販売中の住宅",
     "casasContenedor": "コンテナハウス",
     "contenedores": "輸送コンテナ",
+    "depositosAlquiler": "貸倉庫",
+    "depositosVenta": "倉庫販売中",
     "realEstateAgencies": "ウルグアイの不動産会社",
     "alquilarSinRecibo": "給与明細なしで賃貸契約を結ぶ",
     "garantiaAlquiler": "レンタル保証",

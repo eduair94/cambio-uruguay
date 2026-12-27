@@ -1760,6 +1760,8 @@
     "propertySales": "Myytävät kodit",
     "casasContenedor": "Konttikodit",
     "contenedores": "Kuljetuskontit",
+    "depositosAlquiler": "Vuokrattavat varastot",
+    "depositosVenta": "Varastot myytävänä",
     "realEstateAgencies": "Kiinteistönvälitystoimistot Uruguayssa",
     "alquilarSinRecibo": "Vuokraaminen ilman palkkakuittia",
     "garantiaAlquiler": "Vuokrausvakuus",
