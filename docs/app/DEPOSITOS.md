@@ -36,16 +36,19 @@ de negocio. Contestan los portales, sin precio por m² ni filtros de altura, cam
 - Lo repetido se une con el mismo precio y la misma superficie, más el barrio, el título o el vendedor en
   común (`sameProperty`); dos superficies o dos barrios de un portal son dos lugares. `others` guarda los
   otros enlaces.
-- «Posibilidad de trifásica» no es un sí, y «no entran camiones» es un no (`claim`).
+- «Posibilidad de trifásica» no es un sí, y «no entran camiones» es un no (`claim`). «Ideal para oficinas» o «lugar para
+  montacargas» no afirman nada, y la altura de un muro o de un portón no es la del galpón.
 - **Casasweb y Mercado Libre no dicen el día.** Lo que trajeron la primera vez queda sin fecha (`since: null`):
-  va al final de «Más recientes» y no cumple «Publicado». Lo que aparece después lleva el día en que apareció.
+  va al final de «Más recientes» y no cumple «Publicado». Lo que aparece después
+  lleva el día en que lo leímos por primera vez, guardado aparte (`depositometas`, `uy-seen`) para que una copia
+  unida durante meses no pase por nueva cuando se va la otra.
 - Una baulera no entra en el precio típico: es otra escala.
 - El resumen exige la muestra de `MIN_SUMMARY_SAMPLE`, también por zona. Al lado del precio de la zona va
   la superficie del medio, porque el metro baja con el tamaño.
 - Sin teléfonos ni nombres de particulares.
-- Una corrida flaca no pisa la anterior; una fuente caída conserva lo suyo hasta que vence,
-  sigue contando en las cifras y sus repetidos no vuelven sueltos (`carried`). Una ficha de Casasweb que no
-  contesta no borra lo que ya se sabía del aviso (`partial`).
+- Una corrida flaca no pisa la anterior; lo que hoy no se leyó sigue a la vista hasta que
+  vence, cuenta en las cifras y sus repetidos no vuelven sueltos (`carried`). Una ficha de Casasweb que no
+  contesta no borra lo que ya se sabía del aviso (`partial`); si la tarjeta trae otro precio, el aviso no se renueva.
 - El IVA de la guía sale del artículo 60 del Decreto 220/998 y de la consulta DGI 6.069 (leídos el
   26/12/2026). La pregunta de Bomberos enlaza al trámite, que no dice qué depósitos lo necesitan.
 

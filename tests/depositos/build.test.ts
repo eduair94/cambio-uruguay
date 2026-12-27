@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildDepositos, publicDescription, summaryOf, zonesOf } from "../../classes/depositos/build";
-import { daysBefore, depositoChanges, depositoRefusal } from "../../classes/depositos/store";
+import { daysBefore, depositoChanges, depositoRefusal, depositoSeen } from "../../classes/depositos/store";
 import type { DepositoReading } from "../../classes/depositos/types";
 
 let id = 0;
@@ -37,8 +37,18 @@ describe("precio y superficie", () => {
     [37_000, "Galpón en venta sobre predio de 37.000 m²", "Oportunidad única.", null],
     [500, "Galpón de 500 m2 en padrón de 500 m2", "", 500],
     [200, "Galpón de 10 x 20 m", "", 200], [800, "Depósito 20x40 mts", "", 800],
+    [5_234, "Predio En Venta De 5.234m2 En Sayago, depósito", "Área Edificada: 802m2", 802],
+    [809, "GALPÓN DE 809M2", "809 m2 de terreno con 569 m2 construidos", 569],
+    [841, "Depósito 841m2", "galpón de 400m2 + anexos livianos sobre 841m2 de terreno", 400],
+    [869, "Local depósito 869m2", "869m2 terreno y 592m edificados", 592],
+    [3_600, "Galpón 3600 m2", "terreno 3600, construida 3200", 3_200],
+    [500, "Galpón de 500 m2", "sobre terreno de 500 m2", 500],
+    [800, "Dos galpones de 400 m2", "", 800], [null, "Galpón con altura de 8 m", "", null], [null, "Depósito 12 mts frente", "", null],
+    [10_590, "5 naves de 10.590 m2 más oficinas", "5 naves de 2.000 m2 edificados aprox. cada una de ellas, confirmando 10.590 m2 totales construidos.", 10_590],
+    [1_360, "Galpón en venta de 1360m2", "Padrón de 1.360 m² de superficie total. Superficie construida actual: 1.360 m² (galpón)", 1_360],
     [466, "Padrón único, vivienda u oficinas + depósito", "dos niveles en 498 m2. Al frente, 122 m2 construidos.", 466],
-    [140, "Galpones a pasos de Ruta 39", "Estos 2 galpones cuenta cada uno con 70m2 techados y 40m2 de explanada", 140],
+    [240, "Galpones a pasos de Ruta 39", "Estos 2 galpones cuenta cada uno con 120m2 techados y 40m2 de explanada", 240],
+    [4_400, "Alquiler depósito logístico", "4.685 m2 y 5.950 m2, sumando entre ambas 10.600 m2 totales construidos.", 4_400],
     [1_000, "Galpón en venta", "Nave de 1.000 m2 con 80 m2 construidos de oficinas", 1_000],
   ])("el portal dice %s y el aviso «%s»", (portal, title, description, m2) =>
     expect(one({ op: "venta", amount: 900_000, builtM2: portal, m2: portal, title, description }).m2).toBe(m2));
@@ -74,8 +84,11 @@ describe("dos lugares no son uno", () => {
     expect(twice({ builtM2: null, m2: null, place: "Unión" }, { builtM2: null, m2: null, place: "Cerro" })).toBe(2);
     expect(twice({ builtM2: null, m2: null }, { builtM2: null, m2: null })).toBe(1);
   });
+  it("un título que no dice nada no une dos barrios", () => {
+    expect(twice({ place: "Cerro" }, { place: "Carrasco Norte", id: "casasweb:A2:alquiler", source: "casasweb" })).toBe(2);
+  });
   it("entre portales el barrio cambia de nombre y el título manda", () => {
-    expect(twice({ place: "Bella Italia" }, { place: "Unión", id: "casasweb:A1:alquiler", source: "casasweb" })).toBe(1);
+    expect(twice({ place: "Bella Italia", title: "Galpón con muelle sobre Rafael" }, { place: "Unión", id: "casasweb:A1:alquiler", source: "casasweb", title: "Galpón muelle Rafael" })).toBe(1);
   });
 });
 
@@ -86,7 +99,7 @@ describe("el nombre del barrio", () => {
   });
 });
 
-describe("un portal que hoy no contestó", () => {
+describe("lo que hoy no se leyó", () => {
   it("sus avisos siguen contando y su copia no vuelve suelta", () => {
     const shown = one({ id: "infocasas:7:alquiler", title: "Alquiler galpón Aguada con entrada de camiones" });
     const twin = reading({ id: "casasweb:A7:alquiler", source: "casasweb", title: "Galpón Aguada entrada camiones" });
@@ -142,14 +155,18 @@ describe("lo que cambia una corrida", () => {
     expect(depositoChanges(stored, [], [row.listingId], "2026-12-26").gone).toEqual([row.listingId]);
     expect(depositoChanges(stored, [], [], "2027-01-20").gone).toEqual([row.listingId]);
   });
-  it("de una ficha que no contestó sólo se mueve el día", () => {
-    expect(depositoChanges(stored, [{ ...row, description: "", trucks: null, price: 1 }], [], "2026-12-26", [row.listingId])).toMatchObject({ changed: [], same: [row.listingId] });
+  it("de una ficha que no contestó sólo se mueve el día, y con otro precio ni eso", () => {
+    const thin = (price: number | null) => depositoChanges(stored, [{ ...row, description: "", trucks: null, price }], [], "2026-12-26", [row.listingId]);
+    expect(thin(row.price)).toMatchObject({ changed: [], same: [row.listingId], gone: [] });
+    expect(thin(1_500)).toMatchObject({ changed: [], same: [], gone: [] });
   });
-  it("sin fecha del portal, el día sólo vale si ya leíamos ese portal", () => {
-    const day = (source: string, publishedAt: string | null = null) => depositoChanges(stored, [{ ...row, listingId: `${source}:1:alquiler`, publishedAt }], [], "2026-12-26").changed[0]!.since;
-    expect(day("casasweb")).toBeNull();
-    expect(day("infocasas")).toBe("2026-12-26");
-    expect(day("casasweb", "2026-12-01")).toBe("2026-12-01");
+  it("sin fecha del portal vale el primer día que se leyó, si el portal ya se había leído entero", () => {
+    const [a1, a2] = [{ id: "casasweb:1:alquiler", source: "casasweb" as const }, { id: "casasweb:2:alquiler", source: "casasweb" as const }];
+    const cut = depositoSeen({ baseline: [], ids: [] }, [], [], "2026-12-25"), whole = depositoSeen(cut, [a1], ["casasweb"], "2026-12-26"), later = depositoSeen(whole, [a1, a2], ["casasweb"], "2027-02-20");
+    const since = (id: string, publishedAt: string | null = null) => depositoChanges([], [{ ...row, listingId: id, publishedAt }], [], "2027-02-21", [], later).changed[0]!.since;
+    expect(since(a1.id)).toBeNull();
+    expect(since(a2.id)).toBe("2027-02-20");
+    expect(since(a1.id, "2026-12-01")).toBe("2026-12-01");
   });
   it("una corrida flaca no pisa el directorio", () => {
     const many = Array.from({ length: 10 }, (_, at) => ({ ...stored[0]!, listingId: String(at) }));

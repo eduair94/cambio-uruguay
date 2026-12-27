@@ -6,6 +6,7 @@ import type { DepositoMeta, DepositoRow, DepositoSource } from "./types";
 export const DEPOSITO_LISTINGS = "depositolistings";
 export const DEPOSITO_METAS = "depositometas";
 export const DEPOSITO_META_KEY = "uy";
+const SEEN_KEY = "uy-seen";
 
 /** Days a property stays after the last run that saw it: 3 survives one failed or late daily run. */
 export const DEPOSITO_FRESH_DAYS = 3;
@@ -15,7 +16,7 @@ const KEEP_DAYS = 15;
 const BATCH = 300;
 
 export type StoredDeposito = DepositoRow & { hash: string };
-type Known = Pick<StoredDeposito, "listingId" | "hash" | "firstSeen" | "lastSeen" | "since">;
+type Known = Pick<StoredDeposito, "listingId" | "hash" | "firstSeen" | "lastSeen" | "price" | "currency">;
 
 export const daysBefore = (today: string, days: number): string => new Date(Date.parse(`${today}T12:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
 
@@ -31,16 +32,33 @@ export interface DepositoChanges {
   gone: string[];
 }
 
+/**
+ * The day each advert was first read, for the portals that do not date theirs. Kept apart from the rows:
+ * a copy folded for months is not new the day its twin leaves. `null` = it was there before we read its
+ * portal to the end for the first time, so nobody knows.
+ */
+export interface DepositoSeen { baseline: DepositoSource[]; ids: Array<[id: string, first: string | null, last: string]> }
+const SEEN_DAYS = 180;
+
+export function depositoSeen(before: DepositoSeen, read: ReadonlyArray<Pick<DepositoRow, "source"> & { id: string }>, complete: readonly DepositoSource[], today: string): DepositoSeen {
+  const oldest = daysBefore(today, SEEN_DAYS);
+  const ids = new Map(before.ids.filter(([, , last]) => last >= oldest).map((entry) => [entry[0], entry]));
+  for (const { id, source } of read) ids.set(id, [id, ids.has(id) ? ids.get(id)![1] : before.baseline.includes(source) ? today : null, today]);
+  return { baseline: [...new Set([...before.baseline, ...complete])], ids: [...ids.values()] };
+}
+
 /** What a run changes of what is stored. Pure: a dry run decides what a real one would. */
-export function depositoChanges(stored: readonly Known[], rows: readonly DepositoRow[], unpublished: readonly string[], today: string, partial: readonly string[] = []): DepositoChanges {
+export function depositoChanges(stored: readonly Known[], rows: readonly DepositoRow[], unpublished: readonly string[], today: string, partial: readonly string[] = [], seen: DepositoSeen = { baseline: [], ids: [] }): DepositoChanges {
   const before = new Map(stored.map((row) => [row.listingId, row])), thin = new Set(partial);
-  // The first day we read a portal everything is new to us, and that says nothing of when it came out.
-  const portalOf = (id: string) => id.split(":")[0]!, portals = new Set(stored.map((row) => portalOf(row.listingId)));
+  const first = new Map(seen.ids.map(([id, day]) => [id, day]));
   const out: DepositoChanges = { changed: [], same: [], gone: [] };
   for (const row of rows) {
     const known = before.get(row.listingId), hash = hashOf(row);
-    if (known && (known.hash === hash || thin.has(row.listingId))) out.same.push(row.listingId);
-    else out.changed.push({ ...row, since: row.publishedAt ?? (known ? known.since : portals.has(portalOf(row.listingId)) ? row.firstSeen : null), firstSeen: known?.firstSeen ?? row.firstSeen, hash });
+    // Only its card was read: with the price we have it is still there; with another, what is stored is
+    // old and the card is not enough to replace it, so its day does not move.
+    if (known && thin.has(row.listingId)) { if (known.price === row.price && known.currency === row.currency) out.same.push(row.listingId); }
+    else if (known?.hash === hash) out.same.push(row.listingId);
+    else out.changed.push({ ...row, since: row.publishedAt ?? first.get(row.listingId) ?? null, firstSeen: known?.firstSeen ?? row.firstSeen, hash });
     before.delete(row.listingId);
   }
   const folded = new Set(unpublished), oldest = daysBefore(today, KEEP_DAYS);
@@ -58,16 +76,20 @@ export function depositoRefusal(published: number, stored: readonly Known[], tod
 const collection = (name: string) => appConnection().collection(name);
 
 export async function loadStoredDepositos(): Promise<Known[]> {
-  return collection(DEPOSITO_LISTINGS).find({}, { projection: { _id: 0, listingId: 1, hash: 1, firstSeen: 1, lastSeen: 1, since: 1 }, maxTimeMS: 30_000 }).toArray() as unknown as Promise<Known[]>;
+  return collection(DEPOSITO_LISTINGS).find({}, { projection: { _id: 0, listingId: 1, hash: 1, firstSeen: 1, lastSeen: 1, price: 1, currency: 1 }, maxTimeMS: 30_000 }).toArray() as unknown as Promise<Known[]>;
 }
 
-/** What is on show of these portals, whole. */
-export async function loadShownOf(sources: readonly DepositoSource[], today: string): Promise<DepositoRow[]> {
-  if (!sources.length) return [];
-  return collection(DEPOSITO_LISTINGS).find({ source: { $in: [...sources] }, lastSeen: { $gte: daysBefore(today, DEPOSITO_FRESH_DAYS) } }, { projection: { _id: 0, hash: 0 }, maxTimeMS: 30_000 }).toArray() as unknown as Promise<DepositoRow[]>;
+/** What the pages are showing. */
+export async function loadShownDepositos(today: string): Promise<DepositoRow[]> {
+  return collection(DEPOSITO_LISTINGS).find({ lastSeen: { $gte: daysBefore(today, DEPOSITO_FRESH_DAYS) } }, { projection: { _id: 0, hash: 0 }, maxTimeMS: 30_000 }).toArray() as unknown as Promise<DepositoRow[]>;
 }
 
-export async function saveDepositos({ changed, same, gone }: DepositoChanges, meta: DepositoMeta, today: string): Promise<void> {
+export async function loadDepositoSeen(): Promise<DepositoSeen> {
+  const found = await collection(DEPOSITO_METAS).findOne({ key: SEEN_KEY }, { maxTimeMS: 30_000 });
+  return found ? { baseline: found.baseline, ids: found.ids } : { baseline: [], ids: [] };
+}
+
+export async function saveDepositos({ changed, same, gone }: DepositoChanges, meta: DepositoMeta, seen: DepositoSeen, today: string): Promise<void> {
   const listings = collection(DEPOSITO_LISTINGS), metas = collection(DEPOSITO_METAS);
   await listings.createIndex({ listingId: 1 }, { unique: true });
   await listings.createIndex({ lastSeen: 1 });
@@ -77,5 +99,6 @@ export async function saveDepositos({ changed, same, gone }: DepositoChanges, me
   }
   if (same.length) await listings.updateMany({ listingId: { $in: same } }, { $set: { lastSeen: today } });
   if (gone.length) await listings.deleteMany({ listingId: { $in: gone } });
+  await metas.replaceOne({ key: SEEN_KEY }, { key: SEEN_KEY, ...seen }, { upsert: true });
   await metas.replaceOne({ key: DEPOSITO_META_KEY }, { key: DEPOSITO_META_KEY, ...meta }, { upsert: true });
 }

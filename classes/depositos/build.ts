@@ -26,18 +26,24 @@ const isFiller = (amount: number): boolean => amount <= 1 || /^(\d)\1{3,}$/.test
 const M2 = "(?:m2|mts2?|mt2|metros(?: cuadrados)?|m\\b)";
 const LAND = "(?:terreno|predio|padron|lote|parque|total de)";
 const near = (a: number, b: number): boolean => Math.abs(a - b) <= Math.max(a, b) * 0.05;
-const figuresOf = (text: string, patterns: readonly RegExp[]): number[] =>
-  patterns.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => readNumber(match[1]!)).filter((value): value is number => value !== null && value >= 8));
+const figuresOf = (text: string, patterns: readonly RegExp[], min = 8): number[] =>
+  patterns.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => readNumber(match[1]!)).filter((value): value is number => value !== null && value >= min));
 
+/** "Construida 3200", "1.800 techados": the unit is often left out, and a year is not a surface. */
+const FIGURE = `(?!(?:19|20)\\d\\d\\b(?!\\s*${M2}))(\\d(?:[\\d.,]*\\d)?)(?:\\s*${M2})?`;
+const PLOT = LAND.replace("|total de", "");
 /** Surfaces the advert gives to the plot: "predio de 31.168 m2", "área total del padrón: 2.500 m²", "1.730 m2 de terreno". */
-const plotFigures = (text: string): number[] => figuresOf(text, [
-  new RegExp(`\\b${LAND}(?: unico| total)?\\s*(?:de |: ?|con )?(?:unos |aprox\\.? )?(\\d[\\d.,]*)\\s*${M2}`, "g"),
-  new RegExp(`(\\d[\\d.,]*)\\s*${M2}(?: cuadrados)?\\s*(?:de )?(?:${LAND}|tierra|terr)\\b`, "g"),
-]);
+const plotFigures = (text: string): number[] => [...figuresOf(text, [
+  new RegExp(`\\b${PLOT}(?: unico| total| en venta)?\\s*(?:de |: ?|con )?(?:unos |aprox\\.? )?${FIGURE}`, "g"),
+  new RegExp(`${FIGURE}(?: cuadrados)?\\s*(?:de )?(?:${PLOT}|tierra|terr)\\b`, "g"),
+]), ...figuresOf(text, [/(\d[\d.,]*)\s*(?:hectareas?|has?)\b/g], 0.1).map((hectares) => hectares * 10_000)];
+/** "2.000 m2 edificados aprox. cada una", "cada uno con 70 m2 techados". */
+const EACH = /(?:aprox\.|[.,](?=\d)|[^.,;\n]){0,50}\bcada un[oa]?\b(?:[.,](?=\d)|[^.,;\n]){0,40}/g;
 /** The one surface the text gives to what is built; `null` when it gives none or several. */
-const builtFigure = (whole: string): number | null => measure(whole.replace(/\bcada un[oa]?\b[^.\n]{0,40}/g, " "), [
-  new RegExp(`(\\d[\\d.,]*)\\s*${M2}(?: cuadrados)?\\s*(?:de )?(?:construid|edificad|cubiert|techad)`, "g"),
-  new RegExp(`\\b(?:superficie|area|metraje|metros|total|construidos?)\\s*(?:total )?(?:construid[oa]s?|edificad[oa]s?|cubiert[oa]s?|techad[oa]s?|en total)\\s*(?:de |: ?|en total |aprox\\.? )?(\\d[\\d.,]*)\\s*${M2}`, "g"),
+const builtFigure = (whole: string): number | null => measure(whole.replace(EACH, " "), [
+  new RegExp(`${FIGURE}(?: cuadrados)?(?: totales)?\\s*(?:de )?(?:construid|edificad|cubiert|techad)`, "g"),
+  new RegExp(`\\b(?:construid|edificad)[oa]s?:? ?${FIGURE}`, "g"),
+  new RegExp(`\\b(?:superficie|area|metraje|metros|total|construidos?)\\s*(?:total )?(?:construid[oa]s?|edificad[oa]s?|cubiert[oa]s?|techad[oa]s?|en total)(?: actual| total)?\\s*(?:de |: ?|en total |aprox\\.? )?(\\d[\\d.,]*)\\s*${M2}`, "g"),
 ], 8, 200_000);
 
 /** The building's surface the title gives; `null` when it gives none, or several and none is marked. */
@@ -50,10 +56,12 @@ function titleSurface(title: string, portal: number | null, land: number | null)
     // "10 x 20 m", "20x40 mts": the sides of the building.
     if (/\d\s*(?:m|mts?)?\s*[x×]\s*$/.test(text.slice(Math.max(0, at - 8), at)) || /^\s*[x×]\s*\d/.test(text.slice(at + match[0].length))) continue;
     const before = text.slice(Math.max(0, at - 22), at), after = text.slice(at + match[0].length, at + match[0].length + 22);
+    // "Dos galpones de 400 m2" over a portal that says 800.
+    if (portal !== null && portal > value && /\b(?:dos|tres|cuatro|\d) (?:galpones|naves|depositos|locales)\s*(?:de )?$/.test(before)) return portal;
     if (/^\s*(?:de )?(?:constru|edific|cubiert|techad)/.test(after)) return value;
     if (new RegExp(`\\b${LAND}\\s*(?:de|:)?\\s*$`).test(before) || new RegExp(`^\\s*(?:de )?${LAND}`).test(after)) continue;
     // "10 m de altura", "20 mts de frente", "a 500 metros de la ruta", "2 de 400 m2 cada uno".
-    if (/^\s*(?:de (?:altura|frente|fondo|alto|largo|ancho|la|ruta)\b|alto|lineales|del\b|cada un|c\/u)/.test(after) || /\b(?:a|altura|frente)\s*$/.test(before)) continue;
+    if (/^\s*(?:de (?:la|ruta)\b|(?:de )?(?:altura|frente|fondo|alto|largo|ancho)\b|lineales|del\b|cada un|c\/u)/.test(after) || /\b(?:a|(?:altura|frente)(?: libre| maxima)?(?: de)?)\s*$/.test(before)) continue;
     if (!all.includes(value)) all.push(value);
   }
   if (all.length === 1) {
@@ -85,10 +93,13 @@ export function depositoFigures(reading: DepositoReading, kind: DepositoKind, us
   // Portals often carry the plot in the building's field, and only the advert's words tell them apart.
   const text = plain(`${reading.title}\n${reading.description}`), built = builtFigure(text), plots = plotFigures(text);
   const isPlot = (value: number) => plots.some((plot) => near(plot, value)) && !(built !== null && near(built, value));
-  const usable = [reading.builtM2, reading.m2].filter((value): value is number => value !== null && !isPlot(value));
-  const portal = usable[0] ?? null, inTitle = titleSurface(reading.title, portal, reading.landM2);
-  // Under half of what the portal says, it is one part of the place: the house in front, one of the sheds.
-  let m2 = inTitle ?? (built !== null && (portal === null || built > portal * 0.5) ? built : portal) ?? textSurface(reading.description);
+  const usable = [reading.builtM2, reading.m2].filter((value): value is number => value !== null && value >= 1 && !isPlot(value));
+  const portal = usable[0] ?? null, titled = titleSurface(reading.title, portal, reading.landM2), inTitle = titled !== null && isPlot(titled) ? null : titled;
+  // Under half of what the portal says, it is one part of the place (the house in front, one of the sheds);
+  // over twice, the whole complex.
+  let m2 = inTitle ?? (built !== null && (portal === null || (built > portal * 0.5 && built < portal * 2) || portal < 8) ? built : portal) ?? textSurface(reading.description);
+  // One floor over the whole plot: the title gives the figure to the building and nothing contradicts it.
+  if (m2 === null && titled !== null && /\b(?:galpon|deposito|nave|local)(?: \w+)? de \d/.test(plain(reading.title))) m2 = titled;
   if (m2 !== null && (m2 < 1 || m2 > 200_000)) m2 = null;
   const usd = (amount: number) => (reading.currency === "USD" ? amount : amount / usdUyu);
   const none: DepositoFigures = { price: null, priceUsd: null, perM2: false, m2, usdM2: null };
@@ -146,7 +157,7 @@ const DETAIL: Readonly<Record<DepositoSource, number>> = { infocasas: 0, casaswe
 /**
  * The same place announced twice: same operation, department and price, and then the same surface with
  * the barrio, the seller or the title in common. Two surfaces, or two barrios in one portal, are two
- * places (portals draw barrios differently, so between two of them a barrio proves nothing). Without a
+ * places (portals draw barrios differently, so between two of them it takes a title that says something of its own). Without a
  * surface it takes the same title and the same barrio. Units of one complex at one price and size count
  * as one offer.
  */
@@ -156,7 +167,9 @@ function sameProperty(a: Candidate, b: Candidate): boolean {
   if (a.row.m2 === null || b.row.m2 === null) return a.row.m2 === b.row.m2 && samePlace && sameTitle;
   if (Math.abs(a.row.m2 - b.row.m2) > Math.max(a.row.m2, b.row.m2) * 0.01) return false;
   if (left && right && !samePlace && a.row.source === b.row.source) return false;
-  return samePlace || sameTitle || (a.sellerKey !== "" && a.sellerKey === b.sellerKey) || alike(a.row.title, b.row.title);
+  const distinct = alike(a.row.title, b.row.title);
+  if (left && right && !samePlace) return distinct;
+  return samePlace || sameTitle || (a.sellerKey !== "" && a.sellerKey === b.sellerKey) || distinct;
 }
 
 function fold(candidates: readonly Candidate[]): { rows: DepositoRow[]; folded: string[] } {
@@ -180,7 +193,7 @@ function fold(candidates: readonly Candidate[]): { rows: DepositoRow[]; folded: 
 export interface DepositosBuilt {
   /** Read today: what the run writes. */
   rows: DepositoRow[];
-  /** Those and what is still on show of a portal that did not answer: what the prices are made of. */
+  /** Those and what is still on show though nobody read it today: what the prices are made of. */
   shown: DepositoRow[];
   /** Read today from its card alone: what is stored of them says more. */
   partial: string[];
@@ -190,8 +203,9 @@ export interface DepositosBuilt {
 }
 
 /**
- * `carried`: rows already on show of a portal that failed today. Its twins in the other portals are folded
- * into them as on any other day, instead of coming back as new properties next to them.
+ * `carried`: rows still on show that were not read today, because their portal failed or the advert left.
+ * Their twins in the other portals fold into them as on any other day, instead of coming back as new
+ * properties next to them.
  */
 export function buildDepositos(readings: readonly DepositoReading[], usdUyu: number, carried: readonly DepositoRow[] = []): DepositosBuilt {
   const rejected: string[] = [];

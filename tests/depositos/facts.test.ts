@@ -23,8 +23,17 @@ describe("lo que dice el aviso", () => {
     ["No cuenta con corriente trifásica", "threePhase", false], ["Posibilidad de trifásica", "threePhase", null],
     ["Posibilidad de realizar entrepiso", "mezzanine", null], ["Ex planta del frigorífico Castro", "coldRoom", null],
     ["No tiene habilitación de bomberos", "fire", false], ["Habilitación de bomberos vigente", "fire", true],
-    ["A 8 km de Pando, Ruta 101 y Zona Franca", "park", null], ["Ubicado en Zona Franca", "park", true], ["Ideal para empresas, centros logísticos, depósitos", "park", null], ["Local sobre Ruta 84, prox Zonamerica", "park", null], ["Alquiler en complejo industrial ideal para local comercial", "park", true],
+    ["A 8 km de Pando, Ruta 101 y Zona Franca", "park", null], ["Ubicado en Zona Franca", "park", true], ["Ideal para depósito, estacionamiento de vehículos", "parking", null], ["Se le puede agregar 500m2 oficinas", "office", null],
+    ["Apto para edificio de oficinas", "office", null], ["Ideal logística, con 3 oficinas", "office", true], ["Lugar para instalación de montacargas", "hoist", null],
+    ["Piso ideal para tránsito de montacargas", "hoist", null], ["Ideal para instalación de entrepisos", "mezzanine", null], ["Opción de vigilancia presencial con casa de sereno", "guard", null],
+    ["Camiones no ingresan", "trucks", false], ["Apto para camiones", "trucks", true], ["Trifásica: no", "threePhase", false], ["Baño: no tiene", "bathroom", false],
+    ["No necesita habilitación de bomberos", "fire", null], ["A metros del cuartel de bomberos", "fire", null], ["Frente al Frigorífico Canelones", "coldRoom", null],
+    ["Se puede instalar trifásica", "threePhase", null], ["Baños a estrenar", "brandNew", null], ["Galpón a estrenar", "brandNew", true], ["Ideal para empresas, centros logísticos, depósitos", "park", null], ["Local sobre Ruta 84, prox Zonamerica", "park", null], ["Alquiler en complejo industrial ideal para local comercial", "park", true],
   ] as const)("%s: %s %s", (text, name, value) => expect(facts(text)[name]).toBe(value));
+  it.each([
+    ["Muro perimetral de 2,5 m de altura. Altura bajo viga 12,30 m", 12.3], ["Portón de 3,70 metros de altura", null], ["Entrada para vehículos de 3,50 m de altura", null],
+    ["Racks de 6 metros de altura", null], ["4 m de altura de portón", null], ["Entrada de camiones, 8 m de altura", 8],
+  ] as const)("altura: %s", (text, value) => expect(facts(text).heightM).toBe(value));
   it("los baños que cuenta el portal valen como dichos", () => {
     expect(depositoFacts("Galpón", "", 2).bathroom).toBe(true);
     expect(depositoFacts("Galpón", "", null).bathroom).toBeNull();
@@ -52,8 +61,8 @@ describe("qué es y qué no entra", () => {
   ])("%s es %s", (title, kind) => expect(depositoKind(title)).toBe(kind));
 
   it("vendido, reservado o de otro rubro", () => {
-    for (const title of ["VENDIDO galpón en Aguada", "Galpón en Pando reservado", "Casa en venta con jardín", "Terreno en Ruta 8", "Venta casa con galpón", "Venta de lotes en parque empresarial sobre Ruta Interbalnearia", "Chacra en Venta en Canelones con 10Has, 3 galpones, 1 casa y apto", "Iza - Venta Local Comercial. CON RENTA", "2324/P/2 Venta Terreno La Blanqueada c/construccion"]) expect(depositoRejected(title), title).toBe(true);
-    for (const title of ["Terreno con galpón", "Venta de depósito", "Local depósito y apartamento", "VENTA Y ALQUILER LOCAL COMERCIAL GALPON DEPOSITO", "San Martín y Libres, 2950 m2 construídos, terreno 3185 m2", "Alquiler Local 5560m2 edif. 5 has de terreno. San José", "Venta 1200m2 en terreno de 4339m2 en Bella Vista", "Alquiler - Local Industrial- Chacra 5has con Galpon 600mt2"]) expect(depositoRejected(title), title).toBe(false);
+    for (const title of ["VENDIDO galpón en Aguada", "Galpón en Pando reservado", "Casa en venta con jardín", "Terreno en Ruta 8", "Venta casa con galpón", "Terreno industrial en Ruta 5", "Terreno en parque industrial", "Venta de lotes en parque empresarial sobre Ruta Interbalnearia", "Chacra en Venta en Canelones con 10Has, 3 galpones, 1 casa y apto", "Iza - Venta Local Comercial. CON RENTA", "2324/P/2 Venta Terreno La Blanqueada c/construccion"]) expect(depositoRejected(title), title).toBe(true);
+    for (const title of ["Terreno con galpón", "Venta o Alquiler Con 3 Apartamentos Galpón de 10 mts de Altura", "Venta de depósito", "Local depósito y apartamento", "VENTA Y ALQUILER LOCAL COMERCIAL GALPON DEPOSITO", "San Martín y Libres, 2950 m2 construídos, terreno 3185 m2", "Alquiler Local 5560m2 edif. 5 has de terreno. San José", "Venta 1200m2 en terreno de 4339m2 en Bella Vista", "Alquiler - Local Industrial- Chacra 5has con Galpon 600mt2"]) expect(depositoRejected(title), title).toBe(false);
   });
 
   it("el IVA del precio, no el de la comisión", () => {

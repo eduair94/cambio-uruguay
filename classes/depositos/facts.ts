@@ -26,18 +26,30 @@ const PATTERNS: Readonly<Record<Exclude<keyof DepositoFacts, "heightM">, RegExp>
 
 /** "No entran camiones", "sin entrada para camiones", "no cuenta con corriente trifásica"; not "sin columnas con entrada para camiones". */
 const DENIED = /\b(?:sin|no|ni|tampoco|nunca|falta(?:n|ria)?|carece)(?:\s+(?:el|la|los|las|un|una|es|son|esta|hay|se|tiene|posee|cuenta|dispone|incluye|admite|permite|acepta|entran?|ingresan?|pasan?|apt[oa]s?|con|de|para|por|a|en|entrada|acceso|ingreso|corriente|energia|instalacion|habilitacion|servicios?|red|tod[oa]s?|cualquier|grandes))*\s*$/;
-/** "Posibilidad de trifásica", "ex planta del frigorífico": neither a yes nor a no. */
-const UNSURE = /\b(?:posibilidad(?:es)?|posible|opcion|futur[ao]s?|eventual|proyecto)\b(?:\s+[a-z]+){0,4}\s*$|\bex(?:\s+[a-z]+){0,3}\s*$/;
+/** "Trifásica: no", "camiones no ingresan". */
+const DENIED_AFTER = /^[ \t]*[:\-]?[ \t]*no\b(?! (?:solo|molest))/;
+/** "Posibilidad de trifásica", "ex planta del frigorífico", "no necesita bomberos": neither a yes nor a no. */
+const UNSURE = /\b(?:posibilidad(?:es)?|posible|opcion|futur[ao]s?|eventual|proyecto)\b(?:\s+[a-z]+){0,7}\s*$|\bno (?:necesita|requiere|precisa)\b[^.\n]{0,40}$|\bex(?:\s+[a-z]+){0,3}\s*$/;
 /** "A 8 km de Pando, Ruta 101 y Zona Franca", "ideal para centro logístico": it is not in one. */
 const NEARBY = /\b(?:a \d[\d.,]* ?(?:km|kms|kilometros|m|mts|metros|min|minutos|cuadras) de|cerca(?:n[oa])? (?:del?|al?)|proxim[oa] al?|metros de|pasos de|frente al?|prox|entre|apt[oa]|ideal(?:es)?|potencial\w*|interesante|estrategic[oa]|desarrollar|aprovechamiento)\b[^.\n]{0,60}$/;
+
+/** "Ideal para depósito, estacionamiento", "se le puede agregar oficinas", "lugar para montacargas". */
+const SUGGESTED = /\b(?:apt[oa]s?|ideal(?:es)?|se (?:le |les )?pued[ea]n?|permit[ea]n?|podria|lugar para|espacio para|preparad[oa]s? para|previst[oa]s? para|agregar|construir|(?:para|de) (?:la )?instal\w+)\b([^.\n]{0,70})$/;
+/** After it the advert is back to what there is: "ideal logística, con 3 oficinas". */
+const STATED_AGAIN = /\b(?:con|cuenta|tiene|posee|dispone|incluye|ademas|hay|entradas?|accesos?|(?:\d{1,2}|dos|tres|cuatro|cinco|amplias?|amplios?))\b/;
+/** "Baños a estrenar" is a new bathroom. */
+const NEW_PART = /\b(?:banos?|cocinas?|techos?|pisos?|oficinas?|vestuarios?|instalacion(?:es)?|pintura|porton(?:es)?)(?: (?:nuev[oa]s?|electric[oa]s?))?\s*$/;
 
 /** true = stated, false = the advert denies it, null = silence, a possibility or somebody else's. */
 function claim(text: string, pattern: RegExp, name: string): boolean | null {
   let refused = false;
   for (const match of text.matchAll(pattern)) {
     const clause = text.slice(Math.max(0, match.index - 90), match.index).split(/[;\n]|\.\s/).pop()!;
-    if (DENIED.test(clause)) { refused = true; continue; }
-    if (UNSURE.test(clause) || (name === "park" && NEARBY.test(clause))) continue;
+    const suggested = SUGGESTED.exec(clause);
+    if (UNSURE.test(clause) || (name === "brandNew" && NEW_PART.test(clause))) continue;
+    if (DENIED.test(clause) || DENIED_AFTER.test(text.slice(match.index + match[0].length))) { refused = true; continue; }
+    // "Apto para camiones" does say that lorries get in.
+    if ((name !== "trucks" && suggested && !STATED_AGAIN.test(suggested[1]!)) || (name === "park" && NEARBY.test(clause))) continue;
     return true;
   }
   return refused ? false : null;
@@ -47,7 +59,7 @@ function claim(text: string, pattern: RegExp, name: string): boolean | null {
  * Names of places that contain a feature's word. "Frente al Parque de las Ciencias" is an address and
  * "como para estrenar" describes a used building.
  */
-const NOISE = /\b(?:frente al?|cerca del?|proxim[oa] al?|a (?:minutos|metros|pasos) de|linder[oa] (?:a|con)) (?:la |el |l )?(?:zona franca|zonamerica|parque (?:de las ciencias|industrial|logistico)|polo (?:logistico|industrial))\b|\b(?:como|mejor que)(?: para)?(?: a)? estrenar\b|\bruta\s+frigorific[oa]\b|\bex frigorifico\b|\bcomision[^.\n]{0,60}/g;
+const NOISE = /\b(?:frente al?|cerca del?|proxim[oa] al?|a (?:minutos|metros|pasos) de|linder[oa] (?:a|con)) (?:la |el |l )?(?:zona franca|zonamerica|parque (?:de las ciencias|industrial|logistico)|polo (?:logistico|industrial))\b|\b(?:como|mejor que)(?: para)?(?: a)? estrenar\b|\bruta\s+frigorific[oa]\b|\bex frigorifico\b|\b(?:frente|junto|metros|pasos|cuadras|lado|cerca|proximo) (?:al?|del?) frigorific[oa]\b|\bcuartel de bomberos\b|\bcomision[^.\n]{0,60}/g;
 
 const N = "(\\d{1,2}(?:[.,]\\d{1,2})?)";
 const METRE = "(?:m|mts?|mtrs?|metros)\\b\\.?(?!\\s*(?:2|cuadrados|de (?:frente|fondo|largo|ancho|la |ruta)))";
@@ -59,8 +71,16 @@ const METRE = "(?:m|mts?|mtrs?|metros)\\b\\.?(?!\\s*(?:2|cuadrados|de (?:frente|
 const ZONING = /\b(?:permit\w*|edificable\w*|normativa|admite|reglamentari[ao]|fos|fot|galibos?|retiros?)\b/;
 const NOT_ZONING = 45;
 
+/** "Muro perimetral de 2,5 m de altura", "portón de 3,70 m", "racks de 6 m": the height of a part. */
+const PART_HEIGHT = /\b(?:muros?|muralla|cercos?|cercad[oa]s?|tejidos?|rejas?|porton(?:es)?|puertas?|cortinas?|entradas?|accesos?|racks?|estanterias?|entre ?pisos?|mezz?anin[ea]?)\b(?:[.,](?=\d)|[^.,;\n]){0,70}/g;
+const HEIGHT_OF_PART = /\d[\d.,]*\s*(?:m|mts?|metros)\s*de (?:altura|alto) (?:de|en|del) (?:la |el |los |las )?(?:muros?|porton(?:es)?|puertas?|cortinas?|entradas?|accesos?|racks?|entre ?pisos?)\b/g;
+
+/** Same length, so that what is around keeps its distance. */
+const blank = (match: string): string => " ".repeat(match.length);
+
 /** Free height. An advert with two ("4 m en el frente, 9 m al fondo") counts by the higher. */
-function height(whole: string): number | null {
+function height(full: string): number | null {
+  const whole = full.replace(HEIGHT_OF_PART, blank).replace(PART_HEIGHT, blank);
   const text = whole.replace(/\balturas?\b/g, (word, at: number) => (ZONING.test(whole.slice(Math.max(0, at - NOT_ZONING), at + NOT_ZONING)) ? "norma" : word));
   const one = measure(text, [
     new RegExp(`\\baltura\\s*(?:(?:libre|util|interior|maxima|minima|promedio|aprox\\.?|aproximada|total|de|:|es de|es|entre|hasta|unos)\\s*){0,4}${N}\\s*${METRE}`, "g"),
@@ -100,7 +120,7 @@ export function pricePlusVat(title: string, description: string): boolean {
 
 const WAREHOUSE = /\b(?:galpon(?:es)?|deposi?tos?|industri\w*|naves?|logistic[oa]|bauleras?|box(?:es)?|taller(?:es)?|bodegas?|tinglados?)\b/;
 /** What the advert sells first, when it names something else: "Casa con galpón", "Chacra en venta con 3 galpones". */
-const HOME_OR_FARM = /\b(?:casas?|apartamentos?|aptos?|chacras?|campos?)\b/;
+const HOME_OR_FARM = /(?<!\bcon (?:\d )?)\b(?:apartamentos?|aptos?)\b|\b(?:casas?|chacras?|campos?)\b/;
 /** A plot and nothing on it. "1.200 m² en terreno de 4.339" sells the building. */
 const PLOT = /(?<!\b(?:en|con|sobre|m2 de|mts? de|metros de) )\b(?:terrenos?|lotes?)\b/;
 
@@ -108,8 +128,10 @@ const PLOT = /(?<!\b(?:en|con|sobre|m2 de|mts? de|metros de) )\b(?:terrenos?|lot
 export function depositoRejected(title: string): boolean {
   const text = plain(title).replace(/[^a-z0-9 ]+/g, " ").trim();
   if (/^(?:vendid|alquilad|reservad|no disponible)/.test(text) || /\b(?:vendid[oa]|alquilad[oa]|reservad[oa])$/.test(text)) return true;
-  const warehouse = text.search(WAREHOUSE), other = text.search(HOME_OR_FARM);
+  // "Terreno industrial", "lote en parque industrial": what may be built there, not a building.
+  const named = PLOT.test(text) ? text.replace(/\b(terrenos?|lotes?)( \w+)? (?:industrial(?:es)?|logistic[oa]s?)\b/g, "$1").replace(/\b(?:parque|polo|zona|uso|centro) (?:industrial|logistic[oa])\b/g, " ") : text;
+  const warehouse = named.search(WAREHOUSE), other = named.search(HOME_OR_FARM);
   // "Local depósito y apartamento" is a warehouse; "Local comercial" alone is a shop.
   if (warehouse === -1) return (PLOT.test(text) && !/\b(?:construid|edif)/.test(text)) || other !== -1 || /\blocal comercial\b/.test(text);
-  return other !== -1 && other < warehouse && !/\blocal\b/.test(text.slice(0, other));
+  return other !== -1 && other < warehouse && !/\blocal\b/.test(named.slice(0, other));
 }
