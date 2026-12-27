@@ -331,6 +331,12 @@ const BROU_NOTIF: DeliverySource = {
   kind: 'operador',
 }
 
+const BROU_MAESTRO: DeliverySource = {
+  label: 'BROU — Baja de las tarjetas Débito Maestro',
+  url: 'https://www.brou.com.uy/es/debito-maestro',
+  kind: 'operador',
+}
+
 const BROU_SMS: DeliverySource = {
   label: 'BROU — Alertas SMS Mastercard',
   url: 'https://www.brou.com.uy/personas/tarjetas/mastercard/alertas-sms-mastercard',
@@ -461,9 +467,9 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
         'El aviso gratuito no hay que contratarlo: al buzón de eBROU llega solo, y el push del celular exige una sola configuración más tener las notificaciones habilitadas en el teléfono.\n' +
         'El push se configura en App eBROU › Información Personal › Configurar dispositivos push. Si creés que BROU no te avisa, mirá ahí antes de pagar el SMS.\n' +
         'Dos cosas quedan afuera y conviene saberlas:\n' +
-        '- Débito Maestro: no tiene el servicio gratuito.\n' +
+        '- Débito Maestro: no tiene el servicio gratuito. BROU anunció que las daba de baja desde el 1/11/2026; si todavía tenés una, pedí la Mastercard Débito desde eBROU.\n' +
         '- Notificación por correo electrónico: no figura publicada en ningún lado (los canales gratis son buzón y push).',
-      sources: [BROU_NOTIF],
+      sources: [BROU_NOTIF, BROU_MAESTRO],
     },
     controls: {
       aviso: {
@@ -1015,8 +1021,8 @@ export const CARD_MYTHS: readonly CardMyth[] = Object.freeze([
       'Lo que agrega el SMS son justamente las compras en las que alguien tuvo que poner tu PIN o tu código de Visa Secure.\n' +
       'Contra el fraude que cuenta la gente acá, el aviso gratis suena.',
     instead:
-      'Antes de contratar el SMS, revisá que el push esté prendido: App eBROU › Información Personal › Configurar dispositivos push, y las notificaciones habilitadas en el teléfono. Si tu débito es Maestro, ahí sí el servicio gratuito no aplica.',
-    sources: [BROU_NOTIF, BROU_SMS],
+      'Antes de contratar el SMS, revisá que el push esté prendido: App eBROU › Información Personal › Configurar dispositivos push, y las notificaciones habilitadas en el teléfono. Si tu débito todavía es Maestro, el servicio gratuito no aplica: BROU las reemplaza por la Mastercard Débito, que se pide desde eBROU.',
+    sources: [BROU_NOTIF, BROU_SMS, BROU_MAESTRO],
   },
   {
     id: 'billetera-rfid',
@@ -1352,7 +1358,7 @@ export const CARD_SECURITY_FAQ: readonly CardSecurityFaq[] = Object.freeze([
       '- Compras presenciales: las que no pidieron PIN.\n' +
       '- Compras de internet: las que se hicieron sin segundo factor.\n' +
       '- Compras rechazadas: todas.\n' +
-      'El débito Maestro queda afuera del servicio gratuito.\n' +
+      'El débito Maestro queda afuera del servicio gratuito; BROU anunció su baja desde el 1/11/2026 y hay que pedir la Mastercard Débito.\n' +
       'El servicio pago de SMS cuesta $ 75 + IVA por 25 mensajes al mes.\n' +
       'Para que el push llegue hay que habilitarlo una vez: App eBROU › Información Personal › Configurar dispositivos push.',
   },

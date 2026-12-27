@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { parse } from '@vue/compiler-sfc'
 import { describe, expect, it } from 'vitest'
 import { faqEntries } from '../../utils/faqEntries'
 
@@ -23,6 +24,9 @@ const QUESTION_LOOP =
 /** La pregunta de un ítem escrita como término de una lista de definiciones. */
 const QUESTION_DT = /<dt[^>]*>\s*\{\{\s*\w+\.(?:q|question|pregunta)\s*\}\}/
 
+/** El modo de texto corrido que FaqSection y FaqBlock tenían hasta ese día. */
+const EXPANDED = /<Faq(?:Section|Block)\s(?:[^>]*[\s:])?expanded[\s=>]/
+
 function vueFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const full = join(dir, entry.name)
@@ -31,11 +35,19 @@ function vueFiles(dir: string): string[] {
   })
 }
 
-const templateOf = (source: string) =>
-  source
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<script\b[\s\S]*?<\/script>/g, '')
-    .replace(/<style\b[\s\S]*?<\/style>/g, '')
+/** El template como lo escribió la página, sin los comentarios (que nombran lo que se prohíbe). */
+function templateOf(source: string): string {
+  const template = parse(source).descriptor.template
+  return template ? withoutComments(template.content) : ''
+}
+
+/** Corta en cada comentario y sigue después de su cierre. */
+function withoutComments(template: string): string {
+  return template
+    .split('<!--')
+    .map((part, i) => (i === 0 ? part : part.slice(part.indexOf('-->') + 3)))
+    .join('')
+}
 
 const TEMPLATES = ['components', 'pages', 'layouts']
   .flatMap(dir => vueFiles(join(APP, dir)))
@@ -55,9 +67,7 @@ describe('las preguntas frecuentes van en el acordeón', () => {
   })
 
   it('nadie vuelve a pedir el modo de texto corrido', () => {
-    const asking = TEMPLATES.filter(({ template }) =>
-      /<Faq(?:Section|Block)\b[^>]*\bexpanded\b/.test(template)
-    )
+    const asking = TEMPLATES.filter(({ template }) => EXPANDED.test(template))
     expect(asking.map(({ file }) => file)).toEqual([])
     for (const name of ['FaqSection', 'FaqBlock']) {
       const source = readFileSync(join(APP, 'components/Faq', `${name}.vue`), 'utf8')
@@ -74,6 +84,9 @@ describe('las preguntas frecuentes van en el acordeón', () => {
     expect(drawsByHand('<VExpansionPanel v-for="faq in group.items" :key="faq.id">')).toBe(true)
     expect(drawsByHand('<div v-for="group in faqGroups" :key="group.id">')).toBe(false)
     expect(drawsByHand('<FaqPanels :items="faqs" />')).toBe(false)
+    expect(EXPANDED.test('<FaqSection expanded :items="faqs" />')).toBe(true)
+    expect(EXPANDED.test('<FaqBlock :items="faqs" :expanded="true" />')).toBe(true)
+    expect(EXPANDED.test('<FaqSection :items="faqs" />')).toBe(false)
   })
 })
 
@@ -82,13 +95,16 @@ const LINE_MAX = 300
 /** Las que ya eran más largas el 2026-12-27. Sólo baja: una respuesta nueva se corta en renglones. */
 const LONG_ANSWERS = 650
 
-const STRING = String.raw`(?:'(?:[^'\\]|\\.)*'|\`(?:[^\`\\]|\\.)*\`)`
-const ANSWER = new RegExp(String.raw`\b(?:a|answer):\s*(${STRING}(?:\s*\+\s*${STRING})*)`, 'g')
+const STRING = /'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g
+const ANSWER = new RegExp(
+  String.raw`\b(?:a|answer):\s*((?:${STRING.source})(?:\s*\+\s*(?:${STRING.source}))*)`,
+  'g'
+)
 
 /** Cuántas respuestas de un catálogo tienen un renglón más largo que LINE_MAX. */
 function longAnswers(source: string): number {
   return [...source.matchAll(ANSWER)].filter(([, literal]) => {
-    const text = [...literal!.matchAll(new RegExp(STRING, 'g'))].map(([s]) => s.slice(1, -1))
+    const text = [...literal!.matchAll(STRING)].map(([s]) => s.slice(1, -1))
     return text
       .join('')
       .split(String.raw`\n`)

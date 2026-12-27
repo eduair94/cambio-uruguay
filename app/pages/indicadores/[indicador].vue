@@ -334,7 +334,7 @@
             <v-icon start>mdi-frequently-asked-questions</v-icon>
             Preguntas frecuentes sobre la {{ indicator.abbr }}
           </v-card-title>
-          <FaqPanels :items="indicator.faqs" class="pa-2" />
+          <FaqPanels :items="indicator.faqs" />
         </v-card>
       </v-col>
     </v-row>

@@ -417,9 +417,7 @@
     <!-- FAQ -->
     <section id="faq" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">Preguntas frecuentes</h2>
-      <VCard variant="flat" class="panel faq pa-1 pa-sm-2">
-        <FaqPanels :items="faqs" html />
-      </VCard>
+      <FaqPanels :items="faqs" html />
       <VBtn
         :to="localePath('/preguntas-frecuentes-aduana-uruguay')"
         variant="text"
