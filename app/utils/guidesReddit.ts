@@ -5932,7 +5932,7 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'salir-de-deudas-de-tarjeta-uruguay',
-    title: 'Deudas de tarjeta: con el mínimo salís lento',
+    title: 'Deuda de tarjeta: con el mínimo salís lento',
     description:
       'El mínimo cubre los intereses y sólo una parte de la deuda. Bola de nieve ordena por monto y avalancha por tasa, que es la que paga menos en total.',
     tag: 'TARJETA',
