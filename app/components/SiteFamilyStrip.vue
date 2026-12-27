@@ -111,9 +111,18 @@ a.site-family__item:hover {
   }
 }
 
-/* The site you are on: a mark besides the colour. */
+/* The site you are on: a mark besides the colour. A bar of its own: as an inset shadow it left a
+   hairline beside the name when the screen scales by 125 or 150 %. */
 .site-family__item--current {
-  box-shadow: inset 0 -3px 0 rgb(var(--v-theme-primary));
+  position: relative;
+}
+
+.site-family__item--current::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgb(var(--v-theme-primary));
 }
 
 svg {

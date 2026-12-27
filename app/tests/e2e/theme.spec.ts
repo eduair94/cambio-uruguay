@@ -63,9 +63,12 @@ test.describe('theme switcher', () => {
     await hydrateWithConsentGesture(page)
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await expect(page.locator('.v-application')).toHaveClass(/v-theme--dark/)
+    const footer = page.locator('.cu-footer')
+    await expect(footer).toHaveCSS('background-color', 'rgb(10, 14, 26)')
     await page.emulateMedia({ colorScheme: 'light' })
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     await expect(page.locator('.v-application')).toHaveClass(/v-theme--light/)
+    await expect(footer).toHaveCSS('background-color', 'rgb(255, 255, 255)')
     expect(await page.evaluate(() => localStorage.getItem('cu_theme'))).toBe('system')
   })
 
