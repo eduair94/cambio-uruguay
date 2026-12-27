@@ -453,7 +453,7 @@
       <div class="tool-article-grid sueldo-bloque">
         <section>
           <h2 class="cu-block-title">Qué te descuentan del sueldo</h2>
-          <ul>
+          <BulletList>
             <li>
               <strong>Aporte jubilatorio:</strong> {{ pct(PAYROLL_UY.jubilatorioRate) }} del
               nominal, hasta un tope de {{ formatUYU(PAYROLL_UY.jubilatorioTope, 0) }} por mes; por
@@ -475,7 +475,7 @@
                 formatUYU(10 * BPC_REF, 0)
               }}), la base del impuesto sube un {{ pct(PAYROLL_UY.irpfIncrementPct) }}.
             </li>
-          </ul>
+          </BulletList>
           <VTable
             density="comfortable"
             class="sueldo-tabla cu-mobile-cards"

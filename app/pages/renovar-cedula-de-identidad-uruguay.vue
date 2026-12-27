@@ -80,9 +80,9 @@
               <h4 v-if="group.heading" class="text-body-1 font-weight-bold mt-4 mb-2">
                 {{ group.heading }}
               </h4>
-              <ul>
+              <BulletList>
                 <li v-for="line in group.items" :key="line">{{ line }}</li>
-              </ul>
+              </BulletList>
             </template>
             <p v-if="item.note" class="text-body-2 text-medium-emphasis mt-4">{{ item.note }}</p>
             <p class="cu-links text-body-2 mt-4">
@@ -121,9 +121,9 @@
       intro="Las fichas no lo dicen; lo dice la ley, por tramos de edad."
     >
       <FactTable :headers="VALIDITY_HEADERS" :items="VALIDITY_BANDS" />
-      <ul>
+      <BulletList>
         <li v-for="rule in EXPIRED_RULES" :key="rule">{{ rule }}</li>
-      </ul>
+      </BulletList>
     </PageSection>
 
     <PageSection id="oficinas" title="Dónde se hace">
@@ -150,9 +150,9 @@
       title="Si vivís en el exterior"
       intro="Se renueva en el consulado uruguayo que te corresponda. Lo que dicen sus páginas:"
     >
-      <ul>
+      <BulletList>
         <li v-for="fact in ABROAD_FACTS" :key="fact">{{ fact }}</li>
-      </ul>
+      </BulletList>
       <template #note>
         Dos ejemplos de página consular:
         <template v-for="(example, index) in ABROAD_EXAMPLES" :key="example.url">
@@ -166,9 +166,9 @@
       title="Lo que acá no se contesta"
       intro="Porque ninguna fuente oficial lo publica, y completarlo de memoria sería inventarlo."
     >
-      <ul>
+      <BulletList>
         <li v-for="item in ID_CARD_RENEWAL_UNPUBLISHED" :key="item.id">{{ item.text }}</li>
-      </ul>
+      </BulletList>
     </PageSection>
   </ContentPage>
 </template>

@@ -192,7 +192,7 @@
             </div>
           </div>
 
-          <ul class="text-body-2 pl-5 mt-4 mb-0">
+          <BulletList class="text-body-2 mt-4 mb-0">
             <li v-if="estimated && declared" data-testid="patente-declared">
               <strong>Es lo que declaran los avisos:</strong> la mediana de
               {{ declared.adverts }} avisos de {{ estimatedLabel }}, que van de
@@ -219,7 +219,7 @@
               El número exacto, con la matrícula y el padrón, sale de la
               <a :href="PATENTE_CONSULTA_URL" v-bind="NEW_TAB">consulta del SUCIVE</a>.
             </li>
-          </ul>
+          </BulletList>
         </section>
 
         <VAlert v-else-if="miss && miss !== 'sin-valor'" type="warning" variant="outlined">
@@ -245,7 +245,7 @@
 
     <section id="patente-2027" class="cu-gap-above">
       <h2 class="cu-section-title mb-3">Qué se resolvió para 2027</h2>
-      <ul class="text-body-1 pl-5">
+      <BulletList class="text-body-1">
         <li>
           <strong>Vehículos a nafta o gasoil:</strong> «se mantiene el valor de la patente 2026 para
           todas las categorías, sin ajustes». No se actualizó la tabla de aforos ni se aplicó
@@ -275,7 +275,7 @@
           <strong>Lo que todavía no se publicó</strong> (al 25 de diciembre de 2026): el día exacto
           en que vence cada cuota. Los meses siguen siendo los impares.
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mb-0">
         Fuentes:
         <a :href="PATENTE_2027.sourceUrl" target="_blank" rel="noopener noreferrer">{{
@@ -462,7 +462,7 @@
 
     <section class="cu-gap-above">
       <h2 class="cu-block-title mb-2">Fuentes</h2>
-      <ul class="text-body-2 pl-5 mb-0">
+      <BulletList class="text-body-2 mb-0">
         <li v-for="source in SOURCES" :key="source.href">
           <a :href="source.href" v-bind="NEW_TAB">{{ source.label }}</a
           >{{ source.note }}
@@ -471,7 +471,7 @@
           Precios de los modelos: avisos vigentes del
           <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>.
         </li>
-      </ul>
+      </BulletList>
     </section>
   </VContainer>
 </template>

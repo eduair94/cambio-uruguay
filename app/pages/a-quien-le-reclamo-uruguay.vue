@@ -35,9 +35,9 @@
                 <div class="text-caption text-medium-emphasis">{{ b.fullName }}</div>
               </div>
             </div>
-            <ul class="mb-3 pl-4 flex-grow-1">
+            <BulletList class="mb-3 flex-grow-1">
               <li v-for="(c, i) in b.covers" :key="i">{{ c }}</li>
-            </ul>
+            </BulletList>
             <div class="d-flex flex-wrap align-center ga-2">
               <VChip v-if="b.waitAfterProvider" size="x-small" variant="tonal" color="info">
                 Esperá {{ b.waitAfterProvider }}
@@ -111,9 +111,9 @@
         Vale la pena saberlo antes de poner la expectativa ahí. El BCU lo dice expresamente.
       </p>
       <VCard variant="flat" class="cu-panel cannot-card pa-5">
-        <ul class="mb-3 pl-4">
+        <BulletList class="mb-3">
           <li v-for="(c, i) in BCU_CANNOT" :key="i" class="mb-2">{{ c }}</li>
-        </ul>
+        </BulletList>
         <p class="mb-0">
           <strong>{{ BCU_CANNOT_WHERE }}</strong>
         </p>

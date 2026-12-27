@@ -180,7 +180,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
         tachado al lado. Con ese historial propio comparamos el precio de HOY contra los últimos 60
         días de esa misma oferta, nunca contra otra tienda:
       </p>
-      <ul class="method-list mb-3">
+      <BulletList class="method-list mb-3">
         <li>
           <strong>Baja real:</strong> el precio de venta de hoy es al menos 10 % más bajo que el
           mínimo que registramos para esa misma oferta.
@@ -189,7 +189,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           <strong>Tachado por encima del historial:</strong> el precio de lista (tachado) de hoy es
           al menos 10 % más alto que el máximo que registramos para esa misma oferta.
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mb-3">
         Una oferta recién entra a esta comparación cuando lleva al menos 21 días en nuestro
         historial y tiene al menos 10 días con precio dentro de esos 60. Y una salvedad que vale
@@ -757,12 +757,7 @@ useHead(() => ({
 }
 
 .method-list {
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   font-size: var(--cu-font-list);
-  line-height: 1.6;
 }
 
 .empty-note {

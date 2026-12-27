@@ -7,7 +7,8 @@
 // ±10 %», y los coeficientes se miden con todos los modelos juntos. El catálogo son ~1.200 avisos
 // (medido el 2026-11-30), unas pocas decenas de KB con esta proyección, así que se lee entero y se
 // guarda en memoria del proceso 15 minutos: el catálogo se publica una vez por hora y cada pedido
-// del formulario se contesta sin tocar la base. Si la base no responde y hay una copia vencida, se
+// del formulario se contesta sin leer el catálogo (la ruta sólo busca, con tope de 1,5 s, la foto
+// copiada de los avisos de Facebook que muestra). Si la base no responde y hay una copia vencida, se
 // sirve esa: un tasador con datos de hace una hora es mejor que uno caído.
 import {
   MOTO_FRESH_DAYS_FALLBACK,

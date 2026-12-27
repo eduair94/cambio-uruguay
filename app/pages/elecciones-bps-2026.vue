@@ -48,18 +48,18 @@
           <div class="text-caption text-medium-emphasis font-weight-medium mb-1">
             No están en este padrón:
           </div>
-          <ul class="excluded-list">
+          <BulletList class="excluded-list">
             <li v-for="e in v.excluded" :key="e">{{ e }}</li>
-          </ul>
+          </BulletList>
         </VCard>
       </VCol>
     </VRow>
 
     <VAlert type="info" variant="tonal" class="mb-6" density="comfortable">
       <div class="text-subtitle-2 font-weight-bold mb-1">No están obligados a votar</div>
-      <ul class="cu-list text-body-2 mb-0">
+      <BulletList class="text-body-2 mb-0">
         <li v-for="e in EXEMPT" :key="e">{{ e }}</li>
-      </ul>
+      </BulletList>
     </VAlert>
 
     <!-- La multa en pesos -->
@@ -140,9 +140,9 @@
       >
       pide usuario gub.uy.
     </p>
-    <ul class="causes-list mb-6">
+    <BulletList class="causes-list mb-6">
       <li v-for="c in JUSTIFICATION_CAUSES" :key="c">{{ c }}</li>
-    </ul>
+    </BulletList>
 
     <div class="d-flex flex-wrap ga-3 mb-6 cu-actions">
       <VBtn
@@ -370,13 +370,10 @@ useHead(() => ({
 .sources li {
   margin-bottom: 4px;
 }
-.excluded-list,
-.causes-list {
-  padding-left: 1.1rem;
-}
-.excluded-list li,
 .causes-list li {
   font-size: var(--cu-font-list);
-  margin-bottom: 2px;
+}
+.excluded-list li {
+  font-size: var(--cu-font-list);
 }
 </style>

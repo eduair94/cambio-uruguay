@@ -24,6 +24,7 @@ const COLUMNS = [
   'components/computadoras/Filters.vue',
   'components/cortacesped/Filters.vue',
   'components/contenedores/Filters.vue',
+  'components/depositos/Filters.vue',
   'components/solar/EquipmentFilters.vue',
   'components/repuestos/Filters.vue',
   'components/equipar/ProductosFilters.vue',

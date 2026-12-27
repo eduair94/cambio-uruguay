@@ -29,7 +29,7 @@
           porque son contra los que el comprador te va a comparar. El
           <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador</NuxtLink> te da tres números:
         </p>
-        <ul class="text-body-1 pl-5">
+        <BulletList class="text-body-1">
           <li class="mb-1">
             <strong>Para vender rápido:</strong> más barato que tres de cada cuatro avisos iguales.
             Te llaman primero.
@@ -42,7 +42,7 @@
             <strong>Tope realista:</strong> arriba de eso competís con los más caros, y un comprador
             que compara te deja para el final.
           </li>
-        </ul>
+        </BulletList>
         <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
           La mitad del mercado entero pide entre {{ carReportUsd(report.market.price.p25) }} y
           {{ carReportUsd(report.market.price.p75) }}, pero eso no te sirve: lo que importa es la
@@ -193,7 +193,7 @@
 
       <section class="cu-gap-below">
         <h2 class="cu-section-title mb-3">8. Qué tiene que tener tu aviso</h2>
-        <ul class="text-body-1 pl-5">
+        <BulletList class="text-body-1">
           <li class="mb-2">
             <strong>Los kilómetros de verdad.</strong> Un "111.111" o un campo vacío no te hacen más
             atractivo: te sacan de toda comparación.
@@ -227,12 +227,12 @@
             <strong>El precio en dólares.</strong> Todo el mercado de usados pide en dólares; un
             aviso en pesos obliga a hacer la cuenta y queda fuera de las comparaciones.
           </li>
-        </ul>
+        </BulletList>
       </section>
 
       <section class="cu-gap-below">
         <h2 class="cu-section-title mb-3">Lo que todavía no sabemos</h2>
-        <ul class="text-body-1 pl-5">
+        <BulletList class="text-body-1">
           <li class="mb-1">
             <strong>A cuánto se vende de verdad.</strong> Tenemos precios pedidos. El cierre queda
             entre las partes y no se publica.
@@ -247,7 +247,7 @@
           <li class="mb-0">
             <strong>Cuánto paga una automotora por tu auto.</strong> Ninguna lo publica.
           </li>
-        </ul>
+        </BulletList>
       </section>
 
       <section>

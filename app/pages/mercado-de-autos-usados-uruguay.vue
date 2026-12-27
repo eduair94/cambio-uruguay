@@ -359,7 +359,7 @@
 
       <section>
         <h2 class="cu-section-title mb-3">Método y límites</h2>
-        <ul class="text-body-1 pl-5">
+        <BulletList class="text-body-1">
           <li>
             Son <strong>precios pedidos en avisos</strong>, no precios de venta cerrados ni
             tasaciones.
@@ -379,7 +379,7 @@
             desaparecer, y eso lo vamos a publicar cuando la serie lo aguante.
           </li>
           <li>Se recalcula todos los días con la corrida del directorio.</li>
-        </ul>
+        </BulletList>
       </section>
     </template>
   </VContainer>

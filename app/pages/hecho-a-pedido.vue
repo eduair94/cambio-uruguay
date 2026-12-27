@@ -183,9 +183,9 @@
               <VIcon color="success">mdi-check-circle-outline</VIcon>
               <span class="text-subtitle-1 font-weight-bold">Suele salir</span>
             </div>
-            <ul class="tight-list text-body-2">
+            <BulletList class="text-body-2">
               <li v-for="item in YES" :key="item">{{ item }}</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
@@ -194,9 +194,9 @@
               <VIcon color="error">mdi-close-circle-outline</VIcon>
               <span class="text-subtitle-1 font-weight-bold">No va a salir</span>
             </div>
-            <ul class="tight-list text-body-2">
+            <BulletList class="text-body-2">
               <li v-for="item in NO" :key="item">{{ item }}</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -438,12 +438,5 @@ useHead(() => ({
 }
 .alert-title {
   margin-top: 0;
-}
-.tight-list {
-  margin-top: 0;
-  padding-left: 1.15rem;
-}
-.tight-list li + li {
-  margin-top: 8px;
 }
 </style>

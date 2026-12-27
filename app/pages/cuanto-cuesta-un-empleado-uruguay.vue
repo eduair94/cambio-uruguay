@@ -146,7 +146,7 @@
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Los límites de esta cuenta</h2>
-      <ul class="limits">
+      <BulletList>
         <li>
           <strong>Es la cuenta de un sueldo por debajo del tope.</strong> El 7,5 % jubilatorio se
           calcula hasta un tope mensual (Ley 16.713, artículo 14, y Ley 20.130, artículo 28, para
@@ -164,7 +164,7 @@
           <strong>No es asesoramiento.</strong> Son las tasas publicadas y una multiplicación. La
           liquidación de una planilla real tiene partidas, laudos y convenios que acá no están.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
@@ -384,16 +384,6 @@ useHead(() => ({
 
 .total-row td {
   border-top: 2px solid rgba(var(--v-border-color), 0.4);
-}
-
-.limits {
-  max-width: 76ch;
-  padding-left: 1.25rem;
-}
-
-.limits li {
-  margin-top: 0.75rem;
-  line-height: 1.65;
 }
 
 .sources {

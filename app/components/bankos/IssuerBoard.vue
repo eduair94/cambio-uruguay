@@ -78,7 +78,7 @@
       </VTable>
 
       <CollapsibleSection title="Cómo leer esta tabla" icon="mdi-information-outline" class="my-4">
-        <ul class="issuer-board__notes text-body-2">
+        <BulletList class="text-body-2 mb-0">
           <li>
             <strong>Sólo ese emisor:</strong> las marcas que ningún otro emisor del mapa descuenta.
           </li>
@@ -99,7 +99,7 @@
             Las gráficas y las marcas exclusivas de cada emisor están en
             <NuxtLink :to="analysisPath" class="cu-link">¿Qué banco tiene más descuentos?</NuxtLink>
           </li>
-        </ul>
+        </BulletList>
       </CollapsibleSection>
     </template>
 
@@ -297,13 +297,6 @@ function issuerQuotes(issuer: HubIssuer): IssuerQuote[] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px 24px;
   }
-}
-.issuer-board__notes {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-inline-start: 20px;
-  max-width: 75ch;
 }
 /* Un ancho fijo para la cifra: sin él, cada barra arrancaba en un lugar distinto. */
 .issuer-board__count {

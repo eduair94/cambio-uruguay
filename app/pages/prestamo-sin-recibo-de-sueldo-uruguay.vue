@@ -154,13 +154,13 @@
       <p class="text-body-2 mb-1">
         Exigen no tener antecedentes, aunque atiendan a quien no tiene recibo:
       </p>
-      <ul class="checklist text-body-2 mb-3">
+      <BulletList class="text-body-2 mb-3">
         <li v-for="c in CLEARING_CLOSED" :key="c.name">
           <strong>{{ c.name }}</strong
           >: {{ c.quote }}.
           <a :href="c.sourceUrl" target="_blank" rel="noopener noreferrer">Fuente</a>
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mt-3 mb-0">
         Lo que cuestan los antecedentes está en la tabla: ANDA puede pedir una garantía y Volvé
         empieza con un préstamo de $ 1.000. En tasas, {{ clearingRates }} Está también el
@@ -290,9 +290,9 @@
             El corte que separa las filas de la tabla de topes es de 10.000 UI.
           </template>
         </p>
-        <ul class="checklist text-body-2 mb-0">
+        <BulletList class="text-body-2 mb-0">
           <li v-for="c in USURY_EXCLUDED_COSTS" :key="c.id">{{ c.text }}</li>
-        </ul>
+        </BulletList>
         <p class="text-caption text-medium-emphasis mt-2 mb-0">
           Fuente:
           <a
@@ -306,7 +306,7 @@
 
       <VCard variant="flat" class="pa-4 pa-sm-5 door-card">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Si sos jubilado o pensionista</h3>
-        <ul class="checklist text-body-2 mb-0">
+        <BulletList class="text-body-2 mb-0">
           <li>
             <strong>BROU con retención</strong> (BPS u organismo con convenio): cédula vigente, a
             sola firma desde el primer mes de cobro, renovación con el 40 % de las cuotas pagas; el
@@ -363,7 +363,7 @@
             >
             tenés que cobrar en mano al menos el 35 % del nominal después de impuestos y aportes.
           </li>
-        </ul>
+        </BulletList>
         <p class="text-body-2 mt-2 mb-0">
           Todo el detalle —BPS, BROU y cuánto te pueden descontar— está en
           <NuxtLink :to="localePath('/prestamos-para-jubilados-uruguay')"
@@ -376,7 +376,7 @@
     <!-- Antes de firmar -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
       <h2 class="cu-block-title mb-3">Antes de firmar</h2>
-      <ul class="checklist text-body-2 mb-0">
+      <BulletList class="text-body-2 mb-0">
         <li>
           Pedí el <strong>costo total</strong> en pesos para tu monto y plazo, no sólo la cuota:
           <NuxtLink :to="localePath('/guias/entender-tea-tna-y-cft')">TEA, TNA y CFT</NuxtLink>.
@@ -397,14 +397,14 @@
             >calculadora de préstamo</NuxtLink
           >.
         </li>
-      </ul>
+      </BulletList>
     </VCard>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
     <VCard variant="flat" class="pa-4 pa-sm-5 mt-5">
       <h2 class="cu-block-title mb-2">También te puede servir</h2>
-      <ul class="related">
+      <BulletList>
         <li>
           <NuxtLink :to="localePath('/alquilar-sin-recibo-de-sueldo')"
             >Alquilar sin recibo de sueldo</NuxtLink
@@ -433,7 +433,7 @@
             >Cómo saber si tengo deudas</NuxtLink
           >
         </li>
-      </ul>
+      </BulletList>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Citas de las tres puertas verificadas contra la página de cada institución el
         {{ fmtDate(NOPAYSLIP_LOANS_REVIEWED) }}; la tabla del clearing, el
@@ -739,11 +739,5 @@ useHead({
    el selector va dentro de :deep() para alcanzarla, y sigue alcanzando las VTable de la página. */
 :deep(.loan-np__table) {
   font-variant-numeric: tabular-nums;
-}
-.checklist,
-.related {
-  margin-top: 0;
-  padding-left: 1.1rem;
-  line-height: 1.8;
 }
 </style>

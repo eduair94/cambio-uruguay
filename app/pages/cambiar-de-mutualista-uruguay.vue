@@ -183,12 +183,12 @@
           pasaría de unas {{ formatInt(REFUND_REACH_BEFORE) }} personas alcanzadas a unas
           {{ formatInt(REFUND_REACH_AFTER) }}.
         </p>
-        <ul class="mb-0 pl-4">
+        <BulletList class="mb-0">
           <li v-for="t in REFUND_TIMELINE" :key="t.contributionYear">
             <strong>Aportes {{ t.contributionYear }}</strong> (se cobran en {{ t.paidIn }}): régimen
             {{ t.regime }}. {{ t.note }}
           </li>
-        </ul>
+        </BulletList>
       </VAlert>
 
       <VAlert type="info" variant="tonal" density="comfortable">

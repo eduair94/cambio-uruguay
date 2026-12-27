@@ -84,7 +84,7 @@
         </h2>
       </v-card-item>
       <v-card-text class="text-body-2" style="max-width: 75ch">
-        <ul class="pl-4 mb-2">
+        <BulletList class="mb-2">
           <li class="mb-1">
             <strong>Avisos en el teléfono.</strong> La app puede notificarte cuando aparecen
             descuentos nuevos para tus tarjetas. Nuestro mapa es una página web: no te manda nada.
@@ -101,7 +101,7 @@
             <strong>Si tenés un comercio,</strong> ellos tienen el programa para aparecer en la app.
             Nosotros no vendemos nada de eso.
           </li>
-        </ul>
+        </BulletList>
         <p class="mb-0">
           Lo honesto es esto: si querés que te avisen, instalá
           <span translate="no"

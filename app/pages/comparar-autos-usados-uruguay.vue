@@ -247,7 +247,7 @@
         <h2 id="compare-method" class="compare-section__title cu-section-title">
           De dónde sale cada número
         </h2>
-        <ul class="compare-method__list">
+        <BulletList class="mb-4">
           <li>
             <strong>Los precios.</strong> La mediana de lo que piden los avisos vigentes del
             <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>, por modelo,
@@ -277,7 +277,7 @@
             decide: la lista completa está en
             <NuxtLink :to="localePath('/latin-ncap-uruguay')">los ensayos de Latin NCAP</NuxtLink>.
           </li>
-        </ul>
+        </BulletList>
         <p class="compare-method__limits">
           Lo que no podemos decirte: cuánto falla cada modelo (nadie lo publica en Uruguay), a qué
           precio se cierra la venta {{ CAR_INSURANCE_LIMIT }}
@@ -738,13 +738,6 @@ useHead({
 
 .compare-method {
   max-width: 820px;
-}
-.compare-method__list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-left: 20px;
-  margin-bottom: 16px;
 }
 .compare-method__limits {
   font-size: 0.95rem;

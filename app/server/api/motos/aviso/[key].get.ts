@@ -3,6 +3,7 @@ import { MotoCatalogMetaModel } from '../../../models/MotoCatalogMeta'
 import { MotoMarketSnapshotModel } from '../../../models/MotoMarketSnapshot'
 import { findClosedCopy } from '../../../utils/closedCopy'
 import { connectDb } from '../../../utils/db'
+import { withFacebookCovers } from '../../../utils/facebookCovers'
 import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { motoHistory } from '../../../utils/priceHistory'
 import { REMOVED_MOTO } from '../../../../utils/closedRemoved'
@@ -124,7 +125,7 @@ export default defineEventHandler(async (event): Promise<MotoAvisoResponse> => {
     moto: subject,
     model,
     yearBand: model?.years?.find(band => band.year === subject.year) ?? null,
-    similar,
+    similar: await withFacebookCovers(similar, { link: 'permalink', photo: 'picture' }),
     priceHistory,
     facebook,
     generatedAt,

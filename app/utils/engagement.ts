@@ -130,6 +130,7 @@ const SHARE_AUDIENCES: ReadonlyArray<readonly [ShareAudience, readonly string[]]
       '/cortadoras-',
       '/casas-contenedor-',
       '/contenedores-',
+      '/depositos-y-galpones-',
       '/sillas-',
       '/productos-que-te-cambian',
     ],

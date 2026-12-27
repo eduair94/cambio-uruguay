@@ -37,6 +37,13 @@
 .cars-layout__filters:empty {
   display: none;
 }
+/* La barra de Filtros trae 8 px propios arriba, para cuando se pega: al abrir la página ya los pone
+   el margen del encabezado. */
+@media (max-width: 959px) {
+  .cars-layout__results > :deep(.car-toolbar:first-child) {
+    margin-top: -8px;
+  }
+}
 @media (min-width: 960px) {
   .cars-layout {
     /* Un cuarto del ancho, con techo: con 1fr/3fr los filtros crecían con la pantalla (550 px de

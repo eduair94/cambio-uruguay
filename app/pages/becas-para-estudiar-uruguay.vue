@@ -48,7 +48,7 @@
     >
       <FactTable :headers="LIMIT_HEADERS" :items="FUND_LIMIT_ROWS" />
       <StudyGrantsIncomeCheck />
-      <ul>
+      <BulletList>
         <li>
           Se toma el sueldo nominal, con aguinaldo y salario vacacional, menos BPS, FONASA e IRPF.
         </li>
@@ -67,7 +67,7 @@
             >el aporte al Fondo de Solidaridad</NuxtLink
           >, la beca no se otorga.
         </li>
-      </ul>
+      </BulletList>
       <template #note>
         Los pesos son con la BPC de 2026; el tope de 2027 se calcula con la de ese año. La cuenta es
         una guía: resuelve un trabajador social del Fondo.
@@ -120,7 +120,7 @@
     </PageSection>
 
     <PageSection id="se-pueden-juntar" title="Cuáles no se pueden cobrar juntas">
-      <ul>
+      <BulletList>
         <li>
           <strong>El Fondo y otra beca en dinero: no.</strong> El Fondo nombra a Bienestar
           Universitario, UTE, Antel, ANDA, OSE y ANCAP. Si ya tramitaste otra, tenés que elegir una.
@@ -137,7 +137,7 @@
           <strong>Butiá y la asignación familiar: sí.</strong> El MEC aclara que no se pierde
           <NuxtLink :to="localePath('/asignacion-familiar-uruguay')">la asignación</NuxtLink>.
         </li>
-      </ul>
+      </BulletList>
     </PageSection>
   </ContentPage>
 </template>

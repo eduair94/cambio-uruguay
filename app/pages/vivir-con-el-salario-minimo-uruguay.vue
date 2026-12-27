@@ -296,7 +296,7 @@
 
     <section class="cu-gap-below smn-prosa" aria-labelledby="smn-limites">
       <h2 id="smn-limites" class="cu-section-title mb-3">Lo que esta cuenta no tiene</h2>
-      <ul class="text-body-1 pl-5">
+      <BulletList class="text-body-1">
         <li class="mb-2">
           <strong>Ahorro.</strong> La cuenta no aparta nada para imprevistos: en una pieza o solo en
           el interior, un remedio o un celular roto rompen el mes. El primer colchón sale de
@@ -333,7 +333,7 @@
           departamento, o en el país si allí hay pocas): casi siempre es un error de moneda o de
           período.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="MINIMUM_WAGE_FAQ" heading="Preguntas frecuentes" :expanded="true" />

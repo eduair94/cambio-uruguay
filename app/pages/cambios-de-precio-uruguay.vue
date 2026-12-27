@@ -146,7 +146,7 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
     <!-- ── Cómo se mide ───────────────────────────────────────────────────── -->
     <section class="page-section" aria-labelledby="metodo-title">
       <h2 id="metodo-title" class="cu-block-title mb-3">Cómo lo medimos</h2>
-      <ul class="method-list text-body-2">
+      <BulletList class="text-body-2">
         <li>
           <strong>Un cambio es del aviso, no del mercado.</strong> Comparamos el precio de hoy de un
           aviso contra el precio que ese mismo aviso tenía antes. Si una categoría entera baja
@@ -176,7 +176,7 @@ FORM: página de lectura; sin filtros ni estado que el visitante edite.
           >; para saber si un precio es alto o bajo frente a avisos parecidos, cada ficha lleva su
           comparación.
         </li>
-      </ul>
+      </BulletList>
     </section>
   </VContainer>
 </template>
@@ -309,12 +309,5 @@ useHead(() => ({
 }
 .is-up {
   font-weight: 600;
-}
-.method-list {
-  padding-left: 18px;
-}
-.method-list li {
-  margin-bottom: 10px;
-  line-height: 1.55;
 }
 </style>

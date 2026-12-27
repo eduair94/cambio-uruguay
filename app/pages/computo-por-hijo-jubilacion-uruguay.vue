@@ -117,7 +117,7 @@
           <!-- 3. Quién puede usarlo -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Quién lo puede computar</h2>
-            <ul class="cch-list">
+            <BulletList class="mt-4 mb-0">
               <li>
                 <strong>Las madres</strong>, por cada hijo nacido con vida o adoptado siendo menor o
                 persona con discapacidad: un año, hasta cinco en total (numeral 1).
@@ -135,7 +135,7 @@
                 <strong>se reservan para la madre</strong>, y que cuando el hijo está en situación
                 de discapacidad severa la convivencia no es un requisito.
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-1 cch-prose">
               El numeral 4 pone el límite que conviene saber antes de hacer cuentas: los servicios
               fictos de este artículo <strong>se consideran ordinarios y fraccionables</strong>,
@@ -196,7 +196,7 @@
                 meses de maternidad, cuando el ingreso computable cae. El
                 <strong>artículo 45</strong> permite sacar esos meses del promedio:
               </p>
-              <ul class="cch-list">
+              <BulletList class="mt-4 mb-0">
                 <li>
                   la ventana del promedio «podrá reducirse a razón de
                   <strong>hasta dos años continuos por cada hijo</strong>»;
@@ -215,7 +215,7 @@
                   la reducción se aplica <strong>sólo si resulta más conveniente</strong>: primero
                   se calcula el sueldo básico jubilatorio y después se compara.
                 </li>
-              </ul>
+              </BulletList>
               <p class="text-body-1 cch-prose">
                 El BPS lo dice en términos de trámite: quienes cesen o configuren causal después del
                 <strong>1.º de diciembre de 2023</strong> y usen el cómputo por hijo tienen un
@@ -262,7 +262,7 @@
 
           <section>
             <h2 class="cu-block-title mb-3">Seguí por acá</h2>
-            <ul class="cch-list">
+            <BulletList class="mt-4 mb-0">
               <li>
                 <NuxtLink :to="localePath('/cuando-me-puedo-jubilar-uruguay')">
                   Cuándo me puedo jubilar
@@ -282,7 +282,7 @@
                 </NuxtLink>
                 — cobrar media jubilación y seguir trabajando medio horario.
               </li>
-            </ul>
+            </BulletList>
           </section>
         </VCol>
       </VRow>
@@ -463,16 +463,6 @@ useHead(() => ({
 
 .cch-note {
   margin-top: 0.75rem;
-}
-
-.cch-list {
-  margin-top: 1rem;
-  margin-bottom: 0;
-  padding-left: 1.25rem;
-}
-
-.cch-list li {
-  margin-top: 0.5rem;
 }
 
 .cch-table {

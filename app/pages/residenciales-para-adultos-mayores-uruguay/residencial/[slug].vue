@@ -174,7 +174,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
               El sitio es de una red con más de una casa, y no siempre dice cuál ofrece cada cosa.
               También son de ahí:
             </p>
-            <ul class="cu-list">
+            <BulletList>
               <li v-for="other in data.sameSite" :key="other.id" translate="no">
                 <NuxtLink v-if="residencialPath(other)" :to="localePath(residencialPath(other)!)">
                   {{ other.name }}
@@ -182,7 +182,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
                 <template v-else>{{ other.name }}</template>
                 <template v-if="other.address"> · {{ other.address }}</template>
               </li>
-            </ul>
+            </BulletList>
           </div>
           <dl class="rs-home__services">
             <div v-for="service in services" :key="service.quote">

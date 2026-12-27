@@ -78,13 +78,13 @@
               <template v-if="result.possible"> Cumplís las dos condiciones medibles. </template>
               <template v-else> Por ahora no da. </template>
             </p>
-            <ul v-if="result.blockers.length" class="mb-3 pl-4">
+            <BulletList v-if="result.blockers.length" class="mb-3">
               <li v-for="(b, i) in result.blockers" :key="i">{{ b }}</li>
-            </ul>
+            </BulletList>
             <div class="text-overline mb-1">Lo que igual tiene que confirmar BPS</div>
-            <ul class="mb-0 pl-4 text-medium-emphasis">
+            <BulletList class="mb-0 text-medium-emphasis">
               <li v-for="(c, i) in result.toConfirm" :key="i">{{ c }}</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>

@@ -173,7 +173,7 @@
               </div>
             </div>
 
-            <ul class="text-body-2 pl-5 mt-4 mb-0">
+            <BulletList class="text-body-2 mt-4 mb-0">
               <li data-testid="moto-val-basis">{{ basisText }}</li>
               <li>
                 Cada aviso se llevó a tu año{{ estimate.kmAdjusted ? ' y a tus kilómetros' : '' }}
@@ -186,7 +186,7 @@
                 </template>
               </li>
               <li v-if="accuracyText">{{ accuracyText }}</li>
-            </ul>
+            </BulletList>
           </section>
 
           <VehiclesCostBreakdown
@@ -268,7 +268,7 @@
 
     <section class="cu-gap-above">
       <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
-      <ul class="text-body-1 pl-5">
+      <BulletList class="text-body-1">
         <li>
           Primero se buscan los avisos vigentes del <strong>mismo modelo</strong>, de un año de
           diferencia; si no llegan a {{ MOTO_VALUATION_MIN_SAMPLE }}, de dos, de tres y por último
@@ -308,7 +308,7 @@
           Quedan afuera los avisos que declaran deuda, choque o problemas de papeles, los de moneda
           dudosa y los kilómetros de relleno (12.345).
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mb-0">
         ¿Es un auto?
         <NuxtLink :to="localePath(CAR_VALUATION_PATH)">Tasador de autos usados</NuxtLink>
@@ -795,6 +795,7 @@ useHead({
   }
   .moto-val__thumb {
     width: calc(100% + 32px);
+    max-width: none;
     height: auto;
     margin-inline: -16px;
     aspect-ratio: 4 / 3;

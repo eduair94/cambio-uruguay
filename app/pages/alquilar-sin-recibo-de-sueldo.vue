@@ -83,9 +83,9 @@
             <tr>
               <th scope="row">Qué te piden</th>
               <td data-label="">
-                <ul class="req-list">
+                <BulletList class="mb-0">
                   <li v-for="r in o.requirements" :key="r">{{ r }}</li>
-                </ul>
+                </BulletList>
               </td>
             </tr>
             <tr>
@@ -166,7 +166,7 @@
     <!-- Seguí leyendo -->
     <VCard variant="outlined" class="pa-4">
       <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
-      <ul class="related">
+      <BulletList class="related mb-0">
         <li>
           <NuxtLink :to="localePath('/alquilar-en-uruguay')">
             Alquilar en Uruguay: la guía completa
@@ -197,7 +197,7 @@
             Cómo facturar en monotributo
           </NuxtLink>
         </li>
-      </ul>
+      </BulletList>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Datos verificados contra sus fuentes el {{ fmtDate(RENT_NOPAYSLIP_REVIEWED) }}. Informativo,
         no es asesoramiento legal.
@@ -319,14 +319,7 @@ useHead({
   font-weight: 600;
   opacity: 0.75;
 }
-.req-list {
-  margin: 0;
-  padding-left: 1rem;
-}
 .related {
-  margin: 0;
-  padding-left: 1.1rem;
   font-size: 0.875rem;
-  line-height: 1.9;
 }
 </style>

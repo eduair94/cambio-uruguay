@@ -236,7 +236,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
     <!-- ── Qué mirar al comprar ───────────────────────────────────────────── -->
     <section class="hub-section" aria-labelledby="mirar-title">
       <h2 id="mirar-title" class="cu-section-title">Qué mirar antes de comprar</h2>
-      <ul class="guide-list">
+      <BulletList class="guide-list mt-3 mb-0">
         <li>
           <strong>Garantía oficial:</strong> la da el importador autorizado de la marca en Uruguay.
           Un equipo traído o comprado como importado paralelo no tiene ese respaldo acá, aunque haya
@@ -258,7 +258,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
           <strong>Reacondicionado:</strong> equipo usado, reparado y probado por el vendedor o el
           fabricante. Nunca es lo mismo que nuevo, aunque el precio se le acerque.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
@@ -644,12 +644,6 @@ useHead(() => ({
   margin-top: 12px;
 }
 .guide-list {
-  max-width: 72ch;
-  margin: 12px 0 0;
-  padding-left: 22px;
   font-size: 0.95rem;
-}
-.guide-list li {
-  padding: 4px 0;
 }
 </style>

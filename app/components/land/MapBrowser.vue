@@ -47,7 +47,6 @@
           aerial
           :branches="pins"
           :zones="badges"
-          :zone-min-zoom="points.length ? ZONE_MIN_ZOOM : 0"
           :popups="false"
           :marker-hit-size="44"
           :highlight-id="selected"
@@ -249,8 +248,6 @@ const emit = defineEmits<{
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 const { smAndDown, width } = useDisplay()
 
-/** Below it the badges of the whole country would be a smear around the groups of pins. */
-const ZONE_MIN_ZOOM = 8
 /** The list at the side: two cards per row from 1280 px. */
 const RAIL_WIDTH = 'clamp(400px, 42vw, 660px)'
 const RAIL_MIN_WIDTH = 1100

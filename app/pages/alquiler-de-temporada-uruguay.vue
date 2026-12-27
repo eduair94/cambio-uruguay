@@ -108,13 +108,13 @@
               turístico al que se ofrece por dinero para un hospedaje de hasta {{ maxDays }} días y
               en el que se presta <strong>al menos un servicio adicional</strong>. Cuentan:
             </p>
-            <ul class="temporada-list cu-prose mb-4">
+            <BulletList class="mb-4">
               <li v-for="service in servicesIn" :key="service.id">{{ service.label }}</li>
-            </ul>
+            </BulletList>
             <p class="text-body-1 temporada-prose mb-2">Y no cuentan, aunque los hagas:</p>
-            <ul class="temporada-list cu-prose mb-4">
+            <BulletList class="mb-4">
               <li v-for="service in servicesOut" :key="service.id">{{ service.label }}</li>
-            </ul>
+            </BulletList>
             <p class="text-body-1 temporada-prose mb-4">
               Dejar sábanas, entonces, ya te hace entrar; entregar la llave y limpiar al final, no.
               Cómo es el trámite, qué hacer con cada huésped y un verificador para tu caso están en
@@ -143,11 +143,11 @@
               Porque no podemos sostenerlas con una fuente oficial vigente, y una cifra sin fuente
               en una decisión de este tamaño es peor que ninguna.
             </p>
-            <ul class="temporada-list cu-prose">
+            <BulletList>
               <li v-for="item in unpublished" :key="item.id">
                 <strong>{{ item.label }}</strong> — {{ item.why }}
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -162,14 +162,14 @@
           <!-- 5. Fuentes y vecinos -->
           <section class="mb-4">
             <h2 class="cu-section-title mb-3">Fuentes</h2>
-            <ul class="temporada-list cu-prose mb-6">
+            <BulletList class="mb-6">
               <li v-for="source in sources" :key="source.id">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
                   source.label
                 }}</a>
                 <template v-if="source.shownAt"> — {{ displayDate(source.shownAt) }} </template>
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-2 temporada-prose">
               Los impuestos y los riesgos de ser anfitrión están en la guía de
               <NuxtLink :to="localePath('/guias/alquiler-temporario-uruguay')" class="cu-link">
@@ -341,15 +341,6 @@ useHead(() => ({
   margin-top: 0;
   margin-bottom: 0;
   line-height: 1.65;
-}
-
-.temporada-list {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.temporada-list li + li {
-  margin-top: 0.6rem;
 }
 
 .temporada-table :deep(th) {

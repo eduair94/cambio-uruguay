@@ -1,6 +1,7 @@
 /* assets/css/records.css
  *
- * Rows (`RowList` / `RowItem`, and `LinkRows` in the layout), record cards (`RecordCard`), the trash can (`RemoveBtn`) and the few
+ * Bulleted text (`BulletList`), rows (`RowList` / `RowItem`, and `LinkRows` in the layout), record
+ * cards (`RecordCard`), the trash can (`RemoveBtn`) and the few
  * actions that share a phone's width (`cu-actions`). Design approved by the owner on 2026-12-03.
  *
  * Contract: a page never styles these; it picks the component. Every distance is on the 4px grid.
@@ -16,6 +17,24 @@
     border-radius: 12px;
     background: rgb(var(--v-theme-surface));
     overflow: clip;
+  }
+
+  /* ── Bulleted text (`BulletList`) ──
+   * The reading measure, an indent on the side the language starts from, air between the lines so
+   * each one reads apart, and the dot in the site's blue. The sheet's own surface and ink go here and
+   * not through `color="transparent"`, which would beat `text-medium-emphasis` on the list. */
+  .cu-bullets {
+    background: none;
+    color: inherit;
+    max-width: var(--cu-measure);
+    padding-inline-start: 1.25rem;
+    line-height: 1.6;
+  }
+  .cu-bullets > li + li {
+    margin-block-start: var(--cu-space-2);
+  }
+  .cu-bullets > li::marker {
+    color: var(--cu-primary-ink);
   }
 
   /* ── Rows ── */

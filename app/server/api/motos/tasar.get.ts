@@ -6,6 +6,7 @@ import {
   type MotoAppraisalResponse,
 } from '../../../utils/motoValuation'
 import { loadCarFuelPrices } from '../../utils/carFuelPrices'
+import { withFacebookCovers } from '../../utils/facebookCovers'
 import { loadMotoValuationData, type MotoValuationData } from '../../utils/motoValuation'
 
 /**
@@ -56,7 +57,15 @@ export default defineEventHandler(async (event): Promise<MotoAppraisalResponse> 
     nowYear: data.nowYear,
   })
   const estimate = result.estimate
-  const fuel = await loadCarFuelPrices().catch(() => null)
+  const shown = estimate?.comparables.slice(0, MOTO_APPRAISAL_COMPARABLES) ?? []
+  const [fuel, rows] = await Promise.all([
+    loadCarFuelPrices().catch(() => null),
+    // Estas filas viajan sin el enlace al aviso: el id de Facebook sale de su clave.
+    withFacebookCovers(
+      shown.map(item => item.row),
+      { link: 'key', photo: 'picture' }
+    ),
+  ])
 
   setResponseHeader(event, 'cache-control', 'public, max-age=120, s-maxage=600')
   return {
@@ -67,8 +76,8 @@ export default defineEventHandler(async (event): Promise<MotoAppraisalResponse> 
     estimate: estimate
       ? {
           ...estimate,
-          comparables: estimate.comparables.slice(0, MOTO_APPRAISAL_COMPARABLES).map(item => ({
-            row: item.row,
+          comparables: shown.map((item, i) => ({
+            row: rows[i]!,
             adjustedUsd: Math.round(item.adjustedUsd),
           })),
           prices: estimate.comparables

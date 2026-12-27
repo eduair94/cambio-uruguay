@@ -119,7 +119,7 @@
 
             <VCard variant="flat" class="cu-panel pa-5 mb-6">
               <h2 class="cu-block-title mb-3">Qué mirar antes de ir</h2>
-              <ul class="weekend-list">
+              <BulletList class="weekend-list">
                 <li v-if="commonClose">
                   El sábado suele ser media jornada: el cierre más repetido es a las
                   {{ commonClose.time }}, en {{ commonClose.count }} de los
@@ -151,7 +151,7 @@
                   o mirá el
                   <NuxtLink :to="mapaPath" class="weekend-link cu-link">mapa completo</NuxtLink>.
                 </li>
-              </ul>
+              </BulletList>
             </VCard>
 
             <VCard variant="flat" class="cu-panel pa-5">
@@ -405,14 +405,7 @@ useHead(() => ({
   font-weight: 600;
   color: var(--cu-primary-ink);
 }
-
-.weekend-list {
-  margin-top: 0;
-  padding-left: 1.1rem;
-}
 .weekend-list li {
-  margin-top: 0.6rem;
-  line-height: 1.7;
   font-size: var(--cu-font-secondary);
 }
 

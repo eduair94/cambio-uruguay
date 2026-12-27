@@ -59,9 +59,9 @@
           <VCard variant="flat" class="cu-panel term-card is-long pa-5 h-100">
             <div class="term-n">{{ PRESCRIPTION_YEARS_EXTENDED }} años</div>
             <div class="term-h">Si se dio alguno de estos supuestos</div>
-            <ul class="mb-0 pl-4 text-medium-emphasis">
+            <BulletList class="mb-0 text-medium-emphasis">
               <li v-for="(c, i) in EXTENSION_CAUSES" :key="i">{{ c }}</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -73,9 +73,9 @@
             <p class="text-medium-emphasis mb-2">
               Interrumpir significa que el plazo vuelve a cero.
             </p>
-            <ul class="mb-0 pl-4">
+            <BulletList class="mb-0">
               <li v-for="(c, i) in INTERRUPTION_CAUSES" :key="i">{{ c }}</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
         <VCol cols="12" md="6">

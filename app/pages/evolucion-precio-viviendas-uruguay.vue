@@ -31,7 +31,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 
     <section class="page-section" aria-labelledby="como-title">
       <h2 id="como-title" class="cu-block-title mb-3">Cómo lo medimos</h2>
-      <ul class="method-list">
+      <BulletList class="mb-0">
         <li>
           <strong>Mediana pedida.</strong> Un aviso, una observación. Se publica con
           {{ MARKET_SAMPLE_MINIMUM }} avisos o más; el precio por m² usa sólo la superficie
@@ -49,12 +49,12 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
         <li>
           Son precios pedidos. El precio de escritura puede ser otro y no se publica por aviso.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section class="page-section" aria-labelledby="seguir-title">
       <h2 id="seguir-title" class="cu-block-title mb-3">Para seguir</h2>
-      <ul class="method-list">
+      <BulletList class="mb-0">
         <!-- El directorio y sus páginas están en la barra "En esta sección": acá sólo lo que no. -->
         <li>
           La misma medida para
@@ -64,7 +64,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
             >autos usados</NuxtLink
           >.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
@@ -151,12 +151,5 @@ useHead(() => ({
 <style scoped>
 .page-section {
   margin-bottom: 32px;
-}
-.method-list {
-  margin: 0;
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 </style>

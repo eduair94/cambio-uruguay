@@ -232,7 +232,7 @@
 
   <section v-if="!closed" id="como-leer" class="cu-gap-above">
     <h2 class="cu-section-title mb-3">Cómo leer estos datos</h2>
-    <ul class="cr-list">
+    <BulletList class="mb-0">
       <li>
         Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados. «A
         consultar» es un aviso que no publica precio.
@@ -254,7 +254,7 @@
         publicamos el nombre ni el teléfono del vendedor particular: el enlace va al aviso original.
       </li>
       <li>{{ COVERAGE_LIMIT_NOTE }}</li>
-    </ul>
+    </BulletList>
   </section>
 
   <DirectoryCoverageDialog
@@ -472,13 +472,5 @@ const coverageRows = computed(() =>
 .cr-anchor {
   /* La barra del sitio es fixed (65 px): sin este margen el encabezado de la lista queda tapado. */
   scroll-margin-top: 84px;
-}
-.cr-list {
-  margin: 0;
-  padding-left: 20px;
-  max-width: 76ch;
-}
-.cr-list li {
-  margin-top: 8px;
 }
 </style>

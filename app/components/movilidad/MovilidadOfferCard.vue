@@ -3,7 +3,7 @@
 
   Es la MISMA fila que la lista de texto publicaba antes (`MovilidadOffer`, del documento del
   catálogo), no una consulta nueva: la foto viaja desde el 2026-09-22 en la propia oferta
-  (`EquiparOffer.image`) y nunca es de Facebook Marketplace, porque esas URLs son del vendedor y
+  (`EquiparOffer.image`) y nunca es la URL de Facebook Marketplace, porque esas son del vendedor y
   vencen — una tarjeta construida sobre una de ésas se rompe sola en unos días.
 
   Tiene su propio componente y no reusa `EquiparListingCard` porque recibe otro dato (la oferta del
@@ -19,6 +19,7 @@
       :href="offer.url"
       :quick-view="quickView"
       class="cu-listing-card__photo cu-listing-card__photo--product"
+      :class="{ 'mv-card__photo--shop': offer.source !== 'facebook' && offer.condition === 'new' }"
       :aria-label="
         quickView
           ? `Fotos y datos de ${offer.title}`
@@ -144,6 +145,13 @@ const move = computed(() => {
   font-size: 0.75rem;
   font-weight: 400;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* A shop photographs the whole vehicle on white: across a phone the crop cut its deck or handlebar. */
+@media (min-width: 360px) and (max-width: 599px) {
+  .mv-card__photo--shop :deep(img) {
+    object-fit: contain;
+    background: #fff;
+  }
 }
 /* Above the title's link, which covers the card: the store's profile is its own destination. */
 .mv-card__store {

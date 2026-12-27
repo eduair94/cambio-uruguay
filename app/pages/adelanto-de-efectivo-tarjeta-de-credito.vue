@@ -53,7 +53,7 @@
         <VIcon size="20" color="primary">mdi-lightbulb-on-outline</VIcon>
         <h2 class="cu-block-title mb-0">La respuesta corta</h2>
       </div>
-      <ul class="answer-list">
+      <BulletList class="mb-0">
         <li>
           <strong>OCA es el único que publica una tasa propia del adelanto</strong>, y por eso es el
           único donde se ve el mecanismo: <strong>80 % TEA</strong> para financiar un adelanto en
@@ -87,7 +87,7 @@
           bancos las tratan como adelanto. Si te la marcan, pagás las dos cosas: el recargo por
           compra en el exterior <em>y</em> el interés de adelanto desde el día 1.
         </li>
-      </ul>
+      </BulletList>
       <p class="text-caption text-medium-emphasis mb-0 mt-3">
         Datos verificados al {{ fmtDate(CASH_ADVANCE_LAST_REVIEWED) }}. Es información, no
         asesoramiento financiero.
@@ -649,7 +649,7 @@
               <VIcon size="20" color="warning" class="mr-1">mdi-scale-balance</VIcon>
               Lo legal y lo fiscal
             </h3>
-            <ul class="plain-list">
+            <BulletList class="plain-list mt-2 mb-0">
               <li>
                 Operar con activos virtuales no está prohibido. Lo que cambió es el marco: la
                 <strong>Ley 20.345</strong> facultó al BCU a regular a los proveedores de servicios
@@ -667,7 +667,7 @@
                 <strong>3 % de comisión por créditos recibidos del exterior</strong> de empresas de
                 servicios de pago y cobranzas: una capa más en la pata de vuelta.
               </li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
@@ -676,7 +676,7 @@
               <VIcon size="20" color="error" class="mr-1">mdi-shield-alert-outline</VIcon>
               Los riesgos que no aparecen en la cuenta
             </h3>
-            <ul class="plain-list">
+            <BulletList class="plain-list mt-2 mb-0">
               <li>
                 <strong>Sin contracargo.</strong> Si la contraparte del P2P no paga o el pago se
                 revierte, no tenés el derecho a desconocer el consumo que sí tendrías en una compra
@@ -694,7 +694,7 @@
                 <strong>Cuenta bancaria bloqueada.</strong> Movimientos frecuentes de P2P sin
                 actividad declarada son exactamente el patrón que dispara controles.
               </li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -798,9 +798,9 @@
           Esta página trata de plata que te van a cobrar, así que preferimos dejar un hueco antes
           que poner un número inventado. Estos son los huecos.
         </p>
-        <ul class="plain-list">
+        <BulletList class="plain-list mt-2 mb-0">
           <li v-for="(g, i) in GAPS" :key="i">{{ g }}</li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -1242,17 +1242,6 @@ function fmtDate(iso: string): string {
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 16px;
 }
-.answer-list {
-  margin: 0;
-  padding-left: 1.15rem;
-}
-.answer-list li {
-  margin-bottom: 0.65rem;
-  line-height: 1.6;
-}
-.answer-list li:last-child {
-  margin-bottom: 0;
-}
 
 /* Sections */
 .section-lead {
@@ -1392,15 +1381,16 @@ function fmtDate(iso: string): string {
   line-height: 1.55;
   font-size: var(--cu-font-secondary);
 }
-.extras-list,
-.plain-list {
+.extras-list {
   margin: 0.5rem 0 0;
   padding-left: 1.15rem;
 }
-.extras-list li,
-.plain-list li {
+.extras-list li {
   margin-bottom: 0.45rem;
   line-height: 1.55;
+  font-size: var(--cu-font-secondary);
+}
+.plain-list li {
   font-size: var(--cu-font-secondary);
 }
 

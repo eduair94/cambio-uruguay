@@ -12,6 +12,7 @@ import {
   publicCarRow,
 } from '../../../utils/cars'
 import { connectDb } from '../../../utils/db'
+import { withFacebookCovers } from '../../../utils/facebookCovers'
 import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { carHistory } from '../../../utils/priceHistory'
 
@@ -52,7 +53,12 @@ export default defineEventHandler(async event => {
         .limit(8)
         .maxTimeMS(3_000)
         .lean()
-        .then(rows => rows.map(entry => publicCarRow(entry as Record<string, unknown>)))
+        .then(rows =>
+          withFacebookCovers(
+            rows.map(entry => publicCarRow(entry as Record<string, unknown>)),
+            { link: 'permalink', photo: 'picture' }
+          )
+        )
         .catch(() => []),
       loadCarOpportunities().catch(() => null),
       // El historial por aviso es opcional igual que el resto: una lectura lenta nunca esconde la ficha.

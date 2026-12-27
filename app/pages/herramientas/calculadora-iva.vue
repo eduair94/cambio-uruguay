@@ -212,20 +212,20 @@
         <section>
           <h2 class="cu-block-title">Qué paga el {{ IVA_TASA_MINIMA }}&nbsp;%</h2>
           <p>La tasa mínima es una lista cerrada (artículo 36 del Título 10):</p>
-          <ul>
+          <BulletList>
             <li v-for="item in IVA_MINIMA_ITEMS" :key="item.ref">
               <strong>{{ ivaLegalRef(item.ref) }}.</strong> {{ item.text }}
             </li>
-          </ul>
+          </BulletList>
         </section>
         <section>
           <h2 class="cu-block-title">Qué no paga IVA</h2>
           <p>Están exonerados, entre otros (artículo 38 del Título 10):</p>
-          <ul>
+          <BulletList>
             <li v-for="item in IVA_EXONERADOS" :key="item.ref">
               <strong>{{ ivaLegalRef(item.ref) }}.</strong> {{ item.text }}
             </li>
-          </ul>
+          </BulletList>
           <p>{{ IVA_INTEREST_NOTE }}</p>
         </section>
         <section>

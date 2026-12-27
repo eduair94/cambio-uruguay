@@ -316,9 +316,9 @@
         density="comfortable"
       >
         <template v-if="discount.reasons.length === 1">{{ discount.reasons[0] }}</template>
-        <ul v-else class="mb-0 pl-4">
+        <BulletList v-else class="mb-0">
           <li v-for="(r, i) in discount.reasons" :key="i">{{ r }}</li>
-        </ul>
+        </BulletList>
       </VAlert>
     </section>
 
@@ -425,7 +425,7 @@
         UTE y registrarlo: no es un precio más bajo en el comercio ni algo automático.
       </p>
       <VCard variant="flat" class="results-card cu-panel pa-5">
-        <ul class="mb-0 pl-4">
+        <BulletList class="mb-0">
           <li>
             $&nbsp;2.500 IVA incluido por equipo; $&nbsp;5.000 para termotanque con bomba de calor y
             sistemas SAVE.
@@ -443,7 +443,7 @@
               >portal de UTE</a
             >, en una oficina comercial o por WhatsApp al 098 1930 00.
           </li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 

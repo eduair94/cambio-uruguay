@@ -93,13 +93,13 @@
               />
             </VCol>
             <VCol cols="12" sm="7" md="8">
-              <ul class="pl-4 mb-0">
+              <BulletList class="mb-0">
                 <li v-for="row in yearlyRows" :key="row.id" class="text-body-2 mb-1">
                   <strong>{{ row.name }}</strong> ({{ row.operator }}):
                   <strong class="text-success">{{ row.yearly }}</strong> al año, a
                   {{ formatPct(row.returnPct) }} del gasto.
                 </li>
-              </ul>
+              </BulletList>
               <p class="text-caption text-medium-emphasis mb-0 mt-2">
                 Cuenta directa sobre las bases publicadas, sin descuentos ni promociones puntuales.
                 Los programas que no publican el valor del punto no entran acá porque su resultado
@@ -190,11 +190,11 @@
               </div>
 
               <p class="text-caption text-medium-emphasis mb-1">Lo que hay que saber antes</p>
-              <ul class="pl-4 mb-3">
+              <BulletList class="mb-3">
                 <li v-for="caveat in program.caveats" :key="caveat" class="text-body-2 mb-1">
                   {{ caveat }}
                 </li>
-              </ul>
+              </BulletList>
 
               <div class="mt-auto d-flex flex-wrap ga-2 pt-1 cu-actions">
                 <VBtn
@@ -300,14 +300,14 @@
         </p>
       </VCardItem>
       <VCardText>
-        <ul class="pl-4 mb-0">
+        <BulletList class="mb-0">
           <li v-for="source in BENEFIT_SOURCES" :key="source.url" class="text-body-2 mb-1">
             <a :href="source.url" target="_blank" rel="noopener noreferrer nofollow">
               {{ source.label }}
             </a>
             <span class="text-medium-emphasis"> — {{ source.publisher }}</span>
           </li>
-        </ul>
+        </BulletList>
       </VCardText>
     </VCard>
 

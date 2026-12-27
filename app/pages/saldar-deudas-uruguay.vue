@@ -88,9 +88,9 @@
             Antes de dejar de pagar o firmar otra refinanciación
           </h3>
           <p class="mb-3">Pedí por escrito:</p>
-          <ul class="debt-action-list">
+          <BulletList>
             <li v-for="item in SALARY_DEBT_DOCUMENTS" :key="item">{{ item }}</li>
-          </ul>
+          </BulletList>
           <p class="mb-0 mt-4">
             No saques otro préstamo caro para tapar este: normalmente solo agranda el problema.
             Primero verificá
@@ -105,9 +105,9 @@
         <VCol cols="12" md="5">
           <h3 class="text-h6 font-weight-bold mb-2">Datos que necesitás para revisar tu caso</h3>
           <p class="mb-3">Sin publicar información personal, anotá:</p>
-          <ul class="debt-action-list">
+          <BulletList>
             <li v-for="item in SALARY_DEBT_CASE_CHECKLIST" :key="item">{{ item }}</li>
-          </ul>
+          </BulletList>
         </VCol>
       </VRow>
 
@@ -654,12 +654,6 @@ useHead(() => ({
 }
 .salary-fact-sources {
   font-size: 0.8rem;
-}
-.debt-action-list {
-  padding-left: 1.25rem;
-}
-.debt-action-list li + li {
-  margin-top: 0.5rem;
 }
 .section-heading {
   margin: 2rem 0 1rem;

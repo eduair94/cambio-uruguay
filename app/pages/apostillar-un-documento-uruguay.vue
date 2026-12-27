@@ -162,9 +162,9 @@
               el sistema habilita la agenda recién después del pago, hay que comunicarlas antes al
               correo de Cancillería.
             </p>
-            <ul class="apo-list">
+            <BulletList>
               <li v-for="item in exoneraciones" :key="item">{{ item }}</li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -192,7 +192,7 @@
           <!-- 8. Seguir por acá -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Seguir por acá</h2>
-            <ul class="apo-list">
+            <BulletList>
               <li>
                 <NuxtLink :to="localePath('/cuanto-sale-la-partida-de-nacimiento-uruguay')">
                   Cuánto sale la partida de nacimiento </NuxtLink
@@ -208,7 +208,7 @@
                   Valor de la UR hoy </NuxtLink
                 >— la unidad en la que el MSP cobra su constancia.
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- 9. Fuentes -->
@@ -454,16 +454,6 @@ useHead(() => ({
 
 .apo-table th {
   white-space: nowrap;
-}
-
-.apo-list {
-  margin-top: 0;
-  padding-left: 1.2rem;
-}
-
-.apo-list li {
-  margin-top: 8px;
-  line-height: 1.65;
 }
 
 .apo-unpublished-q {

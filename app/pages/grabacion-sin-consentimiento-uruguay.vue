@@ -311,9 +311,9 @@
               class="mb-4"
             >
               <p class="mb-1 text-body-2 font-weight-bold">Todavía te faltan datos:</p>
-              <ul class="rec-missing mb-0">
+              <BulletList class="rec-missing mb-0">
                 <li v-for="field in missing" :key="field">{{ field }}</li>
-              </ul>
+              </BulletList>
             </VAlert>
 
             <VCard variant="flat" class="cu-panel pa-4">
@@ -706,7 +706,6 @@ useHead(() => ({
 }
 
 .rec-missing {
-  padding-left: 1.1rem;
   font-size: var(--cu-font-list);
 }
 

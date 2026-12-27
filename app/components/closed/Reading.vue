@@ -3,7 +3,7 @@
   llevan el índice (sin `rubro`: habla de los dos) y la página de cada directorio.
 -->
 <template>
-  <ul class="cu-list cu-measure closed-reading">
+  <BulletList>
     <li>
       <strong>{{ words.done }}, reservado o pausado.</strong> Lo marcó quien publicó el aviso. La
       fecha es el día que lo vimos así.
@@ -20,7 +20,7 @@
     <li>
       <strong>El precio es el último que pedía.</strong> Por cuánto se cerró no lo publica nadie.
     </li>
-  </ul>
+  </BulletList>
 </template>
 
 <script setup lang="ts">
@@ -34,10 +34,3 @@ const words = computed(() => {
     : { done: 'Vendido', verb: 'venderse' }
 })
 </script>
-
-<style scoped>
-.closed-reading {
-  display: grid;
-  gap: var(--cu-space-2);
-}
-</style>

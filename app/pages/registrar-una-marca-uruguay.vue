@@ -155,7 +155,7 @@
           <!-- 4. Los plazos -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Los plazos que fija la ley</h2>
-            <ul class="trm-list text-body-1">
+            <BulletList class="text-body-1 mt-4 mb-0">
               <li>
                 <strong>Dura {{ TRADEMARK_TERM_YEARS }} años</strong> y es indefinidamente renovable
                 por períodos iguales (Ley 17.011, art. 18).
@@ -185,7 +185,7 @@
                 (art. 19, redacción del art. 187 de la Ley 19.149). La prueba del uso le corresponde
                 al titular, pero <strong>para renovar no se exige prueba de uso</strong>.
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- 5. Pyme -->
@@ -213,7 +213,7 @@
           <!-- 6. Cómo se hace -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Cómo se presenta</h2>
-            <ul class="trm-list text-body-1">
+            <BulletList class="text-body-1 mt-4 mb-0">
               <li>
                 Es <strong>en línea</strong>, por el sistema de presentación del MIEM, con usuario
                 web registrado; la tasa se paga antes de completar el formulario.
@@ -241,7 +241,7 @@
                 La <strong>búsqueda fonética previa</strong> conviene hacerla igual: no cuesta nada
                 y es lo que evita presentar contra una marca ya registrada.
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-2 text-medium-emphasis trm-prose">
               Esta página explica qué cobra el Estado y qué plazos fija la ley; no es asesoramiento
               en propiedad industrial. Un caso concreto —una marca parecida ya registrada, una
@@ -263,7 +263,7 @@
 
           <section>
             <h2 class="cu-block-title mb-3">Seguí por acá</h2>
-            <ul class="trm-list">
+            <BulletList class="mt-4 mb-0">
               <li>
                 <NuxtLink :to="localePath('/que-empresa-abrir-uruguay')">
                   Qué empresa abrir
@@ -289,7 +289,7 @@
                 </NuxtLink>
                 — comisiones y envíos cuando la marca ya tiene con qué venderse.
               </li>
-            </ul>
+            </BulletList>
           </section>
         </VCol>
       </VRow>
@@ -528,15 +528,5 @@ useHead(() => ({
 
 .trm-alert-body {
   margin-top: 0.35rem;
-}
-
-.trm-list {
-  margin-top: 1rem;
-  margin-bottom: 0;
-  padding-left: 1.25rem;
-}
-
-.trm-list li {
-  margin-top: 0.5rem;
 }
 </style>

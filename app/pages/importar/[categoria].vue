@@ -74,14 +74,14 @@
             </h2>
             <!-- Lista y no chips: los tocaban como si filtraran (Clarity, 24/12/2026). -->
             <p class="text-body-2 font-weight-medium mb-1">Entra:</p>
-            <ul class="text-body-2 ps-5 mb-3">
+            <BulletList class="text-body-2 mb-3">
               <li v-for="example in category.examples" :key="example">{{ example }}</li>
-            </ul>
+            </BulletList>
             <template v-if="category.notIncluded?.length">
               <p class="text-body-2 font-weight-medium mb-1">No entra:</p>
-              <ul class="text-body-2 ps-5">
+              <BulletList class="text-body-2">
                 <li v-for="item in category.notIncluded" :key="item">{{ item }}</li>
-              </ul>
+              </BulletList>
             </template>
           </section>
 
@@ -168,12 +168,12 @@
               <p class="text-subtitle-2 font-weight-bold mb-2">
                 Lo que te hace perder el beneficio
               </p>
-              <ul class="pitfall-list">
+              <BulletList class="mb-0">
                 <!-- Varias advertencias citan una dirección larga: se parte en sus barras, no se corta. -->
                 <li v-for="(pitfall, i) in category.declare.pitfalls" :key="i">
                   <BreakableText :text="glueAmounts(pitfall)" />
                 </li>
-              </ul>
+              </BulletList>
             </VAlert>
           </section>
 
@@ -626,7 +626,6 @@ useHead({
   white-space: nowrap;
 }
 
-.pitfall-list,
 .consideration-list {
   padding-left: 1.1rem;
   line-height: 1.7;

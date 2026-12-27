@@ -140,9 +140,9 @@
     <PageSection id="estafas" title="Antes de mandar una seña">
       <KeyNote tone="warning" icon="mdi-shield-alert-outline" title="Frená si ves algo de esto">
         <template #block>
-          <ul>
+          <BulletList>
             <li v-for="sign in SCAM_SIGNS" :key="sign">{{ sign }}</li>
-          </ul>
+          </BulletList>
         </template>
       </KeyNote>
       <p>

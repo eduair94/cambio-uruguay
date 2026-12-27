@@ -49,7 +49,7 @@
 
       <template v-if="summary.budgets.length">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Qué se compra con cada presupuesto</h3>
-        <ul class="text-body-1 pl-5 mb-6">
+        <BulletList class="text-body-1 mb-6">
           <li v-for="tier in summary.budgets" :key="tier.maxUsd" class="mb-1">
             <!-- Ruta cruda, sin localePath: las páginas por presupuesto existen sólo en español. -->
             <template v-if="tier.hasPage"
@@ -59,7 +59,7 @@
             ><template v-else>{{ budgetLabel(tier) }}</template
             >: {{ carsDirectoryBudgetLine(tier) }}
           </li>
-        </ul>
+        </BulletList>
       </template>
 
       <template v-if="summary.brandsTop.length">

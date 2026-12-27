@@ -76,9 +76,9 @@
             <VChip v-if="p.duration" size="x-small" variant="tonal" color="info" class="mb-3">
               {{ p.duration }}
             </VChip>
-            <ul class="mb-3 pl-4 flex-grow-1">
+            <BulletList class="mb-3 flex-grow-1">
               <li v-for="(r, i) in p.requirements" :key="i">{{ r }}</li>
-            </ul>
+            </BulletList>
             <VBtn
               :href="p.url"
               target="_blank"

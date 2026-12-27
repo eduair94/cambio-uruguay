@@ -77,9 +77,9 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
 
       <section v-if="findings.length" class="pc-section" aria-labelledby="nb-datos">
         <h2 id="nb-datos" class="cu-section-title">Lo que dicen los datos</h2>
-        <ul class="nb-findings">
+        <BulletList class="mb-0">
           <li v-for="finding in findings" :key="finding">{{ finding }}</li>
-        </ul>
+        </BulletList>
       </section>
 
       <section v-if="report.priceBands.length" class="pc-section" aria-labelledby="nb-franjas">
@@ -298,7 +298,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
 
       <section class="pc-section" aria-labelledby="nb-metodo">
         <h2 id="nb-metodo" class="cu-section-title">Método y límites</h2>
-        <ul class="guide-list">
+        <BulletList class="mb-0">
           <li>
             Son <strong>precios pedidos en avisos</strong>, no precios de venta cerrados ni
             tasaciones. Los avisos en pesos se convierten a dólares con la cotización de la corrida.
@@ -317,7 +317,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             en las franjas y en la marca, pero no en las tablas por procesador ni por generación.
           </li>
           <li>Las especificaciones son lo que escribió el vendedor: no las verificamos.</li>
-        </ul>
+        </BulletList>
       </section>
 
       <section class="pc-section">
@@ -569,14 +569,6 @@ useHead(() => ({
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.nb-findings {
-  margin: 0;
-  padding-left: 20px;
-  max-width: 76ch;
-}
-.nb-findings li {
-  margin-top: 8px;
-}
 .pc-frame {
   /* El texto para lectores de pantalla va en posición absoluta: sin este ancla se ubica contra
      la página entera y la ensancha (medido: 461 px en un celular de 400). */
@@ -657,14 +649,6 @@ useHead(() => ({
 }
 .nb-budget li {
   margin-top: 4px;
-}
-.guide-list {
-  margin: 0;
-  padding-left: 20px;
-  max-width: 76ch;
-}
-.guide-list li {
-  margin-top: 8px;
 }
 .card-title {
   margin: 0;

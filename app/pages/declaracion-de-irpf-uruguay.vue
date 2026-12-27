@@ -538,12 +538,12 @@
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-2">Cómo se paga</h3>
             <p class="mt-0 mb-3 text-medium-emphasis">{{ IRPF_HOW_TO_PAY }}</p>
-            <ul class="mt-0 mb-0 codes-list">
+            <BulletList class="mt-0 mb-0">
               <li v-for="c in IRPF_PAYMENT_CODES" :key="c.code">
                 <strong>Código {{ c.code }}</strong
                 >: {{ c.use }}
               </li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -955,14 +955,6 @@ useHead(() => ({
 .case-link p {
   margin-top: 0;
   font-size: 0.95rem;
-}
-
-.codes-list {
-  padding-left: 1.1rem;
-  line-height: 1.7;
-}
-.codes-list li {
-  margin-top: 0.25rem;
 }
 
 .is-next td {

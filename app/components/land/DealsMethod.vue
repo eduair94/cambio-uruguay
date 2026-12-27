@@ -35,9 +35,9 @@
       title="Lo que queda afuera aunque sea barato"
       intro="Estos siguen en el directorio, con su advertencia, pero no los mostramos como oportunidad."
     >
-      <ul class="cu-list cu-prose">
+      <BulletList>
         <li v-for="item in LAND_DISCARDED" :key="item">{{ item }}</li>
-      </ul>
+      </BulletList>
     </PageSection>
 
     <PageSection id="suba" title="Por qué no decimos cuánto va a subir">

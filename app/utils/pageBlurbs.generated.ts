@@ -63,6 +63,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Lo que el vendedor declara —deuda, choque, recupero de seguro, papeles pendientes— con su frase textual y cuánto menos pide que los que no declaran nada.',
   '/autos-usados-uruguay':
     'Avisos de Mercado Libre, Facebook Marketplace, Clasiautos y automotoras en un buscador: precio en dólares, kilómetros, versión y comparación con iguales.',
+  '/autos-usados-uruguay/precios':
+    'Elegí la marca y el modelo con foto: cuántos hay en venta en Uruguay, desde cuánto se piden, qué años se consiguen y todos los avisos juntos.',
   '/avanzado':
     'Filtrá las casas de cambio y las monedas, mirá el mapa de sucursales y encontrá la mejor cotización del dólar de Uruguay en tiempo real.',
   '/avisos-vendidos-uruguay':
@@ -79,6 +81,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Bicicletas eléctricas en Uruguay, nuevas y usadas: cada modelo en todos sus vendedores, filtros por rodado y autonomía, y un asesor para elegir.',
   '/blog':
     'Análisis diario de las noticias del mundo que mueven el dólar y de las novedades locales que afectan al peso uruguayo y la cotización en Uruguay.',
+  '/bono-escolar-uruguay':
+    'En 2027 suma a las escuelas públicas del quintil 4. No hay que anotarse: se consulta con la cédula del niño. En 2026 fueron $ 2.500 por escolar, en marzo.',
   '/buscar-con-ia':
     'Conectá Claude o ChatGPT a los alquileres, autos usados y precios de Uruguay: ranking por presupuesto y traslados, barrios y oportunidades. Gratis.',
   '/calculadora-de-patente-uruguay':
@@ -95,6 +99,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Sin costo cada 2 años en tu mutualista, tu seguro o ASSE si sos usuario, si lo pide el trabajo (Decreto 274/017). Sin ser usuario de ASSE, 0,4 UR.',
   '/casa-de-cambio-cerca-de-mi':
     'Encontrá la casa de cambio real más cercana con mejor cotización y reseñas. Navegá directo con Google Maps o Waze. Sin bancos ni fintech.',
+  '/casas-contenedor-uruguay':
+    'Casas contenedor en venta y alquiler en Uruguay: precio por dormitorios, listas de empresas, qué queda fuera del precio y dónde se pueden instalar.',
   '/casas-de-cambio':
     'Comparamos todas las casas de cambio de Uruguay: cotización del dólar en vivo, reseñas públicas de Google, cobertura de sucursales y servicios. Datos verificados con fuentes citadas.',
   '/casas-de-cambio-abiertas-fin-de-semana':
@@ -155,6 +161,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Buscás trabajo y no te contestan: qué hacer hoy, esta semana y este mes según tu caso, con currículum, empresas que toman y llamados públicos.',
   '/contacto':
     'Ponete en contacto con el equipo de Cambio Uruguay por correo electrónico o redes sociales.',
+  '/contenedores-uruguay':
+    'Contenedores marítimos de 20 y 40 pies, refrigerados, oficinas y módulos en venta y alquiler en Uruguay, con medidas, precio típico y filtros.',
   '/contractor-en-uruguay':
     'Un dependiente cobra trece sueldos al año con el aguinaldo: facturar el nominal ya te deja abajo. La cuenta real y la jubilación del contractor.',
   '/contrato-de-alquiler-uruguay':
@@ -229,6 +237,10 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Denunciá ruidos molestos las 24 horas al 1950 5000 de la Intendencia de Montevideo, o al 911 si es una fiesta. Límite: 45 dB(A) de día y 39 de noche.',
   '/denunciar-trabajo-en-negro-uruguay':
     'Si no te declaran hay tres puertas: denuncia anónima ante la Inspección General del Trabajo, denuncia al BPS por tu historia laboral y conciliación previa.',
+  '/depositos-y-galpones-en-alquiler-uruguay':
+    'Alquiler de depósitos, galpones y locales industriales en Uruguay: precio por m² según tamaño y zona, con filtros de altura, camiones y trifásica.',
+  '/depositos-y-galpones-en-venta-uruguay':
+    'Venta de depósitos, galpones y locales industriales en Uruguay: precio por m² según tamaño y zona, con filtros de altura, camiones y venta con renta.',
   '/derechos-consumidor-compras-online':
     'El art. 33 de la Ley 17.250 te deja elegir cumplimiento, sustitución o devolución actualizada, y la venta a distancia tiene retracto de 5 días hábiles.',
   '/desalojo-de-alquiler-uruguay':
@@ -366,12 +378,12 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'El subsidio transitorio por incapacidad parcial se paga hasta 3 años con piso de $ 18.575; la jubilación por incapacidad total es vitalicia. Piden 2 años.',
   '/juegos-hechos-en-uruguay':
     'De Kingdom Rush al truco: juegos de estudios y desarrolladores de Uruguay para PC, celular y navegador, con su precio en pesos y dónde jugarlos.',
+  '/laptops-usadas-uruguay':
+    'Laptops usadas de Facebook y Mercado Libre: procesador, RAM, disco y precio de cada una, comparado con lo que piden por máquinas iguales.',
   '/latin-ncap-uruguay':
     'Los 124 ensayos de Latin NCAP de 61 modelos que se venden en Uruguay, con enlace a cada resultado. Con el protocolo 2020, 13 dieron 0 de 5 y 10 dieron 5.',
   '/letras-de-regulacion-monetaria-uruguay':
     'Letras de Regulación Monetaria al 07/12/2026: 6,14 % a 30 días, 6,35 % a 90, 6,49 % a 180 y 6,75 % a un año. Cómo comprarlas, comisión e IRPF.',
-  '/laptops-usadas-uruguay':
-    'Laptops usadas de Facebook y Mercado Libre: procesador, RAM, disco y precio de cada una, comparado con lo que piden por máquinas iguales.',
   '/ley-de-usura-uruguay':
     'El tope de usura es un recargo sobre la tasa media del BCU: 55 % en un crédito común, 20 % en Crédito de Nómina, 30 % en otras retenciones y 80 % en mora.',
   '/libreta-de-conducir-uruguay':
@@ -405,6 +417,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/meal-prep-uruguay':
     'Desayuno, almuerzo, merienda y cena de lunes a domingo con cuatro platos que se cocinan en un día, y la lista de compras a precios de supermercado medidos.',
   '/mejor-casa-de-cambio': 'Compará las 40+ casas y ahorrá $900 frente al promedio del mercado.',
+  '/mejores-autos-para-revender-uruguay':
+    'Los modelos que mejor conservan el precio en los avisos, cuánto se pide por deportivos y 4x4, y hasta cuánto pagar un auto si volvés al país.',
   '/mejores-bancos-uruguay':
     'Tier list de bancos y fintech de Uruguay: BROU, Itaú, Santander, BBVA, Scotiabank, BTG, Heritage, Mercado Pago y Prex, por comisiones, app y atención.',
   '/mejores-prestamos-uruguay':
@@ -445,6 +459,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Notebooks, PCs y piezas usadas que piden entre 15 % y 55 % menos que sus iguales o sus piezas, con la referencia a la vista. No es una tasación.',
   '/oportunidades-inmobiliarias-uruguay':
     'Encontrá precios publicados por debajo de avisos comparables. Revisá la evidencia antes de decidir.',
+  '/oportunidades-terrenos-uruguay':
+    'Terrenos que piden menos que otros parecidos de la zona o que dan para construir y alquilar, cada uno con la cuenta a la vista y lo que falta saber.',
   '/origen-del-trafico':
     'Buscadores, asistentes de IA, redes y sitios que enlazan: de dónde llegan las visitas a Cambio Uruguay, mes a mes, y si algún enlace trae mucha gente.',
   '/pagar-cuentas-con-tarjeta':
@@ -551,6 +567,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'La empresa tiene 10 días corridos para pagarte licencia no gozada, salario vacacional y aguinaldo; después corre un recargo del 10 % (Ley 18.572).',
   '/repuestos-de-autos-uruguay':
     'Repuestos de autos en Uruguay: piezas usadas de desarmadoras, nuevas y autos por partes, con precio, por marca, modelo y año. Avisos de varias fuentes.',
+  '/residenciales-para-adultos-mayores-uruguay':
+    'Residenciales y hogares de ancianos de Uruguay por departamento y barrio: cuáles están habilitados por el MSP, teléfono, plazas y qué mirar antes de elegir.',
   '/retirar-efectivo-uruguay':
     'Cómo y dónde retirar efectivo en Uruguay siendo turista: cajeros que dan dólares y pesos, comisiones, límites, el truco de la conversión de moneda (DCC) y los mejores lugares para sacar plata en el aeropuerto, Montevideo, Punta del Este y Colonia.',
   '/ropa-por-kilo-uruguay':
@@ -603,10 +621,14 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Términos y condiciones de uso de Cambio Uruguay: naturaleza informativa de las cotizaciones, limitación de responsabilidad y propiedad intelectual.',
   '/termometro-del-mercado-uruguay':
     'Si suben, bajan o no tienen tendencia clara alquileres, viviendas, autos usados y el dólar en Uruguay, con el método a la vista, actualizado cada día.',
+  '/terrenos-en-venta-uruguay':
+    'Terrenos, chacras y campos en venta en Uruguay, en lista y en mapa: cuánto piden por m² y cuáles piden menos que otros parecidos de la zona.',
   '/tickets-mutualistas-uruguay':
     'Consultá tickets de medicamentos y órdenes de consulta de 34 instituciones. Tarifarios del MSP de julio de 2026, por afiliación, con precios base y condiciones.',
   '/tiendas-online-uruguay':
     'Antigüedad del dominio, Trustpilot, Google, menciones en Reddit y catálogos propios de las tiendas online que venden en Uruguay, con fuente y fecha.',
+  '/timbre-profesional-uruguay':
+    'En 2027 sale $ 290 para declaraciones juradas, $ 180 para un certificado médico y $ 47 para una receta. Los puntos de venta, por barrio y localidad.',
   '/trabajo-para-menores-de-edad-uruguay':
     'Se puede trabajar desde los 15 años con el carné del INAU, que es gratis: hasta 6 horas por día, de 6.00 a 22.00. Qué pide el trámite y qué se prohíbe.',
   '/trabajo-zafral-uruguay':

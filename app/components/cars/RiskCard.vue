@@ -52,13 +52,13 @@
       </blockquote>
     </div>
     <CollapsibleSection class="risk-card__details" title="Qué hay que revisar antes de señar">
-      <ul class="pl-5 mt-2">
+      <BulletList class="mt-2">
         <li v-for="risk in item.risks" :key="risk.category" class="mb-2">
           <strong>{{ CAR_RISK_GUIDE[risk.category].label }}:</strong>
           {{ CAR_RISK_GUIDE[risk.category].meaning }}
           {{ CAR_RISK_GUIDE[risk.category].check }}
         </li>
-      </ul>
+      </BulletList>
     </CollapsibleSection>
     <p v-if="item.photoConfirms" class="text-body-2 mt-0 mb-0">
       Las fotos del aviso muestran el daño que el aviso declara.

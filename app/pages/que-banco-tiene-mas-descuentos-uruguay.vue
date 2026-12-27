@@ -230,7 +230,7 @@
       <v-card variant="flat" class="cu-panel mb-4">
         <v-card-text style="max-width: 75ch">
           <h2 class="cu-block-title mb-2">Cómo elegir con estos datos</h2>
-          <ul class="text-body-2 pl-4 mb-3">
+          <BulletList class="text-body-2 mb-3">
             <li class="mb-1">
               <strong>Si vas a tener una sola tarjeta:</strong> mirá amplitud (marcas) y locales. Un
               emisor con muchas marcas te da descuento en más lugares sin pensarlo.
@@ -253,7 +253,7 @@
               <strong>Si tu gasto se concentra en un rubro</strong> (supermercado, gastronomía,
               combustible): usá la tabla de rubros, no el total.
             </li>
-          </ul>
+          </BulletList>
           <p class="text-body-2 mb-2">
             Esto mide <strong>cobertura</strong>, no cuánto ahorrás: el porcentaje de descuento
             depende de la tarjeta puntual, el día y los topes de cada banco. Para el resto de la

@@ -174,11 +174,11 @@
               Porque no pudimos sostenerlas con una fuente oficial vigente, y una cifra sin fuente
               en una decisión de este tamaño es peor que ninguna.
             </p>
-            <ul class="coop-list">
+            <BulletList>
               <li v-for="item in unpublished" :key="item.id">
                 <strong>{{ item.label }}</strong> — {{ item.why }}
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -193,7 +193,7 @@
           <!-- 7. Fuentes y vecinos -->
           <section class="mb-4">
             <h2 class="cu-section-title mb-3">Fuentes</h2>
-            <ul class="coop-list mb-6">
+            <BulletList class="mb-6">
               <li v-for="source in sources" :key="source.id">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
                   source.label
@@ -202,7 +202,7 @@
                   — con fecha {{ displayDate(source.shownAt) }}
                 </template>
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-2 coop-prose">
               Si lo que comparás es la cooperativa contra comprar con un crédito, la cuenta está en
               <NuxtLink :to="localePath('/prestamo-hipotecario-uruguay')" class="cu-link">
@@ -450,15 +450,6 @@ useHead(() => ({
   margin-top: 0;
   margin-bottom: 0;
   line-height: 1.65;
-}
-
-.coop-list {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.coop-list li + li {
-  margin-top: 0.6rem;
 }
 
 .coop-step-who {

@@ -30,7 +30,7 @@
         <h2 id="casas-incluye" class="cu-section-title mt-0 mb-3">
           Qué suele quedar fuera del precio
         </h2>
-        <ul class="cu-list cu-measure">
+        <BulletList>
           <li>
             <strong>El flete con grúa.</strong> Depende de la distancia y de si el camión entra al
             terreno. Medí el portón y mirá los cables antes de comprar: una caja de 40 pies tiene
@@ -49,7 +49,7 @@
             <strong>El IVA.</strong> Hay listas publicadas «más IVA»: la ficha lo aclara cuando el
             vendedor lo dice.
           </li>
-        </ul>
+        </BulletList>
       </section>
 
       <section class="cu-gap-above" aria-labelledby="casas-normas">
@@ -90,7 +90,7 @@
 
       <section class="cu-gap-above" aria-labelledby="casas-mirar">
         <h2 id="casas-mirar" class="cu-section-title mt-0 mb-3">Qué mirar antes de comprar</h2>
-        <ul class="cu-list cu-measure">
+        <BulletList>
           <li>
             <strong>La aislación.</strong> Es lo que separa una casa de una caja de metal: sin ella
             se calienta en verano y junta agua por dentro en invierno. Preguntá qué material lleva,
@@ -113,7 +113,7 @@
             <strong>Los pagos.</strong> Atá cada pago a un avance de obra que puedas ir a ver, con
             la fecha de entrega en el contrato.
           </li>
-        </ul>
+        </BulletList>
       </section>
     </template>
   </ContenedoresPage>

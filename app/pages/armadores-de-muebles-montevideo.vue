@@ -294,7 +294,7 @@ el teléfono.
         Los precios de arriba son por mueble y casi nunca incluyen lo mismo. Para que dos
         presupuestos se puedan comparar, mandá a cada armador lo mismo y preguntá lo mismo:
       </p>
-      <ul class="am-checklist">
+      <BulletList class="mb-4">
         <li>
           <strong>El modelo y la foto de la caja</strong> (o el enlace del producto): un ropero de 2
           puertas y uno de 6 con espejo no son el mismo trabajo.
@@ -315,7 +315,7 @@ el teléfono.
           <strong>Un precio cerrado por escrito</strong> (un mensaje alcanza) antes de que empiece,
           con el total por todos los muebles.
         </li>
-      </ul>
+      </BulletList>
       <p>
         Si el mueble viene de una tienda, mirá si la tienda ofrece el armado: algunas lo cobran
         aparte y otras lo incluyen, y en ese caso suele correr por cuenta de la tienda si algo sale
@@ -785,13 +785,6 @@ useHead(() => ({
 .am-prose p {
   max-width: 72ch;
   margin-bottom: 16px;
-}
-.am-checklist {
-  display: grid;
-  gap: 8px;
-  max-width: 72ch;
-  margin-bottom: 16px;
-  padding-left: 24px;
 }
 .am-sources {
   display: grid;

@@ -108,7 +108,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
     <!-- ── Cómo elegir ────────────────────────────────────────────────────── -->
     <section class="hub-section">
       <h2 class="cu-section-title">Cómo elegir: tractor, cortadora o robot</h2>
-      <ul class="guide-list">
+      <BulletList class="mb-0">
         <li>
           <strong>Hasta unos 300 m² de pasto</strong> alcanza con una cortadora eléctrica con cable
           o a batería, de 32 a 40 cm de corte. Es lo más barato y lo más liviano; la de cable pide
@@ -134,13 +134,13 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           (vibra) y, en una a batería, preguntá cuántos años tiene la batería, que es lo más caro de
           reponer.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
     <section id="como-leer" class="hub-section">
       <h2 class="cu-section-title">Cómo leer estos datos</h2>
-      <ul class="guide-list">
+      <BulletList class="mb-0">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados.
         </li>
@@ -165,7 +165,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         <li v-if="sourcesLine">
           Fuentes leídas en la última corrida: {{ sourcesLine }}. {{ COVERAGE_LIMIT_NOTE }}
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- ── Seguí con el detalle ───────────────────────────────────────────── -->
@@ -437,14 +437,6 @@ useHead(() => ({
 }
 .hub-section h2 {
   margin: 0 0 12px;
-}
-.guide-list {
-  margin: 0;
-  padding-left: 20px;
-  max-width: 76ch;
-}
-.guide-list li {
-  margin-top: 8px;
 }
 .card-title {
   margin: 0;

@@ -83,9 +83,9 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
         title="Qué tiene que decir el contrato"
         intro="Se firma antes de entrar, con la persona mayor o su curador, y una copia queda para el residente."
       >
-        <ul class="cu-list cu-prose">
+        <BulletList>
           <li v-for="item in RESIDENCIALES_CONTRACT" :key="item">{{ item }}</li>
-        </ul>
+        </BulletList>
       </PageSection>
 
       <PageSection id="precio" title="Cuánto cuesta un residencial">
