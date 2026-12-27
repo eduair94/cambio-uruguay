@@ -723,6 +723,10 @@ defineOgImageComponent('Cambio', {
   margin-bottom: 24px;
 }
 @media (max-width: 959px) {
+  /* La foto manda y la tarjeta no lleva caja: el aire separa un aviso del otro. */
+  .sale-detail__similar > div {
+    row-gap: 32px;
+  }
   /* Una sola columna para toda la ficha: el índice va después de las fotos y los datos, y al ser
      hermano de todas las secciones queda fijo hasta la última. */
   .sale-detail {
@@ -777,8 +781,6 @@ defineOgImageComponent('Cambio', {
 @media (max-width: 599px) {
   .sale-detail__similar > div {
     grid-template-columns: 1fr;
-    /* La foto manda y la tarjeta no lleva caja: el aire separa un aviso del otro. */
-    gap: 32px;
   }
   .sale-detail__facts :deep(.sale-facts__grid) {
     grid-template-columns: repeat(3, minmax(0, 1fr));

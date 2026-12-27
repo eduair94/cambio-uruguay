@@ -84,32 +84,13 @@
         </template>
       </p>
 
-      <div class="cheap-grid">
-        <div v-if="cheapestNew.length">
-          <h3 class="cheap-title">Nuevas</h3>
-          <div class="cu-listing-grid">
-            <MovilidadOfferCard
-              v-for="row in cheapestNew"
-              :key="row.key"
-              :offer="row.offer"
-              :variant-label="row.variantLabel"
-              categoria="bicicleta-electrica"
-            />
-          </div>
-        </div>
-        <div v-if="cheapestUsed.length">
-          <h3 class="cheap-title">Usadas</h3>
-          <div class="cu-listing-grid">
-            <MovilidadOfferCard
-              v-for="row in cheapestUsed"
-              :key="row.key"
-              :offer="row.offer"
-              :variant-label="row.variantLabel"
-              categoria="bicicleta-electrica"
-            />
-          </div>
-        </div>
-      </div>
+      <MovilidadCheapOffers
+        :groups="[
+          { title: 'Nuevas', rows: cheapestNew },
+          { title: 'Usadas', rows: cheapestUsed },
+        ]"
+        categoria="bicicleta-electrica"
+      />
     </section>
 
     <!-- ── Directorio con filtros ────────────────────────────────────────── -->

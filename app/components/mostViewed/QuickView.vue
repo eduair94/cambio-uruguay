@@ -25,7 +25,7 @@
     @next="move(1)"
   >
     <DirectoryInterest
-      v-if="index !== null"
+      v-if="index !== null && row.id"
       :directory="directory"
       :item="row.id"
       :links="[row.url]"

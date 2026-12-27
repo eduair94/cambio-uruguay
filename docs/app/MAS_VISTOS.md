@@ -15,7 +15,8 @@ mercado. Diseño: `docs/superpowers/specs/2026-12-26-directorios-mas-vistos-desi
   protagonismo y diseño ficha al darle click»): `ListingRow` con `photo` es una tarjeta con la foto a lo
   ancho de 360 a 599 px; sin foto queda la fila. `photo` del registro dice si se llena, si va entera sobre
   blanco (productos) o en su tamaño (el avatar de una cuenta). Un puesto abre su ficha; el que no tiene
-  página propia abre la emergente (`components/mostViewed/QuickView.vue`), nunca otro sitio de un toque.
+  página propia abre la emergente (`components/mostViewed/QuickView.vue`), nunca otro sitio de un toque
+  (en todos los anchos). La misma sirve a «Lo más barato» de monopatines y bicicletas (`movilidad/CheapOffers.vue`).
 - **En cada ficha y vista rápida:** `components/directory/Interest.vue`, «Cuánto se mira»: visitas de 7 y
   30 días, día por día, cuántos clics tuvo hacia el aviso original y el puesto.
 - **Job:** `currency-directory-views` (`sync_directory_views.ts`, `14 * * * *`), `classes/directoryviews/`.

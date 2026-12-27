@@ -56,4 +56,14 @@ defineProps<{
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin: 0 0 8px;
 }
+/* Una por renglón: nada que emparejar, y sin nota no queda un hueco sobre la tarjeta. */
+@media (min-width: 360px) and (max-width: 599px) {
+  .labeled-cards__item {
+    display: block;
+    grid-row: auto;
+  }
+  .labeled-cards__label {
+    margin-bottom: 4px;
+  }
+}
 </style>

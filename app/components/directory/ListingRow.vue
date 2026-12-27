@@ -187,6 +187,10 @@ const link = computed(() =>
     border-radius: 12px;
     background: rgb(var(--v-theme-surface));
   }
+  /* La tarjeta recorta: el foco del teclado va por dentro. */
+  .listing-row--card .listing-row__main:focus-visible {
+    outline-offset: -2px;
+  }
   .listing-row--card:last-child {
     border-bottom: 1px solid var(--cu-panel-stroke);
   }
