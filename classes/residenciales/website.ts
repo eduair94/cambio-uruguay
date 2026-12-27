@@ -7,7 +7,6 @@ import * as cheerio from "cheerio";
 import axios from "axios";
 import { imageSha, imageSize } from "../bankoslogos/image";
 import { robotsAllows } from "../bankosbrands/site";
-import { decodeHtml } from "../cambios/board";
 import { publicOnly } from "../publicNet";
 import reviewed from "./reviewed.json";
 import { SITE_SERVICES } from "./services";
@@ -49,6 +48,14 @@ function linesOf($: cheerio.CheerioAPI): string[] {
     for (const line of node.text().split("\n")) if (clean(line)) lines.push(clean(line));
   });
   return lines;
+}
+
+/** En UTF-8 si lo es, aunque traiga algún byte suelto de otra codificación; si no, en Windows-1252. */
+export function decodePage(bytes: Buffer): string {
+  const text = new TextDecoder("utf-8").decode(bytes);
+  const broken = text.split("\ufffd").length - 1;
+  const written = (text.match(/[^\x00-\x7f\ufffd]/g) ?? []).length;
+  return broken > written ? new TextDecoder("windows-1252").decode(bytes) : text;
 }
 
 /** Una frase por renglón: las viñetas escritas como signos (✔, •, ⊛) también separan, y dos textos que la página pega («especializadosLavandería»). */
@@ -148,7 +155,7 @@ const USEFUL = /nosotros|quienes|servicio|instalac|galeria|fotos|residencia|hoga
 /** Un enlace a un archivo no es una página. */
 const FILE = /\.\w{2,4}$/;
 
-export function readPage(html: string, pageUrl: string, useful: RegExp = USEFUL, file: RegExp = FILE): PageRead {
+export function readPage(html: string, pageUrl: string, useful: RegExp = USEFUL, file: RegExp = FILE, linesIn: (page: cheerio.CheerioAPI) => string[] = linesOf): PageRead {
   const $ = cheerio.load(html);
   const hrefs = $("a[href]").toArray().map(el => $(el).attr("href") ?? "");
   // Un sitio que enlaza dos cuentas distintas no dice cuál es la suya.
@@ -169,7 +176,7 @@ export function readPage(html: string, pageUrl: string, useful: RegExp = USEFUL,
   }
   const photos = photoUrls($, pageUrl);
   const social = { instagram: only("instagram"), facebook: only("facebook") };
-  const lines = linesOf($);
+  const lines = linesIn($);
   return { photos, links: [...links], ...social, lines, blocks: [...new Set(lines)] };
 }
 
@@ -195,7 +202,7 @@ export const pageFetcher = (userAgent: string): SiteFetch["page"] => async url =
       responseType: "arraybuffer",
       validateStatus: () => true,
     });
-    return { status: answer.status, body: decodeHtml(Buffer.from(answer.data)), finalUrl: answer.request?.res?.responseUrl || url };
+    return { status: answer.status, body: decodePage(Buffer.from(answer.data)), finalUrl: answer.request?.res?.responseUrl || url };
   } catch {
     return null;
   }
@@ -245,7 +252,7 @@ export interface SiteCrawl {
 }
 /** La portada y las páginas que enlaza y sirven, con robots.txt respetado; null si no se pudo leer. */
 export async function crawlSite(
-  website: string, fetchPage: SiteFetch["page"], { maxPages = MAX_PAGES, useful = USEFUL, file = FILE, wait = PAGE_PAUSE_MS, order = (_url: string): number => 0 } = {}
+  website: string, fetchPage: SiteFetch["page"], { maxPages = MAX_PAGES, useful = USEFUL, file = FILE, linesIn = linesOf, wait = PAGE_PAUSE_MS, order = (_url: string): number => 0 } = {}
 ): Promise<SiteCrawl | null> {
   const start = new URL(website);
   const robots = await fetchPage(`${start.origin}/robots.txt`);
@@ -276,7 +283,7 @@ export async function crawlSite(
       if (!pages.length) return null;
       continue;
     }
-    const page = readPage(answer.body, answer.finalUrl, useful, file);
+    const page = readPage(answer.body, answer.finalUrl, useful, file, linesIn);
     pages.push({ ...page, url: answer.finalUrl });
     if (pages.length === 1) queue.push(...[...page.links].sort((a, b) => order(a) - order(b)));
   }

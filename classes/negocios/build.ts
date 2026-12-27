@@ -8,6 +8,8 @@ import type { BusinessPlace, NegocioEntry, NegociosSnapshot } from "./types";
 
 /** Un negocio que Google no mostró en este plazo no se publica: su puntaje y su dirección ya son viejos. */
 export const PUBLISH_DAYS = 45;
+/** Un sitio que dejó de contestar no prueba para siempre lo que decía: se relee a los 60 días y se reintenta. */
+export const READING_DAYS = 120;
 /** Un barrido que trae menos que esta parte del anterior es una falla, no un cierre masivo. */
 const THIN = 0.6;
 
@@ -25,8 +27,8 @@ export function entryOf(place: BusinessPlace, rubro: Rubro, day: string): Negoci
   const linked = socialOf(place.details?.website ?? null);
   const site = website ? place.site : null;
   // Una lectura de otro texto no prueba lo que dice el sitio de hoy.
-  const reading = site && place.reading?.hash === readingHash(rubro.key, site.pages) ? place.reading : null;
-  const { services, prices } = acceptReading(reading, rubro, site?.pages ?? [], day);
+  const reading = site && daysBetween(site.readAt, day) <= READING_DAYS && place.reading?.hash === readingHash(rubro.key, site.pages) ? place.reading : null;
+  const { services, prices } = acceptReading(reading, rubro, site?.pages ?? [], day, site?.readAt);
   const said = new Set(services.map(service => service.key));
   const named = rubro.services.filter(service => !said.has(service.key) && service.name?.test(name)).map(({ key }) => ({ key, from: "nombre" as const, quote: null }));
   const order = rubro.services.map(service => service.key);

@@ -1,4 +1,5 @@
 // El sitio web PROPIO de un negocio: qué dirección es suya, qué páginas se leen y con qué texto.
+import type { CheerioAPI } from "cheerio";
 import { publicUrl } from "../incubadoras/http";
 import { fold } from "../residenciales/text";
 import { crawlSite, pageFetcher, socialProfile, type SiteFetch } from "../residenciales/website";
@@ -15,6 +16,23 @@ const PRICES_FIRST = /precio|tarifa|arancel|promo|oferta|plan|cuota/;
 
 /** Muchos sitios chicos son archivos sueltos: `precios.html`. */
 const FILE = /\.(?!html?$|php$|aspx?$)\w{2,4}$/i;
+
+const BLOCKS = "p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,tr,table,dd,dt,dl,figcaption,blockquote,div,section,article,aside,header,footer,main,address,button,label,summary,hr";
+/**
+ * Todo el texto de la página en orden, un renglón por bloque: también los títulos de una tabla y lo suelto al
+ * lado de un bloque, que es donde muchas tarjetas ponen el nombre o el monto. Sin el precio tachado.
+ */
+export function readableLines($: CheerioAPI): string[] {
+  $("script,style,noscript,svg,form,iframe,nav,template,del,s,strike").remove();
+  $("br").replaceWith("\n");
+  $(BLOCKS).before("\n").after("\n");
+  // Dos etiquetas pegadas son dos palabras, salvo un título animado que viene letra por letra.
+  $("span,a,b,strong,em,i,small,ins,bdi,u").each((_, el) => {
+    if ($(el).text().trim().length > 1) $(el).before("\u0001").after("\u0001");
+  });
+  const text = $("body").text().replace(/(?<=[\p{L}\p{N}])\u0001+(?=[\p{L}\p{N}$])/gu, " ").replace(/\u0001/g, "");
+  return text.split("\n").map(line => line.replace(/[\s\u00a0\u200b]+/g, " ").trim()).filter(Boolean);
+}
 
 const PRICE_LINE = /\$|\busd\b|d[oó]lares|\bpesos\b|gratis|sin costo/i;
 /** De una página larga: el comienzo y lo que rodea a cada precio, que suele estar al final. */
@@ -80,6 +98,7 @@ export async function readSite(website: string, day: string, fetchPage: SiteFetc
     maxPages: MAX_PAGES,
     useful: USEFUL,
     file: FILE,
+    linesIn: readableLines,
     order: url => (PRICES_FIRST.test(fold(decodeURI(new URL(url).pathname))) ? 0 : 1),
     wait,
   });

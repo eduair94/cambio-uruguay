@@ -56,9 +56,9 @@ interface Spot {
 }
 
 const NUMBER = String.raw`\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?(?!\d)|\d+(?:[.,]\d{1,2})?(?!\d)`;
-/** «U$S», «US$», «US $», «U$D» y «USD850» son dólares; «$», «$U» y «U$U», pesos. «U$ 150» no se sabe. */
+/** «U$S», «US$», «US $», «U$D» y «USD850» son dólares; «$», «$U» y «U$U», pesos. «U$ 150» no se sabe, y «R$ 900» son reales. */
 const DOLLARS = String.raw`u ?\$ ?s|u ?s ?\$|u ?\$ ?d|usd|dolares`;
-const PESOS = String.raw`u\$u|(?<!(?<![a-z])us? ?)\$ ?(?:u(?![a-z]))?|uyu|pesos`;
+const PESOS = String.raw`u\$u|(?<!(?<![a-z])(?:us?|a?r) ?)\$ ?(?:u(?![a-z]))?|uyu|pesos`;
 const MONEY = new RegExp(`(?:(?<![a-z])(${DOLLARS})|(?:${PESOS})) ?:? ?(${NUMBER})(?: ?(${DOLLARS})(?![a-z]))?|(?<![\\d.,])(${NUMBER}) ?(?:(${DOLLARS})(?![a-z])|(?:pesos|uyu|\\$)(?! ?\\d))`, "g");
 
 /** «1.700», «1,700», «1700» y «1.700,50». Con tres cifras detrás, el punto o la coma son de miles. */
@@ -108,6 +108,8 @@ function spotsOf(quote: unknown, pages: readonly Page[]): Spot[] {
   });
 }
 const lineAt = (page: Page, at: number): number => page.lines.findIndex(line => at < line.end + 1);
+const textOf = (page: Page, index: number): string => (page.lines[index] ? page.plain.slice(page.lines[index].start, page.lines[index].end) : "");
+const hasMoney = (text: string): boolean => moneyIn(text).length > 0;
 
 // ── ¿Lo dice? ───────────────────────────────────────────────────────────────────────────────────
 
@@ -139,35 +141,67 @@ const says = (spot: Spot, service: RubroService): boolean =>
 
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "se(?:p)?tiembre", "octubre", "noviembre", "diciembre"];
 const MONTH = new RegExp(`(?:\\b(\\d{1,2})(?: de)? )?\\b(${MONTHS.join("|")})\\b(?: (?:del? )?(20\\d\\d))?`, "g");
-const NUMERIC = /\b(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}|\d{2}))?\b/g;
+const NUMERIC = /\b(?!24\/7\b)(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}|\d{2}))?\b/g;
 const YEAR = /\b20[12]\d\b/g;
 /** «Desde 2015 cuidamos tu sonrisa» no es la fecha de un precio. */
 const SINCE = /(?:desde|fundad[ao]s?|cread[ao]s?|inici\w+|trayectoria|experiencia)(?: [a-z]+){0,3} $/;
-const UNTIL = /\bhasta\b|\bval\w+\b|\bvigen\w*|\bvence\w*/;
+const UNTIL = /\bhasta\b|\bval\w+\b|\bvigen\w*|\bvence\w*|\bdurante\b|\bsolo (?:por|en)\b|\b(?:este|todo el|por el) mes\b/;
 const PROMO = /\bpromo|\bdescuento|\boferta|\bbonific|\bantes\b|\btiempo limitado|\d ?% ?off|\bcyber|\bblack\b/;
 
 const lastDay = (year: number, month: number, day?: number): string => new Date(Date.UTC(year, day ? month - 1 : month, day ?? 0)).toISOString().slice(0, 10);
-/** ¿Ese texto habla de una fecha que ya pasó? Un mes sin año es del año en que se leyó. */
-function isOver(text: string, day: string, readYear: number): boolean {
-  if ([...text.matchAll(YEAR)].some(match => Number(match[0]) < Number(day.slice(0, 4)) && !SINCE.test(text.slice(0, match.index)))) return true;
+/** El último día que nombra ese texto. Un mes sin año es del año en que se leyó. */
+function lastDayIn(text: string, readYear: number): string | null {
   const plain = text.replace(MONEY, blank);
-  if (!UNTIL.test(plain) && !PROMO.test(plain)) return false;
   const ends = [
     ...[...plain.matchAll(MONTH)].map(([, date, name, year]) => lastDay(Number(year ?? readYear), MONTHS.findIndex(month => new RegExp(`^${month}$`).test(name)) + 1, date ? Number(date) : undefined)),
     ...[...plain.matchAll(NUMERIC)].flatMap(([, date, month, year]) =>
       Number(month) >= 1 && Number(month) <= 12 && Number(date) <= 31 ? [lastDay(year ? Number(year) % 100 + 2000 : readYear, Number(month), Number(date))] : []
     ),
   ].sort();
-  return ends.length > 0 && ends[ends.length - 1] < day;
+  return ends.pop() ?? null;
+}
+/** ¿Ese texto habla de una fecha que ya pasó? */
+function isOver(text: string, day: string, readYear: number): boolean {
+  if ([...text.matchAll(YEAR)].some(match => Number(match[0]) < Number(day.slice(0, 4)) && !SINCE.test(text.slice(0, match.index)))) return true;
+  const plain = text.replace(MONEY, blank);
+  const end = UNTIL.test(plain) || PROMO.test(plain) ? lastDayIn(text, readYear) : null;
+  return !!end && end < day;
+}
+/** «Durante noviembre», «válido hasta el 30/11». */
+const isDated = (text: string): boolean => UNTIL.test(text) && !!lastDayIn(text, 2000);
+/** Hasta dónde se busca la fecha de una promoción, y cuánto dura publicada la que no dice ninguna. */
+const PROMO_REACH = 6;
+const UNDATED_PROMO_DAYS = 30;
+/** Una promoción vale hasta la fecha escrita más cerca: en su renglón, en el de abajo o en el párrafo de arriba. */
+function promoIsOver(page: Page, first: number, last: number, day: string, { readYear, seen }: Moment): boolean {
+  for (let step = 0; step <= PROMO_REACH; step++) {
+    const near = step ? [textOf(page, first - step), textOf(page, last + step)] : [page.plain.slice(page.lines[first].start, page.lines[last].end)];
+    const ends = near.map(text => lastDayIn(text, readYear)).filter((end): end is string => !!end);
+    // Con una fecha arriba y otra abajo no se sabe cuál es la suya: vale la que vence antes.
+    if (ends.length) return ends.sort()[0] < day;
+  }
+  return Date.parse(day) - Date.parse(seen) > UNDATED_PROMO_DAYS * 86_400_000;
+}
+interface Moment {
+  /** El año de la lectura: el de un mes escrito sin año. */
+  readYear: number;
+  /** El último día en que el sitio decía esto. */
+  seen: string;
 }
 /** Una lista de precios lleva el año en el título, no en cada renglón. */
-const TITLE = /precio|tarifa|arancel|lista|vigen|valores|promo/;
+const TITLE = /precio|tarifa|arancel|lista|vigen|valores|promo|beneficio/;
 const TITLE_REACH = 60;
-function titleIsOver(page: Page, index: number, day: string, readYear: number): boolean {
-  for (let line = index - 1; line >= Math.max(0, index - TITLE_REACH); line--) {
-    const text = page.plain.slice(page.lines[line].start, page.lines[line].end);
-    if (text.length <= 120 && !moneyIn(text).length && TITLE.test(text) && /\b20[12]\d\b/.test(text)) return isOver(text, day, readYear);
-  }
+const isTitle = (text: string): boolean => text.length <= 120 && !hasMoney(text) && TITLE.test(text);
+/** El título más cercano hacia arriba que cumple `like`. */
+function titleOver(page: Page, index: number, like: (text: string) => boolean): string | null {
+  for (let line = index - 1; line >= Math.max(0, index - TITLE_REACH); line--) if (isTitle(textOf(page, line)) && like(textOf(page, line))) return textOf(page, line);
+  return null;
+}
+const titleIsOver = (page: Page, index: number, day: string, readYear: number): boolean => isOver(titleOver(page, index, text => /\b20[12]\d\b/.test(text)) ?? "", day, readYear);
+/** «PROMO NOVIEMBRE» arriba de la tarjeta. */
+const PROMO_TITLE = /\bpromo|\boferta|\bcyber|\bblack friday/;
+function underPromo(page: Page, index: number): boolean {
+  for (let line = index - 1; line >= Math.max(0, index - PROMO_REACH); line--) if (textOf(page, line).length <= 80 && !hasMoney(textOf(page, line)) && PROMO_TITLE.test(textOf(page, line))) return true;
   return false;
 }
 
@@ -175,9 +209,27 @@ function titleIsOver(page: Page, index: number, day: string, readYear: number): 
 
 /** Lo que acompaña al servicio sin ser lo que se cobra: «corona (sobre implante)», «limpieza para niños». */
 const ASIDE = [/\([^)]*\)?/g, /\b(?:no |sin )?inclu(?:ye|yen|yendo|ido|ida)\b.*/g, /\bsobre (?:el |los |un )?[a-z]+/g, /\bpara [a-z]+(?: (?:y|o|e) [a-z]+)*/g, /\b(?:previ[ao]|despues|antes) (?:de|a) .*/g, /\bcon (?:tu|el|la|cada|su) .*/g];
-const TOGETHER = /[+&,/]|\b(?:y|e|o|mas)\b/;
+const TOGETHER = /[+&,/]|\b(?:y|e|o|mas|con)\b/;
 /** Un monto que no es el precio: lo que se ahorra, un tope, una seña. */
 const NOT_THE_PRICE = /(?:descuento|ahorr\w*|bonific\w*|hasta|sena|matricula|inscripcion|estacionamiento|envio|\d cuotas?)(?: (?:de|x|por))?\W*$/;
+/** Una cuota, una entrega o un ahorro, escritos en cualquier lugar entre el nombre y el monto. */
+const INSTALMENT_BEFORE = /\bcuotas?\b|\bpagos\b|\bpago (?:inicial|mensual|parcial|de)\b|\bentrega\b|\banticipo\b|\bfinanci\w+|\bsena\b|\bahorr\w+|\d ?x\W*$/;
+const INSTALMENT_AFTER = /^(?!\W*(?:[a-z]+ ){0,2}hasta\b)\W*(?:(?:[a-z]+ ){0,3}(?:x|por|en) ?(?:\d+|tres|seis|diez|doce) ?(?:cuotas?|pagos?|meses|veces)\b|(?:la |por |cada |de |como )?(?:cuotas?|entrega|anticipo|sena|inicial(?:es)?)\b)/;
+/** «$ 48.000 en 12 cuotas de $ 4.000»: el primero es el total. */
+const INSTALMENTS_OF = /\b(?:cuotas|pagos)\b[^.]{0,30}\bde\W*$/;
+/** Un trabajo sobre lo que ya se hizo no es el tratamiento: «control de ortodoncia», «reparación de prótesis». */
+const JOINED = String.raw`(?: [a-z]+)?(?: (?:de|del|la|las|los|el|tu|tus|para|su|sus))+ $`;
+const NOT_ITSELF = new RegExp(String.raw`\b(?:control(?:es)?|retir\w+|remocion|reposicion|repar\w+|compostura|rebase|estudios?|planificacion|mantenimiento|recement\w*|ajustes?|cambios?|provisori[ao]s?|limpieza)` + JOINED);
+const ONLY_PART = new RegExp(String.raw`\b(?:colocacion|instalacion|cementado)` + JOINED);
+const PROVISIONAL = /^\W*(?:[a-z]+ )?(?:provisori|provisional|temporari|temporal|de (?:estudio|repuesto|prueba))/;
+/** Lo que se quita ES la limpieza y el arreglo: «remoción de sarro». */
+const REMOVED = /^(?:sarro|caries)$/;
+/** El precio de unos pocos: el de los socios de un plan. */
+const MEMBERS = /(?<!\bno )\b(?:soci[oa]s?|afiliad\w*|beneficiari\w*|convenios?|cobertura|exclusiv\w+ para)\b/;
+/** Lo que vale en general, dicho por un artículo. */
+const MARKET = /\bpromedio\b|\ben el mercado\b|\b(?:costos?|precios?|valor|cuestan?|salen?|vale)\b.*\ben (?:uruguay|argentina)\b|\ben (?:uruguay|argentina)\b.*\b(?:costos?|precios?|cuestan?|vale)\b|\boscil\w+|\bsuelen? (?:costar|valer|salir|rondar|estar)\b|\brond\w+|\bpued\w+ (?:costar|valer|variar|salir)/;
+const TAX_APART = /^\W*(?:[a-z]+ )?(?:\+|\bmas\b|\bsin\b|\bno inclu\w+(?: el)?) ?iva\b/;
+const PACK = /\bpacks?\b|\bcombos?\b|\bpaquetes?\b|\bplan(?:es)?\b(?! de)/;
 const NOT_THE_PRICE_AFTER = /^\W*(?:de )?(?:descuento|off\b|menos|ahorro|bonific)/;
 const OLD_PRICE = /\b(?:antes|precio (?:anterior|de lista|normal|regular)|de lista|era)\W*(?:de )?\W*$/;
 const NEAR = 160;
@@ -205,9 +257,19 @@ const isPlan = (service: RubroService): boolean => service.key === "plan" || ser
 interface Named {
   service: RubroService;
   at: number;
-  /** El renglón que lo nombra, y lo que sigue al monto. */
+  /** El renglón que lo nombra: entero, hasta el nombre y desde el nombre. */
   before: string;
+  lead: string;
+  rest: string;
+  /** Del nombre al monto. */
+  between: string;
+  /** Lo que sigue al monto, con el renglón de abajo si habla de este precio. */
   after: string;
+}
+/** El renglón de abajo de un precio, si no nombra otra cosa: «x 12 cuotas», «Trimestral», «Válido hasta el 30/11». */
+function noteBelow(page: Page, index: number, rubro: Rubro): string {
+  const text = textOf(page, index + 1);
+  return text.length <= 90 && !hasMoney(text) && !rubro.services.some(service => !isPlan(service) && service.proof.test(text)) ? text : "";
 }
 function namedBy(page: Page, money: Money, rubro: Rubro): Named | null {
   const { plain, lines } = page;
@@ -218,7 +280,11 @@ function namedBy(page: Page, money: Money, rubro: Rubro): Named | null {
   while (previous >= 0 && OLD_PRICE.test(plain.slice(Math.max(0, page.money[previous].start - 40), page.money[previous].start))) previous--;
   const floor = Math.max(page.money[previous]?.end ?? 0, money.start - NEAR);
   const next = Math.min(page.money[index + 1]?.start ?? plain.length, lines[line].end, money.end + 60);
-  const after = plain.slice(money.end, next).split(/[;|]|\.\s/)[0];
+  const alone = next === lines[line].end;
+  const written = plain.slice(money.end, next).split(/[;|]|\.\s/)[0];
+  const after = alone ? `${written} ${noteBelow(page, line, rubro)}` : written;
+  // Dos montos pegados: el tachado y el de hoy, o el de socios y el de todos. La página no dice cuál es cuál.
+  if ([index, index + 1].some(item => page.money[item - 1] && page.money[item] && page.money[item].currency === page.money[item - 1].currency && !plain.slice(page.money[item - 1].end, page.money[item].start).trim())) return null;
   const tail = plain.slice(Math.max(floor, lines[line].start), money.start);
   if (NOT_THE_PRICE.test(tail) || NOT_THE_PRICE_AFTER.test(after)) return null;
   if (OLD_PRICE.test(tail) && page.money[index + 1]?.start < lines[line].end) return null;
@@ -229,14 +295,16 @@ function namedBy(page: Page, money: Money, rubro: Rubro): Named | null {
     const stops = [...text.matchAll(/[.;|]\s|[!?]|\ba? ?consultar\b/g)].map(stop => stop.index! + stop[0].length);
     const cut = stops.reverse().find(stop => /[a-z]/.test(text.slice(stop))) ?? 0;
     const subject = subjectOf(text.slice(cut), rubro);
-    return subject && { service: subject.service, at: from + cut + subject.from, before: text.slice(cut), after };
+    if (!subject) return subject;
+    const at = from + cut + subject.from;
+    return { service: subject.service, at, before: text.slice(cut), lead: text.slice(cut, cut + subject.from), rest: text.slice(cut + subject.to), between: at < money.start ? plain.slice(from + cut + subject.to, money.start) : plain.slice(money.end, at), after };
   };
   const own = pick(Math.max(floor, lines[line].start), money.start);
   if (own !== undefined) return own;
   if (!/[a-z]/.test(tail.replace(/\bdesde\b/, ""))) {
     // «$ 1.700 Limpieza» en un renglón con un solo monto.
-    if (/[a-z]/.test(after) && !page.money.some(other => other !== money && other.start >= lines[line].start && other.end <= lines[line].end)) {
-      const right = pick(money.end, money.end + after.length);
+    if (/[a-z]/.test(written) && !page.money.some(other => other !== money && other.start >= lines[line].start && other.end <= lines[line].end)) {
+      const right = pick(money.end, money.end + written.length);
       if (right !== undefined) return right;
     }
   }
@@ -244,10 +312,38 @@ function namedBy(page: Page, money: Money, rubro: Rubro): Named | null {
     const other = lines[page.amountFirst ? line + step : line - step];
     if (!other || (page.amountFirst ? page.money[index + 1]?.start < other.end : other.start < floor)) return null;
     const found = pick(other.start, other.end);
-    if (found !== undefined) return found;
+    if (found) return isInPack(page, line - step, found.service, rubro) ? null : found;
+    if (found === null) return null;
     if (!DESCRIPTION.test(plain.slice(other.start, other.end))) return null;
   }
   return null;
+}
+
+/** Tres palabras como mucho, y no «Trabajamos con prótesis». */
+const LIST_ITEM = /^(?!.*mos\b)\W*[a-z]+(?:\W+[a-z]+){0,2}\W*$/;
+/** «Consulta / Limpieza / Blanqueamiento / $ 7.500»: el precio es del conjunto, no del último renglón. */
+function isInPack(page: Page, index: number, service: RubroService, rubro: Rubro): boolean {
+  if (page.amountFirst || isPlan(service)) return false;
+  const above = textOf(page, index - 1);
+  if (/^\W*\+\W*$/.test(above) || /^\W*\+/.test(textOf(page, index))) return true;
+  if (!hasMoney(above) && LIST_ITEM.test(above) && !isTitle(above) && rubro.services.some(other => other.band && other !== service && other.proof.test(above)) && !service.proof.test(above)) return true;
+  for (let line = index; line >= Math.max(0, index - PROMO_REACH) && !hasMoney(textOf(page, line)); line--) if (PACK.test(textOf(page, line))) return true;
+  return false;
+}
+/** ¿Es lo que paga cualquiera por ese tratamiento entero? */
+function isItsPrice(page: Page, money: Money, named: Named): boolean {
+  const line = lineAt(page, money.start);
+  if (TAX_APART.test(named.after)) return false;
+  if (isPlan(named.service)) return true;
+  const { lead, rest, between, after } = named;
+  const next = page.money[page.money.indexOf(money) + 1];
+  const isTotal = !!next && next.value < money.value && INSTALMENTS_OF.test(page.plain.slice(money.end, next.start));
+  if (INSTALMENT_BEFORE.test(between) || INSTALMENT_BEFORE.test(lead) || (INSTALMENT_AFTER.test(after) && !isTotal)) return false;
+  if ((NOT_ITSELF.test(lead) && !REMOVED.test(page.plain.slice(named.at).match(/^[a-z]+/)?.[0] ?? "")) || PROVISIONAL.test(rest)) return false;
+  if (PACK.test(lead)) return false;
+  const near = `${lead} ${between} ${after}`;
+  const above = textOf(page, lineAt(page, named.at) - 1);
+  return !MARKET.test(near) && !MEMBERS.test(`${near} ${hasMoney(above) ? "" : above}`) && !MEMBERS.test(titleOver(page, line, () => true) ?? "");
 }
 
 // ── De qué clase es ─────────────────────────────────────────────────────────────────────────────
@@ -255,22 +351,24 @@ function namedBy(page: Page, money: Money, rubro: Rubro): Named | null {
 const PER_MONTH_AFTER = /^\W*(?:(?:uyu|pesos|iva inc\w*) )?\W*(?:(?:por|x|al|cada) ?mes\b|\/ ?mes\b|mensual)/;
 const PER_MONTH = /\bmensual|\bpor mes\b|\bcuota (?:social|habitual)/;
 /** En un gimnasio, lo que no es la cuota del mes. */
-const OTHER_PERIOD = /\bdiari[ao]|\bpor dia\b|\bclase\b|matricula|inscripcion|\b(?:bi|tri|cuatri|se)mestral|\banual|\bsemanal|quincen|\b(?:[2-9]|1[0-2]|dos|tres|seis|doce) meses\b/;
-const PART = /\b(?:por|cada) (?:etapa|maxilar|sesion|arcada|fase|pieza)\b|\bcada una?\b|\bc\/u\b/;
+const OTHER_PERIOD = /\bdiari[ao]|\b(?:por|un|1) dia\b|\bpor hora\b|\bturistas?\b|\bclase\b|\b\d+ (?:clases|sesiones|pases|ingresos)\b(?! (?:por|a la) semana)|matricula|inscripcion|\b(?:bi|tri|cuatri|se)mestr|\banual|\bano\b|\bsemanal(?!es)|quincen|\b(?:[2-9]|1[0-2]|dos|tres|seis|doce) meses\b/;
+const PART = /\b(?:por|cada) (?:etapa|maxilar|sesion|arcada|fase|pieza|diente|unidad|rueda|cubierta|control|elemento)\b|\bcada una?\b|\bc\/u\b/;
 const RANGE = /^ ?(?:a|-|–|hasta|y) ?(?:u|\$)/;
 
 /** null si es de otro período y no se puede publicar como cuota del mes. */
 function kindOf(raw: PriceKind, spot: Spot, money: Money, named: Named): PriceKind | null {
-  const near = `${named.before} ${named.after}`;
+  const { page } = spot;
+  const near = `${named.before} ${named.between} ${named.after}`;
   const monthly = PER_MONTH_AFTER.test(named.after) || PER_MONTH.test(named.before);
   if (isPlan(named.service)) {
-    const above = spot.page.plain.slice(Math.max(0, money.start - 600), money.start);
+    // El título de arriba vale sólo si la lectura también dijo que es por mes.
+    const above = raw === "mensual" ? page.plain.slice(Math.max(0, money.start - 600), money.start) : "";
     if (OTHER_PERIOD.test(near) || !(monthly || /\bcuota\b/.test(named.before) || PER_MONTH.test(above))) return null;
   }
   if (monthly || isPlan(named.service)) return "mensual";
-  if (raw === "promo" || PROMO.test(plainOf(spot.quote)) || PROMO.test(near)) return "promo";
-  if (raw === "parte" || raw === "mensual" || PART.test(near)) return "parte";
-  return raw === "desde" || /\bdesde\b/.test(named.before) || /\bdesde\W*$/.test(spot.page.plain.slice(Math.max(0, money.start - 10), money.start)) || RANGE.test(spot.page.plain.slice(money.end, money.end + 8)) ? "desde" : "precio";
+  if (raw === "promo" || PROMO.test(plainOf(spot.quote)) || PROMO.test(near) || isDated(named.after) || underPromo(page, lineAt(page, named.at))) return "promo";
+  if (raw === "parte" || raw === "mensual" || PART.test(near) || ONLY_PART.test(named.lead)) return "parte";
+  return raw === "desde" || /\bdesde\b/.test(`${named.before} ${named.between}`) || RANGE.test(page.plain.slice(money.end, money.end + 8)) ? "desde" : "precio";
 }
 
 // ── La consulta gratis ──────────────────────────────────────────────────────────────────────────
@@ -278,21 +376,26 @@ function kindOf(raw: PriceKind, spot: Spot, money: Money, named: Named): PriceKi
 const FREE = /(?:\bconsultas?|evaluacion|valoracion|diagnostico)\b((?:[\s:,-]+[a-z]+){0,8}?)[\s:,-]+(?:(?:es|son) )?(?:totalmente )?(?:gratis|gratuit[ao]s?|sin (?:costo|cargo)|no tiene costo)\b/g;
 const NOT_FREE_BETWEEN = /\b(?:no|ni|sin|con|segunda|estacionamiento|parking|control|envio)\b/;
 /** «Con tu cobertura, consultas sin cargo» es un beneficio del plan, y «con el tratamiento» es una condición. */
-const CONDITION = /\bcobertura|\bafiliad|\bsoci[oa]s?\b|\bplan(?:es)?\b|\bconvenio|\bsegunda\b|\bproxima\b|\bcon (?:el|la|tu|su|cada)\b|\bal (?:contratar|iniciar|realizar)|\bsi (?:te|se|ini|contr)|\bpor (?:whatsapp|mail|telefono)|\bonline\b/;
+const CONDITION = /\bcobertura|\bafiliad|\bsoci[oa]s?\b|\bplan(?:es)?\b|\bconvenio|\bsegunda\b|\bproxima\b|\bcon (?:el|la|tu|su|cada)\b|\bal (?:contratar|iniciar|realizar)|\bsi (?:te|se|ini|contr)|\bpor (?:whatsapp|mail|telefono)|\bonline\b|\bcompr\w+|\badquir\w+|\bpresentando\b|\bjubilad|\bmenores\b/;
+/** Lo mismo, dicho en el título de arriba o en el renglón de abajo. */
+const FOR_MEMBERS = /\bcobertura|\bafiliad|\bsoci[oa]s?\b|\bplan(?:es)?\b(?! de tratamiento)|\bconvenio|\bbeneficios?\b|\bcontrat/;
+const CONDITION_REACH = 3;
+const isForMembers = (page: Page, first: number, last: number): boolean =>
+  (FOR_MEMBERS.test(textOf(page, last + 1)) && !/gratis|gratuit|sin (?:costo|cargo)/.test(textOf(page, last + 1))) || Array.from({ length: CONDITION_REACH }, (_, step) => textOf(page, first - 1 - step)).some(text => text.length <= 90 && FOR_MEMBERS.test(text));
 const saysFree = ({ page, start, end }: Spot): boolean =>
   [...page.plain.slice(start, end).matchAll(FREE)].some(match => {
     const at = start + match.index!;
-    const from = page.lines[lineAt(page, at)].start;
-    const to = page.lines[lineAt(page, at + match[0].length - 1)].end;
-    const sentence = page.plain.slice(from, to).split(/[.;]\s/).find(part => /gratis|gratuit|costo|cargo/.test(part)) ?? "";
-    return !NOT_FREE_BETWEEN.test(match[1]) && !CONDITION.test(sentence) && !deniedAt(page, at);
+    const first = lineAt(page, at);
+    const last = lineAt(page, at + match[0].length - 1);
+    const sentence = page.plain.slice(page.lines[first].start, page.lines[last].end).split(/[.;]\s/).find(part => /gratis|gratuit|costo|cargo/.test(part)) ?? "";
+    return !NOT_FREE_BETWEEN.test(match[1]) && !CONDITION.test(sentence) && !isForMembers(page, first, last) && !deniedAt(page, at);
   });
 
 // ── Lo publicable ───────────────────────────────────────────────────────────────────────────────
 
 const DOLLAR_BAND = 40;
 
-function acceptPrice(raw: RawPrice, rubro: Rubro, pages: readonly Page[], day: string, readYear: number): NegocioPrice | null {
+function acceptPrice(raw: RawPrice, rubro: Rubro, pages: readonly Page[], day: string, moment: Moment): NegocioPrice | null {
   const service = rubro.services.find(item => item.key === raw?.service);
   if (!service?.band || typeof raw.amount !== "number") return null;
   const [low, high] = service.band;
@@ -300,8 +403,10 @@ function acceptPrice(raw: RawPrice, rubro: Rubro, pages: readonly Page[], day: s
   for (const spot of spotsOf(raw.quote, pages)) {
     const { page, quote, start, end } = spot;
     const first = lineAt(page, start);
-    const around = page.plain.slice(page.lines[first].start, page.lines[lineAt(page, end - 1)].end);
-    if (isOver(around, day, readYear) || titleIsOver(page, first, day, readYear)) continue;
+    const last = lineAt(page, end - 1);
+    const around = `${page.plain.slice(page.lines[first].start, page.lines[last].end)} ${noteBelow(page, last, rubro)}`;
+    if (isOver(around, day, moment.readYear) || titleIsOver(page, first, day, moment.readYear)) continue;
+    const isCurrent = (kind: PriceKind): boolean => kind !== "promo" || !promoIsOver(page, first, last, day, moment);
     const base = {
       service: service.key,
       // El rótulo es un trozo de la frase; armado con palabras sueltas podría decir lo contrario.
@@ -310,30 +415,34 @@ function acceptPrice(raw: RawPrice, rubro: Rubro, pages: readonly Page[], day: s
       url: page.url,
     };
     if (raw.amount === 0) {
-      if (service.key === "consulta" && saysFree(spot)) return { ...base, amount: 0, currency: "UYU", kind: "precio" };
+      const kind: PriceKind = PROMO.test(around) || isDated(around) || underPromo(page, first) ? "promo" : "precio";
+      if (service.key === "consulta" && saysFree(spot) && isCurrent(kind)) return { ...base, amount: 0, currency: "UYU", kind };
       continue;
     }
     for (const money of page.money) {
       if (money.start < start || money.end > end || money.value !== raw.amount || money.currency !== raw.currency) continue;
       const pesos = money.currency === "USD" ? money.value * DOLLAR_BAND : money.value;
       const named = pesos >= low && pesos <= high ? namedBy(page, money, rubro) : null;
-      if (named?.service !== service || named.at < start || named.at >= end || deniedAt(page, named.at)) continue;
+      if (named?.service !== service || named.at < start || named.at >= end || deniedAt(page, named.at) || !isItsPrice(page, money, named)) continue;
       const kind = kindOf(raw.kind, spot, money, named);
-      if (kind) return { ...base, amount: money.value, currency: money.currency, kind };
+      if (kind && isCurrent(kind)) return { ...base, amount: money.value, currency: money.currency, kind };
     }
   }
   return null;
 }
 
-/** Lo publicable de una lectura el día `day`. Pura: se rehace en cada publicación, y así una promoción vence. */
-export function acceptReading(reading: SiteReading | null, rubro: Rubro, pages: SitePages, day: string): { services: NegocioService[]; prices: NegocioPrice[] } {
+/**
+ * Lo publicable de una lectura el día `day`. Pura: se rehace en cada publicación, y así una promoción vence.
+ * `seen` es la última vez que el sitio decía esto: puede ser después de la lectura, si no cambió.
+ */
+export function acceptReading(reading: SiteReading | null, rubro: Rubro, pages: SitePages, day: string, seen = reading?.readAt ?? day): { services: NegocioService[]; prices: NegocioPrice[] } {
   if (!reading) return { services: [], prices: [] };
   const raw = (reading.raw ?? {}) as Partial<RawReading>;
   const written = pages.map(page => pageOf(page, rubro));
-  const readYear = Number(reading.readAt.slice(0, 4));
+  const moment: Moment = { readYear: Number(reading.readAt.slice(0, 4)), seen };
   const prices = new Map<string, NegocioPrice>();
   for (const item of Array.isArray(raw.prices) ? raw.prices : []) {
-    const price = acceptPrice(item, rubro, written, day, readYear);
+    const price = acceptPrice(item, rubro, written, day, moment);
     if (price) prices.set([price.service, price.amount, price.currency, price.kind].join(), price);
   }
   const services = new Map<string, NegocioService>();

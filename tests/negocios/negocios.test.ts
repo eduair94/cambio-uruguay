@@ -7,7 +7,8 @@ import { hoursOf, placeFacts, placeName, slugFor } from "../../classes/negocios/
 import { readingHash } from "../../classes/negocios/reading";
 import { RUBROS, rubroOf } from "../../classes/negocios/rubros";
 import { refreshed, runNegocios, type RunOptions } from "../../classes/negocios/run";
-import { ownWebsite, pageText, readSite, siteKey } from "../../classes/negocios/site";
+import { ownWebsite, pageText, readableLines, readSite, siteKey } from "../../classes/negocios/site";
+import { decodePage, readPage } from "../../classes/residenciales/website";
 import { isInternalAddress, publicOnly } from "../../classes/publicNet";
 import { memoryStore } from "../../classes/negocios/store";
 import { newSweep, rootCells, runSweep, splitCell, touchesUruguay, type AskNearby, type SweepState } from "../../classes/negocios/sweep";
@@ -290,10 +291,10 @@ describe("el barrido", () => {
 });
 
 describe("lo que encontró la revisión del 27/12/2026", () => {
-  const read = (text: string, item: Partial<Record<"service" | "amount" | "currency" | "kind" | "quote" | "label", unknown>>, { rubro = "dentistas", day = DAY } = {}) => {
+  const read = (text: string, item: Partial<Record<"service" | "amount" | "currency" | "kind" | "quote" | "label", unknown>>, { rubro = "dentistas", day = DAY, readAt = DAY, seen = undefined as string | undefined } = {}) => {
     const pages = [{ url: "https://sol.uy/", text }];
     const raw = { services: [], prices: [{ label: "", currency: "UYU", kind: "precio", quote: text.replace(/\n/g, " "), ...item }] };
-    return acceptReading({ hash: "", readAt: DAY, model: "m", raw }, rubroOf(rubro)!, pages, day).prices.map(({ service, amount, currency, kind }) => [service, amount, currency, kind].join(" "))[0] ?? null;
+    return acceptReading({ hash: "", readAt, model: "m", raw }, rubroOf(rubro)!, pages, day, seen).prices.map(({ service, amount, currency, kind }) => [service, amount, currency, kind].join(" "))[0] ?? null;
   };
   const says = (text: string, service: string, quote = text, rubro = "dentistas"): boolean =>
     acceptReading({ hash: "", readAt: DAY, model: "m", raw: { services: [{ service, quote }], prices: [] } }, rubroOf(rubro)!, [{ url: "https://sol.uy/", text }], DAY).services.length === 1;
@@ -363,10 +364,63 @@ describe("lo que encontró la revisión del 27/12/2026", () => {
     expect(read("Blanqueamiento $ 4.400. Consultá por WhatsApp", { service: "consulta", amount: 4400 })).toBeNull();
   });
   it("en un gimnasio, la cuota es la del mes", () => {
-    const cuota = (text: string, amount: number) => read(text, { service: "cuota", amount }, { rubro: "gimnasios" });
+    const cuota = (text: string, amount: number, kind = "precio") => read(text, { service: "cuota", amount, kind }, { rubro: "gimnasios" });
     expect(cuota("Pase diario $ 650 - Pase mensual $ 1.800", 1800)).toBe("cuota 1800 UYU mensual");
-    expect(cuota("Cuotas mensuales\n3 veces por semana $ 1.850", 1850)).toBe("cuota 1850 UYU mensual");
+    expect(cuota("Cuotas mensuales\n3 veces por semana $ 1.850", 1850, "mensual")).toBe("cuota 1850 UYU mensual");
+    expect(cuota("Plan Full\n$ 1.850\npor mes", 1850)).toBe("cuota 1850 UYU mensual");
+    for (const [text, amount] of [["Pase por un día $ 500", 500], ["Pase libre 1 día $ 500", 500], ["Pase turista $ 600", 600], ["Pase 10 clases $ 2.500", 2500], ["Plan Full $ 5.400 por trimestre", 5400], ["Plan Full\n$ 5.400\nTrimestral", 5400]] as const)
+      for (const kind of ["precio", "mensual"]) expect(read(`Cuota mensual $ 1.800\n${text}`, { service: "cuota", amount, kind, quote: text.replace(/\n/g, " ") }, { rubro: "gimnasios" }), text).toBeNull();
     for (const [text, amount] of [["Pase diario $ 650 - Pase mensual $ 1.800", 650], ["Matrícula $ 1.000, cuota mensual $ 1.800", 1000], ["Plan trimestral $ 5.400", 5400], ["Semestral $ 8.900", 8900], ["Clase con personal trainer $ 700, plan a medida", 700], ["Cuota mensual $ 1.800. Tel 2400 1234", 2400]] as const) expect(cuota(text, amount), text).toBeNull();
+  });
+  it("la cuota, la entrega o el ahorro no son el precio, estén donde estén", () => {
+    for (const text of ["Ortodoncia en 12 cuotas sin interés de $ 2.900", "Ortodoncia $ 2.900 x 12 cuotas", "Ortodoncia 12 pagos de $ 2.900", "Ortodoncia 12 x $ 2.900", "Ortodoncia desde $ 2.900 en 12 cuotas", "Ortodoncia\nFinanciación en hasta 12 cuotas de\n$ 2.900", "Ortodoncia\n$ 2.900\nx 12 cuotas"])
+      expect(read(text, { service: "brackets", amount: 2900 }), text).toBeNull();
+    expect(read("Implante dental\nEntrega inicial de solamente\n$ 15.000", { service: "implante", amount: 15000 })).toBeNull();
+    expect(read("Blanqueamiento\nAhorrá pagando al contado hasta\n$ 1.500", { service: "blanqueamiento", amount: 1500 })).toBeNull();
+    expect(read("Implante\n$ 48.000\nHasta 12 cuotas sin recargo", { service: "implante", amount: 48000 })).toBe("implante 48000 UYU precio");
+  });
+  it("una promoción vence por la fecha de al lado, y sin fecha al mes de vista", () => {
+    const promo = { service: "blanqueamiento", amount: 4400 };
+    for (const text of ["Blanqueamiento $ 4.400\nPromoción válida hasta el 30 de noviembre", "Blanqueamiento\n$ 4.400\nVálido hasta el 30/11/2026", "PROMO NOVIEMBRE\nBlanqueamiento $ 4.400"]) {
+      expect(read(text, promo, { readAt: "2026-11-28", day: "2026-11-29" }), text).toBe("blanqueamiento 4400 UYU promo");
+      expect(read(text, promo, { readAt: "2026-11-28", day: "2026-12-01" }), text).toBeNull();
+    }
+    expect(read("Las dos ofertas estarán vigentes durante enero de 2027\nTe esperamos\nPrótesis parciales a $2.990", { service: "protesis", amount: 2990, kind: "promo" }, { day: "2027-02-01" })).toBeNull();
+    expect(read("Primera consulta gratis durante noviembre", { service: "consulta", amount: 0 }, { readAt: "2026-11-28", day: "2026-12-01" })).toBeNull();
+    expect(read("Promo blanqueamiento $ 4.400", promo, { day: "2027-01-20" })).toBe("blanqueamiento 4400 UYU promo");
+    expect(read("Promo blanqueamiento $ 4.400", promo, { day: "2027-02-01" })).toBeNull();
+    expect(read("Promo blanqueamiento $ 4.400", promo, { day: "2027-02-01", seen: "2027-01-31" })).toBe("blanqueamiento 4400 UYU promo");
+  });
+  it("un trabajo sobre el tratamiento, algo provisorio o una parte no son el tratamiento", () => {
+    for (const [text, service, amount] of [["Control de ortodoncia $ 1.500", "brackets", 1500], ["Retiro de brackets $ 2.000", "brackets", 2000], ["Reparación de prótesis $ 2.500", "protesis", 2500], ["Corona provisoria $ 4.500", "corona", 4500]] as const) expect(read(text, { service, amount }), text).toBeNull();
+    expect(read("Remoción de sarro $ 1.500", { service: "limpieza", amount: 1500 })).toBe("limpieza 1500 UYU precio");
+    expect(read("Carillas $ 8.000 por diente", { service: "carillas", amount: 8000 })).toBe("carillas 8000 UYU parte");
+    expect(read("La instalación de brackets metálicos desde $ 8.000", { service: "brackets", amount: 8000 })).toBe("brackets 8000 UYU parte");
+  });
+  it("el precio de un conjunto no es el del último de la lista", () => {
+    for (const [text, service, amount, rubro] of [["PACK SONRISA\nConsulta\nLimpieza\nBlanqueamiento\n$ 7.500", "blanqueamiento", 7500, "dentistas"], ["Promo\nLimpieza\n+\nBlanqueamiento\n$ 5.000", "blanqueamiento", 5000, "dentistas"], ["Plan cachorro\nConsulta\nDesparasitación\nVacunas\n$ 3.500", "vacunas", 3500, "veterinarias"], ["Limpieza con blanqueamiento $ 6.000", "limpieza", 6000, "dentistas"]] as const)
+      expect(read(text, { service, amount }, { rubro }), text).toBeNull();
+  });
+  it("no publica lo que pagan los socios, lo que cuesta en general, un neto sin IVA, reales ni dos montos pegados", () => {
+    for (const text of ["Beneficios para socios\nConsulta sin cargo", "Consulta sin cargo\nPara afiliados del plan", "Beneficios del Plan Premium\nConsultas sin cargo\nLimpieza sin cargo", "Consulta gratis comprando la vacuna"]) expect(read(text, { service: "consulta", amount: 0 }), text).toBeNull();
+    for (const text of ["Limpieza socios $ 900\nno socios $ 1.700", "Limpieza\nPrecio exclusivo para socios\n$ 900", "Precios para socios\nConsulta $ 500\nLimpieza $ 900", "Limpieza R$ 900", "Limpieza $ 900 + IVA", "Limpieza\n$ 1.700 $ 900", "Una limpieza suele costar $ 900"]) expect(read(text, { service: "limpieza", amount: 900 }), text).toBeNull();
+    expect(read("El costo promedio de un implante en Uruguay es de U$S 1.200.", { service: "implante", amount: 1200, currency: "USD" })).toBeNull();
+    expect(read("En Uruguay, el precio de un implante dental puede oscilar entre U$S 900 y U$S 1.500.", { service: "implante", amount: 900, currency: "USD" })).toBeNull();
+  });
+  it("lo que dijo un sitio que ya no contesta deja de publicarse", () => {
+    const over = (readAt: string) => place({ details: { readAt: DAY, website: "https://sol.uy/", hours: null }, site: { readAt, pages: PAGES, instagram: null, facebook: null }, reading: reading({ services: [], prices: [price("limpieza", 1700, "Limpieza dental $ 1.700")] }) });
+    expect(entryOf(over("2026-09-01"), DENTISTAS, DAY).prices).toHaveLength(1);
+    expect(entryOf(over("2026-08-01"), DENTISTAS, DAY)).toMatchObject({ prices: [], siteReadAt: null });
+  });
+  it("lee las tablas y lo suelto de una tarjeta, sin el precio tachado", () => {
+    const lines = (html: string) => readPage(html, "https://sol.uy/", undefined, undefined, readableLines).lines;
+    expect(lines("<table><tr><th>Limpieza</th><td>$ 1.700</td></tr></table>")).toEqual(["Limpieza", "$ 1.700"]);
+    expect(lines("<div><a>Limpieza</a><b>$ 1.700</b><p>Incluye <i>pulido</i>.</p></div>")).toEqual(["Limpieza $ 1.700", "Incluye pulido."]);
+    expect(lines("<h2>Blanqueamiento</h2><p><del>$ 6.000</del> <ins>$ 4.400</ins></p>")).toEqual(["Blanqueamiento", "$ 4.400"]);
+  });
+  it("un byte suelto no rompe los tildes de toda la página", () => {
+    expect(decodePage(Buffer.concat([Buffer.from("rehabilitación todos los días ", "utf8"), Buffer.from([0xa9])]))).toContain("rehabilitación todos los días");
+    expect(decodePage(Buffer.from("Extracción “simple”".replace(/[“”]/g, '"'), "latin1"))).toBe('Extracción "simple"');
   });
   it("juzga la frase por lo que la página dice alrededor", () => {
     expect(says("No realizamos ortodoncia", "brackets", "realizamos ortodoncia")).toBe(false);
@@ -405,12 +459,12 @@ describe("lo que encontró la revisión del 27/12/2026", () => {
     const foot = "<footer><ul><li>Consulta</li><li>Limpieza</li><li>Ortodoncia</li></ul></footer>";
     const page = (body: string) => `<html><body><h1>Clínica Sol</h1>${body}${foot}</body></html>`;
     const pages: Record<string, string> = {
-      "https://sol.uy/": page('<p>Inicio</p><a href="/precios">p</a><a href="/servicios">s</a>'),
+      "https://sol.uy/": page('<p>Inicio</p><a href="/precios">Precios</a><a href="/servicios">Servicios</a>'),
       "https://sol.uy/precios": page("<table><tr><td>Extracción</td><td>$ 2.500</td></tr><tr><td>Limpieza</td><td>$ 1.700</td></tr></table>"),
       "https://sol.uy/servicios": page("<p>Implantes</p>"),
     };
     const site = await readSite("https://sol.uy/", DAY, async url => ({ status: pages[url] ? 200 : 404, body: pages[url] ?? "", finalUrl: url }), 0);
-    expect(site!.pages.map(({ text }) => text)).toEqual(["Clínica Sol\nInicio\nConsulta\nLimpieza\nOrtodoncia", "Extracción\n$ 2.500\nLimpieza\n$ 1.700", "Implantes"]);
+    expect(site!.pages.map(({ text }) => text)).toEqual(["Clínica Sol\nInicio\nPrecios Servicios\nConsulta\nLimpieza\nOrtodoncia", "Extracción\n$ 2.500\nLimpieza\n$ 1.700", "Implantes"]);
   });
   it("un pedido no termina en la propia máquina ni en una red privada", async () => {
     for (const address of ["127.0.0.1", "10.0.0.5", "100.127.197.46", "169.254.169.254", "::1", "::ffff:127.0.0.1", "fd00::1"]) expect(isInternalAddress(address), address).toBe(true);

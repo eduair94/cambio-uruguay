@@ -31,6 +31,7 @@ Reglas:
 - "quote" es una copia EXACTA de un tramo seguido del texto (hasta 220 caracteres), sin corregir ni resumir. Los saltos de línea se pueden copiar como un espacio.
 - Un servicio entra sólo si el negocio dice que lo ofrece. No entra si lo nombra para negarlo, en una pregunta, en un artículo informativo o en la opinión de un cliente.
 - Un precio entra sólo si está escrito con su número. La cita tiene que incluir el nombre del servicio, el monto y su moneda. "Consultar" no es un precio; "gratis" o "sin costo" es un precio de 0 (moneda UYU).
+- Es el precio que paga cualquiera por ese servicio entero. No entran: el monto de cada cuota, una entrega o una seña; lo que se ahorra; el precio sólo para socios o afiliados; un control, un retiro, una reparación o algo provisorio; un pack de varios servicios; lo que "suele costar" según un artículo; un precio más IVA.
 - "currency": UYU si dice $, $U o pesos; USD si dice U$S, US$, USD o dólares.
 - "kind": "promo" si es por tiempo limitado, con condición o rebajado; "mensual" si es una cuota, un plan o un pago por mes; "parte" si es por etapa, por maxilar, por sesión o sólo una parte del trabajo; "desde" si es el mínimo; si no, "precio".
 - No incluyas precios vencidos según lo que dice el propio sitio, ni de productos, ni de cursos para profesionales.
