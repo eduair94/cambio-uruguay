@@ -311,6 +311,11 @@ const NOINDEXED = [
   'motos-usadas-uruguay/aviso/[key].vue',
   'motos-usadas-uruguay/comparar.vue',
   'motos-usadas-uruguay/index.vue',
+  // Negocios (27/12/2026): se indexan el rubro y la zona con varios negocios, no una búsqueda con filtros;
+  // la ficha, sólo si dice algo que Google Maps no diga ya.
+  'negocios-uruguay/[rubro]/[zona].vue',
+  'negocios-uruguay/[rubro]/index.vue',
+  'negocios-uruguay/[rubro]/local/[slug].vue',
   'newsletter/archivo.vue',
   'offline.vue',
   // La encuesta de alquileres (se llega desde los correos) y su panel privado de respuestas.

@@ -231,7 +231,10 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
       <p class="mb-4">{{ t('mutualistaCosts.nextBody') }}</p>
       <ContentTaskLinks
         :label="t('mutualistaCosts.navLabel')"
-        :items="[{ label: t('mutualistaCosts.changeLink'), to: '/cambiar-de-mutualista-uruguay' }]"
+        :items="[
+          { label: t('mutualistaCosts.changeLink'), to: '/cambiar-de-mutualista-uruguay' },
+          { label: t('nav.preciosDentista'), to: '/precios-dentista-uruguay' },
+        ]"
         placement="mutualista_cost_next_step"
       />
     </section>

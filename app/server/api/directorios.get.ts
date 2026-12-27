@@ -148,6 +148,21 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     )
     return cifra(data?.summary?.total, data?.readAt)
   },
+  async negocios() {
+    // pages/negocios-uruguay/index.vue: "{{ total }} negocios de todo el país", la suma de los rubros.
+    // La fecha es la del rubro leído hace más tiempo.
+    const data = await get<{ rubros?: { total: number; sweptAt: string | null }[] }>(
+      '/api/negocios'
+    )
+    const rubros = data?.rubros?.filter(rubro => rubro.total > 0) ?? []
+    return cifra(
+      rubros.reduce((sum, rubro) => sum + rubro.total, 0),
+      rubros
+        .map(rubro => rubro.sweptAt)
+        .filter(Boolean)
+        .sort()[0]
+    )
+  },
   async cortacesped() {
     // pages/cortadoras-de-cesped-uruguay.vue imprime "{{ payload.total }} avisos" de la vista sin
     // filtros: la misma ruta, el mismo campo.

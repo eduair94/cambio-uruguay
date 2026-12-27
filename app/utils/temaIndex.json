@@ -1686,6 +1686,14 @@
           "label": "Tickets y órdenes de mutualistas"
         },
         {
+          "to": "/precios-dentista-uruguay",
+          "label": "Precios del dentista"
+        },
+        {
+          "to": "/negocios-uruguay",
+          "label": "Negocios por rubro"
+        },
+        {
           "to": "/meal-prep-uruguay",
           "label": "Meal prep"
         },

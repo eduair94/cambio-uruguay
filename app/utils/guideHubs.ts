@@ -2019,6 +2019,16 @@ const hubs: readonly GuideHub[] = [
         to: '/tickets-mutualistas-uruguay',
       },
       {
+        label: 'Precios del dentista',
+        description: 'Cuánto sale cada tratamiento y dónde sale menos.',
+        to: '/precios-dentista-uruguay',
+      },
+      {
+        label: 'Negocios por rubro',
+        description: 'Dentistas, ferreterías, farmacias y otros, por barrio.',
+        to: '/negocios-uruguay',
+      },
+      {
         label: 'Meal prep',
         description: 'Una semana de comidas en un día de cocina, con precios del SIPC.',
         to: '/meal-prep-uruguay',

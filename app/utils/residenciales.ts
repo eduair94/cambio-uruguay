@@ -4,12 +4,22 @@
 //
 // Puro y sin Vue: lo usan la API, las páginas y vitest. Los textos fijos, en residencialesContent.ts.
 import { foldSearchText } from './bankosSearch'
-import { distanceKm } from './branches'
 import { EMPRENDIMIENTO_DEPARTAMENTOS } from './emprendimientos'
-import { multiFilterLabel, multiFilterLike, multiFilterList, multiFilterOf } from './multiFilter'
+import {
+  type ListChip,
+  type ListFacets,
+  type ListFilter,
+  listChips,
+  nearestTo,
+  searchList,
+} from './listSearch'
+import { multiFilterLike, multiFilterOf } from './multiFilter'
 import type { LinkRow } from './linkRows'
 import { pageTitle } from './pageSeo'
 import { directoryPage, pageWithinResults } from './pageWithinResults'
+import { placeScore } from './placeGoogle'
+
+export type { PlaceGoogleLive as ResidencialGoogleLive } from './placeGoogle'
 
 export const RESIDENCIALES_PATH = '/residenciales-para-adultos-mayores-uruguay'
 export const RESIDENCIALES_PER_PAGE = 24
@@ -305,40 +315,12 @@ export function residencialesQueryWithout(
   return next
 }
 
-export interface ResidencialesOption {
-  value: string
-  label: string
-  count: number
-}
-export type ResidencialesFacets = Record<ResidencialesFilterKey, ResidencialesOption[]>
-
-export interface ResidencialesChip {
-  key: string
-  label: string
-  keys: ResidencialesChipKey[]
-}
-export function residencialesChips(
+export type ResidencialesFacets = ListFacets<ResidencialesFilterKey>
+export type ResidencialesChip = ListChip<ResidencialesFilterKey>
+export const residencialesChips = (
   query: ResidencialesQuery,
   facets: ResidencialesFacets
-): ResidencialesChip[] {
-  const chips: ResidencialesChip[] = query.q
-    ? [{ key: 'q', label: `«${query.q}»`, keys: ['q'] }]
-    : []
-  for (const { key } of RESIDENCIALES_FILTERS) {
-    if (!query[key]) continue
-    const name = (value: string) =>
-      facets[key].find(option => option.value === value)?.label ?? value
-    chips.push({
-      key,
-      label:
-        key === 'tiene'
-          ? multiFilterList(query.tiene).map(name).join(' + ')
-          : multiFilterLabel(query[key], name),
-      keys: [key],
-    })
-  }
-  return chips
-}
+): ResidencialesChip[] => listChips(LIST_FILTERS, query, facets)
 
 /** Un departamento (en la lista entera) o un barrio o localidad (en la de un departamento). */
 export interface ResidencialesGroup {
@@ -369,25 +351,48 @@ export interface ResidencialesResponse {
 }
 
 const departmentLabels = new Map(EMPRENDIMIENTO_DEPARTAMENTOS.map(item => [item.slug, item.label]))
-/** Los valores de una ficha en cada filtro, con su nombre. */
-function valuesOf(
-  entry: ResidencialEntry,
-  key: ResidencialesFilterKey
-): { value: string; label: string }[] {
-  if (key === 'estado') return [{ value: entry.status, label: residencialStatusLabel(entry) }]
-  if (key === 'tiene') return featuresOf(entry).map(value => ({ value, label: FEATURES[value]! }))
-  const text = key === 'departamento' ? entry.department : localPlace(entry)
-  return text ? [{ value: slugOf(text), label: placeLabel(text) }] : []
+const placeOption = (text: string | null) =>
+  text ? [{ value: slugOf(text), label: placeLabel(text) }] : []
+const LIST_FILTERS: readonly ListFilter<ResidencialEntry, ResidencialesFilterKey>[] = [
+  {
+    key: 'departamento',
+    valuesOf: entry => placeOption(entry.department),
+    labelOf: value => departmentLabels.get(value),
+  },
+  {
+    key: 'lugar',
+    valuesOf: entry => placeOption(localPlace(entry)),
+    labelOf: value => departmentLabels.get(value),
+  },
+  {
+    key: 'estado',
+    order: STATUS_IDS,
+    valuesOf: entry => [{ value: entry.status, label: residencialStatusLabel(entry) }],
+  },
+  {
+    key: 'tiene',
+    all: true,
+    order: RESIDENCIAL_FEATURE_KEYS,
+    valuesOf: entry => featuresOf(entry).map(value => ({ value, label: FEATURES[value]! })),
+    labelOf: value => FEATURES[value],
+  },
+]
+/** Los que cumplen la búsqueda, ordenados, y cuántos quedan con cada opción de cada filtro. */
+function searchResidenciales(entries: readonly ResidencialEntry[], query: ResidencialesQuery) {
+  const { found, facets } = searchList(entries, LIST_FILTERS, query, entry =>
+    [entry.name, entry.address, entry.area, entry.locality, entry.department, ...entry.phones]
+      .filter(Boolean)
+      .join(' ')
+  )
+  return { found: found.sort(SORTERS[query.orden]), facets }
 }
 export const residencialStatusLabel = (entry: Pick<ResidencialEntry, 'status'>): string =>
   RESIDENCIAL_STATUSES.find(status => status.id === entry.status)!.label
 
 const byName = (a: ResidencialEntry, b: ResidencialEntry) => a.name.localeCompare(b.name, 'es')
 const statusRank = (entry: ResidencialEntry) => STATUS_IDS.indexOf(entry.status)
-/** El promedio, corrido hacia el del directorio (4,3) cuando son pocas opiniones: un 5 con una sola no
- * le gana a un 4,8 con sesenta. */
 const googleScore = ({ google }: ResidencialEntry): number =>
-  google?.rating ? (google.rating * google.count + 4.3 * 10) / (google.count + 10) : 0
+  placeScore(google?.rating, google?.count ?? 0)
 const SORTERS: Record<string, (a: ResidencialEntry, b: ResidencialEntry) => number> = {
   estado: (a, b) => statusRank(a) - statusRank(b) || byName(a, b),
   google: (a, b) =>
@@ -395,58 +400,6 @@ const SORTERS: Record<string, (a: ResidencialEntry, b: ResidencialEntry) => numb
   plazas: (a, b) =>
     (b.places ?? 0) - (a.places ?? 0) || statusRank(a) - statusRank(b) || byName(a, b),
   nombre: byName,
-}
-
-function matches(
-  entry: ResidencialEntry,
-  query: ResidencialesQuery,
-  except?: ResidencialesFilterKey
-): boolean {
-  for (const { key } of RESIDENCIALES_FILTERS) {
-    if (key === except || !query[key]) continue
-    const values = valuesOf(entry, key).map(item => item.value)
-    const wanted = multiFilterList(query[key])
-    const has = (value: string) => values.includes(value)
-    if (key === 'tiene' ? !wanted.every(has) : !wanted.some(has)) return false
-  }
-  const words = foldSearchText(query.q).split(' ').filter(Boolean)
-  if (!words.length) return true
-  const text = foldSearchText(
-    [entry.name, entry.address, entry.area, entry.locality, entry.department, ...entry.phones]
-      .filter(Boolean)
-      .join(' ')
-  )
-  return words.every(word => text.includes(word))
-}
-
-function facetOf(
-  entries: readonly ResidencialEntry[],
-  query: ResidencialesQuery,
-  key: ResidencialesFilterKey
-): ResidencialesOption[] {
-  const options = new Map<string, ResidencialesOption>()
-  // Lo elegido se sigue ofreciendo aunque otro filtro lo deje en cero: si no, no se podría sacar.
-  for (const value of multiFilterList(query[key])) {
-    const label =
-      departmentLabels.get(value) ??
-      FEATURES[value] ??
-      entries.flatMap(entry => valuesOf(entry, key)).find(item => item.value === value)?.label
-    if (label) options.set(value, { value, label, count: 0 })
-  }
-  for (const entry of entries) {
-    // Los de «Que tenga» se suman: el conteo es cuántos quedan si además se elige ése.
-    if (!matches(entry, query, key === 'tiene' ? undefined : key)) continue
-    for (const item of valuesOf(entry, key)) {
-      const option = options.get(item.value) ?? { ...item, count: 0 }
-      option.count++
-      options.set(item.value, option)
-    }
-  }
-  const order: readonly string[] | null =
-    key === 'estado' ? STATUS_IDS : key === 'tiene' ? RESIDENCIAL_FEATURE_KEYS : null
-  return [...options.values()].sort((a, b) =>
-    order ? order.indexOf(a.value) - order.indexOf(b.value) : a.label.localeCompare(b.label, 'es')
-  )
 }
 
 function summaryOf(
@@ -458,7 +411,7 @@ function summaryOf(
   ) as Record<ResidencialStatus, number>
   const groups = new Map<string, ResidencialesGroup>()
   for (const entry of zone?.kind === 'lugar' ? [] : entries) {
-    const [item] = valuesOf(entry, zone ? 'lugar' : 'departamento')
+    const [item] = placeOption(zone ? localPlace(entry) : entry.department)
     if (!item) continue
     const group = groups.get(item.value) ?? { ...item, licensed: 0, places: 0, total: 0 }
     group.total++
@@ -491,7 +444,7 @@ export function residencialesList(
   query: ResidencialesQuery
 ): ResidencialesResponse {
   const entries = (document?.entries ?? []).filter(entry => inZone(entry, zone))
-  const found = entries.filter(entry => matches(entry, query)).sort(SORTERS[query.orden])
+  const { found, facets } = searchResidenciales(entries, query)
   const page = pageWithinResults(query.pagina, found.length, RESIDENCIALES_PER_PAGE)
   return {
     items: found
@@ -500,12 +453,7 @@ export function residencialesList(
     matched: found.length,
     page,
     perPage: RESIDENCIALES_PER_PAGE,
-    facets: {
-      departamento: facetOf(entries, query, 'departamento'),
-      lugar: facetOf(entries, query, 'lugar'),
-      estado: facetOf(entries, query, 'estado'),
-      tiene: facetOf(entries, query, 'tiene'),
-    },
+    facets: facets(),
     summary: summaryOf(entries, zone),
     editions: document?.editions ?? null,
     readAt: document?.readAt ?? null,
@@ -532,9 +480,8 @@ export function residencialesMap(
   zone: ResidencialZone | null,
   query: ResidencialesQuery
 ): ResidencialesMapResponse {
-  const found = document.entries
-    .filter(entry => inZone(entry, zone) && matches(entry, query))
-    .sort(SORTERS[query.orden])
+  const entries = document.entries.filter(entry => inZone(entry, zone))
+  const { found } = searchResidenciales(entries, query)
   return {
     items: found.filter(residencialLocated).map(entry => asCard(entry) as LocatedResidencial),
     total: found.length,
@@ -560,12 +507,13 @@ export function residencialesNear(
   limit: number,
   exceptId = ''
 ): NearbyResidencial[] {
-  return entries
-    .filter(residencialLocated)
-    .filter(entry => entry.id !== exceptId && !entry.google?.closed)
-    .map(entry => ({ entry, km: distanceKm(from.lat, from.lng, entry.lat, entry.lng) }))
-    .sort((a, b) => a.km - b.km)
-    .slice(0, limit)
+  return nearestTo(
+    entries
+      .filter(residencialLocated)
+      .filter(entry => entry.id !== exceptId && !entry.google?.closed),
+    from,
+    limit
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -597,24 +545,6 @@ export interface ResidencialFicha {
   nearby: NearbyResidencial[]
   editions: ResidencialesEditions
   readAt: string
-}
-
-/** Lo que Google Maps contesta en vivo al tocar el botón de la página: nunca se guarda. */
-export interface ResidencialReview {
-  author: string
-  authorUrl: string | null
-  rating: number
-  /** «Hace 8 meses», como lo escribe Google. */
-  when: string
-  text: string
-}
-export interface ResidencialGoogleLive {
-  rating: number | null
-  count: number
-  url: string | null
-  reviews: ResidencialReview[]
-  /** Las que subió el propio negocio, como `data:`. */
-  photos: string[]
 }
 
 const NEARBY_ON_PAGE = 6

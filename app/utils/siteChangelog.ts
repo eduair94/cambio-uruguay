@@ -47,6 +47,20 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-27',
     kind: 'nuevo',
+    title: 'Dentistas, ferreterías, farmacias y otros negocios, por barrio',
+    body: 'Elegís el rubro y la zona, en lista o en mapa. De cada negocio ves su puntaje en Google y lo que dice ofrecer en su sitio, con la frase. Si publica precios, también están.',
+    to: '/negocios-uruguay',
+  },
+  {
+    date: '2026-12-27',
+    kind: 'nuevo',
+    title: 'Cuánto cobra un dentista en Uruguay',
+    body: 'El precio de cada tratamiento según la Asociación Odontológica, la Facultad y las clínicas que lo publican. Podés comparar tu presupuesto y contar cuánto pagaste.',
+    to: '/precios-dentista-uruguay',
+  },
+  {
+    date: '2026-12-27',
+    kind: 'nuevo',
     title: 'Oportunidades de compra para alquilar',
     body: 'Las viviendas en venta que, alquiladas, dejan más que lo usual en su zona, ordenadas por lo que queda al año después de gastos. Cada una dice qué alquiler contamos, con qué avisos lo comparamos y qué revisar antes de comprar.',
     to: '/oportunidades-compra-para-alquilar-uruguay',

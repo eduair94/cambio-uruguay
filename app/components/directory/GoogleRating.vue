@@ -1,18 +1,23 @@
-<!-- «★ 4,5 (12) en Google Maps»: el promedio que publica Google, nombrado como suyo. -->
+<!--
+  «★ 4,5 (12) en Google Maps»: el promedio que publica Google, nombrado como suyo. `mark` dibuja su marca en
+  lugar del nombre.
+-->
 <template>
-  <span class="rs-rating" role="img" :aria-label="label">
+  <span class="google-rating" role="img" :aria-label="label">
     <VIcon size="18" color="warning" aria-hidden="true">mdi-star</VIcon>
     <span aria-hidden="true"
-      ><strong>{{ score }}</strong> ({{ google.count.toLocaleString('es-UY') }}) en Google
-      Maps</span
+      ><strong>{{ score }}</strong> ({{ google.count.toLocaleString('es-UY') }})<template
+        v-if="!mark"
+      >
+        en Google Maps</template
+      ></span
     >
+    <GoogleMapsMark v-if="mark" aria-hidden="true" />
   </span>
 </template>
 
 <script setup lang="ts">
-import type { ResidencialGoogle } from '~/utils/residenciales'
-
-const props = defineProps<{ google: ResidencialGoogle & { rating: number } }>()
+const props = defineProps<{ google: { rating: number; count: number }; mark?: boolean }>()
 const score = computed(() =>
   props.google.rating.toLocaleString('es-UY', {
     minimumFractionDigits: 1,
@@ -26,8 +31,9 @@ const label = computed(
 </script>
 
 <style scoped>
-.rs-rating {
+.google-rating {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 4px;
   align-items: center;
 }

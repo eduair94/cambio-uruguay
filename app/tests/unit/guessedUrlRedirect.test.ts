@@ -8,9 +8,17 @@ import { GUESSED_URL_ALIASES, guessedUrlRedirect } from '../../utils/guessedUrl'
 const pageExists = (route: string) => {
   const base = resolve(__dirname, '../../pages', `.${route}`)
   if (existsSync(`${base}.vue`) || existsSync(resolve(base, 'index.vue'))) return true
-  // `/cotizacion/euro` la sirve `pages/cotizacion/[moneda].vue`.
+  // `/cotizacion/euro` la sirve `pages/cotizacion/[moneda].vue`; `/negocios-uruguay/dentistas`, la
+  // carpeta `pages/negocios-uruguay/[rubro]/` con su `index.vue`.
   const parent = dirname(base)
-  return existsSync(parent) && readdirSync(parent).some(f => /^\[[^\]]+\]\.vue$/.test(f))
+  return (
+    existsSync(parent) &&
+    readdirSync(parent).some(
+      f =>
+        /^\[[^\]]+\]\.vue$/.test(f) ||
+        (/^\[[^\]]+\]$/.test(f) && existsSync(resolve(parent, f, 'index.vue')))
+    )
+  )
 }
 
 describe('guessedUrlRedirect', () => {

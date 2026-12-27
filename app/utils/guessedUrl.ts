@@ -99,6 +99,17 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/seguro-de-paro': '/seguro-de-paro-uruguay',
   '/depositos-uruguay': '/depositos-y-galpones-en-alquiler-uruguay',
   '/residenciales-uruguay': '/residenciales-para-adultos-mayores-uruguay',
+  // 2026-12-27: el nombre corto de cada rubro de /negocios-uruguay.
+  '/dentistas': '/negocios-uruguay/dentistas',
+  '/dentistas-uruguay': '/negocios-uruguay/dentistas',
+  '/ferreterias-uruguay': '/negocios-uruguay/ferreterias',
+  '/farmacias-uruguay': '/negocios-uruguay/farmacias',
+  '/veterinarias-uruguay': '/negocios-uruguay/veterinarias',
+  '/gomerias-uruguay': '/negocios-uruguay/gomerias',
+  '/cerrajerias-uruguay': '/negocios-uruguay/cerrajerias',
+  '/opticas-uruguay': '/negocios-uruguay/opticas',
+  '/gimnasios-uruguay': '/negocios-uruguay/gimnasios',
+  '/precios-dentista': '/precios-dentista-uruguay',
   // Las marcas se eligen en la portada de modelos; cada una tiene su página en `/marcas/<marca>`.
   '/autos-usados-uruguay/marcas': '/autos-usados-uruguay/precios',
   // 2026-12-25: los otros nombres de páginas nuevas.

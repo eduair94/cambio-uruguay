@@ -472,6 +472,18 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     ]),
   },
   {
+    id: 'negocios',
+    to: '/negocios-uruguay',
+    familia: 'dinero',
+    titulo: 'Negocios por rubro',
+    queCompara:
+      'Dentistas, ferreterías, farmacias, veterinarias y otros negocios por barrio, con lo que ofrecen y los precios que publican.',
+    icon: 'mdi-store-search-outline',
+    // La portada abre con "{{ total }} negocios de todo el país".
+    unidad: 'negocios',
+    fuente: 'relevado',
+  },
+  {
     id: 'apps',
     to: '/apps-utiles-uruguay',
     familia: 'dinero',

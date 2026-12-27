@@ -56,10 +56,19 @@ import {
   residencialPath,
   residencialZonePath,
 } from '../../../utils/residenciales'
+import {
+  negocioIndexable,
+  negocioPath,
+  negociosIndexedZones,
+  negociosRubroPath,
+  negociosZonePath,
+} from '../../../utils/negocios'
+import { NEGOCIO_RUBROS } from '../../../utils/negociosRubros'
 import { SEARCH_LANDINGS } from '../../../utils/searchLandings/all'
 import { carQuestionPath } from '../../../utils/carQuestions'
 import { loadCarModelsIndex } from '../../utils/carModels'
 import { loadCarQuestionIndex } from '../../utils/carQuestions'
+import { readNegocios } from '../../utils/negocios'
 import { readResidenciales } from '../../utils/residenciales'
 import { isStoreDirectoryKey } from '../../../utils/storeDirectory'
 import { storeIndexable, type StorePublicProfile } from '../../../utils/storeProfiles'
@@ -760,6 +769,26 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     if (!residenciales) complete = false
     residenciales?.entries.filter(residencialIndexable).forEach(entry => {
       urls.push({ loc: residencialPath(entry)!, changefreq: 'monthly', priority: 0.5 })
+    })
+  } finally {
+    await disconnectDbAfterPrerender()
+  }
+
+  // --- Negocios: cada rubro publicado, sus zonas con varios negocios y las fichas que dicen algo propio.
+  // Un rubro sin documento es normal (el job los arma de a uno); ninguno es que la base no contestó.
+  try {
+    const snapshots = await Promise.all(NEGOCIO_RUBROS.map(readNegocios))
+    if (!snapshots.some(Boolean)) complete = false
+    NEGOCIO_RUBROS.forEach((rubro, index) => {
+      const snapshot = snapshots[index]
+      if (!snapshot?.entries.length) return
+      urls.push({ loc: negociosRubroPath(rubro), changefreq: 'daily', priority: 0.7 })
+      negociosIndexedZones(snapshot).forEach(zone => {
+        urls.push({ loc: negociosZonePath(rubro, zone), changefreq: 'weekly', priority: 0.6 })
+      })
+      snapshot.entries.filter(negocioIndexable).forEach(entry => {
+        urls.push({ loc: negocioPath(rubro, entry.slug), changefreq: 'monthly', priority: 0.5 })
+      })
     })
   } finally {
     await disconnectDbAfterPrerender()

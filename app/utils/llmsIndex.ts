@@ -43,6 +43,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   inmobiliarias: 'se arma con los avisos vigentes de alquileres y ventas',
   // currency-residenciales: los lunes; las listas del MSP y del MIDES se publican un par de veces por año.
   residenciales: 'listas oficiales releídas cada semana; cada estado dice de qué lista es',
+  // currency-negocios: todos los días, un rubro por vez; cada rubro se relee una vez por mes.
+  negocios: 'cada rubro se relee en Google Maps una vez por mes; cada lista dice de qué día es',
   // currency-autos (diaria, todas las fuentes) + currency-autos-hourly (no relee las webs).
   autos: 'novedades cada hora y lectura completa de todas las fuentes una vez por día',
   // currency-motos (diaria) + currency-motos-hourly.
@@ -119,6 +121,21 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     directorio: 'residenciales',
     pattern: '/residenciales-para-adultos-mayores-uruguay/residencial/<nombre>',
     what: 'un residencial: qué lista oficial lo nombra, dirección, teléfono y lo que ofrece según su sitio',
+  },
+  {
+    directorio: 'negocios',
+    pattern: '/negocios-uruguay/<rubro>',
+    what: 'los negocios de un rubro (dentistas, ferreterías, farmacias…), con lo que ofrecen y su puntaje en Google',
+  },
+  {
+    directorio: 'negocios',
+    pattern: '/negocios-uruguay/<rubro>/<zona>',
+    what: 'los negocios de un rubro en un departamento, una ciudad o un barrio',
+  },
+  {
+    directorio: 'negocios',
+    pattern: '/negocios-uruguay/<rubro>/local/<nombre>',
+    what: 'un negocio: dirección, servicios y precios que publica en su sitio, con la frase que lo dice',
   },
   {
     directorio: 'ventas',

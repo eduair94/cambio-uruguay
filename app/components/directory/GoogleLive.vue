@@ -1,14 +1,14 @@
 <!--
-  Las opiniones y las fotos que Google Maps tiene de un residencial, pedidas en vivo al tocar el botón y
-  sin guardarlas (server/utils/residencialGoogle.ts). Google elige cuáles manda: hasta cinco.
+  Las opiniones y las fotos que Google Maps tiene de un negocio, pedidas en vivo al tocar el botón y sin
+  guardarlas (server/utils/placeGoogleLive.ts). Google elige cuáles manda: hasta cinco.
 -->
 <template>
-  <div class="rs-google">
+  <div class="google-live">
     <p>
-      <ResidencialesGoogleRating v-if="rated" :google="rated" />
+      <DirectoryGoogleRating v-if="rated" :google="rated" />
       <template v-else>Google Maps lo tiene, sin puntaje</template>
-      <template v-if="!live && entry.google"
-        >, leído el <span>{{ formatIsoDay(entry.google.day, 'es') }}</span></template
+      <template v-if="!live"
+        >, leído el <span>{{ formatIsoDay(day, 'es') }}</span></template
       >
     </p>
 
@@ -19,29 +19,27 @@
       class="align-self-start"
       prepend-icon="mdi-comment-text-outline"
       :loading="pending"
-      data-testid="residencial-google-load"
+      :data-testid="`${testid}-load`"
       @click="load"
       >Ver opiniones y fotos de Google Maps</VBtn
     >
     <p v-if="failure" role="status">{{ failure }}</p>
 
-    <div v-if="live" class="rs-google__live" data-testid="residencial-google-live">
+    <div v-if="live" class="google-live__answer" :data-testid="`${testid}-live`">
       <GoogleMapsMark />
       <DirectoryGallery
         v-if="live.photos.length"
         framed
-        class="rs-google__photos"
+        class="google-live__photos"
         :pictures="live.photos"
-        :title="entry.name"
-        :credits="live.photos.map(() => 'Foto: el residencial, en Google Maps')"
+        :title="name"
+        :credits="live.photos.map(() => `Foto: el ${noun}, en Google Maps`)"
         :downloadable="false"
       />
-      <p v-if="!live.reviews.length">
-        Google Maps no tiene opiniones escritas de este residencial.
-      </p>
-      <ul v-else class="rs-google__reviews cu-list-reset">
-        <li v-for="(review, index) in live.reviews" :key="index" class="rs-google__review">
-          <p class="rs-google__author">
+      <p v-if="!live.reviews.length">Google Maps no tiene opiniones escritas de este {{ noun }}.</p>
+      <ul v-else class="google-live__reviews cu-list-reset">
+        <li v-for="(review, index) in live.reviews" :key="index" class="google-live__review">
+          <p class="google-live__author">
             <a
               v-if="review.authorUrl"
               :href="review.authorUrl"
@@ -56,7 +54,7 @@
             </span>
             <span class="text-medium-emphasis">{{ review.when }}</span>
           </p>
-          <p class="rs-google__text">{{ review.text }}</p>
+          <p class="google-live__text">{{ review.text }}</p>
         </li>
       </ul>
       <p class="text-medium-emphasis">
@@ -65,39 +63,43 @@
       </p>
     </div>
     <p>
-      <a :href="mapsUrl" target="_blank" rel="noopener nofollow">Ver todas en Google Maps</a>
+      <a :href="allUrl" target="_blank" rel="noopener nofollow">Ver todas en Google Maps</a>
     </p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { formatIsoDay } from '~/utils/format'
-import {
-  type ResidencialEntry,
-  type ResidencialGoogleLive,
-  residencialMapsUrl,
-  residencialRated,
-} from '~/utils/residenciales'
+import type { PlaceGoogleLive } from '~/utils/placeGoogle'
 
-const props = defineProps<{ entry: ResidencialEntry }>()
-const live = shallowRef<ResidencialGoogleLive | null>(null)
+const props = defineProps<{
+  /** GET que lo pide a Google: `/api/<directorio>/google/<slug>`. */
+  endpoint: string
+  name: string
+  /** «residencial», «negocio»: en masculino. */
+  noun: string
+  mapsUrl: string
+  rating: number | null
+  count: number
+  /** AAAA-MM-DD en que se leyó ese puntaje. */
+  day: string
+  testid: string
+}>()
+const live = shallowRef<PlaceGoogleLive | null>(null)
+const allUrl = computed(() => live.value?.url ?? props.mapsUrl)
 const pending = ref(false)
 const failure = ref('')
-const mapsUrl = computed(() => live.value?.url ?? residencialMapsUrl(props.entry))
 /** Al abrirlas, el puntaje es el de este momento y no el de la última lectura. */
 const rated = computed(() => {
-  const { google } = props.entry
-  return google && residencialRated({ google: live.value ? { ...google, ...live.value } : google })
+  const { rating, count } = live.value ?? props
+  return rating ? { rating, count } : null
 })
 
 async function load() {
   pending.value = true
   failure.value = ''
   try {
-    live.value = await $fetch<ResidencialGoogleLive>(
-      `/api/residenciales/google/${props.entry.slug}`,
-      { retry: 0 }
-    )
+    live.value = await $fetch<PlaceGoogleLive>(props.endpoint, { retry: 0 })
   } catch {
     failure.value = 'No pudimos traerlas ahora. Podés verlas en Google Maps.'
   } finally {
@@ -108,38 +110,38 @@ async function load() {
 
 <style scoped>
 @layer vuetify-overrides.cu-reset {
-  :where(.rs-google) :where(p) {
+  :where(.google-live) :where(p) {
     margin: 0;
   }
 }
-.rs-google,
-.rs-google__live {
+.google-live,
+.google-live__answer {
   display: grid;
   gap: var(--cu-space-3);
   justify-items: start;
   grid-template-columns: minmax(0, 1fr);
 }
-.rs-google__photos {
+.google-live__photos {
   width: 100%;
   max-width: 640px;
 }
-.rs-google__reviews {
+.google-live__reviews {
   display: grid;
   width: 100%;
   gap: var(--cu-space-3);
 }
-.rs-google__review {
+.google-live__review {
   max-width: 75ch;
   padding-bottom: var(--cu-space-3);
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
-.rs-google__author {
+.google-live__author {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
   align-items: center;
 }
-.rs-google__text {
+.google-live__text {
   margin-top: 4px;
   overflow-wrap: anywhere;
   white-space: pre-line;
