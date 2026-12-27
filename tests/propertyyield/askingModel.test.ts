@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASKING_POLICY, buildAskingModel, saysFurnished, saysGarage, type AskingObservation } from "../../classes/propertyyield/askingModel";
+import { ASKING_POLICY, buildAskingModel, saysBrandNew, saysFurnished, saysGarage, type AskingObservation } from "../../classes/propertyyield/askingModel";
 
 // A made-up market whose rule is known: rent = zone x surface^0.6 x 1.12 with a garage, and some noise.
 const ZONES = { Pocitos: 60, Union: 40 } as const;
@@ -77,11 +77,23 @@ describe("buildAskingModel", () => {
   });
 });
 
+describe("a pin far from its own zone", () => {
+  it("still weighs the comparables of the zone", () => {
+    const lost = { ...home("Union", 66), point: { lat: -30.2, lng: -57.6 } };
+    const pinned = market.map(row => ({ ...row, point: { lat: -34.88, lng: -56.13 } }));
+    const estimate = buildAskingModel(pinned).estimate(lost, scopesOf("Union"))!;
+    expect(estimate.usd).toBeGreaterThan(0);
+    expect(estimate.effectiveN).toBeGreaterThan(1);
+  });
+});
+
 describe("what the text says", () => {
   it("reads a garage and furniture, not the lack of them", () => {
     expect(saysGarage("Con cochera fija")).toBe(true);
     expect(saysGarage("Sin garaje")).toBe(false);
-    expect(saysGarage("Opción a garage")).toBe(false);
+    for (const text of ["Opción a garage", "Opción garage", "Opción comprar cochera", "No cuenta con cochera", "No dispone de garaje"]) expect(saysGarage(text), text).toBe(false);
+    expect(saysBrandNew("Apartamento a estrenar")).toBe(true);
+    expect(saysBrandNew("Cocina a estrenar")).toBe(false);
     expect(saysFurnished("Totalmente amoblado")).toBe(true);
     expect(saysFurnished("Cocina amoblada")).toBe(false);
     expect(saysFurnished("Se alquila sin amoblar")).toBe(false);

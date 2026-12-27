@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { banded, buildYieldModel, quantile, rentalTerm, validationRows, YIELD_POLICY } from "../../classes/propertyyield/estimate";
+import { banded, buildYieldModel, quantile, rentalTerm, saleFeatures, validationRows, YIELD_POLICY } from "../../classes/propertyyield/estimate";
 import { seasonalHarvestRefusal, yieldSnapshotRefusal } from "../../classes/propertyyield/store";
 import type { OpportunityListing } from "../../classes/propertyopportunities/types";
 import type { PublicSaleListing } from "../../classes/propertysales/types";
@@ -284,5 +284,13 @@ describe("rentalTerm and summer zones", () => {
     const rentals = Array.from({ length: 10 }, (_, index) => rental(index, { title: "Alquiler por temporada" }));
     const sales = Array.from({ length: 10 }, (_, index) => sale(index));
     expect(buildYieldModel({ rentals, seasonal: [], sales, now: NOW, usdUyu: USD_UYU }).rentabilityOf(sales[0]!)).toBeNull();
+  });
+});
+
+describe("the home a sale advert describes", () => {
+  it("does not count a garage that is sold apart", () => {
+    const withGarage = sale(1, { description: "Con cochera fija", parkingSpaces: 1 });
+    expect(saleFeatures(withGarage, 2).garage).toBe(true);
+    expect(saleFeatures({ ...withGarage, conditions: ["optional_parking"] }, 2).garage).toBe(false);
   });
 });

@@ -9,7 +9,9 @@ const textOf = (row: SaleText) => `${row.title}\n${row.description}`;
 const MONEY = String.raw`(?<currency>u\s?\$\s?[sd]|usd|us\$|\$u|\$)\s?(?<amount>\d{1,3}(?:[.,]\d{3})+|\d{3,6})(?![.,]?\d)`;
 /** "alquilado en $ 28.000", "se vende con renta de $ 25.000", "renta actual: $ 24.746 mensuales". */
 const RENTED = new RegExp(
-  String.raw`\b(?:alquilad[oa](?:\s+(?:hoy|actualmente|en|a|por|de))*|(?:con|genera|obtiene|tiene|percibe)\s+(?:una\s+)?(?:muy\s+)?(?:buena\s+|gran\s+)?renta(?:\s+(?:actual|mensual|de|en|es))*|renta\s+(?:actual|mensual\s+actual)(?:\s+(?:mensual|de|es))*)\s*[:(]?\s*` + MONEY, "giu");
+  String.raw`\b(?:alquilad[oa](?:\s+(?:hoy|actualmente|en|a|por|de))*|(?:con|genera|obtiene|tiene|percibe)\s+(?:una\s+)?(?:muy\s+)?(?:buena\s+|gran\s+)?renta(?:\s+(?:actual|mensual|de|en|es))*|renta\s+(?:actual|mensual\s+actual)(?:\s+(?:mensual|de|es))*)\s*[:(]?\s*` + MONEY + String.raw`(?!\s*de\s+(?:gastos|gc\b))`, "giu");
+/** The garage has its own tenant: "garage alquilado en $ 5.000". */
+const ITS_GARAGE = /(?:garaj|garag|cochera)\S*\s+(?:\S+\s+)?$/i;
 /** Another time or a wish, in the two words before: not what it pays today. */
 const NOT_TODAY = /\b(?:estuvo|estaba|fue|era|ser|puede|podr[ií]a|podr[aá]|potencial|estimad[ao]|posible|promedio|similares?)\s+(?:\S+\s+)?$/i;
 
@@ -17,7 +19,8 @@ const NOT_TODAY = /\b(?:estuvo|estaba|fue|era|ser|puede|podr[ií]a|podr[aá]|pot
 export function declaredRentUsd(row: SaleText, usdUyu: number): number | null {
   const text = textOf(row);
   for (const { groups, index } of text.matchAll(RENTED)) {
-    if (!groups || NOT_TODAY.test(text.slice(Math.max(0, index - 40), index))) continue;
+    const before = text.slice(Math.max(0, index - 40), index);
+    if (!groups || NOT_TODAY.test(before) || ITS_GARAGE.test(before)) continue;
     const dollars = /[sd]/i.test(groups.currency!), amount = Number(groups.amount!.replace(/[.,]/g, ""));
     const usd = dollars ? amount : amount / usdUyu;
     // Out of these bounds the figure is a price, a year of rent or a typing slip.

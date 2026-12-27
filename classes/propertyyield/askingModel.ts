@@ -91,9 +91,10 @@ export interface AskingEstimate {
 
 const FEATURES = 13;
 const GARAGE = /garaj|garag|cochera/i;
-const NO_GARAGE = /(?:sin|no (?:tiene|incluye|posee))\s+(?:garaj|garag|cochera)|(?:garaj|garag|cochera)\w*\s+(?:opcional|aparte|no inclu)|(?:opci[oó]n|opcional|posibilidad)\s+(?:a|de)\s+(?:alquilar\s+|comprar\s+)?(?:garaj|garag|cochera)/i;
+const NO_GARAGE = /(?:\bsin|\bno (?:tiene|incluye|posee|cuenta con|dispone de|hay))\s+(?:garaj|garag|cochera)|(?:garaj|garag|cochera)\w*\s+(?:opcional|aparte|no inclu)|(?:opci[oó]n(?:al)?|posibilidad)\s+(?:(?:a|de)\s+)?(?:(?:alquilar|comprar|compra|alquiler)\s+(?:de\s+)?)?(?:garaj|garag|cochera)/i;
 const FURNISHED = /(?<!cocina\s)(?<!ba[ñn]o\s)\b(?:amoblad|amueblad)/i;
-const BRAND_NEW = /\ba estrenar\b|\bestrena\b/i;
+/** The home, not its kitchen: "cocina a estrenar", "muebles y pisos a estrenar". */
+const BRAND_NEW = /(?<!\b(?:cocinas?|pisos?|muebles|ba[ñn]os?|placares?|aberturas|techos?|aires?|electrodom[eé]sticos)\s)\ba estrenar\b|\bestrena\b/i;
 
 export const saysGarage = (text: string): boolean => GARAGE.test(text) && !NO_GARAGE.test(text);
 export const saysFurnished = (text: string): boolean => FURNISHED.test(text) && !/sin (?:amoblar|amueblar|muebles)/i.test(text);
@@ -362,7 +363,9 @@ export function buildAskingModel(observations: readonly AskingObservation[]): As
         const cells = byCell.get(kind), lat = cellOf(home.point.lat), lng = cellOf(home.point.lng);
         for (let a = -REACH; cells && a <= REACH; a++) for (let b = -REACH; b <= REACH; b++) offer(cells.get(cellId(lat + a, lng + b)), rooms, true);
       }
-      const top = nearest.items.map(({ point, cost }) => ({ point, weight: Math.exp(-cost), value: point.bare + own })).sort((a, b) => a.value - b.value);
+      // Against the closest one: a pin far from its own zone would leave every weight at zero.
+      const closest = Math.min(...nearest.items.map(item => item.cost));
+      const top = nearest.items.map(({ point, cost }) => ({ point, weight: Math.exp(closest - cost), value: point.bare + own })).sort((a, b) => a.value - b.value);
       if (top.length < ASKING_POLICY.minimum[scope]) continue;
       const middle = weightedQuantile(top, 0.5);
       const kept = top.filter(item => Math.abs(item.value - middle) < ASKING_POLICY.outlier);

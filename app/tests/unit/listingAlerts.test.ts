@@ -194,6 +194,9 @@ describe('listing alert summaries', () => {
     expect(es[0]).toContain('Montevideo')
     expect(en[0]).toContain('Montevideo')
     expect(en[1]).not.toBe(es[1])
+    expect(listingAlertChips('sale-search', { rentDeal: '1' }, 'es')).toEqual([
+      'Oportunidades para alquilar',
+    ])
   })
   it('returns nothing for an unfiltered search', () => {
     expect(listingAlertChips('car-search', {}, 'es')).toEqual([])

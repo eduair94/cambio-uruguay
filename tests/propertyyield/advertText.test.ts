@@ -17,6 +17,8 @@ describe("declaredRentUsd", () => {
     expect(rent("Alquilado. Precio U$S 125.000")).toBeNull();
     expect(rent("Alquilado en U$S 95.000")).toBeNull();
     expect(rent("Gastos comunes $ 5.000")).toBeNull();
+    expect(rent("Garage alquilado en $ 5.000")).toBeNull();
+    expect(rent("Alquilado $ 5.000 de gastos comunes")).toBeNull();
   });
 });
 

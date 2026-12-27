@@ -155,7 +155,8 @@ export function saleFeatures(row: PublicSaleListing, bedrooms: number): HomeFeat
     bedrooms, bathrooms: row.bathrooms,
     // For a house the unlabelled surface may be the plot; for a flat it is the flat.
     areaM2: saleArea(row) ?? (row.propertyType === "apartamento" ? row.areas?.reported ?? null : null),
-    garage: (row.parkingSpaces ?? 0) > 0 && !row.conditions?.includes("optional_parking") || saysGarage(text),
+    // Sold apart, it is not part of what this price buys.
+    garage: !row.conditions?.includes("optional_parking") && ((row.parkingSpaces ?? 0) > 0 || saysGarage(text)),
     furnished: false, brandNew: saysBrandNew(text), point: row.geo ? { lat: row.geo.lat, lng: row.geo.lng } : null,
   };
 }

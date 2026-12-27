@@ -36,7 +36,8 @@ const PROJECTION = {
 export async function rentComparables(row: unknown): Promise<RentComparable[]> {
   const stored = storedComparables(row)
   if (!stored.length) return []
-  const since = new Date(Date.now() - RENTAL_STALE_DAYS * 86_400_000).toISOString()
+  // `lastSeen` is stored as a day.
+  const since = new Date(Date.now() - RENTAL_STALE_DAYS * 86_400_000).toISOString().slice(0, 10)
   const rentals = await RentalListingModel.find({
     key: { $in: stored.map(item => item.key) },
     lastSeen: { $gte: since },

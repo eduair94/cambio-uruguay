@@ -150,7 +150,7 @@ hasta 4.000 avisos y lo publica (`propertyyieldsnapshots.accuracy`), y la págin
 muestran.
 
 **Contra lo que se paga.** 684 avisos de venta con inquilino dicen cuánto paga. Contra ese dato el error
-mediano es 13,5 % (antes 15,2 %). Con el lector que usa el job quedan unos 565, con 14,2 % de error y
+mediano es 13,5 % (antes 15,2 %). Con el lector que usa el job quedan unos 560, con 14,1 % de error y
 estimaciones 9 % por encima: lo que se pide hoy es más que un contrato ya firmado. Está dicho en la página.
 
 **Se probó y quedó afuera**: árboles con refuerzo de gradiente (12,26 %, la misma cifra con un modelo que
@@ -184,7 +184,7 @@ gastos.
   comunes altos o sin decir, zona de temporada, gastos de compra aparte, distribución especial.
 
 Con el rendimiento bruto en vez del neto, la primera versión ponía arriba apartamentos de Punta del Este
-al borde de la banda. En la corrida de prueba del 27/12/2026 quedaron 601 de 16.712 viviendas con
+al borde de la banda. En la corrida de prueba del 27/12/2026 quedaron 594 de 16.721 viviendas con
 estimación. **No se midió** el error del precio de venta estimado, que sólo decide las exclusiones por
 precio y la frase «pide N % menos que las parecidas».
 

@@ -179,8 +179,9 @@ const SALE_LABELS: Record<string, string> = {
   agency: 'selectedAgency',
   owner: 'owner',
   source: 'source',
+  rentDeal: 'rentalDeals',
 }
-const SALE_FLAGS = new Set(['agency', 'owner', 'parking', 'furnished', 'photos'])
+const SALE_FLAGS = new Set(['rentDeal', 'agency', 'owner', 'parking', 'furnished', 'photos'])
 
 /** The same chips the directory shows above its results, as plain text for the alert summary. */
 export function listingAlertChips(
