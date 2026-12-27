@@ -24,7 +24,7 @@ export default defineEventHandler(event => {
       title: v.title,
       publishedAt: v.publishedAt,
       creatorId: v.creatorId,
-      pages: [...v.pages],
+      pages: [...v.pages, ...(v.formerPages ?? [])],
     })),
     // La portada muestra a este creador en una sección propia (`HomeCreatorMention.vue`).
     home: {

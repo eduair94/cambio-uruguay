@@ -23,6 +23,7 @@ textos a mano.
 | Dónde | Cómo |
 |---|---|
 | `/tarjetas-de-debito-uruguay` y sus fichas, comparativas | `rankedCards()` |
+| `/comprar-en-dolares-con-tarjeta-uruguay` | última de la tabla de costos |
 | `/mejores-prestamos-uruguay` | `rankLenders()`, con cualquier prioridad que elija el lector |
 | `/prestamos-uruguay` | último de su grupo |
 | `/clonacion-de-tarjetas-uruguay` | `rankIssuers()` |

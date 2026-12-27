@@ -12,9 +12,9 @@
 
     <PageSection
       id="tarjetas"
-      title="Una compra de US$ 50 con cada tarjeta"
+      title="Una compra de US$&nbsp;50 con cada tarjeta"
       intro="Lo que pagás por encima del precio, según de qué saldo salga."
-      note="El margen de cambio es una estimación, porque los emisores no lo publican. Un emisor con un incidente abierto va al final."
+      note="El margen de cambio es una estimación, porque casi ningún emisor lo publica. Un emisor con un incidente abierto va al final."
     >
       <FactTable :headers="headers" :items="rows" caption="Costo extra por tarjeta">
         <template #item.name="{ item }">

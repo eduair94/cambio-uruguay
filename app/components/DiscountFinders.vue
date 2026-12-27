@@ -22,14 +22,6 @@ import {
 
 const localePath = useLocalePath()
 
-withDefaults(
-  defineProps<{
-    /** Ajusta la bajada según la página que lo monta. */
-    context?: 'credito' | 'debito'
-  }>(),
-  { context: 'credito' }
-)
-
 const [primary, ...others] = DISCOUNT_FINDERS
 
 const SOURCE_LABELS: Record<FinderFact['source'], string> = {
@@ -46,17 +38,11 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
       ¿Dónde tengo descuento con esta tarjeta?
     </h2>
     <p class="text-body-2 text-medium-emphasis mb-3">
-      <template v-if="context === 'debito'">
-        Comprar afuera es una parte del costo; la otra es el descuento que ya tenés acá y no usás.
-      </template>
-      <template v-else>
-        El ranking de arriba compara programas. Esto es el otro problema: el descuento ya existe y
-        no te enterás.
-      </template>
-      Los bancos publican sus beneficios, pero nadie entra a la web de cada banco antes de sentarse
-      a comer. Abajo está nuestro mapa —elegís tus tarjetas y ves los comercios con beneficio— y
-      también las herramientas de terceros que juntan lo mismo. No tenemos afiliación con ninguna:
-      ni link de referido ni comisión.
+      El ranking de arriba compara programas. Esto es el otro problema: el descuento ya existe y no
+      te enterás. Los bancos publican sus beneficios, pero nadie entra a la web de cada banco antes
+      de sentarse a comer. Abajo está nuestro mapa —elegís tus tarjetas y ves los comercios con
+      beneficio— y también las herramientas de terceros que juntan lo mismo. No tenemos afiliación
+      con ninguna: ni link de referido ni comisión.
     </p>
 
     <!-- Lo primero es lo nuestro: el mismo dato de Bankos, pero en un mapa, sin instalar nada y

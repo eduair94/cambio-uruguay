@@ -9,8 +9,10 @@ import {
   computeOverall,
   estimateIntlCost,
   getDebitCard,
+  ASSUMED_SPREAD_PCT,
   overcostOf,
   purchaseExtra,
+  spreadPctOf,
   rankedCards,
   type CardKind,
   type CardNetwork,
@@ -287,12 +289,23 @@ describe('debitCards - yield on an idle balance (2026 news)', () => {
     const oca = ranked.find(c => c.id === 'oca-blue')!
     expect(mp.rank).toBeGreaterThan(oca.rank)
   })
+
+  it('orders two cards with the same rounded score by the decimals, not by name', () => {
+    const base = getDebitCard('prex')!
+    // One point of the lightest dimension moves the score by less than half a point.
+    const dim = DEBIT_RUBRIC.reduce((min, d) => (d.weight < min.weight ? d : min)).id
+    const better = { ...base, id: 'z', name: 'Z', scores: { ...base.scores, [dim]: 51 } }
+    const worse = { ...base, id: 'a', name: 'A', scores: { ...base.scores, [dim]: 50 } }
+    const ranked = rankedCards([worse, better])
+    expect(ranked[0]!.overall).toBe(ranked[1]!.overall)
+    expect(ranked.map(c => c.id)).toEqual(['z', 'a'])
+  })
 })
 
 describe('debitCards - what a purchase costs over its price', () => {
   const card = (over: Partial<DebitCard>) => ({
     ...getDebitCard('prex')!,
-    forcedSpreadPct: undefined,
+    spreadPct: undefined,
     ...over,
   })
 
@@ -309,13 +322,24 @@ describe('debitCards - what a purchase costs over its price', () => {
     expect(purchaseExtra(card({}), 0, 0).extraPct).toBe(0)
   })
 
+  it('a rate below the reference dollar lowers the total instead of being ignored', () => {
+    const extra = purchaseExtra(card({}), 50, -2)
+    expect(extra.spreadUsd).toBe(-1.04)
+    expect(extra.extraUsd).toBeCloseTo(1.1, 2)
+  })
+
+  it('uses the margin an issuer publishes before the assumed one', () => {
+    expect(spreadPctOf(getDebitCard('itau-debito')!)).toBe(3)
+    expect(spreadPctOf(getDebitCard('prex')!)).toBe(ASSUMED_SPREAD_PCT)
+  })
+
   it('a card without dollars never reads as free', () => {
     const free = { comisionExteriorPct: 0, cargoFijoUsd: null, ivaSobreComision: false }
     expect(overcostOf(card({ ...free, fundeaEnUsd: true }), 50)).toEqual({
       usd: 0,
       approximate: false,
     })
-    expect(overcostOf(card({ ...free, fundeaEnUsd: false, forcedSpreadPct: 4 }), 50)).toEqual({
+    expect(overcostOf(card({ ...free, fundeaEnUsd: false, spreadPct: 4 }), 50)).toEqual({
       usd: 2,
       approximate: true,
     })

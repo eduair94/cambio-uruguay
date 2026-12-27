@@ -76,7 +76,7 @@ export const LINKEDIN_POSTS: readonly LinkedinPost[] = Object.freeze([
   {
     id: 'dolares-con-debito',
     path: '/comprar-en-dolares-con-tarjeta-uruguay',
-    text: 'Pagar en dólares con débito o con una prepaga no cuesta lo mismo en todas las tarjetas uruguayas.\n\nCambia el recargo que pone cada emisor y cambia el tipo de cambio que aplica. Por la misma compra en una tienda del exterior, la diferencia entre una tarjeta y otra es plata.\n\nHice un ranking con calculadora para ver cuál te conviene según lo que gastás afuera:',
+    text: 'Pagar en dólares con débito o con una prepaga no cuesta lo mismo en todas las tarjetas uruguayas.\n\nCambia el recargo que pone cada emisor y cambia el tipo de cambio que aplica. Por la misma compra en una tienda del exterior, la diferencia entre una tarjeta y otra es plata.\n\nArmé una comparación con calculadora para ver cuánto te sale con cada una según lo que gastás afuera:',
   },
   {
     id: 'transferencia-equivocada',

@@ -120,7 +120,7 @@ export const X_GUIDES: readonly XPost[] = Object.freeze([
   {
     id: 'dolares-con-debito',
     path: '/comprar-en-dolares-con-tarjeta-uruguay',
-    text: 'Pagar en dólares con débito o prepaga no cuesta lo mismo en todas las tarjetas uruguayas: cambia el recargo del emisor y el tipo de cambio que aplica. Ranking con calculadora:',
+    text: 'Pagar en dólares con débito o prepaga no cuesta lo mismo en todas las tarjetas uruguayas: cambia el recargo del emisor y el tipo de cambio que aplica. La comparación, con calculadora:',
   },
   {
     id: 'transferencia-equivocada',

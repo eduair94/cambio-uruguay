@@ -42,25 +42,30 @@
     </p>
 
     <div class="usd-cost__result mt-4" aria-live="polite" data-testid="usd-cost-result">
-      <p class="text-body-2 text-medium-emphasis mb-0">Pagás de más</p>
-      <p class="usd-cost__figure mb-0">
-        <span>{{ formatUsd(extra.extraUsd) }}</span>
-        <span class="usd-cost__pct">{{ formatNumberEs(extra.extraPct) }}&nbsp;%</span>
-      </p>
-      <dl class="usd-cost__pieces">
-        <div v-for="piece in pieces" :key="piece.label">
-          <dt>{{ piece.label }}</dt>
-          <dd class="cu-num">{{ formatUsd(piece.usd) }}</dd>
-        </div>
-        <div class="usd-cost__total">
-          <dt>Total en dólares</dt>
-          <dd class="cu-num">{{ formatUsd(price + extra.extraUsd) }}</dd>
-        </div>
-        <div v-if="fromPesos" class="usd-cost__total">
-          <dt>Te descuentan en pesos</dt>
-          <dd class="cu-num">$&nbsp;{{ formatPesos(totalPesos) }}</dd>
-        </div>
-      </dl>
+      <p v-if="!price" class="mb-0">Poné el precio de la compra para ver cuánto te sale.</p>
+      <template v-else>
+        <p class="text-body-2 text-medium-emphasis mb-0">
+          {{ extra.extraUsd < 0 ? 'Pagás de menos' : 'Pagás de más' }}
+        </p>
+        <p class="usd-cost__figure mb-0">
+          <span>{{ about }}{{ formatUsd(Math.abs(extra.extraUsd)) }}</span>
+          <span class="usd-cost__pct">{{ formatNumberEs(Math.abs(extra.extraPct)) }}&nbsp;%</span>
+        </p>
+        <dl class="usd-cost__pieces">
+          <div v-for="piece in pieces" :key="piece.label">
+            <dt>{{ piece.label }}</dt>
+            <dd class="cu-num">{{ piece.about }}{{ formatUsd(piece.usd) }}</dd>
+          </div>
+          <div class="usd-cost__total">
+            <dt>Total en dólares</dt>
+            <dd class="cu-num">{{ about }}{{ formatUsd(price + extra.extraUsd) }}</dd>
+          </div>
+          <div v-if="fromPesos" class="usd-cost__total">
+            <dt>Te descuentan en pesos</dt>
+            <dd class="cu-num">{{ about }}$&nbsp;{{ formatPesos(totalPesos) }}</dd>
+          </div>
+        </dl>
+      </template>
     </div>
 
     <CollapsibleSection
@@ -72,28 +77,31 @@
       <VRow density="comfortable">
         <VCol cols="12" sm="6">
           <DecimalField
-            :model-value="reference"
+            v-model="ownReference"
             label="Dólar de referencia (BCU)"
+            :placeholder="formatNumberEs(defaultReference)"
+            persistent-placeholder
             prefix="$"
             variant="outlined"
             hide-details
-            @update:model-value="ownReference = $event"
           />
         </VCol>
         <VCol cols="12" sm="6">
           <DecimalField
-            :model-value="issuerRate"
+            v-model="ownIssuerRate"
             label="Dólar que te cobró la tarjeta"
+            :placeholder="formatNumberEs(defaultIssuerRate)"
+            persistent-placeholder
             prefix="$"
             variant="outlined"
             hide-details
-            @update:model-value="ownIssuerRate = $event"
           />
         </VCol>
       </VRow>
       <p class="text-body-2 text-medium-emphasis cu-prose mt-3 mb-0">
-        El emisor no publica su margen. Si no ponés el que te aplicaron, usamos un
-        {{ formatNumberEs(spreadPctOf(card)) }}&nbsp;% sobre el dólar de referencia.
+        Si no ponés el dólar que te aplicaron, estimamos un margen de
+        {{ formatNumberEs(spreadPctOf(card)) }}&nbsp;% sobre el de referencia. Casi ningún emisor
+        publica el suyo.
       </p>
     </CollapsibleSection>
   </SurfaceCard>
@@ -116,15 +124,17 @@ const fromPesos = computed(() => !card.value.fundeaEnUsd || payFrom.value === 'u
 
 const { momentum } = useDollarTrend()
 const round2 = (value: number) => Math.round(value * 100) / 100
-/** What the reader typed wins over the figure we fill in. */
+/** What the reader typed; empty, the default that the field shows as its placeholder counts. */
 const ownReference = ref<number | null>(null)
 const ownIssuerRate = ref<number | null>(null)
-const reference = computed(
-  () => ownReference.value || round2(momentum.value.latest ?? PREX_CASE.fxMid)
+const defaultReference = computed(() => round2(momentum.value.latest ?? PREX_CASE.fxMid))
+const reference = computed(() => ownReference.value || defaultReference.value)
+const defaultIssuerRate = computed(() =>
+  round2(reference.value * (1 + spreadPctOf(card.value) / 100))
 )
-const issuerRate = computed(
-  () => ownIssuerRate.value || round2(reference.value * (1 + spreadPctOf(card.value) / 100))
-)
+const issuerRate = computed(() => ownIssuerRate.value || defaultIssuerRate.value)
+/** Without the rate the reader was charged, the margin and every total with it are an estimate. */
+const about = computed(() => (fromPesos.value && !ownIssuerRate.value ? '≈\u00A0' : ''))
 // A rate typed for one card says nothing about the next one.
 watch(cardId, () => (ownIssuerRate.value = null))
 
@@ -136,13 +146,17 @@ const extra = computed(() =>
   )
 )
 const pieces = computed(() => [
-  { label: 'Precio', usd: price.value },
-  { label: 'Comisión por compra afuera', usd: extra.value.commissionUsd },
-  { label: 'IVA de la comisión', usd: extra.value.ivaUsd },
-  ...(fromPesos.value ? [{ label: 'Margen del cambio', usd: extra.value.spreadUsd }] : []),
+  { label: 'Precio', usd: price.value, about: '' },
+  { label: 'Comisión por compra afuera', usd: extra.value.commissionUsd, about: '' },
+  { label: 'IVA de la comisión', usd: extra.value.ivaUsd, about: '' },
+  ...(fromPesos.value
+    ? [{ label: 'Margen del cambio', usd: extra.value.spreadUsd, about: about.value }]
+    : []),
 ])
 
-const totalPesos = computed(() => (price.value + extra.value.extraUsd) * reference.value)
+const totalPesos = computed(
+  () => (price.value + extra.value.commissionUsd + extra.value.ivaUsd) * issuerRate.value
+)
 const formatPesos = (value: number) => formatNumberEs(Math.round(value))
 </script>
 

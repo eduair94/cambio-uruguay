@@ -50,6 +50,8 @@ export interface CreatorVideo {
   creatorId: string
   /** Rutas del sitio (sin locale) donde contesta la pregunta de la página. */
   pages: readonly string[]
+  /** Pages that showed it before, still counted in the creator's monthly report. */
+  formerPages?: readonly string[]
   /** Qué aporta el video en una línea, escrita por nosotros. */
   summary: string
   /** El creador nos menciona en este video o en su descripción. */
@@ -80,6 +82,7 @@ export const CREATOR_VIDEOS: readonly CreatorVideo[] = Object.freeze([
       '/tarjetas-de-credito-uruguay',
       '/conviene-pagar-todo-con-credito-uruguay',
     ],
+    formerPages: ['/tarjetas-de-debito-uruguay'],
     summary:
       'Las diferencias entre pagar con débito y con crédito: seguridad, comisiones que no se ven y cuándo la tarjeta equivocada te cuesta plata.',
     mentionsUs: true,

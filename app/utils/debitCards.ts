@@ -1,10 +1,10 @@
 // app/utils/debitCards.ts
-// Data + helpers for /tarjetas-de-debito-uruguay — the ranking + cost calculator
-// for using Uruguayan DEBIT / PREPAID / fintech cards to pay INTERNATIONAL and
+// Data + helpers for the ranking /tarjetas-de-debito-uruguay and for the costs and calculator of
+// /comprar-en-dolares-con-tarjeta-uruguay: using Uruguayan DEBIT / PREPAID / fintech cards to pay INTERNATIONAL and
 // in-game purchases in US dollars (Steam, PlayStation, Google Play, Xbox…).
 //
 // It answers the recurring question: "pagué un ítem de USD 49,99 y me descontaron
-// $2.168 — ¿por qué?" The page shows the two costs that stack on every such
+// $2.168 — ¿por qué?" The second page shows the two costs that stack on every such
 // purchase:
 //   (a) the issuer's international-purchase COMMISSION (% + a fixed USD fee + IVA
 //       on that commission), and
@@ -196,10 +196,10 @@ export interface DebitCard {
   /** Human-readable one-line cost structure for an international USD purchase. */
   feeNote: string
   /**
-   * What converting costs on a card that cannot hold dollars, as % over the official rate: the part of
-   * a purchase abroad nobody can skip. Absent when a USD balance skips it.
+   * This issuer's margin over the reference dollar when it converts from pesos, in %, from its own
+   * tariff or from the press. Absent when nobody publishes it: see {@link ASSUMED_SPREAD_PCT}.
    */
-  forcedSpreadPct?: number
+  spreadPct?: number
   /** true when any figure above is an estimate/secondary, not an official published number. */
   estimate: boolean
   /** 0–100 per rubric dimension. */
@@ -415,6 +415,8 @@ const EDITORIAL_CARDS: readonly EditorialCard[] = [
       'Con débito asociado a cuenta en pesos, Visa convierte al tipo mayorista de Visa Internacional e Itaú suma ~3% sobre ese tipo. Con débito sobre cuenta en dólares y compra en USD, no hay conversión ni ese 3%.',
     feeNote:
       'Débito sin recargo por compra en el exterior (0%). El costo aparece solo si pagás desde pesos: ~3% de markup sobre el tipo de Visa. La tarjeta de crédito Itaú sí cobra 3% + IVA.',
+    // Its own tariff: 3 % over Visa's rate.
+    spreadPct: 3,
     estimate: false,
     scores: {
       comisionExterior: 100,
@@ -800,7 +802,7 @@ const EDITORIAL_CARDS: readonly EditorialCard[] = [
     feeNote:
       'Sin comisión del emisor (0%) ni cargo fijo por compra internacional; la prepaga Mastercard internacional (física y virtual) no cobra emisión, mantenimiento ni recargo por compra en el exterior, y el retiro en cajeros Banred es sin comisión. El costo real está escondido en el spread del "dólar tarjeta" (~4% estimado sobre el oficial).',
     // Press estimate of its «dólar tarjeta» over the official rate; see fxSpreadNote.
-    forcedSpreadPct: 4,
+    spreadPct: 4,
     estimate: true,
     scores: {
       comisionExterior: 100,
@@ -937,10 +939,12 @@ export const DEBIT_REDDIT_IDS: readonly string[] = Object.freeze([
 
 const WEIGHT_SUM = DEBIT_RUBRIC.reduce((s, d) => s + d.weight, 0)
 
+const weightedScore = (scores: Record<DimId, number>): number =>
+  DEBIT_RUBRIC.reduce((s, d) => s + (scores[d.id] ?? 0) * d.weight, 0) / WEIGHT_SUM
+
 /** Weighted 0–100 overall score computed from a card's per-dimension scores. */
 export function computeOverall(scores: Record<DimId, number>): number {
-  const total = DEBIT_RUBRIC.reduce((s, d) => s + (scores[d.id] ?? 0) * d.weight, 0)
-  return Math.round(total / WEIGHT_SUM)
+  return Math.round(weightedScore(scores))
 }
 
 export interface RankedCard extends DebitCard {
@@ -966,7 +970,13 @@ export function rankedCards(cards: readonly DebitCard[] = DEBIT_CARDS): RankedCa
       const rubricScore = computeOverall(c.scores)
       return { ...withIncident(c), rubricScore, overall: scoreWithIncident(c.id, rubricScore, cap) }
     })
-    .sort((a, b) => b.overall - a.overall || a.name.localeCompare(b.name))
+    // Two cards that round to the same score keep the order of the decimals nobody sees.
+    .sort(
+      (a, b) =>
+        b.overall - a.overall ||
+        weightedScore(b.scores) - weightedScore(a.scores) ||
+        a.name.localeCompare(b.name)
+    )
   return sinkIncidents(scored, c => c.id).map((c, i) => ({ ...c, rank: i + 1 }))
 }
 
@@ -1070,8 +1080,8 @@ function round2(n: number): number {
  */
 export const ASSUMED_SPREAD_PCT = 2.7
 
-/** The conversion margin to assume for a card: its own estimate when there is one. */
-export const spreadPctOf = (card: DebitCard): number => card.forcedSpreadPct ?? ASSUMED_SPREAD_PCT
+/** The conversion margin of a card: its own when it is known, the assumed one otherwise. */
+export const spreadPctOf = (card: DebitCard): number => card.spreadPct ?? ASSUMED_SPREAD_PCT
 
 export interface PurchaseExtra {
   commissionUsd: number
@@ -1090,11 +1100,14 @@ export interface PurchaseExtra {
 export function purchaseExtra(
   card: DebitCard,
   purchaseUsd: number,
-  /** Margin over the reference dollar, in %. 0 = paid from a balance in dollars. */
+  /**
+   * Margin over the reference dollar, in %. 0 = paid from a balance in dollars; below 0 when the rate
+   * was better than the reference.
+   */
   spreadPct: number
 ): PurchaseExtra {
   const cost = estimateIntlCost({ purchaseUsd, card, fxVenta: 1 })
-  const spreadUsd = round2((cost.subtotalUsd * Math.max(0, spreadPct)) / 100)
+  const spreadUsd = round2((cost.subtotalUsd * spreadPct) / 100)
   const extraUsd = round2(cost.subtotalUsd - cost.purchaseUsd + spreadUsd)
   return {
     commissionUsd: cost.comisionUsd,

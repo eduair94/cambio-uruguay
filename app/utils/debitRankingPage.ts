@@ -89,7 +89,7 @@ export const DEBIT_RANKING_FAQS: readonly FaqItem[] = [
   {
     id: 'mejor-tarjeta',
     question: '¿Cuál es la mejor tarjeta de débito o prepaga de Uruguay?',
-    answer: `Con esta rúbrica, ${first.name}, con ${first.overall} puntos sobre 100. Le siguen ${second.name} (${second.overall}) y ${third.name} (${third.overall}). La diferencia es chica: si ya tenés cuenta en uno de esos emisores, cambiarte por un par de puntos no se justifica.`,
+    answer: `Con esta rúbrica, ${first.name}, con ${first.overall} puntos sobre 100. Segunda queda ${second.name} (${second.overall}) y tercera, ${third.name} (${third.overall}). La diferencia es chica: si ya tenés cuenta en uno de esos emisores, cambiarte por un par de puntos no se justifica.`,
   },
   {
     id: 'prepaga-o-banco',
