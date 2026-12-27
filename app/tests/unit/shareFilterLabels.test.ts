@@ -41,7 +41,7 @@ const DIRECTORIES: Record<string, string[]> = {
   '/contenedores-uruguay': Object.keys(contenedorNormalize({})),
   '/depositos-y-galpones-en-alquiler-uruguay': Object.keys(depositoNormalize({})),
   '/componentes-pc-uruguay': Object.keys(pcOffersQuery({})),
-  '/residenciales-para-adultos-mayores-uruguay': Object.keys(residencialesNormalizeQuery({})),
+  '/residenciales-para-adultos-mayores-uruguay': Object.keys(residencialesNormalizeQuery(null, {})),
   '/paneles-solares-uruguay/equipos': Object.keys(solarEquipmentNormalize({})),
   '/venta-viviendas-uruguay': Object.keys(normalizePropertySalesQuery({})),
   // The reference point is the reader's own address: it never travels in a link.
