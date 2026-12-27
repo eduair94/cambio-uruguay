@@ -789,6 +789,16 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/contenedores-uruguay',
       },
       {
+        label: 'Depósitos y galpones en alquiler',
+        description: 'Precio por m² según el tamaño y la zona, con filtros de altura y camiones.',
+        to: '/depositos-y-galpones-en-alquiler-uruguay',
+      },
+      {
+        label: 'Depósitos y galpones en venta',
+        description: 'Precio por m², los que se venden con renta y qué mirar antes de señar.',
+        to: '/depositos-y-galpones-en-venta-uruguay',
+      },
+      {
         label: 'Evolución del precio de las viviendas',
         description: 'Cómo cambia lo que se pide y cómo se reparte, con tu precio al lado.',
         to: '/evolucion-precio-viviendas-uruguay',

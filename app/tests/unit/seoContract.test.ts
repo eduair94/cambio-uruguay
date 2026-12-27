@@ -243,6 +243,8 @@ const NOINDEXED = [
   // Panel privado de contactos comerciales (requireAdmin).
   'contactos-comerciales.vue',
   'contenedores-uruguay.vue',
+  'depositos-y-galpones-en-alquiler-uruguay.vue',
+  'depositos-y-galpones-en-venta-uruguay.vue',
   // Cortadoras de césped y tractores: la URL limpia se indexa y cada combinación de filtros se
   // sale, como computadoras (4/12/2026).
   'cortadoras-de-cesped-uruguay/index.vue',

@@ -8,7 +8,7 @@ import "./sentry_job";
 import "dotenv/config";
 import { writeFileSync } from "node:fs";
 import { appConnection, appDbConfigured } from "./classes/appdb";
-import { buildDepositos, summaryOf } from "./classes/depositos/build";
+import { buildDepositos, summaryOf, zonesOf } from "./classes/depositos/build";
 import { harvestCasaswebWarehouses } from "./classes/depositos/sources/casasweb";
 import { harvestInfoCasasWarehouses } from "./classes/depositos/sources/infocasas";
 import { harvestMlWarehouses } from "./classes/depositos/sources/mercadolibre";
@@ -43,7 +43,7 @@ async function main(): Promise<void> {
   const meta: DepositoMeta = {
     generatedAt: new Date().toISOString(), usdUyu, listings: rows.length,
     counts: { alquiler: rows.filter((row) => row.op === "alquiler").length, venta: rows.filter((row) => row.op === "venta").length },
-    runs, summary: summaryOf(rows), freshDays: DEPOSITO_FRESH_DAYS,
+    runs, summary: summaryOf(rows), zones: zonesOf(rows), freshDays: DEPOSITO_FRESH_DAYS,
   };
   console.log(`[depositos] ${rows.length} propiedades (${meta.counts.alquiler} en alquiler, ${meta.counts.venta} en venta), rechazados ${dropped.rechazado}, repetidos ${dropped.repetido}; ${((Date.now() - started) / 1000).toFixed(0)} s`);
   if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ meta, items: rows }));

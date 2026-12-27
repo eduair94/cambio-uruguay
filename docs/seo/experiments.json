@@ -6136,6 +6136,24 @@
         "alquiler de contenedores"
       ],
       "hypothesis": "DataForSEO (Uruguay, 26/12/2026) mide 3.600 busquedas por mes de casas contenedor, 720 con uruguay, unas 300 de precio, y 1.600 de contenedores con 600 de medidas de 20 y 40 pies; el sitio no tenia ninguna pagina que las conteste. Los resultados son empresas sueltas y portales de avisos: ninguno junta los avisos con las listas de precios de las empresas ni dice que permite cada intendencia. Exito a 28 dias: las dos paginas indexadas y con impresiones propias en casas contenedor precio, por dormitorios y en las medidas."
+    },
+    {
+      "id": "depositos-galpones-directorios-nuevos",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/depositos-y-galpones-en-alquiler-uruguay",
+        "/depositos-y-galpones-en-venta-uruguay"
+      ],
+      "queries": [
+        "galpones en alquiler",
+        "galpones en venta",
+        "depositos en alquiler",
+        "alquiler de depositos",
+        "alquiler de galpones montevideo",
+        "locales industriales en alquiler",
+        "deposito en venta montevideo"
+      ],
+      "hypothesis": "DataForSEO (Uruguay, 26/12/2026) mide 110 busquedas por mes de galpones en alquiler, 70 de depositos en alquiler, 50 de alquiler de depositos y 50 de galpones en venta: poco volumen con intencion de negocio, y el sitio no tenia ninguna pagina. Contestan los portales, cada uno con lo suyo y sin precio por metro ni filtros de altura, camiones o trifasica. Exito a 28 dias: las dos paginas indexadas y con impresiones propias en galpones en alquiler y en depositos en alquiler."
     }
   ]
 }

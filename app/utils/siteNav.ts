@@ -4528,6 +4528,39 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'modulos habitacionales',
         ],
       },
+      {
+        // currency-depositos, 26/12/2026.
+        to: '/depositos-y-galpones-en-alquiler-uruguay',
+        labelKey: 'nav.depositosAlquiler',
+        icon: 'mdi-warehouse',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'galpones en alquiler',
+          'depositos en alquiler',
+          'alquiler de depositos montevideo',
+          'galpon alquiler canelones',
+          'local industrial alquiler',
+          'alquiler baulera',
+          'deposito logistico',
+        ],
+      },
+      {
+        to: '/depositos-y-galpones-en-venta-uruguay',
+        labelKey: 'nav.depositosVenta',
+        icon: 'mdi-warehouse',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'galpones en venta',
+          'depositos en venta',
+          'venta de galpones montevideo',
+          'local industrial venta',
+          'galpon con renta',
+        ],
+      },
       // Páginas que creó el pipeline de huecos de Reddit, en su propio archivo para que un job
       // automático nunca tenga que parchear ESTE. Ver app/utils/generatedPages.ts.
       ...GENERATED_NAV,

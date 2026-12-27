@@ -31,6 +31,7 @@ const DIRECTORIES = [
   'pages/paneles-solares-uruguay/equipos.vue',
   'components/repuestos/Directory.vue',
   'components/contenedores/Page.vue',
+  'components/depositos/Page.vue',
   'components/equipar/Directorio.vue',
   'pages/oportunidades-inmobiliarias-uruguay.vue',
 ] as const

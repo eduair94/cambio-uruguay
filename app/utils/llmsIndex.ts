@@ -67,6 +67,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   // currency-contenedores: una corrida diaria de todas las fuentes.
   contenedores:
     'una lectura de Mercado Libre, Facebook Marketplace y las listas de precios de empresas por día',
+  // currency-depositos: una corrida diaria de los tres portales.
+  depositos: 'una lectura de InfoCasas, Casasweb y Mercado Libre por día',
   // Lista curada a mano (utils/solarDirectoryData.json); la página imprime la fecha de lectura.
   solar: 'lista mantenida a mano; cada empresa con sus fuentes y la fecha en que se leyeron',
   // currency-emprendimientos: once corridas por día; cada cuenta publicada se relee cada pocos días.

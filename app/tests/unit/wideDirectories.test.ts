@@ -84,6 +84,17 @@ const WIDE: Record<string, readonly string[]> = {
     'components/contenedores/Directory.vue',
     'components/cars/SidebarLayout.vue',
   ],
+  // Depósitos y galpones (26/12/2026): la misma grilla para alquilar y para comprar.
+  'pages/depositos-y-galpones-en-alquiler-uruguay.vue': [
+    'components/depositos/Page.vue',
+    'components/depositos/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
+  'pages/depositos-y-galpones-en-venta-uruguay.vue': [
+    'components/depositos/Page.vue',
+    'components/depositos/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   // Equipos solares (21/12/2026), con la forma de cortadoras.
   'pages/paneles-solares-uruguay/equipos.vue': ['components/cars/SidebarLayout.vue'],
   // Repuestos (21/12/2026): una grilla para el directorio y para la página de cada marca.

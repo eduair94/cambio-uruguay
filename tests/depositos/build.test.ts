@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDepositos, publicDescription, summaryOf } from "../../classes/depositos/build";
+import { buildDepositos, publicDescription, summaryOf, zonesOf } from "../../classes/depositos/build";
 import { daysBefore, depositoChanges, depositoRefusal } from "../../classes/depositos/store";
 import type { DepositoReading } from "../../classes/depositos/types";
 
@@ -69,6 +69,17 @@ describe("summaryOf", () => {
     const summary = summaryOf(rows);
     expect(summary.map((row) => [row.op, row.size, row.n])).toEqual([["alquiler", "total", 8], ["alquiler", "400", 8]]);
     expect(summary[0]!.usd.median).toBe(1_950);
+  });
+});
+
+describe("zonesOf", () => {
+  it("un barrio con ocho avisos o más, cada operación por su lado", () => {
+    const { rows } = buildDepositos([
+      ...Array.from({ length: 8 }, (_, at) => reading({ amount: 1_600 + at * 100 })),
+      ...Array.from({ length: 7 }, (_, at) => reading({ amount: 1_600 + at * 100, place: "Sayago" })),
+      reading({ op: "venta", amount: 300_000 }),
+    ], 40);
+    expect(zonesOf(rows)).toEqual([{ op: "alquiler", department: "Montevideo", place: "Aguada", usdM2: 4.9, m2: 400, n: 8 }]);
   });
 });
 

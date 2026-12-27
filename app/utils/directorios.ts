@@ -136,6 +136,19 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     ]),
   },
   {
+    id: 'depositos',
+    to: '/depositos-y-galpones-en-alquiler-uruguay',
+    familia: 'vivienda',
+    titulo: 'Depósitos y galpones',
+    queCompara:
+      'Depósitos, galpones y locales industriales de tres portales, con el precio por m² según el tamaño y la zona.',
+    icon: 'mdi-warehouse',
+    // La página imprime "{{ payload.total }} avisos" de la vista sin filtros.
+    unidad: 'avisos',
+    fuente: 'relevado',
+    tambien: Object.freeze([{ to: '/depositos-y-galpones-en-venta-uruguay', label: 'En venta' }]),
+  },
+  {
     id: 'inmobiliarias',
     to: '/inmobiliarias-uruguay',
     familia: 'vivienda',

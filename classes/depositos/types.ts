@@ -121,6 +121,17 @@ export interface DepositoSummaryRow {
   n: number;
 }
 
+/** What is asked per m² in one neighbourhood or town, with `MIN_SUMMARY_SAMPLE` adverts or more. */
+export interface DepositoZoneRow {
+  op: DepositoOp;
+  department: string;
+  place: string;
+  usdM2: number;
+  /** The median surface: a zone of big sheds is cheaper per m² for that alone. */
+  m2: number;
+  n: number;
+}
+
 export interface DepositoRun {
   key: DepositoSource;
   ok: boolean;
@@ -135,5 +146,6 @@ export interface DepositoMeta {
   counts: Record<DepositoOp, number>;
   runs: DepositoRun[];
   summary: DepositoSummaryRow[];
+  zones: DepositoZoneRow[];
   freshDays: number;
 }

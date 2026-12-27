@@ -694,6 +694,14 @@
           "label": "Contenedores en venta y alquiler"
         },
         {
+          "to": "/depositos-y-galpones-en-alquiler-uruguay",
+          "label": "Depósitos y galpones en alquiler"
+        },
+        {
+          "to": "/depositos-y-galpones-en-venta-uruguay",
+          "label": "Depósitos y galpones en venta"
+        },
+        {
           "to": "/evolucion-precio-viviendas-uruguay",
           "label": "Evolución del precio de las viviendas"
         },

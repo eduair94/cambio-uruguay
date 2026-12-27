@@ -1757,6 +1757,8 @@
     "propertySales": "บ้านสำหรับขาย",
     "casasContenedor": "บ้านคอนเทนเนอร์",
     "contenedores": "ตู้คอนเทนเนอร์ขนส่งสินค้า",
+    "depositosAlquiler": "โกดังให้เช่า",
+    "depositosVenta": "โกดังสินค้าสำหรับขาย",
     "realEstateAgencies": "บริษัทตัวแทนอสังหาริมทรัพย์ในอุรุกวัย",
     "alquilarSinRecibo": "การเช่าโดยไม่มีสลิปเงินเดือน",
     "garantiaAlquiler": "การรับประกันค่าเช่า",

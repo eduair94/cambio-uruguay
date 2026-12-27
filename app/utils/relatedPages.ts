@@ -690,6 +690,20 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/alquileres-uruguay',
     '/facturar-en-monotributo-uruguay',
   ],
+  // Quien busca galpón está por mudar o abrir un negocio; quien compra uno, compara con alquilarlo y
+  // suma la contribución (26/12/2026).
+  '/depositos-y-galpones-en-alquiler-uruguay': [
+    '/contenedores-uruguay',
+    '/fletes-mudanzas-uruguay',
+    '/que-empresa-abrir-uruguay',
+    '/factura-de-ute-uruguay',
+  ],
+  '/depositos-y-galpones-en-venta-uruguay': [
+    '/contribucion-inmobiliaria-uruguay',
+    '/venta-viviendas-uruguay',
+    '/mejores-prestamos-uruguay',
+    '/que-empresa-abrir-uruguay',
+  ],
   // Las viviendas en venta con un filtro puesto (docs/app/PAGINAS_DE_BUSQUEDA.md).
   '/casas-en-venta': SALE_SEARCH_RELATED,
   '/apartamentos-en-venta': SALE_SEARCH_RELATED,

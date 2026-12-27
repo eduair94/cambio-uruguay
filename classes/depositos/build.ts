@@ -4,7 +4,7 @@ import { percentile } from "../precios/plausibility";
 import { flatten } from "../rentals/normalize";
 import { measure, plain, readNumber } from "../terrenos/text";
 import { depositoFacts, depositoKind, depositoRejected, pricePlusVat } from "./facts";
-import type { DepositoKind, DepositoOp, DepositoReading, DepositoRow, DepositoSource, DepositoSummaryRow } from "./types";
+import type { DepositoKind, DepositoOp, DepositoReading, DepositoRow, DepositoSource, DepositoSummaryRow, DepositoZoneRow } from "./types";
 
 /**
  * Dollars. Outside it the number is not the price of that thing. Rents are per month. Measured on
@@ -195,8 +195,29 @@ export const SIZES: ReadonlyArray<readonly [string, string, number, number]> = [
   ["mas", "Más de 3.000 m²", 3_000, Infinity],
 ];
 
+const priced = (rows: readonly DepositoRow[]): DepositoRow[] =>
+  rows.filter((row) => row.kind !== "baulera" && row.priceUsd !== null && row.m2 !== null && row.usdM2 !== null);
+
+/** The price per m² of each neighbourhood or town with enough adverts, the ones with most first. */
+export function zonesOf(rows: readonly DepositoRow[]): DepositoZoneRow[] {
+  const groups = new Map<string, DepositoRow[]>();
+  for (const row of priced(rows)) {
+    if (!row.place) continue;
+    const key = `${row.op}|${row.department}|${row.place}`;
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  const middle = (values: number[]) => round(percentile(values.sort((a, b) => a - b), 0.5));
+  return [...groups.values()]
+    .filter((group) => group.length >= MIN_SUMMARY_SAMPLE)
+    .map((group) => ({
+      op: group[0]!.op, department: group[0]!.department, place: group[0]!.place!,
+      usdM2: middle(group.map((row) => row.usdM2!)), m2: Math.round(middle(group.map((row) => row.m2!))), n: group.length,
+    }))
+    .sort((a, b) => b.n - a.n || a.place.localeCompare(b.place, "es"));
+}
+
 export function summaryOf(rows: readonly DepositoRow[]): DepositoSummaryRow[] {
-  const usable = rows.filter((row) => row.kind !== "baulera" && row.priceUsd !== null && row.m2 !== null && row.usdM2 !== null);
+  const usable = priced(rows);
   const quartiles = (values: number[]) => {
     const sorted = values.sort((a, b) => a - b);
     const [p25, median, p75] = [0.25, 0.5, 0.75].map((at) => round(percentile(sorted, at)));
