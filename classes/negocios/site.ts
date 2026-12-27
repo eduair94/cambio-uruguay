@@ -1,0 +1,80 @@
+// El sitio web PROPIO de un negocio: qué dirección es suya, qué páginas se leen y con qué texto.
+import { fold } from "../residenciales/text";
+import { crawlSite, pageFetcher, socialProfile, type SiteFetch } from "../residenciales/website";
+import type { BusinessPlace } from "./types";
+
+export const NEGOCIOS_UA = "CambioUruguayBot/1.0 (+https://cambio-uruguay.com/negocios-uruguay)";
+const MAX_PAGES = 8;
+/** Lo que se guarda y se le manda a Claude de cada sitio. */
+const MAX_TEXT = 32_000;
+const MAX_PAGE_TEXT = 6_000;
+const USEFUL = /precio|tarifa|arancel|promo|oferta|plan|cuota|servicio|tratamiento|especialidad|ortodon|implante|blanque|protesis|limpieza|urgenc|actividad|consulta|nosotros|horario/;
+/** Las que suelen tener los precios, antes que las otras. */
+const PRICES_FIRST = /precio|tarifa|arancel|promo|oferta|plan|cuota/;
+
+const PRICE_LINE = /\$|\busd\b|d[oó]lares|\bpesos\b|gratis|sin costo/i;
+/** De una página larga: el comienzo y lo que rodea a cada precio, que suele estar al final. */
+export function pageText(lines: readonly string[]): string {
+  const whole = lines.join("\n");
+  if (whole.length <= MAX_PAGE_TEXT) return whole;
+  const near = new Set(lines.flatMap((line, index) => (PRICE_LINE.test(line) ? [-3, -2, -1, 0, 1, 2].map(step => index + step) : [])));
+  const kept = new Set<number>();
+  let room = MAX_PAGE_TEXT;
+  const keep = (index: number, until: number): void => {
+    if (kept.has(index) || index < 0 || index >= lines.length || room - lines[index].length < until) return;
+    kept.add(index);
+    room -= lines[index].length + 1;
+  };
+  lines.forEach((_, index) => keep(index, near.size ? MAX_PAGE_TEXT / 2 : 0));
+  [...near].sort((a, b) => a - b).forEach(index => keep(index, 0));
+  return [...kept].sort((a, b) => a - b).map(index => lines[index]).join("\n");
+}
+
+/** Redes, guías, mensajería y armadores de enlaces: hablan del negocio pero no son su sitio. */
+const NOT_OWN =
+  /(^|\.)(instagram\.com|facebook\.com|fb\.com|fb\.me|tiktok\.com|x\.com|twitter\.com|youtube\.com|linkedin\.com|wa\.me|wa\.link|whatsapp\.com|walink\.co|linktr\.ee|beacons\.ai|bio\.site|taplink\.cc|google\.com|goo\.gl|g\.page|business\.site|booksy\.com|fresha\.com|agendapro\.com|doctoralia\.[a-z.]+|1122\.com\.uy|guiadeo\.com|guiacomercial\.uy|mercadolibre\.com\.uy|mercadoshops\.com\.uy|pedidosya\.com\.uy|gub\.uy|edu\.uy)$/;
+
+/** El sitio propio sin marcas de campaña; null si es de una red o de una guía. */
+export function ownWebsite(website: string | null): string | null {
+  if (!website) return null;
+  try {
+    const url = new URL(website);
+    if (!/^https?:$/.test(url.protocol) || NOT_OWN.test(url.hostname.toLowerCase())) return null;
+    for (const name of [...url.searchParams.keys()]) if (/^(utm_|fbclid|gclid)/.test(name)) url.searchParams.delete(name);
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** Dos locales de una cadena enlazan el mismo sitio: se lee una vez. */
+export const siteKey = (website: string): string => website.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "").toLowerCase();
+
+export const socialOf = (website: string | null): Pick<NonNullable<BusinessPlace["site"]>, "instagram" | "facebook"> => ({
+  instagram: socialProfile("instagram", website),
+  facebook: socialProfile("facebook", website),
+});
+
+/** null si no se pudo leer. */
+export async function readSite(website: string, day: string, fetchPage: SiteFetch["page"] = pageFetcher(NEGOCIOS_UA), wait?: number): Promise<BusinessPlace["site"]> {
+  const crawl = await crawlSite(website, fetchPage, {
+    maxPages: MAX_PAGES,
+    useful: USEFUL,
+    order: url => (PRICES_FIRST.test(fold(decodeURI(new URL(url).pathname))) ? 0 : 1),
+    wait,
+  });
+  if (!crawl) return null;
+  const common = new Map<string, number>();
+  for (const page of crawl.pages) for (const line of new Set(page.lines)) common.set(line, (common.get(line) ?? 0) + 1);
+  let room = MAX_TEXT;
+  const pages = crawl.pages.flatMap((page, index) => {
+    // El pie y el menú se repiten en todas: alcanza con la primera vez.
+    const lines = page.lines.filter(line => index === 0 || crawl.pages.length < 3 || common.get(line)! < crawl.pages.length);
+    const text = pageText(lines).slice(0, room);
+    room -= text.length;
+    return text ? [{ url: page.url, text }] : [];
+  });
+  const found = (kind: "instagram" | "facebook"): string | null => crawl.pages.map(page => page[kind]).find(Boolean) ?? null;
+  return { readAt: day, pages, instagram: found("instagram"), facebook: found("facebook") };
+}

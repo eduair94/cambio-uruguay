@@ -1,0 +1,51 @@
+// De lo guardado de cada negocio a la ficha publicada.
+import { fold } from "../residenciales/text";
+import { acceptReading, readingHash } from "./reading";
+import type { Rubro } from "./rubros";
+import { ownWebsite, socialOf } from "./site";
+import type { BusinessPlace, NegocioEntry, NegociosSnapshot } from "./types";
+
+/** Un negocio que Google no mostró en este plazo no se publica: su puntaje y su dirección ya son viejos. */
+export const PUBLISH_DAYS = 45;
+/** Un barrido que trae menos que esta parte del anterior es una falla, no un cierre masivo. */
+const THIN = 0.6;
+
+/** Bajas pedidas por el propio negocio: `placeId` de Google. No se publica ni se vuelve a sumar. */
+export const NEGOCIO_OPT_OUT: ReadonlySet<string> = new Set<string>([]);
+
+export const daysBetween = (from: string, to: string): number => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+export const sweepIsThin = (found: number, before: number): boolean => found < before * THIN;
+
+export function entryOf(place: BusinessPlace, rubro: Rubro): NegocioEntry {
+  const name = fold(place.name);
+  const website = ownWebsite(place.details?.website ?? null);
+  const linked = socialOf(place.details?.website ?? null);
+  const site = website ? place.site : null;
+  // Una lectura de otro texto no prueba lo que dice el sitio de hoy.
+  const reading = site && place.reading?.hash === readingHash(rubro.key, site.pages) ? place.reading : null;
+  const { services, prices } = acceptReading(reading, rubro, site?.pages ?? []);
+  const said = new Set(services.map(service => service.key));
+  const named = rubro.services.filter(service => !said.has(service.key) && service.name?.test(name)).map(({ key }) => ({ key, from: "nombre" as const, quote: null }));
+  const order = rubro.services.map(service => service.key);
+  return {
+    placeId: place.placeId, slug: place.slug, name: place.name, address: place.address, locality: place.locality, department: place.department,
+    barrio: place.barrio, lat: place.lat, lng: place.lng, rating: place.rating, reviews: place.reviews,
+    closedForNow: place.status === "cerrado-por-ahora",
+    website,
+    instagram: linked.instagram ?? site?.instagram ?? null,
+    facebook: linked.facebook ?? site?.facebook ?? null,
+    hours: place.details?.hours ?? null,
+    services: [...services, ...named].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)),
+    prices,
+    siteReadAt: reading ? site!.readAt : null,
+    seenAt: place.seenAt,
+  };
+}
+
+export function buildSnapshot(places: readonly BusinessPlace[], rubro: Rubro, sweptAt: string, now: Date, day: string): NegociosSnapshot {
+  const entries = places
+    .filter(place => place.status !== "cerrado" && !NEGOCIO_OPT_OUT.has(place.placeId) && daysBetween(place.seenAt, day) <= PUBLISH_DAYS)
+    .map(place => entryOf(place, rubro))
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+  return { key: rubro.key, generatedAt: now.toISOString(), sweptAt, entries };
+}

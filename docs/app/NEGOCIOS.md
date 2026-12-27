@@ -1,0 +1,93 @@
+# Directorio de negocios (`/negocios-uruguay`)
+
+Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas y gimnasios de Google Maps, con
+lista, mapa y cercanía, y con lo que cada uno dice en su propio sitio web: qué servicios hace y qué precios
+publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/2026-12-27-directorio-negocios-design.md`.
+
+| Página | Qué es |
+| --- | --- |
+| `/negocios-uruguay` | La portada con los rubros, en todos los idiomas |
+| `/negocios-uruguay/<rubro>` | Lista y mapa, con filtros. En español |
+| `/negocios-uruguay/<rubro>/<zona>` | Lo mismo en un departamento, ciudad o barrio |
+| `/negocios-uruguay/<rubro>/local/<slug>` | Un negocio |
+| `/precios-dentista-uruguay` | Cuánto sale cada tratamiento. Guía aparte: precios verificados a mano y fechados en `app/utils/dentalPrices.ts` |
+
+## Sumar un rubro
+
+1. Una entrada en `classes/negocios/rubros.ts`: cómo se busca en Google (`type` o `keyword`), qué nombres entran
+   (`accept`, `reject`) y qué servicios tiene, cada uno con las palabras que lo prueban (`proof`), las que alcanzan
+   en el nombre (`name`) y, si admite precio, la banda en pesos fuera de la que un monto es un error (`band`).
+2. Su espejo con los textos en `app/utils/negociosRubros.ts`. `negociosRubrosParity.test.ts` exige las mismas claves.
+3. `node dist/sync_negocios.js --dry-run --refresh --rubro=<x> --json=<archivo>` **gasta cupo de Google** (~350
+   pedidos) y no escribe. Mirar qué quedó afuera antes de publicar.
+
+El cupo del mes alcanza para unos diez rubros. Más que eso pide subir `SWEEP_EVERY_DAYS` o `NEARBY_PER_MONTH`.
+
+## El job
+
+`currency-negocios`, todos los días a las 05:22 UTC (`sync_negocios.ts` → `classes/negocios/run.ts`). En orden:
+
+1. **Un barrido**, si a algún rubro le toca (26 días). Google muestra 60 resultados como mucho por búsqueda: el país se
+   cubre con cuadrados que se parten en cuatro donde hay más, y los cuadrados que sirvieron quedan de plan para la vez
+   siguiente (`sweep.ts`). Los primeros días entra un rubro por corrida.
+2. **Fichas** (sitio web y horario): primero los que faltaron en el barrido, después los nunca mirados, de más a
+   menos opiniones. 300 por corrida, una vez cada 180 días por negocio.
+3. **Sitios web propios** (`site.ts`, sobre el lector de residenciales): hasta 8 páginas, primero las de precios,
+   `robots.txt` respetado, cada 60 días. Una red social, un linktree o una guía ajena no son su sitio. Una cadena se
+   lee una vez.
+4. **Claude** (`reading.ts`), sólo si el texto cambió.
+5. **Publica** un documento por rubro en `businessdirectories`.
+
+Reglas:
+
+- **Los topes del mes viven en la base y se reservan antes de pedir**: 3.600 búsquedas y 3.000 fichas. El cupo gratis
+  de Google (5.000 de cada una) lo comparten residenciales, armadores y desarmaderos. Sitio y horario son un extra
+  de la ficha con 1.000 gratis por mes y US$ 3 cada mil después: a lo sumo US$ 6 por mes.
+- **Cada respuesta se guarda apenas llega.** Una corrida cortada sigue donde quedó.
+- **No verlo no es que cerró.** Al que falta en un barrido completo se lo busca por su id; sale si Google lo da por
+  cerrado, o a los 45 días sin verse (`PUBLISH_DAYS`).
+- Un barrido con menos del 60 % del anterior, o con más de un décimo de los cuadrados sin respuesta, no lo reemplaza y
+  la corrida sale con 1.
+- Una ficha entra sólo en Uruguay: Google escribe el departamento, o el punto cae adentro de uno y lejos de la frontera.
+
+`--dry-run` no toca la base ni le pregunta a Google. En dev, el app lee el archivo de `--json` con
+`NEGOCIOS_PREVIEW_FILE`.
+
+## Lo que lee Claude y lo que se publica
+
+Claude (haiku, por el plan del dueño, `classes/claude_gateway.ts`) elige servicios de la lista del rubro y precios,
+siempre con la frase que los dice. **Ninguna respuesta se publica por sí sola**: `acceptReading` la rechaza si la
+frase no está textual en una página, no nombra ese servicio, no trae ese monto con esa moneda al lado, está negada, es
+una pregunta, cae fuera de la banda o habla de otro año. En la primera prueba leyó 45 sitios y lo que inventó o
+resumió quedó afuera por esta regla.
+
+| Clase | Qué es |
+| --- | --- |
+| `precio` | El precio del tratamiento o servicio |
+| `desde` | «Desde $ …» |
+| `parte` | Por sesión, por etapa, por maxilar: no es el total |
+| `promo` | Una promoción |
+| `mensual` | Una cuota o un plan por mes |
+
+Sólo `precio` y `desde` entran en una comparación. «No lo dice» nunca se publica como «no lo hace». Si Claude no
+contesta, el directorio sale igual y esos sitios quedan para el día siguiente; dos silencios seguidos cortan. La lectura
+cruda se guarda, así que cambiar una regla de `reading.ts` no vuelve a pagar nada.
+
+## Google
+
+`businessplaces` guarda nombre, dirección, punto, calificación, estado, sitio y un resumen del horario, con su fecha.
+Teléfono, horario completo, opiniones y fotos se piden en vivo cuando alguien los toca y no se guardan. Las
+condiciones de Google permiten guardar el identificador sin límite y las coordenadas 30 días; del resto dicen que no se
+archive. Es el mismo criterio de residenciales, armadores y desarmaderos: fuente a la vista y vencimiento corto.
+
+**Baja a pedido**: el `placeId` en `NEGOCIO_OPT_OUT` (`classes/negocios/build.ts`).
+
+## Medido el 27/12/2026
+
+| | Dentistas | Ferreterías |
+| --- | --- | --- |
+| Pedidos a Google | 314 | 356 |
+| Tiempo del barrido | 46 s | 46 s |
+| Publicados | 876 | 1.162 |
+
+De 45 sitios de dentistas leídos, 14 publican algún precio.

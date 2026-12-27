@@ -35,18 +35,18 @@ const QUOTE_MAX = 180;
 
 const clean = (text: string): string => text.replace(/[\s\u00a0\u200b]+/g, " ").trim();
 
-/** Los textos de la página, uno por bloque: así un ítem de lista no se pega con el siguiente. */
-function blocksOf($: cheerio.CheerioAPI): string[] {
-  const seen = new Set<string>();
+/** Los textos de la página en orden, uno por bloque: así un ítem de lista no se pega con el siguiente. */
+function linesOf($: cheerio.CheerioAPI): string[] {
+  const lines: string[] = [];
   $("script,style,noscript,svg,form,iframe,nav,template").remove();
   $("br").replaceWith("\n");
   $("p,li,h1,h2,h3,h4,h5,h6,td,dd,dt,figcaption,blockquote,div,span,section").each((_, el) => {
     const node = $(el);
     if (node.children("p,li,ul,ol,h1,h2,h3,h4,h5,h6,div,section,table,article").length) return;
     if (node.is("span") && node.parents("p,li,h1,h2,h3,h4,h5,h6,td").length) return;
-    for (const line of node.text().split("\n")) if (clean(line)) seen.add(clean(line));
+    for (const line of node.text().split("\n")) if (clean(line)) lines.push(clean(line));
   });
-  return [...seen];
+  return lines;
 }
 
 /** Una frase por renglón: las viñetas escritas como signos (✔, •, ⊛) también separan, y dos textos que la página pega («especializadosLavandería»). */
@@ -132,6 +132,9 @@ export function socialProfile(kind: keyof typeof SOCIAL, href: string | null | u
 }
 
 export interface PageRead {
+  /** Los textos en el orden de la página, repetidos incluidos: en una lista de precios dos valen lo mismo. */
+  lines: string[];
+  /** Los mismos, sin repetir. */
   blocks: string[];
   photos: string[];
   links: string[];
@@ -140,7 +143,7 @@ export interface PageRead {
 }
 const USEFUL = /nosotros|quienes|servicio|instalac|galeria|fotos|residencia|hogar|contacto|cuidado|atencion/;
 
-export function readPage(html: string, pageUrl: string): PageRead {
+export function readPage(html: string, pageUrl: string, useful: RegExp = USEFUL): PageRead {
   const $ = cheerio.load(html);
   const hrefs = $("a[href]").toArray().map(el => $(el).attr("href") ?? "");
   // Un sitio que enlaza dos cuentas distintas no dice cuál es la suya.
@@ -154,13 +157,15 @@ export function readPage(html: string, pageUrl: string): PageRead {
     try {
       const url = new URL(href, pageUrl);
       url.hash = "";
-      if (url.origin === origin && url.toString() !== pageUrl && !/\.\w{2,4}$/.test(url.pathname) && USEFUL.test(fold(decodeURI(url.pathname)))) links.add(url.toString());
+      if (url.origin === origin && url.toString() !== pageUrl && !/\.(?!html?$|php$|aspx?$)\w{2,4}$/i.test(url.pathname) && useful.test(fold(decodeURI(url.pathname)))) links.add(url.toString());
     } catch {
       /* mailto roto, javascript:… */
     }
   }
   const photos = photoUrls($, pageUrl);
-  return { photos, links: [...links], instagram: only("instagram"), facebook: only("facebook"), blocks: blocksOf($) };
+  const social = { instagram: only("instagram"), facebook: only("facebook") };
+  const lines = linesOf($);
+  return { photos, links: [...links], ...social, lines, blocks: [...new Set(lines)] };
 }
 
 export interface SiteFetch {
@@ -169,16 +174,19 @@ export interface SiteFetch {
   /** null si esa foto no se puede mostrar; un error si el servidor no contestó. */
   image: (url: string) => Promise<Buffer | null>;
 }
-const headers = { "User-Agent": RESIDENCIALES_UA, "Accept-Language": "es-UY,es;q=0.9" };
+const headersOf = (userAgent: string) => ({ "User-Agent": userAgent, "Accept-Language": "es-UY,es;q=0.9" });
+const headers = headersOf(RESIDENCIALES_UA);
+/** Las páginas de un sitio ajeno, con la UA que dice qué directorio pregunta. */
+export const pageFetcher = (userAgent: string): SiteFetch["page"] => async url => {
+  try {
+    const answer = await axios.get<string>(url, { headers: headersOf(userAgent), timeout: 15_000, maxContentLength: 4_000_000, responseType: "text", transformResponse: data => data, validateStatus: () => true });
+    return { status: answer.status, body: String(answer.data ?? ""), finalUrl: answer.request?.res?.responseUrl || url };
+  } catch {
+    return null;
+  }
+};
 export const siteFetch: SiteFetch = {
-  async page(url) {
-    try {
-      const answer = await axios.get<string>(url, { headers, timeout: 15_000, maxContentLength: 4_000_000, responseType: "text", transformResponse: data => data, validateStatus: () => true });
-      return { status: answer.status, body: String(answer.data ?? ""), finalUrl: answer.request?.res?.responseUrl || url };
-    } catch {
-      return null;
-    }
-  },
+  page: pageFetcher(RESIDENCIALES_UA),
   /** Con nuestra página como referente: una foto que el servidor niega a otros sitios se vería rota. */
   async image(url) {
     try {
@@ -215,25 +223,32 @@ export const isTheirs = (website: string): boolean => reviewed.notTheirs.include
 
 const pause = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 
-/** El sitio entero de un residencial, o null si no se pudo leer (se conserva la lectura anterior). */
-export async function surveySite(website: string, day: string, fetcher: SiteFetch = siteFetch, wait = PAGE_PAUSE_MS): Promise<SiteSurvey | null> {
+export interface SiteCrawl {
+  pages: (PageRead & { url: string })[];
+  /** Alguna página no contestó: lo que falta puede estar ahí. */
+  partial: boolean;
+}
+/** La portada y las páginas que enlaza y sirven, con robots.txt respetado; null si no se pudo leer. */
+export async function crawlSite(
+  website: string, fetchPage: SiteFetch["page"], { maxPages = MAX_PAGES, useful = USEFUL, wait = PAGE_PAUSE_MS, order = (_url: string): number => 0 } = {}
+): Promise<SiteCrawl | null> {
   const start = new URL(website);
-  const robots = await fetcher.page(`${start.origin}/robots.txt`);
+  const robots = await fetchPage(`${start.origin}/robots.txt`);
   if (!robots || robots.status >= 500) return null;
   const rules = robots.status === 200 && !/<html/i.test(robots.body) ? robots.body : "";
   const allowed = (url: string): boolean => robotsAllows(rules, new URL(url).pathname);
 
-  const pages: PageRead[] = [];
+  const pages: SiteCrawl["pages"] = [];
   const queue = [start.toString()];
   const asked = new Set<string>();
-  let host = "";
+  const host = start.hostname.replace(/^www\./, "");
   let partial = false;
-  while (queue.length && asked.size < MAX_PAGES) {
+  while (queue.length && asked.size < maxPages) {
     const url = queue.shift()!;
     if (asked.has(url) || !allowed(url)) continue;
     if (asked.size) await pause(wait);
     asked.add(url);
-    const answer = await fetcher.page(url);
+    const answer = await fetchPage(url);
     const readable = answer && answer.status === 200 && /<(html|body|div)/i.test(answer.body);
     if (!pages.length && !readable) return null;
     if (!readable) {
@@ -241,18 +256,24 @@ export async function surveySite(website: string, day: string, fetcher: SiteFetc
       partial ||= !answer || ![200, 404, 410].includes(answer.status);
       continue;
     }
-    // El dominio vencido que hoy es de otro negocio redirige afuera: no es el sitio del residencial.
-    const finalHost = new URL(answer.finalUrl).hostname.replace(/^www\./, "");
-    host ||= start.hostname.replace(/^www\./, "");
-    if (finalHost !== host) {
+    // El dominio vencido que hoy es de otro negocio redirige afuera: no es el sitio que se buscaba.
+    if (new URL(answer.finalUrl).hostname.replace(/^www\./, "") !== host) {
       if (!pages.length) return null;
       continue;
     }
-    const page = readPage(answer.body, answer.finalUrl);
-    pages.push(page);
-    if (pages.length === 1) queue.push(...page.links);
+    const page = readPage(answer.body, answer.finalUrl, useful);
+    pages.push({ ...page, url: answer.finalUrl });
+    if (pages.length === 1) queue.push(...[...page.links].sort((a, b) => order(a) - order(b)));
   }
-  if (!pages.length) return null;
+  return pages.length ? { pages, partial } : null;
+}
+
+/** El sitio entero de un residencial, o null si no se pudo leer (se conserva la lectura anterior). */
+export async function surveySite(website: string, day: string, fetcher: SiteFetch = siteFetch, wait = PAGE_PAUSE_MS): Promise<SiteSurvey | null> {
+  const crawl = await crawlSite(website, fetcher.page, { wait });
+  if (!crawl) return null;
+  const { pages } = crawl;
+  let { partial } = crawl;
 
   const photos: string[] = [];
   const shas = new Set<string>();
