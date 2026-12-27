@@ -549,6 +549,7 @@
           <template v-else>{{ row.name }}</template>
           <span v-if="row.estimate" class="muted">· est.</span>
           <span v-if="row.noOfficial" class="muted">· sin comisión oficial</span>
+          <span v-if="activeIncident(row.id)" class="muted">· con un incidente abierto</span>
         </template>
         <template #item.comisionUsd="{ item: row }">
           <template v-if="row.noOfficial">—</template>
@@ -694,7 +695,7 @@ import {
   rankedCards,
   type CardKind,
 } from '~/utils/debitCards'
-import { INCIDENT_SCORE_CAP } from '~/utils/issuerIncidents'
+import { INCIDENT_SCORE_CAP, activeIncident, sinkIncidents } from '~/utils/issuerIncidents'
 
 const localePath = useLocalePath()
 
@@ -786,8 +787,8 @@ function loadPrexCase() {
 // ── Head-to-head (fixed assumptions) ──
 const tableFxVenta = 41.6
 const tableFxMid = 40.5
-const h2hRows = computed(() =>
-  ranked
+const h2hRows = computed(() => {
+  const rows = ranked
     .map(c => {
       const r = estimateIntlCost({
         purchaseUsd: 50,
@@ -806,7 +807,8 @@ const h2hRows = computed(() =>
       }
     })
     .sort((a, b) => a.totalPesos - b.totalPesos)
-)
+  return sinkIncidents(rows, row => row.id)
+})
 
 const h2hHeaders: DataTableToolsHeader<(typeof h2hRows.value)[number]>[] = [
   {
