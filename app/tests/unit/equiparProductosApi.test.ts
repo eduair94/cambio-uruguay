@@ -263,6 +263,25 @@ describe('GET /api/equipar/productos', () => {
     expect(headers).not.toContainEqual(['cache-control', 'public, max-age=300, s-maxage=300'])
   })
 
+  it('rows that hit their maxTimeMS come back as they were, uncached (Sentry 12)', async () => {
+    const timeout = Object.assign(new Error('operation exceeded time limit'), {
+      name: 'MongoServerError',
+      code: 50,
+    })
+    const query = { categoria: 'heladera', marca: 'james' }
+    const good = await handler({ query })
+    headers.length = 0
+    listingModel.countDocuments.mockImplementation(() => ({
+      maxTimeMS: () => Promise.reject(timeout),
+    }))
+    expect((await handler({ query })).items).toEqual(good.items)
+    expect(headers).toEqual([['cache-control', 'no-store']])
+    // Another search has no copy to give: its failure still comes out.
+    await expect(handler({ query: { categoria: 'olla' } })).rejects.toMatchObject({
+      statusCode: 503,
+    })
+  })
+
   it('a failure that is not transient still fails the page', async () => {
     listingModel.aggregate.mockImplementation(() => ({
       option: () => Promise.reject(new TypeError('bad pipeline')),
