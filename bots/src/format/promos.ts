@@ -38,8 +38,8 @@ export const CONTENT_PROMOS: readonly ContentPromo[] = Object.freeze([
     hook: "Comparamos los programas de puntos y beneficios de las tarjetas uruguayas con una rúbrica ponderada, y dejamos cada puntaje a la vista: si no estás de acuerdo con el criterio, mirás de dónde sale el número.",
   },
   {
-    slug: "/tarjetas-de-debito-uruguay",
-    hook: "Comprar en dólares con débito o prepaga uruguaya no cuesta lo mismo en todas: entre el recargo del emisor y el tipo de cambio que aplica, la diferencia por la misma compra es real. Ranking y calculadora.",
+    slug: "/comprar-en-dolares-con-tarjeta-uruguay",
+    hook: "Comprar en dólares con débito o prepaga uruguaya no cuesta lo mismo en todas: entre el recargo del emisor y el tipo de cambio que aplica, la diferencia por la misma compra es real. Tabla y calculadora.",
   },
   {
     slug: "/mejores-bancos-uruguay",

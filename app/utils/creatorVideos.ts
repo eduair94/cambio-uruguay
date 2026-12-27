@@ -76,7 +76,7 @@ export const CREATOR_VIDEOS: readonly CreatorVideo[] = Object.freeze([
     publishedAt: '2026-11-12',
     creatorId: 'javier-gutierrez-finanzas',
     pages: [
-      '/tarjetas-de-debito-uruguay',
+      '/comprar-en-dolares-con-tarjeta-uruguay',
       '/tarjetas-de-credito-uruguay',
       '/conviene-pagar-todo-con-credito-uruguay',
     ],

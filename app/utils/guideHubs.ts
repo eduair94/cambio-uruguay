@@ -2242,7 +2242,7 @@ const hubs: readonly GuideHub[] = [
       },
       {
         label: 'Tarjetas de débito',
-        description: 'Comisión en el exterior, spread y costo de cada una.',
+        description: 'La tier list: de la mejor a la peor, con sus razones.',
         to: '/tarjetas-de-debito-uruguay',
       },
       {
@@ -2342,6 +2342,11 @@ const hubs: readonly GuideHub[] = [
         label: 'Cómo clonan una tarjeta',
         description: 'Qué se llevan de verdad y qué control te da cada emisor.',
         to: '/clonacion-de-tarjetas-uruguay',
+      },
+      {
+        label: 'Comprar en dólares con tarjeta',
+        description: 'Calculadora: cuánto cobra cada tarjeta en una compra afuera.',
+        to: '/comprar-en-dolares-con-tarjeta-uruguay',
       },
     ],
     terms: [

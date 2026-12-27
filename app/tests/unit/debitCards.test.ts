@@ -9,10 +9,12 @@ import {
   computeOverall,
   estimateIntlCost,
   getDebitCard,
-  medalFor,
+  overcostOf,
+  purchaseExtra,
   rankedCards,
   type CardKind,
   type CardNetwork,
+  type DebitCard,
   type DimId,
 } from '../../utils/debitCards'
 import { getYieldProduct } from '../../utils/yieldAccounts'
@@ -22,6 +24,7 @@ const DIM_IDS = new Set<DimId>([
   'spreadCambio',
   'saldoUSD',
   'rendimientoSaldo',
+  'reputacion',
   'costo',
   'aceptacion',
   'recarga',
@@ -77,7 +80,7 @@ describe('debitCards - catalogue integrity', () => {
     }
   })
 
-  it('every card scores all seven dimensions in 0–100', () => {
+  it('every card scores every dimension in 0–100', () => {
     for (const c of DEBIT_CARDS) {
       for (const d of DEBIT_RUBRIC) {
         const v = c.scores[d.id]
@@ -166,13 +169,6 @@ describe('debitCards - scoring', () => {
     }
     expect(ranked[0]?.rank).toBe(1)
     if (ranked.length) expect(ranked[ranked.length - 1]!.rank).toBe(ranked.length)
-  })
-
-  it('medalFor gives medals only to the top three', () => {
-    expect(medalFor(1)).toBe('🥇')
-    expect(medalFor(2)).toBe('🥈')
-    expect(medalFor(3)).toBe('🥉')
-    expect(medalFor(4)).toBeNull()
   })
 
   it('getDebitCard round-trips a real id', () => {
@@ -290,5 +286,39 @@ describe('debitCards - yield on an idle balance (2026 news)', () => {
     const mp = ranked.find(c => c.id === 'mercado-pago')!
     const oca = ranked.find(c => c.id === 'oca-blue')!
     expect(mp.rank).toBeGreaterThan(oca.rank)
+  })
+})
+
+describe('debitCards - what a purchase costs over its price', () => {
+  const card = (over: Partial<DebitCard>) => ({
+    ...getDebitCard('prex')!,
+    forcedSpreadPct: undefined,
+    ...over,
+  })
+
+  it('splits commission, IVA and margin, and they add up', () => {
+    const extra = purchaseExtra(card({}), 50, 2)
+    // 2,5 % + US$ 0,50 = 1,75; IVA 0,385 → 0,39; 2 % of 52,14 = 1,04
+    expect(extra).toMatchObject({ commissionUsd: 1.75, ivaUsd: 0.39, spreadUsd: 1.04 })
+    expect(extra.extraUsd).toBeCloseTo(3.18, 2)
+    expect(extra.extraPct).toBeCloseTo(6.36, 1)
+  })
+
+  it('a balance in dollars skips the margin; an empty purchase costs its fixed fee and no NaN', () => {
+    expect(purchaseExtra(card({}), 50, 0).spreadUsd).toBe(0)
+    expect(purchaseExtra(card({}), 0, 0).extraPct).toBe(0)
+  })
+
+  it('a card without dollars never reads as free', () => {
+    const free = { comisionExteriorPct: 0, cargoFijoUsd: null, ivaSobreComision: false }
+    expect(overcostOf(card({ ...free, fundeaEnUsd: true }), 50)).toEqual({
+      usd: 0,
+      approximate: false,
+    })
+    expect(overcostOf(card({ ...free, fundeaEnUsd: false, forcedSpreadPct: 4 }), 50)).toEqual({
+      usd: 2,
+      approximate: true,
+    })
+    expect(overcostOf(card({ ...free, fundeaEnUsd: false }), 50).usd).toBeGreaterThan(0)
   })
 })

@@ -310,7 +310,7 @@ export const BANKOS_BANK_PAGES: readonly BankosBankPage[] = Object.freeze([
     ],
     related: [
       { to: '/mejores-bancos-uruguay', label: 'Tier list de bancos: dónde está BBVA' },
-      { to: '/tarjetas-de-debito-uruguay', label: 'Débito para comprar en dólares: el ranking' },
+      { to: '/tarjetas-de-debito-uruguay', label: 'Tarjetas de débito: el ranking' },
       { to: '/pagar-cuentas-con-tarjeta', label: 'Pagar cuentas con tarjeta: cuándo conviene' },
     ],
   },

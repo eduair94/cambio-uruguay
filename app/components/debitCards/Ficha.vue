@@ -210,7 +210,9 @@ const facts = computed<Fact[]>(() => {
     yesNo('El saldo rinde', props.card.yieldOnBalance.available, 'Sí, en pesos'),
     ...(stars === null
       ? []
-      : [{ label: 'Nota de la app', value: formatRating(stars), icon: 'mdi-star', color: 'amber' }]),
+      : [
+          { label: 'Nota de la app', value: formatRating(stars), icon: 'mdi-star', color: 'amber' },
+        ]),
     ...(reddit
       ? [
           {

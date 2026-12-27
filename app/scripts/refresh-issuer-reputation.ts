@@ -42,7 +42,9 @@ async function read<T>(path: string): Promise<T | null> {
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     return (await response.json()) as T
   } catch (error) {
-    console.warn(`${path}: ${error instanceof Error ? error.message : error}. Se conserva lo anterior.`)
+    console.warn(
+      `${path}: ${error instanceof Error ? error.message : error}. Se conserva lo anterior.`
+    )
     return null
   }
 }
@@ -77,7 +79,9 @@ for (const [cardId, entityId] of Object.entries(DEBIT_REDDIT_ENTITY)) {
   }
 }
 
-const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' }).format(new Date())
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' }).format(
+  new Date()
+)
 const after: ReputationSnapshot = { asOf: today, issuers }
 const moved = materialChanges(before, after)
 for (const id of Object.keys(issuers))

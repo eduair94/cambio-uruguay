@@ -2,8 +2,8 @@
   <ContentPage :page="DEBIT_RANKING_PAGE">
     <template #lead>
       {{ ranking.length }} tarjetas que se pueden pedir en Uruguay, ordenadas por lo que cobran al
-      pagar afuera, lo que te dejan hacer con la plata y lo que la gente dice de cada una.
-      Hoy va primera <strong>{{ ranking[0]?.name }}</strong
+      pagar afuera, lo que te dejan hacer con la plata y lo que la gente dice de cada una. Hoy va
+      primera <strong>{{ ranking[0]?.name }}</strong
       >.
     </template>
     <template v-if="DEBIT_INCIDENT_IDS.length" #after>
@@ -99,8 +99,8 @@
         </ul>
         <p class="cu-prose mt-4 mb-0">
           Si un emisor tiene un incidente abierto, como un ciberataque que lo dejó sin app, su
-          tarjeta va última y no pasa de {{ INCIDENT_SCORE_CAP }} puntos aunque sea barata. Cuando el
-          servicio vuelve, recupera su puntaje.
+          tarjeta va última y no pasa de {{ INCIDENT_SCORE_CAP }} puntos aunque sea barata. Cuando
+          el servicio vuelve, recupera su puntaje.
         </p>
       </CollapsibleSection>
     </PageSection>
