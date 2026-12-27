@@ -6,7 +6,14 @@
   Downloaded the first time somebody opens it (LazyLandQuickView).
 -->
 <template>
-  <DirectoryReviewQuickView :review="review" :model="model" :offset="offset" />
+  <DirectoryReviewQuickView :review="review" :model="model" :offset="offset">
+    <template #default="{ item }">
+      <section class="land-where" aria-label="Dónde queda">
+        <h3 class="land-where__title">Dónde queda</h3>
+        <LandLocation :key="item.key" :land="item" compact />
+      </section>
+    </template>
+  </DirectoryReviewQuickView>
 </template>
 
 <script setup lang="ts">
@@ -42,3 +49,15 @@ function model(land: LandCard) {
   })
 }
 </script>
+
+<style scoped>
+.land-where {
+  display: grid;
+  gap: var(--cu-space-2);
+}
+.land-where__title {
+  margin: 0;
+  font-size: var(--cu-font-list);
+  font-weight: 700;
+}
+</style>

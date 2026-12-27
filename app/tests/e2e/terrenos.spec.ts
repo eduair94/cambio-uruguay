@@ -47,6 +47,18 @@ const CATALOG = {
 const BY_KEY = new Map(CARDS.map(card => [card.key, card]))
 const FIRST = CARDS.find(card => card.opportunity?.reasons.length === 3)!
 
+// An advert people look at (in the light theme) and one of today (in the dark one).
+const days = Array.from({ length: 30 }, (_, index) => (index * 7) % 13)
+const MANY_VISITS = { week: 47, month: 171, exits: 12, days, rank: 12, ranked: 340 }
+const FEW_VISITS = {
+  week: 2,
+  month: 2,
+  exits: 0,
+  days: days.map((_, index) => (index === 29 ? 2 : 0)),
+  rank: null,
+  ranked: null,
+}
+
 const search = (raw: Record<string, string>) => {
   const query = landNormalizeQuery(raw)
   const words = query.q
@@ -124,7 +136,7 @@ async function open(
     route.fulfill({ contentType: 'image/svg+xml', body: PHOTO })
   )
   await page.route('**/api/directorios/**', route =>
-    route.fulfill({ json: { week: 3, month: 9, exits: 1, days: [], rank: null, ranked: null } })
+    route.fulfill({ json: theme === 'light' ? MANY_VISITS : FEW_VISITS })
   )
   await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
   await expect(async () => {
@@ -263,8 +275,29 @@ for (const width of [360, 1440]) {
     const dialog = page.getByRole('dialog')
     await expect(dialog).toContainText('Cuánto se mira')
     await shot(page, `vista-rapida-${width}-light`)
+    // Where it is, without leaving the quick view: its point, or the place it says.
+    const where = dialog.getByTestId('land-location')
+    await where.scrollIntoViewIfNeeded()
+    await expect(where.locator('.leaflet-marker-icon').first()).toBeVisible()
+    await expectNoSideScroll(page)
+    await shot(page, `vista-rapida-mapa-${width}-light`)
+    await dialog.getByTestId('directory-interest').scrollIntoViewIfNeeded()
+    await expect(dialog.getByTestId('directory-interest-rank')).toContainText('Puesto')
+    await shot(page, `vista-rapida-visitas-${width}-light`)
   })
 }
+
+// Every directory with this head drew 46 px of air between its last line and «Filtros».
+test('on the phone the filters start right under the head', async ({ page }) => {
+  await page.setViewportSize(size(384))
+  await open(page, LAND_DEALS_PATH, 'Oportunidades de terrenos')
+  const text = page.getByTestId('directory-lead-more').locator('.v-btn__content')
+  const above = (await text.boundingBox())!
+  const filters = (await page.getByTestId('car-filters-trigger').boundingBox())!
+  const air = filters.y - (above.y + above.height)
+  expect(air).toBeGreaterThan(16)
+  expect(air).toBeLessThan(30)
+})
 
 for (const theme of ['light', 'dark'] as const) {
   for (const width of [360, 740, 1440]) {
@@ -275,6 +308,10 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByTestId('land-reasons')).toBeVisible()
       await expect(page.locator('#precio')).toBeVisible()
       await expect(page.locator('#construir')).toBeVisible()
+      // The map draws itself when the reader gets there, as in rentals.
+      await page.locator('#ubicacion').scrollIntoViewIfNeeded()
+      await expect(page.locator('#ubicacion .leaflet-marker-icon').first()).toBeVisible()
+      await page.evaluate(() => scrollTo(0, 0))
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
       await expectNoSideScroll(page)
       await shot(page, `ficha-${width}-${theme}`)

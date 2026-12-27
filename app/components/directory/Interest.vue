@@ -21,30 +21,40 @@
     <p v-if="failed" class="interest__text">
       No pudimos leer las visitas en este momento. Probá de nuevo más tarde.
     </p>
-    <div v-else class="interest__body">
-      <div class="interest__figures" :aria-busy="!data">
-        <StatTile label="En 7 días" :value="figure(data?.week)" note="visitas" />
-        <StatTile label="En 30 días" :value="figure(data?.month)" note="visitas" />
-        <StatTile
-          v-if="page.exit"
-          :class="{ interest__none: !data?.exits }"
-          label="Clics"
-          :value="figure(data?.exits)"
-          :note="page.exit"
-        />
+    <div v-else class="interest__panel" :aria-busy="!data">
+      <div class="interest__figures">
+        <p class="interest__figure">
+          <b class="interest__number">{{ figure(data?.month) }}</b>
+          <span>{{ data?.month === 1 ? 'visita en 30 días' : 'visitas en 30 días' }}</span>
+        </p>
+        <p class="interest__figure interest__figure--week">
+          <b class="interest__number">{{ figure(data?.week) }}</b>
+          <span>en 7 días</span>
+        </p>
       </div>
       <MostViewedBars :days="days" class="interest__bars" />
-      <p class="interest__text interest__rank" data-testid="directory-interest-rank">
-        <template v-if="!data">Leyendo las visitas…</template>
-        <template v-else-if="data.rank && data.ranked">
-          Puesto <b>{{ viewsNumber(data.rank) }}</b> de <b>{{ viewsNumber(data.ranked) }}</b> entre
-          los que alguien miró en 30 días.
-        </template>
-        <template v-else-if="data.month">
-          Todavía son pocas visitas para decir en qué puesto está.
-        </template>
-        <template v-else>Todavía no registramos visitas.</template>
-      </p>
+      <div class="interest__foot">
+        <p class="interest__line interest__rank">
+          <VIcon size="18" icon="mdi-podium" aria-hidden="true" />
+          <span data-testid="directory-interest-rank">
+            <template v-if="!data">Leyendo las visitas…</template>
+            <template v-else-if="data.rank && data.ranked">
+              Puesto <b>{{ viewsNumber(data.rank) }}</b> de <b>{{ viewsNumber(data.ranked) }}</b>
+              entre los que alguien miró en 30 días.
+            </template>
+            <template v-else-if="data.month">
+              Todavía son pocas visitas para decir en qué puesto está.
+            </template>
+            <template v-else>Todavía no registramos visitas.</template>
+          </span>
+        </p>
+        <p v-if="page.exit && data?.exits" class="interest__line">
+          <VIcon size="18" icon="mdi-open-in-new" aria-hidden="true" />
+          <span>
+            <b>{{ viewsNumber(data.exits) }}</b> <span>{{ page.exit }}</span>
+          </span>
+        </p>
+      </div>
     </div>
     <p class="interest__text cu-ink-soft">
       Personas que lo miraron desde Uruguay en este sitio, una vez por día cada una.
@@ -148,32 +158,68 @@ onBeforeUnmount(() => {
 <style scoped>
 .interest {
   container-type: inline-size;
-}
-.interest,
-.interest__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--cu-space-3);
 }
-.interest__title,
-.interest__text {
+.interest p,
+.interest__title {
   margin: 0;
 }
 .interest__text {
   font-size: var(--cu-font-list);
   line-height: 1.5;
 }
-.interest__figures {
+/* La misma caja que la grilla de datos (components/FactsGrid.vue). */
+.interest__panel {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 1fr));
-  gap: var(--cu-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cu-space-4);
+  padding: var(--cu-space-4);
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: var(--cu-radius-md);
 }
-/* Se cuenta desde el 26/12/2026: hasta que alguien siga, su lugar queda vacío y no dice cero. */
-.interest__none {
-  visibility: hidden;
+.interest__figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cu-space-1) var(--cu-space-4);
 }
-.interest__bars {
-  --mv-bars-height: 48px;
+.interest__figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cu-space-2);
+  color: var(--cu-ink-soft);
+  font-size: var(--cu-font-list);
+}
+.interest__number {
+  color: rgb(var(--v-theme-on-surface));
+  font-size: var(--cu-font-stat);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.interest__figure--week .interest__number {
+  font-size: var(--cu-font-title);
+}
+.interest__foot {
+  display: grid;
+  align-content: start;
+  gap: var(--cu-space-2);
+  padding-top: var(--cu-space-3);
+  border-top: 1px solid var(--cu-panel-stroke);
+}
+.interest__line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cu-space-2);
+  font-size: var(--cu-font-list);
+  line-height: 1.5;
+}
+.interest__line > .v-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--cu-ink-soft);
 }
 /* Dos renglones en el teléfono con cifras, uno sin ellas: el lugar es el mismo. */
 .interest__rank {
@@ -184,14 +230,16 @@ onBeforeUnmount(() => {
 }
 /* Con lugar, las cifras de un lado y los días del otro. */
 @container (min-width: 640px) {
-  .interest__body {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .interest__panel {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
     column-gap: var(--cu-space-6);
+    padding: var(--cu-space-5);
   }
   .interest__bars {
-    grid-row: span 2;
+    grid-row: 1 / span 2;
     grid-column: 2;
-    --mv-bars-height: 72px;
+    --mv-bars-height: 112px;
   }
 }
 </style>
