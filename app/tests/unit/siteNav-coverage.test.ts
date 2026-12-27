@@ -139,7 +139,7 @@ describe('the navigation model has no dead links', () => {
     const rankings = new Set(
       MOST_VIEWED_PAGES.filter(page => !page.indexed).map(page => page.path as string)
     )
-    expect(rankings.size).toBe(11)
+    expect(rankings.size).toBe(12)
     expect(EXCLUDED_ROUTES.filter(route => rankings.has(route))).toHaveLength(rankings.size)
     expect(EXCLUDED_ROUTES.filter(route => !rankings.has(route)).sort()).toEqual([
       '/autos-usados-uruguay/comparar',

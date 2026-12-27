@@ -6,6 +6,7 @@ export const VIEW_DIRECTORIES = [
   "motos",
   "alquileres",
   "viviendas",
+  "terrenos",
   "computadoras",
   "equipar",
   "monopatines",

@@ -76,6 +76,13 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     }>('/api/property-sales')
     return cifra(data?.coverage?.listings, data?.meta?.generatedAt)
   },
+  async terrenos() {
+    // components/land/Directory.vue: el total de `coverage`, los avisos vigentes sin filtros.
+    const data = await get<{ coverage?: { total: number; generatedAt: string } | null }>(
+      '/api/land'
+    )
+    return cifra(data?.coverage?.total, data?.coverage?.generatedAt)
+  },
   async inmobiliarias() {
     // pages/inmobiliarias-uruguay/index.vue: "{{ data.total }} inmobiliarias".
     const data = await get<{ total?: number; coverage?: { computedAt?: string } }>('/api/agencies')

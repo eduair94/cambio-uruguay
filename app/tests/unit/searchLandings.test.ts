@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { carsPageParams, normalizeCarsQuery } from '../../utils/cars'
 import { computerNormalizeQuery, computerQueryParams } from '../../utils/computadoras'
+import { landNormalizeQuery, landQueryParams } from '../../utils/land'
 import { isMarketSeriesKey } from '../../utils/marketSeries'
 import { pageTitle } from '../../utils/pageSeo'
 import { PROPERTY_MACRO_ZONES } from '../../utils/propertyMacroZones'
@@ -34,6 +35,7 @@ import {
   landingPriceLines,
   type LandingPriceValue,
 } from '../../utils/searchLandings/housing'
+import { LAND_LANDINGS } from '../../utils/searchLandings/land'
 import { RENTAL_LANDINGS } from '../../utils/searchLandings/rentals'
 import { APARTMENT_LANDINGS, HOUSE_LANDINGS } from '../../utils/searchLandings/sales'
 import { isSpanishOnlyRoute } from '../../utils/localizedRoutes'
@@ -57,6 +59,7 @@ const FAMILIES: ReadonlyArray<
     filters => computerQueryParams(computerNormalizeQuery(filters)),
   ],
   ['autos', CAR_LANDINGS, filters => carsPageParams(normalizeCarsQuery(filters))],
+  ['terrenos', LAND_LANDINGS, filters => landQueryParams(landNormalizeQuery(filters))],
 ]
 
 describe('the registry of search pages', () => {
@@ -87,6 +90,16 @@ describe('the registry of search pages', () => {
       expect(pageTitle(landing.title).length, landing.title).toBeLessThanOrEqual(60)
       expect(landingDescription(landing, 1234).length, landing.path).toBeLessThanOrEqual(200)
     }
+  })
+
+  it('tells the reader what to look at in each place that sells land', () => {
+    for (const landing of LAND_LANDINGS) {
+      expect(landing.title.length, landing.title).toBeLessThanOrEqual(43)
+      expect(landingDescription(landing, 1234).length, landing.path).toBeLessThanOrEqual(155)
+      expect(landing.lead.length, landing.path).toBeLessThanOrEqual(270)
+    }
+    const leads = LAND_LANDINGS.map(landing => landing.lead)
+    expect(new Set(leads).size).toBe(leads.length)
   })
 
   it('asks for price cohorts that can exist, at most thirty', () => {

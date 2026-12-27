@@ -217,6 +217,8 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/equipar-casa-uruguay/productos',
   '/celulares-uruguay',
   '/venta-viviendas-uruguay',
+  '/terrenos-en-venta-uruguay',
+  '/oportunidades-terrenos-uruguay',
   ...CLOSED_PAGES.map(page => page.path),
 ])
 /** Query-only navigations recorded on a capped directory before the recording stops. */
@@ -268,7 +270,7 @@ const FAMILY_RULES: ReadonlyArray<[ClarityFamily, RegExp]> = [
   ['alquileres', /alquil/],
   [
     'viviendas',
-    /^(?:venta-viviendas-uruguay|oportunidades-inmobiliarias-uruguay|evolucion-precio-viviendas-uruguay)$/,
+    /^(?:venta-viviendas-uruguay|oportunidades-inmobiliarias-uruguay|evolucion-precio-viviendas-uruguay|(?:oportunidades-terrenos|terrenos-en-venta)-uruguay|(?:terrenos|chacras|campos)-en-venta)$/,
   ],
   ['autos', /(?:^|-)autos?(?:-|$)/],
   ['motos', /(?:^|-)motos?(?:-|$)/],

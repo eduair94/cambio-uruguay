@@ -209,9 +209,10 @@ watch(
     overflow-y: auto;
     overscroll-behavior: contain;
     /* El foco de un campo dibuja su anillo afuera del borde: sin este aire el scroll lo
-       corta. Se compensa con el margen negativo, asi que no mueve nada de lugar. */
-    padding: 4px;
-    margin: -4px;
+       corta. Se compensa con el margen negativo, asi que no mueve nada de lugar. Arriba son 8 px:
+       la etiqueta del primer campo se apoya en su borde y sobresale más que el anillo. */
+    padding: 8px 4px 4px;
+    margin: -8px -4px -4px;
   }
 }
 .car-panel--dialog {

@@ -91,6 +91,12 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/laptops-usadas': '/laptops-usadas-uruguay',
   '/notebooks-usadas': '/laptops-usadas-uruguay',
   '/notebooks-usadas-uruguay': '/laptops-usadas-uruguay',
+  // 2026-12-26: la zona que falta en `/terrenos-en-venta/<zona>`.
+  '/terrenos-en-venta': '/terrenos-en-venta-uruguay',
+  '/terrenos': '/terrenos-en-venta-uruguay',
+  '/terrenos-uruguay': '/terrenos-en-venta-uruguay',
+  '/chacras-en-venta-uruguay': '/chacras-en-venta',
+  '/campos-en-venta-uruguay': '/campos-en-venta',
   // 2026-12-25: 7 visitas en 14 días a un indicador que no existe; la inflación (IPC) se mira en
   // la calculadora.
   '/indicadores/inflacion': '/herramientas/calculadora-inflacion',

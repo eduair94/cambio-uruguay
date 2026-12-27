@@ -89,6 +89,11 @@ describe('los demás catálogos, con las piezas comunes', () => {
       card: 'components/property-sales/ListingCard.vue',
       quickView: 'components/property-sales/QuickView.vue',
     },
+    terrenos: {
+      page: 'components/land/Directory.vue',
+      card: 'components/land/ListingCard.vue',
+      quickView: 'components/land/QuickView.vue',
+    },
     motos: {
       page: 'components/motos/Directory.vue',
       card: 'components/motos/ListingCard.vue',

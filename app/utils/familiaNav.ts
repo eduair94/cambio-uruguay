@@ -123,8 +123,34 @@ const GRUPOS: Readonly<Record<string, readonly GrupoDef[]>> = {
           labelKey: 'familiaNav.enlaces.oportunidadesCompra',
           query: { operation: 'sale' },
         },
+        { to: '/terrenos-en-venta-uruguay' },
         { to: '/comprar-o-alquilar-uruguay' },
         { to: '/barrios-alquileres-uruguay' },
+      ],
+    },
+  ],
+  terrenos: [
+    {
+      labelKey: 'familiaNav.grupos.vivienda',
+      links: [
+        { to: '/venta-viviendas-uruguay' },
+        { to: '/inmobiliarias-uruguay' },
+        {
+          to: '/oportunidades-inmobiliarias-uruguay',
+          labelKey: 'familiaNav.enlaces.oportunidadesCompra',
+          query: { operation: 'sale' },
+        },
+      ],
+    },
+    {
+      labelKey: 'familiaNav.grupos.antesDeComprar',
+      links: [
+        {
+          to: '/guias/comprar-un-terreno-uruguay',
+          labelKey: 'familiaNav.preguntas.comprarTerreno',
+        },
+        { to: '/valor-catastral-uruguay' },
+        { to: '/impuesto-a-las-trasmisiones-patrimoniales-uruguay' },
       ],
     },
   ],

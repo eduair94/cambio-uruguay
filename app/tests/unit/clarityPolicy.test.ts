@@ -240,6 +240,8 @@ describe('sampling and tags', () => {
     expect(clarityFamily('/autos-usados-uruguay/precios/gol')).toBe('autos')
     expect(clarityFamily('/motos-usadas-uruguay')).toBe('motos')
     expect(clarityFamily('/venta-viviendas-uruguay')).toBe('viviendas')
+    expect(clarityFamily('/terrenos-en-venta-uruguay/infocasas-1')).toBe('viviendas')
+    expect(clarityFamily('/chacras-en-venta')).toBe('viviendas')
     expect(clarityFamily('/casa/brou')).toBe('cotizaciones')
     expect(clarityFamily('/herramientas/aguinaldo')).toBe('herramientas')
     expect(clarityFamily('/una-ruta-que-alguien-escribio')).toBe('otra')

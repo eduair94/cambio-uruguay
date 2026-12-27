@@ -42,6 +42,10 @@ function seedAll() {
     coverage: { listings: 16753 },
     meta: { generatedAt: '2026-09-18T06:21:00.000Z', total: 16753 },
   })
+  m.responses.set('/api/land', {
+    total: 36,
+    coverage: { total: 21480, generatedAt: '2026-09-18T12:32:00.000Z' },
+  })
   m.responses.set('/api/agencies', {
     total: 769,
     coverage: { agencies: 769, computedAt: '2026-09-18T21:44:56.017Z' },
@@ -82,6 +86,7 @@ describe('GET /api/directorios', () => {
     // Alquileres: el `total` filtrado que muestra la página (60.454), no `meta.properties` (66.388).
     expect(cifras.alquileres).toEqual({ count: 60454, asOf: '2026-09-18' })
     expect(cifras.ventas).toEqual({ count: 16753, asOf: '2026-09-18' })
+    expect(cifras.terrenos).toEqual({ count: 21480, asOf: '2026-09-18' })
     expect(cifras.inmobiliarias).toEqual({ count: 769, asOf: '2026-09-18' })
     expect(cifras.autos).toEqual({ count: 18610, asOf: '2026-09-18' })
     expect(cifras.sillas).toEqual({ count: 191, asOf: '2026-09-18' })

@@ -23,6 +23,7 @@ const read = (file: string) => readFileSync(join(APP, file), 'utf8').replace(/<!
 const DIRECTORIES = [
   'components/rentals/Directory.vue',
   'components/property-sales/Directory.vue',
+  'components/land/Directory.vue',
   'pages/autos-usados-uruguay/index.vue',
   'pages/motos-usadas-uruguay/index.vue',
   'components/computadoras/Directory.vue',

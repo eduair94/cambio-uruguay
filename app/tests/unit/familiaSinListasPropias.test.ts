@@ -16,6 +16,8 @@ import { familiaNavParaRuta, familiaNavRutas } from '../../utils/familiaNav'
 const ROOT = resolve(__dirname, '../..')
 const FUENTE: Record<string, string> = {
   '/venta-viviendas-uruguay': 'components/property-sales/Directory.vue',
+  '/terrenos-en-venta-uruguay': 'components/land/Directory.vue',
+  '/oportunidades-terrenos-uruguay': 'components/land/Directory.vue',
 }
 
 function fuente(route: string): string | null {
