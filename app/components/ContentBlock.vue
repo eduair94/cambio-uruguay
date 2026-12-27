@@ -57,6 +57,8 @@
 
   <StatRow v-else-if="block.type === 'stats'" :stats="block.stats" />
 
+  <PhotoTiles v-else-if="block.type === 'cards'" :items="cards" />
+
   <NormCard
     v-else-if="block.type === 'norm'"
     :headline="block.headline"
@@ -75,6 +77,7 @@
 import type { BlockTone, ContentBlock } from '~/utils/contentBlocks'
 
 const props = defineProps<{ block: ContentBlock }>()
+const localePath = useLocalePath()
 
 const NOTE_ICONS: Record<BlockTone, string> = {
   primary: 'mdi-lightbulb-on-outline',
@@ -84,6 +87,16 @@ const NOTE_ICONS: Record<BlockTone, string> = {
   error: 'mdi-alert-octagon-outline',
 }
 
+const cards = computed(() =>
+  props.block.type === 'cards'
+    ? props.block.cards.map(({ to, image, ...card }, index) => ({
+        ...card,
+        key: `${index}-${card.title}`,
+        href: to ? localePath(to) : null,
+        photo: image,
+      }))
+    : []
+)
 const headers = computed(() =>
   props.block.type === 'table'
     ? props.block.headers.map((header, index) => ({ ...header, key: `c${index}` }))

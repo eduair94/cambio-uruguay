@@ -61,6 +61,7 @@ Qué usar para cada cosa:
 | ----------------------------------------- | ----------------------------------------------------------------- |
 | Una sección con su título                 | `<PageSection id title intro>`; aclaración al pie, `#note`        |
 | Lo que nadie puede pasar por alto         | `<KeyNote label>` o `<KeyNote title>`; `tone="warning"` si cuesta |
+| Opciones para elegir, con su foto         | `<PhotoTiles :items>`; lo de abajo del nombre, con su slot        |
 | Dos a cuatro cifras juntas                | `<StatRow :stats>`                                                |
 | Una tabla corta (importes, plazos, casos) | `<FactTable :headers :items>`                                     |
 | Una tabla larga, con búsqueda y orden     | `<DataTableTools>` (los mismos `headers` / `items`)               |
@@ -120,6 +121,41 @@ sube a `components/`, con props para lo que cambia, y se agrega a la tabla de ar
 Ejemplos reales: `credito-fiscal-por-alquiler-uruguay.vue` (con calculadora propia), `carne-de-salud-uruguay.vue`, `multa-por-alcohol-al-volante-uruguay.vue` y
 `renovar-cedula-de-identidad-uruguay.vue`. El índice completo de piezas está en `DESIGN.md`, «Find it
 before you write it».
+
+## El piso de una página nueva (dueño, 26/12/2026)
+
+Se arma pensando en quien la usa, no en el dato que hay:
+
+1. **Se ve de qué habla.** Las opciones van en tarjetas con foto: `<PhotoTiles>` o, en JSON, un bloque
+   `cards`. La tabla completa va después, plegada en `<CollapsibleSection>`, para quien quiere comparar.
+2. **El lector elige.** Si la respuesta depende de él (cuánto gasta, qué le importa), se le pregunta
+   arriba con uno o dos controles y la lista cambia en el momento.
+3. **La respuesta primero**, en dos oraciones, y después el detalle.
+
+`contentPages.test.ts` exige lo primero en las páginas del kit y en las páginas y guías en JSON. Las de
+antes están en `contentPages.withoutPictures.json`, que sólo se achica. Los grabados que ya hay están en
+`public/img/grabados/`; el de un tema nuevo se hace en ese mismo estilo. Ejemplo:
+`mejores-autos-para-revender-uruguay.vue`.
+
+## Muchas páginas del mismo tipo
+
+Una por barrio, por modelo, por trámite: **nunca un `.vue` por página**. Cada uno suma una ruta por
+idioma al build, que ya usa casi toda la memoria del runner (`AGENTS.md`, «Deploy»).
+
+| Cuántas            | Cómo                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| De a una           | El kit, o una guía en JSON (`CONTENIDO_SIN_BUILD.md`)                                                         |
+| Cientos o miles    | UNA ruta dinámica (`pages/<familia>/[slug].vue`) y un documento por página en la base; un job los escribe    |
+
+El documento lleva el cuerpo en los mismos bloques de `utils/contentBlocks.ts`, se controla con
+`readBlock` al guardarlo y se dibuja con `<ContentBlock>`: así una página de la base, una guía y una nota
+de `/actualidad` tienen la misma forma. El catálogo de `contenido/` no sirve para esa cantidad: viaja
+entero en el build y en un solo archivo.
+
+Lo que limita la cantidad no es el formato sino tener algo propio que decir en cada una. Sólo se indexa la
+que trae datos que las otras no tienen, con un mínimo de muestra y `noindex` debajo, como en los
+directorios. Miles de textos parecidos hechos en serie son lo que Google llama abuso de contenido a
+escala, y lo paga el sitio entero.
 
 **La página casi nunca necesita `<style>`.** `<p>`, `<ul>` y `<ol>` pelados ya salen con su medida, su
 interlineado y su sangría, y `PageSection` pone el espacio entre bloques.

@@ -42,7 +42,12 @@ de negocio. Contestan los portales, sin precio por m² ni filtros de altura, cam
   va al final de «Más recientes» y no cumple «Publicado». Lo que aparece después
   lleva el día en que lo leímos por primera vez, guardado aparte (`depositometas`, `uy-seen`) para que una copia
   unida durante meses no pase por nueva cuando se va la otra.
-- Una baulera no entra en el precio típico: es otra escala.
+- Una baulera no entra en el precio típico: es otra escala. Un box de hasta 40 m² es una baulera aunque el título diga galpón, y una
+  de más de 200 m² es la superficie de todo el lugar: queda sin superficie.
+- «Alquiler 15 días» no tiene precio por mes, así que sale sin precio.
+- Mercado Libre pone a veces la calle donde va el barrio: con número, «Av.» o «Ruta» queda sin barrio.
+- Primera lectura del servidor (27/12/2026): 676 en alquiler y 450 en venta. Mercado Libre trae 539 y 58,
+  y dos de cada tres no están en los otros portales.
 - El resumen exige la muestra de `MIN_SUMMARY_SAMPLE`, también por zona. Al lado del precio de la zona va
   la superficie del medio, porque el metro baja con el tamaño.
 - Sin teléfonos ni nombres de particulares.

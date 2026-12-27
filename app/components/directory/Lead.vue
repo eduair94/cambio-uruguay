@@ -50,6 +50,11 @@ const open = ref(false)
   .directory-lead__text {
     margin-bottom: 0;
   }
+  /* El renglón mide 44 px para el dedo y su texto 16: al final del encabezado esos 14 px de abajo se
+     sumaban al margen, y «Filtros» quedaba a 46 px del texto en todos los directorios (26/12/2026). */
+  .directory-lead:last-child > .directory-lead__links {
+    margin-bottom: -14px;
+  }
   .directory-lead__text.is-clamped {
     display: -webkit-box;
     overflow: hidden;

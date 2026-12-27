@@ -71,6 +71,9 @@ se aplica a todo lo guardado sin volver a pedir nada (`--analyze-only`).
 - Un descenso de viviendas entre censos suele ser un límite redibujado: no se publica.
 - El alquiler anual y el de enero son dos cifras y nunca se suman.
 - `roomUsdM2: 1500` es un límite **propio**: no hay costo de construcción por m² oficial en Uruguay.
+- Más de la mitad de los avisos no publica un punto propio. `land/Location.vue` (ficha y vista rápida) muestra
+  entonces la zona y lo dice, y el mapa del directorio dibuja las zonas desde que abre: escondidas hasta el zoom
+  8, faltaban 275 de las 352 oportunidades (26/12/2026).
 - Los mapas oficiales no cubren todo el país: sin respuesta es «sin dato». Se consultan 250 puntos por corrida y
   duran 180 días.
 - Un aviso sale cuando falta en dos lecturas enteras seguidas **de su propia lista**, cuando el portal lo muestra

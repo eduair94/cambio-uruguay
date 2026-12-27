@@ -3,7 +3,7 @@
 import { percentile } from "../precios/plausibility";
 import { flatten } from "../rentals/normalize";
 import { measure, plain, readNumber } from "../terrenos/text";
-import { depositoFacts, depositoKind, depositoRejected, pricePlusVat } from "./facts";
+import { depositoFacts, depositoKind, depositoRejected, pricePlusVat, rentsByTheWeek } from "./facts";
 import type { DepositoKind, DepositoOp, DepositoReading, DepositoRow, DepositoSource, DepositoSummaryRow, DepositoZoneRow } from "./types";
 
 /**
@@ -109,11 +109,12 @@ export function depositoFigures(reading: DepositoReading, kind: DepositoKind, us
   let m2 = (openToo || (labelled && inTitle === null) ? built : null) ?? inTitle ?? (built !== null && (portal === null || (built > portal * 0.5 && built < portal * 2) || portal < 8) ? built : portal) ?? textSurface(reading.description);
   // One floor over the whole plot: the title gives the figure to the building and nothing contradicts it.
   if (m2 === null && titled !== null && /\b(?:galpon|deposito|nave|local)(?: \w+)? de \d/.test(plain(reading.title))) m2 = titled;
-  if (m2 !== null && (m2 < 1 || m2 > 200_000)) m2 = null;
+  // "Boxes y depósitos, 18.000 m²" is the whole place and not what is let.
+  if (m2 !== null && (m2 < 1 || m2 > (kind === "baulera" ? 200 : 200_000))) m2 = null;
   const usd = (amount: number) => (reading.currency === "USD" ? amount : amount / usdUyu);
   const none: DepositoFigures = { price: null, priceUsd: null, perM2: false, m2, usdM2: null };
   const { amount } = reading, range = PRICE_USD[reading.op][kind === "baulera" ? "baulera" : "resto"];
-  if (amount === null || isFiller(amount)) return none;
+  if (amount === null || isFiller(amount) || (reading.op === "alquiler" && rentsByTheWeek(reading.title))) return none;
 
   // "US$ 5" for a 2.000 m² building is the price of one of them, when the advert says so.
   if (!within(usd(amount), range)) {
@@ -222,7 +223,7 @@ export function buildDepositos(readings: readonly DepositoReading[], usdUyu: num
   const rejected: string[] = [];
   const candidates = readings.flatMap((reading): Candidate[] => {
     if (depositoRejected(reading.title)) { rejected.push(reading.id); return []; }
-    const kind = depositoKind(reading.title), figures = depositoFigures(reading, kind, usdUyu);
+    const kind = depositoKind(reading.title, reading.builtM2 ?? reading.m2), figures = depositoFigures(reading, kind, usdUyu);
     const expenses = reading.commonExpenses && (reading.commonExpenses.currency === "USD" ? reading.commonExpenses.amount : reading.commonExpenses.amount / usdUyu);
     return [{
       sellerKey: reading.sellerKey,
@@ -240,9 +241,10 @@ export function buildDepositos(readings: readonly DepositoReading[], usdUyu: num
       },
     }];
   });
-  // "Malvín Norte" and "Malvin Norte" are one neighbourhood; the spelling with its accents names both.
+  // "Malvín Norte" and "Malvin Norte" are one neighbourhood; the spelling with its accents names both,
+  // and "Paso de la Arena" goes before "Paso De La Arena".
   const spelling = new Map<string, string>(), every = [...candidates.map(({ row }) => row), ...carried];
-  const accents = (name: string) => name.normalize("NFD").length - name.length;
+  const accents = (name: string) => (name.normalize("NFD").length - name.length) * 100 + (name.match(/\p{Ll}/gu)?.length ?? 0);
   for (const { place } of every) if (place && accents(place) >= accents(spelling.get(flatten(place)) ?? "")) spelling.set(flatten(place), place);
   for (const { row } of candidates) if (row.place) row.place = spelling.get(flatten(row.place))!;
   const kept = new Set(carried.map((row) => row.listingId));

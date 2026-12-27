@@ -7,7 +7,10 @@ import {
   linkPath,
   type ContentPageMeta,
 } from '../../utils/contentPage'
-import { frameIssues } from './helpers/pageKit'
+import { jsonGuides } from '../../contenido/guias'
+import { compiledCatalog } from '../../utils/contentCatalog'
+import { frameIssues, showsPicture } from './helpers/pageKit'
+import WITHOUT_PICTURES from './contentPages.withoutPictures.json'
 import { pageExists } from './helpers/pageExists'
 
 // Every page built with `<ContentPage>`, checked with its real values. Nothing to register: the test
@@ -105,6 +108,32 @@ describe('las páginas de contenido', () => {
       ...(page.faqs ?? []).flatMap(faq => (faq.link ? [faq.link.to] : [])),
     ]
     expect(links.map(linkPath).filter(path => !pageExists(path))).toEqual([])
+  })
+
+  // The owner's floor for a new page (26/12/2026): the reader sees what it is about, in cards with a
+  // photo (`<PhotoTiles>`, or a `cards` block in a JSON page or guide) or in an image of its own. The list
+  // holds the pages from before and only shrinks: a page leaves it when it gets its picture. A new
+  // one goes in only when nothing about its subject can be shown, and the PR says why.
+  it('muestran de qué hablan: una foto o una imagen', () => {
+    const drawn = cataloguePages.filter(file => {
+      const source = withoutComments(read(join(PAGES, file)))
+      return !showsPicture({ source, components: componentsOf(source) })
+    })
+    const written = [
+      ...compiledCatalog.pages.map(page => ({
+        name: `${page.path.slice(1)}.vue`,
+        sections: [{ blocks: page.after }, ...page.sections],
+      })),
+      ...jsonGuides.map(guide => ({ name: `guias/${guide.slug}`, ...guide })),
+    ]
+      .filter(
+        ({ sections }) =>
+          !sections
+            .flatMap(section => section.blocks ?? [])
+            .some(block => block.type === 'cards' && block.cards.some(card => card.image))
+      )
+      .map(({ name }) => name)
+    expect([...drawn, ...written].sort()).toEqual(WITHOUT_PICTURES)
   })
 
   it.each(kitPages)('%s usa el marco sin repetirlo ni dejarlo a medias', async file => {

@@ -30,6 +30,25 @@ function bestPhoto(group: readonly CarListing[]): { photo: string; rank: number 
   return best ? { photo: safeSourcePicture(best.listing.source, best.listing.picture)!, rank: best.rank } : null;
 }
 
+/** La foto que representa a un grupo cualquiera de avisos vigentes; null si ninguna sirve. */
+export const groupPhoto = (group: readonly CarListing[]): string | null => bestPhoto(group)?.photo ?? null;
+
+const byModelYear = (group: readonly CarListing[]) => {
+  const years = new Map<number, CarListing[]>();
+  for (const listing of group) years.set(listing.year, [...(years.get(listing.year) ?? []), listing]);
+  return [...years].map(([year, listings]) => ({ year, listings, best: bestPhoto(listings) }));
+};
+
+const photoOfYears = (rows: ReturnType<typeof byModelYear>): string | null => {
+  const [common] = rows
+    .filter(row => row.best && row.best.rank < 2)
+    .sort((a, b) => b.listings.length - a.listings.length || b.year - a.year);
+  return common?.best?.photo ?? null;
+};
+
+/** La foto que representa a UN modelo: la del año con más avisos, si alguno de ellos tiene galería. */
+export const modelPhoto = (group: readonly CarListing[]): string | null => photoOfYears(byModelYear(group)) ?? groupPhoto(group);
+
 export interface ModelAvailability {
   /** Del año con más avisos, si alguno de ellos tiene galería; si no, la mejor del modelo. */
   photo: string | null;
@@ -40,14 +59,9 @@ export interface ModelAvailability {
 /** `group`: los avisos vigentes de UN modelo. */
 export function buildModelAvailability(group: readonly CarListing[]): ModelAvailability {
   const priced = new Set(pricedListings(group));
-  const years = new Map<number, CarListing[]>();
-  for (const listing of group) years.set(listing.year, [...(years.get(listing.year) ?? []), listing]);
-  const rows = [...years].map(([year, listings]) => ({ year, listings, best: bestPhoto(listings) }));
-  const [common] = rows
-    .filter(row => row.best && row.best.rank < 2)
-    .sort((a, b) => b.listings.length - a.listings.length || b.year - a.year);
+  const rows = byModelYear(group);
   return {
-    photo: (common?.best ?? bestPhoto(group))?.photo ?? null,
+    photo: photoOfYears(rows) ?? groupPhoto(group),
     byYear: rows
       .sort((a, b) => b.year - a.year)
       .map(({ year, listings, best }) => {

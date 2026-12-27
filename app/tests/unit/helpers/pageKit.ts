@@ -68,3 +68,14 @@ export function frameIssues({ source, components, faqs, related }: FramedPage): 
     )
   return issues
 }
+
+/** What draws a picture of the thing a page is about: a shared piece or an image of its own. */
+const PICTURE =
+  /<(?:PhotoTiles|CarsModelTiles|DirectoryCardImage|DirectoryGallery|EngravedHead|OwnVideoLink|NuxtImg|VImg|img|picture)[\s/>]/
+
+/** Whether a page shows the reader a picture, in its own body or in one of its components. */
+export const showsPicture = ({
+  source,
+  components,
+}: Pick<FramedPage, 'source' | 'components'>): boolean =>
+  [source, ...components.values()].some(code => PICTURE.test(code))

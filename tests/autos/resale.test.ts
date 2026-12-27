@@ -55,6 +55,7 @@ describe("buildCarResale", () => {
       ["audi-q5", 0.68, false],
     ]);
     expect(data.typicalKeep3).toBe(0.83);
+    expect(data.models[0]!.early).toEqual({ share: 0.42, adverts: 100, tier: "fast" });
     // Diez avisos observados no alcanzan para decir qué tan rápido se va.
     expect(data.models[2]!.early).toBeNull();
     expect(data.early).toEqual({ share: 0.27, days: 27 });
@@ -81,6 +82,23 @@ describe("buildCarResale", () => {
     const of = (rows: CarListing[]) => buildCarResale(rows, options).families.find(family => family.id === "golf-gti")!;
     expect(of(four)).toMatchObject({ adverts: 4, years: { from: 2015, to: 2020 }, price: null });
     expect(of([...four, gti(38_000, 2021)]).price).toEqual({ low: 32_000, median: 34_000, high: 36_000 });
+  });
+
+  it("shows a car of each model and family, never an expired Facebook photo", () => {
+    const pictured = (overrides: Partial<CarListing>) => car({
+      source: "mercadolibre", picture: "https://http2.mlstatic.com/D_NQ_NP_1-MLU1_1-F.webp", pictureCount: 9, flags: [],
+      sellerType: "dealer", firstSeen: "2026-12-01T00:00:00.000Z", ...overrides,
+    } as Partial<CarListing>);
+    const gti = { brand: "Volkswagen", model: "Golf", marketSlug: "volkswagen-golf", title: "Volkswagen Golf 2.0 Gti" };
+    const data = buildCarResale([
+      ...fleet(0.05),
+      pictured({ year: 2021, source: "facebook", picture: "https://scontent.fmvd1-1.fna.fbcdn.net/v/a.jpg" } as Partial<CarListing>),
+      pictured({ year: 2021 }),
+      pictured({ ...gti, picture: "https://http2.mlstatic.com/D_NQ_NP_2-MLU2_1-F.webp" } as Partial<CarListing>),
+    ], options);
+    expect(data.models[0]!.photo).toContain("D_NQ_NP_1");
+    expect(data.families.find(family => family.id === "golf-gti")!.photo).toContain("D_NQ_NP_2");
+    expect(data.families.find(family => family.id === "mustang")!.photo).toBeNull();
   });
 
   it("answers with nothing measured instead of failing", () => {
