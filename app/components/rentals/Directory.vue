@@ -23,7 +23,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
       <header v-if="!closed" class="rentals-head">
         <!-- Sólo en el teléfono y la tableta, donde las migas no se ven y «Compartir búsqueda»
              queda dentro del menú de tres puntos. En escritorio ese botón está a la vista. -->
-        <ShareButtons corner variant="text" color="link" class="rentals-share d-md-none" />
+        <ShareButtons corner variant="tonal" color="link" class="d-md-none" />
         <h1 class="cu-section-title">{{ landing?.name ?? t('title') }}</h1>
         <p class="rentals-lead">{{ landing?.lead ?? t('subtitle') }}</p>
         <!--
@@ -2539,11 +2539,6 @@ watch(
   }
   .rentals-breadcrumbs {
     display: none;
-  }
-  /* El ícono va a la altura del título y su caja de 44 px se monta sobre el aire de arriba: con el
-     flotante entero, el renglón de «Fuentes» se partía en dos y bajaba los avisos 31 px. */
-  .rentals-head > .rentals-share {
-    margin-block: -12px 0;
   }
   .rentals-provenance {
     margin-top: 4px;
