@@ -88,7 +88,7 @@
       <template v-if="comparableRows.length">
         <h3>{{ t('comparablesTitle') }}</h3>
         <p class="sale-yield__soft">{{ t('comparablesNote') }}</p>
-        <ul class="sale-yield__comparables" data-test="sale-yield-comparables">
+        <ul class="sale-yield__comparables cu-list-reset" data-test="sale-yield-comparables">
           <li v-for="row in comparableRows" :key="row.key">
             <NuxtLink :to="rentalPropertyPath(row.key)">{{ row.title }}</NuxtLink>
             <span class="sale-yield__soft">{{ row.facts }}</span>
@@ -595,9 +595,6 @@ const paybackText = (years: number | null) =>
 }
 .sale-yield__comparables {
   display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .sale-yield__comparables li {
   display: grid;
