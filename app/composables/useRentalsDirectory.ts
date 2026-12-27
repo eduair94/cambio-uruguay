@@ -38,7 +38,14 @@ export async function useRentalsDirectory(
   // payload la escriba una sola vez (utils/rentalSharedOffer.ts).
   const { data, pending, error, refresh } = await useAsyncData<RentalsResponse>(
     closed ? 'rental-directory-closed' : `rental-directory:${landing?.path ?? ''}`,
-    () => $fetch<RentalsResponse>(api, { query: availability.withRevision(requestParams.value) }),
+    () =>
+      $fetch<RentalsResponse>(api, {
+        query: availability.withRevision(requestParams.value),
+        // Un 503 es la base frenada unos segundos. El reintento de siempre salía en el acto y
+        // encontraba la misma demora (Sentry BACKEND-C, 27/12/2026).
+        retry: 1,
+        retryDelay: 1500,
+      }),
     { watch: [requestKey], transform: (response: RentalsResponse) => shareMatchingOffer(response) }
   )
   return {
