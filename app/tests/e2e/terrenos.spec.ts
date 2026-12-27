@@ -283,6 +283,9 @@ for (const width of [360, 1440]) {
     await shot(page, `vista-rapida-mapa-${width}-light`)
     await dialog.getByTestId('directory-interest').scrollIntoViewIfNeeded()
     await expect(dialog.getByTestId('directory-interest-rank')).toContainText('Puesto')
+    await expect(dialog.getByTestId('directory-interest')).toContainText(
+      '12 clics al aviso original'
+    )
     await shot(page, `vista-rapida-visitas-${width}-light`)
   })
 }

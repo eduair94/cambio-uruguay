@@ -203,9 +203,10 @@ describe('the figures', () => {
   it('scales the chart to a round figure, and one visit never fills it', () => {
     expect(visitsScale([])).toBe(5)
     expect(visitsScale([0, 2])).toBe(5)
-    expect(
-      [6, 10, 11, 21, 50, 51, 100, 101, 1_234].map(highest => visitsScale([0, highest]))
-    ).toEqual([10, 10, 20, 50, 50, 100, 100, 200, 2_000])
+    const highest = [6, 7, 10, 12, 21, 50, 51, 100, 103, 1_234]
+    expect(highest.map(visits => visitsScale([0, visits]))).toEqual([
+      6, 8, 10, 15, 30, 50, 60, 100, 150, 1_500,
+    ])
   })
   it('is offered to a search engine only with ten items', () => {
     const top = Array.from({ length: 10 }, (_, index) => ({

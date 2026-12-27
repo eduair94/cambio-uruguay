@@ -391,13 +391,13 @@ export interface ItemInterest {
 
 export const viewsNumber = (value: number): string => value.toLocaleString('es-UY')
 /**
- * El tope del gráfico: la primera cifra redonda (5, 10, 20, 50, 100…) que no deja afuera a ningún día.
+ * El tope del gráfico: la primera cifra redonda (5, 6, 8, 10, 15, 20, 30…) que no deja afuera a ningún día.
  * Nunca menos de cinco: una visita sola no llena el gráfico. PURA.
  */
 export function visitsScale(visits: readonly number[]): number {
   const highest = Math.max(5, ...visits)
   const power = 10 ** Math.floor(Math.log10(highest))
-  return [1, 2, 5, 10].map(step => step * power).find(step => step >= highest)!
+  return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map(step => step * power).find(step => step >= highest)!
 }
 export const visitsLabel = (count: number): string =>
   `${viewsNumber(count)} ${count === 1 ? 'visita' : 'visitas'}`

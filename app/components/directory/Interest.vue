@@ -51,7 +51,9 @@
         <p v-if="page.exit && data?.exits" class="interest__line">
           <VIcon size="18" icon="mdi-open-in-new" aria-hidden="true" />
           <span>
-            <b>{{ viewsNumber(data.exits) }}</b> <span>{{ page.exit }}</span>
+            <b>{{ viewsNumber(data.exits) }}</b>
+            <span>{{ data.exits === 1 ? ' clic ' : ' clics ' }}</span>
+            <span>{{ page.exit }}</span>
           </span>
         </p>
       </div>
