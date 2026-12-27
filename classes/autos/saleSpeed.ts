@@ -207,6 +207,10 @@ export function fitSaleSpeed(rows: readonly SaleSpeedObservation[], now: Date): 
 const shrink = (tally: Tally | undefined, prior: number): number =>
   tally ? (tally.early + SALE_SPEED_POLICY.prior * prior) / (tally.adverts + SALE_SPEED_POLICY.prior) : prior;
 
+/** El tramo de una parte de avisos que se van antes de vencer. */
+export const saleTierOf = (share: number): PublicCarSaleSpeed["tier"] =>
+  share >= SALE_SPEED_POLICY.fastShare ? "fast" : share < SALE_SPEED_POLICY.slowShare ? "slow" : "normal";
+
 export function saleSpeedOf(model: SaleSpeedModel, car: SaleSpeedSubject): PublicCarSaleSpeed | null {
   if (car.currencyInferred || !(model.base > 0 && model.base < 1)) return null;
   const brand = model.brands.get(car.brandSlug);
@@ -226,6 +230,5 @@ export function saleSpeedOf(model: SaleSpeedModel, car: SaleSpeedSubject): Publi
   const seller = car.sellerType ? model.sellerShift[car.sellerType] : 0;
   const raw = sigmoid(logit(modelRate) + model.priceShift[band] + seller);
   const share = Math.min(0.99, Math.max(0.01, Math.round(raw * 100) / 100));
-  const tier = share >= SALE_SPEED_POLICY.fastShare ? "fast" : share < SALE_SPEED_POLICY.slowShare ? "slow" : "normal";
-  return { tier, share, basis, adverts: basis === "model" ? own!.adverts : brand!.adverts };
+  return { tier: saleTierOf(share), share, basis, adverts: basis === "model" ? own!.adverts : brand!.adverts };
 }

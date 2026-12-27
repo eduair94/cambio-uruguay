@@ -2,16 +2,40 @@ import { describe, expect, it } from 'vitest'
 import {
   BlockReader,
   blockTexts,
+  isOwnImage,
   readBlock,
   tableBlock,
   type BlockSource,
 } from '../../utils/contentBlocks'
+import { richTextLinks } from '../../utils/richText'
 
 function check(raw: unknown, source: BlockSource = 'repo') {
   const reader = new BlockReader()
   const block = readBlock(reader, raw, 'b', source)
   return { block, issues: reader.issues.join('\n') }
 }
+
+const cards = (change?: object) => ({
+  type: 'cards',
+  cards: [{ title: 'Una' }, ...(change ? [{ title: 'Otra', ...change }] : [])],
+})
+
+it('una tarjeta cuenta como un enlace del texto', () => {
+  const { block } = check(cards({ to: '/carne-de-salud-uruguay' }))
+  expect(blockTexts([block]).flatMap(richTextLinks)).toEqual(['/carne-de-salud-uruguay'])
+})
+
+it.each([
+  ['/img/autos/marcas.svg', true],
+  ['https://fotos.cambio-uruguay.com/logos/a.webp', true],
+  ['https://fotos.cambio-uruguay.com/fb/1/a.jpg', false],
+  ['https://fotos.cambio-uruguay.com.evil.uy/a.jpg', false],
+  ['/img/../server/a.png', false],
+  ['//evil.uy/img/a.png', false],
+  ['/otra/a.png', false],
+])('isOwnImage(%s) es %s', (src, own) => {
+  expect(isOwnImage(src)).toBe(own)
+})
 
 describe('readBlock', () => {
   const norm = {
@@ -38,6 +62,16 @@ describe('readBlock', () => {
       },
     ],
     ['un teléfono que se marca', { type: 'text', text: 'Llamá al [0800 1997](tel:08001997).' }],
+    [
+      'tarjetas con foto',
+      {
+        type: 'cards',
+        cards: [
+          { title: 'Una', to: '/carne-de-salud-uruguay', image: '/img/grabados/rambla.webp' },
+          { title: 'Otra', value: '$ 502', note: 'por año' },
+        ],
+      },
+    ],
   ])('guarda %s como está escrito', (_name, raw) => {
     expect(check(raw)).toEqual({ block: raw, issues: '' })
   })
@@ -55,6 +89,9 @@ describe('readBlock', () => {
     ['un enlace javascript:', { type: 'text', text: '[x](javascript:1)' }, /ruta interna/],
     ['un tel: con algo más', { type: 'text', text: '[x](tel:099;phone)' }, /ruta interna/],
     ['una red social como fuente', { type: 'text', text: '[x](https://x.com/a)' }, /red social/],
+    ['una sola tarjeta', cards(), /de 2 a 24/],
+    ['la foto de otro sitio', cards({ image: 'https://x.uy/a.webp' }), /imagen del sitio/],
+    ['una tarjeta que lleva afuera', cards({ to: 'https://x.uy' }), /ruta interna/],
   ])('rechaza %s', (_name, raw, expected) => {
     expect(check(raw).issues).toMatch(expected)
   })

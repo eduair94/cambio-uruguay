@@ -9,9 +9,10 @@
 //    dos o tres avisos, así que se juntan por familia con una lista escrita a mano.
 //
 // Se mide la oferta, no la venta: son precios pedidos.
+import { groupPhoto, modelPhoto } from "./modelAvailability";
 import { CAR_CATALOG_FRESH_DAYS } from "./project";
 import { depreciationOf, rawAnnualDropOf, reportable, CAR_REPORT_POLICY } from "./report";
-import { SALE_SPEED_POLICY, type SaleSpeedModel } from "./saleSpeed";
+import { SALE_SPEED_POLICY, saleTierOf, type SaleSpeedModel } from "./saleSpeed";
 import { quantile } from "./stats";
 import type { CarListing } from "./types";
 import type {
@@ -143,15 +144,16 @@ export function buildCarResale(
       medianUsd: Math.round(quantile(group.map(row => row.priceUsd), 0.5)),
       keep3,
       early: own && own.adverts >= SALE_SPEED_POLICY.minBasisAdverts
-        ? { share: round2(own.early / own.adverts), adverts: own.adverts }
+        ? { share: round2(own.early / own.adverts), adverts: own.adverts, tier: saleTierOf(own.early / own.adverts) }
         : null,
+      photo: modelPhoto(group),
     }];
   });
   const typicalKeep3 = measured.length ? round2(quantile(measured.map(model => model.keep3), 0.5)) : null;
   const models: PublicCarResaleModel[] = measured
     .map(model => ({
       ...model,
-      both: base !== null && typicalKeep3 !== null && model.early !== null && model.keep3 > typicalKeep3 && model.early.share > base,
+      both: typicalKeep3 !== null && model.keep3 > typicalKeep3 && model.early?.tier === 'fast',
     }))
     .sort((a, b) => b.keep3 - a.keep3 || b.adverts - a.adverts);
 
@@ -170,6 +172,7 @@ export function buildCarResale(
       price: own.length >= CAR_RESALE_POLICY.minimumFamilyAdverts
         ? { low: Math.round(quantile(prices, 0.25)), median: Math.round(quantile(prices, 0.5)), high: Math.round(quantile(prices, 0.75)) }
         : null,
+      photo: groupPhoto(own),
       search: rule.search && { ...rule.search, ...(rule.yearMax ? { yearMax: rule.yearMax } : {}) },
     };
   });

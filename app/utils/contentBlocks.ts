@@ -57,6 +57,8 @@ export type ContentBlock =
       readonly text: string
     }
   | { readonly type: 'stats'; readonly stats: readonly BlockStat[] }
+  /** Options the reader picks from, each with its photo (`PhotoTiles`). */
+  | { readonly type: 'cards'; readonly cards: readonly BlockCard[] }
   | { readonly type: 'calculator'; readonly rows: readonly CostRow[] }
   /** A rule: what it means, its literal sentence and its article (`NormCard`). */
   | {
@@ -89,6 +91,37 @@ export interface BlockStat {
   readonly label: string
   readonly value: string
   readonly note?: string
+}
+
+export interface BlockCard {
+  readonly title: string
+  /** A path of this site: the whole card is the link. */
+  readonly to?: string
+  /** One of the site's own pictures ({@link isOwnImage}). Without it, the card shows an icon. */
+  readonly image?: string
+  /** What the picture shows, when the title does not say it. */
+  readonly alt?: string
+  /** The figure of the card: «$ 502». */
+  readonly value?: string
+  readonly note?: string
+}
+
+/** Where the site keeps the photos it copies (classes/media/b2.ts). */
+const PHOTO_HOST = 'https://fotos.cambio-uruguay.com'
+
+/**
+ * A picture that is the site's to show and will still be there: a file of `public/img` or of its
+ * photo bucket, but not the copy of a Facebook advert, deleted days after the advert goes.
+ */
+export function isOwnImage(src: string): boolean {
+  const copied = src.startsWith(`${PHOTO_HOST}/`)
+  const path = copied ? src.slice(PHOTO_HOST.length) : src
+  return (
+    (copied || path.startsWith('/img/')) &&
+    !path.includes('..') &&
+    !/^\/fbg?\//.test(path) &&
+    /^\/[\w./-]+\.(?:webp|avif|jpe?g|png|svg)$/.test(path)
+  )
 }
 
 /** A post is a lead, never the source of a fact: the original document or outlet is. */
@@ -203,6 +236,24 @@ export function readStat(r: BlockReader, raw: unknown, at: string): BlockStat {
   })
 }
 
+function readCard(r: BlockReader, raw: unknown, at: string): BlockCard {
+  const card = r.object(raw, at)
+  const to = r.optional(card.to, `${at}.to`, 160)
+  if (to && !(to.startsWith('/') && isSafeHref(to)))
+    r.fail(`${at}.to`, `«${to}» no es una ruta interna`)
+  const image = r.optional(card.image, `${at}.image`, 300)
+  if (image && !isOwnImage(image))
+    r.fail(`${at}.image`, `«${image}» no es una imagen del sitio (/img/… o ${PHOTO_HOST}/…)`)
+  return compactFields({
+    title: r.text(card.title, `${at}.title`, 60),
+    to,
+    image,
+    alt: r.optional(card.alt, `${at}.alt`, 140),
+    value: r.optional(card.value, `${at}.value`, 30),
+    note: r.optional(card.note, `${at}.note`, 90),
+  })
+}
+
 function readCostRow(r: BlockReader, raw: unknown, at: string): CostRow {
   const row = r.object(raw, at)
   const base = { id: r.id(row.id, `${at}.id`), label: r.text(row.label, `${at}.label`, 80) }
@@ -307,6 +358,11 @@ export function readBlock(
         type: 'stats',
         stats: r.list(block.stats, `${at}.stats`, 2, 4, (item, where) => readStat(r, item, where)),
       }
+    case 'cards':
+      return {
+        type: 'cards',
+        cards: r.list(block.cards, `${at}.cards`, 2, 24, (item, where) => readCard(r, item, where)),
+      }
     case 'calculator':
       return {
         type: 'calculator',
@@ -345,6 +401,10 @@ export function blockTexts(blocks: readonly ContentBlock[]): string[] {
         return block.steps.map(step => `${step.title ?? ''} ${step.text}`)
       case 'table':
         return block.rows.flat()
+      case 'cards':
+        return block.cards.map(
+          ({ title, to, note }) => `${to ? `[${title}](${to})` : title} ${note ?? ''}`
+        )
       case 'norm':
         return [block.detail ?? '', block.quote]
       default:

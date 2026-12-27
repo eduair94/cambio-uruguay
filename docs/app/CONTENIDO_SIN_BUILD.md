@@ -53,6 +53,7 @@ buscador o datos en vivo, es una página con `<ContentPage>`.
 | `steps`      | `StepList`                | `steps: [{ title?, text }]`, `headings: false`            |
 | `table`      | `FactTable`               | `headers: [{ title, align?, prose? }]`, `rows`, `caption` |
 | `note`       | `KeyNote`                 | `tone`, `text`, `label?`, `title?`, `icon?`               |
+| `cards`      | `PhotoTiles`              | `cards: [{ title, to?, image?, alt?, value?, note? }]`    |
 | `stats`      | `StatRow`                 | `stats: [{ label, value, note? }]`                        |
 | `norm`       | `NormCard`                | `headline`, `quote`, `article`, `url`, `detail?`          |
 | `calculator` | Calculadora de un aumento | `rows`                                                    |
@@ -60,6 +61,10 @@ buscador o datos en vivo, es una página con `<ContentPage>`.
 
 Son los mismos de `/actualidad`. `component` es una lista cerrada en `utils/contentBlocks.ts`; sumar uno
 es código: el nombre ahí y su rama en `components/ContentBlock.vue`.
+
+La imagen de una tarjeta es del sitio: un archivo de `public/img/` (uno nuevo compila) o una foto copiada
+a `fotos.cambio-uruguay.com`. Se rechazan la de otro sitio y la de un aviso de Facebook, que se borra. Una guía o una página nueva lleva al menos una
+(`PAGINAS_DE_CONTENIDO.md`, «El piso de una página nueva»).
 
 Un ícono tiene que estar en el código del sitio, porque la fuente se recorta en el build. Si es nuevo, va
 a `CONTENT_ICONS` (`utils/contentBlocks.ts`), y ese cambio compila.

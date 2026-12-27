@@ -1227,7 +1227,9 @@ dentro de `sync_autos.ts` (también en la horaria) y escribe un documento, `carr
 (`key: "used"`) → `/api/cars/resale`. Medido sobre 19.685 avisos reales el 26/12/2026: 15.888 usables,
 67 modelos con curva, 0,3 s, 15 KB. Una corrida con el catálogo rechazado no lo reescribe.
 Cuenta sólo los avisos vistos en los últimos 4 días, los mismos del directorio: `listings` trae además los que
-ya nadie ve, y la primera corrida en producción publicó con ellos 16.964 avisos y 56 modelos.
+ya nadie ve, y la primera corrida en producción publicó con ellos 16.964 avisos. En producción son unos 56
+modelos y no 67: la corrida cuenta los 12 años desde el año que viene (`maxYear`), y un modelo que se dejó de
+fabricar (Prisma, Fiesta) no junta los seis años que pide la curva; la medición de arriba contaba desde 2026.
 
 - **Lo que conserva a 3 años** (`keep3`): la recta del informe (`rawAnnualDropOf`, la de `annualDropOf` sin
   el recorte) elevada a tres años. Se publica sólo con 30 avisos y si coincide, a 8 puntos, con la mediana
@@ -1235,8 +1237,10 @@ ya nadie ve, y la primera corrida en producción publicó con ellos 16.964 aviso
   eso cayeron 6 de 73 modelos.
 - **No es un pronóstico**: compara autos de distinta edad con precios de hoy y no ve una baja general del
   mercado. Los baratos conservan más, en parte, porque un auto de pocos miles ya tiene un piso.
-- **«Las dos cosas»** (`both`): conserva más que el modelo del medio y se va antes de vencer más que el
-  promedio, con 30 avisos observados (`saleSpeed.ts`). Irse no es venderse, y la página lo dice.
+- **«Las dos cosas»** (`both`): conserva más que el modelo del medio y es de venta rápida (`early.tier`,
+  la misma escala de la ficha), con 30 avisos observados (`saleSpeed.ts`). La página ordena por eso con los
+  botones de `CarResalePicker.vue` y muestra cada modelo con la foto de un aviso vigente (`photo`, nunca de
+  Facebook). Irse no es venderse, y la página lo dice.
 - **Familias** (`CAR_RESALE_FAMILIES`): deportivos, descapotables y 4x4 se juntan con una lista a mano porque
   de cada modelo hay dos o tres avisos. Precio sólo con 5; nunca un porcentaje de caída. Las trampas que
   salieron en los avisos están en el test: «Serie M» de un X2 o un M135i, «Kit AMG», «Lancer Evolucion»,

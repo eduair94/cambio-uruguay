@@ -1226,8 +1226,10 @@ export interface PublicCarResaleModel {
   /** Lo que pide hoy el mismo modelo tres años más viejo, como parte de lo que pide éste (0 a 1). */
   keep3: number
   /** Los avisos del modelo que se van antes de vencer; null sin muestra propia. */
-  early: { share: number; adverts: number } | null
-  /** Cumple las dos cosas: conserva más que el modelo del medio y se va más rápido que el promedio. */
+  early: { share: number; adverts: number; tier?: PublicCarSaleSpeedTier } | null
+  /** La de uno de sus avisos vigentes. */
+  photo?: string | null
+  /** Cumple las dos cosas: conserva más que el modelo del medio y es de venta rápida (`early.tier`). */
   both: boolean
 }
 
@@ -1242,6 +1244,8 @@ export interface PublicCarResaleFamily {
   years: { from: number; to: number } | null
   /** Null con menos de cinco avisos: dos o tres precios no son una referencia. */
   price: { low: number; median: number; high: number } | null
+  /** La de uno de sus avisos vigentes. */
+  photo?: string | null
   /** Los filtros del directorio que más se le parecen: pueden traer autos de más o de menos. */
   search: { brand?: string; model?: string; q?: string; yearMax?: number } | null
 }
