@@ -48,6 +48,7 @@ import {
   buildAumentoJubilacionesGuide,
 } from '../../utils/guideVeranoAumentoJubilaciones'
 import { BPC_2026 } from '../../utils/irpfCasos'
+import { guideSectionText } from './helpers/guideText'
 
 /** Los mismos presupuestos que `guideSnippetBudget.test.ts`, con la marca que agrega la página. */
 const MAX_TITLE = 60
@@ -74,7 +75,7 @@ const DEFINITIVO: AumJub2027 = {
 function textoDe(guide: Guide): string {
   const parts: string[] = [guide.title, guide.description]
   for (const s of guide.sections) {
-    parts.push(s.heading, s.body)
+    parts.push(s.heading, guideSectionText(s))
     for (const row of s.table?.rows ?? []) parts.push(...row)
   }
   for (const step of guide.steps ?? []) parts.push(step.name, step.text)
@@ -270,9 +271,9 @@ describe('la composición condicional: pendiente, provisorio, definitivo', () =>
   it('pendiente: la estimación del BPS va con nombre, fecha y fuente, y en pesos', () => {
     const seccion = pendiente.sections[1]!
     expect(seccion.heading).toContain('6 %')
-    expect(seccion.body).toContain('presidenta del BPS')
-    expect(seccion.body).toContain('22 de diciembre de 2026')
-    expect(seccion.body).toMatch(/No es el ajuste/)
+    expect(guideSectionText(seccion)).toContain('presidenta del BPS')
+    expect(guideSectionText(seccion)).toContain('22 de diciembre de 2026')
+    expect(guideSectionText(seccion)).toMatch(/No es el ajuste/)
     expect(aumJubSubaQueFalta(5.47, 6)).toBe(0.5)
     expect(aumJubSubaQueFalta(5.72, 5.97)).toBe(0.24)
     expect(aumJubConAumento(30_000, 6)).toBe(31_800)
@@ -297,7 +298,7 @@ describe('la composición condicional: pendiente, provisorio, definitivo', () =>
   it('provisorio: el título y la respuesta corta traen el provisorio, no la referencia', () => {
     expect(provisorio.title).toBe('Jubilaciones 2027: 10,25 % provisorio')
     expect(provisorio.sections[0]?.heading).toContain('10,25 %')
-    expect(provisorio.sections[0]?.body).toContain('10,25 %')
+    expect(guideSectionText(provisorio.sections[0]!)).toContain('10,25 %')
     expect(provisorio.sections.some(s => s.heading.startsWith('Qué se sabe hoy'))).toBe(false)
     expect(textoDe(provisorio)).not.toContain('todavía no existe')
   })
@@ -306,8 +307,8 @@ describe('la composición condicional: pendiente, provisorio, definitivo', () =>
     const texto = textoDe(definitivo)
     expect(definitivo.title).toBe('Aumento de jubilaciones 2027: 10,48 %')
     expect(definitivo.sections[0]?.heading).toBe('2027: 10,48 %')
-    expect(definitivo.sections[0]?.body).toContain('el Decreto N.º 99/027')
-    expect(definitivo.sections[0]?.body).toContain('29 de enero de 2027')
+    expect(guideSectionText(definitivo.sections[0]!)).toContain('el Decreto N.º 99/027')
+    expect(guideSectionText(definitivo.sections[0]!)).toContain('29 de enero de 2027')
     expect(texto).not.toContain('todavía no existe')
     expect(texto).not.toMatch(/Todavía no hay (porcentaje|cifra)/)
     const fila2027 = definitivo.sections
@@ -361,14 +362,14 @@ describe('la guía que se publica', () => {
     // Ni el BPS ni IMPO dan un decreto del 5,97 %: la guía tiene que decirlo y no citar uno.
     expect(texto).toMatch(/no encontramos uno/)
     const queNoPublica = guide.sections.find(s => s.heading === 'Lo que esta guía no publica')
-    expect(queNoPublica?.body).toMatch(/corresponden al Poder Ejecutivo/)
+    expect(guideSectionText(queNoPublica!)).toMatch(/corresponden al Poder Ejecutivo/)
   })
 
   it('las secciones, la tabla y los pasos están completos', () => {
     expect(guide.sections.length).toBeGreaterThanOrEqual(6)
     for (const section of guide.sections) {
       expect(section.heading.trim().length).toBeGreaterThan(0)
-      expect(section.body.trim().length).toBeGreaterThan(100)
+      expect(guideSectionText(section).trim().length).toBeGreaterThan(100)
       if (section.table) {
         for (const row of section.table.rows) {
           expect(row).toHaveLength(section.table.headers.length)

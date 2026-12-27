@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { getGuide, guideSlugs, guides } from '../../utils/guides'
+import { guideSectionText } from './helpers/guideText'
 
 describe('getGuide', () => {
   it('returns the matching guide for a known slug', () => {
@@ -85,7 +86,7 @@ describe('guides catalogue integrity', () => {
       expect(guide.sections.length).toBeGreaterThanOrEqual(1)
       for (const section of guide.sections) {
         expect(section.heading.trim().length).toBeGreaterThan(0)
-        expect(section.body.trim().length).toBeGreaterThan(0)
+        expect(guideSectionText(section).trim().length).toBeGreaterThan(0)
       }
     }
   })
@@ -172,7 +173,7 @@ describe('guides link the tools they name', () => {
 
       for (const section of guide.sections) {
         const sectionLinks = new Set([...guideLinks, ...(section.links ?? []).map(l => l.to)])
-        const text = `${section.heading} ${section.body}`
+        const text = `${section.heading} ${guideSectionText(section)}`
         for (const { phrase, to } of TOOL_MENTIONS) {
           if (phrase.test(text) && !sectionLinks.has(to)) {
             offenders.push(`${guide.slug} › «${section.heading}» menciona ${to} sin enlazarlo`)
@@ -225,7 +226,7 @@ function guideText(slug: string): string {
   const g = guide!
   const parts: string[] = [g.title, g.description]
   for (const s of g.sections) {
-    parts.push(s.heading, s.body)
+    parts.push(s.heading, guideSectionText(s))
     for (const row of s.table?.rows ?? []) parts.push(...row)
   }
   for (const step of g.steps ?? []) parts.push(step.name, step.text)
@@ -246,7 +247,7 @@ function guideBlocks(slug: string): Array<{ donde: string; texto: string }> {
   expect(guide, `falta la guía ${slug}`).toBeDefined()
   const g = guide!
   return [
-    ...g.sections.map(s => ({ donde: s.heading, texto: `${s.heading}\n${s.body}` })),
+    ...g.sections.map(s => ({ donde: s.heading, texto: `${s.heading}\n${guideSectionText(s)}` })),
     ...(g.faqs ?? []).map(f => ({ donde: `FAQ «${f.q}»`, texto: `${f.q}\n${f.a}` })),
     ...(g.steps ?? []).map(s => ({ donde: `paso «${s.name}»`, texto: `${s.name}\n${s.text}` })),
   ]
@@ -476,9 +477,9 @@ describe('correcciones verificadas › la escala de licencia por antigüedad', (
   // y la guía tiene que decir las dos, en secciones distintas.
   it('separa el fraccionamiento de la licencia del prorrateo del salario vacacional', () => {
     const guide = getGuide(SLUG)!
-    const licencia = guide.sections.find(s => /convenio colectivo/i.test(s.body))
+    const licencia = guide.sections.find(s => /convenio colectivo/i.test(guideSectionText(s)))
     const complemento = guide.sections.find(s =>
-      /el complemento también se fracciona/i.test(s.body)
+      /el complemento también se fracciona/i.test(guideSectionText(s))
     )
     expect(licencia).toBeDefined()
     expect(complemento).toBeDefined()

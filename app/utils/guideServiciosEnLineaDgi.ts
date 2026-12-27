@@ -11,6 +11,7 @@ import {
   DGI_ONLINE_VERIFIED_AT,
 } from './serviciosEnLineaDgi'
 
+const enMayuscula = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}.`
 const enumerar = (items: readonly string[]) =>
   items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`
 
@@ -24,7 +25,20 @@ export const serviciosEnLineaDgiGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: si sos una persona, ya no es con la clave',
-      body: `La DGI cambió la forma de entrar de las personas que usaban la cédula y la clave sin contrato: ahora tenés que tener una de cuatro identidades digitales, que son ${enumerar(DGI_ONLINE_IDENTITIES.map(i => i.name))}. Con cualquiera de ellas declarás el IRPF, mirás tus pagos y tus devoluciones y abrís la bandeja de comunicaciones. La DGI escribe que esas identidades «van a sustituir progresivamente a la clave de DGI». La clave de siempre, el «Usuario DGI», queda para las empresas con RUC que no son unipersonales, para quien tiene número de identificación extranjera (NIE) y para los contribuyentes del IASS, que pueden usar cualquiera de las dos formas.`,
+      body: 'Si entrabas con la cédula y la clave sin contrato, ahora tenés que tener una de cuatro identidades digitales. Excepciones: si sos contribuyente del IASS podés usar cualquiera de las dos formas, y si tenés NIE (número de identificación extranjera) seguís con la clave.',
+      blocks: [
+        {
+          type: 'text',
+          text: `Las cuatro son ${enumerar(DGI_ONLINE_IDENTITIES.map(i => i.name))}. La DGI escribe que esas identidades «van a sustituir progresivamente a la clave de DGI».`,
+        },
+        {
+          type: 'list',
+          items: [
+            '**Con cualquiera de las cuatro** declarás el IRPF, mirás tus pagos y tus devoluciones y abrís la bandeja de comunicaciones.',
+            '**La clave de siempre**, el «Usuario DGI», queda también para las empresas con RUC que no son unipersonales.',
+          ],
+        },
+      ],
       table: {
         headers: ['Cómo entrás', 'Quién lo usa', 'Qué podés hacer'],
         rows: DGI_ONLINE_ACCESS_ROWS.map(row => [...row]),
@@ -32,7 +46,19 @@ export const serviciosEnLineaDgiGuide: Guide = {
     },
     {
       heading: 'Cómo sacar la identidad digital',
-      body: `El trámite es gratis. Tres de las cuatro identidades piden que alguien verifique tu identidad en persona, una sola vez; la cédula electrónica no. Ojo con el Usuario gub.uy creado en la web: la DGI aclara que los usuarios obtenidos por autorregistro web no están habilitados para sus servicios en línea, hasta que los elevás a nivel intermedio. Si no querés salir de tu casa, esa elevación se puede hacer por videollamada.`,
+      body: 'El trámite es gratis. Tres de las cuatro identidades piden que alguien verifique tu identidad en persona, una sola vez; la cédula electrónica no.',
+      blocks: [
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Usuario gub.uy creado en la web',
+          text: 'La DGI aclara que los usuarios obtenidos por autorregistro web no están habilitados para sus servicios en línea, hasta que los elevás a nivel intermedio.',
+        },
+        {
+          type: 'text',
+          text: 'Si no querés salir de tu casa, esa elevación se puede hacer por videollamada.',
+        },
+      ],
       table: {
         headers: ['Identidad', 'Cómo se saca', '¿Verificación en persona?'],
         rows: DGI_ONLINE_IDENTITIES.map(i => [i.name, i.how, i.presential ? 'Sí' : 'No']),
@@ -40,20 +66,88 @@ export const serviciosEnLineaDgiGuide: Guide = {
     },
     {
       heading: 'El doble factor del Usuario gub.uy',
-      body: 'En octubre de 2025 la DGI anunció que AGESIC iba a exigir un segundo factor, de forma obligatoria y progresiva, en todas las cuentas de Usuario gub.uy de nivel intermedio, y que en 2026 sería obligatorio para todas. Se activa una vez, desde «Administrar tu Usuario gub.uy», en la opción «Doble factor de autenticación»: podés recibir el código por correo o usar una app de autenticación, que es la que recomiendan. Desde ahí, entrar a la DGI son tres pasos: la contraseña, el código de verificación y elegir con qué rol entrás (vos mismo o la empresa que representás).',
+      body: 'En octubre de 2025 la DGI anunció que AGESIC iba a exigir un segundo factor, de forma obligatoria y progresiva, en todas las cuentas de Usuario gub.uy de nivel intermedio, y que en 2026 sería obligatorio para todas. Se activa una sola vez.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'Lo activás desde «Administrar tu Usuario gub.uy», en la opción «Doble factor de autenticación». Podés elegir entre:',
+        },
+        {
+          type: 'list',
+          items: ['**Código por correo.**', '**App de autenticación**, que es la que recomiendan.'],
+        },
+        {
+          type: 'steps',
+          headings: false,
+          steps: [
+            {
+              title: 'Contraseña',
+              text: 'Desde que lo activás, entrar a la DGI empieza por la contraseña.',
+            },
+            { title: 'Código', text: 'Ponés el código de verificación.' },
+            {
+              title: 'Rol',
+              text: 'Elegís con qué rol entrás: vos mismo o la empresa que representás.',
+            },
+          ],
+        },
+      ],
     },
     {
       heading: 'La clave sin contrato: para empresas, NIE e IASS',
-      body: `Si tu caso es una empresa con RUC que no es unipersonal, un NIE o el IASS, la clave se pide en ${DGI_KEY.where}. Para una empresa llevás ${DGI_KEY.rucDocs}; con NIE o IASS, ${DGI_KEY.nieDocs}. Te dan la ${DGI_KEY.form}, que trae la contraseña, y la DGI indica para NIE e IASS que se habilita ${DGI_KEY.activationHours === 1 ? 'una hora' : `${DGI_KEY.activationHours} horas`} después de pedida. En Abitab y Red Pagos se pueden sacar hasta ${DGI_KEY.maxAtAgents} claves; la tercera sólo en una oficina de la DGI. Si la perdés, pedís otra con los mismos papeles, y cada clave nueva anula la anterior. Las oficinas atienden en Montevideo ${DGI_OFFICE_HOURS.montevideo} y en el interior ${DGI_OFFICE_HOURS.interior}.`,
+      body: `Si tu caso es una empresa con RUC que no es unipersonal, un NIE o el IASS, la clave se pide en ${DGI_KEY.where}.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            `**Para una empresa** llevás ${DGI_KEY.rucDocs}.`,
+            `**Con NIE o IASS** llevás ${DGI_KEY.nieDocs}.`,
+            `**Qué te dan:** la ${DGI_KEY.form}, que trae la contraseña.`,
+            `**Cuándo se habilita:** para NIE e IASS, la DGI indica ${DGI_KEY.activationHours === 1 ? 'una hora' : `${DGI_KEY.activationHours} horas`} después de pedida.`,
+            `**Tope en Abitab y Red Pagos:** hasta ${DGI_KEY.maxAtAgents} claves; la tercera sólo en una oficina de la DGI.`,
+            '**Si la perdés,** pedís otra con los mismos papeles. Cada clave nueva anula la anterior.',
+          ],
+        },
+        {
+          type: 'table',
+          caption: 'Horario de las oficinas',
+          headers: [{ title: 'Lugar' }, { title: 'Atención' }],
+          rows: [
+            ['Montevideo', `${DGI_OFFICE_HOURS.montevideo}`],
+            ['Interior', `${DGI_OFFICE_HOURS.interior}`],
+          ],
+        },
+      ],
     },
     {
       heading: 'Cuándo hace falta el contrato de adhesión',
-      body: 'Para presentar las declaraciones y los trámites que llevan timbre profesional. Esos no se pueden hacer con identidad digital ni con la clave sin contrato: hace falta el Usuario DGI con contrato de adhesión, que es para empresas con RUC que no son unipersonales. El timbre se paga con la factura de Antel o, según la DGI, con billetera electrónica, por ahora sólo del BROU. Si lo que necesitás es que tu contador trabaje por vos, no le des tu acceso: la DGI tiene un esquema de roles para darle permisos y que entre con su propia identidad.',
+      body: 'Para presentar las declaraciones y los trámites que llevan timbre profesional. No se pueden hacer con identidad digital ni con la clave sin contrato.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Qué necesitás:** el Usuario DGI con contrato de adhesión, que es para empresas con RUC que no son unipersonales.',
+            '**Cómo se paga el timbre:** con la factura de Antel o, según la DGI, con billetera electrónica, por ahora sólo del BROU.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'No le des tu acceso al contador',
+          text: 'Si necesitás que trabaje por vos, la DGI tiene un esquema de roles para darle permisos y que entre con su propia identidad.',
+        },
+      ],
       links: [{ label: 'Certificado único de la DGI', to: '/certificado-unico-dgi-uruguay' }],
     },
     {
       heading: 'Lo que se hace sin entrar, y lo que aparece adentro',
-      body: `Sin usuario registrado podés ${enumerar(DGI_ONLINE_OPEN_SERVICES)}. El boleto 2908 se arma sin usuario, así que para pagar una cuota de IRPF no hace falta la identidad digital. Una vez adentro aparecen ${enumerar(DGI_ONLINE_LOGGED_SERVICES)}. Ahí es donde ves si la DGI te devuelve IRPF.`,
+      body: 'El boleto 2908 se arma sin usuario, así que para pagar una cuota de IRPF no hace falta la identidad digital. Para ver si la DGI te devuelve IRPF, sí tenés que entrar.',
+      blocks: [
+        { type: 'text', text: 'Sin usuario registrado podés:' },
+        { type: 'list', items: DGI_ONLINE_OPEN_SERVICES.map(enMayuscula) },
+        { type: 'text', text: 'Una vez adentro aparecen:' },
+        { type: 'list', items: DGI_ONLINE_LOGGED_SERVICES.map(enMayuscula) },
+      ],
       links: [
         { label: 'Declaración de IRPF y devolución', to: '/declaracion-de-irpf-uruguay' },
         { label: 'Cómo funciona el IRPF', to: '/guias/como-funciona-el-irpf-uruguay' },

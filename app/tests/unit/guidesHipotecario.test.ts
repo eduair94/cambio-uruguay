@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { getGuide, type Guide, type GuideTable } from '../../utils/guides'
+import { guideSectionText } from './helpers/guideText'
 
 // La guía de crédito hipotecario se reescribió el 2026-09-16: antes tenía 716 palabras, ninguna
 // tabla, ninguna FAQ, ninguna fuente y no nombraba las condiciones de un solo prestamista. Estas
@@ -22,7 +23,7 @@ function guia(): Guide {
 function textoVisible(g: Guide): string {
   const partes: string[] = [g.title, g.description]
   for (const s of g.sections) {
-    partes.push(s.heading, s.body)
+    partes.push(s.heading, guideSectionText(s))
     for (const fila of s.table?.rows ?? []) partes.push(...fila)
     for (const h of s.table?.headers ?? []) partes.push(h)
   }
@@ -54,7 +55,7 @@ describe('guía de crédito hipotecario › forma', () => {
 
   it('escribe prosa plana: nada de markdown ni HTML en los cuerpos', () => {
     for (const s of guia().sections) {
-      expect(s.body, s.heading).not.toMatch(/\*\*|^#|\n\s*[-*]\s|<[a-z/]/i)
+      expect(guideSectionText(s), s.heading).not.toMatch(/\*\*|^#|\n\s*[-*]\s|<[a-z/]/i)
     }
   })
 
@@ -67,7 +68,7 @@ describe('guía de crédito hipotecario › forma', () => {
     expect(g.sections.length).toBeGreaterThanOrEqual(8)
     expect(g.sections.length).toBeLessThanOrEqual(9)
     for (const s of g.sections) {
-      const n = palabras(s.body)
+      const n = palabras(guideSectionText(s))
       expect(n, `${s.heading}: ${n} palabras`).toBeGreaterThanOrEqual(90)
       expect(n, `${s.heading}: ${n} palabras`).toBeLessThanOrEqual(180)
     }
@@ -165,7 +166,7 @@ describe('guía de crédito hipotecario › la tabla', () => {
     // La discrepancia se explica en la sección del banco, no en la tabla.
     const seccion = guia().sections.find(s => /Scotiabank/.test(s.heading))
     expect(seccion, 'falta la sección de Scotiabank').toBeDefined()
-    expect(seccion!.body).toContain('3,80')
+    expect(guideSectionText(seccion!)).toContain('3,80')
   })
 })
 
@@ -232,7 +233,7 @@ describe('guía de crédito hipotecario › FAQ, fuentes y enlaces', () => {
     const g = guia()
     const delPie = new Set((g.related ?? []).map(l => l.to))
     for (const s of g.sections) {
-      if (!/conversor de Unidad Indexada/i.test(`${s.heading} ${s.body}`)) continue
+      if (!/conversor de Unidad Indexada/i.test(`${s.heading} ${guideSectionText(s)}`)) continue
       const alcance = new Set([...delPie, ...(s.links ?? []).map(l => l.to)])
       expect(alcance.has('/herramientas/conversor-unidad-indexada'), s.heading).toBe(true)
     }
@@ -257,7 +258,7 @@ describe('guía de crédito hipotecario › lo que no se publica', () => {
   // Las cifras secundarias del relevamiento (escrituración) se escriben como aproximación.
   it('escribe la escrituración como aproximación, no como dato', () => {
     const bloques = [
-      ...guia().sections.map(s => s.body),
+      ...guia().sections.map(s => guideSectionText(s)),
       ...(guia().faqs ?? []).map(f => f.a),
     ].filter(t => /escrituración/i.test(t))
     expect(bloques.length, 'ninguna sección habla de escrituración').toBeGreaterThan(0)

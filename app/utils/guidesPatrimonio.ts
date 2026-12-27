@@ -43,7 +43,29 @@ export const patrimonioGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿A quién le toca declarar?',
-        body: 'La DGI lo dice con montos: son contribuyentes las personas físicas cuyo patrimonio fiscal al 31 de diciembre de 2025 supera 6.653.000 pesos, los núcleos familiares cuando excede 13.306.000 y las sucesiones indivisas que pasan los 6.653.000 mientras no esté ejecutoriado el auto de declaratoria de herederos. Son los montos del ejercicio 2025, los últimos publicados: el del ejercicio 2026 lo fija un decreto anual que todavía no salió, así que acá no lo vas a encontrar adelantado. Dos cosas que conviene tener claras antes de hacer cualquier cuenta. La primera es que el impuesto es una foto de un día y no un promedio del año: lo que vendiste el 30 de diciembre no está, y lo que cobraste el 29 sí. La segunda es que el núcleo familiar es una OPCIÓN de los cónyuges que conviven al 31 de diciembre, se elige año a año y duplica el mínimo, pero los vuelve responsables solidarios del impuesto; si no optan, cada uno declara sus bienes propios más la mitad de los gananciales. Los bienes de los hijos menores nunca entran al núcleo: ellos declaran por separado a través de su representante legal.',
+        body: 'Para el ejercicio 2025, según la DGI, a quienes al 31 de diciembre de 2025 superan 6.653.000 pesos de patrimonio fiscal (personas físicas y sucesiones indivisas) o 13.306.000 (núcleos familiares).',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Sucesiones indivisas:** son contribuyentes mientras no esté ejecutoriado el auto de declaratoria de herederos.',
+              '**Foto de un día:** no es un promedio del año. Lo que vendiste el 30 de diciembre no está; lo que cobraste el 29, sí.',
+              '**Núcleo familiar:** es una opción de los cónyuges que conviven al 31 de diciembre. Se elige año a año y duplica el mínimo.',
+              '**Si no optan:** cada cónyuge declara sus bienes propios más la mitad de los gananciales.',
+              '**Hijos menores:** sus bienes nunca entran al núcleo. Declaran por separado, a través de su representante legal.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Optar trae responsabilidad solidaria',
+            text: 'Si declaran como núcleo familiar, los dos cónyuges son responsables solidarios del impuesto.',
+          },
+          {
+            type: 'text',
+            text: 'Los montos del ejercicio 2025 son los últimos publicados. Los del 2026 los fija un decreto anual que todavía no salió.',
+          },
+        ],
         table: {
           headers: ['Quién declara', 'Patrimonio fiscal al 31/12/2025 que obliga a declarar'],
           rows: [
@@ -55,7 +77,39 @@ export const patrimonioGuides: readonly Guide[] = [
       },
       {
         heading: 'El patrimonio fiscal no es el que tenés en la cabeza',
-        body: 'Nadie suma lo que pagó por las cosas. Cada bien tiene su regla de avalúo en el instructivo de la DGI, y dos de ellas pueden mover a alguien de un lado al otro del mínimo no imponible sin que su plata haya cambiado. La primera es el auto: los vehículos automotores, cualquiera sea el lugar de empadronamiento, se computan por el valor por el que debió pagarse la Patente de Rodados del año multiplicado por el factor 25, sin considerar bonificaciones ni sanciones de mora. No es el precio de venta ni el aforo del SUCIVE: es la patente por veinticinco, así que una patente de 12.000 pesos son 300.000 pesos de patrimonio fiscal. La segunda es el inmueble que tenés alquilado a otro: si al 31 de diciembre estaba arrendado, vale 15 veces el arrendamiento anual —los doce meses, se haya cobrado o no—, y ese valor no puede superar el valor real del padrón. Un apartamento alquilado a 30.000 pesos por mes son 5.400.000 pesos, casi el mínimo no imponible entero. Lo demás es más previsible: los inmuebles urbanos van por el valor base que emite la Dirección Nacional de Catastro según el Decreto 334/025, los rurales por el valor real de 2012 reajustado por el índice de la producción agropecuaria del INE (para 2025, el valor fiscal de 2024 por 1,052894, sin pasar el valor real que fija Catastro), y los créditos a tu favor documentados con vales, pagarés, conformes o letras de cambio están gravados plenamente. El pasivo se deduce, con una regla que conviene conocer: cuando hay activos en el exterior, exentos, excluidos o no computables, sólo se computa como pasivo lo que las deudas deducibles exceden el valor de esos activos, porque primero los absorben ellos. Y hay una buena noticia que la DGI contesta expresamente: el saldo acumulado en tu cuenta de la AFAP no se computa.',
+        body: 'No cuenta lo que pagaste por las cosas: cada bien tiene su regla de avalúo en el instructivo de la DGI. Las del auto y del inmueble que tenés alquilado a otro pueden hacerte cruzar el mínimo no imponible, para un lado o para el otro, sin que tu plata haya cambiado.',
+        blocks: [
+          { type: 'text', text: 'Las dos reglas que más sorprenden:' },
+          {
+            type: 'list',
+            items: [
+              '**Vehículos automotores:** la Patente de Rodados que debió pagarse en el año, por el factor 25. No importa dónde estén empadronados ni se consideran bonificaciones o sanciones de mora.',
+              '**Ejemplo del auto:** una patente de 12.000 pesos son 300.000 pesos de patrimonio fiscal. No se usa el precio de venta ni el aforo del SUCIVE.',
+              '**Inmueble tuyo arrendado a otro:** si lo estaba al 31 de diciembre, vale 15 veces el arrendamiento anual (los doce meses, se haya cobrado o no), sin superar el valor real del padrón.',
+              '**Ejemplo del alquiler:** un apartamento tuyo que le alquilás a otro a 30.000 pesos por mes son 5.400.000 pesos, casi el mínimo no imponible entero.',
+            ],
+          },
+          { type: 'text', text: 'Lo demás es más previsible:' },
+          {
+            type: 'list',
+            items: [
+              '**Inmuebles urbanos:** el valor base que emite la Dirección Nacional de Catastro según el Decreto 334/025.',
+              '**Inmuebles rurales:** el valor real de 2012 reajustado por el índice de la producción agropecuaria del INE.',
+              '**Rurales en 2025:** el valor fiscal de 2024 por 1,052894, sin pasar el valor real que fija Catastro.',
+              '**Créditos a tu favor:** si están documentados con vales, pagarés, conformes o letras de cambio, están gravados plenamente.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El saldo acumulado en tu cuenta de la AFAP no se computa. La DGI lo contesta expresamente.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Las deudas no siempre restan enteras',
+            text: 'El pasivo se deduce. Pero si hay activos en el exterior, exentos, excluidos o no computables, sólo se computa lo que las deudas deducibles exceden el valor de esos activos.',
+          },
+        ],
         table: {
           headers: ['Bien', 'Cómo se valúa', 'Ejemplo'],
           rows: [
@@ -90,15 +144,79 @@ export const patrimonioGuides: readonly Guide[] = [
       },
       {
         heading: 'La casa en la que vivís se descuenta a la mitad, pero con tope',
-        body: 'Al valor real del inmueble destinado a casa-habitación se le deduce el 50 por ciento, con un máximo igual al mínimo no imponible que corresponda. El tope es lo que casi nadie tiene presente y es lo que decide: la deducción crece hasta que el valor real llega al doble del mínimo —13.306.000 pesos para una persona física en el ejercicio 2025— y a partir de ahí deja de crecer, así que una casa de 20.000.000 se descuenta lo mismo que una de 13.306.000. El beneficio se aplica a un solo inmueble y tiene que ser la vivienda que ocupás como residencia habitual. Si la casa está construida sobre dos padrones, la DGI contesta que se toma el 50 por ciento de la suma de los valores reales de los dos. Y las sucesiones indivisas no tienen casa-habitación, así que no pueden aplicar la deducción ni, por el mismo motivo, el ficto por ajuar.',
+        body: 'Se deduce el 50 por ciento del valor real de tu casa-habitación, con un máximo igual al mínimo no imponible que te corresponda.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'La deducción crece hasta que el valor real llega al doble del mínimo: 13.306.000 pesos para una persona física en el ejercicio 2025. Ahí deja de crecer: una casa de 20.000.000 descuenta lo mismo que una de 13.306.000.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Un solo inmueble:** tiene que ser la vivienda que ocupás como residencia habitual.',
+              '**Casa sobre dos padrones:** según la DGI, se toma el 50 por ciento de la suma de los valores reales de los dos.',
+              '**Sucesiones indivisas:** no tienen casa-habitación, así que no pueden aplicar la deducción ni, por el mismo motivo, el ficto por ajuar.',
+            ],
+          },
+        ],
       },
       {
         heading: 'El ajuar: el ficto que suma en vez de restar',
-        body: 'Los muebles de tu casa no se declaran pieza por pieza: se agrega al activo un valor ficto que representa el ajuar y los muebles de la casa-habitación, y según la DGI incluye además las obras de arte, las colecciones, los documentos, los repositorios y los libros. Se calcula sobre los bienes gravados y exentos computables a ese solo efecto, deducido el pasivo admitido, y el porcentaje tiene dos tramos: 10 por ciento hasta el doble del mínimo no imponible del declarante y 20 por ciento sobre el monto que lo exceda. Es la vuelta de tuerca que a mucha gente le hace cruzar el umbral, porque no depende de lo que tenga adentro de su casa sino de un porcentaje de todo lo demás. Hay dos excepciones frecuentes, las dos por la misma razón —no hay casa-habitación—: las sucesiones indivisas y las personas domiciliadas en el exterior que tienen un inmueble en Uruguay donde no residen o residen esporádicamente. En esos casos corresponde hacer avaluar los muebles por persona idónea, aunque la DGI admite que el declarante use igual el método de los porcentajes fictos.',
+        body: 'Los muebles de tu casa no se declaran uno por uno: se suma al activo un valor ficto, que es un porcentaje de tus otros bienes. Por eso puede hacerte cruzar el umbral, sin importar qué tengas adentro.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Porcentaje del ficto por ajuar',
+            headers: [{ title: 'Tramo' }, { title: 'Ficto' }],
+            rows: [
+              ['Hasta el doble del mínimo no imponible del declarante', '10 por ciento'],
+              ['Sobre el monto que lo exceda', '20 por ciento'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Base de cálculo:** los bienes gravados y los exentos, computables a ese solo efecto, menos el pasivo admitido.',
+              '**Qué incluye:** el ajuar y los muebles de la casa-habitación. Según la DGI, también obras de arte, colecciones, documentos, repositorios y libros.',
+            ],
+          },
+          { type: 'text', text: 'Hay dos excepciones frecuentes, porque no hay casa-habitación:' },
+          {
+            type: 'list',
+            items: [
+              '**Sucesiones indivisas.**',
+              '**Domiciliados en el exterior:** personas con un inmueble en Uruguay donde no residen o residen esporádicamente.',
+              '**Qué hacer en esos dos casos:** corresponde que una persona idónea avalúe los muebles, aunque la DGI admite usar igual los porcentajes fictos.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Acá no vas a encontrar la tasa, y vale la pena explicar por qué',
-        body: 'El artículo 53 del Título 14 del Texto Ordenado 2023 trae una escala progresiva en múltiplos del mínimo no imponible que va del 0,70 por ciento en el primer tramo al 2,75 por ciento sobre el excedente de catorce veces el mínimo. Pero el mismo artículo ordena reducir esas tasas: un 0,25 por ciento anual desde 2008 para los dos últimos tramos, un 0,20 por ciento anual desde 2011 para los tramos 2 a 7 y un 0,10 por ciento anual desde 2016 para todos, sin que la reducción pueda determinar una tasa inferior al 0,10 por ciento. O sea que la escala que está escrita en la ley no es la que se aplica hoy, y ninguna publicación oficial de la DGI imprime el resultado: no está en el instructivo del ejercicio 2025, que sí trae el mínimo no imponible, las cotizaciones al 31 de diciembre y hasta el coeficiente de reajuste de los inmuebles rurales. Podríamos aplicar la reducción año por año y publicar un número, pero sería una cuenta nuestra presentada como dato oficial, y es exactamente lo que no hacemos. Para estimar el importe está el simulador que publica la DGI, que es quien tiene la tasa; la escala de la ley sirve para entender la forma del impuesto, que es progresiva y por tramos del propio mínimo, no una alícuota única sobre todo el patrimonio.',
+        body: 'Ninguna publicación oficial de la DGI imprime la tasa que se aplica hoy, y la escala escrita en la ley ya no es esa. Para estimar el importe, usá el simulador que publica la DGI.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El artículo 53 del Título 14 del Texto Ordenado 2023 trae una escala progresiva en múltiplos del mínimo no imponible: del 0,70 por ciento en el primer tramo al 2,75 por ciento sobre el excedente de catorce veces el mínimo. El mismo artículo ordena reducir esas tasas:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Los dos últimos tramos:** bajan un 0,25 por ciento anual desde 2008.',
+              '**Tramos 2 a 7:** bajan un 0,20 por ciento anual desde 2011.',
+              '**Todos los tramos:** bajan un 0,10 por ciento anual desde 2016.',
+              '**Piso:** la reducción no puede determinar una tasa inferior al 0,10 por ciento.',
+              '**Instructivo del ejercicio 2025:** no trae la tasa. Sí el mínimo no imponible, las cotizaciones al 31 de diciembre y el coeficiente de reajuste de los inmuebles rurales.',
+              '**Para qué sirve la escala de la ley:** muestra que el impuesto es progresivo, por tramos del propio mínimo, y no una alícuota única sobre todo el patrimonio.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Por qué no publicamos un número',
+            text: 'Podríamos aplicar la reducción año por año, pero sería una cuenta nuestra presentada como dato oficial, y eso no lo hacemos.',
+          },
+        ],
         table: {
           headers: [
             'Tramo (veces el mínimo no imponible)',
@@ -117,7 +235,25 @@ export const patrimonioGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuándo se declara y cuándo se paga',
-        body: 'El impuesto se anticipa sobre el año en curso y se declara el anterior, así que en el mismo año conviven los pagos a cuenta de un ejercicio y la declaración jurada del otro. Para el ejercicio 2025, la DGI publicó el 14 de mayo de 2026 para el pago del saldo y el 15 de mayo de 2026 para la presentación de la declaración jurada. Los pagos a cuenta del ejercicio 2026 vencieron el 22 de setiembre y el 21 de octubre, y el tercero vence el 22 de diciembre de 2026, el mismo día que la opción de pagar un único anticipo equivalente al 80 por ciento del impuesto del ejercicio anterior, prevista en el artículo 6 del Decreto 30/015. Los anticipos se pueden reducir hasta el impuesto estimado, pero para eso hay que presentar una declaración jurada provisoria dentro del plazo del anticipo: sin ella, lo que no se pagó se considera pagado fuera de fecha. La declaración se hace con el formulario 2104 a través de la aplicación Sigma de la DGI y no se puede confeccionar a mano; el boleto de pago lleva el código 321 para personas físicas y el 331 para la sobretasa, que sólo alcanza a los propietarios de inmuebles rurales explotados por terceros.',
+        body: 'Para el ejercicio 2025, la DGI publicó el 14 de mayo de 2026 para pagar el saldo y el 15 de mayo de 2026 para presentar la declaración jurada. El impuesto del año en curso se va anticipando con pagos a cuenta.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Pagos a cuenta del ejercicio 2026:** los dos primeros vencieron el 22 de setiembre y el 21 de octubre. El tercero vence el 22 de diciembre de 2026.',
+              '**Anticipo único:** podés optar por pagar el 80 por ciento del impuesto del ejercicio anterior, también hasta el 22 de diciembre de 2026 (artículo 6 del Decreto 30/015).',
+              '**Cómo se declara:** con el formulario 2104, en la aplicación Sigma de la DGI. No se puede confeccionar a mano.',
+              '**Boleto de pago:** código 321 para personas físicas y 331 para la sobretasa.',
+              '**Sobretasa:** sólo alcanza a los propietarios de inmuebles rurales explotados por terceros.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si vas a reducir un anticipo',
+            text: 'Podés bajarlo hasta el impuesto estimado, pero presentando una declaración jurada provisoria dentro del plazo del anticipo. Sin ella, lo que no pagaste se considera pagado fuera de fecha.',
+          },
+        ],
         table: {
           headers: ['Vencimiento', 'Día'],
           rows: [

@@ -25,6 +25,7 @@ import {
   UBPS_SOURCES,
   UBPS_VERIFIED_AT,
 } from '../../utils/usuarioBps'
+import { guideSectionText } from './helpers/guideText'
 
 const SLUG = 'usuario-personal-bps-uruguay'
 const guide = usuarioBpsGuide
@@ -34,7 +35,11 @@ const visibleText = () =>
   [
     guide.title,
     guide.description,
-    ...guide.sections.flatMap(s => [s.heading, s.body, ...(s.table?.rows.flat() ?? [])]),
+    ...guide.sections.flatMap(s => [
+      s.heading,
+      guideSectionText(s),
+      ...(s.table?.rows.flat() ?? []),
+    ]),
     ...(guide.steps ?? []).flatMap(s => [s.name, s.text]),
     ...(guide.faqs ?? []).flatMap(f => [f.q, f.a]),
   ].join('\n')
@@ -185,7 +190,7 @@ describe('el contenido que la guía publica', () => {
     expect(texto).toMatch(/cuesta/i)
     expect(texto).toMatch(/bloquean/i)
     const ultima = guide.sections.at(-1)
-    for (const gap of UBPS_GAPS) expect(ultima?.body).toContain(gap)
+    for (const gap of UBPS_GAPS) expect(guideSectionText(ultima!)).toContain(gap)
   })
 
   it('las listas que la prosa enumera no están vacías', () => {
@@ -220,7 +225,7 @@ describe('la guía que compone este catálogo', () => {
   })
 
   it('usa el catálogo en vez de repetir sus cifras', () => {
-    const cuerpo = guide.sections.map(s => s.body).join(' ')
+    const cuerpo = guide.sections.map(s => guideSectionText(s)).join(' ')
     expect(cuerpo).toContain(`${UBPS_ACTIVATION_LINK_DAYS} días`)
     expect(cuerpo).toContain(`${UBPS_RESET_LINK_HOURS} horas`)
     expect(cuerpo).toContain(`${UBPS_PASSWORD_MIN_CHARS} caracteres`)

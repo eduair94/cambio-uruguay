@@ -195,7 +195,23 @@ function quienCobra(state: AumSal2027): GuideSection {
   }
   return {
     heading: `¿Quién cobra aumento en enero de ${anio}?`,
-    body: `El 1.º de enero de ${anio} sube el sueldo de casi todos los trabajadores privados que negocian en los Consejos de Salarios, porque la ronda que empezó en 2025 tiene un ajuste en esa fecha. Cuánto, depende del acta de tu grupo y de tu nivel de sueldo: la pauta del Poder Ejecutivo es ${pautaEneroTexto}, y las dos actas que leímos, la del servicio doméstico y la del Grupo 19 residual, la siguieron. Hay excepciones, como la construcción, que ajusta en abril. ${frasePublico(state)} ${fraseMinimo(state)} El aumento de enero llega con el sueldo de enero, que se cobra en los primeros días de febrero.${falta}`,
+    body: `Casi todos los trabajadores privados que negocian en los Consejos de Salarios: su sueldo sube el 1.º de enero de ${anio}. Cuánto, depende del acta de tu grupo y de tu nivel de sueldo. Los públicos y el salario mínimo van por otra vía.`,
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          '**Por qué en enero:** la ronda que empezó en 2025 tiene un ajuste en esa fecha.',
+          `**Pauta del Poder Ejecutivo:** ${pautaEneroTexto}. La siguieron las dos actas que leímos: la del servicio doméstico y la del Grupo 19 residual.`,
+          '**Excepciones:** hay, como la construcción, que ajusta en abril.',
+          `**Funcionarios públicos:** ${frasePublico(state)}`,
+          `**Salario mínimo:** ${fraseMinimo(state)}`,
+        ],
+      },
+      {
+        type: 'text',
+        text: `El aumento de enero llega con el sueldo de enero, que se cobra en los primeros días de febrero.${falta}`,
+      },
+    ],
     table: {
       headers: ['Quién', 'Qué se sabe hoy', 'Dónde se publica'],
       rows,
@@ -208,7 +224,36 @@ function sectorPrivado(): GuideSection {
   const [n1, n2] = LINEAMIENTOS_NIVELES
   return {
     heading: `¿Cuánto aumenta el sector privado en enero de ${anio}?`,
-    body: `El ${aumSalFecha(LINEAMIENTOS_FECHA)} el Poder Ejecutivo presentó los lineamientos de la 11.ª ronda de Consejos de Salarios, para ${LINEAMIENTOS_MESAS} mesas: convenios de dos años, del 1.º de julio de 2025 al 30 de junio de 2027, con un ajuste cada seis meses y un porcentaje distinto según el sueldo nominal. El del 1.º de enero de ${anio} es el último de los cuatro. La tabla es la de la presentación del MTSS, pero es una pauta: lo que vale para vos es el acta que firmó tu grupo, que trae sus franjas actualizadas por inflación. En el Grupo 19 residual, por ejemplo, el acta del ${aumSalFecha(GRUPO19_RESIDUAL.actaFecha)} aplica en enero ${aumSalFranjasActa(GRUPO19_RESIDUAL.franjas)}. Si la inflación corre más rápido que los aumentos, hay correctivos sólo para los niveles 1 y 2: uno intermedio al año, con el IPC con exclusiones y un margen de ${pct(LINEAMIENTOS_MARGEN_NIVEL_1)} para el nivel ${n1!.nivel} y de ${pct(LINEAMIENTOS_MARGEN_NIVEL_2)} para el nivel ${n2!.nivel}, y uno al final del convenio con el IPC general. La industria y el comercio están partidos en muchos subgrupos y cada uno tiene su acta, así que no hay un porcentaje único de «comercio». La construcción va aparte: el acta del Grupo 9, subgrupo 01, del ${aumSalFecha(GRUPO9_SUB01.actaFecha)}, rige del ${aumSalFechaCorta(GRUPO9_SUB01.vigenciaDesde)} al ${aumSalFechaCorta(GRUPO9_SUB01.vigenciaHasta)} con ajustes cada 1.º de abril, el primero de ${pct(GRUPO9_SUB01.abril2026Pct)}, así que en enero no sube.`,
+    body: 'Depende del acta que firmó tu grupo y de tu sueldo nominal. La tabla es la de la presentación del MTSS, pero es sólo una pauta: lo que vale para vos es el acta, con sus franjas actualizadas por inflación.',
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          `**Origen de la pauta:** el Poder Ejecutivo presentó el ${aumSalFecha(LINEAMIENTOS_FECHA)} los lineamientos de la 11.ª ronda de Consejos de Salarios, para ${LINEAMIENTOS_MESAS} mesas.`,
+          `**Lo que prevén los lineamientos:** convenios de dos años, del 1.º de julio de 2025 al 30 de junio de 2027, con un ajuste cada seis meses. El del 1.º de enero de ${anio} es el último de los cuatro.`,
+          `**Grupo 19 residual:** el acta del ${aumSalFecha(GRUPO19_RESIDUAL.actaFecha)} aplica en enero ${aumSalFranjasActa(GRUPO19_RESIDUAL.franjas)}.`,
+          '**Industria y comercio:** están partidos en muchos subgrupos, cada uno con su acta. No hay un porcentaje único de «comercio».',
+          `**Construcción:** en enero no sube. El acta del Grupo 9, subgrupo 01, del ${aumSalFecha(GRUPO9_SUB01.actaFecha)}, ajusta cada 1.º de abril, el primero de ${pct(GRUPO9_SUB01.abril2026Pct)}.`,
+          `**Vigencia del acta de la construcción:** del ${aumSalFechaCorta(GRUPO9_SUB01.vigenciaDesde)} al ${aumSalFechaCorta(GRUPO9_SUB01.vigenciaHasta)}.`,
+        ],
+      },
+      {
+        type: 'text',
+        text: 'Si la inflación corre más rápido que los aumentos, hay dos correctivos, sólo para los niveles 1 y 2:',
+      },
+      {
+        type: 'table',
+        caption: 'Correctivos por inflación',
+        headers: [{ title: 'Correctivo' }, { title: 'Cómo se mide' }],
+        rows: [
+          [
+            'Intermedio, uno al año',
+            `IPC con exclusiones y un margen: ${pct(LINEAMIENTOS_MARGEN_NIVEL_1)} para el nivel ${n1!.nivel} y ${pct(LINEAMIENTOS_MARGEN_NIVEL_2)} para el nivel ${n2!.nivel}`,
+          ],
+          ['Al final del convenio', 'IPC general'],
+        ],
+      },
+    ],
     table: {
       headers: [
         'Nivel (sueldo nominal)',
@@ -232,7 +277,29 @@ function servicioDomestico(): GuideSection {
   const julio = new Map(GRUPO21_MINIMOS_JULIO_2026.map(c => [c.slug, c]))
   return {
     heading: `¿Cuánto es el ajuste del servicio doméstico en enero de ${anio}?`,
-    body: `El Consejo de Salarios del Grupo 21 firmó el ${aumSalFecha(GRUPO21.actaFecha)} el acta que fija el ajuste de enero: los sueldos vigentes al 31 de diciembre de 2026 suben desde el 1.º de enero de ${anio} según su franja (${aumSalFranjasActa(GRUPO21.franjas)}), por 44 horas semanales. Esas franjas son las que el acta actualizó al 1.º de julio de 2026 con el IPC general del último año, que fue de ${pct(GRUPO21.ipcFranjasPct)}. Con el ajuste, los mínimos de las tres categorías quedan como en la tabla y rigen hasta el ${aumSalFecha(GRUPO21.minimosHasta)}. Para quien trabaja por hora, el acta fija el valor hora de cada categoría. Dos cosas más del mismo acuerdo, que se firmó el ${aumSalFecha(GRUPO21.acuerdoBaseFecha)}: el correctivo intermedio de julio de 2026 no se aplicó porque los ajustes le ganaron a la inflación subyacente, y al final, el 30 de junio de 2027, se compara lo otorgado con el IPC general de los dos años.`,
+    body: `Desde el 1.º de enero de ${anio}, los sueldos vigentes al 31 de diciembre de 2026 suben según su franja, por 44 horas semanales: ${aumSalFranjasActa(GRUPO21.franjas)}.`,
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          `**Quién lo fijó:** el Consejo de Salarios del Grupo 21, en el acta firmada el ${aumSalFecha(GRUPO21.actaFecha)}.`,
+          `**Franjas:** el acta las actualizó al 1.º de julio de 2026 con el IPC general del último año, que fue de ${pct(GRUPO21.ipcFranjasPct)}.`,
+          `**Mínimos:** los de las tres categorías quedan, con el ajuste, como en la tabla y rigen hasta el ${aumSalFecha(GRUPO21.minimosHasta)}.`,
+          '**Si trabajás por hora:** el acta fija el valor hora de cada categoría.',
+        ],
+      },
+      {
+        type: 'text',
+        text: `El mismo acuerdo, firmado el ${aumSalFecha(GRUPO21.acuerdoBaseFecha)}, prevé dos controles por inflación:`,
+      },
+      {
+        type: 'list',
+        items: [
+          '**Julio de 2026:** el correctivo intermedio no se aplicó, porque los ajustes le ganaron a la inflación subyacente.',
+          '**30 de junio de 2027:** al final, se compara lo otorgado con el IPC general de los dos años.',
+        ],
+      },
+    ],
     table: {
       headers: [
         'Categoría',
@@ -260,14 +327,50 @@ function funcionariosPublicos(state: AumSal2027): GuideSection {
       : `Para ${anio} el porcentaje todavía no se publicó. Va a salir por decreto del Poder Ejecutivo, como el ${PUBLICO_2026_NORMA}, que fijó el ${pct(PUBLICO_2026_PCT)} de 2026 y se firmó el ${aumSalFecha(PUBLICO_2026_PROMULGADO)}.`
   return {
     heading: `¿Cuánto aumentan los funcionarios públicos en ${anio}?`,
-    body: `El sueldo de los funcionarios de la Administración Central se ajusta cada 1.º de enero por el artículo 4 de la Ley 20.446, la de Presupuesto. Para el ajuste de ${anio} la ley manda tomar la meta de inflación que fija el Comité de Coordinación Macroeconómica para el final del período, y sumar un correctivo si el IPC con exclusiones de 2026 supera el ${pct(PUBLICO_2026_PCT)} que se dio en 2026 más un margen de ${pct(PUBLICO_MARGEN_CORRECTIVO_2027)}. ${conocido} La misma ley manda a los organismos de los artículos 220 y 221 de la Constitución a ajustar en la misma oportunidad y con los mismos criterios. Esta guía no cubre las intendencias: si trabajás en una, mirá lo que publica la tuya.`,
+    body: `En la Administración Central, el ajuste del 1.º de enero de ${anio} toma la meta de inflación y puede sumar un correctivo. ${conocido}`,
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          '**Norma:** el artículo 4 de la Ley 20.446, la de Presupuesto, ordena el ajuste cada 1.º de enero.',
+          '**Meta de inflación:** es la que fija el Comité de Coordinación Macroeconómica para el final del período.',
+          `**Correctivo:** se suma si el IPC con exclusiones de 2026 supera el ${pct(PUBLICO_2026_PCT)} que se dio en 2026 más un margen de ${pct(PUBLICO_MARGEN_CORRECTIVO_2027)}.`,
+          '**Organismos de los artículos 220 y 221 de la Constitución:** la misma ley les manda ajustar en la misma oportunidad y con los mismos criterios.',
+        ],
+      },
+      {
+        type: 'note',
+        tone: 'info',
+        title: 'Intendencias',
+        text: 'Esta guía no las cubre. Si trabajás en una, mirá lo que publica la tuya.',
+      },
+    ],
   }
 }
 
 function salarioMinimo(state: AumSal2027): GuideSection {
   return {
     heading: `¿Cuánto aumenta el salario mínimo en enero de ${anio}?`,
-    body: `${fraseMinimo(state)} En 2026 el ${smn.decreto} lo subió en dos tramos: ${pct(SMN_2026_ENERO_PCT)} desde el 1.º de enero, a ${uyu(smn.enero)}, y ${pct(SMN_2026_JULIO_PCT)} más desde el 1.º de julio, a ${uyu(smn.julio)}, un ${pct(smn.aumentoAnualPct)} en el año. Ese decreto no dice nada de ${anio}.${state.smnEnero === null ? ` Hasta que salga el nuevo, el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.` : ` Hasta el 31 de diciembre el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.`} El salario mínimo nacional es el piso para todos; los Consejos de Salarios fijan además un mínimo por categoría en cada grupo, y el que te toca es el más alto de los dos.`,
+    body: `${fraseMinimo(state)}${state.smnEnero === null ? ` Hasta que salga el nuevo, el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.` : ` Hasta el 31 de diciembre el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.`}`,
+    blocks: [
+      {
+        type: 'text',
+        text: `En 2026 el ${smn.decreto} lo subió en dos tramos, un ${pct(smn.aumentoAnualPct)} en el año. Ese decreto no dice nada de ${anio}.`,
+      },
+      {
+        type: 'table',
+        caption: 'Los dos tramos del aumento de 2026',
+        headers: [{ title: 'Desde' }, { title: 'Aumento' }, { title: 'Salario mínimo' }],
+        rows: [
+          ['1.º de enero de 2026', `${pct(SMN_2026_ENERO_PCT)}`, `${uyu(smn.enero)}`],
+          ['1.º de julio de 2026', `${pct(SMN_2026_JULIO_PCT)} más`, `${uyu(smn.julio)}`],
+        ],
+      },
+      {
+        type: 'text',
+        text: 'El salario mínimo nacional es el piso para todos. Los Consejos de Salarios fijan además un mínimo por categoría en cada grupo: te toca el más alto de los dos.',
+      },
+    ],
     links: [{ label: 'Salario mínimo: cuánto es', to: '/guias/salario-minimo-uruguay-cuanto-es' }],
   }
 }
@@ -277,7 +380,32 @@ function comoEncontrarlo(): GuideSection {
   const nivel1 = LINEAMIENTOS_NIVELES[0]!
   return {
     heading: '¿Cómo sé cuánto me toca a mí?',
-    body: `Hacen falta tres datos: tu grupo y subgrupo, el acta que lo rige y tu sueldo nominal, el de antes de descuentos. El grupo lo define la actividad de la empresa, no tu tarea: preguntale a tu empleador o usá la consulta gratuita del Ministerio de Trabajo, que responde por web cuál es el acuerdo de tu sector. Con el grupo, entrá a la página de Consejos de Salarios del MTSS: cada subgrupo tiene la suya, con las actas fechadas. Buscá la de la «Undécima ronda» o la que diga «ajuste julio 2026 y enero ${anio}». Ahí ubicá tu nivel con las franjas del acta y aplicá el porcentaje de enero sobre tu sueldo nominal de diciembre. Por ejemplo, con la pauta del nivel 1, un sueldo nominal de ${uyu(ejemplo)} sube ${pct(nivel1.enero2027Pct)} y pasa a ${uyu(Math.round(ejemplo * (1 + nivel1.enero2027Pct / 100)))}. Lo que cobrás en la mano sube algo menos en pesos, porque los aportes y el IRPF se calculan sobre el nominal.`,
+    body: 'Con tres datos: tu grupo y subgrupo, el acta que lo rige y tu sueldo nominal, el de antes de descuentos. Sobre el nominal de diciembre aplicás el porcentaje de enero que da el acta para tu nivel.',
+    blocks: [
+      {
+        type: 'steps',
+        headings: false,
+        steps: [
+          {
+            title: 'Averiguá tu grupo',
+            text: 'Lo define la actividad de la empresa, no tu tarea. Preguntale a tu empleador o usá la consulta gratuita del Ministerio de Trabajo, que responde por web cuál es el acuerdo de tu sector.',
+          },
+          {
+            title: 'Buscá el acta',
+            text: `En la página de Consejos de Salarios del MTSS, cada subgrupo tiene la suya, con las actas fechadas. Buscá la de la «Undécima ronda» o la que diga «ajuste julio 2026 y enero ${anio}».`,
+          },
+          { title: 'Ubicá tu nivel', text: 'Usá las franjas del acta.' },
+          {
+            title: 'Hacé la cuenta',
+            text: `Por ejemplo, con la pauta del nivel 1, un nominal de ${uyu(ejemplo)} sube ${pct(nivel1.enero2027Pct)} y pasa a ${uyu(Math.round(ejemplo * (1 + nivel1.enero2027Pct / 100)))}.`,
+          },
+        ],
+      },
+      {
+        type: 'text',
+        text: 'Lo que cobrás en la mano sube algo menos en pesos, porque los aportes y el IRPF se calculan sobre el nominal.',
+      },
+    ],
     links: [
       { label: 'Cuánto me tienen que pagar', to: '/cuanto-me-tienen-que-pagar-uruguay' },
       { label: 'Calculadora de sueldo líquido', to: '/herramientas/calculadora-sueldo-liquido' },
@@ -288,7 +416,22 @@ function comoEncontrarlo(): GuideSection {
 function cuandoSeCobra(): GuideSection {
   return {
     heading: '¿Cuándo lo cobro y qué hago si no aparece?',
-    body: `El aumento rige desde el 1.º de enero, así que llega con el sueldo de enero. Si cobrás por mes, la Ley 10.449 dice que se paga dentro de los cinco primeros días hábiles de febrero y nunca después del día 10. Si tu grupo firma el acta tarde, el aumento no se pierde: corre desde la fecha que fije el acta y la diferencia se paga como retroactivo, que la empresa declara al BPS con rectificativas de los meses ya presentados. Si el acta ya está publicada y tu recibo de febrero no muestra el aumento, pedíselo a la empresa por escrito, con el acta y tu nivel a la vista. Si no lo corrigen, es un sueldo mal pagado y se reclama como cualquier deuda salarial.`,
+    body: 'Rige desde el 1.º de enero y llega con el sueldo de enero. Si el acta ya está publicada y tu recibo de febrero no muestra el aumento, pedíselo a la empresa por escrito, con el acta y tu nivel a la vista.',
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          '**Si cobrás por mes:** la Ley 10.449 dice que se paga dentro de los cinco primeros días hábiles de febrero y nunca después del día 10.',
+          '**Si no lo corrigen:** es un sueldo mal pagado y se reclama como cualquier deuda salarial.',
+        ],
+      },
+      {
+        type: 'note',
+        tone: 'warning',
+        title: 'Si el acta se firma tarde',
+        text: 'El aumento no se pierde: corre desde la fecha que fije el acta. La diferencia se paga como retroactivo, que la empresa declara al BPS con rectificativas de los meses ya presentados.',
+      },
+    ],
     links: [
       { label: 'Me deben el sueldo: cómo reclamar', to: '/guias/me-deben-el-sueldo-uruguay' },
       { label: 'Entender tu recibo de sueldo', to: '/guias/entender-tu-recibo-de-sueldo-uruguay' },
@@ -303,7 +446,17 @@ function inflacionYJubilaciones(state: AumSal2027): GuideSection {
       : `La inflación de 2026 todavía no se publicó: sale con el IPC de diciembre, que el INE publica en los primeros días del mes siguiente. Como referencia y no como promesa, a noviembre el IPC acumulaba ${pct(IPC_REFERENCIA.acumuladoPct)} en el año y ${pct(IPC_REFERENCIA.doceMesesPct)} en doce meses (INE, ${aumSalFechaCorta(IPC_REFERENCIA.publicadoEl)}).`
   return {
     heading: '¿Le gana a la inflación? ¿Y por qué las jubilaciones suben otro número?',
-    body: `${inflacion} El ajuste de enero de los privados es nominal y no se recalcula con ese dato: lo que protege contra la inflación son los correctivos, y el final de esta ronda se calcula al cierre del convenio, en junio de 2027, comparando los aumentos de los dos años con el IPC general, sólo para los niveles 1 y 2. Las jubilaciones del BPS van por otro camino: no siguen la pauta de los Consejos de Salarios sino el Índice Medio de Salarios Nominales del año anterior, que el INE publica a fin de enero. Por eso en 2026 subieron ${pct(AUMSAL_PASIVIDADES_2026_PCT)}, un número que no coincide con ningún ajuste de enero de los sueldos.`,
+    body: `${inflacion} Las jubilaciones del BPS suben otro número porque no siguen la pauta de los Consejos de Salarios, sino un índice de salarios.`,
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          '**Ajuste de enero de los privados:** es nominal y no se recalcula con el dato de inflación. Contra la inflación protegen los correctivos.',
+          '**Correctivo final de esta ronda, sólo para los niveles 1 y 2:** se calcula al cierre del convenio, en junio de 2027. Compara los aumentos de los dos años con el IPC general.',
+          `**Jubilaciones:** siguen el Índice Medio de Salarios Nominales del año anterior, que el INE publica a fin de enero. Por eso en 2026 subieron ${pct(AUMSAL_PASIVIDADES_2026_PCT)}, distinto de todo ajuste de enero de los sueldos.`,
+        ],
+      },
+    ],
     links: [{ label: 'Salario real en Uruguay', to: '/salario-real-uruguay' }],
   }
 }

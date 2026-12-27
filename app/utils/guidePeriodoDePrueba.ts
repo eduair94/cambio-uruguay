@@ -22,7 +22,21 @@ export const periodoDePruebaGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: la ley no fija un período de prueba general',
-      body: `En la actividad privada, la indemnización por despido del trabajador mensual no exige antigüedad: el Ministerio de Trabajo (MTSS) lo escribe así, «no se exige antigüedad», y la ley paga un mes de sueldo por cada año o fracción trabajada. Ninguna ley general dice que los primeros 30, 60 o 90 días sean de prueba. Los plazos que sí están escritos en una ley son pocos y para casos concretos: el jornalero tiene que haber llegado a un mínimo de jornales, el servicio doméstico cobra despido recién a los ${DIAS_DOMESTICO} días corridos, y los contratos de promoción de empleo tienen una prueba de ${escala}. Esta tabla junta lo que rige hoy.`,
+      body: `En la actividad privada, ninguna ley general fija una prueba: el mensual cobra despido sin antigüedad mínima. El jornalero necesita un mínimo de jornales; el servicio doméstico, ${DIAS_DOMESTICO} días corridos; los contratos de promoción de empleo tienen prueba de ${escala}.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Primeros 30, 60 o 90 días:** ninguna ley general dice que sean de prueba.',
+            '**Indemnización por despido** del trabajador mensual de la actividad privada: el Ministerio de Trabajo (MTSS) lo escribe así: «no se exige antigüedad».',
+            '**Cuánto paga la ley por despido** al mensual: un mes de sueldo por cada año o fracción trabajada.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Los plazos que sí están escritos en una ley son pocos y para casos concretos. La tabla junta lo que rige hoy.',
+        },
+      ],
       table: {
         headers: ['Quién', 'Qué dice la norma', 'Norma'],
         rows: CASOS_PRUEBA.map(c => [c.quien, c.regla, c.norma]),
@@ -36,12 +50,45 @@ export const periodoDePruebaGuide: Guide = {
     },
     {
       heading: 'Si te dicen que estás «a prueba», preguntá dónde está escrito',
-      body: 'Como la ley de despido no la prevé para el mensual, una prueba tiene que salir de algo que se pueda leer: tu contrato escrito o el convenio colectivo de tu grupo en los Consejos de Salarios. Pedí que te muestren la cláusula y guardá una copia, con la fecha en que empezaste a trabajar. Si nada lo dice, lo que tenés para mostrar es la regla del MTSS de arriba. Y fijate que tu ingreso esté registrado en el BPS desde el primer día: un período «a prueba» sin registrar no es una prueba, es trabajo en negro, y esos meses no generan historia laboral por sí solos.',
+      body: 'Si sos mensual, la prueba tiene que salir de algo que se pueda leer: tu contrato escrito o el convenio colectivo de tu grupo en los Consejos de Salarios. La ley de despido no la prevé.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Pedí la cláusula:** que te la muestren, y guardá una copia con la fecha en que empezaste a trabajar.',
+            '**Si nada lo dice:** lo que tenés para mostrar es la regla del MTSS de arriba.',
+            '**Revisá tu registro:** tu ingreso tiene que estar en el BPS desde el primer día.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Sin registro no es prueba',
+          text: 'Un período «a prueba» sin registrar es trabajo en negro, y esos meses no generan historia laboral por sí solos.',
+        },
+      ],
       links: [{ label: 'Trabajo en negro', to: '/guias/trabajo-en-negro-uruguay' }],
     },
     {
       heading: `Los contratos de promoción: ${PRUEBA_PROMOCION_HASTA_9_MESES} o ${PRUEBA_PROMOCION_12_MESES} días, y ya no ${PRUEBA_PROMOCION_DEROGADA}`,
-      body: `Es el único régimen con un período de prueba escrito en la ley. La Ley 20.506, promulgada el 26 de junio de 2026, promueve la contratación de jóvenes de 15 a 29 años, mayores de 45, mujeres jefas de hogares monoparentales, personas afrodescendientes, trans, en situación de discapacidad y otros grupos. Sus contratos duran entre 6 y 12 meses, los autoriza el MTSS, y la prueba es de ${escala}. Si la empresa prescinde de la persona después de la prueba pero antes de que termine el plazo, corresponde la indemnización por despido tarifada. Esa ley derogó el régimen anterior, el de la Ley 19.973 de 2021, que permitía una prueba de hasta ${PRUEBA_PROMOCION_DEROGADA} días en los contratos de un año o más: si leíste «90 días» en otro lado, probablemente venga de ahí.`,
+      body: `Los contratos de promoción de empleo son el único régimen con un período de prueba escrito en la ley: ${escala}. Lo fija la Ley 20.506, promulgada el 26 de junio de 2026.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**A quiénes promueve:** jóvenes de 15 a 29 años, mayores de 45, mujeres jefas de hogares monoparentales, personas afrodescendientes, trans, en situación de discapacidad y otros grupos.',
+            '**Duración del contrato:** entre 6 y 12 meses.',
+            '**Autorización:** la da el MTSS.',
+            '**Despido tarifado:** corresponde esa indemnización si la empresa prescinde de la persona después de la prueba pero antes de que termine el plazo.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'Si leíste «90 días»',
+          text: `Probablemente venga del régimen anterior, el de la Ley 19.973 de 2021, ya derogado por la Ley 20.506. Permitía una prueba de hasta ${PRUEBA_PROMOCION_DEROGADA} días en los contratos de un año o más.`,
+        },
+      ],
     },
     {
       heading: 'Lo que te pagan aunque estés a prueba',
@@ -59,7 +106,17 @@ export const periodoDePruebaGuide: Guide = {
     },
     {
       heading: 'Cómo reclamar',
-      body: `Si te despidieron y creés que te corresponde indemnización, pedí la audiencia de conciliación en el MTSS. Las acciones laborales prescriben a los ${PRESCRIPCION_ACCION_ANIOS === 1 ? 'un año' : `${PRESCRIPCION_ACCION_ANIOS} años`} del día siguiente al cese, y pedir la audiencia interrumpe ese plazo (Ley 18.091). Llevá el contrato si lo hay, los recibos y la constancia de tu historia laboral del BPS. Si el trabajo fue corto, mirá también si llegás al seguro de paro antes de dar por perdido el ingreso.`,
+      body: `Si te despidieron y creés que te corresponde indemnización, pedí la audiencia de conciliación en el MTSS. Las acciones prescriben a los ${PRESCRIPCION_ACCION_ANIOS === 1 ? 'un año' : `${PRESCRIPCION_ACCION_ANIOS} años`} del día siguiente al cese; pedirla interrumpe el plazo.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Qué ley lo dice:** la Ley 18.091, sobre el plazo de las acciones laborales.',
+            '**Llevá:** el contrato si lo hay, los recibos y la constancia de tu historia laboral del BPS.',
+            '**Si el trabajo fue corto:** mirá también si llegás al seguro de paro antes de dar por perdido el ingreso.',
+          ],
+        },
+      ],
       links: [
         { label: 'Seguro de paro', to: '/seguro-de-paro-uruguay' },
         { label: 'Abogado gratis', to: '/guias/abogado-gratis-uruguay' },

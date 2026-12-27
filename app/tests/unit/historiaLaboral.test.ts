@@ -15,6 +15,7 @@ import {
   HILA_VIAS,
   type HilaVia,
 } from '../../utils/historiaLaboral'
+import { guideSectionText } from './helpers/guideText'
 
 const SLUG = 'historia-laboral-bps-uruguay'
 
@@ -113,7 +114,7 @@ describe('el contenido que la guía publica', () => {
   it('no publica ningún importe: el BPS no publica el costo de estos trámites', () => {
     const texto = [
       ...HILA_FAQ.flatMap(f => [f.question, f.answer]),
-      ...HILA_CHECKS.flatMap(c => [c.title, c.body]),
+      ...HILA_CHECKS.flatMap(c => [c.title, guideSectionText(c)]),
       ...Object.values(HILA_VIAS).flatMap(v => [v.que, v.porque]),
     ].join(' ')
     // Ni pesos ni dólares ni unidades indexadas: la única cifra que esta guía puede afirmar es una
@@ -125,7 +126,7 @@ describe('el contenido que la guía publica', () => {
     expect(HILA_CHECKS.length).toBeGreaterThanOrEqual(3)
     for (const check of HILA_CHECKS) {
       expect(check.title.trim().length).toBeGreaterThan(0)
-      expect(check.body.trim().length).toBeGreaterThan(20)
+      expect(guideSectionText(check).trim().length).toBeGreaterThan(20)
     }
   })
 })
@@ -135,7 +136,7 @@ describe('la guía que compone este catálogo', () => {
 
   it('existe y usa el catálogo en vez de repetir sus cifras', () => {
     expect(guide).toBeDefined()
-    const cuerpo = (guide?.sections ?? []).map(s => s.body).join(' ')
+    const cuerpo = (guide?.sections ?? []).map(s => guideSectionText(s)).join(' ')
     // Las dos fechas que sostienen la guía tienen que aparecer formateadas desde las constantes.
     expect(cuerpo).toContain('31 de diciembre de 2027')
     expect(cuerpo).toContain('1.º de abril de 1996')

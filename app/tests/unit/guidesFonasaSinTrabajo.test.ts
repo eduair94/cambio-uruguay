@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { getGuide } from '../../utils/guides'
 import { hubOfGuide } from '../../utils/guideHubs'
 import { trabajoBpsGuides } from '../../utils/guidesTrabajoBps'
+import { guideSectionText } from './helpers/guideText'
 
 // Reescritura del 2026-09-22 sobre el slug publicado el 2026-09-13 (misma URL, misma pregunta:
 // «me quedé sin trabajo, ¿hasta cuándo me cubre FONASA?»). Lo que la versión vieja no traía y este
@@ -17,7 +18,7 @@ describe('guía me-quede-sin-trabajo-mutualista-fonasa-uruguay (reescritura 2026
     [
       g.title,
       g.description,
-      ...g.sections.map(s => `${s.heading} ${s.body}`),
+      ...g.sections.map(s => `${s.heading} ${guideSectionText(s)}`),
       ...(g.faqs ?? []).map(f => `${f.q} ${f.a}`),
     ].join(' ')
 

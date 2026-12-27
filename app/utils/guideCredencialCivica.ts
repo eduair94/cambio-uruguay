@@ -21,7 +21,20 @@ export const credencialCivicaGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: gratis la primera vez, $ 200 después',
-      body: `La Corte Electoral no cobra la credencial cívica por primera vez. La renovación, que es el trámite para reponerla si la perdiste, te la robaron o se rompió, cuesta $ ${CREDENCIAL_COST.renovacion}, y el traslado por cambio de domicilio, otros $ ${CREDENCIAL_COST.traslado}; los dos se pagan en efectivo en la oficina, al hacer el trámite. Ninguno de los tres se agenda: se atiende por orden de llegada. Lo que se suele llamar «duplicado» es la renovación: la Corte Electoral no tiene otro trámite para reponerla.`,
+      body: `La Corte Electoral no cobra la credencial cívica por primera vez. La renovación, que es el trámite para reponerla si la perdiste, te la robaron o se rompió, cuesta $ ${CREDENCIAL_COST.renovacion}, y el traslado por cambio de domicilio, otros $ ${CREDENCIAL_COST.traslado}.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Cómo se pagan** la renovación y el traslado: en efectivo en la oficina, al hacer el trámite.',
+            '**Sin agenda:** los tres trámites se atienden por orden de llegada.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Lo que se suele llamar «duplicado» es la renovación: la Corte Electoral no tiene otro trámite para reponerla.',
+        },
+      ],
       table: {
         headers: ['Trámite', 'Cuánto sale', 'Cuándo', 'Dónde', 'Qué llevar'],
         rows: CREDENCIAL_TRAMITES.map(t => [t.name, costo(t.cost), t.when, t.where, t.docs]),
@@ -29,7 +42,18 @@ export const credencialCivicaGuide: Guide = {
     },
     {
       heading: 'Por primera vez: quién tiene que sacarla y hasta cuándo',
-      body: `Es obligatoria para quien nació en Uruguay y cumple 18 años al ${CREDENCIAL_PERIOD.mayoriaDeEdadAl} inclusive, y no hace falta tenerlos cumplidos el día del trámite. El período de inscripción de este ciclo se cierra en ${CREDENCIAL_PERIOD.cierre}. Llevás la cédula u otro documento con foto, con los mismos nombres y apellidos que tu partida de nacimiento, y la partida, que para este trámite es gratis. Si estás inscripto en el Registro Civil de Montevideo y hacés el trámite en Montevideo, no la tenés que llevar: la imprimen ahí. Si sos ciudadano legal, sumás la carta de ciudadanía, que tiene que tener más de tres años.`,
+      body: `Es obligatoria si naciste en Uruguay y cumplís 18 años al ${CREDENCIAL_PERIOD.mayoriaDeEdadAl} inclusive. La inscripción de este ciclo se cierra en ${CREDENCIAL_PERIOD.cierre}.`,
+      blocks: [
+        { type: 'text', text: 'No hace falta tener los 18 cumplidos el día del trámite. Llevás:' },
+        {
+          type: 'list',
+          items: [
+            '**Cédula u otro documento con foto**, con los mismos nombres y apellidos que tu partida de nacimiento.',
+            '**Partida de nacimiento:** para este trámite es gratis. No la llevás si estás inscripto en el Registro Civil de Montevideo y hacés el trámite en Montevideo: la imprimen ahí.',
+            '**Si sos ciudadano legal:** sumás la carta de ciudadanía, que tiene que tener más de tres años.',
+          ],
+        },
+      ],
       links: [{ label: 'Ciudadanía legal uruguaya', to: '/guias/ciudadania-legal-uruguaya' }],
     },
     {

@@ -62,7 +62,26 @@ export const billetesGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'La norma mira el pedazo que queda, no el que falta',
-        body: 'El Libro VII de la Recopilación de Normas de Operaciones del Banco Central del Uruguay separa dos cosas que suelen confundirse. Billete deteriorado es, por el artículo 57, todo billete legítimo cuya superficie esté alterada, salvo el entintado, que tiene régimen propio. Y billete deteriorado a efectos del canje —el que un banco tiene que cambiarte— es, por el artículo 57.1, el dividido, perforado, escrito, borrado, manchado, descolorido, sucio, quemado o cercenado que además cumpla una de dos condiciones: que su superficie alcance, en una sola pieza, más del 60 % del billete completo, o que habiendo sido dividido o fragmentado pueda reconstituirse en su casi totalidad de forma que se evidencie que el conjunto de las partes pertenece al mismo ejemplar. Para eso se tienen en cuenta numeraciones y firmas, así que si el billete se partió, llevá todos los trozos y sobre todo los que tienen el número de serie.',
+        body: 'Salvo el entintado por un sistema antirrobo, que tiene régimen propio, un banco te lo tiene que cambiar si queda más del 60 % del billete completo en una sola pieza, o si se partió y puede reconstituirse en su casi totalidad con partes del mismo ejemplar.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El Libro VII de la Recopilación de Normas de Operaciones del Banco Central del Uruguay separa dos cosas que suelen confundirse:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Billete deteriorado (artículo 57):** todo billete legítimo con la superficie alterada, salvo el entintado.',
+              '**Deteriorado a efectos del canje (artículo 57.1):** el dividido, perforado, escrito, borrado, manchado, descolorido, sucio, quemado o cercenado que además cumpla una de esas dos condiciones.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si se partió, llevá todo',
+            text: 'Llevá todos los trozos, sobre todo los que tienen el número de serie: para evidenciar que son del mismo ejemplar se miran numeraciones y firmas.',
+          },
+        ],
         table: {
           headers: ['Cómo está el billete', '¿Entra en el canje obligatorio?', 'Artículo'],
           rows: [
@@ -91,7 +110,28 @@ export const billetesGuides: readonly Guide[] = [
       },
       {
         heading: 'El banco está obligado; la casa de cambio, no',
-        body: 'Esta es la parte que más importa si tenés el billete en la mano y la que no está escrita de corrido en ninguna página oficial. El artículo 57.1 define el billete deteriorado «a los efectos de su canje o renovación obligatoria por parte de los Bancos»: si el billete cumple el literal a) o el b), el canje es obligatorio para un banco, y la norma no exige que sea tu banco ni que tengas cuenta. Una casa de cambio, en cambio, es para este mismo Libro una institución financiera no bancaria, en la misma lista que las cooperativas de intermediación financiera, las casas financieras, las administradoras de crédito, las empresas de servicios financieros y las de transferencia de fondos (artículo 56.1). Ninguno de sus artículos le impone el canje: puede aceptarlo por decisión propia. Lo que sí le impone el artículo 58, igual que a un banco, es retener el billete que no califica y extenderte un recibo. El propio BCU resume el destino en sus preguntas frecuentes: los billetes deteriorados que cumplan los requisitos pueden canjearse en los bancos del sistema financiero o en el Banco Central del Uruguay.',
+        body: 'Si el billete cumple el literal a) o el b) del artículo 57.1, un banco está obligado a cambiártelo. Una casa de cambio puede aceptarlo por decisión propia, pero ningún artículo del Libro se lo impone.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué dice la norma:** el 57.1 define el billete deteriorado «a los efectos de su canje o renovación obligatoria por parte de los Bancos».',
+              '**Cualquier banco:** la norma no exige que sea tu banco ni que tengas cuenta.',
+              '**Banco Central del Uruguay:** sus preguntas frecuentes dicen que los que cumplan los requisitos pueden canjearse en los bancos del sistema financiero o en el propio BCU.',
+              '**Si no califica:** el artículo 58 obliga tanto al banco como a la casa de cambio a retener el billete y extenderte un recibo.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Para este Libro, la casa de cambio es una institución financiera no bancaria (artículo 56.1), igual que cooperativas de intermediación financiera, casas financieras, administradoras de crédito, empresas de servicios financieros y de transferencia de fondos.',
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'No está escrito de corrido',
+            text: 'Esta diferencia no aparece explicada de corrido en ninguna página oficial.',
+          },
+        ],
         links: [
           { label: 'Las casas de cambio de Uruguay', to: '/casas-de-cambio' },
           { label: 'Sucursales y horarios', to: '/sucursales' },
@@ -99,24 +139,134 @@ export const billetesGuides: readonly Guide[] = [
       },
       {
         heading: 'Si no califica: el recibo que te tienen que dar',
-        body: 'Un billete que no llega al umbral no se te devuelve ni se descarta: queda retenido, y el artículo 58 escribe qué tiene que decir el papel que te entregan. Como mínimo, fecha de la presentación, nombre, domicilio y documento de identidad o RUT del tenedor, serie y número del billete cuando sea posible, y nombre y firma del funcionario que hace el procedimiento, más la constancia de que se retuvo por entenderse que no cumple los requisitos mínimos para circular. Se firman tres ejemplares: uno es para vos, otro queda en la institución y el tercero viaja con el billete al Departamento de Tesoro del Banco Central, en fechas que ese Departamento establece. Lo que la norma no dice es cómo termina eso para el tenedor: el artículo 58 describe la retención, el recibo y la entrega, y no fija plazo ni resultado. El único caso con devolución escrita es el del billete retenido por dudosa autenticidad que la pericia declara auténtico.',
+        body: 'El billete que no llega al umbral queda retenido: no te lo devuelven ni lo descartan. Te tienen que dar un recibo, y el artículo 58 fija qué debe decir.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Fecha** de la presentación.',
+              '**Tus datos:** nombre, domicilio y documento de identidad o RUT del tenedor.',
+              '**Serie y número** del billete, cuando sea posible.',
+              '**Funcionario:** nombre y firma de quien hace el procedimiento.',
+              '**Motivo:** constancia de que se retuvo por entenderse que no cumple los requisitos mínimos para circular.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Eso es lo mínimo. Se firman tres ejemplares: uno para vos, otro para la institución y el tercero viaja con el billete al Departamento de Tesoro del Banco Central, en fechas que ese Departamento establece.',
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'No se sabe cómo termina',
+            text: 'El artículo 58 no fija plazo ni resultado para el tenedor. El único caso con devolución escrita es el del billete retenido por dudosa autenticidad que la pericia declara auténtico.',
+          },
+        ],
       },
       {
         heading: 'El billete entintado no se cambia (y no te lo pueden exigir)',
-        body: 'Los bancos pueden usar sistemas antirrobo que neutralizan los billetes manchándolos con tinta, en cajeros y en transportes de valores. El artículo 57 bis define ese billete entintado como el billete legítimo cuya superficie está manchada por el uso de ese sistema, y dice que no tiene valor circulatorio, por lo que pierde su poder cancelatorio de obligaciones: nadie está obligado a aceptarlo como pago. El artículo 58 bis separa quién puede recuperarlo. Un Banco que los presenta ante el BCU sí obtiene el reemplazo por billetes con pleno valor circulatorio, previa verificación y siempre que acompañe copia de la denuncia del hecho delictivo con el detalle de billetes por denominación. Pero los billetes entintados presentados por personas físicas o jurídicas, tanto en la sede del BCU como en cualquier institución financiera, se retienen con el procedimiento del artículo 58 y la norma dice expresamente que no serán reemplazados. Si alguien te quiere pagar con un billete manchado de tinta, eso es todo lo que hay que saber.',
+        body: 'El billete entintado, es decir, el manchado por el sistema antirrobo de un banco, no tiene valor circulatorio: nadie está obligado a aceptarlo como pago. Los que presentan personas físicas o jurídicas se retienen y no serán reemplazados.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'La definición es del artículo 57 bis: es un billete legítimo con la superficie manchada con tinta por ese sistema, que los bancos pueden usar en cajeros y transportes de valores. Al no tener ese valor, pierde su poder cancelatorio de obligaciones.',
+          },
+          {
+            type: 'table',
+            caption: 'Quién puede recuperarlo (artículo 58 bis)',
+            headers: [{ title: 'Quién lo presenta' }, { title: 'Dónde' }, { title: 'Qué pasa' }],
+            rows: [
+              [
+                'Un Banco',
+                'BCU',
+                'Reemplazo por billetes con pleno valor circulatorio, previa verificación y con copia de la denuncia del hecho delictivo, con detalle de billetes por denominación',
+              ],
+              [
+                'Persona física o jurídica',
+                'Sede del BCU o cualquier institución financiera',
+                'Retención por el procedimiento del artículo 58, sin reemplazo, dicho expresamente',
+              ],
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si te quieren pagar con uno',
+            text: 'Podés rechazarlo. Si lo tomás, no lo vas a poder cambiar.',
+          },
+        ],
       },
       {
         heading: 'Si sospechan que es falso, ahí sí hay devolución escrita',
-        body: 'Un billete que el cajero mira dos veces entra en otro título del Libro VII, el de la retención de billetes de dudosa autenticidad o alterados intencionalmente. En el momento, la institución lo retiene y extiende un recibo con fecha, nombre, domicilio y documento o RUT, fecha de emisión, valor, serie y número cuando corresponda, y nombre y firma del funcionario, dejando constancia del motivo; también acá se firman tres ejemplares y uno es para vos. Después, el billete se denuncia y se entrega al Departamento de Tesoro del BCU, para lo cual las instituciones disponen de dos fechas mensuales, así que la respuesta no es inmediata. El artículo 59.2 resuelve el final: si la pericia arroja la falsedad del billete, el Banco Central da cuenta a la autoridad correspondiente, y en caso de que el billete resulte auténtico se devuelve el importe, acreditándolo en cuenta o en forma personal bajo recibo. Billete alterado intencionalmente, por su parte, es el billete auténtico al que le quitaron alguna seguridad y que sigue manteniendo las condiciones para ser canjeado.',
+        body: 'Si la pericia dice que el billete es auténtico, te devuelven el importe, acreditado en cuenta o en forma personal bajo recibo. Si es falso, el Banco Central da cuenta a la autoridad correspondiente (artículo 59.2).',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Retención y recibo',
+                text: 'La institución retiene el billete y deja constancia del motivo en un recibo. Se firman tres ejemplares y uno es para vos.',
+              },
+              {
+                title: 'Denuncia y entrega',
+                text: 'El billete se denuncia y va al Departamento de Tesoro del BCU. Las instituciones tienen dos fechas mensuales para entregarlo, así que la respuesta no es inmediata.',
+              },
+              { title: 'Pericia', text: 'Define si el billete es falso o auténtico.' },
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Datos tuyos en el recibo:** nombre, domicilio y documento o RUT.',
+              '**Datos del billete:** fecha de emisión, valor, serie y número cuando corresponda.',
+              '**Datos del trámite:** fecha, y nombre y firma del funcionario.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Este título del Libro VII abarca los billetes de dudosa autenticidad y los alterados intencionalmente. Alterado intencionalmente es el billete auténtico al que le quitaron alguna seguridad y que sigue manteniendo las condiciones para ser canjeado.',
+          },
+        ],
         links: [{ label: 'Estafas frecuentes en Uruguay', to: '/estafas-uruguay' }],
       },
       {
         heading: 'Tres billetes que parecen falsos y no lo son',
-        body: 'El propio BCU desarma dos sospechas habituales en sus preguntas frecuentes. Una numeración que empieza con un asterisco o una estrella corresponde a una reposición: si durante la impresión la firma encargada detecta errores en un billete, lo repone colocando otro en su lugar con esa marca en la numeración, y hay casos equivalentes con una Z delante del número; esos billetes son válidos. Y una marca de agua sin la cara de Artigas tampoco es una señal de falsificación: las emisiones nuevas cambiaron el diseño y en la marca de agua va la imagen del mismo personaje homenajeado en el billete, cosa que la ficha de cada serie del BCU anota billete por billete. La tercera creencia es la que esta guía desarma sola: que un billete al que le falta un pedazo chico ya no lo toman. La norma no mira el pedazo que falta sino el que queda, y alcanza con que una sola pieza pase el 60 % del billete completo.',
+        body: 'Un asterisco, una estrella o una Z delante del número, o una marca de agua sin Artigas, no indican que el billete sea falso. Y si le falta un pedazo chico, todavía puede servir.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Asterisco o estrella:** es una reposición. Si la firma que imprime detecta errores en un billete, coloca otro en su lugar con esa marca al inicio de la numeración. Es válido.',
+              '**Z delante del número:** son casos equivalentes, también válidos.',
+              '**Marca de agua sin Artigas:** en las emisiones nuevas va la imagen del personaje homenajeado en el billete. La ficha de cada serie del BCU lo anota billete por billete.',
+              '**Le falta un pedazo chico:** la norma mira el pedazo que queda. Alcanza con que una sola pieza pase el 60 % del billete completo.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Lo de la numeración y la marca de agua lo aclara el propio BCU en sus preguntas frecuentes. Lo del pedazo que falta surge de la norma que explica esta guía.',
+          },
+        ],
       },
       {
         heading: 'Y si el billete roto es un dólar',
-        body: 'La Parte Segunda del Libro VII es la de los billetes en dólares americanos y tiene dos títulos: el depósito de dólares en el Banco Central y la retención del billete de dudosa autenticidad. No hay un tercero. No define el billete en dólares deteriorado ni impone su canje —la palabra «deteriorado» no aparece en ninguno de sus artículos—, así que qué hace un banco o una casa de cambio con un dólar roto queda de su lado y conviene preguntarlo antes de ir. Para el dólar de dudosa autenticidad, en cambio, el procedimiento es el espejo del de pesos: retención con recibo que incluye además el país emisor, la fecha de emisión y el valor de la moneda, tres ejemplares, denuncia ante el BCU y entrega al Departamento de Tesoro en dos fechas mensuales. Una aclaración aparte, porque es de la misma norma y sorprende: el BCU sólo recibe depósitos en dólares en billetes de US$ 100, salvo que pida expresamente otra denominación.',
+        body: 'Para el dólar roto no hay canje obligatorio: la norma no lo define ni lo impone. Lo decide cada banco o casa de cambio, así que conviene preguntar antes de ir.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'La Parte Segunda del Libro VII, la de los dólares americanos, tiene sólo dos títulos: el depósito de dólares en el Banco Central y la retención del billete de dudosa autenticidad. La palabra «deteriorado» no aparece en ninguno de sus artículos.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Dólar de dudosa autenticidad:** se sigue el mismo procedimiento que con pesos, con retención, recibo en tres ejemplares y denuncia ante el BCU.',
+              '**Qué suma el recibo:** país emisor, fecha de emisión y valor de la moneda.',
+              '**Entrega:** va al Departamento de Tesoro en dos fechas mensuales.',
+              '**Depósitos en el BCU:** sólo recibe dólares en billetes de US$ 100, salvo que pida expresamente otra denominación.',
+            ],
+          },
+        ],
         links: [
           {
             label: 'Dólares deteriorados: por qué te pagan menos',
@@ -126,7 +276,23 @@ export const billetesGuides: readonly Guide[] = [
       },
       {
         heading: 'Dónde llevarlo, y un dato de horario que cambia el viaje',
-        body: 'El camino normal es un banco del sistema financiero, que es el único con canje obligatorio escrito. El Banco Central del Uruguay también se nombra a sí mismo como lugar de canje, y ahí conviene mirar el reloj antes de salir: su sede está en Diagonal Fabini 777, Montevideo, y su sitio publicaba el 24 de noviembre de 2026 atención al público de lunes a viernes de 12 a 16 horas, pero caja de atención al público sólo los jueves de 12 a 16. Para un canje en mano, entonces, el día es el jueves. Una casa de cambio puede aceptarlo y no está obligada. Y un último recordatorio que vive en el mismo Libro: el artículo 56.2 prohíbe expresamente el deterioro intencional de los billetes de moneda nacional de curso legal, así que nada de ayudar a que el billete llegue al umbral.',
+        body: 'Llevalo a un banco del sistema financiero, el único con canje obligatorio escrito. El Banco Central del Uruguay también se nombra lugar de canje: según su sitio al 24 de noviembre de 2026, la caja atiende al público sólo los jueves de 12 a 16. Confirmalo antes de ir.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Sede del Banco Central:** Diagonal Fabini 777, Montevideo.',
+              '**Atención al público del Banco Central:** de lunes a viernes de 12 a 16 horas, según la misma publicación. Para un canje en mano, lo que cuenta es el día de caja.',
+              '**Casa de cambio:** puede aceptarlo, pero no está obligada.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'No lo rompas más',
+            text: 'El artículo 56.2 del mismo Libro prohíbe expresamente el deterioro intencional de los billetes de moneda nacional de curso legal. No ayudes a que el billete llegue al umbral.',
+          },
+        ],
       },
     ],
     faqs: [

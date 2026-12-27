@@ -16,6 +16,7 @@
 // SÓLO PUEDE CRECER: cada tanda de descripciones agrega sus casos acá.
 import { describe, expect, it } from 'vitest'
 import { getGuide, type Guide } from '../../utils/guides'
+import { guideSectionText } from './helpers/guideText'
 
 const MAX_DESCRIPTION = 155
 
@@ -65,7 +66,7 @@ const CASOS: Caso[] = [
 
 const cuerpoDe = (g: Guide) =>
   [
-    ...g.sections.flatMap(s => [s.heading, s.body]),
+    ...g.sections.flatMap(s => [s.heading, guideSectionText(s)]),
     ...(g.faqs ?? []).flatMap(f => [f.q, f.a]),
     ...(g.steps ?? []).flatMap(s => [s.name, s.text]),
   ].join('\n')

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { FRANJAS_CONTRIBUTIVAS, ASIGNACION_FAMILIAR_VIGENCIA } from '../../utils/asignacionFamiliar'
 import { getGuide } from '../../utils/guides'
+import { guideSectionText } from './helpers/guideText'
 
 /**
  * Las cifras de `/guias/asignacion-familiar-doble-uruguay`, contra su fuente primaria.
@@ -54,7 +55,9 @@ describe('la guía de la asignación familiar doble', () => {
   it('nunca publica un monto sin su vigencia en el mismo bloque', () => {
     expect(ASIGNACION_FAMILIAR_VIGENCIA).toBe('1/2026')
     const bloques = [
-      ...guide!.sections.map(section => `${section.body} ${JSON.stringify(section.table ?? '')}`),
+      ...guide!.sections.map(
+        section => `${guideSectionText(section)} ${JSON.stringify(section.table ?? '')}`
+      ),
       ...(guide!.faqs ?? []).map(faq => faq.a),
     ]
     const conMonto = bloques.filter(bloque => /\$ ?\d/.test(bloque))

@@ -90,7 +90,17 @@ function respuestaCorta(state: AumJub2027): GuideSection {
     case 'definitivo':
       return {
         heading: `2027: ${pct(state.pct!)}`,
-        body: `El aumento general de las jubilaciones y pensiones del BPS para 2027 es de ${pct(state.pct!)}${state.norma ? `, fijado por ${state.norma}` : ''}${state.fecha ? ` y anunciado el ${aumJubFecha(state.fecha)}` : ''}. Es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre de 2026, igual que el ${pct(AJUSTE_PASIVIDADES_2026_PCT)} de 2026 fue la del IMSN de 2025.${state.provisorioPct !== null ? ` El provisorio había sido ${pct(state.provisorioPct)}.` : ''} Si te jubilaste durante 2026 te toca menos, y la jubilación mínima va por otro lado: se mueve con la BPC y con decretos propios. Las dos cosas están más abajo.`,
+        body: `El aumento general de las jubilaciones y pensiones del BPS para 2027 es de ${pct(state.pct!)}${state.norma ? `, fijado por ${state.norma}` : ''}${state.fecha ? ` y anunciado el ${aumJubFecha(state.fecha)}` : ''}. Si te jubilaste durante 2026 te toca menos, y la jubilación mínima va por otro lado.`,
+        blocks: [
+          {
+            type: 'text',
+            text: `Es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre de 2026, igual que el ${pct(AJUSTE_PASIVIDADES_2026_PCT)} de 2026 fue la del IMSN de 2025.${state.provisorioPct !== null ? ` El provisorio había sido ${pct(state.provisorioPct)}.` : ''}`,
+          },
+          {
+            type: 'text',
+            text: 'La mínima se mueve con la BPC y con decretos propios. Ese caso y el de quien se jubiló durante 2026 están más abajo.',
+          },
+        ],
       }
     case 'provisorio':
       return {
@@ -100,7 +110,22 @@ function respuestaCorta(state: AumJub2027): GuideSection {
     default:
       return {
         heading: '2027: el porcentaje todavía no existe',
-        body: `Al ${aumJubFecha(AUMJUB_VERIFIED_AT)}, el aumento de las jubilaciones y pensiones del BPS para 2027 no tiene número oficial. La presidenta del BPS estimó el ${aumJubFecha(AUMJUB_ESTIMACION_BPS.fecha)} que va a estar cerca del ${pct(AUMJUB_ESTIMACION_BPS.pct)}: es una estimación, igual que cualquier porcentaje «confirmado» que veas circular. Lo que sí está definido es la cuenta: es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre de 2026, y el INE publica el dato de diciembre a fin de enero. El último informe publicado es el de ${aumJubMes(ref.mes)}, y ahí el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año. Si se repite el esquema de 2026, la pasividad de enero se cobra en febrero con un aumento provisorio y en marzo llega la diferencia, retroactiva a enero.`,
+        body: `Al ${aumJubFecha(AUMJUB_VERIFIED_AT)}, el aumento de las jubilaciones y pensiones del BPS para 2027 no tiene número oficial. Cualquier porcentaje «confirmado» que veas circular es una estimación.`,
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              `**Hay una estimación:** la presidenta del BPS dijo el ${aumJubFecha(AUMJUB_ESTIMACION_BPS.fecha)} que va a estar cerca del ${pct(AUMJUB_ESTIMACION_BPS.pct)}. Tampoco es el número oficial.`,
+              '**La cuenta sí está definida:** es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre de 2026.',
+              '**Dato que falta:** el INE publica el de diciembre a fin de enero.',
+              `**Último informe publicado:** es el de ${aumJubMes(ref.mes)}. Ahí el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año.`,
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Si se repite el esquema de 2026, la pasividad de enero se cobra en febrero con un aumento provisorio. En marzo llega la diferencia, retroactiva a enero.',
+          },
+        ],
       }
   }
 }
@@ -126,7 +151,23 @@ function comoSeCalcula(state: AumJub2027): GuideSection {
   ]
   return {
     heading: 'Cómo se calcula: el IMSN del año anterior',
-    body: `El artículo 67 de la Constitución, en el inciso que agregó el plebiscito de 1989, dice que los ajustes de las jubilaciones y pensiones «no podrán ser inferiores a la variación del Índice Medio de Salarios» y que se hacen en las mismas oportunidades en que se ajustan los sueldos de la Administración Central. La Ley 17.649 manda elaborar ese índice con las retribuciones nominales de los trabajadores, y por eso el INE publica uno propio para esto: el IMSN, Índice Medio de Salarios Nominales. El aumento es la variación del IMSN de enero a diciembre del año anterior, lo que el INE llama «acumulada en el año». Como el dato de diciembre sale a fin de enero, el BPS arranca con un provisorio, que es la variación de enero a noviembre, y después paga la diferencia. En 2025 y en 2026 el aumento definitivo fue exactamente el IMSN del año anterior, sin un decimal de más.`,
+    body: 'El aumento es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre del año anterior, lo que el INE llama «acumulada en el año».',
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          '**Piso constitucional:** los ajustes de jubilaciones y pensiones «no podrán ser inferiores a la variación del Índice Medio de Salarios».',
+          '**Dónde está:** en el artículo 67 de la Constitución, en el inciso que agregó el plebiscito de 1989.',
+          '**Cuándo se ajusta:** según ese mismo inciso, en las mismas oportunidades en que se ajustan los sueldos de la Administración Central.',
+          '**Por qué un índice propio:** la Ley 17.649 manda elaborarlo con las retribuciones nominales de los trabajadores. Por eso el INE publica el IMSN.',
+          '**Provisorio y diferencia:** el dato de diciembre sale a fin de enero. El BPS arranca con la variación de enero a noviembre y después paga la diferencia.',
+        ],
+      },
+      {
+        type: 'text',
+        text: 'En 2025 y en 2026 el aumento definitivo fue exactamente el IMSN del año anterior, sin un decimal de más.',
+      },
+    ],
     table: {
       headers: [
         'Aumento de',
@@ -153,7 +194,22 @@ function estimacionDelBps(): GuideSection {
   const est = AUMJUB_ESTIMACION_BPS
   return {
     heading: `¿Van a subir ${pct(est.pct)}? Lo que estimó el BPS y cuánto sería`,
-    body: `${est.quien}, estimó el ${aumJubFecha(est.fecha)} un aumento «en el entorno del ${pct(est.pct)}» para las jubilaciones y pensiones de enero de 2027. No es el ajuste: es una proyección hecha con dos meses de salarios sin publicar. Para llegar a ${pct(est.pct)}, el IMSN tiene que subir ${pct(aumJubSubaQueFalta(ref.imsnAcumuladoPct, est.pct))} entre noviembre y diciembre, porque a ${aumJubMesSolo(ref.mes)} acumulaba ${pct(ref.imsnAcumuladoPct)}. El año pasado, sólo diciembre sumó ${pct(aumJubSubaQueFalta(AJUSTE_2026_PROVISORIO_PCT, AJUSTE_PASIVIDADES_2026_PCT))}. La tabla muestra cuánto cobrarías por mes, antes de descuentos, con lo que ya está medido y con esa estimación. La nota de prensa cita ${pct(ref.imsAcumuladoPct)} a ${aumJubMesSolo(ref.mes)} porque toma el IMS, que no es el índice que ajusta las pasividades.`,
+    body: `${est.quien}, estimó el ${aumJubFecha(est.fecha)} un aumento «en el entorno del ${pct(est.pct)}» para las jubilaciones y pensiones de enero de 2027. No es el ajuste: es una proyección hecha con dos meses de salarios sin publicar.`,
+    blocks: [
+      {
+        type: 'text',
+        text: 'La tabla muestra cuánto cobrarías por mes, antes de descuentos, con lo que ya está medido y con esa estimación.',
+      },
+      {
+        type: 'list',
+        items: [
+          `**Lo que falta subir:** para llegar a ${pct(est.pct)}, el IMSN tiene que subir ${pct(aumJubSubaQueFalta(ref.imsnAcumuladoPct, est.pct))} entre noviembre y diciembre.`,
+          `**Lo que ya subió:** a ${aumJubMesSolo(ref.mes)} acumulaba ${pct(ref.imsnAcumuladoPct)}.`,
+          `**El año pasado:** sólo diciembre sumó ${pct(aumJubSubaQueFalta(AJUSTE_2026_PROVISORIO_PCT, AJUSTE_PASIVIDADES_2026_PCT))}.`,
+          `**Otra cifra en la prensa:** la nota cita ${pct(ref.imsAcumuladoPct)} a ${aumJubMesSolo(ref.mes)} porque toma el IMS, que no es el índice que ajusta las pasividades.`,
+        ],
+      },
+    ],
     table: {
       headers: [
         'Si hoy cobrás',
@@ -185,7 +241,34 @@ function queSeSabeHoy(): GuideSection {
     : ''
   return {
     heading: 'Qué se sabe hoy de 2027, como referencia',
-    body: `El último informe del INE es el de ${aumJubMes(ref.mes)}, publicado el ${aumJubFecha(ref.publicadoEl)}: el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año y ${pct(ref.imsnDoceMesesPct)} en los últimos doce meses. Ninguno de los dos es el aumento de 2027. Al acumulado le faltan ${aumJubMesesQueFaltan(ref.mes)} meses del año, y el de doce meses mide ${aumJubVentanaDoceMeses(ref.mes)}, así que incluye meses de 2025 que ya entraron en el aumento de 2026. El número que va a contar es el de enero a diciembre de 2026: tomá estos dos como una señal de por dónde viene la cuenta, no como una promesa.${agenda} Y ojo con los titulares: el mismo día el INE publica el IMS, que se calcula sobre el salario líquido y a ${aumJubMesSolo(ref.mes)} acumulaba ${pct(ref.imsAcumuladoPct)}; el que ajusta las pasividades es el IMSN, sobre el salario nominal sin descontar aportes personales.`,
+    body: `Hay dos cifras del IMSN en el último informe del INE, el de ${aumJubMes(ref.mes)}, publicado el ${aumJubFecha(ref.publicadoEl)}. Ninguna de las dos es el aumento de 2027.`,
+    blocks: [
+      {
+        type: 'stats',
+        stats: [
+          {
+            label: 'IMSN acumulado en el año',
+            value: `${pct(ref.imsnAcumuladoPct)}`,
+            note: `Le faltan ${aumJubMesesQueFaltan(ref.mes)} meses del año`,
+          },
+          {
+            label: 'IMSN en los últimos doce meses',
+            value: `${pct(ref.imsnDoceMesesPct)}`,
+            note: `Mide ${aumJubVentanaDoceMeses(ref.mes)}`,
+          },
+        ],
+      },
+      {
+        type: 'text',
+        text: `El número que va a contar es el de enero a diciembre de 2026. El de doce meses incluye meses de 2025 que ya entraron en el aumento de 2026. Tomá estos dos como una señal de por dónde viene la cuenta, no como una promesa.${agenda}`,
+      },
+      {
+        type: 'note',
+        tone: 'info',
+        title: 'Ojo con los titulares',
+        text: `El mismo día el INE publica el IMS, sobre el salario líquido, que a ${aumJubMesSolo(ref.mes)} acumulaba ${pct(ref.imsAcumuladoPct)}. El que ajusta las pasividades es el IMSN, sobre el salario nominal sin descontar aportes personales.`,
+      },
+    ],
   }
 }
 
@@ -196,7 +279,31 @@ function cuandoSeCobra(state: AumJub2027): GuideSection {
       : 'Si se repite el esquema, en 2027 pasa lo mismo: provisorio en el cobro de febrero y diferencia en el de marzo.'
   return {
     heading: 'Cuándo se cobra: en febrero, y la diferencia en marzo',
-    body: `El aumento rige desde enero, pero el BPS paga vencido: la pasividad de un mes se cobra al mes siguiente, como el aumento de julio de las mínimas, que el BPS pagó «en agosto, con las pasividades correspondientes a julio». Por eso el primer recibo con aumento es el que cobrás en febrero. En 2026 la secuencia fue ésta, según el BPS: en febrero se cobró la pasividad de enero con el provisorio de ${pct(AJUSTE_2026_PROVISORIO_PCT)}, y en marzo llegó el definitivo de ${pct(AJUSTE_PASIVIDADES_2026_PCT)} con la diferencia de enero, retroactiva. ${cierre} El día exacto depende de cómo y dónde cobrás, y se consulta con tu cédula.`,
+    body: 'El aumento rige desde enero, pero el primer recibo con aumento es el que cobrás en febrero. El BPS paga vencido: la pasividad de un mes se cobra al mes siguiente.',
+    blocks: [
+      {
+        type: 'text',
+        text: 'Pasó igual con el aumento de julio de las mínimas, que el BPS pagó «en agosto, con las pasividades correspondientes a julio». En 2026 la secuencia del ajuste fue ésta, según el BPS:',
+      },
+      {
+        type: 'steps',
+        headings: false,
+        steps: [
+          {
+            title: 'Febrero',
+            text: `Se cobró la pasividad de enero con el provisorio de ${pct(AJUSTE_2026_PROVISORIO_PCT)}.`,
+          },
+          {
+            title: 'Marzo',
+            text: `Llegó el definitivo de ${pct(AJUSTE_PASIVIDADES_2026_PCT)} con la diferencia de enero, retroactiva.`,
+          },
+        ],
+      },
+      {
+        type: 'text',
+        text: `${cierre} El día exacto depende de cómo y dónde cobrás, y se consulta con tu cédula.`,
+      },
+    ],
     links: [{ label: 'Fecha de cobro del BPS', to: '/fecha-de-cobro-bps-uruguay' }],
   }
 }
@@ -210,7 +317,20 @@ function prorrateo(state: AumJub2027): GuideSection {
       : 'la que corresponde a quien se jubiló en 2026 todavía no está publicada.'
   return {
     heading: 'Si te jubilaste durante el año, el aumento es menor',
-    body: `El aumento entero es para quien ya cobraba antes de que empezara el año que se mide. A quien se jubiló durante 2025, el BPS le aplicó en enero de 2026 un aumento reducido según el mes de cese o de configuración de causal: de ${pct(primero.pct, 2)} si fue en ${primero.mes} a ${pct(ultimo.pct, 2)} si fue en ${ultimo.mes}. El BPS publica la tabla junto con la regla del artículo 27 de la Ley 16.713: el sueldo básico jubilatorio se actualiza por el Índice Medio de Salarios hasta el mes anterior a empezar a cobrar la pasividad. En 2025 y en 2026 la tabla salió en la página de montos del BPS junto con el ajuste; ${tabla2027}`,
+    body: 'El aumento entero es para quien ya cobraba antes de que empezara el año que se mide. Si te jubilaste durante ese año, es menor según el mes de cese o de configuración de causal.',
+    blocks: [
+      {
+        type: 'text',
+        text: `En enero de 2026, a quien se jubiló durante 2025 el BPS le aplicó un aumento reducido: de ${pct(primero.pct, 2)} si fue en ${primero.mes} a ${pct(ultimo.pct, 2)} si fue en ${ultimo.mes}.`,
+      },
+      {
+        type: 'list',
+        items: [
+          '**La regla:** el sueldo básico jubilatorio se actualiza por el Índice Medio de Salarios hasta el mes anterior a empezar a cobrar la pasividad (artículo 27 de la Ley 16.713).',
+          `**Dónde sale la tabla:** el BPS la publica junto con esa regla. En 2025 y en 2026 salió en su página de montos junto con el ajuste; ${tabla2027}`,
+        ],
+      },
+    ],
     table: {
       headers: ['Mes de cese o causal', 'Aumento en enero de 2026'],
       rows: AUMJUB_PRORRATEO_2026.map(row => [row.mes, pct(row.pct, 2)]),
@@ -222,7 +342,31 @@ function prorrateo(state: AumJub2027): GuideSection {
 function minima(): GuideSection {
   return {
     heading: 'La jubilación mínima va por otro lado',
-    body: `La mínima no se mueve con el IMSN sino con la BPC. Desde el ${aumJubFecha(AUMJUB_MINIMA_BPC_DESDE)} equivale a ${bpc(AUMJUB_MINIMA_BPC)} BPC (Decreto 188/020), así que en 2026, con la BPC en ${uyu(BPC_2026)} (Decreto 11/026), es de ${uyu(JUBILACION_MINIMA_2026)} por mes; el BPS la paga a quien cumple sus condiciones, entre ellas vivir en el país. Arriba de ese piso hay un escalón para quien no tiene otros ingresos, que fija el Decreto 189/025: un ${pct(AUMJUB_MINIMA_ADICIONAL_2025_PCT)} desde julio de 2025 —en 2026 el BPS lo publica como ${uyu(AUMJUB_MINIMA_DIFERENCIAL_2026)}, que son ${bpc(AUMJUB_MINIMA_DIFERENCIAL_BPC)} BPC— y otro desde el ${aumJubFecha(AUMJUB_MINIMA_ADICIONAL_2026_DESDE)}. Ese segundo escalón estaba previsto en ${pct(AUMJUB_MINIMA_ADICIONAL_2026_ORIGINAL_PCT)} y los Decretos 183/026, para las jubilaciones, y 213/026, para las pensiones de sobrevivencia, lo llevaron a ${pct(AUMJUB_MINIMA_ADICIONAL_2026_PCT)}. Se cobró en agosto y, según el BPS, lleva a ${uyu(AUMJUB_MINIMA_TOPE_JULIO_2026, 2)} a quien, sumando su pasividad y su renta de AFAP, cobra entre ${bpc(AUMJUB_MINIMA_BPC)} y ${bpc(AUMJUB_MINIMA_TOPE_JULIO_2026_BPC)} BPC. Desde 2025 estos aumentos no se descuentan del ajuste de enero: se suman. Para 2027 el Decreto 189/025 no prevé otro escalón, y la mínima depende del decreto que fije la BPC de ese año. La canasta de fin de año tampoco es parte del ajuste: tiene su propio decreto cada año.`,
+    body: `La mínima no se mueve con el IMSN sino con la BPC. En 2026 es de ${uyu(JUBILACION_MINIMA_2026)} por mes, y el BPS la paga a quien cumple sus condiciones, entre ellas vivir en el país. Si no tenés otros ingresos, hay aumentos adicionales por encima de ese piso.`,
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          `**Cuánto es en BPC:** desde el ${aumJubFecha(AUMJUB_MINIMA_BPC_DESDE)} equivale a ${bpc(AUMJUB_MINIMA_BPC)} BPC (Decreto 188/020).`,
+          `**BPC de 2026:** ${uyu(BPC_2026)} (Decreto 11/026).`,
+          '**Para 2027:** la mínima depende del decreto que fije la BPC de ese año.',
+          '**Canasta de fin de año:** no es parte del ajuste. Tiene su propio decreto cada año.',
+        ],
+      },
+      {
+        type: 'text',
+        text: 'Los aumentos para quien no tiene otros ingresos van por escalones. Los fija el Decreto 189/025, que no prevé otro para 2027. Desde 2025 no se descuentan del ajuste de enero: se suman.',
+      },
+      {
+        type: 'list',
+        items: [
+          `**Desde julio de 2025:** un ${pct(AUMJUB_MINIMA_ADICIONAL_2025_PCT)}. En 2026 el BPS lo publica como ${uyu(AUMJUB_MINIMA_DIFERENCIAL_2026)}, que son ${bpc(AUMJUB_MINIMA_DIFERENCIAL_BPC)} BPC.`,
+          `**Desde el ${aumJubFecha(AUMJUB_MINIMA_ADICIONAL_2026_DESDE)}:** un ${pct(AUMJUB_MINIMA_ADICIONAL_2026_PCT)}, que se cobró en agosto. Estaba previsto en ${pct(AUMJUB_MINIMA_ADICIONAL_2026_ORIGINAL_PCT)}.`,
+          '**Quién cambió ese segundo escalón:** los Decretos 183/026, para las jubilaciones, y 213/026, para las pensiones de sobrevivencia.',
+          `**A cuánto lleva ese segundo escalón, según el BPS:** a ${uyu(AUMJUB_MINIMA_TOPE_JULIO_2026, 2)} si tu pasividad más tu renta de AFAP suma entre ${bpc(AUMJUB_MINIMA_BPC)} y ${bpc(AUMJUB_MINIMA_TOPE_JULIO_2026_BPC)} BPC.`,
+        ],
+      },
+    ],
     links: [
       { label: 'Cuánto vale la BPC', to: '/indicadores/bpc' },
       { label: 'Canasta de fin de año del BPS', to: '/guias/canasta-fin-de-ano-bps-uruguay' },
@@ -234,14 +378,45 @@ function minima(): GuideSection {
 function recibo(): GuideSection {
   return {
     heading: 'Dónde ver cuánto te aumentó',
-    body: 'El aumento se ve en el recibo de cobro, y la forma más simple de leerlo es poner lado a lado el que cobraste en enero, que es la pasividad de diciembre, y el que cobrás en febrero. Con Usuario personal BPS lo bajás en el servicio «Consultar recibos de cobros»: elegís el rango de fechas y «Ver recibo» lo descarga en PDF. También está en la app BPS Personas, en «Recibo de cobro», y el BPS lo manda solo al correo asociado a tu usuario, aunque los primeros envíos a veces caen en correo no deseado. Por la web se bajan los recibos pagados de hasta cuatro años atrás. Sin usuario, en Montevideo se pide en el Edificio Sede del BPS, Colonia 1851, planta baja, y en el interior en la oficina del BPS más cercana.',
+    body: 'En el recibo de cobro. Lo más simple es poner lado a lado el que cobraste en enero, que es la pasividad de diciembre, y el que cobrás en febrero.',
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          '**Por la web:** con Usuario personal BPS, entrá a «Consultar recibos de cobros», elegí el rango de fechas y «Ver recibo» lo descarga en PDF. Hay recibos pagados de hasta cuatro años atrás.',
+          '**En la app BPS Personas:** está en «Recibo de cobro».',
+          '**Por correo:** el BPS lo manda solo al asociado a tu usuario. Los primeros envíos a veces caen en correo no deseado.',
+          '**Sin usuario, en Montevideo:** se pide en el Edificio Sede del BPS, Colonia 1851, planta baja.',
+          '**Sin usuario, en el interior:** se pide en la oficina del BPS más cercana.',
+        ],
+      },
+    ],
   }
 }
 
 function loQueNoPublica(state: AumJub2027): GuideSection {
   return {
     heading: 'Lo que esta guía no publica',
-    body: `Ni la noticia del BPS sobre el ajuste de 2026 ni su página de montos citan un decreto o una resolución que fije el ${pct(AJUSTE_PASIVIDADES_2026_PCT)}, y en IMPO no encontramos uno; el Directorio del BPS dijo en 2022 que los reajustes de pasividades «corresponden al Poder Ejecutivo» y que los aplican sus servicios técnicos. Por eso no le atribuimos el aumento general a una norma que no pudimos leer: publicamos el porcentaje del BPS, que coincide con el IMSN del INE.${aumJubEstado(state) === 'definitivo' ? '' : ' Tampoco calculamos un número propio para 2027: el que aparece arriba es del BPS y está atribuido.'} Esta guía es del BPS: si cobrás de otra caja (la Militar, la Policial, la Bancaria, la de Profesionales o la Notarial), mirá lo que publica la tuya. Las fuentes se leyeron el ${aumJubFecha(AUMJUB_VERIFIED_AT)} y están enlazadas abajo.`,
+    body: `Ni la noticia del BPS sobre el ajuste de 2026 ni su página de montos citan un decreto o una resolución que fije el ${pct(AJUSTE_PASIVIDADES_2026_PCT)}, y en IMPO no encontramos uno. Por eso no le atribuimos el aumento general a una norma.`,
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          `**Qué publicamos:** el porcentaje del BPS, que coincide con el IMSN del INE.${aumJubEstado(state) === 'definitivo' ? '' : ' Tampoco calculamos un número propio para 2027: el que aparece arriba es del BPS y está atribuido.'}`,
+          '**Qué dijo el Directorio del BPS en 2022:** que los reajustes de pasividades «corresponden al Poder Ejecutivo» y que los aplican sus servicios técnicos.',
+        ],
+      },
+      {
+        type: 'note',
+        tone: 'info',
+        title: 'Si cobrás de otra caja',
+        text: 'Esta guía es del BPS. Si cobrás de la Militar, la Policial, la Bancaria, la de Profesionales o la Notarial, mirá lo que publica la tuya.',
+      },
+      {
+        type: 'text',
+        text: `Las fuentes se leyeron el ${aumJubFecha(AUMJUB_VERIFIED_AT)} y están enlazadas abajo.`,
+      },
+    ],
   }
 }
 

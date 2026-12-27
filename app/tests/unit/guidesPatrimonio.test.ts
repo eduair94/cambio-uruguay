@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { getGuide, guides } from '../../utils/guides'
 import { patrimonioGuides } from '../../utils/guidesPatrimonio'
+import { guideSectionText } from './helpers/guideText'
 
 const SLUG = 'impuesto-al-patrimonio-uruguay'
 const guia = () => getGuide(SLUG)!
@@ -14,7 +15,7 @@ const texto = () => {
     g.description,
     ...g.sections.flatMap(s => [
       s.heading,
-      s.body,
+      guideSectionText(s),
       ...(s.table?.headers ?? []),
       ...(s.table?.rows.flat() ?? []),
     ]),
@@ -118,7 +119,9 @@ describe('los enlaces internos', () => {
   })
 
   it('la sección que nombra el valor real de Catastro lo enlaza ahí mismo', () => {
-    const seccion = guia().sections.find(s => s.body.includes('Dirección Nacional de Catastro'))
+    const seccion = guia().sections.find(s =>
+      guideSectionText(s).includes('Dirección Nacional de Catastro')
+    )
     expect(seccion?.links?.map(l => l.to)).toContain('/valor-catastral-uruguay')
   })
 })

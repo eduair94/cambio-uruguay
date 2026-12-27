@@ -62,7 +62,23 @@ export const comoSaberSiTengoDeudasGuide: Guide = {
   sections: [
     {
       heading: 'No hay un registro único: se mira acreedor por acreedor',
-      body: 'Ningún organismo junta todas las deudas de una persona, así que la respuesta a dónde averiguarlas es una lista, no un lugar. Y casi ninguna consulta sale con la cédula sola: el Banco Central te pide crear una cuenta, el SUCIVE busca por la matrícula y el padrón del vehículo, la Intendencia de Montevideo por el número de cuenta de cada tributo, y UTE y OSE por el número de cuenta que figura en la factura. Hay dos registros que reúnen a muchos acreedores a la vez y por eso conviene empezar por ellos: la Central de Riesgos del Banco Central, con los créditos de bancos, financieras y administradoras de crédito, y el Clearing de Informes, la base privada de Equifax. Lo que no está en ninguno de los dos, como la patente, los tributos de la intendencia o las facturas de los servicios, se consulta en cada acreedor. La tabla resume dónde y qué te piden, tal como lo vimos el 21 de octubre de 2026.',
+      body: 'Ningún organismo junta todas las deudas de una persona: hay que consultar en varios lugares, y casi ninguno busca con la cédula sola. Conviene empezar por la Central de Riesgos del Banco Central y el Clearing de Informes, que reúnen a muchos acreedores a la vez.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Central de Riesgos:** tiene los créditos de bancos, financieras y administradoras de crédito. El Banco Central te pide crear una cuenta.',
+            '**Clearing de Informes:** es la base privada de Equifax.',
+            '**Patente:** el SUCIVE busca por la matrícula y el padrón del vehículo.',
+            '**Intendencia de Montevideo:** busca por el número de cuenta de cada tributo.',
+            '**UTE y OSE:** piden el número de cuenta que figura en la factura.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Lo que no está en ninguno de los dos registros, como la patente, los tributos de la intendencia o las facturas de los servicios, se consulta en cada acreedor. La tabla resume dónde y qué te piden, tal como lo vimos el 21 de octubre de 2026.',
+        },
+      ],
       table: {
         headers: ['Acreedor', 'Dónde se consulta', 'Qué te piden'],
         rows: [
@@ -117,12 +133,83 @@ export const comoSaberSiTengoDeudasGuide: Guide = {
     },
     {
       heading: 'Bancos y financieras: la Central de Riesgos del BCU',
-      body: 'Es el registro del Banco Central y lo más parecido a una consulta por cédula que existe, porque busca por tipo y número de documento. Para usarlo hay que registrarse: creás una cuenta con tu correo electrónico y el sistema te manda la contraseña a esa dirección, así que tiene que ser un correo válido. Ya adentro elegís el mes y el año que querés ver, el país, el tipo y el número de documento, y respondés una pregunta de seguridad. El resultado es un cuadro con tu total en el sistema y su apertura por institución, separado por moneda de origen, que suma los créditos que tomaste como titular y aquellos en los que figurás como segunda firma; sólo aparecen los renglones con saldo. Le informan las instituciones de intermediación financiera, las administradoras de crédito de mayores activos, las empresas de servicios financieros con actividad crediticia y otros informantes, y las instituciones clasifican tus créditos todos los meses en una categoría de riesgo. El BCU aclara que la responsable de que el dato sea veraz y esté actualizado es la institución que lo informa. Si el problema es técnico, la mesa de ayuda del BCU atiende en el 1967, interno 2090, y en mesadeayuda@bcu.gub.uy. Lo que no informa un banco puede estar en el Clearing de Informes, la base privada de Equifax, que registra lo que le comunican los acreedores: la Ley 18.331 te da acceso gratis a lo que tenga de vos cada seis meses, con respuesta en cinco días hábiles. Cómo pedir ese informe, las siete categorías del BCU y tus derechos están en nuestra página sobre el Clearing.',
+      body: 'Consultá la Central de Riesgos, el registro del Banco Central: busca por tipo y número de documento y es lo más parecido a una consulta por cédula que existe. Para usarla hay que registrarse.',
+      blocks: [
+        {
+          type: 'steps',
+          headings: false,
+          steps: [
+            {
+              title: 'Creá la cuenta',
+              text: 'Usá un correo electrónico válido: el sistema te manda la contraseña a esa dirección.',
+            },
+            {
+              title: 'Cargá los datos',
+              text: 'Elegí el mes y el año que querés ver, el país, el tipo y el número de documento, y respondé una pregunta de seguridad.',
+            },
+            {
+              title: 'Leé el cuadro',
+              text: 'Muestra tu total en el sistema y su apertura por institución, separado por moneda de origen. Sólo aparecen los renglones con saldo.',
+            },
+          ],
+        },
+        { type: 'text', text: 'Qué créditos suma y quién los informa:' },
+        {
+          type: 'list',
+          items: [
+            '**Créditos incluidos:** los que tomaste como titular y aquellos en los que figurás como segunda firma.',
+            '**Bancos y administradoras:** informan las instituciones de intermediación financiera y las administradoras de crédito de mayores activos.',
+            '**Otros que informan:** las empresas de servicios financieros con actividad crediticia y otros informantes.',
+            '**Categoría de riesgo:** las instituciones clasifican tus créditos en una categoría todos los meses.',
+          ],
+        },
+        { type: 'text', text: 'Si hay un problema con el dato o con el sistema:' },
+        {
+          type: 'list',
+          items: [
+            '**Quién responde por el dato:** el BCU aclara que la responsable de que sea veraz y esté actualizado es la institución que lo informa.',
+            '**Problemas técnicos:** mesa de ayuda del BCU, 1967, interno 2090, y mesadeayuda@bcu.gub.uy.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Lo que no informa un banco puede estar en el Clearing de Informes:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Qué es:** la base privada de Equifax, que registra lo que le comunican los acreedores.',
+            '**Acceso gratis:** la Ley 18.331 te lo da a lo que tenga de vos cada seis meses, con respuesta en cinco días hábiles.',
+            '**Más detalle:** cómo pedir ese informe, las siete categorías del BCU y tus derechos están en nuestra página sobre el Clearing.',
+          ],
+        },
+      ],
       links: [{ label: 'El Clearing y las categorías del BCU', to: '/salir-del-clearing' }],
     },
     {
       heading: 'Patente y multas: por matrícula, no por cédula',
-      body: 'La deuda de un vehículo no se busca por la persona sino por el vehículo. La consulta de deuda del SUCIVE pide el origen, nacional o extranjero, la matrícula, el padrón y el gobierno departamental donde está empadronado, más una verificación, y todos los campos son obligatorios. El padrón figura en la libreta o en una factura del vehículo. Las infracciones de tránsito tienen una consulta aparte en el mismo sitio, con los mismos datos. Si tuviste un auto o una moto a tu nombre y querés saber si quedó algo pendiente, juntá primero esos datos, y para cualquier otra consulta el SUCIVE te manda a la intendencia donde está empadronado el vehículo. Un aviso del propio SUCIVE que vale repetir: no manda mensajes con enlaces, así que un SMS con un link por una supuesta multa no es suyo y no hay que abrirlo. Cuándo vence la patente, cómo se paga y qué pasa con las multas están en nuestras dos páginas del tema.',
+      body: 'La deuda se busca por el vehículo, no por la persona, en la consulta de deuda del SUCIVE. Las infracciones de tránsito tienen una consulta aparte en el mismo sitio, con los mismos datos.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Datos obligatorios:** origen (nacional o extranjero), matrícula, padrón, gobierno departamental donde está empadronado y una verificación.',
+            '**Dónde está el padrón:** en la libreta o en una factura del vehículo.',
+            '**Si tuviste un auto o una moto a tu nombre:** juntá primero esos datos para saber si quedó algo pendiente.',
+            '**Otras consultas:** el SUCIVE te manda a la intendencia donde está empadronado el vehículo.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'No abras enlaces por SMS',
+          text: 'El SUCIVE avisa que no manda mensajes con enlaces. Un SMS con un link por una supuesta multa no es suyo.',
+        },
+        {
+          type: 'text',
+          text: 'Cuándo vence la patente, cómo se paga y qué pasa con las multas están en nuestras dos páginas del tema.',
+        },
+      ],
       links: [
         { label: 'SUCIVE: consultar y pagar la deuda', to: '/guias/pagar-patente-sucive-uruguay' },
         { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
@@ -130,12 +217,79 @@ export const comoSaberSiTengoDeudasGuide: Guide = {
     },
     {
       heading: 'Intendencia: contribución inmobiliaria y tributos',
-      body: 'En Montevideo el trámite se llama Información de deudas: muestra los saldos vencidos y a vencer de las cuentas de tributos, precios y otros ingresos, y la Intendencia dice que no tiene costo. En línea se entra con usuario ID Uruguay y contraseña o con la cédula electrónica, y después cargás los datos del titular y el número de cuenta corriente que querés consultar. Ese número es distinto para cada tributo y figura en la factura junto con el padrón: la contribución inmobiliaria tiene el suyo y los tributos domiciliarios, otro. Si no lo tenés a mano hay otras vías: el WhatsApp 099 019 500, escribiendo «chatear» y eligiendo Tributos; el 1950 3000, opción 2; la atención con agenda en el Servicio de Gestión de Contribuyentes de la sede, con entrada por la calle Soriano, o un centro comunal zonal sin agenda. En los otros dieciocho departamentos cada intendencia tiene su propio sistema, así que la consulta es en la tuya.',
+      body: 'En Montevideo, con el trámite Información de deudas, que según la Intendencia no tiene costo. En los otros dieciocho departamentos cada intendencia tiene su propio sistema: consultá en la tuya.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'El trámite de Montevideo muestra los saldos vencidos y a vencer de las cuentas de tributos, precios y otros ingresos.',
+        },
+        {
+          type: 'steps',
+          headings: false,
+          steps: [
+            {
+              title: 'Entrá en línea',
+              text: 'Con usuario ID Uruguay y contraseña o con la cédula electrónica.',
+            },
+            {
+              title: 'Cargá los datos',
+              text: 'Poné los del titular y el número de cuenta corriente que querés consultar. Figura en la factura junto con el padrón y es distinto para cada tributo: la contribución inmobiliaria tiene el suyo y los tributos domiciliarios, otro.',
+            },
+          ],
+        },
+        {
+          type: 'list',
+          items: [
+            '**Si no tenés el número a mano:** en Montevideo podés usar cualquiera de estas otras vías.',
+            '**WhatsApp:** 099 019 500, escribiendo «chatear» y eligiendo Tributos.',
+            '**Teléfono:** 1950 3000, opción 2.',
+            '**En la sede, con agenda:** Servicio de Gestión de Contribuyentes, con entrada por la calle Soriano.',
+            '**Sin agenda:** en un centro comunal zonal.',
+          ],
+        },
+      ],
       links: [{ label: 'Contribución inmobiliaria', to: '/contribucion-inmobiliaria-uruguay' }],
     },
     {
       heading: 'BPS y DGI: con tu usuario, no con una búsqueda abierta',
-      body: 'En el BPS, la consulta de deuda en línea es para empresas. El servicio «Consultar obligaciones pendientes, financiación de deudas y pagos realizados» muestra los adeudos pendientes, los convenios, los pagos y las observaciones sobre lo declarado, y lo usan los titulares de empresas de todas las aportaciones, sus representantes o terceros habilitados; se entra con el usuario personal BPS, con la cédula electrónica o con el usuario gub.uy. Si lo que necesitás es probar que no debés, el certificado especial acredita que no registrás adeudos «de especie alguna» y se pide para actos concretos, como vender un establecimiento o disolver una empresa; su vigencia y su costo están en nuestra página de certificados. Por teléfono, el BPS atiende en el *1997 desde el celular y en el 0800 1997 desde un fijo, de lunes a viernes de 8 a 18. En la DGI, entre los servicios abiertos a todos los usuarios no hay una consulta de deuda: entrás como usuario registrado, con tu cédula y la clave o con la cédula electrónica, y ahí están la bandeja de comunicaciones, las declaraciones presentadas, los pagos y los convenios y facilidades de pago. Si ya presentaste una declaración de IRPF o IASS, la clave se genera en línea con tu cédula, tu fecha de nacimiento y el total de ingresos de la última declaración; si no, se pide con la cédula en Abitab o en la DGI y se habilita una hora después. Qué es el certificado único y a quién no se le emite está en su propia página.',
+      body: 'En el BPS, la consulta de deuda en línea es para empresas y se entra con usuario. En la DGI no hay una consulta de deuda entre los servicios abiertos a todos: tenés que entrar como usuario registrado.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'En el BPS, el servicio se llama «Consultar obligaciones pendientes, financiación de deudas y pagos realizados».',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Qué muestra:** adeudos pendientes, convenios, pagos y observaciones sobre lo declarado.',
+            '**Quiénes lo usan:** titulares de empresas de todas las aportaciones, sus representantes o terceros habilitados.',
+            '**Cómo se entra:** con el usuario personal BPS, la cédula electrónica o el usuario gub.uy.',
+            '**Teléfonos:** *1997 desde el celular y 0800 1997 desde un fijo, de lunes a viernes de 8 a 18.',
+          ],
+        },
+        { type: 'text', text: 'Para probar que no debés al BPS está el certificado especial:' },
+        {
+          type: 'list',
+          items: [
+            '**Qué acredita:** que no registrás adeudos «de especie alguna».',
+            '**Cuándo se pide:** para actos concretos, como vender un establecimiento o disolver una empresa.',
+            '**Vigencia y costo:** están en nuestra página de certificados.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'En la DGI entrás con tu cédula y la clave o con la cédula electrónica:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Qué ves:** bandeja de comunicaciones, declaraciones presentadas, pagos, y convenios y facilidades de pago.',
+            '**Clave, si ya declaraste IRPF o IASS:** se genera en línea con tu cédula, tu fecha de nacimiento y el total de ingresos de la última declaración.',
+            '**Clave, si no declaraste:** se pide con la cédula en Abitab o en la DGI y se habilita una hora después.',
+            '**Certificado único:** qué es y a quién no se le emite está en su propia página.',
+          ],
+        },
+      ],
       links: [
         { label: 'Certificados del BPS', to: '/certificados-bps-uruguay' },
         { label: 'Certificado Único de DGI', to: '/certificado-unico-dgi-uruguay' },
@@ -143,7 +297,39 @@ export const comoSaberSiTengoDeudasGuide: Guide = {
     },
     {
       heading: 'UTE, OSE y Antel: por número de cuenta',
-      body: 'Las tres consultas que encontramos se hacen con el número de cuenta o por teléfono, no con la cédula. En UTE, el duplicado de facturas impagas sale con el número de cuenta, que está en la factura, y una verificación; también podés llamar a Telegestiones UTE, al 0800 1930 desde un fijo o al *1930 desde el celular, sin costo. En OSE, la página Mi Factura recomienda tener identificado el número de cuenta que figura en el recibo, y desde ahí se llega al duplicado y a la consulta de saldos de su portal de facturas, que tiene ingreso con usuario y clave. Para un padrón, OSE expide además una constancia de deuda por costo de obra de red (Decreto-Ley 14.497): se pide con usuario web OSE y cuesta 1 UR más IVA. En Antel, el 123, opción 1 «Facturación», te dice el importe y el vencimiento de la factura de fija e internet, y el *611 desde un móvil de Antel te da la del móvil; los convenios de pago se hacen en los locales habilitados o en MiAntel. Qué pasa si no pagás y cómo se lee cada factura están en nuestras páginas de cada servicio.',
+      body: 'Las tres consultas que encontramos se hacen con el número de cuenta o por teléfono, no con la cédula. En UTE y OSE, ese número está en la factura.',
+      blocks: [
+        { type: 'text', text: 'En UTE tenés dos vías:' },
+        {
+          type: 'list',
+          items: [
+            '**En línea:** el duplicado de facturas impagas sale con el número de cuenta y una verificación.',
+            '**Por teléfono:** Telegestiones UTE, 0800 1930 desde un fijo o *1930 desde el celular, sin costo.',
+          ],
+        },
+        { type: 'text', text: 'En OSE se empieza por la página Mi Factura:' },
+        {
+          type: 'list',
+          items: [
+            '**Qué tener a mano:** la página recomienda tener identificado el número de cuenta.',
+            '**Adónde te lleva:** al duplicado y a la consulta de saldos de su portal de facturas, que tiene ingreso con usuario y clave.',
+            '**Para un padrón:** OSE expide además una constancia de deuda por costo de obra de red (Decreto-Ley 14.497). Se pide con usuario web OSE y cuesta 1 UR más IVA.',
+          ],
+        },
+        { type: 'text', text: 'En Antel depende del servicio:' },
+        {
+          type: 'list',
+          items: [
+            '**Fija e internet:** el 123, opción 1 «Facturación», te dice el importe y el vencimiento de la factura.',
+            '**Móvil:** el *611 desde un móvil de Antel te da los de la factura del móvil.',
+            '**Convenios de pago:** en los locales habilitados o en MiAntel.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Qué pasa si no pagás y cómo se lee cada factura están en nuestras páginas de cada servicio.',
+        },
+      ],
       links: [
         { label: 'Qué pasa si no pago Antel', to: '/que-pasa-si-no-pago-antel' },
         { label: 'La factura de UTE', to: '/factura-de-ute-uruguay' },
@@ -152,7 +338,27 @@ export const comoSaberSiTengoDeudasGuide: Guide = {
     },
     {
       heading: 'Si te compraron la deuda o te llama un estudio',
-      body: 'Una deuda vendida puede no aparecer donde la buscás. La Central de Riesgos la alimentan las instituciones que enumera el BCU, y un comprador de carteras que no es ninguna de ellas puede no reportar ahí: la deuda desaparece del Banco Central y sigue en una base privada como el Clearing. Por eso, cuando te llama un estudio jurídico por algo que no reconocés, lo primero es pedir por escrito quién es hoy el acreedor, si gestiona la cobranza por cuenta del acreedor original o si compró el crédito, y el saldo desglosado con sus fechas. Con esa respuesta cruzás los datos con tus dos informes, el del BCU y el del Clearing, antes de pagar o firmar nada. Cuándo te obliga una cesión y qué puede hacer y qué no un estudio de cobranza están en dos guías aparte.',
+      body: 'Si un estudio jurídico te llama por algo que no reconocés, primero pedile por escrito los datos de la deuda. Cruzalos con tus informes del BCU y del Clearing antes de pagar o firmar nada.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Acreedor:** quién es hoy.',
+            '**Papel del estudio:** si gestiona la cobranza por cuenta del acreedor original o si compró el crédito.',
+            '**Saldo:** desglosado, con sus fechas.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'Puede no figurar en el BCU',
+          text: 'La Central de Riesgos la alimentan las instituciones que enumera el BCU. Un comprador de carteras que no es ninguna de ellas puede no reportar ahí: la deuda desaparece del Banco Central y sigue en una base privada como el Clearing.',
+        },
+        {
+          type: 'text',
+          text: 'Cuándo te obliga una cesión y qué puede hacer y qué no un estudio de cobranza están en dos guías aparte.',
+        },
+      ],
       links: [
         { label: 'Me compraron la deuda', to: '/guias/me-compraron-la-deuda-uruguay' },
         { label: 'Te llama un estudio de cobranza', to: '/guias/estudio-de-cobranza-uruguay' },
@@ -160,12 +366,56 @@ export const comoSaberSiTengoDeudasGuide: Guide = {
     },
     {
       heading: 'Si encontrás un error o una deuda que no es tuya',
-      body: 'El camino depende del registro. Para la Central de Riesgos, el BCU indica que primero se reclama ante la institución que informó el dato: tiene que darte un número de reclamo y contestarte a los 15 días corridos, un plazo que puede prorrogar avisándote. Si la respuesta no te convence o no llega, hacés la denuncia ante el BCU con el formulario del trámite en gub.uy o en persona en Diagonal Fabini 777, Montevideo, de lunes a viernes de 12 a 16. Para una base privada como el Clearing rige el artículo 15 de la Ley 18.331: podés pedir sin costo que rectifiquen, actualicen o supriman un dato con error o falso, y el responsable tiene cinco días hábiles para hacerlo o explicarte por qué no corresponde; el detalle está en nuestra página sobre el Clearing. Si la deuda viene de una cédula perdida o robada, hacé la denuncia de la cédula: según la guía de IMPO sobre el Clearing, por un convenio con el Ministerio del Interior esas denuncias pasan de inmediato a esa base.',
+      body: 'Depende del registro. Si es la Central de Riesgos, el BCU indica reclamar primero ante la institución que informó el dato. Si es una base privada como el Clearing, podés pedir sin costo que lo corrijan o lo supriman.',
+      blocks: [
+        {
+          type: 'steps',
+          headings: false,
+          steps: [
+            {
+              title: 'Central de Riesgos: reclamá',
+              text: 'La institución tiene que darte un número de reclamo y contestarte a los 15 días corridos, un plazo que puede prorrogar avisándote.',
+            },
+            {
+              title: 'Después, denunciá ante el BCU',
+              text: 'Si la respuesta no te convence o no llega, usá el formulario del trámite en gub.uy o andá a Diagonal Fabini 777, Montevideo, de lunes a viernes de 12 a 16.',
+            },
+          ],
+        },
+        {
+          type: 'list',
+          items: [
+            '**Qué pedir a una base privada:** que rectifiquen, actualicen o supriman un dato con error o falso (artículo 15 de la Ley 18.331).',
+            '**Plazo de la base privada:** el responsable tiene cinco días hábiles para hacerlo o explicarte por qué no corresponde.',
+            '**Cédula perdida o robada:** si la deuda viene de ahí, hacé la denuncia de la cédula.',
+            '**Aviso al Clearing:** según la guía de IMPO, por un convenio con el Ministerio del Interior esas denuncias pasan de inmediato a esa base.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'El detalle del reclamo a una base privada está en nuestra página sobre el Clearing.',
+        },
+      ],
       links: [{ label: 'Tus derechos ante el Clearing', to: '/salir-del-clearing' }],
     },
     {
       heading: '¿Prescribió? Que no figure no quiere decir que no la debas',
-      body: 'Figurar en un registro y deber son dos cosas que corren por separado. En el Clearing, una deuda impaga se registra por cinco años desde que se incorpora, y si sigue impaga el acreedor puede pedir por única vez otros cinco; una deuda pagada queda marcada como cancelada hasta cinco años desde el pago, sin renovación (Ley 18.331, artículo 22), y Equifax declara que conserva la operación cancelada con atraso tres años. La Central de Riesgos no publica las deudas con más de 15 años de su vencimiento, ni los créditos ya prescriptos ni los extinguidos por remisión. La prescripción es otra cosa: es el plazo que tiene el acreedor para reclamarte en un juicio, con sus propias reglas. Una deuda puede dejar de figurar y seguir siendo exigible, o prescribir y seguir en el registro. Los plazos de las deudas privadas y los de las deudas con el Estado, que van por otro régimen, están en sus guías.',
+      body: 'Figurar en un registro y deber son cosas distintas. Una deuda puede dejar de figurar y seguir siendo exigible, o prescribir y seguir en el registro.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Impaga en el Clearing:** se registra por cinco años desde que se incorpora. Si sigue impaga, el acreedor puede pedir por única vez otros cinco (Ley 18.331, artículo 22).',
+            '**Pagada en el Clearing:** queda marcada como cancelada hasta cinco años desde el pago, sin renovación (mismo artículo).',
+            '**Cancelada con atraso:** Equifax declara que conserva la operación tres años.',
+            '**Central de Riesgos:** no publica las deudas con más de 15 años de su vencimiento, ni los créditos ya prescriptos ni los extinguidos por remisión.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'La prescripción es el plazo que tiene el acreedor para reclamarte en un juicio, con sus propias reglas. Los plazos de las deudas privadas y los de las deudas con el Estado, que van por otro régimen, están en sus guías.',
+        },
+      ],
       links: [
         {
           label: 'Cuándo prescribe una deuda privada',
@@ -518,7 +768,24 @@ export const comprarEnSheinGuide: Guide = {
   sections: [
     {
       heading: '¿Shein envía a Uruguay? Sí, directo',
-      body: `Sí. La página oficial de información de envío de Shein, con Uruguay elegido como ubicación, muestra un único método, el envío estándar, con un plazo estimado de 8 a 13 días laborables y de 1 a 3 días de procesado antes de que el paquete salga. Cuesta US$ 12,90 en los pedidos de hasta US$ 79 y es gratis en los de más de US$ 79. Para un pedido común no hace falta casillero ni intermediario: lo cargás con tu dirección en Uruguay y viene a tu nombre. Lo leímos por última vez el ${SHEIN_VERIFIED_LABEL} y Shein lo puede cambiar sin aviso, así que la cifra que manda es la que te muestra el carrito el día que comprás. Lo que esa página no dice es quién te entrega el paquete una vez que entra al país, ni nada sobre la aduana uruguaya: tiene una advertencia propia para Honduras y ninguna para Uruguay.`,
+      body: 'Sí, directo a tu dirección en Uruguay y a tu nombre. Para un pedido común no hace falta casillero ni intermediario. El envío cuesta US$ 12,90 en pedidos de hasta US$ 79 y es gratis en los de más de US$ 79.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Método:** la página oficial de envío de Shein, con Uruguay como ubicación, muestra uno solo, el estándar.',
+            '**Procesado:** de 1 a 3 días antes de que el paquete salga.',
+            '**Envío:** plazo estimado de 8 a 13 días laborables.',
+            '**Lo que no dice:** quién te entrega el paquete en el país, ni nada sobre la aduana uruguaya. Tiene una advertencia propia para Honduras y ninguna para Uruguay.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Manda el carrito',
+          text: `Lo leímos por última vez el ${SHEIN_VERIFIED_LABEL} y Shein lo puede cambiar sin aviso. La cifra que vale es la que te muestra el carrito el día que comprás.`,
+        },
+      ],
       table: {
         headers: ['Qué', 'Lo que publica Shein para Uruguay'],
         rows: [
@@ -534,11 +801,81 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       heading: 'Cómo comprar en Shein desde Uruguay: sitio, app y moneda',
-      body: 'Se compra en shein.com o en su app oficial, que en Google Play publica Roadget Business Pte. Ltd., la empresa que según los términos de Shein opera el sitio y la aplicación. Abierto desde Uruguay, el sitio no te manda a una versión local: queda en www.shein.com, en español, con Uruguay como país de envío y los precios en dólares. El pedido sigue los cinco pasos de la página de Shein: elegís talle, color y cantidad y lo agregás a la cesta; vas a la cesta; entrás con tu cuenta o te registrás con tu email; cargás la dirección, el medio de pago y la opción de envío y tocás «Realizar pedido»; completás los datos de pago. Después te llega un email de confirmación. Se paga con tarjeta de crédito o de débito y el cargo se hace en el momento del pedido. La página de métodos de pago no menciona cuotas, y el pago posterior que nombran los términos «solo está disponible en ciertos países», sin decir si Uruguay es uno. El selector de moneda, arriba a la derecha, te deja ver los precios en pesos uruguayos, pero la lista de monedas de esa misma página de pagos no incluye el peso uruguayo: mirá en qué moneda figura el total antes de confirmar. El total es el precio de los productos más el envío, y como la tabla de envío arranca en US$ 0, Shein no publica un mínimo de compra. Shein no publica ninguna tienda física en Uruguay: se describe como un retailer de moda online y su página «Sobre nosotros» no nombra ningún local. Tampoco necesitás tarjeta de crédito, porque la de débito sirve; para la franquicia vale una tarjeta de crédito o débito internacional o el dinero electrónico internacional de una institución regulada por el Banco Central.',
+      body: 'Comprás en shein.com o en su app oficial, en español, con Uruguay como país de envío y los precios en dólares. Pagás con tarjeta de crédito o de débito y el cargo se hace en el momento del pedido.',
+      blocks: [
+        {
+          type: 'steps',
+          headings: false,
+          steps: [
+            {
+              title: 'Elegí',
+              text: 'Marcá talle, color y cantidad y agregá el producto a la cesta.',
+            },
+            { title: 'Andá a la cesta', text: 'Ahí está lo que agregaste.' },
+            { title: 'Entrá', text: 'Usá tu cuenta o registrate con tu email.' },
+            {
+              title: 'Cargá los datos',
+              text: 'Poné la dirección, el medio de pago y la opción de envío y tocá «Realizar pedido».',
+            },
+            {
+              title: 'Pagá',
+              text: 'Completá los datos de pago. Después te llega un email de confirmación.',
+            },
+          ],
+        },
+        { type: 'text', text: 'Sobre el pago y el total:' },
+        {
+          type: 'list',
+          items: [
+            '**Cuotas:** la página de métodos de pago no las menciona.',
+            '**Pago posterior:** según los términos, «solo está disponible en ciertos países», sin decir si Uruguay es uno.',
+            '**Total:** es el precio de los productos más el envío. Shein no publica un mínimo de compra; la tabla de envío arranca en US$ 0.',
+            '**Para la franquicia:** vale una tarjeta de crédito o débito internacional o el dinero electrónico internacional de una institución regulada por el Banco Central.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Mirá la moneda del total',
+          text: 'El selector de arriba a la derecha muestra precios en pesos uruguayos, pero la lista de monedas de la página de pagos no incluye el peso uruguayo. Fijate en qué moneda figura el total antes de confirmar.',
+        },
+        { type: 'text', text: 'Sobre el sitio, la app y las tiendas:' },
+        {
+          type: 'list',
+          items: [
+            '**App oficial:** en Google Play la publica Roadget Business Pte. Ltd., la empresa que según los términos de Shein opera el sitio y la aplicación.',
+            '**Sitio:** abierto desde Uruguay queda en www.shein.com, no te manda a una versión local.',
+            '**Tienda física:** no publica ninguna en Uruguay. Se describe como un retailer de moda online y su página «Sobre nosotros» no nombra ningún local.',
+          ],
+        },
+      ],
     },
     {
       heading: '¿Cuánto demora en llegar un pedido de Shein a Uruguay?',
-      body: `Entre ${SHEIN_TOTAL_MIN_DAYS} y ${SHEIN_TOTAL_MAX_DAYS} días laborables desde que pagás, según lo que publica Shein: de ${SHEIN_PROCESSING_DAYS[0]} a ${SHEIN_PROCESSING_DAYS[1]} días de procesado antes del despacho más ${SHEIN_STD_TRANSIT_DAYS[0]} a ${SHEIN_STD_TRANSIT_DAYS[1]} días laborables de envío estándar, porque su ayuda define el tiempo de entrega como «Tiempo de procesamiento + Tiempo de envío». En el calendario son casi dos semanas como mínimo y algo más de tres como máximo. Es una estimación: la página de envíos avisa que el paquete puede retrasarse por demoras en vuelos, productos en preventa o personalizados, condiciones meteorológicas u otros factores, y los términos agregan que en períodos de gran actividad comercial las entregas pueden demorar más. Shein no dice si ese plazo incluye el despacho en la Aduana uruguaya y el pago del IVA, que vienen cuando el paquete ya está en el país. La fecha más precisa es la del seguimiento de tu pedido: Shein pide que contactes a su atención al cliente si el paquete sigue sin entregarse 48 horas después de la fecha estimada, y el reclamo por un pedido que no llegó se hace dentro de los 90 días desde el pago.`,
+      body: `Entre ${SHEIN_TOTAL_MIN_DAYS} y ${SHEIN_TOTAL_MAX_DAYS} días laborables desde que pagás, según lo que estima Shein, pero puede retrasarse. Shein no dice si ese plazo incluye el despacho en la Aduana uruguaya y el pago del IVA.`,
+      blocks: [
+        {
+          type: 'text',
+          text: 'En el calendario, la estimación da casi dos semanas como mínimo y algo más de tres como máximo. Shein define el tiempo de entrega como «Tiempo de procesamiento + Tiempo de envío».',
+        },
+        {
+          type: 'list',
+          items: [
+            `**Procesado:** de ${SHEIN_PROCESSING_DAYS[0]} a ${SHEIN_PROCESSING_DAYS[1]} días antes del despacho.`,
+            `**Envío estándar:** de ${SHEIN_STD_TRANSIT_DAYS[0]} a ${SHEIN_STD_TRANSIT_DAYS[1]} días laborables.`,
+            '**Motivos de retraso:** demoras en vuelos, productos en preventa o personalizados, condiciones meteorológicas u otros factores, según la página de envíos.',
+            '**Más demora:** según los términos, puede haberla en períodos de gran actividad comercial.',
+            '**Aduana e IVA:** vienen cuando el paquete ya está en el país.',
+            '**Fecha más precisa:** la del seguimiento de tu pedido.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Si no llega, reclamá a tiempo',
+          text: 'Contactá a la atención al cliente de Shein si sigue sin entregarse 48 horas después de la fecha estimada. El reclamo por un pedido que no llegó se hace dentro de los 90 días desde el pago.',
+        },
+      ],
       table: {
         headers: ['Desde el pago', 'Plazo'],
         rows: [
@@ -557,11 +894,50 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       heading: 'Cómo comprobarlo con tu propia dirección',
-      body: 'La prueba definitiva no es una página informativa sino el checkout. La propia Shein lo aclara: por restricciones logísticas la entrega no está disponible en algunas áreas, y si al hacer el pedido no podés escribir tu dirección, tu zona no está cubierta. Antes de armar un carrito grande, entrá con tu cuenta, cargá la dirección donde vas a recibir y mirá qué método y qué costo te ofrece. Por defecto el sitio te muestra los precios en dólares, y lo que pagás de envío no es un detalle: si figura sumado en la factura de Shein, integra el valor sobre el que se calculan los impuestos, porque el Decreto 50/026 toma el total de la factura original de compra, incluidos todos los conceptos que figuren adicionados en ella (art. 5). Fijate también en el nombre: si pensás usar la franquicia, el titular de la tarjeta, el comprador y el destinatario tienen que ser la misma persona.',
+      body: 'Probalo en el checkout: si al hacer el pedido no podés escribir tu dirección, tu zona no está cubierta. Shein aclara que, por restricciones logísticas, no entrega en algunas áreas.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'Antes de armar un carrito grande, entrá con tu cuenta, cargá la dirección donde vas a recibir y mirá qué método y qué costo te ofrece. Por defecto, los precios aparecen en dólares.',
+        },
+        {
+          type: 'list',
+          items: [
+            '**El envío suma impuestos:** si figura sumado en la factura de Shein, integra el valor sobre el que se calculan.',
+            '**Por qué:** el Decreto 50/026 toma el total de la factura original de compra, incluidos todos los conceptos que figuren adicionados en ella (art. 5).',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Mismo nombre para la franquicia',
+          text: 'Si pensás usarla, el titular de la tarjeta, el comprador y el destinatario tienen que ser la misma persona.',
+        },
+      ],
     },
     {
       heading: '¿Directo o por casillero?',
-      body: 'Con Shein, el casillero en Miami resuelve un problema que no tenés, porque la tienda ya entrega en Uruguay. Y no cuentes con que te ahorre el IVA. La exoneración de los envíos procedentes de Estados Unidos sigue al vendedor, no al recorrido: el Decreto 50/026 la reserva a los envíos «embarcados por el vendedor residente fiscal en dicho país, con destino al territorio nacional», y esa residencia se acredita con la factura (art. 3). Comprando con tu dirección en Uruguay, los términos de Shein nombran como vendedora a Fashion Choice Pte. Ltd. (5.5). Si cargás una dirección de Miami, esos mismos términos dicen que te pueden redirigir al sitio local del país al que se envía y que quedás sujeto a los términos de ese sitio (1.1), y los del sitio de Estados Unidos nombran otro vendedor según el producto, SHEIN Distribution Corporation o un vendedor tercero (5.4). Shein no publica cómo queda la factura en ese caso, y el art. 3 pide las dos cosas: un vendedor residente fiscal en Estados Unidos y que sea él quien embarque el envío hacia Uruguay. Lo que sí cambia con el casillero es la cuenta, porque se suma el flete por kilo que cobra el courier desde Miami. La comparación completa, ruta por ruta y con los números de tu compra, está en la página de envío directo o casillero, y las tarifas de cada courier, en su comparativa.',
+      body: 'Directo: Shein ya entrega en Uruguay, así que el casillero en Miami no te resuelve nada. Tampoco cuentes con que te ahorre el IVA, y además suma el flete por kilo que cobra el courier desde Miami.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'La exoneración de los envíos procedentes de Estados Unidos sigue al vendedor, no al recorrido. El Decreto 50/026 la reserva a los «embarcados por el vendedor residente fiscal en dicho país, con destino al territorio nacional» (art. 3).',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Dos condiciones (art. 3):** un vendedor residente fiscal en Estados Unidos, acreditado con la factura, y que sea él quien embarque el envío hacia Uruguay.',
+            '**Con dirección en Uruguay:** los términos de Shein nombran como vendedora a Fashion Choice Pte. Ltd. (5.5).',
+            '**Con dirección de Miami:** te pueden redirigir al sitio local del país al que se envía y quedás sujeto a los términos de ese sitio (1.1).',
+            '**Sitio de Estados Unidos:** nombra otro vendedor según el producto, SHEIN Distribution Corporation o un vendedor tercero (5.4).',
+            '**Lo que no se sabe:** Shein no publica cómo queda la factura si cargás una dirección de Miami.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'La comparación ruta por ruta, con los números de tu compra, está en la página de envío directo o casillero. Las tarifas de cada courier, en su comparativa.',
+        },
+      ],
       links: [
         { label: 'Envío directo o casillero', to: '/envio-directo-o-casillero-uruguay' },
         { label: 'Comparativas de couriers', to: '/comparativas/couriers' },
@@ -570,7 +946,34 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       heading: 'Cuánto pagás al recibirlo',
-      body: `En el carrito de Shein pagás la ropa y el envío; los impuestos uruguayos aparecen después, cuando el paquete ya está en el país. La ayuda de Shein lo dice así: tu pago cubre solo los artículos y el envío, y los aranceles o impuestos de importación son responsabilidad del destinatario; su página de envíos para Uruguay no menciona ningún cobro de impuestos. El Decreto 50/026 hace responsable al operador postal que desconsolida el envío: liquida los tributos, los paga ante la Dirección Nacional de Aduanas y no te puede entregar el paquete hasta haber acreditado ese pago (art. 8). El régimen, en una frase: aunque uses la franquicia, una compra de Shein paga IVA a la tasa básica del ${IVA_PCT} sobre el valor de factura, con un mínimo de ${IVA_FLOOR} por envío. En una factura de hasta ${sheinUsd(SHEIN_FLOOR_UP_TO_USD)} el ${IVA_PCT} da menos que ese mínimo, así que el IVA queda fijo en ${IVA_FLOOR}: por eso ${sheinUsd(EJ_75.cart)} de ropa terminan en ${sheinUsd(EJ_75.total)} y ${sheinUsd(EJ_80.cart)} en ${sheinUsd(EJ_80.total)}, porque al pasar de US$ ${SHEIN_FREE_SHIPPING_OVER_USD} Shein deja de cobrar el envío y el impuesto no sube. Por encima de ${sheinUsd(SHEIN_FLOOR_UP_TO_USD)} de factura manda el ${IVA_PCT}: en el carrito de ${sheinUsd(EJ_120.cart)} de la tabla da ${sheinUsd(EJ_120.iva)}. La tabla suma el envío de Shein a la factura, porque el art. 5 toma el total de la factura con todos sus conceptos. La última columna es la prestación única del ${SIMPLIFIED_RATE_PCT} % sobre la factura, que reemplaza al IVA cuando ya usaste los tres envíos del año o el cupo, o cuando el envío no cumple las condiciones de la franquicia. Los totales no incluyen el cargo que el operador pueda cobrar por su gestión, que no es un tributo. La cuenta con tu propia compra está en la calculadora de impuestos de importación, y lo que cambia cuando se te acaba el cupo, en las páginas del impuesto Temu, que valen igual para Shein.`,
+      body: `Con franquicia pagás IVA del ${IVA_PCT} sobre la factura, mínimo ${IVA_FLOOR} por envío. Sin ella, pagás la prestación única del ${SIMPLIFIED_RATE_PCT} % en lugar del IVA. Se paga aparte del carrito, con el paquete ya en el país.`,
+      blocks: [
+        { type: 'text', text: 'Si usás la franquicia:' },
+        {
+          type: 'list',
+          items: [
+            `**Factura de hasta ${sheinUsd(SHEIN_FLOOR_UP_TO_USD)}:** el ${IVA_PCT} da menos que el mínimo, así que el IVA queda fijo en ${IVA_FLOOR}.`,
+            `**Con ${sheinUsd(EJ_75.cart)} de ropa:** terminás en ${sheinUsd(EJ_75.total)}.`,
+            `**Con ${sheinUsd(EJ_80.cart)}:** terminás en ${sheinUsd(EJ_80.total)}. Al pasar de US$ ${SHEIN_FREE_SHIPPING_OVER_USD} Shein no cobra el envío y el impuesto no sube.`,
+            `**Factura mayor a ${sheinUsd(SHEIN_FLOOR_UP_TO_USD)}:** manda el ${IVA_PCT}. En el carrito de ${sheinUsd(EJ_120.cart)} da ${sheinUsd(EJ_120.iva)}.`,
+          ],
+        },
+        { type: 'text', text: 'Sobre la tabla y el cobro:' },
+        {
+          type: 'list',
+          items: [
+            '**Cuándo va la prestación única:** si ya usaste los tres envíos del año o el cupo, o si el envío no cumple las condiciones de la franquicia. Se calcula sobre la factura y es la última columna.',
+            '**Envío incluido:** la tabla lo suma a la factura, porque el art. 5 del Decreto 50/026 toma el total de la factura con todos sus conceptos.',
+            '**Cargo del operador:** los totales de los ejemplos y de la tabla no incluyen el cargo que el operador pueda cobrar por su gestión, que no es un tributo.',
+            '**Qué dice Shein:** tu pago cubre solo artículos y envío; los aranceles o impuestos de importación son del destinatario. Su página de envíos para Uruguay no menciona ningún cobro de impuestos.',
+            '**Quién liquida:** el operador postal que desconsolida el envío. Paga ante la Dirección Nacional de Aduanas y no te puede entregar el paquete hasta acreditarlo (Decreto 50/026, art. 8).',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Hacé la cuenta de tu compra en la calculadora de impuestos de importación. Lo que cambia cuando se te acaba el cupo está en las páginas del impuesto Temu, que valen igual para Shein.',
+        },
+      ],
       table: {
         headers: [
           'Ropa en el carrito',
@@ -598,7 +1001,50 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       heading: 'Después de pagar: quién declara el paquete y qué datos te piden',
-      body: 'El seguimiento está en «Mis pedidos». Shein no publica qué empresa trae el pedido a Uruguay: su ayuda dice que pegues el número de seguimiento en 17track para ver qué empresa de mensajería lo tiene y contactarla. Cuando el paquete entra al país, ese operador postal o courier hace la declaración ante la Aduana, y el Decreto 50/026 lo obliga a registrar de cada envío, entre otros datos, el número de documento, el nombre completo del titular de la encomienda y del medio de pago, su domicilio y, de la tarjeta, el tipo, el emisor y los cuatro últimos dígitos (art. 9). Por eso es esperable que después de comprar te pidan la cédula. Poné tu nombre completo tal como figura en ella: los términos de Shein exigen nombres de destinatario, direcciones y nombres del pagador válidos y dicen que no se hace responsable ni da compensación si un dato que falta o está mal impide el despacho aduanero, y la Aduana avisa que la declaración es una declaración jurada y que el envío no se libera hasta que la información sea correcta. La Aduana nunca pide el número completo de la tarjeta ni su código de seguridad. El IVA se paga a través de ese mismo operador, que no puede entregarte el paquete sin haber acreditado el pago ante la Aduana: antes de pagar un enlace que te llegó por mensaje, fijate en 17track, con el número de seguimiento de «Mis pedidos», qué empresa tiene tu paquete, y que el aviso venga de esa empresa. Si no pagás y el paquete vuelve, Shein dice que te reembolsa los artículos, pero no el envío, y que no devuelve los derechos de aduana. Aparte está el registro de identidad de la Aduana para usar la franquicia: por ahora es voluntario, la Aduana anuncia que después será obligatorio, se hace una sola vez y pide identidad digital de nivel intermedio o superior. Si el paquete entra por el Correo Uruguayo, cómo se declara está en la página de declarar una compra del exterior, y si te lo llevan a tu casa o lo retirás en una sucursal o agencia, en la de dónde te entregan el paquete.',
+      body: 'Declara el operador postal o courier que trae el paquete, y es esperable que te pida la cédula. También le pagás a él el IVA: sin acreditar ese pago ante la Aduana no te lo puede entregar.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'Shein no publica qué empresa trae el pedido a Uruguay. Su ayuda dice que pegues el número de seguimiento, que está en «Mis pedidos», en 17track para ver qué empresa de mensajería lo tiene y contactarla.',
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Antes de pagar un enlace',
+          text: 'Si te llegó por mensaje, fijate en 17track, con el número de seguimiento de «Mis pedidos», qué empresa tiene tu paquete y que el aviso venga de esa empresa.',
+        },
+        {
+          type: 'text',
+          text: 'Cuando el paquete entra al país, el Decreto 50/026 (art. 9) obliga al operador a registrar, entre otros datos:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Datos tuyos:** número de documento, domicilio y nombre completo del titular de la encomienda y del medio de pago.',
+            '**Datos de la tarjeta:** tipo, emisor y los cuatro últimos dígitos. La Aduana nunca pide el número completo ni el código de seguridad.',
+          ],
+        },
+        { type: 'text', text: 'Los datos tienen que estar bien:' },
+        {
+          type: 'list',
+          items: [
+            '**Tu nombre:** ponelo completo, tal como figura en la cédula. Los términos de Shein exigen nombres de destinatario y pagador y direcciones válidos.',
+            '**Si un dato falta o está mal:** los términos de Shein dicen que no se hace responsable ni da compensación si eso impide el despacho aduanero.',
+            '**Declaración ante la Aduana:** la Aduana avisa que es una declaración jurada y que el envío no se libera hasta que la información sea correcta.',
+            '**Si no pagás el IVA y el paquete vuelve:** Shein dice que reembolsa los artículos, pero no el envío ni los derechos de aduana.',
+          ],
+        },
+        { type: 'text', text: 'Aparte, según tu caso:' },
+        {
+          type: 'list',
+          items: [
+            '**Registro de identidad de la Aduana:** sirve para usar la franquicia. Por ahora es voluntario; la Aduana anuncia que después será obligatorio.',
+            '**Cómo es el registro:** se hace una sola vez y pide identidad digital de nivel intermedio o superior.',
+            '**Si entra por el Correo Uruguayo:** cómo se declara está en la página de declarar una compra del exterior.',
+            '**Entrega del Correo Uruguayo:** si te lo llevan a tu casa o lo retirás en una sucursal o agencia, está en la página de dónde te entregan el paquete.',
+          ],
+        },
+      ],
       links: [
         { label: 'Cómo declarar una compra del exterior', to: '/declarar-compra-exterior-uruguay' },
         { label: 'Dónde te entregan el paquete', to: '/donde-te-entregan-el-paquete-uruguay' },
@@ -606,18 +1052,102 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       heading: 'Cuántas franquicias te quedan',
-      body: 'La franquicia no cuenta pedidos, cuenta envíos: el Decreto 50/026 la limita a tres por año civil y por persona, cualquiera sea el monto de cada uno, y todos descuentan del mismo cupo anual (art. 4). Con Shein eso pesa: sus términos dicen que despacha desde almacenes en distintos países y que puede dividir un pedido de más de un artículo en varios paquetes «a nuestra propia discreción», y su ayuda da tres motivos, artículos de almacenes distintos, tiempos de preparación distintos y límites de peso de la aduana o de la mensajería. Si una compra te llega partida en dos paquetes, cada uno puede consumir su propio envío del cupo y pagar su propio mínimo de IVA, así que mirá el seguimiento de cada uno. Los requisitos se chequean y son duros: persona física mayor de edad con documento uruguayo, uso personal y sin fines comerciales, pago con tarjeta de crédito o débito internacional o con dinero electrónico internacional de una institución regulada por el Banco Central, y el mismo titular en el medio de pago, en la compra y en el destino. Cuántos envíos tenés registrados lo consultás en la Aduana con tu identidad digital; los topes de hoy están en la página de la franquicia.',
+      body: 'Tenés tres por año civil y por persona, y se cuentan por envío, no por pedido. Cuántos llevás registrados lo consultás en la Aduana con tu identidad digital.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'El límite vale cualquiera sea el monto de cada envío, y todos descuentan del mismo cupo anual (Decreto 50/026, art. 4). Los topes de hoy están en la página de la franquicia.',
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Un pedido puede gastar dos envíos',
+          text: 'Si una compra te llega en dos paquetes, cada uno puede consumir su propio envío del cupo y pagar su propio mínimo de IVA. Mirá el seguimiento de cada uno.',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Por qué se divide:** Shein despacha desde almacenes en distintos países y puede partir un pedido de más de un artículo «a nuestra propia discreción».',
+            '**Motivos que da su ayuda:** almacenes distintos, tiempos de preparación distintos y límites de peso de la aduana o de la mensajería.',
+            '**Requisito, persona:** física, mayor de edad y con documento uruguayo.',
+            '**Requisito, uso:** personal y sin fines comerciales.',
+            '**Requisito, pago:** tarjeta de crédito o débito internacional, o dinero electrónico internacional de una institución regulada por el Banco Central.',
+            '**Requisito, titular:** el mismo en el medio de pago, en la compra y en el destino. Todos los requisitos se chequean.',
+          ],
+        },
+      ],
       links: [
         { label: 'Franquicia de aduana: los topes de hoy', to: '/franquicia-aduana-uruguay' },
       ],
     },
     {
       heading: 'Talles y devoluciones: lo que dice Shein',
-      body: 'La política de devolución que Shein muestra para Uruguay acepta, bajo ciertas condiciones, devoluciones dentro de los 30 días posteriores a la recepción de la mayoría de los artículos nuevos. La ropa tiene que volver sin usar, sin lavar, sin modificaciones y con las etiquetas originales, y hay artículos que no se devuelven, entre ellos bodis, trajes de baño, lencería, ropa interior, joyería, artículos de belleza, cosméticos con el precinto roto, personalizados y los marcados como no retornables. La devolución se pide desde "Mis pedidos", y el único método que figura es la devolución autogestionada: el envío de vuelta lo pagás vos a la empresa de logística que elijas, y la tabla de Shein dice que ese costo no se reembolsa. La misma política abre una excepción para artículos de exceso de tamaño o peso y para devoluciones desde zonas remotas, pero no aclara si Uruguay cuenta como una, así que guardá el comprobante y preguntalo antes. Tampoco te devuelve el envío original. El reembolso va al saldo de tu cuenta Shein o al medio de pago original, y es por lo que le pagaste a Shein: el IVA que pagaste al recibir el paquete no fue a Shein, así que no viene incluido. A una tarjeta de crédito o débito, Shein dice que procesa el reembolso en 24 horas y que el banco tarda de 5 a 10 días hábiles, a veces hasta 30. La salida del paquete al exterior la registra el operador postal y, si su valor no pasa de US$ 200, está exenta de tributos (Decreto 50/026, art. 10).',
+      body: 'Shein acepta, bajo ciertas condiciones, devoluciones dentro de los 30 días posteriores a la recepción de la mayoría de los artículos nuevos. El envío de vuelta lo pagás vos y, salvo excepciones, no se reembolsa.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**La ropa vuelve:** sin usar, sin lavar, sin modificaciones y con las etiquetas originales.',
+            '**No se devuelven, entre otros:** bodis, trajes de baño, lencería, ropa interior, joyería, artículos de belleza y cosméticos con el precinto roto.',
+            '**Tampoco:** los personalizados y los marcados como no retornables.',
+            '**Cómo se pide:** desde "Mis pedidos". El único método que figura es la devolución autogestionada, con la empresa de logística que elijas.',
+            '**Salida al exterior:** la registra el operador postal. Está exenta de tributos si el valor del paquete no pasa de US$ 200 (Decreto 50/026, art. 10).',
+          ],
+        },
+        { type: 'text', text: 'El reembolso:' },
+        {
+          type: 'list',
+          items: [
+            '**Dónde va el reembolso:** al saldo de tu cuenta Shein o al medio de pago original.',
+            '**Qué no incluye:** el envío original ni el IVA que pagaste al recibir el paquete, porque ese IVA no fue a Shein.',
+            '**A tarjeta de crédito o débito:** Shein dice que lo procesa en 24 horas y que el banco tarda de 5 a 10 días hábiles, a veces hasta 30.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'Excepciones al costo de vuelta',
+          text: 'Son dos: los artículos de exceso de tamaño o peso y las devoluciones desde zonas remotas. La política no aclara si Uruguay cuenta como zona remota: guardá el comprobante y preguntalo antes.',
+        },
+      ],
     },
     {
       heading: 'Si no llega, falta algo o vino fallado',
-      body: 'Shein pone tres plazos distintos y cada uno se cuenta desde una fecha diferente. Si el pedido no llegó en el plazo estimado, tenés que contactar a su atención al cliente dentro de los 90 días desde la fecha de pago. Si el seguimiento dice entregado y no lo recibiste, o llegó con artículos de menos o equivocados, el plazo es de 60 días desde la fecha de entrega que figura en el seguimiento. Un artículo defectuoso o dañado se reclama dentro de los 180 días desde la fecha del pedido. Ojo con un cuarto plazo, el de los términos generales: un reclamo por faltantes o daños ocurridos antes de la entrega «debe presentarse» dentro de los cinco días posteriores a la recepción, así que, si te falta algo, reclamá dentro de esos cinco días aunque la página de envíos te dé 60. Además de la política de la tienda está la ley: una compra a distancia que aceptás desde Uruguay se rige por la ley uruguaya (Ley 19.920, art. 50), y la Ley 17.250 cuenta como proveedor también a la empresa extranjera (art. 3), con el derecho de arrepentimiento de cinco días hábiles de su art. 16. Tener la ley de tu lado no es lo mismo que poder hacerla cumplir contra una empresa sin oficina en el país, cuyos términos, para un comprador de Uruguay, ponen la compra bajo las leyes de Singapur: por eso conviene reclamar primero dentro de Shein, por escrito y con capturas, y, si pagaste con tarjeta, saber cómo funciona el contracargo.',
+      body: 'Reclamá primero dentro de Shein, por escrito y con capturas. Si te falta algo o llegó dañado, hacelo dentro de los cinco días de recibido. Para lo demás, el plazo depende del problema.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'Plazos que pone Shein, cada uno contado desde una fecha diferente:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**No llegó en el plazo estimado:** contactá a su atención al cliente dentro de los 90 días desde la fecha de pago.',
+            '**Dice entregado y no lo recibiste:** 60 días desde la fecha de entrega que figura en el seguimiento.',
+            '**Artículos de menos o equivocados:** también 60 días desde la fecha de entrega que figura en el seguimiento. Si te faltan artículos, mirá el aviso.',
+            '**Defectuoso o dañado:** 180 días desde la fecha del pedido. Si el daño ocurrió antes de la entrega, reclamá dentro de los cinco días del aviso.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Faltantes o daños: no esperes',
+          text: 'Según los términos generales de Shein, un reclamo por faltantes o daños ocurridos antes de la entrega «debe presentarse» dentro de los cinco días posteriores a la recepción, aunque su página de envíos te dé 60 si te falta algo.',
+        },
+        { type: 'text', text: 'Aparte de la política de Shein, esto dice la ley uruguaya:' },
+        {
+          type: 'list',
+          items: [
+            '**Qué ley rige:** la uruguaya, en una compra a distancia que aceptás desde Uruguay (Ley 19.920, art. 50).',
+            '**Empresa extranjera:** la Ley 17.250 también la cuenta como proveedor (art. 3).',
+            '**Arrepentimiento:** tenés cinco días hábiles (Ley 17.250, art. 16).',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Puede ser difícil hacerla cumplir contra una empresa sin oficina en el país, cuyos términos, para un comprador de Uruguay, ponen la compra bajo las leyes de Singapur. Por eso, si pagaste con tarjeta, te conviene saber cómo funciona el contracargo.',
+        },
+      ],
       links: [
         { label: 'Tus derechos en una compra online', to: '/derechos-consumidor-compras-online' },
         { label: 'Si el paquete queda en la Aduana', to: '/problemas-con-la-aduana-uruguay' },
@@ -625,7 +1155,28 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       heading: 'Lo que no conviene poner en el carrito',
-      body: 'El régimen de envíos postales no sirve para todo lo que vende Shein. El Decreto 50/026 no se aplica a la mercadería gravada por IMESI ni a la que necesita la autorización de algún organismo para entrar al país y no la tiene (art. 7), y el IMESI alcanza a los cosméticos y a la perfumería en general (Título 11 del Texto Ordenado 2023, art. 1). En un carrito de Shein eso toca, sobre todo, al maquillaje y a los perfumes, que quedan fuera del régimen postal entero, o sea sin franquicia ni prestación única. Se pueden traer, pero no como un paquete común: según la Aduana, a un envío con mercadería gravada por IMESI le rige el régimen general de importación y hace falta contratar a un despachante de aduana para que lo libere, después de pagar los tributos. La ficha de cosméticos explica qué artículos de higiene, como el champú o el desodorante, quedan fuera del IMESI y sí entran. Si algo así llega sin despachar, el decreto te deja devolverlo a tu costo al lugar de procedencia dentro de los 30 días, siempre que no hayas incumplido la normativa vigente. Antes de sumar algo que no sea ropa, buscalo en la guía de importación por categoría.',
+      body: 'Sobre todo, maquillaje y perfumes de Shein: quedan fuera del régimen postal entero, sin franquicia ni prestación única. Se pueden traer, pero no como un paquete común.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Gravado por IMESI:** el Decreto 50/026 no se le aplica (art. 7). El IMESI alcanza a los cosméticos y a la perfumería en general (Título 11 del Texto Ordenado 2023, art. 1).',
+            '**Sin autorización:** tampoco se aplica a lo que necesita la de algún organismo para entrar al país y no la tiene (art. 7).',
+            '**Sí entran:** los artículos de higiene que quedan fuera del IMESI, como el champú o el desodorante. La ficha de cosméticos explica cuáles.',
+            '**Si no es ropa:** buscalo en la guía de importación por categoría antes de sumarlo.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Con IMESI hace falta despachante',
+          text: 'Según la Aduana, a ese envío le rige el régimen general de importación. Tenés que contratar a un despachante de aduana para que lo libere, después de pagar los tributos.',
+        },
+        {
+          type: 'text',
+          text: 'Si algo así llega sin despachar, el decreto te deja devolverlo a tu costo al lugar de procedencia dentro de los 30 días, siempre que no hayas incumplido la normativa vigente.',
+        },
+      ],
       links: [
         { label: 'Importar según qué compres', to: '/importar' },
         { label: 'Cosméticos y perfumería', to: '/importar/cosmeticos-y-perfumeria' },
@@ -992,7 +1543,45 @@ export const irpfDeAlquileresGuide: Guide = {
   sections: [
     {
       heading: `Cuánto pagás: el ${P105} de cada mes de alquiler`,
-      body: `Si sos residente y alquilás un inmueble, cada mes va al IRPF el ${P105} de lo que cobrás de alquiler, sea un contrato anual o uno de temporada. No hay un monto mínimo: el anticipo corre desde el primer peso de alquiler. Lo que te deja sin pagar es la exoneración de los ${SMALL_LANDLORD_MAX_BPC} BPC, que se le pide a la DGI y alcanza a quien cobra hasta ${pesos(TOPE_ALQUILERES)} de alquileres en el año 2026, ${pesos(TOPE_ALQUILERES / 12)} por mes si cobrás lo mismo los doce meses, y cumple dos condiciones más: está más abajo, junto con la de la vivienda de interés social, que tiene su propio camino. Ese ${P105} no es la tasa del impuesto: es el anticipo que pagás vos, o la retención que te hace un intermediario. La tasa es el ${P12} sobre la renta neta (Título 7, arts. 35 y 37), y el ${P105} sale de aplicar ese ${P12} al ${P875} del alquiler, o sea que es como si un ${P125} se fuera en gastos deducibles. El ejemplo es de la propia DGI: si en agosto de 2026 cobrás un alquiler de ${pesos(ALQUILER_DGI)}, el IRPF a pagar es ${P105} × ${pesos(ALQUILER_DGI)} = ${pesos(ANTICIPO_DGI)}, y vence el 25 de setiembre de 2026. Es la misma cuenta de la página de impuestos sobre inversiones, donde están también las demás rentas de capital, y la calculadora de impuestos sobre inversiones la hace con tus números. La tabla hace la cuenta para alquileres redondos. La última columna compara ese alquiler, cobrado los doce meses y como único alquiler, con el tope de 2026; quedar dentro no exonera solo, hay que pedir la constancia.`,
+      body: `Si sos residente y alquilás un inmueble, cada mes va al IRPF el ${P105} de lo que cobrás, sea un contrato anual o de temporada. No hay un monto mínimo: se paga desde el primer peso, salvo que tengas una exoneración.`,
+      blocks: [
+        {
+          type: 'text',
+          text: 'La tabla hace la cuenta para alquileres redondos. La última columna compara ese alquiler, cobrado los doce meses y como único alquiler, con el tope de 2026.',
+        },
+        { type: 'text', text: 'Hay dos exoneraciones, explicadas más abajo:' },
+        {
+          type: 'list',
+          items: [
+            `**La de ${SMALL_LANDLORD_MAX_BPC} BPC:** alcanza a quien cobra hasta ${pesos(TOPE_ALQUILERES)} de alquileres en 2026 y cumple dos condiciones más.`,
+            `**Repartido en el año:** el tope son ${pesos(TOPE_ALQUILERES / 12)} por mes si cobrás lo mismo los doce meses.`,
+            '**Vivienda de interés social:** tiene su propio camino.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'El tope no exonera solo',
+          text: 'Aunque quedes dentro del tope, tenés que pedirle la constancia a la DGI.',
+        },
+        { type: 'text', text: `Así se llega al ${P105}:` },
+        {
+          type: 'list',
+          items: [
+            '**Qué es:** el anticipo que pagás vos o la retención que te hace un intermediario. No es la tasa del impuesto.',
+            `**La tasa:** ${P12} sobre la renta neta (Título 7, arts. 35 y 37).`,
+            `**De dónde sale:** de aplicar el ${P12} al ${P875} del alquiler, como si un ${P125} se fuera en gastos deducibles.`,
+          ],
+        },
+        { type: 'text', text: 'Para hacer la cuenta:' },
+        {
+          type: 'list',
+          items: [
+            `**Ejemplo de la DGI:** por un alquiler de ${pesos(ALQUILER_DGI)} cobrado en agosto de 2026, pagás ${P105} × ${pesos(ALQUILER_DGI)} = ${pesos(ANTICIPO_DGI)}. Vence el 25 de setiembre de 2026.`,
+            '**Con tus números:** usá la calculadora de impuestos sobre inversiones. La página de ese tema trae la misma cuenta y las demás rentas de capital.',
+          ],
+        },
+      ],
       table: {
         headers: [
           'Alquiler del mes',
@@ -1012,7 +1601,29 @@ export const irpfDeAlquileresGuide: Guide = {
     },
     {
       heading: 'Si cobrás por inmobiliaria, la Contaduría o ANDA: te lo retienen',
-      body: `Cuando el alquiler pasa por un agente de retención, el agente te descuenta el ${P105} y lo paga a la DGI todos los meses. El Decreto 148/007 (art. 36) designa como agentes al Estado y a los demás organismos públicos que te pagan un alquiler, a la Contaduría General de la Nación y a las entidades que prestan juntos los servicios de garantía y cobranza, como ANDA, a las empresas que la DGI tiene en Grandes Contribuyentes o en el grupo CEDE cuando son las que te pagan, y a las entidades que administran propiedades haciendo la cobranza. Ese último detalle importa: la inmobiliaria que sólo te consiguió el inquilino, si después cobrás vos, no es la que retiene, y el anticipo queda de tu lado. Si te retuvieron sobre el total de lo que cobraste, no hacés ningún anticipo, y podés dejar esas retenciones como definitivas sin presentar la declaración jurada anual (Decreto 148/007, art. 45). La Contaduría lo avisa en su propia ficha: de cada alquiler que paga retiene el ${P105}. Hay una trampa cuando el inquilino deja de pagar. Si el agente no cobró, no hubo retención, y para hacer valer el contrato en un juicio, un desalojo por ejemplo, tenés que estar al día con el IRPF (Título 7, art. 17). Por eso la DGI indica que, si el agente no cobró el alquiler, los anticipos los hacés vos. La única excepción de la ley es el desalojo de los alquileres sin garantía del art. 421 de la Ley 19.889.`,
+      body: `Si el alquiler pasa por un agente de retención, te descuenta el ${P105} y lo paga a la DGI todos los meses. Si te retuvo sobre el total de lo que cobraste, no hacés ningún anticipo.`,
+      blocks: [
+        { type: 'text', text: 'El Decreto 148/007 (art. 36) designa como agentes a:' },
+        {
+          type: 'list',
+          items: [
+            '**Organismos públicos:** el Estado y los demás organismos públicos que te pagan un alquiler.',
+            `**Garantía y cobranza juntas:** la Contaduría General de la Nación y las entidades que prestan los dos servicios, como ANDA. La Contaduría avisa en su ficha que retiene el ${P105} de cada alquiler que paga.`,
+            '**Empresas de Grandes Contribuyentes o del grupo CEDE** de la DGI, cuando son las que te pagan.',
+            '**Administradoras de propiedades** que hacen la cobranza. Si la inmobiliaria sólo te consiguió el inquilino y después cobrás vos, no retiene: el anticipo queda de tu lado.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Con la retención sobre el total, podés dejarla como definitiva y no presentar la declaración jurada anual (Decreto 148/007, art. 45).',
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Si el inquilino deja de pagar',
+          text: 'Si el agente no cobró, no hubo retención y, según la DGI, los anticipos los hacés vos. Para hacer valer el contrato en un juicio, como un desalojo, tenés que estar al día con el IRPF (Título 7, art. 17). Única excepción de la ley: el desalojo de alquileres sin garantía del art. 421 de la Ley 19.889.',
+        },
+      ],
       table: {
         headers: ['Quién te paga', '¿Te retiene?'],
         rows: [
@@ -1035,7 +1646,41 @@ export const irpfDeAlquileresGuide: Guide = {
     },
     {
       heading: 'Si cobrás vos o por una plataforma: boleto 2908, código 111',
-      body: `Si no hay agente de retención, el anticipo lo pagás vos: el ${P105} de lo que corresponde a cada mes de alquiler, calculado sobre los ingresos devengados en el mes (Resolución DGI 662/007, numeral 18). Vale igual para la temporada y para las plataformas digitales, que según la DGI informan cada operación pero no son agentes de retención y no te retienen nada. Se paga con el boleto de pago 2908, que armás en el portal de la DGI: en el campo RUT va tu cédula, el código de impuesto es el 111 (IRPF, contribuyentes de categoría I, anticipo arrendamiento), en Mes/Año ponés el mes del alquiler y en Importe el monto. Se paga en las redes de cobranza, Abitab o Red Pagos, donde según la DGI no hace falta imprimirlo y alcanza con decir tu cédula, o por internet con la opción de pagar en línea del propio boleto, por BANRED y los bancos adheridos, sin clave de la DGI. Vence al mes siguiente, el día que fija el calendario de la DGI, que no es siempre el mismo: la tabla tiene los de 2026, y el alquiler de diciembre se paga en enero de 2027 con el calendario del año que viene. Una aclaración para el verano: el Decreto 309/024 suspendió la retención de las inmobiliarias en los contratos turísticos de hasta 31 días, pero sólo para los alquileres del 1 de diciembre de 2024 al 30 de abril de 2025, y la nota de IMPO al art. 36 del Decreto 148/007 no registra una suspensión posterior. Si la inmobiliaria no te retuvo, el anticipo es tuyo. Qué hace que un contrato sea de temporada, y los otros riesgos de alquilar por días, están en sus propias páginas.`,
+      body: `Si no hay agente de retención, pagás vos el ${P105} de cada mes de alquiler con el boleto 2908, código 111. Vence al mes siguiente, el día que fija el calendario de la DGI.`,
+      blocks: [
+        {
+          type: 'steps',
+          headings: false,
+          steps: [
+            {
+              title: 'Calculá el anticipo',
+              text: 'Se calcula sobre los ingresos devengados en el mes (Resolución DGI 662/007, numeral 18).',
+            },
+            {
+              title: 'Armá el boleto',
+              text: 'En el portal de la DGI. En RUT va tu cédula; en Mes/Año, el mes del alquiler; en Importe, el monto. El código 111 es «IRPF, contribuyentes de categoría I, anticipo arrendamiento».',
+            },
+            {
+              title: 'Pagalo',
+              text: 'En Abitab o Red Pagos: según la DGI no hace falta imprimirlo, alcanza con decir tu cédula. O por internet, con pagar en línea del propio boleto, por BANRED y los bancos adheridos, sin clave de la DGI.',
+            },
+          ],
+        },
+        {
+          type: 'list',
+          items: [
+            '**Vencimientos:** el día no es siempre el mismo. La tabla tiene los de 2026; el alquiler de diciembre se paga en enero de 2027, con el calendario del año que viene.',
+            '**Temporada y plataformas digitales:** vale igual. Según la DGI, las plataformas informan cada operación, pero no son agentes de retención y no te retienen nada.',
+            '**Alquiler por días:** qué hace que un contrato sea de temporada y los otros riesgos están en sus propias páginas.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Contratos turísticos de verano',
+          text: 'El Decreto 309/024 suspendió la retención de las inmobiliarias en los de hasta 31 días, sólo del 1 de diciembre de 2024 al 30 de abril de 2025. La nota de IMPO al art. 36 del Decreto 148/007 no registra otra posterior. Si la inmobiliaria no te retuvo, el anticipo es tuyo.',
+        },
+      ],
       table: {
         headers: ['Alquiler de', 'Vence el anticipo'],
         rows: [
@@ -1060,7 +1705,52 @@ export const irpfDeAlquileresGuide: Guide = {
     },
     {
       heading: 'Dejarlo como definitivo o declarar por lo real',
-      body: `Con retención o con anticipos, podés elegir: das esos pagos por definitivos y no presentás la declaración jurada anual por esas rentas, o declarás y liquidás por lo real. La opción es por todos tus alquileres a la vez: si das por definitivo un anticipo o una retención, vale para la totalidad de tus rendimientos inmobiliarios (Resolución DGI 662/007, numeral 17). Lo real es el ${P12} sobre el alquiler bruto menos lo que admite el art. 16 del Título 7: la comisión de la administradora de propiedades, los honorarios profesionales por firmar o renovar el contrato y el IVA de esos servicios, la Contribución Inmobiliaria, el Impuesto de Enseñanza Primaria, el alquiler que pagás vos si subarrendás, y los créditos incobrables. Un alquiler impago se considera incobrable a los tres meses del vencimiento, y si después lo cobrás cuenta como renta del mes en que lo cobrás (Decreto 148/007, art. 13). Si el contrato es de menos de doce meses, la Contribución, Primaria y el subarriendo se descuentan en proporción. Como el ${P105} ya supone un ${P125} de gastos, declarar por lo real baja la cuenta sólo si tus deducciones pasan de ese ${P125} del alquiler. Un ejemplo nuestro, con números redondos: ${pesos(ANUAL)} de alquiler en el año dejan ${pesos(RETENIDO_ANUAL)} de anticipos; si tus gastos deducibles suman ${pesos(DEDUCCIONES)}, el 15 % del alquiler, el impuesto real es el ${P12} de ${pesos(ANUAL - DEDUCCIONES)}, o sea ${pesos(REAL)}, ${pesos(RETENIDO_ANUAL - REAL)} menos. Si liquidás por lo real y lo retenido o anticipado supera el impuesto, el excedente se puede imputar a otras obligaciones tributarias o pedir en devolución (Resolución DGI 662/007, numeral 2). Ojo con las herramientas: la calculadora de IRPF del sitio es la del sueldo; para el alquiler usá la de impuestos sobre inversiones, que pone la retención al lado de lo real.`,
+      body: `Podés dar por definitivos las retenciones o los anticipos y no presentar la declaración jurada anual por esas rentas, o declarar por lo real. Lo real baja la cuenta sólo si tus deducciones pasan del ${P125} del alquiler, que el ${P105} ya supone.`,
+      blocks: [
+        {
+          type: 'text',
+          text: `Lo real es el ${P12} sobre el alquiler bruto menos lo que admite el art. 16 del Título 7:`,
+        },
+        {
+          type: 'list',
+          items: [
+            '**Servicios:** la comisión de la administradora de propiedades, los honorarios profesionales por firmar o renovar el contrato, y el IVA de ambos.',
+            '**Tributos:** la Contribución Inmobiliaria y el Impuesto de Enseñanza Primaria.',
+            '**Subarriendo:** el alquiler que pagás vos, si subarrendás.',
+            '**Créditos incobrables:** un alquiler impago lo es a los tres meses del vencimiento. Si después lo cobrás, es renta del mes en que lo cobrás (Decreto 148/007, art. 13).',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Si el contrato es de menos de doce meses, la Contribución, Primaria y el subarriendo se descuentan en proporción.',
+        },
+        {
+          type: 'table',
+          caption: 'Ejemplo nuestro, con números redondos',
+          headers: [{ title: 'Concepto' }, { title: 'Monto' }],
+          rows: [
+            ['Alquiler del año', `${pesos(ANUAL)}`],
+            ['Anticipos', `${pesos(RETENIDO_ANUAL)}`],
+            ['Gastos deducibles (15 % del alquiler)', `${pesos(DEDUCCIONES)}`],
+            [`Impuesto real: ${P12} de ${pesos(ANUAL - DEDUCCIONES)}`, `${pesos(REAL)}`],
+            ['Diferencia a tu favor si declarás por lo real', `${pesos(RETENIDO_ANUAL - REAL)}`],
+          ],
+        },
+        { type: 'text', text: 'Si vas a liquidar por lo real:' },
+        {
+          type: 'list',
+          items: [
+            '**Si pagaste de más:** el excedente se puede imputar a otras obligaciones tributarias o pedir en devolución (Resolución DGI 662/007, numeral 2).',
+            '**Qué calculadora usar:** la de impuestos sobre inversiones, que pone la retención al lado de lo real. La de IRPF del sitio es la del sueldo.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Vale para todos tus alquileres',
+          text: 'Si das por definitivo un anticipo o una retención, vale para la totalidad de tus rendimientos inmobiliarios (Resolución DGI 662/007, numeral 17).',
+        },
+      ],
       links: [
         { label: 'Declaración de IRPF: quién y cómo', to: '/declaracion-de-irpf-uruguay' },
         {
@@ -1074,7 +1764,21 @@ export const irpfDeAlquileresGuide: Guide = {
     },
     {
       heading: 'Si cobrás el alquiler en dólares',
-      body: `Si el alquiler está en dólares, para calcular la renta y el impuesto se convierte a pesos antes de aplicarle el ${P105}. La regla está en la Resolución DGI 662/007 (numeral 7), que remite al art. 74 del Decreto 150/007: la moneda extranjera se valúa a la cotización interbancaria tipo comprador billete al cierre del día anterior al de la operación, y si ese día no hubo cotización, a la del último día hábil anterior. La pizarra de tu banco o de una casa de cambio no es la que pide la norma. Qué publica el Banco Central y cómo se cuenta el día anterior está en nuestra página de la cotización del BCU.`,
+      body: `Primero convertís el alquiler a pesos y después le aplicás el ${P105}. Se usa la cotización interbancaria tipo comprador billete al cierre del día anterior al de la operación.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Si ese día no hubo cotización:** va la del último día hábil anterior.',
+            '**Qué no sirve:** la pizarra de tu banco o de una casa de cambio no es la que pide la norma.',
+            '**Dónde está la regla:** Resolución DGI 662/007 (numeral 7), que remite al art. 74 del Decreto 150/007.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Qué publica el Banco Central y cómo se cuenta el día anterior está en nuestra página de la cotización del BCU.',
+        },
+      ],
       links: [
         { label: 'Cotización del BCU: la que pide la DGI', to: '/cotizacion-del-bcu' },
         { label: 'Histórico de la cotización del BCU', to: '/historico/bcu/usd' },
@@ -1082,7 +1786,38 @@ export const irpfDeAlquileresGuide: Guide = {
     },
     {
       heading: `A partir de qué monto se paga: la exoneración de ${SMALL_LANDLORD_MAX_BPC} BPC`,
-      body: `No hay un monto a partir del cual se empiece a pagar: el alquiler tributa desde el primer peso. Lo que existe es una exoneración para alquileres chicos, y no se aplica sola. El literal J del art. 38 del Título 7 los exonera cuando se cumplen tres condiciones a la vez: que todos tus alquileres juntos no pasen de ${SMALL_LANDLORD_MAX_BPC} BPC en el año civil, que tus demás rendimientos de capital gravados, como los intereses de un depósito a plazo, no pasen de ${SMALL_LANDLORD_OTHER_CAPITAL_MAX_BPC} BPC, y que autorices expresamente el levantamiento del secreto bancario ante la DGI. Con la BPC de 2026, de ${pesos(BPC)}, los topes son ${pesos(TOPE_ALQUILERES)} al año de alquileres, ${pesos(TOPE_ALQUILERES / 12)} por mes si cobrás lo mismo los doce meses, y ${pesos(TOPE_OTRAS_RENTAS)} de otras rentas de capital: las mismas cifras de la tabla de valores que la DGI publicó para 2026. La tabla tiene los topes que publica la DGI para cada año; los de 2027 dependen de la BPC que se fije para ese año. Para no pagar, tenés que pedirle la constancia a la DGI y presentarla a tu agente de retención, si lo tenés, que con ella deja de retenerte (Decreto 148/007, art. 38); si no hay agente, con la constancia no hacés anticipos. Y si dejás de cumplir alguna condición, tenés que pedir la anulación. La vivienda de interés social va por otro camino: no se hace trámite en la DGI, porque la CAIVIS, a través de la Agencia Nacional de Vivienda, emite la constancia con el porcentaje exonerado, y por la parte que no está exonerada se sigue anticipando o reteniendo. El mismo número aparece en una regla que ya no rige: la que obligaba a acreditar en una cuenta bancaria del dueño los alquileres de más de ${SMALL_LANDLORD_MAX_BPC} BPC al año, que la Ley 19.889 (LUC) derogó en 2020.`,
+      body: `No hay un monto a partir del cual se empiece a pagar: el alquiler tributa desde el primer peso. Hay una exoneración para alquileres chicos, hasta ${SMALL_LANDLORD_MAX_BPC} BPC en el año civil, con otras condiciones. No se aplica sola: pedile la constancia a la DGI.`,
+      blocks: [
+        {
+          type: 'text',
+          text: `El literal J del art. 38 del Título 7 pide tres condiciones a la vez. Las cifras de 2026 salen de una BPC de ${pesos(BPC)} y son las de la tabla de valores que publicó la DGI.`,
+        },
+        {
+          type: 'list',
+          items: [
+            `**Alquileres:** todos juntos no pasan del tope. En 2026 son ${pesos(TOPE_ALQUILERES)} al año, o ${pesos(TOPE_ALQUILERES / 12)} por mes si cobrás lo mismo los doce meses.`,
+            `**Otras rentas de capital gravadas,** como intereses de un depósito a plazo: hasta ${SMALL_LANDLORD_OTHER_CAPITAL_MAX_BPC} BPC, ${pesos(TOPE_OTRAS_RENTAS)} en 2026.`,
+            '**Secreto bancario:** autorizás expresamente su levantamiento ante la DGI.',
+          ],
+        },
+        { type: 'text', text: 'Cómo se aplica:' },
+        {
+          type: 'list',
+          items: [
+            '**Topes por año:** la tabla tiene los que publica la DGI. Los de 2027 dependen de la BPC que se fije para ese año.',
+            '**Con agente de retención:** le presentás la constancia y deja de retenerte (Decreto 148/007, art. 38).',
+            '**Sin agente:** con la constancia no hacés anticipos.',
+            '**Vivienda de interés social:** no hay trámite en la DGI. La CAIVIS, a través de la Agencia Nacional de Vivienda, emite la constancia con el porcentaje exonerado. Por el resto se sigue anticipando o reteniendo.',
+            `**Regla que ya no rige:** acreditar en una cuenta bancaria del dueño los alquileres de más de ${SMALL_LANDLORD_MAX_BPC} BPC al año. La derogó la Ley 19.889 (LUC) en 2020.`,
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Si dejás de cumplir',
+          text: 'Si dejás de cumplir alguna condición, tenés que pedir la anulación.',
+        },
+      ],
       table: {
         headers: [
           'Año',
@@ -1108,7 +1843,63 @@ export const irpfDeAlquileresGuide: Guide = {
     },
     {
       heading: 'Formularios 5500 y 5600: cómo se pide la constancia y cuánto dura',
-      body: 'El trámite no tiene costo y se hace en línea: en Servicios en línea de la DGI entrás a Trámites, Solicitud de inicio, y elegís el trámite Exoneración de IRPF Arrendamiento con el subtrámite Solicitud de Constancia de Exoneración por persona física, o por Inmobiliaria si la pide la que te administra. Adjuntás escaneados el formulario 5500, que es la solicitud, y el 5600, que es el levantamiento voluntario del secreto bancario, los dos firmados, tu cédula y el contrato de alquiler, donde tienen que constar el monto, el plazo y quiénes son los arrendadores, junto con el padrón y los datos del inmueble. Si firma un apoderado, hace falta un poder especial que consienta expresamente levantar el secreto bancario ante la DGI, de no más de seis meses. También se puede hacer en persona, con agenda previa, y entonces el 5600 va en dos vías. Se pide al firmar el contrato y cada vez que cambian los datos de los inmuebles declarados. En el 5500 el período va del mes y año de inicio al de finalización contando la prórroga: en el ejemplo de la DGI, un contrato que empieza en febrero de 2020 por un año con opción a otro lleva 02/2022. Si dejás vacío el vencimiento del contrato de un inmueble, la constancia rige para ese inmueble hasta el 31 de diciembre del año de la solicitud. Como documento sirve la cédula, el NIE, el DNI de un país del Mercosur o de Chile, o el pasaporte, y si cobrás por la Contaduría va el número de carpeta. La constancia vale por el período del contrato que pusiste en el 5500, con la prórroga incluida, y se extiende sola un año más. Si el contrato ya venció, la constancia pedida antes del 31 de octubre vale hasta el 31 de diciembre de ese año, y la pedida después, hasta el 31 de diciembre del año siguiente. Si cobrás por la Contaduría, además subís la constancia de la DGI en el trámite Presentación de exoneración de IRPF de la CGN. Para darla de baja está el formulario 5501, por el subtrámite Solicitud Baja de Constancia de Exoneración. Los tres formularios se bajan en PDF del sitio de la DGI; los enlaces están en las fuentes.',
+      body: 'La constancia se pide en línea a la DGI, sin costo, con los formularios 5500 y 5600 firmados. Vale por el período del contrato que pusiste en el 5500, con la prórroga incluida, y se extiende sola un año más.',
+      blocks: [
+        {
+          type: 'steps',
+          headings: false,
+          steps: [
+            {
+              title: 'Entrá al trámite',
+              text: 'En Servicios en línea de la DGI: Trámites, Solicitud de inicio, Exoneración de IRPF Arrendamiento.',
+            },
+            {
+              title: 'Elegí el subtrámite',
+              text: 'Solicitud de Constancia de Exoneración por persona física, o por Inmobiliaria si la pide la que te administra.',
+            },
+            {
+              title: 'Adjuntá los escaneos',
+              text: 'El 5500 (solicitud) y el 5600 (levantamiento voluntario del secreto bancario), tu cédula, el contrato con monto, plazo y arrendadores, y el padrón y los datos del inmueble.',
+            },
+            {
+              title: 'Si cobrás por la Contaduría',
+              text: 'Subí además la constancia de la DGI en el trámite Presentación de exoneración de IRPF de la CGN.',
+            },
+          ],
+        },
+        { type: 'text', text: 'Para completar los formularios:' },
+        {
+          type: 'list',
+          items: [
+            '**Dónde están:** los dos, y el 5501 de baja, se bajan en PDF del sitio de la DGI. Los enlaces están en las fuentes.',
+            '**Documento:** cédula, NIE, DNI de un país del Mercosur o de Chile, o pasaporte. Si cobrás por la Contaduría, va el número de carpeta.',
+            '**Período en el 5500:** mes y año de inicio y de finalización, con la prórroga. Ejemplo de la DGI: un contrato desde febrero de 2020 por un año con opción a otro lleva 02/2022.',
+            '**Si firma un apoderado:** poder especial, de no más de seis meses, que consienta expresamente levantar el secreto bancario ante la DGI.',
+          ],
+        },
+        { type: 'text', text: 'Cuándo pedirla, cómo hacerlo en persona y cómo darla de baja:' },
+        {
+          type: 'list',
+          items: [
+            '**Cuándo se pide:** al firmar el contrato y cada vez que cambian los datos de los inmuebles declarados.',
+            '**En persona:** con agenda previa, y el 5600 va en dos vías.',
+            '**Para darla de baja:** formulario 5501, subtrámite Solicitud Baja de Constancia de Exoneración.',
+          ],
+        },
+        {
+          type: 'table',
+          caption: 'Hasta cuándo vale en casos especiales',
+          headers: [{ title: 'Caso' }, { title: 'Vale hasta' }],
+          rows: [
+            [
+              'Dejaste vacío el vencimiento del contrato de un inmueble',
+              '31 de diciembre del año de la solicitud, para ese inmueble',
+            ],
+            ['Contrato ya vencido, pedida antes del 31 de octubre', '31 de diciembre de ese año'],
+            ['Contrato ya vencido, pedida después', '31 de diciembre del año siguiente'],
+          ],
+        },
+      ],
       table: {
         headers: ['Formulario', 'Qué es', 'Cómo se presenta'],
         rows: [
@@ -1132,19 +1923,80 @@ export const irpfDeAlquileresGuide: Guide = {
     },
     {
       heading: 'Si el inmueble es de un matrimonio, de varios dueños o de una sucesión',
-      body: 'La renta se reparte entre los dueños, y cada uno responde por su parte, también a la hora de cumplir las condiciones de la exoneración. En un matrimonio sin capitulaciones, la DGI mira la escritura de compraventa: si figura un solo cónyuge, el administrador, la renta es toda suya; si figuran los dos, va mitad y mitad. Con capitulaciones matrimoniales, se reparte como digan las capitulaciones. En un condominio o una sucesión, el art. 10 del Título 7 atribuye la renta a los condóminos o a los herederos según las normas o los contratos que correspondan, y en partes iguales si no hay prueba. Por eso el formulario 5500 te pide el porcentaje del alquiler que te toca: 50 % si sos dueño de la mitad. Si el titular del inmueble falleció, los herederos pueden pedir la exoneración cada uno por su lado, siempre que la sucesión esté inscripta en la DGI con los presuntos herederos identificados y que cada uno reúna las condiciones de la ley.',
+      body: 'La renta se reparte entre los dueños y cada uno responde por su parte, también para cumplir las condiciones de la exoneración.',
+      blocks: [
+        {
+          type: 'table',
+          caption: 'Cómo se reparte la renta',
+          headers: [{ title: 'Situación' }, { title: 'Reparto' }],
+          rows: [
+            [
+              'Matrimonio sin capitulaciones, un solo cónyuge en la escritura de compraventa',
+              'Toda de ese cónyuge, el administrador',
+            ],
+            ['Matrimonio sin capitulaciones, los dos en la escritura', 'La renta va mitad y mitad'],
+            ['Matrimonio con capitulaciones', 'Lo que digan las capitulaciones'],
+            [
+              'Condominio o sucesión (Título 7, art. 10)',
+              'Según las normas o los contratos que correspondan; en partes iguales si no hay prueba',
+            ],
+          ],
+        },
+        {
+          type: 'text',
+          text: 'En el matrimonio sin capitulaciones, lo que mira la DGI es esa escritura. El formulario 5500 te pide el porcentaje del alquiler que te toca: 50 % si sos dueño de la mitad.',
+        },
+        {
+          type: 'text',
+          text: 'Si el titular falleció, cada heredero puede pedir la exoneración por su lado, siempre que la sucesión esté inscripta en la DGI con los presuntos herederos identificados y que cada uno reúna las condiciones de la ley.',
+        },
+      ],
       links: [
         { label: 'Cómo funciona una sucesión', to: '/guias/como-funciona-una-sucesion-uruguay' },
       ],
     },
     {
       heading: 'Si no sos residente: IRNR, código 200 y sin exoneración',
-      body: `Si no sos residente fiscal en Uruguay, en vez de IRPF pagás el Impuesto a las Rentas de los No Residentes, que según la DGI se calcula de la misma forma, con una tasa del ${P12} para estas rentas (Título 8, art. 18). Si nadie te retiene, hacés anticipos mensuales del ${P105} de lo que cobrás, y también podés dar los anticipos o las retenciones por definitivos sin presentar declaración (Decreto 149/007, art. 24). Para pagar tenés que inscribirte en el RUT, donde la DGI te da un número de identificación de extranjero, el NIE, que es lo que ponés en el campo RUT del boleto 2908, con el código 200 (IRNR, contribuyentes, anticipo). La diferencia que más pesa es que un no residente no puede pedir la exoneración de los ${SMALL_LANDLORD_MAX_BPC} BPC: es sólo para contribuyentes de IRPF. Y la lista de agentes de retención es más larga, porque además del Estado, la Contaduría y las inmobiliarias que cobran incluye a cualquier empresa contribuyente de IRAE que sea tu inquilina (Decreto 149/007, art. 32).`,
+      body: `Si no sos residente fiscal en Uruguay, pagás IRNR en vez de IRPF. Si nadie te retiene, hacés anticipos mensuales del ${P105} de lo que cobrás. Un no residente no puede pedir la exoneración de los ${SMALL_LANDLORD_MAX_BPC} BPC.`,
+      blocks: [
+        {
+          type: 'steps',
+          headings: false,
+          steps: [
+            {
+              title: 'Inscribite en el RUT',
+              text: 'La DGI te da un número de identificación de extranjero, el NIE.',
+            },
+            {
+              title: 'Pagá con el boleto 2908',
+              text: 'En el campo RUT ponés el NIE. El código es el 200 (IRNR, contribuyentes, anticipo).',
+            },
+          ],
+        },
+        {
+          type: 'list',
+          items: [
+            `**El impuesto:** el IRNR es el Impuesto a las Rentas de los No Residentes. Según la DGI se calcula de la misma forma, con una tasa del ${P12} para estas rentas (Título 8, art. 18).`,
+            '**Sin declaración:** también podés dar los anticipos o las retenciones por definitivos (Decreto 149/007, art. 24).',
+            '**Por qué no hay exoneración:** es sólo para contribuyentes de IRPF.',
+            '**Quién te retiene:** el Estado, la Contaduría, las inmobiliarias que cobran y, además, cualquier empresa contribuyente de IRAE que sea tu inquilina (Decreto 149/007, art. 32).',
+          ],
+        },
+      ],
       links: [{ label: 'Qué es la residencia fiscal', to: '/glosario/residencia-fiscal' }],
     },
     {
       heading: 'Si sos el inquilino: el crédito del 8 %',
-      body: 'Del otro lado del contrato hay un beneficio que se confunde con este impuesto. El inquilino de una vivienda permanente puede descontar de su propio IRPF hasta el 8 % del alquiler que paga (Título 7, art. 51), y para eso tiene que identificar al arrendador en su declaración jurada. No es una devolución del impuesto del dueño ni cambia lo que paga el propietario, aunque sí deja al propietario identificado ante la DGI en la declaración de su inquilino. Qué contrato hace falta, qué datos se piden y cómo se cobra está en la página del crédito fiscal por alquiler.',
+      body: 'Si alquilás una vivienda permanente como inquilino, podés descontar de tu propio IRPF hasta el 8 % del alquiler que pagás (Título 7, art. 51). Tenés que identificar al arrendador en tu declaración jurada.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Para el dueño:** no es una devolución de su impuesto ni cambia lo que paga, pero queda identificado ante la DGI en la declaración de su inquilino.',
+            '**Cómo se usa:** qué contrato hace falta, qué datos se piden y cómo se cobra está en la página del crédito fiscal por alquiler.',
+          ],
+        },
+      ],
       links: [
         {
           label: 'Crédito fiscal por alquiler: el 8 %',

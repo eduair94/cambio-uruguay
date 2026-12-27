@@ -18,8 +18,15 @@ El texto lleva `**negrita**` y `[enlaces](/ruta)`, `https://…` o `tel:`; nunca
 4. Un enlace desde el texto de otra guía (`INTERCONEXIONES.md`).
 5. `npx vitest run guideMeasurementSlugs temaIndex -u`: regenera las dos listas que lleva el build.
 
-Cada sección lleva `heading`, `body` (la respuesta en texto plano: es lo que leen `llms-full.txt`, el
-buscador y los datos estructurados) y, si hace falta, `blocks`.
+Cada sección lleva `heading`, `body` y `blocks`. **Nada de bloques de texto densos** (pedido del dueño,
+27/12/2026; `guideDensity.test.ts` lo vigila):
+
+- `body` es la respuesta al título, en una o dos frases y texto plano (hasta 280 caracteres; el test
+  corta en 420). Tiene que alcanzarle a quien lee sólo eso.
+- El resto va en `blocks`: requisitos, casos y excepciones en `list`; lo que tiene orden, en `steps`; lo
+  que se compara, en `table`; las cifras que se vinieron a buscar, en `stats`; lo que cuesta plata si se
+  ignora, en una `note` (una por sección). `text` es para lo que de verdad es una explicación.
+- La condición va pegada a lo que condiciona, y lo que ya dijo `body` no se repite.
 
 ### Una página de la raíz
 

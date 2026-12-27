@@ -26,15 +26,74 @@ export const deudasGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Cuántos años tienen para cobrarte?',
-        body: 'La regla general está en el artículo 1216 del Código Civil: "Toda acción personal por deuda exigible se prescribe por diez años", y el tiempo "comenzará a correr desde que la deuda es exigible". Para las obligaciones comerciales, el artículo 1018 del Código de Comercio dice lo mismo: diez años. Las dos redacciones son de la Ley 19.889 de 2020, y por eso hoy casi no importa si tu préstamo se considera civil o comercial: el número coincide. Lo que sí importa es la fecha de arranque. No es el día en que sacaste el préstamo ni el día en que te fuiste del apartamento, sino el día en que la deuda se volvió exigible: el vencimiento de la cuota impaga o, si tu contrato prevé la caducidad de los plazos, el día en que todo el saldo se hizo exigible. Hay un segundo plazo que se confunde con este. El artículo 1217 dice que "el derecho de ejecutar por acción personal se prescribe por cinco años". Pasados esos cinco años el acreedor pierde la vía ejecutiva, que es el juicio rápido, pero no la acción ordinaria, que sigue viva hasta los diez.',
+        body: 'La regla general es diez años desde que la deuda es exigible, sea civil o comercial. A los cinco años el acreedor pierde la vía ejecutiva, que es el juicio rápido, pero conserva la acción ordinaria hasta los diez.',
+        blocks: [
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Hay plazos más cortos',
+            text: 'Los vales y los intereses atrasados tienen un plazo más corto, que se explica en la sección siguiente.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Desde cuándo se cuenta:** desde el vencimiento de la cuota impaga o, si tu contrato prevé la caducidad de los plazos, desde el día en que todo el saldo se hizo exigible.',
+              '**Qué fecha no cuenta:** ni el día en que sacaste el préstamo ni el día en que te fuiste del apartamento.',
+            ],
+          },
+          { type: 'text', text: 'De qué norma sale cada plazo:' },
+          {
+            type: 'list',
+            items: [
+              '**Código Civil, artículo 1216:** "Toda acción personal por deuda exigible se prescribe por diez años", y el tiempo "comenzará a correr desde que la deuda es exigible".',
+              '**Código de Comercio, artículo 1018:** dice lo mismo para las obligaciones comerciales.',
+              '**Ley 19.889 de 2020:** es el origen de las dos redacciones. Por eso hoy casi no importa si tu préstamo se considera civil o comercial.',
+              '**Vía ejecutiva, artículo 1217:** "el derecho de ejecutar por acción personal se prescribe por cinco años".',
+            ],
+          },
+        ],
       },
       {
         heading: 'Por qué una misma deuda puede tener más de un reloj',
-        body: 'Una deuda de tarjeta o de financiera rara vez es un solo papel: suele haber un contrato y, además, un vale firmado por vos, y cada documento tiene su propio plazo. El artículo 1019 del Código de Comercio fija cuatro años para "las acciones provenientes de vales, conformes o pagarés contra el librador, si la deuda no ha sido reconocida por documento separado", contados desde el vencimiento. El mismo artículo pone cuatro años para "los intereses del dinero prestado, y en general cada pago vencido en términos anuales o a plazos periódicos más cortos", y el artículo 1222 del Código Civil repite la idea para los atrasos de intereses y de todo lo que se paga por plazos periódicos. Traducido: puede pasar que el capital todavía se pueda reclamar y que los intereses atrasados más viejos ya no. Lo que la letra de la ley no resuelve sola es si las cuotas de un préstamo cuentan como "pagos periódicos" con plazo de cuatro años o si todo el saldo queda bajo los diez años de la acción personal. Esa pregunta la termina respondiendo un juez con tu contrato en la mano, y no vamos a contestarla por vos.',
+        body: 'Porque suele haber un contrato y, además, un vale firmado por vos, y cada documento tiene su propio plazo. Puede pasar que el capital todavía se pueda reclamar y que los intereses atrasados más viejos ya no.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Pasa con las deudas de tarjeta o de financiera, que rara vez son un solo papel. El artículo 1019 del Código de Comercio fija cuatro años en dos casos:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Vales, conformes o pagarés:** "las acciones provenientes de vales, conformes o pagarés contra el librador, si la deuda no ha sido reconocida por documento separado". Se cuentan desde el vencimiento.',
+              '**Intereses y pagos periódicos:** "los intereses del dinero prestado, y en general cada pago vencido en términos anuales o a plazos periódicos más cortos".',
+              '**También en el Código Civil:** el artículo 1222 repite la idea para los atrasos de intereses y de todo lo que se paga por plazos periódicos.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Lo que la ley no resuelve',
+            text: 'La letra de la ley no aclara si las cuotas de un préstamo son "pagos periódicos" (cuatro años) o si todo el saldo queda bajo los diez años de la acción personal. Lo termina respondiendo un juez con tu contrato en la mano; no vamos a contestarlo por vos.',
+          },
+        ],
       },
       {
         heading: 'Los plazos, uno al lado del otro',
-        body: 'La tabla junta los plazos que aparecen en las deudas de todos los días. Leela con dos advertencias. La primera: cada plazo corre desde una fecha distinta, y la fecha manda tanto como el número. La segunda: la última fila no es una prescripción, es el tiempo que tu dato puede figurar en una base de antecedentes crediticios, y se cuenta desde que el acreedor te incorporó, no desde que la deuda venció. Por eso es tan común que alguien salga del Clearing y siga debiendo, o que la deuda ya no se pueda cobrar en juicio y el registro todavía esté ahí. Son dos relojes que no se tocan: uno mide el derecho del acreedor a que un juez te condene, el otro cuánto tiempo puede una empresa mostrar tu atraso a quien consulte.',
+        body: 'La tabla junta los plazos de las deudas de todos los días. Cada uno corre desde una fecha distinta, y la fecha manda tanto como el número.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'La última fila no es una prescripción: es el tiempo que tu dato puede figurar en una base de antecedentes crediticios. Se cuenta desde que el acreedor te incorporó, no desde que la deuda venció.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Prescripción:** mide el derecho del acreedor a que un juez te condene.',
+              '**Registro:** mide cuánto tiempo puede una empresa mostrar tu atraso a quien consulte.',
+              '**Son independientes:** es muy común salir del Clearing y seguir debiendo, o que la deuda ya no se pueda cobrar en juicio y el registro siga ahí.',
+            ],
+          },
+        ],
         table: {
           headers: ['Qué se reclama', 'Plazo', 'Norma'],
           rows: [
@@ -69,7 +128,27 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'La garantía de alquiler: ANDA, CGN y aseguradoras',
-        body: 'Cuando dejás de pagar un alquiler con garantía, la garantía le paga al propietario y después te reclama a vos lo que pagó. Esa deuda ya no es con el dueño del apartamento: es con la entidad de garantía, y se rige por lo que firmaste con ella, que puede incluir un contrato y un vale. Por eso no encontramos un plazo especial para "las deudas de ANDA": se aplican las mismas reglas de la tabla, contadas desde que ese reintegro se volvió exigible. Dos cosas explican por qué tanta gente siente que esa deuda no prescribe nunca. La primera es que estas garantías suelen cobrar por retención sobre el sueldo o la jubilación, un mecanismo aparte que se activa cuando volvés a tener un ingreso formal y que tiene su propio régimen y sus propios topes. La segunda es que el saldo crece con los intereses de mora, y cualquier plan de pago que firmes sobre ese saldo es un reconocimiento de la deuda que reinicia el plazo. Si la garantía era de la Contaduría General de la Nación, el acreedor es un organismo del Estado: no des por aplicable lo que explicamos para los impuestos y la patente, que es otro régimen.',
+        body: 'No encontramos un plazo especial para "las deudas de ANDA": se aplican las mismas reglas de la tabla, contadas desde que se volvió exigible el reintegro de lo que la garantía le pagó al propietario.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Si dejás de pagar el alquiler, la garantía le paga al propietario y después te reclama a vos. Tu deuda pasa a ser con la entidad de garantía y se rige por lo que firmaste con ella, que puede incluir un contrato y un vale.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Por qué parece que no prescribe:** estas garantías suelen cobrar por retención sobre el sueldo o la jubilación, y el saldo crece con los intereses de mora.',
+              '**Cómo es la retención:** es un mecanismo aparte, con régimen y topes propios, que se activa cuando volvés a tener un ingreso formal.',
+              '**Contaduría General de la Nación:** el acreedor es un organismo del Estado. No des por aplicable lo que explicamos para los impuestos y la patente, que es otro régimen.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Firmar un plan reinicia el plazo',
+            text: 'Cualquier plan de pago que firmes sobre ese saldo es un reconocimiento de la deuda.',
+          },
+        ],
         links: [
           { label: 'Retención y embargo del sueldo', to: '/embargo-de-sueldo-uruguay' },
           {
@@ -84,7 +163,25 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'No opera sola: la prescripción hay que oponerla',
-        body: 'El error más caro es creer que el día del aniversario la deuda desaparece. El artículo 1191 del Código Civil es claro: la prescripción "puede oponerse en cualquier estado de la causa, hasta que se halle en situación de dictarse sentencia", pero "los Jueces no pueden suplir de oficio la excepción que resulta de la prescripción". O sea que el acreedor puede seguir reclamando, puede demandarte y, si vos no la alegás en el juicio, el juez no la va a aplicar por su cuenta. La prescripción no te prohíbe deber: le quita al acreedor la posibilidad de que un juez te condene, si vos la oponés a tiempo y el plazo efectivamente se cumplió. Y el artículo 1189 agrega la trampa del otro lado: no se puede renunciar de antemano a la prescripción, pero sí a la que ya se consumó, y la renuncia puede ser tácita. El propio Código pone como ejemplo al que debe dinero y paga intereses. Pagar algo sobre una deuda que ya había prescripto puede costarte, justamente, la defensa que tenías.',
+        body: 'La deuda no desaparece al cumplirse el plazo. Si te demandan y no alegás la prescripción en el juicio, el juez no la va a aplicar por su cuenta.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Hasta cuándo alegarla:** según el artículo 1191 del Código Civil, "puede oponerse en cualquier estado de la causa, hasta que se halle en situación de dictarse sentencia".',
+              '**Límite del juez:** el mismo artículo dice que "los Jueces no pueden suplir de oficio la excepción que resulta de la prescripción".',
+              '**Qué puede hacer el acreedor:** seguir reclamando y demandarte.',
+              '**Qué pierde el acreedor:** la posibilidad de que un juez te condene, si vos la oponés a tiempo y el plazo efectivamente se cumplió.',
+              '**Renuncia, artículo 1189:** no se puede renunciar de antemano a la prescripción, pero sí a la que ya se consumó, y la renuncia puede ser tácita.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Cuidado con pagar algo',
+            text: 'Pagar algo sobre una deuda que ya había prescripto puede costarte esa defensa. El propio Código pone como ejemplo de renuncia tácita al que debe dinero y paga intereses.',
+          },
+        ],
         links: [
           {
             label: 'Abogado gratis: qué puerta te corresponde',
@@ -94,14 +191,48 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué corta el reloj y qué no',
-        body: 'Interrumpir la prescripción significa que el plazo vuelve a empezar de cero. En el Código Civil hay tres causas que te importan. La primera depende de vos: el artículo 1234 dice que se interrumpe "cuando el deudor reconoce expresa o tácitamente la obligación", y desde ese día corre una prescripción nueva; pagar una cuota, firmar un convenio o aceptar por escrito el saldo son formas de reconocer. Las otras dos pasan por un juzgado: el emplazamiento judicial notificado al deudor (artículo 1235) y la citación a conciliación, siempre que dentro de los treinta días posteriores a la audiencia sin acuerdo venga la demanda con su emplazamiento (artículo 1236). En lo comercial, el artículo 1026 del Código de Comercio enumera el reconocimiento del deudor, el emplazamiento judicial, la intimación judicial y la pretensión concursal del deudor. En ninguna de esas listas aparecen el llamado, el WhatsApp o la carta de un estudio de cobranza. Eso no quiere decir que haya que ignorarlos: quiere decir que lo que puede reiniciar el plazo depende mucho más de lo que vos respondas que de lo que ellos manden.',
+        body: 'Lo cortan tu reconocimiento de la deuda y ciertos actos judiciales, y el plazo vuelve a empezar de cero. El llamado, el WhatsApp o la carta de un estudio de cobranza no aparecen en las listas de la ley.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Reconocer la deuda (artículo 1234, Código Civil):** se interrumpe "cuando el deudor reconoce expresa o tácitamente la obligación", y desde ese día corre una prescripción nueva.',
+              '**Formas de reconocer:** pagar una cuota, firmar un convenio o aceptar por escrito el saldo.',
+              '**Emplazamiento judicial (artículo 1235):** tiene que estar notificado al deudor.',
+              '**Citación a conciliación (artículo 1236):** sólo si dentro de los treinta días posteriores a la audiencia sin acuerdo viene la demanda con su emplazamiento.',
+              '**En lo comercial (artículo 1026, Código de Comercio):** reconocimiento del deudor, emplazamiento judicial, intimación judicial y pretensión concursal del deudor.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Cuidado con lo que respondés',
+            text: 'No quiere decir que haya que ignorar los reclamos: que el plazo se reinicie depende mucho más de lo que vos respondas que de lo que ellos manden.',
+          },
+        ],
         links: [
           { label: 'Te llama un estudio de cobranza', to: '/guias/estudio-de-cobranza-uruguay' },
         ],
       },
       {
         heading: 'El Clearing tiene su propio reloj',
-        body: 'El artículo 22 de la Ley 18.331 regula cuánto tiempo puede figurar una deuda en una base de datos comercial como el Clearing. Los datos sobre obligaciones comerciales de personas físicas "sólo podrán estar registrados por un plazo de cinco años", contados desde que se incorporan. Si la deuda sigue impaga, el acreedor puede pedir "por única vez, su nuevo registro por otros cinco años", y tiene que hacerlo en los treinta días anteriores al vencimiento. Cuando la obligación se cancela, sigue registrada con la mención de que se pagó por un máximo de cinco años, que no se renuevan. De ahí sale el "diez años" que se repite en los foros: es el techo del registro de una deuda impaga, no la prescripción. Que tu nombre deje de aparecer no extingue la deuda, y que la deuda haya prescripto no borra el registro por sí sola. Si pagás, el acreedor tiene cinco días hábiles para comunicarlo y la base, tres días hábiles para actualizarlo.',
+        body: 'Una deuda impaga puede figurar cinco años desde que se incorpora, y el acreedor puede pedir una sola vez otros cinco. Que tu nombre deje de aparecer no extingue la deuda.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**La norma:** el artículo 22 de la Ley 18.331, para bases de datos comerciales como el Clearing.',
+              '**Personas físicas:** los datos sobre sus obligaciones comerciales "sólo podrán estar registrados por un plazo de cinco años".',
+              '**Renovación si sigue impaga:** "por única vez, su nuevo registro por otros cinco años". El acreedor tiene que pedirla en los treinta días anteriores al vencimiento.',
+              '**Deuda cancelada:** sigue registrada, con la mención de que se pagó, por un máximo de cinco años que no se renuevan.',
+              '**Si pagás:** el acreedor tiene cinco días hábiles para comunicarlo y la base, tres días hábiles para actualizarlo.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'De ahí sale el "diez años" que se repite en los foros: es el techo del registro de una deuda impaga, no la prescripción. Que la deuda haya prescripto tampoco borra el registro por sí sola.',
+          },
+        ],
         links: [{ label: 'Cómo salir del Clearing', to: '/salir-del-clearing' }],
       },
     ],
@@ -216,17 +347,84 @@ export const deudasGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Te pueden obligar a seguir pagando cuotas?',
-        body: 'La respuesta corta sorprende: sí, pueden. La Unidad Defensa del Consumidor del Ministerio de Economía lo contesta sin vueltas en sus preguntas frecuentes: "No existe obligación por parte del acreedor de aceptar la cancelación anticipada", y sugiere plantearlo ante la institución. La Ley 17.250 de relaciones de consumo obliga a informar antes de contratar el precio de contado, el monto financiado, la cantidad y periodicidad de los pagos, la tasa efectiva anual cuando presta un intermediario financiero y los adicionales por mora, pero no le da al consumidor un derecho general a pagar todo antes. La ley de usura, por su parte, pone topes a la tasa, que es otra cosa. Entonces, para un préstamo de consumo o una compra en cuotas, si podés cancelar antes y cuánto te cuesta se contesta en tu contrato. En la práctica muchas entidades lo permiten y publican sus condiciones; las que encontramos están en la tabla de más abajo. La excepción que sí está escrita en la ley es la del préstamo hipotecario para vivienda, que tiene su propia sección.',
+        body: 'Sí, pueden. En un préstamo de consumo o una compra en cuotas, si podés cancelar antes y cuánto te cuesta depende de tu contrato. La excepción escrita en la ley es el préstamo hipotecario para vivienda, que tiene su propia sección.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'La Unidad Defensa del Consumidor del Ministerio de Economía dice en sus preguntas frecuentes: "No existe obligación por parte del acreedor de aceptar la cancelación anticipada". Sugiere plantearlo ante la institución.',
+          },
+          {
+            type: 'text',
+            text: 'En la práctica, muchas entidades lo permiten y publican sus condiciones. Las que encontramos están en la tabla de más abajo.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Ley 17.250, de relaciones de consumo:** no da un derecho general a pagar todo antes. Sí obliga a informarte ciertos datos antes de contratar.',
+              '**Precio y pagos:** tienen que informarte el precio de contado, el monto financiado y la cantidad y periodicidad de los pagos.',
+              '**Tasa y mora:** también los adicionales por mora y, cuando presta un intermediario financiero, la tasa efectiva anual.',
+              '**Ley de usura:** pone topes a la tasa, que es otra cosa.',
+            ],
+          },
+        ],
         links: [{ label: 'Ley de usura en Uruguay', to: '/ley-de-usura-uruguay' }],
       },
       {
         heading: '¿Si cancelo antes pago menos o pago lo mismo?',
-        body: 'Depende de si el contrato te descuenta los intereses que todavía no vencieron, y esa es la confusión más repetida. En un préstamo de cuota fija, el interés de cada mes se calcula sobre el capital que seguís debiendo, así que las primeras cuotas son sobre todo interés y las últimas, sobre todo capital. Si al cancelar te cobran sólo el capital pendiente más una comisión, ahorrás los intereses de las cuotas que faltaban menos esa comisión. Si en cambio te cobran la suma de las cuotas restantes tal como figuran en el vale, no ahorrás nada. Los términos publicados de PreXtamo, por ejemplo, dicen que si cancelás "en forma anticipada y total" tu único préstamo vigente, "será bonificado con el 100% de los intereses a vencer". Para verlo con tus números, si el prestamista es una institución supervisada por el Banco Central, el documento de adeudo tiene que mostrar el capital, la tasa efectiva anual, los cargos, la suma total a pagar y cada cuota con su vencimiento: con eso y la calculadora de préstamos podés estimar cuánto interés queda en las cuotas que te faltan.',
+        body: 'Depende de si el contrato te descuenta los intereses que todavía no vencieron. Si los descuenta, ahorrás esos intereses menos la comisión; si no, pagás lo mismo.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Qué ahorrás según lo que te cobren',
+            headers: [{ title: 'Te cobran' }, { title: 'Ahorrás' }],
+            rows: [
+              [
+                'Sólo el capital pendiente más una comisión',
+                'Los intereses de las cuotas que faltaban, menos esa comisión',
+              ],
+              ['La suma de las cuotas restantes tal como figuran en el vale', 'Nada'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**En cuota fija:** el interés de cada mes se calcula sobre el capital que seguís debiendo. Las primeras cuotas son sobre todo interés y las últimas, sobre todo capital.',
+              '**Ejemplo, PreXtamo:** si cancelás "en forma anticipada y total" tu único préstamo vigente, "será bonificado con el 100% de los intereses a vencer", según sus términos publicados.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Si el prestamista es supervisado por el Banco Central, el documento de adeudo tiene que mostrar el capital, la tasa efectiva anual, los cargos, la suma total a pagar y cada cuota con su vencimiento.',
+          },
+          {
+            type: 'text',
+            text: 'Con esos datos y la calculadora de préstamos podés estimar cuánto interés queda en las cuotas que te faltan.',
+          },
+        ],
         links: [{ label: 'Calculadora de préstamos', to: '/herramientas/calculadora-prestamo' }],
       },
       {
         heading: 'Qué publican las entidades sobre cancelar antes',
-        body: 'La tabla reúne condiciones publicadas por los propios prestamistas y la regla legal del hipotecario, según lo que estaba en línea al 13 de setiembre de 2026. No es un ranking: sirve para ver que las formas de cobrar la cancelación son muy distintas. Una comisión expresada como porcentaje del capital que queda pesa más cuanto antes canceles, porque el capital pendiente es mayor; una bonificación de los intereses a vencer, en cambio, te devuelve más cuanto antes canceles, porque es cuando más intereses faltan. Por eso dos préstamos con la misma tasa pueden terminar costando distinto si pensás adelantar pagos. Si tu entidad no está en la tabla, pedile la condición por escrito antes de firmar: el Banco Central exige que las instituciones supervisadas te informen de antemano todos los intereses, cargos y comisiones del producto, con su concepto, su monto y su periodicidad.',
+        body: 'Las formas de cobrar la cancelación son muy distintas: dos préstamos con la misma tasa pueden terminar costando distinto si pensás adelantar pagos. La tabla no es un ranking.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Reúne condiciones publicadas por los propios prestamistas y la regla legal del hipotecario, según lo que estaba en línea al 13 de setiembre de 2026.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Comisión sobre el capital que queda:** si es un porcentaje, pesa más cuanto antes canceles, porque el capital pendiente es mayor.',
+              '**Bonificación de intereses a vencer:** te devuelve más cuanto antes canceles, porque es cuando más intereses faltan.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: '¿Tu entidad no está?',
+            text: 'Pedile la condición por escrito antes de firmar. El Banco Central exige que las instituciones supervisadas te informen de antemano todos los intereses, cargos y comisiones del producto, con su concepto, monto y periodicidad.',
+          },
+        ],
         table: {
           headers: ['Caso', 'Qué se publica', 'Fuente'],
           rows: [
@@ -250,7 +448,27 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'La excepción que está en la ley: el hipotecario para vivienda',
-        body: 'El artículo 15 de la Ley 18.574 es la única regla general de cancelación anticipada para personas que encontramos. Dice que "todo deudor de un préstamo hipotecario con destino a vivienda" puede cancelar en forma anticipada, total o parcialmente, lo que debe de capital, siempre que hayan pasado por lo menos cinco años desde el otorgamiento. Junto con el capital paga los intereses devengados hasta ese momento, más los costos administrativos y financieros que la cancelación le genera al acreedor. Los administrativos no pueden superar el 1 % del saldo de capital adeudado, y los financieros, que compensan la pérdida de reinversión, se calculan con las tasas medias para préstamos de vivienda que publica el Banco Central en la moneda del préstamo. El artículo termina con una frase que vale la pena subrayar: "La facultad concedida al deudor en este artículo es irrenunciable". Una cláusula de tu contrato que diga lo contrario no te quita ese derecho. Antes de los cinco años, en cambio, vuelve a mandar lo que hayas firmado.',
+        body: 'Si tu hipotecario es para vivienda, podés cancelar todo o parte del capital que debés si pasaron por lo menos cinco años desde el otorgamiento. Además pagás los intereses devengados y los costos administrativos y financieros que la cancelación le genera al acreedor.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Lo dice el artículo 15 de la Ley 18.574, para "todo deudor de un préstamo hipotecario con destino a vivienda". Es la única regla general de cancelación anticipada para personas que encontramos.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Intereses:** se cuentan hasta el momento de la cancelación.',
+              '**Costos administrativos:** no pueden superar el 1 % del saldo de capital adeudado.',
+              '**Costos financieros:** compensan la pérdida de reinversión. Se calculan con las tasas medias para préstamos de vivienda que publica el Banco Central en la moneda del préstamo.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'No podés renunciar a este derecho',
+            text: 'El artículo termina así: "La facultad concedida al deudor en este artículo es irrenunciable". Desde los cinco años del otorgamiento, una cláusula de tu contrato que diga lo contrario no te la quita. Antes de ese plazo manda lo que hayas firmado.',
+          },
+        ],
         links: [
           {
             label: 'Comparativa de crédito hipotecario',
@@ -260,12 +478,47 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'Compras en cuotas con tarjeta: ¿se pueden adelantar?',
-        body: 'Una compra en cuotas con tarjeta de crédito no es un préstamo aparte, pero la pregunta es la misma: si podés pagar todo antes y qué pasa con el interés. Para tarjetas, el Banco Central obliga a que el contrato diga "si se admite el pago por anticipado y, en caso afirmativo, de sus condiciones", además de cómo se imputan los pagos parciales. O sea que la respuesta no hay que adivinarla ni preguntarla por teléfono: es una cláusula que tu contrato tiene que tener, y la podés pedir por escrito. Si la compra fue sin recargo, adelantar cuotas no te ahorra intereses, porque no los había. Si la compra tenía interés, mirá en esa cláusula si adelantar reduce el interés de las cuotas que faltan o si sólo cambia el momento en que las pagás. Y antes de elegir cuotas la próxima vez, conviene comparar contra el precio de contado: la mejor cancelación anticipada es no haber financiado lo que podías pagar.',
+        body: 'Depende de tu contrato, que tiene que decir si podés pagar por anticipado y en qué condiciones. Podés pedir esa cláusula por escrito, sin adivinar ni preguntar por teléfono.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Una compra en cuotas con tarjeta de crédito no es un préstamo aparte. El Banco Central obliga a que el contrato diga "si se admite el pago por anticipado y, en caso afirmativo, de sus condiciones", y cómo se imputan los pagos parciales.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Compra sin recargo:** adelantar cuotas no te ahorra intereses, porque no los había.',
+              '**Compra con interés:** mirá en esa cláusula si adelantar reduce el interés de las cuotas que faltan o si sólo cambia el momento en que las pagás.',
+              '**La próxima vez:** antes de elegir cuotas, compará contra el precio de contado. Lo que más conviene es no financiar lo que podés pagar.',
+            ],
+          },
+        ],
         links: [{ label: '¿Conviene comprar en cuotas?', to: '/conviene-comprar-en-cuotas' }],
       },
       {
         heading: 'Cancelé: ¿me dan otro préstamo enseguida?',
-        body: 'Esa duda aparece mucho con los préstamos de las apps, y no la contesta ninguna norma que hayamos encontrado: darte o no un préstamo nuevo es una decisión de crédito de la entidad, que mira tu historial y sus propias políticas. Lo que sí puede estar escrito es cuánto te cuesta volver a pedir. Los términos de PreXtamo, por ejemplo, dicen que "no se cobrarán nuevamente gastos fijos de concesión hasta transcurridos 60 días de la concesión del crédito anterior", y exigen que, si tenés dos o más préstamos en paralelo y querés cancelar antes, los canceles todos juntos. Si cancelar te conviene por los intereses, la posibilidad de pedir otro después no debería decidir por vos: sacar un préstamo para tenerlo disponible por las dudas es pagar intereses por plata que no usás. Y si lo que buscás es ordenar varias deudas en una sola, eso es refinanciar, que tiene su propia cuenta.',
+        body: 'No hay garantía: darte o no otro préstamo es una decisión de crédito de la entidad, que mira tu historial y sus propias políticas. No encontramos ninguna norma que lo conteste.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Esta duda aparece mucho con los préstamos de las apps. Lo que sí puede estar escrito es cuánto te cuesta volver a pedir. Por ejemplo, los términos de PreXtamo dicen:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Gastos de concesión:** "no se cobrarán nuevamente gastos fijos de concesión hasta transcurridos 60 días de la concesión del crédito anterior".',
+              '**Dos o más préstamos en paralelo:** si querés cancelar antes, tenés que cancelarlos todos juntos.',
+            ],
+          },
+          { type: 'text', text: 'Antes de cancelar o de volver a pedir, pensá en esto:' },
+          {
+            type: 'list',
+            items: [
+              '**Si te conviene por los intereses:** que puedas pedir otro después no debería decidir por vos. Sacar un préstamo por las dudas es pagar intereses por plata que no usás.',
+              '**Si querés juntar varias deudas en una:** eso es refinanciar, que tiene su propia cuenta.',
+            ],
+          },
+        ],
         links: [
           { label: 'Refinanciar o unificar deudas', to: '/guias/refinanciar-deudas-uruguay' },
         ],
@@ -370,27 +623,137 @@ export const deudasGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Te la vendieron o te la mandaron a cobrar?',
-        body: 'Detrás del mismo mensaje de un estudio jurídico puede haber dos situaciones distintas, y la Unidad Defensa del Consumidor las separa así: el acreedor original puede entregar la deuda a otra empresa para que gestione la cobranza, "pero también puede vender la misma a otro acreedor (cartera cedida)". En el primer caso el acreedor sigue siendo el banco o la financiera, y el estudio actúa en su nombre. En el segundo, el crédito cambió de dueño: eso, en el Código Civil, se llama cesión de créditos. La diferencia define a quién le pagás, quién puede firmarte que la deuda quedó saldada y a quién le reclamás si algo sale mal. Por eso la primera pregunta, antes de discutir montos, es siempre la misma: si gestionan por cuenta del acreedor o si compraron el crédito. Y la respuesta la querés por escrito, con el nombre de la empresa que hoy es la acreedora.',
+        body: 'Pueden ser las dos cosas. Antes de discutir montos, preguntá si gestionan por cuenta del acreedor o si compraron el crédito, y pedí la respuesta por escrito, con el nombre de la empresa que hoy es la acreedora.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El mensaje del estudio jurídico puede ser el mismo en los dos casos. La Unidad Defensa del Consumidor los separa así: el acreedor original puede entregar la deuda a otra empresa para que gestione la cobranza, "pero también puede vender la misma a otro acreedor (cartera cedida)".',
+          },
+          {
+            type: 'table',
+            caption: 'Quién es el acreedor en cada caso',
+            headers: [{ title: 'Situación' }, { title: 'Acreedor' }, { title: 'Qué pasa' }],
+            rows: [
+              [
+                'La mandaron a cobrar',
+                'Sigue siendo el banco o la financiera',
+                'El estudio actúa en su nombre',
+              ],
+              [
+                'La vendieron',
+                'El que compró el crédito',
+                'El Código Civil lo llama cesión de créditos',
+              ],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**De eso depende** a quién le pagás.',
+              '**También define** quién puede firmarte que la deuda quedó saldada.',
+              '**Si algo sale mal**, define a quién le reclamás.',
+            ],
+          },
+        ],
         links: [
           { label: 'Te llama un estudio de cobranza', to: '/guias/estudio-de-cobranza-uruguay' },
         ],
       },
       {
         heading: '¿Necesitaban tu permiso para venderla?',
-        body: 'No. La cesión es un contrato entre el acreedor que vende y el que compra, y el Código Civil no pide tu consentimiento para que exista. Lo que regula es desde cuándo te afecta. El artículo 1758 dice que "la cesión de un crédito es ineficaz en cuanto al deudor, mientras no se le notifique y la consienta o renueve su obligación en favor del cesionario", y aclara que cualquiera de esas diligencias te vincula con el nuevo acreedor y te impide pagarle lícitamente a otro. Hasta que eso pase, un pago al acreedor original sigue siendo válido. Hay además un detalle que conviene revisar en lo que firmaste: algunos contratos traen tu consentimiento por adelantado. Los términos de PreXtamo, por ejemplo, dicen que el prestatario "desde ya acepta expresamente la cesión" que el prestamista pueda hacer, y que alcanza con comunicársela a su correo electrónico. Si tu contrato tiene una cláusula así, la notificación puede ser mucho más simple que la que el Código prevé por defecto.',
+        body: 'No. La cesión es un contrato entre el acreedor que vende y el que compra, y el Código Civil no pide tu consentimiento para que exista. Lo que regula es desde cuándo te afecta.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El artículo 1758 dice que "la cesión de un crédito es ineficaz en cuanto al deudor, mientras no se le notifique y la consienta o renueve su obligación en favor del cesionario".',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Hasta que eso pase**, un pago al acreedor original sigue siendo válido.',
+              '**Con cualquiera de esas diligencias**, quedás vinculado con el nuevo acreedor y ya no podés pagarle lícitamente a otro.',
+              '**Ejemplo de consentimiento por adelantado:** en los términos de PreXtamo, el prestatario "desde ya acepta expresamente la cesión" que el prestamista pueda hacer.',
+              '**Según esos mismos términos**, alcanza con comunicársela a su correo electrónico.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Revisá lo que firmaste',
+            text: 'Algunos contratos traen tu consentimiento por adelantado. Si el tuyo tiene una cláusula así, la notificación puede ser mucho más simple que la que el Código prevé por defecto.',
+          },
+        ],
       },
       {
         heading: 'La notificación, y los tres días que casi nadie mira',
-        body: 'Cuando no hay una cláusula especial, el artículo 1757 del Código Civil dice cómo se notifica: "con exhibición del título, que llevará anotado el traspaso del derecho con la designación del cesionario y bajo la firma del cedente". Es decir, el documento de la deuda con la constancia de a quién se transfirió, firmada por quien la vendió. Un mensaje que diga "compramos su deuda" sin nada de eso no es lo mismo. Una vez notificado, corre un plazo corto: el artículo 1759 establece que si no querés reconocer al cesionario como acreedor y pensás oponer una excepción que no resulte de la misma naturaleza del crédito, tenés que hacer conocer tu negativa "dentro de tres días" contados desde la notificación; pasados esos tres días, se supone que consentiste la cesión. La consecuencia práctica es simple: si recibís una notificación formal y tenés algo que discutir, contestá por escrito enseguida y guardá la constancia de que lo hiciste.',
+        body: 'Si no querés reconocer al comprador como acreedor y pensás oponer una excepción que no resulte de la misma naturaleza del crédito, tenés tres días desde la notificación para hacer conocer tu negativa; si no, se supone que consentiste la cesión.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Si no hay una cláusula especial**, te tienen que mostrar el documento de la deuda con la constancia de a quién se transfirió, firmada por quien la vendió.',
+              '**Artículo 1757 del Código Civil:** se notifica "con exhibición del título, que llevará anotado el traspaso del derecho con la designación del cesionario y bajo la firma del cedente".',
+              '**No es lo mismo** un mensaje que diga "compramos su deuda" sin nada de eso.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El plazo para la negativa sale del artículo 1759, que pide hacerla conocer "dentro de tres días".',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Contestá por escrito enseguida',
+            text: 'Si recibís una notificación formal y tenés algo que discutir, respondé y guardá la constancia de que lo hiciste.',
+          },
+        ],
       },
       {
         heading: '¿El que compró puede cobrarte más que el banco?',
-        body: 'El comprador no adquiere una deuda nueva: adquiere la misma, con sus condiciones y sus defensas. El artículo 1760 del Código Civil dice que podés oponerle al cesionario "todas las excepciones que habría podido oponer al cedente, aun las meramente personales", salvo que hayas consentido la cesión. Ojo con las cláusulas de aceptación anticipada como la de PreXtamo, que se presentan como tu consentimiento expreso: antes de dar por hecho que conservás todas tus defensas, releé esa cláusula. Si pagaste cuotas, si hay un error de cálculo o si la deuda ya prescribió, eso viaja con el crédito. Y el artículo 1761 agrega que la cesión "comprende sus accesorios, como las fianzas, prendas, hipotecas o privilegios": si alguien salió de garante, el comprador también puede reclamarle a esa persona. Que el monto sea mucho mayor que lo que pediste suele explicarse por otra cosa: Defensa del Consumidor recuerda que los intereses moratorios son capitalizables, y que por eso los saldos pueden distanciarse mucho del monto original. Las ofertas de pagar la mitad al contado son una negociación sobre ese saldo, no un regalo; si aceptás una, que diga por escrito que cancela la totalidad de la deuda.',
+        body: 'El comprador adquiere la misma deuda, con sus condiciones, y, salvo que hayas consentido la cesión, podés oponerle las mismas defensas que al acreedor original. Si el monto es mucho mayor que lo que pediste, suele ser por los intereses moratorios.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Tus defensas:** según el artículo 1760 del Código Civil, son "todas las excepciones que habría podido oponer al cedente, aun las meramente personales", salvo que hayas consentido la cesión.',
+              '**Viajan con el crédito** las cuotas que pagaste, un error de cálculo o que la deuda ya haya prescripto.',
+              '**Garantes:** el comprador también puede reclamarle a quien salió de garante. Según el artículo 1761, la cesión "comprende sus accesorios, como las fianzas, prendas, hipotecas o privilegios".',
+              '**Por qué crece el saldo:** Defensa del Consumidor recuerda que los intereses moratorios son capitalizables, y que por eso los saldos pueden distanciarse mucho del monto original.',
+              '**Ofertas de pagar la mitad al contado:** son una negociación sobre ese saldo, no un regalo. Si aceptás una, que diga por escrito que cancela la totalidad de la deuda.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Ojo con la aceptación anticipada',
+            text: 'Cláusulas como la de PreXtamo se presentan como tu consentimiento expreso. Releela antes de dar por hecho que conservás todas tus defensas.',
+          },
+        ],
         links: [{ label: 'Ley de usura: topes de interés', to: '/ley-de-usura-uruguay' }],
       },
       {
         heading: 'La venta no reinicia la prescripción, pero tus respuestas sí pueden',
-        body: 'Como la cesión transfiere el mismo crédito, el plazo de prescripción que venía corriendo desde que la deuda se volvió exigible sigue corriendo: la venta en sí no lo pone en cero. Lo que puede reiniciarlo es lo mismo que con el acreedor original: que vos reconozcas la deuda, por ejemplo firmando un convenio o pagando una cuota, o que te notifiquen una demanda. Por eso conviene desconfiar de un plan de pagos cómodo sobre una deuda muy vieja: además de lo que cuesta, puede ser el gesto que reinicia el reloj. Antes de aceptar cualquier cosa, sacá la cuenta de cuándo venció la primera cuota impaga y fijate si en el medio hubo algún reconocimiento tuyo o alguna demanda notificada. La guía sobre cuándo prescribe una deuda privada tiene los plazos con su artículo al lado y la lista de lo que corta el reloj, que es la misma para el banco que para quien le compró el crédito.',
+        body: 'La venta no pone el plazo en cero: sigue corriendo desde que la deuda se volvió exigible, porque se transfiere el mismo crédito. Sí puede reiniciarlo que reconozcas la deuda o que te notifiquen una demanda.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Reconocer la deuda** es, por ejemplo, firmar un convenio o pagar una cuota.',
+              '**Antes de aceptar cualquier cosa**, sacá la cuenta de cuándo venció la primera cuota impaga.',
+              '**Fijate también** si en el medio hubo algún reconocimiento tuyo o alguna demanda notificada.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Deuda muy vieja, plan cómodo',
+            text: 'Desconfiá de un plan de pagos cómodo sobre una deuda muy vieja: además de lo que cuesta, puede reiniciar el plazo.',
+          },
+          {
+            type: 'text',
+            text: 'La guía sobre cuándo prescribe una deuda privada tiene los plazos con su artículo y la lista de lo que los corta. Es la misma para el banco que para quien le compró el crédito.',
+          },
+        ],
         links: [
           {
             label: 'Cuándo prescribe una deuda privada',
@@ -400,7 +763,33 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'Por qué la deuda puede desaparecer del BCU y seguir en el Clearing',
-        body: 'Es una de las sorpresas más comunes: consultás la Central de Riesgos del Banco Central y la deuda ya no está, o figura por un monto mínimo, pero el reclamo sigue. La explicación está en quién informa a cada base. A la Central de Riesgos le envían información mensualmente las instituciones de intermediación financiera, las empresas administradoras de crédito y las empresas de servicios financieros; un comprador de carteras que no sea una de ellas no reporta ahí. El Clearing, en cambio, es una base privada regulada por la Ley 18.331, que registra lo que le informa el acreedor. Para saber qué dice de vos tenés derecho de acceso: la ley lo hace gratuito a intervalos de seis meses y obliga a entregar la información dentro de los cinco días hábiles. Y cuando pagues, el acreedor tiene cinco días hábiles para comunicar la cancelación y la base, tres días hábiles para actualizarla; el registro queda, con la mención de que se pagó, hasta cinco años.',
+        body: 'Porque a cada base le informa gente distinta. Un comprador de carteras puede no reportar a la Central de Riesgos del Banco Central, mientras que el Clearing registra lo que le informa el acreedor.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Es una de las sorpresas más comunes: en la Central de Riesgos la deuda ya no está, o figura por un monto mínimo, pero el reclamo sigue.',
+          },
+          {
+            type: 'table',
+            caption: 'Quién informa a cada base',
+            headers: [{ title: 'Base' }, { title: 'Quién informa' }],
+            rows: [
+              [
+                'Central de Riesgos (BCU)',
+                'Cada mes: instituciones de intermediación financiera, administradoras de crédito y empresas de servicios financieros. Un comprador que no sea una de ellas no reporta',
+              ],
+              ['Clearing', 'El acreedor. Es una base privada regulada por la Ley 18.331'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Qué dice de vos el Clearing:** la Ley 18.331 te da derecho de acceso, gratuito a intervalos de seis meses, y obliga a entregarte la información dentro de los cinco días hábiles.',
+              '**Cuando pagues:** el acreedor tiene cinco días hábiles para comunicar la cancelación, y el Clearing, tres días hábiles para actualizarla.',
+              '**Después de pagar:** el registro queda en el Clearing, con la mención de que se pagó, hasta cinco años.',
+            ],
+          },
+        ],
         links: [
           { label: 'Cómo salir del Clearing', to: '/salir-del-clearing' },
           {
@@ -513,33 +902,185 @@ export const deudasGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Pagué antes del cierre y la plata quedó a favor: ¿se pierde?',
-        body: 'No se pierde. Antes del cierre todavía no existe el estado de cuenta que querías pagar, así que el pago entra como un crédito a tu favor y se compensa cuando el emisor cierra el período. Por eso ves los consumos por un lado y el pago por otro, sin descontarse, hasta esa fecha. En OCA, por ejemplo, las fechas de cierre posibles son el 3, el 11, el 18 o el 26, y el estado de cuenta está disponible 48 horas después del cierre en Mi Cuenta y en la app; recién ahí aparece la resta. El contrato de OCA, además, autoriza a compensar la deuda del titular "con otros saldos acreedores que él mantenga con OCA". Si pagaste más de lo que debías, la diferencia queda para los consumos siguientes. Lo que conviene revisar en ese primer estado de cuenta es que el pago figure con su fecha y su monto: el Banco Central exige que el estado de cuenta indique el monto y la fecha del último pago realizado cuando hay saldos pendientes.',
+        body: 'No se pierde. El pago entra como un crédito a tu favor y se compensa cuando el emisor cierra el período. Si pagaste más de lo que debías, la diferencia queda para los consumos siguientes.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Antes del cierre todavía no existe el estado de cuenta que querías pagar. Por eso, hasta esa fecha, ves los consumos por un lado y el pago por otro, sin descontarse.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Cierres en OCA, por ejemplo:** las fechas posibles son el 3, el 11, el 18 o el 26.',
+              '**Cuándo ves la resta en OCA:** 48 horas después del cierre, cuando el estado de cuenta está disponible en Mi Cuenta y en la app.',
+              '**Contrato de OCA:** autoriza a compensar la deuda del titular "con otros saldos acreedores que él mantenga con OCA".',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Revisá ese primer estado de cuenta',
+            text: 'El pago tiene que figurar con su fecha y su monto. El Banco Central exige que se indiquen el monto y la fecha del último pago realizado cuando hay saldos pendientes.',
+          },
+        ],
       },
       {
         heading: 'La regla está en tu contrato, y el Banco Central obliga a escribirla',
-        body: 'Cómo se aplica un pago que no coincide con el total no queda a criterio de quien te atiende. La Recopilación de normas del Banco Central exige que el contrato de tarjeta estipule "la forma de imputación de los pagos parciales" y "la indicación de si se admite el pago por anticipado y, en caso afirmativo, de sus condiciones". Si tenés dudas sobre qué va a pasar con un pago adelantado, la respuesta tiene que estar ahí. Un ejemplo de por qué vale la pena leerla: el contrato de OCA prevé que, si tenés deudas en pesos y en dólares y pagás sólo en una moneda, OCA puede imputar parte del pago al pago mínimo de la moneda que no pagaste, y esa imputación se entiende aceptada si no te oponés dentro de diez días. Para quien carga pesos antes de un viaje pensando en los gastos en dólares, ese detalle cambia la cuenta. La misma norma del Banco Central obliga a que el estado de cuenta muestre el límite disponible y el monto del pago contado, así que ahí podés controlar el resultado.',
+        body: 'Cómo se aplica un pago que no coincide con el total no queda a criterio de quien te atiende: tiene que estar en tu contrato. Buscá ahí qué va a pasar con un pago adelantado.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'La Recopilación de normas del Banco Central exige que el contrato de tarjeta estipule:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Pagos parciales:** "la forma de imputación de los pagos parciales".',
+              '**Pago adelantado:** "la indicación de si se admite el pago por anticipado y, en caso afirmativo, de sus condiciones".',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'La misma norma obliga a que el estado de cuenta muestre el límite disponible y el monto del pago contado. Ahí podés controlar el resultado.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'OCA: deudas en pesos y dólares',
+            text: 'El contrato de OCA prevé que, si debés en las dos monedas y pagás sólo en una, OCA puede imputar parte del pago al pago mínimo de la otra. Esa imputación se entiende aceptada si no te oponés dentro de diez días. Te cambia la cuenta si cargás pesos antes de un viaje pensando en los gastos en dólares.',
+          },
+        ],
       },
       {
         heading: '¿Pagar antes sube el disponible?',
-        body: 'El límite de crédito pactado no cambia por pagar antes: lo que se mueve es el disponible, que es la parte del límite que todavía no usaste. El BROU lo explica en su asistencia: desde eBROU podés hacer pagos totales, mínimos o parciales "e incluso adelantar pagos", que "liberan disponible contado en el momento y permiten seguir realizando compras en caso de que hayas alcanzado el límite de compra contado". Esa es la utilidad real de adelantar un pago: si estás cerca del tope, recuperás margen sin esperar al cierre. Otra cosa distinta es si un saldo a favor te permite gastar por encima del límite, por ejemplo cargando plata antes de una compra grande o de un viaje. Eso no lo encontramos publicado como regla general: depende de cada emisor, y conviene preguntarlo por escrito antes de contar con ello, porque descubrirlo con una compra rechazada en el exterior es la peor forma de enterarse.',
+        body: 'Sí, sube el disponible, que es la parte del límite que todavía no usaste. El límite de crédito pactado no cambia. Si estás cerca del tope, recuperás margen sin esperar al cierre.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El BROU explica en su asistencia que desde eBROU podés hacer pagos totales, mínimos o parciales "e incluso adelantar pagos".',
+          },
+          {
+            type: 'text',
+            text: 'Según el banco, "liberan disponible contado en el momento y permiten seguir realizando compras en caso de que hayas alcanzado el límite de compra contado".',
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: '¿Y gastar por encima del límite?',
+            text: 'No encontramos publicado como regla general que un saldo a favor lo permita, por ejemplo para una compra grande o un viaje. Depende de cada emisor: preguntalo por escrito antes, para no enterarte con una compra rechazada en el exterior.',
+          },
+        ],
         links: [{ label: 'Tarjetas de crédito en Uruguay', to: '/tarjetas-de-credito-uruguay' }],
       },
       {
         heading: 'La trampa del débito automático',
-        body: 'Si tenés la tarjeta adherida a débito automático, un pago manual en el momento equivocado no te ahorra nada: te deja plata a favor. El BROU lo advierte con todas las letras: "En caso de realizar pagos posteriores al cierre y anteriores al vencimiento, estos ingresaran en la cuenta/tarjeta pero no se descontarán del monto del débito automático". Es decir, el débito se ejecuta por lo que marcó el estado de cuenta al cierre, y lo que pagaste a mano en el medio queda como saldo a favor para el período siguiente. No perdés la plata, pero la tenés inmovilizada un mes, y si la necesitabas para otra cosa el problema es de liquidez. Si querés pagar a mano, la ventana que evita el doble pago es antes del cierre, para que el pago entre en la cuenta de ese estado. Y si ya te pasó, el saldo debería aparecer restando en el próximo estado de cuenta; si no aparece, reclamalo por escrito.',
+        body: 'Si tenés débito automático y pagás a mano entre el cierre y el vencimiento, el débito se ejecuta igual por lo que marcó el estado de cuenta. Lo que pagaste queda a favor para el período siguiente.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El BROU lo advierte: "En caso de realizar pagos posteriores al cierre y anteriores al vencimiento, estos ingresaran en la cuenta/tarjeta pero no se descontarán del monto del débito automático".',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si querés pagar a mano:** hacelo antes del cierre. Así el pago entra en la cuenta de ese estado y evitás el doble pago.',
+              '**Si ya te pasó:** el saldo debería aparecer restando en el próximo estado de cuenta. Si no aparece, reclamalo por escrito.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Plata inmovilizada un mes',
+            text: 'No la perdés, pero si la necesitabas para otra cosa vas a tener un problema de liquidez.',
+          },
+        ],
       },
       {
         heading: '¿Pagar antes del cierre te ahorra el seguro sobre saldo?',
-        body: 'Es la pregunta de fondo de mucha gente que adelanta pagos, y la respuesta depende de sobre qué saldo se calcula el seguro de vida de tu tarjeta. El Banco Central obliga a las instituciones a informar "cómo se calculará el monto del seguro a pagar" y, cuando la prima es mensual, si el porcentaje "se aplicará a la totalidad de lo adeudado, incluidos los créditos a vencer". En la cartilla de tarjetas de Itaú vigente a setiembre de 2026, por ejemplo, el monto asegurado es el saldo contado del estado de cuenta más las cuotas a vencer o futuras, calculado al procesar el cierre, y la prima es del 3 por mil. Con una base así, si tenés compras en cuotas pendientes, al cierre sigue habiendo saldo asegurado aunque hayas pagado todo lo del mes, y el seguro se cobra igual. Con esa misma fórmula, en cambio, un cierre sin saldo y sin cuotas daría una base de cero. Cada emisor tiene su fórmula: buscala en la cartilla antes de organizar tus pagos alrededor del seguro.',
+        body: 'Depende de sobre qué saldo se calcula el seguro de vida de tu tarjeta. Cada emisor tiene su fórmula: buscala en la cartilla antes de organizar tus pagos alrededor del seguro.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Un ejemplo es la cartilla de tarjetas de Itaú vigente a setiembre de 2026. El monto asegurado es el saldo contado del estado de cuenta más las cuotas a vencer o futuras, calculado al procesar el cierre. La prima es del 3 por mil.',
+          },
+          {
+            type: 'table',
+            caption: 'Qué pasa al cierre con esa fórmula',
+            headers: [{ title: 'Tu situación' }, { title: 'Seguro' }],
+            rows: [
+              [
+                'Pagaste todo lo del mes, con compras en cuotas pendientes',
+                'Se cobra igual: sigue habiendo saldo asegurado',
+              ],
+              ['Sin saldo y sin cuotas', 'La base daría cero'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Qué deben informarte:** el Banco Central obliga a las instituciones a decir "cómo se calculará el monto del seguro a pagar".',
+              '**Si la prima es mensual:** también si el porcentaje "se aplicará a la totalidad de lo adeudado, incluidos los créditos a vencer".',
+            ],
+          },
+        ],
       },
       {
         heading: '¿El saldo a favor rinde o cuesta algo?',
-        body: 'En el contrato de OCA y en la cartilla de Itaú que revisamos no aparece ni un rendimiento por tener saldo a favor ni un cargo por mantenerlo. O sea que, en el mejor de los casos, esa plata vale lo mismo que el día que la cargaste, y en pesos la inflación la va achicando mientras espera. Tampoco te ahorra intereses: si pagás el total del estado de cuenta antes del vencimiento no hay intereses de financiación que ahorrar, y el estado de cuenta tiene que mostrarte el monto del pago contado, que es el que cancela toda la deuda. Por eso el saldo a favor tiene sentido como herramienta puntual y no como lugar para guardar plata: para recuperar disponible cuando estás cerca del límite, para no depender de un vencimiento mientras viajás o para cubrir de antemano una compra grande. Si la plata va a estar quieta varios meses, rinde más en una cuenta que pague algo.',
+        body: 'En el contrato de OCA y en la cartilla de Itaú que revisamos no aparece ni un rendimiento por tener saldo a favor ni un cargo por mantenerlo. En pesos, la inflación lo va achicando.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'En el mejor de los casos, esa plata vale lo mismo que el día que la cargaste.',
+          },
+          {
+            type: 'text',
+            text: 'Tampoco te ahorra intereses de financiación: no los hay si pagás el total antes del vencimiento. El estado de cuenta tiene que mostrarte el monto del pago contado, que es el que cancela toda la deuda.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Cerca del límite:** sirve para recuperar disponible.',
+              '**De viaje:** sirve para no depender de un vencimiento.',
+              '**Compra grande:** sirve para cubrirla de antemano.',
+              '**Plata quieta varios meses:** no conviene dejarla ahí. Rinde más en una cuenta que pague algo.',
+            ],
+          },
+        ],
         links: [{ label: 'Cuentas remuneradas en Uruguay', to: '/cuenta-remunerada-uruguay' }],
       },
       {
         heading: 'Cómo pedir que te devuelvan el saldo a favor',
-        body: 'Si el saldo a favor es grande o no pensás volver a usar la tarjeta, podés pedir que te lo devuelvan. No encontramos una norma del Banco Central que fije un plazo específico para devolver un saldo a favor de tarjeta, así que el camino es el del contrato y, si hace falta, el del reclamo. Pedilo por escrito, indicando el monto, la fecha del pago que lo generó y la cuenta en la que querés recibirlo, y guardá la constancia. Si la institución no lo resuelve en el momento, el procedimiento de reclamos que exige el Banco Central le da hasta quince días corridos para responder, prorrogables por única vez por otros quince con aviso fundado, y si la respuesta no te conforma podés acudir a la Superintendencia de Servicios Financieros. Si además vas a dar de baja la tarjeta, el contrato tiene que decir cómo te devuelven el cargo anual o cualquier otro concepto cobrado por adelantado por los meses no usados: pedí que esa devolución y la del saldo a favor se liquiden juntas.',
+        body: 'Pedilo por escrito a la institución y guardá la constancia. Podés hacerlo si el saldo es grande o si no pensás volver a usar la tarjeta.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Hacé el pedido',
+                text: 'Indicá el monto, la fecha del pago que lo generó y la cuenta en la que querés recibirlo.',
+              },
+              {
+                title: 'Esperá la respuesta',
+                text: 'Si no lo resuelven en el momento, el procedimiento de reclamos que exige el Banco Central les da hasta quince días corridos para responder, prorrogables por única vez por otros quince con aviso fundado.',
+              },
+              {
+                title: 'Si no te conforma',
+                text: 'Podés acudir a la Superintendencia de Servicios Financieros.',
+              },
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Sin plazo específico de devolución',
+            text: 'El plazo de los reclamos es para contestarte, no para devolverte el saldo. No encontramos una norma del Banco Central que fije un plazo específico para esa devolución: el camino es el del contrato y, si hace falta, el del reclamo.',
+          },
+          {
+            type: 'text',
+            text: '**Si además das de baja la tarjeta:** el contrato tiene que decir cómo te devuelven el cargo anual o cualquier otro concepto cobrado por adelantado por los meses no usados. Pedí que eso y el saldo a favor se liquiden juntos.',
+          },
+        ],
         links: [
           { label: 'A quién le reclamo según el problema', to: '/a-quien-le-reclamo-uruguay' },
         ],
@@ -633,12 +1174,49 @@ export const deudasGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Qué protege, y la fecha que decide todo',
-        body: 'El bien de familia es un inmueble que su dueño declara protegido frente a sus propios acreedores. Lo regula el Decreto-Ley 15.597, de julio de 1984, que derogó la vieja Ley 9.770 de 1938 y es de orden público (art. 17). El efecto central está en el art. 9: una vez inscripto, el inmueble no es embargable por deudas contraídas con posterioridad a su constitución, y no puede ejecutarse ni siquiera en el concurso o la quiebra del titular. La fecha de la constitución es lo que decide, porque la protección corre para adelante y no para atrás: una deuda que ya existía cuando declaraste el bien queda afuera. El decreto-ley lo refuerza desde el otro lado, en el art. 7, que no deja constituirlo sobre un inmueble ya hipotecado o gravado para garantizar una obligación, salvo que la hipoteca sea a favor del Banco Hipotecario o del tercero que hizo posible la compra. Si lo que buscás es frenar un embargo que ya viene, este no es el camino.',
+        body: 'El bien de familia es un inmueble que su dueño declara protegido frente a sus propios acreedores. Una vez inscripto como tal, no es embargable por deudas contraídas con posterioridad a su constitución (art. 9); las que ya existían cuando lo declaraste quedan afuera.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Por esas deudas posteriores** tampoco puede ejecutarse, ni siquiera en el concurso o la quiebra del titular (art. 9).',
+              '**Si ya está hipotecado o gravado** para garantizar una obligación, no se puede constituir (art. 7), salvo hipoteca a favor del Banco Hipotecario o del tercero que hizo posible la compra.',
+              '**Norma:** Decreto-Ley 15.597, de julio de 1984. Derogó la Ley 9.770 de 1938 y es de orden público (art. 17).',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'No frena un embargo en camino',
+            text: 'Si lo que buscás es frenar un embargo que ya viene, este no es el camino.',
+          },
+        ],
         links: [{ label: 'Qué te pueden embargar del sueldo', to: '/embargo-de-sueldo-uruguay' }],
       },
       {
         heading: 'Cuánto puede valer el inmueble',
-        body: 'Hay un tope, y no lo fija la ley: el art. 5 encarga al Poder Ejecutivo fijarlo todos los años, asesorado por el Banco Hipotecario, con un valor distinto para la casa-habitación y para la finca rústica, y con la opción de fijarlo por zonas del país. La misma norma agrega dos reglas que importan: mientras no se actualice sigue rigiendo el anterior, y el valor fijado al constituirlo no se altera porque el inmueble después valga más. El único decreto de tope que encontramos publicado es el 504/984, que fijó 4.500 unidades reajustables para la casa-habitación —o casa con tienda o taller— y 7.000 para la finca rústica. No encontramos ninguno posterior que lo actualice, así que confirmá el tope vigente con el Banco Hipotecario antes de ir al escribano. Que el tope esté expresado en UR y no en pesos es lo que lo mantiene con sentido más de cuarenta años después: el valor de la UR se corrige según la variación del índice medio de salarios (Ley 13.728, art. 38).',
+        body: 'Hay un tope en unidades reajustables (UR). El único decreto que encontramos publicado, el 504/984, lo fijó en 4.500 UR para la casa-habitación y 7.000 UR para la finca rústica.',
+        blocks: [
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Confirmá el tope vigente',
+            text: 'No encontramos ningún decreto posterior que lo actualice. Consultá al Banco Hipotecario antes de ir al escribano.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Casa con tienda o taller:** tiene el mismo tope que la casa-habitación.',
+              '**Quién lo fija:** el Poder Ejecutivo, todos los años, asesorado por el Banco Hipotecario (art. 5). Puede fijarlo por zonas del país.',
+              '**Si no se actualiza,** sigue rigiendo el anterior.',
+              '**Si el inmueble después vale más,** el valor fijado al constituirlo no se altera.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Por estar en UR y no en pesos, el tope mantiene sentido más de cuarenta años después: la UR se corrige según la variación del índice medio de salarios (Ley 13.728, art. 38).',
+          },
+        ],
         links: [
           { label: 'Valor de la UR hoy', to: '/indicadores/unidad-reajustable' },
           { label: 'UI, UR y BPC: en qué se diferencian', to: '/guias/ui-ur-bpc-diferencias' },
@@ -646,7 +1224,42 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué inmueble, y quién lo puede declarar',
-        body: 'Puede constituirlo toda persona capaz de contratar, sobre un inmueble propio (art. 1). Tiene que ser una casa habitación, una casa con tienda o taller, o una finca rústica, en todos los casos ocupada y explotada por la familia (art. 2). No se puede declarar un inmueble en indivisión (art. 3) y nadie puede ser titular de más de un bien de familia (art. 4). El art. 6 ordena los casos: un cónyuge sobre su bien propio, en beneficio de los dos o de los descendientes; los dos cónyuges juntos sobre un bien ganancial, y si uno no da el consentimiento lo suple el juez; el cónyuge o concubino sobreviviente, o los cónyuges divorciados o separados de hecho, para los hijos menores o con discapacidad, que es la redacción que le dio la Ley 18.651 de 2010; el padre o la madre natural para sus hijos menores; y cualquier persona en beneficio de otra, siempre que no se afecte la legítima de los herederos forzosos.',
+        body: 'Lo puede declarar toda persona capaz de contratar, sobre un inmueble propio (art. 1). Tiene que ser una casa o finca rústica ocupada y explotada por la familia (art. 2).',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Inmuebles admitidos:** casa habitación, casa con tienda o taller, o finca rústica (art. 2).',
+              '**En indivisión:** no se puede declarar (art. 3).',
+              '**Uno por titular:** nadie puede ser titular de más de un bien de familia (art. 4).',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El art. 6 ordena los casos según quién lo constituye y a quién beneficia.',
+          },
+          {
+            type: 'table',
+            caption: 'Quién lo constituye y para quién',
+            headers: [{ title: 'Quién' }, { title: 'Para quién o con qué condición' }],
+            rows: [
+              ['Un cónyuge, sobre su bien propio', 'Los dos cónyuges o los descendientes'],
+              [
+                'Los dos cónyuges juntos, sobre un bien ganancial',
+                'Si uno no da el consentimiento, lo suple el juez',
+              ],
+              [
+                'Cónyuge o concubino sobreviviente, o cónyuges divorciados o separados de hecho',
+                'Hijos menores o con discapacidad (redacción de la Ley 18.651 de 2010)',
+              ],
+              ['Padre o madre natural', 'Sus hijos menores'],
+              [
+                'Cualquier persona',
+                'Otra persona, siempre que no se afecte la legítima de los herederos forzosos',
+              ],
+            ],
+          },
+        ],
         links: [
           {
             label: 'Legítima y herederos forzosos',
@@ -656,22 +1269,116 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'Los tres pasos, y los dos que no se pueden saltear',
-        body: 'El art. 8 pide tres cosas. Primero, escritura pública o testamento, con la tasación del Banco Hipotecario y la descripción completa del inmueble; si el dueño no acepta esa tasación, el valor lo fijan peritos: uno designado por el Banco, uno por el reclamante y, si no coinciden, un tercero designado por esos dos. Segundo, la publicación en el Diario Oficial y en un diario local durante diez días, o en uno de la capital si en la localidad no hay. Tercero, la inscripción en el Registro de la Propiedad, Sección Inmobiliaria. Los dos últimos no son un trámite accesorio: el propio artículo dice que si faltan, la constitución no es oponible a terceros, o sea que no te protege de ningún acreedor. El art. 16 deja varias cosas sin costo: las tasaciones y certificados del Banco Hipotecario, los certificados de los registros públicos, las publicaciones en el Diario Oficial y las inscripciones en el Registro de la Propiedad. La publicación en el diario local no está en esa lista.',
+        body: 'Son tres pasos (art. 8): escritura pública o testamento, publicación e inscripción. Sin los dos últimos, no te protege de ningún acreedor.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Escritura o testamento',
+                text: 'Lleva la tasación del Banco Hipotecario y la descripción completa del inmueble.',
+              },
+              {
+                title: 'Publicación',
+                text: 'Durante diez días en el Diario Oficial y en un diario local, o en uno de la capital si en la localidad no hay.',
+              },
+              {
+                title: 'Inscripción',
+                text: 'En el Registro de la Propiedad, Sección Inmobiliaria.',
+              },
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si no aceptás la tasación,** el valor lo fijan peritos: uno designado por el Banco, uno por el reclamante y, si no coinciden, un tercero designado por esos dos.',
+              '**Si falta publicar o inscribir,** el art. 8 dice que la constitución no es oponible a terceros.',
+              '**Sin costo (art. 16):** tasaciones y certificados del Banco Hipotecario, certificados de los registros públicos, publicaciones en el Diario Oficial e inscripciones en el Registro de la Propiedad.',
+              '**Fuera de lo gratuito:** el art. 16 enumera lo que no tiene costo, y la publicación en el diario local no está en esa lista.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Lo que ya no vas a poder hacer con esa casa',
-        body: 'La protección tiene un precio y conviene saberlo antes de firmar: el inmueble queda atado. El art. 9 cierra la enajenación y el art. 10 explica el detalle. No se puede vender, ni en parte, mientras existan hijos menores o cónyuges beneficiarios, salvo con el consentimiento del cónyuge y la venia judicial, y sólo para comprar otro inmueble del mismo destino y calidad; el precio de esa venta se deposita en el Banco Hipotecario convertido en unidades reajustables, a la orden del juzgado, hasta que se adquiera el reemplazo, y ese depósito es inembargable. Gravarlo exige también el consentimiento del cónyuge y la venia judicial, y sólo por necesidades urgentes de la familia o causas graves. Tampoco se puede arrendar a terceros mientras lo ocupen el cónyuge o los hijos menores. La permuta por otro inmueble del mismo destino se admite con venia judicial previa (art. 11), y si hay siniestro o expropiación la indemnización tiene que reinvertirse en otro bien de familia (art. 12). De los frutos, el 60 % de la producción anual no es embargable (art. 9).',
+        body: 'El inmueble queda atado: vender, gravar, arrendar o permutar pasa a estar prohibido o muy limitado (arts. 9 a 11). Conviene saberlo antes de firmar.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Vender, aun en parte:** no se puede mientras haya hijos menores o cónyuges beneficiarios, salvo con consentimiento del cónyuge y venia judicial, y sólo para comprar otro del mismo destino y calidad.',
+              '**Gravar:** exige consentimiento del cónyuge y venia judicial, y sólo por necesidades urgentes de la familia o causas graves.',
+              '**Arrendar a terceros:** no se puede mientras lo ocupen el cónyuge o los hijos menores.',
+              '**Permutar:** se admite por otro inmueble del mismo destino, con venia judicial previa (art. 11).',
+              '**Siniestro o expropiación:** la indemnización tiene que reinvertirse en otro bien de familia (art. 12).',
+              '**Frutos:** el 60 % de la producción anual no es embargable (art. 9).',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Si se autoriza la venta, el precio se deposita en el Banco Hipotecario, convertido en unidades reajustables y a la orden del juzgado, hasta que se adquiera el reemplazo. Ese depósito es inembargable (art. 10).',
+          },
+        ],
       },
       {
         heading: 'Si alguien muere o la pareja se separa',
-        body: 'El decreto-ley resuelve esos casos sin que haya que volver al escribano. Si muere uno de los cónyuges, las condiciones no cambian y la administración pasa al que sobrevive; si mueren los dos, el inmueble queda en indivisión bajo un tutor hasta que todos los hijos sean mayores (art. 13). En el divorcio o la separación de hecho tampoco cambian las condiciones: la administración y la ocupación van al cónyuge al que el juez le confiera la guarda de los hijos, hasta que lleguen a la mayoría de edad. Si el que muere es el padre natural con hijos menores, el inmueble queda en indivisión bajo la administración del otro progenitor, si ejerce la patria potestad, o si no de un tutor, hasta que los hijos sean mayores (art. 14). Y si el bien era ganancial, el cónyuge sobreviviente puede quedarse con el inmueble entero al valor de la tasación aprobada judicialmente, pagándoles a los herederos su parte en dinero (art. 15).',
+        body: 'Si muere un cónyuge o la pareja se separa, las condiciones no cambian y no hay que volver al escribano. Lo que se define es quién administra el inmueble.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Quién administra en cada caso',
+            headers: [{ title: 'Caso' }, { title: 'Quién administra' }, { title: 'Hasta cuándo' }],
+            rows: [
+              ['Muere un cónyuge (art. 13)', 'El que sobrevive', 'Esta guía no lo precisa'],
+              [
+                'Mueren los dos (art. 13)',
+                'Un tutor, con el inmueble en indivisión',
+                'Que todos los hijos sean mayores',
+              ],
+              [
+                'Divorcio o separación de hecho',
+                'El cónyuge al que el juez le confiera la guarda de los hijos; también lo ocupa',
+                'Que los hijos lleguen a la mayoría de edad',
+              ],
+              [
+                'Muere el padre natural con hijos menores (art. 14)',
+                'El otro progenitor si ejerce la patria potestad, o si no un tutor; queda en indivisión',
+                'Que los hijos sean mayores',
+              ],
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Si el bien era ganancial, el cónyuge sobreviviente puede quedarse con el inmueble entero al valor de la tasación aprobada judicialmente. Les paga a los herederos su parte en dinero (art. 15).',
+          },
+        ],
         links: [
           { label: 'Cómo funciona una sucesión', to: '/guias/como-funciona-una-sucesion-uruguay' },
         ],
       },
       {
         heading: 'Lo que cobra el escribano, y el número que no publicamos',
-        body: 'El honorario del escribano sí tiene una cifra publicada: el Arancel Oficial de la Asociación de Escribanos del Uruguay, en su versión actualizada a octubre de 2025, fija UR 12 por la escritura de constitución de bien de familia (art. 2.º, literal C). Si la tasación del Banco Hipotecario no supera las UR 1.000, esa constitución no devenga honorarios cuando la hace la Clínica y Consultoría Notarial de la Facultad de Derecho (art. 29, literal f, del mismo arancel). A eso se suma la publicación en el diario local, que el art. 16 del decreto-ley no hace gratuita. La cifra que sí falta es el tope vigente: el art. 5 manda actualizarlo cada año y el único decreto que encontramos publicado es el de 1984, así que publicamos ése con su fecha en vez de inventar el de hoy. Esta guía es información general y no asesoramiento legal: la constitución pasa por escribano y, según el caso, por el juzgado.',
+        body: 'El Arancel Oficial de la Asociación de Escribanos del Uruguay, actualizado a octubre de 2025, fija UR 12 por la escritura de constitución de bien de familia (art. 2.º, literal C).',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Sin honorarios:** si la tasación del Banco Hipotecario no supera las UR 1.000 y la escritura la hace la Clínica y Consultoría Notarial de la Facultad de Derecho (art. 29, literal f, del arancel).',
+              '**Se suma el diario local:** el art. 16 del decreto-ley no hace gratuita esa publicación.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Falta el tope de valor vigente',
+            text: 'El art. 5 del decreto-ley manda actualizar cada año el tope de valor del inmueble, pero el único decreto que encontramos publicado es el de 1984. Publicamos ése con su fecha en vez de inventar el de hoy.',
+          },
+          {
+            type: 'text',
+            text: 'Esta guía es información general y no asesoramiento legal: la constitución pasa por escribano y, según el caso, por el juzgado.',
+          },
+        ],
         links: [{ label: 'Valor de la UR hoy', to: '/indicadores/unidad-reajustable' }],
       },
     ],

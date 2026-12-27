@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { getGuide } from '../../utils/guides'
+import { guideSectionText } from './helpers/guideText'
 
 // La guía vieja («Enviar y recibir dinero del exterior») tenía 380 palabras, ninguna tabla,
 // ninguna FAQ, ninguna fuente y no nombraba un solo proveedor ni una sola comisión. Este test
@@ -14,7 +15,7 @@ const text = () =>
   [
     g.title,
     g.description,
-    ...g.sections.map(s => `${s.heading} ${s.body}`),
+    ...g.sections.map(s => `${s.heading} ${guideSectionText(s)}`),
     ...(g.faqs ?? []).map(f => `${f.q} ${f.a}`),
   ].join(' ')
 
@@ -65,15 +66,17 @@ describe('guía de cobrar del exterior (reescritura 2026-09-16)', () => {
   it('dice que Wise sólo entrega pesos a una cuenta uruguaya', () => {
     const wise = g.sections.find(s => /wise/i.test(s.heading))!
     expect(wise, 'falta la sección de Wise').toBeDefined()
-    expect(wise.body).toMatch(/pesos/i)
-    expect(wise.body).toMatch(/no\s+(?:existe|hay|te)[^.]*d[oó]lares|d[oó]lares[^.]*no/i)
+    expect(guideSectionText(wise)).toMatch(/pesos/i)
+    expect(guideSectionText(wise)).toMatch(
+      /no\s+(?:existe|hay|te)[^.]*d[oó]lares|d[oó]lares[^.]*no/i
+    )
     expect(text()).toMatch(/Uruguay figura|lista oficial|habilita a Uruguay/i)
   })
 
   it('dice que Prex no recibe una transferencia del exterior', () => {
     const prex = g.sections.find(s => /prex/i.test(s.heading))!
     expect(prex, 'falta la sección de Prex').toBeDefined()
-    expect(prex.body).toMatch(/no recibe/i)
+    expect(guideSectionText(prex)).toMatch(/no recibe/i)
   })
 
   it('pone el tipo de cambio como costo propio, no como nota al pie', () => {
@@ -91,7 +94,9 @@ describe('guía de cobrar del exterior (reescritura 2026-09-16)', () => {
   it('no hornea ninguna cotización en la prosa', () => {
     for (const heading of [/prex/i, /tipo de cambio/i]) {
       const section = g.sections.find(s => heading.test(s.heading))!
-      expect(section.body, `«${section.heading}» trae una cotización`).not.toMatch(/\d{2},\d{2}/)
+      expect(guideSectionText(section), `«${section.heading}» trae una cotización`).not.toMatch(
+        /\d{2},\d{2}/
+      )
     }
     const todo = [text(), ...tableSection().table!.rows.flat()].join(' ')
     expect(todo).not.toMatch(/\d+,\d{2}\s*(?:pesos|UYU|\$)/i)
@@ -130,7 +135,7 @@ describe('guía de cobrar del exterior (reescritura 2026-09-16)', () => {
     expect(g.sections.length).toBeGreaterThanOrEqual(8)
     expect(g.sections.length).toBeLessThanOrEqual(9)
     for (const s of g.sections) {
-      const n = words(s.body)
+      const n = words(guideSectionText(s))
       expect(n, `sección «${s.heading}»: ${n} palabras`).toBeGreaterThanOrEqual(90)
       expect(n, `sección «${s.heading}»: ${n} palabras`).toBeLessThanOrEqual(180)
     }

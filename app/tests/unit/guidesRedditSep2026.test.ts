@@ -12,6 +12,7 @@ import { tramitesGuides } from '../../utils/guidesTramites'
 import { trabajoBpsGuides } from '../../utils/guidesTrabajoBps'
 import { viviendaGuides } from '../../utils/guidesVivienda'
 import { listIndicatorSlugs } from '../../utils/indicators'
+import { guideSectionText } from './helpers/guideText'
 
 // Tanda del 2026-09-13: 30 guías minadas de Reddit y de la cola de demanda del autocompletado.
 // Estas reglas son las del brief con el que se redactaron; acá quedan ejecutables para que la
@@ -97,7 +98,7 @@ describe('tanda de guías 2026-09-13 › forma', () => {
     expect(g.sources?.length ?? 0).toBeGreaterThanOrEqual(2)
     for (const s of g.sources ?? []) expect(s.url).toMatch(/^https:\/\//)
     for (const s of g.sections) {
-      expect(s.body, `${g.slug} › ${s.heading}`).not.toMatch(/\*\*|^#|\n-\s/)
+      expect(guideSectionText(s), `${g.slug} › ${s.heading}`).not.toMatch(/\*\*|^#|\n-\s/)
     }
   })
 

@@ -46,6 +46,7 @@ import {
 import { costoSepelioGuide as guide } from '../../utils/guideVeranoCostoSepelio'
 import { guides } from '../../utils/guides'
 import { trabajoBpsGuides } from '../../utils/guidesTrabajoBps'
+import { guideSectionText } from './helpers/guideText'
 
 const SLUG = 'cuanto-cuesta-un-sepelio-uruguay'
 const BPS_SLUG = 'subsidio-expensas-funerarias-bps-uruguay'
@@ -59,7 +60,11 @@ const visibleText = (): string =>
   [
     guide.title,
     guide.description,
-    ...guide.sections.flatMap(s => [s.heading, s.body, ...(s.table?.rows.flat() ?? [])]),
+    ...guide.sections.flatMap(s => [
+      s.heading,
+      guideSectionText(s),
+      ...(s.table?.rows.flat() ?? []),
+    ]),
     ...(guide.steps ?? []).flatMap(s => [s.name, s.text]),
     ...(guide.faqs ?? []).flatMap(f => [f.q, f.a]),
   ].join('\n')
@@ -231,7 +236,7 @@ describe('la guía que compone este catálogo', () => {
     expect(guide.sections.length).toBeGreaterThanOrEqual(6)
     for (const section of guide.sections) {
       expect(section.heading.trim().length).toBeGreaterThan(0)
-      expect(section.body.trim().length).toBeGreaterThan(200)
+      expect(guideSectionText(section).trim().length).toBeGreaterThan(200)
     }
     for (const step of guide.steps ?? []) expect(step.text.trim().length).toBeGreaterThan(10)
   })

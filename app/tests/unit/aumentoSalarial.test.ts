@@ -34,6 +34,7 @@ import {
 } from '../../utils/guideAumentoSalarial'
 import type { Guide } from '../../utils/guides'
 import { SMN_2026 } from '../../utils/lowWage'
+import { guideSectionText } from './helpers/guideText'
 
 /** El título se renderiza con « | Cambio Uruguay» (17 caracteres): 43 + 17 = 60. */
 const MAX_TITLE = 43
@@ -89,7 +90,7 @@ const ESTADOS = [
 function textoDe(guide: Guide): string {
   const parts: string[] = [guide.title, guide.description]
   for (const s of guide.sections) {
-    parts.push(s.heading, s.body)
+    parts.push(s.heading, guideSectionText(s))
     for (const row of s.table?.rows ?? []) parts.push(...row)
   }
   for (const step of guide.steps ?? []) parts.push(step.name, step.text)
@@ -231,7 +232,7 @@ describe('la guía que se publica', () => {
     expect(guide.sections.length).toBeLessThanOrEqual(8)
     expect(guide.sections.some(s => s.heading.includes('Quién') && s.table)).toBe(true)
     for (const section of guide.sections) {
-      expect(section.body.trim().length).toBeGreaterThan(100)
+      expect(guideSectionText(section).trim().length).toBeGreaterThan(100)
       for (const row of section.table?.rows ?? []) {
         expect(row).toHaveLength(section.table!.headers.length)
         for (const cell of row) expect(cell.trim().length).toBeGreaterThan(0)
