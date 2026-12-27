@@ -171,7 +171,15 @@ const modelTo = (row: CarNewModelRow) => {
 
 const NO_USED = 'Pocos avisos'
 const MODEL_HEADERS: DataTableToolsHeader<CarNewModelRow>[] = [
-  { key: 'name', title: 'Modelo', filterable: false },
+  // El texto es sólo para el buscador de la tabla: «onix 0km» no encontraba el Onix (27/12/2026).
+  {
+    key: 'name',
+    title: 'Modelo',
+    filterable: false,
+    text: row => `${row.name} 0 km 0km`,
+    // Se ordena por el nombre: sin esto, el «0» de arriba se leería como la cifra de la fila.
+    sortValue: () => null,
+  },
   {
     key: 'fromUsd',
     title: '0 km desde',
