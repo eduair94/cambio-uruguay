@@ -26,9 +26,9 @@ describe("a fixed-schema answer from the owner's Claude plan", () => {
   it.each([
     ["a cut answer", { data: { stop_reason: "max_tokens", content: [{ type: "text", text: '{"n":3}' }] } }],
     ["text that is not JSON", { data: { stop_reason: "end_turn", content: [{ type: "text", text: "no puedo" }] } }],
-  ])("is null for %s", async (_, answer) => {
+  ])("says %s cannot be used", async (_, answer) => {
     post.mockResolvedValue(answer);
-    expect(await ask()).toBeNull();
+    expect(await ask()).toBe("unusable");
   });
 
   it("is null when the plan refuses, and asks nothing without a key", async () => {

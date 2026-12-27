@@ -47,7 +47,13 @@ Reglas:
 - **No verlo no es que cerró.** Al que falta en un barrido completo se lo busca por su id; sale si Google lo da por
   cerrado, o a los 45 días sin verse (`PUBLISH_DAYS`).
 - Un barrido con menos del 60 % del anterior, o con más de un décimo de los cuadrados sin respuesta, no lo reemplaza y
-  la corrida sale con 1.
+  la corrida sale con 1. Se repite a los 3 días y después a los 14; si el segundo trae lo mismo, ésos son los que hay.
+- Un cuadrado que no contesta se vuelve a pedir hasta tres veces, y uno grande se pregunta por partes: uno solo puede
+  dejar a una ciudad afuera. Con doce pedidos seguidos sin respuesta Google está caído y el barrido sigue otro día.
+- Lo que no contestó (ficha, sitio o Claude) espera su reintento y pasa detrás de los demás.
+- Si Google le cambia el nombre, el tipo o el sitio web a un negocio, lo leído antes no se publica más.
+- **Un sitio ajeno no puede hacer pedir direcciones internas** (`classes/publicNet.ts`): se controla la dirección, cada
+  redirección y la IP. En el VPS el proxy de Google escucha sin clave en 127.0.0.1.
 - Una ficha entra sólo en Uruguay: Google escribe el departamento, o el punto cae adentro de uno y lejos de la frontera.
 
 `--dry-run` no toca la base ni le pregunta a Google. En dev, el app lee el archivo de `--json` con
@@ -56,10 +62,12 @@ Reglas:
 ## Lo que lee Claude y lo que se publica
 
 Claude (haiku, por el plan del dueño, `classes/claude_gateway.ts`) elige servicios de la lista del rubro y precios,
-siempre con la frase que los dice. **Ninguna respuesta se publica por sí sola**: `acceptReading` la rechaza si la
-frase no está textual en una página, no nombra ese servicio, no trae ese monto con esa moneda al lado, está negada, es
-una pregunta, cae fuera de la banda o habla de otro año. En la primera prueba leyó 45 sitios y lo que inventó o
-resumió quedó afuera por esta regla.
+siempre con la frase que los dice. **Ninguna respuesta se publica por sí sola**: `accept.ts` busca la frase en la
+página y la juzga por lo que la página dice alrededor. Rechaza la que no está textual, la que se niega o se
+pregunta, el monto sin su moneda o fuera de la banda, el que es de otro servicio (un precio es del nombre que tiene al
+lado, sin otro monto en el medio), la cuota de un total, el precio tachado y lo que ya venció el día en que se publica.
+Ante la duda, no publica. En la primera prueba leyó 45 sitios: lo que inventó o resumió quedó afuera, y también algún
+precio bueno de una tarjeta mal armada.
 
 | Clase | Qué es |
 | --- | --- |
@@ -71,7 +79,7 @@ resumió quedó afuera por esta regla.
 
 Sólo `precio` y `desde` entran en una comparación. «No lo dice» nunca se publica como «no lo hace». Si Claude no
 contesta, el directorio sale igual y esos sitios quedan para el día siguiente; dos silencios seguidos cortan. La lectura
-cruda se guarda, así que cambiar una regla de `reading.ts` no vuelve a pagar nada.
+cruda se guarda, así que cambiar una regla de `accept.ts` no vuelve a pagar nada.
 
 ## Google
 
@@ -90,4 +98,4 @@ archive. Es el mismo criterio de residenciales, armadores y desarmaderos: fuente
 | Tiempo del barrido | 46 s | 46 s |
 | Publicados | 876 | 1.162 |
 
-De 45 sitios de dentistas leídos, 14 publican algún precio.
+De 45 sitios de dentistas leídos, 12 publican algún precio que se puede comprobar.

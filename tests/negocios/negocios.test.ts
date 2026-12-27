@@ -1,18 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildSnapshot, entryOf, PUBLISH_DAYS } from "../../classes/negocios/build";
+import { acceptReading } from "../../classes/negocios/accept";
 import { departmentAt } from "../../classes/negocios/geo";
+import { nearbyAsker, readDetails } from "../../classes/negocios/google";
 import { hoursOf, placeFacts, placeName, slugFor } from "../../classes/negocios/place";
-import { acceptReading, readingHash } from "../../classes/negocios/reading";
+import { readingHash } from "../../classes/negocios/reading";
 import { RUBROS, rubroOf } from "../../classes/negocios/rubros";
 import { refreshed, runNegocios, type RunOptions } from "../../classes/negocios/run";
 import { ownWebsite, pageText, readSite, siteKey } from "../../classes/negocios/site";
+import { isInternalAddress, publicOnly } from "../../classes/publicNet";
 import { memoryStore } from "../../classes/negocios/store";
-import { newSweep, rootCells, runSweep, splitCell, touchesUruguay, type AskNearby } from "../../classes/negocios/sweep";
+import { newSweep, rootCells, runSweep, splitCell, touchesUruguay, type AskNearby, type SweepState } from "../../classes/negocios/sweep";
 import type { BusinessPlace, SiteReading } from "../../classes/negocios/types";
 
 const DAY = "2026-12-27";
 const DENTISTAS = rubroOf("dentistas")!;
-const noWait = async (): Promise<void> => undefined;
+/** Cede el turno: una espera que no lo hace gira para siempre mientras otro cuadrado se guarda. */
+const noWait = (): Promise<void> => new Promise(resolve => setImmediate(resolve));
 
 const raw = (id: string, over: Record<string, unknown> = {}) => ({
   place_id: id, name: `Clínica Dental ${id}`, business_status: "OPERATIONAL", rating: 4.5, user_ratings_total: 12, vicinity: "Avenida Brasil 2500, Montevideo",
@@ -59,7 +63,7 @@ describe("una ficha de Google", () => {
 
 describe("el sitio propio", () => {
   it("una red, una guía o un perfil no son su sitio", () => {
-    for (const url of ["https://www.instagram.com/clinica", "https://linktr.ee/x", "https://wa.me/598", "ftp://x.uy", "roto", null]) expect(ownWebsite(url)).toBeNull();
+    for (const url of ["https://www.instagram.com/clinica", "https://linktr.ee/x", "https://wa.me/598", "ftp://x.uy", "roto", "http://127.0.0.1:2221/x", "http://10.0.0.5:9656/", "http://localhost/", "http://db.internal/", null]) expect(ownWebsite(url)).toBeNull();
     expect(ownWebsite("https://clinica.uy/?utm_source=google&p=2#a")).toBe("https://clinica.uy/?p=2");
     expect(siteKey("http://www.Clinica.uy/")).toBe(siteKey("https://clinica.uy"));
   });
@@ -93,7 +97,7 @@ const TEXT = [
 const PAGES = [{ url: "https://sol.uy/", text: TEXT }];
 const price = (service: string, amount: number, quote: string, over = {}) => ({ service, label: "x", amount, currency: "UYU", kind: "precio", quote, ...over });
 const reading = (raw: unknown): SiteReading => ({ hash: readingHash("dentistas", PAGES), readAt: DAY, model: "m", raw });
-const prices = (...items: unknown[]) => acceptReading(reading({ services: [], prices: items }), DENTISTAS, PAGES).prices;
+const prices = (...items: unknown[]) => acceptReading(reading({ services: [], prices: items }), DENTISTAS, PAGES, DAY).prices;
 
 describe("lo que se le cree a la lectura", () => {
   it("acepta el precio escrito al lado de su servicio, con su moneda y su clase", () => {
@@ -120,26 +124,26 @@ describe("lo que se le cree a la lectura", () => {
   it("una consulta gratis dicha así vale cero", () => expect(prices(price("consulta", 0, "Primera consulta sin costo"))).toMatchObject([{ amount: 0 }]));
   it("un servicio exige su frase: ni negado, ni en una pregunta, ni con otra palabra", () => {
     const services = [["protesis", "Trabajamos con prótesis"], ["brackets", "No realizamos ortodoncia"], ["conducto", "¿Hacen endodoncia?"], ["ninos", "Trabajamos con prótesis"]].map(([service, quote]) => ({ service, quote }));
-    expect(acceptReading(reading({ services, prices: [] }), DENTISTAS, PAGES).services).toEqual([{ key: "protesis", from: "sitio", quote: "Trabajamos con prótesis" }]);
+    expect(acceptReading(reading({ services, prices: [] }), DENTISTAS, PAGES, DAY).services).toEqual([{ key: "protesis", from: "sitio", quote: "Trabajamos con prótesis" }]);
   });
   it("una respuesta rota no rompe la publicación", () => {
-    for (const broken of [null, "x", { services: 3, prices: [1] }]) expect(acceptReading(reading(broken), DENTISTAS, PAGES)).toEqual({ services: [], prices: [] });
+    for (const broken of [null, "x", { services: 3, prices: [1] }]) expect(acceptReading(reading(broken), DENTISTAS, PAGES, DAY)).toEqual({ services: [], prices: [] });
   });
 });
 
-const place = (over: Partial<BusinessPlace> = {}): BusinessPlace => ({ ...refreshed(undefined, facts()!, new Set()), ...over });
+const place = (over: Partial<BusinessPlace> = {}): BusinessPlace => ({ ...refreshed(undefined, facts()!, new Set(), DAY), ...over });
 describe("la ficha publicada", () => {
   const details = { readAt: DAY, website: "https://sol.uy/", hours: null };
   const site = { readAt: DAY, pages: PAGES, instagram: "https://www.instagram.com/sol", facebook: null };
   it("junta lo que dice el nombre con lo que dice el sitio, y rotula cada cosa", () => {
-    const entry = entryOf(place({ name: "Sol Ortodoncia", details, site, reading: reading({ services: [{ service: "protesis", quote: "Trabajamos con prótesis" }], prices: [] }) }), DENTISTAS);
+    const entry = entryOf(place({ name: "Sol Ortodoncia", details, site, reading: reading({ services: [{ service: "protesis", quote: "Trabajamos con prótesis" }], prices: [] }) }), DENTISTAS, DAY);
     expect(entry.services).toEqual([{ key: "brackets", from: "nombre", quote: null }, { key: "protesis", from: "sitio", quote: "Trabajamos con prótesis" }]);
     expect(entry).toMatchObject({ website: "https://sol.uy/", instagram: "https://www.instagram.com/sol", siteReadAt: DAY });
   });
   it("una lectura de otro texto o un sitio que ya no es suyo no publican nada", () => {
     const old = { ...reading({ services: [{ service: "protesis", quote: "Trabajamos con prótesis" }], prices: [] }), hash: "otro" };
-    expect(entryOf(place({ details, site, reading: old }), DENTISTAS)).toMatchObject({ services: [], siteReadAt: null });
-    expect(entryOf(place({ details: { ...details, website: "https://www.facebook.com/clinicasol" }, site, reading: reading({}) }), DENTISTAS)).toMatchObject({ website: null, instagram: null, facebook: "https://www.facebook.com/clinicasol" });
+    expect(entryOf(place({ details, site, reading: old }), DENTISTAS, DAY)).toMatchObject({ services: [], siteReadAt: null });
+    expect(entryOf(place({ details: { ...details, website: "https://www.facebook.com/clinicasol" }, site, reading: reading({}) }), DENTISTAS, DAY)).toMatchObject({ website: null, instagram: null, facebook: "https://www.facebook.com/clinicasol" });
   });
   it("no publica lo cerrado ni lo que Google dejó de mostrar", () => {
     const old = new Date(Date.parse(DAY) - (PUBLISH_DAYS + 1) * 86_400_000).toISOString().slice(0, 10);
@@ -215,11 +219,12 @@ describe("el barrido", () => {
     expect(calls()).toBeLessThan(count + runs * 12);
   });
 
+  const open = (placeId: string, website: string | null = null) => ({ placeId, name: `Clínica Dental ${placeId}`, types: ["dentist"], website, hours: undefined, status: "OPERATIONAL" });
   describe("la corrida entera", () => {
     const options = (store: ReturnType<typeof memoryStore>, over: Partial<RunOptions> = {}): RunOptions => ({
       store, googleBase: "", locate: () => "Pocitos", now: new Date(`${DAY}T12:00:00Z`), day: DAY, until: Date.now() + 60_000, only: "dentistas",
       ask: () => ({ ask: world(POINTS).ask, spent: () => false }),
-      details: async id => ({ website: id === "p1" || id === "p2" ? "https://sol.uy/" : null, hours: undefined, status: "OPERATIONAL" }),
+      details: async id => open(id, id === "p1" || id === "p2" ? "https://sol.uy/" : null),
       survey: async () => ({ readAt: DAY, pages: PAGES, instagram: null, facebook: null }),
       read: async () => reading({ services: [], prices: [price("limpieza", 1700, "Limpieza dental $ 1.700")] }),
       wait: noWait, log: () => undefined, ...over,
@@ -243,7 +248,7 @@ describe("el barrido", () => {
       expect(await runNegocios(options(store, { read: async () => null }))).toBe(true);
       expect(store.published.get("dentistas")!.entries).toHaveLength(300);
       const read = vi.fn(async () => reading({ services: [], prices: [] }));
-      await runNegocios(options(store, { read, noGoogle: true }));
+      await runNegocios(options(store, { read, noGoogle: true, day: "2026-12-28" }));
       expect(read).toHaveBeenCalledTimes(1);
     });
     it("un barrido flaco no reemplaza al anterior y avisa", async () => {
@@ -261,7 +266,7 @@ describe("el barrido", () => {
       const asked: string[] = [];
       await runNegocios(options(store, {
         ...later, ask: () => ({ ask: world(POINTS.slice(2)).ask, spent: () => false }),
-        details: async id => { asked.push(id); return id === "p0" ? "gone" : { website: null, hours: undefined, status: "OPERATIONAL" }; },
+        details: async id => { asked.push(id); return id === "p0" ? "gone" : open(id); },
       }));
       expect(asked.sort()).toEqual(["p0", "p1"]);
       const ids = store.published.get("dentistas")!.entries.map(entry => entry.placeId);
@@ -281,6 +286,274 @@ describe("el barrido", () => {
       await runNegocios(options(store, { ask: capped(10_000), only: undefined }));
       expect(store.published.get("dentistas")!.entries).toHaveLength(300);
     });
+  });
+});
+
+describe("lo que encontró la revisión del 27/12/2026", () => {
+  const read = (text: string, item: Partial<Record<"service" | "amount" | "currency" | "kind" | "quote" | "label", unknown>>, { rubro = "dentistas", day = DAY } = {}) => {
+    const pages = [{ url: "https://sol.uy/", text }];
+    const raw = { services: [], prices: [{ label: "", currency: "UYU", kind: "precio", quote: text.replace(/\n/g, " "), ...item }] };
+    return acceptReading({ hash: "", readAt: DAY, model: "m", raw }, rubroOf(rubro)!, pages, day).prices.map(({ service, amount, currency, kind }) => [service, amount, currency, kind].join(" "))[0] ?? null;
+  };
+  const says = (text: string, service: string, quote = text, rubro = "dentistas"): boolean =>
+    acceptReading({ hash: "", readAt: DAY, model: "m", raw: { services: [{ service, quote }], prices: [] } }, rubroOf(rubro)!, [{ url: "https://sol.uy/", text }], DAY).services.length === 1;
+
+  it.each([
+    ["Consulta $ 1.000 Limpieza $ 1.700 Blanqueamiento $ 6.000", "limpieza", 1700, 1000],
+    ["Consulta $ 1.000 Limpieza $ 1.700 Blanqueamiento $ 6.000", "blanqueamiento", 6000, 1700],
+    ["Corona $ 15.000 Implante $ 35.000", "implante", 35000, 15000],
+    ["Implante $ 48.000. Injerto óseo $ 20.000", "implante", 48000, 20000],
+    ["Más de 1.500 limpiezas hechas. Implante desde $ 48.000", "implante", 48000, 1500],
+    ["Limpieza antes $ 2.500 ahora $ 1.700", "limpieza", 1700, 2500],
+    ["$ 1.000\nConsulta\n$ 1.700\nLimpieza\n$ 6.000\nBlanqueamiento", "limpieza", 1700, 6000],
+    ["Precios\nConsulta\n$ 1.000\nLimpieza\n$ 1.700\nBlanqueamiento\n$ 6.000\nDirección", "limpieza", 1700, 1000],
+  ])("en «%s», %s vale %i y no %i", (text, service, right, wrong) => {
+    expect(read(text, { service, amount: right })).toMatch(new RegExp(`^${service} ${right} UYU`));
+    expect(read(text, { service, amount: wrong })).toBeNull();
+  });
+  it("de una frase que nombra dos servicios, el precio es del primero; si los junta, de ninguno", () => {
+    for (const [text, amount, right, wrong] of [
+      ["Corona sobre implante $ 25.000", 25000, "corona", "implante"],
+      ["Prótesis sobre implantes $ 25.000", 25000, "protesis", "implante"],
+      ["Implante (no incluye corona) $ 30.000", 30000, "implante", "corona"],
+      ["Muela de juicio (extracción) $ 4.500", 4500, "muela-de-juicio", "extraccion"],
+      ["Extracción de muela de juicio $ 6.500", 6500, "muela-de-juicio", "extraccion"],
+      ["Limpieza dental para niños $ 1.200", 1200, "limpieza", "ninos"],
+      ["Brackets para niños y adultos: $ 15.000", 15000, "brackets", "ninos"],
+      ["Limpieza y control de placa $ 1.900", 1900, "limpieza", "placa"],
+    ] as const) {
+      expect(read(text, { service: right, amount }), text).toMatch(new RegExp(`^${right} `));
+      expect(read(text, { service: wrong, amount }), text).toBeNull();
+    }
+    for (const service of ["limpieza", "blanqueamiento"]) expect(read("Limpieza + blanqueamiento $ 5.000", { service, amount: 5000 })).toBeNull();
+  });
+  it("en una tarjeta, entre el nombre y el monto va la descripción; un renglón corto es otra cosa", () => {
+    const card = "Plan Classic\nEl plan individual más accesible con todos los beneficios\ny hasta 25% menos en cada tratamiento\n$ 950 por mes";
+    expect(read(card, { service: "plan", amount: 950 })).toBe("plan 950 UYU mensual");
+    expect(read("Corona\nPerno muñón\n$ 5.000", { service: "corona", amount: 5000 })).toBeNull();
+    expect(read("Implante\nConsultar\nInjerto óseo\n$ 20.000", { service: "implante", amount: 20000 })).toBeNull();
+  });
+  it("lee la moneda pegada al monto", () => {
+    expect(read("Consulta US $ 45", { service: "consulta", amount: 45 })).toBeNull();
+    expect(read("Consulta US $ 45", { service: "consulta", amount: 45, currency: "USD" })).toBe("consulta 45 USD precio");
+    expect(read("Implante dental USD850", { service: "implante", amount: 850, currency: "USD" })).toBe("implante 850 USD precio");
+    expect(read("Implante 850USD", { service: "implante", amount: 850, currency: "USD" })).toBe("implante 850 USD precio");
+    expect(read("Limpieza U$U 1.700", { service: "limpieza", amount: 1700 })).toBe("limpieza 1700 UYU precio");
+    expect(read("Implantes $ 48.000", { service: "implante", amount: 48000 })).toBe("implante 48000 UYU precio");
+    expect(read("Implante U$S 900 o $ 36.000", { service: "implante", amount: 900, currency: "USD" })).toBe("implante 900 USD precio");
+  });
+  it("un total que se paga en cuotas es un total, y la cuota no es el precio", () => {
+    expect(read("Implante $ 48.000 en 12 cuotas de $ 4.000", { service: "implante", amount: 48000 })).toBe("implante 48000 UYU precio");
+    expect(read("Implante $ 48.000 en 12 cuotas de $ 12.000", { service: "implante", amount: 12000 })).toBeNull();
+    expect(read("Limpieza $ 500 de descuento", { service: "limpieza", amount: 500 })).toBeNull();
+  });
+  it("una promoción vence, y una lista de otro año también", () => {
+    const promo = { service: "blanqueamiento", amount: 4400 };
+    expect(read("Promo blanqueamiento $ 4.400 hasta diciembre 2026", promo)).toBe("blanqueamiento 4400 UYU promo");
+    expect(read("Promo blanqueamiento $ 4.400 hasta diciembre 2026", promo, { day: "2027-02-01" })).toBeNull();
+    for (const until of ["hasta el 31/12/24", "hasta el 31 de marzo de 2026", "hasta el 30 de noviembre", "válido en agosto"]) expect(read(`Promo blanqueamiento $ 4.400 ${until}`, promo), until).toBeNull();
+    expect(read("Aranceles vigentes 2023\nConsulta $ 800\nLimpieza $ 1.200", { service: "limpieza", amount: 1200, quote: "Limpieza $ 1.200" })).toBeNull();
+    expect(read("Aranceles 2026\nConsulta $ 800\nLimpieza $ 1.200", { service: "limpieza", amount: 1200, quote: "Limpieza $ 1.200" })).toBe("limpieza 1200 UYU precio");
+    expect(read("Desde 2015 cuidamos tu sonrisa. Limpieza $ 1.700", { service: "limpieza", amount: 1700 })).toBe("limpieza 1700 UYU precio");
+  });
+  it("una consulta es gratis sólo si eso es lo que dice", () => {
+    const free = { service: "consulta", amount: 0 };
+    for (const text of ["La primera consulta de evaluación no tiene costo.", "Consulta gratuita", "Consulta odontológica: sin costo.", "Consulta y revisión Diagnóstico clínico y radiográfico sin costo."]) expect(read(text, free), text).toBe("consulta 0 UYU precio");
+    for (const text of ["Consultá sin costo por WhatsApp", "La consulta no es gratuita", "Consulta $ 1.500. Estacionamiento sin cargo", "Segunda consulta gratis con el tratamiento", "Consulta gratis al contratar el plan"]) expect(read(text, free), text).toBeNull();
+    expect(read("Blanqueamiento $ 4.400. Consultá por WhatsApp", { service: "consulta", amount: 4400 })).toBeNull();
+  });
+  it("en un gimnasio, la cuota es la del mes", () => {
+    const cuota = (text: string, amount: number) => read(text, { service: "cuota", amount }, { rubro: "gimnasios" });
+    expect(cuota("Pase diario $ 650 - Pase mensual $ 1.800", 1800)).toBe("cuota 1800 UYU mensual");
+    expect(cuota("Cuotas mensuales\n3 veces por semana $ 1.850", 1850)).toBe("cuota 1850 UYU mensual");
+    for (const [text, amount] of [["Pase diario $ 650 - Pase mensual $ 1.800", 650], ["Matrícula $ 1.000, cuota mensual $ 1.800", 1000], ["Plan trimestral $ 5.400", 5400], ["Semestral $ 8.900", 8900], ["Clase con personal trainer $ 700, plan a medida", 700], ["Cuota mensual $ 1.800. Tel 2400 1234", 2400]] as const) expect(cuota(text, amount), text).toBeNull();
+  });
+  it("juzga la frase por lo que la página dice alrededor", () => {
+    expect(says("No realizamos ortodoncia", "brackets", "realizamos ortodoncia")).toBe(false);
+    expect(says("¿Hacen endodoncia?", "conducto", "Hacen endodoncia")).toBe(false);
+    expect(says("No incluye:\nImplantes dentales", "implante", "Implantes dentales")).toBe(false);
+    for (const text of ["El plan no incluye ortodoncia ni implantes", "Todos los tratamientos excepto implantes"]) expect(says(text, "implante"), text).toBe(false);
+    expect(says("No hay piscina", "piscina", undefined, "gimnasios")).toBe(false);
+    expect(says("Implantes sin dolor. Realizamos cirugía guiada", "implante")).toBe(true);
+    expect(says("Atención a niños sin dolor, trabajamos con sedación", "ninos")).toBe(true);
+    expect(says("Si no podés esperar, atendemos urgencias", "urgencias")).toBe(true);
+    expect(says("La limpieza elimina la placa bacteriana", "placa")).toBe(false);
+    expect(says("Domicilio: Av. Italia 1234", "envio", undefined, "farmacias")).toBe(false);
+    expect(says("Enviamos presupuesto en 24 horas", "24-horas", undefined, "cerrajerias")).toBe(false);
+  });
+  it("el rótulo es un trozo de la frase, no palabras sueltas", () => {
+    const quote = "Implante $ 30.000 (no incluye corona)";
+    const [price] = acceptReading({ hash: "", readAt: DAY, model: "m", raw: { prices: [{ service: "implante", label: "Implante con corona", amount: 30000, currency: "UYU", kind: "precio", quote }] } }, DENTISTAS, [{ url: "https://sol.uy/", text: quote }], DAY).prices;
+    expect(price.label).toBe("Implantes");
+  });
+  it.each([
+    ["gimnasios", "Club de Boxeo Palermo", ["artes-marciales"]], ["gimnasios", "Gamma Gym", []], ["gimnasios", "CrossFit Malvín", ["crossfit"]],
+    ["cerrajerias", "Cerrajería del Automóvil", ["autos"]], ["dentistas", "Dra. Ana Laguardia Odontóloga", []], ["gomerias", "Gomería Ruta 24 Hnos. Pérez", []], ["gomerias", "Gomería 24hs Móvil", ["24-horas", "movil"]],
+  ])("%s: «%s» dice %j", (rubro, name, services) => {
+    expect(entryOf(place({ rubro, name }), rubroOf(rubro)!, DAY).services.map(service => service.key)).toEqual(services);
+  });
+  it.each([
+    ["opticas", "Televisión Color Service", false], ["opticas", "Pizzería Excelente", false], ["opticas", "Fibra Óptica Uruguay", false], ["opticas", "Óptica y Fotografía Lamas", true], ["opticas", "Laboratorio Óptico Uruguayo", true],
+    ["gomerias", "Goma Espuma Belén", false], ["gomerias", "Cubiertas y Techos Livianos", false], ["gomerias", "Gomería y Cubiertas Sur", true],
+  ])("%s: «%s» entra: %s", (rubro, name, enters) => expect(!!facts({ name }, rubroOf(rubro)!)).toBe(enters));
+  it("un nombre largo no queda en su abreviatura", () => {
+    expect(placeName("Odont. María Fernanda Rodríguez Silva - Ortodoncia y Ortopedia Dentomaxilofacial, Pocitos")).toBe("Odont. María Fernanda Rodríguez Silva");
+    expect(placeName("Prof. Dr. Juan Carlos Pérez Martínez - Implantología Oral y Rehabilitación, Punta Carretas")).toBe("Prof. Dr. Juan Carlos Pérez Martínez");
+  });
+
+  it("un renglón de la tabla igual a uno del pie no se borra", async () => {
+    const foot = "<footer><ul><li>Consulta</li><li>Limpieza</li><li>Ortodoncia</li></ul></footer>";
+    const page = (body: string) => `<html><body><h1>Clínica Sol</h1>${body}${foot}</body></html>`;
+    const pages: Record<string, string> = {
+      "https://sol.uy/": page('<p>Inicio</p><a href="/precios">p</a><a href="/servicios">s</a>'),
+      "https://sol.uy/precios": page("<table><tr><td>Extracción</td><td>$ 2.500</td></tr><tr><td>Limpieza</td><td>$ 1.700</td></tr></table>"),
+      "https://sol.uy/servicios": page("<p>Implantes</p>"),
+    };
+    const site = await readSite("https://sol.uy/", DAY, async url => ({ status: pages[url] ? 200 : 404, body: pages[url] ?? "", finalUrl: url }), 0);
+    expect(site!.pages.map(({ text }) => text)).toEqual(["Clínica Sol\nInicio\nConsulta\nLimpieza\nOrtodoncia", "Extracción\n$ 2.500\nLimpieza\n$ 1.700", "Implantes"]);
+  });
+  it("un pedido no termina en la propia máquina ni en una red privada", async () => {
+    for (const address of ["127.0.0.1", "10.0.0.5", "100.127.197.46", "169.254.169.254", "::1", "::ffff:127.0.0.1", "fd00::1"]) expect(isInternalAddress(address), address).toBe(true);
+    for (const address of ["104.234.204.107", "2606:4700::1111"]) expect(isInternalAddress(address), address).toBe(false);
+    expect(() => publicOnly.beforeRedirect({ href: "http://127.0.0.1:2221/placeDetails" })).toThrow();
+    expect(() => publicOnly.beforeRedirect({ href: "https://sol.uy/inicio" })).not.toThrow();
+  });
+});
+
+describe("los topes y las fallas de Google", () => {
+  const raws = (count: number, name = "Clínica Dental") => Array.from({ length: count }, (_, i) => raw(`p${i}`, { name: `${name} p${i}`, geometry: { location: { lat: -34.9, lng: -56.16 + i / 10_000 } } }));
+  const open = (placeId: string, over = {}) => ({ placeId, name: `Clínica Dental ${placeId}`, types: ["dentist"], website: null as string | null, hours: undefined, status: "OPERATIONAL", ...over });
+  /** Todo el país contesta lo mismo: un barrido es una pasada por los cuadrados grandes. */
+  const answers = (list: unknown[]) => () => ({ ask: (async () => ({ results: list, next: null })) as AskNearby, spent: () => false });
+  const options = (store: ReturnType<typeof memoryStore>, day: string, over: Partial<RunOptions> = {}): RunOptions => ({
+    store, googleBase: "http://proxy", locate: () => null, now: new Date(`${day}T12:00:00Z`), day, until: Date.now() + 60_000, only: "dentistas",
+    ask: answers(raws(30)), details: async id => open(id), survey: async () => null, read: async () => null, wait: noWait, log: () => undefined, ...over,
+  });
+  const ids = (store: ReturnType<typeof memoryStore>) => store.published.get("dentistas")!.entries.map(entry => entry.placeId);
+
+  it("el tope del mes corta los pedidos de verdad, y el mes siguiente vuelve", async () => {
+    const fetcher = vi.fn(async (_url: string) => new Response(JSON.stringify({ status: "OK", results: raws(1) })));
+    vi.stubGlobal("fetch", fetcher);
+    const store = memoryStore();
+    store.counters.set("calls.2026-12.nearby", 3_595);
+    store.counters.set("calls.2026-12.details", 3_000);
+    await runNegocios(options(store, DAY, { ask: undefined, details: undefined }));
+    const paths = () => fetcher.mock.calls.map(([url]) => new URL(url).pathname);
+    expect(paths().filter(path => path === "/placesNearby")).toHaveLength(5);
+    expect(paths().filter(path => path === "/placeDetails")).toHaveLength(0);
+    await runNegocios(options(store, DAY, { ask: undefined, details: undefined }));
+    expect(fetcher).toHaveBeenCalledTimes(5);
+    await runNegocios(options(store, "2027-01-02", { ask: undefined, details: undefined }));
+    expect((await store.state("dentistas")).sweptAt).toBe("2027-01-02");
+    vi.unstubAllGlobals();
+  });
+  it("distingue la ficha que no existe de la que no contestó", async () => {
+    for (const [status, want] of [["NOT_FOUND", "gone"], ["ZERO_RESULTS", "gone"], ["INVALID_REQUEST", null], ["OVER_QUERY_LIMIT", null]] as const) {
+      vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ data: { status } })));
+      expect(await readDetails("http://proxy", "x"), status).toBe(want);
+    }
+    vi.unstubAllGlobals();
+    const { ask, spent } = nearbyAsker("http://proxy", DENTISTAS, async () => false);
+    expect([await ask({ lat: 0, lng: 0, radiusM: 1 }), spent()]).toEqual([null, true]);
+  });
+  it("un corte de un momento no deja a una ciudad afuera", async () => {
+    let calls = 0;
+    const asked = new Set<string>();
+    const end = await runSweep(newSweep(), {
+      ask: async search => {
+        calls++;
+        const key = `${search.lat},${search.lng}`;
+        if (asked.has(key)) return { results: [], next: null };
+        asked.add(key);
+        return calls % 5 ? { results: [], next: null } : null;
+      },
+      mayAsk: () => true, onCell: async () => undefined, wait: noWait,
+    });
+    expect(end).toMatchObject({ pending: [], failed: 0, outage: false });
+    expect(end.leaves).toHaveLength(rootCells().length);
+  });
+  it("con Google caído el barrido se corta enseguida y sigue otro día", async () => {
+    const ask = vi.fn(async () => null);
+    const store = memoryStore();
+    expect(await runNegocios(options(store, DAY, { ask: () => ({ ask, spent: () => false }) }))).toBe(false);
+    expect(ask.mock.calls.length).toBeLessThan(20);
+    expect((await store.state("dentistas")).state!.pending).toHaveLength(rootCells().length);
+    await runNegocios(options(store, "2026-12-28"));
+    expect(ids(store)).toHaveLength(30);
+  });
+  it("el estado guardado nunca da por hecho un cuadrado cuyos negocios no se guardaron", async () => {
+    const saved = new Set<string>();
+    let bad = 0;
+    await runSweep(newSweep(), {
+      ask: async search => ({ results: [{ id: `${search.lat},${search.lng}` }], next: null }),
+      mayAsk: () => true, wait: noWait,
+      onCell: async (places, state: SweepState) => {
+        await new Promise(resolve => setTimeout(resolve, 1));
+        places.forEach(found => saved.add((found as { id: string }).id));
+        bad += state.leaves.filter(cell => !saved.has(`${cell.lat},${cell.lng}`)).length;
+      },
+    });
+    expect(bad).toBe(0);
+  });
+  it("si se corta justo antes de cerrar, cierra sin volver a preguntar", async () => {
+    const store = memoryStore();
+    const save = store.saveState;
+    store.saveState = async (rubro, state) => {
+      if (state.sweptAt) throw new Error("se cayó la base");
+      await save(rubro, state);
+    };
+    await expect(runNegocios(options(store, DAY))).rejects.toThrow();
+    store.saveState = save;
+    const ask = vi.fn(async () => ({ results: [], next: null }));
+    await runNegocios(options(store, "2026-12-28", { ask: () => ({ ask, spent: () => false }), only: undefined }));
+    expect(ask).not.toHaveBeenCalled();
+    expect(ids(store)).toHaveLength(30);
+  });
+  it("un barrido sin cerrar no manda a buscar a los que todavía no vio", async () => {
+    const store = memoryStore();
+    await runNegocios(options(store, DAY));
+    const details = vi.fn(async (id: string) => open(id));
+    await runNegocios(options(store, "2027-01-25", { ask: () => ({ ask: async () => null, spent: () => false }), details }));
+    expect(details).not.toHaveBeenCalled();
+  });
+  it("los que hay son menos de verdad: el segundo barrido igual de flaco se cree", async () => {
+    const store = memoryStore();
+    await runNegocios(options(store, DAY));
+    const fewer = { ask: answers(raws(10)) };
+    expect(await runNegocios(options(store, "2027-01-25", fewer))).toBe(false);
+    expect(await runNegocios(options(store, "2027-01-28", fewer))).toBe(true);
+    expect((await store.state("dentistas"))).toMatchObject({ found: 10, thin: null, sweptAt: "2027-01-28" });
+  });
+  it("al que cambió de rubro, o al que Google juntó con otro, no se lo publica más", async () => {
+    const store = memoryStore();
+    await runNegocios(options(store, DAY));
+    const list = raws(30).filter((_, i) => i !== 1 && i !== 2);
+    Object.assign(list[0], { name: "Beauty Point" });
+    const details = async (id: string) => open(id, id === "p1" ? { types: ["store"] } : id === "p2" ? { placeId: "p5" } : {});
+    await runNegocios(options(store, "2027-01-25", { ask: answers(list), details }));
+    expect(ids(store)).toHaveLength(27);
+    for (const id of ["p0", "p1", "p2"]) expect(ids(store)).not.toContain(id);
+  });
+  it("si cambia de sitio web, lo que decía el anterior se va", async () => {
+    const store = memoryStore();
+    const survey = vi.fn(async (_website: string, day: string) => ({ readAt: day, pages: PAGES, instagram: null, facebook: null }));
+    const read = async () => reading({ services: [], prices: [price("limpieza", 1700, "Limpieza dental $ 1.700")] });
+    const at = (website: string) => ({ ask: answers(raws(1)), details: async (id: string) => open(id, { website }), survey, read });
+    await runNegocios(options(store, DAY, at("https://vieja.uy/")));
+    expect(store.published.get("dentistas")!.entries[0].prices).toHaveLength(1);
+    await runNegocios(options(store, "2027-07-15", { ...at("https://nueva.uy/"), survey: async () => null }));
+    expect(store.published.get("dentistas")!.entries[0]).toMatchObject({ website: "https://nueva.uy/", prices: [], siteReadAt: null });
+  });
+  it("dos sitios que Claude nunca puede leer no tapan a los demás", async () => {
+    const store = memoryStore();
+    const read = vi.fn(async (_rubro: unknown, name: string) => (/p[34]$/.test(name) ? null : { ...reading({ services: [], prices: [] }), hash: readingHash("dentistas", [{ url: "", text: name }]) }));
+    const over = {
+      ask: answers(raws(12)), details: async (id: string) => open(id, { website: `https://${id}.uy/` }), read,
+      survey: async (website: string, day: string) => ({ readAt: day, pages: [{ url: website, text: `Clínica Dental ${new URL(website).hostname.split(".")[0]}` }], instagram: null, facebook: null }),
+    };
+    await runNegocios(options(store, DAY, over));
+    await runNegocios(options(store, "2026-12-28", { ...over, noGoogle: true }));
+    expect([...store.saved.values()].filter(saved => saved.reading)).toHaveLength(10);
   });
 });
 

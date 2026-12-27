@@ -1,9 +1,8 @@
 // Dónde guarda el job. `Store` es lo único que `run.ts` conoce de la base: los tests usan `memoryStore`.
 import { BusinessDirectoryModel, BusinessMetaModel, BusinessPlaceModel } from "../models/BusinessDirectory";
-import type { BusinessMeta, BusinessPlace, NegociosSnapshot } from "./types";
+import type { BusinessMeta, BusinessPlace, NegociosSnapshot, RubroState } from "./types";
 
-export type RubroState = BusinessMeta["rubros"][string];
-export const blankState = (): RubroState => ({ sweptAt: null, startedAt: null, state: null, plan: [], found: 0 });
+export const blankState = (): RubroState => ({ sweptAt: null, sweptFrom: null, found: 0, startedAt: null, state: null, plan: [], thin: null });
 
 export interface Store {
   state(rubro: string): Promise<RubroState>;

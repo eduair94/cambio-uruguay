@@ -1,6 +1,7 @@
 // De lo guardado de cada negocio a la ficha publicada.
 import { fold } from "../residenciales/text";
-import { acceptReading, readingHash } from "./reading";
+import { acceptReading } from "./accept";
+import { readingHash } from "./reading";
 import type { Rubro } from "./rubros";
 import { ownWebsite, socialOf } from "./site";
 import type { BusinessPlace, NegocioEntry, NegociosSnapshot } from "./types";
@@ -14,16 +15,18 @@ const THIN = 0.6;
 export const NEGOCIO_OPT_OUT: ReadonlySet<string> = new Set<string>([]);
 
 export const daysBetween = (from: string, to: string): number => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+/** Los que se publican y se siguen mirando. */
+export const isOpen = ({ status }: Pick<BusinessPlace, "status">): boolean => status === "abierto" || status === "cerrado-por-ahora";
 export const sweepIsThin = (found: number, before: number): boolean => found < before * THIN;
 
-export function entryOf(place: BusinessPlace, rubro: Rubro): NegocioEntry {
+export function entryOf(place: BusinessPlace, rubro: Rubro, day: string): NegocioEntry {
   const name = fold(place.name);
   const website = ownWebsite(place.details?.website ?? null);
   const linked = socialOf(place.details?.website ?? null);
   const site = website ? place.site : null;
   // Una lectura de otro texto no prueba lo que dice el sitio de hoy.
   const reading = site && place.reading?.hash === readingHash(rubro.key, site.pages) ? place.reading : null;
-  const { services, prices } = acceptReading(reading, rubro, site?.pages ?? []);
+  const { services, prices } = acceptReading(reading, rubro, site?.pages ?? [], day);
   const said = new Set(services.map(service => service.key));
   const named = rubro.services.filter(service => !said.has(service.key) && service.name?.test(name)).map(({ key }) => ({ key, from: "nombre" as const, quote: null }));
   const order = rubro.services.map(service => service.key);
@@ -44,8 +47,8 @@ export function entryOf(place: BusinessPlace, rubro: Rubro): NegocioEntry {
 
 export function buildSnapshot(places: readonly BusinessPlace[], rubro: Rubro, sweptAt: string, now: Date, day: string): NegociosSnapshot {
   const entries = places
-    .filter(place => place.status !== "cerrado" && !NEGOCIO_OPT_OUT.has(place.placeId) && daysBetween(place.seenAt, day) <= PUBLISH_DAYS)
-    .map(place => entryOf(place, rubro))
+    .filter(place => isOpen(place) && !NEGOCIO_OPT_OUT.has(place.placeId) && daysBetween(place.seenAt, day) <= PUBLISH_DAYS)
+    .map(place => entryOf(place, rubro, day))
     .sort((a, b) => a.slug.localeCompare(b.slug));
   return { key: rubro.key, generatedAt: now.toISOString(), sweptAt, entries };
 }

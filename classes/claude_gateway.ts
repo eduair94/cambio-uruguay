@@ -121,9 +121,16 @@ export async function askGateway(request: GatewayRequest): Promise<GatewayReply 
 
 export type GatewayJsonRequest = Omit<GatewayRequest, "search"> & { schema: unknown };
 
-/** An answer that follows `schema`. `null` on any failure, a cut answer included. */
-export async function askGatewayJSON<T>(request: GatewayJsonRequest): Promise<{ value: T; model: string } | null> {
+/**
+ * An answer that follows `schema`. `null` if the gateway did not answer; `unusable` if it did and the answer is
+ * cut, refused or not JSON: the same question would end the same way.
+ */
+export async function askGatewayJSON<T>(request: GatewayJsonRequest): Promise<{ value: T; model: string } | "unusable" | null> {
   if (!gatewayKey()) return null;
+  const unusable = (reason: string): "unusable" => {
+    console.warn(`[claude-gateway] unusable JSON: ${reason}`);
+    return "unusable";
+  };
   try {
     const { data, model } = await postMessage(
       request.line,
@@ -135,12 +142,12 @@ export async function askGatewayJSON<T>(request: GatewayJsonRequest): Promise<{ 
       },
       request.timeoutMs ?? 90_000
     );
-    if (data.stop_reason !== "end_turn") throw new Error(`stop_reason ${data.stop_reason}`);
+    if (data.stop_reason !== "end_turn") return unusable(`stop_reason ${data.stop_reason}`);
     const blocks: Array<{ type: string; text?: string }> = data.content ?? [];
     const value = parseJsonText(blocks.map(block => (block.type === "text" ? block.text : "")).join(""));
-    if (value === undefined) throw new Error("the answer is not JSON");
-    return { value: value as T, model };
+    return value === undefined ? unusable("not JSON") : { value: value as T, model };
   } catch (error) {
+    if ((error as { response?: { status?: number } }).response?.status === 400) return unusable(why(error));
     console.warn(`[claude-gateway] no JSON: ${why(error)}`);
     return null;
   }

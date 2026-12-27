@@ -89,6 +89,9 @@ export interface SiteReading {
   raw: unknown;
 }
 
+/** Páginas leídas, con su texto, para volver a revisar una cita. */
+export type SitePages = { url: string; text: string }[];
+
 /** Lo que se sabe de un negocio (`businessplaces`, privada, una por rubro y negocio). */
 export interface BusinessPlace {
   rubro: string;
@@ -103,21 +106,31 @@ export interface BusinessPlace {
   lng: number;
   rating: number | null;
   reviews: number;
-  status: "abierto" | "cerrado-por-ahora" | "cerrado";
+  /** `ajeno`: Google lo sigue mostrando, pero ya no es de este rubro o es la misma ficha con otro id. */
+  status: "abierto" | "cerrado-por-ahora" | "cerrado" | "ajeno";
   firstSeen: string;
+  /** Día en que Google lo mostró, en un barrido o al preguntar por él. */
   seenAt: string;
+  /** Día en que empezó el último barrido que lo trajo. */
+  sweep: string;
   /** Sitio, horario y estado de su ficha: un pedido de Place Details cada varios meses. */
   details: { readAt: string; website: string | null; hours: NegocioHours | null } | null;
   site: {
     readAt: string;
-    /** Páginas leídas, con su texto, para volver a revisar una cita. */
-    pages: { url: string; text: string }[];
+    pages: SitePages;
     instagram: string | null;
     facebook: string | null;
   } | null;
-  /** Lecturas fallidas seguidas de su sitio y desde cuándo se puede reintentar. */
-  siteRetry: { tries: number; after: string } | null;
   reading: SiteReading | null;
+  /** Lo que no contestó, por paso. */
+  detailsRetry: Retry | null;
+  siteRetry: Retry | null;
+  readingRetry: Retry | null;
+}
+/** Intentos fallidos seguidos y desde qué día se puede volver a probar. */
+export interface Retry {
+  tries: number;
+  after: string;
 }
 
 /** El estado del trabajo (`businessmetas`, un documento). */
@@ -127,5 +140,18 @@ export interface BusinessMeta {
   calls: Record<string, { nearby: number; details: number }>;
   /** Lecturas de Claude por día. */
   readings: Record<string, number>;
-  rubros: Record<string, { sweptAt: string | null; startedAt: string | null; state: SweepState | null; plan: SweepState["leaves"]; found: number }>;
+  rubros: Record<string, RubroState>;
+}
+export interface RubroState {
+  /** Día en que terminó el último barrido bueno, y día en que ese barrido empezó. */
+  sweptAt: string | null;
+  sweptFrom: string | null;
+  /** Cuántos negocios trajo. */
+  found: number;
+  /** El último barrido, bueno o no: cuándo empezó y, mientras no se cierre, por dónde va. */
+  startedAt: string | null;
+  state: SweepState | null;
+  plan: SweepState["leaves"];
+  /** Barridos flacos seguidos, con lo que trajo el último. */
+  thin: { times: number; found: number } | null;
 }

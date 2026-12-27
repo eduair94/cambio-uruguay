@@ -7,7 +7,7 @@ import type { BusinessPlace, NegocioHours } from "./types";
 
 /** El barrio del INE de un punto de Montevideo, o null. */
 export type LocateBarrio = (lng: number, lat: number) => string | null;
-export type PlaceFacts = Omit<BusinessPlace, "slug" | "firstSeen" | "details" | "site" | "siteRetry" | "reading">;
+export type PlaceFacts = Omit<BusinessPlace, "slug" | "firstSeen" | "sweep" | "details" | "site" | "reading" | "detailsRetry" | "siteRetry" | "readingRetry">;
 
 const text = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
 const number = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
@@ -17,8 +17,9 @@ const NAME_MAX = 70;
 export function placeName(raw: string): string {
   const name = tidyName(raw.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, ""));
   if (name.length <= NAME_MAX) return name;
-  const [first] = name.split(/\s*[|•(]|\s[-–—]\s|[,.]\s/);
-  return first.length >= 4 && first.length <= NAME_MAX ? first : `${name.slice(0, name.lastIndexOf(" ", NAME_MAX))}…`;
+  // Primero por lo que separa de verdad: un punto puede ser el de «Dra.» u «Odont.».
+  const parts = [/\s*[|•(]/, /\s[-–—]\s/, /,\s/, /(?<=\p{L}{5})\.\s/u].map(mark => name.split(mark)[0]);
+  return parts.find(part => part.length <= NAME_MAX && part.includes(" ")) ?? `${name.slice(0, name.lastIndexOf(" ", NAME_MAX))}…`;
 }
 
 /** Al sur de esto no hay frontera de tierra; más arriba, un punto a menos de 3 km de otro país es dudoso. */
@@ -44,6 +45,12 @@ function whereIs(place: Record<string, any>, lat: number, lng: number): { depart
   return { department, locality: last.length > 3 && !/[\d+]/.test(last) ? last : null };
 }
 
+/** ¿Ese nombre es de este rubro? */
+export function belongsTo(rubro: Rubro, name: string): boolean {
+  const key = fold(name);
+  return key.replace(/[^a-z]/g, "").length >= 3 && !rubro.reject?.test(key) && (!rubro.accept || rubro.accept.test(key));
+}
+
 /** null si no es de Uruguay o no es de este rubro. */
 export function placeFacts(raw: unknown, rubro: Rubro, locate: LocateBarrio, day: string): PlaceFacts | null {
   const place = (raw ?? {}) as Record<string, any>;
@@ -52,8 +59,7 @@ export function placeFacts(raw: unknown, rubro: Rubro, locate: LocateBarrio, day
   const lat = number(place.geometry?.location?.lat);
   const lng = number(place.geometry?.location?.lng);
   if (!placeId || !written || lat === null || lng === null) return null;
-  const key = fold(written);
-  if (key.replace(/[^a-z]/g, "").length < 3 || rubro.reject?.test(key) || (rubro.accept && !rubro.accept.test(key))) return null;
+  if (!belongsTo(rubro, written)) return null;
   const where = whereIs(place, lat, lng);
   if (!where) return null;
   const { street } = addressParts(`${text(place.vicinity) ?? ""}, `);

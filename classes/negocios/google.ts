@@ -37,16 +37,21 @@ export function nearbyAsker(base: string, rubro: Rubro, take: TakeCall): { ask: 
   };
 }
 
-const DETAIL_FIELDS = "place_id,business_status,website,opening_hours";
+const DETAIL_FIELDS = "place_id,name,types,business_status,website,opening_hours";
 export interface PlaceDetails {
+  /** Puede ser otro que el pedido: Google junta fichas y les cambia el id. */
+  placeId: string;
+  name: string;
+  types: string[];
   website: string | null;
   hours: unknown;
   status: string | null;
 }
-/** `gone` si la ficha ya no existe; null si Google no contestó. */
+/** `gone` si la ficha ya no existe; null si Google no contestó o no entendió el pedido. */
 export async function readDetails(base: string, placeId: string): Promise<PlaceDetails | "gone" | null> {
   const answer = await ask(base, "placeDetails", { place_id: placeId, fields: DETAIL_FIELDS });
-  if (answer?.status === "NOT_FOUND") return "gone";
+  if (/^(NOT_FOUND|ZERO_RESULTS)$/.test(answer?.status)) return "gone";
   if (answer?.status !== "OK" || !answer.result) return null;
-  return { website: answer.result.website ?? null, hours: answer.result.opening_hours, status: answer.result.business_status ?? null };
+  const { place_id, name, types, website, opening_hours, business_status } = answer.result;
+  return { placeId: place_id ?? placeId, name: name ?? "", types: types ?? [], website: website ?? null, hours: opening_hours, status: business_status ?? null };
 }

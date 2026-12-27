@@ -1,15 +1,15 @@
 // Una corrida del directorio de negocios: a lo sumo un barrido, después las fichas, los sitios web y las
 // lecturas de Claude que falten, y al final se publica. Cada respuesta se guarda antes de usarla: una corrida
 // cortada sigue donde quedó sin volver a pagar.
-import { buildSnapshot, daysBetween, sweepIsThin } from "./build";
+import { buildSnapshot, daysBetween, isOpen, sweepIsThin } from "./build";
 import { nearbyAsker, readDetails, type PlaceDetails, type TakeCall } from "./google";
-import { hoursOf, placeFacts, slugFor, type LocateBarrio } from "./place";
+import { belongsTo, hoursOf, placeFacts, slugFor, type LocateBarrio } from "./place";
 import { askReading, readingHash } from "./reading";
 import { RUBROS, rubroOf, type Rubro } from "./rubros";
 import { ownWebsite, readSite, siteKey } from "./site";
 import type { Store } from "./store";
 import { newSweep, runSweep, type AskNearby } from "./sweep";
-import type { BusinessPlace, SiteReading } from "./types";
+import type { BusinessPlace, Retry, RubroState } from "./types";
 
 /** Por mes calendario. El cupo gratis de Google (5.000 de cada uno) lo comparten otros directorios. */
 const NEARBY_PER_MONTH = 3_600;
@@ -18,11 +18,17 @@ const DETAILS_PER_RUN = 300;
 const READINGS_PER_DAY = 300;
 const READINGS_PER_RUN = 150;
 const SWEEP_EVERY_DAYS = 26;
-/** Un barrido flaco o a medias con fallas se reintenta, pero no todos los días. */
-const RETRY_SWEEP_DAYS = 3;
+/** Un barrido flaco se reintenta a los días que dice, según cuántos van. */
+const RETRY_SWEEP_DAYS = [3, 14];
+/** Dos barridos flacos que traen casi lo mismo dicen la verdad: ésos son los que hay. */
+const SAME_FOUND = 0.1;
 const DETAILS_EVERY_DAYS = 180;
 const SITE_EVERY_DAYS = 60;
+const DETAILS_RETRY_DAYS = [3, 14, 60];
 const SITE_RETRY_DAYS = [3, 14, 60];
+/** Claude no contestó: mañana, detrás de los que nunca se preguntaron. Contestó algo que no sirve: el mes que viene. */
+const SILENT_RETRY_DAYS = [1];
+const UNUSABLE_RETRY_DAYS = [30, 90];
 const SITE_LANES = 4;
 /** Fichas seguidas sin respuesta con las que se deja de preguntar en esta corrida. */
 const OUTAGE = 6;
@@ -49,22 +55,29 @@ export interface RunOptions {
 
 const addDays = (day: string, days: number): string => new Date(Date.parse(day) + days * 86_400_000).toISOString().slice(0, 10);
 
+const failedAgain = (before: Retry | null, day: string, waits: readonly number[]): Retry => {
+  const tries = (before?.tries ?? 0) + 1;
+  return { tries, after: addDays(day, waits[Math.min(tries, waits.length) - 1]) };
+};
+const waiting = (retry: Retry | null, day: string): boolean => !!retry && retry.after > day;
+
 /** Lo que se sabe del negocio, con lo que Google dice hoy. */
-export const refreshed = (before: BusinessPlace | undefined, facts: Omit<BusinessPlace, "slug" | "firstSeen" | "details" | "site" | "siteRetry" | "reading">, taken: Set<string>): BusinessPlace => {
+export const refreshed = (before: BusinessPlace | undefined, facts: NonNullable<ReturnType<typeof placeFacts>>, taken: Set<string>, sweep: string): BusinessPlace => {
   const slug = before?.slug ?? slugFor(facts, taken);
   taken.add(slug);
-  return { details: null, site: null, siteRetry: null, reading: null, ...before, ...facts, slug, firstSeen: before?.firstSeen ?? facts.seenAt };
+  return { details: null, site: null, reading: null, detailsRetry: null, siteRetry: null, readingRetry: null, ...before, ...facts, slug, sweep, firstSeen: before?.firstSeen ?? facts.seenAt };
 };
 
-/** El rubro que hoy se barre: el que quedó a medias, si no el más atrasado. */
+/** El rubro que hoy se barre: el que quedó sin cerrar, si no el más atrasado. */
 async function dueRubro(store: Store, day: string, only?: string): Promise<Rubro | null> {
   if (only) return rubroOf(only);
   const states = await Promise.all(RUBROS.map(async rubro => ({ rubro, state: await store.state(rubro.key) })));
-  const halfway = states.find(({ state }) => state.state?.pending.length);
-  if (halfway) return halfway.rubro;
-  const due = states.filter(({ state }) =>
-    (!state.sweptAt || daysBetween(state.sweptAt, day) >= SWEEP_EVERY_DAYS) && (!state.startedAt || daysBetween(state.startedAt, day) >= RETRY_SWEEP_DAYS)
-  );
+  const open = states.find(({ state }) => state.state);
+  if (open) return open.rubro;
+  const due = states.filter(({ state }) => {
+    if (state.sweptAt && daysBetween(state.sweptAt, day) < SWEEP_EVERY_DAYS) return false;
+    return !state.thin || daysBetween(state.startedAt ?? day, day) >= RETRY_SWEEP_DAYS[Math.min(state.thin.times, RETRY_SWEEP_DAYS.length) - 1];
+  });
   // `sort` es estable: entre los nunca barridos manda el orden de RUBROS.
   return due.sort((a, b) => (a.state.sweptAt ?? "").localeCompare(b.state.sweptAt ?? ""))[0]?.rubro ?? null;
 }
@@ -72,21 +85,22 @@ async function dueRubro(store: Store, day: string, only?: string): Promise<Rubro
 async function sweep(rubro: Rubro, options: RunOptions, take: TakeCall, log: (line: string) => void): Promise<boolean> {
   const { store, day } = options;
   const saved = await store.state(rubro.key);
-  const resuming = !!saved.state?.pending.length;
-  const startedAt = resuming ? saved.startedAt ?? day : day;
+  const startedAt = saved.state ? saved.startedAt ?? day : day;
   const known = new Map((await store.places(rubro.key)).map(place => [place.placeId, place]));
   const taken = new Set([...known.values()].map(place => place.slug));
   const google = (options.ask ?? ((which, permit) => nearbyAsker(options.googleBase, which, permit)))(rubro, take);
 
-  const end = await runSweep(resuming ? saved.state! : newSweep(saved.plan), {
+  const end = await runSweep(saved.state ?? newSweep(saved.plan), {
     ask: google.ask,
     mayAsk: () => !google.spent(),
     wait: options.wait,
     async onCell(raws, state) {
       const fresh = raws.flatMap(raw => {
         const facts = placeFacts(raw, rubro, options.locate, day);
-        if (!facts) return [];
-        const place = refreshed(known.get(facts.placeId), facts, taken);
+        const before = known.get((raw as { place_id?: string })?.place_id ?? "");
+        // Google lo sigue mostrando, pero cambió de nombre o la regla del rubro ya no lo toma.
+        if (!facts) return before ? [Object.assign(before, { status: "ajeno" as const, sweep: startedAt })] : [];
+        const place = refreshed(before, facts, taken, startedAt);
         known.set(place.placeId, place);
         return [place];
       });
@@ -94,50 +108,67 @@ async function sweep(rubro: Rubro, options: RunOptions, take: TakeCall, log: (li
       await store.saveState(rubro.key, { ...saved, startedAt, state });
     },
   });
-  const found = [...known.values()].filter(place => place.seenAt >= startedAt).length;
+  const found = [...known.values()].filter(place => place.sweep === startedAt && place.status !== "ajeno").length;
   if (end.pending.length) {
-    log(`${rubro.key}: el barrido sigue en la próxima corrida (${found} negocios, faltan ${end.pending.length} cuadrados)`);
-    return true;
+    log(`${rubro.key}: el barrido sigue en la próxima corrida (${found} negocios, faltan ${end.pending.length} cuadrados${end.outage ? "; Google no contesta" : ""})`);
+    return !end.outage;
   }
   const down = end.failed * 10 > end.leaves.length;
-  if (down || sweepIsThin(found, saved.found)) {
+  const agreed = !end.failed && !!saved.thin && Math.abs(found - saved.thin.found) <= saved.thin.found * SAME_FOUND;
+  if (down || (sweepIsThin(found, saved.found) && !agreed)) {
     // Sin plan: la próxima vez empieza de cero, por si el plan viejo era el problema.
-    await store.saveState(rubro.key, { ...saved, startedAt, state: null, plan: [] });
+    await store.saveState(rubro.key, { ...saved, startedAt, state: null, plan: [], thin: { times: (saved.thin?.times ?? 0) + 1, found } });
     log(`${rubro.key}: barrido descartado, ${found} negocios contra ${saved.found} de la vez anterior y ${end.failed} cuadrados sin respuesta`);
     return false;
   }
-  await store.saveState(rubro.key, { sweptAt: day, startedAt, state: null, plan: end.leaves, found });
+  await store.saveState(rubro.key, { sweptAt: day, sweptFrom: startedAt, found, startedAt, state: null, plan: end.leaves, thin: null });
   log(`${rubro.key}: ${found} negocios en ${end.leaves.length} cuadrados (${end.failed} sin respuesta)`);
   return true;
 }
 
-/** Los que faltaron en el último barrido primero, después los que nunca se miraron, de más a menos opiniones. */
-function detailsQueue(places: readonly BusinessPlace[], sweptSince: ReadonlyMap<string, string>, day: string): BusinessPlace[] {
-  const missing = (place: BusinessPlace): boolean => place.seenAt < (sweptSince.get(place.rubro) ?? "");
+/** Los que faltaron en el último barrido bueno primero, después los que nunca se miraron, de más a menos opiniones. */
+function detailsQueue(places: readonly BusinessPlace[], states: ReadonlyMap<string, RubroState>, day: string): BusinessPlace[] {
+  const missing = (place: BusinessPlace): boolean => {
+    const from = states.get(place.rubro)?.sweptFrom ?? "";
+    return place.sweep < from && place.seenAt < from;
+  };
   const rank = (place: BusinessPlace): number => (missing(place) ? 0 : place.details ? 2 : 1);
   return places
-    .filter(place => place.status !== "cerrado" && (missing(place) || !place.details || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS))
+    .filter(place => isOpen(place) && !waiting(place.detailsRetry, day) && (missing(place) || !place.details || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS))
     .sort((a, b) => rank(a) - rank(b) || b.reviews - a.reviews);
 }
 
-async function lookUpDetails(queue: readonly BusinessPlace[], options: RunOptions, take: TakeCall): Promise<{ read: number; down: boolean }> {
+/** ¿Esa ficha ya no va en este rubro? Cambió de nombre o de tipo, o Google la juntó con otra que ya está. */
+const moved = (place: BusinessPlace, { placeId, name, types }: PlaceDetails, known: ReadonlySet<string>): boolean => {
+  const rubro = rubroOf(place.rubro)!;
+  return (!!rubro.type && !!types.length && !types.includes(rubro.type)) || (!!name && !belongsTo(rubro, name)) || (placeId !== place.placeId && known.has(`${place.rubro} ${placeId}`));
+};
+
+async function lookUpDetails(queue: readonly BusinessPlace[], known: ReadonlySet<string>, options: RunOptions, take: TakeCall): Promise<{ read: number; down: boolean }> {
+  const { day } = options;
   const ask = options.details ?? (placeId => readDetails(options.googleBase, placeId));
   let read = 0;
   let inARow = 0;
   for (const place of queue.slice(0, DETAILS_PER_RUN)) {
     if (inARow >= OUTAGE || !(await take("details"))) break;
     const details = await ask(place.placeId);
-    if (!details) {
+    if (details) {
+      inARow = 0;
+      read++;
+      place.detailsRetry = null;
+    } else {
       inARow++;
-      continue;
+      place.detailsRetry = failedAgain(place.detailsRetry, day, DETAILS_RETRY_DAYS);
     }
-    inARow = 0;
-    read++;
-    if (details === "gone" || details.status === "CLOSED_PERMANENTLY") place.status = "cerrado";
-    else {
+    if (details === "gone" || details?.status === "CLOSED_PERMANENTLY") place.status = "cerrado";
+    else if (details && moved(place, details, known)) place.status = "ajeno";
+    else if (details) {
+      const siteOf = (website: string | null | undefined): string => siteKey(ownWebsite(website ?? null) ?? "");
+      // Lo que decía el sitio anterior no es de éste.
+      if (siteOf(place.details?.website) !== siteOf(details.website)) Object.assign(place, { site: null, reading: null, siteRetry: null, readingRetry: null });
       place.status = details.status === "CLOSED_TEMPORARILY" ? "cerrado-por-ahora" : "abierto";
-      place.details = { readAt: options.day, website: details.website, hours: hoursOf(details.hours, options.day) };
-      place.seenAt = options.day;
+      place.details = { readAt: day, website: details.website, hours: hoursOf(details.hours, day) };
+      place.seenAt = day;
     }
     await options.store.savePlaces([place]);
   }
@@ -148,7 +179,7 @@ async function lookUpDetails(queue: readonly BusinessPlace[], options: RunOption
 function bySite(places: readonly BusinessPlace[]): { website: string; places: BusinessPlace[] }[] {
   const groups = new Map<string, { website: string; places: BusinessPlace[] }>();
   for (const place of places) {
-    const website = place.status === "cerrado" ? null : ownWebsite(place.details?.website ?? null);
+    const website = !isOpen(place) ? null : ownWebsite(place.details?.website ?? null);
     if (!website) continue;
     const key = `${place.rubro} ${siteKey(website)}`;
     const group = groups.get(key) ?? { website, places: [] };
@@ -163,8 +194,7 @@ async function readSites(groups: ReturnType<typeof bySite>, options: RunOptions)
   const survey = options.survey ?? readSite;
   const due = groups.filter(({ places }) => {
     const site = places.find(place => place.site)?.site;
-    const wait = places.find(place => place.siteRetry)?.siteRetry;
-    return (!site || daysBetween(site.readAt, day) >= SITE_EVERY_DAYS || places.some(place => !place.site)) && (!wait || wait.after <= day);
+    return (!site || daysBetween(site.readAt, day) >= SITE_EVERY_DAYS || places.some(place => !place.site)) && !places.some(place => waiting(place.siteRetry, day));
   });
   let read = 0;
   const lane = async (): Promise<void> => {
@@ -174,11 +204,8 @@ async function readSites(groups: ReturnType<typeof bySite>, options: RunOptions)
       // Un local nuevo de una cadena ya leída toma lo que ya se sabe.
       const site = known?.site ?? (await survey(website, day).catch(() => null));
       for (const place of places) {
-        if (site) Object.assign(place, { site, siteRetry: null, ...(known && { reading: known.reading }) });
-        else {
-          const tries = (place.siteRetry?.tries ?? 0) + 1;
-          place.siteRetry = { tries, after: addDays(day, SITE_RETRY_DAYS[Math.min(tries, SITE_RETRY_DAYS.length) - 1]) };
-        }
+        if (site) Object.assign(place, { site, siteRetry: null, readingRetry: known?.readingRetry ?? null, ...(known && { reading: known.reading }) });
+        else place.siteRetry = failedAgain(place.siteRetry, day, SITE_RETRY_DAYS);
       }
       if (site) read++;
       await store.savePlaces(places);
@@ -190,10 +217,10 @@ async function readSites(groups: ReturnType<typeof bySite>, options: RunOptions)
 
 async function readWithClaude(groups: ReturnType<typeof bySite>, options: RunOptions): Promise<{ asked: number; read: number }> {
   const read = options.read ?? askReading;
-  const stale = groups.filter(({ places }) => {
-    const [{ site, reading, rubro }] = places;
-    return !!site?.pages.length && reading?.hash !== readingHash(rubro, site.pages);
-  });
+  const stale = groups
+    .filter(({ places: [{ site, reading, readingRetry, rubro }] }) => !!site?.pages.length && !waiting(readingRetry, options.day) && reading?.hash !== readingHash(rubro, site.pages))
+    // Los que ya fallaron, al final: dos que nunca contestan no pueden tapar a los demás.
+    .sort((a, b) => (a.places[0].readingRetry?.tries ?? 0) - (b.places[0].readingRetry?.tries ?? 0));
   let asked = 0;
   let done = 0;
   let silent = 0;
@@ -203,14 +230,13 @@ async function readWithClaude(groups: ReturnType<typeof bySite>, options: RunOpt
     if (!(await options.store.take(`readings.${options.day}`, READINGS_PER_DAY))) break;
     asked++;
     const [{ rubro, name, site }] = places;
-    const reading: SiteReading | null = await read(rubroOf(rubro)!, name, site!.pages, options.day);
-    if (!reading) {
-      silent++;
-      continue;
+    const reading = await read(rubroOf(rubro)!, name, site!.pages, options.day);
+    silent = reading ? 0 : silent + 1;
+    for (const place of places) {
+      if (reading && reading !== "unusable") Object.assign(place, { reading, readingRetry: null });
+      else place.readingRetry = failedAgain(place.readingRetry, options.day, reading ? UNUSABLE_RETRY_DAYS : SILENT_RETRY_DAYS);
     }
-    silent = 0;
-    done++;
-    for (const place of places) place.reading = reading;
+    if (reading && reading !== "unusable") done++;
     await options.store.savePlaces(places);
   }
   return { asked, read: done };
@@ -231,9 +257,9 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   const states = new Map(await Promise.all(rubros.map(async rubro => [rubro.key, await store.state(rubro.key)] as const)));
   const places = (await Promise.all(rubros.map(rubro => store.places(rubro.key)))).flat();
   if (!options.noGoogle) {
-    const since = new Map([...states].filter(([, state]) => state.sweptAt).map(([key, state]) => [key, state.startedAt ?? state.sweptAt!]));
-    const queue = detailsQueue(places, since, day);
-    const { read, down } = await lookUpDetails(queue, options, take);
+    const queue = detailsQueue(places, states, day);
+    const known = new Set(places.map(place => `${place.rubro} ${place.placeId}`));
+    const { read, down } = await lookUpDetails(queue, known, options, take);
     log(`${read} fichas de Google leídas, ${queue.length - read} en cola`);
     if (down) log("Google no contesta las fichas: se sigue en la próxima corrida");
     ok &&= !down;

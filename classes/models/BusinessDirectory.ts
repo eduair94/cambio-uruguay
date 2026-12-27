@@ -24,10 +24,13 @@ const BusinessPlaceSchema = new Schema(
     status: { type: String, required: true },
     firstSeen: { type: String, required: true },
     seenAt: { type: String, required: true },
+    sweep: { type: String, required: true },
     details: { type: Mixed, default: null },
     site: { type: Mixed, default: null },
-    siteRetry: { type: Mixed, default: null },
     reading: { type: Mixed, default: null },
+    detailsRetry: { type: Mixed, default: null },
+    siteRetry: { type: Mixed, default: null },
+    readingRetry: { type: Mixed, default: null },
   },
   { timestamps: true, minimize: false }
 );

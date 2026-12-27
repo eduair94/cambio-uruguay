@@ -7,6 +7,8 @@ import * as cheerio from "cheerio";
 import axios from "axios";
 import { imageSha, imageSize } from "../bankoslogos/image";
 import { robotsAllows } from "../bankosbrands/site";
+import { decodeHtml } from "../cambios/board";
+import { publicOnly } from "../publicNet";
 import reviewed from "./reviewed.json";
 import { SITE_SERVICES } from "./services";
 import { fold } from "./text";
@@ -143,7 +145,10 @@ export interface PageRead {
 }
 const USEFUL = /nosotros|quienes|servicio|instalac|galeria|fotos|residencia|hogar|contacto|cuidado|atencion/;
 
-export function readPage(html: string, pageUrl: string, useful: RegExp = USEFUL): PageRead {
+/** Un enlace a un archivo no es una página. */
+const FILE = /\.\w{2,4}$/;
+
+export function readPage(html: string, pageUrl: string, useful: RegExp = USEFUL, file: RegExp = FILE): PageRead {
   const $ = cheerio.load(html);
   const hrefs = $("a[href]").toArray().map(el => $(el).attr("href") ?? "");
   // Un sitio que enlaza dos cuentas distintas no dice cuál es la suya.
@@ -157,7 +162,7 @@ export function readPage(html: string, pageUrl: string, useful: RegExp = USEFUL)
     try {
       const url = new URL(href, pageUrl);
       url.hash = "";
-      if (url.origin === origin && url.toString() !== pageUrl && !/\.(?!html?$|php$|aspx?$)\w{2,4}$/i.test(url.pathname) && useful.test(fold(decodeURI(url.pathname)))) links.add(url.toString());
+      if (url.origin === origin && url.toString() !== pageUrl && !file.test(url.pathname) && useful.test(fold(decodeURI(url.pathname)))) links.add(url.toString());
     } catch {
       /* mailto roto, javascript:… */
     }
@@ -176,11 +181,21 @@ export interface SiteFetch {
 }
 const headersOf = (userAgent: string) => ({ "User-Agent": userAgent, "Accept-Language": "es-UY,es;q=0.9" });
 const headers = headersOf(RESIDENCIALES_UA);
+/** El `timeout` de axios no corta a un servidor que manda de a un byte: el límite de verdad es éste. */
+const PAGE_LIMIT_MS = 25_000;
 /** Las páginas de un sitio ajeno, con la UA que dice qué directorio pregunta. */
 export const pageFetcher = (userAgent: string): SiteFetch["page"] => async url => {
   try {
-    const answer = await axios.get<string>(url, { headers: headersOf(userAgent), timeout: 15_000, maxContentLength: 4_000_000, responseType: "text", transformResponse: data => data, validateStatus: () => true });
-    return { status: answer.status, body: String(answer.data ?? ""), finalUrl: answer.request?.res?.responseUrl || url };
+    const answer = await axios.get<ArrayBuffer>(url, {
+      ...publicOnly,
+      headers: headersOf(userAgent),
+      timeout: 15_000,
+      signal: AbortSignal.timeout(PAGE_LIMIT_MS),
+      maxContentLength: 4_000_000,
+      responseType: "arraybuffer",
+      validateStatus: () => true,
+    });
+    return { status: answer.status, body: decodeHtml(Buffer.from(answer.data)), finalUrl: answer.request?.res?.responseUrl || url };
   } catch {
     return null;
   }
@@ -230,7 +245,7 @@ export interface SiteCrawl {
 }
 /** La portada y las páginas que enlaza y sirven, con robots.txt respetado; null si no se pudo leer. */
 export async function crawlSite(
-  website: string, fetchPage: SiteFetch["page"], { maxPages = MAX_PAGES, useful = USEFUL, wait = PAGE_PAUSE_MS, order = (_url: string): number => 0 } = {}
+  website: string, fetchPage: SiteFetch["page"], { maxPages = MAX_PAGES, useful = USEFUL, file = FILE, wait = PAGE_PAUSE_MS, order = (_url: string): number => 0 } = {}
 ): Promise<SiteCrawl | null> {
   const start = new URL(website);
   const robots = await fetchPage(`${start.origin}/robots.txt`);
@@ -261,7 +276,7 @@ export async function crawlSite(
       if (!pages.length) return null;
       continue;
     }
-    const page = readPage(answer.body, answer.finalUrl, useful);
+    const page = readPage(answer.body, answer.finalUrl, useful, file);
     pages.push({ ...page, url: answer.finalUrl });
     if (pages.length === 1) queue.push(...[...page.links].sort((a, b) => order(a) - order(b)));
   }

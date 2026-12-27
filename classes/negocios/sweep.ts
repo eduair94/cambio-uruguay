@@ -15,13 +15,15 @@ export interface Cell {
   lat: number;
   lng: number;
   half: number;
+  /** Veces que Google no lo contestó en este barrido. */
+  tries?: number;
 }
 export interface SweepState {
   /** Lo que falta preguntar. Vacío: el barrido terminó. */
   pending: Cell[];
   /** Los cuadrados que entraron enteros en una consulta: el plan de la próxima vez. */
   leaves: Cell[];
-  /** Cuadrados que Google no contestó: con uno solo, una ausencia no quiere decir nada. */
+  /** Cuadrados chicos que Google no contestó ni al tercer intento. */
   failed: number;
 }
 /** Una página de Nearby; null si no contestó. */
@@ -34,6 +36,9 @@ export type AskNearby = (search: { lat: number; lng: number; radiusM: number } |
 const ROOT_HALF_KM = 35;
 /** Más chico no se parte: 350 m con sesenta negocios es una galería, no un barrio. */
 const MIN_HALF_KM = 0.35;
+const TRIES = 3;
+/** Pedidos seguidos sin respuesta con los que el barrido se corta: Google no está, y sigue otro día. */
+const OUTAGE = 12;
 /** Un cuadrado grande con segunda página se parte sin pagar las otras dos: iban a repetirse igual. */
 const SPLIT_EARLY_HALF_KM = 12;
 const PAGES = 3;
@@ -79,24 +84,24 @@ export function splitCell({ lat, lng, half }: Cell): Cell[] {
 
 export const newSweep = (plan: readonly Cell[] = []): SweepState => ({ pending: plan.length ? [...plan] : rootCells(), leaves: [], failed: 0 });
 
-async function readCell(cell: Cell, ask: AskNearby, wait: (ms: number) => Promise<void>): Promise<{ places: unknown[]; full: boolean } | null> {
+async function readCell(cell: Cell, ask: AskNearby, wait: (ms: number) => Promise<void>): Promise<{ places: unknown[]; full: boolean; whole: boolean }> {
   let page = await ask({ lat: cell.lat, lng: cell.lng, radiusM: radiusOf(cell) });
-  if (!page) return null;
+  if (!page) return { places: [], full: false, whole: false };
   const places = [...page.results];
   for (let read = 1; page.next && read < PAGES; read++) {
-    if (cell.half > SPLIT_EARLY_HALF_KM) return { places, full: true };
+    if (cell.half > SPLIT_EARLY_HALF_KM) return { places, full: true, whole: true };
     // El token tarda unos dos segundos en servir.
     await wait(2_200);
     page = await ask({ token: page.next, lat: cell.lat, lng: cell.lng });
-    if (!page) return null;
+    if (!page) return { places, full: false, whole: false };
     places.push(...page.results);
   }
-  return { places, full: places.length >= FULL };
+  return { places, full: places.length >= FULL, whole: true };
 }
 
 /**
- * Sigue el barrido hasta terminarlo o hasta que `mayAsk` diga basta (el tope del mes). `onCell` guarda lo
- * leído y el estado antes de seguir: lo que ya se pagó no se vuelve a preguntar.
+ * Sigue el barrido hasta terminarlo o hasta que `mayAsk` diga basta (el tope del mes) o Google deje de
+ * contestar. `onCell` guarda lo leído y el estado antes de seguir: lo que ya se pagó no se vuelve a preguntar.
  */
 export async function runSweep(
   state: SweepState,
@@ -107,17 +112,46 @@ export async function runSweep(
     parallel?: number;
     wait?: (ms: number) => Promise<void>;
   }
-): Promise<SweepState> {
+): Promise<SweepState & { outage: boolean }> {
   const wait = options.wait ?? (ms => new Promise<void>(resolve => setTimeout(resolve, ms)));
   const inFlight = new Set<Cell>();
-  const queue = [...state.pending];
+  const queue = state.pending.map(({ lat, lng, half }): Cell => ({ lat, lng, half }));
   const leaves = [...state.leaves];
   let failed = state.failed;
+  let silent = 0;
   const snapshot = (): SweepState => ({ pending: [...inFlight, ...queue], leaves: [...leaves], failed });
   let saving: Promise<void> = Promise.resolve();
 
+  const ask: AskNearby = async search => {
+    const page = await options.ask(search);
+    if (page) silent = 0;
+    else if (options.mayAsk()) silent++;
+    return page;
+  };
+  const goesOn = (): boolean => options.mayAsk() && silent < OUTAGE;
+
+  /** Qué pasa con un cuadrado después de preguntarlo. */
+  const settle = (cell: Cell, { full, whole }: { full: boolean; whole: boolean }): void => {
+    const { tries = 0, ...clean } = cell;
+    if (whole) {
+      const children = full && cell.half > MIN_HALF_KM ? splitCell(clean) : [];
+      if (children.length) queue.push(...children);
+      else leaves.push(clean);
+      return;
+    }
+    // Se acabó el cupo o Google no está: no falló, falta.
+    if (!goesOn()) queue.unshift(cell);
+    else if (tries + 1 < TRIES) queue.push({ ...clean, tries: tries + 1 });
+    // Uno grande deja a una ciudad afuera: se pregunta por partes.
+    else if (cell.half > SPLIT_EARLY_HALF_KM) queue.push(...splitCell(clean));
+    else {
+      failed++;
+      leaves.push(clean);
+    }
+  };
+
   const worker = async (): Promise<void> => {
-    while (options.mayAsk()) {
+    while (goesOn()) {
       const cell = queue.shift();
       if (!cell) {
         if (!inFlight.size) return;
@@ -126,24 +160,17 @@ export async function runSweep(
         continue;
       }
       inFlight.add(cell);
-      const read = await readCell(cell, options.ask, wait);
-      inFlight.delete(cell);
-      if (!read && !options.mayAsk()) {
-        // Se acabó el cupo a mitad del cuadrado: no falló, falta.
-        queue.unshift(cell);
-        saving = saving.then(() => options.onCell([], snapshot()));
-        await saving;
-        return;
-      }
-      if (!read) failed++;
-      const children = read?.full && cell.half > MIN_HALF_KM ? splitCell(cell) : [];
-      if (children.length) queue.push(...children);
-      else leaves.push(cell);
-      const places = read?.places ?? [];
-      saving = saving.then(() => options.onCell(places, snapshot()));
+      if (cell.tries) await wait(3_000);
+      const read = await readCell(cell, ask, wait);
+      // Sigue «en vuelo» hasta que le toca guardarse: el estado nunca da por hecho un cuadrado sin guardar.
+      saving = saving.then(async () => {
+        inFlight.delete(cell);
+        settle(cell, read);
+        await options.onCell(read.places, snapshot());
+      });
       await saving;
     }
   };
   await Promise.all(Array.from({ length: options.parallel ?? 4 }, worker));
-  return snapshot();
+  return { ...snapshot(), outage: silent >= OUTAGE };
 }
