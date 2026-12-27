@@ -2277,7 +2277,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
     benefits: [
       {
         title: 'Origen con acuerdo comercial: hasta US$ 200 exonerados',
-        detail: `Dentro de la franquicia, los envíos de hasta US$ 200 provenientes de países con acuerdo comercial (EE.UU./TIFA) están exonerados. Pesa mucho acá, porque la mayoría de los suplementos se compran en tiendas estadounidenses. ${SELLER_REGISTRY_RULE} No te libera del control del MSP.`,
+        detail: `Dentro de la franquicia, los envíos de hasta US$ 200 provenientes de países con acuerdo comercial (EE.UU./TIFA) están exonerados. Pesa mucho acá, porque la mayoría de los suplementos se compran en tiendas estadounidenses. ${SELLER_REGISTRY_RULE}\nNo te libera del control del MSP.`,
         norm: SELLER_REGISTRY_NORM,
         url: RG_26_URL,
       },

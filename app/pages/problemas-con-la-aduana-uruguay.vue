@@ -173,14 +173,14 @@
               si te correspondía la
               <NuxtLink :to="localePath('/franquicia-aduana-uruguay')">exoneración</NuxtLink>.
             </p>
-            <ProseText v-if="v.id === 'iva'" class="verdict-hint mb-0 mt-1"
-              ><p>
+            <ProseText v-if="v.id === 'iva'" class="verdict-hint mb-0 mt-1">
+              <p>
                 <VIcon size="13" class="mr-1">mdi-information-outline</VIcon> Y ojo con las compras
                 chicas: en el régimen postal el IVA tiene un piso de US$ 20 por envío, tanto con
                 franquicia como con la prestación única.
               </p>
-              <BulletList
-                ><li>
+              <BulletList>
+                <li>
                   <strong>Dónde está:</strong> en el Título 10 del T.O. 2023, art. 13 literal B,
                   inciso agregado por la Ley 20.446 art. 660; la DNA lo repite en la RG 11/2026,
                   Anexo I num. 27.
@@ -194,9 +194,9 @@
                   <strong>Si la compra es barata:</strong> ni el MEF ni la DNA mencionan este mínimo
                   al explicar la franquicia, así que un IVA que te parece desproporcionado puede
                   estar bien liquidado igual.
-                </li></BulletList
-              ></ProseText
-            >
+                </li>
+              </BulletList>
+            </ProseText>
           </div>
         </div>
         <p v-else class="text-caption text-medium-emphasis mt-3 mb-0">

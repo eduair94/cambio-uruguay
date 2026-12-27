@@ -101,14 +101,14 @@
                 <strong>derogado</strong>, y lo derogó el último inciso del mismo artículo que lo
                 reemplazó: el <strong>artículo 43 de la Ley 20.130</strong>, del 2 de mayo de 2023.
               </p>
-              <ProseText class="text-body-1 cch-prose"
-                ><p>
+              <ProseText class="text-body-1 cch-prose">
+                <p>
                   Citar el viejo no cambia el número más conocido —el año por hijo con tope de cinco
                   sigue igual— y por eso el error no se nota.
                 </p>
                 <p>Se nota en todo lo demás, que es nuevo:</p>
-                <BulletList
-                  ><li>
+                <BulletList>
+                  <li>
                     <strong>Hijo con discapacidad severa:</strong> los dos años adicionales por
                     hijo, sin tope.
                   </li>
@@ -117,13 +117,13 @@
                   <li>
                     <strong>Cajas, sobre todo:</strong>
                     <strong>qué cajas quedan comprendidas y qué cajas apenas pueden optar</strong>.
-                  </li></BulletList
-                >
+                  </li>
+                </BulletList>
                 <p>
                   Si la respuesta que te dieron sólo nombra al BPS y a la Ley 18.395, está
                   contestando con el régimen anterior.
-                </p></ProseText
-              >
+                </p>
+              </ProseText>
             </VCard>
           </section>
 
@@ -243,8 +243,8 @@
           <!-- 6. Desde cuándo -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Desde cuándo rige cada cosa</h2>
-            <ProseText class="text-body-1 cch-prose"
-              ><p>
+            <ProseText class="text-body-1 cch-prose">
+              <p>
                 Las dos reglas no empezaron el mismo día, porque el artículo 6 de la Ley 20.130 le
                 da a cada disposición su propia fecha.
               </p>
@@ -252,8 +252,8 @@
                 Las dos se cuentan desde la publicación en el Diario Oficial, que IMPO fecha el
                 <strong>10 de mayo de 2023</strong> (la ley se promulgó el 2 de mayo):
               </p>
-              <BulletList
-                ><li>
+              <BulletList>
+                <li>
                   <strong>Cómputo del artículo 43:</strong> rige desde la fecha del numeral 1, el
                   <strong>primer día del tercer mes siguiente</strong> al de esa publicación.
                 </li>
@@ -263,9 +263,9 @@
                   publicación, que el BPS escribe como el
                   <strong>1.º de diciembre de 2023</strong> en su página del cómputo ficto por
                   cuidados.
-                </li></BulletList
-              ></ProseText
-            >
+                </li>
+              </BulletList>
+            </ProseText>
             <p class="text-body-2 text-medium-emphasis cch-prose">
               Esta página explica qué dice la norma y cómo la aplica el BPS; no es asesoramiento
               previsional ni una liquidación. Un caso concreto —multiempleo, servicios bonificados,

@@ -235,8 +235,8 @@
             su política de clearing y del ingreso mínimo que exigen, y así con el resto. El puntaje
             general es el promedio ponderado y el tier sale del puntaje.
           </p>
-          <ProseText class="text-body-2 mb-4"
-            ><p>
+          <ProseText class="text-body-2 mb-4">
+            <p>
               Eso es lo que hace que la lista siga siendo cierta dentro de seis meses:
               <strong>todos los domingos</strong> un agente vuelve a leer las páginas oficiales de
               cada prestamista, verificamos que la URL que cita exista de verdad y solo entonces los
@@ -249,8 +249,8 @@
             <p>
               Cuando la revisión no puede confirmar algo, se queda el dato de la semana anterior:
               preferimos viejo y correcto antes que nuevo e inventado.
-            </p></ProseText
-          >
+            </p>
+          </ProseText>
           <p class="text-body-2 mb-4">
             La excepción es <strong>Reputación</strong>, que sí ponemos a mano a partir de reseñas,
             hilos de Reddit y prensa. Ninguna pasada automática la mueve.
@@ -420,23 +420,23 @@
           <VIcon size="16" color="primary" class="mr-1">mdi-format-list-numbered</VIcon>
           Qué significa tu categoría en el BCU (préstamos de consumo)
         </p>
-        <ProseText class="text-body-2 mb-3"
-          ><p>
+        <ProseText class="text-body-2 mb-3">
+          <p>
             Para el crédito al consumo la categoría es, lisa y llanamente,
             <strong>días de atraso</strong>. No hay ninguna norma que prohíba prestarle a una
             categoría concreta, pero el "no" aparece en la 3 por dos motivos:
           </p>
-          <BulletList
-            ><li>
+          <BulletList>
+            <li>
               <strong>Si figurás moroso en otro lado:</strong> si es en cualquier otra institución,
               este banco <em>no te puede clasificar mejor que 3</em> aunque con él estés impecable.
             </li>
             <li>
               <strong>Por la previsión:</strong> pasar de 2B a 3 le multiplica al banco la que tiene
               que constituir, así que el rechazo termina siendo económico antes que normativo.
-            </li></BulletList
-          ></ProseText
-        >
+            </li>
+          </BulletList>
+        </ProseText>
         <VTable density="compact" class="cat-table cu-mobile-cards">
           <thead>
             <tr>

@@ -6,8 +6,8 @@
       <h1 class="cu-page-title mb-4">
         Cambiar de mutualista: cuándo te toca y la devolución de FONASA
       </h1>
-      <ProseText class="cu-lead cu-ink-soft mb-0"
-        ><p>
+      <ProseText class="cu-lead cu-ink-soft mb-0">
+        <p>
           Para pasarte a otra mutualista no se puede cambiar cuando uno quiere: hay un mes fijo por
           año según el <strong>último dígito de tu cédula</strong>, y hay que llevar
           <strong>{{ MIN_PERMANENCE_MONTHS }} meses</strong> en el prestador actual.
@@ -19,8 +19,8 @@
         <p>
           Acá está el calendario de BPS, las cinco salidas que te dejan cambiar fuera de fecha y la
           devolución de FONASA que mucha gente aporta y no cobra.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
     </header>
 
     <ContentTaskLinks

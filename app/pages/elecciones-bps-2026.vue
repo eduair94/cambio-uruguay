@@ -104,18 +104,18 @@
         el valor de la UR hoy</NuxtLink
       >. El monto real es el que liquide el BPS el día del cobro.
     </p>
-    <ProseText class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch"
-      ><p>
+    <ProseText class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
+      <p>
         Y la multa no es lo único que deja una omisión: con la credencial sin el sello quedan
         trabados ocho actos de la Ley 16.017.
       </p>
       <p>Entre esos actos están:</p>
-      <BulletList
-        ><li>Cobrar un sueldo o una jubilación.</li>
+      <BulletList>
+        <li>Cobrar un sueldo o una jubilación.</li>
         <li>Firmar una escritura.</li>
         <li>Inscribirse en la Universidad.</li>
-        <li>Presentar un escrito ante el Estado.</li></BulletList
-      >
+        <li>Presentar un escrito ante el Estado.</li>
+      </BulletList>
       <p>
         Otro de los ocho es entrar a la Administración Pública, y ese la propia ley dice que no se
         arregla pagando.
@@ -125,8 +125,8 @@
         <NuxtLink :to="localePath('/multa-por-no-votar-uruguay')" class="cu-link">
           la multa por no votar y los trámites que traba</NuxtLink
         >, que explica además el régimen general y cómo justificar en vez de pagar.
-      </p></ProseText
-    >
+      </p>
+    </ProseText>
 
     <!-- Calendario -->
     <h2 class="cu-block-title mb-2">Calendario electoral</h2>

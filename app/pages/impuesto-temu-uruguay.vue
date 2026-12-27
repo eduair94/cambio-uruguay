@@ -120,8 +120,8 @@
     </VRow>
 
     <h2 class="cu-block-title mb-2">Lo que todavía no está claro</h2>
-    <ProseText class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch"
-      ><p>
+    <ProseText class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
+      <p>
         El mínimo de US$&nbsp;{{ POSTAL_IVA_MIN_USD }} de IVA por envío está en la ley, pero ninguna
         página oficial dirigida al público lo menciona al explicar la franquicia.
       </p>
@@ -133,8 +133,8 @@
       <p>
         La norma es clara; la comunicación no. Preferimos decirlo antes que presentar una certeza
         sobre lo que va a pasar en el mostrador.
-      </p></ProseText
-    >
+      </p>
+    </ProseText>
 
     <!-- `:emit-schema="false"`: el FAQPage de esta página va en su propio `@graph`, abajo.
          Sin esto el componente emite un SEGUNDO nodo FAQPage con las mismas preguntas. -->

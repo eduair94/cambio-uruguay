@@ -49,13 +49,13 @@
             data-testid="cripto-no-resuelto"
           >
             <p class="mb-2 font-weight-bold">{{ CRYPTO_RULE.label }}</p>
-            <ProseText class="mb-2"
-              ><p>
+            <ProseText class="mb-2">
+              <p>
                 No te mostramos ningún número porque <strong>la ley no fija ninguno</strong>: no hay
                 norma tributaria específica para criptomonedas.
               </p>
-              <BulletList
-                ><li>
+              <BulletList>
+                <li>
                   <strong>Única posición oficial conocida:</strong> la Consulta DGI Nº 6.419 (2021),
                   que la trataría como bien mueble incorporal. La citamos según fuentes secundarias,
                   porque no accedimos a su texto primario.
@@ -68,9 +68,9 @@
                   <strong>Después de la reforma de 2026:</strong> la <strong>fuente</strong> de la
                   renta sigue sin definirse. Ni el Decreto 95/026 ni la Resolución DGI 1517/2026
                   mencionan cripto.
-                </li></BulletList
-              ></ProseText
-            >
+                </li>
+              </BulletList>
+            </ProseText>
             <p class="mb-0">
               <strong>Consultá un contador antes de declarar cripto.</strong> Cualquier porcentaje
               que veas por ahí como «la tasa de cripto en Uruguay» es una interpretación, no una

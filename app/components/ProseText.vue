@@ -11,7 +11,12 @@
 
   Without `text` it takes its pieces from the slot, for a paragraph of a template with links or figures:
 
-    <ProseText class="mb-4"><p>…</p><BulletList><li>…</li></BulletList></ProseText>
+    <ProseText class="mb-4">
+<p>…</p>
+<BulletList>
+<li>…</li>
+</BulletList>
+</ProseText>
 
   `html` is for the older catalogues that write <strong> and <a> inside the string. Only text of this
   repo, never what a visitor or another site wrote.

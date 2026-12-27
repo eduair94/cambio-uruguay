@@ -121,8 +121,8 @@
     <!-- El papel no hace falta -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">El documento impreso no hace falta</h2>
-      <ProseText class="section-intro mb-5"
-        ><p>
+      <ProseText class="section-intro mb-5">
+        <p>
           Quien figure como <strong>«Certificado de vigencia anual habilitado»</strong> no tiene que
           ir a una oficina a buscarlo, y quien deba verificarlo consulta el sitio de la DGI.
         </p>
@@ -134,8 +134,8 @@
         <p>
           El certificado publicado de esa forma «sustituirá a todos los efectos el documento
           impreso».
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <VBtn
         href="https://servicios.dgi.gub.uy/serviciosenlinea/dgi--servicios-en-linea--consulta-de-certifcado-unico"
         target="_blank"

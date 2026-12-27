@@ -157,8 +157,8 @@
             En {{ dealerCheaper }} se da vuelta: la automotora pide menos que el dueño.
           </template>
         </p>
-        <ProseText class="text-body-1 mb-2"
-          ><p>
+        <ProseText class="text-body-1 mb-2">
+          <p>
             Eso es lo que <strong>pide</strong> la automotora cuando vende. Lo que te
             <strong>ofrece</strong> por tu auto si se lo dejás en parte de pago es otro número, más
             bajo, y ninguna automotora publica cuánto paga.
@@ -168,15 +168,15 @@
             <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador</NuxtLink> calcula cuánto te
             pagaría una por tu auto, con la cuenta entera:
           </p>
-          <BulletList
-            ><li>Precio de reventa.</li>
+          <BulletList>
+            <li>Precio de reventa.</li>
             <li>Lo que se rebaja al negociar.</li>
             <li>Cuánto tarda en venderlo.</li>
             <li>La preparación.</li>
-            <li>Su margen.</li></BulletList
-          >
-          <p>Cada renglón de la cuenta dice si sale de los avisos o de un supuesto.</p></ProseText
-        >
+            <li>Su margen.</li>
+          </BulletList>
+          <p>Cada renglón de la cuenta dice si sale de los avisos o de un supuesto.</p>
+        </ProseText>
         <p class="text-body-2 text-medium-emphasis mb-0">
           La cuenta que sí podés hacer: el precio de mercado que te da el tasador menos lo que te
           ofrecen es lo que te cuesta no vender por tu cuenta. A veces vale la pena —no tenés que
@@ -263,8 +263,8 @@
 
       <section>
         <h2 class="cu-section-title mb-3">De dónde salen estos números</h2>
-        <ProseText class="text-body-1 mb-0"
-          ><p>
+        <ProseText class="text-body-1 mb-0">
+          <p>
             De los avisos vigentes de Mercado Libre, Facebook Marketplace y ocho webs de automotoras
             y clasificados, que leemos todos los días; un mismo auto publicado en varias fuentes
             cuenta una vez.
@@ -280,8 +280,8 @@
             <NuxtLink :to="localePath('/mejores-autos-para-revender-uruguay')"
               >qué modelos conservan mejor el precio</NuxtLink
             >.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </section>
     </template>
   </VContainer>

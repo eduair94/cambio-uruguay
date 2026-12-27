@@ -667,8 +667,8 @@
               no "el excedente".
             </li>
           </BulletList>
-          <ProseText
-            ><p>
+          <ProseText>
+            <p>
               <strong>¿Cambia algo si llega por el Correo y no por un courier?</strong> Desde el 1.º
               de mayo de 2026, <strong>no</strong>: el Decreto 50/026 (art. 1) regula por igual los
               envíos de los <em>"operadores postales, públicos o privados"</em>, con un único tope
@@ -687,8 +687,8 @@
                 franquicia y aduana</NuxtLink
               >, y las tarifas de cada vía en
               <NuxtLink :to="localePath('/couriers-uruguay')">couriers de Uruguay</NuxtLink>.
-            </p></ProseText
-          >
+            </p>
+          </ProseText>
           <p>
             Ojo con el <strong>valor</strong> que se mira para los topes de US$ 200 y US$ 800: es el
             <strong>total de la factura</strong> — precio + <em>sales tax</em> + el envío que te

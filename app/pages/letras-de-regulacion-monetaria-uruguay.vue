@@ -473,8 +473,8 @@
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Impuestos: las LRM no pagan IRPF</h2>
-      <ProseText class="text-body-2 lead mb-2"
-        ><p>
+      <ProseText class="text-body-2 lead mb-2">
+        <p>
           El Título 7, art. 38, literal A exonera del IRPF «los intereses de los títulos de deuda
           pública», y también la ganancia por venderlos antes de que venzan.
         </p>
@@ -486,8 +486,8 @@
           Un plazo fijo en pesos a menos de un año paga {{ pct(depositIrpf, 1) }} de IRPF sobre el
           interés: esa es toda la ventaja impositiva de la letra, y la comisión del banco puede
           comérsela entera (la cuenta está más arriba).
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <p class="text-body-2 lead">
         Para el Impuesto al Patrimonio y el resto de tus rentas de capital, mirá
         <NuxtLink :to="links.impuestos" class="cu-link">impuestos a las inversiones</NuxtLink>.

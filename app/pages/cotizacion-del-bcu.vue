@@ -32,8 +32,8 @@
         </div>
       </VCard>
 
-      <ProseText class="cu-lead mt-0 mb-6"
-        ><p>El Banco Central publica <strong>una sola cotización</strong> por moneda, no dos.</p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>El Banco Central publica <strong>una sola cotización</strong> por moneda, no dos.</p>
         <p>
           Es el precio del mercado <strong>mayorista entre instituciones</strong>: el dólar fondo de
           cierre es el
@@ -44,8 +44,8 @@
           La casa de cambio, en cambio, publica dos precios, uno para comprarte y otro para
           venderte, y la diferencia entre ambos es su margen. Por eso nunca van a coincidir: no son
           el mismo precio.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
 
       <KeyNote icon="mdi-bank-outline" label="La nota al pie que lo explica todo">
         «A partir del 2 de enero de 2008, de acuerdo a lo dispuesto por la

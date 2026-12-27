@@ -439,7 +439,9 @@
         Cómo probarías que esos títulos son tuyos
       </h3>
       <ol class="gletir-list mb-4">
-        <li v-for="item in CUSTODY_INSOLVENCY.checklist" :key="item">{{ item }}</li>
+        <li v-for="item in CUSTODY_INSOLVENCY.checklist" :key="item">
+          <ProseText class="mb-0" :text="item" />
+        </li>
       </ol>
 
       <CollapsibleSection class="gletir-sources" title="Ver fuentes primarias de esta sección">
@@ -466,14 +468,14 @@
         Previsional). Hay <strong>4 AFAP habilitadas</strong>: República AFAP (estatal), AFAP SURA,
         AFAP Itaú (antes "Unión Capital AFAP") e Integración AFAP.
       </p>
-      <ProseText class="text-body-2 mb-3"
-        ><p>
+      <ProseText class="text-body-2 mb-3">
+        <p>
           Ojo con el corte por generación, que casi siempre se cuenta mal: el reparto obligatorio
           entre BPS y AFAP desde el primer peso no rige para todos, depende de cuándo entraste al
           sistema.
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Si es tu primer ingreso:</strong> el reparto rige para quienes
             <strong>ingresaron por primera vez al mercado de trabajo</strong> a partir de la
             vigencia del Sistema Previsional Común de la Ley 20.130 (2023).
@@ -482,8 +484,8 @@
             <strong>Si ya estabas afiliado antes:</strong> te siguen rigiendo los artículos 7 y 8 de
             la Ley 16.713, con sus topes por franja y la opción de aportar a una AFAP por debajo del
             primer tope.
-          </li></BulletList
-        >
+          </li>
+        </BulletList>
         <p>
           Podés elegir libremente tu AFAP dentro de los primeros 3 meses de aportación; si no
           elegís, BPS te asigna una de oficio.
@@ -491,8 +493,8 @@
         <p>
           Para cambiarte de AFAP (traspaso) se requiere un mínimo de 6 meses de permanencia en la
           administradora actual antes de poder transferirte de nuevo.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <p class="text-body-2 mb-0">
         Los rendimientos de los fondos de las AFAP están exonerados de impuestos. Para el detalle de
         porcentajes de aporte y bandas salariales vigentes, consultá directamente
@@ -546,16 +548,16 @@
         <VIcon start size="small" color="primary">mdi-file-percent-outline</VIcon>
         Impuestos sobre las inversiones
       </h2>
-      <ProseText class="text-body-2 mb-3"
-        ><p>
+      <ProseText class="text-body-2 mb-3">
+        <p>
           Los residentes fiscales uruguayos pagan
           <strong>IRPF Categoría I sobre las rentas de capital</strong> (intereses, dividendos,
           alquileres y ganancias de capital) a una tasa general del <strong>12%</strong> (los
           dividendos de fuente uruguaya, al 7%).
         </p>
         <p>Los depósitos a plazo tienen tasas reducidas según moneda y plazo:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             En <strong>pesos</strong> no indexados: 5,5% (hasta 1 año), 2,5% (de 1 a 3 años) y 0,5%
             (más de 3 años).
           </li>
@@ -563,8 +565,8 @@
           <li>
             En <strong>moneda extranjera</strong>: 12% hasta 1 año, 12% de 1 a 3 años y 7% a más de
             3 años.
-          </li></BulletList
-        >
+          </li>
+        </BulletList>
         <p>
           Al <strong>vender valores</strong>, el régimen por defecto es el <strong>real</strong>:
           12% sobre la ganancia (precio de venta menos costo fiscal actualizado).
@@ -577,10 +579,10 @@
         <p>
           También es opcional en casos puntuales (bienes anteriores a la Ley 18.083 y, desde 2026,
           bienes en el exterior).
-        </p></ProseText
-      >
-      <ProseText class="text-body-2 mb-3"
-        ><p>
+        </p>
+      </ProseText>
+      <ProseText class="text-body-2 mb-3">
+        <p>
           Desde el 1° de enero de 2026, la Ley de Presupuesto (20.446) extendió el IRPF a las rentas
           y <strong>ganancias de capital de fuente extranjera</strong> que antes no estaban
           gravadas. La <strong>tasa es 12%</strong>.
@@ -589,8 +591,8 @@
           Es relevante para quienes invierten con brokers internacionales como eToro o XTB. Cómo se
           paga depende de con quién operes y de tu residencia:
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Con una entidad uruguaya:</strong> el <strong>8% no es una tasa</strong>: es una
             <strong>retención reducida</strong> que solo puede aplicar una entidad uruguaya que
             intermedie y además <strong>ejerza la custodia</strong> de esos activos (un
@@ -605,10 +607,8 @@
             <strong>no hay retención uruguaya</strong>: corresponden
             <strong>anticipos semestrales</strong> al 12% o declaración jurada (Formulario 1101).
           </li>
-          <li>
-            <strong>No residentes:</strong> tributan IRNR, generalmente también al 12%.
-          </li></BulletList
-        >
+          <li><strong>No residentes:</strong> tributan IRNR, generalmente también al 12%.</li>
+        </BulletList>
         <p>
           El dato más valioso de la reforma es el <strong>step-up al 31/12/2025</strong>, para
           activos que coticen en bolsas de reconocido prestigio y hayas comprado antes de esa fecha.
@@ -616,16 +616,16 @@
         <p>
           En esos activos, el costo fiscal es su <strong>cotización al 31/12/2025</strong>, así que
           toda la apreciación anterior a 2026 queda fuera del impuesto.
-        </p></ProseText
-      >
-      <ProseText class="text-body-2 mb-0"
-        ><p>
+        </p>
+      </ProseText>
+      <ProseText class="text-body-2 mb-0">
+        <p>
           Existe una <strong>exoneración confirmada</strong>: la deuda pública uruguaya está exenta
           de IRPF y de Impuesto al Patrimonio, tanto para residentes como para no residentes.
         </p>
         <p>Este es el detalle:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Qué deuda pública:</strong> Bonos del Tesoro, Letras de Tesorería, Letras de
             Regulación Monetaria del BCU y Bonos Globales en UI.
           </li>
@@ -637,8 +637,8 @@
           <li>
             <strong>Cripto:</strong> la <strong>cripto</strong>, en cambio, es una zona gris: no hay
             norma tributaria específica (la Ley 20.345 regula a los proveedores, no la tributación).
-          </li></BulletList
-        >
+          </li>
+        </BulletList>
         <p>
           Ni el Decreto 95/026 ni la Resolución DGI 1517/2026 mencionan la cripto, así que
           <strong>no publicamos un porcentaje</strong> para ella.
@@ -646,8 +646,8 @@
         <p>
           Estas reglas tienen matices por instrumento y situación personal:
           <strong>consultá siempre con un contador</strong> antes de declarar.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <VBtn
         :to="localePath('/impuestos-inversiones-uruguay')"
         variant="text"

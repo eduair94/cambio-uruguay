@@ -78,26 +78,24 @@
         <strong>básica, de {{ IVA_TASA_BASICA }}&nbsp;%</strong>, que es la de casi todo, y la
         <strong>mínima, de {{ IVA_TASA_MINIMA }}&nbsp;%</strong>.
       </p>
-      <ProseText
-        ><p>La mínima es una lista cerrada (artículo 36).</p>
+      <ProseText>
+        <p>La mínima es una lista cerrada (artículo 36).</p>
         <p>En esa lista están, entre otros:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             Pan blanco común, carne y pescado frescos, congelados o enfriados, arroz, fideos,
             aceite, azúcar, yerba, café y té.
           </li>
           <li>Medicamentos.</li>
           <li>El hospedaje en hoteles.</li>
-          <li>
-            Los servicios de salud que se prestan fuera de relación de dependencia.
-          </li></BulletList
-        >
+          <li>Los servicios de salud que se prestan fuera de relación de dependencia.</li>
+        </BulletList>
         <p>
           Como lo resume la DGI, en principio todo paga el {{ IVA_TASA_BASICA }}&nbsp;%, salvo que
           esté exonerado (artículo 38) o en la lista de la mínima.
         </p>
-        <p>Tasas del texto vigente en IMPO, consultado el {{ verifiedLabel }}.</p></ProseText
-      >
+        <p>Tasas del texto vigente en IMPO, consultado el {{ verifiedLabel }}.</p>
+      </ProseText>
       <p>
         Pagar con tarjeta baja la tasa en algunos casos: con débito o dinero electrónico, la básica
         pasa de {{ IVA_TASA_BASICA }}&nbsp;% a {{ IVA_TASA_BASICA - debitPoints }}&nbsp;%; en

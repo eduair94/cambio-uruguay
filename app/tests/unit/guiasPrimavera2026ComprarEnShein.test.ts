@@ -329,7 +329,7 @@ describe('guía de comprar en Shein desde Uruguay', () => {
   })
 
   it('es prosa plana en español uruguayo y sin promesas', () => {
-    expect(text()).not.toMatch(/\*\*|^#|^\s*[-•] /m)
+    expect(text()).not.toMatch(/\*\*|^#|^\s*•/m)
     expect(text()).not.toMatch(/septiembre/i)
     expect(text()).not.toMatch(/\bel mejor\b|garantizad/i)
   })

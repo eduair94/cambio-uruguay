@@ -89,15 +89,15 @@
             conteo es de avisos vistos, no de autos en venta en Uruguay.
           </li>
           <li>
-            <ProseText class="mb-0"
-              ><p>
+            <ProseText class="mb-0">
+              <p>
                 Cómo está el mercado hoy (precios, qué modelo pierde más valor por año, qué se
                 compra con cada presupuesto) está en el
                 <NuxtLink :to="localePath(CAR_REPORT_PATH)">informe del mercado</NuxtLink>.
               </p>
               <p>Según lo que necesites, también tenés:</p>
-              <BulletList
-                ><li>
+              <BulletList>
+                <li>
                   <strong>Si no sabés qué modelo te conviene:</strong> el
                   <NuxtLink :to="localePath(CAR_ADVISOR_PATH)">asesor de compra</NuxtLink> te dice
                   qué año te alcanza, cuánto sale tenerlo y cuánto cuestan sus repuestos.
@@ -115,9 +115,9 @@
                   se pide hoy por el tuyo y la
                   <NuxtLink :to="localePath(CAR_SELL_PATH)">guía para vender</NuxtLink>, qué suma y
                   qué resta en el precio.
-                </li></BulletList
-              ></ProseText
-            >
+                </li>
+              </BulletList>
+            </ProseText>
           </li>
           <li>
             Los avisos cuyo vendedor declara deuda, choque, recupero de seguro o papeles pendientes

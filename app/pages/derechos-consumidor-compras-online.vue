@@ -6,8 +6,8 @@
       <h1 class="cu-page-title mb-2">
         Problemas con una compra online: qué podés exigir en cada caso
       </h1>
-      <ProseText class="text-body-1 text-medium-emphasis mb-4"
-        ><p>
+      <ProseText class="text-body-1 text-medium-emphasis mb-4">
+        <p>
           La respuesta que circula es "no compres más ahí". Pero la
           <strong>Ley 17.250 de Relaciones de Consumo</strong> dice bastante más de lo que la gente
           cree: es de <strong>orden público</strong>, así que tus derechos son
@@ -17,8 +17,8 @@
           Acá está el marco, con el artículo al lado, desde una entrega que no llega hasta un
           producto fallado, un cobro de más o una garantía incumplida.
         </p>
-        <p>Elegí tu caso y armá un reclamo listo para copiar.</p></ProseText
-      >
+        <p>Elegí tu caso y armá un reclamo listo para copiar.</p>
+      </ProseText>
       <VAlert type="success" variant="tonal" density="comfortable" icon="mdi-scale-balance">
         <ProseText class="mb-0" label="La regla que casi nadie usa:" :text="GOLDEN_RULE" />
       </VAlert>

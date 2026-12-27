@@ -137,8 +137,8 @@
           </tbody>
         </VTable>
       </VCard>
-      <ProseText class="text-caption text-medium-emphasis mb-6"
-        ><p>
+      <ProseText class="text-caption text-medium-emphasis mb-6">
+        <p>
           Aprobadas por el Congreso de Intendentes el 14 de noviembre de 2025 para el ejercicio
           {{ PATENTE_YEAR }}. Se revotan todos los años: el mecanismo queda, los números hay que
           volver a mirarlos.
@@ -148,10 +148,8 @@
           «2,25% sobre Valor de Mercado» a secas y el artículo 2.1 del Texto Ordenado del SUCIVE
           2026 dice «2,25% del valor de mercado sin IVA».
         </p>
-        <p>
-          Esta tabla sigue al texto ordenado, que es la norma, no a la nota de prensa.
-        </p></ProseText
-      >
+        <p>Esta tabla sigue al texto ordenado, que es la norma, no a la nota de prensa.</p>
+      </ProseText>
 
       <VRow class="mb-4">
         <VCol cols="12" md="6">

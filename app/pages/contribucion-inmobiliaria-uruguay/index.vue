@@ -118,8 +118,8 @@
           </tr>
         </tbody>
       </VTable>
-      <ProseText class="table-note text-medium-emphasis mb-4"
-        ><p>
+      <ProseText class="table-note text-medium-emphasis mb-4">
+        <p>
           Intendencia de Montevideo, «Cálculo de Contribución Inmobiliaria urbana y suburbana
           {{ CI_EJERCICIO }}».
         </p>
@@ -134,8 +134,8 @@
           {{ porcentaje(CI_ESCALA_2026[0]!.alicuota) }} a
           {{ porcentaje(CI_ESCALA_2026[0]!.alicuotaEspecial!) }} y sólo alcanza a los padrones que
           no pasan del segundo tramo.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">Se aplica por tramos, no sobre el total</h3>
       <p class="section-intro text-medium-emphasis mb-3">
@@ -256,15 +256,15 @@
         Medios admitidos: {{ CI_MEDIOS.admitidos.join(', ').toLowerCase() }}.
         <strong>{{ CI_MEDIOS.excluido }}</strong>
       </p>
-      <ProseText class="note-text mb-0"
-        ><p>
+      <ProseText class="note-text mb-0">
+        <p>
           Si sos propietario y alquilás, la contribución es un <strong>gasto deducible</strong> al
           liquidar el IRPF del arrendamiento, junto con el Impuesto de Primaria y la comisión de la
           administradora.
         </p>
         <p>Dónde seguir, según lo que busques:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>La cuenta:</strong> está en
             <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')"
               >impuestos sobre inversiones y rentas</NuxtLink
@@ -281,9 +281,9 @@
             <NuxtLink :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
               >cómo prescriben las deudas con el Estado</NuxtLink
             >.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
     </section>
 
     <!-- Lo que no está -->
@@ -315,8 +315,8 @@
     <!-- Edificación inapropiada -->
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-2">Si hay obra sin permiso, se cobra encima</h2>
-      <ProseText class="section-intro text-medium-emphasis mb-0"
-        ><p>
+      <ProseText class="section-intro text-medium-emphasis mb-0">
+        <p>
           El Impuesto a la Edificación Inapropiada (el numeral 2.º del mismo artículo 297 de la
           Constitución) grava, entre otros casos, las obras que no tienen permiso de construcción.
         </p>
@@ -331,8 +331,8 @@
           El artículo aclara además que pagarlo
           <strong>no da derecho a mantener la situación irregular</strong> ni vale como
           autorización.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
     </section>
 
     <!-- El campo -->

@@ -199,8 +199,8 @@
           <strong>cooperativa de ahorro y crédito</strong>, que sí presta a los socios y muchas
           veces con tasas que le ganan a cualquier financiera de la tabla de arriba.
         </p>
-        <ProseText class="text-body-2 gremial-intro mb-4"
-          ><p>
+        <ProseText class="text-body-2 gremial-intro mb-4">
+          <p>
             Lo puso sobre la mesa una noticia de julio de 2026: un dirigente de
             <strong>ADEOM</strong> (municipales de Montevideo) contó que el sindicato tiene
             <em>“un fondo solidario con reembolso y con garantía”</em>.
@@ -220,8 +220,8 @@
               class="prestamos-link cu-link"
               >(El Observador)</a
             >
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
 
         <div class="gremial-mechanisms mb-4">
           <div class="gremial-mech">

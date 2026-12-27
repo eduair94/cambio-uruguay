@@ -333,8 +333,8 @@
           terminan en 900, 500 o 990.
         </li>
         <li>
-          <ProseText class="mb-0"
-            ><p>
+          <ProseText class="mb-0">
+            <p>
               Si el año pedido tiene menos de {{ CAR_VALUATION_MIN_SAMPLE }} avisos, se suman los de
               los años vecinos: a uno, dos o hasta tres de distancia, lo primero que junte cinco.
             </p>
@@ -346,8 +346,8 @@
               Es menos fino y la página lo dice. Medido sobre los avisos del directorio, el cálculo
               queda a esta distancia de lo que el aviso pide:
             </p>
-            <BulletList
-              ><li>
+            <BulletList>
+              <li>
                 <strong>Con el año propio:</strong> a
                 {{ carReportPercent(CAR_VALUATION_MEASURED_ERROR.year, 0) }}.
               </li>
@@ -358,20 +358,18 @@
               <li>
                 <strong>Con tres:</strong> a
                 {{ carReportPercent(CAR_VALUATION_MEASURED_ERROR[3], 0) }}.
-              </li></BulletList
-            >
-            <p>
-              Más lejos que tres años no damos número: un precio inventado es peor que ninguno.
-            </p></ProseText
-          >
+              </li>
+            </BulletList>
+            <p>Más lejos que tres años no damos número: un precio inventado es peor que ninguno.</p>
+          </ProseText>
         </li>
         <li>
           Un mismo auto publicado en varias fuentes cuenta una vez, y quedan afuera los avisos con
           kilómetros de relleno (111.111), en pesos o de chocados declarados.
         </li>
         <li>
-          <ProseText class="mb-0"
-            ><p>
+          <ProseText class="mb-0">
+            <p>
               <strong>Si ponés el precio que te piden</strong>, se lo compara con avisos que no
               declaran deuda ni choque: los de la misma versión y año, o los del mismo año, o los de
               un año de diferencia, lo primero que junte cinco.
@@ -385,8 +383,8 @@
               Si pusiste los kilómetros, el veredicto va contra el precio esperable para esos
               kilómetros y no contra la mediana pelada: un auto con muchos más km que sus pares no
               es una ganga por pedir menos.
-            </p></ProseText
-          >
+            </p>
+          </ProseText>
         </li>
         <li>
           ¿Otro tasador te dio otro número?

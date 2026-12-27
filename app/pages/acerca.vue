@@ -105,8 +105,8 @@
         <!-- Quién está detrás -->
         <section id="autor" class="about-section">
           <h2 class="cu-section-title">{{ t('acerca.authorTitle') }}</h2>
-          <ProseText class="about-prose"
-            ><p>
+          <ProseText class="about-prose">
+            <p>
               Cambio Uruguay fue creado y es mantenido por
               <a
                 class="about-link"
@@ -131,8 +131,8 @@
                 rel="noopener noreferrer"
                 >perfil en GitHub</a
               >, donde el código del sitio es público.
-            </p></ProseText
-          >
+            </p>
+          </ProseText>
         </section>
 
         <!-- Desde cuándo funcionamos: la prueba es de un tercero (Internet Archive), no nuestra.

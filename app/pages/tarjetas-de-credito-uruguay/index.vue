@@ -402,14 +402,14 @@
           o 1,82&nbsp;% del monto.
         </li>
         <li>
-          <ProseText class="mb-0"
-            ><p>
+          <ProseText class="mb-0">
+            <p>
               <strong>9 puntos menos de IVA en gastronomía</strong> pagando con tarjeta o dinero
               electrónico de una persona física, para consumo final (Ley 17.934). Alcanza a
               residentes y no residentes.
             </p>
-            <BulletList
-              ><li>
+            <BulletList>
+              <li>
                 <strong>Vigencia:</strong>
                 <strong
                   >El Decreto 235/026 mantiene los nueve puntos hasta el 30 de abril de 2027</strong
@@ -419,11 +419,9 @@
                 <strong>Cuánto es del total:</strong> la DGI publica un descuento de 7,38&nbsp;% del
                 total para contribuyentes de IVA Mínimo; nueve puntos no son un 9&nbsp;% del ticket.
               </li>
-              <li>
-                <strong>Fuente:</strong> DGI del 02/10/2026, consultada el 23/10/2026.
-              </li></BulletList
-            ></ProseText
-          >
+              <li><strong>Fuente:</strong> DGI del 02/10/2026, consultada el 23/10/2026.</li>
+            </BulletList>
+          </ProseText>
         </li>
         <li>
           <strong>Devolución de IMESI en combustible</strong>: no es un beneficio de emisor sino un

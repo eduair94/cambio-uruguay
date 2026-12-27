@@ -134,8 +134,8 @@
         >.
       </p>
 
-      <ProseText class="body-text mt-4 mb-0"
-        ><p>
+      <ProseText class="body-text mt-4 mb-0">
+        <p>
           Y hay años que no se trabajaron y se computan igual: el artículo 43 de la misma Ley 20.130
           da a las madres <strong>un año de servicios por cada hijo</strong>, con un tope de cinco.
         </p>
@@ -149,8 +149,8 @@
           <NuxtLink :to="localePath('/computo-por-hijo-jubilacion-uruguay')"
             >el cómputo por hijo</NuxtLink
           >.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
     </section>
 
     <!-- Régimen anterior -->

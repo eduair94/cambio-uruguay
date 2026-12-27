@@ -47,8 +47,8 @@
               <p class="text-body-2 temporada-card-body">{{ rule.detail }}</p>
             </VCard>
             <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
-              <ProseText class="text-body-2 temporada-alert"
-                ><p>
+              <ProseText class="text-body-2 temporada-alert">
+                <p>
                   <strong>La sanción del abuso mira al dueño, no al inquilino.</strong> Es la parte
                   del literal que casi nunca se cita.
                 </p>
@@ -65,8 +65,8 @@
                   <NuxtLink :to="localePath('/desalojo-de-alquiler-uruguay')" class="cu-link">
                     desalojo</NuxtLink
                   >.
-                </p></ProseText
-              >
+                </p>
+              </ProseText>
             </VAlert>
           </section>
 

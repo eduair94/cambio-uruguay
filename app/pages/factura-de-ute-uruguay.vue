@@ -327,8 +327,8 @@
       <h2 class="cu-section-title mb-2">
         Y el agua: el mismo metro cúbico se paga dos veces, pero no en todos lados igual
       </h2>
-      <ProseText class="mb-4" style="max-width: 72ch"
-        ><p>
+      <ProseText class="mb-4" style="max-width: 72ch">
+        <p>
           El dato que casi nadie tiene presente:
           <strong
             >en los 18 departamentos donde OSE presta el saneamiento —todos menos Montevideo— el
@@ -342,8 +342,8 @@
         <p>
           Ahí también hay dos cargos fijos: el de agua (según el diámetro de la conexión) y el del
           saneamiento de OSE, de {{ formatUYU(OSE_SANEAMIENTO_FIXED) }} por unidad y por mes.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-5">
         <strong>Si vivís en Montevideo, ese renglón no está en tu factura de OSE.</strong> La Ley
         11.907 le encarga a OSE el alcantarillado «en todo el territorio de la República, excepto en

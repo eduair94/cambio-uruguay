@@ -160,13 +160,13 @@
           class="mt-4"
           data-testid="equipo-de-trabajo"
         />
-        <ProseText class="q-hint"
-          ><p>
+        <ProseText class="q-hint">
+          <p>
             Esto no es un detalle: es lo que decide si tu renta es de trabajo (IRPF) o empresarial
             (IRAE).
           </p>
-          <BulletList
-            ><li>
+          <BulletList>
+            <li>
               <strong>Qué dice la norma:</strong> el
               <a
                 href="https://www.impo.com.uy/bases/todgi2023/101-2024/12_T4"
@@ -193,9 +193,9 @@
                 class="norm-link"
                 >(Consulta 6.703)<VIcon size="12">mdi-open-in-new</VIcon></a
               >.
-            </li></BulletList
-          ></ProseText
-        >
+            </li>
+          </BulletList>
+        </ProseText>
       </div>
 
       <!-- Cuántos son -->
@@ -750,15 +750,15 @@
               </tr>
             </tbody>
           </VTable>
-          <ProseText class="text-caption text-medium-emphasis mb-0"
-            ><p>
+          <ProseText class="text-caption text-medium-emphasis mb-0">
+            <p>
               Se exoneran las utilidades “distribuidas por las sociedades personales cuyos ingresos
               no hayan superado en el ejercicio que dé origen a la distribución el límite
               establecido para liquidar preceptivamente el IRAE en el régimen de contabilidad
               suficiente”.
             </p>
-            <BulletList
-              ><li>
+            <BulletList>
+              <li>
                 <strong>Base:</strong>
                 <a
                   href="https://www.impo.com.uy/bases/todgi-2023/7-2024"
@@ -800,9 +800,9 @@
                   rel="noopener noreferrer"
                   >Consulta 6306</a
                 >.
-              </li></BulletList
-            ></ProseText
-          >
+              </li>
+            </BulletList>
+          </ProseText>
         </VCard>
       </VCol>
 

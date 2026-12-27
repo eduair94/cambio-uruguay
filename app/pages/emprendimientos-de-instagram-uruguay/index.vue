@@ -57,10 +57,10 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
       <h2 id="emp-metodo" class="emp-section__title cu-section-title">
         Cómo armamos el directorio
       </h2>
-      <ProseText class="emp-section__intro"
-        ><p>Las cuentas llegan de cuatro lados:</p>
-        <BulletList
-          ><li>
+      <ProseText class="emp-section__intro">
+        <p>Las cuentas llegan de cuatro lados:</p>
+        <BulletList>
+          <li>
             El directorio público de
             <a
               href="https://www.uruguayemprendedor.uy/emprendimientos/"
@@ -71,21 +71,19 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
           </li>
           <li>Los hilos de r/uruguay donde la gente comparte emprendimientos.</li>
           <li>Las cuentas que publican en conjunto con otra que ya está en la lista.</li>
-          <li>Las que sugieren los lectores.</li></BulletList
-        >
+          <li>Las que sugieren los lectores.</li>
+        </BulletList>
         <p>
           Cada una se lee en su perfil público de Instagram y entra sólo si cumple las tres
           condiciones:
         </p>
-        <BulletList
-          ><li>Es un emprendimiento.</li>
+        <BulletList>
+          <li>Es un emprendimiento.</li>
           <li>Algo de su perfil dice que es de Uruguay.</li>
-          <li>Publicó en los últimos dos años.</li></BulletList
-        >
-        <p>
-          La descripción y el rubro los arma una IA con lo que dice el perfil, y nada más.
-        </p></ProseText
-      >
+          <li>Publicó en los últimos dos años.</li>
+        </BulletList>
+        <p>La descripción y el rubro los arma una IA con lo que dice el perfil, y nada más.</p>
+      </ProseText>
       <p class="emp-section__intro">
         Quedan afuera las marcas grandes, las cuentas personales y los rubros que no listamos:
         préstamos, inversiones, apuestas, réplicas, tabaco y vapeadores, medicamentos y contenido

@@ -5,24 +5,24 @@
       <ShareButtons corner />
       <p class="eyebrow">Tablero regional · {{ freshness }}</p>
       <h1 class="cu-page-title mb-3">Cotizaciones de la región</h1>
-      <ProseText class="hero-lead text-body-1 mb-4"
-        ><p>
+      <ProseText class="hero-lead text-body-1 mb-4">
+        <p>
           El dólar en <strong>Argentina, Brasil, Paraguay, Chile, Bolivia y Uruguay</strong>, con
           todos los mercados que cada país publica:
         </p>
-        <BulletList
-          ><li><strong>Argentina:</strong> los siete dólares argentinos.</li>
+        <BulletList>
+          <li><strong>Argentina:</strong> los siete dólares argentinos.</li>
           <li><strong>Brasil:</strong> el fixing PTAX y el dólar turismo.</li>
           <li><strong>Paraguay:</strong> el referencial del Banco Central del Paraguay.</li>
           <li><strong>Chile:</strong> el observado.</li>
           <li><strong>Bolivia:</strong> el oficial y el paralelo.</li>
-          <li><strong>Uruguay:</strong> el mejor precio entre las casas de cambio.</li></BulletList
-        >
+          <li><strong>Uruguay:</strong> el mejor precio entre las casas de cambio.</li>
+        </BulletList>
         <p>
           {{ sourceCount }} fuentes públicas, {{ centralBankCount }} de ellas bancos centrales, y
           cada mercado leído por más de una donde se pudo.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <p class="hero-lead text-body-2 mb-4">
         Cada precio dice de dónde salió y qué tipo de precio es. Un fixing oficial y un precio de
         calle no son lo mismo, y un tablero que los apila sin decirlo miente por diseño.
@@ -247,8 +247,8 @@
           —con el blue, el oficial y lo que cobra cada casa uruguaya— está en
           <NuxtLink :to="localePath('/dolar-blue-hoy')">dólar blue hoy</NuxtLink>.
         </p>
-        <ProseText class="text-body-2 mb-0"
-          ><p>
+        <ProseText class="text-body-2 mb-0">
+          <p>
             Y hay una tercera ruta que esta cuenta no puede comparar, porque no tiene precio de
             mostrador: pagar allá con tu tarjeta uruguaya.
           </p>
@@ -263,8 +263,8 @@
             <NuxtLink :to="localePath('/guias/usar-tarjeta-uruguaya-en-argentina')"
               >usar una tarjeta uruguaya en Argentina</NuxtLink
             >.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </VAlert>
     </section>
 

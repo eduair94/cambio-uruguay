@@ -89,8 +89,8 @@
         </VCol>
       </VRow>
 
-      <ProseText class="minor-note mb-0"
-        ><p>
+      <ProseText class="minor-note mb-0">
+        <p>
           <strong>Si el pasaporte es para un menor, el arancel no es todo lo que cambia.</strong> Un
           chico que viaja con pasaporte uruguayo común vigente no necesita el permiso de menor que
           Migración exige cuando viaja con cédula.
@@ -105,8 +105,8 @@
           <NuxtLink :to="localePath('/permiso-de-menor-para-viajar-uruguay')"
             >permiso de menor para viajar</NuxtLink
           >.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
     </section>
 
     <!-- Plazos -->

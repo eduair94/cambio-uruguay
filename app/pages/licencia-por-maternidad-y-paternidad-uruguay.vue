@@ -250,8 +250,8 @@
           <span class="cu-formula-op">=</span>
           <span class="cu-term cu-term-result">100&nbsp;% del subsidio</span>
         </div>
-        <ProseText class="formula-note text-body-2 text-medium-emphasis mb-0"
-          ><p>
+        <ProseText class="formula-note text-body-2 text-medium-emphasis mb-0">
+          <p>
             Para empresarios unipersonales el promedio se toma sobre los últimos
             {{ PROMEDIO_MESES_NO_DEPENDIENTE }} meses de asignaciones computables.
           </p>
@@ -267,8 +267,8 @@
             lo desglosa; y el
             <NuxtLink :to="localePath('/salario-vacacional-uruguay')">salario vacacional</NuxtLink>
             que integra este promedio tiene su propia página.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </VCard>
 
       <VCard variant="flat" class="note-card cu-surface pa-5">

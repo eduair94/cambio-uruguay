@@ -199,14 +199,14 @@
               {{ uyu(declared.minUyu) }} a {{ uyu(declared.maxUyu) }} según la versión.
             </li>
             <li v-else-if="estimated" data-testid="patente-estimated">
-              <ProseText class="mb-0"
-                ><p>
+              <ProseText class="mb-0">
+                <p>
                   <strong>Es una estimación:</strong> usamos la mediana de lo que se pide hoy por
                   {{ estimatedLabel }} ({{ usd(valueUsd) }}, {{ marketRow?.n }} avisos). El aforo
                   oficial suele ser <strong>más alto</strong>.
                 </p>
-                <BulletList
-                  ><li>
+                <BulletList>
+                  <li>
                     <strong>Por qué es más alto:</strong> para 2027 el aforo quedó congelado en los
                     valores de 2026, que se fijaron con precios de setiembre de 2025, y lo que se
                     pide por los usados bajó desde entonces.
@@ -222,9 +222,9 @@
                     {{ percent(CAR_PATENTE_DEFAULT_FACTOR - 1) }}, lo que los avisos que declaran su
                     patente muestran de más en la mediana.
                     <NuxtLink :to="aforoTo">Ver los casos</NuxtLink>.
-                  </li></BulletList
-                ></ProseText
-              >
+                  </li>
+                </BulletList>
+              </ProseText>
             </li>
             <li v-if="exerciseNote">{{ exerciseNote }}</li>
             <li v-if="rule.zeroKm && !rule.moto && choice.exercise === 2027">
@@ -263,8 +263,8 @@
       <h2 class="cu-section-title mb-3">Qué se resolvió para 2027</h2>
       <BulletList class="text-body-1">
         <li>
-          <ProseText class="mb-0"
-            ><p>
+          <ProseText class="mb-0">
+            <p>
               <strong>Vehículos a nafta o gasoil:</strong> «se mantiene el valor de la patente 2026
               para todas las categorías, sin ajustes». Lo que pagaste en 2026 es lo que vas a pagar
               en 2027: no se actualizó la tabla de aforos ni se aplicó inflación.
@@ -276,8 +276,8 @@
             </p>
             <p>
               El comunicado dice que no hay ajustes; confirmá el tuyo en la consulta del SUCIVE.
-            </p></ProseText
-          >
+            </p>
+          </ProseText>
         </li>
         <li>
           <strong>Eléctricos 0 km:</strong> dejan de tener una sola alícuota.

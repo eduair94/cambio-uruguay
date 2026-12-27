@@ -565,7 +565,7 @@ describe('la página lee la tabla y los topes del util, no a mano', () => {
     // La corrección del BROU viaja con la frase, no suelta: sin comisión de concesión ni seguro,
     // PERO con comisión por cancelación anticipada.
     expect(page).toMatch(
-      /No cobra comisión de concesión ni seguro[\s\S]{0,200}cancelación anticipada/
+      /No\s+cobra\s+comisión\s+de\s+concesión\s+ni\s+seguro[\s\S]{0,200}cancelación anticipada/
     )
     // Y el BCU republica mensualmente, no "cada trimestre".
     expect(page).not.toMatch(/cada trimestre/)

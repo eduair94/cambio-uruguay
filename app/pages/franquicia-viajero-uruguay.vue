@@ -155,8 +155,8 @@
             hasta que el despachante presente el DUA por separado.
           </li>
           <li>
-            <ProseText class="mb-0"
-              ><p>
+            <ProseText class="mb-0">
+              <p>
                 <strong>Podés entrar como "importador esporádico"</strong> con tu cédula, sin RUT,
                 pero con un tope de <strong>2 DUA por año</strong>; pasado eso, tenés que
                 registrarte con RUT ante la DGI como importador.
@@ -170,8 +170,8 @@
                 <NuxtLink :to="localePath('/importar-para-revender-uruguay')">
                   Si es para revender, mirá la guía de importación comercial</NuxtLink
                 >.
-              </p></ProseText
-            >
+              </p>
+            </ProseText>
           </li>
         </BulletList>
       </VCard>

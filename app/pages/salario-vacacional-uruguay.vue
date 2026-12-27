@@ -4,8 +4,8 @@
       <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO Y APORTES</VChip>
       <h1 class="cu-page-title mb-4">Salario vacacional en Uruguay: cuándo se cobra y cuánto es</h1>
-      <ProseText class="cu-lead mt-0 mb-6"
-        ><p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>
           El salario vacacional se paga <strong>antes de que empiece la licencia</strong> y en
           proporción a los días que te vas a tomar, y su mínimo es el
           <strong>100 % del jornal líquido de vacaciones</strong> por cada día (Ley 16.101).
@@ -18,11 +18,11 @@
           La licencia son <strong>20 días</strong>, más un día complementario por cada cuatro años
           de antigüedad en la misma empresa a partir de los cinco (Ley 12.590):
         </p>
-        <BulletList
-          ><li><strong>A los 5 años:</strong> 21 días.</li>
+        <BulletList>
+          <li><strong>A los 5 años:</strong> 21 días.</li>
           <li><strong>A los 8 años:</strong> 22 días.</li>
-          <li><strong>A los 12 años:</strong> 23 días.</li></BulletList
-        >
+          <li><strong>A los 12 años:</strong> 23 días.</li>
+        </BulletList>
         <p>
           Más abajo hay un <a href="#simulador" class="lead-link">simulador</a> que arma el número
           con tu sueldo.
@@ -35,8 +35,8 @@
             >calculadora de licencia y salario vacacional</NuxtLink
           >
           los saca de tu fecha de ingreso, también si entraste este año o te vas de la empresa.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
 
       <KeyNote
         icon="mdi-calculator-variant-outline"
@@ -75,8 +75,8 @@
       </StepList>
 
       <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
-        <ProseText class="note-text mb-0"
-          ><p>
+        <ProseText class="note-text mb-0">
+          <p>
             <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />
             <strong
               >Si te lo pagaron después de volver, o todo junto a fin de año sin haber salido de
@@ -92,8 +92,8 @@
           <p>
             Un crédito laboral impago genera además, desde que es exigible, un recargo automático
             del 10 % a favor del trabajador (Ley 18.572, art. 29).
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </VCard>
     </section>
 
@@ -131,15 +131,15 @@
       </VTable>
 
       <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
-        <ProseText class="note-text mb-0"
-          ><p>
+        <ProseText class="note-text mb-0">
+          <p>
             <VIcon icon="mdi-information-outline" color="warning" size="18" class="mr-1" /> El
             derecho a la licencia entera se genera al completar
             <strong>12 meses, 24 quincenas o 52 semanas</strong> de trabajo, con uno o varios
             patronos (Ley 12.590, art. 4).
           </p>
-          <BulletList
-            ><li>
+          <BulletList>
+            <li>
               <strong>Quien todavía no llegó:</strong> genera licencia
               <strong>proporcional</strong>, ajustada al año civil hasta el 31 de diciembre.
             </li>
@@ -150,13 +150,13 @@
             <li>
               <strong>Cambios legales:</strong> no hubo ninguno de la licencia anual ni del salario
               vacacional con vigencia en 2026.
-            </li></BulletList
-          >
+            </li>
+          </BulletList>
           <p>
             Lo más reciente que el MTSS lista en su régimen de licencia es el subsidio por
             paternidad de la Ley 20.312, del 2 de agosto de 2024, que no toca nada de esto.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </VCard>
     </section>
 
@@ -183,8 +183,8 @@
           <span class="cu-formula-op">=</span>
           <span class="cu-term cu-term-result">salario vacacional mínimo</span>
         </div>
-        <ProseText class="formula-note text-body-2 text-medium-emphasis mb-0"
-          ><p>
+        <ProseText class="formula-note text-body-2 text-medium-emphasis mb-0">
+          <p>
             Para un mensual, el MTSS lo dice en una frase: «a ese sueldo mensual se le hacen los
             descuentos, se divide entre 30 y lo que da se multiplica por» los días que salís.
           </p>
@@ -192,24 +192,24 @@
             Es un <strong>mínimo</strong>: un convenio colectivo o tu contrato pueden mejorarlo,
             nunca reducirlo.
           </p>
-          <BulletList
-            ><li>
+          <BulletList>
+            <li>
               <strong>Impuesto derogado:</strong> el Decreto 615/989 resta también «el impuesto a
               las retribuciones», que es el IRP, derogado en 2007 por la Ley 18.083.
             </li>
             <li>
               <strong>Retención de IRPF:</strong> ninguna norma posterior dice si ocupa el lugar del
               IRP, así que el simulador la ofrece como opción y no como regla.
-            </li></BulletList
-          >
+            </li>
+          </BulletList>
           <p>
             Para ver de dónde salen los descuentos, la
             <NuxtLink :to="localePath('/herramientas/calculadora-sueldo-liquido')"
               >calculadora de sueldo líquido</NuxtLink
             >
             desglosa aportes y IRPF sobre tu propio sueldo.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </VCard>
 
       <h3 class="text-h6 font-weight-bold mb-2">
@@ -271,15 +271,15 @@
       </VTable>
 
       <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
-        <ProseText class="note-text mb-0"
-          ><p>
+        <ProseText class="note-text mb-0">
+          <p>
             <VIcon icon="mdi-scale-balance" color="warning" size="18" class="mr-1" />
             <strong>Aportes no, IRPF sí.</strong> El Decreto 615/989 declaró en 1989 la suma «libre
             de todo gravamen fiscal o social», y el BPS sigue tratándola como no gravada por las
             contribuciones a la seguridad social.
           </p>
-          <BulletList
-            ><li>
+          <BulletList>
+            <li>
               <strong>Rentas del trabajo:</strong> el Decreto 148/007 (art. 48), en cambio, incluyó
               la suma en las rentas del trabajo del IRPF.
             </li>
@@ -291,13 +291,13 @@
               <strong>Tasa:</strong> se gravan «aplicando una tasa proporcional equivalente a la
               tasa marginal máxima» que le tocó a los otros ingresos (art. 55 bis), cero si esos
               ingresos no pagan impuesto.
-            </li></BulletList
-          >
+            </li>
+          </BulletList>
           <p>
             Por eso el porcentaje no es uno solo: el simulador lo estima a partir del sueldo que
             escribís.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </VCard>
     </section>
 
@@ -465,8 +465,8 @@
           </div>
         </dl>
 
-        <ProseText class="sim-note text-caption text-medium-emphasis mb-0 mt-4"
-          ><p>
+        <ProseText class="sim-note text-caption text-medium-emphasis mb-0 mt-4">
+          <p>
             Estimación con las tasas de aportes personales del BPS (jubilatorio 15 %, FONASA según
             franja y situación familiar, FRL 0,10 %) y la BPC 2026 de
             {{ formatUYU(URUGUAY.bpc, 0) }}.
@@ -476,18 +476,18 @@
             deducciones extra de IRPF, y que la licencia es de este año.
           </p>
           <p>El cálculo cambia en estos casos:</p>
-          <BulletList
-            ><li>
+          <BulletList>
+            <li>
               <strong>Si sos jornalero:</strong> tu jornal es el vigente y no un treintavo del
               sueldo.
             </li>
             <li><strong>Si cobrás variable:</strong> tu jornal es el promedio del año anterior.</li>
-            <li><strong>Si hay convenio:</strong> puede fijar más.</li></BulletList
-          >
+            <li><strong>Si hay convenio:</strong> puede fijar más.</li>
+          </BulletList>
           <p>
             Informativo, no asesoramiento: ante una diferencia, vale tu recibo, el MTSS o la DGI.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </VCard>
     </section>
 

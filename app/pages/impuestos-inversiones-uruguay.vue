@@ -154,10 +154,10 @@
         <strong>Letras de Regulación Monetaria (LRM) del BCU</strong> y los
         <strong>Bonos Globales en UI</strong> están <strong>exentos de IRPF</strong>.
       </p>
-      <ProseText class="text-body-2 mb-3"
-        ><p>La exoneración es más amplia de lo que suele contarse: no cubre solo el interés.</p>
-        <BulletList
-          ><li>
+      <ProseText class="text-body-2 mb-3">
+        <p>La exoneración es más amplia de lo que suele contarse: no cubre solo el interés.</p>
+        <BulletList>
+          <li>
             <strong>Ganancia por vender:</strong> el art. 38 lit. A exonera «cualquier otro
             rendimiento de capital o incremento patrimonial derivado de la tenencia o transferencia»
             de esos títulos, así que
@@ -167,11 +167,9 @@
             <strong>Impuesto al Patrimonio:</strong> además,
             <strong>no son computables para el Impuesto al Patrimonio</strong> (Título 14, art. 23).
           </li>
-          <li>
-            <strong>No residentes:</strong> rige lo mismo (Título 8, art. 19 lit. A).
-          </li></BulletList
-        ></ProseText
-      >
+          <li><strong>No residentes:</strong> rige lo mismo (Título 8, art. 19 lit. A).</li>
+        </BulletList>
+      </ProseText>
       <p class="text-caption imp-law mb-0">
         {{ PUBLIC_DEBT_RULE.law }} · verificado el {{ verifiedOnLabel }}
       </p>
@@ -519,11 +517,11 @@
       </p>
       <!-- El «respecto de la misma renta» es literal y se paga caro al ignorarlo: el exceso de
            crédito de una renta no puede tapar el impuesto de otra. -->
-      <ProseText class="text-body-2 mb-4"
-        ><p>Ese tope es <strong>renta por renta</strong>, y ahí está la trampa.</p>
+      <ProseText class="text-body-2 mb-4">
+        <p>Ese tope es <strong>renta por renta</strong>, y ahí está la trampa.</p>
         <p>Si tenés un ETF estadounidense, la cuenta queda así:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             EE.UU.: te retiene <strong>30% sobre los dividendos</strong> (no hay tratado de doble
             imposición entre Uruguay y Estados Unidos, así que esa alícuota no se puede bajar).
           </li>
@@ -536,8 +534,8 @@
             <strong>18 puntos de exceso se pierden</strong>. No bajan el
             {{ pct(FOREIGN_GENERAL_PCT) }} de la ganancia por vender ni se arrastran al año
             siguiente.
-          </li></BulletList
-        >
+          </li>
+        </BulletList>
         <p>
           Por eso las dos rentas se liquidan por separado.<NuxtLink
             :to="localePath('/herramientas/costo-real-de-invertir-afuera')"
@@ -545,8 +543,8 @@
             La calculadora del costo real de invertir afuera</NuxtLink
           >
           hace esa cuenta línea por línea, con los giros y las comisiones incluidos.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">El calendario real</h3>
       <p class="text-body-2 mb-0">
@@ -643,13 +641,13 @@
           <strong>Más de 183 días en cada ejercicio fiscal</strong> → sin necesidad de inversión.
         </li>
       </BulletList>
-      <ProseText class="text-body-2 mb-3"
-        ><p>
+      <ProseText class="text-body-2 mb-3">
+        <p>
           Al vencer los 11 años, y por hasta 20 ejercicios más, se puede optar por pagar IRPF a una
           tasa reducida o un monto fijo por año:
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             IRPF al <strong>6%</strong> (la mitad de la tasa): por 5 ejercicios, si mantiene la
             condición de inversión o compra inmuebles por más de UI 6.250.000 ({{
               formatUYU(uiToPesos(6_250_000), 0)
@@ -660,10 +658,10 @@
               formatUYU(uiToPesos(1_875_000), 0)
             }}), que baja a UI 1.250.000 ({{ formatUYU(uiToPesos(1_250_000), 0) }}) si configura más
             de 183 días o invierte más de UI 45.000.000 en capacidad productiva.
-          </li></BulletList
-        >
-        <p>Para cónyuges, esos montos fijos son el 15%.</p></ProseText
-      >
+          </li>
+        </BulletList>
+        <p>Para cónyuges, esos montos fijos son el 15%.</p>
+      </ProseText>
       <p class="text-body-2 mb-3">
         Dentro del régimen de impatriados hay dos tasas reducidas: el art. 24-Bis sub-apartado i) →
         <strong>6%</strong>, y el art. 24 lit. b) (el viejo «7% para siempre») →

@@ -77,8 +77,8 @@
       <p class="text-body-2 font-weight-bold mb-1">
         La ley no nombra la factura de la luz ni el internet
       </p>
-      <ProseText class="text-body-2 mb-0"
-        ><p>
+      <ProseText class="text-body-2 mb-0">
+        <p>
           Dice «servicios», y de ahí sale la regla del desacuerdo: si no hay acuerdo, el empleador
           debe proporcionar los equipos, los insumos y los servicios necesarios para teletrabajar
           (Ley 19.978, art. 12).
@@ -92,8 +92,8 @@
           Una página que te diga «la empresa te paga UTE» está afirmando algo que la norma no
           escribió. Lo que sí podés hacer es pactarlo, porque la regla del desacuerdo rige sólo
           cuando no hay acuerdo.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
     </VAlert>
 
     <h2 class="cu-block-title mb-2">Tus derechos como teletrabajador</h2>

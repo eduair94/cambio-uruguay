@@ -129,12 +129,12 @@
     <!-- Qué significa para cambiar plata -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Y para cambiar plata, ¿qué cambia?</h2>
-      <ProseText class="section-intro text-medium-emphasis mb-5"
-        ><p>
+      <ProseText class="section-intro text-medium-emphasis mb-5">
+        <p>
           Esto es lo que esta página <strong>no</strong> te puede decir: si abre tu casa de cambio.
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Abrir o cerrar:</strong> ninguna norma obliga a las casas de cambio a cerrar en
             feriado ni a abrir, así que cada casa lo decide.
           </li>
@@ -149,9 +149,9 @@
               los feriados de 2027 y sus seis fines de semana largos</NuxtLink
             >, con Carnaval y Semana de Turismo, que esta página no fecha porque la ley no les pone
             fecha.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
       <RowList>
         <RowItem :to="localePath('/casas-de-cambio-abiertas-fin-de-semana')">
           Casas abiertas fin de semana

@@ -166,8 +166,8 @@
     <!-- Varios organismos -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Si cobrás de más de un organismo</h2>
-      <ProseText class="section-intro mb-5"
-        ><p>
+      <ProseText class="section-intro mb-5">
+        <p>
           Es el caso que casi no está explicado en ningún lado, y el que más sorpresas da en el
           ajuste final.
         </p>
@@ -180,8 +180,8 @@
           pasividades simultáneas de distintos organismos superan en conjunto el mínimo mensualizado
           de {{ IASS_MNI_BPC_MONTHLY }} BPC, se puede solicitar que el descuento se haga sobre la
           totalidad de los ingresos del BPS con esta escala.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <VTable density="comfortable" class="iass-table cu-mobile-cards">
         <thead>
           <tr>

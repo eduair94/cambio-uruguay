@@ -73,22 +73,22 @@
               </tbody>
             </VTable>
             <VAlert type="warning" variant="tonal" density="comfortable" class="mb-4">
-              <ProseText class="text-body-2 coop-alert"
-                ><p>
+              <ProseText class="text-body-2 coop-alert">
+                <p>
                   <strong>El Estado se contradice en las dos primeras filas.</strong> De tres
                   integrantes en adelante las dos fichas del ministerio coinciden, pero para uno y
                   dos integrantes abren en cifras distintas:
                 </p>
-                <BulletList
-                  ><li>
+                <BulletList>
+                  <li>
                     Ficha del «Programa Cooperativas»: abre en 60 UR para un integrante y 66 para
                     dos.
                   </li>
                   <li>
                     Ficha «Esquema de ingresos para el acceso a la vivienda»: es del mismo
                     ministerio y abre en 40 y 60.
-                  </li></BulletList
-                >
+                  </li>
+                </BulletList>
                 <p>
                   No promediamos ni elegimos la más alta: las publicamos las dos, porque un hogar de
                   una o dos personas que planifica con la cifra equivocada planifica mal.
@@ -96,8 +96,8 @@
                 <p>
                   La que manda en un llamado concreto es la de su resolución de apertura, y es lo
                   que conviene preguntarle al IAT.
-                </p></ProseText
-              >
+                </p>
+              </ProseText>
             </VAlert>
           </section>
 

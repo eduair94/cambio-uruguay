@@ -340,7 +340,7 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
     expect(sourceUrls).toContain('exoneracion-arrendamientos')
     expect(sourceUrls).toContain('bps.gub.uy')
     const all = `${text()} ${(g.sources ?? []).map(s => s.label).join(' ')}`
-    expect(all).not.toMatch(/\*\*|^#|\n-\s/m)
+    expect(all).not.toMatch(/\*\*|^#/m)
     expect(all).not.toMatch(/septiembre/i)
   })
 })

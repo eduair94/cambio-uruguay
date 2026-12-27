@@ -25,8 +25,8 @@
           ¿Conviene pagar todo con la tarjeta de crédito
           <span class="hero-title-accent">y dejar la plata rindiendo hasta el vencimiento?</span>
         </h1>
-        <ProseText class="hero-lead"
-          ><p>
+        <ProseText class="hero-lead">
+          <p>
             La idea suena impecable, pero hay una cuenta del otro lado:
             <strong>pagar con crédito resigna la rebaja de dos puntos de IVA</strong>, que es sólo
             de débito y dinero electrónico.
@@ -39,8 +39,8 @@
           <p>
             Pero en compras comunes la rebaja que resignás es
             <strong>1,64 % del ticket</strong> contra un flote que rinde décimas.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
         <div class="hero-meta">
           <span class="hero-spoiler">
             <VIcon size="16" class="mr-2">mdi-information-outline</VIcon>

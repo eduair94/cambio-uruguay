@@ -432,8 +432,8 @@
           <VIcon icon="mdi-close-circle-outline" color="error" class="mr-2" />
           "¿Y si el dólar se dispara?"
         </div>
-        <ProseText class="mb-0"
-          ><p>
+        <ProseText class="mb-0">
+          <p>
             Si la deuda es en pesos y el fondo es en pesos,
             <strong>tu exposición al dólar es cero</strong>: activo y pasivo están en la misma
             moneda.
@@ -446,8 +446,8 @@
             Puede salir bien: en los últimos 15 años el peso se devaluó en el 71% de las ventanas de
             24 meses. Pero en 2025 el peso se <strong>apreció 11,5%</strong>, y el que hizo esa
             apuesta perdió.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </div>
     </section>
 

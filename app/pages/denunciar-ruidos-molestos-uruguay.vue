@@ -12,14 +12,14 @@
             <h1 class="cu-page-title mb-3">
               {{ t('heading') }}
             </h1>
-            <ProseText class="text-body-1 noise-lead"
-              ><p>
+            <ProseText class="text-body-1 noise-lead">
+              <p>
                 Si el ruido está pasando ahora, en Montevideo la Intendencia recibe denuncias las 24
                 horas en el <strong class="text-no-wrap">{{ nightLine }}</strong
                 >, también por fiestas o reuniones en una vivienda.
               </p>
-              <BulletList
-                ><li>
+              <BulletList>
+                <li>
                   <strong>Si es una fiesta que no para:</strong> la ley obliga a la Policía a
                   hacerla cesar. Llamá al <strong>911</strong>. Esa obligación rige en todo el país.
                 </li>
@@ -28,13 +28,13 @@
                   <strong>1828 interno 83</strong> y Maldonado en el
                   <strong class="text-no-wrap">4222 3333</strong>, su línea de solicitudes, las 24
                   horas.
-                </li></BulletList
-              >
+                </li>
+              </BulletList>
               <p>
                 Abajo, qué hacer según quién hace el ruido, el límite en decibeles, las multas, qué
                 canales no tienen costo y una plantilla lista para completar y enviar.
-              </p></ProseText
-            >
+              </p>
+            </ProseText>
             <OwnVideoLink page="/denunciar-ruidos-molestos-uruguay" />
             <nav
               :aria-label="t('navigation')"
@@ -212,20 +212,20 @@
               </tbody>
             </VTable>
             <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4">
-              <ProseText class="mb-0 text-body-2"
-                ><p>
+              <ProseText class="mb-0 text-body-2">
+                <p>
                   El trámite de medición que publica la Intendencia de Montevideo está redactado
                   para <strong>locales comerciales e industriales</strong>. Para un vecino
                   particular no existe un trámite de medición equivalente publicado.
                 </p>
                 <p>Mientras el ruido está pasando, sí tenés dos vías:</p>
-                <BulletList
-                  ><li>
+                <BulletList>
+                  <li>
                     Central de Convivencia ({{ nightLine }}): recibe denuncias las 24 horas, también
                     por fiestas o reuniones en viviendas.
                   </li>
-                  <li><strong>911:</strong> si es una fiesta o un evento puntual.</li></BulletList
-                >
+                  <li><strong>911:</strong> si es una fiesta o un evento puntual.</li>
+                </BulletList>
                 <p>
                   Si el problema se repite, consultá en tu Centro Comunal Zonal cuál es la vía y
                   revisá el reglamento de copropiedad si vivís en un edificio.
@@ -233,8 +233,8 @@
                 <p>
                   La Defensoría de Vecinas y Vecinos ofrece mediación entre vecinos, voluntaria,
                   gratuita y confidencial.
-                </p></ProseText
-              >
+                </p>
+              </ProseText>
             </VAlert>
           </section>
 
@@ -339,14 +339,14 @@
               :items="fines"
               class="noise-table"
             />
-            <ProseText class="text-body-2 text-medium-emphasis mt-3 mb-0"
-              ><p>
+            <ProseText class="text-body-2 text-medium-emphasis mt-3 mb-0">
+              <p>
                 En Montevideo se aplica el Régimen Punitivo Departamental, art. 10, y en Maldonado,
                 la ordenanza de ruidos molestos, art. D.353.
               </p>
               <p>En Montevideo, además:</p>
-              <BulletList
-                ><li>
+              <BulletList>
+                <li>
                   <strong>Bailes, espectáculos o reuniones:</strong> Digesto, art. D.2014.1 para el
                   ruido que llega a las viviendas vecinas (arts. D.2011.1 a D.2011.3).
                 </li>
@@ -357,16 +357,16 @@
                 <li>
                   <strong>Estado de la normativa:</strong> el portal de normativa de la Intendencia
                   advierte que su base normativa «se encuentra en estado de revisión».
-                </li></BulletList
-              >
+                </li>
+              </BulletList>
               <p>
                 En Maldonado responden también el titular de la habilitación, el arrendatario y el
                 propietario, y la multa se carga al padrón del inmueble (art. D.323).
               </p>
               <p>
                 Las multas de los vehículos están en la tabla de arriba, según quién hace el ruido.
-              </p></ProseText
-            >
+              </p>
+            </ProseText>
           </section>
 
           <!-- 5. La plantilla -->

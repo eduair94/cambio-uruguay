@@ -142,8 +142,8 @@
                 {{ l.localidad }} {{ formatUYU(l.vigentes, 0) }}
               </span>
             </p>
-            <ProseText class="text-caption text-grey-lighten-1 mb-0"
-              ><p>
+            <ProseText class="text-caption text-grey-lighten-1 mb-0">
+              <p>
                 INE, Indicadores de Actividad Inmobiliaria, {{ rentPeriod }}: media recortada al 95%
                 sobre {{ rentCountry.contratosVigentes.toLocaleString('es-UY') }} contratos
                 vigentes, armada con {{ rentCountry.fuentes }}, que cubren
@@ -159,8 +159,8 @@
                 Los alquileres de la calculadora no son comparables con este promedio: son precios
                 pedidos en portales para una tipología concreta (monoambiente, 1 o 2 dormitorios),
                 no contratos firmados con garantía promediados sobre todo el parque de viviendas.
-              </p></ProseText
-            >
+              </p>
+            </ProseText>
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -476,8 +476,8 @@
             </div>
           </div>
         </div>
-        <ProseText class="text-caption text-grey-lighten-1 mb-0 mt-2"
-          ><p>
+        <ProseText class="text-caption text-grey-lighten-1 mb-0 mt-2">
+          <p>
             La mediana parte a los hogares al medio y describe mucho mejor "un hogar normal" que el
             promedio, que unos pocos ingresos altos empujan para arriba. País: hogar
             {{ formatUYU(ineIncome.medianaHogar.pais, 0) }}.
@@ -486,8 +486,8 @@
             En {{ povertyYear }} el INE midió estos porcentajes de personas bajo la línea de
             pobreza:
           </p>
-          <BulletList
-            ><li><strong>Montevideo:</strong> {{ pct(poverty.personas.montevideo) }}.</li>
+          <BulletList>
+            <li><strong>Montevideo:</strong> {{ pct(poverty.personas.montevideo) }}.</li>
             <li>
               <strong>Interior:</strong> {{ pct(poverty.personas.interior) }} ({{
                 pct(poverty.personas.interiorLocalidadesGrandes)
@@ -495,15 +495,15 @@
               en localidades de 5.000 habitantes o más y
               {{ pct(poverty.personas.interiorPequenasYRural) }} en las más chicas y el medio
               rural).
-            </li></BulletList
-          >
+            </li>
+          </BulletList>
           <p>La indigencia fue {{ pct(poverty.indigenciaPersonas.pais) }} en el total del país.</p>
           <p>
             Los departamentos con mayor incidencia en los hogares fueron
             {{ poverty.departamentosMasAltos.join(', ') }}, y los de menor,
             {{ poverty.departamentosMasBajos.join(', ') }}.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </div>
 
       <!-- Reality checks -->
@@ -582,8 +582,8 @@
         los dólares) para armar el presupuesto, y te muestra los equivalentes en USD.
       </p>
       <h2 class="cu-block-title">Vivir fuera de Montevideo</h2>
-      <ProseText
-        ><p>
+      <ProseText>
+        <p>
           El "interior" de la calculadora es una <strong>región</strong>, no tu departamento: es la
           misma apertura que usa el INE, porque las canastas oficiales y el ingreso de los hogares
           se publican para Montevideo e Interior y nada más fino.
@@ -596,10 +596,8 @@
             rentPeriod
           }}).
         </p>
-        <p>
-          Elegí "Interior" y vas a ver la tabla completa y la advertencia de Maldonado.
-        </p></ProseText
-      >
+        <p>Elegí "Interior" y vas a ver la tabla completa y la advertencia de Maldonado.</p>
+      </ProseText>
       <h2 class="cu-block-title">Canasta básica no es costo de vida</h2>
       <p>
         La CBA (alimentos) y la CBT (alimentos + resto) son los umbrales con los que el INE

@@ -31,14 +31,14 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           {{ computerDealSummaryText(payload.summary) }}
           <template v-if="readAt">Cálculo del {{ readAt }}.</template>
         </p>
-        <ProseText class="text-body-1 mb-3"
-          ><p>
+        <ProseText class="text-body-1 mb-3">
+          <p>
             Una oportunidad es un aviso que pide <strong>entre el 15 % y el 55 % menos</strong> que
             su referencia.
           </p>
           <p>La referencia depende de lo que se vende:</p>
-          <BulletList
-            ><li>
+          <BulletList>
+            <li>
               <strong>Una PC de escritorio:</strong> la suma de lo que salen hoy sus mismas piezas
               usadas.
             </li>
@@ -46,16 +46,14 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
               <strong>Una notebook, una all-in-one, una mini PC:</strong> lo que se pide por
               máquinas iguales.
             </li>
-            <li>
-              <strong>Una pieza usada:</strong> lo que se pide por la misma pieza usada.
-            </li></BulletList
-          >
+            <li><strong>Una pieza usada:</strong> lo que se pide por la misma pieza usada.</li>
+          </BulletList>
           <p>Ninguna oportunidad declara una falla y en ninguna dedujimos la moneda.</p>
           <p>
             De cada aviso de Facebook Marketplace leímos su propia ficha, que es donde el vendedor
             cuenta lo que no anda.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
         <p class="text-body-1 mb-3">
           Un precio bajo puede tener una explicación que el aviso no dice. Antes de pagar, pedí que
           te la prendan delante tuyo, probá el teclado, la pantalla y los puertos, mirá cuánto

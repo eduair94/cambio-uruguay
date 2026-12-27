@@ -48,8 +48,8 @@
       <VRow>
         <VCol cols="12" md="7">
           <VCard class="cu-panel pa-5" variant="flat">
-            <ProseText class="mb-3"
-              ><p>
+            <ProseText class="mb-3">
+              <p>
                 <strong>Lo que dice el Banco Central.</strong> El 29 de junio de 2026 la
                 Superintendencia de Servicios Financieros resolvió inscribir a
                 <strong>{{ EAPPP_REGISTRATION.company }}</strong> en el Registro de Empresas
@@ -62,8 +62,8 @@
               <p>
                 La resolución deja constancia de que la empresa constituyó el depósito mínimo del
                 artículo 248.1, no dice que sea la primera y no menciona ninguna marca comercial.
-              </p></ProseText
-            >
+              </p>
+            </ProseText>
             <p class="mb-3">
               <strong>Lo que dice la prensa.</strong> El 5 de agosto de 2026 El Observador informó
               que <strong>Prestapagos</strong>, fundada por Indro Montanelli, obtuvo el aval para

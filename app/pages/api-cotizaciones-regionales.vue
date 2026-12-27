@@ -5,15 +5,15 @@
       <ShareButtons corner />
       <p class="eyebrow">Actualización de la API pública · {{ RELEASE_LABEL }}</p>
       <h1 class="cu-page-title mb-3">API de cotizaciones de la región</h1>
-      <ProseText class="hero-lead text-body-1 mb-4"
-        ><p>
+      <ProseText class="hero-lead text-body-1 mb-4">
+        <p>
           Un equipo de estudiantes de la <strong>Universidad Tecnológica (UTEC)</strong> nos
           escribió contando que ampliaron el alcance de su proyecto académico a las cotizaciones de
           la región y preguntando si teníamos algo que cubriera divisas regionales.
         </p>
         <p>No teníamos: la API era uruguaya. Ahora sí, con tres consultas:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <code>GET /regional</code>: devuelve el dólar y los cruces de
             <strong>Argentina, Brasil, Paraguay, Chile, Bolivia y Uruguay</strong> con todos los
             mercados que publica cada país.
@@ -26,9 +26,9 @@
           <li>
             <code>GET /regional/changes</code>: devuelve <strong>cada movimiento de precio</strong>,
             por chico que sea.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
       <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
@@ -83,14 +83,14 @@
       <h2 id="pedido" class="cu-section-title section-heading mb-3">
         El pedido, y qué no vas a leer acá
       </h2>
-      <ProseText class="text-body-1 mb-4"
-        ><p>
+      <ProseText class="text-body-1 mb-4">
+        <p>
           El mensaje llegó por correo desde casillas institucionales de UTEC. Publicamos
           <strong>qué se pidió</strong> (cobertura de divisas regionales en una API pública) y
           <strong>qué hicimos</strong>.
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Datos personales:</strong> no publicamos nombres, direcciones de correo, la
             carrera, la cátedra ni ningún dato que permita identificar a quienes escribieron: ni
             acá, ni en el repositorio, ni en el historial de commits.
@@ -105,22 +105,22 @@
             <NuxtLink :to="localePath('/api-cotizacion-intradia')"
               >la página del endpoint intradía</NuxtLink
             >, que salió del mismo modo.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
 
       <VCard variant="tonal" color="primary" class="pa-4">
         <div class="d-flex align-center ga-2 mb-2">
           <VIcon>mdi-lightbulb-on-outline</VIcon>
           <span class="text-subtitle-1 font-weight-bold">Por qué el pedido tenía razón</span>
         </div>
-        <ProseText class="text-body-2 mb-0"
-          ><p>
+        <ProseText class="text-body-2 mb-0">
+          <p>
             Comparar el dólar entre países vecinos parece trivial y no lo es. Cada país publica
             cosas distintas:
           </p>
-          <BulletList
-            ><li>
+          <BulletList>
+            <li>
               <strong>Argentina:</strong> publica siete precios simultáneos para la misma moneda.
             </li>
             <li>
@@ -132,13 +132,13 @@
               recalcula cada media hora.
             </li>
             <li><strong>Chile:</strong> publica el promedio de la rueda anterior.</li>
-            <li><strong>Bolivia:</strong> tiene un oficial que casi nadie usa.</li></BulletList
-          >
+            <li><strong>Bolivia:</strong> tiene un oficial que casi nadie usa.</li>
+          </BulletList>
           <p>
             Una API que devuelva "el dólar" de cada país sin decir cuál de todos ellos es, entrega
             un número que no se puede comparar con nada. Esta devuelve todos, etiquetados.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </VCard>
     </section>
 

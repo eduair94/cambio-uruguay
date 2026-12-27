@@ -265,23 +265,23 @@
       </p>
 
       <h2 class="cu-block-title">Qué días se cuentan: domingos, feriados y sábados</h2>
-      <ProseText
-        ><p>
+      <ProseText>
+        <p>
           Dentro de la licencia <strong>no se cuentan los feriados ni los domingos</strong>, y los
           sábados sí.
         </p>
         <p>Las dos páginas del MTSS no lo dicen igual:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Sus preguntas frecuentes:</strong> dentro de los veinte días «no se incluyen los
             feriados, ni los domingos, pero sí los días sábados».
           </li>
           <li>
             Su página «Régimen de licencia»: sólo nombra los feriados, igual que el artículo 1 de la
             Ley 12.590, y habla de domingos excluidos únicamente para los trabajadores rurales.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
       <p>
         La diferencia la salva el decreto que las dos citan. El Decreto 497/978 declara que los
         sábados se computan «por no ser feriados», y recuerda que la reglamentación de la ley
@@ -291,8 +291,8 @@
       </p>
 
       <h2 class="cu-block-title">Cómo se calcula el salario vacacional</h2>
-      <ProseText
-        ><p>
+      <ProseText>
+        <p>
           Es el <strong>100 % del jornal líquido de vacaciones</strong> por cada día de licencia
           (Ley 16.101, art. 4).
         </p>
@@ -300,21 +300,21 @@
           El jornal se toma siempre a los valores de cuando gozás la licencia (Ley 13.556, art. 3) y
           sale así:
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Si sos mensual:</strong> es la treintava parte del sueldo (Ley 12.590, art. 10).
           </li>
           <li><strong>Si sos jornalero:</strong> es el jornal vigente (Ley 12.590, art. 10).</li>
           <li>
             <strong>El líquido:</strong> es ese jornal menos los aportes a la seguridad social
             (Decreto 615/989, art. 3).
-          </li></BulletList
-        >
+          </li>
+        </BulletList>
         <p>
           La suma no lleva aportes al BPS, pero sí paga IRPF, aparte del sueldo y a la tasa marginal
           más alta que ya pagás (DGI).
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <p>
         El detalle de cada regla, con las fechas de pago y qué entra en la base, está en
         <NuxtLink :to="localePath('/salario-vacacional-uruguay')"
@@ -329,14 +329,14 @@
       </p>
 
       <h2 class="cu-block-title">Lo que esta cuenta no hace</h2>
-      <ProseText
-        ><p>
+      <ProseText>
+        <p>
           Es el mínimo legal de la actividad privada. Un laudo o un convenio colectivo pueden darte
           más, nunca menos.
         </p>
         <p>Hay casos con reglas o cuentas propias:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Construcción:</strong> liquida la licencia por su propio régimen:
             <NuxtLink :to="localePath('/licencia-de-la-construccion-uruguay')"
               >licencia de la construcción</NuxtLink
@@ -353,9 +353,9 @@
             <NuxtLink :to="localePath('/renunciar-al-trabajo-uruguay')"
               >renunciar al trabajo</NuxtLink
             >.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
     </template>
   </ToolShell>
 </template>

@@ -6,8 +6,8 @@
       <h1 class="cu-page-title mb-4">
         Feriados 2027 en Uruguay: calendario con las 15 fechas y los 6 fines de semana largos
       </h1>
-      <ProseText class="lead mb-6"
-        ><p>
+      <ProseText class="lead mb-6">
+        <p>
           En 2027 hay <strong>{{ resumen.dias }} días de feriado</strong> y dejan
           <strong>{{ resumen.finesDeSemanaLargos }} fines de semana largos</strong>, dos de ellos de
           cuatro días: <strong>Carnaval</strong> (lunes 8 y martes 9 de febrero) y
@@ -22,8 +22,8 @@
           En el otro platillo,
           <strong>{{ resumen.enFinDeSemana }} feriados caen sábado o domingo</strong> y no se corren
           a ningún lado.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
 
       <KeyNote icon="mdi-scale-balance" label="De dónde sale este calendario">
         No de una publicación oficial del año: el Estado no publica un calendario anual de feriados,

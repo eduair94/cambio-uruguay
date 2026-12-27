@@ -200,14 +200,14 @@
             </tbody>
           </VTable>
         </VCard>
-        <ProseText class="small mt-4"
-          ><p>
+        <ProseText class="small mt-4">
+          <p>
             Esto no prueba causa. Los lanzamientos vienen en racimo —abril, mayo y junio de 2025
             traen uno cada uno—, así que la ventana de tres meses de un lanzamiento casi siempre
             contiene otro: lo que se mide es el racimo, no el producto de esa fila.
           </p>
-          <BulletList
-            ><li>
+          <BulletList>
+            <li>
               <strong>Los gráficos por trimestre:</strong> no llevan marca, porque un trimestre tapa
               dos o tres lanzamientos y un punto ahí no distinguiría nada.
             </li>
@@ -224,9 +224,9 @@
               <strong>La comparación:</strong> además juega en contra suyo a propósito. Muchos meses
               «sin lanzamiento» tienen uno a dos o tres meses de distancia y comparten media ventana
               con él, y eso acerca las dos proporciones.{{ robustnessNote }}
-            </li></BulletList
-          ></ProseText
-        >
+            </li>
+          </BulletList>
+        </ProseText>
       </section>
 
       <section class="block" aria-labelledby="quien">
@@ -406,8 +406,8 @@
             conserva lo publicado aunque después se borre; los votos y lo que se borró después se
             leen con la API oficial de Reddit.
           </p>
-          <ProseText
-            ><p>
+          <ProseText>
+            <p>
               <strong>Qué se clasificó.</strong> Todos los posts y todos los comentarios que hablan
               de trabajo, sueldos, estudio, IA, despidos o el exterior ({{
                 fmtInt(snap.corpus.classifiedComments)
@@ -417,20 +417,20 @@
               Un modelo de lenguaje ({{ snap.model }}) leyó cada uno con una rúbrica escrita en
               rioplatense:
             </p>
-            <BulletList
-              ><li>Si habla del mercado o de la carrera.</li>
+            <BulletList>
+              <li>Si habla del mercado o de la carrera.</li>
               <li>Qué postura tiene, de −2 a +2.</li>
               <li>De qué temas habla.</li>
               <li>Qué piensa de la IA.</li>
-              <li>Si el autor cuenta algo que le pasó.</li></BulletList
-            >
+              <li>Si el autor cuenta algo que le pasó.</li>
+            </BulletList>
             <p>
               Una pregunta angustiada cuenta como pesimista; una oferta de trabajo sin opinión, como
               neutral.
-            </p></ProseText
-          >
-          <ProseText
-            ><p>
+            </p>
+          </ProseText>
+          <ProseText>
+            <p>
               <strong>Cómo se controló.</strong> Una muestra al azar se leyó a mano sin ver la
               etiqueta del modelo y después se comparó (tabla).
             </p>
@@ -442,8 +442,8 @@
             <p>
               Y hay un control que no pasa por ningún modelo: las frases de alarma literales
               (gráfico).
-            </p></ProseText
-          >
+            </p>
+          </ProseText>
           <p>
             <strong>Límites.</strong> Reddit no es el mercado: escribe más quien está buscando,
             quien está enojado y quien tiene tiempo. El sub cambió de composición (en 2022 había
@@ -1659,7 +1659,7 @@ useHead(() => ({
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 24px;
 }
-.method-text p {
+.method-text > p {
   margin: 0 0 14px;
   line-height: 1.6;
 }

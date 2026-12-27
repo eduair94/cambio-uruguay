@@ -16,13 +16,13 @@
             <h1 class="cu-page-title mb-3">
               Licencia, salario vacacional y aguinaldo de la construcción
             </h1>
-            <ProseText class="text-body-1 constr-lead"
-              ><p>
+            <ProseText class="text-body-1 constr-lead">
+              <p>
                 Si trabajás en obra, estas tres partidas
                 <strong>no te las paga la empresa: te las paga el BPS</strong>.
               </p>
-              <BulletList
-                ><li>
+              <BulletList>
+                <li>
                   <strong>De dónde sale el dinero:</strong> sale igual del bolsillo del empleador,
                   pero viaja dentro del Aporte Unificado de la Construcción.
                 </li>
@@ -39,9 +39,9 @@
                   <strong>Calendario:</strong> como las paga el BPS, tienen uno propio, con
                   <strong>tres pagos al año</strong> y un tope de
                   {{ DECEMBER_LICENCIA_CAP_DAYS }} días de licencia en diciembre.
-                </li></BulletList
-              ></ProseText
-            >
+                </li>
+              </BulletList>
+            </ProseText>
             <VAlert
               class="mt-4"
               color="primary"

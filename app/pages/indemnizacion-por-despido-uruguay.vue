@@ -230,8 +230,8 @@
     <section class="cu-gap-below">
       <VCard variant="flat" class="cu-surface pa-5 pa-md-6">
         <h2 class="cu-block-title mb-2">Los contratos a los que nada de esto se aplica</h2>
-        <ProseText class="text-body-2 mb-0"
-          ><p>
+        <ProseText class="text-body-2 mb-0">
+          <p>
             Toda la cuenta de arriba gradúa la indemnización de quien tiene derecho a cobrarla, y
             hay contratos que no lo tienen.
           </p>
@@ -239,11 +239,11 @@
             La propia página de despido del régimen común del MTSS abre su lista de excluidos con
             estos trabajadores, en este orden:
           </p>
-          <BulletList
-            ><li>«los trabajadores zafrales»</li>
+          <BulletList>
+            <li>«los trabajadores zafrales»</li>
             <li>los contratados para tareas transitorias</li>
-            <li>los contratados a término</li></BulletList
-          >
+            <li>los contratados a término</li>
+          </BulletList>
           <p>El contrato termina en la fecha prevista y eso no es un despido.</p>
           <p>
             Lo que sí se liquida en esos casos (aguinaldo, licencia generada y no gozada y su
@@ -251,8 +251,8 @@
             <NuxtLink :to="localePath('/trabajo-zafral-uruguay')">
               trabajo zafral o de temporada</NuxtLink
             >.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
         <p class="text-body-2 mt-3 mb-0">
           Y al revés, hay un despido que cuesta más que todo lo de arriba: el de una trabajadora
           embarazada o recién vuelta de la licencia, que paga seis meses de sueldo además de la

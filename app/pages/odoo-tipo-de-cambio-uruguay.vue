@@ -13,8 +13,8 @@
       <h1 class="odoo-title cu-page-title">
         El tipo de cambio de Uruguay en Odoo, actualizado solo
       </h1>
-      <ProseText class="odoo-lead"
-        ><p>
+      <ProseText class="odoo-lead">
+        <p>
           Un módulo gratuito para Odoo que todos los días guarda el tipo de cambio oficial del Banco
           Central del Uruguay, el de la contabilidad, también en Odoo Community.
         </p>
@@ -25,8 +25,8 @@
         <p>
           Sale de la API pública de cambio-uruguay.com: sin clave, sin costo y con el código a la
           vista. Probado el {{ ODOO_TESTED_ON }} en Odoo {{ testedVersions }}.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <div class="odoo-actions cu-actions">
         <VBtn color="primary" prepend-icon="mdi-download" :href="ODOO_ZIP_PATH" download>
           Descargar el módulo
@@ -152,8 +152,8 @@
           </tr>
         </tbody>
       </VTable>
-      <ProseText class="odoo-prose"
-        ><p>
+      <ProseText class="odoo-prose">
+        <p>
           <strong>Si ya tenés Enterprise</strong>, para la contabilidad usá su proveedor del BCU: ya
           está ahí. <strong>Si tenés Odoo Community</strong>, que de fábrica no trae actualización
           automática, este módulo te da la misma cotización oficial gratis.
@@ -171,8 +171,8 @@
             rel="noopener"
             >Polpo ERP</a
           >.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <VAlert type="warning" variant="tonal" density="comfortable">
         No los actives a la vez en la misma compañía: los dos escriben la tasa del día en la misma
         tabla de Odoo y el último en correr pisa al otro.
@@ -234,8 +234,8 @@
       <h2 id="odoo-online-h" class="odoo-h2 cu-section-title">
         Opción 2: Odoo Online, con un script externo
       </h2>
-      <ProseText class="odoo-prose"
-        ><p>
+      <ProseText class="odoo-prose">
+        <p>
           Odoo Online no deja instalar módulos propios, pero sí escribir los tipos de cambio por su
           API externa (XML-RPC). Este script hace lo mismo que el módulo desde afuera, sólo con la
           biblioteca estándar de Python.
@@ -245,10 +245,8 @@
           API) y corré el script una vez por día con el programador de tareas de tu computadora, un
           cron o GitHub Actions.
         </p>
-        <p>
-          El acceso a la API externa de Odoo Online depende del plan que tengas contratado.
-        </p></ProseText
-      >
+        <p>El acceso a la API externa de Odoo Online depende del plan que tengas contratado.</p>
+      </ProseText>
       <pre
         class="odoo-code odoo-code--short"
       ><code>ODOO_URL=https://tuempresa.odoo.com ODOO_DB=tuempresa \

@@ -130,8 +130,8 @@
               <VIcon color="warning">mdi-spray</VIcon>
               <span class="card-head-title">Cuidado con la perfumería</span>
             </div>
-            <ProseText class="text-body-2 mb-0"
-              ><p>
+            <ProseText class="text-body-2 mb-0">
+              <p>
                 Es la trampa menos intuitiva: el <strong>perfume y el maquillaje</strong> están
                 gravados por <strong>IMESI</strong> y quedan <strong>fuera</strong> del régimen de
                 obsequios y franquicia.
@@ -143,14 +143,14 @@
                 Ojo, no toda la cosmética: estos productos <strong>no</strong> pagan IMESI (Decreto
                 96/990, art. 27), así que no sacan al envío del régimen:
               </p>
-              <BulletList
-                ><li>El jabón de tocador.</li>
+              <BulletList>
+                <li>El jabón de tocador.</li>
                 <li>El dentífrico.</li>
                 <li>El desodorante y el champú.</li>
                 <li>El agua colonia.</li>
-                <li>El protector solar registrado ante el MSP.</li></BulletList
-              ></ProseText
-            >
+                <li>El protector solar registrado ante el MSP.</li>
+              </BulletList>
+            </ProseText>
           </VCard>
         </VCol>
         <VCol cols="12" md="6">

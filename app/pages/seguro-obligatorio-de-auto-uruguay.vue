@@ -224,8 +224,8 @@
 
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Lo que esta página no publica</h2>
-      <ProseText class="text-body-2 soa-block mb-0"
-        ><p>
+      <ProseText class="text-body-2 soa-block mb-0">
+        <p>
           Cuánto sale un SOA. No hay una cifra oficial que citar, y una cuenta propia no sería un
           precio: sería una estimación nuestra con apariencia de dato.
         </p>
@@ -238,8 +238,8 @@
           <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
             la comparación entre auto, moto y ómnibus</NuxtLink
           >.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
     </section>
 
     <section class="cu-gap-below">

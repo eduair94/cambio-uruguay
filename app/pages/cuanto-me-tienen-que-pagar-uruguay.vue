@@ -62,8 +62,8 @@
     <!-- Groups -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Los grupos de industria y comercio</h2>
-      <ProseText class="text-medium-emphasis mb-4" style="max-width: 72ch"
-        ><p>
+      <ProseText class="text-medium-emphasis mb-4" style="max-width: 72ch">
+        <p>
           Los 20 que publica el MTSS bajo «Industria, Comercio y actividades en general». No son
           todos los Consejos de Salarios del país: hay otros ámbitos (rural, doméstico, sector
           público) con su propia negociación.
@@ -74,8 +74,8 @@
         </p>
         <p>
           Hoteles, transporte, salud, enseñanza y servicios profesionales están del 11 en adelante.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <VCard variant="flat" class="cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>

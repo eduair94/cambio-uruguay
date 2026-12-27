@@ -180,8 +180,8 @@
           >Canelones</NuxtLink
         >.
       </p>
-      <ProseText class="note-text mb-0"
-        ><p>
+      <ProseText class="note-text mb-0">
+        <p>
           Si sos propietario y alquilás, el impuesto es un <strong>gasto deducible</strong> al
           liquidar el IRPF por el arrendamiento, junto con la Contribución Inmobiliaria y la
           comisión de la administradora.
@@ -200,8 +200,8 @@
           <NuxtLink :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
             >cómo prescriben las deudas con el Estado</NuxtLink
           >.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />

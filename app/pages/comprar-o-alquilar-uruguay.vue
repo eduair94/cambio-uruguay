@@ -288,13 +288,13 @@
     <!-- Method -->
     <section>
       <h2 class="cu-block-title mb-3">Cómo está hecha la cuenta</h2>
-      <ProseText class="text-body-2 text-medium-emphasis mb-0" style="max-width: 76ch"
-        ><p>
+      <ProseText class="text-body-2 text-medium-emphasis mb-0" style="max-width: 76ch">
+        <p>
           La cuota se calcula por sistema francés sobre el monto financiado. Ninguna cifra la pone
           el sitio: todas las ponés vos.
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Costo de comprar:</strong> se le suman contribución, gastos comunes,
             mantenimiento y el costo de oportunidad del anticipo al rendimiento que vos indiques.
           </li>
@@ -311,10 +311,10 @@
             >
               ITP del 2 % </NuxtLink
             >que paga el comprador, calculado sobre el valor catastral y no sobre el precio.
-          </li></BulletList
-        >
-        <p>Modelo revisado el {{ verifiedAt }}.</p></ProseText
-      >
+          </li>
+        </BulletList>
+        <p>Modelo revisado el {{ verifiedAt }}.</p>
+      </ProseText>
     </section>
   </VContainer>
 </template>

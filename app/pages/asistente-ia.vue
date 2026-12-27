@@ -11,20 +11,20 @@
 
     <div class="text-overline text-medium-emphasis mb-2">Asistente con IA · gratis</div>
     <h1 class="cu-page-title mb-3">Un asistente que conoce todo el sitio y busca por vos</h1>
-    <ProseText class="text-body-1 mb-4" style="max-width: 68ch"
-      ><p>Preguntale como se lo preguntarías a alguien:</p>
-      <BulletList
-        ><li>Cuánto podés traer por courier.</li>
+    <ProseText class="text-body-1 mb-4" style="max-width: 68ch">
+      <p>Preguntale como se lo preguntarías a alguien:</p>
+      <BulletList>
+        <li>Cuánto podés traer por courier.</li>
         <li>Cómo se calcula el aguinaldo.</li>
         <li>Dónde conviene cambiar dólares hoy.</li>
-        <li>O que te busque un alquiler, un auto o el precio de algo.</li></BulletList
-      >
+        <li>O que te busque un alquiler, un auto o el precio de algo.</li>
+      </BulletList>
       <p>
         Responde con lo que publica cambio-uruguay.com —guías, herramientas, cotizaciones y los
         avisos que relevamos cada día— y te deja el link a cada página.
       </p>
-      <p>Tocás «Empezar», entrás con tu cuenta de Google, Microsoft o Apple, y listo.</p></ProseText
-    >
+      <p>Tocás «Empezar», entrás con tu cuenta de Google, Microsoft o Apple, y listo.</p>
+    </ProseText>
 
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6 on-dark">
       <p class="text-body-2 mb-0">

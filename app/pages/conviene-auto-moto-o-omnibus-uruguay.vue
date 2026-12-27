@@ -91,8 +91,8 @@
     <!-- ── La regla, en prosa ─────────────────────────────────────────────── -->
     <section class="tp-section" aria-labelledby="regla-title">
       <h2 id="regla-title" class="cu-section-title">Qué se está comparando</h2>
-      <ProseText class="tp-p"
-        ><p>
+      <ProseText class="tp-p">
+        <p>
           El costo de un vehículo no es una cuota mensual. Es plata que ponés adelante, plata que
           pagás todos los meses, y valor que recuperás cuando lo vendés.
         </p>
@@ -104,16 +104,16 @@
         <p>
           Es lo único que permite compararlo contra el ómnibus, que no tiene ni inversión ni
           reventa.
-        </p></ProseText
-      >
-      <ProseText class="tp-p"
-        ><p>
+        </p>
+      </ProseText>
+      <ProseText class="tp-p">
+        <p>
           El ómnibus es la referencia porque es el único modo que ya tenés disponible sin poner un
           peso.
         </p>
         <p>Lo que publicamos de cada modo depende de cómo queda frente al ómnibus:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Si cruza por debajo de su curva:</strong> hay
             <strong>punto de equilibrio</strong> y se publica en meses.
           </li>
@@ -125,9 +125,9 @@
           <li>
             Si es más caro <em>y</em> más lento: lo decimos sin vueltas y no calculamos ninguna de
             las dos.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
     </section>
 
     <!-- ── La calculadora ─────────────────────────────────────────────────── -->
@@ -629,8 +629,8 @@
     <!-- ── Los supuestos, visibles y editables ────────────────────────────── -->
     <section class="tp-section" aria-labelledby="supuestos-title">
       <h2 id="supuestos-title" class="cu-section-title">Los supuestos (podés cambiarlos)</h2>
-      <ProseText class="section-intro"
-        ><p>
+      <ProseText class="section-intro">
+        <p>
           Todo lo que no publica ningún catálogo del sitio está acá, con su valor, su fecha y el
           enlace a quien lo publica.
         </p>
@@ -639,8 +639,8 @@
           Lo que el sitio declara como «no existe» no se puede completar desde acá: no hay tabla
           nacional de patente para una moto de menos de 500 cc, así que la moto va sin patente en la
           cuenta y el importe se consulta por matrícula.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
 
       <VExpansionPanels variant="accordion" multiple>
         <VExpansionPanel v-for="grupo in assumptionGroups" :key="grupo.id">

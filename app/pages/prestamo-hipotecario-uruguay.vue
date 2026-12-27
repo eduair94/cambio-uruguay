@@ -170,8 +170,8 @@
 
     <!-- Lo que no está acá -->
     <h2 class="cu-block-title section-heading mb-2">Lo que esta página no publica</h2>
-    <ProseText class="body text-body-1 mb-6" style="max-width: 68ch"
-      ><p>
+    <ProseText class="body text-body-1 mb-6" style="max-width: 68ch">
+      <p>
         <strong>Ninguna tasa de interés.</strong> Cada prestamista fija la suya y la mueve, y una
         tasa copiada acá envejece sin avisar: la que decide tu cuota es la del contrato que te
         ofrecen.
@@ -184,8 +184,8 @@
       <p>
         Lo que sí podés comparar antes de entrar a un mostrador es la unidad, el plazo y qué
         porcentaje del ingreso se lleva la cuota, que es lo que está acá con su fuente.
-      </p></ProseText
-    >
+      </p>
+    </ProseText>
 
     <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
     <CreatorVideos

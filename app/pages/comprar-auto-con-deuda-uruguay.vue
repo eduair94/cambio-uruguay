@@ -12,8 +12,8 @@
         AUTO USADO
       </VChip>
       <h1 class="cu-page-title mb-4">Comprar un auto con deuda de patente o multas en Uruguay</h1>
-      <ProseText class="cu-lead cu-ink-soft mb-4"
-        ><p>
+      <ProseText class="cu-lead cu-ink-soft mb-4">
+        <p>
           El auto barato de Marketplace suele ser barato por una razón que no está en la foto. La
           deuda no pasa a ser tuya como obligación personal, pero hace algo peor: mientras exista,
           el vehículo no se puede transferir.
@@ -25,8 +25,8 @@
         <p>
           Acá está qué se bloquea, cuándo deja de ser un problema de plata, y cómo averiguar la
           deuda real antes de señar.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <p class="text-caption text-medium-emphasis mt-3">
         Artículos y montos verificados contra su fuente el {{ verifiedAt }}.
       </p>

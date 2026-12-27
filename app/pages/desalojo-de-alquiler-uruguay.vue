@@ -6,13 +6,13 @@
       <h1 class="cu-page-title mb-4">
         Desalojo de un alquiler en Uruguay: los plazos, artículo por artículo
       </h1>
-      <ProseText class="cu-lead mt-0 mb-6"
-        ><p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>
           En Uruguay hay <strong>dos regímenes de desalojo con plazos distintos</strong>, y cuál te
           rige no lo decide la deuda: lo decide tu contrato.
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Régimen sin garantía de la LUC:</strong> el juez decreta el desalojo con
             <strong>{{ lucVacate }}</strong> y el Alguacil ejecuta el lanzamiento dentro de
             <strong>{{ lucEviction }}</strong> de notificada la providencia.
@@ -21,9 +21,9 @@
             <strong>Régimen común:</strong> el plazo para desocupar es de
             <strong>{{ commonVacate }}</strong> y el lanzamiento no puede hacerse efectivo hasta
             pasados <strong>{{ commonEviction }}</strong> desde el siguiente a la notificación.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
 
       <KeyNote
         icon="mdi-lock-alert-outline"
@@ -91,8 +91,8 @@
     <!-- Lo que no se puede contestar en días -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Por qué acá no dice cuánto tarda</h2>
-      <ProseText class="section-intro text-medium-emphasis mb-5"
-        ><p>
+      <ProseText class="section-intro text-medium-emphasis mb-5">
+        <p>
           La ley le pone plazo a cada paso, no al tiempo que el juzgado se toma entre uno y otro.
         </p>
         <p>
@@ -102,8 +102,8 @@
         <p>
           Sumar las filas de las tablas de arriba daría un número que ningún expediente cumple, así
           que los plazos van de a uno, con su artículo, y la suma no se publica.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
     </section>
 
     <!-- La trampa del alcance -->
@@ -111,33 +111,33 @@
       <h2 class="cu-section-title mb-2">
         La mitad del Decreto-Ley 14.219 que no rige en un apartamento moderno
       </h2>
-      <ProseText class="section-intro text-medium-emphasis mb-5"
-        ><p>
+      <ProseText class="section-intro text-medium-emphasis mb-5">
+        <p>
           El artículo 102 excluye de la ley a los contratos sobre fincas construidas después del
           {{ cutoffText }} «con excepción de las contenidas en el Capítulo VII y Sección I del
           Capítulo VIII». O sea que de esa ley:
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Sobreviven:</strong> los plazos de las tablas de arriba. El Capítulo VII son las
             garantías y la Sección I del Capítulo VIII (artículos 43 a 62) es el procedimiento.
           </li>
           <li>
             <strong>No sobreviven:</strong> las prórrogas y los plazos del Capítulo VI, que son
             justamente los que más se citan.
-          </li></BulletList
-        >
+          </li>
+        </BulletList>
         <p>El mismo artículo agrega otra cosa que se pasa por alto:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Beneficios para inquilinos:</strong> sólo los puede invocar quien tenga la
             calidad de buen pagador.
           </li>
           <li>
             <strong>Procedimiento del Capítulo VIII:</strong> se aplica igual a los malos pagadores.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
 
       <VTable class="term-table cu-mobile-cards" density="comfortable">
         <thead>

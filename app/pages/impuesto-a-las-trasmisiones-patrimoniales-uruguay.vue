@@ -236,13 +236,13 @@
               >.
             </p>
             <VAlert type="success" variant="tonal" density="comfortable" class="mb-0">
-              <ProseText class="text-body-2 itp-alert"
-                ><p>
+              <ProseText class="text-body-2 itp-alert">
+                <p>
                   <strong>Vender para comprar otra sí tiene exoneración, pero del IRPF.</strong>
                   Hacen falta las cinco condiciones:
                 </p>
-                <BulletList
-                  ><li>
+                <BulletList>
+                  <li>
                     <strong>Vivienda vendida:</strong> que no pase de
                     {{ formatUi(IRPF_HOME_EXEMPTION.soldMaxUi) }} UI.
                   </li>
@@ -258,15 +258,13 @@
                     <strong>Vivienda nueva:</strong> que no pase de
                     {{ formatUi(IRPF_HOME_EXEMPTION.boughtMaxUi) }} UI.
                   </li>
-                  <li>
-                    <strong>Destino:</strong> que las dos sean casa habitación permanente.
-                  </li></BulletList
-                >
+                  <li><strong>Destino:</strong> que las dos sean casa habitación permanente.</li>
+                </BulletList>
                 <p>
                   Y aun cumpliendo todo, <strong>el escribano retiene igual</strong>: la devolución
                   se le pide después a la DGI.
-                </p></ProseText
-              >
+                </p>
+              </ProseText>
             </VAlert>
           </section>
 

@@ -41,8 +41,8 @@
           <p class="alert-title text-subtitle-2 font-weight-bold mb-0">
             Acá no vas a encontrar comisiones ni el tipo de cambio del giro
           </p>
-          <ProseText class="alert-body text-body-2 mb-0"
-            ><p>
+          <ProseText class="alert-body text-body-2 mb-0">
+            <p>
               Los fija la red según el corredor, el monto y el momento, y cambian sin aviso: no hay
               ninguna fuente propia que permita publicarlos sin inventarlos.
             </p>
@@ -56,8 +56,8 @@
               <NuxtLink :to="localePath('/mejor-casa-de-cambio')"
                 >la comparación de pizarras</NuxtLink
               >.
-            </p></ProseText
-          >
+            </p>
+          </ProseText>
         </VAlert>
 
         <section v-for="group in groups" :key="group.verdict" class="mb-6">

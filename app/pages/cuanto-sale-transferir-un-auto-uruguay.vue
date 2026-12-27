@@ -4,8 +4,8 @@
       <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">VEHÍCULOS</VChip>
       <h1 class="cu-page-title mb-4">¿Cuánto sale transferir un auto en Uruguay?</h1>
-      <ProseText class="cu-lead mt-0 mb-6"
-        ><p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>
           La transferencia se hace en la intendencia donde está empadronado el auto, y las listas de
           requisitos que publican las intendencias no coinciden.
         </p>
@@ -20,8 +20,8 @@
           Las <strong>{{ modalCount }}</strong> fichas oficiales actualizadas en
           {{ CAR_TRANSFER_DIV_YEAR }} lo publican redondeado, {{ pesos(CAR_TRANSFER_MODAL_FEE) }};
           las que dicen otro número son fichas viejas. Fuentes leídas el {{ verificado }}.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
 
       <KeyNote icon="mdi-car-key" label="La respuesta corta">
         <strong>{{ pesos(CAR_TRANSFER_DIV_2026) }}</strong> en cualquier departamento, y eso es

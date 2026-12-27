@@ -12178,7 +12178,7 @@ export const redditGuides: readonly Guide[] = [
         a:
           'No: a ese nivel el ingreso está por debajo del mínimo no imponible de 7 BPC, así que no genera IRPF. Sí se aporta a la seguridad social y al FONASA.\n' +
           'Ojo con un detalle: a dónde va el aporte jubilatorio personal, de tasa 15%, depende de cuándo entraste a trabajar.\n' +
-          '- Si entraste antes de diciembre de 2023 y seguís en el BPS: te rige la Ley 16.713 y a este nivel de sueldo, muy por debajo del tope A, el aporte va entero al BPS, salvo que tengas hecha la opción del artículo 8, que manda la mitad a la AFAP.\n' +
+          '- Si tu primer ingreso al mercado de trabajo fue antes de diciembre de 2023 y seguís en el BPS: te rige la Ley 16.713 y a este nivel de sueldo, muy por debajo del tope A, el aporte va entero al BPS, salvo que tengas hecha la opción del artículo 8, que manda la mitad a la AFAP.\n' +
           '- Si te alcanza el Sistema Previsional Común de la Ley 20.130 (art. 22): el reparto es de 10 puntos a solidaridad intergeneracional y 5 a tu cuenta individual.\n' +
           'Ese sistema alcanza sólo a quienes entraron al mercado de trabajo por primera vez desde su vigencia, más a quienes, viniendo de antes, ingresen después por primera vez a una actividad de otra caja.',
       },

@@ -424,8 +424,8 @@
           class="mb-5"
         >
           <p class="mb-1 font-weight-medium">Por qué no hay un total por supermercado</p>
-          <ProseText class="text-body-2 mb-0"
-            ><p>
+          <ProseText class="text-body-2 mb-0">
+            <p>
               Se publica cuánto cobra cada local por <strong>los artículos que sí declara</strong>,
               contra la mediana del país de <strong>esos mismos</strong> artículos, porque ningún
               local del país declara los {{ basket.basketItems }} artículos.
@@ -438,8 +438,8 @@
               Medido, la correlación entre cobertura y total crudo es <strong>0,842</strong>, y de
               los diez "más baratos" por total sólo uno sigue estando entre los diez más baratos
               cuando se compara bien.
-            </p></ProseText
-          >
+            </p>
+          </ProseText>
         </VAlert>
 
         <h3 id="locales-canasta" class="text-subtitle-1 font-weight-bold mb-2">

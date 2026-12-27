@@ -189,8 +189,8 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
             </div>
             <div>
               <h3>La franquicia sí puede estar disponible</h3>
-              <ProseText
-                ><p>
+              <ProseText>
+                <p>
                   Hasta <strong>3 envíos</strong> y <strong>US$ 800 acumulados</strong> por año
                   civil. Exonera aranceles, no siempre impuestos: compras de Mercosur, China y otros
                   orígenes pagan IVA; las de EE.UU. pueden quedar sin IVA hasta US$ 200.
@@ -203,8 +203,8 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
                 <p>
                   Ni el MEF ni la Aduana mencionan ese piso al explicar la franquicia: lo citan sólo
                   para el 60%.
-                </p></ProseText
-              >
+                </p>
+              </ProseText>
             </div>
           </article>
 

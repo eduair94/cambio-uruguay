@@ -6,8 +6,8 @@
       <h1 class="cu-page-title mb-4">
         Cheques en Uruguay: plazos para cobrarlos y qué pasa si rebotan
       </h1>
-      <ProseText class="cu-lead mt-0 mb-6"
-        ><p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>
           El cheque uruguayo lo rige un decreto-ley de 1975 que sigue vigente, y casi todo lo que se
           cree sobre él está ahí escrito al revés. Lo primero:
           <strong>ponerle fecha futura a un cheque común no lo frena</strong>.
@@ -19,8 +19,8 @@
         <p>
           Para pagar más adelante la ley tiene otro documento distinto: el
           <strong>cheque de pago diferido</strong>.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
 
       <KeyNote icon="mdi-file-document-alert-outline" label="El dato que casi nadie sabe">
         Recibir un cheque «en garantía» de un préstamo o de un alquiler

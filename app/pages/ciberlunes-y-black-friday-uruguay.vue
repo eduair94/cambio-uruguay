@@ -190,8 +190,8 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           al menos 10 % más alto que el máximo que registramos para esa misma oferta.
         </li>
       </BulletList>
-      <ProseText class="text-body-2 mb-3"
-        ><p>
+      <ProseText class="text-body-2 mb-3">
+        <p>
           Una oferta recién entra a esta comparación cuando lleva al menos 21 días en nuestro
           historial y tiene al menos 10 días con precio dentro de esos 60.
         </p>
@@ -209,8 +209,8 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
         <p>
           Una tienda fuera de esa lista puede tener una baja real o un precio tachado por encima de
           su historial y esta página no lo va a mostrar, simplemente porque no lo medimos.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <p v-if="current" class="text-body-2 text-medium-emphasis mb-0">
         {{ isToday ? 'Hoy' : `El ${snapshotDayLabel}` }} revisamos
         {{ current.analyzed.toLocaleString('es-UY') }}
@@ -322,8 +322,8 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
         <h2 id="tachados-title" class="cu-block-title mb-1">
           Precios tachados por tienda: cuántos quedan por encima de lo que registramos
         </h2>
-        <ProseText class="text-body-2 text-medium-emphasis mb-3"
-          ><p>
+        <ProseText class="text-body-2 text-medium-emphasis mb-3">
+          <p>
             Para cada tienda con al menos 5 ofertas que pudimos clasificar con precio tachado
             {{ isToday ? 'hoy' : `el ${snapshotDayLabel}` }}, contamos cuántas muestran un precio de
             lista al menos 10 % por encima del máximo que registramos en los 60 días anteriores (con
@@ -337,8 +337,8 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
             Es un conteo y una proporción contra nuestro propio historial, no una acusación: puede
             haber una explicación que no medimos, y esto no prueba que un precio anterior no haya
             existido.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
         <p v-if="!sellerRows.length" class="empty-note">
           {{ isToday ? 'Hoy' : `El ${snapshotDayLabel}` }} ninguna tienda llegó a las 5 ofertas con
           precio tachado.

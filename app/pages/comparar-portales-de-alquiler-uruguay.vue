@@ -13,14 +13,14 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
       title="Dónde buscar alquiler en Uruguay: los portales, comparados"
     >
       <template #share><ShareButtons corner /></template>
-      <ProseText
-        ><p>
+      <ProseText>
+        <p>
           En Uruguay los alquileres se publican en varios portales a la vez, y no en todos los
           mismos. Los mostramos en una sola lista con un solo juego de filtros.
         </p>
         <p>Para armarla leemos:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Los cinco portales grandes:</strong> Mercado Libre, InfoCasas, Inmuebles El
             País, Casasweb y Facebook Marketplace.
           </li>
@@ -28,13 +28,13 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
           <li>
             <strong>Videos:</strong> los que las inmobiliarias publican en TikTok, Instagram y
             Facebook.
-          </li></BulletList
-        >
+          </li>
+        </BulletList>
         <p>
           Esta página compara qué hace cada portal, con las cifras de nuestro propio catálogo y sin
           esconder en qué te conviene ir directo al portal.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
     </RentalsFamilyHeader>
 
     <!-- El bloque en vivo. Es el argumento entero de la página, así que va antes de la tabla. -->
@@ -197,10 +197,10 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
         </h2>
       </VCardItem>
       <VCardText class="text-body-2" style="max-width: 75ch">
-        <ProseText
-          ><p>La cobertura es parcial y conviene decirlo con nombre y apellido.</p>
-          <BulletList
-            ><li>
+        <ProseText>
+          <p>La cobertura es parcial y conviene decirlo con nombre y apellido.</p>
+          <BulletList>
+            <li>
               <strong>Gallito:</strong> no aparece con ese nombre porque su catálogo de inmuebles es
               hoy el de Inmuebles El País, que sí leemos.
             </li>
@@ -213,14 +213,14 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
               <strong>Portales que sí leemos:</strong> tampoco garantizamos el catálogo completo,
               porque hay categorías que se recorren por tandas y fuentes que pueden dejar de
               responder durante una corrida.
-            </li></BulletList
-          >
+            </li>
+          </BulletList>
           <p>
             Sobre las webs propias, el 9 de octubre de 2026 medimos seis: Remax, ACSA, Braglia,
             Kosak, Lars y Campiglia. Entre el 76 % y el 97 % de sus alquileres ya estaba en los
             portales que leemos, publicados por ellas mismas.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
         <p class="mb-0">
           Los límites medidos de cada fuente se publican junto a la búsqueda, en
           <NuxtLink :to="{ path: localePath('/alquileres-uruguay'), hash: '#rental-coverage' }"

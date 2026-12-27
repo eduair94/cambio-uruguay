@@ -134,14 +134,14 @@
 
     <template #content>
       <h2 class="cu-block-title mt-0">Cuánto paga el BPS cuando te certifican</h2>
-      <ProseText
-        ><p>
+      <ProseText>
+        <p>
           El subsidio por enfermedad es el <strong>{{ ratePct }}</strong> de lo que cobrás, y no
           sale de tu último sueldo.
         </p>
         <p>El BPS lo calcula así:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Base:</strong> «el equivalente al {{ ratePct }} de todos sus ingresos que
             constituyan materia gravada», sin el aguinaldo.
           </li>
@@ -158,17 +158,17 @@
             <strong>Tope para los patrones rurales:</strong> el {{ ratePct }} del ficto patronal ({{
               formatUYU(ruralCap)
             }}).
-          </li></BulletList
-        ></ProseText
-      >
-      <ProseText
-        ><p>
+          </li>
+        </BulletList>
+      </ProseText>
+      <ProseText>
+        <p>
           Ese tope no se calcula, se copia. El que se paga es el que publica el BPS, con su vigencia
           al lado.
         </p>
         <p>Lo fijaron y lo cambiaron estas normas:</p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             Decreto-Ley 14.407: el artículo 27 prohíbe pagar «un subsidio mensual superior al triple
             del monto del salario mínimo nacional».
           </li>
@@ -176,8 +176,8 @@
           <li>
             Ley 19.003: lo indexa por la unidad reajustable desde el 1/1/2012 y por la BPC desde el
             1/1/2021, cuando convirtió a BPC «los topes vigentes al 31 de diciembre de 2020».
-          </li></BulletList
-        >
+          </li>
+        </BulletList>
         <p>
           Con esa indexación el tope dejó de ser {{ scaleMaxBpc }} BPC: los
           {{ formatUYU(cap, 0) }} de hoy son {{ capBpc }} BPC, así que multiplicar da otro número.
@@ -187,11 +187,11 @@
           <NuxtLink :to="localePath('/guias/me-certifique-subsidio-por-enfermedad-uruguay')"
             >la guía del subsidio por enfermedad</NuxtLink
           >.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <h2 class="cu-block-title">Desde qué día se paga</h2>
-      <ProseText
-        ><p>
+      <ProseText>
+        <p>
           Desde el cuarto. Los <strong>{{ waitingDays }} primeros días</strong> quedan afuera de la
           prestación.
         </p>
@@ -204,8 +204,8 @@
           Conviene ser exacto con lo que la norma no dice: ni el decreto-ley ni su reglamento ponen
           esos días a cargo del empleador. Si en tu empresa te los pagan, sale del convenio de tu
           rama, no de esta ley.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <p>
         La excepción es una sola y es la <strong>internación</strong>: «En los casos que el
         beneficiario haya sido hospitalizado no habrá período de pérdida del subsidio, a partir de
@@ -222,8 +222,8 @@
         3,33&nbsp;% restante hasta llegar al {{ ratePct }}.
       </p>
       <h2 class="cu-block-title">Cuánto puede durar</h2>
-      <ProseText
-        ><p>
+      <ProseText>
+        <p>
           Hasta un año, «que podrá ser extendido hasta en un año más por votación unánime y fundada
           de los integrantes del Directorio» (art. 14). El máximo a cobrar son
           <strong>{{ maxYears + extensionYears }} años</strong>.
@@ -235,8 +235,8 @@
         <p>
           Y el trámite no lo hacés vos: tu prestador de salud carga la certificación y eso genera la
           solicitud. Tu parte es avisarle a la empresa.
-        </p></ProseText
-      >
+        </p>
+      </ProseText>
       <p>
         Si lo que te pasó fue un despido y no una enfermedad, la cuenta es otra:
         <NuxtLink :to="localePath('/seguro-de-paro-uruguay')">el seguro de paro</NuxtLink> baja mes

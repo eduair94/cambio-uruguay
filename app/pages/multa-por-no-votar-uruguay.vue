@@ -6,14 +6,14 @@
       <h1 class="cu-page-title mb-4">
         Multa por no votar en Uruguay: cuánto es y qué trámites te traba
       </h1>
-      <ProseText class="lead mb-6"
-        ><p>
+      <ProseText class="lead mb-6">
+        <p>
           El artículo 8 de la <strong>Ley 16.017</strong> la fija en <strong>1&nbsp;UR</strong> la
           primera elección en la que no votás y <strong>3&nbsp;UR</strong> por cada una de las
           siguientes.
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             Si sos funcionario público o profesional con título de la Universidad de la República:
             el artículo 12 la <strong>duplica</strong>.
           </li>
@@ -28,9 +28,9 @@
           <li>
             <strong>Pago:</strong> no hay plazo para pagarla, y se paga
             <strong>una por cada elección</strong> en la que no se votó.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
 
       <KeyNote icon="mdi-alert-outline" label="Lo que la multa no arregla">
         De los ocho actos que la ley traba mientras la credencial cívica no tenga el sello,
@@ -212,14 +212,14 @@
     <!-- Cómo se paga -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cómo se paga, y cómo se pide la devolución</h2>
-      <ProseText class="section-intro text-medium-emphasis mb-4"
-        ><p>
+      <ProseText class="section-intro text-medium-emphasis mb-4">
+        <p>
           El artículo 8 manda pagar en las <strong>Juntas Electorales</strong> del departamento
           donde se debía votar, que estampan en la credencial el sello de constancia; si no llevás
           la credencial, la Junta emite una constancia del pago.
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>En línea:</strong> hoy la Corte Electoral además publica un
             <strong>formulario en línea</strong> para pagar y otro para pedir la
             <strong>devolución</strong> de una multa que no correspondía.
@@ -233,9 +233,9 @@
             <NuxtLink :to="localePath('/guias/credencial-civica-uruguay')" class="cu-link">
               cuánto sale y cómo se renueva la credencial cívica</NuxtLink
             >.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
       <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :href="VOTING_FINE_SOURCES['corte-multas']!.url"

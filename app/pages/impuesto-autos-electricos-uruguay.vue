@@ -248,8 +248,8 @@
     <section class="mb-8">
       <h2 class="cu-block-title mb-3">Valor en aduana vs. precio de vidriera</h2>
       <VCard variant="flat" class="practica pa-5">
-        <ProseText class="text-body-2 mb-3"
-          ><p>
+        <ProseText class="text-body-2 mb-3">
+          <p>
             El decreto habla siempre de "valor en aduana en ocasión de la importación", nunca de
             precio de venta.
           </p>
@@ -263,10 +263,10 @@
             Pero el propio Vallcorba aclaró el límite de esa equivalencia:
             <strong>"no hay una regla única"</strong> para convertir el valor de aduana en el precio
             que le llega al consumidor.
-          </p></ProseText
-        >
-        <ProseText class="text-body-2 mb-0"
-          ><p>
+          </p>
+        </ProseText>
+        <ProseText class="text-body-2 mb-0">
+          <p>
             Por eso algunos medios titularon con "US$ 30.000 de precio de venta al público": no es
             una invención de la prensa, es la traducción que dio el propio subsecretario.
           </p>
@@ -277,8 +277,8 @@
           <p>
             Por eso esta página no publica una tabla "modelo → precio final": cualquiera que la
             publique está estimando, no citando una fuente oficial.
-          </p></ProseText
-        >
+          </p>
+        </ProseText>
       </VCard>
     </section>
 

@@ -6,13 +6,13 @@
       <h1 class="cu-page-title mb-4">
         Renuncié en Uruguay: qué me tienen que pagar y en qué plazo
       </h1>
-      <ProseText class="cu-lead mt-0 mb-6"
-        ><p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>
           Renunciar no es irse con las manos vacías. Lo único que se pierde es la indemnización por
           despido, porque el despido lo decide el empleador.
         </p>
-        <BulletList
-          ><li>
+        <BulletList>
+          <li>
             <strong>Qué debe abonar la empresa:</strong> cuando el vínculo termina por decisión del
             trabajador, el MTSS dice que son
             <strong>la licencia no gozada, el salario vacacional y el aguinaldo generado</strong>.
@@ -25,9 +25,9 @@
           <li>
             <strong>Si no pagan:</strong> el artículo 29 de la Ley 18.572 suma un
             <strong>recargo automático del 10 %</strong>.
-          </li></BulletList
-        ></ProseText
-      >
+          </li>
+        </BulletList>
+      </ProseText>
 
       <KeyNote icon="mdi-cash-clock" label="El dato que casi nadie usa">
         El recargo del 10 % corre <em>automáticamente</em>. El artículo 29 de la Ley 18.572 dispone

@@ -481,7 +481,7 @@ describe('la página existe y usa la data', () => {
   it('no longer carries the two stale claims about the BPS tables', () => {
     expect(page).not.toMatch(/no publica para este régimen una columna separada sin hijos/)
     expect(page).not.toMatch(/«con cónyuge» es el hogar\s+con cónyuge o concubino con FONASA/)
-    expect(page).toMatch(/no tiene cobertura FONASA por su propia\s+actividad o pasividad/)
+    expect(page).toMatch(/no tiene cobertura\s+FONASA por su propia\s+actividad o pasividad/)
   })
 
   it('keeps the meta description inside the SERP budget with the new promise up front', () => {
