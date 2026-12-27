@@ -65,7 +65,9 @@ Claude (haiku, por el plan del dueño, `classes/claude_gateway.ts`) elige servic
 siempre con la frase que los dice. **Ninguna respuesta se publica por sí sola**: `accept.ts` busca la frase en la
 página y la juzga por lo que la página dice alrededor. Rechaza la que no está textual, la que se niega o se
 pregunta, el monto sin su moneda o fuera de la banda, el que es de otro servicio (un precio es del nombre que tiene al
-lado, sin otro monto en el medio), la cuota de un total, el precio tachado y lo que ya venció el día en que se publica.
+lado, sin otro monto en el medio), la cuota, la entrega o el ahorro, el precio tachado, un control o una reparación, el
+pack de varios servicios, lo que pagan los socios, lo que "suele costar" según un artículo, el neto sin IVA y lo que ya
+venció el día en que se publica. Dos montos pegados sin nada entre medio no se publican: la página no dice cuál es cuál.
 Ante la duda, no publica. En la primera prueba leyó 45 sitios: lo que inventó o resumió quedó afuera, y también algún
 precio bueno de una tarjeta mal armada.
 
@@ -80,6 +82,10 @@ precio bueno de una tarjeta mal armada.
 Sólo `precio` y `desde` entran en una comparación. «No lo dice» nunca se publica como «no lo hace». Si Claude no
 contesta, el directorio sale igual y esos sitios quedan para el día siguiente; dos silencios seguidos cortan. La lectura
 cruda se guarda, así que cambiar una regla de `accept.ts` no vuelve a pagar nada.
+
+**Vencimientos.** Una promoción vale hasta la fecha escrita más cerca (su renglón, el de abajo o el título de arriba); la
+que no dice ninguna, 30 días desde la última vez que el sitio la mostró. Un sitio que deja de contestar se reintenta, y a
+los 120 días de su última lectura (`READING_DAYS`) deja de publicarse todo lo que decía.
 
 ## Google
 
@@ -98,4 +104,4 @@ archive. Es el mismo criterio de residenciales, armadores y desarmaderos: fuente
 | Tiempo del barrido | 46 s | 46 s |
 | Publicados | 876 | 1.162 |
 
-De 45 sitios de dentistas leídos, 12 publican algún precio que se puede comprobar.
+De 45 sitios de dentistas (40 distintos), 12 negocios publican algún precio que se puede comprobar.

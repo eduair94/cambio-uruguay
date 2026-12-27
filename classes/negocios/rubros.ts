@@ -53,7 +53,7 @@ export const RUBROS: readonly Rubro[] = [
       service("ninos", "Odontopediatría", /\bninos\b|infantil|pediatr/, [500, 12_000]),
       service("placa", "Placa para bruxismo", /bruxismo|\bplacas? (?:de |para )?(?:descanso|miorrelajante|oclusal|relajacion|mordida)/, [1_500, 25_000], /bruxismo/),
       service("panoramica", "Radiografía panorámica", /panoramic|ortopantomo/, [300, 6_000], null),
-      service("plan", "Plan o cuota mensual", /\bplan(?:es)?\b(?! de (?:tratamiento|pago|trabajo))|\bmensual|\bafiliad|\bsocios?\b|\bcuota (?:mensual|social)/, [150, 8_000], null),
+      service("plan", "Plan o cuota mensual", /\bplan(?:es)?\b(?! de (?:tratamiento|pago|trabajo|\d))|\bmensual|\bafiliad|\bsocios?\b|\bcuota (?:mensual|social|habitual)/, [150, 8_000], null),
     ],
   },
   {

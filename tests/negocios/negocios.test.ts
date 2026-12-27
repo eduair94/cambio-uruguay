@@ -379,6 +379,22 @@ describe("lo que encontró la revisión del 27/12/2026", () => {
     expect(read("Blanqueamiento\nAhorrá pagando al contado hasta\n$ 1.500", { service: "blanqueamiento", amount: 1500 })).toBeNull();
     expect(read("Implante\n$ 48.000\nHasta 12 cuotas sin recargo", { service: "implante", amount: 48000 })).toBe("implante 48000 UYU precio");
   });
+  it("lee la tarjeta que reparte el nombre, la aclaración y la forma de pago en renglones", () => {
+    const card = "Limpieza / detartraje\npor maxilar\nEfectivo / transferencia\n$U 1.500\nDébito / crédito\n$U 1.650";
+    expect(read(card, { service: "limpieza", amount: 1500 })).toBe("limpieza 1500 UYU parte");
+    expect(read("Tratamiento de conducto\ntotal del plan de 3 sesiones\nEfectivo / transferencia\n$U 6.600", { service: "conducto", amount: 6600 })).toBe("conducto 6600 UYU precio");
+    const last = `${card}\nImportes en pesos. El alcance se confirma en la consulta.`;
+    expect(read(last, { service: "limpieza", amount: 1500 })).toBe("limpieza 1500 UYU parte");
+    expect(read(last, { service: "consulta", amount: 1650 })).toBeNull();
+    for (const service of ["implante", "corona"]) expect(read("Implante\ncon corona\n$ 45.000", { service, amount: 45000 }), service).toBeNull();
+  });
+  it("la ortodoncia se cobra por tramos, y la cuota de bienvenida no es la del plan", () => {
+    expect(read("Ortodoncia con brackets cerámicos $ 12.000", { service: "brackets", amount: 12000 })).toBe("brackets 12000 UYU parte");
+    expect(read("Ortodoncia: tratamiento completo $ 60.000", { service: "brackets", amount: 60000 })).toBe("brackets 60000 UYU precio");
+    const plan = "Plan individual\nPara una persona\nCuota habitual $975 / mes\nPlan familiar\nAntes\n$943/ mes\nDurante los primeros 3 meses";
+    expect(read(plan, { service: "plan", amount: 975 })).toBe("plan 975 UYU mensual");
+    expect(read(plan, { service: "plan", amount: 943 })).toBeNull();
+  });
   it("una promoción vence por la fecha de al lado, y sin fecha al mes de vista", () => {
     const promo = { service: "blanqueamiento", amount: 4400 };
     for (const text of ["Blanqueamiento $ 4.400\nPromoción válida hasta el 30 de noviembre", "Blanqueamiento\n$ 4.400\nVálido hasta el 30/11/2026", "PROMO NOVIEMBRE\nBlanqueamiento $ 4.400"]) {

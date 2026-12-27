@@ -90,10 +90,13 @@ function pageOf(raw: { url: string; text: string }, rubro: Rubro): Page {
   // ¿«$ 1.700» arriba de «Limpieza» o abajo? Lo dicen el primer monto suelto de la página y el último.
   const texts = lines.map(line => plain.slice(line.start, line.end));
   const alone = texts.flatMap((text, index) => (moneyIn(text).length && !/[a-z]/.test(text.replace(MONEY, "").replace(/\b(?:desde|iva|inc\w*|por|mes|c u)\b/g, "")) ? [index] : []));
-  const names = (index: number): boolean => index >= 0 && index < texts.length && rubro.services.some(service => service.proof.test(texts[index]));
-  const above = alone.length > 0 && names(alone[0] - 1);
-  const below = alone.length > 0 && names(alone[alone.length - 1] + 1);
-  return { url: raw.url, written, plain, lines, money, amountFirst: below && (!above || HEADING.test(texts[alone[0] - 1])) };
+  const names = (index: number): boolean => rubro.services.some(service => service.proof.test(texts[index] ?? ""));
+  // El nombre de arriba puede estar detrás de «por maxilar» y «Efectivo / transferencia».
+  let title = (alone[0] ?? 0) - 1;
+  while (title > 0 && !names(title) && DESCRIPTION.test(texts[title])) title--;
+  const after = (alone[alone.length - 1] ?? texts.length) + 1;
+  const below = names(after) && texts[after].length <= 40;
+  return { url: raw.url, written, plain, lines, money, amountFirst: below && (!names(title) || HEADING.test(texts[title])) };
 }
 
 /** Dónde está escrita esa frase: todas las veces. */
@@ -199,7 +202,7 @@ function titleOver(page: Page, index: number, like: (text: string) => boolean): 
 }
 const titleIsOver = (page: Page, index: number, day: string, readYear: number): boolean => isOver(titleOver(page, index, text => /\b20[12]\d\b/.test(text)) ?? "", day, readYear);
 /** «PROMO NOVIEMBRE» arriba de la tarjeta. */
-const PROMO_TITLE = /\bpromo|\boferta|\bcyber|\bblack friday/;
+const PROMO_TITLE = /^\W*(?:[a-z]+ )?(?:promo|oferta|cyber|black friday)/;
 function underPromo(page: Page, index: number): boolean {
   for (let line = index - 1; line >= Math.max(0, index - PROMO_REACH); line--) if (textOf(page, line).length <= 80 && !hasMoney(textOf(page, line)) && PROMO_TITLE.test(textOf(page, line))) return true;
   return false;
@@ -229,13 +232,21 @@ const MEMBERS = /(?<!\bno )\b(?:soci[oa]s?|afiliad\w*|beneficiari\w*|convenios?|
 /** Lo que vale en general, dicho por un artículo. */
 const MARKET = /\bpromedio\b|\ben el mercado\b|\b(?:costos?|precios?|valor|cuestan?|salen?|vale)\b.*\ben (?:uruguay|argentina)\b|\ben (?:uruguay|argentina)\b.*\b(?:costos?|precios?|cuestan?|vale)\b|\boscil\w+|\bsuelen? (?:costar|valer|salir|rondar|estar)\b|\brond\w+|\bpued\w+ (?:costar|valer|variar|salir)/;
 const TAX_APART = /^\W*(?:[a-z]+ )?(?:\+|\bmas\b|\bsin\b|\bno inclu\w+(?: el)?) ?iva\b/;
+/** «$ 488 / mes durante los primeros 3 meses»: después cuesta otra cosa. */
+const INTRODUCTORY = /\b(?:primer|primeros?|primeras?) (?:\d+ |dos |tres |seis )?(?:mes(?:es)?|cuotas?)\b/;
+const WAS = /^\W*(?:antes|precio (?:anterior|de lista))\W*$/;
+/** Lo que se cobra por tramos: un monto suelto es la instalación, salvo que diga que es todo. */
+const STAGED: ReadonlySet<string> = new Set(["brackets"]);
+const WHOLE = /\bcomplet[ao]s?\b|\btotal\b|\btodo el tratamiento\b/;
 const PACK = /\bpacks?\b|\bcombos?\b|\bpaquetes?\b|\bplan(?:es)?\b(?! de)/;
 const NOT_THE_PRICE_AFTER = /^\W*(?:de )?(?:descuento|off\b|menos|ahorro|bonific)/;
 const OLD_PRICE = /\b(?:antes|precio (?:anterior|de lista|normal|regular)|de lista|era)\W*(?:de )?\W*$/;
 const NEAR = 160;
 const LINES_BETWEEN = 4;
 /** Entre el nombre y el monto de una tarjeta va su descripción. Un renglón corto es el nombre de otra cosa. */
-const DESCRIPTION = /^.{25,}$|^\W*(?:desde|precio|valor|total|tratamiento completo|efectivo|transferencia|contado)\b/;
+const DESCRIPTION = /^.{25,}$|^\W*(?:desde|precio|valor|total|tratamiento completo|completo|efectivo|transferencia|contado|debito|credito|por|cada|de|hasta|para|ambos|opcion)\b/;
+/** «Implante / con corona / $ 45.000»: el renglón del medio completa el nombre, no lo cambia. */
+const JOINS_NAME = /^\W*(?:con|sin|sobre|mas|y|e|incluye)\b/;
 
 /** El servicio que da nombre a un renglón: el primero. null si junta dos («limpieza + blanqueamiento»). */
 function subjectOf(text: string, rubro: Rubro): { service: RubroService; from: number; to: number } | null | undefined {
@@ -312,6 +323,7 @@ function namedBy(page: Page, money: Money, rubro: Rubro): Named | null {
     const other = lines[page.amountFirst ? line + step : line - step];
     if (!other || (page.amountFirst ? page.money[index + 1]?.start < other.end : other.start < floor)) return null;
     const found = pick(other.start, other.end);
+    if (found && JOINS_NAME.test(textOf(page, page.amountFirst ? line + step : line - step))) return null;
     if (found) return isInPack(page, line - step, found.service, rubro) ? null : found;
     if (found === null) return null;
     if (!DESCRIPTION.test(plain.slice(other.start, other.end))) return null;
@@ -327,13 +339,13 @@ function isInPack(page: Page, index: number, service: RubroService, rubro: Rubro
   const above = textOf(page, index - 1);
   if (/^\W*\+\W*$/.test(above) || /^\W*\+/.test(textOf(page, index))) return true;
   if (!hasMoney(above) && LIST_ITEM.test(above) && !isTitle(above) && rubro.services.some(other => other.band && other !== service && other.proof.test(above)) && !service.proof.test(above)) return true;
-  for (let line = index; line >= Math.max(0, index - PROMO_REACH) && !hasMoney(textOf(page, line)); line--) if (PACK.test(textOf(page, line))) return true;
+  for (let line = index; line >= Math.max(0, index - PROMO_REACH) && !hasMoney(textOf(page, line)); line--) if (textOf(page, line).length <= 60 && PACK.test(textOf(page, line))) return true;
   return false;
 }
 /** ¿Es lo que paga cualquiera por ese tratamiento entero? */
 function isItsPrice(page: Page, money: Money, named: Named): boolean {
   const line = lineAt(page, money.start);
-  if (TAX_APART.test(named.after)) return false;
+  if (TAX_APART.test(named.after) || INTRODUCTORY.test(named.after) || WAS.test(textOf(page, line - 1))) return false;
   if (isPlan(named.service)) return true;
   const { lead, rest, between, after } = named;
   const next = page.money[page.money.indexOf(money) + 1];
@@ -367,7 +379,7 @@ function kindOf(raw: PriceKind, spot: Spot, money: Money, named: Named): PriceKi
   }
   if (monthly || isPlan(named.service)) return "mensual";
   if (raw === "promo" || PROMO.test(plainOf(spot.quote)) || PROMO.test(near) || isDated(named.after) || underPromo(page, lineAt(page, named.at))) return "promo";
-  if (raw === "parte" || raw === "mensual" || PART.test(near) || ONLY_PART.test(named.lead)) return "parte";
+  if (raw === "parte" || raw === "mensual" || PART.test(near) || ONLY_PART.test(named.lead) || (STAGED.has(named.service.key) && !WHOLE.test(near))) return "parte";
   return raw === "desde" || /\bdesde\b/.test(`${named.before} ${named.between}`) || RANGE.test(page.plain.slice(money.end, money.end + 8)) ? "desde" : "precio";
 }
 
