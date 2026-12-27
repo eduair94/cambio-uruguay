@@ -81,6 +81,7 @@ el teléfono.
       v-if="payload"
       v-model:open="filtersOpen"
       mobile
+      writes-url
       :total="resultCount"
       noun="resultado"
       noun-plural="resultados"

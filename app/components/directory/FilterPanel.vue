@@ -75,6 +75,12 @@ const props = withDefaults(
      * no muestra «Aplicar». El cajón del celular lo conserva siempre: tapa los resultados.
      */
     live?: boolean
+    /**
+     * La página escribe la dirección con cada elección, con el cajón todavía abierto. Ahí Atrás no
+     * puede tener su propia entrada en el historial: la elección caería sobre ella (el cajón se
+     * cerraba con la primera, o la dirección volvía a quedar sin filtros al cerrarlo).
+     */
+    writesUrl?: boolean
   }>(),
   {
     open: false,
@@ -86,6 +92,7 @@ const props = withDefaults(
     clearLabel: 'Limpiar',
     applyText: '',
     live: false,
+    writesUrl: false,
   }
 )
 const emit = defineEmits<{
@@ -119,14 +126,14 @@ const { drawerProps } = useFilterDrawer(() => props.mobile && props.open)
 // llegó desde Google y los tenía abiertos, Atrás lo sacaba del sitio (27/12/2026).
 useOverlayHistory(() => Boolean(props.open), {
   close: () => emit('update:open', false),
-  enabled: () => props.mobile,
+  enabled: () => props.mobile && !props.writesUrl,
 })
 const dialogProps = computed(() =>
   props.mobile
     ? {
         ...drawerProps.value,
         modelValue: props.open,
-        closeOnBack: false,
+        ...(props.writesUrl ? {} : { closeOnBack: false }),
         class: [drawerProps.value.class, 'car-filters-drawer'],
         id: 'car-mobile-filters-dialog',
         'data-testid': 'car-mobile-filters-dialog',

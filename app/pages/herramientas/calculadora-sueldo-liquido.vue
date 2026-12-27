@@ -620,6 +620,7 @@ useFormDraft('sueldo-liquido', {
   conyugeACargo,
   cuotaHipotecariaAnual,
   otrasDeduccionesAnuales,
+  bpc,
   recibido,
 })
 

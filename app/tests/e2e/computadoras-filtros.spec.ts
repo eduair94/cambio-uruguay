@@ -334,6 +334,14 @@ test('on a phone the panel takes several options without widening the screen', a
   const dialog = page.getByTestId('car-mobile-filters-dialog')
   await expect(dialog).toBeVisible()
 
+  // Back closes the filters and stays here, even on the first page of the visit.
+  const before = page.url()
+  await page.goBack()
+  await expect(dialog).toBeHidden()
+  expect(page.url()).toBe(before)
+  await page.getByTestId('car-filters-trigger').click()
+  await expect(dialog).toBeVisible()
+
   await openSelect(page, 'filtro-tipo')
   await pickOption(page, /Notebook \(5\)/)
   await pickOption(page, /PC de escritorio \(1\)/)

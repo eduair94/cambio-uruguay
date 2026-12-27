@@ -189,12 +189,6 @@ test('the filters open full screen on a phone and as the end-side drawer on a ta
   await dialog.getByTestId('car-filters-close').click()
   await expect(dialog).toBeHidden()
 
-  // Back closes them and stays on the page, even when it is the first one of the visit.
-  await open()
-  await page.goBack()
-  await expect(dialog).toBeHidden()
-  await expect(page).toHaveURL(/\/casas-de-cambio$/)
-
   // Opened at tablet width from the start, the same drawer.
   await open()
   await expect(dialog).not.toHaveClass(/\bv-dialog--fullscreen\b/)
