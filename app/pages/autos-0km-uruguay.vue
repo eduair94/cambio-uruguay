@@ -94,6 +94,12 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             <NuxtLink :to="localePath(CARS_PATH)">usados</NuxtLink> en una sola lista.
           </li>
           <li>
+            ¿Dudás entre el Yuan Plus, el Aion V, el ORA 5 y el EX5? Están
+            <NuxtLink :to="localePath('/comparar-autos-electricos-uruguay')"
+              >comparados lado a lado</NuxtLink
+            >, con lo bueno y lo malo de cada uno.
+          </li>
+          <li>
             Si todavía dudás, la
             <NuxtLink :to="localePath('/guias/comprar-auto-0km-o-usado-uruguay')"
               >guía para elegir entre 0 km y usado</NuxtLink

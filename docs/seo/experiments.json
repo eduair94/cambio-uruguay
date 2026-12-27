@@ -6304,6 +6304,22 @@
         "scotiabank uruguay telefono"
       ],
       "hypothesis": "Paginas nuevas: una por app de dinero, aunque no publique cotizaciones. Hasta hoy el nombre de cada app solo tenia una tarjeta dentro del directorio, la ficha de su tarjeta de debito o la guia para sacarla, y ninguna contestaba para que sirve la app, como se empieza, que cuesta y a que telefono llamar si no anda. Cada dato enlaza a la pagina oficial de donde salio. Reciben enlace desde cada tarjeta del directorio. El antes es cero: se mira si entran al indice y con que consultas a 28 dias. Confusor: el ciberataque de MiDinero (19/12) trae trafico de noticia a su pagina."
+    },
+    {
+      "id": "comparar-autos-electricos-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-27",
+      "routes": [
+        "/comparar-autos-electricos-uruguay"
+      ],
+      "queries": [
+        "byd yuan plus vs aion v",
+        "byd yuan plus uruguay",
+        "gac aion v uruguay",
+        "gwm ora 5 uruguay",
+        "geely ex5 uruguay",
+        "comparar autos electricos uruguay"
+      ],
+      "hypothesis": "Pagina nueva: quien elige un SUV electrico 0 km no tenia donde compararlos, porque el comparador del sitio es de usados y ninguno de estos modelos tiene avisos usados suficientes. La consulta salio de un hilo de r/AutosUy del 26/12/2026. Se espera que en 28 dias aparezca en las busquedas de comparacion entre estos modelos (X vs Y) y en las de precio por modelo; si solo junta impresiones sin clics, la respuesta tiene que ir por par de modelos y no en una pagina unica."
     }
   ]
 }

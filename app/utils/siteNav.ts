@@ -3218,6 +3218,21 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'régimen de retornados auto',
         ],
       },
+      {
+        to: '/comparar-autos-electricos-uruguay',
+        labelKey: 'nav.electricCarCompare',
+        icon: 'mdi-car-electric',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'comparar autos electricos uruguay',
+          'yuan plus vs aion v',
+          'yuan plus vs ora 5',
+          'aion v vs ora 5',
+          'geely ex5 vs yuan plus',
+          'mejor suv electrico uruguay',
+        ],
+      },
     ],
   },
   {
