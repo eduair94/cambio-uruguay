@@ -456,7 +456,11 @@ useHead(() => ({
                 name: '¿Pagar cuentas con tarjeta de crédito por Totalnet suma puntos o millas?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Como Totalnet procesa el pago como una compra con tarjeta (no como un pago por red de cobranza Abitab/Redpagos ni como adelanto de efectivo), lo esperable es que acumule las millas o puntos del emisor, igual que cualquier compra. En el caso de Itaú, el programa Volar da 1 milla por cada US$1 y solo excluye adelantos, intereses, comisiones y pagos por Abitab/Redpagos; el pago de servicios no está excluido. No hay confirmación oficial específica para Totalnet, así que conviene verificarlo con el emisor antes de operar con volumen.',
+                  text:
+                    'Lo esperable es que acumule las millas o puntos del emisor, igual que cualquier compra, pero no hay confirmación oficial específica para Totalnet.\n' +
+                    '- Cómo se procesa: Totalnet procesa el pago como una compra con tarjeta, no como un pago por red de cobranza Abitab/Redpagos ni como adelanto de efectivo.\n' +
+                    '- En el caso de Itaú: el programa Volar da 1 milla por cada US$1 y solo excluye adelantos, intereses, comisiones y pagos por Abitab/Redpagos; el pago de servicios no está excluido.\n' +
+                    'Por eso conviene verificarlo con el emisor antes de operar con volumen.',
                 },
               },
               {
@@ -472,7 +476,11 @@ useHead(() => ({
                 name: '¿Conviene pagar cuentas con tarjeta solo para juntar puntos?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'No como estrategia de ganancia: el retorno máximo realista es cercano al 1% y solo se materializa si no hay recargo y pagás el resumen completo cada mes. Si financiás el saldo, la tasa rotativa (que puede llegar a 80-100% anual) supera por lejos cualquier premio. Sí es razonable canalizar por la tarjeta gastos que igual ibas a pagar, para sumar ese ~1% marginal y usar el crédito sin interés, pero nunca pagar recargos ni endeudarse para acumular puntos.',
+                  text:
+                    'No como estrategia de ganancia: el retorno máximo realista es cercano al 1% y solo se materializa si no hay recargo y pagás el resumen completo cada mes.\n' +
+                    '- Si financiás el saldo: la tasa rotativa (que puede llegar a 80-100% anual) supera por lejos cualquier premio.\n' +
+                    '- Lo que sí es razonable: canalizar por la tarjeta gastos que igual ibas a pagar, para sumar ese ~1% marginal y usar el crédito sin interés.\n' +
+                    '- Lo que nunca conviene: pagar recargos o endeudarse para acumular puntos.',
                 },
               },
             ],

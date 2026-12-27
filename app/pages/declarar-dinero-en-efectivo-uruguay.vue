@@ -166,7 +166,7 @@
       <VExpansionPanels variant="accordion" class="faq-panels">
         <VExpansionPanel v-for="(faq, i) in faqs" :key="i" :title="faq.q">
           <template #text>
-            <p class="text-body-2 mb-0" v-text="faq.a" />
+            <ProseText class="text-body-2 mb-0" :text="faq.a" />
           </template>
         </VExpansionPanel>
       </VExpansionPanels>

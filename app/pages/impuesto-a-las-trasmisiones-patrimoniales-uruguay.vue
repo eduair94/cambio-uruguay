@@ -224,7 +224,7 @@
             </p>
             <BulletList class="mb-4 mt-3">
               <li v-for="item in exemptions" :key="item.id">
-                <strong>{{ item.label }}.</strong> {{ item.detail }}
+                <ProseText class="mb-0" :label="`${item.label}.`" :text="item.detail" />
               </li>
             </BulletList>
             <p class="text-body-1 itp-prose mb-4">

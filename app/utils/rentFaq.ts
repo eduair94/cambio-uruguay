@@ -131,7 +131,7 @@ export const RENT_FAQ: readonly RentFaqEntry[] = Object.freeze([
       'Esto dicen las normas sobre quién la paga:\n' +
       '- Decreto-Ley 14.219: no dice nada sobre comisiones de intermediación.\n' +
       '- Ley 20.380: regula a los operadores inmobiliarios y les reconoce el derecho "al cobro de sus honorarios" (art. 5, literal C) sin decir quién los paga.\n' +
-      '- Art. 112 del Código de Comercio: es la regla que queda, la del corretaje. Establece que todo derecho de corretaje, no mediando estipulación en contrario, será pagado proporcionalmente por las partes.\n' +
+      '- Regla del corretaje: es la que queda. El art. 112 del Código de Comercio establece que todo derecho de corretaje, no mediando estipulación en contrario, será pagado proporcionalmente por las partes.\n' +
       'Es decir que, si no se pacta otra cosa, la comisión se reparte entre las dos partes.\n' +
       'El porcentaje tampoco es un arancel del Estado. De dónde sale y qué IVA lleva:\n' +
       '- Arancel: el único que la ley previó lo tenía que fijar un tribunal del Código de Comercio de 1865 y no hay uno oficial vigente.\n' +
@@ -140,7 +140,7 @@ export const RENT_FAQ: readonly RentFaqEntry[] = Object.freeze([
       'La Ley 20.380 sí exige una inscripción para ejercer, y también previó un plazo para reglamentarla:\n' +
       '- Inscripción: hay que estar inscripto en el Registro Nacional de Operadores Inmobiliarios (arts. 4 y 8).\n' +
       '- Plazo para reglamentarla: el art. 15 le dio al Poder Ejecutivo 90 días desde la entrada en vigencia, y ese plazo está largamente vencido.\n' +
-      '- Al 9 de abril de 2026: el MEC informaba que seguía en diálogo con el sector para redactar el texto de la reglamentación.',
+      '- Estado de la reglamentación: al 9 de abril de 2026 el MEC informaba que seguía en diálogo con el sector para redactar el texto.',
     sourceUrl: 'https://www.impo.com.uy/bases/codigo-comercio/817-1865/112',
   },
 
@@ -192,7 +192,7 @@ export const RENT_FAQ: readonly RentFaqEntry[] = Object.freeze([
       '- Tuyas: las locativas.\n' +
       '- Culpa de otros: también respondés por la de tu familia, dependientes, huéspedes y subarrendatarios (art. 1822).\n' +
       'Para casas, el art. 1820 enumera estas locativas:\n' +
-      '- Conservar la integridad interior de las paredes, azoteas, pavimentos y cañerías, reponiendo las paredes, revoques, baldosas o ladrillos que durante el arrendamiento se destruyan o se desencajen.\n' +
+      '- Interior de la casa: conservar la integridad interior de las paredes, azoteas, pavimentos y cañerías, reponiendo las paredes, revoques, baldosas o ladrillos que durante el arrendamiento se destruyan o se desencajen.\n' +
       '- Reponer los cristales (vidrios) quebrados en ventanas, puertas y tabiques.\n' +
       '- Mantener en estado de servicio puertas, ventanas y cerraduras.\n' +
       '- Conservar medianamente aseadas las paredes y pavimentos interiores.\n' +
@@ -203,9 +203,9 @@ export const RENT_FAQ: readonly RentFaqEntry[] = Object.freeze([
       '- De fuerza mayor o caso fortuito.\n' +
       '- De la mala calidad del edificio, su vetustez, la naturaleza del suelo o defectos de construcción.\n' +
       'En la pintura, el desgaste por uso no es tuyo, pero la cláusula de "entregar pintado" hay que mirarla con cuidado:\n' +
-      '- Lista de cláusulas nulas: no figura en la del art. 76 del Decreto-Ley 14.219, que es cerrada y trae cinco literales (A a E).\n' +
+      '- Qué dice la ley: no figura entre las cláusulas nulas del art. 76 del Decreto-Ley 14.219, que trae una lista cerrada de cinco literales (A a E).\n' +
       '- Qué implica: no es nula por esa vía, así que no cuentes con que se caiga sola.\n' +
-      '- Tampoco es válida sí o sí: la nulidad podría venir de otro lado, y el propio literal A anula la renuncia anticipada a los plazos y derechos de la ley.\n' +
+      '- Que no esté en esa lista tampoco significa que sea válida sí o sí: la nulidad podría venir de otro lado, y el propio literal A anula la renuncia anticipada a los plazos y derechos de la ley.\n' +
       'Si es válida o no ya es una discusión para dar con abogado y el contrato en la mano.\n' +
       'Lo práctico: negociá esa cláusula antes de firmar, no el día que entregás las llaves.',
     sourceUrl: 'https://www.impo.com.uy/bases/codigo-civil/16603-1994/1820',

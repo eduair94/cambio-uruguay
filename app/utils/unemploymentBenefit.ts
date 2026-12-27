@@ -578,7 +578,12 @@ export function estimateUnemploymentBenefit(input: BenefitInput): BenefitResult 
   }
   if (months.some(m => m.raisedToFloor)) {
     notes.push(
-      `El porcentaje da por debajo del mínimo del artículo 7.7, así que la cuenta lo levanta hasta ahí. Ese mínimo es uno solo para despido, suspensión total y períodos suplementarios —el artículo nombra a los tres—, y en pesos es el mismo importe de $ 8.467 que BPS publica como tope mínimo. Ojo con una confusión cara: el artículo lo escribe como «${LEGAL_FLOOR_ARTICLE_BPC} BPC», pero multiplicar 1 × la BPC del año da menos de lo que se paga. El artículo 1 de la Ley 19.003, en su redacción vigente, convirtió a BPC los topes vigentes al 31 de diciembre de 2020 y desde el 1º de enero de 2021 los ajusta por la variación de esa unidad: la cantidad de BPC que quedó fija no es 1. Es para jornada completa (25 jornadas de 8 horas) y «debe adecuarse proporcionalmente» si trabajabas menos.`
+      'El porcentaje da por debajo del mínimo del artículo 7.7, así que la cuenta lo levanta hasta ahí. En pesos, ese mínimo es el mismo importe de $ 8.467 que BPS publica como tope mínimo.\n' +
+        'Para leer bien ese mínimo:\n' +
+        '- A quiénes cubre: es uno solo para despido, suspensión total y períodos suplementarios; el artículo nombra a los tres.\n' +
+        '- Si trabajabas menos: es para jornada completa (25 jornadas de 8 horas) y «debe adecuarse proporcionalmente».\n' +
+        `- Ojo con una confusión cara: el artículo lo escribe como «${LEGAL_FLOOR_ARTICLE_BPC} BPC», pero multiplicar 1 × la BPC del año da menos de lo que se paga.\n` +
+        'El artículo 1 de la Ley 19.003, en su redacción vigente, convirtió a BPC los topes vigentes al 31 de diciembre de 2020 y desde el 1º de enero de 2021 los ajusta por la variación de esa unidad: la cantidad de BPC que quedó fija no es 1.'
     )
   }
 
@@ -679,7 +684,14 @@ export const COVERAGE_RULES: readonly CoverageRule[] = Object.freeze([
     label: 'Rural y servicio doméstico',
     covered: true,
     detail:
-      'BPS los lista como beneficiarios, pero con requisitos propios que no son los de industria y comercio: en el rural, 30 meses de referencia y 270 días en planilla si cobrás por mes, 225 jornales si cobrás por día o por hora, o 9 BPC ($\u00A061.776) si sos destajista; en el doméstico, 180 días registrada en los últimos 12 meses (o 360 en los últimos 24), más 150 jornales si cobrás por día u hora (250 en la variante de 24 meses) o 6 BPC si sos destajista (12 BPC en la de 24 meses). Lo que cambia no es sólo el período: también las cantidades.',
+      'BPS los lista como beneficiarios, pero con requisitos propios que no son los de industria y comercio: no cambia sólo el período, también las cantidades.\n' +
+      'En el rural, 30 meses de referencia y:\n' +
+      '- Si cobrás por mes: 270 días en planilla.\n' +
+      '- Si cobrás por día o por hora: 225 jornales.\n' +
+      '- Si sos destajista: 9 BPC ($\u00A061.776).\n' +
+      'En el doméstico, 180 días registrada en los últimos 12 meses (o 360 en los últimos 24), más, en dos casos:\n' +
+      '- Si cobrás por día u hora: 150 jornales (250 en la variante de 24 meses).\n' +
+      '- Si sos destajista: 6 BPC (12 BPC en la variante de 24 meses).',
   },
   {
     label: 'Contrato a término del Estado',
@@ -697,7 +709,14 @@ export const COVERAGE_RULES: readonly CoverageRule[] = Object.freeze([
     label: 'Colectivos incorporados de a uno',
     covered: true,
     detail:
-      'Construcción, packing de frutas y verduras, personal de INAC, la Corporación Nacional para el Desarrollo y el LATU, docentes o maestros de instituciones privadas, docentes de la Escuela y Liceo Elbio Fernández, educandos del Movimiento Tacurú con dos años ininterrumpidos en planilla, socios cooperativistas, trabajadores profesionales del deporte y asistentes personales. Son nombres propios que BPS agrega a su lista: si el tuyo no aparece, preguntalo en BPS antes de descartarlo.',
+      'Son nombres propios que BPS agrega a su lista: si el tuyo no aparece, preguntalo en BPS antes de descartarlo.\n' +
+      'Los colectivos son:\n' +
+      '- Construcción.\n' +
+      '- Packing de frutas y verduras.\n' +
+      '- Personal de INAC, la Corporación Nacional para el Desarrollo y el LATU.\n' +
+      '- Docentes o maestros de instituciones privadas, y docentes de la Escuela y Liceo Elbio Fernández.\n' +
+      '- Educandos del Movimiento Tacurú con dos años ininterrumpidos en planilla.\n' +
+      '- Socios cooperativistas, trabajadores profesionales del deporte y asistentes personales.',
   },
   {
     label: 'Titulares de empresa, salvo el vínculo 60 o 166',
@@ -759,7 +778,14 @@ export const EXIT_RULES: readonly ExitRule[] = Object.freeze([
     situation: 'Arreglaste la salida con la empresa (retiro o renuncia incentivada)',
     gives: false,
     detail:
-      'Acá es donde la gente se quema, y la regla que lo decide es la misma de siempre: el artículo 2 pide desocupación forzosa e inimputable a tu voluntad, y un acuerdo de salida no lo es aunque te paguen la indemnización por despido. Cómo lo aplica BPS se ve en un precedente concreto: en 2005 el Directorio negó el subsidio a ex trabajadores que salieron por un retiro incentivado en el que la empresa pagó todos los créditos laborales, la indemnización por despido incluida, más un monto adicional por la renuncia. Razonó que el despido «es un acto unilateral del empleador por el que se pone fin al contrato de trabajo, que no requiere el consentimiento de la otra parte», que ahí en cambio hubo «un acuerdo de voluntades», y que por lo tanto la desocupación «no reviste las características de forzosa e inimputable a sus voluntades» (R.D. 18-16/2005). Esa resolución no rige para todo el país —su numeral 2º manda aplicar los criterios «a todas las situaciones semejantes que se produzcan en la empresa» del caso—, pero muestra con qué vara mira BPS estos acuerdos.',
+      'Acá es donde la gente se quema, y la regla que lo decide es la misma de siempre: el artículo 2 pide desocupación forzosa e inimputable a tu voluntad, y un acuerdo de salida no lo es aunque te paguen la indemnización por despido.\n' +
+      'Cómo lo aplica BPS se ve en un precedente concreto de 2005 (R.D. 18-16/2005):\n' +
+      '- Qué resolvió: el Directorio negó el subsidio a ex trabajadores que salieron por un retiro incentivado.\n' +
+      '- Qué pagó la empresa: todos los créditos laborales, la indemnización por despido incluida, más un monto adicional por la renuncia.\n' +
+      '- Cómo definió el despido: «es un acto unilateral del empleador por el que se pone fin al contrato de trabajo, que no requiere el consentimiento de la otra parte».\n' +
+      '- Qué vio en ese retiro: «un acuerdo de voluntades», y que por lo tanto la desocupación «no reviste las características de forzosa e inimputable a sus voluntades».\n' +
+      '- A quiénes alcanza: no rige para todo el país; su numeral 2º manda aplicar los criterios «a todas las situaciones semejantes que se produzcan en la empresa» del caso.\n' +
+      'Aun así, esa resolución muestra con qué vara mira BPS estos acuerdos.',
   },
   {
     situation: 'Te despidieron por razones disciplinarias',
@@ -849,13 +875,17 @@ export const PROCEDURE_STEPS: readonly ProcedureStep[] = Object.freeze([
     n: 3,
     title: 'Si no podés en línea, reservá el derecho en la oficina',
     detail:
-      'Corresponde cuando la empresa no hace el trámite o no comunica el egreso, cuando no tenés usuario personal, o cuando no estás de acuerdo con la causal que ingresaron. Si no podés ir, la reserva la puede hacer un familiar hasta el segundo grado de consanguinidad o afinidad (procuración oficiosa) o un apoderado, y tener la cédula vencida no es impedimento para reservar: la documentación vigente te la piden recién al ingresar el trámite definitivo.',
+      'Corresponde cuando la empresa no hace el trámite o no comunica el egreso, cuando no tenés usuario personal, o cuando no estás de acuerdo con la causal que ingresaron.\n' +
+      'Si no podés ir, la reserva la puede hacer un familiar hasta el segundo grado de consanguinidad o afinidad (procuración oficiosa) o un apoderado.\n' +
+      'Tener la cédula vencida no es impedimento para reservar: la documentación vigente te la piden recién al ingresar el trámite definitivo.',
   },
   {
     n: 4,
     title: 'El plazo, con las palabras de BPS',
     detail:
-      '«El titular podrá solicitar el subsidio a través de los servicios en línea, dentro de los 30 días corridos desde la fecha de egreso para evitar la pérdida del subsidio por el o los meses transcurridos.» Para la reserva de derecho en oficina el plazo es el mismo, contado «desde la configuración de la causal». Pasarse no te borra del régimen, te come meses: «La falta de presentación en plazo determinará la pérdida del subsidio por el o los meses transcurridos.»',
+      '«El titular podrá solicitar el subsidio a través de los servicios en línea, dentro de los 30 días corridos desde la fecha de egreso para evitar la pérdida del subsidio por el o los meses transcurridos.»\n' +
+      'Para la reserva de derecho en oficina el plazo es el mismo, contado «desde la configuración de la causal».\n' +
+      'Pasarse no te borra del régimen, te come meses: «La falta de presentación en plazo determinará la pérdida del subsidio por el o los meses transcurridos.»',
   },
   {
     n: 5,
@@ -959,7 +989,7 @@ export const UNEMPLOYMENT_FAQ: readonly UnemploymentFaq[] = Object.freeze([
       'En pesos, BPS lo publica como «tope mínimo por suspensión: $ 8.467», y ese mismo importe es el piso del despido. Por eso, si tu promedio es bajo, la calculadora levanta el importe hasta ahí en vez de mostrarte una cifra por debajo.\n' +
       'El trabajo reducido es la excepción porque el artículo 7.7 no nombra al 7.3, que es el suyo. Acá no se le inventa un mínimo.\n' +
       'Cuidado con la cuenta que parece obvia y da mal: multiplicar 1 × la BPC del año ($ 6.864) da menos de lo que BPS paga. El motivo es la Ley 19.003:\n' +
-      '- Artículo 2: alcanza expresamente a los mínimos y máximos del subsidio por desempleo.\n' +
+      '- A qué se aplica: el artículo 2 alcanza expresamente a los mínimos y máximos del subsidio por desempleo.\n' +
       '- Artículo 1: los ajusta desde el 1º de enero de 2021 «por la variación en la Base de Prestaciones y Contribuciones», convirtiendo a BPC los topes vigentes al 31 de diciembre de 2020.\n' +
       '- Redacción vigente del artículo 1: es la que le dio el artículo 739 de la Ley 19.924.\n' +
       'O sea que el importe sí se mueve con la BPC todos los años, pero desde una cantidad que ya no es 1: es cerca de 1,23 BPC.\n' +

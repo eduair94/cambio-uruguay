@@ -95,7 +95,9 @@ export const AGUINALDO_MILESTONES: readonly AguinaldoMilestone[] = [
     when: 'Dentro del mes de junio: el tope es el 30 de junio (en 2026 cayó martes)',
     source: 'Decreto-Ley 14.525, art. 1 + Decreto 113/026, art. 1',
     detail:
-      'El pago en dos cuotas no lo manda la Ley 12.840: lo habilita el Decreto-Ley 14.525, que faculta al Poder Ejecutivo a pagar «lo generado hasta el 31 de mayo dentro del mes de junio». Cada año un decreto ejerce esa facultad —el de 2026 es el Decreto 113/026, del 29 de mayo— y repite la misma regla, así que el tope de la primera cuota es siempre el último día de junio. La primera cuota comprende lo cobrado de diciembre a mayo.',
+      'El tope de la primera cuota es siempre el último día de junio. Comprende lo cobrado de diciembre a mayo.\n' +
+      'El pago en dos cuotas no lo manda la Ley 12.840: lo habilita el Decreto-Ley 14.525, que faculta al Poder Ejecutivo a pagar «lo generado hasta el 31 de mayo dentro del mes de junio».\n' +
+      'Cada año un decreto ejerce esa facultad y repite la misma regla. El de 2026 es el Decreto 113/026, del 29 de mayo.',
   },
   {
     key: 'segunda',
@@ -103,7 +105,11 @@ export const AGUINALDO_MILESTONES: readonly AguinaldoMilestone[] = [
     when: 'Hasta el 20 de diciembre de 2026 (domingo), por decreto; la ley fija el techo en los diez días anteriores al 24 de diciembre',
     source: 'Ley 12.840, art. 1 + Decreto 113/026, art. 1',
     detail:
-      'La Ley 12.840 obliga a pagar el aguinaldo «dentro de los diez días anteriores al 24 de diciembre», o sea entre el 14 y el 23. El decreto anual acorta ese plazo: el Decreto 113/026 dice que lo generado del 1.º de junio al 30 de noviembre de 2026 se paga «hasta el 20 del mes de diciembre». Un pago el 22 de diciembre de 2026 cumple la ley, pero no el decreto. El decreto no dice nada sobre días inhábiles, y el 20 de diciembre de 2026 es domingo.',
+      'La ley obliga a pagar entre el 14 y el 23 de diciembre, pero el decreto anual acorta ese plazo: en 2026, «hasta el 20 del mes de diciembre».\n' +
+      '- Ley 12.840: obliga a pagar el aguinaldo «dentro de los diez días anteriores al 24 de diciembre».\n' +
+      '- Decreto 113/026: ese plazo más corto es para lo generado del 1.º de junio al 30 de noviembre de 2026.\n' +
+      'Un pago el 22 de diciembre de 2026 cumple la ley, pero no el decreto.\n' +
+      'El decreto no dice nada sobre días inhábiles, y el 20 de diciembre de 2026 es domingo.',
   },
 ]
 
@@ -352,7 +358,8 @@ export const AGUINALDO_UNREGISTERED = {
  */
 export const AGUINALDO_CONSTRUCTION = {
   mechanism:
-    'A los trabajadores de la construcción comprendidos en la Ley 14.411, con tipo de aportación Construcción, el aguinaldo se lo liquida y paga el BPS, junto con la antigüedad, la licencia y el salario vacacional: la aportación unificada del sector comprende «las aportaciones que correspondan para el pago de la licencia anual, del sueldo anual complementario y de las sumas para el mejor goce de la licencia» (Decreto 951/975, art. 1).',
+    'A los trabajadores de la construcción comprendidos en la Ley 14.411, con tipo de aportación Construcción, el aguinaldo se lo liquida y paga el BPS, junto con la antigüedad, la licencia y el salario vacacional.\n' +
+    'La aportación unificada del sector comprende «las aportaciones que correspondan para el pago de la licencia anual, del sueldo anual complementario y de las sumas para el mejor goce de la licencia» (Decreto 951/975, art. 1).',
   periods:
     'Los períodos no son los del régimen general: en junio el BPS paga la primera parte, que cubre de noviembre del año anterior a abril; en diciembre paga la segunda, de mayo a octubre, junto con el primer período de licencia y salario vacacional (máximo 16 días). No cobran los trabajadores cuyas nóminas no estaban pagas al liquidarse las partidas.',
   lastEdition:
@@ -391,7 +398,9 @@ export const AGUINALDO_LEAVE_CASES: readonly AguinaldoLeaveCase[] = [
   {
     situation: 'Tuviste subsidio por enfermedad (BPS)',
     detail:
-      'Lo paga el BPS, no tu empleador. El Decreto-Ley 14.407 (art. 28) da al beneficiario «una parte proporcional del aguinaldo por el tiempo que esté cobrando subsidio», liquidada y pagada por el seguro de enfermedad —hoy el BPS—. La página del BPS (actualizada el 8 de setiembre de 2026) lo confirma: el subsidio es el 70 % de la materia gravada, sin contar el aguinaldo, con tope de $ 67.754 (valor 01/2026), «más la cuota parte de aguinaldo». Los días trabajados los liquida el empleador: son dos recibos.',
+      'Lo paga el BPS, no tu empleador. Los días trabajados los liquida el empleador: son dos recibos.\n' +
+      'El Decreto-Ley 14.407 (art. 28) da al beneficiario «una parte proporcional del aguinaldo por el tiempo que esté cobrando subsidio», liquidada y pagada por el seguro de enfermedad, hoy el BPS.\n' +
+      'La página del BPS (actualizada el 8 de setiembre de 2026) lo confirma: el subsidio es el 70 % de la materia gravada, sin contar el aguinaldo, con tope de $ 67.754 (valor 01/2026), «más la cuota parte de aguinaldo».',
   },
   {
     situation: 'Accidente de trabajo (BSE)',
@@ -406,7 +415,12 @@ export const AGUINALDO_LEAVE_CASES: readonly AguinaldoLeaveCase[] = [
   {
     situation: 'Estuviste en seguro de paro',
     detail:
-      'Las normas no prevén una cuota parte de aguinaldo por el tiempo en el seguro: el Decreto-Ley 15.180 no menciona el aguinaldo, y la página del BPS de subsidio por desempleo por despido (actualizada el 26 de enero de 2026) define el monto como porcentajes del promedio —66 % el primer mes, con tope 2026 de $ 93.155— sin cuota parte, a diferencia de enfermedad, maternidad y paternidad, donde la ley la nombra. Lo generado antes de entrar al seguro te lo paga el empleador en la fecha normal, y el BPS no lo descuenta del subsidio: en un mes entero suspendido, aclara, el trabajador «solo puede haber cobrado aguinaldo y feriados pagos».',
+      'Las normas no prevén una cuota parte de aguinaldo por el tiempo en el seguro. Lo generado antes de entrar al seguro te lo paga el empleador en la fecha normal.\n' +
+      '- Decreto-Ley 15.180: no menciona el aguinaldo.\n' +
+      '- Página del BPS de subsidio por desempleo por despido (actualizada el 26 de enero de 2026): define el monto como porcentajes del promedio, 66 % el primer mes, con tope 2026 de $ 93.155, sin cuota parte.\n' +
+      '- Enfermedad, maternidad y paternidad: a diferencia del desempleo, ahí la ley nombra la cuota parte.\n' +
+      'El BPS no descuenta del subsidio lo que te paga el empleador por lo generado antes.\n' +
+      'En un mes entero suspendido, aclara el BPS, el trabajador «solo puede haber cobrado aguinaldo y feriados pagos».',
   },
   {
     situation: 'Subsidio transitorio por incapacidad parcial',

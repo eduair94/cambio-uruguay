@@ -127,7 +127,7 @@
             <h2 class="cu-section-title mb-3">Formas legales de ganar dinero</h2>
             <div v-for="route in routes" :key="route.title" class="teen-route cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ route.title }}</h3>
-              <p class="text-body-2 teen-prose mb-2">{{ route.body }}</p>
+              <ProseText class="text-body-2 teen-prose mb-2" :text="route.body" />
               <p class="text-caption teen-requires d-flex align-start ga-1 mb-0">
                 <VIcon size="x-small" class="mt-1">mdi-check-circle-outline</VIcon>
                 <span>Requiere: {{ route.requires }}</span>
@@ -140,7 +140,7 @@
             <h2 class="cu-section-title mb-3">Antes de aceptar un trabajo</h2>
             <div v-for="tip in tips" :key="tip.title" class="teen-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ tip.title }}</h3>
-              <p class="text-body-2 teen-prose mb-0">{{ tip.body }}</p>
+              <ProseText class="text-body-2 teen-prose mb-0" :text="tip.body" />
             </div>
           </section>
 

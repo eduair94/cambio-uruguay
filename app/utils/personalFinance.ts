@@ -508,7 +508,13 @@ export interface UyFact {
 
 export const UY_FACTS: readonly UyFact[] = Object.freeze([
   {
-    fact: 'El Monotributo (BPS + DGI) unifica en un solo pago los aportes y los impuestos nacionales; está pensado para emprendimientos de reducida dimensión. En 2026 el tope de ingresos anuales es de 183.000 UI (≈ $\u00A01.175.537 según DGI) para el monotributista unipersonal y 305.000 UI (≈ $\u00A01.959.229) para la sociedad de hecho de 2 socios, con un tope de activos de 152.500 UI (≈ $\u00A0979.614). El tope en UI se mantiene estable; el equivalente en pesos se actualiza cada año.',
+    fact:
+      'El Monotributo (BPS + DGI) unifica en un solo pago los aportes y los impuestos nacionales; está pensado para emprendimientos de reducida dimensión.\n' +
+      'En 2026 los topes son:\n' +
+      '- Ingresos anuales, monotributista unipersonal: 183.000 UI (≈ $\u00A01.175.537 según DGI).\n' +
+      '- Ingresos anuales, sociedad de hecho de 2 socios: 305.000 UI (≈ $\u00A01.959.229).\n' +
+      '- Activos: 152.500 UI (≈ $\u00A0979.614).\n' +
+      'El tope en UI se mantiene estable; el equivalente en pesos se actualiza cada año.',
     sourceLabel: 'DGI — Tope de ingresos y activos del monotributo',
     sourceUrl:
       'https://www.gub.uy/direccion-general-impositiva/comunicacion/publicaciones/tope-ingresos-activos-anuales-monotributo',
@@ -550,7 +556,15 @@ export const UY_FACTS: readonly UyFact[] = Object.freeze([
     official: true,
   },
   {
-    fact: 'El IRPF sobre el arrendamiento de inmuebles es del 12\u00A0% sobre la renta NETA (rendimientos de capital inmobiliario): se deducen, entre otros, la comisión de la administradora de propiedades, la Contribución Inmobiliaria y el Impuesto de Enseñanza Primaria. El 10,5\u00A0% que retiene la administradora es la retención, no la tasa del impuesto; podés dejarla como definitiva o liquidar por lo real. Los ingresos por alquiler —incluido el turístico— deben declararse; la exoneración para pequeños arrendadores exige rentas de hasta 40 BPC anuales y autorizar expresamente el levantamiento del secreto bancario.',
+    fact:
+      'El IRPF sobre el arrendamiento de inmuebles es del 12\u00A0% sobre la renta NETA (rendimientos de capital inmobiliario).\n' +
+      'Para llegar a la renta neta se deducen, entre otros:\n' +
+      '- La comisión de la administradora de propiedades.\n' +
+      '- La Contribución Inmobiliaria.\n' +
+      '- El Impuesto de Enseñanza Primaria.\n' +
+      'El 10,5\u00A0% que retiene la administradora es la retención, no la tasa del impuesto; podés dejarla como definitiva o liquidar por lo real.\n' +
+      'Los ingresos por alquiler, incluido el turístico, deben declararse.\n' +
+      'La exoneración para pequeños arrendadores exige rentas de hasta 40 BPC anuales y autorizar expresamente el levantamiento del secreto bancario.',
     sourceLabel: 'DGI — IRPF rendimientos de capital inmobiliario',
     sourceUrl:
       'https://www.gub.uy/direccion-general-impositiva/comunicacion/publicaciones/irpf-rendimientos-capital-inmobiliario-0',

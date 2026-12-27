@@ -53,7 +53,7 @@
           :title="step.title"
           title-tag="h3"
         >
-          <p class="text-body-2 cardebt-prose mb-0">{{ step.detail }}</p>
+          <ProseText class="text-body-2 cardebt-prose mb-0" :text="step.detail" />
         </StepListItem>
       </StepList>
 
@@ -111,7 +111,7 @@
         <VCol v-for="f in CERTIFICADO_FACTS" :key="f.label" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ f.label }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ f.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="f.detail" />
           </VCard>
         </VCol>
       </VRow>
@@ -347,7 +347,7 @@
               {{ stage.trigger }}
             </VChip>
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ stage.title }}</h3>
-            <p class="text-body-2 cardebt-prose mb-2">{{ stage.detail }}</p>
+            <ProseText class="text-body-2 cardebt-prose mb-2" :text="stage.detail" />
             <VChip size="x-small" variant="tonal" color="info">{{ stage.norm }}</VChip>
           </div>
         </div>
@@ -405,7 +405,7 @@
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-3">Y de paso: por qué se paga patente</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
-        <p class="mb-0 cardebt-prose">{{ PATENTE_WHY }}</p>
+        <ProseText class="mb-0 cardebt-prose" :text="PATENTE_WHY" />
       </VCard>
     </section>
 

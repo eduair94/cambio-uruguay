@@ -190,7 +190,11 @@ export const CORTE_LUZ_NO_PUBLICADO: readonly CorteLuzExcluido[] = Object.freeze
   {
     label: 'A partir de cuántas horas de corte nace la compensación',
     detail:
-      'El reglamento fija metas por agrupamiento en dos tablas, pero el texto publicado en IMPO anota que la Tabla 1 fue modificada por la Resolución URSEA 88/005 y las dos tablas por la 36/006, y el texto ordenado que publica URSEA es un PDF escaneado sin texto seleccionable. No se puede afirmar hoy qué valor rige para cada agrupamiento, y un umbral vencido publicado como vigente es exactamente el dato que haría desistir a alguien que sí tiene derecho. El umbral depende del agrupamiento de tu suministro y lo determina URSEA.',
+      'El umbral depende del agrupamiento de tu suministro y lo determina URSEA. No se puede afirmar hoy qué valor rige para cada agrupamiento.\n' +
+      'El reglamento fija metas por agrupamiento en dos tablas, pero hay dos problemas con los textos publicados:\n' +
+      '- Texto publicado en IMPO: anota que la Tabla 1 fue modificada por la Resolución URSEA 88/005 y las dos tablas por la 36/006.\n' +
+      '- Texto ordenado que publica URSEA: es un PDF escaneado sin texto seleccionable.\n' +
+      'Un umbral vencido publicado como vigente es exactamente el dato que haría desistir a alguien que sí tiene derecho.',
   },
   {
     label: 'Cuánta plata es la compensación',

@@ -1455,7 +1455,7 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
       '- Drones con radioenlace propio: si usan un protocolo propietario de radioenlace, sí necesitan URSEC.\n' +
       'DINACIA no tiene trámite de permiso de importación de drones ni figura entre los organismos controladores de la Aduana: lleva un Registro de Drones gratuito.\n' +
       'El certificado de URSEC lo inicia la propia persona física en VUCE, con estos costos y plazos:\n' +
-      '- Costo: el trámite publica $ 239, y $ 852 si además el equipo requiere homologación.\n' +
+      '- Cuánto sale: el trámite publica un costo de $ 239, y $ 852 si además el equipo requiere homologación.\n' +
       '- Plazo de URSEC: máximo de 2 días hábiles.\n' +
       '- Homologación: cuando corresponde, puede demorar hasta 120 días.\n' +
       '- Una vez aprobado: el certificado se envía automáticamente al sistema de la DNA.\n' +
@@ -2247,7 +2247,7 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Mirá el detalle con identidad digital y denunciá; no hay procedimiento publicado que te devuelva el cupo.',
     answer:
-      'Mirá cuántos envíos tenés registrados, denunciá en Aduana y usá el canal de datos personales, en ese orden. No localizamos ningún procedimiento publicado para que te devuelvan un cupo que consumió un tercero.\n' +
+      'Mirá cuántos envíos tenés registrados, denunciá en Aduana y usá el canal de datos personales, en ese orden. Pero no localizamos ningún procedimiento publicado para que te devuelvan un cupo que consumió un tercero.\n' +
       'No es un caso raro y no lo inventó Reddit, lo comunica la propia Aduana:\n' +
       '- Maniobra informada: el 21 de agosto de 2025 la DNA informó una en la que se usaron "más de 60 cédulas de identidad" para tramitar "más de 250 envíos en el último año".\n' +
       '- Denuncia de la DNA: la presentó por "presunto delito continuado de contrabando en concurrencia con presunto delito de usurpación de identidad".\n' +
@@ -2358,11 +2358,12 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
       'Lo pagado no vuelve; el reemplazo por garantía sí puede entrar sin tributar de nuevo, pero consume franquicia.',
     answer:
       'Por garantía, la DNA puede autorizar un reemplazo sin que vuelvas a pagar tributos. Si devolvés porque no te sirve o no te gustó, no localizamos ningún régimen que te reintegre los tributos pagados por un envío postal que después reexportás.\n' +
-      'Son tres preguntas distintas y sólo una tiene buena respuesta. En la devolución, los regímenes uruguayos miran para el otro lado y ninguno de estos alcanza al consumidor que devuelve una compra:\n' +
+      'Son tres preguntas distintas y sólo una tiene buena respuesta. Los regímenes uruguayos de devolución de tributos miran para el otro lado:\n' +
       '- Devolución a la exportación: el Régimen de Devolución de Tributos a la Exportación que administra la DNA devuelve tributos al exportador.\n' +
       '- Régimen devolutivo ("draw back"): el art. 1 lit. C de la Ley 18.184 restituye lo pagado por importar insumos que después se exportan transformados, pero su art. 1 lo abre sólo a "los titulares de actividades industriales".\n' +
-      '- CAROU art. 152: el "retorno de mercadería" es para la que tenía libre circulación antes de su exportación definitiva y vuelve al territorio aduanero, no para el consumidor que le devuelve una compra al vendedor del exterior.\n' +
-      'Lo que sí tenés es contra el vendedor, no contra la Aduana: la Ley 17.250 art. 16 te da cinco días hábiles para rescindir una compra a distancia. Eso puede devolverte el precio; no te devuelve el IVA ni el 60%.\n' +
+      'Ninguno de los dos alcanza al consumidor que devuelve una compra. El "retorno de mercadería" tampoco es esto; lo que sí tenés es contra el vendedor, no contra la Aduana:\n' +
+      '- Retorno (CAROU art. 152): es para mercadería que tenía libre circulación antes de su exportación definitiva y vuelve al territorio aduanero, no para el consumidor que le devuelve una compra al vendedor del exterior.\n' +
+      '- Contra el vendedor: la Ley 17.250 art. 16 te da cinco días hábiles para rescindir una compra a distancia. Eso puede devolverte el precio; no te devuelve el IVA ni el 60%.\n' +
       'Reemplazo por garantía: acá sí hay norma, y es buena. Leelo bien: es no volver a pagar, no recuperar lo pagado. El CAROU art. 159 prevé dos cosas:\n' +
       '- Sustitución: permite que la DNA autorice que la mercadería importada "que resulte defectuosa o inadecuada para el fin al que está destinada, sea sustituida, sin el pago de tributos, por otra de la misma clasificación arancelaria, calidad comercial, valor y características técnicas, que sea enviada gratuitamente, en razón de una obligación contractual o legal de garantía".\n' +
       '- Destino de la defectuosa: "deberá ser devuelta a origen exenta del pago de los tributos a la exportación, cuando corresponda, o podrá ser sometida a los destinos aduaneros de abandono o destrucción".\n' +
@@ -2425,14 +2426,14 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
       '- Título 10, art. 41: exonera la importación de obras literarias, artísticas, científicas, docentes y material educativo de TODO tributo nacional, en cualquier soporte.\n' +
       '- Ley 15.913, art. 8 lit. C: lo repite agregando expresamente "los proventos, precios portuarios, recargos, tasa de movilización de bultos y demás gravámenes aduaneros y tasas consulares".\n' +
       'O sea que el libro no paga IVA, ni arancel, ni tasa consular. El CD y el DVD no llegan tan lejos: lo suyo es la exoneración del IVA.\n' +
-      'Hay un detalle fino que conviene conocer: el art. 13 lit. B del mismo Título fija un mínimo de US$ 20 de IVA por envío postal.\n' +
-      'Ese mínimo corre siempre, salvo cuando el envío está "integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto". En la práctica:\n' +
-      '- Paquete de puros libros: no paga ni ese mínimo.\n' +
-      '- Libro junto con unas zapatillas: el mismo libro, metido en esa caja, sí lo paga.\n' +
-      '- Compra chica de mercadería gravada: puede terminar pagando US$ 20 de IVA aunque el 22% dé mucho menos. Casi nadie publica que ese piso no es exclusivo del 60% y corre igual cuando usás franquicia.\n' +
+      'Hay un detalle fino que conviene conocer. El art. 13 lit. B del mismo Título fija un mínimo de US$ 20 de IVA por envío postal, que funciona así:\n' +
+      '- Salvedad: no se aplica cuando el envío está "integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto". Es decir que el mínimo corre siempre, salvo en ese caso.\n' +
+      '- Un paquete de puros libros no paga ni ese mínimo; el mismo libro metido en la caja junto con unas zapatillas, sí.\n' +
+      '- También con franquicia: ese piso de US$ 20 no es exclusivo del 60%, corre igual cuando usás franquicia, y es la parte que casi nadie publica.\n' +
+      '- Compra chica de mercadería gravada: por eso puede terminar pagando US$ 20 de IVA aunque el 22% dé mucho menos.\n' +
       'Si optás por el 60%, el resultado es otro:\n' +
       '- Qué sustituye: el art. 627 de la Ley 20.446 define esa alícuota "en sustitución a toda tributación relativa a la importación definitiva o aplicable en ocasión de la misma, ya sea por concepto arancelario o tributo interno".\n' +
-      '- Efecto de la exoneración: si la prestación única sustituye al IVA, exonerar el IVA no te descuenta nada. El 60% se aplica plano, sin mirar qué hay dentro del paquete.\n' +
+      '- Efecto de la exoneración: si la prestación única sustituye al IVA, exonerar el IVA no te descuenta nada: el 60% se aplica plano, sin mirar qué hay dentro del paquete.\n' +
       '- Es una opción, no un destino: la ley dice que el titular "podrá optar" por esa prestación, y ninguna norma, resolución ni FAQ dice que un libro tenga que pagar el 60% si no usás franquicia.\n' +
       'Para el libro hay un tercer canal que casi nadie nombra. La RG DNA 11/2026, en su num. 28 lit. c, define un campo "Tipo de envío" con estos códigos:\n' +
       '- G: franquicia.\n' +
@@ -2448,8 +2449,7 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
       'Las dos situaciones que lista esa página de la DNA son los envíos desde países con acuerdo comercial (hoy Estados Unidos) hasta US$ 200 con el vendedor registrado, y los obsequios familiares.\n' +
       'Sumale que quien liquida y cobra no sos vos: el art. 8 del Decreto 50/026 pone la liquidación y el pago en cabeza del operador postal que desconsolida y le prohíbe entregarte la mercadería "hasta haber acreditado dicho pago".\n' +
       'Si te liquidan el 22%, tenés con qué discutirlo:\n' +
-      '- Liquidación: pedila discriminada.\n' +
-      '- Factura del envío: guardala, de modo que se vea que adentro va sólo un libro o un disco.\n' +
+      '- Documentación: pedí la liquidación discriminada y guardá la factura del envío donde se vea que adentro va sólo un libro o un disco.\n' +
       '- Reclamo por escrito: invocá el art. 38 num. 1 lit. H (o lit. P) y num. 3 lit. B del Título 10 ante el operador postal y, si no lo corrige, ante la DNA.\n' +
       'Es un reclamo con norma detrás, no un capricho, pero contá con tener que hacerlo.\n' +
       'Sobre el cupo, hay tres textos que exceptúan a los libros:\n' +
@@ -2464,10 +2464,9 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
       '- Dónde vive: en una resolución escaneada y en una página secundaria.\n' +
       'Aparte, ese umbral de USD 1.000 no es un tope de exoneración, aunque la DNA lo publique como techo del canal postal.\n' +
       'Sale del inciso 2 del art. 8 de la Ley 15.913 y es la condición para que no sea preceptivo el despachante en el correo internacional.\n' +
-      'Y una última aclaración, porque induce a error todo el tiempo: cuando un courier publica "libros US$ 11,90/kg" o "libros/CD/DVD US$ 1,20/100 g", eso es TARIFA DE FLETE.\n' +
-      '- Qué es: un precio por kilo más barato que el operador decide cobrar para esa categoría.\n' +
-      '- Qué no es: una exoneración de Aduana ni un beneficio fiscal.\n' +
-      '- En la factura: el flete y los tributos son dos líneas distintas, y ninguna depende de la otra.',
+      'Y una última aclaración, porque induce a error todo el tiempo. Cuando un courier publica "libros US$ 11,90/kg" o "libros/CD/DVD US$ 1,20/100 g", eso es TARIFA DE FLETE:\n' +
+      '- Qué es: un precio por kilo más barato que el operador decide cobrar para esa categoría, no una exoneración de Aduana ni un beneficio fiscal.\n' +
+      '- Flete y tributos: son dos líneas distintas de la misma factura y ninguna depende de la otra.',
     category: 'franquicia-impuestos',
     sourceIds: [
       'todgi-t10-38',

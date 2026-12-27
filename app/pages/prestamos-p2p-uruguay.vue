@@ -302,7 +302,7 @@
             </div>
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="rule-says mb-3">{{ rule.says }}</p>
+            <ProseText class="rule-says mb-3" :text="rule.says" />
             <blockquote v-if="rule.quote" class="rule-quote mb-3">«{{ rule.quote }}»</blockquote>
             <p class="rule-meaning mb-0">
               <strong>Qué significa:</strong>
@@ -435,7 +435,7 @@
             <div class="text-caption text-medium-emphasis mb-3">{{ c.years }}</div>
             <p class="case-p mb-2"><strong>Qué vendían:</strong> {{ c.pitch }}</p>
             <p class="case-p mb-2"><strong>Cómo terminó:</strong> {{ c.outcome }}</p>
-            <p class="case-p mb-3"><strong>Números:</strong> {{ c.numbers }}</p>
+            <ProseText class="case-p mb-3" label="Números:" :text="c.numbers" />
             <a :href="c.source" target="_blank" rel="noopener" class="src-link">{{
               c.sourceLabel
             }}</a>
@@ -471,7 +471,7 @@
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">{{ w.country }}</div>
             <p class="font-weight-medium mb-2">{{ w.what }}</p>
-            <p class="case-p mb-3">{{ w.numbers }}</p>
+            <ProseText class="case-p mb-3" :text="w.numbers" />
             <a :href="w.source" target="_blank" rel="noopener" class="src-link">{{
               w.sourceLabel
             }}</a>

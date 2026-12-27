@@ -346,7 +346,12 @@ export const CONSTRUCTION_CONDITIONS: readonly ConstructionCondition[] = Object.
   {
     id: 'solo-en-obra',
     title: 'Sólo el personal que trabaja en la obra',
-    body: 'El régimen comprende únicamente al personal que cumple tareas directamente en obra (Decreto-Ley 14.411, art. 4). Quedan afuera los subcontratistas de taller y las fábricas de materiales (art. 3), y tampoco se consideran empresas de la construcción las que tienen otro giro principal, ni sus trabajadores (art. 8). Un administrativo de una constructora puede estar fuera del régimen y cobrar del empleador como cualquiera.',
+    body:
+      'El régimen comprende únicamente al personal que cumple tareas directamente en obra (Decreto-Ley 14.411, art. 4).\n' +
+      'Quedan afuera o no se consideran empresas de la construcción:\n' +
+      '- Subcontratistas de taller y fábricas de materiales: quedan afuera (art. 3).\n' +
+      '- Empresas que tienen otro giro principal: no se consideran empresas de la construcción, y tampoco entran sus trabajadores (art. 8).\n' +
+      'Un administrativo de una constructora puede estar fuera del régimen y cobrar del empleador como cualquiera.',
   },
   {
     id: 'antiguedad-todos-los-empleadores',

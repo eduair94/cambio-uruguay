@@ -78,7 +78,7 @@
               </VChip>
             </div>
             <p class="text-body-2 mb-2 body-text"><strong>Necesita:</strong> {{ vector.needs }}</p>
-            <p class="text-body-2 text-medium-emphasis mb-3 body-text">{{ vector.how }}</p>
+            <ProseText class="text-body-2 text-medium-emphasis mb-3 body-text" :text="vector.how" />
             <VRow density="comfortable" class="mb-2">
               <VCol cols="12" md="6">
                 <div class="panel panel--ok pa-3 h-100">
@@ -177,7 +177,7 @@
           class="mb-4"
           icon="mdi-alert-outline"
         >
-          <p class="text-body-2 mb-2">{{ selected.note.text }}</p>
+          <ProseText class="text-body-2 mb-2" :text="selected.note.text" />
           <SourceChips :sources="selected.note.sources" />
         </VAlert>
 
@@ -193,10 +193,12 @@
               {{ STATE_LABELS[selected.controls[id].state] }}
             </VChip>
           </div>
-          <p class="text-body-2 mb-2 body-text">{{ selected.controls[id].detail }}</p>
-          <p v-if="selected.controls[id].quote" class="quote-box pa-3 text-body-2 mb-2">
-            {{ selected.controls[id].quote }}
-          </p>
+          <ProseText class="text-body-2 mb-2 body-text" :text="selected.controls[id].detail" />
+          <ProseText
+            v-if="selected.controls[id].quote"
+            class="quote-box pa-3 text-body-2 mb-2"
+            :text="selected.controls[id].quote"
+          />
           <SourceChips :sources="selected.controls[id].sources" />
         </div>
       </VCard>
@@ -227,7 +229,7 @@
             </div>
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="text-body-2 mb-3 body-text">{{ myth.why }}</p>
+            <ProseText class="text-body-2 mb-3 body-text" :text="myth.why" />
             <p class="text-body-2 font-weight-medium mb-2 body-text">
               En su lugar: {{ myth.instead }}
             </p>
@@ -264,7 +266,7 @@
           </VChip>
         </div>
         <p class="said-box pa-3 text-body-2 mb-3">{{ claim.said }}</p>
-        <p class="text-body-2 mb-3 body-text">{{ claim.found }}</p>
+        <ProseText class="text-body-2 mb-3 body-text" :text="claim.found" />
         <SourceChips :sources="claim.sources" />
       </VCard>
     </section>
@@ -289,7 +291,10 @@
           <div class="step-num">{{ i + 1 }}</div>
           <div class="flex-grow-1">
             <p class="text-subtitle-2 font-weight-bold mb-1">{{ step.title }}</p>
-            <p class="text-body-2 text-medium-emphasis mb-2 body-text">{{ step.detail }}</p>
+            <ProseText
+              class="text-body-2 text-medium-emphasis mb-2 body-text"
+              :text="step.detail"
+            />
             <SourceChips :sources="step.sources" />
           </div>
         </div>

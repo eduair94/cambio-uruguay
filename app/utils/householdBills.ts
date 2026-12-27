@@ -898,8 +898,8 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
       'Por esa vía vuelve plata de la factura, no la heladera.\n' +
       'Que el reglamento no lo prevea no quiere decir que no exista ninguna vía por el artefacto. Esto dice la Ley 17.250:\n' +
       '- Responsabilidad: «si el vicio o riesgo de la cosa o de la prestación del servicio resulta un daño al consumidor, será responsable el proveedor de conformidad con el régimen dispuesto en el Código Civil» (art. 34).\n' +
-      '- Quién es proveedor: su art. 3 lo define incluyendo a las personas jurídicas públicas, «estatal o no estatal».\n' +
-      'Esa vía empieza con el reclamo ante el Área de Defensa del Consumidor y sigue, si no hay acuerdo, en sede judicial. No es automática: hay que probar el daño y que lo causó la prestación del servicio.\n' +
+      '- Quién es proveedor: su art. 3 define proveedor incluyendo a las personas jurídicas públicas, «estatal o no estatal».\n' +
+      'Esa vía empieza con el reclamo ante el Área de Defensa del Consumidor y sigue, si no hay acuerdo, en sede judicial; y no es automática: hay que probar el daño y que lo causó la prestación del servicio.\n' +
       'Ojo con hasta dónde llega el organismo, porque es el malentendido más caro: ordenar que te paguen el artefacto sólo lo puede hacer un juez. Lo que la ley le permite al organismo frente al proveedor es esto:\n' +
       '- Citarlo: a «una audiencia administrativa que tendrá por finalidad tentar el acuerdo entre las partes» (art. 42, lit. F). Si no va, «la incomparecencia del citado a una audiencia administrativa se tendrá como presunción simple en su contra».\n' +
       '- Sancionarlo: con multa de 20 a 4.000 UR (art. 47 de esa misma ley, que no es el art. 47 de URSEA de más arriba), que es un castigo del Estado al proveedor y no una reparación para vos.\n' +

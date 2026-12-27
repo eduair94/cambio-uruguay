@@ -371,7 +371,7 @@
       </div>
 
       <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-message-alert-outline">
-        <strong>{{ messagingNote.title }}.</strong> {{ messagingNote.body }}
+        <ProseText class="mb-0" :label="`${messagingNote.title}.`" :text="messagingNote.body" />
       </VAlert>
 
       <p class="text-caption text-medium-emphasis mt-4 mb-0">

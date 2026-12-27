@@ -89,7 +89,9 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
               <tbody>
                 <tr v-for="item in excluidos" :key="item.label">
                   <th scope="row" data-label="Caso">{{ item.label }}</th>
-                  <td data-label="Qué dice la norma">{{ item.detail }}</td>
+                  <td data-label="Qué dice la norma">
+                    <ProseText class="mb-0" :text="item.detail" />
+                  </td>
                 </tr>
               </tbody>
             </VTable>
@@ -145,7 +147,8 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
             </p>
             <BulletList>
               <li v-for="item in noPublicado" :key="item.label">
-                <strong>{{ item.label }}.</strong> {{ item.detail }}
+                <strong>{{ item.label }}.</strong>
+                <ProseText class="mb-0" :text="item.detail" />
               </li>
             </BulletList>
           </section>

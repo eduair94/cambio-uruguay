@@ -360,9 +360,8 @@
               variant="tonal"
               density="compact"
               class="my-3 text-caption"
-            >
-              {{ lounge.status }}
-            </VAlert>
+              ><ProseText class="mb-0" :text="lounge.status"
+            /></VAlert>
             <div class="text-caption text-medium-emphasis mb-1 font-weight-bold">Entran</div>
             <div class="d-flex flex-wrap ga-1 mb-3">
               <VChip v-for="n in lounge.networks" :key="n" size="x-small" variant="outlined">
@@ -421,7 +420,7 @@
             <span class="font-weight-medium">{{ faq.q }}</span>
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="text-body-2 mb-0" v-html="faq.a" />
+            <ProseText html class="text-body-2 mb-0" :text="faq.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>

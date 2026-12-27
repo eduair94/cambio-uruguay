@@ -83,7 +83,7 @@
           <article class="convert-copy mb-5">
             <h2 class="cu-block-title mb-3">{{ title }}</h2>
             <p class="text-body-1 text-grey-lighten-1 convert-prose">{{ paragraph1 }}</p>
-            <p class="text-body-1 text-grey-lighten-1 convert-prose">{{ paragraph2 }}</p>
+            <ProseText class="text-body-1 text-grey-lighten-1 convert-prose" :text="paragraph2" />
           </article>
 
           <!-- Related amounts -->

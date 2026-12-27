@@ -59,7 +59,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
               <VIcon :color="a.color" size="24">{{ a.icon }}</VIcon>
               <div>
                 <p class="text-subtitle-2 font-weight-bold mb-1">{{ a.q }}</p>
-                <p class="text-body-2 mb-0" v-html="a.a" />
+                <ProseText html class="text-body-2 mb-0" :text="a.a" />
               </div>
             </div>
           </VCard>
@@ -270,7 +270,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
             :title="s.title"
           >
             <p class="step-when mb-1">{{ s.when }}</p>
-            <p class="mb-0">{{ s.body }}</p>
+            <ProseText class="mb-0" :text="s.body" />
             <NuxtLink v-if="s.to" :to="localePath(s.to)" class="step-link">
               Elegir el régimen que te corresponde
               <VIcon size="14">mdi-arrow-right</VIcon>
@@ -321,7 +321,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
                 {{ verdictLabel(p.verdict) }}
               </VChip>
             </div>
-            <p class="text-body-2 mb-2">{{ p.detail }}</p>
+            <ProseText class="text-body-2 mb-2" :text="p.detail" />
             <div v-if="p.organisms.length" class="d-flex flex-wrap ga-1">
               <VChip v-for="o in p.organisms" :key="o" size="x-small" variant="outlined">
                 {{ o }}
@@ -339,7 +339,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
         <VExpansionPanel v-for="f in faqs" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="mb-0" v-html="f.a" />
+            <ProseText html class="mb-0" :text="f.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -506,15 +506,34 @@ const quickAnswers = [
 const faqs = [
   {
     q: '¿Es legal usar el régimen del 60% para traer mercadería que voy a revender?',
-    a: 'Sí. El Decreto 50/026 art. 2 abre la prestación única a “los titulares, sean personas físicas o jurídicas” y no exige uso personal; la Aduana lo repite en su propia página: “se pueden amparar personas jurídicas o personas físicas de cualquier edad”. La condición de <strong>uso personal y sin fines comerciales</strong> está en los arts. 3 y 4, que son los de la <strong>franquicia</strong>. Lo ilegal es lo otro: usar la franquicia para inventario, o repartirlo entre cédulas de conocidos.',
+    a:
+      'Sí. El Decreto 50/026 art. 2 abre la prestación única a “los titulares, sean personas físicas o jurídicas” y no exige uso personal.\n' +
+      '- Qué dice la Aduana: lo repite en su propia página: “se pueden amparar personas jurídicas o personas físicas de cualquier edad”.\n' +
+      '- Uso personal: la condición de <strong>uso personal y sin fines comerciales</strong> está en los arts. 3 y 4, que son los de la <strong>franquicia</strong>.\n' +
+      '- Lo ilegal: es lo otro, usar la franquicia para inventario, o repartirlo entre cédulas de conocidos.',
   },
   {
     q: '¿Puedo hacer muchos envíos de US$ 800 en el año?',
-    a: 'Ni el Decreto 50/026 ni la lista de requisitos que publica la DNA establecen un tope anual o un cupo de envíos para la prestación única: los límites que publican son <strong>por envío</strong> (US$ 800 de factura y 20 kg). Lo que sí tiene tope anual es la franquicia (US$ 800 en hasta 3 envíos), y esa no la vas a usar igual. Dicho eso, fraccionar artificialmente un mismo pedido para esquivar el tope es la clase de maniobra que la Aduana mira: si tu proveedor te factura 2.400 y llegan tres cajas el mismo día, no es lo mismo que tres compras distintas. Y antes del riesgo hay una cuenta: el mínimo de US$ 20 también es <strong>por envío</strong>, así que una caja de menos de US$ 20 paga más de impuesto que de mercadería — está <a href="/impuesto-temu-uruguay">calculado compra por compra acá</a>, con lo que cambia según desde dónde factura la plataforma.',
+    a:
+      'Ni el Decreto 50/026 ni la lista de requisitos que publica la DNA establecen un tope anual o un cupo de envíos para la prestación única.\n' +
+      '- Prestación única: los límites que publican son <strong>por envío</strong> (US$ 800 de factura y 20 kg).\n' +
+      '- Franquicia: sí tiene tope anual (US$ 800 en hasta 3 envíos), y esa no la vas a usar igual.\n' +
+      'Dicho eso, hay una maniobra riesgosa y, antes del riesgo, una cuenta:\n' +
+      '- Fraccionar un pedido: hacerlo artificialmente para esquivar el tope es la clase de maniobra que la Aduana mira.\n' +
+      '- Tres cajas el mismo día: si tu proveedor te factura 2.400 y llegan así, no es lo mismo que tres compras distintas.\n' +
+      '- Mínimo de US$ 20: también es <strong>por envío</strong>, así que una caja de menos de US$ 20 paga más de impuesto que de mercadería.\n' +
+      'Esa cuenta está <a href="/impuesto-temu-uruguay">calculado compra por compra acá</a>, con lo que cambia según desde dónde factura la plataforma.',
   },
   {
     q: '¿Por qué el 60% suele salir más barato que el DUA si el arancel es mucho menor?',
-    a: 'Porque el DUA tiene <strong>costos fijos</strong> por envío — honorarios del despachante, terminal, depósito — que no dependen del valor, y porque el IVA se calcula sobre el valor en aduana <em>más</em> el arancel, no sobre la mercadería sola (Título 10 art. 13 lit. B). La <strong>tasa consular</strong> se paga aparte pero <strong>no</strong> integra esa base. Con un arancel del 10% más la tasa consular, la carga combinada ronda el 39%; recién por encima de cierto valor de factura los costos fijos se diluyen y el DUA gana. Un detalle que el simulador no aplica: si el que importa es un <strong>no contribuyente</strong> (una persona física sin RUT), el mismo artículo incrementa un 50% la base del IVA, y ahí el DUA sale bastante más caro de lo que muestra el cuadro. El simulador de arriba te da el punto de cruce asumiendo que importás como contribuyente.',
+    a:
+      'Porque el DUA tiene <strong>costos fijos</strong> por envío que no dependen del valor, y porque el IVA se calcula sobre el valor en aduana <em>más</em> el arancel, no sobre la mercadería sola (Título 10 art. 13 lit. B).\n' +
+      '- Costos fijos por envío: honorarios del despachante, terminal, depósito.\n' +
+      '- La <strong>tasa consular</strong> se paga aparte pero <strong>no</strong> integra la base del IVA.\n' +
+      '- Carga combinada: con un arancel del 10% más la tasa consular, ronda el 39%.\n' +
+      '- Cuándo gana el DUA: recién por encima de cierto valor de factura, cuando los costos fijos se diluyen.\n' +
+      'Un detalle que el simulador no aplica: si el que importa es un <strong>no contribuyente</strong> (una persona física sin RUT), el mismo art. 13 incrementa un 50% la base del IVA, y ahí el DUA sale bastante más caro de lo que muestra el cuadro.\n' +
+      'El simulador de arriba te da el punto de cruce asumiendo que importás como contribuyente.',
   },
   {
     q: '¿Y si el envío llega con el 60% pero yo no lo pago?',
@@ -522,11 +541,21 @@ const faqs = [
   },
   {
     q: '¿Puedo importar con monotributo?',
-    a: 'Sí. El Decreto 220/998 art. 132 prevé que los amparados por el monotributo paguen el IVA <strong>como no contribuyentes</strong> en el momento de la importación, y el art. 116 lit. c los exime del anticipo. La contra es que ese IVA queda como <strong>costo</strong>: no lo deducís. Una pequeña empresa del literal E también puede tener giro importador (Consulta DGI 6.410) — paga IVA importación y anticipo, y el anticipo lo descuenta del IVA mínimo mensual. Un contribuyente de IRAE con IVA general sí deduce el IVA, y por eso el mismo producto le cuesta menos.',
+    a:
+      'Sí. La contra es que el IVA que pagás en la importación con monotributo queda como <strong>costo</strong>: no lo deducís.\n' +
+      'El tratamiento cambia según cómo tributes:\n' +
+      '- Monotributo: el Decreto 220/998 art. 132 prevé que los amparados paguen el IVA <strong>como no contribuyentes</strong> en el momento de la importación, y el art. 116 lit. c los exime del anticipo.\n' +
+      '- Pequeña empresa del literal E: también puede tener giro importador (Consulta DGI 6.410). Paga IVA importación y anticipo, y el anticipo lo descuenta del IVA mínimo mensual.\n' +
+      '- Contribuyente de IRAE con IVA general: sí deduce el IVA, y por eso el mismo producto le cuesta menos.',
   },
   {
     q: '¿Los power banks realmente no entran?',
-    a: 'No por courier, en la práctica. Un power bank <em>es</em> una batería de litio suelta, y los operadores postales publican que no transportan baterías de litio sin el dispositivo que alimentan. No es un permiso que se saque: es una restricción de transporte aéreo. Las alternativas son traerlos como carga con documentación de mercancía peligrosa (DUA y despachante) o comprarlos a un importador local. Confirmalo con tu courier <strong>antes</strong> de pagarle al proveedor.',
+    a:
+      'No por courier, en la práctica. Un power bank <em>es</em> una batería de litio suelta, y los operadores postales publican que no transportan baterías de litio sin el dispositivo que alimentan.\n' +
+      'No es un permiso que se saque: es una restricción de transporte aéreo. Las alternativas son dos:\n' +
+      '- Traerlos como carga: con documentación de mercancía peligrosa (DUA y despachante).\n' +
+      '- Comprarlos acá: a un importador local.\n' +
+      'Confirmalo con tu courier <strong>antes</strong> de pagarle al proveedor.',
   },
   {
     q: '¿Y si mi producto necesita un certificado y no lo tengo?',

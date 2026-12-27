@@ -49,7 +49,7 @@
           <p class="milestone__source text-caption text-medium-emphasis mb-2">
             <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />{{ m.source }}
           </p>
-          <p class="milestone__detail text-body-2 mb-0">{{ m.detail }}</p>
+          <ProseText class="milestone__detail text-body-2 mb-0" :text="m.detail" />
         </div>
       </div>
     </section>
@@ -147,7 +147,7 @@
               </VChip>
             </td>
             <td data-label="Detalle" class="text-caption text-medium-emphasis">
-              {{ rule.detail }}
+              <ProseText class="mb-0" :text="rule.detail" />
             </td>
           </tr>
         </tbody>
@@ -196,7 +196,7 @@
               <span class="font-weight-medium">{{ c.label }}</span>
             </td>
             <td data-label="Detalle" class="cu-cell-prose text-caption text-medium-emphasis">
-              {{ c.detail }}
+              <ProseText class="mb-0" :text="c.detail" />
             </td>
             <td data-label="Fuente" class="text-caption text-no-wrap">{{ c.source }}</td>
           </tr>
@@ -241,9 +241,10 @@
     <!-- Construcción -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">En la construcción lo paga el BPS</h2>
-      <p class="section-intro text-medium-emphasis mb-3">
-        {{ AGUINALDO_CONSTRUCTION.mechanism }}
-      </p>
+      <ProseText
+        class="section-intro text-medium-emphasis mb-3"
+        :text="AGUINALDO_CONSTRUCTION.mechanism"
+      />
       <p class="section-intro text-medium-emphasis mb-3">
         {{ AGUINALDO_CONSTRUCTION.periods }}
       </p>
@@ -289,7 +290,7 @@
               data-label="Qué dice la fuente oficial"
               class="cu-cell-prose text-caption text-medium-emphasis"
             >
-              {{ l.detail }}
+              <ProseText class="mb-0" :text="l.detail" />
             </td>
           </tr>
         </tbody>
@@ -299,9 +300,11 @@
     <!-- Jubilados -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">{{ AGUINALDO_RETIREES.headline }}</h2>
-      <p class="section-intro text-medium-emphasis mb-3">
-        {{ AGUINALDO_RETIREES.detail }} {{ AGUINALDO_RETIREES.benefit }}
-      </p>
+      <ProseText
+        class="section-intro text-medium-emphasis mb-3"
+        :text="AGUINALDO_RETIREES.detail"
+      />
+      <p class="section-intro text-medium-emphasis mb-3">{{ AGUINALDO_RETIREES.benefit }}</p>
       <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-account-cash-outline" color="warning" size="18" class="mr-1" />

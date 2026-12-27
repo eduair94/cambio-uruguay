@@ -324,7 +324,7 @@
           {{ checkLabel[route.checksClearing] }}
         </VChip>
         <p class="route-detail-text mt-2">{{ route.forClearing }}</p>
-        <p class="route-detail-text"><strong>Ojo:</strong> {{ route.caveat }}</p>
+        <ProseText class="route-detail-text" label="Ojo:" :text="route.caveat" />
         <p class="route-detail-source mb-0">
           <a
             v-if="route.sourceUrl"
@@ -425,7 +425,7 @@
         <VIcon :color="p.color" size="20">{{ p.icon }}</VIcon>
         <div>
           <strong>{{ p.title }}</strong>
-          <p class="mb-0">{{ p.text }}</p>
+          <ProseText class="mb-0" :text="p.text" />
         </div>
       </div>
     </div>

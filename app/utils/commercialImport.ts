@@ -581,7 +581,11 @@ export const PRODUCT_CHECKS: readonly ProductCheck[] = Object.freeze([
     verdict: 'no-requiere',
     organisms: ['URSEA'],
     detail:
-      'No necesita autorización previa. Queda dentro del alcance del Reglamento de Seguridad de Productos Eléctricos de Baja Tensión por su tensión de entrada, pero la lista de productos que exigen autorización de URSEA antes de comercializar (Anexos II, V y VI) es cerrada y no incluye cargadores ni fuentes de alimentación. Ojo: URSEA igual puede exigirle al importador que demuestre el cumplimiento de los requisitos esenciales de seguridad, así que guardá la ficha técnica y el certificado del fabricante.',
+      'No necesita autorización previa de URSEA, pero igual te pueden exigir que demuestres que es seguro.\n' +
+      '- Reglamento: por su tensión de entrada, queda dentro del alcance del Reglamento de Seguridad de Productos Eléctricos de Baja Tensión.\n' +
+      '- Lista de autorización previa: la de productos que exigen autorización de URSEA antes de comercializar (Anexos II, V y VI) es cerrada y no incluye cargadores ni fuentes de alimentación.\n' +
+      '- Ojo: URSEA igual puede exigirle al importador que demuestre el cumplimiento de los requisitos esenciales de seguridad.\n' +
+      'Así que guardá la ficha técnica y el certificado del fabricante.',
     sourceIds: ['ursea-rspebt', 'ursea-tramite'],
   },
   {
@@ -641,7 +645,13 @@ export const PRODUCT_CHECKS: readonly ProductCheck[] = Object.freeze([
     verdict: 'requiere',
     organisms: ['URSEC'],
     detail:
-      'Un celular transmite en espectro licenciado, así que no lo alcanza la excepción de Wi-Fi/Bluetooth: la DNA lo lista entre los equipos que necesitan certificado de URSEC, junto con el router con módem celular, el GPS, el handy y la cámara con conexión celular. El certificado se pide por VUCE y cuesta entre $ 204 y $ 239, y $ 852 cuando el equipo además requiere homologación; el plazo máximo de intervención de URSEC es de 2 días hábiles, pero la homologación en sí puede demorar hasta 120 días.',
+      'Un celular necesita certificado de URSEC: transmite en espectro licenciado, así que no lo alcanza la excepción de Wi-Fi/Bluetooth.\n' +
+      'La DNA lo lista entre los equipos que necesitan ese certificado, junto con el router con módem celular, el GPS, el handy y la cámara con conexión celular.\n' +
+      'El certificado se pide por VUCE, con estos costos y plazos:\n' +
+      '- Costo del certificado: entre $ 204 y $ 239.\n' +
+      '- Si además requiere homologación: $ 852.\n' +
+      '- Plazo máximo de intervención de URSEC: 2 días hábiles.\n' +
+      '- Homologación en sí: puede demorar hasta 120 días.',
     sourceIds: ['ursec-tramite', 'vuce-ursec'],
   },
   {
@@ -720,7 +730,13 @@ export const FORMALIZATION_STEPS: readonly FormalizationStep[] = Object.freeze([
     id: 'regimen-fiscal',
     title: 'Cómo pega el régimen fiscal en lo que importás',
     when: 'Al elegir entre monotributo, literal E e IRAE',
-    body: 'Una pequeña empresa del literal E puede tener giro importador: paga IVA importación (código 550) y anticipo de IVA importación (código 551), y el anticipo lo descuenta del IVA mínimo mensual o lo pide en certificados de crédito — pero el IVA de la importación le queda como costo, no como crédito fiscal. El monotributista importa como no contribuyente de IVA y no paga anticipos. Un contribuyente de IRAE con IVA general sí deduce el IVA de la importación: por eso el mismo producto le termina costando menos.',
+    body:
+      'El mismo producto le termina costando menos a un contribuyente de IRAE con IVA general, porque sí deduce el IVA de la importación.\n' +
+      'En los otros dos regímenes es distinto:\n' +
+      '- Pequeña empresa del literal E: puede tener giro importador. Paga IVA importación (código 550) y anticipo de IVA importación (código 551).\n' +
+      '- Anticipo del literal E: lo descuenta del IVA mínimo mensual o lo pide en certificados de crédito.\n' +
+      '- IVA de la importación del literal E: le queda como costo, no como crédito fiscal.\n' +
+      '- Monotributista: importa como no contribuyente de IVA y no paga anticipos.',
     sourceIds: ['dgi-consulta-6410', 'decreto-220-998'],
     to: '/que-empresa-abrir-uruguay',
   },

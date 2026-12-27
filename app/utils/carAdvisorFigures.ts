@@ -221,11 +221,11 @@ export const CAR_ADVISOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-usado',
     question: '¿Cómo se calcula la patente de un auto usado en 2026?',
     answer:
-      'Según el Texto Ordenado del SUCIVE 2026, un auto usado paga el 4,5 % de su valor de mercado oficial (el aforo), pasado a pesos con un dólar fijo de $ 41,826.\n' +
+      'Según el Texto Ordenado del SUCIVE 2026, un auto usado paga el 4,5 % de su valor de mercado oficial (el aforo), pasado a pesos con un dólar fijo de $\u00A041,826.\n' +
       'Hay reglas propias según el tipo de auto y la forma de pago:\n' +
       '- Eléctrico usado: paga 2,25 % del valor sin IVA.\n' +
       '- Híbridos: no tienen alícuota propia y pagan como cualquier auto.\n' +
-      '- Mínimo: ningún modelo 1992 o posterior paga menos de $ 8.770,10 al año.\n' +
+      '- Mínimo: ningún modelo 1992 o posterior paga menos de $\u00A08.770,10 al año.\n' +
       '- Bonificación: 20 % pagando el año entero con la primera cuota, o 10 % pagando cada cuota en fecha, sin acumularse.\n' +
       'Acá mostramos lo que declaran los avisos de ese modelo y año cuando hay dos o más.\n' +
       'Si no, estimamos con lo que se pide y lo corregimos, porque el aforo suele quedar arriba del precio pedido.\n' +

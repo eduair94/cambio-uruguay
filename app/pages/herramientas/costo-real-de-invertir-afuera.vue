@@ -264,7 +264,7 @@
         >. Podés cambiarlo arriba: no lo damos por verificado, pero si elegís otra ruta la cuenta te
         avisa.
       </p>
-      <p v-if="broker.note" class="text-caption tool-muted mt-1 mb-0">{{ broker.note }}</p>
+      <ProseText v-if="broker.note" class="text-caption tool-muted mt-1 mb-0" :text="broker.note" />
 
       <!-- Los aranceles son PRECIO COMERCIAL: el preset es un default fechado, no un dato. -->
       <VExpansionPanels v-if="route === 'internacional'" variant="accordion" class="mt-4">
@@ -358,7 +358,11 @@
                 · {{ bank.outbound.publishedVersion }}</template
               >
             </p>
-            <p v-if="bank.note" class="text-caption tool-muted mt-1 mb-0">{{ bank.note }}</p>
+            <ProseText
+              v-if="bank.note"
+              class="text-caption tool-muted mt-1 mb-0"
+              :text="bank.note"
+            />
           </template>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -618,7 +622,7 @@
             Estate tax de EE.UU.: un fondo irlandés queda fuera del alcance, valga lo que valga.
           </template>
         </p>
-        <p class="mb-0">{{ result.estateTax.note }}</p>
+        <ProseText class="mb-0" :text="result.estateTax.note" />
       </VAlert>
     </VCard>
 

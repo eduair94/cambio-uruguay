@@ -68,7 +68,7 @@
       </VRow>
 
       <VAlert type="success" variant="tonal" density="comfortable" class="mt-5">
-        <p class="mb-2"><strong>Antes de anotar tu mes:</strong> {{ ASSE_ANYTIME_RULE }}</p>
+        <ProseText class="mb-2" label="Antes de anotar tu mes:" :text="ASSE_ANYTIME_RULE" />
         <p class="mb-0">{{ POST_CHANGE_LOCK_RULE }}</p>
       </VAlert>
 
@@ -109,7 +109,7 @@
         <VCol v-for="r in MOBILITY_REQUIREMENTS" :key="r.label" class="pair-col" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ r.label }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="r.detail" />
           </VCard>
         </VCol>
       </VRow>
@@ -131,7 +131,7 @@
                 <VChip size="x-small" variant="tonal" color="info">{{ e.when }}</VChip>
               </div>
             </div>
-            <p class="mb-0 text-medium-emphasis">{{ e.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="e.detail" />
           </VCard>
         </VCol>
       </VRow>
@@ -152,7 +152,7 @@
               <VIcon :icon="f.icon" color="primary" class="mr-3 mt-1" />
               <div>
                 <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ f.title }}</h3>
-                <p class="mb-0 text-medium-emphasis">{{ f.detail }}</p>
+                <ProseText class="mb-0 text-medium-emphasis" :text="f.detail" />
               </div>
             </div>
           </VCard>
@@ -220,7 +220,7 @@
               <VIcon :icon="f.icon" color="primary" class="mr-3 mt-1" />
               <div>
                 <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ f.title }}</h3>
-                <p class="mb-0 text-medium-emphasis">{{ f.detail }}</p>
+                <ProseText class="mb-0 text-medium-emphasis" :text="f.detail" />
               </div>
             </div>
           </VCard>
@@ -259,7 +259,7 @@
               <VIcon :icon="r.icon" color="primary" class="mr-3 mt-1" />
               <div>
                 <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ r.title }}</h3>
-                <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
+                <ProseText class="mb-0 text-medium-emphasis" :text="r.detail" />
               </div>
             </div>
           </VCard>
@@ -282,7 +282,7 @@
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <VIcon :icon="p.icon" color="primary" class="mb-2" />
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ p.label }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ p.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="p.detail" />
           </VCard>
         </VCol>
       </VRow>

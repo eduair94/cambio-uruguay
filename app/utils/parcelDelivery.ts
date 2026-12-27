@@ -275,7 +275,12 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'Elegir una oficina del Correo como punto de entrega, en vez de tu casa.',
     verdict: 'no',
     detail:
-      'El Correo publica el retiro en sucursal —"el destinatario podrá recibir el envío en su domicilio o empresa, o retirarlo en la sucursal de Correo Uruguayo que elija"— pero eso es paquetería NACIONAL despachada por su plataforma, y ahí lo habilita el remitente al despachar, no vos. Para un envío internacional entrante no publica el equivalente: su formulario de declaración pide una dirección postal —departamento, localidad, calle, número de puerta, apartamento, manzana, solar y código postal— y no admite una oficina. Ninguna de sus 46 preguntas frecuentes toca la entrega, y su glosario no define ni "aviso de visita" ni "lista de correos".',
+      'Para un envío internacional entrante, el Correo no publica el retiro en sucursal. Lo publica para paquetería NACIONAL despachada por su plataforma, y ahí lo habilita el remitente al despachar, no vos.\n' +
+      'Para esos envíos nacionales dice: "el destinatario podrá recibir el envío en su domicilio o empresa, o retirarlo en la sucursal de Correo Uruguayo que elija".\n' +
+      'Para los internacionales, esto es lo que hay en su formulario, sus preguntas frecuentes y su glosario:\n' +
+      '- Formulario de declaración: pide una dirección postal (departamento, localidad, calle, número de puerta, apartamento, manzana, solar y código postal) y no admite una oficina.\n' +
+      '- Preguntas frecuentes: ninguna de las 46 toca la entrega.\n' +
+      '- Glosario: no define ni "aviso de visita" ni "lista de correos".',
     channels: ['correo-simple', 'correo-ems'],
     sources: [S.correoNacional, S.correoDeclarar, S.redditSucursal],
   },
@@ -285,7 +290,15 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'Una casilla con número propio en el local que elijas, que funciona como dirección postal.',
     verdict: 'depende',
     detail:
-      'Es lo único parecido que existe publicado, y la ley postal la reconoce expresamente: la entrega incluye "la actividad de distribución o entrega en apartados o casillas postales". El Correo la alquila a uruguayos, extranjeros y empresas en cualquier local habilitado, en planes de 6, 12 o 24 meses, y lista entre sus beneficios "recibir compras realizadas por Internet" y "asegurar la privacidad de su domicilio habitual". Su tarifario incluso contempla que lleguen paquetes: cobra almacenaje de $\u00A050 por kilo cuando se superan el plazo o las dimensiones contratadas. Tamaños y precios vigentes desde el 01/11/2025: chica 13 × 14 × 36 cm desde $\u00A01.558 por 6 meses, y grande 27 × 30 × 36 cm hasta $\u00A06.157 por 24 meses. Los dos peros son de tamaño y de silencio: no entra cualquier paquete, ninguna fuente oficial dice qué pasa con un envío internacional que pasó por Aduana, y no encontramos una sola experiencia contada de alguien que lo haya hecho.',
+      'Es lo único parecido que existe publicado, con dos peros: no entra cualquier paquete y ninguna fuente oficial dice qué pasa con un envío internacional que pasó por Aduana.\n' +
+      'Tampoco encontramos una sola experiencia contada de alguien que lo haya hecho.\n' +
+      'Esto es lo que está publicado sobre la casilla:\n' +
+      '- Ley postal: la reconoce expresamente, porque la entrega incluye "la actividad de distribución o entrega en apartados o casillas postales".\n' +
+      '- Quién puede alquilarla: uruguayos, extranjeros y empresas, en cualquier local habilitado del Correo.\n' +
+      '- Planes: de 6, 12 o 24 meses.\n' +
+      '- Beneficios que lista el Correo: entre ellos, "recibir compras realizadas por Internet" y "asegurar la privacidad de su domicilio habitual".\n' +
+      '- Almacenaje: el tarifario del Correo incluso contempla que lleguen paquetes, y cobra $\u00A050 por kilo cuando se superan el plazo o las dimensiones contratadas.\n' +
+      '- Tamaños y precios: chica 13 × 14 × 36 cm desde $\u00A01.558 por 6 meses, y grande 27 × 30 × 36 cm hasta $\u00A06.157 por 24 meses, vigentes desde el 01/11/2025.',
     channels: ['correo-simple', 'correo-ems'],
     sources: [S.leyPostal, S.correoCasilla, S.correoTarifas],
   },
@@ -295,7 +308,12 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'Puntos de retiro en comercios, estaciones de servicio y locales de logística.',
     verdict: 'si',
     detail:
-      'Es la vía que realmente existe. PuntoMio publica 20 puntos de retiro tercerizados en la red de UES —11 en Montevideo y 9 en el interior— con tres reglas concretas: el paquete recién queda disponible 24 horas después de llegar, tenés 7 días corridos desde el mail de aviso, y lo puede retirar cualquiera presentando el número de rastreo y su propia cédula. Si el paquete es voluminoso conviene mandarlo a un local de UES y no a una estación de servicio, porque si no entra lo reasignan.',
+      'Es la vía que realmente existe: PuntoMio publica 20 puntos de retiro tercerizados en la red de UES, 11 en Montevideo y 9 en el interior.\n' +
+      'Tiene tres reglas concretas:\n' +
+      '- Cuándo está disponible: recién 24 horas después de que llega el paquete.\n' +
+      '- Plazo para retirar: tenés 7 días corridos desde el mail de aviso.\n' +
+      '- Quién puede retirarlo: cualquiera, presentando el número de rastreo y su propia cédula.\n' +
+      'Si el paquete es voluminoso conviene mandarlo a un local de UES y no a una estación de servicio, porque si no entra lo reasignan.',
     channels: ['courier'],
     sources: [S.puntomio, S.ues],
   },
@@ -305,7 +323,12 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'Ir vos hasta el local del courier en vez de esperar el reparto.',
     verdict: 'si',
     detail:
-      'Varios lo tienen como modalidad configurable. En Gripper la modalidad es una preferencia de tu cuenta —"entrega a domicilio" o "retirar en oficina"— y hasta el mail automático cambia según cuál tengas puesta. Aerobox lo ofrece en su propio local de Montevideo. Envía Mi Compra deja pasar de domicilio a retiro en oficina con un mail, después del aviso de que el paquete está listo. Para retirarlo en oficina, Gripper pide autorización por mail (nombre y cédula, desde el correo registrado) si va otra persona.',
+      'Varios couriers lo tienen como modalidad configurable.\n' +
+      'Cómo funciona en cada uno:\n' +
+      '- Gripper: la modalidad es una preferencia de tu cuenta, "entrega a domicilio" o "retirar en oficina", y hasta el mail automático cambia según cuál tengas puesta.\n' +
+      '- Gripper, si va otra persona: para retirarlo en oficina pide autorización por mail (nombre y cédula, desde el correo registrado).\n' +
+      '- Aerobox: lo ofrece en su propio local de Montevideo.\n' +
+      '- Envía Mi Compra: deja pasar de domicilio a retiro en oficina con un mail, después del aviso de que el paquete está listo.',
     channels: ['courier'],
     sources: [S.gripperModalidad, S.aerobox, S.enviamicompra, S.gripperAutorizar],
   },
@@ -315,7 +338,12 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'El trabajo, la casa de un familiar, la portería de un edificio.',
     verdict: 'si',
     detail:
-      'Acá está el dato que casi nadie publica: la dirección NO es un requisito de la franquicia. Los requisitos están en el art. 4 del decreto y ninguno menciona el domicilio; la dirección aparece en el art. 9, que es información de control, y la Aduana la define por su función — pide el domicilio "permitiendo la correcta localización para la entrega". Su propio registro de usuarios va más lejos: separa el "domicilio de residencia" de las "direcciones adicionales donde solicite la entrega de los envíos", te deja cargar varias y cambiarlas cuando quieras. O sea que el lugar es tuyo para elegir. Lo que no podés tocar es el nombre.',
+      'Acá está el dato que casi nadie publica: la dirección NO es un requisito de la franquicia. O sea que el lugar es tuyo para elegir; lo que no podés tocar es el nombre.\n' +
+      'Esto dicen el decreto y la Aduana:\n' +
+      '- Requisitos de la franquicia: están en el art. 4 del decreto y ninguno menciona el domicilio.\n' +
+      '- Dónde aparece la dirección: en el art. 9, que es información de control.\n' +
+      '- Para qué la pide la Aduana: la define por su función, pide el domicilio "permitiendo la correcta localización para la entrega".\n' +
+      '- Registro de usuarios de la Aduana: va más lejos y separa el "domicilio de residencia" de las "direcciones adicionales donde solicite la entrega de los envíos". Te deja cargar varias y cambiarlas cuando quieras.',
     channels: ['correo-simple', 'correo-ems', 'courier'],
     sources: [S.decreto4, S.decreto9, S.rg11, S.rg10],
   },
@@ -325,7 +353,12 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'Comprarlo vos y ponerlo a nombre de quien lo va a recibir.',
     verdict: 'no',
     detail:
-      'Esto sí rompe la franquicia. El decreto exige una cadena de tres: el titular de la tarjeta, el titular de la compra y el destinatario del envío tienen que ser la misma persona. Si no coinciden, ese envío pierde la franquicia y se liquida la prestación única del 60%, con un mínimo de US$\u00A020. El consuelo es que no te frena el paquete y —esto casi nadie lo sabe— esa operación tampoco te consume uno de los 3 envíos anuales ni cupo de los US$\u00A0800. En junio de 2026 alguien contó el caso exacto: puso su casilla en una compra que iba a nombre de su pareja y quedó con la factura a un nombre y el envío a otro.',
+      'Esto sí rompe la franquicia. El decreto exige una cadena de tres: el titular de la tarjeta, el titular de la compra y el destinatario del envío tienen que ser la misma persona.\n' +
+      'Si no coinciden, pasa esto:\n' +
+      '- Franquicia: ese envío la pierde y se liquida la prestación única del 60%, con un mínimo de US$\u00A020.\n' +
+      '- Paquete: el consuelo es que no te lo frena.\n' +
+      '- Cupo anual: esa operación tampoco te consume uno de los 3 envíos anuales ni cupo de los US$\u00A0800, y esto casi nadie lo sabe.\n' +
+      'En junio de 2026 alguien contó el caso exacto: puso su casilla en una compra que iba a nombre de su pareja y quedó con la factura a un nombre y el envío a otro.',
     channels: ['correo-simple', 'correo-ems', 'courier'],
     sources: [S.decreto4, S.decreto15, S.redditDireccion],
   },
@@ -335,7 +368,11 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'Vos seguís siendo el destinatario; sólo cambia quién firma.',
     verdict: 'si',
     detail:
-      'Recibirlo no es lo mismo que ser el destinatario. El único estándar de entrega que el Correo publica pieza por pieza —el de la carta certificada— habla de entrega en mano contra firma y cédula de "la persona responsable" mayor de edad, no del destinatario, y su glosario confirma que se registra el documento de quien recibe. UES dice directamente que cualquier persona mayor de 18 años puede recibir o retirar. Ojo con la excepción de Gripper: en el domicilio no hace falta autorización, pero para retirar en oficina o para dejarlo en portería sí.',
+      'Recibirlo no es lo mismo que ser el destinatario. UES dice directamente que cualquier persona mayor de 18 años puede recibir o retirar.\n' +
+      'En el Correo y en Gripper es así:\n' +
+      '- Correo: el único estándar de entrega que publica pieza por pieza, el de la carta certificada, habla de entrega en mano contra firma y cédula de "la persona responsable" mayor de edad, no del destinatario.\n' +
+      '- Glosario del Correo: confirma que se registra el documento de quien recibe.\n' +
+      '- Gripper: ojo con la excepción, porque en el domicilio no hace falta autorización, pero para retirar en oficina o para dejarlo en portería sí.',
     channels: ['correo-simple', 'correo-ems', 'courier'],
     sources: [S.correoCartas, S.ues, S.gripperAutorizar],
   },
@@ -345,7 +382,12 @@ export const DELIVERY_OPTIONS: DeliveryOption[] = [
     what: 'Corregir la dirección después de haber comprado.',
     verdict: 'depende',
     detail:
-      'Depende enteramente del operador, porque la norma no lo regula: los términos "reexpedición", "redirección" y "cambio de domicilio" no existen en el Decreto 50/026 ni en las resoluciones del régimen. Lo único que la norma prevé para un paquete que no se va a entregar es devolverlo a origen, a tu costo y dentro de los 30 días. Del lado de los operadores: Gripper deja cambiar dirección o modalidad desde el panel, salvo dentro de las 24 horas previas a una entrega ya coordinada; UES dice sin vueltas que una vez confirmada la compra no se cambia la dirección, ni tampoco el pick up donde cayó el paquete si te queda lejos. El Correo no publica ningún procedimiento.',
+      'Depende enteramente del operador, porque la norma no lo regula: los términos "reexpedición", "redirección" y "cambio de domicilio" no existen en el Decreto 50/026 ni en las resoluciones del régimen.\n' +
+      'Lo único que la norma prevé para un paquete que no se va a entregar es devolverlo a origen, a tu costo y dentro de los 30 días.\n' +
+      'Del lado de los operadores:\n' +
+      '- Gripper: deja cambiar dirección o modalidad desde el panel, salvo dentro de las 24 horas previas a una entrega ya coordinada.\n' +
+      '- UES: dice sin vueltas que una vez confirmada la compra no se cambia la dirección, ni tampoco el pick up donde cayó el paquete si te queda lejos.\n' +
+      '- Correo: no publica ningún procedimiento.',
     channels: ['correo-simple', 'correo-ems', 'courier'],
     sources: [S.rg11, S.gripperModalidad, S.ues],
   },

@@ -22,7 +22,7 @@
     <VAlert type="info" variant="tonal" class="mb-6" density="comfortable">
       <div class="text-subtitle-2 font-weight-bold mb-1">{{ ORDEN_PUBLICO.titulo }}</div>
       <div class="text-body-2">
-        {{ ORDEN_PUBLICO.texto }}
+        <ProseText class="mb-0" :text="ORDEN_PUBLICO.texto" />
         <span class="text-caption text-medium-emphasis d-block mt-1">
           {{ ORDEN_PUBLICO.articulo }}
         </span>
@@ -42,7 +42,9 @@
             <td data-label="Punto" class="font-weight-medium" style="min-width: 250px">
               {{ r.titulo }}
             </td>
-            <td data-label="Qué dice" class="cu-cell-prose text-body-2">{{ r.texto }}</td>
+            <td data-label="Qué dice" class="cu-cell-prose text-body-2">
+              <ProseText class="mb-0" :text="r.texto" />
+            </td>
             <td data-label="Norma" class="text-caption text-medium-emphasis">
               {{ articleText(r.articulo) }}
             </td>
@@ -59,7 +61,7 @@
         </template>
         <VListItemTitle class="font-weight-medium text-wrap">{{ r.titulo }}</VListItemTitle>
         <VListItemSubtitle class="text-wrap text-body-2">
-          {{ r.texto }}
+          <ProseText class="mb-0" :text="r.texto" />
           <span class="text-caption d-block mt-1">{{ articleText(r.articulo) }}</span>
         </VListItemSubtitle>
       </VListItem>
@@ -76,7 +78,7 @@
       density="comfortable"
     >
       <div class="text-subtitle-2 font-weight-bold mb-1">{{ r.titulo }}</div>
-      <div class="text-body-2">{{ r.texto }}</div>
+      <div class="text-body-2"><ProseText class="mb-0" :text="r.texto" /></div>
     </VAlert>
 
     <!-- `:emit-schema="false"`: el FAQPage de esta página va en su propio `@graph`, abajo.

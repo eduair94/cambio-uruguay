@@ -47,7 +47,7 @@
           <!-- Definition -->
           <article class="term-article">
             <h2 class="cu-block-title mb-3">Definición</h2>
-            <p class="text-body-1 text-grey-lighten-1 term-prose">{{ term.body }}</p>
+            <ProseText class="text-body-1 text-grey-lighten-1 term-prose" :text="term.body" />
             <p v-if="term.page" class="text-body-1 text-grey-lighten-1 term-prose term-page-link">
               {{ term.page.text }}
               <NuxtLink :to="localePath(term.page.to)" data-cta="glosario-pagina-propia">{{

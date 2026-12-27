@@ -294,7 +294,7 @@
                   <span class="font-weight-medium">{{ condition.title }}</span>
                 </VExpansionPanelTitle>
                 <VExpansionPanelText>
-                  <p class="text-body-2 constr-prose">{{ condition.body }}</p>
+                  <ProseText class="text-body-2 constr-prose" :text="condition.body" />
                 </VExpansionPanelText>
               </VExpansionPanel>
             </VExpansionPanels>

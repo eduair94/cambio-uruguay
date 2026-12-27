@@ -123,7 +123,7 @@
               <dd>{{ item.reference }}</dd>
             </div>
           </dl>
-          <p class="text-body-2 mb-0"><strong>Qué cambia:</strong> {{ item.effect }}</p>
+          <ProseText class="text-body-2 mb-0" label="Qué cambia:" :text="item.effect" />
         </article>
       </div>
     </section>

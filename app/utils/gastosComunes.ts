@@ -79,7 +79,9 @@ export const LA_DEUDA: readonly ReglaGasto[] = Object.freeze([
 export const ORDEN_PUBLICO: ReglaGasto = Object.freeze({
   titulo: 'Nada de esto se puede cambiar por contrato ni por reglamento',
   texto:
-    'La norma dice que lo dispuesto en ese artículo es de orden público y se aplica a todos los regímenes de propiedad horizontal y a los condominios ya existentes, cualesquiera fuesen las estipulaciones contractuales o de los reglamentos de la copropiedad. Un reglamento que fije un interés mayor, que capitalice, o que estire la prescripción, no vale en esa parte — por más que lo hayas firmado y por más viejo que sea el edificio.',
+    'Un reglamento que fije un interés mayor, que capitalice, o que estire la prescripción, no vale en esa parte, por más que lo hayas firmado y por más viejo que sea el edificio.\n' +
+    'La norma dice que lo dispuesto en ese artículo es de orden público y se aplica a todos los regímenes de propiedad horizontal y a los condominios ya existentes.\n' +
+    'Se aplica cualesquiera fuesen las estipulaciones contractuales o de los reglamentos de la copropiedad.',
   articulo: 'Decreto-Ley 14.560, art. 14',
 })
 
@@ -116,7 +118,12 @@ export const SIN_RESPUESTA: readonly ReglaGasto[] = Object.freeze([
   {
     titulo: 'Si comprás un apartamento con deuda, ¿la pagás vos?',
     texto:
-      'Ni el artículo 14 del Decreto-Ley 14.560 ni la Ley 10.751 dicen que la deuda siga a la unidad. Lo que sí dicen es contra quién es el título: el copropietario deudor. Eso no alcanza para afirmar que un comprador queda libre, porque la respuesta puede venir de otras normas y del propio negocio. Lo práctico, y lo que no depende de la interpretación: pedir al administrador la constancia de deuda de la unidad ANTES de firmar, y que el estado de la deuda quede escrito en el boleto y en la escritura.',
+      'Ni el artículo 14 del Decreto-Ley 14.560 ni la Ley 10.751 dicen que la deuda siga a la unidad, pero eso no alcanza para afirmar que un comprador queda libre.\n' +
+      '- Lo que sí dicen: contra quién es el título, que es el copropietario deudor.\n' +
+      '- Lo que puede cambiar la respuesta: otras normas y el propio negocio.\n' +
+      'Lo práctico, y lo que no depende de la interpretación, son dos cosas:\n' +
+      '- ANTES de firmar: pedir al administrador la constancia de deuda de la unidad.\n' +
+      '- En el boleto y en la escritura: que quede escrito el estado de la deuda.',
     articulo: 'no está en estas normas',
     sinRespuesta: true,
   },

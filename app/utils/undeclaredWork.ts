@@ -284,7 +284,12 @@ export const UNDECLARED_DOORS: readonly UndeclaredDoor[] = Object.freeze([
     organism: 'MTSS — Inspección General del Trabajo',
     goal: 'Que la irregularidad pare mientras seguís trabajando ahí',
     detail:
-      'Es la denuncia que dispara una inspección. Se puede hacer sin dar tu nombre: el Decreto 371/022 dice que las denuncias son anónimas y que se tramitan con carácter reservado dentro de la Inspección. Puede presentarla la trabajadora en actividad, un representante sindical o un tercero ajeno a la relación. Si la inspección constata la infracción, la escala del artículo 289 de la Ley 15.903 va de la amonestación —que mete a la empresa en el Registro de Infractores a las Normas Laborales— a una multa de entre 1 y 150 jornales por cada trabajador comprendido en la infracción, que se duplica si hay reincidencia, y hasta la clausura del establecimiento por un máximo de seis días, durante los cuales la empresa igual tiene que pagar los sueldos.',
+      'Es la denuncia que dispara una inspección. Se puede hacer sin dar tu nombre: el Decreto 371/022 dice que las denuncias son anónimas y que se tramitan con carácter reservado dentro de la Inspección.\n' +
+      'Puede presentarla la trabajadora en actividad, un representante sindical o un tercero ajeno a la relación.\n' +
+      'Si la inspección constata la infracción, la escala del artículo 289 de la Ley 15.903 es esta:\n' +
+      '- Amonestación: mete a la empresa en el Registro de Infractores a las Normas Laborales.\n' +
+      '- Multa: entre 1 y 150 jornales por cada trabajador comprendido en la infracción, que se duplica si hay reincidencia.\n' +
+      '- Clausura del establecimiento: por un máximo de seis días, durante los cuales la empresa igual tiene que pagar los sueldos.',
     requirements: [
       'Vínculo laboral vigente: la oficina no recibe denuncias de quien ya renunció o fue despedido.',
       'Que la infracción esté ocurriendo al momento de denunciar.',
@@ -324,7 +329,12 @@ export const UNDECLARED_DOORS: readonly UndeclaredDoor[] = Object.freeze([
     organism: 'BPS',
     goal: 'Que los años trabajados existan en tu historia laboral',
     detail:
-      'El artículo 87 de la Ley 16.713 pone la obligación de declarar del lado del empleador, y aclara que la declaración debe presentarse se hayan efectuado o no los aportes. El 88 se llama, literalmente, «derecho de iniciativa del trabajador»: si el empleador incumple, el trabajador dependiente —individual o colectivamente— puede suplirlo, y quien trabajó después del 1.º de abril de 1996 sin figurar en el registro debe solicitar su inclusión. O sea que denunciar acá no es pedir un favor: es ejercer un derecho con nombre propio. Sirve igual si te declaran menos de lo que cobrás, porque el mismo canal trata las diferencias de salarios.',
+      'Denunciar acá no es pedir un favor: es ejercer un derecho con nombre propio. El artículo 88 de la Ley 16.713 se llama, literalmente, «derecho de iniciativa del trabajador».\n' +
+      'Esto es lo que ponen los artículos 87 y 88 de esa ley:\n' +
+      '- Obligación de declarar: el 87 la pone del lado del empleador, y aclara que la declaración debe presentarse se hayan efectuado o no los aportes.\n' +
+      '- Si el empleador incumple: según el 88, el trabajador dependiente —individual o colectivamente— puede suplirlo.\n' +
+      '- Si no figurás en el registro: también según el 88, quien trabajó después del 1.º de abril de 1996 sin figurar debe solicitar su inclusión.\n' +
+      'Sirve igual si te declaran menos de lo que cobrás, porque el mismo canal trata las diferencias de salarios.',
     requirements: [
       'El período denunciado tiene que ser posterior al 1.º de abril de 1996, que es desde cuándo existe el registro de historia laboral.',
       'Conviene adjuntar lo que tengas: recibos, comprobantes de pago, sentencias o cualquier documento que demuestre lo denunciado.',
@@ -360,7 +370,14 @@ export const UNDECLARED_DOORS: readonly UndeclaredDoor[] = Object.freeze([
     organism: 'MTSS — Conciliación previa, y después el juzgado',
     goal: 'Que te paguen lo que te deben',
     detail:
-      'Antes de iniciar un juicio laboral hay que intentar la conciliación: la exige el artículo 3 de la Ley 18.572, ante el Centro de Negociación de Conflictos Individuales de Trabajo en Montevideo o ante la Oficina de Trabajo del interior que corresponda al domicilio del empleador o al lugar donde trabajaste. La solicitud se hace en línea por el sistema SAW con identidad digital y no tiene costo. Dos detalles que juegan a favor: pedir la audiencia interrumpe la prescripción —lo dice el artículo 3 de la Ley 18.091—, y si el empleador citado no comparece, esa incomparecencia es una presunción simple contraria a su interés en el juicio posterior (artículo 4 de la Ley 18.572).',
+      'Antes de iniciar un juicio laboral hay que intentar la conciliación: la exige el artículo 3 de la Ley 18.572.\n' +
+      'Según el caso, se intenta ante una de estas oficinas:\n' +
+      '- En Montevideo: el Centro de Negociación de Conflictos Individuales de Trabajo.\n' +
+      '- En el interior: la Oficina de Trabajo que corresponda al domicilio del empleador o al lugar donde trabajaste.\n' +
+      'La solicitud se hace en línea por el sistema SAW con identidad digital y no tiene costo.\n' +
+      'Hay dos detalles que juegan a favor:\n' +
+      '- Pedir la audiencia interrumpe la prescripción. Lo dice el artículo 3 de la Ley 18.091.\n' +
+      '- Si el empleador citado no comparece: esa incomparecencia es una presunción simple contraria a su interés en el juicio posterior (artículo 4 de la Ley 18.572).',
     requirements: [
       'Hay que detallar por escrito los hechos, los rubros reclamados y el monto de cada uno.',
       'Asistencia de abogado, salvo que el total reclamado sea inferior a 20 UR.',
@@ -442,7 +459,14 @@ export const UNDECLARED_LOSSES: readonly UndeclaredConsequence[] = Object.freeze
   {
     title: 'Accidente de trabajo: cubierta, pero a valor de salario mínimo',
     detail:
-      'Acá hay una mitad buena y una mala, y las dos son del mismo artículo. El Banco de Seguros del Estado presta asistencia médica y paga las indemnizaciones a todos los trabajadores comprendidos «con independencia de que sus patronos hayan cumplido o no con la obligación de asegurarlos»: estar en negro no te deja sin cobertura. Pero el mismo artículo 8 de la Ley 16.074 manda que las indemnizaciones a siniestrados dependientes de patronos no asegurados se calculen «tomando como base un salario mínimo nacional», no tu sueldo real. Del otro lado, al empleador no asegurado el BSE puede multarlo con el doble de las primas omitidas la primera vez y el cuádruplo en las siguientes, con un mínimo de 50 UR y de 200 UR en cada reincidencia, y, tratándose de establecimientos industriales o comerciales, está facultado a solicitar su clausura (artículo 56 de la misma ley).',
+      'Estar en negro no te deja sin cobertura, pero la indemnización se calcula sobre un salario mínimo nacional, no sobre tu sueldo real, si tu patrono no te aseguró.\n' +
+      'La mitad buena y la mala son del mismo artículo, el 8 de la Ley 16.074:\n' +
+      '- La buena: el Banco de Seguros del Estado (BSE) presta asistencia médica y paga las indemnizaciones a todos los trabajadores comprendidos «con independencia de que sus patronos hayan cumplido o no con la obligación de asegurarlos».\n' +
+      '- La mala: manda que las indemnizaciones a siniestrados dependientes de patronos no asegurados se calculen «tomando como base un salario mínimo nacional».\n' +
+      'Del otro lado, el artículo 56 de la misma ley prevé esto para el empleador no asegurado:\n' +
+      '- Multa la primera vez: el BSE puede cobrarle el doble de las primas omitidas, con un mínimo de 50 UR.\n' +
+      '- Multa en las siguientes: puede ser del cuádruplo, con un mínimo de 200 UR en cada reincidencia.\n' +
+      '- Clausura: tratándose de establecimientos industriales o comerciales, el BSE está facultado a solicitarla.',
   },
 ])
 
@@ -507,7 +531,7 @@ export const UNDECLARED_FAQ: readonly UndeclaredFaq[] = Object.freeze([
     question: 'Ya no trabajo ahí. ¿Sirve de algo denunciar?',
     short: 'Para la Inspección no, para BPS y para el reclamo de plata sí.',
     answer:
-      'Sí, pero no ante la Inspección General del Trabajo: ahí el vínculo laboral tiene que estar vigente y las infracciones, ocurriendo al momento de denunciar. Las otras dos puertas siguen abiertas.\n' +
+      'Sí, pero no ante la Inspección General del Trabajo: ahí tiene que existir un vínculo laboral vigente y las infracciones tienen que estar ocurriendo al momento de denunciar. Las otras dos puertas siguen abiertas.\n' +
       '- Inspección: su propia página lista entre los casos que NO recibe el de quien fue desvinculado por renuncia o despido, y lo deriva al Centro de Asesoramiento del MTSS de Juncal 1511 o a las Oficinas de Trabajo del Interior.\n' +
       '- Denuncia ante BPS: por actividades no declaradas, no exige vínculo vigente y alcanza períodos posteriores al 1/4/1996.\n' +
       '- Reclamo de lo que te deben: va por la conciliación previa. Ahí sí mirá el reloj: las acciones prescriben al año del día siguiente al cese.',

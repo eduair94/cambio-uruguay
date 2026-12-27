@@ -201,10 +201,11 @@
               <span class="text-body-2">Ver acumulación, canje, descuentos, pros y contras</span>
             </VExpansionPanelTitle>
             <VExpansionPanelText>
-              <p v-if="p.rationale" class="rank-rationale text-body-2 mb-4">
-                <VIcon size="14" color="primary" class="mr-1">mdi-gavel</VIcon>
-                {{ p.rationale }}
-              </p>
+              <ProseText
+                v-if="p.rationale"
+                class="rank-rationale text-body-2 mb-4"
+                :text="p.rationale"
+              />
 
               <dl class="rank-facts">
                 <div>
@@ -213,20 +214,20 @@
                 </div>
                 <div>
                   <dt>Acumulación</dt>
-                  <dd>{{ p.earnRateNote }}</dd>
+                  <dd><ProseText class="mb-0" :text="p.earnRateNote" /></dd>
                 </div>
                 <div v-if="p.pointValueNote">
                   <dt>Valor del punto</dt>
-                  <dd>{{ p.pointValueNote }}</dd>
+                  <dd><ProseText class="mb-0" :text="p.pointValueNote" /></dd>
                 </div>
                 <div>
                   <dt>Canje</dt>
-                  <dd>{{ p.redemptionNote }}</dd>
+                  <dd><ProseText class="mb-0" :text="p.redemptionNote" /></dd>
                 </div>
                 <div>
                   <dt>Descuentos y beneficios</dt>
                   <dd>
-                    {{ p.discountNote }}
+                    <ProseText class="mb-0" :text="p.discountNote" />
                     <!-- El texto describe la promo; estas dos salidas dicen DÓNDE cae. El mapa
                          entra con el banco y el tipo ya preseleccionados; la guía es la lista
                          completa por rubro, con el texto de cada tramo de descuento. -->
@@ -245,11 +246,11 @@
                 </div>
                 <div>
                   <dt>Costo</dt>
-                  <dd>{{ p.feeNote }}</dd>
+                  <dd><ProseText class="mb-0" :text="p.feeNote" /></dd>
                 </div>
                 <div v-if="p.note">
                   <dt>Nota</dt>
-                  <dd>{{ p.note }}</dd>
+                  <dd><ProseText class="mb-0" :text="p.note" /></dd>
                 </div>
                 <!-- Qué documento del emisor se leyó y cuándo, ficha por ficha: la fecha global de
                      la página no alcanza cuando una cartilla es de marzo y un manual de setiembre. -->

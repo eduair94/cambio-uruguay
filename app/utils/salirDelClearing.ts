@@ -148,12 +148,25 @@ export const CLEARING_CONSEQUENCES: readonly ClearingConsequence[] = Object.free
   {
     id: 'prestamos',
     title: 'Los bancos y casi todas las financieras te dicen que no',
-    text: 'OCA exige "no figurar actualmente en el clearing", Crédito de la Casa pide no tener incumplimientos en Infocred ni Clearing ni siquiera para su línea chica, República Microfinanzas exige "sin morosidad vigente en Clearing de informes y/o sistema financiero" y el BROU pide no tener información negativa. Las que dicen en su propia página que prestan estando en el clearing son financieras, ninguna es un banco y en todas queda sujeto a evaluación (leídas el 20 de noviembre de 2026): con recibo de sueldo, ANDA y Cash; sin recibo, Pronto! y Volvé; Pago Después también lo dice y no publica si pide recibo. La tasa cambia mucho de una a otra, y cada una la republica todos los meses.',
+    text:
+      'Las que dicen en su propia página que prestan estando en el clearing son financieras, ninguna es un banco y en todas queda sujeto a evaluación (leídas el 20 de noviembre de 2026).\n' +
+      '- Con recibo de sueldo: ANDA y Cash.\n' +
+      '- Sin recibo: Pronto! y Volvé.\n' +
+      '- Pago Después: también lo dice y no publica si pide recibo.\n' +
+      'La tasa cambia mucho de una a otra, y cada una la republica todos los meses.\n' +
+      'Esto piden las que te dicen que no:\n' +
+      '- OCA exige "no figurar actualmente en el clearing".\n' +
+      '- Crédito de la Casa: pide no tener incumplimientos en Infocred ni Clearing, ni siquiera para su línea chica.\n' +
+      '- República Microfinanzas: exige "sin morosidad vigente en Clearing de informes y/o sistema financiero".\n' +
+      '- BROU: pide no tener información negativa.',
   },
   {
     id: 'despues-de-pagar',
     title: 'Pagar no te borra: te deja como "cancelada"',
-    text: 'Una persona de 24 años que figuró como 5C en el BCU y en el Clearing, pagó todo y sigue rechazada, contó su caso en r/uruguay en julio de 2026, y en los comentarios le dijeron "5 años", "3 años si pagaste con atraso" y "hasta 15 años dependiendo del rubro". La ley dice hasta 5 años no renovables para una obligación cancelada, contados desde el pago; Equifax declara que conserva la "operación cancelada con atraso" 3 años.',
+    text:
+      'La ley dice hasta 5 años no renovables para una obligación cancelada, contados desde el pago; Equifax declara que conserva la "operación cancelada con atraso" 3 años.\n' +
+      'Una persona de 24 años que figuró como 5C en el BCU y en el Clearing, pagó todo y sigue rechazada, contó su caso en r/uruguay en julio de 2026.\n' +
+      'En los comentarios le dijeron "5 años", "3 años si pagaste con atraso" y "hasta 15 años dependiendo del rubro".',
     sourceLabel: 'r/uruguay — Mejorar historial crediticio (24 de julio de 2026)',
     sourceUrl: 'https://reddit.com/r/uruguay/comments/1v5gvl4/mejorar_historial_crediticio/',
   },
@@ -199,7 +212,7 @@ export function clearingFaq(): FaqItem[] {
       answer:
         'Depende de si pagaste: impaga, una obligación se registra por cinco años, que pueden ser diez; ya cancelada, por un máximo de cinco (Ley 18.331, art. 22).\n' +
         '- Si sigue impaga: los cinco años corren desde que la incorporaron. Si al vencer sigue impaga, el acreedor puede pedir por única vez, dentro de los treinta días anteriores al vencimiento, un nuevo registro por otros cinco.\n' +
-        '- Si ya está cancelada: permanece registrada como tal; el plazo no es renovable y se cuenta desde la cancelación. Equifax declara que la conserva como "operación cancelada con atraso" tres años.\n' +
+        '- Si ya está cancelada: permanece registrada como tal por un máximo de cinco años no renovables, contados desde la cancelación. Equifax declara que la conserva como "operación cancelada con atraso" tres años.\n' +
         'Cuando pagás, el acreedor tiene cinco días hábiles para avisar y la base tres días hábiles para actualizar.',
     },
     {

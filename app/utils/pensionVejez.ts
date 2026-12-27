@@ -210,7 +210,7 @@ export const PENSION_FAQ: readonly FaqItem[] = [
       'Requisitos por la vía de la vejez:\n' +
       '- Desde los 65: al menos 7 años de cuidado directo y no remunerado de familiares con discapacidad severa.\n' +
       '- Residencia: en el país al menos 10 de los últimos 20 años. También rige para la invalidez.\n' +
-      '- Recursos: cumplir la carencia que evalúa el BPS.',
+      '- Recursos: cumplir la carencia de recursos que evalúa el BPS.',
   },
   {
     id: 'invalidez-edad',

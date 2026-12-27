@@ -267,7 +267,9 @@ export const DESPIDO_REGLAS: readonly DespidoRegla[] = [
     label: 'El trabajo doméstico necesita 90 días corridos, no un año',
     source: 'Ley 18.065, art. 7',
     detail:
-      'Es la excepción a la regla de que no hay antigüedad mínima. La Ley 12.597, art. 7 (1958) pedía «una antigüedad mínima de un año continuado de labor», pero la Ley 18.065 (2006), la ley propia del trabajo doméstico, fija el piso en noventa días. Su art. 7: «Las/os trabajadoras/es domésticas/os, tanto mensuales como jornaleros, tendrán derecho a indemnización por despido desde los noventa días corridos de iniciada la relación laboral, rigiéndose en lo demás por las normas generales sobre despido». Una trabajadora doméstica despedida a los cuatro meses ya tiene derecho a indemnización.',
+      'Es la excepción a la regla de que no hay antigüedad mínima: la Ley 18.065 (2006), la ley propia del trabajo doméstico, fija el piso en noventa días. Una trabajadora doméstica despedida a los cuatro meses ya tiene derecho a indemnización.\n' +
+      '- Ley 12.597, art. 7 (1958): pedía «una antigüedad mínima de un año continuado de labor».\n' +
+      '- Ley 18.065, art. 7: «Las/os trabajadoras/es domésticas/os, tanto mensuales como jornaleros, tendrán derecho a indemnización por despido desde los noventa días corridos de iniciada la relación laboral, rigiéndose en lo demás por las normas generales sobre despido».',
   },
   {
     key: 'recargo',

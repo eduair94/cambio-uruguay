@@ -91,7 +91,7 @@
             <h2 class="cu-section-title mb-3">Cuántos años de aportes piden</h2>
             <BulletList class="mb-4">
               <li v-for="rule in serviceRules" :key="rule.id">
-                <strong>{{ rule.label }}</strong> — {{ rule.detail }}
+                <ProseText class="mb-0" :label="`${rule.label} —`" :text="rule.detail" />
               </li>
             </BulletList>
             <p class="text-body-2 inc-note">

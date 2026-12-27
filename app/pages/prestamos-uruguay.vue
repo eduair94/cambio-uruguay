@@ -667,7 +667,13 @@ useHead(() => ({
                 name: '¿Qué requisitos piden para un préstamo personal?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Los requisitos más comunes son: cédula de identidad vigente, comprobante de ingresos (recibo de sueldo o constancia de contador), tener entre 18 y 70-80 años (varía por entidad) y no tener antecedentes negativos en el Clearing o en el sistema financiero (BCU). Las cooperativas además exigen hacerse socio. Algunas financieras y fintech aprueban préstamos solo con cédula o sin comprobante de ingresos, pero a tasas más altas.',
+                  text:
+                    'Los requisitos más comunes son cédula de identidad vigente, comprobante de ingresos, estar en el rango de edad y no tener antecedentes negativos.\n' +
+                    '- Comprobante de ingresos: recibo de sueldo o constancia de contador.\n' +
+                    '- Edad: tener entre 18 y 70-80 años (varía por entidad).\n' +
+                    '- Antecedentes negativos: no tenerlos en el Clearing o en el sistema financiero (BCU).\n' +
+                    '- En las cooperativas: además exigen hacerse socio.\n' +
+                    'Algunas financieras y fintech aprueban préstamos solo con cédula o sin comprobante de ingresos, pero a tasas más altas.',
                 },
               },
               {
@@ -699,7 +705,18 @@ useHead(() => ({
                 name: '¿Los sindicatos pueden dar préstamos en Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Sí. Muchos gremios tienen un fondo solidario, financiado con la cuota sindical, que asiste a afiliados en apuros —a veces como ayuda no reembolsable y a veces como préstamo con devolución, con aval de la directiva y sin interés (por ejemplo el Fondo de Solidaridad de ATES–FeNaPES para docentes o el fondo solidario “con reembolso y con garantía” de ADEOM)—. Además, varios sectores tienen su propia cooperativa de ahorro y crédito que sí presta a los socios: COPAC (policía), CAOFA y CACCSOE (Fuerzas Armadas), COMAG/COMAJA (docentes), la Caja Notarial (escribanos) o FUCEREP (origen en funcionarios del BROU). Son solo para afiliados o socios y, salvo las cooperativas de intermediación financiera, el BCU no las supervisa como a un banco.',
+                  text:
+                    'Sí. Muchos gremios tienen un fondo solidario que asiste a afiliados en apuros y, además, varios sectores tienen su propia cooperativa de ahorro y crédito que sí presta a los socios.\n' +
+                    'El fondo solidario se financia con la cuota sindical y asiste de dos formas:\n' +
+                    '- Ayuda no reembolsable: a veces.\n' +
+                    '- Préstamo con devolución: a veces, con aval de la directiva y sin interés (por ejemplo el Fondo de Solidaridad de ATES–FeNaPES para docentes o el fondo solidario “con reembolso y con garantía” de ADEOM).\n' +
+                    'Las cooperativas, según el sector, son:\n' +
+                    '- Policía: COPAC.\n' +
+                    '- Fuerzas Armadas: CAOFA y CACCSOE.\n' +
+                    '- Docentes: COMAG/COMAJA.\n' +
+                    '- Escribanos: la Caja Notarial.\n' +
+                    '- Origen en funcionarios del BROU: FUCEREP.\n' +
+                    'Son solo para afiliados o socios y, salvo las cooperativas de intermediación financiera, el BCU no las supervisa como a un banco.',
                 },
               },
               {

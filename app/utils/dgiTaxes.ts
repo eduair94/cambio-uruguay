@@ -340,8 +340,14 @@ export const IRPF_NO_INCOME = Object.freeze({
   short:
     'No: sin ingresos en el año no se da ninguno de los casos con que DGI define la obligación.',
   detail: [
-    'Los tres grupos de obligados que publica DGI para la campaña 2026 parten de haber cobrado algo en el año: el dependiente que superó el tope sin cobrar en diciembre o con más de un empleador, el que tuvo dos pagadores a la vez sin el formulario 3100 o el que optó por la reducción del 5 %; el independiente que «haya prestado servicios personales» fuera de la relación de dependencia; y quien obtuvo rentas de capital sin retención. Sin sueldo, sin facturación y sin rentas, no entrás en ninguno.',
-    'Si estás inscripto como profesional o independiente y no trabajaste en todo el año, tampoco: DGI pide el formulario 1302 de IVA «sin actividad» sólo a quien declaró en el IRPF rentas fuera de la relación de dependencia. Ojo con dos cosas que no son «sin ingresos»: haber cobrado sólo parte del año (si superaste el tope y no cobraste en diciembre, sí declarás) y tus aportes al BPS o a una caja paraestatal, que tienen sus propias reglas y no salen de esta página.',
+    'Sin sueldo, sin facturación y sin rentas, no entrás en ninguno de los tres grupos de obligados que publica DGI para la campaña 2026: todos parten de haber cobrado algo en el año.\n' +
+      '- Dependiente: el que superó el tope sin cobrar en diciembre o con más de un empleador, el que tuvo dos pagadores a la vez sin el formulario 3100 o el que optó por la reducción del 5 %.\n' +
+      '- Independiente: el que «haya prestado servicios personales» fuera de la relación de dependencia.\n' +
+      '- Con rentas sin retención: quien obtuvo rentas de capital sin retención.',
+    'Si estás inscripto como profesional o independiente y no trabajaste en todo el año, tampoco: DGI pide el formulario 1302 de IVA «sin actividad» sólo a quien declaró en el IRPF rentas fuera de la relación de dependencia.\n' +
+      'Ojo con dos cosas que no son «sin ingresos»:\n' +
+      '- Haber cobrado sólo parte del año: si superaste el tope y no cobraste en diciembre, sí declarás.\n' +
+      '- Tus aportes al BPS o a una caja paraestatal: tienen sus propias reglas y no salen de esta página.',
   ],
   sources: [
     {
@@ -450,7 +456,13 @@ export const RENTAL_CREDIT_TOURISM_QUOTE =
  * reglamentación"). La frase ahora separa los dos ejes en vez de resumir el artículo entero en uno.
  */
 export const RENTAL_CREDIT_CONDITION =
-  'Para calcular el crédito, el artículo 51 (Título 7) del Texto Ordenado pone una sola condición: identificar al arrendador (nombre y documento o RUT). Quién puede computarlo es otra cosa, y la fija el mismo artículo en la oración siguiente: "el titular o titulares del contrato de arrendamiento, en las condiciones que establezca la reglamentación". Esa reglamentación es la que suma el resto, y está en la guía operativa de DGI: el contrato tiene que ser escrito y de un año o más (aunque esté vencido), tenés que ser titular del contrato de arrendamiento, y tenés que haber generado IRPF por rentas de trabajo en el ejercicio que declarás. Cada una, con su cita, está en la tabla de abajo.'
+  'Para calcular el crédito, el artículo 51 (Título 7) del Texto Ordenado pone una sola condición: identificar al arrendador (nombre y documento o RUT). Quién puede computarlo es otra cosa, y tiene más requisitos.\n' +
+  'Lo fija el mismo artículo en la oración siguiente: "el titular o titulares del contrato de arrendamiento, en las condiciones que establezca la reglamentación".\n' +
+  'Esa reglamentación es la que suma el resto, y está en la guía operativa de DGI:\n' +
+  '- Contrato: tiene que ser escrito y de un año o más (aunque esté vencido).\n' +
+  '- Titularidad: tenés que ser titular del contrato de arrendamiento.\n' +
+  '- IRPF: tenés que haber generado IRPF por rentas de trabajo en el ejercicio que declarás.\n' +
+  'Cada una, con su cita, está en la tabla de abajo.'
 
 /** Por qué el 6 % sigue circulando, en una sola idea. */
 export const RENTAL_CREDIT_CONFUSION =
@@ -719,8 +731,8 @@ export const DGI_FAQ: readonly DgiFaq[] = Object.freeze([
       '- Sin cobrar en diciembre: si además superaste el tope.\n' +
       '- Ingresos simultáneos: si no presentaste el formulario 3100.\n' +
       '- Núcleo familiar: si optaste por la reducción del 5 %.\n' +
-      '- Servicios personales: si los prestaste fuera de relación de dependencia.\n' +
-      '- Rentas de capital: si las tuviste sin retención.',
+      '- Si prestaste servicios personales fuera de relación de dependencia.\n' +
+      '- Si tuviste rentas de capital sin retención.',
   },
   {
     question: '¿Estoy obligado a presentar la declaración de IRPF si no tuve ingresos en el año?',
@@ -730,8 +742,8 @@ export const DGI_FAQ: readonly DgiFaq[] = Object.freeze([
       'Esos casos son:\n' +
       '- Superar el tope: con más de un empleador o sin cobrar en diciembre.\n' +
       '- Dos pagadores a la vez: sin el formulario 3100.\n' +
-      '- Servicios personales: haberlos prestado por tu cuenta.\n' +
-      '- Rentas de capital: haberlas tenido sin retención.\n' +
+      '- Haber prestado servicios personales por tu cuenta.\n' +
+      '- Haber tenido rentas de capital sin retención.\n' +
       'Si estás inscripto como independiente y no trabajaste, DGI pide el formulario 1302 «sin actividad» sólo a quien declaró en el IRPF rentas fuera de la relación de dependencia.\n' +
       'Dos cosas no cuentan como «sin ingresos»:\n' +
       '- Haber cobrado sólo una parte del año: si superaste el tope y no cobraste en diciembre, declarás.\n' +
@@ -753,7 +765,7 @@ export const DGI_FAQ: readonly DgiFaq[] = Object.freeze([
       'Esa identificación es lo único que exige el artículo, pero la guía operativa de DGI agrega condiciones propias para poder computarlo:\n' +
       '- Titularidad: tenés que ser titular del contrato de arrendamiento.\n' +
       '- Contrato: tiene que ser escrito y de un año o más (aunque esté vencido).\n' +
-      '- Rentas de trabajo: tenés que haber generado IRPF por ellas en el ejercicio.',
+      '- Tipo de renta: tenés que haber generado IRPF por rentas de trabajo en el ejercicio.',
   },
   {
     question: '¿El crédito por alquiler es 6 % u 8 %?',
@@ -800,7 +812,7 @@ export const DGI_FAQ: readonly DgiFaq[] = Object.freeze([
       '- Si no denunciaste el hecho generador.\n' +
       '- Si no presentaste las declaraciones.\n' +
       '- Si el organismo no tuvo conocimiento del hecho.\n' +
-      'Y hay una trampa práctica: la prescripción opera a petición de parte. Hay que hacer el trámite para que se declare.',
+      'Y hay una trampa práctica: la prescripción no opera automáticamente, opera a petición de parte. Hay que hacer el trámite para que se declare.',
   },
   {
     question: '¿La patente vieja prescribe a los cinco años igual que un impuesto de DGI?',

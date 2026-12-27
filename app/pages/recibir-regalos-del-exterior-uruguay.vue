@@ -52,9 +52,7 @@
               <VIcon :color="card.color" size="22">{{ card.icon }}</VIcon>
             </div>
             <p class="answer-q">{{ card.q }}</p>
-            <p class="answer-body mb-0">
-              <strong>{{ card.lead }}</strong> {{ card.body }}
-            </p>
+            <ProseText class="answer-body mb-0" :label="card.lead" :text="card.body" />
           </VCard>
         </VCol>
       </VRow>
@@ -71,9 +69,7 @@
         <ul class="io-list cu-list-reset">
           <li v-for="c in conditions" :key="c.lead">
             <VIcon size="18" color="success">mdi-check-circle-outline</VIcon>
-            <span class="io-body">
-              <strong>{{ c.lead }}</strong> {{ c.text }}
-            </span>
+            <ProseText class="io-body mb-0" :label="c.lead" :text="c.text" />
           </li>
         </ul>
       </VCard>
@@ -190,7 +186,7 @@
                 <VIcon :color="group.color" size="20">{{ item.icon }}</VIcon>
                 <span class="card-head-title">{{ item.title }}</span>
               </div>
-              <p class="text-body-2 mb-2">{{ item.effect }}</p>
+              <ProseText class="text-body-2 mb-2" :text="item.effect" />
               <p class="blocker-fix mb-0">
                 <VIcon size="15" color="success">mdi-arrow-right-bottom</VIcon>
                 <span class="io-body">{{ item.fix }}</span>
@@ -302,9 +298,7 @@
         <ul class="io-list cu-list-reset">
           <li v-for="l in letterPoints" :key="l.lead">
             <VIcon size="18" color="primary">{{ l.icon }}</VIcon>
-            <span class="io-body">
-              <strong>{{ l.lead }}</strong> {{ l.text }}
-            </span>
+            <ProseText class="io-body mb-0" :label="l.lead" :text="l.text" />
           </li>
         </ul>
       </VCard>
@@ -382,9 +376,7 @@
             <ul class="io-list io-list--tight cu-list-reset">
               <li v-for="d in retainedDeadlines" :key="d.lead">
                 <VIcon size="17" color="warning">mdi-calendar-alert</VIcon>
-                <span class="io-body">
-                  <strong>{{ d.lead }}</strong> {{ d.text }}
-                </span>
+                <ProseText class="io-body mb-0" :label="d.lead" :text="d.text" />
               </li>
             </ul>
           </VCard>
@@ -418,9 +410,7 @@
           <VExpansionPanel v-for="f in faqs" :key="f.q">
             <VExpansionPanelTitle class="faq-q">{{ f.q }}</VExpansionPanelTitle>
             <VExpansionPanelText eager>
-              <!-- Catálogo estático controlado por el repo; nunca contiene input del usuario. -->
-              <!-- eslint-disable-next-line vue/no-v-html -->
-              <div class="faq-a cu-links" v-html="f.a" />
+              <ProseText html class="faq-a cu-links mb-0" :text="f.a" />
             </VExpansionPanelText>
           </VExpansionPanel>
         </VExpansionPanels>
@@ -673,19 +663,33 @@ const faqs = [
   },
   {
     q: '¿Puedo recibir una carta dentro del paquete de regalos?',
-    a: 'Sí. El Convenio Postal Universal sólo prohíbe la correspondencia intercambiada entre personas <em>distintas</em> del remitente y el destinatario: la carta que te escribe quien te manda el regalo es exactamente el caso admitido. Metida entre los regalos no cambia el trámite: se declara el paquete como obsequio y la carta viaja como parte del contenido. El único caso a evitar es que ese papel sea en realidad una <strong>factura o documento comercial</strong> que contradiga la declaración de obsequio.',
+    a:
+      'Sí. Metida entre los regalos no cambia el trámite: se declara el paquete como obsequio y la carta viaja como parte del contenido.\n' +
+      'El Convenio Postal Universal sólo prohíbe la correspondencia intercambiada entre personas <em>distintas</em> del remitente y el destinatario: la carta que te escribe quien te manda el regalo es exactamente el caso admitido.\n' +
+      'El único caso a evitar es que ese papel sea en realidad una <strong>factura o documento comercial</strong> que contradiga la declaración de obsequio.',
     aText:
       'Sí. El Convenio Postal Universal sólo prohíbe la correspondencia intercambiada entre personas distintas del remitente y el destinatario, así que la carta que te escribe quien te manda el regalo está admitida. Metida entre los regalos no cambia el trámite: se declara el paquete como obsequio y la carta viaja como parte del contenido. Solo hay que evitar que ese papel sea en realidad una factura o documento comercial que contradiga la declaración de obsequio.',
   },
   {
     q: '¿Son un problema los accesorios, llaveros o caravanas?',
-    a: 'No: son livianos, de bajo valor y de uso personal, el perfil ideal para un obsequio. La excepción que sorprende es el <strong>perfume y el maquillaje</strong>, gravados por IMESI y fuera del régimen. No toda la cosmética, ojo: el jabón de tocador, el dentífrico, el desodorante, el champú, el agua colonia y el protector solar registrado ante el MSP <strong>no</strong> pagan IMESI (Decreto 96/990, art. 27) y no sacan al envío del régimen. La bijouterie de fantasía no da problema; la joyería de oro o plata entra igual, pero se inspecciona más y conviene declararla con su valor real.',
+    a:
+      'No: son livianos, de bajo valor y de uso personal, el perfil ideal para un obsequio.\n' +
+      'Según qué te manden, cambia así:\n' +
+      '- Perfume y maquillaje: son la excepción que sorprende. El <strong>perfume y el maquillaje</strong> están gravados por IMESI y fuera del régimen.\n' +
+      '- Otra cosmética: el jabón de tocador, el dentífrico, el desodorante, el champú, el agua colonia y el protector solar registrado ante el MSP <strong>no</strong> pagan IMESI (Decreto 96/990, art. 27) y no sacan al envío del régimen.\n' +
+      '- Bijouterie de fantasía: no da problema.\n' +
+      '- Joyería de oro o plata: entra igual, pero se inspecciona más y conviene declararla con su valor real.',
     aText:
       'No: son livianos, de bajo valor y de uso personal, el perfil ideal para un obsequio. La excepción que sorprende es el perfume y el maquillaje, gravados por IMESI y fuera del régimen. No toda la cosmética: el jabón de tocador, el dentífrico, el desodorante, el champú, el agua colonia y el protector solar registrado ante el MSP no pagan IMESI, según el artículo 27 del Decreto 96/990, y no sacan al envío del régimen. La bijouterie de fantasía no da problema; la joyería de oro o plata entra igual pero se inspecciona más y conviene declararla con su valor real.',
   },
   {
     q: '¿Puede venir un regalo con batería, como auriculares o un smartwatch?',
-    a: 'Por <strong>correo postal, no</strong>: el Correo Uruguayo no admite baterías de litio en envíos internacionales, y ahí entran auriculares, parlantes, relojes, celulares y power banks. No es una prohibición aduanera —es restricción de transporte aéreo y política del operador—, así que por <strong>courier privado sí</strong>, con su propio protocolo de mercancías peligrosas. El otro filtro es la <strong>URSEC</strong>, y muerde menos de lo que se cree: <strong>no interviene</strong> en los dispositivos que funcionan únicamente con Wi-Fi o Bluetooth en 2,4 y 5,8 GHz (Resoluciones 275/021 y 297/021), así que un auricular, un mouse o un smartwatch no necesitan certificado. Sí lo necesitan el celular, el router con módem celular, el GPS, el handy y la cámara con conexión celular.',
+    a:
+      'Por <strong>correo postal, no</strong>; por <strong>courier privado sí</strong>, con su propio protocolo de mercancías peligrosas.\n' +
+      'El Correo Uruguayo no admite baterías de litio en envíos internacionales, y ahí entran auriculares, parlantes, relojes, celulares y power banks. No es una prohibición aduanera: es restricción de transporte aéreo y política del operador.\n' +
+      'El otro filtro es la <strong>URSEC</strong>, y muerde menos de lo que se cree:\n' +
+      '- No necesitan certificado: un auricular, un mouse o un smartwatch. La URSEC <strong>no interviene</strong> en los dispositivos que funcionan únicamente con Wi-Fi o Bluetooth en 2,4 y 5,8 GHz (Resoluciones 275/021 y 297/021).\n' +
+      '- Sí lo necesitan: el celular, el router con módem celular, el GPS, el handy y la cámara con conexión celular.',
     aText:
       'Por correo postal no: el Correo Uruguayo no admite baterías de litio en envíos internacionales, lo que incluye auriculares, parlantes, relojes, celulares y power banks. No es prohibición aduanera sino restricción de transporte aéreo y política del operador, así que por courier privado sí. Con la URSEC, la regla es que no interviene en dispositivos que funcionan únicamente con Wi-Fi o Bluetooth en 2,4 y 5,8 GHz, según las Resoluciones 275/021 y 297/021: un auricular, un mouse o un smartwatch no necesitan certificado. Sí lo necesitan el celular, el router con módem celular, el GPS, el handy y la cámara con conexión celular.',
   },
@@ -697,7 +701,13 @@ const faqs = [
   },
   {
     q: '¿Cuántos regalos me pueden mandar por año?',
-    a: `El régimen postal permite hasta <strong>${FRANCHISE_MAX_SHIPMENTS} envíos</strong> con franquicia por año civil, con hasta <strong>US$ ${FRANCHISE_ANNUAL_USD}</strong> acumulados y <strong>${MAX_WEIGHT_KG} kg</strong> por envío. Cada obsequio consume uno de esos usos, así que para regalos livianos el límite real es la cantidad de envíos, no el valor. Si son varias cosas, conviene <strong>un solo paquete</strong>: dos paquetes son dos envíos. <strong>Los libros son la excepción</strong>: el Decreto 50/026, art. 4, los deja fuera del tope en dólares —sobre los 3 envíos su texto no dice nada—, y la RG DNA 11/2026, num. 26, los exceptúa de los dos límites a la vez, igual que a los medicamentos de uso personal cuando tienen autorización del MSP. Conviene saber que vas a tener que pelearla: una noticia posterior de la propia Aduana dice, sin mencionar la excepción, que todos los envíos consumen cupo.`,
+    a:
+      `El régimen postal permite hasta <strong>${FRANCHISE_MAX_SHIPMENTS} envíos</strong> con franquicia por año civil, con hasta <strong>US$ ${FRANCHISE_ANNUAL_USD}</strong> acumulados y <strong>${MAX_WEIGHT_KG} kg</strong> por envío.\n` +
+      'Cada obsequio consume uno de esos usos, así que para regalos livianos el límite real es la cantidad de envíos, no el valor. Si son varias cosas, conviene <strong>un solo paquete</strong>: dos paquetes son dos envíos.\n' +
+      '<strong>Los libros son la excepción</strong>, según dos normas:\n' +
+      '- Decreto 50/026, art. 4: los deja fuera del tope en dólares; sobre los 3 envíos su texto no dice nada.\n' +
+      '- RG DNA 11/2026, num. 26: los exceptúa de los dos límites a la vez, igual que a los medicamentos de uso personal cuando tienen autorización del MSP.\n' +
+      'Conviene saber que vas a tener que pelearla: una noticia posterior de la propia Aduana dice, sin mencionar la excepción, que todos los envíos consumen cupo.',
     aText: `El régimen postal permite hasta ${FRANCHISE_MAX_SHIPMENTS} envíos con franquicia por año civil, con hasta US$ ${FRANCHISE_ANNUAL_USD} acumulados y ${MAX_WEIGHT_KG} kg por envío. Cada obsequio consume uno de esos usos. Si son varias cosas conviene un solo paquete, porque dos paquetes son dos envíos. Los libros son la excepción: el artículo 4 del Decreto 50/026 los deja fuera del tope en dólares, sin decir nada sobre los 3 envíos, y el numeral 26 de la RG DNA 11/2026 los exceptúa de los dos límites a la vez, igual que a los medicamentos de uso personal con autorización del MSP. Hay que saber que una noticia posterior de la propia Aduana dice, sin mencionar la excepción, que todos los envíos consumen cupo.`,
   },
   {
@@ -714,7 +724,13 @@ const faqs = [
   },
   {
     q: '¿Y si el envío supera los topes o trae algo prohibido?',
-    a: `Si se pasa de US$ ${FRANCHISE_ANNUAL_USD} acumulados, de ${MAX_WEIGHT_KG} kg o de los ${FRANCHISE_MAX_SHIPMENTS} envíos, deja de tener franquicia y el envío <strong>entero</strong> queda sin exención. Ahí podés <em>optar</em> por la prestación única —${SIMPLIFIED_RATE_PCT}% del valor con un mínimo de US$ ${SIMPLIFIED_MIN_USD} por envío—, que la ley plantea como una opción y no como un destino automático; la alternativa es liquidar por el régimen general. Si trae bienes gravados por IMESI queda fuera del régimen postal en cualquier caso, y si trae mercadería controlada sin su certificado, también. Si te lo retienen, hay un plan de acción: <a href="/problemas-con-la-aduana-uruguay">qué hacer si tenés problemas con la Aduana</a>.`,
+    a:
+      'Si supera los topes, deja de tener franquicia y el envío <strong>entero</strong> queda sin exención. Si trae bienes gravados por IMESI o mercadería controlada sin su certificado, queda fuera del régimen postal.\n' +
+      `Los topes son US$ ${FRANCHISE_ANNUAL_USD} acumulados, ${MAX_WEIGHT_KG} kg o los ${FRANCHISE_MAX_SHIPMENTS} envíos. Si se pasa de alguno, tenés dos caminos:\n` +
+      `- Prestación única: podés <em>optar</em> por pagar ${SIMPLIFIED_RATE_PCT}% del valor con un mínimo de US$ ${SIMPLIFIED_MIN_USD} por envío. La ley la plantea como una opción y no como un destino automático.\n` +
+      '- Régimen general: la alternativa es liquidar por ahí.\n' +
+      'Lo de los bienes gravados por IMESI vale en cualquier caso.\n' +
+      'Si te lo retienen, hay un plan de acción: <a href="/problemas-con-la-aduana-uruguay">qué hacer si tenés problemas con la Aduana</a>.',
     aText: `Si se pasa de los topes deja de tener franquicia y el envío entero queda sin exención. Ahí podés optar por la prestación única, ${SIMPLIFIED_RATE_PCT}% del valor con un mínimo de US$ ${SIMPLIFIED_MIN_USD} por envío, que la ley plantea como una opción y no como un destino automático; la alternativa es liquidar por el régimen general. Si trae bienes gravados por IMESI queda fuera del régimen postal, y lo mismo si trae mercadería controlada sin su certificado. Si te lo retienen, hay una guía de problemas con la Aduana.`,
   },
   {

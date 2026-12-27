@@ -207,7 +207,10 @@ export const CAR_DEBT_STAGES: readonly DebtStage[] = Object.freeze([
     trigger: 'Con dos o más cuotas de patente vencidas',
     title: 'Multa del 25% de la patente anual, por cámara',
     detail:
-      'Circular con la patente vencida en dos o más cuotas se sanciona con una multa equivalente al 25% de la patente anual del vehículo. Aplicada una, no puede volver a aplicarse por el mismo concepto durante un mes, y puede aplicarse hasta cuatro veces al año: cuatro por 25% es el 100% de la patente anual en multas, además de la patente que ya debías. La cobra el departamento donde te detectan, aunque el vehículo esté empadronado en otro.',
+      'Circular con la patente vencida en dos o más cuotas se sanciona con una multa equivalente al 25% de la patente anual del vehículo.\n' +
+      '- Cuándo puede repetirse: aplicada una, no puede volver a aplicarse por el mismo concepto durante un mes.\n' +
+      '- Tope por año: puede aplicarse hasta cuatro veces, y cuatro por 25% es el 100% de la patente anual en multas, además de la patente que ya debías.\n' +
+      '- Quién la cobra: el departamento donde te detectan, aunque el vehículo esté empadronado en otro.',
     norm: 'TOS SUCIVE 2026, art. 10',
   },
   {
@@ -228,7 +231,12 @@ export const CAR_DEBT_STAGES: readonly DebtStage[] = Object.freeze([
     trigger: 'Con cinco o más ejercicios fiscales de deuda',
     title: 'Caducidad del permiso de circulación y depósito',
     detail:
-      'Se establece la caducidad del permiso de circulación que implica poseer la placa, las intendencias retiran las placas y el vehículo queda inhabilitado hasta regularizar. Se retira de la vía pública y se deposita, y sólo lo saca del depósito quien esté inscripto en el registro vehicular departamental, con la situación tributaria regularizada y previo pago de la multa y los gastos. Si nadie lo retira se aplica la ley 18.791.',
+      'Se establece la caducidad del permiso de circulación que implica poseer la placa, las intendencias retiran las placas y el vehículo queda inhabilitado hasta regularizar.\n' +
+      'El vehículo se retira de la vía pública y se deposita. Para sacarlo del depósito se tienen que cumplir estas condiciones:\n' +
+      '- Quién puede sacarlo: sólo quien esté inscripto en el registro vehicular departamental.\n' +
+      '- Situación tributaria: tiene que estar regularizada.\n' +
+      '- Pago previo: la multa y los gastos.\n' +
+      'Si nadie lo retira se aplica la ley 18.791.',
     norm: 'Ley 19.824, art. 40 — TOS SUCIVE 2026, art. 55',
   },
 ])
@@ -400,7 +408,12 @@ export const CAR_DEBT_MYTHS: readonly CarDebtMyth[] = Object.freeze([
 // ---------------------------------------------------------------------------
 
 export const PATENTE_WHY =
-  'La patente de rodados no es una tasa por un servicio: es el impuesto a los vehículos de transporte que el numeral 6º del artículo 297 de la Constitución le asigna como recurso propio a los gobiernos departamentales. Por eso lo cobra la intendencia y no la DGI, por eso el importe lo vota el Congreso de Intendentes y no el Parlamento, y por eso el Código Tributario nacional no lo rige: su artículo 1 excluye a los gobiernos departamentales, y de ahí sale que la patente prescriba a los diez años y no a los cinco. Lo que la ley 18.860 agregó en 2011 fue el cobro unificado: el SUCIVE no le sacó la competencia a nadie, centralizó la gestión de cobro y creó un fondo que complementa lo que recauda cada departamento.'
+  'La patente de rodados no es una tasa por un servicio: es el impuesto a los vehículos de transporte que el numeral 6º del artículo 297 de la Constitución le asigna como recurso propio a los gobiernos departamentales.\n' +
+  'De ahí salen tres consecuencias:\n' +
+  '- Quién la cobra: la intendencia y no la DGI.\n' +
+  '- Quién vota el importe: el Congreso de Intendentes y no el Parlamento.\n' +
+  '- Qué norma no la rige: el Código Tributario nacional, porque su artículo 1 excluye a los gobiernos departamentales. Por eso la patente prescribe a los diez años y no a los cinco.\n' +
+  'Lo que la ley 18.860 agregó en 2011 fue el cobro unificado: el SUCIVE no le sacó la competencia a nadie, centralizó la gestión de cobro y creó un fondo que complementa lo que recauda cada departamento.'
 
 // ---------------------------------------------------------------------------
 // Constantes de cálculo (art. 30 mora, art. 25 convenios)

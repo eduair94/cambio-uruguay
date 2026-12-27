@@ -15,7 +15,7 @@
         o una garantía incumplida. Elegí tu caso y armá un reclamo listo para copiar.
       </p>
       <VAlert type="success" variant="tonal" density="comfortable" icon="mdi-scale-balance">
-        <strong>La regla que casi nadie usa:</strong> {{ GOLDEN_RULE }}
+        <ProseText class="mb-0" label="La regla que casi nadie usa:" :text="GOLDEN_RULE" />
       </VAlert>
     </header>
 
@@ -130,9 +130,11 @@
       <!-- La bajada dice a dónde va lo generado, y no siempre es al comercio: si el remedio elegido
            es concursal, el documento se presenta en el Juzgado (Ley 18.387 art. 95) y ahí la bajada
            pasa a ser una advertencia, no una instrucción de envío. -->
-      <p v-if="delivery.sendable" class="text-body-2 text-medium-emphasis mb-4">
-        {{ delivery.intro }}
-      </p>
+      <ProseText
+        v-if="delivery.sendable"
+        class="text-body-2 text-medium-emphasis mb-4"
+        :text="delivery.intro"
+      />
       <VAlert
         v-else
         type="warning"
@@ -140,9 +142,8 @@
         density="comfortable"
         icon="mdi-gavel"
         class="mb-4"
-      >
-        {{ delivery.intro }}
-      </VAlert>
+        ><ProseText class="mb-0" :text="delivery.intro"
+      /></VAlert>
       <VCard variant="flat" class="letter pa-4 pa-sm-5">
         <div class="complaint-builder mb-4">
           <div class="d-flex align-center ga-2 mb-4">
@@ -268,7 +269,7 @@
           :n="i + 1"
           :title="step.step.replace(/^\d+\.\s*/, '')"
         >
-          <p class="step-detail mb-0">{{ step.detail }}</p>
+          <ProseText class="step-detail mb-0" :text="step.detail" />
         </StepListItem>
       </StepList>
       <VAlert
@@ -340,7 +341,7 @@
           enlaza esta guía.
         </p>
         <VCard variant="flat" class="reply-box pa-4 mb-3">
-          <p class="reply-text mb-0">{{ replyText }}</p>
+          <ProseText class="reply-text mb-0" :text="replyText" />
         </VCard>
         <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn

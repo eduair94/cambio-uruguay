@@ -66,7 +66,7 @@
             <dt>Qué no la da</dt>
             <dd class="is-warn">{{ regime.excluded }}</dd>
           </dl>
-          <p class="regime__detail text-body-2 mb-0">{{ regime.detail }}</p>
+          <ProseText class="regime__detail text-body-2 mb-0" :text="regime.detail" />
         </VCard>
       </div>
     </section>
@@ -166,7 +166,7 @@
           </VChip>
           <span class="text-subtitle-2 font-weight-bold">{{ item.benefit }}</span>
         </div>
-        <p class="nonres__detail text-body-2 mb-0">{{ item.detail }}</p>
+        <ProseText class="nonres__detail text-body-2 mb-0" :text="item.detail" />
       </VCard>
       <p class="nonres-note cu-links text-caption text-medium-emphasis mt-3 mb-0">
         Si pagás con una tarjeta emitida fuera de Uruguay, en

@@ -132,7 +132,11 @@ export const IVA_REGIMES: readonly IvaRegime[] = [
     excluded: 'El efectivo no la da. Tampoco una tarjeta a nombre de una empresa.',
     norm: 'Ley 17.934 + Decreto 537/005; Decreto 318/021 prorrogado por el Decreto 235/026',
     detail:
-      'El Decreto 235/026 mantiene los nueve puntos hasta el 30 de abril de 2027. La DGI confirma que el beneficio alcanza a residentes y no residentes, para consumo final y pagando con un medio admitido cuyo titular sea una persona física. El pago parcial con esos medios recibe la reducción proporcional. La gastronomía del alojamiento está comprendida cuando no integra el hospedaje; el enoturismo debe estar registrado y los productos locales consumirse en el establecimiento.',
+      'El Decreto 235/026 mantiene los nueve puntos hasta el 30 de abril de 2027.\n' +
+      'La DGI confirma que el beneficio alcanza a residentes y no residentes, para consumo final y pagando con un medio admitido cuyo titular sea una persona física.\n' +
+      '- Pago parcial con esos medios: recibe la reducción proporcional.\n' +
+      '- Gastronomía del alojamiento: está comprendida cuando no integra el hospedaje.\n' +
+      '- Enoturismo: debe estar registrado y los productos locales consumirse en el establecimiento.',
   },
 ]
 

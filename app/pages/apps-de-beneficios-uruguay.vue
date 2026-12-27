@@ -175,7 +175,7 @@
                 </div>
               </dl>
 
-              <p class="text-body-2 mb-2"><strong>Cómo se usa.</strong> {{ program.how }}</p>
+              <ProseText class="text-body-2 mb-2" label="Cómo se usa." :text="program.how" />
               <p class="text-body-2 mt-3 mb-2"><strong>Cómo entrás.</strong> {{ program.join }}</p>
               <p class="text-body-2 mt-3 mb-3">
                 <strong>Retorno.</strong>

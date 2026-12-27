@@ -208,13 +208,11 @@ export const RETRACT_EXCEPTIONS: readonly string[] = Object.freeze([
 ])
 
 export const INTRO =
-  'Comprar por internet, teléfono, TV o catálogo en Uruguay está amparado por la Ley 17.250 de ' +
-  'Relaciones de Consumo, una norma de ORDEN PÚBLICO cuyos derechos son IRRENUNCIABLES: ninguna ' +
-  'letra chica ni "términos y condiciones" te los puede quitar. Tenés un derecho de arrepentimiento ' +
-  'de 5 días hábiles propio de las ventas a distancia, y ante cualquier incumplimiento del vendedor ' +
-  'elegís vos entre exigir la entrega, aceptar un reemplazo o recuperar tu plata actualizada, siempre ' +
-  'con derecho a daños y perjuicios. Todos los reclamos se canalizan gratis ante el Área de Defensa ' +
-  'del Consumidor del Ministerio de Economía y Finanzas (0800 7005).'
+  'Comprar por internet, teléfono, TV o catálogo en Uruguay está amparado por la Ley 17.250 de Relaciones de Consumo, una norma de ORDEN PÚBLICO.\n' +
+  '- Derechos IRRENUNCIABLES: ninguna letra chica ni "términos y condiciones" te los puede quitar.\n' +
+  '- Derecho de arrepentimiento: tenés 5 días hábiles, propio de las ventas a distancia.\n' +
+  '- Ante cualquier incumplimiento del vendedor: elegís vos entre exigir la entrega, aceptar un reemplazo o recuperar tu plata actualizada, siempre con derecho a daños y perjuicios.\n' +
+  '- Reclamos: todos se canalizan gratis ante el Área de Defensa del Consumidor del Ministerio de Economía y Finanzas (0800 7005).'
 
 /** La regla que casi nadie usa: la ley es de orden público, así que los derechos no se firman en contra. */
 export const GOLDEN_RULE =
@@ -579,13 +577,13 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     answer:
       'Lo que la ley ataca es el AVISO, no el número: lo exigible es el precio final que anunciaron, que integra el contrato (art. 14), no el precio viejo ni una indemnización automática.\n' +
       'Primero lo que NO hay, porque es lo que te van a decir mal:\n' +
-      '- Precio de referencia: en Uruguay no existe norma. Ni la Ley 17.250 ni el Decreto 244/000 dicen cuántos días tuvo que estar vigente el precio anterior.\n' +
+      '- En Uruguay no existe norma de precio de referencia. Ni la Ley 17.250 ni el Decreto 244/000 dicen cuántos días tuvo que estar vigente el precio anterior.\n' +
       '- Lo que sí obliga el decreto: sólo a exhibir el precio de contado con impuestos.\n' +
       '- La regla de "los 30 días": aparece en cualquier búsqueda, pero es europea, no rige acá.\n' +
-      '- Subir un precio: lo único que esa ausencia te habilita a decir, ni una palabra más, es que ni la Ley 17.250 ni el Decreto 244/000 le ponen tope ni condición.\n' +
+      '- Lo único que esa ausencia te habilita a decir, ni una palabra más: ni la Ley 17.250 ni el Decreto 244/000 le ponen tope ni condición a subir un precio.\n' +
       'Contra el aviso, en cambio, hay tres artículos:\n' +
       '- Publicidad engañosa: el art. 24 prohíbe la total o parcialmente falsa, o que aun por omisión de datos esenciales induzca a error sobre el PRECIO. Un "antes $X" al que nunca se vendió es exactamente eso.\n' +
-      '- Quién prueba: el art. 26, el que se pide en los hilos, pone sobre el ANUNCIANTE la carga de probar la veracidad y exactitud material de los datos de hecho publicitarios.\n' +
+      '- Quién prueba: el art. 26, el que se pide en los hilos, pone la carga de probar la veracidad y exactitud material de los datos de hecho publicitarios sobre el ANUNCIANTE.\n' +
       '- Qué puede hacer el organismo: pedir judicialmente que suspendan el aviso y disponer contrapublicidad a la misma frecuencia y a costa del infractor (art. 51).\n' +
       'No sos vos el que tiene que demostrar que el precio estaba inflado; es el comercio el que tiene que poder acreditar que ese precio anterior existió.',
     articles: [
@@ -1257,11 +1255,13 @@ export const COMPLAINT_STEPS: readonly ComplaintStep[] = Object.freeze([
   {
     step: '5. Denuncia y expediente sancionatorio',
     detail:
-      'Si no hay acuerdo, puede abrirse un expediente sancionatorio contra el proveedor: se labra acta y el ' +
-      'infractor tiene 10 días hábiles para descargos. Las sanciones posibles (Cap. XVI de la ley) van de ' +
-      'apercibimiento a multa de 20 a 4.000 UR (art. 47), decomiso, clausura de hasta 90 días y suspensión en ' +
-      'los registros de proveedores del Estado. Seguimiento: llamá al 0800 7005 a los 15 días hábiles de enviado ' +
-      'el reclamo al proveedor.',
+      'Si no hay acuerdo, puede abrirse un expediente sancionatorio contra el proveedor: se labra acta y el infractor tiene 10 días hábiles para descargos.\n' +
+      'Las sanciones posibles (Cap. XVI de la ley) van de apercibimiento a:\n' +
+      '- Multa de 20 a 4.000 UR (art. 47).\n' +
+      '- Decomiso.\n' +
+      '- Clausura de hasta 90 días.\n' +
+      '- Suspensión en los registros de proveedores del Estado.\n' +
+      'Seguimiento: llamá al 0800 7005 a los 15 días hábiles de enviado el reclamo al proveedor.',
   },
 ])
 
@@ -1631,12 +1631,11 @@ export function complaintDelivery(scenarioId: string, remedyId?: string): Compla
       forum: 'concursal',
       heading: 'El escrito de verificación, listo para copiar',
       intro:
-        'Esto NO se envía al comercio ni a Defensa del Consumidor, y no hay a dónde mandarlo desde ' +
-        'acá: los acreedores deben presentarse en el Juzgado en escrito dirigido al síndico o al ' +
-        'interventor (Ley 18.387 art. 95). El plazo es de 60 días desde la declaración judicial del ' +
-        'concurso (art. 94); si los dejás pasar, tenés que verificar judicialmente y a tu costa, y ' +
-        'perdés la participación en los pagos ya realizados (art. 99). Copiá el escrito, presentalo ' +
-        'ahí, y si el monto es importante consultá a un abogado antes.',
+        'Copiá el escrito y presentalo ahí: los acreedores deben presentarse en el Juzgado en escrito dirigido al síndico o al interventor (Ley 18.387 art. 95).\n' +
+        '- A dónde no va: esto NO se envía al comercio ni a Defensa del Consumidor, y no hay a dónde mandarlo desde acá.\n' +
+        '- Plazo: 60 días desde la declaración judicial del concurso (art. 94).\n' +
+        '- Si dejás pasar el plazo: tenés que verificar judicialmente y a tu costa, y perdés la participación en los pagos ya realizados (art. 99).\n' +
+        'Si el monto es importante, consultá a un abogado antes de presentarlo.',
       builderTitle: 'Personalizá el escrito',
       remedyLabel: 'Qué pedís en el concurso',
       copyLabel: 'Copiar el escrito',

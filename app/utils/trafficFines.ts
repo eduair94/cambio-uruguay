@@ -592,7 +592,9 @@ export const PATENTE_CONSEQUENCES: readonly PatenteConsequence[] = Object.freeze
   {
     label: 'Para reempadronar no podés tener deuda VENCIDA',
     detail:
-      'El reempadronamiento se rige por otro artículo y con otra vara que la transferencia: el sistema controla automáticamente que no exista deuda vencida, y si hay deuda a vencer no se bloquea, se requiere su reconocimiento por quien quede como titular del vehículo en la intendencia de destino. Con cuotas de convenio a vencer también se puede, estando al día en la intendencia de origen y si el nuevo propietario las reconoce, pero ese convenio ya no se puede modificar.',
+      'Para reempadronar, el sistema controla automáticamente que no exista deuda vencida. El reempadronamiento se rige por otro artículo y con otra vara que la transferencia.\n' +
+      '- Si hay deuda a vencer: no se bloquea, se requiere su reconocimiento por quien quede como titular del vehículo en la intendencia de destino.\n' +
+      '- Si hay cuotas de convenio a vencer: también se puede, estando al día en la intendencia de origen y si el nuevo propietario las reconoce, pero ese convenio ya no se puede modificar.',
     norm: 'Texto Ordenado del SUCIVE 2026, arts. 46 y 27',
   },
   {
@@ -604,7 +606,12 @@ export const PATENTE_CONSEQUENCES: readonly PatenteConsequence[] = Object.freeze
   {
     label: 'Retiro de placas y depósito del vehículo',
     detail:
-      'Cuando se detecta circulando un vehículo con deudas tributarias vencidas de cinco o más ejercicios fiscales acumulados, los servicios inspectivos del gobierno departamental donde se constate la infracción están facultados para retirar las placas de matrícula. El vehículo queda inhabilitado para circular, se retira de la vía pública y se deposita, y sólo lo puede sacar quien esté inscripto en el registro vehicular departamental, con la situación tributaria regularizada y previo pago de la multa y los gastos.',
+      'Si se detecta circulando un vehículo con deudas tributarias vencidas de cinco o más ejercicios fiscales acumulados, le pueden retirar las placas de matrícula. El vehículo queda inhabilitado para circular, se retira de la vía pública y se deposita.\n' +
+      'Están facultados para retirar las placas los servicios inspectivos del gobierno departamental donde se constate la infracción.\n' +
+      'Para sacar el vehículo del depósito se tienen que cumplir estas condiciones:\n' +
+      '- Quién puede: sólo quien esté inscripto en el registro vehicular departamental.\n' +
+      '- Situación tributaria: tiene que estar regularizada.\n' +
+      '- Pago previo: la multa y los gastos.',
     norm: 'Ley 19.824, art. 40',
   },
 ])
@@ -644,7 +651,10 @@ export const CONVENIO_FACTS: readonly ConvenioFact[] = Object.freeze([
   {
     label: 'Son dos convenios distintos',
     detail:
-      'Uno por las deudas de multas por infracciones de tránsito y otro por patente y demás conceptos conexos, en ambos casos incluidas las sanciones por mora. El de patente se suscribe uno por cada departamento donde tengas deuda. El de multas cambió de unidad y conviene mirarlo dos veces: se otorga un convenio POR CADA MULTA incluida en la boleta, no uno por boleta. Si la boleta trae tres multas, son tres convenios, y por lo tanto tres entregas iniciales a pagar dentro de los tres días hábiles.',
+      'Uno es por las deudas de multas por infracciones de tránsito y otro por patente y demás conceptos conexos, en ambos casos incluidas las sanciones por mora.\n' +
+      '- El de patente: se suscribe uno por cada departamento donde tengas deuda.\n' +
+      '- El de multas: cambió de unidad y conviene mirarlo dos veces: se otorga un convenio POR CADA MULTA incluida en la boleta, no uno por boleta.\n' +
+      'Si la boleta trae tres multas, son tres convenios, y por lo tanto tres entregas iniciales a pagar dentro de los tres días hábiles.',
   },
   {
     label: 'Hasta 36 cuotas mensuales',
@@ -674,7 +684,10 @@ export const CONVENIO_FACTS: readonly ConvenioFact[] = Object.freeze([
   {
     label: 'Qué multas no se pueden financiar',
     detail:
-      'La exclusión que sí está escrita en norma vigente es una sola: las intendencias pueden financiar las multas de tránsito salvo cuando provengan de sanciones y multas derivadas de siniestros de tránsito con lesiones graves o fallecidos (decreto 303/023, artículo 6). El texto ordenado 2026 ya no dice, como decía el de 2022, que las multas por espirometría no sean convenibles: sólo remite al decreto 303/023 en su cita de fuente, y ese decreto no las excluye. Si tu multa es por espirometría, confirmalo en la intendencia antes de darla por no convenible.',
+      'La exclusión que sí está escrita en norma vigente es una sola: las multas derivadas de siniestros de tránsito con lesiones graves o fallecidos.\n' +
+      '- Qué dice la norma: las intendencias pueden financiar las multas de tránsito salvo cuando provengan de esas sanciones y multas (decreto 303/023, artículo 6).\n' +
+      '- Multas por espirometría: el texto ordenado 2026 ya no dice, como decía el de 2022, que no sean convenibles. Sólo remite al decreto 303/023 en su cita de fuente, y ese decreto no las excluye.\n' +
+      'Si tu multa es por espirometría, confirmalo en la intendencia antes de darla por no convenible.',
   },
 ])
 
@@ -729,7 +742,10 @@ export const REEMPADRONAR_FACTS: readonly ReempadronarStep[] = Object.freeze([
   {
     label: 'Con deuda VENCIDA no se reempadrona; la que está por vencer se reconoce',
     detail:
-      'No rige el mismo bloqueo que para la transferencia, y la diferencia importa. Para transferir alcanza con que exista deuda aunque no haya vencido el plazo de pago (art. 45). Para reempadronar, el sistema controla automáticamente que no exista deuda VENCIDA, y la deuda a vencer no bloquea: se requiere su reconocimiento por quien quede como titular del vehículo en la intendencia de destino (art. 46). Con cuotas de convenio a vencer pasa lo mismo, estando al día en la intendencia de origen y si el nuevo propietario las reconoce (art. 27).',
+      'No rige el mismo bloqueo que para la transferencia, y la diferencia importa:\n' +
+      '- Transferir: lo frena cualquier deuda, aunque no haya vencido el plazo de pago (art. 45).\n' +
+      '- Reempadronar: el sistema controla automáticamente que no exista deuda VENCIDA. La deuda a vencer no bloquea: se requiere su reconocimiento por quien quede como titular del vehículo en la intendencia de destino (art. 46).\n' +
+      '- Con cuotas de convenio a vencer: pasa lo mismo, estando al día en la intendencia de origen y si el nuevo propietario las reconoce (art. 27).',
   },
   {
     label: 'La patente no siempre te sigue',
@@ -808,12 +824,10 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     short: 'No hay escala nacional por cc: la única línea de corte es 500 cc.',
     answer:
       'No existe una escala nacional que asigne un importe por centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc.\n' +
-      'Lo que paga la moto depende de ese corte y de si es 0 km o usada:\n' +
-      '- Desde 500 cc, 0 km: tributa por alícuota sobre el valor de mercado, 5% menos IVA.\n' +
-      '- Desde 500 cc, usada empadronada en 2024 o 2025: tributa por alícuota sobre el valor de mercado, 4,5%.\n' +
-      '- Desde 500 cc, usada empadronada hasta 2023: arrastra su importe de un año a otro (en 2027, el mismo de 2026).\n' +
-      '- Hasta 499 cc: el monto de la 0 km lo determina la intendencia del primer empadronamiento, y de ahí en más también arrastra su importe de un año a otro.\n' +
-      'O sea: si tu moto es de hasta 499 cc, el número no sale de ninguna fórmula publicada, sale de consultar la matrícula.\n' +
+      '- Desde 500 cc: tributa por alícuota sobre el valor de mercado, 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025.\n' +
+      '- Usadas de 500 cc o más: las empadronadas hasta 2023 arrastran su importe de un año a otro (en 2027, el mismo de 2026).\n' +
+      '- Hasta 499 cc: el monto de la 0 km lo determina la intendencia del primer empadronamiento, y de ahí en más se arrastra igual.\n' +
+      'Si tu moto es de hasta 499 cc, el número no sale de ninguna fórmula publicada, sale de consultar la matrícula.\n' +
       'No decimos qué proporción del parque son las de menos de 500 cc porque no encontramos esa estadística en fuente oficial.',
   },
   {
@@ -875,7 +889,7 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     answer:
       'Sí, a los diez años contados desde la terminación del año civil en que se produjo el hecho gravado, para todas las intendencias. Pero no opera sola: el artículo 18 exige, sin excepciones, un acto administrativo que la autorice.\n' +
       'En 2026 se pueden prescribir deudas de 2015 y anteriores.\n' +
-      'No la confundas con la de las multas de tránsito: son dos relojes distintos sobre el mismo vehículo. La diferencia sigue en la interrupción, pero al revés de lo que se suele contar:\n' +
+      'No lo confundas con las multas de tránsito: son dos relojes distintos sobre el mismo vehículo. La diferencia sigue en la interrupción, pero al revés de lo que se suele contar:\n' +
       '- Multas de tránsito: prescriben a los cinco años, y está escrito qué interrumpe la prescripción.\n' +
       '- Patente: el artículo 18 no regula la interrupción, así que no hay norma que diga que reconocer la deuda de patente no mueve el reloj.\n' +
       'En Montevideo es un trámite sin costo, con formulario, cédula y documentación que acredite la propiedad. Termina en una resolución de cancelación notificada por correo electrónico.',
@@ -956,7 +970,7 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
       'No publicamos acá el paso a paso exacto del formulario porque no lo verificamos contra una fuente limpia.\n' +
       'Las reglas que sí están confirmadas son estas:\n' +
       '- Tipos: son dos convenios distintos.\n' +
-      '- Cuotas: hasta 36 mensuales.\n' +
+      '- Plazo: hasta 36 cuotas mensuales.\n' +
       '- Entrega inicial: se paga dentro de los tres días hábiles de firmar.\n' +
       '- Bloqueos: hay situaciones que te bloquean firmar uno nuevo.\n' +
       'Están completas en "El convenio de pago del SUCIVE", más abajo en esta misma página.',

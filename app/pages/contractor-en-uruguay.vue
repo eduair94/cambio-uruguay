@@ -18,7 +18,7 @@
           «Como contractor aportás sobre una ficta bajita por más que factures, así que te vas a
           jubilar con nada.»
         </p>
-        <p class="mb-0"><strong>No es así.</strong> {{ CONTRACTOR_BASE_RULE }}</p>
+        <ProseText class="mb-0" label="No es así." :text="CONTRACTOR_BASE_RULE" />
       </VCard>
     </header>
 

@@ -164,7 +164,7 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     answer:
       'NO tenés derecho a que el banco te devuelva esa plata. Hay que decirlo sin rodeos, porque es lo contrario de lo que la gente espera.\n' +
       'El propio BCU dice esto:\n' +
-      '- Su competencia: no la tiene para exigir la devolución de transferencias.\n' +
+      '- Devolución de transferencias: el BCU no tiene competencia para exigirla.\n' +
       '- Si el beneficiario era equivocado: la transferencia ni siquiera se considera denuncia. Para pedir que te la devuelvan hay que ir a la Justicia.\n' +
       'La única herramienta real e inmediata es pedirle al banco que INMOVILICE los fondos en la cuenta de destino:\n' +
       '- Qué dice la ley: ojo, el banco "está facultado", no obligado.\n' +

@@ -589,7 +589,7 @@ const STATIC_FAQ: readonly FaqItem[] = Object.freeze([
       '- A favor: Gletir es un corredor de bolsa activo, supervisado por el BCU y miembro de la Bolsa de Valores de Montevideo, lo que ofrece un marco local más sólido que una plataforma no habilitada.\n' +
       '- Cómo opera: Gletir Global opera mediante GTN, custodios extranjeros y cuentas ómnibus, y el riesgo del capital depende del instrumento.\n' +
       '- Multa del BCU: en 2025 le impuso una de UI 150.000 por incumplimientos materiales detectados en 2024 sobre información al inversor, perfiles, registros, custodias y controles.\n' +
-      '- Medidas correctivas: la resolución también recoge las de Gletir.',
+      'La resolución también recoge medidas correctivas de Gletir.',
   },
   {
     id: 'inversiones-custodia',

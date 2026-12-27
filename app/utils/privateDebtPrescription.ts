@@ -139,7 +139,8 @@ export const INTERRUPTION_CAUSES: readonly InterruptionCause[] = Object.freeze([
   {
     label: 'Reconocer la deuda',
     detail:
-      'El Código le da al reconocimiento del deudor el mismo efecto interruptivo que a la interpelación, y lo extiende a los codeudores solidarios: «La interpelación hecha conforme a los artículos precedentes a uno de los deudores solidarios o su reconocimiento, interrumpe la prescripción contra todos los demás y aun contra sus herederos». Por eso un acuerdo de pago, un pago a cuenta o una firma sobre una deuda vieja no es un trámite neutro.',
+      'El Código le da al reconocimiento del deudor el mismo efecto interruptivo que a la interpelación. Por eso un acuerdo de pago, un pago a cuenta o una firma sobre una deuda vieja no es un trámite neutro.\n' +
+      'Y lo extiende a los codeudores solidarios: «La interpelación hecha conforme a los artículos precedentes a uno de los deudores solidarios o su reconocimiento, interrumpe la prescripción contra todos los demás y aun contra sus herederos».',
     article: 'Código Civil, art. 1240',
     url: 'https://www.impo.com.uy/bases/codigo-civil/16603-1994/1240',
   },

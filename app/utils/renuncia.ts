@@ -237,13 +237,18 @@ export const RENUNCIA_NO_PUBLICADO: readonly RenunciaOmision[] = [
     key: 'preaviso',
     label: 'Cuántos días de preaviso tenés que dar',
     detail:
-      'No publicamos un número. No encontramos una norma general vigente que le fije al trabajador de la actividad privada un plazo de preaviso para renunciar, y las cifras que circulan (quince días, un mes) vienen de contratos, de laudos de un grupo concreto o directamente de la legislación de otro país. Dónde mirar sí lo podemos decir: el laudo del Consejo de Salarios de tu grupo y subgrupo, y tu contrato individual. Si ninguno de los dos dice nada, no hay plazo que aplicarte.',
+      'No publicamos un número: no encontramos una norma general vigente que le fije al trabajador de la actividad privada un plazo de preaviso para renunciar.\n' +
+      'Las cifras que circulan (quince días, un mes) vienen de contratos, de laudos de un grupo concreto o directamente de la legislación de otro país.\n' +
+      'Dónde mirar sí lo podemos decir: el laudo del Consejo de Salarios de tu grupo y subgrupo, y tu contrato individual. Si ninguno de los dos dice nada, no hay plazo que aplicarte.',
   },
   {
     key: 'despido-indirecto',
     label: 'Cuánto se cobra por despido indirecto',
     detail:
-      'Tampoco publicamos un monto. La figura existe: si te fuiste porque el empleador incumplió gravemente, el reclamo puede tramitarse como un despido y no como una renuncia. Pero su contenido y sus requisitos son doctrina y jurisprudencia, no un artículo que podamos citar, y depende entero de los hechos de cada caso. Para eso está la consulta laboral gratuita del MTSS, que la atiende un profesional y puede incluir la liquidación de tus rubros.',
+      'Tampoco publicamos un monto: depende entero de los hechos de cada caso.\n' +
+      '- La figura existe: si te fuiste porque el empleador incumplió gravemente, el reclamo puede tramitarse como un despido y no como una renuncia.\n' +
+      '- Contenido y requisitos: son doctrina y jurisprudencia, no un artículo que podamos citar.\n' +
+      'Para eso está la consulta laboral gratuita del MTSS, que la atiende un profesional y puede incluir la liquidación de tus rubros.',
   },
 ]
 

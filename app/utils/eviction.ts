@@ -98,7 +98,9 @@ const NO_GUARANTEE_STEPS: readonly EvictionStep[] = Object.freeze([
     days: 3,
     businessDays: true,
     detail:
-      'Vencido el plazo pactado sin pagar, el arrendador intima el pago —puede ser por telegrama colacionado— y la mora se configura si no pagás dentro de los tres días hábiles contados desde el día hábil siguiente al de la intimación, salvo que el contrato haya pactado mora automática. Los tributos y costos de la primera intimación son del arrendador; los de las siguientes, tuyos, y no pueden pasar del 20 % de lo reclamado.',
+      'La mora se configura si no pagás dentro de los tres días hábiles contados desde el día hábil siguiente al de la intimación, salvo que el contrato haya pactado mora automática.\n' +
+      'El arrendador intima el pago una vez vencido el plazo pactado sin pagar. Puede ser por telegrama colacionado.\n' +
+      'Los tributos y costos de la primera intimación son del arrendador. Los de las siguientes son tuyos y no pueden pasar del 20 % de lo reclamado.',
     article: 'Ley 19.889, art. 437',
     url: `${LUC}/437`,
   },
@@ -237,7 +239,9 @@ const COMMON_STEPS: readonly EvictionStep[] = Object.freeze([
     days: null,
     businessDays: false,
     detail:
-      'Procede la reforma de los plazos de la intimación si, dentro del término acordado, consignás los arrendamientos devengados más un 20 % como única indemnización por intereses y gastos; el juzgado amplía entonces el plazo hasta completar el que corresponda al buen pagador. Se decreta una sola vez en cada caso. Y para recurrir la sentencia de primera instancia hay que acreditar que consignaste los alquileres en el Banco de la República, mes a mes.',
+      'Procede la reforma de los plazos de la intimación si, dentro del término acordado, consignás los arrendamientos devengados más un 20 % como única indemnización por intereses y gastos.\n' +
+      'El juzgado amplía entonces el plazo hasta completar el que corresponda al buen pagador. Se decreta una sola vez en cada caso.\n' +
+      'Para recurrir la sentencia de primera instancia hay que acreditar que consignaste los alquileres en el Banco de la República, mes a mes.',
     article: 'Decreto-Ley 14.219, art. 52',
     url: `${DL14219}/52`,
   },

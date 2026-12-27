@@ -175,7 +175,7 @@
         <VExpansionPanel v-for="f in faqs" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="mb-0" v-html="f.a" />
+            <ProseText html class="mb-0" :text="f.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -264,7 +264,14 @@ const faqs = [
   },
   {
     q: '¿Qué pasa si no declaro y me agarran?',
-    a: 'Depende de si ocultaste el bien o no. Si lo llevás a la vista y no completaste la declaración, lo normal es que te retengan el excedente hasta que pagues el 50%; no encontramos una fuente primaria que confirme un plazo exacto de abandono o remate, así que no te damos un número que no podemos respaldar. Si en cambio lo ocultaste activamente (doble fondo, entre la ropa), es <strong>contrabando</strong>: el art. 211 del Código Aduanero aplica sanciones acumulativas — comiso del bien, comiso del medio de transporte, el doble de los tributos que correspondían, y una multa del 20% del valor en aduana.',
+    a:
+      'Depende de si ocultaste el bien o no: si lo llevás a la vista y no completaste la declaración, lo normal es que te retengan el excedente hasta que pagues el 50%; si lo ocultaste activamente (doble fondo, entre la ropa), es <strong>contrabando</strong>.\n' +
+      'Para el bien retenido, no encontramos una fuente primaria que confirme un plazo exacto de abandono o remate, así que no te damos un número que no podemos respaldar.\n' +
+      'Para el contrabando, el art. 211 del Código Aduanero aplica sanciones acumulativas:\n' +
+      '- Comiso del bien.\n' +
+      '- Comiso del medio de transporte.\n' +
+      '- El doble de los tributos que correspondían.\n' +
+      '- Una multa del 20% del valor en aduana.',
   },
   {
     q: '¿Es lo mismo si soy residente que si soy turista?',

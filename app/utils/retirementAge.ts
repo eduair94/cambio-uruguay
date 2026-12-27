@@ -320,12 +320,12 @@ export const RETIREMENT_FAQ: readonly RetirementFaqItem[] = [
   {
     question: '¿Cuál es la jubilación mínima en 2026?',
     answer:
-      'La jubilación mínima general es de $ 20.935 por mes en 2026. Si te jubilás a los 60 años, el mínimo inicial es $ 10.795; si te jubilás a los 70 años o más, $ 23.749.\n' +
+      'La jubilación mínima general es de $\u00A020.935 por mes en 2026. Si te jubilás a los 60 años, el mínimo inicial es $\u00A010.795; si te jubilás a los 70 años o más, $\u00A023.749.\n' +
       'También hay tope máximo, y es distinto según el régimen:\n' +
-      '- Régimen de solidaridad intergeneracional: $ 79.430.\n' +
-      '- Régimen de transición: $ 117.460.\n' +
-      '- Más de una pasividad en el régimen de transición: un tope aparte de $ 166.080 para quien las acumula.\n' +
-      'El ajuste de pasividades de 2026 fue del 5,97 %.',
+      '- Régimen de solidaridad intergeneracional: $\u00A079.430.\n' +
+      '- Régimen de transición: $\u00A0117.460.\n' +
+      '- Más de una pasividad en el régimen de transición: un tope aparte de $\u00A0166.080 para quien las acumula.\n' +
+      'El ajuste de pasividades de 2026 fue del 5,97\u00A0%.',
   },
   {
     question: '¿Qué diferencia hay entre jubilación por incapacidad y pensión por invalidez?',

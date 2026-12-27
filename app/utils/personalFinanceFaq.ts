@@ -1070,10 +1070,11 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'No necesitan tu consentimiento para comprarla, pero hasta que te notifiquen la cesión no te es oponible; y si vas a oponer una excepción ajena al crédito, tenés tres días.',
     answer:
-      'Recién la notificación de la cesión o tu aceptación te ligan al nuevo acreedor y te impiden pagarle lícitamente a otro. Antes de pagar, pedí la constancia de la cesión, quién es el cedente y el saldo desglosado.\n' +
-      'Surge de dos artículos del Código Civil:\n' +
+      'Recién cuando te notifican la cesión o la aceptás. Antes de pagar, pedí la constancia de la cesión, quién es el cedente y el saldo desglosado.\n' +
+      'Esto dice el Código Civil sobre la cesión:\n' +
       '- Artículo 1757: “el cesionario no se considera dueño del crédito con respecto a terceras personas, mientras no denuncie o notifique la cesión al deudor”.\n' +
       '- Artículo 1758: “la cesión de un crédito es ineficaz en cuanto al deudor, mientras no se le notifique y la consienta o renueve su obligación en favor del cesionario”.\n' +
+      '- Qué implica: recién la notificación o tu aceptación te ligan al nuevo acreedor y te impiden pagarle lícitamente a otro.\n' +
       'El artículo 1759 agrega un plazo corto que casi nadie mira:\n' +
       '- Si no querés reconocer al cesionario y vas a deducir una excepción que no resulte de la misma naturaleza del crédito, tenés que hacer conocer tu negativa dentro de los tres días de notificada la cesión.\n' +
       '- Pasados esos tres días, se supone que consentiste.',
@@ -1284,11 +1285,8 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     answer:
       'La Unidad Defensa del Consumidor responde que contractualmente ambas partes de la relación de consumo pueden solicitar la desvinculación, y que el titular no debe mantener deuda con la institución financiera.\n' +
       'Al cancelar, pedí la devolución de la documentación original firmada y quedate con una constancia fechada: eso es lo que después prueba desde cuándo no correspondía cobrarte.\n' +
-      'Si lo que se te renovó sola fue una suscripción o afiliación, el artículo 31 literal I de la Ley 17.250 fija dos plazos:\n' +
-      '- Para rescindir o resolver: tenés sesenta días corridos contados desde la renovación automática.\n' +
-      '- Para procesar la baja: el proveedor tiene un máximo de quince días corridos.\n' +
-      'Esos quince días son los de la baja de un servicio bajo la ley de consumo, no los del cierre de una cuenta.\n' +
-      'No publicamos un plazo general para cerrar una cuenta bancaria porque no encontramos norma del BCU que lo fije.',
+      'Si lo que se te renovó sola fue una suscripción o afiliación, el artículo 31 literal I de la Ley 17.250 te deja rescindir o resolver dentro de los sesenta días corridos contados desde la renovación automática, y le da al proveedor un máximo de quince días corridos para procesar la baja.\n' +
+      'No publicamos un plazo general para cerrar una cuenta bancaria porque no encontramos norma del BCU que lo fije: esos quince días son los de la baja de un servicio bajo la ley de consumo, no los del cierre de una cuenta.',
     category: 'tarjetas',
     sourceIds: ['mef-consumidor-financiero', 'ley-consumo-31', 'bcu-deudor-derechos'],
     basis: 'procedimiento',
@@ -1494,9 +1492,7 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
       'No asumas una cancelación automática: la Ley 18.387 distingue a la persona física con actividad empresaria de quien no está comprendido.',
     answer:
       'La solución concursal de una empresa no puede trasladarse sin más a un asalariado con deudas de consumo.\n' +
-      'El motivo es que el artículo 2 de la Ley 18.387 distingue dos situaciones:\n' +
-      '- Sometidas a esa ley: la persona física que realiza actividad empresaria y las personas jurídicas civiles o comerciales.\n' +
-      '- Personas físicas no comprendidas: el artículo remite al concurso civil del Código General del Proceso.\n' +
+      'Es que el artículo 2 somete a la Ley 18.387 a la persona física que realiza actividad empresaria y a personas jurídicas civiles o comerciales. Para personas físicas no comprendidas remite al concurso civil del Código General del Proceso.\n' +
       'Antes de suspender pagos o disponer bienes, obtené asesoramiento jurídico sobre tu situación y evaluá también negociación documentada con cada acreedor.',
     category: 'derechos-reclamos',
     sourceIds: ['ley-concurso-2', 'pj-asesoramiento-juridico'],
@@ -1732,13 +1728,11 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
       'No: el artículo 11 de la Ley 19.210 te da el derecho a elegir libremente la institución, y la elección que hizo la empresa por vos rige sólo hasta que ejerzas ese derecho.',
     answer:
       'El texto es explícito: “el trabajador tendrá derecho a elegir libremente la institución de intermediación financiera o la institución emisora de dinero electrónico en la cual cobrar su remuneración y toda otra partida en dinero que tenga derecho a percibir”.\n' +
-      'La duración de la elección depende de quién la hace:\n' +
-      '- Si no indicás ninguna: el empleador queda facultado a elegir por vos, pero esa elección es aplicable “hasta tanto el trabajador haga uso de su facultad de elegir la institución”. Para pisarla no tenés que esperar ningún plazo.\n' +
-      '- Si la elección la hacés vos: recién ahí el artículo le da vigencia “por el término de un año”.\n' +
+      'Si no indicás ninguna, el empleador queda facultado a elegir por vos, pero esa elección es aplicable “hasta tanto el trabajador haga uso de su facultad de elegir la institución”: para pisarla no tenés que esperar ningún plazo.\n' +
+      'Recién cuando la elección la hacés vos, el artículo le da vigencia “por el término de un año”.\n' +
       'El plazo de permanencia lo pone el artículo 11 del Decreto 263/015 y lo cuenta desde otro hecho:\n' +
       '- Regla: podés cambiar de institución “una vez transcurrido un año de concretada la apertura de la cuenta o instrumento de dinero electrónico”.\n' +
-      '- Ojo con la excepción: ese mínimo “no será exigible (…) cuando el cambio de institución esté asociado al inicio de una nueva relación laboral”. Suele ser justo este caso.\n' +
-      'Así que si entrás a una empresa que te impone su banco, podés cambiar sin esperar nada.\n' +
+      '- Ojo con la excepción, porque suele ser justo este caso: ese mínimo “no será exigible (…) cuando el cambio de institución esté asociado al inicio de una nueva relación laboral”, así que si entrás a una empresa que te impone su banco, podés cambiar sin esperar nada.\n' +
       'El trámite lo pone de tu lado el mismo decreto:\n' +
       '- Lo que hacés vos: notificás al empleador la institución elegida con la documentación que ella te entregó.\n' +
       '- Lo que hace el empleador: debe darte una copia firmada como constancia de recepción.\n' +
@@ -2016,11 +2010,11 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'No existe la baja: existe la declaración jurada de no ejercicio, con 90 días de plazo y multa si la presentás tarde.',
     answer:
-      'No hay darse de baja: hay una declaración jurada de no ejercicio, porque lo que te afilia no es el título sino ejercer. Dejar de pagar sin declarar es otra cosa distinta: la deuda queda.\n' +
+      'Lo que te afilia no es el título sino ejercer. Por eso no hay darse de baja: hay la declaración jurada de no ejercicio del artículo 64, que el artículo 65 manda formular dentro de los 90 días del egreso, la habilitación profesional o el cese de la actividad.\n' +
+      'Dejar de pagar sin declarar es otra cosa distinta: la deuda queda.\n' +
       'La Ley 17.738 regula así la afiliación y la declaración:\n' +
       '- Quiénes: el artículo 43 sujeta “personal y obligatoriamente” a los profesionales universitarios que ejerzan en el país en forma libre, en nombre propio y para terceros.\n' +
       '- Permanencia: el artículo 50 agrega que la afiliación es obligatoria y permanente, te mantengas o no en actividad.\n' +
-      '- Declaración de no ejercicio: es la del artículo 64, y el artículo 65 manda formularla dentro de los 90 días del egreso, la habilitación profesional o el cese de la actividad.\n' +
       '- Fuera de plazo: la declaración lleva una multa reglamentada por el Directorio.\n' +
       'Si dejás de pagar, el artículo 55, en la redacción de la Ley 20.410, congela el ascenso, pero sólo por encima de un piso:\n' +
       '- Escala de diez categorías: si ya alcanzaste “la segunda categoría como mínimo”, un atraso mayor a un año al vencimiento del trienio te hace permanecer un nuevo trienio en la misma categoría.\n' +

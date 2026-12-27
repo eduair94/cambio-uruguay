@@ -875,8 +875,9 @@
           <tr v-for="(m, i) in myths" :key="'m' + i">
             <td class="imp-myth-claim cu-cell-prose" data-label="Lo que se dice">«{{ m.myth }}»</td>
             <!-- Static, authored-in-code copy (no user input): the markup is the emphasis. -->
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <td class="cu-cell-prose" data-label="Lo que dice la norma" v-html="m.truth" />
+            <td class="cu-cell-prose" data-label="Lo que dice la norma">
+              <ProseText html class="mb-0" :text="m.truth" />
+            </td>
           </tr>
         </tbody>
       </VTable>
@@ -1261,12 +1262,23 @@ const myths = [
   {
     myth: 'El impuesto se dispara cuando traigo la plata a Uruguay',
     truth:
-      'No. El hecho generador es <strong>obtener la renta</strong>, no transferirla: el impuesto «gravará las rentas <em>obtenidas</em> por las personas físicas» (Título 7, art. 1). Los rendimientos de capital se imputan <strong>por lo devengado</strong> (art. 13) y los incrementos patrimoniales <strong>al momento de la enajenación</strong> (art. 28). Nada de eso está condicionado a que el dinero entre al país, y el régimen de rentas del exterior tampoco lo condiciona. Dejar la plata afuera <strong>no difiere ni evita el impuesto</strong>, y traerla no crea uno nuevo. Lo que sí dispara traerla es una <em>pregunta del banco</em>: la Ley 19.574 le exige seguir la operativa «incluyendo el origen de los fondos cuando sea necesario» (art. 15). Eso es una obligación de justificar el origen, no un tributo.',
+      'No. El hecho generador es <strong>obtener la renta</strong>, no transferirla. Dejar la plata afuera <strong>no difiere ni evita el impuesto</strong>, y traerla no crea uno nuevo.\n' +
+      'Qué dice el Título 7:\n' +
+      '- Qué se grava: el impuesto «gravará las rentas <em>obtenidas</em> por las personas físicas» (art. 1).\n' +
+      '- Rendimientos de capital: se imputan <strong>por lo devengado</strong> (art. 13).\n' +
+      '- Incrementos patrimoniales: se imputan <strong>al momento de la enajenación</strong> (art. 28).\n' +
+      'Nada de eso está condicionado a que el dinero entre al país, y el régimen de rentas del exterior tampoco lo condiciona.\n' +
+      'Lo que sí dispara traerla es una <em>pregunta del banco</em>: la Ley 19.574 le exige seguir la operativa «incluyendo el origen de los fondos cuando sea necesario» (art. 15).\n' +
+      'Eso es una obligación de justificar el origen, no un tributo.',
   },
   {
     myth: 'Fondear la cuenta del bróker ya paga impuesto',
     truth:
-      'No. Mover plata tuya de una cuenta tuya a otra cuenta tuya no es una renta: no hay rendimiento devengado (art. 13) ni enajenación (art. 28). El IRPF aparece <strong>después</strong>, cuando esos fondos rinden intereses o dividendos, o cuando vendés con ganancia. Y vale el reverso, que es el error caro: <strong>«nunca giré nada a Uruguay» no habilita a declarar cero</strong>. Si la cuenta del exterior generó renta, la renta existe aunque el dinero siga allá, y sin agente de retención uruguayo lo que corresponde son los anticipos o la declaración jurada. En <strong>criptomonedas</strong> la tasa sigue sin estar fijada por ley —lo explicamos más arriba y no publicamos ningún porcentaje—, pero eso es una duda sobre <em>cuánto</em>, no un permiso para no declarar.',
+      'No. Mover plata tuya de una cuenta tuya a otra cuenta tuya no es una renta: no hay rendimiento devengado (art. 13) ni enajenación (art. 28).\n' +
+      '- Cuándo aparece el IRPF: <strong>después</strong>, cuando esos fondos rinden intereses o dividendos, o cuando vendés con ganancia.\n' +
+      '- El reverso, que es el error caro: <strong>«nunca giré nada a Uruguay» no habilita a declarar cero</strong>.\n' +
+      '- Si la cuenta del exterior generó renta: la renta existe aunque el dinero siga allá, y sin agente de retención uruguayo lo que corresponde son los anticipos o la declaración jurada.\n' +
+      'En <strong>criptomonedas</strong> la tasa sigue sin estar fijada por ley (lo explicamos más arriba y no publicamos ningún porcentaje), pero eso es una duda sobre <em>cuánto</em>, no un permiso para no declarar.',
   },
 ]
 
@@ -1375,7 +1387,14 @@ useHead(() => ({
                 name: '¿Pago impuestos por invertir en un bróker del exterior?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Sí, desde el 1 de enero de 2026. La Ley 20.446 extendió el IRPF a todos los rendimientos de capital del exterior y, por primera vez, a los incrementos patrimoniales del exterior (vender acciones, ETFs o bonos extranjeros). La tasa es 12%. El 8% no es una tasa: es una retención reducida que solo puede aplicar un bróker uruguayo que además ejerza la custodia de los activos, y es definitiva solo si el contribuyente opta por tomarla como tal. Si no hay agente de retención uruguayo, corresponden anticipos semestrales al 12%. Además, para activos que coticen en bolsas de reconocido prestigio y adquiridos antes del 31/12/2025, el costo fiscal es la cotización al 31/12/2025: toda la apreciación anterior a 2026 queda fuera del impuesto.',
+                  text:
+                    'Sí, desde el 1 de enero de 2026. La tasa es 12%.\n' +
+                    'La Ley 20.446 extendió el IRPF a todos los rendimientos de capital del exterior y, por primera vez, a los incrementos patrimoniales del exterior (vender acciones, ETFs o bonos extranjeros).\n' +
+                    'El 8% no es una tasa: es una retención reducida. Así funciona el pago según el caso:\n' +
+                    '- Quién puede retener el 8%: solo un bróker uruguayo que además ejerza la custodia de los activos.\n' +
+                    '- Cuándo es definitiva esa retención: solo si el contribuyente opta por tomarla como tal.\n' +
+                    '- Si no hay agente de retención uruguayo: corresponden anticipos semestrales al 12%.\n' +
+                    'Además, para activos que coticen en bolsas de reconocido prestigio y adquiridos antes del 31/12/2025, el costo fiscal es la cotización al 31/12/2025: toda la apreciación anterior a 2026 queda fuera del impuesto.',
                 },
               },
               {
@@ -1383,7 +1402,12 @@ useHead(() => ({
                 name: '¿Cuánto se paga por vender acciones en Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'La regla general es la real: (precio de venta menos costo fiscal actualizado) por 12%. La base ficta del 20% del precio, que equivale a una tasa efectiva de 2,4%, no es el régimen por defecto: es obligatoria solo cuando no se puede probar el costo, y es una opción en otros casos. Además, están exentas las operaciones de hasta 30.000 UI cada una cuya suma anual sea menor a 90.000 UI, y las acciones y obligaciones negociables con oferta pública y cotización bursátil.',
+                  text:
+                    'La regla general es la real: (precio de venta menos costo fiscal actualizado) por 12%.\n' +
+                    'La base ficta del 20% del precio, que equivale a una tasa efectiva de 2,4%, no es el régimen por defecto: es obligatoria solo cuando no se puede probar el costo, y es una opción en otros casos.\n' +
+                    'Además, están exentas:\n' +
+                    '- Operaciones chicas: las de hasta 30.000 UI cada una cuya suma anual sea menor a 90.000 UI.\n' +
+                    '- Acciones y obligaciones negociables: las que tienen oferta pública y cotización bursátil.',
                 },
               },
               {
@@ -1391,7 +1415,12 @@ useHead(() => ({
                 name: '¿La cripto paga impuestos en Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'No está resuelto y no publicamos un porcentaje. No hay norma tributaria específica para criptomonedas. La única posición oficial conocida es la Consulta DGI Nº 6.419 (2021), que la trataría como bien mueble incorporal o intangible, y que citamos según fuentes secundarias porque no accedimos a su texto primario. La Ley 20.345 regula a los proveedores de servicios de activos virtuales, no la tributación. Tras la reforma de 2026, la fuente de la renta (uruguaya o extranjera) sigue sin definirse: ni el Decreto 95/026 ni la Resolución DGI 1517/2026 mencionan cripto. Consultá un contador.',
+                  text:
+                    'No está resuelto y no publicamos un porcentaje. No hay norma tributaria específica para criptomonedas.\n' +
+                    '- Única posición oficial conocida: la Consulta DGI Nº 6.419 (2021), que la trataría como bien mueble incorporal o intangible. La citamos según fuentes secundarias porque no accedimos a su texto primario.\n' +
+                    '- Ley 20.345: regula a los proveedores de servicios de activos virtuales, no la tributación.\n' +
+                    '- Tras la reforma de 2026: la fuente de la renta (uruguaya o extranjera) sigue sin definirse. Ni el Decreto 95/026 ni la Resolución DGI 1517/2026 mencionan cripto.\n' +
+                    'Consultá un contador.',
                 },
               },
               {
@@ -1407,7 +1436,17 @@ useHead(() => ({
                 name: '¿Pago IRPF cuando traigo la plata del exterior a Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'No: el impuesto no se dispara por transferir. El hecho generador es obtener la renta — el IRPF grava las rentas obtenidas por las personas físicas (Título 7, art. 1), los rendimientos de capital se imputan por lo devengado (art. 13) y los incrementos patrimoniales al momento de la enajenación (art. 28). Ninguna de esas normas condiciona el gravamen a que el dinero ingrese al país. Por eso dejar la plata afuera no difiere ni evita el impuesto, y traerla no genera uno nuevo. Lo que sí cambia al traerla es que el banco, como sujeto obligado, debe examinar la operación incluyendo el origen de los fondos cuando sea necesario (Ley 19.574, art. 15): es una obligación de justificar el origen, no un impuesto. Tampoco paga impuesto fondear una cuenta de bróker con plata propia: eso no es un rendimiento devengado ni una enajenación.',
+                  text:
+                    'No: el impuesto no se dispara por transferir. El hecho generador es obtener la renta.\n' +
+                    'Esto dicen las normas del IRPF (Título 7):\n' +
+                    '- Qué grava: las rentas obtenidas por las personas físicas (art. 1).\n' +
+                    '- Rendimientos de capital: se imputan por lo devengado (art. 13).\n' +
+                    '- Incrementos patrimoniales: se imputan al momento de la enajenación (art. 28).\n' +
+                    'Ninguna de esas normas condiciona el gravamen a que el dinero ingrese al país. En la práctica:\n' +
+                    '- Dejar la plata afuera: no difiere ni evita el impuesto.\n' +
+                    '- Traerla: no genera un impuesto nuevo. Lo que sí cambia es que el banco, como sujeto obligado, debe examinar la operación.\n' +
+                    '- Qué incluye ese examen: el origen de los fondos cuando sea necesario (Ley 19.574, art. 15). Es una obligación de justificar el origen, no un impuesto.\n' +
+                    '- Fondear una cuenta de bróker con plata propia: tampoco paga impuesto, porque no es un rendimiento devengado ni una enajenación.',
                 },
               },
               {

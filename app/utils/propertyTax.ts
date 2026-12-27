@@ -398,8 +398,8 @@ export const CI_FAQ: readonly CiFaq[] = Object.freeze([
     answer:
       'Pudieron pasar tres cosas, y ninguna exige haber comprado ni construido.\n' +
       '- Cambio de tramo: el valor imponible se reajusta y la escala también, así que el padrón puede cruzar a un tramo más alto solo.\n' +
-      '- Tope del primer tramo: la disposición especial del primer tramo sólo rige por debajo de $ 2.481.577 de valor imponible, y cruzar ese tope devuelve el primer tramo a 0,25 %.\n' +
-      '- Obra sin permiso: si la hay, el Impuesto a la Edificación Inapropiada se cobra como un porcentaje de la propia contribución, entre 10 % y 75 % para padrones de valor catastral inferior a $ 889.281.',
+      '- Tope del primer tramo: la disposición especial del primer tramo sólo rige por debajo de $\u00A02.481.577 de valor imponible, y cruzar ese tope devuelve el primer tramo a 0,25\u00A0%.\n' +
+      '- Obra sin permiso: si la hay, el Impuesto a la Edificación Inapropiada se cobra como un porcentaje de la propia contribución, entre 10\u00A0% y 75\u00A0% para padrones de valor catastral inferior a $ 889.281.',
   },
   {
     id: 'vender',

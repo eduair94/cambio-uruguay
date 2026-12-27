@@ -183,7 +183,7 @@
       <dl class="ine-faq">
         <template v-for="f in faq" :key="f.q">
           <dt>{{ f.q }}</dt>
-          <dd>{{ f.a }}</dd>
+          <dd><ProseText class="mb-0" :text="f.a" /></dd>
         </template>
       </dl>
     </section>

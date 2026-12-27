@@ -69,8 +69,7 @@
             :title="step.title"
           >
             <!-- Content is a static, source-controlled catalog; it never contains user input. -->
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <p v-html="step.text" />
+            <ProseText html :text="step.text" />
           </StepListItem>
         </StepList>
       </VCard>
@@ -134,8 +133,7 @@
             :title="step.title"
           >
             <!-- Content is a static, source-controlled catalog; it never contains user input. -->
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <p v-html="step.text" />
+            <ProseText html :text="step.text" />
           </StepListItem>
         </StepList>
       </VCard>
@@ -229,7 +227,7 @@
               <VIcon color="warning" class="mt-1">{{ item.icon }}</VIcon>
               <div>
                 <div class="font-weight-bold">{{ item.title }}</div>
-                <p class="text-body-2 text-medium-emphasis mt-3 mb-0">{{ item.text }}</p>
+                <ProseText class="text-body-2 text-medium-emphasis mt-3 mb-0" :text="item.text" />
               </div>
             </div>
           </VCol>
@@ -264,9 +262,7 @@
         <VExpansionPanel v-for="faq in faqs" :key="faq.q">
           <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <!-- Content is a static, source-controlled catalog; it never contains user input. -->
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <span v-html="faq.a" />
+            <ProseText html class="mb-0" :text="faq.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -349,7 +345,10 @@ const postalSteps = [
   },
   {
     title: 'Registrá cada paquete por separado.',
-    text: 'Ingresá tracking, si es compra u obsequio, descripción, valor, origen y factura. Si una misma orden llega en tres paquetes, son tres declaraciones, tres mínimos de US$\u00A020 y pueden consumir tres usos de franquicia. Si un paquete mezcla productos de dos órdenes —AliExpress lo hace seguido, porque no consolida—, declarás el valor de lo que viene en <strong>ese</strong> envío y respaldás con las facturas de ambas órdenes: no el total de las compras.',
+    text:
+      'Ingresá tracking, si es compra u obsequio, descripción, valor, origen y factura.\n' +
+      '- Si una misma orden llega en tres paquetes: son tres declaraciones, tres mínimos de US$\u00A020 y pueden consumir tres usos de franquicia.\n' +
+      '- Si un paquete mezcla productos de dos órdenes: declarás el valor de lo que viene en <strong>ese</strong> envío, no el total de las compras, y respaldás con las facturas de ambas órdenes. AliExpress lo hace seguido, porque no consolida.',
   },
   {
     title: 'Elegí franquicia o prestación única.',
@@ -375,7 +374,13 @@ const fixToFranchise = [
   },
   {
     title: 'Mirá en cuánto queda.',
-    text: 'La franquicia exime de <em>aranceles</em>, no del IVA, salvo compras de EE.UU. de hasta US$\u00A0200. Y el IVA del envío postal tiene <strong>piso de US$\u00A020</strong> (Título 10, art. 13 lit. B, inciso agregado por la Ley 20.446 art. 660): sobre el paquete de US$\u00A019,15 desde China, el 22% da 4,21 pero se paga el mínimo de <strong>US$\u00A020</strong>, más el cargo base sin el 5% → <strong>US$\u00A025</strong> con el envío retenido, o US$\u00A021,50 declarando antes del arribo. Contra US$\u00A026 por prestación única: el ahorro es <strong>un dólar</strong> y te consume uno de los 3 envíos del año. En compras chicas la franquicia casi no sirve; guardala para una compra grande.',
+    text:
+      'La franquicia exime de <em>aranceles</em>, no del IVA, salvo compras de EE.UU. de hasta US$\u00A0200. En compras chicas casi no sirve; guardala para una compra grande.\n' +
+      'El IVA del envío postal tiene <strong>piso de US$\u00A020</strong> (Título 10, art. 13 lit. B, inciso agregado por la Ley 20.446 art. 660).\n' +
+      'Sobre el paquete de US$\u00A019,15 desde China, el 22% da 4,21 pero se paga el mínimo de <strong>US$\u00A020</strong>, más el cargo base sin el 5%. En total queda así:\n' +
+      '- Con el envío retenido: <strong>US$\u00A025</strong>.\n' +
+      '- Declarando antes del arribo: US$\u00A021,50.\n' +
+      'Contra US$\u00A026 por prestación única, el ahorro con el envío retenido es <strong>un dólar</strong> y te consume uno de los 3 envíos del año.',
   },
   {
     title: 'Si te la niegan o si ya pagaste.',
@@ -508,7 +513,11 @@ const faqs = [
   },
   {
     q: 'Declaré sin franquicia y me arrepentí. ¿Puedo cambiarlo?',
-    a: 'Si todavía no pagaste, sí: mientras el pago figura pendiente, la fila del envío en Ahíva ofrece <strong>Editar</strong> y <strong>Borrar</strong>, y al marcar franquicia el sistema te pide el medio de pago. Tenés que cumplir el art. 4 del Decreto 50/026 y tener saldo y envíos disponibles. Si ya pagaste, ninguna fuente oficial publica un mecanismo de recálculo o devolución: queda el reclamo ante Correo (0800 2108) y Aduana (info@aduanas.gub.uy), sin garantía de resultado.',
+    a:
+      'Si todavía no pagaste, sí. Si ya pagaste, ninguna fuente oficial publica un mecanismo de recálculo o devolución.\n' +
+      '- Si no pagaste: mientras el pago figura pendiente, la fila del envío en Ahíva ofrece <strong>Editar</strong> y <strong>Borrar</strong>, y al marcar franquicia el sistema te pide el medio de pago.\n' +
+      '- Requisitos para cambiarlo: tenés que cumplir el art. 4 del Decreto 50/026 y tener saldo y envíos disponibles.\n' +
+      '- Si ya pagaste: queda el reclamo ante Correo (0800 2108) y Aduana (info@aduanas.gub.uy), sin garantía de resultado.',
     aText:
       'Si todavía no pagaste, sí: mientras el pago figura pendiente la fila del envío en Ahíva ofrece Editar y Borrar, y al marcar franquicia el sistema pide el medio de pago. Hay que cumplir el art. 4 del Decreto 50/026 y tener saldo y envíos disponibles. Si ya pagaste, ninguna fuente oficial publica un mecanismo de recálculo o devolución: queda el reclamo ante Correo y Aduana, sin garantía.',
   },

@@ -1,0 +1,75 @@
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { expect, test } from '@playwright/test'
+
+// A long text is stored as one string with a line per idea (`utils/prose.ts`) and drawn by <ProseText>.
+// A page that prints it with {{ }} shows the dashes in the middle of a paragraph and nothing fails, so
+// this reads the server HTML of every page that has no parameter, plus the ones drawn from a catalogue.
+const PAGES_DIR = join(__dirname, '..', '..', 'pages')
+const CATEGORIES = [
+  ...readFileSync(join(__dirname, '..', '..', 'utils', 'importCategories.ts'), 'utf8').matchAll(
+    /^\s+slug: '([a-z0-9-]+)'/gm
+  ),
+].map(match => `/importar/${match[1]}`)
+
+function staticPages(dir = PAGES_DIR, prefix = ''): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    if (entry.name.includes('[')) return []
+    if (entry.isDirectory()) return staticPages(join(dir, entry.name), `${prefix}/${entry.name}`)
+    if (!entry.name.endsWith('.vue')) return []
+    const name = entry.name.slice(0, -4)
+    return [name === 'index' ? prefix || '/' : `${prefix}/${name}`]
+  })
+}
+
+/** The lines of the page's text that still carry the mark of a list. */
+function rawLines(html: string): string[] {
+  const text = html
+    .replace(/<(script|style|textarea|pre|code)\b[\s\S]*?<\/\1>/g, '')
+    .replace(/<[^>]+>/g, '\u0000')
+  return [...text.matchAll(/\n- [^\u0000\n]{0,80}/g)].map(match => match[0].trim())
+}
+
+test('no page prints the lines of a stored text raw', async ({ request }) => {
+  test.setTimeout(900_000)
+  const paths = [...staticPages(), ...CATEGORIES, '/glosario/ui', '/indicadores/unidad-indexada']
+  expect(CATEGORIES.length).toBeGreaterThan(5)
+  const raw: string[] = []
+  const queue = [...paths]
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      for (let path = queue.shift(); path; path = queue.shift()) {
+        const response = await request.get(path, { timeout: 60_000 }).catch(() => null)
+        if (!response?.ok()) continue
+        for (const line of rawLines(await response.text())) raw.push(`${path}: ${line}`)
+      }
+    })
+  )
+  expect(raw).toEqual([])
+})
+
+// What the reader sees, on request: `TABLE_AUDIT_SHOTS=1`.
+for (const path of [
+  '/preguntas-frecuentes-aduana-uruguay',
+  '/seguro-de-paro-uruguay',
+  '/tarjetas-de-credito-uruguay',
+  '/importar/celulares-y-radiofrecuencia',
+  '/mejores-prestamos-uruguay',
+])
+  test(`${path} fits in a phone`, async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.setViewportSize({ width: 360, height: 800 })
+    const response = await page.goto(path, { waitUntil: 'load' })
+    expect(response?.status()).toBe(200)
+    await page.waitForTimeout(2500)
+    const width = await page.evaluate(() => document.documentElement.scrollWidth)
+    expect(width).toBeLessThanOrEqual(360)
+    if (process.env.TABLE_AUDIT_SHOTS !== '1') return
+    const panels = page.locator('.v-expansion-panel-title')
+    const first = page.locator('.prose-text').first()
+    for (let i = 0; i < Math.min(await panels.count(), 2); i++) await panels.nth(i).click()
+    await first.scrollIntoViewIfNeeded().catch(() => {})
+    await page.waitForTimeout(600)
+    mkdirSync('test-results/shots', { recursive: true })
+    await page.screenshot({ path: `test-results/shots/prose${path.replaceAll('/', '_')}.png` })
+  })

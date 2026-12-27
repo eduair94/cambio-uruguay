@@ -323,7 +323,12 @@ export const MOBILITY_EXCEPTIONS: readonly MobilityException[] = Object.freeze([
     title: 'Te pasás a ASSE o a un seguro integral',
     when: 'En cualquier momento',
     detail:
-      'La salida más ancha, y la que casi nunca se publica. BPS la pone entre las condiciones del cambio: el cambio hacia ASSE o seguros integrales puede realizarse en cualquier momento. Para ASSE está además en dos decretos vigentes: el 344/020 art. 17 habilita a todos los usuarios del Seguro Nacional de Salud, sin excepción, a pasarse a ASSE en cualquier momento, y el 114/023 art. 5 lo ratifica. No necesitás causal ni que lo resuelva la JUNASA: vas al prestador nuevo y registrás la afiliación, como cualquier cambio. Las causales de acá abajo existen para lo otro: son las que te habilitan a salir hacia un prestador privado fuera de tu mes. Hacia ASSE no hacen falta.',
+      'El cambio hacia ASSE o seguros integrales puede realizarse en cualquier momento: BPS lo pone entre las condiciones del cambio. Es la salida más ancha, y la que casi nunca se publica.\n' +
+      'Para ASSE está además en dos decretos vigentes:\n' +
+      '- Decreto 344/020 art. 17: habilita a todos los usuarios del Seguro Nacional de Salud, sin excepción, a pasarse a ASSE en cualquier momento.\n' +
+      '- Decreto 114/023 art. 5: lo ratifica.\n' +
+      'No necesitás causal ni que lo resuelva la JUNASA: vas al prestador nuevo y registrás la afiliación, como cualquier cambio.\n' +
+      'Las causales de acá abajo existen para lo otro: son las que te habilitan a salir hacia un prestador privado fuera de tu mes. Hacia ASSE no hacen falta.',
     icon: 'mdi-door-open',
   },
   {
@@ -555,7 +560,18 @@ export const COVERAGE_FALLBACKS: readonly CoverageFallback[] = Object.freeze([
   {
     title: 'ASSE, pero tenés que ir a inscribirte',
     detail:
-      'No es automático: la afiliación a ASSE es un trámite presencial en un puesto de afiliación, y el trámite no tiene costo. Llevá documento de identidad vigente, certificado de ingresos de todos los integrantes del hogar y certificado de residencia (o, en subsidio, la constancia de residencia en trámite: no es lo mismo que una constancia de domicilio, que es otro papel). El calendario por dígito no te frena, por dos motivos distintos según dónde estés parado: si ya perdiste el amparo no sos usuario del Seguro Nacional de Salud y la movilidad regulada no te aplica — lo que te falta es volver a tener cobertura; y si todavía lo tenés, el traslado a ASSE es libre en cualquier momento y sin excepción (Decreto 344/020 art. 17, ratificado por el Decreto 114/023 art. 5). Hay tres modalidades: gratuita si los ingresos del hogar están dentro de los topes, por FONASA si tenés amparo, y cuota ASSE paga si superás los topes.',
+      'No es automático: la afiliación a ASSE es un trámite presencial en un puesto de afiliación, y el trámite no tiene costo.\n' +
+      'Llevá estos documentos:\n' +
+      '- Documento de identidad vigente.\n' +
+      '- Certificado de ingresos de todos los integrantes del hogar.\n' +
+      '- Certificado de residencia o, en subsidio, la constancia de residencia en trámite: no es lo mismo que una constancia de domicilio, que es otro papel.\n' +
+      'El calendario por dígito no te frena, por dos motivos distintos según dónde estés parado:\n' +
+      '- Si ya perdiste el amparo: no sos usuario del Seguro Nacional de Salud y la movilidad regulada no te aplica. Lo que te falta es volver a tener cobertura.\n' +
+      '- Si todavía lo tenés: el traslado a ASSE es libre en cualquier momento y sin excepción (Decreto 344/020 art. 17, ratificado por el Decreto 114/023 art. 5).\n' +
+      'Hay tres modalidades:\n' +
+      '- Gratuita: si los ingresos del hogar están dentro de los topes.\n' +
+      '- Por FONASA: si tenés amparo.\n' +
+      '- Cuota ASSE paga: si superás los topes.',
     icon: 'mdi-hospital-building',
   },
   {
@@ -567,7 +583,10 @@ export const COVERAGE_FALLBACKS: readonly CoverageFallback[] = Object.freeze([
   {
     title: 'Los menores siguen 12 meses más',
     detail:
-      'La Ley 18.731 art. 30 mantiene el amparo del Seguro Nacional de Salud a los menores de 18 años y a los mayores de esa edad con discapacidad por doce meses continuos, contados desde el mes SIGUIENTE al del cese de la aportación, siempre que el período de aportación no haya sido menor a un año. BPS lo computa como 12 meses de aportes dentro de los 24 anteriores al cese de la actividad o al fin del subsidio. Ese amparo cesa antes si el beneficiario obtiene el mismo amparo por sí o a través de otro generante.',
+      'Los menores de 18 años y los mayores de esa edad con discapacidad mantienen el amparo del Seguro Nacional de Salud por doce meses continuos, siempre que el período de aportación no haya sido menor a un año (Ley 18.731 art. 30).\n' +
+      '- Desde cuándo se cuentan: desde el mes SIGUIENTE al del cese de la aportación.\n' +
+      '- Año de aportación: BPS lo computa como 12 meses de aportes dentro de los 24 anteriores al cese de la actividad o al fin del subsidio.\n' +
+      '- Cuándo cesa antes: si el beneficiario obtiene el mismo amparo por sí o a través de otro generante.',
     icon: 'mdi-account-child-outline',
   },
   {
@@ -609,13 +628,21 @@ export const URGENCY_RULES: readonly UrgencyRule[] = Object.freeze([
   {
     title: 'Emergencia: el centro más próximo, sea de quien sea',
     detail:
-      'La Ley 19.535 art. 145 reconoce a todos los habitantes residentes el derecho a la asistencia en urgencia y emergencia en todo el territorio nacional, y obliga a brindarla a todos los prestadores integrales, públicos o privados. Cuando el cuadro es una emergencia —deterioro agudo que pone en peligro inminente la vida o una función—, la asistencia se brinda en el centro asistencial más próximo o accesible al lugar donde te encuentres (art. 147 inc. 2 y Decreto 211/018 art. 4). Ahí no importa si el prestador es o no el tuyo.',
+      'En una emergencia, la asistencia se brinda en el centro asistencial más próximo o accesible al lugar donde te encuentres (Ley 19.535 art. 147 inc. 2 y Decreto 211/018 art. 4). Ahí no importa si el prestador es o no el tuyo.\n' +
+      '- Qué es una emergencia: un deterioro agudo que pone en peligro inminente la vida o una función.\n' +
+      '- Quiénes tienen derecho: el art. 145 de la misma ley reconoce a todos los habitantes residentes el derecho a la asistencia en urgencia y emergencia en todo el territorio nacional.\n' +
+      '- Quiénes deben brindarla: ese artículo obliga a todos los prestadores integrales, públicos o privados.',
     icon: 'mdi-ambulance',
   },
   {
     title: 'Urgencia: primero los servicios de TU prestador',
     detail:
-      'La urgencia no tiene la regla del centro más próximo, y confundirlas es el error caro. El derecho a atenderte en cualquier servicio de salud se activa sólo si tu prestador no cuenta con sede principal ni secundaria en esa localidad, o si no te asegura la cobertura a través de otra institución (art. 145 inc. 5). Tu prestador está obligado a informarte qué servicios de urgencia tiene en todo el país, justamente para que vayas a esos (Decreto 211/018 art. 11), y el decreto agrega que si en una localidad hay un servicio con atención de urgencia y otro sin ella, el usuario deberá concurrir al primero (art. 12). Si no sabés si hay servicio disponible, podés ir a la institución más próxima a que te informen (art. 13).',
+      'La urgencia no tiene la regla del centro más próximo, y confundirlas es el error caro: primero van los servicios de tu prestador.\n' +
+      'El derecho a atenderte en cualquier servicio de salud se activa sólo si tu prestador no cuenta con sede principal ni secundaria en esa localidad, o si no te asegura la cobertura a través de otra institución (art. 145 inc. 5).\n' +
+      'El Decreto 211/018 agrega tres reglas:\n' +
+      '- Información: tu prestador está obligado a informarte qué servicios de urgencia tiene en todo el país, justamente para que vayas a esos (art. 11).\n' +
+      '- Dos servicios en una localidad: si hay uno con atención de urgencia y otro sin ella, el usuario deberá concurrir al primero (art. 12).\n' +
+      '- Si no sabés si hay servicio disponible: podés ir a la institución más próxima a que te informen (art. 13).',
     icon: 'mdi-hospital-marker',
   },
   {
@@ -627,7 +654,11 @@ export const URGENCY_RULES: readonly UrgencyRule[] = Object.freeze([
   {
     title: 'En la urgencia, la tasa moderadora la pagás en TU institución',
     detail:
-      'Una vez que hacés efectivo el derecho a la atención de urgencia, abonás a tu institución asistencial de origen la tasa moderadora por Consulta Urgencia Centralizada, de acuerdo al valor oportunamente autorizado por el Poder Ejecutivo para esa prestación (Decreto 211/018 art. 19). El prestador que te asistió no te factura a vos. Para la EMERGENCIA la reglamentación no fija una tasa equivalente: la ley remite a «la tasa moderadora que corresponda según disponga la reglamentación» (art. 148 inc. 1) y el decreto sólo la establece para la urgencia, así que no te podemos prometer que se cobre igual.',
+      'Una vez que hacés efectivo el derecho a la atención de urgencia, abonás la tasa moderadora a tu institución asistencial de origen. El prestador que te asistió no te factura a vos.\n' +
+      'Es la tasa moderadora por Consulta Urgencia Centralizada, de acuerdo al valor oportunamente autorizado por el Poder Ejecutivo para esa prestación (Decreto 211/018 art. 19).\n' +
+      'Para la EMERGENCIA la reglamentación no fija una tasa equivalente, así que no te podemos prometer que se cobre igual:\n' +
+      '- Qué dice la ley: remite a «la tasa moderadora que corresponda según disponga la reglamentación» (art. 148 inc. 1).\n' +
+      '- Qué dice el decreto: sólo la establece para la urgencia.',
     icon: 'mdi-cash-check',
   },
   {
@@ -639,7 +670,11 @@ export const URGENCY_RULES: readonly UrgencyRule[] = Object.freeze([
   {
     title: 'Entre prestadores PUEDEN saldarlo por el FONASA',
     detail:
-      'Es una facultad, no un automatismo: las instituciones incorporadas al Seguro Nacional de Salud PODRÁN saldar esa facturación a través de la JUNASA mediante compensaciones del Fondo Nacional de Salud (Ley 19.535 art. 148 inc. 2), y la condición necesaria para ejercer esa opción es usar el sistema informático que provee la JUNASA (Decreto 211/018 art. 21). La institución de origen puede objetar la factura, y entonces se resuelve entre las partes (art. 22). Si el prestador involucrado no está incorporado al Seguro Nacional de Salud, el mecanismo de pago es el de las normas generales (art. 148 inc. 3 y Decreto 211/018 art. 25). En ninguno de esos caminos la cuenta te llega a vos.',
+      'Las instituciones incorporadas al Seguro Nacional de Salud PODRÁN saldar esa facturación por el FONASA: es una facultad, no un automatismo. En ninguno de los caminos la cuenta te llega a vos.\n' +
+      '- Cómo se salda: a través de la JUNASA, mediante compensaciones del Fondo Nacional de Salud (Ley 19.535 art. 148 inc. 2).\n' +
+      '- Condición necesaria para ejercer esa opción: usar el sistema informático que provee la JUNASA (Decreto 211/018 art. 21).\n' +
+      '- Si hay objeción: la institución de origen puede objetar la factura, y entonces se resuelve entre las partes (art. 22).\n' +
+      '- Si el prestador involucrado no está incorporado al Seguro Nacional de Salud: el mecanismo de pago es el de las normas generales (art. 148 inc. 3 y Decreto 211/018 art. 25).',
     icon: 'mdi-bank-transfer',
   },
 ])
@@ -799,7 +834,7 @@ export const HEALTH_FAQ: readonly HealthFaq[] = Object.freeze([
     short:
       'En la emergencia vas al centro más próximo. En la urgencia, a otro prestador sólo si el tuyo no llega a esa localidad.',
     answer:
-      'Depende: urgencia y emergencia no tienen la misma regla. Mezclarlas es lo que hace que alguien vaya a una guardia ajena creyendo que le sale la tasa moderadora.\n' +
+      'Urgencia y emergencia no tienen la misma regla, y mezclarlas es lo que hace que alguien vaya a una guardia ajena creyendo que le sale la tasa moderadora.\n' +
       'La Ley 19.535 art. 145 reconoce a todos los habitantes residentes el derecho a la asistencia en urgencia y emergencia en todo el territorio nacional, y obliga a brindarla a todos los prestadores integrales, públicos o privados.\n' +
       'Dónde te atienden depende del caso:\n' +
       '- En la EMERGENCIA, y sólo en ella: la atención será brindada en el centro asistencial más próximo o accesible del lugar donde se encuentre el paciente (art. 147 inc. 2, y Decreto 211/018 art. 4).\n' +

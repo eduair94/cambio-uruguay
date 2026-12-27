@@ -70,7 +70,12 @@ export const DEFENSE_SOURCES: readonly DefenseSource[] = Object.freeze([
 
 /** La tesis de la página, escrita para poder citarla entera. */
 export const DEFENSE_THESIS =
-  'Defensa del Consumidor no te devuelve la plata. La ley le da dos herramientas: convocar al proveedor a una audiencia cuya finalidad es tentar el acuerdo entre las partes, y sancionarlo si infringió la ley. Ninguna de las dos es una orden de restitución a tu favor, y la multa es una sanción que cobra el Estado, no una indemnización para vos. Eso no lo vuelve inútil: lo vuelve otra cosa. Sirve para forzar la conversación, dejar rastro y construir prueba. Si el proveedor no acuerda y vos querés tu dinero, la restitución la ordena un juez.'
+  'Defensa del Consumidor no te devuelve la plata. Si el proveedor no acuerda y vos querés tu dinero, la restitución la ordena un juez.\n' +
+  'La ley le da dos herramientas:\n' +
+  '- Convocar a una audiencia: cita al proveedor y la finalidad es tentar el acuerdo entre las partes.\n' +
+  '- Sancionar al proveedor: puede hacerlo si infringió la ley. La multa es una sanción que cobra el Estado, no una indemnización para vos.\n' +
+  'Ninguna de las dos es una orden de restitución a tu favor.\n' +
+  'Eso no lo vuelve inútil: lo vuelve otra cosa. Sirve para forzar la conversación, dejar rastro y construir prueba.'
 
 // ---------------------------------------------------------------------------
 // Qué puede y qué no puede el Área
@@ -213,7 +218,9 @@ export const DEFENSE_LEVERS: readonly DefenseLever[] = Object.freeze([
   {
     title: 'Reclamar por escrito congela el reloj',
     detail:
-      'Los plazos para reclamar por vicios son cortos y la gente los pierde esperando respuesta. Pero el plazo se interrumpe si el consumidor efectúa una reclamación debidamente comprobada ante el proveedor, y sigue interrumpido hasta que el proveedor la niegue expresamente. Por eso conviene reclamar por un medio que deje constancia y desde el primer día: mientras el comercio te da vueltas sin negarte nada, el plazo no corre en tu contra.',
+      'El plazo para reclamar por vicios se interrumpe si el consumidor efectúa una reclamación debidamente comprobada ante el proveedor, y sigue interrumpido hasta que el proveedor la niegue expresamente.\n' +
+      'Esos plazos son cortos y la gente los pierde esperando respuesta.\n' +
+      'Por eso conviene reclamar por un medio que deje constancia y desde el primer día: mientras el comercio te da vueltas sin negarte nada, el plazo no corre en tu contra.',
     source: 'Ley 17.250 art. 37',
   },
   {

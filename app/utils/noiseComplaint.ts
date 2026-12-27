@@ -432,7 +432,11 @@ export const NOISE_TIPS: readonly NoiseTip[] = Object.freeze([
   },
   {
     title: 'Fijate quién genera el ruido',
-    body: 'El trámite de medición de la Intendencia está escrito para locales comerciales e industriales. Si el ruido viene de un vecino particular, ese formulario no encaja. Lo que sí encaja es el momento: mientras el ruido está pasando, la central de Convivencia (1950 5000) recibe denuncias las 24 horas, también por fiestas o reuniones en viviendas. Si el problema se repite, consultá en tu Centro Comunal Zonal cuál es la vía en tu caso.',
+    body:
+      'El trámite de medición de la Intendencia está escrito para locales comerciales e industriales. Si el ruido viene de un vecino particular, ese formulario no encaja.\n' +
+      'Lo que sí encaja depende del momento:\n' +
+      '- Mientras el ruido está pasando: la central de Convivencia (1950 5000) recibe denuncias las 24 horas, también por fiestas o reuniones en viviendas.\n' +
+      '- Si el problema se repite: consultá en tu Centro Comunal Zonal cuál es la vía en tu caso.',
   },
   {
     title: 'Si vivís en un edificio, leé el reglamento de copropiedad',

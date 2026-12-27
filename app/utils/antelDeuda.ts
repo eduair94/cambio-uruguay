@@ -742,7 +742,13 @@ export const RECLAMO: readonly PasoReclamoAntel[] = Object.freeze([
     id: 'ursec',
     titulo: 'Después URSEC: el trámite es gratis y se hace en línea',
     detalle:
-      '"Reclamo de los consumidores de servicios de telecomunicaciones y postales", sin costo. En línea desde el botón "Iniciar trámite en línea" de gub.uy o presencial con agenda en Av. Uruguay 988, Montevideo, de lunes a viernes de 9:15 a 15:15. Requisitos: presentar el contrato y tener un correo electrónico, que es el medio de comunicación del expediente. Consultas: 2902 8082, 0800 1872 o WhatsApp 091 671 177. Marco: Ley 17.250 y Decreto 244/000. Última actualización del trámite: 27/07/2026.',
+      'El trámite es "Reclamo de los consumidores de servicios de telecomunicaciones y postales", sin costo. Se hace en línea o presencial con agenda.\n' +
+      '- En línea: desde el botón "Iniciar trámite en línea" de gub.uy.\n' +
+      '- Presencial con agenda: en Av. Uruguay 988, Montevideo, de lunes a viernes de 9:15 a 15:15.\n' +
+      '- Requisitos: presentar el contrato y tener un correo electrónico, que es el medio de comunicación del expediente.\n' +
+      '- Consultas: 2902 8082, 0800 1872 o WhatsApp 091 671 177.\n' +
+      '- Marco: Ley 17.250 y Decreto 244/000.\n' +
+      'Última actualización del trámite: 27/07/2026.',
     fuente: 'gub.uy, trámite de reclamo ante URSEC (actualizado 27/07/2026)',
     fuenteIds: ['ursec-tramite'],
   },
@@ -830,7 +836,7 @@ export const ANTEL_DEUDA_FAQ: readonly FaqEntryAntel[] = Object.freeze([
     answer:
       'En internet, la totalidad de las mensualidades que resten hasta el fin del plazo (cláusula 11.1). En móvil, los meses restantes multiplicados por la tarifa mensual con todos los conceptos fijos (apartado X).\n' +
       'A eso se le puede sumar otro cargo:\n' +
-      '- En internet: los gastos de conexión si no los pagaste al contratar ($ 1.556 en el tarifario Datos 2026, $ 0 si contrataste en línea).\n' +
+      '- En internet: los gastos de conexión si no los pagaste al contratar ($\u00A01.556 en el tarifario Datos 2026, $\u00A00 si contrataste en línea).\n' +
       '- En móvil: la parte no amortizada del descuento del equipo si fue bonificado (apartado XI).\n' +
       'La baja de internet es presencial en un Centro Comercial devolviendo el módem, con 30 días corridos para entregarlo o se cobra el 100 % del precio de reposición.',
   },

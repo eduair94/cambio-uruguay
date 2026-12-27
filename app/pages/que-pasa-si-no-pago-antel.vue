@@ -125,8 +125,12 @@
           en total.
         </div>
       </VAlert>
-      <p class="text-body-2 text-medium-emphasis mb-0" style="max-width: 68ch">
-        <strong>{{ ANTECEDENTE_COVID.pregunta }}.</strong> {{ ANTECEDENTE_COVID.respuesta }}
+      <ProseText
+        class="text-body-2 text-medium-emphasis mb-0"
+        style="max-width: 68ch"
+        :label="`${ANTECEDENTE_COVID.pregunta}.`"
+        :text="ANTECEDENTE_COVID.respuesta"
+      >
         <span class="text-caption">
           {{ ANTECEDENTE_COVID.fuente }}
           <a
@@ -137,7 +141,7 @@
             >Fuente</a
           >
         </span>
-      </p>
+      </ProseText>
     </section>
 
     <!-- Sanciones por documento: tres fórmulas, no una. -->
@@ -289,7 +293,7 @@
       <h2 id="reclamo-title" class="cu-block-title mb-4">Reclamar: primero Antel, después URSEC</h2>
       <StepList>
         <StepListItem v-for="(paso, i) in RECLAMO" :key="paso.id" :n="i + 1" :title="paso.titulo">
-          <p class="text-body-2 mb-1">{{ paso.detalle }}</p>
+          <ProseText class="text-body-2 mb-1" :text="paso.detalle" />
           <p class="text-caption text-medium-emphasis mb-0">
             {{ paso.fuente }}
             <a

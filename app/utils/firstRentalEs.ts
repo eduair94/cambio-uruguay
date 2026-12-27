@@ -112,7 +112,10 @@ export const firstRentalEs: FirstRentalCopy = {
     {
       id: 'ose',
       title: 'OSE: cambio de nombre del servicio',
-      text: 'Prepará identificación y un documento que acredite el padrón, como recibo de tributos o cédula catastral; llevá también el contrato. Si aparece deuda, OSE prevé presentar el vínculo con la vivienda y una declaración jurada para solicitar la desvinculación. No desaparece sola por decir que recién te mudás. El trámite se informa sin costo, salvo timbre profesional para esa desvinculación; una conexión nueva o independización es otra gestión.',
+      text:
+        'Prepará identificación y un documento que acredite el padrón, como recibo de tributos o cédula catastral; llevá también el contrato. El trámite se informa sin costo, salvo timbre profesional para la desvinculación de una deuda.\n' +
+        'Si aparece deuda, OSE prevé presentar el vínculo con la vivienda y una declaración jurada para solicitar la desvinculación. No desaparece sola por decir que recién te mudás.\n' +
+        'Una conexión nueva o independización es otra gestión.',
       sources: ['ose'],
     },
     {

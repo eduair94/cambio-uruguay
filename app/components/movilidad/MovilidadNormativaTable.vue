@@ -63,7 +63,7 @@
           </template>
         </dl>
 
-        <p v-if="fila.nota" class="normativa-nota">{{ fila.nota }}</p>
+        <ProseText v-if="fila.nota" class="normativa-nota" :text="fila.nota" />
 
         <ul v-if="fila.fuentes.length" class="normativa-fuentes">
           <li v-for="fuente in fila.fuentes" :key="fuente.url">

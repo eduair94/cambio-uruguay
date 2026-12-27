@@ -215,7 +215,7 @@
       </div>
       <BulletList class="changes-list mb-0">
         <li v-for="c in changes" :key="c.id">
-          <strong>{{ c.name }}</strong> — {{ c.text }}
+          <ProseText class="mb-0" :label="`${c.name} —`" :text="c.text" />
         </li>
       </BulletList>
     </VCard>

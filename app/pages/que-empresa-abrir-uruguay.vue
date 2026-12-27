@@ -107,7 +107,7 @@
         El hint dependía solo del monotributo, que es el único régimen que `clients` movía. Ahora
         cada respuesta dice qué cambia de verdad, y la de "Exterior" es la que más cambia.
       -->
-      <p class="q-hint">{{ clientsHint }}</p>
+      <ProseText class="q-hint" :text="clientsHint" />
 
       <!--
         3 bis — las dos preguntas que decidían el impuesto y la página no hacía. Solo aparecen si
@@ -458,7 +458,7 @@
           <VIcon color="warning" size="28">mdi-help-circle-outline</VIcon>
           <h3 class="text-h6 font-weight-bold mb-0">No podemos recomendarte un régimen</h3>
         </div>
-        <p class="text-body-2 mb-0">{{ noVerdictText }}</p>
+        <ProseText class="text-body-2 mb-0" :text="noVerdictText" />
         <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
           Esto <strong>no</strong> es una falla de la herramienta: es el resultado honesto. Darte el
           régimen “más barato” cuando a todos les falta la parte más cara del cálculo sería
@@ -532,7 +532,9 @@
         </div>
 
         <ul v-if="recommended.cost.notes.length" class="notes mt-4">
-          <li v-for="(n, i) in recommended.cost.notes" :key="i">{{ n }}</li>
+          <li v-for="(n, i) in recommended.cost.notes" :key="i">
+            <ProseText class="mb-0" :text="n" />
+          </li>
         </ul>
 
         <!--
@@ -568,7 +570,7 @@
           :data-testid="`warning-${w.kind}`"
         >
           <div class="text-subtitle-2 font-weight-bold mb-1">{{ warningTitle(w) }}</div>
-          <p class="mb-2">{{ w.text }}</p>
+          <ProseText class="mb-2" :text="w.text" />
           <a :href="w.url" target="_blank" rel="noopener noreferrer" class="norm-link">
             {{ w.norm }}
             <VIcon size="12">mdi-open-in-new</VIcon>
@@ -633,7 +635,7 @@
             >
               {{ reason.status === 'excluido' ? 'mdi-close-circle' : 'mdi-alert-circle-outline' }}
             </VIcon>
-            <span>{{ reason.text }}</span>
+            <ProseText class="mb-0" :text="reason.text" />
             <a :href="reason.url" target="_blank" rel="noopener noreferrer" class="norm-link ml-1">
               {{ reason.norm }}
               <VIcon size="12">mdi-open-in-new</VIcon>
@@ -647,7 +649,7 @@
             <VIcon size="14" color="warning" class="mr-1">mdi-help-circle-outline</VIcon>
             Por qué no le ponemos precio
           </div>
-          <p v-for="(c, i) in r.cannotCost" :key="i" class="mb-2">{{ c }}</p>
+          <ProseText v-for="(c, i) in r.cannotCost" :key="i" class="mb-2" :text="c" />
         </div>
 
         <!-- Elegible y calculable, pero más caro que la recomendación. -->
@@ -864,7 +866,7 @@
             class="lockout-box mb-3"
           >
             <div class="text-overline mb-1">Cerrojo de salida — {{ reg.lockout.years }} años</div>
-            <p class="text-body-2 mb-1">{{ reg.lockout.text }}</p>
+            <ProseText class="text-body-2 mb-1" :text="reg.lockout.text" />
             <a :href="reg.lockout.url" target="_blank" rel="noopener noreferrer" class="norm-link">
               {{ reg.lockout.norm }}
               <VIcon size="12">mdi-open-in-new</VIcon>
@@ -1049,9 +1051,7 @@
           <VIcon size="16" color="error" class="mr-1">mdi-close</VIcon>
           <span>“{{ m.claim }}”</span>
         </div>
-        <p class="myth-truth mb-0">
-          <strong>{{ m.verdict }}</strong> {{ m.why }}
-        </p>
+        <ProseText class="myth-truth mb-0" :label="m.verdict" :text="m.why" />
       </div>
     </VCard>
 
@@ -1063,7 +1063,7 @@
       <VCard variant="flat" class="section-card pa-5 pa-sm-6">
         <div v-for="n in ex.notes" :key="n.id" class="explainer">
           <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ n.title }}</h3>
-          <p v-for="(p, j) in n.body" :key="j" class="text-body-2 mb-2">{{ p }}</p>
+          <ProseText v-for="(p, j) in n.body" :key="j" class="text-body-2 mb-2" :text="p" />
           <ul class="sources-list mb-0">
             <li v-for="s in n.sources" :key="s.url">
               <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>

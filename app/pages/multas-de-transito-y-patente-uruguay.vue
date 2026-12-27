@@ -55,7 +55,7 @@
           >
             {{ s.deadline }}
           </VChip>
-          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+          <ProseText class="mb-0 text-medium-emphasis" :text="s.detail" />
         </StepListItem>
       </StepList>
     </section>
@@ -93,7 +93,7 @@
         <VCol v-for="r in FINE_REFUND_ROUTES" :key="r.label" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ r.label }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="r.detail" />
           </VCard>
         </VCol>
       </VRow>
@@ -111,7 +111,7 @@
       <h2 class="cu-section-title mb-4">La patente en el SUCIVE: de dónde sale ese número</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <div class="text-overline mb-2">El aforo</div>
-        <p class="mb-0">{{ PATENTE_AFORO_RULE }}</p>
+        <ProseText class="mb-0" :text="PATENTE_AFORO_RULE" />
       </VCard>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">
@@ -174,7 +174,7 @@
             <h3 class="text-subtitle-1 font-weight-bold mb-2">
               Motos: la escala por cilindrada que no existe
             </h3>
-            <p class="mb-0">{{ MOTO_CILINDRADA_RULE }}</p>
+            <ProseText class="mb-0" :text="MOTO_CILINDRADA_RULE" />
           </VCard>
         </VCol>
       </VRow>
@@ -186,7 +186,7 @@
           departamental. Es el único lugar donde sale tu número.
         </p>
         <p class="mb-3 text-medium-emphasis">{{ PATENTE_DEUDA_QUE_NECESITAS }}</p>
-        <p class="mb-3 text-medium-emphasis">{{ PATENTE_2027_STATUS }}</p>
+        <ProseText class="mb-3 text-medium-emphasis" :text="PATENTE_2027_STATUS" />
         <p class="mb-3">
           <NuxtLink :to="localePath('/calculadora-de-patente-uruguay')"
             >Calculadora de patente</NuxtLink
@@ -226,14 +226,14 @@
           <VCard variant="flat" class="cu-panel highlight-card pa-5 h-100">
             <p class="presc-n mb-1">{{ b.pct }}</p>
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ b.label }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ b.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="b.detail" />
           </VCard>
         </VCol>
       </VRow>
 
       <VCard variant="flat" class="cu-panel warn-card pa-5 mt-4 mb-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">No se acumulan</h3>
-        <p class="mb-0">{{ PATENTE_BONIFICACION_TRAP }}</p>
+        <ProseText class="mb-0" :text="PATENTE_BONIFICACION_TRAP" />
       </VCard>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">
@@ -272,14 +272,16 @@
           <tbody>
             <tr v-for="c in PATENTE_PAYMENT_CHANNELS" :key="c.label">
               <td data-label="" class="font-weight-medium">{{ c.label }}</td>
-              <td data-label="Cómo" class="text-medium-emphasis">{{ c.detail }}</td>
+              <td data-label="Cómo" class="text-medium-emphasis">
+                <ProseText class="mb-0" :text="c.detail" />
+              </td>
             </tr>
           </tbody>
         </VTable>
       </VCard>
       <VCard variant="flat" class="cu-panel warn-card pa-5 mt-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">¿Y con tarjeta OCA?</h3>
-        <p class="mb-0">{{ PATENTE_OCA_NOTE }}</p>
+        <ProseText class="mb-0" :text="PATENTE_OCA_NOTE" />
       </VCard>
     </section>
 
@@ -321,7 +323,7 @@
 
       <div v-if="drivingFine" id="circular-con-deuda" class="mb-6">
         <h3 class="text-h6 font-weight-bold mb-2">{{ t('drivingFineHeading') }}</h3>
-        <p class="mb-3">{{ drivingFine.detail }}</p>
+        <ProseText class="mb-3" :text="drivingFine.detail" />
         <a
           href="https://www.gub.uy/congreso-intendentes/comunicacion/publicaciones/texto-ordenado-del-sucive-2026"
           target="_blank"
@@ -363,14 +365,14 @@
           </tbody>
         </VTable>
       </VCard>
-      <p class="text-body-2 text-medium-emphasis mb-6">{{ PATENTE_MORA_RECARGO_RULE }}</p>
+      <ProseText class="text-body-2 text-medium-emphasis mb-6" :text="PATENTE_MORA_RECARGO_RULE" />
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">Y después, los bloqueos</h3>
       <VRow>
         <VCol v-for="c in otherConsequences" :key="c.label" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h4 class="text-subtitle-1 font-weight-bold mb-1">{{ c.label }}</h4>
-            <p class="mb-2 text-medium-emphasis">{{ c.detail }}</p>
+            <ProseText class="mb-2 text-medium-emphasis" :text="c.detail" />
             <VChip size="x-small" variant="tonal" color="info">{{ c.norm }}</VChip>
           </VCard>
         </VCol>
@@ -388,8 +390,8 @@
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
         <p class="presc-n mb-1">{{ PATENTE_PRESCRIPTION_YEARS }} años</p>
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Prescripción de la patente</h3>
-        <p class="mb-2">{{ PATENTE_PRESCRIPTION_RULE }}</p>
-        <p class="mb-0 text-medium-emphasis">{{ PATENTE_PRESCRIPTION_TRAMITE }}</p>
+        <ProseText class="mb-2" :text="PATENTE_PRESCRIPTION_RULE" />
+        <ProseText class="mb-0 text-medium-emphasis" :text="PATENTE_PRESCRIPTION_TRAMITE" />
       </VCard>
     </section>
 
@@ -400,7 +402,7 @@
         <VCol v-for="c in CONVENIO_FACTS" :key="c.label" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ c.label }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ c.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="c.detail" />
           </VCard>
         </VCol>
       </VRow>
@@ -408,7 +410,7 @@
         <h3 class="text-subtitle-1 font-weight-bold mb-2">
           Antes de firmar, si mirás la prescripción
         </h3>
-        <p class="mb-0">{{ CONVENIO_VS_PRESCRIPCION_NOTE }}</p>
+        <ProseText class="mb-0" :text="CONVENIO_VS_PRESCRIPCION_NOTE" />
       </VCard>
       <ContentTaskLinks
         :label="t('vehicleGuides')"
@@ -424,14 +426,14 @@
     <section id="reempadronar" class="cu-gap-below">
       <h2 class="cu-section-title mb-4">Reempadronar en otro departamento</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
-        <p class="mb-0">{{ REEMPADRONAR_RULE }}</p>
+        <ProseText class="mb-0" :text="REEMPADRONAR_RULE" />
       </VCard>
 
       <VRow>
         <VCol v-for="r in REEMPADRONAR_FACTS" :key="r.label" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ r.label }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="r.detail" />
           </VCard>
         </VCol>
       </VRow>

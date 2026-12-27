@@ -118,7 +118,11 @@
     <!-- ¿Desde qué sueldo va plata a la AFAP? -->
     <section id="desde-que-sueldo" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Desde qué sueldo va plata a la AFAP?</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">{{ AFAP_TOPE_ANSWER }}</p>
+      <ProseText
+        class="text-medium-emphasis mb-5"
+        style="max-width: 72ch"
+        :text="AFAP_TOPE_ANSWER"
+      />
 
       <VRow>
         <VCol cols="12" md="5">
@@ -273,7 +277,11 @@
     <!-- ¿En qué está invertida la plata? -->
     <section id="donde-esta-la-plata" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿En qué está invertida la plata y por qué no va afuera?</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">{{ AFAP_WHY_NOT_ABROAD }}</p>
+      <ProseText
+        class="text-medium-emphasis mb-5"
+        style="max-width: 72ch"
+        :text="AFAP_WHY_NOT_ABROAD"
+      />
 
       <VCard variant="flat" class="cu-panel pa-0 mb-5">
         <div class="px-4 pt-4 pb-2 text-overline">
@@ -345,7 +353,7 @@
 
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-5">
         <div class="text-overline mb-1">El techo que de verdad ata el exterior</div>
-        <p class="mb-0 text-body-2">{{ AFAP_D_FUND_NOTE }}</p>
+        <ProseText class="mb-0 text-body-2" :text="AFAP_D_FUND_NOTE" />
       </VAlert>
 
       <VCard variant="flat" class="cu-panel pa-0">
@@ -374,7 +382,7 @@
     <!-- ¿Sobre qué te cobran? -->
     <section id="que-te-cobran" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Sobre qué te cobra la AFAP?</h2>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">{{ AFAP_FEE_MYTH }}</p>
+      <ProseText class="text-medium-emphasis mb-4" style="max-width: 72ch" :text="AFAP_FEE_MYTH" />
 
       <VCard class="cu-panel warn-card pa-5 pa-md-6 mb-5" variant="flat">
         <div class="text-overline mb-2">La ley, textual</div>
@@ -430,7 +438,7 @@
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Qué es la prima del seguro</h3>
-            <p class="mb-3">{{ AFAP_INSURANCE_PREMIUM }}</p>
+            <ProseText class="mb-3" :text="AFAP_INSURANCE_PREMIUM" />
             <div class="text-overline mb-1">Aseguradoras habilitadas</div>
             <p class="mb-0 text-body-2 text-medium-emphasis">{{ AFAP_INSURERS.join(' · ') }}</p>
           </VCard>
@@ -438,9 +446,9 @@
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Por qué tres AFAP cobran lo mismo</h3>
-            <p class="mb-4">{{ AFAP_FEE_CAP }}</p>
+            <ProseText class="mb-4" :text="AFAP_FEE_CAP" />
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Si empezaste a trabajar hace poco</h3>
-            <p class="mb-0">{{ AFAP_NEW_ENTRANTS_FEE }}</p>
+            <ProseText class="mb-0" :text="AFAP_NEW_ENTRANTS_FEE" />
           </VCard>
         </VCol>
       </VRow>

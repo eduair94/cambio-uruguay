@@ -122,7 +122,7 @@
           <span class="text-subtitle-2 font-weight-bold">{{ option.title }}</span>
         </div>
         <p class="text-body-2 text-medium-emphasis option-what mb-2">{{ option.what }}</p>
-        <p class="text-body-2 option-detail mb-2">{{ option.detail }}</p>
+        <ProseText class="text-body-2 option-detail mb-2" :text="option.detail" />
         <SourceChips :sources="option.sources" />
       </VCard>
     </section>

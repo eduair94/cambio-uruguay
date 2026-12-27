@@ -44,13 +44,16 @@
           >
             certeza {{ action.certainty }}
           </VChip>
-          <p class="text-body-2 text-medium-emphasis body-text mb-2">{{ action.detail }}</p>
+          <ProseText
+            class="text-body-2 text-medium-emphasis body-text mb-2"
+            :text="action.detail"
+          />
           <SourceChips :sources="action.sources" />
         </StepListItem>
       </StepList>
-      <VAlert type="warning" variant="tonal" density="comfortable" icon="mdi-help-rhombus-outline">
-        {{ STOP_ACTIONS_GAP }}
-      </VAlert>
+      <VAlert type="warning" variant="tonal" density="comfortable" icon="mdi-help-rhombus-outline"
+        ><ProseText class="mb-0" :text="STOP_ACTIONS_GAP"
+      /></VAlert>
     </section>
 
     <!-- Quién hace qué -->
@@ -135,7 +138,7 @@
         <p class="text-subtitle-2 font-weight-bold mb-2">{{ q.topic }}</p>
         <blockquote class="norm-quote mb-2">«{{ q.quote }}»</blockquote>
         <p class="text-caption text-medium-emphasis mb-2">{{ q.article }}</p>
-        <p class="text-body-2 body-text mb-2">{{ q.useFor }}</p>
+        <ProseText class="text-body-2 body-text mb-2" :text="q.useFor" />
         <SourceChips :sources="q.sources" />
       </VCard>
     </section>
@@ -151,7 +154,10 @@
           <VIcon size="20" color="warning" class="mt-1">mdi-alert-outline</VIcon>
           <div>
             <p class="text-subtitle-2 font-weight-bold mb-2">{{ trap.title }}</p>
-            <p class="text-body-2 text-medium-emphasis body-text mb-2">{{ trap.detail }}</p>
+            <ProseText
+              class="text-body-2 text-medium-emphasis body-text mb-2"
+              :text="trap.detail"
+            />
             <SourceChips :sources="trap.sources" />
           </div>
         </div>

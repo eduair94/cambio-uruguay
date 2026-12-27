@@ -153,9 +153,11 @@
 
           <section class="mb-8" aria-labelledby="tarjeta-rendimiento">
             <h2 id="tarjeta-rendimiento" class="cu-section-title mb-3">¿El saldo rinde?</h2>
-            <p class="text-body-1 entity-prose mb-0">
-              <strong>{{ page.balanceYield.label }}.</strong> {{ page.balanceYield.detail }}
-            </p>
+            <ProseText
+              class="text-body-1 entity-prose mb-0"
+              :label="`${page.balanceYield.label}.`"
+              :text="page.balanceYield.detail"
+            />
             <p v-if="page.yieldLink" class="text-body-2 mt-2 mb-0">
               <NuxtLink :to="localePath(page.yieldLink)" class="entity-link cu-link">
                 Cómo funciona, qué comisión tiene y cuánto queda tras la inflación

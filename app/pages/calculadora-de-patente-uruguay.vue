@@ -422,7 +422,7 @@
 
     <section id="motos" class="cu-gap-above">
       <h2 class="cu-section-title mb-3">La patente de las motos</h2>
-      <p class="text-body-1 mb-3">{{ MOTO_CILINDRADA_RULE }}</p>
+      <ProseText class="text-body-1 mb-3" :text="MOTO_CILINDRADA_RULE" />
       <p class="text-body-2 text-medium-emphasis mb-2">
         Como referencia, lo que fijó Montevideo para las motos de hasta 500 cc empadronadas 0 km
         desde 2024, con los valores de {{ PATENTE_MOTO_MONTEVIDEO.year }} (la norma los actualiza

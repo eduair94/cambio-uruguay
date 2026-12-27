@@ -252,8 +252,8 @@ export const TELETRABAJO_FAQ: readonly TeletrabajoFaq[] = Object.freeze([
       'Se acuerda entre las partes y, si no hay acuerdo, el empleador debe proporcionar los "servicios" necesarios. Ni la Ley 19.978 ni el Decreto 86/022 nombran la factura de UTE ni la de internet: conviene saberlo antes de reclamar.\n' +
       'Qué dice la norma:\n' +
       '- La regla: la provisión de las herramientas se acuerda entre las partes y queda en el contrato (Ley 19.978, art. 12).\n' +
-      '- En caso de desacuerdo: además de los servicios, el empleador debe proporcionar los equipos y los insumos necesarios para teletrabajar (Ley 19.978, art. 12).\n' +
-      '- Costos de los EQUIPOS: sólo si no hay acuerdo, los de instalación, operación, funcionamiento, reemplazo y mantenimiento son del empleador (Ley 19.978, art. 12; Decreto 86/022, art. 8).\n' +
+      '- En caso de desacuerdo: el empleador debe proporcionar los equipos, los insumos y los servicios necesarios para teletrabajar (Ley 19.978, art. 12).\n' +
+      '- En ese mismo caso, sin acuerdo, los costos de instalación, operación, funcionamiento, reemplazo y mantenimiento de los EQUIPOS son del empleador (Ley 19.978, art. 12; Decreto 86/022, art. 8).\n' +
       'La respuesta práctica es la misma de todo este régimen: lo que no pactaste por escrito se discute, así que pactalo.',
   },
   {
@@ -279,7 +279,8 @@ export const TELETRABAJO_FAQ: readonly TeletrabajoFaq[] = Object.freeze([
     question: '¿Puedo volver a la oficina si me arrepiento?',
     answer:
       'Depende de cómo empezó tu relación laboral: presencial o en teletrabajo (Ley 19.978, art. 7; Decreto 86/022, art. 4).\n' +
-      '- Si arrancó presencial: cualquiera de las dos partes tiene derecho a volver dentro de los 90 días corridos de iniciado el teletrabajo, avisando a la otra con por lo menos 7 días corridos, por escrito o por cualquier medio electrónico.\n' +
+      '- Si arrancó presencial y después pasaste a teletrabajo: cualquiera de las dos partes tiene derecho a volver a presencial dentro de los 90 días corridos de iniciado el teletrabajo.\n' +
+      '- Aviso en ese caso: a la otra parte, con por lo menos 7 días corridos de anticipación, por escrito o por cualquier medio electrónico.\n' +
       '- Si fue teletrabajo desde el inicio: pasar a presencial exige el consentimiento de las dos partes por escrito.',
   },
   {

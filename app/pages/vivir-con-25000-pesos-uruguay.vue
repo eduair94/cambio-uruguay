@@ -16,7 +16,7 @@
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">{{ a.kicker }}</div>
             <p class="answer-title font-weight-bold mb-2">{{ a.titulo }}</p>
-            <p class="mb-0 text-medium-emphasis">{{ a.detalle }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="a.detalle" />
           </VCard>
         </VCol>
       </VRow>
@@ -340,7 +340,7 @@
         <VCol v-for="m in MECANISMOS" :key="m.titulo" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ m.titulo }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ m.detalle }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="m.detalle" />
           </VCard>
         </VCol>
       </VRow>
@@ -495,7 +495,7 @@
           <VExpansionPanelText>
             <BulletList class="mb-0">
               <li v-for="s in supuestos" :key="s.label">
-                <strong>{{ s.label }}:</strong> {{ s.detalle }}
+                <ProseText class="mb-0" :label="`${s.label}:`" :text="s.detalle" />
               </li>
             </BulletList>
             <p class="text-caption text-medium-emphasis mt-3 mb-0">
@@ -725,7 +725,7 @@
           :n="i + 1"
           :title="paso.titulo"
         >
-          <p class="mb-2 text-medium-emphasis">{{ paso.detalle }}</p>
+          <ProseText class="mb-2 text-medium-emphasis" :text="paso.detalle" />
           <p class="text-caption mb-0">{{ paso.cuando }}</p>
         </StepListItem>
       </StepList>
@@ -767,7 +767,7 @@
       <h2 class="cu-section-title mb-4">Si te acaban de hacer una oferta así</h2>
       <StepList>
         <StepListItem v-for="(q, i) in QUE_HACER" :key="q.titulo" :n="i + 1" :title="q.titulo">
-          <p class="mb-0 text-medium-emphasis">{{ q.detalle }}</p>
+          <ProseText class="mb-0 text-medium-emphasis" :text="q.detalle" />
         </StepListItem>
       </StepList>
     </section>
@@ -1377,7 +1377,10 @@ const supuestos = [
   {
     label: 'Lo que NO está',
     detalle:
-      'Deudas, mascotas, mudanza, depósito y garantía de alquiler, ropa de trabajo, estudio, y cualquier gasto de salir. El hogar de dos con un solo ingreso sí está, pero contando al segundo integrante como un adulto más: no tenemos una equivalencia publicada que distinga a un chico. Las asignaciones familiares y las tarifas sociales tampoco están sumadas acá: viven en la sección siguiente, porque dependen de cuántos menores hay y de si el MIDES evaluó al hogar, y meterlas en esta tabla sería promediar dos hogares distintos. Es un presupuesto de sobrevivir, no de vivir: por eso la última columna se llama «te queda» y no «ahorro».',
+      'Es un presupuesto de sobrevivir, no de vivir: por eso la última columna se llama «te queda» y no «ahorro». Hay gastos que no están y otros datos que van aparte.\n' +
+      '- No están: deudas, mascotas, mudanza, depósito y garantía de alquiler, ropa de trabajo, estudio, y cualquier gasto de salir.\n' +
+      '- Asignaciones familiares y tarifas sociales: tampoco están sumadas acá. Viven en la sección siguiente, porque dependen de cuántos menores hay y de si el MIDES evaluó al hogar, y meterlas en esta tabla sería promediar dos hogares distintos.\n' +
+      '- Hogar de dos con un solo ingreso: sí está, pero contando al segundo integrante como un adulto más, porque no tenemos una equivalencia publicada que distinga a un chico.',
   },
 ]
 

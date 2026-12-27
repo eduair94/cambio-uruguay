@@ -288,9 +288,9 @@
                 <v-expansion-panel-title class="font-weight-medium">
                   {{ faq.question }}
                 </v-expansion-panel-title>
-                <v-expansion-panel-text class="text-body-2"
-                  ><ProseText :text="faq.answer" class="mb-0"
-                /></v-expansion-panel-text>
+                <v-expansion-panel-text>
+                  <ProseText :text="faq.answer" class="text-body-2 mb-0" />
+                </v-expansion-panel-text>
               </v-expansion-panel>
             </v-expansion-panels>
           </v-card>

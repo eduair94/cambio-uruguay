@@ -346,8 +346,8 @@ export const WAGE_FAQ: readonly WageFaq[] = Object.freeze([
     answer:
       'No existe en Uruguay ninguna norma que prohíba comentar tu sueldo con un compañero. Cuando la confidencialidad salarial existe, no viene de la ley.\n' +
       'Viene de alguna de las tres fuentes de las que salen este tipo de obligaciones: el contrato que firmaste, el reglamento interno de la empresa o el convenio colectivo de tu rama.\n' +
-      'La ley sí crea otras reservas, distintas de lo que vos cobrás:\n' +
-      '- Al negociar: el artículo 4 de la Ley 18.566, dentro del deber de negociar de buena fe, obliga a guardar reserva sobre la información confidencial que las partes se entregan para negociar.\n' +
+      'La ley sí crea otras reservas:\n' +
+      '- Al negociar: el artículo 4 de la Ley 18.566, dentro del deber de negociar de buena fe, obliga a guardar reserva sobre la información confidencial que las partes se entregan para negociar, no sobre lo que vos cobrás.\n' +
       '- Si accedés a sueldos ajenos por tu puesto (liquidación, contaduría, recursos humanos): el artículo 11 de la Ley 18.331 obliga a guardar estricto secreto profesional sobre esos datos personales.\n' +
       '- Alcance de ese secreto: subsiste aun terminada la relación. Es reserva sobre el dato de otro, nunca sobre el propio.\n' +
       'Sobre la sanción no te podemos publicar un requisito con artículo, porque no lo hay: en el sector privado uruguayo el poder disciplinario del empleador no está reglamentado por ley.\n' +
@@ -359,8 +359,8 @@ export const WAGE_FAQ: readonly WageFaq[] = Object.freeze([
       'Si esa cláusula está efectivamente firmada, la discusión deja de ser «¿es legal hablar?» y pasa a ser si la sanción es proporcionada.\n' +
       'Lo que ninguna cláusula puede hacer es tapar dos cosas:\n' +
       '- Actividad sindical, por ejemplo comparar recibos para controlar el laudo: la Ley 17.940 declara absolutamente nula cualquier discriminación tendiente a menoscabar la libertad sindical.\n' +
-      '- Qué alcanza esa ley: su artículo 1 abarca tanto el despido como perjudicar al trabajador de cualquier otra forma por participar en actividades sindicales. Una cláusula de confidencialidad firmada no habilita a saltear eso.\n' +
       '- Discriminación entre sexos: la Ley 16.045 la prohíbe e incluye el criterio de remuneración (artículo 2). Es un motivo concreto para comparar, porque sin comparar esa diferencia no se detecta.\n' +
+      'El artículo 1 de la Ley 17.940 alcanza tanto al despido como a perjudicar al trabajador de cualquier otra forma por participar en actividades sindicales. Una cláusula de confidencialidad firmada no habilita a saltear eso.\n' +
       'Si igual te sancionan o te persiguen, la denuncia va a la Inspección General del Trabajo del MTSS, que pide dos cosas: vínculo laboral vigente y que la infracción esté ocurriendo.\n' +
       'La de persecución sindical no es anónima: tenés que identificarte.',
   },

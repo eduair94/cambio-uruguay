@@ -19,7 +19,7 @@ export type ProsePiece =
   | { readonly type: 'list'; readonly items: readonly ProseItem[] }
 
 /** A short start that ends in a colon, with no other sentence nor quote inside. */
-const LABEL = /^([^:.;«»"“”()]{2,60}:)\s+(\S.*)$/
+const LABEL = /^([^:.;«»"“”()<>]{2,60}:)\s+(\S.*)$/
 
 function proseItem(line: string): ProseItem {
   const match = LABEL.exec(line)

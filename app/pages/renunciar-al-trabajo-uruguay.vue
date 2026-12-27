@@ -62,7 +62,7 @@
             />
             <p class="partida__label font-weight-bold mb-0">{{ p.label }}</p>
           </div>
-          <p class="partida__detail text-body-2 mb-3">{{ p.detail }}</p>
+          <ProseText class="partida__detail text-body-2 mb-3" :text="p.detail" />
           <p class="partida__source text-caption text-medium-emphasis mb-0">
             <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />{{ p.source }}
           </p>
@@ -181,7 +181,7 @@
             <VIcon icon="mdi-help-circle-outline" color="warning" class="mr-2" />
             <p class="omision__label font-weight-bold mb-0">{{ o.label }}</p>
           </div>
-          <p class="omision__detail text-body-2 mb-0">{{ o.detail }}</p>
+          <ProseText class="omision__detail text-body-2 mb-0" :text="o.detail" />
         </VCard>
       </div>
     </section>

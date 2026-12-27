@@ -399,9 +399,7 @@ export const FONASA_FAQ: readonly FonasaFaq[] = [
     answer:
       'Sólo se computan los meses en los que efectivamente tuviste el beneficio. Medio año de cobertura es medio tope, lo que en la práctica hace más fácil superarlo con el mismo sueldo mensual.\n' +
       'El BPS lo escribe así: «se deben considerar exclusivamente los meses del ejercicio en los cuales la persona fue beneficiaria».\n' +
-      'Qué pasa con los meses sin trabajo:\n' +
-      '- En el seguro de paro: cuentan, porque del subsidio se sigue descontando FONASA.\n' +
-      '- Sin trabajo y sin subsidio: no cuentan.',
+      'Los meses en el seguro de paro cuentan, porque del subsidio se sigue descontando FONASA; los meses sin trabajo y sin subsidio, no.',
   },
   {
     question: 'Me quedé sin trabajo: ¿sigo en FONASA y me toca la devolución?',

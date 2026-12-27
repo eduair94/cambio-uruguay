@@ -651,10 +651,10 @@ export const VALUATION_COMPARISON_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-cual',
     question: '¿Qué calculadora de patente acierta más?',
     answer:
-      'La que aplica 4,5 % sobre el valor entero. Aun así, cualquier calculadora que parta de los avisos queda corta, porque el aforo oficial suele estar por encima de lo que se pide hoy.\n' +
+      'La que aplica 4,5\u00A0% sobre el valor entero. Aun así, cualquier calculadora que parta de los avisos queda corta, porque el aforo oficial suele estar por encima de lo que se pide hoy.\n' +
       'El SUCIVE le saca el IVA al valor sólo cuando el auto es 0 km. Es lo que pasó con un Celerio comprado en 2024:\n' +
-      '- En 2024: pagó 5 % sobre su valor sin IVA.\n' +
-      '- En 2026, ya usado: pagó exactamente 4,5 % de su valor imponible completo.\n' +
+      '- En 2024: pagó 5\u00A0% sobre su valor sin IVA.\n' +
+      '- En 2026, ya usado: pagó exactamente 4,5\u00A0% de su valor imponible completo.\n' +
       'El número exacto está en la consulta del SUCIVE, con matrícula y padrón.',
   },
   {

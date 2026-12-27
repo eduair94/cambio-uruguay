@@ -1087,7 +1087,10 @@ function ivaExportacionNotes(input: WizardInput): NoteBlock {
   if (vendeServicios(input)) {
     srcs.push(src(L.titulo10_5), src(L.dto220_34), src(L.titulo10_14))
     out.push(
-      `${prefijo}con los SERVICIOS no alcanza con que el cliente esté afuera. La ley no define "exportación de servicios": delega en el Poder Ejecutivo (Título 10 art. 5, "aquellas exportaciones de servicios que determine el Poder Ejecutivo"), y el Dto. 220/998 art. 34 abre con "Las operaciones comprendidas en el concepto de exportación de servicios SON:" — una lista TAXATIVA (así la llama DGI en la Consulta 6.635). El software está en su numeral 11. Si tu servicio no encuadra en ningún numeral, pagás IVA aunque factures al exterior.`
+      `${prefijo}con los SERVICIOS no alcanza con que el cliente esté afuera. Si tu servicio no encuadra en ningún numeral del Dto. 220/998 art. 34, pagás IVA aunque factures al exterior.\n` +
+        '- Qué dice la ley: no define "exportación de servicios": delega en el Poder Ejecutivo (Título 10 art. 5, "aquellas exportaciones de servicios que determine el Poder Ejecutivo").\n' +
+        '- Qué dice el decreto: el art. 34 abre con "Las operaciones comprendidas en el concepto de exportación de servicios SON:", una lista TAXATIVA (así la llama DGI en la Consulta 6.635).\n' +
+        '- Software: está en el numeral 11 de esa lista.'
     )
     out.push(
       `Y no es una "tasa 0%": esa alícuota no existe (el Título 10 publica dos, ${pct(FIGURES.ivaTasaBasica.value)} y ${pct(FIGURES.ivaTasaMinima.value)}). La operación NO ESTÁ GRAVADA por territorialidad (art. 5) y aun así conservás el crédito del IVA de tus compras, que se devuelve o se imputa a otros impuestos y aportes (art. 14). No es lo mismo que una exención, donde el crédito hay que prorratearlo.`
@@ -1124,7 +1127,11 @@ function softwareIraeNotes(input: WizardInput, regime: RegimeId): NoteBlock {
   if (regime === 'unipersonal-irae') {
     return {
       notes: [
-        'La exoneración de IRAE por software NO te alcanza en esta figura. El Título 4 art. 66 lit. S cierra su alcance subjetivo: quedan incluidas "exclusivamente las entidades comprendidas en el literal A) del artículo 12º de este Título, con excepción de las sociedades de hecho y civiles". Una empresa unipersonal no es ninguna de ellas — DGI lo resolvió en las Consultas 6.082, 6.356 y 6.614. Si tu actividad es software y exportás, mirá lo que dice la ficha del IRPF y la de la SAS antes de elegir esta.',
+        'La exoneración de IRAE por software NO te alcanza en esta figura: una empresa unipersonal no es ninguna de las entidades incluidas.\n' +
+          '- Qué dice la ley: el Título 4 art. 66 lit. S cierra su alcance subjetivo.\n' +
+          '- Entidades incluidas: "exclusivamente las entidades comprendidas en el literal A) del artículo 12º de este Título, con excepción de las sociedades de hecho y civiles".\n' +
+          '- Qué resolvió DGI: que la unipersonal no está entre ellas, en las Consultas 6.082, 6.356 y 6.614.\n' +
+          'Si tu actividad es software y exportás, mirá lo que dice la ficha del IRPF y la de la SAS antes de elegir esta.',
       ],
       sources: [src(L.titulo4_66S), src(L.titulo4_12), src(L.consulta6614), src(L.consulta6356)],
     }
@@ -1175,8 +1182,17 @@ function softwareIrpfNotes(input: WizardInput): NoteBlock {
   return {
     sources: [src(L.titulo7_38K), src(L.dto148_34K), src(L.consulta6614)],
     notes: [
-      'No te ponemos un IRPF acá, y esta vez la razón es buena: tu renta puede estar EXONERADA. El Título 7 art. 38 lit. K exonera "las rentas obtenidas por la actividad de producción de soportes lógicos y de los servicios vinculados a los mismos, que determine el Poder Ejecutivo, siempre que los bienes y servicios originados en las antedichas actividades sean APROVECHADOS ÍNTEGRAMENTE EN EL EXTERIOR". DGI la aplicó a este caso exacto —un desarrollador solo, facturando a una empresa del exterior— en la Consulta 6.614.',
-      'Las tareas cubiertas las lista el Dto. 148/007 art. 34 lit. K: desarrollo, implementación en el cliente, actualización y corrección de versiones, personalización (GAPs), prueba y certificación de calidad, mantenimiento, capacitación y asesoramiento; más servicios vinculados como hosting, call center y BPO. Lo que queda AFUERA es la consultoría genérica no vinculada al software del contratante (Consulta 6.509): si parte de lo que facturás es eso, esa parte paga IRPF.',
+      'No te ponemos un IRPF acá, y esta vez la razón es buena: tu renta puede estar EXONERADA.\n' +
+        'El Título 7 art. 38 lit. K exonera "las rentas obtenidas por la actividad de producción de soportes lógicos y de los servicios vinculados a los mismos, que determine el Poder Ejecutivo, siempre que los bienes y servicios originados en las antedichas actividades sean APROVECHADOS ÍNTEGRAMENTE EN EL EXTERIOR".\n' +
+        'DGI la aplicó a este caso exacto (un desarrollador solo, facturando a una empresa del exterior) en la Consulta 6.614.',
+      'Las tareas cubiertas las lista el Dto. 148/007 art. 34 lit. K. Lo que queda AFUERA es la consultoría genérica no vinculada al software del contratante (Consulta 6.509): si parte de lo que facturás es eso, esa parte paga IRPF.\n' +
+        'La lista del decreto incluye:\n' +
+        '- Desarrollo e implementación en el cliente\n' +
+        '- Actualización y corrección de versiones\n' +
+        '- Personalización (GAPs)\n' +
+        '- Prueba y certificación de calidad\n' +
+        '- Mantenimiento, capacitación y asesoramiento\n' +
+        '- Servicios vinculados: como hosting, call center y BPO',
       '"Íntegramente" se lee literal: si el aprovechamiento es parcial en Uruguay, la exoneración no aplica a esa renta. Y la exoneración es del IMPUESTO, no de los aportes: el BPS que ves arriba lo pagás igual.',
       'Por eso no le ponemos precio ni lo comparamos con los demás regímenes. No es que no sepamos calcular el IRPF: es que puede ser cero y puede ser el total, y la diferencia depende de hechos tuyos que un formulario no puede verificar. Con un contador, este suele ser el camino más barato de toda esta página para un exportador de software.',
     ],
@@ -1198,7 +1214,10 @@ function capitalTrabajoNotes(input: WizardInput): NoteBlock {
     return {
       sources: [src(L.titulo4_12)],
       notes: [
-        'Falta un dato que puede cambiarte de impuesto, y no lo adivinamos: quién pone los bienes de activo fijo con los que trabajás. El Título 4 art. 12 lit. B num. 1 dice que "no existe actividad empresarial" cuando "la actividad personal se desarrolle utilizando exclusivamente bienes de activo fijo APORTADOS POR EL PRESTATARIO" (el cliente, no un empleador: si hubiera empleador habría relación de dependencia, que es otra cosa). Sin combinación de capital y trabajo no hay empresa, y sin empresa el impuesto es IRPF, no IRAE.',
+        'Falta un dato que puede cambiarte de impuesto, y no lo adivinamos: quién pone los bienes de activo fijo con los que trabajás.\n' +
+          '- Qué dice la ley: según el Título 4 art. 12 lit. B num. 1, "no existe actividad empresarial" cuando "la actividad personal se desarrolle utilizando exclusivamente bienes de activo fijo APORTADOS POR EL PRESTATARIO".\n' +
+          '- Quién es el prestatario: el cliente, no un empleador. Si hubiera empleador habría relación de dependencia, que es otra cosa.\n' +
+          '- Qué impuesto corresponde: sin combinación de capital y trabajo no hay empresa, y sin empresa el impuesto es IRPF, no IRAE.',
       ],
     }
   }
@@ -1206,14 +1225,18 @@ function capitalTrabajoNotes(input: WizardInput): NoteBlock {
     return {
       sources: [src(L.titulo4_12)],
       notes: [
-        'Nos dijiste que los equipos los pone tu cliente. Eso es exactamente el supuesto del Título 4 art. 12 lit. B num. 1 ap. ii —"utilizando exclusivamente bienes de activo fijo aportados por el prestatario"—, así que no hay combinación de capital y trabajo, no hay actividad empresarial, y tu renta es de TRABAJO: IRPF Cat. II. "Exclusivamente" se lee literal; un equipo propio que uses en serio para el trabajo alcanza para romperlo.',
+        'Nos dijiste que los equipos los pone tu cliente. Así no hay combinación de capital y trabajo, no hay actividad empresarial, y tu renta es de TRABAJO: IRPF Cat. II.\n' +
+          'Es exactamente el supuesto del Título 4 art. 12 lit. B num. 1 ap. ii: "utilizando exclusivamente bienes de activo fijo aportados por el prestatario".\n' +
+          '"Exclusivamente" se lee literal; un equipo propio que uses en serio para el trabajo alcanza para romperlo.',
       ],
     }
   }
   return {
     sources: [src(L.titulo4_12), src(L.consulta6703), src(L.consulta6356)],
     notes: [
-      'Nos dijiste que trabajás con equipos propios. Para el rubro informático eso te empuja al IRAE, no al IRPF: DGI sostiene en la Consulta 6.703 que "para el desarrollo de programas informáticos, la utilización de equipos de computación constituye un aspecto determinante para concluir que existe utilización de capital y trabajo en forma conjunta", salvo que se usen exclusivamente bienes aportados por el prestatario. Mismo criterio en las Consultas 6.082 y 6.356. Una notebook propia alcanza.',
+      'Nos dijiste que trabajás con equipos propios. Para el rubro informático eso te empuja al IRAE, no al IRPF. Una notebook propia alcanza.\n' +
+        'DGI sostiene en la Consulta 6.703 que "para el desarrollo de programas informáticos, la utilización de equipos de computación constituye un aspecto determinante para concluir que existe utilización de capital y trabajo en forma conjunta", salvo que se usen exclusivamente bienes aportados por el prestatario.\n' +
+        'Mismo criterio en las Consultas 6.082 y 6.356.',
     ],
   }
 }
@@ -1865,7 +1888,11 @@ export function applyGates(input: WizardInput): GateOutcome[] {
         if (anyServicios && irpfIraePreceptivo(input.annualRevenueUyu)) {
           const tope = FIGURES.topeIrpfIraePreceptivoUi.value
           doubt(
-            `Con esa facturación el IRAE deja de ser opcional. El Dto. 150/007 art. 7 manda comparar las rentas del EJERCICIO por servicios personales con ${tope.toLocaleString('es-UY')} UI (≈ ${uyu(uiToUyuCierre(tope))} a la cotización de cierre), y por encima de ese límite "deberá liquidarse obligatoriamente el impuesto [IRAE] a partir del primer mes del ejercicio siguiente". Este ejercicio todavía liquidás IRPF Cat. II; el siguiente, no — y ahí el IRAE es real (contabilidad suficiente preceptiva), que depende de tus gastos y no podemos estimarte. No te recomendamos un régimen del que la ley te saca en menos de un año: mirá directamente el IRAE.`,
+            'Con esa facturación el IRAE deja de ser opcional. No te recomendamos un régimen del que la ley te saca en menos de un año: mirá directamente el IRAE.\n' +
+              `- Qué se compara: el Dto. 150/007 art. 7 manda comparar las rentas del EJERCICIO por servicios personales con ${tope.toLocaleString('es-UY')} UI (≈ ${uyu(uiToUyuCierre(tope))} a la cotización de cierre).\n` +
+              '- Por encima de ese límite: "deberá liquidarse obligatoriamente el impuesto [IRAE] a partir del primer mes del ejercicio siguiente".\n' +
+              '- Este ejercicio: todavía liquidás IRPF Cat. II.\n' +
+              '- El ejercicio siguiente: ya no, y ahí el IRAE es real (contabilidad suficiente preceptiva), que depende de tus gastos y no podemos estimarte.',
             L.dto150_7
           )
         }
@@ -1891,7 +1918,9 @@ export function applyGates(input: WizardInput): GateOutcome[] {
           input.equipoDeTrabajo === 'propio'
         ) {
           doubt(
-            'Nos dijiste que hacés software con equipos propios, y DGI lee ese caso de forma dura: en la Consulta 6.703 sostiene que "para el desarrollo de programas informáticos, la utilización de equipos de computación constituye un aspecto determinante para concluir que existe utilización de capital y trabajo en forma conjunta", salvo que los bienes los aporte el prestatario — y concluye que entonces las rentas "serán de naturaleza empresarial, quedando comprendidas en el ámbito del IRAE". Con equipos propios, este camino está en tensión con ese criterio: mirá los regímenes empresariales y consultá un contador.',
+            'Nos dijiste que hacés software con equipos propios, y DGI lee ese caso de forma dura. Este camino está en tensión con ese criterio: mirá los regímenes empresariales y consultá un contador.\n' +
+              'En la Consulta 6.703 DGI sostiene que "para el desarrollo de programas informáticos, la utilización de equipos de computación constituye un aspecto determinante para concluir que existe utilización de capital y trabajo en forma conjunta", salvo que los bienes los aporte el prestatario.\n' +
+              'Y concluye que entonces las rentas "serán de naturaleza empresarial, quedando comprendidas en el ámbito del IRAE".',
             L.consulta6703
           )
         }
@@ -2151,7 +2180,8 @@ export const CICLO_DE_VIDA: Explainer = {
       id: 'mes-sin-facturar',
       title: 'Un mes sin facturar: qué se apaga (poco) y qué no (casi todo)',
       body: [
-        'DGI contestó exactamente esta pregunta, y la respuesta por defecto es que NO se apaga: "La cuota de IVA mínimo se comienza a abonar a partir del mes en que el contribuyente genere el primer ingreso y debe continuar abonándola hasta el último mes del ejercicio, más allá de que en el correr del mismo haya dejado de tener ingresos". Si arrancaste el año facturando, la cuota te acompaña hasta el cierre aunque en el medio no vendas nada.',
+        'DGI contestó exactamente esta pregunta, y la respuesta por defecto es que NO se apaga. Si arrancaste el año facturando, la cuota de IVA mínimo te acompaña hasta el cierre aunque en el medio no vendas nada.\n' +
+          '"La cuota de IVA mínimo se comienza a abonar a partir del mes en que el contribuyente genere el primer ingreso y debe continuar abonándola hasta el último mes del ejercicio, más allá de que en el correr del mismo haya dejado de tener ingresos".',
         `La excepción es la e-factura, y es pura aritmética: quien documenta con facturación electrónica paga el MENOR entre el importe que le toca y el ${pct(FIGURES.ivaMinimoTopeEfactura.value)} de los ingresos del mes, y el ${pct(FIGURES.ivaMinimoTopeEfactura.value)} de cero es cero. DGI lo dice con todas las letras: "en estos casos si en un determinado mes no obtuvo ventas, no estará obligado a abonar la cuota de IVA mínimo por dicho mes". Es la única puerta que existe, y es sólo del lado de DGI.`,
         'Al cambiar de ejercicio el reloj se reinicia: la cuota vuelve a arrancar "a partir del mes en que se efectúe la primera venta y hasta el fin de ese ejercicio". Un año entero sin vender no genera cuota; medio año sí, y hasta el cierre.',
       ],
@@ -2168,8 +2198,14 @@ export const CICLO_DE_VIDA: Explainer = {
         // El art. 172 alcanza a quien "ejerza una actividad lucrativa no dependiente Y OCUPE
         // PERSONAL" y a los socios de las sociedades que enumera: no al titular de una unipersonal
         // sin dependientes. Y el monotributo no está en ninguna de las tres.
-        'No es una sola norma, y conviene saber cuál te toca: el socio de SRL y el no dependiente que ocupa personal aportan por el art. 172 de la Ley 16.713; el administrador de SAS, por la Ley 19.820 art. 43, que lo manda a ese mismo art. 172; el monotributista, por la Ley 18.083 art. 75, que calcula el tributo "sobre un sueldo ficto"; y el titular de la unipersonal, por la tabla de aportes de empresarios de Industria y Comercio que publica BPS. Cuatro caminos distintos con el mismo final: un ficto.',
-        'La única exoneración que la ley da por "no cobrar" es la del art. 171 de la Ley 16.713, y su propio epígrafe dice hasta dónde llega: "(Exención Directores, Administradores y Síndicos de sociedades anónimas)". El lit. A exime a los que "no perciben remuneración de clase alguna, debiéndose probar dicho extremo, mediante certificado notarial o contable". O sea: es de la SA, y hay que PROBARLA — no alcanza con dejar de cobrar.',
+        'No es una sola norma, y conviene saber cuál te toca: son cuatro caminos distintos con el mismo final, un ficto.\n' +
+          '- El socio de SRL y el no dependiente que ocupa personal aportan por el art. 172 de la Ley 16.713.\n' +
+          '- El administrador de SAS aporta por la Ley 19.820 art. 43, que lo manda a ese mismo art. 172.\n' +
+          '- El monotributista aporta por la Ley 18.083 art. 75, que calcula el tributo "sobre un sueldo ficto".\n' +
+          '- El titular de la unipersonal aporta por la tabla de aportes de empresarios de Industria y Comercio que publica BPS.',
+        'La única exoneración que la ley da por "no cobrar" es de la SA, y hay que PROBARLA: no alcanza con dejar de cobrar.\n' +
+          'Es la del art. 171 de la Ley 16.713, y su propio epígrafe dice hasta dónde llega: "(Exención Directores, Administradores y Síndicos de sociedades anónimas)".\n' +
+          'El lit. A exime a los que "no perciben remuneración de clase alguna, debiéndose probar dicho extremo, mediante certificado notarial o contable".',
         'A la SAS se la cierran expresamente. La Ley 19.820 art. 43 manda al administrador al régimen general del art. 172 de la Ley 16.713 y agrega que "en ningún caso regirá la exoneración prevista por el artículo 171 de la Ley N° 16.713". Esta página usa esa frase dos veces como excepción; la regla que confirma es esta: fuera del director de SA que no cobra y lo prueba, a nadie se le apaga el aporte por no facturar.',
         'Para todos los demás la salida no es dejar de facturar: es un trámite. Y hay dos distintos, con efectos distintos.',
       ],
@@ -2191,18 +2227,40 @@ export const CICLO_DE_VIDA: Explainer = {
         // (CJPPU, no BPS), otra norma (Ley 17.738 arts. 64-65) y otro plazo. Este módulo modela
         // explícitamente al profesional amparado por la CJPPU (`cjppuEnJuego`), así que la
         // confusión caía justo sobre el lector que tiene las dos obligaciones a la vez.
-        `Y no es el "no ejercicio". Ojo con esto, porque son dos trámites de dos organismos y apagar uno no apaga el otro: la INACTIVIDAD es de la empresa y es ante BPS; la declaración jurada de NO EJERCICIO es del profesional y es ante la Caja de Profesionales, que la manda formular "dentro de los ${String(FIGURES.plazoNoEjercicioCjppuDias.value)} (noventa) días del egreso o habilitación profesional si correspondiere, o de haber cesado en la actividad" (Ley 17.738 arts. 64 y 65), con multa si llega tarde. La contamos entera en /preguntas-economia-personal.`,
-        'De hecho BPS te pide la del otro organismo: para el titular PROFESIONAL, el requisito no es el certificado contable o notarial de más abajo sino "constancia de inactividad de Caja Notarial o de Caja de Profesionales Universitarios (CJPPU)" —que "podrá ser sustituida por certificado contable o notarial que contenga la misma información que para no profesionales"—. O sea: si sos escribano o profesional universitario, primero la Caja y después BPS.',
+        'La inactividad ante BPS no es el "no ejercicio". Ojo con esto, porque son dos trámites de dos organismos y apagar uno no apaga el otro.\n' +
+          '- INACTIVIDAD: es de la empresa y es ante BPS.\n' +
+          '- NO EJERCICIO: es una declaración jurada del profesional y es ante la Caja de Profesionales.\n' +
+          `- Plazo del NO EJERCICIO: la Caja manda formularla "dentro de los ${String(FIGURES.plazoNoEjercicioCjppuDias.value)} (noventa) días del egreso o habilitación profesional si correspondiere, o de haber cesado en la actividad" (Ley 17.738 arts. 64 y 65), con multa si llega tarde.\n` +
+          'La declaración de NO EJERCICIO la contamos entera en /preguntas-economia-personal.',
+        'Si sos escribano o profesional universitario, primero la Caja y después BPS: de hecho, BPS te pide la constancia del otro organismo.\n' +
+          'Para el titular PROFESIONAL, el requisito no es el certificado contable o notarial de más abajo sino "constancia de inactividad de Caja Notarial o de Caja de Profesionales Universitarios (CJPPU)".\n' +
+          'Esa constancia "podrá ser sustituida por certificado contable o notarial que contenga la misma información que para no profesionales".',
         `Tiene el mismo plazo corto que todo lo demás acá: hasta ${String(FIGURES.plazoInactividadDias.value)} días corridos a partir de la fecha de inactividad, y el trámite "genera sanciones si se presenta fuera de plazo".`,
-        `Admite mirar hacia atrás, pero con prueba. Para el titular NO profesional hace falta certificado notarial o contable que establezca "que no se desarrolló actividad gravada", la fecha de comienzo de la inactividad y el detalle de la última factura emitida — y BPS lo exige expresamente "cuando la inactividad comenzó hace más de ${String(FIGURES.inactividadRetroactivaDias.value)} días o se realizaron pagos posteriores al cese". Si no podés conseguirlo, la alternativa que BPS acepta es un acta notarial de declaración (art. 203 del Reglamento Notarial) protocolizada "en la que ${String(FIGURES.actaNotarialTestigos.value)} testigos declaren el período de inactividad y que no se realizó actividad gravada".`,
-        'Hay una versión por persona además de la versión por empresa: la "inactividad de socio", que sirve "para declarar el cese de actividad de un socio que permanece en la empresa". Es el correlato exacto del dato que este módulo te pide y sin el cual se niega a cotizar una sociedad: el art. 172 cobra por cada socio QUE DESARROLLE ACTIVIDAD, y este es el trámite con el que un socio deja de desarrollarla sin salirse de la sociedad.',
+        'La inactividad ante BPS admite mirar hacia atrás, pero con prueba.\n' +
+          'Para el titular NO profesional hace falta un certificado notarial o contable que establezca:\n' +
+          '- Falta de actividad: "que no se desarrolló actividad gravada".\n' +
+          '- Comienzo: la fecha en que empezó la inactividad.\n' +
+          '- Última factura: el detalle de la última emitida.\n' +
+          `BPS exige expresamente ese certificado "cuando la inactividad comenzó hace más de ${String(FIGURES.inactividadRetroactivaDias.value)} días o se realizaron pagos posteriores al cese".\n` +
+          `Si no podés conseguirlo, la alternativa que BPS acepta es un acta notarial de declaración (art. 203 del Reglamento Notarial) protocolizada "en la que ${String(FIGURES.actaNotarialTestigos.value)} testigos declaren el período de inactividad y que no se realizó actividad gravada".`,
+        'Hay una versión por persona además de la versión por empresa: la "inactividad de socio", que sirve "para declarar el cese de actividad de un socio que permanece en la empresa".\n' +
+          'Es el correlato exacto del dato que este módulo te pide y sin el cual se niega a cotizar una sociedad.\n' +
+          'El art. 172 cobra por cada socio QUE DESARROLLE ACTIVIDAD, y este es el trámite con el que un socio deja de desarrollarla sin salirse de la sociedad.',
         'Y una SAS SÍ puede inactivarse: BPS publica el trámite para la sociedad por acciones simplificada como para las demás. Lo que la Ley 19.820 art. 43 le niega al administrador es otra cosa —la exoneración del art. 171 por no cobrar sueldo—, y son dos puertas distintas que conviene no confundir.',
         // ROUND-4 LEVE — el listado se publicaba recortado ("cantinas en centros educativos" a
         // secas) y a renglón seguido se lo usaba como prueba de una AUSENCIA. Una lista que
         // sostiene un "esto no está" tiene que estar completa: son los ocho trámites que BPS
         // publica en 10193, y el séptimo se llama "Inactiviad de cantinas en centros educativos y
         // becarios de posgrado".
-        'Ojo con quién puede. BPS publica la inactividad para la unipersonal de SERVICIOS PERSONALES, el monotributo social MIDES, la SAS, las sociedades de hecho, las sociedades personales con contrato, la cooperativa de trabajo o social, las cantinas en centros educativos y becarios de posgrado, y los consorcios: ocho trámites, y esos ocho son todos. Para la unipersonal de industria y comercio y para el monotributo común no publica un trámite equivalente: publica la clausura. No afirmamos que la ley lo prohíba —eso no lo verificamos—; afirmamos qué publica BPS.',
+        'Ojo con quién puede: BPS publica la inactividad en ocho trámites, y esos ocho son todos. Para la unipersonal de industria y comercio y para el monotributo común no publica un trámite equivalente: publica la clausura.\n' +
+          'No afirmamos que la ley les prohíba la inactividad a esos dos casos, eso no lo verificamos; afirmamos qué publica BPS.\n' +
+          'Los ocho trámites que BPS publica son para:\n' +
+          '- La unipersonal de SERVICIOS PERSONALES.\n' +
+          '- El monotributo social MIDES.\n' +
+          '- La SAS, las sociedades de hecho y las sociedades personales con contrato.\n' +
+          '- La cooperativa de trabajo o social.\n' +
+          '- Las cantinas en centros educativos y becarios de posgrado.\n' +
+          '- Los consorcios.',
       ],
       sources: [
         src(L.bpsInactivar),
@@ -2249,7 +2307,13 @@ export const CICLO_DE_VIDA: Explainer = {
       id: 'ciclo-lo-que-no-sabemos',
       title: 'Lo que no pudimos verificar',
       body: [
-        `Hasta qué mes se devengan el aporte del titular y la cuota de IVA mínimo cuando el trámite se hace tarde. BPS y DGI publican el plazo (${String(FIGURES.plazoClausuraDias.value)} días), que fuera de plazo hay sanción, y la prueba que exigen para aceptar una fecha anterior. Ninguno de los dos publica si los aportes y las cuotas generados entre el cese real y el trámite se anulan, se reliquidan o quedan firmes. Es la pregunta más cara de este bloque y no la vamos a contestar de memoria.`,
+        'No pudimos verificar hasta qué mes se devengan el aporte del titular y la cuota de IVA mínimo cuando el trámite se hace tarde.\n' +
+          'BPS y DGI publican tres cosas:\n' +
+          `- El plazo: ${String(FIGURES.plazoClausuraDias.value)} días.\n` +
+          '- La sanción: la hay fuera de plazo.\n' +
+          '- La prueba: la que exigen para aceptar una fecha anterior.\n' +
+          'Ninguno de los dos publica si los aportes y las cuotas generados entre el cese real y el trámite se anulan, se reliquidan o quedan firmes.\n' +
+          'Es la pregunta más cara de este bloque y no la vamos a contestar de memoria.',
         'Lo único publicado en esa dirección es la regla del contribuyente que SIGUE inscripto: el IVA mínimo se paga "hasta el último mes del ejercicio" aunque dejes de tener ingresos. No es la regla del que clausura, y no la extendemos a él.',
       ],
       sources: [src(L.dgiIvaMinimoSinVentas), src(L.tramiteClausura)],
@@ -2293,7 +2357,10 @@ export const IVA_CREDITO_COMPRAS: Explainer = {
         // documentación, faculta al PE a exigir proveedor al día y a limitar la deducción de los
         // literales B) y C) del art. 6, y el mismo inciso de la vinculación recorta los vehículos
         // PARA TODOS. Decir "una condición" era convertir un filtro en ninguno.
-        'No es la única. El propio lit. A exige además que la compra esté DOCUMENTADA como manda el art. 13, faculta al Poder Ejecutivo a establecer que la deducción sólo proceda cuando "surja que el proveedor está al día con el Impuesto al Valor Agregado (IVA)" y lo habilita a "limitar la deducción del impuesto incluido en las adquisiciones de los sujetos pasivos establecidos en los literales B) y C) del artículo 6°" cuando se afecten sólo en parte a la actividad gravada. Y hay un recorte por rubro que alcanza a cualquiera: el del vehículo, dos notas más abajo.',
+        'El destino de la compra no es la única condición: el propio lit. A suma otras. Y hay un recorte por rubro que alcanza a cualquiera: el del vehículo, dos notas más abajo.\n' +
+          '- Documentación: exige que la compra esté DOCUMENTADA como manda el art. 13.\n' +
+          '- Proveedor al día: faculta al Poder Ejecutivo a establecer que la deducción sólo proceda cuando "surja que el proveedor está al día con el Impuesto al Valor Agregado (IVA)".\n' +
+          '- Afectación parcial: lo habilita a "limitar la deducción del impuesto incluido en las adquisiciones de los sujetos pasivos establecidos en los literales B) y C) del artículo 6°" cuando se afecten sólo en parte a la actividad gravada.',
         'Con esas salvedades, no hay una lista general de compras permitidas: hay un test de vinculación, y el mismo bien da crédito o no según a qué esté destinado. "Directa o indirectamente" es amplio a propósito: el alquiler del local, la energía o el software con el que facturás integran indirectamente el costo de lo que vendés, aunque no se toquen con el producto.',
       ],
       sources: [src(L.titulo10_14), src(L.titulo10_13), src(L.titulo10_6)],
@@ -2302,8 +2369,11 @@ export const IVA_CREDITO_COMPRAS: Explainer = {
       id: 'exentas-y-prorrateo',
       title: 'Operaciones exentas y no gravadas: el prorrateo',
       body: [
-        'Si todo lo que vendés está gravado, el crédito es entero. Si parte no lo está, el art. 14 no te hace elegir: "Cuando se realicen a la vez operaciones gravadas y exentas, la deducción del impuesto a los bienes y servicios no destinados exclusivamente a unas o a otras se efectuará en la proporción correspondiente al monto de las operaciones gravadas". Lo que se pueda imputar a una u otra se imputa; lo común se prorratea.',
-        'La exportación es el caso que rompe la intuición, y esta página ya lo trata en la ficha de cada régimen: no está gravada y AUN ASÍ conserva el crédito, porque el mismo art. 14 admite deducir "el impuesto correspondiente a los bienes y servicios que integren directa o indirectamente el costo del producto exportado". Por eso una exención y una exportación no son lo mismo para tu bolsillo, aunque las dos terminen en "no cobrás IVA".',
+        'Si todo lo que vendés está gravado, el crédito es entero. Si parte no lo está, lo que se pueda imputar a unas u otras operaciones se imputa y lo común se prorratea.\n' +
+          'El art. 14 no te hace elegir: "Cuando se realicen a la vez operaciones gravadas y exentas, la deducción del impuesto a los bienes y servicios no destinados exclusivamente a unas o a otras se efectuará en la proporción correspondiente al monto de las operaciones gravadas".',
+        'La exportación es el caso que rompe la intuición: no está gravada y AUN ASÍ conserva el crédito. Esta página ya lo trata en la ficha de cada régimen.\n' +
+          'Es así porque el mismo art. 14 admite deducir "el impuesto correspondiente a los bienes y servicios que integren directa o indirectamente el costo del producto exportado".\n' +
+          'Por eso una exención y una exportación no son lo mismo para tu bolsillo, aunque las dos terminen en "no cobrás IVA".',
       ],
       sources: [src(L.titulo10_14), src(L.titulo10_5)],
     },
@@ -2317,9 +2387,15 @@ export const IVA_CREDITO_COMPRAS: Explainer = {
       title: 'El vehículo tiene su propia regla, y alcanza a TODOS — también a la SAS y a la SRL',
       body: [
         'Esta es la pregunta cara del tema —"¿pongo la camioneta a la empresa?"— y no se contesta sólo con la vinculación. El art. 14 le pone al vehículo un recorte POR RUBRO, y ese recorte no nombra a ningún sujeto: está dentro del mismo inciso que acaba de fijar la vinculación ("en las condiciones de este inciso"), así que alcanza a todo sujeto pasivo del IVA. SAS, SRL y unipersonal en IRAE incluidas.',
-        'Textual: "Cuando se trate del impuesto incluido en la adquisición de vehículos, sólo se permitirá deducir, en las condiciones de este inciso, el correspondiente a vehículos utilitarios (camiones y camionetas) y el de los restantes vehículos que en base a la reglamentación que dicte el Poder Ejecutivo, sean necesarios para la gestión del contribuyente, debiéndose comunicar a la Dirección General Impositiva (DGI), en cada caso, el precio de compra, marca, tipo, modelo de vehículo y finalidad de su uso".',
+        'Sólo se deduce por utilitarios y otros necesarios para la gestión.\n' +
+          ('Sólo se deduce por utilitarios y otros necesarios para la gestión.\n' +
+            'Textual: "Cuando se trate del impuesto incluido en la adquisición de vehículos, sólo se permitirá deducir, en las condiciones de este inciso, el correspondiente a vehículos utilitarios (camiones y camionetas) y el de los restantes vehículos que en base a la reglamentación que dicte el Poder Ejecutivo, sean necesarios para la gestión del contribuyente, debiéndose comunicar a la Dirección General Impositiva (DGI), en cada caso, el precio de compra, marca, tipo, modelo de vehículo y finalidad de su uso".'),
         'Son dos puertas, no una. Si es utilitario —camión o camioneta— entra. Si no lo es, entra sólo si la reglamentación lo admite como necesario para la gestión del contribuyente, y encima hay que comunicarle a DGI el precio de compra, la marca, el tipo, el modelo y la finalidad de uso. Que la factura vaya a nombre de la empresa no abre ninguna de las dos.',
-        'La reglamentación no es una promesa: existe, es el Dto. 220/998 art. 124 y está vigente. Y confirma para quién está escrita la regla, porque rige la deducción "correspondiente a la adquisición de vehículos por los sujetos pasivos EXCEPTO los del literal C) del artículo 6º" —o sea, para las empresas; deja afuera al profesional sólo porque a él ya se lo prohíbe de plano el inciso de la nota siguiente—. Ahí se define utilitario por remisión a "las Categorías «A» y «B» del artículo 35° del Decreto N° 96/990", y para los demás vehículos se manda detallar en anexo a la declaración jurada, por unidad, "marca, tipo, modelo de vehículo, fecha de compra, precio, Nº de motor, padrón, matrícula u otro indicador que permita su individualización y actividad o actividades específicas en que será utilizado".',
+        'La reglamentación no es una promesa: existe, es el Dto. 220/998 art. 124 y está vigente. Y confirma para quién está escrita la regla: para las empresas.\n' +
+          '- Qué deducción rige: la "correspondiente a la adquisición de vehículos por los sujetos pasivos EXCEPTO los del literal C) del artículo 6º".\n' +
+          '- Profesional: queda afuera sólo porque a él ya se lo prohíbe de plano el inciso de la nota siguiente.\n' +
+          '- Utilitario: se define ahí por remisión a "las Categorías «A» y «B» del artículo 35° del Decreto N° 96/990".\n' +
+          '- Demás vehículos: se manda detallar en anexo a la declaración jurada, por unidad, "marca, tipo, modelo de vehículo, fecha de compra, precio, Nº de motor, padrón, matrícula u otro indicador que permita su individualización y actividad o actividades específicas en que será utilizado".',
         'Lo que no publicamos: qué modelos concretos caen en cada categoría del Decreto 96/990. Es otra norma y no la verificamos. Lo que sí afirmamos es lo que decide la pregunta: para el vehículo hay lista y hay trámite, y no dependen de qué figura elegiste.',
       ],
       sources: [src(L.titulo10_14), src(L.dto220_124), src(L.titulo10_6)],
@@ -2329,8 +2405,13 @@ export const IVA_CREDITO_COMPRAS: Explainer = {
       title: 'El otro recorte, el que sí es por sujeto: vehículos Y mobiliario del profesional',
       body: [
         'Más abajo el art. 14 trae una segunda lista negra, de dos ítems, y esta sí tiene dueño: "Los sujetos pasivos que perciban retribuciones por servicios personales prestados fuera de la relación de dependencia y no tributen el Impuesto a las Rentas de las Actividades Económicas (IRAE), no podrán deducir el impuesto incluido en sus adquisiciones de: A) Vehículos. B) Mobiliario y gastos de naturaleza personal".',
-        'Las dos condiciones son acumulativas y son SUBJETIVAS: prestar servicios personales fuera de la relación de dependencia Y no tributar IRAE. El profesional independiente de IRPF Cat. II está adentro, y para él el vehículo no tiene siquiera las dos puertas de la nota anterior: no lo puede deducir, y el mobiliario y los gastos de naturaleza personal tampoco. Una SAS, una SRL o una unipersonal en IRAE no caen en ESTA lista.',
-        'Pero no caer en esta lista no las deja sin ninguna. Sobre ellas siguen corriendo, encimados, el test de vinculación y el recorte general del vehículo: un vehículo que no integra ni directa ni indirectamente el costo de operaciones gravadas no da crédito, y uno que sí lo integra tampoco lo da si no es utilitario ni entra por la reglamentación con comunicación a DGI. Lo único que la empresa se saca de encima respecto del profesional es el ítem B), el mobiliario y los gastos de naturaleza personal.',
+        'Este recorte alcanza a quien presta servicios personales fuera de la relación de dependencia Y no tributa IRAE. Las dos condiciones son acumulativas y son SUBJETIVAS.\n' +
+          '- Profesional independiente de IRPF Cat. II: está adentro. No puede deducir el vehículo, que para él no tiene siquiera las dos puertas de la nota anterior, y tampoco el mobiliario ni los gastos de naturaleza personal.\n' +
+          '- Una SAS, una SRL o una unipersonal en IRAE no caen en ESTA lista.',
+        'No caer en esta lista no deja a la SAS, la SRL o la unipersonal en IRAE sin ningún recorte: sobre ellas siguen corriendo, encimados, el test de vinculación y el recorte general del vehículo.\n' +
+          '- Test de vinculación: un vehículo que no integra ni directa ni indirectamente el costo de operaciones gravadas no da crédito.\n' +
+          '- Recorte general del vehículo: uno que sí integra ese costo tampoco da crédito si no es utilitario ni entra por la reglamentación con comunicación a DGI.\n' +
+          'Lo único que la empresa se saca de encima respecto del profesional es el ítem B), el mobiliario y los gastos de naturaleza personal.',
       ],
       sources: [src(L.titulo10_14), src(L.dto220_124)],
     },
@@ -2339,13 +2420,18 @@ export const IVA_CREDITO_COMPRAS: Explainer = {
       title: 'Un comprobante sin IVA discriminado no da crédito',
       body: [
         'El crédito del art. 14 es "el impuesto correspondiente a las compras", y el impuesto tiene que estar ahí: el art. 13 manda que "el importe resultante se incluirá en forma separada en la factura o documento equivalente". Sin IVA discriminado no hay nada que deducir. No es un tecnicismo de formato: es que el crédito no existe.',
-        'Dos regímenes no facturan IVA por diseño. El Literal E, porque el Dto. 220/998 art. 106 dice que "los citados contribuyentes no deberán facturar ni liquidar el Impuesto al Valor Agregado correspondiente a sus operaciones". Y el monotributo, que la Ley 18.083 art. 70 define como un pago "en sustitución de las contribuciones especiales de seguridad social generadas por su propia actividad, y de todos los impuestos nacionales vigentes, excluidos los que gravan la importación".',
+        'Dos regímenes no facturan IVA por diseño: el Literal E y el monotributo.\n' +
+          '- Literal E: el Dto. 220/998 art. 106 dice que "los citados contribuyentes no deberán facturar ni liquidar el Impuesto al Valor Agregado correspondiente a sus operaciones".\n' +
+          '- Monotributo: la Ley 18.083 art. 70 lo define como un pago "en sustitución de las contribuciones especiales de seguridad social generadas por su propia actividad, y de todos los impuestos nacionales vigentes, excluidos los que gravan la importación".',
         // ROUND-4 LEVE — el crédito nulo de la compra al Literal E se deducía por inferencia
         // (art. 13 + Dto. 220/998 art. 106) teniendo la regla EXPRESA en el mismo art. 14 que la
         // nota anterior ya cita. Es su último inciso, y no hace falta razonarlo desde el
         // comprobante: lo dice de frente y desde el lado del comprador.
         'Para el Literal E ni siquiera hay que razonarlo desde el comprobante: el último inciso del art. 14 lo resuelve de frente y desde el lado del comprador. "El impuesto incluido en las circulaciones de bienes o prestaciones de servicios realizadas por los contribuyentes incluidos en el literal E) del artículo 66° del Título 4 de este Texto Ordenado, no podrá ser deducido por los adquirentes".',
-        'Corre para los dos lados, y conviene tenerlo claro ANTES de elegir régimen. Si les comprás a ellos, esa compra no te deja crédito. Y si el del régimen chico sos vos, tus clientes empresa tampoco lo tienen —al mismo precio de lista les salís más caro que un competidor en régimen general— y encima el IVA de tus propias compras te queda de costo: el Título 10 art. 21 remata que si surge un excedente "no dará derecho a crédito".',
+        'Corre para los dos lados, cuando comprás y cuando vendés, y conviene tenerlo claro ANTES de elegir régimen.\n' +
+          '- Si le comprás a alguien del régimen chico: esa compra no te deja crédito.\n' +
+          '- Si el del régimen chico sos vos: tus clientes empresa tampoco tienen crédito, y al mismo precio de lista les salís más caro que un competidor en régimen general.\n' +
+          '- Tus propias compras en ese régimen: el IVA te queda de costo. El Título 10 art. 21 remata que si surge un excedente "no dará derecho a crédito".',
       ],
       sources: [
         src(L.titulo10_13),
@@ -2901,7 +2987,11 @@ function iraeFictoMonthly(
  * and a guess in either direction is a wrong number on a legal-information page.
  */
 const unipersonalCjppuCaveat =
-  'Una empresa unipersonal no es una persona jurídica distinta de vos, así que seguís facturando EN NOMBRE PROPIO — que es exactamente el supuesto del art. 43 de la Ley 17.738, el que te ampara en la CJPPU. Lo que la norma NO resuelve es si además te corresponde el ficto de 11 BFC de BPS por la actividad de la empresa: el mismo artículo dice que el amparo rige "sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder", sin decir cuándo corresponden. No lo inventamos en ninguna de las dos direcciones.'
+  'Una empresa unipersonal no es una persona jurídica distinta de vos, así que seguís facturando EN NOMBRE PROPIO, que es exactamente el supuesto del art. 43 de la Ley 17.738, el que te ampara en la CJPPU.\n' +
+  'Sobre BPS, la norma deja un punto abierto:\n' +
+  '- Lo que NO resuelve: si además te corresponde el ficto de 11 BFC de BPS por la actividad de la empresa.\n' +
+  '- Lo que dice el mismo artículo: el amparo rige "sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder", sin decir cuándo corresponden.\n' +
+  'No lo inventamos en ninguna de las dos direcciones.'
 
 /**
  * The two answers that cannot both be true. See `nadieEnLaEmpresa`. Shown as a NOTE by
@@ -2909,10 +2999,18 @@ const unipersonalCjppuCaveat =
  * in each layer, and derived in both from the FLAGS and the input, never from this string.
  */
 const nadieEnLaEmpresaCaveat =
-  'Hay una contradicción en lo que nos dijiste, y preferimos señalarla antes que ponerle un precio: nos dijiste que NINGÚN socio trabaja en la empresa y, a la vez, que NO hay dependientes. Entonces no queda nadie que haga la actividad. Si en los hechos la maneja un gerente contratado, ese gerente ES un dependiente — y las tablas de BPS con las que se cotiza esta figura son justamente las de "SIN DEPENDIENTES" (en el monotributo no es un encabezado de tabla sino la ley: los lits. B y C del art. 70 de la Ley 18.083 exigen que no haya ninguno). Corregí uno de los dos datos —cuántos dependientes tiene, o cuántos socios trabajan— y te damos el número.'
+  'Hay una contradicción en lo que nos dijiste, y preferimos señalarla antes que ponerle un precio: que NINGÚN socio trabaja en la empresa y, a la vez, que NO hay dependientes. Entonces no queda nadie que haga la actividad.\n' +
+  'Si en los hechos la maneja un gerente contratado, ese gerente ES un dependiente, y esta figura se cotiza sin dependientes:\n' +
+  '- Tablas de BPS: las que se usan para cotizar esta figura son justamente las de "SIN DEPENDIENTES".\n' +
+  '- En el monotributo: no es un encabezado de tabla sino la ley; los lits. B y C del art. 70 de la Ley 18.083 exigen que no haya ninguno.\n' +
+  'Corregí uno de los dos datos (cuántos dependientes tiene, o cuántos socios trabajan) y te damos el número.'
 
 const sociedadCjppuCaveat =
-  'El art. 43 de la Ley 17.738 ampara expresamente el ejercicio de la profesión "en sociedad con otros profesionales o no profesionales", y aclara que eso rige "sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder". O sea: el aporte de socio/administrador a BPS que mostraríamos acá podría deberse ADEMÁS del aporte a la CJPPU, no en su lugar — con lo cual el costo real sería MAYOR, no menor. Ninguna de las dos normas dice cuál es.'
+  'El aporte de socio/administrador a BPS que mostraríamos acá podría deberse ADEMÁS del aporte a la CJPPU, no en su lugar, con lo cual el costo real sería MAYOR, no menor.\n' +
+  'Esto sale de lo que dice el art. 43 de la Ley 17.738:\n' +
+  '- Ampara expresamente el ejercicio de la profesión "en sociedad con otros profesionales o no profesionales".\n' +
+  '- Aclara que eso rige "sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder".\n' +
+  'Ninguna de las dos normas dice cuál es el caso.'
 
 /**
  * Cost of running under `regime`, in UYU.
@@ -2969,7 +3067,11 @@ export function estimateCost(
    */
   const cjppuNote = (extra: string) => {
     notes.push(
-      `NO INCLUYE TU APORTE JUBILATORIO. Tenés un título amparado por la Caja de Profesionales Universitarios (CJPPU) y ejercés la profesión, así que tu aporte jubilatorio no se rige por la tabla de BPS que usamos para todo el mundo. ${extra} Y lo que pagás a la CJPPU depende de tu categoría, que depende de tus años de aporte: consultala con tu usuario de la Caja. Por eso NO te mostramos un total — sería menor que el real, y no un poco.`
+      'NO INCLUYE TU APORTE JUBILATORIO. Por eso NO te mostramos un total: sería menor que el real, y no un poco.\n' +
+        'Tenés un título amparado por la Caja de Profesionales Universitarios (CJPPU) y ejercés la profesión. Eso cambia tu aporte jubilatorio:\n' +
+        '- Tabla de BPS: tu aporte no se rige por la que usamos para todo el mundo.\n' +
+        `- ${extra}\n` +
+        '- Lo que pagás a la CJPPU: depende de tu categoría, que depende de tus años de aporte. Consultala con tu usuario de la Caja.'
     )
   }
 
@@ -3072,7 +3174,9 @@ export function estimateCost(
             },
           ],
           notes: [
-            'Para un exportador, este régimen es peor de lo que parece. La cuota de IVA mínimo la pagás igual —no hay excepción por exportar— y, a diferencia de cualquier otro régimen, acá NO recuperás el IVA de tus compras: el Dto. 220/998 art. 106 dice que no liquidás IVA, y el Título 10 art. 21 remata que si surge un excedente "no dará derecho a crédito". Si comprás equipos, servicios o software con IVA, ese IVA es costo tuyo y no vuelve.',
+            'Para un exportador, este régimen es peor de lo que parece: la cuota de IVA mínimo la pagás igual (no hay excepción por exportar) y, a diferencia de cualquier otro régimen, acá NO recuperás el IVA de tus compras.\n' +
+              'El Dto. 220/998 art. 106 dice que no liquidás IVA, y el Título 10 art. 21 remata que si surge un excedente "no dará derecho a crédito".\n' +
+              'Si comprás equipos, servicios o software con IVA, ese IVA es costo tuyo y no vuelve.',
             `Y exportar tampoco te da aire con el tope: el Dto. 150/007 art. 122 compara contra las ventas brutas del ejercicio sin excluir las exportaciones, y el ${pct(FIGURES.ivaMinimoTopeEfactura.value)} con e-factura se calcula sobre los ingresos del mes, no sobre los ingresos gravados.`,
           ],
         })
@@ -3124,7 +3228,12 @@ export function estimateCost(
         const tope = FIGURES.topeIrpfIraePreceptivoUi.value
         taxMonthly = null
         notes.push(
-          `No podemos ponerle un costo mensual a este camino: por encima de ${tope.toLocaleString('es-UY')} UI de rentas por servicios personales (≈ ${uyu(uiToUyuCierre(tope))} al año, a la cotización de cierre), el Dto. 150/007 art. 7 obliga a liquidar IRAE "a partir del primer mes del ejercicio siguiente". El IRPF de ESTE ejercicio todavía se calcula; el del que viene no existe, y el IRAE que lo reemplaza es el REAL —25% de (ingresos − gastos reales)— porque arriba del tope la contabilidad suficiente es preceptiva y el ficto del art. 64 deja de estar disponible. No conocemos tu estructura de gastos: para esto necesitás un contador.`
+          'No podemos ponerle un costo mensual a este camino: el IRPF de ESTE ejercicio todavía se calcula, pero el del que viene no existe, y no conocemos tu estructura de gastos. Para esto necesitás un contador.\n' +
+            'El cambio de impuesto funciona así:\n' +
+            `- Tope: ${tope.toLocaleString('es-UY')} UI de rentas por servicios personales (≈ ${uyu(uiToUyuCierre(tope))} al año, a la cotización de cierre).\n` +
+            '- Por encima del tope: el Dto. 150/007 art. 7 obliga a liquidar IRAE "a partir del primer mes del ejercicio siguiente".\n' +
+            '- IRAE que reemplaza al IRPF: es el REAL, 25% de (ingresos − gastos reales).\n' +
+            '- Por qué es el REAL: arriba del tope la contabilidad suficiente es preceptiva y el ficto del art. 64 deja de estar disponible.'
         )
         notes.push(
           `Ese límite lo mira la norma sobre las rentas del EJERCICIO (no del anterior, a diferencia del tope del art. 168) y lo convierte con la UI de CIERRE de ejercicio (${FIGURES.uiCierre2025.value.toLocaleString('es-UY')}), no con la de hoy. Si estás cerca del límite, tomá la frontera como aproximada: un poco más abajo, este régimen sí tiene un costo estimable.`
@@ -3246,7 +3355,9 @@ export function estimateCost(
         cjppuNote(sociedadCjppuCaveat)
       } else if (bpsMonthly === null) {
         notes.push(
-          `No podemos calcular el BPS de la SRL: no sabemos cuántos socios DESARROLLAN ACTIVIDAD en la empresa, y ese es justo el dato del que depende. La Ley 16.713 art. 172 cobra ${uyu(FIGURES.bpsSocioSrl.value)} (15 BFC) por CADA socio "que desarrolle actividad de cualquier naturaleza dentro de la empresa", tenga o no la calidad de administrador. No asumimos que sea uno solo: si son dos, el aporte se duplica, y eso puede dar vuelta la comparación con la SAS y la sociedad de hecho.`
+          'No podemos calcular el BPS de la SRL: no sabemos cuántos socios DESARROLLAN ACTIVIDAD en la empresa, y ese es justo el dato del que depende.\n' +
+            `La Ley 16.713 art. 172 cobra ${uyu(FIGURES.bpsSocioSrl.value)} (15 BFC) por CADA socio "que desarrolle actividad de cualquier naturaleza dentro de la empresa", tenga o no la calidad de administrador.\n` +
+            'No asumimos que sea uno solo: si son dos, el aporte se duplica, y eso puede dar vuelta la comparación con la SAS y la sociedad de hecho.'
         )
       } else {
         notes.push(
@@ -3542,7 +3653,11 @@ function cannotCostReasons(regime: RegimeId, input: WizardInput, cost: CostBreak
     // its use — the exact defect this file exists to catch, one regime over.
     if (cjppuEnJuego(input)) {
       out.push(
-        'No podemos calcular tu aporte jubilatorio: tenés un título amparado por la Caja de Profesionales Universitarios (CJPPU) y ejercés la profesión, así que no se rige por la tabla de BPS que usamos para todo el mundo — y lo que pagás a la CJPPU depende de tu categoría. Encima, la Ley 17.738 art. 43 deja expresamente abierto que ADEMÁS te corresponda aportar a BPS ("sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder"), sin decir cuándo. Consultá a la Caja: no lo inventamos en ninguna de las dos direcciones.'
+        'No podemos calcular tu aporte jubilatorio: tenés un título amparado por la Caja de Profesionales Universitarios (CJPPU) y ejercés la profesión, así que no se rige por la tabla de BPS que usamos para todo el mundo.\n' +
+          'Hay otros dos motivos:\n' +
+          '- Tu categoría: de ella depende lo que pagás a la CJPPU.\n' +
+          '- Posible aporte a BPS: la Ley 17.738 art. 43 deja expresamente abierto que ADEMÁS te corresponda ("sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder"), sin decir cuándo.\n' +
+          'Consultá a la Caja: no lo inventamos en ninguna de las dos direcciones.'
       )
     } else if (nadieEnLaEmpresa(input)) {
       // ROUND-3 CRITICAL 1(b). Not "we don't know how many socios" — we know exactly what you
@@ -3575,7 +3690,13 @@ function cannotCostReasons(regime: RegimeId, input: WizardInput, cost: CostBreak
       // number from the wrong norm — art. 7 is the article that closes this door.
       const tope = FIGURES.topeIrpfIraePreceptivoUi.value
       out.push(
-        `No le ponemos un costo mensual, aunque el IRPF de este año sí se pueda calcular. Por encima de ${tope.toLocaleString('es-UY')} UI de rentas por servicios personales (≈ ${uyu(uiToUyuCierre(tope))} al año, a la cotización de cierre de ejercicio), el Dto. 150/007 art. 7 obliga a liquidar IRAE "a partir del primer mes del ejercicio siguiente": este régimen se te termina dentro del año. Y el IRAE que lo reemplaza es el REAL —arriba de ese tope la contabilidad suficiente es preceptiva y el ficto del art. 64 no está disponible—, que depende de tus gastos reales y no conocemos. Darte un total mensual de un camino que la ley cierra en menos de un año sería el error más caro de la página.`
+        'No le ponemos un costo mensual, aunque el IRPF de este año sí se pueda calcular: por encima del tope de rentas, este régimen se te termina dentro del año.\n' +
+          'El cambio de régimen funciona así:\n' +
+          `- Tope: ${tope.toLocaleString('es-UY')} UI de rentas por servicios personales (≈ ${uyu(uiToUyuCierre(tope))} al año, a la cotización de cierre de ejercicio).\n` +
+          '- Por encima del tope: el Dto. 150/007 art. 7 obliga a liquidar IRAE "a partir del primer mes del ejercicio siguiente".\n' +
+          '- IRAE que lo reemplaza: es el REAL, que depende de tus gastos reales, y no los conocemos.\n' +
+          '- Por qué es el REAL: arriba de ese tope la contabilidad suficiente es preceptiva y el ficto del art. 64 no está disponible.\n' +
+          'Darte un total mensual de un camino que la ley cierra en menos de un año sería el error más caro de la página.'
       )
     } else {
       out.push(
@@ -3754,7 +3875,14 @@ export function evaluate(
     if (regime.id === 'unipersonal-irae' && exoneracionIrpfSoftwareEnJuego(input)) {
       warnings.push({
         kind: 'exoneracion',
-        text: 'Este es el régimen más barato de los que podemos costear, y para tu caso es probablemente el peor de todos. Exportás software siendo persona física: tu renta puede estar exonerada de IRPF (Título 7 art. 38 lit. K). Si en cambio te inscribís como unipersonal en el IRAE, perdés esa exoneración y NO ganás la de IRAE por software, porque el art. 66 lit. S incluye "exclusivamente las entidades comprendidas en el literal A) del artículo 12º" y una unipersonal no es una de ellas. DGI lo resolvió en el caso exacto (Consulta 6.614): "En caso de optar por el IRAE, el contribuyente no estará incluido en la exoneración establecida en el literal S)". Y la opción no se deshace al año: el Dto. 150/007 art. 6 obliga a "continuar liquidando este impuesto por al menos tres ejercicios". Antes de elegir esto, mirá la ficha del IRPF y la de la SAS, y consultá a un contador.',
+        text:
+          'Este es el régimen más barato de los que podemos costear, y para tu caso es probablemente el peor de todos.\n' +
+          'Exportás software siendo persona física: tu renta puede estar exonerada de IRPF (Título 7 art. 38 lit. K). Si en cambio te inscribís como unipersonal en el IRAE:\n' +
+          '- Exoneración de IRPF: la perdés.\n' +
+          '- Exoneración de IRAE por software: NO la ganás, porque el art. 66 lit. S incluye "exclusivamente las entidades comprendidas en el literal A) del artículo 12º" y una unipersonal no es una de ellas.\n' +
+          '- Qué resolvió DGI: en el caso exacto (Consulta 6.614), "En caso de optar por el IRAE, el contribuyente no estará incluido en la exoneración establecida en el literal S)".\n' +
+          '- Permanencia: la opción no se deshace al año, porque el Dto. 150/007 art. 6 obliga a "continuar liquidando este impuesto por al menos tres ejercicios".\n' +
+          'Antes de elegir esto, mirá la ficha del IRPF y la de la SAS, y consultá a un contador.',
         norm: L.consulta6614.norm,
         url: L.consulta6614.url,
         regime: 'unipersonal-irae',

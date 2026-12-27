@@ -349,7 +349,9 @@
         y no coinciden con la fecha del documento): {{ vigenciasText }}.
       </p>
       <BulletList class="text-caption text-medium-emphasis mb-0">
-        <li v-for="note in BROU_DEPOSIT_BOARD.notes" :key="note">{{ note }}</li>
+        <li v-for="note in BROU_DEPOSIT_BOARD.notes" :key="note">
+          <ProseText class="mb-0" :text="note" />
+        </li>
       </BulletList>
     </VCard>
 
@@ -482,7 +484,7 @@
           <h2 class="cu-block-title">Lo que no publica el BCU</h2>
           <ul>
             <li v-for="gap in absences" :key="gap.missing">
-              <strong>{{ gap.missing }}.</strong> {{ gap.instead }}
+              <ProseText class="mb-0" :label="`${gap.missing}.`" :text="gap.instead" />
               <em class="text-caption d-block mt-1">{{ gap.source }}</em>
             </li>
           </ul>

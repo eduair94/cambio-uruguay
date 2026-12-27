@@ -144,7 +144,7 @@
         <p class="text-caption text-grey-lighten-1 mb-1 mt-2">Regulación:</p>
         <p class="text-body-2 mb-2 proyecto-note">{{ p.regulationNote }}</p>
         <p class="text-caption text-grey-lighten-1 mb-1">Impuestos:</p>
-        <p class="text-body-2 mb-2 proyecto-note">{{ p.taxNote }}</p>
+        <ProseText class="text-body-2 mb-2 proyecto-note" :text="p.taxNote" />
         <p class="text-body-2 mb-2 proyecto-note">{{ p.note }}</p>
 
         <a
@@ -385,7 +385,13 @@ useHead(() => ({
                 name: '¿Cómo se puede invertir en proyectos de empresas uruguayas?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'A través de instrumentos de oferta pública inscriptos en el Registro de Mercado de Valores del BCU: obligaciones negociables de empresas uruguayas (con mínimos desde USD 1.000 en algunas emisiones), plataformas de crowdfunding autorizadas como Crowder, y fideicomisos financieros de forestación, energía e infraestructura. Se opera mediante un corredor de bolsa o la plataforma habilitada. También existen vías privadas (fideicomiso inmobiliario al costo, capital de startups) sin supervisor de valores, donde la diligencia recae en el inversor.',
+                  text:
+                    'A través de instrumentos de oferta pública inscriptos en el Registro de Mercado de Valores del BCU, mediante un corredor de bolsa o la plataforma habilitada. También existen vías privadas, sin supervisor de valores.\n' +
+                    'Los instrumentos de oferta pública son:\n' +
+                    '- Obligaciones negociables: de empresas uruguayas, con mínimos desde USD 1.000 en algunas emisiones.\n' +
+                    '- Crowdfunding: plataformas autorizadas como Crowder.\n' +
+                    '- Fideicomisos financieros: de forestación, energía e infraestructura.\n' +
+                    'En las vías privadas (fideicomiso inmobiliario al costo, capital de startups), la diligencia recae en el inversor.',
                 },
               },
               {
@@ -393,7 +399,14 @@ useHead(() => ({
                 name: '¿Es seguro invertir en pooles ganaderos con renta fija?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Los pooles ganaderos privados que prometían una renta fija sobre el ganado no estaban supervisados por el BCU ni eran valores de oferta pública. En 2025 varios colapsaron (Conexión Ganadera, con un déficit patrimonial de cientos de millones de dólares y miles de damnificados, Grupo Larrarte y República Ganadera). Una renta "fija" alta sobre un activo real, sumada a la ausencia de registro ante el BCU, es una señal de alarma. La vía regulada para invertir en agro son los fideicomisos financieros ganaderos de oferta pública inscriptos en el Registro de Mercado de Valores.',
+                  text:
+                    'Los pooles ganaderos privados que prometían una renta fija sobre el ganado no estaban supervisados por el BCU ni eran valores de oferta pública. En 2025 varios colapsaron.\n' +
+                    'Los que colapsaron fueron:\n' +
+                    '- Conexión Ganadera: con un déficit patrimonial de cientos de millones de dólares y miles de damnificados.\n' +
+                    '- Grupo Larrarte.\n' +
+                    '- República Ganadera.\n' +
+                    'Una renta "fija" alta sobre un activo real, sumada a la ausencia de registro ante el BCU, es una señal de alarma.\n' +
+                    'La vía regulada para invertir en agro son los fideicomisos financieros ganaderos de oferta pública inscriptos en el Registro de Mercado de Valores.',
                 },
               },
               {
@@ -401,7 +414,14 @@ useHead(() => ({
                 name: '¿Los intereses de las obligaciones negociables pagan impuestos en Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Sí. El interés cobrado directamente por una persona física residente por obligaciones negociables no está exento de IRPF: tributa a una tasa reducida (0,5% para instrumentos en pesos a tasa fija a más de 3 años, 7% en moneda extranjera a más de 3 años por suscripción pública con cotización) o al 12% general en los demás casos. La exención plena de IRPF aplica a las rentas distribuidas por fondos de inversión y fideicomisos financieros, no al interés cobrado directamente por el tenedor. Consultá siempre con un contador.',
+                  text:
+                    'Sí. El interés cobrado directamente por una persona física residente por obligaciones negociables no está exento de IRPF.\n' +
+                    'Ese interés tributa a una tasa reducida o a la general, según el caso:\n' +
+                    '- Pesos a tasa fija: 0,5% para instrumentos a más de 3 años.\n' +
+                    '- Moneda extranjera: 7% a más de 3 años por suscripción pública con cotización.\n' +
+                    '- Demás casos: 12% general.\n' +
+                    'La exención plena de IRPF aplica a las rentas distribuidas por fondos de inversión y fideicomisos financieros, no al interés cobrado directamente por el tenedor.\n' +
+                    'Consultá siempre con un contador.',
                 },
               },
             ],

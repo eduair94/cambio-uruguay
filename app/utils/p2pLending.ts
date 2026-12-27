@@ -106,7 +106,14 @@ export const P2P_RULES: readonly RuleRow[] = Object.freeze([
   {
     article: '125.18',
     title: 'La plataforma sólo acerca a las partes',
-    says: 'En la mediación, la administradora “se limitará a aproximar a las partes sin asumir obligación o riesgo alguno”. Los que piden deben ser residentes; los que prestan pueden ser residentes o no, y sólo pueden ser personas físicas con recursos propios, personas jurídicas no financieras con recursos propios, entidades financieras supervisadas (bancos, cooperativas, casas financieras, administradoras de crédito, empresas de servicios financieros, fondos de inversión de la Ley 16.774) o fondos de inversión del exterior sujetos a un regulador.',
+    says:
+      'En la mediación, la administradora “se limitará a aproximar a las partes sin asumir obligación o riesgo alguno”.\n' +
+      'Los que piden deben ser residentes; los que prestan pueden ser residentes o no.\n' +
+      'Los que prestan sólo pueden ser:\n' +
+      '- Personas físicas: con recursos propios.\n' +
+      '- Personas jurídicas no financieras: con recursos propios.\n' +
+      '- Entidades financieras supervisadas: bancos, cooperativas, casas financieras, administradoras de crédito, empresas de servicios financieros, fondos de inversión de la Ley 16.774.\n' +
+      '- Fondos de inversión del exterior: sujetos a un regulador.',
     meaning:
       'El contrato de préstamo es tuyo con el deudor. La plataforma no es parte, no responde y puede tener del otro lado a una cooperativa o a una administradora de crédito compitiendo con tu oferta.',
     quote: 'se limitarán a aproximar a las partes sin asumir obligación o riesgo alguno',
@@ -128,7 +135,15 @@ export const P2P_RULES: readonly RuleRow[] = Object.freeze([
   {
     article: '125.19',
     title: 'Lo que la plataforma tiene prohibido',
-    says: 'No puede: actuar como prestamista ni como deudor en su propia plataforma (prohibición extendida a socios, personal y vinculados, salvo que su comisión esté atada al éxito de la cobranza y dentro de los límites del art. 473.6); actuar bajo mandato de los clientes; operar los pagos y cobros, incluida la recuperación de vencidos; adquirir créditos vencidos; usar algoritmos que concierten préstamos automáticamente; constituir fondos de garantía con aportes de los participantes u otros mecanismos para distribuir riesgos entre ellos; asegurar la recuperación o el retorno de los préstamos; y administrar plataformas que operen sólo con no residentes.',
+    says:
+      'No puede actuar como prestamista ni como deudor en su propia plataforma, operar los pagos y cobros, incluida la recuperación de vencidos, ni asegurar la recuperación o el retorno de los préstamos.\n' +
+      'La prohibición de actuar como prestamista o deudor se extiende a socios, personal y vinculados, salvo que su comisión esté atada al éxito de la cobranza y dentro de los límites del art. 473.6.\n' +
+      'Tampoco puede:\n' +
+      '- Actuar bajo mandato de los clientes.\n' +
+      '- Adquirir créditos vencidos.\n' +
+      '- Usar algoritmos que concierten préstamos automáticamente.\n' +
+      '- Constituir fondos de garantía con aportes de los participantes u otros mecanismos para distribuir riesgos entre ellos.\n' +
+      '- Administrar plataformas que operen sólo con no residentes.',
     meaning:
       'Acá está la diferencia con las plataformas europeas que se cayeron: en Uruguay están prohibidos el fondo de garantía, la promesa de recompra y el matching automático. No hay red que reparta tu pérdida entre todos.',
     quote:
@@ -146,14 +161,27 @@ export const P2P_RULES: readonly RuleRow[] = Object.freeze([
   {
     article: '473.5',
     title: 'Qué información te tienen que mostrar antes de prestar',
-    says: 'Del solicitante de un crédito al consumo: nombre y cédula, profesión, edad, volumen e historial de ingresos, historial crediticio o aclaración expresa de que no se dispone, destino declarado, capital, tasa efectiva anual, cuotas y vencimientos, la tasa implícita incluyendo la comisión de la plataforma, la tasa máxima legal aplicable y la relación cuota/ingreso. En hipotecarios, además el valor de tasación. La identidad puede reservarse en las primeras etapas, pero debe informarse antes de la decisión final.',
+    says:
+      'Del solicitante de un crédito al consumo: nombre y cédula, profesión, edad, volumen e historial de ingresos, historial crediticio o aclaración expresa de que no se dispone, y los datos del préstamo:\n' +
+      '- Destino declarado, capital, cuotas y vencimientos.\n' +
+      '- Tasas: efectiva anual, implícita incluyendo la comisión de la plataforma y máxima legal aplicable.\n' +
+      '- Relación cuota/ingreso.\n' +
+      'En hipotecarios, además el valor de tasación.\n' +
+      'La identidad puede reservarse en las primeras etapas, pero debe informarse antes de la decisión final.',
     meaning:
       '“No se dispone de historial crediticio” es una respuesta válida para la norma. Si la ves, estás prestándole a alguien sin antecedentes verificables.',
   },
   {
     article: '473.6',
     title: 'Los topes de cuánto podés prestar y cuánto puede deber cada uno',
-    says: 'Endeudamiento total por plataforma: UI 100.000 la persona física, UI 1.000.000 la persona jurídica, 70% del valor de tasación si hay hipoteca. Prestamista persona física o jurídica no financiera: hasta UI 100.000 en total, con un máximo de UI 25.000 a cada deudor; si tiene activos financieros por más de UI 4.000.000, hasta UI 1.000.000 en total, con máximos de UI 100.000 por persona física y UI 250.000 por persona jurídica. Los límites son sobre saldos netos de amortizaciones.',
+    says:
+      'Si sos persona física o jurídica no financiera, podés prestar hasta UI 100.000 en total, con un máximo de UI 25.000 a cada deudor.\n' +
+      'Si tenés activos financieros por más de UI 4.000.000, hasta UI 1.000.000 en total, con máximos de UI 100.000 por persona física y UI 250.000 por persona jurídica.\n' +
+      'Endeudamiento total por plataforma:\n' +
+      '- Persona física: UI 100.000.\n' +
+      '- Persona jurídica: UI 1.000.000.\n' +
+      '- Si hay hipoteca: 70% del valor de tasación.\n' +
+      'Los límites son sobre saldos netos de amortizaciones.',
     meaning:
       'La norma te obliga a diversificar: para agotar el tope tenés que repartir entre al menos cuatro deudores distintos. También te dice cuál es el techo del negocio.',
   },
@@ -211,7 +239,11 @@ export const P2P_RULES: readonly RuleRow[] = Object.freeze([
   {
     article: '719, 720, 720.1 y 720.3',
     title: 'Qué le pasa a la plataforma si incumple',
-    says: 'No presentar en plazo la información para inscribirse en el Registro: multa de UI 150.000. No adoptar mecanismos para controlar que las tasas no superen los topes de usura: multa cuyo mínimo es 0,0001 de la responsabilidad patrimonial básica para bancos. Desde el 1º de octubre de 2026, por la Circular 2.497, incumplir las obligaciones de seguridad de instrumentos electrónicos (autenticación reforzada) se sanciona con multa de entre 1/10.000 y 2/1.000 de esa misma responsabilidad patrimonial.',
+    says:
+      'Se le aplica una multa según el incumplimiento.\n' +
+      '- Registro: UI 150.000 por no presentar en plazo la información para inscribirse.\n' +
+      '- Topes de usura: mínimo de 0,0001 de la responsabilidad patrimonial básica para bancos, por no adoptar mecanismos para controlar que las tasas no los superen.\n' +
+      '- Seguridad de instrumentos electrónicos: desde el 1º de octubre de 2026, por la Circular 2.497, incumplir las obligaciones (autenticación reforzada) se sanciona con entre 1/10.000 y 2/1.000 de esa misma responsabilidad patrimonial.',
     meaning: 'Las multas van al BCU. Ninguna de ellas te devuelve el capital que no cobraste.',
   },
 ])

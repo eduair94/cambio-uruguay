@@ -486,12 +486,10 @@ export const SALARIO_VACACIONAL_FAQ: readonly SalarioVacacionalFaq[] = [
     short: '20 días; 21 a los 5 años, 22 a los 8, 23 a los 12, y uno más cada 4',
     answer:
       'La licencia anual remunerada es de veinte días como mínimo (Ley 12.590, art. 1). Con más de cinco años de servicio en la misma empresa se suman días por antigüedad.\n' +
-      'Quien tiene más de esos cinco años suma un día complementario por cada cuatro años de antigüedad (art. 2), sin tope. Según la lectura del MTSS, son:\n' +
-      '- Al quinto año: un día.\n' +
-      '- Al octavo: dos días.\n' +
-      '- A los doce: tres días, y así cada cuatro años.\n' +
-      'El día que se genera un año se goza al siguiente.\n' +
-      'El cambio de propietario de la empresa no corta la antigüedad acumulada.',
+      '- Días complementarios: quien tiene más de esos cinco años suma un día por cada cuatro años de antigüedad (art. 2), sin tope.\n' +
+      '- Según la lectura del MTSS: un día al quinto año, dos al octavo, tres a los doce, y así cada cuatro años.\n' +
+      '- Cuándo se goza: el día que se genera un año se goza al siguiente.\n' +
+      '- Si cambia el propietario: el cambio de propietario de la empresa no corta la antigüedad acumulada.',
   },
   {
     question: '¿El salario vacacional paga IRPF o aportes al BPS?',

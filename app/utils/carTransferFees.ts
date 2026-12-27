@@ -617,7 +617,7 @@ export const CAR_TRANSFER_FAQ: readonly CarTransferFaq[] = Object.freeze([
   {
     question: '¿El precio cambia según el departamento?',
     answer:
-      'No, para un auto particular: los importes los fija el Texto Ordenado del SUCIVE, el que el Congreso de Intendentes remite a todas las intendencias.\n' +
+      'No, para un auto particular. Los importes los fija el Texto Ordenado del SUCIVE, el que el Congreso de Intendentes remite a todas las intendencias.\n' +
       'Ese texto dice que por los trámites de un vehículo «solo pagarán», por esos importes:\n' +
       '- Las matrículas.\n' +
       '- El documento de identificación del vehículo (DIV).\n' +
@@ -635,8 +635,7 @@ export const CAR_TRANSFER_FAQ: readonly CarTransferFaq[] = Object.freeze([
       'Lo demás varía:\n' +
       '- Libreta de propiedad y patente al día: figuran en seis.\n' +
       '- Inspección del vehículo: figura en cuatro, más dos que la piden sólo en ciertos casos.\n' +
-      '- Libre de prenda y embargo: figura en tres.\n' +
-      '- Constancia de domicilio: figura en dos.',
+      '- Figuran el libre de prenda y embargo en tres y la constancia de domicilio en dos.',
   },
   {
     question: '¿Se puede hacer en línea?',

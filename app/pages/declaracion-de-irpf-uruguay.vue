@@ -113,7 +113,7 @@
               {{ kindLabel(c.kind) }}
             </VChip>
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ c.situation }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ c.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="c.detail" />
           </VCard>
         </VCol>
       </VRow>
@@ -206,7 +206,7 @@
         <VCol v-for="d in IRPF_DEDUCTIONS" :key="d.id" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-4 h-100">
             <h4 class="text-subtitle-2 font-weight-bold mt-0 mb-1">{{ d.label }}</h4>
-            <p class="mt-0 mb-0 text-medium-emphasis">{{ d.detail }}</p>
+            <ProseText class="mt-0 mb-0 text-medium-emphasis" :text="d.detail" />
             <!--
               El enlace de contexto de la tarjeta, debajo del texto que deja la pregunta abierta y
               no en las relacionadas del pie. Ver el comentario de `IrpfDeduction.link` en
@@ -274,7 +274,7 @@
         <VCol cols="12" md="4">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">El formulario 3100</h3>
-            <p class="mt-0 mb-0 text-medium-emphasis">{{ IRPF_FORM_3100_RULE }}</p>
+            <ProseText class="mt-0 mb-0 text-medium-emphasis" :text="IRPF_FORM_3100_RULE" />
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
@@ -323,7 +323,7 @@
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">
               Por qué da a favor o en contra: el ajuste de diciembre
             </h3>
-            <p class="mt-0 mb-0 text-medium-emphasis">{{ IRPF_DECEMBER_ADJUSTMENT }}</p>
+            <ProseText class="mt-0 mb-0 text-medium-emphasis" :text="IRPF_DECEMBER_ADJUSTMENT" />
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
@@ -440,7 +440,7 @@
             <h3 class="text-subtitle-1 font-weight-bold mb-1">
               Identificar al arrendador no es lo único que hace falta
             </h3>
-            <p class="mb-0 text-medium-emphasis">{{ RENTAL_CREDIT_CONDITION }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="RENTAL_CREDIT_CONDITION" />
           </VCard>
         </VCol>
       </VRow>
@@ -635,7 +635,9 @@
               <td data-label="Multa" class="text-right">
                 <strong>{{ t.pct }} %</strong>
               </td>
-              <td data-label="Detalle" class="text-medium-emphasis">{{ t.detail }}</td>
+              <td data-label="Detalle" class="text-medium-emphasis">
+                <ProseText class="mb-0" :text="t.detail" />
+              </td>
             </tr>
             <tr>
               <td data-label="Cuándo pagás">Si pedís facilidades de pago</td>
