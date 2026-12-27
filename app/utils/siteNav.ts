@@ -1338,6 +1338,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Va con las inversiones y no con la vivienda: contesta «dónde pongo la plata», y el tema de
+        // vivienda ya está en su tope de páginas (sectionPicks.test.ts). Desde el directorio de ventas
+        // se llega igual.
+        to: '/oportunidades-compra-para-alquilar-uruguay',
+        labelKey: 'nav.rentDeals',
+        icon: 'mdi-key-chain-variant',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'comprar para alquilar uruguay',
+          'invertir en propiedades para alquilar',
+          'rentabilidad alquiler uruguay',
+          'apartamentos para inversion montevideo',
+          'comprar apartamento para renta',
+          'roi alquiler',
+          'cuanto rinde alquilar un apartamento',
+        ],
+      },
+      {
         // La deuda del BCU en pesos: el sitio la nombraba en prosa en cinco páginas y ninguna
         // decía a qué tasa cortó la última licitación ni cuándo es la próxima. La tasa la lee
         // `currency-lrm` de la planilla oficial del BCU dos veces por día.
@@ -1920,23 +1940,6 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'agencias inmobiliarias montevideo',
           'avisos de inmobiliarias',
           'telefono inmobiliaria',
-        ],
-      },
-      {
-        to: '/oportunidades-compra-para-alquilar-uruguay',
-        labelKey: 'nav.rentDeals',
-        icon: 'mdi-key-chain-variant',
-        priority: 0.8,
-        changefreq: 'daily',
-        fresh: true,
-        keywords: [
-          'comprar para alquilar uruguay',
-          'invertir en propiedades para alquilar',
-          'rentabilidad alquiler uruguay',
-          'apartamentos para inversion montevideo',
-          'comprar apartamento para renta',
-          'roi alquiler',
-          'cuanto rinde alquilar un apartamento',
         ],
       },
       {

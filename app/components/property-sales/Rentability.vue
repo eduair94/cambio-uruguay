@@ -90,7 +90,7 @@
         <p class="sale-yield__soft">{{ t('comparablesNote') }}</p>
         <ul class="sale-yield__comparables" data-test="sale-yield-comparables">
           <li v-for="row in comparableRows" :key="row.key">
-            <NuxtLink :to="localePath(rentalPropertyPath(row.key))">{{ row.title }}</NuxtLink>
+            <NuxtLink :to="rentalPropertyPath(row.key)">{{ row.title }}</NuxtLink>
             <span class="sale-yield__soft">{{ row.facts }}</span>
             <span class="sale-yield__asks">
               <strong>{{ row.asks }}</strong>
