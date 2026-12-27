@@ -41,6 +41,7 @@ export const deudasGuides: readonly Guide[] = [
               '**Qué fecha no cuenta:** ni el día en que sacaste el préstamo ni el día en que te fuiste del apartamento.',
             ],
           },
+          { type: 'text', text: 'De qué norma sale cada plazo:' },
           {
             type: 'list',
             items: [
@@ -509,6 +510,7 @@ export const deudasGuides: readonly Guide[] = [
               '**Dos o más préstamos en paralelo:** si querés cancelar antes, tenés que cancelarlos todos juntos.',
             ],
           },
+          { type: 'text', text: 'Antes de cancelar o de volver a pedir, pensá en esto:' },
           {
             type: 'list',
             items: [

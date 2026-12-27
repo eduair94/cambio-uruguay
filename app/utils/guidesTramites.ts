@@ -130,6 +130,7 @@ export const tramitesGuides: readonly Guide[] = [
               '**La dependencia:** "el hecho de encontrarse estos a cargo del solicitante".',
             ],
           },
+          { type: 'text', text: 'La residencia es un trámite aparte del plazo:' },
           {
             type: 'list',
             items: [
@@ -158,6 +159,7 @@ export const tramitesGuides: readonly Guide[] = [
               '**Antecedentes judiciales:** el certificado no lo pedís vos. Lo recaba directamente la Sección Ciudadanía Legal.',
             ],
           },
+          { type: 'text', text: 'Los testigos:' },
           {
             type: 'list',
             items: [

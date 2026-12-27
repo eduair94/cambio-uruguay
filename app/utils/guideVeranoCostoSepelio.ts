@@ -131,6 +131,7 @@ export const costoSepelioGuide: Guide = {
             '**Trámites de inhumación:** pueden ir dentro de lo que hace la empresa. El plan de ANDA los incluye, pero su reglamento deja la tasa a cargo del afiliado aunque el servicio esté cubierto.',
           ],
         },
+        { type: 'text', text: 'Nichos y cremación:' },
         {
           type: 'list',
           items: [
@@ -200,6 +201,7 @@ export const costoSepelioGuide: Guide = {
             rubro => `${rubro.charAt(0).toUpperCase()}${rubro.slice(1)}.`
           ),
         },
+        { type: 'text', text: 'Lo que se paga aparte:' },
         {
           type: 'list',
           items: [

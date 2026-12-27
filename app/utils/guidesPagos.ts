@@ -590,6 +590,7 @@ export const pagosGuides: readonly Guide[] = [
               '**Puede convencer al destinatario** de firmar, cuando se entera de que hay una causa abierta.',
             ],
           },
+          { type: 'text', text: 'Dónde hacerla y qué llevar:' },
           {
             type: 'list',
             items: [

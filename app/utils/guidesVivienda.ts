@@ -321,6 +321,7 @@ export const viviendaGuides: readonly Guide[] = [
               '**Base legal de la ANV:** artículos 80 y 81 de la Carta Orgánica del BHU, por remisión de la Ley 18.125, según citan sus propios edictos.',
             ],
           },
+          { type: 'text', text: 'Lo que tienen en común es el rematador:' },
           {
             type: 'list',
             items: [
@@ -392,6 +393,7 @@ export const viviendaGuides: readonly Guide[] = [
               '**No pueden ofertar:** los funcionarios de la ANV, sus cónyuges ni quien tenga un crédito vigente en el sistema público de vivienda.',
             ],
           },
+          { type: 'text', text: 'Los plazos para pagar el saldo y escriturar:' },
           {
             type: 'list',
             items: [
@@ -501,6 +503,7 @@ export const viviendaGuides: readonly Guide[] = [
               '**Remate judicial:** el artículo 390 del CGP te impide negarte a escriturar por defectos de título anteriores.',
             ],
           },
+          { type: 'text', text: 'Antes de ofertar:' },
           {
             type: 'list',
             items: [
@@ -1019,6 +1022,7 @@ export const viviendaGuides: readonly Guide[] = [
               '**Maldonado:** la ficha del portal nacional de trámites menciona una tasa de servicio y el timbre, sin publicar el monto.',
             ],
           },
+          { type: 'text', text: 'Cuándo llega y cuánto dura en Montevideo:' },
           {
             type: 'list',
             items: [

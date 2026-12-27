@@ -238,6 +238,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Cónyuge o concubino a cargo:** ni el artículo ni la página del BPS lo nombran. El capítulo se titula «Continuidad del amparo de menores y mayores con discapacidad».',
             ],
           },
+          { type: 'text', text: 'De 18 a 21 años:' },
           {
             type: 'list',
             items: [
@@ -382,6 +383,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Referencia para 2026:** si estuviste parte del año sin trabajo, los $ 122.629 de promedio mensual que publica el BPS no te aplican tal cual, porque tu tope es más chico.',
             ],
           },
+          { type: 'text', text: 'Cuándo se cobra y dónde se consulta:' },
           {
             type: 'list',
             items: [
@@ -1361,6 +1363,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**De qué depende:** del grupo de actividad de la empresa, del subgrupo y de tu categoría, no de lo que aceptaste al firmar.',
             ],
           },
+          { type: 'text', text: 'Para saber cuál es el tuyo:' },
           {
             type: 'list',
             items: [
@@ -1993,6 +1996,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Excepción, trabajo rural:** la alimentación y la vivienda integran el aguinaldo aunque se reciban en especie, valuadas por el ficto legal (Ley 13.619, art. 1).',
             ],
           },
+          { type: 'text', text: 'El presentismo del trabajo doméstico va aparte:' },
           {
             type: 'list',
             items: [
@@ -2090,6 +2094,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Recibos:** son dos, uno del BPS y otro del empleador.',
             ],
           },
+          { type: 'text', text: 'Si fue un accidente de trabajo:' },
           {
             type: 'list',
             items: [
@@ -2256,6 +2261,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**IRPF, excedente:** sólo lo que exceda el mínimo legal por convenio se suma a los ingresos comunes.',
             ],
           },
+          { type: 'text', text: 'Jubilados, y las dos preguntas que vienen de otros países:' },
           {
             type: 'list',
             items: [
@@ -3119,6 +3125,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Discapacidad psíquica de niños y adolescentes:** ese literal admite el certificado del Registro creado por la Ley 13.711, además del de los servicios médicos del BPS.',
             ],
           },
+          { type: 'text', text: 'Con qué otras prestaciones no va:' },
           {
             type: 'list',
             items: [
@@ -3407,6 +3414,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Usuario personal BPS:** se obtiene con la cédula en Abitab, Red Pagos, ANDA o cualquier sucursal del organismo.',
             ],
           },
+          { type: 'text', text: 'Después del alta, cada mes:' },
           {
             type: 'list',
             items: [
@@ -3441,6 +3449,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Descanso nocturno sin retiro:** nueve horas continuas que el empleador no puede interrumpir.',
             ],
           },
+          { type: 'text', text: 'Edad mínima y despido:' },
           {
             type: 'list',
             items: [
@@ -3468,6 +3477,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               'Remuneración mayor o igual a 1,25 bases de prestación y contribución (BPC). Va en BPC y no en pesos porque la BPC se ajusta.',
             ],
           },
+          { type: 'text', text: 'Casos particulares:' },
           {
             type: 'list',
             items: [

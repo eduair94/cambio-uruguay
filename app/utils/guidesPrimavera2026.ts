@@ -1094,6 +1094,7 @@ export const comprarEnSheinGuide: Guide = {
             '**Salida al exterior:** la registra el operador postal. Está exenta de tributos si el valor del paquete no pasa de US$ 200 (Decreto 50/026, art. 10).',
           ],
         },
+        { type: 'text', text: 'El reembolso:' },
         {
           type: 'list',
           items: [
@@ -1799,6 +1800,7 @@ export const irpfDeAlquileresGuide: Guide = {
             '**Secreto bancario:** autorizás expresamente su levantamiento ante la DGI.',
           ],
         },
+        { type: 'text', text: 'Cómo se aplica:' },
         {
           type: 'list',
           items: [

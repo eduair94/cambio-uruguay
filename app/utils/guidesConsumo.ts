@@ -587,6 +587,7 @@ export const consumoGuides: readonly Guide[] = [
               '**Descuento del 10%:** sobre cada cuota que pagues en fecha. No se acumula con el del 20% (artículo 31). Los dos siguen igual que antes.',
             ],
           },
+          { type: 'text', text: 'Lo que cambia y lo que no en 2027:' },
           {
             type: 'list',
             items: [
@@ -645,6 +646,7 @@ export const consumoGuides: readonly Guide[] = [
               '**Redes de cobranza:** la Intendencia de Montevideo menciona Correo Uruguayo, Abitab y Redpagos.',
             ],
           },
+          { type: 'text', text: 'Por débito automático:' },
           {
             type: 'list',
             items: [
@@ -672,6 +674,7 @@ export const consumoGuides: readonly Guide[] = [
               '**Qué preguntar:** si te adhiere al débito de la patente y en qué condiciones.',
             ],
           },
+          { type: 'text', text: 'Antes de aceptar cuotas:' },
           {
             type: 'list',
             items: [
@@ -1268,6 +1271,7 @@ export const consumoGuides: readonly Guide[] = [
               '**Tarjeta Uruguay Social**, en las categorías que el Ministerio enumera.',
             ],
           },
+          { type: 'text', text: 'Cómo se usa el descuento:' },
           {
             type: 'list',
             items: [

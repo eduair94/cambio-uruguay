@@ -101,6 +101,7 @@ export const lactanciaEnElTrabajoGuide: Guide = {
             '**Frío:** una heladera o freezer de uso exclusivo para guardar la leche.',
           ],
         },
+        { type: 'text', text: 'Si el local es chico o compartido:' },
         {
           type: 'list',
           items: [

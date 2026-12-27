@@ -29,4 +29,25 @@ describe('a guide is read in small pieces', () => {
     )
     expect(long).toEqual([])
   })
+
+  it('prints the answer as it is: no bold marks nor links in `body`', () => {
+    const marked = guides.flatMap(guide =>
+      guide.sections
+        .filter(section => /\*\*|\]\(/.test(section.body))
+        .map(section => `${guide.slug} › ${section.heading}`)
+    )
+    expect(marked, 'la página dibuja `body` como texto plano').toEqual([])
+  })
+
+  // Two lists in a row read as one: advice of ours looked like part of the terms quoted above it.
+  it('introduces every list that follows another list', () => {
+    const glued = guides.flatMap(guide =>
+      guide.sections.flatMap(section =>
+        (section.blocks ?? [])
+          .filter((block, i, all) => block.type === 'list' && all[i - 1]?.type === 'list')
+          .map(() => `${guide.slug} › ${section.heading}`)
+      )
+    )
+    expect(glued, 'poné un bloque `text` corto entre las dos listas').toEqual([])
+  })
 })

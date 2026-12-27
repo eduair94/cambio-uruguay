@@ -425,6 +425,7 @@ export const redditGuides: readonly Guide[] = [
               '**Si te fugás:** la deuda no se borra, te arruina el crédito por años y puede escalar de lo civil a lo penal.',
             ],
           },
+          { type: 'text', text: 'Las salidas legítimas:' },
           {
             type: 'list',
             items: [
@@ -746,6 +747,7 @@ export const redditGuides: readonly Guide[] = [
               '**Fondo de Garantía de Alquiler del Ministerio:** no compite con las demás. Es para ingresos formales bajos y te excluye si ya calificás en la Contaduría.',
             ],
           },
+          { type: 'text', text: 'Qué precio publica cada una:' },
           {
             type: 'list',
             items: [
@@ -2408,6 +2410,7 @@ export const redditGuides: readonly Guide[] = [
               '**Pedile al escribano** una liquidación por escrito: ese rango es referencia de mercado, no arancel oficial.',
             ],
           },
+          { type: 'text', text: 'Los costos del crédito:' },
           {
             type: 'list',
             items: [
@@ -7798,6 +7801,7 @@ export const redditGuides: readonly Guide[] = [
               'Elección del régimen de IRAE.',
             ],
           },
+          { type: 'text', text: 'Dónde verificar y qué mirar antes:' },
           {
             type: 'list',
             items: [
@@ -9586,6 +9590,7 @@ export const redditGuides: readonly Guide[] = [
               '**Te toca por opción:** hiciste la del artículo 8 de la Ley 16.713.',
             ],
           },
+          { type: 'text', text: 'Si te toca, mirá esto:' },
           {
             type: 'list',
             items: [
@@ -10616,6 +10621,7 @@ export const redditGuides: readonly Guide[] = [
               '**Si te la niegan por el tope de USD 50 del correo no exprés:** está derogado desde el 1.º de mayo de 2026 y corresponde reclamar.',
             ],
           },
+          { type: 'text', text: 'En cuánto queda en este ejemplo:' },
           {
             type: 'list',
             items: [
@@ -10653,6 +10659,7 @@ export const redditGuides: readonly Guide[] = [
               '**Más de USD 800 o de 20 kg:** el envío no entra en franquicia ni en el régimen simplificado. Pasa al régimen general y ahí sí necesitás despachante.',
             ],
           },
+          { type: 'text', text: 'Los topes que vas a ver citados:' },
           {
             type: 'list',
             items: [
@@ -14487,6 +14494,7 @@ export const redditGuides: readonly Guide[] = [
               '**Diferencias en jornales**, días trabajados o fechas de inicio y fin del vínculo.',
             ],
           },
+          { type: 'text', text: 'Cómo se denuncia:' },
           {
             type: 'list',
             items: [

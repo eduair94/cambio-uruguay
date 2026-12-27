@@ -260,6 +260,7 @@ export const usuarioBpsGuide: Guide = {
             '**Intentos fallidos:** el BPS tampoco publica cuántos traban el usuario.',
           ],
         },
+        { type: 'text', text: 'Para darlo de baja:' },
         {
           type: 'list',
           items: [
@@ -304,6 +305,7 @@ export const usuarioBpsGuide: Guide = {
             '**Contribuyentes del IASS:** pueden usar cualquiera de las dos formas.',
           ],
         },
+        { type: 'text', text: 'La clave vieja y gub.uy:' },
         {
           type: 'list',
           items: [

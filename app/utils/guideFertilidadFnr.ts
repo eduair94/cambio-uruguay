@@ -40,6 +40,7 @@ export const fertilidadFnrGuide: Guide = {
             '**Alta complejidad:** fertilización in vitro, ICSI y ovodonación. Es la que financia el FNR.',
           ],
         },
+        { type: 'text', text: 'Cuánto es el copago de la alta complejidad:' },
         {
           type: 'list',
           items: [
@@ -111,6 +112,7 @@ export const fertilidadFnrGuide: Guide = {
             '**Diagnóstico genético preimplantatorio:** el FNR lo cubre desde junio de 2024, en las indicaciones de su normativa y con su propio copago.',
           ],
         },
+        { type: 'text', text: 'Lo que no entra en ese copago:' },
         {
           type: 'list',
           items: [
