@@ -53,6 +53,8 @@
             </div>
           </header>
 
+          <IssuerIncidentAlert :issuer-id="page.id" class="mb-6" />
+
           <ListingSectionNav :items="sections" top-label="Resumen" class="mb-8" />
 
           <!-- What it costs abroad, field by field -->

@@ -26,6 +26,8 @@
 // Uruguay the quoted TEA usually leaves IVA on the interest out — see `ivaOnInterest`.
 // Informational, not financial advice, and we are not affiliated with any lender.
 
+import { incidentCap, scoreWithIncident, sinkIncidents, withIncident } from './issuerIncidents'
+
 /** Scoring dimensions of the rubric. */
 export type LoanDimId = 'tasa' | 'acceso' | 'costo' | 'velocidad' | 'flexibilidad' | 'reputacion'
 
@@ -479,21 +481,41 @@ export function tierForScore(score: number): LoanTierId {
 
 export interface RankedLender {
   entity: LenderEntity
+  /** The published score: the rubric's, capped while the lender has an active incident. */
   score: number
+  /** What the rubric alone gives. Differs from `score` only during an incident. */
+  rubricScore: number
   scores: Record<LoanDimId, number>
   tier: LoanTierId
 }
 
+/**
+ * Best first. A lender with an active incident (`utils/issuerIncidents.ts`) is capped and goes last
+ * whatever dimensions the reader picked: nobody can apply through an app that does not open.
+ */
 export function rankLenders(
   active: readonly LoanDimId[] = LOAN_DIM_IDS,
   pool: readonly LenderEntity[] = LENDER_TIERLIST
 ): RankedLender[] {
-  return pool
+  const cap = incidentCap(
+    pool,
+    entity => entity.id,
+    entity => scoreFor(entity, active)
+  )
+  const ranked = pool
     .map(entity => {
-      const score = scoreFor(entity, active)
-      return { entity, score, scores: scoresFor(entity), tier: tierForScore(score) }
+      const rubricScore = scoreFor(entity, active)
+      const score = scoreWithIncident(entity.id, rubricScore, cap)
+      return {
+        entity: withIncident(entity),
+        score,
+        rubricScore,
+        scores: scoresFor(entity),
+        tier: tierForScore(score),
+      }
     })
     .sort((a, b) => b.score - a.score || a.entity.name.localeCompare(b.entity.name))
+  return sinkIncidents(ranked, r => r.entity.id)
 }
 
 export interface LoanTierRow {

@@ -44,7 +44,7 @@
               {{ entity.subtitle
               }}<span v-if="entity.overall !== null">
                 · {{ Math.round(entity.overall) }} puntos</span
-              >
+              ><span v-if="activeIncident(entity.id)"> · con un incidente abierto</span>
             </p>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import { activeIncident } from '~/utils/issuerIncidents'
 import { familyPairs, getComparativaFamily, type ComparativaPair } from '~/utils/comparativas'
 
 definePageMeta({

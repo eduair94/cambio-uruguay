@@ -108,7 +108,10 @@
           </thead>
           <tbody>
             <tr v-for="l in group.items" :key="l.id">
-              <td data-label="" class="font-weight-medium">{{ l.name }}</td>
+              <td data-label="" class="font-weight-medium">
+                {{ l.name }}
+                <IssuerIncidentAlert :issuer-id="l.id" compact class="mt-2" />
+              </td>
               <td data-label="Tasa anual"><LenderRate :lender="l" /></td>
               <td data-label="Monto máx." class="text-right text-no-wrap">{{ amountLabel(l) }}</td>
               <td data-label="Plazo máx." class="text-no-wrap">{{ termLabel(l.maxTermMonths) }}</td>
@@ -147,6 +150,7 @@
       <div class="d-md-none">
         <div v-for="l in group.items" :key="l.id" class="lender-card">
           <div class="text-subtitle-1 font-weight-bold mb-1">{{ l.name }}</div>
+          <IssuerIncidentAlert :issuer-id="l.id" compact class="mb-2" />
           <LenderRate :lender="l" class="mb-2" />
           <dl class="lender-specs">
             <div>
@@ -371,6 +375,7 @@
 </template>
 
 <script setup lang="ts">
+import { sinkIncidents, whileOperating } from '~/utils/issuerIncidents'
 import { LENDERS, LENDER_TYPES, rateLabel, type RatedLender } from '~/utils/loans'
 
 const localePath = useLocalePath()
@@ -384,7 +389,10 @@ const groups = computed(() =>
   (Object.keys(LENDER_TYPES) as Array<keyof typeof LENDER_TYPES>).map(type => ({
     type,
     label: LENDER_TYPES[type],
-    items: lenders.value.filter(l => l.type === type),
+    items: sinkIncidents(
+      lenders.value.filter(l => l.type === type),
+      l => l.id
+    ),
   }))
 )
 const updatedAt = computed(() => data.value?.updatedAt ?? null)
@@ -635,7 +643,7 @@ useHead(() => ({
           {
             '@type': 'ItemList',
             name: 'Entidades de crédito en Uruguay',
-            itemListElement: lenders.value.map((l, i) => ({
+            itemListElement: sinkIncidents(lenders.value, l => l.id).map((l, i) => ({
               '@type': 'ListItem',
               position: i + 1,
               name: l.name,
@@ -667,7 +675,7 @@ useHead(() => ({
                 name: '¿Dónde puedo pedir un préstamo en Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'En Uruguay podés solicitar préstamos personales en bancos (BROU, Itaú, Santander, Scotiabank, BBVA, HSBC), financieras (Creditel, Pronto!, OCA, Crediton, Microfin), cooperativas (Verde/FUCAC, ANDA, ACAC, FUCEREP, COFAC) y fintech (Prex, Midinero, Cash, Pago Después, PayFlex). Cada tipo de entidad tiene distintos requisitos y tasas.',
+                  text: `En Uruguay podés solicitar préstamos personales en bancos (BROU, Itaú, Santander, Scotiabank, BBVA, HSBC), financieras (Creditel, Pronto!, OCA, Crediton, Microfin), cooperativas (Verde/FUCAC, ANDA, ACAC, FUCEREP, COFAC) y fintech (Prex, ${whileOperating('midinero', 'Midinero, ')}Cash, Pago Después, PayFlex). Cada tipo de entidad tiene distintos requisitos y tasas.`,
                 },
               },
               {

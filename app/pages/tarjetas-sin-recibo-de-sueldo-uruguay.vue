@@ -96,7 +96,7 @@
       </p>
       <div class="np-records">
         <VCard
-          v-for="p in NO_PAYSLIP_PREPAIDS"
+          v-for="p in prepaids"
           :key="p.id"
           variant="outlined"
           class="pa-4 pa-sm-5 np-card"
@@ -108,6 +108,7 @@
             }}</NuxtLink>
             <template v-else>{{ p.name }}</template>
           </h3>
+          <IssuerIncidentAlert :issuer-id="p.id" compact class="mb-3" />
           <dl class="np-dl text-body-2">
             <dt>Qué piden</dt>
             <dd>{{ glueFigures(p.requisitos) }}</dd>
@@ -454,11 +455,14 @@ import {
 import { DEBIT_REDDIT_ENTITY } from '~/utils/debitCards'
 import { cardProgramPagePath, debitCardPagePath } from '~/utils/entityPageSlugs'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { sinkIncidents } from '~/utils/issuerIncidents'
 import { glueFigures } from '~/utils/ogCardText'
 
 const localePath = useLocalePath()
 
 const profileId = ref<ProfileId>('independiente')
+
+const prepaids = sinkIncidents(NO_PAYSLIP_PREPAIDS, p => p.id)
 
 // Same key and endpoint as /que-banco-tiene-mas-descuentos-uruguay: one cached reduction of the
 // Bankos catalog. SSR on purpose, the count is the answer the page gives.

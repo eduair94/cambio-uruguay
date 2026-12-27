@@ -45,12 +45,12 @@ import {
   type CourierParcelQuote,
 } from './courierShipping'
 import { courierPagePath } from './entityPageSlugs'
+import { activeIncident } from './issuerIncidents'
 import {
-  DEBIT_CARDS,
   DEBIT_RUBRIC,
   KIND_LABELS as DEBIT_KIND_LABELS,
-  computeOverall as debitOverall,
-  type DebitCard,
+  rankedCards as rankedDebitCards,
+  type RankedCard,
 } from './debitCards'
 import { slugifyText } from './longform'
 
@@ -117,6 +117,8 @@ export interface ComparableEntity {
   scores: Record<string, number>
   /** Weighted overall, or `null` for families with no rubric (couriers). */
   overall: number | null
+  /** What the rubric alone gives, where an active incident can cap `overall`. */
+  rubricScore?: number
   /** Hard facts to place side by side. */
   facts: ComparableFact[]
   pros: readonly string[]
@@ -247,7 +249,7 @@ function cardEntity(card: CardProgram): ComparableEntity {
   }
 }
 
-function debitEntity(card: DebitCard): ComparableEntity {
+function debitEntity(card: RankedCard): ComparableEntity {
   const commission =
     card.comisionExteriorPct === null
       ? 'Sin cifra oficial publicada'
@@ -260,7 +262,8 @@ function debitEntity(card: DebitCard): ComparableEntity {
     shortName: shortenEntityName(card.name),
     subtitle: `${DEBIT_KIND_LABELS[card.kind]} · ${card.issuer}`,
     scores: { ...card.scores },
-    overall: debitOverall(card.scores),
+    overall: card.overall,
+    rubricScore: card.rubricScore,
     facts: [
       { label: 'Tipo', value: DEBIT_KIND_LABELS[card.kind] },
       { label: 'Comisión por compra en el exterior', value: commission },
@@ -565,7 +568,7 @@ export const COMPARATIVA_FAMILY_META: readonly ComparativaFamilyMeta[] = Object.
       'Acá lo que se compara es el costo real de gastar en dólares: la comisión sobre la compra, si le cae IVA encima, el cargo fijo por operación y si podés fondear la tarjeta directamente en dólares para saltearte la conversión.',
     pairQuestion: 'con cuál te sale más barato pagar en dólares',
     dimensions: rubricDimensions(DEBIT_RUBRIC),
-    entities: prepareEntities(DEBIT_CARDS.map(debitEntity)),
+    entities: prepareEntities(rankedDebitCards().map(debitEntity)),
     hub: '/tarjetas-de-debito-uruguay',
   },
   {
@@ -762,6 +765,17 @@ export function comparativaTitle(pair: ComparativaPair): string {
 }
 
 /**
+ * The side of the pair that has an active incident, when the other one has none: the verdict says that
+ * first, because its capped score is not a judgement of the product and must not read as one.
+ */
+function incidentSide(pair: ComparativaPair) {
+  const [a, b] = [activeIncident(pair.a.id), activeIncident(pair.b.id)]
+  if (a && !b) return { entity: pair.a, other: pair.b, incident: a }
+  if (b && !a) return { entity: pair.b, other: pair.a, incident: b }
+  return null
+}
+
+/**
  * The verdict paragraph, assembled from the two entities' own scores.
  *
  * Every clause is derived: which one leads overall and by how much, the axes
@@ -773,8 +787,14 @@ export function comparativaSummary(pair: ComparativaPair): string {
 
   const comparison = compareEntities(pair)
   const parts: string[] = []
+  const stopped = incidentSide(pair)
 
-  if (comparison.overallWinner === 'tie' && pair.a.overall !== null) {
+  if (stopped) {
+    parts.push(
+      `Hoy conviene ${stopped.other.shortName}: ${stopped.entity.shortName} tiene un incidente abierto. ${stopped.incident.short}`,
+      `Sin contarlo, la rúbrica da ${Math.round(stopped.other.overall ?? 0)} puntos a ${stopped.other.shortName} y ${Math.round(stopped.entity.rubricScore ?? stopped.entity.overall ?? 0)} a ${stopped.entity.shortName}.`
+    )
+  } else if (comparison.overallWinner === 'tie' && pair.a.overall !== null) {
     parts.push(
       `${pair.a.shortName} y ${pair.b.shortName} quedan prácticamente empatados (${Math.round(
         pair.a.overall
@@ -1110,8 +1130,10 @@ export function comparativaDescription(pair: ComparativaPair): string {
   const comparison = compareEntities(pair)
   const family = getComparativaFamily(pair.family)
 
-  const lead =
-    comparison.overallWinner === 'tie'
+  const stopped = incidentSide(pair)
+  const lead = stopped
+    ? `Hoy conviene ${stopped.other.shortName}: ${stopped.entity.shortName} tiene un incidente abierto`
+    : comparison.overallWinner === 'tie'
       ? `${pair.a.shortName} y ${pair.b.shortName} empatan en el puntaje general`
       : comparison.overallWinner === 'a'
         ? `Gana ${pair.a.shortName} con ${Math.round(pair.a.overall ?? 0)} puntos contra ${Math.round(pair.b.overall ?? 0)}`

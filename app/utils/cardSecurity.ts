@@ -54,6 +54,7 @@
 // es un namespace plano para el auto-import de Nuxt, y un segundo `DeliverySource`
 // exportado desde acá competiría con el de allá (el aviso de "Duplicated imports"
 // que ya arrastran `SourceLink` y `LegalFact`). Acá se importan y no se re-exportan.
+import { incidentCap, scoreWithIncident, sinkIncidents, whileOperating } from './issuerIncidents'
 import type { DeliverySource } from './parcelDelivery'
 
 /** Fecha (YYYY-MM-DD) en que se contrastó cada casilla contra su fuente. */
@@ -744,7 +745,11 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
     id: 'midinero',
     label: 'Midinero',
     kind: 'iede',
-    report: 'Bloqueo desde la app o por el Centro de Atención al Cliente',
+    report: whileOperating(
+      'midinero',
+      'Bloqueo desde la app o por el Centro de Atención al Cliente',
+      'Por el Centro de Atención al Cliente; el bloqueo desde la app hoy no funciona'
+    ),
     reportSource: MIDINERO_FUNC,
     controls: {
       aviso: {
@@ -902,13 +907,29 @@ export function scoreIssuer(issuer: Issuer): IssuerScore {
   }
 }
 
-/** El cuadro ordenado. Empate: el que deja menos casillas sin publicar primero. */
-export function rankIssuers(issuers: readonly Issuer[] = ISSUERS): IssuerScore[] {
-  return issuers
-    .map(scoreIssuer)
+export interface RankedIssuer extends IssuerScore {
+  /** Lo que da la rúbrica sola. Difiere de `score` sólo durante un incidente. */
+  rubricScore: number
+}
+
+/**
+ * El cuadro ordenado. Empate: el que deja menos casillas sin publicar primero. Un emisor con un
+ * incidente activo (`utils/issuerIncidents.ts`) lleva el puntaje topeado y va último: sus controles se
+ * manejan desde una app que no abre.
+ */
+export function rankIssuers(issuers: readonly Issuer[] = ISSUERS): RankedIssuer[] {
+  const rubric = issuers.map(scoreIssuer)
+  const cap = incidentCap(
+    rubric,
+    s => s.id,
+    s => s.score
+  )
+  const scored = rubric
+    .map(s => ({ ...s, rubricScore: s.score, score: scoreWithIncident(s.id, s.score, cap) }))
     .sort(
       (a, b) => b.score - a.score || a.unpublished - b.unpublished || a.label.localeCompare(b.label)
     )
+  return sinkIncidents(scored, s => s.id)
 }
 
 /** Cuántos emisores tienen cada control resuelto, para el texto de arriba. */

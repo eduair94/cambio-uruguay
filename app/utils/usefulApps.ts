@@ -5,6 +5,8 @@
 // utils/ es un espacio de nombres plano (auto-import de Nuxt) y moneyApps.ts ya exporta
 // APP_CATEGORIES, PLATFORM_META, appHaystack…: todo lo de acá lleva el prefijo usefulApp(s).
 
+import { sinkIncidents } from './issuerIncidents'
+
 export type UsefulAppCategoryId =
   | 'tramites'
   | 'salud'
@@ -501,7 +503,8 @@ const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 /**
  * "utiles" respeta el orden del catálogo (curado: lo más útil primero dentro de cada categoría).
  * Las comparaciones son de texto plano sobre nombres normalizados, sin `localeCompare`, para que el
- * servidor y el navegador ordenen igual.
+ * servidor y el navegador ordenen igual. Una app con un incidente activo cierra el orden curado; en
+ * los otros dos el lector pidió un orden, y se respeta.
  */
 export function usefulAppsSort(
   apps: readonly UsefulApp[],
@@ -515,7 +518,7 @@ export function usefulAppsSort(
   if (orden === 'recientes') {
     return list.sort((a, b) => compareText(updatedOf(b) ?? '', updatedOf(a) ?? ''))
   }
-  return list
+  return sinkIncidents(list, app => app.id)
 }
 
 export function usefulAppsGroup(

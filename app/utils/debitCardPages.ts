@@ -25,6 +25,7 @@ import {
   type Signal,
 } from './debitCards'
 import { ENTITY_PAGE_ROUTES, debitCardPagePath, entityIdForSlug } from './entityPageSlugs'
+import { activeIncident } from './issuerIncidents'
 import {
   SIBLING_LIMIT,
   comparisonLinks,
@@ -126,6 +127,8 @@ export interface DebitCardPageModel {
   siblings: EntityLink[]
   tools: EntityLink[]
   sources: EntitySource[]
+  /** What the rubric alone gives; only while an incident caps the published score. */
+  cappedFrom: number | null
 }
 
 /** "cobra 2,5% + US$ 0,50 fijo + IVA por compra en el exterior", from the ficha's own fields. */
@@ -308,7 +311,12 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
   }))
   const tier = rankingTierForScore(self.overall)
   const tierBlurb = RANKING_TIERS.find(entry => entry.id === tier)?.blurb ?? ''
-  const summary = scoreSummary(scores)
+  // An active incident caps the score and rewrites the verdict: the page says both, so the axes
+  // below still add up to something the reader can check.
+  const incident = activeIncident(card.id)
+  const summary = incident
+    ? `Por la rúbrica suma ${self.rubricScore} puntos; mientras dure el incidente queda en ${self.overall} y la tarjeta va última. ${scoreSummary(scores)}`
+    : scoreSummary(scores)
 
   const title = fitTitle([
     `${name}: comisión al comprar en dólares`,
@@ -325,12 +333,13 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
       : 'sin saldo en dólares: toda compra en USD se convierte desde pesos'
   }.`
   const description = fitDescription([
+    ...(incident ? [`${opening} Hoy: ${lowerFirst(incident.short)}`] : []),
     `${opening} Puesto ${self.rank} de ${of} en nuestro ranking de débito y prepagas (${self.overall}/100), revisado el ${reviewedLabel}.`,
     `${opening} Puesto ${self.rank} de ${of} en nuestro ranking (${self.overall}/100), revisado el ${reviewedLabel}.`,
     `${opening} Puesto ${self.rank} de ${of} en nuestro ranking (${self.overall}/100).`,
     opening,
   ])
-  const lead = ensurePeriod(card.verdict)
+  const lead = ensurePeriod(self.verdict)
 
   const dataStatus = card.estimate
     ? `Incluye cifras estimadas, no oficiales (revisión del ${reviewedLabel})`
@@ -377,7 +386,20 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     ? 'Si la pagás con saldo en dólares no hay conversión; desde pesos, se suma el tipo de cambio del emisor.'
     : 'Como no tiene saldo en dólares, además se convierte desde pesos al tipo de cambio del emisor.'
 
+  const incidentFaq: EntityFaq[] = incident
+    ? [
+        {
+          id: 'incidente',
+          question: `¿Qué funciona hoy de ${name}?`,
+          answer: normalizeSpaces(
+            `${incident.summary} Funciona: ${joinSpanishList(incident.works.map(lowerFirst))}. No funciona: ${joinSpanishList(incident.down.map(lowerFirst))}.`
+          ),
+        },
+      ]
+    : []
+
   const faq: EntityFaq[] = [
+    ...incidentFaq,
     {
       id: 'comision-exterior',
       question: `¿Cuánto cobra ${name} por comprar en el exterior?`,
@@ -424,7 +446,7 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     {
       id: 'para-quien',
       question: `¿Para quién conviene ${name}?`,
-      answer: ensurePeriod(card.bestFor),
+      answer: ensurePeriod(self.bestFor),
     }
   )
 
@@ -487,15 +509,16 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     yieldLink: card.yieldOnBalance.productId
       ? `/cuenta-remunerada-uruguay#producto-${card.yieldOnBalance.productId}`
       : null,
-    pros: card.pros,
-    cons: card.cons,
-    bestFor: card.bestFor,
+    pros: self.pros,
+    cons: self.cons,
+    bestFor: self.bestFor,
     discounts,
     faq,
     comparisons: comparisonLinks('tarjetas-de-debito', card.id),
     siblings,
     tools,
     sources,
+    cappedFrom: incident ? self.rubricScore : null,
   }
 }
 

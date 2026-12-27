@@ -286,6 +286,11 @@
             chico (10 de 100): ese rendimiento es <strong>en pesos</strong> y no baja ni un centavo
             el costo de comprar en dólares, que es lo que esta página rankea. Desempata, no manda.
           </p>
+          <p class="text-body-2 mb-3">
+            Si un emisor tiene un <strong>incidente abierto</strong>, como un ciberataque que lo
+            dejó sin app, su tarjeta va última y no pasa de {{ INCIDENT_SCORE_CAP }} puntos aunque
+            sea barata. Cuando el servicio vuelve, recupera el puntaje de la rúbrica.
+          </p>
           <div class="rubric-grid">
             <div v-for="dim in DEBIT_RUBRIC" :key="dim.id" class="rubric-item">
               <div class="rubric-head">
@@ -414,6 +419,12 @@
             </div>
 
             <p class="text-body-2 mt-2 mb-2">{{ r.verdict }}</p>
+            <IssuerIncidentAlert
+              :issuer-id="r.id"
+              :score="r.overall"
+              :rubric-score="r.rubricScore"
+              class="mb-3"
+            />
 
             <div class="fee-line">
               <VIcon size="15" color="primary">mdi-percent-outline</VIcon>
@@ -533,7 +544,7 @@
         Costo estimado de comprar un ítem de <strong>US$ 50</strong> pagando con saldo en pesos,
         convertido a <strong>$&nbsp;{{ fmtNum(tableFxVenta) }}/US$</strong> (venta) frente a un
         mayorista de <strong>$&nbsp;{{ fmtNum(tableFxMid) }}</strong
-        >. Ordenado del más barato al más caro.
+        >. Ordenado del más barato al más caro; un emisor con un incidente abierto va al final.
       </p>
       <DataTableTools :headers="h2hHeaders" noun="tarjetas" :items="h2hRows" class="h2h">
         <template #item.name="{ item: row }">
@@ -543,6 +554,7 @@
           <template v-else>{{ row.name }}</template>
           <span v-if="row.estimate" class="muted">· est.</span>
           <span v-if="row.noOfficial" class="muted">· sin comisión oficial</span>
+          <span v-if="activeIncident(row.id)" class="muted">· con un incidente abierto</span>
         </template>
         <template #item.comisionUsd="{ item: row }">
           <template v-if="row.noOfficial">—</template>
@@ -598,6 +610,7 @@
           Mejores bancos (tier list)
         </RowItem>
         <RowItem
+          v-if="activeIncident('midinero')"
           :to="localePath('/actualidad/midinero-caido-que-funciona')"
           icon="mdi-shield-alert-outline"
         >
@@ -688,6 +701,7 @@ import {
   rankedCards,
   type CardKind,
 } from '~/utils/debitCards'
+import { INCIDENT_SCORE_CAP, activeIncident, sinkIncidents } from '~/utils/issuerIncidents'
 
 const localePath = useLocalePath()
 
@@ -779,8 +793,8 @@ function loadPrexCase() {
 // ── Head-to-head (fixed assumptions) ──
 const tableFxVenta = 41.6
 const tableFxMid = 40.5
-const h2hRows = computed(() =>
-  ranked
+const h2hRows = computed(() => {
+  const rows = ranked
     .map(c => {
       const r = estimateIntlCost({
         purchaseUsd: 50,
@@ -799,7 +813,8 @@ const h2hRows = computed(() =>
       }
     })
     .sort((a, b) => a.totalPesos - b.totalPesos)
-)
+  return sinkIncidents(rows, row => row.id)
+})
 
 const h2hHeaders: DataTableToolsHeader<(typeof h2hRows.value)[number]>[] = [
   {

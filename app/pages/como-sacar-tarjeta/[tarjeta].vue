@@ -32,6 +32,8 @@
             <p class="guide-lead cu-lead mt-0 mb-0">{{ guide.summary }}</p>
           </header>
 
+          <IssuerIncidentAlert :issuer-id="guide.id" class="mb-8" />
+
           <!-- b. Dónde se pide: el formulario en línea primero -->
           <section class="mb-8" aria-labelledby="guia-donde">
             <h2 id="guia-donde" class="cu-section-title mb-2">Dónde se pide</h2>
