@@ -54,7 +54,7 @@
             <ul class="gletir-list mb-0">
               <li v-for="line in card.lines" :key="line.id">
                 <strong class="d-block">{{ line.label }}</strong>
-                {{ glue(line.text) }}
+                {{ glueFigures(line.text) }}
                 <template v-if="line.link">
                   <a
                     v-if="line.link.external"
@@ -112,17 +112,17 @@
               </td>
               <td class="cu-cell-prose" data-label="Qué paga hoy">
                 <span v-for="line in row.pays" :key="line" class="d-block inversiones-note">{{
-                  glue(line)
+                  glueFigures(line)
                 }}</span>
               </td>
               <td class="cu-cell-prose" data-label="IRPF">
-                <span class="inversiones-note">{{ glue(row.irpf) }}</span>
+                <span class="inversiones-note">{{ glueFigures(row.irpf) }}</span>
               </td>
               <td class="cu-cell-prose" data-label="Mínimo">
-                <span class="inversiones-note">{{ glue(row.minimum) }}</span>
+                <span class="inversiones-note">{{ glueFigures(row.minimum) }}</span>
               </td>
               <td class="cu-cell-prose" data-label="¿Cómo se sale?">
-                <span class="inversiones-note">{{ glue(row.exit) }}</span>
+                <span class="inversiones-note">{{ glueFigures(row.exit) }}</span>
               </td>
               <td data-label="Ver">
                 <a
@@ -191,7 +191,7 @@
                   <span class="inversiones-note">{{ i.regulationNote }}</span>
                 </td>
                 <td class="cu-cell-prose" data-label="Comisiones">
-                  <span class="inversiones-note">{{ glue(i.feesNote) }}</span>
+                  <span class="inversiones-note">{{ glueFigures(i.feesNote) }}</span>
                 </td>
                 <td data-label="Sitio">
                   <a :href="i.website" target="_blank" rel="noopener noreferrer" class="cu-link">
@@ -223,7 +223,7 @@
             <p class="text-caption text-grey-lighten-1 mb-1">Regulación:</p>
             <p class="text-body-2 mb-2 inversiones-note">{{ i.regulationNote }}</p>
             <p class="text-caption text-grey-lighten-1 mb-1">Comisiones:</p>
-            <p class="text-body-2 mb-2 inversiones-note">{{ glue(i.feesNote) }}</p>
+            <p class="text-body-2 mb-2 inversiones-note">{{ glueFigures(i.feesNote) }}</p>
             <a
               :href="i.website"
               target="_blank"
@@ -767,7 +767,7 @@ import {
   lowRiskCaption,
   lowRiskRows,
 } from '~/utils/inversionesResumen'
-import { glueAmounts } from '~/utils/ogCardText'
+import { glueFigures } from '~/utils/ogCardText'
 import { LRM_BASELINE, usableSnapshot, type LrmSnapshotDoc } from '~/utils/lrm'
 
 const localePath = useLocalePath()
@@ -813,7 +813,6 @@ const custodyVerifiedAt = new Date(CUSTODY_VERIFIED_AT).toLocaleDateString('es-U
 })
 
 /** «$ 100.000» y «4,25 %» no se cortan entre el signo y la cifra. */
-const glue = (text: string): string => glueAmounts(text).replace(/(\d) %/g, '$1\u00A0%')
 
 function formatUsd(amount: number): string {
   return `US$\u00A0${new Intl.NumberFormat('es-UY').format(amount)}`

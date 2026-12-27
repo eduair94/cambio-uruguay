@@ -13,6 +13,7 @@ const {
   OG_IMAGE_ALT_FLOOR,
   clipAtWord,
   glueAmounts,
+  glueFigures,
   ogCardFooter,
   ogCardSubtitle,
   ogCardTag,
@@ -80,6 +81,14 @@ describe('glueAmounts', () => {
     }
     const glued = glueAmounts('Hilux: US$ 40.900')
     expect(glueAmounts(glued)).toBe(glued)
+  })
+})
+
+describe('glueFigures', () => {
+  it('keeps the amounts and the percentages of a sentence whole', () => {
+    expect(glueFigures('La libreta sale $ 1.862,80 y el eléctrico paga 3 %, 4 % o 5 %')).toBe(
+      `La libreta sale $${NBSP}1.862,80 y el eléctrico paga 3${NBSP}%, 4${NBSP}% o 5${NBSP}%`
+    )
   })
 })
 
