@@ -1,0 +1,59 @@
+{
+  "slug": "wineguide-ai",
+  "status": "published",
+  "name": "WineGuide AI",
+  "url": "https://wineguide.razonauta.app/",
+  "platforms": ["web"],
+  "category": "salidas",
+  "summary": "Guía de bodegas de Uruguay para armar una visita: dónde queda cada una, cómo contactarla y, en las que lo publican, qué degustaciones y recorridas ofrecen.",
+  "tagline": "para elegir qué bodega uruguaya visitar",
+  "howItWorks": [
+    {
+      "title": "Elegís la zona",
+      "text": "La lista se filtra por localidad y por tipo de visita: degustaciones, visitas guiadas o gastronomía."
+    },
+    {
+      "title": "Abrís la ficha de la bodega",
+      "text": "Muestra la dirección, el enlace para consultar y, cuando la bodega las publica, sus experiencias."
+    },
+    {
+      "title": "Mirás de dónde sale el dato",
+      "text": "Cada ficha enlaza sus fuentes y dice qué día se verificaron. Muchas salen del registro de bodegas turísticas del Ministerio de Turismo."
+    },
+    {
+      "title": "Confirmás con la bodega",
+      "text": "El sitio no toma reservas ni muestra lugares libres: el día y la visita se acuerdan con la bodega antes de salir."
+    }
+  ],
+  "features": [
+    "Bodegas de varios departamentos en una sola lista",
+    "Filtros por localidad y por tipo de visita",
+    "Enlace al mapa para llegar a cada bodega",
+    "Preguntas sobre las bodegas de la lista",
+    "Fuentes y fecha de verificación en cada ficha",
+    "Versión en inglés"
+  ],
+  "audience": "Quien quiere pasar un día de bodegas en Uruguay y no sabe por cuál empezar, también si viene de afuera y lee en inglés.",
+  "priceKind": null,
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que es un producto de RazoNauta, que se presenta desde Las Piedras, Canelones, en Uruguay.",
+  "originSource": "https://razonauta.app/acerca",
+  "note": "No es un sitio oficial del INAVI, y él mismo lo aclara. En muchas bodegas todavía no hay fotos ni experiencias cargadas.",
+  "faq": [
+    {
+      "q": "¿Se puede reservar una visita desde WineGuide AI?",
+      "a": "No. La ficha enlaza el sitio de la bodega para consultar, y pide confirmar el día y el lugar antes de salir."
+    },
+    {
+      "q": "¿El asistente es una inteligencia artificial como ChatGPT?",
+      "a": "No. El propio sitio aclara que no es una IA generativa: responde sólo con las bodegas de la lista y no consulta precios ni disponibilidad."
+    }
+  ],
+  "sources": [
+    { "label": "WineGuide AI", "url": "https://wineguide.razonauta.app/", "readAt": "2026-12-27" },
+    { "label": "WineGuide AI: ficha de una bodega con experiencias", "url": "https://wineguide.razonauta.app/bodegas/artesana-winery", "readAt": "2026-12-27" },
+    { "label": "WineGuide AI: ficha tomada del registro oficial", "url": "https://wineguide.razonauta.app/bodegas/bodega-bouza", "readAt": "2026-12-27" },
+    { "label": "RazoNauta: acerca", "url": "https://razonauta.app/acerca", "readAt": "2026-12-27" }
+  ],
+  "verifiedAt": "2026-12-27"
+}
