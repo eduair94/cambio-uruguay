@@ -106,13 +106,21 @@ export function depositoFacts(title: string, description: string, bathrooms: num
 /** A storage room or a parking box in a building of flats: another market, with another price. */
 const STORAGE_ROOM = /^\W*(?:(?:venta|alquiler|vendo|alquilo|se (?:vende|alquila))(?: de)?\W+)?(?:bauleras?|box(?:es)?)\b|\b(?:baulera|box) en (?:venta|alquiler)\b/;
 
-export function depositoKind(title: string): DepositoKind {
+/** A box to keep furniture in, whatever else the title calls it: "Depósito Galpón Box 8 m²". */
+const SELF_STORAGE = /\b(?:box(?:es)?|bauleras?|guarda ?muebles|guardar muebles)\b/;
+const SELF_STORAGE_M2 = 40;
+
+export function depositoKind(title: string, m2: number | null = null): DepositoKind {
   const text = plain(title);
+  if (SELF_STORAGE.test(text) && m2 !== null && m2 <= SELF_STORAGE_M2) return "baulera";
   if (STORAGE_ROOM.test(text) && !/\b(?:galpon|industrial)/.test(text)) return "baulera";
   if (/\bgalpon(?:es)?\b|\btinglado\b/.test(text)) return "galpon";
   if (/\bdeposi?tos?\b|\bbodegas?\b|\blogistic[oa]\b/.test(text)) return "deposito";
   return "industrial";
 }
+
+/** "Alquiler 15 días": the price is not a month's. "Vigilancia los 7 días" says nothing about it. */
+export const rentsByTheWeek = (title: string): boolean => /\balquiler (?:por |de )?(?:15|quince|7|siete) dias\b|\bpor (?:dia|semana|quincena)\b/.test(plain(title));
 
 /** "+ IVA" on the price. The agency's fee also says it, in almost every advert. */
 export function pricePlusVat(title: string, description: string): boolean {
@@ -127,6 +135,9 @@ const HOME_OR_FARM = /(?<!\bcon (?:\d )?)\b(?:apartamentos?|aptos?)\b|\b(?:casas
 /** A plot and nothing on it. "1.200 m² en terreno de 4.339" sells the building. */
 const PLOT = /(?<!\b(?:en|con|sobre|m2 de|mts? de|metros de) )\b(?:terrenos?|lotes?)\b/;
 
+/** What gets filed among the warehouses and is something else, when nothing in the title says warehouse. */
+const NOT_A_WAREHOUSE = /^(?:(?:venta|alquiler|vendo|alquilo) (?:o (?:venta|alquiler) )?(?:de )?)?oficina\b|\bmonoambientes?\b|\bsalon comercial\b|\bcontenedor(?:es)? maritimos?\b|\blocal comercial\b/;
+
 /** Withdrawn, or not a place to keep things: a home or a farm that has a shed, a bare plot, a shop. */
 export function depositoRejected(title: string): boolean {
   const text = plain(title).replace(/[^a-z0-9 ]+/g, " ").trim();
@@ -135,6 +146,6 @@ export function depositoRejected(title: string): boolean {
   const named = PLOT.test(text) ? text.replace(/\b(terrenos?|lotes?)( \w+)? (?:industrial(?:es)?|logistic[oa]s?)\b/g, "$1").replace(/\b(?:parque|polo|zona|uso|centro) (?:industrial|logistic[oa])\b/g, " ") : text;
   const warehouse = named.search(WAREHOUSE), other = named.search(HOME_OR_FARM);
   // "Local depósito y apartamento" is a warehouse; "Local comercial" alone is a shop.
-  if (warehouse === -1) return (PLOT.test(text) && !/\b(?:construid|edif)/.test(text)) || other !== -1 || /\blocal comercial\b/.test(text);
+  if (warehouse === -1) return (PLOT.test(text) && !/\b(?:construid|edif)/.test(text)) || other !== -1 || NOT_A_WAREHOUSE.test(text);
   return other !== -1 && other < warehouse && !/\blocal\b/.test(named.slice(0, other));
 }

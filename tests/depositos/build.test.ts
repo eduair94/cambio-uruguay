@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildDepositos, publicDescription, summaryOf, zonesOf } from "../../classes/depositos/build";
+import { readMlWarehouse } from "../../classes/depositos/sources/mercadolibre";
 import { daysBefore, depositoChanges, depositoRefusal, depositoSeen } from "../../classes/depositos/store";
 import type { DepositoReading } from "../../classes/depositos/types";
 
@@ -97,7 +98,23 @@ describe("dos lugares no son uno", () => {
   });
 });
 
+describe("los boxes para guardar cosas", () => {
+  it("son bauleras aunque el título diga galpón, y no entran en el precio típico", () => {
+    expect(one({ title: "Depósito Galpón Box 8m² Acceso 24hs", builtM2: null, m2: 8, amount: 188 })).toMatchObject({ kind: "baulera", m2: 8, priceUsd: 188 });
+    expect(one({ title: "Alquiler De Boxes Y Depósitos", builtM2: null, m2: 18_000, amount: 188 })).toMatchObject({ kind: "baulera", m2: null, usdM2: null });
+    expect(one({ title: "Depósito Galpón Box 300m2", builtM2: null, m2: 300 }).kind).toBe("galpon");
+  });
+  it("un alquiler de quince días no tiene precio por mes", () => {
+    expect(one({ title: "Alquiler 15 Días Depósito Galpón Box 100m²", builtM2: 100, m2: 100, amount: 470 })).toMatchObject({ price: null, usdM2: null, m2: 100 });
+    expect(one({ title: "Galpón con vigilancia 24 hs los 7 días", amount: 900 }).price).toBe(900);
+  });
+});
+
 describe("el nombre del barrio", () => {
+  it("con las mayúsculas del idioma antes que las de un título", () => {
+    const rows = buildDepositos([reading({ place: "Paso de la Arena", title: "Galpón uno" }), reading({ place: "Paso De La Arena", title: "Nave dos", builtM2: 900, m2: 900 })], 40).rows;
+    expect(rows.map((row) => row.place)).toEqual(["Paso de la Arena", "Paso de la Arena"]);
+  });
   it("con y sin tilde es el mismo, y queda el que la lleva", () => {
     const rows = buildDepositos([reading({ place: "Malvin Norte", title: "Galpón uno" }), reading({ place: "Malvín Norte", title: "Nave dos", builtM2: 900, m2: 900 })], 40).rows;
     expect(rows.map((row) => row.place)).toEqual(["Malvín Norte", "Malvín Norte"]);
@@ -186,5 +203,18 @@ describe("lo que cambia una corrida", () => {
     expect(depositoRefusal(4, many, "2026-12-26")).toBeNull();
     expect(depositoRefusal(0, [], "2026-12-26")).not.toBeNull();
     expect(daysBefore("2026-12-26", 3)).toBe("2026-12-23");
+  });
+});
+
+describe("la tarjeta de Mercado Libre", () => {
+  const place = (text: string) => readMlWarehouse({
+    metadata: { category_id: "MLU455467", id: "MLU1", url_params: `?permalink=${encodeURIComponent("https://inmueble.mercadolibre.com.uy/MLU-1")}` },
+    components: [{ type: "title", title: { text: "Galpón" } }, { type: "price", price: { current_price: { currency: "USD", value: 900 } } }, { type: "location", location: { text } }],
+  } as unknown as Parameters<typeof readMlWarehouse>[0], "2026-12-27T00:00:00.000Z")?.place;
+  it("una calle no es un barrio", () => {
+    expect(place("Damasio Larrañaga 1080, Montevideo")).toBe("");
+    expect(place("Av. Aparicio Saravia, Montevideo")).toBe("");
+    expect(place("Malvín Norte, Montevideo")).toBe("Malvín Norte");
+    expect(place("25 de Mayo, Florida")).toBe("25 de Mayo");
   });
 });

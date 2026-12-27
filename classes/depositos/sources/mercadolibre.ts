@@ -26,6 +26,10 @@ function surfaces(texts: readonly string[]): { builtM2: number | null; m2: numbe
   return { builtM2: read(/(\d[\d.,]*)\s*m(?:2|²)\s*(?:cubiertos|construidos|edificados)/i), m2: read(/(\d[\d.,]*)\s*m(?:2|²)/i) };
 }
 
+/** The card's last-but-one place is sometimes the street: "Av. Aparicio Saravia", "Damasio Larrañaga 1080". A town may be "25 de Mayo". */
+const STREET = /\d|^(?:av|avenida|bv|bulevar|calle|perimetral)\b|\b(?:ruta|camino|construidos)\b/i;
+const neighborhoodOf = (name: string): string => (STREET.test(name) && !/^\d{1,2} de [a-z]+$/i.test(name) ? "" : name);
+
 export function readMlWarehouse(card: Card, observedAt: string): DepositoReading | null {
   const category = ML_WAREHOUSE_CATEGORIES.find((row) => row.id === card.metadata?.category_id);
   const id = String(card.metadata?.id || "");
@@ -47,7 +51,7 @@ export function readMlWarehouse(card: Card, observedAt: string): DepositoReading
     id: `mercadolibre:${id}:${category.op}`, source: "mercadolibre", op: category.op, url: url.href, title, description: "",
     amount: Number.isFinite(amount) && amount > 0 ? amount : null, currency, commonExpenses: null,
     ...surfaces(texts), landM2: null, bathrooms: bathrooms ? Number(bathrooms) : null,
-    department: place.department, place: place.neighborhood, within: "",
+    department: place.department, place: neighborhoodOf(place.neighborhood), within: "",
     images: rentalImages([params.get("picture") || params.get("thumbnail")]),
     // The card does not say who publishes.
     sellerName: "", sellerKey: "", sellerType: "desconocido", ownerDirect: false, publishedAt: null, observedAt,

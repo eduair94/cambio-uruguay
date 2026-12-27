@@ -237,6 +237,10 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Denunciá ruidos molestos las 24 horas al 1950 5000 de la Intendencia de Montevideo, o al 911 si es una fiesta. Límite: 45 dB(A) de día y 39 de noche.',
   '/denunciar-trabajo-en-negro-uruguay':
     'Si no te declaran hay tres puertas: denuncia anónima ante la Inspección General del Trabajo, denuncia al BPS por tu historia laboral y conciliación previa.',
+  '/depositos-y-galpones-en-alquiler-uruguay':
+    'Alquiler de depósitos, galpones y locales industriales en Uruguay: precio por m² según tamaño y zona, con filtros de altura, camiones y trifásica.',
+  '/depositos-y-galpones-en-venta-uruguay':
+    'Venta de depósitos, galpones y locales industriales en Uruguay: precio por m² según tamaño y zona, con filtros de altura, camiones y venta con renta.',
   '/derechos-consumidor-compras-online':
     'El art. 33 de la Ley 17.250 te deja elegir cumplimiento, sustitución o devolución actualizada, y la venta a distancia tiene retracto de 5 días hábiles.',
   '/desalojo-de-alquiler-uruguay':
