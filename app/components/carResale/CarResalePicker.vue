@@ -32,7 +32,7 @@
       />
     </div>
 
-    <p class="text-body-2" aria-live="polite">
+    <p class="text-body-2 mb-0" aria-live="polite">
       <template v-if="!picks.length">
         Ningún modelo medido cumple eso. Probá con otro monto.
       </template>
@@ -111,9 +111,6 @@ const total = computed(() => picks.value.length)
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--cu-space-4);
-}
-.resale-picker > p {
-  margin: 0;
 }
 .resale-picker__controls {
   display: flex;

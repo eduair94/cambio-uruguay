@@ -2,7 +2,7 @@
 <template>
   <div class="resale-families">
     <template v-for="group in groups" :key="group.title">
-      <h3 class="cu-block-title">{{ group.title }}</h3>
+      <h3 class="cu-block-title mb-0">{{ group.title }}</h3>
       <PhotoTiles
         v-slot="{ item }"
         :items="group.tiles"
@@ -19,7 +19,7 @@
         </span>
       </PhotoTiles>
     </template>
-    <p v-if="missing.length" class="text-body-2 text-medium-emphasis">
+    <p v-if="missing.length" class="text-body-2 text-medium-emphasis mb-0">
       Hoy no hay ningún aviso de: <b>{{ missing.join(', ') }}</b
       >.
     </p>
@@ -62,9 +62,6 @@ const missing = computed(() =>
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--cu-space-4);
-}
-.resale-families > :is(h3, p) {
-  margin: 0;
 }
 .resale-families > h3:not(:first-child) {
   margin-top: var(--cu-space-2);
