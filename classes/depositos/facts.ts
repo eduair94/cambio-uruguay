@@ -102,7 +102,7 @@ const WAREHOUSE = /\b(?:galpon(?:es)?|deposi?tos?|industri\w*|naves?|logistic[oa
 /** What the advert sells first, when it names something else: "Casa con galpón", "Chacra en venta con 3 galpones". */
 const HOME_OR_FARM = /\b(?:casas?|apartamentos?|aptos?|chacras?|campos?)\b/;
 /** A plot and nothing on it. "1.200 m² en terreno de 4.339" sells the building. */
-const PLOT = /(?<!\b(?:en|con|sobre|de) )\b(?:terrenos?|lotes?)\b/;
+const PLOT = /(?<!\b(?:en|con|sobre|m2 de|mts? de|metros de) )\b(?:terrenos?|lotes?)\b/;
 
 /** Withdrawn, or not a place to keep things: a home or a farm that has a shed, a bare plot, a shop. */
 export function depositoRejected(title: string): boolean {
@@ -110,6 +110,6 @@ export function depositoRejected(title: string): boolean {
   if (/^(?:vendid|alquilad|reservad|no disponible)/.test(text) || /\b(?:vendid[oa]|alquilad[oa]|reservad[oa])$/.test(text)) return true;
   const warehouse = text.search(WAREHOUSE), other = text.search(HOME_OR_FARM);
   // "Local depósito y apartamento" is a warehouse; "Local comercial" alone is a shop.
-  if (warehouse === -1) return (PLOT.test(text) && !/\b(?:construid|edificad)/.test(text)) || other !== -1 || /\blocal comercial\b/.test(text);
+  if (warehouse === -1) return (PLOT.test(text) && !/\b(?:construid|edif)/.test(text)) || other !== -1 || /\blocal comercial\b/.test(text);
   return other !== -1 && other < warehouse && !/\blocal\b/.test(text.slice(0, other));
 }
