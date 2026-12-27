@@ -233,6 +233,13 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
     expect(resultsSrc).toContain('No es un benchmark')
   })
 
+  it('los órdenes y filtros de servidor muestran el gasto de luz y dicen que es una estimación', () => {
+    expect(cardSrc).toContain('showServer && serverLine')
+    expect(resultsSrc).toContain(':show-server="showServer"')
+    expect(resultsSrc).toContain('es una estimación nuestra, no una medición')
+    expect(filtersSrc).toContain("servidor: draft.servidor ? '1' : ''")
+  })
+
   it('el desglose sólo escribe un total si el job lo publicó entero', () => {
     expect(breakdownSrc).toContain('valuation.newTotalUsd != null')
     expect(breakdownSrc).toContain('valuation.usedTotalUsd != null')

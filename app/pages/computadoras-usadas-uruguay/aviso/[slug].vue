@@ -256,6 +256,26 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
         class="pc-page__section"
       />
 
+      <!-- ── Prendida todo el día ─────────────────────────────────────────── -->
+      <section v-if="powerRows.length" class="pc-page__section" data-testid="pc-server-section">
+        <h2 class="cu-block-title mb-1">¿Cuánta luz gasta prendida las 24 horas?</h2>
+        <p class="text-body-2 text-medium-emphasis mb-4">
+          Es una estimación nuestra por el tipo de equipo, el procesador, la placa y los discos, no
+          una medición. Va sin monitor y con la tarifa residencial de
+          <NuxtLink :to="localePath('/factura-de-ute-uruguay')">UTE</NuxtLink>.
+        </p>
+        <FactTable
+          caption="Consumo y gasto de luz estimados"
+          :headers="powerHeaders"
+          :items="powerRows"
+        />
+        <p v-if="serverText" class="text-body-1 mt-4 mb-1" data-testid="pc-server-score">
+          Como servidor en casa: <strong>{{ serverText }}</strong>
+          <span class="text-medium-emphasis"> ({{ serverBreakdown }})</span>
+        </p>
+        <p v-if="serverAdvice" class="text-body-2 text-medium-emphasis mb-0">{{ serverAdvice }}</p>
+      </section>
+
       <!-- ── Lo que sale cada pieza ───────────────────────────────────────── -->
       <section
         v-if="computer.kind === 'desktop' && computer.valuation?.parts?.length"
@@ -387,6 +407,12 @@ import {
   computerVerdictTone,
   type ComputerAvisoResponse,
 } from '~/utils/computadoras'
+import {
+  computerPowerRows,
+  computerServerAdvice,
+  computerServerBreakdown,
+  computerServerText,
+} from '~/utils/computerServer'
 import { computerComparablesSource } from '~/utils/computerComparables'
 import { closedLinkWorks } from '~/utils/closedScope'
 import { facebookGallery } from '~/utils/facebookItem'
@@ -528,6 +554,19 @@ const comparablesIsReference = computed(() =>
       !!ratioText.value
     : false
 )
+
+const powerHeaders = [
+  { key: 'state', title: 'Estado' },
+  { key: 'watts', title: 'Consumo', align: 'end' as const },
+  { key: 'daily', title: 'Por día', align: 'end' as const },
+  { key: 'monthly', title: 'Por mes', align: 'end' as const },
+]
+const powerRows = computed(() => (computer.value ? computerPowerRows(computer.value) : []))
+const serverText = computed(() => (computer.value ? computerServerText(computer.value) : null))
+const serverBreakdown = computed(() =>
+  computer.value ? computerServerBreakdown(computer.value) : null
+)
+const serverAdvice = computed(() => (computer.value ? computerServerAdvice(computer.value) : null))
 
 /**
  * La tabla de lo que dice el aviso. Cada dato del procesador y de la placa dice de dónde salió

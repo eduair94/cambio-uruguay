@@ -14,7 +14,7 @@
 // corrió, la página tiene que seguir sirviendo: el visitante escribe los kilómetros a mano y la
 // comparación se hace igual con los precios horneados. Lo que NO se hace nunca es inventar el precio
 // de un vehículo: `vehiclePriceUyu` queda vacío y el modelo publica esos modos como "sin datos".
-import { UTE_IVA_RATE, UTE_TARIFFS } from '../../utils/householdBills'
+import { uteExtraKwhPrice } from '../../utils/householdBills'
 import type { TransportMode, TransportPrices, TransportTiming } from '../../utils/transportModel'
 
 /** Los cuatro modos que el job rutea, en el orden en que su índice viaja aplanado en `routes`. */
@@ -81,10 +81,7 @@ export interface TransportComparadorResponse {
  * kWh al mes paga a ese precio cada kWh que le agregue el monopatín.
  */
 function baselineKwhUyu(): number {
-  const simple = UTE_TARIFFS.find(tariff => tariff.id === 'simple')
-  const bracket = simple?.brackets?.find(step => step.upTo === 600)
-  if (!bracket) return 0
-  return Math.round(bracket.pricePerKwh * (1 + UTE_IVA_RATE) * 100) / 100
+  return Math.round(uteExtraKwhPrice() * 100) / 100
 }
 
 /**

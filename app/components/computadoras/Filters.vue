@@ -109,6 +109,36 @@
       hide-details
     />
     <VCheckbox v-model="draft.ssd" label="Sólo con disco SSD" density="compact" hide-details />
+    <VCheckbox
+      v-model="draft.servidor"
+      label="Sirve de servidor en casa"
+      density="compact"
+      hide-details
+      data-testid="filtro-servidor"
+    >
+      <template #append>
+        <DirectoryFieldHelp
+          label="Sirve de servidor en casa"
+          text="Dice el modelo del procesador, rinde al menos como un i5 de 4.ª generación de escritorio, tiene 8 GB de memoria o más y no declara una falla que la frene"
+        />
+      </template>
+    </VCheckbox>
+    <VSelect
+      v-model="draft.luzMax"
+      :items="powerCostItems"
+      label="Gasto de luz prendida 24 horas"
+      density="comfortable"
+      variant="outlined"
+      hide-details
+      data-testid="filtro-luz"
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Gasto de luz prendida 24 horas"
+          text="Lo estimamos por el tipo de equipo, el procesador, la placa y los discos, con la tarifa residencial de UTE"
+        />
+      </template>
+    </VSelect>
     <DirectoryRangeFields
       v-model:min="draft.precioMinUsd"
       v-model:max="draft.precioMaxUsd"
@@ -261,6 +291,7 @@ import {
   COMPUTER_MACHINE_KINDS,
   COMPUTER_MULTI_KEYS,
   COMPUTER_PART_KINDS,
+  COMPUTER_POWER_COST_STEPS,
   COMPUTER_RAM_STEPS,
   COMPUTER_RAM_TYPES,
   COMPUTER_SCREEN_SIZES,
@@ -306,6 +337,8 @@ const toDraft = (query: ComputerQuery) => ({
   dedicada: query.dedicada,
   ramMin: text(query.ramMin),
   ssd: query.ssd,
+  servidor: query.servidor,
+  luzMax: text(query.luzMax),
   precioMinUsd: text(query.precioMinUsd),
   precioMaxUsd: text(query.precioMaxUsd),
   oportunidad: query.oportunidad,
@@ -434,6 +467,13 @@ const ramItems = computed(() => [
     }
   }),
 ])
+const powerCostItems = [
+  { title: 'Cualquiera', value: '' },
+  ...COMPUTER_POWER_COST_STEPS.map(amount => ({
+    title: `Hasta $ ${amount} por día`,
+    value: String(amount),
+  })),
+]
 const tierItems = [
   { title: 'Cualquiera', value: '' },
   ...Object.entries(COMPUTER_TIER_LABEL).map(([value, title]) => ({ title, value })),
@@ -497,6 +537,7 @@ function apply() {
       grupo: props.query.grupo,
       dedicada: draft.dedicada ? '1' : '',
       ssd: draft.ssd ? '1' : '',
+      servidor: draft.servidor ? '1' : '',
       sinFallas: draft.sinFallas ? '1' : '',
       debajo: draft.debajo ? '1' : '',
       oportunidad: draft.oportunidad ? '1' : '',

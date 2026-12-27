@@ -230,6 +230,12 @@ describe('components/computadoras/Filters: selección múltiple', () => {
     expect(await panelOf.apply()).toMatchObject({ marca: 'intel,amd', familia: '', procesador: '' })
   })
 
+  it('servidor y gasto de luz se eligen, se aplican y se conservan', async () => {
+    const panelOf = mountFilters(q({ servidor: '1' }))
+    await panelOf.set('Gasto de luz prendida 24 horas', '10')
+    expect(await panelOf.apply()).toMatchObject({ servidor: true, luzMax: 10 })
+  })
+
   it('el orden elegido afuera del panel no se pierde al aplicar', async () => {
     const panelOf = mountFilters(q({ orden: 'rendimiento' }))
     await panelOf.set('Placa de video', ['rtx-4060'])

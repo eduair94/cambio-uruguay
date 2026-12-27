@@ -352,6 +352,40 @@ export interface Performance {
   approx: boolean;
 }
 
+/**
+ * Los watts estimados en el enchufe (classes/computadoras/server.ts). Sin pesos: el sitio los calcula
+ * con la tarifa vigente de UTE. Espejo: `ComputerPublicPower`.
+ */
+export interface Power {
+  /** Prendida sin hacer nada, con la pantalla apagada. */
+  idleW: number;
+  /** El promedio de 24 horas haciendo de servidor en casa. */
+  averageW: number;
+  /** Con el procesador a pleno. */
+  loadW: number;
+  /** Con el procesador y la placa de video a pleno; null sin placa dedicada o si no se conoce su consumo. */
+  fullW: number | null;
+  /** El aviso dice sólo la familia del procesador («i5»). */
+  approx: boolean;
+}
+
+/** Qué tan buena es como servidor en casa. Espejo: `ComputerPublicServerFit`. */
+export interface ServerFit {
+  /** 0–100: procesador, memoria, consumo y disco. */
+  score: number;
+  cpu: number;
+  ram: number | null;
+  /** 100 = casi no gasta. */
+  power: number;
+  storage: number | null;
+  /** 1–100: rendimiento del procesador por watt. */
+  efficiency: number;
+  /** Capacidad por lo que cuesta comprarla y tenerla prendida tres años; sólo ordena. Null si no llega al mínimo. */
+  value: number | null;
+  /** Llega al mínimo (procesador exacto, 8 GB) y no declara una falla que la frene. */
+  fit: boolean;
+}
+
 /** La fila pública: espejo de `ComputerPublicListing` (`app/utils/computadorasPublic.ts`). */
 export interface ComputerCatalogRow {
   slug: string;
@@ -399,6 +433,8 @@ export interface ComputerCatalogRow {
   modelYear: number | null;
   opportunity: Opportunity | null;
   performance: Performance | null;
+  power: Power | null;
+  server: ServerFit | null;
   /** Los campos que se leyeron de una foto del aviso; null si todo salió del texto. */
   photoRead: PhotoRead | null;
   firstSeen: string;

@@ -350,6 +350,16 @@ export const UTE_TARIFFS: readonly UteTariff[] = Object.freeze([
 export const uteTariff = (id: UteTariffId): UteTariff =>
   UTE_TARIFFS.find(t => t.id === id) as UteTariff
 
+/**
+ * El kWh que se AGREGA a la factura de una casa, con IVA: el escalón 101-600 de la Residencial Simple.
+ * Lo que gasta un aparato más se paga a ese precio, no al promedio de la factura: el cargo fijo ya está.
+ */
+export function uteExtraKwhPrice(): number {
+  const bracket = uteTariff('simple').brackets?.find(step => step.upTo === 600)
+  if (!bracket) throw new Error('UTE_TARIFFS: falta el escalón 101-600 kWh de la Tarifa Simple')
+  return bracket.pricePerKwh * (1 + UTE_IVA_RATE)
+}
+
 /** Las franjas, en palabras, tal como las define UTE. */
 export const UTE_BANDS = Object.freeze({
   punta:

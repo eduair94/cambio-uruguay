@@ -70,6 +70,13 @@
       >
         Rendimiento estimado: <strong>{{ performance }}</strong>
       </p>
+      <!-- Igual: sólo cuando se busca un servidor o se mira el gasto de luz. -->
+      <p v-if="showServer && serverLine" class="pc-card__performance" data-testid="pc-server">
+        <template v-if="server"
+          >Servidor: <strong>{{ server }}</strong></template
+        >
+        <span v-if="powerText" class="pc-card__power">{{ powerText }}</span>
+      </p>
       <div v-if="valuationLines.length" class="pc-card__valuation" data-testid="pc-valuation">
         <p
           v-for="line in valuationLines"
@@ -104,6 +111,7 @@ import {
   computerValuationLines,
   computerVerdictLabel,
 } from '~/utils/computadoras'
+import { computerPowerText, computerServerText } from '~/utils/computerServer'
 import type { ComputerPublicListing } from '~/utils/computadorasPublic'
 
 const props = withDefaults(
@@ -115,8 +123,10 @@ const props = withDefaults(
     eager?: boolean
     /** Muestra el índice de rendimiento (la lista ordenada «de mejor a peor»). */
     showPerformance?: boolean
+    /** Muestra el índice de servidor y el gasto de luz (esos órdenes y esos filtros). */
+    showServer?: boolean
   }>(),
-  { quickView: false, showPerformance: false }
+  { quickView: false, showPerformance: false, showServer: false }
 )
 const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
@@ -145,6 +155,9 @@ const deal = computed(() => computerOpportunityLine(props.computer.opportunity ?
 
 const valuationLines = computed(() => computerValuationLines(props.computer))
 const performance = computed(() => computerPerformanceText(props.computer))
+const server = computed(() => computerServerText(props.computer))
+const powerText = computed(() => computerPowerText(props.computer))
+const serverLine = computed(() => server.value || powerText.value)
 </script>
 
 <style scoped>
@@ -206,6 +219,9 @@ const performance = computed(() => computerPerformanceText(props.computer))
   margin: 2px 0 0;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
+}
+.pc-card__power {
+  display: block;
 }
 .pc-card__valuation {
   margin-top: 4px;

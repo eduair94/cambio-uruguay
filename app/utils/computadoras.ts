@@ -25,6 +25,7 @@
 
 import type { ClosedFacets } from './closedScope'
 import { facebookPhotoUrl, type FacebookItemView } from './facebookItem'
+import { computerWattsForDailyCost } from './computerServer'
 import { dateLocale } from './format'
 import type {
   ComputerPublicBasis,
@@ -342,6 +343,10 @@ export const COMPUTER_SORTS = Object.freeze([
   'precio_asc',
   'precio_desc',
   'rendimiento',
+  'servidor',
+  'servidor_costo',
+  'luz',
+  'eficiencia',
   'relacion',
   'completos',
   'ram',
@@ -368,6 +373,14 @@ export const COMPUTER_SORT_ITEMS: ReadonlyArray<{
   { title: 'Menor precio', value: 'precio_asc', short: 'Menor precio' },
   { title: 'Mayor precio', value: 'precio_desc', short: 'Mayor precio' },
   { title: 'Mejor rendimiento', value: 'rendimiento', short: 'Mejor rendimiento' },
+  { title: 'Mejor para servidor', value: 'servidor', short: 'Para servidor' },
+  {
+    title: 'Servidor que más rinde por su costo',
+    value: 'servidor_costo',
+    short: 'Servidor/costo',
+  },
+  { title: 'Menor gasto de luz', value: 'luz', short: 'Menos luz' },
+  { title: 'Más eficiente (rinde más por watt)', value: 'eficiencia', short: 'Más eficiente' },
   { title: 'Mejor relación', value: 'relacion', short: 'Mejor relación' },
   { title: 'Más datos leídos', value: 'completos', short: 'Más completos' },
   { title: 'Más memoria RAM', value: 'ram', short: 'Más RAM' },
@@ -403,6 +416,8 @@ export const COMPUTER_TIER_LABEL = Object.freeze({
   exploratoria: 'Comparación exploratoria',
 } as const)
 export type ComputerTier = keyof typeof COMPUTER_TIER_LABEL
+/** Lo que puede costar de luz por día, prendida las 24 horas, en pesos (utils/computerServer.ts). */
+export const COMPUTER_POWER_COST_STEPS = Object.freeze([3, 5, 10, 15, 20] as const)
 /** Publicados en los últimos N días. */
 export const COMPUTER_SINCE_STEPS = Object.freeze([1, 3, 7, 30] as const)
 /**
@@ -416,6 +431,7 @@ export const COMPUTER_TRACKED_VALUES: Readonly<Record<string, readonly string[]>
   ramMin: COMPUTER_RAM_ACCEPTED.map(String),
   fuente: Object.keys(COMPUTER_SOURCE_LABEL),
   dias: COMPUTER_SINCE_STEPS.map(String),
+  luzMax: COMPUTER_POWER_COST_STEPS.map(String),
   cpuAnio: COMPUTER_CPU_YEAR_STEPS.map(String),
   ramTipo: COMPUTER_RAM_TYPES,
   discoMin: COMPUTER_DISK_STEPS.map(String),
@@ -515,6 +531,10 @@ export interface ComputerQuery {
   oportunidad: boolean
   /** Sólo oportunidades con esa evidencia. */
   evidencia: '' | ComputerTier
+  /** Llega al mínimo para hacer de servidor en casa (`server.fit`). */
+  servidor: boolean
+  /** Lo máximo que puede gastar de luz por día prendida 24 horas, en pesos. */
+  luzMax: number | null
   orden: ComputerSort
   pagina: number
 }
@@ -673,6 +693,8 @@ export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQu
     monitor: computerFlag(raw.monitor),
     oportunidad: computerFlag(raw.oportunidad),
     evidencia: computerOneOf(raw.evidencia, Object.keys(COMPUTER_TIER_LABEL) as ComputerTier[]),
+    servidor: computerFlag(raw.servidor),
+    luzMax: computerStep(raw.luzMax, COMPUTER_POWER_COST_STEPS),
     orden: (COMPUTER_SORTS as readonly string[]).includes(orden) ? orden : COMPUTER_DEFAULT_SORT,
     pagina: directoryPage(raw.pagina),
   }
@@ -713,6 +735,8 @@ export function computerQueryParams(query: ComputerQuery): Record<string, string
   if (query.monitor) params.monitor = '1'
   if (query.oportunidad) params.oportunidad = '1'
   if (query.evidencia) params.evidencia = query.evidencia
+  if (query.servidor) params.servidor = '1'
+  if (query.luzMax != null) params.luzMax = String(query.luzMax)
   if (query.orden !== COMPUTER_DEFAULT_SORT) params.orden = query.orden
   if (query.pagina > 1) params.pagina = String(query.pagina)
   return params
@@ -738,7 +762,8 @@ export function computerQueryWithout(
       name === 'dias' ||
       name === 'cpuAnio' ||
       name === 'discoMin' ||
-      name === 'vramMin'
+      name === 'vramMin' ||
+      name === 'luzMax'
     )
       next[name] = null
     else if (
@@ -748,7 +773,8 @@ export function computerQueryWithout(
       name === 'debajo' ||
       name === 'conDatos' ||
       name === 'monitor' ||
-      name === 'oportunidad'
+      name === 'oportunidad' ||
+      name === 'servidor'
     )
       next[name] = false
     else if (name === 'orden') next.orden = COMPUTER_DEFAULT_SORT
@@ -896,6 +922,11 @@ export function computerFilterChips(
         COMPUTER_SCREEN_SIZES[item as ComputerScreenSize].label.toLowerCase()
       )}`,
     })
+  if (query.servidor) chips.push({ keys: ['servidor'], label: 'Sirve de servidor en casa' })
+  if (query.luzMax != null) {
+    const amount = query.luzMax
+    chips.push({ keys: ['luzMax'], label: `Hasta $ ${amount} de luz por día` })
+  }
   if (query.precioMinUsd != null && query.precioMaxUsd != null) {
     chips.push({
       keys: ['precioMinUsd', 'precioMaxUsd'],
@@ -1063,6 +1094,13 @@ export function computerMatch(
   if (query.monitor) match['includes.monitor'] = true
   if (query.oportunidad || query.evidencia) match.opportunity = { $ne: null }
   if (query.evidencia) match['opportunity.tier'] = query.evidencia
+  if (query.servidor) match['server.fit'] = true
+  // `$lte` ya excluye null: sin procesador identificado no hay consumo estimado.
+  if (query.luzMax != null)
+    match['power.averageW'] = { $lte: computerWattsForDailyCost(query.luzMax) }
+  // «Menor gasto» es ascendente y abriría con los null; «por su costo» sólo tiene valor si llega al mínimo.
+  else if (query.orden === 'luz') match['power.averageW'] = { $ne: null }
+  if (query.orden === 'servidor_costo') match['server.value'] = { $ne: null }
   // «Mayor ahorro» y «procesador más nuevo» sólo listan lo que tiene el dato, por la misma razón que
   // «mejor relación»: el null abriría la lista (y en el descendente, la cerraría entera).
   if (query.orden === 'ahorro') match['opportunity.savingsPct'] = { $ne: null }
@@ -1091,6 +1129,15 @@ export function computerSortSpec(sort: ComputerSort): Record<string, 1 | -1> {
       // Descendente: el aviso sin índice (sin procesador ni placa identificados) queda al final, y
       // entre dos del mismo índice va primero el más barato.
       return { 'performance.score': -1, priceUsd: 1, slug: 1 }
+    case 'servidor':
+      return { 'server.score': -1, priceUsd: 1, slug: 1 }
+    case 'servidor_costo':
+      return { 'server.value': -1, priceUsd: 1, slug: 1 }
+    case 'luz':
+      // Con el mismo consumo, primero la que más rinde.
+      return { 'power.averageW': 1, 'server.efficiency': -1, priceUsd: 1, slug: 1 }
+    case 'eficiencia':
+      return { 'server.efficiency': -1, priceUsd: 1, slug: 1 }
     case 'relacion':
       return { 'valuation.ratio': 1, priceUsd: 1, slug: 1 }
     case 'completos':
