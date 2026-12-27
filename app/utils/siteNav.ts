@@ -1923,6 +1923,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/oportunidades-compra-para-alquilar-uruguay',
+        labelKey: 'nav.rentDeals',
+        icon: 'mdi-key-chain-variant',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'comprar para alquilar uruguay',
+          'invertir en propiedades para alquilar',
+          'rentabilidad alquiler uruguay',
+          'apartamentos para inversion montevideo',
+          'comprar apartamento para renta',
+          'roi alquiler',
+          'cuanto rinde alquilar un apartamento',
+        ],
+      },
+      {
         to: '/oportunidades-inmobiliarias-uruguay',
         localized: true,
         labelKey: 'nav.propertyOpportunities',

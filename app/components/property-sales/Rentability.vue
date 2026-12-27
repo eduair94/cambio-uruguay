@@ -20,6 +20,22 @@
     >
       {{ t(estimate.pricePosition) }}
     </VAlert>
+    <div v-if="deal" class="sale-yield__deal" data-test="sale-yield-deal">
+      <h3>{{ t('rentalDealTitle') }}</h3>
+      <p>{{ deal.line }}. {{ deal.basis }} {{ deal.price }}</p>
+      <template v-if="deal.warnings.length">
+        <h4>{{ t('rentalDealBefore') }}</h4>
+        <BulletList>
+          <li v-for="{ id, text, note } in deal.warnings" :key="id">
+            <strong>{{ text }}.</strong> {{ note }}
+          </li>
+        </BulletList>
+      </template>
+      <NuxtLink :to="localePath(RENT_DEALS_PATH)" class="sale-yield__zones">
+        {{ t('rentalDealAll') }}
+        <VIcon icon="mdi-arrow-right" size="18" aria-hidden="true" />
+      </NuxtLink>
+    </div>
     <VBtnToggle
       v-if="estimate.annual && estimate.season"
       v-model="mode"
@@ -61,16 +77,28 @@
         </div>
       </div>
       <p class="sale-yield__soft">
-        {{
-          t('typicalRange', {
-            low: usd(estimate.annual.q25Usd),
-            high: usd(estimate.annual.q75Usd),
-            n: estimate.annual.n,
-            scope: t(`scope${estimate.annual.scope}`),
-          })
-        }}
-        <template v-if="estimate.annual.sizeAdjusted">{{ t('sizeAdjusted') }}</template>
+        {{ rangeText }}
+        <template v-if="estimate.annual.errorPct !== null">{{
+          t('expectedError', { pct: pct(estimate.annual.errorPct) })
+        }}</template>
+        <template v-if="estimate.annual.declaredRentUsd !== null">{{
+          t('declaredRent', { amount: usd(estimate.annual.declaredRentUsd) })
+        }}</template>
       </p>
+      <template v-if="comparableRows.length">
+        <h3>{{ t('comparablesTitle') }}</h3>
+        <p class="sale-yield__soft">{{ t('comparablesNote') }}</p>
+        <ul class="sale-yield__comparables" data-test="sale-yield-comparables">
+          <li v-for="row in comparableRows" :key="row.key">
+            <NuxtLink :to="localePath(rentalPropertyPath(row.key))">{{ row.title }}</NuxtLink>
+            <span class="sale-yield__soft">{{ row.facts }}</span>
+            <span class="sale-yield__asks">
+              <strong>{{ row.asks }}</strong>
+              <span class="sale-yield__soft">{{ row.adjusted }}</span>
+            </span>
+          </li>
+        </ul>
+      </template>
       <VAlert
         v-if="estimate.annual.summerMarket"
         type="info"
@@ -325,8 +353,9 @@
 
 <script setup lang="ts">
 import type { PropertySaleListing } from '~/utils/propertySales'
-import { PROPERTY_SALES_PATH, propertySaleMoney } from '~/utils/propertySales'
-import { rentalTight } from '~/utils/rentalPresentation'
+import { PROPERTY_SALES_PATH, propertySaleMoney, RENT_DEALS_PATH } from '~/utils/propertySales'
+import { rentalDealTexts } from '~/utils/rentalDealText'
+import { rentalPropertyPath, rentalTight } from '~/utils/rentalPresentation'
 import { dateLocale } from '~/utils/format'
 import {
   annualReturn,
@@ -336,11 +365,19 @@ import {
   RENTABILITY_SOURCES,
   seasonReturn,
   type AnnualAssumptions,
+  type RentComparable,
   type SeasonAssumptions,
 } from '~/utils/propertyRentability'
 import { propertyRentabilityMessages } from '~/utils/propertyRentabilityMessages'
 
-const props = defineProps<{ property: PropertySaleListing }>()
+const props = withDefaults(
+  defineProps<{
+    property: PropertySaleListing
+    /** The rental adverts behind the estimate that are still published. */
+    comparables?: readonly RentComparable[]
+  }>(),
+  { comparables: () => [] }
+)
 const { t, locale } = useI18n({ useScope: 'local', messages: propertyRentabilityMessages })
 const localePath = useLocalePath()
 
@@ -464,6 +501,39 @@ const pct = (value: number) => `${decimal(value)}\u00A0%`
 const usd = (value: number) => rentalTight(propertySaleMoney(value, 'USD', locale.value))
 const uyu = (value: number) =>
   rentalTight(propertySaleMoney(value * (estimate.value?.usdUyu || 0), 'UYU', locale.value))
+const deal = computed(() =>
+  rentalDealTexts(
+    estimate.value,
+    props.property,
+    (key, values) => t(key, values ?? {}),
+    locale.value
+  )
+)
+const rangeText = computed(() => {
+  const annual = estimate.value?.annual
+  if (!annual) return ''
+  const sample = { n: annual.n, scope: t(`scope${annual.scope}`) }
+  return annual.lowUsd === null || annual.highUsd === null
+    ? t('sampleOnly', sample)
+    : t('likelyRange', { ...sample, low: usd(annual.lowUsd), high: usd(annual.highUsd) })
+})
+const comparableRows = computed(() =>
+  props.comparables.map(item => ({
+    key: item.key,
+    title: item.title || item.place,
+    facts: [
+      item.place,
+      item.bedrooms === null
+        ? ''
+        : t('comparableBedrooms', { n: item.bedrooms }, Math.min(item.bedrooms, 2)),
+      item.areaM2 ? `${decimal(item.areaM2, 0)} m²` : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    asks: rentalTight(propertySaleMoney(item.price.amount, item.price.currency, locale.value)),
+    adjusted: t('comparableAdjusted', { amount: usd(item.adjustedUsd) }),
+  }))
+)
 const paybackText = (years: number | null) =>
   years === null ? t('never') : t('years', { n: decimal(years, 0) })
 </script>
@@ -511,6 +581,41 @@ const paybackText = (years: number | null) =>
 .sale-yield__sources {
   font-size: 0.875rem;
   color: rgba(var(--v-theme-on-surface), 0.72);
+}
+.sale-yield__deal {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(var(--v-theme-success), 0.08);
+}
+.sale-yield__deal h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.sale-yield__comparables {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sale-yield__comparables li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  padding-block: 8px;
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+}
+.sale-yield__comparables a {
+  overflow-wrap: anywhere;
+}
+.sale-yield__asks {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-items: end;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
 }
 .sale-yield__fields {
   display: grid;

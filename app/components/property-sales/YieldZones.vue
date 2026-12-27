@@ -25,6 +25,12 @@
             season: number(snapshot.coverage.withSeason),
           })
         }}
+        <template v-if="snapshot.accuracy">{{
+          t('accuracyLine', {
+            n: number(snapshot.accuracy.n),
+            pct: pct(snapshot.accuracy.medianErrorPct),
+          })
+        }}</template>
       </p>
       <VBtnToggle
         v-model="mode"

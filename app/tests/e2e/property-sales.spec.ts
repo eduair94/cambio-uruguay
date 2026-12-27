@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
-import { rentFigures, type PropertySaleRentability } from '../../utils/propertyRentability'
+import {
+  rentFigures,
+  type PropertySaleRentability,
+  type PublicYieldSnapshot,
+  type RentalDeal,
+  type RentComparable,
+} from '../../utils/propertyRentability'
 import {
   normalizePropertySalesQuery,
   propertySaleRentSort,
@@ -41,13 +47,35 @@ const image = 'https://images.infocasas.com.uy/test-sale-photo.jpg'
 // starts with a different advert than the order by dollars.
 const MONTHLY_RENT_USD = [700, 950, 620, 880, 760, 1010, null, null]
 const JANUARY_RENT_USD = [4500, 4700, null, null, null, null, 5200, null]
+// Two are an opportunity to rent out: one by the lowest rent of its range, one by its tenant's.
+const DEALS: Record<number, RentalDeal> = {
+  1: {
+    score: 4.6,
+    rentUsd: 870,
+    basis: 'lowest',
+    zonePct: 3.9,
+    zoneN: 41,
+    zoneScope: 'barrio',
+    priceGapPct: 27,
+    warnings: ['price_far_below', 'expenses_unknown', 'summer_market'],
+  },
+  3: {
+    score: 4.2,
+    rentUsd: 850,
+    basis: 'declared',
+    zonePct: 3.9,
+    zoneN: 41,
+    zoneScope: 'departamento',
+    priceGapPct: 1,
+    warnings: ['tenant_inside'],
+  },
+}
 function rentability(index: number, priceUsd: number): PropertySaleRentability | null {
   const rentUsd = MONTHLY_RENT_USD[index] ?? null
   const januaryUsd = JANUARY_RENT_USD[index] ?? null
   if (rentUsd === null && januaryUsd === null) return null
   const pct = (usd: number) => Math.round((usd / priceUsd) * 1000) / 10
   return {
-    version: 1,
     priceUsd,
     usdUyu: 40,
     annual:
@@ -55,13 +83,15 @@ function rentability(index: number, priceUsd: number): PropertySaleRentability |
         ? null
         : {
             rentUsd,
-            q25Usd: rentUsd - 80,
-            q75Usd: rentUsd + 90,
+            lowUsd: rentUsd - 80,
+            highUsd: rentUsd + 90,
             n: 14,
             scope: 'barrio',
-            sizeAdjusted: false,
+            errorPct: 9.4,
+            declaredRentUsd: index === 3 ? 850 : null,
             summerMarket: false,
             grossPct: pct(rentUsd * 12),
+            netPct: pct(rentUsd * 8),
           },
     season:
       januaryUsd === null
@@ -78,6 +108,7 @@ function rentability(index: number, priceUsd: number): PropertySaleRentability |
             reveillonUsd: null,
           },
     pricePosition: index === 1 ? 'below' : index === 2 ? 'premium' : null,
+    deal: DEALS[index] ?? null,
   }
 }
 const properties: PropertySaleListing[] = Array.from({ length: 8 }, (_, index) => ({
@@ -121,6 +152,10 @@ const properties: PropertySaleListing[] = Array.from({ length: 8 }, (_, index) =
  */
 function withRent(query: PropertySalesQuery): PropertySaleListing[] {
   const basis = query.rent
+  if (query.rentDeal)
+    return properties
+      .filter(property => property.rentability?.deal)
+      .sort((a, b) => b.rentability!.deal!.score - a.rentability!.deal!.score)
   if (!basis) return properties
   const order = propertySaleRentSort(query.sort)
   return properties
@@ -166,6 +201,42 @@ function result(url: URL): PropertySalesResponse {
     meta: null,
   }
 }
+const COMPARABLES: RentComparable[] = [
+  {
+    key: 'apartamento-en-cordon-de-prueba',
+    title: 'Apartamento de dos dormitorios en alquiler en Cordón',
+    place: 'Cordón · Montevideo',
+    bedrooms: 2,
+    areaM2: 58,
+    price: { amount: 36000, currency: 'UYU' },
+    adjustedUsd: 930,
+  },
+]
+const YIELDS: PublicYieldSnapshot = {
+  generatedAt: '2026-12-27T10:00:00.000Z',
+  seasonalReadAt: null,
+  annualZones: [],
+  seasonZones: [],
+  validation: [],
+  coverage: { withAnnual: 6, withSeason: 3, deals: 2 },
+  accuracy: {
+    n: 3851,
+    medianErrorPct: 12.1,
+    within20Pct: 69,
+    rangeHoldsPct: 81.3,
+    rows: [
+      {
+        place: 'Montevideo',
+        propertyType: 'apartamento',
+        n: 1500,
+        medianErrorPct: 11,
+        within20Pct: 73.2,
+      },
+      { place: 'resto', propertyType: 'casa', n: 210, medianErrorPct: 21, within20Pct: 47.6 },
+    ],
+    rented: { n: 565, medianErrorPct: 14.2, biasPct: 9.2 },
+  },
+}
 async function setup(page: Page, theme = 'dark') {
   const domain = new URL(test.info().project.use.baseURL || 'http://localhost:3311').hostname
   await page.context().addCookies([
@@ -191,11 +262,13 @@ async function setup(page: Page, theme = 'dark') {
         contentType: 'application/json',
         body: JSON.stringify(
           property
-            ? { property, usdUyu: 40, indexable: false, similar: [] }
+            ? { property, usdUyu: 40, indexable: false, similar: [], rentComparables: COMPARABLES }
             : { message: 'Not found' }
         ),
       })
     }
+    if (url.pathname.endsWith('/rentabilidad'))
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify(YIELDS) })
     // The list beside the full-screen map asks for the cards of the pins on screen, by id.
     if (url.pathname.endsWith('/tarjetas')) {
       const asked = (url.searchParams.get('keys') || '').split(',')
@@ -1018,4 +1091,115 @@ for (const [width, theme] of SHOTS
     await expect(page).not.toHaveURL(/rent=|sort=/)
     await expect(roi).toHaveCount(0)
     await expect(option('Sin calcular')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+for (const [width, theme] of SHOTS
+  ? ([
+      [360, 'light'],
+      [360, 'dark'],
+      [1440, 'light'],
+      [1440, 'dark'],
+    ] as const)
+  : ([
+      [360, 'dark'],
+      [1440, 'light'],
+    ] as const))
+  test(`oportunidades para alquilar a ${width}px (${theme}): filtro, orden, ficha y página`, async ({
+    page,
+  }) => {
+    const phone = width < 960
+    await page.setViewportSize({ width, height: phone ? 780 : 1000 })
+    await setup(page, theme)
+    const cards = page.locator('[data-sale-key]')
+    const boxes = page.locator('[data-test="sale-rental-deal"]')
+    const chips = page.locator('.sales-directory__chips')
+    const sort = page
+      .locator('.v-select')
+      .filter({ has: page.getByLabel('Ordenar', { exact: true }) })
+    const fits = () =>
+      page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    const shot = async (name: string, fullPage = false) => {
+      if (!SHOTS) return
+      await page.waitForTimeout(400)
+      await page.screenshot({
+        path: `test-results/sale-deals/${name}-${width}-${theme}.png`,
+        animations: 'disabled',
+        fullPage,
+      })
+    }
+
+    // En la lista de siempre, una sola línea en las que lo son.
+    await expect(page.getByTestId('property-card-rental-deal')).toHaveCount(2)
+    await expect(boxes).toHaveCount(0)
+
+    // Desde el orden: quedan sólo ellas, la mejor primero, con la cuenta a la vista.
+    await sort.locator('.v-field__input').click()
+    await page.getByRole('option', { name: 'Mejor para alquilar', exact: true }).click()
+    await expect(page).toHaveURL(/rentDeal=1/)
+    await expect(cards).toHaveCount(2)
+    await expect(boxes).toHaveCount(2)
+    await expect(cards.first()).toContainText('Apartamento de prueba 2')
+    for (const text of [
+      '4,6 %',
+      'neto al año',
+      'US$ 870',
+      'el rango va de US$ 870 a US$ 1.040',
+      'Lo usual en Cordón es 3,9 % neto',
+      'Pide 27 % menos que las parecidas en venta',
+    ])
+      await expect(boxes.first()).toContainText(text)
+    await expect(cards.first()).toContainText('Precio muy por debajo de las parecidas')
+    await expect(boxes.last()).toContainText('lo que paga hoy el inquilino')
+    await expect(chips).toContainText('Oportunidades para alquilar')
+    expect(await fits()).toBeTruthy()
+    await shot('directory', true)
+
+    // Sacarlo desde donde se filtra: «Filtros» en el teléfono, el selector en escritorio.
+    if (phone) {
+      await page.getByTestId('sale-filter-trigger').click()
+      const box = page.getByTestId('sale-filter-rental-deals').getByRole('checkbox')
+      await expect(box).toBeChecked()
+      await shot('filters')
+      await box.uncheck()
+      await page.getByTestId('sale-filter-apply').click()
+    } else {
+      const box = page.getByTestId('sale-rental-deals').getByRole('checkbox')
+      await expect(box).toBeChecked()
+      await box.uncheck()
+    }
+    await expect(page).not.toHaveURL(/rentDeal|sort=/)
+    await expect(cards).toHaveCount(8)
+
+    // La ficha: por qué, qué mirar antes, el rango y los alquileres con los que se comparó.
+    await cards.nth(1).locator('h3 a').click()
+    await expect(page.locator('.quick-view')).toContainText('Alquilada deja 4,6 % neto al año')
+    await page.getByTestId('quick-view-detail').click()
+    const deal = page.locator('[data-test="sale-yield-deal"]')
+    await expect(deal).toContainText('Por qué es una oportunidad para alquilar')
+    await expect(deal).toContainText('Averiguá el motivo antes de señar')
+    await expect(page.locator('[data-test="sale-yield-annual"]')).toContainText(
+      'Entre US$ 870 y US$ 1.040 por mes'
+    )
+    const comparable = page.locator('[data-test="sale-yield-comparables"] li')
+    await expect(comparable).toHaveCount(1)
+    await expect(comparable).toContainText('como esta: US$ 930')
+    await expect(comparable.getByRole('link')).toHaveAttribute('href', /^\/alquileres\//)
+    expect(await fits()).toBeTruthy()
+    if (SHOTS) await deal.scrollIntoViewIfNeeded()
+    await shot('ficha')
+    if (SHOTS) await comparable.scrollIntoViewIfNeeded()
+    await shot('ficha-comparables')
+
+    // La página: la misma lista y, debajo, la regla con el error medido.
+    await deal.getByRole('link', { name: 'Ver todas las oportunidades' }).click()
+    await expect(page).toHaveURL(/\/oportunidades-compra-para-alquilar-uruguay$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Oportunidades de compra para alquilar'
+    )
+    await expect(boxes).toHaveCount(2)
+    await expect(page.locator('#cuanto-le-erramos')).toContainText('12,1 %')
+    await expect(page.locator('#cuanto-le-erramos')).toContainText('Resto del país')
+    expect(await fits()).toBeTruthy()
+    await shot('page')
+    await shot('page-full', true)
   })

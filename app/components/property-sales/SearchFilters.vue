@@ -30,6 +30,15 @@
         <!-- Con «Aplicar», como los demás campos de este panel. -->
         <ClosedScopeFilters :live="false" />
         <PropertyAgencyFilter v-model="draft.agency" />
+        <VCheckbox
+          v-if="!closed && mobile"
+          v-model="draft.rentDeal"
+          :label="t('rentalDeals')"
+          :messages="t('rentalDealsHint')"
+          density="compact"
+          color="primary"
+          data-testid="sale-filter-rental-deals"
+        />
         <VTextField
           v-model="draft.q"
           :label="t('keywords')"
@@ -259,6 +268,7 @@ import {
   normalizePropertySalesQuery,
   PROPERTY_SALES_AMENITIES,
   propertySaleNumber,
+  propertySalesWithRentDeal,
   type PropertySalesQuery,
   type PropertySalesResponse,
 } from '~/utils/propertySales'
@@ -380,7 +390,11 @@ function submit(event?: Event) {
     }
   }
   if (invalid.value) return
-  const normalized = normalizePropertySalesQuery(draft.value as unknown as Record<string, unknown>)
+  const { rentDeal, ...rest } = draft.value
+  const normalized = propertySalesWithRentDeal(
+    normalizePropertySalesQuery({ ...rest, rentDeal: props.query.rentDeal }),
+    rentDeal
+  )
   emit('search', { ...normalized, page: 1 })
 }
 watch(

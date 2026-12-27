@@ -96,6 +96,7 @@ export function propertySalesStages(
   if (query.rent)
     match[RENT_FIELDS[query.rent].pct] =
       query.minYield !== null ? { $gte: query.minYield } : { $type: 'number' }
+  if (query.rentDeal) match['rentability.deal.score'] = { $type: 'number' }
   if (query.amenity) match.amenities = { $regex: amenityExpressions[query.amenity], $options: 'i' }
   if (query.recent !== 'all')
     match.lastSeen = {
@@ -142,11 +143,11 @@ export function propertySalesStages(
   ]
 }
 /**
- * What a page of closed adverts does not offer: the rent lens (the estimate is of today's market) and
- * «read in the last N days».
+ * What a page of closed adverts does not offer: the rent lens and its opportunities (the estimate is
+ * of today's market) and «read in the last N days».
  */
 export function propertySalesClosedRaw(raw: Record<string, unknown>): Record<string, unknown> {
-  const { rent: _rent, minYield: _minYield, recent: _recent, sort, ...rest } = raw
+  const { rent: _rent, minYield: _minYield, rentDeal: _deal, recent: _recent, sort, ...rest } = raw
   const kept = ['recent', 'price_asc', 'price_desc', 'area_desc'].includes(String(sort))
   return { ...rest, ...(kept && { sort }) }
 }
@@ -190,6 +191,7 @@ export function propertySalesDealStages(
 export function propertySalesSort(query: PropertySalesQuery): Record<string, 1 | -1> {
   if (query.sort === 'price_asc') return { _displayPrice: 1, key: 1 }
   if (query.sort === 'price_desc') return { _displayPrice: -1, key: 1 }
+  if (query.sort === 'rent_deal') return { 'rentability.deal.score': -1, key: 1 }
   if (query.sort === 'area_desc') return { _area: -1, key: 1 }
   const ranked = propertySaleRentSort(query.sort)
   if (ranked) {

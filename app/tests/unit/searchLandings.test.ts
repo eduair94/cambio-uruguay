@@ -37,7 +37,11 @@ import {
 } from '../../utils/searchLandings/housing'
 import { LAND_LANDINGS } from '../../utils/searchLandings/land'
 import { RENTAL_LANDINGS } from '../../utils/searchLandings/rentals'
-import { APARTMENT_LANDINGS, HOUSE_LANDINGS } from '../../utils/searchLandings/sales'
+import {
+  APARTMENT_LANDINGS,
+  HOUSE_LANDINGS,
+  RENT_DEALS_LANDING,
+} from '../../utils/searchLandings/sales'
 import { isSpanishOnlyRoute } from '../../utils/localizedRoutes'
 
 const APP = join(__dirname, '..', '..')
@@ -49,7 +53,7 @@ const FAMILIES: ReadonlyArray<
 > = [
   [
     'ventas',
-    [...HOUSE_LANDINGS, ...APARTMENT_LANDINGS],
+    [...HOUSE_LANDINGS, ...APARTMENT_LANDINGS, RENT_DEALS_LANDING],
     filters => propertySalesQueryToParams(normalizePropertySalesQuery(filters)),
   ],
   ['alquileres', RENTAL_LANDINGS, filters => rentalQueryToParams(normalizeRentalQuery(filters))],
@@ -110,19 +114,21 @@ describe('the registry of search pages', () => {
     }
   })
 
-  it('has a page file behind every address, in Spanish only except the laptops hub', () => {
+  it('has a page file behind every address, in Spanish only except the two that are in the menu', () => {
     const file = (path: string) => {
       const [, first, second] = path.split('/')
+      if (path === RENT_DEALS_LANDING.path) return `pages/${first}.vue`
       if (!second) return `pages/${first}/index.vue`
       if (second.startsWith('en-')) return `pages/${first}/en-[departamento].vue`
       return `pages/${first}/${first!.endsWith('-en-venta') ? '[zona]' : '[busqueda]'}.vue`
     }
+    const inMenu = [LAPTOPS_LANDING.path, RENT_DEALS_LANDING.path]
     for (const { path } of SEARCH_LANDINGS) {
       expect(existsSync(join(APP, file(path))), path).toBe(true)
       const spanishOnly = readFileSync(join(APP, file(path)), 'utf8').includes(
         "defineI18nRoute({ locales: ['es'] })"
       )
-      expect(spanishOnly, path).toBe(path !== LAPTOPS_LANDING.path)
+      expect(spanishOnly, path).toBe(!inMenu.includes(path))
       expect(isSpanishOnlyRoute(path), path).toBe(spanishOnly)
     }
   })

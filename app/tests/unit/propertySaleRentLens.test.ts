@@ -158,18 +158,19 @@ describe('la lente en Mongo', () => {
 })
 
 const estimate: PropertySaleRentability = {
-  version: 1,
   priceUsd: 265_000,
   usdUyu: 42.45,
   annual: {
     rentUsd: 1150,
-    q25Usd: 900,
-    q75Usd: 1400,
+    lowUsd: 900,
+    highUsd: 1400,
     n: 13,
     scope: 'barrio',
-    sizeAdjusted: true,
+    errorPct: 10,
+    declaredRentUsd: null,
     summerMarket: false,
     grossPct: 5.21,
+    netPct: 3.4,
   },
   season: {
     januaryUsd: 16_000,
@@ -183,6 +184,7 @@ const estimate: PropertySaleRentability = {
     reveillonUsd: null,
   },
   pricePosition: null,
+  deal: null,
 }
 
 describe('las cifras de la tarjeta', () => {

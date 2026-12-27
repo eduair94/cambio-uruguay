@@ -54,6 +54,8 @@ export const propertySaleSummaryProjection = {
 export const propertySaleDetailProjection = {
   ...propertySaleSummaryProjection,
   ...publicAdvertiserProjection('', true),
+  // Read to look them up (rentComparables.ts); `publicRentability` leaves them out of the answer.
+  'rentability.annual.comparables': 1,
   description: 1,
   images: 1,
   amenities: 1,

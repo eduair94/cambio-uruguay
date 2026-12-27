@@ -140,8 +140,11 @@
           v-if="!closed"
           :rent="query.rent"
           :min-yield="query.minYield"
+          :rent-deal="query.rentDeal"
+          :phone="smAndDown"
           @update:rent="setRent"
           @update:min-yield="setMinYield"
+          @update:rent-deal="setRentDeal"
         />
         <div class="sales-directory__result-head" :class="{ 'is-ranked': query.rent }">
           <h2
@@ -260,6 +263,7 @@
                   :compareable="savedOnly"
                   :compared="compared.includes(item.key)"
                   :rent="query.rent"
+                  :deal-shown="query.rentDeal"
                   photo-first
                   quick-view
                   @compare="toggleCompare"
@@ -352,6 +356,8 @@
         </section>
       </div>
     </div>
+    <!-- Lo que explica una página de búsqueda debajo de su lista. -->
+    <slot />
     <!-- Fuera del workspace: al lado de los filtros la columna mide ~400 px y la tabla no entra. -->
     <PropertySalesYieldZones v-if="!landing && !closed" />
     <SearchLandingsHousingPrices v-if="landing" :landing="landing" />
@@ -397,6 +403,7 @@ import {
   propertySalesQueryToParams,
   propertySalesFiltered,
   propertySalesWithRent,
+  propertySalesWithRentDeal,
   propertySaleMoney,
   propertySaleNumber,
   propertySalePath,
@@ -406,7 +413,11 @@ import {
 import { propertyMacroZone } from '~/utils/propertyMacroZones'
 import type { PropertySalesSearch } from '~/composables/usePropertySalesDirectory'
 import { landingLocation, type SearchLanding } from '~/utils/searchLandings/core'
-import { APARTMENT_LANDINGS, HOUSE_LANDINGS } from '~/utils/searchLandings/sales'
+import {
+  APARTMENT_LANDINGS,
+  HOUSE_LANDINGS,
+  RENT_DEALS_LANDING,
+} from '~/utils/searchLandings/sales'
 import { propertyCardPlace } from '~/utils/propertyCard'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
@@ -539,6 +550,7 @@ const sortItems = computed(() => {
   if (closed) return own
   return [
     item('opportunity', 'dealSort'),
+    item('rent_deal', 'rentalDealSort'),
     ...own,
     ...(rent
       ? [
@@ -583,13 +595,14 @@ const filterLabels: Record<string, string> = {
   source: 'source',
   rent: 'rentLens',
   minYield: 'minYield',
+  rentDeal: 'rentalDeals',
 }
 /** Los filtros que son un sí: el nombre alcanza, sin valor al lado. */
-const FLAG_FILTERS = ['agency', 'owner', 'parking', 'furnished', 'photos']
+const FLAG_FILTERS = ['agency', 'owner', 'parking', 'furnished', 'photos', 'rentDeal']
 /** Los que son una cifra: se escribe como en el resto de la página («400.000», no «400000»). */
 const NUMBER_FILTERS = ['minPrice', 'maxPrice', 'minArea', 'maxArea']
 /** Los que hablan del aviso publicado hoy: en lo que ya no se ofrece no filtran nada. */
-const TODAY_FILTERS = ['rent', 'minYield', 'recent']
+const TODAY_FILTERS = ['rent', 'minYield', 'rentDeal', 'recent']
 /** Los que se explican solos: va el valor («Maldonado», no «Departamento: Maldonado»). */
 const PLACE_FILTERS = ['department', 'locality', 'neighborhood']
 function chipLabel(key: string, value: string): string {
@@ -658,8 +671,8 @@ function navigate(next: PropertySalesQuery, confirmed = false) {
   trackFilterChanges(track, 'ventas', propertySalesQueryToParams(query.value), params, {
     values: PROPERTY_SALES_TRACKED_VALUES,
   })
-  // Un orden que cambió porque cambió el alquiler lo eligió la página, no la persona.
-  if (normalized.rent === query.value.rent)
+  // Un orden que cambió con el alquiler o con las oportunidades lo eligió la página, no la persona.
+  if (normalized.rent === query.value.rent && normalized.rentDeal === query.value.rentDeal)
     trackSortChange(
       track,
       'ventas',
@@ -713,6 +726,7 @@ function clearFilters() {
 function removeFilter(key: string) {
   // Apagar la rentabilidad se lleva su orden y su piso: solos la volverían a encender.
   if (key === 'rent') return setRent('')
+  if (key === 'rentDeal') return setRentDeal(false)
   if (closed?.chips.value.some(chip => chip.key === key)) return closed.apply({ [key]: '' })
   const next = {
     ...query.value,
@@ -740,6 +754,9 @@ function setRent(rent: PropertySalesQuery['rent']) {
 }
 function setMinYield(minYield: number | null) {
   return navigate({ ...query.value, minYield, page: 1 })
+}
+function setRentDeal(value: boolean) {
+  return navigate(propertySalesWithRentDeal(query.value, value))
 }
 function toggleSaved() {
   savedOnly.value = !savedOnly.value
@@ -844,11 +861,12 @@ watch(mapFullscreen, value => {
 })
 onBeforeUnmount(() => facetController?.abort())
 /** The other pages of the family: on one of them, first the ones of the same kind of home. */
-const landingLinks = computed(() =>
-  props.landing?.filters.type === 'apartamento'
+const landingLinks = computed(() => [
+  RENT_DEALS_LANDING,
+  ...(props.landing?.filters.type === 'apartamento'
     ? [...APARTMENT_LANDINGS, ...HOUSE_LANDINGS]
-    : [...HOUSE_LANDINGS, ...APARTMENT_LANDINGS]
-)
+    : [...HOUSE_LANDINGS, ...APARTMENT_LANDINGS]),
+])
 if (closed) {
   // El título, la canónica, las migas y los datos estructurados son de components/closed/Page.vue.
 } else if (props.landing) {

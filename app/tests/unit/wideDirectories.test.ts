@@ -21,6 +21,9 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/alquileres-uruguay/index.vue': ['components/rentals/Directory.vue'],
   // Los mismos directorios con un filtro puesto (25/12/2026, docs/app/PAGINAS_DE_BUSQUEDA.md).
   'pages/alquileres-uruguay/[busqueda].vue': ['components/rentals/Directory.vue'],
+  'pages/oportunidades-compra-para-alquilar-uruguay.vue': [
+    'components/property-sales/Directory.vue',
+  ],
   'pages/casas-en-venta/index.vue': ['components/property-sales/Directory.vue'],
   'pages/casas-en-venta/[zona].vue': ['components/property-sales/Directory.vue'],
   'pages/apartamentos-en-venta/index.vue': ['components/property-sales/Directory.vue'],

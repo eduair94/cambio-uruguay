@@ -248,6 +248,7 @@ const pageFamilies = [
   'alquileres',
   'venta-viviendas-uruguay',
   'oportunidades-inmobiliarias-uruguay',
+  'oportunidades-compra-para-alquilar-uruguay',
   'terrenos-en-venta-uruguay',
   'oportunidades-terrenos-uruguay',
   'terrenos-en-venta',
