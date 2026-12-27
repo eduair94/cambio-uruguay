@@ -596,7 +596,6 @@ const { canonicalUrl } = usePageSeo(() => {
       { label: 'Terrenos', path: LAND_PATH },
     ],
     type: 'website',
-    card: { title: name, subtitle: price.value.main || undefined, tag: 'TERRENOS' },
     // An advert leaves within weeks: the page helps to decide, it does not belong in the index.
     robots: 'noindex, follow',
     graph: advert
@@ -610,6 +609,10 @@ const { canonicalUrl } = usePageSeo(() => {
       : [],
   }
 })
+
+// One card for every advert, as in cars and motorbikes: drawing one per advert and per language kept the
+// four workers at full CPU while a crawler asked for them (2026-12-27). og-terrenos.png is 1200×630.
+defineOgImage({ url: '/img/og-terrenos.png', width: 1200, height: 630 })
 </script>
 
 <style scoped>
