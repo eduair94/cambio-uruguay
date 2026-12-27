@@ -2062,7 +2062,8 @@
     "rateHistory": "Loan rate history",
     "schoolBonus": "School bonus",
     "professionalStamp": "Professional tax stamp: price",
-    "carResale": "Cars that hold resale value"
+    "carResale": "Cars that hold resale value",
+    "usdPurchase": "Paying in dollars by card"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay sitemap",

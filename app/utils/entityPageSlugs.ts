@@ -109,7 +109,7 @@ export const ENTITY_PAGE_ROUTES: Readonly<Record<EntityPageFamily, EntityPageRou
     },
     'tarjetas-de-debito': {
       index: '/tarjetas-de-debito-uruguay',
-      label: 'Tarjetas de débito para comprar en dólares',
+      label: 'Tarjetas de débito en Uruguay',
       slugs: DEBIT_CARD_PAGE_SLUGS,
     },
   })

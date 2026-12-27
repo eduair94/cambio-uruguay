@@ -149,6 +149,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Placas de video, procesadores, RAM, discos y fuentes a la venta en Uruguay, nuevos y usados, con el precio de cada aviso contra la mediana.',
   '/comprar-auto-con-deuda-uruguay':
     'La deuda no pasa a ser tuya, pero bloquea la transferencia: comprás un auto que no podés poner a tu nombre. Calculadora del costo real con mora y recargo.',
+  '/comprar-en-dolares-con-tarjeta-uruguay':
+    'Un ítem de US$ 49,99 te sale 6–7 % más: 2,5 % + US$ 0,50 + IVA de comisión, más el margen al pasar pesos a dólares. Calculadora con Prex, OCA y bancos.',
   '/comprar-o-alquilar-uruguay':
     'Comparar la cuota contra el alquiler deja afuera tres costos: contribución y gastos comunes, el costo de oportunidad del anticipo y la escrituración.',
   '/computadoras-usadas-uruguay':
@@ -606,7 +608,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/tarjetas-de-credito-uruguay':
     'Anualidad, puntos y tasa de 23 tarjetas de crédito, reverificadas el 22/9/2026: Santander UI 895–1.560, PassCard $133,75/mes, OCA 1 Metro cada $120.',
   '/tarjetas-de-debito-uruguay':
-    'Un ítem de US$ 49,99 te sale 6–7 % más: 2,5 % + US$ 0,50 + IVA de comisión, más el spread al pasar pesos a dólares. Prex, OCA, Mercado Pago y débito.',
+    '9 tarjetas de débito y prepagas ordenadas de mejor a peor: qué cobran afuera, si tienen saldo en dólares y qué opina la gente de cada una.',
   '/tarjetas-de-socio-uruguay':
     '21 tarjetas de socio relevadas y 8 sin costo: Club El País, shoppings, Ta-Ta Plus, ANCAPuntos, cines y teatros. Qué cuesta cada una y qué descuenta.',
   '/tarjetas-sin-recibo-de-sueldo-uruguay':

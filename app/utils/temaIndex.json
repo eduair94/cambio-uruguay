@@ -1975,6 +1975,10 @@
         {
           "to": "/clonacion-de-tarjetas-uruguay",
           "label": "Cómo clonan una tarjeta"
+        },
+        {
+          "to": "/comprar-en-dolares-con-tarjeta-uruguay",
+          "label": "Comprar en dólares con tarjeta"
         }
       ],
       "guides": [

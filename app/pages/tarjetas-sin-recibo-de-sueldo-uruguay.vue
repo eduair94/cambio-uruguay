@@ -351,7 +351,7 @@
         El mismo tier list del
         <NuxtLink :to="localePath('/tarjetas-de-debito-uruguay')"
           >ranking de tarjetas de débito</NuxtLink
-        >, que las ordena por lo que cuesta comprar en dólares. Debajo, qué te piden por cada una de
+        >, que las ordena por costos, servicios y reputación. Debajo, qué te piden por cada una de
         las {{ topDebit.length }} primeras si no cobrás sueldo.
       </p>
       <RankingTierBoard :items="tierItems" aria-label="Tier list de tarjetas de débito" />
