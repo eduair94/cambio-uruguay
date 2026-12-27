@@ -46,3 +46,6 @@ incidente activo que se cargue, no sólo para MiDinero.
 - **Vuelta del servicio**: `watch` durante 90 días, con `summary`, `short`, `verdict`, `bestFor`,
   `works` y `down` reescritos; después `closed`.
 - La nota de `/actualidad` que sigue el caso se corrige aparte, por API (`ACTUALIDAD.md`).
+- **Lo único que no vuelve solo**: los resúmenes de `/paginas` (`app/utils/pageBlurbs.generated.ts`) se
+  copian del sitio publicado. Volver a correr `app/scripts/page-blurbs.ts` después del deploy que abre
+  el incidente y después del que lo cierra.
