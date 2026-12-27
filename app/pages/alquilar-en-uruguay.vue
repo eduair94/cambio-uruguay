@@ -667,7 +667,7 @@
           <VExpansionPanel v-for="faq in group.entries" :key="faq.q">
             <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
             <VExpansionPanelText>
-              <p class="mb-0">{{ faq.a }}</p>
+              <ProseText class="mb-0" :text="faq.a" />
               <a
                 v-if="faq.sourceUrl"
                 :href="faq.sourceUrl"

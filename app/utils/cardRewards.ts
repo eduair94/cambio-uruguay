@@ -1723,13 +1723,24 @@ export const CARD_REWARDS_FAQ: readonly CardRewardsFaqItem[] = Object.freeze([
     id: 'anualidad-itau',
     question: '¿Cuánto cuestan las tarjetas de Itaú y qué tarifario rige?',
     answer:
-      'El tarifario publicado es la versión de setiembre 2026: Visa y Mastercard Internacional UI 864, Oro UI 961, Visa Platinum UI 1.058, Visa Infinite y Mastercard Black UI 1.454 (≈ $U 5.743, $U 6.388, $U 7.032 y $U 9.664 con la UI del 22/9/2026), IVA incluido, en 3 cuotas; primer año sin costo; primera adicional bonificada al 100% y las siguientes al 50%. Salas VIP: Platinum 10 ingresos a USD 10 (USD 38 desde el 11°); Infinite y Black 4 gratis más 10 a USD 10 (USD 38 desde el 15°).',
+      'Cuestan de UI 864 a UI 1.454, IVA incluido, en 3 cuotas; primer año sin costo. Rige el tarifario publicado, versión de setiembre 2026 (≈ en pesos con la UI del 22/9/2026):\n' +
+      '- Visa y Mastercard Internacional: UI 864 (≈ $U 5.743).\n' +
+      '- Oro: UI 961 (≈ $U 6.388).\n' +
+      '- Visa Platinum: UI 1.058 (≈ $U 7.032).\n' +
+      '- Visa Infinite y Mastercard Black: UI 1.454 (≈ $U 9.664).\n' +
+      'Primera adicional bonificada al 100% y las siguientes al 50%.\n' +
+      'Salas VIP: Platinum, 10 ingresos a USD 10 (USD 38 desde el 11°); Infinite y Black, 4 gratis más 10 a USD 10 (USD 38 desde el 15°).',
   },
   {
     id: 'iva-tarjeta-credito',
     question: '¿Pagar con tarjeta de crédito descuenta IVA en Uruguay?',
     answer:
-      'No en compras generales: la rebaja de 2 puntos de la Ley 19.210 es sólo para débito y dinero electrónico (guía DGI del 08/04/2026). Con crédito, débito o dinero electrónico rige la rebaja de gastronomía (restaurantes, bares, hoteles sin hospedaje): 9 puntos hasta el 30/4/2027 (7,38% sobre el total en comercios de IVA Mínimo), por el Decreto 235/026 y la guía DGI del 02/10/2026, consultada el 23/10/2026. El beneficio es para consumo final, con un medio de pago de una persona física, residente o no.',
+      'No en compras generales: la rebaja de 2 puntos de la Ley 19.210 es sólo para débito y dinero electrónico (guía DGI del 08/04/2026). Con crédito sí rige la rebaja de gastronomía.\n' +
+      'La rebaja de gastronomía (restaurantes, bares, hoteles sin hospedaje) funciona así:\n' +
+      '- Medios de pago: crédito, débito o dinero electrónico.\n' +
+      '- Cuánto y hasta cuándo: 9 puntos hasta el 30/4/2027 (7,38% sobre el total en comercios de IVA Mínimo).\n' +
+      '- Para quién: el beneficio es para consumo final, con un medio de pago de una persona física, residente o no.\n' +
+      '- Fuentes: Decreto 235/026 y guía DGI del 02/10/2026, consultada el 23/10/2026.',
   },
   {
     id: 'scotia-puntos-2026',
@@ -1759,7 +1770,12 @@ export const CARD_REWARDS_FAQ: readonly CardRewardsFaqItem[] = Object.freeze([
     id: 'tarjeta-sin-costo-anual',
     question: '¿Qué tarjeta de crédito no tiene costo anual en Uruguay?',
     answer:
-      'ANDA (Tarjeta ANDA y ANDA VISA) no cobra costo anual ni adicionales, aunque exige ser socio (ficha oficial del 22/9/2026). El resto bonifica el primer año y después cobra, según el tarifario de cada uno leído ese día: BROU exonera el 50% o el 100% por consumo promedio mensual (tarifario vigente desde el 1/2/2025), BBVA cobra la mitad acreditando sueldo (Manual de tarifas del 3/9/2026), Santander cobra el 50% en la Internacional SOY desde la renovación (Manual de Tarifas del 22/09/2026), e Itaú incluye la tarjeta en sus paquetes de cuentas: Light UI 91, Full UI 190 y Personal Bank UI 280 por mes (tarifario versión setiembre 2026).',
+      'ANDA (Tarjeta ANDA y ANDA VISA) no cobra costo anual ni adicionales, aunque exige ser socio (ficha oficial del 22/9/2026).\n' +
+      'El resto bonifica el primer año y después cobra, según el tarifario de cada uno leído ese día:\n' +
+      '- BROU: exonera el 50% o el 100% por consumo promedio mensual (tarifario vigente desde el 1/2/2025).\n' +
+      '- BBVA: cobra la mitad acreditando sueldo (Manual de tarifas del 3/9/2026).\n' +
+      '- Santander: cobra el 50% en la Internacional SOY desde la renovación (Manual de Tarifas del 22/09/2026).\n' +
+      '- Itaú: incluye la tarjeta en sus paquetes de cuentas: Light UI 91, Full UI 190 y Personal Bank UI 280 por mes (tarifario versión setiembre 2026).',
   },
 ])
 

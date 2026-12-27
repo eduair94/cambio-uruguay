@@ -278,7 +278,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
         <VExpansionPanel v-for="faq in c.faq" :key="faq.q" :value="faq.q">
           <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p>{{ faq.a }}</p>
+            <ProseText :text="faq.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>

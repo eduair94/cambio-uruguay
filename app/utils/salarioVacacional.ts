@@ -457,31 +457,52 @@ export const SALARIO_VACACIONAL_FAQ: readonly SalarioVacacionalFaq[] = [
     question: '¿Cuándo se cobra el salario vacacional en Uruguay?',
     short: 'Antes de que empiece la licencia, no después',
     answer:
-      'La Ley 16.101 (art. 5) dice que la suma para el mejor goce de la licencia «deberá ser abonada antes del inicio de la licencia y en proporción a los días de duración de la misma». No es una partida de fin de año ni se cobra al volver: se paga antes de irte, junto con el jornal de la licencia, que por el art. 25 de la Ley 12.590 también se abona antes de comenzarla salvo para los trabajadores mensuales. Si la licencia se parte en dos, cada tramo lleva su parte (Decreto 615/989, art. 7).',
+      'El salario vacacional se paga antes de irte de licencia. No es una partida de fin de año ni se cobra al volver.\n' +
+      '- Qué dice la ley: la suma para el mejor goce de la licencia «deberá ser abonada antes del inicio de la licencia y en proporción a los días de duración de la misma» (Ley 16.101, art. 5).\n' +
+      '- Junto con el jornal de la licencia: por el art. 25 de la Ley 12.590, ese jornal también se abona antes de comenzarla, salvo para los trabajadores mensuales.\n' +
+      '- Si la licencia se parte en dos: cada tramo lleva su parte (Decreto 615/989, art. 7).',
   },
   {
     question: '¿Cuánto es el salario vacacional?',
     short: 'Mínimo, el 100 % del jornal líquido de vacaciones por día',
     answer:
-      'El monto mínimo del beneficio equivale al 100 % del jornal líquido de vacaciones (Ley 16.101, art. 4), y se paga en proporción a los días de licencia. Para un mensual, el MTSS lo calcula así: al sueldo se le hacen los descuentos, se divide entre 30 y se multiplica por los días que salís; para un jornalero, jornal líquido por días de licencia. Es un mínimo legal: un convenio colectivo o el contrato pueden mejorarlo, nunca reducirlo.',
+      'El monto mínimo del beneficio equivale al 100 % del jornal líquido de vacaciones (Ley 16.101, art. 4), y se paga en proporción a los días de licencia.\n' +
+      'El MTSS lo calcula así:\n' +
+      '- Para un mensual: al sueldo se le hacen los descuentos, se divide entre 30 y se multiplica por los días que salís.\n' +
+      '- Para un jornalero: jornal líquido por días de licencia.\n' +
+      'Es un mínimo legal: un convenio colectivo o el contrato pueden mejorarlo, nunca reducirlo.',
   },
   {
     question: '¿Por qué el salario vacacional me da menos que el sueldo de esos días?',
     short: 'Porque se calcula sobre el jornal LÍQUIDO, no sobre el nominal',
     answer:
-      'Porque la base no es el jornal nominal. El Decreto 615/989 (art. 3) define el jornal líquido de vacaciones como el jornal nominal de vacaciones menos los aportes de contribución a la seguridad social y el impuesto a las retribuciones (ese impuesto, el IRP, está derogado desde 2007 por la Ley 18.083). El 100 % se aplica sobre ese líquido, así que el salario vacacional siempre queda por debajo del sueldo nominal de los mismos días. Y encima el propio salario vacacional paga IRPF, aparte.',
+      'Porque la base no es el jornal nominal, sino el líquido. El 100 % se aplica sobre ese líquido, así que el salario vacacional siempre queda por debajo del sueldo nominal de los mismos días.\n' +
+      '- Jornal líquido de vacaciones: el Decreto 615/989 (art. 3) lo define como el jornal nominal de vacaciones menos los aportes de contribución a la seguridad social y el impuesto a las retribuciones.\n' +
+      '- Impuesto a las retribuciones: es el IRP, y está derogado desde 2007 por la Ley 18.083.\n' +
+      '- IRPF: encima, el propio salario vacacional lo paga, aparte.',
   },
   {
     question: '¿Cuántos días de licencia me corresponden?',
     short: '20 días; 21 a los 5 años, 22 a los 8, 23 a los 12, y uno más cada 4',
     answer:
-      'La licencia anual remunerada es de veinte días como mínimo (Ley 12.590, art. 1). Quien tiene más de cinco años de servicio en la misma empresa suma un día complementario por cada cuatro años de antigüedad (art. 2), sin tope: según la lectura del MTSS, un día al quinto año, dos al octavo, tres a los doce, y así cada cuatro años. El día que se genera un año se goza al siguiente, y el cambio de propietario de la empresa no corta la antigüedad acumulada.',
+      'La licencia anual remunerada es de veinte días como mínimo (Ley 12.590, art. 1). Con más de cinco años de servicio en la misma empresa se suman días por antigüedad.\n' +
+      'Quien tiene más de esos cinco años suma un día complementario por cada cuatro años de antigüedad (art. 2), sin tope. Según la lectura del MTSS, son:\n' +
+      '- Al quinto año: un día.\n' +
+      '- Al octavo: dos días.\n' +
+      '- A los doce: tres días, y así cada cuatro años.\n' +
+      'El día que se genera un año se goza al siguiente.\n' +
+      'El cambio de propietario de la empresa no corta la antigüedad acumulada.',
   },
   {
     question: '¿El salario vacacional paga IRPF o aportes al BPS?',
     short: 'Aportes no; IRPF sí, y se grava aparte del resto del sueldo',
     answer:
-      'Aportes al BPS, no: la suma está libre de todo gravamen fiscal o social (Decreto 615/989, art. 4) y el BPS la trata como no gravada por las contribuciones a la seguridad social. IRPF, sí: el Decreto 148/007 (art. 48) la incluye entre las rentas del trabajo, y desde la Ley 19.321 el aguinaldo y el salario vacacional obligatorios por ley se gravan de forma independiente del resto, a una tasa proporcional igual a la tasa marginal máxima que alcanzaron esos otros ingresos, cero si no generan impuesto (art. 55 bis). Lo que un convenio agregue por encima del mínimo legal entra a la escala progresiva común.',
+      'Aportes al BPS, no. IRPF, sí.\n' +
+      '- Aportes al BPS: la suma está libre de todo gravamen fiscal o social (Decreto 615/989, art. 4) y el BPS la trata como no gravada por las contribuciones a la seguridad social.\n' +
+      '- IRPF: el Decreto 148/007 (art. 48) la incluye entre las rentas del trabajo.\n' +
+      'Desde la Ley 19.321, el aguinaldo y el salario vacacional obligatorios por ley se gravan con IRPF de forma independiente del resto de los ingresos.\n' +
+      'La tasa es proporcional, igual a la tasa marginal máxima que alcanzaron esos otros ingresos, cero si no generan impuesto (art. 55 bis).\n' +
+      'Lo que un convenio agregue por encima del mínimo legal entra a la escala progresiva común.',
   },
   {
     question: '¿Se puede partir la licencia en dos?',

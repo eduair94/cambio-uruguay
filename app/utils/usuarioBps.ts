@@ -451,7 +451,10 @@ export const UBPS_FAQ: readonly UbpsFaq[] = Object.freeze([
   {
     question: '¿Puedo sacar el Usuario personal BPS por internet?',
     answer:
-      'Según el BPS, no: la ficha del trámite dice que la modalidad es presencial, y el botón «Registrarme» del portal lleva a esa misma ficha. Lo que sí podés hacer sin moverte es entrar al portal web del BPS por la otra puerta que ofrece su pantalla de ingreso, «Ingresar con Cédula Electrónica o Usuario gub.uy», con un Usuario gub.uy en nivel intermedio, que se puede conseguir por videollamada. La app BPS Personas, en cambio, pide usuario y contraseña de los servicios en línea.',
+      'Según el BPS, no: la ficha del trámite dice que la modalidad es presencial, y el botón «Registrarme» del portal lleva a esa misma ficha.\n' +
+      'Lo que sí podés hacer sin moverte es entrar al portal web del BPS por la otra puerta que ofrece su pantalla de ingreso. Esto cambia según por dónde entres:\n' +
+      '- Portal web del BPS: la otra puerta es «Ingresar con Cédula Electrónica o Usuario gub.uy», con un Usuario gub.uy en nivel intermedio, que se puede conseguir por videollamada.\n' +
+      '- App BPS Personas: en cambio, pide usuario y contraseña de los servicios en línea.',
   },
   {
     question: '¿Dónde se saca el Usuario personal BPS?',
@@ -495,7 +498,9 @@ export const UBPS_FAQ: readonly UbpsFaq[] = Object.freeze([
   {
     question: 'Vivo en el exterior. ¿Cómo lo saco?',
     answer:
-      'En un consulado uruguayo habilitado, con el documento con el que estás registrado en el BPS; si venció, llevá además uno vigente. Si no hay un consulado habilitado en tu región, le mandás a alguien de confianza el formulario de solicitud firmado, con la firma certificada por escribano y apostillada (o legalizada, si el país no integra el convenio de la Apostilla), todo en original impreso, para que lo presente en el BPS.',
+      'En un consulado uruguayo habilitado o, si no hay uno en tu región, por medio de alguien de confianza que presente el formulario de solicitud en el BPS.\n' +
+      '- En el consulado: vas con el documento con el que estás registrado en el BPS; si venció, llevá además uno vigente.\n' +
+      '- Si no hay consulado habilitado: le mandás a esa persona el formulario firmado, con la firma certificada por escribano y apostillada (o legalizada, si el país no integra el convenio de la Apostilla), todo en original impreso.',
   },
   {
     question: '¿El Usuario personal BPS me sirve para la DGI?',

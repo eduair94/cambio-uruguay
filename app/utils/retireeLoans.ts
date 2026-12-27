@@ -886,7 +886,13 @@ export const RETIREE_FAQ: readonly RetireeFaq[] = Object.freeze([
   {
     id: 'brou-cuando',
     question: '¿Cuándo empiezan los préstamos para jubilados en el BROU?',
-    answer: `La línea con retención para pasivos está abierta todo el año, desde el primer mes de cobro, con tasas vigentes desde el 1 de octubre de 2026. Lo que tiene fecha es la campaña «Préstamos a Pasivos» de fin de año. La de 2026 se pide por eBROU desde el 9 de noviembre; por WhatsApp (2 1996 000), del 16 de noviembre al 22 de diciembre, si cobrás menos de $\u00A030.000 nominales; y en sucursales por el dígito verificador de la cédula, en dos rondas: si cobrás la pasividad en el BROU, del 16 al 20 de noviembre y del 9 al 15 de diciembre; si no, del 24 al 30 de noviembre y del 16 al 22 de diciembre. Desde el 23 de diciembre, todos los pasivos (página de la campaña, leída el 20 de noviembre de 2026).`,
+    answer:
+      'La línea con retención para pasivos está abierta todo el año, desde el primer mes de cobro, con tasas vigentes desde el 1 de octubre de 2026. Lo que tiene fecha es la campaña «Préstamos a Pasivos» de fin de año.\n' +
+      'La de 2026 se pide por eBROU desde el 9 de noviembre; por WhatsApp (2 1996 000), del 16 de noviembre al 22 de diciembre, si cobrás menos de $ 30.000 nominales.\n' +
+      'En sucursales se pide por el dígito verificador de la cédula, en dos rondas:\n' +
+      '- Si cobrás la pasividad en el BROU: del 16 al 20 de noviembre y del 9 al 15 de diciembre.\n' +
+      '- Si no la cobrás en el BROU: del 24 al 30 de noviembre y del 16 al 22 de diciembre.\n' +
+      'Desde el 23 de diciembre, todos los pasivos (página de la campaña, leída el 20 de noviembre de 2026).',
   },
   {
     id: 'bps-cuanto',

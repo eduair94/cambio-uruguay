@@ -704,7 +704,9 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Depende del instrumento y su emisor; una billetera o gift card no queda admitida solo por ser internacional.',
     answer:
-      'El Decreto 50/026 admite tarjeta internacional de crédito o débito y dinero electrónico internacional emitido por una institución regulada por el BCU, siempre a nombre del comprador. El registro permite identificar banco o plataforma, pero eso no convierte automáticamente cualquier saldo de PayPal o tarjeta de tienda en medio habilitado. Verificá con el operador el instrumento exacto antes de pagar y conservá comprobante con titular, comercio y monto.',
+      'Depende del instrumento: el Decreto 50/026 admite tarjeta internacional de crédito o débito y dinero electrónico internacional emitido por una institución regulada por el BCU, siempre a nombre del comprador.\n' +
+      'El registro permite identificar banco o plataforma, pero eso no convierte automáticamente cualquier saldo de PayPal o tarjeta de tienda en medio habilitado.\n' +
+      'Verificá con el operador el instrumento exacto antes de pagar y conservá comprobante con titular, comercio y monto.',
     category: 'antes-de-comprar',
     sourceIds: ['decreto-50-026', 'comunicado-dna-11-2026'],
     basis: 'zona-gris',
@@ -728,7 +730,9 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Registra datos identificatorios del medio de pago, no el historial transaccional de la tarjeta.',
     answer:
-      'El registro pide banco o plataforma, sello, últimos cuatro dígitos, tipo y vencimiento. En su respuesta oficial de julio, la DNA informó que no recibe del emisor historial de compras, montos, fechas, comercios ni otros identificadores transaccionales; para validar remite titular y últimos cuatro dígitos. La DNA es responsable de la base y habilita derechos de acceso, rectificación, actualización y supresión por datospersonales@aduanas.gub.uy.',
+      'El registro pide banco o plataforma, sello, últimos cuatro dígitos, tipo y vencimiento. La DNA informó, en su respuesta oficial de julio, que no recibe del emisor historial de compras, montos, fechas, comercios ni otros identificadores transaccionales.\n' +
+      'Según esa misma respuesta, para validar remite titular y últimos cuatro dígitos.\n' +
+      'La DNA es responsable de la base y habilita derechos de acceso, rectificación, actualización y supresión por datospersonales@aduanas.gub.uy.',
     category: 'antes-de-comprar',
     sourceIds: ['comunicado-dna-11-2026', 'mef-datos-franquicia'],
     basis: 'procedimiento',
@@ -740,7 +744,11 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Buscá al emisor de la factura en el registro oficial de Aduanas. El requisito rige desde el 1.º de febrero de 2027.',
     answer:
-      'Desde el 1.º de febrero de 2027, para exonerar el IVA en envíos elegibles de Estados Unidos de hasta US$ 200, el emisor de la factura tiene que figurar como habilitado en el registro de Aduanas. Compará el nombre que aparece en la factura con el del listado oficial: que figure la plataforma no alcanza si el emisor es un tercero distinto. El registro no sustituye los demás requisitos de la franquicia. Aduanas puede dar de alta empresas de oficio y tu operador postal puede solicitar que incorpore un emisor que no figura (RG 26/2026).',
+      'Compará el nombre que aparece en la factura con el del listado oficial: que figure la plataforma no alcanza si el emisor es un tercero distinto.\n' +
+      'Esto es lo que tenés que saber del registro de Aduanas:\n' +
+      '- Desde el 1.º de febrero de 2027: para exonerar el IVA en envíos elegibles de Estados Unidos de hasta US$ 200, el emisor de la factura tiene que figurar como habilitado en el registro.\n' +
+      '- Demás requisitos: el registro no sustituye los demás requisitos de la franquicia.\n' +
+      '- Si el emisor no figura: Aduanas puede dar de alta empresas de oficio y tu operador postal puede solicitar que lo incorpore (RG 26/2026).',
     category: 'antes-de-comprar',
     sourceIds: ['dna-franquicia', 'rg-dna-09-2026', 'rg-dna-26-2026'],
     basis: 'procedimiento',
@@ -756,7 +764,16 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Vos no, pero desde el 5 de octubre de 2026 tu courier puede pedir que lo agreguen.',
     answer:
-      'El comprador no puede inscribir a Amazon, eBay ni a ningún vendedor por su cuenta. Hasta octubre el único camino era que la propia empresa se presentara ante la DNA, con certificación notarial (RG DNA 09/2026). Desde el 5 de octubre de 2026 la RG 26/2026 suma dos más: la DNA puede incorporar vendedores de oficio, y el operador postal —el courier o el Correo— puede pedir el alta de un vendedor por el sistema LUCIA, con su nombre, su domicilio de residencia fiscal y el criterio con que la comprobó (que la factura la diga, que la tienda la publique en su sitio o una fuente pública del país); la DNA analiza el pedido en 48 horas hábiles. Lo que sí podés hacer es pedirle a tu courier que lo solicite. Es una facultad del operador, no una obligación, y la resolución no dice si un alta posterior alcanza a un envío que ya se declaró.',
+      'No: el comprador no puede inscribir a Amazon, eBay ni a ningún vendedor por su cuenta. Lo que sí podés hacer es pedirle a tu courier que lo solicite.\n' +
+      'Hay tres caminos para el alta, los dos últimos desde el 5 de octubre de 2026 por la RG 26/2026:\n' +
+      '- La propia empresa: se presenta ante la DNA, con certificación notarial (RG DNA 09/2026). Hasta octubre era el único camino.\n' +
+      '- De oficio: la DNA puede incorporar vendedores.\n' +
+      '- Por el operador postal: el courier o el Correo puede pedir el alta de un vendedor por el sistema LUCIA. La DNA analiza el pedido en 48 horas hábiles.\n' +
+      'El pedido del operador lleva estos datos del vendedor:\n' +
+      '- Su nombre.\n' +
+      '- Su domicilio de residencia fiscal.\n' +
+      '- El criterio con que el operador comprobó esa residencia: que la factura la diga, que la tienda la publique en su sitio o una fuente pública del país.\n' +
+      'Pedir el alta es una facultad del operador, no una obligación, y la resolución no dice si un alta posterior alcanza a un envío que ya se declaró.',
     category: 'antes-de-comprar',
     sourceIds: ['rg-dna-09-2026', 'rg-dna-26-2026', 'dna-franquicia'],
     basis: 'norma',
@@ -776,7 +793,9 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'No. Cuenta la residencia fiscal del vendedor que factura; el registro del emisor se exige desde el 1.º de febrero de 2027 para exonerar el IVA.',
     answer:
-      'El Decreto 50/026 (art. 3) considera procedente de Estados Unidos el envío embarcado por un vendedor residente fiscal allí con destino a Uruguay. La factura acredita esa residencia. Pasar por un casillero de Miami no convierte en elegible una compra facturada por un vendedor de otro país. Para exonerar el IVA de envíos elegibles de hasta US$ 200, desde el 1.º de febrero de 2027 Aduanas también exige que esté registrado el emisor de la factura.',
+      'No: pasar por un casillero de Miami no convierte en elegible una compra facturada por un vendedor de otro país.\n' +
+      'El Decreto 50/026 (art. 3) considera procedente de Estados Unidos el envío embarcado por un vendedor residente fiscal allí con destino a Uruguay. La factura acredita esa residencia.\n' +
+      'Para exonerar el IVA de envíos elegibles de hasta US$ 200, desde el 1.º de febrero de 2027 Aduanas también exige que esté registrado el emisor de la factura.',
     category: 'antes-de-comprar',
     sourceIds: ['decreto-50-026', 'dna-franquicia', 'rg-dna-09-2026'],
     basis: 'procedimiento',
@@ -869,7 +888,13 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     question: '¿Usar franquicia significa que no pago ningún impuesto?',
     shortAnswer: 'No siempre: exonera aranceles, pero normalmente mantiene el IVA.',
     answer:
-      'El régimen 2026 separa aranceles e IVA. La franquicia exonera aranceles; el IVA se mantiene salvo las excepciones oficiales, principalmente envíos de EE.UU. de hasta US$ 200 y obsequios familiares genuinos. Y ese IVA tiene piso propio: el art. 13 lit. B del Título 10 del Texto Ordenado 2023, en el inciso que le agregó el art. 660 de la Ley 20.446, dispone que el monto a pagar no puede ser inferior al equivalente a US$ 20 por envío, salvo que el envío esté integrado exclusivamente por bienes cuya importación esté exonerada. O sea que el mínimo de US$ 20 no es exclusivo del 60%: en franquicia muerde en toda compra de menos de US$ 90,91 a la tasa básica. Decilo con la advertencia que corresponde: ni la guía del MEF ni las preguntas frecuentes de la DNA mencionan ese mínimo al explicar la franquicia —sólo lo citan para la prestación única—, así que el importe final del IVA debe confirmarse con el operador.',
+      'No. El régimen 2026 separa aranceles e IVA: la franquicia exonera aranceles; el IVA se mantiene salvo las excepciones oficiales, principalmente envíos de EE.UU. de hasta US$ 200 y obsequios familiares genuinos.\n' +
+      'Ese IVA tiene piso propio:\n' +
+      '- Mínimo: el monto a pagar no puede ser inferior al equivalente a US$ 20 por envío.\n' +
+      '- Excepción: que el envío esté integrado exclusivamente por bienes cuya importación esté exonerada.\n' +
+      '- Norma: art. 13 lit. B del Título 10 del Texto Ordenado 2023, en el inciso que le agregó el art. 660 de la Ley 20.446.\n' +
+      '- Efecto en franquicia: el mínimo de US$ 20 no es exclusivo del 60%, muerde en toda compra de menos de US$ 90,91 a la tasa básica.\n' +
+      'Ni la guía del MEF ni las preguntas frecuentes de la DNA mencionan ese mínimo al explicar la franquicia: sólo lo citan para la prestación única. Por eso, el importe final del IVA debe confirmarse con el operador.',
     category: 'franquicia-impuestos',
     sourceIds: ['decreto-50-026', 'ley-20446-628', 'todgi-t10-13', 'dna-franquicia', 'mef-faq'],
     basis: 'norma',
@@ -881,7 +906,11 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'En el régimen de prestación única: 60% del valor, con mínimo de US$ 20 por envío.',
     answer:
-      'Es el régimen alternativo para envíos que no usan franquicia y que siguen dentro de los límites postales de valor y peso. El pago mínimo es US$ 20, por lo que en compras de poco valor puede ser superior al 60% matemático. No lo leas como una desventaja exclusiva de esta vía: el IVA de los envíos postales tiene su propio piso de US$ 20 por envío (art. 13 lit. B del Título 10 del Texto Ordenado 2023, inciso agregado por el art. 660 de la Ley 20.446), salvo envío integrado exclusivamente por bienes exonerados, así que en una compra chica la franquicia tampoco baja de ahí.',
+      'El 60% se paga en envíos que no usan franquicia y que siguen dentro de los límites postales de valor y peso: es el régimen alternativo. El pago mínimo es US$ 20, por lo que en compras de poco valor puede ser superior al 60% matemático.\n' +
+      'No lo leas como una desventaja exclusiva de esta vía: en una compra chica la franquicia tampoco baja de ahí, porque el IVA de los envíos postales tiene su propio piso:\n' +
+      '- Monto: US$ 20 por envío.\n' +
+      '- Excepción: envío integrado exclusivamente por bienes exonerados.\n' +
+      '- Norma: art. 13 lit. B del Título 10 del Texto Ordenado 2023, inciso agregado por el art. 660 de la Ley 20.446.',
     category: 'franquicia-impuestos',
     sourceIds: ['ley-20446-627', 'todgi-t10-13', 'decreto-50-026', 'mef-faq'],
     basis: 'norma',
@@ -893,7 +922,13 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'US$ 1,50 + 5% del tributo si declarás antes del arribo; US$ 5 + 5% si el envío ya llegó.',
     answer:
-      'Correo publica un cargo administrativo por transferir lo recaudado e informar a la DNA: US$ 1,50 más el 5% del impuesto abonado si declarás antes de que el envío llegue al país, y US$ 5 más el 5% si lo registrás ya arribado, dentro de los 10 días de la notificación de retención. Con franquicia no se aplica el 5%. Qué se cobra entre el día 11 y el 30 no está publicado, y a los 30 días el envío pasa a abandono no infraccional. No es un tributo: un courier privado cobra en su lugar su propia gestión.',
+      'Correo publica un cargo administrativo por transferir lo recaudado e informar a la DNA: US$ 1,50 o US$ 5, según cuándo declares, más el 5% del impuesto abonado. Con franquicia no se aplica el 5%.\n' +
+      'El cargo y el plazo dependen del momento:\n' +
+      '- Antes de que el envío llegue al país: US$ 1,50 más el 5%.\n' +
+      '- Ya arribado: US$ 5 más el 5%, si lo registrás dentro de los 10 días de la notificación de retención.\n' +
+      '- Entre el día 11 y el 30: qué se cobra no está publicado.\n' +
+      '- A los 30 días: el envío pasa a abandono no infraccional.\n' +
+      'No es un tributo: un courier privado cobra en su lugar su propia gestión.',
     category: 'correo-courier-plataformas',
     sourceIds: ['correo-gestiones', 'correo-declarar'],
     basis: 'procedimiento',
@@ -909,7 +944,13 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Sí: una declaración por tracking, y el mínimo de US$ 20 corre por envío, no por compra.',
     answer:
-      'Aduana y Correo trabajan por envío físico: se declara por número de seguimiento y cada tracking es un envío con su propio mínimo de US$ 20 y, si lo amparás, su propio uso de franquicia. Una orden de US$ 40 dividida en tres paquetes puede pagar US$ 60 de tributo más tres gestiones del Correo, o consumir los tres envíos anuales de una vez. Y ampararlos en franquicia no esquiva el piso: el IVA de los envíos postales tiene su propio mínimo de US$ 20 por envío (art. 13 lit. B del Título 10 del Texto Ordenado 2023, inciso agregado por el art. 660 de la Ley 20.446), salvo que el envío esté integrado exclusivamente por bienes exonerados. Ni el MEF ni la DNA lo mencionan al explicar la franquicia, pero está en la norma. Si un paquete mezcla productos de dos órdenes, se declara el valor de lo que viene en ese envío, con las facturas que lo respalden.',
+      'Sí: Aduana y Correo trabajan por envío físico. Se declara por número de seguimiento y cada tracking es un envío con su propio mínimo de US$ 20 y, si lo amparás, su propio uso de franquicia.\n' +
+      'Una orden de US$ 40 dividida en tres paquetes puede pagar US$ 60 de tributo más tres gestiones del Correo, o consumir los tres envíos anuales de una vez.\n' +
+      'Ampararlos en franquicia no esquiva el piso, porque el IVA de los envíos postales tiene su propio mínimo:\n' +
+      '- Monto: US$ 20 por envío.\n' +
+      '- Excepción: que el envío esté integrado exclusivamente por bienes exonerados.\n' +
+      '- Norma: art. 13 lit. B del Título 10 del Texto Ordenado 2023, inciso agregado por el art. 660 de la Ley 20.446. Ni el MEF ni la DNA mencionan ese mínimo al explicar la franquicia, pero está en la norma.\n' +
+      'Si un paquete mezcla productos de dos órdenes, se declara el valor de lo que viene en ese envío, con las facturas que lo respalden.',
     category: 'correo-courier-plataformas',
     sourceIds: [
       'correo-varios-paquetes',
@@ -931,7 +972,20 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Mientras el pago siga pendiente, Ahíva deja editar la declaración; pagada, no hay recálculo publicado.',
     answer:
-      'Mientras el pago figura pendiente la fila del envío en Ahíva ofrece Editar y Borrar, y al marcar franquicia el sistema pide el medio de pago. Para que la acepten hay que cumplir el art. 4 del Decreto 50/026 —persona física mayor de edad, uso personal, y comprador, titular del pago y destinatario la misma persona— y tener saldo en los US$ 800 y envíos libres de los 3 anuales. Ahora, la cuenta: la franquicia exime de aranceles pero no del IVA salvo compras de EE.UU. de hasta US$ 200, y ese IVA tiene su propio piso de US$ 20 por envío (art. 13 lit. B del Título 10 del Texto Ordenado 2023, inciso agregado por el art. 660 de la Ley 20.446), salvo envío integrado exclusivamente por bienes exonerados. En un paquete chino de US$ 19,15 el 22% da US$ 4,21, pero se paga el mínimo: US$ 20 de IVA más el cargo base sin el 5%, o sea unos US$ 25 contra los US$ 26 del 60%. En compras chicas cambiar a franquicia casi no te ahorra nada y te quema un envío del año, que rinde mucho más en una compra grande. Aclaración obligada: ni la guía del MEF ni las preguntas frecuentes de la DNA mencionan ese mínimo al explicar la franquicia —sólo lo citan para el 60%— y no hay ningún ejemplo numérico oficial de una compra con franquicia que pague IVA, así que pedile al operador la liquidación discriminada. Una vez pagado, ninguna fuente oficial publica recálculo ni devolución: sólo queda el reclamo ante Correo y la DNA, sin garantía.',
+      'Mientras el pago figura pendiente podés cambiarlo: la fila del envío en Ahíva ofrece Editar y Borrar. En compras chicas cambiar a franquicia casi no te ahorra nada y te quema un envío del año, que rinde mucho más en una compra grande.\n' +
+      'Al marcar franquicia el sistema pide el medio de pago. Para que la acepten hay que cumplir el art. 4 del Decreto 50/026 y tener cupo:\n' +
+      '- Persona: física y mayor de edad.\n' +
+      '- Destino: uso personal.\n' +
+      '- Misma persona: comprador, titular del pago y destinatario.\n' +
+      '- Cupo: saldo en los US$ 800 y envíos libres de los 3 anuales.\n' +
+      'Ahora, la cuenta:\n' +
+      '- Qué exime: la franquicia exime de aranceles pero no del IVA, salvo compras de EE.UU. de hasta US$ 200.\n' +
+      '- Piso del IVA: ese IVA tiene su propio piso de US$ 20 por envío, salvo envío integrado exclusivamente por bienes exonerados.\n' +
+      '- Norma del piso: art. 13 lit. B del Título 10 del Texto Ordenado 2023, inciso agregado por el art. 660 de la Ley 20.446.\n' +
+      '- Paquete chino de US$ 19,15: el 22% da US$ 4,21, pero se paga el mínimo: US$ 20 de IVA más el cargo base sin el 5%, o sea unos US$ 25 contra los US$ 26 del 60%.\n' +
+      'Aclaración obligada: ni la guía del MEF ni las preguntas frecuentes de la DNA mencionan ese mínimo al explicar la franquicia; sólo lo citan para el 60%.\n' +
+      'Tampoco hay ningún ejemplo numérico oficial de una compra con franquicia que pague IVA, así que pedile al operador la liquidación discriminada.\n' +
+      'Una vez pagado, ninguna fuente oficial publica recálculo ni devolución: sólo queda el reclamo ante Correo y la DNA, sin garantía.',
     category: 'franquicia-impuestos',
     sourceIds: ['decreto-50-026', 'todgi-t10-13', 'correo-gestiones', 'correo-declarar', 'mef-faq'],
     basis: 'zona-gris',
@@ -1073,7 +1127,19 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'No: la excepción alcanza los dos límites, monto y frecuencia; el medicamento necesita autorización del MSP.',
     answer:
-      'El inciso final del art. 4 del Decreto 50/026 exceptúa a libros y medicamentos de uso personal del tope de US$ 800. La RG DNA 11/2026 va más lejos: su num. 26 los exceptúa del num. 25 lit. b) V, que es el requisito donde viven los DOS límites —«Hasta 3 envíos por año civil por cada persona física, no debiendo la sumatoria de los valores de factura… exceder los US$ 800»—, y la página de mercaderías con exoneraciones especiales de la DNA lo dice en prosa: los libros amparados en la Ley 15.913 ingresan «sin restricción de frecuencia en el año civil» siempre que la factura no supere USD 1.000. Contra-evidencia que conviene tener a mano: la noticia oficial de la DNA del 28 de abril de 2026 afirma, sin mencionar la excepción, que todos los envíos amparados en franquicia consumen tanto el cupo en dólares como el de los tres envíos, y la excepción no aparece en la FAQ del MEF, en la de la DNA, en la página del régimen de franquicia ni en la de Correo. Vas a tener que pelearla con la resolución en la mano. Y para el libro hay un dato operativo mejor todavía: no se declara como franquicia. La RG DNA 11/2026 (num. 28 lit. c) define un campo «Tipo de envío» donde G es franquicia, H es la prestación única del 60% y J son los envíos exceptuados del pago de tributos, con la subcategoría J/01, «Material al amparo de la Ley N.º 15.913/87». El default del operador es G: el J/01 hay que pedirlo expresamente. El medicamento, en cambio, sólo queda exceptuado «con la debida autorización del Ministerio de Salud Pública», y el MSP no autoriza el ingreso de productos de salud por particulares salvo la excepción de producto no registrado.',
+      'Según el inciso final del art. 4 del Decreto 50/026, no: exceptúa a libros y medicamentos de uso personal del tope de US$ 800. Pero hay contra-evidencia oficial y vas a tener que pelearla con la resolución en la mano.\n' +
+      'La RG DNA 11/2026 va más lejos que el decreto, y una página de la DNA lo dice en prosa:\n' +
+      '- Num. 26 de la RG: los exceptúa del num. 25 lit. b) V, que es el requisito donde viven los DOS límites.\n' +
+      '- Los DOS límites: «Hasta 3 envíos por año civil por cada persona física, no debiendo la sumatoria de los valores de factura… exceder los US$ 800».\n' +
+      '- Página de mercaderías con exoneraciones especiales: los libros amparados en la Ley 15.913 ingresan «sin restricción de frecuencia en el año civil» siempre que la factura no supere USD 1.000.\n' +
+      'Contra-evidencia que conviene tener a mano:\n' +
+      '- Noticia oficial de la DNA: la del 28 de abril de 2026 afirma, sin mencionar la excepción, que todos los envíos amparados en franquicia consumen tanto el cupo en dólares como el de los tres envíos.\n' +
+      '- Dónde no aparece la excepción: en la FAQ del MEF, en la de la DNA, en la página del régimen de franquicia ni en la de Correo.\n' +
+      'Para el libro hay un dato operativo mejor todavía: no se declara como franquicia. La RG DNA 11/2026 (num. 28 lit. c) define un campo «Tipo de envío» donde:\n' +
+      '- G: es franquicia, y es el default del operador.\n' +
+      '- H: es la prestación única del 60%.\n' +
+      '- J: son los envíos exceptuados del pago de tributos, con la subcategoría J/01, «Material al amparo de la Ley N.º 15.913/87». El J/01 hay que pedirlo expresamente.\n' +
+      'El medicamento, en cambio, sólo queda exceptuado «con la debida autorización del Ministerio de Salud Pública», y el MSP no autoriza el ingreso de productos de salud por particulares salvo la excepción de producto no registrado.',
     category: 'franquicia-impuestos',
     sourceIds: [
       'decreto-50-026',
@@ -1132,7 +1198,10 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Confirmá primero el operador final y el código internacional; no todos los envíos se declaran en Correo.',
     answer:
-      'Pedile al vendedor el tracking postal internacional y verificá quién hará la entrega en Uruguay. Si la guía pertenece a un courier privado, se declara en ese operador y no en Ahíva. Si corresponde al Correo y el código aún no aparece, guardá factura y capturas y consultá al Correo antes de inventar o alterar el número; no hay una regla verificada que obligue a que todo tracking internacional se actualice cada 24 horas.',
+      'Pedile al vendedor el tracking postal internacional y verificá quién hará la entrega en Uruguay.\n' +
+      '- Si la guía pertenece a un courier privado: se declara en ese operador y no en Ahíva.\n' +
+      '- Si corresponde al Correo y el código aún no aparece: guardá factura y capturas y consultá al Correo antes de inventar o alterar el número.\n' +
+      'No hay una regla verificada que obligue a que todo tracking internacional se actualice cada 24 horas.',
     category: 'correo-courier-plataformas',
     sourceIds: ['correo-declarar', 'correo-faq', 'ursec-185-016'],
     basis: 'procedimiento',
@@ -1169,7 +1238,13 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'No necesariamente: pedí un desglose que separe tributos oficiales de servicios del operador.',
     answer:
-      'La línea del envío se parte en tres, no en dos. El IVA y la prestación única del 60% son tributos liquidados para Aduanas. El 10% de TSPU también es un tributo, aunque no sea aduanero: es la Tasa de Financiamiento del Servicio Postal Universal del art. 15 de la Ley 19.009, y el operador tiene que incluirla en la factura “de forma discriminada, clara y legible”. Todo lo demás —desconsolidación, documentación, almacenaje, manejo, PARS o entrega— es precio del operador. La sola mención de “aduana” no convierte un precio en impuesto. Exigí concepto, base, tarifa y comprobante por escrito: no localizamos una tarifa máxima general para esos servicios privados.',
+      'No todos: la línea del envío se parte en tres, no en dos. Hay tributos liquidados para Aduanas, un tributo que no es aduanero y precios del operador.\n' +
+      '- IVA y prestación única del 60%: son tributos liquidados para Aduanas.\n' +
+      '- 10% de TSPU: también es un tributo, aunque no sea aduanero. Es la Tasa de Financiamiento del Servicio Postal Universal del art. 15 de la Ley 19.009.\n' +
+      '- Todo lo demás: desconsolidación, documentación, almacenaje, manejo, PARS o entrega es precio del operador.\n' +
+      'El operador tiene que incluir la TSPU en la factura “de forma discriminada, clara y legible”.\n' +
+      'La sola mención de “aduana” no convierte un precio en impuesto.\n' +
+      'Exigí concepto, base, tarifa y comprobante por escrito: no localizamos una tarifa máxima general para esos servicios privados.',
     category: 'correo-courier-plataformas',
     sourceIds: [
       'decreto-50-026',
@@ -1201,7 +1276,16 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'La Tasa de Financiamiento del Servicio Postal Universal: 10% sobre el precio del envío, excluido el IVA.',
     answer:
-      'Su nombre completo es Tasa de Financiamiento del Servicio Postal Universal y la crea el art. 15 de la Ley 19.009, en la redacción que le dio la Ley 19.594. Cada courier la escribe distinto —TSPU, “postal”, “URSEC”— pero es una sola cosa, no tres recargos. La alícuota para usuarios es 10% del precio del envío o servicio postal excluido el IVA: la base es lo que te cobra el courier por traerlo, no el valor de lo que compraste ni los tributos de Aduana. En un envío entrante del exterior se abona en destino. El courier no se la queda: actúa como agente de percepción y la vierte a URSEC, que la transfiere al operador designado —el Correo— descontando hasta un 10% por administrar el cobro. Los servicios del Servicio Postal Universal de los arts. 9 a 11 están exceptuados. Tenés cómo controlarla en el papel: el operador está obligado a incluirla en la factura “de forma discriminada, clara y legible” (Res. URSEC 315/2024, art. 17 lit. i), o sea con su nombre y su monto propio, aparte del flete y de los servicios que te cobra el courier. Ojo con leer esa alícuota legal como un techo del resto: no dice nada sobre lo que el operador puede cobrarte por manejo, desconsolidación o almacenaje, que son precio libre.',
+      'Es la Tasa de Financiamiento del Servicio Postal Universal: para usuarios, 10% del precio del envío o servicio postal excluido el IVA. El courier no se la queda.\n' +
+      'La crea el art. 15 de la Ley 19.009, en la redacción que le dio la Ley 19.594. Cada courier la escribe distinto (TSPU, “postal”, “URSEC”), pero es una sola cosa, no tres recargos.\n' +
+      'Así funciona:\n' +
+      '- Base: es lo que te cobra el courier por traerlo, no el valor de lo que compraste ni los tributos de Aduana.\n' +
+      '- Cuándo se paga: en un envío entrante del exterior se abona en destino.\n' +
+      '- A dónde va: el courier actúa como agente de percepción y la vierte a URSEC, que la transfiere al operador designado, el Correo, descontando hasta un 10% por administrar el cobro.\n' +
+      '- Exceptuados: los servicios del Servicio Postal Universal de los arts. 9 a 11.\n' +
+      'Tenés cómo controlarla en el papel: el operador está obligado a incluirla en la factura “de forma discriminada, clara y legible” (Res. URSEC 315/2024, art. 17 lit. i).\n' +
+      'O sea, con su nombre y su monto propio, aparte del flete y de los servicios que te cobra el courier.\n' +
+      'Ojo con leer esa alícuota legal como un techo del resto: no dice nada sobre lo que el operador puede cobrarte por manejo, desconsolidación o almacenaje, que son precio libre.',
     category: 'correo-courier-plataformas',
     sourceIds: ['ley-19009-15', 'ursec-tfspu', 'ursec-obligaciones-operadores'],
     basis: 'norma',
@@ -1222,7 +1306,13 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Buscándolo en el Registro General de Prestadores del Servicio Postal, que lleva URSEC y es público.',
     answer:
-      'La ley no habilita a los couriers en bloque. El art. 5 de la Ley 19.009 define al operador privado como el que presta el servicio “previo permiso del regulador e inscripción en el Registro General de Prestadores del Servicio Postal”, y el art. 23 pone ese registro a cargo de URSEC: “courier” es una modalidad comercial, no un permiso. La habilitación se comprueba uno por uno en el listado de operadores que publica URSEC. En el local hay una segunda señal: el operador está obligado a exhibir a la vista del público su Certificado de Inscripción vigente. No publicamos acá una lista propia de couriers habilitados a propósito: una lista congelada envejece sin avisar, y quien la lee cree estar verificando cuando ya no verifica nada. Miralo en el registro antes de contratar, sobre todo si vas a reclamar: el reglamento de reclamaciones e indemnizaciones postales se apoya en esa condición.',
+      'La habilitación se comprueba uno por uno en el listado de operadores que publica URSEC. La ley no habilita a los couriers en bloque: “courier” es una modalidad comercial, no un permiso.\n' +
+      'Lo que dice la Ley 19.009:\n' +
+      '- Art. 5: define al operador privado como el que presta el servicio “previo permiso del regulador e inscripción en el Registro General de Prestadores del Servicio Postal”.\n' +
+      '- Art. 23: pone ese registro a cargo de URSEC.\n' +
+      'En el local hay una segunda señal: el operador está obligado a exhibir a la vista del público su Certificado de Inscripción vigente.\n' +
+      'No publicamos acá una lista propia de couriers habilitados a propósito: una lista congelada envejece sin avisar, y quien la lee cree estar verificando cuando ya no verifica nada.\n' +
+      'Miralo en el registro antes de contratar, sobre todo si vas a reclamar: el reglamento de reclamaciones e indemnizaciones postales se apoya en esa condición.',
     category: 'correo-courier-plataformas',
     sourceIds: [
       'ley-19009-5',
@@ -1358,7 +1448,18 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Depende del equipo: URSEC no interviene si sólo usa Wi‑Fi o Bluetooth; celular, router celular, GPS y handy sí llevan certificado.',
     answer:
-      'La regla no es «todo lo que transmite necesita URSEC». Las Resoluciones URSEC 275/021 y 297/021 dejan afuera a los dispositivos que operen únicamente con Wi‑Fi (802.11, en 2,4 y 5,8 GHz) y/o Bluetooth: auriculares, mouse, smartwatch, joystick, cámaras y similares no requieren su intervención. Sí lo requieren, según la propia FAQ de la DNA, el celular —que transmite en espectro licenciado—, el router con módem celular, el GPS, el handy y la cámara con conexión celular. El certificado lo inicia la propia persona física en VUCE: el trámite publica un costo de $ 239, y $ 852 si además el equipo requiere homologación, con un plazo máximo de URSEC de 2 días hábiles; la homologación, cuando corresponde, puede demorar hasta 120 días. Una vez aprobado, el certificado se envía automáticamente al sistema de la DNA. Con los drones va igual: si se comunican por Wi‑Fi o Bluetooth en 2,4/5,8 GHz no necesitan URSEC, y si usan un protocolo propietario de radioenlace, sí. DINACIA no tiene trámite de permiso de importación de drones ni figura entre los organismos controladores de la Aduana: lleva un Registro de Drones gratuito. Y la bisagra del art. 7 del Decreto 50/026 es esta: con el certificado la mercadería sigue dentro del régimen postal; sin él queda fuera de los dos regímenes.',
+      'La regla no es «todo lo que transmite necesita URSEC». Según la propia FAQ de la DNA, sí requieren su intervención el celular —que transmite en espectro licenciado—, el router con módem celular, el GPS, el handy y la cámara con conexión celular.\n' +
+      'En los demás equipos, depende de cómo se comunican:\n' +
+      '- Sólo Wi‑Fi y/o Bluetooth: no la requieren auriculares, mouse, smartwatch, joystick, cámaras y similares que operen únicamente con Wi‑Fi (802.11, en 2,4 y 5,8 GHz) y/o Bluetooth (Resoluciones URSEC 275/021 y 297/021).\n' +
+      '- Drones por Wi‑Fi o Bluetooth: si se comunican así en 2,4/5,8 GHz, no necesitan URSEC.\n' +
+      '- Drones con radioenlace propio: si usan un protocolo propietario de radioenlace, sí necesitan URSEC.\n' +
+      'DINACIA no tiene trámite de permiso de importación de drones ni figura entre los organismos controladores de la Aduana: lleva un Registro de Drones gratuito.\n' +
+      'El certificado de URSEC lo inicia la propia persona física en VUCE, con estos costos y plazos:\n' +
+      '- Costo: el trámite publica $ 239, y $ 852 si además el equipo requiere homologación.\n' +
+      '- Plazo de URSEC: máximo de 2 días hábiles.\n' +
+      '- Homologación: cuando corresponde, puede demorar hasta 120 días.\n' +
+      '- Una vez aprobado: el certificado se envía automáticamente al sistema de la DNA.\n' +
+      'La bisagra del art. 7 del Decreto 50/026 es esta: con el certificado la mercadería sigue dentro del régimen postal; sin él queda fuera de los dos regímenes.',
     category: 'productos-permisos',
     sourceIds: ['ursec-importacion', 'dna-productos', 'decreto-50-026'],
     basis: 'procedimiento',
@@ -1370,7 +1471,18 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Casi nunca: el MSP no autoriza el ingreso de productos de salud por particulares, salvo la excepción de producto no registrado.',
     answer:
-      'Acá no hay un trámite que uno saque y listo. El propio MSP publica que «no autoriza el ingreso al país de productos de salud del exterior por particulares», y nombra entre ellos a los medicamentos y a los suplementos: no existe una franja general de «uso personal» que dispense del control. La única puerta es la excepción: un producto NO registrado en el país, con prescripción médica específica, consentimiento informado del paciente y sin equivalente registrado acá; para un medicamento, la sostiene el art. 19 del reglamento aprobado por el Decreto 18/020. Se tramita ante el MSP-DGS, es gratuito y exige dos formularios firmados por el usuario, el médico tratante y el Director Técnico de su prestador de salud; el canal es el correo de la Unidad de Farmacovigilancia, no VUCE. No hay cantidad máxima publicada: el médico declara la cantidad a ingresar y la duración del tratamiento. Suplementos y vitaminas caen bajo el mismo control del MSP y, salvo que estén inscriptos como medicamento, especialidad farmacéutica o alimento de uso medicinal, pagan IVA 22%. Y ojo con la consecuencia: sin la autorización previa, el art. 7 del Decreto 50/026 deja el envío fuera del régimen entero —ni franquicia ni 60%— y sólo queda devolverlo a origen a tu costo dentro de los 30 días.',
+      'Acá no hay un trámite que uno saque y listo. El propio MSP publica que «no autoriza el ingreso al país de productos de salud del exterior por particulares», y nombra entre ellos a los medicamentos y a los suplementos.\n' +
+      'No existe una franja general de «uso personal» que dispense del control. La única puerta es la excepción, para un producto que cumpla todo esto:\n' +
+      '- No estar registrado en el país ni tener un equivalente registrado acá.\n' +
+      '- Tener prescripción médica específica.\n' +
+      '- Tener el consentimiento informado del paciente.\n' +
+      'Para un medicamento, la excepción la sostiene el art. 19 del reglamento aprobado por el Decreto 18/020. Se tramita así:\n' +
+      '- Dónde: ante el MSP-DGS. El canal es el correo de la Unidad de Farmacovigilancia, no VUCE.\n' +
+      '- Costo: es gratuito.\n' +
+      '- Formularios: exige dos, firmados por el usuario, el médico tratante y el Director Técnico de su prestador de salud.\n' +
+      '- Cantidad: no hay máxima publicada; el médico declara la cantidad a ingresar y la duración del tratamiento.\n' +
+      'Suplementos y vitaminas caen bajo el mismo control del MSP y, salvo que estén inscriptos como medicamento, especialidad farmacéutica o alimento de uso medicinal, pagan IVA 22%.\n' +
+      'Y ojo con la consecuencia: sin la autorización previa, el art. 7 del Decreto 50/026 deja el envío fuera del régimen entero —ni franquicia ni 60%— y sólo queda devolverlo a origen a tu costo dentro de los 30 días.',
     category: 'productos-permisos',
     sourceIds: [
       'msp-productos-salud',
@@ -1387,7 +1499,25 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'El perfume y el maquillaje pagan IMESI y quedan fuera del régimen postal; el champú, el jabón, el dentífrico o el desodorante no, y entran pagando IVA.',
     answer:
-      'Hay que separar dos cosas que se mezclan todo el tiempo. Primero el IMESI. El art. 27 del Decreto 96/990, en la redacción del Decreto 396/012, grava los cosméticos, la perfumería, los artículos que se aplican al cuerpo para su exclusivo embellecimiento (las pestañas o uñas postizas encajan en esa definición), las máquinas de afeitar y los adminículos para aplicar cosméticos, como brochas y esponjas de maquillaje. Todo eso queda fuera del régimen postal: el art. 633 de la Ley 20.446 dice que el régimen no se aplica «en ningún caso» a la mercadería gravada por IMESI, así que no entra ni por franquicia ni por el 60%. El mismo artículo deja expresamente NO gravados los jabones de tocador, los jabones, cremas y brochas de afeitar, las pastas dentífricas, los cepillos de dientes, las aguas colonias, los desodorantes y antisudorales, el talco y el polvo para el cuerpo, los champúes y los protectores solares registrados ante el MSP; y pone en tasa 0% a acondicionadores y cremas de enjuague, decolorantes, tintes y fijadores de cabello y lociones para después de afeitar. Eso no queda fuera del régimen postal por IMESI y paga IVA 22%. Segundo, el control sanitario: el MSP nombra a los cosméticos entre los productos de salud que evalúa y publica que no autoriza su ingreso por particulares. Consultá el producto exacto, no la categoría comercial genérica.',
+      'Los cosméticos y la perfumería quedan fuera del régimen postal por el IMESI. Aparte, el MSP publica que no autoriza el ingreso de cosméticos por particulares. Son dos cosas que se mezclan todo el tiempo y hay que separar.\n' +
+      'Primero, el IMESI. El art. 27 del Decreto 96/990, en la redacción del Decreto 396/012, grava:\n' +
+      '- Los cosméticos y la perfumería.\n' +
+      '- Los artículos que se aplican al cuerpo para su exclusivo embellecimiento (las pestañas o uñas postizas encajan en esa definición).\n' +
+      '- Las máquinas de afeitar.\n' +
+      '- Los adminículos para aplicar cosméticos, como brochas y esponjas de maquillaje.\n' +
+      'Nada de eso entra ni por franquicia ni por el 60%: el art. 633 de la Ley 20.446 dice que el régimen postal no se aplica «en ningún caso» a la mercadería gravada por IMESI.\n' +
+      'El mismo art. 27 deja expresamente NO gravados:\n' +
+      '- Los jabones de tocador y los jabones, cremas y brochas de afeitar.\n' +
+      '- Las pastas dentífricas y los cepillos de dientes.\n' +
+      '- Las aguas colonias, los desodorantes y antisudorales, el talco y el polvo para el cuerpo.\n' +
+      '- Los champúes y los protectores solares registrados ante el MSP.\n' +
+      'Y pone en tasa 0%:\n' +
+      '- Los acondicionadores y cremas de enjuague.\n' +
+      '- Los decolorantes, tintes y fijadores de cabello.\n' +
+      '- Las lociones para después de afeitar.\n' +
+      'Los productos no gravados y los de tasa 0% no quedan fuera del régimen postal por IMESI y pagan IVA 22%.\n' +
+      'Segundo, el control sanitario: el MSP nombra a los cosméticos entre los productos de salud que evalúa.\n' +
+      'Consultá el producto exacto, no la categoría comercial genérica.',
     category: 'productos-permisos',
     sourceIds: [
       'decreto-96-990',
@@ -1416,7 +1546,21 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Los anteojos graduados y armazones no pueden ingresar a nombre de una persona física; la máquina de afeitar paga IMESI y queda fuera del régimen postal, la higiene común no.',
     answer:
-      'Lo óptico es el caso duro. Según el comunicado del MSP del 26 de agosto de 2024, que invoca los Decretos 474/968 y 03/008, los anteojos graduados, lentes de contacto, cristales y armazones no pueden ingresar a nombre de una persona física: sólo por empresas habilitadas ante el MSP. La única excepción cuantificada es la de los lentes de sol: un particular puede pedir, por única vez, la liberación de hasta 2 unidades para uso personal, con trámite pago en VUCE y declaración jurada de un técnico óptico habilitado. Sobre el IMESI, el art. 27 del Decreto 96/990 grava las «máquinas de afeitar», que define como «instrumento que se usa para rasurar, con el aditamento o no de un elemento cortante»; la definición no distingue entre manual y eléctrica, y el listado orientativo de Aduanas las nombra entre lo gravado. Por eso una afeitadora no entra por el régimen postal: lo gravado por IMESI queda fuera «en ningún caso» (Ley 20.446 art. 633). El mismo artículo deja expresamente NO gravados a los jabones de tocador, jabones, cremas y brochas de afeitar, dentífricos, cepillos de dientes, aguas colonias, desodorantes, talco y champúes, así que la higiene común no queda fuera del régimen postal por ese motivo y paga IVA 22%.',
+      'Los anteojos graduados, lentes de contacto, cristales y armazones sólo ingresan por empresas habilitadas ante el MSP, no a nombre de una persona física. Una afeitadora no entra por el régimen postal. La higiene común no queda fuera por IMESI y paga IVA 22%.\n' +
+      'Lo óptico es el caso duro: así lo establece el comunicado del MSP del 26 de agosto de 2024, que invoca los Decretos 474/968 y 03/008.\n' +
+      'La única excepción cuantificada es la de los lentes de sol, con estas condiciones:\n' +
+      '- Cantidad: un particular puede pedir, por única vez, la liberación de hasta 2 unidades para uso personal.\n' +
+      '- Trámite: es pago y se hace en VUCE.\n' +
+      '- Declaración jurada: tiene que ser de un técnico óptico habilitado.\n' +
+      'La afeitadora queda afuera por el IMESI:\n' +
+      '- Qué está gravado: el art. 27 del Decreto 96/990 grava las «máquinas de afeitar», que define como «instrumento que se usa para rasurar, con el aditamento o no de un elemento cortante».\n' +
+      '- Manual o eléctrica: la definición no distingue entre una y otra, y el listado orientativo de Aduanas nombra a esas máquinas entre lo gravado.\n' +
+      '- Consecuencia: lo gravado por IMESI no entra por el régimen postal «en ningún caso» (Ley 20.446 art. 633).\n' +
+      'En higiene, el mismo art. 27 deja expresamente NO gravados:\n' +
+      '- Los jabones de tocador.\n' +
+      '- Los jabones, cremas y brochas de afeitar.\n' +
+      '- Los dentífricos y los cepillos de dientes.\n' +
+      '- Las aguas colonias, los desodorantes, el talco y los champúes.',
     category: 'productos-permisos',
     sourceIds: [
       'decreto-96-990',
@@ -1462,7 +1606,9 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'No necesariamente, pero la exoneración no es automática: hay regímenes formales de retorno y sustitución.',
     answer:
-      'El Código Aduanero permite autorizar la sustitución gratuita de una mercadería defectuosa por otra equivalente, y el Decreto 98/015 regula retorno, reparación y sustitución. Hay que acreditar la exportación o importación anterior, la garantía y la equivalencia, y tramitar el régimen que corresponda. No aceptes que el vendedor simplemente declare “US$ 0”: consultá a Aduanas o a un despachante antes de enviar el bien al exterior o recibir el reemplazo.',
+      'El Código Aduanero permite autorizar la sustitución gratuita de una mercadería defectuosa por otra equivalente, y el Decreto 98/015 regula retorno, reparación y sustitución.\n' +
+      'Hay que acreditar la exportación o importación anterior, la garantía y la equivalencia, y tramitar el régimen que corresponda.\n' +
+      'No aceptes que el vendedor simplemente declare “US$ 0”: consultá a Aduanas o a un despachante antes de enviar el bien al exterior o recibir el reemplazo.',
     category: 'productos-permisos',
     sourceIds: ['carou-159', 'decreto-98-015', 'decreto-50-026'],
     basis: 'procedimiento',
@@ -1474,7 +1620,18 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Buena parte está directamente prohibida por correo: no es un trámite que se saque, es una prohibición.',
     answer:
-      'Acá el freno no es tributario, es sanitario, y no se resuelve con un certificado. El Anexo de la Resolución MGAP 1.720/021, del 17 de diciembre de 2021, prohíbe ingresar por encomienda o correo semillas, plantas, frutas y verduras frescas, animales vivos, alimentos de origen animal, fertilizantes y plaguicidas. No hay franja de uso personal ni cantidad mínima que lo habilite, y no localizamos ningún trámite en VUCE dirigido a persona física para traerlos: no es «hacé el trámite», es que por esta vía no entran. Hay un umbral de cantidad que sí figura: los productos vegetales acondicionados al detalle —té, especias, orégano— están prohibidos sólo en envases de más de 500 gramos. La nómina tampoco es taxativa: cualquier otro producto puede quedar prohibido si le falta el certificado oficial. Para el alimento envasado que no cae en la prohibición, el IVA es 22% salvo que esté en la lista de tasa mínima del 10%.',
+      'Semillas, plantas, fertilizantes y alimentos de origen animal, no. Acá el freno no es tributario, es sanitario, y no se resuelve con un certificado: no es «hacé el trámite», es que por esta vía no entran.\n' +
+      'El Anexo de la Resolución MGAP 1.720/021, del 17 de diciembre de 2021, prohíbe ingresar por encomienda o correo:\n' +
+      '- Semillas y plantas.\n' +
+      '- Frutas y verduras frescas.\n' +
+      '- Animales vivos.\n' +
+      '- Alimentos de origen animal.\n' +
+      '- Fertilizantes y plaguicidas.\n' +
+      'No hay franja de uso personal ni cantidad mínima que los habilite, y no localizamos ningún trámite en VUCE dirigido a persona física para traerlos.\n' +
+      'Para otros productos, la situación es esta:\n' +
+      '- Vegetales acondicionados al detalle: acá sí figura un umbral de cantidad. El té, las especias o el orégano están prohibidos sólo en envases de más de 500 gramos.\n' +
+      '- Cualquier otro producto: puede quedar prohibido si le falta el certificado oficial, porque la nómina tampoco es taxativa.\n' +
+      '- Alimento envasado que no cae en la prohibición: el IVA es 22% salvo que esté en la lista de tasa mínima del 10%.',
     category: 'productos-permisos',
     sourceIds: ['mgap-1720-021', 'dna-productos', 'decreto-50-026'],
     basis: 'norma',
@@ -1498,7 +1655,19 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Las armas están prohibidas en el canal postal y para las miras no hay vía de persona física; con cuchillos y airsoft no hay norma.',
     answer:
-      'Empecemos por lo que no es un trámite. Según la DNA, las armas están directamente prohibidas en el régimen de encomiendas postales internacionales: no es cuestión de conseguir el permiso, no entran por ese canal. Las miras térmicas y de visión nocturna sólo pueden importarse a través de empresas registradas ante el Servicio de Material y Armamento, con certificado previo (Decreto 345/020 art. 1 lit. g e inciso 3, en la redacción del Decreto 229/021), y el permiso del SMA se tramita en VUCE como empresa o despachante, con un costo de 2 UR: no existe modalidad para persona física. Una mira telescópica común, ni térmica ni nocturna, no figura entre los materiales controlados del decreto, aunque la Aduana la liste como controlada por el SMA. Para airsoft, réplicas y aire comprimido no hay norma vigente: el proyecto de ley de armas de aire comprimido no fue sancionado y ni la Ley 19.247 ni los Decretos 377/016 y 345/020 mencionan «aire comprimido», «réplica» ni «airsoft»; la única base es que la DNA lista «pistolas de aire comprimido» entre la mercadería controlada por el SMA, que es criterio administrativo, no norma. Con cuchillos y sprays de defensa no encontramos ninguna norma uruguaya que los prohíba o restrinja por encomienda; lo único adyacente es que el Correo prohíbe gases comprimidos y aerosoles como mercancía peligrosa, por el envase y no por la función. La lista de Aduanas es orientativa y no taxativa.',
+      'Las armas no: según la DNA, están directamente prohibidas en el régimen de encomiendas postales internacionales. Con miras, réplicas y cuchillos, depende del caso.\n' +
+      'Lo de las armas no es un trámite ni es cuestión de conseguir el permiso: no entran por ese canal.\n' +
+      'Las miras térmicas y de visión nocturna tienen estas condiciones:\n' +
+      '- Vía de importación: sólo a través de empresas registradas ante el Servicio de Material y Armamento (SMA), con certificado previo (Decreto 345/020 art. 1 lit. g e inciso 3, en la redacción del Decreto 229/021).\n' +
+      '- Permiso del SMA: se tramita en VUCE como empresa o despachante, con un costo de 2 UR. No existe modalidad para persona física.\n' +
+      'Una mira telescópica común, ni térmica ni nocturna, no figura entre los materiales controlados del decreto, aunque la Aduana la liste como controlada por el SMA.\n' +
+      'Para airsoft, réplicas y aire comprimido no hay norma vigente:\n' +
+      '- Proyecto de ley: el de armas de aire comprimido no fue sancionado.\n' +
+      '- Ley y decretos: ni la Ley 19.247 ni los Decretos 377/016 y 345/020 mencionan «aire comprimido», «réplica» ni «airsoft».\n' +
+      '- Única base: la DNA lista «pistolas de aire comprimido» entre la mercadería controlada por el SMA, que es criterio administrativo, no norma.\n' +
+      'Con cuchillos y sprays de defensa no encontramos ninguna norma uruguaya que los prohíba o restrinja por encomienda.\n' +
+      'Lo único adyacente es que el Correo prohíbe gases comprimidos y aerosoles como mercancía peligrosa, por el envase y no por la función.\n' +
+      'La lista de Aduanas es orientativa y no taxativa.',
     category: 'productos-permisos',
     sourceIds: ['decreto-345-020', 'dna-productos', 'dna-prohibidos'],
     basis: 'zona-gris',
@@ -1531,7 +1700,12 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'No están excluidos por ser electrónica; importan valor, cantidad, radiofrecuencia y batería.',
     answer:
-      'Una unidad para uso personal puede entrar por el régimen postal si cumple valor, peso y demás condiciones. Si el equipo transmite radiofrecuencia puede requerir certificado de URSEC, salvo que opere únicamente con Wi‑Fi (802.11, en 2,4 y 5,8 GHz) y/o Bluetooth, caso en el que las Resoluciones URSEC 275/021 y 297/021 dejan afuera su intervención: una laptop, una consola o una GPU sin módem celular no la necesitan. Si contiene batería, el operador aplica sus reglas de transporte; varias unidades iguales pueden parecer comerciales.',
+      'Sí, una unidad para uso personal puede entrar por el régimen postal si cumple valor, peso y demás condiciones.\n' +
+      'Además, hay que mirar estos puntos:\n' +
+      '- Si transmite radiofrecuencia: el equipo puede requerir certificado de URSEC, salvo que opere únicamente con Wi‑Fi (802.11, en 2,4 y 5,8 GHz) y/o Bluetooth.\n' +
+      '- Si sólo usa Wi‑Fi y/o Bluetooth: las Resoluciones URSEC 275/021 y 297/021 dejan afuera la intervención de URSEC. Una laptop, una consola o una GPU sin módem celular no la necesitan.\n' +
+      '- Si contiene batería: el operador aplica sus reglas de transporte.\n' +
+      '- Si son varias unidades iguales: pueden parecer comerciales.',
     category: 'productos-permisos',
     sourceIds: ['decreto-50-026', 'ursec-importacion', 'dna-productos'],
     basis: 'procedimiento',
@@ -1593,7 +1767,9 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Puede exigir respaldo del pago y del valor; llevá solo lo necesario para ese envío.',
     answer:
-      'La guía oficial para retenidos pide comprobante de pago impreso y el instrumento utilizado, además de factura y orden. El Decreto 50/026 habilita a Aduanas a exigir la información y documentación necesaria. Eso no significa que el registro de franquicias reciba tu historial bancario: si te solicitan un estado de cuenta, pedí el motivo y ocultá movimientos ajenos cuando el trámite lo permita, dejando visibles titular, comercio, fecha y monto de esa compra.',
+      'Puede pedirte datos del pago: la guía oficial para retenidos pide comprobante de pago impreso y el instrumento utilizado, además de factura y orden.\n' +
+      'El Decreto 50/026 habilita a Aduanas a exigir la información y documentación necesaria. Eso no significa que el registro de franquicias reciba tu historial bancario.\n' +
+      'Si te solicitan un estado de cuenta, pedí el motivo y ocultá movimientos ajenos cuando el trámite lo permita, dejando visibles titular, comercio, fecha y monto de esa compra.',
     category: 'retenidos-reclamos',
     sourceIds: ['decreto-50-026', 'dna-retenidos', 'mef-datos-franquicia'],
     basis: 'zona-gris',
@@ -1957,7 +2133,12 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     question: '¿Puedo usar el régimen del 60% para traer mercadería que voy a revender?',
     shortAnswer: 'Sí: la prestación única admite personas jurídicas y no exige uso personal.',
     answer:
-      'El Decreto 50/026 art. 2 abre la prestación única a "los titulares, sean personas físicas o jurídicas" y no le pone la condición de uso personal; la propia DNA publica que "se pueden amparar personas jurídicas o personas físicas de cualquier edad". La exigencia de uso personal y sin fines comerciales está en los arts. 3 y 4, que regulan la franquicia. Cumpliendo US$ 800 de factura, 20 kg y las exclusiones del art. 7, un envío para revender entra por esta vía sin DUA y sin despachante. Lo que no cambia es la obligación fiscal de vender formalmente.',
+      'Sí. Cumpliendo US$ 800 de factura, 20 kg y las exclusiones del art. 7 del Decreto 50/026, un envío para revender entra por esta vía sin DUA y sin despachante.\n' +
+      'Lo que no cambia es la obligación fiscal de vender formalmente.\n' +
+      'Esto es lo que dicen el decreto y la DNA:\n' +
+      '- Art. 2: abre la prestación única a "los titulares, sean personas físicas o jurídicas" y no le pone la condición de uso personal.\n' +
+      '- Arts. 3 y 4: regulan la franquicia, y ahí está la exigencia de uso personal y sin fines comerciales.\n' +
+      '- La propia DNA: publica que "se pueden amparar personas jurídicas o personas físicas de cualquier edad".',
     category: 'importacion-comercial',
     sourceIds: ['decreto-50-026', 'dna-prestacion-unica', 'dna-franquicia'],
     basis: 'norma',
@@ -1987,7 +2168,9 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     question: '¿Tengo que abrir la unipersonal antes de importar o después?',
     shortAnswer: 'Para importar por el 60% no hace falta; para vender de forma habitual sí.',
     answer:
-      'Aduana no pide RUT para liberar un envío bajo la prestación única: el régimen admite titulares personas físicas o jurídicas. Lo que exige empresa es vender de forma habitual, y eso se resuelve ante DGI y BPS, no ante la Aduana. El segundo motivo aparece al escalar: la DNA publica que una persona física puede realizar hasta dos DUA por año, así que importar seguido por Régimen General se hace con empresa. Si elegís monotributo, tené presente que el Decreto 220/998 art. 132 te hace pagar el IVA de la importación como no contribuyente: queda como costo, no como crédito.',
+      'Aduana no pide RUT para liberar un envío bajo la prestación única: el régimen admite titulares personas físicas o jurídicas. Lo que exige empresa es vender de forma habitual, y eso se resuelve ante DGI y BPS, no ante la Aduana.\n' +
+      'El segundo motivo para tener empresa aparece al escalar: la DNA publica que una persona física puede realizar hasta dos DUA por año, así que importar seguido por Régimen General se hace con empresa.\n' +
+      'Si elegís monotributo, tené presente que el Decreto 220/998 art. 132 te hace pagar el IVA de la importación como no contribuyente: queda como costo, no como crédito.',
     category: 'importacion-comercial',
     sourceIds: ['decreto-50-026', 'dna-prestacion-unica', 'dna-regimen-general', 'decreto-220-998'],
     basis: 'norma',
@@ -2002,7 +2185,10 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     question: '¿Unos auriculares Bluetooth necesitan homologación de URSEC?',
     shortAnswer: 'No: URSEC exceptúa a los dispositivos que sólo usan Wi-Fi 4/5/6 y/o Bluetooth.',
     answer:
-      'URSEC interviene sobre el equipamiento emisor de radiofrecuencia, pero su propio trámite publica la excepción: "no es necesaria la intervención de URSEC para el ingreso al país de dispositivos que operen únicamente con las tecnologías Wifi4, Wifi5 y Wifi6 y/o Bluetooth". Un celular no queda amparado, porque además usa redes móviles: URSEC lista expresamente las terminales de telecomunicaciones móviles. Si el equipo suma otra tecnología, la excepción no lo cubre.',
+      'No, si operan únicamente con Bluetooth: URSEC interviene sobre el equipamiento emisor de radiofrecuencia, pero su propio trámite publica la excepción.\n' +
+      '- Qué dice la excepción: "no es necesaria la intervención de URSEC para el ingreso al país de dispositivos que operen únicamente con las tecnologías Wifi4, Wifi5 y Wifi6 y/o Bluetooth".\n' +
+      '- Si el equipo suma otra tecnología: la excepción no lo cubre.\n' +
+      '- Si es un celular: no queda amparado, porque además usa redes móviles. URSEC lista expresamente las terminales de telecomunicaciones móviles.',
     category: 'productos-permisos',
     sourceIds: ['ursec-importacion'],
     basis: 'procedimiento',
@@ -2014,7 +2200,11 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'No hay autorización previa para cargadores; los adaptadores de enchufe y zapatillas sí la requieren.',
     answer:
-      'El Reglamento de Seguridad de Productos Eléctricos de Baja Tensión alcanza a los productos por encima de 50 V en corriente alterna, así que un cargador de pared queda dentro de su ámbito y URSEA puede exigirle al importador que demuestre el cumplimiento. Pero la lista de productos que necesitan autorización antes de comercializar (Anexos II, V y VI) es cerrada y no incluye cargadores ni fuentes de alimentación: sí incluye adaptadores, prolongadores, fichas y tomacorrientes, cables de instalación y otros. Guardá igual la ficha técnica y el certificado del fabricante.',
+      'No necesita autorización antes de comercializar, pero URSEA puede exigirle al importador que demuestre el cumplimiento del Reglamento de Seguridad de Productos Eléctricos de Baja Tensión.\n' +
+      '- Por qué lo alcanza el reglamento: rige para los productos por encima de 50 V en corriente alterna, así que un cargador de pared queda dentro de su ámbito.\n' +
+      '- Por qué no necesita autorización previa: la lista de productos que la necesitan (Anexos II, V y VI) es cerrada y no incluye cargadores ni fuentes de alimentación.\n' +
+      '- Qué sí incluye esa lista: adaptadores, prolongadores, fichas y tomacorrientes, cables de instalación y otros.\n' +
+      'Guardá igual la ficha técnica y el certificado del fabricante.',
     category: 'productos-permisos',
     sourceIds: ['ursea-productos'],
     basis: 'procedimiento',
@@ -2025,7 +2215,11 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     question: '¿Puedo importar power banks por courier para revender?',
     shortAnswer: 'En la práctica no: los operadores no transportan baterías de litio sueltas.',
     answer:
-      'No es un permiso que se saque, es una restricción de transporte. Un power bank es una batería de litio sin dispositivo asociado, y los operadores postales publican que no las transportan. Aunque el envío cumpla US$ 800 y 20 kg, la vía puerta a puerta se cae: quedan la carga con documentación de mercancía peligrosa (DUA y despachante) o comprar a un importador local. Confirmá la política de tu operador antes de pagarle al proveedor.',
+      'No por la vía puerta a puerta: un power bank es una batería de litio sin dispositivo asociado, y los operadores postales publican que no las transportan.\n' +
+      'No es un permiso que se saque, es una restricción de transporte: esa vía se cae aunque el envío cumpla US$ 800 y 20 kg. Quedan dos opciones:\n' +
+      '- Traerlos por carga: con documentación de mercancía peligrosa (DUA y despachante).\n' +
+      '- Comprar en plaza: a un importador local.\n' +
+      'Confirmá la política de tu operador antes de pagarle al proveedor.',
     category: 'productos-permisos',
     sourceIds: ['gripper-baterias', 'dna-productos', 'decreto-50-026'],
     basis: 'procedimiento',
@@ -2053,7 +2247,31 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Mirá el detalle con identidad digital y denunciá; no hay procedimiento publicado que te devuelva el cupo.',
     answer:
-      'No es un caso raro y no lo inventó Reddit: lo comunica la propia Aduana. El 21 de agosto de 2025 la DNA informó una maniobra en la que se usaron "más de 60 cédulas de identidad" para tramitar "más de 250 envíos en el último año", y presentó denuncia por "presunto delito continuado de contrabando en concurrencia con presunto delito de usurpación de identidad". El registro de identidad de franquicias que la DNA abrió después existe justamente para eso: su propia página dice que busca "evitando posibles fraudes o situaciones de usurpación de identidad, que lesionen los derechos de los consumidores". Qué podés hacer, en orden. Primero, mirar el dato antes de discutirlo: el trámite oficial "Consulte franquicias utilizadas" te muestra cuántos envíos tenés registrados bajo el régimen, y se entra con identidad digital (para subir de usuario básico a nivel intermedio hay tres vías: videollamada, firma digital o presencial). No lo confundas con la consulta pública de franquicias, que es un cubo estadístico agregado y no muestra tu cupo personal. Segundo, denunciar: "Recepción de denuncias en aduana" es un trámite gratuito, que se puede hacer en línea, presencial o por teléfono al 0800 1855, y pide fecha y lugar de los hechos, autor o datos que lo identifiquen y una descripción clara de la situación, más la documentación de respaldo que tengas (capturas, correos, la propia consulta de franquicias). Pedí número de expediente. Tercero, tus datos: la DNA es responsable de la base y su página de Datos Personales habilita ejercer acceso, rectificación, actualización, inclusión o supresión escribiendo a DatosPersonales@aduanas.gub.uy, al amparo de la Ley 18.331 y con el procedimiento aprobado por su Resolución 04/2024. Es el canal de tus datos, no un recurso tributario, pero deja constancia fechada. Y acá va lo que no encontramos, que es la parte que importa: no localizamos ningún procedimiento publicado para que te devuelvan un cupo que consumió un tercero. No está en el Decreto 50/026, no está en la RG DNA 10/2026 que creó el registro, no está en la página del régimen de franquicia ni en el trámite de franquicias utilizadas. Lo más parecido que publica la DNA es de abril de 2023 y del régimen anterior: que un envío no ocupe uno de los tres lugares si "el operador postal transmita a la Dirección Nacional de Aduanas que a pedido de su cliente el envío correspondiente no queda amparado en la franquicia" — pero ahí el cliente es quien despachó el envío, no vos. Registrate en el registro de identidad igual: no te devuelve lo consumido, pero cierra la puerta hacia adelante. Último punto, sin dramatizarlo: el art. 632 de la Ley 20.446 apunta a "los titulares de operaciones de importación" que declararon inexactamente el valor o la procedencia, y concede una vista previa de diez días hábiles. No decimos que se sancione a la víctima —no localizamos norma ni caso que lo diga—; decimos que el nombre que figura en esas operaciones es el tuyo, y que por eso conviene tener la denuncia presentada y numerada antes de que llegue cualquier notificación.',
+      'Mirá cuántos envíos tenés registrados, denunciá en Aduana y usá el canal de datos personales, en ese orden. No localizamos ningún procedimiento publicado para que te devuelvan un cupo que consumió un tercero.\n' +
+      'No es un caso raro y no lo inventó Reddit, lo comunica la propia Aduana:\n' +
+      '- Maniobra informada: el 21 de agosto de 2025 la DNA informó una en la que se usaron "más de 60 cédulas de identidad" para tramitar "más de 250 envíos en el último año".\n' +
+      '- Denuncia de la DNA: la presentó por "presunto delito continuado de contrabando en concurrencia con presunto delito de usurpación de identidad".\n' +
+      '- Registro de identidad de franquicias: la DNA lo abrió después justamente para eso. Su página dice que busca "evitando posibles fraudes o situaciones de usurpación de identidad, que lesionen los derechos de los consumidores".\n' +
+      'Qué podés hacer, en orden:\n' +
+      '- Primero, mirar el dato: antes de discutirlo, el trámite oficial "Consulte franquicias utilizadas" te muestra cuántos envíos tenés registrados bajo el régimen.\n' +
+      '- Cómo se entra: con identidad digital. Para subir de usuario básico a nivel intermedio hay tres vías: videollamada, firma digital o presencial.\n' +
+      '- No lo confundas: la consulta pública de franquicias es otra cosa, un cubo estadístico agregado que no muestra tu cupo personal.\n' +
+      '- Segundo, denunciar: "Recepción de denuncias en aduana" es un trámite gratuito, que se puede hacer en línea, presencial o por teléfono al 0800 1855. Pedí número de expediente.\n' +
+      '- Qué pide la denuncia: fecha y lugar de los hechos, autor o datos que lo identifiquen y una descripción clara de la situación, más la documentación de respaldo que tengas (capturas, correos, la propia consulta de franquicias).\n' +
+      '- Tercero, tus datos: la DNA es responsable de la base y su página de Datos Personales habilita ejercer acceso, rectificación, actualización, inclusión o supresión escribiendo a DatosPersonales@aduanas.gub.uy.\n' +
+      'Ese pedido se hace al amparo de la Ley 18.331 y con el procedimiento aprobado por la Resolución 04/2024 de la DNA. Es el canal de tus datos, no un recurso tributario, pero deja constancia fechada.\n' +
+      'La parte que importa es lo que no encontramos: el procedimiento para que te devuelvan el cupo no está en ninguno de estos lugares:\n' +
+      '- El Decreto 50/026.\n' +
+      '- La RG DNA 10/2026, que creó el registro.\n' +
+      '- La página del régimen de franquicia.\n' +
+      '- El trámite de franquicias utilizadas.\n' +
+      'Lo más parecido que publica la DNA es que un envío no ocupe uno de los tres lugares, pero con estos límites:\n' +
+      '- Fecha: es de abril de 2023 y del régimen anterior.\n' +
+      '- Condición: que "el operador postal transmita a la Dirección Nacional de Aduanas que a pedido de su cliente el envío correspondiente no queda amparado en la franquicia".\n' +
+      '- Quién es el cliente: ahí es quien despachó el envío, no vos.\n' +
+      'Registrate en el registro de identidad igual: no te devuelve lo consumido, pero cierra la puerta hacia adelante.\n' +
+      'Último punto, sin dramatizarlo: el art. 632 de la Ley 20.446 apunta a "los titulares de operaciones de importación" que declararon inexactamente el valor o la procedencia, y concede una vista previa de diez días hábiles.\n' +
+      'No decimos que se sancione a la víctima (no localizamos norma ni caso que lo diga), sino que el nombre que figura en esas operaciones es el tuyo. Por eso conviene tener la denuncia presentada y numerada antes de cualquier notificación.',
     category: 'retenidos-reclamos',
     sourceIds: [
       'dna-caso-60-cedulas',
@@ -2088,7 +2306,26 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Usa tu misma franquicia: la plataforma no crea un cupo aparte y verifica el tuyo dos veces.',
     answer:
-      'El canal existe y Mercado Libre lo documenta: su ayuda para Uruguay ofrece "productos enviados desde China" que llegan "sin trámites de aduana", y aclara que corren "las siguientes normas vigentes en Uruguay". Traducido: no hay franquicia de Mercado Libre. La propia página publica la franquicia anual de hasta US$ 800 usable "en un máximo de 3 envíos por año, en compras en Mercado Libre como en otras plataformas", el máximo de 20 kg por envío y que el nombre y número de identificación de la compra deben coincidir con los del titular del medio de pago. Es el art. 4 del Decreto 50/026 escrito con las palabras de la plataforma. Los importes tampoco son un recargo de la plataforma: con franquicia, exento de aranceles y con IVA del 22%; sin franquicia, el 60%. El mínimo de US$ 20 por envío que la plataforma publica también sale de la norma, y de dos lugares distintos: es el mínimo de la prestación única (Ley 20.446 art. 627) y, para el IVA de los envíos postales, el del art. 13 lit. B del Título 10 del Texto Ordenado 2023 — que además trae una salvedad que la plataforma no menciona, porque no se aplica cuando el envío está "integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto". No lo trates como el Import Fees Deposit de Amazon: ahí el checkout recauda una estimación. Acá el Decreto 50/026 art. 8 pone la liquidación y el pago en cabeza del operador postal que desconsolida, y le prohíbe entregarte la mercadería "hasta haber acreditado dicho pago" ante la DNA. Lo que Mercado Libre sí publica es la contracara de eso, y conviene leerla antes de comprar: si en la segunda verificación ya no te quedan cupos, "la compra se canceló (no podrás retirarla), por lo que recibirás el reembolso". O sea que un cupo mal contado no termina en un pago extra, termina en un paquete que no vas a recibir. Dos aclaraciones más. El registro del emisor que Aduanas exige desde el 1.º de febrero de 2027 para exonerar el IVA en envíos elegibles de Estados Unidos de hasta US$ 200 no se aplica a los envíos desde China que describe esta ayuda de Mercado Libre. Y el tope de "un máximo de 5 unidades del mismo producto por orden" es una regla de la plataforma, no de la norma: ninguna disposición fija ese número, el test legal de uso personal sigue siendo cualitativo. Si necesitás saber quién responde por el envío, pedile a la plataforma el operador postal que hace la entrega y verificalo en el registro de URSEC: Mercado Libre es el marketplace, no el operador.',
+      'Sí, usa tu franquicia: no hay franquicia de Mercado Libre. El canal existe y su ayuda para Uruguay ofrece "productos enviados desde China" que llegan "sin trámites de aduana".\n' +
+      'La ayuda aclara que corren "las siguientes normas vigentes en Uruguay". Esto es lo que publica la propia página:\n' +
+      '- Franquicia anual: hasta US$ 800, usable "en un máximo de 3 envíos por año, en compras en Mercado Libre como en otras plataformas".\n' +
+      '- Peso: máximo de 20 kg por envío.\n' +
+      '- Titular: el nombre y número de identificación de la compra deben coincidir con los del titular del medio de pago.\n' +
+      'Es el art. 4 del Decreto 50/026 escrito con las palabras de la plataforma.\n' +
+      'Los importes tampoco son un recargo de la plataforma: con franquicia, exento de aranceles y con IVA del 22%; sin franquicia, el 60%.\n' +
+      'El mínimo de US$ 20 por envío que la plataforma publica también sale de la norma, y de dos lugares distintos, el segundo con una salvedad:\n' +
+      '- Prestación única: es el mínimo que fija la Ley 20.446 art. 627.\n' +
+      '- IVA de los envíos postales: es el mínimo del art. 13 lit. B del Título 10 del Texto Ordenado 2023.\n' +
+      '- Salvedad en el IVA: la plataforma no la menciona, pero ese mínimo no se aplica cuando el envío está "integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto".\n' +
+      'No lo trates como el Import Fees Deposit de Amazon: ahí el checkout recauda una estimación. Acá rige el Decreto 50/026 art. 8:\n' +
+      '- Liquidación y pago: los pone en cabeza del operador postal que desconsolida.\n' +
+      '- Entrega: le prohíbe a ese operador entregarte la mercadería "hasta haber acreditado dicho pago" ante la DNA.\n' +
+      'Lo que Mercado Libre sí publica es la contracara de eso, y conviene leerla antes de comprar: si en la segunda verificación ya no te quedan cupos, "la compra se canceló (no podrás retirarla), por lo que recibirás el reembolso".\n' +
+      'O sea que un cupo mal contado no termina en un pago extra, termina en un paquete que no vas a recibir.\n' +
+      'Dos aclaraciones más:\n' +
+      '- Registro del emisor: el que Aduanas exige desde el 1.º de febrero de 2027 para exonerar el IVA en envíos elegibles de Estados Unidos de hasta US$ 200 no se aplica a los envíos desde China que describe esta ayuda de Mercado Libre.\n' +
+      '- Tope de unidades: "un máximo de 5 unidades del mismo producto por orden" es una regla de la plataforma, no de la norma. Ninguna disposición fija ese número, el test legal de uso personal sigue siendo cualitativo.\n' +
+      'Si necesitás saber quién responde por el envío, pedile a la plataforma el operador postal que hace la entrega y verificalo en el registro de URSEC: Mercado Libre es el marketplace, no el operador.',
     category: 'correo-courier-plataformas',
     sourceIds: [
       'ml-compra-internacional',
@@ -2120,7 +2357,25 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Lo pagado no vuelve; el reemplazo por garantía sí puede entrar sin tributar de nuevo, pero consume franquicia.',
     answer:
-      'Son tres preguntas distintas y sólo una tiene buena respuesta. Devolver porque no te sirve o no te gustó: no localizamos ningún régimen que te reintegre los tributos pagados por un envío postal que después reexportás. Los regímenes uruguayos de devolución de tributos miran para el otro lado: el Régimen de Devolución de Tributos a la Exportación que administra la DNA devuelve tributos al exportador, y el régimen devolutivo ("draw back") del art. 1 lit. C de la Ley 18.184 restituye lo pagado por importar insumos que después se exportan transformados, pero su art. 1 lo abre sólo a "los titulares de actividades industriales". Ninguno de los dos alcanza al consumidor que devuelve una compra. Y el "retorno de mercadería" del CAROU art. 152 tampoco es esto: es para mercadería que tenía libre circulación antes de su exportación definitiva y vuelve al territorio aduanero, no para el consumidor que le devuelve una compra al vendedor del exterior. Lo que sí tenés es contra el vendedor, no contra la Aduana: la Ley 17.250 art. 16 te da cinco días hábiles para rescindir una compra a distancia. Eso puede devolverte el precio; no te devuelve el IVA ni el 60%. Reemplazo por garantía: acá sí hay norma, y es buena. El CAROU art. 159 permite que la DNA autorice que la mercadería importada "que resulte defectuosa o inadecuada para el fin al que está destinada, sea sustituida, sin el pago de tributos, por otra de la misma clasificación arancelaria, calidad comercial, valor y características técnicas, que sea enviada gratuitamente, en razón de una obligación contractual o legal de garantía"; y la defectuosa "deberá ser devuelta a origen exenta del pago de los tributos a la exportación, cuando corresponda, o podrá ser sometida a los destinos aduaneros de abandono o destrucción". Leelo bien: es no volver a pagar, no recuperar lo pagado. Y no es el trámite del carrito: el Decreto 98/015 da un año desde el libramiento de la mercadería importada, prorrogable un año más por resolución fundada (art. 7), y exige ajustarse a las condiciones de la declaración de importación definitiva más informe técnico que pruebe que la mercadería es defectuosa o inadecuada y documento que compruebe la obligación legal o contractual de garantía vigente que implique sustituirla gratuitamente (art. 8). Tercera pregunta, la que nadie contesta en los hilos: el envío de reposición, ¿consume uno de los tres? Si entra por el régimen postal amparado en franquicia, sí. El Decreto 50/026 art. 4 lit. c cuenta hasta tres veces por año civil "independientemente de sus respectivos montos y características", y no hay excepción para garantías, reposiciones ni reenvíos; la única excepción del artículo es la de su inciso final, que alcanza a libros y medicamentos de uso personal —y que la RG DNA 11/2026, en su num. 26, extiende también a la cuenta de los tres envíos—. Antes de mandar nada al exterior, pedí por escrito a la DNA o a un despachante cuál de las dos vías corresponde a tu caso: el art. 159 no se activa porque el vendedor escriba "warranty replacement" en la guía.',
+      'Por garantía, la DNA puede autorizar un reemplazo sin que vuelvas a pagar tributos. Si devolvés porque no te sirve o no te gustó, no localizamos ningún régimen que te reintegre los tributos pagados por un envío postal que después reexportás.\n' +
+      'Son tres preguntas distintas y sólo una tiene buena respuesta. En la devolución, los regímenes uruguayos miran para el otro lado y ninguno de estos alcanza al consumidor que devuelve una compra:\n' +
+      '- Devolución a la exportación: el Régimen de Devolución de Tributos a la Exportación que administra la DNA devuelve tributos al exportador.\n' +
+      '- Régimen devolutivo ("draw back"): el art. 1 lit. C de la Ley 18.184 restituye lo pagado por importar insumos que después se exportan transformados, pero su art. 1 lo abre sólo a "los titulares de actividades industriales".\n' +
+      '- CAROU art. 152: el "retorno de mercadería" es para la que tenía libre circulación antes de su exportación definitiva y vuelve al territorio aduanero, no para el consumidor que le devuelve una compra al vendedor del exterior.\n' +
+      'Lo que sí tenés es contra el vendedor, no contra la Aduana: la Ley 17.250 art. 16 te da cinco días hábiles para rescindir una compra a distancia. Eso puede devolverte el precio; no te devuelve el IVA ni el 60%.\n' +
+      'Reemplazo por garantía: acá sí hay norma, y es buena. Leelo bien: es no volver a pagar, no recuperar lo pagado. El CAROU art. 159 prevé dos cosas:\n' +
+      '- Sustitución: permite que la DNA autorice que la mercadería importada "que resulte defectuosa o inadecuada para el fin al que está destinada, sea sustituida, sin el pago de tributos, por otra de la misma clasificación arancelaria, calidad comercial, valor y características técnicas, que sea enviada gratuitamente, en razón de una obligación contractual o legal de garantía".\n' +
+      '- Destino de la defectuosa: "deberá ser devuelta a origen exenta del pago de los tributos a la exportación, cuando corresponda, o podrá ser sometida a los destinos aduaneros de abandono o destrucción".\n' +
+      'Y no es el trámite del carrito. El Decreto 98/015 fija un plazo y exige lo siguiente:\n' +
+      '- Plazo (art. 7): un año desde el libramiento de la mercadería importada, prorrogable un año más por resolución fundada.\n' +
+      '- Declaración (art. 8): ajustarse a las condiciones de la declaración de importación definitiva.\n' +
+      '- Informe técnico (art. 8): tiene que probar que la mercadería es defectuosa o inadecuada.\n' +
+      '- Documento de garantía (art. 8): tiene que comprobar la obligación legal o contractual de garantía vigente que implique sustituir la mercadería gratuitamente.\n' +
+      'Tercera pregunta, la que nadie contesta en los hilos: el envío de reposición, ¿consume uno de los tres? Si entra por el régimen postal amparado en franquicia, sí. Las normas dicen esto:\n' +
+      '- Cómo se cuentan: el Decreto 50/026 art. 4 lit. c cuenta hasta tres veces por año civil "independientemente de sus respectivos montos y características".\n' +
+      '- Garantías, reposiciones y reenvíos: no hay excepción para ellos.\n' +
+      '- Única excepción del artículo: la de su inciso final, que alcanza a libros y medicamentos de uso personal. La RG DNA 11/2026, en su num. 26, la extiende también a la cuenta de los tres envíos.\n' +
+      'Antes de mandar nada al exterior, pedí por escrito a la DNA o a un despachante cuál de las dos vías corresponde a tu caso: el art. 159 no se activa porque el vendedor escriba "warranty replacement" en la guía.',
     category: 'franquicia-impuestos',
     sourceIds: [
       'carou-159',
@@ -2159,7 +2414,60 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'El libro está exonerado de todo tributo y tiene canal propio; el CD o DVD de obra musical o cinematográfica, sólo del IVA.',
     answer:
-      'La respuesta cambia entera según el régimen que uses, y esa es la parte que casi nadie separa. Con FRANQUICIA la exoneración existe y sí llega a la importación. El art. 38 del Título 10 del Texto Ordenado 2023 exonera las enajenaciones de "Diarios, periódicos, revistas, libros y folletos de cualquier naturaleza, con excepción de los pornográficos" (lit. H) y también las de "Obras de carácter musical y cinematográfico, en formato de disco compacto (CD), disco de video digital (DVD) u otros soportes digitales y en celuloide" (lit. P); y su numeral 3 lit. B exonera además las importaciones de "Bienes cuya enajenación se exonera por este artículo". Ese literal B es el puente: un CD de música o un DVD o Blu-ray de una película entran por la misma puerta que el libro. Pero la exoneración es por la OBRA, no por el disco: un videojuego o un software en disco no son obra musical ni cinematográfica, así que no los cubre. Con el libro, además, la exoneración va bastante más lejos que el IVA: el art. 41 del mismo Título 10 exonera la importación de obras literarias, artísticas, científicas, docentes y material educativo de TODO tributo nacional, en cualquier soporte, y el art. 8 lit. C de la Ley 15.913 lo repite agregando expresamente "los proventos, precios portuarios, recargos, tasa de movilización de bultos y demás gravámenes aduaneros y tasas consulares". O sea que el libro no paga IVA, ni arancel, ni tasa consular. El CD y el DVD no llegan tan lejos: lo suyo es la exoneración del IVA. Hay un detalle fino que conviene conocer: el mínimo de US$ 20 de IVA por envío postal, que fija el art. 13 lit. B del mismo Título, trae su propia salvedad: no se aplica cuando el envío está "integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto". Es decir que el mínimo corre siempre, salvo en ese caso. Un paquete de puros libros no paga ni ese mínimo; el mismo libro metido en la caja junto con unas zapatillas, sí. Y leelo también al revés, porque es la parte que casi nadie publica: ese piso de US$ 20 no es exclusivo del 60%, corre igual cuando usás franquicia, así que una compra chica de mercadería gravada puede terminar pagando US$ 20 de IVA aunque el 22% dé mucho menos. Si optás por el 60%, en cambio, pagás igual. El art. 627 de la Ley 20.446 define esa alícuota "en sustitución a toda tributación relativa a la importación definitiva o aplicable en ocasión de la misma, ya sea por concepto arancelario o tributo interno". Si la prestación única sustituye al IVA, exonerar el IVA no te descuenta nada: el 60% se aplica plano, sin mirar qué hay dentro del paquete. Pero cuidado con dar vuelta la frase: ninguna norma, resolución ni FAQ dice que un libro tenga que pagar el 60% si no usás franquicia, y la ley dice que el titular "podrá optar" por esa prestación. Es una opción, no un destino. Y para el libro hay un tercer canal que casi nadie nombra: la RG DNA 11/2026, en su num. 28 lit. c, define un campo "Tipo de envío" donde G es franquicia, H es la prestación única y J son los envíos que "por su contenido, características, o por aplicación de la normativa vigente se encuentren exceptuados del pago de tributos", con la subcategoría J/01, "Material al amparo de la Ley N.º 15.913/87". Ahí va el libro: no es franquicia, no es 60% y no toca el cupo. El default del operador es G, así que el J/01 hay que pedirlo expresamente. Ahora la advertencia honesta, porque es plata tuya y esto lo cobra otro: la cadena normativa es la de arriba, pero ninguna fuente administrativa publica esta exoneración y hay tres que le dicen otra cosa al lector. La página del Régimen de Franquicia de la DNA dice "Se tributa IVA por estas compras salvo, las siguientes situaciones que están exoneradas" y lista sólo dos —los envíos desde países con acuerdo comercial (hoy Estados Unidos) hasta US$ 200 con el vendedor registrado, y los obsequios familiares—: no nombra libros ni CD ni DVD. La guía de preguntas frecuentes del MEF tampoco menciona libros en ningún punto; su única exoneración de IVA es la de los US$ 200 por el TIFA. Y Mercado Libre publica que con franquicia se paga IVA 22%, sin excepción por categoría. No localizamos ningún pronunciamiento de la DNA sobre libros en el régimen postal. Sumale que quien liquida y cobra no sos vos: el art. 8 del Decreto 50/026 pone la liquidación y el pago en cabeza del operador postal que desconsolida y le prohíbe entregarte la mercadería "hasta haber acreditado dicho pago". O sea que lo más probable es que te liquiden el 22% igual. Si pasa, tenés con qué discutirlo: pedí la liquidación discriminada, guardá la factura del envío donde se vea que adentro va sólo un libro o un disco, e invocá por escrito el art. 38 num. 1 lit. H (o lit. P) y num. 3 lit. B del Título 10 ante el operador postal y, si no lo corrige, ante la DNA. Es un reclamo con norma detrás, no un capricho — pero contá con tener que hacerlo. Sobre el cupo: el inciso final del art. 4 del Decreto 50/026 exceptúa "del límite establecido en el literal c) de US$ 800 (dólares de Estados Unidos de América ochocientos) a los libros y medicamentos de uso personal". Y la RG DNA 11/2026 va más lejos: su num. 26 los exceptúa del num. 25 lit. b) V, que es el requisito donde viven los DOS límites —"Hasta 3 envíos por año civil por cada persona física, no debiendo la sumatoria de los valores de factura o declaraciones de valor de los EPI exceder los US$ 800… anuales"—, y la página de mercaderías con exoneraciones especiales de la DNA lo dice en prosa: los libros amparados en la Ley 15.913 ingresan "sin restricción de frecuencia en el año civil" siempre que el valor de factura no supere los USD 1.000. Contá con tener que pelearla: la noticia oficial de la DNA del 28 de abril de 2026 afirma, sin mencionar la excepción, que todos los envíos amparados en franquicia consumen tanto el cupo en dólares como el de los tres envíos, y la excepción no aparece en la FAQ del MEF, en la de la DNA, en la página del régimen de franquicia ni en la de Correo: vive en una resolución escaneada y en una página secundaria. Nada de esto alcanza al CD ni al DVD, que no están nombrados: un disco te consume cupo, un libro no. Aparte, ese umbral de USD 1.000 no es un tope de exoneración: sale del inciso 2 del art. 8 de la Ley 15.913 y es la condición para que no sea preceptivo el despachante en el correo internacional, aunque la DNA lo publique como techo del canal postal. Y una última aclaración, porque induce a error todo el tiempo: cuando un courier publica "libros US$ 11,90/kg" o "libros/CD/DVD US$ 1,20/100 g", eso es TARIFA DE FLETE. Es un precio por kilo más barato que el operador decide cobrar para esa categoría, no una exoneración de Aduana ni un beneficio fiscal. Son dos líneas distintas de la misma factura y ninguna depende de la otra.',
+      'La respuesta cambia entera según el régimen que uses, y esa es la parte que casi nadie separa. Con FRANQUICIA la exoneración existe y sí llega a la importación, aunque lo más probable es que te liquiden el 22% igual. Si optás por el 60%, pagás igual.\n' +
+      'Con FRANQUICIA, la exoneración sale del art. 38 del Título 10 del Texto Ordenado 2023:\n' +
+      '- Libros (lit. H): exonera las enajenaciones de "Diarios, periódicos, revistas, libros y folletos de cualquier naturaleza, con excepción de los pornográficos".\n' +
+      '- Música y cine (lit. P): exonera las de "Obras de carácter musical y cinematográfico, en formato de disco compacto (CD), disco de video digital (DVD) u otros soportes digitales y en celuloide".\n' +
+      '- Importación (num. 3 lit. B): exonera además las importaciones de "Bienes cuya enajenación se exonera por este artículo".\n' +
+      'Ese literal B es el puente: un CD de música o un DVD o Blu-ray de una película entran por la misma puerta que el libro.\n' +
+      'Pero la exoneración es por la OBRA, no por el disco: un videojuego o un software en disco no son obra musical ni cinematográfica, así que no los cubre.\n' +
+      'Con el libro, además, la exoneración va bastante más lejos que el IVA:\n' +
+      '- Título 10, art. 41: exonera la importación de obras literarias, artísticas, científicas, docentes y material educativo de TODO tributo nacional, en cualquier soporte.\n' +
+      '- Ley 15.913, art. 8 lit. C: lo repite agregando expresamente "los proventos, precios portuarios, recargos, tasa de movilización de bultos y demás gravámenes aduaneros y tasas consulares".\n' +
+      'O sea que el libro no paga IVA, ni arancel, ni tasa consular. El CD y el DVD no llegan tan lejos: lo suyo es la exoneración del IVA.\n' +
+      'Hay un detalle fino que conviene conocer: el art. 13 lit. B del mismo Título fija un mínimo de US$ 20 de IVA por envío postal.\n' +
+      'Ese mínimo corre siempre, salvo cuando el envío está "integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto". En la práctica:\n' +
+      '- Paquete de puros libros: no paga ni ese mínimo.\n' +
+      '- Libro junto con unas zapatillas: el mismo libro, metido en esa caja, sí lo paga.\n' +
+      '- Compra chica de mercadería gravada: puede terminar pagando US$ 20 de IVA aunque el 22% dé mucho menos. Casi nadie publica que ese piso no es exclusivo del 60% y corre igual cuando usás franquicia.\n' +
+      'Si optás por el 60%, el resultado es otro:\n' +
+      '- Qué sustituye: el art. 627 de la Ley 20.446 define esa alícuota "en sustitución a toda tributación relativa a la importación definitiva o aplicable en ocasión de la misma, ya sea por concepto arancelario o tributo interno".\n' +
+      '- Efecto de la exoneración: si la prestación única sustituye al IVA, exonerar el IVA no te descuenta nada. El 60% se aplica plano, sin mirar qué hay dentro del paquete.\n' +
+      '- Es una opción, no un destino: la ley dice que el titular "podrá optar" por esa prestación, y ninguna norma, resolución ni FAQ dice que un libro tenga que pagar el 60% si no usás franquicia.\n' +
+      'Para el libro hay un tercer canal que casi nadie nombra. La RG DNA 11/2026, en su num. 28 lit. c, define un campo "Tipo de envío" con estos códigos:\n' +
+      '- G: franquicia.\n' +
+      '- H: la prestación única.\n' +
+      '- J: los envíos que "por su contenido, características, o por aplicación de la normativa vigente se encuentren exceptuados del pago de tributos".\n' +
+      '- J/01: la subcategoría de J "Material al amparo de la Ley N.º 15.913/87".\n' +
+      'El libro va en J/01: no es franquicia, no es 60% y no toca el cupo. El default del operador es G, así que el J/01 hay que pedirlo expresamente.\n' +
+      'Ahora la advertencia honesta, porque es plata tuya y esto lo cobra otro: la cadena normativa es la de arriba, pero ninguna fuente administrativa publica esta exoneración.\n' +
+      'No localizamos ningún pronunciamiento de la DNA sobre libros en el régimen postal, y hay tres fuentes que le dicen otra cosa al lector:\n' +
+      '- Página del Régimen de Franquicia de la DNA: dice "Se tributa IVA por estas compras salvo, las siguientes situaciones que están exoneradas", lista sólo dos y no nombra libros ni CD ni DVD.\n' +
+      '- Preguntas frecuentes del MEF: la guía tampoco menciona libros en ningún punto; su única exoneración de IVA es la de los US$ 200 por el TIFA.\n' +
+      '- Mercado Libre: publica que con franquicia se paga IVA 22%, sin excepción por categoría.\n' +
+      'Las dos situaciones que lista esa página de la DNA son los envíos desde países con acuerdo comercial (hoy Estados Unidos) hasta US$ 200 con el vendedor registrado, y los obsequios familiares.\n' +
+      'Sumale que quien liquida y cobra no sos vos: el art. 8 del Decreto 50/026 pone la liquidación y el pago en cabeza del operador postal que desconsolida y le prohíbe entregarte la mercadería "hasta haber acreditado dicho pago".\n' +
+      'Si te liquidan el 22%, tenés con qué discutirlo:\n' +
+      '- Liquidación: pedila discriminada.\n' +
+      '- Factura del envío: guardala, de modo que se vea que adentro va sólo un libro o un disco.\n' +
+      '- Reclamo por escrito: invocá el art. 38 num. 1 lit. H (o lit. P) y num. 3 lit. B del Título 10 ante el operador postal y, si no lo corrige, ante la DNA.\n' +
+      'Es un reclamo con norma detrás, no un capricho, pero contá con tener que hacerlo.\n' +
+      'Sobre el cupo, hay tres textos que exceptúan a los libros:\n' +
+      '- Decreto 50/026: el inciso final del art. 4 exceptúa "del límite establecido en el literal c) de US$ 800 (dólares de Estados Unidos de América ochocientos) a los libros y medicamentos de uso personal".\n' +
+      '- RG DNA 11/2026: va más lejos, porque su num. 26 los exceptúa del num. 25 lit. b) V, que es el requisito donde viven los DOS límites.\n' +
+      '- Página de la DNA: la de mercaderías con exoneraciones especiales dice que los libros amparados en la Ley 15.913 ingresan "sin restricción de frecuencia en el año civil" siempre que el valor de factura no supere los USD 1.000.\n' +
+      'Los dos límites de ese num. 25 son: "Hasta 3 envíos por año civil por cada persona física, no debiendo la sumatoria de los valores de factura o declaraciones de valor de los EPI exceder los US$ 800… anuales".\n' +
+      'Nada de esto alcanza al CD ni al DVD, que no están nombrados: un disco te consume cupo, un libro no.\n' +
+      'Contá con tener que pelear la excepción de los libros, por cómo está publicada:\n' +
+      '- Noticia oficial de la DNA: la del 28 de abril de 2026 afirma, sin mencionar la excepción, que todos los envíos amparados en franquicia consumen tanto el cupo en dólares como el de los tres envíos.\n' +
+      '- Dónde no aparece: ni en la FAQ del MEF, ni en la de la DNA, ni en la página del régimen de franquicia, ni en la de Correo.\n' +
+      '- Dónde vive: en una resolución escaneada y en una página secundaria.\n' +
+      'Aparte, ese umbral de USD 1.000 no es un tope de exoneración, aunque la DNA lo publique como techo del canal postal.\n' +
+      'Sale del inciso 2 del art. 8 de la Ley 15.913 y es la condición para que no sea preceptivo el despachante en el correo internacional.\n' +
+      'Y una última aclaración, porque induce a error todo el tiempo: cuando un courier publica "libros US$ 11,90/kg" o "libros/CD/DVD US$ 1,20/100 g", eso es TARIFA DE FLETE.\n' +
+      '- Qué es: un precio por kilo más barato que el operador decide cobrar para esa categoría.\n' +
+      '- Qué no es: una exoneración de Aduana ni un beneficio fiscal.\n' +
+      '- En la factura: el flete y los tributos son dos líneas distintas, y ninguna depende de la otra.',
     category: 'franquicia-impuestos',
     sourceIds: [
       'todgi-t10-38',

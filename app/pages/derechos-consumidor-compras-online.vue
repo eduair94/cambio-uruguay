@@ -75,7 +75,7 @@
           <VChip size="small" variant="tonal" color="primary">{{ active.lever }}</VChip>
         </div>
 
-        <p class="verdict-answer mb-4">{{ active.answer }}</p>
+        <ProseText class="verdict-answer mb-4" :text="active.answer" />
 
         <VRow>
           <VCol cols="12" md="6">

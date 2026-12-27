@@ -269,7 +269,11 @@ export const SECUENCIA: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'Cuántas facturas pasan hasta que te bloquean',
     respuesta:
-      'Antel lo cuenta en facturas vencidas, no en días, y lo dice en tres documentos distintos según el servicio. Telefonía fija (tarifario vigente desde enero de 2026): la primera factura adeudada sólo genera la multa del 5 % y la segunda impaga bloquea las llamadas salientes de todos tus servicios. Móvil contractual (condiciones de abril de 2023): una factura impaga ya bloquea salientes y dos consecutivas bloquean todo. La tabla general de junio de 2023, hoy retirada del sitio, recién bloqueaba con la segunda vencida. La escalera completa de cada una va en la tabla de abajo.',
+      'Antel lo cuenta en facturas vencidas, no en días, y lo dice en tres documentos distintos según el servicio.\n' +
+      '- Telefonía fija (tarifario vigente desde enero de 2026): la primera factura adeudada sólo genera la multa del 5 % y la segunda impaga bloquea las llamadas salientes de todos tus servicios.\n' +
+      '- Móvil contractual (condiciones de abril de 2023): una factura impaga ya bloquea salientes y dos consecutivas bloquean todo.\n' +
+      '- Tabla general de junio de 2023, hoy retirada del sitio: recién bloqueaba con la segunda vencida.\n' +
+      'La escalera completa de cada una va en la tabla de abajo.',
     fuente:
       'Boletín de tarifas de telefonía fija, §3.7.1; Condiciones de contratación móvil, apartado VII',
     fuenteIds: ['boletin-fija', 'cond-movil', 'regimen-2023'],
@@ -292,7 +296,12 @@ export const SECUENCIA: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'Cuánto se recarga la deuda',
     respuesta:
-      'Depende del documento, y son tres fórmulas distintas: el reglamento remite al Código Tributario sin fijar un porcentaje propio; el tarifario de telefonía fija fija una multa del 5 % que sube hasta el 10 % con la segunda factura impaga, más un recargo mensual; y el contrato móvil trae una tasa propia atada a la tasa media del BCU. La tabla de sanciones de abajo las pone una al lado de la otra. En internet, además, el cargo fijo mensual se sigue generando mientras el servicio está suspendido por mora, hasta la supresión definitiva.',
+      'Depende del documento, y son tres fórmulas distintas.\n' +
+      '- Reglamento: remite al Código Tributario sin fijar un porcentaje propio.\n' +
+      '- Tarifario de telefonía fija: fija una multa del 5 % que sube hasta el 10 % con la segunda factura impaga, más un recargo mensual.\n' +
+      '- Contrato móvil: trae una tasa propia atada a la tasa media del BCU.\n' +
+      'La tabla de sanciones de abajo las pone una al lado de la otra.\n' +
+      'En internet, además, el cargo fijo mensual se sigue generando mientras el servicio está suspendido por mora, hasta la supresión definitiva.',
     fuente: 'Reglamento art. 4.3 inciso a; Condiciones de internet, cláusula 6.2',
     fuenteIds: ['reglamento', 'cond-internet', 'boletin-fija', 'cond-movil'],
   },
@@ -538,14 +547,26 @@ export const CONTRATO: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'MiAntel no lo muestra',
     respuesta:
-      'La ficha oficial de la app enumera lo que hace: consultar saldo, ver el consumo, ver cuándo vence una FACTURA y el monto a pagar, canjear beneficios y entrar a la tienda. No menciona el plazo contractual ni la permanencia. Por teléfono, la única vía publicada es para la factura: 123 opción 1 "Facturación" para importe, mes y día de vencimiento en fija y datos; *611 o 0800 6611 en móvil. Para la fecha del contrato no hay un canal publicado: es la copia del contrato o un Centro Comercial.',
+      'La ficha oficial de la app no menciona el plazo contractual ni la permanencia. Para la fecha del contrato no hay un canal publicado: es la copia del contrato o un Centro Comercial.\n' +
+      'La ficha enumera lo que hace la app:\n' +
+      '- Consultar saldo.\n' +
+      '- Ver el consumo.\n' +
+      '- Ver cuándo vence una FACTURA y el monto a pagar.\n' +
+      '- Canjear beneficios.\n' +
+      '- Entrar a la tienda.\n' +
+      'Por teléfono, la única vía publicada es para la factura:\n' +
+      '- En fija y datos: 123 opción 1 "Facturación" para importe, mes y día de vencimiento.\n' +
+      '- En móvil: *611 o 0800 6611.',
     fuente: 'MiAntel, ficha oficial de la app; Preguntas frecuentes de facturación',
     fuenteIds: ['miantel', 'faq-facturacion'],
   },
   {
     pregunta: 'Qué pasa cuando vence y no renovás',
     respuesta:
-      'Nada se corta. En internet, "vencido el mismo, se seguirá brindando el servicio en las mismas condiciones ya establecidas", salvo comunicación por escrito de cualquiera de las partes (los servicios provisorios son la excepción). En móvil, Antel "podrá proponer" una renovación por igual plazo antes del vencimiento, y vencido el plazo podés seguir o rescindir en cualquier momento pagando sólo los cargos generados, sin indemnización.',
+      'Nada se corta.\n' +
+      '- En internet: "vencido el mismo, se seguirá brindando el servicio en las mismas condiciones ya establecidas", salvo comunicación por escrito de cualquiera de las partes (los servicios provisorios son la excepción).\n' +
+      '- En móvil, antes del vencimiento: Antel "podrá proponer" una renovación por igual plazo.\n' +
+      '- En móvil, vencido el plazo: podés seguir o rescindir en cualquier momento pagando sólo los cargos generados, sin indemnización.',
     fuente: 'Condiciones de internet, cláusula 10; Condiciones móvil, apartado IX',
     fuenteIds: ['cond-internet', 'cond-movil'],
   },
@@ -567,7 +588,9 @@ export const CONTRATO: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'Si el contrato se renovó solo',
     respuesta:
-      'La Ley 17.250 (art. 31 literal I, redacción de 2023) te da 60 días corridos desde la renovación automática para rescindir, y el proveedor tiene como máximo 15 días corridos para procesar la baja. Ojo con la vía: las condiciones de Antel no hablan de renovación automática sino de continuidad "en las mismas condiciones" (internet) o de una renovación que Antel "podrá proponer" (móvil). Si no hubo renovación por un nuevo plazo, no hacen falta los 60 días: en móvil se rescinde en cualquier momento sin indemnización y en internet basta comunicarlo por escrito.',
+      'La Ley 17.250 (art. 31 literal I, redacción de 2023) te da 60 días corridos desde la renovación automática para rescindir, y el proveedor tiene como máximo 15 días corridos para procesar la baja.\n' +
+      'Ojo con la vía: las condiciones de Antel no hablan de renovación automática sino de continuidad "en las mismas condiciones" (internet) o de una renovación que Antel "podrá proponer" (móvil).\n' +
+      'Si no hubo renovación por un nuevo plazo, no hacen falta los 60 días: en móvil se rescinde en cualquier momento sin indemnización y en internet basta comunicarlo por escrito.',
     fuente:
       'Ley 17.250, art. 31 lit. I; URSEC, baja de contrato (30/01/2023); Condiciones de internet cl. 10 y móvil ap. IX',
     fuenteIds: ['ley-17250-31', 'ursec-baja', 'cond-internet', 'cond-movil'],
@@ -762,13 +785,25 @@ export const ANTEL_DEUDA_FAQ: readonly FaqEntryAntel[] = Object.freeze([
     id: 'no-pago',
     question: '¿Qué pasa si no pago la factura de Antel?',
     answer:
-      'Caés en mora automáticamente el día del vencimiento, sin aviso previo: el Reglamento General de Servicios (art. 4.3) dice que no hace falta ninguna interpelación. A partir de ahí corren multas y recargos, Antel bloquea parcial o totalmente tus servicios y, si la deuda sigue, procede a la supresión definitiva de todos ellos. En internet el cargo fijo se sigue facturando mientras estás bloqueado (cláusula 6.2), y con deuda vencida Antel no te adjudica otros servicios (art. 4.4).',
+      'Caés en mora automáticamente el día del vencimiento, sin aviso previo: el Reglamento General de Servicios (art. 4.3) dice que no hace falta ninguna interpelación.\n' +
+      'A partir de ahí, esto es lo que pasa:\n' +
+      '- Multas y recargos: corren desde ese momento.\n' +
+      '- Bloqueo: Antel bloquea parcial o totalmente tus servicios.\n' +
+      '- Si la deuda sigue: Antel procede a la supresión definitiva de todos ellos.\n' +
+      '- En internet: el cargo fijo se sigue facturando mientras estás bloqueado (cláusula 6.2).\n' +
+      '- Otros servicios: con deuda vencida Antel no te los adjudica (art. 4.4).',
   },
   {
     id: 'cuando-corta',
     question: '¿Cuándo te corta Antel el servicio por falta de pago?',
     answer:
-      'Antel lo cuenta en facturas vencidas, no en días. Telefonía fija (tarifario vigente desde enero de 2026): la primera factura adeudada sólo genera la multa del 5 %, la segunda impaga bloquea las llamadas salientes de todos tus servicios, a los 30 días de ese bloqueo se bloquea todo y pasado el sexto vencimiento se suprime. Móvil contractual (condiciones de abril de 2023): una factura impaga bloquea salientes y dos consecutivas bloquean todo. La tabla general que Antel publicó el 1.º de junio de 2023, hoy retirada de su sitio, recién bloqueaba con la segunda vencida, bloqueaba todo con la tercera y cancelaba con la cuarta. Ningún documento de Antel promete un aviso por SMS o correo antes.',
+      'Antel lo cuenta en facturas vencidas, no en días: en telefonía fija, la segunda impaga bloquea las llamadas salientes de todos tus servicios; en móvil contractual (condiciones de abril de 2023), una bloquea salientes y dos consecutivas bloquean todo.\n' +
+      'En fija (tarifario vigente desde enero de 2026), además:\n' +
+      '- Primera factura adeudada: sólo genera la multa del 5 %.\n' +
+      '- A los 30 días del bloqueo de salientes: se bloquea todo.\n' +
+      '- Pasado el sexto vencimiento: se suprime.\n' +
+      'La tabla general que Antel publicó el 1.º de junio de 2023, hoy retirada de su sitio, recién bloqueaba con la segunda vencida, bloqueaba todo con la tercera y cancelaba con la cuarta.\n' +
+      'Ningún documento de Antel promete un aviso por SMS o correo antes.',
   },
   {
     id: 'reconectar',
@@ -780,12 +815,23 @@ export const ANTEL_DEUDA_FAQ: readonly FaqEntryAntel[] = Object.freeze([
     id: 'vence-contrato',
     question: '¿Cómo sé cuándo vence mi contrato con Antel?',
     answer:
-      'En tu copia del contrato: fecha de firma más el plazo. Fibra Básico, Fibra Plus y el plan móvil 40 Gigas con límite se venden "a 2 años" (tienda y tarifario Datos 2026); Fibra Temporada a 12 meses y Fibra con límite 1 a 24 meses. URSEC dice que tenés derecho a exigir tu ejemplar y, si lo perdiste, a que te lo exhiban en un local. La app MiAntel muestra saldo, consumo y vencimiento de la factura, no la fecha de fin del contrato. Vencido el plazo nada se corta: internet sigue en las mismas condiciones y en móvil podés seguir o irte sin indemnización.',
+      'En tu copia del contrato: fecha de firma más el plazo.\n' +
+      'Los plazos cambian según el plan:\n' +
+      '- Fibra Básico, Fibra Plus y el plan móvil 40 Gigas con límite: se venden "a 2 años" (tienda y tarifario Datos 2026).\n' +
+      '- Fibra Temporada: a 12 meses.\n' +
+      '- Fibra con límite 1: a 24 meses.\n' +
+      'URSEC dice que tenés derecho a exigir tu ejemplar y, si lo perdiste, a que te lo exhiban en un local.\n' +
+      'La app MiAntel muestra saldo, consumo y vencimiento de la factura, no la fecha de fin del contrato.\n' +
+      'Vencido el plazo nada se corta: internet sigue en las mismas condiciones y en móvil podés seguir o irte sin indemnización.',
   },
   {
     id: 'baja-anticipada',
     question: '¿Cuánto cuesta dar de baja Antel antes de que termine el plazo?',
     answer:
-      'En internet, la totalidad de las mensualidades que resten hasta el fin del plazo (cláusula 11.1), más los gastos de conexión si no los pagaste al contratar ($\u00A01.556 en el tarifario Datos 2026, $\u00A00 si contrataste en línea). En móvil, los meses restantes multiplicados por la tarifa mensual con todos los conceptos fijos (apartado X), más la parte no amortizada del descuento del equipo si fue bonificado (apartado XI). La baja de internet es presencial en un Centro Comercial devolviendo el módem, con 30 días corridos para entregarlo o se cobra el 100 % del precio de reposición.',
+      'En internet, la totalidad de las mensualidades que resten hasta el fin del plazo (cláusula 11.1). En móvil, los meses restantes multiplicados por la tarifa mensual con todos los conceptos fijos (apartado X).\n' +
+      'A eso se le puede sumar otro cargo:\n' +
+      '- En internet: los gastos de conexión si no los pagaste al contratar ($ 1.556 en el tarifario Datos 2026, $ 0 si contrataste en línea).\n' +
+      '- En móvil: la parte no amortizada del descuento del equipo si fue bonificado (apartado XI).\n' +
+      'La baja de internet es presencial en un Centro Comercial devolviendo el módem, con 30 días corridos para entregarlo o se cobra el 100 % del precio de reposición.',
   },
 ])

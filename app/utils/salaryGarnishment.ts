@@ -295,7 +295,12 @@ export const SALARY_FAQ: readonly SalaryFaq[] = [
     question: '¿Me pueden embargar el sueldo por una deuda con una tarjeta o una financiera?',
     short: 'No: el sueldo es inembargable y esa deuda no es ninguna de las excepciones',
     answer:
-      'El numeral 1 del artículo 381 del Código General del Proceso declara inembargables las remuneraciones de empleados públicos y privados, y también las pensiones, jubilaciones y retiros. Las únicas excepciones son las deudas por tributos, las pensiones alimenticias decretadas judicialmente y los casos en que una ley especial habilite el embargo por orden judicial. Una deuda de consumo no entra en ninguna: el acreedor puede demandarte y obtener sentencia, pero el sueldo no es el bien del que va a cobrar.',
+      'Por una deuda de consumo, no: el acreedor puede demandarte y obtener sentencia, pero el sueldo no es el bien del que va a cobrar.\n' +
+      'El numeral 1 del artículo 381 del Código General del Proceso declara inembargables las remuneraciones de empleados públicos y privados, y también las pensiones, jubilaciones y retiros.\n' +
+      'Las únicas excepciones, y una deuda de consumo no entra en ninguna, son:\n' +
+      '- Las deudas por tributos.\n' +
+      '- Las pensiones alimenticias decretadas judicialmente.\n' +
+      '- Los casos en que una ley especial habilite el embargo por orden judicial.',
   },
   {
     question: 'Entonces, ¿por qué me descuentan una cuota del sueldo todos los meses?',
@@ -307,18 +312,35 @@ export const SALARY_FAQ: readonly SalaryFaq[] = [
     question: '¿Cuánto es lo máximo que me pueden sacar?',
     short: 'Un tercio, o la mitad si es pensión alimenticia de menores',
     answer:
-      'El artículo 381 del CGP permite embargar hasta la tercera parte por deudas de tributos, por pensiones alimenticias decretadas judicialmente y por los embargos que habilite una ley especial. Sube a la mitad solo en un caso: pensiones alimenticias a favor de menores o incapaces servidas por sus ascendientes. Por encima de esos topes juega además el piso del artículo 3 de la Ley 17.829, que es el que limita la suma de todo junto.',
+      'Hasta la tercera parte en los casos que permite el artículo 381 del CGP, y hasta la mitad solo en uno: pensiones alimenticias a favor de menores o incapaces servidas por sus ascendientes.\n' +
+      'El tope de la tercera parte corre para:\n' +
+      '- Las deudas de tributos.\n' +
+      '- Las pensiones alimenticias decretadas judicialmente.\n' +
+      '- Los embargos que habilite una ley especial.\n' +
+      'Por encima de esos topes juega además el piso del artículo 3 de la Ley 17.829, que es el que limita la suma de todo junto.',
   },
   {
     question: '¿Cuánto tengo que cobrar sí o sí?',
     short: `El ${RETENTION_FLOOR_PCT} % de tu nominal después de impuestos y aportes`,
-    answer: `El artículo 3 de la Ley 17.829 dice que ninguna persona física puede percibir por su salario o pasividad menos del ${RETENTION_FLOOR_PCT} % del monto nominal, una vez deducidos los impuestos a las rentas con sus anticipos y las contribuciones especiales de seguridad social. Ese porcentaje baja al ${RETENTION_FLOOR_PCT_HOUSING} % cuando entre las retenciones hay servicio de garantía de alquileres o actos cooperativos. Es un piso sobre el total de las retenciones, no sobre cada una: por eso importa cuando se acumulan.`,
+    answer:
+      `Ninguna persona física puede percibir por su salario o pasividad menos del ${RETENTION_FLOOR_PCT} % del monto nominal, una vez hechas las deducciones, según el artículo 3 de la Ley 17.829.\n` +
+      '- Qué se deduce antes: los impuestos a las rentas con sus anticipos y las contribuciones especiales de seguridad social.\n' +
+      `- Con garantía de alquileres o actos cooperativos: el porcentaje baja al ${RETENTION_FLOOR_PCT_HOUSING} % cuando entre las retenciones hay servicio de garantía de alquileres o actos cooperativos.\n` +
+      '- Si se acumulan retenciones: importa porque es un piso sobre el total, no sobre cada una.',
   },
   {
     question: 'Tengo varios descuentos y no me alcanza. ¿Cuál se cae primero?',
     short: 'El orden lo fija la ley, no vos ni el acreedor',
     answer:
-      'El artículo 1 de la Ley 17.829 ordena la fila. Primero las pensiones alimenticias dispuestas por juez, y después, por su orden: garantía de alquileres, cuota sindical, Crédito Social del BROU, BHU/ANV/MEVIR, seguros de vida colectivos, cuotas de asistencia médica, créditos de nómina y actos cooperativos, y facilidades de pago del Código Tributario. Cuando dos operaciones están en el mismo nivel, prevalece la que se comunicó antes a la empresa que actúa como agente de retención.',
+      'El artículo 1 de la Ley 17.829 ordena la fila: primero se cubren las pensiones alimenticias dispuestas por juez y al final, las facilidades de pago del Código Tributario.\n' +
+      'Entre esos dos extremos van, por su orden:\n' +
+      '- Garantía de alquileres y, después, cuota sindical.\n' +
+      '- Crédito Social del BROU.\n' +
+      '- BHU/ANV/MEVIR.\n' +
+      '- Seguros de vida colectivos.\n' +
+      '- Cuotas de asistencia médica.\n' +
+      '- Créditos de nómina y actos cooperativos.\n' +
+      'Cuando dos operaciones están en el mismo nivel, prevalece la que se comunicó antes a la empresa que actúa como agente de retención.',
   },
   {
     question: '¿Y las jubilaciones y pensiones?',
@@ -330,7 +352,17 @@ export const SALARY_FAQ: readonly SalaryFaq[] = [
     question: '¿Me pueden sacar las cosas de casa?',
     short: 'La casa habitación y las herramientas del oficio también están protegidas',
     answer:
-      'El mismo artículo 381 declara inembargables la ropa de uso personal, los muebles y útiles de la casa habitación, los libros de la actividad laboral, las máquinas e instrumentos del oficio o la profesión, y los alimentos y combustibles necesarios para tres meses. Cada uno tiene su salvedad: los muebles se pueden embargar si la deuda viene de haberlos comprado, los bienes suntuarios quedan siempre fuera de la protección, y varias protecciones ceden ante dos o más mensualidades de pensión alimenticia de los hijos omitidas intencionalmente.',
+      'Muchas no: el mismo artículo 381 declara inembargables varios bienes de la casa y del trabajo, aunque cada uno tiene su salvedad.\n' +
+      'Los bienes inembargables son:\n' +
+      '- La ropa de uso personal.\n' +
+      '- Los muebles y útiles de la casa habitación.\n' +
+      '- Los libros de la actividad laboral.\n' +
+      '- Las máquinas e instrumentos del oficio o la profesión.\n' +
+      '- Los alimentos y combustibles necesarios para tres meses.\n' +
+      'Las salvedades son estas:\n' +
+      '- Muebles: se pueden embargar si la deuda viene de haberlos comprado.\n' +
+      '- Bienes suntuarios: quedan siempre fuera de la protección.\n' +
+      '- Pensión alimenticia de los hijos: varias protecciones ceden ante dos o más mensualidades omitidas intencionalmente.',
   },
   {
     question: '¿La tasa de un crédito con retención de haberes tiene límite?',

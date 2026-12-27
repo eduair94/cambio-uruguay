@@ -1172,35 +1172,92 @@ const sources = [
 const faq = [
   {
     q: 'Si invierto en el SPY desde Uruguay, ¿Estados Unidos me cobra por la ganancia?',
-    a: 'No, si estuviste menos de 183 días en Estados Unidos durante el año fiscal y la ganancia no está efectivamente conectada con un negocio en EE.UU. Un no residente no paga impuesto estadounidense a la ganancia de capital por vender acciones o ETFs, y la exención no viene de un tratado sino del propio estatuto, así que un uruguayo la tiene igual pese a no tener convenio con EE.UU. Es una regla de presencia física, no de residencia fiscal ni de monto: no hay mínimo no imponible ni escalones. La Pub. 519 lista cuatro clases de ganancia que pagan sin importar los 183 días —madera, carbón o mineral de hierro con interés económico retenido, pagos contingentes por patentes y derechos de autor, ciertas transferencias de patentes y las obligaciones con descuento de emisión (OID)—: para un ETF de acciones no cambia nada, para uno de bonos OID puede. Si estuviste 183 días o más, en cambio, tu ganancia neta paga 30% y se declara en el Schedule NEC del Form 1040-NR, aun por operaciones hechas estando fuera del país.',
+    a:
+      'No, si estuviste menos de 183 días en Estados Unidos durante el año fiscal y la ganancia no está efectivamente conectada con un negocio en EE.UU.\n' +
+      'Así funciona la regla para un no residente:\n' +
+      '- Qué no paga: impuesto estadounidense a la ganancia de capital por vender acciones o ETFs.\n' +
+      '- De dónde sale la exención: no viene de un tratado sino del propio estatuto, así que un uruguayo la tiene igual pese a no tener convenio con EE.UU.\n' +
+      '- Qué se mira: es una regla de presencia física, no de residencia fiscal ni de monto: no hay mínimo no imponible ni escalones.\n' +
+      '- Con 183 días o más: tu ganancia neta paga 30% y se declara en el Schedule NEC del Form 1040-NR, aun por operaciones hechas estando fuera del país.\n' +
+      'La Pub. 519 lista cuatro clases de ganancia que pagan sin importar los 183 días:\n' +
+      '- Madera, carbón o mineral de hierro con interés económico retenido.\n' +
+      '- Pagos contingentes por patentes y derechos de autor.\n' +
+      '- Ciertas transferencias de patentes.\n' +
+      '- Las obligaciones con descuento de emisión (OID).\n' +
+      'Para un ETF de acciones esa lista no cambia nada, para uno de bonos OID puede.',
   },
   {
     q: '¿Cuánto me retienen por los dividendos y se puede bajar?',
-    a: 'Un 30% sobre el monto bruto, retenido en la fuente, y con un ETF domiciliado en Estados Unidos no se puede bajar: Uruguay no tiene tratado de doble imposición en renta con EE.UU., así que la Parte II del W-8BEN (la de los beneficios del convenio) te queda vacía. La única vía documentada es el domicilio del fondo: un UCITS irlandés que invierte en las mismas acciones estadounidenses habitualmente soporta 15% en vez de 30%, y esa retención la sufre el fondo, no vos: te llega ya neteada dentro del valor cuota. Es el tratado de Irlanda haciendo el trabajo, no el tuyo.',
+    a:
+      'Un 30% sobre el monto bruto, retenido en la fuente, y con un ETF domiciliado en Estados Unidos no se puede bajar.\n' +
+      'La diferencia está en los tratados y en el domicilio del fondo:\n' +
+      '- Con un ETF de EE.UU.: Uruguay no tiene tratado de doble imposición en renta con EE.UU., así que la Parte II del W-8BEN (la de los beneficios del convenio) te queda vacía.\n' +
+      '- Con un UCITS irlandés: es la única vía documentada. Si invierte en las mismas acciones estadounidenses, habitualmente soporta 15% en vez de 30%.\n' +
+      '- Quién sufre esa retención del 15%: el fondo, no vos: te llega ya neteada dentro del valor cuota.\n' +
+      'Es el tratado de Irlanda haciendo el trabajo, no el tuyo.',
   },
   {
     q: 'Si traigo la plata de vuelta a Uruguay, ¿qué me cobran?',
-    a: `Ningún impuesto por traerla: el capital que vuelve no es renta y el impuesto uruguayo ya se devengó antes (los dividendos por lo devengado, la ganancia al momento de la enajenación). Lo que sí te cobran son precios comerciales: el cargo del bróker por retirar, la cadena de bancos corresponsales —que por defecto se descuenta del monto girado y la paga el beneficiario— y la comisión del banco uruguayo por acreditar. Cuánto suma depende del banco, del canal y del monto, así que no hay un rango estable que valga para todos: usá la calculadora de esta página con tu caso. Como referencia de UN caso concreto, con Itaú Link y USD 20.000 leído el ${readOnLabel}, el ida y vuelta da unos USD 95 (20 de salida + 30 de corresponsal de ida + 35 de corresponsal de vuelta + 10 de acreditación); y con los bancos que no publican algún tramo de la corresponsalía, cualquier total es un PISO, porque el tramo que falta no es cero, es desconocido. El impuesto uruguayo se paga aparte: no te lo descuentan del giro.`,
+    a:
+      'Ningún impuesto por traerla, pero sí te cobran precios comerciales: el bróker, los bancos corresponsales y el banco uruguayo.\n' +
+      'El capital que vuelve no es renta y el impuesto uruguayo ya se devengó antes (los dividendos por lo devengado, la ganancia al momento de la enajenación). Ese impuesto se paga aparte: no te lo descuentan del giro.\n' +
+      'Los precios comerciales son tres:\n' +
+      '- Bróker: el cargo por retirar.\n' +
+      '- Bancos corresponsales: el costo de la cadena, que por defecto se descuenta del monto girado y lo paga el beneficiario.\n' +
+      '- Banco uruguayo: la comisión por acreditar.\n' +
+      'Cuánto suma depende del banco, del canal y del monto, así que no hay un rango estable que valga para todos: usá la calculadora de esta página con tu caso.\n' +
+      `Como referencia de UN caso concreto, con Itaú Link y USD 20.000 leído el ${readOnLabel}, el ida y vuelta da unos USD 95:\n` +
+      '- Salida: 20.\n' +
+      '- Corresponsal de ida: 30.\n' +
+      '- Corresponsal de vuelta: 35.\n' +
+      '- Acreditación: 10.\n' +
+      'Con los bancos que no publican algún tramo de la corresponsalía, cualquier total es un PISO, porque el tramo que falta no es cero, es desconocido.',
   },
   {
     q: '¿La comisión es por el monto o por la transacción?',
-    a: 'Conviven tres estructuras opuestas. Interactive Brokers cobra por acción con un mínimo por orden y un tope del 1% del valor operado: con USD 20.000 en un ETF caro manda el mínimo, y el doble de plata cuesta lo mismo. Los corredores locales y las billeteras cobran un porcentaje del monto operado, así que el costo escala. Y hay una tercera que casi nadie menciona: una comisión anual sobre el saldo, cobrada mensualmente y además de las de operación, que en un buy-and-hold es la que más pesa. Cuál conviene depende del monto y de cuántas veces movés la plata: por eso la calculadora te deja variar todo en vez de coronar un ganador.',
+    a:
+      'Depende de quién te cobre: conviven tres estructuras opuestas, por acción, por porcentaje del monto operado y por saldo.\n' +
+      '- Interactive Brokers: cobra por acción con un mínimo por orden y un tope del 1% del valor operado. Con USD 20.000 en un ETF caro manda el mínimo, y el doble de plata cuesta lo mismo.\n' +
+      '- Corredores locales y billeteras: cobran un porcentaje del monto operado, así que el costo escala.\n' +
+      '- Comisión anual sobre el saldo: casi nadie la menciona. Se cobra mensualmente y además de las de operación, y en un buy-and-hold es la que más pesa.\n' +
+      'Cuál conviene depende del monto y de cuántas veces movés la plata: por eso la calculadora te deja variar todo en vez de coronar un ganador.',
   },
   {
     q: '¿Qué es el estate tax y por qué me importa si invierto en un ETF de Estados Unidos?',
-    a: 'Es el impuesto a la herencia estadounidense. Para un no residente, el mínimo no imponible sobre activos con situs estadounidense es de USD 60.000 —contra varios millones para un residente— y la escala trepa hasta 40%. Uruguay tampoco tiene tratado sucesorio con EE.UU., así que ese umbral no se puede ampliar. El umbral se mide sobre el valor a la fecha de fallecimiento, no sobre lo aportado, y el bróker congela la cuenta hasta que el albacea tramite el Form 706-NA y el transfer certificate. Un fondo domiciliado en Irlanda queda fuera: las acciones son bien situado en EE.UU. únicamente si las emitió una sociedad doméstica, y la ley no habilita mirar a través hacia lo que el fondo tiene adentro.',
+    a:
+      'Es el impuesto a la herencia estadounidense. Te importa porque, para un no residente, el mínimo no imponible sobre activos con situs estadounidense es de USD 60.000 y la escala trepa hasta 40%.\n' +
+      '- Diferencia con un residente: para un residente el mínimo no imponible es de varios millones.\n' +
+      '- Sin tratado: Uruguay tampoco tiene tratado sucesorio con EE.UU., así que ese umbral no se puede ampliar.\n' +
+      '- Cómo se mide: el umbral se mide sobre el valor a la fecha de fallecimiento, no sobre lo aportado.\n' +
+      '- Cuenta congelada: el bróker congela la cuenta hasta que el albacea tramite el Form 706-NA y el transfer certificate.\n' +
+      'Un fondo domiciliado en Irlanda queda fuera: las acciones son bien situado en EE.UU. únicamente si las emitió una sociedad doméstica, y la ley no habilita mirar a través hacia lo que el fondo tiene adentro.',
   },
   {
     q: '¿Por qué me llegó menos plata de la que mandé?',
-    a: 'Por la cadena de bancos corresponsales. No es una comisión oculta: los tarifarios publicados dicen que ese costo se descuenta del monto transferido y que el beneficiario recibe neto, salvo que el ordenante pida expresamente asumirlo — y por defecto se le cobra al beneficiario. Es una opción que nadie eligió. Ojo con el vocabulario: el "corresponsal" de un giro internacional es un banco intermediario de la cadena SWIFT, no tiene nada que ver con los corresponsales financieros de Abitab o Redpagos.',
+    a:
+      'Por la cadena de bancos corresponsales: su costo se descuenta del monto transferido y por defecto se le cobra al beneficiario.\n' +
+      'No es una comisión oculta: los tarifarios publicados dicen que ese costo se descuenta y que el beneficiario recibe neto, salvo que el ordenante pida expresamente asumirlo. Es una opción que nadie eligió.\n' +
+      'Ojo con el vocabulario: el "corresponsal" de un giro internacional es un banco intermediario de la cadena SWIFT, no tiene nada que ver con los corresponsales financieros de Abitab o Redpagos.',
   },
   {
     q: '¿El impuesto del 1% a las remesas de Estados Unidos me pega?',
-    a: 'A un giro debitado de tu cuenta de bróker o de banco, no. El impuesto federal a los remittance transfers rige desde el 1 de enero de 2026, pero el propio artículo se titula "Tax limited to cash and similar instruments" y lo limita a las transferencias en las que el remitente entrega efectivo, giro postal, cheque de caja u otro instrumento físico similar. Un wire no encaja. Sí le puede pegar a quien mande plata a Uruguay desde un local de remesas pagando en efectivo.',
+    a:
+      'A un giro debitado de tu cuenta de bróker o de banco, no. Sí le puede pegar a quien mande plata a Uruguay desde un local de remesas pagando en efectivo.\n' +
+      'El impuesto federal a los remittance transfers rige desde el 1 de enero de 2026, pero el propio artículo se titula "Tax limited to cash and similar instruments".\n' +
+      'Lo limita a las transferencias en las que el remitente entrega efectivo, giro postal, cheque de caja u otro instrumento físico similar. Un wire no encaja.',
   },
   {
     q: '¿El 30% que me retuvieron en Estados Unidos me lo descuentan del IRPF uruguayo?',
-    a: 'Sí, pero sólo contra el impuesto de esa misma renta y sin devolución ni arrastre. El crédito por impuesto pagado en el exterior existe como norma expresa (Título 7, art. 25) y no exige tratado. El detalle que cambia la cuenta: el impuesto pagado afuera se acredita contra el IRPF que se genere "respecto de las mismas rentas" y topea en el IRPF de esa renta. Si EE.UU. te retiene 30% sobre los dividendos y Uruguay cobra 12% sobre esos mismos dividendos, el IRPF de los dividendos queda en cero pero los 18 puntos de exceso se pierden: no bajan el 12% de la ganancia de capital ni se arrastran al año siguiente. Por eso esta calculadora liquida las dos rentas en filas separadas.',
+    a:
+      'Sí, pero sólo contra el impuesto de esa misma renta y sin devolución ni arrastre.\n' +
+      'El crédito por impuesto pagado en el exterior tiene estas reglas:\n' +
+      '- Norma: existe como norma expresa (Título 7, art. 25) y no exige tratado.\n' +
+      '- Contra qué se acredita: contra el IRPF que se genere "respecto de las mismas rentas".\n' +
+      '- Tope: el IRPF de esa renta. Es el detalle que cambia la cuenta.\n' +
+      'Por ejemplo, si EE.UU. te retiene 30% sobre los dividendos y Uruguay cobra 12% sobre esos mismos dividendos:\n' +
+      '- IRPF de los dividendos: queda en cero.\n' +
+      '- Exceso: los 18 puntos se pierden: no bajan el 12% de la ganancia de capital ni se arrastran al año siguiente.\n' +
+      'Por eso esta calculadora liquida las dos rentas en filas separadas.',
   },
 ]
 </script>

@@ -551,7 +551,12 @@ const faqs = [
     id: 'cuantos-dias-de-flote',
     question: '¿Cuántos días de flote da realmente una tarjeta?',
     answer:
-      'Más de los que parece y menos de los que se dicen. No son los días entre el cierre y el vencimiento: una compra hecha el primer día del ciclo espera todo el ciclo más la gracia, y una del último día espera sólo la gracia. Con el gasto repartido parejo el promedio es gracia más (ciclo menos uno) sobre dos: con un ciclo de 30 días y 10 de gracia, 24,5 días. Y aun así, para empatar los dos puntos de IVA a la Tasa de Política Monetaria harían falta más de cien.',
+      'Más de los que parece y menos de los que se dicen. Con el gasto repartido parejo, con un ciclo de 30 días y 10 de gracia, el promedio es 24,5 días.\n' +
+      'No son los días entre el cierre y el vencimiento:\n' +
+      '- Compra del primer día del ciclo: espera todo el ciclo más la gracia.\n' +
+      '- Compra del último día: espera sólo la gracia.\n' +
+      '- Promedio con el gasto repartido parejo: es gracia más (ciclo menos uno) sobre dos.\n' +
+      'Y aun así, para empatar los dos puntos de IVA a la Tasa de Política Monetaria harían falta más de cien días.',
   },
   {
     id: 'cuotas-sin-interes',

@@ -888,7 +888,9 @@ export const UNEMPLOYMENT_FAQ: readonly UnemploymentFaq[] = Object.freeze([
     question: '¿Por qué cada mes me pagan menos?',
     short: 'Porque el despido es decreciente por diseño: 66 %, 57 %, 50 %, 45 %, 42 % y 40 %.',
     answer:
-      'En la causal despido el subsidio es un porcentaje del promedio mensual de tus remuneraciones nominales de los seis meses anteriores, y ese porcentaje baja mes a mes. Además cada mes tiene su propio tope, que también baja. Si tu sueldo era alto podés estar cobrando el tope los seis meses y ver que el importe igual se reduce: no te descontaron nada, es el régimen. Ojo con generalizarlo: esa escala es sólo del despido. En suspensión total y en trabajo reducido el porcentaje es 50 % fijo y no baja.',
+      'En la causal despido el subsidio es un porcentaje del promedio mensual de tus remuneraciones nominales de los seis meses anteriores, y ese porcentaje baja mes a mes. Además cada mes tiene su propio tope, que también baja.\n' +
+      'Si tu sueldo era alto podés estar cobrando el tope los seis meses y ver que el importe igual se reduce: no te descontaron nada, es el régimen.\n' +
+      'Ojo con generalizarlo: esa escala es sólo del despido. En suspensión total y en trabajo reducido el porcentaje es 50 % fijo y no baja.',
   },
   {
     question: '¿Sobre qué sueldo se calcula?',
@@ -901,33 +903,70 @@ export const UNEMPLOYMENT_FAQ: readonly UnemploymentFaq[] = Object.freeze([
     short:
       'La diferencia entre el 50 % del promedio y lo que seguís cobrando. No es la escala del despido.',
     answer:
-      'El artículo 7.3 lo define así: el monto «será la diferencia que existiera entre el monto del subsidio calculado conforme al artículo 7.2 y lo efectivamente percibido en el período durante el cual se sirve el subsidio». Y el artículo 7.2 es el 50 % del promedio, el mismo de la suspensión total: BPS trata las dos causales en la misma página. El tope también es el mismo, porque el artículo 7.8 las mete en un solo numeral con el equivalente a 8 BPC por mes. Con un promedio de $ 50.000 y $ 20.000 de ingreso reducido, entonces, la cuenta da $ 5.000 por mes, no $ 13.000. La causal se configura con una reducción de las jornadas del mes o de las horas del día de al menos un 25 %.',
+      'Se cobra la diferencia entre el 50 % del promedio y lo efectivamente percibido en el período. Con un promedio de $ 50.000 y $ 20.000 de ingreso reducido, la cuenta da $ 5.000 por mes, no $ 13.000.\n' +
+      'De dónde sale cada parte de la cuenta:\n' +
+      '- Monto, artículo 7.3: «será la diferencia que existiera entre el monto del subsidio calculado conforme al artículo 7.2 y lo efectivamente percibido en el período durante el cual se sirve el subsidio».\n' +
+      '- Porcentaje, artículo 7.2: es el mismo de la suspensión total. BPS trata las dos causales en la misma página.\n' +
+      '- Tope: también es el mismo, porque el artículo 7.8 mete las dos causales en un solo numeral con el equivalente a 8 BPC por mes.\n' +
+      'La causal se configura con una reducción de las jornadas del mes o de las horas del día de al menos un 25 %.',
   },
   {
     question: '¿Cuántos meses me corresponden?',
     short: 'Seis por despido o trabajo reducido, cuatro por suspensión total.',
     answer:
-      'En jornales son 72 y 48 respectivamente, según el artículo 6.1. La extensión por edad es aparte y no alcanza a las tres causales: si tenés 50 años o más al momento del despido, la prestación por DESPIDO se extiende seis meses más, y el artículo 6.3 la limita expresamente a «los casos de despido». BPS la publica sólo en la página de despido; la de suspensión y reducción no la menciona. Un dato para no confundirse: BPS dice que la extensión es de «seis meses o 54 jornales más», mientras que el artículo 6.3 dice «seis meses o setenta y dos jornales». Acá va el 54 porque BPS es quien liquida, pero el número de la ley es otro. El MTSS puede autorizar extensiones especiales en algunos sectores.',
+      'En jornales son 72 y 48 respectivamente, según el artículo 6.1. Si tenés 50 años o más al momento del despido, la prestación por DESPIDO se extiende seis meses más.\n' +
+      'La extensión por edad es aparte y no alcanza a las tres causales:\n' +
+      '- Qué dice la ley: el artículo 6.3 la limita expresamente a «los casos de despido».\n' +
+      '- Qué publica BPS: la extensión figura sólo en la página de despido; la de suspensión y reducción no la menciona.\n' +
+      'Un dato para no confundirse es que el largo de esa extensión cambia según la fuente:\n' +
+      '- Según BPS: «seis meses o 54 jornales más». Acá va el 54 porque BPS es quien liquida.\n' +
+      '- Según el artículo 6.3: «seis meses o setenta y dos jornales». El número de la ley es otro.\n' +
+      'El MTSS puede autorizar extensiones especiales en algunos sectores.',
   },
   {
     question: '¿Puedo trabajar mientras estoy en el seguro de paro?',
     short:
       'Como regla no, pero hay dos excepciones escritas: el régimen reducido y el multiempleo.',
     answer:
-      'El artículo 8 corta el subsidio cuando el trabajador «se reintegre a cualquier actividad remunerada», cuando rechaza sin causa legítima un empleo conveniente o cuando se jubila. Pero el mismo literal A) excluye de esa hipótesis a «la continuación del desarrollo de actividad en régimen reducido», que es justamente la causal de trabajo reducido del literal C) del artículo 5: seguir trabajando menos horas no es «reintegrarse». Y BPS publica una sección de multiempleo donde el trabajador mantiene el subsidio si tiene otra actividad como dependiente con aportación industria y comercio, rural, doméstica o construcción, amparándolo por la empresa que lo mandó al seguro. Fuera de esos dos casos, ponerte a trabajar es la causa más común de que después te reclamen devolver lo cobrado.',
+      'Sólo en dos casos: trabajo reducido y multiempleo. Fuera de esos dos casos, ponerte a trabajar es la causa más común de que después te reclamen devolver lo cobrado.\n' +
+      'El artículo 8 corta el subsidio cuando el trabajador:\n' +
+      '- «se reintegre a cualquier actividad remunerada».\n' +
+      '- Rechaza sin causa legítima un empleo conveniente.\n' +
+      '- Se jubila.\n' +
+      'Los dos casos en que se puede trabajar funcionan así:\n' +
+      '- Trabajo reducido: el mismo artículo 8, literal A), excluye a «la continuación del desarrollo de actividad en régimen reducido», que es la causal del literal C) del artículo 5. Seguir trabajando menos horas no es «reintegrarse».\n' +
+      '- Multiempleo: según la sección de BPS, el trabajador mantiene el subsidio si tiene otra actividad como dependiente con aportación industria y comercio, rural, doméstica o construcción, amparándolo por la empresa que lo mandó al seguro.',
   },
   {
     question: '¿Qué es el complemento del 20 %?',
     short: 'Un adicional si tenés cónyuge, concubino, hijos menores o personas a cargo.',
     answer:
-      'El artículo 7.10 suma un 20 % al subsidio cuando hay cargas familiares cuyos ingresos no superen 1 BPC. Va último en la cuenta y por fuera de los límites: el artículo 7.9 dice que «a los mínimos y máximos previstos por dichos artículos, se adicionará el suplemento establecido en el artículo 7.10, si correspondiere». O sea que se suma sobre el tope, y también sobre el mínimo. Hay que solicitarlo en BPS: no se aplica automáticamente.',
+      'Es un 20 % que el artículo 7.10 suma al subsidio cuando hay cargas familiares cuyos ingresos no superen 1 BPC. Hay que solicitarlo en BPS: no se aplica automáticamente.\n' +
+      'Va último en la cuenta y por fuera de los límites, o sea que se suma sobre el tope, y también sobre el mínimo.\n' +
+      'El artículo 7.9 dice que «a los mínimos y máximos previstos por dichos artículos, se adicionará el suplemento establecido en el artículo 7.10, si correspondiere».',
   },
   {
     question: '¿Hay un mínimo que no me pueden pagar por debajo?',
     short:
       'Sí: $ 8.467. Es el mismo para despido y para suspensión, aunque BPS sólo lo rotule en una.',
     answer:
-      'El artículo 7.7 fija un solo mínimo y lo fija para tres artículos a la vez: el monto «resultante de la aplicación de los artículos 7.1, 7.2 y 7.5, no podrá ser inferior a 1 BPC, para relaciones de trabajo de veinticinco jornadas mensuales y ocho horas diarias de labor, debiendo adecuarse proporcionalmente en los casos de menos o menores jornadas». El 7.1 es el despido, el 7.2 la suspensión total y el 7.5 los períodos suplementarios: no son tres mínimos distintos, es uno. En pesos, BPS lo publica como «tope mínimo por suspensión: $ 8.467» (enero 2026), y ese mismo importe es el piso del despido. Cuidado con la cuenta que parece obvia y da mal: multiplicar 1 × la BPC del año ($ 6.864) da menos de lo que BPS paga. El motivo es la Ley 19.003, que en su artículo 2 alcanza expresamente a los mínimos y máximos del subsidio por desempleo, y cuyo artículo 1 —en la redacción vigente, la que le dio el artículo 739 de la Ley 19.924— los ajusta desde el 1º de enero de 2021 «por la variación en la Base de Prestaciones y Contribuciones», convirtiendo a BPC los topes vigentes al 31 de diciembre de 2020. O sea que el importe sí se mueve con la BPC todos los años, pero desde una cantidad que ya no es 1: es cerca de 1,23 BPC. Ese 1,23 sale de dividir los importes de BPS por la BPC, no de una norma ni de una publicación oficial, así que sirve para entender de dónde viene el número y no para calcularlo: el que vale es el peso que BPS publica cada enero. La propia tabla de BPS lo confirma dos veces. Una, dentro del mismo año: los seis topes por despido son los 11, 9,5, 8, 7, 6,5 y 6 BPC del artículo 7.8 a razón de unos $ 8.468 cada uno, no de $ 6.864. Y otra, entre años: el tope mínimo era $ 7.620 en enero de 2024, cuando la BPC valía $ 6.177, y $ 7.620 por la suba de la BPC hasta 2026 da justamente $ 8.467. Por eso, si tu promedio es bajo, la calculadora levanta el importe hasta $ 8.467 en vez de mostrarte una cifra por debajo. La excepción: el artículo 7.7 no nombra al 7.3, que es el trabajo reducido — ahí no hay mínimo previsto y acá no se le inventa uno.',
+      'Sí: en despido y suspensión total es de $ 8.467 (enero 2026) para veinticinco jornadas mensuales de ocho horas, y proporcional si trabajabas menos. En trabajo reducido no hay mínimo previsto.\n' +
+      'El artículo 7.7 lo fija así: el monto «resultante de la aplicación de los artículos 7.1, 7.2 y 7.5, no podrá ser inferior a 1 BPC, para relaciones de trabajo de veinticinco jornadas mensuales y ocho horas diarias de labor, debiendo adecuarse proporcionalmente en los casos de menos o menores jornadas».\n' +
+      'No son tres mínimos distintos, es uno solo para tres artículos a la vez:\n' +
+      '- Artículo 7.1: el despido.\n' +
+      '- Artículo 7.2: la suspensión total.\n' +
+      '- Artículo 7.5: los períodos suplementarios.\n' +
+      'En pesos, BPS lo publica como «tope mínimo por suspensión: $ 8.467», y ese mismo importe es el piso del despido. Por eso, si tu promedio es bajo, la calculadora levanta el importe hasta ahí en vez de mostrarte una cifra por debajo.\n' +
+      'El trabajo reducido es la excepción porque el artículo 7.7 no nombra al 7.3, que es el suyo. Acá no se le inventa un mínimo.\n' +
+      'Cuidado con la cuenta que parece obvia y da mal: multiplicar 1 × la BPC del año ($ 6.864) da menos de lo que BPS paga. El motivo es la Ley 19.003:\n' +
+      '- Artículo 2: alcanza expresamente a los mínimos y máximos del subsidio por desempleo.\n' +
+      '- Artículo 1: los ajusta desde el 1º de enero de 2021 «por la variación en la Base de Prestaciones y Contribuciones», convirtiendo a BPC los topes vigentes al 31 de diciembre de 2020.\n' +
+      '- Redacción vigente del artículo 1: es la que le dio el artículo 739 de la Ley 19.924.\n' +
+      'O sea que el importe sí se mueve con la BPC todos los años, pero desde una cantidad que ya no es 1: es cerca de 1,23 BPC.\n' +
+      'Ese 1,23 sale de dividir los importes de BPS por la BPC, no de una norma ni de una publicación oficial. Sirve para entender de dónde viene el número y no para calcularlo: el que vale es el peso que BPS publica cada enero.\n' +
+      'La propia tabla de BPS lo confirma dos veces:\n' +
+      '- Dentro del mismo año: los seis topes por despido son los 11, 9,5, 8, 7, 6,5 y 6 BPC del artículo 7.8 a razón de unos $ 8.468 cada BPC, no de $ 6.864.\n' +
+      '- Entre años: el tope mínimo era $ 7.620 en enero de 2024, cuando la BPC valía $ 6.177, y $ 7.620 por la suba de la BPC hasta 2026 da justamente $ 8.467.',
   },
   {
     question: '¿Sigo teniendo mutualista mientras estoy en el seguro de paro?',
@@ -939,62 +978,126 @@ export const UNEMPLOYMENT_FAQ: readonly UnemploymentFaq[] = Object.freeze([
     question: 'Si renuncio, ¿pierdo el seguro de paro?',
     short: 'Sí. La ley exige desocupación forzosa, y renunciar no es causal.',
     answer:
-      'El artículo 2 del Decreto-Ley 15.180 paga el subsidio a quien esté «en situación de desocupación forzosa no imputable a su voluntad o capacidad laboral», y el MTSS lista entre quienes no tienen derecho a «los que hacen abandono voluntario del trabajo». BPS, del otro lado, describe la prestación como la de «aquellos trabajadores que quedan sin empleo contra su voluntad por despido o término de contrato». No hay una forma de renunciar que habilite el subsidio, ni un preaviso ni una carta que lo arregle.',
+      'Sí. No hay una forma de renunciar que habilite el subsidio, ni un preaviso ni una carta que lo arregle.\n' +
+      'Esto dice cada fuente sobre quién tiene derecho:\n' +
+      '- Decreto-Ley 15.180: el artículo 2 paga el subsidio a quien esté «en situación de desocupación forzosa no imputable a su voluntad o capacidad laboral».\n' +
+      '- MTSS: lista entre quienes no tienen derecho a «los que hacen abandono voluntario del trabajo».\n' +
+      '- BPS: describe la prestación como la de «aquellos trabajadores que quedan sin empleo contra su voluntad por despido o término de contrato».',
   },
   {
     question: '¿Puedo arreglar con la empresa que me despidan para cobrarlo?',
     short: 'La regla es el artículo 2: si hubo acuerdo, la salida no es forzosa.',
     answer:
-      'Lo que decide es el artículo 2 del Decreto-Ley 15.180, que exige desocupación «forzosa no imputable a su voluntad»: un acuerdo de salida no lo es, aunque incluya el pago de la indemnización por despido. Cómo lo aplica BPS se ve en un precedente: en 2005 el Directorio negó el subsidio a ex trabajadores que salieron por un retiro incentivado en el que la empresa pagó todos los créditos laborales, la indemnización por despido incluida, más un monto adicional por la renuncia. El razonamiento fue que el despido «es un acto unilateral del empleador por el que se pone fin al contrato de trabajo, que no requiere el consentimiento de la otra parte», mientras que ahí hubo «un acuerdo de voluntades» y por lo tanto la desocupación «no reviste las características de forzosa e inimputable a sus voluntades» (R.D. 18-16/2005). Hay que leer esa resolución por lo que es: su numeral 2º manda aplicar los criterios «a todas las situaciones semejantes que se produzcan en la empresa» del expediente, no a todo el país. Sirve como anticipo del criterio de BPS, y el fundamento general sigue siendo el artículo 2.',
+      'No: el artículo 2 del Decreto-Ley 15.180 exige desocupación «forzosa no imputable a su voluntad», y un acuerdo de salida no lo es, aunque incluya el pago de la indemnización por despido.\n' +
+      'Cómo lo aplica BPS se ve en un precedente de 2005 (R.D. 18-16/2005):\n' +
+      '- Qué resolvió: el Directorio negó el subsidio a ex trabajadores que salieron por un retiro incentivado.\n' +
+      '- Qué pagó la empresa: todos los créditos laborales, la indemnización por despido incluida, más un monto adicional por la renuncia.\n' +
+      '- Qué es un despido, según BPS: «es un acto unilateral del empleador por el que se pone fin al contrato de trabajo, que no requiere el consentimiento de la otra parte».\n' +
+      '- Qué hubo ahí: «un acuerdo de voluntades», y por lo tanto la desocupación «no reviste las características de forzosa e inimputable a sus voluntades».\n' +
+      'Hay que leer esa resolución por lo que es:\n' +
+      '- Alcance: su numeral 2º manda aplicar los criterios «a todas las situaciones semejantes que se produzcan en la empresa» del expediente, no a todo el país.\n' +
+      '- Para qué sirve: como anticipo del criterio de BPS. El fundamento general sigue siendo el artículo 2.',
   },
   {
     question: '¿Y si me despiden por mala conducta?',
     short: 'Queda fuera, pero se prueba en el expediente: no lo decide la empresa sola.',
     answer:
-      'BPS lista entre quienes no tienen derecho a «los despedidos por razones disciplinarias». El MTSS lo redacta con el detalle que importa: «los despedidos por notoria mala conducta o suspendidos por razones disciplinarias, lo que se probará en el expediente administrativo que realice el Seguro de Paro». Es decir que la afirmación de la empresa no cierra el tema. Si la causal que declararon no es la real, BPS recibe el reclamo con sentencia favorable de juicio laboral o con acta de conciliación con acuerdo ante el MTSS o ante sede judicial, y conviene reservar el derecho en plazo mientras eso se pelea.',
+      'BPS lista entre quienes no tienen derecho a «los despedidos por razones disciplinarias», pero la afirmación de la empresa no cierra el tema.\n' +
+      'El MTSS lo redacta con el detalle que importa: «los despedidos por notoria mala conducta o suspendidos por razones disciplinarias, lo que se probará en el expediente administrativo que realice el Seguro de Paro».\n' +
+      'Si la causal que declararon no es la real, BPS recibe el reclamo con uno de estos documentos:\n' +
+      '- Sentencia favorable de juicio laboral.\n' +
+      '- Acta de conciliación con acuerdo ante el MTSS o ante sede judicial.\n' +
+      'Conviene reservar el derecho en plazo mientras eso se pelea.',
   },
   {
     question: '¿Quién inicia el trámite, dónde y cuándo cobro?',
     short: 'Lo ingresa la empresa; si no lo hace, lo pedís vos. Se paga a mes vencido.',
     answer:
-      'La empresa ingresa la solicitud por el portal de servicios de BPS y después tiene que notificarte el resultado; en la causal suspensión tiene 10 días hábiles desde que se configura la causal. Si es despido o fin de contrato, el propio trabajador puede pedirlo por los servicios en línea. Si la empresa no hizo el trámite, no tenés usuario personal o no estás de acuerdo con la causal, hay que ir a una oficina de BPS a reservar el derecho. Sobre el cobro, BPS es textual: «En todos los casos se liquida a partir del día siguiente a la fecha de egreso. El pago se realiza a mes vencido.»',
+      'La empresa ingresa la solicitud por el portal de servicios de BPS. Sobre el cobro, BPS es textual: «En todos los casos se liquida a partir del día siguiente a la fecha de egreso. El pago se realiza a mes vencido.»\n' +
+      '- Resultado: después de ingresar la solicitud, la empresa tiene que notificártelo.\n' +
+      '- En la causal suspensión: la empresa tiene 10 días hábiles desde que se configura la causal.\n' +
+      '- Si es despido o fin de contrato: el propio trabajador puede pedirlo por los servicios en línea.\n' +
+      '- Si la empresa no hizo el trámite, no tenés usuario personal o no estás de acuerdo con la causal, hay que ir a una oficina de BPS a reservar el derecho.',
   },
   {
     question: '¿Cuánto tiempo tengo para pedirlo?',
     short: '30 días corridos, y perder el plazo te come meses de subsidio.',
     answer:
-      'BPS lo dice así: «El titular podrá solicitar el subsidio a través de los servicios en línea, dentro de los 30 días corridos desde la fecha de egreso para evitar la pérdida del subsidio por el o los meses transcurridos.» Para la reserva de derecho en oficina el mismo plazo se cuenta «desde la configuración de la causal». La consecuencia también es textual: «La falta de presentación en plazo determinará la pérdida del subsidio por el o los meses transcurridos.» No perdés el derecho entero, perdés los meses que dejaste correr.',
+      'Tenés 30 días corridos desde la fecha de egreso. Si te pasás, no perdés el derecho entero, perdés los meses que dejaste correr.\n' +
+      'BPS lo dice así:\n' +
+      '- En línea: «El titular podrá solicitar el subsidio a través de los servicios en línea, dentro de los 30 días corridos desde la fecha de egreso para evitar la pérdida del subsidio por el o los meses transcurridos.»\n' +
+      '- Reserva de derecho en oficina: el mismo plazo se cuenta «desde la configuración de la causal».\n' +
+      '- Si no cumplís el plazo: «La falta de presentación en plazo determinará la pérdida del subsidio por el o los meses transcurridos.»',
   },
   {
     question: 'Soy suplente o eventual del Estado, ¿me ampara?',
     short: 'Del Estado, BPS nombra sólo dos vínculos: el 61 y el 94.',
     answer:
-      'El artículo 1 del Decreto-Ley 15.180 comprende a los empleados de la actividad privada que prestan servicios remunerados a terceros, y del Estado BPS enumera entre los beneficiarios a los trabajadores con contrato a término del Poder Ejecutivo y otros organismos con aporte civil: vínculo funcional 61 (contratos a término de la Ley 17.556) con un plazo mínimo de 24 meses de contratación, y vínculo funcional 94 (contrato laboral de la Administración Central), este sin exigencia de tiempo. El resto del funcionariado no aparece en esa lista. No aparecer no es lo mismo que estar excluido por una norma, así que si tu vínculo no es uno de esos dos, pedí la respuesta por escrito en BPS antes de contar con el subsidio.',
+      'Depende de tu vínculo: del Estado, BPS enumera entre los beneficiarios a los trabajadores con contrato a término del Poder Ejecutivo y otros organismos con aporte civil, en dos vínculos funcionales.\n' +
+      '- Vínculo funcional 61 (contratos a término de la Ley 17.556): con un plazo mínimo de 24 meses de contratación.\n' +
+      '- Vínculo funcional 94 (contrato laboral de la Administración Central): sin exigencia de tiempo.\n' +
+      'El resto del funcionariado no aparece en esa lista. No aparecer no es lo mismo que estar excluido por una norma.\n' +
+      'El artículo 1 del Decreto-Ley 15.180 comprende a los empleados de la actividad privada que prestan servicios remunerados a terceros.\n' +
+      'Si tu vínculo no es uno de esos dos, pedí la respuesta por escrito en BPS antes de contar con el subsidio.',
   },
   {
     question: '¿Puedo abrir una unipersonal mientras cobro el subsidio?',
     short: 'No hay fuente que diga que sin facturar no pasa nada, y no la vamos a inventar.',
     answer:
-      'La norma habla de actividad y de ingresos: el artículo 8 corta el subsidio «cuando el trabajador se reintegre a cualquier actividad remunerada» y el artículo 4 excluye a «los que perciban otros ingresos». BPS, en cambio, escribe su restricción por condición y no por facturación: no tienen derecho «los titulares de empresa por su calidad de tales». La única unipersonal que aparece del lado de los beneficiarios es la del vínculo funcional 60 o 166 (personal de embajada). Las actividades no dependientes que BPS acepta en su sección de multiempleo están enumeradas una por una —director o socio sin actividad de SRL o SA, director sin remuneración de SAS, escribano o profesional con seguro de salud 9, titular de servicios personales no profesionales con seguro de salud 9— y todas exigen acreditar que no se perciben remuneraciones, utilidades ni dividendos. La unipersonal común no está ahí, y BPS no publica ningún umbral de facturación que la vuelva inocua. Preguntá por escrito antes de inscribirte: el reclamo de devolución de lo cobrado cae sobre vos.',
+      'BPS escribe su restricción por condición y no por facturación: no tienen derecho «los titulares de empresa por su calidad de tales». Preguntá por escrito antes de inscribirte: el reclamo de devolución de lo cobrado cae sobre vos.\n' +
+      'La norma, en cambio, habla de actividad y de ingresos:\n' +
+      '- Artículo 8: corta el subsidio «cuando el trabajador se reintegre a cualquier actividad remunerada».\n' +
+      '- Artículo 4: excluye a «los que perciban otros ingresos».\n' +
+      'La única unipersonal que aparece del lado de los beneficiarios es la del vínculo funcional 60 o 166 (personal de embajada).\n' +
+      'Las actividades no dependientes que BPS acepta en su sección de multiempleo están enumeradas una por una:\n' +
+      '- Director o socio sin actividad de SRL o SA.\n' +
+      '- Director sin remuneración de SAS.\n' +
+      '- Escribano o profesional con seguro de salud 9.\n' +
+      '- Titular de servicios personales no profesionales con seguro de salud 9.\n' +
+      'Todas exigen acreditar que no se perciben remuneraciones, utilidades ni dividendos.\n' +
+      'La unipersonal común no está ahí, y BPS no publica ningún umbral de facturación que la vuelva inocua.',
   },
   {
     question: '¿Cuándo puedo volver a cobrarlo después de agotarlo?',
     short: '12 meses, seis de ellos de aportación efectiva, y volviendo a cumplir requisitos.',
     answer:
-      'El artículo 6.4 es preciso y la parte que se suele omitir es la del medio: quienes agotaron el término máximo «podrán comenzar a recibirla de nuevo cuando hayan transcurrido al menos doce meses, seis de ellos de aportación efectiva, desde que percibieron la última prestación, y reúnan las restantes condiciones requeridas para el reconocimiento de tal derecho». O sea que no alcanza con dejar pasar el año: hay que haber vuelto a aportar seis meses. Y las «restantes condiciones» son los aportes previos, que en industria y comercio se piden acumulados: 180 días en planilla si cobrás por mes; 180 días en planilla Y 150 jornales si cobrás por jornal; 180 días en planilla Y 6 BPC si cobrás a destajo o por comisión. Si sos rural o del servicio doméstico las cantidades son otras —en el rural, 270 días o 225 jornales o 9 BPC en 30 meses—: fijate en el bloque de aportes previos, no traslades los números de industria y comercio.',
+      'No alcanza con dejar pasar el año: hay que haber vuelto a aportar seis meses y reunir las restantes condiciones.\n' +
+      'El artículo 6.4 es preciso y la parte que se suele omitir es la del medio: quienes agotaron el término máximo «podrán comenzar a recibirla de nuevo cuando hayan transcurrido al menos doce meses, seis de ellos de aportación efectiva, desde que percibieron la última prestación, y reúnan las restantes condiciones requeridas para el reconocimiento de tal derecho».\n' +
+      'Las «restantes condiciones» son los aportes previos, que en industria y comercio se piden acumulados:\n' +
+      '- Si cobrás por mes: 180 días en planilla.\n' +
+      '- Si cobrás por jornal: 180 días en planilla Y 150 jornales.\n' +
+      '- Si cobrás a destajo o por comisión: 180 días en planilla Y 6 BPC.\n' +
+      'Si sos rural o del servicio doméstico las cantidades son otras (en el rural, 270 días o 225 jornales o 9 BPC en 30 meses): fijate en el bloque de aportes previos, no traslades los números de industria y comercio.',
   },
   {
     question: '¿Qué es el seguro de paro parcial y cuánto se cobra?',
     short:
       'Suspensión total o reducción de jornada de al menos 25 %: se cobra el 50 % fijo del promedio, no la escala del despido.',
     answer:
-      'BPS junta estas dos causales en una sola página y un solo trámite. Se otorga a quien fue suspendido en la empresa —no trabaja ni cobra sueldo, pero sigue siendo empleado— o tiene una reducción laboral de al menos un 25 %. Mensuales y destajistas cobran el 50 % del promedio de los últimos seis meses enteros; los jornaleros, 12 jornales por mes calculados con esos mismos seis meses. En la reducción se liquida por el período de la reducción, en proporción a los días desocupados, y el destajista sólo tiene subsidio parcial cuando la reducción supera ese 25 %. El tope máximo, $ 67.754, es el mismo para las dos causales; el mínimo, $ 8.467, alcanza a la suspensión total pero no al trabajo reducido, al que el artículo 7.7 no nombra (enero 2026).',
+      'Es el subsidio para quien fue suspendido en la empresa o tiene una reducción laboral de al menos un 25 %. Se cobra el 50 % del promedio si sos mensual o destajista, o 12 jornales por mes si sos jornalero.\n' +
+      'BPS junta estas dos causales en una sola página y un solo trámite. Así funcionan:\n' +
+      '- Suspensión: no trabajás ni cobrás sueldo, pero seguís siendo empleado.\n' +
+      '- Reducción: se liquida por el período de la reducción, en proporción a los días desocupados.\n' +
+      '- Destajista con reducción: sólo tiene subsidio parcial cuando la reducción supera ese 25 %.\n' +
+      'Los montos se calculan con los últimos seis meses enteros y tienen tope y mínimo (enero 2026):\n' +
+      '- Tope máximo: $ 67.754, el mismo para las dos causales.\n' +
+      '- Mínimo: $ 8.467, que alcanza a la suspensión total pero no al trabajo reducido, al que el artículo 7.7 no nombra.',
   },
   {
     question: '¿Cuánto es el tope del seguro de paro en 2026?',
     short:
       'Por despido baja cada mes, de $ 93.155 a $ 50.802; por suspensión o reducción es fijo en $ 67.754.',
     answer:
-      'En la causal despido el tope no es uno solo: baja mes a mes junto con el porcentaje, de $ 93.155 el primer mes a $ 80.445, $ 67.754, $ 59.287, $ 55.044 y $ 50.802 el sexto (enero 2026). En suspensión total y en trabajo reducido el tope es único, $ 67.754 —el mismo importe que el tercer mes del despido—, porque el artículo 7.8 pone a las dos causales en el mismo numeral con el mismo máximo. Un tope de 8 BPC que circula en calculadoras de terceros no aparece en ninguna página de BPS: los topes reales son los seis de arriba. Si el promedio da menos, hay un mínimo de $ 8.467 para despido y suspensión total; el trabajo reducido no lo tiene, porque el artículo 7.7 no lo nombra.',
+      'Por despido no hay un tope solo: baja mes a mes junto con el porcentaje. En suspensión total y en trabajo reducido es único, $ 67.754 (enero 2026).\n' +
+      'Los topes por despido son:\n' +
+      '- Primer mes: $ 93.155.\n' +
+      '- Segundo mes: $ 80.445.\n' +
+      '- Tercer mes: $ 67.754.\n' +
+      '- Cuarto mes: $ 59.287.\n' +
+      '- Quinto mes: $ 55.044.\n' +
+      '- Sexto mes: $ 50.802.\n' +
+      'El tope único iguala al del tercer mes del despido: el artículo 7.8 pone a las dos causales en el mismo numeral con el mismo máximo.\n' +
+      'Un tope de 8 BPC que circula en calculadoras de terceros no aparece en ninguna página de BPS: los topes reales son los seis de arriba.\n' +
+      'Si el promedio da menos, hay un mínimo de $ 8.467 para despido y suspensión total; el trabajo reducido no lo tiene, porque el artículo 7.7 no lo nombra.',
   },
 ])

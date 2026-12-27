@@ -246,7 +246,10 @@ export const IVA_TARJETA_FAQ: readonly IvaFaqItem[] = [
   {
     question: '¿Cuánto IVA me descuentan por pagar con tarjeta en Uruguay?',
     answer:
-      'Depende de qué comprás. En un comercio común la rebaja es de dos puntos de IVA y sólo si pagás con débito, dinero electrónico o un instrumento análogo: sobre la tasa básica del 22 % eso es 1,64 % del total. En gastronomía y turismo la rebaja es de nueve puntos y vale también con tarjeta de crédito: 7,38 % del total a tasa básica y el mismo porcentaje que publica la DGI para IVA Mínimo. El Decreto 235/026 mantiene los nueve puntos hasta el 30 de abril de 2027.',
+      'Depende de qué comprás: la rebaja es de dos puntos de IVA en un comercio común y de nueve puntos en gastronomía y turismo.\n' +
+      '- En un comercio común: la rebaja vale sólo si pagás con débito, dinero electrónico o un instrumento análogo. Sobre la tasa básica del 22 % eso es 1,64 % del total.\n' +
+      '- En gastronomía y turismo: la rebaja vale también con tarjeta de crédito. Es 7,38 % del total a tasa básica y el mismo porcentaje que publica la DGI para IVA Mínimo.\n' +
+      'El Decreto 235/026 mantiene los nueve puntos hasta el 30 de abril de 2027.',
   },
   {
     question: '¿La tarjeta de crédito da descuento de IVA?',
@@ -271,7 +274,9 @@ export const IVA_TARJETA_FAQ: readonly IvaFaqItem[] = [
   {
     question: 'Soy turista extranjero, ¿me devuelven el IVA?',
     answer:
-      'La reducción general de nueve puntos en gastronomía y los demás servicios comprendidos también alcanza a no residentes hasta el 30 de abril de 2027, con los requisitos de consumo final y pago electrónico de una persona física. Es distinta del IVA cero en alojamiento y del régimen Tax Free. Además, del 15 de noviembre de 2026 al 30 de abril de 2027 rige el IVA cero de temporada para no residentes que pagan con una tarjeta emitida en el exterior (Decreto 271/026).',
+      'La reducción general de nueve puntos en gastronomía y los demás servicios comprendidos también alcanza a no residentes hasta el 30 de abril de 2027, con los requisitos de consumo final y pago electrónico de una persona física.\n' +
+      'Es distinta del IVA cero en alojamiento y del régimen Tax Free.\n' +
+      'Además, del 15 de noviembre de 2026 al 30 de abril de 2027 rige el IVA cero de temporada para no residentes que pagan con una tarjeta emitida en el exterior (Decreto 271/026).',
   },
 ]
 

@@ -147,7 +147,7 @@
         <VExpansionPanel v-for="f in NOPAYSLIP_FAQ" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="text-body-2 mb-2">{{ f.a }}</p>
+            <ProseText class="text-body-2 mb-2" :text="f.a" />
             <a
               v-if="f.source"
               :href="f.source.url"

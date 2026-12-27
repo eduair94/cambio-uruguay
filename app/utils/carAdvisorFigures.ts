@@ -221,19 +221,43 @@ export const CAR_ADVISOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-usado',
     question: '¿Cómo se calcula la patente de un auto usado en 2026?',
     answer:
-      'Según el Texto Ordenado del SUCIVE 2026, un auto usado paga el 4,5 % de su valor de mercado oficial (el aforo), pasado a pesos con un dólar fijo de $\u00A041,826. Un eléctrico usado paga 2,25 % del valor sin IVA; los híbridos no tienen alícuota propia y pagan como cualquier auto. Ningún modelo 1992 o posterior paga menos de $\u00A08.770,10 al año. Pagando el año entero con la primera cuota hay 20 % de bonificación, o 10 % pagando cada cuota en fecha, sin acumularse. Acá mostramos lo que declaran los avisos de ese modelo y año cuando hay dos o más; si no, estimamos con lo que se pide y lo corregimos, porque el aforo suele quedar arriba del precio pedido. El importe exacto de un auto se consulta en el SUCIVE con su matrícula y padrón.',
+      'Según el Texto Ordenado del SUCIVE 2026, un auto usado paga el 4,5 % de su valor de mercado oficial (el aforo), pasado a pesos con un dólar fijo de $ 41,826.\n' +
+      'Hay reglas propias según el tipo de auto y la forma de pago:\n' +
+      '- Eléctrico usado: paga 2,25 % del valor sin IVA.\n' +
+      '- Híbridos: no tienen alícuota propia y pagan como cualquier auto.\n' +
+      '- Mínimo: ningún modelo 1992 o posterior paga menos de $ 8.770,10 al año.\n' +
+      '- Bonificación: 20 % pagando el año entero con la primera cuota, o 10 % pagando cada cuota en fecha, sin acumularse.\n' +
+      'Acá mostramos lo que declaran los avisos de ese modelo y año cuando hay dos o más.\n' +
+      'Si no, estimamos con lo que se pide y lo corregimos, porque el aforo suele quedar arriba del precio pedido.\n' +
+      'El importe exacto de un auto se consulta en el SUCIVE con su matrícula y padrón.',
   },
   {
     id: 'repuestos',
     question: '¿De dónde salen los precios de los repuestos?',
     answer:
-      'De un relevamiento propio en Mercado Libre Uruguay: para cada modelo buscamos seis piezas —pastillas de freno delanteras, filtro de aceite, amortiguador delantero, kit de embrague, kit de distribución y óptica delantera— y nos quedamos con los avisos nuevos que nombran ese modelo. El índice compara cada pieza con la mediana de todos los modelos: 0,80 quiere decir 20 % más barato que el modelo típico. Son precios de avisos, no el stock de las casas de repuestos, y una pieza puede cambiar entre generaciones del mismo modelo. Cada modelo se relee cada dos semanas.',
+      'De un relevamiento propio en Mercado Libre Uruguay: para cada modelo buscamos seis piezas y nos quedamos con los avisos nuevos que nombran ese modelo.\n' +
+      'Las seis piezas son:\n' +
+      '- Pastillas de freno delanteras\n' +
+      '- Filtro de aceite\n' +
+      '- Amortiguador delantero\n' +
+      '- Kit de embrague\n' +
+      '- Kit de distribución\n' +
+      '- Óptica delantera\n' +
+      'El índice compara cada pieza con la mediana de todos los modelos: 0,80 quiere decir 20 % más barato que el modelo típico.\n' +
+      'Son precios de avisos, no el stock de las casas de repuestos, y una pieza puede cambiar entre generaciones del mismo modelo.\n' +
+      'Cada modelo se relee cada dos semanas.',
   },
   {
     id: 'latin-ncap',
     question: '¿Qué significan las estrellas de Latin NCAP?',
     answer:
-      'Latin NCAP choca autos vendidos en América Latina y los califica de 0 a 5 estrellas. Cambió su protocolo en 2016 y en 2020, así que una calificación de 2015 y una de 2023 no se comparan entre sí. Además califica UNA versión, con sus airbags, en un momento, y casi nunca dice desde qué año vale: el mismo modelo puede tener cero estrellas en una generación y cinco en la siguiente. Por eso mostramos los ensayos del modelo con su año y su enlace, y no los usamos para ordenar: confirmá cuál corresponde al auto que mirás. Que no haya ensayo no quiere decir cero estrellas.',
+      'Latin NCAP choca autos vendidos en América Latina y los califica de 0 a 5 estrellas.\n' +
+      'Al leer una calificación, tené en cuenta esto:\n' +
+      '- Cambios de protocolo: hubo en 2016 y en 2020, así que una calificación de 2015 y una de 2023 no se comparan entre sí.\n' +
+      '- Una sola versión: califica UNA versión, con sus airbags, en un momento, y casi nunca dice desde qué año vale.\n' +
+      '- Entre generaciones: el mismo modelo puede tener cero estrellas en una y cinco en la siguiente.\n' +
+      '- Sin ensayo: que no haya ensayo no quiere decir cero estrellas.\n' +
+      'Por eso mostramos los ensayos del modelo con su año y su enlace, y no los usamos para ordenar: confirmá cuál corresponde al auto que mirás.',
   },
   {
     id: 'no-aparece',
@@ -245,7 +269,13 @@ export const CAR_ADVISOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'seguro',
     question: '¿El costo mensual incluye el seguro contra todo riesgo?',
     answer:
-      'No. Incluye el SOA, el seguro obligatorio, con la prima promedio que publica el BCU, que es un promedio de mercado y no una tarifa. Un seguro contra todo riesgo depende del auto, de tu edad, de dónde lo guardás y de la aseguradora, y ninguna publica un tarifario: el precio final hay que cotizarlo. Un rango orientativo, según lo que declaran avisos uruguayos, está en el costo mensual de cada auto del directorio y en su ficha.',
+      'No. Incluye el SOA, el seguro obligatorio, con la prima promedio que publica el BCU, que es un promedio de mercado y no una tarifa.\n' +
+      'Un seguro contra todo riesgo depende de:\n' +
+      '- El auto.\n' +
+      '- Tu edad.\n' +
+      '- Dónde lo guardás.\n' +
+      '- La aseguradora: ninguna publica un tarifario, y el precio final hay que cotizarlo.\n' +
+      'Un rango orientativo, según lo que declaran avisos uruguayos, está en el costo mensual de cada auto del directorio y en su ficha.',
   },
 ])
 

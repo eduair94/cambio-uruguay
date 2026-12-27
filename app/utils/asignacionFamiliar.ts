@@ -273,37 +273,60 @@ export const ASIGNACION_FAMILIAR_FAQ: readonly AsignacionFamiliarFaq[] = [
     question: '¿Cuánto es la asignación familiar en Uruguay?',
     short: 'Depende de cuál de las dos: $ 1.347, $ 674 o $ 2.686,51 por mes',
     answer:
-      'Hay dos prestaciones distintas con el mismo nombre. La contributiva (Decreto Ley 15.084) paga, con vigencia 1/2026, $ 1.347 por mes por beneficiario si los ingresos del hogar no superan los $ 50.502, y $ 674 si no superan los $ 84.688; por encima de eso no corresponde. La del Plan de Equidad (Ley 18.227) paga $ 2.686,51 por mes por el primer beneficiario en gestación, menor de 5 años o escolar. Los dos regímenes se ajustan por IPC, así que todo monto vale con su fecha: los de acá son los publicados por BPS para 1/2026.',
+      'Hay dos prestaciones distintas con el mismo nombre: la contributiva paga $ 1.347 o $ 674 por mes por beneficiario, y la del Plan de Equidad, $ 2.686,51 por mes por el primer beneficiario.\n' +
+      'La contributiva (Decreto Ley 15.084) depende de los ingresos del hogar:\n' +
+      '- $ 1.347: si no superan los $ 50.502.\n' +
+      '- $ 674: si no superan los $ 84.688.\n' +
+      '- Por encima de eso: no corresponde.\n' +
+      'La del Plan de Equidad (Ley 18.227) es por el primer beneficiario en gestación, menor de 5 años o escolar.\n' +
+      'Los dos regímenes se ajustan por IPC, así que todo monto vale con su fecha: los de acá son los publicados por BPS para 1/2026.',
   },
   {
     question: '¿Puedo cobrar las dos asignaciones familiares a la vez?',
     short: 'No, y podés optar por la del Plan de Equidad cuando quieras',
     answer:
-      'No. El art. 9 de la Ley 18.227 declara la prestación del Plan de Equidad incompatible con la del Decreto Ley 15.084, con la de la Ley 17.474, con la asignación que genera ser funcionario público y con las que sirve el INAU. Pero el mismo artículo agrega algo que casi nunca se menciona: «se podrá optar en todo momento por el beneficio previsto en la presente ley», y el Plan de Equidad «tiene preferencia en caso de controversia». O sea que quien hoy cobra la contributiva puede pasarse, y como el Plan de Equidad paga por el primer hijo casi el doble que la franja más alta de la contributiva, para muchos hogares la opción no es neutra.',
+      'No. El art. 9 de la Ley 18.227 declara la prestación del Plan de Equidad incompatible con la contributiva, la del Decreto Ley 15.084.\n' +
+      'También la declara incompatible con otras tres:\n' +
+      '- La de la Ley 17.474.\n' +
+      '- La asignación que genera ser funcionario público.\n' +
+      '- Las que sirve el INAU.\n' +
+      'Pero el mismo artículo agrega algo que casi nunca se menciona: «se podrá optar en todo momento por el beneficio previsto en la presente ley», y el Plan de Equidad «tiene preferencia en caso de controversia».\n' +
+      'O sea que quien hoy cobra la contributiva puede pasarse.\n' +
+      'Como el Plan de Equidad paga por el primer hijo casi el doble que la franja más alta de la contributiva, para muchos hogares la opción no es neutra.',
   },
   {
     question: '¿Por qué me pagan menos por hijo cuando tengo más hijos?',
     short: 'Porque la ley eleva la cantidad al exponente 0,6 antes de dividir',
     answer:
-      'Porque no es un monto fijo por hijo. El art. 4 de la Ley 18.227 manda multiplicar el monto base por la cantidad de beneficiarios elevada al exponente 0,6, y recién después dividir el resultado entre esa misma cantidad. El hogar cobra más con cada hijo, pero cada hijo cobra menos: con el valor base de 1/2026, un solo beneficiario cobra $ 2.686,51 y en un hogar de cinco cobra $ 1.411,24 cada uno, aunque el hogar pase de $ 2.686,51 a $ 7.056,19 en total. No es un error de liquidación: está escrito así en la ley.',
+      'Porque no es un monto fijo por hijo: el hogar cobra más con cada hijo, pero cada hijo cobra menos. No es un error de liquidación: está escrito así en la ley.\n' +
+      'El art. 4 de la Ley 18.227 manda multiplicar el monto base por la cantidad de beneficiarios elevada al exponente 0,6, y recién después dividir el resultado entre esa misma cantidad.\n' +
+      'Con el valor base de 1/2026, un solo beneficiario cobra $ 2.686,51 y en un hogar de cinco cobra $ 1.411,24 cada uno, aunque el hogar pase de $ 2.686,51 a $ 7.056,19 en total.',
   },
   {
     question: '¿Cada cuánto se cobra la asignación familiar?',
     short: 'La contributiva es bimestral; la del Plan de Equidad, mensual',
     answer:
-      'Depende del régimen. BPS define la asignación familiar contributiva como «una prestación económica bimestral»: los montos se publican por mes pero el depósito llega cada dos meses, y por eso mucha gente cree que le pagaron el doble de lo que corresponde. La del Plan de Equidad es «una prestación mensual en dinero» y se cobra todos los meses. Desde febrero de 2027 el BPS paga todas las asignaciones por mes, también la contributiva.',
+      'Depende del régimen: la contributiva se deposita cada dos meses y la del Plan de Equidad se cobra todos los meses. Desde febrero de 2027 el BPS paga todas las asignaciones por mes, también la contributiva.\n' +
+      'BPS define la asignación familiar contributiva como «una prestación económica bimestral». Los montos se publican por mes, y por eso mucha gente cree que le pagaron el doble de lo que corresponde.\n' +
+      'La del Plan de Equidad es «una prestación mensual en dinero».',
   },
   {
     question: '¿Hasta qué edad se cobra?',
     short: 'Hasta los 14 en primaria y los 18 en secundaria',
     answer:
-      'En los dos regímenes, hasta los 14 años mientras el beneficiario curse primaria y hasta los 18 si cursa secundaria en institutos estatales o privados habilitados, incluida UTU. En el Plan de Equidad la primaria se extiende hasta los 16 si no pudo completarse por enfermedad o por vivir en zona rural a más de 5 km del centro educativo más cercano. Con discapacidad, quien no percibe pensión por invalidez tiene derecho de por vida —en el Plan de Equidad hay que solicitarlo antes de cumplir 18, con certificado del Centro Martínez Visca—; quien sí percibe pensión cobra la asignación simple hasta los 15 en el régimen contributivo y hasta los 18 en el Plan de Equidad.',
+      'En los dos regímenes, hasta los 14 años mientras el beneficiario curse primaria y hasta los 18 si cursa secundaria en institutos estatales o privados habilitados, incluida UTU. Con discapacidad, los límites son otros.\n' +
+      'En el Plan de Equidad la primaria se extiende hasta los 16 si no pudo completarse por enfermedad o por vivir en zona rural a más de 5 km del centro educativo más cercano.\n' +
+      'Con discapacidad, depende de si se percibe pensión por invalidez:\n' +
+      '- Si no percibe pensión: tiene derecho de por vida. En el Plan de Equidad hay que solicitarlo antes de cumplir 18, con certificado del Centro Martínez Visca.\n' +
+      '- Si percibe pensión: cobra la asignación simple hasta los 15 en el régimen contributivo y hasta los 18 en el Plan de Equidad.',
   },
   {
     question: 'Tengo tres hijos. ¿Cambia el tope de ingresos?',
     short: 'Sí: sube 1,2338 BPC por cada hijo a partir del tercero',
     answer:
-      'Sí. Los topes publicados ($ 50.502 y $ 84.688) son los de un hogar con hasta dos beneficiarios. BPS aclara que el tope se incrementa en 1,2338 BPC —$ 8.468,80 con vigencia 1/2026— por cada beneficiario adicional: con tres hijos el tope superior queda en $ 93.156,80, con cuatro en $ 101.625,60 y con cinco en $ 110.094,40. En esos casos el monto que corresponde es el de la segunda franja, $ 674 por mes por beneficiario.',
+      'Sí. Con tres hijos el tope superior queda en $ 93.156,80. Los topes publicados ($ 50.502 y $ 84.688) son los de un hogar con hasta dos beneficiarios.\n' +
+      'BPS aclara que el tope se incrementa en 1,2338 BPC ($ 8.468,80 con vigencia 1/2026) por cada beneficiario adicional. Con cuatro hijos el tope superior queda en $ 101.625,60 y con cinco en $ 110.094,40.\n' +
+      'En esos casos el monto que corresponde es el de la segunda franja, $ 674 por mes por beneficiario.',
   },
   {
     question: '¿Me pueden embargar la asignación familiar?',

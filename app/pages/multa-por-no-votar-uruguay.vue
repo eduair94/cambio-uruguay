@@ -302,7 +302,9 @@ const FAQ = [
   {
     question: '¿Cuánto es la multa por no votar en Uruguay?',
     answer:
-      'Una unidad reajustable la primera elección en la que no votás y tres UR por cada una de las siguientes (Ley 16.017, art. 8). Se duplica si sos funcionario público o profesional con título de la Universidad de la República (art. 12). En pesos, la Corte Electoral la fijó en $ 1.740 para las Elecciones Nacionales y la Segunda Elección de 2024 y en $ 1.820 para las Departamentales y Municipales de 2025, con el doble para esos dos grupos.',
+      'Una unidad reajustable (UR) la primera elección en la que no votás y tres UR por cada una de las siguientes (Ley 16.017, art. 8).\n' +
+      'Se duplica si sos funcionario público o profesional con título de la Universidad de la República (art. 12).\n' +
+      'En pesos, la Corte Electoral la fijó en $ 1.740 para las Elecciones Nacionales y la Segunda Elección de 2024 y en $ 1.820 para las Departamentales y Municipales de 2025, con el doble para esos dos grupos.',
   },
   {
     question: '¿Hay plazo para pagar la multa por no votar?',
@@ -312,7 +314,14 @@ const FAQ = [
   {
     question: '¿Qué no puedo hacer si no voté y no pagué?',
     answer:
-      'La Ley 16.017 traba ocho actos mientras la credencial cívica no tenga el sello: cobrar sueldos, jubilaciones, pensiones y dietas (art. 11 B), cobrarle al Estado cualquier otra cosa (11 C), firmar escrituras públicas (11 A), inscribirse o rendir examen en la Universidad, los Institutos Normales o los Institutos de Profesores (11 E), comprar pasajes al exterior (11 F), ingresar a la Administración Pública (11 D), presentar escritos ante oficinas del Estado (art. 9) y entrar a una licitación del Estado (art. 10).',
+      'La Ley 16.017 traba ocho actos mientras la credencial cívica no tenga el sello, entre ellos cobrar sueldos, jubilaciones, pensiones y dietas (art. 11 B) y comprar pasajes al exterior (11 F).\n' +
+      'Los otros seis son:\n' +
+      '- Cobrarle al Estado cualquier otra cosa (11 C).\n' +
+      '- Firmar escrituras públicas (11 A).\n' +
+      '- Inscribirse o rendir examen en la Universidad, los Institutos Normales o los Institutos de Profesores (11 E).\n' +
+      '- Ingresar a la Administración Pública (11 D).\n' +
+      '- Presentar escritos ante oficinas del Estado (art. 9).\n' +
+      '- Entrar a una licitación del Estado (art. 10).',
   },
   {
     question: '¿Pagar la multa alcanza para entrar a la Administración Pública?',
@@ -322,12 +331,23 @@ const FAQ = [
   {
     question: '¿Cuáles son las causas válidas para no votar?',
     answer:
-      'Cuatro, según el artículo 6: padecer enfermedad, invalidez o imposibilidad física que impida concurrir el día de la elección; hallarse ausente del país ese día; una fuerza mayor que haya impedido llegar a la Comisión Receptora de Votos; y tener suspendida la ciudadanía por una de las causales del artículo 80 de la Constitución. La ley exige que se comprueben fehacientemente: la primera con certificado de un médico del Ministerio de Salud Pública y, en su defecto, de otro médico o una información sumaria ante el Juzgado de Paz.',
+      'Son cuatro, según el artículo 6, entre ellas padecer enfermedad, invalidez o imposibilidad física que impida concurrir el día de la elección y hallarse ausente del país ese día.\n' +
+      'Las otras dos son:\n' +
+      '- Una fuerza mayor que haya impedido llegar a la Comisión Receptora de Votos.\n' +
+      '- Tener suspendida la ciudadanía por una de las causales del artículo 80 de la Constitución.\n' +
+      'La ley exige que las cuatro se comprueben fehacientemente.\n' +
+      'La enfermedad, invalidez o imposibilidad física se comprueba con certificado de un médico del Ministerio de Salud Pública y, en su defecto, de otro médico o una información sumaria ante el Juzgado de Paz.',
   },
   {
     question: '¿La multa de las elecciones del BPS es la misma?',
     answer:
-      'El monto sigue la escala de la nacional anterior, pero el régimen es propio. Para la elección del 22 de noviembre de 2026 la Corte Electoral publicó $ 1.900 (1 UR) para los afiliados activos y $ 3.800 (2 UR) para funcionarios públicos y profesionales de la UdelaR, más multas para las empresas contribuyentes según su cantidad de trabajadores: 6, 12 o 20 UR. El plazo para justificar vence el 21 de enero de 2027; quien estaba afuera del país tiene 60 días desde que entra a Uruguay, y con 75 años cumplidos no hay que justificar ni pagar.',
+      'No del todo: el monto sigue la escala de la nacional anterior, pero el régimen es propio.\n' +
+      'Para la elección del 22 de noviembre de 2026 la Corte Electoral publicó estas multas:\n' +
+      '- Afiliados activos: $ 1.900 (1 UR).\n' +
+      '- Funcionarios públicos y profesionales de la UdelaR: $ 3.800 (2 UR).\n' +
+      '- Empresas contribuyentes: 6, 12 o 20 UR, según su cantidad de trabajadores.\n' +
+      'El plazo para justificar vence el 21 de enero de 2027; quien estaba afuera del país tiene 60 días desde que entra a Uruguay.\n' +
+      'Con 75 años cumplidos no hay que justificar ni pagar.',
   },
   {
     question: '¿Qué pasa con un escrito que presenté sin la credencial?',

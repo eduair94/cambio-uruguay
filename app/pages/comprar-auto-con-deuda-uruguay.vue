@@ -31,7 +31,7 @@
         <VCol v-for="v in CAR_DEBT_VERDICTS" :key="v.claim" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ v.claim }}</h3>
-            <p class="mb-3 text-medium-emphasis">{{ v.answer }}</p>
+            <ProseText class="mb-3 text-medium-emphasis" :text="v.answer" />
             <VChip size="x-small" variant="tonal" color="info">{{ v.norm }}</VChip>
           </VCard>
         </VCol>
@@ -396,7 +396,7 @@
           </VChip>
           <span class="text-subtitle-1 font-weight-bold flex-grow-1">«{{ m.myth }}»</span>
         </div>
-        <p class="text-body-2 cardebt-prose mb-2">{{ m.answer }}</p>
+        <ProseText class="text-body-2 cardebt-prose mb-2" :text="m.answer" />
         <VChip size="x-small" variant="tonal" color="info">{{ m.norm }}</VChip>
       </div>
     </section>

@@ -238,7 +238,11 @@ export const HILA_FAQ: readonly HilaFaq[] = Object.freeze([
   {
     question: '¿Es cierto que la historia laboral se cierra?',
     answer:
-      'Sí. La Ley 16.713, en la redacción que le dio la Ley 20.130, le da al afiliado un año para observar la información desde que el BPS la pone de manifiesto. Si no la observa en ese plazo, se entiende que la acepta y el registro queda inmodificable, con dos excepciones: lo que surja de una inspección o investigación del propio BPS y lo que pruebe una sentencia judicial firme en un juicio en el que el organismo haya sido parte.',
+      'Sí. Si el afiliado no observa la información en el plazo de un año, se entiende que la acepta y el registro queda inmodificable, con dos excepciones.\n' +
+      'El plazo se cuenta desde que el BPS pone de manifiesto la información. Lo da la Ley 16.713, en la redacción que le dio la Ley 20.130.\n' +
+      'Las dos excepciones son:\n' +
+      '- Inspección o investigación: lo que surja de una inspección o investigación del propio BPS.\n' +
+      '- Sentencia judicial: lo que pruebe una sentencia judicial firme en un juicio en el que el organismo haya sido parte.',
   },
   {
     question: '¿Cuándo empieza a correr ese año?',

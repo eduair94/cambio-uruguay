@@ -688,7 +688,12 @@ export const ROPA_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'ropa-usada-prohibida',
     question: '¿Está prohibido importar ropa usada a Uruguay?',
     answer:
-      'No encontramos ninguna norma que lo prohíba. La lista de prohibiciones de importación de la Dirección Nacional de Aduanas son todas de vehículos usados y autopartes, y la única norma que nombra la partida de la ropa usada (6309) es el Decreto 432/012, que facilita las donaciones a organismos públicos. La ropa usada tampoco está en el anexo de la licencia textil del Decreto 8/022. Lo que sí es infracción es vender ropa que entró sin pagar tributos: el art. 212 del Código Aduanero castiga como contrabando a quien la tiene para comercializarla sin comprobante.',
+      'No encontramos ninguna norma que lo prohíba. Lo que sí es infracción es vender ropa que entró sin pagar tributos.\n' +
+      'Qué dice cada norma:\n' +
+      '- Prohibiciones de importación: las de la lista de la Dirección Nacional de Aduanas son todas de vehículos usados y autopartes.\n' +
+      '- Decreto 432/012: es la única norma que nombra la partida de la ropa usada (6309), y facilita las donaciones a organismos públicos.\n' +
+      '- Licencia textil: la ropa usada tampoco está en el anexo del Decreto 8/022.\n' +
+      '- Código Aduanero: el art. 212 castiga como contrabando a quien tiene ropa que entró sin pagar tributos para comercializarla sin comprobante.',
   },
   {
     id: 'donde-compran-feriantes',
@@ -700,13 +705,20 @@ export const ROPA_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'fardo-por-courier',
     question: '¿Conviene traer un fardo de ropa usada por courier?',
     answer:
-      'Casi nunca. La prestación única del 60 % admite fines comerciales, pero topa en 20 kg y US$ 800 por envío, y el flete aéreo desde Miami cuesta entre 15 y 24 dólares el kilo. Con el kilo de ropa usada a US$ 1,22 —el precio medio al que exportó Estados Unidos en 2024—, el flete es casi el 90 % del costo y el kilo puesto en Uruguay sale más caro que lo que una tienda de segunda mano de Montevideo le cobra al público por kilo cuando se llevan 5 kg.',
+      'Casi nunca: el kilo puesto en Uruguay sale más caro que lo que una tienda de segunda mano de Montevideo le cobra al público por kilo cuando se llevan 5 kg.\n' +
+      'Los números que lo explican:\n' +
+      '- Prestación única del 60 %: admite fines comerciales, pero topa en 20 kg y US$ 800 por envío.\n' +
+      '- Flete aéreo desde Miami: cuesta entre 15 y 24 dólares el kilo.\n' +
+      '- Kilo de ropa usada: US$ 1,22, el precio medio al que exportó Estados Unidos en 2024.\n' +
+      '- Peso del flete: con el kilo a ese precio, es casi el 90 % del costo.',
   },
   {
     id: 'cuanto-se-gana',
     question: '¿Cuánto se gana vendiendo ropa por kilo o en fardos?',
     answer:
-      'Depende sobre todo de cuántas prendas del lote se terminan vendiendo, y ése es el dato que los vendedores de fardos no publican. En Kantamanto, el mayor mercado de fardos del mundo, el 40 % de la ropa sale como residuo y sólo uno de cada cinco minoristas gana plata con el fardo promedio. Un lote de 100 prendas a $ 12.000 vendido al 60 % a $ 250 la prenda deja $ 3.000 antes del puesto y el traslado; a $ 200 la prenda, no deja nada.',
+      'Depende sobre todo de cuántas prendas del lote se terminan vendiendo, y ése es el dato que los vendedores de fardos no publican.\n' +
+      'En Kantamanto, el mayor mercado de fardos del mundo, el 40 % de la ropa sale como residuo y sólo uno de cada cinco minoristas gana plata con el fardo promedio.\n' +
+      'Un lote de 100 prendas a $ 12.000 vendido al 60 % a $ 250 la prenda deja $ 3.000 antes del puesto y el traslado; a $ 200 la prenda, no deja nada.',
   },
   {
     id: 'feriante-monotributo',

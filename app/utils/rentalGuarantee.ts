@@ -259,7 +259,13 @@ export const RENTAL_GUARANTEE_FAQ: readonly FaqItem[] = [
     id: 'requisitos-ingreso',
     question: '¿Cuánto tengo que ganar para que me den el Fondo de Garantía de Alquiler?',
     answer:
-      'El núcleo de convivencia tiene que tener un ingreso líquido formal de entre 15 y 100 UR, con al menos 3 meses de continuidad, y ninguno de sus integrantes puede ser propietario de un inmueble en el mismo departamento donde se pide la garantía. En el fondo para jóvenes el tope de ingreso es de 100 UR, no se publica un mínimo para quien alquila solo, el alquiler no puede pasar del 40 % de los ingresos y un grupo de hasta 5 personas necesita al menos 30 UR entre todos.',
+      'El núcleo de convivencia tiene que tener un ingreso líquido formal de entre 15 y 100 UR, con al menos 3 meses de continuidad.\n' +
+      'Además, ninguno de sus integrantes puede ser propietario de un inmueble en el mismo departamento donde se pide la garantía.\n' +
+      'En el fondo para jóvenes las condiciones son estas:\n' +
+      '- Tope de ingreso: 100 UR.\n' +
+      '- Si alquilás solo: no se publica un mínimo.\n' +
+      '- Alquiler: no puede pasar del 40 % de los ingresos.\n' +
+      '- Grupo de hasta 5 personas: necesita al menos 30 UR entre todos.',
   },
   {
     id: 'sin-garantia',

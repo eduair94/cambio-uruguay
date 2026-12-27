@@ -259,7 +259,12 @@ export interface RenunciaFaq {
 export const RENUNCIA_FAQ: readonly RenunciaFaq[] = [
   {
     q: 'Si renuncio, ¿cobro algo?',
-    a: 'Sí, y conviene ver de dónde sale. La frase más clara del MTSS está contestando por el abandono del trabajo: dice que «la empresa lo único que debe abonar es la licencia no gozada, el salario vacacional y el aguinaldo generado, y no corresponde la indemnización por despido». Vale igual para la renuncia, porque lo que la indemnización cubre es el despido —una decisión del empleador— y esas tres partidas son las que ya venías generando. El mismo MTSS habla de «liquidación por despido o renuncia» al fijar el plazo de pago. O sea: se pierde una partida de las cuatro, no la liquidación entera.',
+    a:
+      'Sí: se pierde una partida de las cuatro, la indemnización por despido, no la liquidación entera.\n' +
+      'Conviene ver de dónde sale:\n' +
+      '- La frase más clara del MTSS: está contestando por el abandono del trabajo y dice que «la empresa lo único que debe abonar es la licencia no gozada, el salario vacacional y el aguinaldo generado, y no corresponde la indemnización por despido».\n' +
+      '- Por qué vale igual para la renuncia: lo que la indemnización cubre es el despido (una decisión del empleador) y las otras tres partidas son las que ya venías generando.\n' +
+      '- El plazo de pago: al fijarlo, el mismo MTSS habla de «liquidación por despido o renuncia».',
   },
   {
     q: '¿En cuánto tiempo me tienen que pagar la liquidación?',
@@ -275,7 +280,11 @@ export const RENUNCIA_FAQ: readonly RenunciaFaq[] = [
   },
   {
     q: '¿El salario vacacional entra en la base de las alícuotas?',
-    a: 'Es el punto discutido, y conviene saberlo antes de firmar. El MTSS señala que por un decreto del año 2000 «el salario vacacional no debería incluirse como alícuota por no tener naturaleza salarial», pero aclara en la misma página que «la doctrina y jurisprudencia mayoritaria entienden que el salario vacacional tiene naturaleza salarial, motivo por el cual correspondería incluirse». No es un número que podamos cerrar acá: es un criterio en disputa, y saber que lo está ya te cambia la conversación.',
+    a:
+      'Es el punto discutido, y conviene saberlo antes de firmar. No es un número que podamos cerrar acá: es un criterio en disputa, y saber que lo está ya te cambia la conversación.\n' +
+      'El MTSS recoge las dos posturas en la misma página:\n' +
+      '- En contra de incluirlo: señala que por un decreto del año 2000 «el salario vacacional no debería incluirse como alícuota por no tener naturaleza salarial».\n' +
+      '- A favor de incluirlo: aclara que «la doctrina y jurisprudencia mayoritaria entienden que el salario vacacional tiene naturaleza salarial, motivo por el cual correspondería incluirse».',
   },
   {
     q: '¿Puedo cobrar seguro de paro si renuncié?',

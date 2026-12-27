@@ -184,7 +184,11 @@ export const GASTOS_COMUNES_FAQ: readonly FaqEntryGasto[] = Object.freeze([
   {
     question: 'Si compro un apartamento con deuda de gastos comunes, ¿la pago yo?',
     answer:
-      'Ni el artículo 14 del Decreto-Ley 14.560 ni la Ley 10.751 dicen que la deuda siga a la unidad: lo que dicen es contra quién es el título, el copropietario deudor. Eso no alcanza para afirmar que el comprador queda libre, porque la respuesta puede venir de otras normas y del propio negocio. Lo que no depende de la interpretación es pedirle al administrador la constancia de deuda de la unidad antes de firmar y dejar el estado de la deuda por escrito en el boleto y en la escritura.',
+      'Ni el artículo 14 del Decreto-Ley 14.560 ni la Ley 10.751 dicen que la deuda siga a la unidad, pero eso no alcanza para afirmar que el comprador queda libre.\n' +
+      'Lo que dicen es contra quién es el título: el copropietario deudor. La respuesta puede venir de otras normas y del propio negocio.\n' +
+      'Lo que no depende de la interpretación es esto:\n' +
+      '- Pedirle al administrador la constancia de deuda de la unidad antes de firmar.\n' +
+      '- Dejar el estado de la deuda por escrito en el boleto y en la escritura.',
   },
   {
     question: '¿Sirve dejar de pagar y esperar a que prescriba?',

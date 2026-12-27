@@ -20,10 +20,11 @@
       </VExpansionPanelTitle>
       <VExpansionPanelText>
         <slot name="answer" :item="item">
-          {{ item.answer }}
-          <NuxtLink v-if="item.link" :to="localePath(item.link.to)" class="faq-panels__link">{{
-            item.link.label
-          }}</NuxtLink>
+          <ProseText :text="item.answer" class="mb-0">
+            <NuxtLink v-if="item.link" :to="localePath(item.link.to)" class="faq-panels__link">{{
+              item.link.label
+            }}</NuxtLink>
+          </ProseText>
         </slot>
       </VExpansionPanelText>
     </VExpansionPanel>

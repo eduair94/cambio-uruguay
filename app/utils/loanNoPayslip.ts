@@ -907,7 +907,13 @@ export function buildNoPayslipFaq({
     {
       id: 'solo-cedula',
       question: 'Préstamos solo con cédula: ¿quién los da de verdad?',
-      answer: `${soloCedula.join(' y ')} lo anuncian en sus propias páginas (${soloReadLabel}). Creditel pide además tres facturas de UTE, OSE o Antel a tu nombre si no tenés comprobante. Crédito de la Casa, Verde, ANDA y República Microfinanzas piden recibo o actividad documentada, aunque algún comparador las liste como "sólo con cédula". "Sólo con cédula" quiere decir sin comprobante de ingresos, no sin mirar el clearing: OCA exige no figurar en él. De las que anuncian la cédula sola, Pronto! es la que dice prestar estando en el clearing; con recibo también lo dicen ${conRecibo}.`,
+      answer:
+        `${soloCedula.join(' y ')} lo anuncian en sus propias páginas (${soloReadLabel}).\n` +
+        'Otras empresas piden algo más:\n' +
+        '- Creditel: pide además tres facturas de UTE, OSE o Antel a tu nombre si no tenés comprobante.\n' +
+        '- Crédito de la Casa, Verde, ANDA y República Microfinanzas: piden recibo o actividad documentada, aunque algún comparador las liste como "sólo con cédula".\n' +
+        '"Sólo con cédula" quiere decir sin comprobante de ingresos, no sin mirar el clearing: OCA exige no figurar en él.\n' +
+        `De las que anuncian la cédula sola, Pronto! es la que dice prestar estando en el clearing; con recibo también lo dicen ${conRecibo}.`,
     },
     {
       id: 'certificado',

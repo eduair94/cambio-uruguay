@@ -379,7 +379,13 @@ export const PATENTE_CALCULATOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-2027',
     question: '¿Cuánto se paga de patente en 2027?',
     answer:
-      'Lo mismo que en 2026 si el vehículo es a nafta o gasoil: el Congreso de Intendentes resolvió el 15 de noviembre de 2026 mantener el valor de la patente 2026 para todas las categorías con motor a combustión, sin ajustes. Lo que cambia es la patente de los eléctricos 0 km, que pasa a depender del valor: 3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima. Un eléctrico empadronado en 2026 paga 3 % de lo que valía 0 km sin IVA cuando se compró, y uno empadronado hasta 2025, 2,25 %.',
+      'Lo mismo que en 2026 si el vehículo es a nafta o gasoil. Lo que cambia es la patente de los eléctricos 0 km, que pasa a depender del valor.\n' +
+      'El Congreso de Intendentes resolvió el 15 de noviembre de 2026 mantener el valor de la patente 2026 para todas las categorías con motor a combustión, sin ajustes.\n' +
+      'Eléctricos 0 km, según su valor sin IVA:\n' +
+      '- Menos de US$ 19.000: 3 %.\n' +
+      '- Hasta US$ 25.000: 4 %.\n' +
+      '- Más de US$ 25.000: 5 %.\n' +
+      'Un eléctrico empadronado en 2026 paga 3 % de lo que valía 0 km sin IVA cuando se compró, y uno empadronado hasta 2025, 2,25 %.',
   },
   {
     id: 'patente-formula',

@@ -1231,7 +1231,9 @@ export const CARD_SECURITY_FAQ: readonly CardSecurityFaq[] = Object.freeze([
     id: 'sirve-la-cinta',
     question: '¿Sirve taparle los números a la tarjeta con cinta negra?',
     answer:
-      'No. Quien copia los datos en un mostrador tiene la tarjeta en la mano y la cinta se levanta; y en el resto de los casos el número no sale de tu plástico sino de un comercio donde quedó guardado. Además te deja sin el código que te piden a vos en las compras legítimas y puede dar fallas de lectura. Si lo que te incomoda es el número a la vista, hay emisores que ya lo resolvieron: la prepaga de Mercado Pago se emite sin datos impresos.',
+      'No. Quien copia los datos en un mostrador tiene la tarjeta en la mano y la cinta se levanta; y en el resto de los casos el número no sale de tu plástico sino de un comercio donde quedó guardado.\n' +
+      'Además te deja sin el código que te piden a vos en las compras legítimas y puede dar fallas de lectura.\n' +
+      'Si lo que te incomoda es el número a la vista, hay emisores que ya lo resolvieron: la prepaga de Mercado Pago se emite sin datos impresos.',
   },
   {
     id: 'como-clonan',
@@ -1273,12 +1275,25 @@ export const CARD_SECURITY_FAQ: readonly CardSecurityFaq[] = Object.freeze([
     id: 'alerta-paga',
     question: '¿El BROU me avisa de cada compra o hay que pagar por eso?',
     answer:
-      'Te avisa gratis, y más de lo que suele creerse. Sin contratar nada llegan al buzón de eBROU y como push a la App eBROU las compras presenciales que no pidieron PIN, las de internet sin segundo factor y todas las rechazadas, en crédito, débito y prepaga, incluidas las de tus adicionales. Lo que agrega el servicio pago de SMS —$ 75 + IVA por 25 mensajes al mes— son justamente las compras autenticadas con tu PIN o con Visa Secure / MCIDcheck. Para que el push llegue hay que habilitarlo una vez: App eBROU › Información Personal › Configurar dispositivos push. El débito Maestro queda afuera del servicio gratuito.',
+      'Te avisa gratis, y más de lo que suele creerse, pero las compras autenticadas con tu PIN o con Visa Secure / MCIDcheck son justamente lo que agrega el servicio pago de SMS.\n' +
+      'Sin contratar nada llegan al buzón de eBROU y como push a la App eBROU, en crédito, débito y prepaga, incluidas las de tus adicionales:\n' +
+      '- Compras presenciales: las que no pidieron PIN.\n' +
+      '- Compras de internet: las que se hicieron sin segundo factor.\n' +
+      '- Compras rechazadas: todas.\n' +
+      'El débito Maestro queda afuera del servicio gratuito.\n' +
+      'El servicio pago de SMS cuesta $ 75 + IVA por 25 mensajes al mes.\n' +
+      'Para que el push llegue hay que habilitarlo una vez: App eBROU › Información Personal › Configurar dispositivos push.',
   },
   {
     id: 'mas-clonable',
     question: '¿Hay tarjetas más clonables que otras? ¿La BROU Recompensa es insegura?',
     answer:
-      'El plástico no: el chip EMV es el mismo en todas y ninguna se duplica leyéndola. Lo que cambia es el emisor —si te avisa por cada compra, si la bloqueás y desbloqueás solo, qué tope podés bajar— y eso es lo que compara el cuadro de arriba. La única diferencia física que encontramos es de marca: la American Express lleva el código de seguridad al frente, así que le alcanza una foto de una sola cara. Que una tarjeta aparezca más en los relatos suele decir cuánta gente la usa, no cuán frágil es.',
+      'El plástico no: el chip EMV es el mismo en todas y ninguna se duplica leyéndola. Lo que cambia es el emisor.\n' +
+      'Del emisor depende lo que compara el cuadro de arriba:\n' +
+      '- Avisos: si te avisa por cada compra.\n' +
+      '- Bloqueo: si la bloqueás y desbloqueás solo.\n' +
+      '- Topes: qué tope podés bajar.\n' +
+      'La única diferencia física que encontramos es de marca: la American Express lleva el código de seguridad al frente, así que le alcanza una foto de una sola cara.\n' +
+      'Que una tarjeta aparezca más en los relatos suele decir cuánta gente la usa, no cuán frágil es.',
   },
 ])

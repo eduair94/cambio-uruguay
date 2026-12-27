@@ -1299,7 +1299,11 @@ const faqItems = computed<FaqItem[]>(() => [
     id: 'fuente',
     question: '¿De dónde salen estos precios?',
     answer:
-      'Los declaran los propios comercios al SIPC, el Sistema de Información de Precios al Consumidor del Ministerio de Economía y Finanzas (Unidad Defensa del Consumidor). Informar es obligatorio para los minoristas de alimentos que integran una cadena de dos o más locales o tienen al menos tres cajas, y para las farmacias de cadenas de tres o más locales. Es información pública y oficial; acá se lee todos los días, se guarda y se compara.',
+      'Los declaran los propios comercios al SIPC, el Sistema de Información de Precios al Consumidor del Ministerio de Economía y Finanzas (Unidad Defensa del Consumidor).\n' +
+      'Informar es obligatorio para:\n' +
+      '- Minoristas de alimentos: los que integran una cadena de dos o más locales o tienen al menos tres cajas.\n' +
+      '- Farmacias: las de cadenas de tres o más locales.\n' +
+      'Es información pública y oficial; acá se lee todos los días, se guarda y se compara.',
   },
   {
     id: 'impuestos',
@@ -1316,7 +1320,13 @@ const faqItems = computed<FaqItem[]>(() => [
   {
     id: 'historico',
     question: '¿Dónde está el histórico de precios?',
-    answer: `El SIPC guarda desde 2007 los precios de 219 presentaciones (85 productos) y los publica como datos abiertos en el catálogo del Estado (catalogodatos.gub.uy): una serie de 2007 a 2022 y, desde 2023, un conjunto por año con los precios diarios, que se actualiza cada tres meses (el de 2026, actualizado el 10/11/2026, llega hasta setiembre). Su comparador muestra los locales que informaron el producto en los últimos tres días. Acá la lectura de cada día se guarda ese mismo día, desde el ${preciosDayLabel(PRECIOS_ARCHIVE_SINCE)}, y la ficha de cada artículo muestra su serie.`,
+    answer:
+      'El SIPC guarda desde 2007 los precios de 219 presentaciones (85 productos) y los publica como datos abiertos en el catálogo del Estado (catalogodatos.gub.uy).\n' +
+      'Los datos abiertos están partidos así:\n' +
+      '- De 2007 a 2022: una serie.\n' +
+      '- Desde 2023: un conjunto por año con los precios diarios, que se actualiza cada tres meses (el de 2026, actualizado el 10/11/2026, llega hasta setiembre).\n' +
+      'El comparador del SIPC muestra los locales que informaron el producto en los últimos tres días.\n' +
+      `Acá la lectura de cada día se guarda ese mismo día, desde el ${preciosDayLabel(PRECIOS_ARCHIVE_SINCE)}, y la ficha de cada artículo muestra su serie.`,
   },
   {
     id: 'canasta-completa',

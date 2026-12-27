@@ -543,7 +543,10 @@ const faqs = [
     id: 'cuanto-vale-la-milla',
     question: '¿Cuánto vale una milla Volar en pesos?',
     answer:
-      'Itaú no lo publica. La ficha del producto dice que no hay ratio oficial y que el valor efectivo depende del ítem que canjees, así que cualquier cifra fija que veas por ahí es de alguien que la estimó, no del emisor. Por eso Volar está en la lista de programas cuyo rendimiento no se puede calcular, junto a OCA Metraje y Credipuntos. La única medición honesta es la tuya: tomá el pasaje que realmente canjearías, dividí su precio en pesos entre las millas que pide y ése es el valor de tu milla.',
+      'Itaú no lo publica. La ficha del producto dice que no hay ratio oficial y que el valor efectivo depende del ítem que canjees.\n' +
+      '- Si ves una cifra fija por ahí: es de alguien que la estimó, no del emisor.\n' +
+      '- Rendimiento: por eso Volar está en la lista de programas cuyo rendimiento no se puede calcular, junto a OCA Metraje y Credipuntos.\n' +
+      '- La única medición honesta: es la tuya. Tomá el pasaje que realmente canjearías, dividí su precio en pesos entre las millas que pide y ése es el valor de tu milla.',
   },
   {
     id: 'debito-acumula',

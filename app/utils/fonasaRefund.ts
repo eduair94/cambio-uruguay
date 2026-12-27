@@ -359,7 +359,12 @@ export const FONASA_FAQ: readonly FonasaFaq[] = [
   {
     question: '¿A quién le corresponde la devolución de FONASA?',
     short: 'No es un sueldo fijo: depende de tu tope anual',
-    answer: `No hay un ingreso fijo desde el cual se cobra: depende de tu tope anual (el CPE de tu cobertura y la de quienes tenés a cargo, más 25 %). Como referencia, por el ejercicio ${LATEST_EXERCISE.year} el BPS informó que les corresponde devolución a los trabajadores con un promedio mensual nominal superior a $ ${pesos(LATEST_EXERCISE.workerThreshold)} y a los jubilados o pensionistas con más de $ ${pesos(LATEST_EXERCISE.retireeThreshold)}. Quien atribuye cobertura a más personas tiene un tope más alto y necesita ganar más para superarlo.`,
+    answer:
+      'No hay un ingreso fijo desde el cual se cobra: depende de tu tope anual (el CPE de tu cobertura y la de quienes tenés a cargo, más 25 %).\n' +
+      `Como referencia, por el ejercicio ${LATEST_EXERCISE.year} el BPS informó que les corresponde devolución a:\n` +
+      `- Trabajadores: con un promedio mensual nominal superior a $ ${pesos(LATEST_EXERCISE.workerThreshold)}.\n` +
+      `- Jubilados o pensionistas: con más de $ ${pesos(LATEST_EXERCISE.retireeThreshold)}.\n` +
+      'Quien atribuye cobertura a más personas tiene un tope más alto y necesita ganar más para superarlo.',
   },
   {
     question: '¿Qué pasa si no elegí cómo cobrar antes del 16 de setiembre?',
@@ -392,12 +397,19 @@ export const FONASA_FAQ: readonly FonasaFaq[] = [
     question: '¿Y si no tuve cobertura los doce meses?',
     short: 'El tope se prorratea por mes',
     answer:
-      'Sólo se computan los meses en los que efectivamente tuviste el beneficio: el BPS lo escribe así, «se deben considerar exclusivamente los meses del ejercicio en los cuales la persona fue beneficiaria». Medio año de cobertura es medio tope, lo que en la práctica hace más fácil superarlo con el mismo sueldo mensual. Los meses en el seguro de paro cuentan, porque del subsidio se sigue descontando FONASA; los meses sin trabajo y sin subsidio, no.',
+      'Sólo se computan los meses en los que efectivamente tuviste el beneficio. Medio año de cobertura es medio tope, lo que en la práctica hace más fácil superarlo con el mismo sueldo mensual.\n' +
+      'El BPS lo escribe así: «se deben considerar exclusivamente los meses del ejercicio en los cuales la persona fue beneficiaria».\n' +
+      'Qué pasa con los meses sin trabajo:\n' +
+      '- En el seguro de paro: cuentan, porque del subsidio se sigue descontando FONASA.\n' +
+      '- Sin trabajo y sin subsidio: no cuentan.',
   },
   {
     question: 'Me quedé sin trabajo: ¿sigo en FONASA y me toca la devolución?',
     short: 'Cobertura hasta fin de ese mes; el tope, sólo por los meses con beneficio',
-    answer: `La cobertura llega hasta el último día del mes en que te desvinculaste o en que terminó el seguro de paro (en el seguro seguís cubierto y aportando), según la respuesta del BPS actualizada el 15/09/2025. Para la devolución, el BPS computa sólo los meses en los que fuiste beneficiario, así que el tope de ese año es más chico y la referencia de $ ${pesos(LATEST_EXERCISE.workerThreshold)} no te aplica tal cual: se compara lo que aportaste en esos meses contra el tope de esos meses.`,
+    answer:
+      'Seguís cubierto hasta el último día del mes en que te desvinculaste o en que terminó el seguro de paro. Para la devolución, el BPS computa sólo los meses en los que fuiste beneficiario.\n' +
+      'En el seguro de paro seguís cubierto y aportando. Lo de la cobertura es según la respuesta del BPS actualizada el 15/09/2025.\n' +
+      `En la devolución, el tope de ese año es más chico y la referencia de $ ${pesos(LATEST_EXERCISE.workerThreshold)} no te aplica tal cual: se compara lo que aportaste en esos meses contra el tope de esos meses.`,
   },
   {
     question: '¿Cuánto te retienen de IRPF?',
@@ -413,7 +425,13 @@ export const FONASA_FAQ: readonly FonasaFaq[] = [
   {
     question: '¿Cuánto subieron la cuota mutual y los tickets en julio de 2026?',
     short: 'Cuotas individuales hasta 2,13 %, tope de $ 880 por ticket, CPE a $ 6.858',
-    answer: `El Decreto 163/026 (Diario Oficial del 23/07/2026) autorizó hasta ${LATEST_ADJUSTMENT.individualQuotaMaxPct.toLocaleString('es-UY')} % de aumento en la cuota básica de afiliación individual a las mutualistas, mantuvo el tope de $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)} por ticket u orden y limitó a ${LATEST_ADJUSTMENT.bandMaxPct.toLocaleString('es-UY', { minimumFractionDigits: 2 })} % el aumento de las tasas que ya estaban entre $ ${pesos(LATEST_ADJUSTMENT.bandFloorPesos)} y $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)}; las cuotas de ASSE, hasta ${LATEST_ADJUSTMENT.asseMaxPct.toLocaleString('es-UY', { minimumFractionDigits: 2 })} %. En el mismo texto, el artículo 11 llevó el CPE a $ ${pesos(LATEST_ADJUSTMENT.cpeMonthly)}. No hay un precio oficial de cuota mutual en pesos: cada institución fija el suyo dentro de ese máximo.`,
+    answer:
+      `El Decreto 163/026 autorizó hasta ${LATEST_ADJUSTMENT.individualQuotaMaxPct.toLocaleString('es-UY')} % de aumento en la cuota básica de afiliación individual a las mutualistas y mantuvo el tope de $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)} por ticket u orden.\n` +
+      'El decreto (Diario Oficial del 23/07/2026) también fijó:\n' +
+      `- Tasas que ya estaban entre $ ${pesos(LATEST_ADJUSTMENT.bandFloorPesos)} y $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)}: aumento limitado a ${LATEST_ADJUSTMENT.bandMaxPct.toLocaleString('es-UY', { minimumFractionDigits: 2 })} %.\n` +
+      `- Cuotas de ASSE: aumento de hasta ${LATEST_ADJUSTMENT.asseMaxPct.toLocaleString('es-UY', { minimumFractionDigits: 2 })} %.\n` +
+      `- CPE: el artículo 11 lo llevó a $ ${pesos(LATEST_ADJUSTMENT.cpeMonthly)}.\n` +
+      'No hay un precio oficial de cuota mutual en pesos: cada institución fija el suyo dentro de ese máximo de aumento de la cuota básica.',
   },
   {
     question: '¿Qué pasa si tengo deuda con el BPS?',

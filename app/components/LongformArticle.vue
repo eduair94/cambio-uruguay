@@ -62,7 +62,7 @@
         <VExpansionPanel v-for="(faq, i) in doc.faqs" :key="i">
           <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="text-body-1 longform-prose mb-0">{{ faq.a }}</p>
+            <ProseText class="text-body-1 longform-prose mb-0" :text="faq.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>

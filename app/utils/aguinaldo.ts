@@ -464,7 +464,10 @@ export const AGUINALDO_FAQ: readonly AguinaldoFaq[] = [
     question: '¿Hasta cuándo pueden pagar el aguinaldo de diciembre de 2026?',
     short: 'Hasta el 20 de diciembre de 2026 (Decreto 113/026), que es domingo',
     answer:
-      'Hasta el 20 de diciembre de 2026, según el artículo 1 del Decreto 113/026 (promulgado el 29 de mayo de 2026). La Ley 12.840 fija como techo los diez días anteriores al 24 de diciembre, pero el decreto anual lo adelanta: un pago el 22 de diciembre cumple la ley y no el decreto. Al 19 de octubre de 2026 el MTSS no había publicado un comunicado específico de diciembre —el del 16 de junio ya anunciaba las dos fechas—; si lo publica, la fecha que manda sigue siendo la del decreto. Es la fecha del sector privado: la de los funcionarios públicos sale de otro decreto, que en 2025 fijó el cobro desde el 15 de diciembre (Decreto 270/025).',
+      'Hasta el 20 de diciembre de 2026, según el artículo 1 del Decreto 113/026 (promulgado el 29 de mayo de 2026).\n' +
+      '- Ley y decreto: la Ley 12.840 fija como techo los diez días anteriores al 24 de diciembre, pero el decreto anual lo adelanta: un pago el 22 de diciembre cumple la ley y no el decreto.\n' +
+      '- Comunicado del MTSS: al 19 de octubre de 2026 no había publicado uno específico de diciembre (el del 16 de junio ya anunciaba las dos fechas); si lo publica, la fecha que manda sigue siendo la del decreto.\n' +
+      '- Sector privado y público: es la fecha del sector privado; la de los funcionarios públicos sale de otro decreto, que en 2025 fijó el cobro desde el 15 de diciembre (Decreto 270/025).',
   },
   {
     question: '¿Cómo se calcula el aguinaldo?',
@@ -482,13 +485,19 @@ export const AGUINALDO_FAQ: readonly AguinaldoFaq[] = [
     question: 'Me voy del trabajo antes de fin de año. ¿Cobro el aguinaldo igual?',
     short: 'Sí, la parte proporcional al tiempo trabajado',
     answer:
-      'Sí. Cuando la relación laboral termina —por renuncia, jubilación o despido— el trabajador cobra el aguinaldo en proporción al tiempo de permanencia en la empresa (Ley 12.840, art. 3). La única excepción es el despido por notoria mala conducta, que hace perder el derecho a esa parte. Si te vas sin renunciar formalmente (abandono), el MTSS aclara que la empresa igual debe pagar el aguinaldo generado; lo que se pierde es la indemnización por despido.',
+      'Sí. Cuando la relación laboral termina, el trabajador cobra el aguinaldo en proporción al tiempo de permanencia en la empresa (Ley 12.840, art. 3).\n' +
+      '- Por renuncia, jubilación o despido: se cobra esa parte proporcional. La única excepción es el despido por notoria mala conducta, que hace perder el derecho a esa parte.\n' +
+      '- Si te vas sin renunciar formalmente (abandono): el MTSS aclara que la empresa igual debe pagar el aguinaldo generado; lo que se pierde es la indemnización por despido.',
   },
   {
     question: '¿El aguinaldo tiene descuentos?',
     short: 'Sí: aportes jubilatorios como el sueldo, y el IRPF se calcula aparte',
     answer:
-      'Sí. El aguinaldo está sujeto al mismo régimen legal que el salario (Ley 12.840, art. 4), así que lleva los descuentos jubilatorios del sueldo, como indica el MTSS. Y paga IRPF, pero aparte: la DGI grava el aguinaldo y el salario vacacional legales de forma independiente, con una tasa proporcional igual a la tasa marginal máxima que ya pagás por el resto de tus rentas de trabajo; no se suman a la escala ni te suben de franja. Sólo lo que exceda el mínimo legal (por convenio) se agrega a los ingresos comunes.',
+      'Sí. Lleva los descuentos jubilatorios del sueldo y paga IRPF, pero aparte.\n' +
+      '- Descuentos jubilatorios: el aguinaldo está sujeto al mismo régimen legal que el salario (Ley 12.840, art. 4), así que los lleva, como indica el MTSS.\n' +
+      '- IRPF: la DGI grava el aguinaldo y el salario vacacional legales de forma independiente, con una tasa proporcional igual a la tasa marginal máxima que ya pagás por el resto de tus rentas de trabajo.\n' +
+      '- Franja de IRPF: el aguinaldo y el salario vacacional legales no se suman a la escala ni te suben de franja.\n' +
+      '- Lo que exceda el mínimo legal (por convenio): sólo eso se agrega a los ingresos comunes.',
   },
   {
     question: '¿Todos los trabajadores tienen derecho al aguinaldo?',
@@ -502,14 +511,24 @@ export const AGUINALDO_FAQ: readonly AguinaldoFaq[] = [
     question: '¿Me corresponde aguinaldo si llevo 3 meses trabajando?',
     short: 'Sí: la doceava parte de lo cobrado en esos 3 meses, sin antigüedad mínima',
     answer:
-      'Sí. La Ley 12.840 no exige una antigüedad mínima: el trabajador cobra el aguinaldo «en proporción al tiempo de permanencia en la empresa» (art. 3). La exigencia de un año existió sólo para el aguinaldo de 1960 (art. 6), así que el empleador que la invoca hoy está equivocado. Si seguís trabajando, lo cobrás en la cuota de diciembre con todos los demás: la doceava parte de lo que cobraste en dinero desde que entraste (o desde el 1.º de junio, si entraste antes) hasta el 30 de noviembre, porque eso es lo que el Decreto 113/026 manda pagar hasta el 20 de diciembre de 2026; lo que cobres en diciembre entra en la cuota de junio siguiente. Si te vas antes, la parte proporcional va en la liquidación. Con 3 meses te corresponde la doceava parte de esos 3 meses, no un aguinaldo completo.',
+      'Sí. Con 3 meses te corresponde la doceava parte de lo que cobraste en esos 3 meses, no un aguinaldo completo.\n' +
+      '- Antigüedad mínima: la Ley 12.840 no la exige; el trabajador cobra el aguinaldo «en proporción al tiempo de permanencia en la empresa» (art. 3).\n' +
+      '- Exigencia de un año: existió sólo para el aguinaldo de 1960 (art. 6), así que el empleador que la invoca hoy está equivocado.\n' +
+      'Cuándo lo cobrás depende de si seguís en la empresa:\n' +
+      '- Si seguís trabajando: lo cobrás en la cuota de diciembre con todos los demás, que el Decreto 113/026 manda pagar hasta el 20 de diciembre de 2026.\n' +
+      '- Qué entra en esa cuota: según ese decreto, la doceava parte de lo que cobraste en dinero desde que entraste (o desde el 1.º de junio, si entraste antes) hasta el 30 de noviembre.\n' +
+      '- Lo que cobres en diciembre: entra en la cuota de junio siguiente.\n' +
+      '- Si te vas antes: la parte proporcional va en la liquidación.',
   },
   {
     question: '¿Quién paga el aguinaldo si estoy incapacitado o certificado por enfermedad?',
     short:
       'El BPS paga la cuota parte del tiempo en subsidio; el empleador, la de los días trabajados',
     answer:
-      'La paga el BPS, no tu empleador. El Decreto-Ley 14.407 (art. 28) manda pagar al beneficiario una parte proporcional del aguinaldo por el tiempo en subsidio, y la página del BPS de subsidio por enfermedad (actualizada el 8 de setiembre de 2026) lo confirma: 70 % de la materia gravada, tope $ 67.754 (valor 01/2026), más la cuota parte de aguinaldo. Los días que trabajaste los liquida el empleador como siempre. Si estás en el BSE por accidente de trabajo, ninguna fuente primaria dice quién liquida esa cuota parte: consultalo en el BSE o el BPS.',
+      'La parte del aguinaldo que corresponde al tiempo en subsidio la paga el BPS, no tu empleador. Los días que trabajaste los liquida el empleador como siempre.\n' +
+      '- Qué dice la norma: el Decreto-Ley 14.407 (art. 28) manda pagar al beneficiario una parte proporcional del aguinaldo por el tiempo en subsidio.\n' +
+      '- Qué dice el BPS: su página de subsidio por enfermedad (actualizada el 8 de setiembre de 2026) lo confirma: 70 % de la materia gravada, tope $ 67.754 (valor 01/2026), más la cuota parte de aguinaldo.\n' +
+      '- Si estás en el BSE por accidente de trabajo: ninguna fuente primaria dice quién liquida esa cuota parte; consultalo en el BSE o el BPS.',
   },
   {
     question: '¿Puedo recibir el aguinaldo si estoy de licencia?',
@@ -518,7 +537,14 @@ export const AGUINALDO_FAQ: readonly AguinaldoFaq[] = [
     // jornal de licencia integra la base) va dicho como razonamiento, igual que en la fila de
     // licencia de AGUINALDO_LEAVE_CASES: no hay una página oficial que lo diga.
     answer:
-      'Sí. La Ley 12.840 obliga a todo patrono a pagar a sus empleados dentro del plazo (art. 1) y el Decreto 113/026 fija la fecha —hasta el 20 de diciembre de 2026— sin ninguna condición de estar trabajando ese día: lo que te debe el empleador te lo paga igual, aunque estés de licencia. Quién paga cada parte depende de qué licencia sea. En la licencia anual, el empleador, y esos días cuentan para la base como cualquier otro: esto es razonamiento y no cita, porque el jornal de licencia se cobra en dinero y no hay una página oficial que lo diga; lo que no entra es el salario vacacional (Decreto 49/000). En la licencia médica con subsidio por enfermedad, el BPS paga la cuota parte de esos días (Decreto-Ley 14.407, art. 28) y el empleador la de los días trabajados. En la licencia por maternidad o paternidad, el subsidio del BPS ya incluye la cuota parte de aguinaldo (Ley 19.161, arts. 6 y 9).',
+      'Sí. Lo que te debe el empleador te lo paga igual, aunque estés de licencia.\n' +
+      '- Obligación de pagar: la Ley 12.840 obliga a todo patrono a pagar a sus empleados dentro del plazo (art. 1).\n' +
+      '- Fecha: el Decreto 113/026 la fija hasta el 20 de diciembre de 2026, sin ninguna condición de estar trabajando ese día.\n' +
+      'Quién paga cada parte depende de qué licencia sea:\n' +
+      '- Licencia anual: paga el empleador, y esos días cuentan para la base como cualquier otro; lo que no entra es el salario vacacional (Decreto 49/000).\n' +
+      '- Licencia médica con subsidio por enfermedad: el BPS paga la cuota parte de esos días (Decreto-Ley 14.407, art. 28) y el empleador, la de los días trabajados.\n' +
+      '- Licencia por maternidad o paternidad: el subsidio del BPS ya incluye la cuota parte de aguinaldo (Ley 19.161, arts. 6 y 9).\n' +
+      'Que los días de licencia anual cuenten para la base es razonamiento y no cita: el jornal de licencia se cobra en dinero y no hay una página oficial que lo diga.',
   },
   {
     question: '¿El seguro de paro genera aguinaldo?',
@@ -530,13 +556,24 @@ export const AGUINALDO_FAQ: readonly AguinaldoFaq[] = [
     question: '¿Me corresponde aguinaldo si estoy en negro?',
     short: 'Sí: el derecho nace de la relación de trabajo, no del registro',
     answer:
-      'Sí. La Ley 12.840 obliga a todo patrono y el derecho nace de la relación de trabajo, no de que te hayan declarado en el BPS. Para cobrarlo hay que probar el vínculo: denuncia en línea al BPS («Denunciar diferencias de salarios y actividades no declaradas», con recibos, mensajes u otros documentos), asesoramiento en el MTSS y, si hace falta, juicio laboral. El plazo es un año desde que terminó la relación (Ley 18.091) y la sola presentación en el MTSS lo interrumpe.',
+      'Sí. La Ley 12.840 obliga a todo patrono y el derecho nace de la relación de trabajo, no de que te hayan declarado en el BPS.\n' +
+      'Para cobrarlo hay que probar el vínculo. Las vías son:\n' +
+      '- Denuncia en línea al BPS: «Denunciar diferencias de salarios y actividades no declaradas», con recibos, mensajes u otros documentos.\n' +
+      '- MTSS: asesoramiento.\n' +
+      '- Si hace falta: juicio laboral.\n' +
+      'El plazo es un año desde que terminó la relación (Ley 18.091) y la sola presentación en el MTSS lo interrumpe.',
   },
   {
     question: '¿Qué pasa si no me pagan el aguinaldo a tiempo?',
     short: 'Recargo del 10 % a tu favor y multa del doble para el empleador',
     answer:
-      'Desde el día en que venció corre automáticamente un recargo del 10 % sobre lo adeudado a tu favor (Ley 18.572, art. 29), y el empleador queda expuesto a una multa equivalente al doble del monto del sueldo anual complementario (Ley 12.840, art. 7), que cobra el Estado, no vos. Con vínculo vigente denunciás en la Inspección General del Trabajo del MTSS (Oficina 108, Juncal 1511); si el atraso es del semestre pasado, en la División Consultas de DINATRA; si ya te fuiste, en el Centro de Asesoramiento del MTSS. Tenés un año desde el cese para reclamar.',
+      'Desde el día en que venció corre automáticamente un recargo del 10 % sobre lo adeudado a tu favor (Ley 18.572, art. 29).\n' +
+      'El empleador queda expuesto, además, a una multa equivalente al doble del monto del sueldo anual complementario (Ley 12.840, art. 7), que cobra el Estado, no vos.\n' +
+      'Dónde ir depende de tu situación:\n' +
+      '- Con vínculo vigente: denunciás en la Inspección General del Trabajo del MTSS (Oficina 108, Juncal 1511).\n' +
+      '- Si el atraso es del semestre pasado: en la División Consultas de DINATRA.\n' +
+      '- Si ya te fuiste: en el Centro de Asesoramiento del MTSS.\n' +
+      'Tenés un año desde el cese para reclamar.',
   },
   {
     question: '¿Cuántos días de aguinaldo me corresponden por año?',
@@ -544,7 +581,14 @@ export const AGUINALDO_FAQ: readonly AguinaldoFaq[] = [
     // La equivalencia es aritmética del art. 2 (doce meses ÷ 12), no una regla nueva: por eso se
     // dice con el sueldo constante y se aclara qué pasa cuando cambia.
     answer:
-      'El aguinaldo no se mide en días sino en plata: es la doceava parte de todo lo que cobraste en dinero durante los doce meses anteriores al 1.º de diciembre (Ley 12.840, art. 2). De ahí sale la equivalencia: si cobraste el mismo sueldo mensual los doce meses, el aguinaldo del año es un sueldo entero —medio en la cuota de junio y medio en la de diciembre—; si el sueldo cambió por aumentos u horas extra, es el promedio mensual de lo cobrado. Si cobrás por jornal, es la doceava parte de los jornales cobrados: 240 jornales del mismo valor en el año dan el equivalente a 20 jornales de aguinaldo. Con menos de un año, la doceava parte de lo cobrado en los meses que trabajaste. Los «15 días de sueldo» son de la ley mexicana y las cuentas por días, del marco argentino. Si la pregunta es por días de descanso, es la licencia anual, que es un beneficio distinto con sus propias reglas de antigüedad.',
+      'El aguinaldo no se mide en días sino en plata: es la doceava parte de todo lo que cobraste en dinero durante los doce meses anteriores al 1.º de diciembre (Ley 12.840, art. 2).\n' +
+      'De ahí sale la equivalencia para cada caso:\n' +
+      '- Mismo sueldo mensual los doce meses: el aguinaldo del año es un sueldo entero, medio en la cuota de junio y medio en la de diciembre.\n' +
+      '- Si el sueldo cambió por aumentos u horas extra: es el promedio mensual de lo cobrado.\n' +
+      '- Si cobrás por jornal: es la doceava parte de los jornales cobrados; 240 jornales del mismo valor en el año dan el equivalente a 20 jornales de aguinaldo.\n' +
+      '- Con menos de un año: la doceava parte de lo cobrado en los meses que trabajaste.\n' +
+      'Los «15 días de sueldo» son de la ley mexicana y las cuentas por días, del marco argentino.\n' +
+      'Si la pregunta es por días de descanso, es la licencia anual, que es un beneficio distinto con sus propias reglas de antigüedad.',
   },
 ]
 

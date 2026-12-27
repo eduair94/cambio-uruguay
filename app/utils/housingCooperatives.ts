@@ -380,7 +380,11 @@ export const COOP_FAQ: readonly CoopFaq[] = Object.freeze([
   Object.freeze({
     question: '¿Cuánto puedo ganar para entrar a una cooperativa de vivienda?',
     answer:
-      'El MVOT fija un tope de ingresos del hogar en Unidades Reajustables (UR) que crece con la cantidad de integrantes. Sus dos fichas oficiales coinciden en 72 UR para tres integrantes, 84 UR para cuatro y 96 UR para cinco, y discrepan para hogares de una y dos personas: la ficha del Programa Cooperativas dice 60 y 66 UR, y la del esquema general de ingresos dice 40 y 60 UR. La cifra que manda en un llamado concreto es la de su resolución de apertura.',
+      'El MVOT fija un tope de ingresos del hogar en Unidades Reajustables (UR) que crece con la cantidad de integrantes: 72 UR para tres, 84 UR para cuatro y 96 UR para cinco, cifras en las que coinciden sus dos fichas oficiales.\n' +
+      'Las dos fichas discrepan para hogares de una y dos personas:\n' +
+      '- Ficha del Programa Cooperativas: dice 60 y 66 UR.\n' +
+      '- Ficha del esquema general de ingresos: dice 40 y 60 UR.\n' +
+      'La cifra que manda en un llamado concreto es la de su resolución de apertura.',
   }),
   Object.freeze({
     question: '¿Cuántos socios necesita una cooperativa de vivienda?',

@@ -166,7 +166,7 @@
 
               <VExpansionPanelText>
                 <div class="faq-answer">
-                  <p class="mb-4">{{ faq.answer }}</p>
+                  <ProseText class="mb-4" :text="faq.answer" />
 
                   <div class="faq-answer__footer">
                     <div class="source-links" aria-label="Fuentes de esta respuesta">

@@ -889,7 +889,12 @@ export const SHIPPING_ROUTES_SOURCES: RouteSource[] = [
 export const SHIPPING_ROUTES_FAQS: { q: string; a: string }[] = [
   {
     q: '¿Mandarlo a mi casillero de Miami no me ahorra el IVA?',
-    a: 'No. La exoneración uruguaya (compras de EE.UU. hasta US$ 200) sigue al vendedor, no al recorrido: el Decreto 50/026 art. 3 exige que el envío sea "embarcado por el vendedor residente fiscal" en el país del acuerdo, y la Aduana cuenta la residencia del emisor de la factura que figura en su registro de empresas extranjeras (RG DNA 09/2026). Si le comprás a un italiano, la factura es italiana y el casillero no cambia nada. Además, desde el 29/08/2025 el paquete que entra a EE.UU. ya no tiene la exención de US$ 800: paga arancel y tasas allá.',
+    a:
+      'No. La exoneración uruguaya (compras de EE.UU. hasta US$ 200) sigue al vendedor, no al recorrido.\n' +
+      '- Qué exige el Decreto 50/026 art. 3: que el envío sea "embarcado por el vendedor residente fiscal" en el país del acuerdo.\n' +
+      '- Qué cuenta la Aduana: la residencia del emisor de la factura que figura en su registro de empresas extranjeras (RG DNA 09/2026).\n' +
+      '- Si le comprás a un italiano: la factura es italiana y el casillero no cambia nada.\n' +
+      'Además, desde el 29/08/2025 el paquete que entra a EE.UU. ya no tiene la exención de US$ 800: paga arancel y tasas allá.',
   },
   {
     q: 'Entonces, ¿el casillero en España es mejor?',

@@ -1193,7 +1193,9 @@ export function buildP2pFaq(chico: string, grande: string): readonly FaqItem[] {
     {
       question: '¿Es lo mismo que el crowdfunding de Crowder?',
       answer:
-        'No, y el propio BCU lo aclaró por escrito: el préstamo entre personas “no debe confundirse con otros mecanismos de financiación no basados en préstamos sino en la emisión de valores”. El P2P se rige por la Circular 2.307 y la Recopilación del sistema financiero, con inscripción registral; el crowdfunding se rige por la Ley 19.820 y la Circular 2.377, con autorización previa de la Superintendencia y emisión de valores de oferta pública.',
+        'No, y el propio BCU lo aclaró por escrito: el préstamo entre personas “no debe confundirse con otros mecanismos de financiación no basados en préstamos sino en la emisión de valores”.\n' +
+        '- El P2P: se rige por la Circular 2.307 y la Recopilación del sistema financiero, con inscripción registral.\n' +
+        '- El crowdfunding: se rige por la Ley 19.820 y la Circular 2.377, con autorización previa de la Superintendencia y emisión de valores de oferta pública.',
     },
     {
       question: '¿Ya hubo plataformas de préstamos entre personas en Uruguay?',
@@ -1213,7 +1215,9 @@ export function buildP2pFaq(chico: string, grande: string): readonly FaqItem[] {
     {
       question: '¿Mi préstamo queda registrado en el clearing o en la Central de Riesgos?',
       answer:
-        'La Central de Riesgos del BCU tiene una lista tasada de informantes —bancos, cooperativas, casas financieras, administradoras de crédito de mayores activos, entre otras— en la que las plataformas de préstamos entre personas no figuran. Lo que sí deben hacer es reportar trimestralmente a la Superintendencia información sobre los préstamos otorgados. Las bases privadas de informes comerciales son otra cosa y se rigen por sus propios contratos.',
+        'Las plataformas de préstamos entre personas no figuran en la lista tasada de informantes de la Central de Riesgos del BCU. Las bases privadas de informes comerciales son otra cosa y se rigen por sus propios contratos.\n' +
+        'En esa lista están bancos, cooperativas, casas financieras y administradoras de crédito de mayores activos, entre otras.\n' +
+        'Lo que sí deben hacer las plataformas es reportar trimestralmente a la Superintendencia información sobre los préstamos otorgados.',
     },
   ])
 }

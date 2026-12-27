@@ -1130,7 +1130,17 @@ const faq = [
   },
   {
     q: 'Tengo franquicia disponible y el Correo igual me cobra. ¿Por qué?',
-    a: 'Hasta el 30 de abril de 2026 pasaba por la modalidad: la franquicia se cortaba en US$ 50 si el envío llegaba por correo no exprés (PP o SIMPLE — el "envío gratis" de AliExpress, Shein o Temu) y en US$ 200 si llegaba exprés. Eran los arts. 3 y 4 del Decreto 356/014, derogados por el art. 19 del Decreto 50/026: hoy hay un solo régimen para el Correo y para los couriers, con tope anual de US$ 800 en 3 envíos y sin límite por envío. Ojo, igual: la página del Correo para declarar todavía publica los topes viejos en su paso 3 (y se contradice en el paso 4, que te deja gestionar hasta US$ 800). Si el formulario te niega la franquicia por eso, reclamalo citando el Decreto 50/026 ante la DNA (info@aduanas.gub.uy) y el Correo (0800 2108). Otros motivos posibles: ya usaste los 3 envíos del año, el saldo disponible es menor que el valor del envío y el operador no admite aplicarlo parcialmente, el titular del pago no coincide con el destinatario o el producto está gravado por IMESI.',
+    a:
+      'Puede ser por los topes viejos, que la página del Correo para declarar todavía publica en su paso 3 (y se contradice en el paso 4, que te deja gestionar hasta US$ 800), o por otros motivos.\n' +
+      'Si el formulario te niega la franquicia por eso, reclamalo citando el Decreto 50/026 ante la DNA (info@aduanas.gub.uy) y el Correo (0800 2108).\n' +
+      'Otros motivos posibles:\n' +
+      '- Ya usaste los 3 envíos del año.\n' +
+      '- El saldo disponible es menor que el valor del envío y el operador no admite aplicarlo parcialmente.\n' +
+      '- El titular del pago no coincide con el destinatario.\n' +
+      '- El producto está gravado por IMESI.\n' +
+      'Hasta el 30 de abril de 2026 pasaba por la modalidad: la franquicia se cortaba en US$ 50 si el envío llegaba por correo no exprés (PP o SIMPLE, el "envío gratis" de AliExpress, Shein o Temu) y en US$ 200 si llegaba exprés.\n' +
+      'Eran los arts. 3 y 4 del Decreto 356/014, derogados por el art. 19 del Decreto 50/026.\n' +
+      'Hoy hay un solo régimen para el Correo y para los couriers, con tope anual de US$ 800 en 3 envíos y sin límite por envío.',
   },
   {
     q: '¿El flete y el seguro cuentan para el tope de la franquicia?',
@@ -1138,11 +1148,30 @@ const faq = [
   },
   {
     q: 'Tengo franquicia y el IVA me da menos de US$ 20. ¿Igual pago 20?',
-    a: 'Sí. El artículo 660 de la Ley 20.446 agregó al literal B) del artículo 13 del Título 10 un inciso que dice que, en el régimen de envíos postales, "en ningún caso el monto a pagar por concepto de este impuesto podrá ser inferior al equivalente a US$ 20, salvo que el envío postal esté integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto". La Resolución General 11/2026 de Aduanas lo repite en su Anexo I, numeral 27, para el régimen de encomiendas postales. En la práctica el piso muerde en toda compra chica: a la tasa básica del 22% recién superás los US$ 20 de IVA cuando el envío vale más de US$ 90,91, y a la tasa mínima del 10%, más de US$ 200. Ojo con esto: ni las preguntas frecuentes de Aduanas ni las del MEF mencionan el mínimo cuando explican la franquicia — sólo lo citan para el régimen del 60% — y no existe ningún ejemplo numérico oficial de una compra con franquicia que pague IVA. Si tu operador te cobra menos, no es un error de esta calculadora.',
+    a:
+      'Sí, en el régimen de envíos postales hay un mínimo de US$ 20, salvo para los envíos integrados sólo por bienes exonerados.\n' +
+      'El artículo 660 de la Ley 20.446 agregó al literal B) del artículo 13 del Título 10 un inciso que dice que "en ningún caso el monto a pagar por concepto de este impuesto podrá ser inferior al equivalente a US$ 20, salvo que el envío postal esté integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto".\n' +
+      'La Resolución General 11/2026 de Aduanas lo repite en su Anexo I, numeral 27, para el régimen de encomiendas postales.\n' +
+      'En la práctica el piso muerde en toda compra chica. Recién superás los US$ 20 de IVA:\n' +
+      '- A la tasa básica del 22%: cuando el envío vale más de US$ 90,91.\n' +
+      '- A la tasa mínima del 10%: cuando el envío vale más de US$ 200.\n' +
+      'Ojo con esto: ni las preguntas frecuentes de Aduanas ni las del MEF mencionan el mínimo cuando explican la franquicia; sólo lo citan para el régimen del 60%.\n' +
+      'Tampoco existe ningún ejemplo numérico oficial de una compra con franquicia que pague IVA.\n' +
+      'Si tu operador te cobra menos, no es un error de esta calculadora.',
   },
   {
     q: 'Compro un libro. ¿Por qué me da cero y qué pasa si igual me lo cobran?',
-    a: 'Porque la importación de libros no tiene tributo que pagar. Los diarios, periódicos, revistas, libros y folletos de cualquier naturaleza están exonerados de IVA (Título 10 del T.O. 2023, art. 38 num. 1 lit. H), la exoneración se extiende a la importación (art. 38 num. 3 lit. B) y, además, el art. 41 del mismo Título exonera la importación de obras literarias, artísticas, científicas y docentes de todo tributo nacional, incluidos los gravámenes aduaneros y las tasas consulares — lo mismo que dice la Ley del Libro (15.913, art. 8). Encima, el mínimo de US$ 20 de IVA no corre cuando el envío está integrado exclusivamente por bienes exonerados, y el Decreto 50/026 art. 4 exceptúa a los libros del tope de US$ 800. Dos condiciones para que funcione: que el envío sea SÓLO de libros —alcanza un producto gravado adentro para perder la exoneración del envío— y que venga declarado como material editorial. Si te lo cobran igual, reclamá ante la Aduana (info@aduanas.gub.uy) citando el art. 41 del Título 10 y el art. 8 de la Ley 15.913.',
+    a:
+      'Te da cero porque la importación de libros no tiene tributo que pagar. Si te lo cobran igual, reclamá ante la Aduana (info@aduanas.gub.uy) citando el art. 41 del Título 10 y el art. 8 de la Ley 15.913.\n' +
+      'Esto es lo que dicen las normas:\n' +
+      '- Exoneración de IVA: alcanza a los diarios, periódicos, revistas, libros y folletos de cualquier naturaleza (Título 10 del T.O. 2023, art. 38 num. 1 lit. H) y se extiende a la importación (art. 38 num. 3 lit. B).\n' +
+      '- Todo tributo nacional: el art. 41 del mismo Título exonera la importación de obras literarias, artísticas, científicas y docentes, incluidos los gravámenes aduaneros y las tasas consulares.\n' +
+      '- Ley del Libro (15.913, art. 8): dice lo mismo que ese art. 41.\n' +
+      '- Mínimo de US$ 20 de IVA: no corre cuando el envío está integrado exclusivamente por bienes exonerados.\n' +
+      '- Tope de US$ 800: el Decreto 50/026 art. 4 exceptúa a los libros.\n' +
+      'Para que funcione hay dos condiciones:\n' +
+      '- Sólo libros: el envío tiene que ser SÓLO de libros. Alcanza un producto gravado adentro para perder la exoneración del envío.\n' +
+      '- Declaración: tiene que venir declarado como material editorial.',
   },
   {
     q: '¿Cuánto se paga si el envío no entra en la franquicia?',
@@ -1150,19 +1179,46 @@ const faq = [
   },
   {
     q: 'Declaré US$ 19,15 y el Correo me pide US$ 26. ¿Está mal?',
-    a: 'No, y la cuenta cierra al centavo. Sin franquicia, el envío paga la prestación única: 60% de 19,15 son 11,49, menos que el mínimo, así que pagás US$ 20. A eso el Correo le suma su cargo administrativo por "transferencia de los montos recaudados e información a DNA": US$ 5 porque declaraste con el paquete ya arribado (dentro de los 10 días de la notificación de retención) más el 5% del impuesto, que sobre 20 es US$ 1. Total: US$ 26. Declarando antes de que llegara habrían sido US$ 22,50 (20 + 1,50 + 1). El mínimo de US$ 20 es por envío y no baja porque el producto valga menos: en compras chicas el impuesto puede superar a la mercadería.',
+    a:
+      'No, y la cuenta cierra al centavo: pagás el impuesto mínimo de US$ 20 más el cargo administrativo del Correo.\n' +
+      'Sin franquicia, la cuenta es así:\n' +
+      '- Prestación única: 60% de 19,15 son 11,49, menos que el mínimo, así que pagás US$ 20.\n' +
+      '- Cargo fijo del Correo: US$ 5 porque declaraste con el paquete ya arribado (dentro de los 10 días de la notificación de retención).\n' +
+      '- Cargo variable del Correo: el 5% del impuesto, que sobre 20 es US$ 1.\n' +
+      '- Total: US$ 26.\n' +
+      'El Correo cobra ese cargo administrativo por "transferencia de los montos recaudados e información a DNA".\n' +
+      'Declarando antes de que llegara habrían sido US$ 22,50 (20 + 1,50 + 1).\n' +
+      'El mínimo de US$ 20 es por envío y no baja porque el producto valga menos: en compras chicas el impuesto puede superar a la mercadería.',
   },
   {
     q: '¿Cuánto cobra el Correo Uruguayo aparte del impuesto?',
-    a: 'Correo publica su cargo administrativo en "Gestiones administrativas para envíos del exterior": US$ 1,50 más el 5% del impuesto abonado si declarás antes de que el envío llegue a Uruguay, y US$ 5 más el 5% si lo registrás cuando ya arribó, siempre que lo hagas antes de los 10 días de emitida la notificación de retención. Si elegiste franquicia, el 5% no se aplica. Qué se cobra entre el día 11 y el 30 no está publicado, y a los 30 días el envío pasa a "abandono no infraccional". No es un tributo: es el precio del servicio del operador, así que la calculadora lo muestra en una línea aparte y solo cuando el paquete lo trae el Correo — un courier privado cobra su propia gestión según su tarifario.',
+    a:
+      'US$ 1,50 más el 5% del impuesto abonado si declarás antes de que el envío llegue a Uruguay, y US$ 5 más el 5% si lo registrás cuando ya arribó, siempre que lo hagas antes de los 10 días de emitida la notificación de retención.\n' +
+      'Correo publica este cargo administrativo en "Gestiones administrativas para envíos del exterior".\n' +
+      'Qué pasa en otros casos:\n' +
+      '- Si elegiste franquicia: el 5% no se aplica.\n' +
+      '- Entre el día 11 y el 30: no está publicado qué se cobra.\n' +
+      '- A los 30 días: el envío pasa a "abandono no infraccional".\n' +
+      'No es un tributo: es el precio del servicio del operador, así que la calculadora lo muestra en una línea aparte y solo cuando el paquete lo trae el Correo.\n' +
+      'Un courier privado cobra su propia gestión según su tarifario.',
   },
   {
     q: 'AliExpress me partió el pedido en varios paquetes. ¿Pago un mínimo por cada uno?',
-    a: 'Sí. Aduana y Correo trabajan por envío físico: una declaración por número de seguimiento, y el mínimo de US$ 20 de la prestación única corre por envío, no por compra. Una orden de US$ 40 partida en tres paquetes puede pagar US$ 60 de impuesto más tres gestiones del Correo. Y si los amparás en franquicia, consumís tres de los tres usos anuales. AliExpress no consolida paquetes: cada tienda y cada depósito despacha por separado, y también puede mezclar en un mismo paquete productos de dos órdenes distintas. En ese caso se declara el valor de lo que viene en ESE envío, con las facturas que lo respalden. Antes de pagar el carrito, fijate en cuántos envíos se divide.',
+    a:
+      'Sí. Aduana y Correo trabajan por envío físico: una declaración por número de seguimiento, y el mínimo de US$ 20 de la prestación única corre por envío, no por compra.\n' +
+      'Qué tener en cuenta con estos pedidos:\n' +
+      '- Costo: una orden de US$ 40 partida en tres paquetes puede pagar US$ 60 de impuesto más tres gestiones del Correo.\n' +
+      '- Franquicia: si amparás esos tres paquetes, consumís tres de los tres usos anuales.\n' +
+      '- Despacho: AliExpress no consolida paquetes, cada tienda y cada depósito despacha por separado.\n' +
+      '- Órdenes mezcladas: también puede mezclar en un mismo paquete productos de dos órdenes distintas. En ese caso se declara el valor de lo que viene en ESE envío, con las facturas que lo respalden.\n' +
+      'Antes de pagar el carrito, fijate en cuántos envíos se divide.',
   },
   {
     q: '¿Qué pasa si el paquete pesa más de 20 kg?',
-    a: 'El tope de peso de los regímenes postales es 20 kg por envío y corre para los dos: ni la franquicia ni la prestación única del 60% alcanzan a un paquete más pesado. Los dos límites —US$ 800 de factura y 20 kg— son independientes: alcanza con pasarse de uno para quedar afuera, así que un envío de 25 kg que factura US$ 60 igual sale del régimen postal. La vía es el régimen general, con DUA y despachante de aduana. Dividir el paquete después de que llegó no es un derecho previsto en la norma: si sabés que vas cerca del tope, arreglalo con el vendedor o el operador antes del embarque.',
+    a:
+      'Queda afuera de los regímenes postales: el tope es 20 kg por envío y corre para los dos, la franquicia y la prestación única del 60%. La vía es el régimen general, con DUA y despachante de aduana.\n' +
+      'Los dos límites, US$ 800 de factura y 20 kg, son independientes: alcanza con pasarse de uno para quedar afuera, así que un envío de 25 kg que factura US$ 60 igual sale del régimen postal.\n' +
+      'Dividir el paquete después de que llegó no es un derecho previsto en la norma: si sabés que vas cerca del tope, arreglalo con el vendedor o el operador antes del embarque.',
   },
   {
     q: '¿Cómo se calculan los impuestos en el régimen general?',
@@ -1174,7 +1230,15 @@ const faq = [
   },
   {
     q: '¿Un cupón de descuento baja el valor? ¿Y si pago con una gift card?',
-    a: 'Son cosas distintas y se tratan distinto. El valor sobre el que se cobra es el total de la factura de compra: el Decreto 50/026 (art. 5) dice que el valor "será el que surja del total de la factura original de compra, incluidos todos los conceptos que figuren adicionados en la misma". La Aduana toma lo que dice la factura, no un precio de lista del producto. Un cupón o descuento rebaja el precio: baja el total facturado y, por lo tanto, baja la base. No es una forma de pago, es un menor precio. Una gift card, en cambio, es un medio de pago: la usás para pagar, pero el precio del producto no cambia, así que la factura sigue diciendo el valor completo y ese es el que se declara. Caso extremo: un producto de US$ 200 que pagás con US$ 100 de gift card + US$ 100 de tarjeta se declara igual por US$ 200, no por US$ 100 — la gift card no descuenta nada del valor. Ojo, además: el régimen exige pagar con tarjeta de crédito o débito internacional o dinero electrónico a nombre del destinatario (art. 4), así que pagar con una gift card de tienda puede hacer que te retengan el envío.',
+    a:
+      'Un cupón de descuento sí baja el valor, porque baja el total facturado. Una gift card no, porque es un medio de pago.\n' +
+      'Son cosas distintas y se tratan distinto:\n' +
+      '- Cupón o descuento: rebaja el precio y, por lo tanto, baja la base. No es una forma de pago, es un menor precio.\n' +
+      '- Gift card: la usás para pagar, pero el precio del producto no cambia, así que la factura sigue diciendo el valor completo y ese es el que se declara.\n' +
+      '- Caso extremo con gift card: un producto de US$ 200 que pagás con US$ 100 de gift card + US$ 100 de tarjeta se declara igual por US$ 200, no por US$ 100. La gift card no descuenta nada del valor.\n' +
+      'El valor sobre el que se cobra es el total de la factura de compra. La Aduana toma lo que dice la factura, no un precio de lista del producto.\n' +
+      'El Decreto 50/026 (art. 5) dice que el valor "será el que surja del total de la factura original de compra, incluidos todos los conceptos que figuren adicionados en la misma".\n' +
+      'Ojo, además: el régimen exige pagar con tarjeta de crédito o débito internacional o dinero electrónico a nombre del destinatario (art. 4), así que pagar con una gift card de tienda puede hacer que te retengan el envío.',
   },
   {
     q: '¿Qué productos no pagan IVA al importar?',
@@ -1182,11 +1246,19 @@ const faq = [
   },
   {
     q: '¿Qué productos requieren trámites adicionales para importar?',
-    a: 'Los celulares y equipos que emiten radiofrecuencia (también routers, drones y GPS) requieren homologación de URSEC, que se gestiona en la VUCE. Los medicamentos, suplementos, cosméticos y productos médicos pasan por el Ministerio de Salud Pública (MSP). Las semillas, plantas, fertilizantes y alimentos requieren autorización del MGAP. Las armas y réplicas (airsoft) se tramitan ante el Servicio de Material y Armamento del Ejército.',
+    a:
+      'Requieren trámites adicionales estos productos, cada uno ante su organismo:\n' +
+      '- Celulares y equipos que emiten radiofrecuencia (también routers, drones y GPS): requieren homologación de URSEC, que se gestiona en la VUCE.\n' +
+      '- Medicamentos, suplementos, cosméticos y productos médicos: pasan por el Ministerio de Salud Pública (MSP).\n' +
+      '- Semillas, plantas, fertilizantes y alimentos: requieren autorización del MGAP.\n' +
+      '- Armas y réplicas (airsoft): se tramitan ante el Servicio de Material y Armamento del Ejército.',
   },
   {
     q: '¿Qué productos están prohibidos por courier?',
-    a: 'No se admiten por encomienda postal vaporizadores y cigarrillos electrónicos, pirotecnia y explosivos, líquidos inflamables, dinero en efectivo, sustancias controladas y pornografía. Las baterías de litio sueltas y power banks tienen restricciones de transporte aéreo: no son una prohibición aduanera universal, así que hay que confirmarlo con el operador. Los bienes gravados por IMESI —como alcohol, tabaco, perfumería y vehículos— no entran en la franquicia ni en la prestación única. La lista oficial no es taxativa.',
+    a:
+      'No se admiten por encomienda postal vaporizadores y cigarrillos electrónicos, pirotecnia y explosivos, líquidos inflamables, dinero en efectivo, sustancias controladas y pornografía. La lista oficial no es taxativa.\n' +
+      'Las baterías de litio sueltas y power banks tienen restricciones de transporte aéreo: no son una prohibición aduanera universal, así que hay que confirmarlo con el operador.\n' +
+      'Los bienes gravados por IMESI, como alcohol, tabaco, perfumería y vehículos, no entran en la franquicia ni en la prestación única.',
   },
   {
     q: '¿Las tarifas de courier por peso son oficiales?',

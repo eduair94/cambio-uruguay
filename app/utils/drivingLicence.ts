@@ -366,7 +366,14 @@ export interface DrivingLicenceFaq {
 export const DRIVING_LICENCE_FAQS: readonly DrivingLicenceFaq[] = Object.freeze([
   {
     q: '¿Cuánto sale la libreta de conducir en Uruguay?',
-    a: 'La emisión del documento cuesta UR 1,25 y el precio es el mismo en todo el país: el Congreso de Intendentes y el Sucive lo unificaron con vigencia desde el 1.º de setiembre de 2023, y el Texto Ordenado del Sucive 2026 lo mantiene. Esa tarifa corresponde a la primera expedición y a las libretas que se dan por 10 años; cuando el plazo se recorta se paga el 20 %, 40 %, 60 % u 80 % —o sea UR 0,25, 0,50, 0,75 o 1— según sea menor a 2, 4, 6 u 8 años. Aparte van el examen médico y los timbres o sellados de cada intendencia.',
+    a:
+      'La emisión del documento cuesta UR 1,25 y el precio es el mismo en todo el país. Aparte van el examen médico y los timbres o sellados de cada intendencia.\n' +
+      'El Congreso de Intendentes y el Sucive unificaron el precio con vigencia desde el 1.º de setiembre de 2023, y el Texto Ordenado del Sucive 2026 lo mantiene.\n' +
+      'Esa tarifa corresponde a la primera expedición y a las libretas que se dan por 10 años. Cuando el plazo se recorta, se paga un porcentaje:\n' +
+      '- Menor a 2 años: 20 %, o sea UR 0,25.\n' +
+      '- Menor a 4 años: 40 %, o sea UR 0,50.\n' +
+      '- Menor a 6 años: 60 %, o sea UR 0,75.\n' +
+      '- Menor a 8 años: 80 %, o sea UR 1.',
   },
   {
     q: '¿Por qué a mí me cobraron menos que a otra persona?',
@@ -378,7 +385,11 @@ export const DRIVING_LICENCE_FAQS: readonly DrivingLicenceFaq[] = Object.freeze(
   },
   {
     q: '¿La rebaja por plazo corto se aplica a cualquier edad?',
-    a: 'Ahí las fuentes no dicen lo mismo, y conviene saberlo antes de ir. El Texto Ordenado del Sucive ata la rebaja a las restricciones de plazo «por patologías médicas del solicitante y/o por edad avanzada (a partir de los 65 años cumplidos de edad)». Los trámites que publican Maldonado, Cerro Largo y Treinta y Tres en gub.uy publican la misma escala sin esa condición, sólo por meses de vigencia. Si tenés menos de 65 y te otorgan un plazo corto, confirmá el importe en tu intendencia: puede corresponderte la tarifa entera.',
+    a:
+      'Ahí las fuentes no dicen lo mismo, y conviene saberlo antes de ir: una ata la rebaja a patologías médicas o edad avanzada y otras publican la escala sin esa condición.\n' +
+      '- Texto Ordenado del Sucive: ata la rebaja a las restricciones de plazo «por patologías médicas del solicitante y/o por edad avanzada (a partir de los 65 años cumplidos de edad)».\n' +
+      '- Maldonado, Cerro Largo y Treinta y Tres: los trámites que publican en gub.uy tienen la misma escala, sólo por meses de vigencia.\n' +
+      'Si tenés menos de 65 y te otorgan un plazo corto, confirmá el importe en tu intendencia: puede corresponderte la tarifa entera.',
   },
   {
     q: '¿La libreta de mi departamento sirve en Montevideo?',

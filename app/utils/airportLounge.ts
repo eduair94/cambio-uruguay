@@ -1122,7 +1122,10 @@ export const FAQS: readonly Faq[] = Object.freeze([
   },
   {
     q: '¿Conviene comprar una membresía?',
-    a: `Casi nunca, si volás desde Uruguay. La membresía más barata del operador cuesta US$ 864 por 12 accesos (US$ 72 cada uno): apenas por debajo del ingreso suelto y siete veces la tarifa de US$ 10 de Itaú. Priority Pass Standard (US$ 99 + US$ 35 por visita) le gana al ingreso suelto recién en la segunda visita del año (US$ 169 contra US$ 180). La cuenta cambia si además usás salas en el exterior, que es para lo que esas membresías están pensadas.`,
+    a:
+      'Casi nunca, si volás desde Uruguay. La cuenta cambia si además usás salas en el exterior, que es para lo que esas membresías están pensadas.\n' +
+      '- La membresía más barata del operador: cuesta US$ 864 por 12 accesos (US$ 72 cada uno), apenas por debajo del ingreso suelto y siete veces la tarifa de US$ 10 de Itaú.\n' +
+      '- Priority Pass Standard (US$ 99 + US$ 35 por visita): le gana al ingreso suelto recién en la segunda visita del año (US$ 169 contra US$ 180).',
   },
   {
     q: '¿Qué pasa si mi tarjeta está bloqueada?',

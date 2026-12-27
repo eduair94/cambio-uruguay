@@ -317,7 +317,10 @@ export const DESPIDO_FAQ: readonly DespidoFaq[] = [
     question: '¿Cuánto tiempo tengo para reclamar la indemnización?',
     short: 'Un año desde el cese, y el trámite en el MTSS frena el reloj',
     answer:
-      'La Ley 18.091 separa dos plazos. Por el art. 1 las acciones originadas en la relación de trabajo prescriben al año, contado desde el día siguiente a aquel en que cesó la relación. Por el art. 2 los créditos laborales prescriben a los cinco años desde que pudieron ser exigibles. El art. 3 agrega la salida práctica: la sola presentación del trabajador ante el MTSS pidiendo la audiencia de conciliación interrumpe la prescripción, y por el art. 4 también la interrumpe la presentación de la demanda.',
+      'La Ley 18.091 separa dos plazos: las acciones originadas en la relación de trabajo prescriben al año, contado desde el día siguiente a aquel en que cesó (art. 1), y los créditos laborales, a los cinco años desde que pudieron ser exigibles (art. 2).\n' +
+      'La prescripción se interrumpe de dos formas:\n' +
+      '- Audiencia de conciliación (art. 3): es la salida práctica; basta la sola presentación del trabajador ante el MTSS pidiéndola.\n' +
+      '- Demanda (art. 4): también la interrumpe su presentación.',
   },
   {
     question: '¿Me pueden dejar sin indemnización por mala conducta?',

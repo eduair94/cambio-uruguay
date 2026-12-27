@@ -1218,7 +1218,15 @@ export const FAQ: readonly Faq[] = [
     question: '¿Cuáles son las categorías del monotributo en 2026?',
     short: 'No hay, como en Argentina.',
     answer:
-      'No existen «categorías» que subas o bajes según cuánto facturás, como en el monotributo argentino: mientras no superés el tope anual de ingresos, la cuota mensual no depende de tu facturación. Lo que cambia el monto es otra cosa: si sumás FONASA o no, si tenés cónyuge o concubino con FONASA, si hay hijos a cargo, y —en la ley 19.942 y en el Monotributo Social MIDES— la antigüedad de la empresa, porque los dos aportan gradual (25/50/100% la 19.942 en tramos de 12 meses; 25/50/75/100% el Mides) hasta llegar al monto pleno.',
+      'No existen «categorías» que subas o bajes según cuánto facturás, como en el monotributo argentino: mientras no superés el tope anual de ingresos, la cuota mensual no depende de tu facturación.\n' +
+      'Lo que cambia el monto es otra cosa:\n' +
+      '- FONASA: si lo sumás o no.\n' +
+      '- Cónyuge o concubino: si tenés, con FONASA.\n' +
+      '- Hijos: si hay a cargo.\n' +
+      '- Antigüedad de la empresa: en la ley 19.942 y en el Monotributo Social MIDES, porque los dos aportan gradual hasta llegar al monto pleno.\n' +
+      'El aporte gradual va así:\n' +
+      '- Ley 19.942: 25/50/100%, en tramos de 12 meses.\n' +
+      '- Mides: 25/50/75/100%.',
   },
   {
     question: '¿Cuánto cuesta el trámite en DGI para imprimir el talonario?',
@@ -1267,43 +1275,92 @@ export const FAQ: readonly Faq[] = [
     question: '¿Qué pasa si tengo monotributo y no facturo?',
     short: 'La cuota se debe igual.',
     answer:
-      'La cuota es fija y se debe todos los meses, hayas facturado o no. Si dejás de pagar dos meses seguidos, BPS suspende de oficio el registro (ley 18.083, art. 75, desde la ley 19.942) y esos dos meses quedan debidos con multa y recargo; para reiniciar hay que pagarlos, al contado o con convenio. Si vas a parar un tiempo, BPS no lista un trámite de inactividad para el monotributo unipersonal común: lo que documenta es clausurar (30 días corridos de plazo, timbre de $ 290 en 2027) y reiniciar después con el mismo RUT. El Monotributo Social Mides sí tiene inactividad y sólo debe los meses con actividad. Y si lo que pasa es que vendés sin hacer la boleta: el monotributo no exime de documentar; lo exceptuado por monto va junto en un comprobante diario global.',
+      'La cuota es fija y se debe todos los meses, hayas facturado o no. Si dejás de pagar dos meses seguidos, BPS suspende de oficio el registro (ley 18.083, art. 75, desde la ley 19.942).\n' +
+      'Esos dos meses quedan debidos con multa y recargo; para reiniciar hay que pagarlos, al contado o con convenio.\n' +
+      'Qué corresponde según tu caso:\n' +
+      '- Si vas a parar un tiempo con el monotributo unipersonal común: BPS no lista un trámite de inactividad; lo que documenta es clausurar (30 días corridos de plazo, timbre de $ 290 en 2027) y reiniciar después con el mismo RUT.\n' +
+      '- Si tenés Monotributo Social Mides: sí tiene inactividad y sólo debe los meses con actividad.\n' +
+      '- Si vendés sin hacer la boleta: el monotributo no exime de documentar; lo exceptuado por monto va junto en un comprobante diario global.',
   },
   {
     question: '¿Qué pasa si me excedo en la facturación del monotributo?',
     short: 'Salís del régimen ese mismo ejercicio.',
     answer:
-      'Excederte en la facturación —pasarte del tope del año— te saca del régimen. Desde el momento en que superás $ 1.175.537 (unipersonal, 183.000 UI) o $ 1.959.229 (sociedad de hecho, 305.000 UI) en el ejercicio dejás de estar en monotributo y pasás a tributar IVA y aportes por régimen general, más IRAE e Impuesto al Patrimonio si corresponde (decreto 199/007, art. 13). El escalón siguiente suele ser la pequeña empresa de IVA mínimo: $ 5.910 por mes a DGI en 2026 ($ 1.478 y $ 2.955 los dos primeros años si es nueva), más los aportes a BPS. Y no podés volver al monotributo hasta que termine el tercer año civil posterior a la salida: quien sale en 2026 vuelve recién desde 2030.',
+      'Excederte en la facturación, es decir, pasarte del tope del año, te saca del régimen: pasás a tributar IVA y aportes por régimen general, más IRAE e Impuesto al Patrimonio si corresponde (decreto 199/007, art. 13).\n' +
+      'Dejás de estar en monotributo desde el momento en que superás, en el ejercicio:\n' +
+      '- Unipersonal: $ 1.175.537 (183.000 UI).\n' +
+      '- Sociedad de hecho: $ 1.959.229 (305.000 UI).\n' +
+      'El escalón siguiente suele ser la pequeña empresa de IVA mínimo: $ 5.910 por mes a DGI en 2026 ($ 1.478 y $ 2.955 los dos primeros años si es nueva), más los aportes a BPS.\n' +
+      'Y no podés volver al monotributo hasta que termine el tercer año civil posterior a la salida: quien sale en 2026 vuelve recién desde 2030.',
   },
   {
     question: '¿Qué pasa si debo monotributo?',
     short: 'Multa del 5, 10 o 20 % más recargo.',
     answer:
-      'La deuda paga multa por mora del 5 % si pagás dentro de los 5 días hábiles del vencimiento, 10 % hasta los 90 días corridos y 20 % después (Código Tributario, art. 94), más el recargo de BPS de 0,80 % mensual capitalizable cuatrimestralmente (setiembre de 2026). A los dos meses seguidos sin pagar, BPS suspende el registro para que la deuda no siga creciendo, pero esos dos meses hay que pagarlos para reiniciar. Se puede firmar un convenio de facilidades de pago en BPS (la primera cuota se paga el día de la firma; si cesaste la actividad, primero clausurar o inactivar) o pedir un plan de pagos de hasta 12 meses. Una deuda vieja prescribe a los cinco años desde el fin del año en que se generó (diez si la empresa nunca se inscribió), pero hay que pedirlo a BPS con el trámite «Prescripción de adeudos»; pedir un convenio sobre una deuda ya prescrita cuenta como renuncia a la prescripción, y lo pagado de una deuda prescrita no se devuelve si no lo pagaste con reserva por escrito.',
+      'La deuda paga multa por mora y recargo de BPS. A los dos meses seguidos sin pagar, BPS suspende el registro para que la deuda no siga creciendo, pero esos dos meses hay que pagarlos para reiniciar.\n' +
+      'La multa por mora (Código Tributario, art. 94) y el recargo son:\n' +
+      '- Si pagás dentro de los 5 días hábiles del vencimiento: multa del 5 %.\n' +
+      '- Hasta los 90 días corridos: multa del 10 %.\n' +
+      '- Después: multa del 20 %.\n' +
+      '- Recargo de BPS: 0,80 % mensual capitalizable cuatrimestralmente (setiembre de 2026).\n' +
+      'Se puede firmar un convenio de facilidades de pago en BPS o pedir un plan de pagos de hasta 12 meses.\n' +
+      'En el convenio, la primera cuota se paga el día de la firma; si cesaste la actividad, primero clausurar o inactivar.\n' +
+      'Si la deuda es vieja, tené en cuenta la prescripción:\n' +
+      '- Plazo: prescribe a los cinco años desde el fin del año en que se generó (diez si la empresa nunca se inscribió).\n' +
+      '- Trámite: hay que pedirlo a BPS con «Prescripción de adeudos».\n' +
+      '- Si pedís un convenio: hacerlo sobre una deuda ya prescrita cuenta como renuncia a la prescripción.\n' +
+      '- Si ya pagaste: lo pagado de una deuda prescrita no se devuelve si no lo pagaste con reserva por escrito.',
   },
   {
     question: '¿Con monotributo puedo no pagar FONASA?',
     short: 'Sí, es opcional para el titular.',
     answer:
-      'Sí. Para el titular de un monotributo unipersonal y su cónyuge colaborador la cobertura FONASA es opcional, según BPS. Sin la opción pagás $ 549 por mes (8 % de una BPC) por seguro de enfermedad, sin derecho a mutualista; con la opción aportás sobre 6,5 BPC, sin gradualidad, y la cuota del primer año pasa de $ 1.071 a entre $ 4.761 y $ 6.322 según hijos y cónyuge a cargo. La opción se cambia en GAFI – Modificar actividad con el código de seguro de salud (9 = no beneficiario). Los socios de una sociedad de hecho del monotributo común no tienen la opción; en el Mides sí, por integrante.',
+      'Sí. Para el titular de un monotributo unipersonal y su cónyuge colaborador la cobertura FONASA es opcional, según BPS.\n' +
+      'Lo que pagás cambia según la opción:\n' +
+      '- Sin la opción: $ 549 por mes (8 % de una BPC) por seguro de enfermedad, sin derecho a mutualista.\n' +
+      '- Con la opción: aportás sobre 6,5 BPC, sin gradualidad, y la cuota del primer año pasa de $ 1.071 a entre $ 4.761 y $ 6.322 según hijos y cónyuge a cargo.\n' +
+      'La opción se cambia en GAFI – Modificar actividad con el código de seguro de salud (9 = no beneficiario).\n' +
+      'Los socios de una sociedad de hecho del monotributo común no tienen la opción; en el Mides sí, por integrante.',
   },
   {
     question: '¿Con monotributo puedo cambiar de mutualista?',
     short: 'Sí, en el mes de tu dígito.',
     answer:
-      'Sí, con las mismas reglas que cualquier usuario FONASA: en la ventana de movilidad regulada del mes que corresponde al último dígito de tu cédula (marzo = 3, abril = 4 y así hasta diciembre = 2; enero y febrero no tienen ventana), siempre que tengas al menos 23 meses en el mismo prestador; a ASSE o a un seguro integral en cualquier momento; con 180 días para elegir si BPS te afilió de oficio; o por causales excepcionales (mudanza, problemas asistenciales, tiempos de espera) que resuelve la Junasa. El cambio rige desde el primer día hábil del mes siguiente. La página de BPS que lo fija está actualizada al 14/9/2023.',
+      'Sí, con las mismas reglas que cualquier usuario FONASA.\n' +
+      'Podés cambiar en estos casos:\n' +
+      '- Movilidad regulada: en la ventana del mes que corresponde al último dígito de tu cédula, siempre que tengas al menos 23 meses en el mismo prestador.\n' +
+      '- A ASSE o a un seguro integral: en cualquier momento.\n' +
+      '- Si BPS te afilió de oficio: con 180 días para elegir.\n' +
+      '- Por causales excepcionales: mudanza, problemas asistenciales o tiempos de espera, que resuelve la Junasa.\n' +
+      'Los meses de la ventana van así: marzo = 3, abril = 4 y así hasta diciembre = 2; enero y febrero no tienen ventana.\n' +
+      'El cambio rige desde el primer día hábil del mes siguiente.\n' +
+      'La página de BPS que lo fija está actualizada al 14/9/2023.',
   },
   {
     question: '¿Quién paga el monotributo, el empleado o el empleador?',
     short: 'Ninguno: no hay empleador.',
     answer:
-      'Ninguno de los dos: en Uruguay el monotributo es la empresa del propio titular, no una categoría de empleado, y no tiene empleador. El titular paga su cuota. Si contrata al único dependiente que permite el régimen, los aportes de ese trabajador se calculan como en Industria y Comercio (personales retenidos del sueldo más patronales a cargo de la empresa) y se suman a la factura del titular. Usar un monotributo o un Mides para encubrir una relación de dependencia expone al contratante a sanciones. Y un freelancer de servicios personales (diseño, programación, consultoría) no puede ser monotributo: lo excluye el art. 72 de la ley 18.083.',
+      'Ninguno de los dos: en Uruguay el monotributo es la empresa del propio titular, no una categoría de empleado, y no tiene empleador. El titular paga su cuota.\n' +
+      '- Si contrata al único dependiente que permite el régimen: los aportes de ese trabajador se suman a la factura del titular.\n' +
+      '- Cálculo de esos aportes: como en Industria y Comercio, personales retenidos del sueldo más patronales a cargo de la empresa.\n' +
+      '- Relación de dependencia encubierta: usar un monotributo o un Mides para encubrirla expone al contratante a sanciones.\n' +
+      '- Freelancer de servicios personales (diseño, programación, consultoría): no puede ser monotributo, lo excluye el art. 72 de la ley 18.083.',
   },
   {
     question: '¿Cuál es la facturación anual máxima del Monotributo Social MIDES?',
     short: 'La misma del monotributo común.',
     answer:
-      'La misma que la del monotributo común: $ 1.175.537 (183.000 UI) para la unipersonal y $ 1.959.229 (305.000 UI) para la sociedad de hecho en 2026, según DGI (12/1/2026) y el MIDES. No hay tope mensual —dividido entre doce da un promedio de $ 97.961 por mes la unipersonal y $ 163.269 la sociedad de hecho, pero el control es anual— y el Mides no tiene tope de activos. Si se supera, ese ejercicio se tributa por la normativa general y para volver al año siguiente hace falta el aval del MIDES. La cuota 2026 es $ 659 por mes el primer año, $ 1.320 el segundo, $ 1.979 el tercero y $ 2.637 desde el mes 37, sin FONASA; con FONASA la parte de salud se paga entera desde el primer mes.',
+      'La misma que la del monotributo común: $ 1.175.537 (183.000 UI) para la unipersonal y $ 1.959.229 (305.000 UI) para la sociedad de hecho en 2026, según DGI (12/1/2026) y el MIDES.\n' +
+      'Sobre los topes:\n' +
+      '- Tope mensual: no hay; dividido entre doce da un promedio de $ 97.961 por mes la unipersonal y $ 163.269 la sociedad de hecho, pero el control es anual.\n' +
+      '- Tope de activos: el Mides no tiene.\n' +
+      '- Si se supera la facturación máxima: ese ejercicio se tributa por la normativa general y para volver al año siguiente hace falta el aval del MIDES.\n' +
+      'La cuota 2026 por mes, sin FONASA, es:\n' +
+      '- Primer año: $ 659.\n' +
+      '- Segundo año: $ 1.320.\n' +
+      '- Tercer año: $ 1.979.\n' +
+      '- Desde el mes 37: $ 2.637.\n' +
+      'Con FONASA, la parte de salud se paga entera desde el primer mes.',
   },
 ] as const
 

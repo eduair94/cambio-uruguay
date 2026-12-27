@@ -99,7 +99,12 @@ const FAQ = [
   },
   {
     q: '¿Puedo mandarle una imagen?',
-    a: 'Sí, hasta 3 por mensaje: la captura de un aviso, la foto de un auto o de una factura. Se adjuntan con el botón de la imagen, se pegan o se arrastran (JPG, PNG, WebP o GIF). Tu navegador las achica antes de mandarlas y les saca los datos del archivo, como el lugar donde se tomó la foto. Se guardan con la conversación, quedan las 60 más recientes y se borran con ella. Tapá lo que no quieras compartir: documentos, direcciones, números de tarjeta.',
+    a:
+      'Sí, hasta 3 por mensaje: la captura de un aviso, la foto de un auto o de una factura.\n' +
+      '- Cómo se adjuntan: con el botón de la imagen, se pegan o se arrastran (JPG, PNG, WebP o GIF).\n' +
+      '- Antes de mandarlas: tu navegador las achica y les saca los datos del archivo, como el lugar donde se tomó la foto.\n' +
+      '- Qué se guarda: se guardan con la conversación, quedan las 60 más recientes y se borran con ella.\n' +
+      'Tapá lo que no quieras compartir: documentos, direcciones, números de tarjeta.',
   },
   {
     q: '¿De dónde saca las respuestas?',

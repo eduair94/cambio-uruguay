@@ -249,7 +249,12 @@ export const TELETRABAJO_FAQ: readonly TeletrabajoFaq[] = Object.freeze([
   {
     question: '¿Quién paga la luz y el internet en el teletrabajo?',
     answer:
-      'Conviene saber lo que la norma escribe antes de reclamar: ni la Ley 19.978 ni el Decreto 86/022 nombran la factura de UTE ni la de internet. Lo que escriben es "servicios". La regla es que la provisión de las herramientas se acuerda entre las partes y queda en el contrato, y que en caso de desacuerdo el empleador debe proporcionar los equipos, los insumos y los servicios necesarios para teletrabajar (Ley 19.978, art. 12). En ese mismo caso, sin acuerdo, los costos de instalación, operación, funcionamiento, reemplazo y mantenimiento de los EQUIPOS son del empleador (Ley 19.978, art. 12; Decreto 86/022, art. 8). O sea que la respuesta práctica es la misma de todo este régimen: lo que no pactaste por escrito se discute, así que pactalo.',
+      'Se acuerda entre las partes y, si no hay acuerdo, el empleador debe proporcionar los "servicios" necesarios. Ni la Ley 19.978 ni el Decreto 86/022 nombran la factura de UTE ni la de internet: conviene saberlo antes de reclamar.\n' +
+      'Qué dice la norma:\n' +
+      '- La regla: la provisión de las herramientas se acuerda entre las partes y queda en el contrato (Ley 19.978, art. 12).\n' +
+      '- En caso de desacuerdo: además de los servicios, el empleador debe proporcionar los equipos y los insumos necesarios para teletrabajar (Ley 19.978, art. 12).\n' +
+      '- Costos de los EQUIPOS: sólo si no hay acuerdo, los de instalación, operación, funcionamiento, reemplazo y mantenimiento son del empleador (Ley 19.978, art. 12; Decreto 86/022, art. 8).\n' +
+      'La respuesta práctica es la misma de todo este régimen: lo que no pactaste por escrito se discute, así que pactalo.',
   },
   {
     question: '¿Cuántas horas de desconexión me corresponden?',
@@ -264,17 +269,27 @@ export const TELETRABAJO_FAQ: readonly TeletrabajoFaq[] = Object.freeze([
   {
     question: 'Si un día trabajo más horas, ¿son horas extras?',
     answer:
-      'No necesariamente. El exceso sobre la jornada diaria legal o contractual no constituye trabajo extraordinario: se compensa con horas no trabajadas en otros días de la misma semana. Lo que sí se paga como extra es lo que pasa del máximo SEMANAL: el art. 8 de la ley lo escribe con un 100 % de recargo sobre el valor hora de los días hábiles, y el decreto, en su art. 5, dice que se abonará como hora extra "con las tasas de recargo que correspondan". El máximo semanal es el legal de la actividad a la que pertenece la empresa, o el límite semanal pactado en el contrato.',
+      'No necesariamente. El exceso sobre la jornada diaria legal o contractual no constituye trabajo extraordinario: se compensa con horas no trabajadas en otros días de la misma semana.\n' +
+      'Lo que sí se paga como extra es lo que pasa del máximo SEMANAL, que es el legal de la actividad a la que pertenece la empresa, o el límite semanal pactado en el contrato.\n' +
+      'Sobre el recargo, las normas dicen:\n' +
+      '- Ley, art. 8: lo escribe con un 100 % de recargo sobre el valor hora de los días hábiles.\n' +
+      '- Decreto, art. 5: dice que se abonará como hora extra "con las tasas de recargo que correspondan".',
   },
   {
     question: '¿Puedo volver a la oficina si me arrepiento?',
     answer:
-      'Depende de cómo empezó. Si tu relación laboral arrancó presencial y después pasaste a teletrabajo, cualquiera de las dos partes tiene derecho a volver a presencial dentro de los 90 días corridos de iniciado el teletrabajo, avisando a la otra con por lo menos 7 días corridos de anticipación, por escrito o por cualquier medio electrónico. Si el teletrabajo fue la modalidad adoptada desde el inicio, pasar a presencial exige el consentimiento de las dos partes por escrito (Ley 19.978, art. 7; Decreto 86/022, art. 4).',
+      'Depende de cómo empezó tu relación laboral: presencial o en teletrabajo (Ley 19.978, art. 7; Decreto 86/022, art. 4).\n' +
+      '- Si arrancó presencial: cualquiera de las dos partes tiene derecho a volver dentro de los 90 días corridos de iniciado el teletrabajo, avisando a la otra con por lo menos 7 días corridos, por escrito o por cualquier medio electrónico.\n' +
+      '- Si fue teletrabajo desde el inicio: pasar a presencial exige el consentimiento de las dos partes por escrito.',
   },
   {
     question: '¿Pueden entrar a mi casa a inspeccionar?',
     answer:
-      'No sin tu consentimiento o una autorización judicial. El lugar de teletrabajo tiene que cumplir la normativa de salud y seguridad, y el empleador puede pedir la intervención de la Inspección General del Trabajo y de la Seguridad Social para verificarlo. Si el trabajo se hace en tu domicilio y no das tu consentimiento, la Inspección tiene que pedir la inspección por vía judicial. Si la inspección constata que el lugar no cumple, se dispone la suspensión del teletrabajo hasta que se modifiquen las condiciones o el lugar, sin perjuicio de las sanciones que puedan corresponder (Ley 19.978, art. 11; Decreto 86/022, art. 7).',
+      'No sin tu consentimiento o una autorización judicial.\n' +
+      'El lugar de teletrabajo tiene que cumplir la normativa de salud y seguridad. Para verificarlo, la norma prevé (Ley 19.978, art. 11; Decreto 86/022, art. 7):\n' +
+      '- Pedido del empleador: puede pedir la intervención de la Inspección General del Trabajo y de la Seguridad Social.\n' +
+      '- Si el trabajo se hace en tu domicilio y no das tu consentimiento: la Inspección tiene que pedir la inspección por vía judicial.\n' +
+      '- Si la inspección constata que el lugar no cumple: se dispone la suspensión del teletrabajo hasta que se modifiquen las condiciones o el lugar, sin perjuicio de las sanciones que puedan corresponder.',
   },
   {
     question: '¿Si teletrabajo dos días por semana también me aplica la ley?',
@@ -284,7 +299,9 @@ export const TELETRABAJO_FAQ: readonly TeletrabajoFaq[] = Object.freeze([
   {
     question: '¿Lo que me da la empresa para teletrabajar me sube los aportes?',
     answer:
-      'No. Los equipos, insumos y servicios que el empleador provee para teletrabajar, sea entregándolos o pagando su costo, no se consideran a ningún efecto parte del salario, materia gravada ni asignación computable (Ley 19.978, art. 12), así que no entran en la base sobre la que se calculan los aportes a la seguridad social. Si querés ver cómo se arma esa base con tu sueldo, está la calculadora de sueldo líquido del sitio.',
+      'No. Lo que el empleador provee para teletrabajar no entra en la base sobre la que se calculan los aportes a la seguridad social.\n' +
+      'Los equipos, insumos y servicios, sea que los entregue o que pague su costo, no se consideran a ningún efecto parte del salario, materia gravada ni asignación computable (Ley 19.978, art. 12).\n' +
+      'Si querés ver cómo se arma esa base con tu sueldo, está la calculadora de sueldo líquido del sitio.',
   },
   {
     question: '¿La ley de teletrabajo me aplica si trabajo para el Estado o como independiente?',

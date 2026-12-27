@@ -280,7 +280,11 @@ export const MORTGAGE_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'en-que-moneda',
     question: '¿En qué moneda es un préstamo hipotecario en Uruguay?',
     answer:
-      'En unidades, no en pesos ni en dólares. El Fondo de Garantía de Créditos Hipotecarios de la ANV establece que «el préstamo es en Unidades Indexadas (UI) o en pesos», y los créditos más viejos del BHU están en Unidades Reajustables (UR). La UI sigue a la inflación y se actualiza todos los días; la UR sigue a los salarios y se actualiza una vez por mes. Por eso la cuota en pesos cambia sola, sin que el banco toque nada.',
+      'En unidades, no en pesos ni en dólares. Por eso la cuota en pesos cambia sola, sin que el banco toque nada.\n' +
+      '- Fondo de Garantía de Créditos Hipotecarios de la ANV: establece que «el préstamo es en Unidades Indexadas (UI) o en pesos».\n' +
+      '- Créditos más viejos del BHU: están en Unidades Reajustables (UR).\n' +
+      '- La UI: sigue a la inflación y se actualiza todos los días.\n' +
+      '- La UR: sigue a los salarios y se actualiza una vez por mes.',
   }),
   Object.freeze({
     id: 'cuanto-puedo-pedir',
@@ -292,7 +296,11 @@ export const MORTGAGE_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'irpf',
     question: '¿Las cuotas del préstamo hipotecario se descuentan del IRPF?',
     answer:
-      'Sí, con tope y sólo por la vivienda única y permanente. La DGI admite deducir las cuotas siempre que «el costo de la vivienda no haya superado UI 1:000.000» y «el monto máximo a deducir no podrá superar las 36 BPC anuales». No baja la retención de cada mes: entra presentando la declaración jurada anual, formulario 1102 o 1103. Si hay dos o más titulares, la deducción se reparte de común acuerdo y, si no lo hay, en partes iguales.',
+      'Sí, con tope y sólo por la vivienda única y permanente. No baja la retención de cada mes: entra presentando la declaración jurada anual, formulario 1102 o 1103.\n' +
+      'La DGI admite deducir las cuotas con estas condiciones:\n' +
+      '- Costo de la vivienda: siempre que «el costo de la vivienda no haya superado UI 1:000.000».\n' +
+      '- Tope de la deducción: «el monto máximo a deducir no podrá superar las 36 BPC anuales».\n' +
+      '- Si hay dos o más titulares: la deducción se reparte de común acuerdo y, si no lo hay, en partes iguales.',
   }),
   Object.freeze({
     id: 'credito-viejo-en-ur',

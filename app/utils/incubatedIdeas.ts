@@ -42,7 +42,13 @@ export const INCUBATED_IDEAS_FAQS: readonly FaqItem[] = [
     id: 'por-que-se-detuvieron',
     question: '¿Por qué se detuvieron estos proyectos?',
     answer:
-      'Las fuentes publican el estado y casi nunca el motivo. En la página de cada proyecto está lo que encontramos, con la frase y el enlace de quien lo dice; si nadie contó por qué paró, la página lo dice y no supone nada. Un proyecto se detiene por muchas razones que no hablan de la idea: el equipo consiguió otro trabajo, faltó plata o tiempo, o llegó antes de que hubiera clientes. En los de ANII, además, lo que terminó es el apoyo de la agencia: el proyecto puede haber seguido sin él.',
+      'Las fuentes publican el estado y casi nunca el motivo.\n' +
+      'En la página de cada proyecto está lo que encontramos, con la frase y el enlace de quien lo dice; si nadie contó por qué paró, la página lo dice y no supone nada.\n' +
+      'Un proyecto se detiene por muchas razones que no hablan de la idea:\n' +
+      '- El equipo consiguió otro trabajo.\n' +
+      '- Faltó plata o tiempo.\n' +
+      '- Llegó antes de que hubiera clientes.\n' +
+      'En los de ANII, además, lo que terminó es el apoyo de la agencia: el proyecto puede haber seguido sin él.',
   },
   {
     id: 'quien-puntua',

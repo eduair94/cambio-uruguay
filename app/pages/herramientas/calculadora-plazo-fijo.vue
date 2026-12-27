@@ -832,7 +832,12 @@ const faq = [
   },
   {
     q: '¿Puedo comparar la tasa de todos los bancos en un cuadro oficial?',
-    a: `No existe. El BCU publica las tasas pasivas sólo como total del sistema bancario, sin abrir por institución ni siquiera entre banca pública y privada; las únicas tasas banco por banco que publica son las de tarjeta de crédito, que son del lado de los préstamos. Para comparar plazos fijos hay que mirar la pizarra que publica cada banco por su cuenta, y eso es lo que junta esta calculadora: ${PLAZO_FIJO_BANCOS.map(b => b.name).join(', ')}, leídas en la página de cada uno el ${reviewedText}.`,
+    a:
+      'No existe. Para comparar plazos fijos hay que mirar la pizarra que publica cada banco por su cuenta, y eso es lo que junta esta calculadora.\n' +
+      'Lo que publica el BCU no alcanza para comparar plazos fijos:\n' +
+      '- Tasas pasivas: sólo como total del sistema bancario, sin abrir por institución ni siquiera entre banca pública y privada.\n' +
+      '- Tasas banco por banco: las únicas que publica son las de tarjeta de crédito, que son del lado de los préstamos.\n' +
+      `Las pizarras que junta la calculadora son las de ${PLAZO_FIJO_BANCOS.map(b => b.name).join(', ')}, leídas en la página de cada uno el ${reviewedText}.`,
   },
   {
     q: '¿Cómo funciona el interés compuesto?',

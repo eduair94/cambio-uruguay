@@ -170,13 +170,18 @@ export const PRIVATE_DEBT_FAQ: readonly PrivateDebtFaq[] = Object.freeze([
     question: '¿Cuándo prescribe una deuda con un banco o una financiera?',
     short: 'Depende del documento que firmaste, no del acreedor',
     answer:
-      'No hay un plazo único por ser «deuda bancaria»: lo fija el título. Si firmaste un vale, pagaré o conforme —el documento habitual de un crédito al consumo—, la acción contra quien lo firmó prescribe a los tres años del vencimiento (Decreto-Ley 14.701, art. 116, aplicable por remisión del art. 125). Si no hay título valor, el derecho a ejecutar prescribe a los cinco años y la acción personal por la deuda a los diez, en los dos casos desde que la deuda es exigible (Código Civil, arts. 1217 y 1216).',
+      'No hay un plazo único por ser «deuda bancaria»: lo fija el título, y va de tres a diez años.\n' +
+      '- Si firmaste vale, pagaré o conforme: la acción contra quien lo firmó prescribe a los tres años del vencimiento (Decreto-Ley 14.701, art. 116, aplicable por remisión del art. 125). Es el documento habitual de un crédito al consumo.\n' +
+      '- Si no hay título valor: el derecho a ejecutar prescribe a los cinco años y la acción personal por la deuda a los diez, en los dos casos desde que la deuda es exigible (Código Civil, arts. 1217 y 1216).',
   },
   {
     question: '¿Por qué hay dos plazos, cinco y diez años?',
     short: 'Porque son dos juicios distintos',
     answer:
-      'Son dos acciones diferentes sobre la misma deuda. A los cinco años se le cae al acreedor el derecho de EJECUTAR, que es la vía corta donde se discute poco; el artículo 1217 agrega que, pasados los cinco años, la acción ya no recupera el carácter ejecutivo ni por la confesión judicial del deudor ni porque reconozca el documento privado. Lo que le queda hasta los diez años es la acción personal del artículo 1216, el juicio común. Que no puedan ejecutarte no significa que no puedan demandarte.',
+      'Porque son dos acciones diferentes sobre la misma deuda. Que no puedan ejecutarte no significa que no puedan demandarte.\n' +
+      '- A los cinco años: se le cae al acreedor el derecho de EJECUTAR, que es la vía corta donde se discute poco.\n' +
+      '- Pasados los cinco años: el artículo 1217 agrega que la acción ya no recupera el carácter ejecutivo ni por la confesión judicial del deudor ni porque reconozca el documento privado.\n' +
+      '- Hasta los diez años: lo que le queda al acreedor es la acción personal del artículo 1216, el juicio común.',
   },
   {
     question: 'Si la deuda prescribió, ¿me sacan del Clearing?',

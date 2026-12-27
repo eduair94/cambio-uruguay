@@ -792,61 +792,128 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     question: '¿Cuánto pago de patente y cómo se calcula?',
     short: 'Es una alícuota sobre un aforo oficial, no sobre lo que pagaste el auto. Se consulta.',
     answer:
-      'La patente es una alícuota sobre un valor de aforo que se fija centralmente por la Comisión del artículo 4 de la ley 18.860. Las dos normas escriben ese hito con verbos y fechas distintos, así que van los dos: la ley 18.860 dice que la Comisión eleva al Congreso de Intendentes una propuesta de valores de aforo y alícuotas antes del 31 de octubre, y el artículo 6 del texto ordenado del SUCIVE dice que la Comisión fija esos valores antes del 30 de octubre y el Congreso los ratifica. Lo que coincide es el cierre: el Congreso de Intendentes decide antes del 15 de noviembre. Para 2026 las alícuotas son 5% del valor de mercado sin IVA para autos y camionetas 0 km y 4,5% para usados; 3% y 2,25% sin IVA para eléctricos 0 km y usados; 1,3% para camiones. Los modelos viejos pagan bandas de valor fijo, desde $ 0 hasta 1975 hasta $ 8.770,10 en la banda 1986-1991. Como el valor de mercado depende de marca, modelo y año, el importe exacto sale de la consulta oficial del SUCIVE por matrícula y padrón, no de una cuenta que puedas hacer vos.',
+      'La patente es una alícuota sobre un valor de aforo que se fija centralmente. El importe exacto sale de la consulta oficial del SUCIVE por matrícula y padrón, no de una cuenta que puedas hacer vos, porque el valor de mercado depende de marca, modelo y año.\n' +
+      'Para 2026, las alícuotas y los valores son:\n' +
+      '- Autos y camionetas: 5% del valor de mercado sin IVA para 0 km y 4,5% para usados.\n' +
+      '- Eléctricos: 3% sin IVA para 0 km y 2,25% sin IVA para usados.\n' +
+      '- Camiones: 1,3%.\n' +
+      '- Modelos viejos: pagan bandas de valor fijo, desde $ 0 hasta 1975 hasta $ 8.770,10 en la banda 1986-1991.\n' +
+      'El valor de aforo lo fija la Comisión del artículo 4 de la ley 18.860. Las dos normas escriben ese hito con verbos y fechas distintos, así que van los dos:\n' +
+      '- Ley 18.860: la Comisión eleva al Congreso de Intendentes una propuesta de valores de aforo y alícuotas antes del 31 de octubre.\n' +
+      '- Artículo 6 del texto ordenado del SUCIVE: la Comisión fija esos valores antes del 30 de octubre y el Congreso los ratifica.\n' +
+      'Lo que coincide es el cierre: el Congreso de Intendentes decide antes del 15 de noviembre.',
   },
   {
     question: '¿Cuánto paga de patente una moto según la cilindrada?',
     short: 'No hay escala nacional por cc: la única línea de corte es 500 cc.',
     answer:
-      'No existe una escala nacional que asigne un importe por centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc. Desde 500 cc la moto tributa por alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Hasta 499 cc, el monto de la 0 km lo determina la intendencia del primer empadronamiento, y de ahí en más arrastra su importe de un año a otro (en 2027, el mismo de 2026), igual que las usadas de 500 cc o más empadronadas hasta 2023. O sea: si tu moto es de hasta 499 cc, el número no sale de ninguna fórmula publicada, sale de consultar la matrícula. No decimos qué proporción del parque son las de menos de 500 cc porque no encontramos esa estadística en fuente oficial.',
+      'No existe una escala nacional que asigne un importe por centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc.\n' +
+      'Lo que paga la moto depende de ese corte y de si es 0 km o usada:\n' +
+      '- Desde 500 cc, 0 km: tributa por alícuota sobre el valor de mercado, 5% menos IVA.\n' +
+      '- Desde 500 cc, usada empadronada en 2024 o 2025: tributa por alícuota sobre el valor de mercado, 4,5%.\n' +
+      '- Desde 500 cc, usada empadronada hasta 2023: arrastra su importe de un año a otro (en 2027, el mismo de 2026).\n' +
+      '- Hasta 499 cc: el monto de la 0 km lo determina la intendencia del primer empadronamiento, y de ahí en más también arrastra su importe de un año a otro.\n' +
+      'O sea: si tu moto es de hasta 499 cc, el número no sale de ninguna fórmula publicada, sale de consultar la matrícula.\n' +
+      'No decimos qué proporción del parque son las de menos de 500 cc porque no encontramos esa estadística en fuente oficial.',
   },
   {
     question: '¿Conviene pagar la patente de una o en cuotas?',
     short: 'De contado son 20% de descuento; en cuotas, 10%. No se acumulan.',
     answer:
-      'Pagar toda la patente del año dentro del plazo de la primera cuota tiene una bonificación del 20%, y el pago tiene que hacerse en un solo acto: los depósitos hechos en más de una vez no valen para ese beneficio aunque sumados den el total. Pagar en las seis cuotas bimestrales, cada una en fecha, tiene una del 10% sobre lo pagado en fecha. Las dos bonificaciones son únicas y no son acumulables, así que la comparación real es 20% contra 10%: la diferencia son diez puntos del tributo por adelantar el dinero entre dos y diez meses según la cuota, porque la última cuota vence recién el 20 de noviembre. El vencimiento es todos los días 20 de los meses de pago, y si cae sábado, domingo o feriado no corren multas ni recargos hasta pasado el primer día hábil.',
+      'La comparación real es 20% de bonificación si pagás todo el año de una contra 10% si pagás en cuotas: la diferencia son diez puntos del tributo por adelantar el dinero entre dos y diez meses según la cuota.\n' +
+      'Las dos bonificaciones son únicas y no son acumulables:\n' +
+      '- De una: 20% por pagar toda la patente del año dentro del plazo de la primera cuota y en un solo acto. Los depósitos hechos en más de una vez no valen para ese beneficio aunque sumados den el total.\n' +
+      '- En cuotas: 10% sobre lo pagado en fecha, por pagar en las seis cuotas bimestrales, cada una en fecha.\n' +
+      'El vencimiento es todos los días 20 de los meses de pago, y la última cuota vence recién el 20 de noviembre.\n' +
+      'Si el vencimiento cae sábado, domingo o feriado, no corren multas ni recargos hasta pasado el primer día hábil.',
   },
   {
     question: 'No pagué la patente. ¿Qué me pasa?',
     short: 'Multa por mora escalonada, recargo diario y bloqueo para transferir o reempadronar.',
     answer:
-      'Primero la mora: multa del 5% si pagás dentro de los cinco días hábiles del vencimiento, 10% pasados esos cinco días y hasta los noventa días corridos, y 20% después de los noventa días corridos, porcentajes que el propio artículo reduce a la mitad para toda deuda que se extinga desde 2019. Encima corre un recargo mensual capitalizable diariamente. Después vienen los bloqueos, que no son el mismo: para transferir alcanza con que exista deuda aunque no haya vencido el plazo de pago, mientras que para reempadronar lo que bloquea es la deuda vencida y la que está a vencer se reconoce. Y ni siquiera podés pagar la cuota corriente mientras arrastres deuda vieja, porque los conceptos vencidos más antiguos se pagan primero. Circular con la patente vencida en dos o más cuotas se sanciona con una multa del 25% de la patente anual, hasta cuatro veces al año. Y con cinco o más ejercicios de deuda acumulados te pueden retirar las placas y llevar el vehículo al depósito.',
+      'Primero te cobran mora y después vienen los bloqueos. Con cinco o más ejercicios de deuda acumulados te pueden retirar las placas y llevar el vehículo al depósito.\n' +
+      'La multa por mora depende de cuándo pagues, y el propio artículo reduce a la mitad los porcentajes de esta lista para toda deuda que se extinga desde 2019:\n' +
+      '- Dentro de los cinco días hábiles del vencimiento: 5%, antes de esa reducción.\n' +
+      '- Pasados esos cinco días y hasta los noventa días corridos: 10%, antes de esa reducción.\n' +
+      '- Después de los noventa días corridos: 20%, antes de esa reducción.\n' +
+      'Encima corre un recargo mensual capitalizable diariamente.\n' +
+      'Los bloqueos no son el mismo para cada trámite:\n' +
+      '- Para transferir: alcanza con que exista deuda, aunque no haya vencido el plazo de pago.\n' +
+      '- Para reempadronar: lo que bloquea es la deuda vencida; la que está a vencer se reconoce.\n' +
+      '- Para pagar la cuota corriente: no podés mientras arrastres deuda vieja, porque los conceptos vencidos más antiguos se pagan primero.\n' +
+      'Circular con la patente vencida en dos o más cuotas se sanciona con una multa del 25% de la patente anual, hasta cuatro veces al año.',
   },
   {
     question: 'Si no pago la patente, ¿entro en el clearing?',
     short: 'No consta que la intendencia informe la deuda de patente al Clearing.',
     answer:
-      'No consta. El Texto Ordenado del SUCIVE 2026 no menciona el clearing ni ninguna central de riesgo crediticio, y no encontramos norma ni comunicación oficial que establezca que las intendencias reporten la deuda de patente al Clearing de Informes. Lo que las normas sí prevén es otra cosa: no poder pagar la cuota corriente mientras arrastres deuda vieja, el bloqueo de la transferencia, el bloqueo del reempadronamiento cuando hay deuda vencida, la multa por circular con la patente vencida y el retiro de placas con cinco o más ejercicios de deuda. Si alguien te asegura que la patente impaga te manda al clearing, pedile la fuente antes de tomar una decisión con eso.',
+      'No consta. No encontramos norma ni comunicación oficial que establezca que las intendencias reporten la deuda de patente al Clearing de Informes.\n' +
+      'El Texto Ordenado del SUCIVE 2026 no menciona el clearing ni ninguna central de riesgo crediticio.\n' +
+      'Lo que las normas sí prevén es otra cosa:\n' +
+      '- Cuota corriente: no poder pagarla mientras arrastres deuda vieja.\n' +
+      '- Transferencia: el bloqueo.\n' +
+      '- Reempadronamiento: el bloqueo cuando hay deuda vencida.\n' +
+      '- Circulación: la multa por circular con la patente vencida.\n' +
+      '- Placas: el retiro con cinco o más ejercicios de deuda.\n' +
+      'Si alguien te asegura que la patente impaga te manda al clearing, pedile la fuente antes de tomar una decisión con eso.',
   },
   {
     question: '¿Puedo hacer un convenio por la deuda de patente?',
     short: 'Sí: hasta 36 cuotas, con entrega inicial a 3 días hábiles y caducidad a las 3 cuotas.',
     answer:
-      'Sí. Hay dos convenios distintos, uno por multas de tránsito y otro por patente y conceptos conexos. El de patente se firma uno por cada departamento donde tengas deuda; el de multas se otorga uno por cada multa incluida en la boleta, no uno por boleta, así que si la boleta trae varias multas vas a tener varios convenios y varias entregas iniciales. El saldo se paga en hasta 36 cuotas mensuales consecutivas, con una entrega inicial que hay que pagar dentro de los tres días hábiles de firmar y que no puede ser menor al total dividido la cantidad de cuotas más una. Se puede firmar en cualquier departamento. Cuidado con la caducidad: con tres cuotas de atraso el convenio se cae y revive la deuda original, y no podés firmar uno nuevo si en los últimos 360 días caducaron tres del mismo tipo en ese departamento.',
+      'Sí. El saldo se paga en hasta 36 cuotas mensuales consecutivas, con una entrega inicial, y se puede firmar en cualquier departamento.\n' +
+      'Hay dos convenios distintos:\n' +
+      '- Por patente y conceptos conexos: se firma uno por cada departamento donde tengas deuda.\n' +
+      '- Por multas de tránsito: se otorga uno por cada multa incluida en la boleta, no uno por boleta. Si la boleta trae varias multas, vas a tener varios convenios y varias entregas iniciales.\n' +
+      'La entrega inicial hay que pagarla dentro de los tres días hábiles de firmar y no puede ser menor al total dividido la cantidad de cuotas más una.\n' +
+      'Cuidado con la caducidad: con tres cuotas de atraso el convenio se cae y revive la deuda original.\n' +
+      'No podés firmar uno nuevo si en los últimos 360 días caducaron tres del mismo tipo en ese departamento.',
   },
   {
     question: '¿La deuda de patente prescribe?',
     short: 'A los diez años, no a los cinco. Y hay que pedirla.',
     answer:
-      'A los diez años contados desde la terminación del año civil en que se produjo el hecho gravado, para todas las intendencias. No lo confundas con las multas de tránsito, que prescriben a los cinco: son dos relojes distintos sobre el mismo vehículo. La diferencia sigue en la interrupción, pero al revés de lo que se suele contar: en las multas está escrito qué la interrumpe, y en la patente el artículo 18 no regula la interrupción, así que no hay norma que diga que reconocer la deuda de patente no mueve el reloj. Lo que ese artículo sí exige, sin excepciones, es un acto administrativo que la autorice: no opera sola. En Montevideo es un trámite sin costo, con formulario, cédula y documentación que acredite la propiedad, que termina en una resolución de cancelación notificada por correo electrónico. En 2026 se pueden prescribir deudas de 2015 y anteriores.',
+      'Sí, a los diez años contados desde la terminación del año civil en que se produjo el hecho gravado, para todas las intendencias. Pero no opera sola: el artículo 18 exige, sin excepciones, un acto administrativo que la autorice.\n' +
+      'En 2026 se pueden prescribir deudas de 2015 y anteriores.\n' +
+      'No la confundas con la de las multas de tránsito: son dos relojes distintos sobre el mismo vehículo. La diferencia sigue en la interrupción, pero al revés de lo que se suele contar:\n' +
+      '- Multas de tránsito: prescriben a los cinco años, y está escrito qué interrumpe la prescripción.\n' +
+      '- Patente: el artículo 18 no regula la interrupción, así que no hay norma que diga que reconocer la deuda de patente no mueve el reloj.\n' +
+      'En Montevideo es un trámite sin costo, con formulario, cédula y documentación que acredite la propiedad. Termina en una resolución de cancelación notificada por correo electrónico.',
   },
   {
     question: '¿Me conviene reempadronar el auto en otro departamento para pagar menos?',
     short: 'No se elige: el empadronamiento sigue al domicilio permanente del titular.',
     answer:
-      'El departamento no se elige por conveniencia. El hecho generador del tributo se configura en el domicilio permanente del titular del vehículo, y la única alternativa que la ley 18.456 prevé es optar por radicarlo donde tengas actividades laborales o intereses económicos relacionados con la circulación habitual del vehículo. Se acredita con declaración jurada y certificado notarial, y cualquier intendencia puede denunciar o impugnar esa declaración ante la Justicia por falsedad ideológica o material, o cuando sea notorio un cambio del domicilio declarado. Si de verdad te mudaste de departamento, el reempadronamiento no es opcional: tenés treinta días hábiles desde el cambio. Y no vas a poder hacerlo si el vehículo tiene deuda vencida, aunque la deuda que todavía no venció no lo bloquea: esa se reconoce ante la intendencia de destino.',
+      'El departamento no se elige por conveniencia. El hecho generador del tributo se configura en el domicilio permanente del titular del vehículo.\n' +
+      'La única alternativa que la ley 18.456 prevé es optar por radicarlo donde tengas actividades laborales o intereses económicos relacionados con la circulación habitual del vehículo:\n' +
+      '- Cómo se acredita: con declaración jurada y certificado notarial.\n' +
+      '- Quién puede impugnar: cualquier intendencia puede denunciar o impugnar esa declaración ante la Justicia por falsedad ideológica o material, o cuando sea notorio un cambio del domicilio declarado.\n' +
+      'Si de verdad te mudaste de departamento, el reempadronamiento no es opcional:\n' +
+      '- Plazo: tenés treinta días hábiles desde el cambio.\n' +
+      '- Si el vehículo tiene deuda vencida: no vas a poder hacerlo.\n' +
+      '- Si la deuda todavía no venció: no lo bloquea, se reconoce ante la intendencia de destino.',
   },
   {
     question: '¿Cuánto cuesta reempadronar?',
     short: 'Chapas y libreta, con importe que fija cada intendencia. Consultá la tuya.',
     answer:
-      'Al reempadronar se pagan chapas nuevas y libreta. No publicamos el importe porque varía según la intendencia y el tipo de vehículo, y usar el número de un departamento en otro te hace presupuestar mal: consultalo en la intendencia donde vas a reempadronar. El trámite arranca con una solicitud en línea en el SUCIVE y recién cuando figura como aceptada se gestiona en el gobierno departamental de destino. Tené presente que el sistema controla automáticamente que no haya deuda vencida, así que la deuda hay que resolverla antes.',
+      'Al reempadronar se pagan chapas nuevas y libreta. No publicamos el importe porque varía según la intendencia y el tipo de vehículo: consultalo en la intendencia donde vas a reempadronar.\n' +
+      'Usar el número de un departamento en otro te hace presupuestar mal.\n' +
+      'El trámite va en este orden:\n' +
+      '- Antes de empezar: resolvé la deuda vencida, porque el sistema controla automáticamente que no haya.\n' +
+      '- Solicitud: el trámite arranca en línea en el SUCIVE.\n' +
+      '- Gestión en destino: recién cuando la solicitud figura como aceptada se gestiona en el gobierno departamental de destino.',
   },
   {
     question: '¿Cómo sé cuánto debo de patente?',
     short: 'Se consulta en SUCIVE con matrícula y padrón; es distinto de cuánto pagás por año.',
     answer:
-      'Cuánto DEBÉS —tu deuda acumulada, si la tenés— no es lo mismo que cuánto PAGÁS por el ejercicio, que es la alícuota sobre el aforo de más arriba. La consulta de deuda de SUCIVE agrupa patente, convenios, peajes e infracciones en un mismo lugar, y para entrar pide la matrícula del vehículo y el número de padrón; es gratis y no requiere usuario ni clave. No publicamos el paso a paso exacto del formulario porque no lo pudimos confirmar contra una fuente limpia, pero con esos dos datos a mano se resuelve.',
+      'Con la consulta de deuda de SUCIVE, que es gratis y no requiere usuario ni clave. Para entrar pide la matrícula del vehículo y el número de padrón.\n' +
+      'La consulta agrupa patente, convenios, peajes e infracciones en un mismo lugar.\n' +
+      'Cuánto DEBÉS y cuánto PAGÁS no es lo mismo:\n' +
+      '- Cuánto DEBÉS: tu deuda acumulada, si la tenés.\n' +
+      '- Cuánto PAGÁS por el ejercicio: la alícuota sobre el aforo de más arriba.\n' +
+      'No publicamos el paso a paso exacto del formulario porque no lo pudimos confirmar contra una fuente limpia, pero con esos dos datos a mano, matrícula y padrón, se resuelve.',
   },
   {
     question: '¿Cuándo vence cada cuota de la patente en 2026?',
@@ -865,24 +932,43 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     question: '¿Cómo se paga la patente?',
     short: 'SUCIVE en línea, Abitab, Redpagos o Correo Uruguayo; confirmá OCA antes de ir.',
     answer:
-      'Los canales confirmados son SUCIVE en línea, con tarjeta de crédito, débito o débito automático, y las redes de cobranza presencial de Abitab, Redpagos y Correo Uruguayo. No pudimos confirmar si las tarjetas OCA están habilitadas: encontramos fuentes que se contradicen entre sí y ninguna lista oficial completa que lo resuelva. Si pensás pagar con OCA, confirmalo antes en la tarjeta o en la red de cobranza en vez de darlo por hecho.',
+      'Los canales confirmados son SUCIVE en línea y las redes de cobranza presencial de Abitab, Redpagos y Correo Uruguayo.\n' +
+      '- En SUCIVE en línea: con tarjeta de crédito, débito o débito automático.\n' +
+      '- Con tarjetas OCA: no pudimos confirmar si están habilitadas. Encontramos fuentes que se contradicen entre sí y ninguna lista oficial completa que lo resuelva.\n' +
+      'Si pensás pagar con OCA, confirmalo antes en la tarjeta o en la red de cobranza en vez de darlo por hecho.',
   },
   {
     question: '¿Puedo pagar la patente con tarjeta OCA?',
     short: 'No lo pudimos confirmar: hay fuentes que se contradicen entre sí.',
     answer:
-      'No lo pudimos confirmar. Una fuente dice que OCA habilitó el pago de la patente en cuotas con tarjeta de crédito, y otra dice justo lo contrario, y no encontramos una página oficial de SUCIVE con la lista completa de medios de pago que zanje la contradicción. Lo que sí está confirmado son otros cuatro canales: SUCIVE en línea, Abitab, Redpagos y Correo Uruguayo. Antes de ir a pagar con OCA, confirmalo directamente en la tarjeta o en el canal.',
+      'No lo pudimos confirmar. Antes de ir a pagar con OCA, confirmalo directamente en la tarjeta o en el canal.\n' +
+      'Esto es lo que encontramos:\n' +
+      '- A favor: una fuente dice que OCA habilitó el pago de la patente en cuotas con tarjeta de crédito.\n' +
+      '- En contra: otra fuente dice justo lo contrario.\n' +
+      '- Sin lista oficial: no encontramos una página oficial de SUCIVE con la lista completa de medios de pago que zanje la contradicción.\n' +
+      'Lo que sí está confirmado son otros cuatro canales: SUCIVE en línea, Abitab, Redpagos y Correo Uruguayo.',
   },
   {
     question: '¿Cómo hago un convenio de pago de la patente?',
     short: 'Se suscribe con usuario de gub.uy; las reglas de cuotas y bloqueo están más abajo.',
     answer:
-      'El convenio se suscribe con usuario de gub.uy, Abitab o TuID. No publicamos acá el paso a paso exacto del formulario porque no lo verificamos contra una fuente limpia, pero las reglas que sí están confirmadas —son dos convenios distintos, hasta 36 cuotas mensuales, entrega inicial a pagar dentro de los tres días hábiles de firmar, y qué te bloquea firmar uno nuevo— están completas en "El convenio de pago del SUCIVE", más abajo en esta misma página.',
+      'El convenio se suscribe con usuario de gub.uy, Abitab o TuID.\n' +
+      'No publicamos acá el paso a paso exacto del formulario porque no lo verificamos contra una fuente limpia.\n' +
+      'Las reglas que sí están confirmadas son estas:\n' +
+      '- Tipos: son dos convenios distintos.\n' +
+      '- Cuotas: hasta 36 mensuales.\n' +
+      '- Entrega inicial: se paga dentro de los tres días hábiles de firmar.\n' +
+      '- Bloqueos: hay situaciones que te bloquean firmar uno nuevo.\n' +
+      'Están completas en "El convenio de pago del SUCIVE", más abajo en esta misma página.',
   },
   {
     question: '¿Cuánto debe mi moto?',
     short: 'Depende de la cilindrada: 5% o 4,5% desde 500 cc; por debajo, lo fija la intendencia.',
     answer:
-      'Si tu moto es de 500 cc o más, paga alícuota sobre el valor de mercado: 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025. Si es de hasta 499 cc, no hay porcentaje nacional: el monto de la 0 km lo fija la intendencia del primer empadronamiento, y de ahí en más arrastra ese importe de un año a otro. En los dos casos, el número exacto de tu moto —y si tenés algo pendiente— sale de la consulta oficial por matrícula y padrón, no de una cuenta que puedas hacer vos.',
+      'Depende de la cilindrada. El número exacto de tu moto, y si tenés algo pendiente, sale de la consulta oficial por matrícula y padrón, no de una cuenta que puedas hacer vos.\n' +
+      'Si tu moto es de 500 cc o más, paga alícuota sobre el valor de mercado:\n' +
+      '- Si es 0 km: 5% menos IVA.\n' +
+      '- Si es usada empadronada en 2024 o 2025: 4,5%.\n' +
+      'Si es de hasta 499 cc, no hay porcentaje nacional: el monto de la 0 km lo fija la intendencia del primer empadronamiento, y de ahí en más arrastra ese importe de un año a otro.',
   },
 ])

@@ -233,15 +233,16 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-package-variant-remove',
     lever: 'Art. 33: elegís vos el remedio',
     answer:
-      'Te amparan dos vías paralelas. De fondo, ante el incumplimiento del vendedor podés exigir el ' +
-      'cumplimiento forzado (que te entreguen), aceptar un producto sustituto, o resolver el contrato y ' +
-      'reclamar la devolución de todo lo pagado monetariamente actualizado, más daños y perjuicios ' +
-      '(art. 33) — y la elección es TUYA, no del comercio. Además, si estás dentro de los 5 días hábiles ' +
-      'de la compra a distancia, podés arrepentirte sin causa (art. 16). Si pagaste con tarjeta, en ' +
-      'paralelo podés pedir el contracargo a tu emisor (no es un derecho de la ley, sino una regla de las ' +
-      'redes Visa/Mastercard y de tu contrato de tarjeta). Si pagaste por transferencia o por Abitab/' +
-      'RedPagos no hay contracargo: reclamá al vendedor y ante Defensa del Consumidor; la denuncia penal ' +
-      'corresponde solamente si hay indicios de una estafa, no por cualquier atraso.',
+      'Te amparan dos vías paralelas: el reclamo de fondo por incumplimiento del vendedor (art. 33) y, si pagaste con tarjeta, el contracargo.\n' +
+      'De fondo, ante el incumplimiento del vendedor la elección es TUYA, no del comercio. Podés:\n' +
+      '- Exigir el cumplimiento forzado: que te entreguen.\n' +
+      '- Aceptar un producto sustituto.\n' +
+      '- Resolver el contrato: reclamar la devolución de todo lo pagado monetariamente actualizado, más daños y perjuicios.\n' +
+      'Además, si estás dentro de los 5 días hábiles de la compra a distancia, podés arrepentirte sin causa (art. 16).\n' +
+      'Lo que podés hacer en paralelo depende de cómo pagaste:\n' +
+      '- Con tarjeta: podés pedir el contracargo a tu emisor (no es un derecho de la ley, sino una regla de las redes Visa/Mastercard y de tu contrato de tarjeta).\n' +
+      '- Por transferencia o por Abitab/RedPagos: no hay contracargo; reclamá al vendedor y ante Defensa del Consumidor.\n' +
+      'La denuncia penal corresponde solamente si hay indicios de una estafa, no por cualquier atraso.',
     articles: [
       'Ley 17.250 art. 33 — incumplimiento: cumplimiento forzado, sustitución o resolución con devolución actualizada, a tu elección',
       'Ley 17.250 art. 16 — arrepentimiento en la venta a distancia (5 días hábiles)',
@@ -367,11 +368,12 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-truck-alert-outline',
     lever: 'El plazo prometido obliga (art. 14)',
     answer:
-      'El plazo de entrega prometido integra el contrato y es exigible. Si el vendedor incumple o te da ' +
-      'información falsa sobre el estado del envío, viola el deber de buena fe y de informar, lo que te habilita ' +
-      'a optar por la reparación, la resolución o el cumplimiento del contrato, en todos los casos más daños y ' +
-      'perjuicios. Podés exigir que entregue ya, o resolver y recuperar tu plata actualizada. Que te "pasen para ' +
-      'cadetería" un día tras otro no suspende ni corre ningún plazo a favor del comercio: la excusa no es cumplimiento.',
+      'El plazo de entrega prometido integra el contrato y es exigible. Podés exigir que entregue ya, o resolver y recuperar tu plata actualizada.\n' +
+      'Si el vendedor incumple o te da información falsa sobre el estado del envío, viola el deber de buena fe y de informar. Eso te habilita a optar por una de estas opciones, en todos los casos más daños y perjuicios:\n' +
+      '- La reparación.\n' +
+      '- La resolución del contrato.\n' +
+      '- El cumplimiento del contrato.\n' +
+      'Que te "pasen para cadetería" un día tras otro no suspende ni corre ningún plazo a favor del comercio: la excusa no es cumplimiento.',
     articles: [
       'Ley 17.250 art. 14 — las precisiones de la oferta (incluido el plazo de entrega) obligan e integran el contrato',
       'Ley 17.250 art. 32 — deber de buena fe e información también durante la ejecución del contrato',
@@ -415,10 +417,10 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-package-variant-closed-remove',
     lever: 'Garantía legal por vicios',
     answer:
-      'Tenés la protección legal por vicios: a tu elección podés exigir el arreglo o el cambio por equivalente, o ' +
-      'resolver el contrato con devolución de lo pagado actualizada, más daños. Si el producto no coincide con lo ' +
-      'publicado, además la oferta te obliga a tu favor. Ninguna cláusula que exonere al vendedor por vicios es ' +
-      'válida: es abusiva. Esta garantía legal es un mínimo y es adicional a cualquier garantía comercial que te den.',
+      'Tenés la protección legal por vicios: a tu elección podés exigir el arreglo o el cambio por equivalente, o resolver el contrato con devolución de lo pagado actualizada, más daños.\n' +
+      '- Si no coincide con lo publicado: además la oferta te obliga a tu favor.\n' +
+      '- Cláusulas que exoneren al vendedor: ninguna que lo exonere por vicios es válida: es abusiva.\n' +
+      '- Garantía comercial: esta garantía legal es un mínimo y es adicional a cualquier garantía comercial que te den.',
     articles: [
       'Ley 17.250 art. 32 — buena fe y deber de informar durante la ejecución del contrato',
       'Ley 17.250 art. 33 — reparación, sustitución o resolución con devolución actualizada, a tu elección',
@@ -470,13 +472,11 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-tag-remove-outline',
     lever: 'MEF: depende de si el error era evidente',
     answer:
-      'El MEF distingue dos situaciones. Si el precio podía parecer una oferta real, la aceptación ' +
-      'vuelve obligatorio el cumplimiento y el error es, en principio, negligencia del vendedor. Si ' +
-      'el error era fácilmente advertible —por ejemplo, un cero faltante o una confusión entre dólares ' +
-      'y pesos— puede operar la buena fe contra el reclamo. La confirmación posterior a la validación y ' +
-      'la factura son pruebas importantes de la relación de consumo, pero no convierten por sí solas un ' +
-      'error obvio en un descuento exigible. Si la diferencia no era evidente, podés pedir entrega, una ' +
-      'solución equivalente o mediación bajo el art. 33; el resultado depende de la prueba concreta.',
+      'Depende de si el error era evidente: el MEF distingue dos situaciones, y el resultado depende de la prueba concreta.\n' +
+      '- Si el precio podía parecer una oferta real: la aceptación vuelve obligatorio el cumplimiento y el error es, en principio, negligencia del vendedor.\n' +
+      '- Si el error era fácilmente advertible: puede operar la buena fe contra el reclamo. Por ejemplo, un cero faltante o una confusión entre dólares y pesos.\n' +
+      'La confirmación posterior a la validación y la factura son pruebas importantes de la relación de consumo, pero no convierten por sí solas un error obvio en un descuento exigible.\n' +
+      'Si la diferencia no era evidente, podés pedir entrega, una solución equivalente o mediación bajo el art. 33.',
     articles: [
       'Ley 17.250 art. 12 — la oferta precisa vincula a quien la emite',
       'Ley 17.250 art. 14 — la información publicada integra el contrato',
@@ -530,11 +530,10 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-bullhorn-variant-outline',
     lever: 'Prohibida — y la prueba es del anunciante',
     answer:
-      'Está prohibida la publicidad total o parcialmente falsa, o que por omitir datos esenciales induzca a error ' +
-      'sobre naturaleza, cantidad, origen o precio. Como la publicidad integra el contrato, podés exigir que se ' +
-      'cumpla lo prometido o resolver, más daños. La carga de probar la veracidad de los datos publicitarios es del ' +
-      'ANUNCIANTE (art. 26), no tuya. El organismo puede ordenar suspender la publicidad y disponer contrapublicidad ' +
-      'a cargo del infractor (art. 51).',
+      'Como la publicidad integra el contrato, podés exigir que se cumpla lo prometido o resolver, más daños.\n' +
+      '- Qué está prohibido: la publicidad total o parcialmente falsa, o que por omitir datos esenciales induzca a error sobre naturaleza, cantidad, origen o precio.\n' +
+      '- Quién tiene que probar: la carga de probar la veracidad de los datos publicitarios es del ANUNCIANTE (art. 26), no tuya.\n' +
+      '- Qué puede ordenar el organismo: suspender la publicidad y disponer contrapublicidad a cargo del infractor (art. 51).',
     articles: [
       'Ley 17.250 art. 24 — definición y prohibición de la publicidad engañosa; toda publicidad debe poder identificarse',
       'Ley 17.250 art. 26 — la carga de probar la veracidad de los datos publicitarios es del anunciante',
@@ -578,22 +577,17 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-percent-outline',
     lever: 'Art. 26: el precio tachado lo prueba el comercio',
     answer:
-      'Primero lo que NO hay, porque es lo que te van a decir mal: en Uruguay no existe norma de precio ' +
-      'de referencia. Ni la Ley 17.250 ni el Decreto 244/000 dicen cuántos días tuvo que estar vigente el ' +
-      'precio anterior; el decreto sólo obliga a exhibir el precio de contado con impuestos. La regla de ' +
-      '"los 30 días" que aparece en cualquier búsqueda es europea, no rige acá. Y lo único que esa ausencia ' +
-      'te habilita a decir es esto, ni una palabra más: ni la Ley 17.250 ni el Decreto 244/000 le ponen ' +
-      'tope ni condición a subir un precio. Lo que la ley ataca es el AVISO, no el número. El art. 24 ' +
-      'prohíbe la publicidad total o parcialmente falsa, o que aun por omisión de datos esenciales ' +
-      'induzca a error sobre el PRECIO, y ' +
-      'un "antes $X" al que nunca se vendió es exactamente eso. Y este es el artículo que se pide en los ' +
-      'hilos: el art. 26 pone la carga de probar la veracidad y exactitud material de los datos de hecho ' +
-      'publicitarios sobre el ANUNCIANTE. No sos vos el que tiene que demostrar que el precio estaba ' +
-      'inflado; es el comercio el que tiene que poder acreditar que ese precio anterior existió. Sé ' +
-      'realista con el resultado: lo exigible es el precio final que anunciaron, que integra el contrato ' +
-      '(art. 14), no el precio viejo ni una indemnización automática. Contra el aviso, el organismo puede ' +
-      'pedir judicialmente que lo suspendan y disponer contrapublicidad a la misma frecuencia y a costa ' +
-      'del infractor (art. 51).',
+      'Lo que la ley ataca es el AVISO, no el número: lo exigible es el precio final que anunciaron, que integra el contrato (art. 14), no el precio viejo ni una indemnización automática.\n' +
+      'Primero lo que NO hay, porque es lo que te van a decir mal:\n' +
+      '- Precio de referencia: en Uruguay no existe norma. Ni la Ley 17.250 ni el Decreto 244/000 dicen cuántos días tuvo que estar vigente el precio anterior.\n' +
+      '- Lo que sí obliga el decreto: sólo a exhibir el precio de contado con impuestos.\n' +
+      '- La regla de "los 30 días": aparece en cualquier búsqueda, pero es europea, no rige acá.\n' +
+      '- Subir un precio: lo único que esa ausencia te habilita a decir, ni una palabra más, es que ni la Ley 17.250 ni el Decreto 244/000 le ponen tope ni condición.\n' +
+      'Contra el aviso, en cambio, hay tres artículos:\n' +
+      '- Publicidad engañosa: el art. 24 prohíbe la total o parcialmente falsa, o que aun por omisión de datos esenciales induzca a error sobre el PRECIO. Un "antes $X" al que nunca se vendió es exactamente eso.\n' +
+      '- Quién prueba: el art. 26, el que se pide en los hilos, pone sobre el ANUNCIANTE la carga de probar la veracidad y exactitud material de los datos de hecho publicitarios.\n' +
+      '- Qué puede hacer el organismo: pedir judicialmente que suspendan el aviso y disponer contrapublicidad a la misma frecuencia y a costa del infractor (art. 51).\n' +
+      'No sos vos el que tiene que demostrar que el precio estaba inflado; es el comercio el que tiene que poder acreditar que ese precio anterior existió.',
     articles: [
       'Ley 17.250 art. 24 — es engañosa la publicidad falsa, o que aun por omisión de datos esenciales induzca a error sobre el precio',
       'Ley 17.250 art. 26 — probar la veracidad y exactitud material de los datos publicitarios es carga del ANUNCIANTE',
@@ -648,11 +642,12 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-package-variant-remove',
     lever: 'Arts. 14 y 33: la entrega debe coincidir',
     answer:
-      'Recibir algo distinto, incompleto o dañado no es cumplimiento. Si el envío era parte de la compra o fue ' +
-      'organizado por el vendedor, reclamale al comercio: no puede derivarte sin más al correo o a la cadetería. ' +
-      'Podés exigir que complete o sustituya el pedido sin costo, aceptar una reparación equivalente o resolver el ' +
-      'contrato con devolución actualizada, más los daños que correspondan. Si contrataste al transportista por ' +
-      'separado, puede existir además un reclamo propio contra ese transportista.',
+      'Recibir algo distinto, incompleto o dañado no es cumplimiento. Si el envío era parte de la compra o fue organizado por el vendedor, reclamale al comercio: no puede derivarte sin más al correo o a la cadetería.\n' +
+      'Podés elegir entre estas opciones, más los daños que correspondan:\n' +
+      '- Exigir que complete o sustituya el pedido sin costo.\n' +
+      '- Aceptar una reparación equivalente.\n' +
+      '- Resolver el contrato con devolución actualizada.\n' +
+      'Si contrataste al transportista por separado, puede existir además un reclamo propio contra ese transportista.',
     articles: [
       'Ley 17.250 art. 14 — la descripción y las condiciones publicadas integran el contrato',
       'Ley 17.250 art. 33 — ante el incumplimiento elegís cumplimiento, sustitución o resolución',
@@ -697,10 +692,10 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-wrench-clock-outline',
     lever: 'Art. 23: garantía escrita y trazable',
     answer:
-      'Si ofrecieron garantía, deben entregarla por escrito y cumplir su cobertura. Cada reparación en garantía ' +
-      'debe dejar constancia de qué se hizo, qué piezas se cambiaron y las fechas de ingreso y devolución. Todo el ' +
-      'tiempo que quedaste sin el producto prolonga el plazo de garantía. Si la reparación prometida no se cumple, ' +
-      'podés usar las opciones del art. 33; y aun sin garantía comercial conservás el reclamo por vicios del art. 37.',
+      'Si la reparación prometida no se cumple, podés usar las opciones del art. 33; y aun sin garantía comercial conservás el reclamo por vicios del art. 37.\n' +
+      '- Si ofrecieron garantía: deben entregarla por escrito y cumplir su cobertura.\n' +
+      '- Constancia de cada reparación en garantía: debe decir qué se hizo, qué piezas se cambiaron y las fechas de ingreso y devolución.\n' +
+      '- Tiempo sin el producto: todo el que pasaste sin él prolonga el plazo de garantía.',
     articles: [
       'Ley 17.250 art. 23 — contenido de la garantía, constancia de reparación y extensión del plazo',
       'Ley 17.250 art. 33 — opciones frente al incumplimiento de la garantía ofrecida',
@@ -751,24 +746,21 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-store-alert-outline',
     lever: 'Art. 23: obliga quien figura como otorgante',
     answer:
-      'La respuesta honesta es acotada, y conviene saberlo antes de gastar semanas. Si hay garantía ESCRITA, ' +
-      'leé quién figura como otorgante: cuando el certificado lo entrega el comerciante y en él se identifica ' +
-      'al fabricante o importador que ofrece la garantía, son estos últimos quienes resultan obligados por el ' +
-      'contrato accesorio de garantía (art. 23). Ahí la persiana bajó pero el obligado sigue existiendo, y le ' +
-      'reclamás directo a él. Si el certificado no identifica a nadie más, o nunca hubo garantía escrita, tu ' +
-      'deudor es quien te vendió: mirá la razón social y el RUT de la factura, no el cartel del local ni la ' +
-      'marca del producto. Si compraste por un intermediario o un marketplace, ese emisor de la factura es tu ' +
-      'deudor SEGURO, pero no es el único posible: no hay norma que diga "proveedor es quien facturó". El ' +
-      'art. 3 define al proveedor por la ACTIVIDAD —quien de manera profesional produce, importa, distribuye ' +
-      'o comercializa en una relación de consumo—, así que una plataforma que comercializa profesionalmente ' +
-      'entra en la definición; si además responde por tu caso se discute caso a caso, según cuánto haya ' +
-      'intervenido en la oferta, el cobro y la entrega. O sea: reclamale al que facturó, y no descartes a la ' +
-      'plataforma. Y si ese vendedor entró en concurso, tu reclamo pasa a ser un crédito: hay que presentarse a ' +
-      'verificarlo, no alcanza con reclamar. Lo que NO existe, aunque suene lógico: ninguna norma uruguaya ' +
-      'hace responder al importador por la garantía legal de una venta que él no hizo. El único artículo que ' +
-      'sube por la cadena es el 34, y es sólo para los DAÑOS que causa el vicio; encima funciona al revés de ' +
-      'lo que se cree, porque ahí el comerciante o distribuidor responde recién cuando no se puede identificar ' +
-      'al importador y al fabricante. Para el cambio, la reparación o la devolución, no hay atajo.',
+      'Si hay garantía ESCRITA, al fabricante o importador que el certificado identifica como quien la ofrece. Si el certificado no identifica a nadie más, o nunca hubo garantía escrita, tu deudor es quien te vendió.\n' +
+      'La respuesta honesta es acotada, y conviene saberlo antes de gastar semanas. A quién le reclamás depende del caso:\n' +
+      '- Con garantía ESCRITA: leé quién figura como otorgante. Si el certificado lo entrega el comerciante e identifica al fabricante o importador que ofrece la garantía, estos últimos resultan obligados por el contrato accesorio de garantía (art. 23).\n' +
+      '- Si el obligado es el fabricante o importador: la persiana bajó pero el obligado sigue existiendo, y le reclamás directo a él.\n' +
+      '- Si tu deudor es quien te vendió: mirá la razón social y el RUT de la factura, no el cartel del local ni la marca del producto.\n' +
+      '- Si ese vendedor entró en concurso: tu reclamo pasa a ser un crédito; hay que presentarse a verificarlo, no alcanza con reclamar.\n' +
+      'Si compraste por un intermediario o un marketplace, reclamale al que facturó, y no descartes a la plataforma:\n' +
+      '- El emisor de la factura: es tu deudor SEGURO, pero no es el único posible: no hay norma que diga "proveedor es quien facturó".\n' +
+      '- Qué dice el art. 3: define al proveedor por la ACTIVIDAD: quien de manera profesional produce, importa, distribuye o comercializa en una relación de consumo.\n' +
+      '- La plataforma: si comercializa profesionalmente, entra en la definición; si además responde por tu caso se discute caso a caso, según cuánto haya intervenido en la oferta, el cobro y la entrega.\n' +
+      'Hay algo que NO existe, aunque suene lógico, y conviene tener claro el límite:\n' +
+      '- Garantía legal: ninguna norma uruguaya hace responder al importador por la garantía legal de una venta que él no hizo.\n' +
+      '- Art. 34: es el único artículo que sube por la cadena, y es sólo para los DAÑOS que causa el vicio.\n' +
+      '- Cómo funciona el art. 34: al revés de lo que se cree, porque ahí el comerciante o distribuidor responde recién cuando no se puede identificar al importador y al fabricante.\n' +
+      '- Cambio, reparación o devolución: no hay atajo.',
     articles: [
       'Ley 17.250 art. 23 — si el certificado lo entrega el comerciante e identifica al fabricante o importador que ofrece la garantía, son estos últimos quienes resultan obligados por el contrato accesorio de garantía',
       'Ley 17.250 art. 3 — definición amplia y por actividad: proveedor es quien de manera profesional produce, importa, distribuye o comercializa en una relación de consumo (no dice "quien emitió la factura")',
@@ -872,10 +864,9 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-alert-octagon-outline',
     lever: 'Arts. 6 a 11: salud y seguridad',
     answer:
-      'Dejá de usarlo y no intentes repararlo por tu cuenta. La ley protege la salud y la seguridad, exige advertir ' +
-      'los riesgos y obliga al proveedor a comunicar a autoridades y consumidores una peligrosidad conocida después ' +
-      'de la venta. Además del reclamo para retirar, cambiar o devolver el producto, una situación de riesgo amerita ' +
-      'denuncia ante Defensa del Consumidor. Si hubo lesiones o daños materiales, conservá todo y buscá asesoramiento profesional.',
+      'Dejá de usarlo y no intentes repararlo por tu cuenta. Además del reclamo para retirar, cambiar o devolver el producto, una situación de riesgo amerita denuncia ante Defensa del Consumidor.\n' +
+      'Si hubo lesiones o daños materiales, conservá todo y buscá asesoramiento profesional.\n' +
+      'La ley protege la salud y la seguridad, exige advertir los riesgos y obliga al proveedor a comunicar a autoridades y consumidores una peligrosidad conocida después de la venta.',
     articles: [
       'Ley 17.250 art. 6 lit. A y arts. 7 a 11 — protección, información y comunicación de riesgos',
       'Ley 17.250 art. 34 — responsabilidad cuando el vicio o riesgo causa un daño',
@@ -967,10 +958,10 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-autorenew-off',
     lever: 'Art. 31 lit. I: baja dentro de 60 días',
     answer:
-      'Es abusiva la cláusula que te obliga a avisar antes de una fecha límite para evitar la renovación automática. ' +
-      'Dentro de los 60 días corridos desde la renovación podés rescindir o resolver el contrato, incluso si es una ' +
-      'cuota social o afiliación, y el proveedor tiene como máximo 15 días corridos para procesar la baja. Guardá ' +
-      'constancia: los cobros posteriores a la baja efectiva o por un servicio no prestado también se reclaman.',
+      'Dentro de los 60 días corridos desde la renovación podés rescindir o resolver el contrato, incluso si es una cuota social o afiliación.\n' +
+      '- Plazo para la baja: el proveedor tiene como máximo 15 días corridos para procesarla.\n' +
+      '- Cláusula abusiva: lo es la que te obliga a avisar antes de una fecha límite para evitar la renovación automática.\n' +
+      '- Cobros que también se reclaman: los posteriores a la baja efectiva o por un servicio no prestado. Guardá constancia.',
     articles: [
       'Ley 17.250 art. 31 lit. I — rescisión dentro de 60 días de la renovación y baja en máximo 15 días',
       'Ley 17.250 art. 31 lits. B y H — no vale la renuncia de derechos ni tomar el silencio como aceptación',
@@ -1015,11 +1006,10 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-laptop-off',
     lever: 'Arts. 20 y 33: descripción y plazo obligan',
     answer:
-      'La oferta de servicios debe informar quién presta, qué incluye, materiales o tecnología, plazo, precio y ' +
-      'garantía cuando exista. Si no lo prestan, queda incompleto o no coincide con lo contratado, podés exigir ' +
-      'cumplimiento, aceptar una prestación equivalente o resolver con devolución actualizada. En un retracto, ' +
-      'solo pagás la parte efectivamente ejecutada; el contenido digital ya iniciado tiene una excepción específica ' +
-      'si consentiste expresamente comenzar y reconociste perder el desistimiento.',
+      'Si no lo prestan, queda incompleto o no coincide con lo contratado, podés exigir cumplimiento, aceptar una prestación equivalente o resolver con devolución actualizada.\n' +
+      '- Qué debe informar la oferta de servicios: quién presta, qué incluye, materiales o tecnología, plazo, precio y garantía cuando exista.\n' +
+      '- En un retracto: solo pagás la parte efectivamente ejecutada.\n' +
+      '- Contenido digital ya iniciado: tiene una excepción específica si consentiste expresamente comenzar y reconociste perder el desistimiento.',
     articles: [
       'Ley 17.250 art. 20 — información obligatoria en la oferta de servicios',
       'Ley 17.250 art. 33 — opciones ante servicio no prestado o no conforme',
@@ -1318,7 +1308,15 @@ export const CONSUMER_FAQS: readonly Faq[] = Object.freeze([
   },
   {
     q: '¿El retracto de 5 días aplica a cualquier compra online?',
-    a: 'No. El art. 16-BIS excluye, entre otros, productos personalizados, perecederos, ciertos productos de salud o higiene desprecintados, software o grabaciones precintadas que abriste, subastas públicas, alojamiento/comida/esparcimiento con fecha específica y contenido digital iniciado con consentimiento expreso y aviso de pérdida del desistimiento. Aunque no haya retracto, conservás tus derechos si existe defecto o incumplimiento.',
+    a:
+      'No. El art. 16-BIS excluye varios casos, pero aunque no haya retracto, conservás tus derechos si existe defecto o incumplimiento.\n' +
+      'Quedan excluidos, entre otros:\n' +
+      '- Productos personalizados o perecederos.\n' +
+      '- Salud o higiene: ciertos productos desprecintados.\n' +
+      '- Software o grabaciones: los precintados que abriste.\n' +
+      '- Subastas públicas.\n' +
+      '- Con fecha específica: alojamiento/comida/esparcimiento.\n' +
+      '- Contenido digital: el iniciado con consentimiento expreso y aviso de pérdida del desistimiento.',
   },
   {
     q: 'Me llegó otro producto, faltan piezas o vino roto. ¿Le reclamo al vendedor o al correo?',

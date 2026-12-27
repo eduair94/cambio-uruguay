@@ -704,7 +704,13 @@ export const HEALTH_FAQ: readonly HealthFaq[] = Object.freeze([
     short:
       'Hacia una mutualista, en el mes de tu dígito. Hacia ASSE o un seguro integral, cuando quieras.',
     answer:
-      'La movilidad regulada asigna un mes a cada dígito: marzo para el 3, abril para el 4, y así hasta diciembre para el 2; al 0 le toca octubre y al 1 noviembre. En enero y febrero no hay movilidad. Además tenés que llevar al menos 23 meses en tu prestador actual al último día del mes anterior al tuyo. Pero ese calendario gobierna el cambio hacia una mutualista: el cambio hacia ASSE o hacia un seguro integral puede realizarse en cualquier momento, así lo publica BPS entre las condiciones del cambio y así lo establecen el Decreto 344/020 art. 17 y el Decreto 114/023 art. 5 para el traslado a ASSE. Antes de esperar once meses, fijate hacia dónde vas.',
+      'Hacia una mutualista, en el mes que la movilidad regulada le asigna a tu dígito. Hacia ASSE o hacia un seguro integral, en cualquier momento.\n' +
+      'Para el cambio hacia una mutualista:\n' +
+      '- Mes de cada dígito: marzo para el 3, abril para el 4, y así hasta diciembre para el 2; al 0 le toca octubre y al 1 noviembre.\n' +
+      '- Enero y febrero: no hay movilidad.\n' +
+      '- Tiempo en tu prestador actual: además tenés que llevar al menos 23 meses al último día del mes anterior al tuyo.\n' +
+      'Que hacia ASSE o un seguro integral no rige ese calendario lo publica BPS entre las condiciones del cambio. Para el traslado a ASSE, además, lo establecen el Decreto 344/020 art. 17 y el Decreto 114/023 art. 5.\n' +
+      'Antes de esperar once meses, fijate hacia dónde vas.',
   },
   {
     question: '¿Por qué me piden 23 meses y no 24?',
@@ -717,7 +723,19 @@ export const HEALTH_FAQ: readonly HealthFaq[] = Object.freeze([
     short:
       'Sí. Hacia ASSE o un seguro integral, siempre; hacia un privado, sólo por causal tasada.',
     answer:
-      'Sí, y la salida más ancha es la que menos se publica: el cambio hacia ASSE o hacia un seguro integral se puede tramitar en cualquier momento, sin esperar el mes de tu dígito. Lo dice BPS entre las condiciones del cambio, y para ASSE lo dicen dos decretos vigentes: el 344/020 art. 17 («todos los usuarios del Seguro Nacional de Salud, sin excepción, podrán en cualquier momento cambiar de prestador integral de salud a la Administración de los Servicios de Salud del Estado») y el 114/023 art. 5, que lo ratifica. Si a donde te querés pasar es un prestador privado, ahí sí manda el calendario, con estas salidas: si te afiliaron de oficio tenés 180 días para elegir otro prestador; si trasladaste tu domicilio de un departamento a otro o se te generaron dificultades de acceso geográfico, podés pedirlo dentro de los 12 meses; si hay problemas asistenciales que rompen la confianza, o si no te cumplen los tiempos de espera del Decreto 359/007, se puede pedir en cualquier momento. Esas tres últimas quedan sujetas a resolución de la Junta Nacional de Salud, no son automáticas. Y en todos los casos, una vez que te cambiaste el Decreto 344/020 art. 13 te pide dos años calendario de permanencia en el prestador nuevo: entrar a ASSE es libre, volver a una mutualista vuelve a estar atado al calendario.',
+      'Sí: el cambio hacia ASSE o hacia un seguro integral se puede tramitar en cualquier momento, sin esperar el mes de tu dígito. Hacia un prestador privado sí manda el calendario, con algunas salidas.\n' +
+      'El cambio hacia ASSE o un seguro integral es la salida más ancha y la que menos se publica. Lo respaldan BPS y, para ASSE, dos decretos vigentes:\n' +
+      '- BPS: lo dice entre las condiciones del cambio.\n' +
+      '- Decreto 344/020 art. 17: «todos los usuarios del Seguro Nacional de Salud, sin excepción, podrán en cualquier momento cambiar de prestador integral de salud a la Administración de los Servicios de Salud del Estado».\n' +
+      '- Decreto 114/023 art. 5: ratifica el anterior.\n' +
+      'Si a donde te querés pasar es un prestador privado, las salidas al calendario son estas:\n' +
+      '- Afiliación de oficio: si te afiliaron así, tenés 180 días para elegir otro prestador.\n' +
+      '- Domicilio o acceso geográfico: si te mudaste de un departamento a otro o se te generaron dificultades de acceso geográfico, podés pedirlo dentro de los 12 meses.\n' +
+      '- Problemas asistenciales: si rompen la confianza, se puede pedir en cualquier momento.\n' +
+      '- Tiempos de espera: si no te cumplen los del Decreto 359/007, se puede pedir en cualquier momento.\n' +
+      'Las tres últimas quedan sujetas a resolución de la Junta Nacional de Salud, no son automáticas.\n' +
+      'En todos los casos, una vez que te cambiaste, el Decreto 344/020 art. 13 te pide dos años calendario de permanencia en el prestador nuevo.\n' +
+      'Entrar a ASSE es libre, pero volver a una mutualista vuelve a estar atado al calendario.',
   },
   {
     question: '¿Desde cuándo me atiende la mutualista nueva?',
@@ -740,32 +758,86 @@ export const HEALTH_FAQ: readonly HealthFaq[] = Object.freeze([
   {
     question: '¿Cómo se calcula el tope por encima del cual hay devolución?',
     short: 'CPE mensual × personas que cubrís × 12 meses, más un 25 %.',
-    answer: `El Costo Promedio Equivalente (CPE) es lo que el sistema considera que cuesta en promedio la cobertura de una persona. El tope anual de aporte personal se arma multiplicando ese CPE por la cantidad de personas que cubrís con tu aporte y por los doce meses, y agregándole un 25 %. Con el CPE vigente (${formatUYU(CPE_MENSUAL, 0)}, ${CPE_CURRENT.norm}), para una persona sola el tope anual da ${formatUYU(topeAnualAporte(1), 0)}. Todo lo que aportaste por encima de eso es lo que se devuelve.`,
+    answer:
+      'El tope anual de aporte personal se arma multiplicando el Costo Promedio Equivalente (CPE) por la cantidad de personas que cubrís con tu aporte y por los doce meses, y agregándole un 25 %.\n' +
+      '- Qué es el CPE: lo que el sistema considera que cuesta en promedio la cobertura de una persona.\n' +
+      `- Para una persona sola: con el CPE vigente (${formatUYU(CPE_MENSUAL, 0)}, ${CPE_CURRENT.norm}), el tope anual da ${formatUYU(topeAnualAporte(1), 0)}.\n` +
+      '- Qué se devuelve: todo lo que aportaste por encima del tope.',
   },
   {
     question: '¿Es cierto que desde 2026 devuelven a menos gente?',
     short: 'Sí: subió el CPE, sube el tope, y por lo tanto menos aportantes lo superan.',
     answer:
-      'A fines de 2025 se cambió por decreto la forma de calcular el CPE, que pasó de $ 4.828 a $ 6.693 desde el 1° de enero de 2026; el ajuste de cuotas de julio lo llevó a $ 6.858. Como el tope se calcula sobre el CPE, el tope sube y hay que haber aportado bastante más para que sobre algo. Dos aclaraciones importantes de plazos: la devolución por los aportes de 2025, que se cobra en 2026, se mantiene con el régimen anterior; el cambio recién impacta en la devolución de 2027, por los aportes de 2026. La estimación oficial es que se pasaría de unas 155.000 personas alcanzadas a unas 81.000.',
+      'Sí, según la estimación oficial, pero recién en la devolución de 2027, por los aportes de 2026: se pasaría de unas 155.000 personas alcanzadas a unas 81.000.\n' +
+      '- Qué cambió: a fines de 2025 se cambió por decreto la forma de calcular el CPE, que pasó de $ 4.828 a $ 6.693 desde el 1° de enero de 2026.\n' +
+      '- Ajuste de cuotas de julio: llevó el CPE a $ 6.858.\n' +
+      '- Efecto en el tope: como se calcula sobre el CPE, el tope sube y hay que haber aportado bastante más para que sobre algo.\n' +
+      '- Aportes de 2025: la devolución, que se cobra en 2026, se mantiene con el régimen anterior.',
   },
   {
     question: '¿Qué pasa con mi mutualista si renuncio, me despiden o se me termina el paro?',
     short: 'Mientras cobrás el paro seguís cubierto. Cuando eso se corta, el amparo se cae.',
     answer:
-      'Durante el subsidio por desempleo mantenés la cobertura del Sistema Nacional Integrado de Salud y los aportes al FONASA salen del propio subsidio. El problema empieza después. BPS lo dice con todas las letras: se pierde el amparo al Seguro Nacional de Salud por no tener actividad, por haber finalizado el subsidio de desempleo, por fallecimiento u otro motivo. Para vos no hay un período de continuidad publicado: la cobertura se corta y quedás por tu cuenta. Lo único que sigue es el amparo de los menores de 18 años y de los mayores de esa edad con discapacidad: la Ley 18.731 art. 30 se los mantiene por doce meses continuos contados desde el mes SIGUIENTE al del cese de la aportación, siempre que el período de aportación no haya sido menor a un año, y ese amparo cesa antes si el beneficiario obtiene el mismo amparo por sí o a través de otro generante. BPS lo computa como 12 meses de aportes dentro de los 24 anteriores al cese o al fin del subsidio. Sin amparo tampoco podés usar la movilidad regulada: el cambio de prestador exige cobertura vigente. Las salidas son ASSE, que es un trámite presencial y no algo automático, o seguir en tu institución como socio particular, que ya es un contrato privado y no un derecho del Seguro. Y cuidado con la extensión de tres meses para despedidos que aparece primero en Google: esa página de BPS es de agosto de 2020, alcanzaba sólo a quienes perdieran la cobertura entre el 1° de agosto y el 31 de octubre de ese año y la financió el Fondo Coronavirus. No es un derecho vigente.',
+      'Mientras cobrás el subsidio por desempleo mantenés la cobertura del Sistema Nacional Integrado de Salud. Después, sin actividad ni subsidio, se corta y quedás por tu cuenta: para vos no hay un período de continuidad publicado.\n' +
+      'Durante el subsidio, los aportes al FONASA salen del propio subsidio.\n' +
+      'BPS dice con todas las letras que el amparo al Seguro Nacional de Salud se pierde por estos motivos:\n' +
+      '- No tener actividad.\n' +
+      '- Haber finalizado el subsidio de desempleo.\n' +
+      '- Fallecimiento u otro motivo.\n' +
+      'Lo único que sigue es el amparo de los menores de 18 años y de los mayores de esa edad con discapacidad, según la Ley 18.731 art. 30:\n' +
+      '- Plazo: se les mantiene por doce meses continuos contados desde el mes SIGUIENTE al del cese de la aportación.\n' +
+      '- Condición: que el período de aportación no haya sido menor a un año. BPS lo computa como 12 meses de aportes dentro de los 24 anteriores al cese o al fin del subsidio.\n' +
+      '- Cuándo cesa antes: si el beneficiario obtiene el mismo amparo por sí o a través de otro generante.\n' +
+      'Sin amparo tampoco podés usar la movilidad regulada: el cambio de prestador exige cobertura vigente. Las salidas son dos:\n' +
+      '- ASSE: es un trámite presencial y no algo automático.\n' +
+      '- Socio particular: seguís en tu institución, pero ya con un contrato privado y no por un derecho del Seguro.\n' +
+      'Cuidado con la extensión de tres meses para despedidos que aparece primero en Google: no es un derecho vigente.\n' +
+      'Esa página de BPS es de agosto de 2020. La extensión alcanzaba sólo a quienes perdieran la cobertura entre el 1° de agosto y el 31 de octubre de ese año y la financió el Fondo Coronavirus.',
   },
   {
     question: '¿Me pueden cobrar una urgencia o una emergencia en un prestador que no es el mío?',
     short:
       'En la emergencia vas al centro más próximo. En la urgencia, a otro prestador sólo si el tuyo no llega a esa localidad.',
     answer:
-      'Urgencia y emergencia no tienen la misma regla, y mezclarlas es lo que hace que alguien vaya a una guardia ajena creyendo que le sale la tasa moderadora. La Ley 19.535 art. 145 reconoce a todos los habitantes residentes el derecho a la asistencia en urgencia y emergencia en todo el territorio nacional, y obliga a brindarla a todos los prestadores integrales, públicos o privados. Pero la regla del centro más próximo es sólo de la EMERGENCIA: cuando se requiere atención de emergencia, la misma será brindada en el centro asistencial más próximo o accesible del lugar donde se encuentre el paciente (art. 147 inc. 2, y Decreto 211/018 art. 4). En la URGENCIA es distinto: el derecho a atenderte en cualquier servicio de salud se activa sólo si tu prestador no cuenta con sede principal ni secundaria en esa localidad, o no te asegura la cobertura a través de otra institución (art. 145 inc. 5). Si tu prestador sí tiene servicio de urgencia ahí, tenés que ir a ese: el Decreto 211/018 obliga a las instituciones a informar los servicios de urgencia que tienen en todo el país para que los usuarios se dirijan a ellos (art. 11), y establece que si en una localidad hay un servicio con atención de urgencia y otro sin ella, el usuario deberá concurrir al primero (art. 12). Si el cuadro es urgencia o emergencia no lo definís vos ni tu mutualista por teléfono: lo valora el médico de la institución que te recibe. Sobre la plata: una vez que hacés efectivo el derecho a la atención de urgencia, abonás a tu institución de origen la tasa moderadora por Consulta Urgencia Centralizada (Decreto 211/018 art. 19). Para la emergencia la reglamentación no fija una tasa equivalente —la ley remite a la que disponga la reglamentación (art. 148 inc. 1) y el decreto sólo la regula para la urgencia—, así que no te podemos afirmar que se cobre igual. Los traslados que resulten de ese proceso asistencial son de cargo de tu prestador de origen. Y la factura entre instituciones no es tuya: las incorporadas al Seguro Nacional de Salud PODRÁN saldarla vía JUNASA con compensaciones del Fondo Nacional de Salud, que es una facultad condicionada a usar el sistema informático de la JUNASA (art. 148 inc. 2 y Decreto 211/018 art. 21); si el prestador involucrado no está incorporado al Seguro, rigen las normas generales. El valor de esa tasa moderadora no lo fija cada institución a su criterio: lo autoriza el Poder Ejecutivo y se actualiza, así que no lo publicamos acá — consultalo en tu institución.',
+      'Depende: urgencia y emergencia no tienen la misma regla. Mezclarlas es lo que hace que alguien vaya a una guardia ajena creyendo que le sale la tasa moderadora.\n' +
+      'La Ley 19.535 art. 145 reconoce a todos los habitantes residentes el derecho a la asistencia en urgencia y emergencia en todo el territorio nacional, y obliga a brindarla a todos los prestadores integrales, públicos o privados.\n' +
+      'Dónde te atienden depende del caso:\n' +
+      '- En la EMERGENCIA, y sólo en ella: la atención será brindada en el centro asistencial más próximo o accesible del lugar donde se encuentre el paciente (art. 147 inc. 2, y Decreto 211/018 art. 4).\n' +
+      '- En la URGENCIA: podés atenderte en cualquier servicio de salud sólo si tu prestador no cuenta con sede principal ni secundaria en esa localidad, o no te asegura la cobertura a través de otra institución (art. 145 inc. 5).\n' +
+      'En la urgencia, si tu prestador sí tiene servicio de urgencia ahí, tenés que ir a ese. El Decreto 211/018 fija dos reglas:\n' +
+      '- Información: las instituciones están obligadas a informar los servicios de urgencia que tienen en todo el país para que los usuarios se dirijan a ellos (art. 11).\n' +
+      '- Dos servicios en una localidad: si hay uno con atención de urgencia y otro sin ella, el usuario deberá concurrir al primero (art. 12).\n' +
+      'Si el cuadro es urgencia o emergencia no lo definís vos ni tu mutualista por teléfono: lo valora el médico de la institución que te recibe.\n' +
+      'Sobre la plata:\n' +
+      '- Tasa en la urgencia: una vez que hacés efectivo el derecho a la atención de urgencia, abonás a tu institución de origen la tasa moderadora por Consulta Urgencia Centralizada (Decreto 211/018 art. 19).\n' +
+      '- Valor de esa tasa: no lo fija cada institución a su criterio, lo autoriza el Poder Ejecutivo y se actualiza, así que no lo publicamos acá. Consultalo en tu institución.\n' +
+      '- Tasa en la emergencia: la reglamentación no fija una equivalente, así que no te podemos afirmar que se cobre igual.\n' +
+      '- Por qué no hay certeza en la emergencia: la ley remite a la tasa que disponga la reglamentación (art. 148 inc. 1) y el decreto sólo la regula para la urgencia.\n' +
+      '- Traslados: los que resulten de ese proceso asistencial son de cargo de tu prestador de origen.\n' +
+      'La factura entre instituciones no es tuya, y se salda según el caso:\n' +
+      '- Incorporadas al Seguro Nacional de Salud: PODRÁN saldarla vía JUNASA con compensaciones del Fondo Nacional de Salud. Es una facultad condicionada a usar el sistema informático de la JUNASA (art. 148 inc. 2 y Decreto 211/018 art. 21).\n' +
+      '- Si el prestador involucrado no está incorporado al Seguro: rigen las normas generales.',
   },
   {
     question: '¿Es obligatorio el FONASA? ¿Puedo contratar un seguro privado en su lugar?',
     short:
       'Si sos dependiente, aportar es obligatorio. Elegir prestador es libre, y un seguro privado integral cuenta.',
     answer:
-      'Hay que separar dos cosas que se confunden todo el tiempo: aportar y elegir. Para el trabajador dependiente el aporte no es opcional, la Ley 18.211 art. 61 lo fija como un porcentaje de las retribuciones y se retiene del sueldo. Lo optativo es el prestador: la elección es libre (art. 50). El art. 11 está redactado como habilitación y no como lista cerrada —dice que PODRÁN integrar el Sistema Nacional Integrado de Salud los servicios de salud a cargo de personas jurídicas públicas, estatales y no estatales, y las entidades del art. 265 de la Ley 17.930—, es decir ASSE, las mutualistas del Decreto-Ley 15.181 y los seguros integrales privados habilitados por el Ministerio de Salud Pública. O sea que sí podés estar en un seguro privado con tu FONASA, pero no podés cambiar el FONASA por un seguro privado. Dos precisiones: no se admite doble cobertura integral a cargo del Sistema, hay que optar por una; y el porcentaje que te descuentan no cambia según a quién elijas, depende del monto imponible (menor o mayor a 2,5 BPC) y de la familia a cargo. Los prestadores que integran el sistema no pueden rechazar a ningún usuario AMPARADO POR EL SEGURO NACIONAL DE SALUD ni limitarle las prestaciones de los programas integrales aprobados por el MSP (art. 58). Ojo con el alcance de esa protección: es del amparo del Seguro, no de un contrato particular, así que no cubre a quien se afilia por su cuenta como socio particular. Lo que quede fuera de esos programas se pacta en régimen de libre contratación (art. 47), y ahí es donde algunas instituciones cobran por encima. Cuánto, no lo publica ninguna tabla oficial comparable, así que no lo publicamos. Distinto es el monotributista: para él el aporte al Seguro Nacional de Salud es una opción, y por eso BPS publica el monotributo con y sin FONASA.',
+      'Para el trabajador dependiente el aporte no es opcional; lo optativo es el prestador. Podés estar en un seguro privado con tu FONASA, pero no podés cambiar el FONASA por un seguro privado.\n' +
+      'Hay que separar dos cosas que se confunden todo el tiempo, aportar y elegir:\n' +
+      '- Aportar: la Ley 18.211 art. 61 fija el aporte del trabajador dependiente como un porcentaje de las retribuciones y se retiene del sueldo.\n' +
+      '- Elegir: la elección del prestador es libre (art. 50).\n' +
+      'El art. 11 está redactado como habilitación y no como lista cerrada: dice que PODRÁN integrar el Sistema Nacional Integrado de Salud estos servicios y entidades:\n' +
+      '- Servicios de salud a cargo de personas jurídicas públicas, estatales y no estatales, y las entidades del art. 265 de la Ley 17.930.\n' +
+      '- Es decir: ASSE, las mutualistas del Decreto-Ley 15.181 y los seguros integrales privados habilitados por el Ministerio de Salud Pública.\n' +
+      'Al elegir, tené en cuenta dos precisiones:\n' +
+      '- Doble cobertura: no se admite doble cobertura integral a cargo del Sistema, hay que optar por una.\n' +
+      '- Porcentaje que te descuentan: no cambia según a quién elijas, depende del monto imponible (menor o mayor a 2,5 BPC) y de la familia a cargo.\n' +
+      'Qué te protege, qué se cobra aparte y qué pasa con el monotributista:\n' +
+      '- Sin rechazo: los prestadores que integran el sistema no pueden rechazar a ningún usuario AMPARADO POR EL SEGURO NACIONAL DE SALUD ni limitarle las prestaciones de los programas integrales aprobados por el MSP (art. 58).\n' +
+      '- Alcance de esa protección: ojo, es del amparo del Seguro, no de un contrato particular, así que no cubre a quien se afilia por su cuenta como socio particular.\n' +
+      '- Fuera de esos programas: lo que quede afuera se pacta en régimen de libre contratación (art. 47), y ahí es donde algunas instituciones cobran por encima.\n' +
+      '- Cuánto cobran por encima: no lo publica ninguna tabla oficial comparable, así que no lo publicamos.\n' +
+      '- Monotributista: su caso es distinto, para él el aporte al Seguro Nacional de Salud es una opción, y por eso BPS publica el monotributo con y sin FONASA.',
   },
 ])

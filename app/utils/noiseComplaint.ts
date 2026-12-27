@@ -841,15 +841,31 @@ export interface NoiseFaq {
 export const NOISE_FAQS: readonly NoiseFaq[] = Object.freeze([
   {
     q: '¿A qué número llamo por ruidos molestos en Montevideo?',
-    a: 'Al 1950 5000. Es la central de denuncias de Convivencia Departamental de la Intendencia de Montevideo y atiende las 24 horas. También recibe denuncias por correo, en denuncias.convivencia@imm.gub.uy. El 25 de agosto de 2026 la Intendencia informó que esa central recibió y respondió denuncias por ruidos molestos y por fiestas o reuniones en fincas particulares. El 1950 a secas es la atención general de la Intendencia, en horario de oficina. Si es una fiesta que no para, también podés llamar al 911.',
+    a:
+      'Al 1950 5000. Es la central de denuncias de Convivencia Departamental de la Intendencia de Montevideo y atiende las 24 horas.\n' +
+      'Hay otros contactos, según lo que necesites:\n' +
+      '- Por correo: también recibe denuncias en denuncias.convivencia@imm.gub.uy.\n' +
+      '- El 1950 a secas: es la atención general de la Intendencia, en horario de oficina.\n' +
+      '- Si es una fiesta que no para: también podés llamar al 911.\n' +
+      'El 25 de agosto de 2026 la Intendencia informó que la central de denuncias recibió y respondió denuncias por ruidos molestos y por fiestas o reuniones en fincas particulares.',
   },
   {
     q: '¿Puedo llamar al 911 por ruidos molestos?',
-    a: 'Sí, si es una fiesta o un evento puntual que no para. La Ley 17.852, en su artículo 13, obliga a la Policía Nacional a actuar de inmediato para hacer cesar el ruido de una actividad extraordinaria o no permanente que perturba la tranquilidad. La llamada al 911 es gratuita, incluso sin saldo, según el Ministerio del Interior. Si el ruido se repite todas las semanas, armá además el registro de episodios y presentá la denuncia ante la Intendencia.',
+    a:
+      'Sí, si es una fiesta o un evento puntual que no para. La llamada al 911 es gratuita, incluso sin saldo, según el Ministerio del Interior.\n' +
+      'La Ley 17.852, en su artículo 13, obliga a la Policía Nacional a actuar de inmediato para hacer cesar el ruido de una actividad extraordinaria o no permanente que perturba la tranquilidad.\n' +
+      'Si el ruido se repite todas las semanas, armá además el registro de episodios y presentá la denuncia ante la Intendencia.',
   },
   {
     q: '¿Hasta qué hora se puede hacer ruido?',
-    a: 'No hay una hora a partir de la cual el ruido pasa a estar permitido: el límite rige todo el día. En Montevideo es 45 dB(A) de 7.00 a 22.00 horas y 39 dB(A) de 22.00 a 7.00 horas, medido dentro de la vivienda de quien denuncia. Las 22.00 no son la hora desde la que se puede denunciar: son la hora en que el límite baja. La Ley 17.852, en su artículo 10, aplica los límites también a las actividades domésticas. En otro departamento rige la norma de su Intendencia: en Maldonado, por ejemplo, el límite en los dormitorios es 35 dBA a cualquier hora.',
+    a:
+      'No hay una hora a partir de la cual el ruido pasa a estar permitido: el límite rige todo el día.\n' +
+      'En Montevideo, medido dentro de la vivienda de quien denuncia, el límite es:\n' +
+      '- De 7.00 a 22.00 horas: 45 dB(A).\n' +
+      '- De 22.00 a 7.00 horas: 39 dB(A).\n' +
+      'Las 22.00 no son la hora desde la que se puede denunciar: son la hora en que el límite baja.\n' +
+      'La Ley 17.852, en su artículo 10, aplica los límites también a las actividades domésticas.\n' +
+      'En otro departamento rige la norma de su Intendencia: en Maldonado, por ejemplo, el límite en los dormitorios es 35 dBA a cualquier hora.',
   },
   {
     q: '¿Cuánto ruido es legal en Montevideo?',
@@ -869,7 +885,13 @@ export const NOISE_FAQS: readonly NoiseFaq[] = Object.freeze([
   },
   {
     q: '¿Y si el ruido viene de un vecino y no de un local?',
-    a: 'El trámite de medición publicado por la Intendencia de Montevideo está redactado para locales comerciales e industriales. Para un vecino particular no hay un trámite de medición equivalente publicado. Mientras el ruido está pasando, sí tenés dos vías: la central de Convivencia (1950 5000), que recibe denuncias las 24 horas, también por fiestas o reuniones en viviendas, y el 911 si es una fiesta o un evento puntual. Si el problema se repite, consultá en tu Centro Comunal Zonal cuál es la vía en tu caso, y si vivís en un edificio revisá el reglamento de copropiedad. En Montevideo, la Defensoría de Vecinas y Vecinos ofrece además mediación entre vecinos: es voluntaria, gratuita y confidencial.',
+    a:
+      'Para un vecino particular no hay un trámite de medición equivalente publicado: el de la Intendencia de Montevideo está redactado para locales comerciales e industriales. Pero sí tenés otras vías.\n' +
+      'Mientras el ruido está pasando, tenés dos:\n' +
+      '- Central de Convivencia (1950 5000): recibe denuncias las 24 horas, también por fiestas o reuniones en viviendas.\n' +
+      '- El 911: si es una fiesta o un evento puntual.\n' +
+      'Si el problema se repite, consultá en tu Centro Comunal Zonal cuál es la vía en tu caso, y si vivís en un edificio revisá el reglamento de copropiedad.\n' +
+      'En Montevideo, la Defensoría de Vecinas y Vecinos ofrece además mediación entre vecinos: es voluntaria, gratuita y confidencial.',
   },
   {
     q: '¿Sirve grabar el ruido con el celular?',
@@ -889,15 +911,39 @@ export const NOISE_FAQS: readonly NoiseFaq[] = Object.freeze([
   },
   {
     q: '¿Cuánto es la multa por ruidos molestos?',
-    a: 'Depende del departamento y de la infracción, y se fija en Unidades Reajustables (UR), no en pesos. En Montevideo, el Régimen Punitivo fija para los ruidos excesivos 2 UR si la falta es leve, 7 UR si es mediana y 15 UR si es grave. La propaganda con altavoces desde un local son 15 UR, y un baile, espectáculo o reunión cuyo ruido llega a las viviendas vecinas sobre el límite, desde 10 UR y hasta la clausura; para los locales de espectáculos públicos de categorías A, B y C la sanción la fija otro artículo del Digesto (D.3146.54). En Maldonado, un local que supera el nivel por hasta 20 dB paga 5 UR, por más de 20 y hasta 30 dB 10 UR, y por más de 30 dB 15 UR. Si el ruido genera un conflicto de convivencia en una zona residencial o balnearia son 70 UR, y la reiteración en menos de seis meses duplica la multa.',
+    a:
+      'Depende del departamento y de la infracción, y se fija en Unidades Reajustables (UR), no en pesos.\n' +
+      'En Montevideo, las sanciones son:\n' +
+      '- Ruidos excesivos: el Régimen Punitivo fija 2 UR si la falta es leve, 7 UR si es mediana y 15 UR si es grave.\n' +
+      '- Propaganda con altavoces desde un local: 15 UR.\n' +
+      '- Baile, espectáculo o reunión: si el ruido llega a las viviendas vecinas sobre el límite, desde 10 UR y hasta la clausura; para los locales de espectáculos públicos de categorías A, B y C la fija otro artículo del Digesto (D.3146.54).\n' +
+      'En Maldonado, las multas son:\n' +
+      '- Local que supera el nivel por hasta 20 dB: 5 UR.\n' +
+      '- Local que lo supera por más de 20 y hasta 30 dB: 10 UR.\n' +
+      '- Local que lo supera por más de 30 dB: 15 UR.\n' +
+      '- Conflicto de convivencia: si el ruido lo genera en una zona residencial o balnearia, son 70 UR.\n' +
+      '- Reiteración: en menos de seis meses, duplica la multa.',
   },
   {
     q: '¿Qué hago si el ruido viene de otro apartamento y el edificio no tiene reglamento?',
-    a: 'Rige igual la Ley 10.751 de propiedad horizontal. Su artículo 9 prohíbe a cada propietario ejecutar cualquier acto que perturbe la tranquilidad de los demás propietarios, y la misma prohibición rige para el inquilino. Según el artículo 10, el administrador o cualquier propietario puede pedirle al Juez una multa de entre 0,5 % y 20 % del valor catastral del apartamento, y que disponga que el ruido cese. Si alquilás, pedíselo al administrador o al propietario. Mientras el ruido está pasando, en Montevideo podés llamar al 1950 5000.',
+    a:
+      'Rige igual la Ley 10.751 de propiedad horizontal. Su artículo 9 prohíbe a cada propietario ejecutar cualquier acto que perturbe la tranquilidad de los demás propietarios, y la misma prohibición rige para el inquilino.\n' +
+      'Según el artículo 10, el administrador o cualquier propietario puede pedirle al Juez dos cosas:\n' +
+      '- Una multa: de entre 0,5 % y 20 % del valor catastral del apartamento.\n' +
+      '- El cese: que disponga que el ruido cese.\n' +
+      'Si alquilás, pedíselo al administrador o al propietario.\n' +
+      'Mientras el ruido está pasando, en Montevideo podés llamar al 1950 5000.',
   },
   {
     q: '¿Dónde denuncio ruidos molestos fuera de Montevideo?',
-    a: 'En Canelones, al 1828 interno 83, las 24 horas, o en línea. En Maldonado, al 4222 3333, la línea de solicitudes de la Intendencia, las 24 horas, o con el formulario en línea. En Salto, en la Oficina de Ruidos Molestos, al 092 343 985. En Rivera y en Lavalleja la denuncia se hace en persona; en Lavalleja cuesta $ 150. En todo el país, la Ley 17.852 obliga a la Policía a hacer cesar el ruido de una fiesta o un evento puntual: llamá al 911.',
+    a:
+      'Depende del departamento. Si es una fiesta o un evento puntual, en todo el país la Ley 17.852 obliga a la Policía a hacer cesar el ruido: llamá al 911.\n' +
+      'En estos cinco departamentos, la denuncia se hace así:\n' +
+      '- Canelones: al 1828 interno 83, las 24 horas, o en línea.\n' +
+      '- Maldonado: al 4222 3333, la línea de solicitudes de la Intendencia, las 24 horas, o con el formulario en línea.\n' +
+      '- Salto: en la Oficina de Ruidos Molestos, al 092 343 985.\n' +
+      '- Rivera: en persona.\n' +
+      '- Lavalleja: en persona, y cuesta $ 150.',
   },
   {
     q: '¿Se puede denunciar ruidos molestos por internet?',
@@ -905,7 +951,12 @@ export const NOISE_FAQS: readonly NoiseFaq[] = Object.freeze([
   },
   {
     q: '¿Puedo pedir una mediación con el vecino?',
-    a: 'En Montevideo, sí. La Defensoría de Vecinas y Vecinos atiende conflictos de convivencia, entre ellos los ruidos molestos, y ofrece mediación comunitaria. Es voluntaria, gratuita y confidencial. Si hay acuerdo, se redacta un acuerdo de mediación, que no tiene valor judicial. Si el vecino no acepta o no hay acuerdo, la Defensoría entrega un certificado que acredita que intentaste resolverlo con diálogo. Teléfonos: 2917 0042 y 0800 1616. WhatsApp: 098 187 301.',
+    a:
+      'En Montevideo, sí. La Defensoría de Vecinas y Vecinos atiende conflictos de convivencia, entre ellos los ruidos molestos, y ofrece mediación comunitaria. Es voluntaria, gratuita y confidencial.\n' +
+      'El resultado puede ser uno de estos:\n' +
+      '- Si hay acuerdo: se redacta un acuerdo de mediación, que no tiene valor judicial.\n' +
+      '- Si el vecino no acepta o no hay acuerdo: la Defensoría entrega un certificado que acredita que intentaste resolverlo con diálogo.\n' +
+      'Teléfonos: 2917 0042 y 0800 1616. WhatsApp: 098 187 301.',
   },
 ])
 

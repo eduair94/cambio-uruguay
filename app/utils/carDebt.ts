@@ -154,7 +154,13 @@ export const CAR_DEBT_VERDICTS: readonly CarDebtVerdict[] = Object.freeze([
   {
     claim: '¿Se lo confiscan?',
     answer:
-      'Confiscar, no. Con cinco o más ejercicios fiscales de deuda acumulados, los servicios inspectivos pueden retirarle las placas donde lo constaten, el vehículo queda inhabilitado para circular, se retira de la vía pública y va a depósito. Se recupera: lo saca quien esté inscripto en el registro vehicular departamental, con la situación tributaria regularizada y pagando la multa y los gastos del depósito. El problema es justamente ese: lo tiene que sacar el titular, y el titular no sos vos.',
+      'Confiscar, no. Pero con cinco o más ejercicios fiscales de deuda acumulados, los servicios inspectivos pueden retirarle las placas donde lo constaten.\n' +
+      'En ese caso, el vehículo queda inhabilitado para circular, se retira de la vía pública y va a depósito.\n' +
+      'Se recupera, con estas condiciones:\n' +
+      '- Quién lo saca: quien esté inscripto en el registro vehicular departamental.\n' +
+      '- Situación tributaria: tiene que estar regularizada.\n' +
+      '- Qué se paga: la multa y los gastos del depósito.\n' +
+      'El problema es justamente ese: lo tiene que sacar el titular, y el titular no sos vos.',
     norm: 'Ley 19.824, art. 40 — TOS SUCIVE 2026, art. 55',
   },
   {
@@ -340,7 +346,11 @@ export const CAR_DEBT_MYTHS: readonly CarDebtMyth[] = Object.freeze([
     myth: 'Las cámaras te multan por deber patente, no sólo por velocidad o semáforo.',
     verdict: 'cierto',
     answer:
-      'En Montevideo la Intendencia fiscaliza la deuda de patente con cámaras de reconocimiento de matrícula desde el 1º de febrero de 2018. No son los radares de velocidad haciendo otra cosa: es un sistema de lectura de matrículas que detecta el vehículo con dos o más cuotas vencidas y dispara la notificación de la infracción. La norma que lo habilita es doble: el artículo 10 del texto ordenado crea la multa, y el artículo 31 de la ley 19.824 admite expresamente que el procedimiento se aplique cuando la autoridad tomó conocimiento «a través de los medios de captación y reproducción de imágenes que permitan la identificación del vehículo».',
+      'En Montevideo la Intendencia fiscaliza la deuda de patente con cámaras de reconocimiento de matrícula desde el 1º de febrero de 2018.\n' +
+      'No son los radares de velocidad haciendo otra cosa: es un sistema de lectura de matrículas que detecta el vehículo con dos o más cuotas vencidas y dispara la notificación de la infracción.\n' +
+      'La norma que lo habilita es doble:\n' +
+      '- Artículo 10 del texto ordenado: crea la multa.\n' +
+      '- Artículo 31 de la ley 19.824: admite expresamente que el procedimiento se aplique cuando la autoridad tomó conocimiento «a través de los medios de captación y reproducción de imágenes que permitan la identificación del vehículo».',
     norm: 'TOS SUCIVE 2026, art. 10 — Ley 19.824, art. 31',
   },
   {
@@ -354,7 +364,12 @@ export const CAR_DEBT_MYTHS: readonly CarDebtMyth[] = Object.freeze([
     myth: 'La deuda se cae sola a los cinco años.',
     verdict: 'falso',
     answer:
-      'Dos errores en una frase. Primero, son dos relojes distintos: la multa de tránsito prescribe a los cinco años desde la infracción, pero el tributo de patente prescribe a los diez, contados desde la terminación del año civil en que se produjo el hecho gravado. Segundo, y más importante: no opera sola. El artículo 18 exige, sin excepciones, que la prescripción —tanto la de multas como la de deudas tributarias— haya sido autorizada por acto administrativo, o sea una resolución del intendente. Hay que pedirla y que te la concedan.',
+      'Dos errores en una frase: la multa de tránsito y el tributo de patente prescriben en plazos distintos, y la prescripción no opera sola.\n' +
+      'Primero, son dos relojes distintos:\n' +
+      '- Multa de tránsito: prescribe a los cinco años desde la infracción.\n' +
+      '- Tributo de patente: prescribe a los diez, contados desde la terminación del año civil en que se produjo el hecho gravado.\n' +
+      'Segundo, y más importante: el artículo 18 exige, sin excepciones, que la prescripción (tanto la de multas como la de deudas tributarias) haya sido autorizada por acto administrativo, o sea una resolución del intendente.\n' +
+      'Hay que pedirla y que te la concedan.',
     norm: 'TOS SUCIVE 2026, art. 18 — Ley 19.824, art. 32',
   },
   {
@@ -673,50 +688,87 @@ export const CAR_DEBT_FAQ: readonly CarDebtFaq[] = Object.freeze([
     question: 'Compré un auto con deuda de patente. ¿La deuda ahora es mía?',
     short: 'No como obligación personal, pero te bloquea la transferencia igual.',
     answer:
-      'La deuda está asentada contra el vehículo: el Certificado SUCIVE se pide por matrícula y padrón, y es el vehículo el que queda trabado. Lo que no encontramos es una norma que diga qué pasa con la responsabilidad personal del titular anterior después de la venta: el texto ordenado no define el sujeto pasivo del tributo —eso lo hace el decreto de cada intendencia— y la ley 18.456 sólo regula dónde se empadrona. Así que no afirmamos ni que el vendedor sigue debiendo ni que dejó de deber. Lo que sí es seguro y es lo que te afecta: hasta que esa deuda se salde no vas a poder poner el auto a tu nombre.',
+      'La deuda está asentada contra el vehículo, y es el vehículo el que queda trabado. Lo seguro, y lo que te afecta: hasta que esa deuda se salde no vas a poder poner el auto a tu nombre.\n' +
+      'El Certificado SUCIVE se pide por matrícula y padrón.\n' +
+      'Lo que no encontramos es una norma que diga qué pasa con la responsabilidad personal del titular anterior después de la venta:\n' +
+      '- Texto ordenado: no define el sujeto pasivo del tributo; eso lo hace el decreto de cada intendencia.\n' +
+      '- Ley 18.456: sólo regula dónde se empadrona.\n' +
+      'Así que no afirmamos ni que el vendedor sigue debiendo ni que dejó de deber.',
   },
   {
     question: '¿Puedo circular igual mientras tanto?',
     short:
       'Podés, pero con dos cuotas vencidas se multa el 25% de la patente, hasta 4 veces al año.',
     answer:
-      'Circular con la patente vencida en dos o más cuotas se sanciona con una multa equivalente al 25% de la patente anual del vehículo, aplicable hasta cuatro veces al año con un mes de separación entre una y otra. Cuatro por 25% da el 100% de la patente anual sumado a la patente que ya debías. Y en Montevideo esto no depende de que te pare un inspector: la Intendencia lo fiscaliza con cámaras de reconocimiento de matrícula desde febrero de 2018.',
+      'Circular con la patente vencida en dos o más cuotas se sanciona con una multa equivalente al 25% de la patente anual del vehículo.\n' +
+      'Es aplicable hasta cuatro veces al año, con un mes de separación entre una y otra. Cuatro por 25% da el 100% de la patente anual, sumado a la patente que ya debías.\n' +
+      'Y en Montevideo esto no depende de que te pare un inspector: la Intendencia lo fiscaliza con cámaras de reconocimiento de matrícula desde febrero de 2018.',
   },
   {
     question: '¿Los radares de velocidad detectan la deuda de patente?',
     short: 'Es un sistema de cámaras distinto, pero sí: leen matrículas y detectan la deuda.',
     answer:
-      'La duda es razonable porque un radar de velocidad está configurado para medir velocidad. Pero el control de deuda de patente no lo hace el radar: lo hace un sistema de cámaras de reconocimiento de matrícula que la Intendencia de Montevideo puso a funcionar el 1º de febrero de 2018, justamente para detectar vehículos con dos o más cuotas vencidas. La norma lo respalda por partida doble: el artículo 10 del texto ordenado crea la infracción, y el artículo 31 de la ley 19.824 prevé expresamente el caso en que la autoridad tomó conocimiento del hecho «a través de los medios de captación y reproducción de imágenes que permitan la identificación del vehículo».',
+      'No: el control de deuda de patente no lo hace el radar, lo hace un sistema de cámaras de reconocimiento de matrícula de la Intendencia de Montevideo.\n' +
+      'La duda es razonable porque un radar de velocidad está configurado para medir velocidad. Las cámaras, en cambio, se pusieron a funcionar el 1º de febrero de 2018 justamente para detectar vehículos con dos o más cuotas vencidas.\n' +
+      'La norma lo respalda por partida doble:\n' +
+      '- Artículo 10 del texto ordenado: crea la infracción.\n' +
+      '- Artículo 31 de la ley 19.824: prevé expresamente el caso en que la autoridad tomó conocimiento del hecho «a través de los medios de captación y reproducción de imágenes que permitan la identificación del vehículo».',
   },
   {
     question: '¿Es verdad que en el peaje no te levantan la barrera si debés?',
     short: 'Sí, pero por deuda de peaje, no de patente.',
     answer:
-      'La medida existe y es de la Corporación Vial del Uruguay: quienes acumulan deuda de peaje por encima del umbral —que se bajó a $ 150.000— tienen que parar obligatoriamente en la cabina y pasar por la oficina comercial a regularizar antes de seguir. Pero es deuda de PEAJE. Deber patente no te traba el peaje. Lo que sí conviene saber es que esa deuda de peaje también figura en el Certificado SUCIVE, así que si estás por comprar un auto que anduvo mucho en ruta, ahí la vas a ver.',
+      'La medida existe, pero es por deuda de PEAJE. Deber patente no te traba el peaje.\n' +
+      'Así funciona la medida:\n' +
+      '- De quién es: de la Corporación Vial del Uruguay.\n' +
+      '- A quiénes alcanza: a quienes acumulan deuda de peaje por encima del umbral, que se bajó a $ 150.000.\n' +
+      '- Qué tienen que hacer: parar obligatoriamente en la cabina y pasar por la oficina comercial a regularizar antes de seguir.\n' +
+      'Lo que sí conviene saber es que esa deuda de peaje también figura en el Certificado SUCIVE, así que si estás por comprar un auto que anduvo mucho en ruta, ahí la vas a ver.',
   },
   {
     question: 'El auto que quiero comprar tiene deuda de hace ocho años. ¿Prescribió?',
     short: 'No: la patente prescribe a los diez y hay que pedirla con resolución del intendente.',
     answer:
-      'A los ocho años no. El tributo de patente prescribe a los diez años contados desde la terminación del año civil en que se produjo el hecho gravado, no a los cinco: los cinco años son los de las multas de tránsito, que es otro reloj sobre el mismo vehículo. Y aunque los diez estuvieran cumplidos tampoco se cae sola: el artículo 18 exige sin excepciones un acto administrativo —resolución del intendente o de quien haga sus veces— que disponga la prescripción. En Montevideo es un trámite sin costo, con formulario firmado, cédula del titular y documentación que acredite la propiedad. Fijate en el detalle que arruina el plan: lo tiene que pedir quien acredite la propiedad, y si no pudiste transferir, ese no sos vos.',
+      'A los ocho años no. El tributo de patente prescribe a los diez años contados desde la terminación del año civil en que se produjo el hecho gravado, no a los cinco.\n' +
+      '- Los cinco años: son los de las multas de tránsito, que es otro reloj sobre el mismo vehículo.\n' +
+      '- Aunque los diez estuvieran cumplidos: tampoco se cae sola. El artículo 18 exige sin excepciones un acto administrativo —resolución del intendente o de quien haga sus veces— que disponga la prescripción.\n' +
+      '- En Montevideo: es un trámite sin costo, con formulario firmado, cédula del titular y documentación que acredite la propiedad.\n' +
+      'Fijate en el detalle que arruina el plan: lo tiene que pedir quien acredite la propiedad, y si no pudiste transferir, ese no sos vos.',
   },
   {
     question: '¿Le puedo hacer un convenio y transferirlo mientras pago las cuotas?',
     short: 'No. Las cuotas de convenio pendientes bloquean la transferencia igual que la deuda.',
     answer:
-      'El artículo 45 nombra expresamente las cuotas de convenios interdepartamentales entre lo que impide transferir, así que el convenio no destraba la venta. Sirve para otra cosa, que igual es valiosa: dejás de acumular sanciones y ordenás el pago en hasta 36 cuotas mensuales, con una entrega inicial que hay que pagar dentro de los tres días hábiles de firmar y que no puede ser menor al total dividido la cantidad de cuotas más una. Ojo con la caducidad: con tres cuotas de atraso el convenio se cae y revive la deuda original completa, y no podés firmar uno nuevo si en los últimos 360 días caducaron tres del mismo tipo en ese departamento.',
+      'No: el convenio no destraba la venta. El artículo 45 nombra expresamente las cuotas de convenios interdepartamentales entre lo que impide transferir.\n' +
+      'Sirve para otra cosa, que igual es valiosa: dejás de acumular sanciones y ordenás el pago.\n' +
+      'Así se paga:\n' +
+      '- Cuotas: hasta 36, mensuales.\n' +
+      '- Plazo de la entrega inicial: hay que pagarla dentro de los tres días hábiles de firmar.\n' +
+      '- Monto de la entrega inicial: no puede ser menor al total dividido la cantidad de cuotas más una.\n' +
+      'Ojo con la caducidad:\n' +
+      '- Con tres cuotas de atraso: el convenio se cae y revive la deuda original completa.\n' +
+      '- Para firmar uno nuevo: no podés si en los últimos 360 días caducaron tres del mismo tipo en ese departamento.',
   },
   {
     question: '¿En qué momento pasa de ser un problema de plata a un problema serio?',
     short: 'A los cinco ejercicios fiscales acumulados: ahí se retiran las placas y va a depósito.',
     answer:
-      'El corte está en cinco. Con cinco o más ejercicios fiscales de deuda acumulados caduca el permiso de circulación que implica poseer la placa, los servicios inspectivos de cualquier departamento donde se constate la infracción están facultados para retirar las matrículas, y el vehículo se retira de la vía pública y se deposita. Sólo lo saca del depósito quien esté inscripto en el registro vehicular departamental, con la situación tributaria regularizada y previo pago de la multa y de los gastos, que son de su cargo. Si nadie lo retira se aplica la ley 18.791. Por eso al mirar una publicación importa más contar años que mirar el total en pesos.',
+      'El corte está en cinco: con cinco o más ejercicios fiscales de deuda acumulados caduca el permiso de circulación que implica poseer la placa.\n' +
+      'A partir de ahí, esto es lo que pasa con el vehículo:\n' +
+      '- Matrículas: los servicios inspectivos de cualquier departamento donde se constate la infracción están facultados para retirarlas.\n' +
+      '- Depósito: el vehículo se retira de la vía pública y se deposita.\n' +
+      '- Quién lo saca: sólo quien esté inscripto en el registro vehicular departamental, con la situación tributaria regularizada y previo pago de la multa y de los gastos, que son de su cargo.\n' +
+      '- Si nadie lo retira: se aplica la ley 18.791.\n' +
+      'Por eso al mirar una publicación importa más contar años que mirar el total en pesos.',
   },
   {
     question: '¿Y si el auto queda a nombre del vendedor y me para tránsito?',
     short: 'La infracción de tránsito se aplica al conductor; el bloqueo del vehículo sigue igual.',
     answer:
-      'Circular con un vehículo que está a nombre de otra persona no es en sí una infracción. Lo que cambia es quién puede hacer algo con el auto: los trámites, el reempadronamiento, la venta y el retiro del depósito los hace el titular registral, que no sos vos. Y la multa por circular con la patente vencida la vas a comer vos, que sos el que circula, sobre un tributo que no podés ni siquiera pagar del todo mientras haya deuda vieja porque los conceptos vencidos más antiguos se pagan primero.',
+      'Circular con un vehículo que está a nombre de otra persona no es en sí una infracción. Lo que cambia es quién puede hacer algo con el auto.\n' +
+      '- Lo que hace el titular registral, que no sos vos: los trámites, el reempadronamiento, la venta y el retiro del depósito.\n' +
+      '- La multa por circular con la patente vencida: la vas a comer vos, que sos el que circula.\n' +
+      'Y esa multa es sobre un tributo que no podés ni siquiera pagar del todo mientras haya deuda vieja, porque los conceptos vencidos más antiguos se pagan primero.',
   },
   {
     question: '¿Por qué pagamos patente?',

@@ -211,7 +211,7 @@
             </p>
             <div v-for="item in unpublished" :key="item.question" class="cat-unpublished mb-3">
               <p class="text-subtitle-2 font-weight-bold cat-unpublished-q">{{ item.question }}</p>
-              <p class="text-body-2 cat-prose cat-unpublished-a">{{ item.answer }}</p>
+              <ProseText class="text-body-2 cat-prose cat-unpublished-a" :text="item.answer" />
             </div>
           </section>
 

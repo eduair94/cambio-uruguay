@@ -42,7 +42,7 @@
           :title="paso.pregunta"
           :dot-color="paso.sinPublicar ? 'warning' : 'primary'"
         >
-          <p class="text-body-2 mb-1">{{ paso.respuesta }}</p>
+          <ProseText class="text-body-2 mb-1" :text="paso.respuesta" />
           <div class="text-caption text-medium-emphasis">
             <VChip
               v-if="paso.sinPublicar"
@@ -267,7 +267,7 @@
           </template>
           <VListItemTitle class="font-weight-medium text-wrap">{{ r.pregunta }}</VListItemTitle>
           <VListItemSubtitle class="text-wrap text-body-2">
-            {{ r.respuesta }}
+            <ProseText class="mb-1" :text="r.respuesta" />
             <span class="text-caption text-medium-emphasis d-block">
               {{ r.fuente }}
               <a

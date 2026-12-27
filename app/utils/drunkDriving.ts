@@ -264,7 +264,11 @@ export const DRUNK_DRIVING_FAQS: readonly FaqItem[] = Object.freeze([
     id: 'multa-alcohol-cuanto',
     question: '¿Cuánto es la multa por manejar con alcohol en Uruguay?',
     answer:
-      '15 UR. Es el valor unificado del código 4.2.1 («conducir bajo efectos de alcohol o rehusarse al examen»), que el Sucive aplica en todo el país desde el 1.º de marzo de 2023 y que aprobó el Decreto 303/023. No admite la rebaja del 50\u00A0% por pagar al contado antes de la primera cuota de patente del año siguiente ni la rebaja que cada intendencia puede hacer en otras multas. Además de la multa, la libreta queda suspendida.',
+      '15 UR. Además de la multa, la libreta queda suspendida.\n' +
+      'Es el valor unificado del código 4.2.1 («conducir bajo efectos de alcohol o rehusarse al examen»), que el Sucive aplica en todo el país desde el 1.º de marzo de 2023 y que aprobó el Decreto 303/023.\n' +
+      'La multa no admite dos rebajas:\n' +
+      '- Por pago contado: la del 50 % por pagar al contado antes de la primera cuota de patente del año siguiente.\n' +
+      '- De la intendencia: la que cada intendencia puede hacer en otras multas.',
   },
   {
     id: 'alcohol-limite',

@@ -347,7 +347,11 @@ export const USEFUL_APPS_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'app-oficial-omnibus-montevideo',
     question: '¿Cuál es la app oficial del ómnibus en Montevideo?',
     answer:
-      'Cómo ir, de la Intendencia de Montevideo: arma el viaje y muestra en el mapa dónde viene el ómnibus. La app «STM Montevideo», la más descargada, la hace un desarrollador independiente con los datos públicos del STM: sirve, pero no es de la Intendencia. La recarga oficial de la tarjeta STM es STM en línea, de la Intendencia: hoy se hace en su web, y la versión de prueba de Cómo ir (abierta desde el 30/9/2026) ya la permite desde la app a quien está adherido.',
+      'Cómo ir, de la Intendencia de Montevideo: arma el viaje y muestra en el mapa dónde viene el ómnibus.\n' +
+      'La app «STM Montevideo», la más descargada, la hace un desarrollador independiente con los datos públicos del STM: sirve, pero no es de la Intendencia.\n' +
+      'La recarga oficial de la tarjeta STM es STM en línea, de la Intendencia:\n' +
+      '- En la web: es donde se hace hoy.\n' +
+      '- Desde la app: la versión de prueba de Cómo ir (abierta desde el 30/9/2026) ya la permite a quien está adherido.',
   },
   {
     id: 'id-uruguay-app',

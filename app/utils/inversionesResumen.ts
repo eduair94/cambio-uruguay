@@ -563,32 +563,59 @@ const STATIC_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'inversiones-donde',
     question: '¿Dónde puedo invertir mi dinero en Uruguay?',
     answer:
-      'En Uruguay podés invertir a través de cuentas de inversión en bancos (Itaú, Santander, BROU, Scotiabank, BBVA), fintech como Prex, brokers internacionales accesibles desde Uruguay (eToro, XTB, Balanz, este último regulado localmente), instrumentos de renta fija local (plazo fijo, Letras de Regulación Monetaria del BCU, bonos y notas del Tesoro), fondos de inversión locales (República AFISA, Delta Asset Management y otras administradoras registradas ante el BCU) y exchanges de criptomonedas. Cada opción tiene distinto riesgo, mínimo de inversión, regulación y tratamiento impositivo.',
+      'En Uruguay podés invertir a través de bancos, fintech, brokers internacionales, instrumentos de renta fija local, fondos de inversión locales y exchanges de criptomonedas.\n' +
+      '- Cuentas de inversión en bancos: Itaú, Santander, BROU, Scotiabank, BBVA.\n' +
+      '- Fintech: como Prex.\n' +
+      '- Brokers internacionales accesibles desde Uruguay: eToro, XTB, Balanz, este último regulado localmente.\n' +
+      '- Renta fija local: plazo fijo, Letras de Regulación Monetaria del BCU, bonos y notas del Tesoro.\n' +
+      '- Fondos de inversión locales: República AFISA, Delta Asset Management y otras administradoras registradas ante el BCU.\n' +
+      'Cada opción tiene distinto riesgo, mínimo de inversión, regulación y tratamiento impositivo.',
   },
   {
     id: 'inversiones-menor-riesgo',
     question: '¿Cuál es la opción de menor riesgo para invertir en Uruguay?',
     answer:
-      'El plazo fijo bancario y las Letras de Regulación Monetaria del BCU son las opciones de menor riesgo, ya que devuelven capital e interés pactado sin exposición a variaciones de mercado, y ambas están supervisadas por el BCU. Los fondos de inversión y las carteras de bonos/acciones tienen riesgo variable según el instrumento, mientras que acciones, ETFs y criptomonedas tienen riesgo alto, ya que su valor puede subir o bajar significativamente según el mercado.',
+      'El plazo fijo bancario y las Letras de Regulación Monetaria del BCU son las opciones de menor riesgo.\n' +
+      'Devuelven capital e interés pactado sin exposición a variaciones de mercado, y ambas están supervisadas por el BCU.\n' +
+      'Las demás opciones tienen más riesgo:\n' +
+      '- Fondos de inversión y carteras de bonos/acciones: tienen riesgo variable según el instrumento.\n' +
+      '- Acciones, ETFs y criptomonedas: tienen riesgo alto, ya que su valor puede subir o bajar significativamente según el mercado.',
   },
   {
     id: 'inversiones-gletir',
     question: '¿Es seguro invertir mediante Gletir en Uruguay?',
     answer:
-      'Gletir es un corredor de bolsa activo, supervisado por el BCU y miembro de la Bolsa de Valores de Montevideo, lo que ofrece un marco local más sólido que una plataforma no habilitada. No es una inversión garantizada: Gletir Global opera mediante GTN, custodios extranjeros y cuentas ómnibus, y el riesgo del capital depende del instrumento. Además, el BCU impuso en 2025 una multa de UI 150.000 por incumplimientos materiales detectados en 2024 sobre información al inversor, perfiles, registros, custodias y controles. La resolución también recoge medidas correctivas de Gletir. La evaluación objetiva es seguridad media del intermediario y riesgo variable o alto según el activo.',
+      'La evaluación objetiva es seguridad media del intermediario y riesgo variable o alto según el activo. No es una inversión garantizada.\n' +
+      '- A favor: Gletir es un corredor de bolsa activo, supervisado por el BCU y miembro de la Bolsa de Valores de Montevideo, lo que ofrece un marco local más sólido que una plataforma no habilitada.\n' +
+      '- Cómo opera: Gletir Global opera mediante GTN, custodios extranjeros y cuentas ómnibus, y el riesgo del capital depende del instrumento.\n' +
+      '- Multa del BCU: en 2025 le impuso una de UI 150.000 por incumplimientos materiales detectados en 2024 sobre información al inversor, perfiles, registros, custodias y controles.\n' +
+      '- Medidas correctivas: la resolución también recoge las de Gletir.',
   },
   {
     id: 'inversiones-custodia',
     question:
       'Si el corredor de bolsa quiebra, ¿qué pasa con mis títulos? ¿Hay algo tipo COPAB para inversiones?',
     answer:
-      'No hay un COPAB para inversiones. El Fondo de Garantía de Depósitos Bancarios que administra la COPAB tiene por objeto garantizar los depósitos en bancos y cooperativas de intermediación financiera, hasta el equivalente a USD 10.000 para el total de los depósitos en moneda extranjera y UI 250.000 en moneda nacional, por persona y por institución: no alcanza a los valores, ni a las cuotapartes de fondos de inversión, ni al efectivo que tenés en un corredor de bolsa. Lo que sí hay es separación patrimonial: la Ley 18.627 establece en su artículo 109 que el dinero y los valores que un intermediario de valores adquiera o mantenga en custodia por cuenta de sus clientes no pueden ser embargados por deudas del intermediario y, en caso de liquidación por insolvencia, no integran la masa activa de la liquidación.',
+      'No hay un COPAB para inversiones. Lo que sí hay es separación patrimonial entre el intermediario de valores y sus clientes.\n' +
+      'El Fondo de Garantía de Depósitos Bancarios que administra la COPAB tiene por objeto garantizar los depósitos en bancos y cooperativas de intermediación financiera, por persona y por institución:\n' +
+      '- En moneda extranjera: hasta el equivalente a USD 10.000 para el total de los depósitos.\n' +
+      '- En moneda nacional: hasta UI 250.000.\n' +
+      '- No alcanza: a los valores, ni a las cuotapartes de fondos de inversión, ni al efectivo que tenés en un corredor de bolsa.\n' +
+      'La Ley 18.627 protege en su artículo 109 el dinero y los valores que un intermediario adquiera o mantenga en custodia por cuenta de sus clientes:\n' +
+      '- Embargos: no pueden ser embargados por deudas del intermediario.\n' +
+      '- Liquidación por insolvencia: no integran la masa activa.',
   },
   {
     id: 'inversiones-impuestos',
     question: '¿Cómo se pagan impuestos por invertir en Uruguay?',
     answer:
-      'Los residentes fiscales uruguayos pagan IRPF Categoría I sobre las rentas de capital (intereses, dividendos, alquileres y ganancias de capital) a una tasa general del 12%; los dividendos de fuente uruguaya, al 7%. Los depósitos a plazo tienen tasas reducidas según moneda y plazo: en pesos 5,5% (hasta 1 año), 2,5% (1 a 3 años) y 0,5% (más de 3 años); en UI 10%, 7% y 5%; en moneda extranjera 12%, 12% y 7%. La deuda pública uruguaya (Bonos del Tesoro, Letras de Tesorería, LRM) está exenta de IRPF, tanto el interés como la ganancia de capital al transferirla. Consultá siempre con un contador y las publicaciones oficiales de la DGI antes de declarar.',
+      'Los residentes fiscales uruguayos pagan IRPF Categoría I sobre las rentas de capital (intereses, dividendos, alquileres y ganancias de capital) a una tasa general del 12%; los dividendos de fuente uruguaya, al 7%.\n' +
+      'Los depósitos a plazo tienen tasas reducidas según moneda y plazo:\n' +
+      '- En pesos: 5,5% (hasta 1 año), 2,5% (1 a 3 años) y 0,5% (más de 3 años).\n' +
+      '- En UI: 10% (hasta 1 año), 7% (1 a 3 años) y 5% (más de 3 años).\n' +
+      '- En moneda extranjera: 12% (hasta 1 año), 12% (1 a 3 años) y 7% (más de 3 años).\n' +
+      'La deuda pública uruguaya (Bonos del Tesoro, Letras de Tesorería, LRM) está exenta de IRPF, tanto el interés como la ganancia de capital al transferirla.\n' +
+      'Consultá siempre con un contador y las publicaciones oficiales de la DGI antes de declarar.',
   },
 ])
 
