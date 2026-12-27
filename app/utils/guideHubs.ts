@@ -9,6 +9,7 @@
 // hub → guide relationship is validated by `guideHubs.test.ts`: every
 // `guideSlugs` entry must resolve to a real guide, no guide belongs to two hubs,
 // and every Reddit-mined guide belongs to exactly one hub.
+import addedGuides from '../contenido/temas.json'
 import { getGuide, type Guide } from './guides'
 
 /** A link from a hub to another page or tool on the site, with a short blurb. */
@@ -53,7 +54,7 @@ export interface GuideHub {
   terms?: readonly string[]
 }
 
-export const guideHubs: readonly GuideHub[] = [
+const hubs: readonly GuideHub[] = [
   {
     slug: 'dolar-y-casas-de-cambio-uruguay',
     title: 'Dólar y casas de cambio en Uruguay',
@@ -2417,6 +2418,23 @@ export const guideHubs: readonly GuideHub[] = [
     relatedHubs: ['derechos-y-reclamos-uruguay', 'pareja-familia-y-dinero-uruguay'],
   },
 ]
+
+/** Guides added to a theme from `contenido/temas.json`: `{ "<hub>": ["<guide>"] }`. A guide written
+ *  as JSON gets its theme there, so publishing it touches no code. They go last. */
+const added: Readonly<Record<string, readonly string[]>> = addedGuides
+
+export const guideHubs: readonly GuideHub[] = hubs.map(hub =>
+  added[hub.slug] ? { ...hub, guideSlugs: [...hub.guideSlugs, ...added[hub.slug]!] } : hub
+)
+
+/** The same themes with the guides each one has in a published catalogue (`utils/contentCatalog.ts`). */
+export function hubsWithThemes(themes: Readonly<Record<string, string>>): GuideHub[] {
+  const slugs = Object.keys(themes)
+  return guideHubs.map(hub => ({
+    ...hub,
+    guideSlugs: slugs.filter(slug => themes[slug] === hub.slug),
+  }))
+}
 
 /** Look up a hub by its slug. */
 export function getHub(slug: string): GuideHub | undefined {

@@ -9,7 +9,8 @@
 // Un dato ausente, mal formado o de más de tres días vuelve como "no hay orden"
 // (`utils/guideIndex.ts`) y la página ordena por fecha.
 //
-// Cacheada una hora: el catálogo cambia con un deploy y el orden, una vez por día.
+// Cacheada una hora: el catálogo cambia con una publicación, que purga el borde, y el orden, una
+// vez por día.
 import { guideIndexAllRows, guideIndexThemes, readGuideOrder } from '../utils/guideIndexData'
 import type { GuideIndexData } from '../../utils/guideIndex'
 
@@ -21,5 +22,5 @@ export default defineEventHandler(async (event): Promise<GuideIndexData> => {
   )
 
   const read = await readGuideOrder()
-  return { rows: guideIndexAllRows, themes: guideIndexThemes, order: read.order, asOf: read.asOf }
+  return { rows: guideIndexAllRows(), themes: guideIndexThemes, order: read.order, asOf: read.asOf }
 })

@@ -10,8 +10,9 @@ export type RichToken =
 
 const MARK = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^()\s]+)\)/g
 
-/** Only a path of this site or an absolute https address is a link. */
+/** Only a path of this site, an absolute https address or a phone to dial is a link. */
 export function isSafeHref(href: string): boolean {
+  if (/^tel:\*?\d{3,15}$/.test(href)) return true
   if (/^\/(?!\/)\S*$/.test(href)) return true
   if (!/^https:\/\/\S+$/.test(href)) return false
   try {

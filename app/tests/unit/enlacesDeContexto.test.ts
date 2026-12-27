@@ -3,6 +3,7 @@ import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { DIRECTORIOS } from '../../utils/directorios'
 import { familiaNavRutas } from '../../utils/familiaNav'
+import { enlacesInternos } from './helpers/contextLinks'
 
 /**
  * Las páginas de lectura que NINGUNA otra página enlaza desde su contenido, y que tampoco tienen
@@ -62,29 +63,19 @@ function archivos(dir: string, extensiones: string[]): string[] {
   })
 }
 
-/**
- * Un destino interno escrito como enlace: `to="/x"`, `:to="localePath('/x')"`, `href="/x"` o
- * `to: '/x'`.
- *
- * Exige el nombre del atributo a propósito. Un barrido por cadenas que empiezan con `/` cuenta
- * también las rutas que `utils/ads.ts` lista para configurar los avisos o las que `bareRoutes.ts`
- * enumera para servirlas sin layout, que no son enlaces: con ese criterio `/offline` figuraba
- * enlazada por el módulo de publicidad.
- */
-const ENLACE = /(?::?to|href)\s*[=:]\s*["']?(?:localePath\()?['"](\/[a-z0-9][a-z0-9\-/]*)['"]/g
-
 const fuentes = [
   ...archivos(PAGES_DIR, ['.vue']),
   ...archivos(join(APP, 'components'), ['.vue']),
   ...archivos(join(APP, 'utils'), ['.ts']),
+  ...archivos(join(APP, 'contenido'), ['.ts', '.json']),
 ]
 
 const entrantes = new Map<string, Set<string>>()
 for (const archivo of fuentes) {
   const texto = readFileSync(archivo, 'utf8')
   const origen = relative(APP, archivo).split(sep).join('/')
-  for (const coincidencia of texto.matchAll(ENLACE)) {
-    const ruta = coincidencia[1]!.replace(/\/$/, '')
+  for (const enlace of enlacesInternos(texto)) {
+    const ruta = enlace.replace(/\/$/, '')
     if (!entrantes.has(ruta)) entrantes.set(ruta, new Set())
     entrantes.get(ruta)!.add(origen)
   }
@@ -523,12 +514,17 @@ describe('ninguna página de lectura queda sin un enlace de contexto', () => {
 
   // El contrapeso de la medición: si el lector de enlaces deja de reconocer una de las formas que
   // usa el repo, la deuda baja sola y el trinquete se afloja sin que nadie arregle nada.
-  it('reconoce las cuatro formas de escribir un enlace interno, y no una ruta de configuración', () => {
-    const leer = (texto: string) => [...texto.matchAll(ENLACE)].map(coincidencia => coincidencia[1])
+  it('reconoce las formas de escribir un enlace interno, y no una ruta de configuración', () => {
+    const leer = enlacesInternos
     expect(leer('<NuxtLink to="/una-ruta">x</NuxtLink>')).toEqual(['/una-ruta'])
     expect(leer('<VBtn :to="localePath(\'/una-ruta\')">x</VBtn>')).toEqual(['/una-ruta'])
     expect(leer('<a href="/una-ruta">x</a>')).toEqual(['/una-ruta'])
     expect(leer("  { label: 'X', to: '/una-ruta' },")).toEqual(['/una-ruta'])
+    expect(leer('{ "label": "X", "to": "/una-ruta" }')).toEqual(['/una-ruta'])
+    expect(leer('"text": "Mirá [esto](/una-ruta) y [lo otro](/otra#ancla)."')).toEqual([
+      '/una-ruta',
+      '/otra',
+    ])
     expect(leer("const SIN_LAYOUT = ['/una-ruta']")).toEqual([])
   })
 

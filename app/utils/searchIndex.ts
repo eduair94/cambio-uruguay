@@ -30,7 +30,7 @@ import {
 } from './currencyPages'
 import { glossary } from './glossary'
 import { guideHubs } from './guideHubs'
-import { guides } from './guides'
+import { guides, type Guide } from './guides'
 import { IMPORT_CATEGORY_INDEX } from './importCategoryIndex'
 import { indicators } from './indicators'
 import { isExtraLocale } from './locales'
@@ -63,6 +63,8 @@ export interface SearchIndexContext {
   t: (key: string, params?: Record<string, unknown>) => string
   /** Current theme mode, used only to label the theme quick action. */
   themeMode?: string
+  /** The guides as published now, when they are not the compiled ones (useLiveGuideList). */
+  guides?: ReadonlyArray<Pick<Guide, 'slug' | 'title' | 'description' | 'tag'>>
 }
 
 /**
@@ -145,7 +147,7 @@ export function buildSearchIndex(ctx: SearchIndexContext): SearchDoc[] {
     )
   }
 
-  for (const guide of guides) {
+  for (const guide of ctx.guides ?? guides) {
     docs.push(
       makeDoc({
         id: `guide:${guide.slug}`,

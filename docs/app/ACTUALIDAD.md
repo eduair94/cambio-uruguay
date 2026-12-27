@@ -40,8 +40,9 @@ contesta 410 y vuelve si se publica de nuevo.
 Lo que ningún validador ve y es de quien escribe: distinguir **propuesto** de **aprobado**, decir lo que
 no se sabe, no acusar a nadie y no sacar una conclusión que ninguna fuente dice.
 
-Los bloques de una sección son `text`, `list`, `steps`, `table`, `note`, `stats` y `calculator` (un
-precio antes y después, o un porcentaje sobre lo que paga hoy quien lee).
+Los bloques de una sección son `text`, `list`, `steps`, `table`, `note`, `stats`, `norm` (la
+frase textual de una norma) y `calculator` (un precio antes y después, o un porcentaje sobre lo que
+paga hoy quien lee). Son los mismos de las guías y las páginas en JSON: `CONTENIDO_SIN_BUILD.md`.
 
 ## Adónde sale cada nota
 

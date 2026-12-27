@@ -6154,6 +6154,18 @@
         "deposito en venta montevideo"
       ],
       "hypothesis": "DataForSEO (Uruguay, 26/12/2026) mide 110 busquedas por mes de galpones en alquiler, 70 de depositos en alquiler, 50 de alquiler de depositos y 50 de galpones en venta: poco volumen con intencion de negocio, y el sitio no tenia ninguna pagina. Contestan los portales, cada uno con lo suyo y sin precio por metro ni filtros de altura, camiones o trifasica. Exito a 28 dias: las dos paginas indexadas y con impresiones propias en galpones en alquiler y en depositos en alquiler."
+    },
+    {
+      "id": "guia-autos-que-no-pagan-patente",
+      "shippedOn": "2026-12-26",
+      "routes": ["/guias/autos-que-no-pagan-patente-uruguay"],
+      "queries": [
+        "autos que no pagan patente uruguay",
+        "desde que año no se paga patente en uruguay",
+        "autos antiguos patente uruguay",
+        "convertir auto a electrico uruguay"
+      ],
+      "hypothesis": "Guia nueva, nacida de una pregunta de r/AutosUy (que auto no cuesta tenerlo). El sitio explicaba como pagar la patente y cuanto paga un electrico, y en ningun lado que un modelo 1975 o anterior tiene patente cero, que el corte es fijo y no de cincuenta anios, ni que la tabla no mira el motor. Las respuestas que hoy circulan son foros. Exito a 28 dias: indexada y con impresiones propias en esas consultas, sin que /guias/pagar-patente-sucive-uruguay pierda porcion."
     }
   ]
 }

@@ -52,6 +52,15 @@ describe('deploy del app: build en paralelo con la compuerta', () => {
     expect(stamp, 'deploy.sh perdió BUILD_STAMP').toBe('.build-fingerprint')
     expect(build).toContain(`cat '$APP_DIR/.output/${stamp}'`)
     expect(build).toContain("test -f '$APP_DIR/.output/server/index.mjs'")
+    // La misma receta en las dos puntas: el árbol sin lo que se publica sin compilar.
+    expect(build).toContain('bash scripts/build-tree.sh')
+    expect(script).toContain('app/scripts/build-tree.sh')
+    // Y el árbol viaja adentro del build: sin él no se publica contenido encima.
+    const tree = /^TREE_STAMP="([^"]+)"$/m.exec(script)?.[1]
+    expect(tree, 'deploy.sh perdió TREE_STAMP').toBeTruthy()
+    expect(build.indexOf(`> .output/${tree}`)).toBeGreaterThan(-1)
+    expect(build.indexOf(`> .output/${tree}`)).toBeLessThan(build.indexOf('tar -C .output'))
+    expect(build + script).not.toContain("'HEAD:app'")
     // La app "contesta" con tres 200 SEGUIDOS, como wait_healthy() de deploy.sh (pm2 reparte
     // round-robin: un solo 200 sale de una instancia sana con la otra en crash-loop). Con un curl
     // solo, build-app salteaba el build y `--check` en `deploy` decía `build` sin nada compilado.
