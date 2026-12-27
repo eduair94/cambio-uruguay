@@ -3,8 +3,9 @@
  * The listing card of the classified directories (autos, motos, computadoras, cortadoras…) and the
  * ONE grid their lists use, `cu-listing-grid`. From 600 px up a CARD with the photo on top, in as
  * many columns as fit. On a phone the photo LEADS inside that grid: full width, 4:3, no box, the
- * facts below (owner, 2026-12-22; rentals since 2026-12-04). Outside the grid (similar adverts at
- * the foot of a sheet) and under 360 px the phone keeps the compact ROW, photo on the left. The
+ * facts below (owner, 2026-12-22; rentals since 2026-12-04). Similar adverts at the foot of a sheet
+ * sit on the grid too since 2026-12-26 («siempre»). Under 360 px the phone keeps the compact ROW,
+ * photo on the left. The
  * reading order is the HTML order in every shape, so nothing uses `order`. docs/app/ESTILOS.md,
  * «Tarjeta de aviso».
  *
