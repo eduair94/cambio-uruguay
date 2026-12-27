@@ -57,7 +57,8 @@
                 <h2 :id="sectionIds[i]" class="cu-section-title guide-anchor mb-3" tabindex="-1">
                   {{ glueFigures(section.heading) }}
                 </h2>
-                <p class="text-body-1 text-grey-lighten-1 guide-prose">
+                <!-- The answer: full ink, never softer than the detail below it. -->
+                <p class="cu-lead guide-prose">
                   {{ glueFigures(section.body) }}
                 </p>
                 <VTable v-if="section.table" class="guide-table cu-mobile-cards mt-3">
@@ -533,11 +534,11 @@ useHead({
   line-height: 1.7;
 }
 
-.guide-prose {
+.guide-prose:not(.cu-lead) {
   line-height: 1.8;
 }
 
-/* Lists, rules and notes after the prose of a section: the grid sets the air between them. */
+/* Lists, rules and notes after the answer of a section: the grid sets the air between them. */
 .guide-blocks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
