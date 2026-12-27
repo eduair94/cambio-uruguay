@@ -312,7 +312,7 @@ useHead(() => ({
 }
 .topic-count {
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-bottom: 10px;
 }
 .topic-count strong {
@@ -342,7 +342,7 @@ useHead(() => ({
 .thread-meta {
   display: block;
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.64);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .related {
   border-top: 1px dashed rgba(var(--v-border-color), 0.22);
@@ -354,7 +354,7 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: rgba(var(--v-theme-on-surface), 0.64);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-bottom: 6px;
 }
 .cross-link {

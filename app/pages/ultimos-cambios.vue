@@ -550,7 +550,7 @@ defineOgImageComponent('Cambio', {
   flex-wrap: wrap;
   gap: 4px 10px;
   margin-top: 3px;
-  color: rgba(var(--v-theme-on-surface), 0.62);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
 }
 
@@ -615,7 +615,7 @@ defineOgImageComponent('Cambio', {
 }
 
 .rate-transition__heading {
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -658,7 +658,7 @@ defineOgImageComponent('Cambio', {
 }
 
 .old-rate {
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   text-decoration: line-through;
 }
 

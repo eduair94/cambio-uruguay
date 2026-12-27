@@ -111,7 +111,7 @@ const { overflows, canPrev, canNext, measure, page, edgeFade } = useScrollEdges(
 .head-count {
   white-space: nowrap;
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
 }
 .more {

@@ -215,7 +215,7 @@ useHead({
 .category-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
-  background: rgba(var(--v-theme-on-surface), 0.03);
+  background: rgb(var(--v-theme-surface));
 }
 
 .category-grid {

@@ -447,7 +447,7 @@ useHead(() => ({
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .regime__pct {
   font-size: 0.8rem;
@@ -465,7 +465,7 @@ useHead(() => ({
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 700;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-top: 10px;
 }
 .regime__facts dd {

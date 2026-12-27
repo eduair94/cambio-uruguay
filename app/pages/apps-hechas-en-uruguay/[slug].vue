@@ -571,7 +571,7 @@ useHead(() => ({
 .af-shot figcaption {
   margin-top: 6px;
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.65);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   text-align: center;
 }
 .af-features {

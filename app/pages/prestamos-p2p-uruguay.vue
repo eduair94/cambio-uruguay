@@ -902,7 +902,7 @@ useHead(() => ({
 }
 .stat-cap {
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.65);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .stat-line .big-n {
   display: block;
@@ -967,7 +967,7 @@ useHead(() => ({
 .cell-note {
   display: block;
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .alt-table :deep(.cell-num) {
   font-variant-numeric: tabular-nums;
@@ -1095,7 +1095,7 @@ useHead(() => ({
 }
 .mintos-year {
   font-size: var(--cu-font-label);
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 /* Checklists */

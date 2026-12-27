@@ -619,7 +619,7 @@ onMounted(() => {
   border: 1px solid var(--hairline);
   font-size: 0.8rem;
   font-weight: 700;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .ine-step--done .ine-step__mark {
@@ -649,7 +649,7 @@ onMounted(() => {
 .ine-step__tool {
   font-size: 0.75rem;
   font-weight: 400;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   overflow-wrap: anywhere;
 }
 
@@ -719,7 +719,7 @@ onMounted(() => {
 
 .ine-log__empty {
   font-family: inherit;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .ine-log__entry {
@@ -733,7 +733,7 @@ onMounted(() => {
 }
 
 .ine-log__args {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .ine-log__reply {

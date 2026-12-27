@@ -388,7 +388,7 @@ useHead({
   font-size: var(--cu-font-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-bottom: 4px;
 }
 
@@ -401,7 +401,7 @@ useHead({
   text-decoration: var(--cu-link-hover, underline);
 }
 .source-publisher {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .comparativa-table th,

@@ -666,7 +666,7 @@ onUnmounted(() => clearTimeout(noResultTimer))
 .v-theme--light {
   .search-palette__input::placeholder,
   .search-palette__group {
-    color: rgba(0, 0, 0, 0.6);
+    color: rgba(0, 0, 0, 0.74);
   }
 
   .search-palette__skeleton-row {

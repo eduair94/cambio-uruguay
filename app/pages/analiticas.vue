@@ -1245,7 +1245,7 @@ defineOgImageComponent('Cambio', {
 
 .market-summary__label {
   overflow: hidden;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1318,7 +1318,7 @@ defineOgImageComponent('Cambio', {
 }
 
 .anomaly-report p {
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .anomaly-report ul {
@@ -1360,7 +1360,7 @@ defineOgImageComponent('Cambio', {
   z-index: 1;
   top: 0;
   background: rgb(var(--v-theme-surface));
-  color: rgba(var(--v-theme-on-surface), 0.64);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.045em;

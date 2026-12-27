@@ -164,7 +164,7 @@ function tierStyle(tier: RankingTierId): Record<string, string> {
 .ranking-tier-empty {
   padding: 8px 2px;
   /* 0.42 measured ~3:1 on the dark surface; small text needs 4.5:1. */
-  color: rgba(var(--v-theme-on-surface), 0.62);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
 }
 

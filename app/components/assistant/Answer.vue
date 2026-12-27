@@ -162,7 +162,7 @@ async function copy() {
   align-items: center;
   gap: 4px;
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .follow-ups {
   display: flex;

@@ -123,7 +123,7 @@ const tableCount = computed(() => rows.value.reduce((n, op) => n + op.tables, 0)
 
 .ine-dt__count {
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin: 8px 0;
   font-variant-numeric: tabular-nums;
 }
