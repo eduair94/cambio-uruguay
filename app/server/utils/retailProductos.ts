@@ -4,6 +4,7 @@ import { withFacebookCovers } from './facebookCovers'
 import { pricewatchHistory } from './priceHistory'
 import { monopatinFichaFacets } from './monopatinFichaFacets'
 import { equiparFichaFacets } from './equiparFichaFacets'
+import { createLastGood } from './lastGood'
 import { softFacet } from './softFacet'
 import {
   EQUIPAR_PRODUCTOS_PROJECTION,
@@ -38,6 +39,13 @@ import {
  */
 const IDS_MAX = 60
 const FACET_MS = 10_000
+
+/**
+ * Las filas de cada búsqueda como salieron la última vez que la base contestó: con el disco trabado
+ * el directorio entero era un 503 (Sentry BACKEND-12, 27/12/2026). Sólo lo publicado: los avisos
+ * cerrados leen otra colección con la misma consulta y no pueden mezclarse acá.
+ */
+const lastGoodPage = createLastGood<{ total: number; rows: unknown[] }>()
 
 export interface RetailProductosSource {
   /** La colección de avisos. Su forma es `EquiparListingRow` en las dos verticales. */
@@ -152,11 +160,25 @@ export async function retailProductosResponse(
     const wantsFicha =
       vertical === 'movilidad' &&
       (query.categoria === 'monopatin-electrico' || query.categoria === 'bicicleta-electrica')
+    const readPage = async () => {
+      const [total, rows] = await Promise.all([
+        model.countDocuments(match).maxTimeMS(FACET_MS),
+        model
+          .find(match)
+          .select(EQUIPAR_PRODUCTOS_PROJECTION)
+          .sort(sort ?? equiparProductosSort(query.orden))
+          .skip((query.page - 1) * EQUIPAR_PRODUCTOS_PER_PAGE)
+          .limit(EQUIPAR_PRODUCTOS_PER_PAGE)
+          .maxTimeMS(FACET_MS)
+          .lean(),
+      ])
+      return { total, rows: rows as unknown[] }
+    }
     // Las facetas y el conteo de sospechosos son el panel de filtros: si una se pasa de su tope con
-    // el mongod trabado, vuelve vacía (softFacet) y la página sale igual. El conteo y las filas no.
+    // el mongod trabado, vuelve vacía (softFacet) y la página sale igual. El conteo y las filas no
+    // pueden volver vacíos: vuelven como estaban la última vez.
     const [
-      total,
-      rows,
+      page,
       suspectSoft,
       categoriasSoft,
       variantesSoft,
@@ -167,15 +189,9 @@ export async function retailProductosResponse(
       fichaSoft,
       eqfichaSoft,
     ] = await Promise.all([
-      model.countDocuments(match).maxTimeMS(FACET_MS),
-      model
-        .find(match)
-        .select(EQUIPAR_PRODUCTOS_PROJECTION)
-        .sort(sort ?? equiparProductosSort(query.orden))
-        .skip((query.page - 1) * EQUIPAR_PRODUCTOS_PER_PAGE)
-        .limit(EQUIPAR_PRODUCTOS_PER_PAGE)
-        .maxTimeMS(FACET_MS)
-        .lean(),
+      sort === undefined
+        ? lastGoodPage(`${vertical}:${JSON.stringify(query)}`, readPage)
+        : readPage().then(value => ({ value, stale: false })),
       softFacet<number>(model.countDocuments({ ...match, suspect: true }).maxTimeMS(FACET_MS), 0),
       softFacet(
         facet(
@@ -251,7 +267,8 @@ export async function retailProductosResponse(
       fichaSoft,
       eqfichaSoft,
     ]
-    const degraded = softs.some(soft => soft.degraded)
+    const { total, rows } = page.value
+    const degraded = page.stale || softs.some(soft => soft.degraded)
     const suspect = suspectSoft.value
     const categorias = categoriasSoft.value
     const variantes = variantesSoft.value
@@ -262,7 +279,8 @@ export async function retailProductosResponse(
     const ficha = fichaSoft.value
     const eqficha = eqfichaSoft.value
 
-    // Un panel incompleto no se guarda en la caché de borde: el próximo pedido lo arma entero.
+    // Un panel incompleto o una copia vieja no se guarda en la caché de borde: el próximo pedido lo
+    // arma entero.
     setResponseHeader(
       event,
       'cache-control',
