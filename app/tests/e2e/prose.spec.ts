@@ -40,8 +40,8 @@ function familyPages(paths: string[]): string[] {
 
 /** The lines of the page's text that still carry the mark of a list. */
 function rawLines(html: string): string[] {
-  const code = /<(?:script|style|textarea|pre|code)\b[\s\S]*?<\/(?:script|style|textarea|pre|code)>/
-  const texts = html.split(new RegExp(`${code.source}|<[^>]+>`))
+  const code = /<(?:script|style|textarea|pre|code)\b[\s\S]*?<\/(?:script|style|textarea|pre|code)>/i
+  const texts = html.split(new RegExp(`${code.source}|<[^>]+>`, 'i'))
   return texts.flatMap(text => text.match(/\n- [^\n]{0,80}/g) ?? []).map(line => line.trim())
 }
 
