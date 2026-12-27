@@ -1238,6 +1238,20 @@ for (const width of [360, 400])
         await expect(ask).toHaveAttribute('href', /asistente-ia\?/)
         await reachable(page.getByTestId('rental-mobile-filters-trigger'))
         if (query) {
+          // «Compartir» sits beside the sources line: with a third item that line wrapped and pushed
+          // the first home 32px down (2026-12-27). The link it gave up lives in the actions menu.
+          const share = await page.locator('.rentals-head .share-trigger').boundingBox()
+          const provenance = page.locator('.rentals-provenance')
+          expect((await provenance.boundingBox())!.height).toBeLessThan(32)
+          expect(share!.x + share!.width).toBeLessThanOrEqual(width)
+          await expect(page.getByTestId('closed-link')).toBeHidden()
+          await page.getByRole('button', { name: 'Guardar o compartir búsqueda' }).click()
+          const closedItem = page.locator('.v-list-item[href="/alquileres-uruguay/alquilados"]')
+          await expect(closedItem).toBeVisible()
+          await expect(closedItem).toContainText('Alquilados y retirados')
+          await page.screenshot({ path: info.outputPath(`menu-${state}-${width}-${theme}.png`) })
+          await page.keyboard.press('Escape')
+          await expect(closedItem).toBeHidden()
           // Five filters: one line of text that opens the chips.
           const chips = page.locator('.rentals-chips .v-chip').filter({ visible: true })
           const summary = page.getByTestId('active-filters-summary')
