@@ -407,7 +407,8 @@
       >
         <strong>Con estos pagos la deuda no se termina nunca.</strong> Los intereses crecen más
         rápido de lo que pagás. No es un problema de esfuerzo: necesitás renegociar la tasa,
-        unificar deudas o pedir un convenio. Pagar el mínimo sólo alimenta el interés.
+        unificar deudas o pedir un convenio. En una tarjeta, pagá por lo menos el mínimo: por ley
+        cubre todos los intereses del mes.
       </VAlert>
 
       <template v-else>
