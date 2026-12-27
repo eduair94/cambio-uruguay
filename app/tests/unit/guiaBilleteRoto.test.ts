@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BILLETES_LEIDO_EL, BILLETE_UMBRAL_PIEZA, billetesGuides } from '../../utils/guidesBilletes'
 import { getGuide, guides } from '../../utils/guides'
 import { guideHubs } from '../../utils/guideHubs'
+import { guideSectionText } from './helpers/guideText'
 
 /**
  * La guía del billete roto, manchado o entintado.
@@ -20,7 +21,7 @@ import { guideHubs } from '../../utils/guideHubs'
  */
 const SLUG = 'billete-roto-o-manchado-uruguay'
 const guia = billetesGuides[0]
-const prosa = guia.sections.map(section => section.body).join('\n')
+const prosa = guia.sections.map(section => guideSectionText(section)).join('\n')
 const respuestas = (guia.faqs ?? []).map(faq => faq.a).join('\n')
 
 describe('la guía del billete roto', () => {

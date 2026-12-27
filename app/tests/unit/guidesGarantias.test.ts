@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { getGuide } from '../../utils/guides'
+import { guideSectionText } from './helpers/guideText'
 
 const g = getGuide('garantias-de-alquiler-uruguay')!
 const text = () =>
   [
     g.title,
     g.description,
-    ...g.sections.map(s => `${s.heading} ${s.body}`),
+    ...g.sections.map(s => `${s.heading} ${guideSectionText(s)}`),
     ...(g.faqs ?? []).map(f => `${f.q} ${f.a}`),
   ].join(' ')
 

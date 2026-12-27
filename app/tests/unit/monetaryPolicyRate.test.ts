@@ -18,6 +18,7 @@ import {
   TPM_LABEL,
   TPM_PCT,
 } from '../../utils/yieldAccounts'
+import { guideSectionText } from './helpers/guideText'
 
 describe('monetaryPolicyRate - el calendario de decisiones', () => {
   it('está ordenado por fecha y cada fecha es de 2026', () => {
@@ -197,7 +198,7 @@ describe('la guía publica el nivel vigente y no un literal viejo', () => {
     const texto = [
       guia.title,
       guia.description,
-      ...guia.sections.map(section => section.body),
+      ...guia.sections.map(section => guideSectionText(section)),
       ...(guia.faqs ?? []).map(faq => `${faq.q} ${faq.a}`),
     ].join(' ')
     expect(texto).not.toContain('undefined')

@@ -54,13 +54,15 @@ import {
   carTransferUniversalRequisitos,
 } from '../../utils/carTransferFees'
 import { redditGuides } from '../../utils/guidesReddit'
+import { guideSectionText } from './helpers/guideText'
 
 // La guía `/guias/transferir-un-auto-uruguay` repite en prosa los conteos y el importe de esta
 // página, escritos a mano. Sin esto, una ficha releída movería la tabla y dejaría a la guía diciendo
 // otra cosa (la primera versión decía «va de $1.419 a $1.780 según el departamento»).
 describe('carTransferFees — la guía de transferencia dice lo mismo que el catálogo', () => {
   const guide = redditGuides.find(g => g.slug === 'transferir-un-auto-uruguay')
-  const body = guide?.sections.find(s => s.heading === 'Los certificados que necesitás')?.body ?? ''
+  const certificates = guide?.sections.find(s => s.heading === 'Los certificados que necesitás')
+  const body = certificates ? guideSectionText(certificates) : ''
 
   it('la sección de certificados existe y enlaza la página de costos', () => {
     expect(body.length).toBeGreaterThan(200)
@@ -116,7 +118,7 @@ describe('carTransferFees — la guía de transferencia dice lo mismo que el cat
     expect(guide?.title).toBe('Transferir un auto: con deuda no se puede')
     const texto = [
       guide?.title,
-      ...(guide?.sections ?? []).map(s => s.body),
+      ...(guide?.sections ?? []).map(s => guideSectionText(s)),
       ...(guide?.steps ?? []).map(s => s.text),
     ].join('\n')
     expect(texto).not.toMatch(/sigue al (auto|vehículo)/i)

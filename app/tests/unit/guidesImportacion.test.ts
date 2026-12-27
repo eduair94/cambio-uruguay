@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { importacionGuides } from '../../utils/guidesImportacion'
 import { getGuide } from '../../utils/guides'
 import { hubOfGuide } from '../../utils/guideHubs'
+import { guideSectionText } from './helpers/guideText'
 
 describe('guía impuesto-temu-uruguay', () => {
   const g = importacionGuides.find(x => x.slug === 'impuesto-temu-uruguay')!
@@ -26,7 +27,7 @@ describe('guía impuesto-temu-uruguay', () => {
     const text = [
       g.title,
       g.description,
-      ...g.sections.map(s => `${s.heading} ${s.body}`),
+      ...g.sections.map(s => `${s.heading} ${guideSectionText(s)}`),
       ...(g.faqs ?? []).map(f => `${f.q} ${f.a}`),
     ].join(' ')
     expect(text).toMatch(/Decreto 50\/026/)
@@ -50,7 +51,7 @@ describe('las guías de importación con el registro de vendedores vigente', () 
   const textOf = (slug: string) => {
     const guide = getGuide(slug)!
     return [
-      ...guide.sections.map(s => s.body),
+      ...guide.sections.map(s => guideSectionText(s)),
       ...(guide.faqs ?? []).map(f => f.a),
       ...(guide.sources ?? []).map(s => s.label),
     ].join(' ')

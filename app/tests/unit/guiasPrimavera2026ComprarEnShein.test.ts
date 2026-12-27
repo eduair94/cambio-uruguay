@@ -19,6 +19,7 @@ import {
   SIMPLIFIED_RATE_PCT,
 } from '../../utils/importRules'
 import { courierImport } from '../../utils/importTax'
+import { guideSectionText } from './helpers/guideText'
 
 const g = getGuide('comprar-en-shein-desde-uruguay')!
 
@@ -27,14 +28,14 @@ const text = () =>
   [
     g.title,
     g.description,
-    ...g.sections.flatMap(s => [s.heading, s.body, ...(s.table?.rows.flat() ?? [])]),
+    ...g.sections.flatMap(s => [s.heading, guideSectionText(s), ...(s.table?.rows.flat() ?? [])]),
     ...(g.steps ?? []).map(s => `${s.name} ${s.text}`),
     ...(g.faqs ?? []).map(f => `${f.q} ${f.a}`),
   ].join('\n')
 
 /** Cada bloque que se lee como una unidad: una sección, un paso o una respuesta. */
 const blocks = () => [
-  ...g.sections.map(s => `${s.heading}\n${s.body}\n${(s.table?.rows.flat() ?? []).join(' ')}`),
+  ...g.sections.map(s => `${s.heading}\n${guideSectionText(s)}\n${(s.table?.rows.flat() ?? []).join(' ')}`),
   ...(g.steps ?? []).map(s => `${s.name}\n${s.text}`),
   ...(g.faqs ?? []).map(f => `${f.q}\n${f.a}`),
 ]
@@ -76,8 +77,8 @@ describe('guía de comprar en Shein desde Uruguay', () => {
   })
 
   it('dice cómo comprobarlo en el checkout y con qué fecha lo leyó', () => {
-    expect(section(/Cómo comprobarlo/).body).toMatch(/checkout/)
-    expect(section(/Cómo comprobarlo/).body).toMatch(/no podés escribir tu dirección/)
+    expect(guideSectionText(section(/Cómo comprobarlo/))).toMatch(/checkout/)
+    expect(guideSectionText(section(/Cómo comprobarlo/))).toMatch(/no podés escribir tu dirección/)
     expect(text()).toContain('20 de noviembre de 2026')
     expect(text()).not.toContain('21 de octubre de 2026')
     const filas = section(/Shein envía a Uruguay/).table!.rows.map(r => r[0])
@@ -141,7 +142,7 @@ describe('guía de comprar en Shein desde Uruguay', () => {
     expect(sheinCartExample(75).total).toBe(107.9)
     expect(sheinCartExample(80).total).toBe(100)
     expect(sheinCartExample(30).totalNoFranchise).toBe(68.64)
-    const pagas = section(/Cuánto pagás/).body
+    const pagas = guideSectionText(section(/Cuánto pagás/))
     expect(pagas).toContain(`US$ ${POSTAL_IVA_MIN_USD}`)
     expect(pagas).toContain('US$ 90,90')
     expect(pagas).toContain('US$ 107,90')
@@ -161,9 +162,9 @@ describe('guía de comprar en Shein desde Uruguay', () => {
     const s = section(/^Cómo comprar en Shein desde Uruguay/)
     expect(g.sections.indexOf(s)).toBe(1)
     for (const dato of ['shein.com', 'app', 'dólares', 'pesos uruguayos', 'cuotas', 'débito'])
-      expect(s.body).toContain(dato)
-    expect(s.body).toMatch(/mínimo de compra/)
-    expect(s.body).toMatch(/Sobre nosotros/)
+      expect(guideSectionText(s)).toContain(dato)
+    expect(guideSectionText(s)).toMatch(/mínimo de compra/)
+    expect(guideSectionText(s)).toMatch(/Sobre nosotros/)
   })
 
   it('contesta cuánto demora, con la palabra que se busca y el total desde el pago', () => {
@@ -175,12 +176,12 @@ describe('guía de comprar en Shein desde Uruguay', () => {
     // días laborables: si Shein cambia su tabla y estas constantes, hay que reescribirla.
     expect(min).toBe(9)
     expect(max).toBe(16)
-    expect(s.body).toContain('casi dos semanas como mínimo y algo más de tres como máximo')
-    expect(s.body).toMatch(new RegExp(`^Entre ${min} y ${max} días laborables desde que pagás`))
+    expect(guideSectionText(s)).toContain('casi dos semanas como mínimo y algo más de tres como máximo')
+    expect(guideSectionText(s)).toMatch(new RegExp(`^Entre ${min} y ${max} días laborables desde que pagás`))
     // Shein no dice si el plazo incluye la aduana: no se afirma ni que la incluye ni que no.
-    expect(s.body).toContain('Shein no dice si ese plazo incluye el despacho en la Aduana')
+    expect(guideSectionText(s)).toContain('Shein no dice si ese plazo incluye el despacho en la Aduana')
     expect(text()).not.toMatch(/no cuenta (el paso por|el despacho en) la aduana/i)
-    expect(s.body).toMatch(/48 horas/)
+    expect(guideSectionText(s)).toMatch(/48 horas/)
     expect(s.table!.rows.flat()).toEqual(
       expect.arrayContaining([`${min} días laborables`, `${max} días laborables`])
     )
@@ -191,21 +192,21 @@ describe('guía de comprar en Shein desde Uruguay', () => {
 
   it('dice qué pasa después de pagar sin nombrar una empresa que Shein no nombra', () => {
     const s = section(/^Después de pagar/)
-    expect(s.body).toContain('(art. 9)')
-    expect(s.body).toMatch(/cédula/)
-    expect(s.body).toMatch(/17track/)
-    expect(s.body).toMatch(/código de seguridad/)
+    expect(guideSectionText(s)).toContain('(art. 9)')
+    expect(guideSectionText(s)).toMatch(/cédula/)
+    expect(guideSectionText(s)).toMatch(/17track/)
+    expect(guideSectionText(s)).toMatch(/código de seguridad/)
     expect(linksOf(/^Después de pagar/)).toEqual([
       '/declarar-compra-exterior-uruguay',
       '/donde-te-entregan-el-paquete-uruguay',
     ])
     expect(text()).not.toMatch(/MailAmerica|\bUES\b/i)
     // Ninguna fuente dice que el número del operador sea el de Shein: se identifica por 17track.
-    expect(s.body).not.toMatch(/número de envío sea el de/)
+    expect(guideSectionText(s)).not.toMatch(/número de envío sea el de/)
   })
 
   it('no concluye nada sobre el IVA de un pedido a un casillero de Miami', () => {
-    const s = section(/Directo o por casillero/).body
+    const s = guideSectionText(section(/Directo o por casillero/))
     // Con una dirección de EE. UU. los términos redirigen al sitio de ese país, con otro vendedor.
     expect(s).toContain('Fashion Choice Pte. Ltd. (5.5)')
     expect(s).toMatch(/redirigir al sitio local/)
@@ -221,7 +222,7 @@ describe('guía de comprar en Shein desde Uruguay', () => {
     expect(faq.a).toMatch(/régimen general de importación/)
     expect(faq.a).toMatch(/despachante de aduana/)
     // La FAQ no sale en el HTML del servidor: la sección lo dice también.
-    expect(section(/carrito/).body).toMatch(/despachante de aduana/)
+    expect(guideSectionText(section(/carrito/))).toMatch(/despachante de aduana/)
   })
 
   it('un solo plazo para faltantes o daños: los cinco días de los términos', () => {
@@ -247,11 +248,11 @@ describe('guía de comprar en Shein desde Uruguay', () => {
   })
 
   it('publica los plazos de la política vigente de Shein, cada uno con su fecha de arranque', () => {
-    const reclamos = section(/no llega/).body
+    const reclamos = guideSectionText(section(/no llega/))
     expect(reclamos).toMatch(/90 días desde la fecha de pago/)
     expect(reclamos).toMatch(/60 días desde la fecha de entrega/)
     expect(reclamos).toMatch(/180 días desde la fecha del pedido/)
-    const devoluciones = section(/devoluciones/i).body
+    const devoluciones = guideSectionText(section(/devoluciones/i))
     expect(devoluciones).toMatch(/30 días posteriores a la recepción/)
     expect(devoluciones).toMatch(/autogestionada/)
     expect(devoluciones).toMatch(/no se reembolsa/)

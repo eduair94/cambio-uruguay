@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { getGuide } from '../../utils/guides'
+import { guideSectionText } from './helpers/guideText'
 
 const g = getGuide('como-saber-si-tengo-deudas-uruguay')!
 
@@ -11,7 +12,7 @@ const text = () =>
   [
     g.title,
     g.description,
-    ...g.sections.flatMap(s => [s.heading, s.body, ...(s.table?.rows.flat() ?? [])]),
+    ...g.sections.flatMap(s => [s.heading, guideSectionText(s), ...(s.table?.rows.flat() ?? [])]),
     ...(g.faqs ?? []).map(f => `${f.q} ${f.a}`),
   ].join(' ')
 
@@ -19,7 +20,7 @@ const text = () =>
 const blocks = () => [
   ...g.sections.map(s => ({
     donde: s.heading,
-    texto: [s.heading, s.body, ...(s.table?.rows.flat() ?? [])].join(' '),
+    texto: [s.heading, guideSectionText(s), ...(s.table?.rows.flat() ?? [])].join(' '),
   })),
   ...(g.faqs ?? []).map(f => ({ donde: `FAQ «${f.q}»`, texto: `${f.q} ${f.a}` })),
 ]
@@ -97,8 +98,8 @@ describe('guía: cómo saber si tengo deudas en Uruguay', () => {
 
   it('dice que la consulta del BCU exige registrarse y no la llama gratis', () => {
     const bcu = g.sections.find(s => /Central de Riesgos del BCU/.test(s.heading))!
-    expect(bcu.body).toMatch(/registrarse/)
-    expect(bcu.body).not.toMatch(/BCU[^.]*gratis|gratis[^.]*BCU/)
+    expect(guideSectionText(bcu)).toMatch(/registrarse/)
+    expect(guideSectionText(bcu)).not.toMatch(/BCU[^.]*gratis|gratis[^.]*BCU/)
   })
 
   it('los plazos del registro viajan con su norma', () => {

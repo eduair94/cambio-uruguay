@@ -15,6 +15,7 @@
 import { describe, expect, it } from 'vitest'
 import { getGuide } from '../../utils/guides'
 import { guideHubs } from '../../utils/guideHubs'
+import { guideSectionText } from './helpers/guideText'
 
 const SLUG = 'jubilacion-parcial-uruguay'
 const guide = getGuide(SLUG)
@@ -27,7 +28,7 @@ function texto(): string {
     g.description,
     ...g.sections.flatMap(s => [
       s.heading,
-      s.body,
+      guideSectionText(s),
       ...(s.table ? [...s.table.headers, ...s.table.rows.flat()] : []),
     ]),
     ...(g.steps ?? []).flatMap(s => [s.name, s.text]),
@@ -61,7 +62,7 @@ describe('no confunde el régimen vigente con el derogado', () => {
   it('cada vez que nombra la Ley 19.160 dice que está derogada', () => {
     const bloques = [
       guide!.description,
-      ...guide!.sections.flatMap(s => [s.body, ...(s.table?.rows.flat() ?? [])]),
+      ...guide!.sections.flatMap(s => [guideSectionText(s), ...(s.table?.rows.flat() ?? [])]),
       ...(guide!.faqs ?? []).map(f => f.a),
     ]
     const offenders = bloques

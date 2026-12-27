@@ -19,13 +19,14 @@
 import { describe, expect, it } from 'vitest'
 import { getGuide } from '../../utils/guides'
 import { guideHubs } from '../../utils/guideHubs'
+import { guideSectionText } from './helpers/guideText'
 
 const guide = getGuide('bien-de-familia-uruguay')
 const prose = () =>
   [
     guide!.title,
     guide!.description,
-    ...guide!.sections.flatMap(s => [s.heading, s.body]),
+    ...guide!.sections.flatMap(s => [s.heading, guideSectionText(s)]),
     ...(guide!.steps ?? []).flatMap(s => [s.name, s.text]),
     ...(guide!.faqs ?? []).flatMap(f => [f.q, f.a]),
   ].join('\n')

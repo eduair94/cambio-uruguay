@@ -15,6 +15,7 @@ import { getTerm } from '../../utils/glossary'
 import { getGuide } from '../../utils/guides'
 import { indicatorFromSlug } from '../../utils/indicators'
 import { BPC_2025 } from '../../utils/irpfCasos'
+import { guideSectionText } from './helpers/guideText'
 
 const g = getGuide('irpf-de-alquileres-uruguay')!
 
@@ -29,7 +30,7 @@ const text = () =>
   [
     g.title,
     g.description,
-    ...g.sections.flatMap(s => [s.heading, s.body, ...(s.table?.rows.flat() ?? [])]),
+    ...g.sections.flatMap(s => [s.heading, guideSectionText(s), ...(s.table?.rows.flat() ?? [])]),
     ...(g.steps ?? []).flatMap(s => [s.name, s.text]),
     ...(g.faqs ?? []).map(f => `${f.q} ${f.a}`),
   ].join(' ')
@@ -80,14 +81,14 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
 
   it('trae el ejemplo de la DGI con su vencimiento, y el boleto con su código', () => {
     const s = section(/Cuánto pagás/)
-    expect(s.body).toContain('$ 30.000')
-    expect(s.body).toContain('$ 3.150')
-    expect(s.body).toContain('25 de setiembre de 2026')
+    expect(guideSectionText(s)).toContain('$ 30.000')
+    expect(guideSectionText(s)).toContain('$ 3.150')
+    expect(guideSectionText(s)).toContain('25 de setiembre de 2026')
     const pago = section(/boleto 2908/)
-    expect(pago.body).toContain('2908')
-    expect(pago.body).toContain('111')
-    expect(pago.body).toMatch(/plataformas digitales/)
-    expect(pago.body).toMatch(/no son agentes de retención/)
+    expect(guideSectionText(pago)).toContain('2908')
+    expect(guideSectionText(pago)).toContain('111')
+    expect(guideSectionText(pago)).toMatch(/plataformas digitales/)
+    expect(guideSectionText(pago)).toMatch(/no son agentes de retención/)
     expect(g.steps?.length ?? 0).toBeGreaterThanOrEqual(4)
     expect(g.steps!.map(s => s.text).join(' ')).toContain('08/2026')
   })
@@ -108,20 +109,20 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
   it('nombra a los agentes de retención y la opción de dejar la retención como definitiva', () => {
     const s = section(/inmobiliaria, la Contaduría o ANDA/)
     for (const name of ['Contaduría General de la Nación', 'ANDA', 'CEDE', 'Decreto 148/007'])
-      expect(s.body).toContain(name)
-    expect(s.body).toMatch(/art\. 45/)
-    expect(s.body).toMatch(/art\. 17/)
+      expect(guideSectionText(s)).toContain(name)
+    expect(guideSectionText(s)).toMatch(/art\. 45/)
+    expect(guideSectionText(s)).toMatch(/art\. 17/)
   })
 
   it('arma los topes de la exoneración con la BPC compartida, sin montos escritos a mano', () => {
     const tope = pesos(SMALL_LANDLORD_MAX_BPC * URUGUAY.bpc)
     const otras = pesos(SMALL_LANDLORD_OTHER_CAPITAL_MAX_BPC * URUGUAY.bpc)
     const s = section(/A partir de qué monto/)
-    expect(s.body).toContain(tope)
-    expect(s.body).toContain(otras)
-    expect(s.body).toContain(pesos(URUGUAY.bpc))
-    expect(s.body).toContain('secreto bancario')
-    expect(s.body).toMatch(/art\. 38/)
+    expect(guideSectionText(s)).toContain(tope)
+    expect(guideSectionText(s)).toContain(otras)
+    expect(guideSectionText(s)).toContain(pesos(URUGUAY.bpc))
+    expect(guideSectionText(s)).toContain('secreto bancario')
+    expect(guideSectionText(s)).toMatch(/art\. 38/)
     expect(g.faqs!.map(f => f.a).join(' ')).toContain(tope)
   })
 
@@ -157,8 +158,8 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
     expect(byRent['$ 20.000']![3]).toContain('dentro')
     // Sin mínimo: dicho en la sección, no sólo en la FAQ (las respuestas de la FAQ no salen en el
     // HTML del servidor, sólo en el JSON-LD).
-    expect(s.body).toContain('No hay un monto mínimo')
-    expect(s.body).toContain(pesos(topeAnual))
+    expect(guideSectionText(s)).toContain('No hay un monto mínimo')
+    expect(guideSectionText(s)).toContain(pesos(topeAnual))
   })
 
   it('la tabla de retención lista quién retiene y quién no', () => {
@@ -171,7 +172,7 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
   })
 
   it('nombra los medios de pago de la DGI y la base del anticipo', () => {
-    const pago = section(/boleto 2908/).body
+    const pago = guideSectionText(section(/boleto 2908/))
     for (const name of ['Abitab', 'Red Pagos', 'BANRED', '662/007', 'numeral 18']) {
       expect(pago).toContain(name)
     }
@@ -180,12 +181,12 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
 
   it('cuenta la devolución del excedente, la opción por todos y el alquiler impago', () => {
     const s = section(/definitivo o declarar por lo real/)
-    expect(s.body).toContain('devolución')
-    expect(s.body).toContain('662/007')
-    expect(s.body).toContain('numeral 2')
-    expect(s.body).toContain('numeral 17')
-    expect(s.body).toContain('tres meses')
-    expect(s.body).toContain('Decreto 148/007, art. 13')
+    expect(guideSectionText(s)).toContain('devolución')
+    expect(guideSectionText(s)).toContain('662/007')
+    expect(guideSectionText(s)).toContain('numeral 2')
+    expect(guideSectionText(s)).toContain('numeral 17')
+    expect(guideSectionText(s)).toContain('tres meses')
+    expect(guideSectionText(s)).toContain('Decreto 148/007, art. 13')
     const tos = s.links!.map(l => l.to)
     expect(tos).toContain('/contribucion-inmobiliaria-uruguay')
     expect(tos).toContain('/impuesto-de-primaria-uruguay')
@@ -194,21 +195,21 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
   it('explica la conversión del alquiler en dólares con la norma, sin un tipo de cambio fijo', () => {
     const s = section(/en dólares/)
     for (const word of ['interbancaria', 'comprador billete', '150/007', '662/007'])
-      expect(s.body).toContain(word)
+      expect(guideSectionText(s)).toContain(word)
     expect(s.links!.map(l => l.to)).toContain('/cotizacion-del-bcu')
     // El histórico enlazado es el del BCU, no el de las pizarras que la sección descarta.
     expect(s.links!.map(l => l.to)).toContain('/historico/bcu/usd')
     expect(s.links!.map(l => l.to)).not.toContain('/historico')
     // Ningún monto en pesos ni cotización congelada en la sección.
-    expect(s.body).not.toMatch(/\$ \d/)
+    expect(guideSectionText(s)).not.toMatch(/\$ \d/)
     // Cómo se convierten los dólares para el tope de 40 BPC no lo dice ninguna fuente.
-    expect(s.body).not.toMatch(/se comparan ya convertidos/)
+    expect(guideSectionText(s)).not.toMatch(/se comparan ya convertidos/)
   })
 
   it('el tope es anual: el monto por mes sólo vale si se cobra lo mismo los doce meses', () => {
     const porMes = pesos((40 * URUGUAY.bpc) / 12)
     const minimo = g.faqs!.find(f => /A partir de qué monto/.test(f.q))!.a
-    for (const t of [g.sections[0]!.body, minimo]) {
+    for (const t of [guideSectionText(g.sections[0]!), minimo]) {
       expect(t).toContain(`${porMes} por mes si cobrás lo mismo los doce meses`)
       expect(t).not.toMatch(/Lo único que te deja/)
     }
@@ -234,7 +235,7 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
     // 2024: los literales de la DGI salen de la misma BPC (247.080 / 40 = 18.531 / 3 = 6.177).
     expect(byYear['2024']).toEqual(['$ 247.080', '$ 20.590', '$ 18.531'])
     expect(247_080 / 40).toBe(18_531 / 3)
-    const body = section(/A partir de qué monto/).body
+    const body = guideSectionText(section(/A partir de qué monto/))
     expect(body).toContain('No hay un monto a partir del cual')
     expect(body).toContain('19.889')
     const tos = section(/A partir de qué monto/).links!.map(l => l.to)
@@ -246,8 +247,8 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
     const s = section(/Formularios 5500 y 5600/)
     const forms = s.table!.rows.map(r => r[0])
     expect(forms).toEqual(['5500', '5600', '5501'])
-    expect(s.body).toContain('02/2022')
-    expect(s.body).toContain('31 de diciembre del año de la solicitud')
+    expect(guideSectionText(s)).toContain('02/2022')
+    expect(guideSectionText(s)).toContain('31 de diciembre del año de la solicitud')
     const sourceUrls = (g.sources ?? []).map(src => src.url).join(' ')
     for (const slug of [
       'formulario-5500-solicitud-constancia-exoneracion-arrendamiento',
@@ -283,14 +284,14 @@ describe('guía de IRPF de alquileres (lado del propietario)', () => {
 
   it('cubre matrimonio, herederos y no residentes', () => {
     const familia = section(/matrimonio/)
-    expect(familia.body).toMatch(/mitad y mitad/)
-    expect(familia.body).toMatch(/capitulaciones/)
-    expect(familia.body).toMatch(/sucesión esté inscripta en la DGI/)
+    expect(guideSectionText(familia)).toMatch(/mitad y mitad/)
+    expect(guideSectionText(familia)).toMatch(/capitulaciones/)
+    expect(guideSectionText(familia)).toMatch(/sucesión esté inscripta en la DGI/)
     const irnr = section(/no sos residente/)
-    expect(irnr.body).toContain('IRNR')
-    expect(irnr.body).toContain('código 200')
-    expect(irnr.body).toContain('NIE')
-    expect(irnr.body).toMatch(/no puede pedir la exoneración/)
+    expect(guideSectionText(irnr)).toContain('IRNR')
+    expect(guideSectionText(irnr)).toContain('código 200')
+    expect(guideSectionText(irnr)).toContain('NIE')
+    expect(guideSectionText(irnr)).toMatch(/no puede pedir la exoneración/)
   })
 
   it('no compite con las páginas vecinas: las enlaza', () => {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { getGuide } from '../../utils/guides'
 import { hubOfGuide } from '../../utils/guideHubs'
 import { trabajoBpsGuides } from '../../utils/guidesTrabajoBps'
+import { guideSectionText } from './helpers/guideText'
 
 // Guía del 2026-09-22 para los ocho casos del autocompletado que la página de fechas no cubría
 // (3 meses de antigüedad, en negro, certificado, atraso, seguro de paro, jubilados, IRPF, «cuántos
@@ -40,7 +41,7 @@ describe('guía aguinaldo-casos-especiales-uruguay', () => {
     const text = [
       g.title,
       g.description,
-      ...g.sections.map(s => `${s.heading} ${s.body}`),
+      ...g.sections.map(s => `${s.heading} ${guideSectionText(s)}`),
       ...(g.faqs ?? []).map(f => `${f.q} ${f.a}`),
     ].join(' ')
     expect(text).toMatch(/Decreto 113\/026/)
@@ -57,7 +58,7 @@ describe('guía aguinaldo-casos-especiales-uruguay', () => {
   })
 
   it('no afirma lo que las fuentes no dicen', () => {
-    const text = g.sections.map(s => s.body).join(' ')
+    const text = g.sections.map(s => guideSectionText(s)).join(' ')
     // El seguro de paro: ausencia verificada, nunca «no genera» como cita oficial.
     expect(text).not.toMatch(/no genera/i)
     // El BSE: no se dice ni que paga ni que no paga la cuota parte.

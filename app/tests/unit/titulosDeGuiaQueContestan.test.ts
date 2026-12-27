@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getGuide } from '../../utils/guides'
+import { guideSectionText } from './helpers/guideText'
 
 /**
  * Los títulos de guía que NOMBRABAN el tema mientras su propia descripción ya traía la respuesta.
@@ -42,7 +43,7 @@ const textoDe = (slug: string) => {
   const guia = getGuide(slug)
   expect(guia, `falta la guía ${slug}`).toBeDefined()
   const g = guia!
-  const partes = [g.description, ...g.sections.flatMap(s => [s.heading, s.body])]
+  const partes = [g.description, ...g.sections.flatMap(s => [s.heading, guideSectionText(s)])]
   for (const faq of g.faqs ?? []) partes.push(faq.q, faq.a)
   for (const step of g.steps ?? []) partes.push(step.name, step.text)
   return partes.join('\n')

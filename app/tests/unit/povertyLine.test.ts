@@ -27,6 +27,7 @@ import {
   rentItem,
   tenureGap,
 } from '../../utils/povertyLine'
+import { guideSectionText } from './helpers/guideText'
 
 /** Igual que en `seoTitleBudget.test.ts`: la marca se agrega sólo si no está ya. */
 const withBrand = (title: string) =>
@@ -39,7 +40,7 @@ const guideText = [
   guide.description,
   ...guide.sections.flatMap(section => [
     section.heading,
-    section.body,
+    guideSectionText(section),
     ...(section.table?.headers ?? []),
     ...(section.table?.rows.flat() ?? []),
   ]),

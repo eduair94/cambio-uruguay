@@ -19,6 +19,7 @@ import {
   payrollFreeTransferCap,
   payrollMiles,
 } from '../../utils/payrollAccount'
+import { guideSectionText } from './helpers/guideText'
 
 const GUIDE = 'cuenta-sueldo-elegir-banco-uruguay'
 
@@ -131,7 +132,7 @@ describe('la guía que compone ese catálogo', () => {
 
   it('no publica el tope de la transferencia convertido a pesos', () => {
     const texto = [
-      ...(guide?.sections ?? []).map(s => `${s.heading} ${s.body}`),
+      ...(guide?.sections ?? []).map(s => `${s.heading} ${guideSectionText(s)}`),
       ...(guide?.faqs ?? []).map(f => `${f.q} ${f.a}`),
     ].join(' ')
     expect(texto).toContain('UI 2.000')

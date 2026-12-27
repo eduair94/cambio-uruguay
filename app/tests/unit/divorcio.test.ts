@@ -15,6 +15,7 @@
 import { describe, expect, it } from 'vitest'
 import { getGuide } from '../../utils/guides'
 import { temasDeRuta } from '../../utils/temaVecinos'
+import { guideSectionText } from './helpers/guideText'
 
 const SLUG = 'divorcio-por-sola-voluntad-uruguay'
 const RUTA = `/guias/${SLUG}`
@@ -24,7 +25,7 @@ const guia = getGuide(SLUG)
 /** Todo el texto que la página publica: descripción, secciones, pasos y preguntas. */
 const texto = (() => {
   const g = guia!
-  const partes = [g.description, ...g.sections.flatMap(s => [s.heading, s.body])]
+  const partes = [g.description, ...g.sections.flatMap(s => [s.heading, guideSectionText(s)])]
   for (const faq of g.faqs ?? []) partes.push(faq.q, faq.a)
   for (const step of g.steps ?? []) partes.push(step.name, step.text)
   return partes.join('\n')
