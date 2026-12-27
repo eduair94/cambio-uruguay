@@ -1,4 +1,4 @@
-// Una corrida del directorio de negocios: a lo sumo un barrido, después las fichas, los sitios web y las
+// Una corrida del directorio de negocios: un barrido (todos, la primera vez), después las fichas, los sitios web y las
 // lecturas de Claude que falten, y al final se publica. Cada respuesta se guarda antes de usarla: una corrida
 // cortada sigue donde quedó sin volver a pagar.
 import { buildSnapshot, daysBetween, isOpen, sweepIsThin } from "./build";
@@ -22,10 +22,10 @@ const SWEEP_EVERY_DAYS = 26;
 const RETRY_SWEEP_DAYS = [3, 14];
 /** Dos barridos flacos que traen casi lo mismo dicen la verdad: ésos son los que hay. */
 const SAME_FOUND = 0.1;
-const DETAILS_EVERY_DAYS = 180;
-const SITE_EVERY_DAYS = 60;
+const DETAILS_EVERY_DAYS = 90;
+const SITE_EVERY_DAYS = 30;
 const DETAILS_RETRY_DAYS = [3, 14, 60];
-const SITE_RETRY_DAYS = [3, 14, 60];
+const SITE_RETRY_DAYS = [3, 14, 30];
 /** Claude no contestó: mañana, detrás de los que nunca se preguntaron. Contestó algo que no sirve: el mes que viene. */
 const SILENT_RETRY_DAYS = [1];
 const UNUSABLE_RETRY_DAYS = [30, 90];
@@ -250,12 +250,32 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   const take: TakeCall = kind => store.take(`calls.${month}.${kind}`, kind === "nearby" ? NEARBY_PER_MONTH : DETAILS_PER_MONTH);
   let ok = true;
 
-  const due = options.noGoogle ? null : await dueRubro(store, day, options.only);
-  if (due) ok = await sweep(due, options, take, log);
+  const swept = new Set<string>();
+  let due = options.noGoogle ? null : await dueRubro(store, day, options.only);
+  while (due) {
+    ok = await sweep(due, options, take, log);
+    swept.add(due.key);
+    // Uno por día alcanza para releerlos a todos. Los que nunca se publicaron van seguidos, para no esperar una semana.
+    const next = options.only || !ok || Date.now() >= options.until ? null : await dueRubro(store, day);
+    due = next && !swept.has(next.key) && !(await store.state(next.key)).sweptAt ? next : null;
+  }
 
   const rubros = options.only ? RUBROS.filter(rubro => rubro.key === options.only) : RUBROS;
   const states = new Map(await Promise.all(rubros.map(async rubro => [rubro.key, await store.state(rubro.key)] as const)));
   const places = (await Promise.all(rubros.map(rubro => store.places(rubro.key)))).flat();
+  const publish = async (report: (line: string) => void): Promise<void> => {
+    for (const rubro of rubros) {
+      const { sweptAt } = states.get(rubro.key)!;
+      if (!sweptAt) continue;
+      const snapshot = buildSnapshot(places.filter(place => place.rubro === rubro.key), rubro, sweptAt, now, day);
+      if (!snapshot.entries.length) continue;
+      await store.publish(snapshot);
+      const having = (what: (entry: (typeof snapshot.entries)[number]) => unknown): number => snapshot.entries.filter(what).length;
+      report(`${rubro.key}: ${snapshot.entries.length} publicados, ${having(entry => entry.website)} con sitio, ${having(entry => entry.services.length)} con servicios, ${having(entry => entry.prices.length)} con precios`);
+    }
+  };
+  // Lo recién barrido sale ya: los sitios web pueden llevar otra media hora.
+  if (swept.size) await publish(() => undefined);
   if (!options.noGoogle) {
     const queue = detailsQueue(places, states, day);
     const known = new Set(places.map(place => `${place.rubro} ${place.placeId}`));
@@ -269,14 +289,6 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   const claude = await readWithClaude(groups, options);
   log(`${sites} sitios web leídos; Claude leyó ${claude.read} de ${claude.asked}`);
 
-  for (const rubro of rubros) {
-    const { sweptAt } = states.get(rubro.key)!;
-    if (!sweptAt) continue;
-    const snapshot = buildSnapshot(places.filter(place => place.rubro === rubro.key), rubro, sweptAt, now, day);
-    if (!snapshot.entries.length) continue;
-    await store.publish(snapshot);
-    const having = (what: (entry: (typeof snapshot.entries)[number]) => unknown): number => snapshot.entries.filter(what).length;
-    log(`${rubro.key}: ${snapshot.entries.length} publicados, ${having(entry => entry.website)} con sitio, ${having(entry => entry.services.length)} con servicios, ${having(entry => entry.prices.length)} con precios`);
-  }
+  await publish(log);
   return ok;
 }

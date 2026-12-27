@@ -29,14 +29,17 @@ El cupo del mes alcanza para unos diez rubros. Más que eso pide subir `SWEEP_EV
 
 1. **Un barrido**, si a algún rubro le toca (26 días). Google muestra 60 resultados como mucho por búsqueda: el país se
    cubre con cuadrados que se parten en cuatro donde hay más, y los cuadrados que sirvieron quedan de plan para la vez
-   siguiente (`sweep.ts`). Los primeros días entra un rubro por corrida.
+   siguiente (`sweep.ts`). La primera corrida barre todos los rubros seguidos; después, uno por día.
 2. **Fichas** (sitio web y horario): primero los que faltaron en el barrido, después los nunca mirados, de más a
-   menos opiniones. 300 por corrida, una vez cada 180 días por negocio.
+   menos opiniones. 300 por corrida, una vez cada 90 días por negocio.
 3. **Sitios web propios** (`site.ts`, sobre el lector de residenciales): hasta 8 páginas, primero las de precios,
-   `robots.txt` respetado, cada 60 días. Una red social, un linktree o una guía ajena no son su sitio. Una cadena se
+   `robots.txt` respetado, cada 30 días. Una red social, un linktree o una guía ajena no son su sitio. Una cadena se
    lee una vez.
 4. **Claude** (`reading.ts`), sólo si el texto cambió.
-5. **Publica** un documento por rubro en `businessdirectories`.
+5. **Publica** un documento por rubro en `businessdirectories`, también apenas termina un barrido.
+
+`classes/freshness/registry.ts` vigila cada rubro: avisa si el directorio lleva 3 días sin escribirse o un rubro, 40 sin
+releerse de Google.
 
 Reglas:
 
@@ -85,7 +88,7 @@ cruda se guarda, así que cambiar una regla de `accept.ts` no vuelve a pagar nad
 
 **Vencimientos.** Una promoción vale hasta la fecha escrita más cerca (su renglón, el de abajo o el título de arriba); la
 que no dice ninguna, 30 días desde la última vez que el sitio la mostró. Un sitio que deja de contestar se reintenta, y a
-los 120 días de su última lectura (`READING_DAYS`) deja de publicarse todo lo que decía.
+los 80 días de su última lectura (`READING_DAYS`) deja de publicarse todo lo que decía.
 
 ## Google
 

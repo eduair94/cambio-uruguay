@@ -2,8 +2,8 @@
 // dentistas, ferreterías, farmacias… de Google Maps, con lo que cada uno dice en su propio sitio web.
 // La corrida está en classes/negocios/run.ts; docs/app/NEGOCIOS.md cuenta por qué es así.
 //
-// Barre a lo sumo un rubro por corrida, el que tiene 26 días o más, así que pm2 puede lanzarlo a cualquier
-// hora sin costo. Cada pedido pago se anota antes de hacerse y se guarda apenas contesta.
+// Barre un rubro por corrida, el que tiene 26 días o más (la primera vez, todos), así que pm2 puede lanzarlo
+// a cualquier hora sin costo. Cada pedido pago se anota antes de hacerse y se guarda apenas contesta.
 //
 // `--dry-run` no toca la base ni le pregunta a Google; `--dry-run --refresh --rubro=<x>` sí le pregunta.
 // `--rubro=<x>` barre ése aunque no le toque; `--json=<archivo>` guarda lo que se publicaría.

@@ -8,8 +8,8 @@ import type { BusinessPlace, NegocioEntry, NegociosSnapshot } from "./types";
 
 /** Un negocio que Google no mostró en este plazo no se publica: su puntaje y su dirección ya son viejos. */
 export const PUBLISH_DAYS = 45;
-/** Un sitio que dejó de contestar no prueba para siempre lo que decía: se relee a los 60 días y se reintenta. */
-export const READING_DAYS = 120;
+/** Un sitio que dejó de contestar no prueba para siempre lo que decía: se relee a los 30 días y se reintenta. */
+export const READING_DAYS = 80;
 /** Un barrido que trae menos que esta parte del anterior es una falla, no un cierre masivo. */
 const THIN = 0.6;
 

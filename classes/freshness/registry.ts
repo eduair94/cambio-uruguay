@@ -4,6 +4,8 @@
 // loan ranking sat on its 2026-11-08 snapshot for 47 days with every run ending in 0. Each limit leaves room
 // for two or three missed runs of its job.
 
+import { RUBROS } from "../negocios/rubros";
+
 export interface Watched {
   what: string;
   db: "app" | "api";
@@ -71,7 +73,7 @@ export const WATCHED: readonly Watched[] = [
   app(20, "desarmaderossnapshots", "uy", "desarmaderos"),
   app(10, "residencialessnapshots", "uy", "residenciales"),
   app(3, "businessdirectories", undefined, "directorio de negocios"),
-  app(40, "businessdirectories", "dentistas", "dentistas de Google Maps", "sweptAt"),
+  ...RUBROS.map(({ key }) => app(40, "businessdirectories", key, `${key} de Google Maps`, "sweptAt")),
   app(10, "usefulappssnapshots", "uy", "apps útiles"),
   app(10, "incubatedprojectmetas", "uy", "ideas para retomar"),
   app(2, "emprendimientometas", "current", "emprendimientos de Instagram"),

@@ -52,7 +52,7 @@ su rótulo** (elegido).
 
 ### Mantenerlo al día
 
-`currency-negocios`, diario. Cada rubro se barre cuando su último barrido tiene 26 días o más (uno por corrida); un
+`currency-negocios`, diario. Cada rubro se barre cuando su último barrido tiene 26 días o más (uno por corrida; la primera, todos); un
 negocio que falta en un barrido **completo** se pregunta por su id antes de sacarlo, y ninguno se publica con más de
 45 días sin verse. Cerrado definitivamente: afuera; cerrado por ahora: se dice. Un barrido flaco (< 60 % del
 anterior) no pisa nada y sale con 1. Topes por mes calendario en la base, reservados antes de pedir: 3.600 Nearby y

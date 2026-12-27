@@ -425,8 +425,8 @@ describe("lo que encontró la revisión del 27/12/2026", () => {
   });
   it("lo que dijo un sitio que ya no contesta deja de publicarse", () => {
     const over = (readAt: string) => place({ details: { readAt: DAY, website: "https://sol.uy/", hours: null }, site: { readAt, pages: PAGES, instagram: null, facebook: null }, reading: reading({ services: [], prices: [price("limpieza", 1700, "Limpieza dental $ 1.700")] }) });
-    expect(entryOf(over("2026-09-01"), DENTISTAS, DAY).prices).toHaveLength(1);
-    expect(entryOf(over("2026-08-01"), DENTISTAS, DAY)).toMatchObject({ prices: [], siteReadAt: null });
+    expect(entryOf(over("2026-10-15"), DENTISTAS, DAY).prices).toHaveLength(1);
+    expect(entryOf(over("2026-10-01"), DENTISTAS, DAY)).toMatchObject({ prices: [], siteReadAt: null });
   });
   it("lee las tablas y lo suelto de una tarjeta, sin el precio tachado", () => {
     const lines = (html: string) => readPage(html, "https://sol.uy/", undefined, undefined, readableLines).lines;
@@ -575,9 +575,28 @@ describe("los topes y las fallas de Google", () => {
     await expect(runNegocios(options(store, DAY))).rejects.toThrow();
     store.saveState = save;
     const ask = vi.fn(async () => ({ results: [], next: null }));
-    await runNegocios(options(store, "2026-12-28", { ask: () => ({ ask, spent: () => false }), only: undefined }));
+    await runNegocios(options(store, "2026-12-28", { ask: rubro => ({ ask: rubro.key === "dentistas" ? ask : async () => ({ results: [], next: null }), spent: () => false }), only: undefined }));
     expect(ask).not.toHaveBeenCalled();
     expect(ids(store)).toHaveLength(30);
+  });
+  it("la primera corrida llena todos los rubros; después relee uno por día y ninguno llega a los 40 días", async () => {
+    const store = memoryStore();
+    const run = async (day: string): Promise<string[]> => {
+      const asked = new Set<string>();
+      await runNegocios(options(store, day, { only: undefined, ask: rubro => (asked.add(rubro.key), { ask: async () => ({ results: [], next: null }), spent: () => false }) }));
+      return [...asked];
+    };
+    expect(await run(DAY)).toEqual(RUBROS.map(rubro => rubro.key));
+    const after = (days: number): string => new Date(Date.parse(DAY) + days * 86_400_000).toISOString().slice(0, 10);
+    expect(await run(after(25))).toEqual([]);
+    const later: string[] = [];
+    for (let days = 26; days < 26 + RUBROS.length; days++) {
+      const today = await run(after(days));
+      expect(today).toHaveLength(1);
+      later.push(...today);
+    }
+    expect(later.sort()).toEqual(RUBROS.map(rubro => rubro.key).sort());
+    expect(26 + RUBROS.length).toBeLessThan(40);
   });
   it("un barrido sin cerrar no manda a buscar a los que todavía no vio", async () => {
     const store = memoryStore();
