@@ -120,6 +120,22 @@
           disco, poco). No es un benchmark. «≈» es un procesador del que el aviso sólo dice la
           familia, y los avisos sin procesador ni placa identificados van al final.
         </template>
+        <template v-else-if="showServer">
+          <template v-if="sort.value.value === 'servidor'">
+            Ordenado para usarla de servidor en casa: pesan el procesador (40 %), la memoria (30 %),
+            el bajo consumo (20 %) y el disco (10 %).
+          </template>
+          <template v-else-if="sort.value.value === 'servidor_costo'">
+            Ordenado por cuánto rinde contra lo que cuesta comprarla y tenerla prendida tres años.
+            Sólo entran las que sirven de servidor.
+          </template>
+          <template v-else-if="sort.value.value === 'eficiencia'">
+            Ordenado por rendimiento del procesador por cada watt.
+          </template>
+          El gasto de luz es una estimación nuestra, no una medición: 24 horas por día, con el
+          procesador al 15 % en promedio, a {{ kwhPrice }} el kWh (tarifa residencial de
+          <NuxtLink :to="localePath('/factura-de-ute-uruguay')">UTE</NuxtLink>).
+        </template>
       </DirectoryUsdFilterNote>
 
       <DirectoryUnavailableNotice :review="review" />
@@ -178,6 +194,7 @@
               :class="{ 'cu-feed-lead': index === 0 && feed.atStart }"
               :computer="item"
               :show-performance="sort.value.value === 'rendimiento'"
+              :show-server="showServer"
               :eager="index === 0 && feed.atStart"
               quick-view
               @quick-view="review.open(item.slug)"
@@ -237,6 +254,7 @@ import {
   type ComputerQuery,
   type ComputerSort,
 } from '~/utils/computadoras'
+import { COMPUTER_KWH_UYU } from '~/utils/computerServer'
 
 const props = defineProps<{
   query: ComputerQuery
@@ -270,6 +288,14 @@ const sort = useClosedSort({
   value: () => props.query.orden,
   pick: value => apply({ ...props.query, orden: value as ComputerSort, pagina: 1 }),
 })
+/** Se busca un servidor o se mira la luz: la tarjeta muestra los dos números. */
+const showServer = computed(
+  () =>
+    props.query.servidor ||
+    props.query.luzMax != null ||
+    ['servidor', 'servidor_costo', 'luz', 'eficiencia'].includes(sort.value.value)
+)
+const kwhPrice = `$ ${COMPUTER_KWH_UYU.toLocaleString('es-UY', { maximumFractionDigits: 1 })}`
 const chips = computed(() => computerFilterChips(props.query, props.payload.facets))
 const filterCount = computed(() => chips.value.length + (closed?.chips.value.length ?? 0))
 function clear() {

@@ -198,6 +198,14 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           </ProseText>
         </li>
         <li>
+          <strong>El gasto de luz y el índice de servidor son estimaciones nuestras.</strong> Nadie
+          enchufó estas máquinas a un medidor: partimos del consumo en reposo de cada tipo de
+          equipo, del límite de potencia de su procesador y su placa y de los discos que declara.
+          Para el día completo suponemos el procesador trabajando al 15 % en promedio, sin monitor.
+          En el índice pesan el procesador (40 %), la memoria (30 %), el bajo consumo (20 %) y el
+          disco (10 %).
+        </li>
+        <li>
           «Pide menos de lo que vale» compara una PC contra lo que salen hoy sus mismas piezas, y
           una notebook, una all-in-one o una mini PC (que no se arman) contra lo que piden por
           máquinas iguales en el directorio. No dice que convenga: no sabemos si la máquina anda,

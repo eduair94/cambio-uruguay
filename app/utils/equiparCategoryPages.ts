@@ -13,7 +13,7 @@
 
 import type { EquiparBand, EquiparItemDoc, EquiparOffer, EquiparRoom, EquiparTier } from './equipar'
 import { equiparMoney } from './equipar'
-import { UTE_IVA_RATE, UTE_TARIFFS } from './householdBills'
+import { uteExtraKwhPrice } from './householdBills'
 import { dateLocale } from './format'
 
 export interface EquiparCategoryPage {
@@ -758,23 +758,10 @@ const money = (value: number): string => equiparMoney(value).replace('\u00A0', '
 
 /**
  * El precio por hora de tener algo prendido, para las dos categorías que declaran `wattsExample`
- * (estufa, ventilador). Usa el escalón 101-600 kWh de la Tarifa Residencial Simple —el que cubre el
- * consumo típico de un hogar chico— y el IVA vigente, los dos leídos de `householdBills.ts` para no
- * duplicar cifras que ya vive ahí.
+ * (estufa, ventilador): kWh × el kWh que se agrega a la factura, redondeado a un decimal.
  */
-function uteSimpleMidBracketPrice(): number {
-  const bracket = UTE_TARIFFS.find(tariff => tariff.id === 'simple')?.brackets?.find(
-    b => b.upTo === 600
-  )
-  if (!bracket) throw new Error('UTE_TARIFFS: falta el escalón 101-600 kWh de la Tarifa Simple')
-  return bracket.pricePerKwh
-}
-
-/** kWh × $/kWh del escalón 101–600 × (1 + IVA), redondeado a un decimal. */
 export function equiparHourlyCostUyu(watts: number): number {
-  const kwh = watts / 1000
-  const price = uteSimpleMidBracketPrice()
-  return Math.round(kwh * price * (1 + UTE_IVA_RATE) * 10) / 10
+  return Math.round((watts / 1000) * uteExtraKwhPrice() * 10) / 10
 }
 
 /**

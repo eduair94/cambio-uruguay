@@ -18,6 +18,7 @@ import {
   computerVerdictLabel,
 } from '~/utils/computadoras'
 import { computerComparablesSource } from '~/utils/computerComparables'
+import { computerPowerText, computerServerText } from '~/utils/computerServer'
 import type { ComputerPublicListing } from '~/utils/computadorasPublic'
 import {
   cardPriceOf,
@@ -62,6 +63,8 @@ export function computerQuickView(
       ['Disco', computerStorageLabel(computer.storage)],
       ['Pantalla', computerScreenLabel(computer.screenInches)],
       ['Rendimiento estimado', computerPerformanceText(computer)],
+      ['Como servidor', computerServerText(computer)],
+      ['Prendida 24 horas', computerPowerText(computer)],
       ['Fuente', computer.psuWatts && `${computer.psuWatts} W`],
       ['Además', computerIncludesText(computer.includes)],
       ['Dónde', computerPlace(computer)],

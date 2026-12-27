@@ -13,6 +13,7 @@ import { capBySeller, opportunityOf } from "./opportunity";
 import { cpuLacksGraphics, partIdentityOf, partsOf } from "./parts";
 import { performanceOf } from "./performance";
 import { photoSpecsOf } from "./photos/evidence";
+import { powerOf, serverOf } from "./server";
 import { readComputerSpecs, specCount } from "./specs";
 import { median, norm, quantile, round } from "./text";
 import { isMachineKind, type ComparableGroup, type ComparableListing, type Comparables, type ComputerCatalogRow, type ComputerPhotoRead, type ComputerSpecs, type FacebookComputerDetail, type PartObservation, type PartRow, type RawComputerListing, type Valuation } from "./types";
@@ -544,6 +545,8 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
         photoRead: !!specs.photoRead,
       }),
       performance: performanceOf(specs),
+      power: powerOf(specs),
+      server: serverOf(specs, priceUsd, usdUyu),
       photoRead: specs.photoRead ?? null,
       firstSeen: raw.firstSeen,
       lastSeen: raw.lastSeen,

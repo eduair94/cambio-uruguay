@@ -111,6 +111,38 @@ export interface ComputerPublicPerformance {
   approx: boolean
 }
 
+/**
+ * Los watts estimados en el enchufe (`classes/computadoras/server.ts`). Espejo de `Power`. La plata la
+ * calcula el sitio con la tarifa vigente de UTE (`utils/computerServer.ts`).
+ */
+export interface ComputerPublicPower {
+  /** Prendida sin hacer nada, con la pantalla apagada. */
+  idleW: number
+  /** El promedio de 24 horas haciendo de servidor en casa. */
+  averageW: number
+  /** Con el procesador a pleno. */
+  loadW: number
+  /** Con el procesador y la placa de video a pleno; null sin placa dedicada. */
+  fullW: number | null
+  /** El aviso dice sólo la familia del procesador («i5»). */
+  approx: boolean
+}
+
+/** Qué tan buena es como servidor en casa. Espejo de `ServerFit`. */
+export interface ComputerPublicServerFit {
+  score: number
+  cpu: number
+  ram: number | null
+  /** 100 = casi no gasta. */
+  power: number
+  storage: number | null
+  /** 1–100: rendimiento del procesador por watt. */
+  efficiency: number
+  /** Capacidad por lo que cuesta comprarla y tenerla prendida tres años: sólo ordena, no se muestra. */
+  value: number | null
+  fit: boolean
+}
+
 export interface ComputerPublicDrive {
   /** `unknown`: el aviso dice la capacidad pero no si es SSD o disco rígido («1tb»). Con sólo
    * discos `unknown`, `hasSsd` queda null: la ausencia no es un veredicto. */
@@ -277,6 +309,9 @@ export interface ComputerPublicListing extends MaybeClosed {
   opportunity?: ComputerPublicOpportunity | null
   /** Opcional por lo mismo que `gpuModel`; null sin procesador ni placa identificados. */
   performance?: ComputerPublicPerformance | null
+  /** Opcionales: las filas escritas antes del 27/12/2026 no los traen. */
+  power?: ComputerPublicPower | null
+  server?: ComputerPublicServerFit | null
   /** Los datos leídos de una foto del aviso; null si todo salió del texto. Opcional: las filas
    * escritas antes del 18/12/2026 no lo traen. */
   photoRead?: ComputerPublicPhotoRead | null

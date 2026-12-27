@@ -404,7 +404,7 @@ export function ramIndex(gb: number | null): number {
 const DRIVE_INDEX: Record<Drive["type"], number> = { nvme: 100, ssd: 85, unknown: 55, emmc: 45, hdd: 35 };
 
 /** El mejor disco declarado: es donde vive el sistema. Sin declarar, como un disco mecánico. */
-function storageIndex(storage: readonly Drive[]): number {
+export function storageIndexOf(storage: readonly Drive[]): number {
   return storage.length ? Math.max(...storage.map((drive) => DRIVE_INDEX[drive.type] ?? DRIVE_INDEX.unknown)) : DRIVE_INDEX.hdd;
 }
 
@@ -418,6 +418,18 @@ export function cpuIndexOf(cpu: Cpu): number | null {
   const level = cpuLevel(cpu, false, false);
   return level ? toIndex(level.raw, CPU_REF) : null;
 }
+
+/** Una MX es la placa de una notebook de oficina: no convierte a su procesador en uno de alto rendimiento. */
+const isGamingGpu = (gpu: Gpu | null): boolean => !!gpu?.model && !/^(?:mx|[4-9]\d\dm)/i.test(gpu.model);
+
+/** El puntaje crudo del procesador de una máquina, sin pasar a índice: lo usa el consumo por watt. */
+export function cpuLevelOf(specs: Pick<ComputerSpecs, "kind" | "cpu" | "gpu">): { raw: number; approx: boolean } | null {
+  if (!specs.cpu) return null;
+  return cpuLevel(specs.cpu, specs.kind === "notebook", isGamingGpu(specs.gpu && !specs.gpu.integrated ? specs.gpu : null));
+}
+
+/** El puntaje crudo de una placa dedicada, conocida o estimada por su línea. */
+export const dedicatedRawOf = (gpu: Gpu): number => dedicatedLevel(gpu).raw;
 
 /** La placa dedicada de escritorio, de 1 a 100; null si el modelo no está en la tabla. */
 export function gpuIndexOf(gpu: Gpu): number | null {
@@ -460,16 +472,14 @@ export function performanceOf(specs: Pick<ComputerSpecs, "kind" | "cpu" | "gpu" 
     return null;
   }
   const notebook = kind === "notebook";
-  // Una MX es la placa de una notebook de oficina: no convierte a su procesador en uno de alto rendimiento.
-  const gaming = !!dedicated?.model && !/^(?:mx|[4-9]\d\dm)/i.test(dedicated.model);
-  const cpuLvl = specs.cpu ? cpuLevel(specs.cpu, notebook, gaming) : null;
+  const cpuLvl = cpuLevelOf(specs);
   if (!cpuLvl && !dedicated) return null;
   const integrated = dedicated ? null : integratedLevel(specs.cpu, notebook);
   const gpuLvl = dedicated ? dedicatedLevel(dedicated) : integrated != null ? exact(integrated) : guess(GPU_FLOOR);
   const cpu = toIndex(cpuLvl?.raw ?? CPU_FLOOR, CPU_REF);
   const gpu = toIndex(gpuLvl.raw, GPU_REF);
   const ram = ramIndex(specs.ramGb);
-  const storage = storageIndex(specs.storage);
+  const storage = storageIndexOf(specs.storage);
   const weights = PERFORMANCE_WEIGHTS;
   return {
     score: Math.round(weights.cpu * cpu + weights.gpu * gpu + weights.ram * ram + weights.storage * storage),

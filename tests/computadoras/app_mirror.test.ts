@@ -12,6 +12,13 @@ import { offerId, readOffers } from "../../classes/computadoras/offers";
 import { machineIndexOf, PERFORMANCE_WEIGHTS, ramIndex } from "../../classes/computadoras/performance";
 import type { Drive, PartOffer } from "../../classes/computadoras/types";
 import { tableOf } from "./partTable";
+import { COMPUTER_KWH_UYU } from "../../app/utils/computerServer";
+import { SERVER_KWH_UYU } from "../../classes/computadoras/server";
+
+it("el kWh con que el job ordena «Servidor que más rinde por su costo» es el del sitio", () => {
+  // Si UTE ajusta, se cambia SERVER_KWH_UYU en el mismo commit que householdBills.ts.
+  expect(Math.abs(SERVER_KWH_UYU / COMPUTER_KWH_UYU - 1)).toBeLessThan(0.02);
+});
 
 describe("el armador del sitio es espejo del job", () => {
   it("mismos presupuestos, usos, modos y documentos", () => {
