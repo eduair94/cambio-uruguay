@@ -76,6 +76,12 @@ const PROGRAMMATIC_PAGES: Array<{ file: string; sitemapMarker: string }> = [
     file: 'como-sacar-tarjeta/[tarjeta].vue',
     sitemapMarker: '`/como-sacar-tarjeta/${slug}`',
   },
+  // One page per money app, off the map in utils/moneyAppPageSlugs.ts.
+  { file: 'apps-economia-uruguay/index.vue', sitemapMarker: '/apps-economia-uruguay' },
+  {
+    file: 'apps-economia-uruguay/[app].vue',
+    sitemapMarker: '`/apps-economia-uruguay/${slug}`',
+  },
   // Una página por categoría del hub de equipar una casa: medianas, historia, modelos y FAQ.
   { file: 'equipar-casa-uruguay/index.vue', sitemapMarker: '/equipar-casa-uruguay' },
   {

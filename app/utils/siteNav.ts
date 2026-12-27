@@ -6688,6 +6688,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'tarjetas-de-debito-uruguay/[tarjeta]': 'banking',
   // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug (utils/entityPageSlugs.ts).
   'como-sacar-tarjeta/[tarjeta]': 'banking',
+  // Una página por app de dinero: el mapa puro es utils/moneyAppPageSlugs.ts; cuelga del directorio.
+  'apps-economia-uruguay/[app]': 'tools',
   'casas-de-cambio/[tipo]': 'houses',
   // Una página por institución del tarifario IAMC del MSP (/mutualista/casmu, /mutualista/comepa…).
   // Los slugs son los del propio archivo (utils/mutualistaPages.ts), el mismo mapa puro que leen el

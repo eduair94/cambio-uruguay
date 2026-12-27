@@ -13,6 +13,9 @@ Con un incidente `open` o `watch`:
    peor de los que operan en esa lista (`incidentCap`), y
 2. el emisor va último, también en las listas sin puntaje.
 
+Una app que entra con la cuenta de otro emisor (`ACCOUNT_OF`: Miredpagos usa la de MiDinero) sigue la misma
+regla; el aviso dice por qué y no afirma que esté caída.
+
 El puntaje de la rúbrica no se toca: viaja en `rubricScore`, y el aviso dice los dos números donde se
 muestra uno (props `score` y `rubric-score`). El veredicto empieza por el incidente y sigue con el del
 producto; el «ideal para» y la primera contra salen del incidente (`withIncident`). Un texto que
@@ -29,6 +32,7 @@ textos a mano.
 | `/clonacion-de-tarjetas-uruguay` | `rankIssuers()` |
 | `/tarjetas-sin-recibo-de-sueldo-uruguay` | última prepaga, y ningún perfil la recomienda |
 | `/apps-economia-uruguay`, `/apps-utiles-uruguay` | cierra su grupo |
+| `/apps-economia-uruguay/<app>` | aviso arriba, título «qué funciona hoy» y última entre sus hermanas |
 | `/como-sacar-tarjeta` y `/como-sacar-tarjeta/<tarjeta>` | última de su grupo; aviso arriba de los pasos |
 | `/comparativas/tarjetas-de-debito/<par>` | «Hoy conviene la otra», con los dos puntajes de la rúbrica |
 | JSON-LD de los listados | el mismo orden que se ve |

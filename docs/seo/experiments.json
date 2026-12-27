@@ -6287,6 +6287,23 @@
         "comision compra internacional tarjeta"
       ],
       "hypothesis": "Pagina nueva que sale de /tarjetas-de-debito-uruguay: la calculadora, la tabla de una compra de US$ 50 y las preguntas de costo tenian alli una sola URL con el ranking, y ninguna de las dos intenciones se contestaba arriba. El ranking queda solo con la tier list y suma la reputacion (Reddit y tiendas) al puntaje. Se espera que esta pagina gane impresiones en las consultas de comision y compra en dolares y que el ranking suba en las de mejor tarjeta. Confusor: el ciberataque de MiDinero (19/12) trae trafico de noticia al ranking."
+    },
+    {
+      "id": "apps-de-dinero-una-pagina-por-app",
+      "shippedOn": "2026-12-27",
+      "routes": [
+        "/apps-economia-uruguay/*"
+      ],
+      "queries": [
+        "app prex",
+        "midinero app",
+        "telefono prex",
+        "mercado pago uruguay telefono",
+        "app oca",
+        "paganza telefono",
+        "scotiabank uruguay telefono"
+      ],
+      "hypothesis": "Paginas nuevas: una por app de dinero, aunque no publique cotizaciones. Hasta hoy el nombre de cada app solo tenia una tarjeta dentro del directorio, la ficha de su tarjeta de debito o la guia para sacarla, y ninguna contestaba para que sirve la app, como se empieza, que cuesta y a que telefono llamar si no anda. Cada dato enlaza a la pagina oficial de donde salio. Reciben enlace desde cada tarjeta del directorio. El antes es cero: se mira si entran al indice y con que consultas a 28 dias. Confusor: el ciberataque de MiDinero (19/12) trae trafico de noticia a su pagina."
     }
   ]
 }

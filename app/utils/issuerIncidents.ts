@@ -125,12 +125,23 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
   },
 ])
 
-/** El incidente que hoy pesa sobre un emisor, o `undefined`. */
+/**
+ * Apps que entran con la cuenta de otro emisor: su incidente también las alcanza, así que rige la misma
+ * regla. El aviso nombra al dueño de la cuenta y no afirma que la app esté caída.
+ */
+export const ACCOUNT_OF: Readonly<Record<string, string>> = Object.freeze({
+  miredpagos: 'midinero',
+})
+
+/** El incidente que hoy pesa sobre un emisor, propio o de la cuenta que usa, o `undefined`. */
 export function activeIncident(
   issuerId: string | null | undefined,
   incidents: readonly IssuerIncident[] = ISSUER_INCIDENTS
 ): IssuerIncident | undefined {
-  return incidents.find(i => i.issuerId === issuerId && i.status !== 'closed')
+  const active = (id: string) =>
+    incidents.find(incident => incident.issuerId === id && incident.status !== 'closed')
+  if (!issuerId) return undefined
+  return active(issuerId) ?? active(ACCOUNT_OF[issuerId] ?? '')
 }
 
 /**
@@ -170,14 +181,22 @@ export function whileOperating(
   return activeIncident(issuerId, incidents) ? otherwise : text
 }
 
-/** Manda al final a los emisores con un incidente activo, sin tocar el orden de los demás. */
+/**
+ * Manda al final a los emisores con un incidente activo, sin tocar el orden de los demás. El que tiene el
+ * incidente cierra la lista, detrás de las apps que sólo usan su cuenta.
+ */
 export function sinkIncidents<T>(
   items: readonly T[],
   issuerIdOf: (item: T) => string,
   incidents: readonly IssuerIncident[] = ISSUER_INCIDENTS
 ): T[] {
-  const affected = (item: T) => activeIncident(issuerIdOf(item), incidents) !== undefined
-  return [...items.filter(item => !affected(item)), ...items.filter(affected)]
+  const weight = (item: T) => {
+    const id = issuerIdOf(item)
+    const incident = activeIncident(id, incidents)
+    if (!incident) return 0
+    return incident.issuerId === id ? 2 : 1
+  }
+  return [...items].sort((a, b) => weight(a) - weight(b))
 }
 
 /** Lo que toda ficha rankeada opina de su emisor. */
