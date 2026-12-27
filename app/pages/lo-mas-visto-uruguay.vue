@@ -126,6 +126,8 @@ usePageSeo(() => ({
     background: transparent;
     box-shadow: none;
   }
+  /* La barra compara con el primero: sola, siempre está llena. */
+  .mv-hub :deep(.mv-row__track),
   .mv-hub :deep(.mv-hub__top > :not(:first-child)) {
     display: none;
   }
