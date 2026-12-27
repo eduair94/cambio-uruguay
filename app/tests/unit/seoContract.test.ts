@@ -243,8 +243,6 @@ const NOINDEXED = [
   // Panel privado de contactos comerciales (requireAdmin).
   'contactos-comerciales.vue',
   'contenedores-uruguay.vue',
-  'depositos-y-galpones-en-alquiler-uruguay.vue',
-  'depositos-y-galpones-en-venta-uruguay.vue',
   // Cortadoras de césped y tractores: la URL limpia se indexa y cada combinación de filtros se
   // sale, como computadoras (4/12/2026).
   'cortadoras-de-cesped-uruguay/index.vue',
@@ -255,6 +253,8 @@ const NOINDEXED = [
   'cuenta/index.vue',
   // El aporte sin anuncios: plumbing de la cuenta, como el panel (docs/app/SIN_PUBLICIDAD.md).
   'cuenta/sin-publicidad.vue',
+  'depositos-y-galpones-en-alquiler-uruguay.vue',
+  'depositos-y-galpones-en-venta-uruguay.vue',
   // La herramienta "¿tengo descuento acá?": la respuesta depende de la ubicación de quien la abre.
   'descuentos-con-tarjeta-uruguay/cerca-de-mi.vue',
   // La página de cada LOCAL del catálogo de descuentos (~4.900): casi igual a la de su marca, así

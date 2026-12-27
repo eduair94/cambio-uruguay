@@ -27,14 +27,16 @@ const PATTERNS: Readonly<Record<Exclude<keyof DepositoFacts, "heightM">, RegExp>
 /** "No entran camiones", "sin entrada para camiones", "no cuenta con corriente trifásica"; not "sin columnas con entrada para camiones". */
 const DENIED = /\b(?:sin|no|ni|tampoco|nunca|falta(?:n|ria)?|carece)(?:\s+(?:el|la|los|las|un|una|es|son|esta|hay|se|tiene|posee|cuenta|dispone|incluye|admite|permite|acepta|entran?|ingresan?|pasan?|apt[oa]s?|con|de|para|por|a|en|entrada|acceso|ingreso|corriente|energia|instalacion|habilitacion|servicios?|red|tod[oa]s?|cualquier|grandes))*\s*$/;
 /** "Trifásica: no", "camiones no ingresan". */
-const DENIED_AFTER = /^[ \t]*[:\-]?[ \t]*no\b(?! (?:solo|molest))/;
+const DENIED_AFTER = /^[ \t]*[:\-]?[ \t]*no\b(?= ?(?:$|[.,;\n/|)]|tienen?|ingresan?|entran?|hay|posee|incluid|cuenta|dispone))/;
+/** "Habilitación de bomberos en trámite", "oficinas a construir". */
+const PENDING_AFTER = /^ (?:en tramite|a (?:construir|terminar|realizar|instalar)|proyectad)/;
 /** "Posibilidad de trifásica", "ex planta del frigorífico", "no necesita bomberos": neither a yes nor a no. */
 const UNSURE = /\b(?:posibilidad(?:es)?|posible|opcion|futur[ao]s?|eventual|proyecto)\b(?:\s+[a-z]+){0,7}\s*$|\bno (?:necesita|requiere|precisa)\b[^.\n]{0,40}$|\bex(?:\s+[a-z]+){0,3}\s*$/;
 /** "A 8 km de Pando, Ruta 101 y Zona Franca", "ideal para centro logístico": it is not in one. */
 const NEARBY = /\b(?:a \d[\d.,]* ?(?:km|kms|kilometros|m|mts|metros|min|minutos|cuadras) de|cerca(?:n[oa])? (?:del?|al?)|proxim[oa] al?|metros de|pasos de|frente al?|prox|entre|apt[oa]|ideal(?:es)?|potencial\w*|interesante|estrategic[oa]|desarrollar|aprovechamiento)\b[^.\n]{0,60}$/;
 
 /** "Ideal para depósito, estacionamiento", "se le puede agregar oficinas", "lugar para montacargas". */
-const SUGGESTED = /\b(?:apt[oa]s?|ideal(?:es)?|se (?:le |les )?pued[ea]n?|permit[ea]n?|podria|lugar para|espacio para|preparad[oa]s? para|previst[oa]s? para|agregar|construir|(?:para|de) (?:la )?instal\w+)\b([^.\n]{0,70})$/;
+const SUGGESTED = /\b(?:apt[oa]s?|ideal(?:es)?|se (?:le |les )?pued[ea]n?|permit[ea]n?|podria|adaptables?|pued[ea]n? (?:ser|servir|usarse|utilizarse|adaptarse)|lugar para|espacio para|preparad[oa]s? para|previst[oa]s? para|agregar|construir|(?:para|de) (?:la )?instal\w+)\b([^.\n]{0,70})$/;
 /** After it the advert is back to what there is: "ideal logística, con 3 oficinas". */
 const STATED_AGAIN = /\b(?:con|cuenta|tiene|posee|dispone|incluye|ademas|hay|entradas?|accesos?|(?:\d{1,2}|dos|tres|cuatro|cinco|amplias?|amplios?))\b/;
 /** "Baños a estrenar" is a new bathroom. */
@@ -46,8 +48,9 @@ function claim(text: string, pattern: RegExp, name: string): boolean | null {
   for (const match of text.matchAll(pattern)) {
     const clause = text.slice(Math.max(0, match.index - 90), match.index).split(/[;\n]|\.\s/).pop()!;
     const suggested = SUGGESTED.exec(clause);
-    if (UNSURE.test(clause) || (name === "brandNew" && NEW_PART.test(clause))) continue;
-    if (DENIED.test(clause) || DENIED_AFTER.test(text.slice(match.index + match[0].length))) { refused = true; continue; }
+    const after = text.slice(match.index + match[0].length, match.index + match[0].length + 30);
+    if (UNSURE.test(clause) || PENDING_AFTER.test(after) || (name === "brandNew" && NEW_PART.test(clause))) continue;
+    if (DENIED.test(clause) || DENIED_AFTER.test(after)) { refused = true; continue; }
     // "Apto para camiones" does say that lorries get in.
     if ((name !== "trucks" && suggested && !STATED_AGAIN.test(suggested[1]!)) || (name === "park" && NEARBY.test(clause))) continue;
     return true;

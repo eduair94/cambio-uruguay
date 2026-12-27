@@ -40,10 +40,11 @@ async function main(): Promise<void> {
   for (const run of runs) console.log(`[depositos] ${run.ok ? "ok " : "FAIL"} ${run.key.padEnd(12)} ${run.listings} avisos :: ${run.note}`);
 
   const readings = [...infocasas.readings, ...casasweb.readings, ...mercadolibre.readings], read = new Set(readings.map((reading) => reading.id));
+  const complete = Object.entries({ infocasas, casasweb, mercadolibre }).filter(([, run]) => run.ok && run.complete).map(([key]) => key as DepositoSource);
   // What was not read today stays on show some days: count it, and fold its twins into it.
   if (!dryRun) await appConnection().asPromise();
   const carried = dryRun ? [] : (await loadShownDepositos(today)).filter((row) => !read.has(row.listingId));
-  const { rows, shown, partial, unpublished, dropped } = buildDepositos(readings, usdUyu, carried);
+  const { rows, shown, partial, unpublished, dropped } = buildDepositos(readings, usdUyu, carried, complete);
   const meta: DepositoMeta = {
     generatedAt: new Date().toISOString(), usdUyu, listings: shown.length,
     counts: { alquiler: shown.filter((row) => row.op === "alquiler").length, venta: shown.filter((row) => row.op === "venta").length },
@@ -56,7 +57,6 @@ async function main(): Promise<void> {
   const stored = await loadStoredDepositos();
   const refusal = depositoRefusal(rows.length, stored, today);
   if (refusal) throw new Error(`${refusal}: se conserva el directorio anterior`);
-  const complete = Object.entries({ infocasas, casasweb, mercadolibre }).filter(([, run]) => run.ok && run.complete).map(([key]) => key as DepositoSource);
   const seen = depositoSeen(await loadDepositoSeen(), readings, complete, today);
   const changes = depositoChanges(stored, rows, unpublished, today, partial, seen);
   await saveDepositos(changes, meta, seen, today);

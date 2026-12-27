@@ -46,6 +46,11 @@ describe("precio y superficie", () => {
     [800, "Dos galpones de 400 m2", "", 800], [null, "Galpón con altura de 8 m", "", null], [null, "Depósito 12 mts frente", "", null],
     [10_590, "5 naves de 10.590 m2 más oficinas", "5 naves de 2.000 m2 edificados aprox. cada una de ellas, confirmando 10.590 m2 totales construidos.", 10_590],
     [1_360, "Galpón en venta de 1360m2", "Padrón de 1.360 m² de superficie total. Superficie construida actual: 1.360 m² (galpón)", 1_360],
+    [5_234, "Venta depósito en Sayago", "Superficie Total: 5.234 m²\nSuperficie Construida: 802 m²", 802],
+    [8_100, "Predio con galpones", "8.089 m2 de Superficie Total del Predio, metraje edificado: 5.700 m2", 5_700],
+    [100_000, "5 naves de 10.590 m2 más oficinas", "5 naves unificadas de 2.000 m2 edificados aprox. cada una de ellas, confirmando 10.590 m2 totales construidos.", 10_590],
+    [411, "Galpón en venta de 411m2", "Con un área total de 411 m², de los cuales 205 m² son techados y 206 m² son descubiertos", 205],
+    [500, "Galpón 500 m2", "Predio cerrado", 500],
     [466, "Padrón único, vivienda u oficinas + depósito", "dos niveles en 498 m2. Al frente, 122 m2 construidos.", 466],
     [240, "Galpones a pasos de Ruta 39", "Estos 2 galpones cuenta cada uno con 120m2 techados y 40m2 de explanada", 240],
     [4_400, "Alquiler depósito logístico", "4.685 m2 y 5.950 m2, sumando entre ambas 10.600 m2 totales construidos.", 4_400],
@@ -107,6 +112,13 @@ describe("lo que hoy no se leyó", () => {
     expect(built.rows.map((row) => row.place)).toEqual(["Sayago"]);
     expect(built.shown).toHaveLength(2);
     expect(built.unpublished).toEqual(["casasweb:A7:alquiler"]);
+  });
+  it("si su portal se leyó entero, el que se fue deja el lugar al que sigue", () => {
+    const old = one({ id: "infocasas:8:alquiler", url: "https://ic.test/8", title: "Galpón Aguada con muelle", amount: 80_000, currency: "UYU" });
+    const again = reading({ id: "infocasas:9:alquiler", url: "https://ic.test/9", title: "Galpón Aguada con muelle", amount: 80_000, currency: "UYU" });
+    const built = buildDepositos([again], 40.05, [old], ["infocasas"]);
+    expect(built.shown.map((row) => [row.listingId, row.others])).toEqual([["infocasas:9:alquiler", []]]);
+    expect(built.unpublished).toEqual(["infocasas:8:alquiler"]);
   });
 });
 

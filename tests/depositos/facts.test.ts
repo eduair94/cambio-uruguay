@@ -26,6 +26,8 @@ describe("lo que dice el aviso", () => {
     ["A 8 km de Pando, Ruta 101 y Zona Franca", "park", null], ["Ubicado en Zona Franca", "park", true], ["Ideal para depósito, estacionamiento de vehículos", "parking", null], ["Se le puede agregar 500m2 oficinas", "office", null],
     ["Apto para edificio de oficinas", "office", null], ["Ideal logística, con 3 oficinas", "office", true], ["Lugar para instalación de montacargas", "hoist", null],
     ["Piso ideal para tránsito de montacargas", "hoist", null], ["Ideal para instalación de entrepisos", "mezzanine", null], ["Opción de vigilancia presencial con casa de sereno", "guard", null],
+    ["Adaptable para oficinas", "office", null], ["Puede servir como estacionamiento", "parking", null], ["Estacionamiento no techado", "parking", true],
+    ["Habilitación de bomberos en trámite", "fire", null], ["Oficinas a construir", "office", null],
     ["Camiones no ingresan", "trucks", false], ["Apto para camiones", "trucks", true], ["Trifásica: no", "threePhase", false], ["Baño: no tiene", "bathroom", false],
     ["No necesita habilitación de bomberos", "fire", null], ["A metros del cuartel de bomberos", "fire", null], ["Frente al Frigorífico Canelones", "coldRoom", null],
     ["Se puede instalar trifásica", "threePhase", null], ["Baños a estrenar", "brandNew", null], ["Galpón a estrenar", "brandNew", true], ["Ideal para empresas, centros logísticos, depósitos", "park", null], ["Local sobre Ruta 84, prox Zonamerica", "park", null], ["Alquiler en complejo industrial ideal para local comercial", "park", true],

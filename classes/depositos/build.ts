@@ -35,17 +35,22 @@ const PLOT = LAND.replace("|total de", "");
 /** Surfaces the advert gives to the plot: "predio de 31.168 m2", "área total del padrón: 2.500 m²", "1.730 m2 de terreno". */
 const plotFigures = (text: string): number[] => [...figuresOf(text, [
   new RegExp(`\\b${PLOT}(?: unico| total| en venta)?\\s*(?:de |: ?|con )?(?:unos |aprox\\.? )?${FIGURE}`, "g"),
-  new RegExp(`${FIGURE}(?: cuadrados)?\\s*(?:de )?(?:${PLOT}|tierra|terr)\\b`, "g"),
+  new RegExp(`${FIGURE}(?: cuadrados)?\\s*(?:de )?(?:superficie (?:total )?del? )?(?:${PLOT}|tierra|terr)\\b`, "g"),
 ]), ...figuresOf(text, [/(\d[\d.,]*)\s*(?:hectareas?|has?)\b/g], 0.1).map((hectares) => hectares * 10_000)];
 /** "2.000 m2 edificados aprox. cada una", "cada uno con 70 m2 techados". */
 const EACH = /(?:aprox\.|[.,](?=\d)|[^.,;\n]){0,50}\bcada un[oa]?\b(?:[.,](?=\d)|[^.,;\n]){0,40}/g;
+/** "Superficie construida: 802 m²": the advert's own label for it. */
+const LABELLED = new RegExp(`\\b(?:superficie|area|metraje|metros|total|construidos?)\\s*(?:total )?(?:construid[oa]s?|edificad[oa]s?|cubiert[oa]s?|techad[oa]s?|en total)(?: actual| total)?\\s*(?:de |: ?|en total |aprox\\.? )?(\\d[\\d.,]*)\\s*${M2}`, "g");
 /** The one surface the text gives to what is built; `null` when it gives none or several. */
 const builtFigure = (whole: string): number | null => measure(whole.replace(EACH, " "), [
-  new RegExp(`${FIGURE}(?: cuadrados)?(?: totales)?\\s*(?:de )?(?:construid|edificad|cubiert|techad)`, "g"),
+  new RegExp(`${FIGURE}(?: cuadrados)?(?: totales)?\\s*(?:de |son |estan )?(?:construid|edificad|cubiert|techad)`, "g"),
   new RegExp(`\\b(?:construid|edificad)[oa]s?:? ?${FIGURE}`, "g"),
-  new RegExp(`\\b(?:superficie|area|metraje|metros|total|construidos?)\\s*(?:total )?(?:construid[oa]s?|edificad[oa]s?|cubiert[oa]s?|techad[oa]s?|en total)(?: actual| total)?\\s*(?:de |: ?|en total |aprox\\.? )?(\\d[\\d.,]*)\\s*${M2}`, "g"),
+  LABELLED,
 ], 8, 200_000);
+/** "106 m² descubiertos", "108 m2 de fondo": the open ground some portals add to the building. */
+const OPEN = new RegExp(`${FIGURE}(?: cuadrados)?\\s*(?:son |de |al |en )?(?:descubiert|fondo|patio|explanada|jardin|aire libre)`, "g");
 
+const UNITS: Readonly<Record<string, number>> = { dos: 2, tres: 3, cuatro: 4 };
 /** The building's surface the title gives; `null` when it gives none, or several and none is marked. */
 function titleSurface(title: string, portal: number | null, land: number | null): number | null {
   const text = plain(title);
@@ -57,7 +62,8 @@ function titleSurface(title: string, portal: number | null, land: number | null)
     if (/\d\s*(?:m|mts?)?\s*[x×]\s*$/.test(text.slice(Math.max(0, at - 8), at)) || /^\s*[x×]\s*\d/.test(text.slice(at + match[0].length))) continue;
     const before = text.slice(Math.max(0, at - 22), at), after = text.slice(at + match[0].length, at + match[0].length + 22);
     // "Dos galpones de 400 m2" over a portal that says 800.
-    if (portal !== null && portal > value && /\b(?:dos|tres|cuatro|\d) (?:galpones|naves|depositos|locales)\s*(?:de )?$/.test(before)) return portal;
+    const units = before.match(/\b(dos|tres|cuatro|\d) (?:galpones|naves|depositos|locales)\s*(?:de )?$/)?.[1];
+    if (units && portal !== null && near(portal, value * (UNITS[units] ?? Number(units)))) return portal;
     if (/^\s*(?:de )?(?:constru|edific|cubiert|techad)/.test(after)) return value;
     if (new RegExp(`\\b${LAND}\\s*(?:de|:)?\\s*$`).test(before) || new RegExp(`^\\s*(?:de )?${LAND}`).test(after)) continue;
     // "10 m de altura", "20 mts de frente", "a 500 metros de la ruta", "2 de 400 m2 cada uno".
@@ -91,13 +97,16 @@ export interface DepositoFigures {
 
 export function depositoFigures(reading: DepositoReading, kind: DepositoKind, usdUyu: number): DepositoFigures {
   // Portals often carry the plot in the building's field, and only the advert's words tell them apart.
-  const text = plain(`${reading.title}\n${reading.description}`), built = builtFigure(text), plots = plotFigures(text);
+  // A figure never belongs to the word that opens the next line.
+  const text = plain(`${reading.title}\n${reading.description}`).replace(/\n+/g, " | "), built = builtFigure(text), plots = plotFigures(text);
   const isPlot = (value: number) => plots.some((plot) => near(plot, value)) && !(built !== null && near(built, value));
   const usable = [reading.builtM2, reading.m2].filter((value): value is number => value !== null && value >= 1 && !isPlot(value));
   const portal = usable[0] ?? null, titled = titleSurface(reading.title, portal, reading.landM2), inTitle = titled !== null && isPlot(titled) ? null : titled;
+  const said = inTitle ?? portal, labelled = built !== null && text.replace(EACH, " ").search(LABELLED) !== -1;
+  const openToo = built !== null && said !== null && figuresOf(text, [OPEN]).some((open) => near(built + open, said));
   // Under half of what the portal says, it is one part of the place (the house in front, one of the sheds);
   // over twice, the whole complex.
-  let m2 = inTitle ?? (built !== null && (portal === null || (built > portal * 0.5 && built < portal * 2) || portal < 8) ? built : portal) ?? textSurface(reading.description);
+  let m2 = (openToo || (labelled && inTitle === null) ? built : null) ?? inTitle ?? (built !== null && (portal === null || (built > portal * 0.5 && built < portal * 2) || portal < 8) ? built : portal) ?? textSurface(reading.description);
   // One floor over the whole plot: the title gives the figure to the building and nothing contradicts it.
   if (m2 === null && titled !== null && /\b(?:galpon|deposito|nave|local)(?: \w+)? de \d/.test(plain(reading.title))) m2 = titled;
   if (m2 !== null && (m2 < 1 || m2 > 200_000)) m2 = null;
@@ -150,7 +159,8 @@ function alike(a: string, b: string): boolean {
   return small > 1 && [...left].filter((word) => right.has(word)).length / small >= 0.6;
 }
 
-interface Candidate { row: DepositoRow; sellerKey: string }
+/** `left`: still on show, but its portal was read to the end today and it was not there. */
+interface Candidate { row: DepositoRow; sellerKey: string; left?: boolean }
 /** InfoCasas says the most of each place, and Mercado Libre's card only its title. */
 const DETAIL: Readonly<Record<DepositoSource, number>> = { infocasas: 0, casasweb: 1, mercadolibre: 2 };
 
@@ -174,16 +184,17 @@ function sameProperty(a: Candidate, b: Candidate): boolean {
 
 function fold(candidates: readonly Candidate[]): { rows: DepositoRow[]; folded: string[] } {
   const groups = new Map<string, Candidate[]>(), folded: string[] = [];
-  const order = [...candidates].sort((a, b) => DETAIL[a.row.source] - DETAIL[b.row.source] || a.row.listingId.localeCompare(b.row.listingId));
+  const order = [...candidates].sort((a, b) => Number(a.left ?? false) - Number(b.left ?? false) || DETAIL[a.row.source] - DETAIL[b.row.source] || a.row.listingId.localeCompare(b.row.listingId));
   for (const candidate of order) {
-    const { op, department, priceUsd, title, m2 } = candidate.row;
+    const { op, department, price, currency, title, m2 } = candidate.row;
+    // The price as published: in dollars it moves every day with the rate.
     // Without a price only the surface tells two buildings apart, and only between equal titles.
-    const key = `${op}|${department}|${priceUsd ?? `sin precio ${m2} ${flatten(title)}`}`;
+    const key = `${op}|${department}|${price === null ? `sin precio ${m2} ${flatten(title)}` : `${currency} ${price}`}`;
     const group = groups.get(key) ?? [];
     const twin = group.find((other) => sameProperty(other, candidate));
     if (twin) {
       folded.push(candidate.row.listingId);
-      if (twin.row.others.length < 5 && twin.row.url !== candidate.row.url) twin.row.others.push({ source: candidate.row.source, url: candidate.row.url });
+      if (!candidate.left && twin.row.others.length < 5 && twin.row.url !== candidate.row.url) twin.row.others.push({ source: candidate.row.source, url: candidate.row.url });
       if (!twin.row.image) { twin.row.image = candidate.row.image; twin.row.images = candidate.row.images; }
     } else groups.set(key, [...group, candidate]);
   }
@@ -203,11 +214,11 @@ export interface DepositosBuilt {
 }
 
 /**
- * `carried`: rows still on show that were not read today, because their portal failed or the advert left.
- * Their twins in the other portals fold into them as on any other day, instead of coming back as new
- * properties next to them.
+ * `carried`: rows still on show that were not read today. If their portal failed, their twins in the others
+ * fold into them as on any other day, instead of coming back as new properties next to them. If it is one of
+ * the `complete` ones the advert left, and it is the one that folds into what is still published.
  */
-export function buildDepositos(readings: readonly DepositoReading[], usdUyu: number, carried: readonly DepositoRow[] = []): DepositosBuilt {
+export function buildDepositos(readings: readonly DepositoReading[], usdUyu: number, carried: readonly DepositoRow[] = [], complete: readonly DepositoSource[] = []): DepositosBuilt {
   const rejected: string[] = [];
   const candidates = readings.flatMap((reading): Candidate[] => {
     if (depositoRejected(reading.title)) { rejected.push(reading.id); return []; }
@@ -235,7 +246,7 @@ export function buildDepositos(readings: readonly DepositoReading[], usdUyu: num
   for (const { place } of every) if (place && accents(place) >= accents(spelling.get(flatten(place)) ?? "")) spelling.set(flatten(place), place);
   for (const { row } of candidates) if (row.place) row.place = spelling.get(flatten(row.place))!;
   const kept = new Set(carried.map((row) => row.listingId));
-  const { rows: shown, folded } = fold([...candidates, ...carried.map((row): Candidate => ({ sellerKey: "", row: { ...row, others: [...row.others] } }))]);
+  const { rows: shown, folded } = fold([...candidates, ...carried.map((row): Candidate => ({ sellerKey: "", left: complete.includes(row.source), row: { ...row, others: [...row.others] } }))]);
   return { shown, rows: shown.filter((row) => !kept.has(row.listingId)), partial: readings.filter((reading) => reading.partial).map((reading) => reading.id), unpublished: [...rejected, ...folded], dropped: { rechazado: rejected.length, repetido: folded.length } };
 }
 

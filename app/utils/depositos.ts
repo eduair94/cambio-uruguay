@@ -675,7 +675,7 @@ export function depositoPriceTiles(
     return {
       key: row.size,
       label: row.label,
-      median: `${depositoUsdM2(row.usdM2.median)} por m²`,
+      median: `${depositoUsdM2(row.usdM2.median)}/m²`,
       range: `(${row.op === 'venta' ? 'en total' : 'por mes'}, ${usdRange(row.usd.p25, row.usd.p75)})`,
       n: `${row.n} avisos con precio`,
       params,
