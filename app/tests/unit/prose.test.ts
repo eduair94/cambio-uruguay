@@ -8,9 +8,9 @@ describe('parseProse', () => {
     ])
   })
 
-  it('draws a number or a missing value instead of taking the page down', () => {
-    expect(parseProse(8 as unknown as string)).toEqual([{ type: 'text', text: '8' }])
-    expect(parseProse(undefined as unknown as string)).toEqual([])
+  it('prints a number or an empty field as {{ }} would, without failing', () => {
+    expect(parseProse(7 as unknown as string)).toEqual([{ type: 'text', text: '7' }])
+    expect(parseProse(null as unknown as string)).toEqual([])
   })
 
   it('makes a list of the lines with a dash and a paragraph of the rest', () => {
