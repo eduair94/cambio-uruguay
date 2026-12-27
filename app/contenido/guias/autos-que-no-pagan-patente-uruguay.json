@@ -35,6 +35,10 @@
       ],
       "links": [
         {
+          "label": "Ver los autos en venta que no pagan patente",
+          "to": "/autos-usados-uruguay?patenteMax=0"
+        },
+        {
           "label": "Calcular la patente de un auto desde 1992",
           "to": "/calculadora-de-patente-uruguay"
         }

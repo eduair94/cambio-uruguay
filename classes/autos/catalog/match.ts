@@ -83,6 +83,13 @@ function findModel(text: string, models: readonly CarDictionaryModel[], brandKno
 
 const YEAR_ANCHOR = /(?:ano|modelo|mod)\.?\s*$/;
 
+/**
+ * "del 99", "año 05". Not "financiación del 50%", "descuento del 30 por ciento", "del 10.000" or "del
+ * 15 al 20": on 2026-12-26 a Passat CC was a 1950 car and an electric EV5 a 1930 one, both first in the
+ * list of cars that pay no patente.
+ */
+const SHORT_YEAR = /\b(?:del|ano|mod|modelo)\.?\s*'?(\d{2})\b(?!\s*(?:%|por\s*ciento\b|al\s*\d)|[.,]\d)/;
+
 export function yearFromText(text: string, maxYear: number): number | null {
   const folded = ` ${fold(text)} `;
   const pattern = /(^|[^\d.,])((?:19|20)\d{2})(?![\d])(?![.,]\d)(?!\s*(?:cc|km|kms|kilometros)\b)/g;
@@ -100,7 +107,7 @@ export function yearFromText(text: string, maxYear: number): number | null {
     const anchored = [...new Set(found.filter(item => item.anchored).map(item => item.year))];
     return anchored.length === 1 ? anchored[0]! : null;
   }
-  const short = /\b(?:del|ano|mod|modelo)\.?\s*'?(\d{2})\b/.exec(folded);
+  const short = SHORT_YEAR.exec(folded);
   if (!short) return null;
   const twoDigits = Number(short[1]);
   return twoDigits <= maxYear % 100 ? 2000 + twoDigits : 1900 + twoDigits;
