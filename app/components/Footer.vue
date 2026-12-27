@@ -15,66 +15,67 @@
         <!-- Brand rail: identity + the "connect with us" cluster that drives
              referral traffic and backlinks. -->
         <div class="cu-footer__brand">
-          <NuxtLink :to="localePath('/')" class="cu-footer__logo" :aria-label="$t('inicio')">
-            <img
-              width="176"
-              height="26"
-              alt="Cambio Uruguay"
-              src="/img/logo.webp"
-              loading="lazy"
-              decoding="async"
-            />
-          </NuxtLink>
+          <div class="cu-footer__identity">
+            <NuxtLink :to="localePath('/')" class="cu-footer__logo" :aria-label="$t('inicio')">
+              <img
+                width="176"
+                height="26"
+                alt="Cambio Uruguay"
+                src="/img/logo.webp"
+                loading="lazy"
+                decoding="async"
+              />
+            </NuxtLink>
 
-          <p class="cu-footer__tagline">{{ $t('subtitle') }}</p>
+            <p class="cu-footer__tagline">{{ $t('subtitle') }}</p>
 
-          <!-- Site-wide share entry point: lets visitors share the site from
-               any page. Kept as its own labelled action above the icon strip so
-               it stays discoverable. -->
-          <ShareButtons
-            label
-            variant="tonal"
-            color="rgb(var(--v-theme-on-surface))"
-            class="cu-footer__share"
-          />
-          <!-- What else a visitor can do from any page, as one list with the rows below it:
-               install the site, browse without ads (hidden for a donor). Each comes from its own
-               component and all three draw the same row (`footer-row`, in the styles). -->
-          <div class="cu-footer__actions">
-            <AdFreeLink placement="footer" />
-            <!-- Last: it arrives on hydration, and nothing of this list should move when it does. -->
-            <ClientOnly><PwaInstallAction row /></ClientOnly>
+            <!-- Site-wide share entry point: lets visitors share the site from
+                 any page. Kept as its own labelled action above the icon strip so
+                 it stays discoverable. -->
+            <div class="cu-footer__cta">
+              <ShareButtons label variant="tonal" color="rgb(var(--v-theme-on-surface))" />
+              <!-- What else a visitor can do from any page, as one list with the rows below it:
+                   install the site, browse without ads (hidden for a donor). Each comes from its own
+                   component and all three draw the same row (`footer-row`, in the styles). -->
+              <div class="cu-footer__actions">
+                <AdFreeLink placement="footer" />
+                <!-- Last: it arrives on hydration, and nothing of this list should move when it does. -->
+                <ClientOnly><PwaInstallAction row /></ClientOnly>
+              </div>
+            </div>
           </div>
 
           <!-- The suggestion box and the bug report, from every page. Plain links to the form on
                /contacto (works without JS, no modal); `?tipo=bug` preselects the report. -->
           <div class="cu-footer__feedback" @click="onDirectoryClick">
             <p class="cu-footer__feedback-title">{{ fbT('footer.title') }}</p>
-            <a
-              :href="localePath('/contacto') + '#sugerencias'"
-              class="cu-footer__feedback-link"
-              data-cta="footer_suggest"
-            >
-              <VIcon size="18" aria-hidden="true">mdi-lightbulb-on-outline</VIcon>
-              {{ fbT('footer.suggest') }}
-            </a>
-            <a
-              :href="localePath('/contacto') + '?tipo=bug#sugerencias'"
-              class="cu-footer__feedback-link"
-              data-cta="footer_bug"
-            >
-              <VIcon size="18" aria-hidden="true">mdi-bug-outline</VIcon>
-              {{ fbT('footer.bug') }}
-            </a>
-            <!-- Lo que ya se arregló, a la vista de quien está por reportar (/novedades). -->
-            <NuxtLink
-              :to="localePath('/novedades')"
-              class="cu-footer__feedback-link"
-              data-cta="footer_changelog"
-            >
-              <VIcon size="18" aria-hidden="true">mdi-update</VIcon>
-              {{ fbT('footer.changelog') }}
-            </NuxtLink>
+            <div class="cu-footer__feedback-links">
+              <a
+                :href="localePath('/contacto') + '#sugerencias'"
+                class="cu-footer__feedback-link"
+                data-cta="footer_suggest"
+              >
+                <VIcon size="18" aria-hidden="true">mdi-lightbulb-on-outline</VIcon>
+                {{ fbT('footer.suggest') }}
+              </a>
+              <a
+                :href="localePath('/contacto') + '?tipo=bug#sugerencias'"
+                class="cu-footer__feedback-link"
+                data-cta="footer_bug"
+              >
+                <VIcon size="18" aria-hidden="true">mdi-bug-outline</VIcon>
+                {{ fbT('footer.bug') }}
+              </a>
+              <!-- Lo que ya se arregló, a la vista de quien está por reportar (/novedades). -->
+              <NuxtLink
+                :to="localePath('/novedades')"
+                class="cu-footer__feedback-link"
+                data-cta="footer_changelog"
+              >
+                <VIcon size="18" aria-hidden="true">mdi-update</VIcon>
+                {{ fbT('footer.changelog') }}
+              </NuxtLink>
+            </div>
           </div>
 
           <!-- External + connect channels. Native title + aria-label instead of
@@ -402,6 +403,7 @@ $teal: var(--cu-footer-accent);
   img {
     height: 26px;
     width: auto;
+    filter: var(--cu-logo-filter);
   }
 }
 
@@ -413,8 +415,13 @@ $teal: var(--cu-footer-accent);
   line-height: 1.55;
 }
 
-.cu-footer__share {
-  margin-bottom: 8px;
+// Share, browse without ads and install: side by side where they fit, one under the other in the
+// desktop rail. `actions` is only the scope of its rows' styles.
+.cu-footer__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
 }
 
 // Every action of the rail under the share button is the same row: an 18px teal icon, 8px, the
@@ -449,8 +456,7 @@ $teal: var(--cu-footer-accent);
 }
 
 .cu-footer__actions {
-  display: grid;
-  justify-items: start;
+  display: contents;
 
   :deep(.pwa-install-action__row),
   :deep(.ad-free-link__a) {
@@ -472,6 +478,11 @@ $teal: var(--cu-footer-accent);
   justify-items: start;
   margin: 8px 0 12px;
 }
+.cu-footer__feedback-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
 .cu-footer__feedback-title {
   margin: 0;
   color: $muted;
@@ -484,7 +495,6 @@ $teal: var(--cu-footer-accent);
 .cu-footer__social {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
   margin-left: -6px; // pull the icon-button padding back to the rail edge
 }
 
@@ -672,9 +682,39 @@ $teal: var(--cu-footer-accent);
   }
 }
 
+// Stacked, the rail has the whole width: who we are on the left half, what a visitor can tell us on
+// the right one, which starts on the third of the directory's four columns (the same 20px gap).
+// In one column it left more than half of the footer's first screen empty.
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .cu-footer__brand {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+  }
+
+  .cu-footer__feedback {
+    align-content: start;
+    margin: 0;
+  }
+
+  .cu-footer__social {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 599.98px) {
   .cu-footer__inner {
     padding: 24px 16px 18px;
+  }
+
+  .cu-footer__feedback {
+    margin-top: 16px;
+  }
+
+  // Two rows instead of three.
+  .cu-footer__feedback-links {
+    flex-flow: row wrap;
+    column-gap: 16px;
   }
 
   // The nine channels fit one row on a phone. At their fixed 40px they needed 376 of the 364
@@ -683,7 +723,6 @@ $teal: var(--cu-footer-accent);
   // their 40px height.
   .cu-footer__social {
     flex-wrap: nowrap;
-    gap: 0;
   }
 
   .cu-footer__social-btn {
