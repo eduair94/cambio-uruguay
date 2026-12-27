@@ -249,8 +249,9 @@
             <NuxtLink :to="localePath('/publicidad')" class="about-link">publicidad</NuxtLink>.
           </p>
           <p class="about-prose">
-            Es uno de tres sitios hermanos, con datos públicos y código abierto.
-            <NuxtLink :to="localePath('/proyectos')" class="about-link">Conocé los tres</NuxtLink>.
+            Es uno de cuatro sitios hermanos, con datos públicos y código abierto.
+            <NuxtLink :to="localePath('/proyectos')" class="about-link">Conocé los cuatro</NuxtLink
+            >.
           </p>
         </section>
 

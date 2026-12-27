@@ -177,7 +177,7 @@
       tabindex="-1"
       :class="[formatNameRoute(), { 'cu-header-hidden': headerHidden }]"
     >
-      <!-- The three sites of the family, first: in flow, so it scrolls away with the page. -->
+      <!-- The four sites of the family, first: in flow, so it scrolls away with the page. -->
       <SiteFamilyStrip place="top" />
       <CookieConsent />
       <!-- A quien lee español y cayó en otra versión: la misma página, en español (un enlace, nunca

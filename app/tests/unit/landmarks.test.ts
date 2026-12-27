@@ -3,7 +3,7 @@
 // `landmark-complementary-is-top-level`, sondas del 19/11/2026). Ninguna es un anuncio de AdSense:
 //  - ConLaTuyaBanner (hoy OwnSitePromo) era un `<aside aria-label="Publicidad">`, el mismo nombre que cada unidad de
 //    anuncio, así que la lista de regiones del lector de pantalla decía "Publicidad" una vez más. La
-//    etiqueta VISIBLE dice de quién es: hoy "Uruguay a la vista", la familia de los tres sitios.
+//    etiqueta VISIBLE dice de quién es: hoy "Uruguay a la vista", la familia de los cuatro sitios.
 //  - AssistantCta era un `<aside>` montado DENTRO de la sección de resultados de /alquileres-uruguay
 //    y de /monopatines-electricos-uruguay: un complementario tiene que ser de primer nivel. Una
 //    `<section>` con nombre es una región, y una región sí puede ir anidada.
@@ -42,10 +42,12 @@ describe('root elements of the components axe flagged', () => {
     expect(template('components/OwnSitePromo.vue')).toContain(
       `<span class="own-site-promo__label">{{ label }}</span>`
     )
-    // Con la tuya is one of the three sites of the family (utils/siteFamily.ts), like the strip on
+    // Con la tuya and Antojo are two of the four sites of the family (utils/siteFamily.ts), like the strip on
     // top of the page says: the banner carries the family's name and is not a paid link.
-    expect(template('components/ConLaTuyaBanner.vue')).toContain(':label="FAMILY_NAME"')
-    expect(template('components/ConLaTuyaBanner.vue')).not.toMatch(/\bsponsored\b/)
+    for (const banner of ['components/ConLaTuyaBanner.vue', 'components/AntojoPromo.vue']) {
+      expect(template(banner)).toContain(':label="FAMILY_NAME"')
+      expect(template(banner)).not.toMatch(/\bsponsored\b/)
+    }
   })
 
   it('AssistantCta is a named section (a region may nest), not a complementary landmark', () => {

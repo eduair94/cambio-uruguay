@@ -44,7 +44,7 @@
 import { hostnameOf } from '~/utils/outboundUtm'
 
 const props = defineProps<{
-  /** Visible label above the brand ("Uruguay a la vista", "También de Cambio Uruguay"). */
+  /** Visible label above the brand ("Uruguay a la vista"). */
   label: string
   /** The label is a proper name ("Uruguay a la vista"): the page's translation leaves it alone. */
   labelIsName?: boolean

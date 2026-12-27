@@ -15,7 +15,7 @@ export const CONLATUYA_HREF = withUtm('https://conlatuya.checkleaked.cc/', {
 })
 
 /**
- * Dónde aparece Antojo (directorio de precios de platos, antojo.cambio-uruguay.com). Una página
+ * Dónde aparece Antojo (directorio de precios de platos, antojate.uy). Una página
  * nueva entra acá con su texto: la banda habla de lo que el lector estaba haciendo.
  */
 export const ANTOJO_PLACEMENTS = {
@@ -56,7 +56,7 @@ export const ANTOJO_RUBROS: Readonly<Record<string, AntojoPlacement>> = {
 
 /** La URL de Antojo para una ubicación, con `utm_content` = la página que la muestra. */
 export function antojoHref(placement: AntojoPlacement, content: string): string {
-  return withUtm(`https://antojo.cambio-uruguay.com${ANTOJO_PLACEMENTS[placement].path}`, {
+  return withUtm(`https://antojate.uy${ANTOJO_PLACEMENTS[placement].path}`, {
     medium: 'banner',
     campaign: 'antojo',
     content,
