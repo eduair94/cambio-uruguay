@@ -19,6 +19,7 @@ import type { PublicCarListing, PublicCarMarketSnapshot } from '../../utils/cars
 import { carCatalogOf } from './carCatalogRow'
 import { loadCarFuelPrices } from './carFuelPrices'
 import { carListingProjection, loadCarAdvisor, loadCarReport, publicCarRow } from './cars'
+import { withFacebookCovers } from './facebookCovers'
 
 /** Pares del mismo modelo, año ±2: alcanza para el modelo más publicado del catálogo. */
 const MAX_PEERS = 1_500
@@ -141,6 +142,15 @@ async function readCarInsight(
   })
 }
 
+/** La foto grande de los avisos de Facebook elegidos. */
+async function withPickCovers(insight: CarInsight): Promise<CarInsight> {
+  const cars = await withFacebookCovers(
+    insight.picks.map(pick => pick.car),
+    { link: 'permalink', photo: 'picture' }
+  )
+  return { ...insight, picks: insight.picks.map((pick, i) => ({ ...pick, car: cars[i]! })) }
+}
+
 /**
  * Sólo lo que cuesta tenerlo, para el desglose que abre la tarjeta: dos lecturas con caché, sin los pares ni
  * las alternativas del análisis de la ficha.
@@ -167,7 +177,8 @@ export function loadCarInsight(
   const timeout = new Promise<null>(resolve => {
     timer = setTimeout(() => resolve(null), timeoutMs)
   })
-  return Promise.race([readCarInsight(car, market, freshDays).catch(() => null), timeout]).finally(
-    () => clearTimeout(timer)
-  )
+  // Las fotos van fuera del tope, con el suyo: una foto lenta no puede dejar la ficha sin análisis.
+  return Promise.race([readCarInsight(car, market, freshDays).catch(() => null), timeout])
+    .finally(() => clearTimeout(timer))
+    .then(insight => insight && withPickCovers(insight))
 }

@@ -4,6 +4,7 @@ import { MovilidadListingModel } from '../../models/MovilidadListing'
 import { MovilidadSpecSnapshotModel } from '../../models/MovilidadSpecSnapshot'
 import { monopatinSpecsPublic } from '../../../utils/monopatinFicha'
 import { connectDb } from '../../utils/db'
+import { withFacebookCovers } from '../../utils/facebookCovers'
 import { pricewatchHistory } from '../../utils/priceHistory'
 import {
   MOVILIDAD_META_KEY,
@@ -59,6 +60,20 @@ async function attachOfferHistory<T extends { offers: any[]; products?: { offers
       ? { products: item.products.map(p => ({ ...p, offers: (p.offers ?? []).map(withSeries) })) }
       : {}),
   }))
+}
+
+/** Un aviso de Facebook se guarda sin foto (la URL vence): la copia propia, donde ya la hay. */
+async function attachFacebookPhotos<T extends { offers: any[] }>(items: T[]): Promise<T[]> {
+  const offers = await withFacebookCovers(
+    items.flatMap(item => item.offers ?? []),
+    { link: 'url', photo: 'image' }
+  )
+  let from = 0
+  return items.map(item => {
+    const count = item.offers?.length ?? 0
+    from += count
+    return { ...item, offers: offers.slice(from - count, from) }
+  })
 }
 
 /**
@@ -145,8 +160,12 @@ export default defineEventHandler(async (event): Promise<MovilidadCategoryRespon
       'public, max-age=600, s-maxage=600, stale-while-revalidate=86400'
     )
 
-    const items = await attachOfferHistory(
-      movilidadCategoryProjection(movilidadSortItems((rows as unknown as MovilidadItemDoc[]) ?? []))
+    const items = await attachFacebookPhotos(
+      await attachOfferHistory(
+        movilidadCategoryProjection(
+          movilidadSortItems((rows as unknown as MovilidadItemDoc[]) ?? [])
+        )
+      )
     )
     const withSpecs = await attachMovilidadSpecs(items, slug)
 

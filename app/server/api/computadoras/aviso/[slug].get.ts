@@ -3,6 +3,7 @@ import { ComputerMetaModel } from '../../../models/ComputerMeta'
 import { ComputerPartModel } from '../../../models/ComputerPart'
 import { findClosedCopy } from '../../../utils/closedCopy'
 import { connectDb } from '../../../utils/db'
+import { withFacebookCovers } from '../../../utils/facebookCovers'
 import { facebookItemForFicha } from '../../../utils/facebookItem'
 import { readComputerPreview, computerPreviewToday } from '../../../utils/computadorasPreview'
 import { REMOVED_COMPUTER } from '../../../../utils/closedRemoved'
@@ -141,9 +142,9 @@ export default defineEventHandler(async (event): Promise<ComputerAvisoResponse> 
   return {
     computer: subject,
     parts: (partRows ?? []) as unknown as ComputerPublicPart[],
-    similar: computerPickSimilar(
-      subject,
-      (similarRows ?? []) as unknown as ComputerPublicListing[]
+    similar: await withFacebookCovers(
+      computerPickSimilar(subject, (similarRows ?? []) as unknown as ComputerPublicListing[]),
+      { link: 'url', photo: 'image' }
     ),
     facebook,
     generatedAt,
