@@ -46,6 +46,9 @@ function rawLines(html: string): string[] {
   return texts.flatMap(text => text.match(/\n- [^\n]{0,80}/g) ?? []).map(line => line.trim())
 }
 
+/** A template or a script that broke, unlike a page left without its database. */
+const CODE_ERROR = /is not (?:a function|iterable|defined)|not iterable|Cannot read propert/
+
 test('no page prints the lines of a stored text raw', async ({ request }) => {
   test.setTimeout(900_000)
   const listed: { loc: string }[] = await (await request.get('/api/__sitemap__/urls')).json()
@@ -64,20 +67,30 @@ test('no page prints the lines of a stored text raw', async ({ request }) => {
   ]
   expect(CATEGORIES.length).toBeGreaterThan(5)
   const raw: string[] = []
+  const broken: string[] = []
   let read = 0
   const queue = [...paths]
+  const failure = async (path: string): Promise<string> => {
+    const answer = await request.get(path, { headers: { accept: 'application/json' } })
+    return answer.text().catch(() => '')
+  }
   await Promise.all(
     Array.from({ length: 4 }, async () => {
       for (let path = queue.shift(); path; path = queue.shift()) {
         const response = await request.get(path, { timeout: 60_000 }).catch(() => null)
         // A page that needs the database or a session may not answer in this build.
-        if (!response?.ok()) continue
+        if (!response?.ok()) {
+          const reason = response?.status() === 500 ? await failure(path) : ''
+          if (CODE_ERROR.test(reason)) broken.push(`${path}: ${reason}`)
+          continue
+        }
         read++
         for (const line of rawLines(await response.text())) raw.push(`${path}: ${line}`)
       }
     })
   )
   expect(raw).toEqual([])
+  expect(broken).toEqual([])
   expect(read).toBeGreaterThan(paths.length * 0.9)
 })
 

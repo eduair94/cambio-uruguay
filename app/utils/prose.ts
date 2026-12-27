@@ -29,7 +29,8 @@ function proseItem(line: string): ProseItem {
 export function parseProse(source: string): ProsePiece[] {
   const pieces: ProsePiece[] = []
   let items: ProseItem[] | null = null
-  for (const raw of source.split('\n')) {
+  // A template passes whatever the record holds: a number or an empty field prints as {{ }} would.
+  for (const raw of String(source ?? '').split('\n')) {
     const line = raw.trim()
     if (!line) continue
     if (!line.startsWith('- ')) {
