@@ -8,6 +8,11 @@ describe('parseProse', () => {
     ])
   })
 
+  it('draws a number or a missing value instead of taking the page down', () => {
+    expect(parseProse(8 as unknown as string)).toEqual([{ type: 'text', text: '8' }])
+    expect(parseProse(undefined as unknown as string)).toEqual([])
+  })
+
   it('makes a list of the lines with a dash and a paragraph of the rest', () => {
     expect(
       parseProse('Sí.\n- Mora: la fija el BCU.\n- Sin recibo no corre.\nEl contrato manda.')
