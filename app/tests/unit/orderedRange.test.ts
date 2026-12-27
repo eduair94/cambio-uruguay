@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { normalizeCarsQuery } from '~/utils/cars'
 import { carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { computerNormalizeQuery } from '~/utils/computadoras'
+import { contenedorNormalize } from '~/utils/contenedores'
 import { cortacespedNormalizeQuery } from '~/utils/cortacesped'
 import { solarEquipmentNormalize } from '~/utils/solarEquipment'
 import { motoNormalizeQuery } from '~/utils/motos'
@@ -52,6 +53,16 @@ describe('every directory orders its desde/hasta ranges', () => {
       'cortadoras: precio',
       () => cortacespedNormalizeQuery({ precioMinUsd: '2000', precioMaxUsd: '100' }),
       ['precioMinUsd', 'precioMaxUsd'],
+    ],
+    [
+      'contenedores: precio',
+      () => contenedorNormalize({ precioMinUsd: '2000', precioMaxUsd: '100' }),
+      ['precioMinUsd', 'precioMaxUsd'],
+    ],
+    [
+      'contenedores: superficie',
+      () => contenedorNormalize({ m2Min: '60', m2Max: '15' }),
+      ['m2Min', 'm2Max'],
     ],
     [
       'equipos solares: precio',

@@ -27,7 +27,7 @@ function sources(dir: string): string[] {
 const FILES = [...sources(join(APP, 'server')), ...sources(join(APP, 'utils'))]
 
 const LISTING_COLLECTIONS =
-  /EquiparListing|MovilidadListing|CortacespedListing|equiparlistings|movilidadlistings|cortacespedlistings/
+  /EquiparListing|MovilidadListing|CortacespedListing|contenedorlistings|equiparlistings|movilidadlistings|cortacespedlistings/
 
 /** Fijo, o según el lector pida ver aparte los de precio dudoso (el directorio, `precio=dudoso`). */
 const LEAVES_OUT_DOUBTED = /suspect: (?:false|query\.precio === 'dudoso')/
@@ -51,6 +51,7 @@ describe('los avisos no disponibles no se sirven', () => {
       expect.arrayContaining([
         'server/utils/equiparProductos.ts',
         'server/api/sommier.get.ts',
+        'utils/contenedores.ts',
         'utils/cortacesped.ts',
       ])
     )

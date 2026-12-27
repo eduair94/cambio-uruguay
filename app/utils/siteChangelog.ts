@@ -61,6 +61,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-26',
     kind: 'nuevo',
+    title: 'Casas contenedor y contenedores, en venta y alquiler',
+    body: 'Dos directorios con los avisos de Mercado Libre y Facebook y las listas de precios de empresas uruguayas. Muestran cuánto se pide por dormitorios y por tamaño, con filtros de superficie, uso, estado y departamento, las medidas de cada caja y qué dicen cuatro intendencias sobre instalar una casa.',
+    to: '/casas-contenedor-uruguay',
+  },
+  {
+    date: '2026-12-26',
+    kind: 'nuevo',
     title: 'Lo más visto de cada directorio',
     body: 'Autos, alquileres, viviendas, motos, celulares y los demás directorios tienen su ranking de lo que más se mira, con las marcas, los barrios y los precios que más interesan. Y cada ficha dice cuántas personas la vieron en la semana y en el mes.',
     to: '/lo-mas-visto-uruguay',

@@ -114,6 +114,11 @@ describe('los demás catálogos, con las piezas comunes', () => {
       card: 'components/cortacesped/ListingCard.vue',
       quickView: 'components/directory/ReviewDialogs.vue',
     },
+    contenedores: {
+      page: 'components/contenedores/Directory.vue',
+      card: 'components/contenedores/ListingCard.vue',
+      quickView: 'components/directory/ReviewDialogs.vue',
+    },
     repuestos: {
       page: 'components/repuestos/Directory.vue',
       card: 'components/repuestos/ListingCard.vue',

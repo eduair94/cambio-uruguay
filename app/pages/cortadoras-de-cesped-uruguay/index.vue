@@ -61,42 +61,15 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
     <!-- El precio típico de cada tipo y motor: la mediana de lo que se pide, con su rango del medio.
          Sale del resumen de la corrida (sólo filas publicadas, nuevo y usado nunca mezclados). -->
-    <section v-if="summaryTiles.length" class="mb-4 mb-sm-8" aria-labelledby="cc-precios">
-      <h2 id="cc-precios" class="cu-block-title cc-section-title">
-        Cuánto se pide hoy por cada tipo
-      </h2>
-      <div id="cc-tiles" class="cc-tiles" :class="{ 'is-folded': !tilesOpen }">
-        <VBtn
-          v-for="tile in summaryTiles"
-          :key="tile.key"
-          :variant="tile.active ? 'tonal' : 'outlined'"
-          :color="tile.active ? 'primary' : undefined"
-          height="auto"
-          class="cc-tile"
-          :aria-pressed="tile.active"
-          @click="applyShortcut(tile.active ? {} : tile.params)"
-        >
-          <span class="cc-tile__label">{{ tile.label }}</span>
-          <span class="cc-tile__value">{{ tile.median }}</span>
-          <span class="cc-tile__range">{{ tile.range }}</span>
-          <span class="cc-tile__n">{{ tile.n }}</span>
-        </VBtn>
-      </div>
-      <VBtn
-        v-if="!tilesOpen && summaryTiles.length > 2"
-        variant="text"
-        size="small"
-        class="cc-tiles__more"
-        aria-expanded="false"
-        aria-controls="cc-tiles"
-        @click="tilesOpen = true"
-        >Ver los {{ summaryTiles.length }} tipos</VBtn
-      >
-      <p class="price-note price-note--tiles" :class="{ 'is-folded': !tilesOpen }">
-        Mediana de los precios pedidos por máquinas <strong>nuevas</strong>, y entre paréntesis la
-        mitad del medio de los avisos. Tocá un tipo para ver sus avisos.
-      </p>
-    </section>
+    <DirectoryPriceTiles
+      v-if="summaryTiles.length"
+      heading="Cuánto se pide hoy por cada tipo"
+      :tiles="summaryTiles"
+      @pick="tile => applyShortcut(tile.active ? {} : tile.params)"
+    >
+      Mediana de los precios pedidos por máquinas <strong>nuevas</strong>, y entre paréntesis la
+      mitad del medio de los avisos. Tocá un tipo para ver sus avisos.
+    </DirectoryPriceTiles>
 
     <VAlert
       v-if="payload.status === 'preparing'"
@@ -346,9 +319,6 @@ const summaryTiles = computed(() =>
     })
 )
 
-/** En el celular los siete precios ocupaban 440 px antes de la lista: se ven dos y el resto a un toque. */
-const tilesOpen = ref(false)
-
 /** Un atajo reemplaza los filtros, conserva el orden y sube a la lista. */
 function applyShortcut(params: Record<string, string>) {
   update(cortacespedNormalizeQuery({ ...params, orden: query.value.orden }))
@@ -456,86 +426,11 @@ useHead(() => ({
 .cc-title {
   margin: 0 0 8px;
 }
-.cc-section-title {
-  margin: 0 0 12px;
-}
-/* El precio típico: una grilla de cifras que se tocan, con la tipografía tabular de las tarjetas de
-   precio del sitio. Botones de verdad (filtran la lista), no tarjetas con enlace. */
-.cc-tiles {
-  display: grid;
-  /* Dos por fila desde 320 px: una por fila apilaba siete tarjetas antes de la lista. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
-  gap: 8px;
-}
-.cc-tiles__more {
-  display: none;
-}
 @media (max-width: 599px) {
-  .cc-tiles.is-folded > :nth-child(n + 3),
-  .price-note--tiles.is-folded {
-    display: none;
-  }
   /* Sin ícono, los tres tipos entran en un renglón. */
   .cc-kinds :deep(.v-btn__prepend) {
     display: none;
   }
-  .cc-tiles__more {
-    display: inline-grid;
-    min-height: 44px;
-    margin-inline-start: -8px;
-    padding-inline: 8px;
-    text-transform: none;
-    letter-spacing: normal;
-  }
-}
-/* Un VBtn por tarjeta (filtra la lista): el contenido en columna y alineado a la izquierda, y el
-   borde fino de las tarjetas del sitio en vez del currentColor del variant outlined. Arriba y no al medio: con una
-   etiqueta de dos renglones, las vecinas quedaban corridas. */
-.cc-tile {
-  align-items: start;
-  justify-content: flex-start;
-  padding: 12px;
-  border-radius: 12px;
-  text-align: left;
-  text-transform: none;
-  letter-spacing: normal;
-  white-space: normal;
-}
-.cc-tile.v-btn--variant-outlined {
-  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.cc-tile :deep(.v-btn__content) {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  white-space: normal;
-}
-.cc-tile__label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.cc-tile__value {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-.cc-tile__range,
-.cc-tile__n {
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.price-note {
-  margin: 0 0 12px;
-  font-size: 0.8rem;
-  max-width: 72ch;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.price-note--tiles {
-  margin: 8px 0 0;
 }
 .hub-section {
   margin-top: var(--cu-section-gap);

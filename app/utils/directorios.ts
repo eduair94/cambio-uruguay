@@ -135,6 +135,21 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     ]),
   },
   {
+    id: 'contenedores',
+    to: '/casas-contenedor-uruguay',
+    familia: 'vivienda',
+    titulo: 'Casas contenedor y contenedores',
+    queCompara:
+      'Casas contenedor en venta y alquiler, con las listas de precios de las empresas, y lo que se pide por dormitorios.',
+    icon: 'mdi-truck-cargo-container',
+    // La página imprime "{{ payload.total }} avisos" de la vista sin filtros.
+    unidad: 'avisos',
+    fuente: 'relevado',
+    tambien: Object.freeze([
+      { to: '/contenedores-uruguay', label: 'Contenedores de 20 y 40 pies, oficinas y módulos' },
+    ]),
+  },
+  {
     id: 'inmobiliarias',
     to: '/inmobiliarias-uruguay',
     familia: 'vivienda',

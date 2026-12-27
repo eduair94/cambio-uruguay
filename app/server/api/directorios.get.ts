@@ -154,6 +154,15 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     const data = await get<{ total?: number; generatedAt?: string }>('/api/cortacesped')
     return cifra(data?.total, data?.generatedAt)
   },
+  async contenedores() {
+    // components/contenedores/Directory.vue imprime "{{ payload.total }} avisos" de la vista sin
+    // filtros de /casas-contenedor-uruguay: la misma ruta, el mismo campo.
+    const data = await get<{
+      total?: number
+      coverage?: { generatedAt?: string } | null
+    }>('/api/contenedores?ambito=casas')
+    return cifra(data?.total, data?.coverage?.generatedAt)
+  },
   async emprendimientos() {
     // pages/emprendimientos-de-instagram-uruguay/index.vue: "{{ total }} emprendimientos de todo el país".
     const data = await get<{ total?: number; generatedAt?: string | null }>('/api/emprendimientos')

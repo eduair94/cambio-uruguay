@@ -207,6 +207,8 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/componentes-pc-uruguay',
   '/armar-pc-uruguay',
   '/cortadoras-de-cesped-uruguay',
+  '/casas-contenedor-uruguay',
+  '/contenedores-uruguay',
   '/repuestos-de-autos-uruguay',
   '/desarmaderos-de-autos-uruguay',
   '/residenciales-para-adultos-mayores-uruguay',
