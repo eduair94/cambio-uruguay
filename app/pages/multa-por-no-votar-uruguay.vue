@@ -37,8 +37,12 @@
       <p class="section-intro text-medium-emphasis mb-5">
         La ley escribe la multa en <strong>unidades reajustables</strong>, no en pesos. Esta tabla
         es esa escala; los pesos de cada elección los fija la Corte Electoral y están más abajo, con
-        su fuente. Acá no multiplicamos la UR de hoy: el monto que una oficina cobra es el que esa
-        resolución fijó, no el que daría la UR de esta mañana.
+        su fuente. Acá no multiplicamos
+        <NuxtLink :to="localePath('/indicadores/unidad-reajustable')"
+class="cu-link"
+          >la UR de hoy</NuxtLink
+        >: el monto que una oficina cobra es el que esa resolución fijó, no el que daría la UR de
+        esta mañana.
       </p>
 
       <VTable class="tiers-table cu-mobile-cards" density="comfortable">

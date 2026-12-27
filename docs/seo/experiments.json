@@ -6224,6 +6224,13 @@
         "contribucion inmobiliaria colonia 2027"
       ],
       "hypothesis": "Pagina nueva: la tercera ficha por departamento. La del 20/12 dejo afuera a Colonia porque su calendario solo aparecia en prensa; hoy la ficha del tramite de la intendencia publica las cinco cuotas y los descuentos, y el Texto Ordenado vigente al 29/10/2026 trae alicuotas, multas, exoneraciones y el impuesto a los baldios. Los resultados de esa consulta son la intendencia, redes y portales locales. Lo que ninguno junta: que la primera cuota vence en mayo, que el descuento al contado exige ser buen pagador y que la exoneracion de jubilados cierra antes, en marzo, con dos fechas oficiales distintas. Exito a 28 dias: indexada y con impresiones propias en esas consultas."
+    },
+    {
+      "id": "valor-ur-hoy-enlaces-de-contexto",
+      "shippedOn": "2026-12-27",
+      "routes": ["/indicadores/unidad-reajustable"],
+      "queries": ["valor ur", "valor ur hoy", "valor de la ur", "ur valor", "unidad reajustable"],
+      "hypothesis": "La pagina del valor de la UR aparece en la posicion 7 con muchas impresiones y muy pocos clics (Search Console, Uruguay, 28 dias), y cuatro paginas que hablan de montos en UR no la enlazaban: la multa por no votar, el carne de manipulacion, defensa al consumidor y el conversor de UI. Pasan a enlazarla en la frase donde nombran la UR, con las palabras de la busqueda. No cambia el titulo ni la descripcion. Se mide por la porcion de clics del sitio que trae la pagina a 28 dias del deploy contra los 28 previos."
     }
   ]
 }
