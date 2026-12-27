@@ -132,6 +132,8 @@ async function setup(name: 'sales' | 'opportunities' | 'budget', mobile = true) 
         contentProps: { style: {} },
       })),
     }),
+    // Que Atrás cierre el panel lo prueban overlayHistoryAdoption y el e2e de cada directorio.
+    useOverlayHistory: () => {},
     // El scroll infinito del listado (composables/useInfiniteFeed.ts) no es lo que se prueba acá.
     useInfiniteFeed: () => vue.reactive({ active: false, items: [] }),
     useRentalAvailability: () => ({

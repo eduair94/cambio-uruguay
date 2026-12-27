@@ -35,6 +35,7 @@ docs/app/PANELES_SOLARES.md.
     <DirectoryFilterPanel
       v-model:open="filtersOpen"
       mobile
+      writes-url
       :total="results.companies.length"
       noun="empresa"
       noun-plural="empresas"

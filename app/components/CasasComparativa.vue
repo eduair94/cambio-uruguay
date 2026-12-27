@@ -31,6 +31,7 @@
     <DirectoryFilterPanel
       v-model:open="filtersOpen"
       mobile
+      writes-url
       :title="c.filtersLabel"
       :close-label="c.closeFilters"
       :clear-label="c.clearFilters"

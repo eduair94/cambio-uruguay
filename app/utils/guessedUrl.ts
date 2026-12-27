@@ -85,6 +85,20 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/cotizacion/reales': '/cotizacion/real',
   // 2026-12-23: 404 desde Google.
   '/repuestos': '/repuestos-de-autos-uruguay',
+  // 2026-12-27: dos visitas desde Google en tres días (GA4); la página se escribe «0km» junto.
+  '/autos-0-km': '/autos-0km-uruguay',
+  '/autos-0-km-uruguay': '/autos-0km-uruguay',
+  '/autos-0km': '/autos-0km-uruguay',
+  // Pasada de rotura del 2026-12-27: la sigla o el nombre corto de páginas que existen.
+  '/indicadores/ur': '/indicadores/unidad-reajustable',
+  '/indicadores/ui': '/indicadores/unidad-indexada',
+  '/unidad-reajustable': '/indicadores/unidad-reajustable',
+  '/unidad-indexada': '/indicadores/unidad-indexada',
+  '/valor-ur': '/indicadores/unidad-reajustable',
+  '/valor-ur-hoy': '/indicadores/unidad-reajustable',
+  '/seguro-de-paro': '/seguro-de-paro-uruguay',
+  '/depositos-uruguay': '/depositos-y-galpones-en-alquiler-uruguay',
+  '/residenciales-uruguay': '/residenciales-para-adultos-mayores-uruguay',
   // Las marcas se eligen en la portada de modelos; cada una tiene su página en `/marcas/<marca>`.
   '/autos-usados-uruguay/marcas': '/autos-usados-uruguay/precios',
   // 2026-12-25: los otros nombres de páginas nuevas.

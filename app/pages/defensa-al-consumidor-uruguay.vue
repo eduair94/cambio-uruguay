@@ -14,8 +14,11 @@
         <template #block>
           <ProseText :text="DEFENSE_THESIS" />
           <p class="text-body-2 cu-links">
-            Y a ese juez podés ir vos: hasta 100 UR, un reclamo de consumo tramita ante el Juzgado
-            de Paz sin asistencia letrada obligatoria (Ley 18.507). Está en
+            Y a ese juez podés ir vos: hasta 100 UR (<NuxtLink
+              :to="localePath('/indicadores/unidad-reajustable')"
+              >valor de la UR hoy</NuxtLink
+            >), un reclamo de consumo tramita ante el Juzgado de Paz sin asistencia letrada
+            obligatoria (Ley 18.507). Está en
             <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')"
               >reclamar sin abogado: hasta cuánto y por qué vía</NuxtLink
             >, con el tope en pesos de hoy, el timbre del 1 % y los plazos de la audiencia.

@@ -31,6 +31,7 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
     <DirectoryFilterPanel
       v-model:open="filtersOpen"
       mobile
+      writes-url
       :total="results.length"
       noun="negocio"
       noun-plural="negocios"

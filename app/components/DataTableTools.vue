@@ -54,7 +54,9 @@
             />
           </VCard>
         </VMenu>
-        <span class="cu-data-tools__total d-none d-md-inline">{{ total }} {{ nounText }}</span>
+        <span v-if="!filtering" class="cu-data-tools__total d-none d-md-inline">
+          {{ total }} {{ nounText }}
+        </span>
       </template>
 
       <VBtn

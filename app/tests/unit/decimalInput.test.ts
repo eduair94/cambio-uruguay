@@ -111,6 +111,11 @@ describe('los montos de las calculadoras de sueldo y ahorro leen «45.000» como
     'adelanto-de-efectivo-tarjeta-de-credito',
     'conviene-pagar-todo-con-credito-uruguay',
     'cuenta-remunerada-uruguay',
+    // 27/12/2026: «45.000,50» de nominal daba 4.500.050 en el seguro de paro.
+    'seguro-de-paro-uruguay',
+    'salario-vacacional-uruguay',
+    'embargo-de-sueldo-uruguay',
+    'devolucion-fonasa-uruguay',
   ]
   it.each(PAGES)('%s', path => {
     const page = readFileSync(resolve(__dirname, `../../pages/${path}.vue`), 'utf8')

@@ -42,11 +42,15 @@
       </header>
 
       <div class="photo-viewer__stage">
+        <!-- Con la foto acercada las flechas se esconden por CSS y no con `show-arrows`: VWindow guarda
+             sus botones entre un dibujo y otro, y al sacarlos y volver a ponerlos la de «siguiente»
+             no volvía a aparecer (Sentry CAMBIO-URUGUAY-BACKEND-40). -->
         <VWindow
           v-model="current"
-          :show-arrows="pictures.length > 1 && !zoomed ? 'hover' : false"
+          :show-arrows="pictures.length > 1 ? 'hover' : false"
           :touch="!zoomed"
           class="photo-viewer__window"
+          :class="{ 'photo-viewer__window--zoomed': zoomed }"
         >
           <VWindowItem v-for="(url, index) in pictures" :key="url" :value="index">
             <div
@@ -315,6 +319,9 @@ const { t } = useI18n({
 .photo-viewer__window :deep(.v-window__container),
 .photo-viewer__window :deep(.v-window-item) {
   height: 100%;
+}
+.photo-viewer__window--zoomed :deep(.v-window__controls) {
+  visibility: hidden;
 }
 .photo-viewer__frame {
   height: 100%;

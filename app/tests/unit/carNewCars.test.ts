@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { mergeCarBrandFacets, mergeCarFacets } from '../../utils/carFacets'
 import {
@@ -26,6 +28,7 @@ import {
   carsQueryParams,
   normalizeCarsQuery,
 } from '../../utils/cars'
+import { tableRowMatches } from '../../utils/tableTools'
 import type {
   PublicCarNewModel,
   PublicCarNewPrice,
@@ -278,5 +281,18 @@ describe('la tabla de modelos 0 km', () => {
     expect(all).toHaveLength(3)
     expect(plain(all[0]!.answer)).toContain('Marca M0 (US$ 15.000)')
     expect(plain(all[1]!.answer)).toContain('25 %')
+  })
+})
+
+describe('el buscador de la tabla de modelos 0 km', () => {
+  it('«onix 0km» encuentra el Onix y no le cambia el orden a la tabla', () => {
+    const page = readFileSync(resolve(__dirname, '../../pages/autos-0km-uruguay.vue'), 'utf8')
+    const header = page.match(/key: 'name',[\s\S]*?\n {2}\}/)?.[0] ?? ''
+    expect(header).toContain('text: row => `${row.name} 0 km 0km`')
+    expect(header).toContain('sortValue: () => null')
+    const cells = [{ text: 'Chevrolet Onix 0 km 0km', value: null }]
+    for (const q of ['onix 0km', 'onix 0 km', '0km onix'])
+      expect(tableRowMatches(cells, q, {}), q).toBe(true)
+    expect(tableRowMatches(cells, 'gol 0km', {})).toBe(false)
   })
 })

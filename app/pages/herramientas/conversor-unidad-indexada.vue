@@ -150,8 +150,9 @@
           >Unidad Indexada explicada</NuxtLink
         >
         o la comparación entre
-        <NuxtLink :to="localePath('/guias/ui-ur-bpc-diferencias')">UI, UR y BPC</NuxtLink>. Si estás
-        sacando un préstamo en UI, mirá la
+        <NuxtLink :to="localePath('/guias/ui-ur-bpc-diferencias')">UI, UR y BPC</NuxtLink>. El
+        <NuxtLink :to="localePath('/indicadores/unidad-reajustable')">valor de la UR hoy</NuxtLink>
+        tiene su propia página. Si estás sacando un préstamo en UI, mirá la
         <NuxtLink :to="localePath('/guias/credito-hipotecario-uruguay')"
           >comparativa de créditos hipotecarios</NuxtLink
         >.

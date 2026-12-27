@@ -32,8 +32,12 @@
       <p class="section-intro text-medium-emphasis mb-5">
         Ordenadas por lo que sale, de menos a más. Los importes en Unidades Reajustables van al
         final porque no se pueden comparar con los de pesos sin inventar una conversión: ninguna de
-        esas fichas dice a qué valor de UR se cobran, y la de Canelones aclara que usa una «U.R.
-        Municipal» que se ajusta cada seis meses.
+        esas fichas dice a qué
+        <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
+          valor de la UR
+        </NuxtLink>
+        se cobran, y la de Canelones aclara que usa una «U.R. Municipal» que se ajusta cada seis
+        meses.
       </p>
 
       <VCard variant="flat" class="table-card pa-0">

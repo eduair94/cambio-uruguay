@@ -779,8 +779,21 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
     match.firstSeen = { $gte: new Date(now.getTime() - query.sinceDays * 86_400_000).toISOString() }
   if (query.patenteMax !== null) match['ownership.patente.annualUyu'] = { $lte: query.patenteMax }
   if (query.costMax !== null) match[carCostField(query)] = { $lte: query.costMax }
-  if (query.q) match.title = { $regex: accentInsensitive(query.q), $options: 'i' }
+  const text = carTitleText(query)
+  if (text) match.title = { $regex: accentInsensitive(text), $options: 'i' }
   return match
+}
+
+/**
+ * El texto que se busca en el título. En la página de autos 0 km, «0km» describe la página y no el
+ * aviso: «byd 0km» no encontraba ningún BYD, porque casi ningún título lo dice (27/12/2026).
+ */
+export function carTitleText(query: Pick<CarsQuery, 'q' | 'estado'>): string {
+  if (query.estado !== '0km') return query.q
+  return query.q
+    .replace(/(^|[^\p{L}\p{N}])(?:0|o|cero)[\s-]*(?:kms?|kil[oó]metros?)(?![\p{L}\p{N}])/giu, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 export const carsCostPreference = (

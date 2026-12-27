@@ -36,6 +36,11 @@ const ADOPTION: readonly string[] = Object.freeze([
   'components/assistant/Chats.vue',
   // El índice de una ficha larga en el celular: Atrás cierra la lista, no la ficha.
   'components/listing/SectionNav.vue',
+  // Los filtros de los demás directorios (salvo los que escriben la dirección al elegir), los de
+  // ventas y los de oportunidades.
+  'components/directory/FilterPanel.vue',
+  'components/property-sales/SearchFilters.vue',
+  'components/property-opportunities/Filters.vue',
 ])
 
 /** Lo usan sin ser un overlay de Vuetify: no hay `closeOnBack` que apagar. */
@@ -136,5 +141,16 @@ describe('Atrás cierra el popup', () => {
   it('el visor de fotos de alquileres es el compartido, así cubre tarjeta, mapa y ficha', () => {
     const viewers = ['components/property/PhotoLightbox.vue', 'components/property/PhotoGrid.vue']
     expect(viewers.filter(name => !/<MediaPhotoViewer\b/.test(byName.get(name) ?? ''))).toEqual([])
+  })
+
+  // Con el cajón abierto, su entrada del historial es la actual: quien escribe la dirección en cada
+  // elección la pisaba, y el cajón se cerraba solo o la dirección quedaba sin filtros.
+  it('un panel de filtros que escribe la dirección al elegir lo dice con writes-url', () => {
+    const panel = /<DirectoryFilterPanel\b(?:[^>"]|"[^"]*")*>/g
+    const offenders = files
+      .filter(({ text }) => /\b(?:usePreciosQuerySync|syncQuery|replaceUrlInPlace)\(/.test(text))
+      .flatMap(({ name, text }) => (text.match(panel) ?? []).map(tag => ({ name, tag })))
+    expect(offenders.length).toBeGreaterThan(0)
+    expect(offenders.filter(({ tag }) => !/\swrites-url\b/.test(tag)).map(o => o.name)).toEqual([])
   })
 })

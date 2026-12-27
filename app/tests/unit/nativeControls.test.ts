@@ -159,6 +159,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       'Botón de play superpuesto al video y segmentos de la barra de progreso del reproductor.',
     ],
     'components/media/PhotoViewer.vue': [1, 'Miniaturas de las fotos del visor.'],
+    'components/movilidad/ModelPhoto.vue': [
+      1,
+      'La foto de la ficha del modelo, que abre el visor.',
+    ],
     'components/MobileNavList.vue': [
       1,
       'Fila-acordeón del menú móvil, en marcado plano a propósito por rendimiento (con VList eran ~1.000 instancias).',
