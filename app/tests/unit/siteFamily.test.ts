@@ -7,14 +7,15 @@ import { FAMILY_PAGE, FAMILY_SITES, showsFamilyStrip } from '../../utils/siteFam
 
 const read = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8')
 
-describe('Uruguay a la vista: the three sites', () => {
-  // The same list, in the same order, is in the repositories of Con la tuya and Trama.
-  it('names the three in the agreed order, with clean addresses', () => {
+describe('Uruguay a la vista: the four sites', () => {
+  // The same list, in the same order, is in the repositories of Con la tuya, Trama and Antojo.
+  it('names the four in the agreed order, with clean addresses', () => {
     expect(FAMILY_PAGE).toBe('/proyectos')
     expect(FAMILY_SITES.map(site => [site.name, site.href])).toEqual([
       ['Cambio Uruguay', 'https://cambio-uruguay.com/'],
       ['Con la tuya', 'https://conlatuya.checkleaked.cc/'],
-      ['Trama', 'https://trama.cambio-uruguay.com/'],
+      ['Trama', 'https://tramasalud.uy/'],
+      ['Antojo', 'https://antojate.uy/'],
     ])
   })
 
@@ -64,14 +65,17 @@ describe('Uruguay a la vista: the three sites', () => {
   })
 })
 
-describe('no exit notice between the three sites', () => {
+describe('no exit notice between the four sites', () => {
   const current = 'https://cambio-uruguay.com/proyectos'
 
   it.each([
     ...FAMILY_SITES.map(site => site.href),
     'https://conlatuya.checkleaked.cc/parlamento',
-    // Trama's next address.
     'https://tramasalud.uy/ayuda',
+    'https://antojate.uy/restaurantes',
+    // The addresses they had before, which redirect.
+    'https://trama.cambio-uruguay.com/ayuda',
+    'https://antojo.cambio-uruguay.com/',
   ])('goes straight to %s', href => {
     expect(externalDestination({ href }, current)).toBeNull()
   })
@@ -80,6 +84,7 @@ describe('no exit notice between the three sites', () => {
     'https://conlatuya.checkleaked.cc.example.com/',
     'https://checkleaked.cc/',
     'https://tramasalud.uy.example.com/',
+    'https://antojate.uy.example.com/',
   ])('still announces %s', href => {
     expect(externalDestination({ href }, current)).not.toBeNull()
   })
@@ -96,11 +101,13 @@ describe('/proyectos', () => {
   it.each([
     'https://conlatuya.checkleaked.cc/parlamento',
     'https://conlatuya.checkleaked.cc/investigaciones/suicidios-recursos',
-    'https://trama.cambio-uruguay.com/noticias',
-    'https://trama.cambio-uruguay.com/datos',
-    'https://trama.cambio-uruguay.com/ayuda',
-    'https://trama.cambio-uruguay.com/psiquiatras',
+    'https://tramasalud.uy/noticias',
+    'https://tramasalud.uy/datos',
+    'https://tramasalud.uy/ayuda',
+    'https://tramasalud.uy/psiquiatras',
     '/cambiar-de-mutualista-uruguay',
+    '/precios-de-supermercado-uruguay',
+    '/descuentos-con-tarjeta-uruguay/rubro/restaurantes',
   ])('links to %s, where the sites cross', href => {
     expect(page).toContain(href)
   })
@@ -108,6 +115,6 @@ describe('/proyectos', () => {
   it('puts where to get help in the same item as the investigation on suicide', () => {
     const items = page.match(/<li[\s>][\s\S]*?<\/li>/g) ?? []
     const item = items.find(text => text.includes('/investigaciones/suicidios-recursos'))
-    expect(item).toContain('https://trama.cambio-uruguay.com/ayuda')
+    expect(item).toContain('https://tramasalud.uy/ayuda')
   })
 })

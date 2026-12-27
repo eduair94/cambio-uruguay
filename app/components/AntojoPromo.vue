@@ -1,14 +1,14 @@
 <!--
-  AntojoPromo — Antojo (precios de platos, antojo.cambio-uruguay.com) en las páginas de comida.
-  El texto depende de la página (utils/ownSitePromos.ts). Es un subdominio nuestro: lo presenta
-  como "También de Cambio Uruguay" y el enlace no lleva rel="sponsored". Igual que la banda de
-  Con la tuya, no se muestra a quien aportó para navegar sin publicidad.
+  AntojoPromo — Antojo (precios de platos, antojate.uy) en las páginas de comida. El texto depende
+  de la página (utils/ownSitePromos.ts). Es uno de los sitios de la familia (utils/siteFamily.ts):
+  lleva su nombre, como la banda de Con la tuya, y el enlace no lleva rel="sponsored". no se muestra a quien aportó para navegar sin publicidad.
 -->
 <template>
   <OwnSitePromo
     v-if="viewerShowsAds(adFreeViewer)"
     class="cu-ads-only"
-    label="También de Cambio Uruguay"
+    :label="FAMILY_NAME"
+    label-is-name
     brand="Antojo"
     :title="copy.title"
     :description="copy.description"
@@ -25,6 +25,7 @@
 <script setup lang="ts">
 import { viewerShowsAds } from '~/utils/adFree'
 import { ANTOJO_PLACEMENTS, antojoHref, type AntojoPlacement } from '~/utils/ownSitePromos'
+import { FAMILY_NAME } from '~/utils/siteFamily'
 
 const props = defineProps<{
   placement: AntojoPlacement

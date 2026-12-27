@@ -72,7 +72,7 @@ const NO_ADS = [
   '/contacto',
   // El registro de mejoras: una página de confianza, no una superficie para anuncios.
   '/novedades',
-  // Presents the three sites of the family as equals; ads would make it look like one.
+  // Presents the four sites of the family as equals; ads would make it look like one.
   '/proyectos',
   '/offline',
   '/estado',

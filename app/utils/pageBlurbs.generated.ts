@@ -540,7 +540,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/programas-de-empleo-uruguay':
     'Programas de empleo y cursos gratis de Uruguay: para quién es cada uno, cuánto paga y si está abierto hoy. Y el subsidio que recibe quien te contrata.',
   '/proyectos':
-    'Tres sitios independientes con datos públicos: cuánto cuestan las cosas, en qué gasta el Estado y cómo está la salud mental en Uruguay.',
+    'Cuatro sitios independientes sobre Uruguay: cuánto cuestan las cosas, en qué gasta el Estado, cómo está la salud mental y dónde comer cada plato.',
   '/publicidad':
     'Anunciá en Cambio Uruguay: fila patrocinada en la home, tarjeta en directorios y bloque en el newsletter. Todo etiquetado, sin tocar el ranking.',
   '/que-auto-comprar-uruguay':

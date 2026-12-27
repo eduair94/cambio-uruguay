@@ -16,10 +16,10 @@ describe('own-site promos', () => {
 
   it('sends each Antojo placement to its page with the showing page as utm_content', () => {
     expect(antojoHref('supermercado', 'precios-de-supermercado')).toBe(
-      'https://antojo.cambio-uruguay.com/?utm_source=cambio-uruguay&utm_medium=banner&utm_campaign=antojo&utm_content=precios-de-supermercado'
+      'https://antojate.uy/?utm_source=cambio-uruguay&utm_medium=banner&utm_campaign=antojo&utm_content=precios-de-supermercado'
     )
     expect(antojoHref('restaurantes', 'descuentos-restaurantes')).toMatch(
-      /^https:\/\/antojo\.cambio-uruguay\.com\/restaurantes\?utm_source=cambio-uruguay&/
+      /^https:\/\/antojate\.uy\/restaurantes\?utm_source=cambio-uruguay&/
     )
   })
 

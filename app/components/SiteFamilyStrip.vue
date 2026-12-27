@@ -1,6 +1,6 @@
 <!--
   SiteFamilyStrip — "Uruguay a la vista": one line on top of the page that says this site is one of
-  three and takes the reader to the other two. Same words, order and symbol on the three sites; the
+  four and takes the reader to the other three. Same words, order and symbol on the four sites; the
   type and the colours are each site's own (utils/siteFamily.ts).
 
   The layout draws it twice and the CSS shows one: under the site bar on a wide screen (`top`), and
@@ -102,6 +102,13 @@ a.site-family__item:hover {
 
 .site-family__name .site-family__item {
   font-weight: 700;
+}
+
+/* On a phone the five do not fit in one row: the name takes its own, and the four sites the next. */
+@media (max-width: 599.98px) {
+  .site-family__name {
+    flex-basis: 100%;
+  }
 }
 
 /* The site you are on: a mark besides the colour. */

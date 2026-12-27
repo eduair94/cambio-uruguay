@@ -4,7 +4,7 @@
       <ShareButtons corner />
       <h1 class="cu-page-title mb-3" translate="no">{{ FAMILY_NAME }}</h1>
       <p class="family-page__lead">
-        Tres sitios independientes sobre Uruguay, con datos públicos y código abierto.
+        Cuatro sitios independientes sobre Uruguay, con información pública y código abierto.
       </p>
     </header>
 
@@ -34,7 +34,16 @@
           Reúne noticias, datos y dónde pedir ayuda, y sigue en el tiempo lo que se prometió: quién,
           qué y para cuándo.
         </p>
-        <a href="https://trama.cambio-uruguay.com/" translate="no">trama.cambio-uruguay.com</a>
+        <a href="https://tramasalud.uy/" translate="no">tramasalud.uy</a>
+      </li>
+      <li class="family-page__site">
+        <h2 class="cu-section-title" translate="no">Antojo</h2>
+        <p class="family-page__question">¿Dónde comer?</p>
+        <p>
+          Busca cada plato en las cartas de los restaurantes y muestra dónde lo venden, a qué precio
+          y qué tan cerca.
+        </p>
+        <a href="https://antojate.uy/" translate="no">antojate.uy</a>
       </li>
     </ul>
 
@@ -46,7 +55,7 @@
             <span translate="no">Con la tuya</span> lee
             <a href="https://conlatuya.checkleaked.cc/parlamento">las sesiones</a>.
             <span translate="no">Trama</span> las usa como fuente de
-            <a href="https://trama.cambio-uruguay.com/noticias">sus noticias</a>.
+            <a href="https://tramasalud.uy/noticias">sus noticias</a>.
           </p>
         </li>
         <li>
@@ -56,9 +65,9 @@
               >La investigación sobre el presupuesto</a
             >
             está en <span translate="no">Con la tuya</span>, y
-            <a href="https://trama.cambio-uruguay.com/datos">los datos oficiales</a>, en
+            <a href="https://tramasalud.uy/datos">los datos oficiales</a>, en
             <span translate="no">Trama</span>. Si necesitás hablar con alguien ahora,
-            <a href="https://trama.cambio-uruguay.com/ayuda">acá están los teléfonos de ayuda</a>.
+            <a href="https://tramasalud.uy/ayuda">acá están los teléfonos de ayuda</a>.
           </p>
         </li>
         <li>
@@ -68,7 +77,21 @@
             <NuxtLink :to="localePath('/cambiar-de-mutualista-uruguay')"
               >cómo cambiar de mutualista</NuxtLink
             >. <span translate="no">Trama</span> tiene un
-            <a href="https://trama.cambio-uruguay.com/psiquiatras">directorio de psiquiatras</a>.
+            <a href="https://tramasalud.uy/psiquiatras">directorio de psiquiatras</a>.
+          </p>
+        </li>
+        <li>
+          <h3 class="cu-block-title">Cocinar o salir a comer</h3>
+          <p>
+            <span translate="no">Cambio Uruguay</span> compara
+            <NuxtLink :to="localePath('/precios-de-supermercado-uruguay')"
+              >los precios del supermercado</NuxtLink
+            >
+            y reúne
+            <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay/rubro/restaurantes')"
+              >los descuentos con tarjeta en restaurantes</NuxtLink
+            >. <span translate="no">Antojo</span> muestra
+            <a href="https://antojate.uy/platos">cuánto sale cada plato</a> en cada lugar.
           </p>
         </li>
       </ul>
@@ -78,10 +101,11 @@
       <p>
         Los hace
         <NuxtLink :to="localePath('/acerca') + '#autor'" translate="no">{{ AUTHOR_NAME }}</NuxtLink
-        >. El código de los tres está en GitHub:
+        >. El código de los cuatro está en GitHub:
         <a href="https://github.com/eduair94/cambio-uruguay" translate="no">Cambio Uruguay</a>,
-        <a href="https://github.com/eduair94/gastos-gub-uy" translate="no">Con la tuya</a> y
-        <a href="https://github.com/eduair94/trama" translate="no">Trama</a>.
+        <a href="https://github.com/eduair94/gastos-gub-uy" translate="no">Con la tuya</a>,
+        <a href="https://github.com/eduair94/trama" translate="no">Trama</a> y
+        <a href="https://github.com/eduair94/antojo" translate="no">Antojo</a>.
       </p>
     </PageSection>
   </VContainer>
@@ -96,15 +120,15 @@ const localePath = useLocalePath()
 
 usePageSeo({
   path: FAMILY_PAGE,
-  title: `${FAMILY_NAME}: Cambio Uruguay, Con la tuya y Trama`,
+  title: `${FAMILY_NAME}: Cambio Uruguay, Con la tuya, Trama y Antojo`,
   description:
-    'Tres sitios independientes con datos públicos: cuánto cuestan las cosas, en qué gasta el Estado y cómo está la salud mental en Uruguay.',
+    'Cuatro sitios independientes sobre Uruguay: cuánto cuestan las cosas, en qué gasta el Estado, cómo está la salud mental y dónde comer cada plato.',
   crumb: FAMILY_NAME,
   type: 'website',
   card: {
     title: FAMILY_NAME,
-    subtitle: 'Cambio Uruguay, Con la tuya y Trama',
-    tag: 'TRES SITIOS',
+    subtitle: 'Cambio Uruguay, Con la tuya, Trama y Antojo',
+    tag: 'CUATRO SITIOS',
   },
   graph: [
     {
@@ -137,7 +161,7 @@ usePageSeo({
   margin-bottom: 40px;
 }
 
-/* Three of the same size: none of them is the main one. */
+/* Four of the same size: none of them is the main one. */
 .family-page__site {
   display: flex;
   flex-direction: column;
@@ -175,9 +199,9 @@ usePageSeo({
   margin: 4px 0 0;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 600px) {
   .family-page__sites {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>
