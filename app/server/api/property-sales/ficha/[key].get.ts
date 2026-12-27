@@ -5,6 +5,7 @@ import { connectDb } from '../../../utils/db'
 import { marketHistory } from '../../../utils/priceHistory'
 import { propertyHasContact } from '../../../utils/propertyContactStore'
 import { saleContactListing } from '../../../utils/propertyContacts'
+import { rentComparables } from '../../../utils/rentComparables'
 import { readPropertySalesMeta } from '../../../utils/propertySales'
 import {
   propertySaleDetailProjection,
@@ -90,11 +91,17 @@ export default defineEventHandler(async (event): Promise<PropertySaleDetailRespo
         console.error('[api/property-sales/ficha] price history skipped', error)
         return new Map()
       })
+      // The rents behind the estimate are optional too: without them the block says how many there were.
+      const comparables = await rentComparables(row).catch(error => {
+        console.error('[api/property-sales/ficha] rent comparables skipped', error)
+        return []
+      })
       page = {
         property,
         usdUyu: meta.value?.usdUyu || 0,
         indexable: !property.closed && propertySaleIndexable(property),
         similar: related.map(publicPropertySaleSummary),
+        rentComparables: comparables,
         priceHistory: history.get(property.key) ?? null,
         // El botón «Ver teléfono»: sólo el booleano; el número se pide aparte. Opcional.
         hasContact: !property.closed && (await propertyHasContact(saleContactListing(property))),

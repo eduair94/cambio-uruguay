@@ -118,6 +118,12 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     icon: 'mdi-home-search-outline',
     unidad: 'avisos',
     fuente: 'relevado',
+    tambien: Object.freeze([
+      {
+        to: '/oportunidades-compra-para-alquilar-uruguay',
+        label: 'Oportunidades para alquilar',
+      },
+    ]),
     analisis: Object.freeze(['/evolucion-precio-viviendas-uruguay']),
   },
   {

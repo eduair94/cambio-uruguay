@@ -1,8 +1,9 @@
 # Rentabilidad de comprar para alquilar (`/venta-viviendas-uruguay`)
 
 Cada vivienda en venta del directorio lleva, cuando hay con qué compararla, **cuánto se pide por
-alquilar las parecidas** y la rentabilidad bruta que eso da sobre el precio pedido. Lo hay de dos
+alquilar las parecidas**, entre qué valores, y la rentabilidad que eso da sobre el precio pedido. Lo hay de dos
 maneras que nunca se suman: **todo el año** (alquiler mensual) y **temporada de verano** (un enero).
+Las que dejan más que lo usual en su zona están juntas en `/oportunidades-compra-para-alquilar-uruguay`.
 La ficha suma el calculador con los costos; el directorio, el selector «Rentabilidad por alquiler»
 (todo el año o temporada, con su piso y sus órdenes por porcentaje y por dólares) y la tabla por zona.
 
@@ -12,11 +13,16 @@ La ficha suma el calculador con los costos; el directorio, el selector «Rentabi
 |---|---|
 | `sync_seasonal_rentals.ts` → `classes/propertyyield/seasonalSource.ts` | pm2 `currency-seasonal-rentals`, martes 00:37 UTC. Lee los avisos de **alquiler temporal** de InfoCasas (`/alquiler-temporal/{apartamentos,casas}/<departamento>?order=3`), por turnos entre las diez listas (5 departamentos × 2 tipos), del más nuevo al más viejo. Escribe la privada `seasonalrentallistings` y `seasonalrentalmetas` |
 | `classes/propertyyield/estimate.ts` | puro: arma las cohortes, estima cada fila (`rentabilityOf`) y el documento por zona (`snapshot`) con la réplica del informe de InfoCasas (`validationRows`) |
+| `classes/propertyyield/askingModel.ts` | puro: el estimador (27/12/2026). Cuánto pediría una vivienda según los avisos más parecidos, corregidos por lo que cambia, con su rango y su error medido. Lo usan el alquiler y el precio de venta |
+| `classes/propertyyield/deals.ts`, `net.ts`, `advertText.ts` | puros: qué vivienda es una oportunidad para alquilar, la cuenta neta y lo que dice el aviso (cuánto paga el inquilino, si hay obra) |
 | `sync_property_opportunities.ts` | en la publicación del catálogo (`publishSaleCatalog(..., enrich)`), diaria y horaria, escribe `rentability` en cada fila de `propertysalecatalog` y guarda `propertyyieldsnapshots` (`key: "uy"`). Si la estimación falla, el catálogo se publica igual, sin estimación |
 | `app/utils/propertyRentability.ts` | proyección pública campo por campo (`publicRentability`, `publicYieldSnapshot`) y la cuenta del calculador (`annualReturn`, `seasonReturn`) |
 | `components/property-sales/Rentability.vue` | el calculador de la ficha («¿Conviene comprarla para alquilar?») |
 | `components/property-sales/YieldZones.vue` | la sección plegable «Rentabilidad por zona» del directorio (`#rentabilidad`), pedida por el navegador a `/api/property-sales/rentabilidad` al abrirla: el HTML medido del directorio no cambia |
 | `components/property-sales/RentLens.vue` | el selector «Rentabilidad por alquiler» del directorio: sin calcular, todo el año o temporada, y el piso de ese alquiler. Ver «En el directorio» |
+| `components/property-sales/RentDealsMethod.vue`, `utils/rentDealsFaq.ts`, `utils/rentalDealText.ts` | lo que explica la página de oportunidades y los textos de una oportunidad (tarjeta, vista rápida, ficha) |
+| `app/server/utils/rentComparables.ts` | los avisos de alquiler detrás de la estimación que siguen publicados, para la ficha (hasta 6, por su clave) |
+| parámetro `rentDeal=1` y orden `rent_deal` | sobre `rentability.deal.score`. Ver «Oportunidades para alquilar» |
 | parámetros `rent`, `minYield` y órdenes `yield_desc` / `rent_desc` / `season_desc` / `january_desc` | sobre `rentability.annual.{grossPct,rentUsd}` y `rentability.season.{januaryPct,januaryUsd}` (`RENT_FIELDS` en `app/utils/propertySalesQuery.ts`); los dos porcentajes tienen índice |
 | `app/utils/propertySaleRentText.ts` | los textos de una estimación, escritos una vez para la tarjeta, la vista rápida y la comparación de guardados |
 
@@ -47,12 +53,10 @@ El lector elige **con qué alquiler** quiere leer la rentabilidad, arriba de los
 - La vista rápida y la comparación de guardados dicen **los dos** alquileres de cada aviso («Sin
   estimación» en la comparación cuando falta), esté el selector encendido o no.
 
-**La rentabilidad neta no está en la lista a propósito.** Con los supuestos por defecto del
-calculador es una transformación monótona de la bruta —ordenaría igual— y mostrarla como dato del
-aviso haría pasar por medido lo que son supuestos (meses vacía, arreglos, IRPF). Queda en la ficha,
-donde el lector los cambia.
+**La rentabilidad neta** aparece en la lista sólo con las oportunidades para alquilar, donde ordena y va
+con sus supuestos escritos. En el resto de la lista las cifras son brutas: ahí no hay supuestos.
 
-Todo esto es del app: el job no cambia y `rentability` es el mismo objeto. Las búsquedas con el
+Las búsquedas con el
 selector encendido son variantes con filtros, `noindex, follow` como las demás.
 
 **Qué se mide** (desde el 7/12/2026, `app/utils/directoryFilterTracking.ts`): el evento GA4
@@ -93,8 +97,8 @@ no se guarda.
   temporada, 5 avisos de 2 anunciantes (8 en la localidad). Un aviso sin anunciante con nombre cuenta
   como su propio anunciante. Un mismo inmueble en tres portales es una observación (`propertyKey`).
 - **Banda**: fuera de q25/3 … q75×3 de la propia cohorte es un error (pesos por dólares, un día por un mes).
-- **Alquiler anual**: la mediana; con superficie, ajustada por el precio por m² de la cohorte, siempre
-  dentro de q25–q75. Avisos vistos en los últimos 30 días; temporada, 45.
+- **Alquiler anual**: `askingModel.ts`, abajo. Las cohortes de estos puntos siguen valiendo para la
+  tabla por zona, la validación y la temporada. Avisos vistos en los últimos 30 días; temporada, 45.
 - **El plazo que dice el aviso** (`rentalTerm`). Un aviso que nombra la temporada (temporal, quincena,
   enero, verano, Réveillon, por día…) nunca entra al alquiler anual. **En una zona con mercado de verano**
   (≥ 5 avisos temporales frescos en ese barrio o localidad) sólo entran los avisos que dicen anual,
@@ -114,6 +118,75 @@ no se guarda.
   cohorte (sin proyecto, ocupada ni para reciclar, n ≥ 8). El alquiler típico subestima una casa de lujo
   y sobreestima una que necesita obra: la ficha lo avisa.
 - No se proyecta valorización ni suba del alquiler.
+
+### El alquiler anual, vivienda por vivienda
+
+Hasta el 27/12/2026 era la mediana de la cohorte (zona, tipo y dormitorios) movida por el m², y el rango
+publicado, q25–q75. Desde entonces, en cada corrida:
+
+1. **Cuánto vale cada característica adentro de una zona** (superficie, dormitorios, baños, cochera,
+   muebles, a estrenar): regresión sobre el logaritmo de lo que se pide, por tipo y región, con cada zona
+   medida contra su propio promedio.
+2. **Los 40 avisos más parecidos** de la zona y de las cuadras cercanas (1 km), cada uno corregido por
+   esas diferencias y pesado por parecido y distancia. La estimación es su medio ponderado.
+3. **El rango** no es la dispersión de los parecidos: se calibra con avisos cuyo alquiler se conoce, para
+   que contenga 8 de cada 10. `errorPct` es el error mediano de los avisos con una dispersión parecida.
+
+Medido el 27/12/2026 con 67.224 avisos de alquiler y 22.707 de venta. Cada aviso se estimó sin mirarlo a
+él ni a sus copias en otros portales:
+
+| | antes | ahora |
+|---|---|---|
+| Error mediano | 15,0 % | 12,3 % |
+| A menos de 20 % de lo que pide | 61,1 % | 69,0 % |
+| El 25 % peor se equivoca por más de | 29,2 % | 23,7 % |
+| El 10 % peor se equivoca por más de | 48,9 % | 40,1 % |
+| Avisos que se pueden estimar | 89,5 % | 96,7 % |
+| Avisos dentro del rango publicado | 51,6 % | 80,5 % |
+
+Sin los otros avisos de la misma inmobiliaria el error es 12,4 %: no copia a la agencia. Por lugar y tipo
+va de 11 % (apartamentos de Montevideo) a 21 % (casas del interior); cada corrida lo vuelve a medir sobre
+hasta 4.000 avisos y lo publica (`propertyyieldsnapshots.accuracy`), y la página y la tabla por zona lo
+muestran.
+
+**Contra lo que se paga.** 684 avisos de venta con inquilino dicen cuánto paga. Contra ese dato el error
+mediano es 13,5 % (antes 15,2 %). Con el lector que usa el job quedan unos 560, con 14,1 % de error y
+estimaciones 9 % por encima: lo que se pide hoy es más que un contrato ya firmado. Está dicho en la página.
+
+**Se probó y quedó afuera**: árboles con refuerzo de gradiente (12,26 %, la misma cifra con un modelo que
+no se puede explicar) y sumar los gastos comunes al alquiler antes de comparar (empeora).
+
+**Tiempo**: 85 s para las 22.707 ventas en una PC cargada, más 14 s de lectura y ajuste. Corre en el job,
+nunca en un pedido.
+
+## Oportunidades para alquilar
+
+`/oportunidades-compra-para-alquilar-uruguay` es el directorio con `rentDeal=1` puesto (una página de
+búsqueda, `docs/app/PAGINAS_DE_BUSQUEDA.md`, que además está en el menú y en todos los idiomas). El mismo
+filtro está en el directorio («Oportunidades para alquilar»; en el teléfono, dentro de «Filtros») y el
+orden es «Mejor para alquilar».
+
+**La regla** (`deals.ts`): con un alquiler cauto, deja más por año que lo usual en su zona, después de
+gastos.
+
+- **Alquiler cauto**: el que paga hoy el inquilino si el aviso lo dice y no supera el rango; si no, el más
+  bajo del rango.
+- **Neto** (`net.ts`): los supuestos con los que abre el calculador —8 % de gastos de compra, 1 mes vacía
+  (2 en zona de temporada) con sus gastos comunes, 0,5 % en arreglos, 10,5 % de IRPF—. La igualdad con la
+  ficha la vigila `app/tests/unit/propertyNetYieldParity.test.ts`. **Contribución y Primaria no están**:
+  dependen del valor catastral, que ningún aviso publica. No se inventa un promedio; la página lo dice.
+- **Lo usual**: la mediana neta del tipo en el barrio (8 avisos o más) o en el departamento (20 o más).
+- **Quedan afuera** (`DEAL_POLICY`): menos de 10 parecidos o poco parecidos, un rango muy ancho, una
+  superficie lejos de la de los parecidos, obra pendiente, proyecto, ocupada sin decir cuánto paga, otro
+  barrio en el título, gastos comunes imposibles, un aviso de hace más de 10 días, un precio más de 45 %
+  por debajo de las parecidas en venta, la segunda copia del mismo aviso.
+- **Advertencias**, no exclusiones: precio 25 % o más por debajo, con inquilino, «a actualizar», gastos
+  comunes altos o sin decir, zona de temporada, gastos de compra aparte, distribución especial.
+
+Con el rendimiento bruto en vez del neto, la primera versión ponía arriba apartamentos de Punta del Este
+al borde de la banda. En la corrida de prueba del 27/12/2026 quedaron 594 de 16.721 viviendas con
+estimación. **No se midió** el error del precio de venta estimado, que sólo decide las exclusiones por
+precio y la frase «pide N % menos que las parecidas».
 
 ## El calculador
 
@@ -150,7 +223,7 @@ la cuenta está bien hecha, no que el alquiler firmado sea ése.
   (el `.env` local escribe en producción: sin `--dry-run` guarda).
 - `npx ts-node --transpile-only sync_property_opportunities.ts --analyze-only --dry-run --report=/tmp/o.json`:
   la clave `yield` del informe es el documento entero; la consola imprime entradas, cobertura y validación.
-- Tests: `tests/propertyyield/`, `app/tests/unit/propertyRentability.test.ts`,
+- Tests: `tests/propertyyield/`, `app/tests/unit/rentDeals.test.ts`, `app/tests/unit/propertyNetYieldParity.test.ts`, `app/tests/unit/propertyRentability.test.ts`,
   `app/tests/unit/propertySaleRentLens.test.ts` (parámetros, órdenes, enlaces viejos, textos).
 - El selector en el navegador: `app/tests/e2e/property-sales.spec.ts` («rentabilidad por alquiler»),
   a 320, 390 y 1440 px. Con capturas en los dos temas, sin levantar nada en local:

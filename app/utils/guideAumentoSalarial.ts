@@ -195,7 +195,7 @@ function quienCobra(state: AumSal2027): GuideSection {
   }
   return {
     heading: `¿Quién cobra aumento en enero de ${anio}?`,
-    body: `Casi todos los trabajadores privados que negocian en los Consejos de Salarios: su sueldo sube el 1.º de enero de ${anio}. Cuánto, depende del acta de tu grupo y de tu nivel de sueldo.`,
+    body: `Casi todos los trabajadores privados que negocian en los Consejos de Salarios: su sueldo sube el 1.º de enero de ${anio}. Cuánto, depende del acta de tu grupo y de tu nivel de sueldo. Los públicos y el salario mínimo van por otra vía.`,
     blocks: [
       {
         type: 'list',
@@ -203,13 +203,13 @@ function quienCobra(state: AumSal2027): GuideSection {
           '**Por qué en enero:** la ronda que empezó en 2025 tiene un ajuste en esa fecha.',
           `**Pauta del Poder Ejecutivo:** ${pautaEneroTexto}. La siguieron las dos actas que leímos: la del servicio doméstico y la del Grupo 19 residual.`,
           '**Excepciones:** hay, como la construcción, que ajusta en abril.',
-          `${frasePublico(state)}`,
-          `${fraseMinimo(state)}`,
+          `**Funcionarios públicos:** ${frasePublico(state)}`,
+          `**Salario mínimo:** ${fraseMinimo(state)}`,
         ],
       },
       {
         type: 'text',
-        text: `El aumento llega con el sueldo de enero, que se cobra en los primeros días de febrero.${falta}`,
+        text: `El aumento de enero llega con el sueldo de enero, que se cobra en los primeros días de febrero.${falta}`,
       },
     ],
     table: {
@@ -230,7 +230,7 @@ function sectorPrivado(): GuideSection {
         type: 'list',
         items: [
           `**Origen de la pauta:** el Poder Ejecutivo presentó el ${aumSalFecha(LINEAMIENTOS_FECHA)} los lineamientos de la 11.ª ronda de Consejos de Salarios, para ${LINEAMIENTOS_MESAS} mesas.`,
-          `**Convenios de dos años:** del 1.º de julio de 2025 al 30 de junio de 2027, con un ajuste cada seis meses. El del 1.º de enero de ${anio} es el último de los cuatro.`,
+          `**Lo que prevén los lineamientos:** convenios de dos años, del 1.º de julio de 2025 al 30 de junio de 2027, con un ajuste cada seis meses. El del 1.º de enero de ${anio} es el último de los cuatro.`,
           `**Grupo 19 residual:** el acta del ${aumSalFecha(GRUPO19_RESIDUAL.actaFecha)} aplica en enero ${aumSalFranjasActa(GRUPO19_RESIDUAL.franjas)}.`,
           '**Industria y comercio:** están partidos en muchos subgrupos, cada uno con su acta. No hay un porcentaje único de «comercio».',
           `**Construcción:** en enero no sube. El acta del Grupo 9, subgrupo 01, del ${aumSalFecha(GRUPO9_SUB01.actaFecha)}, ajusta cada 1.º de abril, el primero de ${pct(GRUPO9_SUB01.abril2026Pct)}.`,
@@ -244,14 +244,13 @@ function sectorPrivado(): GuideSection {
       {
         type: 'table',
         caption: 'Correctivos por inflación',
-        headers: [{ title: 'Correctivo' }, { title: 'Se mide con' }, { title: 'Margen' }],
+        headers: [{ title: 'Correctivo' }, { title: 'Cómo se mide' }],
         rows: [
           [
             'Intermedio, uno al año',
-            'IPC con exclusiones',
-            `Nivel ${n1!.nivel}: ${pct(LINEAMIENTOS_MARGEN_NIVEL_1)}. Nivel ${n2!.nivel}: ${pct(LINEAMIENTOS_MARGEN_NIVEL_2)}`,
+            `IPC con exclusiones y un margen: ${pct(LINEAMIENTOS_MARGEN_NIVEL_1)} para el nivel ${n1!.nivel} y ${pct(LINEAMIENTOS_MARGEN_NIVEL_2)} para el nivel ${n2!.nivel}`,
           ],
-          ['Al final del convenio', 'IPC general', 'No se indica'],
+          ['Al final del convenio', 'IPC general'],
         ],
       },
     ],
@@ -360,11 +359,11 @@ function salarioMinimo(state: AumSal2027): GuideSection {
       },
       {
         type: 'table',
-        caption: 'Los dos tramos del aumento',
+        caption: 'Los dos tramos del aumento de 2026',
         headers: [{ title: 'Desde' }, { title: 'Aumento' }, { title: 'Salario mínimo' }],
         rows: [
-          ['1.º de enero', `${pct(SMN_2026_ENERO_PCT)}`, `${uyu(smn.enero)}`],
-          ['1.º de julio', `${pct(SMN_2026_JULIO_PCT)} más`, `${uyu(smn.julio)}`],
+          ['1.º de enero de 2026', `${pct(SMN_2026_ENERO_PCT)}`, `${uyu(smn.enero)}`],
+          ['1.º de julio de 2026', `${pct(SMN_2026_JULIO_PCT)} más`, `${uyu(smn.julio)}`],
         ],
       },
       {
@@ -447,14 +446,14 @@ function inflacionYJubilaciones(state: AumSal2027): GuideSection {
       : `La inflación de 2026 todavía no se publicó: sale con el IPC de diciembre, que el INE publica en los primeros días del mes siguiente. Como referencia y no como promesa, a noviembre el IPC acumulaba ${pct(IPC_REFERENCIA.acumuladoPct)} en el año y ${pct(IPC_REFERENCIA.doceMesesPct)} en doce meses (INE, ${aumSalFechaCorta(IPC_REFERENCIA.publicadoEl)}).`
   return {
     heading: '¿Le gana a la inflación? ¿Y por qué las jubilaciones suben otro número?',
-    body: `${inflacion} Las jubilaciones del BPS suben otro número porque no siguen la pauta de los Consejos de Salarios, sino el Índice Medio de Salarios Nominales del año anterior.`,
+    body: `${inflacion} Las jubilaciones del BPS suben otro número porque no siguen la pauta de los Consejos de Salarios, sino un índice de salarios.`,
     blocks: [
       {
         type: 'list',
         items: [
-          '**Ajuste de enero de los privados:** es nominal y no se recalcula con el dato de inflación. Lo que protege contra la inflación son los correctivos.',
-          '**Correctivo final de esta ronda:** se calcula al cierre del convenio, en junio de 2027, sólo para los niveles 1 y 2. Compara los aumentos de los dos años con el IPC general.',
-          `**Jubilaciones:** el INE publica ese índice a fin de enero. Por eso en 2026 subieron ${pct(AUMSAL_PASIVIDADES_2026_PCT)}, que no coincide con ningún ajuste de enero de los sueldos.`,
+          '**Ajuste de enero de los privados:** es nominal y no se recalcula con el dato de inflación. Contra la inflación protegen los correctivos.',
+          '**Correctivo final de esta ronda, sólo para los niveles 1 y 2:** se calcula al cierre del convenio, en junio de 2027. Compara los aumentos de los dos años con el IPC general.',
+          `**Jubilaciones:** siguen el Índice Medio de Salarios Nominales del año anterior, que el INE publica a fin de enero. Por eso en 2026 subieron ${pct(AUMSAL_PASIVIDADES_2026_PCT)}, distinto de todo ajuste de enero de los sueldos.`,
         ],
       },
     ],

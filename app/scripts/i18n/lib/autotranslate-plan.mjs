@@ -24,6 +24,9 @@ export const FAMILIES = [
   [/^\/alquileres\//, null],
 ]
 
+/** The last tier of pages written by hand (top-level pages, guides, tools); the rest are listings. */
+const LAST_EDITORIAL_TIER = 2
+
 /** Priority tier of a Spanish path; null when the job does not translate it (yet). */
 export function familyOf(path) {
   for (const [pattern, tier] of FAMILIES) if (pattern.test(path)) return tier
@@ -55,13 +58,21 @@ export function interfaceFiles(listing) {
   return files
 }
 
+const lastTried = page =>
+  Math.max(new Date(page?.at ?? 0).getTime(), new Date(page?.failedAt ?? 0).getTime())
+
 /**
  * Which Spanish pages the job reads next. Never read first; then the ones a visitor found with text
  * the memory has never seen (`wanted`, server/utils/autoTranslateStore.ts `requestReread`); then
- * the ones read before `stale`. Inside each, the pages that can be announced now, by family.
+ * the ones read before `stale`. New pages go by family, the ones that can be announced now first.
+ * A second reading goes to the editorial families, and inside them and inside the rest to the page
+ * read longest ago: the directories ask again every few hours, and with a fixed order the pages at
+ * its end never had a turn (3,762 waiting for 48 readings a run on 2026-12-27; the ones reserved by
+ * the change log, 763 of them, for nine days).
  *
  * @param {string[]} paths the Spanish sitemap
- * @param {Map<string, { at?: Date | string, wanted?: boolean }>} known the pages already read
+ * @param {Map<string, { at?: Date | string, wanted?: boolean, failedAt?: Date | string }>} known the
+ *   pages already read; one that failed waits its turn again instead of heading every run
  */
 export function crawlOrder(paths, known, { stale, isReserved }) {
   const turn = path => {
@@ -77,11 +88,15 @@ export function crawlOrder(paths, known, { stale, isReserved }) {
       tier: familyOf(path),
       turn: turn(path),
       reserved: isReserved(path) ? 1 : 0,
+      directory: familyOf(path) > LAST_EDITORIAL_TIER ? 1 : 0,
+      tried: lastTried(known.get(path)),
     }))
     .filter(entry => entry.tier !== null && entry.turn !== null)
-    .sort(
-      (a, b) => a.turn - b.turn || a.reserved - b.reserved || a.tier - b.tier || a.order - b.order
-    )
+    .sort((a, b) => {
+      if (a.turn !== b.turn) return a.turn - b.turn
+      if (a.turn === 0) return a.reserved - b.reserved || a.tier - b.tier || a.order - b.order
+      return a.directory - b.directory || a.tried - b.tried || a.order - b.order
+    })
 }
 
 /**

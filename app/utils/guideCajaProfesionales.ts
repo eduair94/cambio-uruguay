@@ -33,7 +33,7 @@ export const cajaProfesionalesGuide: Guide = {
   sections: [
     {
       heading: `La respuesta corta: desde enero aportás el ${t2027} de tu sueldo ficto`,
-      body: `Desde el 1° de enero de 2027 aportás a la Caja de Profesionales el ${t2027} de tu sueldo ficto, que depende de tu categoría y no de lo que facturás. Con el mismo ficto, pasar de ${t2026} a ${t2027} es pagar un ${subaRelativa} más.`,
+      body: `Desde el 1° de enero de 2027 aportás el ${t2027} de tu sueldo ficto, que depende de tu categoría y no de lo que facturás. Con el mismo ficto pagás un ${subaRelativa} más que en 2026, pero en enero los fictos también se ajustan por el Índice Medio de Salarios Nominales.`,
       blocks: [
         {
           type: 'text',
@@ -53,7 +53,7 @@ export const cajaProfesionalesGuide: Guide = {
           type: 'note',
           tone: 'info',
           title: 'La cuota 2027 en pesos',
-          text: 'En enero los fictos además se ajustan por el Índice Medio de Salarios Nominales. La Caja publica la cuota cuando se conoce ese índice: hasta entonces, cualquier monto «de 2027» que leas es una estimación.',
+          text: 'La Caja de Profesionales la publica cuando se conoce el Índice Medio de Salarios Nominales. Hasta entonces, cualquier monto «de 2027» que leas es una estimación.',
         },
       ],
       links: [
@@ -85,24 +85,24 @@ export const cajaProfesionalesGuide: Guide = {
     },
     {
       heading: 'Si la suba te pesa: tres salidas, y ninguna es gratis',
-      body: 'Podés bajar de categoría, pasarte a los fictos reducidos o pasarte a la carrera de 15. Las tres tienen el mismo costo: con un ficto menor, la jubilación es menor, y los subsidios y la pensión también se calculan sobre el ficto.',
+      body: `Tenés ${OP.diasParaBajarTrasAumento} días desde el 1° de enero de 2027 para bajar de categoría. Si te habilitaste antes de 2026, podés tener otras dos salidas: fictos reducidos o carrera de 15 categorías. Las tres te dejan una jubilación menor.`,
       blocks: [
         {
           type: 'list',
           items: [
-            `**Bajar de categoría:** cada suba de tasa abre ${OP.diasParaBajarTrasAumento} días, desde el 1° de enero de 2027, para volver a aportar sobre un ficto menor, con las reglas de siempre (art. 56 de la Ley 17.738).`,
+            '**Bajar de categoría:** cada suba de tasa abre ese plazo para volver a aportar sobre un ficto menor, con las reglas de la opción de siempre (art. 56 de la Ley 17.738).',
             `**Hasta dónde bajás:** según la Caja, hasta la ${OP.pisoBajadaEscala10}ª en la escala de 10 y hasta la ${OP.pisoBajadaEscala15}ª en la de 15.`,
             '**Bajar fuera de esa ventana:** la opción se hace en cada cambio de categoría, desde 90 días antes hasta 60 días después.',
-            '**Fictos reducidos (Ley 20.410):** si te habilitaste antes de 2026. Cada vez que sube la tasa, el ficto de cada categoría baja en la misma proporción y pagás el mismo monto.',
-            `**Plazo de los fictos reducidos:** se piden una sola vez, hasta el ${reducidaHasta}, y es irrevocable.`,
-            '**Carrera de 15 categorías:** entrás en la 4ª o la 5ª, si te habilitaste antes de 2026 y naciste después del 31/12/1984. También es una sola vez e irrevocable.',
+            `**Fictos reducidos (Ley 20.410):** sólo si te habilitaste antes de 2026. Se piden una sola vez, hasta el ${reducidaHasta}, y es irrevocable.`,
+            '**Qué pagás con fictos reducidos:** cada vez que sube la tasa, el ficto de cada categoría baja en la misma proporción y el monto queda igual.',
+            '**Carrera de 15 categorías:** sólo si te habilitaste antes de 2026 y naciste después del 31/12/1984. Entrás en la 4ª o la 5ª. Se elige una sola vez y es irrevocable.',
           ],
         },
         {
           type: 'note',
           tone: 'warning',
           title: 'Pedí la proyección antes de elegir',
-          text: 'El decreto obliga a la Caja a darte asesoramiento con una proyección de tu jubilación antes de elegir.',
+          text: 'Los subsidios y la pensión también se calculan sobre el ficto. El decreto obliga a la Caja a darte asesoramiento con una proyección de tu jubilación antes de elegir.',
         },
       ],
       links: [
@@ -114,21 +114,16 @@ export const cajaProfesionalesGuide: Guide = {
     },
     {
       heading: 'Lo que no es cierto',
-      body: 'Bajar de categoría no da devolución ni se deshace en un año, y en la escala reducida la jubilación sale de un ficto más bajo.',
+      body: 'Bajar de categoría no da devolución ni se puede revertir una vez vencido el plazo para optar, y en la escala reducida la jubilación sale de un ficto más bajo.',
       blocks: [
         {
           type: 'list',
           items: [
-            '«Si bajo de categoría me devuelven lo que aporté de más»: la Caja lo niega expresamente: permanecer o bajar es «sin derecho a reclamar devolución de aportes».',
-            '«Bajo ahora y el año que viene vuelvo»: son tres años en la escala de 10 (dos en la de 15).',
-            '«Pasarme a la escala reducida no cambia nada porque pago lo mismo»: pagás lo mismo, pero sobre ese ficto.',
-            'La suba no la decidió la Caja este mes: está desde noviembre de 2025 en el Decreto 244/025, con la de 2028.',
+            '«Si bajo de categoría me devuelven lo que aporté de más»: no, la Caja lo dice expresamente: permanecer o bajar es «sin derecho a reclamar devolución de aportes».',
+            '«Bajo ahora y el año que viene vuelvo»: es por tres años en la escala de 10 (dos en la de 15). Vencido el plazo para optar no se revierte y, si bajaste, rehacés la carrera desde la categoría elegida.',
+            '«Pasarme a la escala reducida no cambia nada porque pago lo mismo»: pagás lo mismo, pero sobre un ficto más bajo, y la jubilación se calcula sobre ese ficto.',
+            '«La Caja decidió la suba este mes»: no, está escrita desde noviembre de 2025 en el Decreto 244/025, con la de 2028 incluida.',
           ],
-        },
-        {
-          type: 'note',
-          tone: 'warning',
-          text: 'Vencido el plazo para optar, no se revierte. Si bajaste, rehacés la carrera de categorías desde la elegida.',
         },
       ],
     },

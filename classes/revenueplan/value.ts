@@ -218,6 +218,7 @@ export const DIRECTORIO_PATHS = new Set([
   "/laptops-usadas-uruguay",
   "/casas-en-venta",
   "/apartamentos-en-venta",
+  "/oportunidades-compra-para-alquilar-uruguay",
   // Terrenos, chacras y campos (2026-12-26): directorio de avisos relevado por un job, como viviendas.
   "/terrenos-en-venta-uruguay",
   "/oportunidades-terrenos-uruguay",
@@ -744,6 +745,7 @@ export const CONTENIDO_PATHS = new Set([
   // arriba. Sin esta línea `bucketOf` las deja en `otro` (no son una familia plegada).
   "/contribucion-inmobiliaria-uruguay/montevideo",
   "/contribucion-inmobiliaria-uruguay/canelones",
+  "/contribucion-inmobiliaria-uruguay/colonia",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
   "/incubadoras-de-empresas-uruguay",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.

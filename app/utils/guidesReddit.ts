@@ -555,11 +555,7 @@ export const redditGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Artículo 1785 del Código Civil',
-            text: 'Prevé el pago del precio correspondiente al tiempo que falta si el arrendatario devuelve la cosa antes del término convenido.',
-          },
-          {
-            type: 'text',
-            text: 'Aplicarlo a tu caso requiere revisar el régimen, las cláusulas de salida y los acuerdos o causas legales que correspondan. No significa que todos los contratos deban liquidarse de la misma forma.',
+            text: 'Prevé que el arrendatario pague el precio del tiempo que falta si devuelve la cosa antes del término convenido. No todos los contratos deben liquidarse igual: aplicarlo requiere revisar el régimen, las cláusulas de salida y los acuerdos o causas legales que correspondan.',
           },
         ],
       },
@@ -727,13 +723,13 @@ export const redditGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Garantía:** la emite una institución que cobra por el riesgo. Si tiene que pagar, después te lo reclama a vos.',
-              '**Depósito:** es plata tuya inmovilizada. Vuelve al final del contrato si no dejás deudas ni daños.',
               '**Garante propietario:** una persona con un inmueble en Uruguay que responde por vos. No cuesta plata, pero depende de a quién conozcas y el propietario puede rechazarla.',
+              '**Depósito:** no es lo mismo que la garantía. Es plata tuya inmovilizada, que vuelve al final del contrato si no dejás deudas ni daños.',
             ],
           },
           {
             type: 'text',
-            text: 'Cuál podés usar no lo elegís del todo: cada una pide un tipo de ingreso y una antigüedad mínima, y pone un tope al alquiler que te garantiza, atado a lo que ganás.',
+            text: 'Qué garantía podés usar no lo elegís del todo: cada una pide un tipo de ingreso y una antigüedad mínima, y pone un tope al alquiler que te garantiza, atado a lo que ganás.',
           },
         ],
         links: [{ label: 'El depósito de alquiler', to: '/guias/deposito-de-alquiler-uruguay' }],
@@ -815,13 +811,13 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Contaduría General de la Nación: la del Estado',
-        body: 'El Servicio de Garantía de Alquileres (SGA) de la Contaduría General de la Nación no es sólo para funcionarios públicos. La solicitud no tiene costo y la garantía se limita al 40 % del sueldo, jubilación o pensión nominal.',
+        body: 'El Servicio de Garantía de Alquileres (SGA) de la Contaduría General de la Nación no es sólo para funcionarios públicos: también entran jubilados y pensionistas, y empleados de empresas privadas inscriptas en el registro del SGA, con 6 meses de antigüedad.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**También entran:** jubilados y pensionistas, y empleados de empresas privadas inscriptas en el registro del SGA, con 6 meses de antigüedad.',
-              '**Comisión:** una vez que arranca el descuento, se cobra el 3 % del alquiler a cada parte.',
+              '**Costo:** la solicitud no tiene costo, pero una vez que arranca el descuento se cobra el 3 % del alquiler a cada parte.',
+              '**Tope:** la garantía se limita al 40 % del sueldo, jubilación o pensión nominal.',
               '**IRPF:** sobre el alquiler se retiene el 10,5 %, salvo que tramites la exoneración.',
               '**Pago al propietario:** sólo por transferencia bancaria, en los primeros días hábiles del mes. Las propias páginas oficiales no coinciden en el día exacto.',
               '**Antigüedad del servicio:** es el trámite más viejo del país.',
@@ -902,11 +898,12 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Gastos comunes:** hasta el 35 %, con tope de 24 meses.',
+              '**Gastos comunes:** hasta el 35 % del alquiler mensual, con tope de 24 meses.',
               '**Daños:** hasta 5 veces el valor del alquiler.',
               '**También incluye:** una cobertura de accidentes personales y la gestión del desalojo por incumplimiento.',
             ],
           },
+          { type: 'text', text: 'A quiénes aceptan y qué les piden:' },
           {
             type: 'list',
             items: [
@@ -928,7 +925,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Mapfre: 30 % de los ingresos, hasta cinco personas',
-        body: 'El alquiler mensual no puede ser mayor al 30 % del total de ingresos declarados. Para llegar podés sumar los ingresos de hasta 5 personas: tu pareja, amigos o un codeudor.',
+        body: 'Mapfre exige que el alquiler mensual no sea mayor al 30 % del total de ingresos declarados. Para llegar podés sumar los ingresos de hasta 5 personas: tu pareja, amigos o un codeudor.',
         blocks: [
           {
             type: 'list',
@@ -958,12 +955,16 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Si tus ingresos son bajos o tenés entre 18 y 29: el fondo del Ministerio',
-        body: 'El fondo es para núcleos con ingreso líquido formal de 15 a 100 UR y tiene un plan joven, de 18 a 29 años. El certificado se tramita gratis y, una vez aprobado, tenés 120 días para conseguir vivienda.',
+        body: 'El Fondo es para núcleos con ingreso líquido formal de 15 a 100 UR, salvo jubilados, pensionistas, funcionarios públicos y empleados de empresas con convenio con la Contaduría. El certificado es gratis; después se paga el 3 % mensual a cada parte y un depósito único.',
         blocks: [
           {
             type: 'table',
-            caption: 'Los dos planes',
-            headers: [{ title: 'Dato' }, { title: 'General' }, { title: 'Joven' }],
+            caption: 'Los dos planes del Fondo',
+            headers: [
+              { title: 'Dato' },
+              { title: 'Plan general' },
+              { title: 'Plan joven (18 a 29 años)' },
+            ],
             rows: [
               [
                 'Alquiler máximo',
@@ -971,15 +972,15 @@ export const redditGuides: readonly Guide[] = [
                 '22,5 UR y hasta el 40 % del ingreso',
               ],
               ['Depósito único, sobre el monto de la garantía', '24 %', '12 %'],
-              ['Grupos', 'No se indica', 'Hasta 5, con 30 UR de ingreso colectivo'],
             ],
           },
           {
             type: 'list',
             items: [
-              '**Quiénes lo llevan:** el Ministerio de Vivienda, la Agencia Nacional de Vivienda y la Contaduría.',
-              '**Quedan afuera:** jubilados, pensionistas, funcionarios públicos y empleados de empresas con convenio con la Contaduría. Ya tienen el programa general.',
-              '**Costo mensual:** 3 % a cada parte, además del depósito.',
+              '**Quiénes lo llevan:** el Fondo de Garantía de Alquiler es del Ministerio de Vivienda, la Agencia Nacional de Vivienda y la Contaduría.',
+              '**Los excluidos:** ya tienen el programa general de la Contaduría (SGA).',
+              '**Grupos en el plan joven:** hasta 5 personas, con 30 UR de ingreso colectivo.',
+              '**Plazo para buscar:** aprobado el certificado, tenés 120 días para conseguir vivienda.',
               '**Si no entrás en ninguno:** FIDECIU retiene del sueldo y resuelve en 48 horas, sin publicar su costo.',
             ],
           },
@@ -1126,7 +1127,7 @@ export const redditGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'Esta guía explica el depósito comprendido en el Decreto-Ley 14.219 y, por separado, el trámite del BHU. Tienen reglas diferentes:',
+            text: 'Esta guía explica el depósito comprendido en el Decreto-Ley 14.219 y, por separado, el trámite del BHU. Estas otras modalidades tienen reglas diferentes de las que se explican acá:',
           },
           {
             type: 'list',
@@ -1141,20 +1142,20 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto pueden pedir y en qué moneda',
-        body: 'El artículo 38 del Decreto-Ley 14.219 fija los máximos de la tabla para el depósito en garantía. El monto concreto se acuerda: cinco meses no es un mínimo obligatorio.',
+        body: 'El artículo 38 del Decreto-Ley 14.219 fija estos máximos para el depósito en garantía. El monto concreto se acuerda: cinco meses no es un mínimo obligatorio. Se deposita en Unidades Indexadas.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Moneda:** estos depósitos se realizan en Unidades Indexadas y no generan intereses (Ley 18.795, artículo 25).',
-              '**Dónde se deposita:** la ley también habilita a bancos y cooperativas de intermediación financiera a recibirlos. No establece exclusividad del BHU.',
+              '**Ley 18.795, artículo 25:** fija esa moneda y que el depósito no genera intereses.',
+              '**Dónde:** el mismo artículo 25 también habilita a bancos y cooperativas de intermediación financiera a recibir estos depósitos; no da exclusividad al BHU.',
             ],
           },
           {
             type: 'note',
             tone: 'warning',
-            title: 'Si tenés un régimen especial',
-            text: 'Si tu contrato pertenece a un régimen especial, verificá su encuadre antes de aplicar esta regla.',
+            title: 'Regímenes especiales',
+            text: 'Si tu contrato pertenece a uno, verificá su encuadre antes de aplicar esta regla.',
           },
         ],
         table: {
@@ -1212,7 +1213,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué ocurre si hay deudas o desacuerdo',
-        body: 'Si no hay acuerdo, el retiro se tramita ante el juzgado competente y se realiza con la orden judicial correspondiente. No alcanza con que una parte decida cuánto descontar.',
+        body: 'En la cuenta del BHU, si no hay acuerdo, el retiro se tramita ante el juzgado competente y se realiza con la orden judicial correspondiente. No alcanza con que una parte decida cuánto descontar.',
         blocks: [
           {
             type: 'list',
@@ -1390,15 +1391,11 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'El régimen de arrendamiento sin garantía de la LUC',
-        body: 'La Ley de Urgente Consideración (LUC) te permite alquilar una vivienda sin garantía. A cambio, si dejás de pagar, el propietario tiene un proceso de desalojo más rápido.',
+        body: 'La LUC permite alquilar sin garantía si hay un contrato escrito en el que las dos partes declaran expresamente que se amparan a ese régimen, con destino casa habitación y plazo y precio pactados. A cambio, si dejás de pagar, el propietario tiene un desalojo más rápido.',
         blocks: [
           {
-            type: 'list',
-            items: [
-              '**Contrato escrito:** las dos partes declaran expresamente que se amparan a este régimen.',
-              '**Destino:** tiene que ser casa habitación.',
-              '**Plazo y precio:** tienen que estar pactados.',
-            ],
+            type: 'text',
+            text: 'Es un régimen específico para vivienda, creado por la Ley de Urgente Consideración (LUC). Para vos, la ventaja es entrar sin garante.',
           },
           {
             type: 'note',
@@ -1430,32 +1427,18 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'ANDA y otras garantías institucionales',
-        body: 'Si no tenés garante ni querés pagar un seguro, podés usar la garantía de ANDA o la de la Contaduría General de la Nación. Casi siempre hay una vía institucional que te sirve, según tu situación laboral.',
+        body: 'Sin garante ni seguro, podés recurrir a ANDA, si te asociás y cumplís sus condiciones de ingresos y antigüedad, o a la Contaduría General de la Nación, si sos funcionario público, pasivo del Estado o empleado de una empresa privada inscripta en el registro del servicio.',
         blocks: [
           {
-            type: 'table',
-            caption: 'Garantías institucionales',
-            headers: [
-              { title: 'Garantía' },
-              { title: 'Quién puede usarla' },
-              { title: 'Qué tener en cuenta' },
-            ],
-            rows: [
-              [
-                'ANDA',
-                'Sus asociados, según ingresos y antigüedad',
-                'Tenés que asociarte y pagar un costo. Es un respaldo formal y te habilita en inmobiliarias que exigen garantía institucional',
-              ],
-              [
-                'Contaduría (estatal)',
-                'Funcionarios públicos, pasivos del Estado y empleados de empresas privadas inscriptas en el registro del servicio',
-                'Suele ser una opción muy accesible',
-              ],
+            type: 'list',
+            items: [
+              '**Garantía de ANDA:** tiene un costo. Es un respaldo formal ante el propietario y te habilita en inmobiliarias que exigen garantía institucional.',
+              '**Garantía de la Contaduría:** es estatal y suele ser una opción muy accesible.',
             ],
           },
           {
             type: 'text',
-            text: 'Los costos de las dos cambian y son parecidos. Compará las condiciones vigentes de cada una antes de decidir.',
+            text: 'Los costos de las dos cambian y son parecidos. Compará las condiciones vigentes de cada una antes de decidir. Casi siempre hay una vía institucional que te sirve, según tu situación laboral.',
           },
         ],
       },
@@ -1541,8 +1524,9 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
+              '**Qué manda:** lo que figura en tu contrato.',
               '**Índices habituales:** Índice de Precios al Consumo, Unidad Indexada o Unidad Reajustable.',
-              '**Mercado libre:** el índice lo fijan las partes, e incluso puede pactarse en dólares o en otra unidad. Manda lo que figura en tu contrato.',
+              '**Mercado libre:** el índice lo fijan las partes, e incluso puede pactarse en dólares o en otra unidad.',
               '**Aviso:** el propietario debe comunicarte el nuevo valor con antelación, según lo acordado.',
             ],
           },
@@ -1768,9 +1752,9 @@ export const redditGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Salida:** desde cuándo podés rescindir sin penalidad, con cuánto preaviso y qué indemnización se pacta si te vas antes.',
-              '**Índice de reajuste:** habitualmente es el IPC del INE, la Unidad Indexada (UI) o la Unidad Reajustable (UR).',
-              '**Periodicidad:** por regla, el reajuste es anual, en el aniversario.',
-              '**Aviso previo:** cómo te comunican el nuevo valor.',
+              '**Índice de reajuste:** revisá cuál se pacta; habitualmente es el IPC del INE, la Unidad Indexada (UI) o la Unidad Reajustable (UR).',
+              '**Periodicidad:** revisá cada cuánto se reajusta; por regla, es anual, en el aniversario.',
+              '**Aviso previo:** revisá si te avisan el nuevo valor antes de aplicarlo y con cuánta anticipación.',
             ],
           },
           {
@@ -1918,14 +1902,12 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Registro y reglas locales',
-        body: 'Desde el 23 de diciembre de 2026 tenés que inscribirte en el Ministerio de Turismo si cobrás por estadías de hasta 120 días y das al menos un servicio adicional. Es una regla nacional.',
+        body: 'Si cobrás por estadías de hasta 120 días y das al menos un servicio adicional (ropa de cama, limpieza durante la estadía, recepción, comidas o traslados), tenés que inscribirte en el Ministerio de Turismo. No cuentan limpiar antes y después ni entregar la llave.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Norma:** Decreto 338/026, que reglamenta la Ley 20.352.',
-              '**Servicios adicionales:** ropa de cama, limpieza durante la estadía, recepción, comidas o traslados.',
-              '**No cuentan:** limpiar antes y después, y entregar la llave.',
+              '**Norma nacional:** Decreto 338/026, que reglamenta la Ley 20.352. Rige desde el 23 de diciembre de 2026.',
               '**Número de inscripción:** va en todos los avisos.',
               '**Tu edificio:** muchos reglamentos de copropiedad restringen el uso tipo Airbnb. El Ministerio puede pedirte el reglamento o una autorización de la asamblea.',
               '**Tu intendencia:** consultá si hay alguna exigencia local.',
@@ -1935,7 +1917,7 @@ export const redditGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Plazos para inscribirte',
-            text: 'Si ya alquilabas ese día, tenés hasta el 21 de junio de 2027. Si empezás después, inscribite antes de recibir al primer huésped.',
+            text: 'Si ya alquilabas el 23 de diciembre de 2026, tenés hasta el 21 de junio de 2027. Si empezás después, inscribite antes de recibir al primer huésped.',
           },
         ],
         links: [
@@ -2034,8 +2016,7 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Honorarios del escribano:** suelen rondar el 3% del valor, como cifra de referencia. Se agregan el aporte a la Caja Notarial y el IVA.',
-              '**Aranceles del escribano:** no son obligatorios y varían. Confirmá el número con el tuyo.',
+              '**Honorarios del escribano:** suelen rondar el 3% del valor, como cifra de referencia, más aporte a la Caja Notarial e IVA. Los aranceles no son obligatorios y varían: confirmá el número con él.',
               '**ITP a cargo del comprador:** tasa del 2% que fija la DGI, sobre el valor real de Catastro, no sobre el precio pactado. Verificá la tasa vigente.',
               '**Otros gastos:** aportes, montepío notarial y certificados.',
               '**Si comprás con crédito:** sumá los costos del banco: tasación, gastos de otorgamiento y a veces seguros.',
@@ -2057,14 +2038,14 @@ export const redditGuides: readonly Guide[] = [
             type: 'stats',
             stats: [
               {
-                label: 'del valor es lo que suelen financiar, según el caso',
+                label: 'del valor: lo que suelen financiar',
                 value: 'hasta 80% o 90%',
-                note: 'En algunos programas puede ser mayor',
+                note: 'Según el caso. En algunos programas puede ser mayor',
               },
               {
-                label: 'del ingreso familiar neto, tope aproximado de la cuota',
+                label: 'del ingreso familiar neto: tope de la cuota',
                 value: '25% al 30%',
-                note: 'Es el orden que suelen exigir',
+                note: 'Aproximado. Es el orden que suelen exigir',
               },
             ],
           },
@@ -2197,8 +2178,8 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'info',
-            title: 'El BROU no presta para comprar',
-            text: 'Su propia página dice que el BHU es el único banco público habilitado a otorgar préstamos hipotecarios. A sus clientes les ofrece una bonificación en el costo de solicitar ese crédito en el BHU.',
+            title: 'El caso del BROU',
+            text: 'El BROU no da crédito hipotecario de compra. Su propia página dice que el BHU es el único banco público habilitado a otorgar préstamos hipotecarios. A sus clientes les ofrece una bonificación en el costo de solicitar ese crédito en el BHU.',
           },
         ],
       },
@@ -2324,30 +2305,22 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'El BHU y el Fondo de Garantía',
-        body: 'El BHU presta en UI y su línea "Préstamo Soñado" publica financiación de hasta el 100 % del valor de la vivienda. El Fondo de Garantía es la vía para llegar al 95 % con un ahorro previo del 5 %.',
+        body: 'El BHU publica financiación de hasta el 100 % del valor de la vivienda en su línea "Préstamo Soñado". El Fondo de Garantía es la vía para llegar al 95 % con un ahorro previo del 5 %, si el ingreso líquido del núcleo no supera las 100 UR y la cuota queda por debajo del 35 %.',
         blocks: [
+          { type: 'text', text: 'Qué ofrece y pide el BHU:' },
           {
             type: 'list',
             items: [
-              '**Tasa del BHU:** "Préstamo Soñado" arranca en 4,50 % efectiva anual.',
-              '**Plazo del BHU:** hasta 25 años para comprar o construir y 20 para reformar.',
-              '**Cuota en el BHU:** hasta el 25 % del ingreso disponible para empleados y jubilados, 30 % si aceptás el débito de haberes y 20 % si vivís de otros ingresos.',
-              '**Edad en el BHU:** 18 años cumplidos y no superar los 70 al terminar el préstamo.',
-              '**Antigüedad laboral en el BHU:** 6 meses en el Estado o 2 años en el sector privado.',
+              '**Tasa:** "Préstamo Soñado" arranca en 4,50 % efectiva anual.',
+              '**Plazo:** presta en UI hasta 25 años para comprar o construir y 20 para reformar.',
+              '**Cuota:** hasta el 25 % del ingreso disponible para empleados y jubilados, 30 % si aceptás el débito de haberes y 20 % si vivís de otros ingresos.',
+              '**Edad:** 18 años cumplidos y no superar los 70 al terminar el préstamo.',
+              '**Antigüedad laboral:** 6 meses en el Estado o 2 años en el sector privado.',
             ],
           },
           {
-            type: 'list',
-            items: [
-              '**Requisitos del Fondo:** el ingreso líquido del núcleo no puede superar las 100 UR y la cuota tiene que quedar por debajo del 35 %.',
-              '**Bancos adheridos:** la lista que publica la ANV, que administra el Fondo de Garantía de Créditos Hipotecarios, nombra a BBVA, BHU, HSBC, Santander y Scotiabank.',
-            ],
-          },
-          {
-            type: 'note',
-            tone: 'info',
-            title: 'Dos bancos que no figuran',
-            text: 'La lista de la ANV no incluye ni al BROU ni a Itaú, sin explicación pública.',
+            type: 'text',
+            text: 'El Fondo de Garantía de Créditos Hipotecarios lo administra la ANV. La lista de bancos adheridos que publica nombra a BBVA, BHU, HSBC, Santander y Scotiabank. No incluye ni al BROU ni a Itaú, sin explicación pública.',
           },
         ],
       },
@@ -2372,7 +2345,12 @@ export const redditGuides: readonly Guide[] = [
                 '80 %; 90 % en propiedades de más de USD 150.000',
               ],
               ['Tope de cuota', '35 %', '35 % en UI; 20 % en dólares', '30 % en UI'],
-              ['Ingreso mínimo', 'UI 10.000, familiar', 'No figura', '$ 30.000, del titular'],
+              [
+                'Ingreso mínimo',
+                'UI 10.000, familiar',
+                'Sin dato en esta guía',
+                '$ 30.000, del titular',
+              ],
             ],
           },
           {
@@ -2418,33 +2396,24 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Lo que no entra en la cuota',
-        body: 'Además de la cuota pagás el impuesto a la compra, la escrituración y los costos del propio crédito: tasación, seguros, gastos de otorgamiento y un cargo mensual.',
+        body: 'Además de la cuota pagás el Impuesto a las Transmisiones Patrimoniales (2 % a cargo del comprador), la escrituración y los costos del crédito.',
         blocks: [
           {
-            type: 'stats',
-            stats: [
-              {
-                label: 'Impuesto a las Transmisiones Patrimoniales',
-                value: '2 %',
-                note: 'Para el comprador, y otro 2 % para el vendedor',
-              },
-              {
-                label: 'Escrituración completa, sobre el precio',
-                value: '3 % a 5 %',
-                note: 'Referencia de mercado, no arancel oficial',
-              },
+            type: 'list',
+            items: [
+              '**Impuesto:** el vendedor paga otro 2 %. La DGI lo calcula sobre el valor real que fija Catastro, actualizado por el IPC, no sobre el precio que pactaste.',
+              '**Escrituración completa:** se cita en torno al 3 % a 5 % del precio, con honorario del escribano, aporte a la Caja Notarial, certificados y timbres.',
+              '**Pedile al escribano** una liquidación por escrito: ese rango es referencia de mercado, no arancel oficial.',
             ],
           },
           {
             type: 'list',
             items: [
-              '**Cálculo del impuesto:** la DGI usa el valor real que fija Catastro, actualizado por el IPC, no el precio que pactaste.',
-              '**Qué incluye la escrituración:** honorario del escribano, aporte a la Caja Notarial, certificados y timbres. Pedile al escribano una liquidación por escrito.',
               '**Tasación:** el banco la cobra antes de aprobar.',
-              '**Seguros:** de vida sobre el saldo deudor y de incendio, obligatorios en todos los bancos relevados.',
-              '**Gastos del crédito:** los de otorgamiento y estudio.',
+              '**Seguros obligatorios** en todos los bancos relevados: de vida sobre el saldo deudor y de incendio.',
+              '**Otros gastos:** otorgamiento y estudio.',
               '**Cargo mensual sobre el saldo:** lo fija el BCU y no aparece en ningún aviso.',
-              '**Propiedad horizontal:** si comprás en este régimen, sumá los gastos comunes.',
+              '**En propiedad horizontal**, sumá los gastos comunes.',
             ],
           },
         ],
@@ -2653,14 +2622,13 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Honorarios del escribano',
-        body: 'En Uruguay son habitualmente cercanos al 3%, más IVA y el aporte a la Caja Notarial. Normalmente el comprador designa y paga a su escribano.',
+        body: 'Los honorarios son habitualmente cercanos al 3% del mayor valor entre el precio y el valor real actualizado del bien, más IVA y el aporte a la Caja Notarial. Normalmente el comprador designa y paga a su escribano.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Sobre qué se calcula:** el mayor valor entre el precio y el valor real actualizado del bien.',
               '**Se puede negociar:** el arancel es referencial.',
-              '**Qué hace el escribano público:** estudia el título, redacta la escritura de compraventa, retiene y paga los impuestos e inscribe la operación en el Registro.',
+              '**Qué hace el escribano público:** en Uruguay estudia el título, redacta la escritura de compraventa, retiene y paga los impuestos e inscribe la operación en el Registro.',
             ],
           },
           {
@@ -2785,24 +2753,17 @@ export const redditGuides: readonly Guide[] = [
             text: 'Un banco comercial ofrece muchos productos; el BHU está enfocado en la vivienda. Históricamente cumplió un rol central en el acceso a la vivienda en Uruguay. Sus condiciones están pensadas para hogares de ingresos medios y para quienes compran su primera vivienda.',
           },
           {
-            type: 'table',
-            caption: 'En qué unidad puede estar el crédito',
-            headers: [{ title: 'Unidad' }, { title: 'Cuándo se usa' }, { title: 'Cómo ajusta' }],
-            rows: [
-              ['Unidades Indexadas (UI)', 'Suele usarse hoy', 'Por inflación'],
-              ['Pesos', 'Suele usarse hoy', 'No se indica'],
-              [
-                'Unidades Reajustables (UR)',
-                'Muchos créditos más antiguos',
-                'Por el índice medio de salarios',
-              ],
+            type: 'list',
+            items: [
+              '**Créditos de hoy:** suelen otorgarse en Unidades Indexadas (UI), atadas a la inflación, o en pesos.',
+              '**Muchos créditos más antiguos:** están en Unidades Reajustables (UR), que en vez de ajustar por inflación se ajustan por el índice medio de salarios.',
             ],
           },
           {
             type: 'note',
             tone: 'warning',
             title: 'Mirá la unidad del préstamo',
-            text: 'Fijate bien en qué unidad queda tu préstamo, porque no todas ajustan igual.',
+            text: 'Fijate bien en qué unidad queda tu préstamo, porque UI y UR no ajustan igual.',
           },
         ],
       },
@@ -3107,7 +3068,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué quiere decir «con servicios»',
-        body: '«Con servicios» puede ser que la red pasa por el frente, o sólo que hay red en la zona. Pedí el presupuesto con el padrón antes de firmar.',
+        body: '«Con servicios» puede ser que la red pasa por el frente, o sólo que hay red en la zona.',
         blocks: [
           {
             type: 'list',
@@ -3115,7 +3076,7 @@ export const redditGuides: readonly Guide[] = [
               '**Pasa por el frente:** pagás la conexión.',
               '**No llega:** hace falta extender la red, y OSE la amplía sólo en suelo urbano o suburbano.',
               '**Saneamiento frente al predio:** conectarse es obligatorio.',
-              '**Conexión nueva de UTE:** puede sumar tasa de conexión, garantía y un cargo por expansión de red.',
+              '**Conexión nueva de UTE:** puede sumar tasa de conexión, garantía y un cargo por expansión de red. Pedí el presupuesto con el padrón antes de firmar.',
               '**Acceso:** mirá que se entre por una calle pública y no por el campo de un vecino.',
             ],
           },
@@ -3140,46 +3101,42 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Título o posesión: no compres una cosa por la otra',
-        body: 'Con título comprás la propiedad. En una cesión de derechos posesorios comprás el lugar de quien ocupa, y el dueño del Registro puede ser otro.',
+        body: 'En una cesión de derechos posesorios comprás el lugar de quien ocupa, no la propiedad: el dueño del Registro puede ser otro. Con título, un escribano estudia la cadena de dueños.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Con título:** un escribano estudia la cadena de dueños y el Registro muestra hipotecas, embargos y promesas.',
-              '**Plano de mensura:** un agrimensor marca los límites, la superficie real y si el vecino está adentro.',
-              '**Servidumbres:** preguntales a los dos, por ejemplo por el paso de un vecino o una línea de luz.',
+              '**Registro:** con título, muestra hipotecas, embargos y promesas.',
+              '**Plano de mensura:** es la otra mitad. Un agrimensor marca los límites, la superficie real y si el vecino está adentro.',
+              '**Servidumbres:** preguntales al escribano y al agrimensor, por ejemplo por el paso de un vecino o una línea de luz.',
             ],
           },
           {
             type: 'note',
             tone: 'warning',
             title: 'Avisos de posesión',
-            text: '«Vendo derechos», «sin escritura» o «se firma cesión» avisan lo mismo: es posesión. Su precio no se compara con el de un lote con título.',
+            text: '«Vendo derechos», «sin escritura» o «se firma cesión» avisan lo mismo: es una cesión de derechos posesorios. Por eso su precio no se compara con el de un lote con título.',
           },
         ],
         links: [{ label: 'Comprar una posesión', to: '/guias/derechos-posesorios-uruguay' }],
       },
       {
         heading: 'La promesa, sobre todo si pagás en cuotas',
-        body: 'Si pagás en cuotas, inscribí la promesa en el Registro. Hasta la escritura, que se firma al final, el dueño sigue siendo otro.',
+        body: 'Si pagás en cuotas, inscribí la promesa en el Registro: desde ese momento te protege frente a una venta o un gravamen posterior, y al terminar de pagar podés exigir la escritura. Hasta la escritura, que se firma al final, el dueño sigue siendo otro.',
         blocks: [
           {
-            type: 'text',
-            text: 'Desde la inscripción, tu derecho vale frente a una venta o un gravamen posterior. Al terminar de pagar podés exigir la escritura.',
+            type: 'note',
+            tone: 'warning',
+            title: 'Boleto privado sin inscribir',
+            text: 'No te protege frente a una venta o un gravamen posterior ni te permite exigir la escritura al terminar de pagar.',
           },
           {
             type: 'list',
             items: [
               '**Atrasos:** preguntá qué pasa si te atrasás.',
-              '**Cuotas:** en qué moneda y con qué ajuste van.',
-              '**Contribución:** quién la paga mientras tanto.',
+              '**Cuotas:** preguntá en qué moneda y con qué ajuste van.',
+              '**Contribución:** preguntá quién la paga mientras tanto.',
             ],
-          },
-          {
-            type: 'note',
-            tone: 'warning',
-            title: 'Boleto privado sin inscribir',
-            text: 'No te da esa protección.',
           },
         ],
         links: [{ label: 'Promesa de compraventa', to: '/guias/promesa-de-compraventa-uruguay' }],
@@ -3214,6 +3171,7 @@ export const redditGuides: readonly Guide[] = [
               '**También pagan ITP:** una promesa y una cesión de posesión.',
               '**Impuesto a los baldíos:** es departamental y cada intendencia decide a quién alcanza.',
               '**Paysandú:** lo cobra a los terrenos urbanos sin construir.',
+              '**Colonia:** pide el 10 % del valor cada año (hasta 30 % en algunas avenidas y ramblas).',
               '**Maldonado:** exonera, a pedido, terrenos parquizados de zonas balnearias.',
               '**Otros gastos:** sumá escribano y, si hay, inmobiliaria.',
             ],
@@ -3249,6 +3207,10 @@ export const redditGuides: readonly Guide[] = [
         links: [
           { label: 'Calcular el ITP', to: '/impuesto-a-las-trasmisiones-patrimoniales-uruguay' },
           { label: 'Contribución inmobiliaria', to: '/contribucion-inmobiliaria-uruguay' },
+          {
+            label: 'Contribución y baldíos en Colonia',
+            to: '/contribucion-inmobiliaria-uruguay/colonia',
+          },
           { label: 'Impuesto de Primaria', to: '/impuesto-de-primaria-uruguay' },
           { label: 'Costos de escrituración', to: '/guias/costos-de-escrituracion-uruguay' },
         ],
@@ -3561,15 +3523,16 @@ export const redditGuides: readonly Guide[] = [
         blocks: [
           {
             type: 'text',
-            text: 'También se llama compromiso de compraventa. Es la etapa donde de verdad se cierra el negocio; la escritura lo formaliza. Por eso conviene que la redacte y controle un escribano.',
+            text: 'También se llama compromiso de compraventa. Es la etapa donde de verdad se cierra el negocio; la escritura lo formaliza. Por eso conviene que la promesa la redacte y controle un escribano.',
           },
+          { type: 'text', text: 'La promesa es el acuerdo serio que fija:' },
           {
             type: 'list',
             items: [
               '**Precio:** cuánto es, y la forma y los plazos de pago.',
               '**Escritura:** en qué fecha se hace.',
               '**Gastos:** quién paga cuáles.',
-              '**Arrepentimiento:** qué pasa si alguna parte se echa atrás.',
+              '**Si alguien se echa atrás:** qué pasa en ese caso, sea cual sea la parte.',
             ],
           },
         ],
@@ -3743,25 +3706,21 @@ export const redditGuides: readonly Guide[] = [
             steps: [
               {
                 title: 'Descendientes',
-                text: 'Sin testamento, heredan primero los hijos y, por representación, los nietos.',
+                text: 'Sin testamento, heredan primero los hijos y, por representación, los nietos. El cónyuge concurre con ellos a través de la porción conyugal.',
               },
               {
                 title: 'Ascendientes',
-                text: 'A falta de descendientes, heredan padres y abuelos.',
+                text: 'A falta de descendientes, heredan padres y abuelos. El cónyuge también concurre con ellos a través de la porción conyugal.',
               },
               {
                 title: 'Colaterales',
-                text: 'Recién cuando no hay descendientes ni ascendientes, heredan los colaterales, como hermanos o sobrinos, hasta el cuarto grado.',
+                text: 'Hermanos, sobrinos y otros, hasta el cuarto grado. Heredan recién cuando no hay descendientes ni ascendientes, y tampoco cónyuge, que hereda antes que ellos.',
               },
             ],
           },
           {
-            type: 'list',
-            items: [
-              '**Cónyuge, lugar propio:** no forma un orden aparte al final. Concurre con descendientes y con ascendientes a través de la porción conyugal.',
-              '**Cónyuge y gananciales:** además tiene su mitad de gananciales cuando hubo sociedad conyugal.',
-              '**Cónyuge y colaterales:** hereda antes que ellos si no quedan descendientes ni ascendientes.',
-            ],
+            type: 'text',
+            text: 'El cónyuge tiene un lugar propio: no forma un orden aparte al final. Además de la porción conyugal, tiene su mitad de gananciales cuando hubo sociedad conyugal.',
           },
         ],
       },
@@ -3820,7 +3779,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Costos y tiempos aproximados',
-        body: 'No hay un precio único: depende de los bienes, los herederos y si hay conflicto. Una sucesión sencilla y sin conflicto puede resolverse en varios meses.',
+        body: 'No hay un precio único: depende del caso. Una sucesión sencilla y sin conflicto puede resolverse en varios meses; con muchos herederos, bienes complejos o disputas, puede llevar más de un año.',
         blocks: [
           {
             type: 'list',
@@ -3829,7 +3788,6 @@ export const redditGuides: readonly Guide[] = [
               '**Honorarios de abogado y escribano:** suelen calcularse como un porcentaje del valor del acervo, con topes de referencia de los colegios profesionales.',
               '**Otros gastos:** tasas y timbres judiciales, y costos de partidas y certificados.',
               '**Si hay inmuebles:** se paga el ITP por la transmisión. Los responsables son los herederos y legatarios.',
-              '**Si se complica:** con muchos herederos, bienes complejos o disputas, puede llevar más de un año.',
             ],
           },
           {
@@ -3958,16 +3916,16 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Repudiar la herencia: decir que no',
-        body: 'Podés repudiar, o sea renunciar a la herencia. Se te considera como si nunca hubieras sido heredero: no recibís bienes, pero tampoco respondés por las deudas del fallecido.',
+        body: 'Podés repudiar, o sea renunciar a la herencia: no recibís bienes, pero tampoco respondés por las deudas del fallecido. Ojo: tu parte no desaparece y, según el caso, puede pasar a los otros herederos o a tus descendientes, con bienes y deudas.',
         blocks: [
           {
             type: 'text',
-            text: 'Sirve si está claro que las deudas superan largamente a los bienes, o si simplemente no querés involucrarte. Pero en Uruguay, si repudiás, tu parte no desaparece. Según el caso:',
+            text: 'Sirve si está claro que las deudas superan largamente a los bienes, o si simplemente no querés involucrarte. Se te considera como si nunca hubieras sido heredero. En Uruguay, esto puede pasar con tu parte:',
           },
           {
             type: 'list',
             items: [
-              '**Otros herederos:** tu parte puede acrecer a la de ellos.',
+              '**Otros herederos:** puede acrecer a la de ellos.',
               '**Si tenés descendientes:** pueden quedar en tu lugar por derecho de representación y ser llamados directamente a la herencia del fallecido, con su activo y su pasivo.',
             ],
           },
@@ -4060,17 +4018,14 @@ export const redditGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Para qué sirve un testamento',
-        body: 'El testamento es el documento por el que decidís, en vida, qué pasa con tus bienes después de tu muerte. No evita la sucesión, pero uno bueno la ordena y reduce peleas.',
+        body: 'El testamento es el documento por el que decidís, en vida, qué pasa con tus bienes después de tu muerte. En Uruguay no tenés libertad total: la ley reserva la legítima a los herederos forzosos y el cónyuge sobreviviente tiene la porción conyugal.',
         blocks: [
-          {
-            type: 'text',
-            text: 'En Uruguay no tenés libertad total. Hay dos partes de las que no podés disponer libremente:',
-          },
+          { type: 'text', text: 'De estas dos partes no podés disponer libremente:' },
           {
             type: 'list',
             items: [
-              '**Legítima:** la porción que la ley reserva a los herederos forzosos: hijos y demás descendientes y, a falta de estos, los ascendientes.',
-              '**Porción conyugal:** un derecho propio del cónyuge sobreviviente, distinto de la legítima.',
+              '**Legítima:** los herederos forzosos son los hijos y demás descendientes y, a falta de estos, los ascendientes.',
+              '**Porción conyugal:** es un derecho propio del cónyuge, distinto de la legítima.',
             ],
           },
           { type: 'text', text: 'Lo que sí podés hacer:' },
@@ -4085,11 +4040,15 @@ export const redditGuides: readonly Guide[] = [
               'Designar quién administre.',
             ],
           },
+          {
+            type: 'text',
+            text: 'Un buen testamento no evita la sucesión, pero la ordena y reduce peleas.',
+          },
         ],
       },
       {
         heading: 'Tipos: abierto y cerrado',
-        body: 'Hay dos tipos: abierto y cerrado. Para la mayoría, la opción práctica es el abierto ante escribano: claro, registrado y difícil de impugnar por vicios de forma.',
+        body: 'El testamento solemne puede ser abierto o cerrado. Para la mayoría de las personas, la opción práctica es el abierto ante escribano: claro, registrado y difícil de impugnar por vicios de forma.',
         blocks: [
           {
             type: 'table',
@@ -4118,7 +4077,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué podés y qué no podés disponer',
-        body: 'Solo tenés libertad plena sobre la porción disponible. Si tenés hijos, la mayor parte de tu patrimonio ya está reservada para ellos como legítima.',
+        body: 'Si tenés hijos, la mayor parte de tu patrimonio ya está reservada como legítima para ellos. Solo tenés libertad plena sobre la porción disponible.',
         blocks: [
           {
             type: 'list',
@@ -4275,22 +4234,16 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto se reserva: la legítima según cuántos hijos hay',
-        body: 'Como referencia general, se reserva entre la mitad y tres cuartos del patrimonio, según cuántos descendientes haya. Cuanto mayor es la legítima, menos podés repartir con total libertad.',
+        body: 'Como referencia general, con un solo hijo o descendiente la legítima es la mitad del patrimonio, y crece si hay más. Cuanto mayor es la legítima, menos podés repartir con total libertad.',
         blocks: [
           {
-            type: 'table',
-            caption: 'Legítima según quiénes heredan',
-            headers: [{ title: 'Quiénes hay' }, { title: 'Legítima' }],
-            rows: [
-              ['Un solo hijo o descendiente', 'La mitad'],
-              ['Dos', 'Dos tercios'],
-              ['Tres o más', 'Tres cuartos'],
-              ['Sin descendientes, pero con ascendientes', 'La mitad'],
+            type: 'list',
+            items: [
+              '**Dos hijos o descendientes:** la legítima es dos tercios.',
+              '**Tres o más:** tres cuartos.',
+              '**Reparto entre descendientes:** cuando hay hijos o descendientes, ese bloque se reparte por igual entre los legitimarios que concurren.',
+              '**Sin descendientes, pero con ascendientes:** la legítima de estos es la mitad de la herencia.',
             ],
-          },
-          {
-            type: 'text',
-            text: 'Ese bloque se reparte por igual entre los legitimarios que concurren.',
           },
           {
             type: 'note',
@@ -4395,6 +4348,7 @@ export const redditGuides: readonly Guide[] = [
         heading: 'Lo que sí se paga: los costos de la sucesión',
         body: 'Pagás el trámite sucesorio, necesario para transferir legalmente los bienes a los herederos. No es un impuesto al Estado por heredar, sino el costo de ordenar y formalizar la transmisión.',
         blocks: [
+          { type: 'text', text: 'Los principales rubros son:' },
           {
             type: 'list',
             items: [
@@ -4431,7 +4385,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Plazos y cómo evitar recargos',
-        body: 'El ITP por causa de muerte tiene un plazo que corre desde el fallecimiento: en general, alrededor de un año. Confirmá el plazo vigente ante la DGI.',
+        body: 'El ITP por causa de muerte tiene un plazo para pagarse, que corre desde el fallecimiento: en general, alrededor de un año. Confirmá el plazo vigente ante la DGI.',
         blocks: [
           {
             type: 'note',
@@ -4441,14 +4395,14 @@ export const redditGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'Es un error frecuente demorar años la sucesión pensando que no urge. Iniciarla en tiempo suele salir más barato que regularizar tarde. El retraso también puede:',
+            text: 'Es un error frecuente demorar años la sucesión pensando que no urge. Iniciarla en tiempo suele salir más barato que regularizar tarde. Mientras no se resuelve:',
           },
           {
             type: 'list',
             items: [
-              '**Trabar la venta** de los bienes.',
-              '**Complicar el cálculo** del ITP.',
-              '**Acumular obligaciones:** mientras la sucesión no se resuelve, los inmuebles siguen generando pagos como la contribución inmobiliaria de la intendencia.',
+              '**Ventas:** se traba cualquier venta.',
+              '**Inmuebles:** siguen generando obligaciones como la contribución inmobiliaria de la intendencia.',
+              '**Cálculo del ITP:** el retraso puede complicarlo.',
             ],
           },
         ],
@@ -4721,7 +4675,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué pasa si dejás de pagar',
-        body: 'Te cobran intereses de mora y recargos, y quedás registrado como deudor. Si la mora se sostiene, el acreedor puede ejecutar la prenda y hacer rematar el auto para cobrarse.',
+        body: 'Primero te aplican intereses de mora y recargos, y quedás registrado como deudor. Si la mora se sostiene, el acreedor puede ejecutar la prenda y hacer rematar el auto para cobrarse; si el remate no alcanza a cubrir la deuda, podés seguir debiendo el saldo.',
         blocks: [
           {
             type: 'text',
@@ -4737,8 +4691,8 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'warning',
-            title: 'Podés seguir debiendo',
-            text: 'Perder el auto no siempre borra la deuda completa: si lo obtenido en el remate no alcanza a cubrirla, podés seguir debiendo el saldo.',
+            title: 'Ojo con el remate',
+            text: 'Perder el auto no siempre borra la deuda completa.',
           },
         ],
       },
@@ -4850,6 +4804,12 @@ export const redditGuides: readonly Guide[] = [
         body: 'Pagás sí o sí la patente, un tributo anual según el valor de aforo del vehículo (su modelo y año), y el SOA, el Seguro Obligatorio de Automóviles.',
         blocks: [
           {
+            type: 'note',
+            tone: 'warning',
+            title: 'Tené los dos al día',
+            text: 'Sin patente al día y sin SOA vigente no podés circular en regla ni transferir el vehículo. El SOA cubre lesiones a personas en un accidente, pero no los daños materiales.',
+          },
+          {
             type: 'table',
             caption: 'Bonificaciones de la patente (no son acumulables)',
             headers: [{ title: 'Cómo pagás' }, { title: 'Bonificación' }],
@@ -4861,25 +4821,35 @@ export const redditGuides: readonly Guide[] = [
               ['Cada cuota en fecha', '10%'],
             ],
           },
+          { type: 'text', text: 'Las bonificaciones son iguales en todo el país:' },
           {
             type: 'list',
             items: [
-              '**Iguales en todo el país:** el Texto Ordenado del SUCIVE 2026 (art. 31) dice que las bonificaciones "serán únicas".',
-              '**Aprobación del texto:** Congreso de Intendentes, 6.ª Sesión Plenaria del 14 de noviembre de 2025. La regla no es nueva: el artículo la remite a la sesión del 30 de noviembre de 2012.',
-              '**Mismo monto:** la patente es departamental, pero desde la Ley 18.860 es la misma para un mismo vehículo en cualquier departamento. La deuda te sigue aunque cambies de intendencia.',
-              '**Quién propone (art. 4):** una comisión con delegados de los intendentes, la OPP y el Ministerio de Economía eleva aforos y alícuotas antes del 31 de octubre de cada año.',
-              '**Quién resuelve (art. 4):** el Congreso de Intendentes, antes del 15 de noviembre.',
-              '**Facilidades de pago y amnistías:** el contrato de fideicomiso les prohíbe a los gobiernos departamentales darlas por su cuenta, salvo que lo acuerde el Congreso de Intendentes.',
-              '**Misma prohibición y salvedad:** cualquier cosa que atente contra "la homogeneidad del monto del tributo de patente de rodados a nivel nacional".',
-              '**Exoneración nueva (art. 16):** puede ser departamental si es por el 100% del tributo, se orienta a un público cautivo del departamento y se presenta igual al SUCIVE.',
-              '**Qué cubre el SOA:** lesiones a personas en un accidente, pero no los daños materiales.',
+              '**Qué dice la norma:** "serán únicas" (art. 31 del Texto Ordenado del SUCIVE 2026).',
+              '**Quién la aprobó:** el Congreso de Intendentes, en su 6.ª Sesión Plenaria del 14 de noviembre de 2025.',
+              '**Desde cuándo:** la regla no es nueva. El propio artículo la remite a la sesión del Congreso del 30 de noviembre de 2012.',
             ],
           },
           {
-            type: 'note',
-            tone: 'warning',
-            title: 'Tené los dos al día',
-            text: 'Sin patente al día y sin SOA vigente no podés circular en regla ni transferir el vehículo.',
+            type: 'text',
+            text: 'La patente es departamental, pero desde la Ley 18.860 su monto no se decide departamento por departamento:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Mismo monto:** un mismo vehículo paga igual en cualquier departamento. La deuda te sigue aunque cambies de intendencia.',
+              '**Quién propone:** una comisión con delegados de los intendentes, la OPP y el Ministerio de Economía eleva aforos y alícuotas antes del 31 de octubre de cada año (art. 4).',
+              '**Quién resuelve:** el Congreso de Intendentes, antes del 15 de noviembre (art. 4).',
+            ],
+          },
+          { type: 'text', text: 'Cada gobierno departamental tiene límites para dar beneficios:' },
+          {
+            type: 'list',
+            items: [
+              '**Facilidades de pago y amnistías:** el contrato de fideicomiso les prohíbe darlas por su cuenta, salvo que lo acuerde el Congreso de Intendentes.',
+              '**Misma prohibición y salvedad:** cualquier cosa que atente contra "la homogeneidad del monto del tributo de patente de rodados a nivel nacional".',
+              '**Exoneración nueva:** se puede si es por el 100% del tributo, se orienta a un público cautivo del departamento y se presenta igual al SUCIVE (art. 16).',
+            ],
           },
         ],
         links: [
@@ -5035,33 +5005,28 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Los certificados que necesitás',
-        body: 'Documento de identidad de quien firma y Seguro Obligatorio de Automotores vigente es lo único que piden las nueve fuentes oficiales que comparamos. El resto cambia según la intendencia.',
+        body: 'De las nueve fuentes oficiales que comparamos, lo único que piden las nueve es documento de identidad de quien firma y Seguro Obligatorio de Automotores vigente. Según la intendencia, también piden libreta de propiedad, patente al día, inspección, certificado de libre de prenda y embargo o constancia de domicilio.',
         blocks: [
           {
             type: 'text',
-            text: 'El trámite se hace ante la intendencia donde está empadronado el auto, que lleva el registro departamental de vehículos. Comparamos las ocho fichas del catálogo nacional de trámites y el instructivo de Montevideo (noviembre de 2026).',
+            text: 'El cambio de titular se hace ante la intendencia del departamento donde está empadronado el auto, que lleva el registro departamental de vehículos. La documentación tiene que acreditar que el auto está en regla.',
           },
           {
-            type: 'table',
-            caption: 'Otros requisitos, según las nueve fuentes',
-            headers: [{ title: 'Requisito' }, { title: 'Cuántas lo piden' }],
-            rows: [
-              ['Libreta de propiedad', 'Seis'],
-              ['Patente al día', 'Seis'],
-              ['Inspección del vehículo', 'Cuatro, más dos en algún caso'],
-              [
-                'Certificado de libre de prenda y embargo',
-                'Tres. En Paysandú y Treinta y Tres, con vigencia de 24 horas',
-              ],
-              ['Constancia de domicilio', 'Dos'],
-            ],
+            type: 'text',
+            text: 'Leímos las ocho fichas del catálogo nacional de trámites y el instructivo de Montevideo (noviembre de 2026): las listas de requisitos que publican las intendencias no coinciden. De esas nueve fuentes oficiales:',
           },
           {
             type: 'list',
             items: [
-              '**Libreta nueva:** sale $ 1.779,52 en 2026 en cualquier departamento, porque el importe lo fija el Texto Ordenado del SUCIVE.',
-              '**Qué cubre ese pago:** sólo el documento del vehículo. El escribano y los certificados van aparte.',
+              'La libreta de propiedad y la patente al día figuran en seis.',
+              'Figura la inspección del vehículo en cuatro (más dos que la piden en algún caso).',
+              'Figura el certificado de libre de prenda y embargo en tres; en Paysandú y Treinta y Tres con vigencia de 24 horas.',
+              'Figura la constancia de domicilio en dos.',
             ],
+          },
+          {
+            type: 'text',
+            text: 'La libreta nueva sale $ 1.779,52 en 2026 en cualquier departamento, porque el importe lo fija el Texto Ordenado del SUCIVE. Ese pago cubre sólo el documento del vehículo: el escribano y los certificados van aparte.',
           },
         ],
         links: [
@@ -5268,8 +5233,8 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'warning',
-            title: 'Exigí estos datos',
-            text: 'La normativa del BCU obliga a informarlos antes de firmar.',
+            title: 'Exigí estos dos datos',
+            text: 'La normativa del BCU obliga a informar la tasa de interés implícita y el total a pagar en pesos antes de firmar.',
           },
         ],
       },
@@ -5702,7 +5667,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo salir del clearing',
-        body: 'La forma genuina de salir es regularizar lo que debés. No hay un truco para borrar una deuda real.',
+        body: 'La forma genuina de salir es regularizar lo que debés: no hay un truco para borrar una deuda real. Pero muchas veces ya pagaste y nadie actualizó el dato, o la deuda está prescripta o fuera de plazo. En esos casos podés reclamar formalmente la corrección.',
         blocks: [
           {
             type: 'steps',
@@ -5712,14 +5677,10 @@ export const redditGuides: readonly Guide[] = [
                 title: 'Ubicá la deuda',
                 text: 'Averiguá exactamente qué deuda te tiene registrado, con qué acreedor y por cuánto.',
               },
-              { title: 'Acordá', text: 'Arreglá el pago o un plan.' },
+              { title: 'Acordá', text: 'Si la debés, arreglá el pago o un plan.' },
               { title: 'Cumplí', text: 'Pagá según lo acordado.' },
               { title: 'Verificá', text: 'Fijate que el registro se haya actualizado.' },
             ],
-          },
-          {
-            type: 'text',
-            text: 'Muchas veces el problema es que pagaste y nadie actualizó el dato, o que la deuda ya está prescripta o fuera de plazo. En esos casos podés reclamar formalmente la corrección.',
           },
           {
             type: 'note',
@@ -5811,17 +5772,17 @@ export const redditGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Garante, fiador y codeudor: no son lo mismo',
-        body: 'El garante o fiador responde si el deudor principal no paga. El codeudor es deudor desde el primer día, en el mismo nivel que el titular. Antes de firmar por la deuda de otro, conviene saber en qué rol lo hacés.',
+        body: 'El garante o fiador responde si el deudor principal no paga; el codeudor es deudor desde el primer día, en el mismo nivel que el titular. Si firmás como fiador solidario, algo muy común en Uruguay, el acreedor puede reclamarte directamente a vos.',
         blocks: [
           {
             type: 'note',
             tone: 'warning',
             title: 'Si firmás como fiador solidario',
-            text: 'Renunciás a exigir que primero le cobren al deudor principal: el acreedor puede reclamarte directamente a vos.',
+            text: 'Renunciás a exigir que primero le cobren al deudor principal. En la práctica, quedás tan expuesto como el propio titular.',
           },
           {
             type: 'text',
-            text: 'En la práctica, en Uruguay es muy común que las garantías se firmen como solidarias. Eso te deja tan expuesto como al propio titular.',
+            text: 'Antes de firmar por la deuda de otro, conviene saber en qué rol lo hacés. Si es como codeudor, la deuda es tan tuya como del titular.',
           },
         ],
       },
@@ -5886,13 +5847,13 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo salir de una garantía',
-        body: 'No es automático ni depende solo de tu voluntad: hace falta el acuerdo del acreedor y, muchas veces, del propio deudor. Mientras la deuda esté viva, seguís obligado, aunque te arrepientas.',
+        body: 'Salís cuando la deuda se cancela por completo o, mientras siga viva, con el acuerdo del acreedor y, muchas veces, del propio deudor. No es automático ni depende solo de tu voluntad: arrepentirte no alcanza.',
         blocks: [
           { type: 'text', text: 'Las vías reales son tres:' },
           {
             type: 'list',
             items: [
-              '**Cancelación:** la deuda se paga por completo.',
+              '**Cancelación:** la deuda se cancela por completo. Mientras esté viva, seguís obligado.',
               '**Liberación:** el acreedor acepta liberarte.',
               '**Sustitución:** tu garantía se cambia por otra que el acreedor apruebe.',
             ],
@@ -5984,55 +5945,31 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Método bola de nieve',
-        body: 'Ordenás tus deudas de menor a mayor monto y las atacás en ese orden, empezando por la más chica.',
+        body: 'Pagás el mínimo en todas tus deudas para no atrasarte y volcás todo el dinero extra que puedas a la de menor monto. Cuando la liquidás, pasás a la siguiente, de menor a mayor.',
         blocks: [
           {
-            type: 'steps',
-            headings: false,
-            steps: [
-              { title: 'Cubrí los mínimos', text: 'Pagá el mínimo en todas para no atrasarte.' },
-              {
-                title: 'Liquidá la más chica',
-                text: 'Volcá en ella todo el dinero extra que puedas hasta liquidarla.',
-              },
-              {
-                title: 'Pasá a la siguiente',
-                text: 'Sumá lo que pagabas en la deuda eliminada al pago de la siguiente. Así el pago se va agrandando.',
-              },
-            ],
+            type: 'text',
+            text: 'Al pasar de deuda, sumás lo que pagabas en la eliminada al pago de la siguiente. Así el pago se va agrandando como una bola de nieve.',
           },
           {
             type: 'list',
             items: [
               '**Ventaja psicológica:** liquidar deudas enteras rápido te motiva y te muestra que avanzás.',
               '**Contra:** no es el método matemáticamente más barato.',
-              '**Constancia:** para mucha gente es el que mejor se sostiene en el tiempo, y sostenerlo es lo que hace la diferencia.',
+              '**Constancia:** para mucha gente es el que mejor se sostiene en el tiempo, y sostenerlo es justamente lo que hace la diferencia.',
             ],
           },
         ],
       },
       {
         heading: 'Método avalancha',
-        body: 'Ordenás las deudas por tasa de interés y atacás primero la más cara. Es el método que menos intereses te hace pagar en total.',
+        body: 'Pagás el mínimo en todas las deudas y volcás el dinero extra a la que tiene la tasa de interés (TEA) más alta. Es el método que menos intereses te hace pagar en total, porque ataca primero lo que más te cuesta.',
         blocks: [
-          {
-            type: 'steps',
-            headings: false,
-            steps: [
-              { title: 'Cubrí los mínimos', text: 'Pagá el mínimo en todas las deudas.' },
-              {
-                title: 'Atacá la TEA más alta',
-                text: 'Volcá el dinero extra a esa deuda, que suele ser el rotativo de la tarjeta.',
-              },
-              {
-                title: 'Seguí con la próxima',
-                text: 'Cuando la terminás, pasá a la siguiente más cara, hasta llegar a la más barata.',
-              },
-            ],
-          },
           {
             type: 'list',
             items: [
+              '**Por cuál empezar:** la deuda con la TEA más alta suele ser el rotativo de la tarjeta.',
+              '**Cómo seguir:** cuando la terminás, pasás a la siguiente más cara, y así hasta la más barata.',
               '**La contra:** la deuda más cara no siempre es la más chica, así que podés tardar más en ver la primera victoria.',
               '**Para quién conviene:** si te motiva el ahorro y podés sostener el plan sin desanimarte, es la opción más eficiente en plata.',
             ],
@@ -6139,12 +6076,12 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Los aportes personales (y por qué el jubilatorio no queda todo en el BPS)',
-        body: 'Te descuentan tres aportes sobre el nominal, no sobre el líquido: jubilatorio, FONASA y FRL. Lo que ningún recibo te explica es que el sistema es mixto: la tasa jubilatoria es una sola, pero se parte por tramos de sueldo entre el régimen de reparto y tu cuenta en una AFAP.',
+        body: 'Te descuentan jubilatorio, FONASA y FRL. Si empezaste a trabajar antes del 1.º de diciembre de 2023, seguís en el BPS, ganás por debajo del tope A y no hiciste la opción del artículo 8, no está entrando nada a tu cuenta AFAP por el aporte obligatorio.',
         blocks: [
           {
             type: 'table',
             caption:
-              'Los tres aportes que el empleador retiene y vuelca al BPS, desglosados en tu recibo',
+              'Los tres aportes que el empleador retiene y vuelca al BPS. Se calculan sobre el nominal, no sobre el líquido, y aparecen desglosados en tu recibo',
             headers: [{ title: 'Aporte' }, { title: 'Tasa' }, { title: 'Qué financia' }],
             rows: [
               [
@@ -6166,7 +6103,7 @@ export const redditGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'Antes de mirar los tramos, fijate cuál de los dos regímenes te toca: casi todas las explicaciones que circulan mezclan uno con otro. El corte es la vigencia que el propio BPS ubica el 1.º de diciembre de 2023.',
+            text: 'Ningún recibo te explica que el sistema es mixto: la tasa jubilatoria es una sola, pero se parte por tramos de sueldo entre reparto y AFAP. Casi todas las explicaciones que circulan mezclan los dos regímenes. El corte, según el propio BPS, es el 1.º de diciembre de 2023.',
           },
           {
             type: 'list',
@@ -6186,7 +6123,7 @@ export const redditGuides: readonly Guide[] = [
               [
                 'Ley 16.713, sin opción del artículo 8',
                 'Hasta el tope A',
-                'Todo al BPS: por el aporte obligatorio no entra nada a tu AFAP',
+                'Todo al BPS. Si tu sueldo no pasa del tope A, no entra nada a tu AFAP por el aporte obligatorio',
               ],
               ['Ley 16.713, sin opción del artículo 8', 'Lo que pase del tope A', 'Todo a la AFAP'],
               ['Ley 16.713, con opción del artículo 8', 'Hasta el tope A', 'Mitad y mitad'],
@@ -6398,7 +6335,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuándo se cobra: los dos medios aguinaldos',
-        body: 'Se cobra en dos cuotas: la primera en junio, con tope el 30, y la segunda antes del 24 de diciembre. Las fechas las fija la norma, no la empresa.',
+        body: 'Se cobra en dos cuotas: la primera en junio, con tope el 30, y la segunda antes del 24 de diciembre, o en la fecha anterior que fije el decreto de ese año. Las fechas las fija la norma, no la empresa.',
         blocks: [
           {
             type: 'table',
@@ -6414,7 +6351,7 @@ export const redditGuides: readonly Guide[] = [
             items: [
               '**Ley 12.840, artículo 1:** obliga a todo patrono a pagarlo «dentro de los diez días anteriores al 24 de diciembre de cada año».',
               '**Decreto-Ley 14.525:** faculta al Poder Ejecutivo a que se abone «en dos etapas: lo generado hasta el 31 de mayo dentro del mes de junio y el complemento antes del 24 de diciembre de cada año».',
-              '**Decreto de cada año:** ejerce esa facultad y puede acortar el tope de la segunda cuota, que es el de la ley.',
+              '**Decreto de cada año:** ejerce esa facultad. Si no acorta el tope de la segunda cuota, rige el de la ley.',
               '**Si empezaste en agosto:** tu primer aguinaldo llega en diciembre y es proporcional a los meses trabajados desde tu ingreso.',
             ],
           },
@@ -6515,7 +6452,7 @@ export const redditGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Cuántos días de licencia te corresponden (la escala completa)',
-        body: 'Como mínimo, veinte días pagos por año si trabajás en la actividad privada (Ley 12.590 art. 1). Con más de cinco años en la misma empresa sumás días por antigüedad, sin tope.',
+        body: 'En la actividad privada te corresponden veinte días como mínimo de licencia paga por año, si computaste doce meses, veinticuatro quincenas o cincuenta y dos semanas de trabajo (Ley 12.590 arts. 1 y 4). Con más de cinco años en la misma empresa sumás días, sin tope.',
         blocks: [
           {
             type: 'table',
@@ -6530,10 +6467,9 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Para tener los veinte días:** hay que haber computado doce meses, veinticuatro quincenas o cincuenta y dos semanas de trabajo (art. 4).',
-              '**Antigüedad:** la ley da "un día complementario de licencia por cada cuatro años de antigüedad", aunque la empresa haya cambiado de dueño (art. 2).',
+              '**Antigüedad:** con más de cinco años de servicios en la misma empresa, aunque haya cambiado de dueño, la ley da "un día complementario de licencia por cada cuatro años de antigüedad" (art. 2).',
               '**Cuándo se goza:** el día que generás un año se goza al siguiente.',
-              '**Feriados:** no se computan dentro de la licencia (art. 1), salvo que un convenio colectivo aprobado habilite computarlos.',
+              '**Feriados:** dentro de la licencia no se computan los feriados (art. 1), salvo que un convenio colectivo aprobado habilite computarlos.',
               '**Sábados:** se cuentan, porque no son feriados. Lo aclara el MTSS, citando el Decreto 497/978.',
               '**Domingos:** el régimen general no dice nada. El MTSS los excluye expresamente sólo para el trabajador rural: no des por hecho que se descuentan.',
               '**Día de inicio:** la licencia no puede empezar en tu día de descanso semanal.',
@@ -6592,7 +6528,7 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**También deben notificarte a vos:** la ley no escribe cómo, lo delega en el decreto reglamentario.',
+              '**También deben notificarte a vos:** la ley no escribe cómo, lo deja a la reglamentación, es decir, al decreto reglamentario.',
               '**Qué delega el artículo 5:** "todo lo relativo a la notificación a los trabajadores y la documentación que acredite el cumplimiento de la ley".',
               '**Decreto 648/990:** según el MTSS, la licencia anual ya no se comunica a la Inspección General del Trabajo y de la Seguridad Social.',
               '**Decreto 658/991:** según el MTSS, los listados anuales, con inicio y fin de cada trabajador y firmados por ellos, se incorporan al Libro Único de Trabajo.',
@@ -6728,7 +6664,7 @@ export const redditGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Fracción de año:** por chica que sea, suele generar derecho a una mensualidad completa, aunque no llegues a completar otro año entero.',
-              '**Si sos jornalero:** no rige ese tope. Se calcula en jornales, según los días trabajados, con un máximo propio. Los números están en la sección siguiente y no son los del mensual.',
+              '**Si sos jornalero:** no rige ese tope: va el régimen en jornales, según los días trabajados, con un máximo propio. Los números están en la sección siguiente y no son los del mensual.',
               '**Mínimo del jornalero:** hay una cantidad de jornadas por debajo de la cual no nace el derecho.',
               '**Qué compensa:** la pérdida del empleo. Las partidas que se te adeudan por el trabajo ya realizado son aparte y se pagan igual.',
             ],
@@ -6866,12 +6802,13 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Despido indirecto: te vas vos y la empresa paga igual',
-        body: 'En el despido indirecto la empresa no te echa, pero te hace insoportable quedarte. El vínculo lo cortás vos, la ruptura se le imputa al empleador y cobrás lo mismo que si te hubiera echado sin causa.',
+        body: 'Te vas vos porque la empresa te hace insoportable quedarte. Si lográs probar el incumplimiento grave del empleador, cobrás lo mismo que si te hubiera echado sin causa. Pero no está garantizado: no hay una ley general que lo regule y se decide sentencia a sentencia.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**No hay ley general que lo regule:** es construcción de doctrina y jurisprudencia, igual que el ius variandi. Se decide sentencia a sentencia.',
+              '**Quién corta:** el vínculo lo cortás vos, pero la ruptura se le imputa al empleador.',
+              '**De dónde sale:** es construcción de doctrina y jurisprudencia, igual que el ius variandi.',
               '**Qué publica el MTSS:** no lo lista entre los temas de su Derecho Laboral Uruguayo.',
               '**Su ficha de despido de régimen común** tampoco lo menciona, aunque sí trae la indemnización, el tope y la notoria mala conducta.',
               '**«¿me corresponde?»** La respuesta honesta empieza por «depende de lo que puedas probar».',
@@ -6895,7 +6832,7 @@ export const redditGuides: readonly Guide[] = [
             type: 'note',
             tone: 'info',
             title: 'Por qué no damos número',
-            text: 'La BJN no da un enlace permanente por sentencia: su dirección es la del buscador y hay que ingresar el término. Preferimos que llegues al texto por ahí antes que darte un número que no podrías verificar acá.',
+            text: 'La BJN no da un enlace permanente por sentencia: su dirección es la del buscador y hay que ingresar el término. Por eso no publicamos número de sentencia: preferimos que llegues al texto por ahí antes que darte uno que no podrías verificar acá.',
           },
         ],
       },
@@ -6944,7 +6881,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: '¿Hay que intimar antes? Y quién tiene que probar',
-        body: 'Ninguna norma te exige mandar un telegrama antes de considerarte despedido, pero si el incumplimiento no es grave tenés que haber intentado resolverlo antes. Y en el despido indirecto quien tiene que probar sos vos.',
+        body: 'Ninguna norma te exige mandar un telegrama antes de considerarte despedido, pero los tribunales piden que hayas intentado resolverlo antes si el incumplimiento no es grave y la situación no es insostenible. En el despido indirecto, quien tiene que probar sos vos.',
         blocks: [
           {
             type: 'text',
@@ -7113,7 +7050,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Despido, registro y aportes de la trabajadora doméstica',
-        body: 'La trabajadora doméstica tiene derecho a indemnización por despido desde los noventa días corridos de empezar, no antes. Además hay que registrarla en el BPS a tiempo, aportar por lo que cobra de verdad y darle recibo.',
+        body: 'La trabajadora doméstica tiene derecho a indemnización por despido recién desde los noventa días corridos de empezar. Si cobra por jornal, además tiene que haber llegado a trabajar 100 jornales, según el MTSS. Hay que registrarla a tiempo en el BPS, aportar y darle recibo.',
         blocks: [
           {
             type: 'text',
@@ -7141,7 +7078,7 @@ export const redditGuides: readonly Guide[] = [
               [
                 'Piso',
                 'Sólo los noventa días corridos',
-                '«si no ha llegado a trabajar 100 jornales, no nace el derecho a la indemnización»',
+                'Los noventa días corridos y, además, según el MTSS: «si no ha llegado a trabajar 100 jornales, no nace el derecho a la indemnización»',
               ],
             ],
           },
@@ -7152,22 +7089,25 @@ export const redditGuides: readonly Guide[] = [
             text: 'En casa de familia es de lo más común trabajar dos o tres días por semana por jornal. Aplicarle a una jornalera el tope del mensual es liquidar mal, y el error puede caer para cualquiera de los dos lados.',
           },
           {
-            type: 'list',
-            items: [
-              '**Embarazo:** si la despiden en estado de gravidez, tiene derecho a la indemnización especial del art. 17 de la Ley 11.577 (Ley 18.065, art. 8).',
-              '**Hasta cuándo rige:** hasta que hayan transcurrido por lo menos ciento ochenta días desde su reintegro efectivo de la licencia.',
-            ],
+            type: 'text',
+            text: 'Embarazo y reintegro: si la despiden en estado de gravidez, o después y hasta que hayan transcurrido por lo menos ciento ochenta días desde su reintegro efectivo de la licencia, tiene derecho a la indemnización especial del art. 17 de la Ley 11.577 (Ley 18.065, art. 8).',
           },
-          { type: 'text', text: 'Registro, aportes y recibo:' },
+          { type: 'text', text: 'Registro en el BPS, en fecha para evitar multas:' },
           {
             type: 'list',
             items: [
-              '**Tu inscripción:** el empleador «debe tener un registro en BPS como titular de Servicio Doméstico». Si no lo tiene, «ambas inscripciones se realizan en forma simultánea».',
+              '**Inscripción del empleador:** «debe tener un registro en BPS como titular de Servicio Doméstico». Si no lo tiene, «ambas inscripciones se realizan en forma simultánea».',
               '**Plazo:** «desde 10 días antes y hasta la fecha de ingreso del trabajador». El MTSS lo resume como «antes de su ingreso o el mismo día».',
               '**Multas:** el BPS avisa que «por la realización fuera de plazo de cada uno de los trámites, se generan multas de 1 UR».',
               '**Qué trámites multa:** la inscripción tardía del empleador y el alta tardía del trabajador.',
               '**Seguro:** desde el alta corre la cobertura de Accidentes del Trabajo y Enfermedades Profesionales del Banco de Seguros del Estado.',
-              '**Aportes:** «sobre la remuneración nominal real del trabajador, no pudiendo ser inferior a los mínimos establecidos por el laudo del grupo 21 Trabajo Doméstico».',
+            ],
+          },
+          { type: 'text', text: 'Aportes y recibo de sueldo:' },
+          {
+            type: 'list',
+            items: [
+              '**Aportes:** se calculan «sobre la remuneración nominal real del trabajador, no pudiendo ser inferior a los mínimos establecidos por el laudo del grupo 21 Trabajo Doméstico».',
               '**Qué incluye esa remuneración:** «el sueldo, jornal, horas extras, antigüedad, presentismo, nocturnidad, etc.».',
               '**Recibo de sueldo:** es obligatorio (ley, art. 12). El Decreto 224/007 lo remite a los artículos 38 y siguientes del Decreto 108/007.',
             ],
@@ -7499,14 +7439,18 @@ export const redditGuides: readonly Guide[] = [
         heading: 'Las deducciones',
         body: 'Las deducciones bajan el IRPF, pero no se restan peso a peso: se suman ciertos conceptos, a ese total se le aplica una escala propia y el resultado se descuenta del impuesto calculado sobre tus ingresos.',
         blocks: [
+          { type: 'text', text: 'Entre los conceptos deducibles están:' },
           {
             type: 'list',
             items: [
               '**Aportes personales:** al BPS y al FONASA.',
               '**Hijos o menores a cargo:** un monto fijo por cada uno, mayor en caso de discapacidad.',
-              '**AFAP y cajas profesionales:** pueden computar ciertos aportes.',
-              '**Alquiler:** aparte de las deducciones, si sos inquilino podés computar un crédito por parte del alquiler de tu vivienda permanente, siempre que identifiques al arrendador ante la DGI.',
+              '**AFAP y cajas profesionales:** también pueden computar ciertos aportes.',
             ],
+          },
+          {
+            type: 'text',
+            text: 'Aparte de eso, si sos inquilino podés computar un crédito por parte del alquiler de tu vivienda permanente, siempre que identifiques al arrendador ante la DGI.',
           },
           {
             type: 'text',
@@ -7535,13 +7479,14 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'La declaración jurada y la devolución',
-        body: 'La liquidación anual del IRPF se hace cada año, en las fechas que fija la DGI. Presentar la declaración jurada suele convenir para recuperar plata por deducciones que no se cargaron mes a mes, como hijos o alquiler.',
+        body: 'Con un solo empleo, presentar la declaración jurada suele convenir para recuperar plata por deducciones sin cargar. Con dos trabajos, o trabajo dependiente más honorarios, deja de ser opcional en la práctica.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Con un solo empleo:** muchos trabajadores quedan bien liquidados por el sistema.',
-              '**Con dos trabajos, o dependiente más honorarios:** la declaración deja de ser opcional en la práctica, porque cada empleador retuvo sin ver el ingreso total.',
+              '**Cuándo:** la liquidación anual del IRPF se hace cada año, en las fechas que fija la DGI.',
+              '**Con un solo empleo:** muchos quedan bien liquidados por el sistema, pero aun así suele convenir presentarla si hay deducciones que no se cargaron mes a mes, como hijos o alquiler.',
+              '**Con más de un ingreso de esos:** cada empleador retuvo sin ver el ingreso total.',
               '**Devolución:** cuando corresponde, la deposita la DGI.',
             ],
           },
@@ -7670,7 +7615,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'El IVA: "no gravado" no es lo mismo que "tasa cero"',
-        body: 'Facturar al exterior puede salir sin IVA, pero sólo si tu servicio está en la lista cerrada del Decreto 220/998 art. 34. No es "tasa cero": la operación no está gravada, por territorialidad.',
+        body: 'Facturar al exterior puede salir sin IVA, pero sólo si tu servicio está en la lista cerrada del Decreto 220/998 art. 34. No es una "tasa cero": la operación no está gravada, por territorialidad.',
         blocks: [
           {
             type: 'note',
@@ -7681,7 +7626,7 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Alícuotas que existen:** el Título 10 publica dos, la básica de 22% y la mínima de 10%. La "tasa cero" no existe en Uruguay.',
+              '**Alícuotas que existen:** el Título 10 publica dos, la básica de 22% y la mínima de 10%. No hay ninguna otra.',
               '**Quién define la lista:** el Título 10 art. 5 delega: "Tampoco estarán gravadas aquellas exportaciones de servicios que determine el Poder Ejecutivo".',
               '**Cómo abre el art. 34:** "Las operaciones comprendidas en el concepto de exportación de servicios son:", y sigue numeral por numeral.',
               '**Impuesto a la renta:** que el IVA quede en cero no lo mueve, porque el trabajo lo hacés desde acá.',
@@ -7702,14 +7647,13 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'El impuesto a la renta: IRAE',
-        body: 'Como empresa, tu actividad paga IRAE, el impuesto a la renta empresarial, y no IRPF de trabajo dependiente. Grava la ganancia neta: ingresos menos gastos admitidos.',
+        body: 'Como empresa, pagás IRAE, el impuesto a la renta empresarial, y no IRPF de trabajo dependiente. Grava la ganancia neta: ingresos menos gastos admitidos. Si sos pequeña empresa comprendida como Literal E, estás exonerado de IRAE y pagás solo el IVA mínimo.',
         blocks: [
           {
             type: 'list',
             items: [
               '**Régimen real:** se calcula con contabilidad completa. A veces conviene si tenés muchos gastos deducibles.',
               '**Régimen ficto:** posible para empresas chicas. Estima la renta como un porcentaje de la facturación y simplifica las cuentas. A veces conviene con pocos gastos deducibles.',
-              '**Literal E:** las pequeñas empresas comprendidas están directamente exoneradas de IRAE y pagan solo el IVA mínimo.',
             ],
           },
           {
@@ -7794,15 +7738,17 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Del lado de la DGI: documentar con CFE no es opcional',
-        body: 'Si te toca facturar, tenés que documentar en forma electrónica desde el primer cobro. Si abrís hoy, no tenés plazo de adaptación. Para el exterior corresponde la e-factura de exportación, que está en los pasos de más abajo.',
+        body: 'Si sos contribuyente de IVA (incluso de IVA Mínimo), tenés que documentar en forma electrónica y ser emisor electrónico desde que te inscribís, reiniciás actividades o te constituís. Si abrís hoy, no tenés plazo de adaptación. Hay siete excepciones, entre ellas el Monotributo.',
         blocks: [
           {
             type: 'list',
             items: [
+              '**Si te toca facturar:** conviene tener clara esta obligación desde el primer cobro, no cuando llega la consulta.',
               '**Regla general de la DGI:** «todas las operaciones vinculadas con los impuestos administrados por la DGI deberán estar debidamente documentadas».',
               '**Dos formas:** la electrónica (Decreto 36/012 y Resolución DGI 798/2012) y la tradicional en papel, que se está cerrando.',
               '**Quiénes:** «a partir del 1/1/2025 todos los contribuyentes de IVA (incluso los de IVA Mínimo) deberán documentar en forma electrónica».',
               '**Los que faltaban:** la Resolución 2548/2023 les fijó como límite el 31 de diciembre de 2024.',
+              '**Para el exterior:** corresponde la e-factura de exportación, que está en los pasos de más abajo.',
             ],
           },
           {
@@ -7811,18 +7757,24 @@ export const redditGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'La DGI publica siete excepciones. Si tu caso es alguno de estos, chequealo en su página antes de contratar un proveedor de facturación electrónica:',
+            text: 'La DGI publica las excepciones. Si tu caso es alguno, chequealo en su página antes de contratar un proveedor de facturación electrónica. Cuatro dependen del régimen o impuesto. Son los contribuyentes de:',
           },
           {
             type: 'list',
             items: [
-              'Contribuyentes de Monotributo.',
-              'Contribuyentes de Monotributo Social Mides.',
-              'Contribuyentes del Aporte Social Único.',
-              'Contribuyentes del Impuesto a las Rentas de los No Residentes.',
-              'Quienes desarrollan exclusivamente actividades agropecuarias, con ingresos inferiores a 4 millones de UI en el ejercicio.',
-              'Quienes realizan exclusivamente actos de agregación de valor en la construcción sobre inmuebles.',
-              'Exonerados de los impuestos administrados por la DGI por todas sus operaciones, salvo los usuarios de zona franca, que no entran en esta excepción.',
+              'Monotributo.',
+              'Monotributo Social Mides.',
+              'Aporte Social Único.',
+              'Impuesto a las Rentas de los No Residentes.',
+            ],
+          },
+          { type: 'text', text: 'Las otras tres dependen de la actividad o de una exoneración:' },
+          {
+            type: 'list',
+            items: [
+              '**Agropecuarias:** quienes desarrollan exclusivamente esas actividades, con ingresos inferiores a 4 millones de UI en el ejercicio.',
+              '**Construcción:** quienes realizan exclusivamente actos de agregación de valor en la construcción sobre inmuebles.',
+              '**Exonerados:** los que lo están de los impuestos administrados por la DGI por todas sus operaciones, salvo los usuarios de zona franca, que no entran en esta excepción.',
             ],
           },
         ],
@@ -8365,7 +8317,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'La garantía de COPAB',
-        body: 'Los depósitos en bancos uruguayos tienen el respaldo del Fondo de Garantía de Depósitos, que administra COPAB. Cubre por persona y por institución, con topes.',
+        body: 'Los depósitos en bancos uruguayos cuentan con el respaldo del Fondo de Garantía de Depósitos que administra COPAB. Cubre por persona y por institución, con topes.',
         blocks: [
           {
             type: 'stats',
@@ -8697,23 +8649,23 @@ export const redditGuides: readonly Guide[] = [
             headers: [
               { title: 'Riesgo' },
               { title: 'Qué puede pasar' },
-              { title: 'Cuándo te afecta' },
+              { title: 'Cuándo pesa más o qué tan probable es' },
             ],
             rows: [
               [
                 'Crédito',
                 'El emisor no paga',
-                'Bajísimo en un soberano con grado inversor, mayor en bonos de empresas',
+                'Probabilidad bajísima en un soberano con grado inversor, mayor en bonos de empresas',
               ],
               [
                 'Tasa',
                 'Suben las tasas de mercado y baja el precio de tu bono',
-                'Si vendés antes del vencimiento',
+                'Te afecta si vendés antes del vencimiento',
               ],
               [
                 'Moneda',
                 'Un bono en dólares te expone al tipo de cambio',
-                'Si tus gastos son en pesos',
+                'Te afecta si tus gastos son en pesos',
               ],
             ],
           },
@@ -8727,7 +8679,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'En qué se diferencia del plazo fijo',
-        body: 'Ambos son conservadores, pero en el plazo fijo cobrás lo pactado si esperás al vencimiento. El bono cotiza en el mercado: podés venderlo antes, a un precio que fluctúa.',
+        body: 'Ambos son conservadores, pero no iguales. Con el plazo fijo, si esperás al vencimiento, cobrás lo pactado sin sorpresas. El bono puede rendir más, pero su precio varía y no tiene la garantía de depósitos.',
         blocks: [
           {
             type: 'table',
@@ -8739,16 +8691,19 @@ export const redditGuides: readonly Guide[] = [
                 'Contrato con tu banco o cooperativa de intermediación financiera',
                 'Título que cotiza en el mercado',
               ],
-              ['Garantía', 'COPAB, dentro de límites', 'Sin garantía de depósitos'],
-              ['Salir antes', 'Baja liquidez; romperlo cuesta', 'Lo vendés a precio de mercado'],
+              ['Garantía', 'COPAB, dentro de límites', 'No tiene la garantía de depósitos'],
               [
-                'A favor',
-                'Sin sorpresas al vencimiento',
-                'Más variedad de plazos, monedas y emisores; potencialmente más rendimiento',
+                'Salir antes',
+                'Baja liquidez; romperlo cuesta',
+                'Podés venderlo antes del vencimiento, pero a precio de mercado, que fluctúa',
               ],
+              ['Variedad', 'Menos que en los bonos', 'Más plazos, monedas y emisores'],
             ],
           },
-          { type: 'text', text: 'Se complementan bien dentro de una cartera.' },
+          {
+            type: 'text',
+            text: 'La mayor variedad y el rendimiento potencialmente mayor del bono son a cambio de esa variación de precio y de no tener esa garantía. Se complementan bien dentro de una cartera.',
+          },
         ],
       },
       {
@@ -9756,12 +9711,19 @@ export const redditGuides: readonly Guide[] = [
             ],
           },
           {
+            type: 'text',
+            text: 'El ahorro voluntario para el retiro se puede sumar por varios caminos:',
+          },
+          {
             type: 'list',
             items: [
               '**Dentro del régimen previsional:** aportes adicionales, cuando corresponda.',
               '**Por fuera, sobre todo:** tu propio ahorro e inversión en renta fija, fondos o inversiones acordes a tu tolerancia al riesgo.',
-              '**Plata separada:** destinala sólo al largo plazo, aparte del ahorro de emergencia y de los gastos corrientes, para no tentarte a usarla antes.',
             ],
+          },
+          {
+            type: 'text',
+            text: 'Destiná esa plata sólo al largo plazo, separada del ahorro de emergencia y de los gastos corrientes, para no tentarte a usarla antes.',
           },
         ],
       },
@@ -9914,7 +9876,10 @@ export const redditGuides: readonly Guide[] = [
         heading: 'La cuenta gratuita de la ley de inclusión financiera',
         body: 'La Ley 19.210, de inclusión financiera, impulsó una cuenta básica gratuita y, para quienes cobran sueldo o jubilación por esa vía, una cuenta con prestaciones sin costo.',
         blocks: [
-          { type: 'text', text: 'La cuenta para cobrar sueldo o jubilación viene con:' },
+          {
+            type: 'text',
+            text: 'La cuenta sin costo que impulsó la ley para quienes cobran sueldo o jubilación por esa vía incluye:',
+          },
           {
             type: 'list',
             items: [
@@ -9928,7 +9893,7 @@ export const redditGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Si te quieren cobrar por mes',
-            text: 'Si te dicen que la cuenta para cobrar el sueldo tiene costo mensual, preguntá por la cuenta gratuita a la que tenés derecho. No todas son gratis, pero esta existe por ley y muchos pagan comisiones que podrían evitar.',
+            text: 'Si te dicen que abrir una cuenta para cobrar el sueldo tiene costo mensual, preguntá específicamente por la cuenta gratuita a la que tenés derecho. No todas las cuentas son gratis, pero esta modalidad existe por ley y muchos usuarios pagan comisiones que podrían evitar.',
           },
         ],
       },
@@ -10048,6 +10013,7 @@ export const redditGuides: readonly Guide[] = [
         heading: 'Recargas, giros y tarjetas prepagas',
         body: 'Cargás saldo y pagás con la app o con la tarjeta prepaga, física o virtual. Los giros entre usuarios suelen ser inmediatos y baratos o gratuitos.',
         blocks: [
+          { type: 'text', text: 'Podés cargar saldo de estas formas:' },
           {
             type: 'list',
             items: [
@@ -10617,7 +10583,8 @@ export const redditGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Declarando antes de que llegara:** habrían sido USD 22,50.',
-              '**Con franquicia:** IVA de 22% sobre 19,15, unos USD 4,21, más USD 1,50 de gestión. A cambio, gastás uno de los tres envíos del año en un paquete de USD 19.',
+              '**Con franquicia, también declarando antes:** IVA de 22% sobre 19,15, unos USD 4,21, más USD 1,50 de gestión. Con el paquete ya retenido, la gestión es de USD 5.',
+              '**El costo de usar la franquicia:** gastás uno de los tres envíos del año en un paquete de USD 19.',
             ],
           },
           {
@@ -10876,31 +10843,17 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'La franquicia anual y cuándo te conviene',
-        body: 'Además de la exoneración de EE.UU., tenés una franquicia anual de USD 800, exenta de aranceles. Rinde más en compras de EE.UU. de hasta USD 200: combinadas, el impuesto es mínimo o nulo.',
+        body: 'Con la franquicia anual de USD 800, en hasta 3 envíos por año calendario y de hasta 20 kg cada uno, no pagás aranceles. En compras de EE.UU. de hasta USD 200, sumada a la exoneración de IVA, el impuesto es mínimo o nulo; de ahí a USD 800, pagás sólo IVA sobre el total; por encima de USD 800, régimen general.',
         blocks: [
           {
-            type: 'stats',
-            stats: [
-              { label: 'Envíos con franquicia', value: 'hasta 3', note: 'por año calendario' },
-              { label: 'Tope de peso', value: '20 kg', note: 'por envío' },
+            type: 'list',
+            items: [
+              '**Compra de EE.UU. de hasta USD 200:** te queda el costo del courier.',
+              '**Más de USD 200, sin pasar los USD 800:** podés usar la franquicia igual.',
+              '**Más de USD 800:** el envío pasa al régimen general, que es una importación formal.',
             ],
           },
-          {
-            type: 'table',
-            caption: 'Qué pagás en una compra de EE.UU.',
-            headers: [{ title: 'Valor de la compra' }, { title: 'Qué pasa' }],
-            rows: [
-              [
-                'Hasta USD 200',
-                'Con franquicia y exoneración de IVA, te queda el costo del courier',
-              ],
-              [
-                'Más de USD 200 y hasta USD 800',
-                'Podés usar la franquicia: ahorrás aranceles, pero pagás IVA sobre el total',
-              ],
-              ['Más de USD 800', 'Régimen general: es una importación formal'],
-            ],
-          },
+          { type: 'text', text: 'La franquicia es además de la exoneración de EE.UU.' },
         ],
       },
       {
@@ -11214,24 +11167,15 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'A quién le conviene cada uno',
-        body: 'Depende de tu patrón real de gasto, no del marketing: las millas suelen rendir más si viajás, los puntos pueden convenir si gastás mucho y el cashback sirve si querés simplicidad.',
+        body: 'Las millas suelen rendir más si viajás con cierta frecuencia y sabés canjear en pasajes; un buen programa de puntos puede convenir si gastás mucho y sos ordenado para canjear bien. El cashback conviene si querés simplicidad o no viajás tanto.',
         blocks: [
           {
-            type: 'table',
-            caption: 'Qué conviene según tu caso',
-            headers: [{ title: 'Tu caso' }, { title: 'Opción' }],
-            rows: [
-              ['Viajás con cierta frecuencia y sabés canjear en pasajes', 'Millas'],
-              ['Gastás mucho y sos ordenado para canjear bien', 'Un buen programa de puntos'],
-              [
-                'Querés simplicidad, no viajás tanto o preferís no depender de catálogos y vencimientos',
-                'Cashback: lo más eficiente por esfuerzo',
-              ],
+            type: 'list',
+            items: [
+              '**Cashback:** en esos casos, o si preferís no depender de catálogos y vencimientos, es lo más eficiente por esfuerzo.',
+              '**Dos tarjetas:** muchos terminan con una de cashback para el gasto diario y otra de millas para grandes compras o viajes.',
+              '**Cómo elegir:** lo anterior es una regla práctica. Guiate por tu patrón real de gasto, no por el marketing.',
             ],
-          },
-          {
-            type: 'text',
-            text: 'Muchos terminan con dos tarjetas: una de cashback para el gasto diario y otra de millas para grandes compras o viajes.',
           },
         ],
       },
@@ -11432,7 +11376,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'La edad de retiro sube, pero por generación',
-        body: 'La edad mínima para jubilarse sube hacia los 65 años, según cuándo naciste. Si naciste antes de 1973, mantenés el régimen anterior; si naciste en 1977 o después, son 65.',
+        body: 'La edad mínima para jubilarse sube hacia los 65 años, según cuándo naciste: antes de 1973 mantenés el régimen anterior, entre 1973 y 1976 va de 61 a 64, y desde 1977 son 65. Hay excepciones que pueden permitir retirarse antes.',
         blocks: [
           {
             type: 'table',
@@ -11449,7 +11393,7 @@ export const redditGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'Hay excepciones que pueden permitir retirarse antes: carreras largas y tareas de alto desgaste físico.',
+            text: 'Las excepciones son para carreras largas y para tareas de alto desgaste físico.',
           },
         ],
       },
@@ -11475,14 +11419,14 @@ export const redditGuides: readonly Guide[] = [
             ],
             rows: [
               [
-                'Alcanzado por el régimen obligatorio',
+                'Tu primer trabajo fue a partir del 1.º de diciembre de 2023',
                 '10 puntos, ganes lo que ganes',
                 '5 puntos, ganes lo que ganes',
               ],
               [
-                'Ya afiliado al BPS, sin la opción del artículo 8',
+                'Ya comprendido en el régimen del BPS antes del 1.º de diciembre de 2023, sin la opción del artículo 8',
                 'Todo hasta el tope A ($ 96.279 según el BPS al 10 de agosto de 2026)',
-                'Sólo lo que supere el tope A; si ganás menos, nada',
+                'Sólo lo que supere el tope A; si ganás menos, no le entra nada a una AFAP',
               ],
             ],
           },
@@ -11498,24 +11442,17 @@ export const redditGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Si entrás a otra caja',
-            text: 'Aunque ya estuvieras afiliado, en esa nueva actividad te rige el artículo 22.',
+            text: 'Si después del 1.º de diciembre de 2023 ingresás por primera vez a una actividad amparada por otra caja, en esa nueva actividad te rige el artículo 22, aunque ya estuvieras afiliado.',
           },
         ],
       },
       {
         heading: 'Cómo se calcula la jubilación ahora',
-        body: 'Se promedian tus 20 años de mejores ingresos actualizados y se aplica una tasa de reemplazo, que suma alrededor de 1,5% por cada año de trabajo aportado.',
+        body: 'Con la reforma, el sueldo básico jubilatorio pasa a ser el promedio de tus 20 años de mejores ingresos actualizados y la tasa de reemplazo suma alrededor de 1,5% por año aportado. El pasaje del régimen anterior al nuevo es gradual, con un período de transición.',
         blocks: [
           {
             type: 'text',
-            text: 'Ese promedio es el sueldo básico jubilatorio. El pasaje del régimen anterior al nuevo es gradual.',
-          },
-          {
-            type: 'list',
-            items: [
-              '**Período de transición:** en términos generales, alcanza a quienes configuren la causal jubilatoria entre 2033 y 2043.',
-              '**Cómo se calcula ahí:** con una regla de proporcionalidad que combina las reglas anteriores con las nuevas.',
-            ],
+            text: 'En términos generales, quedás en la transición si configurás la causal jubilatoria entre 2033 y 2043. En ese caso, tu jubilación se calcula con una regla de proporcionalidad que combina las reglas anteriores con las nuevas.',
           },
           {
             type: 'text',
@@ -11604,7 +11541,7 @@ export const redditGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Primero: fijate si te está entrando plata a una AFAP',
-        body: 'Aportar a una AFAP no es obligatorio para todos. Si ganás por debajo del tope A, empezaste antes de diciembre de 2023 y nunca hiciste la opción del artículo 8, no te entra nada a una AFAP y esta comparación todavía no te cambia nada.',
+        body: 'Aportar a una AFAP no es obligatorio para todos. Si ganás por debajo del tope A, empezaste antes de diciembre de 2023 y nunca hiciste la opción del artículo 8 de la Ley 16.713, todo tu aporte va al BPS y comparar AFAP todavía no te cambia nada.',
         blocks: [
           {
             type: 'table',
@@ -11617,12 +11554,12 @@ export const redditGuides: readonly Guide[] = [
                 'Ley 20.130, art. 22',
               ],
               [
-                'Afiliado al BPS antes de esa fecha, sin la opción',
+                'Afiliado al BPS antes de esa fecha, sin la opción del artículo 8',
                 'Sólo lo que supere el tope A; hasta ahí, todo al BPS',
                 'Ley 16.713, arts. 7 y 8',
               ],
               [
-                'Afiliado al BPS antes de esa fecha, con la opción',
+                'Afiliado al BPS antes de esa fecha, con la opción del artículo 8',
                 'Hasta el tope A, mitad a la AFAP y mitad al BPS',
                 'Ley 16.713, art. 8',
               ],
@@ -11671,7 +11608,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo y cuándo cambiarte',
-        body: 'El cambio es gratuito y lo hacés vos, pero no se puede a cada rato: hay límites de frecuencia y, en algunos casos, una permanencia mínima antes de poder moverte de nuevo.',
+        body: 'Cambiarte de AFAP es un trámite gratuito que hacés vos, pero no se puede a cada rato: hay límites de frecuencia y, en algunos casos, una permanencia mínima antes de poder moverte de nuevo.',
         blocks: [
           {
             type: 'note',
@@ -11838,7 +11775,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Dónde guardar lo que comprás',
-        body: 'Podés dejarlas en la wallet del exchange o pasarlas a una wallet propia. Para montos chicos, la del exchange alcanza; para montos importantes, mucha gente prefiere la propia.',
+        body: 'Podés dejarlas en la wallet del exchange, que alcanza para montos chicos, o pasarlas a una propia, que mucha gente prefiere para montos importantes. En la propia, si perdés tu frase de recuperación (seed phrase), no hay soporte que te devuelva los fondos.',
         blocks: [
           {
             type: 'list',
@@ -11850,12 +11787,6 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'text',
             text: 'En el ambiente se repite "not your keys, not your coins": si no tenés las claves, en el fondo confiás en un tercero.',
-          },
-          {
-            type: 'note',
-            tone: 'warning',
-            title: 'No pierdas la frase de recuperación',
-            text: 'En autocustodia, si perdés tu frase de recuperación (seed phrase), no hay soporte que te devuelva los fondos.',
           },
         ],
       },
@@ -11930,8 +11861,12 @@ export const redditGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Cuánto es el salario mínimo en 2027',
-        body: `El Salario Mínimo Nacional (SMN) es ${smnPesos(smnEnero27.mensual)} por mes desde el 1.º de enero de 2027 y ${smnPesos(smnJulio27.mensual)} desde el 1.º de julio de 2027.`,
+        body: `El Salario Mínimo Nacional (SMN) es ${smnPesos(smnEnero27.mensual)} por mes desde el 1.º de enero de 2027 y ${smnPesos(smnJulio27.mensual)} desde el 1.º de julio de 2027. Lo fija el Decreto 333/026.`,
         blocks: [
+          {
+            type: 'text',
+            text: 'En la tabla general de valores del SMN, la última columna es lo que queda en mano, sin hijos ni cónyuge a cargo, con las tasas de aportes de 2026.',
+          },
           {
             type: 'list',
             items: [
@@ -11939,16 +11874,16 @@ export const redditGuides: readonly Guide[] = [
               '**Aumentos:** 3,6 % en enero y 3,2 % en julio.',
               `**Hasta el 31 de diciembre de 2026:** rige el valor anterior, ${smnPesos(smnJulio26.mensual)}.`,
               '**Norma que lo fija:** Decreto 333/026, publicado en el Diario Oficial el 23 de diciembre de 2026.',
-              '**Última columna de la tabla:** lo que queda en mano, sin hijos ni cónyuge a cargo, con las tasas de aportes de 2026.',
             ],
           },
           {
             type: 'table',
-            caption: 'Si cobrás por día o por hora, desde enero de 2027',
+            caption:
+              'Si cobrás por día o por hora, desde enero de 2027: valores nominales, antes de descuentos',
             headers: [
               { title: 'Cobrás por' },
               { title: 'Cálculo del decreto' },
-              { title: 'Mínimo' },
+              { title: 'Mínimo nominal' },
             ],
             rows: [
               ['Jornal', 'Mensual entre 25', `${smnPesos(smnEnero27.jornal)}`],
@@ -11997,9 +11932,9 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Antes del 1.º de diciembre de 2023:** es casi todo el mundo. Si seguís en el BPS, estás bajo la Ley 16.713.',
+              '**Ley 16.713:** si tu primer ingreso al mercado de trabajo fue antes del 1.º de diciembre de 2023 (casi todo el mundo) y seguís en el BPS, estás bajo esta ley.',
               '**Con esa ley y este sueldo:** estás muy por debajo del tope A. Va entero al BPS y nada a una AFAP, salvo que tengas hecha la opción del artículo 8, que manda la mitad a la cuenta individual.',
-              '**Primer ingreso desde la vigencia del nuevo régimen:** el BPS la ubica en diciembre de 2023. Sólo ahí se aplica el art. 22 de la Ley 20.130 (Sistema Previsional Común).',
+              '**Ley 20.130, art. 22 (Sistema Previsional Común):** sólo si tu primer ingreso al mercado de trabajo fue desde la vigencia del nuevo régimen, que el BPS ubica en diciembre de 2023.',
               '**Reparto del art. 22:** 10 puntos a la solidaridad intergeneracional y 5 al ahorro individual.',
               '**Excepción del mismo artículo:** si después de esa fecha ingresás por primera vez a una actividad de otra caja, en esa nueva actividad sí te rige el art. 22.',
             ],
@@ -12115,7 +12050,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Los topes 2026: hasta cuánto podés facturar',
-        body: 'En 2026 podés facturar hasta 183.000 UI al año (unos $ 1.175.537) si sos monotributista unipersonal. Una sociedad de hecho de dos socios, hasta 305.000 UI (unos $ 1.959.229), con un tope de activos de 152.500 UI (unos $ 979.614).',
+        body: 'En 2026, un monotributista unipersonal puede facturar hasta 183.000 UI al año (unos $ 1.175.537), y una sociedad de hecho de dos socios hasta 305.000 UI (unos $ 1.959.229), con un tope de activos de 152.500 UI (unos $ 979.614).',
         blocks: [
           {
             type: 'text',
@@ -12176,12 +12111,11 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Monotributo o unipersonal: cuándo conviene cada uno',
-        body: 'A grandes rasgos, el monotributo conviene si facturás poco y le vendés sobre todo a consumidores finales. La unipersonal, si superás los topes, tus clientes necesitan factura con IVA o tu actividad no encaja en el monotributo.',
+        body: 'A grandes rasgos, el monotributo conviene si facturás poco, le vendés sobre todo a consumidores finales y valorás la simplicidad y el costo bajo. La unipersonal, si superás los topes, tus clientes necesitan factura con IVA o tu actividad no encaja en el monotributo.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**A favor del monotributo:** también conviene si valorás la simplicidad y el costo bajo.',
               '**Se puede cambiar:** muchos arrancan en monotributo y pasan a unipersonal cuando el negocio crece.',
               '**Tu caso con números:** para comparar, mirá nuestra página de qué empresa abrir.',
             ],
@@ -12224,17 +12158,17 @@ export const redditGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Qué es una empresa unipersonal',
-        body: 'Es una persona física que realiza una actividad económica por cuenta propia. Es la forma más simple y barata de formalizarse para emprender o facturar como profesional.',
+        body: 'Es una persona física que realiza una actividad económica por cuenta propia. Es la forma más simple y barata de formalizarse para emprender o facturar como profesional, pero no separa tu patrimonio del de la empresa.',
         blocks: [
           {
             type: 'text',
-            text: 'Por eso es muy común entre freelancers, oficios y pequeños comercios.',
+            text: 'Por ser simple y barata, es muy común entre freelancers, oficios y pequeños comercios.',
           },
           {
             type: 'note',
             tone: 'warning',
-            title: 'Respondés con tus bienes',
-            text: 'No separa tu patrimonio del de la empresa: pagás las deudas del negocio con tus bienes personales. Si tu actividad tiene riesgo o pensás crecer bastante, quizás convenga evaluar una SAS o una SRL, que sí limitan la responsabilidad.',
+            title: 'Su gran contra',
+            text: 'Respondés por las deudas del negocio con tus bienes personales. Si tu actividad tiene riesgo o pensás crecer bastante, quizás convenga evaluar una SAS o una SRL, que sí limitan la responsabilidad.',
           },
         ],
       },
@@ -12258,7 +12192,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Los impuestos: el régimen de pequeña empresa (Literal E)',
-        body: 'Si tus ingresos son chicos, entrás en el régimen de pequeña empresa, conocido como Literal E: quedás exonerado de IRAE y pagás un IVA mínimo mensual fijo.',
+        body: 'Si tus ingresos anuales no superan 305.000 UI (unos $ 1.959.229 en 2026), entrás en el régimen de pequeña empresa, o Literal E: quedás exonerado de IRAE y pagás un IVA mínimo mensual fijo. Si prestás servicios personales puros, conviene confirmarlo con un contador.',
         blocks: [
           {
             type: 'table',
@@ -12271,17 +12205,14 @@ export const redditGuides: readonly Guide[] = [
             ],
           },
           {
-            type: 'list',
-            items: [
-              '**Tope de ingresos:** podés estar en Literal E mientras tus ingresos anuales no superen 305.000 UI (unos $ 1.959.229 en 2026).',
-              '**Si documentás todo por e-factura:** el IVA mínimo pasa a ser el menor entre la cuota fija y el 3,3% de lo que facturás.',
-            ],
+            type: 'text',
+            text: 'Si documentás todo por e-factura, el IVA mínimo pasa a ser el menor entre la cuota fija y el 3,3% de lo que facturás.',
           },
           {
             type: 'note',
             tone: 'warning',
             title: 'Servicios personales puros',
-            text: 'En ese caso, el encuadre en Literal E está en tensión con la norma. Conviene confirmarlo con un contador.',
+            text: 'En ese caso, el encuadre en Literal E está en tensión con la norma.',
           },
         ],
       },
@@ -12305,7 +12236,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Unipersonal, monotributo o sociedad: cómo decidir',
-        body: 'Monotributo si facturás poco y le vendés a consumidores. Unipersonal si necesitás dar IVA o superaste el monotributo. Sociedad si querés proteger tu patrimonio o tener socios.',
+        body: 'Como regla práctica: monotributo si facturás poco y le vendés a consumidores; unipersonal si necesitás dar IVA o superaste el monotributo; sociedad si querés proteger tu patrimonio o tener socios.',
         blocks: [
           {
             type: 'list',
@@ -12372,14 +12303,14 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo se emite una factura hoy',
-        body: 'Depende de tu régimen: si sos contribuyente de IVA, tenés que emitir comprobantes fiscales electrónicos (CFE). Si sos monotributista, estás exceptuado y podés seguir con papel.',
+        body: 'Depende de tu régimen: si sos contribuyente de IVA (por ejemplo, una empresa unipersonal), tenés que emitir comprobantes fiscales electrónicos (CFE). Si sos monotributista, estás exceptuado y podés seguir con papel.',
         blocks: [
           {
             type: 'table',
             caption: 'Cómo facturás según tu régimen',
             headers: [
               { title: 'Qué cambia' },
-              { title: 'Contribuyente de IVA (por ejemplo, unipersonal)' },
+              { title: 'Contribuyente de IVA' },
               { title: 'Monotributista' },
             ],
             rows: [
@@ -12555,7 +12486,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo se calcula el valor de tu hora extra',
-        body: 'Si sos mensual, dividí el sueldo nominal entre 30 y el resultado entre las horas de tu jornada: esa es tu hora simple. Sobre ese valor se aplica el recargo del 100% o del 150%. Si sos jornalero, partís directamente de tu valor hora.',
+        body: 'En la práctica, si sos mensual, se divide el sueldo nominal entre 30 y el resultado entre las horas de tu jornada: esa es tu hora simple. Sobre ella va el recargo del 100% o del 150%. Si sos jornalero, partís de tu valor hora. El convenio de tu rama puede fijar otro divisor.',
         blocks: [
           {
             type: 'steps',
@@ -12573,7 +12504,7 @@ export const redditGuides: readonly Guide[] = [
             type: 'note',
             tone: 'info',
             title: 'El «entre 30» no es ley',
-            text: 'Es un criterio de práctica y doctrina muy extendido (lo usa hasta el PIT-CNT como principio general), pero la ley no lo impone con esas palabras y puede variar según tu convenio. En la norma sí están el recargo y la jornada de referencia.',
+            text: 'Es un criterio de práctica y doctrina muy extendido (lo usa hasta el PIT-CNT como principio general), pero la ley no lo impone con esas palabras. En la norma sí están el recargo y la jornada de referencia.',
           },
           {
             type: 'text',
@@ -12636,37 +12567,35 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo se prueba y qué pasa si no te las pagan',
-        body: 'En un juicio, primero tenés que acreditar que hiciste horas extra; probado eso, el empleador debe demostrar cuántas fueron. Si no te pagan, podés denunciar ante la Inspección General del Trabajo (IGTSS) o ir a juicio.',
+        body: 'En juicio, primero acreditás que hiciste horas extra; después, el empleador debe probar cuántas. Si no te pagan, podés denunciar ante la IGTSS, que puede multarlo (la multa va al Estado, no a vos), o reclamar el pago en juicio, previa audiencia de conciliación en el MTSS.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Qué debe llevar el empleador:** Planilla de Trabajo Unificada, que hoy se registra ante el BPS (Decreto 278/017), registro de horario y recibos con detalle. Fiscalizan el MTSS y la IGTSS.',
-              '**Si tiene los registros y no los muestra:** los tribunales tienden a estarse, dentro de lo razonable, al número que denuncia el trabajador. Lo reafirmó la Suprema Corte en la Sentencia 117/2026.',
+              '**Qué debe llevar el empleador:** Planilla de Trabajo Unificada, que hoy se registra ante el BPS (Decreto 278/017), registro de horario y recibos con detalle.',
+              '**Quién fiscaliza:** el MTSS y la Inspección General del Trabajo (IGTSS).',
+              '**Por qué le toca probar cuántas:** es quien debe tener los registros.',
+              '**Si los tiene y no los muestra:** los tribunales tienden a estarse, dentro de lo razonable, al número que denuncia el trabajador. Lo reafirmó la Suprema Corte en la Sentencia 117/2026.',
             ],
           },
           {
             type: 'table',
             caption: 'Las dos vías para reclamar',
-            headers: [{ title: 'Vía' }, { title: 'Cómo es' }, { title: 'Norma' }],
+            headers: [{ title: 'Vía' }, { title: 'Qué prevé' }, { title: 'Norma' }],
             rows: [
               [
-                'Administrativa',
-                'Denuncia ante la IGTSS, que puede multar de 1 a 150 jornales por trabajador afectado',
+                'Administrativa (IGTSS)',
+                'Multa de 1 a 150 jornales por trabajador afectado',
                 'Ley 15.903 art. 289',
               ],
-              [
-                'Judicial',
-                'Exige pasar antes por una audiencia de conciliación en el MTSS',
-                'Ley 18.572',
-              ],
+              ['Judicial', 'Conciliación previa obligatoria', 'Ley 18.572'],
             ],
           },
           {
             type: 'note',
             tone: 'warning',
             title: 'La multa no es tu pago',
-            text: 'La multa de la IGTSS va al Estado y no reemplaza el cobro de lo que te deben.',
+            text: 'La multa de la IGTSS no reemplaza el cobro de lo que te deben: son cosas distintas.',
           },
         ],
       },
@@ -12836,7 +12765,7 @@ export const redditGuides: readonly Guide[] = [
         blocks: [
           {
             type: 'text',
-            text: 'El poder disciplinario es la contracara de la subordinación. Para que una sanción sea válida tiene que cumplir estas condiciones:',
+            text: 'El poder disciplinario es la contracara de la subordinación. Para que una sanción sea válida, la falta y la medida tienen que cumplir esto:',
           },
           {
             type: 'list',
@@ -12844,9 +12773,21 @@ export const redditGuides: readonly Guide[] = [
               '**Falta real:** laboral y vinculada al trabajo.',
               '**Proporcional:** acorde a la gravedad.',
               '**Gradual:** empieza por lo leve y escala ante la reiteración.',
+            ],
+          },
+          { type: 'text', text: 'También cuenta el momento en que se aplica:' },
+          {
+            type: 'list',
+            items: [
               '**Contemporánea:** cerca del hecho. Dejar pasar mucho tiempo se lee como perdón tácito.',
-              '**Una sola vez:** no se castiga dos veces la misma falta (non bis in idem).',
               '**No retroactiva:** no se aplica hacia atrás.',
+            ],
+          },
+          { type: 'text', text: 'Y el trato al trabajador:' },
+          {
+            type: 'list',
+            items: [
+              '**Una sola vez:** no se castiga dos veces la misma falta (non bis in idem).',
               '**Igualdad de trato:** sin elegir a dedo.',
               '**Dignidad:** respeta la del trabajador.',
             ],
@@ -12901,11 +12842,14 @@ export const redditGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Necesidad concreta:** no puede ser un capricho.',
-              '**Razonable:** también en el preaviso.',
-              '**Hacia el futuro:** nunca retroactivo. No se sancionan tardanzas que estaban amparadas por la tolerancia vigente en su momento.',
+              '**Razonable.**',
+              '**Hacia el futuro:** con un preaviso razonable, nunca retroactivo.',
               '**Sin perjuicio:** ni material ni moral para el trabajador.',
-              '**Sin destinatario:** no se usa como castigo dirigido a una persona.',
             ],
+          },
+          {
+            type: 'text',
+            text: 'Llevado a la puntualidad, la empresa no puede sancionar hacia atrás tardanzas que en su momento estaban amparadas por la tolerancia vigente. Tampoco puede usar el cambio de regla como castigo dirigido a una persona.',
           },
           {
             type: 'note',
@@ -12917,16 +12861,18 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuándo la impuntualidad puede costar el trabajo, y una aclaración',
-        body: 'En el extremo, las llegadas tarde y faltas reiteradas e injustificadas pueden ser notoria mala conducta y habilitar el despido sin indemnización (Ley 12.597, art. 10). Rara vez pasa de un día para el otro.',
+        body: 'En el extremo, llegadas tarde y faltas reiteradas e injustificadas pueden habilitar el despido sin indemnización. El estándar es exigente: el empleador debe probarlo y la jurisprudencia pide sanciones graduales previas. En la duda, el despido se paga.',
         blocks: [
+          {
+            type: 'text',
+            text: 'La figura es la notoria mala conducta (Ley 12.597, art. 10) y rara vez se llega ahí de un día para el otro. La carga de la prueba la fija la ley. En la duda se aplica el régimen indemnizatorio común. La jurisprudencia exige:',
+          },
           {
             type: 'list',
             items: [
-              '**Prueba:** la ley pone en el empleador la carga de probar los hechos.',
-              '**Conducta:** la jurisprudencia exige que sea reiterada y persistente.',
-              '**Sanciones previas:** tuvo que haber observaciones, apercibimientos escritos y suspensiones, en forma gradual, y que el trabajador igual persistiera.',
+              '**Conducta:** reiterada y persistente.',
+              '**Sanciones previas:** observaciones, apercibimientos escritos y suspensiones, y que el trabajador igual haya persistido.',
               '**Constancia:** todo documentado y notificado.',
-              '**En la duda:** se aplica el régimen indemnizatorio común, es decir, el despido se paga.',
             ],
           },
           {
@@ -13012,8 +12958,8 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Jornalero o destajista:** «75 jornales efectivos, trabajados en el año anterior a la fecha del último día trabajado». El año no se cuenta desde la enfermedad.',
-              '**Mensual:** «3 meses de actividad efectiva en el año inmediato anterior a la enfermedad, en una o más empresas, ya sea consecutivos o interrumpidamente».',
+              '**Jornalero o destajista, según el BPS:** «75 jornales efectivos, trabajados en el año anterior a la fecha del último día trabajado». El año no se cuenta desde la enfermedad.',
+              '**Mensual, según el BPS:** «3 meses de actividad efectiva en el año inmediato anterior a la enfermedad, en una o más empresas, ya sea consecutivos o interrumpidamente».',
               '**Sumar empresas o períodos cortados:** el BPS lo escribe para el mensual, no para el jornalero.',
               '**Embarazadas:** tienen derecho aunque no lleguen a ese mínimo de jornales.',
               '**Más de un empleo:** el BPS exige que estés certificado en todos al mismo tiempo.',
@@ -13054,8 +13000,9 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto cobrás: el 70 %, sobre qué base, y el tope que no conviene calcular',
-        body: 'Cobrás el 70 % del promedio de tus ingresos gravados de los 180 días previos, sin contar el aguinaldo. No se calcula sobre tu último sueldo. El tope que publica el BPS es de $ 67.754, con vigencia 01/2026.',
+        body: 'Cobrás el 70 % del promedio de tus ingresos gravados, sin aguinaldo, de los 180 días anteriores al último día del mes previo al de la enfermedad o accidente. No es sobre tu último sueldo. El tope que publica el BPS es de $ 67.754, con vigencia 01/2026.',
         blocks: [
+          { type: 'text', text: 'Así se arma la base del cálculo:' },
           {
             type: 'list',
             items: [
@@ -13063,7 +13010,13 @@ export const redditGuides: readonly Guide[] = [
               '**Qué período, según el BPS:** «en base al promedio del total de lo percibido en los 180 días anteriores al último día del mes anterior al de la enfermedad o accidente».',
               '**Meses atípicos:** un mes flojo o cargado de horas extra te cambia el número.',
               '**Aguinaldo:** se cobra aparte, como cuota parte. Lo reconoce el Decreto-Ley 14.407 (art. 28) y su reglamento manda pagar «la doceava parte» junto con el subsidio (Decreto 7/976, art. 12).',
-              '**Patrones con derecho:** el BPS liquida sobre el ficto patronal o la categoría por la que aportan, con el mismo tope.',
+            ],
+          },
+          { type: 'text', text: 'Hay tres casos con reglas propias:' },
+          {
+            type: 'list',
+            items: [
+              '**Patrones con derecho:** el BPS liquida sobre el ficto patronal o la categoría por la que aportan, con el mismo tope de $ 67.754.',
               '**Patrones rurales, según el BPS:** «El tope mensual de los patrones rurales a partir del 01/2026 asciende al 70 % del ficto patronal ($ 40.655)».',
               '**Accidente de trabajo:** el Banco de Seguros del Estado cubre 2/3 del jornal habitual (66,67 %) y el BPS abona el 3,33 % restante para completar el 70 %.',
             ],
@@ -13079,8 +13032,8 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'warning',
-            title: 'No calcules el tope',
-            text: 'Multiplicar el salario mínimo por tres te da otro número. Se paga el tope que el BPS publica cada enero.',
+            title: 'El tope ya está publicado',
+            text: 'El tope no lo calcules: multiplicar el salario mínimo por tres te da otro número. Se paga el que el BPS publica cada enero.',
           },
           {
             type: 'list',
@@ -13089,7 +13042,8 @@ export const redditGuides: readonly Guide[] = [
               '**Ley 18.725, art. 1:** «fija el monto máximo del subsidio por enfermedad a que refiere el artículo 27 del Decreto-Ley Nº 14.407» en Bases de Prestaciones y Contribuciones (BPC).',
               '**Escala de esa ley:** 4 BPC el 1º de enero de 2011, y una más por año hasta las 8 BPC del 1º de enero de 2015.',
               '**Ley 19.003, art. 2, literal A:** ajusta «los montos máximos del subsidio por enfermedad previsto por el Decreto-Ley Nº 14.407, de 22 de julio de 1975, con las modificaciones de la Ley Nº 18.725».',
-              '**Ley 19.003, art. 1:** pasa a BPC los topes vigentes al 31 de diciembre de 2020 y los mueve por la variación de la BPC desde el 1º de enero de 2021 (redacción vigente: art. 739, Ley 19.924).',
+              '**Ley 19.003, art. 1:** pasa a BPC los topes vigentes al 31 de diciembre de 2020. La redacción vigente es la del art. 739 de la Ley 19.924.',
+              '**Desde el 1º de enero de 2021:** por ese art. 1, el tope sube o baja según la variación de la Base de Prestaciones y Contribuciones.',
             ],
           },
         ],
@@ -13115,19 +13069,19 @@ export const redditGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Cirugía ambulatoria: preguntá antes',
-            text: 'Una cirugía entra en la excepción si te deja internado. Ni el art. 14, ni el Decreto 7/976, ni la página del BPS nombran la cirugía como causal aparte. Si es sin internación, consultá en el BPS antes de contar con ese pago.',
+            text: 'Si la cirugía te deja internado, entra en la excepción. Pero ninguna de las tres fuentes (el art. 14, el Decreto 7/976 y la página del BPS) nombra la cirugía como causal aparte. Si es ambulatoria, sin internación, no aparece amparada en ninguna de las tres: no cuentes con ese pago sin preguntar antes en el BPS.',
           },
         ],
       },
       {
         heading: 'Cuánto puede durar: un año, la prórroga, y el día en que se termina',
-        body: 'Dura hasta un año, con una prórroga de hasta un año más. Por la misma dolencia, el máximo a cobrar son dos años, aunque estén repartidos en tramos dentro de un lapso de cuatro.',
+        body: 'Un año, que el Directorio puede extender hasta un año más. En tramos por la misma dolencia, hasta dos años dentro de cuatro. Si el plazo se agota y no podés volver a trabajar, cesan los beneficios y la empresa puede darte de baja sin indemnización, sin perjuicio de la cobertura que te corresponda por invalidez o desocupación forzosa (art. 16).',
         blocks: [
           {
             type: 'list',
             items: [
               '**Prórroga (art. 14):** el plazo máximo es de un año, «que podrá ser extendido hasta en un año más por votación unánime y fundada de los integrantes del Directorio».',
-              '**Tramos separados (art. 15):** si responden a «una unidad de dolencia», se acumulan «a los efectos de computar los plazos máximos». Cortar la licencia no reinicia el plazo.',
+              '**Tramos (art. 15):** si caen dentro de un lapso de cuatro años y responden a «una unidad de dolencia», se acumulan «a los efectos de computar los plazos máximos» y no reinician el plazo.',
               '**Más de tres meses de licencia médica:** cada noventa días debe verte un Tribunal Médico del Servicio de Certificaciones Médicas (art. 14).',
               '**Imposibilidad física o intelectual:** si una junta médica la declara para tu empleo, el subsidio sigue hasta ciento ochenta días con carácter prejubilatorio (art. 17 y BPS).',
               '**Ese adelanto:** se paga mientras se define tu jubilación por incapacidad y después se descuenta de la primera liquidación jubilatoria.',
@@ -13135,7 +13089,7 @@ export const redditGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'En «Derecho a percibir», el BPS dice: «hasta un año, con un año más de prórroga si la certificación es consecutiva o hasta 4 años interrumpidos por la misma dolencia». Eso no significa que puedas cobrar cuatro años.',
+            text: 'En «Derecho a percibir», el BPS dice: «hasta un año, con un año más de prórroga si la certificación es consecutiva o hasta 4 años interrumpidos por la misma dolencia». El máximo a cobrar son dos años: los cuatro son la ventana en la que se acumulan los tramos.',
           },
           {
             type: 'text',
@@ -13144,8 +13098,8 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'warning',
-            title: 'Qué pasa si se agota',
-            text: 'Si al terminar esos plazos la enfermedad no te permite volver a tus actividades laborales, cesan tus derechos a los beneficios del organismo, «pudiendo ser dado de baja por la empresa, sin indemnización» (art. 16). Se mantiene la cobertura que te corresponda por invalidez o desocupación forzosa.',
+            title: 'Plazo agotado (art. 16)',
+            text: 'Si la enfermedad no te permite volver a tus actividades laborales, cesan tus beneficios del organismo, «pudiendo ser dado de baja por la empresa, sin indemnización», sin perjuicio de la cobertura que te corresponda por invalidez o desocupación forzosa.',
           },
         ],
       },
@@ -13217,22 +13171,26 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Si trabajás para el Estado, este no es tu régimen (y cambió en 2026)',
-        body: 'En la Administración Central y los organismos de los artículos 220 y 221 de la Constitución, salvo los Entes Autónomos, paga tu organismo, no el BPS. En general, cobrás el 75 % desde el decimotercer día de inasistencia en el año.',
+        body: 'En la Administración Central y ciertos organismos del Estado paga tu organismo, no el BPS. Doce días de falta al año se cubren con licencia por enfermedad; desde el decimotercero cobrás el 75 %. La internación y los casos del art. 18 pagan el 100 % desde el primer día.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**A quién alcanza:** a los funcionarios presupuestados o contratados de esos organismos (Ley 20.075, arts. 13 a 29).',
-              '**Desde cuándo rige:** los números actuales son de la Ley 20.446, vigente desde el 1º de enero de 2026 (art. 3).',
-              '**Primeros doce días:** los cubrís con doce días de licencia al año, no acumulables, para inasistencias por enfermedad o accidente debidamente justificadas.',
-              '**Cómo se cuentan:** cobrás «a partir del decimotercer día de inasistencia en el año, de forma alternada o consecutiva».',
+              '**A quién alcanza:** funcionarios presupuestados o contratados de la Administración Central y los organismos de los artículos 220 y 221 de la Constitución, salvo los Entes Autónomos.',
+              '**Normas:** Ley 20.075, arts. 13 a 29. Los números actuales son de la Ley 20.446, vigente desde el 1º de enero de 2026 (art. 3).',
+              '**Licencia de doce días:** no es acumulable y cubre inasistencias por enfermedad o accidente debidamente justificadas.',
+              '**Cómo se cuentan:** cobrás el 75 % «a partir del decimotercer día de inasistencia en el año, de forma alternada o consecutiva».',
               '**Base del 75 %:** tu salario por todo concepto, sin beneficios sociales, antigüedad ni partidas por locomoción, viáticos y horas extras.',
               '**Mínimo (art. 15):** setenta y cinco jornales o tres meses registrados desde el ingreso, en el mismo u otro organismo público. Si no llegás, cobrás en proporción al tiempo trabajado.',
             ],
           },
           {
             type: 'text',
-            text: 'El artículo 18 manda pagar «desde el primer día el subsidio correspondiente al 100 %» de la remuneración en varios casos. La internación también paga el 100 % desde el primer día y mientras dure.',
+            text: 'La internación paga el 100 % mientras dure. Si fue hospitalaria, puede prolongarse hasta siete días de convalecencia en domicilio por indicación del médico tratante. El régimen privado no tiene ese agregado.',
+          },
+          {
+            type: 'text',
+            text: 'Casos del art. 18 que cobran el 100 % desde el primer día («desde el primer día el subsidio correspondiente al 100 %» de la remuneración):',
           },
           {
             type: 'list',
@@ -13242,7 +13200,6 @@ export const redditGuides: readonly Guide[] = [
               '**Embarazo:** enfermedades padecidas durante el embarazo o que pongan en riesgo a la madre o al feto.',
               '**Salud mental:** enfermedades de salud mental.',
               '**Enfermedades invalidantes:** las que conlleven tratamientos prolongados.',
-              '**Tras internación hospitalaria:** puede prolongarse hasta siete días de convalecencia en domicilio si lo indica el médico tratante. El régimen privado no lo tiene.',
             ],
           },
           {
@@ -13891,7 +13848,7 @@ export const redditGuides: readonly Guide[] = [
       {
         heading:
           'Consultorio Jurídico de la Facultad de Derecho: la puerta más ancha, pero solo en Montevideo',
-        body: 'El Consultorio Jurídico de la Facultad de Derecho de la Udelar atiende gratis a toda persona que viva en Montevideo y no supere el tope de ingresos. Es presencial y con agenda previa.',
+        body: 'El Consultorio Jurídico de la Facultad de Derecho de la Udelar atiende gratis a quien viva en Montevideo y no supere el tope de ingresos. No toma casos penales ni de violencia doméstica, y los amparos por medicación o cirugía de alto costo van por una vía propia.',
         blocks: [
           {
             type: 'text',
@@ -13900,10 +13857,9 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Cómo se acredita:** con cédula y comprobantes de ingresos.',
+              '**Cómo se acredita:** con cédula y comprobantes.',
+              '**Cómo atiende:** de forma presencial y con agenda previa.',
               '**Dónde:** edificio Anexo, Colonia 1801 esquina Tristán Narvaja, y consultorios barriales repartidos por la ciudad.',
-              '**No toma:** penal ni violencia doméstica.',
-              '**Vía propia:** los amparos por medicación o cirugía de alto costo.',
               '**Fuera de Montevideo:** hay servicios equivalentes en las sedes del interior de la Udelar, con su propia cobertura.',
             ],
           },
@@ -13934,7 +13890,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Consumo y servicios regulados: el reclamo no necesita abogado',
-        body: 'Por un producto o un servicio, reclamás gratis y sin abogado ante Defensa del Consumidor. El organismo convoca a una audiencia para intentar un acuerdo.',
+        body: 'Por un producto o servicio, reclamás gratis y sin abogado ante Defensa del Consumidor, que convoca a una audiencia para intentar un acuerdo. Si es un servicio regulado (banco, financiera, aseguradora, luz, agua, telefonía, internet o correo), vas a su propio organismo.',
         blocks: [
           {
             type: 'table',
@@ -14110,7 +14066,7 @@ export const redditGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'Si el crédito nació en una institución supervisada por el Banco Central, el reclamo formal va primero a esa institución. El BCU reconoce el derecho a comprobantes, estados de cuenta y carta de pago al cancelar.',
+            text: 'Si el crédito nació en una institución supervisada por el Banco Central, el reclamo formal va primero a esa institución. En esos créditos, el BCU reconoce el derecho a comprobantes, estados de cuenta y carta de pago al cancelar.',
           },
           {
             type: 'note',
@@ -14191,7 +14147,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'La norma antiacoso que buscamos y no encontramos',
-        body: 'Buscamos en la normativa uruguaya una norma específica contra el acoso de los cobradores y no la encontramos. Eso no significa que cualquier cosa esté permitida: existe un marco general.',
+        body: 'Buscamos en la normativa uruguaya una norma específica contra el acoso de los cobradores y no la encontramos. Lo que sí existe es un marco general.',
         blocks: [
           {
             type: 'note',
@@ -14209,7 +14165,7 @@ export const redditGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'En internet abundan listas de "lo que un cobrador tiene prohibido" que en realidad son argentinas. Acá no hay una regla de "no más de X llamadas".',
+            text: 'En internet abundan listas de "lo que un cobrador tiene prohibido" que en realidad son argentinas. No encontramos en la normativa uruguaya una regla de "no más de X llamadas", y eso no significa que cualquier cosa esté permitida.',
           },
         ],
         links: [
@@ -14420,9 +14376,7 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Excepciones móviles en el calendario:** Carnaval y Semana de Turismo.',
-              '**Excepciones con día fijo:** 1º y 6 de enero, 1º de mayo, 19 de junio, 18 de julio, 25 de agosto, 2 de noviembre y 25 de diciembre.',
-              '**Ampliación:** la Ley 17.414 amplió la lista de excepciones.',
+              '**No se trasladan:** Carnaval, Semana de Turismo, 1º y 6 de enero, 1º de mayo, 19 de junio, 18 de julio, 25 de agosto, 2 de noviembre y 25 de diciembre. Esta lista ya incluye la ampliación de la Ley 17.414.',
               '**Descanso semanal:** la ley aclara que el traslado no afecta el derecho del trabajador a tenerlo.',
             ],
           },
@@ -14617,7 +14571,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Lo que no vas a encontrar acá',
-        body: 'No vas a encontrar cuánto demora un expediente: depende del caso y de la oficina, y cualquier número sería inventado. Sí vas a encontrar lo verificable.',
+        body: 'No prometemos en cuánto tiempo se resuelve un expediente: depende del caso y de la oficina, y cualquier número sería inventado. Sí vas a encontrar lo verificable y útil.',
         blocks: [
           {
             type: 'list',

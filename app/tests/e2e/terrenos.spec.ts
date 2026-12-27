@@ -259,6 +259,21 @@ for (const width of [360, 1440]) {
     expect(located).toBeGreaterThan(5)
     await expect(page.getByTestId('land-map-summary')).toBeVisible()
     await expect(page.locator('.leaflet-marker-icon').first()).toBeVisible()
+    // From the opening zoom, every advert without a point of its own is counted by a badge or by the
+    // group its place is under.
+    const zones = landMap(CATALOG, search({}).rows).zones
+    await expect
+      .poll(() =>
+        page.locator('.leaflet-container').evaluate(map => {
+          const sum = (selector: string, value: (element: HTMLElement) => number) =>
+            [...map.querySelectorAll<HTMLElement>(selector)].reduce((all, el) => all + value(el), 0)
+          return (
+            sum('.location-zone-badge', el => Number(el.textContent)) +
+            sum('[data-own]', el => Number(el.textContent) - Number(el.dataset.own))
+          )
+        })
+      )
+      .toBe(zones.reduce((sum, { count }) => sum + count, 0))
     await page.locator('.leaflet-container').scrollIntoViewIfNeeded()
     await shot(page, `mapa-${width}-light`)
     await page.getByTestId('map-aerial').getByText('Foto aérea').click()

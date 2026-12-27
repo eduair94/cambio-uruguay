@@ -17,18 +17,19 @@ import {
 } from '../../server/utils/propertySalesPublic'
 
 const stored = {
-  version: 1,
   priceUsd: 200_000,
   usdUyu: 40,
   annual: {
     rentUsd: 1000,
-    q25Usd: 900,
-    q75Usd: 1150,
+    lowUsd: 850,
+    highUsd: 1200,
     n: 12,
     scope: 'barrio',
-    sizeAdjusted: true,
+    errorPct: 9.4,
+    declaredRentUsd: null,
     summerMarket: true,
     grossPct: 6,
+    netPct: 3.7,
   },
   season: {
     januaryUsd: 8000,
@@ -42,29 +43,71 @@ const stored = {
     reveillonUsd: null,
   },
   pricePosition: 'premium',
+  deal: {
+    score: 4.6,
+    rentUsd: 850,
+    basis: 'lowest',
+    zonePct: 4.1,
+    zoneN: 31,
+    zoneScope: 'barrio',
+    priceGapPct: 12,
+    warnings: ['expenses_unknown', 'summer_market'],
+  },
 }
+/** What the job writes: the public estimate, its version and what stays in the database. */
+const row = { ...stored, version: 2 }
 
 describe('publicRentability', () => {
   it('rebuilds the estimate field by field and drops private extras', () => {
     const result = publicRentability({
-      ...stored,
+      ...row,
       cohortKey: 'b|private',
-      annual: { ...stored.annual, sellers: ['x'] },
+      annual: { ...stored.annual, comparables: [{ key: 'private', usd: 900 }] },
+      deal: { ...stored.deal, warnings: [...stored.deal.warnings, 'private'] },
     })
     expect(result).toEqual(stored)
     expect(JSON.stringify(result)).not.toContain('private')
   })
   it('returns null for malformed or empty estimates, never a guess', () => {
     expect(publicRentability(null)).toBeNull()
-    expect(publicRentability({ ...stored, version: 2 })).toBeNull()
-    expect(publicRentability({ ...stored, annual: null, season: null })).toBeNull()
+    expect(publicRentability({ ...row, version: 3 })).toBeNull()
+    expect(publicRentability(stored)).toBeNull()
+    expect(publicRentability({ ...row, annual: null, season: null })).toBeNull()
     expect(
-      publicRentability({ ...stored, annual: { ...stored.annual, grossPct: 'NaN' } })?.annual
+      publicRentability({ ...row, annual: { ...stored.annual, grossPct: 'NaN' } })?.annual
     ).toBeNull()
     expect(
-      publicRentability({ ...stored, season: { ...stored.season, scope: 'departamento' } })?.season
+      publicRentability({ ...row, season: { ...stored.season, scope: 'departamento' } })?.season
     ).toBeNull()
-    expect(publicRentability({ ...stored, pricePosition: 'cheap' })?.pricePosition).toBeNull()
+    expect(publicRentability({ ...row, pricePosition: 'cheap' })?.pricePosition).toBeNull()
+  })
+  it('reads a row of the first version, without the range nor the net yield it did not have', () => {
+    const {
+      lowUsd: _low,
+      highUsd: _high,
+      errorPct: _error,
+      netPct: _net,
+      ...annual
+    } = stored.annual
+    const old = publicRentability({
+      ...row,
+      version: 1,
+      annual: { ...annual, q25Usd: 900, q75Usd: 1150 },
+      deal: undefined,
+    })
+    expect(old?.annual).toEqual({
+      ...stored.annual,
+      lowUsd: null,
+      highUsd: null,
+      errorPct: null,
+      netPct: null,
+    })
+    expect(old?.deal).toBeNull()
+  })
+  it('has no opportunity without the rent it stands on, nor with a broken one', () => {
+    expect(publicRentability({ ...row, annual: null })?.deal).toBeNull()
+    expect(publicRentability({ ...row, deal: { ...stored.deal, score: 'x' } })?.deal).toBeNull()
+    expect(publicRentability({ ...row, deal: { ...stored.deal, zonePct: null } })?.deal).toBeNull()
   })
   it('travels in the public summary through dotted projection keys only', () => {
     for (const key of Object.keys(RENTABILITY_PROJECTION)) {
@@ -86,7 +129,7 @@ describe('publicRentability', () => {
       price: { amount: 200000, currency: 'USD' },
       areas: {},
       lastSeen: '2026-12-06T00:00:00.000Z',
-      rentability: { ...stored, internal: true },
+      rentability: { ...row, internal: true },
     } as never)
     expect(summary.rentability).toEqual(stored)
   })
@@ -226,6 +269,38 @@ describe('publicYieldSnapshot', () => {
     expect(result.seasonZones[0]!.januaries).toBe(25)
     expect(result.validation[0]).toMatchObject({ reportedPct: 4, ourPct: null })
     expect(result).not.toHaveProperty('inputs')
+    // A document from before the opportunities and the measured error.
+    expect(result.coverage.deals).toBe(0)
+    expect(result.accuracy).toBeNull()
+  })
+  it('publishes the measured error by place, and the comparison with rents paid today', () => {
+    const accuracy = {
+      n: 3851,
+      medianErrorPct: 12.1,
+      within20Pct: 69,
+      rangeHoldsPct: 81.3,
+      rows: [
+        {
+          place: 'Montevideo',
+          propertyType: 'apartamento',
+          n: 900,
+          medianErrorPct: 11,
+          within20Pct: 73,
+        },
+      ],
+      rented: { n: 565, medianErrorPct: 14.2, biasPct: 9.2 },
+    }
+    const read = (value: unknown) =>
+      publicYieldSnapshot({
+        version: 1,
+        generatedAt: '2026-12-27T10:00:00.000Z',
+        coverage: { withAnnual: 1, withSeason: 1, deals: 601 },
+        accuracy: value,
+      })!
+    expect(read({ ...accuracy, private: 1 }).accuracy).toEqual(accuracy)
+    expect(read(accuracy).coverage.deals).toBe(601)
+    expect(read({ ...accuracy, rented: null }).accuracy?.rented).toBeNull()
+    expect(read({ ...accuracy, n: 'x' }).accuracy).toBeNull()
   })
   it('returns null for a missing or foreign document', () => {
     expect(publicYieldSnapshot(null)).toBeNull()

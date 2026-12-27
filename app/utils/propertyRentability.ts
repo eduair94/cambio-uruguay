@@ -14,14 +14,62 @@ export type RentabilityScope = 'barrio' | 'localidad' | 'departamento'
 
 export interface AnnualRentEstimate {
   rentUsd: number
-  q25Usd: number
-  q75Usd: number
+  /** The range that holds eight known adverts out of ten; null in a row written before 27/12/2026. */
+  lowUsd: number | null
+  highUsd: number | null
   n: number
   scope: RentabilityScope
-  sizeAdjusted: boolean
+  /** Median error of the known adverts whose comparables disagreed as much, in percent. */
+  errorPct: number | null
+  /** What the advert says a tenant pays today. */
+  declaredRentUsd: number | null
   /** The zone has a summer market: year-round adverts are often March-to-December contracts. */
   summerMarket: boolean
   grossPct: number
+  /** What is left a year with `DEFAULT_ASSUMPTIONS`, over price plus buying costs. */
+  netPct: number | null
+}
+
+export const RENTAL_DEAL_WARNINGS = [
+  'price_far_below',
+  'tenant_inside',
+  'wants_updating',
+  'expenses_unknown',
+  'expenses_high',
+  'summer_market',
+  'extra_purchase_costs',
+  'special_layout',
+  'optional_parking',
+  'seen_days_ago',
+] as const
+export type RentalDealWarning = (typeof RENTAL_DEAL_WARNINGS)[number]
+
+/** A rental advert behind the estimate, as the ficha lists it (server/utils/rentComparables.ts). */
+export interface RentComparable {
+  key: string
+  title: string
+  place: string
+  bedrooms: number | null
+  areaM2: number | null
+  price: { amount: number; currency: 'USD' | 'UYU' }
+  /** What it would ask with the features of the home on sale. */
+  adjustedUsd: number
+}
+
+/** Why an advert is an opportunity to buy and rent out (classes/propertyyield/deals.ts). */
+export interface RentalDeal {
+  /** Net yield with `rentUsd`, in percent. */
+  score: number
+  rentUsd: number
+  /** `declared`: what its tenant pays today. `lowest`: the bottom of the estimated range. */
+  basis: 'declared' | 'lowest'
+  /** The usual net yield of the zone and type, and the adverts behind it. */
+  zonePct: number
+  zoneN: number
+  zoneScope: 'barrio' | 'departamento'
+  /** How much less than similar homes it asks; negative when it asks more. */
+  priceGapPct: number
+  warnings: RentalDealWarning[]
 }
 
 export interface SeasonRentEstimate {
@@ -37,12 +85,12 @@ export interface SeasonRentEstimate {
 }
 
 export interface PropertySaleRentability {
-  version: 1
   priceUsd: number
   usdUyu: number
   annual: AnnualRentEstimate | null
   season: SeasonRentEstimate | null
   pricePosition: 'premium' | 'below' | null
+  deal: RentalDeal | null
 }
 
 /** The two rents an estimate is read with. Two businesses: never added, never one for the other. */
@@ -99,13 +147,23 @@ export const RENTABILITY_PROJECTION = {
   'rentability.usdUyu': 1,
   'rentability.pricePosition': 1,
   'rentability.annual.rentUsd': 1,
-  'rentability.annual.q25Usd': 1,
-  'rentability.annual.q75Usd': 1,
+  'rentability.annual.lowUsd': 1,
+  'rentability.annual.highUsd': 1,
   'rentability.annual.n': 1,
   'rentability.annual.scope': 1,
-  'rentability.annual.sizeAdjusted': 1,
+  'rentability.annual.errorPct': 1,
+  'rentability.annual.declaredRentUsd': 1,
   'rentability.annual.summerMarket': 1,
   'rentability.annual.grossPct': 1,
+  'rentability.annual.netPct': 1,
+  'rentability.deal.score': 1,
+  'rentability.deal.rentUsd': 1,
+  'rentability.deal.basis': 1,
+  'rentability.deal.zonePct': 1,
+  'rentability.deal.zoneN': 1,
+  'rentability.deal.zoneScope': 1,
+  'rentability.deal.priceGapPct': 1,
+  'rentability.deal.warnings': 1,
   'rentability.season.januaryUsd': 1,
   'rentability.season.q25Usd': 1,
   'rentability.season.q75Usd': 1,
@@ -122,32 +180,57 @@ const positive = (value: unknown, max = 1e9): number | null =>
 const scopeOf = (value: unknown): RentabilityScope | null =>
   value === 'barrio' || value === 'localidad' || value === 'departamento' ? value : null
 
+function publicRentalDeal(raw: unknown): RentalDeal | null {
+  if (!raw || typeof raw !== 'object') return null
+  const row = raw as Record<string, any>
+  const score = positive(row.score, 100),
+    rentUsd = positive(row.rentUsd, 1e6),
+    zoneN = positive(row.zoneN, 1e6)
+  const share = (value: unknown) =>
+    typeof value === 'number' && Math.abs(value) <= 1000 ? value : null
+  const zonePct = share(row.zonePct),
+    priceGapPct = share(row.priceGapPct)
+  if (!score || !rentUsd || !zoneN || zonePct === null || priceGapPct === null) return null
+  return {
+    score,
+    rentUsd,
+    basis: row.basis === 'declared' ? 'declared' : 'lowest',
+    zonePct,
+    zoneN,
+    zoneScope: row.zoneScope === 'barrio' ? 'barrio' : 'departamento',
+    priceGapPct,
+    warnings: RENTAL_DEAL_WARNINGS.filter(
+      id => Array.isArray(row.warnings) && row.warnings.includes(id)
+    ),
+  }
+}
+
 /** Rebuilds the stored estimate field by field; anything malformed becomes null, never a guess. */
 export function publicRentability(raw: unknown): PropertySaleRentability | null {
   if (!raw || typeof raw !== 'object') return null
   const row = raw as Record<string, any>
   const priceUsd = positive(row.priceUsd),
     usdUyu = positive(row.usdUyu, 1000)
-  if (row.version !== 1 || priceUsd === null || usdUyu === null) return null
+  if ((row.version !== 1 && row.version !== 2) || priceUsd === null || usdUyu === null) return null
   let annual: AnnualRentEstimate | null = null
   const a = row.annual
   if (a && typeof a === 'object') {
-    const rentUsd = positive(a.rentUsd, 1e6),
-      q25Usd = positive(a.q25Usd, 1e6),
-      q75Usd = positive(a.q75Usd, 1e6)
+    const rentUsd = positive(a.rentUsd, 1e6)
     const n = positive(a.n, 1e6),
       grossPct = positive(a.grossPct, 100),
       scope = scopeOf(a.scope)
-    if (rentUsd && q25Usd && q75Usd && n && grossPct && scope)
+    if (rentUsd && n && grossPct && scope)
       annual = {
         rentUsd,
-        q25Usd,
-        q75Usd,
+        lowUsd: positive(a.lowUsd, 1e6),
+        highUsd: positive(a.highUsd, 1e6),
         n,
         scope,
-        sizeAdjusted: a.sizeAdjusted === true,
+        errorPct: positive(a.errorPct, 100),
+        declaredRentUsd: positive(a.declaredRentUsd, 1e6),
         summerMarket: a.summerMarket === true,
         grossPct,
+        netPct: typeof a.netPct === 'number' && Math.abs(a.netPct) <= 100 ? a.netPct : null,
       }
   }
   let season: SeasonRentEstimate | null = null
@@ -175,13 +258,13 @@ export function publicRentability(raw: unknown): PropertySaleRentability | null 
   }
   if (!annual && !season) return null
   return {
-    version: 1,
     priceUsd,
     usdUyu,
     annual,
     season,
     pricePosition:
       row.pricePosition === 'premium' || row.pricePosition === 'below' ? row.pricePosition : null,
+    deal: annual && publicRentalDeal(row.deal),
   }
 }
 
@@ -374,13 +457,31 @@ export interface YieldValidation {
   saleN: number
   rentN: number
 }
+/** How far the estimates fell from rents that were known (docs/app/PROPERTY_YIELD.md). */
+export interface YieldAccuracy {
+  n: number
+  medianErrorPct: number
+  within20Pct: number
+  rangeHoldsPct: number | null
+  rows: {
+    place: string
+    propertyType: 'casa' | 'apartamento'
+    n: number
+    medianErrorPct: number
+    within20Pct: number
+  }[]
+  /** Against the rent that homes on sale say their tenant pays. Positive bias: we estimate above. */
+  rented: { n: number; medianErrorPct: number; biasPct: number } | null
+}
+
 export interface PublicYieldSnapshot {
   generatedAt: string
   seasonalReadAt: string | null
   annualZones: AnnualZone[]
   seasonZones: SeasonZone[]
   validation: YieldValidation[]
-  coverage: { withAnnual: number; withSeason: number }
+  coverage: { withAnnual: number; withSeason: number; deals: number }
+  accuracy: YieldAccuracy | null
 }
 
 const text = (value: unknown, max = 120) => (typeof value === 'string' ? value.slice(0, max) : '')
@@ -403,6 +504,48 @@ function zoneBase(row: Record<string, any>): YieldZoneBase | null {
     bedrooms,
     saleN,
     saleMedianUsd,
+  }
+}
+
+function publicAccuracy(raw: unknown): YieldAccuracy | null {
+  if (!raw || typeof raw !== 'object') return null
+  const row = raw as Record<string, any>
+  const n = count(row.n),
+    medianErrorPct = positive(row.medianErrorPct, 100),
+    within20Pct = positive(row.within20Pct, 100)
+  if (!n || !medianErrorPct || !within20Pct) return null
+  const rentedN = count(row.rented?.n),
+    rentedError = positive(row.rented?.medianErrorPct, 100),
+    biasPct = row.rented?.biasPct
+  return {
+    n,
+    medianErrorPct,
+    within20Pct,
+    rangeHoldsPct: positive(row.rangeHoldsPct, 100),
+    rows: (Array.isArray(row.rows) ? row.rows : [])
+      .slice(0, 20)
+      .flatMap((item: Record<string, any>) => {
+        const place = text(item?.place, 40),
+          known = count(item?.n),
+          error = positive(item?.medianErrorPct, 100),
+          near = positive(item?.within20Pct, 100)
+        return place && known && error && near
+          ? [
+              {
+                place,
+                propertyType:
+                  item.propertyType === 'casa' ? ('casa' as const) : ('apartamento' as const),
+                n: known,
+                medianErrorPct: error,
+                within20Pct: near,
+              },
+            ]
+          : []
+      }),
+    rented:
+      rentedN && rentedError && typeof biasPct === 'number' && Math.abs(biasPct) <= 100
+        ? { n: rentedN, medianErrorPct: rentedError, biasPct }
+        : null,
   }
 }
 
@@ -456,6 +599,8 @@ export function publicYieldSnapshot(raw: unknown): PublicYieldSnapshot | null {
     coverage: {
       withAnnual: count(doc.coverage?.withAnnual) ?? 0,
       withSeason: count(doc.coverage?.withSeason) ?? 0,
+      deals: count(doc.coverage?.deals) ?? 0,
     },
+    accuracy: publicAccuracy(doc.accuracy),
   }
 }

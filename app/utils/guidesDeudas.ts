@@ -26,8 +26,14 @@ export const deudasGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Cuántos años tienen para cobrarte?',
-        body: 'Diez años desde que la deuda es exigible, sea civil o comercial. A los cinco años el acreedor pierde la vía ejecutiva, que es el juicio rápido, pero conserva la acción ordinaria hasta los diez.',
+        body: 'La regla general es diez años desde que la deuda es exigible, sea civil o comercial. A los cinco años el acreedor pierde la vía ejecutiva, que es el juicio rápido, pero conserva la acción ordinaria hasta los diez.',
         blocks: [
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Hay plazos más cortos',
+            text: 'Los vales y los intereses atrasados tienen un plazo más corto, que se explica en la sección siguiente.',
+          },
           {
             type: 'list',
             items: [
@@ -441,7 +447,7 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'La excepción que está en la ley: el hipotecario para vivienda',
-        body: 'Si tu préstamo hipotecario es para vivienda, podés cancelar todo o parte del capital que debés cuando pasaron por lo menos cinco años desde el otorgamiento. Antes de ese plazo manda lo que hayas firmado.',
+        body: 'Si tu hipotecario es para vivienda, podés cancelar todo o parte del capital que debés si pasaron por lo menos cinco años desde el otorgamiento. Además pagás los intereses devengados y los costos administrativos y financieros que la cancelación le genera al acreedor.',
         blocks: [
           {
             type: 'text',
@@ -450,16 +456,16 @@ export const deudasGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Intereses:** junto con el capital, pagás los devengados hasta ese momento.',
-              '**Costos administrativos:** los que la cancelación le genera al acreedor. No pueden superar el 1 % del saldo de capital adeudado.',
-              '**Costos financieros:** compensan al acreedor por la pérdida de reinversión. Se calculan con las tasas medias para préstamos de vivienda que publica el Banco Central en la moneda del préstamo.',
+              '**Intereses:** se cuentan hasta el momento de la cancelación.',
+              '**Costos administrativos:** no pueden superar el 1 % del saldo de capital adeudado.',
+              '**Costos financieros:** compensan la pérdida de reinversión. Se calculan con las tasas medias para préstamos de vivienda que publica el Banco Central en la moneda del préstamo.',
             ],
           },
           {
             type: 'note',
             tone: 'warning',
-            title: 'No podés perder este derecho',
-            text: 'El artículo termina así: "La facultad concedida al deudor en este artículo es irrenunciable". Una cláusula de tu contrato que diga lo contrario no te lo quita.',
+            title: 'No podés renunciar a este derecho',
+            text: 'El artículo termina así: "La facultad concedida al deudor en este artículo es irrenunciable". Desde los cinco años del otorgamiento, una cláusula de tu contrato que diga lo contrario no te la quita. Antes de ese plazo manda lo que hayas firmado.',
           },
         ],
         links: [
@@ -664,7 +670,8 @@ export const deudasGuides: readonly Guide[] = [
             items: [
               '**Hasta que eso pase**, un pago al acreedor original sigue siendo válido.',
               '**Con cualquiera de esas diligencias**, quedás vinculado con el nuevo acreedor y ya no podés pagarle lícitamente a otro.',
-              '**Ejemplo de consentimiento por adelantado:** en los términos de PreXtamo, el prestatario "desde ya acepta expresamente la cesión" que el prestamista pueda hacer. Alcanza con comunicársela a su correo.',
+              '**Ejemplo de consentimiento por adelantado:** en los términos de PreXtamo, el prestatario "desde ya acepta expresamente la cesión" que el prestamista pueda hacer.',
+              '**Según esos mismos términos**, alcanza con comunicársela a su correo electrónico.',
             ],
           },
           {
@@ -677,35 +684,36 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'La notificación, y los tres días que casi nadie mira',
-        body: 'Si no hay una cláusula especial, te tienen que mostrar el documento de la deuda con la constancia de a quién se transfirió, firmada por quien la vendió. Desde la notificación tenés tres días para hacer conocer tu negativa.',
+        body: 'Si no querés reconocer al comprador como acreedor y pensás oponer una excepción que no resulte de la misma naturaleza del crédito, tenés tres días desde la notificación para hacer conocer tu negativa; si no, se supone que consentiste la cesión.',
         blocks: [
           {
             type: 'list',
             items: [
+              '**Si no hay una cláusula especial**, te tienen que mostrar el documento de la deuda con la constancia de a quién se transfirió, firmada por quien la vendió.',
               '**Artículo 1757 del Código Civil:** se notifica "con exhibición del título, que llevará anotado el traspaso del derecho con la designación del cesionario y bajo la firma del cedente".',
               '**No es lo mismo** un mensaje que diga "compramos su deuda" sin nada de eso.',
             ],
           },
           {
             type: 'text',
-            text: 'El plazo sale del artículo 1759. Corre si no querés reconocer al cesionario como acreedor y pensás oponer una excepción que no resulte de la misma naturaleza del crédito: tenés que hacer conocer tu negativa "dentro de tres días".',
+            text: 'El plazo para la negativa sale del artículo 1759, que pide hacerla conocer "dentro de tres días".',
           },
           {
             type: 'note',
             tone: 'warning',
             title: 'Contestá por escrito enseguida',
-            text: 'Pasados los tres días, se supone que consentiste la cesión. Si recibís una notificación formal y tenés algo que discutir, respondé y guardá la constancia de que lo hiciste.',
+            text: 'Si recibís una notificación formal y tenés algo que discutir, respondé y guardá la constancia de que lo hiciste.',
           },
         ],
       },
       {
         heading: '¿El que compró puede cobrarte más que el banco?',
-        body: 'El comprador no adquiere una deuda nueva: adquiere la misma, con sus condiciones y sus defensas. Si el monto es mucho mayor que lo que pediste, suele ser por los intereses moratorios.',
+        body: 'El comprador adquiere la misma deuda, con sus condiciones, y, salvo que hayas consentido la cesión, podés oponerle las mismas defensas que al acreedor original. Si el monto es mucho mayor que lo que pediste, suele ser por los intereses moratorios.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Tus defensas:** según el artículo 1760 del Código Civil, podés oponerle al cesionario "todas las excepciones que habría podido oponer al cedente, aun las meramente personales", salvo que hayas consentido la cesión.',
+              '**Tus defensas:** según el artículo 1760 del Código Civil, son "todas las excepciones que habría podido oponer al cedente, aun las meramente personales", salvo que hayas consentido la cesión.',
               '**Viajan con el crédito** las cuotas que pagaste, un error de cálculo o que la deuda ya haya prescripto.',
               '**Garantes:** el comprador también puede reclamarle a quien salió de garante. Según el artículo 1761, la cesión "comprende sus accesorios, como las fianzas, prendas, hipotecas o privilegios".',
               '**Por qué crece el saldo:** Defensa del Consumidor recuerda que los intereses moratorios son capitalizables, y que por eso los saldos pueden distanciarse mucho del monto original.',
@@ -774,9 +782,9 @@ export const deudasGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Saber qué dice de vos:** tenés derecho de acceso, gratuito a intervalos de seis meses. Te tienen que entregar la información dentro de los cinco días hábiles.',
-              '**Cuando pagues:** el acreedor tiene cinco días hábiles para comunicar la cancelación, y la base, tres días hábiles para actualizarla.',
-              '**Después de pagar:** el registro queda, con la mención de que se pagó, hasta cinco años.',
+              '**Qué dice de vos el Clearing:** la Ley 18.331 te da derecho de acceso, gratuito a intervalos de seis meses, y obliga a entregarte la información dentro de los cinco días hábiles.',
+              '**Cuando pagues:** el acreedor tiene cinco días hábiles para comunicar la cancelación, y el Clearing, tres días hábiles para actualizarla.',
+              '**Después de pagar:** el registro queda en el Clearing, con la mención de que se pagó, hasta cinco años.',
             ],
           },
         ],
@@ -1052,7 +1060,7 @@ export const deudasGuides: readonly Guide[] = [
               },
               {
                 title: 'Esperá la respuesta',
-                text: 'Si no lo resuelven en el momento, el procedimiento de reclamos que exige el Banco Central les da hasta quince días corridos, prorrogables por única vez por otros quince con aviso fundado.',
+                text: 'Si no lo resuelven en el momento, el procedimiento de reclamos que exige el Banco Central les da hasta quince días corridos para responder, prorrogables por única vez por otros quince con aviso fundado.',
               },
               {
                 title: 'Si no te conforma',
@@ -1061,14 +1069,14 @@ export const deudasGuides: readonly Guide[] = [
             ],
           },
           {
-            type: 'text',
-            text: '**Si además das de baja la tarjeta:** el contrato tiene que decir cómo te devuelven el cargo anual o cualquier otro concepto cobrado por adelantado por los meses no usados. Pedí que eso y el saldo a favor se liquiden juntos.',
-          },
-          {
             type: 'note',
             tone: 'info',
-            title: 'Sin plazo específico',
-            text: 'No encontramos una norma del Banco Central que fije un plazo para devolver un saldo a favor de tarjeta. El camino es el del contrato y, si hace falta, el del reclamo.',
+            title: 'Sin plazo específico de devolución',
+            text: 'El plazo de los reclamos es para contestarte, no para devolverte el saldo. No encontramos una norma del Banco Central que fije un plazo específico para esa devolución: el camino es el del contrato y, si hace falta, el del reclamo.',
+          },
+          {
+            type: 'text',
+            text: '**Si además das de baja la tarjeta:** el contrato tiene que decir cómo te devuelven el cargo anual o cualquier otro concepto cobrado por adelantado por los meses no usados. Pedí que eso y el saldo a favor se liquiden juntos.',
           },
         ],
         links: [
@@ -1164,12 +1172,12 @@ export const deudasGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Qué protege, y la fecha que decide todo',
-        body: 'Protege tu inmueble frente a tus propios acreedores, pero sólo por deudas posteriores a la constitución. Una deuda que ya existía cuando declaraste el bien queda afuera.',
+        body: 'El bien de familia es un inmueble que su dueño declara protegido frente a sus propios acreedores. Una vez inscripto como tal, no es embargable por deudas contraídas con posterioridad a su constitución (art. 9); las que ya existían cuando lo declaraste quedan afuera.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Efecto central (art. 9):** una vez inscripto, no es embargable por esas deudas ni puede ejecutarse, ni siquiera en el concurso o la quiebra del titular.',
+              '**Por esas deudas posteriores** tampoco puede ejecutarse, ni siquiera en el concurso o la quiebra del titular (art. 9).',
               '**Si ya está hipotecado o gravado** para garantizar una obligación, no se puede constituir (art. 7), salvo hipoteca a favor del Banco Hipotecario o del tercero que hizo posible la compra.',
               '**Norma:** Decreto-Ley 15.597, de julio de 1984. Derogó la Ley 9.770 de 1938 y es de orden público (art. 17).',
             ],
@@ -1214,7 +1222,7 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué inmueble, y quién lo puede declarar',
-        body: 'Lo puede declarar toda persona capaz de contratar, sobre un inmueble propio (art. 1) ocupado y explotado por la familia (art. 2).',
+        body: 'Lo puede declarar toda persona capaz de contratar, sobre un inmueble propio (art. 1). Tiene que ser una casa o finca rústica ocupada y explotada por la familia (art. 2).',
         blocks: [
           {
             type: 'list',
@@ -1285,7 +1293,7 @@ export const deudasGuides: readonly Guide[] = [
               '**Si no aceptás la tasación,** el valor lo fijan peritos: uno designado por el Banco, uno por el reclamante y, si no coinciden, un tercero designado por esos dos.',
               '**Si falta publicar o inscribir,** el art. 8 dice que la constitución no es oponible a terceros.',
               '**Sin costo (art. 16):** tasaciones y certificados del Banco Hipotecario, certificados de los registros públicos, publicaciones en el Diario Oficial e inscripciones en el Registro de la Propiedad.',
-              '**Diario local:** su publicación no está en la lista de lo que no tiene costo.',
+              '**Fuera de lo gratuito:** el art. 16 enumera lo que no tiene costo, y la publicación en el diario local no está en esa lista.',
             ],
           },
         ],
@@ -1320,7 +1328,7 @@ export const deudasGuides: readonly Guide[] = [
             caption: 'Quién administra en cada caso',
             headers: [{ title: 'Caso' }, { title: 'Quién administra' }, { title: 'Hasta cuándo' }],
             rows: [
-              ['Muere un cónyuge (art. 13)', 'El que sobrevive', 'No se indica'],
+              ['Muere un cónyuge (art. 13)', 'El que sobrevive', 'Esta guía no lo precisa'],
               [
                 'Mueren los dos (art. 13)',
                 'Un tutor, con el inmueble en indivisión',
@@ -1349,20 +1357,20 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         heading: 'Lo que cobra el escribano, y el número que no publicamos',
-        body: 'La escritura de constitución tiene un honorario de UR 12, según el Arancel Oficial de la Asociación de Escribanos del Uruguay actualizado a octubre de 2025 (art. 2.º, literal C).',
+        body: 'El Arancel Oficial de la Asociación de Escribanos del Uruguay, actualizado a octubre de 2025, fija UR 12 por la escritura de constitución de bien de familia (art. 2.º, literal C).',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Sin honorarios:** si la tasación del Banco Hipotecario no supera las UR 1.000 y la hace la Clínica y Consultoría Notarial de la Facultad de Derecho (art. 29, literal f, del arancel).',
+              '**Sin honorarios:** si la tasación del Banco Hipotecario no supera las UR 1.000 y la escritura la hace la Clínica y Consultoría Notarial de la Facultad de Derecho (art. 29, literal f, del arancel).',
               '**Se suma el diario local:** el art. 16 del decreto-ley no hace gratuita esa publicación.',
             ],
           },
           {
             type: 'note',
             tone: 'info',
-            title: 'Falta el tope vigente',
-            text: 'El art. 5 manda actualizarlo cada año, pero el único decreto que encontramos publicado es el de 1984. Publicamos ése con su fecha en vez de inventar el de hoy.',
+            title: 'Falta el tope de valor vigente',
+            text: 'El art. 5 del decreto-ley manda actualizar cada año el tope de valor del inmueble, pero el único decreto que encontramos publicado es el de 1984. Publicamos ése con su fecha en vez de inventar el de hoy.',
           },
           {
             type: 'text',

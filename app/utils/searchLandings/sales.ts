@@ -3,6 +3,7 @@
 // least 15 adverts that day. PURE module.
 import { slugifyText } from '../longform'
 import { propertyMacroZone } from '../propertyMacroZones'
+import { RENT_DEALS_PATH } from '../propertySales'
 import type { SearchLanding } from './core'
 import { bedroomPrices, neighborhoodPrices } from './housing'
 
@@ -81,6 +82,18 @@ function placeLanding(type: SaleType, place: Place): SearchLanding {
         ),
   }
 }
+
+/** The directory with only its opportunities to buy and rent out (classes/propertyyield/deals.ts). */
+export const RENT_DEALS_LANDING: SearchLanding = Object.freeze({
+  path: RENT_DEALS_PATH,
+  filters: { rentDeal: '1' },
+  name: 'Oportunidades de compra para alquilar',
+  title: 'Oportunidades de compra para alquilar',
+  lead: 'Casas y apartamentos en venta que, alquilados, dejan más que lo usual en su zona, aun con el alquiler más bajo que estimamos.',
+  pitch:
+    ', ordenadas por lo que dejan al año después de gastos. Con el alquiler estimado, los avisos parecidos y qué revisar antes de comprar.',
+  noun: 'viviendas para comprar y alquilar',
+})
 
 /** Cheap homes, by a ceiling the page says out loud. */
 const CHEAP_USD = 100_000

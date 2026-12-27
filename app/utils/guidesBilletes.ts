@@ -62,7 +62,7 @@ export const billetesGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'La norma mira el pedazo que queda, no el que falta',
-        body: 'Un banco te lo tiene que cambiar si queda una sola pieza con más del 60 % del billete completo, o si está partido y se puede reconstituir casi entero con partes del mismo ejemplar.',
+        body: 'Salvo el entintado por un sistema antirrobo, que tiene régimen propio, un banco te lo tiene que cambiar si queda más del 60 % del billete completo en una sola pieza, o si se partió y puede reconstituirse en su casi totalidad con partes del mismo ejemplar.',
         blocks: [
           {
             type: 'text',
@@ -71,7 +71,7 @@ export const billetesGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Billete deteriorado (artículo 57):** todo billete legítimo con la superficie alterada, salvo el entintado, que tiene régimen propio.',
+              '**Billete deteriorado (artículo 57):** todo billete legítimo con la superficie alterada, salvo el entintado.',
               '**Deteriorado a efectos del canje (artículo 57.1):** el dividido, perforado, escrito, borrado, manchado, descolorido, sucio, quemado o cercenado que además cumpla una de esas dos condiciones.',
             ],
           },
@@ -165,11 +165,11 @@ export const billetesGuides: readonly Guide[] = [
       },
       {
         heading: 'El billete entintado no se cambia (y no te lo pueden exigir)',
-        body: 'Si sos persona física o jurídica, el billete entintado te lo retienen y no te lo reemplazan. No tiene valor circulatorio y nadie está obligado a aceptarlo como pago.',
+        body: 'El billete entintado, es decir, el manchado por el sistema antirrobo de un banco, no tiene valor circulatorio: nadie está obligado a aceptarlo como pago. Los que presentan personas físicas o jurídicas se retienen y no serán reemplazados.',
         blocks: [
           {
             type: 'text',
-            text: 'El artículo 57 bis llama entintado al billete legítimo manchado por un sistema antirrobo, que los bancos pueden usar en cajeros y transportes de valores. Por no tener valor circulatorio, pierde su poder cancelatorio de obligaciones.',
+            text: 'La definición es del artículo 57 bis: es un billete legítimo con la superficie manchada con tinta por ese sistema, que los bancos pueden usar en cajeros y transportes de valores. Al no tener ese valor, pierde su poder cancelatorio de obligaciones.',
           },
           {
             type: 'table',
@@ -192,7 +192,7 @@ export const billetesGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Si te quieren pagar con uno',
-            text: 'No estás obligado a aceptarlo. Si lo tomás, no lo vas a poder cambiar.',
+            text: 'Podés rechazarlo. Si lo tomás, no lo vas a poder cambiar.',
           },
         ],
       },
@@ -276,22 +276,13 @@ export const billetesGuides: readonly Guide[] = [
       },
       {
         heading: 'Dónde llevarlo, y un dato de horario que cambia el viaje',
-        body: 'Llevalo a un banco del sistema financiero, el único con canje obligatorio escrito. El Banco Central del Uruguay también se nombra a sí mismo como lugar de canje: para un canje en mano, el día es el jueves.',
+        body: 'Llevalo a un banco del sistema financiero, el único con canje obligatorio escrito. El Banco Central del Uruguay también se nombra lugar de canje: según su sitio al 24 de noviembre de 2026, la caja atiende al público sólo los jueves de 12 a 16. Confirmalo antes de ir.',
         blocks: [
-          {
-            type: 'table',
-            caption: 'Horarios del Banco Central',
-            headers: [{ title: 'Servicio' }, { title: 'Días' }, { title: 'Horario' }],
-            rows: [
-              ['Atención al público', 'Lunes a viernes', '12 a 16 horas'],
-              ['Caja de atención al público', 'Sólo los jueves', '12 a 16'],
-            ],
-          },
           {
             type: 'list',
             items: [
-              '**Fecha del dato:** son los horarios que el sitio del Banco Central publicaba el 24 de noviembre de 2026. Miralos antes de salir.',
               '**Sede del Banco Central:** Diagonal Fabini 777, Montevideo.',
+              '**Atención al público del Banco Central:** de lunes a viernes de 12 a 16 horas, según la misma publicación. Para un canje en mano, lo que cuenta es el día de caja.',
               '**Casa de cambio:** puede aceptarlo, pero no está obligada.',
             ],
           },

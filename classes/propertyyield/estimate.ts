@@ -3,9 +3,13 @@
 // Pure. The job (sync_property_opportunities.ts) hands it the rental universe the opportunity engine
 // already reads, the temporary-rental adverts of sync_seasonal_rentals.ts and the public sale rows,
 // and writes the result into each sale row and into one snapshot. Rules, all measurable:
-//   * a cohort is fixed BEFORE looking at prices: same department, zone, housing type and bedrooms;
-//     the zone is the advert's neighbourhood, else its locality, else (small departments only) the
-//     department. No cohort reaches across types or bedroom counts.
+//   * the year-round rent of a home comes from the adverts most like it, corrected by what differs
+//     (askingModel.ts), with a range calibrated on adverts whose rent is known. The zone is the
+//     advert's neighbourhood and the next streets, else its locality, else (small departments only)
+//     the department.
+//   * the tables by zone, the summer figures and `homesIn` are medians of a cohort fixed BEFORE
+//     looking at prices: same department, zone, housing type and bedrooms.
+//   * furniture is never counted: an advert of a sale that says "amoblado" is estimated as empty.
 //   * asking rents, not signed contracts, and gross figures: costs, vacancy and taxes are the
 //     reader's to add in the ficha calculator (app/utils/propertyRentability.ts), with the advert's
 //     own common expenses filled in.
@@ -15,10 +19,17 @@
 import { flatten } from "../rentals/normalize";
 import type { OpportunityListing } from "../propertyopportunities/types";
 import type { PublicSaleListing } from "../propertysales/types";
+import {
+  buildAskingModel, DIVERSE_DEPARTMENTS, saysBrandNew, saysFurnished, saysGarage,
+  type AskingModel, type AskingObservation, type HomeFeatures, type KnownAsk,
+} from "./askingModel";
+import { declaredRentUsd } from "./advertText";
+import { rentalDeals, type RentEvidence } from "./deals";
+import { netYieldPct } from "./net";
 import { februaryOf, januaryOf } from "./seasonalSource";
 import type {
   AnnualRentEstimate, AnnualZoneRow, HousingType, PropertyYieldSnapshot, SaleRentability, SeasonRentEstimate,
-  SeasonZoneRow, SeasonalRentalListing, YieldScope, YieldValidationRow,
+  SeasonZoneRow, SeasonalRentalListing, YieldAccuracy, YieldAccuracyRow, YieldScope, YieldValidationRow,
 } from "./types";
 
 export const YIELD_POLICY = Object.freeze({
@@ -45,10 +56,12 @@ export const YIELD_POLICY = Object.freeze({
   bedroomsCap: 5,
   /** Values beyond q25/3 … q75×3 of their own cohort are typos (pesos as dollars, a day as a month). */
   bandFactor: 3,
+  /** Known adverts estimated blind on every run, to set the range and publish the error. */
+  accuracySample: 4000,
+  /** Comparables stored with each estimate: what the ficha shows. */
+  comparables: 6,
 });
 
-/** Departments too varied to be one zone: there the department never stands in for a neighbourhood. */
-const DIVERSE_DEPARTMENTS = new Set(["montevideo", "maldonado", "canelones", "rocha", "colonia"]);
 const DAY = 86_400_000;
 
 // What a rental advert says about its own term. Measured 2026-12-06 on Punta del Este apartments:
@@ -96,7 +109,7 @@ const bedroomsKey = (bedrooms: number | null): number | null =>
 
 const cohortKey = (zone: string, type: HousingType, bedrooms: number) => `${zone}|${type}|${bedrooms}`;
 
-interface RentPoint { monthlyUsd: number; perM2: number | null; seller: string }
+interface RentPoint { monthlyUsd: number; seller: string }
 interface SeasonPoint { january: number; february: number | null; reveillon: number | null; seller: string }
 interface SalePoint { priceUsd: number; clean: boolean; builtM2: number | null }
 
@@ -123,14 +136,29 @@ export function saleUsd(price: PublicSaleListing["price"], usdUyu: number): numb
   return usdUyu > 0 ? price.amount / usdUyu : null;
 }
 
+/** Monthly common expenses the advert gives, in dollars. */
+export function saleExpensesUsd(row: Pick<PublicSaleListing, "expenses">, usdUyu: number): number | null {
+  if (!row.expenses) return null;
+  return row.expenses.currency === "USD" ? row.expenses.amount : row.expenses.amount / usdUyu;
+}
+
 function saleArea(row: Pick<PublicSaleListing, "areas" | "propertyType">): number | null {
   const area = row.areas?.built ?? (row.propertyType === "apartamento" ? row.areas?.total : null) ?? null;
   return area !== null && area >= 15 && area <= 2000 ? area : null;
 }
 
-function rentArea(row: OpportunityListing): number | null {
-  if (!row.area || row.area.basis === "reported") return null;
-  return row.area.value >= 15 && row.area.value <= 2000 ? row.area.value : null;
+/** The home of a sale advert as the asking model reads it. */
+export function saleFeatures(row: PublicSaleListing, bedrooms: number): HomeFeatures {
+  const text = `${row.title} ${row.description}`;
+  return {
+    department: row.department, locality: row.locality, neighborhood: row.neighborhood, propertyType: row.propertyType,
+    bedrooms, bathrooms: row.bathrooms,
+    // For a house the unlabelled surface may be the plot; for a flat it is the flat.
+    areaM2: saleArea(row) ?? (row.propertyType === "apartamento" ? row.areas?.reported ?? null : null),
+    // Sold apart, it is not part of what this price buys.
+    garage: !row.conditions?.includes("optional_parking") && ((row.parkingSpaces ?? 0) > 0 || saysGarage(text)),
+    furnished: false, brandNew: saysBrandNew(text), point: row.geo ? { lat: row.geo.lat, lng: row.geo.lng } : null,
+  };
 }
 
 const fresh = (iso: string, now: number, days: number): boolean => {
@@ -149,12 +177,15 @@ export interface YieldModelInput {
 /** What the finished homes of one neighbourhood sell and rent for, with no advert in the middle. */
 export interface HomeMarket {
   sale: { medianUsd: number; medianBuiltM2: number; n: number };
-  annual: Pick<AnnualRentEstimate, "rentUsd" | "q25Usd" | "q75Usd" | "n" | "summerMarket"> | null;
+  annual: { rentUsd: number; q25Usd: number; q75Usd: number; n: number; summerMarket: boolean } | null;
   season: Pick<SeasonRentEstimate, "januaryUsd" | "q25Usd" | "q75Usd" | "n"> | null;
 }
 
 export interface YieldModel {
+  /** One advert on its own, without the verdict that needs the others (`deal` stays null). */
   rentabilityOf(sale: PublicSaleListing): SaleRentability | null;
+  /** The estimate of every advert of `sales`, by key, with the opportunities to buy and rent out. */
+  estimates(): Map<string, SaleRentability>;
   /** Homes of that exact neighbourhood, type and bedrooms; `null` without enough homes on sale. */
   homesIn(department: string, neighborhood: string, propertyType: HousingType, bedrooms: number): HomeMarket | null;
   snapshot(seasonalReadAt: string | null): PropertyYieldSnapshot;
@@ -194,22 +225,32 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
   }
 
   let annualRentals = 0;
+  const observations: AskingObservation[] = [];
   for (const row of latest.values()) {
     const bedrooms = bedroomsKey(row.bedrooms);
     if (bedrooms === null || !(row.price.amount > 0)) continue;
     const term = rentalTerm(`${row.title} ${row.description}`);
     if (term === "season") continue;
     const monthlyUsd = row.price.currency === "USD" ? row.price.amount : row.price.amount / input.usdUyu;
-    const area = rentArea(row);
-    const point = { monthlyUsd, perM2: area ? monthlyUsd / area : null, seller: row.sellerName };
-    let used = false;
-    for (const zone of Object.values(zoneKeys(row.department, row.locality, row.neighborhood))) {
-      if (term !== "annual" && (summerZones.get(zone!) || 0) >= YIELD_POLICY.seasonalZoneAdverts) continue;
-      push(rent, cohortKey(zone!, row.propertyType, bedrooms), point); used = true;
+    const point = { monthlyUsd, seller: row.sellerName };
+    const scopes: Partial<Record<YieldScope, string>> = {};
+    for (const [scope, zone] of Object.entries(zoneKeys(row.department, row.locality, row.neighborhood)) as [YieldScope, string][]) {
+      if (term !== "annual" && (summerZones.get(zone) || 0) >= YIELD_POLICY.seasonalZoneAdverts) continue;
+      push(rent, cohortKey(zone, row.propertyType, bedrooms), point); scopes[scope] = zone;
     }
-    if (used) annualRentals++;
+    if (!Object.keys(scopes).length) continue;
+    annualRentals++;
+    const text = `${row.title} ${row.description}`;
+    observations.push({
+      id: row.propertyKey || row.id, seller: row.sellerName, askUsd: monthlyUsd, scopes,
+      department: row.department, locality: row.locality, neighborhood: row.neighborhood, propertyType: row.propertyType,
+      bedrooms, bathrooms: row.bathrooms, areaM2: row.area?.value ?? null,
+      garage: (row.parkingSpaces ?? 0) > 0 || saysGarage(text), furnished: row.furnished === true || saysFurnished(text),
+      brandNew: saysBrandNew(text), point: row.geo ? { lat: row.geo.lat, lng: row.geo.lng } : null,
+    });
   }
 
+  const saleObservations: AskingObservation[] = [];
   for (const row of input.sales) {
     const bedrooms = bedroomsKey(row.bedrooms), priceUsd = saleUsd(row.price, input.usdUyu);
     if (bedrooms === null || priceUsd === null) continue;
@@ -217,21 +258,27 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
     const clean = !row.conditions?.some(condition => condition === "project" || condition === "occupied" || condition === "needs_renovation");
     const builtM2 = saleArea(row);
     for (const zone of Object.values(zones)) push(sale, cohortKey(zone!, row.propertyType, bedrooms), { priceUsd, clean, builtM2 });
+    if (clean) saleObservations.push({ ...saleFeatures(row, bedrooms), id: row.key, seller: row.sellerName, askUsd: priceUsd, scopes: zones });
     if (zones.barrio && !zoneLabel.has(zones.barrio)) {
       zoneLabel.set(zones.barrio, { department: row.department, locality: row.locality, neighborhood: row.neighborhood });
     }
   }
 
-  const annualCache = new Map<string, { values: number[]; perM2: number[]; n: number } | null>();
+  // Fitted the first time an estimate needs them: the lands job only asks for `homesIn`.
+  let rentModel: AskingModel | null = null, accuracy: YieldAccuracy | null = null, priceModel: AskingModel | null = null;
+  const rents = (): AskingModel => {
+    if (rentModel) return rentModel;
+    rentModel = buildAskingModel(observations);
+    accuracy = accuracyOf(rentModel);
+    return rentModel;
+  };
+  const annualCache = new Map<string, { values: number[]; n: number } | null>();
   const annualCohort = (key: string, scope: YieldScope) => {
     if (annualCache.has(key)) return annualCache.get(key)!;
     const points = rent.get(key) || [];
     const values = banded(points.map(point => point.monthlyUsd));
     const ok = values.length >= YIELD_POLICY.minimumAnnual[scope] && sellers(points) >= YIELD_POLICY.minimumAnnualSellers;
-    const low = values[0] ?? 0, high = values.at(-1) ?? 0;
-    const perM2 = points.filter(point => point.perM2 !== null && point.monthlyUsd >= low && point.monthlyUsd <= high)
-      .map(point => point.perM2!).sort((a, b) => a - b);
-    const result = ok ? { values, perM2, n: values.length } : null;
+    const result = ok ? { values, n: values.length } : null;
     annualCache.set(key, result);
     return result;
   };
@@ -261,26 +308,28 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
   const isSummerMarket = (zones: Partial<Record<YieldScope, string>>): boolean =>
     Object.values(zones).some(zone => (summerZones.get(zone!) || 0) >= YIELD_POLICY.seasonalZoneAdverts);
 
+  /** What the opportunities ask of each estimate and nobody publishes. */
+  const evidence = new Map<string, RentEvidence>();
+  /** Estimate over what the tenant pays, of every advert that says it. */
+  const rented: number[] = [];
   const annualOf = (row: PublicSaleListing, priceUsd: number, bedrooms: number): AnnualRentEstimate | null => {
     const zones = zoneKeys(row.department, row.locality, row.neighborhood);
-    for (const scope of ["barrio", "localidad", "departamento"] as const) {
-      if (!zones[scope]) continue;
-      const cohort = annualCohort(cohortKey(zones[scope]!, row.propertyType, bedrooms), scope);
-      if (!cohort) continue;
-      const q25 = quantile(cohort.values, 0.25), median = quantile(cohort.values, 0.5), q75 = quantile(cohort.values, 0.75);
-      const area = saleArea(row);
-      let rentUsd = median, sizeAdjusted = false;
-      if (area && cohort.perM2.length >= YIELD_POLICY.minimumAnnual[scope]) {
-        // A size correction, kept inside the cohort's own central range: a 300 m² penthouse is not
-        // allowed to "earn" a rent no comparable home asks.
-        rentUsd = Math.min(q75, Math.max(q25, quantile(cohort.perM2, 0.5) * area));
-        sizeAdjusted = true;
-      }
-      const grossPct = 1200 * rentUsd / priceUsd;
-      if (grossPct < YIELD_POLICY.grossBand[0] || grossPct > YIELD_POLICY.grossBand[1]) return null;
-      return { rentUsd: round(rentUsd), q25Usd: round(q25), q75Usd: round(q75), n: cohort.n, scope, sizeAdjusted, summerMarket: isSummerMarket(zones), grossPct: round(grossPct, 2) };
-    }
-    return null;
+    const estimate = rents().estimate(saleFeatures(row, bedrooms), zones);
+    if (!estimate) return null;
+    const grossPct = 1200 * estimate.usd / priceUsd;
+    if (grossPct < YIELD_POLICY.grossBand[0] || grossPct > YIELD_POLICY.grossBand[1]) return null;
+    const summerMarket = isSummerMarket(zones), expensesUsd = saleExpensesUsd(row, input.usdUyu);
+    const net = (rentUsd: number) => netYieldPct({ priceUsd, rentUsd, expensesUsd, summerMarket });
+    const declared = declaredRentUsd(row, input.usdUyu);
+    if (declared !== null) rented.push(estimate.usd / declared);
+    evidence.set(row.key, { effectiveN: estimate.effectiveN, typicalAreaM2: estimate.typicalAreaM2, expensesUsd, net });
+    return {
+      rentUsd: round(estimate.usd), lowUsd: round(estimate.lowUsd), highUsd: round(estimate.highUsd), n: estimate.n, scope: estimate.scope,
+      errorPct: estimate.errorPct, summerMarket, grossPct: round(grossPct, 2), netPct: round(net(estimate.usd), 2),
+      // Far from any comparable it is more likely a figure we misread.
+      declaredRentUsd: declared !== null && declared > estimate.usd / 2 && declared < estimate.usd * 2 ? round(declared) : null,
+      comparables: estimate.comparables.slice(0, YIELD_POLICY.comparables).map(item => ({ key: item.id, usd: round(item.adjustedUsd) })),
+    };
   };
 
   const seasonOf = (row: PublicSaleListing, priceUsd: number, bedrooms: number): SeasonRentEstimate | null => {
@@ -317,7 +366,30 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
       if (priceUsd > quantile(peers, 0.9)) pricePosition = "premium";
       else if (priceUsd < quantile(peers, 0.1)) pricePosition = "below";
     }
-    return { version: 1, priceUsd: round(priceUsd), usdUyu: input.usdUyu, annual, season: seasonEstimate, pricePosition };
+    return { version: 2, priceUsd: round(priceUsd), usdUyu: input.usdUyu, annual, season: seasonEstimate, pricePosition, deal: null };
+  };
+
+  let published: Map<string, SaleRentability> | null = null;
+  const estimates: YieldModel["estimates"] = () => {
+    if (published) return published;
+    published = new Map();
+    for (const row of input.sales) {
+      const estimate = rentabilityOf(row);
+      if (estimate) published.set(row.key, estimate);
+    }
+    const askingPrice = (row: PublicSaleListing) => {
+      const bedrooms = bedroomsKey(row.bedrooms), priceUsd = saleUsd(row.price, input.usdUyu);
+      if (bedrooms === null || priceUsd === null) return null;
+      priceModel ??= buildAskingModel(saleObservations);
+      return priceModel.estimate(saleFeatures(row, bedrooms), zoneKeys(row.department, row.locality, row.neighborhood),
+        { hidden: other => other.id === row.key || other.askUsd === priceUsd });
+    };
+    if (accuracy && rented.length >= 40) {
+      const ratios = [...rented].sort((a, b) => a - b), errors = ratios.map(ratio => Math.abs(ratio - 1)).sort((a, b) => a - b);
+      accuracy = { ...accuracy, rented: { n: rented.length, medianErrorPct: round(100 * quantile(errors, 0.5), 1), biasPct: round(100 * (quantile(ratios, 0.5) - 1), 1) } };
+    }
+    for (const [key, deal] of rentalDeals(input.sales, published, evidence, askingPrice, now)) published.get(key)!.deal = deal;
+    return published;
   };
 
   const homesIn: YieldModel["homesIn"] = (department, neighborhood, propertyType, bedrooms) => {
@@ -370,21 +442,39 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
     }
     annualZones.sort((a, b) => b.grossPct - a.grossPct || b.saleN - a.saleN);
     seasonZones.sort((a, b) => b.januaryPct - a.januaryPct || b.saleN - a.saleN);
-    let withAnnual = 0, withSeason = 0;
-    for (const row of input.sales) {
-      const estimate = rentabilityOf(row);
-      if (estimate?.annual) withAnnual++;
-      if (estimate?.season) withSeason++;
+    let withAnnual = 0, withSeason = 0, deals = 0;
+    for (const estimate of estimates().values()) {
+      if (estimate.annual) withAnnual++;
+      if (estimate.season) withSeason++;
+      if (estimate.deal) deals++;
     }
     return {
       key: "uy", version: 1, generatedAt: new Date(now).toISOString(), usdUyu: input.usdUyu, seasonalReadAt,
       inputs: { sales: input.sales.length, annualRentals, seasonalRentals },
       annualZones: annualZones.slice(0, 600), seasonZones: seasonZones.slice(0, 400),
-      validation: validationRows(annualZones, seasonZones), coverage: { withAnnual, withSeason },
+      validation: validationRows(annualZones, seasonZones), coverage: { withAnnual, withSeason, deals }, accuracy,
     };
   };
 
-  return { rentabilityOf, homesIn, snapshot };
+  return { rentabilityOf, estimates, homesIn, snapshot };
+}
+
+const LARGE_DEPARTMENTS = ["Montevideo", "Canelones", "Maldonado"];
+
+/** Estimates a sample of adverts whose rent is known, and says how far it fell, by place and type. */
+function accuracyOf(model: AskingModel): YieldAccuracy | null {
+  const result = model.measure(YIELD_POLICY.accuracySample);
+  if (result.medianErrorPct === null || result.within20Pct === null) return null;
+  const errorsOf = (rows: readonly KnownAsk[]) => rows.flatMap(row => row.estimate ? [Math.abs(row.estimate.usd / row.askUsd - 1)] : []).sort((a, b) => a - b);
+  const rows: YieldAccuracyRow[] = [...LARGE_DEPARTMENTS, "resto"].flatMap(place => (["apartamento", "casa"] as const).flatMap(propertyType => {
+    const errors = errorsOf(result.rows.filter(row => row.propertyType === propertyType &&
+      (place === "resto" ? !LARGE_DEPARTMENTS.includes(row.department) : row.department === place)));
+    // With fewer known adverts the figure would move from one run to the next.
+    return errors.length < 40 ? [] : [{ place, propertyType, n: errors.length, medianErrorPct: round(100 * quantile(errors, 0.5), 1),
+      within20Pct: round(100 * errors.filter(error => error < 0.2).length / errors.length, 1) }];
+  }));
+  return { n: result.n, coveragePct: result.coveragePct, medianErrorPct: result.medianErrorPct, within20Pct: result.within20Pct,
+    rangeHoldsPct: result.rangeHoldsPct, rows, rented: null };
 }
 
 // ── The InfoCasas report, as El Observador published it ─────────────────────────────────────────

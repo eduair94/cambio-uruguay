@@ -20,7 +20,7 @@ export const viviendasJubiladosBpsGuide: Guide = {
   sections: [
     {
       heading: `La respuesta corta: ingresos de hasta ${tope} y no tener vivienda`,
-      body: `Podés entrar si sos jubilado o pensionista por sobrevivencia, vivís en el país, tus ingresos nominales no superan las ${tope} y no tenés vivienda.`,
+      body: `Tenés que ser jubilado o pensionista por sobrevivencia, vivir en el país y tener ingresos nominales que no superen las ${tope}. Ni vos ni quienes vayan a vivir con vos pueden tener vivienda ni derechos sobre una, ni estar en otro programa de vivienda.`,
       blocks: [
         {
           type: 'text',
@@ -29,9 +29,7 @@ export const viviendasJubiladosBpsGuide: Guide = {
         {
           type: 'list',
           items: [
-            '**Sin derechos sobre una vivienda:** no podés ser dueño, copropietario, promitente comprador, usufructuario ni titular del derecho de uso y habitación.',
-            '**Sin otro programa:** no podés estar en otro programa de vivienda.',
-            '**Quienes vivan con vos:** esas condiciones valen también para ellos.',
+            '**Qué derechos te dejan afuera:** ser dueño, copropietario, promitente comprador, usufructuario o titular del derecho de uso y habitación.',
             '**Qué ofrece:** vivienda, subsidio de alquiler (en dos variantes) y cupo cama. A todas se entra por la misma inscripción.',
           ],
         },
@@ -52,13 +50,13 @@ export const viviendasJubiladosBpsGuide: Guide = {
     },
     {
       heading: 'Qué ingresos cuentan para el tope',
-      body: 'Cuenta todo lo que cobrás de forma regular y permanente, no sólo lo del BPS. Se mira el nominal, antes de descuentos como el IASS.',
+      body: 'Cuenta todo lo que cobrás de forma regular y permanente, no sólo lo del BPS, salvo cuatro ingresos que el BPS no cuenta, como la prima por edad. Se mira el nominal, antes de descuentos como el IASS.',
       blocks: [
         {
           type: 'text',
           text: 'Si tenés recibos de otras cajas o ingresos del exterior, los tenés que presentar. Lo mismo vale para quien vaya a vivir con vos.',
         },
-        { type: 'text', text: 'Hay cuatro ingresos que el BPS no cuenta:' },
+        { type: 'text', text: 'Los cuatro ingresos que no se cuentan:' },
         {
           type: 'list',
           items: [
@@ -103,14 +101,14 @@ export const viviendasJubiladosBpsGuide: Guide = {
     },
     {
       heading: 'Cómo anotarte',
-      body: 'Te anotás en persona en las oficinas del BPS, de lunes a viernes de 9:15 a 16, con tu cédula de identidad vigente y en buen estado.',
+      body: 'Te anotás en persona en las oficinas del BPS, de lunes a viernes de 9:15 a 16, con tu cédula de identidad vigente y en buen estado. Si cobrás de otras cajas, tenés ingresos del exterior o vas a vivir con alguien, llevá también los papeles de la lista de abajo.',
       blocks: [
         {
           type: 'list',
           items: [
-            '**Si cobrás de otras cajas:** llevá los recibos.',
-            '**Si tenés ingresos del exterior:** llevá los comprobantes.',
-            '**Si vas a vivir con alguien:** llevá su cédula y su recibo de ingresos.',
+            '**Si cobrás de otras cajas:** los recibos.',
+            '**Si tenés ingresos del exterior:** los comprobantes.',
+            '**Si vas a vivir con alguien:** su cédula y su recibo de ingresos.',
           ],
         },
         {
@@ -129,7 +127,7 @@ export const viviendasJubiladosBpsGuide: Guide = {
         {
           type: 'note',
           tone: 'info',
-          title: 'No se sabe cuánto demora',
+          title: 'El BPS no publica cuánto demora',
           text: 'En el nuevo subsidio de alquiler, los beneficiarios se eligen entre los inscriptos según el orden del padrón. El BPS no publica tiempos de espera.',
         },
       ],

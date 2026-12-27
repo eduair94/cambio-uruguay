@@ -50,25 +50,24 @@ export const importacionGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto pagás: tres ejemplos',
-        body: 'Pagás el 22 % del valor de factura, con un mínimo equivalente a US$ 20 por envío, salvo que el paquete lleve sólo bienes exonerados. Los cupones no bajan la base: no cuenta lo que te quedó por pagar después de usarlos.',
+        body: 'Pagás 22 % de IVA sobre el valor de factura, mínimo US$ 20 por envío, salvo que lleve sólo bienes exonerados. Con el cupo anual agotado (tres envíos o US$ 800), pagás el 60 % si el envío no supera US$ 800 ni 20 kg; si los supera, va al régimen general con despachante.',
         blocks: [
           {
             type: 'text',
-            text: 'El mínimo se aplica en toda compra de menos de US$ 90,91, que es donde el 22 % da menos de US$ 20.',
-          },
-          {
-            type: 'list',
-            items: [
-              '**Si agotaste el cupo** (tres envíos o US$ 800 en el año) y el envío no supera US$ 800 ni 20 kg: la compra sale de la franquicia y paga la prestación única del 60 %.',
-              '**Si agotaste el cupo y el envío supera US$ 800 o 20 kg:** va al régimen general con despachante.',
-              '**Número final con flete y cargos:** está en la calculadora de impuestos de importación.',
-            ],
+            text: 'La base no es lo que te quedó por pagar después de los cupones. El mínimo es el equivalente a esos US$ 20 por envío postal y se aplica en toda compra de menos de US$ 90,91, que es donde el 22 % da menos de US$ 20.',
           },
           {
             type: 'note',
             tone: 'info',
             title: 'Pedí la liquidación discriminada',
-            text: 'Ni la guía del MEF ni las preguntas frecuentes de la Aduana nombran ese piso al explicar la franquicia. Pedile el detalle al operador.',
+            text: 'Ni la guía del MEF ni las preguntas frecuentes de la Aduana nombran el mínimo de US$ 20 de IVA al explicar la franquicia. Pedile el detalle al operador.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Con el cupo agotado:** la compra sale de la franquicia. El 60 % es la prestación única.',
+              '**Número final con flete y cargos:** está en la calculadora de impuestos de importación.',
+            ],
           },
         ],
         table: {
@@ -100,7 +99,7 @@ export const importacionGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuándo no pagás',
-        body: 'No pagás IVA en dos casos: envíos procedentes de Estados Unidos de hasta US$ 200 por envío y obsequios familiares genuinos. Igual te gastan cupo.',
+        body: 'No pagás IVA por envíos procedentes de Estados Unidos de hasta US$ 200 por envío (desde el 1.º de febrero de 2027, sólo si el vendedor figura en el registro de la Aduana) ni por obsequios familiares genuinos. Igual te gastan cupo.',
         blocks: [
           {
             type: 'list',
@@ -133,7 +132,7 @@ export const importacionGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Revisá la lista oficial',
-            text: 'Desde el 1.º de febrero de 2027, si el vendedor no está en la lista oficial, el envío paga.',
+            text: 'Desde el 1.º de febrero de 2027, si el vendedor no está en la lista oficial, el envío de Estados Unidos paga.',
           },
         ],
       },
@@ -254,7 +253,7 @@ export const importacionGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué pasó con las compras',
-        body: 'Las compras web al exterior cayeron por tercer mes consecutivo frente al mismo período de 2025, según publicó El País el 20 de agosto de 2026. Una franquicia más grande no compensó la aparición del IVA.',
+        body: 'Las compras web al exterior cayeron por tercer mes consecutivo frente al mismo período de 2025, según publicó El País el 20 de agosto de 2026. Nuestra lectura de cifras de prensa, sin serie oficial: una franquicia más grande no compensó la aparición del IVA.',
         blocks: [
           {
             type: 'list',

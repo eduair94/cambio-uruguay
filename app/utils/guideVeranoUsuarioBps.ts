@@ -94,9 +94,10 @@ export const usuarioBpsGuide: Guide = {
           items: [
             '**Cómo reconocerlos:** en la web, esos servicios llevan un candado.',
             '**Cuándo se habilitan:** los que son para trabajadores, jubilados y pensionistas quedan habilitados solos en el momento en que activás el usuario.',
-            `**Qué podés hacer, entre otras cosas:** ${UBPS_SERVICES.map(enMinuscula).join('; ')}.`,
           ],
         },
+        { type: 'text', text: 'Qué podés hacer, entre otras cosas:' },
+        { type: 'list', items: UBPS_SERVICES.map(servicio => `${servicio}.`) },
       ],
       links: [
         { label: 'Cómo ver tu historia laboral', to: '/guias/historia-laboral-bps-uruguay' },
@@ -171,7 +172,7 @@ export const usuarioBpsGuide: Guide = {
     },
     {
       heading: 'La otra puerta: entrar al portal con ID Uruguay',
-      body: 'Sí, podés entrar con ID Uruguay, pero para la mayoría de los trámites en línea del Estado el Usuario gub.uy tiene que estar en nivel intermedio. El que creás solo en la web arranca en básico.',
+      body: 'La pantalla de ingreso lo ofrece, pero el BPS no publica qué servicios lo aceptan y la app pide el Usuario personal. Según AGESIC, para la mayoría de los trámites en línea del Estado, incluidos los de BPS, el Usuario gub.uy tiene que estar en nivel intermedio.',
       blocks: [
         {
           type: 'list',
@@ -179,7 +180,7 @@ export const usuarioBpsGuide: Guide = {
             '**Dos caminos de ingreso:** «Ingresar con usuario personal BPS» y, debajo, «Ingresar con Cédula Electrónica o Usuario gub.uy».',
             '**El segundo:** te manda a ID Uruguay, el sistema de identificación digital del Estado, donde elegís con qué identificarte.',
             '**La cédula:** aparece ahí como «documento nacional de identidad», que es como ID Uruguay la llama ahora.',
-            '**Quién pide el nivel intermedio:** lo aclara AGESIC para la mayoría de esos trámites, «como por ejemplo los de BPS y DGI».',
+            '**Nivel de tu cuenta:** el Usuario gub.uy que creás solo en la web arranca en básico. AGESIC pone los trámites que piden intermedio «como por ejemplo los de BPS y DGI».',
           ],
         },
         {
@@ -194,7 +195,7 @@ export const usuarioBpsGuide: Guide = {
           type: 'note',
           tone: 'info',
           title: 'Dos límites',
-          text: `La app BPS Personas pide en su ficha de la tienda ${UBPS_APP_LOGIN}, o sea el Usuario personal. Y el BPS no publica qué servicios de la web aceptan ID Uruguay y cuáles exigen su propio usuario.`,
+          text: `La app BPS Personas pide en su ficha de la tienda ${UBPS_APP_LOGIN}. Y el BPS tampoco publica qué servicios de la web exigen su propio usuario.`,
         },
       ],
       table: {
@@ -249,14 +250,14 @@ export const usuarioBpsGuide: Guide = {
     },
     {
       heading: 'Si el usuario quedó bloqueado o lo usa otra persona',
-      body: 'Si quedó bloqueado, podés restablecer la contraseña, escribir a soporte o llamar al BPS. Si otra persona lo está usando, existe el trámite presencial «Bajar Usuario personal».',
+      body: 'El BPS no publica un trámite propio para destrabarlo. Lo que sí publica son tres caminos: restablecer la contraseña, escribir a soporte o llamar. Si otra persona usa tu usuario, existe el trámite presencial «Bajar Usuario personal».',
       blocks: [
         {
           type: 'list',
           items: [
             `**Correo de soporte:** ${UBPS_SUPPORT_EMAIL}`,
             `**Teléfonos:** ${UBPS_PHONES.celular} desde celular, ${UBPS_PHONES.fijo} desde fijo o ${UBPS_PHONES.exterior} desde el exterior, ${UBPS_PHONES.horario} h.`,
-            '**Lo que no se sabe del bloqueo:** el BPS no publica cuántos intentos fallidos lo traban ni un trámite propio para destrabarlo.',
+            '**Intentos fallidos:** el BPS tampoco publica cuántos traban el usuario.',
           ],
         },
         {
@@ -277,12 +278,19 @@ export const usuarioBpsGuide: Guide = {
     },
     {
       heading: 'La app BPS Personas',
-      body: `Es la aplicación del BPS para el celular, en Android y en iPhone, y se usa con el mismo usuario: su ficha en Google Play dice que «es requisito contar con ${UBPS_APP_LOGIN}». El BPS la relanzó con un diseño nuevo el 19 de diciembre de 2024. Según su página de aplicaciones, con ella podés ${enumerar(UBPS_APP_FEATURES.map(enMinuscula))}.`,
+      body: `Es la aplicación del BPS para el celular, en Android y en iPhone, y se usa con el mismo usuario: su ficha en Google Play dice que «es requisito contar con ${UBPS_APP_LOGIN}».`,
+      blocks: [
+        {
+          type: 'text',
+          text: 'El BPS la relanzó con un diseño nuevo el 19 de diciembre de 2024. Según su página de aplicaciones, con ella podés:',
+        },
+        { type: 'list', items: UBPS_APP_FEATURES.map(cosa => `${cosa}.`) },
+      ],
       links: [{ label: 'Otras apps útiles en Uruguay', to: '/apps-utiles-uruguay' }],
     },
     {
       heading: 'No es la clave de la DGI',
-      body: 'No: la DGI tiene su propio portal y el Usuario personal BPS no está en su lista. Lo que te abre las dos puertas es un Usuario gub.uy en nivel intermedio.',
+      body: 'No: la DGI tiene su propio portal y no lista el Usuario personal BPS. Por lo que publican, si entrás como persona un Usuario gub.uy en nivel intermedio te sirve para los dos. Para empresas no unipersonales e identificación extranjera queda el «Usuario DGI».',
       blocks: [
         {
           type: 'text',
@@ -292,7 +300,7 @@ export const usuarioBpsGuide: Guide = {
           type: 'list',
           items: [
             `**Personas:** entran a la DGI con una de cuatro identidades digitales, que son ${enumerar(DGI_IDENTITIES)}.`,
-            `**Empresas que no son unipersonales y quien tiene número de identificación extranjera:** para ellos queda el «Usuario DGI» de siempre. Se entra con ${DGI_USER_DGI}.`,
+            `**«Usuario DGI»:** es el de siempre, para las empresas que no son unipersonales y para quien tiene número de identificación extranjera. Se entra con ${DGI_USER_DGI}.`,
             '**Contribuyentes del IASS:** pueden usar cualquiera de las dos formas.',
           ],
         },
@@ -311,7 +319,14 @@ export const usuarioBpsGuide: Guide = {
     },
     {
       heading: 'Lo que esta guía no publica',
-      body: `${UBPS_GAPS.join(' ')} Preferimos decirlo antes que inventar una cifra. Las fuentes se leyeron el ${fecha(UBPS_VERIFIED_AT)} y están todas enlazadas abajo.`,
+      body: 'Cuatro cosas que el BPS no publica. Preferimos decirlo antes que inventar una cifra.',
+      blocks: [
+        { type: 'list', items: UBPS_GAPS.map(hueco => hueco.replace(/^[^:]+:/, '**$&**')) },
+        {
+          type: 'text',
+          text: `Las fuentes se leyeron el ${fecha(UBPS_VERIFIED_AT)} y están todas enlazadas abajo.`,
+        },
+      ],
     },
   ],
   steps: [

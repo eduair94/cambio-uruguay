@@ -15,13 +15,14 @@ páginas publican sólo las combinaciones que la gente busca y que tienen avisos
 | `/computadoras-usadas-uruguay/<búsqueda>` | computadoras | `computers.ts` |
 | `/casas-en-venta` y `/casas-en-venta/<zona>` | ventas | `sales.ts` |
 | `/apartamentos-en-venta` y `/apartamentos-en-venta/<zona>` | ventas | `sales.ts` |
+| `/oportunidades-compra-para-alquilar-uruguay` | ventas | `sales.ts` |
 | `/alquileres-uruguay/<búsqueda>` | alquileres | `rentals.ts` |
 | `/autos-usados-uruguay/en-<departamento>` | autos | `cars.ts` |
 | `/terrenos-en-venta/<zona>` | terrenos | `land.ts` |
 | `/chacras-en-venta` y `/campos-en-venta` | terrenos | `land.ts` |
 
-Las listas viven en `app/utils/searchLandings/`. `/laptops-usadas-uruguay` responde en todos los idiomas;
-las demás, sólo en español (cada idioma es una ruta más en el build, y lo que se busca se busca en español).
+Las listas viven en `app/utils/searchLandings/`. `/laptops-usadas-uruguay` y
+`/oportunidades-compra-para-alquilar-uruguay`, que están en el menú, responden en todos los idiomas; las demás, sólo en español (cada idioma es una ruta más en el build, y lo que se busca se busca en español).
 
 ## Cómo se comporta
 

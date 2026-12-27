@@ -459,6 +459,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Notebooks, PCs y piezas usadas que piden entre 15 % y 55 % menos que sus iguales o sus piezas, con la referencia a la vista. No es una tasación.',
   '/oportunidades-inmobiliarias-uruguay':
     'Encontrá precios publicados por debajo de avisos comparables. Revisá la evidencia antes de decidir.',
+  '/oportunidades-compra-para-alquilar-uruguay':
+    'Viviendas en venta que alquiladas dejan más que lo usual en su zona, ordenadas por lo que queda al año después de gastos, con el alquiler estimado y qué revisar.',
   '/oportunidades-terrenos-uruguay':
     'Terrenos que piden menos que otros parecidos de la zona o que dan para construir y alquilar, cada uno con la cuenta a la vista y lo que falta saber.',
   '/origen-del-trafico':

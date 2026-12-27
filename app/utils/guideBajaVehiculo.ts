@@ -68,7 +68,7 @@ export const bajaVehiculoGuide: Guide = {
     },
     {
       heading: 'En Montevideo: agenda, gratis y con plazo si fue un choque o un hurto',
-      body: `La baja es gratis y la firma el titular, con agenda o iniciándola por correo. Si el auto quedó destruido o te lo robaron, tenés ${DIAS_AVISO_MONTEVIDEO} días para avisar, desde el día del hecho.`,
+      body: `La baja es gratis y la firma el titular, con agenda o iniciándola por correo. Si el auto quedó destruido o te lo robaron, tenés ${DIAS_AVISO_MONTEVIDEO} días para avisar; contalos desde el día del hecho.`,
       blocks: [
         {
           type: 'list',

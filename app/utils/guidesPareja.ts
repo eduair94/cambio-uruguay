@@ -54,14 +54,13 @@ export const parejaGuides: readonly Guide[] = [
       },
       {
         heading: 'Bienes gananciales: lo que construyen juntos',
-        body: 'Son gananciales los bienes adquiridos durante el matrimonio con el esfuerzo común, sin importar a nombre de cuál de los dos estén. Al disolverse la sociedad, en principio se reparten por mitades.',
+        body: 'Son gananciales los bienes adquiridos durante el matrimonio con el esfuerzo común, estén a nombre de quien estén, salvo los bienes propios, como lo recibido por herencia, legado o donación. Al disolverse la sociedad, los gananciales en principio se reparten por mitades.',
         blocks: [
           {
             type: 'list',
             items: [
               '**Ingresos y ahorros:** sueldos, ahorros generados en la pareja e inversiones hechas en ese período.',
               '**Compras:** la casa comprada estando casados, el auto y los muebles.',
-              '**Excepción:** lo que cae en las excepciones de bien propio.',
             ],
           },
           {
@@ -72,24 +71,19 @@ export const parejaGuides: readonly Guide[] = [
       },
       {
         heading: 'La alternativa: la separación de bienes',
-        body: 'La sociedad conyugal no es obligatoria: podés pactar la separación de bienes. No se forman gananciales, y lo que gana o compra cada uno queda de cada uno.',
+        body: 'La sociedad conyugal no es obligatoria: antes de casarte, podés pactar la separación de bienes con capitulaciones matrimoniales ante escribano. Bajo ese régimen no se forman gananciales. Ya casados, el camino es disolver la sociedad ante el juzgado.',
         blocks: [
           {
-            type: 'table',
-            caption: 'Cómo se hace según el momento',
-            headers: [{ title: 'Momento' }, { title: 'Camino' }, { title: 'Dónde y con quién' }],
-            rows: [
-              ['Antes de casarte', 'Capitulaciones matrimoniales', 'Ante escribano'],
-              [
-                'Ya casados, para salir de la sociedad conyugal',
-                'Disolución de la sociedad; ya no sirven las capitulaciones',
-                'Ante el juzgado, con abogado. También interviene un escribano para inscribirla y repartir los bienes',
-              ],
-            ],
+            type: 'text',
+            text: 'Con la separación, lo que gana o compra cada uno queda de cada uno. Suele interesar a segundas parejas, a quienes tienen empresa o a quienes llegan al matrimonio con patrimonios muy distintos.',
           },
           {
-            type: 'text',
-            text: 'La separación suele interesar a segundas parejas, a quienes tienen empresa o a quienes llegan al matrimonio con patrimonios muy distintos.',
+            type: 'list',
+            items: [
+              '**Capitulaciones:** una vez casados, ya no sirven para salir de la sociedad conyugal.',
+              '**Abogado:** la disolución se pide con su asistencia.',
+              '**Escribano:** también interviene en la disolución, para inscribirla y repartir los bienes.',
+            ],
           },
         ],
       },
@@ -194,14 +188,14 @@ export const parejaGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'warning',
-            title: 'Después de casarte no se puede',
+            title: 'Capitulaciones: solo antes de casarte',
             text: 'Una vez celebrado el matrimonio, ya no se pueden otorgar ni modificar capitulaciones.',
           },
         ],
       },
       {
         heading: 'Ya casados: la disolución judicial',
-        body: 'Si ya te casaste bajo sociedad conyugal, tenés que pedir su disolución ante el juzgado. Las capitulaciones ya no sirven, porque solo se otorgan antes del matrimonio.',
+        body: 'Si ya te casaste bajo sociedad conyugal y querés pasar a separación de bienes, el camino es pedir la disolución de la sociedad conyugal ante el juzgado. Las capitulaciones ya no sirven, porque solo se otorgan antes del matrimonio.',
         blocks: [
           {
             type: 'list',
@@ -406,7 +400,7 @@ export const parejaGuides: readonly Guide[] = [
               [
                 'Bienes',
                 'Sociedad conyugal desde la boda',
-                'Comunidad plenamente efectiva recién con el reconocimiento',
+                'Comunidad plenamente efectiva recién con el reconocimiento (ver salvedad abajo)',
               ],
               ['Ciertos trámites y protecciones', 'Más automáticos', 'Menos automáticos'],
             ],
@@ -414,8 +408,8 @@ export const parejaGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Fecha de comienzo:** la sentencia debe fijar cuándo empezó la unión.',
-              '**Bienes comprendidos:** en principio, los adquiridos a título oneroso durante la unión. Sobre este punto hay discusión doctrinaria.',
+              '**Salvedad sobre los bienes:** aunque la comunidad sea plenamente efectiva recién con el reconocimiento, la sentencia debe fijar la fecha de comienzo de la unión.',
+              '**Qué comprende la comunidad:** aun con esa salvedad, en principio, los bienes adquiridos a título oneroso durante la vigencia de la unión. Sobre este punto hay discusión doctrinaria.',
               '**Certezas desde el inicio:** quienes las quieren a veces optan por casarse o por documentar bien su situación.',
             ],
           },
@@ -1021,12 +1015,11 @@ export const parejaGuides: readonly Guide[] = [
       },
       {
         heading: 'Y si habían pactado separación de bienes',
-        body: 'El divorcio es mucho más simple en lo patrimonial: nunca se formaron gananciales, así que no hay una masa común que liquidar. Cada uno se queda con lo suyo.',
+        body: 'Si se casaron bajo separación de bienes, con capitulaciones otorgadas ante escribano antes del casamiento, el divorcio es mucho más simple en lo patrimonial: nunca se formaron gananciales, así que no hay una masa común que liquidar. Cada uno se queda con lo suyo.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Cuándo se aplica:** si la pareja se casó bajo separación de bienes, con capitulaciones otorgadas ante escribano antes del casamiento.',
               '**Bienes en condominio:** puede haber que aclarar la situación de alguno comprado entre los dos, pero sin reparto de gananciales por mitades.',
               '**Hijos:** la obligación con ellos sigue intacta.',
             ],
@@ -1166,7 +1159,7 @@ export const parejaGuides: readonly Guide[] = [
             items: [
               '**Bien que tenías antes:** guardá la escritura.',
               '**Bien heredado o donado:** guardá la sucesión o la documentación de la donación. También es un bien propio.',
-              '**Plata para una compra común:** anotá cuánto pusiste.',
+              '**Plata para una compra común:** dejá constancia de cuánto pusiste.',
               '**Préstamo a la pareja o a su emprendimiento:** documentalo.',
             ],
           },
@@ -1318,18 +1311,31 @@ export const parejaGuides: readonly Guide[] = [
         heading: 'Por causal: las once del artículo 148',
         body: 'Tenés que probar una de las once causas del artículo 148, al que remite el numeral 1. Es la única vía que obliga a probar algo, y por eso hoy casi nadie la usa pudiendo usar el numeral 3.',
         blocks: [
+          { type: 'text', text: 'Causas por violencia o delitos:' },
           {
             type: 'list',
             items: [
-              '**Adulterio** de cualquiera de los cónyuges.',
               '**Tentativa contra la vida** del otro, «pronunciada la sentencia criminal condenatoria».',
               '**«sevicias o injurias graves»**. La norma agrega: «la violencia basada en género contra la cónyuge y el abuso sexual contra hijas e hijos se considerarán, en todos los casos, injurias graves».',
               '**Propuesta para prostituir** al otro cónyuge.',
               '**Conato de prostituir** a los hijos o menores a cargo.',
-              '**«riñas y disputas continuas»** que hagan insoportable la vida común.',
               '**Condena a penitenciaría** por más de diez años.',
+            ],
+          },
+          { type: 'text', text: 'Causas por la convivencia o su ruptura:' },
+          {
+            type: 'list',
+            items: [
+              '**Adulterio** de cualquiera de los cónyuges.',
+              '**«riñas y disputas continuas»** que hagan insoportable la vida común.',
               '**Abandono voluntario del hogar** que «haya durado más de tres años».',
-              '**Separación de hecho:** «la separación de hecho, ininterrumpida y voluntaria de por lo menos uno de los cónyuges durante más de tres años, sea cual fuere el motivo».',
+              '«la separación de hecho, ininterrumpida y voluntaria de por lo menos uno de los cónyuges durante más de tres años, sea cual fuere el motivo».',
+            ],
+          },
+          { type: 'text', text: 'Causas por cambios personales:' },
+          {
+            type: 'list',
+            items: [
               '**Incapacidad declarada** por enfermedad mental permanente e irreversible, con los requisitos del propio numeral.',
               '**Cambio de identidad de género** posterior al matrimonio.',
             ],

@@ -44,7 +44,7 @@ export const finDeAnioLaboralGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: los dos son días laborables',
-      body: 'No son feriados: por ley, el 24 y el 31 de diciembre son días de trabajo comunes. No hay medio día, ni cierre obligatorio, ni recargo por trabajarlos.',
+      body: 'No son feriados: por ley, el 24 y el 31 de diciembre son días de trabajo comunes, sin medio día, cierre obligatorio ni recargo por trabajarlos. El convenio de tu grupo puede darte algo más.',
       blocks: [
         {
           type: 'list',

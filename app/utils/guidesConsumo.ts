@@ -91,20 +91,20 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Vale o efectivo, y a qué precio se hace el cambio',
-        body: 'Según el MEF, si te dan un vale en lugar del dinero, no puede tener vencimiento. Si compraste en promoción, el cambio se hace por el precio de lista y la devolución de dinero, por lo que pagaste.',
+        body: 'El MEF tiene tres criterios: si te dan un vale en lugar del dinero, no puede tener vencimiento; si cambiás algo comprado en promoción, se toma el precio de lista; y si corresponde devolverte el dinero, te reintegran lo que pagaste.',
         blocks: [
           {
             type: 'table',
-            caption: 'Qué monto se toma',
+            caption: 'Qué monto se toma, según el MEF',
             headers: [{ title: 'Caso' }, { title: 'Monto' }],
             rows: [
               [
                 'Cambio de algo comprado en promoción (descuento del IVA, Black Friday o descuento de una tarjeta, por ejemplo)',
-                'Precio de lista, sin el descuento',
+                'Te dan crédito por el precio de lista, sin el descuento',
               ],
               [
                 'Devolución de dinero, si corresponde',
-                'Lo efectivamente pagado, no el precio de lista',
+                'Te reintegran lo efectivamente pagado, no el precio de lista',
               ],
             ],
           },
@@ -119,35 +119,37 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Si el producto sale fallado, no dependés de ninguna política',
-        body: 'Si el producto tiene un defecto, elegís vos la solución y el comercio no te puede imponer un vale. Un cartel que diga que no se aceptan cambios no te quita nada: eso es para el cambio por gusto.',
+        body: 'Si el producto tiene un defecto, elegís vos la solución: el comercio no te puede imponer un vale. Pero el reclamo tiene plazo.',
         blocks: [
+          {
+            type: 'text',
+            text: 'Todo lo anterior es para el cambio por gusto. Si hay un defecto, un cartel que diga que no se aceptan cambios no te quita nada. Por el artículo 33 de la Ley 17.250, frente al incumplimiento podés elegir:',
+          },
           {
             type: 'list',
             items: [
-              '**Exigir el cumplimiento:** es una de las opciones que te da el artículo 33 de la Ley 17.250 frente al incumplimiento.',
+              '**Exigir el cumplimiento.**',
               '**Aceptar otro producto o la reparación.**',
-              '**Resolver el contrato:** con la restitución de lo pagado, actualizada.',
-              '**Daños y perjuicios:** es un derecho que se suma a la opción que elijas.',
+              '**Resolver el contrato**, con la restitución de lo pagado actualizada.',
+              '**Además:** tenés derecho a daños y perjuicios.',
             ],
           },
-          { type: 'text', text: 'El reclamo sí tiene plazo, y lo fija el artículo 37.' },
           {
             type: 'table',
             caption: 'Plazos para reclamar',
-            headers: [{ title: 'Defecto' }, { title: 'Plazo' }],
+            headers: [{ title: 'Caso' }, { title: 'Plazo (artículo 37)' }],
             rows: [
-              ['Aparente, producto no duradero', 'Caduca a los treinta días desde la entrega'],
-              ['Aparente, producto duradero', 'Caduca a los noventa días desde la entrega'],
+              ['Vicio aparente, producto no duradero', 'Treinta días desde la entrega'],
+              ['Vicio aparente, producto duradero', 'Noventa días desde la entrega'],
               [
-                'Oculto',
-                'Tiene que evidenciarse dentro de seis meses y caduca a los tres meses de manifestarse',
+                'Vicio oculto',
+                'Evidenciarse dentro de seis meses; caduca a los tres meses de manifestarse',
               ],
             ],
           },
           {
             type: 'note',
             tone: 'warning',
-            title: 'Reclamá por escrito',
             text: 'En los vicios aparentes, reclamar por escrito ante el proveedor interrumpe el plazo hasta que te lo niegue en forma inequívoca.',
           },
         ],
@@ -346,15 +348,15 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Envíos: qué te pagan si entregás vos con Flex',
-        body: 'Mercado Libre te acredita $ 169, $ 200 o $ 290 por venta según la zona. En productos nuevos desde $ 1.000, lo que recibís es un descuento en la comisión.',
+        body: 'En productos nuevos y usados de hasta $ 1.000 y en publicaciones gratuitas, Mercado Libre te acredita de $ 169 a $ 290 por venta, según la zona. En nuevos desde $ 1.000 recibís un descuento en la comisión de hasta $ 58, según la zona y tu reputación.',
         blocks: [
           {
             type: 'table',
             caption: 'Qué recibís según la zona de entrega, contada desde tu domicilio',
             headers: [
               { title: 'Zona' },
-              { title: 'Nuevos y usados de hasta $ 1.000 y publicaciones gratuitas' },
-              { title: 'Nuevos desde $ 1.000 (descuento según tu reputación)' },
+              { title: 'Hasta $ 1.000 o publicación gratuita' },
+              { title: 'Nuevos desde $ 1.000 (descuento)' },
             ],
             rows: [
               ['Cercana', '$ 169', 'Hasta $ 33,8'],
@@ -452,14 +454,14 @@ export const consumoGuides: readonly Guide[] = [
             type: 'stats',
             stats: [
               {
-                label: 'Tope de ingresos anuales, monotributista unipersonal',
+                label: 'Tope de ingresos, monotributista unipersonal',
                 value: '$ 1.175.537',
-                note: 'DGI, 2026',
+                note: 'Anual. DGI, 2026',
               },
               {
-                label: 'Tope de ingresos anuales, sociedad de hecho',
+                label: 'Tope de ingresos, sociedad de hecho',
                 value: '$ 1.959.229',
-                note: 'DGI, 2026',
+                note: 'Anual. DGI, 2026',
               },
               { label: 'Tope de activos', value: '$ 979.614', note: 'DGI, 2026' },
             ],
@@ -638,8 +640,8 @@ export const consumoGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**En línea:** en la opción para pagar patente, convenio, infracciones y otros.',
-              '**Medios emitidos en Uruguay:** Banred, otros bancos y Visa, al consultarlo en setiembre de 2026.',
-              '**Medios emitidos en el extranjero:** Visa, en esa misma consulta.',
+              '**En línea, con medios emitidos en Uruguay:** Banred, otros bancos y Visa, al consultarlo en setiembre de 2026.',
+              '**En línea, con medios emitidos en el extranjero:** Visa, en esa misma consulta.',
               '**Redes de cobranza:** la Intendencia de Montevideo menciona Correo Uruguayo, Abitab y Redpagos.',
             ],
           },
@@ -647,7 +649,7 @@ export const consumoGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Si ya tenías débito:** según la Intendencia de Montevideo, quienes pagaban por débito bancario o con tarjeta hasta 2016 siguen sin trámite.',
-              '**Para adherirte al débito:** consultá con la tarjeta, porque la intendencia no interviene en ese proceso.',
+              '**Para adherirte al débito:** según la Intendencia de Montevideo, las consultas se hacen con la tarjeta, porque la intendencia no interviene en ese proceso.',
             ],
           },
           {
@@ -660,12 +662,12 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: '¿Puedo pagar SUCIVE con OCA?',
-        body: 'Depende de por dónde pagues. En el pago en línea del SUCIVE, OCA no aparece como medio propio. Por débito automático, tenés que preguntarle a OCA o al emisor de tu tarjeta.',
+        body: 'Depende de por dónde pagues. En el pago en línea del SUCIVE, OCA no aparecía como medio propio al consultarlo en setiembre de 2026. Por débito automático, tenés que preguntarle a OCA o al emisor de tu tarjeta.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**En línea:** al consultarlo en setiembre de 2026, la única marca de tarjeta que figuraba era Visa, junto con Banred y la opción de otros bancos.',
+              '**En línea:** en esa consulta, la única marca de tarjeta que figuraba era Visa, junto con Banred y la opción de otros bancos.',
               '**Débito automático:** la Intendencia de Montevideo deriva las consultas de adhesión a la tarjeta de crédito, porque no interviene en ese proceso.',
               '**Qué preguntar:** si te adhiere al débito de la patente y en qué condiciones.',
             ],
@@ -681,7 +683,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo hacer un convenio por la deuda de patente',
-        body: 'Firmás el convenio en cualquier departamento, sin importar dónde esté el vehículo, pagás una entrega inicial y el saldo va en hasta 36 cuotas mensuales.',
+        body: 'Firmás el convenio en cualquier departamento, sin importar dónde esté el vehículo, pagás una entrega inicial dentro de los tres días hábiles de firmar (si no, el convenio caduca) y el saldo va en hasta 36 cuotas mensuales.',
         blocks: [
           {
             type: 'list',
@@ -699,14 +701,14 @@ export const consumoGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'warning',
-            title: 'Cuándo perdés el convenio',
-            text: 'La entrega se paga dentro de los tres días hábiles de firmar. Hasta entonces el convenio queda bloqueado, y si no pagás en plazo caduca. Después, se cae con tres cuotas de atraso y revive la deuda original.',
+            title: 'Bloqueo y atraso en las cuotas',
+            text: 'Mientras no pagues la entrega inicial, el convenio queda bloqueado. Después, se cae con tres cuotas de atraso y revive la deuda original.',
           },
         ],
       },
       {
         heading: 'Si ya se te pasó el vencimiento',
-        body: 'Pagá dentro de los cinco días hábiles siguientes al vencimiento: la multa es de 2,5% en la práctica. Pasado ese plazo se duplica.',
+        body: 'Pagá dentro de los cinco días hábiles siguientes al vencimiento: la multa es de 2,5% en la práctica y después se duplica. A la multa se suman un recargo mensual y la pérdida de la bonificación del 10% de esa cuota.',
         blocks: [
           {
             type: 'table',
@@ -725,9 +727,8 @@ export const consumoGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Por qué es la mitad:** el artículo 30 del Texto Ordenado fija las multas y también las reduce a la mitad para toda deuda que se pague desde 2019.',
-              '**Recargo:** se suma uno mensual, que se capitaliza día por día.',
-              '**Bonificación:** la cuota pagada fuera de plazo pierde la del 10%.',
+              '**Por qué es la mitad:** el artículo 30 del Texto Ordenado fija las multas y el recargo, y reduce esos porcentajes a la mitad para toda deuda que se pague desde 2019.',
+              '**Cómo crece el recargo:** se capitaliza día por día.',
             ],
           },
           {
@@ -1048,8 +1049,8 @@ export const consumoGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'warning',
-            title: 'Si vendedor y titular no coinciden',
-            text: 'El escribano debe comprobar y certificar por qué esa persona está legitimada para vender. No alcanza con dar por supuesto que puede hacerlo.',
+            title: 'Si la libreta no coincide',
+            text: 'En la primera inscripción de un usado, si el titular de la libreta y el vendedor no coinciden, el escribano debe comprobar y certificar por qué esa persona está legitimada para vender. No alcanza con dar por supuesto que puede hacerlo.',
           },
         ],
         links: [{ label: 'Comprar un auto con deuda', to: '/comprar-auto-con-deuda-uruguay' }],
@@ -1241,17 +1242,16 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'El descuento del 50% para hogares con prestaciones',
-        body: 'El MIDES subsidia el 50% de cada recarga de garrafas de 13 kg a titulares de ciertas prestaciones. Desde el 1 de febrero de 2025 se usa únicamente a través de tuapp.',
+        body: 'El MIDES subsidia el 50% de cada recarga de garrafas de 13 kg a titulares de ciertas prestaciones, con un tope de una o dos garrafas por mes, según la época, y doce en el año. Desde el 1 de febrero de 2025 se usa únicamente a través de tuapp.',
         blocks: [
           {
             type: 'table',
-            caption: 'Tope de garrafas con descuento',
+            caption: 'Tope mensual de garrafas con descuento',
             headers: [{ title: 'Período' }, { title: 'Tope' }],
             rows: [
               ['Enero a marzo', 'una por mes'],
               ['Abril a setiembre', 'dos por mes'],
               ['Octubre a diciembre', 'una por mes'],
-              ['Todo el año', 'doce'],
             ],
           },
           {
@@ -1282,8 +1282,9 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: '¿Cuánto dura una garrafa? Por qué no te damos un número',
-        body: 'Depende demasiado de tu casa como para publicar una cifra. Las respuestas que circulan van de semanas a meses, y todas pueden ser ciertas para quien las da. Lo que sí podés es calcular tu propio número.',
+        body: 'Depende demasiado de tu casa como para publicar una cifra. Las respuestas que circulan van de semanas a meses, y todas pueden ser ciertas para quien las da.',
         blocks: [
+          { type: 'text', text: 'La duración depende de:' },
           {
             type: 'list',
             items: [
@@ -1292,6 +1293,10 @@ export const consumoGuides: readonly Guide[] = [
               '**El agua:** si la hervís en la hornalla o en una jarra eléctrica.',
               '**La época del año.**',
             ],
+          },
+          {
+            type: 'text',
+            text: 'Lo que sí podés es calcular tu propio número, y sale sin esfuerzo:',
           },
           {
             type: 'steps',

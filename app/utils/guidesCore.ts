@@ -330,11 +330,11 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'La franquicia anual de USD 800',
-        body: 'Desde mayo de 2026 podés traer hasta USD 800 al año por persona, en hasta 3 envíos de 20 kg como máximo cada uno. No pagás aranceles, pero sí IVA: mínimo USD 20 por envío, salvo que traiga exclusivamente bienes exonerados.',
+        body: 'Con la franquicia podés traer hasta USD 800 al año por persona y 3 envíos de hasta 20 kg, sin aranceles. Pagás IVA (mínimo USD 20 por envío), salvo bienes exonerados, obsequios familiares y compras de origen estadounidense de hasta USD 200 a un vendedor registrado en Aduana.',
         blocks: [
           {
             type: 'table',
-            caption: 'IVA dentro de la franquicia',
+            caption: 'IVA dentro de la franquicia, salvo los casos exentos de todo tributo',
             headers: [
               { title: 'Productos' },
               { title: 'IVA' },
@@ -354,17 +354,32 @@ export const coreGuides: readonly Guide[] = [
             type: 'text',
             text: 'Una compra chica no paga "22% y listo". El piso surge del Título 10 del T.O. 2023, art. 13 literal B (inciso agregado por el art. 660 de la Ley 20.446), y de la RG DNA 11/2026. En sus preguntas frecuentes, el MEF y la Aduana sólo asocian el mínimo al 60%.',
           },
+          { type: 'text', text: 'Para usar la franquicia:' },
           {
             type: 'list',
             items: [
+              '**Vigencia:** rige desde mayo de 2026.',
               '**Quién puede usarla:** mayores de edad con documento uruguayo, para uso personal.',
               '**Pago y destino:** con tarjeta internacional o dinero electrónico a tu nombre, y el destinatario tenés que ser vos.',
-              '**Compras de origen estadounidense:** hasta USD 200 no pagan ningún tributo (acuerdo TIFA), si el vendedor que factura figura en el registro de empresas extranjeras de la Aduana.',
-              '**Obsequios familiares:** también están exentos de todo tributo.',
-              '**Libros y material educativo:** libres de todo tributo nacional, gravámenes aduaneros y tasas consulares (art. 41 del Título 10 y art. 8 literal C de la Ley 15.913).',
-              '**No consumen cupo ni envíos:** los libros, y los medicamentos de uso personal con la debida autorización del Ministerio de Salud Pública (Decreto 50/026 art. 4 y RG DNA 11/2026 num. 26).',
-              '**Código para libros:** en tipo de envío va J/01, "Material al amparo de la Ley N.º 15.913/87" (RG DNA 11/2026 num. 28 lit. c). El operador marca por defecto la franquicia.',
               '**Cómo administrarla:** es anual, así que no la agotes en una compra chica si pensás traer más cosas.',
+            ],
+          },
+          { type: 'text', text: 'Estas compras no pagan ningún tributo:' },
+          {
+            type: 'list',
+            items: [
+              '**Origen estadounidense:** hasta USD 200 (acuerdo TIFA), si el vendedor que factura figura en el registro de empresas extranjeras de la Aduana.',
+              '**Obsequios familiares:** exentos de todo tributo.',
+              '**Libros y material educativo:** libres de todo tributo nacional, gravámenes aduaneros y tasas consulares (art. 41 del Título 10 y art. 8 literal C de la Ley 15.913).',
+            ],
+          },
+          { type: 'text', text: 'Hay envíos que no consumen los USD 800 ni los 3 envíos:' },
+          {
+            type: 'list',
+            items: [
+              '**Cuáles son:** los libros, y los medicamentos de uso personal con la debida autorización del Ministerio de Salud Pública (Decreto 50/026 art. 4 y RG DNA 11/2026 num. 26).',
+              '**No es automático:** al declarar libros, el tipo de envío tiene que ser J/01, no franquicia, que es lo que el operador marca por defecto.',
+              '**Código J/01:** es "Material al amparo de la Ley N.º 15.913/87" (RG DNA 11/2026 num. 28 lit. c).',
             ],
           },
           {
@@ -690,7 +705,7 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Prex: no recibe del exterior, es el último salto',
-        body: 'Prex no recibe transferencias bancarias del exterior ni una SWIFT directa. Sirve como puente barato para bajar plata desde Payoneer o PayPal.',
+        body: 'Prex no recibe transferencias bancarias del exterior ni una SWIFT directa: es el puente barato desde Payoneer o PayPal. Esos retiros se acreditan siempre en pesos, aunque tu cuenta sea bimoneda, y la comisión de Prex se suma a la que ya se llevó el primer salto.',
         blocks: [
           {
             type: 'table',
@@ -706,14 +721,8 @@ export const coreGuides: readonly Guide[] = [
             ],
           },
           {
-            type: 'note',
-            tone: 'warning',
-            title: 'Siempre se acredita en pesos',
-            text: 'Esos retiros llegan en pesos aunque tu cuenta sea bimoneda. Y la comisión de Prex se suma a la que ya se llevó el primer salto.',
-          },
-          {
             type: 'text',
-            text: 'Aparece en todas las conversaciones porque tiene cuenta bimoneda y tarjeta internacional sin costo de mantenimiento.',
+            text: 'Prex aparece en todas las conversaciones porque tiene cuenta bimoneda y tarjeta internacional sin costo de mantenimiento.',
           },
         ],
         links: [{ label: 'Cotización de Prex', to: '/casa/prex' }],
@@ -1698,14 +1707,12 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Gastronomía: reducción general y beneficios de temporada',
-        body: 'En los servicios gastronómicos comprendidos, independientes del hospedaje, hay una reducción general de nueve puntos de IVA hasta el 30 de abril de 2027. Alcanza a residentes y no residentes.',
+        body: 'En los servicios gastronómicos comprendidos, residentes y no residentes tienen nueve puntos menos de IVA hasta el 30 de abril de 2027, si es consumo final y pagan con tarjeta de crédito, débito, dinero electrónico o instrumento análogo a nombre de una persona física.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Consumo:** tiene que ser consumo final.',
-              '**Medio de pago:** tarjeta de crédito, débito, dinero electrónico o instrumento análogo.',
-              '**Titular:** el del medio de pago tiene que ser una persona física.',
+              '**Qué servicios:** la reducción general es para los independientes del hospedaje.',
               '**Pago parcial:** la reducción es proporcional.',
               '**Fuente:** Decreto 235/026; guía DGI del 02/10/2026 consultada el 23/10/2026.',
             ],
@@ -1923,17 +1930,16 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'La excepción de USD 3.000 es por operación individual',
-        body: 'Si sos cliente ocasional, la norma permite exceptuarte de la identificación cuando el importe individual no supera USD 3.000 o su equivalente en otras monedas. No es un cupo diario.',
+        body: 'Un cliente ocasional puede quedar exceptuado de la identificación si el importe individual no supera USD 3.000 o su equivalente. No vale para transferencias de fondos, si se intenta fraccionar para eludirla, ni ante indicios o sospecha de lavado u otros delitos.',
         blocks: [
           {
             type: 'text',
-            text: 'Lo establece el artículo 296 de la Recopilación de Normas de Regulación y Control del Sistema Financiero. El límite incluye exactamente USD 3.000.',
+            text: 'Lo establece el artículo 296 de la Recopilación de Normas de Regulación y Control del Sistema Financiero.',
           },
           {
             type: 'list',
             items: [
-              '**Transferencias de fondos:** la excepción no las abarca.',
-              '**Operación fraccionada:** no se aplica si se intenta dividirla para eludir la identificación.',
+              '**Límite por operación:** incluye exactamente USD 3.000 o su equivalente en otras monedas. No es un cupo diario.',
               '**Indicios o sospecha** de lavado de activos u otros delitos contemplados por la norma: corresponde identificar al cliente cualquiera sea el monto.',
             ],
           },
@@ -1959,12 +1965,11 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Viajar con más de USD 10.000: declarar en Aduanas',
-        body: 'Si entrás o salís de Uruguay con más de USD 10.000 o su equivalente en otras monedas, tenés que declararlo ante la Dirección Nacional de Aduanas.',
+        body: 'Si entrás o salís de Uruguay con efectivo, metales preciosos u otros instrumentos monetarios por más de USD 10.000 o su equivalente en otras monedas, tenés que declararlo ante la Dirección Nacional de Aduanas.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Qué se declara:** el transporte de efectivo, metales preciosos u otros instrumentos monetarios.',
               '**Desde qué monto:** el texto vigente dice superior, no igual o superior.',
               '**Norma para viajeros:** artículo 29 de la Ley 19.574.',
               '**Otro país de tu viaje:** verificá también sus reglas.',
@@ -2152,7 +2157,7 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Cambiar fuera de hora: aeropuerto y terminales',
-        body: 'Lo más habitual es ir al Aeropuerto Internacional de Carrasco o a la Terminal Tres Cruces de Montevideo. Suelen pagar peor que una casa de cambio del centro.',
+        body: 'Lo más habitual es ir al Aeropuerto Internacional de Carrasco o a la Terminal Tres Cruces de Montevideo. La cotización en aeropuertos y terminales suele ser menos favorable que en una casa de cambio del centro.',
         blocks: [
           {
             type: 'table',
@@ -2167,7 +2172,7 @@ export const coreGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Cambiá ahí solo lo necesario',
-            text: 'La cotización en aeropuertos y terminales suele ser menos favorable. Dejá el grueso para el horario y el lugar donde consigas mejor precio.',
+            text: 'Dejá el grueso para el horario y el lugar donde consigas mejor precio.',
           },
         ],
       },
@@ -2408,19 +2413,15 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'El mito de la "cara chica" y la "cara grande"',
-        body: 'En Uruguay, los billetes de "cara chica" y de "cara grande" valen lo mismo: todas las emisiones de dólar son de curso legal.',
+        body: 'En Uruguay, los billetes de "cara chica" y de "cara grande" valen lo mismo: todas las emisiones de dólar son de curso legal. Sí puede bajar el precio el deterioro o, en algún caso, que sean series muy antiguas que ciertas casas prefieren no manejar.',
         blocks: [
           {
             type: 'text',
-            text: 'Es común escuchar que los de "cara chica" (diseños más viejos) valen menos que los de "cara grande" (rediseñados). Eso es sobre todo del circuito informal argentino; en Uruguay el mercado cambiario es libre y formal.',
+            text: 'Es común escuchar que los de "cara chica" (diseños más viejos) valen menos que los de "cara grande" (rediseñados). Eso es sobre todo del circuito informal argentino.',
           },
-          { type: 'text', text: 'Lo que sí puede bajar el precio no es el diseño en sí, sino:' },
           {
-            type: 'list',
-            items: [
-              '**Estado del billete:** el deterioro.',
-              '**Series muy antiguas:** en algún caso, ciertas casas prefieren no manejarlas.',
-            ],
+            type: 'text',
+            text: 'En Uruguay el mercado cambiario es libre y formal, y el diseño en sí no baja el precio.',
           },
         ],
       },

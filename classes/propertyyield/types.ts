@@ -47,20 +47,48 @@ export interface SeasonalRentalListing {
 
 export type YieldScope = "barrio" | "localidad" | "departamento";
 
-/** Long-term rent estimated from asking rents of comparable homes. Monthly, without common expenses. */
+/** Long-term rent of one home, from the adverts most like it (askingModel.ts). Monthly, without common expenses. */
 export interface AnnualRentEstimate {
   rentUsd: number;
-  q25Usd: number;
-  q75Usd: number;
-  /** Distinct rental adverts (one per rental property) in the cohort. */
+  /** The range that holds the asking rent of eight known adverts out of ten. */
+  lowUsd: number;
+  highUsd: number;
+  /** Distinct rental adverts (one per rental property) behind the estimate. */
   n: number;
   scope: YieldScope;
-  /** True when the cohort's rent per m² placed the estimate inside its own quartiles. */
-  sizeAdjusted: boolean;
+  /** Median error, in percent, of the known adverts whose comparables disagreed as much as these. */
+  errorPct: number | null;
   /** The zone has a summer market: year-round adverts there are often March-to-December contracts. */
   summerMarket: boolean;
   /** 12 × rentUsd / priceUsd, in percent. Gross: no costs, no vacancy, no taxes. */
   grossPct: number;
+  /** What is left a year over what buying costs, in percent, with the assumptions of net.ts. */
+  netPct: number;
+  /** What the advert itself says a tenant pays today; it never enters the estimate. */
+  declaredRentUsd: number | null;
+  /** The most alike, best first: rental property key and what it would ask with this home's features. */
+  comparables: { key: string; usd: number }[];
+}
+
+/** What a buyer has to look at before believing the yield. */
+export type RentalDealWarning =
+  | "price_far_below" | "tenant_inside" | "wants_updating" | "expenses_unknown" | "expenses_high" | "summer_market" | "extra_purchase_costs"
+  | "special_layout" | "optional_parking" | "seen_days_ago";
+
+/** An advert that leaves more than its zone usually does even with a cautious rent (deals.ts). */
+export interface RentalDeal {
+  /** Net yield with `rentUsd`, in percent: what orders the list. */
+  score: number;
+  /** The rent it is judged by: the one the tenant pays, when the advert says it, else the bottom of the range. */
+  rentUsd: number;
+  basis: "declared" | "lowest";
+  /** Median net yield of the adverts of the zone and type, and how many. */
+  zonePct: number;
+  zoneN: number;
+  zoneScope: "barrio" | "departamento";
+  /** How much less than similar homes on sale it asks, in percent. Negative: it asks more. */
+  priceGapPct: number;
+  warnings: RentalDealWarning[];
 }
 
 /** Summer rent estimated from the asking prices of comparable temporary-rental adverts. */
@@ -81,13 +109,14 @@ export interface SeasonRentEstimate {
 
 /** PUBLIC: attached to each row of `propertysalecatalog` by the opportunities job. */
 export interface SaleRentability {
-  version: 1;
+  version: 2;
   priceUsd: number;
   usdUyu: number;
   annual: AnnualRentEstimate | null;
   season: SeasonRentEstimate | null;
   /** Asking price against same-cohort sale adverts: above p90 / below p10. Rents of typical homes misjudge both. */
   pricePosition: "premium" | "below" | null;
+  deal: RentalDeal | null;
 }
 
 export interface YieldZoneRow {
@@ -126,6 +155,26 @@ export interface YieldValidationRow {
   rentN: number;
 }
 
+/** How close the estimates fall to adverts whose rent is known, hiding the advert and its copies. */
+export interface YieldAccuracyRow {
+  /** "uy" for the country; otherwise a department, or "resto" for the ones with few adverts. */
+  place: string;
+  propertyType: HousingType | null;
+  n: number;
+  medianErrorPct: number;
+  within20Pct: number;
+}
+export interface YieldAccuracy {
+  n: number;
+  coveragePct: number;
+  medianErrorPct: number;
+  within20Pct: number;
+  rangeHoldsPct: number | null;
+  rows: YieldAccuracyRow[];
+  /** The estimate against the rent that homes on sale say their tenant pays today. */
+  rented: { n: number; medianErrorPct: number; /** Positive: the estimate is above. */ biasPct: number } | null;
+}
+
 export interface PropertyYieldSnapshot {
   key: "uy";
   version: 1;
@@ -137,5 +186,6 @@ export interface PropertyYieldSnapshot {
   seasonZones: SeasonZoneRow[];
   validation: YieldValidationRow[];
   /** Sale adverts with each estimate: coverage, not a market total. */
-  coverage: { withAnnual: number; withSeason: number };
+  coverage: { withAnnual: number; withSeason: number; deals: number };
+  accuracy: YieldAccuracy | null;
 }

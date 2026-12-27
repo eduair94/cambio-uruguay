@@ -12,6 +12,7 @@ export function guideSectionText(section: Pick<GuideSection, 'body' | 'blocks'>)
       return block.stats.map(stat => `${stat.label} ${stat.value} ${stat.note ?? ''}`)
     if (block.type === 'table')
       return [block.headers.map(h => h.title).join(' '), ...block.rows.map(r => r.join(' '))]
+    if (block.type === 'note') return [`${block.title ?? ''} ${block.text}`]
     return blockTexts([block])
   })
   return [section.body, ...rest].join('\n').replaceAll('**', '')

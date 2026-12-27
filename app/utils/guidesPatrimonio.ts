@@ -77,21 +77,31 @@ export const patrimonioGuides: readonly Guide[] = [
       },
       {
         heading: 'El patrimonio fiscal no es el que tenés en la cabeza',
-        body: 'No cuenta lo que pagaste por las cosas: cada bien tiene su regla de avalúo en el instructivo de la DGI. Las del auto y del inmueble alquilado pueden hacerte cruzar el mínimo no imponible, para un lado o para el otro, sin que tu plata haya cambiado.',
+        body: 'No cuenta lo que pagaste por las cosas: cada bien tiene su regla de avalúo en el instructivo de la DGI. Las del auto y del inmueble que tenés alquilado a otro pueden hacerte cruzar el mínimo no imponible, para un lado o para el otro, sin que tu plata haya cambiado.',
         blocks: [
+          { type: 'text', text: 'Las dos reglas que más sorprenden:' },
           {
             type: 'list',
             items: [
-              '**Vehículos automotores:** la Patente de Rodados que debió pagarse en el año, por 25. No importa dónde estén empadronados ni se consideran bonificaciones o sanciones de mora.',
+              '**Vehículos automotores:** la Patente de Rodados que debió pagarse en el año, por el factor 25. No importa dónde estén empadronados ni se consideran bonificaciones o sanciones de mora.',
               '**Ejemplo del auto:** una patente de 12.000 pesos son 300.000 pesos de patrimonio fiscal. No se usa el precio de venta ni el aforo del SUCIVE.',
-              '**Inmueble arrendado al 31 de diciembre:** 15 veces el arrendamiento anual (los doce meses, se haya cobrado o no), sin superar el valor real del padrón.',
-              '**Ejemplo del alquiler:** un apartamento a 30.000 pesos por mes son 5.400.000 pesos, casi el mínimo no imponible entero.',
+              '**Inmueble tuyo arrendado a otro:** si lo estaba al 31 de diciembre, vale 15 veces el arrendamiento anual (los doce meses, se haya cobrado o no), sin superar el valor real del padrón.',
+              '**Ejemplo del alquiler:** un apartamento tuyo que le alquilás a otro a 30.000 pesos por mes son 5.400.000 pesos, casi el mínimo no imponible entero.',
+            ],
+          },
+          { type: 'text', text: 'Lo demás es más previsible:' },
+          {
+            type: 'list',
+            items: [
               '**Inmuebles urbanos:** el valor base que emite la Dirección Nacional de Catastro según el Decreto 334/025.',
               '**Inmuebles rurales:** el valor real de 2012 reajustado por el índice de la producción agropecuaria del INE.',
               '**Rurales en 2025:** el valor fiscal de 2024 por 1,052894, sin pasar el valor real que fija Catastro.',
               '**Créditos a tu favor:** si están documentados con vales, pagarés, conformes o letras de cambio, están gravados plenamente.',
-              '**Cuenta de la AFAP:** el saldo acumulado no se computa. La DGI lo contesta expresamente.',
             ],
+          },
+          {
+            type: 'text',
+            text: 'El saldo acumulado en tu cuenta de la AFAP no se computa. La DGI lo contesta expresamente.',
           },
           {
             type: 'note',
@@ -187,21 +197,14 @@ export const patrimonioGuides: readonly Guide[] = [
         blocks: [
           {
             type: 'text',
-            text: 'El artículo 53 del Título 14 del Texto Ordenado 2023 trae una escala progresiva en múltiplos del mínimo no imponible: del 0,70 por ciento en el primer tramo al 2,75 por ciento sobre el excedente de catorce veces el mínimo.',
-          },
-          {
-            type: 'table',
-            caption: 'Reducciones anuales que ordena el mismo artículo',
-            headers: [{ title: 'Tramos' }, { title: 'Reducción anual' }, { title: 'Desde' }],
-            rows: [
-              ['Los dos últimos', '0,25 por ciento', '2008'],
-              ['2 a 7', '0,20 por ciento', '2011'],
-              ['Todos', '0,10 por ciento', '2016'],
-            ],
+            text: 'El artículo 53 del Título 14 del Texto Ordenado 2023 trae una escala progresiva en múltiplos del mínimo no imponible: del 0,70 por ciento en el primer tramo al 2,75 por ciento sobre el excedente de catorce veces el mínimo. El mismo artículo ordena reducir esas tasas:',
           },
           {
             type: 'list',
             items: [
+              '**Los dos últimos tramos:** bajan un 0,25 por ciento anual desde 2008.',
+              '**Tramos 2 a 7:** bajan un 0,20 por ciento anual desde 2011.',
+              '**Todos los tramos:** bajan un 0,10 por ciento anual desde 2016.',
               '**Piso:** la reducción no puede determinar una tasa inferior al 0,10 por ciento.',
               '**Instructivo del ejercicio 2025:** no trae la tasa. Sí el mínimo no imponible, las cotizaciones al 31 de diciembre y el coeficiente de reajuste de los inmuebles rurales.',
               '**Para qué sirve la escala de la ley:** muestra que el impuesto es progresivo, por tramos del propio mínimo, y no una alícuota única sobre todo el patrimonio.',

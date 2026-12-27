@@ -30,7 +30,7 @@ export const fertilidadFnrGuide: Guide = {
   sections: [
     {
       heading: `La respuesta corta: ${INTENTOS_FNR} intentos, con un copago que depende del ingreso`,
-      body: `El Fondo Nacional de Recursos (FNR) financia, total o parcialmente, hasta ${INTENTOS_FNR} intentos de alta complejidad. Vos pagás un copago por intento, que se fija por el ingreso de la pareja.`,
+      body: `El Fondo Nacional de Recursos (FNR) financia, total o parcialmente, hasta ${INTENTOS_FNR} intentos de alta complejidad. El copago por intento se fija por el ingreso de la pareja: con hasta ${formatUyu(TRAMOS_COPAGO[0]!.hastaUyu!)} nominales por mes en total, no pagás nada.`,
       blocks: [
         { type: 'text', text: 'La Ley 19.167 parte la reproducción asistida en dos:' },
         {
@@ -43,7 +43,6 @@ export const fertilidadFnrGuide: Guide = {
         {
           type: 'list',
           items: [
-            `**Sin copago:** con un ingreso mensual nominal total de hasta ${formatUyu(TRAMOS_COPAGO[0]!.hastaUyu!)}.`,
             `**Tramo más alto:** pagás el ${TRAMOS_COPAGO[4]!.copagoPct} % del precio base.`,
             `**Precio base en ${anio}:** ${ciclo} por ciclo completo, con la medicación y una transferencia de embriones incluidas.`,
             '**Mismo porcentaje en los tres intentos:** el Decreto 232/020 eliminó el aumento del copago según el número de intento.',
@@ -148,7 +147,7 @@ export const fertilidadFnrGuide: Guide = {
     },
     {
       heading: `Quién entra: menos de ${EDAD_TOPE_FIV} años y una indicación médica`,
-      body: `El FNR financia ciclos nuevos a mujeres mayores de edad hasta que cumplen ${EDAD_TOPE_FIV} años, radicadas en el país y con una indicación médica de su normativa. Alcanza a parejas y a mujeres, sin importar su estado civil.`,
+      body: `El FNR financia ciclos nuevos a mujeres mayores de edad hasta que cumplen ${EDAD_TOPE_FIV} años, con una indicación médica de su normativa; hay que estar radicado en el país. La ley alcanza a parejas y a mujeres, sin importar su estado civil.`,
       blocks: [
         {
           type: 'text',
@@ -156,17 +155,29 @@ export const fertilidadFnrGuide: Guide = {
         },
         {
           type: 'text',
-          text: 'Tiene que haber una de estas indicaciones. La ovodonación tiene las suyas propias.',
+          text: 'Tiene que haber una indicación de cualquiera de estos tres grupos; la ovodonación tiene las suyas propias. Por tratamientos previos o falta de causa:',
         },
         {
           type: 'list',
           items: [
             'Tres inseminaciones sin éxito.',
             '**Sin pareja o con pareja del mismo sexo:** si falló la baja complejidad o hay indicación de alta.',
+            'Esterilidad sin causa aparente de más de cinco años, en mayores de 35.',
+          ],
+        },
+        { type: 'text', text: 'Por trompas, ovarios o endometriosis:' },
+        {
+          type: 'list',
+          items: [
             'Obstrucción de las dos trompas.',
             'Baja reserva ovárica o insuficiencia ovárica prematura.',
             'Endometriosis moderada o severa.',
-            'Esterilidad sin causa aparente de más de cinco años, en mayores de 35.',
+          ],
+        },
+        { type: 'text', text: 'Por esterilización o factor masculino:' },
+        {
+          type: 'list',
+          items: [
             'Esterilización voluntaria previa, sin hijos vivos.',
             'Factor masculino definido por el espermograma.',
           ],
@@ -175,15 +186,11 @@ export const fertilidadFnrGuide: Guide = {
     },
     {
       heading: 'Lo que posterga la solicitud',
-      body: 'El peso, una infección activa o el consumo de tabaco, alcohol u otras drogas postergan la solicitud. La normativa del FNR no la rechaza por eso: la deja para después.',
+      body: 'La normativa del FNR no rechaza, pero deja para después, la solicitud de quien tiene un índice de masa corporal menor de 18 o mayor de 32, una enfermedad infecciosa con carga viral positiva en cualquiera de los dos, o consume tabaco, alcohol u otras drogas.',
       blocks: [
         {
-          type: 'list',
-          items: [
-            '**Índice de masa corporal:** menor de 18 o mayor de 32 en quien hace la solicitud.',
-            '**Enfermedad infecciosa:** con carga viral positiva en cualquiera de los dos.',
-            '**Tabaco, alcohol u otras drogas:** antes de empezar la estimulación se pide confirmación de laboratorio de que dejó, para los dos integrantes de la pareja.',
-          ],
+          type: 'text',
+          text: 'En caso de consumo, antes de empezar la estimulación se pide una confirmación de laboratorio de que dejó, para los dos integrantes de la pareja.',
         },
         {
           type: 'note',

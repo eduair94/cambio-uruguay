@@ -17,6 +17,7 @@ const ROOT = resolve(__dirname, '../..')
 const FUENTE: Record<string, string> = {
   '/venta-viviendas-uruguay': 'components/property-sales/Directory.vue',
   '/terrenos-en-venta-uruguay': 'components/land/Directory.vue',
+  '/oportunidades-compra-para-alquilar-uruguay': 'components/property-sales/Directory.vue',
   '/oportunidades-terrenos-uruguay': 'components/land/Directory.vue',
 }
 

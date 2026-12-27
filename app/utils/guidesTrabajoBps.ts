@@ -227,7 +227,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Hijos: 12 meses más. Pareja: no. De 18 a 21: una cuota',
-        body: 'Tus hijos menores de 18 y los mayores con discapacidad a cargo siguen 12 meses más, si aportaste al menos un año. Tu pareja a cargo pierde el amparo con vos, salvo que lo genere por su cuenta. De 18 a 21 años se paga una cuota.',
+        body: 'Hijos menores de 18 y mayores con discapacidad a cargo: 12 meses más, si aportaste al menos un año. Los de 18 a 21 sin discapacidad, si estaban amparados al cumplir 18, siguen en FONASA pagando una cuota bonificada. Tu pareja pierde el amparo, salvo que lo genere por su cuenta.',
         blocks: [
           {
             type: 'list',
@@ -235,7 +235,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Desde cuándo:** el artículo 30 de la Ley 18.731 da amparo «por un período de doce meses continuos contados a partir del mes siguiente al del cese de la aportación».',
               '**Condición:** que el período de aportación «haya sido no menor a un año». El BPS lo aplica como 12 meses de aportes en los 24 anteriores al cese o al fin del subsidio.',
               '**Cesa antes:** si el hijo obtiene cobertura por sí mismo o por otro generante, por ejemplo si el otro padre consigue trabajo formal.',
-              '**Cónyuge o concubino:** ni el artículo ni la página del BPS lo nombran. El capítulo se titula «Continuidad del amparo de menores y mayores con discapacidad».',
+              '**Cónyuge o concubino a cargo:** ni el artículo ni la página del BPS lo nombran. El capítulo se titula «Continuidad del amparo de menores y mayores con discapacidad».',
             ],
           },
           {
@@ -267,7 +267,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
             items: [
               '**ASSE gratis:** sin tickets ni órdenes, si los ingresos del hogar no superan las 62 UR más 2,5 UR por cada integrante del grupo familiar.',
               '**ASSE con cuota:** si superás ese ingreso, o si ya tenés otra cobertura individual sin derecho a FONASA, pagás la Cuota ASSE mensual (Decreto 287/012).',
-              '**Precio en la mutualista:** lo fija cada institución, por eso no publicamos uno. Pedilo por escrito a la tuya.',
+              '**Precio en la mutualista:** lo fija cada institución, por eso no publicamos un precio de cuota. Pedilo por escrito a la tuya.',
               '**Aumento de la cuota:** el Poder Ejecutivo sólo autoriza el máximo. Fue 2,50 % en enero de 2026 (Decreto 317/025, artículo 5) y 2,13 % en julio de 2026 (Decreto 163/026, artículo 5).',
               '**Tickets y órdenes:** tope de $ 880 por tasa moderadora. Las que ya estaban entre $ 660 y $ 880 sólo pudieron subir 1,60 % en julio.',
               '**Antes de cambiar:** pedí copia de tu historia clínica y las recetas vigentes.',
@@ -275,7 +275,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'La lista de beneficiarios del BPS incluye trabajadores con 13 jornales o 1,25 BPC, unipersonales, monotributistas, funcionarios y servicios personales, entre otros. Quien se quedó sin trabajo no figura como categoría.',
+            text: 'La lista de beneficiarios del BPS incluye trabajadores con 13 jornales o 1,25 BPC, unipersonales, monotributistas, funcionarios y servicios personales, entre otros. No incluye una categoría de afiliación voluntaria para quien se quedó sin trabajo.',
           },
           {
             type: 'note',
@@ -379,7 +379,12 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**La regla:** el BPS computa «exclusivamente los meses del ejercicio en los cuales la persona fue beneficiaria».',
               '**Meses en seguro de paro:** cuentan, porque del subsidio se descuenta FONASA.',
               '**Meses sin trabajo y sin subsidio:** no suman tope, pero tampoco aportes.',
-              '**Referencia para 2026:** los $ 122.629 de promedio mensual que publica el BPS no te aplican tal cual.',
+              '**Referencia para 2026:** si estuviste parte del año sin trabajo, los $ 122.629 de promedio mensual que publica el BPS no te aplican tal cual, porque tu tope es más chico.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
               '**Pago del ejercicio 2025:** desde el 21 de setiembre de 2026, a más de 152.000 personas, por unos 8.676 millones de pesos, con 8 % de retención de IRPF.',
               '**Dónde consultar:** bps.gub.uy, 0800 2016 o WhatsApp 092 366 272.',
             ],
@@ -587,16 +592,15 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: '¿Quién tiene que haber fallecido para que corresponda?',
-        body: 'Una persona con vínculo con el BPS: jubilada, en actividad, en subsidio por desempleo o enfermedad, o que dejó de trabajar, con condiciones. No corresponde por cualquier fallecimiento.',
+        body: 'Según la ficha oficial, una persona con vínculo con el BPS: jubilada, en actividad, en subsidio por desempleo o enfermedad, declarada ausente por la Justicia o que dejó de trabajar, con condiciones. No corresponde por cualquier fallecimiento.',
         blocks: [
           {
             type: 'list',
             items: [
               '**Jubilados y personas en actividad:** "sin importar el período trabajado".',
               '**En subsidio:** quienes estaban cobrando por desempleo o por enfermedad.',
-              '**Desocupados:** si el cese en la actividad, el seguro de paro o el subsidio por enfermedad ocurrió dentro de los 12 meses anteriores al fallecimiento.',
-              '**Desvinculados:** si ese cese fue antes de esos 12 meses. Sólo en este caso se exige un mínimo de 10 años de servicios.',
-              '**Ausentes:** las personas declaradas ausentes por la Justicia.',
+              '**Desocupados:** si el cese en la actividad, en el seguro de paro o en el subsidio por enfermedad ocurrió dentro de los 12 meses anteriores al fallecimiento.',
+              '**Desvinculados:** si ese cese fue antes de esos 12 meses. En ese caso se exige un mínimo de 10 años de servicios.',
             ],
           },
           {
@@ -614,8 +618,8 @@ export const trabajoBpsGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Familiares con pensión:** "los causahabientes con derecho a pensión, siempre que se hayan hecho cargo del sepelio".',
-              '**Si no pagaron ellos:** se abona a la persona que acredite haber pagado los costos.',
+              '**Causahabientes con derecho a pensión:** según la ficha del BPS, pueden cobrarlo "los causahabientes con derecho a pensión, siempre que se hayan hecho cargo del sepelio".',
+              '**Si no pagaron ellos:** según la misma ficha, se abona a la persona que acredite haber pagado los costos.',
               '**Factura y recibo:** conviene que identifiquen claramente a quien pagó. Decidan quién va a ser antes de pagar.',
             ],
           },
@@ -633,7 +637,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Si tenía servicio fúnebre en la mutualista o en una cooperativa',
-        body: 'Si tenía una cobertura que paga el sepelio, no corresponde el subsidio por expensas funerarias. El BPS sí puede reintegrar los gastos complementarios que esa cobertura no incluía, hasta $ 22.358.',
+        body: 'Si tenía una cobertura que paga el sepelio, no corresponde el subsidio, salvo la de Tutela Social, del Ministerio de Defensa Nacional, que no lo excluye. El BPS sí puede reintegrar los gastos complementarios que la cobertura no incluía, hasta $ 22.358.',
         blocks: [
           {
             type: 'list',
@@ -641,7 +645,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Qué se reintegra:** sala velatoria, traslado a un cementerio municipal y tasa de inhumación, a quien acredite haberlos pagado. El tope rige desde enero de 2026.',
               '**"Negativo" de cobertura fúnebre:** el BPS lo pide de los lugares donde suele estar, como el prestador de salud, cooperativas o ANDA.',
               '**Para los complementarios:** pide el detalle de los rubros que cubría el régimen al que estaba afiliado.',
-              '**Tutela Social (Ministerio de Defensa Nacional):** no excluye el subsidio. Según el BPS, esa cobertura paga lo que supere el tope que abona el organismo.',
+              '**Con Tutela Social:** según el BPS, esa cobertura paga lo que supere el tope que abona el organismo.',
             ],
           },
           {
@@ -654,12 +658,13 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Los papeles que te van a pedir',
-        body: 'Cédulas, partida de defunción, factura y recibo del sepelio, declaración de la empresa fúnebre y negativo de cobertura. Juntalos desde el primer día: la partida vale 30 días.',
+        body: 'Cédulas, partida de defunción, factura y recibo del sepelio, declaración de la empresa fúnebre y negativo de cobertura. Juntalos desde el primer día, porque la partida vence rápido.',
         blocks: [
           {
             type: 'list',
             items: [
               '**Cédula de identidad vigente:** del fallecido y de quien solicita.',
+              '**Partida de defunción:** tiene una validez de 30 días.',
               '**Factura y recibo:** la factura tiene que ser detallada y el recibo, del pago del sepelio.',
               '**Declaración de la empresa fúnebre:** que el fallecido no estaba afiliado a un sistema de pago previo.',
               '**Negativo de cobertura fúnebre:** del prestador de salud, cooperativas, ANDA y similares.',
@@ -703,7 +708,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Antes de contratar el servicio fúnebre',
-        body: 'Averiguá tres cosas antes de firmar: si el fallecido tenía cobertura, cómo trabaja la empresa con el subsidio y dónde va a ser la inhumación. Así podés hacer la cuenta antes, porque después no siempre se puede cambiar.',
+        body: 'Averiguá tres cosas: si el fallecido tenía cobertura, cómo trabaja la empresa con el subsidio y dónde va a ser la inhumación. Así podés hacer la cuenta antes de firmar, porque con la urgencia se firma lo que después no se puede cambiar.',
         blocks: [
           {
             type: 'list',
@@ -848,7 +853,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo se suman los años: cada país paga su parte',
-        body: 'Los años de los dos países se suman para ver si llegás al requisito. Después, cada país paga la parte proporcional a lo que aportaste en él.',
+        body: 'En el Mercosur, los años de los dos países se suman para ver si llegás al requisito y después cada país paga la parte proporcional a lo que aportaste en él. Con otros convenios, mirá el texto del tuyo.',
         blocks: [
           {
             type: 'text',
@@ -945,8 +950,12 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Un apoderado en Uruguay: cómo tiene que venir la carta poder',
-        body: 'Apostillada o visada, y con 180 días de vigencia. Con ella, un apoderado puede pedir la jubilación o hacer gestiones acá sin que viajes. Su forma es lo que más traba el trámite.',
+        body: 'La carta poder firmada en el extranjero debe venir apostillada o visada, y vale 180 días. Un poder general de administración y disposición hay que protocolizarlo ante escribano uruguayo antes de presentarlo en el BPS, y vale 30 días desde la protocolización.',
         blocks: [
+          {
+            type: 'text',
+            text: 'Con un apoderado podés pedir la jubilación sin viajar, o dejar que alguien de confianza haga gestiones acá. Lo que más traba el trámite es la forma de la carta poder.',
+          },
           {
             type: 'list',
             items: [
@@ -959,12 +968,8 @@ export const trabajoBpsGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'warning',
-            title: 'Poder general: 30 días',
-            text: 'El poder general de administración y disposición se protocoliza ante escribano uruguayo antes de presentarlo en el BPS. Vale 30 días desde la protocolización.',
-          },
-          {
-            type: 'text',
-            text: 'Por estos plazos, conviene firmar el poder cerca del momento en que se va a usar.',
+            title: 'Cuidá los plazos',
+            text: 'El poder general de administración y disposición tiene la vigencia más corta. Por los plazos, conviene firmar el poder cerca del momento en que se va a usar.',
           },
         ],
       },
@@ -1105,21 +1110,21 @@ export const trabajoBpsGuides: readonly Guide[] = [
         blocks: [
           {
             type: 'text',
-            text: 'La tabla muestra las cuatro ediciones con su monto oficial. Estas son las normas:',
+            text: 'La tabla muestra las cuatro ediciones con su monto oficial. En qué se apoya cada edición:',
           },
           {
             type: 'list',
             items: [
               '**Decreto 345/023**, de octubre de 2023: la autorizó para 2023 y para 2024.',
               '**Decreto 264/025**, firmado el 25 de noviembre de 2025: la autorizó para 2025.',
-              '**Edición 2026:** el BPS publicó el monto y las condiciones el 18 de noviembre.',
+              '**Edición 2026:** el BPS publicó el monto y las condiciones el 18 de noviembre; no encontramos un decreto de este año.',
             ],
           },
           {
             type: 'note',
             tone: 'info',
             title: 'Sin decreto de 2026 a la vista',
-            text: 'Ni el anuncio ni la ficha del BPS citan un decreto nuevo: la ficha sigue nombrando los Decretos 345/023 y 264/025. Al 22 de noviembre de 2026 no encontramos en IMPO un decreto de este año.',
+            text: 'Ni el anuncio ni la ficha del BPS citan un decreto nuevo: la ficha sigue nombrando como normativa los Decretos 345/023 y 264/025. Buscamos en IMPO al 22 de noviembre de 2026.',
           },
         ],
         table: {
@@ -1134,7 +1139,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'El tope: $ 21.888 por mes en 2026',
-        body: 'En 2026 tus ingresos personales pueden ser de hasta $ 21.888 nominales por mes, evaluados a setiembre. En la práctica es para quien cobra cerca de la mínima: con una pasividad de $ 22.000 quedás afuera.',
+        body: 'En 2026 el BPS fija el tope en ingresos personales de hasta $ 21.888 nominales por mes, evaluados a setiembre. En la práctica es para quien cobra cerca de la mínima: con una pasividad de $ 22.000 quedás afuera.',
         blocks: [
           {
             type: 'table',
@@ -1162,18 +1167,19 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Quién queda afuera aunque cobre poco',
-        body: 'Los jubilados y los pensionistas por sobrevivencia que tienen cualquier otro ingreso, aunque sea chico, según la ficha del BPS de 2026. También quienes no residen en Uruguay, aunque cobren su jubilación del BPS en otro país.',
+        body: 'Quienes no residen en Uruguay, los pensionistas menores de 65 años y los jubilados o pensionistas por sobrevivencia con cualquier otro ingreso, aunque sea chico. También los jubilados por acumulación o convenio internacional que no llegan al mínimo de servicios en el BPS.',
         blocks: [
           {
             type: 'text',
-            text: 'Cobrar poco no alcanza: las exclusiones pesan tanto como el tope.',
+            text: 'Cobrar poco no alcanza: las exclusiones pesan tanto como el tope. La de otros ingresos figura en la ficha del BPS de 2026.',
           },
           {
             type: 'list',
             items: [
               '**Pensionistas por vejez e invalidez:** son la excepción escrita en 2026. Pueden tener otros ingresos si, sumados a la pensión, no pasan de 3,1889 BPC ($ 21.888).',
-              '**Edad de los pensionistas:** 65 años o más. El anuncio pide ser mayor de 65 años al 30 de setiembre de 2026.',
-              '**Jubilados con acumulación o convenio:** si cobran por acumulación con otras cajas o por un convenio internacional, deben tener más del 50 % de sus servicios en el BPS.',
+              '**Edad de los pensionistas:** se piden 65 años o más. El anuncio dice ser mayor de 65 años al 30 de setiembre de 2026.',
+              '**Jubilados por acumulación** con otras cajas o por convenio internacional: tienen que tener más del 50 % de sus servicios en el BPS.',
+              '**Si vivís en otro país:** esta partida no te alcanza, aunque cobres tu jubilación del BPS.',
               '**Asistencia a la Vejez del MIDES:** sus beneficiarios también la reciben si cumplen las condiciones.',
             ],
           },
@@ -1181,27 +1187,27 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: '¿Hay que anotarse para cobrarla?',
-        body: 'No. En 2026 el BPS no pide ningún trámite: el pago llega por tu medio de cobro habitual, junto con las pasividades de noviembre.',
+        body: 'No. En 2026 el BPS no pide ningún trámite: llega por tu medio de cobro habitual, con las pasividades de noviembre. En la edición 2025, los pensionistas por sobrevivencia que no la cobraron tenían que presentar una declaración jurada; para 2026 el BPS no publicó si se repite.',
         blocks: [
           {
             type: 'text',
-            text: 'Ni el anuncio ni la ficha del BPS mencionan una inscripción o una declaración jurada.',
+            text: 'Para 2026, ni el anuncio ni la ficha del BPS mencionan una inscripción o una declaración jurada.',
           },
           {
             type: 'text',
-            text: 'En la edición 2025 sí hubo una gestión para los pensionistas por sobrevivencia que no la cobraron: presentar una declaración jurada del ingreso promedio de su núcleo familiar, con plazo hasta el 5 de enero de 2026.',
+            text: 'En la de la edición 2025 se declaraba el ingreso promedio del núcleo familiar, con plazo hasta el 5 de enero de 2026.',
           },
           {
             type: 'note',
             tone: 'info',
-            title: 'Si sos pensionista por sobrevivencia',
-            text: 'Si en diciembre no te llega, primero consultá en el BPS si ese camino vuelve a estar abierto este año. El organismo no lo publicó para 2026.',
+            title: 'Si en diciembre no te llega',
+            text: 'Si sos pensionista por sobrevivencia, lo primero es consultar en el BPS si ese mismo camino vuelve a estar abierto este año.',
           },
         ],
       },
       {
         heading: 'Cómo saber si te corresponde, en cinco preguntas',
-        body: 'Con las reglas de 2026, lo sabés contestando cinco preguntas con tu recibo de pasividad. Te corresponde si todas te dan a favor.',
+        body: 'Con las reglas de 2026, lo sabés contestando cinco preguntas con tu recibo de pasividad. En principio te corresponde si todas te dan a favor; la liquidación la hace el BPS con sus propios registros.',
         blocks: [
           {
             type: 'list',
@@ -1209,13 +1215,13 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**¿Vivís en Uruguay?** Si no, no corresponde.',
               '**¿Cuánto ganás?** Tus ingresos personales tienen que llegar como mucho a $ 21.888 nominales por mes.',
               '**¿Tenés otro ingreso?** Si sos jubilado o pensionista por sobrevivencia, quedás afuera. Si tu pensión es por vejez o invalidez, se suma a ella y el total no puede pasar de $ 21.888.',
-              '**¿Sos pensionista?** Tenés que tener 65 años o más.',
+              '**¿Sos pensionista?** Tenés que tener 65 años o más. Si tu pensión es por sobrevivencia, además hay un tope para el promedio de ingresos de tu núcleo familiar.',
               '**¿Sumaste años de otro país o de otra caja para jubilarte?** Más de la mitad de tus servicios tienen que estar en el BPS.',
             ],
           },
           {
             type: 'text',
-            text: 'Si las cinco te dan a favor y no la cobraste, consultá en el BPS con tu cédula y tu último recibo. El organismo liquida con sus propios registros y ahí se ve qué dato te dejó afuera.',
+            text: 'Si las cinco te dan a favor y no la cobraste, consultá en el BPS con tu cédula y tu último recibo. Ahí se ve qué dato te dejó afuera.',
           },
         ],
       },
@@ -1340,7 +1346,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Antes de pedir: ¿ya te pagan lo que te corresponde?',
-        body: 'Fijate primero si cobrás al menos el mínimo de tu categoría. Si estás por debajo del laudo, no corresponde pedir un aumento sino reclamar la diferencia.',
+        body: 'Fijate primero si cobrás al menos el mínimo. Si cobrás por debajo del laudo de tu categoría, lo que corresponde no es pedir un aumento sino reclamar la diferencia.',
         blocks: [
           {
             type: 'text',
@@ -1372,20 +1378,20 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'El aumento que llega sin pedirlo: la ronda 2025-2027',
-        body: 'Los Consejos de Salarios también fijan cuánto sube tu sueldo y cuándo. La tabla muestra los cuatro ajustes de un acta real, antes de los correctivos que prevé. Tu grupo tiene los suyos, pero se leen igual.',
+        body: 'Además del mínimo, los Consejos de Salarios fijan cuánto sube tu sueldo y cuándo. Abajo va un acta real como ejemplo: tu grupo tiene sus propios ajustes, pero se leen igual.',
         blocks: [
           {
             type: 'list',
             items: [
               '**Acta del ejemplo:** Grupo 10 (comercio en general), subgrupo 20 (barracas de cooperativas de cereales), firmada el 19 de noviembre de 2025.',
               '**Vigencia:** del 1 de julio de 2025 al 30 de junio de 2027, con ajustes el 1 de julio y el 1 de enero.',
-              '**Porcentaje:** depende del nivel, medido sobre el sueldo nominal al 30 de junio de 2025 para 44 horas semanales.',
+              '**Porcentaje:** depende del nivel de sueldo. La tabla de ajustes muestra los cuatro de cada nivel, sin incluir los correctivos que prevé el acta.',
             ],
           },
           {
             type: 'table',
-            caption: 'Niveles del acta del ejemplo',
-            headers: [{ title: 'Nivel' }, { title: 'Sueldo nominal' }],
+            caption: 'Niveles del acta del ejemplo, según el sueldo nominal al 30 de junio de 2025',
+            headers: [{ title: 'Nivel' }, { title: 'Sueldo nominal para 44 horas semanales' }],
             rows: [
               ['Nivel I', 'Hasta $ 35.704'],
               ['Nivel II', 'De $ 35.705 a $ 151.459'],
@@ -1822,7 +1828,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Certificarte para estirar el despido: lo que dice la ley',
-        body: 'La ley te protege durante la ausencia por enfermedad y treinta días desde el reintegro, con indemnización doble si la empresa no cumple. No son meses ni el triple, como circula.',
+        body: 'Si cumpliste los requisitos, no pueden despedirte mientras estás ausente por enfermedad ni en los treinta días desde el reintegro. Si lo hacen, la indemnización es doble, salvo excepciones que debe probar la empresa. No son meses ni el triple, como circula.',
         blocks: [
           {
             type: 'list',
@@ -1972,7 +1978,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué entra en el cálculo y qué queda afuera, con la norma de cada fila',
-        body: 'Entra lo que te pagan en dinero como remuneración. Quedan afuera el salario vacacional, los tickets de alimentación, las participaciones en los beneficios y el aguinaldo del año anterior.',
+        body: 'Entra lo que te pagan en dinero como remuneración, salvo en el trabajo rural, donde también cuentan la alimentación y la vivienda. Quedan afuera el salario vacacional, los tickets de alimentación, las participaciones en los beneficios y el aguinaldo del año anterior.',
         blocks: [
           {
             type: 'text',
@@ -2014,29 +2020,31 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Las fechas de 2026, con la norma que fija cada una',
-        body: 'En la actividad privada, la primera cuota de 2026 se pagó dentro de junio, con tope el 30, y la segunda se paga "hasta el 20 del mes de diciembre". El sector público y la construcción tienen reglas propias.',
+        body: 'En la actividad privada, salvo la construcción (tercera fila de la tabla), el Decreto 113/026 fija las fechas de 2026: la primera cuota se pagó dentro de junio (tope 30 de junio) y la segunda se paga "hasta el 20 del mes de diciembre", que incluye ese día.',
         blocks: [
+          { type: 'text', text: 'Las normas del sector privado:' },
           {
             type: 'list',
             items: [
-              '**Tope legal:** la Ley 12.840 (art. 1) manda pagar "dentro de los diez días anteriores al 24 de diciembre", o sea del 14 al 23.',
-              '**Pago en dos cuotas:** el Decreto-Ley 14.525 permite "lo generado hasta el 31 de mayo dentro del mes de junio y el complemento antes del 24 de diciembre".',
-              '**Decreto de cada año:** ejerce esa facultad y puede acortar el plazo. Para 2026 es el 113/026, promulgado el 29 de mayo de 2026 y publicado el 5 de junio.',
-              '**Segunda cuota de 2026:** corresponde a lo generado del 1.º de junio al 30 de noviembre.',
-              '**Funcionarios públicos:** se rigen por el Decreto-Ley 14.360 y un decreto propio, no por la Ley 12.840.',
-              '**Cuota pública de junio:** el Decreto 122/026 fijó el cobro desde el 18 de junio de 2026, por lo generado del 1.º de diciembre de 2025 al 31 de mayo de 2026.',
-              '**Construcción:** va por la tercera fila de la tabla.',
+              '**Ley 12.840 (art. 1):** fija el techo, "dentro de los diez días anteriores al 24 de diciembre", o sea del 14 al 23.',
+              '**Decreto-Ley 14.525:** permite partirlo: "lo generado hasta el 31 de mayo dentro del mes de junio y el complemento antes del 24 de diciembre".',
+              '**Decreto anual:** ejerce esa facultad y puede acortar el plazo. El de 2024 decía "antes del 20".',
+              '**Decreto 113/026:** es el de 2026, promulgado el 29 de mayo de 2026 y publicado el 5 de junio. La segunda cuota cubre lo generado del 1.º de junio al 30 de noviembre.',
             ],
           },
+          { type: 'text', text: 'Los funcionarios públicos:' },
           {
-            type: 'text',
-            text: 'El decreto de 2024 decía "antes del 20"; el de 2026 dice "hasta el 20", que incluye ese día.',
+            type: 'list',
+            items: [
+              '**Norma propia:** cobran por el Decreto-Ley 14.360 y un decreto propio, no por la Ley 12.840.',
+              '**Cuota de junio:** desde el 18 de junio de 2026, por lo generado del 1.º de diciembre de 2025 al 31 de mayo de 2026 (Decreto 122/026).',
+            ],
           },
           {
             type: 'note',
             tone: 'info',
             title: 'Lo que no está definido',
-            text: 'El 20 de diciembre de 2026 cae domingo y el decreto no dice nada sobre días inhábiles. Al 22 de setiembre de 2026, la cuota de diciembre del sector público no tiene decreto.',
+            text: 'El 20 de diciembre cae domingo y el Decreto 113/026 no dice nada sobre días inhábiles. Al 22 de setiembre de 2026, la cuota de diciembre del sector público no tiene decreto.',
           },
         ],
         table: {
@@ -2077,8 +2085,8 @@ export const trabajoBpsGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Enfermedad, la norma:** "tendrá derecho a percibir una parte proporcional del aguinaldo por el tiempo que esté cobrando subsidio" (Decreto-Ley 14.407, art. 28). La paga el seguro de enfermedad, hoy administrado por el BPS.',
-              '**Enfermedad, el monto:** 70 % de la materia gravada, sin contar el aguinaldo, con tope de $ 67.754 (valor de enero de 2026), "más la cuota parte de aguinaldo".',
-              '**Desde cuándo:** desde el cuarto día de certificación, o desde el primero si hay internación, según la página del BPS actualizada el 8 de setiembre de 2026.',
+              '**Enfermedad, el monto:** según la página del BPS actualizada el 8 de setiembre de 2026, es el 70 % de la materia gravada, sin contar el aguinaldo, "más la cuota parte de aguinaldo".',
+              '**Tope y comienzo:** según esa misma página, el tope es de $ 67.754 (valor de enero de 2026) y se cobra desde el cuarto día de certificación, o desde el primero si hay internación.',
               '**Recibos:** son dos, uno del BPS y otro del empleador.',
             ],
           },
@@ -2191,7 +2199,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Recargo para vos:** la omisión de pago de cualquier crédito laboral genera "automáticamente, desde su exigibilidad, un recargo del 10 %" sobre lo adeudado (Ley 18.572, art. 29).',
-              '**Ejemplo:** si el aguinaldo vencía el 20 de diciembre de 2026, el recargo corre desde el 21.',
+              '**Ejemplo:** si el aguinaldo vencía el 20 de diciembre de 2026, desde el 21 te deben un 10 % más.',
               '**Multa al empleador:** el doble del sueldo anual complementario de cada trabajador (Ley 12.840, art. 7). Se acumula con el recargo.',
               '**Destino de la multa:** su percepción y destino los rige la Ley 5.427. Por eso ningún trabajador "cobra el doble".',
             ],
@@ -2243,7 +2251,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Construcción, quiénes:** trabajadores de la Ley 14.411 con aportación Construcción. El BPS les paga también la antigüedad, la licencia y el salario vacacional.',
               '**Por qué el BPS:** la aportación unificada incluye aportes "para el pago de la licencia anual, del sueldo anual complementario y de las sumas para el mejor goce de la licencia" (Decreto 951/975, art. 1).',
               '**Períodos:** junio liquida de noviembre del año anterior a abril; diciembre, de mayo a octubre. No cobran quienes tienen nóminas impagas.',
-              '**Fondo Social de la Construcción:** es otra prestación y su página no menciona el aguinaldo.',
+              'El Fondo Social de la Construcción es otra prestación y su página no menciona el aguinaldo.',
               '**IRPF:** la DGI aplica al aguinaldo legal una tasa proporcional igual a la marginal máxima que ya pagás por el resto de tus rentas de trabajo.',
               '**IRPF, excedente:** sólo lo que exceda el mínimo legal por convenio se suma a los ingresos comunes.',
             ],
@@ -2253,9 +2261,9 @@ export const trabajoBpsGuides: readonly Guide[] = [
             items: [
               '**Canasta de fin de año del BPS:** partida única de $ 3.151 en la edición 2025, pagada desde el 2 de diciembre de 2025.',
               '**Quiénes la cobraron:** pasivos residentes con ingresos personales menores a $ 20.458 mensuales; los pensionistas, además, con 65 años o más.',
-              '**Edición 2026:** al 22 de setiembre de 2026 el BPS no la publicó, ni su tope.',
+              '**Canasta 2026:** al 22 de setiembre de 2026 el BPS no publicó la edición 2026 ni su tope.',
               '**"15 días de sueldo":** es de la ley mexicana. El aguinaldo uruguayo no se mide en días: es la doceava parte de lo pagado en dinero.',
-              '**Aguinaldo por Fiestas Patrias:** no existe acá, es una partida de Perú.',
+              '**Fiestas Patrias:** en Uruguay no existe un aguinaldo por Fiestas Patrias, que es una partida de Perú.',
             ],
           },
           {
@@ -3033,14 +3041,15 @@ export const trabajoBpsGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Cuánto es la asignación familiar doble?',
-        body: 'Con vigencia 1/2026, $ 2.694 o $ 1.348 por mes por beneficiario, según los ingresos del hogar. Es el doble de la asignación simple del régimen contributivo, el que se genera por trabajar (Decreto-Ley 15.084).',
+        body: 'En el régimen contributivo, con vigencia 1/2026: $ 2.694 por mes por beneficiario con discapacidad si los ingresos del hogar no pasan de $ 50.502, y $ 1.348 si no pasan de $ 84.688. Es cálculo nuestro: el doble de los importes simples que publica el BPS.',
         blocks: [
           {
             type: 'list',
             items: [
+              '**Régimen contributivo:** es el que se genera por trabajar, el del Decreto-Ley 15.084.',
               '**Hogar hasta $ 50.502:** la asignación simple es de $ 1.347.',
               '**Hogar hasta $ 84.688:** la asignación simple es de $ 674.',
-              '**Quién hizo la cuenta:** los importes simples los publica el BPS y la multiplicación es nuestra. La liquidación y su redondeo son del BPS.',
+              '**Liquidación y redondeo:** son del BPS.',
             ],
           },
           {
@@ -3097,13 +3106,14 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'En el Plan de Equidad no es doble: es un monto fijo, y más alto',
-        body: 'En el Plan de Equidad (Ley 18.227) no se duplica: con vigencia 1/2026 son $ 3.837,89 por cada beneficiario con discapacidad. No se puede sumar a la otra asignación.',
+        body: 'No se duplica: son $ 3.837,89 por cada beneficiario con discapacidad (Ley 18.227, vigencia 1/2026), sólo si el BPS determina vulnerabilidad socioeconómica. No se puede sumar a la asignación del régimen contributivo (Decreto-Ley 15.084) ni a otra asignación familiar.',
         blocks: [
           {
             type: 'list',
             items: [
               '**Para comparar:** el beneficiario en gestación, menor de 5 años o escolar cobra $ 2.686,51.',
-              '**Monto fijo:** «El monto es fijo para beneficiarios que padezcan incapacidad física o psíquica». Para el resto varía según la cantidad de beneficiarios del hogar y el nivel educativo.',
+              '**Monto fijo:** según la ficha del BPS, «El monto es fijo para beneficiarios que padezcan incapacidad física o psíquica».',
+              '**Monto para el resto:** varía según la cantidad de beneficiarios del hogar y el nivel educativo.',
               '**Estudio:** la exigencia de asistir a una institución educativa rige «a excepción de las personas con discapacidad».',
               '**Revisión médica:** «Los mayores de 18 años de edad con discapacidad deberán asistir a revisión médica cada tres años». Es el máximo que fija el literal D del artículo 6 de la ley.',
               '**Discapacidad psíquica de niños y adolescentes:** ese literal admite el certificado del Registro creado por la Ley 13.711, además del de los servicios médicos del BPS.',
@@ -3113,14 +3123,15 @@ export const trabajoBpsGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Incompatible, según la ficha:** «Es incompatible con cualquier otro tipo de asignación familiar».',
-              '**Incompatible, según la ley:** el artículo 9 de la Ley 18.227 impide cobrarla con las del Decreto-Ley 15.084. El beneficiario puede pasarse a este régimen en cualquier momento.',
+              '**Incompatible, según la ley:** el artículo 9 de la Ley 18.227 impide cobrarla con las del Decreto-Ley 15.084.',
+              '**Cambio de régimen:** el mismo artículo 9 le deja al beneficiario la opción de pasarse de las del Decreto-Ley 15.084 al Plan de Equidad en cualquier momento.',
             ],
           },
           {
             type: 'note',
             tone: 'info',
             title: 'No se elige por el monto',
-            text: 'Las cifras no son una recomendación. Al Plan de Equidad se entra si el BPS determina que hay vulnerabilidad socioeconómica.',
+            text: 'Las cifras no son una recomendación. Al Plan de Equidad se entra porque el BPS determina vulnerabilidad socioeconómica, no eligiendo el monto más alto.',
           },
         ],
         table: {
@@ -3156,21 +3167,21 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Lo que esta guía no publica, y por qué',
-        body: 'Dejamos afuera dos montos sin valor vigente confiable: el de las ayudas extraordinarias y el que fija la Ley 18.227. También aclaramos que la duplicación la afirma el BPS y no la leímos en la ley.',
+        body: 'Las ayudas extraordinarias existen, pero no publicamos un importe porque la ficha del BPS no publica uno vigente: preguntá en el BPS. Del Plan de Equidad va el valor actual, no el legal de 2007. El doble contributivo lo afirma el BPS: no lo leímos en el Decreto-Ley 15.084.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Ayudas extraordinarias:** existen, pero la ficha del BPS no publica un importe vigente y los montos que circulan son de 2022. Preguntá por ellas.',
-              '**Para qué son:** según la ficha, las personas con discapacidad «tienen derecho a percibir ayudas económicas, destinadas a favorecer su inserción social, educativa y cultural».',
-              '**Monto de la Ley 18.227:** el artículo 4 literal C fija uno para beneficiarios con incapacidad, en pesos de 2007 y ajustado desde entonces. No sirve como el de hoy: usamos el que publica el BPS.',
+              '**Ayudas extraordinarias:** la ficha del BPS no publica un importe vigente. Los montos que circulan son de 2022 y no inventamos la cifra.',
+              '**Para qué son:** según la ficha del BPS, las personas con discapacidad «tienen derecho a percibir ayudas económicas, destinadas a favorecer su inserción social, educativa y cultural».',
+              '**Monto de la Ley 18.227:** el artículo 4 literal C fija uno propio para beneficiarios con incapacidad, en pesos de 2007 y ajustado desde entonces. No sirve como el de hoy: va el que publica el BPS.',
             ],
           },
           {
             type: 'note',
             tone: 'info',
             title: 'De dónde sale el doble',
-            text: 'En el régimen contributivo lo afirma el BPS, que es quien liquida. El texto del Decreto-Ley 15.084 que consultamos no lo contiene. Sí contiene la duración de por vida, en el numeral 3 del artículo 5.',
+            text: 'La duplicación en el régimen contributivo la afirma el BPS, que es quien liquida: el texto del Decreto-Ley 15.084 que consultamos no la contiene. Sí contiene la duración de por vida, en el numeral 3 del artículo 5.',
           },
         ],
       },
@@ -3268,7 +3279,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
             type: 'note',
             tone: 'info',
             title: 'Dos fuentes oficiales no coinciden',
-            text: 'El MTSS sigue publicando los mínimos «de referencia» al 30 de junio de 2026, del acuerdo del 5 de diciembre de 2025: $ 32.875 para cocina y $ 33.935 para cuidados. Son anteriores al ajuste de julio. Usamos los del BPS porque es el que liquida y emite la factura.',
+            text: 'El MTSS sigue publicando los mínimos «de referencia» al 30 de junio de 2026, del acuerdo del 5 de diciembre de 2025: $ 32.875 para cocina y $ 33.935 para cuidados. Son anteriores al ajuste de julio. Usamos los del BPS porque es el organismo que liquida y emite la factura.',
           },
         ],
         table: {
@@ -3313,25 +3324,36 @@ export const trabajoBpsGuides: readonly Guide[] = [
         heading: 'Lo que se paga además del sueldo',
         body: 'El mínimo de la tabla es el sueldo, no el costo. Se suman siete cosas, todas obligatorias: aguinaldo, licencia, salario vacacional y su complementario, presentismo, antigüedad y nocturnidad.',
         blocks: [
+          { type: 'text', text: 'Con el aguinaldo se paga también el presentismo:' },
           {
             type: 'list',
             items: [
               '**Aguinaldo:** en dos fracciones, en junio y en diciembre.',
-              '**Licencia anual:** 20 días continuos por año completo, o 1,67 días por mes cada 25 días trabajados.',
-              '**Salario vacacional:** se paga ANTES de la licencia, no después.',
-              '**Vacacional complementario:** suma adicional equivalente al 15 % del salario vacacional vigente.',
-              '**Presentismo:** se abona con el aguinaldo y es la cuarta parte de este si no hubo inasistencias en el semestre. Se prorratea mes a mes.',
+              '**Presentismo:** es la cuarta parte del aguinaldo si no hubo inasistencias en el semestre. Se prorratea mes a mes.',
               '**Faltas que no hacen perder el presentismo:** enfermedad, huelga o licencias autorizadas.',
-              '**Antigüedad:** 0,5 % por año trabajado, con tope de 10 años, ajustable cada 1.º de enero.',
-              '**Nocturnidad:** 15 % entre las 22:00 y las 6:00. Sube al 20 % si en ese horario se trabajan 5 horas o más.',
             ],
           },
+          { type: 'text', text: 'Por las vacaciones:' },
           {
             type: 'list',
             items: [
-              '**Feriado pago:** el 19 de agosto, Día de la Trabajadora y el Trabajador Doméstico.',
-              '**Sin retiro, además:** alimentación completa y una habitación privada, amueblada e higiénica.',
+              '**Licencia anual:** 20 días continuos por año completo, o 1,67 días por mes cada 25 días trabajados.',
+              '**Salario vacacional:** se paga ANTES de la licencia, no después.',
+              '**Vacacional complementario:** suma adicional equivalente al 15 % del salario vacacional vigente.',
             ],
+          },
+          { type: 'text', text: 'Según la antigüedad, el horario y el régimen:' },
+          {
+            type: 'list',
+            items: [
+              '**Antigüedad:** 0,5 % por año trabajado, con tope de 10 años, ajustable cada 1.º de enero.',
+              '**Nocturnidad:** 15 % entre las 22:00 y las 6:00. Sube al 20 % si en ese horario se trabajan 5 horas o más.',
+              '**Sin retiro, además:** dos obligaciones que no son dinero: alimentación completa y una habitación privada, amueblada e higiénica.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El 19 de agosto, Día de la Trabajadora y el Trabajador Doméstico, es feriado pago.',
           },
         ],
         links: [
@@ -3388,7 +3410,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Recibo de sueldo:** entregá copia en cada pago mensual. Es la constancia laboral de la persona trabajadora.',
+              '**Recibo de sueldo:** entregá copia en cada pago. Es la constancia laboral de la persona trabajadora.',
               '**Factura mensual:** pagá la que el BPS calcula con los jornales y salarios declarados.',
               '**Pago electrónico:** la ley de inclusión financiera lo exige para el sueldo de las personas registradas como mensuales.',
               '**Excepción al pago electrónico:** acotada al empleador que al 31 de diciembre de 2017 ya percibía jubilación, pensión o retiro.',
@@ -3422,10 +3444,10 @@ export const trabajoBpsGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Despido:** la indemnización se gana desde los 90 días corridos de iniciada la relación laboral, tanto para mensuales como para jornaleros.',
+              '**Despido:** según la Ley 18.065, la indemnización se gana desde los 90 días corridos de iniciada la relación laboral, tanto para mensuales como para jornaleros.',
+              '**Edad mínima:** 18 años, según la Ley 18.065. Desde los 15, con autorización del INAU por razones fundadas.',
               '**Despido en el embarazo:** la ley remite a una indemnización especial, que el BPS cuantifica en 6 sueldos.',
               '**Plazo de la especial:** desde la notificación del embarazo y hasta 180 días después del reintegro de la licencia por maternidad.',
-              '**Edad mínima:** 18 años. Desde los 15, con autorización del INAU por razones fundadas.',
             ],
           },
         ],
@@ -3461,15 +3483,17 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Lo que esta guía no publica, y por qué',
-        body: 'Dejamos afuera cuatro datos a propósito: el costo total por mes, Fonasa en pesos, el mínimo de la categoría general al 30 de junio de 2026 y los ejemplos de aportación del BPS.',
+        body: 'Dejamos afuera cuatro datos a propósito: el costo total por mes, Fonasa en pesos, el mínimo de la categoría general al 30 de junio de 2026, que el MTSS no publica, y los ejemplos de aportación del BPS.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Total:** no decimos «contratar sale tanto por mes». Depende de la cobertura de salud, la prima por antigüedad, la nocturnidad y el IRPF que pueda corresponder. Un promedio no describe a ningún hogar.',
+              '**Total:** no decimos «contratar sale tanto por mes», porque un total promedio no describe a ningún hogar.',
+              '**De qué depende el total:** la cobertura de salud, la prima por antigüedad, la nocturnidad y el IRPF que pueda corresponder.',
               '**Fonasa:** la tasa personal tiene seis combinaciones y la patronal lleva un complemento que depende del valor de la cuota mutual.',
-              '**Categoría general:** el MTSS publica los mínimos de cocina y cuidados de ese corte, pero no el de general. No completamos el que falta.',
-              '**Folleto del BPS:** usa sueldos nominales muy por debajo de los mínimos vigentes: $ 4.628, $ 7.267 y $ 23.920. Sirve para ver el mecanismo, no como referencia de lo que paga un hogar hoy.',
+              '**Categoría general:** del corte al 30 de junio de 2026, el MTSS publica los mínimos de cocina y cuidados, pero no el de general. No completamos el que falta.',
+              '**Folleto BPS:** sus ejemplos sirven para ver el mecanismo, no como referencia de lo que paga un hogar hoy.',
+              '**Sueldos del folleto:** usa nominales muy por debajo de los mínimos vigentes: $ 4.628, $ 7.267 y $ 23.920.',
             ],
           },
         ],
@@ -3519,7 +3543,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Te pueden obligar a cobrar en el banco de la empresa?',
-        body: 'No. Si el sueldo se paga por acreditación, elegís vos dónde cobrarlo, sin condiciones. La empresa sólo puede elegir si vos no elegiste, y podés cambiar esa elección sin esperar plazo ni pedir permiso.',
+        body: 'No. Si el sueldo se paga por acreditación, elegís vos dónde cobrarlo, sin condiciones. La empresa sólo elige si vos no elegiste, y podés reemplazar su elección sin esperar plazo ni pedir permiso. Si elegiste vos, tu elección vale por un año.',
         blocks: [
           { type: 'text', text: 'Lo dice el artículo 11 de la Ley 19.210:' },
           {
@@ -3530,7 +3554,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Si eligió la empresa:** vale «hasta tanto el trabajador haga uso de su facultad de elegir la institución».',
-              '**Si elegiste vos:** el mismo artículo le da a tu elección vigencia por un año.',
+              '**Si elegiste vos:** la vigencia de tu elección la fija el mismo artículo.',
             ],
           },
           {
@@ -3543,13 +3567,14 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Los dos plazos de diez días hábiles del Decreto 263/015',
-        body: `Si no indicaste institución al empezar, el empleador elige por vos, pero debe avisarte al menos ${PAYROLL_ACCOUNT_NOTICE_DAYS} días hábiles antes de abrir la cuenta. Tenés los ${PAYROLL_ACCOUNT_CHOICE_DAYS} días hábiles siguientes al aviso para elegir vos.`,
+        body: `Si no elegís al empezar, elige el empleador y tenés los ${PAYROLL_ACCOUNT_CHOICE_DAYS} días hábiles siguientes al aviso para elegir vos. Si no lo hacés, recién podés cambiar al año de la apertura. Ese año no se exige si el cambio está asociado al inicio de un trabajo nuevo.`,
         blocks: [
           {
             type: 'list',
             items: [
               '**De dónde sale:** el derecho lo da la ley; los plazos, el Decreto 263/015. Su artículo 1.º exige «previa notificación» para que el empleador elija.',
-              '**Qué debe informar el aviso:** ese plazo para elegir y que, si no lo usás, recién podés cambiar al año de concretada la apertura.',
+              `**Cuándo te avisan:** como mínimo ${PAYROLL_ACCOUNT_NOTICE_DAYS} días hábiles antes de abrir la cuenta.`,
+              '**Qué debe informar el aviso:** tu plazo para elegir y qué pasa si no lo usás. El año se cuenta desde que se concreta la apertura.',
               '**Copia de los avisos:** el empleador debe conservarla por un año.',
               '**Si te discuten el cambio:** el inciso que obligaba al empleador a no dar curso a un cambio antes del año fue derogado en 2017 por el Decreto 106/017.',
             ],
@@ -3558,7 +3583,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: '¿Trabajo nuevo? No esperás el año',
-            text: 'Si entrás y te dicen que cobrás en tal banco, el año de permanencia no te alcanza. Según el artículo 11, «no será exigible (…) cuando el cambio de institución esté asociado al inicio de una nueva relación laboral».',
+            text: 'Vale aunque al entrar te digan que cobrás en tal banco. El artículo 11 del Decreto 263/015 dice que ese mínimo «no será exigible (…) cuando el cambio de institución esté asociado al inicio de una nueva relación laboral».',
           },
         ],
         table: {
@@ -3664,15 +3689,14 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'Jubilaciones y pensiones: el mismo derecho, otro plazo',
-        body: 'Si cobrás jubilación, pensión o retiro, también elegís dónde. Podés cobrar en efectivo u optar «en cualquier momento» por la acreditación en cuenta. Pasado un año de esa elección, podés cambiar.',
+        body: 'Podés cobrar en efectivo u optar «en cualquier momento» por la acreditación en cuenta, en la institución que elijas. Si elegiste después del 1.º de enero de 2019, podés cambiar pasado un año; si elegiste antes, ese año no se te exige.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**La norma:** el derecho está en el artículo 15 de la Ley 19.210.',
+              '**La norma:** el derecho de quien cobra jubilación, pensión o retiro está en el artículo 15 de la Ley 19.210.',
               '**A quién le avisás:** al organismo que paga, no a un empleador. Lo hacés directamente o a través de la institución elegida.',
-              '**Qué podés cambiar al año:** pasar a otra institución, o volver al efectivo o a los otros medios que el organismo ponga a disposición.',
-              '**A quién se le exige el año:** sólo a quienes eligieron después del 1.º de enero de 2019. Quien eligió antes no lo tiene.',
+              '**Qué podés cambiar:** pasar a otra institución, o volver al efectivo o a los otros medios que el organismo ponga a disposición.',
               '**La cuenta es la misma:** las características mínimas del artículo 16 valen también para estas prestaciones.',
             ],
           },
@@ -3834,32 +3858,38 @@ export const trabajoBpsGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Consultarla te toca a vos',
-            text: 'La información «estará en todo momento disponible para sus titulares en la página web». El artículo 89 pone en cabeza del interesado la carga de consultarla periódicamente.',
+            text: 'El artículo 89 de la Ley 16.713 dice que la información «estará en todo momento disponible para sus titulares en la página web» y pone en cabeza del interesado la carga de consultarla periódicamente.',
           },
         ],
       },
       {
         heading: 'Qué pasa si no la observás, y las dos excepciones',
-        body: 'Si no observás dentro del plazo, aceptás la información registrada y el registro queda inmodificable a todos los efectos. Lo dice el numeral 7 del artículo 90. Después quedan dos excepciones, y ninguna depende de vos.',
+        body: 'Si no observás en plazo, lo registrado queda inmodificable, salvo inspección o investigación del BPS o sentencia firme en un juicio con el BPS como parte. Si seguís trabajando al vencer, podés reservar tu derecho, pero sólo por el período del vínculo laboral vigente entonces.',
         blocks: [
           {
-            type: 'list',
-            items: [
-              '**Inspección del BPS:** lo que surja de una inspección o investigación del propio organismo.',
-              '**Sentencia judicial firme:** lo que pruebe en un juicio en el que el BPS haya sido parte.',
-            ],
+            type: 'text',
+            text: 'Lo dice el numeral 7 del mismo artículo 90: no observar es aceptar lo registrado, a todos los efectos. Ninguna de las dos excepciones depende de vos: cuenta lo que surja de la inspección o investigación, o lo que pruebe la sentencia judicial.',
           },
           {
             type: 'note',
             tone: 'warning',
             title: 'Si seguís trabajando al vencer',
-            text: 'La ley te permite reservar tu derecho a observar: el año corre desde que termina la relación laboral. Alcanza únicamente al período generado en el vínculo vigente al vencer el plazo, no a toda tu historia (artículo 20 del decreto).',
+            text: 'La ley te permite reservar tu derecho a observar. Sólo si hacés la reserva, el año corre desde que termina la relación laboral. No alcanza a toda tu historia (artículo 20 del decreto).',
           },
         ],
       },
       {
         heading: 'Qué revisar, además de si el período figura',
-        body: `El plazo cierra la información entera y no sólo la existencia de un empleo, así que una fecha de alta corrida o un sueldo declarado por menos también quedan firmes si nadie los observa. ${HILA_CHECKS.map(check => `${check.title}: ${check.body.charAt(0).toLowerCase()}${check.body.slice(1)}`).join(' ')}`,
+        body: `El plazo cierra la información entera y no sólo la existencia de un empleo, así que una fecha de alta corrida o un sueldo declarado por menos también quedan firmes si nadie los observa.`,
+        blocks: [
+          {
+            type: 'list',
+            items: HILA_CHECKS.map(
+              check =>
+                `**${check.title}:** ${check.body.charAt(0).toLowerCase()}${check.body.slice(1)}`
+            ),
+          },
+        ],
       },
       {
         heading: 'Si falta un período, ¿por dónde se reclama?',
@@ -3883,7 +3913,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'El trámite de denuncia pide corregir eso. El BPS lo admite cuando falta todo y también cuando lo declarado está mal:',
+            text: 'El trámite de denuncia pide corregir la declaración que falta. El BPS lo admite también cuando lo declarado está mal:',
           },
           {
             type: 'list',
@@ -4097,11 +4127,11 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         heading: 'No te pueden despedir por denunciar, y hay un plazo de 180 días que te protege',
-        body: 'La persona afectada y quienes declararon como testigos no pueden ser despedidas ni sancionadas disciplinariamente por el empleador o jerarca. Si pasa dentro de los 180 días de la denuncia, se presume represalia, salvo prueba en contrario.',
+        body: 'En acoso sexual la Ley 18.561 prohíbe despedir o sancionar disciplinariamente a la persona afectada y quienes declararon como testigos. Si pasa dentro de los 180 días de presentada la denuncia en sede administrativa o judicial, se presume represalia, salvo prueba en contrario.',
         blocks: [
           {
             type: 'text',
-            text: 'Lo dice el artículo 12 de la Ley 18.561, que casi nadie conoce y conviene tener a mano antes de denunciar. Por ese tiempo invierte la carga de la prueba:',
+            text: 'Lo dice el artículo 12, que casi nadie conoce y conviene tener a mano antes de denunciar. La prohibición es para el empleador o jerarca. Por ese tiempo, la ley invierte la carga de la prueba:',
           },
           {
             type: 'text',
@@ -4118,7 +4148,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Guardá el comprobante',
-            text: 'El plazo arranca en la fecha en que presentás la denuncia.',
+            text: 'El plazo arranca en la fecha en que presentás esa denuncia.',
           },
         ],
       },
@@ -4186,7 +4216,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'Antes de grabar, informate',
-            text: 'Si grabar una conversación sirve como prueba no es obvio: depende de quién graba y de qué se hace después con el audio. El sitio tiene una página sobre eso: leela antes de grabar, no después.',
+            text: 'Sobre grabar una conversación para probar el acoso, la respuesta no es obvia: depende de quién graba y de qué se hace después con el audio. El sitio tiene una página sobre eso: leela antes de grabar, no después.',
           },
         ],
         links: [

@@ -90,19 +90,15 @@ function respuestaCorta(state: AumJub2027): GuideSection {
     case 'definitivo':
       return {
         heading: `2027: ${pct(state.pct!)}`,
-        body: `El aumento general de las jubilaciones y pensiones del BPS para 2027 es de ${pct(state.pct!)}${state.norma ? `, fijado por ${state.norma}` : ''}${state.fecha ? ` y anunciado el ${aumJubFecha(state.fecha)}` : ''}.`,
+        body: `El aumento general de las jubilaciones y pensiones del BPS para 2027 es de ${pct(state.pct!)}${state.norma ? `, fijado por ${state.norma}` : ''}${state.fecha ? ` y anunciado el ${aumJubFecha(state.fecha)}` : ''}. Si te jubilaste durante 2026 te toca menos, y la jubilación mínima va por otro lado.`,
         blocks: [
           {
             type: 'text',
             text: `Es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre de 2026, igual que el ${pct(AJUSTE_PASIVIDADES_2026_PCT)} de 2026 fue la del IMSN de 2025.${state.provisorioPct !== null ? ` El provisorio había sido ${pct(state.provisorioPct)}.` : ''}`,
           },
-          { type: 'text', text: 'Hay dos casos distintos, que están más abajo:' },
           {
-            type: 'list',
-            items: [
-              '**Te jubilaste durante 2026:** te toca menos.',
-              '**Jubilación mínima:** va por otro lado. Se mueve con la BPC y con decretos propios.',
-            ],
+            type: 'text',
+            text: 'La mínima se mueve con la BPC y con decretos propios. Ese caso y el de quien se jubiló durante 2026 están más abajo.',
           },
         ],
       }
@@ -119,7 +115,7 @@ function respuestaCorta(state: AumJub2027): GuideSection {
           {
             type: 'list',
             items: [
-              `**Estimación del BPS:** su presidenta dijo el ${aumJubFecha(AUMJUB_ESTIMACION_BPS.fecha)} que va a estar cerca del ${pct(AUMJUB_ESTIMACION_BPS.pct)}. Tampoco es el número oficial.`,
+              `**Hay una estimación:** la presidenta del BPS dijo el ${aumJubFecha(AUMJUB_ESTIMACION_BPS.fecha)} que va a estar cerca del ${pct(AUMJUB_ESTIMACION_BPS.pct)}. Tampoco es el número oficial.`,
               '**La cuenta sí está definida:** es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre de 2026.',
               '**Dato que falta:** el INE publica el de diciembre a fin de enero.',
               `**Último informe publicado:** es el de ${aumJubMes(ref.mes)}. Ahí el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año.`,
@@ -258,13 +254,13 @@ function queSeSabeHoy(): GuideSection {
           {
             label: 'IMSN en los últimos doce meses',
             value: `${pct(ref.imsnDoceMesesPct)}`,
-            note: `Mide ${aumJubVentanaDoceMeses(ref.mes)}: incluye meses de 2025 que ya entraron en el aumento de 2026`,
+            note: `Mide ${aumJubVentanaDoceMeses(ref.mes)}`,
           },
         ],
       },
       {
         type: 'text',
-        text: `El número que va a contar es el de enero a diciembre de 2026. Tomá estos dos como una señal de por dónde viene la cuenta, no como una promesa.${agenda}`,
+        text: `El número que va a contar es el de enero a diciembre de 2026. El de doce meses incluye meses de 2025 que ya entraron en el aumento de 2026. Tomá estos dos como una señal de por dónde viene la cuenta, no como una promesa.${agenda}`,
       },
       {
         type: 'note',
@@ -346,7 +342,7 @@ function prorrateo(state: AumJub2027): GuideSection {
 function minima(): GuideSection {
   return {
     heading: 'La jubilación mínima va por otro lado',
-    body: `La mínima no se mueve con el IMSN sino con la BPC. En 2026 es de ${uyu(JUBILACION_MINIMA_2026)} por mes, y el BPS la paga a quien cumple sus condiciones, entre ellas vivir en el país.`,
+    body: `La mínima no se mueve con el IMSN sino con la BPC. En 2026 es de ${uyu(JUBILACION_MINIMA_2026)} por mes, y el BPS la paga a quien cumple sus condiciones, entre ellas vivir en el país. Si no tenés otros ingresos, hay aumentos adicionales por encima de ese piso.`,
     blocks: [
       {
         type: 'list',
@@ -359,7 +355,7 @@ function minima(): GuideSection {
       },
       {
         type: 'text',
-        text: 'Arriba de ese piso hay aumentos por escalones para quien no tiene otros ingresos. Los fija el Decreto 189/025, que no prevé otro para 2027. Desde 2025 no se descuentan del ajuste de enero: se suman.',
+        text: 'Los aumentos para quien no tiene otros ingresos van por escalones. Los fija el Decreto 189/025, que no prevé otro para 2027. Desde 2025 no se descuentan del ajuste de enero: se suman.',
       },
       {
         type: 'list',
@@ -401,12 +397,12 @@ function recibo(): GuideSection {
 function loQueNoPublica(state: AumJub2027): GuideSection {
   return {
     heading: 'Lo que esta guía no publica',
-    body: `No le atribuimos el aumento general a una norma que no pudimos leer. Publicamos el porcentaje del BPS, que coincide con el IMSN del INE.${aumJubEstado(state) === 'definitivo' ? '' : ' Tampoco calculamos un número propio para 2027: el que aparece arriba es del BPS y está atribuido.'}`,
+    body: `Ni la noticia del BPS sobre el ajuste de 2026 ni su página de montos citan un decreto o una resolución que fije el ${pct(AJUSTE_PASIVIDADES_2026_PCT)}, y en IMPO no encontramos uno. Por eso no le atribuimos el aumento general a una norma.`,
     blocks: [
       {
         type: 'list',
         items: [
-          `**Qué buscamos:** un decreto o una resolución que fije el ${pct(AJUSTE_PASIVIDADES_2026_PCT)}. No lo citan la noticia del BPS sobre el ajuste de 2026 ni su página de montos, y en IMPO no encontramos uno.`,
+          `**Qué publicamos:** el porcentaje del BPS, que coincide con el IMSN del INE.${aumJubEstado(state) === 'definitivo' ? '' : ' Tampoco calculamos un número propio para 2027: el que aparece arriba es del BPS y está atribuido.'}`,
           '**Qué dijo el Directorio del BPS en 2022:** que los reajustes de pasividades «corresponden al Poder Ejecutivo» y que los aplican sus servicios técnicos.',
         ],
       },

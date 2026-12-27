@@ -37,7 +37,7 @@ export const bonosGlobalesGuide: Guide = {
             '**Cupón:** el interés anual que paga el bono sobre su valor nominal.',
             '**Vencimiento:** cada bono tiene su fecha.',
             `**Cuántos hay:** al ${AL}, la Unidad de Gestión de Deuda del Ministerio de Economía (MEF) listaba ${BONOS_GLOBALES.length} en esas tres monedas.`,
-            '**Otras monedas:** hay algunos más en yenes y en francos suizos, que se colocan en esos mercados.',
+            '**Otras monedas:** a esa fecha, el MEF listaba además algunos en yenes y en francos suizos, que se colocan en esos mercados.',
           ],
         },
         {

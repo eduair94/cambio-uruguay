@@ -21,12 +21,11 @@ export const credencialCivicaGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: gratis la primera vez, $ 200 después',
-      body: `La Corte Electoral no cobra la credencial cívica por primera vez. La renovación cuesta $ ${CREDENCIAL_COST.renovacion} y el traslado por cambio de domicilio, otros $ ${CREDENCIAL_COST.traslado}.`,
+      body: `La Corte Electoral no cobra la credencial cívica por primera vez. La renovación, que es el trámite para reponerla si la perdiste, te la robaron o se rompió, cuesta $ ${CREDENCIAL_COST.renovacion}, y el traslado por cambio de domicilio, otros $ ${CREDENCIAL_COST.traslado}.`,
       blocks: [
         {
           type: 'list',
           items: [
-            '**Cuándo se renueva:** si la perdiste, te la robaron o se rompió.',
             '**Cómo se pagan** la renovación y el traslado: en efectivo en la oficina, al hacer el trámite.',
             '**Sin agenda:** los tres trámites se atienden por orden de llegada.',
           ],

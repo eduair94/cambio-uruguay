@@ -299,7 +299,8 @@ describe('el cuerpo de la guía dice lo que la página tiene que decir', () => {
   // publicada: una cifra oficial no se redondea de vuelta al copiarla.
   it('imprime siempre un decimal, como el informe', () => {
     expect(guideText).toContain('1,0 %')
-    expect(guideText).toContain('±1,0 puntos')
+    expect(guideText).toContain('±1,0')
+    expect(guideText).toMatch(/[Mm]argen de error/)
     expect(guideText).not.toMatch(/(?<![,\d])1 %/)
   })
 

@@ -97,7 +97,7 @@ export function opportunityRisks(listing: OpportunityListing): OpportunityRisk[]
     found.add("temporary");
   if (/\b(?:anticipo|adelanto|entrega inicial|saldo financiado|precio de la cuota)\b|\bdesde\s*(?:u\s*\$\s*s?|usd|uyu|\$|\d)|\b\d+[\d.,]*\s*(?:cuotas|mensualidades)\b|\bcuotas?\s*(?:de|desde|:|usd|u\s*\$|\$)/.test(own))
     found.add("partial_price");
-  if (listing.operation === "sale" && /\bentrega\s+(?:\+|mas)\s+saldo\b|(?:\+|mas)\s+saldo\s+(?:anv|bhu|mvotma|mvot|ministerio de vivienda)\b/.test(own))
+  if (listing.operation === "sale" && /\bentrega\s+(?:\+|mas)\s+saldo\b|(?:\+|mas)\s+(?:saldo|cuotas?)\s+(?:de\s+)?(?:anv|bhu|mvotma|mvot|ministerio de vivienda)\b/.test(own))
     found.add("partial_price");
   const nonNegated = own.replace(/\b(?:no (?:(?:esta|se encuentra|se vende|es) )?(?:actualmente )?(?:ocupad[oa]|alquilad[oa]|arrendad[oa])|sin (?:ocupantes|inquilinos|renta))\b/g, " ");
   if (/\b(?:con renta|con inquilinos?|actualmente alquilad[oa]|actualmente arrendad[oa]|se vende alquilad[oa]|se vende con ocupantes|ocupad[oa] por|inmueble ocupado|vivienda ocupada)\b/.test(nonNegated))

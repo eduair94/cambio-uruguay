@@ -90,6 +90,7 @@ const SHARE_AUDIENCES: ReadonlyArray<readonly [ShareAudience, readonly string[]]
       '/chacras-en-venta',
       '/campos-en-venta',
       '/oportunidades-terrenos',
+      '/oportunidades-compra-para-alquilar',
       '/cooperativas-de-vivienda',
     ],
   ],

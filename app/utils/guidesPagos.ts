@@ -70,12 +70,16 @@ export const pagosGuides: readonly Guide[] = [
             items: [
               '**Ley 19.210, artículo 65, vigente:** los proveedores o comercios "podrán optar por aceptar tarjetas de débito o crédito" como medio de pago.',
               '**Límite a los emisores:** tienen prohibido exigirle al comercio que acepte los dos tipos de tarjeta. No pueden atarle el débito al crédito.',
-              '**Ley 17.250, artículo 6:** el consumidor tiene derecho a una información "suficiente, clara, veraz". No es razonable que te cuenten las condiciones con la compra ya embolsada.',
+              '**Ley 17.250, artículo 6:** el consumidor tiene derecho a una información "suficiente, clara, veraz".',
             ],
           },
           {
             type: 'text',
-            text: 'Por eso en cualquier barrio hay supermercados que cobran con débito cualquier monto, almacenes con cartel de mínimo y locales que sólo aceptan efectivo o transferencia. Ninguno está en infracción sólo por eso.',
+            text: 'De ese derecho a la información deducimos que lo razonable es que no te cuenten las condiciones con la compra ya embolsada.',
+          },
+          {
+            type: 'text',
+            text: 'Como el comercio elige, en cualquier barrio hay supermercados que cobran con débito cualquier monto, almacenes con cartel de mínimo y locales que sólo aceptan efectivo o transferencia. Ninguno está en infracción sólo por eso.',
           },
         ],
       },
@@ -311,13 +315,13 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: '¿Cuánto tarda en liberarse una preautorización?',
-        body: 'No hay un plazo fijo publicado: depende del comercio. La reserva se libera cuando cobra el importe definitivo, que reemplaza a la autorización, o cuando la anula.',
+        body: 'No encontramos un plazo fijo publicado en los tarifarios y cartillas de débito que revisamos: depende del comercio. La reserva se libera cuando cobra el importe definitivo, que reemplaza a la autorización, o cuando la anula.',
         blocks: [
           {
             type: 'note',
             tone: 'info',
             title: 'Desconfiá de los números redondos',
-            text: 'Revisamos tarifarios y cartillas de débito de BROU, Itaú, Santander, BBVA, Scotiabank, OCA Blue y Prex: ninguno publica un plazo. No tomes como regla general el que te digan.',
+            text: 'Revisamos los documentos de BROU, Itaú, Santander, BBVA, Scotiabank, OCA Blue y Prex. No tomes como regla general el plazo que te digan.',
           },
           {
             type: 'list',
@@ -397,8 +401,8 @@ export const pagosGuides: readonly Guide[] = [
                 text: 'El BCU explica que las instituciones supervisadas tienen un servicio de atención de reclamos y que "a los 15 días corridos de recibido, la institución debe darte una respuesta". Se puede prorrogar, pero te tienen que avisar.',
               },
               {
-                title: 'Andá a Defensa del Consumidor',
-                text: 'Es la que media con la institución. Ahí deriva el trámite de denuncias del BCU por cobros mal hechos, comisiones u operaciones que no reconocés.',
+                title: 'Si no contestan o no te conforma',
+                text: 'Por cobros mal hechos, comisiones u operaciones que no reconocés, el trámite de denuncias del BCU deriva a Defensa del Consumidor, que es la que media con la institución.',
               },
             ],
           },
@@ -796,7 +800,7 @@ export const pagosGuides: readonly Guide[] = [
             items: [
               '**Comisión de tu banco:** cada uno la publica en su tarifario y es la que compara esta guía. La paga siempre el que recibe.',
               '**BROU:** aclara en su página que su comisión no incluye "eventuales gastos y tarifas que cobren los Bancos emisores, Bancos intermediarios o corresponsales".',
-              '**Itaú:** publica una escala propia de costo de corresponsal, además de su comisión.',
+              '**Itaú:** no publica sólo su comisión, también una escala propia de costo de corresponsal.',
             ],
           },
           {
@@ -900,16 +904,19 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: '¿Por qué rebota una transferencia al BROU?',
-        body: 'Buena parte de los rebotes se explica por datos que no cumplen el formato que pide el banco o por montos de menos de US$ 100.',
+        body: 'Alcanza con un número de cuenta en formato viejo, un nombre abreviado o una dirección distinta de la registrada. El BROU también devuelve las transferencias de menos de US$ 100, salvo excepciones.',
         blocks: [
+          {
+            type: 'text',
+            text: 'Lo que el BROU sí tiene escrito explica buena parte de los rebotes:',
+          },
           {
             type: 'list',
             items: [
-              '**Número de cuenta:** 14 dígitos consecutivos, sin puntos ni guiones. Un formato viejo alcanza para que el pago no se acredite.',
+              '**Cuenta:** 14 dígitos consecutivos, sin puntos ni guiones.',
               '**Código SWIFT:** BROUUYMM.',
-              '**Nombre del beneficiario:** tiene que coincidir con el del titular de la cuenta. Un nombre abreviado puede bastar para que no se acredite.',
-              '**Dirección:** va junto con el nombre. Si es distinta de la registrada, también alcanza para que no se acredite.',
-              '**Monto mínimo:** las transferencias recibidas por menos de US$ 100 se devuelven al ordenante, salvo excepciones como las de pasividades.',
+              '**Beneficiario:** nombre que coincida con el del titular de la cuenta, y su dirección.',
+              '**Menos de US$ 100:** el BROU devuelve al ordenante, salvo excepciones como las de pasividades.',
             ],
           },
           {
@@ -919,8 +926,7 @@ export const pagosGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'info',
-            title: 'Lo que se dice en foros',
-            text: 'Se repite que el BROU rechaza todo lo que viene de ciertas plataformas, pero no encontramos ninguna regla publicada por el banco que lo diga.',
+            text: 'En los foros se repite que el BROU rechaza todo lo que viene de ciertas plataformas, pero no encontramos ninguna regla publicada por el banco que lo diga.',
           },
         ],
       },
@@ -994,7 +1000,7 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué hacer con los dólares cuando llegan',
-        body: 'Si vas a pasarlos a pesos, compará dónde venderlos antes de hacerlo en tu mismo banco por comodidad. Si vas a pagar cosas en dólares o a volver a sacar plata del país, dejarlos en dólares te ahorra dos conversiones.',
+        body: 'Una vez acreditados los dólares, compará dónde venderlos antes de hacerlo en tu mismo banco por comodidad: el precio cambia entre bancos y casas de cambio, y en un monto grande la diferencia se nota.',
         blocks: [
           {
             type: 'text',
@@ -1004,7 +1010,7 @@ export const pagosGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Spread:** la diferencia entre la compra y la venta puede costar más que el propio SWIFT.',
-              '**Dónde vender:** el precio cambia entre bancos y casas de cambio, y en un monto grande la diferencia se nota.',
+              '**Dejarlos en dólares:** te ahorra dos conversiones si vas a pagar cosas en dólares o a volver a sacar plata del país.',
               '**Impuestos:** son un tema aparte del costo de la transferencia. Si cobrás por un trabajo hecho para el exterior, cómo se factura y qué se declara lo explicamos en otra guía.',
             ],
           },
@@ -1432,14 +1438,14 @@ export const pagosGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'En crédito, las condiciones cambian según el plástico. Por ejemplo, el recargo de Itaú por compras en el exterior:',
+            text: 'En crédito, las condiciones cambian según el plástico. Por ejemplo, el recargo de Itaú por compras en el exterior, según el paquete que tengas:',
           },
           {
             type: 'list',
             items: [
-              '**Personal Bank:** sin recargo.',
-              '**Full:** 1 % más IVA.',
-              '**Light:** 3 % más IVA.',
+              '**Paquete Personal Bank:** sin recargo.',
+              '**Paquete Full:** 1 % más IVA.',
+              '**Paquete Light:** 3 % más IVA.',
             ],
           },
           {

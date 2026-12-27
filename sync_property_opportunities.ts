@@ -87,8 +87,8 @@ async function main(): Promise<void> {
   const enrich = (rows: PublicSaleListing[]): PublicSaleListing[] => {
     try {
       yieldModel = buildYieldModel({ rentals: rentalInputs, seasonal, sales: rows, now: analysisNow, usdUyu: rate });
-      const model = yieldModel;
-      return rows.map(row => ({ ...row, rentability: model.rentabilityOf(row) }));
+      const estimates = yieldModel.estimates();
+      return rows.map(row => ({ ...row, rentability: estimates.get(row.key) ?? null }));
     } catch (error) {
       console.warn(`[yield] estimate skipped: ${error instanceof Error ? error.message : "unknown error"}`);
       yieldModel = null;
@@ -100,7 +100,7 @@ async function main(): Promise<void> {
   const yieldSnapshot = (yieldModel as YieldModel | null)?.snapshot(seasonalMeta?.readAt || null) || null;
   if (reportFile) fs.writeFileSync(reportFile, JSON.stringify({ dryRun, rent: rentSnapshot, sale: saleSnapshot, saleCatalog, yield: yieldSnapshot }, null, 2));
   console.log(JSON.stringify({ dryRun, generatedAt: analysisNow, stats: result.stats, sources: saleSnapshot.coverage, saleCatalog,
-    yield: yieldSnapshot && { inputs: yieldSnapshot.inputs, coverage: yieldSnapshot.coverage, validation: yieldSnapshot.validation } }));
+    yield: yieldSnapshot && { inputs: yieldSnapshot.inputs, coverage: yieldSnapshot.coverage, accuracy: yieldSnapshot.accuracy, validation: yieldSnapshot.validation } }));
   if (!dryRun) {
     await saveOpportunitySnapshot(rentSnapshot);
     await saveOpportunitySnapshot(saleSnapshot);

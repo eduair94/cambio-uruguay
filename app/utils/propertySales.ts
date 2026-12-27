@@ -9,7 +9,7 @@ import { propertyMacroZone } from './propertyMacroZones'
 import { PROPERTY_SALES_SEO_PILOT_KEYS } from './propertySalesSeo'
 import { agencyKey, type AdvertiserMetadata } from './propertyAdvertiser'
 import type { PropertyDealMark } from './propertyDealRank'
-import type { PropertySaleRentability, RentBasis } from './propertyRentability'
+import type { PropertySaleRentability, RentBasis, RentComparable } from './propertyRentability'
 export type PropertySaleCurrency = 'USD' | 'UYU'
 export type PropertySaleSource = 'infocasas' | 'casasweb'
 export type PropertySaleAreaBasis = 'built' | 'total' | 'land' | 'reported'
@@ -116,12 +116,17 @@ export type PropertySaleSort =
   | 'price_asc'
   | 'price_desc'
   | 'area_desc'
+  | 'rent_deal'
   | (typeof PROPERTY_SALE_RENT_SORTS)[RentBasis]['pct' | 'income']
 /**
  * The order the directory opens with (owner, 2026-12-23): the adverts with an opportunity verdict,
  * best first, then the newest. It filters nothing and is the only order left out of the URL.
  */
 export const PROPERTY_SALE_DEFAULT_SORT: PropertySaleSort = 'opportunity'
+/** The page of the opportunities to rent out: this directory with their filter set. */
+export const RENT_DEALS_PATH = '/oportunidades-compra-para-alquilar-uruguay'
+/** Best to buy and rent out: it only exists over those opportunities, and is their own first order. */
+export const PROPERTY_SALE_RENT_DEAL_SORT: PropertySaleSort = 'rent_deal'
 /** Every order of the «Ordenar» menu, the default included. */
 export const PROPERTY_SALES_TRACKED_SORTS: readonly PropertySaleSort[] = [
   'opportunity',
@@ -129,6 +134,7 @@ export const PROPERTY_SALES_TRACKED_SORTS: readonly PropertySaleSort[] = [
   'price_asc',
   'price_desc',
   'area_desc',
+  'rent_deal',
   ...Object.values(PROPERTY_SALE_RENT_SORTS).flatMap(sorts => Object.values(sorts)),
 ]
 /**
@@ -188,6 +194,8 @@ export interface PropertySalesQuery {
   rent: '' | RentBasis
   /** Floor for the lens, percent of the asking price: gross per year, or one January. */
   minYield: number | null
+  /** Only the opportunities to buy and rent out (classes/propertyyield/deals.ts). */
+  rentDeal: boolean
   sort: PropertySaleSort
   page: number
   perPage: number
@@ -254,6 +262,8 @@ export interface PropertySaleDetailResponse {
   /** Cómo cambió el precio pedido de ESTE aviso desde que lo medimos (`marketpricelogs`, un punto
    * sólo cuando cambia). `null` mientras no tengamos historia suya. */
   priceHistory: PriceHistorySeries | null
+  /** The rental adverts behind the estimated rent that are still published; empty without them. */
+  rentComparables?: RentComparable[]
   /** ¿Hay un teléfono del anunciante para revelar con un clic? Sólo el booleano, nunca el número. */
   hasContact?: boolean
 }
@@ -280,6 +290,9 @@ const integer = (value: unknown, fallback: number, max: number) => {
 export function propertySaleValidKey(value: unknown): value is string {
   return typeof value === 'string' && /^(?:infocasas|casasweb)-\d{1,20}$/.test(value)
 }
+/** The order a search opens with, and the one its address does not write. */
+const propertySaleFirstSort = (rentDeal: boolean): PropertySaleSort =>
+  rentDeal ? PROPERTY_SALE_RENT_DEAL_SORT : PROPERTY_SALE_DEFAULT_SORT
 export function normalizePropertySalesQuery(input: Record<string, unknown>): PropertySalesQuery {
   const beds = number(input.bedrooms, 8)
   const baths = number(input.bathrooms, 8)
@@ -289,8 +302,10 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
       ? input.keys.split(',')
       : []
   const minYield = number(input.minYield, 20) || null
-  let sort =
-    PROPERTY_SALES_TRACKED_SORTS.find(value => value === input.sort) || PROPERTY_SALE_DEFAULT_SORT
+  const chosen = PROPERTY_SALES_TRACKED_SORTS.find(value => value === input.sort)
+  // The order only ranks opportunities, so choosing it asks for them, like a yield order and its lens.
+  const rentDeal = checked(input.rentDeal) || chosen === PROPERTY_SALE_RENT_DEAL_SORT
+  let sort = chosen || propertySaleFirstSort(rentDeal)
   // An order or a floor on the estimate only means something through one of the two rents. Links
   // from before the lens (`sort=yield_desc`, `minYield=6`) carry no `rent` and keep their meaning.
   const ranked = propertySaleRentSort(sort)
@@ -346,6 +361,7 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
       : 'all',
     rent,
     minYield,
+    rentDeal,
     sort,
     page: directoryPage(input.page),
     perPage: integer(input.perPage, 24, 48),
@@ -354,7 +370,10 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
   }
 }
 export function propertySalesQueryToParams(query: PropertySalesQuery): Record<string, string> {
-  const defaults = normalizePropertySalesQuery({})
+  const defaults = {
+    ...normalizePropertySalesQuery({}),
+    sort: propertySaleFirstSort(query.rentDeal),
+  }
   const params: Record<string, string> = {}
   for (const key of Object.keys(defaults) as Array<keyof PropertySalesQuery>) {
     const value = query[key]
@@ -382,13 +401,26 @@ export function propertySalesWithRent(
   const sort: PropertySaleSort = rent
     ? ranked
       ? PROPERTY_SALE_RENT_SORTS[rent][ranked.kind]
-      : query.sort === PROPERTY_SALE_DEFAULT_SORT
+      : query.sort === PROPERTY_SALE_DEFAULT_SORT && !query.rentDeal
         ? PROPERTY_SALE_RENT_SORTS[rent].pct
         : query.sort
     : ranked
       ? PROPERTY_SALE_DEFAULT_SORT
       : query.sort
   return { ...query, rent, sort, minYield: null, page: 1 }
+}
+/** The same search with only the opportunities to rent out, best first, or without that filter. */
+export function propertySalesWithRentDeal(
+  query: PropertySalesQuery,
+  rentDeal: boolean
+): PropertySalesQuery {
+  if (rentDeal === query.rentDeal) return query
+  const sort = rentDeal
+    ? PROPERTY_SALE_RENT_DEAL_SORT
+    : query.sort === PROPERTY_SALE_RENT_DEAL_SORT
+      ? PROPERTY_SALE_DEFAULT_SORT
+      : query.sort
+  return { ...query, rentDeal, sort, page: 1 }
 }
 export function propertySalePath(key: string): string {
   return `${PROPERTY_SALES_PATH}/${encodeURIComponent(key)}`

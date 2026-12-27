@@ -22,23 +22,19 @@ export const periodoDePruebaGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: la ley no fija un período de prueba general',
-      body: 'Ninguna ley general dice que los primeros 30, 60 o 90 días sean de prueba. En la actividad privada, el trabajador mensual tiene indemnización por despido sin antigüedad mínima.',
+      body: `En la actividad privada, ninguna ley general fija una prueba: el mensual cobra despido sin antigüedad mínima. El jornalero necesita un mínimo de jornales; el servicio doméstico, ${DIAS_DOMESTICO} días corridos; los contratos de promoción de empleo tienen prueba de ${escala}.`,
       blocks: [
-        {
-          type: 'text',
-          text: 'El Ministerio de Trabajo (MTSS) lo escribe así: «no se exige antigüedad». La ley paga al mensual un mes de sueldo por cada año o fracción trabajada.',
-        },
-        {
-          type: 'text',
-          text: 'Los plazos que sí están escritos en una ley son pocos y para casos concretos. La tabla junta lo que rige hoy:',
-        },
         {
           type: 'list',
           items: [
-            '**Jornaleros:** tienen que haber llegado a un mínimo de jornales.',
-            `**Servicio doméstico:** cobra despido recién a los ${DIAS_DOMESTICO} días corridos.`,
-            `**Contratos de promoción de empleo:** tienen una prueba de ${escala}.`,
+            '**Primeros 30, 60 o 90 días:** ninguna ley general dice que sean de prueba.',
+            '**Indemnización por despido** del trabajador mensual de la actividad privada: el Ministerio de Trabajo (MTSS) lo escribe así: «no se exige antigüedad».',
+            '**Cuánto paga la ley por despido** al mensual: un mes de sueldo por cada año o fracción trabajada.',
           ],
+        },
+        {
+          type: 'text',
+          text: 'Los plazos que sí están escritos en una ley son pocos y para casos concretos. La tabla junta lo que rige hoy.',
         },
       ],
       table: {
@@ -75,7 +71,7 @@ export const periodoDePruebaGuide: Guide = {
     },
     {
       heading: `Los contratos de promoción: ${PRUEBA_PROMOCION_HASTA_9_MESES} o ${PRUEBA_PROMOCION_12_MESES} días, y ya no ${PRUEBA_PROMOCION_DEROGADA}`,
-      body: `Es el único régimen con un período de prueba escrito en la ley: ${escala}. Lo fija la Ley 20.506, promulgada el 26 de junio de 2026.`,
+      body: `Los contratos de promoción de empleo son el único régimen con un período de prueba escrito en la ley: ${escala}. Lo fija la Ley 20.506, promulgada el 26 de junio de 2026.`,
       blocks: [
         {
           type: 'list',
@@ -90,7 +86,7 @@ export const periodoDePruebaGuide: Guide = {
           type: 'note',
           tone: 'info',
           title: 'Si leíste «90 días»',
-          text: `Probablemente venga del régimen anterior, el de la Ley 19.973 de 2021, ya derogado por esta ley. Permitía una prueba de hasta ${PRUEBA_PROMOCION_DEROGADA} días en los contratos de un año o más.`,
+          text: `Probablemente venga del régimen anterior, el de la Ley 19.973 de 2021, ya derogado por la Ley 20.506. Permitía una prueba de hasta ${PRUEBA_PROMOCION_DEROGADA} días en los contratos de un año o más.`,
         },
       ],
     },
@@ -110,17 +106,12 @@ export const periodoDePruebaGuide: Guide = {
     },
     {
       heading: 'Cómo reclamar',
-      body: 'Si te despidieron y creés que te corresponde indemnización, pedí la audiencia de conciliación en el MTSS.',
+      body: `Si te despidieron y creés que te corresponde indemnización, pedí la audiencia de conciliación en el MTSS. Las acciones prescriben a los ${PRESCRIPCION_ACCION_ANIOS === 1 ? 'un año' : `${PRESCRIPCION_ACCION_ANIOS} años`} del día siguiente al cese; pedirla interrumpe el plazo.`,
       blocks: [
-        {
-          type: 'note',
-          tone: 'warning',
-          title: 'El plazo para reclamar',
-          text: `Las acciones laborales prescriben a los ${PRESCRIPCION_ACCION_ANIOS === 1 ? 'un año' : `${PRESCRIPCION_ACCION_ANIOS} años`} del día siguiente al cese. Pedir la audiencia interrumpe ese plazo (Ley 18.091).`,
-        },
         {
           type: 'list',
           items: [
+            '**Qué ley lo dice:** la Ley 18.091, sobre el plazo de las acciones laborales.',
             '**Llevá:** el contrato si lo hay, los recibos y la constancia de tu historia laboral del BPS.',
             '**Si el trabajo fue corto:** mirá también si llegás al seguro de paro antes de dar por perdido el ingreso.',
           ],

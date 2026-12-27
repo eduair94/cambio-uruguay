@@ -30,6 +30,18 @@
         <!-- Con «Aplicar», como los demás campos de este panel. -->
         <ClosedScopeFilters :live="false" />
         <PropertyAgencyFilter v-model="draft.agency" />
+        <fieldset v-if="!closed && mobile">
+          <!-- La explicación va aparte: en `messages` sería un aviso (role="alert") que se anuncia solo. -->
+          <VCheckbox
+            v-model="draft.rentDeal"
+            :label="t('rentalDeals')"
+            density="compact"
+            hide-details
+            aria-describedby="sale-filter-rental-deals-hint"
+            data-testid="sale-filter-rental-deals"
+          />
+          <p id="sale-filter-rental-deals-hint">{{ t('rentalDealsHint') }}</p>
+        </fieldset>
         <VTextField
           v-model="draft.q"
           :label="t('keywords')"
@@ -259,6 +271,7 @@ import {
   normalizePropertySalesQuery,
   PROPERTY_SALES_AMENITIES,
   propertySaleNumber,
+  propertySalesWithRentDeal,
   type PropertySalesQuery,
   type PropertySalesResponse,
 } from '~/utils/propertySales'
@@ -380,7 +393,11 @@ function submit(event?: Event) {
     }
   }
   if (invalid.value) return
-  const normalized = normalizePropertySalesQuery(draft.value as unknown as Record<string, unknown>)
+  const { rentDeal, ...rest } = draft.value
+  const normalized = propertySalesWithRentDeal(
+    normalizePropertySalesQuery({ ...rest, rentDeal: props.query.rentDeal }),
+    rentDeal
+  )
   emit('search', { ...normalized, page: 1 })
 }
 watch(

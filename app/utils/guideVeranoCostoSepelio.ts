@@ -192,13 +192,19 @@ export const costoSepelioGuide: Guide = {
       blocks: [
         {
           type: 'text',
-          text: `Para socios de Montevideo incluye ${lista(ANDA_RUBROS_MONTEVIDEO)}.`,
+          text: 'Para socios de Montevideo incluye:',
+        },
+        {
+          type: 'list',
+          items: ANDA_RUBROS_MONTEVIDEO.map(
+            rubro => `${rubro.charAt(0).toUpperCase()}${rubro.slice(1)}.`
+          ),
         },
         {
           type: 'list',
           items: [
             '**Mejoras o ampliaciones:** según ese reglamento, la familia le paga la diferencia directamente a la empresa.',
-            '**Tributos por inhumación y entierro:** quedan a cargo del afiliado en cualquier cementerio, aun con el servicio cubierto.',
+            '**Tributos por inhumación y entierro:** el mismo reglamento de ANDA los deja a cargo del afiliado, sea cual sea el cementerio, aun con el servicio cubierto.',
             '**Si van a cremar:** Martinelli aclara: «La cremación, no reemplaza el servicio fúnebre, el cual debe ser realizado previamente».',
           ],
         },
@@ -248,19 +254,16 @@ export const costoSepelioGuide: Guide = {
     },
     {
       heading: `El BPS reintegra hasta ${tope} a quien pagó`,
-      body: `El BPS reintegra hasta ${tope} por todo concepto, pero no es automático: se pide dentro de los ${BPS_SUBSIDIO_PLAZO_DIAS} días desde el día siguiente al fallecimiento, con la factura detallada y el recibo.`,
+      body: `Si el fallecido era jubilado, trabajaba, cobraba subsidio por desempleo o por enfermedad, o estaba en otro de los casos que enumera el BPS, el organismo reintegra hasta ${tope} por todo concepto. No es automático: hay que pedirlo en plazo.`,
       blocks: [
-        {
-          type: 'text',
-          text: `El tope es valor al ${fechaUy(BPS_SUBSIDIO_VIGENCIA)}. Corresponde si el fallecido:`,
-        },
         {
           type: 'list',
           items: [
-            'Era jubilado.',
-            'Trabajaba, sin importar cuánto tiempo.',
-            'Cobraba subsidio por desempleo o por enfermedad.',
-            'Estaba en alguno de los demás casos que enumera el BPS.',
+            `**Plazo:** ${BPS_SUBSIDIO_PLAZO_DIAS} días desde el día siguiente al fallecimiento.`,
+            '**Qué presentar:** la factura detallada y el recibo.',
+            '**Si trabajaba:** no importa cuánto tiempo.',
+            `**Tope:** valor al ${fechaUy(BPS_SUBSIDIO_VIGENCIA)}.`,
+            '**Cesión:** se puede ceder a la empresa fúnebre para que lo cobre ella en forma directa.',
           ],
         },
         {
@@ -271,7 +274,7 @@ export const costoSepelioGuide: Guide = {
         },
         {
           type: 'text',
-          text: 'También se puede ceder a la empresa fúnebre para que lo cobre ella en forma directa. Quién lo genera, qué papeles pide y cómo funciona la cesión está en la guía del subsidio.',
+          text: 'Quién lo genera, qué papeles pide y cómo funciona la cesión está explicado en la guía del subsidio.',
         },
       ],
       links: [
@@ -284,33 +287,39 @@ export const costoSepelioGuide: Guide = {
     },
     {
       heading: 'Sin cobertura y sin recursos: el sepelio de la Intendencia',
-      body: 'Montevideo y Canelones tienen un servicio fúnebre gratuito para ciertos casos, cada una con sus condiciones.',
+      body: 'Montevideo y Canelones tienen un servicio fúnebre gratuito para ciertos casos, cada uno con sus condiciones. En los demás departamentos no lo verificamos: preguntá en la oficina de necrópolis de la Intendencia antes de contratar.',
       blocks: [
         {
+          type: 'text',
+          text: `En Montevideo, el velatorio y sepelio sin costo comprende ${lista(MVD_SERVICIO_GRATUITO.incluye)}. Quién puede pedirlo:`,
+        },
+        {
           type: 'list',
           items: [
-            `**Montevideo, qué incluye:** velatorio y sepelio sin costo, con ${lista(MVD_SERVICIO_GRATUITO.incluye)}.`,
-            `**Para quién:** menores de ${MVD_SERVICIO_GRATUITO.edadMenores} años y adultos que al morir recibían ${lista(MVD_SERVICIO_GRATUITO.prestaciones, 'o')}.`,
-            '**Condiciones, según la ficha de la Intendencia:** haber fallecido en Montevideo, sin cobertura del BPS ni afiliación a un servicio fúnebre privado.',
-            '**Quiénes no:** la misma ficha dice «Personas trabajadoras en actividad y jubiladas no tienen derecho». Son justamente quienes generan el subsidio del BPS.',
-            `**Dónde se pide:** en persona, en las salas velatorias de ${lista(MVD_SERVICIO_GRATUITO.salas)}. Consultas: ${MVD_SERVICIO_GRATUITO.telefono}.`,
+            `**Destinatarios:** menores de ${MVD_SERVICIO_GRATUITO.edadMenores} años y adultos que al morir recibían ${lista(MVD_SERVICIO_GRATUITO.prestaciones, 'o')}.`,
+            '**Condiciones, según la ficha:** haber fallecido en Montevideo, sin cobertura del BPS ni afiliación a un servicio fúnebre privado.',
+            '**Quiénes no:** la ficha dice «Personas trabajadoras en actividad y jubiladas no tienen derecho». Son justamente quienes generan el subsidio del BPS.',
+          ],
+        },
+        { type: 'text', text: 'Cómo se pide en Montevideo y qué más se exonera:' },
+        {
+          type: 'list',
+          items: [
+            `**Dónde:** en persona, en las salas velatorias de ${lista(MVD_SERVICIO_GRATUITO.salas)}. Consultas: ${MVD_SERVICIO_GRATUITO.telefono}.`,
             `**Qué llevar:** ${lista(MVD_SERVICIO_GRATUITO.requisitos)}.`,
-            '**Trámites posteriores:** el artículo 210.1.3 exonera en esos casos los del Servicio Fúnebre, como la reducción de los restos, salvo la renovación del urnario.',
+            '**Trámites posteriores:** el artículo 210.1.3 exonera en esos mismos casos los del Servicio Fúnebre, como la reducción de los restos, salvo la renovación del urnario.',
           ],
+        },
+        {
+          type: 'text',
+          text: 'En Canelones, el servicio es para quien fallece con escasos recursos:',
         },
         {
           type: 'list',
           items: [
-            '**Canelones, para quién:** quien fallece con escasos recursos queda exonerado de tributos municipales.',
+            '**Qué exonera:** los tributos municipales, la reducción posterior y un ornato simple.',
             '**Qué pide:** constancia de precariedad del Juez de Paz o, los fines de semana y feriados, de la comisaría.',
-            '**Qué más exonera:** la reducción posterior y un ornato simple.',
           ],
-        },
-        {
-          type: 'note',
-          tone: 'info',
-          title: 'En los demás departamentos',
-          text: 'No lo verificamos. Preguntá en la oficina de necrópolis de la Intendencia antes de contratar.',
         },
       ],
       links: [

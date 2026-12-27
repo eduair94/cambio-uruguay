@@ -227,17 +227,13 @@ export const panelesSolaresGuide: Guide = {
     },
     {
       heading: 'En cuotas: la cuota le gana al ahorro',
-      body: `Los paneles no «se pagan solos» mientras dura el préstamo: durante tres años ponés ${pesos(loan.installmentUyu - loan.savingUyu)} de tu bolsillo todos los meses.`,
+      body: `Con ${loan.kwhMonthly} kWh por mes y todo financiado en ${loan.months} cuotas sin interés ni comisión, durante tres años ponés ${pesos(loan.installmentUyu - loan.savingUyu)} de tu bolsillo todos los meses: los paneles no «se pagan solos» mientras dura el préstamo.`,
       blocks: [
-        {
-          type: 'text',
-          text: `Es la cuenta con ${loan.kwhMonthly} kWh por mes, financiando todo en ${loan.months} cuotas sin interés ni comisión:`,
-        },
         {
           type: 'stats',
           stats: [
-            { label: 'Cuota por mes', value: `${pesos(loan.installmentUyu)}` },
-            { label: 'Ahorro por mes', value: `${pesos(loan.savingUyu)}` },
+            { label: 'Cuota por mes en ese ejemplo', value: `${pesos(loan.installmentUyu)}` },
+            { label: 'Ahorro por mes en ese ejemplo', value: `${pesos(loan.savingUyu)}` },
           ],
         },
         {
@@ -250,22 +246,19 @@ export const panelesSolaresGuide: Guide = {
         {
           type: 'note',
           tone: 'warning',
-          title: 'Pedí el precio al contado',
-          text: 'Pedilo por escrito y preguntá la comisión. Si al contado sale menos, esa diferencia es el interés.',
+          title: 'Si te ofrecen cuotas sin interés',
+          text: 'Preguntá la comisión y pedí por escrito el precio al contado: si al contado sale menos, esa diferencia es el interés.',
         },
       ],
       links: [{ label: 'Compará préstamos', to: '/prestamos-uruguay' }],
     },
     {
       heading: 'Las reglas pueden cambiar en 2027',
-      body: 'Según la prensa, el gobierno prepara un decreto para quienes se conecten desde 2027. Al 21 de diciembre de 2026 no encontramos un decreto publicado.',
+      body: 'Según la prensa, el gobierno prepara un decreto para quienes se conecten desde 2027: pagaría menos por la energía que entregás y cobraría un cargo sobre la que generás para vos. Al 21 de diciembre de 2026 no encontramos un decreto publicado.',
       blocks: [
         {
-          type: 'list',
-          items: [
-            '**Energía que entregás:** se pagaría al precio del mercado mayorista, bastante más bajo. La calculadora muestra cuánto se alarga el plazo con ese precio.',
-            '**Energía que generás para vos:** tendría un cargo.',
-          ],
+          type: 'text',
+          text: 'Siempre según la prensa, la energía que entregás se pagaría al precio del mercado mayorista, bastante más bajo. La calculadora muestra cuánto se alarga el plazo con ese precio.',
         },
         {
           type: 'note',

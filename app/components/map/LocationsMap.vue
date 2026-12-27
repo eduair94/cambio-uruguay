@@ -87,6 +87,7 @@ import type { BranchFieldSources } from '~/utils/branchCorrections'
 import { MAP_TILE_REFERRER_POLICY, MAP_TILE_URL_FALLBACK } from '~/utils/mapTiles'
 import { mapContainerAvailable } from '~/utils/mapContainer'
 import { boundsWithin, type GeoBox, type MapView } from '~/utils/mapFit'
+import { placeZones, type MapBox, type MapObstacle } from '~/utils/mapZones'
 
 interface Branch {
   origin: string
@@ -194,6 +195,8 @@ interface Props {
    * city at country zoom pile up on a single spot and hide the groups under them.
    */
   zoneMinZoom?: number
+  /** An area without room for its badge is counted by the badge or the group it is under. */
+  mergeZones?: boolean
   /**
    * Encuadrar la cámara sobre los marcadores en el primer render con datos.
    *
@@ -260,6 +263,7 @@ const props = withDefaults(defineProps<Props>(), {
   cashLabel: 'Retiro de efectivo',
   zones: () => [],
   zoneMinZoom: 0,
+  mergeZones: false,
   fitToMarkers: false,
   fitKey: '',
   fitWithin: null,
@@ -307,7 +311,15 @@ let cluster: any = null
 let cashCluster: any = null
 let zoneLayer: any = null
 /** Every area marker, biggest first: the ones the layer shows are picked from here (see declutterZones). */
-let zoneMarkers: any[] = []
+interface ZoneMarker {
+  marker: any
+  zone: AreaZone
+  badge: HTMLElement
+  tooltip: HTMLElement
+  /** The areas under it that it counts too. */
+  joined: AreaZone[]
+}
+let zoneMarkers: ZoneMarker[] = []
 let userMarker: any = null
 /** The next `renderUser` comes from a drop of the pin: it must not reframe the map. */
 let keepCameraOnce = false
@@ -659,14 +671,8 @@ function syncZoneLayer() {
   if (show) scheduleDeclutter()
 }
 
-/** Half the area badge (44 px) and the air kept around it, in px. */
-const ZONE_HALF = 22
-const ZONE_AIR = 6
-
-type Box = { left: number; top: number; right: number; bottom: number }
-
 /** Where a marker's icon sits, in the map's layer coordinates (the same as latLngToLayerPoint). */
-function iconBox(element: HTMLElement): Box | null {
+function iconBox(element: HTMLElement): MapBox | null {
   const anchor = L.DomUtil.getPosition(element)
   if (!anchor || !element.offsetWidth) return null
   const left = anchor.x + (parseFloat(element.style.marginLeft) || 0)
@@ -675,40 +681,56 @@ function iconBox(element: HTMLElement): Box | null {
 }
 
 /**
- * An area badge is drawn only where it touches nothing. At city zoom Montevideo's 40-odd
- * neighbourhoods fall a few pixels apart, and their badges piled up into one dark smear under the
- * clusters and price pins. Properties keep their place; among areas the biggest goes first; the
- * rest come back as the map zooms in, and every area is still one tap away in the page's own list
- * of areas.
+ * An area badge is drawn only where it touches nothing (utils/mapZones.ts). At city zoom
+ * Montevideo's 40-odd neighbourhoods fall a few pixels apart, and their badges piled up into one
+ * dark smear under the clusters and price pins. Properties keep their place; among areas the
+ * biggest goes first. The rest come back as the map zooms in; until then, with `mergeZones`, the
+ * badge or the group they are under counts them too.
  */
 function declutterZones() {
   if (!map || !zoneLayer || !map.hasLayer(zoneLayer)) return
-  const taken: Box[] = []
+  const taken: Array<MapObstacle & { own: HTMLElement | null }> = []
   for (const element of Array.from(map.getPane('markerPane')?.children ?? []) as HTMLElement[]) {
     if (element.classList.contains('location-zone-pin')) continue
     const box = iconBox(element)
-    if (box) taken.push(box)
+    const own = element.querySelector<HTMLElement>('[data-own]')
+    if (box) taken.push({ box, group: !!own, own })
   }
-  for (const marker of zoneMarkers) {
-    const point = map.latLngToLayerPoint(marker.getLatLng())
-    const reach = ZONE_HALF + ZONE_AIR
-    const free = taken.every(
-      box =>
-        point.x + reach <= box.left ||
-        point.x - reach >= box.right ||
-        point.y + reach <= box.top ||
-        point.y - reach >= box.bottom
-    )
-    if (free)
-      taken.push({
-        left: point.x - ZONE_HALF,
-        top: point.y - ZONE_HALF,
-        right: point.x + ZONE_HALF,
-        bottom: point.y + ZONE_HALF,
-      })
-    if (free && !zoneLayer.hasLayer(marker)) zoneLayer.addLayer(marker)
-    else if (!free && zoneLayer.hasLayer(marker)) zoneLayer.removeLayer(marker)
+  const placed = placeZones(
+    zoneMarkers.map(({ marker }) => map.latLngToLayerPoint(marker.getLatLng())),
+    taken,
+    props.mergeZones
+  )
+  const adverts = (indices: readonly number[] = []) =>
+    indices.reduce((sum, index) => sum + zoneMarkers[index]!.zone.count, 0)
+  for (const [index, item] of zoneMarkers.entries()) {
+    const { marker, zone, badge, tooltip } = item
+    const joined = placed.shown.get(index)
+    if (!joined) {
+      if (zoneLayer.hasLayer(marker)) zoneLayer.removeLayer(marker)
+      continue
+    }
+    item.joined = joined.map(other => zoneMarkers[other]!.zone)
+    badge.textContent = groupCount.value.format(zone.count + adverts(joined))
+    tooltip.textContent = joined.length ? `${zone.label} +${joined.length}` : zone.label
+    badge.style.translate = `0 ${placed.moved.get(index) ?? 0}px`
+    if (!zoneLayer.hasLayer(marker)) zoneLayer.addLayer(marker)
   }
+  if (props.mergeZones)
+    for (const [index, { own }] of taken.entries())
+      if (own)
+        own.textContent = groupCount.value.format(
+          Number(own.dataset.own) + adverts(placed.groups.get(index))
+        )
+}
+
+/** A badge that counts several areas takes the reader closer, like a group; a lone one is opened. */
+function openZone({ zone, joined }: ZoneMarker) {
+  const zoom = map.getZoom()
+  if (!joined.length || zoom >= map.getMaxZoom()) return emit('zone-click', zone)
+  const bounds = L.latLngBounds([zone, ...joined].map(({ lat, lng }) => [lat, lng]))
+  const room = L.point(FIT_PADDING * 2, FIT_PADDING * 2)
+  map.setView(bounds.getCenter(), Math.max(zoom + 1, map.getBoundsZoom(bounds, false, room)))
 }
 
 /** After the clusters settle: they redraw on zoom and pan, and animate in between. */
@@ -797,7 +819,7 @@ function brandClusterIcon(group: { getChildCount: () => number }) {
     // `marker-cluster` is the class every group carries, whatever its tone: page code and tests
     // find a group by it. Without its size class the library's rainbow does not apply.
     className: 'marker-cluster map-group-anchor',
-    html: `<span class="map-group map-group--${step}"><span>${groupCount.value.format(count)}</span></span>${groupName()}`,
+    html: `<span class="map-group map-group--${step}"><span data-own="${count}">${groupCount.value.format(count)}</span></span>${groupName()}`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   })
@@ -946,8 +968,9 @@ function renderZones() {
       zIndexOffset: -1000,
     })
     marker.bindTooltip(tooltip, { direction: 'top' })
-    marker.on('click', () => emit('zone-click', zone))
-    zoneMarkers.push(marker)
+    const item: ZoneMarker = { marker, zone, badge, tooltip, joined: [] }
+    marker.on('click', () => openZone(item))
+    zoneMarkers.push(item)
   }
   syncZoneLayer()
   fitOnce()
@@ -1699,9 +1722,15 @@ watch(() => props.zoneMinZoom, syncZoneLayer)
   line-height: 1;
   font-weight: 700;
 }
+/* A badge that counts several areas can say thousands: it grows to both sides of its place. */
+.locations-map :deep(.location-zone-pin) {
+  display: grid;
+  place-items: center;
+}
 .locations-map :deep(.location-zone-badge) {
   display: flex;
-  width: 44px;
+  min-width: 44px;
+  padding: 0 6px;
   height: 44px;
   align-items: center;
   justify-content: center;

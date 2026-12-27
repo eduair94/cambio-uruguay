@@ -109,7 +109,7 @@ export const despidoEmbarazoGuide: Guide = {
     },
     {
       heading: 'Se cobra aunque no te toque la indemnización común',
-      body: 'Sí: según el MTSS, la indemnización especial es independiente de la común y se paga aunque la común no corresponda.',
+      body: 'Sí: según el MTSS, la indemnización especial es independiente de la común y se paga aunque la común no corresponda, salvo notoria mala conducta, que el empleador tiene que probar.',
       blocks: [
         {
           type: 'list',
@@ -123,7 +123,7 @@ export const despidoEmbarazoGuide: Guide = {
           type: 'note',
           tone: 'warning',
           title: 'Cuándo no se cobra',
-          text: 'Se pierde por notoria mala conducta, la misma causa grave que anula la común y que el empleador tiene que probar. Una renuncia tampoco la genera, porque no es un despido: si pensás en irte, mirá antes qué pasa si lo hacés vos.',
+          text: 'La notoria mala conducta es la misma causa grave que anula la común. Una renuncia tampoco genera la especial, porque no es un despido: si pensás en irte, mirá antes qué pasa si lo hacés vos.',
         },
       ],
       links: [
@@ -133,13 +133,14 @@ export const despidoEmbarazoGuide: Guide = {
     },
     {
       heading: `El padre: ${DIAS_PROTECCION_PADRE} días después de la licencia y ${MESES_ESPECIAL_PADRE} meses de salario`,
-      body: `El trabajador que se toma la licencia por paternidad no puede ser despedido hasta que pasen por lo menos ${DIAS_PROTECCION_PADRE} días desde su reintegro. Si lo despiden, cobra ${MESES_ESPECIAL_PADRE} meses de salario más la indemnización legal que corresponda.`,
+      body: `Si lo despiden antes de que pasen por lo menos ${DIAS_PROTECCION_PADRE} días desde su reintegro, cobra ${MESES_ESPECIAL_PADRE} meses de salario más la indemnización legal que corresponda. El empleador puede librarse en dos casos.`,
       blocks: [
         {
           type: 'list',
           items: [
+            '**A quién protege:** al trabajador que se toma la licencia por paternidad. No puede ser despedido hasta que pase ese plazo.',
             '**También cubre:** la licencia por adopción y toda ausencia por paternidad o adopción que venga de una ley, un reglamento o un convenio.',
-            '**Diferencia con la madre:** el empleador puede librarse si prueba la notoria mala conducta o que el despido no tiene relación directa ni indirecta con la licencia.',
+            '**Cuándo se libra el empleador:** si prueba la notoria mala conducta o que el despido no tiene relación directa ni indirecta con la licencia. Con la madre no puede librarse así.',
           ],
         },
         {
@@ -170,7 +171,7 @@ export const despidoEmbarazoGuide: Guide = {
     },
     {
       heading: 'Cómo reclamar',
-      body: 'Pedí la liquidación por escrito y desglosada. Si la indemnización especial no aparece aparte, pedí la audiencia de conciliación en el MTSS.',
+      body: 'Pedí la liquidación por escrito y desglosada. Si la indemnización especial no aparece aparte, pedí la audiencia de conciliación en el MTSS antes de que pase un año desde el día siguiente al despido.',
       blocks: [
         {
           type: 'list',
@@ -183,8 +184,8 @@ export const despidoEmbarazoGuide: Guide = {
         {
           type: 'note',
           tone: 'warning',
-          title: 'Tenés un año para reclamar',
-          text: 'Las acciones laborales prescriben al año del día siguiente al despido. Presentarte en el MTSS a pedir la audiencia interrumpe ese plazo (Ley 18.091).',
+          title: 'Ojo con el plazo',
+          text: 'Al cumplirse ese año, las acciones laborales prescriben. Presentarte en el MTSS a pedir la audiencia interrumpe el plazo (Ley 18.091).',
         },
       ],
       links: [

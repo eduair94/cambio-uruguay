@@ -150,7 +150,7 @@ describe('guía de comprar en Shein desde Uruguay', () => {
     expect(pagas).toContain('US$ 107,90')
     // El umbral es US$ 90,90 de factura, no el carrito de US$ 120 de la tabla.
     expect(pagas).not.toContain('Recién en US$ 120')
-    expect(pagas).toContain('Por encima de US$ 90,90 de factura manda el 22 %')
+    expect(pagas).toContain('Factura mayor a US$ 90,90: manda el 22 %')
   })
 
   it('formatea los dólares a la uruguaya', () => {
@@ -163,7 +163,7 @@ describe('guía de comprar en Shein desde Uruguay', () => {
   it('contesta cómo se compra: sitio, app, moneda, cuotas y que no hay local', () => {
     const s = section(/^Cómo comprar en Shein desde Uruguay/)
     expect(g.sections.indexOf(s)).toBe(1)
-    for (const dato of ['shein.com', 'app', 'dólares', 'pesos uruguayos', 'cuotas', 'débito'])
+    for (const dato of ['shein.com', 'app', 'dólares', 'pesos uruguayos', 'Cuotas', 'débito'])
       expect(guideSectionText(s)).toContain(dato)
     expect(guideSectionText(s)).toMatch(/mínimo de compra/)
     expect(guideSectionText(s)).toMatch(/Sobre nosotros/)

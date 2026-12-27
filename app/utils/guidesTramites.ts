@@ -42,7 +42,7 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Si tu padre o tu madre nació en Uruguay, este no es tu trámite',
-        body: 'No necesitás la ciudadanía legal ni el camino de la residencia: ya tenés la nacionalidad (art. 2, Ley 16.021). Sos ciudadano natural cuando te avecinás en el país y te inscribís en el Registro Cívico (art. 74 de la Constitución).',
+        body: 'Si naciste afuera y tu padre o tu madre nació en Uruguay, no necesitás la ciudadanía legal ni el camino de la residencia: ya tenés la nacionalidad (art. 2, Ley 16.021). Sos ciudadano natural al avecinarte en el país e inscribirte en el Registro Cívico (art. 74, Constitución).',
         blocks: [
           {
             type: 'text',
@@ -116,11 +116,11 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Casarte con un uruguayo no te hace uruguayo',
-        body: 'Uruguay no da la ciudadanía por matrimonio. Casarte, o tener una unión concubinaria reconocida, puede ayudarte a bajar el plazo de cinco a tres años y te abre la residencia.',
+        body: 'Uruguay no da la ciudadanía por matrimonio. Casarte con un uruguayo te abre la residencia y puede bajar el plazo de cinco a tres años si acreditás familia constituida: cónyuge, concubino declarado judicialmente, hijos, padres o hermanos a tu cargo que residan en el país.',
         blocks: [
           {
             type: 'text',
-            text: 'El plazo baja si acreditás familia constituida (art. 75), y la libreta sola no alcanza. El Manual de Ciudadanía de la Corte Electoral pide probar:',
+            text: 'Una unión concubinaria reconocida tiene esos mismos dos efectos. Lo que baja por familia constituida es el plazo de residencia habitual del artículo 75, y la libreta sola no alcanza. El Manual de Ciudadanía de la Corte Electoral pide probar:',
           },
           {
             type: 'list',
@@ -133,7 +133,7 @@ export const tramitesGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Residencia permanente:** la Ley 18.250 (art. 33) la da a "los cónyuges, concubinos, padres y hermanos de uruguayos bastando que acrediten dicho vínculo".',
+              '**Residencia permanente:** acá el familiar sí debe ser uruguayo. La Ley 18.250 (art. 33) la da a "los cónyuges, concubinos, padres y hermanos de uruguayos bastando que acrediten dicho vínculo".',
               '**Paso obligatorio:** la ficha de la carta pide el certificado de residencia de Migración.',
               '**Mínimo de tres años:** casarte no baja la residencia habitual por debajo de ese plazo.',
             ],
@@ -396,7 +396,7 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto cuesta en 2026',
-        body: 'La residencia permanente Mercosur cuesta 557,30 UI y la cédula por primera vez, $ 456 desde el 1 de julio de 2026. Aparte se paga el certificado migratorio: 55,70 UI.',
+        body: 'Según la ficha de Migración actualizada el 12 de marzo de 2026, la residencia permanente Mercosur cuesta 557,30 UI y se reajusta cada semestre. Aparte pagás el certificado migratorio, 55,70 UI, y la cédula por primera vez, $ 456 desde el 1 de julio de 2026.',
         blocks: [
           {
             type: 'list',
@@ -404,12 +404,8 @@ export const tramitesGuides: readonly Guide[] = [
               '**Certificado migratorio:** te lo pide la Dirección Nacional de Identificación Civil.',
               '**Permiso de reingreso:** 225,60 UI por cada uno, si salís del país mientras el trámite sigue abierto.',
               '**Exentos de la residencia:** los nacionales de Paraguay y Brasil, por reciprocidad. Los argentinos no.',
-              '**Importe en pesos:** el arancel de la residencia está en Unidades Indexadas (UI) y cambia con ellas. La ficha aclara además que el valor se reajusta cada semestre.',
+              '**Importe en pesos:** el arancel de la residencia está en Unidades Indexadas (UI), así que cambia con la UI.',
             ],
-          },
-          {
-            type: 'text',
-            text: 'El valor de la residencia sale de la ficha de Migración actualizada el 12 de marzo de 2026.',
           },
           {
             type: 'note',
@@ -446,24 +442,24 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'La cédula no espera a que salga la residencia',
-        body: 'No hace falta esperar la resolución: si naciste en el exterior, sacás la primera cédula con el certificado de residencia en trámite que expide Migración. Es provisoria y su vigencia inicial es de dos años.',
+        body: 'No hace falta esperar la resolución: si naciste en el exterior, sacás la primera cédula (provisoria) con el certificado de residencia en trámite de Migración y tu partida de nacimiento inscripta en el Registro Civil. Si no está inscripta, hay una alternativa.',
         blocks: [
           {
             type: 'list',
             items: [
               '**Nombre del trámite:** Documento Nacional de Identidad por primera vez para personas nacidas en el exterior.',
-              '**También te piden:** el testimonio de tu partida de nacimiento inscripta en la sección extranjeros del Registro Civil.',
-              '**Si no está inscripta:** la ficha admite un documento provisorio con el certificado de residencia y la partida traducida y apostillada, o un certificado consular.',
+              '**Partida inscripta:** te piden el testimonio, y la inscripción va en la sección extranjeros.',
+              '**Si todavía no está inscripta:** la ficha admite un documento provisorio con el certificado de residencia y la partida traducida y apostillada, o un certificado consular.',
               '**Retiro:** los mayores de 10 años la retiran a partir de 5 días hábiles, con un máximo de 90 días.',
             ],
           },
           {
             type: 'text',
-            text: 'El artículo 15 del Decreto 501/978 dice que al extranjero con el trámite de Migración sin terminar se le expide "con carácter de provisoria".',
+            text: 'La cédula que sacás con la residencia en trámite es provisoria por norma: el artículo 15 del Decreto 501/978 dice que al extranjero con el trámite de Migración sin terminar se le expide "con carácter de provisoria".',
           },
           {
             type: 'text',
-            text: 'El Decreto 208/013 fijó la vigencia inicial, "pudiendo renovarse hasta en dos oportunidades, por el plazo de un año cada una".',
+            text: 'El Decreto 208/013 fijó la vigencia inicial de esa cédula provisoria en dos años, "pudiendo renovarse hasta en dos oportunidades, por el plazo de un año cada una".',
           },
         ],
       },
@@ -707,7 +703,7 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto cuesta: oficina, domicilio y edictos',
-        body: 'Cuesta $ 1.149 en la oficina o $ 35.130 a domicilio, más de treinta veces más. Los edictos en el Diario Oficial se pagan aparte.',
+        body: 'Cuesta $ 1.149 en la oficina o $ 35.130 a domicilio, más de treinta veces lo que sale en la oficina. Los edictos en el Diario Oficial se pagan aparte.',
         blocks: [
           {
             type: 'list',
@@ -758,13 +754,13 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué documentos llevar',
-        body: 'Documento de identidad de los contrayentes y de los cuatro testigos, además de agenda previa. Si hay divorcio, viudez o hijos a legitimar, se suman partidas.',
+        body: 'La ficha del trámite pide agenda previa y documento de identidad de contrayentes y cuatro testigos. Según el caso se suman partidas, sentencia extranjera de divorcio o traductor. La viuda o divorciada espera 301 días, salvo excepción.',
         blocks: [
           {
             type: 'list',
             items: [
               '**Divorcio:** testimonio de la partida del matrimonio anterior con la constancia del divorcio.',
-              '**Divorcio en el extranjero:** sentencia original legalizada o apostillada y traducida.',
+              '**Divorcio en el extranjero:** la sentencia original, legalizada o apostillada y traducida.',
               '**Viudez:** partida de matrimonio y partida de defunción.',
               '**Hijos a legitimar después del matrimonio:** sus partidas al inscribirse, con el reconocimiento de ambos padres.',
               '**Extranjeros solteros y mayores de edad:** la ficha menciona el documento de identidad y, si no hablan español, la presencia de un traductor público uruguayo.',
@@ -780,12 +776,13 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Edad mínima y quién no se puede casar',
-        body: 'Los menores de 16 no pueden casarse, y entre los 16 y los 18 hace falta autorización judicial. Tampoco puede casarse quien tenga otro de los impedimentos del artículo 91 del Código Civil.',
+        body: 'Según la ficha del trámite, los menores de 16 no pueden casarse, y entre los 16 y los 18 hace falta autorización judicial. Tampoco puede casarse quien tenga otro de los impedimentos del artículo 91 del Código Civil.',
         blocks: [
           {
             type: 'text',
             text: 'Desde la Ley 20.443, de diciembre de 2025, el primer impedimento dice: "Ser cualquiera de los contrayentes menor de dieciocho años de edad o tener dieciséis años de edad y no contar, en este último caso, con previa autorización judicial".',
           },
+          { type: 'text', text: 'El mismo artículo 91 enumera los demás impedimentos dirimentes:' },
           {
             type: 'list',
             items: [
@@ -798,7 +795,7 @@ export const tramitesGuides: readonly Guide[] = [
           },
           {
             type: 'text',
-            text: 'Esos son los demás impedimentos dirimentes. Para todo lo demás, la ficha dirige el trámite a mayores de 16 años, "no importando su sexo ni nacionalidad". Se puede celebrar en cualquier lugar del país, sin importar dónde residan los contrayentes.',
+            text: 'Para todo lo demás, la ficha dirige el trámite a mayores de 16 años, "no importando su sexo ni nacionalidad". La ficha aclara que el matrimonio civil se puede celebrar en cualquier lugar del país, sin importar dónde residan los contrayentes.',
           },
         ],
       },

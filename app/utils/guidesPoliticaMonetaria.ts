@@ -166,7 +166,10 @@ export const politicaMonetariaGuides: readonly Guide[] = Object.freeze([
       },
       {
         heading: 'Cuatro tasas que no son ésta',
-        body: `Quien busca «la tasa del Banco Central» muchas veces está buscando otra cosa, y la confusión sale caro en las dos direcciones. ${RATE_CONFUSIONS.map(row => `${row.conQue}: ${row.porQue}`).join(' ')}`,
+        body: `Quien busca «la tasa del Banco Central» muchas veces está buscando otra cosa, y la confusión sale caro en las dos direcciones.`,
+        blocks: [
+          { type: 'list', items: RATE_CONFUSIONS.map(row => `**${row.conQue}:** ${row.porQue}`) },
+        ],
         links: RATE_CONFUSIONS.map(row => ({ label: row.dondeLabel, to: row.donde })),
       },
       {

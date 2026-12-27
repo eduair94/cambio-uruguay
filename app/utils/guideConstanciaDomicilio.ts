@@ -82,7 +82,7 @@ export const constanciaDomicilioGuide: Guide = {
           type: 'list',
           items: [
             '**Cómo se llama:** el Ministerio del Interior le dice constancia de domicilio o certificado de vecindad.',
-            `**Dónde y cuándo:** en todas las seccionales del país, ${CONSTANCIA_POLICIAL_HORARIO}.`,
+            `**Dónde y cuándo:** en la seccional que corresponde a tu domicilio, ${CONSTANCIA_POLICIAL_HORARIO}. Todas las seccionales del país hacen el trámite.`,
             '**Si no sabés cuál te toca:** te lo dicen en la Jefatura de Policía de tu departamento.',
           ],
         },
@@ -96,7 +96,7 @@ export const constanciaDomicilioGuide: Guide = {
     },
     {
       heading: 'Cuánto tiempo vale',
-      body: `La digital vale ${CONSTANCIA_DIGITAL_DIAS} días desde que se emite. Para la policial no hay un plazo publicado en la ficha del Ministerio del Interior: lo fija quien te la pide.`,
+      body: `La digital vale ${CONSTANCIA_DIGITAL_DIAS} días desde que se emite. Para la policial, la ficha del Ministerio del Interior no publica un plazo: lo fija quien te la pide.`,
       blocks: [
         {
           type: 'text',

@@ -52,7 +52,7 @@
         }}
       </p>
       <p
-        v-if="yieldLine && !roi"
+        v-if="yieldLine && !roi && !(rentalDeal && dealShown)"
         class="property-card__soft sale-card__yield"
         data-test="sale-yield"
       >
@@ -60,8 +60,24 @@
         {{ yieldLine }}
       </p>
     </template>
+    <!-- En la lista de oportunidades para alquilar, la cuenta que la ordena y por qué está ahí. -->
+    <template v-if="rentalDeal && dealShown" #notes>
+      <div class="sale-card__roi" data-test="sale-rental-deal">
+        <p class="sale-card__roi-figure">
+          <strong>{{ rentalDeal.pct }}</strong>
+          <span>{{ rentalDeal.pctLabel }}</span>
+        </p>
+        <p class="sale-card__roi-figure">
+          <strong>{{ rentalDeal.income }}</strong>
+          <span>{{ rentalDeal.incomeLabel }}</span>
+        </p>
+        <p class="sale-card__roi-basis">
+          {{ rentalDeal.basis }} {{ rentalDeal.zone }} {{ rentalDeal.price }}
+        </p>
+      </div>
+    </template>
     <!-- Con la rentabilidad encendida, las cifras del alquiler elegido: lo que ordena la lista. -->
-    <template v-if="roi" #notes>
+    <template v-else-if="roi" #notes>
       <div class="sale-card__roi" data-test="sale-roi">
         <p class="sale-card__roi-figure">
           <strong>{{ roi.pct }}</strong>
@@ -113,6 +129,7 @@ import { propertyDealCardMark } from '~/utils/propertyDealText'
 import { rentFigures, type RentBasis } from '~/utils/propertyRentability'
 import { propertySaleRentTexts, rentPercent } from '~/utils/propertySaleRentText'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
+import { rentalDealMarks, rentalDealTexts } from '~/utils/rentalDealText'
 import { rentalTight } from '~/utils/rentalPresentation'
 
 const props = withDefaults(
@@ -129,6 +146,8 @@ const props = withDefaults(
     photoFirst?: boolean
     /** La rentabilidad por alquiler elegida en la lista: sus cifras pasan al frente. '' = apagada. */
     rent?: '' | RentBasis
+    /** La lista es la de oportunidades para alquilar: la cuenta de cada una va a la vista. */
+    dealShown?: boolean
   }>(),
   {
     areaBasis: 'built',
@@ -138,6 +157,7 @@ const props = withDefaults(
     layout: 'tile',
     photoFirst: false,
     rent: '',
+    dealShown: false,
   }
 )
 const emit = defineEmits<{ compare: [key: string]; 'quick-view': [] }>()
@@ -178,6 +198,14 @@ const roi = computed(() => {
     ? propertySaleRentTexts(figures, (key, values) => t(key, values ?? {}), locale.value)
     : null
 })
+const rentalDeal = computed(() =>
+  rentalDealTexts(
+    props.property.rentability,
+    props.property,
+    (key, values) => t(key, values ?? {}),
+    locale.value
+  )
+)
 /**
  * Lo que obliga a mirar dos veces el precio (ocupada, proyecto, reforma): nunca se esconde. Con la
  * rentabilidad a la vista se suma el precio que queda lejos del de sus parecidas: un precio bajo
@@ -187,6 +215,7 @@ const marks = computed<PropertyCardMark[]>(() => {
   const position = roi.value && props.property.rentability?.pricePosition
   return [
     ...propertyDealCardMark(props.property.deal, t, locale.value),
+    ...rentalDealMarks(rentalDeal.value, props.dealShown, (key, values) => t(key, values ?? {})),
     ...props.property.conditions.map(id => ({ id, tone: 'warn' as const, text: t(id) })),
     ...(position === 'below'
       ? [{ id: 'roi-below', tone: 'warn' as const, text: t('roiBelow'), note: t('roiBelowNote') }]

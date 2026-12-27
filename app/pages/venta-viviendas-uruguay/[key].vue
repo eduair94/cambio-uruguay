@@ -248,7 +248,11 @@
         :property-key="data.property.key"
         @ready="insightReady = true"
       />
-      <PropertySalesRentability v-if="!property.closed" :property="data.property" />
+      <PropertySalesRentability
+        v-if="!property.closed"
+        :property="data.property"
+        :comparables="data.rentComparables"
+      />
       <section v-if="data.similar.length" class="sale-detail__similar">
         <h2 id="sale-similar-title" class="cu-block-title">{{ t('similar') }}</h2>
         <div>

@@ -11,6 +11,7 @@ import {
   DGI_ONLINE_VERIFIED_AT,
 } from './serviciosEnLineaDgi'
 
+const enMayuscula = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}.`
 const enumerar = (items: readonly string[]) =>
   items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`
 
@@ -24,19 +25,17 @@ export const serviciosEnLineaDgiGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: si sos una persona, ya no es con la clave',
-      body: 'Si entrabas a la DGI con la cédula y la clave sin contrato, ahora tenés que tener una de cuatro identidades digitales. Con cualquiera declarás el IRPF, mirás tus pagos y tus devoluciones y abrís la bandeja de comunicaciones.',
+      body: 'Si entrabas con la cédula y la clave sin contrato, ahora tenés que tener una de cuatro identidades digitales. Excepciones: si sos contribuyente del IASS podés usar cualquiera de las dos formas, y si tenés NIE (número de identificación extranjera) seguís con la clave.',
       blocks: [
         {
           type: 'text',
           text: `Las cuatro son ${enumerar(DGI_ONLINE_IDENTITIES.map(i => i.name))}. La DGI escribe que esas identidades «van a sustituir progresivamente a la clave de DGI».`,
         },
-        { type: 'text', text: 'La clave de siempre, el «Usuario DGI», queda para:' },
         {
           type: 'list',
           items: [
-            '**Empresas con RUC** que no son unipersonales.',
-            '**Personas con NIE**, el número de identificación extranjera.',
-            '**Contribuyentes del IASS**, que pueden usar cualquiera de las dos formas.',
+            '**Con cualquiera de las cuatro** declarás el IRPF, mirás tus pagos y tus devoluciones y abrís la bandeja de comunicaciones.',
+            '**La clave de siempre**, el «Usuario DGI», queda también para las empresas con RUC que no son unipersonales.',
           ],
         },
       ],
@@ -67,18 +66,15 @@ export const serviciosEnLineaDgiGuide: Guide = {
     },
     {
       heading: 'El doble factor del Usuario gub.uy',
-      body: 'Es un segundo paso, además de la contraseña, para entrar con tu Usuario gub.uy. Se activa una vez, desde «Administrar tu Usuario gub.uy», en la opción «Doble factor de autenticación».',
+      body: 'En octubre de 2025 la DGI anunció que AGESIC iba a exigir un segundo factor, de forma obligatoria y progresiva, en todas las cuentas de Usuario gub.uy de nivel intermedio, y que en 2026 sería obligatorio para todas. Se activa una sola vez.',
       blocks: [
         {
           type: 'text',
-          text: 'En octubre de 2025 la DGI anunció que AGESIC iba a exigirlo, de forma obligatoria y progresiva, en todas las cuentas de Usuario gub.uy de nivel intermedio, y que en 2026 sería obligatorio para todas.',
+          text: 'Lo activás desde «Administrar tu Usuario gub.uy», en la opción «Doble factor de autenticación». Podés elegir entre:',
         },
         {
           type: 'list',
-          items: [
-            '**Código por correo:** es una de las dos opciones para recibirlo.',
-            '**App de autenticación:** es la otra, y la que recomiendan.',
-          ],
+          items: ['**Código por correo.**', '**App de autenticación**, que es la que recomiendan.'],
         },
         {
           type: 'steps',
@@ -145,7 +141,13 @@ export const serviciosEnLineaDgiGuide: Guide = {
     },
     {
       heading: 'Lo que se hace sin entrar, y lo que aparece adentro',
-      body: `Sin usuario registrado podés ${enumerar(DGI_ONLINE_OPEN_SERVICES)}. El boleto 2908 se arma sin usuario, así que para pagar una cuota de IRPF no hace falta la identidad digital. Una vez adentro aparecen ${enumerar(DGI_ONLINE_LOGGED_SERVICES)}. Ahí es donde ves si la DGI te devuelve IRPF.`,
+      body: 'El boleto 2908 se arma sin usuario, así que para pagar una cuota de IRPF no hace falta la identidad digital. Para ver si la DGI te devuelve IRPF, sí tenés que entrar.',
+      blocks: [
+        { type: 'text', text: 'Sin usuario registrado podés:' },
+        { type: 'list', items: DGI_ONLINE_OPEN_SERVICES.map(enMayuscula) },
+        { type: 'text', text: 'Una vez adentro aparecen:' },
+        { type: 'list', items: DGI_ONLINE_LOGGED_SERVICES.map(enMayuscula) },
+      ],
       links: [
         { label: 'Declaración de IRPF y devolución', to: '/declaracion-de-irpf-uruguay' },
         { label: 'Cómo funciona el IRPF', to: '/guias/como-funciona-el-irpf-uruguay' },

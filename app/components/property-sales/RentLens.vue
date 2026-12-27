@@ -41,7 +41,17 @@
         data-testid="sale-min-yield"
         @update:model-value="emit('update:minYield', $event)"
       />
+      <VCheckbox
+        v-if="!phone"
+        :model-value="rentDeal"
+        :label="t('rentalDeals')"
+        density="compact"
+        hide-details
+        data-testid="sale-rental-deals"
+        @update:model-value="emit('update:rentDeal', $event === true)"
+      />
     </div>
+    <p v-if="rentDeal && !phone" class="sale-rent-lens__hint">{{ t('rentalDealsHint') }}</p>
     <p v-if="rent" class="sale-rent-lens__hint">
       {{ t(rent === 'season' ? 'rentSeasonHint' : 'rentAnnualHint') }}
       <NuxtLink
@@ -64,10 +74,14 @@ const props = defineProps<{
   rent: '' | RentBasis
   /** El piso, en porcentaje del precio pedido; `null` sin piso. */
   minYield: number | null
+  /** Sólo las oportunidades para alquilar. En el teléfono se eligen en «Filtros» y en el orden. */
+  rentDeal: boolean
+  phone: boolean
 }>()
 const emit = defineEmits<{
   'update:rent': [value: '' | RentBasis]
   'update:minYield': [value: number | null]
+  'update:rentDeal': [value: boolean]
 }>()
 const { t } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const route = useRoute()

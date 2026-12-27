@@ -81,11 +81,11 @@ export const viviendaGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Dueño (arrendador):** el artículo 6 permite bonificarle hasta el 50 %. Como mínimo, el arancel le cobraría la mitad.',
-              '**Inquilino:** el arancel no le prevé ninguna rebaja en esos contratos.',
+              '**Dueño (arrendador):** en contratos de un año o más de libre contratación, el artículo 6 permite bonificarle hasta el 50 %. Como mínimo, el arancel le cobraría la mitad.',
+              '**Inquilino:** en contratos de un año o más de libre contratación, el arancel no le prevé ninguna rebaja.',
               '**Menos de un año:** se cobra a prorrata, más IVA.',
               '**Temporada, hasta cinco meses:** 8 % del monto total del contrato a cada parte, más IVA, con la redacción del contrato incluida.',
-              '**Renovaciones:** se cobran igual, con rebaja de hasta 50 % para cada parte.',
+              '**Renovaciones:** se cobran igual, más IVA, con rebaja de hasta 50 % para cada parte.',
             ],
           },
         ],
@@ -117,8 +117,12 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: 'El IVA no aparece por pedir factura',
-        body: 'La comisión lleva IVA desde el principio, pidas o no factura. No es un recargo por exigir el comprobante, aunque algunas inmobiliarias coticen "limpia" y lo agreguen después. Compará siempre precios con IVA.',
+        body: 'La comisión lleva IVA desde el principio, pidas o no factura: no es un recargo por exigir el comprobante. Compará siempre precios con IVA.',
         blocks: [
+          {
+            type: 'text',
+            text: 'Una queja frecuente es que la inmobiliaria cotice la comisión "limpia" y agregue el IVA cuando pedís factura.',
+          },
           {
             type: 'list',
             items: [
@@ -140,7 +144,7 @@ export const viviendaGuides: readonly Guide[] = [
         blocks: [
           {
             type: 'text',
-            text: 'El Código de Comercio tampoco lo resuelve: sólo reparte el corretaje entre las partes cuando no se pactó otra cosa.',
+            text: 'La regla del Código de Comercio sobre el corretaje tampoco lo resuelve: sólo lo reparte entre las partes cuando no se pactó otra cosa.',
           },
           {
             type: 'table',
@@ -150,15 +154,15 @@ export const viviendaGuides: readonly Guide[] = [
               ['Sos el dueño y vendés', 'Autorización de venta'],
               ['Comprás', 'Boleto de reserva o promesa'],
               ['Alquilás', 'Contrato'],
-              ['Ya alquilás y te querés ir antes', 'Contrato de arrendamiento, no el arancel'],
             ],
           },
+          { type: 'text', text: 'Ese documento tiene que decir:' },
           {
             type: 'list',
             items: [
-              '**Momento del pago:** tiene que decir si se paga al firmar la promesa o al escriturar.',
-              '**Devolución:** si se devuelve cuando el estudio de título encuentra un problema.',
-              '**Exclusividad:** si la hay.',
+              '**Momento del pago:** si la comisión se paga al firmar la promesa o al escriturar.',
+              '**Devolución:** si te devuelven o no la comisión cuando el estudio de título encuentra un problema.',
+              '**Exclusividad:** si hay o no.',
             ],
           },
           {
@@ -166,6 +170,10 @@ export const viviendaGuides: readonly Guide[] = [
             tone: 'warning',
             title: 'Leé la cláusula antes de pagar',
             text: 'Hacelo antes de entregar plata, no después. Si no está, pedí que la agreguen por escrito.',
+          },
+          {
+            type: 'text',
+            text: 'Si ya estás alquilando y te querés ir antes de tiempo, lo que te pueden cobrar sale del contrato de arrendamiento, no del arancel.',
           },
         ],
         links: [
@@ -326,7 +334,7 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo funciona un remate judicial: seña, saldo y escritura',
-        body: 'Si sos el mejor postor, dejás una seña en el acto, pagás el saldo en veinte días corridos y escriturás en treinta. Si no cumplís, perdés la seña. Estudiá el título antes de ofertar.',
+        body: 'Si sos el mejor postor, dejás una seña en el acto y pagás el saldo en veinte días corridos desde que te notifican la aprobación del remate. La escritura se firma en treinta días. Si no cumplís, perdés la seña. Estudiá el título antes de ofertar.',
         blocks: [
           {
             type: 'steps',
@@ -342,7 +350,7 @@ export const viviendaGuides: readonly Guide[] = [
               },
               {
                 title: 'Saldo',
-                text: 'El plazo corre desde la notificación del auto que aprueba el remate. No se corta por la feria judicial ni por la Semana de Turismo.',
+                text: 'Se paga dentro de los veinte días corridos siguientes a la notificación del auto que aprueba el remate. El plazo no se corta por la feria judicial ni por la Semana de Turismo.',
               },
               { title: 'Escritura', text: 'Se firma con el escribano designado.' },
             ],
@@ -433,29 +441,25 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué deudas del inmueble pasan a ser tuyas',
-        body: 'Depende del remate. En los de la ANV en Montevideo, por lo general los tributos adeudados van en los gastos de remate y el resto de las deudas lo pagás vos. En uno judicial, lo dice el edicto.',
+        body: 'En la ANV en Montevideo, por lo general, contribución inmobiliaria, tributos de cobro conjunto y Primaria adeudados van en los gastos de remate, que pagás en el acto aparte del precio; las que la ANV no cancela también son tuyas. En un remate judicial, lo dice el edicto.',
         blocks: [
+          {
+            type: 'text',
+            text: 'La ANV cancela las deudas incluidas en esos gastos. El edicto de abril de 2026 precisa que se hace cargo del pago, hasta la fecha del remate y "exclusivamente", de Tasa General Municipal, Contribución Inmobiliaria, Tarifa de Saneamiento e Impuesto de Primaria.',
+          },
           {
             type: 'list',
             items: [
-              '**ANV en Montevideo:** los gastos de remate suelen incluir contribución inmobiliaria, tributos de cobro conjunto e Impuesto de Primaria adeudados.',
-              '**Cómo se pagan:** vos pagás esos gastos en el acto, aparte del precio, y la ANV se encarga de cancelar las deudas.',
+              '**ANV en Montevideo, también pagás:** todo lo demás que se deba al escriturar, como consumos, cargas del inmueble y conexión al saneamiento.',
               '**ANV en otros departamentos:** la propia agencia avisa que el procedimiento puede variar.',
               '**Remate judicial:** no hay una respuesta única. El edicto dice qué se paga con el precio y qué queda a tu cargo. Conviene pedir antes la deuda del padrón y la constancia del administrador.',
             ],
           },
           {
-            type: 'list',
-            items: [
-              '**Edicto de abril de 2026, paga la ANV:** hasta la fecha del remate y "exclusivamente", Tasa General Municipal, Contribución Inmobiliaria, Tarifa de Saneamiento e Impuesto de Primaria.',
-              '**En la ANV, paga el comprador:** todo lo demás que se deba al escriturar, como consumos, cargas del inmueble y conexión al saneamiento.',
-            ],
-          },
-          {
             type: 'note',
             tone: 'warning',
-            title: 'Gastos comunes: los pagás vos',
-            text: 'La ANV aclara que esa deuda es de cargo del comprador. Pedila a la administración del edificio antes de ofertar. En cualquier remate, restá las deudas a tu cargo de lo que estás dispuesto a ofrecer.',
+            title: 'ANV: gastos comunes a tu cargo',
+            text: 'En Montevideo, la ANV aclara que esa deuda es de cargo del comprador: pedila a la administración del edificio antes de ofertar. En un remate judicial, mirá qué dice el edicto. En los dos casos, restá las deudas a tu cargo de lo que estás dispuesto a ofrecer.',
           },
         ],
         links: [{ label: 'Deuda de gastos comunes', to: '/deuda-de-gastos-comunes-uruguay' }],
@@ -915,6 +919,10 @@ export const viviendaGuides: readonly Guide[] = [
         body: 'El Certificado Único Departamental (CUD) acredita que no debés tributos departamentales, o que tenés un convenio vigente por esas deudas. Es sobre la persona y todos sus bienes del departamento, no un informe completo de un padrón.',
         blocks: [
           {
+            type: 'text',
+            text: 'El Decreto 502/007, que lo reglamentó, admite el convenio vigente y fija estos puntos:',
+          },
+          {
             type: 'list',
             items: [
               '**Tributos que certifica, con sus sanciones:** contribución inmobiliaria, impuesto a la concentración de inmuebles rurales y patente de rodados.',
@@ -933,22 +941,21 @@ export const viviendaGuides: readonly Guide[] = [
             items: [
               '**Artículo 487 de la Ley 17.930, de 2005:** lo creó. Lo expide "la Intendencia correspondiente a solicitud del interesado" y acredita "que no tiene deudas pendientes en el departamento".',
               '**A quién se le exige:** la misma ley lo limitó a contribuyentes de la DGI y del BPS.',
-              '**Decreto 502/007:** lo reglamentó.',
             ],
           },
         ],
       },
       {
         heading: '¿Lo necesito para vender mi casa?',
-        body: 'Si sos un particular que no tributa IRAE ni IMEBA, casi seguro que no. En la práctica, al vender tu casa como persona física declarás que no sos contribuyente y no hay CUD que tramitar.',
+        body: 'Si sos un particular que no tributa IRAE ni IMEBA, casi seguro que no: al vender tu casa como persona física, declarás que no sos contribuyente y no hay CUD que tramitar. En Canelones, si tributás IRPF por trabajo independiente, preguntá en la intendencia antes de firmar.',
         blocks: [
           {
             type: 'list',
             items: [
               '**A quién se le exige:** a los sujetos pasivos del IRAE, del IMEBA y del impuesto a la concentración de inmuebles rurales (artículo 2 del Decreto 502/007).',
               '**Cuándo no se controla:** "en todos los casos en que se efectúe la declaración de no ser contribuyente" (artículo 3).',
-              '**Quién puede pedirlo en Montevideo:** contribuyentes de IRAE o IMEBA que además sean sujetos pasivos de contribución inmobiliaria o patente.',
-              '**Exceptuados en Montevideo:** quienes declaren no ser contribuyentes de esos impuestos, según la ficha de la Intendencia actualizada en febrero de 2026.',
+              '**Pueden pedirlo en Montevideo:** contribuyentes de IRAE o IMEBA que además sean sujetos pasivos de contribución inmobiliaria o patente (ficha de la Intendencia, actualizada en febrero de 2026).',
+              '**Exceptuados en Montevideo:** quienes declaren no ser contribuyentes de IRAE o IMEBA, según la misma ficha de febrero de 2026.',
             ],
           },
           {
@@ -958,8 +965,8 @@ export const viviendaGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'warning',
-            title: 'Ojo en Canelones',
-            text: 'Su ficha, de mayo de 2026, suma a quienes tributan IRPF por trabajo independiente, aunque el texto vigente del decreto no los nombra. Si es tu caso, preguntá en la intendencia antes de firmar.',
+            title: 'Por qué preguntar en Canelones',
+            text: 'Su ficha, de mayo de 2026, suma a quienes tributan IRPF por trabajo independiente, aunque el texto vigente del decreto no los nombra.',
           },
         ],
       },
@@ -1061,29 +1068,24 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: '¿Lo puede tramitar cualquiera o hace falta un escribano?',
-        body: 'Lo pide el propio contribuyente, sin ningún título habilitante. El escribano hace falta si el trámite es de una empresa, y un apoderado necesita un poder con firmas certificadas.',
+        body: 'Lo pide el propio contribuyente, sin ningún título habilitante. En Montevideo, el escribano hace falta si el trámite es de una empresa, y un apoderado necesita un poder con firmas certificadas.',
         blocks: [
+          { type: 'text', text: 'Así es el trámite en Montevideo:' },
           {
             type: 'list',
             items: [
-              '**En línea, en Montevideo:** con usuario gub.uy o cédula electrónica, cargando los datos y los padrones.',
-              '**Presencial, en Montevideo:** con agenda previa y hasta tres solicitudes por reserva.',
-            ],
-          },
-          {
-            type: 'list',
-            items: [
+              '**En línea:** con usuario gub.uy o cédula electrónica, cargando los datos y los padrones.',
+              '**Presencial:** con agenda previa y hasta tres solicitudes por reserva.',
               '**Persona física:** presenta el formulario de declaración jurada y paga la tasa y el timbre. Si va en persona, lleva fotocopia de la cédula.',
-              '**Si declarás vehículos:** adjuntá el certificado del seguro obligatorio de cada uno.',
-              '**Persona jurídica:** certificado notarial que acredite su constitución, vigencia y representación.',
-              '**Apoderado:** la documentación debe tener no más de 90 días.',
+              '**Persona física que declara vehículos:** adjunta el certificado del seguro obligatorio de cada uno.',
+              '**Empresa o apoderado:** la persona jurídica presenta certificado notarial de constitución, vigencia y representación, y el apoderado, el poder, con documentación de no más de 90 días.',
             ],
           },
           {
             type: 'note',
             tone: 'warning',
             title: 'Declará todos tus bienes',
-            text: 'La declaración jurada tiene que incluir todos los inmuebles y vehículos, propios y gananciales, de los que seas sujeto pasivo en el departamento. La Intendencia advierte que una falsedad se denuncia penalmente.',
+            text: 'La declaración jurada tiene que incluir todos los inmuebles y vehículos, propios y gananciales, de los que seas sujeto pasivo en el departamento. La Intendencia de Montevideo advierte que una falsedad se denuncia penalmente.',
           },
         ],
       },

@@ -169,21 +169,15 @@ export const invertirEnUteGuide: Guide = {
     },
     {
       heading: 'Si necesitás la plata antes',
-      body: 'Tenés dos salidas: pedirle a UTE que te recompre el título en cada aniversario de la emisión, o venderlo en la bolsa a otro inversor.',
+      body: `Podés pedirle a UTE que te recompre el título en cada aniversario de la emisión, avisando con por lo menos ${UTE_ON.preavisoRecompraDiasHabiles} días hábiles y con un tope en los dos primeros. O venderlo en la bolsa a otro inversor, al precio de ese día.`,
       blocks: [
         {
           type: 'list',
           items: [
             '**Recompra de UTE:** te paga el valor nominal, o sea el 100 % de lo que pusiste.',
-            '**Tope de la recompra:** en los dos primeros aniversarios hay uno para todos los tenedores juntos. Si se pide más, se reparte a prorrata.',
-            '**Venta en bolsa:** los títulos se inscriben ahí. Cobrás el precio de ese día, que puede ser más o menos de lo que pusiste.',
+            '**Tope de los dos primeros aniversarios:** es uno para todos los tenedores juntos. Si se pide más, se reparte a prorrata.',
+            '**Venta en bolsa:** los títulos se inscriben ahí. Podés cobrar más o menos de lo que pusiste.',
           ],
-        },
-        {
-          type: 'note',
-          tone: 'warning',
-          title: 'Avisá con tiempo',
-          text: `Para la recompra tenés que avisar con por lo menos ${UTE_ON.preavisoRecompraDiasHabiles} días hábiles.`,
         },
       ],
       table: {

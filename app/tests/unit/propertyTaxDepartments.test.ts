@@ -3,7 +3,6 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CI_ESCALA_2026, contribucionBase } from '../../utils/propertyTax'
 import {
-  CI_DEPT_VERIFIED_AT,
   CI_HUB_PATH,
   ciDepartamentoPath,
   ciDepartamentoSlugs,
@@ -13,6 +12,7 @@ import {
   listCiDepartamentos,
   stackedDiscount,
 } from '../../utils/propertyTaxDepartments'
+import { discrepancyProblems } from '../../utils/sourceDiscrepancy'
 
 // Las fichas de /contribucion-inmobiliaria-uruguay/<departamento>. Lo que se vigila es lo que
 // rompe la promesa de la página: un dato sin fuente, una fuente que no se declaró, un título que el
@@ -21,15 +21,15 @@ import {
 const appRoot = resolve(__dirname, '../..')
 
 describe('the department catalogue', () => {
-  it('covers Montevideo and Canelones, and nothing it could not verify', () => {
-    expect(ciDepartamentoSlugs()).toEqual(['montevideo', 'canelones'])
+  it('covers Montevideo, Canelones and Colonia, and nothing it could not verify', () => {
+    expect(ciDepartamentoSlugs()).toEqual(['montevideo', 'canelones', 'colonia'])
   })
 
   it('answers 404 for an unknown department', () => {
     expect(isCiDepartamentoSlug('montevideo')).toBe(true)
     expect(isCiDepartamentoSlug('maldonado')).toBe(false)
     expect(isCiDepartamentoSlug('')).toBe(false)
-    expect(getCiDepartamento('colonia')).toBeUndefined()
+    expect(getCiDepartamento('rocha')).toBeUndefined()
   })
 
   it('hangs every page under the national one', () => {
@@ -42,6 +42,7 @@ describe('the department catalogue', () => {
       const ids = [
         ...dept.calculation.facts.map(f => f.source),
         ...(dept.calculation.scaleSource ? [dept.calculation.scaleSource] : []),
+        ...(dept.calculation.zones ? [dept.calculation.zones.source] : []),
         ...dept.calendars.flatMap(c => [...c.rows, ...c.notes].map(r => r.source)),
         ...dept.bonuses.map(b => b.source),
         ...dept.bonusNotes.map(n => n.source),
@@ -60,8 +61,8 @@ describe('the department catalogue', () => {
     '%s: sources are official pages read on the verification day',
     (_slug, dept) => {
       for (const s of dept.sources) {
-        expect(new URL(s.url).hostname).toMatch(/(^|\.)(montevideo|imcanelones)\.gub\.uy$/)
-        expect(s.verifiedAt).toBe(CI_DEPT_VERIFIED_AT)
+        expect(new URL(s.url).hostname).toMatch(/(^|\.)(montevideo|imcanelones|colonia)\.gub\.uy$/)
+        expect(s.verifiedAt).toBe(dept.verifiedAt)
       }
       for (const l of dept.links) expect(l.url).toMatch(/^https:\/\//)
     }
@@ -102,6 +103,38 @@ describe('the numbers each page prints', () => {
     expect(ejemplo.impuesto).toBeGreaterThan(0)
     // Canelones no publica su tabla: la ficha no imprime una liquidación inventada.
     expect(getCiDepartamento('canelones')!.calculation.workedExample).toBeNull()
+  })
+})
+
+describe('Colonia', () => {
+  const colonia = getCiDepartamento('colonia')!
+
+  it('prints the five 2026 due dates and never promises a 2027 calendar', () => {
+    const urban = colonia.calendars.find(c => c.title.includes('Urbana'))!
+    expect(urban.rows.map(r => r.when)).toEqual([
+      '8 de mayo de 2026',
+      '26 de junio de 2026',
+      '21 de agosto de 2026',
+      '23 de octubre de 2026',
+      '23 de diciembre de 2026',
+    ])
+    expect(colonia.notPublished.join(' ')).toContain('2027')
+  })
+
+  it('asks for the good-payer condition the decree adds to the cash discount', () => {
+    const cash = colonia.bonuses.find(b => b.name === 'Pago contado')!
+    expect(cash.rate).toBe(0.1)
+    expect(cash.source).toBe('totic')
+    expect(cash.condition).toContain('buen pagador')
+  })
+
+  it('shows both official deadlines for the exemption, next to the benefit', () => {
+    const notice = colonia.bonusDiscrepancy!
+    expect(discrepancyProblems(notice)).toEqual([])
+    expect(notice.checkedOn).toBe(colonia.verifiedAt)
+    expect(notice.versions.map(v => v.url)).toEqual(
+      ['exoneracion', 'jubilados'].map(id => ciDeptSource(colonia, id).url)
+    )
   })
 })
 

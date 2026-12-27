@@ -44,11 +44,12 @@ export const trabajarJubiladoGuide: Guide = {
     },
     {
       heading: 'Ya jubilado, volver a trabajar: quién puede',
-      body: 'Según la ficha del BPS, podés volver si te jubilaste por Industria y Comercio, Construcción, Rural o Servicio Doméstico, con una jubilación o retiro de cualquier régimen salvo los incompatibles.',
+      body: `La ficha del BPS para jubilados de Industria y Comercio, Construcción, Rural o Servicio Doméstico lo permite, salvo regímenes incompatibles. Para volver a la misma empresa, o a una de su grupo económico, tienen que haber pasado al menos ${meses} meses desde el cese.`,
       blocks: [
         {
           type: 'list',
           items: [
+            '**Qué jubilación vale:** según esa ficha, una jubilación o retiro de cualquier régimen salvo los incompatibles.',
             '**Cómo podés trabajar:** como dependiente o por tu cuenta, incluso en la misma afiliación de la que cesaste.',
             '**Si no querés irte nunca:** el camino es otro, la jubilación parcial flexible. Se acuerda con el empleador antes de jubilarte.',
           ],
@@ -57,7 +58,7 @@ export const trabajarJubiladoGuide: Guide = {
           type: 'note',
           tone: 'warning',
           title: 'Volver a la misma empresa',
-          text: `Para volver a la MISMA empresa, o a una de su grupo económico, tienen que haber pasado al menos ${meses} meses desde el cese. Es la condición que más gente no conoce.`,
+          text: 'El plazo mínimo desde el cese es la condición que más gente no conoce.',
         },
       ],
       links: [{ label: 'Jubilación parcial flexible', to: '/guias/jubilacion-parcial-uruguay' }],
@@ -96,26 +97,23 @@ export const trabajarJubiladoGuide: Guide = {
     },
     {
       heading: 'Quiénes no pueden',
-      body: 'No pueden quienes cobran ciertas prestaciones por no poder trabajar. Además, hay dos límites sobre la naturaleza del trabajo nuevo, con excepción para los docentes.',
+      body: 'El BPS excluye a quien cobra una de tres prestaciones por incapacidad o inactividad compensada. Salvo docentes, tampoco admite trabajos de la misma naturaleza que las actividades bonificadas contadas para tu jubilación, ni civiles si esta incluye años de aportación civil.',
       blocks: [
         {
           type: 'text',
-          text: 'El BPS deja afuera a quien cobra una de estas prestaciones, que existen justamente porque no podés trabajar:',
+          text: 'Las tres prestaciones que te dejan afuera existen justamente porque no podés trabajar:',
         },
         {
           type: 'list',
           items: [
-            'Jubilación por incapacidad total.',
-            'Subsidio transitorio por incapacidad parcial.',
-            'Subsidio especial de inactividad compensada.',
+            'Jubilación por **incapacidad total**.',
+            'Subsidio transitorio por **incapacidad parcial**.',
+            'Subsidio especial de **inactividad compensada**.',
           ],
         },
         {
-          type: 'list',
-          items: [
-            '**Actividades bonificadas:** el trabajo nuevo no puede ser de la misma naturaleza que las que se contaron para tu jubilación, salvo docentes.',
-            '**Aportación civil:** si tu jubilación incluye años de este tipo, el trabajo nuevo no puede ser civil, salvo docentes.',
-          ],
+          type: 'text',
+          text: 'La excepción de los docentes vale sólo para los dos límites al trabajo nuevo, no para estas prestaciones.',
         },
       ],
       links: [{ label: 'Jubilación por incapacidad', to: '/jubilacion-por-incapacidad-uruguay' }],
@@ -127,15 +125,19 @@ export const trabajarJubiladoGuide: Guide = {
     },
     {
       heading: 'Si trabajás por tu cuenta: dos opciones desde los 65',
-      body: 'Si sos no dependiente de Industria y Comercio o Rural, podés jubilarte y seguir en la misma actividad, o no jubilarte y dejar de aportar a la jubilación.',
+      body: `Si sos no dependiente de Industria y Comercio o Rural, desde los ${NO_DEPENDIENTE.edadMinima} años podés jubilarte y seguir en la misma actividad, o no jubilarte y dejar de aportar a la jubilación. Cada opción tiene más requisitos.`,
       blocks: [
         {
-          type: 'text',
-          text: `Las dos fichas piden ${NO_DEPENDIENTE.edadMinima} años o más y haber sido no dependiente al menos los últimos ${NO_DEPENDIENTE.anosComoNoDependiente} años. En las dos seguís pagando el Fondo de Reconversión Laboral, el Fonasa y los aportes de tus empleados.`,
+          type: 'list',
+          items: [
+            `**Requisitos de las dos**: ser de Industria y Comercio o Rural y haber sido no dependiente al menos los últimos ${NO_DEPENDIENTE.anosComoNoDependiente} años.`,
+            '**Fichas**: hay una por opción.',
+            '**Qué seguís pagando en las dos**: Fondo de Reconversión Laboral, Fonasa y los aportes de tus empleados.',
+          ],
         },
         {
           type: 'table',
-          caption: 'En qué se diferencian',
+          caption: 'Requisitos y aportes jubilatorios de cada opción',
           headers: [
             { title: 'Qué mirar' },
             { title: 'Jubilarte y seguir' },
@@ -144,26 +146,21 @@ export const trabajarJubiladoGuide: Guide = {
           rows: [
             [
               'Qué más te piden',
-              'Causal, al menos un trabajador dependiente y mantener la cantidad de trabajadores y de horas declaradas del año anterior',
+              'Tener causal, tener al menos un trabajador dependiente y mantener la cantidad de trabajadores y de horas declaradas del año anterior',
               `${NO_DEPENDIENTE.anosReconocidosParaDejarDeAportar} años de trabajo reconocidos`,
             ],
             [
               'Aportes personales jubilatorios',
-              'Los seguís pagando; van sólo a la AFAP',
-              'No los pagás',
-            ],
-            [
-              'Efecto en el BPS',
-              'Esos aportes no cuentan para causal',
-              'El período sin aportes no se computa para la jubilación',
+              'Los seguís pagando. Van sólo a la AFAP y no cuentan para causal en el BPS',
+              'No los pagás. El período sin aportes no se computa para la jubilación',
             ],
           ],
         },
         {
           type: 'note',
           tone: 'warning',
-          title: 'Si te quedás sin empleado',
-          text: 'Si te jubilaste y seguís en la actividad, y dejás de tener ese trabajador dependiente, el BPS puede suspender la jubilación y reclamar lo cobrado.',
+          title: 'Si te jubilás y seguís',
+          text: 'Si dejás de tener ese trabajador dependiente, el BPS puede suspender la jubilación y reclamar lo cobrado.',
         },
       ],
       links: [{ label: 'Facturar en monotributo', to: '/facturar-en-monotributo-uruguay' }],

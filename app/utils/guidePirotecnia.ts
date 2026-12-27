@@ -55,13 +55,13 @@ export const pirotecniaGuide: Guide = {
     },
     {
       heading: 'Cañitas voladoras y globos: qué cambió en la costa',
-      body: 'Ahora también está prohibido tirar cañitas voladoras y globos de los deseos en la franja costera arbolada, no sólo venderlos o distribuirlos. No abarca toda la costa.',
+      body: 'En la franja costera arbolada, no en toda la costa, ahora está prohibido usar, distribuir y vender cañitas voladoras, globos de los deseos y globos aerostáticos. Antes sólo estaba prohibido distribuir y vender las cañitas.',
       blocks: [
         {
           type: 'list',
           items: [
-            '**Antes:** un decreto de 1990 ya prohibía distribuir y vender cañitas voladoras en la costa, pero no decía nada de tirarlas.',
-            '**Ahora:** el Decreto 322/026 reescribió ese artículo. Agrega el uso y nombra los globos de los deseos y los globos aerostáticos.',
+            '**Norma anterior:** un decreto de 1990, que no decía nada de tirar las cañitas.',
+            '**Norma actual:** el Decreto 322/026, que reescribió ese artículo.',
             '**Requisa:** la puede hacer la autoridad competente, no sólo la Policía.',
             `**Multa por infringir ese artículo:** de ${MULTA_FRANJA_UR.min} a ${MULTA_FRANJA_UR.max} UR.`,
           ],
@@ -86,11 +86,11 @@ export const pirotecniaGuide: Guide = {
     },
     {
       heading: `El tope de ruido: ${PIROTECNIA_TOPE_DB} decibeles en todo el país`,
-      body: `El tope es de ${PIROTECNIA_TOPE_DB} decibeles desde el 29 de diciembre de 2025. Alcanza a quien importa, fabrica, vende o guarda; el artículo de la prohibición no menciona al que enciende un artefacto en su casa.`,
+      body: `El tope es de ${PIROTECNIA_TOPE_DB} decibeles desde el 29 de diciembre de 2025. Ese mismo día terminó el plazo para vender o usar el stock viejo que lo superaba.`,
       blocks: [
         {
           type: 'text',
-          text: `La Ley 20.246 fijó el límite en ${PIROTECNIA_TOPE_ANTERIOR_DB} decibeles y lo bajó a los dos años. El día de la baja terminó también el plazo para vender o usar el stock viejo que superaba el tope nuevo.`,
+          text: `La Ley 20.246 fijó el límite en ${PIROTECNIA_TOPE_ANTERIOR_DB} decibeles y lo bajó a los dos años. Alcanza a quien importa, fabrica, vende o guarda; el artículo de la prohibición no menciona al que enciende un artefacto en su casa.`,
         },
         { type: 'text', text: 'Quedan afuera los fuegos esencialmente lumínicos para:' },
         {
@@ -104,7 +104,7 @@ export const pirotecniaGuide: Guide = {
         {
           type: 'note',
           tone: 'info',
-          title: 'Multas sin reglamentar',
+          title: 'De qué dependen las multas',
           text: 'Las multas dependen de una reglamentación que, según la prensa de diciembre de 2026, todavía no se dictó.',
         },
       ],

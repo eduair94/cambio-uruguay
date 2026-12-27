@@ -84,7 +84,7 @@ const rentalFilters = keys(
   'availability q department departamento neighborhood neighborhoods type types source bedrooms bedroomsExact bathrooms areaMin areaMax currency priceMin priceMax monthlyMax expensesMax multi pets parking furnished garantia guarantees comodidades amenities gc withExpenses dueno owner agency servicios sedes radio radioKm sort page perPage view'
 )
 const propertyFilters = keys(
-  'q department locality neighborhood zone type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity seller agency dueno owner photos recent sort page perPage view keys'
+  'q department locality neighborhood zone type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity seller agency dueno owner photos recent rent minYield rentDeal sort page perPage view keys'
 )
 const retailFilters = keys(
   'categoria variante condicion fuente vendedor marca precioMin precioMax q orden page'
@@ -136,6 +136,7 @@ const queryKeys: Record<string, Set<string>> = {
   '/residenciales-para-adultos-mayores-uruguay': careHomeFilters,
   '/alquileres-uruguay': rentalFilters,
   '/venta-viviendas-uruguay': propertyFilters,
+  '/oportunidades-compra-para-alquilar-uruguay': propertyFilters,
   '/terrenos-en-venta-uruguay': landFilters,
   '/oportunidades-terrenos-uruguay': landFilters,
   '/oportunidades-inmobiliarias-uruguay': keys(

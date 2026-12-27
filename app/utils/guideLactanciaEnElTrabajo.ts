@@ -48,11 +48,11 @@ export const lactanciaEnElTrabajoGuide: Guide = {
     },
     {
       heading: 'Cuándo empiezan y hasta cuándo duran',
-      body: 'Empiezan cuando terminás la licencia maternal, o el medio horario de cuidados si lo usaste. Ninguna norma fija una edad límite: el decreto dice que la duración la fija tu médico.',
+      body: `Las pausas corren cuando terminás la licencia maternal, o el medio horario de cuidados si lo usaste. Ninguna norma fija una edad límite para las pausas: el decreto dice que la duración la fija tu médico, y el MTSS las reconoce hasta los ${PAUSAS_HASTA_ANIOS_MTSS} años del niño.`,
       blocks: [
         {
           type: 'text',
-          text: `El MTSS reconoce las pausas hasta los ${PAUSAS_HASTA_ANIOS_MTSS} años del niño, siguiendo el criterio de la Organización Mundial de la Salud.`,
+          text: 'Con esa edad, el MTSS sigue el criterio de la Organización Mundial de la Salud.',
         },
         {
           type: 'table',
@@ -61,15 +61,14 @@ export const lactanciaEnElTrabajoGuide: Guide = {
           rows: [
             [
               'Quién paga',
-              `El BPS: ${MEDIO_HORARIO_PORCENTAJE} % del jornal de tu subsidio`,
+              `El BPS: ${MEDIO_HORARIO_PORCENTAJE} % del jornal de tu subsidio, con un tope de ${MEDIO_HORARIO_HORAS_MAX} horas de trabajo por día`,
               'La empresa',
             ],
             [
               'Hasta cuándo',
               `${MEDIO_HORARIO_HASTA_MESES} meses del bebé`,
-              'Lo que fije tu médico',
+              `Lo que fije tu médico; el MTSS las reconoce hasta los ${PAUSAS_HASTA_ANIOS_MTSS} años`,
             ],
-            ['Tope de trabajo', `${MEDIO_HORARIO_HORAS_MAX} horas por día`, 'No aplica'],
           ],
         },
       ],
@@ -86,9 +85,12 @@ export const lactanciaEnElTrabajoGuide: Guide = {
     },
     {
       heading: `La sala de lactancia: desde ${SALA_DESDE_MUJERES} mujeres o ${SALA_DESDE_EMPLEADOS} empleados`,
-      body: `Es obligatoria en todo edificio o local, público o privado, donde trabajen o estudien ${SALA_DESDE_MUJERES} mujeres o más, o trabajen ${SALA_DESDE_EMPLEADOS} empleados o más. Lo dice la Ley 19.530 de 2017.`,
+      body: `Es obligatoria en todo edificio o local, público o privado, donde trabajen o estudien ${SALA_DESDE_MUJERES} mujeres o más, o trabajen ${SALA_DESDE_EMPLEADOS} empleados o más. Con menos, si hay al menos una mujer en lactancia, la empresa igual tiene que darle un espacio.`,
       blocks: [
-        { type: 'text', text: 'El Decreto 234/018 dice cómo tiene que ser la sala:' },
+        {
+          type: 'text',
+          text: 'La obligación es de la Ley 19.530 de 2017. El Decreto 234/018 dice cómo tiene que ser la sala:',
+        },
         {
           type: 'list',
           items: [
@@ -103,7 +105,7 @@ export const lactanciaEnElTrabajoGuide: Guide = {
           type: 'list',
           items: [
             '**Edificio compartido:** si hay varias empresas y ninguna llega sola al número, tienen que tener una sala común.',
-            '**Local más chico:** si no llega a esos números pero hay al menos una mujer en lactancia, la empresa igual tiene que darle un espacio para amamantar, extraerse y conservar la leche.',
+            '**Local que no llega al número:** el espacio tiene que ser para amamantar, extraerse y conservar la leche.',
           ],
         },
       ],
