@@ -100,7 +100,9 @@ describe('/mejores-autos-para-revender-uruguay', () => {
     })
 
     it('sin la velocidad medida no inventan cuáles se venden rápido', () => {
-      expect(resalePicks({ models: data.models.map(row => ({ ...row, early: null })) }, 'fast', 0)).toEqual([])
+      expect(
+        resalePicks({ models: data.models.map(row => ({ ...row, early: null })) }, 'fast', 0)
+      ).toEqual([])
     })
 
     it('marcan lo que el modelo suma a lo elegido', () => {

@@ -54,7 +54,9 @@ describe('el catálogo que se publica', () => {
 
   it('las imágenes de las tarjetas existen', () => {
     const images = JSON.stringify(compiledCatalog).matchAll(/"image":"(\/img\/[^"]+)"/g)
-    expect([...images].map(([, src]) => src!).filter(src => !existsSync(join(APP, 'public', src)))).toEqual([])
+    expect(
+      [...images].map(([, src]) => src!).filter(src => !existsSync(join(APP, 'public', src)))
+    ).toEqual([])
   })
 
   // The icon font is cut at build time to the icons the source names: one that only a text
