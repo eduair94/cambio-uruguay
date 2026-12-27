@@ -334,7 +334,6 @@
     "tarjetas-de-credito-uruguay/[programa].vue",
     "tarjetas-de-credito-uruguay/index.vue",
     "tarjetas-de-debito-uruguay/[tarjeta].vue",
-    "tarjetas-de-debito-uruguay/index.vue",
     "tarjetas-de-socio-uruguay.vue",
     "tarjetas-sin-recibo-de-sueldo-uruguay.vue",
     "teletrabajo-uruguay.vue",
@@ -399,8 +398,7 @@
     "preguntas-frecuentes-aduana-uruguay.vue",
     "primer-alquiler-uruguay.vue",
     "recibir-regalos-del-exterior-uruguay.vue",
-    "sala-vip-aeropuerto-uruguay.vue",
-    "tarjetas-de-debito-uruguay/index.vue"
+    "sala-vip-aeropuerto-uruguay.vue"
   ],
   "note": ["cuando-me-puedo-jubilar-uruguay.vue"]
 }

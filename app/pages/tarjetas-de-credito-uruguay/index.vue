@@ -309,7 +309,7 @@
     />
 
     <!-- The other half of the saving: knowing where today's discount is -->
-    <DiscountFinders context="credito" />
+    <DiscountFinders />
 
     <!-- What Reddit says about these issuers -->
     <RedditSentimentSection :ids="PROGRAM_REDDIT_IDS" class="mt-8">

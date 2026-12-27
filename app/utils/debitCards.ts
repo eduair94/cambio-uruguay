@@ -1,10 +1,10 @@
 // app/utils/debitCards.ts
-// Data + helpers for /tarjetas-de-debito-uruguay — the ranking + cost calculator
-// for using Uruguayan DEBIT / PREPAID / fintech cards to pay INTERNATIONAL and
+// Data + helpers for the ranking /tarjetas-de-debito-uruguay and for the costs and calculator of
+// /comprar-en-dolares-con-tarjeta-uruguay: using Uruguayan DEBIT / PREPAID / fintech cards to pay INTERNATIONAL and
 // in-game purchases in US dollars (Steam, PlayStation, Google Play, Xbox…).
 //
 // It answers the recurring question: "pagué un ítem de USD 49,99 y me descontaron
-// $2.168 — ¿por qué?" The page shows the two costs that stack on every such
+// $2.168 — ¿por qué?" The second page shows the two costs that stack on every such
 // purchase:
 //   (a) the issuer's international-purchase COMMISSION (% + a fixed USD fee + IVA
 //       on that commission), and
@@ -22,6 +22,7 @@
 // and say so in feeNote. Informational, not financial advice.
 
 import { incidentCap, scoreWithIncident, sinkIncidents, withIncident } from './issuerIncidents'
+import { issuerReputation, reputationScore } from './issuerReputation'
 
 /** Date (YYYY-MM-DD) the fees below were last verified against sources. */
 export const DEBIT_CARDS_LAST_REVIEWED = '2026-08-17'
@@ -48,9 +49,13 @@ export type DimId =
   | 'spreadCambio'
   | 'saldoUSD'
   | 'rendimientoSaldo'
+  | 'reputacion'
   | 'costo'
   | 'aceptacion'
   | 'recarga'
+
+/** What a card is scored on by hand; `reputacion` is computed from people's opinions. */
+type EditorialDimId = Exclude<DimId, 'reputacion'>
 
 /**
  * Transparent, weighted rubric for the "pagar en dólares / comprar ítems de
@@ -64,6 +69,10 @@ export type DimId =
  * deliberately modest weight: the yield is in PESOS and does nothing to lower
  * the cost of a purchase in dollars, which is what this page ranks. It breaks
  * ties between otherwise similar cards instead of driving the ranking.
+ *
+ * `reputacion` joined on 2026-12-27: a ranking of costs alone kept a wallet whose app had been down
+ * for a week in the middle of the table. Nobody scores it by hand: `utils/issuerReputation.ts` turns
+ * what people say on Reddit and in the app stores into 0–100, and a daily task refreshes it.
  */
 export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
   {
@@ -71,7 +80,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Comisión en el exterior',
     short: 'Comisión',
     icon: 'mdi-percent-outline',
-    weight: 26,
+    weight: 24,
     what: 'Cuánto cobra el emisor por una compra internacional (% sobre el monto + cargo fijo + IVA sobre la comisión). Menos es mejor.',
   },
   {
@@ -79,7 +88,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Spread de cambio',
     short: 'Spread',
     icon: 'mdi-swap-horizontal',
-    weight: 22,
+    weight: 20,
     what: 'El margen que se lleva el emisor al convertir tus pesos a dólares, sobre el tipo mayorista. Menos spread, mejor.',
   },
   {
@@ -87,7 +96,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Saldo en dólares',
     short: 'Saldo USD',
     icon: 'mdi-cash-multiple',
-    weight: 16,
+    weight: 14,
     what: '¿Podés tener o cargar saldo directamente en USD y así saltear la conversión pesos→dólar (y su spread)?',
   },
   {
@@ -95,15 +104,23 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Rendimiento del saldo',
     short: 'Rendimiento',
     icon: 'mdi-chart-line',
-    weight: 10,
+    weight: 9,
     what: '¿La plata quieta en la cuenta genera algo sin que hagas nada? Pesa poco a propósito: el rendimiento es en pesos y no abarata la compra en dólares.',
+  },
+  {
+    id: 'reputacion',
+    label: 'Reputación',
+    short: 'Reputación',
+    icon: 'mdi-account-voice',
+    weight: 12,
+    what: 'Qué dice la gente del emisor: las opiniones en Reddit y la nota de su app en Google Play y el App Store, mitad y mitad. Se calcula, no la ponemos nosotros.',
   },
   {
     id: 'costo',
     label: 'Costo de la tarjeta',
     short: 'Costo',
     icon: 'mdi-tag-outline',
-    weight: 10,
+    weight: 9,
     what: 'Emisión, mantenimiento y costos fijos frente al beneficio para comprar en dólares.',
   },
   {
@@ -111,7 +128,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Aceptación',
     short: 'Aceptación',
     icon: 'mdi-check-decagram-outline',
-    weight: 9,
+    weight: 7,
     what: 'Red (Visa/Mastercard) y que funcione de verdad en tiendas de juegos internacionales (Steam, PSN, Google Play), con 3-D Secure.',
   },
   {
@@ -119,7 +136,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Recarga',
     short: 'Recarga',
     icon: 'mdi-plus-circle-outline',
-    weight: 7,
+    weight: 5,
     what: 'Qué tan fácil y barato es cargar fondos (transferencia, red de cobranzas, débito automático).',
   },
 ])
@@ -178,6 +195,11 @@ export interface DebitCard {
   fxSpreadNote: string
   /** Human-readable one-line cost structure for an international USD purchase. */
   feeNote: string
+  /**
+   * This issuer's margin over the reference dollar when it converts from pesos, in %, from its own
+   * tariff or from the press. Absent when nobody publishes it: see {@link ASSUMED_SPREAD_PCT}.
+   */
+  spreadPct?: number
   /** true when any figure above is an estimate/secondary, not an official published number. */
   estimate: boolean
   /** 0–100 per rubric dimension. */
@@ -191,6 +213,9 @@ export interface DebitCard {
   verified: boolean
   sources: readonly SourceLink[]
 }
+
+/** A card as researched: everything but the reputation, which is computed. */
+type EditorialCard = Omit<DebitCard, 'scores'> & { scores: Record<EditorialDimId, number> }
 
 export const KIND_LABELS: Readonly<Record<CardKind, string>> = Object.freeze({
   banco: 'Débito bancario',
@@ -229,7 +254,7 @@ export const NETWORK_LABELS: Readonly<Record<CardNetwork, string>> = Object.free
 //     reason it ranks badly here — is unchanged.
 //   - No bank, OCA Blue or MiDinero pays anything on an idle balance.
 // ─────────────────────────────────────────────────────────────────────────────
-export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
+const EDITORIAL_CARDS: readonly EditorialCard[] = [
   {
     id: 'prex',
     name: 'Prex',
@@ -390,6 +415,8 @@ export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
       'Con débito asociado a cuenta en pesos, Visa convierte al tipo mayorista de Visa Internacional e Itaú suma ~3% sobre ese tipo. Con débito sobre cuenta en dólares y compra en USD, no hay conversión ni ese 3%.',
     feeNote:
       'Débito sin recargo por compra en el exterior (0%). El costo aparece solo si pagás desde pesos: ~3% de markup sobre el tipo de Visa. La tarjeta de crédito Itaú sí cobra 3% + IVA.',
+    // Its own tariff: 3 % over Visa's rate.
+    spreadPct: 3,
     estimate: false,
     scores: {
       comisionExterior: 100,
@@ -774,6 +801,8 @@ export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
       'Cuenta y tarjeta solo en pesos: NO podés tener saldo en dólares, así que toda compra en USD se convierte. La referencia en los T&C es el dólar vendedor BROU; la prensa estima que el tipo efectivo queda ~4% por encima del oficial.',
     feeNote:
       'Sin comisión del emisor (0%) ni cargo fijo por compra internacional; la prepaga Mastercard internacional (física y virtual) no cobra emisión, mantenimiento ni recargo por compra en el exterior, y el retiro en cajeros Banred es sin comisión. El costo real está escondido en el spread del "dólar tarjeta" (~4% estimado sobre el oficial).',
+    // Press estimate of its «dólar tarjeta» over the official rate; see fxSpreadNote.
+    spreadPct: 4,
     estimate: true,
     scores: {
       comisionExterior: 100,
@@ -829,7 +858,15 @@ export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
       },
     ],
   },
-])
+]
+
+/** The published catalogue: what the site researched plus what people say of each issuer. */
+export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze(
+  EDITORIAL_CARDS.map(card => ({
+    ...card,
+    scores: { ...card.scores, reputacion: reputationScore(issuerReputation(card.id)) },
+  }))
+)
 
 export const DEBIT_SOURCES: readonly SourceLink[] = Object.freeze([
   {
@@ -875,6 +912,22 @@ export const DEBIT_REDDIT_ENTITY: Readonly<Record<string, string>> = Object.free
   'mercado-pago': 'mercadopago',
 })
 
+/**
+ * The issuer's app in the store snapshot (`utils/usefulAppsCatalog.ts`): its icon and its rating.
+ * Mercado Pago's rating on Google Play is the one of the app in every country.
+ */
+export const DEBIT_STORE_APP: Readonly<Record<string, string>> = Object.freeze({
+  prex: 'prex',
+  'oca-blue': 'oca',
+  'itau-debito': 'itau',
+  'bbva-debito': 'bbva',
+  midinero: 'midinero',
+  'brou-debito': 'ebrou',
+  'scotiabank-debito': 'scotiabank',
+  'santander-debito': 'santander',
+  'mercado-pago': 'mercado-pago',
+})
+
 /** The distinct Reddit entities behind the debit/prepaid cards we rank. */
 export const DEBIT_REDDIT_IDS: readonly string[] = Object.freeze([
   ...new Set(Object.values(DEBIT_REDDIT_ENTITY)),
@@ -886,10 +939,12 @@ export const DEBIT_REDDIT_IDS: readonly string[] = Object.freeze([
 
 const WEIGHT_SUM = DEBIT_RUBRIC.reduce((s, d) => s + d.weight, 0)
 
+const weightedScore = (scores: Record<DimId, number>): number =>
+  DEBIT_RUBRIC.reduce((s, d) => s + (scores[d.id] ?? 0) * d.weight, 0) / WEIGHT_SUM
+
 /** Weighted 0–100 overall score computed from a card's per-dimension scores. */
 export function computeOverall(scores: Record<DimId, number>): number {
-  const total = DEBIT_RUBRIC.reduce((s, d) => s + (scores[d.id] ?? 0) * d.weight, 0)
-  return Math.round(total / WEIGHT_SUM)
+  return Math.round(weightedScore(scores))
 }
 
 export interface RankedCard extends DebitCard {
@@ -915,13 +970,31 @@ export function rankedCards(cards: readonly DebitCard[] = DEBIT_CARDS): RankedCa
       const rubricScore = computeOverall(c.scores)
       return { ...withIncident(c), rubricScore, overall: scoreWithIncident(c.id, rubricScore, cap) }
     })
-    .sort((a, b) => b.overall - a.overall || a.name.localeCompare(b.name))
+    // Two cards that round to the same score keep the order of the decimals nobody sees.
+    .sort(
+      (a, b) =>
+        b.overall - a.overall ||
+        weightedScore(b.scores) - weightedScore(a.scores) ||
+        a.name.localeCompare(b.name)
+    )
   return sinkIncidents(scored, c => c.id).map((c, i) => ({ ...c, rank: i + 1 }))
 }
 
-/** Medal for the top three, else null. */
-export function medalFor(rank: number): string | null {
-  return rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null
+/** What a purchase abroad costs on top of its price, in dollars. */
+export interface Overcost {
+  usd: number
+  /** Part of it is an estimate (a conversion the issuer does not publish). */
+  approximate: boolean
+}
+
+/**
+ * What a card adds to a purchase of `purchaseUsd`, paid the cheapest way that card allows: from a USD
+ * balance when it can hold one (commission + IVA), or converting from pesos when it cannot, which adds
+ * the spread. Without that second part a card with «0 % commission» and no dollars read as free.
+ */
+export function overcostOf(card: DebitCard, purchaseUsd: number): Overcost {
+  const spreadPct = card.fundeaEnUsd ? 0 : spreadPctOf(card)
+  return { usd: purchaseExtra(card, purchaseUsd, spreadPct).extraUsd, approximate: spreadPct > 0 }
 }
 
 export function getDebitCard(id: string): DebitCard | undefined {
@@ -999,6 +1072,50 @@ export function estimateIntlCost(input: IntlCostInput): IntlCostResult {
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100
+}
+
+/**
+ * How far over the reference dollar an issuer sells when it converts from pesos, in %, for the ones
+ * that do not publish it. The Prex purchase of {@link PREX_CASE} was converted at this margin.
+ */
+export const ASSUMED_SPREAD_PCT = 2.7
+
+/** The conversion margin of a card: its own when it is known, the assumed one otherwise. */
+export const spreadPctOf = (card: DebitCard): number => card.spreadPct ?? ASSUMED_SPREAD_PCT
+
+export interface PurchaseExtra {
+  commissionUsd: number
+  ivaUsd: number
+  /** What the conversion from pesos adds; 0 when it is paid from a balance in dollars. */
+  spreadUsd: number
+  extraUsd: number
+  /** `extraUsd` over the price, in %. */
+  extraPct: number
+}
+
+/**
+ * Everything a purchase abroad costs over its price, piece by piece and in dollars: the commission,
+ * its IVA and, paying from pesos, the margin of the exchange (which also applies to the commission).
+ */
+export function purchaseExtra(
+  card: DebitCard,
+  purchaseUsd: number,
+  /**
+   * Margin over the reference dollar, in %. 0 = paid from a balance in dollars; below 0 when the rate
+   * was better than the reference.
+   */
+  spreadPct: number
+): PurchaseExtra {
+  const cost = estimateIntlCost({ purchaseUsd, card, fxVenta: 1 })
+  const spreadUsd = round2((cost.subtotalUsd * spreadPct) / 100)
+  const extraUsd = round2(cost.subtotalUsd - cost.purchaseUsd + spreadUsd)
+  return {
+    commissionUsd: cost.comisionUsd,
+    ivaUsd: cost.ivaUsd,
+    spreadUsd,
+    extraUsd,
+    extraPct: cost.purchaseUsd > 0 ? round2((extraUsd / cost.purchaseUsd) * 100) : 0,
+  }
 }
 
 /** The canonical worked example: the Prex USD 49,99 game-item case from the post. */

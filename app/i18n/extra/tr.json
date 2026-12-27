@@ -2073,7 +2073,8 @@
     "rateHistory": "Kredi faiz oranları geçmişi",
     "schoolBonus": "Okul yardımı",
     "professionalStamp": "Mesleki damga pulu: fiyat",
-    "carResale": "İkinci el değeri olan arabalar"
+    "carResale": "İkinci el değeri olan arabalar",
+    "usdPurchase": "Kartla dolar cinsinden ödeme yapma"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay site haritası",

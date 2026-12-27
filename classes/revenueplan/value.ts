@@ -770,6 +770,8 @@ export const CONTENIDO_PATHS = new Set([
   "/timbre-profesional-uruguay",
   // 2026-12-26: página nueva, clasificada en el mismo commit que la publica.
   "/mejores-autos-para-revender-uruguay",
+  // 2026-12-27: página nueva, clasificada en el mismo commit que la publica.
+  "/comprar-en-dolares-con-tarjeta-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

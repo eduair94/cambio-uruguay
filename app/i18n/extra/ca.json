@@ -2073,7 +2073,8 @@
     "rateHistory": "Historial de tipus d'interès dels préstecs",
     "schoolBonus": "Bonificació escolar",
     "professionalStamp": "Timbre professional: preu",
-    "carResale": "Cotxes que mantenen valor de revenda"
+    "carResale": "Cotxes que mantenen valor de revenda",
+    "usdPurchase": "Pagament en dòlars amb targeta"
   },
   "sitemapPage": {
     "h1": "Mapa del lloc de Cambio Uruguay",

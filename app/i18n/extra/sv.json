@@ -2073,7 +2073,8 @@
     "rateHistory": "Historik över låneräntor",
     "schoolBonus": "Skolbonus",
     "professionalStamp": "Stämpelmärke för yrkesintyg: pris",
-    "carResale": "Bilar som håller andrahandsvärde"
+    "carResale": "Bilar som håller andrahandsvärde",
+    "usdPurchase": "Betala i dollar med kort"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay webbplatskarta",

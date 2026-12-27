@@ -2073,7 +2073,8 @@
     "rateHistory": "Paskolų palūkanų istorija",
     "schoolBonus": "Mokyklos išmoka",
     "professionalStamp": "Profesinis žyminis ženklas: kaina",
-    "carResale": "Automobiliai, kurie išlaiko perpardavimo vertę"
+    "carResale": "Automobiliai, kurie išlaiko perpardavimo vertę",
+    "usdPurchase": "Mokėjimas doleriais kortele"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay svetainės schema",
