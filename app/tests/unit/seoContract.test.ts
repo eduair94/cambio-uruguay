@@ -232,6 +232,8 @@ const NOINDEXED = [
   'bicicletas-electricas-uruguay/comparar.vue',
   'bicicletas-electricas-uruguay/index.vue',
   'buscar.vue',
+  // Casas contenedor y contenedores: la URL limpia se indexa y cada combinación de filtros se sale.
+  'casas-contenedor-uruguay.vue',
   // El comparador de modelos se indexa en su URL; cada combinación de modelos se sale, como el asesor.
   'comparar-autos-usados-uruguay.vue',
   // Componentes de PC: la URL limpia se indexa; filtros y páginas, no.
@@ -240,6 +242,7 @@ const NOINDEXED = [
   'computadoras-usadas-uruguay/aviso/[slug].vue',
   // Panel privado de contactos comerciales (requireAdmin).
   'contactos-comerciales.vue',
+  'contenedores-uruguay.vue',
   // Cortadoras de césped y tractores: la URL limpia se indexa y cada combinación de filtros se
   // sale, como computadoras (4/12/2026).
   'cortadoras-de-cesped-uruguay/index.vue',

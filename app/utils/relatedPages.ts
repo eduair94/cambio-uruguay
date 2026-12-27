@@ -676,6 +676,20 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/limite-de-efectivo-uruguay',
     '/alquileres-uruguay',
   ],
+  // Quien compara casas contenedor va a pagar una obra por etapas a una empresa que no conoce, y
+  // después tiene que equiparla (26/12/2026).
+  '/casas-contenedor-uruguay': [
+    '/mejores-prestamos-uruguay',
+    '/estafas-uruguay',
+    '/equipar-casa-uruguay',
+    '/paneles-solares-uruguay',
+  ],
+  '/contenedores-uruguay': [
+    '/fletes-mudanzas-uruguay',
+    '/estafas-uruguay',
+    '/alquileres-uruguay',
+    '/facturar-en-monotributo-uruguay',
+  ],
   // Las viviendas en venta con un filtro puesto (docs/app/PAGINAS_DE_BUSQUEDA.md).
   '/casas-en-venta': SALE_SEARCH_RELATED,
   '/apartamentos-en-venta': SALE_SEARCH_RELATED,

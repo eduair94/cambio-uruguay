@@ -6117,6 +6117,27 @@
       "hypothesis": "Pagina nueva. Contesta con los avisos propios que modelos conservan mas el precio a tres anios y cuales ademas se van rapido, cuanto se pide por deportivos, descapotables y 4x4, y hasta cuanto pagar afuera un auto traido con el regimen de retornados. DataForSEO mide 140 busquedas por mes de autos deportivos uruguay y 10 de cada consulta de reventa o retorno: los resultados son directorios y foros, ninguno con el dato medido. Exito a 28 dias: indexada, con impresiones propias en reventa y retornados y en la cola de deportivos."
     },
     {
+      "id": "contenedores-directorios-nuevos",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/casas-contenedor-uruguay",
+        "/contenedores-uruguay"
+      ],
+      "queries": [
+        "casas contenedor",
+        "casas contenedor uruguay",
+        "casas contenedor precio",
+        "casa contenedor 1 dormitorio precio",
+        "casa contenedor 2 dormitorios precio",
+        "contenedores",
+        "contenedor 20 pies",
+        "contenedor 40 pies medidas",
+        "contenedores montevideo",
+        "alquiler de contenedores"
+      ],
+      "hypothesis": "DataForSEO (Uruguay, 26/12/2026) mide 3.600 busquedas por mes de casas contenedor, 720 con uruguay, unas 300 de precio, y 1.600 de contenedores con 600 de medidas de 20 y 40 pies; el sitio no tenia ninguna pagina que las conteste. Los resultados son empresas sueltas y portales de avisos: ninguno junta los avisos con las listas de precios de las empresas ni dice que permite cada intendencia. Exito a 28 dias: las dos paginas indexadas y con impresiones propias en casas contenedor precio, por dormitorios y en las medidas."
+    },
+    {
       "id": "guia-autos-que-no-pagan-patente",
       "shippedOn": "2026-12-26",
       "routes": ["/guias/autos-que-no-pagan-patente-uruguay"],

@@ -65,14 +65,14 @@ describe("markListingRowsUpdate", () => {
 describe("markListingRows", () => {
   it("marks every row of the id in the four directories that keep their rows", async () => {
     const modified = await markListingRows("123456", { state: "reserved", since: "2026-12-07T12:00:00.000Z" });
-    expect(LISTING_ROW_COLLECTIONS).toEqual(["equiparlistings", "movilidadlistings", "cortacespedlistings", "carpartlistings"]);
+    expect(LISTING_ROW_COLLECTIONS).toEqual(["equiparlistings", "movilidadlistings", "cortacespedlistings", "contenedorlistings", "carpartlistings"]);
     expect(calls.map(call => call.collection)).toEqual([...LISTING_ROW_COLLECTIONS]);
     for (const call of calls) {
       expect(call.method).toBe("updateMany");
       expect(call.args[0]).toEqual({ listingId: { $in: ["fb:123456", "fb-123456"] } });
       expect(call.args[1]).toEqual({ $set: { unavailable: { state: "reserved", since: "2026-12-07T12:00:00.000Z" } } });
     }
-    expect(modified).toBe(5);
+    expect(modified).toBe(6);
   });
 
   it("a failing collection fails the call, after trying the others", async () => {
