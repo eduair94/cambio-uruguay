@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { layoutSharePills, pillHeight } from '../../utils/shareCard'
+import { layoutSharePills } from '../../utils/shareCard'
 import { joinShareFilters, pageShareFilters } from '../../utils/shareFilters'
 
 const measure = (text: string, size: number) => text.length * size * 0.55
@@ -35,47 +35,69 @@ describe('the filters the page shows', () => {
 })
 
 describe('the filters on the card', () => {
-  const inside = ({ size, pills }: ReturnType<typeof layoutSharePills>, height: number) =>
+  type Layout = ReturnType<typeof layoutSharePills>
+  const texts = ({ pills }: Layout) => pills.map(pill => pill.lines.join(' '))
+  const inside = ({ pills }: Layout, height: number) =>
     pills.every(
-      pill => pill.x >= 0 && pill.x + pill.width <= 1088 && pill.y + pillHeight(size) <= height
+      pill => pill.x >= 0 && pill.x + pill.width <= 1088 && pill.y + pill.height <= height
+    )
+  const apart = ({ pills }: Layout) =>
+    pills.every((a, index) =>
+      pills
+        .slice(index + 1)
+        .every(
+          b =>
+            a.x + a.width <= b.x ||
+            b.x + b.width <= a.x ||
+            a.y + a.height <= b.y ||
+            b.y + b.height <= a.y
+        )
     )
 
   it('draws all of them, in the biggest letter that fits', () => {
     const few = layoutSharePills(SUV, measure, 1088, 226)
-    expect(few.pills.map(pill => pill.text)).toEqual(SUV)
+    expect(texts(few)).toEqual(SUV)
     expect(few.size).toBe(40)
-    expect(inside(few, 226)).toBe(true)
+    expect(inside(few, 226) && apart(few)).toBe(true)
 
     const many = Array.from({ length: 14 }, (_, index) => `Filtro número ${index}`)
     const full = layoutSharePills(many, measure, 1088, 226)
-    expect(full.pills.map(pill => pill.text)).toEqual(many)
+    expect(texts(full)).toEqual(many)
     expect(full.size).toBeLessThan(40)
-    expect(inside(full, 226)).toBe(true)
+    expect(inside(full, 226) && apart(full)).toBe(true)
+  })
+
+  // Split into one pill per name, «Sin Pocitos, Cordón» read as if Cordón had been chosen.
+  it('keeps a long list in one pill, with its «Sin», and the filters after it', () => {
+    const barrios =
+      'Pocitos, Cordón, Centro, Aguada, Malvín, Buceo, Unión, La Blanqueada, Parque Rodó, Palermo, Barrio Sur, Punta Carretas, Tres Cruces, Carrasco, Prado, Goes, Reducto, Brazo Oriental, Sayago, Colón'
+    for (const list of [barrios, `Sin ${barrios}`]) {
+      const labels = ['Montevideo', list, 'Apartamento', '2+ dormitorios', 'Hasta $ 35.000']
+      const layout = layoutSharePills(labels, measure, 1088, 226)
+      expect(texts(layout)).toEqual(labels)
+      expect(inside(layout, 226) && apart(layout)).toBe(true)
+    }
+  })
+
+  it('cuts the endless list before dropping another filter', () => {
+    const list = Array.from({ length: 60 }, (_, index) => `Villa Española ${index}`).join(', ')
+    const layout = layoutSharePills(['Montevideo', list, 'Apartamento'], measure, 1088, 226)
+    const shown = texts(layout)
+    expect([shown[0], shown[2]]).toEqual(['Montevideo', 'Apartamento'])
+    expect(shown[1]).toMatch(/^Villa Española 0, .*…$/)
+    expect(inside(layout, 226) && apart(layout)).toBe(true)
   })
 
   it('counts what is left when not even the smallest letter fits', () => {
     const labels = Array.from({ length: 60 }, (_, index) => `Filtro número ${index}`)
-    const { pills, size } = layoutSharePills(labels, measure, 1088, 226)
-    expect(pills.at(-1)!.text).toBe(`+${60 - (pills.length - 1)}`)
-    expect(inside({ size, pills }, 226)).toBe(true)
-  })
-
-  it('keeps a long list whole, one pill per name', () => {
-    const barrios = Array.from({ length: 12 }, (_, index) => `Villa Española ${index}`)
-    const { pills } = layoutSharePills(['Montevideo', barrios.join(', ')], measure, 1088, 226)
-    expect(pills.map(pill => pill.text)).toEqual(['Montevideo', ...barrios])
-  })
-
-  it('prefers a smaller letter to cutting a filter', () => {
-    const long = 'Sin reportes de dos o más usuarios en los últimos treinta días'
-    const { pills, size } = layoutSharePills([long], measure, 1088, 226)
-    expect(pills[0]!.text).toBe(long)
-    expect(size).toBeLessThan(40)
+    const layout = layoutSharePills(labels, measure, 1088, 226)
+    expect(texts(layout).at(-1)).toBe(`+${60 - (layout.pills.length - 1)}`)
+    expect(inside(layout, 226)).toBe(true)
   })
 
   it('cuts one endless filter to the card', () => {
-    const { pills } = layoutSharePills(['x'.repeat(400)], measure, 1088, 226)
-    expect(pills[0]!.text).toMatch(/…$/)
-    expect(pills[0]!.width).toBeLessThanOrEqual(1088)
+    const layout = layoutSharePills(['x'.repeat(4000)], measure, 1088, 226)
+    expect(texts(layout)[0]).toMatch(/…$/)
+    expect(inside(layout, 226)).toBe(true)
   })
 })
