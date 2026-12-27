@@ -433,8 +433,8 @@ export function motoNormalizeQuery(raw: Record<string, unknown>): MotoQuery {
     cilindrada: MOTO_DISPLACEMENT_BUCKETS.some(bucket => bucket.id === cilindrada)
       ? cilindrada
       : '',
-    tipo: tipo in MOTO_TYPE_LABEL ? tipo : '',
-    combustible: combustible in MOTO_FUEL_LABEL ? combustible : '',
+    tipo: Object.hasOwn(MOTO_TYPE_LABEL, tipo) ? tipo : '',
+    combustible: Object.hasOwn(MOTO_FUEL_LABEL, combustible) ? combustible : '',
     departamento: motoStr(raw.departamento),
     vendedor: vendedor === 'dealer' || vendedor === 'private' ? vendedor : '',
     precioMaxUsd,
@@ -450,7 +450,7 @@ export function motoNormalizeQuery(raw: Record<string, unknown>): MotoQuery {
     bajo: motoFlag(raw.bajo),
     sinRiesgo: motoFlag(raw.sinRiesgo),
     unicoDueno: motoFlag(raw.unicoDueno),
-    fuente: motoStr(raw.fuente) in MOTO_SOURCE_LABEL ? motoStr(raw.fuente) : '',
+    fuente: Object.hasOwn(MOTO_SOURCE_LABEL, motoStr(raw.fuente)) ? motoStr(raw.fuente) : '',
     sort: MOTO_SORTS.includes(sortRaw) ? sortRaw : 'recent',
     page: directoryPage(raw.page),
   }

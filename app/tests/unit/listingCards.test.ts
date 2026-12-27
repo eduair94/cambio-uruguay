@@ -45,7 +45,7 @@ describe('listing-cards.css', () => {
     root.walkRules(rule => {
       for (const selector of rule.selectors)
         if (
-          !/^(?:\.closed-page (?=\.cu-listing-grid))?(?:\.cu-listing-grid(?:--[a-z]+)?|(?:\.cu-listing-grid )?\.cu-listing-card(?:--[a-z]+|__[a-z]+(?:--[a-z]+)?)?(?: a)?(?::hover|:has\(\.cu-listing-card__nophoto\))?)$/.test(
+          !/^(?:\.closed-page (?=\.cu-listing-grid))?(?:\.cu-listing-grid(?:--[a-z]+)?|(?:\.cu-listing-grid )?\.cu-listing-card(?:--[a-z]+|__[a-z]+(?:--[a-z]+)?)?(?: a| > \.v-btn)?(?::hover|:only-child|(?::not\(:last-child\))?::after|:has\(\.cu-listing-card__nophoto\))?)$/.test(
             selector
           )
         )
@@ -63,6 +63,12 @@ describe('listing-cards.css', () => {
     ) as postcss.Rule
     expect(photo.selector).toBe('.cu-listing-grid .cu-listing-card__photo')
     expect(photo.toString()).toContain('aspect-ratio: 4 / 3')
+    // The box is what separates one advert from the next (owner, 2026-12-27): between 22/12 and that
+    // day the phone had none, and its text floated between two photos.
+    const card = phone.nodes!.find(
+      node => node.type === 'rule' && node.selector === '.cu-listing-grid .cu-listing-card'
+    ) as postcss.Rule
+    expect(card.toString()).not.toMatch(/border(?:-width)?:\s*0|border:\s*none|background|overflow/)
 
     // The lists that scroll through a directory (they carry the feed) all sit on the one grid.
     const { glob } = await import('glob')
@@ -81,6 +87,23 @@ describe('listing-cards.css', () => {
       file => !/ref="resultsList"\s+class="[^"]*\bcu-listing-grid\b/.test(read(file))
     )
     expect(offGrid).toEqual([])
+  })
+
+  it('groups short facts, and the place with its button, only on a phone', () => {
+    const wrappers = root.nodes.find(
+      node => node.type === 'rule' && node.selector.includes('__specs')
+    ) as postcss.Rule
+    // On a row or a desktop card the wrappers draw nothing: their children flow as before.
+    expect(wrappers.selectors).toEqual([
+      '.cu-listing-card__specs',
+      '.cu-listing-card__foot',
+      '.cu-listing-card__where',
+    ])
+    expect(wrappers.toString()).toContain('display: contents')
+    for (const card of CARDS.filter(file => !file.includes('MovilidadOfferCard')))
+      expect(read(card), card).toMatch(
+        /class="cu-listing-card__foot">\s*<div class="cu-listing-card__where">/
+      )
   })
 
   it('loads after the primitives', () => {

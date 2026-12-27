@@ -76,18 +76,25 @@ const privateRoutes = [
   ...EXCLUDED_ROUTES.filter(route => !SHAREABLE_EXCLUDED.has(route)),
   '/mi-lista',
 ]
-const keys = (value: string) => new Set(value.split(' '))
+const keys = (value: string) => new Set(value.trim().split(/\s+/))
+// A filter missing here is dropped from the short link without a word: whoever opens it sees another
+// search. Until 2026-12-27 that happened to cars' size, sale speed, parts, owners' score and costs, and to
+// ten of the rentals'. tests/unit/shareFilterLabels.test.ts compares these lists with each directory's own.
 const carFilters = keys(
-  'estado q brand model yearMin yearMax kmMax l100Max priceMin priceMax fuel transmission body doors color department seller source priceDrop opportunity noRisk dealerBelow sinceDays sort page tier category measured'
+  'estado q brand model yearMin yearMax kmMax l100Max priceMin priceMax fuel transmission body size sale rep repcosto puntaje doors color department seller source priceDrop opportunity noRisk dealerBelow sinceDays costKm cover costMax patenteMax sort page tier category measured'
 )
 const rentalFilters = keys(
-  'availability q department departamento neighborhood neighborhoods type types source bedrooms bedroomsExact bathrooms areaMin areaMax currency priceMin priceMax monthlyMax expensesMax multi pets parking furnished garantia guarantees comodidades amenities gc withExpenses dueno owner agency servicios sedes radio radioKm sort page perPage view'
+  `availability q department departamento neighborhood neighborhoods type types sinBarrios sinTipos
+  sinPortales sinPalabras residencias dias bajo plazo sinMuebles sinNoche source bedrooms bedroomsExact
+  bathrooms areaMin areaMax currency priceMin priceMax monthlyMax expensesMax multi pets parking
+  furnished garantia guarantees comodidades amenities gc withExpenses dueno owner agency servicios sedes
+  radio radioKm sort page perPage view`
 )
 const propertyFilters = keys(
   'q department locality neighborhood zone type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity seller agency dueno owner photos recent rent minYield rentDeal sort page perPage view keys'
 )
 const retailFilters = keys(
-  'categoria variante condicion fuente vendedor marca precioMin precioMax q orden page'
+  'categoria variante condicion fuente vendedor marca precioMin precioMax precio q orden page capacidad carga pulgadas resolucion tipo rasgos autonomia velocidad potencia potenciaMin peso rueda rodado ficha'
 )
 // La marca va en la ruta (carPartsLocation), así que no es una clave de la query.
 const partsFilters = keys(
@@ -115,7 +122,7 @@ const queryKeys: Record<string, Set<string>> = {
   ),
   '/motos-usadas-uruguay/comparar': keys('motos'),
   '/computadoras-usadas-uruguay': keys(
-    'q tipo marca familia procesador placa grupo gpu dedicada ramMin ssd precioMinUsd precioMaxUsd departamento fuente sinFallas debajo dias marcaEquipo linea cpuAnio ramTipo discoMin pantalla vramMin estado vendedor conDatos monitor oportunidad evidencia orden pagina'
+    'q tipo marca familia procesador placa grupo gpu dedicada ramMin ssd precioMinUsd precioMaxUsd departamento fuente sinFallas debajo dias marcaEquipo linea cpuAnio ramTipo discoMin pantalla vramMin estado vendedor conDatos monitor oportunidad evidencia servidor luzMax orden pagina'
   ),
   '/oportunidades-computadoras-usadas-uruguay': keys(
     'tipo evidencia marcaEquipo precioMaxUsd fuente orden pagina'
@@ -167,6 +174,8 @@ const queryKeys: Record<string, Set<string>> = {
   '/herramientas/calculadora-impuestos-importacion': keys('tipo'),
   '/celulares-uruguay': keys('marca precioMax'),
   '/sillas-escritorio-uruguay/precios': keys('q marca categoria condicion precioMax rating orden'),
+  '/apps-hechas-en-uruguay': keys('q tema plataforma precio orden pagina'),
+  '/juegos-hechos-en-uruguay': keys('q tema plataforma precio estado orden pagina'),
   '/apps-utiles-uruguay': keys('categoria tipo plataforma depto orden q'),
   '/precios-de-supermercado-uruguay': keys('q rubro orden dir muestra depto'),
   '/paneles-solares-uruguay': keys('q departamento para hace tipo precios financiacion orden'),

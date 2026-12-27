@@ -233,7 +233,9 @@ test('en la tarjeta del teléfono nada se pisa ni se sale del recorte', async ({
   // una tarjeta de 552 px; la fila compacta de ese día (≤ 300) dejaba la foto en 100 px al lado de
   // siete renglones. Con la foto arriba la tarjeta no pasa de 520.
   const photo = (await card.locator('.property-card__photo').boundingBox())!
-  expect(photo.width).toBeGreaterThanOrEqual((await card.boundingBox())!.width - 1)
+  // De borde a borde de la caja (volvió el 27/12/2026): su ancho interior, sin el filete.
+  expect(photo.width).toBe(await card.evaluate(box => box.clientWidth))
+  expect(await card.evaluate(box => getComputedStyle(box).borderLeftWidth)).toBe('1px')
   expect((await card.boundingBox())!.height).toBeLessThanOrEqual(520)
   // Guardar va sobre la foto, arriba a la derecha (4/12/2026, «como Airbnb»): 44 × 44, adentro de
   // la foto, y tocarlo guarda sin abrir la ficha ni el visor.

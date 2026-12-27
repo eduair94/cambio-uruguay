@@ -2509,14 +2509,7 @@ watch(
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-@media (min-width: 360px) and (max-width: 959px) {
-  .rentals-grid {
-    /* Las tarjetas van sin caja (foto arriba): el aire entre avisos es lo que las separa. */
-    gap: 32px;
-  }
-}
-/* Abajo de 360 la tarjeta sigue siendo la fila compacta, con caja. */
-@media (max-width: 359px) {
+@media (max-width: 959px) {
   .rentals-grid {
     gap: 16px;
   }

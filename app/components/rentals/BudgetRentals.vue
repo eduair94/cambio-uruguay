@@ -107,7 +107,9 @@
           v-bind="field"
           @update:model-value="changeBand"
           ><template #selection
-            ><span>{{ compactBandLabel(query.band) }}</span></template
+            ><span :data-share-filter="shareBand">{{
+              compactBandLabel(query.band)
+            }}</span></template
           ></VSelect
         >
         <ShareButtons
@@ -116,7 +118,6 @@
           color="primary"
           variant="text"
           :text="t('title')"
-          :description="chips.map(chip => chip.label).join(' · ')"
         />
       </div>
       <DirectoryFilterChips
@@ -431,6 +432,12 @@ function compactBandLabel(id: RentalBudgetBand) {
     ? `${number(band.minExclusive)}–${number(band.maxInclusive)}`
     : t('under', { max: number(band.maxInclusive) })
 }
+/** The band as «Compartir» names it: with the common expenses, the same figures mean another thing. */
+const shareBand = computed(() =>
+  [bandLabel(query.value.band), query.value.basis === 'monthly' && t('monthly')]
+    .filter(Boolean)
+    .join(' · ')
+)
 const bandItems = computed(() =>
   RENTAL_BUDGET_BANDS.map(band => {
     const count = data.value?.bands.find(row => row.id === band.id)?.count

@@ -673,7 +673,7 @@ export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQu
     precioMinUsd,
     precioMaxUsd,
     departamento: multiFilterLike(raw.departamento, COMPUTER_BRAND_RE),
-    fuente: fuente in COMPUTER_SOURCE_LABEL ? fuente : '',
+    fuente: Object.keys(COMPUTER_SOURCE_LABEL).includes(fuente) ? fuente : '',
     sinFallas: computerFlag(raw.sinFallas),
     debajo: computerFlag(raw.debajo),
     dias: dias != null && (COMPUTER_SINCE_STEPS as readonly number[]).includes(dias) ? dias : null,
@@ -2411,13 +2411,15 @@ export function computerDealNormalizeQuery(raw: Record<string, unknown>): Comput
   const fuente = computerStr(raw.fuente) as ComputerDealQuery['fuente']
   return {
     tipo:
-      tipo === 'computadoras' || tipo === 'piezas' || tipo in COMPUTER_KIND_LABEL
+      tipo === 'computadoras' ||
+      tipo === 'piezas' ||
+      Object.keys(COMPUTER_KIND_LABEL).includes(tipo)
         ? (tipo as ComputerDealTipo)
         : '',
     evidencia: computerOneOf(raw.evidencia, Object.keys(COMPUTER_TIER_LABEL) as ComputerTier[]),
     marcaEquipo: COMPUTER_BRAND_RE.test(marcaEquipo) ? marcaEquipo : '',
     precioMaxUsd: computerAmount(raw.precioMaxUsd, 1, 100_000),
-    fuente: fuente in COMPUTER_SOURCE_LABEL ? fuente : '',
+    fuente: Object.keys(COMPUTER_SOURCE_LABEL).includes(fuente) ? fuente : '',
     orden: (COMPUTER_DEAL_SORTS as readonly string[]).includes(orden) ? orden : 'ahorro',
     pagina: directoryPage(raw.pagina),
   }

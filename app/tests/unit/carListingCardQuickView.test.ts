@@ -98,6 +98,15 @@ const quickLink = vue.defineComponent({
       ),
 })
 const stub = vue.defineComponent({ setup: () => () => vue.h('span') })
+/** Los datos cortos (components/directory/CardFacts.vue): cada uno en su elemento. */
+const cardFacts = vue.defineComponent({
+  props: { facts: { type: Array as vue.PropType<string[]>, required: true } },
+  setup: props => () =>
+    vue.h(
+      'ul',
+      props.facts.map(fact => vue.h('li', fact))
+    ),
+})
 
 // El id armado y no escrito: gitleaks lee un campo «key» con dígitos como una credencial.
 const LISTING = `ml-MLU${'1'.repeat(9)}`
@@ -141,6 +150,7 @@ function mountCard(quickView: boolean, car: PublicCarListing = CAR) {
   app.component('NuxtLink', nuxtLink)
   app.component('DirectoryCardPhoto', cardPhoto)
   app.component('DirectoryQuickLink', quickLink)
+  app.component('DirectoryCardFacts', cardFacts)
   app.component('VIcon', stub)
   app.component('CarsCompareLink', stub)
   app.component('CarsStars', stub)
@@ -166,6 +176,7 @@ async function renderDeal(slots: Record<string, () => vue.VNode>, row: boolean) 
   app.component('NuxtLink', nuxtLink)
   app.component('DirectoryCardPhoto', cardPhoto)
   app.component('DirectoryQuickLink', quickLink)
+  app.component('DirectoryCardFacts', cardFacts)
   for (const name of ['VIcon', 'CarsCompareLink', 'CarsStars']) app.component(name, stub)
   app.config.warnHandler = () => {}
   return renderToString(app)
@@ -227,6 +238,7 @@ async function render(car: PublicCarListing): Promise<string> {
   app.component('NuxtLink', nuxtLink)
   app.component('DirectoryCardPhoto', cardPhoto)
   app.component('DirectoryQuickLink', quickLink)
+  app.component('DirectoryCardFacts', cardFacts)
   for (const name of ['VIcon', 'CarsCompareLink', 'CarsStars']) app.component(name, stub)
   app.config.warnHandler = () => {}
   return renderToString(app)
