@@ -219,7 +219,7 @@
             <h2 id="considerar" class="cu-block-title mb-3">Cosas a considerar</h2>
             <ul class="consideration-list">
               <li v-for="(item, i) in category.considerations" :key="i" class="mb-2">
-                <BreakableText :text="glueAmounts(item)" />
+                <ProseText class="mb-0" :text="glueAmounts(item)" />
               </li>
             </ul>
           </section>

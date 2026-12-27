@@ -399,7 +399,7 @@
           <SurfaceCard>
             <h3 class="card-title">{{ c.question }}</h3>
             <p class="caso-short">{{ c.short }}</p>
-            <p v-for="(d, i) in c.detail" :key="i" class="caso-detail">{{ d }}</p>
+            <ProseText v-for="(d, i) in c.detail" :key="i" class="caso-detail" :text="d" />
 
             <div v-if="c.table" class="mt-4 mb-2">
               <VTable class="rate-table cu-mobile-cards">
@@ -975,11 +975,11 @@ useHead(() => ({
   margin-bottom: 16px;
 }
 .caso-detail {
-  margin-bottom: 12px;
+  margin-bottom: 0;
   opacity: 0.88;
 }
-.caso-detail:last-of-type {
-  margin-bottom: 0;
+.caso-detail + .caso-detail {
+  margin-top: 12px;
 }
 .caso-sources {
   font-size: 0.8rem;

@@ -162,7 +162,7 @@
             density="comfortable"
             class="mt-3"
           >
-            {{ n }}
+            <ProseText class="mb-0" :text="n" />
           </VAlert>
         </VCol>
       </VRow>

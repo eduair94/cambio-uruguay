@@ -627,19 +627,21 @@
 
         <!-- Razones legales, cada una con su norma. -->
         <ul v-if="r.reasons.length" class="reasons cu-list-reset">
-          <li v-for="(reason, i) in r.reasons" :key="i">
+          <li v-for="(reason, i) in r.reasons" :key="i" class="d-flex align-start ga-2">
             <VIcon
               size="14"
               :color="reason.status === 'excluido' ? 'error' : 'warning'"
-              class="mr-1"
+              class="mt-1"
             >
               {{ reason.status === 'excluido' ? 'mdi-close-circle' : 'mdi-alert-circle-outline' }}
             </VIcon>
-            <ProseText class="mb-0" :text="reason.text" />
-            <a :href="reason.url" target="_blank" rel="noopener noreferrer" class="norm-link ml-1">
-              {{ reason.norm }}
-              <VIcon size="12">mdi-open-in-new</VIcon>
-            </a>
+            <div>
+              <ProseText class="mb-0" :text="reason.text" />
+              <a :href="reason.url" target="_blank" rel="noopener noreferrer" class="norm-link">
+                {{ reason.norm }}
+                <VIcon size="12">mdi-open-in-new</VIcon>
+              </a>
+            </div>
           </li>
         </ul>
 

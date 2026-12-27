@@ -85,7 +85,12 @@
         icon="mdi-beach"
       >
         <div class="text-subtitle-2 font-weight-bold mb-1">{{ maldonado.title }}</div>
-        <p v-for="(p, i) in maldonado.paragraphs" :key="i" class="text-body-2 mb-1">{{ p }}</p>
+        <ProseText
+          v-for="(p, i) in maldonado.paragraphs"
+          :key="i"
+          class="text-body-2 mb-1"
+          :text="p"
+        />
         <a :href="maldonado.sourceUrl" target="_blank" rel="noopener nofollow" class="text-caption">
           Decreto-Ley 14.219, art. 28 (texto vigente en IMPO)
         </a>

@@ -159,9 +159,7 @@
               :disabled="cohort === 'spc'"
               label="Tengo hecha la opción del artículo 8"
             />
-            <p class="text-caption text-medium-emphasis mb-0 mt-2">
-              {{ cohortDetail }}
-            </p>
+            <ProseText class="text-caption text-medium-emphasis mb-0 mt-2" :text="cohortDetail" />
           </VCard>
         </VCol>
 

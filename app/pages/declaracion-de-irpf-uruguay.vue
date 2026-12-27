@@ -88,13 +88,12 @@
           <div>
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">{{ IRPF_NO_INCOME.heading }}</h3>
             <p class="mt-0 mb-2 font-weight-medium">{{ IRPF_NO_INCOME.short }}</p>
-            <p
+            <ProseText
               v-for="(d, i) in IRPF_NO_INCOME.detail"
               :key="i"
               class="mt-0 mb-2 text-medium-emphasis"
-            >
-              {{ d }}
-            </p>
+              :text="d"
+            />
             <p class="text-caption text-medium-emphasis mt-0 mb-0">
               Leído el {{ noIncomeVerifiedAt }} en
               <template v-for="(s, i) in IRPF_NO_INCOME.sources" :key="s.url">

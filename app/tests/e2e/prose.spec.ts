@@ -36,17 +36,21 @@ test('no page prints the lines of a stored text raw', async ({ request }) => {
   const paths = [...staticPages(), ...CATEGORIES, '/glosario/ui', '/indicadores/unidad-indexada']
   expect(CATEGORIES.length).toBeGreaterThan(5)
   const raw: string[] = []
+  let read = 0
   const queue = [...paths]
   await Promise.all(
     Array.from({ length: 4 }, async () => {
       for (let path = queue.shift(); path; path = queue.shift()) {
         const response = await request.get(path, { timeout: 60_000 }).catch(() => null)
+        // A page that needs the database or a session may not answer in this build.
         if (!response?.ok()) continue
+        read++
         for (const line of rawLines(await response.text())) raw.push(`${path}: ${line}`)
       }
     })
   )
   expect(raw).toEqual([])
+  expect(read).toBeGreaterThan(paths.length * 0.9)
 })
 
 // What the reader sees, on request: `TABLE_AUDIT_SHOTS=1`.
