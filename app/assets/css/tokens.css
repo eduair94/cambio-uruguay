@@ -122,9 +122,13 @@
   --cu-info-ink: #00695c;
   --cu-success-ink: #1b5e20;
   --cu-error-ink: #a8320c;
+  /* The logo is one mint picture made for navy: 1.6:1 on white. Same hue, dark enough to read
+     (about #1c7055, 6:1). Every <img> of the logo takes it (tests/unit/logoTheme.test.ts). */
+  --cu-logo-filter: brightness(0.45) saturate(3);
 }
 
 .v-theme--dark {
+  --cu-logo-filter: none;
   --cu-ink-soft: rgba(255, 255, 255, 0.82);
   --cu-panel-fill: rgba(255, 255, 255, 0.03);
   --cu-panel-stroke: rgba(255, 255, 255, 0.08);
