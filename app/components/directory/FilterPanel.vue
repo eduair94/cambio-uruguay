@@ -115,11 +115,18 @@ const applyLabel = computed(() => {
 // Fondo y scroll son los de VDialog (velo y estrategia `block`); alquileres los cambia por un
 // motivo que es sólo suyo (ver su `scrollStrategy`).
 const { drawerProps } = useFilterDrawer(() => props.mobile && props.open)
+// Atrás cierra los filtros en el teléfono. El de Vuetify sólo ve navegaciones del router: a quien
+// llegó desde Google y los tenía abiertos, Atrás lo sacaba del sitio (27/12/2026).
+useOverlayHistory(() => Boolean(props.open), {
+  close: () => emit('update:open', false),
+  enabled: () => props.mobile,
+})
 const dialogProps = computed(() =>
   props.mobile
     ? {
         ...drawerProps.value,
         modelValue: props.open,
+        closeOnBack: false,
         class: [drawerProps.value.class, 'car-filters-drawer'],
         id: 'car-mobile-filters-dialog',
         'data-testid': 'car-mobile-filters-dialog',

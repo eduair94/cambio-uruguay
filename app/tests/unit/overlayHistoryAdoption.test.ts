@@ -36,6 +36,10 @@ const ADOPTION: readonly string[] = Object.freeze([
   'components/assistant/Chats.vue',
   // El índice de una ficha larga en el celular: Atrás cierra la lista, no la ficha.
   'components/listing/SectionNav.vue',
+  // Los filtros de los demás directorios (18 páginas), los de ventas y los de oportunidades.
+  'components/directory/FilterPanel.vue',
+  'components/property-sales/SearchFilters.vue',
+  'components/property-opportunities/Filters.vue',
 ])
 
 /** Lo usan sin ser un overlay de Vuetify: no hay `closeOnBack` que apagar. */

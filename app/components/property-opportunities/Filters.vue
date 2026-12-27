@@ -229,11 +229,18 @@ const advancedSummary = computed(() =>
 // Pantalla completa en el teléfono, cajón de fin de línea en la tablet: la forma, la transición y
 // el arreglo del teclado son los de todos los directorios (composables/useFilterDrawer.ts).
 const { drawerProps } = useFilterDrawer(() => props.mobile && props.open)
+// Atrás cierra los filtros en el teléfono. El de Vuetify sólo ve navegaciones del router: a quien
+// llegó desde Google y los tenía abiertos, Atrás lo sacaba del sitio (27/12/2026).
+useOverlayHistory(() => Boolean(props.open), {
+  close: () => emit('update:open', false),
+  enabled: () => props.mobile,
+})
 const dialogProps = computed(() =>
   props.mobile
     ? {
         ...drawerProps.value,
         modelValue: props.open,
+        closeOnBack: false,
         id: 'opportunity-filter-dialog',
         class: [drawerProps.value.class, 'opportunity-filter-drawer'],
         'aria-labelledby': 'opportunity-filters-title',
