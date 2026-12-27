@@ -268,14 +268,13 @@ async function main() {
 
     // 2. Crawl.
     const known = new Map(
-      (await pagesCol.find({}, { projection: { at: 1, wanted: 1 } }).toArray()).map(row => [
-        row._id,
-        row,
-      ])
+      (await pagesCol.find({}, { projection: { at: 1, wanted: 1, failedAt: 1 } }).toArray()).map(
+        row => [row._id, row]
+      )
     )
     const stale = Date.now() - RECRAWL_DAYS * 86_400_000
     // A page reserved by the change log cannot be announced until its window closes, so the
-    // pages that can go out now come first (266 reserved routes on the first production run).
+    // new pages that can go out now come first (266 reserved routes on the first production run).
     const reserved = path => (isEmbargoed(path, routes) ? 1 : 0)
     const candidates = crawlOrder(await sitemapPaths(), known, {
       stale,
@@ -289,6 +288,7 @@ async function main() {
         segments = await segmentsOf(path)
       } catch (error) {
         log('crawl failed', path, error.message)
+        await pagesCol.updateOne({ _id: path }, { $set: { failedAt: new Date() } })
         continue
       }
       if (segments === null) {

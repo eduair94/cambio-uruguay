@@ -58,6 +58,9 @@ export function interfaceFiles(listing) {
   return files
 }
 
+const lastTried = page =>
+  Math.max(new Date(page?.at ?? 0).getTime(), new Date(page?.failedAt ?? 0).getTime())
+
 /**
  * Which Spanish pages the job reads next. Never read first; then the ones a visitor found with text
  * the memory has never seen (`wanted`, server/utils/autoTranslateStore.ts `requestReread`); then
@@ -68,7 +71,8 @@ export function interfaceFiles(listing) {
  * the change log, 763 of them, for nine days).
  *
  * @param {string[]} paths the Spanish sitemap
- * @param {Map<string, { at?: Date | string, wanted?: boolean }>} known the pages already read
+ * @param {Map<string, { at?: Date | string, wanted?: boolean, failedAt?: Date | string }>} known the
+ *   pages already read; one that failed waits its turn again instead of heading every run
  */
 export function crawlOrder(paths, known, { stale, isReserved }) {
   const turn = path => {
@@ -85,13 +89,13 @@ export function crawlOrder(paths, known, { stale, isReserved }) {
       turn: turn(path),
       reserved: isReserved(path) ? 1 : 0,
       directory: familyOf(path) > LAST_EDITORIAL_TIER ? 1 : 0,
-      at: new Date(known.get(path)?.at ?? 0).getTime(),
+      tried: lastTried(known.get(path)),
     }))
     .filter(entry => entry.tier !== null && entry.turn !== null)
     .sort((a, b) => {
       if (a.turn !== b.turn) return a.turn - b.turn
       if (a.turn === 0) return a.reserved - b.reserved || a.tier - b.tier || a.order - b.order
-      return a.directory - b.directory || a.at - b.at || a.order - b.order
+      return a.directory - b.directory || a.tried - b.tried || a.order - b.order
     })
 }
 

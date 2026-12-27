@@ -158,7 +158,7 @@ describe('qué lee el trabajo y cuándo', () => {
 
   it('una relectura pendiente siempre llega: primero lo editorial y después lo leído hace más', () => {
     const at = (hours: number) => new Date(Date.now() - hours * 3_600_000)
-    const known = new Map(
+    const known = new Map<string, { at: Date; wanted: boolean; failedAt?: Date }>(
       (
         [
           ['/sucursal/a', 7],
@@ -180,6 +180,11 @@ describe('qué lee el trabajo y cuándo', () => {
       '/sucursal/b',
       '/sucursal/a',
     ])
+
+    // One that keeps failing does not take a place at the head of every run.
+    known.set('/precio/c', { ...known.get('/precio/c')!, failedAt: new Date() })
+    const after = crawlOrder([...known.keys()], known, { stale: 0, isReserved: () => false })
+    expect((after as Array<{ path: string }>).at(-1)!.path).toBe('/precio/c')
   })
 })
 
