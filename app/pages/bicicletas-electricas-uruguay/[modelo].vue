@@ -693,8 +693,6 @@ useHead(() => {
   text-align: right;
 }
 
-/* Rinde */
-
 /* Hermanos */
 .siblings {
   display: grid;

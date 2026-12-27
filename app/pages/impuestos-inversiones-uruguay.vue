@@ -1489,9 +1489,6 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.72);
 }
 
-/* El margen de abajo lo pone cada lista (`mb-*`): un `margin: 0` acá se lo comía y el aviso
-   siguiente quedaba pegado. */
-
 .imp-list li {
   font-size: var(--cu-font-list);
 }
