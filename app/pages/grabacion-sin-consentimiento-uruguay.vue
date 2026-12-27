@@ -683,7 +683,7 @@ useHead(() => ({
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-top: 12px;
 }
 .rec-detail-list dt:first-child {
@@ -730,6 +730,6 @@ useHead(() => ({
   line-height: 1.5;
 }
 .source-publisher {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

@@ -1079,7 +1079,7 @@ function fmtPesos(n: number): string {
 }
 .breakdown .muted,
 .muted {
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-weight: 400;
 }
 .breakdown tr.subtotal td {
@@ -1114,7 +1114,7 @@ function fmtPesos(n: number): string {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   text-align: center;
 }
 
@@ -1241,7 +1241,7 @@ function fmtPesos(n: number): string {
 }
 .rank-score-den {
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .fee-line {
   display: flex;

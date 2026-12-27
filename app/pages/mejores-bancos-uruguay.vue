@@ -1717,7 +1717,7 @@ useHead(() => ({
 }
 .v-theme--light .tier-empty,
 .v-theme--light .tier-blurb {
-  color: rgba(0, 0, 0, 0.68);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 @media (max-width: 600px) {

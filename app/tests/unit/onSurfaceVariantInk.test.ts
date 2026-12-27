@@ -14,6 +14,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { VUETIFY_BLUEPRINT } from '../../utils/vuetifyBlueprint'
 
 const ROOTS = ['pages', 'components', 'layouts', 'assets']
 const APP_DIR = join(__dirname, '..', '..')
@@ -62,6 +63,22 @@ describe('on-surface-variant is never used as text colour on a normal surface', 
       'Use rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity)) for muted text:\n' +
         offenders.join('\n')
     ).toEqual([])
+  })
+
+  // The owner read 60 % gray on a gray card as «horrible contraste» (2026-12-27): the light theme
+  // now writes muted text at 74 %, in one variable. A percentage by hand would not follow it.
+  it('muted text takes the shared opacity, not a fainter one written by hand', () => {
+    const FAINT =
+      /^\s*color: rgba\((?:var\(--v-theme-on-(?:surface|background)\)|0, 0, 0), 0\.[56]\d?\)(?!.*\/\* off)/
+    const offenders = files.flatMap(file =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .flatMap((line, i) => (FAINT.test(line) ? [`${rel(file)}:${i + 1}`] : []))
+    )
+    expect(offenders, 'Use var(--v-medium-emphasis-opacity)').toEqual([])
+    expect(
+      VUETIFY_BLUEPRINT.theme.themes.light.variables['medium-emphasis-opacity']
+    ).toBeGreaterThanOrEqual(0.7)
   })
 
   it('the pattern catches every form it claims to', () => {

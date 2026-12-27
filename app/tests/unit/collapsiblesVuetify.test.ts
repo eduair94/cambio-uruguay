@@ -88,6 +88,10 @@ describe('plegables de Vuetify', () => {
       /\.v-expansion-panel-title--active \.v-expansion-panel-title__icon \.v-icon\s*\{\s*transform:\s*rotate\(180deg\)/
     )
     expect(block).toMatch(/line-height:\s*1\.5/)
+    // Two closed cards that touch share one line.
+    expect(block).toMatch(
+      /> \.v-expansion-panel:not\(\.v-expansion-panel--active\)\s*\+ \.v-expansion-panel:not\(\.v-expansion-panel--active\)\s*\{\s*border-top-width:\s*0;/
+    )
     // Ninguna regla de panel fuera de una capa: le ganaría a `rounded-0` y a las páginas en capa.
     const before = css.slice(0, start)
     expect(before).not.toMatch(/\.v-expansion-panel/)

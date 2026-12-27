@@ -994,7 +994,7 @@ useHead(() => ({
   margin: 3px 0;
 }
 .route-step p {
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: var(--cu-font-meta);
   line-height: 1.5;
   margin: 0;
@@ -1076,7 +1076,7 @@ useHead(() => ({
   grid-template-columns: repeat(2, 1fr);
 }
 .guarantee-grid dt {
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -1167,7 +1167,7 @@ useHead(() => ({
   font-weight: 700;
 }
 .sources-list span {
-  color: rgba(var(--v-theme-on-surface), 0.62);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .inline-link {
   color: var(--cu-primary-ink);
@@ -1198,7 +1198,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .risk-legend-item {
   align-items: center;
@@ -1219,7 +1219,7 @@ useHead(() => ({
   margin-bottom: 4px;
 }
 .channel-block-intro {
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: var(--cu-font-list);
   line-height: 1.55;
   margin-bottom: 14px;
@@ -1236,7 +1236,7 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-primary), 0.5);
 }
 .channel-kind {
-  color: rgba(var(--v-theme-on-surface), 0.64);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: var(--cu-font-label);
   font-weight: 800;
   letter-spacing: 0.05em;

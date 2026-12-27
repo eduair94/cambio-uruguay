@@ -189,7 +189,7 @@ const viewsLabel = computed(() => {
   margin: 0;
   font-size: 0.8rem;
   line-height: 1.4;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .video-card__channel {

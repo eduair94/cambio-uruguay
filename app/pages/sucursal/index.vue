@@ -188,6 +188,6 @@ useHead({
 }
 .branch-tile-meta {
   font-size: var(--cu-font-meta);
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

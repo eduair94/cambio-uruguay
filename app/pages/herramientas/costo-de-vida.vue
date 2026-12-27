@@ -1008,7 +1008,7 @@ const faq = computed(() => [
 .cv-savings-usd {
   font-size: 1rem;
   font-weight: 700;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   padding-bottom: 8px;
 }
 

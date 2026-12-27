@@ -1658,7 +1658,7 @@ useHead(() => ({
   gap: 8px;
 }
 .rental-page__keyfacts .v-icon {
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .rental-page__gallery {
   margin-top: 20px;
@@ -1760,7 +1760,7 @@ useHead(() => ({
 }
 .rental-page dd.is-empty {
   font-weight: 400;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   white-space: nowrap;
 }
 /* "El aviso no lo dice: preguntale al anunciante" is a sentence: stacked, it wraps like one. */
@@ -1804,7 +1804,7 @@ useHead(() => ({
 .rental-page__address .v-icon {
   flex-shrink: 0;
   margin-top: 2px;
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 /* cu-btn-flush pone la ETIQUETA en el borde; con ícono antepuesto el ícono sobresale los 4px de su
    margen negativo de Vuetify. Medido: 114 contra 118 del resto. Cuatro píxeles más de corrimiento. */
@@ -2022,7 +2022,7 @@ useHead(() => ({
 }
 .rental-page__publisher > p > .v-icon {
   margin-top: 2px;
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .rental-page__publisher > .advertiser-contact {
   grid-column: 2;
@@ -2053,7 +2053,7 @@ useHead(() => ({
 }
 .rental-page__questions .is-done {
   text-decoration: line-through;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .rental-page__provenance p,
 .rental-page__provenance a {

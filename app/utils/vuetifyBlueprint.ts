@@ -143,6 +143,12 @@ export const VUETIFY_BLUEPRINT: Blueprint = {
           'on-danger': '#ffffff',
           'danger-ink': colors.red.darken3,
         },
+        variables: {
+          // Muted text. Vuetify writes 60 %: 5:1 on a tinted card, enough for the norm and still
+          // hard to read on a phone (the owner, 2026-12-27). 74 % is about 8:1 and stays quieter
+          // than the 87 % of the body.
+          'medium-emphasis-opacity': 0.74,
+        },
       },
     },
   },

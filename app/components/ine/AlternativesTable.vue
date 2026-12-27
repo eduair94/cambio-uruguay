@@ -77,7 +77,7 @@ const countOf = (t: IneAlternativeType) => INE_ALTERNATIVES.filter(a => a.type =
   display: block;
   margin-top: 4px;
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .ine-alt__prose {

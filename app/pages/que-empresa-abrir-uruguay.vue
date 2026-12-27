@@ -261,7 +261,7 @@
       />
 
       <!-- ── Ajustes finos ── -->
-      <VExpansionPanels variant="default" class="mt-5 fine-panels">
+      <VExpansionPanels variant="default" class="mt-5">
         <VExpansionPanel>
           <VExpansionPanelTitle>
             <VIcon start size="small" color="primary">mdi-tune-variant</VIcon>
@@ -2308,11 +2308,6 @@ useHead(() => ({
   gap: 4px 12px;
   padding-top: 10px;
   border-top: 1px solid rgba(var(--v-border-color), 0.16);
-}
-.fine-panels {
-  border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 12px;
-  overflow: hidden;
 }
 .est-alert {
   font-size: var(--cu-font-meta);

@@ -608,7 +608,7 @@ useHead(() => ({
 }
 
 .source-index__list small {
-  color: rgba(var(--v-theme-on-surface), 0.65);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 @media (max-width: 860px) {
