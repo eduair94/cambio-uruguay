@@ -58,7 +58,7 @@
                   {{ glueFigures(section.heading) }}
                 </h2>
                 <!-- The answer: full ink, never softer than the detail below it. -->
-                <p class="cu-lead guide-prose">
+                <p class="cu-lead guide-answer">
                   {{ glueFigures(section.body) }}
                 </p>
                 <VTable v-if="section.table" class="guide-table cu-mobile-cards mt-3">
@@ -456,7 +456,7 @@ useHead({
               mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl.value },
               speakable: {
                 '@type': 'SpeakableSpecification',
-                cssSelector: ['.guide-lead', '.guide-prose'],
+                cssSelector: ['.guide-lead', '.guide-answer', '.guide-prose'],
               },
               // Por @id: el nodo Person completo vive en /acerca (utils/authorEntity.ts).
               author: authorReference(),
@@ -534,7 +534,7 @@ useHead({
   line-height: 1.7;
 }
 
-.guide-prose:not(.cu-lead) {
+.guide-prose {
   line-height: 1.8;
 }
 
