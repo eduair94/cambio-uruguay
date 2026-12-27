@@ -77,6 +77,31 @@ completa.
         </p>
       </template>
 
+      <template v-if="dept.calculation.zones">
+        <h3 class="cu-block-title mb-2">Las alícuotas, según dónde está el padrón</h3>
+        <VTable density="comfortable" class="cu-mobile-cards ci-table mb-3">
+          <thead>
+            <tr>
+              <th>Zona</th>
+              <th class="text-right">Primera franja</th>
+              <th class="text-right">Última franja</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in dept.calculation.zones.rows" :key="row.zone">
+              <td data-label="Zona" class="font-weight-bold">{{ row.zone }}</td>
+              <td data-label="Primera franja" class="text-right cu-num">
+                {{ porcentaje(row.from) }}
+              </td>
+              <td data-label="Última franja" class="text-right cu-num">{{ porcentaje(row.to) }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+        <p class="ci-small cu-ink-soft mb-4">
+          Fuente: <ContribucionSourceLink :source="source(dept.calculation.zones.source)" long />
+        </p>
+      </template>
+
       <p v-if="ejemplo" class="ci-text cu-links mb-0">
         Un padrón con un valor imponible de {{ pesos(ejemplo.valorImponible) }} paga
         <strong>{{ pesos(ejemplo.impuesto) }}</strong> por la escala, antes de los adicionales y de
@@ -146,6 +171,11 @@ completa.
           {{ note.text }} <ContribucionSourceLink :source="source(note.source)" />
         </li>
       </ul>
+      <SourceDiscrepancyAlert
+        v-if="dept.bonusDiscrepancy"
+        :discrepancy="dept.bonusDiscrepancy"
+        class="mt-4"
+      />
     </section>
 
     <section class="cu-gap-below" aria-labelledby="pago">
@@ -230,7 +260,6 @@ completa.
 <script setup lang="ts">
 import { contribucionBase } from '~/utils/propertyTax'
 import {
-  CI_DEPT_VERIFIED_AT,
   CI_HUB_LABEL,
   CI_HUB_PATH,
   ciDepartamentoPath,
@@ -295,12 +324,14 @@ const porcentaje = (n: number, decimales = 2): string =>
     maximumFractionDigits: decimales,
   })}\u00A0%`
 
-const verifiedLabel = new Date(`${CI_DEPT_VERIFIED_AT}T12:00:00Z`).toLocaleDateString('es-UY', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+const verifiedLabel = computed(() =>
+  new Date(`${dept.value?.verifiedAt}T12:00:00Z`).toLocaleDateString('es-UY', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+)
 
 const canonicalUrl = computed(
   () => `https://cambio-uruguay.com${ciDepartamentoPath(dept.value?.slug ?? '')}`
@@ -358,7 +389,7 @@ useHead({
               headline: model.title,
               description: model.description,
               inLanguage: 'es-UY',
-              dateModified: CI_DEPT_VERIFIED_AT,
+              dateModified: model.verifiedAt,
               mainEntityOfPage: canonicalUrl.value,
               about: { '@type': 'AdministrativeArea', name: `${model.name}, Uruguay` },
               publisher: {
