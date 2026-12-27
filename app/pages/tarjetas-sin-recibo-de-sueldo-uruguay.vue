@@ -71,10 +71,10 @@
         class="pa-4 np-card"
       >
         <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ p.label }}</h3>
-        <p class="text-body-2 mb-3">{{ glue(p.summary) }}</p>
+        <p class="text-body-2 mb-3">{{ glueFigures(p.summary) }}</p>
         <StepList class="text-body-2">
           <StepListItem v-for="(s, i) in p.steps" :key="i" :n="i + 1">
-            {{ glue(s.text) }}
+            {{ glueFigures(s.text) }}
             <template v-if="s.to && s.linkLabel">
               <a v-if="s.to.startsWith('#')" :href="s.to">{{ s.linkLabel }}</a>
               <NuxtLink v-else :to="localePath(s.to)">{{ s.linkLabel }}</NuxtLink
@@ -110,13 +110,13 @@
           </h3>
           <dl class="np-dl text-body-2">
             <dt>Qué piden</dt>
-            <dd>{{ glue(p.requisitos) }}</dd>
+            <dd>{{ glueFigures(p.requisitos) }}</dd>
             <dt>Costo</dt>
-            <dd>{{ glue(p.costo) }}</dd>
+            <dd>{{ glueFigures(p.costo) }}</dd>
             <dt>Puntos</dt>
-            <dd>{{ glue(p.puntos) }}</dd>
+            <dd>{{ glueFigures(p.puntos) }}</dd>
             <dt>Beneficio fijo</dt>
-            <dd>{{ glue(p.beneficioFijo) }}</dd>
+            <dd>{{ glueFigures(p.beneficioFijo) }}</dd>
           </dl>
           <VAlert
             type="warning"
@@ -124,7 +124,7 @@
             density="compact"
             class="np-warn text-body-2"
           >
-            <strong>Ojo:</strong> {{ glue(p.ojo) }}
+            <strong>Ojo:</strong> {{ glueFigures(p.ojo) }}
           </VAlert>
           <p class="np-source text-caption">
             Fuente:
@@ -173,7 +173,7 @@
                 <strong>{{ intEs(r.debit) }}</strong>
                 <span class="text-medium-emphasis"> ({{ pct(r.share) }})</span>
               </td>
-              <td data-label="Qué necesitás sin sueldo">{{ glue(r.access) }}</td>
+              <td data-label="Qué necesitás sin sueldo">{{ glueFigures(r.access) }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -218,13 +218,13 @@
         </div>
         <dl class="np-dl text-body-2">
           <dt>Cuenta sin sueldo</dt>
-          <dd>{{ glue(b.cuenta) }}</dd>
+          <dd>{{ glueFigures(b.cuenta) }}</dd>
           <dt>Costo</dt>
-          <dd>{{ glue(b.costo) }}</dd>
+          <dd>{{ glueFigures(b.costo) }}</dd>
           <dt>Puntos con débito</dt>
-          <dd>{{ glue(b.puntosDebito) }}</dd>
+          <dd>{{ glueFigures(b.puntosDebito) }}</dd>
           <dt>Ojo</dt>
-          <dd>{{ glue(b.ojo) }}</dd>
+          <dd>{{ glueFigures(b.ojo) }}</dd>
         </dl>
         <p class="text-caption mb-0 mt-2">
           <a :href="b.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
@@ -246,7 +246,7 @@
         </h2>
         <ul class="np-list text-body-2">
           <li v-for="l in LAW_19210_POINTS" :key="l.id">
-            {{ glue(l.text) }}
+            {{ glueFigures(l.text) }}
             <a :href="l.sourceUrl" target="_blank" rel="noopener noreferrer">{{ l.sourceLabel }}</a>
           </li>
         </ul>
@@ -284,13 +284,13 @@
           </div>
           <dl class="np-dl text-body-2">
             <dt>Qué acepta</dt>
-            <dd>{{ glue(c.acepta) }}</dd>
+            <dd>{{ glueFigures(c.acepta) }}</dd>
             <dt>Mínimos</dt>
-            <dd>{{ glue(c.minimos) }}</dd>
+            <dd>{{ glueFigures(c.minimos) }}</dd>
             <dt>Costo</dt>
-            <dd>{{ glue(c.costo) }}</dd>
+            <dd>{{ glueFigures(c.costo) }}</dd>
             <dt>Puntos</dt>
-            <dd>{{ glue(c.puntos) }}</dd>
+            <dd>{{ glueFigures(c.puntos) }}</dd>
           </dl>
           <p class="np-source text-caption">
             Fuente:
@@ -334,7 +334,7 @@
         </p>
         <ul class="np-list text-body-2">
           <li v-for="a in ADDITIONAL_CARD_POINTS" :key="a.id">
-            {{ glue(a.text) }}
+            {{ glueFigures(a.text) }}
             <a :href="a.sourceUrl" target="_blank" rel="noopener noreferrer">{{ a.sourceLabel }}</a>
           </li>
         </ul>
@@ -366,7 +366,7 @@
               :to="localePath(debitPath(c.id) || '/tarjetas-de-debito-uruguay')"
               >{{ c.name }}</NuxtLink
             >
-            <span class="np-top__access text-body-2">{{ glue(c.access) }}</span>
+            <span class="np-top__access text-body-2">{{ glueFigures(c.access) }}</span>
           </div>
           <span class="np-top__score text-body-2"
             ><strong>{{ c.overall }}</strong
@@ -386,7 +386,7 @@
       <h2 class="cu-block-title mb-3">Lo que se repite y no es así</h2>
       <ul class="np-list text-body-2">
         <li v-for="m in NO_PAYSLIP_MYTHS" :key="m.myth">
-          <strong>{{ m.myth }}</strong> {{ glue(m.fact) }}
+          <strong>{{ m.myth }}</strong> {{ glueFigures(m.fact) }}
         </li>
       </ul>
     </VCard>
@@ -454,7 +454,7 @@ import {
 import { DEBIT_REDDIT_ENTITY } from '~/utils/debitCards'
 import { cardProgramPagePath, debitCardPagePath } from '~/utils/entityPageSlugs'
 import type { FaqItem } from '~/utils/faqAnswers'
-import { glueAmounts } from '~/utils/ogCardText'
+import { glueFigures } from '~/utils/ogCardText'
 
 const localePath = useLocalePath()
 
@@ -479,7 +479,6 @@ const bankAccounts = computed(() => {
 const topDebit = debitTop(5)
 
 /** Display only: neither «$ 600» nor «0 %» may split at the end of a line. The data keeps spaces. */
-const glue = (text: string): string => glueAmounts(text).replace(/(\d) %/g, '$1\u00A0%')
 
 const intEs = (n: number): string => Math.round(n).toLocaleString('es-UY')
 const pct = (share: number): string => `${Math.round(share * 100)}\u00A0%`

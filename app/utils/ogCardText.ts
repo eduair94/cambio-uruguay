@@ -57,6 +57,11 @@ export function glueAmounts(text: string): string {
   return text.replace(AMOUNT_GAP, '$1\u00A0')
 }
 
+/** Prose with its figures whole: "$ 270" and "33 %" never split between two lines. */
+export function glueFigures(text: string): string {
+  return glueAmounts(text).replace(/(\d) %/g, '$1\u00A0%')
+}
+
 /**
  * `text` cut at a word boundary to at most `max` characters, plus "…" when it was cut. A currency
  * sign and its amount count as one word (`glueAmounts`), so a cut never leaves "a $…".
