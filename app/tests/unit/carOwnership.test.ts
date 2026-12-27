@@ -50,6 +50,19 @@ describe('filtros y orden por costo de tenerlo', () => {
     expect(carsQueryParams(query)).toEqual({})
   })
 
+  it('el tope de patente en cero busca los que no pagan, y no es un campo vacío', () => {
+    const query = normalizeCarsQuery({ patenteMax: '0' })
+    expect(query.patenteMax).toBe(0)
+    expect(carsQueryParams(query)).toEqual({ patenteMax: '0' })
+    expect(carsMatch(query, new Date('2026-12-26T00:00:00Z'), 4)).toMatchObject({
+      'ownership.patente.annualUyu': { $lte: 0 },
+    })
+    expect(carsFilterChips(query)).toEqual([
+      { key: 'patenteMax', label: 'No paga patente', keys: ['patenteMax'] },
+    ])
+    expect(normalizeCarsQuery({ patenteMax: '' }).patenteMax).toBeNull()
+  })
+
   it('filtra por el costo de ESOS kilómetros y ESA cobertura', () => {
     const query = normalizeCarsQuery({
       costMax: '14.000',
