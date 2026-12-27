@@ -30,7 +30,7 @@
                   <VIcon>{{ hub.icon }}</VIcon>
                 </VAvatar>
                 <VChip size="x-small" color="primary" variant="tonal" class="font-weight-bold">
-                  {{ hub.guideSlugs.length }} guías
+                  {{ guideCount(hub) }} guías
                 </VChip>
               </div>
               <h2 class="cu-block-title mb-2">{{ hub.title }}</h2>
@@ -68,9 +68,14 @@
 </template>
 
 <script setup lang="ts">
-import { guideHubs } from '~/utils/guideHubs'
+import { guideHubs, type GuideHub } from '~/utils/guideHubs'
 
 const localePath = useLocalePath()
+const liveGuides = await useLiveGuideList()
+const guideCount = (hub: GuideHub) =>
+  liveGuides.value
+    ? Object.values(liveGuides.value.themes).filter(theme => theme === hub.slug).length
+    : hub.guideSlugs.length
 
 const canonicalUrl = 'https://cambio-uruguay.com/temas'
 const metaTitle = 'Temas de educación financiera en Uruguay | Cambio Uruguay'

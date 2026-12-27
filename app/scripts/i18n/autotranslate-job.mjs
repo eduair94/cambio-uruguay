@@ -39,7 +39,7 @@ import {
   translationGroups,
   translationOrder,
 } from './lib/autotranslate-plan.mjs'
-import { componentText, scriptText } from './lib/interface-text.mjs'
+import { sourceText } from './lib/interface-text.mjs'
 import { CURRENCY_SIGNS, PROTECTED_ACRONYMS, createTranslator } from './lib/machine-translate.mjs'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -147,7 +147,17 @@ async function readInterface(db, sourcesCol) {
   const files = interfaceFiles(
     execFileSync(
       'git',
-      ['ls-files', '-s', '--', 'components', 'layouts', 'pages', 'composables', 'utils'],
+      [
+        'ls-files',
+        '-s',
+        '--',
+        'components',
+        'layouts',
+        'pages',
+        'composables',
+        'utils',
+        'contenido',
+      ],
       {
         cwd: APP,
         encoding: 'utf8',
@@ -168,7 +178,7 @@ async function readInterface(db, sourcesCol) {
     let texts
     try {
       const source = readFileSync(resolve(APP, file), 'utf8')
-      texts = file.endsWith('.vue') ? componentText(source) : scriptText(source)
+      texts = sourceText(file, source)
     } catch (error) {
       log('interface text failed', file, error.message)
       continue

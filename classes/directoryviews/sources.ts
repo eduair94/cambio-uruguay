@@ -8,6 +8,7 @@ import { facebookItemIdOfRow } from "../fbphotos/sources";
 import { MOTO_CATALOG_FRESH_DAYS } from "../motos/catalog";
 import { SALE_CATALOG_FRESH_DAYS } from "../propertysales/project";
 import { publicTitle } from "../publicText";
+import { LAND_FRESH_DAYS } from "../terrenos/project";
 import { MODEL_PREFIX, type CatalogItem, type ViewDirectory } from "./types";
 
 type Row = Record<string, any>;
@@ -44,6 +45,7 @@ const MOTO_STEPS = [1_000, 2_000, 4_000, 8_000];
 const COMPUTER_STEPS = [200, 400, 700, 1_200];
 const RENT_STEPS = [15_000, 20_000, 25_000, 30_000, 40_000, 60_000];
 const HOME_STEPS = [80_000, 120_000, 170_000, 250_000, 400_000];
+const LAND_STEPS = [40_000, 80_000, 150_000, 300_000, 700_000];
 
 const placeOf = (row: Row): string => [text(row.neighborhood), text(row.department)].filter(Boolean).join(", ");
 const zone = (row: Row): readonly [string, string] | null =>
@@ -52,6 +54,8 @@ const named = (value: unknown, label: unknown): readonly [string, string] | null
 const plain = (value: unknown): readonly [string] | null => (text(value) ? [text(value)] : null);
 const bedrooms = (value: unknown): string => (value === 0 ? "Monoambiente" : value === 1 ? "1 dormitorio" : typeof value === "number" ? `${value} dormitorios` : "");
 const rooms = (value: unknown): readonly [string] | null => (typeof value === "number" && value >= 0 ? [String(Math.min(value, 4))] : null);
+const LAND_KIND: Readonly<Record<string, string>> = { terreno: "Terreno", chacra: "Chacra", campo: "Campo" };
+const surface = (m2: unknown): string => (typeof m2 !== "number" ? "" : m2 < 10_000 ? `${thousands(m2)} m²` : `${String(Math.round(m2 / 1_000) / 10).replace(".", ",")} ha`);
 const km = (value: unknown): string => (typeof value === "number" ? `${thousands(value)} km` : "");
 
 /** The picture of its card in the directory (app/utils/appsHechasDirectory.ts): the cover of a game, or our own capture. */
@@ -121,6 +125,21 @@ export const VIEW_SOURCES: Readonly<Record<ViewDirectory, readonly Source[]>> = 
       facts: [placeOf(row), bedrooms(row.bedrooms)],
       dims: { zona: zone(row), tipo: plain(row.propertyType), dormitorios: rooms(row.bedrooms), precio: row.price?.currency === "USD" ? priceStep(amount(row.price?.amount), HOME_STEPS) : null },
     }),
+  }],
+  terrenos: [{
+    collection: "landcatalog", filter: now => ({ lastSeen: { $gte: since(now, LAND_FRESH_DAYS) } }),
+    fields: ["key", "title", "price", "kind", "area.m2", "department", "place", "zone", "image", "url"],
+    read: row => {
+      // A price per hectare says little without its land: what the whole of it asks.
+      const whole = row.price?.basis === "total";
+      return {
+        id: text(row.key), title: text(row.title), image: web(row.image), url: web(row.url),
+        price: amount(whole ? row.price.amount : row.price?.usd), currency: whole ? currency(row.price.currency) : "USD",
+        ...(row.price?.from ? { priceFrom: true } : {}),
+        facts: [LAND_KIND[text(row.kind)], surface(row.area?.m2), [...new Set([text(row.place), text(row.department)])].filter(Boolean).join(", ")],
+        dims: { tipo: plain(row.kind), zona: named(row.zone, row.place), precio: priceStep(amount(row.price?.usd), LAND_STEPS) },
+      };
+    },
   }],
   computadoras: [{
     collection: "computercatalog",

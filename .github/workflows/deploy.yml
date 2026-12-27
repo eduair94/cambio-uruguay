@@ -229,7 +229,7 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: |
           set -euo pipefail
-          tree="$(git rev-parse --verify -q 'HEAD:app')"
+          tree="$(bash scripts/build-tree.sh "$(git rev-parse --show-toplevel)")"
           deps="$(cat package.json package-lock.json | sha256sum | cut -d' ' -f1)"
           env_sum="$(sha256sum .env | cut -d' ' -f1)"
           fp="$(printf 'app-tree=%s deps=%s node=%s env=%s\n' "$tree" "$deps" "$(node --version)" "$env_sum" |
@@ -346,6 +346,8 @@ jobs:
           set -euo pipefail
           test -f .output/server/index.mjs
           node scripts/externals-versions.mjs write .output
+          # The tree this build came from: deploy.sh publishes content without a build only over it.
+          bash scripts/build-tree.sh "$(git rev-parse --show-toplevel)" > .output/.build-tree
           tar -C .output -czf "$RUNNER_TEMP/app-output.tgz" .
           echo "sha256=$(sha256sum "$RUNNER_TEMP/app-output.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           du -h "$RUNNER_TEMP/app-output.tgz"
@@ -554,6 +556,17 @@ jobs:
               - 'classes/productosvida/registry.ts'
               # residenciales.test.ts compara las claves de los servicios con app/utils/residenciales.ts
               - 'classes/residenciales/services.ts'
+              # landParity.test.ts compara tipos, listas y límites de los terrenos con app/utils/land.ts y landText.ts
+              # (`zones.ts` usa `flatten` de classes/rentals/normalize.ts, que ya está en la lista);
+              # landFaq.test.ts, los límites que las páginas explican.
+              - 'classes/terrenos/types.ts'
+              - 'classes/terrenos/catalog.ts'
+              - 'classes/terrenos/project.ts'
+              - 'classes/terrenos/verdict.ts'
+              - 'classes/terrenos/zones.ts'
+              - 'classes/terrenos/compare.ts'
+              - 'classes/terrenos/rent.ts'
+              - 'classes/terrenos/localities.json'
               # La taxonomía de piezas (carPartsTaxonomyParity.test.ts).
               - 'classes/repuestos/pieces.ts'
               # emprendimientos.test.ts compara rubros, departamentos y la lectura de handles con app/utils/emprendimientos.ts

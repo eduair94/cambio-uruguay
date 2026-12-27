@@ -101,6 +101,7 @@ const TRANSLATED_FILTERS_DISALLOW = [
   '/*/autos-usados-uruguay?',
   '/*/autos-0km-uruguay?',
   '/*/venta-viviendas-uruguay?',
+  '/*/terrenos-en-venta-uruguay?',
   '/*/descuentos-con-tarjeta-uruguay?',
   '/*/cuanto-vale-mi-auto-uruguay?',
 ]

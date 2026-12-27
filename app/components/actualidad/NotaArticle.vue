@@ -22,7 +22,7 @@
       :title="section.title"
       :intro="section.intro"
     >
-      <ActualidadNotaBlock v-for="(block, index) in section.blocks" :key="index" :block="block" />
+      <ContentBlock v-for="(block, index) in section.blocks" :key="index" :block="block" />
     </PageSection>
 
     <PageSection v-if="nota.updates.length" id="que-cambio" title="Qué cambió en esta nota">

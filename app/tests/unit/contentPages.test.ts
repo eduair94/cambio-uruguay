@@ -8,10 +8,12 @@ import {
   type ContentPageMeta,
 } from '../../utils/contentPage'
 import { frameIssues } from './helpers/pageKit'
-import { routeExists } from './helpers/socialCopy'
+import { pageExists } from './helpers/pageExists'
 
 // Every page built with `<ContentPage>`, checked with its real values. Nothing to register: the test
 // finds the page, follows the import of the object it passes and runs the validator over it.
+//
+// A page whose body is data too (`<JsonPage>`) has its own test: contentCatalog.test.ts.
 //
 // If CI sent you here, the message names the page and what is wrong with its object. The recipe is
 // docs/app/PAGINAS_DE_CONTENIDO.md.
@@ -68,17 +70,6 @@ const componentsOf = (source: string) =>
       .map(([, tag]) => [tag!, withoutComments(read(COMPONENT_FILES.get(tag!)!))])
   )
 
-/** `alquiler/[departamento]/index.vue` → a pattern: a link to one value of a family is a real page. */
-const FAMILIES = vueFiles(PAGES)
-  .map(file => relative(PAGES, file).replaceAll('\\', '/'))
-  .filter(file => file.includes('['))
-  .map(file => {
-    const route = file.replace(/(?:\/index)?\.vue$/, '').replace(/\[[^\]]+\]/g, '[^/]+')
-    return new RegExp(`^/${route}$`)
-  })
-const exists = (path: string) =>
-  routeExists(path) || (!path.startsWith('/guias/') && FAMILIES.some(family => family.test(path)))
-
 /** The object a page passes to `<ContentPage :page="X">`, loaded from the catalogue it imports. */
 async function pageObject(file: string): Promise<ContentPageMeta> {
   const source = read(join(PAGES, file))
@@ -113,7 +104,7 @@ describe('las páginas de contenido', () => {
       ...(page.parents ?? []).map(parent => parent.path),
       ...(page.faqs ?? []).flatMap(faq => (faq.link ? [faq.link.to] : [])),
     ]
-    expect(links.map(linkPath).filter(path => !exists(path))).toEqual([])
+    expect(links.map(linkPath).filter(path => !pageExists(path))).toEqual([])
   })
 
   it.each(kitPages)('%s usa el marco sin repetirlo ni dejarlo a medias', async file => {

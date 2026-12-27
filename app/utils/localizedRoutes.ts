@@ -103,6 +103,8 @@ export const SPANISH_ONLY_ROUTES: readonly RegExp[] = Object.freeze([
   /^\/alquileres\/[^/]+$/,
   /^\/alquileres-uruguay\/[^/]+$/,
   /^\/(?:apartamentos|casas)-en-venta(?:\/[^/]+)?$/,
+  /^\/terrenos-en-venta\/[^/]+$/,
+  /^\/(?:campos|chacras)-en-venta$/,
   /^\/(?:computadoras|laptops)-usadas-uruguay\/[^/]+$/,
   /^\/autos-usados-uruguay\/en-[^/]+$/,
   /^\/autos-usados-uruguay\/hasta-[^/]+-dolares$/,

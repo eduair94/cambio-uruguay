@@ -9,6 +9,14 @@ export function multiFilterList(value: string): string[] {
   return value ? value.split(',') : []
 }
 
+/** La misma lista con una opción puesta o sacada: un filtro de un toque. */
+export function multiFilterToggle(value: string, option: string): string {
+  const list = multiFilterList(value)
+  return (list.includes(option) ? list.filter(item => item !== option) : [...list, option]).join(
+    ','
+  )
+}
+
 /** Los pedazos de un parámetro de lista: `a,b` o el parámetro repetido (`?x=a&x=b`). */
 export function multiFilterParts(value: unknown): string[] {
   return (Array.isArray(value) ? value : [value])

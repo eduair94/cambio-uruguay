@@ -103,6 +103,16 @@ export const MOST_VIEWED_PAGES = [
     itemPath: under('/venta-viviendas-uruguay'),
     indexed: true,
   }),
+  page('terrenos', '/terrenos-en-venta-uruguay', 'mas-vistos', {
+    icon: 'mdi-terrain',
+    liveLabel: 'Todos los terrenos',
+    crumb: 'Terrenos en venta',
+    title: 'Los terrenos en venta más vistos en Uruguay',
+    lead: 'Qué terrenos, chacras y campos abre la gente, qué zonas se miran más y en qué precios.',
+    description:
+      'Los terrenos, las chacras y los campos en venta que más se miran en Uruguay: ranking de avisos, zonas y precios con más interés.',
+    itemPath: under('/terrenos-en-venta-uruguay'),
+  }),
   page('motos', '/motos-usadas-uruguay', 'mas-vistas', {
     icon: 'mdi-motorbike',
     liveLabel: 'Todas las motos',

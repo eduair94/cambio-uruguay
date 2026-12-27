@@ -54,6 +54,20 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-26',
     kind: 'nuevo',
+    title: 'Terrenos, chacras y campos en venta, con lo que se pide por m²',
+    body: 'Buscá por zona, tamaño, servicios, cercanía al mar o categoría de suelo, en lista o en mapa. Cada terreno se compara con los parecidos de la zona, y una página aparte junta los que piden menos, con el motivo a la vista.',
+    to: '/terrenos-en-venta-uruguay',
+  },
+  {
+    date: '2026-12-26',
+    kind: 'nuevo',
+    title: 'Casas contenedor y contenedores, en venta y alquiler',
+    body: 'Dos directorios con los avisos de Mercado Libre y Facebook y las listas de precios de empresas uruguayas. Muestran cuánto se pide por dormitorios y por tamaño, con filtros de superficie, uso, estado y departamento, las medidas de cada caja y qué dicen cuatro intendencias sobre instalar una casa.',
+    to: '/casas-contenedor-uruguay',
+  },
+  {
+    date: '2026-12-26',
+    kind: 'nuevo',
     title: 'Lo más visto de cada directorio',
     body: 'Autos, alquileres, viviendas, motos, celulares y los demás directorios tienen su ranking de lo que más se mira, con las marcas, los barrios y los precios que más interesan. Y cada ficha dice cuántas personas la vieron en la semana y en el mes.',
     to: '/lo-mas-visto-uruguay',

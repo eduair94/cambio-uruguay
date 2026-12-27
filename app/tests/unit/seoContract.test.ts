@@ -232,6 +232,8 @@ const NOINDEXED = [
   'bicicletas-electricas-uruguay/comparar.vue',
   'bicicletas-electricas-uruguay/index.vue',
   'buscar.vue',
+  // Casas contenedor y contenedores: la URL limpia se indexa y cada combinación de filtros se sale.
+  'casas-contenedor-uruguay.vue',
   // El comparador de modelos se indexa en su URL; cada combinación de modelos se sale, como el asesor.
   'comparar-autos-usados-uruguay.vue',
   // Componentes de PC: la URL limpia se indexa; filtros y páginas, no.
@@ -240,6 +242,7 @@ const NOINDEXED = [
   'computadoras-usadas-uruguay/aviso/[slug].vue',
   // Panel privado de contactos comerciales (requireAdmin).
   'contactos-comerciales.vue',
+  'contenedores-uruguay.vue',
   // Cortadoras de césped y tractores: la URL limpia se indexa y cada combinación de filtros se
   // sale, como computadoras (4/12/2026).
   'cortadoras-de-cesped-uruguay/index.vue',
@@ -347,6 +350,8 @@ const NOINDEXED = [
   // La página de un local del SIPC: indexable con 30 precios vigentes o más, como su entrada del
   // sitemap; con menos existe (la abre la tabla del hub) pero no promete una comparación.
   'supermercado/[slug].vue',
+  // La ficha de cada terreno: noindex por ahora y fuera del sitemap.
+  'terrenos-en-venta-uruguay/[key].vue',
   // Sale dossiers use the same reviewed, fresh pilot gate as their sitemap entries.
   'venta-viviendas-uruguay/[key].vue',
   // Las formas de vivir con el salario mínimo se indexan en su URL; cada combinación de decisiones
@@ -367,6 +372,7 @@ const SEO_SHELL_COMPONENTS = {
   CasasComparativa: 'CasasComparativa.vue',
   // The routing wrapper mounts either this directory or the independently checked dossier.
   PropertySalesDirectory: 'property-sales/Directory.vue',
+  LandDirectory: 'land/Directory.vue',
   RentalsDirectory: 'rentals/Directory.vue',
   ComputadorasDirectory: 'computadoras/Directory.vue',
   // Lo que ya no se ofrece de cada directorio: el marco escribe el SEO de las diez páginas.
@@ -582,6 +588,7 @@ const H1_COMPONENTS: Record<string, string> = {
   RentalsFamilyHeader: 'rentals/FamilyHeader.vue',
   PageHead: 'PageHead.vue',
   ContentPage: 'ContentPage.vue',
+  JsonPage: 'JsonPage.vue',
 }
 
 /** Count headings that can coexist, including templates placed after script setup. */

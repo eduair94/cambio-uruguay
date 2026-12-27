@@ -125,6 +125,21 @@ describe("the catalogs", () => {
     expect(itemOf(cars!, { ...row, price: 0 })).toMatchObject({ price: null, currency: null });
   });
 
+  it("says what a land is, how big and what all of it asks, also when the advert prices a hectare", () => {
+    const [land] = VIEW_SOURCES.terrenos;
+    const row = {
+      key: "infocasas-1", title: "Lote en La Barra", kind: "terreno", area: { m2: 1_250 }, department: "Maldonado", place: "La Barra", zone: "maldonado/la-barra",
+      price: { usd: 90_000, amount: 90_000, currency: "USD", basis: "total", from: false }, image: null, url: "https://www.infocasas.com.uy/x/1",
+    };
+    expect(itemOf(land!, row)).toMatchObject({
+      price: 90_000, currency: "USD", facts: ["Terreno", "1.250 m²", "La Barra, Maldonado"],
+      dims: { tipo: ["terreno"], zona: ["maldonado/la-barra", "La Barra"], precio: ["80000-150000"] },
+    });
+    const field = itemOf(land!, { ...row, kind: "campo", area: { m2: 1_234_000 }, place: "Rocha", department: "Rocha", zone: null, price: { usd: 740_400, amount: 6_000, currency: "USD", basis: "per_hectare", from: false } })!;
+    expect(field).toMatchObject({ price: 740_400, facts: ["Campo", "123,4 ha", "Rocha"], dims: { precio: ["700000-"] } });
+    expect(field.dims).not.toHaveProperty("zona");
+  });
+
   it("does not trust a catalog that lost half of it, until it says the same for three days", () => {
     const stored = { listed: 1_000, generatedAt: "2026-12-26T14:00:00Z" };
     expect(looksThin(400, stored, NOW)).toBe(true);

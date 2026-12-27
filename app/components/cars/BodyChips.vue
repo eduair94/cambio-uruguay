@@ -5,6 +5,7 @@
     v-model="selected"
     multiple
     column
+    class="body-chips"
     aria-label="Tipo de auto"
     data-testid="car-bodies"
   >
@@ -26,3 +27,11 @@ import type { PublicCarBodyType } from '~/utils/carsPublic'
 defineProps<{ options: readonly PublicCarBodyType[] }>()
 const selected = defineModel<PublicCarBodyType[]>({ required: true })
 </script>
+
+<style scoped>
+/* Vuetify deja 8px arriba y abajo de las fichas (4 del grupo y 4 de cada una): el aire entre bloques
+   lo pone la página, y con los dos el título quedaba a 29px (dueño, 2026-12-26). */
+.body-chips {
+  margin-block: calc(-1 * var(--cu-space-2));
+}
+</style>

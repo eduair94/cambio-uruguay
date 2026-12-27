@@ -257,6 +257,7 @@ describe('el bloque directorio ↔ análisis del pie, como se dibuja', () => {
   it('una página de búsqueda lleva la barra de su directorio, sin marcar ninguna como actual', () => {
     for (const [path, directorio] of [
       ['/casas-en-venta/pocitos', '/venta-viviendas-uruguay'],
+      ['/terrenos-en-venta/punta-del-este', '/terrenos-en-venta-uruguay'],
       ['/alquileres-uruguay/salto', '/alquileres-uruguay'],
       ['/laptops-usadas-uruguay/macbook', '/computadoras-usadas-uruguay'],
       ['/autos-usados-uruguay/en-salto', '/autos-usados-uruguay'],

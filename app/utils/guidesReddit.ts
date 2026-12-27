@@ -1350,66 +1350,399 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'comprar-un-terreno-uruguay',
-    title: 'Terreno: el estudio de título va primero',
+    title: 'Comprar un terreno en Uruguay: qué mirar',
     description:
-      'Qué verificar antes de comprar un terreno en Uruguay: padrón, plano de mensura, servidumbres, servicios, zonificación, deudas de contribución y título.',
+      'Suelo urbano o rural, metros que exige la ley, inundación, servicios, título, impuestos y permiso: qué verificar antes de comprar y dónde se pregunta.',
     tag: 'TERRENO',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-26',
     sections: [
       {
-        heading: 'Empezá por el padrón y el título',
-        body: 'Todo terreno en Uruguay tiene un número de padrón, que es su identificación catastral asignada por la Dirección Nacional de Catastro y que también se usa para identificarlo en el registro. Con ese padrón, un escribano hace el estudio de título para confirmar quién es realmente el propietario y que la cadena de propietarios anteriores esté en regla, sin vicios que puedan hacer caer tu compra años después. También verifica que no pesen sobre el inmueble hipotecas, embargos, promesas inscriptas u otros gravámenes. Comprar un terreno sin este estudio es de los errores más caros que se pueden cometer, porque un problema de título puede dejarte sin la propiedad y sin la plata.',
+        heading: 'La respuesta corta',
+        body: 'Con el número de padrón se averigua casi todo, y se averigua antes de pagar una seña. En este orden: qué categoría de suelo tiene, si la intendencia deja construir lo que querés, si se inunda, qué servicios pasan por el frente, quién es el dueño según el Registro y qué debe el padrón. Un lote urbano con agua, luz y título es el caso simple. Un pedazo de campo dividido «en lotes» sin autorización es el caso a evitar: la ley declara nulos ese fraccionamiento y sus ventas.',
+        links: [{ label: 'Terrenos en venta en Uruguay', to: '/terrenos-en-venta-uruguay' }],
       },
       {
-        heading: 'El plano de mensura y la superficie real',
-        body: 'El plano de mensura, hecho por un agrimensor, define con precisión los límites, la superficie real y la ubicación exacta del terreno. Es fundamental porque lo que figura en el aviso o lo que te muestran en el lugar puede no coincidir con lo inscripto. La mensura confirma que el terreno que comprás es el que creés, con los metros que creés, y detecta si hay diferencias con lo declarado o invasiones con predios vecinos. En terrenos sin plano actualizado, conviene encargar o exigir una mensura antes de comprar. Es la herramienta técnica que evita comprar menos metros de los pagados.',
+        heading: 'Urbano, suburbano o rural: lo primero que hay que saber',
+        body: 'La Ley 18.308 pone cada padrón en una categoría de suelo, y la define el plan de cada intendencia, no el aviso. El suelo rural queda excluido por definición de todo fraccionamiento con propósito residencial: por eso «rural» casi siempre quiere decir que no hay un solar chico para una casa. En suelo rural productivo el productor y su personal pueden tener su vivienda, pero se prohíben las construcciones que generen necesidad de servicios urbanos. Un campo «con potencial urbano» sigue bajo las reglas de la categoría que tiene hoy hasta que se apruebe su programa de actuación.',
+        table: {
+          headers: ['Categoría', 'Qué es', 'Qué cambia para vos'],
+          rows: [
+            [
+              'Urbano consolidado',
+              'Tiene al menos agua potable, drenaje pluvial, calle pavimentada, saneamiento, luz y alumbrado',
+              'El dueño puede edificar según el plan y paga las obras de conexión',
+            ],
+            [
+              'Urbano no consolidado',
+              'Las redes no alcanzan para todo el uso previsto',
+              'Preguntá qué falta y quién lo paga',
+            ],
+            [
+              'Suburbano',
+              'Zonas con usos de tipo urbano: vivienda, turismo, industria, logística',
+              'El uso permitido depende del plan de esa zona',
+            ],
+            [
+              'Rural',
+              'Productivo o natural',
+              'No se fracciona para vivienda; edificar tiene límites propios',
+            ],
+          ],
+        },
       },
       {
-        heading: 'Servidumbres, servicios y accesos',
-        body: 'Verificá si el terreno tiene servidumbres: por ejemplo, una servidumbre de paso que obligue a dejar pasar a un vecino, o de conducción de servicios, que limitan lo que podés hacer. Confirmá qué servicios llegan efectivamente al predio: agua de OSE, energía de UTE, saneamiento (que según la zona puede depender de OSE o de la intendencia), y si no llegan, cuánto costaría conectarlos, porque puede ser una fortuna. Revisá el acceso real al terreno: que exista una calle o camino formal y no una entrada de hecho que mañana te puedan cerrar. Estos detalles cambian por completo el valor y la usabilidad del terreno, y muchos no se ven a simple vista.',
+        heading: 'Cuántos metros tiene que tener el lote',
+        body: 'Son los pisos de la ley nacional para crear un lote nuevo; cada departamento puede pedir más. Catastro no inscribe un plano que no los cumpla. Si te ofrecen 1.000 m² «a separar» de un padrón rural, ese lote no se puede crear mientras el suelo sea rural. Esa ley no fija un frente para todo el país: el frente, los retiros y cuánto se puede ocupar los dice cada intendencia. Vender lotes sin la autorización departamental trae la nulidad absoluta del fraccionamiento y de las ventas posteriores, y una multa de 50 a 50.000 UR.',
+        table: {
+          headers: ['Dónde', 'Superficie que exige la Ley 10.723'],
+          rows: [
+            ['Suelo urbano o suburbano', '300 m², con excepciones'],
+            ['Rural en Montevideo, Canelones, San José, Maldonado y Colonia', '3 hectáreas'],
+            ['Rural en el resto del país', '5 hectáreas'],
+            [
+              'Rural, en sectores delimitados por la intendencia',
+              'Hasta 1 hectárea; nunca en suelo rural natural',
+            ],
+          ],
+        },
       },
       {
-        heading: 'Zonificación y qué podés construir',
-        body: 'No en todo terreno podés construir lo que quieras. Cada intendencia tiene normas de ordenamiento territorial que definen la zonificación: si el suelo es urbano, suburbano o rural, qué usos se permiten, retiros, altura máxima y factores de ocupación. Un terreno rural puede tener restricciones para levantar una vivienda o para subdividir. Antes de comprar, consultá en la intendencia la situación del padrón y qué se puede hacer ahí. Comprar pensando en un proyecto que la normativa no permite es un error frecuente. Confirmá también si el terreno está en zona inundable o con otras limitaciones ambientales.',
+        heading: 'A quién preguntarle por el padrón',
+        body: 'Pedile al vendedor el número de padrón, el departamento y la localidad catastral. Si no te lo quiere dar, no hay nada que verificar y tampoco nada que señar. La cédula catastral dice superficie y valor catastral, pero no dice qué se puede construir: eso lo contesta la intendencia. Cada una le pone un nombre distinto: información de padrón, certificado de afectaciones o viabilidad de uso. Pedila por escrito y para tu proyecto: categoría de suelo, uso, ocupación, retiros, altura, inundación y obras previstas.',
+        table: {
+          headers: ['Qué contesta', 'Dónde se pide', 'Costo publicado'],
+          rows: [
+            ['Superficie y valor catastral', 'Cédula catastral', 'Gratis, en línea'],
+            [
+              'Dueño, hipotecas, embargos y promesas inscriptas',
+              'Certificado de información de inmuebles',
+              '1,5 UR ($ 1.265)',
+            ],
+            ['Afectaciones en Maldonado', 'Certificado de afectaciones', 'Gratis, en línea'],
+            [
+              'Uso, ocupación, retiros, altura e inundación en Paysandú',
+              'Afectaciones y edificabilidad',
+              '35 UI',
+            ],
+            [
+              'Si tu proyecto es viable en Canelones',
+              'Viabilidad de uso',
+              'Se pide con arquitecto, ingeniero o agrimensor',
+            ],
+          ],
+          links: {
+            'Cédula catastral': 'https://www.gub.uy/tramites/cedula-catastral',
+            'Certificado de información de inmuebles':
+              'https://www.gub.uy/tramites/certificados-informacion-inmuebles',
+            'Certificado de afectaciones':
+              'https://www.gub.uy/tramites/certificado-afectaciones-maldonado',
+            'Afectaciones y edificabilidad':
+              'https://www.gub.uy/tramites/certificado-afectaciones-edificabilidad-intendencia-paysandu',
+            'Viabilidad de uso':
+              'https://www.gub.uy/tramites/viabilidad-uso-emplazamiento-canelones',
+          },
+        },
+        links: [{ label: 'Valor catastral y cédula', to: '/valor-catastral-uruguay' }],
       },
       {
-        heading: 'Deudas de contribución y tributos',
-        body: 'Las deudas por contribución inmobiliaria y otros tributos suelen seguir al inmueble, no solo al dueño anterior. Por eso hay que verificar que el terreno esté al día con la contribución de la intendencia y con cualquier tributo departamental o nacional que corresponda. El escribano pide los certificados que confirman la situación tributaria y se asegura de que no arrastres deudas ajenas. Reclamar después es engorroso, así que la regla es que el vendedor entregue el inmueble libre de deudas y eso quede documentado en la escritura. Pedí el detalle antes de firmar la promesa, no sobre la fecha de escritura.',
+        heading: 'Si se inunda',
+        body: 'La Ley 10.723 prohíbe crear lotes en terrenos inundables, o a menos de 50 centímetros por encima de la creciente más alta conocida. Los planes para suelo urbano y suburbano deben traer un mapa de riesgo. Donde no lo hay, la Dirección Nacional de Aguas define la zona inundable, y en la que se inunda con un período de retorno menor a cien años no se admite el uso residencial permanente. Un lote anterior a esas reglas puede seguir en venta. Que una ciudad no tenga mapa no quiere decir que no se inunde: preguntá en la intendencia por ese padrón y a los vecinos hasta dónde llegó el agua.',
       },
       {
-        heading: 'Esto es orientación general',
-        body: 'Comprar un terreno tiene más trampas técnicas y jurídicas que comprar una casa terminada, y esta guía es solo orientación general. La compra pasa por escribano público, que hace el estudio de título, y conviene además un agrimensor para la mensura. Para la zonificación y las deudas de contribución, la fuente es la intendencia del departamento; para los servicios, OSE, UTE y la intendencia según corresponda. Verificá cada punto con la fuente oficial y con los profesionales correspondientes antes de comprometer plata, porque los problemas de un terreno rara vez se ven a simple vista.',
+        heading: 'Cerca del mar o del río: dos franjas distintas',
+        body: 'La faja de defensa de costas del Código de Aguas llega hasta 250 metros tierra adentro en el océano, el Río de la Plata, el río Uruguay y la laguna Merín; se acorta si antes hay una ruta nacional o una rambla pavimentada. El terreno puede ser privado, pero modificar su configuración natural necesita autorización previa del ministerio. La otra franja es de 150 metros: en un fraccionamiento nuevo sobre la costa pasa al dominio público. Y en los fraccionamientos costeros aprobados antes de la ley de 2008 que siguen sin infraestructura y casi sin casas, sólo se edifica con un plan especial. Un lote a una cuadra de la playa puede tener dueño y título, y aun así no tener permiso posible hoy.',
       },
-    ],
-    related: [
-      { label: 'Comprar tu primera vivienda', to: '/guias/comprar-primera-vivienda-uruguay' },
-      { label: 'Costos de escrituración', to: '/guias/costos-de-escrituracion-uruguay' },
-      { label: 'Promesa de compraventa', to: '/guias/promesa-de-compraventa-uruguay' },
+      {
+        heading: 'Qué quiere decir «con servicios»',
+        body: '«Con servicios» puede ser que la red pasa por el frente, o sólo que hay red en la zona. Si pasa por el frente, pagás la conexión. Si no llega, hace falta extender la red, y OSE la amplía sólo en suelo urbano o suburbano. Donde hay saneamiento frente al predio, conectarse es obligatorio. En UTE la conexión nueva puede sumar tasa de conexión, garantía y un cargo por expansión de red: pedí el presupuesto con el padrón antes de firmar. Mirá también que se entre por una calle pública y no por el campo de un vecino.',
+        table: {
+          headers: ['Conexión', 'Costo publicado'],
+          rows: [
+            ['Agua de OSE, casa de una familia o terreno baldío (12,5/13 mm)', '5 UR'],
+            ['Agua de OSE, los demás casos y la zona balnearia de Maldonado', '20 UR'],
+            ['Saneamiento de OSE en el interior, con cámara', '17 UR'],
+            ['Saneamiento de OSE en el interior, sin cámara', '7,41 UR'],
+            ['Luz de UTE', 'Se presupuesta para cada pedido'],
+          ],
+          links: {
+            'Agua de OSE, casa de una familia o terreno baldío (12,5/13 mm)':
+              'https://www.gub.uy/tramites/solicitud-servicio-nuevo-agua-independizacion-ose',
+            'Saneamiento de OSE en el interior, con cámara':
+              'https://www.gub.uy/tramites/solicitud-servicio-nuevo-saneamiento-ose',
+            'Luz de UTE': 'https://www.gub.uy/tramites/solicitud-alta-servicio-electrico-ute',
+          },
+        },
+      },
+      {
+        heading: 'Título o posesión: no compres una cosa por la otra',
+        body: 'Con título, un escribano estudia la cadena de dueños y el Registro muestra hipotecas, embargos y promesas. En una cesión de derechos posesorios comprás el lugar de quien ocupa, no la propiedad: el dueño del Registro puede ser otro. Por eso su precio no se compara con el de un lote con título. «Vendo derechos», «sin escritura» o «se firma cesión» son avisos de lo mismo. El plano de mensura es la otra mitad: un agrimensor marca los límites, la superficie real y si el vecino está adentro. Preguntales a los dos por las servidumbres, como el paso de un vecino o una línea de luz.',
+        links: [{ label: 'Comprar una posesión', to: '/guias/derechos-posesorios-uruguay' }],
+      },
+      {
+        heading: 'La promesa, sobre todo si pagás en cuotas',
+        body: 'Hay terrenos que el dueño vende financiados: firmás una promesa, pagás cuotas y escriturás al final. Hasta la escritura el dueño sigue siendo otro. Lo que te protege es inscribir la promesa en el Registro: desde ese momento tu derecho vale frente a una venta o un gravamen posterior, y al terminar de pagar podés exigir la escritura. Preguntá qué pasa si te atrasás, en qué moneda y con qué ajuste van las cuotas, y quién paga la contribución mientras tanto. Un boleto privado sin inscribir no te da eso.',
+        links: [{ label: 'Promesa de compraventa', to: '/guias/promesa-de-compraventa-uruguay' }],
+      },
+      {
+        heading: 'Padrón compartido, propiedad horizontal y barrio privado',
+        body: 'Preguntá si comprás un padrón entero, una unidad o una parte. En una urbanización en propiedad horizontal cada lote es una unidad de un padrón matriz, las calles y los espacios comunes son de todos, hay gastos comunes y el lote no se vuelve a dividir. Sólo se permite en suelo urbano o suburbano. Comprar «el 10 %» de un padrón es otra cosa: quedás como dueño en común de todo el predio con los demás, no de un lote propio, aunque te muestren un croquis con tu pedazo marcado. Pedí el reglamento, las últimas actas y la deuda de gastos comunes.',
+      },
+      {
+        heading: 'Los impuestos: al comprar y todos los años',
+        body: 'Al comprar pagás el Impuesto a las Trasmisiones Patrimoniales (ITP), y también lo pagan una promesa y una cesión de posesión. Después el terreno paga aunque esté vacío. El impuesto a los baldíos es departamental, así que cada intendencia decide a quién alcanza: Paysandú lo cobra a los terrenos urbanos sin construir y Maldonado exonera, a pedido, terrenos parquizados de zonas balnearias. Sumá escribano y, si hay, inmobiliaria. Y antes de firmar, que el vendedor muestre los certificados al día: el estudio de deudas va antes de la seña.',
+        table: {
+          headers: ['Impuesto', 'Cuánto', 'Cuándo'],
+          rows: [
+            [
+              'ITP',
+              '2 % el comprador y 2 % el vendedor, sobre el valor real de Catastro actualizado o el precio, el que sea menor',
+              'Al comprar',
+            ],
+            [
+              'Contribución inmobiliaria',
+              'La fija cada intendencia; la rural, el Parlamento',
+              'Todos los años',
+            ],
+            [
+              'Impuesto de Primaria',
+              'No paga el padrón con valor imponible menor a $ 282.612 (2026)',
+              'Todos los años',
+            ],
+            ['Impuesto a los baldíos', 'Lo define cada intendencia', 'Todos los años'],
+          ],
+        },
+        links: [
+          { label: 'Calcular el ITP', to: '/impuesto-a-las-trasmisiones-patrimoniales-uruguay' },
+          { label: 'Contribución inmobiliaria', to: '/contribucion-inmobiliaria-uruguay' },
+          { label: 'Impuesto de Primaria', to: '/impuesto-de-primaria-uruguay' },
+          { label: 'Costos de escrituración', to: '/guias/costos-de-escrituracion-uruguay' },
+        ],
+      },
+      {
+        heading: 'El permiso para construir y las casas prefabricadas',
+        body: 'Construir en cualquier parte del país está condicionado a una autorización previa; la excepción es la vivienda del productor rural y las construcciones del campo. La ley habla de construir y no distingue materiales: una casa prefabricada, un contenedor o un kit de madera necesitan que preguntes el permiso igual que una de ladrillo. Que el fabricante diga «no lleva permiso» no te cubre: la intendencia puede parar la obra y demolerla a tu costo. En Maldonado, por ejemplo, el trámite lleva la firma de un técnico; Canelones tiene un permiso de vivienda económica con planos de la propia intendencia desde 8 UR. La obra además paga aportes al BPS, a cargo del dueño del terreno: la contribución unificada es 71,8 % de la mano de obra.',
+      },
+      {
+        heading: 'Si la idea es construir para alquilar',
+        body: 'Hacé la cuenta con el terreno, la compra, los servicios, el proyecto, el permiso, la obra, los aportes y lo que falta para que alguien viva ahí. No hay un costo oficial de construcción por m²: pedí presupuestos. La autoconstrucción del BPS es para quien va a vivir en la casa y su familia; si la obra es para alquilar, no la des por hecha. Separá alquiler anual y temporada: son dos ingresos alternativos y no se suman. Un alquiler turístico tiene registro propio. Y verificá que el uso esté permitido en ese padrón antes de contar una sola noche.',
+        links: [
+          { label: 'Alquiler de temporada', to: '/alquiler-de-temporada-uruguay' },
+          { label: 'Registro de alquiler turístico', to: '/registro-alquiler-turistico-uruguay' },
+        ],
+      },
+      {
+        heading: 'Qué dice y qué no dice el precio por m²',
+        body: 'Sirve para comparar lotes parecidos: misma zona, mismo tamaño, misma categoría de suelo. No sirve para comparar un solar de 300 m² con uno de 2.000, porque los grandes suelen pedir menos por metro, ni un lote con título con una posesión. Tampoco dice cuánto se pagó: los avisos muestran lo que se pide. Un precio muy por debajo de la zona es una pregunta, no una respuesta. Descartá primero una superficie mal escrita, un lote que se inunda, uno que está en otro balneario o derechos en lugar de propiedad.',
+      },
+      {
+        heading: 'Cómo usar nuestro directorio de terrenos',
+        body: 'En los terrenos en venta podés filtrar por zona, precio, superficie, precio por m², categoría de suelo, servicios que declara el aviso y distancia al mar, y verlos en el mapa. En las oportunidades están los que piden bastante menos que lotes parecidos de otros anunciantes, los que dan para mirar una cuenta de alquiler y los de zonas que crecieron, cada uno con el motivo y lo que falta verificar. La categoría de suelo y la inundación salen de mapas oficiales cuando el aviso publica un punto; si no, dice «sin dato». Ninguna de las dos páginas reemplaza la respuesta de la intendencia ni el estudio del escribano.',
+        links: [
+          { label: 'Terrenos en venta', to: '/terrenos-en-venta-uruguay' },
+          { label: 'Oportunidades en terrenos', to: '/oportunidades-terrenos-uruguay' },
+        ],
+      },
     ],
     steps: [
       {
-        name: 'Conseguí el padrón',
-        text: 'Pedí el número de padrón del terreno; es su identificación catastral (Catastro), la llave que se usa también en el registro para verificar todo lo demás.',
+        name: 'Pedí el padrón',
+        text: 'Número, departamento y localidad catastral. Sacá la cédula catastral gratis y compará la superficie con la del aviso.',
       },
       {
-        name: 'Encargá el estudio de título',
-        text: 'Un escribano confirma que el vendedor sea el titular y que no haya hipotecas, embargos ni vicios en la cadena de propiedad.',
+        name: 'Preguntá en la intendencia',
+        text: 'Categoría de suelo, uso, ocupación, retiros, altura, inundación y obras previstas, por escrito y para lo que querés construir.',
       },
       {
-        name: 'Revisá la mensura',
-        text: 'Con un agrimensor, verificá límites, superficie real y que no haya diferencias o invasiones con los predios vecinos.',
+        name: 'Presupuestá los servicios',
+        text: 'OSE, UTE y saneamiento con el padrón en la mano: si la red pasa por el frente o hay que extenderla, y cuánto sale.',
       },
       {
-        name: 'Consultá la intendencia',
-        text: 'Averiguá la zonificación, qué podés construir, retiros y si hay restricciones ambientales o de inundación en ese padrón.',
+        name: 'Andá al lugar',
+        text: 'Mejor después de una lluvia. Mirá por dónde se entra, los mojones, si alguien lo ocupa y qué cuentan los vecinos del agua.',
       },
       {
-        name: 'Chequeá servicios y deudas',
-        text: 'Confirmá acceso, agua de OSE, energía de UTE y saneamiento, y que el terreno esté al día de contribución y tributos.',
+        name: 'Encargá el título y el plano',
+        text: 'Un escribano estudia dueños, hipotecas, embargos y deudas; un agrimensor confirma los límites y la superficie.',
       },
       {
-        name: 'Firmá con todo verificado',
-        text: 'Recién con título limpio, mensura y sin deudas, avanzá con la promesa y la escritura ante escribano.',
+        name: 'Recién ahí, la promesa',
+        text: 'Con todo verificado, firmala ante escribano e inscribila en el Registro. Una seña antes de esos pasos es la plata más expuesta.',
+      },
+    ],
+    faqs: [
+      {
+        q: '¿Se puede construir una casa en un terreno rural?',
+        a: 'Depende del padrón y del plan de la intendencia. La ley permite la vivienda del productor rural y del personal del establecimiento en suelo rural productivo, y prohíbe las edificaciones que generen necesidad de servicios urbanos. Lo que no se puede es dividirlo en solares para vivienda. Preguntalo en la intendencia con el número de padrón antes de señar.',
+      },
+      {
+        q: '¿Cuál es el terreno más chico que se puede vender en Uruguay?',
+        a: 'Para crear un lote nuevo, la Ley 10.723 pide 300 m² en suelo urbano o suburbano, con excepciones. En suelo rural pide 5 hectáreas, o 3 en Montevideo, Canelones, San José, Maldonado y Colonia. Un padrón urbano más chico puede existir de antes; mirá que figure en Catastro con esa superficie.',
+      },
+      {
+        q: '¿Qué impuestos paga el que compra un terreno?',
+        a: 'El ITP: 2 % sobre el valor real de Catastro actualizado por inflación, o sobre el precio si es menor. Después, todos los años, la contribución inmobiliaria, Primaria si el valor imponible supera el mínimo y, donde la intendencia lo cobra, el impuesto a los baldíos.',
+      },
+      {
+        q: '¿Una casa prefabricada necesita permiso?',
+        a: 'Contá con que sí. La ley condiciona construir a la autorización de la intendencia y no distingue por materiales; la excepción escrita es la del suelo rural productivo. Pedí la respuesta de tu intendencia por escrito antes de pagar la casa.',
+      },
+      {
+        q: '¿Conviene comprar un terreno en cuotas con el dueño?',
+        a: 'Puede servir, pero lo que te protege es la promesa inscripta en el Registro, no el recibo de cada cuota. Hacé estudiar el título antes de la primera entrega y sumá todas las cuotas: compará ese total con lo que piden al contado por lotes parecidos.',
+      },
+      {
+        q: '¿Un terreno barato es una oportunidad?',
+        a: 'No por el precio solo. Primero descartá que se venda la posesión, que se inunde, que no tenga servicios, que la superficie esté mal o que el suelo sea rural. Si después de eso sigue pidiendo menos que otros parecidos, recién ahí hay algo para mirar.',
+      },
+    ],
+    related: [
+      { label: 'Oportunidades en terrenos', to: '/oportunidades-terrenos-uruguay' },
+      { label: 'Comprar tu primera vivienda', to: '/guias/comprar-primera-vivienda-uruguay' },
+      { label: 'Costos de escrituración', to: '/guias/costos-de-escrituracion-uruguay' },
+      { label: 'Promesa de compraventa', to: '/guias/promesa-de-compraventa-uruguay' },
+      { label: 'Comisión inmobiliaria', to: '/guias/comision-inmobiliaria-uruguay' },
+    ],
+    sources: [
+      {
+        label:
+          'Ley 18.308, artículo 31: «los suelos de categoría rural quedan, por definición, excluidos de todo proceso de urbanización, de fraccionamiento con propósito residencial»',
+        url: 'https://www.impo.com.uy/bases/leyes/18308-2008/31',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 18.308, artículo 32: qué servicios tiene el suelo urbano consolidado',
+        url: 'https://www.impo.com.uy/bases/leyes/18308-2008/32',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 18.308, artículo 34: suelo con el atributo de potencialmente transformable',
+        url: 'https://www.impo.com.uy/bases/leyes/18308-2008/34',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 18.308, artículo 35: fraccionar o construir necesita autorización',
+        url: 'https://www.impo.com.uy/bases/leyes/18308-2008/35',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 18.308, artículo 39: qué se puede edificar en suelo rural',
+        url: 'https://www.impo.com.uy/bases/leyes/18308-2008/39',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 18.308, artículo 40: edificar en suelo urbano y pagar la conexión',
+        url: 'https://www.impo.com.uy/bases/leyes/18308-2008/40',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 18.308, artículo 49 (redacción de la Ley 20.212): zonas inundables',
+        url: 'https://www.impo.com.uy/bases/leyes/18308-2008/49',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 18.308, artículo 50: edificar en la costa',
+        url: 'https://www.impo.com.uy/bases/leyes/18308-2008/50',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 18.308, artículo 68: obras en infracción y demolición',
+        url: 'https://www.impo.com.uy/bases/leyes/18308-2008/68',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 10.723, artículo 11: «nulidad absoluta del fraccionamiento» y multa',
+        url: 'https://www.impo.com.uy/bases/leyes/10723-1946/11',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 10.723, artículo 13: lotes inundables y franja de 150 metros en la costa',
+        url: 'https://www.impo.com.uy/bases/leyes/10723-1946/13',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 10.723, artículo 16: superficie de los lotes urbanos y rurales',
+        url: 'https://www.impo.com.uy/bases/leyes/10723-1946/16',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Código de Aguas, artículo 153: faja de defensa de costas de 250 metros',
+        url: 'https://www.impo.com.uy/bases/codigo-aguas/14859-1978/153',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 17.292, artículo 48: urbanizaciones en propiedad horizontal',
+        url: 'https://www.impo.com.uy/bases/leyes/17292-2001/48',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 8.733, artículo 15: qué da la promesa inscripta',
+        url: 'https://www.impo.com.uy/bases/leyes/8733-1931/15',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Texto Ordenado, Título 19, artículo 1: qué operaciones pagan ITP',
+        url: 'https://www.impo.com.uy/bases/todgi2023/101-2024/1_T19',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Texto Ordenado, Título 19, artículo 5: sobre qué monto se calcula el ITP',
+        url: 'https://www.impo.com.uy/bases/todgi2023/101-2024/5_T19',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Texto Ordenado, Título 19, artículo 7: tasas del ITP',
+        url: 'https://www.impo.com.uy/bases/todgi2023/101-2024/7_T19',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Constitución, artículo 297: contribución e impuesto a los baldíos',
+        url: 'https://www.impo.com.uy/bases/constitucion/1967-1967/297',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Monto exonerado del Impuesto de Primaria, año 2026',
+        url: 'https://www.gub.uy/direccion-general-impositiva/impuesto-primaria/sobre-impuesto/monto-base-exonerado-impuesto-ensenanza-primaria',
+        publisher: 'DGI',
+      },
+      {
+        label: 'Área parquizada: exoneración del impuesto a los terrenos baldíos',
+        url: 'https://www.gub.uy/tramites/area-parquizada-exoneracion-tributaria-decretos-no-34131980-no-40362021-no-40802023-maldonado',
+        publisher: 'Intendencia de Maldonado',
+      },
+      {
+        label: 'Presupuesto 2026-2030, artículos 58 y 59: impuesto a los terrenos baldíos',
+        url: 'https://www.impo.com.uy/bases/resoluciones-junta-depart-paysandu/1173-2026',
+        publisher: 'Intendencia de Paysandú, en IMPO',
+      },
+      {
+        label: 'Ampliación de la red de agua o saneamiento',
+        url: 'https://www.gub.uy/tramites/solicitud-ampliacion-red-agua-yo-saneamiento-ose',
+        publisher: 'OSE',
+      },
+      {
+        label: 'Permiso de construcción de vivienda económica, obra nueva',
+        url: 'https://www.gub.uy/tramites/permiso-construccion-vivienda-economica-obra-nueva-canelones',
+        publisher: 'Intendencia de Canelones',
+      },
+      {
+        label: 'Decreto-Ley 14.411, artículo 5: los aportes son del dueño del inmueble',
+        url: 'https://www.impo.com.uy/bases/decretos-ley/14411-1975/5',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Aportación de la construcción: contribución unificada',
+        url: 'https://www.bps.gub.uy/837/aportacion-construccion.html',
+        publisher: 'BPS',
+      },
+      {
+        label: 'Autoconstrucción: quién puede pedirla',
+        url: 'https://www.bps.gub.uy/24619/',
+        publisher: 'BPS',
+      },
+      {
+        label: 'Mapas y tipos de inundación',
+        url: 'https://www.gub.uy/ministerio-ambiente/politicas-y-gestion/inundaciones',
+        publisher: 'Ministerio de Ambiente',
       },
     ],
   },
@@ -1849,6 +2182,12 @@ export const redditGuides: readonly Guide[] = [
       {
         heading: 'Patente y SOA: lo que sí o sí pagás',
         body: 'La patente de rodados es un tributo anual que depende del valor de aforo del vehículo, es decir de su modelo y año. Sigue siendo un tributo departamental, pero desde la Ley 18.860 el número dejó de decidirse departamento por departamento: una comisión con delegados de los intendentes, de la OPP y del Ministerio de Economía eleva antes del 31 de octubre de cada año la propuesta de valores de aforo y de alícuotas, y el Congreso de Intendentes la resuelve antes del 15 de noviembre (art. 4). Por eso, para un mismo vehículo, la patente es la misma en cualquier departamento, y la deuda te sigue aunque cambies de intendencia. Las bonificaciones tampoco las inventa cada intendencia: el Texto Ordenado del SUCIVE las fija de una sola forma para todo el país y dice que "serán únicas" —20% si pagás de una vez el monto anualizado dentro del plazo de la primera cuota que te vence, 10% si pagás cada cuota en fecha, y no son acumulables (art. 31 del Texto Ordenado del SUCIVE 2026, que el Congreso de Intendentes aprobó en su 6.ª Sesión Plenaria del 14 de noviembre de 2025; la regla en sí no es nueva: el propio artículo la remite a la sesión del Congreso del 30 de noviembre de 2012)—, y el contrato de fideicomiso les prohíbe a los gobiernos departamentales dar por su cuenta facilidades de pago o amnistías, o cualquier cosa que atente contra "la homogeneidad del monto del tributo de patente de rodados a nivel nacional", salvo que lo acuerde el Congreso de Intendentes. Lo que sí puede ser departamental es una exoneración nueva, y con condiciones: tiene que ser por el 100% del tributo, estar orientada a un público cautivo del departamento y presentarse igual al SUCIVE (art. 16). Aparte, todo auto debe tener el Seguro Obligatorio de Automóviles, el SOA, que cubre lesiones a personas en un accidente pero no los daños materiales. Son dos costos ineludibles: sin patente al día y sin SOA vigente no podés circular en regla ni transferir el vehículo.',
+        links: [
+          {
+            label: 'Autos que no pagan patente: hasta qué año del modelo',
+            to: '/guias/autos-que-no-pagan-patente-uruguay',
+          },
+        ],
       },
       {
         heading: 'Seguro voluntario: no es obligatorio pero conviene',

@@ -12,6 +12,12 @@ import {
   COMPUTER_TRACKED_VALUES,
 } from '../../utils/computadoras'
 import {
+  CONTENEDOR_TRACKED_SORTS,
+  CONTENEDOR_TRACKED_VALUES,
+  contenedorNormalize,
+  contenedorParams,
+} from '../../utils/contenedores'
+import {
   cortacespedNormalizeQuery,
   cortacespedQueryParams,
   CORTACESPED_TRACKED_SORTS,
@@ -128,6 +134,14 @@ const DIRECTORIES: Directory[] = [
     sorts: CORTACESPED_TRACKED_SORTS,
     sortParam: 'orden',
     roundTrip: input => cortacespedQueryParams(cortacespedNormalizeQuery(input)),
+  },
+  {
+    name: 'contenedores',
+    free: ['q', 'departamento', 'precioMinUsd', 'precioMaxUsd', 'm2Min', 'm2Max'],
+    values: CONTENEDOR_TRACKED_VALUES,
+    sorts: CONTENEDOR_TRACKED_SORTS,
+    sortParam: 'orden',
+    roundTrip: input => contenedorParams(contenedorNormalize(input)),
   },
   {
     name: 'solar',
