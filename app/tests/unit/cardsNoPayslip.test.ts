@@ -18,14 +18,11 @@ import {
   debitTop,
 } from '../../utils/cardsNoPayslip'
 import { DEBIT_CARDS, getDebitCard, rankedCards } from '../../utils/debitCards'
+import { DEBIT_RANKING_PAGE } from '../../utils/debitRankingPage'
 import { cardProgramPagePath, debitCardPagePath } from '../../utils/entityPageSlugs'
 
 const APP = join(__dirname, '..', '..')
 const PAGE = readFileSync(join(APP, 'pages', 'tarjetas-sin-recibo-de-sueldo-uruguay.vue'), 'utf8')
-const DEBIT_PAGE = readFileSync(
-  join(APP, 'pages', 'tarjetas-de-debito-uruguay', 'index.vue'),
-  'utf8'
-)
 
 const pageExists = (route: string): boolean => {
   const base = join(APP, 'pages', ...route.split('/').filter(Boolean))
@@ -187,6 +184,8 @@ describe('lo que la página no puede volver a decir', () => {
 describe('el enlace con el ranking de débito va en las dos direcciones', () => {
   it('la página enlaza al ranking de débito y el ranking enlaza de vuelta', () => {
     expect(PAGE).toContain("localePath('/tarjetas-de-debito-uruguay')")
-    expect(DEBIT_PAGE).toContain("localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')")
+    expect(DEBIT_RANKING_PAGE.related!.map(link => link.to)).toContain(
+      '/tarjetas-sin-recibo-de-sueldo-uruguay'
+    )
   })
 })

@@ -60,7 +60,10 @@
       </ul>
     </PageSection>
 
-    <CreatorVideos :page="USD_PURCHASE_PATH" title="¿Débito o crédito? En video" />
+    <CreatorVideos
+      page="/comprar-en-dolares-con-tarjeta-uruguay"
+      title="¿Débito o crédito? En video"
+    />
   </ContentPage>
 </template>
 
@@ -71,7 +74,7 @@ import { DEBIT_RANKING } from '~/utils/debitRankingPage'
 import { formatUsd } from '~/utils/entityPages'
 import { debitCardPagePath } from '~/utils/entityPageSlugs'
 import { sinkIncidents } from '~/utils/issuerIncidents'
-import { USD_PURCHASE_PAGE, USD_PURCHASE_PATH, USD_PURCHASE_TIPS } from '~/utils/usdPurchasePage'
+import { USD_PURCHASE_PAGE, USD_PURCHASE_TIPS } from '~/utils/usdPurchasePage'
 
 const localePath = useLocalePath()
 
