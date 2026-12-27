@@ -69,12 +69,8 @@
               <tbody>
                 <tr v-for="row in comparison.rows" :key="row.dimension.id">
                   <td>{{ row.dimension.label }} ({{ row.dimension.weight }}%)</td>
-                  <td :data-label="pair.a.shortName">
-                    <ProseText class="mb-0" :text="row.a" />
-                  </td>
-                  <td :data-label="pair.b.shortName">
-                    <ProseText class="mb-0" :text="row.b" />
-                  </td>
+                  <td :data-label="pair.a.shortName">{{ row.a }}</td>
+                  <td :data-label="pair.b.shortName">{{ row.b }}</td>
                   <td data-label="Gana">
                     {{
                       row.winner === 'tie'
