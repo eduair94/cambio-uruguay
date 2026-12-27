@@ -89,9 +89,9 @@ Lo comparten las páginas de alquiler y de venta: cada una pone su texto y su gu
         <tbody>
           <tr v-for="zone in zones" :key="`${zone.place}-${zone.department}`">
             <td data-label="">
-              <button type="button" class="cu-link depositos-zona" @click="pickZone(zone)">
+              <VBtn variant="text" size="small" class="cu-btn-flush" @click="pickZone(zone)">
                 {{ zone.place }}
-              </button>
+              </VBtn>
               <span v-if="zone.place !== zone.department" class="text-medium-emphasis">{{
                 zone.department
               }}</span>
@@ -230,11 +230,5 @@ const coverageRows = computed(() =>
 <style scoped>
 .depositos-zonas td {
   font-variant-numeric: tabular-nums;
-}
-.depositos-zona {
-  min-height: 24px;
-  margin-right: 8px;
-  font: inherit;
-  text-align: start;
 }
 </style>

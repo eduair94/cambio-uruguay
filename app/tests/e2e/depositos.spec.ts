@@ -58,6 +58,7 @@ const ROWS: StoredDeposito[] = Array.from({ length: 60 }, (_, at) => {
     ownerDirect: false,
     others: [],
     publishedAt: TODAY,
+    since: TODAY,
     firstSeen: TODAY,
     lastSeen: TODAY,
     trucks: at % 3 === 0 ? true : null,

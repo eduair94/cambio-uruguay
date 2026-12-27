@@ -101,7 +101,7 @@ export async function harvestCasaswebWarehouses(options: HarvestOptions = {}): P
       const read: CasaswebWarehousePage | null = html ? readCasaswebWarehousePage(html, op, now().toISOString()) : null;
       if (!read || read.currentPage !== page) { complete = false; notes.push(`${op}/${list}: página ${page} sin leer`); break; }
       pages++; cards += read.cards; total = Math.max(total, read.total);
-      for (const reading of read.readings) found.set(reading.id, reading);
+      for (const reading of read.readings) found.set(reading.id, { ...reading, partial: true });
       url = read.nextUrl;
     }
     if (cards < total * 0.97 - 2) complete = false;
@@ -112,7 +112,7 @@ export async function harvestCasaswebWarehouses(options: HarvestOptions = {}): P
     const html = await fetchPage(card.url).catch(() => null);
     const detail = html ? readCasaswebWarehouseDetail(html, card) : null;
     silent = detail ? 0 : silent + 1;
-    if (detail) { detailed++; found.set(card.id, detail); }
+    if (detail) { detailed++; found.set(card.id, { ...detail, partial: false }); }
   }
   if (silent >= 5) notes.push("las fichas no contestan");
   return { readings: [...found.values()], ok: found.size > 0, complete, note: [`${pages} páginas`, `${detailed} de ${found.size} fichas`, ...notes].join(", ") };

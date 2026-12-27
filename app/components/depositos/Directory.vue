@@ -240,7 +240,7 @@ const review = useDirectoryReview<DepositoListing>({
 })
 </script>
 
-<style opd>
+<style scoped>
 .results-title {
   /* La barra del sitio es fixed: sin este margen el encabezado de la lista queda tapado. */
   scroll-margin-top: 84px;

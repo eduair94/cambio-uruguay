@@ -1,6 +1,6 @@
 // What an advert says of a warehouse, read from its title and description. Calibrated on the 750 adverts
 // InfoCasas had on 26/12/2026: 41 % speak of lorries, 40 % of height, 10 % of three-phase power.
-import { measure, plain, service } from "../terrenos/text";
+import { measure, plain } from "../terrenos/text";
 import type { DepositoFacts, DepositoKind } from "./types";
 
 const PATTERNS: Readonly<Record<Exclude<keyof DepositoFacts, "heightM">, RegExp>> = {
@@ -23,6 +23,25 @@ const PATTERNS: Readonly<Record<Exclude<keyof DepositoFacts, "heightM">, RegExp>
   toRefurbish: /\b(?:(?:a|para) (?:reciclar|refaccionar|reformar|remodelar))\b/g,
   tenant: /\b(?:con (?:excelente |muy buena |buena )?renta|con inquilinos?|rent(?:a|abilidad) (?:actual|anual) (?:del?|de)|actualmente (?:alquilad[ao]|arrendad[ao]))\b/g,
 };
+
+/** "No entran camiones", "sin entrada para camiones", "no cuenta con corriente trifásica"; not "sin columnas con entrada para camiones". */
+const DENIED = /\b(?:sin|no|ni|tampoco|nunca|falta(?:n|ria)?|carece)(?:\s+(?:el|la|los|las|un|una|es|son|esta|hay|se|tiene|posee|cuenta|dispone|incluye|admite|permite|acepta|entran?|ingresan?|pasan?|apt[oa]s?|con|de|para|por|a|en|entrada|acceso|ingreso|corriente|energia|instalacion|habilitacion|servicios?|red|tod[oa]s?|cualquier|grandes))*\s*$/;
+/** "Posibilidad de trifásica", "ex planta del frigorífico": neither a yes nor a no. */
+const UNSURE = /\b(?:posibilidad(?:es)?|posible|opcion|futur[ao]s?|eventual|proyecto)\b(?:\s+[a-z]+){0,4}\s*$|\bex(?:\s+[a-z]+){0,3}\s*$/;
+/** "A 8 km de Pando, Ruta 101 y Zona Franca". */
+const NEARBY = /\b(?:a \d[\d.,]* ?(?:km|kms|kilometros|m|mts|metros|min|minutos|cuadras) de|cerca(?:n[oa])? (?:del?|al?)|proxim[oa] al?|metros de|pasos de|frente al?)\b[^.\n]{0,60}$/;
+
+/** true = stated, false = the advert denies it, null = silence, a possibility or somebody else's. */
+function claim(text: string, pattern: RegExp, name: string): boolean | null {
+  let refused = false;
+  for (const match of text.matchAll(pattern)) {
+    const clause = text.slice(Math.max(0, match.index - 90), match.index).split(/[;\n]|\.\s/).pop()!;
+    if (DENIED.test(clause)) { refused = true; continue; }
+    if (UNSURE.test(clause) || (name === "park" && NEARBY.test(clause))) continue;
+    return true;
+  }
+  return refused ? false : null;
+}
 
 /**
  * Names of places that contain a feature's word. "Frente al Parque de las Ciencias" is an address and
@@ -56,7 +75,7 @@ function height(whole: string): number | null {
 
 export function depositoFacts(title: string, description: string, bathrooms: number | null = null): DepositoFacts {
   const text = plain(`${title}\n${description}`).replace(NOISE, " ");
-  const read = Object.fromEntries(Object.entries(PATTERNS).map(([name, pattern]) => [name, service(text, pattern)])) as Omit<DepositoFacts, "heightM">;
+  const read = Object.fromEntries(Object.entries(PATTERNS).map(([name, pattern]) => [name, claim(text, pattern, name)])) as Omit<DepositoFacts, "heightM">;
   if (bathrooms !== null && bathrooms > 0) read.bathroom = true;
   return { ...read, heightM: height(text) };
 }
@@ -79,10 +98,18 @@ export function pricePlusVat(title: string, description: string): boolean {
     !/\b(?:un )?mes (?:de alquiler )?(?:\+|mas) iva\b/.test(text);
 }
 
-/** Withdrawn, or not a place to keep things: a home, a plot, a shop by the day. */
+const WAREHOUSE = /\b(?:galpon(?:es)?|deposi?tos?|industri\w*|naves?|logistic[oa]|bauleras?|box(?:es)?|taller(?:es)?|bodegas?|tinglados?)\b/;
+/** What the advert sells first, when it names something else: "Casa con galpón", "Chacra en venta con 3 galpones". */
+const HOME_OR_FARM = /\b(?:casas?|apartamentos?|aptos?|chacras?|campos?)\b/;
+/** A plot and nothing on it. "1.200 m² en terreno de 4.339" sells the building. */
+const PLOT = /(?<!\b(?:en|con|sobre|de) )\b(?:terrenos?|lotes?)\b/;
+
+/** Withdrawn, or not a place to keep things: a home or a farm that has a shed, a bare plot, a shop. */
 export function depositoRejected(title: string): boolean {
   const text = plain(title).replace(/[^a-z0-9 ]+/g, " ").trim();
   if (/^(?:vendid|alquilad|reservad|no disponible)/.test(text) || /\b(?:vendid[oa]|alquilad[oa]|reservad[oa])$/.test(text)) return true;
-  if (/\b(?:galpon|deposito|industrial|nave|logistic|baulera|box|taller|local|bodega)/.test(text)) return false;
-  return /^(?:(?:venta|alquiler|vendo|alquilo)(?: de)? )?(?:casa|apartamento|apto|terreno|chacra|campo|lote)\b/.test(text);
+  const warehouse = text.search(WAREHOUSE), other = text.search(HOME_OR_FARM);
+  // "Local depósito y apartamento" is a warehouse; "Local comercial" alone is a shop.
+  if (warehouse === -1) return PLOT.test(text) || other !== -1 || /\blocal comercial\b/.test(text);
+  return other !== -1 && other < warehouse && !/\blocal\b/.test(text.slice(0, other));
 }

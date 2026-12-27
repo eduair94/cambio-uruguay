@@ -51,6 +51,7 @@ const row = (over: Partial<StoredDeposito> = {}): StoredDeposito => ({
   ownerDirect: false,
   others: [],
   publishedAt: '2026-12-20',
+  since: '2026-12-20',
   firstSeen: '2026-12-26',
   trucks: true,
   office: true,
@@ -87,6 +88,7 @@ const ROWS = [
     trucks: null,
     heightM: 8,
     publishedAt: '2026-10-01',
+    since: '2026-10-01',
     others: [{ source: 'casasweb', url: 'https://example.com/2' }],
   }),
   row({
@@ -100,6 +102,7 @@ const ROWS = [
     m2: 2_000,
     office: false,
     publishedAt: null,
+    since: null,
   }),
   row({
     listingId: 'infocasas:4',
@@ -173,9 +176,9 @@ describe('la lista', () => {
     expect(ids({ orden: 'precio_asc' })).toEqual(['infocasas:1', 'infocasas:2', 'casasweb:3'])
     expect(ids({ orden: 'm2_asc' })).toEqual(['infocasas:2', 'infocasas:1', 'casasweb:3'])
     expect(ids({ orden: 'grande' })[0]).toBe('casasweb:3')
-    // Sin fecha del portal vale el día en que lo vimos.
-    expect(ids({})).toEqual(['casasweb:3', 'infocasas:1', 'infocasas:2'])
-    expect(ids({ dias: '30' })).toEqual(['casasweb:3', 'infocasas:1'])
+    // Uno sin fecha no pasa por nuevo.
+    expect(ids({})).toEqual(['infocasas:1', 'infocasas:2', 'casasweb:3'])
+    expect(ids({ dias: '30' })).toEqual(['infocasas:1'])
   })
 
   it('cada faceta de alternativas se cuenta sin su propio filtro', () => {
@@ -184,6 +187,11 @@ describe('la lista', () => {
     expect(facets.zona.map(item => item.value)).toEqual(['Unión'])
     // Una exigencia sí se cuenta sobre lo que queda: dice cuántos cumplen las dos.
     expect(search({ carga: 'camiones' }).facets.comodidades[0]?.title).toBe('Oficina (1)')
+  })
+
+  it('sin nada vigente no se presenta como un mercado vacío', () => {
+    expect(search({}, 'alquiler', [row({ lastSeen: '2026-12-01' })]).status).toBe('unavailable')
+    expect(search({ q: 'nada' }).status).toBe('ok')
   })
 
   it('pagina, y la página pedida se respeta', () => {

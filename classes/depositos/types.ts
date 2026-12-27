@@ -68,6 +68,8 @@ export interface DepositoReading {
   ownerDirect: boolean;
   /** YYYY-MM-DD, only when the portal says it. */
   publishedAt: string | null;
+  /** Only its card was read: the advert's own page did not answer. */
+  partial?: boolean;
   observedAt: string;
 }
 
@@ -104,6 +106,8 @@ export interface DepositoRow extends DepositoFacts {
   /** The same property in other adverts. */
   others: Array<{ source: DepositoSource; url: string }>;
   publishedAt: string | null;
+  /** The day it came out: the portal's, or our first sight of it once we were already reading that portal. `null` = nobody knows. */
+  since: string | null;
   /** YYYY-MM-DD: the first run that published it, and the last one that saw it. */
   firstSeen: string;
   lastSeen: string;

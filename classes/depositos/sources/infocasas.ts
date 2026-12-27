@@ -32,7 +32,7 @@ export function readInfoCasasWarehouse(row: InfoCasasWarehouseRow, observedAt: s
   const description = rentalDescription(row.description);
   const department = canonicalDepartment(String(row.locations?.state?.[0]?.name || ""));
   const country = flatten(String(row.locations?.country?.[0]?.name || ""));
-  const currency = parseCurrency(String(row.price?.currency?.name || "")) ?? "USD";
+  const currency = parseCurrency(String(row.price?.currency?.name || ""));
   if (!title || !department || (country && country !== "uruguay")) return null;
   let url: URL;
   try {
@@ -48,7 +48,7 @@ export function readInfoCasasWarehouse(row: InfoCasasWarehouseRow, observedAt: s
   const advertiser = infoCasasAdvertiser(row.owner, { url: url.href, title, description, observedAt });
   return {
     id: `infocasas:${id}:${op}`, source: "infocasas", op, url: url.href, title, description,
-    amount: hidden ? null : positive(row.price?.amount), currency,
+    amount: hidden || !currency ? null : positive(row.price?.amount), currency: currency ?? "USD",
     commonExpenses: expenses && expensesCurrency ? { amount: expenses, currency: expensesCurrency } : null,
     builtM2: positive(row.m2Built), m2: positive(row.m2), landM2: positive(row.m2Terrain),
     bathrooms: positive(row.bathrooms), department, place: places[0] ?? "", within: places[1] ?? "",

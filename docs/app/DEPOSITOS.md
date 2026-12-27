@@ -31,13 +31,21 @@ de negocio. Contestan los portales, sin precio por m² ni filtros de altura, cam
   y si se contradicen el aviso queda sin superficie y sin precio por m².
 - Un precio escrito por m² se convierte al total (`perM2`); una cifra imposible para el tamaño no entra
   en el resumen.
-- Un terreno, una chacra, un local a la calle o una casa con galpón no entran.
-- Lo repetido entre portales se une por zona, superficie y precio; `others` guarda los otros enlaces.
+- Un terreno pelado, una chacra, un local comercial o una casa con galpón no entran (`depositoRejected`, por
+  lo que nombra primero el título). Un terreno con galpón sí, con la superficie del galpón.
+- Lo repetido se une con el mismo precio y la misma superficie, más el barrio, el título o el vendedor en
+  común (`sameProperty`); dos superficies o dos barrios de un portal son dos lugares. `others` guarda los
+  otros enlaces.
+- «Posibilidad de trifásica» no es un sí, y «no entran camiones» es un no (`claim`).
+- **Casasweb y Mercado Libre no dicen el día.** Lo que trajeron la primera vez queda sin fecha (`since: null`):
+  va al final de «Más recientes» y no cumple «Publicado». Lo que aparece después lleva el día en que apareció.
 - Una baulera no entra en el precio típico: es otra escala.
 - El resumen exige la muestra de `MIN_SUMMARY_SAMPLE`, también por zona. Al lado del precio de la zona va
   la superficie del medio, porque el metro baja con el tamaño.
 - Sin teléfonos ni nombres de particulares.
-- Una corrida flaca no pisa la anterior; una fuente caída conserva lo suyo hasta que vence.
+- Una corrida flaca no pisa la anterior; una fuente caída conserva lo suyo hasta que vence,
+  sigue contando en las cifras y sus repetidos no vuelven sueltos (`carried`). Una ficha de Casasweb que no
+  contesta no borra lo que ya se sabía del aviso (`partial`).
 - El IVA de la guía sale del artículo 60 del Decreto 220/998 y de la consulta DGI 6.069 (leídos el
   26/12/2026). La pregunta de Bomberos enlaza al trámite, que no dice qué depósitos lo necesitan.
 

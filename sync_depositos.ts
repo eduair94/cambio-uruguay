@@ -13,8 +13,8 @@ import { harvestCasaswebWarehouses } from "./classes/depositos/sources/casasweb"
 import { harvestInfoCasasWarehouses } from "./classes/depositos/sources/infocasas";
 import { harvestMlWarehouses } from "./classes/depositos/sources/mercadolibre";
 import type { DepositoHarvest } from "./classes/depositos/sources/shared";
-import { DEPOSITO_FRESH_DAYS, depositoChanges, depositoRefusal, loadStoredDepositos, saveDepositos } from "./classes/depositos/store";
-import type { DepositoMeta, DepositoRun } from "./classes/depositos/types";
+import { DEPOSITO_FRESH_DAYS, depositoChanges, depositoRefusal, loadShownOf, loadStoredDepositos, saveDepositos } from "./classes/depositos/store";
+import type { DepositoMeta, DepositoRun, DepositoSource } from "./classes/depositos/types";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
 
 /** The job starts at :13 and the hourly chair job takes the Mercado Libre bridge at :23. */
@@ -39,21 +39,25 @@ async function main(): Promise<void> {
   const runs = Object.entries({ infocasas, casasweb, mercadolibre }).map(([key, run]): DepositoRun => ({ key: key as DepositoRun["key"], ok: run.ok, listings: run.readings.length, note: run.note }));
   for (const run of runs) console.log(`[depositos] ${run.ok ? "ok " : "FAIL"} ${run.key.padEnd(12)} ${run.listings} avisos :: ${run.note}`);
 
-  const { rows, unpublished, dropped } = buildDepositos([...infocasas.readings, ...casasweb.readings, ...mercadolibre.readings], usdUyu);
+  const readings = [...infocasas.readings, ...casasweb.readings, ...mercadolibre.readings], read = new Set(readings.map((reading) => reading.id));
+  // A portal that was not read to its end keeps on show what it had: count it, and fold its twins into it.
+  const missing = Object.entries({ infocasas, casasweb, mercadolibre }).filter(([, run]) => !run.complete).map(([key]) => key as DepositoSource);
+  if (!dryRun) await appConnection().asPromise();
+  const carried = dryRun ? [] : (await loadShownOf(missing, today)).filter((row) => !read.has(row.listingId));
+  const { rows, shown, partial, unpublished, dropped } = buildDepositos(readings, usdUyu, carried);
   const meta: DepositoMeta = {
-    generatedAt: new Date().toISOString(), usdUyu, listings: rows.length,
-    counts: { alquiler: rows.filter((row) => row.op === "alquiler").length, venta: rows.filter((row) => row.op === "venta").length },
-    runs, summary: summaryOf(rows), zones: zonesOf(rows), freshDays: DEPOSITO_FRESH_DAYS,
+    generatedAt: new Date().toISOString(), usdUyu, listings: shown.length,
+    counts: { alquiler: shown.filter((row) => row.op === "alquiler").length, venta: shown.filter((row) => row.op === "venta").length },
+    runs, summary: summaryOf(shown), zones: zonesOf(shown), freshDays: DEPOSITO_FRESH_DAYS,
   };
-  console.log(`[depositos] ${rows.length} propiedades (${meta.counts.alquiler} en alquiler, ${meta.counts.venta} en venta), rechazados ${dropped.rechazado}, repetidos ${dropped.repetido}; ${((Date.now() - started) / 1000).toFixed(0)} s`);
+  console.log(`[depositos] ${rows.length} propiedades leídas, ${shown.length} a la vista (${meta.counts.alquiler} en alquiler, ${meta.counts.venta} en venta), rechazados ${dropped.rechazado}, repetidos ${dropped.repetido}; ${((Date.now() - started) / 1000).toFixed(0)} s`);
   if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ meta, items: rows }));
   if (dryRun) return;
 
-  await appConnection().asPromise();
   const stored = await loadStoredDepositos();
   const refusal = depositoRefusal(rows.length, stored, today);
   if (refusal) throw new Error(`${refusal}: se conserva el directorio anterior`);
-  const changes = depositoChanges(stored, rows, unpublished, today);
+  const changes = depositoChanges(stored, rows, unpublished, today, partial);
   await saveDepositos(changes, meta, today);
   console.log(`[depositos] ${changes.changed.length} escritos, ${changes.same.length} sin cambios, ${changes.gone.length} borrados; ${((Date.now() - started) / 1000).toFixed(0)} s`);
 }

@@ -21,12 +21,16 @@ export default defineEventHandler(async (event): Promise<DepositoResponse> => {
       setResponseHeader(event, 'cache-control', 'no-store')
       return depositoEmpty(query, 'preparing')
     }
+    const today = new Date().toISOString().slice(0, 10)
+    const answer = depositoList(index, query, depositoOpOf(raw.op), today)
     setResponseHeader(
       event,
       'cache-control',
-      'public, max-age=600, s-maxage=600, stale-while-revalidate=86400'
+      answer.status === 'ok'
+        ? 'public, max-age=600, s-maxage=600, stale-while-revalidate=86400'
+        : 'no-store'
     )
-    return depositoList(index, query, depositoOpOf(raw.op), new Date().toISOString().slice(0, 10))
+    return answer
   } catch (error) {
     console.error('[depositos] sin lectura', error)
     setResponseHeader(event, 'cache-control', 'no-store')

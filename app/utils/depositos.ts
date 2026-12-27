@@ -89,6 +89,8 @@ export interface DepositoListing extends DepositoFacts {
   ownerDirect: boolean
   others: Array<{ source: DepositoSource; url: string }>
   publishedAt: string | null
+  /** El día en que salió: el del portal o, si ya lo leíamos, el primero en que lo vimos. null = no se sabe. */
+  since: string | null
   firstSeen: string
 }
 /** Lo que guarda el job. */
@@ -165,7 +167,7 @@ const DEMANDS = {
     entrepiso: ['Entrepiso', row => row.mezzanine === true],
     montacargas: ['Montacargas o puente grúa', row => row.hoist === true],
     frio: ['Cámara de frío', row => row.coldRoom === true],
-    bomberos: ['Habilitación de Bomberos', row => row.fire === true],
+    bomberos: ['Medidas contra incendios', row => row.fire === true],
   },
   comodidades: {
     oficina: ['Oficina', row => row.office === true],
@@ -356,7 +358,7 @@ export interface DepositoPriceLine {
 export function depositoPriceLine(
   row: Pick<
     DepositoListing,
-    'op' | 'price' | 'currency' | 'priceUsd' | 'plusVat' | 'usdM2' | 'expensesUsd'
+    'op' | 'price' | 'currency' | 'priceUsd' | 'perM2' | 'plusVat' | 'usdM2' | 'expensesUsd'
   >
 ): DepositoPriceLine {
   const notes: string[] = []
@@ -368,6 +370,8 @@ export function depositoPriceLine(
   if (row.plusVat) notes.push('+ IVA')
   if (row.currency === 'UYU' && row.priceUsd !== null) notes.push(`unos ${usd(row.priceUsd)}`)
   if (row.usdM2 !== null) notes.push(`${depositoUsdM2(row.usdM2)} por m²`)
+  // El aviso pide por metro: el total es una cuenta nuestra.
+  if (row.perM2) notes.push('el aviso da el precio por m²')
   if (row.expensesUsd !== null) notes.push(`gastos comunes ${usd(row.expensesUsd)}`)
   return {
     main:
@@ -443,9 +447,6 @@ function labelOf(name: DepositoListName, value: string): string {
   return name === 'fuente' ? (DEPOSITO_SOURCE_LABEL[value] ?? value) : value
 }
 
-/** Desde cuándo está: el día que dice el portal o el primero en que lo vimos. */
-export const depositoSince = (row: Pick<DepositoListing, 'publishedAt' | 'firstSeen'>): string =>
-  row.publishedAt ?? row.firstSeen
 const daysBefore = (today: string, days: number): string =>
   new Date(Date.parse(`${today}T12:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10)
 
@@ -495,7 +496,7 @@ function conditions(
   }
   if (query.dias) {
     const since = daysBefore(today, Number(query.dias))
-    tests.push(['', row => depositoSince(row) >= since])
+    tests.push(['', row => row.since !== null && row.since >= since])
   }
   const words = foldSearchText(query.q).split(' ').filter(Boolean)
   if (words.length)
@@ -504,7 +505,7 @@ function conditions(
 }
 
 const SORTS: Readonly<Record<DepositoSort, (row: DepositoListing) => number>> = Object.freeze({
-  recientes: row => -Date.parse(depositoSince(row)),
+  recientes: row => (row.since === null ? Infinity : -Date.parse(row.since)),
   precio_asc: row => row.priceUsd ?? Infinity,
   precio_desc: row => -(row.priceUsd ?? -Infinity),
   m2_asc: row => row.usdM2 ?? Infinity,
@@ -590,7 +591,8 @@ export function depositoList(
   matched.sort(compare(query.orden))
   const start = (query.pagina - 1) * DEPOSITO_PER_PAGE
   return {
-    status: 'ok',
+    // Nada vigente es un job caído, no un mercado vacío: la página no se indexa así.
+    status: scope.length ? 'ok' : 'unavailable',
     total: matched.length,
     page: query.pagina,
     perPage: DEPOSITO_PER_PAGE,
@@ -675,7 +677,7 @@ export function depositoPriceTiles(
       label: row.label,
       median: `${depositoUsdM2(row.usdM2.median)} por m²`,
       range: `(${row.op === 'venta' ? 'en total' : 'por mes'}, ${usdRange(row.usd.p25, row.usd.p75)})`,
-      n: `${row.n} avisos`,
+      n: `${row.n} avisos con precio`,
       params,
       active:
         Object.keys(current).length === Object.keys(params).length &&

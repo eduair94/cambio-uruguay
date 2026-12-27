@@ -17,6 +17,14 @@ describe("lo que dice el aviso", () => {
     expect(facts("Ex frigorífico reciclado").coldRoom).toBeNull();
     expect(facts("Está como para estrenar").brandNew).toBeNull();
   });
+  it.each([
+    ["No entran camiones", "trucks", false], ["No apto para camiones", "trucks", false], ["Sin entrada para camiones", "trucks", false],
+    ["Sin columnas con acceso para camiones", "trucks", true], ["Sin columnas, oficina y baño", "office", true],
+    ["No cuenta con corriente trifásica", "threePhase", false], ["Posibilidad de trifásica", "threePhase", null],
+    ["Posibilidad de realizar entrepiso", "mezzanine", null], ["Ex planta del frigorífico Castro", "coldRoom", null],
+    ["No tiene habilitación de bomberos", "fire", false], ["Habilitación de bomberos vigente", "fire", true],
+    ["A 8 km de Pando, Ruta 101 y Zona Franca", "park", null], ["Ubicado en Zona Franca", "park", true],
+  ] as const)("%s: %s %s", (text, name, value) => expect(facts(text)[name]).toBe(value));
   it("los baños que cuenta el portal valen como dichos", () => {
     expect(depositoFacts("Galpón", "", 2).bathroom).toBe(true);
     expect(depositoFacts("Galpón", "", null).bathroom).toBeNull();
@@ -44,8 +52,8 @@ describe("qué es y qué no entra", () => {
   ])("%s es %s", (title, kind) => expect(depositoKind(title)).toBe(kind));
 
   it("vendido, reservado o de otro rubro", () => {
-    for (const title of ["VENDIDO galpón en Aguada", "Galpón en Pando reservado", "Casa en venta con jardín", "Terreno en Ruta 8"]) expect(depositoRejected(title), title).toBe(true);
-    for (const title of ["Casa con galpón de 300 m2", "Terreno con galpón", "Venta de depósito"]) expect(depositoRejected(title), title).toBe(false);
+    for (const title of ["VENDIDO galpón en Aguada", "Galpón en Pando reservado", "Casa en venta con jardín", "Terreno en Ruta 8", "Venta casa con galpón", "Chacra en Venta en Canelones con 10Has, 3 galpones, 1 casa y apto", "Iza - Venta Local Comercial. CON RENTA", "2324/P/2 Venta Terreno La Blanqueada c/construccion"]) expect(depositoRejected(title), title).toBe(true);
+    for (const title of ["Terreno con galpón", "Venta de depósito", "Local depósito y apartamento", "VENTA Y ALQUILER LOCAL COMERCIAL GALPON DEPOSITO", "Venta 1200m2 en terreno de 4339m2 en Bella Vista", "Alquiler - Local Industrial- Chacra 5has con Galpon 600mt2"]) expect(depositoRejected(title), title).toBe(false);
   });
 
   it("el IVA del precio, no el de la comisión", () => {
