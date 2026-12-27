@@ -153,6 +153,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                 data-cta="rental-share-search"
                 @click="shareSearch"
               />
+              <!-- Con filtros puestos el encabezado del teléfono no lo lleva (abajo, en los estilos). -->
+              <VListItem
+                v-if="!closed"
+                prepend-icon="mdi-archive-clock-outline"
+                title="Alquilados y retirados"
+                :to="localePath(closedPage('alquileres').path)"
+              />
             </VList>
           </VMenu>
         </div>
@@ -837,6 +844,7 @@ import {
   type RentalQuickFilter,
 } from '~/utils/rentalQuickFilters'
 import { MUTUALISTA_SEDES } from '~/utils/mutualistaSedes'
+import { closedPage } from '~/utils/closedPages'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import { PROPERTY_MACRO_ZONES } from '~/utils/propertyMacroZones'
 import { splitRentalReference } from '~/utils/rentalReference'
@@ -2576,6 +2584,14 @@ watch(
   }
   .rentals-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Con filtros el copete no está y esta línea queda al lado de «Compartir»: con tres datos bajaba un
+   renglón y el primer aviso arrancaba 32 px más abajo (medido a 360 y 400 px, 27/12/2026). El
+   enlace a los alquilados está en el menú de tres puntos. */
+@media (max-width: 599px) {
+  .is-searching .rentals-provenance > .rentals-provenance__closed {
+    display: none;
   }
 }
 /* Hasta 400 px la barra no da para los dos textos con ícono: «IA» queda sola, y abajo de 360 se va
