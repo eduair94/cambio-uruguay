@@ -3566,7 +3566,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
           '- Descanso semanal: 36 horas ininterrumpidas que comprenden todo el domingo, y las partes acuerdan el día del descanso restante.\n' +
           '- Descanso intermedio con retiro: 30 minutos pagados.\n' +
           '- Descanso intermedio sin retiro: un mínimo de 2 horas, no remuneradas.\n' +
-          '- Descanso nocturno sin retiro: 9 horas continuas que no se puede interrumpir.',
+          '- Descanso nocturno sin retiro: 9 horas continuas que no se pueden interrumpir.',
       },
       {
         q: '¿Con cuántas horas accede a la mutualista?',

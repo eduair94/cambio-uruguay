@@ -559,12 +559,12 @@
           <li>
             <strong>Ingreso del hogar:</strong> pide <strong>15 UR como mínimo</strong>, que para un
             sueldo solo de este tamaño es casi todo el líquido.
-          </li>
-          <li>
-            <strong>Por qué no entra en la cuenta:</strong> no es un monto que se cobre ni una
-            puerta que esté abierta todos los meses.
           </li></BulletList
         >
+        <p>
+          No es un monto que se cobre ni una puerta que esté abierta todos los meses, así que no
+          entra en la cuenta.
+        </p>
         <p>
           Cómo funciona y cuándo mirar está en
           <NuxtLink :to="localePath('/subsidio-de-alquiler-uruguay')">subsidio de alquiler</NuxtLink

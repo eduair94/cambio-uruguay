@@ -481,7 +481,7 @@
               <strong>Si sos jornalero:</strong> tu jornal es el vigente y no un treintavo del
               sueldo.
             </li>
-            <li><strong>Si cobrás variable:</strong> es el promedio del año anterior.</li>
+            <li><strong>Si cobrás variable:</strong> tu jornal es el promedio del año anterior.</li>
             <li><strong>Si hay convenio:</strong> puede fijar más.</li></BulletList
           >
           <p>

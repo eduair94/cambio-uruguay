@@ -237,8 +237,7 @@
             <strong>Si se reitera:</strong> {{ TOLL_FINE_MULTIPLIER_REPEAT }} veces ese valor.
           </li>
           <li>
-            <strong>Daños y perjuicios:</strong> la multa se aplica, en los dos casos, sin perjuicio
-            de su cobro.
+            <strong>Daños y perjuicios:</strong> la multa se aplica sin perjuicio de su cobro.
           </li></BulletList
         >
         <p>

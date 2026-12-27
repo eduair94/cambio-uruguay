@@ -623,7 +623,7 @@
           Existe una <strong>exoneración confirmada</strong>: la deuda pública uruguaya está exenta
           de IRPF y de Impuesto al Patrimonio, tanto para residentes como para no residentes.
         </p>
-        <p>El tratamiento de cada caso es este:</p>
+        <p>Este es el detalle:</p>
         <BulletList
           ><li>
             <strong>Qué deuda pública:</strong> Bonos del Tesoro, Letras de Tesorería, Letras de

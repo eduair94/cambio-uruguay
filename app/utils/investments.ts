@@ -715,7 +715,7 @@ export const CUSTODY_INSOLVENCY: Readonly<{
     'Si tu corredor de bolsa quiebra, tus títulos no entran en la quiebra. Eso no es un seguro: no hay en Uruguay ningún fondo que te reponga lo que el corredor perdió, mezcló o nunca compró.\n' +
     'La Ley 18.627 dice esto del dinero y los valores que el intermediario mantiene en custodia por cuenta de sus clientes:\n' +
     '- No integran la masa activa de la liquidación.\n' +
-    '- No pueden embargarse por deudas suyas.\n' +
+    '- No pueden embargarse por deudas del intermediario.\n' +
     'Lo que la ley te da es que tus títulos no sirvan para pagarle a los acreedores del corredor, y eso vale exactamente lo que valga el registro donde figura que son tuyos.\n' +
     'Por eso la pregunta útil no es "¿está garantizado?" sino "¿dónde está anotado que es mío y quién lo custodia?".',
   protections: [

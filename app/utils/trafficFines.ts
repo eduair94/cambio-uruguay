@@ -755,7 +755,7 @@ export const CONVENIO_FACTS: readonly ConvenioFact[] = Object.freeze([
  * es publicar la ausencia: no sabemos qué interrumpe, y eso es exactamente lo que se dice.
  */
 export const CONVENIO_VS_PRESCRIPCION_NOTE =
-  'Si tenés deuda de patente de más de diez años y estás mirando la prescripción, ese es el orden: primero pedís la prescripción, después firmás algo.\n' +
+  'Si tenés deuda de patente de más de diez años y estás mirando la prescripción, este es el orden: primero pedís la prescripción, después firmás algo.\n' +
   'Ojo con trasladar mecánicamente la advertencia de las multas, pero ojo también con darla vuelta:\n' +
   '- En las multas: está escrito qué interrumpe la prescripción: convenio, notificación y cualquier reconocimiento expreso o tácito.\n' +
   '- En la patente: no está escrito. El artículo 18 del Texto Ordenado del SUCIVE 2026 fija los diez años y no regula la interrupción, así que no hay norma que te diga que reconocer la deuda no mueve el reloj.\n' +
