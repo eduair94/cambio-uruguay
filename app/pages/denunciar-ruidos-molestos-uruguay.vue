@@ -152,7 +152,7 @@
             </p>
             <div v-for="tip in tips" :key="tip.title" class="noise-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ tip.title }}</h3>
-              <p class="text-body-2 noise-prose mb-0">{{ tip.body }}</p>
+              <ProseText class="text-body-2 noise-prose mb-0" :text="tip.body" />
             </div>
           </section>
 

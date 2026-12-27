@@ -220,7 +220,15 @@ export const CHAIN_SCHEME_GUIDE = Object.freeze({
  * answer that is actually verified.
  */
 export const CHAIN_SCHEME_NOTE =
-  'Si llegaste buscando «telar», «célula de la abundancia», «flor», «mesa», «rueda» o «mandala de la abundancia», no lo vas a encontrar en esta lista — y esa ausencia no dice nada. El BCU publica advertencias sobre empresas identificadas con su nombre; el nombre popular con el que una invitación circula entre conocidos no es el nombre de ninguna empresa. Acá tampoco vamos a dictaminar si eso es legal o no: esta página reproduce al Banco Central, no emite veredictos. Lo que sí está verificado y publicado es qué hacer si ya pusiste plata: dejá de enviar más —el pedido de «un pago más para liberar el retiro» es parte del libreto—, juntá las pruebas (mensajes, comprobantes, quién te invitó), hacé la denuncia policial y, si hay una entidad financiera involucrada, informá al BCU.'
+  'Si llegaste buscando «telar», «célula de la abundancia», «flor», «mesa», «rueda» o «mandala de la abundancia», no lo vas a encontrar en esta lista, y esa ausencia no dice nada.\n' +
+  '- Qué publica el BCU: advertencias sobre empresas identificadas con su nombre.\n' +
+  '- El nombre popular: es el nombre con el que una invitación circula entre conocidos, y no es el nombre de ninguna empresa.\n' +
+  '- Si eso es legal o no: acá tampoco lo vamos a dictaminar; esta página reproduce al Banco Central, no emite veredictos.\n' +
+  'Lo que sí está verificado y publicado es qué hacer si ya pusiste plata:\n' +
+  '- Dejá de enviar más: el pedido de «un pago más para liberar el retiro» es parte del libreto.\n' +
+  '- Juntá las pruebas: mensajes, comprobantes, quién te invitó.\n' +
+  '- Hacé la denuncia policial.\n' +
+  '- Si hay una entidad financiera involucrada: informá al BCU.'
 
 /**
  * Substrings that mean "this person is asking about a chain scheme, not about a company".

@@ -256,7 +256,9 @@ export const SMALL_CLAIMS_FAQ = [
     id: 'puedo-sin-abogado',
     question: '¿Puedo reclamar sin abogado en Uruguay?',
     answer:
-      'En dos casos. En un reclamo de consumo por la Ley 18.507 la comparecencia «no requerirá asistencia letrada obligatoria» (art. 3) y el tope es de 100 UR de lo reclamado (art. 1). Fuera del consumo, el CGP exige abogado en todos los actos del proceso (art. 37.1) y sólo exceptúa los asuntos de cuantía menor a 20 UR ante Juzgados de Paz y de Conciliación, más el caso del interior donde no haya tres abogados en la localidad (art. 37.2).',
+      'En dos casos: en un reclamo de consumo por la Ley 18.507 y, fuera del consumo, en los asuntos que exceptúa el CGP.\n' +
+      '- Consumo: la comparecencia «no requerirá asistencia letrada obligatoria» (art. 3) y el tope es de 100 UR de lo reclamado (art. 1).\n' +
+      '- Fuera del consumo: el CGP exige abogado en todos los actos del proceso (art. 37.1). Sólo exceptúa los asuntos de cuantía menor a 20 UR ante Juzgados de Paz y de Conciliación, más el caso del interior donde no haya tres abogados en la localidad (art. 37.2).',
   },
   {
     id: 'cuanto-sale',
@@ -268,7 +270,12 @@ export const SMALL_CLAIMS_FAQ = [
     id: 'conciliacion-previa',
     question: '¿Tengo que ir a conciliación antes de demandar?',
     answer:
-      'En el proceso de consumo de la Ley 18.507, no: el numeral 6 del artículo 294 del CGP lo exceptúa expresamente. En los demás asuntos sí, porque antes de iniciar cualquier proceso hay que pedir audiencia de conciliación ante el Juzgado de Paz o de Conciliación del domicilio del demandado (CGP art. 293). Se prescinde de ella si no conocés el domicilio del demandado, si el demandado es desconocido o si vive fuera del departamento del tribunal competente.',
+      'En el proceso de consumo de la Ley 18.507, no: el numeral 6 del artículo 294 del CGP lo exceptúa expresamente. En los demás asuntos sí, salvo algunos casos.\n' +
+      'En esos otros asuntos, antes de iniciar cualquier proceso hay que pedir audiencia de conciliación ante el Juzgado de Paz o de Conciliación del domicilio del demandado (CGP art. 293).\n' +
+      'Se prescinde de ella en estos casos:\n' +
+      '- Si no conocés el domicilio del demandado.\n' +
+      '- Si el demandado es desconocido.\n' +
+      '- Si el demandado vive fuera del departamento del tribunal competente.',
   },
   {
     id: 'cuanto-tarda',
@@ -292,7 +299,12 @@ export const SMALL_CLAIMS_FAQ = [
     id: 'no-va-la-empresa',
     question: '¿Qué pasa si la empresa no va a la audiencia?',
     answer:
-      'La audiencia no se aplaza y el tribunal «tendrá por ciertos los hechos afirmados por el actor», salvo prueba en contrario (CGP art. 340.3, aplicable por el art. 2.2 de la Ley 18.507). En ese caso no se recibe prueba, el juez falla de inmediato y la condena no puede exceder el monto de la solicitud. Al revés también tiene consecuencia: si el que no va sos vos, se tiene como desistimiento de tu pretensión (CGP art. 340.2).',
+      'La audiencia no se aplaza y el tribunal «tendrá por ciertos los hechos afirmados por el actor», salvo prueba en contrario (CGP art. 340.3, aplicable por el art. 2.2 de la Ley 18.507).\n' +
+      'Si la empresa no va:\n' +
+      '- No se recibe prueba.\n' +
+      '- El juez falla de inmediato.\n' +
+      '- La condena no puede exceder el monto de la solicitud.\n' +
+      'Al revés también tiene consecuencia: si el que no va sos vos, se tiene como desistimiento de tu pretensión (CGP art. 340.2).',
   },
   {
     id: 'que-poner-en-el-escrito',

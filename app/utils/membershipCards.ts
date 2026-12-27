@@ -71,7 +71,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Más de 230 estaciones ANCAP adheridas en todo el país, la tienda online ancapuntos.com.uy, y la red de comercios de beneficios (gastronomía, hoteles, rent-a-car, cine, ANTEL, telepeaje y estacionamiento tarifado).',
     caveat:
-      'Tres cosas para tener claras antes de anotarse. (1) La tarjeta de fidelidad común NO deja canjear puntos por combustible: eso solo lo habilita la tarjeta BROU ANCAP, que ya es crédito o prepaga y por lo tanto es otro producto (acumula 10 puntos cada $ 50 gastados dentro de estaciones ANCAP y 10 cada $ 120 fuera). (2) El vencimiento de los puntos tiene DOS reglas distintas y conviene no confundirlas: en la tarjeta de fidelidad "los puntos vencen cuando la tarjeta no registra movimientos durante un período de 2 años", mientras que en el cobranding BROU ANCAP la cláusula 4.2 los limita a "un año desde el mes de generación del primer punto". (3) DUCSA no publica cuánto vale un ANCAPunto en pesos:',
+      'La tarjeta de fidelidad común no deja canjear puntos por combustible: eso solo lo habilita la tarjeta BROU ANCAP, que ya es crédito o prepaga y por lo tanto es otro producto.\n' +
+      'La tarjeta BROU ANCAP acumula 10 puntos cada $ 50 gastados dentro de estaciones ANCAP y 10 cada $ 120 fuera.\n' +
+      'El vencimiento de los puntos tiene dos reglas distintas y conviene no confundirlas:\n' +
+      '- En la tarjeta de fidelidad: "los puntos vencen cuando la tarjeta no registra movimientos durante un período de 2 años".\n' +
+      '- En el cobranding BROU ANCAP: la cláusula 4.2 los limita a "un año desde el mes de generación del primer punto".\n' +
+      'DUCSA no publica cuánto vale un ANCAPunto en pesos.',
     sources: [
       'https://www.ancapuntos.com.uy/',
       'https://www.ancapuntos.com.uy/preguntas-frecuentes-ancapuntos',
@@ -89,7 +94,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'ANTEL (Administración Nacional de Telecomunicaciones), empresa estatal uruguaya de telecomunicaciones. Es un beneficio incluido en el servicio móvil, no un producto financiero: no hay tarjeta de crédi',
     category: 'entretenimiento',
     isFree: true,
-    cost: 'Gratis. No hay cuota de socio, alta ni membresía: viene incluido por ser cliente móvil de Antel, y ninguna de las fichas oficiales menciona un costo de adhesión. No es un producto financiero: no interviene tarjeta de crédito, débito ni prepaga (no confundir con el «Banco República 2x1» de Visa/Mastercard que Grupocine ofrece en paralelo en la misma cartelera). Sin confirmar: Antel no publica en ninguna parte si marcar el USSD (*789*1#, *789*6#, *789#) tiene costo. Fuente: https://www.antel.com.uy/personas/promociones/beneficios/descuentos/entretenimiento',
+    cost:
+      'Gratis: no hay cuota de socio, alta ni membresía. Viene incluido por ser cliente móvil de Antel, y ninguna de las fichas oficiales menciona un costo de adhesión.\n' +
+      '- Sin tarjetas: no es un producto financiero, no interviene tarjeta de crédito, débito ni prepaga.\n' +
+      '- Otro 2x1 en Grupocine: no lo confundas con el «Banco República 2x1» de Visa/Mastercard que Grupocine ofrece en paralelo en la misma cartelera.\n' +
+      '- Sin confirmar: Antel no publica en ninguna parte si marcar el USSD (*789*1#, *789*6#, *789#) tiene costo.\n' +
+      'Fuente: https://www.antel.com.uy/personas/promociones/beneficios/descuentos/entretenimiento',
     digital: 'app',
     howToGet: [
       'No hay que inscribirse ni sacar ninguna tarjeta: alcanza con tener un servicio móvil Antel activo. La ficha de Cine Impacto lo dice textual: «Válido solamente para clientes móviles de Antel».',
@@ -121,7 +131,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Uruguay. Cubre Montevideo (Grupocine ×3, LIFE ×4, MOVIE ×4, Cinemateca, Gravity Plaza Italia, Sodre), Canelones (Grupocine Las Piedras, LIFE Costa Urbana, Gravity CarOne), Maldonado (Grupocine Punta del Este, LIFE Punta Shopping, Gravity Punta Shopping, Cines del Este), Rivera (Grupocine Siñeriz), R',
     caveat:
-      'Lo que SÍ quedó firme: la página oficial responde hoy (19-08-2026), y Grupocine confirma el beneficio del lado del comercio con el mismo código: «Antel 2x1 — Marcá al *789*1#, recibirás un código por SMS... Válido todos los días en todos los complejos comprando en boleterías y canje web». Es decir, no es una página vieja olvidada: hay convenio vivo. Lo que NO pude confirmar: 1) OJO CON LOS CÓDIGOS VIEJOS QUE CIRCULAN. El código vigente para cines es *789*1#, confirmado por Antel Y por Grupocine. Pero el propio Antel tuiteó *789*2# para Grupocine en febrero de 2025, y hay artículos de terceros (descuento.uy, del 02-08-2017) con una tabla completamente distinta (*789*2*#, *789*2*2#, *789*3#.',
+      'El beneficio está vigente y el código para cines es *789*1#, confirmado por Antel y por Grupocine. Ojo con los códigos viejos que circulan.\n' +
+      '- Página oficial: responde hoy (19-08-2026). No es una página vieja olvidada: hay convenio vivo.\n' +
+      '- Grupocine: lo confirma del lado del comercio, con el mismo código: «Antel 2x1 — Marcá al *789*1#, recibirás un código por SMS... Válido todos los días en todos los complejos comprando en boleterías y canje web».\n' +
+      'Lo que no pudimos confirmar es lo de los otros códigos que circulan:\n' +
+      '- Código tuiteado por Antel: el propio Antel tuiteó *789*2# para Grupocine en febrero de 2025.\n' +
+      '- Artículos de terceros: hay algunos (descuento.uy, del 02-08-2017) con una tabla completamente distinta (*789*2*#, *789*2*2#, *789*3#).',
     sources: [
       'https://www.antel.com.uy/personas/promociones/beneficios/descuentos/entretenimiento',
       'https://www.antel.com.uy/personas/promociones/beneficios/descuentos',
@@ -137,7 +152,13 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Departamento de Cultura de la Intendencia de Montevideo. Oficina de atención al estudiante en el Edificio Anexo de la IM, Soriano 1426 esq. Santiago de Chile, piso 2 (lunes a viernes de 13 a 18 h), te',
     category: 'joven',
     isFree: true,
-    cost: 'Gratis. No hay cuota ni copago por entrada. Las preguntas frecuentes oficiales dicen textualmente «¡No, las entradas son gratuitas!» y «Montevideo Libre no realiza convenios que impliquen desembolso de dinero por parte de los estudiantes»; además aclaran que «Montevideo Libre no acepta descuentos ni promociones» y que si una sala te quiere cobrar hay que avisarle a la oficina con sala, espectáculo, día, hora y nombre de quien te atendió (https://montevideo.gub.uy/app/mvdlibre/publico/preguntasFrecuentes.xhtml).',
+    cost:
+      'Gratis. No hay cuota ni copago por entrada.\n' +
+      'Las preguntas frecuentes oficiales (montevideo.gub.uy/app/mvdlibre/publico/preguntasFrecuentes.xhtml) lo dicen textualmente:\n' +
+      '- Entradas: «¡No, las entradas son gratuitas!».\n' +
+      '- Convenios: «Montevideo Libre no realiza convenios que impliquen desembolso de dinero por parte de los estudiantes».\n' +
+      '- Descuentos: «Montevideo Libre no acepta descuentos ni promociones».\n' +
+      'También aclaran que, si una sala te quiere cobrar, hay que avisarle a la oficina con sala, espectáculo, día, hora y nombre de quien te atendió.',
     digital: 'sin confirmar',
     howToGet: [
       '1) Chequeá que tu centro de estudio esté en Montevideo y sea de los habilitados. Según las preguntas frecuentes oficiales entran: 4º, 5º y 6º de liceo (incluidos Liceo Militar, Impulso, Jubilar, Ánima y Proces, en turnos matutino, vespertino y nocturno), bachilleratos y cursos terciarios de UTU,…',
@@ -169,7 +190,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Solo Montevideo, y solo en las salas y funciones publicadas en la cartelera de Montevideo Libre. El listado oficial de locales tiene 61 entradas: teatros municipales y estatales (Solís, Verdi, Zitarrosa, Florencio Sánchez, Teatro de Verano, Sala Lazaroff, Sala Experimental de Malvín, Auditorio Adela',
     caveat:
-      'Formato: NO pude confirmar que hoy se emita ninguna tarjeta plástica ni que exista una app. El material oficial vigente no menciona plástico en ningún lado: el acceso es una habilitación en base de datos que se consulta iniciando sesión con usuario gub.uy en la web, y en la boletería lo que se presenta es la cédula de identidad, no una tarjeta. El plástico que se retiraba en el Teatro Solís pidiéndolo al 1950 5013 pertenece al lanzamiento de noviembre de 2013 (fuente: Municipio C, 07/11/2013) y ya no figura en ninguna página actual. Por eso marqué «sin confirmar» en vez de elegir app o plástico: la realidad es «cuenta web gub.uy + cédula», que el enum no contempla. La Intendencia además dejó',
+      'No pudimos confirmar que hoy se emita ninguna tarjeta plástica ni que exista una app: se accede con una cuenta web gub.uy y la cédula.\n' +
+      'El material oficial vigente no menciona plástico en ningún lado. El acceso es una habilitación en base de datos, y funciona así:\n' +
+      '- En la web: se consulta iniciando sesión con usuario gub.uy.\n' +
+      '- En la boletería: lo que se presenta es la cédula de identidad, no una tarjeta.\n' +
+      'El plástico que se retiraba en el Teatro Solís pidiéndolo al 1950 5013 pertenece al lanzamiento de noviembre de 2013 (fuente: Municipio C, 07/11/2013) y ya no figura en ninguna página actual.',
     sources: [
       'https://montevideo.gub.uy/app/mvdlibre/publico/home.xhtml',
       'https://montevideo.gub.uy/app/mvdlibre/publico/preguntasFrecuentes.xhtml',
@@ -187,7 +212,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Montevideo Shopping — SHOPPING CENTERS (Uruguay) S.A., RUT 211383670010, Luis Alberto de Herrera 1290, Montevideo',
     category: 'shopping',
     isFree: true,
-    cost: 'Gratis, sin cuota de socio ni obligación de compra. La web oficial dice textual: "Pueden inscribirse de forma gratuita en nuestro Stand de Atención al cliente con su cédula y recibir su Tarjeta de Tremendo, con 10 tazos de bienvenida" (montevideoshopping.com.uy/tremendo). La nota de montevideo.com.uy del 04-07-2024 confirma: "Su participación no implica obligación de compras". No es tarjeta de crédito, débito ni prepaga: es un carné plástico de club infantil, sin función de pago y fuera de la órbita del BCU.',
+    cost:
+      'Gratis, sin cuota de socio ni obligación de compra.\n' +
+      '- Según la web oficial: "Pueden inscribirse de forma gratuita en nuestro Stand de Atención al cliente con su cédula y recibir su Tarjeta de Tremendo, con 10 tazos de bienvenida" (montevideoshopping.com.uy/tremendo).\n' +
+      '- Nota de montevideo.com.uy del 04-07-2024: confirma que "Su participación no implica obligación de compras".\n' +
+      '- Tipo de tarjeta: no es de crédito, débito ni prepaga; es un carné plástico de club infantil, sin función de pago y fuera de la órbita del BCU.',
     digital: 'plastico',
     howToGet: [
       'Ir presencialmente a Montevideo Shopping (Luis Alberto de Herrera 1290, Montevideo). No hay alta online.',
@@ -219,7 +248,13 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Solo en Montevideo Shopping (Luis Alberto de Herrera 1290, Montevideo). El alta y el canje de premios se hacen en el Stand de Atención al Cliente. Algunos premios se usan en el propio shopping (entradas de cine en MOVIE, que figura como local del centro) y otros en Cheers.',
     caveat:
-      "Lo verificado sale del HTML crudo de la página oficial (mecánica de tazos, edades, alta gratuita) y del catálogo de premios renderizado el 19-08-2026. Lo que NO pude confirmar: 1) Los precios en tazos de los premios están DENTRO de imágenes (el catálogo es un embed de ShortStack sin texto), los leí de las imágenes y la propia web aclara 'Canje sujeto a disponibilidad del momento', así que pueden cambiar sin aviso. De hecho, la lista vieja de premios que estaba escrita en la página (entrada de cine a 60, peluches a 70, teatro portátil a 150) está COMENTADA en el HTML: quedó desactualizada y no coincide con el catálogo vigente. 2) La web no dice si los tazos vencen, si la tarjeta es nominativa",
+      "Los precios en tazos de los premios pueden cambiar sin aviso: la propia web aclara 'Canje sujeto a disponibilidad del momento'. Tampoco dice si los tazos vencen ni si la tarjeta es nominativa.\n" +
+      'No pudimos confirmar esos precios en un texto: están dentro de imágenes (el catálogo es un embed de ShortStack sin texto) y los leímos de ahí.\n' +
+      'La lista vieja de premios que estaba escrita en la página quedó desactualizada: está comentada en el HTML y no coincide con el catálogo vigente. Decía:\n' +
+      '- Entrada de cine: a 60.\n' +
+      '- Peluches: a 70.\n' +
+      '- Teatro portátil: a 150.\n' +
+      'Lo verificado sale del HTML crudo de la página oficial (mecánica de tazos, edades, alta gratuita) y del catálogo de premios renderizado el 19-08-2026.',
     sources: [
       'https://montevideoshopping.com.uy/tremendo',
       'https://montevideoshopping.com.uy/premios-tremendo',
@@ -237,7 +272,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'ALIAN S.A. — titular, administradora y organizadora del programa. Las bases la habilitan a que Comisión Administradora Punta Carretas Shopping Center S.A. participe en la organización y administración',
     category: 'shopping',
     isFree: true,
-    cost: 'Gratis, verificado en dos fuentes oficiales: las bases (sección 2) dicen textual "El registro es gratuito e intransferible" y la FAQ oficial (Q22) responde "La adhesión al programa es gratuita". La app figura como gratuita en la App Store, con ALIAN SA como desarrollador (la misma sociedad que las bases declaran titular del programa). No hay cuota de alta ni de mantenimiento. Nota: no se pudo abrir la ficha de Google Play (se arma por JavaScript), así que el "gratis" en Android queda sin verificar de forma directa.',
+    cost:
+      'Gratis, verificado en dos fuentes oficiales. No hay cuota de alta ni de mantenimiento.\n' +
+      '- Bases (sección 2): dicen textual "El registro es gratuito e intransferible".\n' +
+      '- FAQ oficial (Q22): responde "La adhesión al programa es gratuita".\n' +
+      '- App Store: la app figura como gratuita, con ALIAN SA como desarrollador (la misma sociedad que las bases declaran titular del programa).\n' +
+      '- Google Play: no pudimos abrir la ficha (se arma por JavaScript), así que el "gratis" en Android queda sin verificar de forma directa.',
     digital: 'app',
     howToGet: [
       'Descargá la app "Punta Carretas" (gratis) desde App Store o Google Play. Es el único canal de alta: el registro se hace exclusivamente por la app.',
@@ -272,7 +312,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Solo dentro de Punta Carretas Shopping Center (José Ellauri 350, Montevideo), en los locales con beneficio activo, más las marcas que tengan alianzas con el plan de fidelidad Amigos. Para acumular puntos quedan EXCLUIDOS siete comercios que no participan: Supermercado Disco, estación de servicio DIS',
     caveat:
-      'Lo que NO pude verificar: el catálogo de descuentos concretos vive únicamente dentro de la app; ni la web ni los PDF oficiales publican qué local da qué porcentaje, ni en qué consiste exactamente el beneficio de cumpleaños. Así que no hay un solo porcentaje de descuento verificable desde afuera. LETRA CHICA Y CONTRADICCIONES DETECTADAS: (1) Las propias bases se contradicen con los niveles. La sección 5 los define como "Nivel 1: 0 a 150 puntos / Nivel 2: 0 a 400 puntos / Nivel 3: 0 a 600 puntos", rangos superpuestos que arrancan todos en 0 y que parecen un error de redacción; lo operativo surge de la sección 6, que dice que pasando los 150 puntos subís a Nivel 2 y pasando los 400 subís a Nive',
+      'No hay un solo porcentaje de descuento verificable desde afuera: el catálogo de descuentos concretos vive únicamente dentro de la app.\n' +
+      'Ni la web ni los PDF oficiales publican qué local da qué porcentaje, ni en qué consiste exactamente el beneficio de cumpleaños. No lo pudimos verificar.\n' +
+      'Además, las propias bases se contradicen con los niveles:\n' +
+      '- Sección 5: los define como "Nivel 1: 0 a 150 puntos / Nivel 2: 0 a 400 puntos / Nivel 3: 0 a 600 puntos", rangos superpuestos que arrancan todos en 0 y que parecen un error de redacción.\n' +
+      '- Sección 6: de acá surge lo operativo. Dice que pasando los 150 puntos subís a Nivel 2.',
     sources: [
       'https://www.puntacarretas.com.uy/programas/6/programa-amigos/',
       'https://www.puntacarretas.com.uy/uploads/attachs/202510/20251017180124_1363558929.pdf',
@@ -290,7 +334,13 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Montevideo Shopping — SHOPPING CENTERS (Uruguay) S.A., RUT 211383670010, Luis Alberto de Herrera 1290, Montevideo',
     category: 'shopping',
     isFree: true,
-    cost: '"Sin costo publicado. Ninguna fuente oficial dice que la tarjeta base sea gratuita: la web no informa costo de emisión, cuota, anualidad ni renovación en ningún lado, y el único requisito económico documentado es haber gastado $4.500 en el shopping en los 30 días previos (esas boletas son tuyas, no se entregan como pago). La única variante que el sitio declara textualmente \\"gratuita\\" es WTC Montevideo Member. El reglamento completo no está publicado —el propio consentimiento remite a que \\"las condiciones del programa Comprador Frecuente están disponibles en Atención al Cliente\\"—, así que puede haber letra chica que solo se ve en el mostrador. No es una tarjeta bancaria: no otorga crédito',
+    cost:
+      'Sin costo publicado. Ninguna fuente oficial dice que la tarjeta base sea gratuita: la web no informa costo de emisión, cuota, anualidad ni renovación en ningún lado.\n' +
+      '- Único requisito económico documentado: haber gastado $4.500 en el shopping en los 30 días previos (esas boletas son tuyas, no se entregan como pago).\n' +
+      '- Única variante "gratuita": WTC Montevideo Member es la única que el sitio declara así textualmente.\n' +
+      '- Reglamento completo: no está publicado. El propio consentimiento remite a que "las condiciones del programa Comprador Frecuente están disponibles en Atención al Cliente".\n' +
+      '- Letra chica: por eso puede haber condiciones que solo se ven en el mostrador.\n' +
+      '- Crédito: no otorga, porque no es una tarjeta bancaria.',
     digital: 'plastico',
     howToGet: [
       'Juntá boletas de compras hechas en Montevideo Shopping por $ 4.500 en total, dentro de los 30 días anteriores al día que vayas a pedirla. Son acumulables: pueden ser de varios locales y de días distintos.',
@@ -324,7 +374,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Locales adheridos de Montevideo Shopping (Luis Alberto de Herrera 1290, Montevideo) — el sitio los lista por nivel (Nivel 1, Nivel 2, Exterior, Servicios subsuelo) y por rubro. Además hay una red "Fuera del Shopping" con comercios y servicios que no están en el mall: hoteles (Hotel del Lago, Hilton',
     caveat:
-      'Lo que NO pude verificar: (1) El reglamento completo no está publicado — el propio consentimiento aclara que "las condiciones del programa Comprador Frecuente están disponibles en Atención al Cliente", así que hay letra chica que solo se ve en el mostrador. (2) El formato no está dicho en ninguna parte: el sitio nunca escribe "plástico" ni "digital", no hay app oficial de Montevideo Shopping ni tarjeta digital publicada; lo inferí de que se retira en persona en un mostrador y se presenta en boletería. (3) No se publica vigencia ni renovación de la TARJETA en sí — lo que tiene fecha son los beneficios: el catálogo dice "válidos hasta el 31 de marzo de 2027". (4) Que sea gratis surge de la aus',
+      'El reglamento completo no está publicado, así que hay letra chica que solo se ve en el mostrador. El propio consentimiento aclara que "las condiciones del programa Comprador Frecuente están disponibles en Atención al Cliente".\n' +
+      'Hay otros datos que no pudimos verificar:\n' +
+      '- Formato: no está dicho en ninguna parte. El sitio nunca escribe "plástico" ni "digital", y no hay app oficial de Montevideo Shopping ni tarjeta digital publicada.\n' +
+      '- De dónde sale el formato: lo inferimos de que se retira en persona en un mostrador y se presenta en boletería.\n' +
+      '- Vigencia: no se publica vigencia ni renovación de la tarjeta en sí. Lo que tiene fecha son los beneficios: el catálogo dice "válidos hasta el 31 de marzo de 2027".\n' +
+      '- Costo: tampoco pudimos verificar que sea gratis.',
     sources: [
       'https://montevideoshopping.com.uy/mi-shopping',
       'https://montevideoshopping.com.uy/files/beneficios.pdf',
@@ -375,7 +430,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       "Solo dentro del complejo Tres Cruces Shopping y Terminal (Bvar. Artigas 1825, Montevideo), en los locales adheridos del listado oficial —incluye tanto locales del shopping como mostradores de la terminal (McDonald's Terminal, Burger King Terminal, Subway Terminal, Market.com.uy Terminal, Atención al",
     caveat:
-      'Ojo con el nombre: «Sonrisas» identifica TRES cosas distintas y una de ellas sí se discontinuó. (1) La Tarjeta de Beneficios Sonrisas, que es esta: gratis, digital, emitida por el shopping, no es tarjeta de crédito ni de débito, y está plenamente activa. (2) El programa de puntos «Sonrisas» de Scotiabank, que SÍ se terminó: se acumularon Sonrisas hasta el 31/01/2026, desde el 01/02/2026 pasó a llamarse Scotia Puntos, y el saldo viejo se puede canjear hasta el 31/12/2026 en el Centro de Atención al Cliente del Tres Cruces Shopping. La página del shopping «Canjeá tus Puntos Sonrisas» hoy da 404. (3) La tarjeta de crédito VISA Sonrisas Scotiabank, que es un producto bancario y queda fuera de es',
+      'La Tarjeta de Beneficios Sonrisas está plenamente activa: es gratis, digital y emitida por el shopping. No es tarjeta de crédito ni de débito.\n' +
+      'Ojo con el nombre: «Sonrisas» identifica tres cosas distintas y una de ellas sí se discontinuó. Además de esta tarjeta, están estas dos:\n' +
+      '- Programa de puntos «Sonrisas» de Scotiabank: sí se terminó. Se acumularon Sonrisas hasta el 31/01/2026 y desde el 01/02/2026 pasó a llamarse Scotia Puntos.\n' +
+      '- Tarjeta de crédito VISA Sonrisas Scotiabank: es un producto bancario.\n' +
+      'El saldo viejo del programa de puntos se puede canjear hasta el 31/12/2026 en el Centro de Atención al Cliente del Tres Cruces Shopping. La página del shopping «Canjeá tus Puntos Sonrisas» hoy da 404.',
     sources: [
       'https://www.trescruces.com.uy/sonrisas/',
       'https://www.trescruces.com.uy/shopping/promocion/beneficios-sonrisas/',
@@ -393,7 +452,10 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'No existe un programa "PLUS" de Grupo Disco Uruguay. PLUS es de TA-TA S.A. (Ta-Ta, Multi Ahorro Hogar y BAS). Grupo Disco Uruguay (GDU) emite Tarjeta Más (Disco y Géant) e Hipercard (Devoto).',
     category: 'supermercado',
     isFree: true,
-    cost: 'Gratis. Ta-Ta S.A. lo describe textualmente en la ficha oficial de su app: «Plus es el programa de beneficios gratuito de Ta-Ta, BAS y Multi Ahorro Hogar». Los Términos y Condiciones de Ta-Ta no establecen cuota de ingreso, cuota anual ni costo de mantenimiento, y el formulario de alta de plus.uy/registro no pide ningún dato de pago. No es una tarjeta de crédito ni de débito: plus.uy no ofrece financiación, cuotas ni producto bancario alguno.',
+    cost:
+      'Gratis. Ta-Ta S.A. lo describe textualmente en la ficha oficial de su app: «Plus es el programa de beneficios gratuito de Ta-Ta, BAS y Multi Ahorro Hogar».\n' +
+      'Los Términos y Condiciones de Ta-Ta no establecen cuota de ingreso, cuota anual ni costo de mantenimiento, y el formulario de alta de plus.uy/registro no pide ningún dato de pago.\n' +
+      'No es una tarjeta de crédito ni de débito: plus.uy no ofrece financiación, cuotas ni producto bancario alguno.',
     digital: 'sin confirmar',
     howToGet: [
       'OJO, primero lo importante: no existe un programa PLUS de Disco/Devoto. Si lo que querés es PLUS, es el programa de TA-TA S.A. y te asociás en cualquier local de Ta-Ta, Multi Ahorro Hogar o BAS, o desde tata.com.uy (según sus T&C: persona física mayor de 18 años, con nombre, apellido, documento,…',
@@ -418,7 +480,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Si buscás PLUS: vale en locales de Ta-Ta, Multi Ahorro Hogar y BAS (no en Disco/Devoto). El programa de Grupo Disco (Tarjeta Más / Hipercard) vale en Disco, Devoto, Devoto Express, Géant y Fresh Market: desde el 1/10/2012 los puntos se suman indistintamente en las tres cadenas, y los canjes se hacen',
     caveat:
-      'La confianza ALTA es sobre el hallazgo principal, no sobre las cifras: verifiqué contra fuentes oficiales que el programa "PLUS" NO pertenece a Grupo Disco / Devoto. PLUS es el programa de fidelidad de TA-TA S.A. (cadenas Ta-Ta, Multi Ahorro Hogar y BAS), y así lo dicen sus propios términos y condiciones. En los tres sitios oficiales de Grupo Disco (disco.com.uy, devoto.com.uy, geant.com.uy) no aparece la palabra PLUS: el programa de socios se llama Tarjeta Más (Disco y Géant) e Hipercard (Devoto), y ambos siguen activos hoy (los enlaces "Solicitá la Tarjeta Más" / "Solicitá la Tarjeta Hipercard" y "Consulta de Puntos" están vivos en los pies de página, agosto 2026). Por eso puse status "dud',
+      'El programa "PLUS" no pertenece a Grupo Disco / Devoto: es el programa de fidelidad de TA-TA S.A. (cadenas Ta-Ta, Multi Ahorro Hogar y BAS), y así lo dicen sus propios términos y condiciones.\n' +
+      'Eso lo verificamos contra fuentes oficiales, con confianza alta. Esa confianza no alcanza a las cifras.\n' +
+      'En los tres sitios oficiales de Grupo Disco (disco.com.uy, devoto.com.uy, geant.com.uy) encontramos esto:\n' +
+      '- La palabra PLUS: no aparece.\n' +
+      '- Programa de socios: se llama Tarjeta Más (Disco y Géant) e Hipercard (Devoto), y ambos siguen activos hoy.\n' +
+      '- Pies de página: los enlaces "Solicitá la Tarjeta Más" / "Solicitá la Tarjeta Hipercard" y "Consulta de Puntos" están vivos (agosto 2026).',
     sources: [
       'https://www.tata.com.uy/lp/terminos-y-condiciones — T&C oficiales: PLUS fue creado por TA-TA S.A. para Ta-Ta, Multi Ahorro Hogar y BAS (1 punto cada $100, mayor de 18 años, canje mínimo 51 puntos, caducidad por 3 meses de inactividad). Confirma que PLUS NO es de Grupo Disco.',
       "https://www.disco.com.uy/ — pie de página oficial con los enlaces vivos 'Solicitá la Tarjeta Más' y 'Consulta de Puntos'. No aparece 'PLUS' por ningún lado.",
@@ -436,7 +503,13 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Banco de Previsión Social (BPS) junto con Socio Espectacular (sistema creado por Teatro El Galpón y Teatro Circular); el préstamo se otorga "con el apoyo del BROU"',
     category: 'entretenimiento',
     isFree: false,
-    cost: '"NO es gratis: es un abono anual subsidiado, financiado con un préstamo del BPS \\"con el apoyo del BROU\\". OJO, las dos fuentes oficiales NO coinciden y ninguna de las dos es un error de tipeo. Socio Espectacular (el operador): $1.580 contado, 6 cuotas de $274 o 12 cuotas de $142. BPS (bps.gub.uy/21073, \\"Última actualización: 11/12/2025\\"): $ 1.525 contado, 6 cuotas de $ 265 o 12 cuotas de $ 137. Cuál manda, con evidencia: en la captura del 16-abr-2026 la propia página del operador todavía decía $ 1.525/$ 265/$ 137, y en la de julio de 2025 también, o sea que el operador subió a $ 1.580/$ 274/$ 142 después de abril de 2026 y el BPS quedó con la cifra vieja (su página actualizó el tope de 8 BPC al va',
+    cost:
+      'No es gratis: es un abono anual subsidiado. Al contado cuesta $1.580 según Socio Espectacular (el operador) y $ 1.525 según el BPS: las dos fuentes oficiales no coinciden y ninguna de las dos es un error de tipeo.\n' +
+      '- Financiación: con un préstamo del BPS "con el apoyo del BROU".\n' +
+      '- En cuotas, según Socio Espectacular: 6 de $274 o 12 de $142.\n' +
+      '- En cuotas, según el BPS: 6 de $ 265 o 12 de $ 137 (bps.gub.uy/21073, "Última actualización: 11/12/2025").\n' +
+      'Cuál manda, con evidencia: en las capturas de julio de 2025 y del 16-abr-2026, la propia página del operador todavía decía $ 1.525/$ 265/$ 137.\n' +
+      'O sea que el operador subió a $ 1.580/$ 274/$ 142 después de abril de 2026 y el BPS quedó con la cifra vieja, aunque su página actualizó el tope de 8 BPC.',
     digital: 'plastico',
     howToGet: [
       '1) Verificá que tu pasividad del BPS no supere las 8 BPC ($ 54.912 a enero 2026).',
@@ -470,7 +543,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Solo Montevideo, en la práctica. Todas las salas del convenio son montevideanas: Teatro El Galpón, Teatro Circular, Comedia Nacional, Teatro El Tinglado, Teatro La Gaviota, Cinemateca Uruguaya (Bartolomé Mitre 1236, edificio CAF), Cine Universitario, Cine y Auditorio del SODRE, Orquesta Filarmónica,',
     caveat:
-      'Lo que NO pude confirmar y la letra chica: (1) EL PRECIO ESTÁ EN CONFLICTO ENTRE DOS FUENTES OFICIALES. Socio Espectacular publica $ 1.580/$ 274/$ 142 y el BPS publica $ 1.525/$ 265/$ 137. Comparando con el Wayback Machine quedó claro que el BPS arrastra la cifra vieja: su página dice "Última actualización: 11/12/2025" y el monto de $ 1.525 no cambió desde al menos julio de 2025, aunque el tope de 8 BPC sí se actualizó al valor 2026. Igual no pude confirmar con un comunicado ni una resolución del BPS que $ 1.580 sea el precio efectivamente cobrado hoy en la caja, así que quien vaya puede encontrarse con cualquiera de los dos. (2) Es un PRÉSTAMO, no una bonificación: la modalidad en cuotas sale más c',
+      'El precio está en conflicto entre dos fuentes oficiales: Socio Espectacular publica $ 1.580/$ 274/$ 142 y el BPS publica $ 1.525/$ 265/$ 137. Quien vaya puede encontrarse con cualquiera de los dos.\n' +
+      '- Préstamo: es eso, no una bonificación.\n' +
+      '- Cifra vieja: comparando con el Wayback Machine quedó claro que la arrastra el BPS.\n' +
+      '- Página del BPS: dice "Última actualización: 11/12/2025" y el monto de $ 1.525 no cambió desde al menos julio de 2025, aunque el tope de 8 BPC sí se actualizó al valor 2026.\n' +
+      '- Sin confirmar: no encontramos un comunicado ni una resolución del BPS que confirme que $ 1.580 sea el precio efectivamente cobrado hoy en la caja.',
     sources: [
       'https://socioespectacular.com.uy/convenios/abono-cultural-bps/',
       'https://www.bps.gub.uy/21073/abono-cultural.html',
@@ -488,7 +565,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'SODRE — Servicio Oficial de Difusión, Radiotelevisión y Espectáculos (Auditorio Nacional Adela Reta y Auditorio Nelly Goitiño, Montevideo)',
     category: 'entretenimiento',
     isFree: false,
-    cost: "\"No hay cuota de socio ni costo de emisión: la tarjeta de abonado se entrega gratis al comprar el abono. Para acceder hay que comprar 5 o más espectáculos, así que el gasto real depende del elenco, la sala y el sector — no hay precio fijo publicado y el monto en pesos solo se ve después de iniciar sesión en Tickantel, porque 'Armá tu abono' exige cuenta. Al 19/08/2026 la única modalidad comprable es el 'Abono Web 30% 2026' (mínimo 5, máximo 100 espectáculos, a la venta hasta el 31/12/2026). Las dos modalidades que tenían precio cerrado — Abono Obsequio de 3 vales a $ 3.500 y de 6 vales a $ 6.800, según la página oficial archivada el 05/07/2026 — figuran hoy como 'Ya no está a la venta' en Tick",
+    cost:
+      'No hay cuota de socio ni costo de emisión: la tarjeta de abonado se entrega gratis al comprar el abono. Para acceder hay que comprar 5 o más espectáculos, así que el gasto real depende del elenco, la sala y el sector.\n' +
+      "- Precio: no hay precio fijo publicado y el monto en pesos solo se ve después de iniciar sesión en Tickantel, porque 'Armá tu abono' exige cuenta.\n" +
+      "- Lo que se puede comprar: al 19/08/2026 la única modalidad comprable es el 'Abono Web 30% 2026' (mínimo 5, máximo 100 espectáculos, a la venta hasta el 31/12/2026).\n" +
+      "- Lo que ya no se vende: las dos modalidades que tenían precio cerrado figuran hoy como 'Ya no está a la venta'. Eran el Abono Obsequio de 3 vales a $ 3.500 y el de 6 vales a $ 6.800, según la página oficial archivada el 05/07/2026.",
     digital: 'plastico',
     howToGet: [
       'Elegí la modalidad. Al 19/08/2026 la única viva es el "Abono Web 30% 2026" en Tickantel (a la venta hasta el 31/12/2026). El Abono Joven 50%, el Obsequio x3 y el Obsequio x6 devuelven "Ya no está a la venta" — el período de venta 2026 de esas modalidades ya cerró.',
@@ -522,7 +603,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Montevideo. Los espectáculos son en el Auditorio Nacional Adela Reta (Andes esq. Mercedes) y el Auditorio Nelly Goitiño (18 de Julio 930). La tarjeta de abonado además da descuentos en comercios adheridos de Montevideo: Cine Sodre, Tienda del Sodre, Revista Dossier, una lista de bares y restaurantes',
     caveat:
-      'OJO, tres cosas que cambian el cuadro respecto de la pista original. (1) La página oficial murió: https://sodre.gub.uy/abono/ hoy devuelve un 301 hacia https://sodre.gub.uy/prensa/abono-sodre-2026/, que es una tapa de recortes de prensa sin una sola condición del abono, y no queda NINGUNA página de abono en el sitemap oficial (https://sodre.gub.uy/page-sitemap.xml). Todos los términos que documento acá salen del snapshot del 05/07/2026 de la página oficial en Wayback; el Sodre podría haberlos cambiado sin aviso al bajar la página. (2) Tres de las cuatro modalidades ya no se venden: verifiqué en el navegador el 19/08/2026 que Tickantel responde textual "Ya no está a la venta el abono" para el',
+      'Tres de las cuatro modalidades ya no se venden: el 19/08/2026 verificamos en el navegador que Tickantel responde textual "Ya no está a la venta el abono".\n' +
+      'Además, la página oficial del abono ya no existe:\n' +
+      '- Dirección original: sodre.gub.uy/abono/ hoy redirige (301) a sodre.gub.uy/prensa/abono-sodre-2026/, una tapa de recortes de prensa sin una sola condición del abono.\n' +
+      '- Resto del sitio: no queda ninguna página de abono en el sitemap oficial (sodre.gub.uy/page-sitemap.xml).\n' +
+      'Todos los términos que documentamos acá salen de la copia del 05/07/2026 de la página oficial en Wayback. El Sodre podría haberlos cambiado sin aviso al bajar la página.',
     sources: [
       'https://sodre.gub.uy/abono/',
       'http://web.archive.org/web/20260705072725/https://sodre.gub.uy/abono/',
@@ -539,7 +624,13 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     issuer: 'BNS | Ballet Nacional Sodre (compañía estatal, órbita SODRE)',
     category: 'entretenimiento',
     isFree: false,
-    cost: '$ 10.000 al año (pesos uruguayos), en un solo pago. Textual de la web oficial: "Valor: $ 10.000. Se abona anualmente y en un solo pago. El pago se realiza a través de transferencia o depósito bancario." Ojo: la página escribe "$" sin aclarar moneda; en Uruguay eso son pesos. Los beneficios corren un año calendario desde que se acredita el pago ("Una vez efectivizado el pago comienzan a aplicarse los beneficios durante un año calendario"). ADVERTENCIA: la cifra está publicada sin ningún cambio desde julio de 2019 —verificada una por una en los snapshots del Wayback Machine de 2019-07, 2022-05, 2024-08 y 2025-11, y en la página viva de hoy—, o sea siete años sin ajuste por inflación, y la pági',
+    cost:
+      '$ 10.000 al año (pesos uruguayos), en un solo pago.\n' +
+      '- Textual de la web oficial: "Valor: $ 10.000. Se abona anualmente y en un solo pago. El pago se realiza a través de transferencia o depósito bancario."\n' +
+      '- Moneda: la página escribe "$" sin aclararla; en Uruguay eso son pesos.\n' +
+      '- Beneficios: corren un año calendario desde que se acredita el pago ("Una vez efectivizado el pago comienzan a aplicarse los beneficios durante un año calendario").\n' +
+      '- Cifra sin cambios: está publicada igual desde julio de 2019, o sea siete años sin ajuste por inflación.\n' +
+      '- Cómo lo verificamos: en los snapshots del Wayback Machine de 2019-07, 2022-05, 2024-08 y 2025-11, uno por uno, y en la página viva de hoy.',
     digital: 'plastico',
     howToGet: [
       "Escribí a amigos@bns.gub.uy o llamá al 2901 3972 (la página escribe '29013972 int.' pero le falta el número de interno; el teléfono general del sitio es +598 2901 3972). No hay formulario de alta online: el único camino publicado es mail o teléfono.",
@@ -569,7 +660,14 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Espectáculos de la temporada del BNS en el Auditorio Nacional del SODRE (Montevideo) y Tienda SODRE. Es un programa de una sola institución: no sirve en comercios adheridos ni fuera del circuito SODRE/BNS. Las actividades de acceso (ensayos, talleres, brindis) son presenciales en el Auditorio, o sea',
     caveat:
-      'Lo que NO pude confirmar y la letra chica: (1) EL PRECIO PUEDE ESTAR DESACTUALIZADO. Comparé la página actual contra los snapshots del Wayback Machine de 2019-07, 2022-05, 2024-08 y 2025-11: los cuatro dicen exactamente lo mismo, $ 10.000. O sea que el valor está publicado sin tocarse desde hace unos siete años, sin ningún ajuste por inflación, y la página no tiene fecha. Es el precio OFICIAL vigente publicado, pero no hay garantía de que sea el que te van a cobrar: confirmalo por mail antes de transferir. (2) El porcentaje del "descuento especial" en Tienda SODRE y en el libro no está publicado en ningún lado: no se puede cuantificar. (3) El 50 % es para dos entradas y en una única obra que',
+      'El precio puede estar desactualizado: $ 10.000 es el oficial vigente publicado, pero no hay garantía de que sea el que te van a cobrar. Confirmalo por mail antes de transferir.\n' +
+      'Por qué dudamos del precio:\n' +
+      '- Sin ajustes: el valor está publicado sin tocarse desde hace unos siete años, sin ningún ajuste por inflación.\n' +
+      '- Sin fecha: la página no dice de cuándo es el precio.\n' +
+      '- Copias anteriores: comparamos la página actual con las guardadas en Wayback Machine de 2019-07, 2022-05, 2024-08 y 2025-11, y las cuatro dicen exactamente lo mismo.\n' +
+      'Sobre los descuentos, tené en cuenta dos límites:\n' +
+      '- Tienda SODRE y el libro: el porcentaje del "descuento especial" no está publicado en ningún lado, así que no se puede cuantificar.\n' +
+      '- El 50 %: es para dos entradas y en una única obra.',
     sources: [
       'https://www.bns.gub.uy/es/amigos-del-bns',
       'https://www.bns.gub.uy/es/amigos-del-bns/circulo-de-amigos',
@@ -587,7 +685,17 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Fundación Amigos del Teatro Solís (fundación privada sin fines de lucro constituida el 26/08/2008, con sede en el Teatro Solís, Montevideo). El Teatro Solís es de la Intendencia de Montevideo; la Fund',
     category: 'entretenimiento',
     isFree: false,
-    cost: '"Sin confirmar. HOY la web oficial de Membresías no publica ningún precio. Lo último que llegó a publicarse fueron cinco categorías mensuales —Bronce $U 250, Plata $U 700, Oro $U 1.600, Platino $ 3.300 y Diamante $U 6.600—, que aparecen IDÉNTICAS en las copias archivadas de abril de 2019, mayo de 2024 y 10 de febrero de 2025, y ya no están en la copia del 23 de enero de 2026: se borraron, no se actualizaron. Ojo con la antigüedad: las tres copias llevan el mismo sello de contenido de la propia página (09/08/2018), o sea que ese cuadro estuvo sin tocar al menos seis años y medio. NO lo tomes como vigente; hay que pedir precios por mail. Nunca fue gratis: la membresía es un aporte mensual (mece',
+    cost:
+      'El costo está sin confirmar: hoy la web oficial de Membresías no publica ningún precio. Nunca fue gratis: la membresía es un aporte mensual.\n' +
+      'Lo último que llegó a publicarse fueron cinco categorías mensuales:\n' +
+      '- Bronce: $U 250.\n' +
+      '- Plata: $U 700.\n' +
+      '- Oro: $U 1.600.\n' +
+      '- Platino: $ 3.300.\n' +
+      '- Diamante: $U 6.600.\n' +
+      'Esos precios aparecen idénticos en las copias archivadas de abril de 2019, mayo de 2024 y 10 de febrero de 2025, y ya no están en la copia del 23 de enero de 2026: se borraron, no se actualizaron.\n' +
+      'Ojo con la antigüedad: las tres copias llevan el mismo sello de contenido de la propia página (09/08/2018), o sea que ese cuadro estuvo sin tocar al menos seis años y medio.\n' +
+      'No lo tomes como vigente: hay que pedir precios por mail.',
     digital: 'sin confirmar',
     howToGet: [
       'No hay proceso publicado. Hoy el único canal oficial que aparece en la página de Membresías es escribir a coordfundacion@gmail.com; no hay formulario de alta, ni categorías, ni pasos, ni medios de pago publicados.',
@@ -614,7 +722,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Solo en el Teatro Solís, Montevideo (Reconquista esq. Bartolomé Mitre): boletería y salas del teatro, y —según la versión archivada de la página— la tienda, la cafetería, el restaurante Rara Avis y las visitas guiadas. El convenio con el Club de Golf del Uruguay (2020) extendía un beneficio de matrí',
     caveat:
-      'La Fundación existe y está activa (constituida en 2008; el Consejo actual —presidenta Laura Blois, tesorero Miguel Brechner— figura en la web y el sitio del Teatro se actualiza: la página de convenios tiene fecha 07/08/2026). Lo que NO está confirmado es que siga existiendo hoy una membresía individual comprable con beneficios definidos. Tres cosas no pude verificar y todas apuntan al mismo lado: (1) el cuadro de categorías y precios (Bronce/Plata/Oro/Platino/Diamante, $U 250 a $U 6.600 mensuales) estuvo publicado en esa misma URL hasta al menos el 10/02/2025 y ya no está el 23/01/2026 — se borró, no se actualizó; (2) la página de Membresías fue sacada del menú de navegación y quedó huérfana',
+      'No está confirmado que siga existiendo hoy una membresía individual comprable con beneficios definidos, aunque la Fundación existe y está activa.\n' +
+      'Hay cosas que no pudimos verificar y todas apuntan al mismo lado:\n' +
+      '- Categorías y precios: el cuadro (Bronce/Plata/Oro/Platino/Diamante, $U 250 a $U 6.600 mensuales) estuvo publicado en esa misma URL hasta al menos el 10/02/2025 y ya no está el 23/01/2026. Se borró, no se actualizó.\n' +
+      '- Página de Membresías: fue sacada del menú de navegación y quedó huérfana.\n' +
+      'La Fundación fue constituida en 2008. El Consejo actual (presidenta Laura Blois, tesorero Miguel Brechner) figura en la web.\n' +
+      'El sitio del Teatro se actualiza: la página de convenios tiene fecha 07/08/2026.',
     sources: [
       'https://www.teatrosolis.org.uy/NOSOTROS/Membresias-uc50',
       'https://www.teatrosolis.org.uy/QUIENES-SOMOS/Membresias-uc50',
@@ -632,7 +745,15 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Cine Universitario del Uruguay (organización de la sociedad civil sin fines de lucro, fundada el 28/12/1949; independiente en funcionamiento y financiamiento de la Udelar, aunque el Rector es Presiden',
     category: 'entretenimiento',
     isFree: false,
-    cost: 'Pago. Tarifario oficial vigente (leído el 19/08/2026 en cineuniversitariodeluruguay.org.uy/sumate/): General $ 450/mes o $ 4.500/año; General 2×1 $ 800/mes o $ 8.000/año; Estudiantes UdelaR $ 300/mes o $ 3.000/año; Egresades y funcionaries UdelaR $ 350/mes o $ 3.500/año. El pase se saca en la boletería y la web pide llevar «dinero en efectivo para abonar» (no aclara si acepta otros medios de pago). Como referencia, quien no tiene pase paga un bono de colaboración de $ 200 por función de martes a jueves y $ 250 de viernes a domingo. La tarifa se viene ajustando (General: $ 370 en marzo 2025, $ 400 en noviembre 2025, $ 450 desde abril 2026, verificado en Wayback), así que conviene confirmar el precio en bo',
+    cost:
+      'Es pago: el pase General cuesta $ 450/mes o $ 4.500/año, según el tarifario oficial vigente (leído el 19/08/2026 en cineuniversitariodeluruguay.org.uy/sumate/).\n' +
+      'Los otros pases de ese tarifario son:\n' +
+      '- General 2×1: $ 800/mes o $ 8.000/año.\n' +
+      '- Estudiantes UdelaR: $ 300/mes o $ 3.000/año.\n' +
+      '- Egresades y funcionaries UdelaR: $ 350/mes o $ 3.500/año.\n' +
+      'El pase se saca en la boletería y la web pide llevar «dinero en efectivo para abonar» (no aclara si acepta otros medios de pago).\n' +
+      'Como referencia, quien no tiene pase paga un bono de colaboración de $ 200 por función de martes a jueves y $ 250 de viernes a domingo.\n' +
+      'La tarifa se viene ajustando (General: $ 370 en marzo 2025, $ 400 en noviembre 2025, $ 450 desde abril 2026, verificado en Wayback), así que conviene confirmar el precio.',
     digital: 'sin confirmar',
     howToGet: [
       'Ir EN PERSONA a la boletería del Cine, Canelones 1280, Montevideo. La web lo dice textual: «Conseguí tu pase en la boletería del Cine». No hay trámite online ni formulario.',
@@ -664,7 +785,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Solo en la sede del Cine Universitario, Canelones 1280, Montevideo (salas Chaplin y Lumière). Funciones y boletería de martes a domingo de 17:00 a 22:00. No hay sedes en otros departamentos ni beneficios fuera de esa sala.',
     caveat:
-      'Lo que NO pude confirmar en fuente oficial: (1) La web NUNCA dice explícitamente «el pase te da entradas ilimitadas». La conclusión de que el pase = entrada libre martes a domingo sale de que el tarifario lista la fila «Socies (martes a domingo) — Libre» junto al «Bono colaboración» que paga el resto; el sitio no define en ninguna parte qué es «Socies» ni si equivale a tener el pase. (2) Qué es exactamente el «General 2×1»: el sitio solo publica el precio, no explica si es un pase para dos personas, dos entradas por función o dos funciones. No lo asumas. (3) El formato: no hay app, ni compra online, ni área de socios en todo el sitio (por eso el pago es en efectivo y presencial), pero tampoc',
+      'La web nunca dice explícitamente «el pase te da entradas ilimitadas»: que el pase equivalga a entrada libre de martes a domingo es una conclusión, no algo que hayamos podido confirmar en fuente oficial.\n' +
+      '- De dónde sale la conclusión: el tarifario lista la fila «Socies (martes a domingo) — Libre» junto al «Bono colaboración» que paga el resto.\n' +
+      '- Qué es «Socies»: el sitio no lo define en ninguna parte, ni si equivale a tener el pase.\n' +
+      '- Qué es el «General 2×1»: tampoco pudimos confirmarlo. El sitio solo publica el precio, no explica si es un pase para dos personas, dos entradas por función o dos funciones. No lo asumas.\n' +
+      '- Formato: tampoco pudimos confirmarlo. No hay app, ni compra online, ni área de socios en todo el sitio. Por eso el pago es en efectivo y presencial.',
     sources: [
       'https://cineuniversitariodeluruguay.org.uy/sumate/',
       'https://cineuniversitariodeluruguay.org.uy/',
@@ -682,7 +807,15 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Socio Espectacular — emprendimiento cultural fundado en febrero de 1997 por el Teatro El Galpón y el Teatro Circular de Montevideo. Oficina: 18 de Julio 1618 (entrepiso), Montevideo. Tel. 2402 9017. D',
     category: 'entretenimiento',
     isFree: false,
-    cost: '"NO es gratis: es una cuota mensual. Planes oficiales publicados en https://socioespectacular.com.uy/beneficios (verificados también contra la API que alimenta esa página): (1) Socio Espectacular $500/mes — pago inicial $1.500 (cubre 3 meses); (2) Socio Espectacular + Cine $800/mes — inicial $2.400; (3) Socio Espectacular + Carnaval $1.080/mes — inicial $3.240 (marcado \\"Recomendado\\"); (4) Socio Full $1.320/mes — inicial $3.960. Modalidades acotadas a una sola sala: Tarjeta Galponauta $200/mes (solo El Galpón) y Tarjeta Circular $200/mes (solo Teatro Circular). PREPAGO con bonificación, textual del sitio: \\"Pagando 6 meses abonás solo 5 meses\\" y \\"Pagando 12 meses abonás solo 10 meses\\" (h',
+    cost:
+      'No es gratis: es una cuota mensual, que va de $200/mes en las tarjetas de una sola sala a $1.320/mes en el Socio Full.\n' +
+      'Estos son los planes oficiales publicados en socioespectacular.com.uy/beneficios, verificados también contra la API que alimenta esa página:\n' +
+      '- Socio Espectacular: $500/mes, con un pago inicial de $1.500 (cubre 3 meses).\n' +
+      '- Socio Espectacular + Cine: $800/mes, con un pago inicial de $2.400.\n' +
+      '- Socio Espectacular + Carnaval: $1.080/mes, con un pago inicial de $3.240. Está marcado "Recomendado".\n' +
+      '- Socio Full: $1.320/mes, con un pago inicial de $3.960.\n' +
+      'Las modalidades acotadas a una sola sala son la Tarjeta Galponauta (solo El Galpón) y la Tarjeta Circular (solo Teatro Circular), a $200/mes cada una.\n' +
+      'El prepago tiene bonificación, textual del sitio: "Pagando 6 meses abonás solo 5 meses" y "Pagando 12 meses abonás solo 10 meses".',
     digital: 'sin confirmar',
     howToGet: [
       "Online, en https://socioespectacular.com.uy/hacete-socio — el alta es un asistente de 3 pasos: 'Elegir plan' → 'Datos' → 'Pagar'.",
@@ -717,7 +850,10 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Montevideo y área metropolitana, NO es un programa de alcance nacional. Todas las salas de teatro del sistema están en Montevideo (El Galpón, Circular, El Tinglado, Stella-La Gaviota, Solís y Sala Verdi para la Comedia Nacional), igual que Cinemateca, Cine Universitario, el SODRE (Auditorio Adela Re',
     caveat:
-      'Lo que NO pude confirmar y la letra chica que importa: (1) FORMATO DE LA CREDENCIAL — no hay app (no existe listado en tiendas ni se menciona en el sitio, y el sitemap oficial solo tiene 22 páginas web, ninguna de app). La FAQ vigente dice que en boletería se presenta la CI, no una tarjeta. Históricamente sí había un plástico con banda magnética leído por POS, y así lo sigue describiendo la FAQ de teatroelgalpon.org.uy —que además cobra $ 50 por la tarjeta—, pero esa página está claramente desactualizada (anuncia un ciclo "en el 2018" y publica precios viejos de $ 320/$ 460/$ 600 y un mínimo de DOS meses en vez de tres). El sitio oficial actual no dice si se sigue entregando plástico ni cuánto c',
+      'Según la FAQ vigente, en boletería se presenta la CI, no una tarjeta. No pudimos confirmar el formato de la credencial: el sitio oficial actual no dice si se sigue entregando plástico.\n' +
+      '- App: no hay. No existe listado en tiendas ni se menciona en el sitio, y el sitemap oficial solo tiene 22 páginas web, ninguna de app.\n' +
+      '- Tarjeta de plástico: históricamente sí había una con banda magnética leída por POS, y así lo sigue describiendo la FAQ de teatroelgalpon.org.uy, que además cobra $ 50 por la tarjeta.\n' +
+      '- Página desactualizada: la de teatroelgalpon.org.uy claramente lo está. Anuncia un ciclo "en el 2018" y publica precios viejos de $ 320/$ 460/$ 600 y un mínimo de dos meses en vez de tres.',
     sources: [
       'https://socioespectacular.com.uy/beneficios',
       'https://socioespectacular.com.uy/preguntas-frecuentes/',
@@ -735,7 +871,18 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Cinemateca Uruguaya (asociación civil sin fines de lucro, fundada en 1952). Sede: Bartolomé Mitre 1236, Montevideo. Tel. (+598) 2914 75 69',
     category: 'entretenimiento',
     isFree: false,
-    cost: 'PAGA. Cuota verificada el 19/08/2026 en cinemateca.org.uy/usuario/suscripcion: Mensual $ 860/mes (boton \\"Suscribirme\\", suscripcion recurrente); Trimestral $ 2.580 (3 meses); Semestral $ 4.300 (6 meses); Anual $ 8.300 (1 ano) — estos tres con boton \\"Comprar ahora\\" (pago unico por el periodo). Cuenta hecha sobre esas cifras oficiales: el trimestral NO tiene descuento (3 x $ 860 = $ 2.580 exacto); el semestral ahorra $ 860 frente a pagar 6 meses sueltos ($ 5.160); el anual ahorra $ 2.020 frente a 12 meses sueltos ($ 10.320). Existe una categoria estudiante \\"con precios bonificados\\" (alumno universitario, de Secundaria o UTU, mayor de 16 anos, subiendo comprobante), pero su precio NO esta publicado',
+    cost:
+      'Es paga: la cuota mensual es de $ 860/mes, y también podés pagar por 3 meses, 6 meses o 1 año. Lo verificamos el 19/08/2026 en cinemateca.org.uy/usuario/suscripcion.\n' +
+      '- Mensual: $ 860/mes, con botón "Suscribirme" (suscripción recurrente).\n' +
+      '- Trimestral: $ 2.580 (3 meses).\n' +
+      '- Semestral: $ 4.300 (6 meses).\n' +
+      '- Anual: $ 8.300 (1 año).\n' +
+      'El trimestral, el semestral y el anual tienen botón "Comprar ahora" (pago único por el período).\n' +
+      'Hicimos la cuenta sobre esas cifras oficiales para ver cuánto se ahorra:\n' +
+      '- Trimestral: no tiene descuento (3 x $ 860 = $ 2.580 exacto).\n' +
+      '- Semestral: ahorra $ 860 frente a pagar 6 meses sueltos ($ 5.160).\n' +
+      '- Anual: ahorra $ 2.020 frente a 12 meses sueltos ($ 10.320).\n' +
+      'Existe una categoría estudiante "con precios bonificados" (alumno universitario, de Secundaria o UTU, mayor de 16 años, subiendo comprobante), pero su precio no está publicado.',
     digital: 'sin confirmar',
     howToGet: [
       '1) Crear la cuenta en https://cinemateca.org.uy/web/signup. El formulario pide solo cuatro datos: correo, nombre, contraseña y confirmación de contraseña. No pide cédula ni tarjeta en este paso.',
@@ -769,7 +916,10 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Sede única en Montevideo: Bartolomé Mitre 1236 (tres salas, edificio en el predio de CAF detrás del Teatro Solís, abierto el 13/12/2018), más el parking propio en Bartolomé Mitre 1224. No hay sucursales en el interior. El beneficio de streaming (+Cinemateca / mascinemateca.org.uy) funciona en web, A',
     caveat:
-      'Lo que NO pude confirmar y la letra chica que importa: (1) EL PRECIO DE ESTUDIANTE NO EXISTE PUBLICADO. La tabla solo trae los cuatro planes generales; la categoría estudiante se tramita subiendo un comprobante y el monto hay que preguntarlo. No lo invento. (2) Cuidado con cómo está redactado el beneficio estudiantil: dice que pagás "sólo 80 pesos en los estrenos", pero $ 80 es exactamente lo que paga CUALQUIER socio según la tabla oficial de entradas. La bonificación estudiantil está en la CUOTA, no en la entrada; el texto de la web se presta a confusión. (3) DOS FUENTES OFICIALES SE CONTRADICEN SOBRE EL STREAMING: la página de suscripción habla de "una selección de películas que se renueva',
+      'No pudimos confirmar el precio de estudiante porque no está publicado: la tabla solo trae los cuatro planes generales. Esa categoría se tramita subiendo un comprobante y el monto hay que preguntarlo.\n' +
+      '- Beneficio estudiantil: cuidado con cómo está redactado, dice que pagás "sólo 80 pesos en los estrenos", pero $ 80 es exactamente lo que paga cualquier socio según la tabla oficial de entradas.\n' +
+      '- Dónde está la bonificación: la estudiantil está en la cuota, no en la entrada; el texto de la web se presta a confusión.\n' +
+      '- Streaming: dos fuentes oficiales se contradicen; una de ellas, la página de suscripción, habla de "una selección de películas que se renueva".',
     sources: [
       'https://cinemateca.org.uy/usuario/suscripcion',
       'https://cinemateca.org.uy/kc_cinema/snippet/ticket_prices',
@@ -787,7 +937,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Socio Espectacular (sistema de socios fundado en febrero de 1997 por el Teatro El Galpón y el Teatro Circular de Montevideo). La tarjeta es la modalidad "sala única" del Teatro Circular y se contrata',
     category: 'entretenimiento',
     isFree: false,
-    cost: "\"$ 200 por mes (pesos uruguayos), con $ 600 de pago inicial que cubre los tres primeros meses. Las dos cifras tienen distinto respaldo y conviene no mezclarlas: el precio de $ 200 figura en el catálogo oficial de https://socioespectacular.com.uy/beneficios (bloque 'Otras modalidades': 'Tarjeta Circular — $ 200 por mes') y se repite en los datos del formulario de alta. El pago inicial de $ 600 NO aparece en ese catálogo (a diferencia de los planes principales, que sí lo publican) y surge de un solo lugar: los datos que alimentan el formulario de https://socioespectacular.com.uy/hacete-socio/, donde el plan figura con costo 200 y detalle '$ 600 pago inicial (Cubre 3 meses)'. Es el mismo criterio que",
+    cost:
+      '$ 200 por mes (pesos uruguayos), con $ 600 de pago inicial que cubre los tres primeros meses.\n' +
+      'Las dos cifras tienen distinto respaldo y conviene no mezclarlas:\n' +
+      "- Los $ 200 por mes: el precio figura en el catálogo oficial de socioespectacular.com.uy/beneficios (bloque 'Otras modalidades': 'Tarjeta Circular — $ 200 por mes') y se repite en los datos del formulario de alta.\n" +
+      '- El pago inicial de $ 600: no aparece en ese catálogo (a diferencia de los planes principales, que sí lo publican) y surge de un solo lugar, los datos que alimentan el formulario de socioespectacular.com.uy/hacete-socio/.\n' +
+      "En los datos de ese formulario, el plan figura con costo 200 y detalle '$ 600 pago inicial (Cubre 3 meses)'.",
     digital: 'sin confirmar',
     howToGet: [
       "Entrá a https://socioespectacular.com.uy/hacete-socio y elegí el plan 'Tarjeta Circular' dentro de los planes tradicionales. Ojo con un detalle no obvio: la tarjeta hermana (Galponauta, de El Galpón) te saca del sitio y te manda a teatroelgalpon.org.uy, pero la Circular se completa entera dentro…",
@@ -815,7 +970,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Solo en el Teatro Circular de Montevideo, Av. Gral. Rondeau 1388, Montevideo. Es una tarjeta de sala única: los tres beneficios que publica el emisor se refieren exclusivamente a esa sala. NO habilita el resto de la red de Socio Espectacular (Teatro El Galpón, Comedia Nacional, El Tinglado, La Gavio',
     caveat:
-      "Cuatro cosas que no pude cerrar y una advertencia de conflicto de fuentes. PRIMERO: no puedo confirmar si te dan un plástico, una credencial digital o nada. La web actual de Socio Espectacular no lo dice en ninguna parte, no tiene app propia, y todo el uso descrito funciona con la cédula de identidad (en boletería) o con el número de cédula más un PIN (en Tickantel). Las preguntas frecuentes hablan de 'el titular de la tarjeta', así que el concepto de tarjeta existe, pero el soporte físico no está documentado. Hay páginas de terceros que mencionan una tarjeta magnética con un costo de emisión de $ 50, pero traen precios de socio viejísimos ($ 450 / $ 730 / $ 980 / $ 1200 contra los $ 500 / $ 800 /",
+      'No pudimos confirmar si te dan un plástico, una credencial digital o nada: la web actual de Socio Espectacular no lo dice en ninguna parte y no tiene app propia.\n' +
+      'Esto es lo que encontramos sobre el uso y el soporte:\n' +
+      '- Uso: todo el uso descrito funciona con la cédula de identidad (en boletería) o con el número de cédula más un PIN (en Tickantel).\n' +
+      "- Preguntas frecuentes: hablan de 'el titular de la tarjeta', así que el concepto de tarjeta existe, pero el soporte físico no está documentado.\n" +
+      '- Páginas de terceros: las fuentes no coinciden; hay páginas que mencionan una tarjeta magnética con un costo de emisión de $ 50, pero traen precios de socio viejísimos ($ 450 / $ 730 / $ 980 / $ 1200).',
     sources: [
       'https://socioespectacular.com.uy/beneficios',
       'https://socioespectacular.com.uy/hacete-socio/',
@@ -833,7 +992,14 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Teatro El Galpón (Av. 18 de Julio 1618, Montevideo). Se emite y administra dentro del sistema Socio Espectacular, que El Galpón fundó junto al Teatro Circular en febrero de 1997.',
     category: 'entretenimiento',
     isFree: false,
-    cost: '$ 200 por mes. Para darte de alta pagás los primeros tres meses juntos: $ 600, que son también el mínimo de permanencia. Confirmado el 19/08/2026 en las dos webs oficiales: teatroelgalpon.org.uy/socio ("Convertite en Galponauta por sólo $200 mensuales... los primeros tres meses juntos, lo que equivale a $600") y socioespectacular.com.uy/beneficios ("Tarjeta Galponauta $200 por mes"). Los datos del formulario de alta repiten la cifra (plan id 49, costo 200, "$600 pago inicial (Cubre 3 meses)"). La diaria ya publicaba los $ 200 en abril de 2024, así que el precio lleva más de dos años sin cambios, pero ninguna fuente oficial informa si se ajusta por inflación ni cuándo.',
+    cost:
+      '$ 200 por mes. Para darte de alta pagás los primeros tres meses juntos: $ 600, que son también el mínimo de permanencia.\n' +
+      'Lo confirmamos el 19/08/2026 en las dos webs oficiales, y los datos del formulario de alta repiten la cifra:\n' +
+      '- teatroelgalpon.org.uy/socio: "Convertite en Galponauta por sólo $200 mensuales... los primeros tres meses juntos, lo que equivale a $600".\n' +
+      '- socioespectacular.com.uy/beneficios: "Tarjeta Galponauta $200 por mes".\n' +
+      '- Formulario de alta: plan id 49, costo 200, "$600 pago inicial (Cubre 3 meses)".\n' +
+      'La diaria ya publicaba los $ 200 en abril de 2024, así que el precio lleva más de dos años sin cambios.\n' +
+      'Ninguna fuente oficial informa si se ajusta por inflación ni cuándo.',
     digital: 'sin confirmar',
     howToGet: [
       'Camino web más directo: entrá a https://www.teatroelgalpon.org.uy/socio/ y completá el formulario. Pide nombre, apellido, email, celular y número de documento (solo números, sin puntos ni guion, con el dígito verificador). El tipo de tarjeta viene fijado por el propio formulario, así que no te…',
@@ -863,7 +1029,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Solo en las salas de Teatro El Galpón (Av. 18 de Julio 1618, Montevideo) para sus producciones y espectáculos invitados, más la Biblioteca Digital de Socio Espectacular (online). NO habilita el resto de la red de Socio Espectacular: los cines 2x1, Cinemateca, Cine Universitario, SODRE, carnaval en e',
     caveat:
-      'Lo que NO pude confirmar y la letra chica: (1) Formato de la credencial. No hay app: el área de socios y la biblioteca son web. La web de El Galpón dice que al asociarte se entrega una tarjeta plástica personalizada con banda magnética que se lee con un POS en boletería, pero esa página de Preguntas Frecuentes está claramente desactualizada (habla de tres tipos de tarjeta a $ 320, $ 460 y $ 600 y de "abonar los dos primeros meses", cifras y condiciones que ya no existen). Las FAQ vigentes de Socio Espectacular, en cambio, dicen que "el/la socio/a deberá presentar su CI en las boleterías para obtener sus entradas", sin mencionar plástico. Por eso marco el formato como sin confirmar: preguntá en',
+      'No pudimos confirmar el formato de la credencial, así que preguntá. No hay app: el área de socios y la biblioteca son web.\n' +
+      'Las fuentes no dicen lo mismo:\n' +
+      '- Web de El Galpón: dice que al asociarte se entrega una tarjeta plástica personalizada con banda magnética que se lee con un POS en boletería.\n' +
+      '- Problema con esa página: esas Preguntas Frecuentes están claramente desactualizadas. Hablan de tres tipos de tarjeta a $ 320, $ 460 y $ 600 y de "abonar los dos primeros meses", cifras y condiciones que ya no existen.\n' +
+      '- FAQ vigentes de Socio Espectacular: dicen, en cambio, que "el/la socio/a deberá presentar su CI en las boleterías para obtener sus entradas", sin mencionar plástico.',
     sources: [
       'https://www.teatroelgalpon.org.uy/socio/',
       'https://socioespectacular.com.uy/beneficios',
@@ -881,7 +1051,13 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'Semanario Brecha (publicación periodística independiente, fundada en 1985, Montevideo)',
     category: 'medio',
     isFree: false,
-    cost: '"NO es gratis: los beneficios son un adicional de una suscripción paga, no un producto aparte. No existe cuota separada por el club. Planes mensuales en pesos uruguayos, verificados el 19 de agosto de 2026 en la web oficial: Digital $ 460/mes, Digital + Cinemateca $ 580/mes, Papel y Digital $ 830/mes (https://brecha.com.uy/suscribirse/). El plan de $ 460 aparece además dentro del propio formulario de registro, como «$460 / Mes» (https://brecha.com.uy/registro/mensual-digital/), lo que da doble confirmación de ese precio.\\n\\nLa web no publica fecha de vigencia de estos precios: son nominales y, con inflación, deben leerse como el valor a agosto de 2026, no como una cifra permanente.\\n\\nSobre el p',
+    cost:
+      'No es gratis: los beneficios son un adicional de una suscripción paga, que en pesos uruguayos cuesta $ 460/mes (Digital), $ 580/mes (Digital + Cinemateca) o $ 830/mes (Papel y Digital).\n' +
+      'No son un producto aparte ni existe cuota separada por el club.\n' +
+      'Sobre estos precios, tené en cuenta:\n' +
+      '- Verificación: vimos los planes mensuales el 19 de agosto de 2026 en la web oficial (brecha.com.uy/suscribirse/).\n' +
+      '- Plan Digital: aparece además dentro del propio formulario de registro, como «$460 / Mes» (brecha.com.uy/registro/mensual-digital/), lo que da doble confirmación de ese precio.\n' +
+      '- Vigencia: la web no publica fecha. Son precios nominales y, con inflación, deben leerse como el valor a agosto de 2026, no como una cifra permanente.',
     digital: 'sin confirmar',
     howToGet: [
       'Suscribirte a Brecha en https://brecha.com.uy/suscribirse/ eligiendo uno de los tres planes (Digital $ 460, Digital+Cinemateca $ 580, o Papel y Digital $ 830 por mes).',
@@ -914,7 +1090,11 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Comercios e instituciones adheridos en Uruguay, concentrados en Montevideo: institutos de idiomas (Alianza Francesa, Academia Montevideo, Instituto Fénix, Alianza Uruguay-EEUU, Goethe Institut, ICUB), gastronomía (Cafelino, Minerva Café, Fellini), librerías y cultura (Casa Editorial HUM, Lecturas Có',
     caveat:
-      'Lo que SÍ está sólido: los 18 beneficios con sus porcentajes salen textualmente de la página oficial https://brecha.com.uy/beneficios/, que está viva y es específica (nombra comercios, porcentajes, y hasta condiciones finas como el horario de Cafelino o el corte por medio de pago en Minerva Libros y Óptica Briozzo). Los tres precios de los planes están confirmados en la web oficial, y el de $ 460 además aparece dentro del propio formulario de registro. Lo que NO pude confirmar, y es el hueco grande de este programa: la página de beneficios enumera descuentos pero NO da ninguna instrucción operativa. No dice cómo se valida que sos suscriptor en el comercio — si mostrás cédula, número de suscr',
+      'La página de beneficios enumera descuentos pero no da ninguna instrucción operativa: no dice cómo se valida que sos suscriptor en el comercio. Es el hueco grande de este programa y no pudimos confirmarlo.\n' +
+      'Lo que sí está sólido:\n' +
+      '- Los 18 beneficios: salen textualmente, con sus porcentajes, de la página oficial brecha.com.uy/beneficios, que está viva y es específica.\n' +
+      '- El detalle de esa página: nombra comercios, porcentajes y hasta condiciones finas, como el horario de Cafelino o el corte por medio de pago en Minerva Libros y Óptica Briozzo.\n' +
+      '- Los tres precios de los planes: están confirmados en la web oficial, y el de $ 460 además aparece dentro del propio formulario de registro.',
     sources: [
       'https://brecha.com.uy/beneficios/',
       'https://brecha.com.uy/suscribirse/',
@@ -932,7 +1112,15 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'EL PAIS S.A. — el diario El País (Zelmar Michelini 1287, CP 11100, Montevideo). Tel. 2900 41 41, lunes a viernes de 8 a 20 hs.',
     category: 'medio',
     isFree: false,
-    cost: '"El plástico es gratis, el programa no. La FAQ dice textual \\"La tarjeta del CLUB ¡no tiene costo! Es un obsequio para nuestros lectores\\", pero para obtenerla hay que contratar una suscripción paga. Planes leídos en clubelpais.com.uy/suscribite/ el 2026-08-19: Digital $524/mes, \\"A partir del 4to mes $ 1048\\"; Digital + Papel sábado y domingo $1.755/mes; Digital + Papel todos los días $4.335/mes con tres tarjetas. Los dos planes con papel aclaran \\"Calculado en base a 4 semanas\\", así que en un mes calendario con cinco fines de semana se paga más. A eso hay que sumarle el cargo de administración y mantenimiento de $ 35 (IVA incluido) que habilitan los T&C 1.5, ajustable durante el contrato: e',
+    cost:
+      'El plástico es gratis, el programa no: para obtener la tarjeta hay que contratar una suscripción paga, que va de $524/mes al inicio del plan Digital a $4.335/mes en el más caro.\n' +
+      'La FAQ dice textual "La tarjeta del CLUB ¡no tiene costo! Es un obsequio para nuestros lectores".\n' +
+      'Estos son los planes leídos en clubelpais.com.uy/suscribite/ el 2026-08-19:\n' +
+      '- Digital: $524/mes, "A partir del 4to mes $ 1048".\n' +
+      '- Digital + Papel sábado y domingo: $1.755/mes.\n' +
+      '- Digital + Papel todos los días: $4.335/mes con tres tarjetas.\n' +
+      'Los dos planes con papel aclaran "Calculado en base a 4 semanas", así que en un mes calendario con cinco fines de semana se paga más.\n' +
+      'A eso hay que sumarle el cargo de administración y mantenimiento de $ 35 (IVA incluido) que habilitan los T&C 1.5, ajustable durante el contrato.',
     digital: 'plastico',
     howToGet: [
       'Entrá a https://www.clubelpais.com.uy/ y tocá el botón "Pedí tu tarjeta", que te lleva a https://www.clubelpais.com.uy/suscribite/',
@@ -967,7 +1155,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Todo Uruguay. Los 180 comercios adheridos se concentran en Montevideo, pero hay presencia fuerte en Maldonado y Punta del Este (La Corniche en Punta Colorada, Entre Pinos Eco Box en Rincón del Indio), Colonia del Sacramento (Radisson, Real Colonia, Posada Plaza Mayor), Fray Bentos (Gran Hotel), Rive',
     caveat:
-      'La letra chica más importante, y que el marketing no muestra: 106 de los 180 comercios (59%) NO dan el descuento todos los días — 102 de ellos lo limitan a lunes, martes y miércoles. Solo 74 comercios (41%) valen los siete días. Si pensás usarlo un viernes o un sábado, el catálogo real se te reduce a menos de la mitad. Segundo: el sitio y la prensa hablan de "más de 200 marcas", pero el sitemap oficial publica 180 fichas de comercio; el número recién cierra si le sumás los 89 eventos, así que no pude confirmar 200+ comercios como tales. Tercero: hay una contradicción sin resolver entre los T&C y los planes vigentes — los T&C (cláusula 1.2) exigen comprar un mínimo de 3 diarios por semana, re',
+      '106 de los 180 comercios (59%) no dan el descuento todos los días: 102 de ellos lo limitan a lunes, martes y miércoles. Solo 74 comercios (41%) valen los siete días.\n' +
+      'Es la letra chica más importante, y el marketing no la muestra.\n' +
+      '- Viernes o sábado: si pensás usarlo uno de esos días, el catálogo real se te reduce a menos de la mitad.\n' +
+      '- Cantidad de comercios: el sitio y la prensa hablan de "más de 200 marcas", pero el sitemap oficial publica 180 fichas de comercio.\n' +
+      '- Con los eventos: el número recién cierra si le sumás los 89 eventos, así que no pudimos confirmar 200+ comercios como tales.\n' +
+      '- Compra mínima: hay una contradicción sin resolver entre los T&C y los planes vigentes. Los T&C (cláusula 1.2) exigen comprar un mínimo de 3 diarios por semana.',
     sources: [
       'https://www.clubelpais.com.uy/',
       'https://www.clubelpais.com.uy/que-es-club-el-pais/',
@@ -984,7 +1177,15 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     issuer: 'la diaria (diario uruguayo, Montevideo)',
     category: 'medio',
     isFree: false,
-    cost: '"El programa no tiene costo adicional: «Viene incluido con cualquier suscripción de pago de la diaria» (comunidad.ladiaria.com.uy). Pero NO es gratis, porque exige suscripción paga. La puerta de entrada más barata es la Suscripción digital: $ 255/mes los dos primeros meses y $ 510/mes a partir del tercero (ladiaria.com.uy/usuarios/suscribite/DDIGM/). Otros planes publicados en ladiaria.com.uy/usuarios/planes/: Digital + fin de semana $ 805/mes y $ 1.060/mes a partir del tercer mes; Fin de semana $ 275/mes y $ 550/mes a partir del CUARTO mes; Lunes a viernes $ 1.100/mes y $ 1.750/mes a partir del cuarto mes; Lunes a sábados $ 2.025/mes y $ 2.116/mes a partir del cuarto mes; Lento $ 420/mes; Gigantes $ 40',
+    cost:
+      'El programa no tiene costo adicional, pero no es gratis, porque exige suscripción paga. La más barata es la Suscripción digital: $ 255/mes los dos primeros meses y $ 510/mes a partir del tercero (ladiaria.com.uy/usuarios/suscribite/DDIGM/).\n' +
+      'Según comunidad.ladiaria.com.uy, «Viene incluido con cualquier suscripción de pago de la diaria».\n' +
+      'Otros planes publicados en ladiaria.com.uy/usuarios/planes/:\n' +
+      '- Digital + fin de semana: $ 805/mes y $ 1.060/mes a partir del tercer mes.\n' +
+      '- Fin de semana: $ 275/mes y $ 550/mes a partir del cuarto mes.\n' +
+      '- Lunes a viernes: $ 1.100/mes y $ 1.750/mes a partir del cuarto mes.\n' +
+      '- Lunes a sábados: $ 2.025/mes y $ 2.116/mes a partir del cuarto mes.\n' +
+      '- Lento: $ 420/mes.',
     digital: 'sin confirmar',
     howToGet: [
       "Contratá cualquier suscripción PAGA de la diaria en ladiaria.com.uy/usuarios/planes/. Sirve cualquier publicación del grupo (la diaria digital o papel, Lento, Gigantes, Le Monde diplomatique): el sitio dice 'Elegí cualquier suscripción de pago de la diaria para formar parte de Comunidad la…",
@@ -1018,7 +1219,13 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Uruguay, con red concentrada en Montevideo. Comercios físicos adheridos (librerías, gastronomía, centros culturales), más algunos casos con web propia (Librería Montevideo aclara "15% de descuento en locales y web"). Para espectáculos vale en las boleterías online Tickantel, RedTickets y MiEntrada,',
     caveat:
-      'No pude confirmar varias cosas y conviene decirlas: (1) NO hay tarjeta. Ni plástico ni app dedicada: te identificás cantando tu número de suscripción, correo o celular, y en las boleterías lo tipeás como tarifa o cupón. Las preguntas frecuentes oficiales no mencionan credencial física ni aplicación, así que marqué "sin confirmar" en vez de elegir una opción que el sitio no respalda. (2) El sitio agrupa las librerías bajo "20% o 15% de descuento" sin decir cuál da cuál; el único porcentaje que verifiqué por ficha individual es el 15% de Librería Montevideo y el 15% de Guarida. No sé qué comercio da el 20%. (3) Las fichas no publican vigencia, tope de usos por mes, ni si el beneficio es acumul',
+      'No hay tarjeta, ni plástico ni app dedicada: te identificás cantando tu número de suscripción, correo o celular, y en las boleterías lo tipeás como tarifa o cupón.\n' +
+      'Las preguntas frecuentes oficiales no mencionan credencial física ni aplicación, así que el formato queda sin confirmar.\n' +
+      'Sobre los descuentos, esto es lo que pudimos confirmar y lo que no:\n' +
+      '- Librerías: el sitio las agrupa bajo "20% o 15% de descuento" sin decir cuál da cuál.\n' +
+      '- Descuento del 15%: el único porcentaje que verificamos por ficha individual es el 15% de Librería Montevideo y el 15% de Guarida.\n' +
+      '- Descuento del 20%: no sabemos qué comercio lo da.\n' +
+      '- Vigencia y topes: las fichas no publican vigencia ni tope de usos por mes.',
     sources: [
       'https://beneficios.ladiaria.com.uy/',
       'https://beneficios.ladiaria.com.uy/preguntas-frecuentes/',
@@ -1036,7 +1243,14 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
       'El Observador (diario uruguayo). El portal de beneficios lo opera Bonda / Cuponstar como plataforma white-label (site id 911451, contacto beneficioselobservador@bonda.com).',
     category: 'medio',
     isFree: false,
-    cost: '"NO es gratis: es un adicional de la suscripción paga a El Observador. Precios leídos en elobservador.com.uy/planes el 19/08/2026, en USD y con el descuento promocional de 50% los primeros 3 meses: Member Básico USD 3,45/mes los primeros 3 meses y USD 6,90/mes desde el 4º (anual USD 72,45); Member Pro USD 5,95 y luego USD 11,90 (anual USD 124,95); Member Full USD 9,45 y luego USD 18,90 (anual USD 198,45). Sobre qué plan habilita el portal hay una contradicción SIN RESOLVER en la propia web del diario: el anuncio oficial del 02/07/2025 dice que es para los planes Pro y Full y que desde Básico hay que cambiar de categoría, pero la página /planes vigente muestra el bullet de sorteos y beneficio',
+    cost:
+      'No es gratis: es un adicional de la suscripción paga a El Observador, que desde el 4º mes va de USD 6,90 a USD 18,90 por mes según el plan.\n' +
+      'Estos son los precios leídos en elobservador.com.uy/planes el 19/08/2026, en USD y con el descuento promocional de 50% los primeros 3 meses:\n' +
+      '- Member Básico: USD 3,45/mes los primeros 3 meses y USD 6,90/mes desde el 4º (anual USD 72,45).\n' +
+      '- Member Pro: USD 5,95 y luego USD 11,90 (anual USD 124,95).\n' +
+      '- Member Full: USD 9,45 y luego USD 18,90 (anual USD 198,45).\n' +
+      'Sobre qué plan habilita el portal hay una contradicción sin resolver en la propia web del diario, entre el anuncio oficial y la página /planes vigente.\n' +
+      'El anuncio oficial, del 02/07/2025, dice que es para los planes Pro y Full y que desde Básico hay que cambiar de categoría.',
     digital: 'app',
     howToGet: [
       'Suscribirte a un plan Member Pro o Member Full en https://www.elobservador.com.uy/planes (se paga en USD, mensual o anual). Si ya sos Member Básico, tenés que cambiar de categoría desde Mi Cuenta > Datos de facturación > Cambiar plan.',
@@ -1066,7 +1280,12 @@ export const MEMBERSHIP_CARDS: MembershipCard[] = [
     whereValid:
       'Uruguay. El filtro de localidades del portal lista departamentos y ciudades uruguayas (Montevideo, Canelones, Ciudad de la Costa, Las Piedras, Maldonado, Punta del Este, José Ignacio, Colonia, Rocha, La Paloma, Paysandú, Rivera, Artigas, Cerro Largo, Durazno, Flores, Florida, Lavalleja, Río Negro y',
     caveat:
-      'Lo que NO pude confirmar y la letra chica: (1) No tengo suscripción, así que no verifiqué el canje logueado de punta a punta; leí el catálogo sin login porque el portal está configurado como sitio abierto, pero obtener el código exige iniciar sesión con CI. (2) Hay una contradicción en la propia web de El Observador: la página /planes muestra el mismo bullet "Sorteos y beneficios exclusivos" en los TRES planes, incluido Básico, y su FAQ "¿Qué ofrece cada plan?" ni menciona el portal de beneficios (está desactualizada, es anterior al lanzamiento). Me quedé con el anuncio oficial del 02/07/2025, que dice que hay que ser Pro o Full y que desde Básico hay que cambiar de categoría; si te importa',
+      'El anuncio oficial del 02/07/2025 dice que hay que ser Pro o Full y que desde Básico hay que cambiar de categoría, pero la propia web de El Observador se contradice.\n' +
+      'La contradicción está en dos partes de la web:\n' +
+      '- Página /planes: muestra el mismo punto, "Sorteos y beneficios exclusivos", en los tres planes, incluido Básico.\n' +
+      '- Preguntas frecuentes: "¿Qué ofrece cada plan?" ni menciona el portal de beneficios. Está desactualizada, es anterior al lanzamiento.\n' +
+      'Nos quedamos con el anuncio oficial.\n' +
+      'No tenemos suscripción, así que no verificamos el canje logueado de punta a punta. Leímos el catálogo sin iniciar sesión porque el portal está configurado como sitio abierto, pero obtener el código exige iniciar sesión con CI.',
     sources: [
       'https://beneficios.elobservador.com.uy/',
       'https://www.elobservador.com.uy/cafe-y-negocios/el-observador-lanza-un-programa-mas-450-beneficios-suscriptores-member-n6006839',

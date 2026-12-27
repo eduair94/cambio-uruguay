@@ -149,7 +149,7 @@
       </p>
       <BulletList class="mb-4">
         <li v-for="exo in EXONERACIONES" :key="exo.literal">
-          <strong>{{ exo.literal }})</strong> {{ exo.texto }}
+          <ProseText class="mb-0" :label="`${exo.literal})`" :text="exo.texto" />
         </li>
       </BulletList>
       <p class="note-text mb-0">

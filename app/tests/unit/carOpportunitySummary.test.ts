@@ -361,7 +361,17 @@ describe('carOpportunityFaq', () => {
     )
     // Cada condición de `tierFor`, para las dos: una lista incompleta se lee como suficiente.
     expect(answer('oportunidades-autos-solida-exploratoria')).toBe(
-      'La sólida exige 8 avisos iguales o más de al menos 4 vendedores distintos, un precio 15 % o más por debajo de la mediana y 5 % o más por debajo del precio que separa al cuarto más barato de la muestra, y que la diferencia siga en 10 % o más aunque se saque de la muestra a cualquier vendedor. La exploratoria pide desde 5 avisos de al menos 3 vendedores, un precio 12 % o más por debajo de la mediana y no más caro que el precio que separa al cuarto más barato de la muestra, y que la diferencia siga en 8 % o más sin cualquier vendedor. En las dos, la mitad central de los precios de la muestra no puede abarcar más de 30 % de la mediana, y el auto no puede estar entre el cuarto con más kilómetros de sus comparables. Iguales quiere decir mismo modelo, año, versión, motor y caja, con kilómetros dentro de 20.000\u00A0km o 30 %, lo que sea mayor.'
+      [
+        'La sólida exige 8 avisos iguales o más de al menos 4 vendedores distintos; la exploratoria pide desde 5 avisos de al menos 3 vendedores.',
+        'La sólida exige también:',
+        '- Precio: 15 % o más por debajo de la mediana y 5 % o más por debajo del precio que separa al cuarto más barato de la muestra.',
+        '- Diferencia: que siga en 10 % o más aunque se saque de la muestra a cualquier vendedor.',
+        'La exploratoria pide también:',
+        '- Precio: 12 % o más por debajo de la mediana y no más caro que el precio que separa al cuarto más barato de la muestra.',
+        '- Diferencia: que siga en 8 % o más sin cualquier vendedor.',
+        'En las dos, la mitad central de los precios de la muestra no puede abarcar más de 30 % de la mediana, y el auto no puede estar entre el cuarto con más kilómetros de sus comparables.',
+        'Iguales quiere decir mismo modelo, año, versión, motor y caja, con kilómetros dentro de 20.000\u00A0km o 30 %, lo que sea mayor.',
+      ].join('\n')
     )
     expect(answer('oportunidades-autos-actualizacion')).toBe(
       'Se recalcula cada hora; el cálculo publicado es del 19 de noviembre de 2026. Un aviso que no volvimos a ver en 2 días sale de la lista, y cada oportunidad dice qué día se revisó su ficha.'

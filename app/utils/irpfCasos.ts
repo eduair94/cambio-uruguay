@@ -800,7 +800,17 @@ export const IRPF_CASOS_FAQ: readonly IrpfCasoFaq[] = Object.freeze([
     question: '¿Cuánto IRPF me tienen que quitar por mes?',
     short: 'Nada hasta $ 48.048 nominales. Arriba, la escala mensual menos el 14 % de tus aportes.',
     answer:
-      'En 2026 la BPC vale $ 6.864, así que hasta 7 BPC nominales ($ 48.048) no hay retención. Por encima, el empleador aplica la escala mensual (10 % entre $ 48.048 y $ 68.640, 15 % hasta $ 102.960, 24 % hasta $ 205.920 y así hasta 36 %) y le resta el 14 % de tus aportes jubilatorios, FONASA, FRL e hijos declarados (8 % si ganás más de $ 102.960). Si superás 10 BPC ($ 68.640), la renta gravada se aumenta 6 % antes de aplicar la escala. Con $ 80.000 nominales y sin hijos da unos $ 2.288 por mes; con $ 60.000 da cero. Son cálculos propios con los parámetros del simulador de DGI: el número exacto lo da el simulador con tus datos.',
+      'En 2026 la BPC vale $ 6.864, así que hasta 7 BPC nominales ($ 48.048) no hay retención. Por encima, el empleador aplica la escala mensual y le resta un porcentaje de tus deducciones.\n' +
+      'La escala mensual es:\n' +
+      '- Entre $ 48.048 y $ 68.640: 10 %.\n' +
+      '- Hasta $ 102.960: 15 %.\n' +
+      '- Hasta $ 205.920: 24 %, y así hasta 36 %.\n' +
+      'El resto de la cuenta y dos ejemplos:\n' +
+      '- Deducciones: se resta el 14 % de tus aportes jubilatorios, FONASA, FRL e hijos declarados (8 % si ganás más de $ 102.960).\n' +
+      '- Si superás 10 BPC ($ 68.640): la renta gravada se aumenta 6 % antes de aplicar la escala.\n' +
+      '- Con $ 80.000 nominales y sin hijos: da unos $ 2.288 por mes.\n' +
+      '- Con $ 60.000: da cero.\n' +
+      'Son cálculos propios con los parámetros del simulador de DGI: el número exacto lo da el simulador con tus datos.',
   },
   {
     question: '¿Por qué en el mes del aguinaldo me descuentan más IRPF?',
@@ -813,19 +823,39 @@ export const IRPF_CASOS_FAQ: readonly IrpfCasoFaq[] = Object.freeze([
     short:
       'En la declaración, negativo es crédito: te lo devuelven. En el recibo, es retención cero.',
     answer:
-      'En la declaración en línea o el simulador anual, un resultado negativo significa que te retuvieron más de lo que correspondía: es crédito a tu favor y DGI lo devuelve por banco o por Abitab y Redpagos según su calendario, después de los controles y con aviso por SMS. En el recibo mensual, en cambio, un negativo sólo quiere decir retención cero: el empleador nunca te paga IRPF. Si debés IRPF de otro año, DGI compensa de oficio y la devolución queda trabada hasta cancelar esa deuda.',
+      'En la declaración en línea o el simulador anual, un resultado negativo significa que te retuvieron más de lo que correspondía: es crédito a tu favor y DGI lo devuelve. En el recibo mensual, en cambio, sólo quiere decir retención cero.\n' +
+      'Lo que cambia según el caso:\n' +
+      '- Cómo devuelve DGI: por banco o por Abitab y Redpagos según su calendario, después de los controles y con aviso por SMS.\n' +
+      '- Si debés IRPF de otro año: DGI compensa de oficio y la devolución queda trabada hasta cancelar esa deuda.\n' +
+      '- En el recibo mensual: el empleador nunca te paga IRPF.',
   },
   {
     question: '¿Qué pasa si debo IRPF?',
     short:
       '5 cuotas desde el 31/8/2026; vencido, multa de 5, 10 o 20 % más recargo mensual (0,80 % en setiembre de 2026).',
     answer:
-      'Si la declaración da saldo a pagar, generás los boletos 2908 (código 109, mes cargo 12/2025) desde la propia declaración y podés pagar en hasta 5 cuotas iguales: 31 de agosto, 30 de setiembre, 30 de octubre, 30 de noviembre y 30 de diciembre de 2026. Si ya pasó el 31 de agosto sin declarar ni pagar, corre la multa por mora (5 % dentro de los 5 días hábiles, 10 % hasta 90 días, 20 % después) más un recargo mensual que en setiembre de 2026 es 0,80 %, y una multa de $ 910 por presentar fuera de plazo. Si no podés pagar todo, DGI da convenio: formulario 2/015, entrega inicial mínima del 10 % y hasta 72 meses, con interés de 0,70 % mensual en setiembre de 2026.',
+      'Si la declaración da saldo a pagar, generás los boletos 2908 (código 109, mes cargo 12/2025) desde la propia declaración y podés pagar en hasta 5 cuotas iguales. Si no podés pagar todo, DGI da convenio.\n' +
+      'Las 5 cuotas vencen en 2026: 31 de agosto, 30 de setiembre, 30 de octubre, 30 de noviembre y 30 de diciembre.\n' +
+      'Si ya pasó el 31 de agosto sin declarar ni pagar, corren:\n' +
+      '- Multa por mora: 5 % dentro de los 5 días hábiles, 10 % hasta 90 días, 20 % después.\n' +
+      '- Recargo mensual: en setiembre de 2026 es 0,80 %.\n' +
+      '- Multa por presentar fuera de plazo: $ 910.\n' +
+      'El convenio tiene estas condiciones:\n' +
+      '- Formulario: 2/015.\n' +
+      '- Entrega inicial mínima: 10 %.\n' +
+      '- Plazo: hasta 72 meses.\n' +
+      '- Interés: 0,70 % mensual en setiembre de 2026.',
   },
   {
     question: '¿Puedo cobrar IRPF de años anteriores?',
     short: 'Sí, si el crédito no caducó: 4 años desde que fue exigible.',
     answer:
-      'Sí. Una devolución no cobrada se consulta en Servicios en línea, Devoluciones; si figura con observaciones, iniciá el trámite de devolución con observaciones. El crédito contra el Estado caduca a los 4 años desde que fue exigible (Código Tributario art. 77) y una gestión formal tuya suspende ese plazo. Si lo que falta es la declaración, en Servicios en línea, Declaraciones, Declaraciones IRPF están las precargadas de cada año pendiente y la aplicación 1102 se descarga por ejercicio de 2008 a 2025; puede dar crédito o saldo a pagar con multa y recargos. La deuda prescribe a los 5 años (10 si nunca declaraste) y sólo si vos la pedís.',
+      'Sí. Una devolución no cobrada se consulta en Servicios en línea, Devoluciones; si figura con observaciones, iniciá el trámite de devolución con observaciones.\n' +
+      'El crédito contra el Estado caduca a los 4 años desde que fue exigible (Código Tributario art. 77) y una gestión formal tuya suspende ese plazo.\n' +
+      'Si lo que falta es la declaración, tenés dos vías:\n' +
+      '- Precargadas: las de cada año pendiente están en Servicios en línea, Declaraciones, Declaraciones IRPF.\n' +
+      '- Aplicación 1102: se descarga por ejercicio, de 2008 a 2025.\n' +
+      'Esa declaración puede dar crédito o saldo a pagar con multa y recargos.\n' +
+      'La deuda prescribe a los 5 años (10 si nunca declaraste) y sólo si vos la pedís.',
   },
 ])

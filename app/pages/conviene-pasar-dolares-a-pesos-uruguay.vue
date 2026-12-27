@@ -386,8 +386,7 @@
       <VExpansionPanels variant="accordion" flat class="faq-panels">
         <VExpansionPanel v-for="f in faqs" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
-          <!-- eslint-disable-next-line vue/no-v-html -- texto propio, sin entrada de usuario -->
-          <VExpansionPanelText><p v-html="f.a" /></VExpansionPanelText>
+          <VExpansionPanelText><ProseText html class="mb-0" :text="f.a" /></VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
     </section>

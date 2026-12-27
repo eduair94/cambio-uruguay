@@ -209,7 +209,13 @@ export const STOP_ACTIONS: StopAction[] = [
     id: 'rescindir',
     title: 'Rescindí el contrato de fondo, por escrito y con constancia',
     detail:
-      'Es lo único que corta el contrato; todo lo demás corta el instrumento de pago. La regla general es el art. 13 de la Ley 19.678: el tomador rescinde en cualquier tiempo, sin expresar causa, comunicándolo fehacientemente con un mes de antelación, y el asegurador sólo tiene derecho al premio por el riesgo corrido hasta ahí. Cuidado con el atajo: ese mismo artículo EXCEPTÚA los seguros para las personas, que van por el art. 104 y sólo se rescinden después de la primera anualidad, salvo pacto en contrario. Cuál de los dos rige depende de cómo esté calificada TU póliza, y una cobertura de 45 días ni siquiera tiene primera anualidad: no lo asumas, miralo en el papel.',
+      'Es lo único que corta el contrato; todo lo demás corta el instrumento de pago.\n' +
+      'La regla general es el art. 13 de la Ley 19.678:\n' +
+      '- Quién y cuándo: el tomador rescinde en cualquier tiempo, sin expresar causa.\n' +
+      '- Cómo: comunicándolo fehacientemente con un mes de antelación.\n' +
+      '- Qué puede cobrar el asegurador: sólo tiene derecho al premio por el riesgo corrido hasta ahí.\n' +
+      'Cuidado con el atajo: ese mismo artículo EXCEPTÚA los seguros para las personas, que van por el art. 104 y sólo se rescinden después de la primera anualidad, salvo pacto en contrario.\n' +
+      'Cuál de los dos rige depende de cómo esté calificada TU póliza, y una cobertura de 45 días ni siquiera tiene primera anualidad: no lo asumas, miralo en el papel.',
     certainty: 'alta',
     sources: [
       {
@@ -223,7 +229,10 @@ export const STOP_ACTIONS: StopAction[] = [
     id: 'riesgo-inexistente',
     title: 'Si el riesgo ya no existe, el contrato se rescinde por la propia ley',
     detail:
-      'Es el argumento más fuerte cuando lo que te cobran es un seguro atado a algo que ya terminó, y casi nadie lo usa. Ley 19.678 art. 14: «El contrato de seguro será nulo si al tiempo de su celebración no existía el riesgo o había ocurrido el siniestro. Si el riesgo desaparece comenzada la cobertura, el contrato se rescinde a partir del momento en que esta circunstancia llegue a conocimiento del asegurador por cualquier medio y el asegurador podrá percibir el premio solo por el período transcurrido hasta ese momento.» Un seguro de viaje cubre un viaje: terminado el viaje, el riesgo desapareció. Avisale al asegurador por escrito — la norma dice «por cualquier medio», así que tu propio aviso hace correr el efecto.',
+      'Es el argumento más fuerte cuando lo que te cobran es un seguro atado a algo que ya terminó, y casi nadie lo usa.\n' +
+      'Ley 19.678 art. 14: «El contrato de seguro será nulo si al tiempo de su celebración no existía el riesgo o había ocurrido el siniestro. Si el riesgo desaparece comenzada la cobertura, el contrato se rescinde a partir del momento en que esta circunstancia llegue a conocimiento del asegurador por cualquier medio y el asegurador podrá percibir el premio solo por el período transcurrido hasta ese momento.»\n' +
+      '- Si es un seguro de viaje: cubre un viaje; terminado el viaje, el riesgo desapareció.\n' +
+      '- Qué hacer: avisale al asegurador por escrito. La norma dice «por cualquier medio», así que tu propio aviso hace correr el efecto.',
     certainty: 'alta',
     sources: [
       {
@@ -237,7 +246,11 @@ export const STOP_ACTIONS: StopAction[] = [
     id: 'debito-automatico',
     title: 'Si es débito automático, revocá la orden ante el BANCO',
     detail:
-      'No ante la empresa: ante quien te debita. "El ordenante podrá revocar la orden de pago otorgada en cualquier momento, hasta el final del día hábil anterior al día convenido para el débito automático" (Ley 19.210 art. 70). Y si desconocés la autorización, el banco tiene 5 días hábiles para demostrar que la operación fue autorizada; pasado ese plazo se considera confirmado el desconocimiento y la devolución va en no más de 1 día hábil, con los costos financieros (arts. 72 y 73).',
+      'No ante la empresa: ante quien te debita.\n' +
+      '"El ordenante podrá revocar la orden de pago otorgada en cualquier momento, hasta el final del día hábil anterior al día convenido para el débito automático" (Ley 19.210 art. 70).\n' +
+      'Si desconocés la autorización, corren estos plazos (arts. 72 y 73):\n' +
+      '- Prueba del banco: tiene 5 días hábiles para demostrar que la operación fue autorizada; pasado ese plazo se considera confirmado el desconocimiento.\n' +
+      '- Devolución: una vez confirmado el desconocimiento, va en no más de 1 día hábil, con los costos financieros.',
     certainty: 'media',
     sources: [
       {
@@ -500,7 +513,12 @@ export const CHARGE_TRAPS: ChargeTrap[] = [
     id: 'dejar-de-pagar',
     title: 'Dejar de pagar la cuota mientras reclamás',
     detail:
-      'Ninguna norma suspende la exigibilidad del cargo mientras se tramita el reclamo. Se configura mora, el interés puede llegar legalmente hasta las tasas medias del BCU más un 80% en operaciones por debajo de 2:000.000 UI (Ley 18.212 art. 11), y después el atraso lo informa el emisor a la Central de Riesgos del BCU y puede terminar en el Clearing de Informes, una base privada donde una deuda impaga figura cinco años (Ley 18.331 art. 22). Salir del Clearing sale más caro que la cuota que estás discutiendo: pagá bajo protesta y peleá el reintegro.',
+      'Ninguna norma suspende la exigibilidad del cargo mientras se tramita el reclamo: pagá bajo protesta y peleá el reintegro.\n' +
+      'Si dejás de pagar:\n' +
+      '- Mora: se configura, y el interés puede llegar legalmente hasta las tasas medias del BCU más un 80% en operaciones por debajo de 2:000.000 UI (Ley 18.212 art. 11).\n' +
+      '- Central de Riesgos del BCU: después, el emisor le informa el atraso.\n' +
+      '- Clearing de Informes: el atraso puede terminar ahí, una base privada donde una deuda impaga figura cinco años (Ley 18.331 art. 22).\n' +
+      'Salir del Clearing sale más caro que la cuota que estás discutiendo.',
     sources: [
       {
         label: 'Ley 18.212 art. 11',
@@ -623,7 +641,10 @@ export const CHARGE_TRAPS: ChargeTrap[] = [
     id: 'cuotas-vs-cobertura',
     title: 'Confundir el plazo de la financiación con el de la cobertura',
     detail:
-      'Que una póliza se pague en 12 cuotas no la vuelve anual, y que cubra 45 días no la vuelve mensual. Hay coberturas anuales de asistencia al viajero cuyo tope es de 45 días CONSECUTIVOS POR VIAJE, financiadas en 12 cuotas que coinciden con el año de cobertura. Antes de pelear, mirá la póliza: si dice «anual multiviaje», el reclamo no es «me cobraron de más» sino «renovaron el período siguiente sin que yo lo pactara», que es un reclamo distinto y con otra norma.',
+      'Que una póliza se pague en 12 cuotas no la vuelve anual, y que cubra 45 días no la vuelve mensual.\n' +
+      '- Anuales con tope por viaje: hay coberturas anuales de asistencia al viajero cuyo tope es de 45 días CONSECUTIVOS POR VIAJE, financiadas en 12 cuotas que coinciden con el año de cobertura.\n' +
+      '- Antes de pelear: mirá la póliza.\n' +
+      '- Si dice «anual multiviaje»: el reclamo no es «me cobraron de más» sino «renovaron el período siguiente sin que yo lo pactara», que es un reclamo distinto y con otra norma.',
     sources: [
       {
         label: 'Ley 19.678 art. 6 (renovación) y art. 24 (entrega de la póliza)',

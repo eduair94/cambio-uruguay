@@ -381,7 +381,12 @@ export const CHEQUE_FAQ: readonly ChequeFaq[] = [
   {
     question: '¿Cuánto tiempo tengo para cobrar un cheque en Uruguay?',
     answer:
-      'Depende de dónde se libró y en qué moneda. El artículo 29 fija cuatro plazos, todos en días corridos: quince días si se libró en el país en moneda nacional sobre un banco de la misma plaza, treinta si es de un punto a otro de la República, sesenta si se libró en el extranjero en moneda nacional sobre un banco domiciliado acá, y ciento veinte si es en moneda extranjera. Vencido el plazo el banco no debe pagarlo y el tenedor pierde toda acción cambiaria.',
+      'Depende de dónde se libró y en qué moneda: el artículo 29 fija cuatro plazos, de quince a ciento veinte días, todos en días corridos.\n' +
+      '- En la misma plaza: quince días si se libró en el país en moneda nacional sobre un banco de la misma plaza.\n' +
+      '- De un punto a otro de la República: treinta días si se libró en el país en moneda nacional.\n' +
+      '- Librado en el extranjero: sesenta días si es en moneda nacional sobre un banco domiciliado acá.\n' +
+      '- En moneda extranjera: ciento veinte días.\n' +
+      'Vencido el plazo el banco no debe pagarlo y el tenedor pierde toda acción cambiaria.',
   },
   {
     question: '¿Cuál es el plazo máximo de un cheque de pago diferido?',
@@ -396,7 +401,10 @@ export const CHEQUE_FAQ: readonly ChequeFaq[] = [
   {
     question: '¿Qué le pasa a quien libró un cheque sin fondos?',
     answer:
-      'El banco lo intima por escrito y le da cinco días hábiles para acreditar que lo pagó (artículo 61). Si no lo hace, le suspende por seis meses todas las cuentas corrientes que tenga en ese banco y avisa al Banco Central (artículo 62). Si reincide, el Banco Central clausura todas sus cuentas corrientes en todas las instituciones bancarias (artículo 63). Además, librar un cheque sin fondos es delito (artículo 58, literal E).',
+      'El banco lo intima a pagar y, si no lo hace, le suspende las cuentas corrientes. Además, librar un cheque sin fondos es delito (artículo 58, literal E).\n' +
+      '- Intimación: el banco lo intima por escrito y le da cinco días hábiles para acreditar que lo pagó (artículo 61).\n' +
+      '- Si no lo acredita: le suspende por seis meses todas las cuentas corrientes que tenga en ese banco y avisa al Banco Central (artículo 62).\n' +
+      '- Si reincide: el Banco Central clausura todas sus cuentas corrientes en todas las instituciones bancarias (artículo 63).',
   },
   {
     question: '¿Es legal dejar un cheque en garantía de un préstamo?',

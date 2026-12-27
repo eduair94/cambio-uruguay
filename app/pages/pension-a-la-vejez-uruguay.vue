@@ -97,7 +97,7 @@
       </li>
       <li><strong>Quién decide:</strong> {{ INVALIDITY_EVALUATION }}</li>
       <li><strong>Residencia:</strong> {{ INVALIDITY_RESIDENCY_RULE }}</li>
-      <li><strong>Ingresos:</strong> {{ INVALIDITY_MEANS_TEST }}</li>
+      <li><ProseText class="mb-0" label="Ingresos:" :text="INVALIDITY_MEANS_TEST" /></li>
       <li>{{ INVALIDITY_LAPSE_RULE }}</li>
     </BulletList>
     <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">

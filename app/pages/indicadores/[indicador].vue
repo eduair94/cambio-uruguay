@@ -252,16 +252,18 @@
             ¿Qué es la {{ indicator.name }}?
           </v-card-title>
           <v-card-text>
-            <p class="text-body-1 indicador-prose mb-4">{{ indicator.whatItIs }}</p>
+            <ProseText class="text-body-1 indicador-prose mb-4" :text="indicator.whatItIs" />
             <!-- Cuando ninguna norma dice en qué se usa la unidad, el título NO promete una
                  respuesta y el cuerpo dice qué se leyó para saberlo. Ver `IndicatorUnknownUse`. -->
             <h3 class="text-subtitle-1 font-weight-bold mb-2">
               {{ indicator.useUnknown ? indicator.useUnknown.heading : '¿Para qué se usa?' }}
             </h3>
             <template v-if="indicator.useUnknown">
-              <p class="text-body-2 indicador-prose mb-3" data-testid="indicador-use-unknown">
-                {{ indicator.useUnknown.body }}
-              </p>
+              <ProseText
+                class="text-body-2 indicador-prose mb-3"
+                data-testid="indicador-use-unknown"
+                :text="indicator.useUnknown.body"
+              />
               <p class="text-caption text-grey mb-1">
                 Lo que se revisó el {{ isoDayLabelEs(indicator.useUnknown.seenOn) }}:
               </p>
@@ -294,7 +296,7 @@
             {{ indicator.legal ? '¿Desde cuándo rige?' : '¿Cómo se actualiza?' }}
           </v-card-title>
           <v-card-text>
-            <p class="text-body-1 indicador-prose mb-0">{{ indicator.howUpdated }}</p>
+            <ProseText class="text-body-1 indicador-prose mb-0" :text="indicator.howUpdated" />
             <dl v-if="indicator.legal" class="indicador-legal mt-4" data-testid="indicador-legal">
               <dt>Rige desde</dt>
               <dd>el {{ isoDayLabelEs(indicator.legal.validFrom) }}</dd>
@@ -338,8 +340,8 @@
               <v-expansion-panel-title class="font-weight-medium">
                 {{ faq.question }}
               </v-expansion-panel-title>
-              <v-expansion-panel-text class="text-body-2">
-                {{ faq.answer }}
+              <v-expansion-panel-text>
+                <ProseText :text="faq.answer" class="text-body-2 mb-0" />
               </v-expansion-panel-text>
             </v-expansion-panel>
           </v-expansion-panels>

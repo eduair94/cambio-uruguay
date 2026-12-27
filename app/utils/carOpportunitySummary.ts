@@ -316,7 +316,16 @@ export function carOpportunityFaq(
   faq.push({
     id: 'oportunidades-autos-solida-exploratoria',
     question: '¿Qué diferencia hay entre comparación sólida y exploratoria?',
-    answer: `La sólida exige ${strict.minimumComparables} avisos iguales o más de al menos ${strict.minimumSellers} vendedores distintos, un precio ${carPercent(strict.minimumGap)} o más por debajo de la mediana y ${quartile(strict.minimumConservativeGap)}, y que la diferencia siga en ${carPercent(strict.minimumSellerSensitivityGap)} o más aunque se saque de la muestra a cualquier vendedor. La exploratoria pide desde ${exploratory.minimumComparables} avisos de al menos ${exploratory.minimumSellers} vendedores, un precio ${carPercent(exploratory.minimumGap)} o más por debajo de la mediana y ${quartile(exploratory.minimumConservativeGap)}, y que la diferencia siga en ${carPercent(exploratory.minimumSellerSensitivityGap)} o más sin cualquier vendedor. ${spread}, y el auto no puede estar entre el cuarto con más kilómetros de sus comparables. Iguales quiere decir mismo modelo, año, versión, motor y caja, con kilómetros dentro de ${formatCarKm(policy.kmToleranceMin)} o ${carPercent(policy.kmToleranceRatio)}, lo que sea mayor.`,
+    answer:
+      `La sólida exige ${strict.minimumComparables} avisos iguales o más de al menos ${strict.minimumSellers} vendedores distintos; la exploratoria pide desde ${exploratory.minimumComparables} avisos de al menos ${exploratory.minimumSellers} vendedores.\n` +
+      'La sólida exige también:\n' +
+      `- Precio: ${carPercent(strict.minimumGap)} o más por debajo de la mediana y ${quartile(strict.minimumConservativeGap)}.\n` +
+      `- Diferencia: que siga en ${carPercent(strict.minimumSellerSensitivityGap)} o más aunque se saque de la muestra a cualquier vendedor.\n` +
+      'La exploratoria pide también:\n' +
+      `- Precio: ${carPercent(exploratory.minimumGap)} o más por debajo de la mediana y ${quartile(exploratory.minimumConservativeGap)}.\n` +
+      `- Diferencia: que siga en ${carPercent(exploratory.minimumSellerSensitivityGap)} o más sin cualquier vendedor.\n` +
+      `${spread}, y el auto no puede estar entre el cuarto con más kilómetros de sus comparables.\n` +
+      `Iguales quiere decir mismo modelo, año, versión, motor y caja, con kilómetros dentro de ${formatCarKm(policy.kmToleranceMin)} o ${carPercent(policy.kmToleranceRatio)}, lo que sea mayor.`,
   })
 
   faq.push({

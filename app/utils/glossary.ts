@@ -53,7 +53,10 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'cambio',
     short:
       'La cotización es el precio al que se compra o se vende una moneda en un momento dado, expresado en otra moneda.',
-    body: 'En el mercado cambiario uruguayo la cotización del dólar tiene siempre dos caras: el precio de compra (lo que la casa de cambio te paga por cada dólar) y el de venta (lo que te cobra por cada dólar). No existe una única cotización: cada casa de cambio fija la suya y se actualiza varias veces al día según la oferta y la demanda. Por eso comparar entre casas antes de operar puede representar una diferencia real de varios pesos por dólar.',
+    body:
+      'En el mercado cambiario uruguayo la cotización del dólar tiene siempre dos caras: el precio de compra (lo que la casa de cambio te paga por cada dólar) y el de venta (lo que te cobra por cada dólar).\n' +
+      'No existe una única cotización: cada casa de cambio fija la suya y se actualiza varias veces al día según la oferta y la demanda.\n' +
+      'Por eso comparar entre casas antes de operar puede representar una diferencia real de varios pesos por dólar.',
     example:
       'Si una casa muestra compra 39,80 y venta 41,20, te paga 39,80 pesos por dólar y te vende cada dólar a 41,20.',
     related: ['tipo-de-cambio', 'spread-cambiario', 'casa-de-cambio'],
@@ -64,7 +67,12 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'cambio',
     short:
       'El tipo de cambio es la relación de valor entre dos monedas: cuántas unidades de una se necesitan para comprar una unidad de la otra.',
-    body: 'El tipo de cambio dólar/peso uruguayo indica cuántos pesos hacen falta para comprar un dólar. Cuando sube, el peso se deprecia (se necesitan más pesos por dólar); cuando baja, el peso se aprecia. En Uruguay el tipo de cambio flota: lo determina el mercado, con intervenciones puntuales del Banco Central. Es uno de los precios más observados de la economía porque afecta importaciones, exportaciones, turismo, ahorro y precios internos.',
+    body:
+      'El tipo de cambio dólar/peso uruguayo indica cuántos pesos hacen falta para comprar un dólar.\n' +
+      '- Cuando sube: el peso se deprecia (se necesitan más pesos por dólar).\n' +
+      '- Cuando baja: el peso se aprecia.\n' +
+      '- En Uruguay: el tipo de cambio flota; lo determina el mercado, con intervenciones puntuales del Banco Central.\n' +
+      'Es uno de los precios más observados de la economía porque afecta importaciones, exportaciones, turismo, ahorro y precios internos.',
     related: ['cotizacion', 'devaluacion', 'flotacion-cambiaria', 'bcu'],
   },
   {
@@ -73,7 +81,12 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'cambio',
     short:
       'El spread es la diferencia entre el precio de compra y el de venta de una moneda; representa el margen de la casa de cambio.',
-    body: 'El spread (o brecha de compra-venta) es la distancia entre lo que una casa de cambio paga por una divisa y lo que la cobra. Un spread chico suele indicar un mercado competitivo y líquido; uno grande, que la casa se queda con más en cada operación. Comparar el spread —y no solo el precio aislado— te dice rápidamente dónde conviene operar según vayas a comprar o a vender. Para una misma referencia de mercado, la casa con menor spread casi siempre te deja mejor parado.',
+    body:
+      'El spread (o brecha de compra-venta) es la distancia entre lo que una casa de cambio paga por una divisa y lo que la cobra.\n' +
+      '- Spread chico: suele indicar un mercado competitivo y líquido.\n' +
+      '- Spread grande: suele indicar que la casa se queda con más en cada operación.\n' +
+      'Comparar el spread, y no solo el precio aislado, te dice rápidamente dónde conviene operar según vayas a comprar o a vender.\n' +
+      'Para una misma referencia de mercado, la casa con menor spread casi siempre te deja mejor parado.',
     example: 'Con compra 39,80 y venta 41,20, el spread es de 1,40 peso, alrededor del 3,5%.',
     related: ['cotizacion', 'brecha-cambiaria', 'casa-de-cambio'],
   },
@@ -83,7 +96,11 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'cambio',
     short:
       'La brecha cambiaria es la diferencia porcentual entre dos cotizaciones de una misma moneda, por ejemplo entre el dólar oficial y otro paralelo.',
-    body: 'En economías con restricciones cambiarias suelen convivir varios precios para el dólar: uno oficial y otros paralelos. La brecha es la diferencia porcentual entre ellos y funciona como termómetro de las tensiones del mercado: cuanto mayor es la brecha, mayores las distorsiones. Uruguay tiene un mercado cambiario libre y unificado, por lo que no presenta brechas grandes como sí ocurre en países vecinos; aun así, el término aparece seguido al comparar el dólar local con el de Argentina.',
+    body:
+      'La brecha es la diferencia porcentual entre los varios precios para el dólar, uno oficial y otros paralelos, que suelen convivir en economías con restricciones cambiarias.\n' +
+      '- Qué muestra: funciona como termómetro de las tensiones del mercado; cuanto mayor es la brecha, mayores las distorsiones.\n' +
+      '- En Uruguay: el mercado cambiario es libre y unificado, por lo que no presenta brechas grandes como sí ocurre en países vecinos.\n' +
+      '- Dónde aparece el término: aun así, se lo ve seguido al comparar el dólar local con el de Argentina.',
     related: ['spread-cambiario', 'dolar-blue', 'tipo-de-cambio'],
   },
   {
@@ -101,7 +118,11 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'cambio',
     short:
       'El dólar transferencia es la cotización que aplica cuando los dólares se mueven electrónicamente entre cuentas, sin billetes de por medio.',
-    body: 'La cotización transferencia aplica cuando los dólares se mueven de forma electrónica entre cuentas bancarias, sin billetes de por medio: acreditás o debitás dólares de una cuenta. Al no haber manejo de efectivo, suele ofrecer condiciones más afinadas que el dólar billete, porque la casa de cambio o el banco se ahorra los costos de seguridad y logística del dinero físico. Es la modalidad típica para quien opera montos medianos o altos y prefiere no trasladar efectivo. Conviene compararla entre casas igual que el billete, porque el precio de transferencia también varía de un lugar a otro.',
+    body:
+      'La cotización transferencia aplica cuando los dólares se mueven de forma electrónica entre cuentas bancarias, sin billetes de por medio: acreditás o debitás dólares de una cuenta.\n' +
+      '- Frente al dólar billete: suele ofrecer condiciones más afinadas, porque al no haber manejo de efectivo la casa de cambio o el banco se ahorra los costos de seguridad y logística del dinero físico.\n' +
+      '- Para quién: es la modalidad típica para quien opera montos medianos o altos y prefiere no trasladar efectivo.\n' +
+      'Conviene compararla entre casas igual que el billete, porque el precio de transferencia también varía de un lugar a otro.',
     example:
       'Si vendés dólares acreditados en tu caja de ahorro para recibir pesos, te aplica el precio de transferencia, no el de billete.',
     related: ['dolar-billete', 'dolar-cable', 'dolar-ebrou'],
@@ -112,7 +133,12 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'cambio',
     short:
       'El dólar cable es la cotización de los dólares transferidos hacia o desde el exterior; aplica a operaciones internacionales.',
-    body: 'La cotización cable corresponde a los dólares que se transfieren hacia o desde el exterior, es decir fondos que entran o salen del sistema financiero uruguayo hacia otro país. El nombre es histórico, de cuando las transferencias internacionales se cursaban "por cable". Por los costos y los tiempos de las operaciones transfronterizas, su precio puede diferir del dólar local (billete o transferencia). Es la cotización relevante cuando enviás dinero al exterior o recibís una transferencia de afuera, como una remesa o el pago de un cliente del extranjero. Antes de operar conviene mirar tanto el precio cable como las comisiones del banco, porque ambas cosas afectan cuántos pesos recibís o cuánto te cuesta enviar.',
+    body:
+      'La cotización cable corresponde a los dólares que se transfieren hacia o desde el exterior, es decir fondos que entran o salen del sistema financiero uruguayo hacia otro país.\n' +
+      '- Cuándo se usa: es la cotización relevante cuando enviás dinero al exterior o recibís una transferencia de afuera, como una remesa o el pago de un cliente del extranjero.\n' +
+      '- Precio: puede diferir del dólar local (billete o transferencia) por los costos y los tiempos de las operaciones transfronterizas.\n' +
+      '- El nombre: es histórico, de cuando las transferencias internacionales se cursaban "por cable".\n' +
+      'Antes de operar conviene mirar tanto el precio cable como las comisiones del banco, porque ambas cosas afectan cuántos pesos recibís o cuánto te cuesta enviar.',
     related: ['dolar-transferencia', 'remesa', 'transferencia-internacional'],
   },
   {
@@ -121,7 +147,12 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'cambio',
     short:
       'El dólar interbancario es la cotización mayorista a la que operan los bancos entre sí; es una referencia de mercado, no un precio para el público.',
-    body: 'El dólar interbancario es la cotización mayorista a la que los bancos compran y venden dólares entre sí en el mercado de cambios. Refleja hacia dónde se mueve el dólar en el corazón del mercado y por eso es un excelente termómetro de la tendencia, pero no es un precio al que una persona pueda comprar o vender: es exclusivo entre bancos. Para tus operaciones reales tenés que mirar el dólar billete, transferencia, cable o eBROU según el caso. Los comparadores y los medios muestran el interbancario solo como referencia de contexto. Por ejemplo, si el interbancario sube, es esperable que también suban los precios al público, aunque con un margen (spread) por encima.',
+    body:
+      'El dólar interbancario es la cotización mayorista a la que los bancos compran y venden dólares entre sí en el mercado de cambios. No es un precio al que una persona pueda comprar o vender: es exclusivo entre bancos.\n' +
+      '- Qué refleja: hacia dónde se mueve el dólar en el corazón del mercado, y por eso es un excelente termómetro de la tendencia.\n' +
+      '- Por ejemplo: si el interbancario sube, es esperable que también suban los precios al público, aunque con un margen (spread) por encima.\n' +
+      '- En comparadores y medios: se muestra solo como referencia de contexto.\n' +
+      'Para tus operaciones reales tenés que mirar el dólar billete, transferencia, cable o eBROU según el caso.',
     related: ['tipo-de-cambio', 'dolar-billete', 'bcu'],
   },
   {
@@ -130,7 +161,12 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'cambio',
     short:
       'El dólar eBROU es la cotización para operar dólares a través de la plataforma digital del Banco República (BROU).',
-    body: 'El dólar eBROU es la cotización para operar dólares a través de eBROU, la plataforma digital del Banco República (BROU). Suele ofrecer condiciones competitivas para quienes tienen cuenta y operan en línea, evitando ir a una sucursal y hacer cola. Para usar esta modalidad normalmente necesitás una cuenta habilitada en el banco: es una condición de la operación, no un costo oculto. Es una opción cómoda para clientes del BROU que quieren comprar o vender sin moverse, dentro de los días hábiles del mercado. Como con cualquier otra cotización, conviene compararla: el eBROU no siempre es el mejor precio frente a las casas de cambio privadas, así que vale la pena mirar el comparador antes de operar.',
+    body:
+      'El dólar eBROU es la cotización para operar dólares a través de eBROU, la plataforma digital del Banco República (BROU).\n' +
+      '- Condiciones: suele ofrecerlas competitivas para quienes tienen cuenta y operan en línea, evitando ir a una sucursal y hacer cola.\n' +
+      '- Requisito: normalmente necesitás una cuenta habilitada en el banco; es una condición de la operación, no un costo oculto.\n' +
+      '- Para quién: es una opción cómoda para clientes del BROU que quieren comprar o vender sin moverse, dentro de los días hábiles del mercado.\n' +
+      'Como con cualquier otra cotización, conviene compararla: el eBROU no siempre es el mejor precio frente a las casas de cambio privadas, así que vale la pena mirar el comparador antes de operar.',
     related: ['dolar-transferencia', 'caja-de-ahorro', 'bcu'],
   },
   {
@@ -315,7 +351,12 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El IRPF grava los ingresos de las personas; sobre las rentas del trabajo se aplica de forma progresiva por franjas expresadas en BPC.',
-    body: 'El IRPF de las rentas del trabajo (lo que técnicamente se llama IRPF Categoría II) se calcula mes a mes sobre el sueldo nominal, aplicando tasas crecientes a medida que el ingreso sube de franja (esquema marginal). Cada franja se expresa en múltiplos de BPC y solo la porción que cae dentro de cada tramo paga la tasa de ese tramo. Existen deducciones (hijos, aportes, etc.) que reducen el impuesto. Las cifras se actualizan cada año. Las rentas de capital —plazo fijo, dividendos, alquileres, venta de acciones— pagan un IRPF distinto, el Categoría I, con sus propias tasas.',
+    body:
+      'El IRPF de las rentas del trabajo (lo que técnicamente se llama IRPF Categoría II) se calcula mes a mes sobre el sueldo nominal, aplicando tasas crecientes a medida que el ingreso sube de franja (esquema marginal).\n' +
+      '- Franjas: cada una se expresa en múltiplos de BPC y solo la porción que cae dentro de cada tramo paga la tasa de ese tramo.\n' +
+      '- Deducciones: existen algunas (hijos, aportes, etc.) que reducen el impuesto.\n' +
+      '- Actualización: las cifras se actualizan cada año.\n' +
+      'Las rentas de capital (plazo fijo, dividendos, alquileres, venta de acciones) pagan un IRPF distinto, el Categoría I, con sus propias tasas.',
     related: ['bpc', 'iass', 'irae', 'dgi', 'irpf-categoria-ii', 'irpf-categoria-i'],
   },
   {
@@ -342,7 +383,15 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El IASS grava las jubilaciones y pensiones que superan un mínimo: hasta 108 BPC anuales está exento, y por encima paga 6%, 24% o 30% según la franja.',
-    body: 'Es el impuesto que pagan los pasivos (jubilados y pensionistas) sobre sus haberes, con una lógica de franjas parecida a la del IRPF (BPS, con BPC 2026 = $ 6.864). Las franjas se expresan en ingresos anuales: hasta 108 BPC está exento (lo que equivale a un mínimo no imponible mensualizado de 9 BPC); de 108 a 180 BPC se paga 6%; de 180 a 600 BPC, 24%; y por encima de 600 BPC, 30%. Cumple un rol de financiamiento de la seguridad social. Cuidado con las calculadoras que todavía circulan con las cifras viejas (mínimo de 96 BPC y primera franja del 10%): están desactualizadas.',
+    body:
+      'Es el impuesto que pagan los pasivos (jubilados y pensionistas) sobre sus haberes, con una lógica de franjas parecida a la del IRPF (BPS, con BPC 2026 = $ 6.864).\n' +
+      'Las franjas se expresan en ingresos anuales:\n' +
+      '- Hasta 108 BPC: está exento (lo que equivale a un mínimo no imponible mensualizado de 9 BPC).\n' +
+      '- De 108 a 180 BPC: se paga 6%.\n' +
+      '- De 180 a 600 BPC: se paga 24%.\n' +
+      '- Por encima de 600 BPC: se paga 30%.\n' +
+      'Cumple un rol de financiamiento de la seguridad social.\n' +
+      'Cuidado con las calculadoras que todavía circulan con las cifras viejas (mínimo de 96 BPC y primera franja del 10%): están desactualizadas.',
     related: ['irpf', 'irpf-categoria-ii', 'bpc', 'dgi'],
   },
   {
@@ -369,7 +418,11 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'La franquicia courier permite traer compras del exterior sin pagar impuestos hasta cierto monto y cantidad de envíos por año.',
-    body: 'Desde mayo de 2026, Uruguay habilita una franquicia anual de hasta USD 800 por persona, utilizable hasta 3 veces al año, con un máximo de 20 kg por envío, para compras "puerta a puerta" sin fines comerciales. Los envíos que no califican para la franquicia tributan bajo el régimen simplificado, que aplica una tasa única del 60% sobre el valor declarado (con un mínimo). Es la vía habitual para las compras online del exterior.',
+    body:
+      'Desde mayo de 2026, Uruguay habilita una franquicia anual de hasta USD 800 por persona para compras "puerta a puerta" sin fines comerciales. Es la vía habitual para las compras online del exterior.\n' +
+      '- Cantidad de usos: hasta 3 veces al año.\n' +
+      '- Peso: un máximo de 20 kg por envío.\n' +
+      '- Si el envío no califica para la franquicia: tributa bajo el régimen simplificado, que aplica una tasa única del 60% sobre el valor declarado (con un mínimo).',
     related: ['impuestos-importacion', 'arancel-aduanero', 'iva'],
   },
   {
@@ -387,7 +440,27 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El despachante de aduana es un profesional habilitado que tramita en tu nombre una operación aduanera; el Código Aduanero lo pone como sujeto facultado para esas gestiones y enumera aparte los despachos en los que su intervención no es preceptiva.',
-    body: 'El Código Aduanero (Ley 19.276, art. 14) lo define como un sujeto privado, auxiliar del comercio y de la función pública aduanera, que realiza en nombre de otra persona los trámites y diligencias de una operación aduanera. Puede ser persona física o jurídica, y ese mismo art. 14 —cuyo epígrafe es "Definición y preceptividad"— los señala como los sujetos facultados para tramitar las solicitudes de inclusión en regímenes aduaneros, las declaraciones y las demás gestiones de despacho dentro del territorio aduanero. El art. 15 se lee al revés de como suele contarse: se titula "Intervención no preceptiva" y no dice cuándo hace falta un despachante, sino en qué despachos NO lo es. En esa lista están los envíos postales internacionales de carácter no comercial (lit. A), el equipaje del viajero (lit. B) y —el que casi nunca se cita— los envíos postales internacionales de entrega expresa, pero sólo "siempre que su valor en aduana no exceda el equivalente en moneda nacional de US$ 200" (lit. C). Por ese tope no cerramos acá si tu compra puerta a puerta lleva despachante o no: arriba de ese valor la página operativa de la DNA pide despachante para importación general mientras las normas de envíos postales traen exenciones amplias, y ese conflicto lo mostramos sin resolver en la respuesta "¿Necesito despachante para un envío de más de US$ 800?". No lo confundas con el operador postal —el courier o el Correo—: el Decreto 50/026, art. 8, los designa responsables por el pago de obligaciones tributarias de terceros, así que al desconsolidar el envío liquidan y pagan los tributos ante Aduanas antes de entregarte el paquete. Eso es cobrar y verter un tributo, no representarte. Para verificar a uno, ojo: el art. 23 del mismo Código pone a la Dirección Nacional de Aduanas a llevar el Registro de Despachantes de Aduana y de Apoderados, pero la DNA no publica una nómina consultable en línea en su sitio institucional, así que pedile el número de registro y confirmalo ante la DNA. Aparecer en el directorio de una gremial o en un buscador de empresas no es la habilitación.',
+    body:
+      'Es un sujeto privado, auxiliar del comercio y de la función pública aduanera, que realiza en nombre de otra persona los trámites y diligencias de una operación aduanera. Así lo define el Código Aduanero (Ley 19.276, art. 14).\n' +
+      'Puede ser persona física o jurídica. Ese mismo art. 14, cuyo epígrafe es "Definición y preceptividad", señala a los despachantes como los sujetos facultados para tramitar, dentro del territorio aduanero:\n' +
+      '- Las solicitudes de inclusión en regímenes aduaneros.\n' +
+      '- Las declaraciones.\n' +
+      '- Las demás gestiones de despacho.\n' +
+      'El art. 15 se lee al revés de como suele contarse: se titula "Intervención no preceptiva" y no dice cuándo hace falta un despachante, sino en qué despachos NO lo es. En esa lista están:\n' +
+      '- Los envíos postales internacionales de carácter no comercial (lit. A).\n' +
+      '- El equipaje del viajero (lit. B).\n' +
+      '- Los envíos postales internacionales de entrega expresa (el que casi nunca se cita), pero sólo "siempre que su valor en aduana no exceda el equivalente en moneda nacional de US$ 200" (lit. C).\n' +
+      'Por ese tope no cerramos acá si tu compra puerta a puerta lleva despachante o no. Arriba de ese valor hay un conflicto entre dos fuentes:\n' +
+      '- Página operativa de la DNA: pide despachante para importación general.\n' +
+      '- Normas de envíos postales: traen exenciones amplias.\n' +
+      'Ese conflicto lo mostramos sin resolver en la respuesta "¿Necesito despachante para un envío de más de US$ 800?".\n' +
+      'No confundas al despachante con el operador postal, que es el courier o el Correo:\n' +
+      '- Qué dice la norma: el Decreto 50/026, art. 8, designa a los operadores postales responsables por el pago de obligaciones tributarias de terceros.\n' +
+      '- Qué hacen en la práctica: al desconsolidar el envío, liquidan y pagan los tributos ante Aduanas antes de entregarte el paquete. Eso es cobrar y verter un tributo, no representarte.\n' +
+      'Para verificar a un despachante, ojo con esto:\n' +
+      '- Quién lleva el registro: el art. 23 del mismo Código pone a la Dirección Nacional de Aduanas a llevar el Registro de Despachantes de Aduana y de Apoderados.\n' +
+      '- Cómo confirmarlo: la DNA no publica una nómina consultable en línea en su sitio institucional, así que pedile el número de registro al despachante y confirmalo ante la DNA.\n' +
+      '- Qué no alcanza: aparecer en el directorio de una gremial o en un buscador de empresas no es la habilitación.',
     example:
       'Una importación por régimen general con DUA lleva despachante, y ahí es quien firma y responde por la declaración. En un paquete de courier el que declara y paga los tributos ante Aduanas es el propio operador postal; si además hace falta un despachante depende del valor, porque el literal C del art. 15 exceptúa la entrega expresa sólo hasta US$ 200, y ahí la DNA y las normas de envíos postales no dicen lo mismo.',
     related: ['impuestos-importacion', 'franquicia-courier', 'arancel-aduanero'],
@@ -636,7 +709,14 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'cambio',
     short:
       'El peso uruguayo (UYU) es la moneda oficial de Uruguay, emitida por el Banco Central del Uruguay.',
-    body: 'El peso uruguayo es la moneda de curso legal de Uruguay; su código internacional es UYU y se representa con el símbolo $ (o $U). Lo emite el Banco Central del Uruguay (BCU) y se divide en 100 centésimos. El peso actual existe desde 1993, cuando reemplazó al "nuevo peso" quitándole tres ceros. Circulan billetes de 20, 50, 100, 200, 500, 1.000 y 2.000 pesos y monedas de 1, 2, 5, 10 y 50 pesos. Aunque el dólar se usa mucho para ahorrar y operar montos grandes, todos los precios, sueldos e impuestos se expresan en pesos.',
+    body:
+      'El peso uruguayo es la moneda de curso legal de Uruguay; su código internacional es UYU y se representa con el símbolo $ (o $U).\n' +
+      '- Emisión: lo emite el Banco Central del Uruguay (BCU).\n' +
+      '- División: se divide en 100 centésimos.\n' +
+      '- Origen: el peso actual existe desde 1993, cuando reemplazó al "nuevo peso" quitándole tres ceros.\n' +
+      '- Billetes: circulan de 20, 50, 100, 200, 500, 1.000 y 2.000 pesos.\n' +
+      '- Monedas: circulan de 1, 2, 5, 10 y 50 pesos.\n' +
+      'Aunque el dólar se usa mucho para ahorrar y operar montos grandes, todos los precios, sueldos e impuestos se expresan en pesos.',
     example:
       'Un café puede costar $ 120 (ciento veinte pesos uruguayos); 1 dólar equivale a unos $ 40.',
     related: ['divisa', 'casa-de-cambio', 'dolar-billete'],
@@ -647,7 +727,11 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El Tax Free es el sistema que permite a los turistas extranjeros recuperar parte del IVA pagado en la compra de bienes al salir del país.',
-    body: 'El Tax Free es un régimen de devolución del IVA para turistas no residentes: al comprar bienes (no servicios como hoteles o restaurantes) y salir del país, el turista puede recuperar una parte del impuesto. En Uruguay se gestiona en los puntos de salida —Aeropuerto de Carrasco, Laguna del Sauce, puertos y pasos de frontera— y suele exigir un monto mínimo de compra por factura y presentar los comprobantes. No debe confundirse con la exoneración de IVA en hoteles ni con la reducción en gastronomía, que son beneficios distintos y se aplican al pagar con tarjeta del exterior.',
+    body:
+      'El Tax Free es un régimen de devolución del IVA para turistas no residentes: al comprar bienes (no servicios como hoteles o restaurantes) y salir del país, el turista puede recuperar una parte del impuesto.\n' +
+      '- Dónde se gestiona en Uruguay: en los puntos de salida, que son Aeropuerto de Carrasco, Laguna del Sauce, puertos y pasos de frontera.\n' +
+      '- Qué suele exigir: un monto mínimo de compra por factura y presentar los comprobantes.\n' +
+      '- Con qué no debe confundirse: con la exoneración de IVA en hoteles ni con la reducción en gastronomía, que son beneficios distintos y se aplican al pagar con tarjeta del exterior.',
     related: ['iva', 'impuestos-importacion'],
   },
   {
@@ -656,7 +740,11 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'banca',
     short:
       'Es el documento en el que se declara de dónde provienen los fondos de una operación, exigido por las normas de prevención de lavado de activos.',
-    body: 'La declaración jurada de origen (y destino) de fondos es un formulario que las casas de cambio, bancos y otras instituciones piden cuando una operación supera ciertos montos, en cumplimiento de las normas de prevención de lavado de activos del Banco Central del Uruguay. En el caso del cambio de divisas, suele solicitarse junto con el documento de identidad cuando la operación supera el orden de los USD 3.000 diarios. No implica sospecha sobre la persona: es un requisito legal que aplica por igual a todos para dar trazabilidad a las operaciones de mayor monto.',
+    body:
+      'La declaración jurada de origen (y destino) de fondos es un formulario que las casas de cambio, bancos y otras instituciones piden cuando una operación supera ciertos montos.\n' +
+      '- Por qué la piden: en cumplimiento de las normas de prevención de lavado de activos del Banco Central del Uruguay.\n' +
+      '- En el cambio de divisas: suele solicitarse junto con el documento de identidad cuando la operación supera el orden de los USD 3.000 diarios.\n' +
+      '- Qué implica: no es una sospecha sobre la persona, sino un requisito legal que aplica por igual a todos para dar trazabilidad a las operaciones de mayor monto.',
     related: ['casa-de-cambio', 'bcu'],
   },
 
@@ -667,7 +755,13 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El IRPF Categoría I es el impuesto que pagan los residentes uruguayos sobre sus rentas de capital: intereses, dividendos, alquileres y ganancias por la venta de bienes, con una tasa general del 12%.',
-    body: 'Grava las rentas de capital mobiliario e inmobiliario y los incrementos patrimoniales (ganancias por venta) de las personas físicas residentes. La tasa general es 12% sobre la renta neta (Título 7, art. 37 lit. B), con excepciones puntuales: depósitos bancarios según moneda y plazo, dividendos de fuente uruguaya al 7%, y la deuda pública uruguaya, exenta. Desde el 1/1/2026 alcanza también a las rentas y ganancias de capital de fuente extranjera —una cuenta en un bróker del exterior, el alquiler de un inmueble afuera—, algo que antes no se gravaba.',
+    body:
+      'Grava las rentas de capital mobiliario e inmobiliario y los incrementos patrimoniales (ganancias por venta) de las personas físicas residentes.\n' +
+      'La tasa general es 12% sobre la renta neta (Título 7, art. 37 lit. B), con excepciones puntuales:\n' +
+      '- Depósitos bancarios: según moneda y plazo.\n' +
+      '- Dividendos de fuente uruguaya: al 7%.\n' +
+      '- Deuda pública uruguaya: exenta.\n' +
+      'Desde el 1/1/2026 alcanza también a las rentas y ganancias de capital de fuente extranjera (una cuenta en un bróker del exterior, el alquiler de un inmueble afuera), algo que antes no se gravaba.',
     example:
       'Un plazo fijo en pesos a más de 3 años paga apenas 0,5% de IRPF; uno en dólares al mismo plazo paga 7%.',
     related: ['irpf-categoria-ii', 'incremento-patrimonial', 'renta-de-fuente-extranjera', 'irnr'],
@@ -678,7 +772,11 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El IRPF Categoría II es el impuesto sobre las rentas del trabajo (el sueldo): se calcula por franjas progresivas expresadas en BPC, con deducciones por hijos, aportes y otros gastos.',
-    body: 'Es el IRPF que te retienen del sueldo cada mes: se aplica un esquema progresivo por franjas, de 0% a 36%, sobre el ingreso nominal, y después se descuenta un crédito por las deducciones admitidas (aportes jubilatorios, hijos a cargo, FONASA, entre otras). Se liquida en los Formularios 1102/1103. No incluye rentas de capital —plazo fijo, dividendos, alquileres, venta de acciones o una cuenta en un bróker del exterior—: esas pagan el IRPF Categoría I, un impuesto distinto con sus propias tasas.',
+    body:
+      'Es el IRPF que te retienen del sueldo cada mes: se aplica un esquema progresivo por franjas, de 0% a 36%, sobre el ingreso nominal, y después se descuenta un crédito por las deducciones admitidas.\n' +
+      '- Deducciones admitidas: aportes jubilatorios, hijos a cargo, FONASA, entre otras.\n' +
+      '- Formularios: se liquida en los Formularios 1102/1103.\n' +
+      '- Qué no incluye: rentas de capital (plazo fijo, dividendos, alquileres, venta de acciones o una cuenta en un bróker del exterior). Esas pagan el IRPF Categoría I, un impuesto distinto con sus propias tasas.',
     related: ['irpf-categoria-i', 'bpc', 'iass'],
   },
   {
@@ -687,7 +785,14 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El IRNR es el impuesto que pagan las personas físicas no residentes sobre las rentas que obtienen en Uruguay; usa en general las mismas tasas que el IRPF Categoría I.',
-    body: 'Lo pagan quienes no califican como residentes fiscales uruguayos por las rentas de fuente uruguaya que obtienen: depósitos, alquileres, dividendos, ganancias de capital. Usa la misma matriz de nueve tasas que el IRPF Categoría I para depósitos, 7% para dividendos y dividendos fictos, 12% para el resto, y la deuda pública uruguaya también está exenta. Una diferencia importante: las entidades radicadas en países o regímenes de baja o nula tributación (BONT) tributan al 25%, salvo que se trate de dividendos de una empresa contribuyente de IRAE.',
+    body:
+      'Lo pagan quienes no califican como residentes fiscales uruguayos por las rentas de fuente uruguaya que obtienen: depósitos, alquileres, dividendos, ganancias de capital.\n' +
+      'Las tasas son:\n' +
+      '- Depósitos: usa la misma matriz de nueve tasas que el IRPF Categoría I.\n' +
+      '- Dividendos y dividendos fictos: 7%.\n' +
+      '- El resto: 12%.\n' +
+      '- Deuda pública uruguaya: también está exenta.\n' +
+      'Una diferencia importante: las entidades radicadas en países o regímenes de baja o nula tributación (BONT) tributan al 25%, salvo que se trate de dividendos de una empresa contribuyente de IRAE.',
     related: ['irpf-categoria-i', 'residencia-fiscal', 'irae'],
   },
   {
@@ -696,7 +801,14 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'Un incremento patrimonial es la ganancia de capital: la diferencia entre el precio de venta y el costo fiscal actualizado de un bien, que tributa IRPF.',
-    body: 'La regla general es (precio de venta − costo fiscal actualizado por UI/IPC) × 12% (Título 7, arts. 29 y 32): eso es lo que pagás al vender con costo probado, sea un inmueble, acciones u otro bien. Existen bases fictas —15% o 20% del precio de venta, según el caso— pero son obligatorias solo cuando no hay costo probable, u opcionales en casos puntuales (inmuebles anteriores a julio de 2007, bienes previos a la Ley 18.083, o, desde 2026, bienes en el exterior). El ficto del 20% (2,4% efectivo) no es el régimen por defecto para vender valores: con el costo documentado se aplica la fórmula real al 12%. Además hay una exoneración para operaciones chicas: cada venta hasta 30.000 UI, y una suma anual de esas operaciones menores por debajo de 90.000 UI, queda exenta (Título 7, art. 38 lit. I).',
+    body:
+      'La regla general es (precio de venta − costo fiscal actualizado por UI/IPC) × 12% (Título 7, arts. 29 y 32): eso es lo que pagás al vender con costo probado, sea un inmueble, acciones u otro bien.\n' +
+      'Existen bases fictas (15% o 20% del precio de venta, según el caso), pero son obligatorias solo cuando no hay costo probable. Son opcionales en casos puntuales:\n' +
+      '- Inmuebles anteriores a julio de 2007.\n' +
+      '- Bienes previos a la Ley 18.083.\n' +
+      '- Desde 2026, bienes en el exterior.\n' +
+      'El ficto del 20% (2,4% efectivo) no es el régimen por defecto para vender valores: con el costo documentado se aplica la fórmula real al 12%.\n' +
+      'Además hay una exoneración para operaciones chicas: cada venta hasta 30.000 UI, y una suma anual de esas operaciones menores por debajo de 90.000 UI, queda exenta (Título 7, art. 38 lit. I).',
     related: ['irpf-categoria-i', 'step-up-2025', 'renta-de-fuente-extranjera'],
   },
   {
@@ -705,7 +817,10 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'Desde el 1/1/2026, Uruguay grava con IRPF todos los rendimientos y las ganancias de capital que un residente obtiene en el exterior, no solo los intereses y dividendos.',
-    body: 'Antes de la reforma (Ley 18.718, vigente 2011–2025) solo se gravaban los rendimientos de capital mobiliario del exterior —intereses y dividendos— al 12%; las ganancias de capital del exterior no pagaban nada. La Ley 20.446 (vigente desde el 1/1/2026, reglamentada por el Decreto 95/026 y la Resolución DGI 1517/2026) amplió el impuesto a todos los rendimientos de capital, incluido el alquiler de un inmueble en el exterior, y por primera vez alcanza también los incrementos patrimoniales del exterior (vender acciones, ETFs o bonos extranjeros). La tasa sigue siendo 12%.',
+    body:
+      'Desde el 1/1/2026 el impuesto alcanza todos los rendimientos de capital, incluido el alquiler de un inmueble en el exterior, y por primera vez también los incrementos patrimoniales del exterior (vender acciones, ETFs o bonos extranjeros).\n' +
+      'La tasa sigue siendo 12%. La ampliación la hizo la Ley 20.446, reglamentada por el Decreto 95/026 y la Resolución DGI 1517/2026.\n' +
+      'Antes de la reforma (Ley 18.718, vigente 2011–2025) solo se gravaban los rendimientos de capital mobiliario del exterior (intereses y dividendos), al 12%. Las ganancias de capital del exterior no pagaban nada.',
     example:
       'Un bróker uruguayo que además ejerce la custodia de esos activos puede retener un 8% reducido —una retención, no la tasa, y definitiva solo si vos optás por eso—. Si operás directo con un bróker del exterior, nadie retiene nada acá y corresponden anticipos semestrales al 12% o declaración jurada.',
     related: ['irpf-categoria-i', 'step-up-2025', 'residencia-fiscal'],
@@ -716,7 +831,14 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'Sos residente fiscal en Uruguay si pasás más de 183 días al año en el país, o si acá está el centro de tus intereses económicos o vitales.',
-    body: 'Basta con cumplir cualquiera de estas condiciones (Título 7, art. 2): estar más de 183 días en el año civil, o tener acá el núcleo principal de tus actividades o intereses económicos o vitales (por ejemplo, si tu cónyuge e hijos menores viven habitualmente en Uruguay, se presume que también sos residente). Para contar los días cuentan todas las presencias físicas efectivas, y las ausencias esporádicas de hasta 30 días corridos se siguen contando como presencia, salvo que tengas un certificado de residencia fiscal de otro país. Obtener solo rentas puras de capital no alcanza para configurar la residencia por actividades. También se puede acceder a la residencia fiscal invirtiendo, por ejemplo comprando un inmueble por UI 3.500.000 (desde el 1/7/2020) con al menos 60 días de presencia efectiva en el país.',
+    body:
+      'Para ser residente fiscal basta con cumplir cualquiera de estas condiciones (Título 7, art. 2): estar más de 183 días en el año civil, o tener acá el núcleo principal de tus actividades o intereses económicos o vitales.\n' +
+      'Así se aplican esas condiciones:\n' +
+      '- Días: cuentan todas las presencias físicas efectivas.\n' +
+      '- Ausencias esporádicas: las de hasta 30 días corridos se siguen contando como presencia, salvo que tengas un certificado de residencia fiscal de otro país.\n' +
+      '- Intereses vitales: por ejemplo, si tu cónyuge e hijos menores viven habitualmente en Uruguay, se presume que también sos residente.\n' +
+      '- Rentas puras de capital: obtener solo este tipo de rentas no alcanza para configurar la residencia por actividades.\n' +
+      'También se puede acceder a la residencia fiscal invirtiendo, por ejemplo comprando un inmueble por UI 3.500.000 (desde el 1/7/2020) con al menos 60 días de presencia efectiva en el país.',
     related: ['irnr', 'irpf-categoria-i', 'renta-de-fuente-extranjera'],
   },
   {
@@ -725,7 +847,13 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'Para activos financieros que cotizan en bolsas de reconocido prestigio adquiridos antes del 31/12/2025, el costo fiscal se actualiza a su cotización de esa fecha: toda la ganancia anterior a 2026 queda fuera del impuesto.',
-    body: 'Es uno de los cambios menos conocidos de la reforma de rentas del exterior: para activos que coticen en bolsas de reconocido prestigio y que hayas adquirido antes del 31 de diciembre de 2025, el costo fiscal a efectos del IRPF pasa a ser su cotización a esa fecha (Título 7, art. 32 + Decreto 95/026 art. 18), no lo que pagaste originalmente. En la práctica, toda la apreciación que ganó ese activo antes de 2026 no paga impuesto: solo se grava la diferencia entre lo que cotizaba al 31/12/2025 y el precio al que lo vendas. Si el cálculo así da una pérdida, esa pérdida no se puede compensar con otras rentas. La condición —bolsas de reconocido prestigio, comprado antes del 31/12/2025— no es opcional: sin ella no corresponde el step-up.',
+    body:
+      'Para activos que coticen en bolsas de reconocido prestigio y que hayas adquirido antes del 31 de diciembre de 2025, el costo fiscal a efectos del IRPF pasa a ser su cotización a esa fecha, no lo que pagaste originalmente.\n' +
+      'Es uno de los cambios menos conocidos de la reforma de rentas del exterior (Título 7, art. 32 + Decreto 95/026 art. 18). En la práctica, funciona así:\n' +
+      '- Apreciación anterior a 2026: toda la que ganó ese activo no paga impuesto.\n' +
+      '- Lo que se grava: solo la diferencia entre lo que cotizaba al 31/12/2025 y el precio al que lo vendas.\n' +
+      '- Si el cálculo así da una pérdida: esa pérdida no se puede compensar con otras rentas.\n' +
+      '- Condición no opcional: bolsas de reconocido prestigio, comprado antes del 31/12/2025. Sin ella no corresponde el step-up.',
     related: ['renta-de-fuente-extranjera', 'incremento-patrimonial', 'irpf-categoria-i'],
   },
   {
@@ -734,7 +862,20 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El CRS es el estándar de intercambio automático de información financiera entre países: Uruguay lo aplica desde 2017 y recibe datos de las cuentas que sus residentes tienen en las jurisdicciones socias.',
-    body: 'Uruguay aplica el Common Reporting Standard desde 2017 (Ley 19.484): informa y también recibe información de forma automática de las jurisdicciones socias. Alcanza cuentas de depósito, cuentas de custodia, participaciones de capital o de deuda, seguros con valor de rescate y rentas vitalicias. Un dato clave y muy malentendido: Estados Unidos no está en el CRS, y Uruguay no figura en la lista de acuerdos FATCA del Tesoro estadounidense; con EE.UU. existe un acuerdo de intercambio a requerimiento, caso por caso, no automático. Eso no significa que una cuenta en el exterior quede fuera del impuesto: desde 2026 las rentas y ganancias de capital del exterior pagan IRPF, y la obligación de declarar es tuya con independencia de lo que la DGI vea o deje de ver.',
+    body:
+      'Uruguay aplica el Common Reporting Standard desde 2017 (Ley 19.484): informa y también recibe información de forma automática de las jurisdicciones socias.\n' +
+      'El CRS alcanza:\n' +
+      '- Cuentas de depósito.\n' +
+      '- Cuentas de custodia.\n' +
+      '- Participaciones de capital o de deuda.\n' +
+      '- Seguros con valor de rescate.\n' +
+      '- Rentas vitalicias.\n' +
+      'Con Estados Unidos la situación es distinta, un dato clave y muy malentendido:\n' +
+      '- CRS: Estados Unidos no está.\n' +
+      '- FATCA: Uruguay no figura en la lista de acuerdos del Tesoro estadounidense.\n' +
+      '- Lo que sí existe con EE.UU.: un acuerdo de intercambio a requerimiento, caso por caso, no automático.\n' +
+      'Eso no significa que una cuenta en el exterior quede fuera del impuesto: desde 2026 las rentas y ganancias de capital del exterior pagan IRPF.\n' +
+      'La obligación de declarar es tuya, con independencia de lo que la DGI vea o deje de ver.',
     related: ['renta-de-fuente-extranjera', 'dgi', 'irpf-categoria-i'],
   },
   {
@@ -743,7 +884,12 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El dividendo ficto es la utilidad que la ley considera distribuida aunque la empresa no la haya repartido: paga el mismo 7% de IRPF que un dividendo real.',
-    body: 'Está en el art. 19 del Título 7 y sigue vigente en 2026: aunque la empresa no distribuya, la ley puede considerar distribuida parte de la utilidad acumulada y hacerla tributar. La tasa es la misma que la de los dividendos y utilidades distribuidos por contribuyentes de IRAE: 7% (Título 7, art. 37 lit. B). Ese 7% es de fuente uruguaya: los dividendos de una empresa del exterior son renta de fuente extranjera y pagan 12%, no 7%. En el IRNR el tratamiento de los dividendos y de los dividendos fictos también es del 7%.',
+    body:
+      'Aunque la empresa no distribuya, la ley puede considerar distribuida parte de la utilidad acumulada y hacerla tributar. Está en el art. 19 del Título 7 y sigue vigente en 2026.\n' +
+      'La tasa depende del caso:\n' +
+      '- Dividendos fictos: 7%, la misma tasa que la de los dividendos y utilidades distribuidos por contribuyentes de IRAE (Título 7, art. 37 lit. B). Ese 7% es de fuente uruguaya.\n' +
+      '- Dividendos de una empresa del exterior: son renta de fuente extranjera y pagan 12%, no 7%.\n' +
+      '- En el IRNR: el tratamiento de los dividendos y de los dividendos fictos también es del 7%.',
     related: ['irpf-categoria-i', 'irae', 'irnr'],
   },
   {
@@ -752,7 +898,14 @@ export const glossary: readonly GlossaryTerm[] = [
     category: 'impuestos',
     short:
       'El ficto del 20% es una base imponible presunta para calcular un incremento patrimonial: se toma el 20% del precio de venta como ganancia, lo que deja un impuesto efectivo del 2,4% del precio.',
-    body: 'Como el IRPF sobre incrementos patrimoniales es del 12%, aplicar la base ficta del 20% del precio de venta deja un impuesto equivalente al 2,4% del precio. No es el régimen por defecto de la venta de valores: la regla general es la real —precio de venta menos costo fiscal actualizado, por 12%— y el ficto del 20% es obligatorio solo cuando no podés probar el costo, y opcional en casos puntuales (bienes anteriores a la Ley 18.083 y, desde 2026, bienes en el exterior mediante una opción anual en la declaración jurada). Con el costo documentado, el ficto puede salirte más caro que la regla real. Para inmuebles no rurales anteriores al 1/7/2007 existe un ficto distinto, del 15% del precio (1,8% efectivo).',
+    body:
+      'Como el IRPF sobre incrementos patrimoniales es del 12%, aplicar la base ficta del 20% del precio de venta deja un impuesto equivalente al 2,4% del precio.\n' +
+      'No es el régimen por defecto de la venta de valores. Cuándo corresponde cada uno:\n' +
+      '- Regla general: es la real, precio de venta menos costo fiscal actualizado, por 12%.\n' +
+      '- Ficto del 20% obligatorio: solo cuando no podés probar el costo.\n' +
+      '- Ficto del 20% opcional: en casos puntuales (bienes anteriores a la Ley 18.083 y, desde 2026, bienes en el exterior mediante una opción anual en la declaración jurada).\n' +
+      '- Inmuebles no rurales anteriores al 1/7/2007: existe un ficto distinto, del 15% del precio (1,8% efectivo).\n' +
+      'Con el costo documentado, el ficto del 20% puede salirte más caro que la regla real.',
     example:
       'Vendés acciones en $ 500.000 con un costo fiscal probado de $ 400.000: por la regla real pagás 12% de $ 100.000, o sea $ 12.000. Por el ficto del 20% pagarías 2,4% de $ 500.000, o sea $ 12.000 también; si tu costo fuera mayor, el ficto te saldría peor.',
     related: ['incremento-patrimonial', 'irpf-categoria-i', 'step-up-2025'],

@@ -12,7 +12,9 @@
           <td data-label="" class="lead-cell font-weight-medium">
             {{ r.pregunta }}
           </td>
-          <td data-label="Qué dice" class="text-body-2">{{ r.respuesta }}</td>
+          <td data-label="Qué dice" class="text-body-2">
+            <ProseText class="mb-0" :text="r.respuesta" />
+          </td>
           <td data-label="Fuente" class="text-caption text-medium-emphasis">
             <VChip v-if="r.sinPublicar" size="x-small" color="warning" variant="tonal" class="mr-1">
               sin publicar

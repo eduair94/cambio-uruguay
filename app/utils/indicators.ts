@@ -294,7 +294,17 @@ export const indicators: readonly Indicator[] = Object.freeze([
     usedFor: [],
     useUnknown: {
       heading: '¿Para qué se usa? Las normas no lo dicen',
-      body: 'La ley que crea la UP tiene tres artículos: uno la crea con valor inicial $ 1,00, otro define cómo varía y el tercero pone al INE a administrarla y a publicar su valor diario. Ninguno dice en qué se usa. El boletín mensual del INE reproduce esos mismos tres artículos y tampoco lo dice; la Recopilación de Normas de Seguros del BCU expresa la reserva de las rentas vitalicias previsionales en Unidades Reajustables, no en UP; y el texto de la reforma de la seguridad social (Ley N° 20.130) no nombra la UP ninguna vez. Mientras no haya una norma que lo diga, acá no vas a leer un uso inventado: si tenés un contrato o una prestación expresada en UP, el valor del día que está arriba es lo que necesitás para pasarlo a pesos.',
+      body:
+        'La ley que crea la UP tiene tres artículos y ninguno dice en qué se usa.\n' +
+        '- Primer artículo citado: crea la UP con valor inicial $ 1,00.\n' +
+        '- Otro: define cómo varía.\n' +
+        '- El tercero: pone al INE a administrarla y a publicar su valor diario.\n' +
+        'Tampoco lo aclaran estos otros textos:\n' +
+        '- Boletín mensual del INE: reproduce esos mismos tres artículos y tampoco dice en qué se usa.\n' +
+        '- Recopilación de Normas de Seguros del BCU: expresa la reserva de las rentas vitalicias previsionales en Unidades Reajustables, no en UP.\n' +
+        '- Reforma de la seguridad social (Ley N° 20.130): el texto no nombra la UP ninguna vez.\n' +
+        'Mientras no haya una norma que lo diga, acá no vas a leer un uso inventado.\n' +
+        'Si tenés un contrato o una prestación expresada en UP, el valor del día que está arriba es lo que necesitás para pasarlo a pesos.',
       checked: [
         { label: 'Ley N° 19.608 (IMPO)', url: 'https://www.impo.com.uy/bases/leyes/19608-2018' },
         {

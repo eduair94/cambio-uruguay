@@ -70,7 +70,12 @@ export const DEFENSE_SOURCES: readonly DefenseSource[] = Object.freeze([
 
 /** La tesis de la página, escrita para poder citarla entera. */
 export const DEFENSE_THESIS =
-  'Defensa del Consumidor no te devuelve la plata. La ley le da dos herramientas: convocar al proveedor a una audiencia cuya finalidad es tentar el acuerdo entre las partes, y sancionarlo si infringió la ley. Ninguna de las dos es una orden de restitución a tu favor, y la multa es una sanción que cobra el Estado, no una indemnización para vos. Eso no lo vuelve inútil: lo vuelve otra cosa. Sirve para forzar la conversación, dejar rastro y construir prueba. Si el proveedor no acuerda y vos querés tu dinero, la restitución la ordena un juez.'
+  'Defensa del Consumidor no te devuelve la plata. Si el proveedor no acuerda y vos querés tu dinero, la restitución la ordena un juez.\n' +
+  'La ley le da dos herramientas:\n' +
+  '- Convocar a una audiencia: cita al proveedor y la finalidad es tentar el acuerdo entre las partes.\n' +
+  '- Sancionar al proveedor: puede hacerlo si infringió la ley. La multa es una sanción que cobra el Estado, no una indemnización para vos.\n' +
+  'Ninguna de las dos es una orden de restitución a tu favor.\n' +
+  'Eso no lo vuelve inútil: lo vuelve otra cosa. Sirve para forzar la conversación, dejar rastro y construir prueba.'
 
 // ---------------------------------------------------------------------------
 // Qué puede y qué no puede el Área
@@ -213,7 +218,9 @@ export const DEFENSE_LEVERS: readonly DefenseLever[] = Object.freeze([
   {
     title: 'Reclamar por escrito congela el reloj',
     detail:
-      'Los plazos para reclamar por vicios son cortos y la gente los pierde esperando respuesta. Pero el plazo se interrumpe si el consumidor efectúa una reclamación debidamente comprobada ante el proveedor, y sigue interrumpido hasta que el proveedor la niegue expresamente. Por eso conviene reclamar por un medio que deje constancia y desde el primer día: mientras el comercio te da vueltas sin negarte nada, el plazo no corre en tu contra.',
+      'El plazo para reclamar por vicios se interrumpe si el consumidor efectúa una reclamación debidamente comprobada ante el proveedor, y sigue interrumpido hasta que el proveedor la niegue expresamente.\n' +
+      'Esos plazos son cortos y la gente los pierde esperando respuesta.\n' +
+      'Por eso conviene reclamar por un medio que deje constancia y desde el primer día: mientras el comercio te da vueltas sin negarte nada, el plazo no corre en tu contra.',
     source: 'Ley 17.250 art. 37',
   },
   {
@@ -317,20 +324,31 @@ export const DEFENSE_FAQ: readonly DefenseFaq[] = Object.freeze([
     question: '¿Defensa del Consumidor me hace devolver la plata?',
     short: 'No. Concilia y sanciona; la restitución la ordena un juez.',
     answer:
-      'La ley le da dos herramientas: citar al proveedor a una audiencia cuya finalidad es tentar el acuerdo entre las partes (art. 42 lit. F) y aplicar sanciones si infringió la ley (art. 47). Ninguna de las dos es una orden de devolución a tu favor, y la multa la cobra el Estado, no vos. Si el proveedor acuerda, se cumple el acuerdo; si no acuerda y querés tu dinero, la restitución la ordena un juez. Que el reclamo no cobre no lo vuelve inútil: fuerza la conversación, deja rastro y construye la prueba con la que después se litiga.',
+      'No: puede citar al proveedor y sancionarlo, pero ninguna de las dos cosas es una orden de devolución a tu favor. Si el proveedor no acuerda y querés tu dinero, la restitución la ordena un juez.\n' +
+      'La ley le da dos herramientas:\n' +
+      '- Audiencia: citar al proveedor a una audiencia cuya finalidad es tentar el acuerdo entre las partes (art. 42 lit. F).\n' +
+      '- Sanciones: aplicarlas si el proveedor infringió la ley (art. 47). La multa la cobra el Estado, no vos.\n' +
+      'Si el proveedor acuerda, se cumple el acuerdo.\n' +
+      'Que el reclamo no cobre no lo vuelve inútil: fuerza la conversación, deja rastro y construye la prueba con la que después se litiga.',
   },
   {
     question: 'Compré en el local y quiero devolverlo. ¿Estoy en mi derecho?',
     short: 'En general no: el arrepentimiento de 5 días es de la compra a distancia.',
     answer:
-      'El derecho de retracto aplica a las ofertas hechas fuera del local —por medio postal, telefónico, informático o similar—, no a la compra presencial. El criterio del MEF es explícito: en la tienda física el consumidor pudo ver el producto, así que no aplica. Si no te gustó, no te quedó el talle o cambiaste de idea, el comercio no está obligado a aceptarte el cambio. Distinto es si el producto salió fallado: ahí no dependés de ninguna política de cambios.',
+      'No, si no te gustó, no te quedó el talle o cambiaste de idea: en la compra presencial el comercio no está obligado a aceptarte el cambio. Distinto es si el producto salió fallado.\n' +
+      '- Ofertas hechas fuera del local: el derecho de retracto aplica a las hechas por medio postal, telefónico, informático o similar.\n' +
+      '- Compra presencial: el retracto no aplica. El criterio del MEF es explícito: en la tienda física el consumidor pudo ver el producto.\n' +
+      '- Producto fallado: ahí no dependés de ninguna política de cambios.',
   },
   {
     question: 'El comercio anunció «cambios dentro de 30 días» y ahora no me lo acepta.',
     short:
       'La política que anunció lo obliga: toda información difundida obliga a quien la difunde.',
     answer:
-      'El comerciante fija libremente su política de cambios, pero debe informarla de forma que el consumidor la conozca antes de la transacción, y una vez anunciada lo obliga: toda información difundida por cualquier medio obliga al oferente que ordenó su difusión (art. 14). Si el cartel, el ticket o la web decían treinta días, eso es exigible aunque hoy en el mostrador te digan otra cosa. Guardá la foto del cartel o la captura de la web: esa es tu prueba.',
+      'Si el cartel, el ticket o la web decían treinta días, eso es exigible aunque hoy en el mostrador te digan otra cosa.\n' +
+      '- Antes de la transacción: el comerciante fija libremente su política de cambios, pero debe informarla de forma que el consumidor la conozca.\n' +
+      '- Una vez anunciada: lo obliga, porque toda información difundida por cualquier medio obliga al oferente que ordenó su difusión (art. 14).\n' +
+      'Guardá la foto del cartel o la captura de la web: esa es tu prueba.',
   },
   {
     question: 'Me dieron un vale de cambio con fecha de vencimiento.',
@@ -348,7 +366,11 @@ export const DEFENSE_FAQ: readonly DefenseFaq[] = Object.freeze([
     question: 'Reclamé y el comercio me da vueltas. ¿Se me vence el plazo?',
     short: 'No mientras no te nieguen el reclamo expresamente.',
     answer:
-      'El plazo para reclamar por vicios se interrumpe cuando el consumidor efectúa una reclamación debidamente comprobada ante el proveedor, y sigue interrumpido hasta que el proveedor la niegue expresamente (art. 37). Por eso importa reclamar desde el primer día y por un medio que deje constancia: mientras el comercio te da largas sin negarte nada, el reloj no corre en tu contra. Lo que sí te perjudica es reclamar sólo de palabra y no poder probarlo.',
+      'No, si hiciste una reclamación debidamente comprobada: mientras el comercio te da largas sin negarte nada, el reloj no corre en tu contra.\n' +
+      'Así funciona el plazo para reclamar por vicios (art. 37):\n' +
+      '- Cuándo se interrumpe: cuando el consumidor efectúa esa reclamación ante el proveedor.\n' +
+      '- Hasta cuándo: sigue interrumpido hasta que el proveedor la niegue expresamente.\n' +
+      'Por eso importa reclamar desde el primer día y por un medio que deje constancia. Lo que sí te perjudica es reclamar sólo de palabra y no poder probarlo.',
   },
   {
     question: 'Cité al proveedor a la audiencia y no vino. ¿Perdí?',
@@ -360,12 +382,27 @@ export const DEFENSE_FAQ: readonly DefenseFaq[] = Object.freeze([
     question: 'El contrato que firmé dice que no puedo reclamar. ¿Vale?',
     short: 'No: las cláusulas abusivas son nulas y se tienen por no puestas.',
     answer:
-      'Es abusiva toda cláusula que determine claros e injustificados desequilibrios en perjuicio del consumidor (art. 30), y la ley enumera casos concretos (art. 31): exonerar al proveedor por vicios, hacerte renunciar a derechos, dejarle modificar el contrato, ponerte la carga de la prueba, tomar tu silencio como aceptación. Su inclusión te da derecho a exigir la nulidad y en ese caso el juez integra el contrato. Que la hayas firmado no la salva: los derechos de la ley de consumo son de orden público.',
+      'No, si la cláusula es abusiva: que la hayas firmado no la salva, porque los derechos de la ley de consumo son de orden público.\n' +
+      'Es abusiva toda cláusula que determine claros e injustificados desequilibrios en perjuicio del consumidor (art. 30).\n' +
+      'La ley enumera casos concretos (art. 31):\n' +
+      '- Exonerar al proveedor por vicios.\n' +
+      '- Hacerte renunciar a derechos.\n' +
+      '- Dejarle modificar el contrato al proveedor.\n' +
+      '- Ponerte la carga de la prueba.\n' +
+      '- Tomar tu silencio como aceptación.\n' +
+      'La inclusión de una cláusula abusiva te da derecho a exigir la nulidad, y en ese caso el juez integra el contrato.',
   },
   {
     question: '¿Cuánto sale y cuánto demora el reclamo?',
     short: 'No tiene costo, es en línea y el trámite estima 45 días.',
     answer:
-      'El trámite «Consulta, reclamo y/o denuncia en materia de defensa del consumidor» se hace en línea en gub.uy y no tiene costo. Para iniciarlo necesitás Usuario gub.uy con nivel de seguridad intermedio verificado, cédula de identidad digital con lector, Identidad Digital de Abitab o TuID de Antel. El propio trámite estima 45 días, y a los 15 días hábiles podés llamar al 0800 7005 para saber en qué estado está tu gestión.',
+      'No tiene costo y el propio trámite estima 45 días.\n' +
+      'Se hace en línea en gub.uy y se llama «Consulta, reclamo y/o denuncia en materia de defensa del consumidor».\n' +
+      'Para iniciarlo necesitás una de estas opciones:\n' +
+      '- Usuario gub.uy con nivel de seguridad intermedio verificado.\n' +
+      '- Cédula de identidad digital con lector.\n' +
+      '- Identidad Digital de Abitab.\n' +
+      '- TuID de Antel.\n' +
+      'A los 15 días hábiles podés llamar al 0800 7005 para saber en qué estado está tu gestión.',
   },
 ])

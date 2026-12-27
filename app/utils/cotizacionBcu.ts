@@ -286,7 +286,9 @@ export const BCU_COTIZACION_FAQ: readonly BcuFaq[] = [
     question:
       '¿Qué cotización hay que usar para convertir una operación en moneda extranjera a pesos?',
     answer:
-      'La DGI establece que los ingresos y las compras realizadas en moneda extranjera deben convertirse a pesos uruguayos considerando el tipo de cambio interbancario del día anterior a la operación, y que si el día anterior no hubiese cotización se va a la del último día hábil anterior. Si la moneda no tiene cotización interbancaria, se usa el arbitraje correspondiente a dólares americanos y recién después se convierte a pesos.',
+      'La DGI establece que los ingresos y las compras realizadas en moneda extranjera deben convertirse a pesos uruguayos considerando el tipo de cambio interbancario del día anterior a la operación.\n' +
+      '- Si el día anterior no hubiese cotización: se va a la del último día hábil anterior.\n' +
+      '- Si la moneda no tiene cotización interbancaria: se usa el arbitraje correspondiente a dólares americanos y recién después se convierte a pesos.',
   },
   {
     question: '¿Qué cotización aplica a una operación hecha un lunes?',

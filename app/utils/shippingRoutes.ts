@@ -613,7 +613,9 @@ export const ROUTE_TRAPS: RouteTrap[] = [
     id: 'de-minimis-muerto',
     title: 'La exención de US$ 800 de EE.UU. ya no existe',
     detail:
-      'Está suspendida para todos los países desde el 29/08/2025 y la CBP la llevó a reglamento por tiempo indefinido en junio de 2026; encima la ley "One Big Beautiful Bill" la deroga de forma permanente desde el 1/7/2027. Cualquier guía que diga "hasta US$ 800 entra libre a EE.UU." es de antes. Ojo con el error inverso: la Corte Suprema volteó en febrero de 2026 los aranceles "recíprocos" bajo IEEPA, pero eso NO revivió el de minimis.',
+      'Está suspendida para todos los países desde el 29/08/2025. Cualquier guía que diga "hasta US$ 800 entra libre a EE.UU." es de antes.\n' +
+      'La CBP llevó la suspensión a reglamento por tiempo indefinido en junio de 2026; encima la ley "One Big Beautiful Bill" deroga la exención de forma permanente desde el 1/7/2027.\n' +
+      'Ojo con el error inverso: la Corte Suprema volteó en febrero de 2026 los aranceles "recíprocos" bajo IEEPA, pero eso NO revivió el de minimis.',
     sources: [
       {
         label: 'CBP — suspensión indefinida (Federal Register, 24/06/2026)',
@@ -644,7 +646,9 @@ export const ROUTE_TRAPS: RouteTrap[] = [
     id: 'garantia-ebay',
     title: 'El casillero te deja sin la garantía de eBay',
     detail:
-      'La política lo excluye en las dos ramas del programa: "el comprador usó un servicio de flete de terceros o redirección por correo" queda sin cobertura, y la excepción que salva es usar un programa de eBay (que un vendedor italiano no tiene). El mecanismo es que la dirección del checkout es la que cuenta como entrega correcta: el escaneo en el casillero cierra el caso a favor del vendedor y lo que pase después ya no es de eBay.',
+      'La política lo excluye en las dos ramas del programa: "el comprador usó un servicio de flete de terceros o redirección por correo" queda sin cobertura.\n' +
+      'La excepción que salva es usar un programa de eBay (que un vendedor italiano no tiene).\n' +
+      'El mecanismo es que la dirección del checkout es la que cuenta como entrega correcta: el escaneo en el casillero cierra el caso a favor del vendedor y lo que pase después ya no es de eBay.',
     sources: [
       {
         label: 'eBay — Política de Devolución de tu dinero',
@@ -720,7 +724,10 @@ export const DIRECT_STEPS: DirectStep[] = [
     when: 'Antes de comprar',
     title: 'Mirá cuántas franquicias te quedan de verdad',
     detail:
-      'La DNA publica la consulta: "Consulte aquí cuántos envíos tiene registrados bajo el régimen de franquicia". Necesitás identidad digital gub.uy de nivel intermedio (el usuario autorregistrado no alcanza). No es paranoia: hay casos documentados de gente a la que le quemaron las franquicias con su cédula sin haber comprado nada, y se resolvieron denunciando en Aduana. Ojo con el enlace que publica el Correo para esto: devuelve error 401. El que sirve es el de la DNA.',
+      'La DNA publica la consulta: "Consulte aquí cuántos envíos tiene registrados bajo el régimen de franquicia".\n' +
+      '- Qué necesitás: identidad digital gub.uy de nivel intermedio (el usuario autorregistrado no alcanza).\n' +
+      '- Por qué mirarlo: no es paranoia, hay casos documentados de gente a la que le quemaron las franquicias con su cédula sin haber comprado nada, y se resolvieron denunciando en Aduana.\n' +
+      '- Ojo con el enlace: el que publica el Correo para esto devuelve error 401. El que sirve es el de la DNA.',
     sources: [
       {
         label: 'DNA — Consulte franquicias utilizadas',
@@ -758,7 +765,10 @@ export const DIRECT_STEPS: DirectStep[] = [
     when: 'Al comprar',
     title: 'Pagá con tarjeta a tu nombre, y que las tres identidades coincidan',
     detail:
-      'El requisito duro es que la titularidad del medio de pago coincida con la del titular de la compra y con el destinatario: las tres, la misma persona. Tiene que ser tarjeta de crédito o débito internacional, o dinero electrónico internacional de una institución regulada por el BCU — pagar con saldo de PayPal te deja sin el comprobante que el formulario pide. La DIRECCIÓN, en cambio, no es condición de la franquicia: podés recibirlo en el trabajo o en lo de un familiar sin romper nada.',
+      'El requisito duro es que la titularidad del medio de pago coincida con la del titular de la compra y con el destinatario: las tres, la misma persona.\n' +
+      '- Medio de pago: tiene que ser tarjeta de crédito o débito internacional, o dinero electrónico internacional de una institución regulada por el BCU.\n' +
+      '- Saldo de PayPal: pagar así te deja sin el comprobante que el formulario pide.\n' +
+      '- La DIRECCIÓN, en cambio: no es condición de la franquicia, podés recibirlo en el trabajo o en lo de un familiar sin romper nada.',
     sources: [
       {
         label: 'Decreto 50/026, art. 4 lits. d) y e)',
@@ -777,7 +787,13 @@ export const DIRECT_STEPS: DirectStep[] = [
     when: 'Cuando tengas el tracking',
     title: 'Declaralo ANTES de que el paquete llegue al país',
     detail:
-      'Si entra por Correo Uruguayo declarás vos, en el portal que el Correo llama Ahíva. Te pide el número de envío (dos letras + nueve números + dos letras, no el número de orden de la tienda), si es compra u obsequio, tus datos idénticos a la cédula, el valor de factura y el medio de pago. Declarar antes del arribo cuesta US$ 1,50 en vez de US$ 5, y es lo que evita la retención: "de no ingresar la información requerida, el envío será retenido".',
+      'Si entra por Correo Uruguayo declarás vos, en el portal que el Correo llama Ahíva. Declarar antes del arribo cuesta US$ 1,50 en vez de US$ 5.\n' +
+      'Declarar antes es también lo que evita la retención: "de no ingresar la información requerida, el envío será retenido".\n' +
+      'El portal te pide:\n' +
+      '- Número de envío: dos letras + nueve números + dos letras, no el número de orden de la tienda.\n' +
+      '- Tipo de envío: si es compra u obsequio.\n' +
+      '- Tus datos: idénticos a la cédula.\n' +
+      '- Valor y pago: el valor de factura y el medio de pago.',
     sources: [
       {
         label: 'Correo Uruguayo — Cómo declarar su compra u obsequio',
@@ -815,7 +831,9 @@ export const DIRECT_STEPS: DirectStep[] = [
     when: 'Desde que entra al país',
     title: 'El reloj corre desde el ingreso, no desde que te avisan',
     detail:
-      'Son 30 días desde el ingreso de la mercadería al país para pagar los tributos; vencido el plazo, la mercadería "se considerará en abandono no infraccional". Los "10 días de la notificación de retención" del Correo son el borde de su escalón tarifario, no el plazo legal: si te notifican el día 25, te quedan 5 días reales. Y una vez emitido el talón de pago, tenés otros 30 días para pagarlo o el sistema anula talón y declaración.',
+      'Son 30 días desde el ingreso de la mercadería al país para pagar los tributos; vencido el plazo, la mercadería "se considerará en abandono no infraccional".\n' +
+      'Los "10 días de la notificación de retención" del Correo son el borde de su escalón tarifario, no el plazo legal: si te notifican el día 25, te quedan 5 días reales.\n' +
+      'Y una vez emitido el talón de pago, tenés otros 30 días para pagarlo o el sistema anula talón y declaración.',
     sources: [
       {
         label: 'Decreto 50/026, art. 14',
@@ -889,7 +907,12 @@ export const SHIPPING_ROUTES_SOURCES: RouteSource[] = [
 export const SHIPPING_ROUTES_FAQS: { q: string; a: string }[] = [
   {
     q: '¿Mandarlo a mi casillero de Miami no me ahorra el IVA?',
-    a: 'No. La exoneración uruguaya (compras de EE.UU. hasta US$ 200) sigue al vendedor, no al recorrido: el Decreto 50/026 art. 3 exige que el envío sea "embarcado por el vendedor residente fiscal" en el país del acuerdo, y la Aduana cuenta la residencia del emisor de la factura que figura en su registro de empresas extranjeras (RG DNA 09/2026). Si le comprás a un italiano, la factura es italiana y el casillero no cambia nada. Además, desde el 29/08/2025 el paquete que entra a EE.UU. ya no tiene la exención de US$ 800: paga arancel y tasas allá.',
+    a:
+      'No. La exoneración uruguaya (compras de EE.UU. hasta US$ 200) sigue al vendedor, no al recorrido.\n' +
+      '- Qué exige el Decreto 50/026 art. 3: que el envío sea "embarcado por el vendedor residente fiscal" en el país del acuerdo.\n' +
+      '- Qué cuenta la Aduana: la residencia del emisor de la factura que figura en su registro de empresas extranjeras (RG DNA 09/2026).\n' +
+      '- Si le comprás a un italiano: la factura es italiana y el casillero no cambia nada.\n' +
+      'Además, desde el 29/08/2025 el paquete que entra a EE.UU. ya no tiene la exención de US$ 800: paga arancel y tasas allá.',
   },
   {
     q: 'Entonces, ¿el casillero en España es mejor?',

@@ -27,7 +27,7 @@
         >
           <VCard variant="flat" class="plain-card pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ v.claim }}</h3>
-            <p class="text-medium-emphasis mb-0">{{ v.answer }}</p>
+            <ProseText class="text-medium-emphasis mb-0" :text="v.answer" />
           </VCard>
         </VCol>
       </VRow>
@@ -63,7 +63,7 @@
         <VExpansionPanel v-for="faq in guide.faqs" :key="faq.question">
           <VExpansionPanelTitle class="font-weight-medium">{{ faq.question }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="text-body-2 autoguide-prose mb-0">{{ faq.answer }}</p>
+            <ProseText class="text-body-2 autoguide-prose mb-0" :text="faq.answer" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>

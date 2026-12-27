@@ -284,7 +284,12 @@ export const UNDECLARED_DOORS: readonly UndeclaredDoor[] = Object.freeze([
     organism: 'MTSS — Inspección General del Trabajo',
     goal: 'Que la irregularidad pare mientras seguís trabajando ahí',
     detail:
-      'Es la denuncia que dispara una inspección. Se puede hacer sin dar tu nombre: el Decreto 371/022 dice que las denuncias son anónimas y que se tramitan con carácter reservado dentro de la Inspección. Puede presentarla la trabajadora en actividad, un representante sindical o un tercero ajeno a la relación. Si la inspección constata la infracción, la escala del artículo 289 de la Ley 15.903 va de la amonestación —que mete a la empresa en el Registro de Infractores a las Normas Laborales— a una multa de entre 1 y 150 jornales por cada trabajador comprendido en la infracción, que se duplica si hay reincidencia, y hasta la clausura del establecimiento por un máximo de seis días, durante los cuales la empresa igual tiene que pagar los sueldos.',
+      'Es la denuncia que dispara una inspección. Se puede hacer sin dar tu nombre: el Decreto 371/022 dice que las denuncias son anónimas y que se tramitan con carácter reservado dentro de la Inspección.\n' +
+      'Puede presentarla la trabajadora en actividad, un representante sindical o un tercero ajeno a la relación.\n' +
+      'Si la inspección constata la infracción, la escala del artículo 289 de la Ley 15.903 es esta:\n' +
+      '- Amonestación: mete a la empresa en el Registro de Infractores a las Normas Laborales.\n' +
+      '- Multa: entre 1 y 150 jornales por cada trabajador comprendido en la infracción, que se duplica si hay reincidencia.\n' +
+      '- Clausura del establecimiento: por un máximo de seis días, durante los cuales la empresa igual tiene que pagar los sueldos.',
     requirements: [
       'Vínculo laboral vigente: la oficina no recibe denuncias de quien ya renunció o fue despedido.',
       'Que la infracción esté ocurriendo al momento de denunciar.',
@@ -324,7 +329,12 @@ export const UNDECLARED_DOORS: readonly UndeclaredDoor[] = Object.freeze([
     organism: 'BPS',
     goal: 'Que los años trabajados existan en tu historia laboral',
     detail:
-      'El artículo 87 de la Ley 16.713 pone la obligación de declarar del lado del empleador, y aclara que la declaración debe presentarse se hayan efectuado o no los aportes. El 88 se llama, literalmente, «derecho de iniciativa del trabajador»: si el empleador incumple, el trabajador dependiente —individual o colectivamente— puede suplirlo, y quien trabajó después del 1.º de abril de 1996 sin figurar en el registro debe solicitar su inclusión. O sea que denunciar acá no es pedir un favor: es ejercer un derecho con nombre propio. Sirve igual si te declaran menos de lo que cobrás, porque el mismo canal trata las diferencias de salarios.',
+      'Denunciar acá no es pedir un favor: es ejercer un derecho con nombre propio. El artículo 88 de la Ley 16.713 se llama, literalmente, «derecho de iniciativa del trabajador».\n' +
+      'Esto es lo que ponen los artículos 87 y 88 de esa ley:\n' +
+      '- Obligación de declarar: el 87 la pone del lado del empleador, y aclara que la declaración debe presentarse se hayan efectuado o no los aportes.\n' +
+      '- Si el empleador incumple: según el 88, el trabajador dependiente —individual o colectivamente— puede suplirlo.\n' +
+      '- Si no figurás en el registro: también según el 88, quien trabajó después del 1.º de abril de 1996 sin figurar debe solicitar su inclusión.\n' +
+      'Sirve igual si te declaran menos de lo que cobrás, porque el mismo canal trata las diferencias de salarios.',
     requirements: [
       'El período denunciado tiene que ser posterior al 1.º de abril de 1996, que es desde cuándo existe el registro de historia laboral.',
       'Conviene adjuntar lo que tengas: recibos, comprobantes de pago, sentencias o cualquier documento que demuestre lo denunciado.',
@@ -360,7 +370,14 @@ export const UNDECLARED_DOORS: readonly UndeclaredDoor[] = Object.freeze([
     organism: 'MTSS — Conciliación previa, y después el juzgado',
     goal: 'Que te paguen lo que te deben',
     detail:
-      'Antes de iniciar un juicio laboral hay que intentar la conciliación: la exige el artículo 3 de la Ley 18.572, ante el Centro de Negociación de Conflictos Individuales de Trabajo en Montevideo o ante la Oficina de Trabajo del interior que corresponda al domicilio del empleador o al lugar donde trabajaste. La solicitud se hace en línea por el sistema SAW con identidad digital y no tiene costo. Dos detalles que juegan a favor: pedir la audiencia interrumpe la prescripción —lo dice el artículo 3 de la Ley 18.091—, y si el empleador citado no comparece, esa incomparecencia es una presunción simple contraria a su interés en el juicio posterior (artículo 4 de la Ley 18.572).',
+      'Antes de iniciar un juicio laboral hay que intentar la conciliación: la exige el artículo 3 de la Ley 18.572.\n' +
+      'Según el caso, se intenta ante una de estas oficinas:\n' +
+      '- En Montevideo: el Centro de Negociación de Conflictos Individuales de Trabajo.\n' +
+      '- En el interior: la Oficina de Trabajo que corresponda al domicilio del empleador o al lugar donde trabajaste.\n' +
+      'La solicitud se hace en línea por el sistema SAW con identidad digital y no tiene costo.\n' +
+      'Hay dos detalles que juegan a favor:\n' +
+      '- Pedir la audiencia interrumpe la prescripción. Lo dice el artículo 3 de la Ley 18.091.\n' +
+      '- Si el empleador citado no comparece: esa incomparecencia es una presunción simple contraria a su interés en el juicio posterior (artículo 4 de la Ley 18.572).',
     requirements: [
       'Hay que detallar por escrito los hechos, los rubros reclamados y el monto de cada uno.',
       'Asistencia de abogado, salvo que el total reclamado sea inferior a 20 UR.',
@@ -442,7 +459,14 @@ export const UNDECLARED_LOSSES: readonly UndeclaredConsequence[] = Object.freeze
   {
     title: 'Accidente de trabajo: cubierta, pero a valor de salario mínimo',
     detail:
-      'Acá hay una mitad buena y una mala, y las dos son del mismo artículo. El Banco de Seguros del Estado presta asistencia médica y paga las indemnizaciones a todos los trabajadores comprendidos «con independencia de que sus patronos hayan cumplido o no con la obligación de asegurarlos»: estar en negro no te deja sin cobertura. Pero el mismo artículo 8 de la Ley 16.074 manda que las indemnizaciones a siniestrados dependientes de patronos no asegurados se calculen «tomando como base un salario mínimo nacional», no tu sueldo real. Del otro lado, al empleador no asegurado el BSE puede multarlo con el doble de las primas omitidas la primera vez y el cuádruplo en las siguientes, con un mínimo de 50 UR y de 200 UR en cada reincidencia, y, tratándose de establecimientos industriales o comerciales, está facultado a solicitar su clausura (artículo 56 de la misma ley).',
+      'Estar en negro no te deja sin cobertura, pero la indemnización se calcula sobre un salario mínimo nacional, no sobre tu sueldo real, si tu patrono no te aseguró.\n' +
+      'La mitad buena y la mala son del mismo artículo, el 8 de la Ley 16.074:\n' +
+      '- La buena: el Banco de Seguros del Estado (BSE) presta asistencia médica y paga las indemnizaciones a todos los trabajadores comprendidos «con independencia de que sus patronos hayan cumplido o no con la obligación de asegurarlos».\n' +
+      '- La mala: manda que las indemnizaciones a siniestrados dependientes de patronos no asegurados se calculen «tomando como base un salario mínimo nacional».\n' +
+      'Del otro lado, el artículo 56 de la misma ley prevé esto para el empleador no asegurado:\n' +
+      '- Multa la primera vez: el BSE puede cobrarle el doble de las primas omitidas, con un mínimo de 50 UR.\n' +
+      '- Multa en las siguientes: puede ser del cuádruplo, con un mínimo de 200 UR en cada reincidencia.\n' +
+      '- Clausura: tratándose de establecimientos industriales o comerciales, el BSE está facultado a solicitarla.',
   },
 ])
 
@@ -493,55 +517,118 @@ export const UNDECLARED_FAQ: readonly UndeclaredFaq[] = Object.freeze([
     question: '¿Puedo denunciar sin que sepan que fui yo?',
     short: 'Sí en la Inspección del Trabajo, salvo que denuncies acoso o persecución sindical.',
     answer:
-      'El artículo 23 del Decreto 371/022 es explícito: las denuncias serán anónimas y se procesan internamente en la Inspección General del Trabajo con carácter reservado. El MTSS lo repite en su página: para condiciones generales de trabajo —salario, recibos, licencias, aguinaldo— y para condiciones ambientales se garantiza el anonimato. La excepción es la del inciso cuarto del mismo artículo: cuando la denuncia refiere a violaciones de derechos fundamentales, como acoso sexual o laboral, libertad sindical o discriminación, tiene que ser escrita, con identificación de quien denuncia y acompañada de las pruebas que tenga. Para esos casos la Inspección igual ofrece un servicio de asesoramiento donde se preserva la identidad de quien consulta. Un detalle práctico del anonimato: en un lugar de pocas personas, una inspección que llega justo después de un planteo interno puede ser fácil de atribuir aunque tu nombre no figure. Eso no es un motivo para no denunciar, pero sí para pensar antes si conviene ir sola o con el sindicato.',
+      'Sí, salvo que denuncies violaciones de derechos fundamentales. El artículo 23 del Decreto 371/022 es explícito: las denuncias serán anónimas y se procesan internamente en la Inspección General del Trabajo con carácter reservado.\n' +
+      'El MTSS lo repite en su página: se garantiza el anonimato para condiciones generales de trabajo (salario, recibos, licencias, aguinaldo) y para condiciones ambientales.\n' +
+      'La excepción es la del inciso cuarto del mismo artículo. Cuando la denuncia refiere a esas violaciones, como acoso sexual o laboral, libertad sindical o discriminación, tiene que:\n' +
+      '- Ser escrita.\n' +
+      '- Llevar la identificación de quien denuncia.\n' +
+      '- Ir acompañada de las pruebas que tenga.\n' +
+      'Para esos casos la Inspección igual ofrece un servicio de asesoramiento donde se preserva la identidad de quien consulta.\n' +
+      'Un detalle práctico del anonimato: en un lugar de pocas personas, una inspección que llega justo después de un planteo interno puede ser fácil de atribuir aunque tu nombre no figure.\n' +
+      'Eso no es un motivo para no denunciar, pero sí para pensar antes si conviene ir sola o con el sindicato.',
   },
   {
     question: 'Ya no trabajo ahí. ¿Sirve de algo denunciar?',
     short: 'Para la Inspección no, para BPS y para el reclamo de plata sí.',
     answer:
-      'La Inspección General del Trabajo recibe denuncias siempre que exista un vínculo laboral vigente y que las infracciones estén ocurriendo al momento de denunciar; su propia página lista entre los casos que NO recibe el de quien fue desvinculado por renuncia o despido, y lo deriva al Centro de Asesoramiento del MTSS de Juncal 1511 o a las Oficinas de Trabajo del Interior. Las otras dos puertas siguen abiertas: la denuncia ante BPS por actividades no declaradas no exige vínculo vigente y alcanza períodos posteriores al 1/4/1996, y el reclamo de lo que te deben va por la conciliación previa. Ahí sí mirá el reloj: las acciones prescriben al año del día siguiente al cese.',
+      'Sí, pero no ante la Inspección General del Trabajo: ahí tiene que existir un vínculo laboral vigente y las infracciones tienen que estar ocurriendo al momento de denunciar. Las otras dos puertas siguen abiertas.\n' +
+      '- Inspección: su propia página lista entre los casos que NO recibe el de quien fue desvinculado por renuncia o despido, y lo deriva al Centro de Asesoramiento del MTSS de Juncal 1511 o a las Oficinas de Trabajo del Interior.\n' +
+      '- Denuncia ante BPS: por actividades no declaradas, no exige vínculo vigente y alcanza períodos posteriores al 1/4/1996.\n' +
+      '- Reclamo de lo que te deben: va por la conciliación previa. Ahí sí mirá el reloj: las acciones prescriben al año del día siguiente al cese.',
   },
   {
     question: '¿Me pueden echar por denunciar?',
     short: 'No hay un fuero general del denunciante; la protección explícita es la sindical.',
     answer:
-      'Conviene ser honestos con esto. No existe en Uruguay una norma que declare nulo el despido de quien denuncia a su empleador ante el MTSS o el BPS, y publicar lo contrario expondría a quien confíe en eso. Lo que sí existe, con artículo, es la protección de la actividad sindical: la Ley 17.940 declara absolutamente nula cualquier discriminación tendiente a menoscabar la libertad sindical, tanto en el despido como en cualquier otro perjuicio por participar en actividades sindicales. Por eso, en la práctica, hacer el planteo a través del sindicato no es sólo una cuestión de fuerza colectiva: cambia el marco jurídico de la represalia. Y si igual te despiden, el despido no borra el reclamo: la indemnización se debe igual, lo que hay que probar es la relación laboral. Ahí es donde la prueba que juntaste antes decide el resultado.',
+      'Conviene ser honestos con esto: no existe en Uruguay una norma que declare nulo el despido de quien denuncia a su empleador ante el MTSS o el BPS. Publicar lo contrario expondría a quien confíe en eso.\n' +
+      'Lo que sí existe, con artículo, es la protección de la actividad sindical, y el despido tampoco borra el reclamo:\n' +
+      '- Qué dice la Ley 17.940: declara absolutamente nula cualquier discriminación tendiente a menoscabar la libertad sindical, tanto en el despido como en cualquier otro perjuicio por participar en actividades sindicales.\n' +
+      '- Si vas a través del sindicato: por eso, en la práctica, hacer el planteo así no es sólo una cuestión de fuerza colectiva: cambia el marco jurídico de la represalia.\n' +
+      '- Si igual te despiden: la indemnización se debe igual, lo que hay que probar es la relación laboral. Ahí es donde la prueba que juntaste antes decide el resultado.',
   },
   {
     question: 'Somos varias en la misma situación. ¿Conviene ir juntas?',
     short: 'Sí, y en la vía del BPS está previsto expresamente.',
     answer:
-      'El artículo 88 de la Ley 16.713 habilita al trabajador dependiente a suplir a su empleador en la declaración «individual o colectivamente». Del lado del MTSS, el Decreto 371/022 dice que pueden denunciar tanto particulares afectados como representantes de organizaciones, y la página del ministerio lista expresamente a las personas trabajadoras en actividad, a los representantes sindicales y a terceros ajenos a la relación. En la enseñanza privada el sindicato de rama es el SINTEP, afiliado al PIT-CNT. Ir juntas también resuelve el problema práctico más grande de estos casos, que es la prueba: cada una es testigo de la situación de la otra.',
+      'Sí. Ir juntas resuelve el problema práctico más grande de estos casos, que es la prueba: cada una es testigo de la situación de la otra.\n' +
+      'Además, esto es lo que hay previsto sobre quiénes pueden declarar o denunciar:\n' +
+      '- Ley 16.713: el artículo 88 habilita al trabajador dependiente a suplir a su empleador en la declaración «individual o colectivamente».\n' +
+      '- Decreto 371/022: del lado del MTSS, dice que pueden denunciar tanto particulares afectados como representantes de organizaciones.\n' +
+      '- Página del ministerio: lista expresamente a las personas trabajadoras en actividad, a los representantes sindicales y a terceros ajenos a la relación.\n' +
+      'En la enseñanza privada el sindicato de rama es el SINTEP, afiliado al PIT-CNT.',
   },
   {
     question: 'Me pagan una parte en el recibo y otra por fuera. ¿Es lo mismo?',
     short: 'Para el BPS sí: se denuncia por el mismo canal, como diferencia de salarios.',
     answer:
-      'El servicio en línea del BPS se llama «Denunciar diferencias de salarios y actividades no declaradas» justamente porque cubre los dos casos: al que no figura y al que figura por menos de lo que cobra. La consecuencia práctica del sueldo parcialmente declarado es que todo lo que se calcula sobre el nominal —seguro de paro, subsidio por enfermedad, licencia, aguinaldo, la jubilación futura— se liquida sobre la mitad declarada, no sobre lo que cobrás. Antes de denunciar, pedí la constancia de historia laboral nominada: ahí vas a ver exactamente qué remuneración declaró la empresa mes a mes, y eso convierte la sospecha en un dato con el que se puede reclamar.',
+      'Para denunciar, sí: el servicio en línea del BPS se llama «Denunciar diferencias de salarios y actividades no declaradas» justamente porque cubre los dos casos: al que no figura y al que figura por menos de lo que cobra.\n' +
+      'La consecuencia práctica del sueldo parcialmente declarado es que todo lo que se calcula sobre el nominal se liquida sobre la mitad declarada, no sobre lo que cobrás:\n' +
+      '- Seguro de paro\n' +
+      '- Subsidio por enfermedad\n' +
+      '- Licencia\n' +
+      '- Aguinaldo\n' +
+      '- La jubilación futura\n' +
+      'Antes de denunciar, pedí la constancia de historia laboral nominada: ahí vas a ver exactamente qué remuneración declaró la empresa mes a mes, y eso convierte la sospecha en un dato con el que se puede reclamar.',
   },
   {
     question: '¿Me pueden multar a mí por haber trabajado en negro?',
     short: 'La obligación de declarar y la sanción están puestas del lado del empleador.',
     answer:
-      'El artículo 87 de la Ley 16.713 pone la obligación de presentar la declaración en los sujetos pasivos de contribuciones especiales de seguridad social —las empresas— y aclara que hay que presentarla se hayan efectuado o no los aportes; la escala de multas de ese mismo artículo se aplica a quien incumple esa obligación, o sea al empleador, por cada afiliado comprendido en la infracción. Del lado del trabajador, la ley no crea una sanción: crea un derecho, el de iniciativa del artículo 88, para suplir al empleador y pedir la inclusión de los períodos que faltan. Y en el régimen de accidentes pasa lo mismo: el artículo 56 de la Ley 16.074 sanciona al patrono que no aseguró, no a quien trabajó sin estar asegurado.',
+      'Del lado del trabajador, la Ley 16.713 no crea una sanción: crea un derecho, el de iniciativa del artículo 88, para suplir al empleador y pedir la inclusión de los períodos que faltan.\n' +
+      'La obligación y las sanciones están del lado de la empresa:\n' +
+      '- Obligación de declarar: el artículo 87 de esa ley la pone en los sujetos pasivos de contribuciones especiales de seguridad social (las empresas) y aclara que rige se hayan efectuado o no los aportes.\n' +
+      '- Multas: la escala de ese mismo artículo se aplica a quien incumple esa obligación, o sea al empleador, por cada afiliado comprendido en la infracción.\n' +
+      '- Régimen de accidentes: pasa lo mismo, porque el artículo 56 de la Ley 16.074 sanciona al patrono que no aseguró, no a quien trabajó sin estar asegurado.',
   },
   {
     question: '¿Necesito abogado y cuánto sale?',
     short: 'Para denunciar, no. Para conciliar por más de 20 UR, sí.',
     answer:
-      'La denuncia ante la Inspección General del Trabajo no tiene requerimientos especiales ni costo: alcanza con aportar la información que la respalde, incluidos el RUT o los datos del empleador y la dirección exacta donde ocurren los incumplimientos. La denuncia ante BPS tampoco necesita abogado y se hace con usuario personal. La conciliación previa sí lo exige: el artículo 3 de la Ley 18.572 pide que la solicitud vaya asistida de abogado, y sólo exime a las reclamaciones por sumas inferiores a 20 UR, así que la excepción es para los montos chicos y no para los que llegan justo a ese tope. El trámite en sí no tiene costo. Si el problema es el honorario, el sindicato de rama y los consultorios jurídicos universitarios son las dos vías habituales de asistencia.',
+      'Depende del trámite: para denunciar ante la Inspección General del Trabajo o ante BPS no, para la conciliación previa sí, salvo montos chicos. Ni la denuncia ante la Inspección ni el trámite de conciliación en sí tienen costo.\n' +
+      'Esto es lo que pide cada uno:\n' +
+      '- Denuncia ante la Inspección: no tiene requerimientos especiales. Alcanza con aportar la información que la respalde, incluidos el RUT o los datos del empleador y la dirección exacta donde ocurren los incumplimientos.\n' +
+      '- Denuncia ante BPS: se hace con usuario personal.\n' +
+      '- Conciliación previa: el artículo 3 de la Ley 18.572 pide que la solicitud vaya asistida de abogado, y sólo exime a las reclamaciones por sumas inferiores a 20 UR, no a las que llegan justo a ese tope.\n' +
+      'Si el problema es el honorario, el sindicato de rama y los consultorios jurídicos universitarios son las dos vías habituales de asistencia.',
   },
   {
     question: 'Trabajo en un jardín de primera infancia privado. ¿Hay algo más?',
     short: 'Sí: el centro necesita autorización del INAU, que también supervisa y sanciona.',
     answer:
-      'Los centros de educación infantil privados no funcionan por libre. Según el texto vigente del artículo 101 de la Ley 18.437 —la redacción que le dio el artículo 179 de la Ley 19.889—, es cometido del INAU autorizar su funcionamiento, llevar el Registro Nacional de Centros de Educación Infantil Privados, supervisarlos y aplicar sanciones cuando no cumplen con la normativa, «desde la observación hasta la clausura definitiva del centro». Ojo con una trampa de fuentes: el Decreto 268/014, que sigue siendo la reglamentación, dice en su artículo 1 que autoriza la Dirección de Educación del MEC, porque es de 2014; el propio MEC publicó el comunicado de que desde el 1.º de enero de 2021 ya no emite esas autorizaciones y que sus informes de supervisión se remiten al INAU. Si buscás por el decreto vas a terminar en el organismo equivocado. Ese mismo decreto fija cosas que se controlan en la visita: la autorización dura hasta dos años y caduca si cambia el domicilio, el titular o la denominación social, y la plantilla tiene que respetar una proporción mínima de adultos por edad: una persona adulta cada tres niños menores de un año, cada cinco de un año, cada siete de dos años, cada quince de tres y cada veinte de cuatro y cinco; y en todas esas franjas salvo la de cuatro y cinco años el decreto exige además otra persona adulta presente en el centro aunque no esté a cargo de ellos. Dos advertencias antes de usar esta puerta. La primera: es una puerta sobre el centro y los niños, no sobre tu sueldo; no reemplaza al MTSS ni al BPS, los complementa. La segunda: puede terminar en una clausura, o sea en la desaparición de tu fuente de trabajo, así que es una decisión distinta de la de reclamar lo tuyo. En el registro del INAU podés verificar antes si el centro está autorizado.',
+      'Sí: los centros de educación infantil privados no funcionan por libre, los controla el INAU. Pero es una puerta sobre el centro y los niños, no sobre tu sueldo.\n' +
+      'Según el texto vigente del artículo 101 de la Ley 18.437, en la redacción que le dio el artículo 179 de la Ley 19.889, son cometidos del INAU:\n' +
+      '- Autorizar su funcionamiento.\n' +
+      '- Llevar el Registro Nacional de Centros de Educación Infantil Privados.\n' +
+      '- Supervisarlos.\n' +
+      '- Aplicar sanciones cuando no cumplen con la normativa, «desde la observación hasta la clausura definitiva del centro».\n' +
+      'Ojo con una trampa de fuentes: si buscás por el Decreto 268/014, que sigue siendo la reglamentación, vas a terminar en el organismo equivocado.\n' +
+      '- Qué dice el decreto: en su artículo 1, que autoriza la Dirección de Educación del MEC, porque es de 2014.\n' +
+      '- Qué comunicó el propio MEC: que desde el 1.º de enero de 2021 ya no emite esas autorizaciones y que sus informes de supervisión se remiten al INAU.\n' +
+      'Ese mismo decreto fija cosas que se controlan en la visita:\n' +
+      '- Autorización: dura hasta dos años y caduca si cambia el domicilio, el titular o la denominación social.\n' +
+      '- Plantilla: tiene que respetar una proporción mínima de adultos por edad de los niños.\n' +
+      '- Otra persona adulta: el decreto exige además que esté presente en el centro, aunque no esté a cargo de los niños, en todas las franjas de edad salvo la de cuatro y cinco años.\n' +
+      'La proporción mínima es de una persona adulta por esta cantidad de niños, según la edad:\n' +
+      '- Menores de un año: cada tres niños.\n' +
+      '- Un año: cada cinco.\n' +
+      '- Dos años: cada siete.\n' +
+      '- Tres años: cada quince.\n' +
+      '- Cuatro y cinco años: cada veinte.\n' +
+      'Dos advertencias antes de usar esta puerta:\n' +
+      '- No reemplaza al MTSS ni al BPS: los complementa.\n' +
+      '- Puede terminar en una clausura: o sea, en la desaparición de tu fuente de trabajo, así que es una decisión distinta de la de reclamar lo tuyo.\n' +
+      'En el registro del INAU podés verificar antes si el centro está autorizado.',
   },
   {
     question: '¿Por dónde empiezo si no quiero mover nada todavía?',
     short: 'Por la constancia de historia laboral: es gratis, es tuya y no avisa a nadie.',
     answer:
-      'El artículo 89 de la Ley 16.713 obliga a que la información del registro esté en todo momento disponible para su titular en la web del BPS o a su solicitud. La constancia de historia laboral nominada te muestra los servicios y remuneraciones registrados desde el 1/4/1996: ahí vas a ver si la empresa te declaró, desde cuándo y por cuánto. Es un trámite que hacés vos con tu usuario, no notifica al empleador y te deja con un documento oficial en la mano. Con eso más las capturas y comprobantes que tengas guardados, cualquiera de las tres puertas se abre mucho mejor que con una sospecha.',
+      'Por la constancia de historia laboral nominada del BPS: ahí vas a ver si la empresa te declaró, desde cuándo y por cuánto.\n' +
+      '- Qué muestra: los servicios y remuneraciones registrados desde el 1/4/1996.\n' +
+      '- Cómo se pide: es un trámite que hacés vos con tu usuario y no notifica al empleador.\n' +
+      '- Qué te deja: un documento oficial en la mano.\n' +
+      '- Qué te respalda: el artículo 89 de la Ley 16.713 obliga a que la información del registro esté en todo momento disponible para su titular en la web del BPS o a su solicitud.\n' +
+      'Con eso más las capturas y comprobantes que tengas guardados, cualquiera de las tres puertas se abre mucho mejor que con una sospecha.',
   },
 ])
 

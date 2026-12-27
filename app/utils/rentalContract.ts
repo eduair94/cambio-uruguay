@@ -711,13 +711,22 @@ export const RENTAL_CONTRACT_FAQS: readonly FaqItem[] = [
     id: 'sin-inventario',
     question: 'Ya firmé y no hicimos inventario, ¿qué hago?',
     answer:
-      'Hacelo hoy. Sacá fotos de todo lo que está roto o gastado y mandáselas al dueño o a la inmobiliaria por correo, con la fecha y una lista. La ley presume que recibiste la casa en buen estado, pero admite prueba en contrario (Código Civil, art. 1827), y cuanto más cerca de la entrega esté esa prueba, mejor. Con garantía de Contaduría e inventario hecho por sus inspectores podés pedir cambios por tu cuenta dentro de los cinco días hábiles de firmado el contrato; después hace falta que estén de acuerdo los dos.',
+      'Hacelo hoy. Sacá fotos de todo lo que está roto o gastado y mandáselas al dueño o a la inmobiliaria por correo, con la fecha y una lista.\n' +
+      'La ley presume que recibiste la casa en buen estado, pero admite prueba en contrario (Código Civil, art. 1827). Cuanto más cerca de la entrega esté esa prueba, mejor.\n' +
+      'Con garantía de Contaduría e inventario hecho por sus inspectores, los cambios se piden así:\n' +
+      '- Dentro de los cinco días hábiles de firmado el contrato: podés pedirlos por tu cuenta.\n' +
+      '- Después: hace falta que estén de acuerdo los dos.',
   },
   {
     id: 'humedad',
     question: '¿Quién paga la humedad?',
     answer:
-      'El dueño, si viene del edificio. El Código Civil lo obliga a mantener la casa en condiciones de uso (art. 1796) y aclara que el inquilino no responde por los daños de la vejez, la mala calidad o los defectos de construcción (art. 1819). La Contaduría pone la humedad y las cañerías entre los arreglos del arrendador. Si el problema era grave e impedía usar la casa, podés pedir una rebaja o terminar el contrato, salvo que ya lo conocieras al firmar (art. 1804).',
+      'El dueño, si la humedad viene del edificio.\n' +
+      'Esto dicen las normas y la Contaduría:\n' +
+      '- Obligación del dueño: el Código Civil lo obliga a mantener la casa en condiciones de uso (art. 1796).\n' +
+      '- Lo que no paga el inquilino: el Código aclara que no responde por los daños de la vejez, la mala calidad o los defectos de construcción (art. 1819).\n' +
+      '- Contaduría: pone la humedad y las cañerías entre los arreglos del arrendador.\n' +
+      'Si el problema era grave e impedía usar la casa, podés pedir una rebaja o terminar el contrato, salvo que ya lo conocieras al firmar (art. 1804).',
   },
   {
     id: 'irme-antes',

@@ -184,7 +184,12 @@ export const REGISTRY_VERDICTS: Readonly<Record<RegistryVerdictId, RegistryVerdi
 export const REGISTRY_STEPS: readonly { title: string; text: string }[] = [
   {
     title: 'Juntá la documentación',
-    text: 'Nombre y RUT o cédula; domicilio del inmueble con su padrón y la titularidad acreditada; un domicilio constituido y uno electrónico, donde te van a llegar las notificaciones; tu vínculo con el inmueble (dueño, administrador, inquilino) con fecha de inicio y plazo; los servicios que das y las condiciones de accesibilidad, y fotos de la fachada y del interior. Si es una empresa, también su vigencia y sus representantes.',
+    text:
+      'Nombre y RUT o cédula, fotos de la fachada y del interior, y los datos de abajo. Si es una empresa, también su vigencia y sus representantes.\n' +
+      '- Inmueble: domicilio con su padrón y la titularidad acreditada.\n' +
+      '- Domicilios para notificaciones: uno constituido y uno electrónico, donde te van a llegar las notificaciones.\n' +
+      '- Tu vínculo con el inmueble: dueño, administrador, inquilino, con fecha de inicio y plazo.\n' +
+      '- Servicios y accesibilidad: los servicios que das y las condiciones de accesibilidad.',
   },
   {
     title: 'Si es un apartamento, mirá el reglamento del edificio',

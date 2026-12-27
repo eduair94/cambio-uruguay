@@ -14,7 +14,7 @@
 
       <SurfaceCard accent>
         <div class="eyebrow">La respuesta corta</div>
-        <p class="mb-0">{{ CORE_ANSWER }}</p>
+        <ProseText class="mb-0" :text="CORE_ANSWER" />
       </SurfaceCard>
     </header>
 
@@ -31,7 +31,7 @@
           <SurfaceCard :id="r.id" stretch>
             <div class="eyebrow eyebrow--muted">{{ r.status }}</div>
             <h3 class="card-title">{{ r.title }}</h3>
-            <p class="card-lead">{{ r.detail }}</p>
+            <ProseText class="card-lead" :text="r.detail" />
 
             <div class="block">
               <div class="block-label">Qué se paga</div>
@@ -399,7 +399,7 @@
           <SurfaceCard>
             <h3 class="card-title">{{ c.question }}</h3>
             <p class="caso-short">{{ c.short }}</p>
-            <p v-for="(d, i) in c.detail" :key="i" class="caso-detail">{{ d }}</p>
+            <ProseText v-for="(d, i) in c.detail" :key="i" class="caso-detail" :text="d" />
 
             <div v-if="c.table" class="mt-4 mb-2">
               <VTable class="rate-table cu-mobile-cards">
@@ -472,7 +472,7 @@
       </p>
       <StepList>
         <StepListItem v-for="s in TALONARIO_STEPS" :key="s.n" :n="s.n" :title="s.title">
-          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+          <ProseText class="mb-0 text-medium-emphasis" :text="s.detail" />
         </StepListItem>
       </StepList>
 
@@ -505,7 +505,7 @@
         <VCol v-for="l in COST_LEVERS" :key="l.title" cols="12" md="6">
           <SurfaceCard stretch>
             <h3 class="card-title card-title--sm">{{ l.title }}</h3>
-            <p class="text-medium-emphasis">{{ l.detail }}</p>
+            <ProseText class="text-medium-emphasis" :text="l.detail" />
             <template #footer>
               <div class="saving-tag">{{ l.saving }}</div>
             </template>
@@ -527,7 +527,7 @@
           <VCol v-for="q in QUOTE_CHANNELS" :key="q.title" cols="12" md="6">
             <div class="quote-item">
               <h4 class="quote-title">{{ q.title }}</h4>
-              <p class="text-medium-emphasis">{{ q.detail }}</p>
+              <ProseText class="text-medium-emphasis" :text="q.detail" />
               <a
                 v-if="q.url"
                 :href="q.url"
@@ -975,11 +975,11 @@ useHead(() => ({
   margin-bottom: 16px;
 }
 .caso-detail {
-  margin-bottom: 12px;
+  margin-bottom: 0;
   opacity: 0.88;
 }
-.caso-detail:last-of-type {
-  margin-bottom: 0;
+.caso-detail + .caso-detail {
+  margin-top: 12px;
 }
 .caso-sources {
   font-size: 0.8rem;

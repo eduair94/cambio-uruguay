@@ -191,7 +191,7 @@
                   <span class="inversiones-note">{{ i.regulationNote }}</span>
                 </td>
                 <td class="cu-cell-prose" data-label="Comisiones">
-                  <span class="inversiones-note">{{ glueFigures(i.feesNote) }}</span>
+                  <ProseText class="inversiones-note mb-0" :text="glueFigures(i.feesNote)" />
                 </td>
                 <td data-label="Sitio">
                   <a :href="i.website" target="_blank" rel="noopener noreferrer" class="cu-link">
@@ -223,7 +223,7 @@
             <p class="text-caption text-grey-lighten-1 mb-1">Regulación:</p>
             <p class="text-body-2 mb-2 inversiones-note">{{ i.regulationNote }}</p>
             <p class="text-caption text-grey-lighten-1 mb-1">Comisiones:</p>
-            <p class="text-body-2 mb-2 inversiones-note">{{ glueFigures(i.feesNote) }}</p>
+            <ProseText class="text-body-2 mb-2 inversiones-note" :text="glueFigures(i.feesNote)" />
             <a
               :href="i.website"
               target="_blank"
@@ -275,7 +275,7 @@
                 {{ dimension.assessment }}
               </VChip>
             </div>
-            <p class="text-caption mb-0 gletir-detail">{{ dimension.detail }}</p>
+            <ProseText class="text-caption mb-0 gletir-detail" :text="dimension.detail" />
           </div>
         </VCol>
       </VRow>
@@ -368,7 +368,7 @@
         </VChip>
       </div>
 
-      <p class="text-body-2 mb-4">{{ CUSTODY_INSOLVENCY.thesis }}</p>
+      <ProseText class="text-body-2 mb-4" :text="CUSTODY_INSOLVENCY.thesis" />
 
       <VAlert
         type="error"
@@ -393,7 +393,7 @@
         <VCol v-for="rule in CUSTODY_INSOLVENCY.protections" :key="rule.title" cols="12" md="6">
           <div class="custodia-card h-100">
             <strong class="text-body-2 d-block mb-1">{{ rule.title }}</strong>
-            <p class="text-caption mb-2 gletir-detail">{{ rule.detail }}</p>
+            <ProseText class="text-caption mb-2 gletir-detail" :text="rule.detail" />
             <span class="text-caption text-medium-emphasis font-weight-bold">{{
               rule.source
             }}</span>
@@ -409,7 +409,7 @@
         <VCol v-for="rule in CUSTODY_INSOLVENCY.limits" :key="rule.title" cols="12" md="6">
           <div class="custodia-card h-100">
             <strong class="text-body-2 d-block mb-1">{{ rule.title }}</strong>
-            <p class="text-caption mb-2 gletir-detail">{{ rule.detail }}</p>
+            <ProseText class="text-caption mb-2 gletir-detail" :text="rule.detail" />
             <span class="text-caption text-medium-emphasis font-weight-bold">{{
               rule.source
             }}</span>
@@ -428,7 +428,7 @@
           class="custodia-absence cu-panel"
         >
           <p class="text-body-2 font-weight-bold mb-1">{{ absence.missing }}</p>
-          <p class="text-body-2 mb-1 gletir-detail">{{ absence.instead }}</p>
+          <ProseText class="text-body-2 mb-1 gletir-detail" :text="absence.instead" />
           <span class="text-caption text-medium-emphasis font-weight-bold">{{
             absence.source
           }}</span>

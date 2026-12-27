@@ -242,7 +242,7 @@
 
       <VCard variant="flat" class="cu-panel pa-4 pa-sm-5">
         <div v-for="(f, i) in facts" :key="i" class="salud-fact">
-          <p class="text-body-2 mb-1">{{ f.fact }}</p>
+          <ProseText class="text-body-2 mb-1" :text="f.fact" />
           <div class="d-flex align-center ga-2 flex-wrap">
             <VChip v-if="f.official" size="x-small" color="success" variant="tonal">
               <VIcon start size="12">mdi-check-decagram-outline</VIcon>
@@ -507,7 +507,15 @@ useHead(() => ({
                 name: '¿Cómo generar ingresos extra en Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Hay opciones para todos los perfiles: trabajo freelance digital (Workana, Upwork), delivery o cadetería (PedidosYa, Rappi), reventa en MercadoLibre, clases particulares, alquiler temporario (Airbnb) o de activos que ya tenés, creación de contenido y micro-emprendimientos como comida casera o artesanías. Cuando el ingreso se vuelve regular conviene formalizarse con monotributo o empresa unipersonal (BPS/DGI) para poder facturar y tener aportes.',
+                  text:
+                    'Hay opciones para todos los perfiles, digitales o no:\n' +
+                    '- Trabajo freelance digital (Workana, Upwork).\n' +
+                    '- Delivery o cadetería (PedidosYa, Rappi).\n' +
+                    '- Reventa en MercadoLibre.\n' +
+                    '- Clases particulares o creación de contenido.\n' +
+                    '- Alquiler temporario (Airbnb) o de activos que ya tenés.\n' +
+                    '- Micro-emprendimientos como comida casera o artesanías.\n' +
+                    'Cuando el ingreso se vuelve regular conviene formalizarse con monotributo o empresa unipersonal (BPS/DGI) para poder facturar y tener aportes.',
                 },
               },
               {
@@ -523,7 +531,11 @@ useHead(() => ({
                 name: '¿Qué es el monotributo en Uruguay y cuándo conviene?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'El monotributo es un régimen simplificado que unifica en un solo pago los aportes a BPS y los impuestos de DGI, pensado para emprendimientos de reducida dimensión. En 2025 el tope de ingresos anuales es de 183.000 UI (aproximadamente 1.129.055 pesos) para el monotributista unipersonal. Conviene cuando empezás a facturar de forma regular con un negocio chico; por encima del tope se pasa a empresa unipersonal con IVA e IRPF.',
+                  text:
+                    'El monotributo es un régimen simplificado que unifica en un solo pago los aportes a BPS y los impuestos de DGI, pensado para emprendimientos de reducida dimensión.\n' +
+                    '- Tope de ingresos anuales: en 2025 es de 183.000 UI (aproximadamente 1.129.055 pesos) para el monotributista unipersonal.\n' +
+                    '- Cuándo conviene: cuando empezás a facturar de forma regular con un negocio chico.\n' +
+                    '- Por encima del tope: se pasa a empresa unipersonal con IVA e IRPF.',
                 },
               },
             ],

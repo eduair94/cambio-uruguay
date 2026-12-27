@@ -61,7 +61,11 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     whoPays: 'emisor',
     certainty: 'claro',
     answer:
-      'La regla no distingue entre débito y crédito: la ley pone a los dos (y al dinero electrónico) en pie de igualdad. Todo pivota sobre UN instante: el momento en que avisás. Lo que pasó DESPUÉS de tu aviso lo paga el emisor, salvo que PRUEBE que las operaciones las hiciste vos o alguien autorizado por vos. Y lo que superó tu LÍMITE autorizado lo paga el emisor aunque hayas avisado tarde. Lo anterior al aviso y dentro del límite, en principio corre por tu cuenta — pero con dos escapes grandes: si hubo una falla de seguridad del sistema, o si el emisor no logra probar que la operación fue correctamente autenticada, responde él.',
+      'Todo pivota sobre UN instante: el momento en que avisás. La regla no distingue entre débito y crédito: la ley pone a los dos (y al dinero electrónico) en pie de igualdad.\n' +
+      '- Después de tu aviso: lo paga el emisor, salvo que PRUEBE que las operaciones las hiciste vos o alguien autorizado por vos.\n' +
+      '- Lo que superó tu LÍMITE autorizado: lo paga el emisor aunque hayas avisado tarde.\n' +
+      '- Lo anterior al aviso y dentro del límite: en principio corre por tu cuenta, pero con dos escapes grandes.\n' +
+      'En esos dos escapes responde el emisor: si hubo una falla de seguridad del sistema, o si no logra probar que la operación fue correctamente autenticada.',
     articles: [
       'Ley 19.731, art. 16 lits. A, B y C',
       'Ley 19.731, art. 15 lit. F (carga de la prueba)',
@@ -90,7 +94,11 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     whoPays: 'emisor',
     certainty: 'claro',
     answer:
-      'Acá tenés la palanca más fuerte del ordenamiento uruguayo, y casi nadie la usa: HOY el BCU ya exige, como mínimo, DOBLE FACTOR DE AUTENTICACIÓN para las transferencias o pagos a terceros hechos de forma no presencial. Si te vaciaron la cuenta con una transferencia a un tercero SIN doble factor, el banco incumplió una norma expresa del BCU: eso es una falla en la seguridad del sistema, y entonces responde el emisor. Lo mismo si el estafador te cambió el teléfono o el mail y el banco no te avisó del intento. Y en cualquier caso, el emisor tiene que demostrar que la operación fue correctamente autenticada y mostrarte los registros. Si no puede, paga él.',
+      'Si te vaciaron la cuenta con una transferencia a un tercero SIN doble factor, el banco incumplió una norma expresa del BCU: eso es una falla en la seguridad del sistema, y entonces responde el emisor.\n' +
+      'Acá tenés la palanca más fuerte del ordenamiento uruguayo, y casi nadie la usa:\n' +
+      '- Qué exige HOY el BCU: como mínimo, DOBLE FACTOR DE AUTENTICACIÓN para las transferencias o pagos a terceros hechos de forma no presencial.\n' +
+      '- Si te cambiaron el teléfono o el mail: también responde el emisor si lo hizo el estafador y el banco no te avisó del intento.\n' +
+      '- En cualquier caso: el emisor tiene que demostrar que la operación fue correctamente autenticada y mostrarte los registros. Si no puede, paga él.',
     articles: [
       'RNRCSF (BCU), art. 364 lit. i — doble factor obligatorio para transferencias a terceros no presenciales',
       'RNRCSF, art. 364 lit. m — deben avisarte de todo intento de cambio de tus datos',
@@ -119,7 +127,13 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     whoPays: 'depende',
     certainty: 'contestado',
     answer:
-      'Es el punto más disputado del tema, y te lo decimos así: ni la ley ni la jurisprudencia uruguaya publicada lo resuelven. A tu favor: la ley sólo libera al emisor si prueba que las operaciones las hizo el usuario "o terceros AUTORIZADOS por este" — y un estafador no es un tercero autorizado; además el emisor igual tiene que demostrar que la operación fue correctamente autenticada. En tu contra: la misma norma exime al emisor si el daño es atribuible a que vos incumpliste tus obligaciones, y entre esas obligaciones está expresamente no divulgar tu clave y no responder a comunicaciones por canales no acordados. O sea: el gancho para culparte existe y es expreso; el gancho para salvarte, también. Lo único indiscutible es quién tiene que probar: el emisor. No creas ni al que te dice "no hay nada que hacer" ni al que te promete que siempre te devuelven.',
+      'Es el punto más disputado del tema, y te lo decimos así: ni la ley ni la jurisprudencia uruguaya publicada lo resuelven. Lo único indiscutible es quién tiene que probar: el emisor.\n' +
+      'El gancho para culparte existe y es expreso; el gancho para salvarte, también:\n' +
+      '- A tu favor, quién operó: la ley sólo libera al emisor si prueba que las operaciones las hizo el usuario "o terceros AUTORIZADOS por este", y un estafador no es un tercero autorizado.\n' +
+      '- A tu favor, la autenticación: el emisor igual tiene que demostrar que la operación fue correctamente autenticada.\n' +
+      '- En tu contra, la exención: la misma norma exime al emisor si el daño es atribuible a que vos incumpliste tus obligaciones.\n' +
+      '- En tu contra, tus obligaciones: entre ellas está expresamente no divulgar tu clave y no responder a comunicaciones por canales no acordados.\n' +
+      'No creas ni al que te dice "no hay nada que hacer" ni al que te promete que siempre te devuelven.',
     articles: [
       'Ley 19.731, art. 16 lits. A y B — el emisor se libera sólo si prueba que fuiste vos o un tercero autorizado',
       'RNRCSF (BCU), art. 364 lit. h — pero el emisor debe probar la correcta autenticación',
@@ -148,7 +162,14 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     whoPays: 'nadie te lo devuelve',
     certainty: 'silencio de la ley',
     answer:
-      'Esto hay que decirlo sin rodeos, porque es lo contrario de lo que la gente espera: NO tenés derecho a que el banco te devuelva esa plata. El propio BCU dice que no tiene competencia para exigir la devolución de transferencias, y que una transferencia a un beneficiario equivocado ni siquiera se considera denuncia: para pedir que te la devuelvan hay que ir a la Justicia. La única herramienta real e inmediata es pedirle al banco que INMOVILICE los fondos en la cuenta de destino — y ojo, la ley dice que el banco "está facultado", no obligado. Pedila igual, por escrito y ya. Cada hora cuenta: si el estafador saca la plata antes, no queda nada que congelar.',
+      'NO tenés derecho a que el banco te devuelva esa plata. Hay que decirlo sin rodeos, porque es lo contrario de lo que la gente espera.\n' +
+      'El propio BCU dice esto:\n' +
+      '- Devolución de transferencias: el BCU no tiene competencia para exigirla.\n' +
+      '- Si el beneficiario era equivocado: la transferencia ni siquiera se considera denuncia. Para pedir que te la devuelvan hay que ir a la Justicia.\n' +
+      'La única herramienta real e inmediata es pedirle al banco que INMOVILICE los fondos en la cuenta de destino:\n' +
+      '- Qué dice la ley: ojo, el banco "está facultado", no obligado.\n' +
+      '- Qué hacer: pedila igual, por escrito y ya.\n' +
+      '- Por qué el apuro: cada hora cuenta. Si el estafador saca la plata antes, no queda nada que congelar.',
     articles: [
       'Ley 20.327, art. 11 — el banco ESTÁ FACULTADO a inmovilizar (no obligado)',
       'Código Penal, art. 347-BIS (fraude informático) — la vía penal',
@@ -175,7 +196,11 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     whoPays: 'emisor',
     certainty: 'claro',
     answer:
-      'Es el ÚNICO escenario con un plazo de devolución de verdad, y juega a tu favor por el mero silencio: si desconocés la operación, el proveedor tiene 5 DÍAS HÁBILES para demostrar que la autorizaste. Si no lo hace en ese plazo, el reclamo se considera CONFIRMADO — y una vez confirmado debe devolverte el importe ÍNTEGRO en no más de 1 DÍA HÁBIL, más los costos financieros. Desde el 1.º de enero de 2026 esto alcanza también a los débitos automáticos cargados a tu tarjeta. Ojo: no cubre la compra fraudulenta suelta ni el retiro en cajero — para eso mirá los otros casos.',
+      'Si desconocés la operación, el proveedor tiene 5 DÍAS HÁBILES para demostrar que la autorizaste. Si no lo hace en ese plazo, el reclamo se considera CONFIRMADO y debe devolverte el importe ÍNTEGRO.\n' +
+      'Es el ÚNICO escenario con un plazo de devolución de verdad, y juega a tu favor por el mero silencio:\n' +
+      '- Plazo de devolución: no más de 1 DÍA HÁBIL una vez confirmado el reclamo, más los costos financieros.\n' +
+      '- Débitos automáticos cargados a tu tarjeta: esto los alcanza también desde el 1.º de enero de 2026.\n' +
+      '- Qué no cubre: ojo, la compra fraudulenta suelta ni el retiro en cajero. Para eso mirá los otros casos.',
     articles: [
       'Ley 19.210, art. 72 — 5 días hábiles del proveedor para probar; vencidos, el reclamo se considera confirmado',
       'Ley 19.210, art. 73 — devolución íntegra en 1 día hábil',
@@ -198,7 +223,14 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     whoPays: 'depende',
     certainty: 'silencio de la ley',
     answer:
-      'No es un problema de medios de pago sino de relación de consumo, y no encontramos ninguna norma uruguaya que obligue al emisor de la tarjeta a revertirte el cargo por falta de entrega. Así que no te vamos a prometer un chargeback que no existe. Lo que SÍ existe y es potente: en una venta a distancia tenés 5 DÍAS HÁBILES para rescindir el contrato sin ninguna responsabilidad — y el plazo lo contás desde que compraste O desde que te entregaron, a TU elección. Si le comunicás eso al emisor de la tarjeta, el emisor NO LIBERA los fondos; y si igual los libera después de tu comunicación, no te puede cobrar la operación. Es el chargeback con más base legal que hay en Uruguay. Fuera de ese plazo: reclamo al proveedor y después Defensa del Consumidor.',
+      'No encontramos ninguna norma uruguaya que obligue al emisor de la tarjeta a revertirte el cargo por falta de entrega. Lo que SÍ existe y es potente: en una venta a distancia tenés 5 DÍAS HÁBILES para rescindir el contrato sin ninguna responsabilidad.\n' +
+      'No es un problema de medios de pago sino de relación de consumo. Así que no te vamos a prometer un chargeback que no existe.\n' +
+      'La rescisión funciona así:\n' +
+      '- Plazo: lo contás desde que compraste O desde que te entregaron, a TU elección.\n' +
+      '- Si le comunicás eso al emisor de la tarjeta: el emisor NO LIBERA los fondos.\n' +
+      '- Si igual los libera después de tu comunicación: no te puede cobrar la operación.\n' +
+      'Es el chargeback con más base legal que hay en Uruguay.\n' +
+      'Fuera de ese plazo: reclamo al proveedor y después Defensa del Consumidor.',
     articles: [
       'Ley 17.250, art. 16 — rescisión "ipso jure" dentro de los 5 días hábiles en la venta a distancia',
       'Ley 19.731, art. 11 — comunicada la rescisión, el emisor no libera los fondos y no te puede cobrar la operación',

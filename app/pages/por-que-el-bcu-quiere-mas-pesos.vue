@@ -164,7 +164,7 @@
             </VChip>
             <h3 class="text-subtitle-1 font-weight-bold mb-0">"{{ claim.title }}"</h3>
           </div>
-          <p class="mb-2 text-body-2 text-medium-emphasis">{{ claim.answer }}</p>
+          <ProseText class="mb-2 text-body-2 text-medium-emphasis" :text="claim.answer" />
           <a
             v-if="claim.source"
             :href="claim.source"

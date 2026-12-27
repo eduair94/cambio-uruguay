@@ -792,7 +792,13 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     question: '¿Por qué en invierno la factura sube más que el consumo?',
     short: 'Porque los escalones de la Simple son progresivos y el excedente cae en el tramo caro.',
     answer:
-      'En la Tarifa Residencial Simple los primeros 100 kWh se pagan a $ 6,744, de 101 a 600 kWh a $ 8,452 y de 601 en adelante a $ 10,539. Los escalones se aplican de forma progresiva: no cambia el precio de todo el consumo, sólo el del excedente. Pero como el kWh del último tramo vale 56 % más que el del primero, duplicar el consumo aumenta la factura bastante más del doble. A eso se le suma que el cargo fijo y la potencia se pagan igual todos los meses.',
+      'Porque el kWh del último tramo vale 56 % más que el del primero: por eso, duplicar el consumo aumenta la factura bastante más del doble.\n' +
+      'En la Tarifa Residencial Simple el kWh se paga por escalones:\n' +
+      '- Primeros 100 kWh: $ 6,744.\n' +
+      '- De 101 a 600 kWh: $ 8,452.\n' +
+      '- De 601 en adelante: $ 10,539.\n' +
+      'Los escalones se aplican de forma progresiva: no cambia el precio de todo el consumo, sólo el del excedente.\n' +
+      'A eso se le suma que el cargo fijo y la potencia se pagan igual todos los meses.',
   },
   {
     question: '¿El cargo fijo lleva IVA?',
@@ -824,7 +830,12 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short:
       'Porque el saneamiento cobra otra vez el mismo consumo. Ojo: eso es la factura de OSE, y en Montevideo el saneamiento no lo cobra OSE.',
     answer:
-      'En los 18 departamentos donde OSE presta el saneamiento —todos menos Montevideo— el cargo variable del saneamiento convencional es el 100 % del importe facturado por cargo variable de agua. Ahí cada metro cúbico se paga dos veces en la misma factura: una como agua y otra como saneamiento. Y hay dos cargos fijos: el de agua, que depende del diámetro de la conexión, y el del saneamiento de OSE, de $ 137,05 por unidad y por mes. En Montevideo esa factura tiene una sola de las dos partes: el saneamiento lo cobra la Intendencia, aparte y con otra fórmula (ver la pregunta sobre a quién le pagás el saneamiento).',
+      'Porque en los 18 departamentos donde OSE presta el saneamiento —todos menos Montevideo— cada metro cúbico se paga dos veces en la misma factura: una como agua y otra como saneamiento.\n' +
+      'En esos departamentos, los cargos son estos:\n' +
+      '- Cargo variable: el del saneamiento convencional es el 100 % del importe facturado por cargo variable de agua.\n' +
+      '- Cargo fijo de agua: depende del diámetro de la conexión.\n' +
+      '- Cargo fijo del saneamiento de OSE: $ 137,05 por unidad y por mes.\n' +
+      'En Montevideo esa factura tiene una sola de las dos partes: el saneamiento lo cobra la Intendencia, aparte y con otra fórmula (ver la pregunta sobre a quién le pagás el saneamiento).',
   },
   {
     question: '¿Quién tiene el 40 % de descuento de UTE?',
@@ -838,7 +849,15 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short:
       'Porque OSE no presta saneamiento en Montevideo: ahí lo cobra la Intendencia, en una factura aparte.',
     answer:
-      'La Ley 11.907 le encarga a OSE «la prestación del servicio de alcantarillado en todo el territorio de la República, excepto en el Departamento de Montevideo» (art. 2, lit. B). Por eso en los otros 18 departamentos el saneamiento viene en la misma factura de OSE y sigue la regla del Decreto 340/025: el cargo variable es el 100 % del de agua. En Montevideo lo cobra la Intendencia, con una tarifa propia creada por los artículos 89 a 95 del Decreto 29.434 de la Junta Departamental, que se factura cada dos meses y se forma con un cargo fijo por unidad ocupacional más un cargo variable por metro cúbico de agua consumida; el consumo se lo pasa OSE por convenio y la tarifa está calculada suponiendo que se vuelca a la red el 85 % del agua que entra. Los importes los publica la Intendencia por período: los últimos que figuraban en su portal el 10 de agosto de 2026 seguían siendo los de junio a setiembre de 2025 ($ 80,76 de cargo fijo por unidad ocupacional y por mes, y $ 45,30 por metro cúbico). En los dos casos se paga por usar la red: la norma departamental alcanza a «los ocupantes de inmuebles a cualquier título en el Departamento de Montevideo que hagan uso de las redes de saneamiento».',
+      'En Montevideo, a la Intendencia; en los otros 18 departamentos, a OSE. La Ley 11.907 le encarga a OSE «la prestación del servicio de alcantarillado en todo el territorio de la República, excepto en el Departamento de Montevideo» (art. 2, lit. B).\n' +
+      'En esos 18 departamentos el saneamiento viene en la misma factura de OSE y sigue la regla del Decreto 340/025: el cargo variable es el 100 % del de agua.\n' +
+      'En Montevideo, la Intendencia cobra una tarifa propia:\n' +
+      '- Norma: la crearon los artículos 89 a 95 del Decreto 29.434 de la Junta Departamental.\n' +
+      '- Factura: cada dos meses, con un cargo fijo por unidad ocupacional más un cargo variable por metro cúbico de agua consumida.\n' +
+      '- Consumo: se lo pasa OSE por convenio, y la tarifa está calculada suponiendo que se vuelca a la red el 85 % del agua que entra.\n' +
+      '- Importes: los publica la Intendencia por período; los últimos que figuraban en su portal el 10 de agosto de 2026 seguían siendo los de junio a setiembre de 2025.\n' +
+      '- Montos de ese período: $ 80,76 de cargo fijo por unidad ocupacional y por mes, y $ 45,30 por metro cúbico.\n' +
+      'Con OSE o con la Intendencia, se paga por usar la red: la norma departamental alcanza a «los ocupantes de inmuebles a cualquier título en el Departamento de Montevideo que hagan uso de las redes de saneamiento».',
     // Fuentes: Ley 11.907 art. 2; Decreto 340/025; Intendencia de Montevideo; normativa A.310.1.
   },
   {
@@ -846,7 +865,20 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short:
       'Estimada quiere decir que no se accedió al medidor. Aportá vos la lectura y, si ya salió mal, reclamá el importe.',
     answer:
-      'La propia factura lo dice: después de la lectura anterior y la actual figura «el tipo de lectura, si fue estimada (no se accedió al medidor) o real (si se accedió)». No es una excepción, es el diseño del sistema. El reglamento de calidad de URSEA arranca por ahí: «El Distribuidor realizará las lecturas de consumos con periodicidad bimestral, aunque la facturación será mensual, por lo que el consumo correspondiente a cada mes intermedio sin lectura será estimado» (art. 74). Lo que el reglamento acota son los límites: el plazo máximo sin lectura no puede pasar de 4 meses en el período de control semestral, y «los consumos informados por los Consumidores no se computarán como estimados» (art. 76). Ahí está la palanca real: aportar la lectura corta la cadena de estimaciones. Se hace por la app de UTE, por Servicios en Línea, por WhatsApp al 098 1930 00, por SMS al 1930 o por Telegestiones (0800 1930 desde fijo, *1930 desde celular), hasta cinco días antes de la fecha habitual en que pasan a tomar el consumo. Si la factura ya salió mal, reclamá el importe: mientras UTE responde y eventualmente refactura, el vencimiento de esa factura se prorroga al día hábil inmediato siguiente al de la respuesta (art. 86); y si ya la habías pagado, la devolución va con la factura del mes siguiente (art. 88).',
+      'UTE estima el consumo de los meses intermedios sin lectura. Para corregirlo, aportá la lectura; si la factura ya salió mal, reclamá el importe.\n' +
+      'No es una excepción, es el diseño del sistema. La propia factura lo dice: después de la lectura anterior y la actual figura «el tipo de lectura, si fue estimada (no se accedió al medidor) o real (si se accedió)».\n' +
+      'Esto dice el reglamento de calidad de URSEA:\n' +
+      '- Cuándo se estima: «El Distribuidor realizará las lecturas de consumos con periodicidad bimestral, aunque la facturación será mensual, por lo que el consumo correspondiente a cada mes intermedio sin lectura será estimado» (art. 74).\n' +
+      '- Límites: el plazo máximo sin lectura no puede pasar de 4 meses en el período de control semestral, y «los consumos informados por los Consumidores no se computarán como estimados» (art. 76).\n' +
+      'Ahí está la palanca real: aportar la lectura corta la cadena de estimaciones. Se hace hasta cinco días antes de la fecha habitual en que pasan a tomar el consumo, por estos canales:\n' +
+      '- App de UTE.\n' +
+      '- Servicios en Línea.\n' +
+      '- WhatsApp: al 098 1930 00.\n' +
+      '- SMS: al 1930.\n' +
+      '- Telegestiones: 0800 1930 desde fijo, *1930 desde celular.\n' +
+      'Si reclamás el importe de una factura que salió mal:\n' +
+      '- Vencimiento: mientras UTE responde y eventualmente refactura, se prorroga al día hábil inmediato siguiente al de la respuesta (art. 86).\n' +
+      '- Si ya la habías pagado: la devolución va con la factura del mes siguiente (art. 88).',
     // Fuentes: UTE «Qué encuentro en mi factura»; trámite de aporte de lectura; URSEA Res. 29/2003.
   },
   {
@@ -854,7 +886,27 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short:
       'Hay un trámite con plazo de 20 días hábiles. El reglamento de URSEA no prevé resarcimiento por el artefacto; la vía por el daño es la Ley 17.250.',
     answer:
-      'El trámite existe y se llama reclamo por daños eléctricos: cubre «daños causados por descargas eléctricas sobre electrodomésticos, animales u otros objetos» y se inicia por Telegestiones (0800 1930 desde fijo, *1930 desde celular), por correo a comercial@ute.com.uy o en una oficina comercial con agenda previa. Desde la fecha de inicio corren 20 días hábiles para presentar la descripción del elemento afectado y un presupuesto en papel membretado a nombre de la empresa que evaluó el daño, con el importe de reparación cuando corresponda. Hasta ahí llega lo escrito, y conviene saber dónde deja de haber norma: el reglamento de calidad del servicio de distribución de URSEA no tiene un solo artículo de daños, resarcimiento ni indemnización. Lo que sí regula es el nivel de tensión (en baja tensión, 230 V y 400 V, la desviación admitida va de -10 % a +6 %, y de -12 % a +6 % en las zonas ADT 4 y 5: Tabla 2, «Niveles de tensión: desviaciones admitidas», art. 46 del texto ordenado de URSEA) y, cuando más del 3 % de las mediciones del período quedan fuera de rango, obliga a compensar a los usuarios afectados con un monto calculado sobre su factura promedio (art. 47). Por esa vía vuelve plata de la factura, no la heladera. Que el reglamento no lo prevea no quiere decir que no exista ninguna vía por el artefacto: la Ley 17.250 dice que «si el vicio o riesgo de la cosa o de la prestación del servicio resulta un daño al consumidor, será responsable el proveedor de conformidad con el régimen dispuesto en el Código Civil» (art. 34), y su art. 3 define proveedor incluyendo a las personas jurídicas públicas, «estatal o no estatal». Esa vía empieza con el reclamo ante el Área de Defensa del Consumidor y sigue, si no hay acuerdo, en sede judicial; y no es automática: hay que probar el daño y que lo causó la prestación del servicio. Ojo con hasta dónde llega el organismo, porque es el malentendido más caro: la ley le da citar al proveedor a «una audiencia administrativa que tendrá por finalidad tentar el acuerdo entre las partes», donde «la incomparecencia del citado a una audiencia administrativa se tendrá como presunción simple en su contra» (art. 42, lit. F), y sancionarlo con multa de 20 a 4.000 UR (art. 47 de esa misma ley, que no es el art. 47 de URSEA de más arriba), que es un castigo del Estado al proveedor y no una reparación para vos. Ordenar que te paguen el artefacto sólo lo puede hacer un juez. Anotá la fecha y la hora del corte o la variación, sacale fotos al artefacto y pedí el presupuesto el mismo día: el plazo corre desde que iniciás el trámite, no desde que conseguís el presupuesto.',
+      'El trámite existe y se llama reclamo por daños eléctricos, pero el reglamento de calidad del servicio de distribución de URSEA no tiene un solo artículo de daños, resarcimiento ni indemnización. Por el artefacto queda la vía de la Ley 17.250.\n' +
+      'El reclamo ante UTE funciona así:\n' +
+      '- Qué cubre: «daños causados por descargas eléctricas sobre electrodomésticos, animales u otros objetos».\n' +
+      '- Dónde se inicia: por Telegestiones (0800 1930 desde fijo, *1930 desde celular), por correo a comercial@ute.com.uy o en una oficina comercial con agenda previa.\n' +
+      '- Plazo: desde la fecha de inicio corren 20 días hábiles para presentar la descripción del elemento afectado y un presupuesto.\n' +
+      '- Presupuesto: en papel membretado a nombre de la empresa que evaluó el daño, con el importe de reparación cuando corresponda.\n' +
+      'Hasta ahí llega lo escrito, y ahí deja de haber norma. Lo que el reglamento de URSEA sí regula es el nivel de tensión:\n' +
+      '- En baja tensión (230 V y 400 V): la desviación admitida va de -10 % a +6 %, y de -12 % a +6 % en las zonas ADT 4 y 5 (Tabla 2, «Niveles de tensión: desviaciones admitidas», art. 46 del texto ordenado de URSEA).\n' +
+      '- Compensación: cuando más del 3 % de las mediciones del período quedan fuera de rango, obliga a compensar a los usuarios afectados con un monto calculado sobre su factura promedio (art. 47).\n' +
+      'Por esa vía vuelve plata de la factura, no la heladera.\n' +
+      'Que el reglamento no lo prevea no quiere decir que no exista ninguna vía por el artefacto. Esto dice la Ley 17.250:\n' +
+      '- Responsabilidad: «si el vicio o riesgo de la cosa o de la prestación del servicio resulta un daño al consumidor, será responsable el proveedor de conformidad con el régimen dispuesto en el Código Civil» (art. 34).\n' +
+      '- Quién es proveedor: su art. 3 define proveedor incluyendo a las personas jurídicas públicas, «estatal o no estatal».\n' +
+      'Esa vía empieza con el reclamo ante el Área de Defensa del Consumidor y sigue, si no hay acuerdo, en sede judicial; y no es automática: hay que probar el daño y que lo causó la prestación del servicio.\n' +
+      'Ojo con hasta dónde llega el organismo, porque es el malentendido más caro: ordenar que te paguen el artefacto sólo lo puede hacer un juez. Lo que la ley le permite al organismo frente al proveedor es esto:\n' +
+      '- Citarlo: a «una audiencia administrativa que tendrá por finalidad tentar el acuerdo entre las partes» (art. 42, lit. F). Si no va, «la incomparecencia del citado a una audiencia administrativa se tendrá como presunción simple en su contra».\n' +
+      '- Sancionarlo: con multa de 20 a 4.000 UR (art. 47 de esa misma ley, que no es el art. 47 de URSEA de más arriba), que es un castigo del Estado al proveedor y no una reparación para vos.\n' +
+      'Para preparar el reclamo, hacé esto:\n' +
+      '- Anotá la fecha y la hora del corte o la variación.\n' +
+      '- Sacale fotos al artefacto.\n' +
+      '- Pedí el presupuesto el mismo día: el plazo corre desde que iniciás el trámite, no desde que conseguís el presupuesto.',
     // Fuentes: UTE, reclamo por daños eléctricos; URSEA, texto ordenado (arts. 45 a 47);
     // Ley 17.250, arts. 3, 34, 42 lit. F y 47. Lo que puede y lo que no puede el Área está
     // desarrollado en /defensa-al-consumidor-uruguay (DEFENSE_POWERS): las dos páginas tienen
@@ -865,7 +917,21 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short:
       'Multa por mora, corte a los 30 días del vencimiento y convenio para volver. Lo del Clearing no lo dice ninguna norma de UTE.',
     answer:
-      'UTE: el pliego tarifario cobra una multa por mora del 5 % del importe facturado si pagás dentro de los 5 días hábiles siguientes al vencimiento, y del 10 % si pagás después. El Reglamento de Distribución habilita el corte «cuando hubiere transcurrido un plazo de 30 (treinta) días corridos desde la configuración del vencimiento de una factura» (Decreto 277/002, art. 22, lit. a), con notificación escrita 10 días hábiles antes salvo que haya limitador instalado. La deuda se financia: el trámite de financiación de facturas impagas no tiene costo, aunque se le aplican intereses de financiación. Antes de asustarte con la reconexión, mirá qué dice el pliego, que separa dos cosas: la reconexión del servicio (numeral 1.4) sale $ 2.375 y sólo figura «en servicios de medida indirecta»; la rehabilitación va aparte (numeral 1.5) y son $ 2.220 «en servicios de medida directa que no requieran DAR, habiendo transcurrido más de 30 días desde la baja del servicio» y $ 3.128 «en servicios de medida indirecta». O sea que la rehabilitación no es un asunto exclusivo de la medida directa, y la de $ 2.220 pide esa condición: que no requiera DAR. OSE: el Decreto 340/025 cobra UR 1 por el primer corte de agua por impago y UR 1 por el de saneamiento, más UR 1 por reconectar cada uno (el valor de la UR lo publica el INE); el convenio de pago no tiene cargo y admite hasta 6 cuotas en tarifa residencial y hasta 4 en el resto. Sobre el Clearing: ni el pliego, ni el Reglamento de Distribución, ni las páginas de trámites de UTE y OSE dicen que la deuda se informe a un buró de crédito. Lo único escrito es cuánto puede durar el registro si llega a informarse: cinco años desde su incorporación, renovables por otros cinco por única vez y sólo si el acreedor lo pide dentro de los treinta días previos al vencimiento (Ley 18.331, art. 22).',
+      'Con UTE hay multa por mora y posible corte; con OSE, cobro por el corte y la reconexión. Se sale financiando la deuda en UTE o con un convenio de pago en OSE.\n' +
+      'Si la deuda es con UTE:\n' +
+      '- Multa por mora: según el pliego tarifario, 5 % del importe facturado si pagás dentro de los 5 días hábiles siguientes al vencimiento, y 10 % si pagás después.\n' +
+      '- Corte: el Reglamento de Distribución lo habilita «cuando hubiere transcurrido un plazo de 30 (treinta) días corridos desde la configuración del vencimiento de una factura» (Decreto 277/002, art. 22, lit. a).\n' +
+      '- Aviso del corte: notificación escrita 10 días hábiles antes, salvo que haya limitador instalado.\n' +
+      '- Financiación de facturas impagas: el trámite no tiene costo, aunque se le aplican intereses de financiación.\n' +
+      'Antes de asustarte con la reconexión, mirá qué dice el pliego, que separa dos cosas:\n' +
+      '- Reconexión del servicio (numeral 1.4): $ 2.375, y sólo figura «en servicios de medida indirecta».\n' +
+      '- Rehabilitación (numeral 1.5): $ 2.220 «en servicios de medida directa que no requieran DAR, habiendo transcurrido más de 30 días desde la baja del servicio» y $ 3.128 «en servicios de medida indirecta».\n' +
+      'O sea que la rehabilitación no es exclusiva de la medida directa, y la de $ 2.220 pide esa condición: que no requiera DAR.\n' +
+      'Si la deuda es con OSE:\n' +
+      '- Corte por impago: el Decreto 340/025 cobra UR 1 por el primer corte de agua y UR 1 por el de saneamiento, más UR 1 por reconectar cada uno (el valor de la UR lo publica el INE).\n' +
+      '- Convenio de pago: no tiene cargo y admite hasta 6 cuotas en tarifa residencial y hasta 4 en el resto.\n' +
+      'Sobre el Clearing: ni el pliego, ni el Reglamento de Distribución, ni las páginas de trámites de UTE y OSE dicen que la deuda se informe a un buró de crédito.\n' +
+      'Lo único escrito es cuánto puede durar el registro si se informa: cinco años desde su incorporación, renovables por otros cinco por única vez y sólo si el acreedor lo pide en los treinta días previos al vencimiento (Ley 18.331, art. 22).',
     // Fuentes: Pliego Tarifario 01/01/2026; Decreto 277/002 art. 22; Decreto 340/025; Ley 18.331.
   },
   {
@@ -874,7 +940,13 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short:
       'En el pliego no existe ninguna tarifa de movilidad: cargás con tu tarifa residencial. Lo que se mueve es la potencia.',
     answer:
-      'El pliego tarifario vigente desde el 01/01/2026 no tiene ninguna tarifa de movilidad eléctrica ni una sola mención a vehículos o cargadores. Las tres residenciales se definen «para los servicios conectados en los niveles de tensión 230 V y 400 V con modalidad de consumo Residencial»: por tensión y potencia contratada, no por el uso que le des a la energía. La General Simple, en cambio, es la de «modalidad de consumo no Residencial ni Alumbrado Público». Tampoco figura en el pliego ningún requisito de medidor aparte para cargar en casa. Lo que sí se mueve es la potencia: el cargador suma kW simultáneos y cada kW contratado cuesta $ 83,2 más IVA todos los meses, lo uses o no. Antes de subirla, leé la letra chica del propio pliego: con instalación monofásica y potencia contratada de hasta 11,5 kW no se puede renunciar parcialmente a la potencia contratada antes de los 12 meses contados desde la última contratación. Y si vas a cargar de madrugada, la Triple Horario es donde eso paga: el valle de 00:00 a 07:00 está a $ 2,443 el kWh contra $ 8,452 del tramo medio de la Simple.',
+      'El pliego tarifario vigente desde el 01/01/2026 no tiene ninguna tarifa de movilidad eléctrica ni requisito de medidor aparte para cargar en casa, y define las residenciales por tensión y potencia contratada, no por el uso que le des a la energía.\n' +
+      'Tampoco tiene una sola mención a vehículos o cargadores. Así define las tarifas:\n' +
+      '- Las tres residenciales: «para los servicios conectados en los niveles de tensión 230 V y 400 V con modalidad de consumo Residencial».\n' +
+      '- La General Simple: en cambio, es la de «modalidad de consumo no Residencial ni Alumbrado Público».\n' +
+      'Lo que sí se mueve es la potencia: el cargador suma kW simultáneos y cada kW contratado cuesta $ 83,2 más IVA todos los meses, lo uses o no.\n' +
+      'Antes de subirla, leé la letra chica del pliego: con instalación monofásica y potencia contratada de hasta 11,5 kW no se puede renunciar parcialmente a esa potencia antes de los 12 meses contados desde la última contratación.\n' +
+      'Si vas a cargar de madrugada, la Triple Horario es donde eso paga: el valle de 00:00 a 07:00 está a $ 2,443 el kWh contra $ 8,452 del tramo medio de la Simple.',
     // Fuente: Pliego Tarifario vigente desde el 01/01/2026 (tarifas residenciales y tasas).
   },
   {
@@ -882,7 +954,13 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short:
       'Hasta $ 5.000 de descuento en la factura por comprar y registrar un electrodoméstico eficiente, no un precio más bajo en el comercio.',
     answer:
-      'El Plan Redondo es un descuento en la factura de UTE por comprar un equipo con características de interés para UTE y registrarlo: no es un precio rebajado en el comercio ni algo automático. El descuento es de $ 2.500 IVA incluido por equipo, y sube a $ 5.000 para termotanque con bomba de calor y para sistemas SAVE, con un tope de 6 equipos por cliente. Está disponible para clientes residenciales y comerciales con potencia contratada de hasta 40 kW, sobre compras hechas entre el 1.º de setiembre de 2026 y el 31 de marzo de 2027, y el equipo tiene que quedar instalado en el servicio donde se pide el descuento. Se registra presentando el comprobante fiscal electrónico de la compra: en el portal de UTE, en una oficina comercial o por WhatsApp al 098 1930 00.',
+      'El Plan Redondo es un descuento en la factura de UTE por comprar un equipo con características de interés para UTE y registrarlo: no es un precio rebajado en el comercio ni algo automático.\n' +
+      '- Descuento: $ 2.500 IVA incluido por equipo, y sube a $ 5.000 para termotanque con bomba de calor y para sistemas SAVE.\n' +
+      '- Tope: 6 equipos por cliente.\n' +
+      '- Para quién: clientes residenciales y comerciales con potencia contratada de hasta 40 kW.\n' +
+      '- Fecha de compra: entre el 1.º de setiembre de 2026 y el 31 de marzo de 2027.\n' +
+      '- Instalación: el equipo tiene que quedar instalado en el servicio donde se pide el descuento.\n' +
+      '- Cómo se registra: presentando el comprobante fiscal electrónico de la compra en el portal de UTE, en una oficina comercial o por WhatsApp al 098 1930 00.',
     // Fuente: UTE, «Plan Redondo».
     // Plan Redondo: ventana de compras 1/9/2026–31/3/2027 — revisar y retirar o actualizar después
     // del 31/3/2027.
@@ -892,7 +970,15 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short:
       'Sólo si tu zona incumple los indicadores de calidad de URSEA, y se descuenta solo, al cierre del semestre; sin eso, primero va el reclamo a UTE.',
     answer:
-      'Primero el reclamo por el corte va a UTE, por la web, la app o el 0800 1930. Las compensaciones por calidad del servicio son otra cosa y no se piden aparte: salen del Reglamento de Calidad de Servicio de Distribución de URSEA, que mide nueve indicadores por semestre (respuesta a reclamos, tiempo de reconexión, lecturas estimadas, frecuencia y duración de las interrupciones, y los límites máximos admitidos) y, cuando una zona los incumple, UTE descuenta el importe en la factura al cierre del semestre, en proporción al desvío y a tu facturación promedio. Si UTE no responde tu reclamo o la respuesta no te conforma, URSEA atiende en segunda instancia después de 15 días hábiles, por formulario web o con cita presencial en Liniers 1324, y hay que llevar el número del reclamo original. Si un corte o una sobretensión te rompió un aparato, eso es un reclamo distinto —por daños eléctricos, con presupuesto en papel membretado— y no se resuelve por esta vía (ver la pregunta sobre variaciones de tensión).',
+      'Sí, cuando una zona incumple los indicadores de calidad del servicio: UTE descuenta el importe en la factura al cierre del semestre, en proporción al desvío y a tu facturación promedio. No se pide aparte.\n' +
+      'De dónde salen esas compensaciones:\n' +
+      '- La norma: el Reglamento de Calidad de Servicio de Distribución de URSEA, que mide nueve indicadores por semestre.\n' +
+      '- Qué abarcan los indicadores: respuesta a reclamos, tiempo de reconexión, lecturas estimadas, frecuencia y duración de las interrupciones, y los límites máximos admitidos.\n' +
+      'El reclamo por el corte es otra cosa y va por pasos:\n' +
+      '- Primero, a UTE: por la web, la app o el 0800 1930.\n' +
+      '- Después, a URSEA: si UTE no responde tu reclamo o la respuesta no te conforma, atiende en segunda instancia después de 15 días hábiles, por formulario web o con cita presencial en Liniers 1324.\n' +
+      '- Qué llevar a URSEA: el número del reclamo original.\n' +
+      'Si un corte o una sobretensión te rompió un aparato, eso es un reclamo distinto, por daños eléctricos, con presupuesto en papel membretado, y no se resuelve por esta vía (ver la pregunta sobre variaciones de tensión).',
     // Fuentes: UTE, «Compensaciones por calidad del servicio» y «Reclamos por cortes en el
     // servicio de energía eléctrica»; gub.uy, trámite «Reclamos ante URSEA».
   },

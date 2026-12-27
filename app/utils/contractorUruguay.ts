@@ -190,13 +190,25 @@ export const CONTRACTOR_FAQ: readonly ContractorFaq[] = Object.freeze([
     question: 'Siendo contractor, ¿voy a tener jubilación?',
     short: 'Sí, pero se construye sobre lo que declarás y aportás, no sobre lo que facturás.',
     answer:
-      'El aporte jubilatorio del titular de una unipersonal se calcula sobre el mayor entre la categoría ficta (mínimo 11 BFC sin empleados, 15 con empleados), los ingresos reales percibidos y el mayor sueldo pagado a un empleado. O sea: la ficta es un piso, no un techo. Si aportás por el mínimo, tu jubilación va a parecerse al mínimo; si aportás sobre lo que realmente percibís, se va a parecer a eso. La creencia de que «el contractor no tiene jubilación» mezcla el régimen con una decisión personal.',
+      'Si aportás por el mínimo, tu jubilación va a parecerse al mínimo; si aportás sobre lo que realmente percibís, se va a parecer a eso.\n' +
+      'El aporte jubilatorio del titular de una unipersonal se calcula sobre el mayor entre:\n' +
+      '- Categoría ficta: mínimo 11 BFC sin empleados, 15 con empleados.\n' +
+      '- Ingresos reales: los percibidos.\n' +
+      '- Sueldos: el mayor pagado a un empleado.\n' +
+      'O sea: la ficta es un piso, no un techo.\n' +
+      'La creencia de que «el contractor no tiene jubilación» mezcla el régimen con una decisión personal.',
   },
   {
     question: '¿Cuánto tengo que facturar para igualar un sueldo?',
     short: 'Como mínimo, el nominal por trece dividido doce — y eso es antes de impuestos.',
     answer:
-      'Un dependiente cobra trece sueldos al año contando el aguinaldo, así que facturar exactamente el nominal ya te deja por debajo. Ese es sólo el primer piso: encima hay que sumarle la licencia y el salario vacacional, la indemnización por despido que no vas a tener, el seguro de paro que no te cubre y la parte patronal de los aportes, que como contractor la ponés vos. La comparación de esta página hace el primer tramo de esa cuenta; el resto depende de tu régimen y lo calculan las herramientas del sitio.',
+      'Más que el nominal: un dependiente cobra trece sueldos al año contando el aguinaldo, así que facturar exactamente el nominal ya te deja por debajo.\n' +
+      'Ese es sólo el primer piso. Encima hay que sumarle:\n' +
+      '- La licencia y el salario vacacional.\n' +
+      '- La indemnización por despido que no vas a tener.\n' +
+      '- El seguro de paro que no te cubre.\n' +
+      '- La parte patronal de los aportes, que como contractor la ponés vos.\n' +
+      'La comparación de esta página hace el primer tramo de esa cuenta; el resto depende de tu régimen y lo calculan las herramientas del sitio.',
   },
   {
     question: '¿Qué pierdo exactamente al no estar en planilla?',

@@ -398,7 +398,7 @@
           :title="item.title"
           title-tag="h3"
         >
-          <p class="text-body-2 mb-1">{{ item.detail }}</p>
+          <ProseText class="text-body-2 mb-1" :text="item.detail" />
           <template v-if="item.url">
             <NuxtLink
               v-if="item.url.startsWith('/')"

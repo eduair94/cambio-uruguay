@@ -262,19 +262,35 @@ export const RESIDENCY_FAQ: readonly ResidencyFaq[] = Object.freeze([
     question: 'Trabajo remoto para una empresa del exterior. ¿Eso sirve como medio de vida?',
     short: 'Sí, pero hay que poder certificarlo: el trámite pide papel, no monto.',
     answer:
-      'El ingreso del exterior se acredita con certificado notarial. La ficha del trámite lo dice para el dinero que se recibe de afuera: tiene que constar el monto, el lugar donde se percibe el giro y el parentesco de quien lo envía. Para un sueldo remoto de una empresa extranjera, los escribanos arman el equivalente certificando el vínculo con la empresa, sus datos, el monto, el medio de pago y cómo se desarrolla la actividad desde Uruguay. Vale la misma lógica que en cualquier otro trámite de plata acá: lo que te frena no es que el ingreso sea chico o variable, es que no se pueda documentar. Confirmá la forma exacta con el consulado o con Migración antes de pedir turno.',
+      'El ingreso del exterior se acredita con certificado notarial. Lo que te frena no es que el ingreso sea chico o variable, es que no se pueda documentar: vale la misma lógica que en cualquier otro trámite de plata acá.\n' +
+      'La ficha del trámite pide el certificado notarial para el dinero que se recibe de afuera. Tiene que constar el monto, el lugar donde se percibe el giro y el parentesco de quien lo envía.\n' +
+      'Para un sueldo remoto de una empresa extranjera, los escribanos arman el equivalente certificando:\n' +
+      '- El vínculo con la empresa.\n' +
+      '- Los datos de la empresa.\n' +
+      '- El monto.\n' +
+      '- El medio de pago.\n' +
+      '- Cómo se desarrolla la actividad desde Uruguay.\n' +
+      'Confirmá la forma exacta con el consulado o con Migración antes de pedir turno.',
   },
   {
     question: 'Soy venezolano. ¿Tengo que demostrar medios de vida?',
     short: 'Venezuela entra por la vía MERCOSUR, que no lo pide.',
     answer:
-      'Venezuela está en el grupo que accede por la vía MERCOSUR, y esa base documental es bastante más liviana: no aparece el requisito de acreditar medios de vida que sí pide la permanente general. El carné de salud depende de la puerta: la temporaria MERCOSUR pide el Carné de Salud Laboral y la permanente MERCOSUR no. Es lo contrario de lo que suele suponerse en los hilos, donde se discute cuánto hay que ganar para que "te dejen entrar". El trámite migratorio no es el cuello de botella; el costo de vida sí.',
+      'No por la vía MERCOSUR, a la que accede Venezuela: ahí no aparece el requisito de acreditar medios de vida que sí pide la permanente general. Esa base documental es bastante más liviana.\n' +
+      '- En los hilos: suele suponerse lo contrario, y se discute cuánto hay que ganar para que "te dejen entrar".\n' +
+      '- Cuello de botella: no es el trámite migratorio; el costo de vida sí.\n' +
+      '- Carné de salud: depende de la puerta. La temporaria MERCOSUR pide el Carné de Salud Laboral y la permanente MERCOSUR no.',
   },
   {
     question: 'Tengo título de otro país. ¿Necesito revalidarlo?',
     short: 'Sólo si vas a ejercer la profesión acá. Para seguir trabajando remoto, no.',
     answer:
-      'La reválida es lo que habilita a ejercer una profesión regulada en Uruguay —contador lo es— y desde el Decreto 200/022 la competencia pasó de la Universidad de la República al Ministerio de Educación y Cultura, por trámites.gub.uy. Evalúa equivalencia de planes de estudio y acreditación de la universidad de origen, y los documentos van apostillados. Pero es un trámite de EJERCICIO profesional: si tu ingreso viene de un empleo remoto para una empresa del exterior, no estás ejerciendo acá y no te frena. Conviene saberlo porque "revalidar es un quilombo" es cierto y, para quien conserva su trabajo remoto, irrelevante.',
+      'La reválida es lo que habilita a ejercer una profesión regulada en Uruguay, y contador lo es. Si tu ingreso viene de un empleo remoto para una empresa del exterior, no estás ejerciendo acá y no te frena: es un trámite de EJERCICIO profesional.\n' +
+      'Así funciona la reválida:\n' +
+      '- Quién la tramita: desde el Decreto 200/022 la competencia pasó de la Universidad de la República al Ministerio de Educación y Cultura, por trámites.gub.uy.\n' +
+      '- Qué evalúa: equivalencia de planes de estudio y acreditación de la universidad de origen.\n' +
+      '- Documentos: van apostillados.\n' +
+      'Conviene saberlo porque "revalidar es un quilombo" es cierto y, para quien conserva su trabajo remoto, irrelevante.',
   },
   {
     question: '¿Cuánto ingreso tengo que demostrar para la residencia?',
@@ -292,7 +308,11 @@ export const RESIDENCY_FAQ: readonly ResidencyFaq[] = Object.freeze([
     question: 'Soy argentino, brasileño o de un país del MERCOSUR: ¿cambia algo?',
     short: 'Sí: hay una vía MERCOSUR con requisitos más simples.',
     answer:
-      'Los nacionales de Argentina, Brasil, Chile, Bolivia, Paraguay, Perú, Ecuador, Colombia, Venezuela, Surinam y Guyana entran por la vía MERCOSUR, que tiene una temporaria de hasta dos años renovable y también una permanente. La base documental es más liviana que la de no MERCOSUR: no aparece el requisito de acreditar medios de vida. El carné de salud sí depende de la vía: la temporaria MERCOSUR pide el Carné de Salud Laboral, y la permanente MERCOSUR no lo menciona.',
+      'Sí: entrás por la vía MERCOSUR, con una base documental más liviana que la de no MERCOSUR. No aparece el requisito de acreditar medios de vida.\n' +
+      'Esa vía es para los nacionales de Argentina, Brasil, Chile, Bolivia, Paraguay, Perú, Ecuador, Colombia, Venezuela, Surinam y Guyana.\n' +
+      'Tiene dos opciones, y el carné de salud sí depende de cuál sea:\n' +
+      '- Temporaria MERCOSUR: es de hasta dos años, renovable, y pide el Carné de Salud Laboral.\n' +
+      '- Permanente MERCOSUR: no menciona el carné de salud.',
   },
   {
     question: '¿Puedo hacer el trámite desde mi país?',
@@ -304,13 +324,27 @@ export const RESIDENCY_FAQ: readonly ResidencyFaq[] = Object.freeze([
     question: '¿Tengo que esperar a que salga la residencia para sacar la cédula?',
     short: 'No: alcanza el certificado de residencia EN TRÁMITE de Migración.',
     answer:
-      'No, y es de lo poco en este trámite que no te hace esperar. El Documento Nacional de Identidad para personas nacidas en el exterior admite expresamente el «Certificado de Residencia en trámite expedido por la Dirección Nacional de Migración»: no necesitás tener resuelta la residencia legal definitiva ni la definitiva MERCOSUR. Lo otro que te van a pedir es el testimonio de la partida de nacimiento inscripta en la sección extranjeros del Registro Civil uruguayo. El trámite por primera vez figura en $ 456, vigente desde el 1/7/2026, y los únicos plazos que la ficha publica son los de retiro: los menores de 9 años se llevan el documento el mismo día, y de 10 en adelante se retira a partir de 5 días hábiles, con un máximo de 90 días para pasar a buscarlo. Si tenés residencia temporaria o temporaria MERCOSUR, el trámite es otro y lo que se presenta es el certificado de esa residencia.',
+      'No, y es de lo poco en este trámite que no te hace esperar: no necesitás tener resuelta la residencia legal definitiva ni la definitiva MERCOSUR.\n' +
+      'Para el Documento Nacional de Identidad para personas nacidas en el exterior te van a pedir:\n' +
+      '- Certificado de Migración: se admite expresamente el «Certificado de Residencia en trámite expedido por la Dirección Nacional de Migración».\n' +
+      '- Partida de nacimiento: el testimonio de la partida inscripta en la sección extranjeros del Registro Civil uruguayo.\n' +
+      'El trámite por primera vez figura en $ 456, vigente desde el 1/7/2026.\n' +
+      'Los únicos plazos que la ficha publica son los de retiro:\n' +
+      '- Menores de 9 años: se llevan el documento el mismo día.\n' +
+      '- De 10 en adelante: se retira a partir de 5 días hábiles, con un máximo de 90 días para pasar a buscarlo.\n' +
+      'Si tenés residencia temporaria o temporaria MERCOSUR, el trámite es otro y lo que se presenta es el certificado de esa residencia.',
   },
   {
     question: '¿Cuánto dura la cédula que saqué con la residencia en trámite?',
     short: 'Dos años, renovables hasta dos veces por un año cada una.',
     answer:
-      'Dos años, y después hasta dos renovaciones de un año cada una: cuatro años de cédula provisoria en total. No lo busques en gub.uy, porque ninguna de las dos fichas de Documento Nacional de Identidad declara el plazo; está en la norma. El Decreto 501/978, reglamentario del Decreto-Ley 14.762, dice en su artículo 15 que al extranjero que todavía no terminó el trámite ante Migración se le expide la cédula «con carácter de provisoria», y el Decreto 208/013 en su artículo 1 elevó ese período de vigencia inicial a dos años, «pudiendo renovarse hasta en dos oportunidades, por el plazo de un año cada una». Es un plazo propio: no depende de cuándo se resuelva tu expediente de residencia. De hecho el considerando del 208/013 subió el plazo justamente porque un año se le había quedado corto a lo que hoy demora obtener la residencia permanente. Para renovarla sí tenés que volver a presentar el certificado de Migración: el de residencia en trámite si todavía no salió, o el de la definitiva cuando salga.',
+      'Dos años, y después hasta dos renovaciones de un año cada una: cuatro años de cédula provisoria en total.\n' +
+      'No lo busques en gub.uy, porque ninguna de las dos fichas de Documento Nacional de Identidad declara el plazo. Está en la norma:\n' +
+      '- Decreto 501/978, artículo 15: reglamentario del Decreto-Ley 14.762, dice que al extranjero que todavía no terminó el trámite ante Migración se le expide la cédula «con carácter de provisoria».\n' +
+      '- Decreto 208/013, artículo 1: elevó ese período de vigencia inicial a dos años, «pudiendo renovarse hasta en dos oportunidades, por el plazo de un año cada una».\n' +
+      'Es un plazo propio: no depende de cuándo se resuelva tu expediente de residencia.\n' +
+      'De hecho, el considerando del 208/013 subió el plazo justamente porque un año se le había quedado corto a lo que hoy demora obtener la residencia permanente.\n' +
+      'Para renovarla sí tenés que volver a presentar el certificado de Migración: el de residencia en trámite si todavía no salió, o el de la definitiva cuando salga.',
   },
   {
     question: '¿Cuánto sale?',

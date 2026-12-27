@@ -61,7 +61,9 @@
             <dl class="entity-facts">
               <div v-for="fact in page.facts" :key="fact.label" class="entity-fact">
                 <dt>{{ fact.label }}</dt>
-                <dd>{{ fact.value }}</dd>
+                <dd>
+                  <ProseText class="mb-0" :text="fact.value" />
+                </dd>
               </div>
             </dl>
             <div v-if="page.signals.length" class="d-flex flex-wrap ga-2 mt-4">
@@ -153,9 +155,11 @@
 
           <section class="mb-8" aria-labelledby="tarjeta-rendimiento">
             <h2 id="tarjeta-rendimiento" class="cu-section-title mb-3">¿El saldo rinde?</h2>
-            <p class="text-body-1 entity-prose mb-0">
-              <strong>{{ page.balanceYield.label }}.</strong> {{ page.balanceYield.detail }}
-            </p>
+            <ProseText
+              class="text-body-1 entity-prose mb-0"
+              :label="`${page.balanceYield.label}.`"
+              :text="page.balanceYield.detail"
+            />
             <p v-if="page.yieldLink" class="text-body-2 mt-2 mb-0">
               <NuxtLink :to="localePath(page.yieldLink)" class="entity-link cu-link">
                 Cómo funciona, qué comisión tiene y cuánto queda tras la inflación

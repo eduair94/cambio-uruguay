@@ -122,7 +122,11 @@
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="(item, i) in faq" :key="i" :title="item.q">
           <template #text>
-            <p class="text-body-2 text-grey-lighten-1" style="line-height: 1.7">{{ item.a }}</p>
+            <ProseText
+              class="text-body-2 text-grey-lighten-1"
+              style="line-height: 1.7"
+              :text="item.a"
+            />
           </template>
         </VExpansionPanel>
       </VExpansionPanels>

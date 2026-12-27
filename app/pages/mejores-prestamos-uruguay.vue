@@ -215,7 +215,7 @@
       </div>
       <BulletList class="changes-list mb-0">
         <li v-for="c in changes" :key="c.id">
-          <strong>{{ c.name }}</strong> — {{ c.text }}
+          <ProseText class="mb-0" :label="`${c.name} —`" :text="c.text" />
         </li>
       </BulletList>
     </VCard>
@@ -1148,19 +1148,31 @@ const FAQ = computed<FaqItem[]>(() => [
     id: 'quien-presta-clearing',
     question: '¿Quién presta plata en Uruguay estando en el clearing?',
     answer:
-      'Ningún banco: todos piden antecedentes limpios y varios lo ponen por escrito en sus requisitos. Sí evalúan solicitudes ANDA —que lo contesta en sus propias preguntas frecuentes—, Cash, Pronto! a través de su marca Pronto+, Pago Después, Volvé, la plataforma entre personas Prestapagos y, sin mirar nada, las casas de empeño. Casi siempre con montos más chicos, plazos más cortos, tasas bastante más altas o alguna garantía. En la sección "¿Quién presta si estoy en el clearing?" de esta página está cada caso con la frase textual que lo respalda.',
+      'Ningún banco: todos piden antecedentes limpios y varios lo ponen por escrito en sus requisitos. Sí evalúan solicitudes ANDA, algunas financieras, una plataforma entre personas y las casas de empeño.\n' +
+      '- ANDA: lo contesta en sus propias preguntas frecuentes.\n' +
+      '- Financieras: Cash, Pronto! a través de su marca Pronto+, Pago Después y Volvé.\n' +
+      '- Plataforma entre personas: Prestapagos.\n' +
+      '- Casas de empeño: sin mirar nada.\n' +
+      'Casi siempre con montos más chicos, plazos más cortos, tasas bastante más altas o alguna garantía.\n' +
+      'En la sección "¿Quién presta si estoy en el clearing?" de esta página está cada caso con la frase textual que lo respalda.',
   },
   {
     id: 'clearing-vs-bcu',
     question: '¿El Clearing de Informes y la Central de Riesgos del BCU son lo mismo?',
     answer:
-      'No, y confundirlos hace perder tiempo. El Clearing de Informes es una base de datos PRIVADA que opera Equifax: la alimentan los acreedores que están afiliados (comercios, telcos, financieras, estudios de cobranza) y solo la consultan sus clientes. La Central de Riesgos es ESTATAL, la administra el Banco Central, y solo reportan a ella las instituciones que el BCU supervisa, obligatoriamente y todos los meses. Consecuencia práctica: una financiera no supervisada no aparece en la Central de Riesgos pero sí te puede mandar al Clearing, y estar limpio en una no significa estar limpio en la otra. Hay que mirar las dos.',
+      'No, y confundirlos hace perder tiempo: el Clearing de Informes es una base de datos PRIVADA y la Central de Riesgos es ESTATAL. Hay que mirar las dos.\n' +
+      '- Clearing de Informes: lo opera Equifax. Lo alimentan los acreedores que están afiliados (comercios, telcos, financieras, estudios de cobranza) y solo lo consultan sus clientes.\n' +
+      '- Central de Riesgos: la administra el Banco Central, y solo reportan a ella las instituciones que el BCU supervisa, obligatoriamente y todos los meses.\n' +
+      'Consecuencia práctica: una financiera no supervisada no aparece en la Central de Riesgos pero sí te puede mandar al Clearing, y estar limpio en una no significa estar limpio en la otra.',
   },
   {
     id: 'cuanto-tiempo-clearing',
     question: '¿Cuánto tiempo quedo registrado en el clearing?',
     answer:
-      'La Ley 18.331 en su artículo 22 fija cinco años contados desde que el dato se incorporó a la base, no desde que dejaste de pagar. Si al vencer ese plazo la deuda sigue impaga, el acreedor puede pedir por única vez un nuevo registro por cinco años más, solicitado en los treinta días previos al vencimiento: el máximo real con deuda impaga es de diez años. Y ojo con lo que pasa si pagás: el registro no desaparece, se convierte en "obligación cancelada" con mención expresa del pago y puede seguir hasta cinco años más desde la cancelación, esta vez sin renovación posible. En la práctica Equifax aplica una política más benigna que la ley y mantiene la operación cancelada con atraso por tres años, pero eso es política de la empresa, no un derecho.',
+      'La Ley 18.331 en su artículo 22 fija cinco años contados desde que el dato se incorporó a la base, no desde que dejaste de pagar. Con deuda impaga, el máximo real es de diez años.\n' +
+      '- Si la deuda sigue impaga al vencer ese plazo: el acreedor puede pedir por única vez un nuevo registro por cinco años más, solicitado en los treinta días previos al vencimiento.\n' +
+      '- Si pagás: ojo, el registro no desaparece, se convierte en "obligación cancelada" con mención expresa del pago y puede seguir hasta cinco años más desde la cancelación, esta vez sin renovación posible.\n' +
+      'En la práctica Equifax aplica una política más benigna que la ley y mantiene la operación cancelada con atraso por tres años, pero eso es política de la empresa, no un derecho.',
   },
   {
     id: 'nueva-ley-clearing',
@@ -1172,13 +1184,25 @@ const FAQ = computed<FaqItem[]>(() => [
     id: 'consultar-gratis',
     question: '¿Cómo consulto gratis si estoy en el clearing?',
     answer:
-      'Son dos consultas distintas y las dos son gratuitas. La Central de Riesgos del BCU se consulta en línea en consultadeuda.bcu.gub.uy, sin costo, sin límite de veces y con respuesta inmediata: solo hay que crear una cuenta con tu correo. El Clearing de Informes de Equifax es gratis una vez cada seis meses por el artículo 14 de la Ley 18.331, y se pide en clearing.com.uy, en «Derecho de Acceso», o por WhatsApp al 094 094 860: respondés unas preguntas para acreditar tu identidad. Si un dato está mal, el artículo 15 te da derecho a pedir la rectificación sin cargo, con cinco días hábiles de plazo para corregirlo — y mientras el reclamo está en curso, quien te consulte debe ver que ese dato está en revisión.',
+      'Son dos consultas distintas y las dos son gratuitas: la Central de Riesgos del BCU, en consultadeuda.bcu.gub.uy, y el Clearing de Informes de Equifax, en clearing.com.uy o por WhatsApp.\n' +
+      '- Central de Riesgos del BCU: se consulta en línea, sin límite de veces y con respuesta inmediata. Solo hay que crear una cuenta con tu correo.\n' +
+      '- Clearing de Informes: es gratis una vez cada seis meses por el artículo 14 de la Ley 18.331. Se pide en la web, en «Derecho de Acceso», o por WhatsApp al 094 094 860: respondés unas preguntas para acreditar tu identidad.\n' +
+      'Si un dato está mal, el artículo 15 te da derecho a pedir la rectificación sin cargo, con cinco días hábiles de plazo para corregirlo.\n' +
+      'Mientras el reclamo está en curso, quien te consulte debe ver que ese dato está en revisión.',
   },
   {
     id: 'categorias-bcu',
     question: '¿Qué significan las categorías 1C, 2A, 3, 4 y 5 del BCU?',
     answer:
-      'Para un préstamo de consumo son simplemente días de atraso. 1C es estar al día o con menos de diez días; 2A entre diez y treinta; 2B entre treinta y sesenta; 3 entre sesenta y noventa; 4 entre noventa y ciento veinte; 5 a partir de ciento veinte días. Ninguna norma prohíbe prestarle a una categoría determinada, pero hay dos mecanismos que hacen que el "no" aparezca en la 3. El primero es el contagio: si figurás moroso en cualquier otra institución, este banco no te puede clasificar mejor que 3 aunque con él estés impecable. El segundo es el costo: pasar de 2B a 3 le multiplica al banco la previsión que debe constituir, así que el rechazo termina siendo económico antes que normativo. Además, si la cuota supera el 30% del ingreso del núcleo familiar en pesos (15% en dólares), la norma obliga a clasificarte 3 como máximo.',
+      'Para un préstamo de consumo son simplemente días de atraso: van de 1C, que es estar al día o con menos de diez días, a 5, a partir de ciento veinte días.\n' +
+      '- 2A: entre diez y treinta días.\n' +
+      '- 2B: entre treinta y sesenta.\n' +
+      '- 3: entre sesenta y noventa.\n' +
+      '- 4: entre noventa y ciento veinte.\n' +
+      'Ninguna norma prohíbe prestarle a una categoría determinada, pero hay dos mecanismos que hacen que el "no" aparezca en la 3:\n' +
+      '- El contagio: si figurás moroso en cualquier otra institución, este banco no te puede clasificar mejor que 3 aunque con él estés impecable.\n' +
+      '- El costo: pasar de 2B a 3 le multiplica al banco la previsión que debe constituir, así que el rechazo termina siendo económico antes que normativo.\n' +
+      'Además, si la cuota supera el 30% del ingreso del núcleo familiar en pesos (15% en dólares), la norma obliga a clasificarte 3 como máximo.',
   },
   {
     id: 'tea-cft',
@@ -1189,13 +1213,30 @@ const FAQ = computed<FaqItem[]>(() => [
   {
     id: 'tope-usura',
     question: '¿Cuál es el tope legal y qué pasa si un prestamista lo supera?',
-    answer: `La Ley 18.212 pone el techo en un porcentaje sobre la tasa MEDIA que el Banco Central publica cada mes por segmento. Para un préstamo personal en pesos, chico (menos de 10.000 UI, unos $ 66.351) y sin autorización de descuento del sueldo, el tope vigente desde el ${vigenteDesdeLabel.value} es ${topeChicoLabel.value} —80% en mora—, porque ese segmento tiene la tasa media más alta del sistema (${mediaChicaLabel.value}): el promedio de mercado no es un parámetro de razonabilidad, es solo un promedio. Con retención de haberes el tope baja mucho: se calcula sobre la tasa media de los préstamos con descuento del sueldo, que es varias veces menor, y la ley permite sumarle un 30% en vez de un 55%, o apenas un 20% si es un Crédito de Nómina. Si un prestamista cobra por encima del tope, la ley hace caducar TODO el interés y los cargos —no solo el excedente— y lo ya cobrado se descuenta del capital; además es delito si hubo aprovechamiento de tu necesidad, con pena de seis meses a cuatro años. Se denuncia ante el BCU (si el prestamista está supervisado) o ante la Unidad Defensa del Consumidor del MEF si no lo está.`,
+    answer:
+      'La Ley 18.212 pone el techo en un porcentaje sobre la tasa MEDIA que el Banco Central publica cada mes por segmento. Si un prestamista lo supera, caducan TODO el interés y los cargos, no solo el excedente.\n' +
+      'El tope depende de si hay descuento del sueldo:\n' +
+      `- Préstamo personal en pesos, chico y sin autorización de descuento del sueldo: menos de 10.000 UI, unos $ 66.351. El tope vigente desde el ${vigenteDesdeLabel.value} es ${topeChicoLabel.value} (80% en mora).\n` +
+      '- Con retención de haberes: el tope baja mucho, porque se calcula sobre la tasa media de los préstamos con descuento del sueldo, que es varias veces menor.\n' +
+      '- Porcentaje que se suma con retención: la ley permite un 30% en vez de un 55%, o apenas un 20% si es un Crédito de Nómina.\n' +
+      `El tope del préstamo chico sin descuento es ese porque su segmento tiene la tasa media más alta del sistema (${mediaChicaLabel.value}): el promedio de mercado no es un parámetro de razonabilidad, es solo un promedio.\n` +
+      'Si un prestamista cobra por encima del tope:\n' +
+      '- Lo ya cobrado: se descuenta del capital.\n' +
+      '- Delito: lo es si hubo aprovechamiento de tu necesidad, con pena de seis meses a cuatro años.\n' +
+      '- Dónde se denuncia: ante el BCU si el prestamista está supervisado, o ante la Unidad Defensa del Consumidor del MEF si no lo está.',
   },
   {
     id: 'iva-y-gastos',
     question: '¿El IVA y los gastos entran en la tasa que me muestran?',
     answer:
-      'El IVA, no: la Ley 18.212 lo excluye expresamente del cálculo de la tasa y del tope de usura, así que un préstamo puede estar formalmente por debajo del tope y aun así costarte un 22% más de intereses de lo que muestra la TEA. Uruguay tampoco tiene una figura legal llamada "CFT": lo que la ley regula es la tasa de interés implícita, que si incluye intereses, comisiones, gastos y seguros —por eso en este tablero usamos "CFT" como la forma más conocida de nombrar esa misma idea. La ley sí permite cobrar aparte, dentro de topes chicos, los gastos de otorgamiento y administración (hasta 120 UI sin retención, 30 UI con retención) y un seguro de saldo deudor (desde 2026, hasta 2,5 por mil mensual sobre lo asegurado). Todo lo que exceda esos topes vuelve a contar para el cálculo de usura.',
+      'El IVA, no: la Ley 18.212 lo excluye expresamente del cálculo de la tasa y del tope de usura. Los gastos sí entran en la tasa de interés implícita, salvo los que la ley permite cobrar aparte, dentro de topes chicos.\n' +
+      '- Efecto del IVA: un préstamo puede estar formalmente por debajo del tope y aun así costarte un 22% más de intereses de lo que muestra la TEA.\n' +
+      '- Qué regula la ley: la tasa de interés implícita, que sí incluye intereses, comisiones, gastos y seguros.\n' +
+      '- Por qué decimos "CFT": Uruguay tampoco tiene una figura legal llamada así, pero en este tablero lo usamos como la forma más conocida de nombrar esa misma idea.\n' +
+      'Lo que la ley sí permite cobrar aparte tiene estos topes:\n' +
+      '- Gastos de otorgamiento y administración: hasta 120 UI sin retención, 30 UI con retención.\n' +
+      '- Seguro de saldo deudor: desde 2026, hasta 2,5 por mil mensual sobre lo asegurado.\n' +
+      'Todo lo que exceda esos topes vuelve a contar para el cálculo de usura.',
   },
   {
     id: 'prestamo-sin-recibo',

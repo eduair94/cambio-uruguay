@@ -111,7 +111,7 @@
           <p class="text-caption text-medium-emphasis mb-3">{{ c.issuer }}</p>
 
           <h3 class="text-subtitle-2 mb-1">Cuánto cuesta</h3>
-          <p class="text-body-2 mb-3">{{ c.cost }}</p>
+          <ProseText class="text-body-2 mb-3" :text="c.cost" />
 
           <h3 class="text-subtitle-2 mb-1">Cómo se obtiene</h3>
           <StepList :steps="c.howToGet" class="text-body-2 mb-3" />
@@ -133,7 +133,7 @@
           </p>
 
           <v-alert v-if="c.caveat" type="warning" variant="tonal" density="compact" class="mb-3">
-            <span class="text-body-2">{{ c.caveat }}</span>
+            <ProseText class="text-body-2 mb-0" :text="c.caveat" />
           </v-alert>
 
           <div class="text-caption">

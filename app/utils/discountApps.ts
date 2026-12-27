@@ -64,7 +64,15 @@ export const DISCOUNT_FINDERS: readonly DiscountFinder[] = Object.freeze([
     siteUrl: 'https://bankos.uy/',
     iosUrl: 'https://apps.apple.com/uy/app/bankos/id6748040860',
     androidUrl: 'https://play.google.com/store/apps/details?id=com.anonymous.bankos',
-    how: 'Elegís de una lista los bancos y tarjetas que usás —nunca te pide el número de tarjeta— y a partir de ahí el mapa te muestra solo los beneficios que podés usar de verdad. Se filtra por rubro (restaurantes, cafeterías, heladerías, mercados, tecnología, ópticas, vehículos), por día de la semana —que es justo el filtro que resuelve el "¿qué me conviene hoy?"— y por comercio, con vistas de mejor calificados y favoritos. Cada ficha de comercio muestra el beneficio textual por emisor y discrimina por gama de tarjeta. Los datos no los carga nadie a mano: el equipo levanta las webs de los bancos, las procesa con código, cruza con Google Maps y suma reportes de usuarios. Desde la versión de julio de 2026 sumó un "Recomendador de tarjetas" que te muestra qué tarjeta o banco te conviene más.',
+    how:
+      'Elegís de una lista los bancos y tarjetas que usás (nunca te pide el número de tarjeta) y a partir de ahí el mapa te muestra solo los beneficios que podés usar de verdad.\n' +
+      'Se filtra de tres formas, con vistas de mejor calificados y favoritos:\n' +
+      '- Por rubro: restaurantes, cafeterías, heladerías, mercados, tecnología, ópticas, vehículos.\n' +
+      '- Por día de la semana: es justo el filtro que resuelve el "¿qué me conviene hoy?".\n' +
+      '- Por comercio.\n' +
+      'Cada ficha de comercio muestra el beneficio textual por emisor y discrimina por gama de tarjeta.\n' +
+      'Los datos no los carga nadie a mano: el equipo levanta las webs de los bancos, las procesa con código, cruza con Google Maps y suma reportes de usuarios.\n' +
+      'Desde la versión de julio de 2026 sumó un "Recomendador de tarjetas" que te muestra qué tarjeta o banco te conviene más.',
     covers: [
       'BROU',
       'BBVA',

@@ -376,7 +376,11 @@ export const CHILD_SUPPORT_FAQ: readonly ChildSupportFaq[] = [
   },
   {
     question: '¿Qué pasa si el obligado no paga?',
-    answer: `La retención judicial por pensión alimenticia tiene prioridad sobre cualquier otra retención del sueldo (Ley 17.829 art. 1), el embargo puede llegar a la mitad cuando es de menores servida por sus ascendientes (CGP art. 381) y, adeudando más de ${REGISTRY_OVERDUE_INSTALMENTS} cuotas con intimación judicial previa, procede la inscripción en el registro de deudores alimentarios morosos: durante ${REGISTRY_YEARS} años ningún banco puede darle crédito, abrirle cuenta ni emitirle tarjeta (Leyes 17.957 y 18.244).`,
+    answer:
+      `Se le puede retener o embargar el sueldo y, si adeuda más de ${REGISTRY_OVERDUE_INSTALMENTS} cuotas con intimación judicial previa, procede la inscripción en el registro de deudores alimentarios morosos.\n` +
+      '- Retención judicial: la que es por pensión alimenticia tiene prioridad sobre cualquier otra retención del sueldo (Ley 17.829 art. 1).\n' +
+      '- Embargo: puede llegar a la mitad cuando la pensión es de menores servida por sus ascendientes (CGP art. 381).\n' +
+      `- Efecto del registro: durante ${REGISTRY_YEARS} años ningún banco puede darle crédito, abrirle cuenta ni emitirle tarjeta (Leyes 17.957 y 18.244).`,
   },
   {
     question: '¿El registro de deudores alimentarios morosos es el Clearing?',

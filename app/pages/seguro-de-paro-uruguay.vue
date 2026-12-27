@@ -162,7 +162,7 @@
             density="comfortable"
             class="mt-3"
           >
-            {{ n }}
+            <ProseText class="mb-0" :text="n" />
           </VAlert>
         </VCol>
       </VRow>
@@ -184,7 +184,7 @@
         <VCol v-for="r in REQUIREMENTS" :key="r.label" cols="12" md="6" lg="4">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ r.label }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
+            <ProseText class="mb-0 text-medium-emphasis" :text="r.detail" />
           </VCard>
         </VCol>
       </VRow>
@@ -214,7 +214,7 @@
             </VChip>
             <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ r.situation }}</h3>
           </div>
-          <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
+          <ProseText class="mb-0 text-medium-emphasis" :text="r.detail" />
         </VCard>
       </div>
 
@@ -332,7 +332,7 @@
             </VChip>
             <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ c.label }}</h3>
           </div>
-          <p class="mb-0 text-medium-emphasis">{{ c.detail }}</p>
+          <ProseText class="mb-0 text-medium-emphasis" :text="c.detail" />
         </VCard>
       </div>
     </section>
@@ -379,7 +379,7 @@
 
       <StepList>
         <StepListItem v-for="s in PROCEDURE_STEPS" :key="s.n" :n="s.n" :title="s.title">
-          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+          <ProseText class="mb-0 text-medium-emphasis" :text="s.detail" />
         </StepListItem>
       </StepList>
 

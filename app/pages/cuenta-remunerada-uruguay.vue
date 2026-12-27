@@ -750,8 +750,7 @@
         <VExpansionPanel v-for="(f, i) in faqs" :key="i">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <p class="text-body-2 mb-0" v-html="f.a" />
+            <ProseText html class="text-body-2 mb-0" :text="f.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -971,7 +970,10 @@ const faqs = [
   },
   {
     q: '¿Qué pasa si quiebra la fintech?',
-    a: 'Son dos patrimonios distintos y ninguno pertenece al emisor. El <strong>saldo de la billetera</strong> se radica en cuentas bancarias que la Ley 19.210 art. 5 define como “patrimonios de afectación independientes del patrimonio de la institución emisora”. La <strong>plata invertida</strong> está en el fondo, administrado por una AFISA supervisada por el BCU. Lo que no hay en ningún caso es seguro de depósitos: el COPAB cubre depósitos bancarios, no billeteras ni fondos.',
+    a:
+      'Son dos patrimonios distintos y ninguno pertenece al emisor. Lo que no hay en ningún caso es seguro de depósitos: el COPAB cubre depósitos bancarios, no billeteras ni fondos.\n' +
+      '- El <strong>saldo de la billetera</strong>: se radica en cuentas bancarias que la Ley 19.210 art. 5 define como “patrimonios de afectación independientes del patrimonio de la institución emisora”.\n' +
+      '- La <strong>plata invertida</strong>: está en el fondo, administrado por una AFISA supervisada por el BCU.',
   },
   {
     q: '¿Sirve para abaratar mis compras en dólares?',

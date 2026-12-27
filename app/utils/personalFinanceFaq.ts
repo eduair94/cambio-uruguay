@@ -1070,7 +1070,14 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'No necesitan tu consentimiento para comprarla, pero hasta que te notifiquen la cesión no te es oponible; y si vas a oponer una excepción ajena al crédito, tenés tres días.',
     answer:
-      'El artículo 1757 del Código Civil dice que “el cesionario no se considera dueño del crédito con respecto a terceras personas, mientras no denuncie o notifique la cesión al deudor”, y el 1758 que “la cesión de un crédito es ineficaz en cuanto al deudor, mientras no se le notifique y la consienta o renueve su obligación en favor del cesionario”: recién la notificación o tu aceptación te ligan al nuevo acreedor y te impiden pagarle lícitamente a otro. El artículo 1759 agrega un plazo corto que casi nadie mira: si no querés reconocer al cesionario y vas a deducir una excepción que no resulte de la misma naturaleza del crédito, tenés que hacer conocer tu negativa dentro de los tres días de notificada la cesión, y pasados esos tres días se supone que consentiste. Antes de pagar, pedí la constancia de la cesión, quién es el cedente y el saldo desglosado.',
+      'Recién cuando te notifican la cesión o la aceptás. Antes de pagar, pedí la constancia de la cesión, quién es el cedente y el saldo desglosado.\n' +
+      'Esto dice el Código Civil sobre la cesión:\n' +
+      '- Artículo 1757: “el cesionario no se considera dueño del crédito con respecto a terceras personas, mientras no denuncie o notifique la cesión al deudor”.\n' +
+      '- Artículo 1758: “la cesión de un crédito es ineficaz en cuanto al deudor, mientras no se le notifique y la consienta o renueve su obligación en favor del cesionario”.\n' +
+      '- Qué implica: recién la notificación o tu aceptación te ligan al nuevo acreedor y te impiden pagarle lícitamente a otro.\n' +
+      'El artículo 1759 agrega un plazo corto que casi nadie mira:\n' +
+      '- Si no querés reconocer al cesionario y vas a deducir una excepción que no resulte de la misma naturaleza del crédito, tenés que hacer conocer tu negativa dentro de los tres días de notificada la cesión.\n' +
+      '- Pasados esos tres días, se supone que consentiste.',
     category: 'deuda-clearing',
     sourceIds: [
       'cc-cesion-notificacion',
@@ -1276,7 +1283,10 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'La desvinculación la puede pedir cualquiera de las dos partes; el requisito que marca Defensa del Consumidor es no quedar con deuda en la institución.',
     answer:
-      'La Unidad Defensa del Consumidor responde que contractualmente ambas partes de la relación de consumo pueden solicitar la desvinculación, y que el titular no debe mantener deuda con la institución financiera. Al cancelar, pedí la devolución de la documentación original firmada y quedate con una constancia fechada: eso es lo que después prueba desde cuándo no correspondía cobrarte. Si lo que se te renovó sola fue una suscripción o afiliación, el artículo 31 literal I de la Ley 17.250 te deja rescindir o resolver dentro de los sesenta días corridos contados desde la renovación automática, y le da al proveedor un máximo de quince días corridos para procesar la baja. No publicamos un plazo general para cerrar una cuenta bancaria porque no encontramos norma del BCU que lo fije: esos quince días son los de la baja de un servicio bajo la ley de consumo, no los del cierre de una cuenta.',
+      'La Unidad Defensa del Consumidor responde que contractualmente ambas partes de la relación de consumo pueden solicitar la desvinculación, y que el titular no debe mantener deuda con la institución financiera.\n' +
+      'Al cancelar, pedí la devolución de la documentación original firmada y quedate con una constancia fechada: eso es lo que después prueba desde cuándo no correspondía cobrarte.\n' +
+      'Si lo que se te renovó sola fue una suscripción o afiliación, el artículo 31 literal I de la Ley 17.250 te deja rescindir o resolver dentro de los sesenta días corridos contados desde la renovación automática, y le da al proveedor un máximo de quince días corridos para procesar la baja.\n' +
+      'No publicamos un plazo general para cerrar una cuenta bancaria porque no encontramos norma del BCU que lo fije: esos quince días son los de la baja de un servicio bajo la ley de consumo, no los del cierre de una cuenta.',
     category: 'tarjetas',
     sourceIds: ['mef-consumidor-financiero', 'ley-consumo-31', 'bcu-deudor-derechos'],
     basis: 'procedimiento',
@@ -1390,7 +1400,17 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'No encontramos norma que exija autorización previa ni fije un tope general; lo que sí está escrito es que la institución debe informarte el costo antes de ordenar la transferencia.',
     answer:
-      'Buscamos la norma que exigiera un permiso o pusiera un tope a una remesa personal y no la encontramos, y preferimos publicar esa ausencia antes que afirmar que no existe. La garantía expresa que sí está escrita es más acotada de lo que suele citarse: el artículo 5 de la Ley 16.906 —la Ley de Inversiones, en su capítulo “Principios y Garantías”— dice que el Estado “garantiza la libre transferencia al exterior de capitales y de utilidades, así como de otras sumas vinculadas con la inversión”, en moneda de libre convertibilidad. Habla de sumas vinculadas con una inversión, no de mandarle plata a un familiar, así que no lo usamos como fundamento de tu giro personal. Del lado de tu institución la obligación es concreta: el BCU establece que en forma previa a ordenar la transferencia debe informarte su costo. El “llegó menos” rara vez es esa comisión sola: el propio BROU aclara en su web que la comisión que informa no incluye eventuales gastos y tarifas que cobren los bancos receptores, intermediarios o corresponsales. Así que pedí el costo por escrito y preguntá expresamente si cubre toda la cadena. El precio de cada banco no lo publicamos: cambia sin aviso y una tabla desactualizada haría exactamente el daño que esta respuesta quiere evitar.',
+      'Buscamos la norma que exigiera un permiso o pusiera un tope a una remesa personal y no la encontramos. El “llegó menos” rara vez es la comisión de tu institución sola.\n' +
+      'Preferimos publicar esa ausencia antes que afirmar que la norma no existe.\n' +
+      'La garantía expresa que sí está escrita es más acotada de lo que suele citarse:\n' +
+      '- Dónde está: en el artículo 5 de la Ley 16.906, la Ley de Inversiones, en su capítulo “Principios y Garantías”.\n' +
+      '- Qué dice: que el Estado “garantiza la libre transferencia al exterior de capitales y de utilidades, así como de otras sumas vinculadas con la inversión”, en moneda de libre convertibilidad.\n' +
+      '- A qué se refiere: habla de sumas vinculadas con una inversión, no de mandarle plata a un familiar, así que no lo usamos como fundamento de tu giro personal.\n' +
+      'Sobre el costo, hay una obligación concreta y una aclaración:\n' +
+      '- Obligación de tu institución: el BCU establece que en forma previa a ordenar la transferencia debe informarte su costo.\n' +
+      '- Lo que la comisión no incluye: el propio BROU aclara en su web que la que informa no incluye eventuales gastos y tarifas que cobren los bancos receptores, intermediarios o corresponsales.\n' +
+      'Así que pedí el costo por escrito y preguntá expresamente si cubre toda la cadena.\n' +
+      'El precio de cada banco no lo publicamos: cambia sin aviso y una tabla desactualizada haría exactamente el daño que esta respuesta quiere evitar.',
     category: 'bancos-fintech',
     sourceIds: ['ley-inversiones-transferencia', 'bcu-medios-pago', 'brou-giros-exterior'],
     basis: 'norma',
@@ -1425,7 +1445,12 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'Si hay incumplimiento imputable al proveedor, podés elegir cumplimiento, equivalente o terminar el contrato con devolución.',
     answer:
-      'El artículo 33 de la Ley 17.250 permite exigir el cumplimiento si es posible, aceptar otro producto o servicio o una reparación equivalente, o resolver el contrato con restitución actualizada de lo pagado. Guardá oferta, contrato, comprobante, fechas y mensajes; reclamá por escrito al proveedor y, si no se soluciona, iniciá el reclamo de consumo. El incumplimiento no debe llamarse automáticamente “estafa”: una eventual calificación penal depende de hechos adicionales.',
+      'El artículo 33 de la Ley 17.250 permite exigir el cumplimiento si es posible, aceptar otro producto o servicio o una reparación equivalente, o resolver el contrato con restitución actualizada de lo pagado.\n' +
+      'Para reclamar, seguí estos pasos:\n' +
+      '- Guardá oferta, contrato, comprobante, fechas y mensajes.\n' +
+      '- Reclamá por escrito al proveedor.\n' +
+      '- Si no se soluciona, iniciá el reclamo de consumo.\n' +
+      'El incumplimiento no debe llamarse automáticamente “estafa”: una eventual calificación penal depende de hechos adicionales.',
     category: 'derechos-reclamos',
     sourceIds: ['ley-consumo-6', 'ley-consumo-33', 'mef-reclamo-consumo'],
     basis: 'norma',
@@ -1450,7 +1475,9 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'Verificá quién es el acreedor actual y pedí por escrito saldo, conceptos y aplicación de tus pagos antes de acordar.',
     answer:
-      'La Unidad Defensa del Consumidor advierte que el acreedor original puede encargar la cobranza o vender la cartera, por lo que primero hay que identificar al acreedor actual. Conservá cada recibo y pedí origen de la deuda, capital, intereses, cargos, fechas, imputación de pagos y monto de cancelación. Si el crédito provino de una institución supervisada, reclamá formalmente allí: el BCU reconoce el derecho a comprobantes, estados de cuenta y carta de pago al cancelar.',
+      'Primero identificá al acreedor actual. Conservá cada recibo y pedí origen de la deuda, capital, intereses, cargos, fechas, imputación de pagos y monto de cancelación.\n' +
+      'Hay que empezar por ahí porque, según advierte la Unidad Defensa del Consumidor, el acreedor original puede encargar la cobranza o vender la cartera.\n' +
+      'Si el crédito provino de una institución supervisada, reclamá formalmente allí: el BCU reconoce el derecho a comprobantes, estados de cuenta y carta de pago al cancelar.',
     category: 'derechos-reclamos',
     sourceIds: ['mef-consumidor-financiero', 'bcu-deudor-derechos', 'bcu-reclamos'],
     basis: 'procedimiento',
@@ -1464,7 +1491,9 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'No asumas una cancelación automática: la Ley 18.387 distingue a la persona física con actividad empresaria de quien no está comprendido.',
     answer:
-      'El artículo 2 somete a la Ley 18.387 a la persona física que realiza actividad empresaria y a personas jurídicas civiles o comerciales. Para personas físicas no comprendidas remite al concurso civil del Código General del Proceso; por eso la solución concursal de una empresa no puede trasladarse sin más a un asalariado con deudas de consumo. Antes de suspender pagos o disponer bienes, obtené asesoramiento jurídico sobre tu situación y evaluá también negociación documentada con cada acreedor.',
+      'La solución concursal de una empresa no puede trasladarse sin más a un asalariado con deudas de consumo.\n' +
+      'Es que el artículo 2 somete a la Ley 18.387 a la persona física que realiza actividad empresaria y a personas jurídicas civiles o comerciales. Para personas físicas no comprendidas remite al concurso civil del Código General del Proceso.\n' +
+      'Antes de suspender pagos o disponer bienes, obtené asesoramiento jurídico sobre tu situación y evaluá también negociación documentada con cada acreedor.',
     category: 'derechos-reclamos',
     sourceIds: ['ley-concurso-2', 'pj-asesoramiento-juridico'],
     basis: 'norma',
@@ -1698,7 +1727,17 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'No: el artículo 11 de la Ley 19.210 te da el derecho a elegir libremente la institución, y la elección que hizo la empresa por vos rige sólo hasta que ejerzas ese derecho.',
     answer:
-      'El texto es explícito: “el trabajador tendrá derecho a elegir libremente la institución de intermediación financiera o la institución emisora de dinero electrónico en la cual cobrar su remuneración y toda otra partida en dinero que tenga derecho a percibir”. Si no indicás ninguna, el empleador queda facultado a elegir por vos, pero esa elección es aplicable “hasta tanto el trabajador haga uso de su facultad de elegir la institución”: para pisarla no tenés que esperar ningún plazo. Recién cuando la elección la hacés vos, el artículo le da vigencia “por el término de un año”. El plazo de permanencia lo pone el artículo 11 del Decreto 263/015 y lo cuenta desde otro hecho: podés cambiar de institución “una vez transcurrido un año de concretada la apertura de la cuenta o instrumento de dinero electrónico”. Ojo con la excepción, porque suele ser justo este caso: ese mínimo “no será exigible (…) cuando el cambio de institución esté asociado al inicio de una nueva relación laboral”, así que si entrás a una empresa que te impone su banco, podés cambiar sin esperar nada. El trámite lo pone de tu lado el mismo decreto: notificás al empleador la institución elegida con la documentación que ella te entregó, y el empleador debe darte una copia firmada como constancia de recepción. Guardala. Si igual te condicionan el pago, la consulta laboral del MTSS es gratuita y la Inspección General del Trabajo recibe denuncias por irregularidades en salario y recibos.',
+      'El texto es explícito: “el trabajador tendrá derecho a elegir libremente la institución de intermediación financiera o la institución emisora de dinero electrónico en la cual cobrar su remuneración y toda otra partida en dinero que tenga derecho a percibir”.\n' +
+      'Si no indicás ninguna, el empleador queda facultado a elegir por vos, pero esa elección es aplicable “hasta tanto el trabajador haga uso de su facultad de elegir la institución”: para pisarla no tenés que esperar ningún plazo.\n' +
+      'Recién cuando la elección la hacés vos, el artículo le da vigencia “por el término de un año”.\n' +
+      'El plazo de permanencia lo pone el artículo 11 del Decreto 263/015 y lo cuenta desde otro hecho:\n' +
+      '- Regla: podés cambiar de institución “una vez transcurrido un año de concretada la apertura de la cuenta o instrumento de dinero electrónico”.\n' +
+      '- Ojo con la excepción, porque suele ser justo este caso: ese mínimo “no será exigible (…) cuando el cambio de institución esté asociado al inicio de una nueva relación laboral”, así que si entrás a una empresa que te impone su banco, podés cambiar sin esperar nada.\n' +
+      'El trámite lo pone de tu lado el mismo decreto:\n' +
+      '- Lo que hacés vos: notificás al empleador la institución elegida con la documentación que ella te entregó.\n' +
+      '- Lo que hace el empleador: debe darte una copia firmada como constancia de recepción.\n' +
+      'Guardá esa copia.\n' +
+      'Si igual te condicionan el pago, la consulta laboral del MTSS es gratuita y la Inspección General del Trabajo recibe denuncias por irregularidades en salario y recibos.',
     category: 'sueldo-trabajo',
     sourceIds: [
       'ley-inclusion-eleccion',
@@ -1971,7 +2010,27 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'No existe la baja: existe la declaración jurada de no ejercicio, con 90 días de plazo y multa si la presentás tarde.',
     answer:
-      'Lo que te afilia no es el título sino ejercer. El artículo 43 de la Ley 17.738 sujeta “personal y obligatoriamente” a los profesionales universitarios que ejerzan en el país en forma libre, en nombre propio y para terceros; el artículo 50 agrega que la afiliación es obligatoria y permanente, te mantengas o no en actividad. Por eso no hay darse de baja: hay la declaración jurada de no ejercicio del artículo 64, que el artículo 65 manda formular dentro de los 90 días del egreso, la habilitación profesional o el cese de la actividad, con multa reglamentada por el Directorio si llega fuera de plazo. Dejar de pagar sin declarar es otra cosa distinta: la deuda queda y el artículo 55, en la redacción de la Ley 20.410, congela el ascenso, pero sólo por encima de un piso. Si estás en la escala de diez categorías y ya alcanzaste “la segunda categoría como mínimo”, un atraso mayor a un año al vencimiento del trienio te hace permanecer un nuevo trienio en la misma categoría; en la escala de quince el umbral es “la cuarta categoría como mínimo” y lo que se repite es el bienio. Por debajo de esas categorías el artículo no te alcanza. Desde la Ley 20.410 la Caja además puede acordar con la DGI y otros organismos para preguntar si quien declara no ejercicio tuvo actividad como profesional independiente. No publicamos la escala de aportes. Y el Fondo de Solidaridad es otro tributo y otro organismo: lo crea el artículo 1 de la Ley 16.524 y su artículo 3 pone la contribución sobre los egresados de la UdelaR, del nivel terciario de UTU y de UTEC, pero no sobre todos: sólo los que tengan ingresos mensuales superiores a 8 BPC y recién “a partir de cumplido el quinto año del egreso”. La contribución cesa cuando se verifica alguna de cuatro condiciones, y conviene leerlas literales: jubilarte por la Caja de Profesionales, la Notarial, la Bancaria o el BPS, pero “siempre que” además ceses “en toda actividad profesional remunerada” que tenga directa relación con tu formación; “que transcurran veinticinco años desde el comienzo de la aportación” —desde el comienzo, no veinticinco años pagos—; una enfermedad física o psíquica irreversible que te inhabilite para cualquier actividad remunerada; o cumplir setenta años. El hecho que dispara la contribución es el egreso, no el ejercicio de la profesión, así que declarar no ejercicio en la Caja no te da de baja allí.',
+      'Lo que te afilia no es el título sino ejercer. Por eso no hay darse de baja: hay la declaración jurada de no ejercicio del artículo 64, que el artículo 65 manda formular dentro de los 90 días del egreso, la habilitación profesional o el cese de la actividad.\n' +
+      'Dejar de pagar sin declarar es otra cosa distinta: la deuda queda.\n' +
+      'La Ley 17.738 regula así la afiliación y la declaración:\n' +
+      '- Quiénes: el artículo 43 sujeta “personal y obligatoriamente” a los profesionales universitarios que ejerzan en el país en forma libre, en nombre propio y para terceros.\n' +
+      '- Permanencia: el artículo 50 agrega que la afiliación es obligatoria y permanente, te mantengas o no en actividad.\n' +
+      '- Fuera de plazo: la declaración lleva una multa reglamentada por el Directorio.\n' +
+      'Si dejás de pagar, el artículo 55, en la redacción de la Ley 20.410, congela el ascenso, pero sólo por encima de un piso:\n' +
+      '- Escala de diez categorías: si ya alcanzaste “la segunda categoría como mínimo”, un atraso mayor a un año al vencimiento del trienio te hace permanecer un nuevo trienio en la misma categoría.\n' +
+      '- Escala de quince: el umbral es “la cuarta categoría como mínimo” y lo que se repite es el bienio.\n' +
+      '- Por debajo de esas categorías: el artículo no te alcanza.\n' +
+      'Desde la Ley 20.410 la Caja además puede acordar con la DGI y otros organismos para preguntar si quien declara no ejercicio tuvo actividad como profesional independiente.\n' +
+      'No publicamos la escala de aportes.\n' +
+      'El Fondo de Solidaridad es otro tributo y otro organismo:\n' +
+      '- Norma: lo crea el artículo 1 de la Ley 16.524.\n' +
+      '- Quiénes contribuyen: según su artículo 3, los egresados de la UdelaR, del nivel terciario de UTU y de UTEC, pero no todos: sólo los que tengan ingresos mensuales superiores a 8 BPC y recién “a partir de cumplido el quinto año del egreso”.\n' +
+      '- Qué dispara la contribución: el egreso, no el ejercicio de la profesión, así que declarar no ejercicio en la Caja no te da de baja en el Fondo.\n' +
+      'La contribución al Fondo cesa cuando se verifica alguna de cuatro condiciones, y conviene leerlas literales:\n' +
+      '- Jubilación: jubilarte por la Caja de Profesionales, la Notarial, la Bancaria o el BPS, pero “siempre que” además ceses “en toda actividad profesional remunerada” que tenga directa relación con tu formación.\n' +
+      '- Años de aportación: “que transcurran veinticinco años desde el comienzo de la aportación”. Es desde el comienzo, no veinticinco años pagos.\n' +
+      '- Enfermedad: una enfermedad física o psíquica irreversible que te inhabilite para cualquier actividad remunerada.\n' +
+      '- Edad: cumplir setenta años.',
     category: 'jubilacion-afap',
     sourceIds: [
       'ley-cjppu-ejercicio',
@@ -2081,7 +2140,26 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'No es un vacío legal: el Convenio 95 de la OIT —aprobado por el artículo 1 de la Ley 12.030 y ratificado por Uruguay en 1954— manda que los salarios que deban pagarse en efectivo se paguen “exclusivamente en moneda de curso legal”, y un criptoactivo no lo es.',
     answer:
-      'El artículo 10 de la Ley 19.210, en la redacción que le dio la Ley 19.889, dice que “sin perjuicio de la modalidad de pago en efectivo”, el pago de las remuneraciones y de toda otra partida en dinero “podrá efectuarse a través de acreditación en cuenta en instituciones de intermediación financiera o en instrumento de dinero electrónico”. Ese artículo está redactado en términos habilitantes: enumera medios y no declara que sean los únicos admitidos ni prohíbe expresamente ningún otro. Pero no es la única norma en juego. El Convenio 95 de la Organización Internacional del Trabajo, sobre protección del salario, lo aprobó el artículo 1 de la Ley 12.030 junto con otros convenios, Uruguay lo ratificó el 18 de marzo de 1954 y figura en vigor. Su artículo 3 dice que “los salarios que deban pagarse en efectivo se pagarán exclusivamente en moneda de curso legal, y deberá prohibirse el pago con pagarés, vales, cupones o en cualquier otra forma que se considere representativa de la moneda de curso legal”, y sólo habilita a la autoridad competente a permitir o prescribir el cheque o el giro postal. Su artículo 4 abre la única otra puerta, y la abre angosta: pago parcial “con prestaciones en especie”, y nada más que en las industrias u ocupaciones donde esa forma de pago sea de uso corriente o conveniente por la naturaleza de la actividad, con valor “justo y razonable” y apropiadas al uso personal del trabajador y su familia. O sea que acá no hay un vacío normativo: el peso uruguayo es el medio de pago de curso legal y un activo virtual no lo es. Lo que queda abierto es la calificación —si un criptoactivo es una de esas otras formas “representativas de la moneda de curso legal” que el Convenio manda prohibir, o si podría colarse como prestación en especie del artículo 4—, y esa calificación jurídica no la hacemos nosotros. (El sueldo pactado en dólares es otra pregunta y no la contestamos acá.) Lo que sí está escrito es que la modalidad no la elige el empleador solo: el artículo 11 dice que “será acordada entre el trabajador y el empleador al momento del inicio de la relación laboral”, y el propio artículo 10 aclara que el sistema de pago no implica aceptación de la liquidación por parte del dependiente ni “enerva la obligación del empleador de extender los recibos de haberes”. Si aun así aceptás cobrar en cripto, además del trabajo estás asumiendo el riesgo de precio entre la liquidación y el día que lo convertís. Pedí que la remuneración quede fijada y liquidada en dinero, y consultá gratis en el MTSS antes de firmar cualquier acuerdo distinto.',
+      'No está claro que se pueda: el peso uruguayo es el medio de pago de curso legal y un activo virtual no lo es. Queda abierta la calificación jurídica del criptoactivo, que no hacemos nosotros, y la modalidad de pago no la elige el empleador solo.\n' +
+      'El artículo 10 de la Ley 19.210, en la redacción que le dio la Ley 19.889, trata así el pago de las remuneraciones y de toda otra partida en dinero:\n' +
+      '- Medios: “sin perjuicio de la modalidad de pago en efectivo”, el pago “podrá efectuarse a través de acreditación en cuenta en instituciones de intermediación financiera o en instrumento de dinero electrónico”.\n' +
+      '- Alcance: está redactado en términos habilitantes: enumera medios y no declara que sean los únicos admitidos ni prohíbe expresamente ningún otro. Pero no es la única norma en juego.\n' +
+      'El Convenio 95 de la Organización Internacional del Trabajo, sobre protección del salario, lo aprobó el artículo 1 de la Ley 12.030 junto con otros convenios, Uruguay lo ratificó el 18 de marzo de 1954 y figura en vigor.\n' +
+      'El artículo 3 del Convenio dice dos cosas:\n' +
+      '- “los salarios que deban pagarse en efectivo se pagarán exclusivamente en moneda de curso legal, y deberá prohibirse el pago con pagarés, vales, cupones o en cualquier otra forma que se considere representativa de la moneda de curso legal”\n' +
+      '- Cheque o giro postal: es lo único que habilita a la autoridad competente a permitir o prescribir.\n' +
+      'El artículo 4 del Convenio abre la única otra puerta, y la abre angosta: el pago parcial “con prestaciones en especie”, con estas condiciones:\n' +
+      '- Dónde: nada más que en las industrias u ocupaciones donde esa forma de pago sea de uso corriente o conveniente por la naturaleza de la actividad.\n' +
+      '- Valor: tiene que ser “justo y razonable”.\n' +
+      '- Destino: las prestaciones tienen que ser apropiadas al uso personal del trabajador y su familia.\n' +
+      'O sea que no hay un vacío normativo. Queda abierto si un criptoactivo es una de esas otras formas “representativas de la moneda de curso legal” que el Convenio manda prohibir, o si podría colarse como prestación en especie del artículo 4.\n' +
+      'El sueldo pactado en dólares es otra pregunta y no la contestamos acá.\n' +
+      'Lo que sí está escrito en la Ley 19.210 sobre el acuerdo y los recibos:\n' +
+      '- Acuerdo: el artículo 11 dice que la modalidad “será acordada entre el trabajador y el empleador al momento del inicio de la relación laboral”.\n' +
+      '- Liquidación: el artículo 10 aclara que el sistema de pago no implica aceptación de la liquidación por parte del dependiente.\n' +
+      '- Recibos: según el mismo artículo 10, el sistema de pago tampoco “enerva la obligación del empleador de extender los recibos de haberes”.\n' +
+      'Si aun así aceptás cobrar en cripto, además del trabajo estás asumiendo el riesgo de precio entre la liquidación y el día que lo convertís.\n' +
+      'Pedí que la remuneración quede fijada y liquidada en dinero, y consultá gratis en el MTSS antes de firmar cualquier acuerdo distinto.',
     category: 'cripto',
     sourceIds: [
       'ley-inclusion-nomina',
@@ -2111,7 +2189,13 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'Lo que la norma tasa es el efectivo: hasta 200.000 UI, o el 5% del total si ese 5% no supera las 450.000 UI. Si una cripto cuenta como “medio distinto del efectivo” no está resuelto.',
     answer:
-      'El artículo 35 de la Ley 19.210, en la redacción que le dio la Ley 20.469 (promulgada el 19 de marzo de 2026), alcanza “toda operación o negocio jurídico” y sólo pone tope al efectivo: se puede pagar en efectivo hasta 200.000 Unidades Indexadas, o hasta el 5% del valor total de la operación siempre que ese monto no supere las 450.000 Unidades Indexadas, y “el saldo de la operación, en caso de existir, deberá realizarse por los demás medios de pago distintos del efectivo”. No convertimos esos umbrales a pesos: la propia ley manda tomar la cotización de la UI al primer día de cada mes, así que cualquier cifra fija que publicáramos vencería sola. Lo que la norma no dice es si transferir un criptoactivo entra en esos “demás medios de pago”, y no lo vamos a suponer; además la contraparte puede negarse, porque el activo virtual no tiene curso legal. Preguntale al escribano que va a autorizar la escritura antes de estructurar la compra así.',
+      'La norma no dice si transferir un criptoactivo entra en los “demás medios de pago” distintos del efectivo, y no lo vamos a suponer. Además la contraparte puede negarse, porque el activo virtual no tiene curso legal.\n' +
+      'El artículo 35 de la Ley 19.210, en la redacción que le dio la Ley 20.469 (promulgada el 19 de marzo de 2026), alcanza “toda operación o negocio jurídico” y sólo pone tope al efectivo:\n' +
+      '- Tope en UI: se puede pagar en efectivo hasta 200.000 Unidades Indexadas.\n' +
+      '- Tope en porcentaje: o hasta el 5% del valor total de la operación, siempre que ese monto no supere las 450.000 Unidades Indexadas.\n' +
+      '- Saldo: “el saldo de la operación, en caso de existir, deberá realizarse por los demás medios de pago distintos del efectivo”.\n' +
+      'No convertimos esos umbrales a pesos: la propia ley manda tomar la cotización de la UI al primer día de cada mes, así que cualquier cifra fija que publicáramos vencería sola.\n' +
+      'Preguntale al escribano que va a autorizar la escritura antes de estructurar la compra en cripto.',
     category: 'cripto',
     sourceIds: ['ley-inclusion-efectivo', 'bcu-cripto-riesgos', 'ley-activos-virtuales'],
     basis: 'zona-gris',

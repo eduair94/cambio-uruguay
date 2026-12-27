@@ -57,10 +57,10 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
             hide-details
           >
             <template #label>
-              <span>
+              <div>
                 <strong>{{ item.title }}</strong>
-                <span class="check-detail">{{ item.text }}</span>
-              </span>
+                <ProseText class="check-detail mb-0" :text="item.text" />
+              </div>
             </template>
           </VCheckbox>
         </li>
@@ -100,7 +100,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
         <article v-for="bill in c.bills" :key="bill.id" class="bill-row">
           <h3>{{ bill.title }}</h3>
           <div>
-            <p>{{ bill.text }}</p>
+            <ProseText class="bill-text" :text="bill.text" />
             <div class="source-links">
               <a
                 v-for="key in bill.sources"
@@ -123,7 +123,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
       <div class="territory-grid">
         <article v-for="area in c.territory" :key="area.id">
           <h3>{{ area.title }}</h3>
-          <p>{{ area.text }}</p>
+          <ProseText :text="area.text" />
           <div class="source-links">
             <a
               v-for="key in area.sources"
@@ -144,7 +144,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
       <h2 id="procedures-title" class="cu-section-title">{{ c.proceduresTitle }}</h2>
       <article v-for="step in c.procedures" :key="step.id" class="procedure">
         <h3>{{ step.title }}</h3>
-        <p>{{ step.text }}</p>
+        <ProseText :text="step.text" />
         <div class="source-links">
           <a
             v-for="key in step.sources"
@@ -278,7 +278,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
         <VExpansionPanel v-for="faq in c.faq" :key="faq.q" :value="faq.q">
           <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p>{{ faq.a }}</p>
+            <ProseText :text="faq.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -552,7 +552,8 @@ useHead(() => ({
 .bill-row > div {
   min-width: 0;
 }
-.bill-row p {
+.bill-row p,
+.bill-text {
   margin: 0;
   font-size: 0.95rem;
 }

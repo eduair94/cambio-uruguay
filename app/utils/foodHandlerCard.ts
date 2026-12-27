@@ -424,7 +424,16 @@ export const FOOD_HANDLER_FAQS: readonly FoodHandlerFaq[] = Object.freeze([
   },
   {
     q: '¿Cuánto sale el carné de manipulación de alimentos?',
-    a: 'Depende del departamento, y la diferencia es grande: Montevideo y Rivera no cobran nada, Flores publica $ 100, San José $ 623, Paysandú $ 850 la primera vez (con renovación a $ 300) y Salto un timbre de $ 962. Maldonado cobra 0,1 UR, Lavalleja 0,28 UR y Canelones ½ UR el trámite web. Florida dice que se paga una tasa pero no publica el importe. Para los otros nueve departamentos no hay importe en esta página: hay que preguntarlo en la intendencia.',
+    a:
+      'Depende del departamento, y la diferencia es grande: Montevideo y Rivera no cobran nada y Salto publica un timbre de $ 962.\n' +
+      '- Flores: publica $ 100.\n' +
+      '- San José: $ 623.\n' +
+      '- Paysandú: $ 850 la primera vez (renovación a $ 300).\n' +
+      '- Maldonado: 0,1 UR.\n' +
+      '- Lavalleja: 0,28 UR.\n' +
+      '- Canelones: ½ UR el trámite web.\n' +
+      'Florida dice que se paga una tasa pero no publica el importe.\n' +
+      'Para los otros nueve departamentos no hay importe en esta página: hay que preguntarlo en la intendencia.',
   },
   {
     q: '¿Cuánto dura?',
@@ -432,7 +441,12 @@ export const FOOD_HANDLER_FAQS: readonly FoodHandlerFaq[] = Object.freeze([
   },
   {
     q: '¿Se puede hacer por internet?',
-    a: 'En Montevideo sí: el curso y la prueba son 100 % en línea y autogestionados, en cinco categorías (operario, decisor, transportista, delivery y libre de gluten). Canelones arranca por internet pero el pago va por red de cobranza. En Salto la inscripción es sólo por la app Gobierno de Salto y el curso es presencial, y en Rivera, si no podés ir, te podés inscribir por correo. Las demás fuentes de esta tabla describen un trámite presencial.',
+    a:
+      'En Montevideo sí: el curso y la prueba son 100 % en línea y autogestionados. En Canelones, Salto y Rivera se puede hacer por internet sólo una parte, y las demás fuentes de esta tabla describen un trámite presencial.\n' +
+      '- Categorías en Montevideo: son cinco (operario, decisor, transportista, delivery y libre de gluten).\n' +
+      '- Canelones: arranca por internet pero el pago va por red de cobranza.\n' +
+      '- Salto: la inscripción es sólo por la app Gobierno de Salto y el curso es presencial.\n' +
+      '- Rivera: si no podés ir, te podés inscribir por correo.',
   },
   {
     q: '¿Es lo mismo que el carné de salud?',

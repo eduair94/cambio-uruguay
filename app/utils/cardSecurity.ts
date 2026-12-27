@@ -114,7 +114,12 @@ export const CLONING_VECTORS: readonly CloningVector[] = Object.freeze([
     weight: 'dominante',
     needs:
       'El número, el vencimiento y los tres dígitos del dorso. La tarjeta no se va a ningún lado.',
-    how: 'La tarjeta sale de tu vista unos segundos —se la llevan a la caja, al fondo, detrás de una vidriera— y eso alcanza para anotar o fotografiar las dos caras. Después las compras entran por internet, donde el plástico no hace falta. En los relatos locales el gasto aparece en compras web de comercios grandes y en apps de delivery, no en un POS. Cuánto tiene que durar ese descuido depende de la marca: en Visa y Mastercard hacen falta las dos caras, en American Express no, porque el código de seguridad son cuatro dígitos impresos al frente, arriba del número.',
+    how:
+      'La tarjeta sale de tu vista unos segundos (se la llevan a la caja, al fondo, detrás de una vidriera) y eso alcanza para anotar o fotografiar las dos caras.\n' +
+      'Después las compras entran por internet, donde el plástico no hace falta. En los relatos locales el gasto aparece en compras web de comercios grandes y en apps de delivery, no en un POS.\n' +
+      'Cuánto tiene que durar ese descuido depende de la marca:\n' +
+      '- En Visa y Mastercard: hacen falta las dos caras.\n' +
+      '- En American Express: no hacen falta las dos, porque el código de seguridad son cuatro dígitos impresos al frente, arriba del número.',
     stops: [
       'Que la tarjeta no salga de tu vista: el POS se acerca a la tarjeta, no al revés.',
       'Un número que no sirva para una segunda compra: tarjeta virtual o prepaga con saldo acotado para lo de internet.',
@@ -451,14 +456,25 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
       kind: 'operador',
     },
     note: {
-      text: 'El aviso gratuito no hay que contratarlo: al buzón de eBROU llega solo, y el push del celular exige una sola configuración —App eBROU › Información Personal › Configurar dispositivos push— más tener las notificaciones habilitadas en el teléfono. Si creés que BROU no te avisa, mirá ahí antes de pagar el SMS. Dos cosas quedan afuera y conviene saberlas: el débito Maestro no tiene el servicio gratuito, y la notificación por correo electrónico no figura publicada en ningún lado (los canales gratis son buzón y push).',
+      text:
+        'El aviso gratuito no hay que contratarlo: al buzón de eBROU llega solo, y el push del celular exige una sola configuración más tener las notificaciones habilitadas en el teléfono.\n' +
+        'El push se configura en App eBROU › Información Personal › Configurar dispositivos push. Si creés que BROU no te avisa, mirá ahí antes de pagar el SMS.\n' +
+        'Dos cosas quedan afuera y conviene saberlas:\n' +
+        '- Débito Maestro: no tiene el servicio gratuito.\n' +
+        '- Notificación por correo electrónico: no figura publicada en ningún lado (los canales gratis son buzón y push).',
       sources: [BROU_NOTIF],
     },
     controls: {
       aviso: {
         state: 'parcial',
         detail:
-          'Hay dos servicios y conviene no confundirlos, pero el gratis alcanza más de lo que suele creerse: el push de la App eBROU más el buzón de eBROU avisan por cada compra presencial que no pidió PIN, por cada compra no presencial sin segundo factor y por TODA compra rechazada, en Crédito, Débito y Prepaga, propias y de tus adicionales. El hueco son las que sí pidieron PIN o pasaron por Visa Secure o MCIDcheck: para esas hay que contratar el SMS, $ 75 + IVA por un paquete de 25 mensajes al mes. Débito Maestro queda afuera del servicio gratuito, y las Mastercard procesadas por Fiserv no tienen el de SMS.',
+          'Hay dos servicios y conviene no confundirlos, pero el gratis alcanza más de lo que suele creerse.\n' +
+          'El push de la App eBROU más el buzón de eBROU avisan, en Crédito, Débito y Prepaga, propias y de tus adicionales, por:\n' +
+          '- Compras presenciales: cada una que no pidió PIN.\n' +
+          '- Compras no presenciales: cada una sin segundo factor.\n' +
+          '- Compras rechazadas: TODAS.\n' +
+          'El hueco son las que sí pidieron PIN o pasaron por Visa Secure o MCIDcheck: para esas hay que contratar el SMS, $ 75 + IVA por un paquete de 25 mensajes al mes.\n' +
+          'Débito Maestro queda afuera del servicio gratuito, y las Mastercard procesadas por Fiserv no tienen el de SMS.',
         quote:
           '"Te brindamos la posibilidad de recibir notificaciones gratuitas vía medios electrónicos cada vez que realices una transacción de compra con tus Tarjetas Mastercard y Visa (Crédito, Débito y Prepaga), en los casos que no tienen un segundo factor de autenticación para validar al tarjetahabiente. […] Este servicio gratuito no sustituye el de Alerta SMS (con costo, que incluye todos los tipos de transacciones de compra que realices)."',
         sources: [BROU_NOTIF, BROU_SMS],
@@ -574,7 +590,15 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
     report: 'Bloqueo desde Scotia Móvil; denuncia por el Centro de Contacto',
     reportSource: SCOTIA_BLOQUEO,
     note: {
-      text: 'Es el único emisor del cuadro con American Express, y eso cambia la exposición física de la tarjeta: en una Amex el código de seguridad son cuatro dígitos impresos AL FRENTE, arriba del número, así que una sola foto de la cara de adelante trae número, vencimiento y código. En Visa y Mastercard hacen falta las dos caras. No es un defecto de Scotiabank —es el diseño de Amex en todo el mundo— pero si tu tarjeta es esa, «que no salga de tu vista» deja de ser un consejo genérico. Lo que sí varía por producto es el sin contacto: la ficha de la Amex Internacional lista «Pagos sin contactos» y la de Gaviotas American Express no lo menciona.',
+      text:
+        'Es el único emisor del cuadro con American Express, y eso cambia la exposición física de la tarjeta: en una Amex, una sola foto de la cara de adelante trae número, vencimiento y código.\n' +
+        'La diferencia entre marcas es esta:\n' +
+        '- En una Amex: el código de seguridad son cuatro dígitos impresos AL FRENTE, arriba del número.\n' +
+        '- En Visa y Mastercard: para tener los tres datos hacen falta las dos caras.\n' +
+        'No es un defecto de Scotiabank, es el diseño de Amex en todo el mundo. Pero si tu tarjeta es esa, «que no salga de tu vista» deja de ser un consejo genérico.\n' +
+        'Lo que sí varía por producto es el sin contacto:\n' +
+        '- Amex Internacional: la ficha lista «Pagos sin contactos».\n' +
+        '- Gaviotas American Express: la ficha no lo menciona.',
       sources: [AMEX_CID, SCOTIA_AMEX, SCOTIA_AMEX_GAVIOTAS],
     },
     controls: {
@@ -649,7 +673,9 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
       limites: {
         state: 'parcial',
         detail:
-          'La cartilla de OCA Blue publica un tope diario fijo de compras locales e internacionales de $ 20.000 y US$ 500, que acota cuánto se puede gastar en un día si el número se escapa. Cuenta a medias porque es un techo del emisor, no un control tuyo: OCA no documenta forma de subirlo ni de bajarlo desde la app ni desde Mi Cuenta. El "aumento de límite" que sí documenta es otra cosa —el límite de crédito de la tarjeta de crédito, transitorio por 60 días—, no el tope diario del débito.',
+          'La cartilla de OCA Blue publica un tope diario fijo de compras locales e internacionales de $ 20.000 y US$ 500, que acota cuánto se puede gastar en un día si el número se escapa.\n' +
+          'Cuenta a medias porque es un techo del emisor, no un control tuyo: OCA no documenta forma de subirlo ni de bajarlo desde la app ni desde Mi Cuenta.\n' +
+          'El "aumento de límite" que sí documenta es otra cosa: el límite de crédito de la tarjeta de crédito, transitorio por 60 días, no el tope diario del débito.',
         quote:
           '"Las compras locales e internacionales no podrán exceder los montos diarios de $20.000 y U$S500."',
         sources: [OCA_CARTILLA],
@@ -674,7 +700,13 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
     report: 'Bloqueo desde la app (Mis tarjetas › Bloquear) o por el chat',
     reportSource: PREX_AYUDA,
     note: {
-      text: 'Prex es la que más aparece nombrada cuando se habla de fraude, y conviene separar de qué fraude se habla: los casos que llegaron a la prensa no son clonaciones del plástico sino tomas de cuenta por phishing —a un exedil le sacaron US$ 3.000 en tres transferencias de Prex a Prex—. Eso no lo frena ningún control de este cuadro, porque el atacante no copia la tarjeta: consigue que le des el acceso. La defensa ahí es otra: no seguir enlaces, no dictar códigos, y que el segundo factor viva en un lado distinto del teléfono donde te escriben.',
+      text:
+        'Prex es la que más aparece nombrada cuando se habla de fraude, y conviene separar de qué fraude se habla: los casos que llegaron a la prensa no son clonaciones del plástico sino tomas de cuenta por phishing.\n' +
+        'A un exedil le sacaron US$ 3.000 en tres transferencias de Prex a Prex. Eso no lo frena ningún control de este cuadro, porque el atacante no copia la tarjeta: consigue que le des el acceso.\n' +
+        'La defensa ahí es otra:\n' +
+        '- No seguir enlaces.\n' +
+        '- No dictar códigos.\n' +
+        '- Que el segundo factor viva en un lado distinto del teléfono donde te escriben.',
       sources: [PREX_PHISHING],
     },
     controls: {
@@ -953,7 +985,14 @@ export const CARD_MYTHS: readonly CardMyth[] = Object.freeze([
     id: 'brou-no-avisa',
     claim: 'El BROU no te avisa de las compras si no pagás el servicio de alertas.',
     verdict: 'no-sirve',
-    why: 'Es media verdad que circula como verdad entera, y nos la marcaron en el propio hilo. BROU manda notificaciones gratis —al buzón de eBROU y como push en la App eBROU— por cada compra presencial que no pidió PIN, por cada compra de internet sin segundo factor y por toda compra rechazada, en crédito, débito y prepaga, incluidas las de tus adicionales. Lo pago es el SMS, y lo que agrega son justamente las compras en las que alguien tuvo que poner tu PIN o tu código de Visa Secure. Contra el fraude que cuenta la gente acá, el aviso gratis suena.',
+    why:
+      'Es media verdad que circula como verdad entera, y nos la marcaron en el propio hilo. BROU sí manda notificaciones gratis; lo pago es el SMS.\n' +
+      'Las gratis llegan al buzón de eBROU y como push en la App eBROU, en crédito, débito y prepaga, incluidas las de tus adicionales. BROU las manda por:\n' +
+      '- Cada compra presencial que no pidió PIN.\n' +
+      '- Cada compra de internet sin segundo factor.\n' +
+      '- Toda compra rechazada.\n' +
+      'Lo que agrega el SMS son justamente las compras en las que alguien tuvo que poner tu PIN o tu código de Visa Secure.\n' +
+      'Contra el fraude que cuenta la gente acá, el aviso gratis suena.',
     instead:
       'Antes de contratar el SMS, revisá que el push esté prendido: App eBROU › Información Personal › Configurar dispositivos push, y las notificaciones habilitadas en el teléfono. Si tu débito es Maestro, ahí sí el servicio gratuito no aplica.',
     sources: [BROU_NOTIF, BROU_SMS],
@@ -1053,7 +1092,13 @@ export const CARD_COMMUNITY_CLAIMS: readonly CommunityClaim[] = Object.freeze([
     said: '«Ahora el BROU anda mandando notificaciones con cada compra.» Y un segundo usuario: «no sólo débito, a mí me notifica la app todas las compras, débito o crédito, tarjeta principal y extensión».',
     verdict: 'confirmado',
     found:
-      'Lo dice el propio BROU y es gratis: el buzón de eBROU y el push de la App eBROU avisan por cada compra presencial sin PIN, por cada compra no presencial sin segundo factor y por toda compra rechazada, alcanzando Crédito, Débito y Prepaga, propias y de adicionales. Esta página titulaba antes que «la alerta del BROU es paga» y el encuadre estaba mal: lo pago es el SMS, que agrega las compras autenticadas con PIN o con Visa Secure / MCIDcheck. Corregido el 11/9/2026, que es de donde salió esta sección.',
+      'Lo dice el propio BROU y es gratis: el buzón de eBROU y el push de la App eBROU avisan por compras hechas sin PIN o sin segundo factor y por las rechazadas.\n' +
+      'El aviso alcanza Crédito, Débito y Prepaga, propias y de adicionales, en estos casos:\n' +
+      '- Compras presenciales: cada una sin PIN.\n' +
+      '- Compras no presenciales: cada una sin segundo factor.\n' +
+      '- Compras rechazadas: todas.\n' +
+      'Esta página titulaba antes que «la alerta del BROU es paga» y el encuadre estaba mal: lo pago es el SMS, que agrega las compras autenticadas con PIN o con Visa Secure / MCIDcheck.\n' +
+      'Corregido el 11/9/2026, que es de donde salió esta sección.',
     sources: [BROU_NOTIF, BROU_SMS],
   },
   {
@@ -1093,7 +1138,11 @@ export const CARD_COMMUNITY_CLAIMS: readonly CommunityClaim[] = Object.freeze([
     said: '«OCA, al menos con la Blue, no te deja aumentar el tope de uso diario. Me hicieron ir como 3 veces y no pude hacerlo.»',
     verdict: 'confirmado',
     found:
-      'Coincide con lo publicado: la cartilla de OCA Blue fija un tope diario de compras locales e internacionales de $ 20.000 y US$ 500, y OCA no documenta ninguna vía para moverlo desde la app ni desde Mi Cuenta. El «aumento de límite» que sí está documentado es el del límite de crédito de la tarjeta de crédito, transitorio por 60 días: otra cosa. Para el titular que quiere gastar más es una molestia; para esta página es un techo que acota cuánto se puede gastar en un día con un número robado, y por eso la casilla de límites pasó de «sin publicar» a «parcial».',
+      'Coincide con lo publicado: la cartilla de OCA Blue fija un tope diario de compras locales e internacionales de $ 20.000 y US$ 500, y OCA no documenta ninguna vía para moverlo desde la app ni desde Mi Cuenta.\n' +
+      'El «aumento de límite» que sí está documentado es otra cosa: el del límite de crédito de la tarjeta de crédito, transitorio por 60 días.\n' +
+      'El tope diario se puede ver de dos maneras:\n' +
+      '- Para el titular que quiere gastar más: es una molestia.\n' +
+      '- Para esta página: es un techo que acota cuánto se puede gastar en un día con un número robado, y por eso la casilla de límites pasó de «sin publicar» a «parcial».',
     sources: [OCA_CARTILLA],
   },
   {
@@ -1101,7 +1150,9 @@ export const CARD_COMMUNITY_CLAIMS: readonly CommunityClaim[] = Object.freeze([
     said: '«Prex es de lo peor. Las clonan y hacen estafas a cada rato, al punto que si hacés una transferencia media grande a Prex desde un banco te piden algún tipo de confirmación.»',
     verdict: 'sin-verificar',
     found:
-      'La frecuencia no se puede contrastar: no hay estadística pública de fraude por emisor en Uruguay, y tampoco encontramos publicado el requisito extra de confirmación para transferir a Prex. Lo que sí está documentado es de otro tipo: los casos de prensa son tomas de cuenta por phishing —a un exedil le sacaron US$ 3.000 en tres transferencias de Prex a Prex—, no copias del plástico. Importa porque la defensa es distinta: ahí no lo frena el tope ni la billetera, lo frena no entregar el acceso.',
+      'La frecuencia no se puede contrastar: no hay estadística pública de fraude por emisor en Uruguay, y tampoco encontramos publicado el requisito extra de confirmación para transferir a Prex.\n' +
+      'Lo que sí está documentado es de otro tipo: los casos de prensa son tomas de cuenta por phishing, no copias del plástico. A un exedil le sacaron US$ 3.000 en tres transferencias de Prex a Prex.\n' +
+      'Importa porque la defensa es distinta: ahí no lo frena el tope ni la billetera, lo frena no entregar el acceso.',
     sources: [PREX_PHISHING],
   },
   {
@@ -1231,7 +1282,9 @@ export const CARD_SECURITY_FAQ: readonly CardSecurityFaq[] = Object.freeze([
     id: 'sirve-la-cinta',
     question: '¿Sirve taparle los números a la tarjeta con cinta negra?',
     answer:
-      'No. Quien copia los datos en un mostrador tiene la tarjeta en la mano y la cinta se levanta; y en el resto de los casos el número no sale de tu plástico sino de un comercio donde quedó guardado. Además te deja sin el código que te piden a vos en las compras legítimas y puede dar fallas de lectura. Si lo que te incomoda es el número a la vista, hay emisores que ya lo resolvieron: la prepaga de Mercado Pago se emite sin datos impresos.',
+      'No. Quien copia los datos en un mostrador tiene la tarjeta en la mano y la cinta se levanta; y en el resto de los casos el número no sale de tu plástico sino de un comercio donde quedó guardado.\n' +
+      'Además te deja sin el código que te piden a vos en las compras legítimas y puede dar fallas de lectura.\n' +
+      'Si lo que te incomoda es el número a la vista, hay emisores que ya lo resolvieron: la prepaga de Mercado Pago se emite sin datos impresos.',
   },
   {
     id: 'como-clonan',
@@ -1273,12 +1326,25 @@ export const CARD_SECURITY_FAQ: readonly CardSecurityFaq[] = Object.freeze([
     id: 'alerta-paga',
     question: '¿El BROU me avisa de cada compra o hay que pagar por eso?',
     answer:
-      'Te avisa gratis, y más de lo que suele creerse. Sin contratar nada llegan al buzón de eBROU y como push a la App eBROU las compras presenciales que no pidieron PIN, las de internet sin segundo factor y todas las rechazadas, en crédito, débito y prepaga, incluidas las de tus adicionales. Lo que agrega el servicio pago de SMS —$ 75 + IVA por 25 mensajes al mes— son justamente las compras autenticadas con tu PIN o con Visa Secure / MCIDcheck. Para que el push llegue hay que habilitarlo una vez: App eBROU › Información Personal › Configurar dispositivos push. El débito Maestro queda afuera del servicio gratuito.',
+      'Te avisa gratis, y más de lo que suele creerse, pero las compras autenticadas con tu PIN o con Visa Secure / MCIDcheck son justamente lo que agrega el servicio pago de SMS.\n' +
+      'Sin contratar nada llegan al buzón de eBROU y como push a la App eBROU, en crédito, débito y prepaga, incluidas las de tus adicionales:\n' +
+      '- Compras presenciales: las que no pidieron PIN.\n' +
+      '- Compras de internet: las que se hicieron sin segundo factor.\n' +
+      '- Compras rechazadas: todas.\n' +
+      'El débito Maestro queda afuera del servicio gratuito.\n' +
+      'El servicio pago de SMS cuesta $ 75 + IVA por 25 mensajes al mes.\n' +
+      'Para que el push llegue hay que habilitarlo una vez: App eBROU › Información Personal › Configurar dispositivos push.',
   },
   {
     id: 'mas-clonable',
     question: '¿Hay tarjetas más clonables que otras? ¿La BROU Recompensa es insegura?',
     answer:
-      'El plástico no: el chip EMV es el mismo en todas y ninguna se duplica leyéndola. Lo que cambia es el emisor —si te avisa por cada compra, si la bloqueás y desbloqueás solo, qué tope podés bajar— y eso es lo que compara el cuadro de arriba. La única diferencia física que encontramos es de marca: la American Express lleva el código de seguridad al frente, así que le alcanza una foto de una sola cara. Que una tarjeta aparezca más en los relatos suele decir cuánta gente la usa, no cuán frágil es.',
+      'El plástico no: el chip EMV es el mismo en todas y ninguna se duplica leyéndola. Lo que cambia es el emisor.\n' +
+      'Del emisor depende lo que compara el cuadro de arriba:\n' +
+      '- Avisos: si te avisa por cada compra.\n' +
+      '- Bloqueo: si la bloqueás y desbloqueás solo.\n' +
+      '- Topes: qué tope podés bajar.\n' +
+      'La única diferencia física que encontramos es de marca: la American Express lleva el código de seguridad al frente, así que le alcanza una foto de una sola cara.\n' +
+      'Que una tarjeta aparezca más en los relatos suele decir cuánta gente la usa, no cuán frágil es.',
   },
 ])

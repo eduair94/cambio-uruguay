@@ -65,7 +65,7 @@
                 </VChip>
                 <span class="text-body-2 text-medium-emphasis">{{ event.when }}</span>
               </div>
-              <p class="text-body-2 retiree-card-body">{{ event.detail }}</p>
+              <ProseText class="text-body-2 retiree-card-body" :text="event.detail" />
               <a
                 v-if="event.source"
                 :href="event.source.url"
@@ -587,7 +587,7 @@
             </p>
             <ul class="retiree-list">
               <li v-for="item in unpublished" :key="item.id">
-                <strong>{{ item.label }}</strong> — {{ item.why }}
+                <ProseText class="mb-0" :label="`${item.label} —`" :text="item.why" />
               </li>
             </ul>
           </section>

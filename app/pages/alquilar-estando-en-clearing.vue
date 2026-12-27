@@ -324,7 +324,7 @@
           {{ checkLabel[route.checksClearing] }}
         </VChip>
         <p class="route-detail-text mt-2">{{ route.forClearing }}</p>
-        <p class="route-detail-text"><strong>Ojo:</strong> {{ route.caveat }}</p>
+        <ProseText class="route-detail-text" label="Ojo:" :text="route.caveat" />
         <p class="route-detail-source mb-0">
           <a
             v-if="route.sourceUrl"
@@ -425,7 +425,7 @@
         <VIcon :color="p.color" size="20">{{ p.icon }}</VIcon>
         <div>
           <strong>{{ p.title }}</strong>
-          <p class="mb-0">{{ p.text }}</p>
+          <ProseText class="mb-0" :text="p.text" />
         </div>
       </div>
     </div>
@@ -692,11 +692,24 @@ const script = [
 const faqs = [
   {
     q: '¿Puedo alquilar estando en el clearing?',
-    a: 'Sí. El depósito en garantía, el contrato sin garantía, un garante y el dueño directo no dependen de tu clearing. Si sos funcionario público, jubilado o pensionista, la Contaduría no puede negarte su garantía por figurar en él; el Fondo de Garantía de Alquiler lo tolera hasta 4 incumplimientos con refinanciación, y ANDA y FIDECIU publican que estudian cada caso. La que te rechaza es la aseguradora: Porto Seguro lo declara excluyente.',
+    a:
+      'Sí. El depósito en garantía, el contrato sin garantía, un garante y el dueño directo no dependen de tu clearing. La que te rechaza es la aseguradora: Porto Seguro lo declara excluyente.\n' +
+      'Con las demás garantías, depende de cuál sea:\n' +
+      '- Contaduría: si sos funcionario público, jubilado o pensionista, no puede negarte su garantía por figurar en el clearing.\n' +
+      '- Fondo de Garantía de Alquiler: lo tolera hasta 4 incumplimientos con refinanciación.\n' +
+      '- ANDA y FIDECIU: publican que estudian cada caso.',
   },
   {
     q: '¿ANDA da garantía de alquiler estando en el clearing?',
-    a: 'ANDA publica que se puede pedir: en sus preguntas frecuentes para propietarios e inmobiliarias dice “Personas registradas en Clearing de Informes pueden acceder al servicio”, con todos los casos sujetos a su aprobación. Pide ser socio, que el alquiler no pase del 40 % de tu ingreso nominal y 4 meses de antigüedad en la actividad privada, y cuesta el 3 % del alquiler por mes más la cuota social. Su reglamento le permite negar una solicitud sin explicar el motivo: preguntá por tu caso antes de afiliarte.',
+    a:
+      'ANDA publica que se puede pedir, con todos los casos sujetos a su aprobación.\n' +
+      'En sus preguntas frecuentes para propietarios e inmobiliarias dice “Personas registradas en Clearing de Informes pueden acceder al servicio”.\n' +
+      'Esto es lo que pide y lo que cuesta:\n' +
+      '- Afiliación: ser socio.\n' +
+      '- Tope del alquiler: que no pase del 40 % de tu ingreso nominal.\n' +
+      '- Antigüedad: 4 meses en la actividad privada.\n' +
+      '- Costo: el 3 % del alquiler por mes más la cuota social.\n' +
+      'Su reglamento le permite negar una solicitud sin explicar el motivo: preguntá por tu caso antes de afiliarte.',
   },
   {
     q: '¿Puedo hacerme socio de ANDA estando en el clearing?',
@@ -704,7 +717,14 @@ const faqs = [
   },
   {
     q: 'Soy jubilado o funcionario público y estoy en el clearing, ¿qué garantía me corresponde?',
-    a: 'La de la Contaduría General de la Nación (Servicio de Garantía de Alquileres). El artículo 631 de la Ley 20.212 la nombra entre los servicios que no pueden negarse a una persona por figurar en el Clearing. Pide el Informe de Líquido Disponible y la cédula, cuesta el 3 % del alquiler por mes a cada parte y el alquiler se descuenta de tu recibo. El Fondo de Garantía de Alquiler del Ministerio excluye a quienes pueden usar la Contaduría.',
+    a:
+      'La de la Contaduría General de la Nación (Servicio de Garantía de Alquileres).\n' +
+      'El artículo 631 de la Ley 20.212 la nombra entre los servicios que no pueden negarse a una persona por figurar en el Clearing.\n' +
+      'Así funciona:\n' +
+      '- Qué pide: el Informe de Líquido Disponible y la cédula.\n' +
+      '- Costo: el 3 % del alquiler por mes a cada parte.\n' +
+      '- Pago del alquiler: se descuenta de tu recibo.\n' +
+      'El Fondo de Garantía de Alquiler del Ministerio excluye a quienes pueden usar la Contaduría.',
   },
   {
     q: 'Mi deuda es con una telefónica, ¿me deja en el BCU?',
@@ -716,7 +736,14 @@ const faqs = [
   },
   {
     q: '¿La garantía del Estado me sirve estando en clearing?',
-    a: 'El Fondo de Garantía de Alquileres (CGN/MVOT) tolera hasta 4 incumplimientos del Clearing si presentás su refinanciación, y por la Ley 20.212 no puede negarte por ser deudor. Pero exige ingreso formal (15 a 100 UR) y no estar en categoría 4 o 5 de la Central de Riesgos del BCU. Cubre alquileres de hasta 18 UR (21 UR en vivienda promovida). Si sos funcionario público, jubilado o pensionista, la garantía del Estado que te corresponde es la de la Contaduría, que el artículo 631 de esa ley nombra entre los servicios que no pueden negarte por el Clearing.',
+    a:
+      'El Fondo de Garantía de Alquileres (CGN/MVOT) tolera hasta 4 incumplimientos del Clearing si presentás su refinanciación, y por la Ley 20.212 no puede negarte por ser deudor.\n' +
+      'Pero tiene estas exigencias y topes:\n' +
+      '- Ingreso: exige que sea formal (15 a 100 UR).\n' +
+      '- Central de Riesgos del BCU: exige no estar en categoría 4 o 5.\n' +
+      '- Alquiler que cubre: hasta 18 UR (21 UR en vivienda promovida).\n' +
+      'Si sos funcionario público, jubilado o pensionista, la garantía del Estado que te corresponde es la de la Contaduría.\n' +
+      'El artículo 631 de esa ley nombra a la Contaduría entre los servicios que no pueden negarte por el Clearing.',
   },
   {
     q: 'Pagué la deuda, ¿cuándo me aceptan?',

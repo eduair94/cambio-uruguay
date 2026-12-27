@@ -10,7 +10,7 @@
       <VExpansionPanel v-for="item in addendum.items" :key="item.question">
         <VExpansionPanelTitle class="font-weight-medium">{{ item.question }}</VExpansionPanelTitle>
         <VExpansionPanelText>
-          <p class="text-body-2 addenda-prose mb-3">{{ item.answer }}</p>
+          <ProseText class="text-body-2 addenda-prose mb-3" :text="item.answer" />
           <div v-if="item.sources.length" class="d-flex flex-wrap ga-2">
             <VChip
               v-for="s in item.sources"

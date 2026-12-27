@@ -676,7 +676,10 @@ export const MALDONADO_EXCEPTION = Object.freeze({
       return [
         `"El interior es más barato" deja de valer en la costa de Maldonado. En ${INE_RENT_PERIOD} el promedio del departamento (${uyu(mal.vigentes)}) quedó prácticamente al nivel de Montevideo (${uyu(mvd.vigentes)}), y en los contratos nuevos —lo que se está firmando hoy— lo pasó: ${uyu(mal.nuevos)} contra ${uyu(mvd.nuevos)}.`,
         `Adentro del departamento la brecha es todavía mayor: Punta del Este promedia ${uyu(loc('Punta del Este').vigentes)} y Punta Ballena ${uyu(loc('Punta Ballena').vigentes)}, mientras ${masBarata.localidad} está en ${uyu(masBarata.vigentes)}. Elegir la localidad pesa más que elegir el departamento.`,
-        'Un dato legal que conviene saber, no una explicación de estos precios: el alquiler de temporada tiene régimen aparte. El Decreto-Ley 14.219 (art. 28, lit. A, con la redacción de la Ley 20.352) considera "contrato por temporada" el arrendamiento en zonas turísticas cuyo plazo no supere los 120 días, y le saca las protecciones del régimen general de arrendamientos. Ojo: esos contratos ni siquiera entran en estos promedios, que se arman con registros de garantías de arrendamientos comunes. Por qué la costa está tan cara, este dato no lo dice.',
+        'El alquiler de temporada tiene régimen aparte. Es un dato legal que conviene saber, no una explicación de estos precios: por qué la costa está tan cara, este dato no lo dice.\n' +
+          '- Qué es: el Decreto-Ley 14.219 (art. 28, lit. A, con la redacción de la Ley 20.352) considera "contrato por temporada" el arrendamiento en zonas turísticas cuyo plazo no supere los 120 días.\n' +
+          '- Qué cambia: le saca las protecciones del régimen general de arrendamientos.\n' +
+          '- Ojo con estos promedios: esos contratos ni siquiera entran, porque se arman con registros de garantías de arrendamientos comunes.',
       ]
     })()
   ),

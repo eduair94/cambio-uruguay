@@ -114,7 +114,11 @@ export const KIND_LABEL: Record<ChannelKind, string> = Object.freeze({
 // The honest reason Telegram/WhatsApp are not listed as channels.
 export const RENT_COMMUNITIES_MESSAGING_NOTE = Object.freeze({
   title: 'Telegram y WhatsApp: por qué no los listamos',
-  body: 'Buscamos canales públicos de alquiler en Telegram y WhatsApp para Uruguay y no encontramos ninguno confiable: los "directorios de grupos" que aparecen en Google son plantillas de spam sin grupos reales, y varios que dicen ser uruguayos son de España. La forma segura de usar WhatsApp es que una inmobiliaria o un administrador verificado te sume a su grupo, nunca entrar por un link de directorio público. Si alguien en Reddit o Facebook te pasa un link de WhatsApp, tratalo como no verificado hasta confirmar quién lo maneja.',
+  body:
+    'Buscamos canales públicos de alquiler en Telegram y WhatsApp para Uruguay y no encontramos ninguno confiable.\n' +
+    '- Los "directorios de grupos" que aparecen en Google: son plantillas de spam sin grupos reales, y varios que dicen ser uruguayos son de España.\n' +
+    '- La forma segura de usar WhatsApp: que una inmobiliaria o un administrador verificado te sume a su grupo, nunca entrar por un link de directorio público.\n' +
+    '- Si alguien en Reddit o Facebook te pasa un link de WhatsApp: tratalo como no verificado hasta confirmar quién lo maneja.',
 })
 
 export const RENT_CHANNELS: readonly RentChannel[] = Object.freeze([

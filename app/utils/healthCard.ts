@@ -187,7 +187,10 @@ export const HEALTH_CARD_FAQS: readonly FaqItem[] = Object.freeze([
     id: 'carne-salud-me-lo-cobraron',
     question: '¿Por qué mi mutualista me lo cobró si dicen que es gratis?',
     answer:
-      'Porque la gratuidad está atada a una condición: la Cartilla de Derechos del MSP la reconoce a quien necesita el carné por su actividad laboral y tuvo consulta con médico general en los últimos 12 meses, con las rutinas de control hechas. Si no cumplís esa condición, el prestador puede cobrarte la tasa moderadora autorizada por el Poder Ejecutivo más el aporte a la Caja de Profesionales Universitarios. La salida barata suele ser pedir primero la consulta con el médico general y después el carné.',
+      'Porque la gratuidad está atada a una condición. Si no la cumplís, el prestador puede cobrarte.\n' +
+      '- Cuándo es gratis: la Cartilla de Derechos del MSP lo reconoce a quien necesita el carné por su actividad laboral y tuvo consulta con médico general en los últimos 12 meses, con las rutinas de control hechas.\n' +
+      '- Qué pueden cobrarte si no: la tasa moderadora autorizada por el Poder Ejecutivo más el aporte a la Caja de Profesionales Universitarios.\n' +
+      'La salida barata suele ser pedir primero la consulta con el médico general y después el carné.',
   },
   {
     id: 'carne-salud-cuanto-dura',

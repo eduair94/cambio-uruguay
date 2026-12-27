@@ -177,7 +177,9 @@ export const CAR_ABROAD_INSURANCE: readonly CarAbroadRow[] = Object.freeze([
     id: 'representacion',
     label: 'Y sólo vale en el país donde tu aseguradora tenga representante',
     detail:
-      'Es el borde que no se ve y está en el artículo 4 del decreto: las pólizas emitidas acá "únicamente tendrán validez en el país o países donde transiten sus asegurados, si previamente aquellas hubieran celebrado acuerdos de representación con compañías aseguradoras de dichos países". Esos acuerdos se comunican a la Superintendencia de Seguros del BCU. Antes de salir, preguntá por el país concreto al que vas, no por "el Mercosur".',
+      'Las pólizas emitidas acá "únicamente tendrán validez en el país o países donde transiten sus asegurados, si previamente aquellas hubieran celebrado acuerdos de representación con compañías aseguradoras de dichos países".\n' +
+      'Es el borde que no se ve y está en el artículo 4 del decreto. Esos acuerdos se comunican a la Superintendencia de Seguros del BCU.\n' +
+      'Antes de salir, preguntá por el país concreto al que vas, no por "el Mercosur".',
     sourceId: 'decreto-8-997',
   },
   {

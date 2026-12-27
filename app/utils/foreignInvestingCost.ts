@@ -847,7 +847,12 @@ export const BROKER_PRESETS: readonly BrokerPreset[] = Object.freeze([
       },
     ],
     readOn: FOREIGN_INVESTING_VERIFIED_ON,
-    note: 'Agente de Valores inscripto en el BCU (nroinst 4213). En esta ruta la comisión por operación es la de IBKR Pro: el tarifario dice que la comisión sobre AuM «se suma a los costos por operación de Interactive Brokers». El bloque «Cuenta custodia» del mismo PDF es OTRA ruta y publica TECHOS, no precios: para «Acciones, ETFs» dice «Hasta 1,50% por transacción; mínimo USD 15», y un «hasta» no se puede cobrar como si fuera la tarifa. Si vas por esa vía, cargá a mano lo que te cobren.',
+    note:
+      'Agente de Valores inscripto en el BCU (nroinst 4213). En esta ruta la comisión por operación es la de IBKR Pro.\n' +
+      '- Comisión sobre AuM: el tarifario dice que «se suma a los costos por operación de Interactive Brokers».\n' +
+      '- Bloque «Cuenta custodia»: está en el mismo PDF, pero es OTRA ruta y publica TECHOS, no precios.\n' +
+      '- «Acciones, ETFs» en ese bloque: dice «Hasta 1,50% por transacción; mínimo USD 15», y un «hasta» no se puede cobrar como si fuera la tarifa.\n' +
+      'Si vas por la vía de «Cuenta custodia», cargá a mano lo que te cobren.',
   },
   {
     id: 'prex',

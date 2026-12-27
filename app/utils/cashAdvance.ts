@@ -306,7 +306,10 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
       },
     ],
     lectura:
-      'Sí está publicado, pero no donde lo buscaste. El Manual de tarifas no lo trae: está en la Cartilla-Contrato de tarjeta de crédito. Y lo que dice es lo importante — la comisión es $ 0, pero la "Tasa de interés por adelantos de efectivo" es "Tasa máxima permitida" y se devenga "con cada adelanto realizado, entre la fecha de la transacción y el vencimiento del E/C". O sea: el tope legal del BCU, contando desde el día que sacaste la plata.',
+      'Sí está publicado, pero no donde lo buscaste: la comisión es $ 0, pero el interés es el tope legal del BCU, contando desde el día que sacaste la plata.\n' +
+      'El Manual de tarifas no lo trae: está en la Cartilla-Contrato de tarjeta de crédito. Y lo que dice es lo importante:\n' +
+      '- Tasa: la "Tasa de interés por adelantos de efectivo" es "Tasa máxima permitida".\n' +
+      '- Desde cuándo corre: se devenga "con cada adelanto realizado, entre la fecha de la transacción y el vencimiento del E/C".',
   },
   {
     id: 'bbva',
@@ -913,7 +916,13 @@ export function buildFaqs(caps: AdvanceCapLabels): readonly AdvanceFaq[] {
   return Object.freeze([
     {
       q: '¿Por qué Itaú no lo tiene en el tarifario?',
-      a: 'Sí lo tiene, pero no en el Manual de tarifas: está en la <strong>Cartilla · Contrato de tarjeta de crédito</strong> (documento fechado 19/03/2026). Ahí figuran tres líneas: "Comisión por adelantos de efectivo realizados en el Uruguay — $0", la misma para el exterior, y "Tasa de interés por adelantos de efectivo — Tasa máxima permitida", devengada "con cada adelanto realizado, entre la fecha de la transacción y el vencimiento del E/C". El Manual de tarifas cubre cuentas, transferencias y servicios; las condiciones de la tarjeta viven en la cartilla.',
+      a:
+        'Sí lo tiene, pero no en el Manual de tarifas: está en la <strong>Cartilla · Contrato de tarjeta de crédito</strong> (documento fechado 19/03/2026).\n' +
+        'Ahí figuran tres líneas:\n' +
+        '- En Uruguay: "Comisión por adelantos de efectivo realizados en el Uruguay — $0".\n' +
+        '- En el exterior: la misma comisión.\n' +
+        '- Interés: "Tasa de interés por adelantos de efectivo — Tasa máxima permitida", devengada "con cada adelanto realizado, entre la fecha de la transacción y el vencimiento del E/C".\n' +
+        'El Manual de tarifas cubre cuentas, transferencias y servicios; las condiciones de la tarjeta viven en la cartilla.',
     },
     {
       q: '¿Qué es exactamente la "tasa máxima permitida"?',
@@ -925,15 +934,27 @@ export function buildFaqs(caps: AdvanceCapLabels): readonly AdvanceFaq[] {
     },
     {
       q: '¿El IVA se suma a la tasa o ya está adentro?',
-      a: `Se suma. Los tarifarios dicen "+ IVA" o "las tasas informadas no incluyen IVA". Y no hay margen de interpretación: el <strong>Título 10 del T.O. 2023, art. 38, num. 2 lit. E)</strong> establece que "los intereses de créditos y financiaciones otorgados mediante tarjetas de créditos y similares, estarán gravados en todos los casos". El IVA sobre intereses, eso sí, <strong>no se computa</strong> para medir la usura (Ley 18.212, art. 14), así que el tope de ${caps.topeChico} se mide sin IVA aunque vos lo pagues.`,
+      a:
+        'Se suma. Los tarifarios dicen "+ IVA" o "las tasas informadas no incluyen IVA".\n' +
+        'Y no hay margen de interpretación: el <strong>Título 10 del T.O. 2023, art. 38, num. 2 lit. E)</strong> establece que "los intereses de créditos y financiaciones otorgados mediante tarjetas de créditos y similares, estarán gravados en todos los casos".\n' +
+        `El IVA sobre intereses, eso sí, <strong>no se computa</strong> para medir la usura (Ley 18.212, art. 14), así que el tope de ${caps.topeChico} se mide sin IVA aunque vos lo pagues.`,
     },
     {
       q: '¿Conviene comprar cripto con la tarjeta y venderla en Binance?',
-      a: 'Casi nunca, y el motivo no es el precio de la cripto. Mastercard exige que las compras de criptomonedas se identifiquen con el <strong>MCC 6051 (quasi-cash)</strong>, y el propio soporte de Binance avisa que "algunos bancos pueden clasificar las transacciones de cripto como pagos quasi-cash, lo que genera comisiones adicionales". Si tu emisor lo marca así, pagás las dos cosas: el recargo por compra en el exterior <em>y</em> el interés de adelanto desde el día 1. Si no lo marca, tenés una chance de que salga parecido —pero le sumás spread, comisión de plataforma, riesgo de contraparte en el P2P y cero derecho a contracargo.',
+      a:
+        'Casi nunca, y el motivo no es el precio de la cripto: depende de si tu emisor marca la compra como quasi-cash.\n' +
+        '- Qué exige Mastercard: que las compras de criptomonedas se identifiquen con el <strong>MCC 6051 (quasi-cash)</strong>.\n' +
+        '- Qué avisa el propio soporte de Binance: que "algunos bancos pueden clasificar las transacciones de cripto como pagos quasi-cash, lo que genera comisiones adicionales".\n' +
+        '- Si tu emisor lo marca así: pagás las dos cosas, el recargo por compra en el exterior <em>y</em> el interés de adelanto desde el día 1.\n' +
+        '- Si no lo marca: tenés una chance de que salga parecido, pero le sumás spread, comisión de plataforma, riesgo de contraparte en el P2P y cero derecho a contracargo.',
     },
     {
       q: '¿Es legal operar con Binance desde Uruguay?',
-      a: 'Operar con activos virtuales no está prohibido. Lo que cambió es el marco: la <strong>Ley 20.345</strong> (10/09/2024) facultó al BCU a regular a los proveedores de servicios de activos virtuales, y la <strong>Circular 2507</strong> (16/07/2026) incorporó el régimen a la Recopilación de Normas del Mercado de Valores, con autorización previa obligatoria de la Superintendencia de Servicios Financieros. Antes de operar conviene verificar si la plataforma que usás está autorizada: si no lo está, no tenés detrás ninguna de las protecciones del sistema regulado.',
+      a:
+        'Operar con activos virtuales no está prohibido. Lo que cambió es el marco, con dos normas:\n' +
+        '- <strong>Ley 20.345</strong> (10/09/2024): facultó al BCU a regular a los proveedores de servicios de activos virtuales.\n' +
+        '- <strong>Circular 2507</strong> (16/07/2026): incorporó el régimen a la Recopilación de Normas del Mercado de Valores, con autorización previa obligatoria de la Superintendencia de Servicios Financieros.\n' +
+        'Antes de operar conviene verificar si la plataforma que usás está autorizada: si no lo está, no tenés detrás ninguna de las protecciones del sistema regulado.',
     },
     {
       q: '¿El banco me puede preguntar de dónde salió la plata?',

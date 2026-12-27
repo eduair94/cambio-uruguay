@@ -143,7 +143,7 @@
       </div>
       <BulletList class="mb-0">
         <li v-for="p in PEQUENOS_CREDITOS" :key="p.titulo">
-          <strong>{{ p.titulo }}.</strong> {{ p.texto }}
+          <ProseText class="mb-0" :label="`${p.titulo}.`" :text="p.texto" />
           <span class="text-caption text-medium-emphasis">({{ p.articulo }})</span>
         </li>
       </BulletList>

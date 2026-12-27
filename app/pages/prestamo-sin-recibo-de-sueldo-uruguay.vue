@@ -52,7 +52,7 @@
             <p class="text-caption text-medium-emphasis mb-0">{{ door.who }}</p>
           </div>
         </div>
-        <p class="text-body-2 mb-2">{{ door.body }}</p>
+        <ProseText class="text-body-2 mb-2" :text="door.body" />
         <blockquote v-for="q in door.quotes" :key="q.lenderId" class="door-quote text-body-2">
           <strong>{{ q.lenderName }}:</strong> {{ q.text }}
           <a :href="q.sourceUrl" target="_blank" rel="noopener noreferrer">Fuente</a>

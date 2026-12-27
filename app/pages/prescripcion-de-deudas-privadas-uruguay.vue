@@ -113,7 +113,7 @@
         <VCol v-for="c in INTERRUPTION_CAUSES" :key="c.article" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ c.label }}</h3>
-            <p class="mb-3 text-medium-emphasis">{{ c.detail }}</p>
+            <ProseText class="mb-3 text-medium-emphasis" :text="c.detail" />
             <a :href="c.url" target="_blank" rel="noopener noreferrer" class="text-body-2">{{
               c.article
             }}</a>

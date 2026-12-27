@@ -349,13 +349,16 @@
               <p class="text-caption text-medium-emphasis mb-1">Lo que la tarifa no dice</p>
               <ul class="band-list">
                 <li v-for="(l, i) in s.limits" :key="i" class="text-body-2 mb-1">
-                  <strong>{{ l.label }}.</strong> {{ l.detail }}
+                  <ProseText class="mb-0" :label="`${l.label}.`" :text="l.detail" />
                 </li>
               </ul>
             </div>
-            <p v-if="s.inbound" class="text-body-2 mb-3">
-              <strong>Al recibir.</strong> {{ s.inbound.note }}
-            </p>
+            <ProseText
+              v-if="s.inbound"
+              class="text-body-2 mb-3"
+              label="Al recibir."
+              :text="s.inbound.note"
+            />
             <p class="text-caption text-medium-emphasis mb-0">
               Fuente:
               <a :href="s.source.url" target="_blank" rel="noopener nofollow">{{

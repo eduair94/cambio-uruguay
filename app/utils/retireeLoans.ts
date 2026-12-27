@@ -680,7 +680,12 @@ export const RETIREE_EVENTS: readonly RetireeEvent[] = Object.freeze([
     when: 'Por eBROU desde el 9 de noviembre de 2026; en sucursales, por dígito, en dos rondas',
     from: '2026-11-09',
     detail:
-      'Por eBROU desde el 9/11. Por WhatsApp (2 1996 000), del 16/11 al 22/12, si cobrás menos de $\u00A030.000 nominales. En sucursales, dos dígitos verificadores de la cédula por día y en dos rondas: si cobrás la pasividad en el BROU, del 16 al 20 de noviembre y del 9 al 15 de diciembre; si no, del 24 al 30 de noviembre y del 16 al 22 de diciembre. Desde el 23/12, todos los pasivos. Para renovar no exige un porcentaje mínimo de cuotas pagas. La página de la campaña no publica la tasa ni el monto máximo (leída el 20 de noviembre de 2026).',
+      'Por eBROU, desde el 9/11. Por WhatsApp (2 1996 000), del 16/11 al 22/12, si cobrás menos de $\u00A030.000 nominales. En sucursales, en dos rondas, según dónde cobrás la pasividad. Desde el 23/12, todos los pasivos.\n' +
+      'En cada ronda van dos dígitos verificadores de la cédula por día, en estas fechas:\n' +
+      '- Si cobrás en el BROU: del 16 al 20 de noviembre y del 9 al 15 de diciembre.\n' +
+      '- Si no cobrás en el BROU: del 24 al 30 de noviembre y del 16 al 22 de diciembre.\n' +
+      'Para renovar no exige un porcentaje mínimo de cuotas pagas.\n' +
+      'La página de la campaña no publica la tasa ni el monto máximo (leída el 20 de noviembre de 2026).',
     sourceId: 'brou-pasivos-2026',
   },
 ])
@@ -886,7 +891,13 @@ export const RETIREE_FAQ: readonly RetireeFaq[] = Object.freeze([
   {
     id: 'brou-cuando',
     question: '¿Cuándo empiezan los préstamos para jubilados en el BROU?',
-    answer: `La línea con retención para pasivos está abierta todo el año, desde el primer mes de cobro, con tasas vigentes desde el 1 de octubre de 2026. Lo que tiene fecha es la campaña «Préstamos a Pasivos» de fin de año. La de 2026 se pide por eBROU desde el 9 de noviembre; por WhatsApp (2 1996 000), del 16 de noviembre al 22 de diciembre, si cobrás menos de $\u00A030.000 nominales; y en sucursales por el dígito verificador de la cédula, en dos rondas: si cobrás la pasividad en el BROU, del 16 al 20 de noviembre y del 9 al 15 de diciembre; si no, del 24 al 30 de noviembre y del 16 al 22 de diciembre. Desde el 23 de diciembre, todos los pasivos (página de la campaña, leída el 20 de noviembre de 2026).`,
+    answer:
+      'La línea con retención para pasivos está abierta todo el año, desde el primer mes de cobro, con tasas vigentes desde el 1 de octubre de 2026. Lo que tiene fecha es la campaña «Préstamos a Pasivos» de fin de año.\n' +
+      'La de 2026 se pide por eBROU desde el 9 de noviembre; por WhatsApp (2 1996 000), del 16 de noviembre al 22 de diciembre, si cobrás menos de $\u00A030.000 nominales.\n' +
+      'En sucursales se pide por el dígito verificador de la cédula, en dos rondas:\n' +
+      '- Si cobrás la pasividad en el BROU: del 16 al 20 de noviembre y del 9 al 15 de diciembre.\n' +
+      '- Si no la cobrás en el BROU: del 24 al 30 de noviembre y del 16 al 22 de diciembre.\n' +
+      'Desde el 23 de diciembre, todos los pasivos (página de la campaña, leída el 20 de noviembre de 2026).',
   },
   {
     id: 'bps-cuanto',

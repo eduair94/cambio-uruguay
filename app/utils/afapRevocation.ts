@@ -384,7 +384,11 @@ export const AFAP_COHORTS: readonly { id: AfapCohort; label: string; who: string
     {
       id: 'ley16713',
       label: 'Ya estabas afiliado al BPS antes del 1.º de diciembre de 2023',
-      who: 'Te rigen los artículos 7 y 8 de la Ley 16.713 y los topes A, B y C. Es el caso de casi todo el que puede revocar, porque el trámite es para gente de 40 a 49 años. Ojo: el corte no es de por vida. El numeral 6 del artículo 22 de la Ley 20.130 dice que si después de esa fecha empezás una actividad amparada por otra caja —Fuerzas Armadas, Policial, Bancaria, Notarial o Profesionales Universitarios— en esa actividad nueva te rige el artículo 22, no los topes A, B y C.',
+      who:
+        'Te rigen los artículos 7 y 8 de la Ley 16.713 y los topes A, B y C. Es el caso de casi todo el que puede revocar, porque el trámite es para gente de 40 a 49 años.\n' +
+        'Ojo: el corte no es de por vida. El numeral 6 del artículo 22 de la Ley 20.130 prevé el caso de que después de esa fecha empieces una actividad amparada por otra caja:\n' +
+        '- Qué cajas: Fuerzas Armadas, Policial, Bancaria, Notarial o Profesionales Universitarios.\n' +
+        '- Qué cambia: en esa actividad nueva te rige el artículo 22, no los topes A, B y C.',
     },
     {
       id: 'spc',
@@ -489,7 +493,11 @@ export function splitAporte(input: {
 }
 
 /** La frase que la página venía dejando sin terminar. */
-export const AFAP_TOPE_ANSWER = `Si ya estabas afiliado al BPS antes del 1.º de diciembre de 2023 y no hiciste la opción del artículo 8, el aporte va entero al BPS hasta el tope A y sólo lo que supera ese tope entra a tu AFAP. El tope A es $ 96.279 (BPS, valores de agosto de 2026). Dicho crudo: por debajo de ese sueldo, hoy no te está entrando nada a la cuenta individual. Con la opción del artículo 8 hecha, en cambio, te entra desde el primer peso, mitad y mitad hasta el tope A.`
+export const AFAP_TOPE_ANSWER =
+  'Si ya estabas afiliado al BPS antes del 1.º de diciembre de 2023, lo que entra a tu AFAP depende de si hiciste la opción del artículo 8:\n' +
+  '- Si no hiciste la opción: el aporte va entero al BPS hasta el tope A y sólo lo que supera ese tope entra a tu AFAP. Dicho crudo: por debajo de ese sueldo, hoy no te está entrando nada a la cuenta individual.\n' +
+  '- Con la opción hecha: en cambio, te entra desde el primer peso, mitad y mitad hasta el tope A.\n' +
+  'El tope A es $ 96.279 (BPS, valores de agosto de 2026).'
 
 // ---------------------------------------------------------------------------
 // 2. ¿En qué está invertida la plata y por qué no se va afuera?
@@ -620,7 +628,14 @@ export const AFAP_ME_USED: Readonly<Record<AfapSubfondo, readonly [number, numbe
  * exterior, y la única ventana de inversión directa afuera es renta fija.
  */
 export const AFAP_WHY_NOT_ABROAD =
-  'Porque la ley no lo permite más allá de un límite chico y para un tipo muy acotado de activo. El artículo 123 de la Ley 16.713 no dice «invertí bien»: enumera seis categorías y nada fuera de esa lista se puede comprar. La única ventana al exterior para invertir es el literal D, renta fija de organismos internacionales de crédito o de gobiernos extranjeros de muy alta calificación crediticia, con un máximo de 30% en el Subfondo de Crecimiento, 25% en el de Acumulación y 20% en el de Retiro (artículo 123-BIS), y encima de eso un techo de 15% sobre el fondo entero. Las acciones y los fondos que la lista sí habilita son los del literal B, y ese literal pide emisores uruguayos. Que tu plata esté mayormente en papel uruguayo no es una decisión de tu AFAP: es el diseño de la ley.'
+  'Porque la ley no lo permite más allá de un límite chico y para un tipo muy acotado de activo. Que tu plata esté mayormente en papel uruguayo no es una decisión de tu AFAP: es el diseño de la ley.\n' +
+  'El artículo 123 de la Ley 16.713 no dice «invertí bien»: enumera seis categorías y nada fuera de esa lista se puede comprar.\n' +
+  'La única ventana al exterior para invertir es el literal D: renta fija de organismos internacionales de crédito o de gobiernos extranjeros de muy alta calificación crediticia. Tiene estos máximos:\n' +
+  '- Subfondo de Crecimiento: 30% (artículo 123-BIS).\n' +
+  '- Subfondo de Acumulación: 25% (mismo artículo).\n' +
+  '- Subfondo de Retiro: 20% (mismo artículo).\n' +
+  '- Fondo entero: encima de eso, un techo de 15%.\n' +
+  'Las acciones y los fondos que la lista sí habilita son los del literal B, y ese literal pide emisores uruguayos.'
 
 /**
  * El segundo techo del literal D, que es el que de verdad ata la exposición al exterior: además
@@ -712,7 +727,12 @@ export const AFAP_D_FUND_USED =
   ) / 100
 
 /** El dato que reemplaza al aviso equivocado: el tope real del exterior y cuánto se usaba. */
-export const AFAP_D_FUND_NOTE = `El literal D tiene un segundo techo, y es el que de verdad ata la exposición al exterior: además del máximo por subfondo, el artículo 123-BIS manda que «las inversiones realizadas en la categoría D) no podrán superar el ${AFAP_D_FUND_CAP}% de los activos del Fondo de Ahorro Previsional». Al 31 de marzo de 2026 el fondo estaba en ${AFAP_D_FUND_USED.toLocaleString('es-UY', { minimumFractionDigits: 2 })}%: casi pegado al techo. Esa suma la hacemos nosotros con las líneas del cuadro consolidado del BCU (notas multilaterales en moneda extranjera y en reajustables, más bonos de gobierno extranjero); el BCU no publica ese total junto. Dicho de otro modo: la razón por la que no hay más plata afuera no es que las AFAP no quieran, es que ya casi no les queda margen legal.`
+export const AFAP_D_FUND_NOTE =
+  'El literal D tiene un segundo techo, y es el que de verdad ata la exposición al exterior: la razón por la que no hay más plata afuera no es que las AFAP no quieran, es que ya casi no les queda margen legal.\n' +
+  'Ese techo funciona así:\n' +
+  `- Qué manda la norma: además del máximo por subfondo, el artículo 123-BIS manda que «las inversiones realizadas en la categoría D) no podrán superar el ${AFAP_D_FUND_CAP}% de los activos del Fondo de Ahorro Previsional».\n` +
+  `- Al 31 de marzo de 2026: el fondo estaba en ${AFAP_D_FUND_USED.toLocaleString('es-UY', { minimumFractionDigits: 2 })}%, casi pegado al techo.\n` +
+  '- De dónde sale esa suma: la hacemos nosotros con las líneas del cuadro consolidado del BCU (notas multilaterales en moneda extranjera y en reajustables, más bonos de gobierno extranjero); el BCU no publica ese total junto.'
 
 // ---------------------------------------------------------------------------
 // 3. ¿Sobre qué te cobra la AFAP?
@@ -735,7 +755,9 @@ export const AFAP_FEE_BASE_RULE_2 =
 
 /** El malentendido que este bloque existe para deshacer. */
 export const AFAP_FEE_MYTH =
-  'No te cobran un porcentaje de lo que tenés acumulado: te cobran un porcentaje del aporte de cada mes, cuando entra. Por eso el número asusta —entre 12,3% y 17,2% del aporte, según la AFAP, en marzo de 2026— y por eso al mismo tiempo es sólo entre 1,8% y 2,6% del sueldo sobre el que aportás. Y más de la mitad de ese descuento no es la comisión de la AFAP: es la prima del seguro colectivo de invalidez y fallecimiento, que va aparte y no se la queda la AFAP.'
+  'No te cobran un porcentaje de lo que tenés acumulado: te cobran un porcentaje del aporte de cada mes, cuando entra.\n' +
+  'Por eso el número asusta: en marzo de 2026 era entre 12,3% y 17,2% del aporte, según en qué AFAP estés. Y por eso al mismo tiempo es sólo entre 1,8% y 2,6% del sueldo sobre el que aportás.\n' +
+  'Más de la mitad de ese descuento no es la comisión de la AFAP: es la prima del seguro colectivo de invalidez y fallecimiento, que va aparte y no se la queda la AFAP.'
 
 /** Mes al que corresponden los valores publicados por el BCU (memoria N.º 119, mes de cargo). */
 export const AFAP_FEES_AT = '2026-03'
@@ -808,11 +830,19 @@ export const AFAP_FEES: readonly AfapFee[] = Object.freeze([
  * de los dos límites del art. 102 es el que ata, así que no afirmamos la causa.
  */
 export const AFAP_FEE_CAP =
-  'Hay un tope legal: ninguna AFAP puede cobrar más de un 20% por encima de la comisión promedio del sistema del mes anterior, ponderada por el volumen de activos bajo manejo, ni más que el máximo vigente al 31 de diciembre de 2021, y el regulador publica ese máximo todos los meses (artículo 102 de la Ley 16.713). Y hay un hecho: tres de las cuatro AFAP cobran exactamente la misma comisión, 0,864% del sueldo. Que lo segundo sea consecuencia de lo primero suena razonable, pero no lo afirmamos: el BCU no publica cuál de los dos límites es el que está atando, y con el promedio del sistema que sí publica la cuenta no da justo.'
+  'Hay un tope legal a la comisión, y hay un hecho: tres de las cuatro AFAP cobran exactamente la misma, 0,864% del sueldo.\n' +
+  'El tope sale del artículo 102 de la Ley 16.713, y el regulador publica ese máximo todos los meses. Ninguna AFAP puede cobrar más que estos dos límites:\n' +
+  '- Por el promedio: un 20% por encima de la comisión promedio del sistema del mes anterior, ponderada por el volumen de activos bajo manejo.\n' +
+  '- Por el máximo anterior: el máximo vigente al 31 de diciembre de 2021.\n' +
+  'Que la coincidencia sea consecuencia del tope suena razonable, pero no lo afirmamos: el BCU no publica cuál de los dos límites es el que está atando, y con el promedio del sistema que sí publica la cuenta no da justo.'
 
 /** Qué es la prima del seguro colectivo, según el art. 57 de la Ley 16.713. */
 export const AFAP_INSURANCE_PREMIUM =
-  'Es lo que financia el seguro colectivo de invalidez y fallecimiento. Si te incapacitás totalmente o fallecés en actividad, tu saldo acumulado casi nunca alcanza para pagar la jubilación por incapacidad o la pensión de sobrevivencia mínimas que fija la ley: esa insuficiencia la cubre un seguro que la AFAP contrata con una aseguradora, y la prima se descuenta de tu aporte obligatorio. No es plata que se quede la AFAP y no se acumula en tu cuenta: es la prima de un seguro que sí te cubre. Lo que aportás voluntariamente queda afuera —la ley dice que los recursos de las cuentas de ahorro voluntario y complementarios no están sujetos al pago de esa prima.'
+  'Es lo que financia el seguro colectivo de invalidez y fallecimiento. No es plata que se quede la AFAP y no se acumula en tu cuenta: es la prima de un seguro que sí te cubre.\n' +
+  '- Por qué hace falta: si te incapacitás totalmente o fallecés en actividad, tu saldo acumulado casi nunca alcanza para pagar la jubilación por incapacidad o la pensión de sobrevivencia mínimas que fija la ley.\n' +
+  '- Quién cubre esa insuficiencia: un seguro que la AFAP contrata con una aseguradora.\n' +
+  '- De dónde sale la prima: se descuenta de tu aporte obligatorio.\n' +
+  '- Lo que aportás voluntariamente: queda afuera; la ley dice que los recursos de las cuentas de ahorro voluntario y complementarios no están sujetos al pago de esa prima.'
 
 /** Aseguradoras habilitadas a suscribir el contrato al 31/03/2026 (BCU, cuadro 1.1). */
 export const AFAP_INSURERS: readonly string[] = Object.freeze([
@@ -830,7 +860,9 @@ export const AFAP_INSURERS: readonly string[] = Object.freeze([
  * sus cuadros que esa comisión es 0% desde diciembre de 2023.
  */
 export const AFAP_NEW_ENTRANTS_FEE =
-  'Si tu primer trabajo fue con el Sistema Previsional Común ya vigente, tu comisión no se cobra sobre el aporte sino sobre el saldo, durante los primeros treinta y seis meses, y es la misma para todos los nuevos aportantes. El BCU aclara en sus cuadros de comisiones que la comisión de ese régimen especial es 0% desde diciembre de 2023. Si no elegís AFAP en los primeros tres meses de aportación, la ley te asigna de oficio a la que menos cobre en ese régimen.'
+  'Si tu primer trabajo fue con el Sistema Previsional Común ya vigente, tu comisión no se cobra sobre el aporte sino sobre el saldo, durante los primeros treinta y seis meses, y es la misma para todos los nuevos aportantes.\n' +
+  'El BCU aclara en sus cuadros de comisiones que la comisión de ese régimen especial es 0% desde diciembre de 2023.\n' +
+  'Si no elegís AFAP en los primeros tres meses de aportación, la ley te asigna de oficio a la que menos cobre en ese régimen.'
 
 export interface AfapFaq {
   question: string
@@ -843,7 +875,9 @@ export const AFAP_FAQ: readonly AfapFaq[] = Object.freeze([
     question: '¿Cómo me desvinculo de una AFAP?',
     short: 'Depende de qué quieras deshacer: revocar el artículo 8 y desafiliarse no son lo mismo.',
     answer:
-      'Casi todo el que hace esta pregunta está pensando en revocar la opción del artículo 8, que es dejar sin efecto la distribución especial de aportes entre el BPS y la AFAP. Eso no te saca de la AFAP: cambia cómo se reparten los aportes, y después seguís aportando a la AFAP por la parte del sueldo que supera el tope A, que el BPS fija en $ 96.279 (valores de agosto de 2026). Desafiliarse es un trámite distinto que BPS lista aparte, con sus propias condiciones. Los dos se formalizan ante BPS.',
+      'Desafiliarse es un trámite distinto de revocar la opción del artículo 8: BPS lo lista aparte, con sus propias condiciones. Los dos se formalizan ante BPS.\n' +
+      'Casi todo el que hace esta pregunta está pensando en revocar esa opción, que es dejar sin efecto la distribución especial de aportes entre el BPS y la AFAP.\n' +
+      'Revocar no te saca de la AFAP: cambia cómo se reparten los aportes, y después seguís aportando a la AFAP por la parte del sueldo que supera el tope A, que el BPS fija en $ 96.279 (valores de agosto de 2026).',
   },
   {
     question: '¿Quién puede revocar la opción del artículo 8?',
@@ -867,38 +901,85 @@ export const AFAP_FAQ: readonly AfapFaq[] = Object.freeze([
     question: '¿Qué cambia en mi bolsillo si revoco?',
     short: 'Cambia el reparto de aportes entre BPS y AFAP, no el monto que aportás.',
     answer:
-      'El aporte jubilatorio personal sigue siendo el mismo 15% del sueldo: lo que cambia es a dónde va. Con la opción del artículo 8 vigente, hasta el tope A ($ 96.279 según el BPS en agosto de 2026) se reparte mitad y mitad entre el BPS y la AFAP, entre el tope A y el tope B ($ 144.418) va todo al BPS, y del tope B para arriba va todo a la AFAP. Si revocás, pasa a ir todo al BPS hasta el tope A y todo a la AFAP por lo que lo supere. En los dos casos, lo que excede el tope C ($ 288.836) es aporte voluntario. Si eso te conviene o no depende de tu edad, tu historia laboral y los años que te faltan, y por eso el asesoramiento estima los dos escenarios. Quien te diga que sí o que no sin mirar tu historia laboral está adivinando.',
+      'El aporte jubilatorio personal sigue siendo el mismo 15% del sueldo: lo que cambia es a dónde va. Si revocás, pasa a ir todo al BPS hasta el tope A ($ 96.279 según el BPS en agosto de 2026) y todo a la AFAP por lo que lo supere.\n' +
+      'Con la opción del artículo 8 vigente, en cambio, el aporte va así:\n' +
+      '- Hasta el tope A: se reparte mitad y mitad entre el BPS y la AFAP.\n' +
+      '- Entre el tope A y el tope B ($ 144.418): va todo al BPS.\n' +
+      '- Del tope B para arriba: va todo a la AFAP.\n' +
+      'En los dos casos, lo que excede el tope C ($ 288.836) es aporte voluntario.\n' +
+      'Si revocar te conviene o no depende de tu edad, tu historia laboral y los años que te faltan, y por eso el asesoramiento estima los dos escenarios.\n' +
+      'Quien te diga que sí o que no sin mirar tu historia laboral está adivinando.',
   },
   {
     question: '¿Desde qué sueldo empieza a irme plata a la AFAP?',
     short: 'Sin la opción del artículo 8, desde el tope A: $ 96.279 (BPS, agosto de 2026).',
     answer:
-      'Depende de dos cosas y ninguna es cuánto ganás en abstracto. Primero, cuándo entraste al mercado de trabajo: si ya estabas afiliado al BPS antes del 1.º de diciembre de 2023, te rigen los artículos 7 y 8 de la Ley 16.713; si tu primer ingreso al mercado de trabajo fue desde esa fecha, te rige el artículo 22 de la Ley 20.130 y te van 5 de los 15 puntos a la cuenta individual desde el primer peso. Segundo, si hiciste la opción del artículo 8: con la opción, te entra a la AFAP desde el primer peso; sin la opción, el aporte va entero al BPS hasta el tope A y sólo lo que supera ese tope entra a la AFAP. El BPS publica los topes mes a mes y en agosto de 2026 el tope A estaba en $ 96.279, el B en $ 144.418 y el C en $ 288.836.',
+      'Desde el primer peso o sólo por lo que supera el tope A: depende de cuándo entraste al mercado de trabajo y de si hiciste la opción del artículo 8, no de cuánto ganás en abstracto.\n' +
+      'Primero, cuándo entraste al mercado de trabajo:\n' +
+      '- Si ya estabas afiliado al BPS antes del 1.º de diciembre de 2023, te rigen los artículos 7 y 8 de la Ley 16.713.\n' +
+      '- Si tu primer ingreso al mercado de trabajo fue desde esa fecha, te rige el artículo 22 de la Ley 20.130 y te van 5 de los 15 puntos a la cuenta individual desde el primer peso.\n' +
+      'Segundo, si hiciste la opción del artículo 8:\n' +
+      '- Con la opción: te entra a la AFAP desde el primer peso.\n' +
+      '- Sin la opción: el aporte va entero al BPS hasta el tope A y sólo lo que supera ese tope entra a la AFAP.\n' +
+      'El BPS publica los topes mes a mes y en agosto de 2026 el tope A estaba en $ 96.279, el B en $ 144.418 y el C en $ 288.836.',
   },
   {
     question: '¿En qué está invertida la plata de mi AFAP?',
     short: 'Sobre todo en deuda del Estado uruguayo; en acciones, casi nada.',
     answer:
-      'El BCU publica la composición del fondo consolidado en cada memoria trimestral. Al 31 de marzo de 2026, las líneas más grandes eran bonos globales en unidades indexadas (25,91% del activo total), notas multilaterales en moneda extranjera (9,05%), notas del Tesoro en UI y UP (9,76%), fideicomisos financieros en UI y UP (8,33%) y en moneda extranjera (7,78%), bonos globales en pesos (7,73%), certificados de depósito en UI (7,00%), notas de Tesorería (6,58%) y letras de regulación monetaria (5,69%). Del otro lado de la tabla, las acciones eran el 0,12% y los bonos de gobierno extranjero el 0,36%. El 81,94% del activo estaba en moneda nacional y el 17,70% en moneda extranjera.',
+      'Al 31 de marzo de 2026, lo más grande eran bonos globales: 25,91% del activo total en unidades indexadas y 7,73% en pesos. El 81,94% del activo estaba en moneda nacional y el 17,70% en moneda extranjera.\n' +
+      'El BCU publica la composición del fondo consolidado en cada memoria trimestral. Las otras líneas más grandes eran:\n' +
+      '- Notas del Tesoro: 9,76%, en UI y UP.\n' +
+      '- Notas multilaterales: 9,05%, en moneda extranjera.\n' +
+      '- Fideicomisos financieros: 8,33% en UI y UP, y 7,78% en moneda extranjera.\n' +
+      '- Certificados de depósito: 7,00%, en UI.\n' +
+      '- Notas de Tesorería: 6,58%.\n' +
+      '- Letras de regulación monetaria: 5,69%.\n' +
+      'Del otro lado de la tabla, las acciones eran el 0,12% y los bonos de gobierno extranjero el 0,36%.',
   },
   {
     question: '¿Por qué las AFAP no invierten afuera?',
     short: 'Porque la ley no lo permite: el artículo 123 es una lista cerrada de activos.',
     answer:
-      'La composición no la elige la AFAP: la acota la ley. El artículo 123 de la Ley 16.713 enumera seis categorías de activos y nada fuera de esa lista se puede comprar. La única ventana al exterior para invertir es el literal D, valores de renta fija emitidos por organismos internacionales de crédito o por gobiernos extranjeros de muy alta calificación crediticia, con un máximo de 30% del Subfondo de Crecimiento, 25% del de Acumulación y 20% del de Retiro, y además un techo de 15% sobre el Fondo de Ahorro Previsional entero. El literal E admite instrumentos de instituciones extranjeras de muy alta calificación, pero sólo para cubrir riesgos, no para invertir. Las acciones y los fondos que la lista sí habilita son los del literal B, y ese literal pide emisores uruguayos. Hay también un tope a la suma de todos los literales colocada en moneda extranjera: 45%, 40% y 15% según el subfondo. Todos esos máximos son legales y están en el artículo 123-BIS, agregado por la Ley 20.130; el BCU no los fija, publica cuánto usa cada AFAP contra ellos. Un matiz que la ley deja abierto y no vamos a resolver por vos: el mismo artículo 123-BIS prohíbe los títulos representativos de índices financieros sólo en el Subfondo de Retiro, y el artículo 123-TER nombra fondos de inversión «uruguayos o del exterior» para prohibir los que tengan por objeto inversiones vedadas.',
+      'La composición no la elige la AFAP: la acota la ley. El artículo 123 de la Ley 16.713 enumera seis categorías de activos y nada fuera de esa lista se puede comprar. La única ventana al exterior para invertir es el literal D.\n' +
+      'El literal D comprende valores de renta fija emitidos por organismos internacionales de crédito o por gobiernos extranjeros de muy alta calificación crediticia, con estos máximos:\n' +
+      '- Subfondo de Crecimiento: 30%.\n' +
+      '- Subfondo de Acumulación: 25%.\n' +
+      '- Subfondo de Retiro: 20%.\n' +
+      '- Fondo de Ahorro Previsional entero: además, un techo de 15%.\n' +
+      'La ley también acota lo que queda fuera de ese literal y lo que va en moneda extranjera:\n' +
+      '- Literal E: admite instrumentos de instituciones extranjeras de muy alta calificación, pero sólo para cubrir riesgos, no para invertir.\n' +
+      '- Acciones y fondos: los que la lista sí habilita son los del literal B, y ese literal pide emisores uruguayos.\n' +
+      '- Moneda extranjera: hay un tope a la suma de todos los literales colocada en ella, de 45%, 40% y 15% según el subfondo.\n' +
+      'Todos esos máximos son legales y están en el artículo 123-BIS, agregado por la Ley 20.130; el BCU no los fija, publica cuánto usa cada AFAP contra ellos.\n' +
+      'Hay un matiz que la ley deja abierto y no vamos a resolver por vos:\n' +
+      '- Índices financieros: el mismo artículo 123-BIS prohíbe los títulos que los representan sólo en el Subfondo de Retiro.\n' +
+      '- Fondos de inversión: el artículo 123-TER los nombra «uruguayos o del exterior» para prohibir los que tengan por objeto inversiones vedadas.',
   },
   {
     question: '¿La AFAP me cobra sobre lo que aporto o sobre lo que tengo acumulado?',
     short: 'Sobre el aporte que entra cada mes. Hoy nadie cobra sobre el saldo acumulado.',
     answer:
-      'El artículo 103 de la Ley 16.713 es tajante: sólo puede estar sujeta al cobro de comisiones la acreditación de los aportes obligatorios, y la comisión sólo puede establecerse como un porcentaje del aporte que le dio origen. En los cuadros del BCU de enero, febrero y marzo de 2026 la columna de comisión fija sobre el fondo aparece con un guion para las cuatro AFAP. Por eso el número que circula en internet suena tan feo: en marzo de 2026, entre comisión y prima del seguro, se descontaba entre el 12,3% y el 17,2% del aporte de ese mes según la AFAP. Es mucho del aporte, pero es sobre lo que entra ese mes, no sobre todo lo que juntaste. Sobre el sueldo que genera ese aporte, el mismo descuento va de 1,84% a 2,584%. Hay una excepción: si tu primer trabajo fue con el Sistema Previsional Común ya vigente, tu comisión se cobra sobre saldos los primeros treinta y seis meses, y el BCU aclara que esa comisión es 0% desde diciembre de 2023.',
+      'Sobre lo que aportás, salvo una excepción: si tu primer trabajo fue con el Sistema Previsional Común ya vigente, tu comisión se cobra sobre saldos los primeros treinta y seis meses, y el BCU aclara que esa comisión es 0% desde diciembre de 2023.\n' +
+      'El artículo 103 de la Ley 16.713 es tajante:\n' +
+      '- Qué paga comisión: sólo puede estar sujeta al cobro de comisiones la acreditación de los aportes obligatorios.\n' +
+      '- Cómo se fija: la comisión sólo puede establecerse como un porcentaje del aporte que le dio origen.\n' +
+      'En los cuadros del BCU de enero, febrero y marzo de 2026 la columna de comisión fija sobre el fondo aparece con un guion para las cuatro AFAP.\n' +
+      'Por eso el número que circula en internet suena tan feo. En marzo de 2026, lo que se descontaba entre comisión y prima del seguro cambiaba de una AFAP a otra:\n' +
+      '- Sobre el aporte de ese mes: entre el 12,3% y el 17,2%. Es mucho del aporte, pero es sobre lo que entra ese mes, no sobre todo lo que juntaste.\n' +
+      '- Sobre el sueldo que genera ese aporte: el mismo descuento va de 1,84% a 2,584%.',
   },
   {
     question: '¿Qué es la prima del seguro que me descuentan además de la comisión?',
     short:
       'El seguro colectivo de invalidez y fallecimiento. En las cuatro AFAP cuesta más que la comisión.',
     answer:
-      'Es la prima del seguro colectivo de invalidez y fallecimiento del artículo 57 de la Ley 16.713. Si te incapacitás totalmente o fallecés en actividad, tu saldo acumulado casi nunca alcanza para pagar la jubilación por incapacidad o la pensión de sobrevivencia mínimas que fija la ley: esa insuficiencia la cubre un seguro que tu AFAP contrata con una aseguradora, y la prima sale de tu aporte obligatorio. No se la queda la AFAP y no se acumula en tu cuenta. En marzo de 2026, medida sobre el aporte, la prima iba de 8,267% en República AFAP a 11,467% en AFAP SURA, contra comisiones de 4,000% y 5,760%: en las cuatro AFAP el seguro te sale más caro que la administración. Lo que aportás voluntariamente no paga esta prima.',
+      'Es la prima del seguro colectivo de invalidez y fallecimiento del artículo 57 de la Ley 16.713, que tu AFAP contrata con una aseguradora.\n' +
+      '- Qué cubre: si te incapacitás totalmente o fallecés en actividad, la insuficiencia de tu saldo acumulado, que casi nunca alcanza para pagar la jubilación por incapacidad o la pensión de sobrevivencia mínimas que fija la ley.\n' +
+      '- De dónde sale: de tu aporte obligatorio. Lo que aportás voluntariamente no paga esta prima.\n' +
+      '- A dónde no va: no se la queda la AFAP y no se acumula en tu cuenta.\n' +
+      '- Cuánto cuesta: en marzo de 2026, medida sobre el aporte, iba de 8,267% en República AFAP a 11,467% en AFAP SURA, contra comisiones de 4,000% y 5,760%.\n' +
+      '- Frente a la comisión: en las cuatro AFAP el seguro te sale más caro que la administración.',
   },
   {
     question: '¿Esto tiene que ver con la reforma de 2023?',

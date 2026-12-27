@@ -427,8 +427,12 @@
               <VIcon size="15" :color="r.yieldOnBalance.available ? 'success' : 'primary'">
                 mdi-chart-line
               </VIcon>
-              <span>
-                <strong>Rendimiento del saldo:</strong> {{ r.yieldOnBalance.detail }}
+              <div>
+                <ProseText
+                  class="mb-0"
+                  label="Rendimiento del saldo:"
+                  :text="r.yieldOnBalance.detail"
+                />
                 <NuxtLink
                   v-if="r.yieldOnBalance.productId"
                   :to="
@@ -438,7 +442,7 @@
                 >
                   Cómo funciona
                 </NuxtLink>
-              </span>
+              </div>
             </div>
 
             <!-- El ranking mide lo que la tarjeta cuesta afuera; el mapa contesta lo que rinde
@@ -580,8 +584,7 @@
         <VExpansionPanel v-for="(f, i) in faqs" :key="i">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <p class="text-body-2 mb-0" v-html="f.a" />
+            <ProseText html class="text-body-2 mb-0" :text="f.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -890,11 +893,24 @@ const faqs = [
   },
   {
     q: '¿El nuevo “interés” de Prex y Mercado Pago hace que me convenga más comprar en dólares con ellas?',
-    a: 'No. Son dos cosas separadas. El rendimiento es <strong>en pesos</strong> y no toca ninguno de los dos costos de una compra internacional: ni la comisión del emisor ni el spread de conversión. Además, en rigor no es un interés: la <strong>Ley 19.210, art. 2 lit. E)</strong> establece que el dinero electrónico “no genera intereses”, así que lo que rinde es un fondo de inversión al que tu saldo se suscribe, sin garantía de capital. Lo explicamos entero en <a href="/cuenta-remunerada-uruguay">la plata que rinde sola</a>.',
+    a:
+      'No. Son dos cosas separadas: el rendimiento es <strong>en pesos</strong> y no toca ninguno de los dos costos de una compra internacional, ni la comisión del emisor ni el spread de conversión.\n' +
+      'Además, en rigor no es un interés:\n' +
+      '- Qué dice la ley: la <strong>Ley 19.210, art. 2 lit. E)</strong> establece que el dinero electrónico “no genera intereses”.\n' +
+      '- Qué es lo que rinde: un fondo de inversión al que tu saldo se suscribe, sin garantía de capital.\n' +
+      'Lo explicamos entero en <a href="/cuenta-remunerada-uruguay">la plata que rinde sola</a>.',
   },
   {
     q: '¿Cambió algo la nueva prepaga internacional de Mercado Pago?',
-    a: 'Suma comodidad, no ahorro en dólares. Es una Mastercard prepaga internacional (física y virtual) sin costo de emisión, sin mantenimiento, sin recargo por compra en el exterior y con retiro sin comisión en cajeros Banred. Pero se sigue fondeando <strong>en pesos</strong>: como Mercado Pago Uruguay no tiene saldo en dólares, toda compra en USD pasa por su tipo de cambio, y ahí sigue el costo escondido que la deja mal parada en este ranking.',
+    a:
+      'Suma comodidad, no ahorro en dólares.\n' +
+      'Es una Mastercard prepaga internacional (física y virtual) con estas condiciones:\n' +
+      '- Emisión: sin costo.\n' +
+      '- Mantenimiento: sin mantenimiento.\n' +
+      '- Compra en el exterior: sin recargo.\n' +
+      '- Retiro en cajeros Banred: sin comisión.\n' +
+      'Pero se sigue fondeando <strong>en pesos</strong>: como Mercado Pago Uruguay no tiene saldo en dólares, toda compra en USD pasa por su tipo de cambio.\n' +
+      'Ahí sigue el costo escondido que la deja mal parada en este ranking.',
   },
 ]
 

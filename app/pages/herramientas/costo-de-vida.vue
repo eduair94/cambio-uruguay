@@ -85,7 +85,12 @@
         icon="mdi-beach"
       >
         <div class="text-subtitle-2 font-weight-bold mb-1">{{ maldonado.title }}</div>
-        <p v-for="(p, i) in maldonado.paragraphs" :key="i" class="text-body-2 mb-1">{{ p }}</p>
+        <ProseText
+          v-for="(p, i) in maldonado.paragraphs"
+          :key="i"
+          class="text-body-2 mb-1"
+          :text="p"
+        />
         <a :href="maldonado.sourceUrl" target="_blank" rel="noopener nofollow" class="text-caption">
           Decreto-Ley 14.219, art. 28 (texto vigente en IMPO)
         </a>
@@ -882,11 +887,30 @@ const faq = computed(() => [
   },
   {
     q: '¿Cuánto es la canasta básica en Uruguay?',
-    a: `El INE no publica una sola cifra: publica dos canastas, per cápita y por región. En ${cityProse[city.value]}, con valores de ${officialLines.value.period}, la Canasta Básica Alimentaria (CBA) —que es la línea de indigencia— es ${pesos(basketLines.value.cba)} por persona y por mes; la Canasta Básica Total (CBT) —la línea de pobreza— es ${pesos(basketLines.value.cbtInquilinos)} si el hogar alquila y ${pesos(basketLines.value.cbtNoInquilinos)} si no, porque la parte no alimentaria incluye el alquiler sólo para inquilinos. Son umbrales para medir la pobreza, no un presupuesto: la CBA cubre únicamente alimentos y en el mínimo. Y ojo con multiplicar: la línea de un hogar no es la per cápita por la cantidad de integrantes (hay economías de escala; para tres personas inquilinas en ${cityProse[city.value]} el INE la fijó en ${pesos(householdLine3.value)}, valores a ${INE_HOUSEHOLD_LINES_PERIOD}).`,
+    a:
+      'El INE no publica una sola cifra: publica dos canastas, per cápita y por región.\n' +
+      `En ${cityProse[city.value]}, con valores de ${officialLines.value.period}, por persona y por mes:\n` +
+      `- Canasta Básica Alimentaria (CBA): la línea de indigencia, ${pesos(basketLines.value.cba)}.\n` +
+      `- Canasta Básica Total (CBT): la línea de pobreza, ${pesos(basketLines.value.cbtInquilinos)} si el hogar alquila y ${pesos(basketLines.value.cbtNoInquilinos)} si no, porque la parte no alimentaria incluye el alquiler sólo para inquilinos.\n` +
+      'Son umbrales para medir la pobreza, no un presupuesto: la CBA cubre únicamente alimentos y en el mínimo.\n' +
+      'Y ojo con multiplicar: la línea de un hogar no es la per cápita por la cantidad de integrantes (hay economías de escala).\n' +
+      `Para tres personas inquilinas en ${cityProse[city.value]} el INE la fijó en ${pesos(householdLine3.value)}, valores a ${INE_HOUSEHOLD_LINES_PERIOD}.`,
   },
   {
     q: '¿Cuánto cuesta vivir fuera de Montevideo?',
-    a: `No hay un costo de vida oficial por departamento: el INE publica las canastas (CBA/CBT) y el ingreso de los hogares para dos regiones, Montevideo e Interior. Lo que sí publica departamento por departamento es el alquiler promedio, y en ${INE_RENT_PERIOD} iba de ${pesos(spread.masBarato.vigentes)} en ${spread.masBarato.departamento} a ${pesos(spread.masCaro.vigentes)} en ${spread.masCaro.departamento}, con ${pesos(spread.montevideo.vigentes)} en Montevideo. La calculadora le aplica al alquiler un descuento del ${Math.round((1 - model.value.interiorRentFactor) * 100)}%, que es cálculo propio sobre esos agregados —el INE no publica un promedio del interior—: despejando sus ${weighted.contratos.toLocaleString('es-UY')} contratos vigentes fuera de Montevideo da ${pesos(weighted.promedio)}, el ${Math.round(weighted.ratio * 100)}% de Montevideo. Ojo con la mediana de los 18 departamentos (${pesos(spread.medianaInterior)}, el ${Math.round(spread.ratio * 100)}%): es más baja porque cuenta departamentos y no inquilinos, y más de la mitad de los contratos del interior están en Canelones y Maldonado, que alquilan casi como Montevideo. La excepción es Maldonado: Punta del Este promedia ${pesos(puntaDelEste)} y, en contratos nuevos, el departamento entero le pasa por arriba a Montevideo. Del lado del ingreso, en el ${ineIncome.period} la mediana del hogar fue ${pesos(ineIncome.medianaHogar.montevideo)} en Montevideo y ${pesos(ineIncome.medianaHogar.interior)} en el interior: baja el costo, pero también baja lo que se cobra.`,
+    a:
+      'No hay un costo de vida oficial por departamento: el INE publica las canastas (CBA/CBT) y el ingreso de los hogares para dos regiones, Montevideo e Interior.\n' +
+      `Lo que sí publica departamento por departamento es el alquiler promedio. En ${INE_RENT_PERIOD} era:\n` +
+      `- El más barato: ${pesos(spread.masBarato.vigentes)} en ${spread.masBarato.departamento}.\n` +
+      `- El más caro: ${pesos(spread.masCaro.vigentes)} en ${spread.masCaro.departamento}.\n` +
+      `- En Montevideo: ${pesos(spread.montevideo.vigentes)}.\n` +
+      `La calculadora le aplica al alquiler un descuento del ${Math.round((1 - model.value.interiorRentFactor) * 100)}%, que es cálculo propio sobre esos agregados: el INE no publica un promedio del interior.\n` +
+      'Así se compara el alquiler del interior con el de Montevideo:\n' +
+      `- Promedio: despejando los ${weighted.contratos.toLocaleString('es-UY')} contratos vigentes del INE fuera de Montevideo da ${pesos(weighted.promedio)}, el ${Math.round(weighted.ratio * 100)}% de Montevideo.\n` +
+      `- Ojo con la mediana: la de los 18 departamentos (${pesos(spread.medianaInterior)}, el ${Math.round(spread.ratio * 100)}%) es más baja porque cuenta departamentos y no inquilinos.\n` +
+      '- Dónde están los contratos: más de la mitad de los del interior están en Canelones y Maldonado, que alquilan casi como Montevideo.\n' +
+      `- La excepción es Maldonado: Punta del Este promedia ${pesos(puntaDelEste)} y, en contratos nuevos, el departamento entero le pasa por arriba a Montevideo.\n` +
+      `Del lado del ingreso, en el ${ineIncome.period} la mediana del hogar fue ${pesos(ineIncome.medianaHogar.montevideo)} en Montevideo y ${pesos(ineIncome.medianaHogar.interior)} en el interior: baja el costo, pero también baja lo que se cobra.`,
   },
   {
     q: '¿Puedo usarlo si cobro en dólares?',

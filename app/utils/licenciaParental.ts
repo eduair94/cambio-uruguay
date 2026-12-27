@@ -280,7 +280,12 @@ export const LICENCIA_PARENTAL_FAQ: readonly LicenciaParentalFaq[] = [
     question: '¿Cuántos días de licencia por paternidad hay en Uruguay en 2026?',
     short: '20 días corridos, desde el 1.º de enero de 2026',
     answer:
-      'Veinte días continuos, que empiezan el día del parto. Para el trabajador dependiente los tres primeros los paga la empresa (Ley 18.345) y los diecisiete siguientes los paga el BPS; para el no dependiente los veinte los paga el BPS. Ese número es nuevo: la Ley 20.312 subió la licencia de forma escalonada y el último escalón entró en vigencia el 1.º de enero de 2026, así que buena parte de lo que sigue publicado afuera todavía dice trece o catorce días.',
+      'Veinte días continuos, que empiezan el día del parto.\n' +
+      'Quién los paga depende del tipo de trabajador:\n' +
+      '- Trabajador dependiente: los tres primeros los paga la empresa (Ley 18.345) y los diecisiete siguientes los paga el BPS.\n' +
+      '- No dependiente: los veinte los paga el BPS.\n' +
+      'Ese número es nuevo: la Ley 20.312 subió la licencia de forma escalonada y el último escalón entró en vigencia el 1.º de enero de 2026.\n' +
+      'Por eso, buena parte de lo que sigue publicado afuera todavía dice trece o catorce días.',
   },
   {
     question: '¿Cuánto dura la licencia por maternidad?',
@@ -293,19 +298,27 @@ export const LICENCIA_PARENTAL_FAQ: readonly LicenciaParentalFaq[] = [
     short:
       'El 100 % del promedio de los últimos 6 meses, más la cuota parte de licencia, aguinaldo y salario vacacional',
     answer:
-      'El subsidio equivale al 100 % del promedio diario o mensual de las remuneraciones de los seis meses anteriores, más la cuota parte de licencia, aguinaldo y salario vacacional generada durante el período de amparo. Para empresarios unipersonales el promedio se toma sobre los últimos doce meses de asignaciones computables. Esta página no publica un monto porque el número sale de tu propia historia laboral: si tuviste meses con horas extra o comisiones que no se repitieron, el promedio de seis meses no va a coincidir con tu último recibo.',
+      'El subsidio equivale al 100 % del promedio diario o mensual de las remuneraciones de los seis meses anteriores, más la cuota parte de licencia, aguinaldo y salario vacacional generada durante el período de amparo.\n' +
+      'Esta página no publica un monto porque el número sale de tu propia historia laboral. Hay dos casos a tener en cuenta:\n' +
+      '- Empresarios unipersonales: el promedio se toma sobre los últimos doce meses de asignaciones computables.\n' +
+      '- Meses con horas extra o comisiones: si no se repitieron, el promedio de seis meses no va a coincidir con tu último recibo.',
   },
   {
     question: '¿Puedo guardar los días de preparto para después del parto?',
     short: 'No en general, pero el parto prematuro los corre solo',
     answer:
-      'El régimen del artículo 2 de la Ley 19.161 es cesar todo trabajo seis semanas antes de la fecha presunta y no reiniciarlo hasta ocho semanas después del parto. Hay un caso en el que los días se corren solos: si el parto es prematuro —hasta las treinta y tres semanas de gestación— la licencia empieza el día del parto y se prolonga hasta completar las dieciocho semanas, así que el tramo de preparto que no se usó no se pierde.',
+      'El régimen del artículo 2 de la Ley 19.161 es cesar todo trabajo seis semanas antes de la fecha presunta y no reiniciarlo hasta ocho semanas después del parto. Hay un caso en el que los días se corren solos: si el parto es prematuro.\n' +
+      'Si el parto es prematuro (hasta las treinta y tres semanas de gestación), la licencia empieza el día del parto y se prolonga hasta completar las dieciocho semanas.\n' +
+      'En ese caso, el tramo de preparto que no se usó no se pierde.',
   },
   {
     question: '¿Qué es el medio horario por cuidados y hasta cuándo dura?',
     short: 'Media jornada, tope 4 horas, hasta los 6 meses del bebé',
     answer:
-      'Es el subsidio parental para cuidados: al terminar la licencia maternal se puede volver a trabajar media jornada, y el BPS paga las horas que no se trabajan. En cada empresa la jornada no puede exceder la mitad del horario habitual ni las cuatro horas diarias. Corre hasta que el hijo cumple seis meses —nueve si la licencia se extendió por los casos de la Ley 20.000— y no hasta el año, que es la confusión más común. Lo pueden alternar madre y padre.',
+      'Es el subsidio parental para cuidados: al terminar la licencia maternal se puede volver a trabajar media jornada, y el BPS paga las horas que no se trabajan. Corre hasta que el hijo cumple seis meses, o nueve si la licencia se extendió por la Ley 20.000.\n' +
+      '- Tope de jornada: en cada empresa no puede exceder la mitad del horario habitual ni las cuatro horas diarias.\n' +
+      '- Confusión más común: creer que corre hasta el año.\n' +
+      '- Quién lo usa: lo pueden alternar madre y padre.',
   },
   {
     question: '¿Cuánto paga el BPS por el medio horario?',

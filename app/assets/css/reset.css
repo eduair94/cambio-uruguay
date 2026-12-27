@@ -32,7 +32,7 @@
     margin: 0;
   }
 
-  :where(p, ul, ol, dl, blockquote, pre, figure) {
+  :where(p, ul, ol, dl, blockquote, pre, figure, .prose-text) {
     margin-block-end: 1em;
   }
 

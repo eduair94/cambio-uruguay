@@ -494,12 +494,9 @@ const faqItems = computed(() => [
     id: 'movilidad-bicicleta-licencia',
     question: '¿Necesito licencia o registro para andar en bicicleta eléctrica?',
     answer:
-      'Depende del departamento y de si tu bicicleta entra en la definición local de "vehículo ' +
-      'de movilidad personal". Montevideo, San José, Maldonado y Florida tienen normas para ' +
-      'vehículos de movilidad personal eléctricos, con edad mínima y algunos requisitos (la de ' +
-      'Maldonado deja afuera a las bicicletas de pedaleo asistido); la mayoría de los ' +
-      'departamentos no tiene una norma propia que hayamos encontrado. Mirá la tabla de normativa ' +
-      'de arriba para el tuyo.',
+      'Depende del departamento y de si tu bicicleta entra en la definición local de "vehículo de movilidad personal". Mirá la tabla de normativa de arriba para el tuyo.\n' +
+      '- Montevideo, San José, Maldonado y Florida: tienen normas para vehículos de movilidad personal eléctricos, con edad mínima y algunos requisitos (la de Maldonado deja afuera a las bicicletas de pedaleo asistido).\n' +
+      '- La mayoría de los departamentos: no tiene una norma propia que hayamos encontrado.',
   },
   {
     id: 'movilidad-bicicleta-donde',

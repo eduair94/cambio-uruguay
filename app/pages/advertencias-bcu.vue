@@ -71,7 +71,7 @@
           {{ a }}
         </VChip>
       </div>
-      <p class="text-body-2 mb-3">{{ CHAIN_SCHEME_NOTE }}</p>
+      <ProseText class="text-body-2 mb-3" :text="CHAIN_SCHEME_NOTE" />
       <VBtn
         :to="localePath(CHAIN_SCHEME_GUIDE.to)"
         size="small"

@@ -160,7 +160,7 @@ describe('personal-economy FAQ catalogue', () => {
     // aparecer, este test cae.
     const banco = getFaq('sueldo-banco-que-elige-la-empresa')
     expect(banco?.answer).toMatch(
-      /elegir libremente la institución de intermediación financiera.+hasta tanto el trabajador haga uso de su facultad de elegir la institución/
+      /elegir libremente la institución de intermediación financiera.+hasta tanto el trabajador haga uso de su facultad de elegir la institución/s
     )
     expect(banco?.answer).not.toMatch(/cada elección/)
     expect(banco?.shortAnswer).not.toMatch(/cada elección/)
@@ -266,7 +266,7 @@ describe('personal-economy FAQ catalogue', () => {
 
     // Código Civil: la cesión no te es oponible sin notificación, y hay tres días para negarla.
     expect(getFaq('compraron-mi-deuda-cesion')?.answer).toMatch(
-      /ineficaz en cuanto al deudor.+dentro de los tres días de notificada la cesión/
+      /ineficaz en cuanto al deudor.+dentro de los tres días de notificada la cesión/s
     )
 
     // Ley 17.250 art. 31 lit. I: 60 días para rescindir, 15 para que procesen la baja. Y decimos

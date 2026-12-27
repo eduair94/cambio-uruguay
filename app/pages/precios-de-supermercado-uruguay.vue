@@ -626,7 +626,7 @@
           <VCol v-for="card in methodCards" :key="card.title" cols="12" md="6">
             <VCard variant="outlined" class="pa-4 h-100">
               <p class="text-subtitle-2 font-weight-bold mb-1">{{ card.title }}</p>
-              <p class="text-body-2 mb-0" v-html="card.body" />
+              <ProseText html class="text-body-2 mb-0" :text="card.body" />
             </VCard>
           </VCol>
         </VRow>
@@ -645,7 +645,7 @@
           <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" md="4">
             <VCard variant="outlined" class="pa-4 h-100" :to="localePath(link.to)">
               <p class="text-subtitle-2 font-weight-bold mb-1">{{ link.title }}</p>
-              <p class="text-body-2 text-medium-emphasis mb-0">{{ link.body }}</p>
+              <ProseText class="text-body-2 text-medium-emphasis mb-0" :text="link.body" />
             </VCard>
           </VCol>
         </VRow>
@@ -1187,7 +1187,12 @@ const levelLabel = (ratio?: number | null): string => {
 const methodCards = [
   {
     title: 'La fuente es el Estado, no nosotros',
-    body: 'Los precios los declaran los comercios al SIPC, el Sistema de Información de Precios al Consumidor del Ministerio de Economía y Finanzas (Unidad Defensa del Consumidor). Informar es obligatorio y diario para los minoristas de alimentos que integran una cadena de dos o más locales o tienen al menos tres cajas, y para las farmacias de cadenas de tres o más locales. <code>precios.gub.uy</code> redirige a <a href="https://www.precios.uy/" target="_blank" rel="noopener">precios.uy</a>: es el mismo sistema oficial. Acá no se releva ningún precio a mano.',
+    body:
+      'Los precios los declaran los comercios al SIPC, el Sistema de Información de Precios al Consumidor del Ministerio de Economía y Finanzas (Unidad Defensa del Consumidor). Acá no se releva ningún precio a mano.\n' +
+      'Informar es obligatorio y diario para:\n' +
+      '- Minoristas de alimentos: los que integran una cadena de dos o más locales o tienen al menos tres cajas.\n' +
+      '- Farmacias: las de cadenas de tres o más locales.\n' +
+      '<code>precios.gub.uy</code> redirige a <a href="https://www.precios.uy/" target="_blank" rel="noopener">precios.uy</a>: es el mismo sistema oficial.',
   },
   {
     title: 'Una góndola vieja no encabeza',
@@ -1199,7 +1204,13 @@ const methodCards = [
   },
   {
     title: 'El histórico: el oficial y el de acá',
-    body: `El SIPC guarda desde 2007 los precios de 219 presentaciones (85 productos) y los publica como <a href="https://catalogodatos.gub.uy/organization/defensa-del-consumidor" target="_blank" rel="noopener">datos abiertos</a>: una serie de 2007 a 2022 y, desde 2023, un conjunto por año con los precios diarios, que se actualiza cada tres meses (el de 2026, actualizado el 10/11/2026, llega hasta setiembre). Su comparador muestra los locales que informaron el producto en los últimos tres días, con el precio y la fecha. La diferencia con lo de acá es el momento: la lectura de cada día se guarda ese mismo día, desde el ${preciosDayLabel(PRECIOS_ARCHIVE_SINCE)}, y la ficha de cada artículo muestra su serie sin esperar a que se actualice el archivo oficial.`,
+    body:
+      `La diferencia entre el histórico oficial y el de acá es el momento: acá la lectura de cada día se guarda ese mismo día, desde el ${preciosDayLabel(PRECIOS_ARCHIVE_SINCE)}, y el archivo oficial se actualiza cada tres meses.\n` +
+      'La ficha de cada artículo muestra su serie sin esperar a que se actualice el archivo oficial.\n' +
+      'El SIPC guarda desde 2007 los precios de 219 presentaciones (85 productos) y los publica como <a href="https://catalogodatos.gub.uy/organization/defensa-del-consumidor" target="_blank" rel="noopener">datos abiertos</a>:\n' +
+      '- De 2007 a 2022: una serie.\n' +
+      '- Desde 2023: un conjunto por año con los precios diarios (el de 2026, actualizado el 10/11/2026, llega hasta setiembre).\n' +
+      'El comparador del SIPC muestra los locales que informaron el producto en los últimos tres días, con el precio y la fecha.',
   },
   {
     title: 'Las ofertas cuentan',
@@ -1299,7 +1310,11 @@ const faqItems = computed<FaqItem[]>(() => [
     id: 'fuente',
     question: '¿De dónde salen estos precios?',
     answer:
-      'Los declaran los propios comercios al SIPC, el Sistema de Información de Precios al Consumidor del Ministerio de Economía y Finanzas (Unidad Defensa del Consumidor). Informar es obligatorio para los minoristas de alimentos que integran una cadena de dos o más locales o tienen al menos tres cajas, y para las farmacias de cadenas de tres o más locales. Es información pública y oficial; acá se lee todos los días, se guarda y se compara.',
+      'Los declaran los propios comercios al SIPC, el Sistema de Información de Precios al Consumidor del Ministerio de Economía y Finanzas (Unidad Defensa del Consumidor).\n' +
+      'Informar es obligatorio para:\n' +
+      '- Minoristas de alimentos: los que integran una cadena de dos o más locales o tienen al menos tres cajas.\n' +
+      '- Farmacias: las de cadenas de tres o más locales.\n' +
+      'Es información pública y oficial; acá se lee todos los días, se guarda y se compara.',
   },
   {
     id: 'impuestos',
@@ -1316,7 +1331,13 @@ const faqItems = computed<FaqItem[]>(() => [
   {
     id: 'historico',
     question: '¿Dónde está el histórico de precios?',
-    answer: `El SIPC guarda desde 2007 los precios de 219 presentaciones (85 productos) y los publica como datos abiertos en el catálogo del Estado (catalogodatos.gub.uy): una serie de 2007 a 2022 y, desde 2023, un conjunto por año con los precios diarios, que se actualiza cada tres meses (el de 2026, actualizado el 10/11/2026, llega hasta setiembre). Su comparador muestra los locales que informaron el producto en los últimos tres días. Acá la lectura de cada día se guarda ese mismo día, desde el ${preciosDayLabel(PRECIOS_ARCHIVE_SINCE)}, y la ficha de cada artículo muestra su serie.`,
+    answer:
+      'El SIPC guarda desde 2007 los precios de 219 presentaciones (85 productos) y los publica como datos abiertos en el catálogo del Estado (catalogodatos.gub.uy).\n' +
+      'Los datos abiertos están partidos así:\n' +
+      '- De 2007 a 2022: una serie.\n' +
+      '- Desde 2023: un conjunto por año con los precios diarios, que se actualiza cada tres meses (el de 2026, actualizado el 10/11/2026, llega hasta setiembre).\n' +
+      'El comparador del SIPC muestra los locales que informaron el producto en los últimos tres días.\n' +
+      `Acá la lectura de cada día se guarda ese mismo día, desde el ${preciosDayLabel(PRECIOS_ARCHIVE_SINCE)}, y la ficha de cada artículo muestra su serie.`,
   },
   {
     id: 'canasta-completa',

@@ -244,7 +244,7 @@
             <tr v-for="row in comparison.rows" :key="row.id" :class="{ 'best-row': row.best }">
               <td data-label="">
                 <span class="font-weight-medium">{{ row.label }}</span>
-                <span class="d-block text-caption text-medium-emphasis">{{ row.detail }}</span>
+                <ProseText class="text-caption text-medium-emphasis mb-0" :text="row.detail" />
               </td>
               <td data-label="Ganás" class="text-right font-weight-bold">{{ money(row.gain) }}</td>
               <td data-label="Rinde por año" class="text-right">{{ pct(row.annual) }}</td>

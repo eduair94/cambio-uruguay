@@ -1144,81 +1144,178 @@ export const LOWWAGE_FAQ: readonly LowWageFaq[] = Object.freeze([
     question: '¿Es legal que me ofrezcan 25.000 pesos por jornada completa?',
     short: 'No, si es jornada completa: el mínimo es $ 25.383 desde el 1.º de julio de 2026.',
     answer:
-      'El Decreto 319/025 fijó el Salario Mínimo Nacional en $ 24.572 desde el 1.º de enero de 2026 y en $ 25.383 desde el 1.º de julio; el Decreto 333/026 lo sube a $ 26.300 desde el 1.º de enero de 2027 y a $ 27.150 desde el 1.º de julio de 2027. Para una jornada completa, un nominal de 25.000 está por debajo de ese piso y no es legal. Tres aclaraciones. La primera desarma la cuenta que suelen hacer para justificarlo: el SMN es un monto MENSUAL para la jornada completa, no una tarifa por hora que se prorratea. Si trabajás de lunes a viernes ocho horas, tu mes da unas 173 horas y no 200, y eso no rebaja tu piso: te corresponde el mínimo entero igual. Los divisores del decreto —25 para el jornal, 200 para la hora, o sea $ 126,92 la hora— existen para quien cobra por día o por hora. La segunda: si el puesto es realmente de jornada reducida, el piso sí se calcula por esa vía horaria, así que 25.000 por 20 horas semanales no es un incumplimiento. La tercera, y es la más importante: el SMN es el piso del país entero y casi nunca es tu piso. Si tu actividad tiene Consejo de Salarios —y la mayor parte de la actividad privada lo tiene—, el mínimo real lo fija el laudo de tu grupo, subgrupo y categoría, y suele estar bastante por encima del mínimo nacional. Cobrar más que el SMN no prueba que te estén pagando bien.',
+      'No. Para una jornada completa, un nominal de 25.000 está por debajo del piso del Salario Mínimo Nacional (SMN) y no es legal.\n' +
+      'Los montos del SMN, según la fecha:\n' +
+      '- Desde el 1.º de enero de 2026: $ 24.572, fijado por el Decreto 319/025.\n' +
+      '- Desde el 1.º de julio: $ 25.383, fijado por el mismo decreto.\n' +
+      '- Desde el 1.º de enero de 2027: $ 26.300, por el Decreto 333/026.\n' +
+      '- Desde el 1.º de julio de 2027: $ 27.150, también por el Decreto 333/026.\n' +
+      'Suelen justificarlo con una cuenta por hora. Lo que hay que aclarar:\n' +
+      '- Jornada completa: el SMN es un monto MENSUAL, no una tarifa por hora que se prorratea.\n' +
+      '- Si trabajás de lunes a viernes ocho horas: tu mes da unas 173 horas y no 200, y eso no rebaja tu piso. Te corresponde el mínimo entero igual.\n' +
+      '- Si cobrás por día o por hora: para eso existen los divisores del decreto, 25 para el jornal y 200 para la hora, o sea $ 126,92 la hora.\n' +
+      '- Si el puesto es realmente de jornada reducida: el piso sí se calcula por esa vía horaria, así que 25.000 por 20 horas semanales no es un incumplimiento.\n' +
+      'La aclaración más importante: el SMN es el piso del país entero y casi nunca es tu piso. Cobrar más que el SMN no prueba que te estén pagando bien.\n' +
+      'Si tu actividad tiene Consejo de Salarios, y la mayor parte de la actividad privada lo tiene, el mínimo real lo fija el laudo de tu grupo, subgrupo y categoría. Suele estar bastante por encima del mínimo nacional.',
   },
   {
     question: '¿Y 9 horas de trabajo? ¿Se puede?',
     short: 'Nueve horas de presencia sí; nueve horas trabajadas no.',
     answer:
-      'El tope de trabajo efectivo es de 8 horas por día. Una ventana de nueve horas —de 9 a 18, la más común de todas— es legal cuando la hora del medio es descanso intermedio que no se computa: eso es la jornada discontinua, cuyo corte va de 2 a 2 horas y media y sólo puede reducirse a una hora si están de acuerdo trabajador y empleador y media comunicación a la Inspección General del Trabajo. Con ese corte trabajás 8 y estás dentro de la ley. Ahora, si el corte es de media hora, la cosa cambia y en contra de la intuición: en la jornada continua esa media hora se computa como trabajo efectivo, así que la misma ventana de nueve horas son 8 horas y media TRABAJADAS, y esa media hora diaria es hora extra con 100 % de recargo. El corte corto se paga y el largo no: es asimétrico y es donde se pierde plata sin darse cuenta. Un corte declarado de 45 minutos no encaja en ninguna de las dos figuras y conviene preguntarlo por escrito.',
+      'Sí, si no pasás de 8 horas de trabajo efectivo por día, que es el tope. Una ventana de nueve horas (de 9 a 18, la más común de todas) es legal cuando la hora del medio es descanso intermedio que no se computa.\n' +
+      'La diferencia está en cuánto dura el corte:\n' +
+      '- De 2 a 2 horas y media: es el corte de la jornada discontinua, la que tiene ese descanso que no se computa.\n' +
+      '- De una hora: el corte de la discontinua sólo puede reducirse a eso si están de acuerdo trabajador y empleador y media comunicación a la Inspección General del Trabajo. Así trabajás 8 y estás dentro de la ley.\n' +
+      '- De media hora: la cosa cambia y en contra de la intuición, porque en la jornada continua esa media hora se computa como trabajo efectivo.\n' +
+      '- Nueve horas con corte de media hora: son 8 horas y media TRABAJADAS, y esa media hora diaria es hora extra con 100 % de recargo.\n' +
+      'El corte corto se paga y el largo no: es asimétrico y es donde se pierde plata sin darse cuenta.\n' +
+      'Un corte declarado de 45 minutos no encaja en ninguna de las dos figuras y conviene preguntarlo por escrito.',
   },
   {
     question:
       'Trabajo 42,5 horas por semana. Estoy por debajo de 44, ¿entonces no hay horas extra?',
     short: 'Sí las hay. El tope diario corre por su cuenta y no se compensa con la semana.',
     answer:
-      'Es el error de lectura más caro de esta página. La jornada tiene un doble límite: no más de 8 horas por día Y no más de 44 semanales en el comercio o 48 en la industria. Son dos topes autónomos, no un promedio. Si hacés 8 horas y media cinco días, tu semana da 42,5 —por debajo de las 44— y aun así generaste media hora extra por día, dos horas y media por semana, porque cada día pasaste el tope diario. La Ley 15.996 define la hora extra como la que excede «el límite horario aplicable», y el diario es uno de los aplicables. La misma ley pone un tope de 8 horas extra por semana que el empleador puede disponer, y sólo el Poder Ejecutivo puede autorizar excepciones.',
+      'Puede haberlas igual. La jornada tiene un doble límite: no más de 8 horas por día Y no más de 44 semanales en el comercio o 48 en la industria.\n' +
+      'Es el error de lectura más caro de esta página: son dos topes autónomos, no un promedio.\n' +
+      'Si hacés 8 horas y media cinco días, la cuenta queda así:\n' +
+      '- Tope semanal: tu semana da 42,5, por debajo de las 44.\n' +
+      '- Tope diario: lo pasaste cada día, y por eso generaste media hora extra por día.\n' +
+      '- Total de horas extra: dos horas y media por semana.\n' +
+      'La Ley 15.996 define la hora extra como la que excede «el límite horario aplicable», y el diario es uno de los aplicables.\n' +
+      'La misma ley pone un tope de 8 horas extra por semana que el empleador puede disponer, y sólo el Poder Ejecutivo puede autorizar excepciones.',
   },
   {
     question: '¿Cuánto me queda en la mano de 25.000 o de 30.000?',
     short: 'Alrededor de un 19,6 % menos: $ 20.100 y $ 24.120 respectivamente.',
     answer:
-      'En esta banda el IRPF da cero, así que el descuento es todo aportes personales: 15 % de jubilatorio, FONASA según tu situación familiar y 0,1 % de Fondo de Reconversión Laboral. Para una persona sola sin hijos son 19,6 puntos. Un nominal de 25.000 deja $ 20.100 líquidos; 30.000 deja $ 24.120; y el Salario Mínimo Nacional completo, $ 25.383, deja $ 20.408. Ese último número es el que conviene mirar de cerca, porque es el que se compara con el alquiler.',
+      'Para una persona sola sin hijos, un nominal de 25.000 deja $ 20.100 líquidos y uno de 30.000 deja $ 24.120.\n' +
+      'En esta banda el IRPF da cero, así que el descuento es todo aportes personales:\n' +
+      '- Jubilatorio: 15 %.\n' +
+      '- FONASA: según tu situación familiar.\n' +
+      '- Fondo de Reconversión Laboral: 0,1 %.\n' +
+      'Para esa persona sola sin hijos, los aportes son 19,6 puntos.\n' +
+      'El Salario Mínimo Nacional completo, $ 25.383, le deja $ 20.408. Ese último número es el que conviene mirar de cerca, porque es el que se compara con el alquiler.',
   },
   {
     question: 'Entonces, ¿cómo hace la gente para vivir con eso?',
     short: 'Mayoritariamente, no lo hace sola: ese sueldo es medio ingreso de un hogar.',
     answer:
-      'Hay que decirlo con los números y sin épica. El alquiler promedio de los contratos NUEVOS en Montevideo, según el INE, ronda los $ 23.800 por mes. El líquido del Salario Mínimo Nacional completo es $ 20.408. La cuenta no cierra: el sueldo entero no paga el alquiler promedio, y todavía falta comer. El INE publica además la línea de pobreza por hogar, y para un hogar de una persona inquilina en Montevideo está por encima de ese líquido. O sea que la respuesta a la pregunta no es un truco de administración doméstica: con ese sueldo, solo y alquilando en Montevideo, no se vive. Lo que sí ocurre, y es lo que se ve todos los días, es alguna de estas tres: el hogar tiene un segundo ingreso; la persona no paga alquiler, casi siempre porque sigue en casa de la familia —y ahí la línea de pobreza aplicable es mucho más baja y el sueldo sí la supera—; o vive en el interior, donde tanto el alquiler como la línea son menores. Vale como referencia que la mediana del ingreso per cápita del país está bastante por encima de ese líquido: no es que el país entero gane esto, es que esta banda existe y es visible.',
+      'Con ese sueldo, solo y alquilando en Montevideo, no se vive: el sueldo entero no paga el alquiler promedio, y todavía falta comer.\n' +
+      'Hay que decirlo con los números y sin épica:\n' +
+      '- Alquiler promedio: en los contratos NUEVOS en Montevideo ronda los $ 23.800 por mes, según el INE.\n' +
+      '- Sueldo en mano: el líquido del Salario Mínimo Nacional completo es $ 20.408.\n' +
+      '- Línea de pobreza: el INE la publica por hogar, y para un hogar de una persona inquilina en Montevideo está por encima de ese líquido.\n' +
+      'O sea que la respuesta no es un truco de administración doméstica. Lo que sí ocurre, y es lo que se ve todos los días, es alguna de estas tres cosas:\n' +
+      '- Segundo ingreso: el hogar tiene otro además de ese sueldo.\n' +
+      '- Sin alquiler: la persona no lo paga, casi siempre porque sigue en casa de la familia. Ahí la línea de pobreza aplicable es mucho más baja y el sueldo sí la supera.\n' +
+      '- En el interior: la persona vive donde tanto el alquiler como la línea son menores.\n' +
+      'Vale como referencia que la mediana del ingreso per cápita del país está bastante por encima de ese líquido: no es que el país entero gane esto, es que esta banda existe y es visible.',
   },
   {
     question: '¿Cuánto sale una pensión o una habitación en Montevideo?',
     short:
       'Medimos 148 avisos: la mediana de una pensión es $ 9.000 y la de una habitación $ 11.500.',
     answer:
-      'Es el precio que ningún organismo publica —el INE abre el alquiler por departamento, pero de viviendas completas—, así que lo medimos: 148 avisos únicos de pensiones y habitaciones en alquiler en Montevideo, en Mercado Libre, el 11 de agosto de 2026. Quedaron 140 con un precio mensual legible en pesos, y el reparto es este: la mediana general es $ 10.900, el primer cuartil $ 8.900 y el tercero $ 15.000, con un mínimo de $ 4.900 y un máximo de $ 39.000. Separando por tipo, la pensión o residencia tiene una mediana de $ 9.000 y la habitación en un apartamento compartido, $ 11.500. Tres advertencias que van con el número. Son precios PEDIDOS, no cerrados. Es un portal, un día y una ciudad. Y 92 de los 144 avisos en pesos se anuncian como residencia o pensión estudiantil, concentrados en Centro, Cordón, Aguada y Tres Cruces, así que la muestra está inclinada hacia ese público y esa zona. Además, sólo 3 avisos aclaran en el título si los servicios están incluidos: preguntá siempre qué entra en el precio, porque entre "con todo incluido" y "más gastos" hay varios miles de pesos de diferencia.',
+      'La pensión o residencia tiene una mediana de $ 9.000 y la habitación en un apartamento compartido, de $ 11.500, según los avisos de Montevideo que medimos en Mercado Libre el 11 de agosto de 2026.\n' +
+      'Es el precio que ningún organismo publica: el INE abre el alquiler por departamento, pero de viviendas completas. Por eso medimos 148 avisos únicos de pensiones y habitaciones en alquiler.\n' +
+      'Quedaron 140 con un precio mensual legible en pesos, y el reparto es este:\n' +
+      '- Mediana general: $ 10.900.\n' +
+      '- Primer cuartil: $ 8.900.\n' +
+      '- Tercer cuartil: $ 15.000.\n' +
+      '- Mínimo: $ 4.900.\n' +
+      '- Máximo: $ 39.000.\n' +
+      'Tres advertencias van con el número:\n' +
+      '- Precios PEDIDOS: no son cerrados.\n' +
+      '- Alcance: es un portal, un día y una ciudad.\n' +
+      '- Muestra inclinada: 92 de los 144 avisos en pesos se anuncian como residencia o pensión estudiantil, concentrados en Centro, Cordón, Aguada y Tres Cruces, así que pesan más ese público y esa zona.\n' +
+      'Además, sólo 3 avisos aclaran en el título si los servicios están incluidos.\n' +
+      'Preguntá siempre qué entra en el precio, porque entre "con todo incluido" y "más gastos" hay varios miles de pesos de diferencia.',
   },
   {
     question: '¿Y si comparto, o me voy a vivir en pareja? ¿Ahí sí cierra?',
     short: 'Mejora muchísimo, pero con el mínimo nacional sigue sin cerrar salvo sin alquiler.',
     answer:
-      'Compartir es lo que más mueve la aguja, porque el alquiler es el gasto grande: pasar de un monoambiente propio (promedio de contratos nuevos en Montevideo, $ 23.814 según el INE de junio de 2026) a una habitación ($ 11.500 de mediana medida) o a una pensión ($ 9.000) recorta más de la mitad de la vivienda. Aun así, con el líquido del Salario Mínimo Nacional y un presupuesto austero —comida, servicios, dos boletos por día, copagos y limpieza—, ninguno de esos dos arreglos llega a fin de mes por su cuenta. En pareja con dos sueldos iguales el hogar entra apenas por encima de la línea de pobreza que el INE publica para dos personas inquilinas en Montevideo, pero el presupuesto sigue por encima de lo que entra: alcanza para no ser contado como pobre, no para que sobre. El único arreglo donde la cuenta cierra sin acrobacias es sin alquiler, y por eso "me voy a vivir solo" es el momento exacto en que el mismo sueldo deja de alcanzar.',
+      'Compartir es lo que más mueve la aguja, pero con el líquido del Salario Mínimo Nacional el único arreglo donde la cuenta cierra sin acrobacias es sin alquiler.\n' +
+      'El alquiler es el gasto grande: pasar de un monoambiente propio a una habitación o a una pensión recorta más de la mitad de la vivienda.\n' +
+      '- Monoambiente propio: $ 23.814, promedio de contratos nuevos en Montevideo según el INE de junio de 2026.\n' +
+      '- Habitación: $ 11.500 de mediana medida.\n' +
+      '- Pensión: $ 9.000.\n' +
+      'Aun así, con ese salario mínimo y un presupuesto austero (comida, servicios, dos boletos por día, copagos y limpieza), pasa esto:\n' +
+      '- Habitación o pensión: ninguno de esos dos arreglos llega a fin de mes por su cuenta.\n' +
+      '- En pareja con dos sueldos mínimos: el hogar entra apenas por encima de la línea de pobreza que el INE publica para dos personas inquilinas en Montevideo.\n' +
+      '- Presupuesto de esa pareja: sigue por encima de lo que entra. Alcanza para no ser contado como pobre, no para que sobre.\n' +
+      'Por eso "me voy a vivir solo" es el momento exacto en que el mismo sueldo deja de alcanzar.',
   },
   {
     question: '¿Cuánto se va en comida y cuánto queda para salir?',
     short: 'Comer al piso del INE son $ 6.628 al mes; salir es lo primero que se recorta.',
     answer:
-      'El INE publica la Canasta Básica Alimentaria per cápita, que es la línea de indigencia: $ 6.628 por persona y por mes en Montevideo y $ 5.685 en el interior, a diciembre de 2025. Eso es el piso alimentario, no lo que gasta comiendo una persona real; el presupuesto austero que usa esta página para comparar arreglos toma $ 9.750, que es tres cuartos del gasto típico del modelo del sitio. Sumando servicios, transporte y limpieza, en la banda de 25.000 a 30.000 lo que queda para ocio, ahorro e imprevistos es cero o negativo en todos los arreglos con alquiler. Dicho en cosas: el boleto urbano con tarjeta STM cuesta $ 52 desde el 5 de enero de 2026, así que ir y volver al trabajo veintidós días son $ 2.288, más que un mes de teléfono. Cuando el margen es negativo, lo primero que se recorta no es el ocio: ya estaba recortado.',
+      'En la banda de 25.000 a 30.000, sumando a la comida servicios, transporte y limpieza, lo que queda para ocio, ahorro e imprevistos es cero o negativo en todos los arreglos con alquiler.\n' +
+      'Para la comida hay dos referencias, por persona y por mes:\n' +
+      '- Piso alimentario: $ 6.628 en Montevideo y $ 5.685 en el interior, a diciembre de 2025. Es la Canasta Básica Alimentaria per cápita que publica el INE, o sea la línea de indigencia, no lo que gasta comiendo una persona real.\n' +
+      '- Presupuesto austero: $ 9.750, que es tres cuartos del gasto típico del modelo del sitio. Es el que usa esta página para comparar arreglos.\n' +
+      'Dicho en cosas: el boleto urbano con tarjeta STM cuesta $ 52 desde el 5 de enero de 2026, así que ir y volver al trabajo veintidós días son $ 2.288, más que un mes de teléfono.\n' +
+      'Cuando el margen es negativo, lo primero que se recorta no es el ocio: ya estaba recortado.',
   },
   {
     question: 'Si el sueldo no alcanza, ¿puedo tener otro trabajo?',
     short: 'Sí, pero el límite práctico no es la ley: es el descanso semanal.',
     answer:
-      'Tener más de un empleo no está prohibido y los topes de jornada se miden por empleador, así que dos vínculos de media jornada no infringen nada. El que no se puede pisar es el descanso semanal: en el comercio son 36 horas consecutivas y en la industria un día después de seis de trabajo. Con una ventana de nueve horas de lunes a viernes, más el traslado, lo que queda disponible no da para un segundo empleo de jornada completa; da para trabajo por hora, fines de semana o changas. Conviene además revisar si tu contrato tiene cláusula de exclusividad o de no competencia, que es una obligación contractual y no legal, pero existe y se aplica.',
+      'Sí: tener más de un empleo no está prohibido y los topes de jornada se miden por empleador, así que dos vínculos de media jornada no infringen nada.\n' +
+      'Antes de tomar otro trabajo, mirá estos puntos:\n' +
+      '- Descanso semanal: es el que no se puede pisar. En el comercio son 36 horas consecutivas y en la industria un día después de seis de trabajo.\n' +
+      '- Tiempo disponible: con una ventana de nueve horas de lunes a viernes, más el traslado, lo que queda no da para un segundo empleo de jornada completa; da para trabajo por hora, fines de semana o changas.\n' +
+      '- Tu contrato: conviene además revisar si tiene cláusula de exclusividad o de no competencia, que es una obligación contractual y no legal, pero existe y se aplica.',
   },
   {
     question: '¿Y estudiar? ¿Tengo derecho a algo?',
     short: 'Sí: licencia por estudio paga, de 6 a 12 días al año según tus horas.',
     answer:
-      'La Ley 18.345, con la redacción de la Ley 18.458, da licencia por estudio a los trabajadores de la actividad privada: como mínimo 6 días anuales si trabajás hasta 36 horas semanales, 9 días si hacés más de 36 y menos de 48, y 12 días con 48 horas semanales. Hace falta más de seis meses de antigüedad en la empresa. Se toma fraccionada, hasta 3 días por vez incluyendo el día del examen, prueba de revisión o evaluación, y se justifica con certificado del instituto donde cursás. Es un mínimo legal: el laudo de tu sector puede darte más días, así que conviene mirarlo antes de asumir que son seis.',
+      'Sí: la Ley 18.345, con la redacción de la Ley 18.458, da licencia por estudio a los trabajadores de la actividad privada con más de seis meses de antigüedad en la empresa.\n' +
+      'Los días anuales, como mínimo, dependen de tus horas semanales:\n' +
+      '- Hasta 36 horas: 6 días.\n' +
+      '- Más de 36 y menos de 48: 9 días.\n' +
+      '- Con 48 horas: 12 días.\n' +
+      'Se toma fraccionada, hasta 3 días por vez incluyendo el día del examen, prueba de revisión o evaluación, y se justifica con certificado del instituto donde cursás.\n' +
+      'Es un mínimo legal: el laudo de tu sector puede darte más días, así que conviene mirarlo antes de asumir que son seis.',
   },
   {
     question: '¿De verdad la mayoría de los avisos pide nueve horas, o me tocó a mí?',
     short: 'En el relevamiento propio, nueve horas fue la ventana más declarada de todas.',
     answer:
-      'Se leyeron 150 avisos de Montevideo de un portal de empleo en un día. Sesenta y nueve declaraban una franja horaria concreta, y de ésos 36 —algo más de la mitad— declaraban una ventana de nueve horas o más, con 30 avisos en nueve horas exactas contra 17 en ocho. O sea que la ventana de nueve es la más frecuente, por encima de la de ocho. Es una foto de un día, un portal y una ciudad, y así hay que leerla: no mide el mercado laboral del país. Pero alcanza para contestar la pregunta que importaba, que era si la impresión de quien recibe las llamadas es un sesgo suyo. No lo es.',
+      'No es un sesgo tuyo: de los avisos leídos que declaraban una franja horaria concreta, algo más de la mitad tenía una ventana de nueve horas o más.\n' +
+      'Se leyeron 150 avisos de Montevideo de un portal de empleo en un día:\n' +
+      '- Con franja horaria concreta: sesenta y nueve.\n' +
+      '- Con nueve horas o más: 36 de ésos.\n' +
+      '- Nueve horas exactas: 30, contra 17 en ocho. Es la ventana más frecuente.\n' +
+      'Es una foto de un día, un portal y una ciudad, y así hay que leerla: no mide el mercado laboral del país. Pero alcanza para contestar esta pregunta.',
   },
   {
     question: '¿Por qué tan pocos avisos dicen el sueldo?',
     short: 'De 498 avisos, sólo 68 publicaron un número que sirva: 1 de cada 7.',
     answer:
-      'En el mismo relevamiento, 119 de 498 avisos traían un salario mensual. Pero al mirarlos apareció algo que obliga a limpiar la muestra: 51 de esos 119 declaran $ 111.111 o $ 111.110. No es un sueldo, es un relleno para completar un campo obligatorio, y lo usan nueve empresas distintas de la muestra; aparece en puestos donde el número es evidentemente imposible. Descontado eso quedan 68 avisos con un monto legible, o sea el 13,7 % del total. Entre ésos la mediana es $ 38.000 y el primer cuartil $ 31.369. Conviene ser prudente con esa mediana: publicar el sueldo es una herramienta de reclutamiento, así que los avisos que lo muestran no son una muestra al azar de los que existen. Es razonable que la banda de 25.000 a 30.000 esté sobrerrepresentada entre los que NO lo dicen, y ése es justamente el motivo por el que uno se entera recién en la llamada.',
+      'Publicar el sueldo es una herramienta de reclutamiento, y es razonable que la banda de 25.000 a 30.000 esté sobrerrepresentada entre los avisos que NO lo dicen. Por eso uno se entera recién en la llamada.\n' +
+      'En el mismo relevamiento, los números son éstos:\n' +
+      '- Con salario mensual: 119 de 498 avisos.\n' +
+      '- Con un monto de relleno: 51 de esos 119 declaran $ 111.111 o $ 111.110.\n' +
+      '- Con un monto legible: descontado eso quedan 68 avisos, o sea el 13,7 % del total.\n' +
+      '- Sueldos entre los legibles: la mediana es $ 38.000 y el primer cuartil $ 31.369.\n' +
+      'El monto de relleno no es un sueldo: sirve para completar un campo obligatorio y obliga a limpiar la muestra. Lo usan nueve empresas distintas de la muestra y aparece en puestos donde el número es evidentemente imposible.\n' +
+      'Conviene ser prudente con esa mediana: los avisos que muestran el sueldo no son una muestra al azar de los que existen.',
   },
   {
     question: 'Me ofrecen un fijo bajo «más comisiones». ¿Eso arregla el mínimo?',
     short: 'No. El piso se mide contra lo que la empresa se obliga a pagar.',
     answer:
-      'En el relevamiento, diez de los avisos con sueldo declarado ofrecen un fijo más comisiones, y varios de los fijos más bajos son de ese tipo. La comisión es variable y depende de resultados; el mínimo, en cambio, es una obligación de piso. Un fijo por debajo del mínimo no se convierte en legal porque exista la posibilidad de ganar más. Si te ofrecen un esquema así, las preguntas concretas son: cuál es el fijo garantizado, cómo se calcula exactamente la comisión, cuándo se liquida, y qué pasa en un mes malo. Y lo mismo que con las horas: por escrito.',
+      'No. Un fijo por debajo del mínimo no se convierte en legal porque exista la posibilidad de ganar más: la comisión es variable y depende de resultados; el mínimo, en cambio, es una obligación de piso.\n' +
+      'En el relevamiento, diez de los avisos con sueldo declarado ofrecen un fijo más comisiones, y varios de los fijos más bajos son de ese tipo.\n' +
+      'Si te ofrecen un esquema así, las preguntas concretas son:\n' +
+      '- Cuál es el fijo garantizado.\n' +
+      '- Cómo se calcula exactamente la comisión.\n' +
+      '- Cuándo se liquida.\n' +
+      '- Qué pasa en un mes malo.\n' +
+      'Y lo mismo que con las horas: por escrito.',
   },
 ])
 

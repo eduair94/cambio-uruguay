@@ -12,7 +12,7 @@
 
       <KeyNote icon="mdi-scale-balance" label="Lo primero">
         <template #block>
-          <p>{{ DEFENSE_THESIS }}</p>
+          <ProseText :text="DEFENSE_THESIS" />
           <p class="text-body-2 cu-links">
             Y a ese juez podés ir vos: hasta 100 UR, un reclamo de consumo tramita ante el Juzgado
             de Paz sin asistencia letrada obligatoria (Ley 18.507). Está en
@@ -46,7 +46,7 @@
                 />
                 <div>
                   <h3 class="text-subtitle-2 font-weight-bold mb-1">{{ p.title }}</h3>
-                  <p class="mb-2 text-medium-emphasis text-body-2">{{ p.detail }}</p>
+                  <ProseText class="mb-2 text-medium-emphasis text-body-2" :text="p.detail" />
                   <VChip size="x-small" variant="tonal">{{ p.source }}</VChip>
                 </div>
               </div>
@@ -71,7 +71,7 @@
                 />
                 <div>
                   <h3 class="text-subtitle-2 font-weight-bold mb-1">{{ p.title }}</h3>
-                  <p class="mb-2 text-medium-emphasis text-body-2">{{ p.detail }}</p>
+                  <ProseText class="mb-2 text-medium-emphasis text-body-2" :text="p.detail" />
                   <VChip size="x-small" variant="tonal">{{ p.source }}</VChip>
                 </div>
               </div>
@@ -93,7 +93,7 @@
           <VCard variant="flat" class="cu-panel lever-card pa-5 h-100">
             <VIcon icon="mdi-arrow-decision-outline" color="primary" class="mb-2" />
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ l.title }}</h3>
-            <p class="mb-3 text-medium-emphasis">{{ l.detail }}</p>
+            <ProseText class="mb-3 text-medium-emphasis" :text="l.detail" />
             <VChip size="x-small" variant="tonal">{{ l.source }}</VChip>
           </VCard>
         </VCol>
@@ -130,7 +130,7 @@
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <VIcon :icon="r.icon" color="primary" class="mb-2" />
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ r.title }}</h3>
-            <p class="mb-3 text-medium-emphasis">{{ r.detail }}</p>
+            <ProseText class="mb-3 text-medium-emphasis" :text="r.detail" />
             <VChip size="x-small" variant="tonal">{{ r.source }}</VChip>
           </VCard>
         </VCol>
@@ -160,7 +160,7 @@
       <h2 class="cu-section-title mb-4">Cómo se hace el reclamo</h2>
       <StepList class="mb-4">
         <StepListItem v-for="s in DEFENSE_STEPS" :key="s.n" :n="s.n" :title="s.title">
-          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+          <ProseText class="mb-0 text-medium-emphasis" :text="s.detail" />
         </StepListItem>
       </StepList>
 

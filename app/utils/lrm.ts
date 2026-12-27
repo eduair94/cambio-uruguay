@@ -1228,7 +1228,12 @@ export function buildLrmFaq(
       id: 'lrm-segura',
       question: '¿Es segura una LRM? ¿La cubre la garantía de depósitos?',
       answer:
-        'Quien te debe es el Banco Central del Uruguay, que la emite en pesos y paga el valor nominal al vencimiento. Pero no es un depósito: el BROU advierte que los títulos comprados por intermedio de un banco «NO constituyen un depósito en el banco» y no están alcanzados por la cobertura del ahorro bancario, así que el riesgo es el del emisor. Los otros dos riesgos son el de tasa (si la vendés antes y las tasas subieron, vendés con pérdida) y el de inflación: paga una tasa fija en pesos.',
+        'Quien te debe es el Banco Central del Uruguay, que la emite en pesos y paga el valor nominal al vencimiento. Pero no es un depósito ni está alcanzada por la cobertura del ahorro bancario.\n' +
+        'El BROU advierte que los títulos comprados por intermedio de un banco «NO constituyen un depósito en el banco» y no están alcanzados por esa cobertura.\n' +
+        'Los riesgos son tres:\n' +
+        '- Del emisor: es el riesgo que corrés al no ser un depósito.\n' +
+        '- De tasa: si la vendés antes y las tasas subieron, vendés con pérdida.\n' +
+        '- De inflación: paga una tasa fija en pesos.',
     },
     {
       id: 'lrm-vender',
