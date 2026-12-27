@@ -18,7 +18,9 @@ mercado. Diseño: `docs/superpowers/specs/2026-12-26-directorios-mas-vistos-desi
   página propia abre la emergente (`components/mostViewed/QuickView.vue`), nunca otro sitio de un toque
   (en todos los anchos). La misma sirve a «Lo más barato» de monopatines y bicicletas (`movilidad/CheapOffers.vue`).
 - **En cada ficha y vista rápida:** `components/directory/Interest.vue`, «Cuánto se mira»: visitas de 7 y
-  30 días, día por día, cuántos clics tuvo hacia el aviso original y el puesto.
+  30 días, día por día, cuántos clics tuvo hacia el aviso original y el puesto. El gráfico
+  (`mostViewed/Bars.vue`) es el mismo de la página: su escala (`visitsScale`) empieza en cinco, para que dos
+  visitas no llenen el alto, y un día sin visitas deja su marca.
 - **Job:** `currency-directory-views` (`sync_directory_views.ts`, `14 * * * *`), `classes/directoryviews/`.
 
 ## Qué es una visita

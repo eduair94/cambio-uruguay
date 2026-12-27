@@ -228,48 +228,7 @@
         <section id="ubicacion" class="land-page__section">
           <h2 class="cu-block-title">Dónde queda</h2>
           <p v-if="land.address" translate="no">{{ land.address }}</p>
-          <p v-if="spot?.kind === 'point'">
-            El punto es el que publica el aviso y puede no ser el lugar exacto: pedí el número de
-            padrón y la ubicación a quien vende.
-          </p>
-          <p v-else-if="spot">
-            {{
-              land.geo
-                ? 'El punto del aviso lo comparten varios terrenos, así que mostramos sólo la zona.'
-                : 'El aviso no publica un punto, así que mostramos sólo la zona.'
-            }}
-          </p>
-          <p v-else>
-            El aviso no dice en qué punto queda: pedí la ubicación y el número de padrón.
-          </p>
-          <template v-if="spot">
-            <VBtn
-              v-if="!mapOpen"
-              variant="outlined"
-              prepend-icon="mdi-map-outline"
-              data-testid="land-map-open"
-              @click="mapOpen = true"
-              >Ver el mapa</VBtn
-            >
-            <div v-else class="land-page__map">
-              <ClientOnly>
-                <LocationsMap
-                  aerial
-                  :branches="pins"
-                  :zones="areas"
-                  :center="[spot.lat, spot.lng]"
-                  :zoom="spot.kind === 'point' ? 15 : 13"
-                  :popups="false"
-                  :marker-hit-size="44"
-                  height="100%"
-                  @zone-click="navigateTo(searchOf({ zona: $event.id }))"
-                />
-                <template #fallback>
-                  <LoadingState variant="block" label="Cargando el mapa" />
-                </template>
-              </ClientOnly>
-            </div>
-          </template>
+          <LandLocation :key="land.key" :land="land" :zone="data.zone" />
         </section>
 
         <section v-if="history" id="historial" class="land-page__section">
@@ -420,7 +379,6 @@ import {
   landPriceSeries,
   landSeoDescription,
   landSeoTitle,
-  landSpot,
 } from '~/utils/landDetail'
 import { landListingMark, landPhotoRefs } from '~/utils/landQuickView'
 import {
@@ -519,47 +477,6 @@ const sellerKind = computed(() => {
 const mostTax = computed(() => ((land.value?.price.usd ?? 0) * ITP_BUYER_RATE) / 100)
 const day = (value: string) => formatIsoDay(value, locale.value)
 const searchOf = (query: Record<string, string>) => ({ path: localePath(LAND_PATH), query })
-
-const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
-const mapOpen = ref(false)
-const spot = computed(() => land.value && landSpot(land.value, data.value?.zone ?? null))
-const pins = computed(() =>
-  land.value && spot.value?.kind === 'point'
-    ? [
-        {
-          id: land.value.key,
-          origin: FEED,
-          name: title.value,
-          dept: land.value.department,
-          locality: land.value.place,
-          address: land.value.address,
-          phone: '',
-          hours: '',
-          lat: spot.value.lat,
-          lng: spot.value.lng,
-          mapUrl: '',
-          source: land.value.source,
-        },
-      ]
-    : []
-)
-const areas = computed(() =>
-  spot.value?.kind === 'zone'
-    ? [
-        {
-          id: spot.value.zone.key,
-          lat: spot.value.lat,
-          lng: spot.value.lng,
-          count: spot.value.zone.adverts,
-          label: spot.value.zone.place,
-        },
-      ]
-    : []
-)
-// Con anterior y siguiente la página es la misma con otra clave: el mapa del anterior no queda abierto.
-watch(key, () => {
-  mapOpen.value = false
-})
 
 const sections = computed(() => {
   const card = land.value
@@ -784,12 +701,6 @@ const { canonicalUrl } = usePageSeo(() => {
 }
 .land-page__more {
   margin-top: var(--cu-block-gap);
-}
-.land-page__map {
-  height: 360px;
-  overflow: hidden;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: var(--cu-radius-md);
 }
 .land-page__links a {
   display: inline-flex;

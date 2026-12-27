@@ -22,6 +22,7 @@ import { directorioAnalisisVisible, familiaNavRutas } from '../../utils/familiaN
 import {
   changeLabel,
   interestDays,
+  visitsScale,
   interestRatio,
   MOST_VIEWED_PAGES,
   MOST_VIEWED_PATH,
@@ -198,6 +199,14 @@ describe('the figures', () => {
     expect(days.at(-1)).toEqual({ day: '2026-12-26', visits: 29 })
     expect(days[0]!.day).toBe('2026-11-27')
     expect(visitDay(new Date('2026-12-27T01:00:00.000Z'))).toBe('2026-12-26')
+  })
+  it('scales the chart to a round figure, and one visit never fills it', () => {
+    expect(visitsScale([])).toBe(5)
+    expect(visitsScale([0, 2])).toBe(5)
+    const highest = [6, 7, 10, 12, 21, 50, 51, 100, 103, 1_234]
+    expect(highest.map(visits => visitsScale([0, visits]))).toEqual([
+      6, 8, 10, 15, 30, 50, 60, 100, 150, 1_500,
+    ])
   })
   it('is offered to a search engine only with ten items', () => {
     const top = Array.from({ length: 10 }, (_, index) => ({
