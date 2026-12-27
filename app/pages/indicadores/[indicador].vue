@@ -84,10 +84,9 @@
                 <v-icon size="28" color="grey">mdi-swap-horizontal</v-icon>
               </v-col>
               <v-col cols="12" sm="5">
-                <v-text-field
-                  v-model.number="pesosInput"
-                  type="number"
-                  min="0"
+                <DecimalField
+                  v-model="pesosInput"
+                  thousands
                   label="Pesos uruguayos (UYU)"
                   variant="outlined"
                   density="comfortable"
@@ -377,7 +376,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { ExchangeRate } from '~/types/api'
 import { formatNumber } from '~/utils/format'
 import {
@@ -533,22 +532,7 @@ const yearChangeText = computed(() => {
   return `En los últimos 12 meses la ${indicator.value!.abbr} ${verb} ${formatNumber(Math.abs(pct), 2)} %.`
 })
 
-// Two-way converter: `units` is the source of truth; editing pesos derives units.
-const unitsInput = ref<number | null>(1)
-const pesosInput = computed<number | null>({
-  get: () => {
-    const u = unitsInput.value
-    if (typeof u !== 'number' || Number.isNaN(u)) return null
-    return Math.round(u * currentValue.value * 100) / 100
-  },
-  set: p => {
-    if (typeof p !== 'number' || Number.isNaN(p) || currentValue.value <= 0) {
-      unitsInput.value = null
-      return
-    }
-    unitsInput.value = Math.round((p / currentValue.value) * 10000) / 10000
-  },
-})
+const { unitsInput, pesosInput } = useUnitConverter(currentValue)
 
 const pesosFormatted = computed(() => formatAmount(pesosInput.value ?? 0))
 

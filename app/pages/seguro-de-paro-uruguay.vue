@@ -38,12 +38,11 @@
       <VRow>
         <VCol cols="12" md="5">
           <VCard variant="flat" class="cu-panel pa-5">
-            <VTextField
-              v-model.number="form.averageNominal"
-              type="number"
+            <DecimalField
+              v-model="form.averageNominal"
+              thousands
               label="Promedio nominal de los últimos 6 meses"
               prefix="$"
-              min="0"
               density="comfortable"
               variant="outlined"
               class="mb-4"
@@ -58,13 +57,12 @@
               variant="outlined"
               class="mb-4"
             />
-            <VTextField
+            <DecimalField
               v-if="form.causal === 'reduccion'"
-              v-model.number="form.reducedIncome"
-              type="number"
+              v-model="form.reducedIncome"
+              thousands
               label="Lo que seguís cobrando de la empresa por mes"
               prefix="$"
-              min="0"
               density="comfortable"
               variant="outlined"
               hint="Se cobra la diferencia contra el 50&nbsp;% del promedio, no contra el 66&nbsp;%."

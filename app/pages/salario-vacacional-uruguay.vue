@@ -245,10 +245,9 @@
       <VCard variant="flat" class="sim-card cu-surface pa-5 pa-md-6">
         <VRow class="sim-inputs">
           <VCol cols="12" sm="6">
-            <VTextField
-              v-model.number="sueldoNominal"
-              type="number"
-              min="0"
+            <DecimalField
+              v-model="sueldoNominal"
+              thousands
               label="Sueldo nominal mensual"
               prefix="$"
               variant="outlined"
@@ -476,7 +475,7 @@ const verifiedAt = new Date(`${SALARIO_VACACIONAL_VERIFIED_AT}T12:00:00Z`).toLoc
 
 // Simulador. Los valores iniciales son sólo un punto de partida para que el lector vea el
 // desglose antes de tocar nada; no son una cifra publicada.
-const sueldoNominal = ref(60000)
+const sueldoNominal = ref<number | null>(60000)
 const diasLicencia = ref(20)
 const antiguedad = ref(2)
 const hijos = ref(0)

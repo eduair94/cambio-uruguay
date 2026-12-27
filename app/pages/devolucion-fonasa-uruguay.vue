@@ -152,11 +152,10 @@
       <VRow>
         <VCol cols="12" md="5">
           <VCard variant="flat" class="form-card cu-surface pa-5">
-            <VTextField
-              v-model.number="contributions"
-              type="number"
+            <DecimalField
+              v-model="contributions"
+              thousands
               label="Lo que aportaste al FONASA en el año"
-              min="0"
               prefix="$"
               density="comfortable"
               variant="outlined"
@@ -491,14 +490,12 @@ const latest = LATEST_EXERCISE
 
 const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1)
 
-const contributions = ref(60000)
+const contributions = ref<number | null>(60000)
 const months = ref(12)
 const spouse = ref(false)
 const children = ref(0)
 
-const contributionsSafe = computed(() =>
-  Number.isFinite(contributions.value) ? Math.max(0, contributions.value) : 0
-)
+const contributionsSafe = computed(() => Math.max(0, contributions.value ?? 0))
 
 /** 1 CPE por vos, +1 por el cónyuge, +0,5 por cada hijo con cobertura compartida. */
 const cpeUnits = computed(() => {

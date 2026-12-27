@@ -94,10 +94,10 @@
         <div class="text-overline mb-4">Calculá tu piso</div>
         <VRow dense>
           <VCol cols="12" sm="4">
-            <VTextField
-              v-model.number="nominal"
+            <DecimalField
+              v-model="nominal"
               label="Nominal del mes"
-              type="number"
+              thousands
               prefix="$"
               density="comfortable"
               variant="outlined"
@@ -105,10 +105,10 @@
             />
           </VCol>
           <VCol cols="12" sm="4">
-            <VTextField
-              v-model.number="incomeTax"
+            <DecimalField
+              v-model="incomeTax"
               label="IRPF o IASS del mes"
-              type="number"
+              thousands
               prefix="$"
               density="comfortable"
               variant="outlined"
@@ -116,10 +116,10 @@
             />
           </VCol>
           <VCol cols="12" sm="4">
-            <VTextField
-              v-model.number="socialSecurity"
+            <DecimalField
+              v-model="socialSecurity"
               label="Aportes (BPS, FONASA, FRL)"
-              type="number"
+              thousands
               prefix="$"
               density="comfortable"
               variant="outlined"
@@ -289,9 +289,9 @@ import {
 
 const localePath = useLocalePath()
 
-const nominal = ref(60000)
-const incomeTax = ref(0)
-const socialSecurity = ref(10800)
+const nominal = ref<number | null>(60000)
+const incomeTax = ref<number | null>(0)
+const socialSecurity = ref<number | null>(10800)
 const housing = ref(false)
 const kind = ref<GarnishmentKind>('tributos')
 
@@ -300,9 +300,9 @@ const selectedCap = computed(() => GARNISHMENT_CAPS.find(cap => cap.kind === kin
 
 const base = computed(() =>
   retentionBase({
-    nominal: nominal.value,
-    incomeTax: incomeTax.value,
-    socialSecurity: socialSecurity.value,
+    nominal: Math.max(0, nominal.value ?? 0),
+    incomeTax: Math.max(0, incomeTax.value ?? 0),
+    socialSecurity: Math.max(0, socialSecurity.value ?? 0),
   })
 )
 const floor = computed(() => retentionFloor(base.value, housing.value))
