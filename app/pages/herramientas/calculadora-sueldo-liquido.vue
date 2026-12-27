@@ -611,6 +611,7 @@ const otrasDeduccionesAnuales = ref<number | null>(0)
 const bpc = ref<number | null>(URUGUAY.bpc)
 const recibido = ref<number | null>(null)
 
+// La BPC no se guarda: cambia cada enero, y un borrador viejo la traería de vuelta a la cuenta.
 useFormDraft('sueldo-liquido', {
   mode,
   nominalInput,
@@ -620,7 +621,6 @@ useFormDraft('sueldo-liquido', {
   conyugeACargo,
   cuotaHipotecariaAnual,
   otrasDeduccionesAnuales,
-  bpc,
   recibido,
 })
 
