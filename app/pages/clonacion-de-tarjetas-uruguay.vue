@@ -139,6 +139,7 @@
             {{ item.label }}
           </button>
           <span class="cu-hint d-block">{{ KIND_LABEL[item.issuer.kind] }}</span>
+          <IssuerIncidentAlert :issuer-id="item.id" compact class="mt-2 text-start" />
         </template>
         <template v-for="id in controlIds" :key="id" #[`item.${id}`]="{ item }">
           <VChip
@@ -170,6 +171,7 @@
           <span class="text-h6 font-weight-bold">{{ selected.label }}</span>
           <VChip size="x-small" variant="tonal">{{ KIND_LABEL[selected.kind] }}</VChip>
         </div>
+        <IssuerIncidentAlert :issuer-id="selected.id" class="mb-4" />
         <p class="text-body-2 text-medium-emphasis mb-4">
           Para bloquear ya: <strong>{{ selected.report }}</strong
           >. <SourceChips :sources="[selected.reportSource]" class="d-inline-flex mt-2" />

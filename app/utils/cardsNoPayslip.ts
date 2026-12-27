@@ -105,7 +105,7 @@ export const NO_PAYSLIP_PROFILES: readonly NoPayslipProfile[] = Object.freeze([
     label: 'Estudio y no tengo ingresos',
     icon: 'mdi-school-outline',
     summary:
-      'Hay tarjetas pensadas para vos: Itaú U25 (crédito sin costo hasta los 26 años), PassCard Like (18 a 29) y, antes de los 18, Prex Teen o Midinero con un adulto.',
+      'Hay tarjetas pensadas para vos: Itaú U25 (crédito sin costo hasta los 26 años), PassCard Like (18 a 29) y, antes de los 18, Prex Teen con un adulto.',
     steps: [
       {
         text: 'Itaú U25: entre 18 y 25 años, estudiante universitario o recibido; la tarjeta de crédito no tiene costo hasta cumplir 26 y suma millas Volar.',
@@ -132,7 +132,7 @@ export const NO_PAYSLIP_PROFILES: readonly NoPayslipProfile[] = Object.freeze([
       'Con la cédula sola sacás una prepaga con beneficios, y los descuentos de muchos bancos valen pagando con débito. El crédito llega cuando tengas algo que mostrar, aunque sea una factura de UTE a tu nombre.',
     steps: [
       {
-        text: 'OCA Blue (gratis, suma Metros), Prex (gratis) o Midinero: sólo con la cédula, sin comprobante de ingresos.',
+        text: 'OCA Blue (gratis, suma Metros) o Prex (gratis): sólo con la cédula, sin comprobante de ingresos.',
         to: '#prepagas',
         linkLabel: 'Prepagas sólo con cédula',
       },
@@ -156,7 +156,7 @@ export const NO_PAYSLIP_PROFILES: readonly NoPayslipProfile[] = Object.freeze([
       'Con cédula uruguaya (también la de extranjero) entrás a las prepagas el primer día; los bancos varían según la sucursal y el momento.',
     steps: [
       {
-        text: 'OCA Blue pide ser residente con cédula vigente; Midinero acepta además cédulas de Argentina, Brasil y Paraguay.',
+        text: 'OCA Blue pide ser residente con cédula vigente y se saca sin comprobante de ingresos.',
         to: '#prepagas',
         linkLabel: 'Prepagas sólo con cédula',
       },
@@ -757,7 +757,7 @@ export function buildNoPayslipCardsFaq(ctx: NoPayslipFaqContext): NoPayslipFaqIt
       id: 'beneficios-solo-cedula',
       question: '¿Qué tarjeta con beneficios saco sólo con la cédula?',
       answer:
-        'OCA Blue es gratis y suma 1 Metro cada $ 120; Prex es gratis y devuelve los puntos de IVA, incluidos los 9 de restaurantes; Midinero tiene un catálogo de descuentos y Mercado Pago descuentos con tope de $ 300 a $ 500. Ninguna pide comprobante de ingresos.',
+        'OCA Blue es gratis y suma 1 Metro cada $ 120; Prex es gratis y devuelve los puntos de IVA, incluidos los 9 de restaurantes; Mercado Pago tiene descuentos con tope de $ 300 a $ 500. Ninguna pide comprobante de ingresos.',
       link: { label: 'Comparar las prepagas', to: '#prepagas' },
     },
     {

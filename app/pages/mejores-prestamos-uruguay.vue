@@ -575,6 +575,7 @@
           </div>
         </VExpansionPanelTitle>
         <VExpansionPanelText>
+          <IssuerIncidentAlert :issuer-id="r.entity.id" class="mb-4" />
           <VAlert
             v-if="r.entity.flag"
             type="warning"

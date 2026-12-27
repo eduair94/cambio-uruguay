@@ -21,6 +21,8 @@
 // few are secondary (press/comparators) or derived — those carry estimate=true
 // and say so in feeNote. Informational, not financial advice.
 
+import { scoreWithIncident, sinkIncidents, withIncident } from './issuerIncidents'
+
 /** Date (YYYY-MM-DD) the fees below were last verified against sources. */
 export const DEBIT_CARDS_LAST_REVIEWED = '2026-08-17'
 
@@ -891,16 +893,25 @@ export function computeOverall(scores: Record<DimId, number>): number {
 }
 
 export interface RankedCard extends DebitCard {
+  /** The published score: the rubric's, capped while the issuer has an active incident. */
   overall: number
+  /** What the rubric alone gives. Differs from `overall` only during an incident. */
+  rubricScore: number
   rank: number
 }
 
-/** Cards with computed overall score, sorted best-first, 1-indexed rank. */
+/**
+ * Cards with computed overall score, sorted best-first, 1-indexed rank. An issuer with an active
+ * incident (`utils/issuerIncidents.ts`) is capped, goes last and carries the incident's verdict.
+ */
 export function rankedCards(cards: readonly DebitCard[] = DEBIT_CARDS): RankedCard[] {
-  return cards
-    .map(c => ({ ...c, overall: computeOverall(c.scores) }))
+  const scored = cards
+    .map(c => {
+      const rubricScore = computeOverall(c.scores)
+      return { ...withIncident(c), rubricScore, overall: scoreWithIncident(c.id, rubricScore) }
+    })
     .sort((a, b) => b.overall - a.overall || a.name.localeCompare(b.name))
-    .map((c, i) => ({ ...c, rank: i + 1 }))
+  return sinkIncidents(scored, c => c.id).map((c, i) => ({ ...c, rank: i + 1 }))
 }
 
 /** Medal for the top three, else null. */

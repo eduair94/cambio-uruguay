@@ -98,6 +98,7 @@
                 </div>
               </div>
               <p class="text-caption text-grey-lighten-1 mb-2">{{ app.developer }}</p>
+              <IssuerIncidentAlert :issuer-id="app.id" compact class="mb-2" />
               <p class="text-body-2 app-desc mb-2">{{ app.description }}</p>
               <p v-if="app.note" class="text-caption app-note mb-2">{{ app.note }}</p>
 
@@ -347,7 +348,7 @@ useHead(() => ({
                 name: '¿Cuáles son las mejores apps de dinero en Uruguay?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Depende de para qué las necesites: para operar con tu banco, la app oficial de tu banco (BROU, Itaú, Santander, BBVA, Scotiabank); para pagar y transferir, billeteras como Mercado Pago, Prex o MiDinero; para trámites e impuestos, las apps del BPS y de gub.uy; y para invertir, apps como Prex o Balanz. Descargá siempre desde la tienda oficial y verificá el desarrollador.',
+                  text: 'Depende de para qué las necesites: para operar con tu banco, la app oficial de tu banco (BROU, Itaú, Santander, BBVA, Scotiabank); para pagar y transferir, billeteras como Mercado Pago o Prex; para trámites e impuestos, las apps del BPS y de gub.uy; y para invertir, apps como Prex o Balanz. Descargá siempre desde la tienda oficial y verificá el desarrollador.',
                 },
               },
               {

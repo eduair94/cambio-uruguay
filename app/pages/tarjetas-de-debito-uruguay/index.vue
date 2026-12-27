@@ -286,6 +286,11 @@
             chico (10 de 100): ese rendimiento es <strong>en pesos</strong> y no baja ni un centavo
             el costo de comprar en dólares, que es lo que esta página rankea. Desempata, no manda.
           </p>
+          <p class="text-body-2 mb-3">
+            Si un emisor tiene un <strong>incidente abierto</strong>, como un ciberataque que lo
+            dejó sin app, su tarjeta va última y no pasa de {{ INCIDENT_SCORE_CAP }} puntos aunque
+            sea barata. Cuando el servicio vuelve, recupera el puntaje de la rúbrica.
+          </p>
           <div class="rubric-grid">
             <div v-for="dim in DEBIT_RUBRIC" :key="dim.id" class="rubric-item">
               <div class="rubric-head">
@@ -414,6 +419,7 @@
             </div>
 
             <p class="text-body-2 mt-2 mb-2">{{ r.verdict }}</p>
+            <IssuerIncidentAlert :issuer-id="r.id" class="mb-3" />
 
             <div class="fee-line">
               <VIcon size="15" color="primary">mdi-percent-outline</VIcon>
@@ -688,6 +694,7 @@ import {
   rankedCards,
   type CardKind,
 } from '~/utils/debitCards'
+import { INCIDENT_SCORE_CAP } from '~/utils/issuerIncidents'
 
 const localePath = useLocalePath()
 

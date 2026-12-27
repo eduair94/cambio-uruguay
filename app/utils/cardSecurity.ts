@@ -54,6 +54,7 @@
 // es un namespace plano para el auto-import de Nuxt, y un segundo `DeliverySource`
 // exportado desde acá competiría con el de allá (el aviso de "Duplicated imports"
 // que ya arrastran `SourceLink` y `LegalFact`). Acá se importan y no se re-exportan.
+import { scoreWithIncident, sinkIncidents } from './issuerIncidents'
 import type { DeliverySource } from './parcelDelivery'
 
 /** Fecha (YYYY-MM-DD) en que se contrastó cada casilla contra su fuente. */
@@ -902,13 +903,19 @@ export function scoreIssuer(issuer: Issuer): IssuerScore {
   }
 }
 
-/** El cuadro ordenado. Empate: el que deja menos casillas sin publicar primero. */
+/**
+ * El cuadro ordenado. Empate: el que deja menos casillas sin publicar primero. Un emisor con un
+ * incidente activo (`utils/issuerIncidents.ts`) lleva el puntaje topeado y va último: sus controles se
+ * manejan desde una app que no abre.
+ */
 export function rankIssuers(issuers: readonly Issuer[] = ISSUERS): IssuerScore[] {
-  return issuers
+  const scored = issuers
     .map(scoreIssuer)
+    .map(s => ({ ...s, score: scoreWithIncident(s.id, s.score) }))
     .sort(
       (a, b) => b.score - a.score || a.unpublished - b.unpublished || a.label.localeCompare(b.label)
     )
+  return sinkIncidents(scored, s => s.id)
 }
 
 /** Cuántos emisores tienen cada control resuelto, para el texto de arriba. */

@@ -9,6 +9,8 @@
 // Not affiliated with any of the listed apps; store availability and features
 // change — verify in the official store before downloading. Informational only.
 
+import { sinkIncidents } from './issuerIncidents'
+
 export type AppCategory =
   | 'bancos'
   | 'billeteras_pagos'
@@ -1120,7 +1122,10 @@ export function platformLabel(p: Platform): string {
   return PLATFORM_META[p].label
 }
 
-/** Apps grouped by category, in {@link APP_CATEGORIES} order, dropping empty groups. */
+/**
+ * Apps grouped by category, in {@link APP_CATEGORIES} order, dropping empty groups. An app whose
+ * issuer has an active incident closes its group.
+ */
 export function moneyAppsByCategory(apps: readonly MoneyApp[] = MONEY_APPS): Array<{
   category: AppCategory
   label: string
@@ -1132,7 +1137,10 @@ export function moneyAppsByCategory(apps: readonly MoneyApp[] = MONEY_APPS): Arr
       category,
       label: APP_CATEGORIES[category],
       icon: APP_CATEGORY_ICONS[category],
-      items: apps.filter(a => a.category === category),
+      items: sinkIncidents(
+        apps.filter(a => a.category === category),
+        a => a.id
+      ),
     }))
     .filter(g => g.items.length > 0)
 }

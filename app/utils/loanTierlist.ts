@@ -26,6 +26,8 @@
 // Uruguay the quoted TEA usually leaves IVA on the interest out — see `ivaOnInterest`.
 // Informational, not financial advice, and we are not affiliated with any lender.
 
+import { scoreWithIncident, sinkIncidents, withIncident } from './issuerIncidents'
+
 /** Scoring dimensions of the rubric. */
 export type LoanDimId = 'tasa' | 'acceso' | 'costo' | 'velocidad' | 'flexibilidad' | 'reputacion'
 
@@ -484,16 +486,26 @@ export interface RankedLender {
   tier: LoanTierId
 }
 
+/**
+ * Best first. A lender with an active incident (`utils/issuerIncidents.ts`) is capped and goes last
+ * whatever dimensions the reader picked: nobody can apply through an app that does not open.
+ */
 export function rankLenders(
   active: readonly LoanDimId[] = LOAN_DIM_IDS,
   pool: readonly LenderEntity[] = LENDER_TIERLIST
 ): RankedLender[] {
-  return pool
+  const ranked = pool
     .map(entity => {
-      const score = scoreFor(entity, active)
-      return { entity, score, scores: scoresFor(entity), tier: tierForScore(score) }
+      const score = scoreWithIncident(entity.id, scoreFor(entity, active))
+      return {
+        entity: withIncident(entity),
+        score,
+        scores: scoresFor(entity),
+        tier: tierForScore(score),
+      }
     })
     .sort((a, b) => b.score - a.score || a.entity.name.localeCompare(b.entity.name))
+  return sinkIncidents(ranked, r => r.entity.id)
 }
 
 export interface LoanTierRow {

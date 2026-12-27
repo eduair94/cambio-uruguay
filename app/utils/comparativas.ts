@@ -46,11 +46,10 @@ import {
 } from './courierShipping'
 import { courierPagePath } from './entityPageSlugs'
 import {
-  DEBIT_CARDS,
   DEBIT_RUBRIC,
   KIND_LABELS as DEBIT_KIND_LABELS,
-  computeOverall as debitOverall,
-  type DebitCard,
+  rankedCards as rankedDebitCards,
+  type RankedCard,
 } from './debitCards'
 import { slugifyText } from './longform'
 
@@ -247,7 +246,7 @@ function cardEntity(card: CardProgram): ComparableEntity {
   }
 }
 
-function debitEntity(card: DebitCard): ComparableEntity {
+function debitEntity(card: RankedCard): ComparableEntity {
   const commission =
     card.comisionExteriorPct === null
       ? 'Sin cifra oficial publicada'
@@ -260,7 +259,7 @@ function debitEntity(card: DebitCard): ComparableEntity {
     shortName: shortenEntityName(card.name),
     subtitle: `${DEBIT_KIND_LABELS[card.kind]} · ${card.issuer}`,
     scores: { ...card.scores },
-    overall: debitOverall(card.scores),
+    overall: card.overall,
     facts: [
       { label: 'Tipo', value: DEBIT_KIND_LABELS[card.kind] },
       { label: 'Comisión por compra en el exterior', value: commission },
@@ -565,7 +564,7 @@ export const COMPARATIVA_FAMILY_META: readonly ComparativaFamilyMeta[] = Object.
       'Acá lo que se compara es el costo real de gastar en dólares: la comisión sobre la compra, si le cae IVA encima, el cargo fijo por operación y si podés fondear la tarjeta directamente en dólares para saltearte la conversión.',
     pairQuestion: 'con cuál te sale más barato pagar en dólares',
     dimensions: rubricDimensions(DEBIT_RUBRIC),
-    entities: prepareEntities(DEBIT_CARDS.map(debitEntity)),
+    entities: prepareEntities(rankedDebitCards().map(debitEntity)),
     hub: '/tarjetas-de-debito-uruguay',
   },
   {

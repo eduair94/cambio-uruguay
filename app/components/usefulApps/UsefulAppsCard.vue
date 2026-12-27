@@ -14,6 +14,7 @@
       </div>
     </div>
 
+    <IssuerIncidentAlert :issuer-id="app.id" compact class="mb-2" />
     <p class="ua-card__summary">{{ app.summary }}</p>
     <BulletList class="ua-card__uses mt-2">
       <li v-for="use in app.uses" :key="use">{{ use }}</li>
