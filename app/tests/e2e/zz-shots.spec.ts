@@ -1,7 +1,7 @@
 // Temporary: screenshots of the questions. Removed before the merge.
 import { test } from '@playwright/test'
 
-const DEBIT = '/tarjetas-de-debito-uruguay/itau-visa-debito'
+const DEBIT = '/tarjetas-de-debito-uruguay/itau-debito'
 const SHOTS: Array<[string, string, number, 'light' | 'dark']> = [
   ['deb-1366-light', DEBIT, 1366, 'light'],
   ['deb-1366-dark', DEBIT, 1366, 'dark'],
