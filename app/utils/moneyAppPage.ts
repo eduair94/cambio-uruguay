@@ -211,7 +211,7 @@ export function moneyAppPageMeta(payload: MoneyAppPagePayload): ContentPageMeta 
     icon: 'mdi-cellphone',
     crumb: page.name,
     parents: [{ path: MONEY_APPS_PATH, label: 'Apps de dinero' }],
-    lead: incident ? incident.summary : app.summary,
+    lead: app.summary,
     verifiedAt: facts.checkedOn,
     sources: [...cited.values()],
     sourcesNote: 'La nota y las opiniones de las tiendas se leen todas las semanas.',

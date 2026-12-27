@@ -10,7 +10,12 @@
         <UsefulAppsIcon :name="data.page.name" :src="icon" :size="64" />
         <div>
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ data.app.name }}</p>
-          <p class="text-body-2 text-medium-emphasis mb-3">{{ data.app.organization }}</p>
+          <p
+            v-if="data.app.organization !== data.app.name"
+            class="text-body-2 text-medium-emphasis mb-3"
+          >
+            {{ data.app.organization }}
+          </p>
           <div class="cu-actions">
             <VBtn
               v-for="button in store.buttons"
@@ -31,7 +36,14 @@
           </p>
         </div>
       </div>
-      <IssuerIncidentAlert :issuer-id="data.page.loginOf ?? data.page.id" class="mt-5" />
+      <IssuerIncidentAlert :issuer-id="data.page.id" class="mt-5" />
+      <!-- Its users sign in with the account of another issuer: that one's trouble is theirs too. -->
+      <IssuerIncidentAlert
+        v-if="data.page.loginOf"
+        :issuer-id="data.page.loginOf"
+        compact
+        class="mt-5"
+      />
     </template>
 
     <PageSection
@@ -62,7 +74,7 @@
     <PageSection
       v-if="data.facts.cost || data.facts.limits || data.card"
       id="costo"
-      title="Cuánto cuesta"
+      :title="data.facts.cost ? 'Cuánto cuesta' : 'Límites y costos'"
     >
       <p v-if="data.facts.cost">{{ data.facts.cost.text }}</p>
       <template v-if="data.facts.limits">
@@ -119,12 +131,11 @@
       </p>
     </PageSection>
 
-    <PageSection v-if="data.page.redditId" id="opiniones" title="Qué dice la gente" free>
-      <RedditEntityBlock
-        :entity-id="data.page.redditId"
-        note="Comentarios de uruguayos en Reddit sobre la empresa, sin editar."
-      />
-    </PageSection>
+    <RedditEntityBlock
+      v-if="data.page.redditId"
+      :entity-id="data.page.redditId"
+      note="Comentarios de uruguayos en Reddit sobre la empresa, sin editar."
+    />
   </ContentPage>
 </template>
 

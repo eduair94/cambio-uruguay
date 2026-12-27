@@ -65,7 +65,7 @@
         "value": "2623 8183",
         "hours": "24/7",
         "url": "https://www.prexcard.com/canalesContacto",
-        "quote": "llamá al +598 2623 8183 . Disponible 24/7."
+        "quote": "llamá al 2623 8183 . Disponible 24/7."
       },
       {
         "type": "email",
@@ -76,7 +76,7 @@
       }
     ],
     "block": {
-      "text": "Bloqueá la tarjeta en la app (Mis tarjetas > Bloquear tarjeta > Prex UY) o llamá al +598 2623 8183. También tenés que hacer la denuncia policial.",
+      "text": "Bloqueá la tarjeta en la app (Mis tarjetas > Bloquear tarjeta > Prex UY) o llamá al 2623 8183. También tenés que hacer la denuncia policial.",
       "url": "https://www.prexcard.com/html/cartillaUso",
       "quote": "En la App desde \"Mis tarjetas\" > \"Bloquear tarjeta\" > \"Prex UY\"."
     },
