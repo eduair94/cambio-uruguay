@@ -35,8 +35,18 @@ describe("withTitleBrand", () => {
   const row = { title: "", source: "store", sellerName: "Tienda", brand: "", brandKey: "" };
   it("fills the missing brand and respects the declared one", () => {
     expect(withTitleBrand({ ...row, title: "Heladera James" })).toMatchObject({ brand: "James", brandKey: "james" });
-    const declared = { ...row, title: "Heladera James", brand: "Midea", brandKey: "midea" };
+    const declared = { ...row, title: "Cafetera Grenno para cápsulas Nespresso", brand: "Grenno", brandKey: "grenno" };
     expect(withTitleBrand(declared)).toBe(declared);
+  });
+  it("the title corrects a declared brand it does not name", () => {
+    const wrong = { ...row, title: "Aire Acondicionado Brilliant Inverter 9000 Btu", brand: "Futura", brandKey: "futura" };
+    expect(withTitleBrand(wrong).brandKey).toBe("brilliant");
+    const silent = { ...row, title: "Aire Acondicionado 9000 Btu", brand: "Futura", brandKey: "futura" };
+    expect(withTitleBrand(silent)).toBe(silent);
+  });
+  it("one brand written two ways is one brand", () => {
+    const other = { ...row, title: "Licuadora", brand: "Black & Decker", brandKey: "black & decker" };
+    expect(withTitleBrand(other)).toMatchObject({ brand: "Black+Decker", brandKey: "black+decker" });
   });
   it("a shop that declares itself as the brand of everything is corrected by the title", () => {
     const divino = { ...row, sellerName: "Divino", brand: "Divino", brandKey: "divino" };

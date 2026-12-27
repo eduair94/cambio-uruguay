@@ -181,6 +181,14 @@ interface Model {
   adverts: number;
 }
 
+/** An on/off air conditioner costs a quarter less than the inverter of the same code; null when nobody says. */
+function motorOf({ title, ficha }: BrandPageRow): string | null {
+  if (/\binv(?:erter)?\b/i.test(title)) return "inverter";
+  if (/\bon\b.{0,3}\bof+\b/i.test(title)) return "on/off";
+  if (ficha?.from?.inverter !== "ficha") return null;
+  return ficha.values.inverter ? "inverter" : "on/off";
+}
+
 /** The same code at twice the price is another size, a combo or a typo, not a dearer shop. */
 const NEAR_THE_MIDDLE = 1.3;
 const WIDEST_GAP = 1.5;
@@ -195,7 +203,10 @@ function modelsOf(brand: string, fresh: readonly BrandPageRow[]): Model[] {
     const ranged = row.category === "tv" || row.category === "aire-acondicionado";
     const value = ranged ? sizeValue(row) : null;
     if (ranged && value === null) continue;
-    const size = value === null ? "" : row.category === "tv" ? `${value}″` : SIZES[row.category]!.label(value);
+    const motor = row.category === "aire-acondicionado" ? motorOf(row) : "";
+    if (motor === null) continue;
+    const measure = value === null ? "" : row.category === "tv" ? `${value}″` : SIZES[row.category]!.label(value);
+    const size = `${measure} ${motor}`.trim();
     const key = `${code}|${size}`;
     const group = groups.get(key) ?? { code, size, rows: [] };
     group.rows.push(row);
@@ -318,9 +329,9 @@ function buildPage(category: string, brandKey: string, rows: readonly BrandPageR
   const middle = median(fresh.map((row) => row.priceUyu));
   const models = modelsOf(brand, fresh);
   const compared = models.filter((model) => model.offers.length >= 2);
-  const saving = [...compared]
-    .map((model) => ({ model, gap: model.offers.at(-1)!.priceUyu - model.offers[0]!.priceUyu }))
-    .sort((a, b) => b.gap - a.gap)[0];
+  const gapOf = ({ offers }: Model) => offers.at(-1)!.priceUyu - offers[0]!.priceUyu;
+  const byGap = [...compared].sort((a, b) => gapOf(b) - gapOf(a));
+  const saving = byGap[0] && { model: byGap[0], gap: gapOf(byGap[0]) };
   const path = brandPagePath(category, brandKey);
   const parent = `${HUB}/productos/${category}`;
 
@@ -331,7 +342,7 @@ function buildPage(category: string, brandKey: string, rows: readonly BrandPageR
     sections.push({
       id: "comparar",
       title: "El mismo modelo, en cada tienda",
-      intro: "Mismo código de modelo en avisos nuevos de vendedores distintos.",
+      intro: "Los que más cambian de precio de un vendedor a otro, con el mismo código de modelo.",
       blocks: [
         {
           type: "table",
@@ -342,8 +353,8 @@ function buildPage(category: string, brandKey: string, rows: readonly BrandPageR
             { title: "Más caro", align: "end" },
             { title: "Vendedores", align: "end" },
           ],
-          rows: compared
-            .slice(0, 12)
+          rows: byGap
+            .slice(0, 6)
             .map(({ name: code, size, offers }) => [
               `${code}${size ? ` ${size}` : ""}`,
               linkTo(offers[0]!),
@@ -496,6 +507,8 @@ function buildPage(category: string, brandKey: string, rows: readonly BrandPageR
 export function buildBrandPages(rows: readonly BrandPageRow[]): BuiltDataPage[] {
   const groups = new Map<string, BrandPageRow[]>();
   for (const row of rows) {
+    // The cards open the advert: one from Facebook dies within days, and one without an address opens nothing.
+    if (!URL.canParse(row.url) || (row.condition === "new" && row.source === "facebook")) continue;
     if (!row.brandKey || NOT_A_BRAND.test(row.brandKey) || !brandSlug(row.brandKey)) continue;
     const key = `${row.category}|${row.brandKey}`;
     const group = groups.get(key);

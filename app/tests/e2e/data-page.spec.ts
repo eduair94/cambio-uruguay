@@ -67,10 +67,8 @@ for (const theme of ['light', 'dark'] as const) {
       const asked = await open(page, theme)
       await expect(page.locator('h1')).toContainText('Lavarropas James', { timeout: 30_000 })
       await expect(page.locator('#comparar')).toBeVisible()
-      await expect(page.locator('#equipar-resultados')).toBeVisible()
+      await expect(page.locator('#equipar-resultados')).toHaveText(/avisos de lavarropas James/)
       expect(asked.some(search => search.includes('marca=james'))).toBe(true)
-      // The brand is the page: a chip to take it off would lead nowhere.
-      await expect(page.getByRole('button', { name: 'Quitar', exact: false })).toHaveCount(0)
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth
       )

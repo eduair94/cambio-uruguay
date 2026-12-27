@@ -149,6 +149,8 @@ export function homeBrandFromTitle(title: string, privateSeller = false): { bran
 export const homeBrandLabel = (brandKey: string): string | null =>
   HOME_BRANDS.find((brand) => norm(brand.label) === brandKey)?.label ?? null;
 
+const BY_NAME = new Map(HOME_BRANDS.flatMap((brand) => [brand.label, ...(brand.aliases ?? [])].map((name) => [words(name).join(" "), brand] as const)));
+
 /**
  * The advert with its brand settled: the one it declares, or the one its title names. A shop that
  * declares ITSELF as the brand of everything it sells (Divino: a Whirlpool fridge came out «Divino»)
@@ -157,7 +159,16 @@ export const homeBrandLabel = (brandKey: string): string | null =>
 export function withTitleBrand<T extends { title: string; source: string; sellerName: string; brand: string; brandKey: string }>(
   row: T
 ): T {
-  if (row.brandKey && row.brandKey !== norm(row.sellerName)) return row;
+  if (row.brandKey && row.brandKey !== norm(row.sellerName)) {
+    // «Black & Decker» and «Black+Decker» are one brand, with one filter and one page.
+    // A title that names one brand and not the declared one is right 38 times in 39 (27/12/2026):
+    // DIMM declares «Futura» for a Brilliant air conditioner.
+    const title = new Set(words(row.title));
+    const named = words(row.brandKey).every((word) => title.has(word)) ? null : homeBrandFromTitle(row.title, row.source === "facebook");
+    if (named && named.brandKey !== row.brandKey) return { ...row, ...named };
+    const known = BY_NAME.get(words(row.brandKey).join(" "));
+    return known && norm(known.label) !== row.brandKey ? { ...row, brand: known.label, brandKey: norm(known.label) } : row;
+  }
   const found = homeBrandFromTitle(row.title, row.source === "facebook");
   return found && found.brandKey !== row.brandKey ? { ...row, ...found } : row;
 }

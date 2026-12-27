@@ -96,6 +96,37 @@ describe("buildBrandPages", () => {
     expect((table as { rows: string[][] }).rows.map((row) => row[0])).toEqual(["U8000H 55″"]);
   });
 
+  it("an on/off air conditioner is not the inverter of the same code", () => {
+    const air = (seller: number, title: string, price: number) =>
+      at(seller, title, price, {
+        category: "aire-acondicionado",
+        brand: "Futura",
+        brandKey: "futura",
+        ficha: { values: { btu: 9000 }, from: {} } as unknown as BrandPageRow["ficha"],
+      });
+    const rows = [
+      air(1, "Aire Futura Fut-ac09st-on 9000 on/off", 11_871),
+      air(2, "Aire Futura Fut-ac09st-inv 9000 Inverter", 16_169),
+      air(3, "Aire Futura ac09st inverter", 15_900),
+      air(4, "Aire Futura ac09st", 12_000),
+    ];
+    const extra = many(8, { category: "aire-acondicionado", brand: "Futura", brandKey: "futura" });
+    const table = section([...rows, ...extra], "comparar")!.blocks[0] as { rows: string[][] };
+    expect(table.rows).toHaveLength(1);
+    expect(table.rows[0]![0]).toMatch(/inverter$/);
+    expect(table.rows[0]!.join()).not.toContain("11.871");
+  });
+
+  it("nothing on the page opens Facebook, and an advert without an address stops nothing", () => {
+    const rows = [
+      ...many(12),
+      at(7, "Lavarropas James LR1006", 9_000, { source: "facebook", url: "https://www.facebook.com/marketplace/item/1", image: "https://scontent.fbcdn.net/1.jpg" }),
+      at(8, "Lavarropas James LR1006", 9_000, { url: "" }),
+    ];
+    const [page] = buildBrandPages(rows);
+    expect(JSON.stringify(page)).not.toMatch(/facebook|fbcdn|9\.000/);
+  });
+
   it("new and used never share a figure", () => {
     const [page] = buildBrandPages([...many(10), ...many(5, { condition: "used", priceUyu: 1_000 })]);
     expect(page!.page.lead).toContain("10 avisos nuevos");

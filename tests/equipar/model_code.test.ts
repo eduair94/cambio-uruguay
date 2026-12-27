@@ -17,5 +17,10 @@ describe("modelCode", () => {
     ["Estufa Kassel 1800w con termostato", "Kassel"],
     ["Smart TV Aiwa 32 HD con AI 2025", "Aiwa"],
     ["Colchón Divino 2 plazas 140x190", "Divino"],
+    ["Heladera Enxuta con Dispensador de Agua 420 L", "Enxuta"],
+    ["Heladera Electrolux Frío Seco 508 Lts Inverter", "Electrolux"],
+    ["Aire Acondicionado Xion Split On/of 12000 Btu", "Xion"],
+    ["Mopa Deerma PET250W", "Deerma"],
+    ["Toalla Karsten 100% Algo. 500g gris", "Karsten"],
   ])("a measure is not a model: %s", (title, brand) => expect(modelCode(title, brand)).toBeNull());
 });

@@ -13,6 +13,8 @@ export async function useDataPage(
     query?: Record<string, string>
   }
 ): Promise<DataPageResponse & { page: JsonPage }> {
+  // Outside a component nothing restores Nuxt's context after an `await`, and `navigateTo` needs it.
+  const nuxtApp = useNuxtApp()
   const { data, error } = await useFetch<DataPageResponse>('/api/data-pages', {
     key: `data-page-${path}`,
     query: { path },
@@ -27,7 +29,9 @@ export async function useDataPage(
     })
   }
   if (!found.page) {
-    await navigateTo(fallback(found.keys), { redirectCode: 302, replace: true })
+    await nuxtApp.runWithContext(() =>
+      navigateTo(fallback(found.keys), { redirectCode: 302, replace: true })
+    )
     // In the browser the directory is already taking this page's place: an error here would cover it. On
     // the server the answer is the redirect, and the error only stops the rest of the page.
     if (import.meta.client) return new Promise<never>(() => {})

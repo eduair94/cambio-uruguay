@@ -131,7 +131,7 @@
         {
           "id": "comparar",
           "title": "El mismo modelo, en cada tienda",
-          "intro": "Mismo código de modelo en avisos nuevos de vendedores distintos.",
+          "intro": "Los que más cambian de precio de un vendedor a otro, con el mismo código de modelo.",
           "blocks": [
             {
               "type": "table",
@@ -155,40 +155,10 @@
               ],
               "rows": [
                 [
-                  "LR1006 G6",
-                  "[$ 14.254 en Magic Center](https://magiccenter.com.uy/catalogo/lavarropas-james-6-kg-lr-1006-g6-inverter_01351104_01351104)",
-                  "[$ 16.529 en NNET](https://www.mercadolibre.com.uy/lavarropas-james-lr1006-g6-carga-frontal-6kg-inverter-1200rp/up/MLUU3949343419)",
-                  "5"
-                ],
-                [
-                  "LR1016 G4",
-                  "[$ 23.190 en Magic Center](https://magiccenter.com.uy/catalogo/lavarropas-james-10-5-kg-lr-1016-g4-inverter_0135750_0135750)",
-                  "[$ 26.244 en LA SENSACIÓN CERCA DE TU HOGAR](https://www.mercadolibre.com.uy/lavarropas-james-carga-frontal-10kg-inverter-lr-1016-g4-nnet-gris/p/MLU78974245)",
-                  "5"
-                ],
-                [
                   "LSE1016",
                   "[$ 29.062 en Estación hogar](https://www.mercadolibre.com.uy/lavasecarropas-james-lse-1016-inverter-envios-todo-el-pais/up/MLUU2434824303)",
                   "[$ 34.040 en Mercado Libre](https://www.mercadolibre.com.uy/lavasecarropas-james-105kg-7kg-lse-1016-dark-silver/up/MLUU3443971524)",
                   "5"
-                ],
-                [
-                  "LR1008",
-                  "[$ 16.977 en Magic Center](https://magiccenter.com.uy/catalogo/lavarropas-james-6-kg-lr-1008-inverter-inox_01351058_01351058)",
-                  "[$ 18.722 en Divino](https://www.divino.com.uy/catalogo/lavarropas-james-6-kg-gris-lr-1008-inv-s_276381_001)",
-                  "4"
-                ],
-                [
-                  "LR8140",
-                  "[$ 19.616 en Estación hogar](https://www.mercadolibre.com.uy/lavarropas-james-inverter-lr-8140-inv-blanco-8kg-ehogar/up/MLUU2445401420)",
-                  "[$ 21.786 en Electroventas](https://electroventas.com.uy/catalogo/lavarropas-james-inverter-silver-lr-8140-8kg_JAM38140_JAM38140)",
-                  "4"
-                ],
-                [
-                  "LR1006 G7",
-                  "[$ 12.250 en Magic Center](https://magiccenter.com.uy/catalogo/lavarropas-james-6-kg-lr-1006-g7-inverter_01351107_01351107)",
-                  "[$ 14.490 en Tienda Max](https://www.mercadolibre.com.uy/lavarropas-james-6kg-lr-1006-g7-inverter/p/MLU73993955)",
-                  "4"
                 ],
                 [
                   "LR1214",
@@ -197,34 +167,28 @@
                   "4"
                 ],
                 [
-                  "LR8140 G3",
-                  "[$ 19.530 en Magic Center](https://magiccenter.com.uy/catalogo/lavarropas-james-lr-8140-g3-inverter_01351059_01351059)",
-                  "[$ 21.488 en Mercado Libre](https://www.mercadolibre.com.uy/lavarropas-carga-frontal-inverter-8kg-james-lr-8140-inv-g3/up/MLUU4458621907)",
-                  "3"
+                  "LR1016 G4",
+                  "[$ 23.190 en Magic Center](https://magiccenter.com.uy/catalogo/lavarropas-james-10-5-kg-lr-1016-g4-inverter_0135750_0135750)",
+                  "[$ 26.244 en LA SENSACIÓN CERCA DE TU HOGAR](https://www.mercadolibre.com.uy/lavarropas-james-carga-frontal-10kg-inverter-lr-1016-g4-nnet-gris/p/MLU78974245)",
+                  "5"
                 ],
                 [
-                  "LR7120",
-                  "[$ 17.403 en Magic Center](https://magiccenter.com.uy/catalogo/lavarropas-james-7-kg-lr-7120-inverter_01351125_01351125)",
-                  "[$ 18.616 en NNET](https://www.mercadolibre.com.uy/lavarropas-james-lr-7120-inv-blt-6-kg-inverter-blanco/up/MLUU4860705164)",
-                  "3"
+                  "LR1006 G6",
+                  "[$ 14.254 en Magic Center](https://magiccenter.com.uy/catalogo/lavarropas-james-6-kg-lr-1006-g6-inverter_01351104_01351104)",
+                  "[$ 16.529 en NNET](https://www.mercadolibre.com.uy/lavarropas-james-lr1006-g6-carga-frontal-6kg-inverter-1200rp/up/MLUU3949343419)",
+                  "5"
                 ],
                 [
-                  "WMT680",
-                  "[$ 12.127 en Estación hogar](https://www.mercadolibre.com.uy/lavarropas-automatico-james-wmt-680-de-6-kg-con-carga-superior-y-panel-digital/p/MLU23365333)",
-                  "[$ 13.616 en La Tentación](https://www.mercadolibre.com.uy/lavarropas-automatico-james-wmt-680-de-6-kg-con-carga-superior-y-panel-digital/p/MLU23365333)",
-                  "3"
+                  "LR1006 G7",
+                  "[$ 12.250 en Magic Center](https://magiccenter.com.uy/catalogo/lavarropas-james-6-kg-lr-1006-g7-inverter_01351107_01351107)",
+                  "[$ 14.490 en Tienda Max](https://www.mercadolibre.com.uy/lavarropas-james-6kg-lr-1006-g7-inverter/p/MLU73993955)",
+                  "4"
                 ],
                 [
-                  "LR1016",
-                  "[$ 25.062 en Fama Electrodomésticos](https://www.mercadolibre.com.uy/lavarropas-james-lr1016-10kg-inverter-bajo-consumo-color-blanco/p/MLU18621969)",
-                  "[$ 25.317 en Estación hogar](https://www.mercadolibre.com.uy/lavarropas-james-lr1016-inox-105kg-inverter-economico/p/MLU18621970)",
-                  "2"
-                ],
-                [
-                  "WMTJ1080",
-                  "[$ 20.126 en Fama Electrodomésticos](https://www.mercadolibre.com.uy/lavarropas-automatico-james-wmtj-1080-hasta-105kg-color-blanco/p/MLU19725471)",
-                  "[$ 20.254 en DIMM](https://www.dimm.com.uy/catalogo/lavarropas-james-wmtj-1080-f2-lavarropas-james-wmtj-1080-f2-10kg-84332_920709_920709)",
-                  "2"
+                  "LR8140",
+                  "[$ 19.616 en Estación hogar](https://www.mercadolibre.com.uy/lavarropas-james-inverter-lr-8140-inv-blanco-8kg-ehogar/up/MLUU2445401420)",
+                  "[$ 21.786 en Electroventas](https://electroventas.com.uy/catalogo/lavarropas-james-inverter-silver-lr-8140-8kg_JAM38140_JAM38140)",
+                  "4"
                 ]
               ]
             }

@@ -14,6 +14,7 @@
         :chips="chips"
         :fixed-categoria="categoria"
         :fixed-marca="found.keys.marca"
+        :subject="subject"
         anchor-id="equipar-resultados"
         @update="update"
         @remove="remove"
@@ -49,6 +50,8 @@ const found = await useDataPage(`${EQUIPAR_PRODUCTOS_PATH}/${categoria}/${params
   path: equiparProductoPath(categoria),
   query: { marca: keys.marca ?? '' },
 }))
+const subject =
+  `${found.page.parents?.at(-1)?.label.toLowerCase() ?? ''} ${found.page.crumb}`.trim()
 const { query, data, error, pending, facets, chips, filtered, update, remove, clear } =
   await useEquiparProductosDirectorio(categoria, { marca: found.keys.marca })
 
