@@ -13,6 +13,7 @@
       :query="query"
       :facets="facets"
       :fixed-categoria="fixedCategoria"
+      :fixed-marca="fixedMarca"
       :vertical="vertical"
       mobile
       :total="data?.total ?? null"
@@ -26,6 +27,7 @@
           :query="query"
           :facets="facets"
           :fixed-categoria="fixedCategoria"
+          :fixed-marca="fixedMarca"
           :vertical="vertical"
           :total="data?.total ?? null"
           @apply="apply"
@@ -53,7 +55,8 @@
                la sección que lo explica queda debajo de una lista que crece al bajar. -->
           <div class="eq-toolbar__title d-flex flex-wrap align-center gc-4 gr-0">
             <h2 :id="anchorId" class="cu-block-title mb-0 eq-anchor">
-              {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
+              {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos'
+              }}{{ subject && ` de ${subject}` }}
             </h2>
             <DirectoryCoverageLink :anchor="coverageAnchor" @open="coverageOpen = true">
               Fuentes y cobertura
@@ -254,6 +257,10 @@ const props = withDefaults(
     facets: EquiparProductosFacets
     chips: EquiparFilterChip[]
     fixedCategoria?: string
+    /** The page is about one brand: its filter is not offered. */
+    fixedMarca?: string
+    /** What the list is of, for a page that says other things before it: «lavarropas James». */
+    subject?: string
     /** The results heading's id: paginating scrolls back to it. */
     anchorId?: string
     /**
@@ -270,6 +277,8 @@ const props = withDefaults(
   }>(),
   {
     fixedCategoria: '',
+    fixedMarca: '',
+    subject: '',
     pending: false,
     anchorId: 'equipar-resultados',
     hideList: false,

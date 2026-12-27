@@ -6681,7 +6681,10 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'equipar-casa-uruguay/[categoria]': 'consumer',
   // Una página de avisos por categoría (/equipar-casa-uruguay/productos/heladera…): mismos slugs
   // que la de precios, misma sección.
-  'equipar-casa-uruguay/productos/[categoria]': 'consumer',
+  'equipar-casa-uruguay/productos/[categoria]/index': 'consumer',
+  // Un producto y su marca (/equipar-casa-uruguay/productos/lavarropas/james): documentos de la base
+  // (docs/app/PAGINAS_DE_DATOS.md), misma sección.
+  'equipar-casa-uruguay/productos/[categoria]/[marca]': 'consumer',
   // Una ficha por tienda de /tiendas-online-uruguay. Los slugs son el registro curado de
   // utils/storeDirectory.ts; misma sección que el hub.
   'tiendas-online-uruguay/[tienda]': 'consumer',

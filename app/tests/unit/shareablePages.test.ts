@@ -74,13 +74,15 @@ const CARRIERS: Record<string, string> = {
   ComputadorasDirectory: 'components/computadoras/Directory.vue',
   LandDirectory: 'components/land/Directory.vue',
   JsonPage: 'components/JsonPage.vue',
+  JsonPageFrame: 'components/JsonPageFrame.vue',
+  DataPage: 'components/DataPage.vue',
   MostViewedPage: 'components/mostViewed/Page.vue',
   PageCrumbs: 'components/PageCrumbs.vue',
   PropertySalesDirectory: 'components/property-sales/Directory.vue',
   RentalsDirectory: 'components/rentals/Directory.vue',
   ToolShell: 'components/ToolShell.vue',
 }
-const BUTTON = /<ShareButtons\b|<PageCrumbs\b|<ContentPage\b|navigator\.share\b/
+const BUTTON = /<ShareButtons\b|<PageCrumbs\b|<ContentPage\b|<JsonPageFrame\b|navigator\.share\b/
 
 /** Nobody passes these on: forms, legal text and the sign-in of an external app. */
 const NO_BUTTON = new Set(['/conectar', '/contacto', '/privacidad', '/publicidad', '/terminos'])

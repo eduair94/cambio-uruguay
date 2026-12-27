@@ -21,6 +21,7 @@ import { SearchDemandQueueModel } from "../../classes/models/SearchDemandQueue";
 import { RevenuePlanSnapshotModel } from "../../classes/models/RevenuePlanSnapshot";
 import { EquiparItemModel } from "../../classes/models/EquiparItem";
 import { EquiparMetaModel } from "../../classes/models/EquiparMeta";
+import { DataPageModel } from "../../classes/models/DataPage";
 import { EquiparListingModel } from "../../classes/models/EquiparListing";
 import { MovilidadItemModel } from "../../classes/models/MovilidadItem";
 import { MovilidadMetaModel } from "../../classes/models/MovilidadMeta";
@@ -93,6 +94,13 @@ function appFields(src: string): string[] {
 }
 
 describe("app-Mongo schema parity", () => {
+  it("DataPage declares exactly the app's top-level fields", () => {
+    expect(Object.keys(DataPageModel.schema.obj).sort()).toEqual(appFields(appModel("DataPage")).sort());
+    expect(DataPageModel.collection.name).toBe("datapages");
+    expect(appModel("DataPage")).toContain("'datapages'");
+    expect(appModel("DataPage")).toContain("'datapagefamilies'");
+  });
+
   it("CarQuestion declares exactly the app's top-level fields", () => {
     expect(Object.keys(CarQuestionModel.schema.obj).sort()).toEqual(appFields(appModel("CarQuestion")).sort());
     expect(CarQuestionModel.collection.name).toBe("carquestions");

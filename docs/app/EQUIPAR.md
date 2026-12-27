@@ -617,3 +617,10 @@ Frío/Calor") y viene en formato uruguayo: punto de miles y coma decimal, salvo 
 
 **Siguiente:** páginas por modelo de electrodoméstico (el código de modelo de la ficha de ML es exacto)
 y las fichas de tienda.
+
+## Un producto y su marca (27/12/2026)
+
+`/equipar-casa-uruguay/productos/<categoria>/<marca>`: unas 190 páginas («lavarropas James») con el
+mismo modelo en cada tienda, su precio por tamaño y sus avisos con filtros. Las arma `sync_equipar.ts`
+(`classes/equipar/brandPages.ts`). Reglas y sistema: `docs/app/PAGINAS_DE_DATOS.md`. De ahí también: la
+marca de un aviso se lee del título cuando no la declara (`classes/equipar/brands.ts`).

@@ -28,6 +28,7 @@
             <component
               :is="item.href ? 'a' : 'div'"
               :href="item.href || undefined"
+              v-bind="/^https?:/.test(item.href ?? '') ? OUTSIDE : {}"
               class="cu-surface photo-tiles__card"
             >
               <div class="photo-tiles__photo">
@@ -98,6 +99,8 @@ const groups = computed(() => [
     items: props.visible === undefined ? [] : props.items.slice(props.visible),
   },
 ])
+/** A card that opens a shop's advert opens it aside: the list stays where it was. */
+const OUTSIDE = { target: '_blank', rel: 'noopener noreferrer nofollow' }
 const onLinkClick = createSpaLinkHandler(path => navigateTo(path))
 </script>
 

@@ -121,7 +121,11 @@ const WIDE: Record<string, readonly string[]> = {
     'components/equipar/Directorio.vue',
     'components/equipar/ListaBar.vue',
   ],
-  'pages/equipar-casa-uruguay/productos/[categoria].vue': [
+  'pages/equipar-casa-uruguay/productos/[categoria]/[marca].vue': [
+    'components/equipar/Directorio.vue',
+    'components/ContentPage.vue',
+  ],
+  'pages/equipar-casa-uruguay/productos/[categoria]/index.vue': [
     'components/equipar/Directorio.vue',
     'components/equipar/ListaBar.vue',
   ],

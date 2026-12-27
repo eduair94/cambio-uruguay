@@ -145,7 +145,7 @@ idioma al build, que ya usa casi toda la memoria del runner (`AGENTS.md`, «Depl
 | Cuántas            | Cómo                                                                                                          |
 | ------------------ | ------------------------------------------------------------------------------------------------------------- |
 | De a una           | El kit, o una guía en JSON (`CONTENIDO_SIN_BUILD.md`)                                                         |
-| Cientos o miles    | UNA ruta dinámica (`pages/<familia>/[slug].vue`) y un documento por página en la base; un job los escribe    |
+| Cientos o miles    | UNA ruta dinámica (`pages/<familia>/[slug].vue`) y un documento por página en la base; un job los escribe: `docs/app/PAGINAS_DE_DATOS.md` |
 
 El documento lleva el cuerpo en los mismos bloques de `utils/contentBlocks.ts`, se controla con
 `readBlock` al guardarlo y se dibuja con `<ContentBlock>`: así una página de la base, una guía y una nota

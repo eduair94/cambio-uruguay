@@ -185,6 +185,11 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     pattern: '/equipar-casa-uruguay/<categoria>',
     what: 'banda de precio de la categoría, nuevo y usado por separado',
   },
+  {
+    directorio: 'equipar',
+    pattern: '/equipar-casa-uruguay/productos/<categoria>/<marca>',
+    what: 'precio de una marca y del mismo modelo en cada tienda',
+  },
 ])
 
 /**

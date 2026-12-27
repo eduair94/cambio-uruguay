@@ -20,6 +20,8 @@ import { appDbConfigured } from "./classes/appdb";
 import { fetchUsdUyuRate } from "./classes/chairs/catalog";
 import { buildBaskets } from "./classes/equipar/basket";
 import { buildEquiparCatalog, uncoveredCategories } from "./classes/equipar/catalog";
+import { publishBrandPages } from "./classes/equipar/brandPagesRun";
+import { withTitleBrand } from "./classes/equipar/brands";
 import { buildEquiparListings } from "./classes/equipar/listings";
 import { enrichEquiparRow, withoutEmptyBrand } from "./classes/equipar/specs/enrich";
 import { isEquiparFichaCategory } from "./classes/equipar/specs/fields";
@@ -239,7 +241,7 @@ async function main(): Promise<void> {
       rows = rows.map((row) => enrichEquiparRow(row, fichas.get(row.listingId)));
     } catch (error) {
       console.error("[equipar] no se pudieron leer las fichas técnicas; las filas se guardan sin ellas", error);
-      rows = rows.map(withoutEmptyBrand);
+      rows = rows.map((row) => withoutEmptyBrand(withTitleBrand(row)));
     }
     // La marca de precio simbólico o dudoso se decide contra el directorio entero: una corrida corta no
     // tiene muestra para verla y desmarcaba lo que la diaria había marcado (classes/equipar/priceFlags.ts).
@@ -279,6 +281,19 @@ async function main(): Promise<void> {
     if (cleaned) console.log(`[equipar] títulos guardados sin contacto: ${cleaned}`);
   } catch (error) {
     console.error("[equipar] no se pudieron limpiar los títulos guardados", error);
+  }
+
+  // Una página por producto y marca, armada con lo que el directorio muestra hoy
+  // (classes/equipar/brandPages.ts, docs/app/PAGINAS_DE_DATOS.md). Sólo escribe las que cambiaron.
+  try {
+    const pages = await publishBrandPages(today);
+    console.log(
+      pages.refused
+        ? `[equipar] páginas por marca sin tocar: ${pages.refused}`
+        : `[equipar] páginas por marca: ${pages.live} publicadas, ${pages.write.length} escritas, ${pages.retire.length} retiradas, ${pages.branded} avisos con marca nueva`
+    );
+  } catch (error) {
+    console.error("[equipar] no se pudieron armar las páginas por marca", error);
   }
 
   // Own try/catch: a failure recording history must never cost the catalogue that was just saved.

@@ -1,5 +1,5 @@
-// Lo que la ficha técnica agrega a una fila de `equiparlistings` (heladeras, lavarropas, televisores y
-// aires): el campo `ficha` y, si faltaba, la marca.
+// Lo que se agrega a una fila de `equiparlistings` antes de guardarla: la marca que nombra el título, si
+// no la declaraba (../brands.ts), y en heladeras, lavarropas, televisores y aires el campo `ficha`.
 //
 // La usan los DOS escritores de la colección: `sync_equipar.ts`, que reescribe cada fila cada hora con
 // el precio nuevo, y `sync_equipar_specs.ts`, que lee fichas y las reaplica. Con la misma función en
@@ -8,6 +8,7 @@
 //
 // Las filas CRUDAS de la ficha se guardan en `equiparspecs` y se re-interpretan acá en cada escritura:
 // un parser mejor se aplica a todo el catálogo sin volver a pedir una sola ficha.
+import { withTitleBrand } from "../brands";
 import { norm } from "../classify";
 import type { EquiparListingRow } from "../listings";
 import { isEquiparFichaCategory, type EquiparFicha } from "./fields";
@@ -25,9 +26,11 @@ export interface StoredEquiparFicha {
 const GENERIC_BRAND = /^(generic[ao]?|sin marca|otras? marcas?|otros?|varios|importado|nacional|no aplica|n\/a|-)$/;
 
 export function enrichEquiparRow<T extends EquiparListingRow & { ficha?: EquiparFicha | null }>(
-  row: T,
+  raw: T,
   stored: StoredEquiparFicha | undefined
 ): T {
+  // La marca del título va en TODAS las categorías: la tarjeta de ML no la trae y Facebook no la pide.
+  const row = withTitleBrand(raw);
   if (!isEquiparFichaCategory(row.category)) return row;
   const merged = mergeFicha(
     row.category,

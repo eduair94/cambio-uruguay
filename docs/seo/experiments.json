@@ -6046,6 +6046,13 @@
       "hypothesis": "Revierte la parte de titulos-de-guia-que-nombraban-el-tema-2 (25/11) que toca esta guia: el libro dictamino empeoro y es la unica de las tres que aparece ademas perdiendo clics y posicion. Aquel cambio saco del titulo y del H1 la pregunta que la gente escribe ('Como saber si tengo deudas en Uruguay') y puso los nombres de dos registros ('Deudas: Central de Riesgos y Clearing'), que son la respuesta y no la busqueda. Vuelve la pregunta, dentro de los 43 caracteres que deja la marca. La descripcion y el cuerpo no se tocan. La guia recibe ademas dos enlaces de contexto donde el lector los necesita: /saldar-deudas-uruguay, que manda a consultar los dos registros y no decia donde mirar lo que no figura en ellos, y /guias/me-compraron-la-deuda-uruguay, en la seccion de la deuda que desaparece del BCU. Las otras dos guias de la fila no se tocan: no hay medicion propia que diga que cayeron. Mismo patron que renunciar-vuelve-a-la-pregunta. Se mide por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
     },
     {
+      "id": "valor-ur-hoy-enlaces-de-contexto",
+      "shippedOn": "2026-12-27",
+      "routes": ["/indicadores/unidad-reajustable"],
+      "queries": ["valor ur", "valor ur hoy", "valor de la ur", "ur valor", "unidad reajustable"],
+      "hypothesis": "La pagina del valor de la UR aparece en la posicion 7 con muchas impresiones y muy pocos clics (Search Console, Uruguay, 28 dias), y cuatro paginas que hablan de montos en UR no la enlazaban: la multa por no votar, el carne de manipulacion, defensa al consumidor y el conversor de UI. Pasan a enlazarla en la frase donde nombran la UR, con las palabras de la busqueda. No cambia el titulo ni la descripcion. Se mide por la porcion de clics del sitio que trae la pagina a 28 dias del deploy contra los 28 previos."
+    },
+    {
       "id": "autos-pagina-por-modelo-avisos-primero",
       "shippedOn": "2026-12-26",
       "routes": [
@@ -6226,11 +6233,31 @@
       "hypothesis": "Pagina nueva: la tercera ficha por departamento. La del 20/12 dejo afuera a Colonia porque su calendario solo aparecia en prensa; hoy la ficha del tramite de la intendencia publica las cinco cuotas y los descuentos, y el Texto Ordenado vigente al 29/10/2026 trae alicuotas, multas, exoneraciones y el impuesto a los baldios. Los resultados de esa consulta son la intendencia, redes y portales locales. Lo que ninguno junta: que la primera cuota vence en mayo, que el descuento al contado exige ser buen pagador y que la exoneracion de jubilados cierra antes, en marzo, con dos fechas oficiales distintas. Exito a 28 dias: indexada y con impresiones propias en esas consultas."
     },
     {
-      "id": "valor-ur-hoy-enlaces-de-contexto",
+      "id": "hogar-paginas-por-producto-y-marca",
       "shippedOn": "2026-12-27",
-      "routes": ["/indicadores/unidad-reajustable"],
-      "queries": ["valor ur", "valor ur hoy", "valor de la ur", "ur valor", "unidad reajustable"],
-      "hypothesis": "La pagina del valor de la UR aparece en la posicion 7 con muchas impresiones y muy pocos clics (Search Console, Uruguay, 28 dias), y cuatro paginas que hablan de montos en UR no la enlazaban: la multa por no votar, el carne de manipulacion, defensa al consumidor y el conversor de UI. Pasan a enlazarla en la frase donde nombran la UR, con las palabras de la busqueda. No cambia el titulo ni la descripcion. Se mide por la porcion de clics del sitio que trae la pagina a 28 dias del deploy contra los 28 previos."
+      "routes": [
+        "/equipar-casa-uruguay/productos/heladera/",
+        "/equipar-casa-uruguay/productos/lavarropas/",
+        "/equipar-casa-uruguay/productos/microondas/",
+        "/equipar-casa-uruguay/productos/aire-acondicionado/",
+        "/equipar-casa-uruguay/productos/deshumidificador/",
+        "/equipar-casa-uruguay/productos/calefon/",
+        "/equipar-casa-uruguay/productos/cafetera/",
+        "/equipar-casa-uruguay/productos/colchon/",
+        "/equipar-casa-uruguay/productos/horno-electrico/",
+        "/equipar-casa-uruguay/productos/aspiradora/",
+        "/equipar-casa-uruguay/productos/cocina/",
+        "/equipar-casa-uruguay/productos/tv/"
+      ],
+      "queries": [
+        "lavarropas james",
+        "heladera james",
+        "microondas panavox",
+        "lavarropas enxuta",
+        "heladera samsung",
+        "colchon divino"
+      ],
+      "hypothesis": "Familia nueva: una pagina por producto y marca (unas 190), la primera del sistema de paginas de datos. Los resultados de esas consultas son la web de una sola tienda o el listado de Mercado Libre, y ninguno pone el mismo modelo de varias tiendas lado a lado. Volumen medido en Uruguay: 145 de 196 pares con busquedas, unas 24.000 a 36.000 por mes. Exito a 28 dias: mas de la mitad indexada y con impresiones propias en esas consultas."
     },
     {
       "id": "sucursales-brou-cajas-horarios-y-cajeros",
