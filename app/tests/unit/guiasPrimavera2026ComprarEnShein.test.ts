@@ -35,7 +35,9 @@ const text = () =>
 
 /** Cada bloque que se lee como una unidad: una sección, un paso o una respuesta. */
 const blocks = () => [
-  ...g.sections.map(s => `${s.heading}\n${guideSectionText(s)}\n${(s.table?.rows.flat() ?? []).join(' ')}`),
+  ...g.sections.map(
+    s => `${s.heading}\n${guideSectionText(s)}\n${(s.table?.rows.flat() ?? []).join(' ')}`
+  ),
   ...(g.steps ?? []).map(s => `${s.name}\n${s.text}`),
   ...(g.faqs ?? []).map(f => `${f.q}\n${f.a}`),
 ]
@@ -176,10 +178,16 @@ describe('guía de comprar en Shein desde Uruguay', () => {
     // días laborables: si Shein cambia su tabla y estas constantes, hay que reescribirla.
     expect(min).toBe(9)
     expect(max).toBe(16)
-    expect(guideSectionText(s)).toContain('casi dos semanas como mínimo y algo más de tres como máximo')
-    expect(guideSectionText(s)).toMatch(new RegExp(`^Entre ${min} y ${max} días laborables desde que pagás`))
+    expect(guideSectionText(s)).toContain(
+      'casi dos semanas como mínimo y algo más de tres como máximo'
+    )
+    expect(guideSectionText(s)).toMatch(
+      new RegExp(`^Entre ${min} y ${max} días laborables desde que pagás`)
+    )
     // Shein no dice si el plazo incluye la aduana: no se afirma ni que la incluye ni que no.
-    expect(guideSectionText(s)).toContain('Shein no dice si ese plazo incluye el despacho en la Aduana')
+    expect(guideSectionText(s)).toContain(
+      'Shein no dice si ese plazo incluye el despacho en la Aduana'
+    )
     expect(text()).not.toMatch(/no cuenta (el paso por|el despacho en) la aduana/i)
     expect(guideSectionText(s)).toMatch(/48 horas/)
     expect(s.table!.rows.flat()).toEqual(

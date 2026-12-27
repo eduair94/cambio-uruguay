@@ -67,7 +67,9 @@ describe('guía de cobrar del exterior (reescritura 2026-09-16)', () => {
     const wise = g.sections.find(s => /wise/i.test(s.heading))!
     expect(wise, 'falta la sección de Wise').toBeDefined()
     expect(guideSectionText(wise)).toMatch(/pesos/i)
-    expect(guideSectionText(wise)).toMatch(/no\s+(?:existe|hay|te)[^.]*d[oó]lares|d[oó]lares[^.]*no/i)
+    expect(guideSectionText(wise)).toMatch(
+      /no\s+(?:existe|hay|te)[^.]*d[oó]lares|d[oó]lares[^.]*no/i
+    )
     expect(text()).toMatch(/Uruguay figura|lista oficial|habilita a Uruguay/i)
   })
 
@@ -92,7 +94,9 @@ describe('guía de cobrar del exterior (reescritura 2026-09-16)', () => {
   it('no hornea ninguna cotización en la prosa', () => {
     for (const heading of [/prex/i, /tipo de cambio/i]) {
       const section = g.sections.find(s => heading.test(s.heading))!
-      expect(guideSectionText(section), `«${section.heading}» trae una cotización`).not.toMatch(/\d{2},\d{2}/)
+      expect(guideSectionText(section), `«${section.heading}» trae una cotización`).not.toMatch(
+        /\d{2},\d{2}/
+      )
     }
     const todo = [text(), ...tableSection().table!.rows.flat()].join(' ')
     expect(todo).not.toMatch(/\d+,\d{2}\s*(?:pesos|UYU|\$)/i)

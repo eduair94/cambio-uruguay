@@ -10,6 +10,8 @@ const PAGES = [
   '/uruguay-abraza-asignacion-unificada',
   '/ayuda-si-te-quedas-sin-techo-uruguay',
   '/guias/costos-de-tener-auto-uruguay',
+  '/guias/cuando-prescribe-una-deuda-uruguay',
+  '/guias/irpf-de-alquileres-uruguay',
   '/temas',
   '/temas/comprar-y-mantener-auto-uruguay',
   '/mapa-del-sitio',

@@ -16,7 +16,10 @@ describe('guía: patente del SUCIVE', () => {
   })
 
   it('no dice que falta el Texto Ordenado 2027, publicado el 9 de diciembre de 2026', () => {
-    const text = [...g.sections.map(s => guideSectionText(s)), ...(g.faqs ?? []).map(f => f.a)].join(' ')
+    const text = [
+      ...g.sections.map(s => guideSectionText(s)),
+      ...(g.faqs ?? []).map(f => f.a),
+    ].join(' ')
     expect(text).not.toMatch(/no había publicado el Texto Ordenado|ni el Texto Ordenado/)
   })
 })

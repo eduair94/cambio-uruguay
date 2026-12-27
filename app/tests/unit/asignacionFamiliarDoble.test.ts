@@ -55,7 +55,9 @@ describe('la guía de la asignación familiar doble', () => {
   it('nunca publica un monto sin su vigencia en el mismo bloque', () => {
     expect(ASIGNACION_FAMILIAR_VIGENCIA).toBe('1/2026')
     const bloques = [
-      ...guide!.sections.map(section => `${guideSectionText(section)} ${JSON.stringify(section.table ?? '')}`),
+      ...guide!.sections.map(
+        section => `${guideSectionText(section)} ${JSON.stringify(section.table ?? '')}`
+      ),
       ...(guide!.faqs ?? []).map(faq => faq.a),
     ]
     const conMonto = bloques.filter(bloque => /\$ ?\d/.test(bloque))

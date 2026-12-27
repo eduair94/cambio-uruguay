@@ -119,7 +119,9 @@ describe('los enlaces internos', () => {
   })
 
   it('la sección que nombra el valor real de Catastro lo enlaza ahí mismo', () => {
-    const seccion = guia().sections.find(s => guideSectionText(s).includes('Dirección Nacional de Catastro'))
+    const seccion = guia().sections.find(s =>
+      guideSectionText(s).includes('Dirección Nacional de Catastro')
+    )
     expect(seccion?.links?.map(l => l.to)).toContain('/valor-catastral-uruguay')
   })
 })

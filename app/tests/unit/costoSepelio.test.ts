@@ -60,7 +60,11 @@ const visibleText = (): string =>
   [
     guide.title,
     guide.description,
-    ...guide.sections.flatMap(s => [s.heading, guideSectionText(s), ...(s.table?.rows.flat() ?? [])]),
+    ...guide.sections.flatMap(s => [
+      s.heading,
+      guideSectionText(s),
+      ...(s.table?.rows.flat() ?? []),
+    ]),
     ...(guide.steps ?? []).flatMap(s => [s.name, s.text]),
     ...(guide.faqs ?? []).flatMap(f => [f.q, f.a]),
   ].join('\n')
