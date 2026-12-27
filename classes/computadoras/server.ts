@@ -26,7 +26,7 @@ type Machine = Pick<ComputerSpecs, "kind" | "brand" | "cpu" | "gpu" | "ramGb" | 
 export const SERVER_LOAD = 0.15;
 /** Cuánto pesa cada cosa en el índice de servidor. Suman 1. La placa de video no suma: sólo gasta. */
 export const SERVER_WEIGHTS = { cpu: 0.4, ram: 0.3, power: 0.2, storage: 0.1 } as const;
-/** El mínimo para decir «sirve de servidor»: un i5 de 6ª de escritorio y 8 GB corren varios servicios. */
+/** El mínimo para decir «sirve de servidor»: un i5 de 4ª de escritorio y 8 GB corren varios servicios. */
 export const SERVER_MIN = { cpuRaw: 5_000, ramGb: 8 } as const;
 /**
  * El kWh que se le suma a un hogar (UTE, Residencial Simple, escalón 101-600 kWh con IVA) y los años
@@ -92,6 +92,8 @@ function cpuWatts(cpu: Cpu, kind: Machine["kind"]): number {
   const suffix = suffixOf(cpu.model);
   const generation = cpu.generation ?? 0;
   if (cpu.brand === "apple") return /ultra/i.test(cpu.model ?? "") ? 110 : /max/i.test(cpu.model ?? "") ? 60 : /pro/i.test(cpu.model ?? "") ? 40 : 22;
+  // «m7-6Y75»: la letra va adelante, así que el sufijo no sirve para reconocerlo.
+  if (cpu.family === "core-m") return 8;
   if (cpu.family === "intel-n" || cpu.family === "atom" || cpu.family === "amd-e") return 12;
   const mobile = cpu.mobile || (kind === "notebook" && !/^k|^x|^t/.test(suffix));
   if (mobile) {
@@ -150,16 +152,16 @@ const GPU_WATTS: Record<string, number> = {
 
 const dedicatedOf = (specs: Pick<Machine, "gpu">) => (specs.gpu && !specs.gpu.integrated ? specs.gpu : null);
 
-/** Lo que gasta la placa dedicada: sin hacer nada (`idle`) y a pleno (`full`). */
-function gpuWatts(specs: Machine): { idle: number; full: number; approx: boolean } | null {
+/** Lo que gasta la placa dedicada: sin hacer nada (`idle`) y a pleno (`full`, null si no está en la tabla). */
+function gpuWatts(specs: Machine): { idle: number; full: number | null } | null {
   const gpu = dedicatedOf(specs);
   if (!gpu) return null;
   const raw = dedicatedRawOf(gpu) ?? 0;
   // La de notebook se apaga sola cuando no se usa.
-  if (specs.kind === "notebook" || gpu.mobile) return { idle: 2, full: raw >= 8_000 ? 100 : raw >= 3_000 ? 60 : 30, approx: true };
-  const known = GPU_WATTS[gpuModelSlug(gpu) ?? ""];
-  const full = known ?? (raw >= 15_000 ? 250 : raw >= 5_000 ? 170 : raw >= 1_500 ? 110 : 45);
-  return { idle: full >= 280 ? 20 : full >= 100 ? 12 : 7, full, approx: !known };
+  if (specs.kind === "notebook" || gpu.mobile) return { idle: 2, full: raw >= 8_000 ? 100 : raw >= 3_000 ? 60 : 30 };
+  const full = GPU_WATTS[gpuModelSlug(gpu) ?? ""] ?? null;
+  const size = full ?? (raw >= 1_500 ? 100 : 45);
+  return { idle: size >= 280 ? 20 : size >= 100 ? 12 : 7, full };
 }
 
 /** Una fuente de PC pierde más que el cargador de una notebook: del chip al enchufe. */
@@ -183,7 +185,7 @@ export function powerOf(specs: Machine): Power | null {
     idleW: Math.round(idle),
     averageW: Math.round(idle + SERVER_LOAD * work),
     loadW: Math.round(load),
-    fullW: gpu ? Math.round(load + (gpu.full - gpu.idle) * wallLoss(kind)) : null,
+    fullW: gpu?.full ? Math.round(load + (gpu.full - gpu.idle) * wallLoss(kind)) : null,
     approx: level.approx,
   };
 }

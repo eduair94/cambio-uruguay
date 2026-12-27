@@ -273,7 +273,7 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
           Como servidor en casa: <strong>{{ serverText }}</strong>
           <span class="text-medium-emphasis"> ({{ serverBreakdown }})</span>
         </p>
-        <p class="text-body-2 text-medium-emphasis mb-0">{{ serverAdvice }}</p>
+        <p v-if="serverAdvice" class="text-body-2 text-medium-emphasis mb-0">{{ serverAdvice }}</p>
       </section>
 
       <!-- ── Lo que sale cada pieza ───────────────────────────────────────── -->
@@ -566,7 +566,7 @@ const serverText = computed(() => (computer.value ? computerServerText(computer.
 const serverBreakdown = computed(() =>
   computer.value ? computerServerBreakdown(computer.value) : null
 )
-const serverAdvice = computed(() => (computer.value ? computerServerAdvice(computer.value) : ''))
+const serverAdvice = computed(() => (computer.value ? computerServerAdvice(computer.value) : null))
 
 /**
  * La tabla de lo que dice el aviso. Cada dato del procesador y de la placa dice de dónde salió

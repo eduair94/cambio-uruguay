@@ -133,7 +133,7 @@
             Ordenado por rendimiento del procesador por cada watt.
           </template>
           El gasto de luz es una estimación nuestra, no una medición: 24 horas por día, con el
-          procesador al 15 % en promedio, a {{ kwhPrice }} el kWh (tarifa residencial de
+          procesador al 15 % en promedio, a $ {{ kwhAmount }} el kWh (tarifa residencial de
           <NuxtLink :to="localePath('/factura-de-ute-uruguay')">UTE</NuxtLink>).
         </template>
       </DirectoryUsdFilterNote>
@@ -295,7 +295,7 @@ const showServer = computed(
     props.query.luzMax != null ||
     ['servidor', 'servidor_costo', 'luz', 'eficiencia'].includes(sort.value.value)
 )
-const kwhPrice = `$ ${COMPUTER_KWH_UYU.toLocaleString('es-UY', { maximumFractionDigits: 1 })}`
+const kwhAmount = COMPUTER_KWH_UYU.toLocaleString('es-UY', { maximumFractionDigits: 1 })
 const chips = computed(() => computerFilterChips(props.query, props.payload.facets))
 const filterCount = computed(() => chips.value.length + (closed?.chips.value.length ?? 0))
 function clear() {

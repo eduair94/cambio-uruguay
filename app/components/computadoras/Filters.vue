@@ -119,7 +119,7 @@
       <template #append>
         <DirectoryFieldHelp
           label="Sirve de servidor en casa"
-          text="Dice el modelo del procesador, rinde al menos como un i5 de 6.ª generación de escritorio, tiene 8 GB de memoria o más y no declara una falla que la frene"
+          text="Dice el modelo del procesador, rinde al menos como un i5 de 4.ª generación de escritorio, tiene 8 GB de memoria o más y no declara una falla que la frene"
         />
       </template>
     </VCheckbox>
@@ -469,9 +469,9 @@ const ramItems = computed(() => [
 ])
 const powerCostItems = [
   { title: 'Cualquiera', value: '' },
-  ...COMPUTER_POWER_COST_STEPS.map(value => ({
-    title: `Hasta $ ${value} por día`,
-    value: String(value),
+  ...COMPUTER_POWER_COST_STEPS.map(amount => ({
+    title: `Hasta $ ${amount} por día`,
+    value: String(amount),
   })),
 ]
 const tierItems = [

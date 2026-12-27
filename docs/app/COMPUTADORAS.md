@@ -535,8 +535,9 @@ rinden más por watt. Diseño y enfoques descartados en
 `docs/superpowers/specs/2026-12-27-computadoras-servidor-consumo-design.md`.
 
 El job estima **watts** (`classes/computadoras/server.ts`) y el sitio los pasa a **pesos**
-(`app/utils/computerServer.ts`) con `uteExtraKwhPrice()`: el escalón 101-600 kWh de la Residencial Simple
-con IVA, el mismo de equipar y de transporte. Un ajuste de tarifa se ve sin esperar otra corrida.
+(`app/utils/computerServer.ts`) con `COMPUTER_KWH_UYU`: el escalón 101-600 kWh de la Residencial Simple con
+IVA, el mismo de equipar y de transporte (`uteExtraKwhPrice()`). Es una constante porque importar el pliego
+entero sumaba 27 KB a la página; `computerServer.test.ts` falla si deja de coincidir.
 
 - `power`: `idleW` (reposo, pantalla apagada), `averageW` (24 horas como servidor: reposo + 15 % de lo que
   suma el procesador a pleno), `loadW` y `fullW` (con la placa dedicada). `null` sin procesador identificado.
@@ -547,14 +548,14 @@ con IVA, el mismo de equipar y de transporte. Un ajuste de tarifa se ve sin espe
   (procesador por watt), `value` (capacidad por lo que cuesta comprarla y tenerla prendida tres años; sólo
   ordena) y `fit`. `null` con una falla que no la deja andar; una pantalla rota o una batería muerta no cuentan.
 - `fit` («Sirve de servidor en casa», `servidor=1`): procesador con modelo escrito y al menos 5.000 puntos
-  propios (un i5 de 6ª de escritorio), 8 GB declarados o más.
+  propios (un i5 de 4ª de escritorio), 8 GB declarados o más.
 - `luzMax` (3, 5, 10, 15 o 20 pesos por día) se traduce a watts en el momento de la consulta.
 - Órdenes `servidor`, `servidor_costo`, `luz` y `eficiencia`. `luz` y `servidor_costo` sacan de la lista a las
   que no tienen el dato; las otras dos las dejan al final, igual que `rendimiento`.
 
 La tarjeta muestra índice, watts y pesos por día sólo con esos órdenes o filtros; la vista rápida y la ficha
-siempre. `SERVER_KWH_UYU` es la única cifra de tarifa del job (ordena `servidor_costo`) y
-`tests/computadoras/app_mirror.test.ts` la coteja con la del sitio.
+siempre. `SERVER_KWH_UYU` es la única cifra de tarifa del job (ordena `servidor_costo`) y se
+coteja con la del sitio en las dos suites. Un ajuste de UTE cambia las dos constantes en el mismo commit.
 
 ## Especificaciones leídas de las fotos (18/12/2026)
 

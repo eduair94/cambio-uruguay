@@ -20,6 +20,6 @@ aterrizaje nueva ni medir equipos. **Sería un fracaso** publicar una estimació
 3. **Usar el TDP del procesador como consumo.** Una línea de código y mal: un servidor en casa pasa el día casi
    en reposo, donde manda la fuente y la mother; dos i5 iguales gastan 18 o 38 W según el gabinete.
 
-Watts en el job y pesos en el sitio: la tarifa cambia una vez por año y ya vive en `householdBills.ts`.
+Watts en el job y pesos en el sitio: la tarifa cambia una vez por año y un test la ata a `householdBills.ts`.
 
 El detalle de reglas y pesos está en `docs/app/COMPUTADORAS.md`, «Servidor en casa y gasto de luz».

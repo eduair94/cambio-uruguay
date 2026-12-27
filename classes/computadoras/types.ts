@@ -363,7 +363,7 @@ export interface Power {
   averageW: number;
   /** Con el procesador a pleno. */
   loadW: number;
-  /** Con el procesador y la placa de video a pleno; null sin placa dedicada. */
+  /** Con el procesador y la placa de video a pleno; null sin placa dedicada o si no se conoce su consumo. */
   fullW: number | null;
   /** El aviso dice sólo la familia del procesador («i5»). */
   approx: boolean;

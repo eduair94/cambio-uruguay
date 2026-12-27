@@ -21,7 +21,7 @@ import {
   computerWattsForDailyCost,
 } from '~/utils/computerServer'
 import type { ComputerPublicListing } from '~/utils/computadorasPublic'
-import { equiparHourlyCostUyu } from '~/utils/equiparCategoryPages'
+import { uteExtraKwhPrice } from '~/utils/householdBills'
 
 const TODAY = '2026-12-27'
 const q = (raw: Record<string, unknown>) => computerNormalizeQuery(raw)
@@ -56,7 +56,7 @@ const listing = (slug: string, averageW: number | null, server: Record<string, u
 describe('gasto de luz', () => {
   it('100 W prendidos todo el día son 2,4 kWh al precio que usa el resto del sitio', () => {
     expect(computerDailyCost(100)).toBeCloseTo(2.4 * COMPUTER_KWH_UYU, 6)
-    expect(equiparHourlyCostUyu(1000)).toBeCloseTo(COMPUTER_KWH_UYU, 1)
+    expect(uteExtraKwhPrice()).toBeCloseTo(COMPUTER_KWH_UYU, 2)
   })
 
   it('la tarifa que usa el job para ordenar por costo es la del sitio', () => {
@@ -87,7 +87,7 @@ describe('gasto de luz', () => {
   })
 
   it('dice watts y pesos, y nada si la fila es de antes', () => {
-    expect(computerPowerText(listing('a', 40))).toMatch(/^≈ 40 W · \$ 9,9 de luz por día$/)
+    expect(computerPowerText(listing('a', 40))).toMatch(/^Unos 40 W: \$ 9,9 de luz por día$/)
     expect(computerPowerText({} as ComputerPublicListing)).toBeNull()
     expect(computerServerText({} as ComputerPublicListing)).toBeNull()
   })
@@ -97,7 +97,20 @@ describe('gasto de luz', () => {
     expect(computerServerBreakdown(listing('a', 40, { ram: null }))).toBe(
       'procesador 40 · bajo consumo 60 · disco 85'
     )
-    expect(computerServerAdvice({ kind: 'notebook', ramGb: 8 })).toContain('batería')
+  })
+})
+
+describe('consejo de la ficha', () => {
+  const advice = (extra: Record<string, unknown>) =>
+    computerServerAdvice({ ...listing('a', 40), ...extra } as ComputerPublicListing)
+
+  it('no contradice lo que dice el aviso', () => {
+    expect(advice({ kind: 'notebook' })).toContain('la cubre en un corte de luz')
+    expect(advice({ kind: 'notebook', faults: ['bateria'] })).not.toContain('la cubre')
+    expect(advice({ gpuDedicated: true })).toContain('placa de video')
+    expect(advice({ gpuDedicated: false })).not.toContain('placa de video')
+    expect(advice({ kind: 'all-in-one' })).not.toContain('silenciosa')
+    expect(advice({ server: null })).toBeNull()
   })
 })
 

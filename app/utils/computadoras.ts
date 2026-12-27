@@ -923,8 +923,10 @@ export function computerFilterChips(
       )}`,
     })
   if (query.servidor) chips.push({ keys: ['servidor'], label: 'Sirve de servidor en casa' })
-  if (query.luzMax != null)
-    chips.push({ keys: ['luzMax'], label: `Hasta $ ${query.luzMax} de luz por día` })
+  if (query.luzMax != null) {
+    const amount = query.luzMax
+    chips.push({ keys: ['luzMax'], label: `Hasta $ ${amount} de luz por día` })
+  }
   if (query.precioMinUsd != null && query.precioMaxUsd != null) {
     chips.push({
       keys: ['precioMinUsd', 'precioMaxUsd'],

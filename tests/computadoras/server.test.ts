@@ -45,6 +45,11 @@ describe("consumo estimado", () => {
     expect(power("PC servidor Xeon 64GB RAM").idleW).toBeGreaterThanOrEqual(70);
   });
 
+  it("un Core M gasta menos que un i5 de notebook, y una placa que no está en la tabla no inventa el pleno", () => {
+    expect(power("Notebook Core m7-6Y75 8GB SSD 256GB").loadW).toBeLessThan(power("Notebook i5 6200U 8GB SSD 256GB").loadW);
+    expect(power("PC de escritorio i7 4790 GTX 680 16GB SSD 256GB").fullW).toBeNull();
+  });
+
   it("sin procesador no hay estimación, y un «i5» a secas queda aproximado", () => {
     expect(powerOf(specs("PC de escritorio 8GB RAM SSD 240GB"))).toBeNull();
     expect(powerOf(specs("Placa de video RTX 3060 12GB"))).toBeNull();
