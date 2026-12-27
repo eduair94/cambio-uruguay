@@ -13,6 +13,7 @@
       :query="query"
       :facets="facets"
       :fixed-categoria="fixedCategoria"
+      :fixed-marca="fixedMarca"
       :vertical="vertical"
       mobile
       :total="data?.total ?? null"
@@ -26,6 +27,7 @@
           :query="query"
           :facets="facets"
           :fixed-categoria="fixedCategoria"
+          :fixed-marca="fixedMarca"
           :vertical="vertical"
           :total="data?.total ?? null"
           @apply="apply"
@@ -254,6 +256,8 @@ const props = withDefaults(
     facets: EquiparProductosFacets
     chips: EquiparFilterChip[]
     fixedCategoria?: string
+    /** The page is about one brand: its filter is not offered. */
+    fixedMarca?: string
     /** The results heading's id: paginating scrolls back to it. */
     anchorId?: string
     /**
@@ -270,6 +274,7 @@ const props = withDefaults(
   }>(),
   {
     fixedCategoria: '',
+    fixedMarca: '',
     pending: false,
     anchorId: 'equipar-resultados',
     hideList: false,

@@ -69,5 +69,5 @@ export function catalogIssues(catalog: ContentCatalog): string[] {
     issues.push(`la página ${path} está dos veces`)
   for (const slug of Object.keys(catalog.themes))
     if (!known.has(slug)) issues.push(`un tema lista la guía ${slug}, que no existe`)
-  return [...issues, ...catalog.pages.flatMap(jsonPageIssues)]
+  return [...issues, ...catalog.pages.flatMap(page => jsonPageIssues(page))]
 }

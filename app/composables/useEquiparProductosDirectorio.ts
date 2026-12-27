@@ -33,6 +33,8 @@ export async function useEquiparProductosDirectorio(
     apiPath?: string
     key?: string
     vertical?: RetailProductosVertical
+    /** La página es de una marca (/productos/lavarropas/james): va siempre en el pedido. */
+    marca?: string
     /** La página de lo que ya no se ofrece: suma sus filtros al pedido y a la dirección. */
     closed?: ClosedMode
   } = {}
@@ -41,6 +43,12 @@ export async function useEquiparProductosDirectorio(
   // Contra qué vocabulario se valida la categoría: la de movilidad no existe en el de equipar, y
   // validada contra el equivocado se cae en silencio (bug medido el 22/9/2026).
   const vertical = options.vertical ?? 'equipar'
+  const fixedMarca = options.marca ?? ''
+  /** Lo que la página ya dice por sí sola: ni chip, ni parámetro, ni motivo para el `noindex`. */
+  const fixed = [
+    ...(fixedCategoria ? (['categoria'] as const) : []),
+    ...(fixedMarca ? (['marca'] as const) : []),
+  ]
   const route = useRoute()
   const router = useRouter()
 
@@ -49,13 +57,15 @@ export async function useEquiparProductosDirectorio(
       {
         ...(route.query as Record<string, unknown>),
         categoria: fixedCategoria || (route.query.categoria as unknown),
+        ...(fixedMarca ? { marca: fixedMarca } : {}),
       },
       vertical
     )
   )
 
   const { data, error, pending } = await useAsyncData(
-    options.key ?? `equipar-productos-${fixedCategoria || 'todo'}`,
+    options.key ??
+      ['equipar-productos', fixedCategoria || 'todo', fixedMarca].filter(Boolean).join('-'),
     () =>
       $fetch<EquiparProductosResponse>(apiPath, {
         query: { ...equiparProductosParams(query.value), ...options.closed?.applied() },
@@ -64,14 +74,18 @@ export async function useEquiparProductosDirectorio(
   )
 
   const facets = computed(() => data.value?.facets ?? EQUIPAR_PRODUCTOS_EMPTY_FACETS)
-  const chips = computed(() => equiparProductosChips(query.value, facets.value, fixedCategoria))
-  /** Any filter beyond the route's own category: those URLs are thin copies and go `noindex`. */
-  const filtered = computed(() =>
-    equiparProductosFiltered(query.value, fixedCategoria ? ['categoria'] : [])
+  const chips = computed(() =>
+    equiparProductosChips(query.value, facets.value, fixedCategoria, fixedMarca)
   )
+  /** Any filter beyond the route's own category: those URLs are thin copies and go `noindex`. */
+  const filtered = computed(() => equiparProductosFiltered(query.value, fixed))
 
   function update(next: EquiparProductosQuery) {
-    const params = equiparProductosParams(fixedCategoria ? { ...next, categoria: '' } : next)
+    const params = equiparProductosParams({
+      ...next,
+      ...(fixedCategoria ? { categoria: '' } : {}),
+      ...(fixedMarca ? { marca: '' } : {}),
+    })
     // Outside the fixed page a variant is only meaningful with its category, and `params` already
     // dropped it; inside, the category is implied by the route and the variant must survive alone.
     if (fixedCategoria && next.variante) params.variante = next.variante

@@ -30,6 +30,8 @@ const SHARED_ROOTS: Record<string, string> = {
   ToolShell: 'components/ToolShell.vue',
   ContentPage: 'components/ContentPage.vue',
   JsonPage: 'components/JsonPage.vue',
+  JsonPageFrame: 'components/JsonPageFrame.vue',
+  DataPage: 'components/DataPage.vue',
   ClosedPage: 'components/closed/Page.vue',
   MostViewedPage: 'components/mostViewed/Page.vue',
   CasasComparativa: 'components/CasasComparativa.vue',

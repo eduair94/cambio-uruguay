@@ -272,7 +272,9 @@ const NOINDEXED = [
   'emprendimientos-de-instagram-uruguay/cuenta/[handle].vue',
   'emprendimientos-de-instagram-uruguay/index.vue',
   'equipar-casa-uruguay/mi-lista.vue',
-  'equipar-casa-uruguay/productos/[categoria].vue',
+  // Un producto y su marca: se indexa con avisos suficientes; filtros y páginas retiradas, no.
+  'equipar-casa-uruguay/productos/[categoria]/[marca].vue',
+  'equipar-casa-uruguay/productos/[categoria]/index.vue',
   'equipar-casa-uruguay/productos/index.vue',
   // The Search Console dashboard: private, gated server-side, and noindexed so a stray link can
   // never put the site's own keyword list into the index.
@@ -591,6 +593,8 @@ const H1_COMPONENTS: Record<string, string> = {
   PageHead: 'PageHead.vue',
   ContentPage: 'ContentPage.vue',
   JsonPage: 'JsonPage.vue',
+  JsonPageFrame: 'JsonPageFrame.vue',
+  DataPage: 'DataPage.vue',
 }
 
 /** Count headings that can coexist, including templates placed after script setup. */

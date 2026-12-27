@@ -54,13 +54,15 @@ describe("enrichEquiparRow", () => {
   });
 
   it("sin ficha usa el título; una marca genérica no pisa nada", () => {
-    const enriched = enrichEquiparRow(row(), { listingId: "ml:MLU1", rows: null, brand: "Genérica", model: null });
+    const plain = row({ title: "Refrigerador No Frost Inverter 245 L" });
+    const enriched = enrichEquiparRow(plain, { listingId: "ml:MLU1", rows: null, brand: "Genérica", model: null });
     expect(enriched.ficha?.values.capacidadL).toBe(245);
     expect(enriched.brandKey).toBe("");
   });
 
   it("la clave de una marca de ficha es la de las tiendas (norm), no un slug", () => {
-    const enriched = enrichEquiparRow(row(), { listingId: "ml:MLU1", rows: null, brand: "Black Decker", model: null });
+    const plain = row({ title: "Refrigerador No Frost Inverter 245 L" });
+    const enriched = enrichEquiparRow(plain, { listingId: "ml:MLU1", rows: null, brand: "Black Decker", model: null });
     expect(enriched.brandKey).toBe("black decker");
   });
 
@@ -77,6 +79,11 @@ describe("enrichEquiparRow", () => {
   it("no toca categorías sin ficha", () => {
     const other = row({ category: "olla", title: "Olla 5 L" });
     expect(enrichEquiparRow(other, undefined)).toEqual(other);
+  });
+
+  it("la marca que nombra el título va en todas las categorías", () => {
+    const pan = row({ category: "olla", title: "Olla Tramontina 5 L" });
+    expect(enrichEquiparRow(pan, undefined)).toMatchObject({ brand: "Tramontina", brandKey: "tramontina" });
   });
 });
 

@@ -6224,6 +6224,33 @@
         "contribucion inmobiliaria colonia 2027"
       ],
       "hypothesis": "Pagina nueva: la tercera ficha por departamento. La del 20/12 dejo afuera a Colonia porque su calendario solo aparecia en prensa; hoy la ficha del tramite de la intendencia publica las cinco cuotas y los descuentos, y el Texto Ordenado vigente al 29/10/2026 trae alicuotas, multas, exoneraciones y el impuesto a los baldios. Los resultados de esa consulta son la intendencia, redes y portales locales. Lo que ninguno junta: que la primera cuota vence en mayo, que el descuento al contado exige ser buen pagador y que la exoneracion de jubilados cierra antes, en marzo, con dos fechas oficiales distintas. Exito a 28 dias: indexada y con impresiones propias en esas consultas."
+    },
+    {
+      "id": "hogar-paginas-por-producto-y-marca",
+      "shippedOn": "2026-12-27",
+      "routes": [
+        "/equipar-casa-uruguay/productos/heladera/",
+        "/equipar-casa-uruguay/productos/lavarropas/",
+        "/equipar-casa-uruguay/productos/microondas/",
+        "/equipar-casa-uruguay/productos/aire-acondicionado/",
+        "/equipar-casa-uruguay/productos/deshumidificador/",
+        "/equipar-casa-uruguay/productos/calefon/",
+        "/equipar-casa-uruguay/productos/cafetera/",
+        "/equipar-casa-uruguay/productos/colchon/",
+        "/equipar-casa-uruguay/productos/horno-electrico/",
+        "/equipar-casa-uruguay/productos/aspiradora/",
+        "/equipar-casa-uruguay/productos/cocina/",
+        "/equipar-casa-uruguay/productos/tv/"
+      ],
+      "queries": [
+        "lavarropas james",
+        "heladera james",
+        "microondas panavox",
+        "lavarropas enxuta",
+        "heladera samsung",
+        "colchon divino"
+      ],
+      "hypothesis": "Familia nueva: una pagina por producto y marca (unas 190), la primera del sistema de paginas de datos. Los resultados de esas consultas son la web de una sola tienda o el listado de Mercado Libre, y ninguno pone el mismo modelo de varias tiendas lado a lado. Volumen medido en Uruguay: 145 de 196 pares con busquedas, unas 24.000 a 36.000 por mes. Exito a 28 dias: mas de la mitad indexada y con impresiones propias en esas consultas."
     }
   ]
 }
