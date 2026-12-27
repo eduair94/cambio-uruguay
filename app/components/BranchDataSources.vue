@@ -4,7 +4,7 @@
       {{ sourceText(field) }}:
       <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.publisher }}</a>
       · {{ sourceText('verified', { date: formatDate(source.verifiedAt) }) }}.
-      {{ sourceText(source.note) }}
+      {{ sourceText(source.note, { registry: source.registry ?? '' }) }}
     </p>
   </div>
 </template>
@@ -26,6 +26,7 @@ const { t: sourceText, locale } = useI18n({
       'phone-conflict':
         'Se usa el número del sitio oficial, que difiere del listado de sucursales del BCU.',
       'hours-refresh': 'Los días sin horario publicado figuran como «Sin informar».',
+      'bank-hours': 'El registro del BCU dice otra cosa: «{registry}».',
     },
     en: {
       phone: 'Phone',
@@ -34,6 +35,7 @@ const { t: sourceText, locale } = useI18n({
       'phone-conflict':
         'This number comes from the official website and differs from the BCU branch list.',
       'hours-refresh': 'Days without published hours are shown as “Sin informar” (not provided).',
+      'bank-hours': 'The BCU registry says otherwise: “{registry}”.',
     },
     pt: {
       phone: 'Telefone',
@@ -41,6 +43,7 @@ const { t: sourceText, locale } = useI18n({
       verified: 'verificado em {date}',
       'phone-conflict': 'Este número vem do site oficial e difere da lista de agências do BCU.',
       'hours-refresh': 'Dias sem horário publicado aparecem como “Sin informar” (não informado).',
+      'bank-hours': 'O registro do BCU diz outra coisa: “{registry}”.',
     },
   },
 })
