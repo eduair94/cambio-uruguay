@@ -172,4 +172,13 @@ describe('la forma de los catálogos', () => {
       expect(entrada.answer.length, entrada.question).toBeGreaterThan(80)
     }
   })
+
+  // Ley 12.840, art. 3: la excepción faltaba en los dos textos hasta el 27/12/2026.
+  it('el aguinaldo proporcional dice cuándo no se cobra', () => {
+    const texts = [
+      ZAFRAL_PARTIDAS.find(partida => partida.id === 'aguinaldo')!.regla,
+      ZAFRAL_FAQ.find(entrada => entrada.question.includes('aguinaldo'))!.answer,
+    ]
+    for (const text of texts) expect(text).toContain('salvo despido por notoria mala conducta')
+  })
 })

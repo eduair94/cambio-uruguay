@@ -3,7 +3,9 @@ export interface BranchFieldSource {
   publisher: string
   url: string
   verifiedAt: string
-  note: 'phone-conflict' | 'hours-refresh'
+  note: 'phone-conflict' | 'hours-refresh' | 'bank-hours'
+  /** Lo que dice el registro del BCU, cuando la página sigue a la casa (`bank-hours`). */
+  registry?: string
 }
 
 export type BranchFieldSources = Partial<Record<'phone' | 'hours', BranchFieldSource>>
@@ -112,6 +114,116 @@ export const PLACE_CORRECTIONS: readonly PlaceCorrection[] = [
   },
 ]
 
+interface BankHoursCorrection {
+  id: string
+  /** Cómo la nombra la página: «Aiguá». */
+  name: string
+  /** El horario del BCU que vimos. Si el BCU lo cambia, la corrección deja de aplicarse. */
+  observed: string
+  hours: string
+  /** En una fila que junta dos locales, el tramo del que no coincide: lo que dice el aviso. */
+  own?: { observed: string; hours: string }
+}
+
+const BROU_HOURS_READ = '2026-12-27'
+const BROU_BRANCHES_URL = 'https://www.brou.com.uy/sucursales-y-servicios'
+
+/**
+ * Sucursales del BROU donde el banco publica otro horario que el registro del BCU. Manda el banco,
+ * que es quien abre la puerta, y la fila dice al lado qué figura en el BCU. El 27/12/2026 se
+ * compararon las 113 filas; el resto coincide.
+ */
+export const BROU_HOURS_CORRECTIONS: readonly BankHoursCorrection[] = [
+  {
+    id: '1001-1',
+    name: 'Aiguá',
+    observed: 'Lunes, Miercoles y Viernes de 13 a 18hs',
+    hours: 'Martes y Viernes de 13 a 18 hs.',
+  },
+  {
+    id: '1001-9',
+    name: 'Cerro Chato',
+    observed: 'Lunes, Martes y Jueves de 13 a 18 hs.',
+    hours: 'Lunes, Miércoles y Jueves de 13 a 18 hs.',
+  },
+  {
+    id: '1001-25',
+    name: 'Terminal Mercedes',
+    observed: 'Lunes a Viernes de 13 a 18 hs./Lunes a Viernes de 13 a 18 hs.',
+    hours: 'Lunes a Viernes de 13 a 18 hs. / Terminal: Lunes y Jueves de 13 a 18 hs.',
+    own: {
+      observed: 'Lunes a Viernes de 13 a 18 hs.',
+      hours: 'Lunes y Jueves de 13 a 18 hs.',
+    },
+  },
+  {
+    id: '1001-31',
+    name: 'Olimar',
+    observed: 'Lunes, Miercoles y Viernes de 13 a 18hs',
+    hours: 'Martes y Viernes de 13 a 18 hs.',
+  },
+  {
+    id: '1001-39',
+    name: 'Quebracho',
+    observed: 'Lunes, Miércoles y Viernes de 13 a 18hs',
+    hours: 'Martes y Viernes de 13 a 18 hs.',
+  },
+  {
+    id: '1001-59',
+    name: 'Vergara',
+    observed: 'Lunes, Miércoles y Viernes de 13 a 18 hs.',
+    hours: 'Lunes y Jueves de 13 a 18 hs.',
+  },
+  {
+    id: '1001-64',
+    name: 'Conchillas',
+    observed: 'Lunes, Miércoles y Viernes de 13 a 18 hs.',
+    hours: 'Martes y Viernes de 13 a 18 hs.',
+  },
+  {
+    id: '1001-76',
+    name: 'Velázquez',
+    observed: 'Lunes y Jueves de 13a 18 hs.',
+    hours: 'Martes y Viernes de 13 a 18 hs.',
+  },
+  {
+    id: '1001-184',
+    name: 'Nuevo Centro Shopping',
+    observed: 'Lunes a Viernes de 13 a 18 hs./ Lunes a Viernes de 10 a 20 hs.',
+    hours: 'Lunes a Viernes de 13 a 18 hs.',
+    own: {
+      observed: 'Lunes a Viernes de 10 a 20 hs.',
+      hours: 'Lunes a Viernes de 13 a 18 hs.',
+    },
+  },
+  {
+    id: '1001-201',
+    name: 'Punta Carretas Shopping',
+    observed: 'Lunes a viernes de 10 a 20 hs.',
+    hours: 'Lunes a Viernes de 13 a 18 hs.',
+  },
+]
+
+function correctBankHours<T extends CorrectableBranch>(branch: T): T {
+  if (branch.origin !== 'brou') return branch
+  const fix = BROU_HOURS_CORRECTIONS.find(c => c.id === branch.id)
+  if (!fix || normalize(branch.hours) !== normalize(fix.observed)) return branch
+  return {
+    ...branch,
+    hours: fix.hours,
+    fieldSources: {
+      ...branch.fieldSources,
+      hours: {
+        publisher: 'BROU',
+        url: BROU_BRANCHES_URL,
+        verifiedAt: BROU_HOURS_READ,
+        note: 'bank-hours',
+        registry: fix.observed,
+      },
+    },
+  }
+}
+
 const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) < 1e-5
 
 function correctPlace<T extends CorrectableBranch>(branch: T): T {
@@ -149,7 +261,7 @@ function correctPlace<T extends CorrectableBranch>(branch: T): T {
 export function applyBranchCorrections<T extends CorrectableBranch>(
   input: T
 ): T & { fieldSources?: BranchFieldSources } {
-  const branch = correctPlace(input)
+  const branch = correctBankHours(correctPlace(input))
   if (
     branch.origin !== 'cambio_principal' ||
     branch.id !== '2456-1' ||

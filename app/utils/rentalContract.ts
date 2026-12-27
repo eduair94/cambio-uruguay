@@ -507,6 +507,12 @@ export const NULL_CLAUSES: readonly NullClause[] = [
     url: noGuaranteeLaw(428),
   },
   {
+    clause: 'Multa de más de cinco alquileres por no entregar la casa al vencer el plazo',
+    where: NO_GUARANTEE,
+    cite: 'Ley 19.889, art. 428',
+    url: noGuaranteeLaw(428),
+  },
+  {
     clause: 'Pagás más de un mes de alquiler por adelantado',
     where: NO_GUARANTEE,
     cite: 'Ley 19.889, art. 422',

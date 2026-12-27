@@ -53,4 +53,12 @@ describe('the rules', () => {
       expect(clause.where, clause.clause).toContain('Edificio anterior a 1968')
     }
   })
+
+  // Ley 19.889, art. 428: tres nulidades (A, B y C). La multa (C) faltaba hasta el 27/12/2026.
+  it('lists the three clauses the no-guarantee law voids', () => {
+    const law = NULL_CLAUSES.filter(clause => clause.cite.includes('Ley 19.889, art. 428'))
+    expect(law).toHaveLength(3)
+    const fine = law.find(clause => clause.clause.startsWith('Multa'))!
+    expect(fine.where).toBe('Régimen sin garantía')
+  })
 })
