@@ -29,10 +29,12 @@ const TITLES = [
   'Toyota Hilux 2.8 SRX Doble Cabina 4x4 Automática Full Extra Impecable Único Dueño',
   'Fiat Uno Way',
 ]
+const PIXEL =
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect width="800" height="600" fill="%23789"/%3E%3C/svg%3E'
 const ROWS: MostViewedRow[] = Array.from({ length: 32 }, (_, index) => ({
   id: `mercadolibre-MLU${1000 + index}`,
   title: TITLES[index % TITLES.length]!,
-  image: null,
+  image: index % 4 === 3 ? null : PIXEL,
   price: index === 4 ? null : 7_500 + index * 900,
   currency: index % 5 ? 'USD' : 'UYU',
   facts: [String(2012 + (index % 12)), '98.000 km', 'Montevideo'],
@@ -78,6 +80,13 @@ const RANKING: MostViewedResponse = {
   })),
   rows: ROWS,
 }
+/** Adverts without a page of their own: they open in the sheet over the ranking. */
+const SOFAS: MostViewedRow[] = ROWS.slice(0, 3).map((row, index) => ({
+  ...row,
+  image: index < 2 ? PIXEL : null,
+  path: null,
+  url: `https://articulo.mercadolibre.com.uy/MLU-${index + 1}-sofa-_JM`,
+}))
 const HUB: MostViewedHubResponse = {
   status: 'ok',
   generatedAt: RANKING.generatedAt,
@@ -164,6 +173,11 @@ async function open(page: Page, path: string, theme: 'light' | 'dark' = 'light',
     )
   await answer('/api/directorios/mas-vistos', HUB)
   await answer('/api/directorios/mas-vistos/autos', RANKING)
+  await answer('/api/directorios/mas-vistos/equipar', {
+    ...RANKING,
+    periods: RANKING.periods.map(period => ({ ...period, top: period.top.slice(0, 3) })),
+    rows: SOFAS,
+  })
   await answer('/api/cortacesped', {
     ...cortacespedEmptyList({ pagina: 1 }, 'ok'),
     generatedAt: RANKING.generatedAt,
@@ -229,6 +243,8 @@ for (const [width, theme] of [
     await expect(hub.locator('ol')).toHaveCount(HUB.items.length, { timeout: 30_000 })
     for (const item of MOST_VIEWED_PAGES)
       await expect(hub.locator(`a[href="${item.path}"]`).first()).toBeAttached()
+    // On a phone, the first of each directory and no more.
+    await expect(hub.locator('ol').first().locator('> li:visible')).toHaveCount(width < 600 ? 1 : 3)
     await noSideScroll(page)
     await shot(page, `indice-${width}-${theme}`)
   })
@@ -256,6 +272,30 @@ for (const [width, theme] of [
     await noSideScroll(page)
   })
 }
+
+// Owner, 2026-12-26: on a phone a card leads with its picture, and a tap opens the sheet of the advert.
+test('on a phone the picture leads and an advert without a page opens here', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await open(page, '/equipar-casa-uruguay/productos/mas-vistos', 'dark')
+  const places = page.getByTestId('most-viewed-ranking').locator('> li')
+  await expect(places).toHaveCount(3, { timeout: 30_000 })
+  const picture = (await places.first().locator('img').boundingBox())!
+  const card = (await places.first().boundingBox())!
+  expect(picture.width).toBeGreaterThan(card.width - 4)
+  expect(picture.y - card.y).toBeLessThan(4)
+  // Without a picture it stays a row: an empty frame says nothing.
+  expect((await places.nth(2).boundingBox())!.height).toBeLessThan(220)
+  await noSideScroll(page)
+  await shot(page, 'equipar-390-dark')
+  await places.nth(1).getByRole('link').click()
+  const sheet = page.getByTestId('quick-view')
+  await expect(sheet.getByRole('heading', { name: TITLES[1]! })).toBeVisible()
+  await expect(sheet.getByTestId('quick-view-external')).toHaveAttribute('href', SOFAS[1]!.url!)
+  await shot(page, 'equipar-ficha-390-dark', false)
+  await sheet.getByTestId('quick-view-close').click()
+  await expect(places.first()).toBeVisible()
+  await expect(page).toHaveURL(/mas-vistos$/)
+})
 
 test('a bar tells the visits of its day', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })

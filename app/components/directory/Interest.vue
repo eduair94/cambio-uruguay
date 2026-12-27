@@ -49,7 +49,11 @@
     <p class="interest__text cu-ink-soft">
       Personas que lo miraron desde Uruguay en este sitio, una vez por día cada una.
     </p>
-    <NuxtLink :to="localePath(page.path)" class="cu-link cu-target interest__more">
+    <NuxtLink
+      v-if="!onRanking"
+      :to="localePath(page.path)"
+      class="cu-link cu-target interest__more"
+    >
       {{ page.path.endsWith('vistas') ? 'Ver las más vistas' : 'Ver los más vistos' }}
     </NuxtLink>
   </section>
@@ -80,6 +84,9 @@ const props = withDefaults(
 const localePath = useLocalePath()
 const titleId = useId()
 const page = computed(() => mostViewedPage(props.directory))
+/** En la ficha emergente del propio ranking, el enlace no llevaría a ningún lado. */
+const route = useRoute()
+const onRanking = computed(() => route.path === localePath(page.value.path))
 
 useListingVisit(() => ({ directory: props.directory, item: props.item, links: props.links }))
 

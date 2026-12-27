@@ -505,6 +505,7 @@ useHead(() => {
 })
 </script>
 
+<style scoped src="../../components/movilidad/siblings.css"></style>
 <style scoped>
 .modelo-page p {
   margin: 12px 0 0;
@@ -664,36 +665,6 @@ useHead(() => {
 }
 .facts li + li {
   margin-top: 8px;
-}
-
-/* Hermanos */
-.siblings {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 12px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.sibling {
-  display: grid;
-  align-content: start;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px 12px;
-  padding: 16px;
-  border: 1px solid rgba(var(--v-border-color), 0.25);
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-}
-.sibling__text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.sibling .v-btn {
-  grid-column: 2;
-  justify-self: start;
 }
 
 @media (max-width: 700px) {

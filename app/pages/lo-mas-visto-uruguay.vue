@@ -21,7 +21,13 @@
 
     <LoadError v-if="!data || data.status === 'unavailable'" class="my-6" @retry="refresh()" />
     <div class="mv-hub" data-testid="most-viewed-hub">
-      <SurfaceCard v-for="card in cards" :key="card.page.key" stretch padding="compact">
+      <SurfaceCard
+        v-for="card in cards"
+        :key="card.page.key"
+        class="mv-hub__card"
+        stretch
+        padding="compact"
+      >
         <h2 class="cu-block-title mv-hub__name">
           <VIcon :icon="card.page.icon" size="22" color="primary-ink" aria-hidden="true" />
           <NuxtLink :to="localePath(card.page.path)" class="cu-link">{{
@@ -32,17 +38,12 @@
           <b>{{ visitsLabel(card.item.visits) }}</b> en 30 días
         </p>
         <p v-else class="cu-ink-soft">{{ card.page.lead }}</p>
-        <ol v-if="card.item?.top.length" class="cu-list-reset mv-hub__top">
-          <MostViewedRow
-            v-for="(row, index) in card.item.top"
-            :key="row.id"
-            :row="row"
-            :place="index + 1"
-            :visits="row.visits"
-            :highest="card.item.top[0]!.visits"
-            :icon="card.page.icon"
-          />
-        </ol>
+        <MostViewedList
+          v-if="card.item?.top.length"
+          class="mv-hub__top"
+          :page="card.page"
+          :items="card.item.top.map(row => ({ row, visits: row.visits }))"
+        />
         <template #footer>
           <VBtn
             :to="localePath(card.page.path)"
@@ -112,9 +113,22 @@ usePageSeo(() => ({
 .mv-hub__count {
   margin-bottom: var(--cu-space-2);
 }
-/* Son dieciocho rubros: en el teléfono, el primero de cada uno. */
+/* Son dieciocho rubros: en el teléfono, el primero de cada uno, con su foto arriba. La caja es la del
+   aviso: una adentro de otra le quitaba ancho a la foto. */
 @media (max-width: 599.98px) {
-  .mv-hub__top > :not(:first-child) {
+  .mv-hub {
+    gap: 40px;
+  }
+  .mv-hub .mv-hub__card {
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  /* La barra compara con el primero: sola, siempre está llena. */
+  .mv-hub :deep(.mv-row__track),
+  .mv-hub :deep(.mv-hub__top > :not(:first-child)) {
     display: none;
   }
 }

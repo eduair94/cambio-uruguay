@@ -9,7 +9,10 @@
     :icon="icon"
     :to="row.path ? localePath(row.path) : undefined"
     :href="row.path ? null : row.url"
+    :photo="photo"
+    quick-view
     data-testid="most-viewed-row"
+    @quick-view="emit('quick-view')"
   >
     <template #start>
       <span class="mv-row__place">{{ place }}</span>
@@ -27,7 +30,13 @@
 </template>
 
 <script setup lang="ts">
-import { changeLabel, rowPrice, visitsLabel, type MostViewedRow } from '~/utils/mostViewed'
+import {
+  changeLabel,
+  rowPrice,
+  visitsLabel,
+  type MostViewedPage,
+  type MostViewedRow,
+} from '~/utils/mostViewed'
 
 const props = withDefaults(
   defineProps<{
@@ -39,9 +48,13 @@ const props = withDefaults(
     /** Las del período anterior; null si todavía no se puede comparar. */
     before?: number | null
     icon: string
+    /** Cómo se encuadra su foto en el teléfono. */
+    photo?: MostViewedPage['photo']
   }>(),
-  { before: null }
+  { before: null, photo: 'cover' }
 )
+/** Un aviso sin ficha propia: se mira acá, en la ficha emergente. */
+const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
 const change = computed(() => changeLabel(props.visits, props.before))
 </script>
@@ -78,5 +91,21 @@ const change = computed(() => changeLabel(props.visits, props.before))
   height: 100%;
   border-radius: 3px;
   background: rgb(var(--v-theme-primary));
+}
+/* En el teléfono el puesto va sobre la foto (components/directory/ListingRow.vue), en su propio fondo:
+   se lee contra cualquier imagen. */
+@media (min-width: 360px) and (max-width: 599px) {
+  .listing-row--photo .mv-row__place {
+    min-width: 36px;
+    margin: 0;
+    padding-inline: 8px;
+    border-radius: 8px;
+    background: rgb(var(--v-theme-surface));
+    color: rgb(var(--v-theme-on-surface));
+    line-height: 36px;
+  }
+  .listing-row--photo .mv-row__track {
+    max-width: none;
+  }
 }
 </style>

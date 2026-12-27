@@ -1,0 +1,57 @@
+/* «Comparalo con» at the foot of the model pages of /monopatines-electricos-uruguay and
+ * /bicicletas-electricas-uruguay, the same page for two vehicles. Loaded as `<style scoped src>`.
+ */
+.siblings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sibling {
+  display: grid;
+  align-content: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 12px;
+  padding: 16px;
+  border: 1px solid rgba(var(--v-border-color), 0.25);
+  border-radius: 12px;
+  background: rgb(var(--v-theme-surface));
+}
+.sibling__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.sibling .v-btn {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* The photo leads on a phone, like in every list (assets/css/listing-cards.css). */
+@media (min-width: 360px) and (max-width: 599px) {
+  .sibling:has(.mv-thumb img) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    overflow: hidden;
+    padding: 0 0 16px;
+  }
+  .sibling:has(.mv-thumb img) > :not(.mv-thumb) {
+    margin-inline: 16px;
+  }
+  .sibling:has(.mv-thumb img) .mv-thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+    background: #fff;
+  }
+  .sibling .mv-thumb :deep(img) {
+    object-fit: contain;
+  }
+  .sibling:has(.mv-thumb img) .v-btn {
+    grid-column: 1;
+  }
+}
