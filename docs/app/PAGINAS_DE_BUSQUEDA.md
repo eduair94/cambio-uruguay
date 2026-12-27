@@ -17,6 +17,8 @@ páginas publican sólo las combinaciones que la gente busca y que tienen avisos
 | `/apartamentos-en-venta` y `/apartamentos-en-venta/<zona>` | ventas | `sales.ts` |
 | `/alquileres-uruguay/<búsqueda>` | alquileres | `rentals.ts` |
 | `/autos-usados-uruguay/en-<departamento>` | autos | `cars.ts` |
+| `/terrenos-en-venta/<zona>` | terrenos | `land.ts` |
+| `/chacras-en-venta` y `/campos-en-venta` | terrenos | `land.ts` |
 
 Las listas viven en `app/utils/searchLandings/`. `/laptops-usadas-uruguay` responde en todos los idiomas;
 las demás, sólo en español (cada idioma es una ruta más en el build, y lo que se busca se busca en español).
@@ -24,7 +26,7 @@ las demás, sólo en español (cada idioma es una ruta más en el build, y lo qu
 ## Cómo se comporta
 
 - La página es el **mismo directorio** (`RentalsDirectory`, `PropertySalesDirectory`,
-  `ComputadorasDirectory`, `CarsDirectory`) con la propiedad `landing`. No hay otra grilla ni otros filtros.
+  `ComputadorasDirectory`, `CarsDirectory`, `LandDirectory`) con la propiedad `landing`. No hay otra grilla ni otros filtros.
 - Mientras el filtro de la página sigue puesto, lo que se agrega va a la URL y se queda ahí
   (`/casas-en-venta/pocitos?bedrooms=3`). Si se cambia o se saca ese filtro, se va al directorio con toda
   la búsqueda (`landingLocation`).
@@ -63,6 +65,65 @@ Lo que **no** se hizo, y por qué:
 - **Autos por presupuesto, por modelo o por requisito**: `/hasta-…`, `/precios/…` y `/preguntas/…`.
 - **«Residencial» (2.900 por mes)**: en Uruguay quiere decir hogar de ancianos y no sale de estos
   avisos. Tiene su propio directorio desde el 26/12/2026 (`RESIDENCIALES.md`).
+
+## Terrenos (DataForSEO, Uruguay, 26/12/2026)
+
+Entran las búsquedas con 50 o más por mes y 15 avisos o más. La columna de avisos es de ese día, con el
+filtro puesto.
+
+| Página | Por mes | Avisos |
+| --- | --- | --- |
+| `montevideo` | 590 | 904 |
+| `maldonado` | 590 | 4.624 |
+| `ciudad-de-la-costa` | 480 | 355 |
+| `/chacras-en-venta` | 480 | 2.489 |
+| `/campos-en-venta` | 390 | 755 |
+| `punta-del-diablo` | 390 | 91 |
+| `piriapolis` | 320 | 644 |
+| `punta-negra` | 320 | 61 |
+| `canelones` | 260 | 675 |
+| `la-paloma` | 210 | 39 |
+| `sauce-de-portezuelo` | 210 | 52 |
+| `villa-serrana` | 210 | 52 |
+| `rocha` | 170 | 404 |
+| `punta-del-este` | 170 | 957 |
+| `colonia-del-sacramento` | 170 | 150 |
+| `balneario-buenos-aires` | 170 | 221 |
+| `punta-colorada` | 170 | 92 |
+| `la-esmeralda` | 170 | 15 |
+| `financiados` | 170 | 727 |
+| `el-pinar` | 140 | 29 |
+| `playa-hermosa` | 140 | 50 |
+| `baratos-en-maldonado` (hasta US$ 50.000) | 140 | 160 |
+| `ocean-park` | 110 | 62 |
+| `las-piedras` | 110 | 20 |
+| `costa-de-oro` | 110 | 83 |
+| `financiados-en-maldonado` | 110 | 362 |
+| `paysandu` | 90 | 45 |
+| `solymar` | 90 | 34 |
+| `baratos` (hasta US$ 30.000) | 90 | 273 |
+| `colonia` | 70 | 334 |
+| `punta-ballena` | 70 | 945 |
+| `pando` | 70 | 32 |
+| `barros-blancos` | 70 | 29 |
+| `san-carlos` | 70 | 21 |
+| `san-luis` | 70 | 15 |
+| `baratos-en-montevideo` (hasta US$ 100.000) | 70 | 57 |
+| `jose-ignacio` | 50 | 698 |
+| `la-pedrera` | 50 | 57 |
+
+- Una zona es una clave del catálogo (`rocha/punta-del-diablo`, en `rows[].zones`) y trae los lugares que
+  tiene adentro. «Costa de Oro» no existe en el catálogo: son doce balnearios, el máximo que acepta un
+  filtro de lista. Cubre además los que se buscan solos y no llegan a 15 avisos (Jaureguiberry, Balneario
+  Argentino, Neptunia, Santa Ana).
+- **No se hicieron por falta de avisos**: Atlántida, Cuchilla Alta, Barra del Chuy, Salto, Tacuarembó,
+  Rivera, Punta Rubia y Playa Verde. **Por falta de búsquedas**: La Barra, dueño directo y barrio privado.
+- `/terrenos-en-venta` pelada no es una página: esa búsqueda la contesta el directorio.
+- **Quedan para después** las chacras por departamento (Canelones, Maldonado y Montevideo tienen búsquedas
+  y avisos): necesitan `/chacras-en-venta/[zona].vue`.
+
+La bajada de cada una dice qué mirar en ese lugar. Lo que no se pudo comprobar va como pregunta para
+hacer, no como dato, y ninguna dice que en un lote se puede construir.
 
 ## Zonas
 

@@ -19,8 +19,10 @@
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               {{ guide.tag }}
             </VChip>
-            <h1 class="cu-page-title mb-3">{{ glue(guide.title) }}</h1>
-            <p class="text-body-1 text-grey-lighten-1 guide-lead">{{ glue(guide.description) }}</p>
+            <h1 class="cu-page-title mb-3">{{ glueFigures(guide.title) }}</h1>
+            <p class="text-body-1 text-grey-lighten-1 guide-lead">
+              {{ glueFigures(guide.description) }}
+            </p>
             <!-- El video corto del canal propio que resume esta guía, si lo hay
                  (utils/ownVideos.ts): va antes de la lectura, como gancho. -->
             <OwnVideoHook :page="`/guias/${slug}`" class="mt-4" />
@@ -53,9 +55,11 @@
             <template v-for="(section, i) in guide.sections" :key="i">
               <section class="mb-6">
                 <h2 :id="sectionIds[i]" class="cu-section-title guide-anchor mb-3" tabindex="-1">
-                  {{ glue(section.heading) }}
+                  {{ glueFigures(section.heading) }}
                 </h2>
-                <p class="text-body-1 text-grey-lighten-1 guide-prose">{{ glue(section.body) }}</p>
+                <p class="text-body-1 text-grey-lighten-1 guide-prose">
+                  {{ glueFigures(section.body) }}
+                </p>
                 <VTable v-if="section.table" class="guide-table cu-mobile-cards mt-3">
                   <thead>
                     <tr>
@@ -77,9 +81,9 @@
                           :href="section.table.links[cell]"
                           target="_blank"
                           rel="noopener noreferrer"
-                          >{{ glue(cell) }}</a
+                          >{{ glueFigures(cell) }}</a
                         >
-                        <template v-else>{{ glue(cell) }}</template>
+                        <template v-else>{{ glueFigures(cell) }}</template>
                       </td>
                     </tr>
                   </tbody>
@@ -182,7 +186,12 @@
               {{ readingT('guideReading.steps') }}
             </h2>
             <StepList
-              :steps="guide.steps.map(step => ({ title: glue(step.name), text: glue(step.text) }))"
+              :steps="
+                guide.steps.map(step => ({
+                  title: glueFigures(step.name),
+                  text: glueFigures(step.text),
+                }))
+              "
             />
           </section>
 
@@ -194,10 +203,12 @@
             <VExpansionPanels variant="accordion" class="guide-faq-panels">
               <VExpansionPanel v-for="(faq, i) in guide.faqs" :key="i">
                 <VExpansionPanelTitle class="font-weight-medium">
-                  {{ glue(faq.q) }}
+                  {{ glueFigures(faq.q) }}
                 </VExpansionPanelTitle>
                 <VExpansionPanelText>
-                  <p class="text-body-1 text-grey-lighten-1 guide-prose mb-0">{{ glue(faq.a) }}</p>
+                  <p class="text-body-1 text-grey-lighten-1 guide-prose mb-0">
+                    {{ glueFigures(faq.a) }}
+                  </p>
                 </VExpansionPanelText>
               </VExpansionPanel>
             </VExpansionPanels>
@@ -216,7 +227,7 @@
             <ul class="guide-sources-list cu-sources-stack cu-links">
               <li v-for="(source, i) in guide.sources" :key="i">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
-                  glue(source.label)
+                  glueFigures(source.label)
                 }}</a>
                 <span v-if="source.publisher" class="source-publisher">
                   — {{ source.publisher }}
@@ -281,7 +292,7 @@ import { NO_MOST_READ, type GuideMostRead } from '~/utils/guideIndex'
 import { getGuide, guideCanonicalPath, isGuideConsolidated } from '~/utils/guides'
 import { guideInlineNext, guideNextSteps, guideSectionIds } from '~/utils/guideReading'
 import { guideReadingMessages } from '~/utils/guideReadingMessages'
-import { glueAmounts } from '~/utils/ogCardText'
+import { glueFigures } from '~/utils/ogCardText'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Reject unknown slugs at the route guard so they 404 (on SSR and client nav)
@@ -324,8 +335,6 @@ const guide = computed(() =>
 )
 // The topic hub this guide belongs to, if any — the spoke → hub backlink.
 const hub = computed(() => (current.value ? getHub(current.value.theme) : hubOfGuide(slug.value)))
-/** The guide's plain text as drawn: "$ 270" and "33 %" never split between two lines. */
-const glue = (text: string) => glueAmounts(text).replace(/(\d) %/g, '$1\u00A0%')
 const adsOn = computed(() => adDensityForPath(route.path) !== 'none')
 const sectionIds = computed(() => guideSectionIds(guide.value?.sections ?? []))
 /** Dónde explica la guía la jubilación mínima: la calculadora enlaza ahí a quien cobra cerca. */

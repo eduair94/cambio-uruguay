@@ -430,6 +430,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // /casas-contenedor-uruguay y /contenedores-uruguay: casas contenedor, contenedores marítimos y
+      // refrigerados, oficinas y módulos de Mercado Libre, Facebook Marketplace y las listas de precios
+      // de cuatro empresas. A los :13, en el hueco del puente de ML entre :07 y :23, y a una hora sin
+      // otra diaria del puente ni del Chrome de Facebook.
+      name: "currency-contenedores",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_contenedores.js",
+      cron_restart: "13 23 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Las fotos de Facebook Marketplace de los directorios (docs/app/FB_FOTOS.md): lee la ficha
       // de cada aviso con la sesión de respaldo, copia TODAS sus fotos a 960 px al bucket de B2 que
       // sirve fotos.cambio-uruguay.com y guarda la descripción, el estado y la marca en APP DB

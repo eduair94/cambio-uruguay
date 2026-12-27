@@ -10,6 +10,7 @@
 export type FilterDirectory =
   | 'alquileres'
   | 'ventas'
+  | 'terrenos'
   | 'autos'
   | 'motos'
   | 'computadoras'
@@ -20,6 +21,7 @@ export type FilterDirectory =
   | 'apps'
   | 'juegos'
   | 'residenciales'
+  | 'contenedores'
   | 'cerrados'
 
 /**

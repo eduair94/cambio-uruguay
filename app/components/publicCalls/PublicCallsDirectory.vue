@@ -10,13 +10,13 @@
       @clear="clear"
     >
       <template #quick>
-        <JobSearchQuickChip
+        <DirectoryQuickChip
           :active="withoutTitle"
           icon="mdi-school-outline"
           @click="toggleWithoutTitle"
         >
           Sin título ni curso ({{ withoutTitleCount }})
-        </JobSearchQuickChip>
+        </DirectoryQuickChip>
       </template>
       <template #filters>
         <JobSearchTextField

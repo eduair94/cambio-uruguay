@@ -6,6 +6,7 @@ import { CAR_PART_PIECES } from '../../utils/carPartsTaxonomy'
 import { COMPUTER_KIND_LABEL } from '../../utils/computadoras'
 import { CORTACESPED_KIND_PLURAL, CORTACESPED_MOTOR_LABEL } from '../../utils/cortacesped'
 import { EMPRENDIMIENTO_DEPARTAMENTOS, EMPRENDIMIENTO_RUBROS } from '../../utils/emprendimientos'
+import { LAND_KINDS } from '../../utils/land'
 import type { MostViewedKey, MostViewedPeriod } from '../../utils/mostViewed'
 import { MOTO_DISPLACEMENT_BUCKETS } from '../../utils/motos'
 import { STORE_RUBRO_LABELS } from '../../utils/storeDirectory'
@@ -129,6 +130,19 @@ export const MOST_VIEWED_SEGMENTS: Readonly<
     },
     // El filtro de ventas es exacto: «4 o más» no tiene uno.
     dormitorios: rooms(value => (value === '4' ? null : { bedrooms: value })),
+  },
+  terrenos: {
+    zona: { title: 'Zona', query: as('zona') },
+    precio: price('US$', 'preciomin', 'preciomax'),
+    tipo: {
+      title: 'Terreno, chacra o campo',
+      label: fromList(
+        LAND_KINDS,
+        item => item.id,
+        item => item.plural
+      ),
+      query: as('tipo'),
+    },
   },
   computadoras: {
     tipo: {

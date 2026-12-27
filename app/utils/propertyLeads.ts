@@ -312,6 +312,7 @@ export interface CarLeadRow {
 /** Los directorios de la mesa. Espejo de `DESK_VERTICALS` (classes/advertcontacts/directories.ts). */
 export const PRODUCT_LEAD_VERTICALS = [
   'cortacesped',
+  'contenedores',
   'movilidad',
   'motos',
   'computadoras',

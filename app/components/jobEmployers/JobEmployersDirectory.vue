@@ -9,7 +9,7 @@
     @clear="clear"
   >
     <template #quick>
-      <JobSearchQuickChip
+      <DirectoryQuickChip
         v-for="trait in options.trait"
         :key="trait.value"
         :active="traits.includes(trait.value)"
@@ -17,7 +17,7 @@
         @click="toggleTrait(trait.value)"
       >
         {{ trait.title }}
-      </JobSearchQuickChip>
+      </DirectoryQuickChip>
     </template>
     <template #filters>
       <JobSearchTextField v-model="filters.search" placeholder="Caja, depósito, reparto…" />

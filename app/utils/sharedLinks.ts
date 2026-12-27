@@ -94,6 +94,12 @@ const partsFilters = keys(
   'q tipo modelo anio sistema pieza estado lado posicion precioMin precioMax vendedor orden pagina'
 )
 const careHomeFilters = keys('q departamento lugar estado tiene orden vista pagina')
+const landFilters = keys(
+  'q departamento zona tipo preciomin preciomax supmin supmax m2min m2max tiene mar frente suelo vende inmobiliaria oportunidades motivo firmes debajo bajo libre seco fotos dias fuente claves orden vista pagina'
+)
+const containerFilters = keys(
+  'q op tipo dormitorios tamano uso estado incluye terreno departamento vende precioMinUsd precioMaxUsd m2Min m2Max orden pagina'
+)
 const queryKeys: Record<string, Set<string>> = {
   '/': keys('from to amount dir house canal dep'),
   '/autos-usados-uruguay': carFilters,
@@ -119,10 +125,14 @@ const queryKeys: Record<string, Set<string>> = {
   '/cortadoras-de-cesped-uruguay': keys(
     'q tipo motor estado marca precioMinUsd precioMaxUsd corte hpMin recolector autopropulsada mulching arranque giroCero motorMarca fuente vendedor departamento conFoto descuento envioGratis dias orden pagina'
   ),
+  '/casas-contenedor-uruguay': containerFilters,
+  '/contenedores-uruguay': containerFilters,
   '/desarmaderos-de-autos-uruguay': keys('q departamento tipo orden'),
   '/residenciales-para-adultos-mayores-uruguay': careHomeFilters,
   '/alquileres-uruguay': rentalFilters,
   '/venta-viviendas-uruguay': propertyFilters,
+  '/terrenos-en-venta-uruguay': landFilters,
+  '/oportunidades-terrenos-uruguay': landFilters,
   '/oportunidades-inmobiliarias-uruguay': keys(
     'availability operation department neighborhood type bedrooms maxPrice confidence evidence signal sort page perPage mode band basis agency dueno owner'
   ),

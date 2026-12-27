@@ -686,6 +686,22 @@
           "label": "Venta de viviendas"
         },
         {
+          "to": "/terrenos-en-venta-uruguay",
+          "label": "Terrenos en venta"
+        },
+        {
+          "to": "/oportunidades-terrenos-uruguay",
+          "label": "Oportunidades en terrenos"
+        },
+        {
+          "to": "/casas-contenedor-uruguay",
+          "label": "Casas contenedor"
+        },
+        {
+          "to": "/contenedores-uruguay",
+          "label": "Contenedores en venta y alquiler"
+        },
+        {
           "to": "/evolucion-precio-viviendas-uruguay",
           "label": "Evolución del precio de las viviendas"
         },

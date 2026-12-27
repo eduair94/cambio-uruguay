@@ -121,6 +121,35 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     analisis: Object.freeze(['/evolucion-precio-viviendas-uruguay']),
   },
   {
+    id: 'terrenos',
+    to: '/terrenos-en-venta-uruguay',
+    familia: 'vivienda',
+    titulo: 'Terrenos en venta',
+    queCompara:
+      'Terrenos, chacras y campos en venta: lo que se pide por m² o por hectárea contra los parecidos de la zona, con la categoría de suelo y los servicios que dice cada aviso.',
+    icon: 'mdi-terrain',
+    unidad: 'avisos',
+    fuente: 'relevado',
+    tambien: Object.freeze([
+      { to: '/oportunidades-terrenos-uruguay', label: 'Oportunidades en terrenos' },
+    ]),
+  },
+  {
+    id: 'contenedores',
+    to: '/casas-contenedor-uruguay',
+    familia: 'vivienda',
+    titulo: 'Casas contenedor y contenedores',
+    queCompara:
+      'Casas contenedor en venta y alquiler, con las listas de precios de las empresas, y lo que se pide por dormitorios.',
+    icon: 'mdi-truck-cargo-container',
+    // La página imprime "{{ payload.total }} avisos" de la vista sin filtros.
+    unidad: 'avisos',
+    fuente: 'relevado',
+    tambien: Object.freeze([
+      { to: '/contenedores-uruguay', label: 'Contenedores de 20 y 40 pies, oficinas y módulos' },
+    ]),
+  },
+  {
     id: 'inmobiliarias',
     to: '/inmobiliarias-uruguay',
     familia: 'vivienda',

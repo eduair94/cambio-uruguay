@@ -50,6 +50,8 @@ import { ComputerComparableModel } from "../../classes/models/ComputerComparable
 import { ComputerMetaModel } from "../../classes/models/ComputerMeta";
 import { ComputerPartModel } from "../../classes/models/ComputerPart";
 import { ComputerPartOfferModel } from "../../classes/models/ComputerPartOffer";
+import { ContenedorListingModel } from "../../classes/models/ContenedorListing";
+import { ContenedorMetaModel } from "../../classes/models/ContenedorMeta";
 import { CortacespedListingModel } from "../../classes/models/CortacespedListing";
 import { CarQuestionModel } from "../../classes/models/CarQuestion";
 import { CarPartListingModel } from "../../classes/models/CarPartListing";
@@ -500,6 +502,16 @@ describe("app-Mongo schema parity", () => {
     expect(Object.keys(CortacespedMetaModel.schema.obj).sort()).toEqual(appFields(appModel("CortacespedMeta")).sort());
     expect(CortacespedMetaModel.collection.name).toBe("cortacespedmetas");
     expect(appModel("CortacespedMeta")).toContain("'cortacespedmetas'");
+  });
+
+  it("las dos colecciones de contenedores declaran exactamente los campos del app", () => {
+    // /casas-contenedor-uruguay y /contenedores-uruguay: mismas dos reglas que cortadoras.
+    expect(Object.keys(ContenedorListingModel.schema.obj).sort()).toEqual(appFields(appModel("ContenedorListing")).sort());
+    expect(ContenedorListingModel.collection.name).toBe("contenedorlistings");
+    expect(appModel("ContenedorListing")).toContain("'contenedorlistings'");
+    expect(Object.keys(ContenedorMetaModel.schema.obj).sort()).toEqual(appFields(appModel("ContenedorMeta")).sort());
+    expect(ContenedorMetaModel.collection.name).toBe("contenedormetas");
+    expect(appModel("ContenedorMeta")).toContain("'contenedormetas'");
   });
 
   it("las dos colecciones de equipos solares declaran exactamente los campos del app", () => {

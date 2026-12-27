@@ -1,6 +1,6 @@
 // Static tripwire: every directory that publishes Facebook rows applies the one availability
 // verdict (classes/fbphotos/unavailable.ts), and every reader that already sees an item's state
-// records it. A ninth publisher, or a refactor that drops the filter from one of these eight, fails
+// records it. A tenth publisher, or a refactor that drops the filter from one of these nine, fails
 // here instead of showing a sold advert for weeks.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,10 +8,10 @@ import { describe, expect, it } from "vitest";
 
 const read = (file: string): string => readFileSync(join(__dirname, "..", "..", file), "utf8");
 
-const PUBLISHERS = ["sync_equipar.ts", "sync_movilidad.ts", "sync_cortacesped.ts", "sync_autos.ts", "sync_motos.ts", "sync_computadoras.ts", "sync_repuestos.ts", "sync_rentals.ts"];
+const PUBLISHERS = ["sync_equipar.ts", "sync_movilidad.ts", "sync_cortacesped.ts", "sync_contenedores.ts", "sync_autos.ts", "sync_motos.ts", "sync_computadoras.ts", "sync_repuestos.ts", "sync_rentals.ts"];
 const READERS = ["classes/autos/facebookRun.ts", "sync_computadoras.ts"];
 
-describe("los ocho directorios con filas de Facebook", () => {
+describe("los nueve directorios con filas de Facebook", () => {
   for (const file of PUBLISHERS) {
     it(`${file} carga el veredicto una vez y saca los no disponibles`, () => {
       const source = read(file);
@@ -37,6 +37,7 @@ describe("los ocho directorios con filas de Facebook", () => {
       ["sync_equipar.ts", "equiparlistings", "saveEquiparListings(rows, today)"],
       ["sync_movilidad.ts", "movilidadlistings", "saveMovilidadListings(rows, today)"],
       ["sync_cortacesped.ts", "cortacespedlistings", "saveCortacespedListings(rows, today)"],
+      ["sync_contenedores.ts", "contenedorlistings", "saveContenedorListings(rows, today)"],
     ];
     for (const [file, collection, save] of cases) {
       const source = read(file);
@@ -45,7 +46,7 @@ describe("los ocho directorios con filas de Facebook", () => {
       expect(source.match(/markDroppedFacebookRows\(/g) ?? [], file).toHaveLength(1);
     }
     // Dry runs return before the save, so they never reach the re-mark (the local .env is production).
-    for (const file of ["sync_movilidad.ts", "sync_cortacesped.ts"]) {
+    for (const file of ["sync_movilidad.ts", "sync_cortacesped.ts", "sync_contenedores.ts"]) {
       const source = read(file);
       expect(source.indexOf("markDroppedFacebookRows(")).toBeGreaterThan(source.search(/if \(dryRun\)/));
     }

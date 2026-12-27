@@ -2,6 +2,8 @@ import type { PropertyGallerySource, PropertyPhotoRef } from '~/utils/photoViewe
 import { isPlaceholderPhoto } from '~/utils/photoPlaceholders'
 import { rentalPhotoRefs } from '~/utils/rentalPresentation'
 import { propertySalePhotoRefs } from '~/utils/propertySalesPhotos'
+import { landPhotoRefs } from '~/utils/landQuickView'
+import type { LandDetailResponse } from '~/utils/land'
 import type { RentalPropertyDetailResponse } from '~/utils/rentals'
 import type { PropertySaleDetailResponse } from '~/utils/propertySales'
 
@@ -64,6 +66,13 @@ function readRentalDetail(source: RentalGallerySource): Promise<RentalPropertyDe
 
 async function read(source: PropertyGallerySource): Promise<PropertyPhotoRef[]> {
   if (source.kind === 'rental') return rentalPhotoRefs((await readRentalDetail(source)).property)
+  if (source.kind === 'land') {
+    const detail = await $fetch<LandDetailResponse>(
+      `/api/land/ficha/${encodeURIComponent(source.key)}`,
+      { retry: 0 }
+    )
+    return detail?.land ? landPhotoRefs(detail.land) : []
+  }
   const detail = await $fetch<PropertySaleDetailResponse>(
     `/api/property-sales/ficha/${encodeURIComponent(source.key)}`,
     { retry: 0 }

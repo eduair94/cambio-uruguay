@@ -55,6 +55,7 @@ const DIRECTORIES: Record<string, string> = {
   'components/equipar/Directorio.vue': '/equipar-casa-uruguay/productos',
   'components/property-sales/Directory.vue': '/venta-viviendas-uruguay',
   'components/repuestos/Directory.vue': '/repuestos-de-autos-uruguay',
+  'components/land/Directory.vue': '/terrenos-en-venta-uruguay',
   'components/rentals/BudgetRentals.vue': '/oportunidades-inmobiliarias-uruguay',
 }
 
@@ -63,6 +64,7 @@ const EMBEDDED = [
   'CarsDirectory',
   'EquiparDirectorio',
   'PropertySalesDirectory',
+  'LandDirectory',
   'RepuestosDirectory',
   'RentalsBudgetRentals',
 ]

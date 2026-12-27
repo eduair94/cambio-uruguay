@@ -37,6 +37,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   alquileres: 'novedades cada hora y lectura completa de todos los portales una vez por día',
   // currency-property-opportunities (diaria); la horaria sólo recalcula, no lee portales.
   ventas: 'una lectura de los portales por día',
+  // currency-terrenos: cinco corridas por día; cada lista se lee entera una vez por día.
+  terrenos: 'novedades cinco veces por día y lectura completa de los portales una vez por día',
   // server/utils/agencies.ts: se agrupa al pedirla sobre los avisos vigentes de alquiler y venta.
   inmobiliarias: 'se arma con los avisos vigentes de alquileres y ventas',
   // currency-residenciales: los lunes; las listas del MSP y del MIDES se publican un par de veces por año.
@@ -64,6 +66,9 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   desarmaderos: 'fichas de Google Maps releídas cada quince días',
   // currency-cortacesped: una corrida diaria de todas las fuentes.
   cortacesped: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
+  // currency-contenedores: una corrida diaria de todas las fuentes.
+  contenedores:
+    'una lectura de Mercado Libre, Facebook Marketplace y las listas de precios de empresas por día',
   // Lista curada a mano (utils/solarDirectoryData.json); la página imprime la fecha de lectura.
   solar: 'lista mantenida a mano; cada empresa con sus fuentes y la fecha en que se leyeron',
   // currency-emprendimientos: once corridas por día; cada cuenta publicada se relee cada pocos días.
@@ -122,6 +127,11 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     directorio: 'ventas',
     pattern: '/apartamentos-en-venta/<zona>',
     what: 'apartamentos en venta en la zona y precio pedido por dormitorios',
+  },
+  {
+    directorio: 'terrenos',
+    pattern: '/terrenos-en-venta/<zona>',
+    what: 'terrenos en venta en la zona y cuánto se pide por m²',
   },
   {
     directorio: 'computadoras',

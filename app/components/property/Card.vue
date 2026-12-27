@@ -44,7 +44,7 @@
           @error="failed = true"
         />
         <span v-else class="property-card__nophoto">
-          <VIcon icon="mdi-home-outline" size="32" aria-hidden="true" />
+          <VIcon :icon="noPhotoIcon" size="32" aria-hidden="true" />
           {{ noPhotoLabel }}
         </span>
       </slot>
@@ -201,6 +201,7 @@ const props = withDefaults(
     quickView?: boolean
     viewerLabel?: string
     noPhotoLabel?: string
+    noPhotoIcon?: string
     photoCredit?: string
   }>(),
   {
@@ -226,6 +227,7 @@ const props = withDefaults(
     quickView: false,
     viewerLabel: '',
     noPhotoLabel: '',
+    noPhotoIcon: 'mdi-home-outline',
     photoCredit: '',
   }
 )

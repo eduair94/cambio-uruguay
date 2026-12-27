@@ -76,6 +76,13 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     }>('/api/property-sales')
     return cifra(data?.coverage?.listings, data?.meta?.generatedAt)
   },
+  async terrenos() {
+    // components/land/Directory.vue: el total de `coverage`, los avisos vigentes sin filtros.
+    const data = await get<{ coverage?: { total: number; generatedAt: string } | null }>(
+      '/api/land'
+    )
+    return cifra(data?.coverage?.total, data?.coverage?.generatedAt)
+  },
   async inmobiliarias() {
     // pages/inmobiliarias-uruguay/index.vue: "{{ data.total }} inmobiliarias".
     const data = await get<{ total?: number; coverage?: { computedAt?: string } }>('/api/agencies')
@@ -146,6 +153,15 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     // filtros: la misma ruta, el mismo campo.
     const data = await get<{ total?: number; generatedAt?: string }>('/api/cortacesped')
     return cifra(data?.total, data?.generatedAt)
+  },
+  async contenedores() {
+    // components/contenedores/Directory.vue imprime "{{ payload.total }} avisos" de la vista sin
+    // filtros de /casas-contenedor-uruguay: la misma ruta, el mismo campo.
+    const data = await get<{
+      total?: number
+      coverage?: { generatedAt?: string } | null
+    }>('/api/contenedores?ambito=casas')
+    return cifra(data?.total, data?.coverage?.generatedAt)
   },
   async emprendimientos() {
     // pages/emprendimientos-de-instagram-uruguay/index.vue: "{{ total }} emprendimientos de todo el país".

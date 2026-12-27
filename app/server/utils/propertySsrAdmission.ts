@@ -31,7 +31,9 @@ export function isPropertySsrRequest(method: string | undefined, url: string | u
     /^\/alquileres(?:\/|$)/.test(path) ||
     /^\/alquileres-uruguay(?:\/|$)/.test(path) ||
     /^\/(?:casas|apartamentos)-en-venta(?:\/|$)/.test(path) ||
-    /^\/venta-viviendas-uruguay(?:\/|$)/.test(path)
+    /^\/venta-viviendas-uruguay(?:\/|$)/.test(path) ||
+    /^\/(?:terrenos|chacras|campos)-en-venta(?:\/|$)/.test(path) ||
+    /^\/(?:oportunidades-terrenos|terrenos-en-venta)-uruguay(?:\/|$)/.test(path)
   )
 }
 

@@ -112,7 +112,7 @@ usePageSeo(() => ({
 .mv-hub__count {
   margin-bottom: var(--cu-space-2);
 }
-/* Son diecisiete rubros: en el teléfono, el primero de cada uno. */
+/* Son dieciocho rubros: en el teléfono, el primero de cada uno. */
 @media (max-width: 599.98px) {
   .mv-hub__top > :not(:first-child) {
     display: none;
