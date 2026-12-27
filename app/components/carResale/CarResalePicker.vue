@@ -32,11 +32,17 @@
       />
     </div>
 
-    <p class="text-body-2 mb-0" aria-live="polite">
-      <template v-if="!picks.length">
-        Ningún modelo medido cumple eso. Probá con otro monto.
-      </template>
-      <template v-else-if="total === 1">Un solo modelo cumple lo que elegiste.</template>
+    <EmptyResults
+      v-if="!total"
+      art="autos"
+      title="Ningún modelo cumple las dos elecciones"
+      clearable
+      @clear="budget = 0"
+    >
+      Probá con otro monto.
+    </EmptyResults>
+    <p v-else class="text-body-2 mb-0" aria-live="polite">
+      <template v-if="total === 1">Un solo modelo cumple lo que elegiste.</template>
       <template v-else-if="goal === 'keep'">
         <b>{{ total }}</b> modelos, del que más conserva el precio al que menos.
       </template>
@@ -49,7 +55,7 @@
     </p>
 
     <PhotoTiles
-      v-if="picks.length"
+      v-if="total"
       v-slot="{ item }"
       :items="picks"
       icon="mdi-car-outline"
