@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 
 const PAGES = join(__dirname, '..', '..', 'pages', 'equipar-casa-uruguay')
 const INDEX_FILE = join(PAGES, 'productos', 'index.vue')
-const CATEGORY_FILE = join(PAGES, 'productos', '[categoria].vue')
+const CATEGORY_FILE = join(PAGES, 'productos', '[categoria]', 'index.vue')
 const LISTA_FILE = join(PAGES, 'mi-lista.vue')
 const COMPONENTS = join(__dirname, '..', '..', 'components', 'equipar')
 
@@ -28,7 +28,7 @@ function template(src: string): string {
 }
 
 describe('los archivos existen donde Nuxt los enruta', () => {
-  it('productos/index.vue, productos/[categoria].vue y mi-lista.vue', () => {
+  it('productos/index.vue, productos/[categoria]/index.vue y mi-lista.vue', () => {
     expect(existsSync(INDEX_FILE)).toBe(true)
     expect(existsSync(CATEGORY_FILE)).toBe(true)
     expect(existsSync(LISTA_FILE)).toBe(true)
@@ -46,7 +46,11 @@ describe('los archivos existen donde Nuxt los enruta', () => {
 
 describe.each([
   ['productos/index.vue', INDEX_FILE, 'https://cambio-uruguay.com${EQUIPAR_PRODUCTOS_PATH}'],
-  ['productos/[categoria].vue', CATEGORY_FILE, 'https://cambio-uruguay.com${equiparProductoPath('],
+  [
+    'productos/[categoria]/index.vue',
+    CATEGORY_FILE,
+    'https://cambio-uruguay.com${equiparProductoPath(',
+  ],
 ])('%s', (_name, file, canonicalFragment) => {
   const src = read(file)
 
@@ -81,7 +85,7 @@ describe.each([
   })
 })
 
-describe('productos/[categoria].vue', () => {
+describe('productos/[categoria]/index.vue', () => {
   const src = read(CATEGORY_FILE)
 
   it('valida el slug en definePageMeta importando el catálogo adentro', () => {

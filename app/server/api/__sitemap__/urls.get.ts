@@ -64,6 +64,7 @@ import { readResidenciales } from '../../utils/residenciales'
 import { isStoreDirectoryKey } from '../../../utils/storeDirectory'
 import { storeIndexable, type StorePublicProfile } from '../../../utils/storeProfiles'
 import { ChairCatalogProductModel } from '../../models/ChairCatalogProduct'
+import { DataPageModel } from '../../models/DataPage'
 import { EquiparItemModel } from '../../models/EquiparItem'
 import { EmprendimientoListingModel } from '../../models/EmprendimientoListing'
 import { AppUyModel } from '../../models/AppUy'
@@ -502,6 +503,24 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     } catch (equiparError) {
       complete = false
       console.warn('Failed to add equipar category pages to sitemap:', equiparError)
+    }
+
+    // --- «Páginas de datos» (docs/app/PAGINAS_DE_DATOS.md): every live page of every family ---
+    // The job already decided which ones have enough adverts. Spanish only. Own try.
+    try {
+      const pages = await DataPageModel.find({ live: true })
+        .select({ _id: 0, path: 1, changedOn: 1 })
+        .lean()
+      for (const page of pages)
+        urls.push({
+          loc: page.path,
+          lastmod: page.changedOn,
+          changefreq: 'daily',
+          priority: 0.5,
+        })
+    } catch (dataPageError) {
+      complete = false
+      console.warn('Failed to add data pages to sitemap:', dataPageError)
     }
 
     // --- /emprendimientos-de-instagram-uruguay/<rubro>: one page per rubro with enough accounts ---

@@ -117,3 +117,29 @@ describe('tableBlock', () => {
     expect(blockTexts([block])).toContain('Hasta 1975')
   })
 })
+
+describe('una tarjeta de una página de datos', () => {
+  const card = (over: object) => ({
+    type: 'cards',
+    cards: [{ title: 'LR1006' }, { title: 'LR1005', ...over }],
+  })
+  const advert = 'https://tienda.com.uy/lavarropas?id=1'
+
+  it('abre el aviso y muestra su foto; en las demás páginas, no', () => {
+    const shown = card({ url: advert, image: 'https://tienda.com.uy/1.jpg' })
+    expect(check(shown, 'data')).toEqual({ issues: '', block: shown })
+    expect(check(shown, 'repo').issues).toMatch(/no es una imagen del sitio/)
+    expect(check(card({ url: advert }), 'repo').block).toEqual(card({}))
+  })
+
+  it('no enlaza lo que vence ni dos cosas a la vez', () => {
+    for (const url of [
+      'https://www.facebook.com/marketplace/item/1',
+      'http://tienda.com.uy',
+      'javascript:0',
+    ])
+      expect(check(card({ url }), 'data').issues).toMatch(/no es la página de un aviso/)
+    expect(check(card({ image: 'https://scontent.fbcdn.net/1.jpg' }), 'data').issues).not.toBe('')
+    expect(check(card({ url: advert, to: '/autos' }), 'data').issues).toMatch(/dos enlaces/)
+  })
+})

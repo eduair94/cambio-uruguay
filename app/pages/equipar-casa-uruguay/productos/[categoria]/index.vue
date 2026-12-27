@@ -61,6 +61,14 @@
 
     <EquiparListaBar />
 
+    <DataPageLinks
+      class="cu-gap-above"
+      :family="HOME_BRAND_PAGES"
+      by="categoria"
+      :value="slug"
+      :title="`${plural} por marca`"
+    />
+
     <section v-if="siblings.length" class="cu-gap-above" aria-labelledby="otras-title">
       <h2 id="otras-title" class="cu-section-title mb-3">Otras categorías {{ roomName }}</h2>
       <div class="d-flex flex-wrap ga-2">
@@ -103,6 +111,7 @@
 </template>
 
 <script setup lang="ts">
+import { HOME_BRAND_PAGES } from '~/utils/dataPage'
 import {
   EQUIPAR_CATEGORY_PAGES,
   equiparCategoryPage,

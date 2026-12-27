@@ -101,7 +101,7 @@ export const ZAFRAL_PARTIDAS: readonly ZafralPartida[] = Object.freeze([
     corresponde: 'si',
     corta: 'Sí, la parte proporcional a lo que cobraste.',
     regla:
-      'El aguinaldo es la doceava parte de lo percibido en dinero en el período, y la Ley 12.840 (art. 3) manda pagar la parte proporcional cuando la relación laboral termina antes de que se cumpla. No hace falta antigüedad: el año que el art. 6 exigió fue sólo para el aguinaldo de 1960.',
+      'El aguinaldo es la doceava parte de lo percibido en dinero en el período, y la Ley 12.840 (art. 3) manda pagar la parte proporcional cuando la relación laboral termina antes de que se cumpla, salvo despido por notoria mala conducta. No hace falta antigüedad: el año que el art. 6 exigió fue sólo para el aguinaldo de 1960.',
     pagina: '/cuando-se-cobra-el-aguinaldo-uruguay',
   },
   {
@@ -182,7 +182,7 @@ export const ZAFRAL_FAQ: readonly ZafralFaq[] = Object.freeze([
   {
     question: '¿Un trabajador zafral cobra aguinaldo?',
     answer:
-      'Sí. El aguinaldo es la doceava parte de lo percibido en dinero en el período y la Ley 12.840 (art. 3) manda liquidar la parte proporcional cuando la relación laboral termina antes de que el período se cumpla. No se exige antigüedad mínima.',
+      'Sí. El aguinaldo es la doceava parte de lo percibido en dinero en el período y la Ley 12.840 (art. 3) manda liquidar la parte proporcional cuando la relación laboral termina antes de que el período se cumpla, salvo despido por notoria mala conducta. No se exige antigüedad mínima.',
   },
   {
     question: '¿Me tienen que pagar indemnización cuando termina la zafra?',

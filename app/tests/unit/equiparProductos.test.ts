@@ -100,6 +100,13 @@ describe('equiparProductosNormalize', () => {
     expect(equiparProductosNormalize({ variante: 'media' }).variante).toBe('')
   })
 
+  it('takes the brand keys that carry a space or a sign, and nothing that is not one', () => {
+    for (const marca of ['richmond house', 'black+decker', 'james'])
+      expect(equiparProductosNormalize({ marca }).marca).toBe(marca)
+    for (const marca of ['$ne', '{"$gt":""}', ' '])
+      expect(equiparProductosNormalize({ marca }).marca).toBe('')
+  })
+
   it('caps the free text', () => {
     expect(equiparProductosNormalize({ q: 'x'.repeat(200) }).q).toHaveLength(80)
   })
@@ -169,6 +176,12 @@ describe('equiparProductosChips', () => {
     expect(labels).toContain('Hasta $\u00A050.000')
     expect(labels).toContain('“inverter”')
     expect(chips.find(chip => chip.label === 'Desde $\u00A01.000')?.keys).toEqual(['precioMin'])
+  })
+
+  it('a brand fixed by the route is not a chip; another one is', () => {
+    const query = equiparProductosNormalize({ marca: 'black+decker' })
+    expect(equiparProductosChips(query, undefined, undefined, 'black+decker')).toEqual([])
+    expect(equiparProductosChips(query, undefined, undefined, 'james')).toHaveLength(1)
   })
 
   it('a category fixed by the route is not a chip', () => {

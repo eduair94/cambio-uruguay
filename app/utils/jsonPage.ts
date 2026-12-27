@@ -7,7 +7,13 @@
 //
 // PURE module: no Vue or Nuxt, relative imports only.
 
-import { BlockReader, blockTexts, readBlock, type ContentBlock } from './contentBlocks'
+import {
+  BlockReader,
+  blockTexts,
+  readBlock,
+  type BlockSource,
+  type ContentBlock,
+} from './contentBlocks'
 import { contentPageIssues, linkPath, type ContentPageMeta } from './contentPage'
 import { richTextLinks } from './richText'
 
@@ -55,10 +61,10 @@ export function jsonPageLinks(page: JsonPage): string[] {
 }
 
 /** Everything wrong with a page, in Spanish. Empty when it can be published. */
-export function jsonPageIssues(page: JsonPage): string[] {
+export function jsonPageIssues(page: JsonPage, source: BlockSource = 'repo'): string[] {
   const r = new BlockReader()
   const blocks = (list: readonly ContentBlock[] | undefined, at: string) =>
-    list?.forEach((block, index) => readBlock(r, block, `${at}[${index}]`, 'repo'))
+    list?.forEach((block, index) => readBlock(r, block, `${at}[${index}]`, source))
 
   r.rich(page.lead, 'lead', 600)
   blocks(page.after, 'after')

@@ -97,6 +97,8 @@ export interface BlockCard {
   readonly title: string
   /** A path of this site: the whole card is the link. */
   readonly to?: string
+  /** Only in a page of data: the advert the card shows, in its shop. Instead of `to`. */
+  readonly url?: string
   /** One of the site's own pictures ({@link isOwnImage}). Without it, the card shows an icon. */
   readonly image?: string
   /** What the picture shows, when the title does not say it. */
@@ -121,6 +123,15 @@ export function isOwnImage(src: string): boolean {
     !path.includes('..') &&
     !/^\/fbg?\//.test(path) &&
     /^\/[\w./-]+\.(?:webp|avif|jpe?g|png|svg)$/.test(path)
+  )
+}
+
+/** An advert or its photo, on the shop's own site: never Facebook, whose addresses die within days. */
+function isAdvertUrl(src: string): boolean {
+  return (
+    /^https:\/\/\S+$/.test(src) &&
+    !SOCIAL_HOSTS.test(sourceHost(src)) &&
+    !/(?:^|\.)fbcdn\.net$/.test(sourceHost(src))
   )
 }
 
@@ -236,17 +247,22 @@ export function readStat(r: BlockReader, raw: unknown, at: string): BlockStat {
   })
 }
 
-function readCard(r: BlockReader, raw: unknown, at: string): BlockCard {
+function readCard(r: BlockReader, raw: unknown, at: string, source: BlockSource): BlockCard {
   const card = r.object(raw, at)
   const to = r.optional(card.to, `${at}.to`, 160)
   if (to && !(to.startsWith('/') && isSafeHref(to)))
     r.fail(`${at}.to`, `«${to}» no es una ruta interna`)
-  const image = r.optional(card.image, `${at}.image`, 300)
-  if (image && !isOwnImage(image))
+  const data = source === 'data'
+  const url = data ? r.optional(card.url, `${at}.url`, 600) : undefined
+  if (url && !isAdvertUrl(url)) r.fail(`${at}.url`, `«${url}» no es la página de un aviso`)
+  if (url && to) r.fail(at, 'trae dos enlaces: `to` y `url`')
+  const image = r.optional(card.image, `${at}.image`, data ? 600 : 300)
+  if (image && !isOwnImage(image) && !(data && isAdvertUrl(image)))
     r.fail(`${at}.image`, `«${image}» no es una imagen del sitio (/img/… o ${PHOTO_HOST}/…)`)
   return compactFields({
     title: r.text(card.title, `${at}.title`, 60),
     to,
+    url,
     image,
     alt: r.optional(card.alt, `${at}.alt`, 140),
     value: r.optional(card.value, `${at}.value`, 30),
@@ -288,7 +304,9 @@ function readTable(
     })
   })
   const rows = r.list(block.rows, `${at}.rows`, 1, 40, (raw, where) => {
-    const cells = r.list(raw, where, 2, 5, (cell, cellAt) => r.rich(cell, cellAt, 300))
+    const cells = r.list(raw, where, 2, 5, (cell, cellAt) =>
+      r.rich(cell, cellAt, source === 'data' ? 800 : 300)
+    )
     if (cells.length !== headers.length)
       r.fail(where, `tiene ${cells.length} celdas y la tabla ${headers.length} columnas`)
     return cells
@@ -311,9 +329,11 @@ export function tableBlock<K extends string>(
 /**
  * Where the text comes from. `repo`: a file of `contenido/`, read by a person in a pull request, may
  * place a component of the site and leave a table without a caption. `api`: an article published
- * through `POST /api/actualidad/publish`.
+ * through `POST /api/actualidad/publish`. `data`: a page a job writes from adverts (docs/app/
+ * PAGINAS_DE_DATOS.md): its cards show the photo of the advert and open it, and a cell may carry the
+ * long address of one.
  */
-export type BlockSource = 'repo' | 'api'
+export type BlockSource = 'repo' | 'api' | 'data'
 
 export function readBlock(
   r: BlockReader,
@@ -361,7 +381,9 @@ export function readBlock(
     case 'cards':
       return {
         type: 'cards',
-        cards: r.list(block.cards, `${at}.cards`, 2, 24, (item, where) => readCard(r, item, where)),
+        cards: r.list(block.cards, `${at}.cards`, 2, 24, (item, where) =>
+          readCard(r, item, where, source)
+        ),
       }
     case 'calculator':
       return {
