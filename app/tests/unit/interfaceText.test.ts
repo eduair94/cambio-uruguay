@@ -155,6 +155,32 @@ describe('qué lee el trabajo y cuándo', () => {
     }) as Array<{ path: string }>
     expect(order.map(entry => entry.path)).toEqual(['/nueva', '/cambio', '/vencida'])
   })
+
+  it('una relectura pendiente siempre llega: primero lo editorial y después lo leído hace más', () => {
+    const at = (hours: number) => new Date(Date.now() - hours * 3_600_000)
+    const known = new Map(
+      (
+        [
+          ['/sucursal/a', 7],
+          ['/sucursal/b', 200],
+          ['/precio/c', 230],
+          ['/portada', 7],
+          ['/reservada', 230],
+        ] as const
+      ).map(([path, hours]) => [path, { at: at(hours), wanted: true }])
+    )
+    const order = crawlOrder([...known.keys()], known, {
+      stale: 0,
+      isReserved: path => path === '/reservada',
+    }) as Array<{ path: string }>
+    expect(order.map(entry => entry.path)).toEqual([
+      '/reservada',
+      '/portada',
+      '/precio/c',
+      '/sucursal/b',
+      '/sucursal/a',
+    ])
+  })
 })
 
 const db = vi.hoisted(() => ({ countDocuments: vi.fn(), updateOne: vi.fn() }))
