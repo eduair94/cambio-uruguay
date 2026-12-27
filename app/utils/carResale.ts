@@ -195,7 +195,7 @@ export const resaleLossUsd = (model: Pick<PublicCarResaleModel, 'medianUsd' | 'k
 /** What someone who buys to sell later is after. */
 export const RESALE_GOALS = [
   { value: 'keep', label: 'Que no pierda valor' },
-  { value: 'fast', label: 'Que se venda rápido' },
+  { value: 'fast', label: 'Venderlo rápido' },
   { value: 'both', label: 'Las dos cosas' },
 ] as const
 export type ResaleGoal = (typeof RESALE_GOALS)[number]['value']

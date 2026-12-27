@@ -155,6 +155,37 @@ describe('qué lee el trabajo y cuándo', () => {
     }) as Array<{ path: string }>
     expect(order.map(entry => entry.path)).toEqual(['/nueva', '/cambio', '/vencida'])
   })
+
+  it('una relectura pendiente siempre llega: primero lo editorial y después lo leído hace más', () => {
+    const at = (hours: number) => new Date(Date.now() - hours * 3_600_000)
+    const known = new Map<string, { at: Date; wanted: boolean; failedAt?: Date }>(
+      (
+        [
+          ['/sucursal/a', 7],
+          ['/sucursal/b', 200],
+          ['/precio/c', 230],
+          ['/portada', 7],
+          ['/reservada', 230],
+        ] as const
+      ).map(([path, hours]) => [path, { at: at(hours), wanted: true }])
+    )
+    const order = crawlOrder([...known.keys()], known, {
+      stale: 0,
+      isReserved: path => path === '/reservada',
+    }) as Array<{ path: string }>
+    expect(order.map(entry => entry.path)).toEqual([
+      '/reservada',
+      '/portada',
+      '/precio/c',
+      '/sucursal/b',
+      '/sucursal/a',
+    ])
+
+    // One that keeps failing does not take a place at the head of every run.
+    known.set('/precio/c', { ...known.get('/precio/c')!, failedAt: new Date() })
+    const after = crawlOrder([...known.keys()], known, { stale: 0, isReserved: () => false })
+    expect((after as Array<{ path: string }>).at(-1)!.path).toBe('/precio/c')
+  })
 })
 
 const db = vi.hoisted(() => ({ countDocuments: vi.fn(), updateOne: vi.fn() }))

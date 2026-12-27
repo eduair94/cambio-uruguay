@@ -134,7 +134,9 @@ const total = computed(() => picks.value.length)
 .resale-picker__speed {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0 var(--cu-space-2);
+  /* On a phone the words go under the bars: air on both sides of them. */
+  gap: var(--cu-space-1) var(--cu-space-2);
+  margin-top: var(--cu-space-1);
   align-items: center;
 }
 </style>
