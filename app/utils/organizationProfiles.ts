@@ -17,8 +17,11 @@
 /** El canal de YouTube del sitio: videos cortos con las cifras de las guías. */
 export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@CambioUruguay'
 
-/** El Instagram del sitio: los mismos videos y las tarjetas del dólar. */
-export const INSTAGRAM_URL = 'https://www.instagram.com/cambio_uruguay/'
+/**
+ * El Instagram del sitio: los mismos videos y las tarjetas del dólar. Es la cuenta del 27/12/2026;
+ * la anterior, @cambio_uruguay, quedó bloqueada por Instagram ese día.
+ */
+export const INSTAGRAM_URL = 'https://www.instagram.com/cambio_uruguay_uy/'
 
 /**
  * `sameAs` de la Organization. Trustpilot está reclamado desde 2023; npm es el paquete del servidor
