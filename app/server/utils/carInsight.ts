@@ -19,6 +19,7 @@ import type { PublicCarListing, PublicCarMarketSnapshot } from '../../utils/cars
 import { carCatalogOf } from './carCatalogRow'
 import { loadCarFuelPrices } from './carFuelPrices'
 import { carListingProjection, loadCarAdvisor, loadCarReport, publicCarRow } from './cars'
+import { withFacebookCovers } from './facebookCovers'
 
 /** Pares del mismo modelo, año ±2: alcanza para el modelo más publicado del catálogo. */
 const MAX_PEERS = 1_500
@@ -129,7 +130,7 @@ async function readCarInsight(
   const alternatives = [...newest, ...lowestKm].filter(item =>
     seen.has(item.key) ? false : (seen.add(item.key), true)
   )
-  return buildCarInsight({
+  const insight = buildCarInsight({
     car,
     peers,
     alternatives,
@@ -139,6 +140,11 @@ async function readCarInsight(
     advisor,
     fuel: insightFuel(fuel),
   })
+  const cars = await withFacebookCovers(
+    insight.picks.map(pick => pick.car),
+    { link: 'permalink', photo: 'picture' }
+  )
+  return { ...insight, picks: insight.picks.map((pick, i) => ({ ...pick, car: cars[i]! })) }
 }
 
 /**

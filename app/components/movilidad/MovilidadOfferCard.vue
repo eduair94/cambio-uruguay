@@ -19,6 +19,7 @@
       :href="offer.url"
       :quick-view="quickView"
       class="cu-listing-card__photo cu-listing-card__photo--product"
+      :class="{ 'mv-card__photo--shop': offer.source !== 'facebook' }"
       :aria-label="
         quickView
           ? `Fotos y datos de ${offer.title}`
@@ -144,6 +145,13 @@ const move = computed(() => {
   font-size: 0.75rem;
   font-weight: 400;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* A shop photographs the whole vehicle on white: across a phone the crop cut its deck or handlebar. */
+@media (min-width: 360px) and (max-width: 599px) {
+  .mv-card__photo--shop :deep(img) {
+    object-fit: contain;
+    background: #fff;
+  }
 }
 /* Above the title's link, which covers the card: the store's profile is its own destination. */
 .mv-card__store {

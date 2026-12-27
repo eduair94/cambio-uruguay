@@ -6,7 +6,7 @@
 // Una lectura por página de resultados, por el índice único `id`, sólo con los ids de esa página. Un
 // aviso sin copia todavía, o una lectura que falla, deja la foto que ya traía.
 import mongoose from 'mongoose'
-import { facebookItemIdFromUrl, facebookPhotoUrl } from '../../utils/facebookItem'
+import { facebookItemIdOfMark, facebookPhotoUrl } from '../../utils/facebookItem'
 
 const MAX_TIME_MS = 1_500
 
@@ -17,9 +17,15 @@ const text = (row: Row, field: string): string | null => {
   return typeof value === 'string' ? value : null
 }
 
+const itemId = (row: Row, field: string): string | null => {
+  const value = text(row, field)
+  return value ? facebookItemIdOfMark({ key: value, href: value }) : null
+}
+
 /**
  * Las mismas filas con la copia propia en `photo` donde la hay. `link` es el campo con el enlace al
- * aviso original, que es de donde sale el id.
+ * aviso original, que es de donde sale el id; vale también la clave del aviso (`fb-<id>`), para las
+ * filas que no llevan enlace.
  */
 export async function withFacebookCovers<T extends Row>(
   rows: T[],
@@ -27,14 +33,14 @@ export async function withFacebookCovers<T extends Row>(
 ): Promise<T[]> {
   const ids = new Set<string>()
   for (const row of rows) {
-    const id = facebookItemIdFromUrl(text(row, fields.link))
+    const id = itemId(row, fields.link)
     if (id) ids.add(id)
   }
   if (!ids.size) return rows
   const covers = await facebookCovers([...ids]).catch(() => new Map<string, string>())
   if (!covers.size) return rows
   return rows.map(row => {
-    const cover = covers.get(facebookItemIdFromUrl(text(row, fields.link)) ?? '')
+    const cover = covers.get(itemId(row, fields.link) ?? '')
     return cover ? { ...row, [fields.photo]: cover } : row
   })
 }

@@ -34,6 +34,20 @@ describe('withFacebookCovers', () => {
     expect((find.mock.calls as unknown[][])[0]![0]).toEqual({ id: { $in: ['1111111', '2222222'] } })
   })
 
+  it('takes the id from the advert key when the row carries no link', async () => {
+    toArray.mockResolvedValue([{ id: '1111111', photos: [{ name: name('1111111') }] }])
+    const rows = [
+      { key: 'fb-1111111', picture: 'https://scontent.xx.fbcdn.net/crop-261.jpg' },
+      { key: 'ml-MLU700000001', picture: 'https://http2.mlstatic.com/a.jpg' },
+    ]
+    const out = await withFacebookCovers(rows, { link: 'key', photo: 'picture' })
+    expect(out.map(row => row.picture)).toEqual([
+      `https://fotos.cambio-uruguay.com/${name('1111111')}`,
+      rows[1]!.picture,
+    ])
+    expect((find.mock.calls as unknown[][])[0]![0]).toEqual({ id: { $in: ['1111111'] } })
+  })
+
   it('keeps the original photo when the read fails or the stored name is not one of ours', async () => {
     toArray.mockRejectedValueOnce(new Error('timeout'))
     expect(await withFacebookCovers([facebook('1111111')], fields)).toEqual([facebook('1111111')])
