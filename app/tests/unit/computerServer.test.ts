@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   computerFilterChips,
@@ -28,6 +30,7 @@ const listing = (slug: string, averageW: number | null, server: Record<string, u
   ({
     slug,
     kind: 'desktop',
+    lastSeen: TODAY,
     priceUsd: 300,
     faults: [],
     power:
@@ -54,6 +57,17 @@ describe('gasto de luz', () => {
   it('100 W prendidos todo el día son 2,4 kWh al precio que usa el resto del sitio', () => {
     expect(computerDailyCost(100)).toBeCloseTo(2.4 * COMPUTER_KWH_UYU, 6)
     expect(equiparHourlyCostUyu(1000)).toBeCloseTo(COMPUTER_KWH_UYU, 1)
+  })
+
+  it('la tarifa que usa el job para ordenar por costo es la del sitio', () => {
+    // La misma comparación está en tests/computadoras/app_mirror.test.ts: un cambio sólo del app no
+    // corre los tests del backend, y un ajuste de UTE se carga justo acá.
+    const source = readFileSync(
+      fileURLToPath(new URL('../../../classes/computadoras/server.ts', import.meta.url)),
+      'utf8'
+    )
+    const price = Number(/SERVER_KWH_UYU = ([\d.]+)/.exec(source)?.[1])
+    expect(Math.abs(price / COMPUTER_KWH_UYU - 1)).toBeLessThan(0.02)
   })
 
   it('el tope del filtro nunca deja pasar una que gasta más', () => {
@@ -96,7 +110,7 @@ describe('filtros y órdenes de servidor', () => {
   ]
   const run = (raw: Record<string, unknown>) => {
     const query = q({ tipo: 'todos', ...raw })
-    const match = computerMatch(query, TODAY)
+    const match = computerMatch(query, TODAY, 4)
     return computerSortRows(
       rows.filter(row => computerFilterMatches(match, row)),
       computerSortSpec(query.orden)
