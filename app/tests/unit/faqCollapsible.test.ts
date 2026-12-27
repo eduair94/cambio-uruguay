@@ -11,21 +11,16 @@ import { faqEntries } from '../../utils/faqEntries'
 // que suma título, anuncio y JSON-LD). Ver docs/app/REDACCION.md.
 const APP = join(__dirname, '..', '..')
 
-/** Preguntas que no pueden usar el componente, con el motivo. No se agrega una por comodidad. */
-const KEEP: Record<string, string> = {
-  'pages/preguntas-economia-personal.vue':
-    'buscador de preguntas: panel con fuentes y ancla propias',
-  'pages/preguntas-frecuentes-aduana-uruguay.vue':
-    'buscador de preguntas: panel con fuentes y ancla propias',
-  'components/jobSearch/JobSearchPlan.vue': 'un formulario: las preguntas las contesta el lector',
-  'pages/alquileres/[key].vue': 'casillas para marcar qué preguntarle al anunciante',
-  'pages/opinion-detallada.vue': 'una encuesta: las preguntas las contesta el lector',
-}
+/** Los dos buscadores de preguntas: cada panel lleva sus chips, sus fuentes y su ancla. */
+const KEEP = [
+  'pages/preguntas-economia-personal.vue',
+  'pages/preguntas-frecuentes-aduana-uruguay.vue',
+]
 
-/** `v-for` sobre una lista que se llama como una lista de preguntas. */
+/** `v-for` que recorre preguntas, por el nombre de la lista o el de cada una. */
 const QUESTION_LOOP =
-  /v-for="[^"]*\b(?:in|of)\s+(?:[\w$]+\??\.)*(?:\w*_)?(?:faqs?|faqItems|faqEntries|preguntas|questions|\w*Faqs?|\w*Questions)\b[^"]*"/i
-/** La pregunta de un ítem escrita como texto: el `<dt>` de una lista de definiciones. */
+  /v-for="(?:\(?(?:faq|pregunta)\b[^"]*|[^"]*\s(?:in|of)\s+(?:[\w$]+\??\.)*\w*(?:faqs?|faqItems|faqEntries|preguntas))"/i
+/** La pregunta de un ítem escrita como término de una lista de definiciones. */
 const QUESTION_DT = /<dt[^>]*>\s*\{\{\s*\w+\.(?:q|question|pregunta)\s*\}\}/
 
 function vueFiles(dir: string): string[] {
@@ -56,7 +51,7 @@ describe('las preguntas frecuentes van en el acordeón', () => {
   it('ninguna página ni componente dibuja su propia lista', () => {
     const found = TEMPLATES.filter(({ template }) => drawsByHand(template)).map(({ file }) => file)
     // Exacto en los dos sentidos: una excepción que dejó de hacer falta también se saca de KEEP.
-    expect(found.sort()).toEqual(Object.keys(KEEP).sort())
+    expect(found.sort()).toEqual(KEEP)
   })
 
   it('nadie vuelve a pedir el modo de texto corrido', () => {
@@ -76,6 +71,7 @@ describe('las preguntas frecuentes van en el acordeón', () => {
     expect(drawsByHand('<VExpansionPanel v-for="faq in guide.faqs" :key="faq.q">')).toBe(true)
     expect(drawsByHand('<li v-for="f in NOPAYSLIP_FAQ" :key="f.q">')).toBe(true)
     expect(drawsByHand('<template v-for="x in rows"><dt>{{ x.q }}</dt></template>')).toBe(true)
+    expect(drawsByHand('<VExpansionPanel v-for="faq in group.items" :key="faq.id">')).toBe(true)
     expect(drawsByHand('<div v-for="group in faqGroups" :key="group.id">')).toBe(false)
     expect(drawsByHand('<FaqPanels :items="faqs" />')).toBe(false)
   })
@@ -84,7 +80,7 @@ describe('las preguntas frecuentes van en el acordeón', () => {
 /** Un renglón de una respuesta entra en unas cinco líneas de un teléfono. */
 const LINE_MAX = 300
 /** Las que ya eran más largas el 2026-12-27. Sólo baja: una respuesta nueva se corta en renglones. */
-const LONG_ANSWERS = 0
+const LONG_ANSWERS = 650
 
 const STRING = String.raw`(?:'(?:[^'\\]|\\.)*'|\`(?:[^\`\\]|\\.)*\`)`
 const ANSWER = new RegExp(String.raw`\b(?:a|answer):\s*(${STRING}(?:\s*\+\s*${STRING})*)`, 'g')

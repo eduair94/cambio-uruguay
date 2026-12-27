@@ -6,28 +6,25 @@
       el {{ fmtDate(addendum.updatedAt) }}.
     </p>
 
-    <VExpansionPanels variant="accordion">
-      <VExpansionPanel v-for="item in addendum.items" :key="item.question">
-        <VExpansionPanelTitle class="font-weight-medium">{{ item.question }}</VExpansionPanelTitle>
-        <VExpansionPanelText>
-          <ProseText class="text-body-2 addenda-prose mb-3" :text="item.answer" />
-          <div v-if="item.sources.length" class="d-flex flex-wrap ga-2">
-            <VChip
-              v-for="s in item.sources"
-              :key="s.url"
-              :href="s.url"
-              target="_blank"
-              rel="noopener nofollow"
-              size="x-small"
-              variant="tonal"
-            >
-              <VIcon start size="x-small">mdi-open-in-new</VIcon>
-              {{ s.title }}
-            </VChip>
-          </div>
-        </VExpansionPanelText>
-      </VExpansionPanel>
-    </VExpansionPanels>
+    <FaqPanels :items="addendum.items">
+      <template #answer="{ item, index }">
+        <ProseText class="text-body-2 addenda-prose mb-3" :text="item.answer" />
+        <div v-if="addendum.items[index]?.sources.length" class="d-flex flex-wrap ga-2">
+          <VChip
+            v-for="s in addendum.items[index]?.sources"
+            :key="s.url"
+            :href="s.url"
+            target="_blank"
+            rel="noopener nofollow"
+            size="x-small"
+            variant="tonal"
+          >
+            <VIcon start size="x-small">mdi-open-in-new</VIcon>
+            {{ s.title }}
+          </VChip>
+        </div>
+      </template>
+    </FaqPanels>
   </section>
 </template>
 

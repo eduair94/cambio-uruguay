@@ -16,12 +16,17 @@
   as CollapsibleSection), so a crawler and the browser's own search read the answers. Several panels
   can be open at once: a reader compares two answers, and opening one never moves the one above.
 
-  `#answer="{ item }"` draws an answer with something else than text (a table, a link in the middle).
+  `#answer="{ item, index }"` draws an answer with something else than text (a table, a link in the middle).
   The JSON-LD keeps publishing `item.answer`, so both have to say the same.
 -->
 <template>
   <VExpansionPanels variant="accordion" multiple data-testid="faq-panels">
-    <VExpansionPanel v-for="item in entries" :key="item.question" :data-faq-id="item.id" eager>
+    <VExpansionPanel
+      v-for="(item, index) in entries"
+      :key="item.question"
+      :data-faq-id="item.id"
+      eager
+    >
       <VExpansionPanelTitle>
         <span v-if="item.short">
           {{ item.question }}
@@ -30,7 +35,7 @@
         <template v-else>{{ item.question }}</template>
       </VExpansionPanelTitle>
       <VExpansionPanelText>
-        <slot name="answer" :item="item">
+        <slot name="answer" :item="item" :index="index">
           <ProseText
             :text="item.answer"
             :html="html"
