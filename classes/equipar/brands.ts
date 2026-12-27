@@ -160,12 +160,12 @@ export function withTitleBrand<T extends { title: string; source: string; seller
   row: T
 ): T {
   if (row.brandKey && row.brandKey !== norm(row.sellerName)) {
-    // «Black & Decker» and «Black+Decker» are one brand, with one filter and one page.
     // A title that names one brand and not the declared one is right 38 times in 39 (27/12/2026):
     // DIMM declares «Futura» for a Brilliant air conditioner.
     const title = new Set(words(row.title));
     const named = words(row.brandKey).every((word) => title.has(word)) ? null : homeBrandFromTitle(row.title, row.source === "facebook");
     if (named && named.brandKey !== row.brandKey) return { ...row, ...named };
+    // «Black & Decker» and «Black+Decker» are one brand, with one filter and one page.
     const known = BY_NAME.get(words(row.brandKey).join(" "));
     return known && norm(known.label) !== row.brandKey ? { ...row, brand: known.label, brandKey: norm(known.label) } : row;
   }
