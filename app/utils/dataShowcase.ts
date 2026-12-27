@@ -3,15 +3,16 @@
 // Tres listas, con reglas distintas a propósito:
 //
 //   - PUBLIC_USES: sitios que muestran nuestras cotizaciones en público y lo DICEN. Entra sólo lo
-//     que cualquiera puede ir a ver: la cita es textual (el pie que ellos escribieron) y la fecha es
-//     la del día que lo vimos en su sitio. Un sitio que usa la API sin decirlo no entra con nombre:
-//     no es nuestro anunciarlo.
+//     que cualquiera puede ir a ver: la cita es textual (el pie o la mención que ellos escribieron)
+//     y la fecha es la del día que lo vimos en su sitio. Un sitio que usa la API sin decirlo no
+//     entra con nombre: no es nuestro anunciarlo.
 //   - INTEGRATIONS: lo que muestran los registros del servidor de la API (referer y user-agent de
 //     una semana), descrito por TIPO de uso y sin nombre. Son paneles, apps y scripts de terceros que
 //     no nos citan en público; nombrarlos sería publicar algo que eligieron no publicar.
 //   - CATALOGS: directorios de APIs que listan la nuestra después de revisarla.
 //
-// Para sumar un sitio: verlo con los propios ojos, copiar su pie tal cual y poner la fecha.
+// Para sumar un sitio: verlo con los propios ojos, copiar su pie o su mención tal cual y poner la
+// fecha.
 // Módulo PURO (sin Vue/Nuxt): la página y el test comparten la misma fuente.
 
 export interface PublicUse {
@@ -80,6 +81,16 @@ export const PUBLIC_USES: readonly PublicUse[] = Object.freeze([
     quote: 'Aggregate from cambio-uruguay.com across 42 exchange houses.',
     uses: 'Las cotizaciones de las casas de cambio, con enlace al sitio.',
     verifiedAt: '2026-11-25',
+  },
+  {
+    id: 'cotizacion-uy',
+    name: 'cotizacion.uy',
+    url: 'https://cotizacion.uy/',
+    kind: 'Comparador de cotizaciones de Uruguay',
+    what: 'La fila de Prex en la tabla del dólar de la portada, con compra, venta y la fecha y hora del dato.',
+    quote: 'App · vía cambio-uruguay.com',
+    uses: 'La cotización del dólar de Prex. Las demás filas salen de las pizarras públicas, según explica el sitio.',
+    verifiedAt: '2026-12-27',
   },
 ])
 
