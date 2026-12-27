@@ -36,6 +36,10 @@
   .cu-bullets > li::marker {
     color: var(--cu-primary-ink);
   }
+  /* The brand blue disappears on a dark band. */
+  .on-dark .cu-bullets > li::marker {
+    color: currentColor;
+  }
 
   /* ── Rows ── */
   .cu-rows {
