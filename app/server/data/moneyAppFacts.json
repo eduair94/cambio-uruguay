@@ -481,9 +481,9 @@
       "quote": "Comuníquese con Fonobrou al Tel (2) 1996 – opción 1."
     },
     "limits": {
-      "text": "Tarjeta de débito: retiro de $ 30.000 en cajeros de dependencias y $ 10.000 fuera. Compras en Uruguay: $ 40.000. O el equivalente en dólares.",
+      "text": "Visa Débito: compras por $ 60.000. Retiros por día: $ 40.000 en Uruguay y US$ 500 en el exterior. O el equivalente en otra moneda.",
       "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas",
-      "quote": "En cajeros ubicados en dependencias: $ 30.000 o el equivalente en dólares."
+      "quote": "Compras / $ 60.000 o su equivalente en otra moneda Retiros / Uruguay – tope diario $ 40.000 y Exterior"
     },
     "trouble": [
       {
@@ -570,9 +570,13 @@
       "quote": "Deberás dar la orden de bloqueo de la tarjeta llamando al (2) 1784"
     },
     "limits": {
-      "text": "Desde U$S 50 las transferencias se validan con iToken. Podés bajar tu límite de transferencias, incluso a 0.",
+      "text": "Desde US$ 50 las transferencias se validan con iToken. Podés bajar a 0 tu límite de transferencias desde la web; volver a subirlo no se hace por los canales digitales.",
       "url": "https://www.itau.com.uy/inst/itoken.html",
-      "quote": "no vas a necesitar ningún otro método de validación para realizar transferencias a partir de U$S 50"
+      "quote": "no vas a necesitar ningún otro método de validación para realizar transferencias a partir de U$S 50",
+      "also": {
+        "url": "https://www.itau.com.uy/inst/ciberseguridad.html",
+        "quote": "no es posible hacerlo por los canales digitales"
+      }
     },
     "trouble": [
       {
@@ -662,9 +666,13 @@
       }
     ],
     "block": {
-      "text": "Débito: avisá enseguida a Banred al 2916-1234 (24 x 7) para inhabilitarla y hacé la denuncia policial. El banco también atiende denuncias las 24 h.",
+      "text": "Crédito: llamá al 132, o al +598 2915 4411 desde el exterior; toman denuncias de tarjetas las 24 h. Débito: avisá a Banred al 2916-1234 (24 h) y hacé la denuncia policial.",
       "url": "https://www.santander.com.uy/sites/default/files/2026-03/Cartilla-tarjeta-de-d%C3%A9bito%20032026.pdf",
-      "quote": "dar aviso en forma telefónica e inmediata a BANRED a fin de inhabilitar la misma"
+      "quote": "dar aviso en forma telefónica e inmediata a BANRED a fin de inhabilitar la misma",
+      "also": {
+        "url": "https://www.santander.com.uy/preguntas-frecuentes/como-puedo-contactarme-con-el-banco?tipo=305",
+        "quote": "Te ofrecemos soporte las 24hs para denuncias de tarjetas"
+      }
     },
     "limits": null,
     "trouble": [
@@ -746,7 +754,11 @@
     "block": {
       "text": "Débito: denunciá a Banred al 2916 1234 (24 h) y avisá al banco para pedir otra. Crédito: llamá al 21929, opción 1 y opción 1.",
       "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/cartilla-contractual-de-producto/Cartilla-Instrumentos-Electronicos.pdf",
-      "quote": "la denuncia ante Banred, al teléfono 2916 1234"
+      "quote": "la denuncia ante Banred, al teléfono 2916 1234",
+      "also": {
+        "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito.html",
+        "quote": "Llamando al 21929: Opción 1 (Tarjeta de crédito) / Opción 1 (Robo y extravío)"
+      }
     },
     "limits": {
       "text": "Débito: retiro diario de $ 15.000 y USD 500, y compra diaria por los mismos montos, salvo pacto en contrario. Hasta 5 extracciones por día.",

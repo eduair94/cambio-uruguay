@@ -13,7 +13,6 @@ import { activeIncident, ISSUER_INCIDENTS } from '../../utils/issuerIncidents'
 import { moneyAppPageMeta, siblingApps, supportHref, supportRows } from '../../utils/moneyAppPage'
 import {
   MONEY_APP_PAGES,
-  moneyAppPageBySlug,
   moneyAppPageForDirectory,
   moneyAppPagePath,
 } from '../../utils/moneyAppPageSlugs'
@@ -157,6 +156,8 @@ describe('support channels', () => {
   it('a tap calls, writes or opens the page that explains it', () => {
     expect(supportHref(channel('phone', '2623 7680'))).toBe('tel:26237680')
     expect(supportHref(channel('phone', '+598 2623 8183'))).toBe('tel:+59826238183')
+    expect(supportHref(channel('phone', '(+598) 29170555'))).toBe('tel:+59829170555')
+    expect(supportHref(channel('phone', '132'))).toBe('tel:132')
     expect(supportHref(channel('whatsapp', '097 770 770'))).toBe('https://wa.me/59897770770')
     expect(supportHref(channel('email', 'info@prexcard.com'))).toBe('mailto:info@prexcard.com')
     expect(supportHref(channel('web', 'En la app'))).toBe('https://oficial.example')

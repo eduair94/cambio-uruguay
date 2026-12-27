@@ -19,6 +19,8 @@ import type { UsefulAppsAppFacts } from './usefulAppsStores'
 export interface SourcedText {
   readonly text: string
   readonly url: string
+  /** The page of the half of the text that `url` does not say. */
+  readonly also?: { readonly url: string }
 }
 
 export type SupportType = 'phone' | 'whatsapp' | 'email' | 'web' | 'chat' | 'branch'
@@ -82,8 +84,9 @@ const SUPPORT_ICON: Readonly<Record<SupportType, string>> = {
 /** Where a tap on a support channel leads: a call, a chat, a mail, or the page that explains it. */
 export function supportHref(channel: SupportChannel): string {
   const digits = channel.value.replace(/\D/g, '')
-  if (channel.type === 'phone' && digits.length >= 4) {
-    return `tel:${channel.value.trim().startsWith('+') ? '+' : ''}${digits}`
+  // The short lines of the banks have three digits, and some write the country as «(+598)».
+  if (channel.type === 'phone' && digits.length >= 3) {
+    return `tel:${/^\s*\(?\+/.test(channel.value) ? '+' : ''}${digits}`
   }
   if (channel.type === 'whatsapp' && digits.length >= 8) {
     // A mobile as published here, 09x xxx xxx, is 598 9x xxx xxx for WhatsApp.
@@ -214,12 +217,16 @@ export function moneyAppPageMeta(payload: MoneyAppPagePayload): ContentPageMeta 
   const cite = (label: string, url: string) => {
     if (!cited.has(url)) cited.set(url, { label, url })
   }
+  const citeFact = (label: string, fact: SourcedText) => {
+    cite(label, fact.url)
+    if (fact.also) cite(label, fact.also.url)
+  }
   cite(`${page.name}: sitio oficial`, app.source)
   cite(`${page.name}: quién es`, facts.company.url)
   if (facts.regulator) cite('Banco Central del Uruguay', facts.regulator.url)
   if (facts.cost) cite(`${page.name}: costos`, facts.cost.url)
-  if (facts.limits) cite(`${page.name}: límites`, facts.limits.url)
-  if (facts.block) cite(`${page.name}: robo o pérdida`, facts.block.url)
+  if (facts.limits) citeFact(`${page.name}: límites`, facts.limits)
+  if (facts.block) citeFact(`${page.name}: robo o pérdida`, facts.block)
   for (const step of facts.signup) cite(`${page.name}: cómo registrarse`, step.url)
   for (const channel of facts.support) cite(`${page.name}: contacto`, channel.url)
   for (const item of facts.trouble) cite(`${page.name}: ayuda`, item.url)

@@ -34,6 +34,7 @@ import { guides, type Guide } from './guides'
 import { IMPORT_CATEGORY_INDEX } from './importCategoryIndex'
 import { indicators } from './indicators'
 import { isExtraLocale } from './locales'
+import { activeIncident } from './issuerIncidents'
 import { MONEY_APP_PAGES, moneyAppPagePath } from './moneyAppPageSlugs'
 import { fold, makeDoc, navToDocs, type SearchDoc } from './siteNav'
 import { toolPath, tools } from './tools'
@@ -229,7 +230,9 @@ export function buildSearchIndex(ctx: SearchIndexContext): SearchDoc[] {
         type: 'guide',
         section: 'tools',
         title: `App de ${app.name}`,
-        description: 'Para qué sirve, cómo se empieza y dónde pedir ayuda si no anda.',
+        description: activeIncident(app.id)
+          ? 'Qué pasa hoy con la app y dónde pedir ayuda.'
+          : 'Para qué sirve, cómo se empieza y dónde pedir ayuda si no anda.',
         icon: 'mdi-cellphone',
         to: moneyAppPagePath(app.slug),
         keywords: ['app', 'telefono', 'contacto'],
