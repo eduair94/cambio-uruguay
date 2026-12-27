@@ -455,27 +455,59 @@ export const redditGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Puedo ir preso por no pagar un préstamo en Uruguay?',
-        a: 'No. No pagar un préstamo es un incumplimiento civil, no un delito, y en Uruguay no existe prisión por deudas: lo garantizan la Constitución (art. 52) y el Pacto de San José de Costa Rica (art. 7.7). La única excepción es la deuda de alimentos, no las deudas bancarias o de tarjeta. Otra cosa es si desde el inicio hubo engaño (estafa) o si te fugás del país ocultando bienes para no pagar (insolvencia fraudulenta): esas figuras penales son excepcionales y hay que probarlas, pero existen.',
+        a:
+          'No. No pagar un préstamo es un incumplimiento civil, no un delito, y en Uruguay no existe prisión por deudas: lo garantizan la Constitución (art. 52) y el Pacto de San José de Costa Rica (art. 7.7).\n' +
+          'La única excepción es la deuda de alimentos, no las deudas bancarias o de tarjeta.\n' +
+          'Otra cosa son estas figuras penales, que son excepcionales y hay que probarlas, pero existen:\n' +
+          '- Estafa: si desde el inicio hubo engaño.\n' +
+          '- Insolvencia fraudulenta: si te fugás del país ocultando bienes para no pagar.',
       },
       {
         q: 'Si no tengo bienes ni trabajo formal, ¿pueden embargarme algo?',
-        a: 'Si no tenés bienes registrables ni ingresos formales, en los hechos puede no haber nada útil para embargar. Y aunque consigas empleo en blanco, el sueldo, la jubilación y la pensión son inembargables por una deuda bancaria común: solo se retiene hasta un tercio por deudas tributarias o pensión alimenticia (CGP art. 381). También son inembargables los muebles del hogar y las herramientas de tu oficio. Pero la deuda no desaparece: sigue con intereses y te la pueden ejecutar si en el futuro adquirís bienes o ingresos.',
+        a:
+          'Si no tenés bienes registrables ni ingresos formales, en los hechos puede no haber nada útil para embargar. Pero la deuda no desaparece: sigue con intereses y te la pueden ejecutar si en el futuro adquirís bienes o ingresos.\n' +
+          'Hay cosas que son inembargables:\n' +
+          '- Sueldo, jubilación y pensión: aunque consigas empleo en blanco, no se embargan por una deuda bancaria común. Solo se retiene hasta un tercio por deudas tributarias o pensión alimenticia (CGP art. 381).\n' +
+          '- Muebles y herramientas: también son inembargables los muebles del hogar y las herramientas de tu oficio.',
       },
       {
         q: '¿Pueden embargar la casa o la cuenta de mi madre por mi deuda?',
-        a: 'No. Solo tu propio patrimonio responde por tu deuda: la garantía del acreedor son «los bienes todos del deudor», no los de un tercero (Código Civil art. 2372). La casa, la cuenta y los bienes de tu madre están fuera de alcance por una deuda que es tuya. La única salvedad es que le hayas traspasado bienes tuyos a nombre de ella para esconderte del acreedor: en ese caso se puede atacar ese traspaso con la acción revocatoria (pauliana), pero se trata de bienes que eran tuyos, no del patrimonio propio de tu madre.',
+        a:
+          'No. Solo tu propio patrimonio responde por tu deuda: la casa, la cuenta y los bienes de tu madre están fuera de alcance por una deuda que es tuya.\n' +
+          '- Qué dice la norma: la garantía del acreedor son «los bienes todos del deudor», no los de un tercero (Código Civil art. 2372).\n' +
+          '- La única salvedad: que le hayas traspasado bienes tuyos a nombre de ella para esconderte del acreedor. En ese caso se puede atacar ese traspaso con la acción revocatoria (pauliana).\n' +
+          '- Qué alcanza esa acción: bienes que eran tuyos, no el patrimonio propio de tu madre.',
       },
       {
         q: 'Si me voy a Brasil y no vuelvo, ¿se borra la deuda?',
-        a: 'No. Irte del país no extingue la deuda ni frena el juicio, que sigue su curso en Uruguay, y la prescripción tampoco corre a tu favor por ausentarte. Cobrarte en Brasil es posible pero costoso: el banco necesita sentencia firme uruguaya y homologación ante el STJ vía Protocolo de Las Leñas (Ley 16.971), algo que rara vez se hace por montos chicos. Pero apenas reingresás a Uruguay te ejecutan directo, y el antecedente en el Clearing y el BCU te espera. Peor aún: irse «para no pagar» puede configurar insolvencia fraudulenta (Código Penal art. 255).',
+        a:
+          'No. Irte del país no extingue la deuda ni frena el juicio, que sigue su curso en Uruguay, y la prescripción tampoco corre a tu favor por ausentarte.\n' +
+          'Esto es lo que puede pasar:\n' +
+          '- Si te quedás en Brasil: cobrarte ahí es posible pero costoso. El banco necesita sentencia firme uruguaya y homologación ante el STJ vía Protocolo de Las Leñas (Ley 16.971), algo que rara vez se hace por montos chicos.\n' +
+          '- Si reingresás a Uruguay: apenas lo hacés te ejecutan directo, y el antecedente en el Clearing y el BCU te espera.\n' +
+          '- Si te vas «para no pagar»: peor aún, puede configurar insolvencia fraudulenta (Código Penal art. 255).',
       },
       {
         q: '¿La deuda prescribe si dejo pasar el tiempo?',
-        a: 'Puede prescribir, pero no es tan simple. Según el instrumento, la acción del vale/pagaré prescribe a los 4 años y la acción personal ordinaria a los 10 (Código Civil art. 1216, reforma de la LUC). Tres advertencias: la prescripción no opera sola, hay que oponerla como excepción en el juicio (el juez no la declara de oficio, art. 1191); se interrumpe y vuelve a cero si el banco te demanda o si vos reconocés la deuda (pagar una cuota, refinanciar); e irte del país no la suspende ni la acelera. No es una estrategia para «esperar y evadir».',
+        a:
+          'Puede prescribir, pero no es tan simple. Según el instrumento, la acción del vale/pagaré prescribe a los 4 años y la acción personal ordinaria a los 10 (Código Civil art. 1216, reforma de la LUC).\n' +
+          'Tres advertencias:\n' +
+          '- No opera sola: hay que oponerla como excepción en el juicio (el juez no la declara de oficio, art. 1191).\n' +
+          '- Se interrumpe y vuelve a cero: si el banco te demanda o si vos reconocés la deuda (pagar una cuota, refinanciar).\n' +
+          '- Irte del país: no la suspende ni la acelera.\n' +
+          'No es una estrategia para «esperar y evadir».',
       },
       {
         q: '¿Qué conviene hacer si tengo un preaprobado pero no puedo pagarlo?',
-        a: 'Si estás sin ingresos, lo más sano es no tomarlo: un preaprobado es una oferta comercial del banco, no plata que te sobre, y sin capacidad de pago solo te endeuda y te arruina el historial en el Clearing y el BCU por años. Si ya tenés deudas, lo mejor es renegociar o refinanciar con la institución antes de caer en mora (reprogramar plazos, bajar la cuota, unificar). Y tenés canales legítimos: el Área de Defensa del Consumidor del MEF (Ley 17.250), los topes de usura del BCU y el Consultorio Jurídico gratuito de la Facultad de Derecho de la UdelaR.',
+        a:
+          'Si estás sin ingresos, lo más sano es no tomarlo. Si ya tenés deudas, lo mejor es renegociar o refinanciar con la institución antes de caer en mora.\n' +
+          '- Qué es un preaprobado: una oferta comercial del banco, no plata que te sobre.\n' +
+          '- Sin capacidad de pago: solo te endeuda y te arruina el historial en el Clearing y el BCU por años.\n' +
+          '- Al renegociar o refinanciar: reprogramar plazos, bajar la cuota, unificar.\n' +
+          'Y tenés canales legítimos:\n' +
+          '- El Área de Defensa del Consumidor del MEF (Ley 17.250).\n' +
+          '- Los topes de usura del BCU.\n' +
+          '- El Consultorio Jurídico gratuito de la Facultad de Derecho de la UdelaR.',
       },
     ],
   },
@@ -7191,11 +7223,20 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿El seguro de salud o mutualista que paga la empresa integra la base indemnizatoria?',
-        a: 'Es un punto contestado y casuístico. Hay un argumento fuerte a favor: una retribución en especie normal y permanente costeada por la empresa tiene naturaleza salarial, y eso apoya que integre la base. Pero no es automático: no hay jurisprudencia firme que lo resuelva puntualmente, y la empresa puede oponer que es una prestación asistencial expresamente exenta de aportes. Depende de la prueba de la habitualidad, del recibo y del contrato, y del criterio del juez. Si te lo dejaron afuera, es razonable plantearlo, pero conviene asesorarte antes.',
+        a:
+          'Es un punto contestado y casuístico: hay un argumento fuerte a favor, pero no es automático.\n' +
+          '- A favor: una retribución en especie normal y permanente costeada por la empresa tiene naturaleza salarial, y eso apoya que integre la base.\n' +
+          '- Por qué no es automático: no hay jurisprudencia firme que lo resuelva puntualmente.\n' +
+          '- Qué puede oponer la empresa: que es una prestación asistencial expresamente exenta de aportes.\n' +
+          '- De qué depende: de la prueba de la habitualidad, del recibo y del contrato, y del criterio del juez.\n' +
+          'Si te lo dejaron afuera, es razonable plantearlo, pero conviene asesorarte antes.',
       },
       {
         q: 'En el recibo, el seguro figura como ingreso y después se descuenta. ¿Qué significa eso?',
-        a: 'Es la mecánica típica del salario en especie: se imputa como remuneración en el nominal y luego se neutraliza porque no te lo pagan en efectivo, sino que la empresa se lo abona directo al prestador. Ese patrón es un indicio de que lo tratan como retribución, lo que refuerza el argumento de incluirlo en la base. Pero por sí solo no lo prueba de forma definitiva: es compatible tanto con un salario en especie gravado como con la documentación de una prestación exenta.',
+        a:
+          'Es la mecánica típica del salario en especie: se imputa como remuneración en el nominal y luego se neutraliza porque no te lo pagan en efectivo, sino que la empresa se lo abona directo al prestador.\n' +
+          'Ese patrón es un indicio de que lo tratan como retribución, lo que refuerza el argumento de incluirlo en la base.\n' +
+          'Pero por sí solo no lo prueba de forma definitiva: es compatible tanto con un salario en especie gravado como con la documentación de una prestación exenta.',
       },
       {
         q: '¿Si una partida no aporta a BPS, entonces no integra la indemnización?',
@@ -7203,35 +7244,75 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿El aguinaldo y el salario vacacional integran la base del despido?',
-        a: 'No se suman como un mes extra aparte, pero sí integran la base a través de su incidencia o alícuota, que eleva el valor mensual de cómputo: aguinaldo alrededor de 1/12 (~8,33%), más las incidencias de licencia y salario vacacional, sumando en conjunto cerca del 19-20%. El aguinaldo es indiscutido. El salario vacacional es un punto contestado: una tesis minoritaria le niega naturaleza salarial y lo excluiría, aunque la posición mayoritaria lo incluye.',
+        a:
+          'No se suman como un mes extra aparte, pero sí integran la base a través de su incidencia o alícuota, que eleva el valor mensual de cómputo.\n' +
+          'El aguinaldo incide alrededor de 1/12 (~8,33%). Con las incidencias de licencia y salario vacacional, suman en conjunto cerca del 19-20%.\n' +
+          'No todo se discute igual:\n' +
+          '- Aguinaldo: es indiscutido.\n' +
+          '- Salario vacacional: es un punto contestado. Una tesis minoritaria le niega naturaleza salarial y lo excluiría, aunque la posición mayoritaria lo incluye.',
       },
       {
         q: 'Me voy yo, harto de la situación. ¿Puedo cobrar la indemnización igual?',
-        a: 'Puede corresponderte, y la figura se llama despido indirecto: el vínculo lo cortás vos, pero la ruptura se le imputa al empleador y se cobra la misma indemnización que un despido injustificado. No está en ninguna ley general —el MTSS no lo lista entre sus temas de derecho laboral ni lo menciona en su ficha de despido de régimen común—, así que lo construyen los tribunales del trabajo caso por caso. Lo que exigen es un incumplimiento del empleador «grave» o «de entidad», que «imposibilite» o «haga intolerable» la continuación de la relación, y que lo pruebes vos.',
+        a:
+          'Puede corresponderte, y la figura se llama despido indirecto: el vínculo lo cortás vos, pero la ruptura se le imputa al empleador y se cobra la misma indemnización que un despido injustificado.\n' +
+          'No está en ninguna ley general: el MTSS no lo lista entre sus temas de derecho laboral ni lo menciona en su ficha de despido de régimen común. Así que lo construyen los tribunales del trabajo caso por caso.\n' +
+          'Lo que exigen los tribunales:\n' +
+          '- Un incumplimiento del empleador «grave» o «de entidad».\n' +
+          '- Que «imposibilite» o «haga intolerable» la continuación de la relación.\n' +
+          '- Que lo pruebes vos.',
       },
       {
         q: '¿Tengo que intimar a la empresa antes de considerarme despedido?',
-        a: 'Ninguna norma lo exige. Pero la jurisprudencia laboral pide «una razonable proporcionalidad entre el incumplimiento y la reacción del trabajador», y cuando el incumplimiento no es grave y la situación no es objetivamente insostenible, sostiene que el trabajador debe «agotar los medios a su alcance para solucionar el diferendo con el empleador» antes de darse por despedido. Traducido: cuanto menos flagrante es el incumplimiento, más te conviene haber reclamado por escrito primero y guardar la respuesta.',
+        a:
+          'Ninguna norma lo exige. Pero cuanto menos flagrante es el incumplimiento, más te conviene haber reclamado por escrito primero y guardar la respuesta.\n' +
+          'La jurisprudencia laboral pide «una razonable proporcionalidad entre el incumplimiento y la reacción del trabajador».\n' +
+          'Cuando el incumplimiento no es grave y la situación no es objetivamente insostenible, sostiene que el trabajador debe «agotar los medios a su alcance para solucionar el diferendo con el empleador» antes de darse por despedido.',
       },
       {
         q: 'En el despido indirecto, ¿quién tiene que probar?',
-        a: 'Vos, y es al revés que en el despido común. Si te despiden alegando notoria mala conducta, la Ley 12.597 art. 10 pone la prueba del lado de la empresa: «el empleador deberá probar los hechos constitutivos de la notoria mala conducta». En el indirecto el que afirma sos vos, y los tribunales lo dicen así: «es el trabajador quien debe probar los graves incumplimientos patronales que den lugar al instituto invocado», por la regla general del art. 139.1 del Código General del Proceso. Si te vas y no lográs probarlo, no cobrás: para el expediente renunciaste.',
+        a:
+          'Vos, y es al revés que en el despido común. Si te vas y no lográs probarlo, no cobrás: para el expediente renunciaste.\n' +
+          '- Si te despiden alegando notoria mala conducta: la Ley 12.597 art. 10 pone la prueba del lado de la empresa: «el empleador deberá probar los hechos constitutivos de la notoria mala conducta».\n' +
+          '- En el indirecto: el que afirma sos vos, y los tribunales lo dicen así: «es el trabajador quien debe probar los graves incumplimientos patronales que den lugar al instituto invocado».\n' +
+          'Esto último es por la regla general del art. 139.1 del Código General del Proceso.',
       },
       {
         q: '¿El despido indirecto se cobra más caro que el común?',
-        a: 'Por regla, no: es la misma indemnización que un despido injustificado, calculada con el régimen que te corresponda —tope de seis mensualidades si sos mensual; el régimen en jornales si cobrás por jornal, con 25 jornales por año si completaste 240 jornadas, 150 de tope y nada por debajo de 100 jornales—. Hay dos casos donde la ley agrega algo. En acoso sexual, la Ley 18.561 art. 11 da una «indemnización especial tarifada de seis mensualidades» que «será acumulable a la indemnización común», y su art. 12 presume represalia —salvo prueba en contrario— si el despido o la sanción caen dentro de los 180 días de la denuncia. Y el Decreto-Ley 15.180 art. 9 habilita a considerarse despedido a quien lleva más de tres meses de subsidio en régimen de trabajo reducido. En todos los casos, el incumplimiento lo tenés que probar vos.',
+        a:
+          'Por regla, no: es la misma indemnización que un despido injustificado, calculada con el régimen que te corresponda.\n' +
+          '- Si sos mensual: tope de seis mensualidades.\n' +
+          '- Si cobrás por jornal: el régimen en jornales, con 25 jornales por año si completaste 240 jornadas, 150 de tope y nada por debajo de 100 jornales.\n' +
+          'Hay dos casos donde la ley agrega algo:\n' +
+          '- Acoso sexual: la Ley 18.561 art. 11 da una «indemnización especial tarifada de seis mensualidades» que «será acumulable a la indemnización común».\n' +
+          '- Subsidio en régimen de trabajo reducido: el Decreto-Ley 15.180 art. 9 habilita a considerarse despedido a quien lleva más de tres meses así.\n' +
+          'En el caso de acoso sexual, el art. 12 de la misma Ley 18.561 presume represalia, salvo prueba en contrario, si el despido o la sanción caen dentro de los 180 días de la denuncia.\n' +
+          'En todos los casos, el incumplimiento lo tenés que probar vos.',
       },
       {
         q: 'Tengo una empleada doméstica: ¿desde cuándo le corresponde despido?',
-        a: 'Desde los noventa días corridos de iniciada la relación laboral. Lo dice la Ley 18.065 art. 7 para mensuales y jornaleros, «rigiéndose en lo demás por las normas generales sobre despido». Pero esas normas generales son dos regímenes distintos, así que el número depende de cómo cobra: si es mensual, un mes de sueldo por año o fracción con tope de seis mensualidades; si cobra por jornal, el régimen en jornales que publica el MTSS, o sea 25 jornales por año si en el año completó 240 jornadas (2 jornales cada 25 trabajados si no las completó), 150 jornales de tope y ninguna indemnización si no llegó a trabajar 100 jornales. Aparte, si el despido ocurre estando embarazada —o hasta 180 días después de su reintegro de la licencia—, corresponde la indemnización especial del art. 17 de la Ley 11.577.',
+        a:
+          'Desde los noventa días corridos de iniciada la relación laboral. Lo dice la Ley 18.065 art. 7 para mensuales y jornaleros, «rigiéndose en lo demás por las normas generales sobre despido».\n' +
+          'Pero esas normas generales son dos regímenes distintos, así que el número depende de cómo cobra:\n' +
+          '- Si es mensual: un mes de sueldo por año o fracción, con tope de seis mensualidades.\n' +
+          '- Si cobra por jornal: el régimen en jornales que publica el MTSS, o sea 25 jornales por año si en el año completó 240 jornadas (2 jornales cada 25 trabajados si no las completó).\n' +
+          '- Tope y mínimo por jornal: 150 jornales de tope y ninguna indemnización si no llegó a trabajar 100 jornales.\n' +
+          'Aparte, si el despido ocurre estando embarazada, o hasta 180 días después de su reintegro de la licencia, corresponde la indemnización especial del art. 17 de la Ley 11.577.',
       },
       {
         q: '¿Cuál es el sueldo mínimo de una empleada doméstica?',
-        a: 'No lo publicamos porque caduca: lo fija el laudo del Grupo 21 del Consejo de Salarios, que se renegocia por rondas. La Ley 18.065 art. 6 incorporó al sector al sistema de la Ley 10.449 (Consejos de Salarios) y el BPS aclara que los aportes se hacen sobre la remuneración real, «no pudiendo ser inferior a los mínimos establecidos por el laudo del grupo 21 Trabajo Doméstico». Desde el 1.º de julio de 2026 hay tres categorías —cuidados, general y cocina—, cada una con su mínimo. Mirá el valor vigente en el BPS o el MTSS antes de liquidar.',
+        a:
+          'No lo publicamos porque caduca: lo fija el laudo del Grupo 21 del Consejo de Salarios, que se renegocia por rondas. Mirá el valor vigente en el BPS o el MTSS antes de liquidar.\n' +
+          '- Ley 18.065 art. 6: incorporó al sector al sistema de la Ley 10.449 (Consejos de Salarios).\n' +
+          '- Aportes: el BPS aclara que se hacen sobre la remuneración real, «no pudiendo ser inferior a los mínimos establecidos por el laudo del grupo 21 Trabajo Doméstico».\n' +
+          '- Categorías: desde el 1.º de julio de 2026 hay tres (cuidados, general y cocina), cada una con su mínimo.',
       },
       {
         q: '¿Cuándo tengo que inscribir en el BPS a quien trabaja en mi casa?',
-        a: 'Antes de que empiece. El BPS admite el trámite «desde 10 días antes y hasta la fecha de ingreso del trabajador» y el MTSS lo resume como «antes de su ingreso o el mismo día». Si no estás registrado como titular de Servicio Doméstico, las dos inscripciones se hacen juntas. Hacerlo tarde tiene costo: «se generan multas de 1 UR» por la inscripción tardía del empleador y otra por el alta tardía del trabajador. Y desde el alta corre la cobertura del Banco de Seguros del Estado por accidentes de trabajo.',
+        a:
+          'Antes de que empiece. El BPS admite el trámite «desde 10 días antes y hasta la fecha de ingreso del trabajador» y el MTSS lo resume como «antes de su ingreso o el mismo día».\n' +
+          '- Si no estás registrado como titular de Servicio Doméstico: las dos inscripciones se hacen juntas.\n' +
+          '- Si lo hacés tarde: «se generan multas de 1 UR» por la inscripción tardía del empleador y otra por el alta tardía del trabajador.\n' +
+          '- Desde el alta: corre la cobertura del Banco de Seguros del Estado por accidentes de trabajo.',
       },
     ],
     sources: [
@@ -7859,15 +7940,32 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿Una empresa del exterior puede inscribirse como empleador en el BPS o necesita una entidad local?',
-        a: 'Puede. El BPS tiene un trámite propio para eso, «Inscribir dependientes de empresas extranjeras sin establecimiento en el país», pensado «para inscribir ante BPS a quienes trabajen en Uruguay como dependientes para empresas extranjeras sin establecimiento permanente en nuestro país». Se gestiona en línea con el formulario REC. 211, dentro del mes en curso de inicio de actividades del trabajador, y la empresa queda con cuenta propia en el BPS (el timbre del trámite «será incluido en la cuenta de la empresa»). No comparamos plataformas: lo que hay que confirmar es si alguien efectivamente hizo ese trámite por vos.',
+        a:
+          'Puede inscribirse sin entidad local. El BPS tiene un trámite propio para eso, «Inscribir dependientes de empresas extranjeras sin establecimiento en el país».\n' +
+          'Está pensado «para inscribir ante BPS a quienes trabajen en Uruguay como dependientes para empresas extranjeras sin establecimiento permanente en nuestro país».\n' +
+          '- Cómo se gestiona: en línea, con el formulario REC. 211.\n' +
+          '- Plazo: dentro del mes en curso de inicio de actividades del trabajador.\n' +
+          '- Cuenta en el BPS: la empresa queda con cuenta propia (el timbre del trámite «será incluido en la cuenta de la empresa»).\n' +
+          'No comparamos plataformas: lo que hay que confirmar es si alguien efectivamente hizo ese trámite por vos.',
       },
       {
         q: '¿Cómo compruebo que me están aportando de verdad?',
-        a: 'Mirando tu historia laboral nominada en el BPS, que es «un detalle de los servicios y remuneraciones registradas en BPS a partir del 1/4/1996». Entrás con tu Usuario personal BPS al servicio «Consultar mis aportes» (o por la app BPS Personas) y bajás la constancia, que viene autenticada con código QR y no necesita sello. Si tu actividad no figura ahí, no estás registrado como dependiente, diga lo que diga el contrato o el panel de la plataforma.',
+        a:
+          'Mirando tu historia laboral nominada en el BPS. Si tu actividad no figura ahí, no estás registrado como dependiente, diga lo que diga el contrato o el panel de la plataforma.\n' +
+          'Esa historia es «un detalle de los servicios y remuneraciones registradas en BPS a partir del 1/4/1996».\n' +
+          'Entrás con tu Usuario personal BPS al servicio «Consultar mis aportes» (o por la app BPS Personas) y bajás la constancia, que viene autenticada con código QR y no necesita sello.',
       },
       {
         q: 'Si cobro del exterior y facturo, ¿tengo que emitir factura electrónica?',
-        a: 'Sí, si sos contribuyente de IVA. La DGI exige que las operaciones estén debidamente documentadas y, «a partir del 1/1/2025 todos los contribuyentes de IVA (incluso los de IVA Mínimo) deberán documentar en forma electrónica»; desde esa fecha el que se inscribe adquiere la calidad de emisor electrónico desde el arranque, sin plazo de adaptación (Resolución DGI 2548/2023). La DGI publica siete exceptuados: monotributo, Monotributo Social Mides, Aporte Social Único, IRNR, agropecuarias con ingresos inferiores a 4 millones de UI, quienes sólo realizan actos de agregación de valor en la construcción sobre inmuebles, y los exonerados de todos los impuestos de DGI por todas sus operaciones (salvo los usuarios de zona franca).',
+        a:
+          'Sí, si sos contribuyente de IVA. Desde el 1/1/2025 el que se inscribe adquiere la calidad de emisor electrónico desde el arranque, sin plazo de adaptación (Resolución DGI 2548/2023).\n' +
+          'La DGI exige que las operaciones estén debidamente documentadas y, «a partir del 1/1/2025 todos los contribuyentes de IVA (incluso los de IVA Mínimo) deberán documentar en forma electrónica».\n' +
+          'La DGI publica siete exceptuados:\n' +
+          '- Monotributo, Monotributo Social Mides y Aporte Social Único.\n' +
+          '- IRNR.\n' +
+          '- Agropecuarias con ingresos inferiores a 4 millones de UI.\n' +
+          '- Construcción: quienes sólo realizan actos de agregación de valor en la construcción sobre inmuebles.\n' +
+          '- Exonerados: los de todos los impuestos de DGI por todas sus operaciones (salvo los usuarios de zona franca).',
       },
     ],
     sources: [
@@ -9640,7 +9738,11 @@ export const redditGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Me está entrando plata a una AFAP?',
-        a: 'Depende de cuándo entraste al mercado de trabajo. Si tu primer ingreso al mercado de trabajo fue a partir del 1.º de diciembre de 2023, sí: el artículo 22 de la Ley 20.130 manda 5 de los 15 puntos del aporte a tu cuenta individual desde el primer peso. Si ya estabas afiliado al BPS antes de esa fecha, te rigen los artículos 7 y 8 de la Ley 16.713: el aporte va entero al BPS hasta el tope A ($ 96.279 según el BPS al 10 de agosto de 2026) y a la AFAP sólo lo que lo supere, salvo que hayas hecho la opción del artículo 8. Por debajo del tope A y sin esa opción, no entra nada a una AFAP. Para tu caso concreto, mirá tu historia laboral en el BPS.',
+        a:
+          'Depende de cuándo entraste al mercado de trabajo: si tu primer ingreso fue a partir del 1.º de diciembre de 2023, sí. Si ya estabas afiliado al BPS antes, sólo por lo que supere el tope A, salvo que hayas hecho la opción del artículo 8.\n' +
+          '- Si entraste a partir de esa fecha: el artículo 22 de la Ley 20.130 manda 5 de los 15 puntos del aporte a tu cuenta individual desde el primer peso.\n' +
+          '- Si ya estabas afiliado: te rigen los artículos 7 y 8 de la Ley 16.713. Sin esa opción, el aporte va entero al BPS hasta el tope A ($ 96.279 según el BPS al 10 de agosto de 2026) y por debajo no entra nada a una AFAP.\n' +
+          'Para tu caso concreto, mirá tu historia laboral en el BPS.',
       },
     ],
     sources: [
@@ -10712,7 +10814,11 @@ export const redditGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Cuánto puedo importar por año de AliExpress sin pagar aranceles?',
-        a: 'La franquicia anual es de USD 800 acumulados por año calendario, en un máximo de 3 envíos y hasta 20 kg cada uno (Decreto 50/026). Lo que entra en la franquicia queda exento de aranceles de importación. Ahora bien, "exento de aranceles" no siempre es "no pago nada": la exoneración de IVA de hasta USD 200 aplica a compras de origen EE.UU., no a China, así que una compra de AliExpress dentro de la franquicia puede igual tributar IVA. A los impuestos sumale siempre el flete y los cargos del courier.',
+        a:
+          'Hasta USD 800 acumulados por año calendario, que es la franquicia anual, en un máximo de 3 envíos y hasta 20 kg cada uno (Decreto 50/026).\n' +
+          'Lo que entra en la franquicia queda exento de aranceles de importación. Ahora bien, "exento de aranceles" no siempre es "no pago nada":\n' +
+          '- IVA: la exoneración de hasta USD 200 aplica a compras de origen EE.UU., no a China, así que una compra de AliExpress dentro de la franquicia puede igual tributar IVA.\n' +
+          '- Flete y courier: a los impuestos sumales siempre el flete y los cargos del courier.',
       },
       {
         q: '¿Por qué a AliExpress no le aplica la exoneración de USD 200?',
@@ -10720,35 +10826,95 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿Conviene dividir la compra en varios paquetes chicos?',
-        a: 'Casi nunca. El régimen simplificado tiene un mínimo de USD 20 por envío, así que fraccionar multiplica ese piso y, además, gastás más envíos de franquicia (solo tenés 3 al año). Y si el vendedor te manda una misma compra en varios paquetes, la Aduana exige una declaración por cada uno aunque compartan factura. Salvo que te acerques al tope de 20 kg o de USD 800, suele convenir juntar todo en un mismo envío. Hacé la cuenta con la calculadora antes de decidir.',
+        a:
+          'Casi nunca. Salvo que te acerques al tope de 20 kg o de USD 800, suele convenir juntar todo en un mismo envío.\n' +
+          '- Mínimo por envío: el régimen simplificado tiene un mínimo de USD 20 por envío, así que fraccionar multiplica ese piso.\n' +
+          '- Franquicia: gastás más envíos de franquicia (solo tenés 3 al año).\n' +
+          '- Si el vendedor te manda una misma compra en varios paquetes: la Aduana exige una declaración por cada uno aunque compartan factura.\n' +
+          'Hacé la cuenta con la calculadora antes de decidir.',
       },
       {
         q: 'Declaré USD 19,15 y el Correo me reclama USD 26. ¿Está bien?',
-        a: 'Sí, y la cuenta cierra al centavo. Sin franquicia el envío paga la prestación única: 60% de 19,15 son 11,49, por debajo del mínimo, así que el tributo es USD 20. Encima va el cargo administrativo del Correo: USD 5 por declarar con el paquete ya arribado (dentro de los 10 días de la notificación de retención) más el 5% del impuesto, que sobre 20 es USD 1. Total USD 26. Si lo hubieras declarado antes del arribo serían USD 22,50. El mínimo de USD 20 es por envío y no baja porque el producto valga menos: en compras chicas el impuesto puede superar a la mercadería, y esa es la razón por la que a mucha gente "no le cierra" el número.',
+        a:
+          'Sí, y la cuenta cierra al centavo: el total es USD 26, entre el tributo y el cargo administrativo del Correo.\n' +
+          '- Tributo: sin franquicia el envío paga la prestación única. 60% de 19,15 son 11,49, por debajo del mínimo, así que el tributo es USD 20.\n' +
+          '- Cargo fijo del Correo: USD 5 por declarar con el paquete ya arribado (dentro de los 10 días de la notificación de retención).\n' +
+          '- Cargo variable del Correo: el 5% del impuesto, que sobre 20 es USD 1.\n' +
+          'Si lo hubieras declarado antes del arribo serían USD 22,50.\n' +
+          'El mínimo es por envío y no baja porque el producto valga menos: en compras chicas el impuesto puede superar a la mercadería, y esa es la razón por la que a mucha gente "no le cierra" el número.',
       },
       {
         q: 'AliExpress mandó mi pedido en tres paquetes distintos. ¿Cómo lo declaro?',
-        a: 'Uno por uno: se declara por número de seguimiento, y cada tracking es un envío para todos los efectos. Eso significa una declaración, un mínimo de USD 20 y, si usás franquicia, un uso de franquicia por cada paquete. AliExpress no consolida paquetes —cada tienda y cada depósito despacha por su cuenta— y puede incluso mezclar en un mismo paquete productos de dos órdenes distintas. En ese caso declarás el valor de lo que efectivamente viene en ese envío, respaldado con las facturas de ambas órdenes; no declares el total de las compras, porque estarías pagando de más. Guardá capturas del detalle de cada pedido: son lo que te sirve si el Correo o la Aduana te piden respaldo.',
+        a:
+          'Uno por uno: se declara por número de seguimiento, y cada tracking es un envío para todos los efectos.\n' +
+          'Eso significa, por cada paquete:\n' +
+          '- Una declaración.\n' +
+          '- Un mínimo de USD 20.\n' +
+          '- Un uso de franquicia, si la usás.\n' +
+          'AliExpress no consolida paquetes: cada tienda y cada depósito despacha por su cuenta. Puede incluso mezclar en un mismo paquete productos de dos órdenes distintas.\n' +
+          'Si te mezclan dos órdenes en un paquete, declarás el valor de lo que efectivamente viene en ese envío, respaldado con las facturas de ambas órdenes. No declares el total de las compras, porque estarías pagando de más.\n' +
+          'Guardá capturas del detalle de cada pedido: son lo que te sirve si el Correo o la Aduana te piden respaldo.',
       },
       {
         q: 'Declaré sin franquicia por error. ¿Puedo cambiarlo y cuánto pagaría?',
-        a: 'Si todavía no pagaste, sí: mientras el pago figura pendiente, el listado de Ahíva ofrece "Editar" y "Borrar" en la fila del envío, y al marcar franquicia el sistema te pide el medio de pago. Tenés que cumplir los requisitos del artículo 4 del Decreto 50/026 —persona física mayor de edad, uso personal, y comprador, titular del pago y destinatario la misma persona—, tener saldo en los USD 800 del año y alguno de los 3 envíos libre. Sobre un paquete de USD 19,15 desde China la franquicia no exime del IVA (esa exoneración es solo para EE.UU. hasta USD 200): pagarías 22% de 19,15, unos USD 4,21, más la gestión sin el 5% adicional, o sea USD 9,21 con el paquete retenido y USD 5,71 si hubieras declarado antes del arribo. Si ya pagaste, ninguna fuente oficial publica un mecanismo de recálculo o devolución: queda el reclamo ante el Correo (0800 2108) y la Aduana (info@aduanas.gub.uy), sin garantía. Y pensalo dos veces: cambiarlo te ahorra unos USD 17 pero gasta uno de los tres envíos del año.',
+        a:
+          'Si todavía no pagaste, sí: pagarías USD 9,21 con el paquete retenido y USD 5,71 si hubieras declarado antes del arribo, para un paquete de USD 19,15 desde China. Si ya pagaste, queda reclamar, sin garantía.\n' +
+          'Mientras el pago figura pendiente, el listado de Ahíva ofrece "Editar" y "Borrar" en la fila del envío. Al marcar franquicia el sistema te pide el medio de pago.\n' +
+          'Para usar la franquicia tenés que cumplir los requisitos del artículo 4 del Decreto 50/026 y tener cupo:\n' +
+          '- Persona: física y mayor de edad.\n' +
+          '- Destino: uso personal.\n' +
+          '- Titularidad: comprador, titular del pago y destinatario tienen que ser la misma persona.\n' +
+          '- Cupo: saldo en los USD 800 del año y alguno de los 3 envíos libre.\n' +
+          'La cuenta de ese paquete sale de dos partes:\n' +
+          '- IVA: la franquicia no exime del IVA desde China (esa exoneración es solo para EE.UU. hasta USD 200). Es 22% de 19,15, unos USD 4,21.\n' +
+          '- Gestión: se suma sin el 5% adicional.\n' +
+          'Si ya pagaste, ninguna fuente oficial publica un mecanismo de recálculo o devolución: queda el reclamo ante el Correo (0800 2108) y la Aduana (info@aduanas.gub.uy).\n' +
+          'Y pensalo dos veces: cambiarlo te ahorra unos USD 17 pero gasta uno de los tres envíos del año.',
       },
       {
         q: '¿Cuánto cobra el Correo Uruguayo además del impuesto?',
-        a: 'El Correo publica su cargo administrativo: USD 1,50 más el 5% del impuesto abonado si declarás antes de que el envío llegue a Uruguay, y USD 5 más el 5% si registrás el paquete cuando ya arribó, siempre dentro de los 10 días de emitida la notificación de retención. Si elegiste franquicia, no se aplica ese 5%. Qué se cobra entre el día 11 y el día 30 no está publicado y a los 30 días el envío pasa a "abandono no infraccional": si se te venció el plazo, llamá al 0800 2108 antes de que corran. No es un impuesto sino el precio del servicio del operador, así que un courier privado cobra en su lugar su propia gestión, según su tarifario.',
+        a:
+          'El Correo publica su cargo administrativo: USD 1,50 o USD 5, según cuándo declares, más el 5% del impuesto abonado. Si elegiste franquicia, no se aplica ese 5%.\n' +
+          '- Si declarás antes de que el envío llegue a Uruguay: USD 1,50 más el 5%.\n' +
+          '- Si registrás el paquete cuando ya arribó: USD 5 más el 5%, siempre dentro de los 10 días de emitida la notificación de retención.\n' +
+          '- Entre el día 11 y el día 30: qué se cobra no está publicado.\n' +
+          '- A los 30 días: el envío pasa a "abandono no infraccional".\n' +
+          'Si se te venció el plazo de 10 días, llamá al 0800 2108 antes de que corran los 30.\n' +
+          'No es un impuesto sino el precio del servicio del operador, así que un courier privado cobra en su lugar su propia gestión, según su tarifario.',
       },
       {
         q: '¿Por qué mi paquete figura "RETENIDO" si ya lo declaré?',
-        a: 'Porque no usaste la franquicia. El instructivo del Correo lo dice en su paso 4: si no la elegís, igual tenés que cargar toda la información de la compra y el envío queda retenido hasta que pagues; cuando el paquete se asigna al depósito de retención te llega la notificación por correo electrónico para abonar los tributos y liberarlo. O sea que "retenido" no significa que hiciste algo mal ni que la Aduana te marcó: es el recorrido normal de todo envío que paga la prestación única. Distinto es que te lo retengan por documentación, valor o contenido, que es otro problema.',
+        a:
+          'Porque no usaste la franquicia. Que figure "retenido" no significa que hiciste algo mal ni que la Aduana te marcó: es el recorrido normal de todo envío que paga la prestación única.\n' +
+          'El instructivo del Correo lo dice en su paso 4. Si no elegís la franquicia, pasa esto:\n' +
+          '- Declaración: igual tenés que cargar toda la información de la compra.\n' +
+          '- Retención: el envío queda retenido hasta que pagues.\n' +
+          '- Aviso: cuando el paquete se asigna al depósito de retención te llega la notificación por correo electrónico para abonar los tributos y liberarlo.\n' +
+          'Distinto es que te lo retengan por documentación, valor o contenido, que es otro problema.',
       },
       {
         q: 'Me llegó por el Correo y no me deja usar la franquicia porque supera USD 50. ¿Es correcto?',
-        a: 'No, ya no. Ese tope de USD 50 para el correo no exprés era el artículo 3 del Decreto 356/014, derogado por el artículo 19 del Decreto 50/026 con efecto desde el 1.º de mayo de 2026. Hoy la modalidad no cambia nada: el decreto regula por igual a los operadores postales "públicos o privados", y la guía del MEF dice textualmente que el tope de USD 800 "no es un tope por compra". El problema es que la página del Correo donde declarás todavía publica el límite viejo. Si el formulario te lo niega, reclamá ante la Aduana (info@aduanas.gub.uy, 2915 0007) y ante el Correo (0800 2108) citando el Decreto 50/026 y la guía del MEF del 24 de abril de 2026. Guardá capturas: si el envío queda retenido, el reclamo se hace con la documentación en mano.',
+        a:
+          'No, ya no. Ese tope de USD 50 para el correo no exprés era el artículo 3 del Decreto 356/014, derogado por el artículo 19 del Decreto 50/026 con efecto desde el 1.º de mayo de 2026.\n' +
+          'Hoy la modalidad no cambia nada: el decreto regula por igual a los operadores postales "públicos o privados", y la guía del MEF dice textualmente que el tope de USD 800 "no es un tope por compra".\n' +
+          'El problema es que la página del Correo donde declarás todavía publica el límite viejo. Si el formulario te niega la franquicia, hacé esto:\n' +
+          '- Reclamá ante la Aduana: info@aduanas.gub.uy, 2915 0007.\n' +
+          '- Reclamá también ante el Correo: 0800 2108.\n' +
+          '- Qué citar en los reclamos: el Decreto 50/026 y la guía del MEF del 24 de abril de 2026.\n' +
+          '- Guardá capturas: si el envío queda retenido, el reclamo se hace con la documentación en mano.',
       },
       {
         q: '¿Puedo declarar mi compra de AliExpress como obsequio para no pagar?',
-        a: 'No. La exoneración de obsequio familiar existe (artículo 3 del Decreto 50/026) y exime de todo tributo, pero exige que el envío sea no comercial entre las partes, remitido y consignado por personas físicas, con mercadería en cantidades razonables para uso personal. Una compra a una tienda no encuadra, y declarar mal el valor o el origen tiene sanción propia: la Ley 20.446 (art. 632) prevé una multa del doble de los tributos que correspondían, y la reincidencia dentro de los 12 meses te deja fuera del régimen por un año. Además, en las compras te piden el medio de pago; en los obsequios no, y esa diferencia es justamente lo que la Aduana mira.',
+        a:
+          'No. La exoneración de obsequio familiar existe (artículo 3 del Decreto 50/026) y exime de todo tributo, pero una compra a una tienda no encuadra.\n' +
+          'Para esa exoneración, el decreto exige que el envío cumpla todo esto:\n' +
+          '- Que sea no comercial entre las partes.\n' +
+          '- Que sea remitido y consignado por personas físicas.\n' +
+          '- Que lleve mercadería en cantidades razonables para uso personal.\n' +
+          'Declarar mal el valor o el origen tiene sanción propia, en la Ley 20.446 (art. 632):\n' +
+          '- Multa: el doble de los tributos que correspondían.\n' +
+          '- Reincidencia dentro de los 12 meses: te deja fuera del régimen por un año.\n' +
+          'Además, en las compras te piden el medio de pago; en los obsequios no, y esa diferencia es justamente lo que la Aduana mira.',
       },
     ],
     sources: [
@@ -10944,7 +11110,12 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: 'Si Amazon me lo manda por correo común en vez de courier, ¿cambia algo?',
-        a: 'Para el impuesto, no: desde mayo de 2026 el Decreto 50/026 regula por igual los envíos de los operadores postales "públicos o privados", así que el Correo Uruguayo y un courier privado comparten régimen, tope anual y contador de franquicia. Hay una letra chica que conviene tener en el radar igual: el texto del acuerdo con Estados Unidos (TIFA) habla de "envíos de entrega rápida" en el artículo que fija los USD 200, aunque la Aduana viene aplicando la exoneración a todo envío de origen estadounidense sin distinguir modalidad. Nadie lo discutió formalmente, pero si comprás cerca del umbral y te lo mandan por correo común, sabelo. Y cuidado con la página del Correo para declarar: todavía publica los topes por modalidad del decreto derogado.',
+        a:
+          'Para el impuesto, no: desde mayo de 2026 el Decreto 50/026 regula por igual los envíos de los operadores postales "públicos o privados", así que el Correo Uruguayo y un courier privado comparten régimen, tope anual y contador de franquicia.\n' +
+          'Hay una letra chica que conviene tener en el radar igual, sobre los envíos desde Estados Unidos:\n' +
+          '- Qué dice el acuerdo (TIFA): el texto habla de "envíos de entrega rápida" en el artículo que fija los USD 200.\n' +
+          '- Qué hace la Aduana: viene aplicando la exoneración a todo envío de origen estadounidense sin distinguir modalidad. Nadie lo discutió formalmente.\n' +
+          'Si comprás cerca del umbral y te lo mandan por correo común, sabelo. Y cuidado con la página del Correo para declarar: todavía publica los topes por modalidad del decreto derogado.',
       },
     ],
     sources: [
@@ -11092,7 +11263,14 @@ export const redditGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Cuál es la mejor tarjeta de crédito de Uruguay?',
-        a: 'No hay una sola mejor para todos: depende de cómo gastás. Si tu gasto fuerte es supermercado y combustible, priorizá la red de descuentos por día; si viajás, un programa de millas; si querés simplicidad, cashback. Mirá los cinco factores —red de descuentos, acumulación, canje, costo anual y flexibilidad— y elegí la que devuelve beneficios justo donde vos gastás. Nuestro ranking de tarjetas te ayuda a comparar con una rúbrica transparente.',
+        a:
+          'No hay una sola mejor para todos: depende de cómo gastás. Elegí la que devuelve beneficios justo donde vos gastás.\n' +
+          'Qué priorizar según tu caso:\n' +
+          '- Si tu gasto fuerte es supermercado y combustible: la red de descuentos por día.\n' +
+          '- Si viajás: un programa de millas.\n' +
+          '- Si querés simplicidad: cashback.\n' +
+          'Para elegir, mirá los cinco factores: red de descuentos, acumulación, canje, costo anual y flexibilidad.\n' +
+          'Nuestro ranking de tarjetas te ayuda a comparar con una rúbrica transparente.',
       },
       {
         q: '¿Conviene una tarjeta premium con cargo anual alto?',
@@ -11220,7 +11398,13 @@ export const redditGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Qué conviene más: cashback, millas o puntos?',
-        a: 'Depende de tu perfil. El cashback es simple y predecible, ideal si querés algo sin vueltas y no viajás tanto. Las millas suelen rendir más si viajás y sabés canjear en pasajes. Los puntos genéricos convienen si gastás mucho y canjeás con buen valor. Un punto o una milla valen lo que valga el canje, así que calculá el valor por punto antes de decidir; si no querés hacer cuentas, el cashback casi siempre es una elección segura.',
+        a:
+          'Depende de tu perfil. Si no querés hacer cuentas, el cashback casi siempre es una elección segura.\n' +
+          'Qué ofrece cada opción:\n' +
+          '- Cashback: es simple y predecible, ideal si querés algo sin vueltas y no viajás tanto.\n' +
+          '- Millas: suelen rendir más si viajás y sabés canjear en pasajes.\n' +
+          '- Puntos genéricos: convienen si gastás mucho y canjeás con buen valor.\n' +
+          'Un punto o una milla valen lo que valga el canje, así que calculá el valor por punto antes de decidir.',
       },
       {
         q: '¿Cómo calculo el valor real de un punto o una milla?',
@@ -11510,7 +11694,11 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿Ahora es obligatorio aportar a una AFAP?',
-        a: 'Depende de cuándo empezaste a trabajar. Si tu primer ingreso al mercado de trabajo fue a partir del 1.º de diciembre de 2023, sí: el artículo 22 de la Ley 20.130 manda 5 de los 15 puntos del aporte a una cuenta individual desde el primer peso, y lo único que elegís es qué AFAP la administra. Si ya estabas afiliado al BPS antes de esa fecha, no: el inciso final de ese artículo deja vigentes para vos los artículos 7 y 8 de la Ley 16.713, con lo cual el aporte va entero al BPS hasta el tope A y a la AFAP sólo el excedente, salvo que hayas hecho la opción del artículo 8. Ganando por debajo del tope A y sin esa opción, hoy no te entra nada a una AFAP.',
+        a:
+          'Depende de cuándo empezaste a trabajar: sí, si tu primer ingreso al mercado de trabajo fue a partir del 1.º de diciembre de 2023; no, si ya estabas afiliado al BPS antes de esa fecha.\n' +
+          '- Si ingresaste a partir de esa fecha: el artículo 22 de la Ley 20.130 manda 5 de los 15 puntos del aporte a una cuenta individual desde el primer peso, y lo único que elegís es qué AFAP la administra.\n' +
+          '- Si ya estabas afiliado al BPS: el inciso final de ese artículo deja vigentes para vos los artículos 7 y 8 de la Ley 16.713.\n' +
+          'Si ya estabas afiliado al BPS antes de esa fecha, el aporte va entero al BPS hasta el tope A y a la AFAP sólo el excedente, salvo que hayas hecho la opción del artículo 8. Ganando por debajo del tope A y sin esa opción, hoy no te entra nada a una AFAP.',
       },
     ],
     sources: [
@@ -11670,7 +11858,10 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿Puedo no tener AFAP?',
-        a: 'Depende de tu cohorte. Si tu primer ingreso al mercado de trabajo fue a partir del 1.º de diciembre de 2023, el artículo 22 de la Ley 20.130 manda parte de tu aporte a una cuenta individual desde el primer peso: lo único que elegís es cuál AFAP la administra, y si nunca la elegiste es probable que te hayan asignado una por defecto. Si ya estabas afiliado al BPS antes de esa fecha, te rigen los artículos 7 y 8 de la Ley 16.713: por debajo del tope A y sin la opción del artículo 8 no entra nada a una AFAP, porque el aporte jubilatorio va entero al BPS hasta el tope A.',
+        a:
+          'Depende de tu cohorte: si tu primer ingreso al mercado de trabajo fue a partir del 1.º de diciembre de 2023, lo único que elegís es cuál AFAP; si ya estabas afiliado al BPS antes, por debajo del tope A y sin la opción del artículo 8 no entra nada a una AFAP.\n' +
+          '- Si ingresaste a partir de esa fecha: el artículo 22 de la Ley 20.130 manda parte de tu aporte a una cuenta individual desde el primer peso. Si nunca elegiste la AFAP que la administra, es probable que te hayan asignado una por defecto.\n' +
+          '- Si ya estabas afiliado al BPS: te rigen los artículos 7 y 8 de la Ley 16.713. Sin la opción del artículo 8, el aporte jubilatorio va entero al BPS hasta el tope A.',
       },
     ],
     sources: [
@@ -11984,7 +12175,12 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿Se paga IRPF sobre el salario mínimo?',
-        a: 'No: a ese nivel el ingreso está por debajo del mínimo no imponible de 7 BPC, así que no genera IRPF. Sí se aporta a la seguridad social y al FONASA. Ojo con un detalle: a dónde va el aporte jubilatorio personal, de tasa 15%, depende de cuándo entraste a trabajar. Si tu primer ingreso al mercado de trabajo fue antes de diciembre de 2023 y seguís en el BPS, te rige la Ley 16.713 y a este nivel de sueldo —muy por debajo del tope A— el aporte va entero al BPS, salvo que tengas hecha la opción del artículo 8, que manda la mitad a la AFAP. El reparto de 10 puntos a solidaridad intergeneracional y 5 a tu cuenta individual es el del Sistema Previsional Común de la Ley 20.130 (art. 22), y alcanza sólo a quienes entraron al mercado de trabajo por primera vez desde la vigencia de ese régimen, más a quienes, viniendo de antes, ingresen después por primera vez a una actividad de otra caja.',
+        a:
+          'No: a ese nivel el ingreso está por debajo del mínimo no imponible de 7 BPC, así que no genera IRPF. Sí se aporta a la seguridad social y al FONASA.\n' +
+          'Ojo con un detalle: a dónde va el aporte jubilatorio personal, de tasa 15%, depende de cuándo entraste a trabajar.\n' +
+          '- Si tu primer ingreso al mercado de trabajo fue antes de diciembre de 2023 y seguís en el BPS: te rige la Ley 16.713 y a este nivel de sueldo, muy por debajo del tope A, el aporte va entero al BPS, salvo que tengas hecha la opción del artículo 8, que manda la mitad a la AFAP.\n' +
+          '- Si te alcanza el Sistema Previsional Común de la Ley 20.130 (art. 22): el reparto es de 10 puntos a solidaridad intergeneracional y 5 a tu cuenta individual.\n' +
+          'Ese sistema alcanza sólo a quienes entraron al mercado de trabajo por primera vez desde su vigencia, más a quienes, viniendo de antes, ingresen después por primera vez a una actividad de otra caja.',
       },
     ],
     sources: [
@@ -12675,7 +12871,10 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: 'Firmé un contrato que dice que mi sueldo «ya incluye las horas extra». ¿Puedo reclamar igual?',
-        a: 'En principio sí. El pago de las horas extra es un derecho irrenunciable, y los pactos de «sueldo global» que pretenden absorber el recargo son rechazados por la doctrina y la jurisprudencia: no eximen de pagar las horas realmente trabajadas con su recargo. Renunciar de antemano a un derecho cierto no es válido. Distinto es una transacción sobre créditos dudosos al terminar el vínculo, que la ley admite con requisitos.',
+        a:
+          'En principio sí. El pago de las horas extra es un derecho irrenunciable, y renunciar de antemano a un derecho cierto no es válido.\n' +
+          'Los pactos de «sueldo global» que pretenden absorber el recargo son rechazados por la doctrina y la jurisprudencia: no eximen de pagar las horas realmente trabajadas con su recargo.\n' +
+          'Distinto es una transacción sobre créditos dudosos al terminar el vínculo, que la ley admite con requisitos.',
       },
       {
         q: '¿Me pueden obligar a hacer horas extra?',
@@ -12687,7 +12886,10 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: 'Soy supervisor y un empleado me reclama horas extra. ¿Qué hago?',
-        a: 'Tomarlo como lo que es: un derecho, no una complicación. Verificá los registros de horario y, si efectivamente hizo horas por encima de su jornada, pagalas con el recargo que corresponda. Lo que no podés hacer es tomar represalias por el reclamo —descontarle, sancionarlo o endurecer su trato—: eso puede configurar un despido abusivo con indemnización agravada. La salida correcta y más económica es pagar lo que se debe.',
+        a:
+          'Tomarlo como lo que es: un derecho, no una complicación. La salida correcta y más económica es pagar lo que se debe.\n' +
+          'Verificá los registros de horario y, si efectivamente hizo horas por encima de su jornada, pagalas con el recargo que corresponda.\n' +
+          'Lo que no podés hacer es tomar represalias por el reclamo (descontarle, sancionarlo o endurecer su trato): eso puede configurar un despido abusivo con indemnización agravada.',
       },
     ],
   },
@@ -12932,7 +13134,10 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿Me pueden descontar más tiempo del que llegué tarde, como castigo?',
-        a: 'No. Te pueden descontar el tiempo que efectivamente no trabajaste (si llegaste 15 minutos tarde fuera de tolerancia, esos 15 minutos), porque a trabajo no prestado no corresponde salario. Pero descontar más «de castigo» —una hora o un día por una tardanza chica— es una multa pecuniaria prohibida: viola la intangibilidad del salario (Convenio OIT 95, ratificado por la Ley 12.030). El descuento debe ser proporcional, nunca punitivo.',
+        a:
+          'No. Te pueden descontar el tiempo que efectivamente no trabajaste, pero no más «de castigo». El descuento debe ser proporcional, nunca punitivo.\n' +
+          '- Lo que sí pueden: si llegaste 15 minutos tarde fuera de tolerancia, descontarte esos 15 minutos, porque a trabajo no prestado no corresponde salario.\n' +
+          '- Lo que no pueden: descontar una hora o un día por una tardanza chica. Es una multa pecuniaria prohibida: viola la intangibilidad del salario (Convenio OIT 95, ratificado por la Ley 12.030).',
       },
       {
         q: '¿La empresa está obligada por ley a darme minutos de tolerancia?',
@@ -12940,15 +13145,33 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿Pueden suspenderme sin sueldo por llegar tarde?',
-        a: 'Puede ser una sanción válida, pero con condiciones. La suspensión disciplinaria sin goce de sueldo se admite para faltas reales, siempre que sea proporcional, gradual (normalmente después de observaciones y apercibimientos previos) y contemporánea al hecho. No se admite la suspensión preventiva sin sueldo antes de probar la falta, ni suspender por algo que estaba dentro de la tolerancia. La jurisprudencia además acota la duración (suele topearse en el orden de los 15 días).',
+        a:
+          'Puede ser una sanción válida, pero con condiciones.\n' +
+          'La suspensión disciplinaria sin goce de sueldo se admite para faltas reales, siempre que sea:\n' +
+          '- Proporcional.\n' +
+          '- Gradual: normalmente después de observaciones y apercibimientos previos.\n' +
+          '- Contemporánea al hecho.\n' +
+          'No se admite la suspensión preventiva sin sueldo antes de probar la falta, ni suspender por algo que estaba dentro de la tolerancia.\n' +
+          'La jurisprudencia además acota la duración (suele topearse en el orden de los 15 días).',
       },
       {
         q: '¿Pueden echarme sin indemnización por llegadas tarde?',
-        a: 'Solo en casos extremos. La impuntualidad reiterada e injustificada puede llegar a configurar notoria mala conducta, que priva de la indemnización (Ley 12.597, art. 10), pero el estándar es muy exigente: la conducta debe ser persistente, haber sido sancionada gradualmente antes y estar documentada, y la carga de probarlo la tiene el empleador. En la duda, el despido se paga igual con la indemnización común. Rara vez una o dos tardanzas justifican perder la indemnización.',
+        a:
+          'Solo en casos extremos. Rara vez una o dos tardanzas justifican perder la indemnización.\n' +
+          'La impuntualidad reiterada e injustificada puede llegar a configurar notoria mala conducta, que priva de la indemnización (Ley 12.597, art. 10), pero el estándar es muy exigente:\n' +
+          '- La conducta debe ser persistente.\n' +
+          '- Debe haber sido sancionada gradualmente antes.\n' +
+          '- Debe estar documentada.\n' +
+          '- La carga de probarlo la tiene el empleador.\n' +
+          'En la duda, el despido se paga igual con la indemnización común.',
       },
       {
         q: 'Reclamé horas extra y ahora me aprietan con la puntualidad. ¿Es legal?',
-        a: 'No, y es un terreno peligroso para la empresa. Los dos temas son independientes: reclamar horas extra impagas es ejercer un derecho, y responder con sanciones, descuentos o un endurecimiento selectivo de la disciplina puede configurar una represalia. Un despido motivado por el reclamo es un despido abusivo, con indemnización agravada por encima de la común (Código Civil, arts. 1319 y 1321; Suprema Corte, Sentencia 1402/2019). Si te pasa, documentá la secuencia (reclamo primero, «apriete» después) y asesorate.',
+        a:
+          'No, y es un terreno peligroso para la empresa. Los dos temas son independientes: reclamar horas extra impagas es ejercer un derecho.\n' +
+          '- Si te aprietan por el reclamo: responder con sanciones, descuentos o un endurecimiento selectivo de la disciplina puede configurar una represalia.\n' +
+          '- Si te despiden por el reclamo: es un despido abusivo, con indemnización agravada por encima de la común (Código Civil, arts. 1319 y 1321; Suprema Corte, Sentencia 1402/2019).\n' +
+          'Si te pasa, documentá la secuencia (reclamo primero, «apriete» después) y asesorate.',
       },
     ],
   },
@@ -13310,7 +13533,12 @@ export const redditGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Cuánto se cobra de subsidio por enfermedad y desde qué día?',
-        a: 'El BPS paga el 70 % de todos tus ingresos que constituyan materia gravada, sin contar el aguinaldo (que se cobra aparte como cuota parte), calculado sobre el promedio de los 180 días anteriores al último día del mes anterior a la enfermedad, con un tope de $ 67.754 con vigencia 01/2026. Se abona a partir del cuarto día de certificación, salvo internación, en cuyo caso se paga desde el primer día. El tope lo actualiza el BPS, así que verificá el vigente antes de hacer cuentas.',
+        a:
+          'El BPS paga el 70 % de todos tus ingresos que constituyan materia gravada, con un tope, a partir del cuarto día de certificación, salvo internación, en cuyo caso se paga desde el primer día.\n' +
+          '- Aguinaldo: no se cuenta en ese 70 %, porque se cobra aparte como cuota parte.\n' +
+          '- Cómo se calcula: sobre el promedio de los 180 días anteriores al último día del mes anterior a la enfermedad.\n' +
+          '- Tope: $ 67.754 con vigencia 01/2026.\n' +
+          'El tope lo actualiza el BPS, así que verificá el vigente antes de hacer cuentas.',
       },
       {
         q: '¿Quién me paga los tres primeros días de la certificación?',
@@ -13318,23 +13546,52 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: 'Me operan. ¿Cobro desde el primer día?',
-        a: 'Depende de si hay internación, no de si hay cirugía. La excepción que adelanta el pago al primer día está escrita sobre la hospitalización: el artículo 14 dice que si el beneficiario fue hospitalizado no hay período de pérdida del subsidio a partir de la internación, y el BPS la extiende a la internación domiciliaria. La intervención quirúrgica no figura como causal aparte en el artículo 14, ni en el Decreto 7/976, ni en la página del BPS. Si tu cirugía es ambulatoria y no hay internación, no des por hecho el primer día: consultalo en el BPS.',
+        a:
+          'Depende de si hay internación, no de si hay cirugía. La excepción que adelanta el pago al primer día está escrita sobre la hospitalización.\n' +
+          '- Si fuiste hospitalizado: el artículo 14 dice que no hay período de pérdida del subsidio a partir de la internación.\n' +
+          '- Si la internación es domiciliaria: el BPS extiende la excepción a ese caso.\n' +
+          '- Si es por la cirugía en sí: la intervención quirúrgica no figura como causal aparte en el artículo 14, ni en el Decreto 7/976, ni en la página del BPS.\n' +
+          'Si tu cirugía es ambulatoria y no hay internación, no des por hecho el primer día: consultalo en el BPS.',
       },
       {
         q: '¿Me pueden despedir estando certificado?',
-        a: 'No pueden, y si igual lo hacen la ley le pone precio. El artículo 23 del Decreto-Ley 14.407 prohíbe despedir o suspender al trabajador ausente por enfermedad que cumplió los requisitos, obliga a reincorporarlo cuando se le da el alta y extiende la protección treinta días más desde el reintegro. Violar esa obligación hace que la indemnización por despido sea el doble de la normal, salvo que el empleador pruebe notoria mala conducta o que el despido no está directa ni indirectamente vinculado con la enfermedad. Lo que la norma no dice es que el despido sea nulo: no manda reinstalarte, manda pagar el doble.',
+        a:
+          'No pueden, y si igual lo hacen la ley le pone precio: la indemnización por despido es el doble de la normal, salvo dos excepciones que tiene que probar el empleador.\n' +
+          'El artículo 23 del Decreto-Ley 14.407 protege al trabajador ausente por enfermedad que cumplió los requisitos:\n' +
+          '- Prohíbe despedirlo o suspenderlo.\n' +
+          '- Obliga a reincorporarlo cuando se le da el alta.\n' +
+          '- Extiende la protección treinta días más desde el reintegro.\n' +
+          'No corresponde el doble si el empleador prueba notoria mala conducta o que el despido no está directa ni indirectamente vinculado con la enfermedad.\n' +
+          'Lo que la norma no dice es que el despido sea nulo: no manda reinstalarte, manda pagar el doble.',
       },
       {
         q: 'Estar certificado, ¿me hace perder antigüedad, licencia o salario vacacional?',
-        a: 'Antigüedad no: el artículo 21 computa el tiempo de enfermedad «como si realmente hubiera trabajado» para las normas laborales de las que seas titular. Licencia y salario vacacional sí, y está en el mismo artículo: son la excepción expresa y se obtienen y se cobran en forma proporcional al período efectivamente trabajado. O sea que una certificación larga no te toca la antigüedad, pero te recorta los días de licencia y el complemento que va con ellos.',
+        a:
+          'Antigüedad no; licencia y salario vacacional sí. Una certificación larga no te toca la antigüedad, pero te recorta los días de licencia y el complemento que va con ellos.\n' +
+          '- Antigüedad: el artículo 21 computa el tiempo de enfermedad «como si realmente hubiera trabajado» para las normas laborales de las que seas titular.\n' +
+          '- Licencia y salario vacacional: son la excepción expresa, en el mismo artículo, y se obtienen y se cobran en forma proporcional al período efectivamente trabajado.',
       },
       {
         q: '¿Puedo estar en seguro de paro y certificado a la vez?',
-        a: 'No. El artículo 25, en la redacción que le dio la Ley 17.786, dice que el subsidio por enfermedad común no es acumulable con el subsidio por desempleo, ni con retribuciones de actividad, ni con el adelanto prejubilatorio, ni con las indemnizaciones temporarias por accidente de trabajo. Se cobra uno u otro, no los dos. Si estás en seguro de paro y te enfermás, consultá en el BPS cuál corresponde en tu situación antes de asumir cualquiera de los dos.',
+        a:
+          'No. Se cobra uno u otro, no los dos.\n' +
+          'El artículo 25, en la redacción que le dio la Ley 17.786, dice que el subsidio por enfermedad común no es acumulable con:\n' +
+          '- el subsidio por desempleo\n' +
+          '- retribuciones de actividad\n' +
+          '- el adelanto prejubilatorio\n' +
+          '- las indemnizaciones temporarias por accidente de trabajo\n' +
+          'Si estás en seguro de paro y te enfermás, consultá en el BPS cuál corresponde en tu situación antes de asumir cualquiera de los dos.',
       },
       {
         q: 'Soy funcionario público. ¿Me rige lo mismo?',
-        a: 'Probablemente no. Los funcionarios presupuestados o contratados de la Administración Central y de los organismos de los artículos 220 y 221 de la Constitución, salvo los Entes Autónomos, se rigen por los artículos 13 a 29 de la Ley 20.075, con la redacción de la Ley 20.446 vigente desde el 1º de enero de 2026: doce días de licencia por enfermedad al año no acumulables, subsidio del 75 % recién a partir del decimotercer día de inasistencia en el año, y 100 % desde el primer día en las excepciones del artículo 18 (accidente laboral, enfermedad profesional, alertas sanitarias del MSP, embarazo, salud mental, enfermedades invalidantes) y en caso de internación. Y una diferencia que no es de detalle: ese subsidio no lo paga el BPS, lo paga tu propio organismo, porque el artículo 20 lo pone «a cargo del organismo al que pertenece el funcionario». Igual verificá tu vínculo: el BPS ampara con el régimen privado a varios vínculos del sector público y los enumera en su página.',
+        a:
+          'Probablemente no. Igual verificá tu vínculo: el BPS ampara con el régimen privado a varios vínculos del sector público y los enumera en su página.\n' +
+          'Los funcionarios presupuestados o contratados de la Administración Central y de los organismos de los artículos 220 y 221 de la Constitución, salvo los Entes Autónomos, tienen un régimen propio.\n' +
+          'Se rigen por los artículos 13 a 29 de la Ley 20.075, con la redacción de la Ley 20.446 vigente desde el 1º de enero de 2026, que prevén:\n' +
+          '- Licencia por enfermedad: doce días al año no acumulables.\n' +
+          '- Subsidio del 75 %: recién a partir del decimotercer día de inasistencia en el año.\n' +
+          '- Subsidio del 100 %: desde el primer día en caso de internación y en las excepciones del artículo 18 (accidente laboral, enfermedad profesional, alertas sanitarias del MSP, embarazo, salud mental, enfermedades invalidantes).\n' +
+          'Y una diferencia que no es de detalle: ese subsidio no lo paga el BPS, lo paga tu propio organismo, porque el artículo 20 lo pone «a cargo del organismo al que pertenece el funcionario».',
       },
     ],
     sources: [

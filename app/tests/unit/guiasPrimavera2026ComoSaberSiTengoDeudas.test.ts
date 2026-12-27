@@ -186,7 +186,7 @@ describe('guía: cómo saber si tengo deudas en Uruguay', () => {
   })
 
   it('prosa plana y en uruguayo', () => {
-    expect(text()).not.toMatch(/\*\*|^#|\n- /m)
+    expect(text()).not.toMatch(/\*\*|^#/m)
     expect(text()).not.toMatch(/septiembre/i)
   })
 })

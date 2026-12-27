@@ -18,14 +18,24 @@
         <ShareButtons corner text="Cómo alquilar estando en el clearing en Uruguay" />
         <p class="hero-eyebrow">Vivienda · Clearing · Verificado en {{ reviewedMonthLabel }}</p>
         <h1 class="hero-title cu-page-title">{{ t('clearing.title') }}</h1>
-        <p class="hero-lead">
-          “Nunca alquilé y estoy en el clearing por una deuda con la telefónica.” Se puede: lo que
-          cambia es <strong>por qué puerta entrás</strong>. El seguro de alquiler es donde llega el
-          rechazo (Porto Seguro lo publica como excluyente), pero el depósito, el dueño directo, un
-          garante y hasta la garantía del Estado <strong>no dependen de tu clearing</strong> o lo
-          toleran, y ANDA y FIDECIU publican que estudian tu caso. Acá está cuál te sirve, con la
-          fuente de cada dato.
-        </p>
+        <ProseText class="hero-lead">
+          <p>
+            “Nunca alquilé y estoy en el clearing por una deuda con la telefónica.” Se puede: lo que
+            cambia es <strong>por qué puerta entrás</strong>.
+          </p>
+          <BulletList>
+            <li>
+              El seguro de alquiler es donde llega el rechazo (Porto Seguro lo publica como
+              excluyente).
+            </li>
+            <li>
+              El depósito, el dueño directo, un garante y hasta la garantía del Estado
+              <strong>no dependen de tu clearing</strong> o lo toleran.
+            </li>
+            <li>ANDA y FIDECIU publican que estudian tu caso.</li>
+          </BulletList>
+          <p>Acá está cuál te sirve, con la fuente de cada dato.</p>
+        </ProseText>
       </div>
     </VCard>
 

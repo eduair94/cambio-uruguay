@@ -199,21 +199,29 @@
           <strong>cooperativa de ahorro y crédito</strong>, que sí presta a los socios y muchas
           veces con tasas que le ganan a cualquier financiera de la tabla de arriba.
         </p>
-        <p class="text-body-2 gremial-intro mb-4">
-          Lo puso sobre la mesa una noticia de julio de 2026: un dirigente de
-          <strong>ADEOM</strong> (municipales de Montevideo) contó que el sindicato tiene
-          <em>“un fondo solidario con reembolso y con garantía”</em>, para necesidades como no poder
-          pagar UTE, OSE o alguna cuenta, una operación, o casos excepcionales. Se supo porque el
-          consejo ejecutivo aprobó —contra el voto de la propia conducción— un préstamo de
-          US$&nbsp;1.000 + IVA a un funcionario sumariado para financiar una apelación.
-          <a
-            href="https://www.elobservador.com.uy/nacional/jefe-que-se-masturbaba-el-trabajo-fue-sumariado-la-im-y-recibio-un-prestamo-adeom-apelar-pese-oposicion-los-lideres-n6051034"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="prestamos-link cu-link"
-            >(El Observador)</a
-          >
-        </p>
+        <ProseText class="text-body-2 gremial-intro mb-4">
+          <p>
+            Lo puso sobre la mesa una noticia de julio de 2026: un dirigente de
+            <strong>ADEOM</strong> (municipales de Montevideo) contó que el sindicato tiene
+            <em>“un fondo solidario con reembolso y con garantía”</em>.
+          </p>
+          <p>
+            Es para necesidades como no poder pagar UTE, OSE o alguna cuenta, una operación, o casos
+            excepcionales.
+          </p>
+          <p>
+            Se supo porque el consejo ejecutivo aprobó —contra el voto de la propia conducción— un
+            préstamo de US$&nbsp;1.000 + IVA a un funcionario sumariado para financiar una
+            apelación.
+            <a
+              href="https://www.elobservador.com.uy/nacional/jefe-que-se-masturbaba-el-trabajo-fue-sumariado-la-im-y-recibio-un-prestamo-adeom-apelar-pese-oposicion-los-lideres-n6051034"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="prestamos-link cu-link"
+              >(El Observador)</a
+            >
+          </p>
+        </ProseText>
 
         <div class="gremial-mechanisms mb-4">
           <div class="gremial-mech">

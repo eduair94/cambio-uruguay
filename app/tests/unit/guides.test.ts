@@ -253,6 +253,14 @@ function guideBlocks(slug: string): Array<{ donde: string; texto: string }> {
   ]
 }
 
+// Only the answers of the FAQ draw «- » as a list (`ProseText`); a section has `blocks` for that.
+it('ninguna sección lleva una lista escrita con guiones en su prosa', () => {
+  const offenders = guides.flatMap(g =>
+    g.sections.filter(s => /(?:^|\n)- /.test(s.body)).map(s => `${g.slug} › ${s.heading}`)
+  )
+  expect(offenders).toEqual([])
+})
+
 describe('correcciones verificadas › IVA y exportación de servicios', () => {
   // La "tasa cero" no existe en el IVA uruguayo (Título 10 art. 34 publica 22% y 10%). Decirlo
   // contradecía de frente a `companyTypes.ts`, que ya explicaba lo contrario con la norma al lado.

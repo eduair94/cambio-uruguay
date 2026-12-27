@@ -123,20 +123,42 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           es la oferta.
         </li>
         <li>
-          <strong>Las especificaciones son lo que dice el aviso</strong>, leídas del título y, en
-          Facebook, de la descripción. Cuando el vendedor no las escribe y sube una captura del
-          sistema, la etiqueta o la factura, las leemos de esa foto con una IA, y la ficha del aviso
-          lo dice. No las verificamos: un «i7» puede ser de 2012 o de 2024, y por eso un procesador
-          sin modelo exacto queda sin precio en vez de valuarse como el más caro o el más barato de
-          su familia.
+          <ProseText class="mb-0">
+            <p>
+              <strong>Las especificaciones son lo que dice el aviso</strong>, leídas del título y,
+              en Facebook, de la descripción.
+            </p>
+            <p>
+              Cuando el vendedor no las escribe y sube una captura del sistema, la etiqueta o la
+              factura, las leemos de esa foto con una IA, y la ficha del aviso lo dice.
+            </p>
+            <p>
+              No las verificamos: un «i7» puede ser de 2012 o de 2024, y por eso un procesador sin
+              modelo exacto queda sin precio en vez de valuarse como el más caro o el más barato de
+              su familia.
+            </p>
+          </ProseText>
         </li>
         <li>
-          <strong>Cuánto saldría armarla</strong> suma, pieza por pieza, la mediana de hoy de cada
-          pieza nueva en Mercado Libre Uruguay y en tiendas de informática uruguayas;
-          <strong>sus piezas usadas</strong> suma la mediana de las mismas piezas vendidas sueltas
-          en Facebook y Mercado Libre. La mother, la fuente y el gabinete casi nunca se declaran: se
-          suponen (la más barata del socket, una fuente que alcance para la placa, un gabinete
-          básico) y la ficha lo dice.
+          <ProseText class="mb-0">
+            <p>
+              <strong>Cuánto saldría armarla</strong> suma, pieza por pieza, la mediana de hoy de
+              cada pieza nueva en Mercado Libre Uruguay y en tiendas de informática uruguayas.
+            </p>
+            <p>
+              <strong>Sus piezas usadas</strong> suma la mediana de las mismas piezas vendidas
+              sueltas en Facebook y Mercado Libre.
+            </p>
+            <p>
+              La mother, la fuente y el gabinete casi nunca se declaran: se suponen, y la ficha lo
+              dice. Se toma:
+            </p>
+            <BulletList>
+              <li><strong>Mother:</strong> la más barata del socket.</li>
+              <li><strong>Fuente:</strong> una que alcance para la placa.</li>
+              <li><strong>Gabinete:</strong> uno básico.</li>
+            </BulletList>
+          </ProseText>
         </li>
         <li>
           <strong>Un total sólo se publica si todas las piezas tienen precio.</strong> Sumar las que
@@ -150,13 +172,30 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           ninguna comparación.
         </li>
         <li>
-          <strong>El rendimiento estimado</strong> (el orden «Mejor rendimiento») es un índice
-          propio de 0 a 100 armado con las piezas que declara el aviso: 45 % el procesador, 40 % los
-          gráficos (la placa de video, o los integrados del procesador si no tiene), 10 % la memoria
-          y 5 % el disco. Lo que el aviso no dice cuenta como lo más básico, y un procesador del que
-          sólo se sabe la familia («i7», sin modelo) se toma como el más viejo de esa familia y se
-          marca con «≈». Sirve para ordenar la lista, no reemplaza un benchmark: no mide la
-          refrigeración, la pantalla ni el estado de la máquina.
+          <ProseText class="mb-0">
+            <p>
+              <strong>El rendimiento estimado</strong> (el orden «Mejor rendimiento») es un índice
+              propio de 0 a 100 armado con las piezas que declara el aviso:
+            </p>
+            <BulletList>
+              <li><strong>Procesador:</strong> 45 %.</li>
+              <li>
+                <strong>Gráficos:</strong> 40 % (la placa de video, o los integrados del procesador
+                si no tiene).
+              </li>
+              <li><strong>Memoria:</strong> 10 %.</li>
+              <li><strong>Disco:</strong> 5 %.</li>
+            </BulletList>
+            <p>
+              Lo que el aviso no dice cuenta como lo más básico, y un procesador del que sólo se
+              sabe la familia («i7», sin modelo) se toma como el más viejo de esa familia y se marca
+              con «≈».
+            </p>
+            <p>
+              Sirve para ordenar la lista, no reemplaza un benchmark: no mide la refrigeración, la
+              pantalla ni el estado de la máquina.
+            </p>
+          </ProseText>
         </li>
         <li>
           «Pide menos de lo que vale» compara una PC contra lo que salen hoy sus mismas piezas, y

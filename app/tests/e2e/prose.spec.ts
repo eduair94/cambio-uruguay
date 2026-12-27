@@ -40,8 +40,9 @@ function familyPages(paths: string[]): string[] {
 
 /** The lines of the page's text that still carry the mark of a list. */
 function rawLines(html: string): string[] {
-  const code = /<(?:script|style|textarea|pre|code)\b[\s\S]*?<\/(?:script|style|textarea|pre|code)>/
-  const texts = html.split(new RegExp(`${code.source}|<[^>]+>`))
+  const code =
+    /<(?:script|style|textarea|pre|code)\b[\s\S]*?<\/(?:script|style|textarea|pre|code)>/i
+  const texts = html.split(new RegExp(`${code.source}|<[^>]+>`, 'i'))
   return texts.flatMap(text => text.match(/\n- [^\n]{0,80}/g) ?? []).map(line => line.trim())
 }
 
@@ -100,6 +101,15 @@ for (const path of [
   '/tarjetas-de-credito-uruguay',
   '/importar/celulares-y-radiofrecuencia',
   '/mejores-prestamos-uruguay',
+  '/inversiones-uruguay',
+  '/certificados-bps-uruguay',
+  '/facturar-en-monotributo-uruguay',
+  '/prestamo-sin-recibo-de-sueldo-uruguay',
+  '/cuanto-sale-transferir-un-auto-uruguay',
+  '/mercado-it-uruguay',
+  '/que-empresa-abrir-uruguay',
+  '/herramientas/costo-real-de-invertir-afuera',
+  '/api-cotizaciones-regionales',
 ])
   test(`${path} fits in a phone`, async ({ page }) => {
     test.setTimeout(120_000)
@@ -116,5 +126,8 @@ for (const path of [
     await first.scrollIntoViewIfNeeded().catch(() => {})
     await page.waitForTimeout(600)
     mkdirSync('test-results/shots', { recursive: true })
-    await page.screenshot({ path: `test-results/shots/prose${path.replaceAll('/', '_')}.png` })
+    await page.screenshot({
+      path: `test-results/shots/prose${path.replaceAll('/', '_')}.png`,
+      fullPage: true,
+    })
   })

@@ -934,10 +934,9 @@ export const CASOS: readonly Caso[] = [
 // ---------------------------------------------------------------------------
 
 export const CORE_ANSWER =
-  'No, el talonario no es un costo que se pueda esquivar pasándose a factura electrónica: se esquiva al revés. ' +
-  'El Monotributo y el Monotributo Social MIDES están exceptuados de emitir comprobantes fiscales electrónicos, ' +
-  'así que el papel es el régimen que te corresponde y es el camino barato. Emitir CFE es posible y es legal, ' +
-  'pero es voluntario y suma costos permanentes (certificado digital + abono mensual) que en tu caso nadie subsidia.'
+  'No, el talonario no es un costo que se pueda esquivar pasándose a factura electrónica: se esquiva al revés.\n' +
+  'El Monotributo y el Monotributo Social MIDES están exceptuados de emitir comprobantes fiscales electrónicos, así que el papel es el régimen que te corresponde y es el camino barato.\n' +
+  'Emitir CFE es posible y es legal, pero es voluntario y suma costos permanentes (certificado digital + abono mensual) que en tu caso nadie subsidia.'
 
 export interface Myth {
   claim: string

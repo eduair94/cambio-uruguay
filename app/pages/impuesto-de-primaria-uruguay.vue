@@ -180,20 +180,28 @@
           >Canelones</NuxtLink
         >.
       </p>
-      <p class="note-text mb-0">
-        Si sos propietario y alquilás, el impuesto es un
-        <strong>gasto deducible</strong> al liquidar el IRPF por el arrendamiento, junto con la
-        Contribución Inmobiliaria y la comisión de la administradora: la cuenta está en
-        <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')"
-          >impuestos sobre inversiones y rentas</NuxtLink
-        >, y cuánto se paga por mes y cómo se pide la exoneración, en
-        <NuxtLink :to="localePath('/guias/irpf-de-alquileres-uruguay')"
-          >IRPF de alquileres: el 10,5&nbsp;% o la exoneración</NuxtLink
-        >. Y si la deuda ya viene de años, mirá
-        <NuxtLink :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          >cómo prescriben las deudas con el Estado</NuxtLink
-        >.
-      </p>
+      <ProseText class="note-text mb-0">
+        <p>
+          Si sos propietario y alquilás, el impuesto es un <strong>gasto deducible</strong> al
+          liquidar el IRPF por el arrendamiento, junto con la Contribución Inmobiliaria y la
+          comisión de la administradora.
+        </p>
+        <p>
+          La cuenta está en
+          <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')"
+            >impuestos sobre inversiones y rentas</NuxtLink
+          >, y cuánto se paga por mes y cómo se pide la exoneración, en
+          <NuxtLink :to="localePath('/guias/irpf-de-alquileres-uruguay')"
+            >IRPF de alquileres: el 10,5&nbsp;% o la exoneración</NuxtLink
+          >.
+        </p>
+        <p>
+          Y si la deuda ya viene de años, mirá
+          <NuxtLink :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
+            >cómo prescriben las deudas con el Estado</NuxtLink
+          >.
+        </p>
+      </ProseText>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />

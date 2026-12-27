@@ -250,19 +250,25 @@
           <span class="cu-formula-op">=</span>
           <span class="cu-term cu-term-result">100&nbsp;% del subsidio</span>
         </div>
-        <p class="formula-note text-body-2 text-medium-emphasis mb-0">
-          Para empresarios unipersonales el promedio se toma sobre los últimos
-          {{ PROMEDIO_MESES_NO_DEPENDIENTE }} meses de asignaciones computables. Si en esos meses
-          hubo horas extra o comisiones que no se repitieron, el promedio no va a coincidir con tu
-          último recibo — y ahí está la sorpresa. Para ver de dónde salen los descuentos de un
-          sueldo normal, la
-          <NuxtLink :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-            >calculadora de sueldo líquido</NuxtLink
-          >
-          lo desglosa; y el
-          <NuxtLink :to="localePath('/salario-vacacional-uruguay')">salario vacacional</NuxtLink>
-          que integra este promedio tiene su propia página.
-        </p>
+        <ProseText class="formula-note text-body-2 text-medium-emphasis mb-0">
+          <p>
+            Para empresarios unipersonales el promedio se toma sobre los últimos
+            {{ PROMEDIO_MESES_NO_DEPENDIENTE }} meses de asignaciones computables.
+          </p>
+          <p>
+            Si en esos meses hubo horas extra o comisiones que no se repitieron, el promedio no va a
+            coincidir con tu último recibo, y ahí está la sorpresa.
+          </p>
+          <p>
+            Para ver de dónde salen los descuentos de un sueldo normal, la
+            <NuxtLink :to="localePath('/herramientas/calculadora-sueldo-liquido')"
+              >calculadora de sueldo líquido</NuxtLink
+            >
+            lo desglosa; y el
+            <NuxtLink :to="localePath('/salario-vacacional-uruguay')">salario vacacional</NuxtLink>
+            que integra este promedio tiene su propia página.
+          </p>
+        </ProseText>
       </VCard>
 
       <VCard variant="flat" class="note-card cu-surface pa-5">

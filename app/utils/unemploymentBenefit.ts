@@ -816,10 +816,16 @@ export const CAUSAL_DISPUTE_PROOF: readonly string[] = Object.freeze([
  * que este módulo tuvo— asusta a gente que no está en esa situación.
  */
 export const TERMINATION_CAUSES: readonly string[] = Object.freeze([
-  'Volvés a una actividad remunerada, aunque sea changa o por poco tiempo. Con dos salvedades escritas: el literal A) del artículo 8 deja afuera de esa hipótesis «la continuación del desarrollo de actividad en régimen reducido» (la causal del literal C) del artículo 5), y BPS, en su sección de multiempleo, mantiene el subsidio a quien tiene otra actividad como dependiente con aportación industria y comercio, rural, doméstica o construcción, amparándolo por la empresa que lo mandó al seguro.',
+  'Volvés a una actividad remunerada, aunque sea changa o por poco tiempo. Hay dos salvedades escritas:\n' +
+    '- Régimen reducido: el literal A) del artículo 8 deja afuera de esa hipótesis «la continuación del desarrollo de actividad en régimen reducido» (la causal del literal C) del artículo 5).\n' +
+    '- Sección de multiempleo de BPS: mantiene el subsidio a quien tiene otra actividad como dependiente con aportación industria y comercio, rural, doméstica o construcción, amparándolo por la empresa que lo mandó al seguro.',
   'Rechazás sin causa legítima un empleo conveniente: es el literal B), con esas palabras.',
   'Te jubilás: el literal C) corta el subsidio «cuando se acoja a la jubilación», y BPS lista entre las restricciones a quienes perciban jubilación o adelanto prejubilatorio.',
-  'Faltás a la capacitación laboral, pero sólo con las tres condiciones del literal D) que la Ley 18.399 le agregó al artículo 8: tiene que ser «en las hipótesis de despido», tiene que haber transcurrido «la mitad de los períodos» del artículo 6.1, y tienen que ser cursos «que se implementen en el ámbito del Ministerio de Trabajo y Seguridad Social», faltando «en forma injustificada». En suspensión, en trabajo reducido o en el primer tramo del despido, no aplica.',
+  'Faltás a la capacitación laboral, pero sólo con las tres condiciones del literal D) que la Ley 18.399 le agregó al artículo 8:\n' +
+    '- Despido: tiene que ser «en las hipótesis de despido».\n' +
+    '- Tiempo transcurrido: tiene que haber pasado «la mitad de los períodos» del artículo 6.1.\n' +
+    '- Cursos: tienen que ser cursos «que se implementen en el ámbito del Ministerio de Trabajo y Seguridad Social», faltando «en forma injustificada».\n' +
+    'En suspensión, en trabajo reducido o en el primer tramo del despido, no aplica.',
   'Cobrás otros ingresos por una actividad no amparada por el Decreto-Ley 15.180, o estás amparado por el mismo período al subsidio por enfermedad, seguro convencional, Banco de Seguros del Estado o licencia maternal: son restricciones que BPS publica.',
   'Te vas del país: BPS no ampara a quienes se encuentren fuera del país en el período del subsidio.',
 ])
@@ -837,7 +843,12 @@ export const TERMINATION_CAUSES: readonly string[] = Object.freeze([
 export const UNIPERSONAL_WHILE_ON_BENEFIT: readonly string[] = Object.freeze([
   'La norma habla de actividad y de ingresos, no de inscripción: el artículo 8 corta el subsidio «cuando el trabajador se reintegre a cualquier actividad remunerada», y el artículo 4 excluye a «los que perciban otros ingresos, en la cuantía y condiciones que establezca el Poder Ejecutivo».',
   'BPS, en cambio, redacta su restricción por condición y no por facturación: no tienen derecho «los titulares de empresa por su calidad de tales». La única unipersonal que BPS nombra del lado de los beneficiarios es la del vínculo funcional 60 o 166 (personal de embajada).',
-  'Las actividades no dependientes que BPS acepta en su sección de multiempleo sin perder el subsidio están enumeradas una por una —director o socio sin actividad de SRL o SA, director sin remuneración de SAS (vínculos 122 y 131), escribano o profesional con vínculo 88 u 89 y seguro de salud 9, titular de servicios personales no profesionales con vínculo 92 y seguro de salud 9— y todas exigen acreditar que no se perciben remuneraciones, utilidades ni dividendos. La unipersonal común no está en esa enumeración.',
+  'Las actividades no dependientes que BPS acepta en su sección de multiempleo sin perder el subsidio están enumeradas una por una. La unipersonal común no está en esa enumeración.\n' +
+    'Las enumeradas son estas, y todas exigen acreditar que no se perciben remuneraciones, utilidades ni dividendos:\n' +
+    '- SRL o SA: director o socio sin actividad.\n' +
+    '- SAS: director sin remuneración (vínculos 122 y 131).\n' +
+    '- Escribano o profesional: con vínculo 88 u 89 y seguro de salud 9.\n' +
+    '- Servicios personales no profesionales: titular con vínculo 92 y seguro de salud 9.',
   'BPS no publica un umbral de facturación por debajo del cual abrir la empresa sea inocuo. Mientras no lo publique, la respuesta honesta es que no consta: preguntá por escrito en BPS antes de inscribirte, no después.',
 ])
 

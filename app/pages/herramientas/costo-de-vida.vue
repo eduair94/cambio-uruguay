@@ -142,20 +142,25 @@
                 {{ l.localidad }} {{ formatUYU(l.vigentes, 0) }}
               </span>
             </p>
-            <p class="text-caption text-grey-lighten-1 mb-0">
-              INE, Indicadores de Actividad Inmobiliaria, {{ rentPeriod }}: media recortada al 95%
-              sobre {{ rentCountry.contratosVigentes.toLocaleString('es-UY') }} contratos vigentes,
-              armada con {{ rentCountry.fuentes }}, que cubren
-              {{ Math.round(rentCountry.coberturaMercado * 100) }}% del mercado. El INE advierte que
-              "{{ rentCountry.advertenciaDesfasaje }}", sin decir para qué lado: de hecho los
-              contratos nuevos del mes quedaron apenas por encima de los vigentes ({{
-                formatUYU(rentCountry.nuevos, 0)
-              }}
-              contra {{ formatUYU(rentCountry.vigentes, 0) }} en el total país). Los alquileres de
-              la calculadora no son comparables con este promedio: son precios pedidos en portales
-              para una tipología concreta (monoambiente, 1 o 2 dormitorios), no contratos firmados
-              con garantía promediados sobre todo el parque de viviendas.
-            </p>
+            <ProseText class="text-caption text-grey-lighten-1 mb-0">
+              <p>
+                INE, Indicadores de Actividad Inmobiliaria, {{ rentPeriod }}: media recortada al 95%
+                sobre {{ rentCountry.contratosVigentes.toLocaleString('es-UY') }} contratos
+                vigentes, armada con {{ rentCountry.fuentes }}, que cubren
+                {{ Math.round(rentCountry.coberturaMercado * 100) }}% del mercado.
+              </p>
+              <p>
+                El INE advierte que "{{ rentCountry.advertenciaDesfasaje }}", sin decir para qué
+                lado: de hecho los contratos nuevos del mes quedaron apenas por encima de los
+                vigentes ({{ formatUYU(rentCountry.nuevos, 0) }} contra
+                {{ formatUYU(rentCountry.vigentes, 0) }} en el total país).
+              </p>
+              <p>
+                Los alquileres de la calculadora no son comparables con este promedio: son precios
+                pedidos en portales para una tipología concreta (monoambiente, 1 o 2 dormitorios),
+                no contratos firmados con garantía promediados sobre todo el parque de viviendas.
+              </p>
+            </ProseText>
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -471,21 +476,34 @@
             </div>
           </div>
         </div>
-        <p class="text-caption text-grey-lighten-1 mb-0 mt-2">
-          La mediana parte a los hogares al medio y describe mucho mejor "un hogar normal" que el
-          promedio, que unos pocos ingresos altos empujan para arriba. País: hogar
-          {{ formatUYU(ineIncome.medianaHogar.pais, 0) }}. En {{ povertyYear }} el INE midió
-          {{ pct(poverty.personas.montevideo) }} de personas bajo la línea de pobreza en Montevideo
-          y {{ pct(poverty.personas.interior) }} en el interior ({{
-            pct(poverty.personas.interiorLocalidadesGrandes)
-          }}
-          en localidades de 5.000 habitantes o más y
-          {{ pct(poverty.personas.interiorPequenasYRural) }} en las más chicas y el medio rural); la
-          indigencia fue {{ pct(poverty.indigenciaPersonas.pais) }} en el total del país. Los
-          departamentos con mayor incidencia en los hogares fueron
-          {{ poverty.departamentosMasAltos.join(', ') }}, y los de menor,
-          {{ poverty.departamentosMasBajos.join(', ') }}.
-        </p>
+        <ProseText class="text-caption text-grey-lighten-1 mb-0 mt-2">
+          <p>
+            La mediana parte a los hogares al medio y describe mucho mejor "un hogar normal" que el
+            promedio, que unos pocos ingresos altos empujan para arriba. País: hogar
+            {{ formatUYU(ineIncome.medianaHogar.pais, 0) }}.
+          </p>
+          <p>
+            En {{ povertyYear }} el INE midió estos porcentajes de personas bajo la línea de
+            pobreza:
+          </p>
+          <BulletList>
+            <li><strong>Montevideo:</strong> {{ pct(poverty.personas.montevideo) }}.</li>
+            <li>
+              <strong>Interior:</strong> {{ pct(poverty.personas.interior) }} ({{
+                pct(poverty.personas.interiorLocalidadesGrandes)
+              }}
+              en localidades de 5.000 habitantes o más y
+              {{ pct(poverty.personas.interiorPequenasYRural) }} en las más chicas y el medio
+              rural).
+            </li>
+          </BulletList>
+          <p>La indigencia fue {{ pct(poverty.indigenciaPersonas.pais) }} en el total del país.</p>
+          <p>
+            Los departamentos con mayor incidencia en los hogares fueron
+            {{ poverty.departamentosMasAltos.join(', ') }}, y los de menor,
+            {{ poverty.departamentosMasBajos.join(', ') }}.
+          </p>
+        </ProseText>
       </div>
 
       <!-- Reality checks -->
@@ -564,17 +582,22 @@
         los dólares) para armar el presupuesto, y te muestra los equivalentes en USD.
       </p>
       <h2 class="cu-block-title">Vivir fuera de Montevideo</h2>
-      <p>
-        El "interior" de la calculadora es una <strong>región</strong>, no tu departamento: es la
-        misma apertura que usa el INE, porque las canastas oficiales y el ingreso de los hogares se
-        publican para Montevideo e Interior y nada más fino. De los precios que hacen al costo de
-        vivir, el que el INE sí abre departamento por departamento es el
-        <strong>alquiler promedio</strong>, y ahí el rango es enorme: de
-        {{ pesos(spread.masBarato.vigentes) }} en {{ spread.masBarato.departamento }} a
-        {{ pesos(spread.masCaro.vigentes) }} en {{ spread.masCaro.departamento }} ({{
-          rentPeriod
-        }}). Elegí "Interior" y vas a ver la tabla completa y la advertencia de Maldonado.
-      </p>
+      <ProseText>
+        <p>
+          El "interior" de la calculadora es una <strong>región</strong>, no tu departamento: es la
+          misma apertura que usa el INE, porque las canastas oficiales y el ingreso de los hogares
+          se publican para Montevideo e Interior y nada más fino.
+        </p>
+        <p>
+          De los precios que hacen al costo de vivir, el que el INE sí abre departamento por
+          departamento es el <strong>alquiler promedio</strong>, y ahí el rango es enorme: de
+          {{ pesos(spread.masBarato.vigentes) }} en {{ spread.masBarato.departamento }} a
+          {{ pesos(spread.masCaro.vigentes) }} en {{ spread.masCaro.departamento }} ({{
+            rentPeriod
+          }}).
+        </p>
+        <p>Elegí "Interior" y vas a ver la tabla completa y la advertencia de Maldonado.</p>
+      </ProseText>
       <h2 class="cu-block-title">Canasta básica no es costo de vida</h2>
       <p>
         La CBA (alimentos) y la CBT (alimentos + resto) son los umbrales con los que el INE

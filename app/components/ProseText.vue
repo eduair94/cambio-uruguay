@@ -9,6 +9,15 @@
 
   `label` is a bold start on the first line: <ProseText label="Ojo:" :text="route.caveat" />.
 
+  Without `text` it takes its pieces from the slot, for a paragraph of a template with links or figures:
+
+    <ProseText class="mb-4">
+<p>…</p>
+<BulletList>
+<li>…</li>
+</BulletList>
+</ProseText>
+
   `html` is for the older catalogues that write <strong> and <a> inside the string. Only text of this
   repo, never what a visitor or another site wrote.
 -->
@@ -51,10 +60,12 @@
 <script setup lang="ts">
 import { parseProse } from '~/utils/prose'
 
-const props = defineProps<{ text: string; label?: string; html?: boolean }>()
+const props = defineProps<{ text?: string; label?: string; html?: boolean }>()
 
-const pieces = computed(() => parseProse(props.text))
-const single = computed(() => pieces.value.length < 2 && pieces.value[0]?.type !== 'list')
+const pieces = computed(() => parseProse(props.text ?? ''))
+const single = computed(
+  () => props.text !== undefined && pieces.value.length < 2 && pieces.value[0]?.type !== 'list'
+)
 </script>
 
 <style scoped>

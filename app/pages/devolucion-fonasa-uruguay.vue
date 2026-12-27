@@ -302,15 +302,25 @@
         El cambio del CPE que se nota recién en {{ METHODOLOGY_FIRST_IMPACT_YEAR }}
       </h2>
       <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">
-        <p class="mb-3">
-          El Decreto 317/025 hizo dos cosas en el mismo texto. El artículo 18 fijó el CPE en
-          {{ money(CPE_JAN_2026.monthly) }} desde el 1.º de enero de 2026. El artículo 17 sustituyó
-          la metodología con la que se calcula: pasó a usar curvas de supervivencia en lugar de una
-          única edad de expectativa de vida, y para los mayores de 18 años promedia la cápita de los
-          18 años previos en vez de suponer cobertura desde el nacimiento —el Seguro Nacional de
-          Salud arrancó en enero de 2008, así que nadie mayor de esa edad estuvo cubierto desde que
-          nació—.
-        </p>
+        <ProseText class="mb-3">
+          <p>
+            El Decreto 317/025 hizo dos cosas en el mismo texto: fijó el CPE en
+            {{ money(CPE_JAN_2026.monthly) }} desde el 1.º de enero de 2026 (artículo 18) y
+            sustituyó la metodología con la que se calcula (artículo 17).
+          </p>
+          <p>La nueva metodología tiene dos cambios:</p>
+          <BulletList>
+            <li>
+              <strong>Expectativa de vida:</strong> pasó a usar curvas de supervivencia en lugar de
+              una única edad.
+            </li>
+            <li>
+              <strong>Mayores de 18 años:</strong> promedia la cápita de los 18 años previos en vez
+              de suponer cobertura desde el nacimiento. El Seguro Nacional de Salud arrancó en enero
+              de 2008, así que nadie mayor de esa edad estuvo cubierto desde que nació.
+            </li>
+          </BulletList>
+        </ProseText>
         <p class="mb-0">
           El MEF aclaró el punto que más confusión generó: el cambio de metodología
           <strong>no toca la devolución que se paga en 2026</strong>, porque esa se calcula sobre el

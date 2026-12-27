@@ -249,7 +249,12 @@ export const UNDECLARED_SOURCES: readonly UndeclaredSource[] = Object.freeze([
 
 /** La corrección de fondo: «en negro» no es un régimen distinto, es un incumplimiento. */
 export const UNDECLARED_CORE_IDEA =
-  'Estar en negro no te quita derechos: te quita la prueba y los aportes. El sueldo del laudo, el aguinaldo, la licencia, el salario vacacional y la indemnización por despido se deben igual, porque nacen de haber trabajado y no de figurar en una planilla. Lo que sí desaparece es todo lo que el BPS liquida a partir de la actividad declarada —jubilación, seguro de paro, subsidios— y la facilidad para probar cuánto cobrabas y desde cuándo. Por eso el orden importa: primero juntar prueba, después elegir la puerta.'
+  'Estar en negro no te quita derechos: te quita la prueba y los aportes.\n' +
+  'El sueldo del laudo, el aguinaldo, la licencia, el salario vacacional y la indemnización por despido se deben igual, porque nacen de haber trabajado y no de figurar en una planilla.\n' +
+  'Lo que sí desaparece:\n' +
+  '- Lo que liquida el BPS: todo lo que sale a partir de la actividad declarada (jubilación, seguro de paro, subsidios).\n' +
+  '- La facilidad para probar: cuánto cobrabas y desde cuándo.\n' +
+  'Por eso el orden importa: primero juntar prueba, después elegir la puerta.'
 
 export interface UndeclaredDoorChannel {
   /** Qué es el canal (correo, oficina, servicio en línea). */

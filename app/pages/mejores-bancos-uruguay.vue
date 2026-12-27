@@ -211,22 +211,35 @@
           <span class="font-weight-bold">Cómo se calcula (metodología transparente)</span>
         </VExpansionPanelTitle>
         <VExpansionPanelText>
-          <p class="text-body-2 mb-4">
-            Cada entidad se puntúa de 0 a 100 en seis dimensiones. El puntaje general se
-            <strong>calcula</strong> como promedio ponderado; el tier (S a F) sale del puntaje, no
-            lo ponemos “a dedo”. Cuando prendés o apagás criterios, el promedio se recalcula solo
-            sobre lo activo. Los puntajes son nuestro mejor criterio con evidencia pública (reseñas,
-            tarifarios, prensa) a julio de 2026, con la revisión de billeteras (Apple Pay / Google
-            Pay) de agosto de 2026.
-          </p>
-          <p class="text-body-2 mb-4">
-            <strong>De dónde sale el puntaje de “App”:</strong> lo anclamos al puntaje real de las
-            tiendas (Google Play y App Store, ponderado por cantidad de reseñas) y después lo
-            ajustamos por la <em>tendencia</em> de las reseñas recientes, por funciones que faltan
-            (Apple Pay, Google Pay) y por el tamaño de la muestra. Donde no hay muestra local
-            razonable —Heritage tiene apenas 13 reseñas en la App Store uruguaya— lo decimos en la
-            ficha y puntuamos conservador en vez de inventar un número.
-          </p>
+          <ProseText class="text-body-2 mb-4">
+            <p>
+              Cada entidad se puntúa de 0 a 100 en seis dimensiones. El puntaje general se
+              <strong>calcula</strong> como promedio ponderado; el tier (S a F) sale del puntaje, no
+              lo ponemos “a dedo”.
+            </p>
+            <p>Cuando prendés o apagás criterios, el promedio se recalcula solo sobre lo activo.</p>
+            <p>
+              Los puntajes son nuestro mejor criterio con evidencia pública (reseñas, tarifarios,
+              prensa) a julio de 2026, con la revisión de billeteras (Apple Pay / Google Pay) de
+              agosto de 2026.
+            </p>
+          </ProseText>
+          <ProseText class="text-body-2 mb-4">
+            <p>
+              <strong>De dónde sale el puntaje de “App”:</strong> lo anclamos al puntaje real de las
+              tiendas (Google Play y App Store, ponderado por cantidad de reseñas).
+            </p>
+            <p>Después lo ajustamos por:</p>
+            <BulletList>
+              <li>La <em>tendencia</em> de las reseñas recientes.</li>
+              <li>Las funciones que faltan (Apple Pay, Google Pay).</li>
+              <li>El tamaño de la muestra.</li>
+            </BulletList>
+            <p>
+              Donde no hay muestra local razonable —Heritage tiene apenas 13 reseñas en la App Store
+              uruguaya— lo decimos en la ficha y puntuamos conservador en vez de inventar un número.
+            </p>
+          </ProseText>
           <div v-for="dim in BANK_RUBRIC" :key="dim.id" class="method-dim">
             <div class="d-flex align-center justify-space-between mb-1">
               <span class="font-weight-bold text-body-2">

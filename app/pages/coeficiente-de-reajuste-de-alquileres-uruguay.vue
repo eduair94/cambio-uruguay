@@ -160,17 +160,25 @@
             <h2 class="cu-section-title mb-3">
               El coeficiente de tu mes puede salir después de tu mes
             </h2>
-            <p class="text-body-1 cra-prose">
-              No es un detalle administrativo: el coeficiente para los alquileres que se
-              actualizaban en <strong>enero de 2026</strong> salió en el Decreto 23/026, publicado
-              en el Diario Oficial el <strong>{{ displayDate('2026-02-05') }}</strong
-              >. El de agosto, en cambio, se publicó el
-              <strong>{{ displayDate('2026-08-27') }}</strong
-              >, cuatro días antes de terminar el mes. De los {{ lag.total }} decretos que abrimos
-              desde enero de 2025, <strong>{{ lag.late }} salieron con el mes ya terminado</strong>.
-              La fecha de cada uno está en la tabla: desde ese día corren los quince días de la
-              opción del inquilino.
-            </p>
+            <ProseText class="text-body-1 cra-prose">
+              <p>
+                No es un detalle administrativo: el coeficiente para los alquileres que se
+                actualizaban en <strong>enero de 2026</strong> salió en el Decreto 23/026, publicado
+                en el Diario Oficial el <strong>{{ displayDate('2026-02-05') }}</strong
+                >.
+              </p>
+              <p>
+                El de agosto, en cambio, se publicó el
+                <strong>{{ displayDate('2026-08-27') }}</strong
+                >, cuatro días antes de terminar el mes. De los {{ lag.total }} decretos que abrimos
+                desde enero de 2025,
+                <strong>{{ lag.late }} salieron con el mes ya terminado</strong>.
+              </p>
+              <p>
+                La fecha de cada uno está en la tabla: desde ese día corren los quince días de la
+                opción del inquilino.
+              </p>
+            </ProseText>
             <p class="text-body-1 cra-prose">
               El artículo 15 lo previó: si a la fecha del reajuste los valores no están publicados,
               se aplica un <strong>coeficiente provisorio</strong> —el que surja de la Contaduría

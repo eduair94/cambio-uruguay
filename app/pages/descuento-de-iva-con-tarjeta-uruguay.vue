@@ -6,18 +6,25 @@
       <h1 class="cu-page-title mb-4">
         ¿Cuánto IVA te descuentan por pagar con tarjeta en Uruguay?
       </h1>
-      <p class="cu-lead mt-0 mb-6">
-        Hay <strong>dos rebajas distintas</strong> y no son intercambiables. En un comercio común
-        son <strong>dos puntos</strong> de IVA y sólo con
-        <strong>débito o dinero electrónico</strong>: sobre la tasa básica del
-        {{ IVA_TASA_BASICA }} % eso equivale a
-        <strong>{{ pct(ivaDiscountOnTicket(2)) }} del total</strong>. En restaurantes, hoteles,
-        eventos y alquiler de autos son <strong>nueve puntos</strong>, y ahí la
-        <strong>tarjeta de crédito también sirve</strong>:
-        <strong>{{ pct(ivaDiscountOnTicket(9)) }}</strong
-        >, el porcentaje que publica la DGI para IVA Mínimo. Los nueve puntos
-        <strong>siguen hasta el 30 de abril de 2027</strong>.
-      </p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>Hay <strong>dos rebajas distintas</strong> y no son intercambiables.</p>
+        <BulletList>
+          <li>
+            <strong>En un comercio común:</strong> son <strong>dos puntos</strong> de IVA y sólo con
+            <strong>débito o dinero electrónico</strong>. Sobre la tasa básica del
+            {{ IVA_TASA_BASICA }} % eso equivale a
+            <strong>{{ pct(ivaDiscountOnTicket(2)) }} del total</strong>.
+          </li>
+          <li>
+            <strong>En restaurantes, hoteles, eventos y alquiler de autos:</strong> son
+            <strong>nueve puntos</strong>, y ahí la
+            <strong>tarjeta de crédito también sirve</strong>. Equivale a
+            <strong>{{ pct(ivaDiscountOnTicket(9)) }}</strong
+            >, el porcentaje que publica la DGI para IVA Mínimo.
+          </li>
+        </BulletList>
+        <p>Los nueve puntos <strong>siguen hasta el 30 de abril de 2027</strong>.</p>
+      </ProseText>
 
       <KeyNote icon="mdi-timer-sand" label="Prórroga confirmada">
         El <strong>Decreto 235/026</strong> mantiene los nueve puntos de gastronomía y turismo

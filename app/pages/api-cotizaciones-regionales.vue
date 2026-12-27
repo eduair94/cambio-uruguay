@@ -5,18 +5,30 @@
       <ShareButtons corner />
       <p class="eyebrow">Actualización de la API pública · {{ RELEASE_LABEL }}</p>
       <h1 class="cu-page-title mb-3">API de cotizaciones de la región</h1>
-      <p class="hero-lead text-body-1 mb-4">
-        Un equipo de estudiantes de la <strong>Universidad Tecnológica (UTEC)</strong> nos escribió
-        contando que ampliaron el alcance de su proyecto académico a las cotizaciones de la región y
-        preguntando si teníamos algo que cubriera divisas regionales. No teníamos: la API era
-        uruguaya. Ahora sí — <code>GET /regional</code> devuelve el dólar y los cruces de
-        <strong>Argentina, Brasil, Paraguay, Chile, Bolivia y Uruguay</strong> con todos los
-        mercados que publica cada país, y <code>GET /regional/history</code> devuelve las series
-        diarias: los dólares argentinos desde 2011, la referencia del BCRA desde 1996, el fixing
-        brasileño desde el Plano Real y el dólar observado chileno desde 1984. Y
-        <code>GET /regional/changes</code> devuelve <strong>cada movimiento de precio</strong>, por
-        chico que sea.
-      </p>
+      <ProseText class="hero-lead text-body-1 mb-4">
+        <p>
+          Un equipo de estudiantes de la <strong>Universidad Tecnológica (UTEC)</strong> nos
+          escribió contando que ampliaron el alcance de su proyecto académico a las cotizaciones de
+          la región y preguntando si teníamos algo que cubriera divisas regionales.
+        </p>
+        <p>No teníamos: la API era uruguaya. Ahora sí, con tres consultas:</p>
+        <BulletList>
+          <li>
+            <code>GET /regional</code>: devuelve el dólar y los cruces de
+            <strong>Argentina, Brasil, Paraguay, Chile, Bolivia y Uruguay</strong> con todos los
+            mercados que publica cada país.
+          </li>
+          <li>
+            <code>GET /regional/history</code>: devuelve las series diarias: los dólares argentinos
+            desde 2011, la referencia del BCRA desde 1996, el fixing brasileño desde el Plano Real y
+            el dólar observado chileno desde 1984.
+          </li>
+          <li>
+            <code>GET /regional/changes</code>: devuelve <strong>cada movimiento de precio</strong>,
+            por chico que sea.
+          </li>
+        </BulletList>
+      </ProseText>
       <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
@@ -71,34 +83,62 @@
       <h2 id="pedido" class="cu-section-title section-heading mb-3">
         El pedido, y qué no vas a leer acá
       </h2>
-      <p class="text-body-1 mb-4">
-        El mensaje llegó por correo desde casillas institucionales de UTEC. Publicamos
-        <strong>qué se pidió</strong> —cobertura de divisas regionales en una API pública— y
-        <strong>qué hicimos</strong>. No publicamos nombres, direcciones de correo, la carrera, la
-        cátedra ni ningún dato que permita identificar a quienes escribieron: ni acá, ni en el
-        repositorio, ni en el historial de commits. Una casilla de correo es un dato personal en los
-        términos del artículo 4 de la <strong>Ley Nº 18.331</strong> y difundirla exige un
-        consentimiento que nadie da al mandar una consulta técnica. El razonamiento completo, con
-        los artículos, está en
-        <NuxtLink :to="localePath('/api-cotizacion-intradia')"
-          >la página del endpoint intradía</NuxtLink
-        >, que salió del mismo modo.
-      </p>
+      <ProseText class="text-body-1 mb-4">
+        <p>
+          El mensaje llegó por correo desde casillas institucionales de UTEC. Publicamos
+          <strong>qué se pidió</strong> (cobertura de divisas regionales en una API pública) y
+          <strong>qué hicimos</strong>.
+        </p>
+        <BulletList>
+          <li>
+            <strong>Datos personales:</strong> no publicamos nombres, direcciones de correo, la
+            carrera, la cátedra ni ningún dato que permita identificar a quienes escribieron: ni
+            acá, ni en el repositorio, ni en el historial de commits.
+          </li>
+          <li>
+            <strong>Por qué:</strong> una casilla de correo es un dato personal en los términos del
+            artículo 4 de la <strong>Ley Nº 18.331</strong> y difundirla exige un consentimiento que
+            nadie da al mandar una consulta técnica.
+          </li>
+          <li>
+            <strong>Razonamiento completo:</strong> está, con los artículos, en
+            <NuxtLink :to="localePath('/api-cotizacion-intradia')"
+              >la página del endpoint intradía</NuxtLink
+            >, que salió del mismo modo.
+          </li>
+        </BulletList>
+      </ProseText>
 
       <VCard variant="tonal" color="primary" class="pa-4">
         <div class="d-flex align-center ga-2 mb-2">
           <VIcon>mdi-lightbulb-on-outline</VIcon>
           <span class="text-subtitle-1 font-weight-bold">Por qué el pedido tenía razón</span>
         </div>
-        <p class="text-body-2 mb-0">
-          Comparar el dólar entre países vecinos parece trivial y no lo es. Argentina publica siete
-          precios simultáneos para la misma moneda; Brasil tiene un fixing legal y un precio de
-          mostrador que difieren varios puntos; Paraguay publica una planilla oficial y un
-          referencial que se recalcula cada media hora; Chile publica el promedio de la rueda
-          anterior; Bolivia tiene un oficial que casi nadie usa. Una API que devuelva "el dólar" de
-          cada país sin decir cuál de todos ellos es, entrega un número que no se puede comparar con
-          nada. Esta devuelve todos, etiquetados.
-        </p>
+        <ProseText class="text-body-2 mb-0">
+          <p>
+            Comparar el dólar entre países vecinos parece trivial y no lo es. Cada país publica
+            cosas distintas:
+          </p>
+          <BulletList>
+            <li>
+              <strong>Argentina:</strong> publica siete precios simultáneos para la misma moneda.
+            </li>
+            <li>
+              <strong>Brasil:</strong> tiene un fixing legal y un precio de mostrador que difieren
+              varios puntos.
+            </li>
+            <li>
+              <strong>Paraguay:</strong> publica una planilla oficial y un referencial que se
+              recalcula cada media hora.
+            </li>
+            <li><strong>Chile:</strong> publica el promedio de la rueda anterior.</li>
+            <li><strong>Bolivia:</strong> tiene un oficial que casi nadie usa.</li>
+          </BulletList>
+          <p>
+            Una API que devuelva "el dólar" de cada país sin decir cuál de todos ellos es, entrega
+            un número que no se puede comparar con nada. Esta devuelve todos, etiquetados.
+          </p>
+        </ProseText>
       </VCard>
     </section>
 

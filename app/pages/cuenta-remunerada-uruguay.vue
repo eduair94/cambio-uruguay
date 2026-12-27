@@ -50,14 +50,19 @@
           Ley 19.210, artículo 2, literal E) — dinero electrónico
         </footer>
       </blockquote>
-      <p class="text-body-2 mb-4">
-        Esa frase es una <strong>característica obligatoria</strong> del dinero electrónico en
-        Uruguay. Ni Prex, ni Mercado Pago, ni MiDinero, ni OCA Blue pueden pagarte un interés por
-        tener saldo, como haría un banco con un depósito. Entonces, ¿de dónde sale el rendimiento?
-        De otro lado: tu plata se <strong>suscribe a un fondo de inversión</strong> autorizado por
-        el BCU, que compra papel de cortísimo plazo del Banco Central y del Estado. La billetera
-        hace de puerta; el que rinde es el fondo.
-      </p>
+      <ProseText class="text-body-2 mb-4">
+        <p>
+          Esa frase es una <strong>característica obligatoria</strong> del dinero electrónico en
+          Uruguay. Ni Prex, ni Mercado Pago, ni MiDinero, ni OCA Blue pueden pagarte un interés por
+          tener saldo, como haría un banco con un depósito.
+        </p>
+        <p>
+          Entonces, ¿de dónde sale el rendimiento? De otro lado: tu plata se
+          <strong>suscribe a un fondo de inversión</strong> autorizado por el BCU, que compra papel
+          de cortísimo plazo del Banco Central y del Estado.
+        </p>
+        <p>La billetera hace de puerta; el que rinde es el fondo.</p>
+      </ProseText>
       <div class="split-grid">
         <div class="split-box split-box--no">
           <div class="split-tag">Lo que NO es</div>

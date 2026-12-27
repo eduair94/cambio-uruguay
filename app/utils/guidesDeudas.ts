@@ -261,7 +261,11 @@ export const deudasGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Las deudas de ANDA por garantía de alquiler prescriben?',
-        a: 'Sí: no encontramos ninguna norma que les dé un plazo propio, así que se aplican los plazos generales, como la acción personal de diez años (art. 1216 del Código Civil) o los cuatro años del vale si el reclamo se basa en ese documento (art. 1019 del Código de Comercio), contados en principio desde que el reintegro fue exigible. Pero no operan solas, y cualquier convenio o pago que hagas reconoce la deuda y reinicia el plazo.',
+        a:
+          'Sí: no encontramos ninguna norma que les dé un plazo propio, así que se aplican los plazos generales. Pero no operan solas, y cualquier convenio o pago que hagas reconoce la deuda y reinicia el plazo.\n' +
+          'Los plazos generales, contados en principio desde que el reintegro fue exigible, son, por ejemplo:\n' +
+          '- Acción personal: diez años (art. 1216 del Código Civil).\n' +
+          '- Si el reclamo se basa en el vale: cuatro años (art. 1019 del Código de Comercio).',
       },
       {
         q: '¿Cuándo prescribe una deuda de tarjeta de crédito en Uruguay?',
@@ -285,7 +289,12 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         q: 'Mi deuda es de antes de 2020, ¿no eran veinte años?',
-        a: 'Hasta la Ley 19.889 de 2020, la acción personal del Código Civil prescribía a los veinte años. El artículo 467 de esa ley dispone que las prescripciones que ya estaban corriendo se determinan por el plazo nuevo de diez, con un margen: las que el acortamiento daba por cumplidas antes de tiempo se consumaron recién al terminar dos años desde que la ley pasó a regir, lapso que la Ley 20.061 estiró cuarenta y ocho meses más sólo para las deudas con el Ministerio de Vivienda, el BHU y la ANV. A setiembre de 2026 los dos márgenes ya terminaron, así que una deuda anterior a 2020 también se cuenta con los diez años.',
+        a:
+          'Eran veinte años hasta la Ley 19.889 de 2020, pero a setiembre de 2026 una deuda anterior a 2020 también se cuenta con los diez años.\n' +
+          'El plazo de veinte años era el de la acción personal del Código Civil. El artículo 467 de esa ley dispone que las prescripciones que ya estaban corriendo se determinan por el plazo nuevo, con un margen.\n' +
+          'Ese margen, que a setiembre de 2026 ya terminó en los dos casos, funcionó así:\n' +
+          '- Regla general: las prescripciones que el acortamiento daba por cumplidas antes de tiempo se consumaron recién al terminar dos años desde que la ley pasó a regir.\n' +
+          '- Deudas con el Ministerio de Vivienda, el BHU y la ANV: sólo para ellas, la Ley 20.061 estiró ese lapso cuarenta y ocho meses más.',
       },
     ],
     related: [
@@ -1415,7 +1424,15 @@ export const deudasGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuánto sale constituirlo?',
-        a: 'El art. 16 declara sin costo las tasaciones y certificados del Banco Hipotecario, los certificados de los registros públicos, las publicaciones en el Diario Oficial y las inscripciones en el Registro de la Propiedad. Lo que se paga es la publicación en el diario local que exige el art. 8, que el art. 16 no incluye, y los honorarios del escribano: el Arancel Oficial de la Asociación de Escribanos del Uruguay fija UR 12 por la escritura de constitución (art. 2.º, literal C), y la Clínica y Consultoría Notarial de la Facultad de Derecho no cobra honorarios si la tasación del Banco no supera las UR 1.000.',
+        a:
+          'Lo que se paga es la publicación en el diario local que exige el art. 8, que el art. 16 no incluye, y los honorarios del escribano.\n' +
+          '- Arancel de escribano: el Arancel Oficial de la Asociación de Escribanos del Uruguay fija UR 12 por la escritura de constitución (art. 2.º, literal C).\n' +
+          '- Clínica y Consultoría Notarial: la de la Facultad de Derecho no cobra honorarios si la tasación del Banco no supera las UR 1.000.\n' +
+          'El art. 16 declara sin costo estos trámites:\n' +
+          '- Banco Hipotecario: las tasaciones y certificados.\n' +
+          '- Registros públicos: los certificados.\n' +
+          '- Diario Oficial: las publicaciones.\n' +
+          '- Registro de la Propiedad: las inscripciones.',
       },
       {
         q: '¿Sirve contra el concurso o la quiebra?',

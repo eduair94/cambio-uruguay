@@ -13,13 +13,20 @@
       <h1 class="odoo-title cu-page-title">
         El tipo de cambio de Uruguay en Odoo, actualizado solo
       </h1>
-      <p class="odoo-lead">
-        Un módulo gratuito para Odoo que todos los días guarda el tipo de cambio oficial del Banco
-        Central del Uruguay, el de la contabilidad, también en Odoo Community. Si lo que necesitás
-        es la cotización de mercado, toma la del BROU o la de la casa de cambio que elijas entre las
-        más de 40 que relevamos. Sale de la API pública de cambio-uruguay.com: sin clave, sin costo
-        y con el código a la vista. Probado el {{ ODOO_TESTED_ON }} en Odoo {{ testedVersions }}.
-      </p>
+      <ProseText class="odoo-lead">
+        <p>
+          Un módulo gratuito para Odoo que todos los días guarda el tipo de cambio oficial del Banco
+          Central del Uruguay, el de la contabilidad, también en Odoo Community.
+        </p>
+        <p>
+          Si lo que necesitás es la cotización de mercado, toma la del BROU o la de la casa de
+          cambio que elijas entre las más de 40 que relevamos.
+        </p>
+        <p>
+          Sale de la API pública de cambio-uruguay.com: sin clave, sin costo y con el código a la
+          vista. Probado el {{ ODOO_TESTED_ON }} en Odoo {{ testedVersions }}.
+        </p>
+      </ProseText>
       <div class="odoo-actions cu-actions">
         <VBtn color="primary" prepend-icon="mdi-download" :href="ODOO_ZIP_PATH" download>
           Descargar el módulo
@@ -145,20 +152,27 @@
           </tr>
         </tbody>
       </VTable>
-      <p class="odoo-prose">
-        <strong>Si ya tenés Enterprise</strong>, para la contabilidad usá su proveedor del BCU: ya
-        está ahí. <strong>Si tenés Odoo Community</strong>, que de fábrica no trae actualización
-        automática, este módulo te da la misma cotización oficial gratis. Y en cualquier edición
-        sirve cuando necesitás saber cuánto cuesta realmente comprar o vender la moneda: listas de
-        precios en dólares, cobros en efectivo, presupuestos y tesorería. En Community también hay
-        módulos de terceros que leen el BCU, como el de
-        <a
-          href="https://apps.odoo.com/apps/modules/18.0/qapps_currency_rate_bcu"
-          target="_blank"
-          rel="noopener"
-          >Polpo ERP</a
-        >.
-      </p>
+      <ProseText class="odoo-prose">
+        <p>
+          <strong>Si ya tenés Enterprise</strong>, para la contabilidad usá su proveedor del BCU: ya
+          está ahí. <strong>Si tenés Odoo Community</strong>, que de fábrica no trae actualización
+          automática, este módulo te da la misma cotización oficial gratis.
+        </p>
+        <p>
+          Y en cualquier edición sirve cuando necesitás saber cuánto cuesta realmente comprar o
+          vender la moneda: listas de precios en dólares, cobros en efectivo, presupuestos y
+          tesorería.
+        </p>
+        <p>
+          En Community también hay módulos de terceros que leen el BCU, como el de
+          <a
+            href="https://apps.odoo.com/apps/modules/18.0/qapps_currency_rate_bcu"
+            target="_blank"
+            rel="noopener"
+            >Polpo ERP</a
+          >.
+        </p>
+      </ProseText>
       <VAlert type="warning" variant="tonal" density="comfortable">
         No los actives a la vez en la misma compañía: los dos escriben la tasa del día en la misma
         tabla de Odoo y el último en correr pisa al otro.
@@ -220,14 +234,19 @@
       <h2 id="odoo-online-h" class="odoo-h2 cu-section-title">
         Opción 2: Odoo Online, con un script externo
       </h2>
-      <p class="odoo-prose">
-        Odoo Online no deja instalar módulos propios, pero sí escribir los tipos de cambio por su
-        API externa (XML-RPC). Este script hace lo mismo que el módulo desde afuera, sólo con la
-        biblioteca estándar de Python. Creá una clave de API en Odoo (Mis preferencias → Seguridad
-        de la cuenta → Nueva clave de API) y corré el script una vez por día con el programador de
-        tareas de tu computadora, un cron o GitHub Actions. El acceso a la API externa de Odoo
-        Online depende del plan que tengas contratado.
-      </p>
+      <ProseText class="odoo-prose">
+        <p>
+          Odoo Online no deja instalar módulos propios, pero sí escribir los tipos de cambio por su
+          API externa (XML-RPC). Este script hace lo mismo que el módulo desde afuera, sólo con la
+          biblioteca estándar de Python.
+        </p>
+        <p>
+          Creá una clave de API en Odoo (Mis preferencias → Seguridad de la cuenta → Nueva clave de
+          API) y corré el script una vez por día con el programador de tareas de tu computadora, un
+          cron o GitHub Actions.
+        </p>
+        <p>El acceso a la API externa de Odoo Online depende del plan que tengas contratado.</p>
+      </ProseText>
       <pre
         class="odoo-code odoo-code--short"
       ><code>ODOO_URL=https://tuempresa.odoo.com ODOO_DB=tuempresa \

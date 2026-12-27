@@ -4,19 +4,38 @@
       <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO Y APORTES</VChip>
       <h1 class="cu-page-title mb-4">¿Cuándo se cobra el aguinaldo en Uruguay?</h1>
-      <p class="cu-lead mt-0 mb-6">
-        En 2026 el aguinaldo de diciembre se paga
-        <strong>hasta el {{ AGUINALDO_2026_DECREE.decemberDeadline }}</strong
-        >, que cae {{ AGUINALDO_2026_DECREE.decemberWeekday }}, por el
-        {{ AGUINALDO_2026_DECREE.number }}; la primera mitad venció el
-        {{ AGUINALDO_2026_DECREE.juneDeadline }}. El aguinaldo —su nombre legal es
-        <strong>sueldo anual complementario</strong>— tiene un techo en la Ley 12.840:
-        <strong>dentro de los diez días anteriores al 24 de diciembre</strong>. El Decreto-Ley
-        14.525 deja partirlo en <strong>dos mitades</strong>, junio y diciembre, y el decreto de
-        cada año puede acortar el plazo. Es la doceava parte de lo que cobraste
-        <strong>en dinero</strong> en el año, así que los tickets de alimentación no entran, y si te
-        vas del trabajo cobrás la parte proporcional, con cualquier antigüedad.
-      </p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>
+          En 2026 el aguinaldo de diciembre se paga
+          <strong>hasta el {{ AGUINALDO_2026_DECREE.decemberDeadline }}</strong
+          >, que cae {{ AGUINALDO_2026_DECREE.decemberWeekday }}, por el
+          {{ AGUINALDO_2026_DECREE.number }}; la primera mitad venció el
+          {{ AGUINALDO_2026_DECREE.juneDeadline }}.
+        </p>
+        <p>
+          El aguinaldo, cuyo nombre legal es <strong>sueldo anual complementario</strong>, tiene
+          estas reglas de pago y de cálculo:
+        </p>
+        <BulletList>
+          <li>
+            Techo en la Ley 12.840:
+            <strong>dentro de los diez días anteriores al 24 de diciembre</strong>.
+          </li>
+          <li>
+            <strong>Dos pagos:</strong> el Decreto-Ley 14.525 deja partirlo en
+            <strong>dos mitades</strong>, junio y diciembre, y el decreto de cada año puede acortar
+            el plazo.
+          </li>
+          <li>
+            <strong>Cuánto es:</strong> la doceava parte de lo que cobraste
+            <strong>en dinero</strong> en el año, así que los tickets de alimentación no entran.
+          </li>
+          <li>
+            <strong>Si te vas del trabajo:</strong> cobrás la parte proporcional, con cualquier
+            antigüedad.
+          </li>
+        </BulletList>
+      </ProseText>
 
       <KeyNote icon="mdi-calendar-alert" label="Lo que cambia todos los años, y lo que no">
         El tope de la <strong>primera cuota</strong> no cambia: la norma dice «dentro del mes de
@@ -157,14 +176,20 @@
     <!-- Egreso -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Si te vas del trabajo antes de fin de año</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
-        El aguinaldo no se pierde por irte. Cuando la relación laboral termina —por renuncia,
-        jubilación o despido— cobrás la parte proporcional al tiempo trabajado en el período,
-        calculada igual: la doceava parte de lo cobrado en dinero durante esos meses (Ley 12.840,
-        art. 3). No hay antigüedad mínima: la exigencia de un año que algunos empleadores invocan
-        existió sólo para el aguinaldo de 1960 (art. 6 de la misma ley). Con tres meses trabajados
-        cobrás la doceava parte de esos tres meses.
-      </p>
+      <ProseText class="section-intro text-medium-emphasis mb-5">
+        <p>
+          El aguinaldo no se pierde por irte. Cuando la relación laboral termina, por renuncia,
+          jubilación o despido, cobrás la parte proporcional al tiempo trabajado en el período.
+        </p>
+        <p>
+          Se calcula igual: la doceava parte de lo cobrado en dinero durante esos meses (Ley 12.840,
+          art. 3). Con tres meses trabajados cobrás la doceava parte de esos tres meses.
+        </p>
+        <p>
+          No hay antigüedad mínima: la exigencia de un año que algunos empleadores invocan existió
+          sólo para el aguinaldo de 1960 (art. 6 de la misma ley).
+        </p>
+      </ProseText>
       <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />

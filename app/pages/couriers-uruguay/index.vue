@@ -38,29 +38,54 @@
       class="mb-4"
       icon="mdi-information-outline"
     >
-      <p class="mb-1">
-        El flete que te cobra el courier <strong>no integra la factura de compra</strong>: en el
-        régimen postal el impuesto se calcula sobre el total de la factura original, con todos los
-        conceptos que figuren adicionados en ella —el envío que te cobra el vendedor, incluido—.
-        Fuera del régimen postal es al revés: ahí la base del IVA es el valor en aduana (el CIF, que
-        sí incluye flete y seguro) más el arancel, y si el que importa es un particular esa suma se
-        incrementa un 50% (Título 10 del T.O. 2023, art. 13 lit. B).
-      </p>
-      <p class="mb-0">
-        Y ojo con los paquetes chicos: aun usando la franquicia, el IVA de un envío postal
-        <strong>no puede ser inferior a US$ 20 por envío</strong> (Título 10 del T.O. 2023, art. 13
-        lit. B, inciso agregado por la Ley 20.446 art. 660), salvo que el envío esté integrado
-        exclusivamente por bienes exonerados. En la práctica ese piso muerde en toda compra de menos
-        de US$ 90,91 a la tasa del 22%. Ni el MEF ni la DNA lo mencionan en sus preguntas frecuentes
-        de franquicia: solo lo citan para el 60%.
-        <NuxtLink
-          :to="localePath('/herramientas/calculadora-impuestos-importacion')"
-          class="couriers-link cu-link"
-        >
-          Estimá los impuestos de tu compra
-        </NuxtLink>
-        antes de comprar.
-      </p>
+      <ProseText class="mb-1">
+        <p>El flete que te cobra el courier <strong>no integra la factura de compra</strong>.</p>
+        <BulletList>
+          <li>
+            <strong>En el régimen postal:</strong> el impuesto se calcula sobre el total de la
+            factura original, con todos los conceptos que figuren adicionados en ella, incluido el
+            envío que te cobra el vendedor.
+          </li>
+          <li>
+            <strong>Fuera del régimen postal:</strong> es al revés, ahí la base del IVA es el valor
+            en aduana (el CIF, que sí incluye flete y seguro) más el arancel.
+          </li>
+          <li>
+            <strong>Particular fuera del régimen postal:</strong> si es el que importa, esa suma se
+            incrementa un 50% (Título 10 del T.O. 2023, art. 13 lit. B).
+          </li>
+        </BulletList>
+      </ProseText>
+      <ProseText class="mb-0">
+        <p>
+          Y ojo con los paquetes chicos: aun usando la franquicia, el IVA de un envío postal
+          <strong>no puede ser inferior a US$ 20 por envío</strong>, salvo que el envío esté
+          integrado exclusivamente por bienes exonerados.
+        </p>
+        <BulletList>
+          <li>
+            <strong>Qué norma lo fija:</strong> el Título 10 del T.O. 2023, art. 13 lit. B, inciso
+            agregado por la Ley 20.446 art. 660.
+          </li>
+          <li>
+            <strong>En la práctica:</strong> ese piso muerde en toda compra de menos de US$ 90,91 a
+            la tasa del 22%.
+          </li>
+          <li>
+            <strong>En las preguntas frecuentes de franquicia:</strong> ni el MEF ni la DNA lo
+            mencionan, solo lo citan para el 60%.
+          </li>
+        </BulletList>
+        <p>
+          <NuxtLink
+            :to="localePath('/herramientas/calculadora-impuestos-importacion')"
+            class="couriers-link cu-link"
+          >
+            Estimá los impuestos de tu compra
+          </NuxtLink>
+          antes de comprar.
+        </p>
+      </ProseText>
     </VAlert>
 
     <!-- Comparison -->
@@ -203,34 +228,55 @@
     <!-- Correo Uruguayo: the postal channel most guides forget -->
     <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="cu-block-title mb-2">¿Y si llega por el Correo Uruguayo?</h2>
-      <p class="text-body-2 text-grey-lighten-1 mb-3">
-        No todo llega por un courier privado. El envío estándar o gratis de AliExpress,
-        <NuxtLink
-          :to="localePath('/guias/comprar-en-shein-desde-uruguay')"
-          class="couriers-link cu-link"
-          >Shein</NuxtLink
-        >, Temu y el correo común de Etsy o eBay entra como <strong>envío postal</strong> y te lo
-        entrega el Correo Uruguayo. Puede ser <strong>exprés</strong> (los EMS y Casilla Mía, con
-        seguimiento que empieza con E) o <strong>no exprés</strong> (las modalidades PP y SIMPLE,
-        seguimiento de dos letras + nueve números + dos letras, tipo RJ284204981CN). Ahí la
-        declaración la hacés vos en la web del Correo, no la gestiona un courier.
-      </p>
-      <p class="text-body-2 text-grey-lighten-1 mb-0">
-        Buena noticia: desde mayo de 2026 <strong>da igual el canal</strong> para el impuesto. El
-        Decreto 50/026 regula por igual a los operadores postales públicos y privados, así que el
-        tope anual de US$ 800 y el régimen del 60% son los mismos para el Correo y para cualquier
-        courier. Cuidado, eso sí:
-        <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="couriers-link cu-link">
-          la página del Correo para declarar todavía publica un tope viejo de US$ 50 por envío no
-          exprés</NuxtLink
-        >, derogado desde el 1.º de mayo de 2026.
-        <NuxtLink
-          :to="localePath('/declarar-compra-exterior-uruguay')"
-          class="couriers-link cu-link"
-        >
-          Ver cómo declarar el paquete paso a paso.
-        </NuxtLink>
-      </p>
+      <ProseText class="text-body-2 text-grey-lighten-1 mb-3">
+        <p>
+          No todo llega por un courier privado. El envío estándar o gratis de AliExpress,
+          <NuxtLink
+            :to="localePath('/guias/comprar-en-shein-desde-uruguay')"
+            class="couriers-link cu-link"
+            >Shein</NuxtLink
+          >, Temu y el correo común de Etsy o eBay entra como <strong>envío postal</strong> y te lo
+          entrega el Correo Uruguayo.
+        </p>
+        <p>Puede ser de dos tipos:</p>
+        <BulletList>
+          <li>
+            Envío <strong>exprés</strong>: los EMS y Casilla Mía, con seguimiento que empieza con E.
+          </li>
+          <li>
+            Envío <strong>no exprés</strong>: las modalidades PP y SIMPLE, seguimiento de dos letras
+            + nueve números + dos letras, tipo RJ284204981CN.
+          </li>
+        </BulletList>
+        <p>Ahí la declaración la hacés vos en la web del Correo, no la gestiona un courier.</p>
+      </ProseText>
+      <ProseText class="text-body-2 text-grey-lighten-1 mb-0">
+        <p>
+          Buena noticia: desde mayo de 2026 <strong>da igual el canal</strong> para el impuesto.
+        </p>
+        <BulletList>
+          <li>
+            <strong>Por qué:</strong> el Decreto 50/026 regula por igual a los operadores postales
+            públicos y privados, así que el tope anual de US$ 800 y el régimen del 60% son los
+            mismos para el Correo y para cualquier courier.
+          </li>
+          <li>
+            <strong>Cuidado, eso sí:</strong>
+            <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="couriers-link cu-link">
+              la página del Correo para declarar todavía publica un tope viejo de US$ 50 por envío
+              no exprés</NuxtLink
+            >, derogado desde el 1.º de mayo de 2026.
+          </li>
+        </BulletList>
+        <p>
+          <NuxtLink
+            :to="localePath('/declarar-compra-exterior-uruguay')"
+            class="couriers-link cu-link"
+          >
+            Ver cómo declarar el paquete paso a paso.
+          </NuxtLink>
+        </p>
+      </ProseText>
     </VCard>
 
     <!-- Other options -->

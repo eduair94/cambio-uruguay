@@ -155,14 +155,23 @@
             hasta que el despachante presente el DUA por separado.
           </li>
           <li>
-            <strong>Podés entrar como "importador esporádico"</strong> con tu cédula, sin RUT — pero
-            con un tope de <strong>2 DUA por año</strong>; pasado eso, tenés que registrarte con RUT
-            ante la DGI como importador. Lo publica la propia Aduana: "las personas físicas podrán
-            realizar únicamente hasta dos Documento Único Aduanero (DUA) por año". Es práctica
-            oficial vigente, no un artículo de ley que hayamos podido identificar.
-            <NuxtLink :to="localePath('/importar-para-revender-uruguay')">
-              Si es para revender, mirá la guía de importación comercial</NuxtLink
-            >.
+            <ProseText class="mb-0">
+              <p>
+                <strong>Podés entrar como "importador esporádico"</strong> con tu cédula, sin RUT,
+                pero con un tope de <strong>2 DUA por año</strong>; pasado eso, tenés que
+                registrarte con RUT ante la DGI como importador.
+              </p>
+              <p>
+                Lo publica la propia Aduana: "las personas físicas podrán realizar únicamente hasta
+                dos Documento Único Aduanero (DUA) por año". Es práctica oficial vigente, no un
+                artículo de ley que hayamos podido identificar.
+              </p>
+              <p>
+                <NuxtLink :to="localePath('/importar-para-revender-uruguay')">
+                  Si es para revender, mirá la guía de importación comercial</NuxtLink
+                >.
+              </p>
+            </ProseText>
           </li>
         </BulletList>
       </VCard>

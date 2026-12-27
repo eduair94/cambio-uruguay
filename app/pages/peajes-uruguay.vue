@@ -223,16 +223,31 @@
     <!-- Multas -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Evadir sale {{ TOLL_FINE_MULTIPLIER }} veces caro</h2>
-      <p class="section-intro mb-5">
-        No es lo mismo pasar sin pagar que evadir. Lo primero se cobra después por el SUCIVE; lo
-        segundo habilita al MTOP a aplicar una multa equivalente a
-        {{ TOLL_FINE_MULTIPLIER }} veces «el valor de la tarifa correspondiente», y a
-        {{ TOLL_FINE_MULTIPLIER_REPEAT }} veces si se reitera, sin perjuicio del cobro de los daños
-        y perjuicios. Sobre la tarifa básica de un auto eso da
-        <strong>$&nbsp;{{ money(car.basicaUyu * TOLL_FINE_MULTIPLIER) }}</strong
-        >; qué tarifa toma el ministerio en cada caso no lo precisa la norma, así que la cuenta va
-        con su base a la vista y no como importe cerrado. Los casos que la habilitan son cuatro:
-      </p>
+      <ProseText class="section-intro mb-5">
+        <p>
+          No es lo mismo pasar sin pagar que evadir. Lo primero se cobra después por el SUCIVE; lo
+          segundo habilita al MTOP a aplicar una multa.
+        </p>
+        <BulletList>
+          <li>
+            <strong>Multa por evadir:</strong> equivalente a {{ TOLL_FINE_MULTIPLIER }} veces «el
+            valor de la tarifa correspondiente».
+          </li>
+          <li>
+            <strong>Si se reitera:</strong> {{ TOLL_FINE_MULTIPLIER_REPEAT }} veces ese valor.
+          </li>
+          <li>
+            <strong>Daños y perjuicios:</strong> la multa se aplica sin perjuicio de su cobro.
+          </li>
+        </BulletList>
+        <p>
+          Sobre la tarifa básica de un auto, la multa sin reiteración da
+          <strong>$&nbsp;{{ money(car.basicaUyu * TOLL_FINE_MULTIPLIER) }}</strong
+          >. Qué tarifa toma el ministerio en cada caso no lo precisa la norma, así que la cuenta va
+          con su base a la vista y no como importe cerrado.
+        </p>
+        <p>Los casos que habilitan la multa son cuatro:</p>
+      </ProseText>
       <BulletList>
         <li v-for="item in TOLL_FINE_CASES" :key="item">{{ item }}</li>
       </BulletList>

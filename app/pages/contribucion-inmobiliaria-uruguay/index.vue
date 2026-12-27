@@ -118,16 +118,24 @@
           </tr>
         </tbody>
       </VTable>
-      <p class="table-note text-medium-emphasis mb-4">
-        Intendencia de Montevideo, «Cálculo de Contribución Inmobiliaria urbana y suburbana
-        {{ CI_EJERCICIO }}». Son los mismos porcentajes del artículo A.439 del Texto Ordenado, pero
-        no los mismos montos: la norma los expresa a valores del 1.º de enero de 2022 y aclara que
-        no incluyen la variación del IPC posterior. La columna de la derecha es la disposición
-        especial del Decreto 38.156, vigente desde el {{ fecha(CI_TASA_ESPECIAL_DESDE) }}: baja la
-        primera franja de {{ porcentaje(CI_ESCALA_2026[0]!.alicuota) }} a
-        {{ porcentaje(CI_ESCALA_2026[0]!.alicuotaEspecial!) }} y sólo alcanza a los padrones que no
-        pasan del segundo tramo.
-      </p>
+      <ProseText class="table-note text-medium-emphasis mb-4">
+        <p>
+          Intendencia de Montevideo, «Cálculo de Contribución Inmobiliaria urbana y suburbana
+          {{ CI_EJERCICIO }}».
+        </p>
+        <p>
+          Son los mismos porcentajes del artículo A.439 del Texto Ordenado, pero no los mismos
+          montos: la norma los expresa a valores del 1.º de enero de 2022 y aclara que no incluyen
+          la variación del IPC posterior.
+        </p>
+        <p>
+          La columna de la derecha es la disposición especial del Decreto 38.156, vigente desde el
+          {{ fecha(CI_TASA_ESPECIAL_DESDE) }}: baja la primera franja de
+          {{ porcentaje(CI_ESCALA_2026[0]!.alicuota) }} a
+          {{ porcentaje(CI_ESCALA_2026[0]!.alicuotaEspecial!) }} y sólo alcanza a los padrones que
+          no pasan del segundo tramo.
+        </p>
+      </ProseText>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">Se aplica por tramos, no sobre el total</h3>
       <p class="section-intro text-medium-emphasis mb-3">
@@ -248,20 +256,34 @@
         Medios admitidos: {{ CI_MEDIOS.admitidos.join(', ').toLowerCase() }}.
         <strong>{{ CI_MEDIOS.excluido }}</strong>
       </p>
-      <p class="note-text mb-0">
-        Si sos propietario y alquilás, la contribución es un <strong>gasto deducible</strong> al
-        liquidar el IRPF del arrendamiento, junto con el Impuesto de Primaria y la comisión de la
-        administradora: la cuenta está en
-        <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')"
-          >impuestos sobre inversiones y rentas</NuxtLink
-        >, y cuánto se paga por mes y cómo se pide la exoneración, en
-        <NuxtLink :to="localePath('/guias/irpf-de-alquileres-uruguay')"
-          >IRPF de alquileres: el 10,5&nbsp;% o la exoneración</NuxtLink
-        >. Si la deuda ya viene de años, mirá
-        <NuxtLink :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          >cómo prescriben las deudas con el Estado</NuxtLink
-        >.
-      </p>
+      <ProseText class="note-text mb-0">
+        <p>
+          Si sos propietario y alquilás, la contribución es un <strong>gasto deducible</strong> al
+          liquidar el IRPF del arrendamiento, junto con el Impuesto de Primaria y la comisión de la
+          administradora.
+        </p>
+        <p>Dónde seguir, según lo que busques:</p>
+        <BulletList>
+          <li>
+            <strong>La cuenta:</strong> está en
+            <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')"
+              >impuestos sobre inversiones y rentas</NuxtLink
+            >.
+          </li>
+          <li>
+            <strong>Cuánto se paga por mes y cómo se pide la exoneración:</strong> está en
+            <NuxtLink :to="localePath('/guias/irpf-de-alquileres-uruguay')"
+              >IRPF de alquileres: el 10,5&nbsp;% o la exoneración</NuxtLink
+            >.
+          </li>
+          <li>
+            <strong>Si la deuda ya viene de años:</strong> mirá
+            <NuxtLink :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
+              >cómo prescriben las deudas con el Estado</NuxtLink
+            >.
+          </li>
+        </BulletList>
+      </ProseText>
     </section>
 
     <!-- Lo que no está -->
@@ -293,16 +315,24 @@
     <!-- Edificación inapropiada -->
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-2">Si hay obra sin permiso, se cobra encima</h2>
-      <p class="section-intro text-medium-emphasis mb-0">
-        El Impuesto a la Edificación Inapropiada —el numeral 2.º del mismo artículo 297 de la
-        Constitución— grava, entre otros casos, las obras que no tienen permiso de construcción. Y
-        se expresa como un porcentaje de la propia contribución: para padrones de valor catastral
-        inferior a {{ pesos(CI_EDIFICACION_INAPROPIADA.valorCatastralTope) }}, entre
-        {{ porcentaje(CI_EDIFICACION_INAPROPIADA.proporcionMinima, 0) }} y
-        {{ porcentaje(CI_EDIFICACION_INAPROPIADA.proporcionMaxima, 0) }} del importe de la
-        Contribución Inmobiliaria. El artículo aclara además que pagarlo
-        <strong>no da derecho a mantener la situación irregular</strong> ni vale como autorización.
-      </p>
+      <ProseText class="section-intro text-medium-emphasis mb-0">
+        <p>
+          El Impuesto a la Edificación Inapropiada (el numeral 2.º del mismo artículo 297 de la
+          Constitución) grava, entre otros casos, las obras que no tienen permiso de construcción.
+        </p>
+        <p>
+          Se expresa como un porcentaje de la propia contribución: para padrones de valor catastral
+          inferior a {{ pesos(CI_EDIFICACION_INAPROPIADA.valorCatastralTope) }}, entre
+          {{ porcentaje(CI_EDIFICACION_INAPROPIADA.proporcionMinima, 0) }} y
+          {{ porcentaje(CI_EDIFICACION_INAPROPIADA.proporcionMaxima, 0) }} del importe de la
+          Contribución Inmobiliaria.
+        </p>
+        <p>
+          El artículo aclara además que pagarlo
+          <strong>no da derecho a mantener la situación irregular</strong> ni vale como
+          autorización.
+        </p>
+      </ProseText>
     </section>
 
     <!-- El campo -->

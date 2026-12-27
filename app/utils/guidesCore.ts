@@ -462,11 +462,38 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         q: '¿Qué no puedo traer por este régimen?',
-        a: 'Nada gravado por IMESI: bebidas alcohólicas, bebidas concentradas sin alcohol y suplementos concentrados, tabaco y cigarrillos, aceites y grasas lubricantes, vehículos, perfumería, cosméticos como el maquillaje y máquinas de afeitar (Decreto 96/990, art. 27). Cuidado con meter toda la cosmética en la misma bolsa: ese mismo artículo deja expresamente fuera del IMESI al jabón de tocador, la pasta dentífrica, el desodorante, el talco, el champú, el agua colonia y el protector solar registrado ante el MSP, así que esos productos no quedan afuera del régimen postal por ese motivo. Tampoco podés traer por correo semillas, plantas, frutas y verduras frescas, animales vivos, alimentos de origen animal, fertilizantes ni plaguicidas: la Resolución MGAP 1.720/021 los prohíbe en encomienda o correo, sin franja de uso personal y sin ningún trámite que una persona física pueda hacer para habilitarlos. Sumá lo prohibido por seguridad (inflamables, gases comprimidos, explosivos, corrosivos) y las armas, que según la Aduana no entran por este canal. Las baterías de litio sueltas son otra cosa: no hay prohibición aduanera uruguaya, es una restricción del transporte aéreo (IATA/OACI) y una política propia del Correo Uruguayo, que no las admite en envíos internacionales. Y hay casos con trámite previo: los lentes de sol se limitan a dos unidades por única vez, con trámite pago en VUCE y declaración jurada de un técnico óptico habilitado. Por encima de 20 kg o de USD 800 el envío sale del régimen y necesita despachante de aduana.',
+        a:
+          'No podés traer nada gravado por IMESI, ni semillas, plantas, alimentos de origen animal y otros productos que prohíbe el MGAP, ni lo prohibido por seguridad, ni armas. Otros casos tienen restricciones o trámite previo.\n' +
+          'Lo gravado por IMESI (Decreto 96/990, art. 27) es:\n' +
+          '- Bebidas: alcohólicas, concentradas sin alcohol y suplementos concentrados.\n' +
+          '- Tabaco y cigarrillos.\n' +
+          '- Aceites y grasas lubricantes.\n' +
+          '- Vehículos.\n' +
+          '- Perfumería, cosméticos como el maquillaje y máquinas de afeitar.\n' +
+          'Cuidado con meter toda la cosmética en la misma bolsa: ese mismo artículo deja expresamente fuera del IMESI a estos productos, que no quedan afuera del régimen postal por ese motivo:\n' +
+          '- Jabón de tocador y pasta dentífrica.\n' +
+          '- Desodorante y talco.\n' +
+          '- Champú y agua colonia.\n' +
+          '- Protector solar registrado ante el MSP.\n' +
+          'La Resolución MGAP 1.720/021 prohíbe en encomienda o correo, sin franja de uso personal y sin ningún trámite que una persona física pueda hacer para habilitarlos:\n' +
+          '- Semillas, plantas, frutas y verduras frescas.\n' +
+          '- Animales vivos y alimentos de origen animal.\n' +
+          '- Fertilizantes y plaguicidas.\n' +
+          'Tampoco entra lo prohibido por seguridad (inflamables, gases comprimidos, explosivos, corrosivos) ni las armas, que según la Aduana no entran por este canal.\n' +
+          'Otros casos tienen reglas distintas:\n' +
+          '- Baterías de litio sueltas: no hay prohibición aduanera uruguaya, es una restricción del transporte aéreo (IATA/OACI) y una política propia del Correo Uruguayo, que no las admite en envíos internacionales.\n' +
+          '- Lentes de sol: se limitan a dos unidades por única vez, con trámite previo pago en VUCE y declaración jurada de un técnico óptico habilitado.\n' +
+          '- Por encima de 20 kg o de USD 800: el envío sale del régimen y necesita despachante de aduana.',
       },
       {
         q: '¿Qué pasa si no declaro o no pago?',
-        a: 'El envío queda retenido por la Aduana y se te acumulan demoras y costo de depósito. Pasados 30 días de retenido, el Correo advierte que se declara en abandono; la Ley 20.446 (art. 631) fija 30 días desde el ingreso cuando hubo incumplimiento y no pagaste los tributos, y 90 días si simplemente no lo retiraste. La mercadería abandonada se remata. Y declarar mal el valor o el origen tiene sanción propia: multa del doble de los tributos que correspondían (art. 632).',
+        a:
+          'El envío queda retenido por la Aduana y se te acumulan demoras y costo de depósito. Si se declara en abandono, la mercadería se remata.\n' +
+          'Los plazos para el abandono son:\n' +
+          '- Según el Correo: advierte que se declara en abandono pasados 30 días de retenido.\n' +
+          '- Si hubo incumplimiento y no pagaste los tributos: la Ley 20.446 (art. 631) fija 30 días desde el ingreso.\n' +
+          '- Si simplemente no lo retiraste: la misma ley fija 90 días.\n' +
+          'Declarar mal el valor o el origen tiene sanción propia: multa del doble de los tributos que correspondían (art. 632).',
       },
     ],
     sources: [

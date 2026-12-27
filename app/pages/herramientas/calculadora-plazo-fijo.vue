@@ -203,14 +203,24 @@
         </ul>
       </template>
 
-      <p class="ref-foot">
-        <strong>Son tasas publicadas, con fecha.</strong> Las leímos en la página o el documento de
-        cada banco (el enlace está en su nombre), consultadas el {{ reviewedText }}; debajo de cada
-        nombre va la vigencia que imprime el banco. Todas son efectivas anuales con intereses al
-        vencimiento. Lo que termine rindiendo tu depósito depende de las condiciones de cada banco
-        —canal, monto, ser cliente, renovación— y la pizarra cambia sin aviso: confirmala con el
-        banco antes de constituirlo.
-      </p>
+      <ProseText class="ref-foot">
+        <p>
+          <strong>Son tasas publicadas, con fecha.</strong> Todas son efectivas anuales con
+          intereses al vencimiento.
+        </p>
+        <BulletList>
+          <li>
+            <strong>De dónde salen:</strong> las leímos en la página o el documento de cada banco
+            (el enlace está en su nombre), consultadas el {{ reviewedText }}.
+          </li>
+          <li><strong>Vigencia:</strong> debajo de cada nombre va la que imprime el banco.</li>
+          <li>
+            <strong>Lo que termine rindiendo tu depósito:</strong> depende de las condiciones de
+            cada banco (canal, monto, ser cliente, renovación).
+          </li>
+        </BulletList>
+        <p>La pizarra cambia sin aviso: confirmala con el banco antes de constituirlo.</p>
+      </ProseText>
       <p class="ref-foot">
         No figuran {{ excludedNames }}: ninguno publica hoy una pizarra de plazo fijo que se pueda
         verificar. El motivo de cada uno está en la letra chica.

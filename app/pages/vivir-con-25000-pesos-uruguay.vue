@@ -349,15 +349,28 @@
     <!-- ── 6. Los arreglos ───────────────────────────────────────────────── -->
     <section id="arreglos" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Con quién vivís cambia más que cuánto ganás</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
-        Vivir solo y alquilando es lo más caro que se puede hacer con este sueldo y, justamente por
-        eso, es lo que menos gente de esta banda hace. Acá están los {{ cuantosArreglos }} arreglos
-        que aparecen de verdad —pensión, habitación compartida, pareja con dos sueldos, pareja o
-        hijo con uno solo, casa de la familia, interior— con la misma cuenta completa: vivienda,
-        comida, servicios, boletos, salud y lo que queda para vivir. Se mueve con lo que pongas en
-        la calculadora de arriba: hoy estás mirando
-        <strong>{{ uyu(vida.liquido) }}</strong> líquidos por sueldo.
-      </p>
+      <ProseText class="section-intro text-medium-emphasis mb-5">
+        <p>
+          Vivir solo y alquilando es lo más caro que se puede hacer con este sueldo y, justamente
+          por eso, es lo que menos gente de esta banda hace.
+        </p>
+        <p>
+          Acá están los {{ cuantosArreglos }} arreglos que aparecen de verdad, todos con la misma
+          cuenta completa: vivienda, comida, servicios, boletos, salud y lo que queda para vivir.
+        </p>
+        <BulletList>
+          <li>Pensión</li>
+          <li>Habitación compartida</li>
+          <li>Pareja con dos sueldos</li>
+          <li>Pareja o hijo con uno solo</li>
+          <li>Casa de la familia</li>
+          <li>Interior</li>
+        </BulletList>
+        <p>
+          La cuenta se mueve con lo que pongas en la calculadora de arriba: hoy estás mirando
+          <strong>{{ uyu(vida.liquido) }}</strong> líquidos por sueldo.
+        </p>
+      </ProseText>
 
       <VCard variant="flat" class="cu-panel pa-0 mb-4">
         <VTable class="cu-mobile-cards cu-stack-md cu-roomy arreglos-table" density="comfortable">
@@ -532,16 +545,32 @@
         corresponde, cuánto es, y por qué puerta se pide. Todos los montos que siguen están
         publicados por BPS, MIDES, UTE u OSE, con su fecha de vigencia.
       </p>
-      <p class="section-intro text-medium-emphasis mb-5">
-        Hay uno que no está en esta lista y conviene decir por qué, porque es el gasto más grande de
-        la tabla de arriba: el alquiler. El MVOT subsidia alquileres, pero no el contrato que ya
-        tenés — lo hace sobre viviendas propias, por llamado y sorteo, y pide un ingreso del hogar
-        de
-        <strong>15 UR como mínimo</strong>, que para un sueldo solo de este tamaño es casi todo el
-        líquido. No es un monto que se cobre ni una puerta que esté abierta todos los meses, así que
-        no entra en la cuenta: cómo funciona y cuándo mirar está en
-        <NuxtLink :to="localePath('/subsidio-de-alquiler-uruguay')">subsidio de alquiler</NuxtLink>.
-      </p>
+      <ProseText class="section-intro text-medium-emphasis mb-5">
+        <p>
+          Hay uno que no está en esta lista y conviene decir por qué, porque es el gasto más grande
+          de la tabla de arriba: el alquiler.
+        </p>
+        <p>El MVOT subsidia alquileres, pero con estos límites:</p>
+        <BulletList>
+          <li>
+            <strong>Qué viviendas:</strong> no el contrato que ya tenés, lo hace sobre viviendas
+            propias, por llamado y sorteo.
+          </li>
+          <li>
+            <strong>Ingreso del hogar:</strong> pide <strong>15 UR como mínimo</strong>, que para un
+            sueldo solo de este tamaño es casi todo el líquido.
+          </li>
+        </BulletList>
+        <p>
+          No es un monto que se cobre ni una puerta que esté abierta todos los meses, así que no
+          entra en la cuenta.
+        </p>
+        <p>
+          Cómo funciona y cuándo mirar está en
+          <NuxtLink :to="localePath('/subsidio-de-alquiler-uruguay')">subsidio de alquiler</NuxtLink
+          >.
+        </p>
+      </ProseText>
 
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-6">
         <VRow density="compact">
@@ -752,14 +781,28 @@
         </VCol>
       </VRow>
 
-      <p class="text-caption text-medium-emphasis mt-4 mb-0">
-        Montos y requisitos contrastados el {{ apoyosVerifiedAt }}. Lo que esta calculadora no puede
-        hacer, y ninguna puede: decirte si el MIDES va a calificar a tu hogar. Eso se resuelve con
-        el Índice de Carencias Críticas, que pondera ingresos, vivienda, entorno, composición del
-        hogar y situación sanitaria (Ley 18.227, artículo 2), y se mide en una visita. Por eso los
-        programas que dependen de esa evaluación aparecen como «hay que pedir la evaluación» y no
-        como un sí o un no.
-      </p>
+      <ProseText class="text-caption text-medium-emphasis mt-4 mb-0">
+        <p>
+          Lo que esta calculadora no puede hacer, y ninguna puede: decirte si el MIDES va a
+          calificar a tu hogar.
+        </p>
+        <p>
+          Eso se resuelve con el Índice de Carencias Críticas (Ley 18.227, artículo 2), que se mide
+          en una visita y pondera:
+        </p>
+        <BulletList>
+          <li>Ingresos</li>
+          <li>Vivienda</li>
+          <li>Entorno</li>
+          <li>Composición del hogar</li>
+          <li>Situación sanitaria</li>
+        </BulletList>
+        <p>
+          Por eso los programas que dependen de esa evaluación aparecen como «hay que pedir la
+          evaluación» y no como un sí o un no.
+        </p>
+        <p>Montos y requisitos contrastados el {{ apoyosVerifiedAt }}.</p>
+      </ProseText>
     </section>
 
     <!-- ── 6. Qué hacer ──────────────────────────────────────────────────── -->

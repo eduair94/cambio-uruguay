@@ -53,7 +53,7 @@ describe('guía aguinaldo-casos-especiales-uruguay', () => {
     expect(text).toMatch(/18\.572/)
     expect(text).toMatch(/18\.091/)
     expect(text).toMatch(/19\.161/)
-    expect(text).not.toMatch(/\*\*|^#|\n- /m)
+    expect(text).not.toMatch(/\*\*|^#/m)
     expect(text).not.toMatch(/septiembre/i)
   })
 

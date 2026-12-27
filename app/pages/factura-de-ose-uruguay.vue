@@ -161,13 +161,21 @@ depende de vos.
       <h2 class="cu-section-title mb-4">Lo que esta página no publica, y por qué</h2>
       <VCard variant="flat" class="warn-card cu-panel pa-5">
         <p class="card-title mb-2">La tabla de tramos del cargo variable de agua</p>
-        <p class="mb-3">
-          El decreto la trae, pero sus filas mezclan dos unidades: las de los primeros tramos dicen
-          «por mes» y las siguientes «el m3». Leídas de corrido dan una escala que no sube de forma
-          pareja, y URSEA describe el cargo variable como un precio por metro cúbico creciente por
-          tramos, que es lo contrario. Con dos lecturas incompatibles y sin una segunda fuente que
-          las dirima, preferimos no publicar una tabla de la que sale tu cuenta del agua.
-        </p>
+        <ProseText class="mb-3">
+          <p>
+            El decreto la trae, pero con dos lecturas incompatibles y sin una segunda fuente que las
+            dirima, preferimos no publicar una tabla de la que sale tu cuenta del agua.
+          </p>
+          <p>
+            Sus filas mezclan dos unidades: las de los primeros tramos dicen «por mes» y las
+            siguientes «el m3».
+          </p>
+          <p>
+            Leídas de corrido, las filas dan una escala que no sube de forma pareja, y URSEA
+            describe el cargo variable como un precio por metro cúbico creciente por tramos, que es
+            lo contrario.
+          </p>
+        </ProseText>
         <p class="mb-0">
           El texto que rige es el del decreto:
           <a :href="decree.url" target="_blank" rel="noopener noreferrer">{{ decree.numero }}</a

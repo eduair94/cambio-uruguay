@@ -45,7 +45,7 @@ describe('guía me-quede-sin-trabajo-mutualista-fonasa-uruguay (reescritura 2026
     }
     // Segunda tanda: escrita el 2026-10-19 y releída el 2026-11-23 (BPS 23321 y 4802, ASSE, MSP).
     expect(g.updatedAt).toBe('2026-11-23')
-    expect(text()).not.toMatch(/\*\*|^#|\n- /m)
+    expect(text()).not.toMatch(/\*\*|^#/m)
     expect(text()).not.toMatch(/septiembre/i)
   })
 

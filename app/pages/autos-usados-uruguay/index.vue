@@ -89,18 +89,35 @@
             conteo es de avisos vistos, no de autos en venta en Uruguay.
           </li>
           <li>
-            Cómo está el mercado hoy —precios, qué modelo pierde más valor por año, qué se compra
-            con cada presupuesto— está en el
-            <NuxtLink :to="localePath(CAR_REPORT_PATH)">informe del mercado</NuxtLink>. Si no sabés
-            qué modelo te conviene, el
-            <NuxtLink :to="localePath(CAR_ADVISOR_PATH)">asesor de compra</NuxtLink> te dice qué año
-            te alcanza, cuánto sale tenerlo y cuánto cuestan sus repuestos, y las
-            <NuxtLink :to="localePath(CAR_QUESTIONS_PATH)">preguntas de quien compra</NuxtLink> ya
-            están contestadas con los avisos de hoy. Si vas a vender, el
-            <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador</NuxtLink> te dice cuánto se pide
-            hoy por el tuyo y la
-            <NuxtLink :to="localePath(CAR_SELL_PATH)">guía para vender</NuxtLink>, qué suma y qué
-            resta en el precio.
+            <ProseText class="mb-0">
+              <p>
+                Cómo está el mercado hoy (precios, qué modelo pierde más valor por año, qué se
+                compra con cada presupuesto) está en el
+                <NuxtLink :to="localePath(CAR_REPORT_PATH)">informe del mercado</NuxtLink>.
+              </p>
+              <p>Según lo que necesites, también tenés:</p>
+              <BulletList>
+                <li>
+                  <strong>Si no sabés qué modelo te conviene:</strong> el
+                  <NuxtLink :to="localePath(CAR_ADVISOR_PATH)">asesor de compra</NuxtLink> te dice
+                  qué año te alcanza, cuánto sale tenerlo y cuánto cuestan sus repuestos.
+                </li>
+                <li>
+                  <strong>Si tenés dudas de compra:</strong> las
+                  <NuxtLink :to="localePath(CAR_QUESTIONS_PATH)"
+                    >preguntas de quien compra</NuxtLink
+                  >
+                  ya están contestadas con los avisos de hoy.
+                </li>
+                <li>
+                  <strong>Si vas a vender:</strong> el
+                  <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador</NuxtLink> te dice cuánto
+                  se pide hoy por el tuyo y la
+                  <NuxtLink :to="localePath(CAR_SELL_PATH)">guía para vender</NuxtLink>, qué suma y
+                  qué resta en el precio.
+                </li>
+              </BulletList>
+            </ProseText>
           </li>
           <li>
             Los avisos cuyo vendedor declara deuda, choque, recupero de seguro o papeles pendientes

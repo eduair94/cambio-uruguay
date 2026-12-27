@@ -86,7 +86,13 @@ export const REQUESTED_FEATURES: readonly RequestedFeature[] = Object.freeze([
     built:
       'Quince fuentes públicas nuevas —cuatro de ellas bancos centrales— para Argentina, Brasil, Paraguay, Chile y Bolivia, unidas al tablero uruguayo propio. Seis endpoints (tablero, series diarias, inventario de series, comparación de rutas, conversión y catálogo de fuentes), tres páginas y series que arrancan en 2011 para los dólares argentinos y en 1995 para el fixing brasileño.',
     insight:
-      '"El dólar" de un país no es un número: Argentina publica siete precios simultáneos y Brasil tiene un fixing legal más un precio de mostrador que difiere un 6,5 %. Por eso cada cotización dice de qué tipo es. La sorpresa fue la fuente de respaldo internacional: el mismo día que salió, estaba 39 % equivocada en el boliviano y 12 % en el peso uruguayo mientras acertaba el peso argentino. Ahora una referencia internacional que contradice al banco central del país queda afuera, y el motivo se publica.',
+      '"El dólar" de un país no es un número, y por eso cada cotización dice de qué tipo es.\n' +
+      'Argentina publica siete precios simultáneos y Brasil tiene un fixing legal más un precio de mostrador que difiere un 6,5 %.\n' +
+      'La sorpresa fue la fuente de respaldo internacional. Esto pasaba el mismo día que salió:\n' +
+      '- Boliviano: estaba 39 % equivocada.\n' +
+      '- Peso uruguayo: estaba 12 % equivocada.\n' +
+      '- Peso argentino: acertaba.\n' +
+      'Ahora una referencia internacional que contradice al banco central del país queda afuera, y el motivo se publica.',
     links: [
       { to: '/cotizaciones-de-la-region', label: 'El tablero regional' },
       { to: '/api-cotizaciones-regionales', label: 'La API y su documentación' },

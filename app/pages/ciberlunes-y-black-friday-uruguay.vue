@@ -190,18 +190,27 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           al menos 10 % más alto que el máximo que registramos para esa misma oferta.
         </li>
       </BulletList>
-      <p class="text-body-2 mb-3">
-        Una oferta recién entra a esta comparación cuando lleva al menos 21 días en nuestro
-        historial y tiene al menos 10 días con precio dentro de esos 60. Y una salvedad que vale
-        para toda la página: <strong>sólo vemos las tiendas que relevamos</strong> para {{ ' '
-        }}<NuxtLink :to="localePath('/equipar-casa-uruguay')">equipar una casa</NuxtLink>,
-        <NuxtLink :to="localePath('/sillas-escritorio-uruguay')">sillas de escritorio</NuxtLink>,
-        <NuxtLink :to="localePath('/celulares-uruguay')">celulares</NuxtLink>,
-        <NuxtLink :to="localePath('/monopatines-electricos-uruguay')">monopatines</NuxtLink> y
-        <NuxtLink :to="localePath('/bicicletas-electricas-uruguay')">bicicletas eléctricas</NuxtLink
-        >; una tienda fuera de esa lista puede tener una baja real o un precio tachado por encima de
-        su historial y esta página no lo va a mostrar, simplemente porque no lo medimos.
-      </p>
+      <ProseText class="text-body-2 mb-3">
+        <p>
+          Una oferta recién entra a esta comparación cuando lleva al menos 21 días en nuestro
+          historial y tiene al menos 10 días con precio dentro de esos 60.
+        </p>
+        <p>
+          Y una salvedad que vale para toda la página:
+          <strong>sólo vemos las tiendas que relevamos</strong> para {{ ' '
+          }}<NuxtLink :to="localePath('/equipar-casa-uruguay')">equipar una casa</NuxtLink>,
+          <NuxtLink :to="localePath('/sillas-escritorio-uruguay')">sillas de escritorio</NuxtLink>,
+          <NuxtLink :to="localePath('/celulares-uruguay')">celulares</NuxtLink>,
+          <NuxtLink :to="localePath('/monopatines-electricos-uruguay')">monopatines</NuxtLink> y
+          <NuxtLink :to="localePath('/bicicletas-electricas-uruguay')"
+            >bicicletas eléctricas</NuxtLink
+          >.
+        </p>
+        <p>
+          Una tienda fuera de esa lista puede tener una baja real o un precio tachado por encima de
+          su historial y esta página no lo va a mostrar, simplemente porque no lo medimos.
+        </p>
+      </ProseText>
       <p v-if="current" class="text-body-2 text-medium-emphasis mb-0">
         {{ isToday ? 'Hoy' : `El ${snapshotDayLabel}` }} revisamos
         {{ current.analyzed.toLocaleString('es-UY') }}
@@ -313,16 +322,23 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
         <h2 id="tachados-title" class="cu-block-title mb-1">
           Precios tachados por tienda: cuántos quedan por encima de lo que registramos
         </h2>
-        <p class="text-body-2 text-medium-emphasis mb-3">
-          Para cada tienda con al menos 5 ofertas que pudimos clasificar con precio tachado
-          {{ isToday ? 'hoy' : `el ${snapshotDayLabel}` }}, contamos cuántas de esas muestran un
-          precio de lista al menos 10 % por encima del máximo que registramos en los 60 días
-          anteriores (con al menos 10 días de datos). <strong>Un 0 es un 0</strong>: significa que
-          ninguno de sus tachados quedó al menos 10 % por encima de ese máximo, no que la tienda no
-          tenga descuentos. Es un conteo y una proporción contra nuestro propio historial, no una
-          acusación: puede haber una explicación que no medimos, y esto no prueba que un precio
-          anterior no haya existido.
-        </p>
+        <ProseText class="text-body-2 text-medium-emphasis mb-3">
+          <p>
+            Para cada tienda con al menos 5 ofertas que pudimos clasificar con precio tachado
+            {{ isToday ? 'hoy' : `el ${snapshotDayLabel}` }}, contamos cuántas muestran un precio de
+            lista al menos 10 % por encima del máximo que registramos en los 60 días anteriores (con
+            al menos 10 días de datos).
+          </p>
+          <p>
+            <strong>Un 0 es un 0</strong>: significa que ninguno de sus tachados quedó al menos 10 %
+            por encima de ese máximo, no que la tienda no tenga descuentos.
+          </p>
+          <p>
+            Es un conteo y una proporción contra nuestro propio historial, no una acusación: puede
+            haber una explicación que no medimos, y esto no prueba que un precio anterior no haya
+            existido.
+          </p>
+        </ProseText>
         <p v-if="!sellerRows.length" class="empty-note">
           {{ isToday ? 'Hoy' : `El ${snapshotDayLabel}` }} ninguna tienda llegó a las 5 ofertas con
           precio tachado.

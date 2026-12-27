@@ -696,7 +696,9 @@ const GROUND_BY_CASE: Record<RecordingCaseId, string> = {
   broma:
     'Mi imagen es un dato personal. La Ley 18.331 de Protección de Datos Personales me reconoce el derecho a solicitar su supresión, y el artículo 21 de la Ley 9.739 exige el consentimiento expreso de la persona retratada. No presté ese consentimiento.',
   intimo:
-    'El artículo 92 de la Ley 19.580 castiga con pena de seis meses de prisión a dos años de penitenciaría a quien difunda, revele, exhiba o ceda a terceros imágenes o grabaciones de una persona con contenido íntimo o sexual sin su autorización. El mismo artículo dispone que los administradores de sitios que, notificados de la falta de autorización, no retiren las imágenes de inmediato, serán sancionados con la misma pena. Con esta comunicación quedan notificados.',
+    'El artículo 92 de la Ley 19.580 castiga con pena de seis meses de prisión a dos años de penitenciaría a quien difunda, revele, exhiba o ceda a terceros imágenes o grabaciones de una persona con contenido íntimo o sexual sin su autorización.\n' +
+    'El mismo artículo dispone que los administradores de sitios que, notificados de la falta de autorización, no retiren las imágenes de inmediato, serán sancionados con la misma pena.\n' +
+    'Con esta comunicación quedan notificados.',
   menor:
     'La persona que aparece en el video es menor de dieciocho años. El artículo 11 del Código de la Niñez y la Adolescencia establece que todo niño y adolescente tiene derecho a que se respete la privacidad de su vida y a que no se utilice su imagen en forma lesiva. El artículo 92 de la Ley 19.580 agrega que la autorización otorgada por una persona menor de dieciocho años no se considera válida en ningún caso.',
   comercial:

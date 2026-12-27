@@ -133,7 +133,11 @@ export const INVALIDITY_RESIDENCY_RULE =
   'La misma que la vía por vejez: residir en el país al menos 10 de los últimos 20 años. Los menores de edad están exceptuados de ese requisito.'
 
 export const INVALIDITY_MEANS_TEST =
-  'Con discapacidad severa, el BPS NO pide prueba de carencia de recursos: el dictamen médico de incapacidad severa alcanza (Resolución de Directorio 32-30/2006). Por la vía de incapacidad común sí se evalúa la carencia de recursos, y el ingreso propio se trata distinto que en la pensión a la vejez: se descuenta el 33 % de lo que exceda el equivalente a tres pensiones, en lugar del 50 % desde el primer peso. Los umbrales del núcleo conviviente (4 BPC por persona) y de los familiares obligados no convivientes (10 a 13 BPC) son los mismos.'
+  'Con discapacidad severa, el BPS NO pide prueba de carencia de recursos: el dictamen médico de incapacidad severa alcanza (Resolución de Directorio 32-30/2006).\n' +
+  'Por la vía de incapacidad común sí se evalúa la carencia de recursos, así:\n' +
+  '- Ingreso propio: se trata distinto que en la pensión a la vejez, porque se descuenta el 33 % de lo que exceda el equivalente a tres pensiones, en lugar del 50 % desde el primer peso.\n' +
+  '- Núcleo conviviente: el umbral es el mismo que en la pensión a la vejez (4 BPC por persona).\n' +
+  '- Familiares obligados no convivientes: los umbrales también son los mismos (10 a 13 BPC).'
 
 export const INVALIDITY_LAPSE_RULE =
   'Igual que la pensión a la vejez: si no la cobrás durante tres meses consecutivos, la prestación se suspende.'

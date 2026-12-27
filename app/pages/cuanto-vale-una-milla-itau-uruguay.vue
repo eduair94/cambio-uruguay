@@ -22,15 +22,22 @@
           ¿Cuánto vale una milla de Itaú?
           <span class="hero-title-accent"> Itaú no lo publica, así que hay que despejarlo </span>
         </h1>
-        <p class="hero-lead">
-          La maniobra: dejar la plata rindiendo en Prex o Mercado Pago y pasarla a Itaú sólo para
-          comprar, para que las compras acumulen millas. A diferencia de pagar todo con crédito,
-          <strong>ésta puede dejar plata de verdad</strong>: con la Volar de débito cobrás las tres
-          cosas a la vez —el rendimiento, los dos puntos de IVA y las millas—. Lo único que no se
-          puede calcular es cuánto valen esas millas, porque
-          <strong>Itaú no tarifa la milla en ningún lado</strong>. Acá está el umbral que tiene que
-          superar la tuya, y cómo medirla en una consulta.
-        </p>
+        <ProseText class="hero-lead">
+          <p>
+            La maniobra: dejar la plata rindiendo en Prex o Mercado Pago y pasarla a Itaú sólo para
+            comprar, para que las compras acumulen millas.
+          </p>
+          <p>
+            A diferencia de pagar todo con crédito,
+            <strong>ésta puede dejar plata de verdad</strong>: con la Volar de débito cobrás las
+            tres cosas a la vez, el rendimiento, los dos puntos de IVA y las millas.
+          </p>
+          <p>
+            Lo único que no se puede calcular es cuánto valen esas millas, porque
+            <strong>Itaú no tarifa la milla en ningún lado</strong>. Acá está el umbral que tiene
+            que superar la tuya, y cómo medirla en una consulta.
+          </p>
+        </ProseText>
         <div class="hero-meta">
           <span class="hero-spoiler">
             <VIcon size="16" class="mr-2">mdi-information-outline</VIcon>

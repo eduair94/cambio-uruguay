@@ -135,10 +135,9 @@ describe('carTransferFees — el párrafo de entrada de la página', () => {
     join(__dirname, '..', '..', 'pages', 'cuanto-sale-transferir-un-auto-uruguay.vue'),
     'utf8'
   )
-  const lead = (page.match(/<p class="(?:cu-)?lead[^"]*">([\s\S]*?)<\/p>/)?.[1] ?? '').replace(
-    /\s+/g,
-    ' '
-  )
+  const lead = (
+    page.match(/<ProseText class="cu-lead[^"]*"\s*>([\s\S]*?)<\/ProseText>/)?.[1] ?? ''
+  ).replace(/\s+/g, ' ')
 
   it('no dice que cada intendencia publique su lista: diez no tienen ficha en el catálogo', () => {
     expect(CAR_TRANSFER_NO_FICHA).toHaveLength(URUGUAY_DEPARTMENTS - carTransferCoveredCount())

@@ -98,18 +98,29 @@
          con el tiempo (Decreto-Ley 14.412, arts. 64 y 66); la patente, la intendencia y los servicios
          se consultan en cada acreedor. Los dos enlaces son los que el lector de esta página necesita
          después de leer «son dos cosas distintas». -->
-    <p class="text-body-2 mb-6">
-      Hay deudas que no están en ninguno de los dos. Si lo que rebotó fue un cheque, el registro que
-      te alcanza es un tercero, el de infractores que lleva el Banco Central (Decreto-Ley 14.412,
-      art. 66), y de ése no se sale con el tiempo: la rehabilitación se pide y el BCU la concede «en
-      los casos debidamente justificados» (art. 64). Lo explicamos en
-      <NuxtLink :to="localePath('/cheques-uruguay')">cheques sin fondos y diferidos</NuxtLink>. Y la
-      patente, los tributos de la intendencia o las facturas de UTE, OSE y Antel se consultan en
-      cada acreedor, cada uno con su dato: dónde y con qué, en
-      <NuxtLink :to="localePath('/guias/como-saber-si-tengo-deudas-uruguay')"
-        >cómo saber si tengo deudas</NuxtLink
-      >.
-    </p>
+    <ProseText class="text-body-2 mb-6">
+      <p>Hay deudas que no están en ninguno de los dos.</p>
+      <BulletList>
+        <li>
+          <strong>Si lo que rebotó fue un cheque:</strong> el registro que te alcanza es un tercero,
+          el de infractores que lleva el Banco Central (Decreto-Ley 14.412, art. 66). Lo explicamos
+          en
+          <NuxtLink :to="localePath('/cheques-uruguay')">cheques sin fondos y diferidos</NuxtLink>.
+        </li>
+        <li>
+          <strong>Cómo se sale de ese registro:</strong> no se sale con el tiempo. La rehabilitación
+          se pide y el BCU la concede «en los casos debidamente justificados» (art. 64).
+        </li>
+        <li>
+          <strong>Patente, tributos y facturas:</strong> la patente, los tributos de la intendencia
+          o las facturas de UTE, OSE y Antel se consultan en cada acreedor, cada uno con su dato.
+          Dónde y con qué, en
+          <NuxtLink :to="localePath('/guias/como-saber-si-tengo-deudas-uruguay')"
+            >cómo saber si tengo deudas</NuxtLink
+          >.
+        </li>
+      </BulletList>
+    </ProseText>
 
     <!-- What actually happens -->
     <h2 class="cu-block-title mb-1">¿Qué pasa si estoy en clearing?</h2>

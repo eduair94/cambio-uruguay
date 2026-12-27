@@ -25,7 +25,7 @@
           <VDivider class="mb-6" />
 
           <!-- Intro -->
-          <p class="text-body-1 text-grey-lighten-1 hub-intro mb-6">{{ hub.intro }}</p>
+          <ProseText class="text-body-1 text-grey-lighten-1 hub-intro mb-6" :text="hub.intro" />
 
           <!-- Guides in this hub -->
           <h2 class="cu-section-title mb-4">{{ guides.length }} guías sobre este tema</h2>

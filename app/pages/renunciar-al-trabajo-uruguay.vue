@@ -6,16 +6,28 @@
       <h1 class="cu-page-title mb-4">
         Renuncié en Uruguay: qué me tienen que pagar y en qué plazo
       </h1>
-      <p class="cu-lead mt-0 mb-6">
-        Renunciar no es irse con las manos vacías. El MTSS dice qué debe abonar la empresa cuando el
-        vínculo termina por decisión del trabajador:
-        <strong>la licencia no gozada, el salario vacacional y el aguinaldo generado</strong>. Lo
-        único que se pierde es la indemnización por despido, porque el despido lo decide el
-        empleador. Y hay un plazo: no está escrito en ninguna norma laboral, así que el MTSS remite
-        al <strong>artículo 1440 del Código Civil</strong> —exigible a los
-        <strong>10 días corridos</strong>— y el artículo 29 de la Ley 18.572 le suma un
-        <strong>recargo automático del 10 %</strong> si no la pagan.
-      </p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>
+          Renunciar no es irse con las manos vacías. Lo único que se pierde es la indemnización por
+          despido, porque el despido lo decide el empleador.
+        </p>
+        <BulletList>
+          <li>
+            <strong>Qué debe abonar la empresa:</strong> cuando el vínculo termina por decisión del
+            trabajador, el MTSS dice que son
+            <strong>la licencia no gozada, el salario vacacional y el aguinaldo generado</strong>.
+          </li>
+          <li>
+            <strong>Plazo:</strong> no está escrito en ninguna norma laboral, así que el MTSS remite
+            al <strong>artículo 1440 del Código Civil</strong> —exigible a los
+            <strong>10 días corridos</strong>—.
+          </li>
+          <li>
+            <strong>Si no pagan:</strong> el artículo 29 de la Ley 18.572 suma un
+            <strong>recargo automático del 10 %</strong>.
+          </li>
+        </BulletList>
+      </ProseText>
 
       <KeyNote icon="mdi-cash-clock" label="El dato que casi nadie usa">
         El recargo del 10 % corre <em>automáticamente</em>. El artículo 29 de la Ley 18.572 dispone

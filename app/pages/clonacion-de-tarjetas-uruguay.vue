@@ -29,14 +29,20 @@
     <!-- De dónde salió -->
     <VCard variant="tonal" color="primary" class="pa-4 pa-md-6 mb-8">
       <div class="clon-block-title mb-2">De dónde salió esto</div>
-      <p class="text-body-2 mb-3">
-        Un hilo de r/uruguay de setiembre de 2026: alguien va a pedir su primera tarjeta de crédito,
-        lee los casos de clonación del propio sub y pregunta tres cosas concretas. ¿Cómo las clonan?
-        ¿Le filtraron los sistemas al banco? ¿<strong
-          >Sirve ponerle cinta negra arriba de los números</strong
-        >? Y una cuarta, que es la que más circula: su tarjeta no tiene Apple Pay, ¿eso lo deja
-        expuesto? Las cuatro están contestadas acá abajo, con la fuente de cada afirmación al lado.
-      </p>
+      <ProseText class="text-body-2 mb-3">
+        <p>
+          Un hilo de r/uruguay de setiembre de 2026: alguien va a pedir su primera tarjeta de
+          crédito, lee los casos de clonación del propio sub y pregunta tres cosas concretas, y una
+          cuarta, que es la que más circula.
+        </p>
+        <BulletList>
+          <li>¿Cómo las clonan?</li>
+          <li>¿Le filtraron los sistemas al banco?</li>
+          <li>¿<strong>Sirve ponerle cinta negra arriba de los números</strong>?</li>
+          <li>Su tarjeta no tiene Apple Pay, ¿eso lo deja expuesto?</li>
+        </BulletList>
+        <p>Las cuatro están contestadas acá abajo, con la fuente de cada afirmación al lado.</p>
+      </ProseText>
       <p class="text-body-2 mb-0">
         Y una segunda vuelta: esta página se publicó <em>en</em> ese hilo, y lo que volvió fue una
         corrección.

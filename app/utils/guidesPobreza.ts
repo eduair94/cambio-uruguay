@@ -420,7 +420,15 @@ export const pobrezaGuides: readonly Guide[] = [
       },
       {
         q: '¿La línea de pobreza es requisito para algún beneficio?',
-        a: `Para el Monotributo Social Mides, sí: la ${POVERTY_LINE_LEGAL.monotributoSocial.law} exige que los integrantes del emprendimiento vivan en hogares por debajo de la línea de pobreza del INE o en situación de vulnerabilidad socioeconómica. La asignación familiar del Plan de Equidad no la nombra: la ${POVERTY_LINE_LEGAL.asignacionFamiliar.law} manda medir la vulnerabilidad con criterios estadísticos que tienen en cuenta, entre otros factores, los ingresos del hogar, sus condiciones habitacionales, su composición, las características de sus integrantes y su situación sanitaria.`,
+        a:
+          'Para el Monotributo Social Mides, sí. La asignación familiar del Plan de Equidad no la nombra.\n' +
+          `Para el Monotributo Social Mides, la ${POVERTY_LINE_LEGAL.monotributoSocial.law} exige que los integrantes del emprendimiento vivan en hogares en una de estas situaciones: por debajo de la línea de pobreza del INE o en vulnerabilidad socioeconómica.\n` +
+          `Para la asignación familiar, la ${POVERTY_LINE_LEGAL.asignacionFamiliar.law} manda medir la vulnerabilidad con criterios estadísticos que tienen en cuenta, entre otros factores:\n` +
+          '- Los ingresos del hogar.\n' +
+          '- Sus condiciones habitacionales.\n' +
+          '- Su composición.\n' +
+          '- Las características de sus integrantes.\n' +
+          '- Su situación sanitaria.',
       },
       {
         q: '¿Cuánta gente está bajo la línea de pobreza?',

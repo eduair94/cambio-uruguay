@@ -18,14 +18,28 @@
 
     <h1 class="cu-page-title mb-3">¿Qué pasa si no pagás la factura de Antel?</h1>
 
-    <p class="text-body-1 mb-4" style="max-width: 68ch">
-      Antel no corta por días sino por facturas. En telefonía fija, la primera factura adeudada sólo
-      genera la multa del 5 % y la segunda impaga bloquea las llamadas salientes; en móvil, una
-      factura impaga ya bloquea salientes y dos consecutivas bloquean todo. La mora corre desde el
-      mismo día del vencimiento y sin aviso. Pagada la deuda no hay desbloqueo manual: 48 horas
-      hábiles el fijo y 72 horas internet, sin cargo de reconexión. Acá están las tres escaleras que
-      publica Antel, con el documento al lado, y marcado lo que no publica.
-    </p>
+    <ProseText class="text-body-1 mb-4" style="max-width: 68ch">
+      <p>Antel no corta por días sino por facturas.</p>
+      <BulletList>
+        <li>
+          <strong>En telefonía fija:</strong> la primera factura adeudada sólo genera la multa del 5
+          % y la segunda impaga bloquea las llamadas salientes.
+        </li>
+        <li>
+          <strong>En móvil:</strong> una factura impaga ya bloquea salientes y dos consecutivas
+          bloquean todo.
+        </li>
+        <li><strong>La mora:</strong> corre desde el mismo día del vencimiento y sin aviso.</li>
+        <li>
+          <strong>Pagada la deuda:</strong> no hay desbloqueo manual: 48 horas hábiles el fijo y 72
+          horas internet, sin cargo de reconexión.
+        </li>
+      </BulletList>
+      <p>
+        Acá están las tres escaleras que publica Antel, con el documento al lado, y marcado lo que
+        no publica.
+      </p>
+    </ProseText>
 
     <OwnVideoHook page="/que-pasa-si-no-pago-antel" class="mb-6" />
 

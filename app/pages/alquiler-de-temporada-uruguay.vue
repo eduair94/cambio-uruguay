@@ -47,19 +47,26 @@
               <p class="text-body-2 temporada-card-body">{{ rule.detail }}</p>
             </VCard>
             <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
-              <p class="text-body-2 temporada-alert">
-                <strong>La sanción del abuso mira al dueño, no al inquilino.</strong> Es la parte
-                del literal que casi nunca se cita: si se comprueba que el contrato de temporada se
-                usó para disfrazar un alquiler de vivienda permanente, el condenado
-                «preceptivamente» en tributos, costos y daños y perjuicios es el arrendador. Si lo
-                que buscás es un alquiler para vivir todo el año, el directorio está en
-                <NuxtLink :to="localePath('/alquileres-uruguay')" class="cu-link">
-                  alquileres</NuxtLink
-                >, y los plazos del régimen común en
-                <NuxtLink :to="localePath('/desalojo-de-alquiler-uruguay')" class="cu-link">
-                  desalojo</NuxtLink
-                >.
-              </p>
+              <ProseText class="text-body-2 temporada-alert">
+                <p>
+                  <strong>La sanción del abuso mira al dueño, no al inquilino.</strong> Es la parte
+                  del literal que casi nunca se cita.
+                </p>
+                <p>
+                  Si se comprueba que el contrato de temporada se usó para disfrazar un alquiler de
+                  vivienda permanente, el condenado «preceptivamente» en tributos, costos y daños y
+                  perjuicios es el arrendador.
+                </p>
+                <p>
+                  Si lo que buscás es un alquiler para vivir todo el año, el directorio está en
+                  <NuxtLink :to="localePath('/alquileres-uruguay')" class="cu-link">
+                    alquileres</NuxtLink
+                  >, y los plazos del régimen común en
+                  <NuxtLink :to="localePath('/desalojo-de-alquiler-uruguay')" class="cu-link">
+                    desalojo</NuxtLink
+                  >.
+                </p>
+              </ProseText>
             </VAlert>
           </section>
 

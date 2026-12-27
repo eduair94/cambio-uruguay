@@ -136,16 +136,25 @@
       <h2 id="ine-origin" class="cu-section-title ine-h2">De dónde sale la idea</h2>
       <div class="ine-origin">
         <div class="ine-origin__text">
-          <p class="ine-prose">
-            El
-            <a v-bind="spainLink">servidor MCP del INE de España</a>
-            resolvió bien lo difícil: que un asistente no pueda contestar una estadística sin pasar
-            por la fuente. Lo copiamos tal cual —los mismos cinco nombres de herramientas, el mismo
-            orden obligatorio, las consultas en lote, el último dato por defecto y la fuente en cada
-            respuesta— y le pusimos debajo lo que en Uruguay falta: un catálogo armado recorriendo
-            el sitio del INE y un lector que entiende sus planillas, incluidos los trimestres
-            móviles de la Encuesta Continua de Hogares.
-          </p>
+          <ProseText class="ine-prose">
+            <p>
+              El <a v-bind="spainLink">servidor MCP del INE de España</a> resolvió bien lo difícil:
+              que un asistente no pueda contestar una estadística sin pasar por la fuente.
+            </p>
+            <p>Lo copiamos tal cual:</p>
+            <BulletList>
+              <li>los mismos cinco nombres de herramientas</li>
+              <li>el mismo orden obligatorio</li>
+              <li>las consultas en lote</li>
+              <li>el último dato por defecto</li>
+              <li>la fuente en cada respuesta</li>
+            </BulletList>
+            <p>
+              Y le pusimos debajo lo que en Uruguay falta: un catálogo armado recorriendo el sitio
+              del INE y un lector que entiende sus planillas, incluidos los trimestres móviles de la
+              Encuesta Continua de Hogares.
+            </p>
+          </ProseText>
           <p class="ine-prose">
             No comparte código con el español: está escrito de nuevo en TypeScript, con licencia
             MIT. Tampoco es un producto del INE de Uruguay; los datos son del INE y de las fuentes

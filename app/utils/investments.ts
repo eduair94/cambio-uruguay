@@ -712,7 +712,12 @@ export const CUSTODY_INSOLVENCY: Readonly<{
   sources: readonly { label: string; url: string }[]
 }> = Object.freeze({
   thesis:
-    'Si tu corredor de bolsa quiebra, tus títulos no entran en la quiebra. La Ley 18.627 dice que el dinero y los valores que el intermediario mantiene en custodia por cuenta de sus clientes no integran la masa activa de la liquidación y no pueden embargarse por deudas suyas. Eso no es un seguro: no hay en Uruguay ningún fondo que te reponga lo que el corredor perdió, mezcló o nunca compró. Lo que la ley te da es que tus títulos no sirvan para pagarle a los acreedores del corredor, y eso vale exactamente lo que valga el registro donde figura que son tuyos. Por eso la pregunta útil no es "¿está garantizado?" sino "¿dónde está anotado que es mío y quién lo custodia?".',
+    'Si tu corredor de bolsa quiebra, tus títulos no entran en la quiebra. Eso no es un seguro: no hay en Uruguay ningún fondo que te reponga lo que el corredor perdió, mezcló o nunca compró.\n' +
+    'La Ley 18.627 dice esto del dinero y los valores que el intermediario mantiene en custodia por cuenta de sus clientes:\n' +
+    '- No integran la masa activa de la liquidación.\n' +
+    '- No pueden embargarse por deudas del intermediario.\n' +
+    'Lo que la ley te da es que tus títulos no sirvan para pagarle a los acreedores del corredor, y eso vale exactamente lo que valga el registro donde figura que son tuyos.\n' +
+    'Por eso la pregunta útil no es "¿está garantizado?" sino "¿dónde está anotado que es mío y quién lo custodia?".',
   protections: [
     {
       title: 'Tus valores no integran la masa de la liquidación',
@@ -913,7 +918,19 @@ export const CUSTODY_INSOLVENCY: Readonly<{
     'Guardá los estados de cuenta y leelos. Te los deben mandar al menos una vez por mes, dentro de los 7 días corridos del cierre, con operaciones, costos, posiciones en efectivo y en valores y rentabilidad anual (RNMV art. 212, redacción de la Circular 2504, vigente desde el 24/06/2026 con 180 días de adecuación). Es la prueba de qué tenés y cuánto.',
     'Pedí por escrito el nombre de la institución donde quedan depositados tus fondos y custodiados tus valores, su jurisdicción, sus reguladores y su calificación de riesgo. No es un favor: es información mínima obligatoria (RNMV art. 210 lit. g, redacción de la Circular 2504, vigente desde el 24/06/2026 con 180 días de adecuación: si te dicen que lo están implementando, están en plazo).',
     'Si operás por cuenta global, revisá que el contrato tenga tu consentimiento expreso y previo, de forma clara y destacada, y que el estado de cuenta discrimine tus transacciones y muestre tu posición consolidada (RNMV arts. 209.4 y 212, ambos con la misma adecuación de 180 días desde el 24/06/2026).',
-    'Antes de transferir, verificá que el intermediario esté autorizado e inscripto ante la Superintendencia de Servicios Financieros: necesita esa autorización para actuar y está sujeto a la fiscalización de la SSF (Ley 18.627, arts. 95 y 96), y la norma le exige poner a tu disposición el certificado de la Bolsa de Valores que lo habilita, cuando corresponda, y la Comunicación de inscripción en el Registro del Mercado de Valores (RNMV art. 210, párrafo segundo). Eso pedilo hoy y no aceptes que te lo pateen: el deber ya estaba idéntico en la redacción anterior del artículo (Circular 2320, vigente desde el 22/01/2019) y palabra por palabra en la RNMV de enero de 2015; al asesor de inversión el art. 211 le impone el mismo deber y sigue bajo la Circular 2320, sin plazo. Estar inscripto significa que acreditó los requisitos del art. 97, no que el BCU respalde a la entidad; operar con alguien no autorizado te deja fuera de esa supervisión. Lo que no encontramos es norma que diga que la falta de registro haga caer la separación patrimonial: la ley define al intermediario por lo que hace —quien opera de forma profesional y habitual entre oferentes y demandantes de valores (art. 94)— y el art. 109 le da esa separación a la categoría, no al inscripto.',
+    'Antes de transferir, verificá que el intermediario esté autorizado e inscripto ante la Superintendencia de Servicios Financieros (SSF).\n' +
+      'Necesita esa autorización para actuar y está sujeto a la fiscalización de la SSF (Ley 18.627, arts. 95 y 96).\n' +
+      'La norma le exige poner a tu disposición dos documentos (RNMV art. 210, párrafo segundo):\n' +
+      '- Certificado de la Bolsa de Valores: el que lo habilita, cuando corresponda.\n' +
+      '- Comunicación de inscripción: la del Registro del Mercado de Valores.\n' +
+      'Eso pedilo hoy y no aceptes que te lo pateen. El deber ya estaba en normas anteriores y también alcanza al asesor de inversión:\n' +
+      '- Redacción anterior del artículo: el deber ya estaba idéntico (Circular 2320, vigente desde el 22/01/2019).\n' +
+      '- RNMV de enero de 2015: ya estaba palabra por palabra.\n' +
+      '- Asesor de inversión: el art. 211 le impone el mismo deber y sigue bajo la Circular 2320, sin plazo.\n' +
+      'Estar inscripto significa que acreditó los requisitos del art. 97, no que el BCU respalde a la entidad. Operar con alguien no autorizado te deja fuera de esa supervisión.\n' +
+      'Lo que no encontramos es norma que diga que la falta de registro haga caer la separación patrimonial:\n' +
+      '- Definición de intermediario: la ley lo define por lo que hace, quien opera de forma profesional y habitual entre oferentes y demandantes de valores (art. 94).\n' +
+      '- Separación patrimonial: el art. 109 se la da a la categoría, no al inscripto.',
     'Si tenés valores escriturales, preguntá cuál es la entidad registrante y pedí la certificación de tu posición. La titularidad se prueba en el registro, no en el resumen de la app.',
     'Dejá de buscar un fondo que te reponga: no existe. Lo que sí existe es el rastro documental de que esos títulos son tuyos, y ese rastro lo tenés que juntar vos mientras todo funciona bien.',
   ],

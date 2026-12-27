@@ -4,23 +4,39 @@
       <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">SUELDO Y APORTES</VChip>
       <h1 class="cu-page-title mb-4">Salario vacacional en Uruguay: cuándo se cobra y cuánto es</h1>
-      <p class="cu-lead mt-0 mb-6">
-        El salario vacacional —su nombre legal es
-        <strong>suma para el mejor goce de la licencia</strong>— se paga
-        <strong>antes de que empiece la licencia</strong> y en proporción a los días que te vas a
-        tomar, y su mínimo es el <strong>100 % del jornal líquido de vacaciones</strong> por cada
-        día (Ley 16.101). No lleva aportes al BPS, pero sí paga IRPF, aparte del resto del sueldo.
-        La licencia son <strong>20 días</strong>, más un día complementario por cada cuatro años de
-        antigüedad en la misma empresa a partir de los cinco (21 a los 5 años, 22 a los 8, 23 a los
-        12; Ley 12.590). Más abajo hay un <a href="#simulador" class="lead-link">simulador</a> que
-        arma el número con tu sueldo, y si no sabés cuántos días te tocan, la
-        <NuxtLink
-          :to="localePath('/herramientas/calculadora-licencia-y-salario-vacacional')"
-          class="lead-link"
-          >calculadora de licencia y salario vacacional</NuxtLink
-        >
-        los saca de tu fecha de ingreso, también si entraste este año o te vas de la empresa.
-      </p>
+      <ProseText class="cu-lead mt-0 mb-6">
+        <p>
+          El salario vacacional se paga <strong>antes de que empiece la licencia</strong> y en
+          proporción a los días que te vas a tomar, y su mínimo es el
+          <strong>100 % del jornal líquido de vacaciones</strong> por cada día (Ley 16.101).
+        </p>
+        <p>
+          Su nombre legal es <strong>suma para el mejor goce de la licencia</strong>. No lleva
+          aportes al BPS, pero sí paga IRPF, aparte del resto del sueldo.
+        </p>
+        <p>
+          La licencia son <strong>20 días</strong>, más un día complementario por cada cuatro años
+          de antigüedad en la misma empresa a partir de los cinco (Ley 12.590):
+        </p>
+        <BulletList>
+          <li><strong>A los 5 años:</strong> 21 días.</li>
+          <li><strong>A los 8 años:</strong> 22 días.</li>
+          <li><strong>A los 12 años:</strong> 23 días.</li>
+        </BulletList>
+        <p>
+          Más abajo hay un <a href="#simulador" class="lead-link">simulador</a> que arma el número
+          con tu sueldo.
+        </p>
+        <p>
+          Si no sabés cuántos días te tocan, la
+          <NuxtLink
+            :to="localePath('/herramientas/calculadora-licencia-y-salario-vacacional')"
+            class="lead-link"
+            >calculadora de licencia y salario vacacional</NuxtLink
+          >
+          los saca de tu fecha de ingreso, también si entraste este año o te vas de la empresa.
+        </p>
+      </ProseText>
 
       <KeyNote
         icon="mdi-calculator-variant-outline"
@@ -59,17 +75,25 @@
       </StepList>
 
       <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
-        <p class="note-text mb-0">
-          <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />
-          <strong
-            >Si te lo pagaron después de volver, o todo junto a fin de año sin haber salido de
-            licencia,</strong
-          >
-          no es lo que dice la norma. La suma va antes de cada tramo y en proporción a sus días
-          (Decreto 615/989, arts. 6 y 7); pagarla toda en el primer tramo sólo vale porque es más
-          favorable, no porque sea exigible. Un crédito laboral impago genera además, desde que es
-          exigible, un recargo automático del 10 % a favor del trabajador (Ley 18.572, art. 29).
-        </p>
+        <ProseText class="note-text mb-0">
+          <p>
+            <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />
+            <strong
+              >Si te lo pagaron después de volver, o todo junto a fin de año sin haber salido de
+              licencia,</strong
+            >
+            no es lo que dice la norma.
+          </p>
+          <p>
+            La suma va antes de cada tramo y en proporción a sus días (Decreto 615/989, arts. 6 y
+            7). Pagarla toda en el primer tramo sólo vale porque es más favorable, no porque sea
+            exigible.
+          </p>
+          <p>
+            Un crédito laboral impago genera además, desde que es exigible, un recargo automático
+            del 10 % a favor del trabajador (Ley 18.572, art. 29).
+          </p>
+        </ProseText>
       </VCard>
     </section>
 
@@ -107,18 +131,32 @@
       </VTable>
 
       <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
-        <p class="note-text mb-0">
-          <VIcon icon="mdi-information-outline" color="warning" size="18" class="mr-1" />
-          El derecho a la licencia entera se genera al completar
-          <strong>12 meses, 24 quincenas o 52 semanas</strong> de trabajo, con uno o varios patronos
-          (Ley 12.590, art. 4). Quien todavía no llegó genera licencia
-          <strong>proporcional</strong>, ajustada al año civil hasta el 31 de diciembre. Si hay
-          convenio colectivo aprobado, la licencia puede partirse en dos períodos continuos, con el
-          tramo menor nunca por debajo de <strong>10 días</strong>. Y no hubo ningún cambio legal de
-          la licencia anual ni del salario vacacional con vigencia en 2026: lo más reciente que el
-          MTSS lista en su régimen de licencia es el subsidio por paternidad de la Ley 20.312, del 2
-          de agosto de 2024, que no toca nada de esto.
-        </p>
+        <ProseText class="note-text mb-0">
+          <p>
+            <VIcon icon="mdi-information-outline" color="warning" size="18" class="mr-1" /> El
+            derecho a la licencia entera se genera al completar
+            <strong>12 meses, 24 quincenas o 52 semanas</strong> de trabajo, con uno o varios
+            patronos (Ley 12.590, art. 4).
+          </p>
+          <BulletList>
+            <li>
+              <strong>Quien todavía no llegó:</strong> genera licencia
+              <strong>proporcional</strong>, ajustada al año civil hasta el 31 de diciembre.
+            </li>
+            <li>
+              <strong>Si hay convenio colectivo aprobado:</strong> la licencia puede partirse en dos
+              períodos continuos, con el tramo menor nunca por debajo de <strong>10 días</strong>.
+            </li>
+            <li>
+              <strong>Cambios legales:</strong> no hubo ninguno de la licencia anual ni del salario
+              vacacional con vigencia en 2026.
+            </li>
+          </BulletList>
+          <p>
+            Lo más reciente que el MTSS lista en su régimen de licencia es el subsidio por
+            paternidad de la Ley 20.312, del 2 de agosto de 2024, que no toca nada de esto.
+          </p>
+        </ProseText>
       </VCard>
     </section>
 
@@ -145,19 +183,33 @@
           <span class="cu-formula-op">=</span>
           <span class="cu-term cu-term-result">salario vacacional mínimo</span>
         </div>
-        <p class="formula-note text-body-2 text-medium-emphasis mb-0">
-          Para un mensual, el MTSS lo dice en una frase: «a ese sueldo mensual se le hacen los
-          descuentos, se divide entre 30 y lo que da se multiplica por» los días que salís. Es un
-          <strong>mínimo</strong>: un convenio colectivo o tu contrato pueden mejorarlo, nunca
-          reducirlo. El Decreto 615/989 resta también «el impuesto a las retribuciones», que es el
-          IRP, derogado en 2007 por la Ley 18.083; ninguna norma posterior dice si la retención de
-          IRPF ocupa su lugar, así que el simulador lo ofrece como opción y no como regla. Para ver
-          de dónde salen los descuentos, la
-          <NuxtLink :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-            >calculadora de sueldo líquido</NuxtLink
-          >
-          desglosa aportes y IRPF sobre tu propio sueldo.
-        </p>
+        <ProseText class="formula-note text-body-2 text-medium-emphasis mb-0">
+          <p>
+            Para un mensual, el MTSS lo dice en una frase: «a ese sueldo mensual se le hacen los
+            descuentos, se divide entre 30 y lo que da se multiplica por» los días que salís.
+          </p>
+          <p>
+            Es un <strong>mínimo</strong>: un convenio colectivo o tu contrato pueden mejorarlo,
+            nunca reducirlo.
+          </p>
+          <BulletList>
+            <li>
+              <strong>Impuesto derogado:</strong> el Decreto 615/989 resta también «el impuesto a
+              las retribuciones», que es el IRP, derogado en 2007 por la Ley 18.083.
+            </li>
+            <li>
+              <strong>Retención de IRPF:</strong> ninguna norma posterior dice si ocupa el lugar del
+              IRP, así que el simulador la ofrece como opción y no como regla.
+            </li>
+          </BulletList>
+          <p>
+            Para ver de dónde salen los descuentos, la
+            <NuxtLink :to="localePath('/herramientas/calculadora-sueldo-liquido')"
+              >calculadora de sueldo líquido</NuxtLink
+            >
+            desglosa aportes y IRPF sobre tu propio sueldo.
+          </p>
+        </ProseText>
       </VCard>
 
       <h3 class="text-h6 font-weight-bold mb-2">
@@ -219,17 +271,33 @@
       </VTable>
 
       <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
-        <p class="note-text mb-0">
-          <VIcon icon="mdi-scale-balance" color="warning" size="18" class="mr-1" />
-          <strong>Aportes no, IRPF sí.</strong> El Decreto 615/989 declaró en 1989 la suma «libre de
-          todo gravamen fiscal o social», y el BPS sigue tratándola como no gravada por las
-          contribuciones a la seguridad social. Pero el Decreto 148/007 (art. 48) la incluyó en las
-          rentas del trabajo del IRPF, y desde la Ley 19.321 (2015) el aguinaldo y el salario
-          vacacional obligatorios por ley se gravan <em>aparte</em> del resto, «aplicando una tasa
-          proporcional equivalente a la tasa marginal máxima» que le tocó a esos otros ingresos
-          (art. 55 bis), cero si esos ingresos no pagan impuesto. Por eso el porcentaje no es uno
-          solo: el simulador lo estima a partir del sueldo que escribís.
-        </p>
+        <ProseText class="note-text mb-0">
+          <p>
+            <VIcon icon="mdi-scale-balance" color="warning" size="18" class="mr-1" />
+            <strong>Aportes no, IRPF sí.</strong> El Decreto 615/989 declaró en 1989 la suma «libre
+            de todo gravamen fiscal o social», y el BPS sigue tratándola como no gravada por las
+            contribuciones a la seguridad social.
+          </p>
+          <BulletList>
+            <li>
+              <strong>Rentas del trabajo:</strong> el Decreto 148/007 (art. 48), en cambio, incluyó
+              la suma en las rentas del trabajo del IRPF.
+            </li>
+            <li>
+              Desde la Ley 19.321 (2015): el aguinaldo y el salario vacacional obligatorios por ley
+              se gravan <em>aparte</em> del resto.
+            </li>
+            <li>
+              <strong>Tasa:</strong> se gravan «aplicando una tasa proporcional equivalente a la
+              tasa marginal máxima» que le tocó a los otros ingresos (art. 55 bis), cero si esos
+              ingresos no pagan impuesto.
+            </li>
+          </BulletList>
+          <p>
+            Por eso el porcentaje no es uno solo: el simulador lo estima a partir del sueldo que
+            escribís.
+          </p>
+        </ProseText>
       </VCard>
     </section>
 
@@ -397,15 +465,29 @@
           </div>
         </dl>
 
-        <p class="sim-note text-caption text-medium-emphasis mb-0 mt-4">
-          Estimación con las tasas de aportes personales del BPS (jubilatorio 15 %, FONASA según
-          franja y situación familiar, FRL 0,10 %) y la BPC 2026 de
-          {{ formatUYU(URUGUAY.bpc, 0) }}. Supone que este sueldo es tu única renta de trabajo, sin
-          horas extras, tickets ni deducciones extra de IRPF, y que la licencia es de este año. Si
-          sos jornalero, tu jornal es el vigente y no un treintavo del sueldo; si cobrás variable,
-          es el promedio del año anterior. Un convenio puede fijar más. Informativo, no
-          asesoramiento: ante una diferencia, vale tu recibo, el MTSS o la DGI.
-        </p>
+        <ProseText class="sim-note text-caption text-medium-emphasis mb-0 mt-4">
+          <p>
+            Estimación con las tasas de aportes personales del BPS (jubilatorio 15 %, FONASA según
+            franja y situación familiar, FRL 0,10 %) y la BPC 2026 de
+            {{ formatUYU(URUGUAY.bpc, 0) }}.
+          </p>
+          <p>
+            Supone que este sueldo es tu única renta de trabajo, sin horas extras, tickets ni
+            deducciones extra de IRPF, y que la licencia es de este año.
+          </p>
+          <p>El cálculo cambia en estos casos:</p>
+          <BulletList>
+            <li>
+              <strong>Si sos jornalero:</strong> tu jornal es el vigente y no un treintavo del
+              sueldo.
+            </li>
+            <li><strong>Si cobrás variable:</strong> tu jornal es el promedio del año anterior.</li>
+            <li><strong>Si hay convenio:</strong> puede fijar más.</li>
+          </BulletList>
+          <p>
+            Informativo, no asesoramiento: ante una diferencia, vale tu recibo, el MTSS o la DGI.
+          </p>
+        </ProseText>
       </VCard>
     </section>
 
