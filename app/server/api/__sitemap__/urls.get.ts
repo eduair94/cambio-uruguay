@@ -1,3 +1,4 @@
+import { MONEY_APP_PAGES } from '../../../utils/moneyAppPageSlugs'
 import { deptKey, type BranchPage } from '../../../utils/branches'
 import {
   CORE_LOCALES,
@@ -344,6 +345,10 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug. Sólo español, como las fichas.
   cardGuideSlugs().forEach(slug =>
     urls.push({ loc: `/como-sacar-tarjeta/${slug}`, changefreq: 'monthly', priority: 0.6 })
+  )
+  // One page per money app, off the same map as the route guard. Spanish only, like the cards.
+  MONEY_APP_PAGES.forEach(({ slug }) =>
+    urls.push({ loc: `/apps-economia-uruguay/${slug}`, changefreq: 'weekly', priority: 0.6 })
   )
   // Una página por institución del tarifario IAMC del MSP. Mismo catálogo puro que lee la guarda de
   // la ruta, así que el sitemap no puede declarar un slug que 404ee, y español solamente como las

@@ -34,6 +34,8 @@ import { guides, type Guide } from './guides'
 import { IMPORT_CATEGORY_INDEX } from './importCategoryIndex'
 import { indicators } from './indicators'
 import { isExtraLocale } from './locales'
+import { activeIncident } from './issuerIncidents'
+import { MONEY_APP_PAGES, moneyAppPagePath } from './moneyAppPageSlugs'
 import { fold, makeDoc, navToDocs, type SearchDoc } from './siteNav'
 import { toolPath, tools } from './tools'
 import { VIDEO_TOPIC_PAGES } from './videoTopics'
@@ -217,6 +219,23 @@ export function buildSearchIndex(ctx: SearchIndexContext): SearchDoc[] {
         // description haystack already, and adding them as keywords would let a video LIST outrank
         // the page that actually answers the question — the trap /guias fell into once.
         keywords: ['video', 'videos', 'youtube'],
+      })
+    )
+  }
+
+  for (const app of MONEY_APP_PAGES) {
+    docs.push(
+      makeDoc({
+        id: `moneyapp:${app.slug}`,
+        type: 'guide',
+        section: 'tools',
+        title: `App de ${app.name}`,
+        description: activeIncident(app.id)
+          ? 'Qué pasa hoy con la app y dónde pedir ayuda.'
+          : 'Para qué sirve, cómo se empieza y dónde pedir ayuda si no anda.',
+        icon: 'mdi-cellphone',
+        to: moneyAppPagePath(app.slug),
+        keywords: ['app', 'telefono', 'contacto'],
       })
     )
   }

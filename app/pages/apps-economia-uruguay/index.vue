@@ -86,7 +86,14 @@
           <VCol v-for="app in group.items" :key="app.id" cols="12" sm="6" lg="4">
             <VCard class="app-card cu-panel pa-4 h-100 d-flex flex-column" variant="flat">
               <div class="d-flex align-start justify-space-between ga-2 mb-1">
-                <span class="text-subtitle-1 font-weight-bold">{{ app.name }}</span>
+                <NuxtLink
+                  v-if="moneyAppPageForDirectory(app.id)"
+                  :to="localePath(moneyAppPageForDirectory(app.id)!)"
+                  class="cu-link text-subtitle-1 font-weight-bold"
+                >
+                  {{ app.name }}
+                </NuxtLink>
+                <span v-else class="text-subtitle-1 font-weight-bold">{{ app.name }}</span>
                 <div class="d-flex flex-column align-end ga-1 flex-shrink-0">
                   <VChip :color="app.official ? 'info' : 'warning'" size="x-small" variant="tonal">
                     {{ app.official ? 'Oficial' : 'Comunidad' }}
@@ -116,6 +123,16 @@
               </div>
 
               <div class="mt-auto d-flex flex-wrap ga-2 cu-actions">
+                <VBtn
+                  v-if="moneyAppPageForDirectory(app.id)"
+                  :to="localePath(moneyAppPageForDirectory(app.id)!)"
+                  size="small"
+                  variant="flat"
+                  color="primary"
+                  :aria-label="`Ayuda y contacto de ${app.name}`"
+                >
+                  Ayuda y contacto
+                </VBtn>
                 <VBtn
                   v-if="app.androidUrl"
                   :href="app.androidUrl"
@@ -239,6 +256,7 @@ import {
   appHaystack,
   type Platform,
 } from '~/utils/moneyApps'
+import { moneyAppPageForDirectory } from '~/utils/moneyAppPageSlugs'
 
 const localePath = useLocalePath()
 
@@ -277,6 +295,10 @@ const filtered = computed(() =>
 const groups = computed(() => moneyAppsByCategory(filtered.value))
 
 const canonicalUrl = 'https://cambio-uruguay.com/apps-economia-uruguay'
+const absolutePage = (id: string) => {
+  const path = moneyAppPageForDirectory(id)
+  return path && `https://cambio-uruguay.com${path}`
+}
 const title = 'Apps de economía y dinero en Uruguay 2026'
 const description = `Directorio de apps para tu plata en Uruguay: BROU, Itaú, Santander, BBVA, Scotiabank, Mercado Pago${whileOperating('midinero', ', Prex y MiDinero', ' y Prex')}, más inversión, cripto, BPS y DGI.`
 
@@ -337,7 +359,7 @@ useHead(() => ({
               '@type': 'ListItem',
               position: idx + 1,
               name: a.name,
-              url: a.website,
+              url: absolutePage(a.id) ?? a.website,
             })),
           },
           {

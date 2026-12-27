@@ -2075,7 +2075,8 @@
     "rateHistory": "Historique des taux de prêt",
     "schoolBonus": "Prime scolaire",
     "professionalStamp": "Timbre fiscal professionnel : prix",
-    "carResale": "Voitures qui conservent leur valeur à la revente"
+    "carResale": "Voitures qui conservent leur valeur à la revente",
+    "usdPurchase": "Paiement en dollars par carte"
   },
   "sitemapPage": {
     "h1": "Plan du site Cambio Uruguay",

@@ -145,6 +145,7 @@ import {
   type SharedLinkResponse,
 } from '~/utils/sharedLinks'
 import { renderShareCard } from '~/utils/shareCard'
+import { pageShareFilters } from '~/utils/shareFilters'
 import { publicShareSummary } from '~/utils/shareSummary'
 
 const props = withDefaults(
@@ -282,8 +283,12 @@ function clearCard() {
 
 async function openShare() {
   // Some catalogues update history without Vue Router to avoid scrolling on each filter edit.
-  const path = currentSharePath(`${window.location.pathname}${window.location.search}`, props.url)
+  const here = `${window.location.pathname}${window.location.search}`
+  const path = currentSharePath(here, props.url)
   if (!path) return
+  // The filters as the page shows them, all of them and in its language: the card has to say what was
+  // searched. Only when what is shared is this page, and not an advert open on top of it.
+  const filters = !props.description && path === currentSharePath(here) ? pageShareFilters() : []
   openedPath = route.path
   const request = ++generation
   clearCard()
@@ -299,13 +304,16 @@ async function openShare() {
     props.text || document.title || t('share.defaultText'),
     SHARED_LINK_TITLE_LENGTH
   )
-  shareDescription.value = normalizeShareText(
-    props.description ||
-      publicShareSummary(path, locale.value) ||
-      document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content ||
-      '',
-    SHARED_LINK_DESCRIPTION_LENGTH
-  )
+  // The message takes every filter, however many: only the text the server prints has a limit.
+  shareDescription.value =
+    filters.join(' · ') ||
+    normalizeShareText(
+      props.description ||
+        publicShareSummary(path, locale.value) ||
+        document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content ||
+        '',
+      SHARED_LINK_DESCRIPTION_LENGTH
+    )
   track('share_open', {
     content_path: route.path,
     has_filters: hasFilters.value,
@@ -338,6 +346,7 @@ async function openShare() {
     const blob = await renderShareCard({
       ...payload,
       description: shareDescription.value,
+      filters,
       footer: t('panel.footer'),
     })
     if (request !== generation) return
@@ -455,6 +464,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: auto;
   display: block;
+  border: 1px solid rgba(var(--v-border-color), 0.3);
   border-radius: 12px;
 }
 .share-panel__networks {

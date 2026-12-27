@@ -76,6 +76,12 @@ const PROGRAMMATIC_PAGES: Array<{ file: string; sitemapMarker: string }> = [
     file: 'como-sacar-tarjeta/[tarjeta].vue',
     sitemapMarker: '`/como-sacar-tarjeta/${slug}`',
   },
+  // One page per money app, off the map in utils/moneyAppPageSlugs.ts.
+  { file: 'apps-economia-uruguay/index.vue', sitemapMarker: '/apps-economia-uruguay' },
+  {
+    file: 'apps-economia-uruguay/[app].vue',
+    sitemapMarker: '`/apps-economia-uruguay/${slug}`',
+  },
   // Una página por categoría del hub de equipar una casa: medianas, historia, modelos y FAQ.
   { file: 'equipar-casa-uruguay/index.vue', sitemapMarker: '/equipar-casa-uruguay' },
   {
@@ -116,8 +122,13 @@ describe('the programmatic families exist on disk', () => {
   })
 })
 
+/** A page framed by the kit writes none of this: `contentPages.test.ts` checks its real values. */
+const HAND_WRITTEN_SEO = PROGRAMMATIC_PAGES.map(page => page.file).filter(
+  file => !usesPageKit(read(file)) || /useSeoMeta\s*\(/.test(read(file))
+)
+
 describe('every programmatic page declares its own SEO', () => {
-  it.each(PROGRAMMATIC_PAGES.map(page => page.file))('%s sets title and description', file => {
+  it.each(HAND_WRITTEN_SEO)('%s sets title and description', file => {
     const source = read(file)
     expect(source).toMatch(/useSeoMeta\s*\(/)
     // Both are required: a page with a title and no description hands Google a
@@ -129,14 +140,14 @@ describe('every programmatic page declares its own SEO', () => {
     expect(source).toMatch(/ogDescription:/)
   })
 
-  it.each(PROGRAMMATIC_PAGES.map(page => page.file))('%s declares a canonical URL', file => {
+  it.each(HAND_WRITTEN_SEO)('%s declares a canonical URL', file => {
     const source = read(file)
     expect(source).toMatch(/rel:\s*'canonical'/)
     // Absolute, on our own host — a relative canonical is ignored by Google.
     expect(source).toMatch(/https:\/\/cambio-uruguay\.com/)
   })
 
-  it.each(PROGRAMMATIC_PAGES.map(page => page.file))('%s ships structured data', file => {
+  it.each(HAND_WRITTEN_SEO)('%s ships structured data', file => {
     const source = read(file)
     expect(source).toContain('application/ld+json')
     expect(source).toContain('https://schema.org')

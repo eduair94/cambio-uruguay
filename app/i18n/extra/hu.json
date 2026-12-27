@@ -2075,7 +2075,8 @@
     "rateHistory": "Hitelkamatok története",
     "schoolBonus": "Iskolai bónusz",
     "professionalStamp": "Szakmai illetékbélyeg: ár",
-    "carResale": "Autók, amelyek megtartják az eladási értéküket"
+    "carResale": "Autók, amelyek megtartják az eladási értéküket",
+    "usdPurchase": "Dollárban történő fizetés kártyával"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay oldaltérkép",

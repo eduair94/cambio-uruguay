@@ -260,6 +260,7 @@ const GRUPOS: Readonly<Record<string, readonly GrupoDef[]>> = {
       labelKey: 'familiaNav.grupos.tarjetasYBancos',
       links: [
         { to: '/tarjetas-de-debito-uruguay' },
+        { to: '/comprar-en-dolares-con-tarjeta-uruguay' },
         { to: '/mejores-bancos-uruguay' },
         { to: '/tarjetas-de-socio-uruguay' },
         { to: '/pagar-cuentas-con-tarjeta' },

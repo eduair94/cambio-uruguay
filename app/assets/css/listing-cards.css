@@ -2,8 +2,8 @@
  *
  * The listing card of the classified directories (autos, motos, computadoras, cortadoras…) and the
  * ONE grid their lists use, `cu-listing-grid`. From 600 px up a CARD with the photo on top, in as
- * many columns as fit. On a phone the photo LEADS inside that grid: full width, 4:3, no box, the
- * facts below (owner, 2026-12-22; rentals since 2026-12-04). Similar adverts at the foot of a sheet
+ * many columns as fit. On a phone the photo LEADS inside that grid: 4:3 across the card, the facts
+ * below in the same box (owner, 2026-12-22; the box, 2026-12-27). Similar adverts at the foot of a sheet
  * sit on the grid too since 2026-12-26 («siempre»). Under 360 px the phone keeps the compact ROW,
  * photo on the left. The
  * reading order is the HTML order in every shape, so nothing uses `order`. docs/app/ESTILOS.md,
@@ -134,6 +134,28 @@
   line-height: 1.35;
 }
 
+/* The advert's own short facts (components/directory/CardFacts.vue): one line with «·» here, chips on a
+   phone (below). The dot closes a fact, so a wrapped line never starts with one. */
+.cu-listing-card__facts {
+  list-style: none;
+  padding: 0;
+}
+.cu-listing-card__fact {
+  display: inline;
+}
+.cu-listing-card__fact:not(:last-child)::after {
+  content: '\00a0· ';
+}
+
+/* Wrappers that only draw something on a phone, inside the grid (below): short facts side by side
+   (`__specs`), and the place and source (`__where`) with the card's button on their right (`__foot`).
+   In the row and in the desktop card their children flow in the body as if they were not there. */
+.cu-listing-card__specs,
+.cu-listing-card__foot,
+.cu-listing-card__where {
+  display: contents;
+}
+
 /*
  * Products (equipar, scooters, e-bikes): a store shoots a product on a square, so the photo is
  * square in the row and 4:3 in the card (a vehicle's is 4:3 and 3:2); the title, which names the
@@ -212,45 +234,87 @@
 
 /* Under 360 px (a 320 × 640 phone) the photo would push the first price off the first screen. */
 @media (min-width: 360px) and (max-width: 599px) {
-  /* The cards have no box: the air between adverts is what tells them apart. */
   .cu-listing-grid {
-    gap: 32px;
+    gap: 16px;
   }
+  /* The box is what says where an advert starts and ends (owner, 2026-12-27): from 22/12 to that day
+     the card had none, and its text floated between its own photo and the next advert's. */
   .cu-listing-grid .cu-listing-card {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    gap: 0;
     padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
   }
   .cu-listing-grid .cu-listing-card__photo {
     aspect-ratio: 4 / 3;
-    border-radius: 16px;
+    border-radius: 0;
+  }
+  .cu-listing-grid .cu-listing-card__body {
+    padding: 12px;
   }
   .cu-listing-grid .cu-listing-card__title {
     font-size: 1rem;
+    font-weight: 600;
+  }
+  .cu-listing-grid .cu-listing-card__price {
+    font-size: 1.5rem;
+    margin: 0;
+  }
+  .cu-listing-grid .cu-listing-card__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-block: 4px;
+  }
+  .cu-listing-grid .cu-listing-card__fact {
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(var(--v-theme-on-surface), 0.08);
+    color: rgb(var(--v-theme-on-surface));
+  }
+  .cu-listing-grid .cu-listing-card__fact::after {
+    content: none;
+  }
+  /* Two columns of short facts, and the place with the card's button on its right: one short line
+     under another left the right half of the card empty. */
+  .cu-listing-grid .cu-listing-card__specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    margin-block: 4px;
+  }
+  .cu-listing-grid .cu-listing-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  }
+  .cu-listing-grid .cu-listing-card__foot > .v-btn {
+    align-self: center;
+    margin-top: 0;
+    border-color: rgba(var(--v-border-color), 0.4);
+  }
+  .cu-listing-grid .cu-listing-card__where {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  /* Without a button the place and the source share the line, one at each end. */
+  .cu-listing-grid .cu-listing-card__where:only-child {
+    flex: 1 1 auto;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
   }
   /* On the pages of what is no longer on offer (components/closed/Page.vue) many adverts lost their
-     photo, and text on the bare page does not read as a card: there the box stays. */
-  .closed-page .cu-listing-grid {
-    gap: 16px;
-  }
-  .closed-page .cu-listing-grid .cu-listing-card {
-    gap: 0;
-    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-    border-radius: 12px;
-    background: rgb(var(--v-theme-surface));
-  }
-  .closed-page .cu-listing-grid .cu-listing-card__photo {
-    border-radius: 0;
-  }
+     photo: there the card does not keep its empty frame. */
   .closed-page .cu-listing-grid .cu-listing-card__photo:has(.cu-listing-card__nophoto) {
     display: none;
-  }
-  .closed-page .cu-listing-grid .cu-listing-card__body {
-    padding: 12px;
   }
 }
 

@@ -98,8 +98,8 @@ describe('durable shared links', () => {
     for (const text of [result.title, result.description, written.title, written.description]) {
       expect(text).not.toMatch(/BROU|099|Llam|Banco|Estafa/i)
     }
-    // normalizeSharePath sorts the query, so the parts follow its order.
-    expect(written.description).toBe('Dormitorios: 2 · Departamento: Montevideo')
+    // The directory's own chips, without the bank, the search box or the neighbourhood of the request.
+    expect(written.description).toBe('Montevideo · 2+ dormitorios')
     expect(written.title).not.toBe('Cambio Uruguay')
     // A stored row, whatever it says, is answered with text recomputed from its path.
     mocks.findById.mockReturnValueOnce(

@@ -9,6 +9,10 @@
     <template v-if="compact">
       <p class="text-body-2 mt-0 mb-1">
         <strong>{{ incident.issuerName }}:</strong> <span>{{ incident.short }}</span>
+        <span v-if="borrowed" class="d-block mt-1">
+          Esta app usa la cuenta de <strong>{{ incident.issuerName }}</strong
+          >, así que puede no dejarte entrar.
+        </span>
         <span v-if="capped" class="d-block mt-1">
           Mientras dure, su puntaje queda en {{ score }}; sin el incidente sumaría
           {{ rubricScore }}.
@@ -26,6 +30,10 @@
       </p>
       <p class="text-body-2 cu-prose mt-0 mb-3">
         <span>{{ incident.summary }}</span>
+        <span v-if="borrowed" class="d-block mt-1">
+          Esta app usa la cuenta de <strong>{{ incident.issuerName }}</strong
+          >, así que puede no dejarte entrar.
+        </span>
         <span v-if="capped" class="d-block mt-1">
           Mientras dure, su puntaje queda en {{ score }}; sin el incidente sumaría
           {{ rubricScore }}.
@@ -90,6 +98,8 @@ const props = defineProps<{
 const localePath = useLocalePath()
 
 const incident = computed(() => activeIncident(props.issuerId))
+/** The incident is not its own: it signs in with the account of the issuer that has it. */
+const borrowed = computed(() => incident.value && incident.value.issuerId !== props.issuerId)
 const capped = computed(
   () =>
     props.score !== undefined && props.rubricScore !== undefined && props.score < props.rubricScore

@@ -514,11 +514,19 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/salud-financiera',
   ],
   '/tarjetas-de-debito-uruguay': [
+    '/comprar-en-dolares-con-tarjeta-uruguay',
     '/tarjetas-de-credito-uruguay',
     '/tarjetas-sin-recibo-de-sueldo-uruguay',
-    '/cobrar-en-dolares-gastar-en-pesos',
     '/retirar-efectivo-uruguay',
     '/mejores-bancos-uruguay',
+  ],
+  // El costo de pagar afuera: la tarjeta, traer lo comprado y de dónde salen los dólares.
+  '/comprar-en-dolares-con-tarjeta-uruguay': [
+    '/tarjetas-de-debito-uruguay',
+    '/importar',
+    '/cobrar-en-dolares-gastar-en-pesos',
+    '/tarjetas-de-credito-uruguay',
+    '/apps-economia-uruguay',
   ],
   // Quien no cobra sueldo: lo que sigue es el ranking de débito (la mitad de la respuesta), el de
   // crédito, los descuentos que valen con débito y el préstamo, que pide los mismos papeles.

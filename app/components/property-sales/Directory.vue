@@ -112,7 +112,6 @@
           <ShareButtons
             :url="shareUrl"
             :text="landing?.name ?? t('title')"
-            :description="chips.map(chip => chip.label).join(' · ')"
             :label="false"
             color="primary"
             variant="text"

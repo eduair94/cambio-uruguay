@@ -14,6 +14,8 @@
     "lint": "eslint",
     "lintfix": "eslint --fix",
     "new:page": "node scripts/new-page.mjs",
+    "reputation:refresh": "jiti scripts/refresh-issuer-reputation.ts",
+    "apps:facts": "node scripts/money-app-facts.mjs",
     "i18n:translate": "node scripts/i18n/translate.mjs --content",
     "check:og-images": "node scripts/check-og-images.mjs",
     "audit:margins": "node scripts/ua-margin-audit.mjs",

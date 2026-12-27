@@ -2075,7 +2075,8 @@
     "rateHistory": "Aizdevumu procentu likmju vēsture",
     "schoolBonus": "Skolas bonuss",
     "professionalStamp": "Profesionālā zīmogmarka: cena",
-    "carResale": "Automašīnas, kurām ir tālākpārdošanas vērtība"
+    "carResale": "Automašīnas, kurām ir tālākpārdošanas vērtība",
+    "usdPurchase": "Maksājums dolāros ar karti"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay vietnes karte",

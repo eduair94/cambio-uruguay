@@ -109,7 +109,7 @@
             <p class="text-body-2 entity-prose mt-3 mb-0">{{ page.example.position }}</p>
             <p class="text-body-2 mt-2 mb-0">
               <NuxtLink
-                :to="localePath(`${page.indexPath}#calculadora`)"
+                :to="localePath(`${USD_PURCHASE_PATH}#calculadora`)"
                 class="entity-link cu-link"
               >
                 Calculá tu compra con el tipo de cambio incluido
@@ -330,6 +330,7 @@
 
 <script setup lang="ts">
 import { DEBIT_EXAMPLE_USD, getDebitCardPage } from '~/utils/debitCardPages'
+import { USD_PURCHASE_PATH } from '~/utils/usdPurchasePage'
 import { cardGuidePath, entityIdForSlug } from '~/utils/entityPageSlugs'
 import { formatUsd } from '~/utils/entityPages'
 import { listingSections } from '~/utils/listingSections'

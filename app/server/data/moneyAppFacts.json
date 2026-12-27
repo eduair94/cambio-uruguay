@@ -1,0 +1,1684 @@
+[
+  {
+    "id": "prex",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Prex la emite Econstar S.A. La conversión de monedas la hace Fortigold S.A.",
+      "url": "https://www.prexcard.com/ayuda",
+      "quote": "Prex es emitida por Econstar S.A., empresa regulada y supervisada por el Banco Central del Uruguay"
+    },
+    "regulator": {
+      "text": "El BCU la tiene como emisora de dinero electrónico (Econstar S.A.).",
+      "url": "https://www.bcu.gub.uy/Acerca-de-BCU/Resoluciones%20de%20Directorio/RD_255_2024.pdf",
+      "quote": "Econstar S.A. y Oca Dinero Electrónico S.A. se encuentran autorizadas a funcionar como instituciones emisoras"
+    },
+    "cost": {
+      "text": "La cuenta y la tarjeta no tienen costo de emisión ni de mantenimiento. Hay comisiones por algunas operaciones, como compras en el exterior.",
+      "url": "https://www.prexcard.com/ayuda/2.318",
+      "quote": "Prex es Gratis, no tiene costo de mantenimiento ni de emisión."
+    },
+    "signup": [
+      {
+        "title": "Tené tu documento",
+        "text": "Si sos mayor de 18, alcanza con tu documento vigente. La solicitud es gratis.",
+        "url": "https://www.prexcard.com/ayuda/2.1",
+        "quote": "Solo teniendo tu documento vigente ya la podés solicitar gratis"
+      },
+      {
+        "title": "Pedila desde la app",
+        "text": "Descargá la app de Prex y pedí tu cuenta desde ahí.",
+        "url": "https://www.prexcard.com/solicitarapp",
+        "quote": "Descargá la App para abrir tu cuenta Prex"
+      },
+      {
+        "title": "Si sos menor",
+        "text": "Podés tener Prex desde los 12 años (chicas) o 14 (chicos), con una persona mayor responsable y cédula vigente.",
+        "url": "https://www.prexcard.com/ayuda/2.1",
+        "quote": "Mayor de 12 años para las chicas y mayor de 14 años para los chicos."
+      },
+      {
+        "title": "Activá si te llegó a casa",
+        "text": "Con la tarjeta recibida a domicilio podés cargar hasta US$ 3.000 en total hasta que actives la cuenta.",
+        "url": "https://www.prexcard.com/html/terminosCondiciones",
+        "quote": "hayan recibido su Tarjeta Prex a domicilio el límite de carga será de 3.000 USD acumulados"
+      }
+    ],
+    "support": [
+      {
+        "type": "chat",
+        "label": "Chat de ayuda",
+        "value": "En la app, desde tu perfil",
+        "url": "https://www.prexcard.com/canalesContacto",
+        "quote": "Escribinos desde el Chat de Ayuda en tu perfil de la App."
+      },
+      {
+        "type": "phone",
+        "label": "Atención al cliente",
+        "value": "2623 7680",
+        "hours": "Lunes a viernes de 9 a 18",
+        "url": "https://www.prexcard.com/canalesContacto",
+        "quote": "Llamá al 2623 7680. De lunes a viernes de 9 a 18 hs."
+      },
+      {
+        "type": "phone",
+        "label": "Robo o extravío",
+        "value": "2623 8183",
+        "hours": "24/7",
+        "url": "https://www.prexcard.com/canalesContacto",
+        "quote": "llamá al +598 2623 8183 . Disponible 24/7."
+      },
+      {
+        "type": "email",
+        "label": "Correo",
+        "value": "info@prexcard.com",
+        "url": "https://www.prexcard.com/canalesContacto",
+        "quote": "Dejanos tu consulta al mail info@prexcard.com"
+      }
+    ],
+    "block": {
+      "text": "Bloqueá la tarjeta en la app (Mis tarjetas > Bloquear tarjeta > Prex UY) o llamá al 2623 8183. También tenés que hacer la denuncia policial.",
+      "url": "https://www.prexcard.com/html/cartillaUso",
+      "quote": "En la App desde \"Mis tarjetas\" > \"Bloquear tarjeta\" > \"Prex UY\"."
+    },
+    "limits": {
+      "text": "Cada carga puede ser de hasta US$ 10.000 por día y el acumulado hasta US$ 15.000. Para subirlo te piden más información.",
+      "url": "https://www.prexcard.com/html/cartillaUso",
+      "quote": "Cada carga individual no podrá superar los USD 10.000 diarios."
+    },
+    "trouble": [
+      {
+        "q": "¿Dónde está mi tarjeta?",
+        "a": "Mirá tu estado de cuenta o consultá con tu email y documento. Si pasaron 7 días hábiles y no llegó, buscá la respuesta en la ayuda.",
+        "url": "https://www.prexcard.com/ayuda/2.2",
+        "quote": "Ya pasaron 7 días hábiles y aún no me llegó mi Prex"
+      },
+      {
+        "q": "¿Cómo cambio el PIN de una Prex Teen?",
+        "a": "Desde la app, en Mis tarjetas > Cambiar PIN. El PIN son cuatro números.",
+        "url": "https://www.prexcard.com/ayuda/9",
+        "quote": "Después puede cambiarlo desde su App, ingresando en Mis tarjetas > Cambiar PIN."
+      },
+      {
+        "q": "¿Cuánto tiempo tengo para reclamar un movimiento?",
+        "a": "Hasta 30 días corridos desde que la operación queda confirmada.",
+        "url": "https://www.prexcard.com/html/cartillaUso",
+        "quote": "usted dispone de un plazo máximo de 30 días corridos, contados a partir de que queda confirmada la operación"
+      }
+    ],
+    "notFound": [
+      "Qué hacer si olvidaste la contraseña de la app: no está en la ayuda pública (la pantalla de ingreso se dibuja con JavaScript).",
+      "Qué hacer al cambiar de celular o si no llega un código.",
+      "Límites de transferencias y pagos."
+    ]
+  },
+  {
+    "id": "midinero",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "La emite Findarin S.A., que en 2022 recibió de Nummi S.A. la actividad de dinero electrónico de Midinero.",
+      "url": "https://www.bcu.gub.uy/Comunicados/ssggco22040.pdf",
+      "quote": "Findarin S.A. adquiere a título universal de Nummi S.A. las cuotas patrimoniales"
+    },
+    "regulator": {
+      "text": "El BCU la autorizó como emisora de dinero electrónico (Findarin S.A.).",
+      "url": "https://www.bcu.gub.uy/Acerca-de-BCU/Resoluciones%20de%20Directorio/RD_112_2020.pdf",
+      "quote": "Autorizar a Findarin S.A. para operar como institución emisora de dinero electrónico"
+    },
+    "cost": null,
+    "signup": [
+      {
+        "title": "Registrate",
+        "text": "Registrate en la app con documento, tarjeta y correo.",
+        "url": "https://play.google.com/store/apps/details?id=com.midinero.mobile.myapp&hl=es_419&gl=UY",
+        "quote": "Solo necesitarás tu documento, tu tarjeta y un email."
+      },
+      {
+        "title": "Pedí la tarjeta",
+        "text": "La internacional se pide en la app y se retira en el Redpagos que elijas.",
+        "url": "https://play.google.com/store/apps/details?id=com.midinero.mobile.myapp&hl=es_419&gl=UY",
+        "quote": "podés solicitar la Midinero Internacioinal desde la app y retirarla en el local Redpagos"
+      },
+      {
+        "title": "Validá el usuario",
+        "text": "El registro se valida en el Redpagos más cercano.",
+        "url": "https://www.redpagos.com.uy/contacto-9",
+        "quote": "podes realizar el registro y validarlo en el Redpagos más cercano."
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención al cliente Midinero",
+        "value": "2705 55 55",
+        "url": "https://www.redpagos.com.uy/contacto-9",
+        "quote": "contactarse con Atención al cliente Midinero, teléfono 2705 55 55"
+      },
+      {
+        "type": "email",
+        "label": "Correo de ayuda de la app",
+        "value": "midineroapp@midinero.com.uy",
+        "url": "https://play.google.com/store/apps/details?id=com.midinero.mobile.myapp&hl=es_419&gl=UY",
+        "quote": "Correo de ayuda midineroapp@midinero.com.uy"
+      },
+      {
+        "type": "branch",
+        "label": "TuCajero de Redpagos (saldo y movimientos)",
+        "value": "Locales Redpagos",
+        "url": "https://www.midinero.com.uy/",
+        "quote": "Consultas de saldos y movimientos a través de TuCajero de Redpagos."
+      }
+    ],
+    "block": {
+      "text": "El bloqueo se hacía desde la app, que hoy no funciona, y el aviso oficial no dice otra vía. Ante robo o extravío llamá a Atención al cliente Midinero: 2705 55 55.",
+      "url": "https://www.redpagos.com.uy/contacto-9",
+      "quote": "Por consultas sobre Midinero contactarse con Atención al cliente Midinero, teléfono 2705 55 55"
+    },
+    "limits": {
+      "text": "Retiro en TuCajero de Redpagos: hasta $ 30.000 por día, de a $ 20.000 como máximo. Con los topes liberados, $ 150.000 o US$ 3.000 por día.",
+      "url": "https://www.redpagos.com.uy/topes-de-retiro-y-depositos-16",
+      "quote": "Los retiros pueden realizarse por hasta $30.000 diarios, en movimientos individuales de hasta $20.000"
+    },
+    "trouble": [
+      {
+        "q": "¿Por qué no abre la app?",
+        "a": "Desde el 20 de diciembre de 2026 hay un ciberataque. La empresa dice que trabaja para restablecer la app y sus funciones, sin fecha.",
+        "url": "https://www.midinero.com.uy/",
+        "quote": "Estamos trabajando para restablecer los servicios lo antes posible, entre ellos Midinero APP"
+      },
+      {
+        "q": "¿Mi saldo está afectado?",
+        "a": "La empresa informa que los saldos de las cuentas no sufrieron afectación.",
+        "url": "https://www.midinero.com.uy/",
+        "quote": "los saldos de sus cuentas no sufrieron ningún tipo de afectación en el incidente."
+      },
+      {
+        "q": "¿Puedo usar la tarjeta?",
+        "a": "Sí: en comercios y por internet, con Apple Pay y Google Pay, y para sacar efectivo en cajeros de Redpagos y Banred.",
+        "url": "https://www.midinero.com.uy/",
+        "quote": "Comprar en comercios físicos y por internet con tarjeta Midinero."
+      },
+      {
+        "q": "¿Puedo recibir transferencias?",
+        "a": "Sí, las transferencias comunes, en 24 horas hábiles.",
+        "url": "https://www.midinero.com.uy/",
+        "quote": "Recibir transferencias estándar en 24 hs hábiles."
+      }
+    ],
+    "notFound": [
+      "Costo de la cuenta y la tarjeta: hoy la web de tarifas muestra sólo el aviso del ciberataque.",
+      "Preguntas frecuentes, términos y contacto de midinero.com.uy: todas las páginas muestran sólo el comunicado.",
+      "Cómo bloquear la tarjeta mientras la app no funciona, y horario de atención.",
+      "Qué pasa con el PIN o los códigos."
+    ]
+  },
+  {
+    "id": "mercado-pago",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "En Uruguay lo opera MercadoPago Uruguay S.R.L., de Mercado Libre.",
+      "url": "https://www.mercadopago.com.uy/ayuda/terminos-y-condiciones-uy_194",
+      "quote": "el servicio Mercado Pago de MercadoPago Uruguay S.R.L., RUT 218878260019",
+      "rendered": true
+    },
+    "regulator": {
+      "text": "Es una institución emisora de dinero electrónico autorizada por el BCU. No es un banco.",
+      "url": "https://www.mercadopago.com.uy/ayuda/terminos-y-condiciones-uy_194",
+      "quote": "Mercado Pago es una institución emisora de dinero electrónico debidamente autorizada por el Banco Central del Uruguay.",
+      "rendered": true
+    },
+    "cost": {
+      "text": "Abrir y mantener la cuenta cuesta $ 0, igual que emitir y mantener la tarjeta prepaga. Cobrar ventas sí tiene comisión.",
+      "url": "https://www.mercadopago.com.uy/ayuda/26442",
+      "quote": "Mantenimiento de cuenta de dinero electrónico $0",
+      "rendered": true
+    },
+    "signup": [
+      {
+        "title": "Registrate",
+        "text": "Completá el formulario de registro con tus datos reales y aceptá las condiciones. Te pueden pedir comprobantes.",
+        "url": "https://www.mercadopago.com.uy/ayuda/terminos-y-condiciones-uy_194",
+        "quote": "Para registrarse es obligatorio completar el formulario de registro en todos sus campos",
+        "rendered": true
+      },
+      {
+        "title": "Tenés que ser mayor de edad",
+        "text": "No pueden registrarse menores ni personas sin capacidad para contratar.",
+        "url": "https://www.mercadopago.com.uy/ayuda/terminos-y-condiciones-uy_194",
+        "quote": "No podrán registrarse ni utilizar los servicios ni celebrar Solicitudes de Procesamiento de Pagos menores de edad",
+        "rendered": true
+      },
+      {
+        "title": "Pedí la tarjeta",
+        "text": "La física te la mandan a tu domicilio. La virtual queda disponible en la app apenas te la otorgan.",
+        "url": "https://www.mercadopago.com.uy/ayuda/49992",
+        "quote": "La Tarjeta Prepaga física será enviada al domicilio declarado por el Usuario",
+        "rendered": true
+      }
+    ],
+    "support": [
+      {
+        "type": "web",
+        "label": "Centro de ayuda",
+        "value": "https://www.mercadopago.com.uy/ayuda",
+        "url": "https://www.mercadopago.com.uy/ayuda/terminos-y-condiciones-uy_194",
+        "quote": "a través de los canales disponibles en la Plataforma y la Aplicación Móvil",
+        "rendered": true
+      },
+      {
+        "type": "email",
+        "label": "Correo de ayuda de la app",
+        "value": "app@mercadopago.com",
+        "url": "https://play.google.com/store/apps/details?id=com.mercadopago.wallet&hl=es_419&gl=UY",
+        "quote": "Correo de ayuda app@mercadopago.com"
+      }
+    ],
+    "block": {
+      "text": "Reportá el robo o la pérdida del teléfono desde la ayuda: cierran las sesiones y desvinculan los dispositivos. Por la tarjeta, avisá ya: se cancela y pedís otra.",
+      "url": "https://www.mercadopago.com.uy/ayuda/me-robaron-celular-tenia-app-mercado-pago_15348",
+      "quote": "reportá el robo o la pérdida de tu teléfono así cerramos las sesiones y desvinculamos todos los dispositivos.",
+      "rendered": true
+    },
+    "limits": null,
+    "trouble": [
+      {
+        "q": "Olvidé el PIN o el patrón para abrir la app",
+        "a": "Es el mismo con el que desbloqueás tu teléfono. Cambialo en la configuración del teléfono.",
+        "url": "https://www.mercadopago.com.uy/ayuda/34879",
+        "quote": "es el mismo que usás para desbloquear tu teléfono, no es la contraseña que te pedimos para iniciar sesión.",
+        "rendered": true
+      },
+      {
+        "q": "¿Cómo cambio la contraseña?",
+        "a": "En Mi cuenta > Mi perfil > Seguridad > Métodos de verificación > Contraseña. Es la misma que en Mercado Libre.",
+        "url": "https://www.mercadopago.com.uy/ayuda/35298",
+        "quote": "Tené en cuenta que tu contraseña es la misma en Mercado Libre y Mercado Pago.",
+        "rendered": true
+      },
+      {
+        "q": "¿Cuánto cuesta reponer la tarjeta por robo o extravío?",
+        "a": "La tabla de tarifas marca $ 0.",
+        "url": "https://www.mercadopago.com.uy/ayuda/26442",
+        "quote": "Costo de reimpresión por extravío o robo $0",
+        "rendered": true
+      }
+    ],
+    "notFound": [
+      "Teléfono de atención en Uruguay con su número y horario.",
+      "Montos límite de transferencias, pagos o saldo: las condiciones dicen que Mercado Pago los puede fijar, sin cifras.",
+      "Qué hacer al cambiar de celular o si no llega un código."
+    ]
+  },
+  {
+    "id": "oca",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "La tarjeta de crédito es de OCA S.A. La cuenta OCA Blue es de OCA Dinero Electrónico S.A., otra empresa del mismo grupo.",
+      "url": "https://ocablue.uy/",
+      "quote": "OCA S.A. comercializa OCA Blue que pertenece a OCA Dinero Electrónico S.A."
+    },
+    "regulator": {
+      "text": "Las dos están reguladas por el BCU: OCA S.A. como administradora de crédito y OCA Dinero Electrónico S.A. como emisora de dinero electrónico.",
+      "url": "https://www.bcu.gub.uy/Acerca-de-BCU/Resoluciones%20de%20Directorio/RD_255_2024.pdf",
+      "quote": "Econstar S.A. y Oca Dinero Electrónico S.A. se encuentran autorizadas a funcionar como instituciones emisoras"
+    },
+    "cost": {
+      "text": "La cuenta OCA Blue y su tarjeta son gratis.",
+      "url": "https://ocablue.uy/",
+      "quote": "tienen costo? No, son totalmente gratuitas."
+    },
+    "signup": [
+      {
+        "title": "Registrate en la app",
+        "text": "Si ya tenés OCA, entrá con cédula y contraseña de Mi Cuenta. Si no tenés usuario, registrate desde la app.",
+        "url": "https://play.google.com/store/apps/details?id=uy.com.oca.ocatarjetas&hl=es_419&gl=UY",
+        "quote": "Si aún no estás registrado hacelo a través de la App, es rápido y fácil."
+      },
+      {
+        "title": "Abrí OCA Blue",
+        "text": "Hacelo desde el celular o en una sucursal. Necesitás ser mayor de 18, uruguayo o residente, y cédula vigente.",
+        "url": "https://ocablue.uy/",
+        "quote": "Ser mayor de 18 años, tener nacionalidad o ser residente de Uruguay."
+      },
+      {
+        "title": "Recibí la tarjeta",
+        "text": "Te llega a tu domicilio o a la sucursal que elijas.",
+        "url": "https://ocablue.uy/",
+        "quote": "Recibí tu tarjeta en el domicilio o en la sucursal que elijas"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención al cliente",
+        "value": "1730",
+        "hours": "Consultas y reclamos: días hábiles de 10 a 19",
+        "url": "https://oca.uy/download/Cartilla_OCABlue.pdf",
+        "quote": "call center de OCA a través del 1730, todos los días hábiles entre las 10:00 y las 19:00"
+      },
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp",
+        "value": "098 331 730",
+        "url": "https://oca.uy/sucursales.html",
+        "quote": "WhatsApp 098 331 730"
+      },
+      {
+        "type": "phone",
+        "label": "Denuncia de tarjeta desde el exterior",
+        "value": "2902 7676",
+        "url": "https://oca.uy/sucursales.html",
+        "quote": "Desde el exterior al 2902 7676"
+      },
+      {
+        "type": "branch",
+        "label": "Sucursales OCA",
+        "value": "https://oca.uy/sucursales.html",
+        "url": "https://oca.uy/sucursales.html",
+        "quote": "Para tu comodidad, OCA cuenta con sucursales en todo el país"
+      }
+    ],
+    "block": {
+      "text": "Llamá al 1730 (del exterior, +598 2902 7676), por WhatsApp al 098 331 730 o desde la app. La cartilla de OCA Blue indica además el 2916 1234.",
+      "url": "https://oca.uy/preguntas-frecuentes.html",
+      "quote": "Para realizar denuncias llamá al teléfono 1730"
+    },
+    "limits": {
+      "text": "OCA Blue: compras hasta $ 20.000 y US$ 500 por día; transferencia instantánea hasta $ 22.000 o US$ 500 cada una; total diario de transferencias US$ 3.000.",
+      "url": "https://oca.uy/download/Cartilla_OCABlue.pdf",
+      "quote": "Las transferencias instantáneas tienen un tope por transferencia de $22.000 y U$S500."
+    },
+    "trouble": [
+      {
+        "q": "No puedo ingresar a Mi Cuenta",
+        "a": "Si olvidaste la contraseña, recuperala desde la web. El usuario y la clave son los mismos que en la App OCA.",
+        "url": "https://oca.uy/preguntas-frecuentes.html",
+        "quote": "Recordá que el usuario y contraseña de la App OCA y de Mi Cuenta son los mismos"
+      },
+      {
+        "q": "No me llegó el correo con la clave",
+        "a": "Revisá la carpeta de spam o correo no deseado.",
+        "url": "https://oca.uy/preguntas-frecuentes.html",
+        "quote": "Recordá revisar en correos no deseados o SPAM."
+      },
+      {
+        "q": "¿Cómo pido un PIN nuevo para cajeros?",
+        "a": "Llamá al 1730 o andá a una sucursal. El PIN se envía a tu domicilio y reemplaza al anterior.",
+        "url": "https://oca.uy/preguntas-frecuentes.html",
+        "quote": "deberás solicitar un nuevo PIN que reemplazará al actual."
+      }
+    ],
+    "notFound": [
+      "Costo anual o de mantenimiento de la tarjeta de crédito OCA (lo gratuito publicado es OCA Blue).",
+      "Qué hacer al cambiar de celular o si no llega un código."
+    ]
+  },
+  {
+    "id": "ebrou",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Banco de la República Oriental del Uruguay (BROU), el banco estatal, fundado en 1896.",
+      "url": "https://www.brou.com.uy/web-institucional",
+      "quote": "El Banco de la República Oriental del Uruguay, fundado en 1896, es el banco más importante"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco oficial.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANCO DE LA REPUBLICA ORIENTAL DEL URUGUAY"
+    },
+    "cost": {
+      "text": "Depende de la cuenta. En la Caja de Ahorro se cobran UI 30 por mes, salvo saldo promedio mayor a $ 40.600 (o U$S 1.000 / € 1.000).",
+      "url": "https://www.brou.com.uy/personas/cuentas/comisiones-cuentas",
+      "quote": "Exoneración de dicha comisión en caso de saldo promedio mensual mayor a $ 40.600"
+    },
+    "signup": [
+      {
+        "title": "Hacete cliente",
+        "text": "Abrí una cuenta en BROU con tu cédula. La Cuenta Sueldo y la de Ahorro se pueden pedir con la solicitud digital.",
+        "url": "https://www.brou.com.uy/personas/requisitos-para-operar-con-el-banco",
+        "quote": "Documento de identidad (original y fotocopia)"
+      },
+      {
+        "title": "Pedí la clave de eBROU",
+        "text": "Solicitala en un cajero BROU, terminal de autoservicio o sucursal. El usuario es tu número de cédula.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/e-brou",
+        "quote": "Para acceder a eBROU es necesario solicitar tu clave de ingreso en nuestros Cajeros Automáticos"
+      },
+      {
+        "title": "Activá la Llave Digital",
+        "text": "En la app, tocá «Solicitar» en el cuadro Llave Digital. Pide iOS 16 o Android 10 como mínimo.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/llave-digital",
+        "quote": "En la app eBROU ingresá a la opción “Solicitar” en el cuadro “Llave Digital”"
+      }
+    ],
+    "support": [
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp automático",
+        "value": "2 1996 000",
+        "hours": "24 horas, todos los días",
+        "url": "https://www.brou.com.uy/web/guest/contactenos",
+        "quote": "WhatsApp automático las 24 horas, los 365 días del año."
+      },
+      {
+        "type": "phone",
+        "label": "Teléfono",
+        "value": "2 1996",
+        "hours": "Días hábiles de 10:00 a 19:00",
+        "url": "https://www.brou.com.uy/web/guest/contactenos",
+        "quote": "Días hábiles al Tel. (+598 2) 1996"
+      },
+      {
+        "type": "web",
+        "label": "Sitio de asistencia eBROU",
+        "value": "https://www.asistencia.brou.com.uy",
+        "url": "https://www.brou.com.uy/web/guest/contactenos",
+        "quote": "Sitio de asistencia eBROU:"
+      }
+    ],
+    "block": {
+      "text": "Débito: llamá a FonoBROU (2) 1996, opción 1. Mastercard de Fiserv (crédito o prepaga): (+598) 2902 6800.",
+      "url": "https://www.brou.com.uy/web/guest/institucional/denuncia-de-tarjetas",
+      "quote": "Comuníquese con Fonobrou al Tel (2) 1996 – opción 1."
+    },
+    "limits": {
+      "text": "Visa Débito: compras por $ 60.000. Retiros por día: $ 40.000 en Uruguay y US$ 500 en el exterior. O el equivalente en otra moneda.",
+      "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas",
+      "quote": "Compras / $ 60.000 o su equivalente en otra moneda Retiros / Uruguay – tope diario $ 40.000 y Exterior"
+    },
+    "trouble": [
+      {
+        "q": "Olvidé la clave de eBROU",
+        "a": "La recuperás desde la app eBROU, desde brou.com.uy o en un cajero automático.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/e-brou",
+        "quote": "Podés recuperar tu clave de usuario de eBROU a través de la App eBROU"
+      },
+      {
+        "q": "Cambié de celular y necesito la Llave Digital",
+        "a": "Pedí una nueva desde eBROU: así se da de baja la anterior.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/llave-digital",
+        "quote": "Para dar de baja la Llave Digital anterior, solicitá una nueva a través de eBROU"
+      },
+      {
+        "q": "Mandé una transferencia equivocada",
+        "a": "Una transferencia confirmada no se anula. Podés pedir la devolución en eBROU: Administrar > Trámites varios > Transferencias.",
+        "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/e-brou",
+        "quote": "No es posible anular una transferencia ya confirmada."
+      }
+    ],
+    "notFound": [
+      "No encontré un costo propio de la app o del servicio eBROU fuera de las comisiones de cada cuenta.",
+      "No encontré montos máximos publicados para transferencias desde eBROU."
+    ]
+  },
+  {
+    "id": "itau",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Banco Itaú Uruguay S.A., del grupo Itaú Unibanco, con sede en Brasil.",
+      "url": "https://www.itau.com.uy/inst/sobreItau.html",
+      "quote": "Banco Itaú Uruguay S.A. es una de las instituciones bancarias privadas más prestigiosas"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANCO ITAU URUGUAY S.A. Dr. Luis Bonavita"
+    },
+    "cost": {
+      "text": "En pesos, las cuentas de personas no pagan por bajo promedio. En dólares hay promedio mínimo (U$S 750 caja de ahorro, U$S 2.500 cuenta corriente) o se cobra.",
+      "url": "https://www.itau.com.uy/inst/aci/docs/tarifario.pdf",
+      "quote": "Las Cuentas Corrientes y las Cajas de Ahorro en Moneda Nacional para Personas Físicas no tienen costo por bajo promedio."
+    },
+    "signup": [
+      {
+        "title": "Abrí la cuenta",
+        "text": "Escaneá el código QR de la página con el celular y seguí los pasos. Tené a mano tu cédula vigente.",
+        "url": "https://www.itau.com.uy/inst/abriTuCuenta.html",
+        "quote": "Para empezar solo tenés que escanear el código QR con tu celular"
+      },
+      {
+        "title": "Obtené tu contraseña",
+        "text": "Ingresá tu número de cédula para generar la contraseña de acceso.",
+        "url": "https://www.itau.com.uy/inst/abriTuCuenta.html",
+        "quote": "Para obtener tu contraseña, ingresá tu documento de identidad"
+      },
+      {
+        "title": "Activá el iToken",
+        "text": "Entrá a la app Itaú y tocá el ícono de iToken para habilitarlo en tu celular.",
+        "url": "https://www.itau.com.uy/inst/itoken.html",
+        "quote": "Ingresá a tu app Itaú. Hacé click en el ícono de iToken."
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención al cliente",
+        "value": "1784",
+        "url": "https://www.itau.com.uy/inst/atencionParaTi.html",
+        "quote": "Teléfono: 1784 Desde el exterior: (+598) 2917 0555."
+      },
+      {
+        "type": "phone",
+        "label": "Desde el exterior",
+        "value": "(+598) 2917 0555",
+        "url": "https://www.itau.com.uy/inst/atencionParaTi.html",
+        "quote": "Teléfono: 1784 Desde el exterior: (+598) 2917 0555."
+      }
+    ],
+    "block": {
+      "text": "Llamá al (2) 1784 para bloquear la tarjeta. Desde el exterior: (+598) 29170555.",
+      "url": "https://www.itau.com.uy/inst/emergencias.html",
+      "quote": "Deberás dar la orden de bloqueo de la tarjeta llamando al (2) 1784"
+    },
+    "limits": {
+      "text": "Desde US$ 50 las transferencias se validan con iToken. Podés bajar a 0 tu límite de transferencias desde la web; volver a subirlo no se hace por los canales digitales.",
+      "url": "https://www.itau.com.uy/inst/itoken.html",
+      "quote": "no vas a necesitar ningún otro método de validación para realizar transferencias a partir de U$S 50",
+      "also": {
+        "url": "https://www.itau.com.uy/inst/ciberseguridad.html",
+        "quote": "no es posible hacerlo por los canales digitales"
+      }
+    },
+    "trouble": [
+      {
+        "q": "Voy a cambiar de celular",
+        "a": "Antes del cambio, dá de baja el iToken desde la web, en Gestión de Tokens.",
+        "url": "https://www.itau.com.uy/inst/itoken.html",
+        "quote": "Previo a hacer el cambio es necesario que realices la baja del iToken."
+      },
+      {
+        "q": "¿Puedo tener el iToken en dos celulares?",
+        "a": "No. Funciona en un solo celular y con una cédula.",
+        "url": "https://www.itau.com.uy/inst/itoken.html",
+        "quote": "por seguridad iToken solo puede estar habilitado en un celular y con una cédula."
+      },
+      {
+        "q": "Creo que me estafaron",
+        "a": "Llamá al 1784 enseguida.",
+        "url": "https://www.itau.com.uy/inst/ciberseguridad.html",
+        "quote": "Si sospechás que caíste en un fraude, llamá al 1784"
+      }
+    ],
+    "notFound": [
+      "No encontré el horario de la atención telefónica.",
+      "No encontré montos máximos publicados de transferencias o pagos."
+    ]
+  },
+  {
+    "id": "santander",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Banco Santander S.A.",
+      "url": "https://www.santander.com.uy/centro-de-ayuda",
+      "quote": "Banco Santander S.A. es supervisado por el Banco Central del Uruguay"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANCO SANTANDER S.A. Julio Herrera y Obes"
+    },
+    "cost": {
+      "text": "Cuenta Soy Santander: primer año gratis (tres para jóvenes). Después, costo bonificado si cobrás el sueldo ahí o sos cliente joven.",
+      "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander",
+      "quote": "Pasado el plazo de exoneración, si cobrás el sueldo en Santander o sos cliente joven"
+    },
+    "signup": [
+      {
+        "title": "Abrí una cuenta",
+        "text": "Se pide desde la web. Tenés que ser mayor de 18 años.",
+        "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander",
+        "quote": "Personas físicas, mayores de 18 años al momento de otorgamiento de la cuenta."
+      },
+      {
+        "title": "Creá tu usuario",
+        "text": "Si todavía no tenés usuario, registrate desde el acceso de la web del banco.",
+        "url": "https://www.santander.com.uy/santander-digital/app-santander-uruguay",
+        "quote": "Si aún no tenés usuario, registrate aquí"
+      },
+      {
+        "title": "Activá la Llave Digital",
+        "text": "Se activa en una terminal de depósito o buzonera. Tu celular pasa a confirmar las operaciones.",
+        "url": "https://www.santander.com.uy/santander-digital/llave-digital",
+        "quote": "¿Cómo activar la Llave Digital en nuestra Terminal de Depósito o Buzonera?"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención al cliente",
+        "value": "132",
+        "hours": "Lunes a viernes de 8 a 21",
+        "url": "https://www.santander.com.uy/preguntas-frecuentes/como-puedo-contactarme-con-el-banco?tipo=305",
+        "quote": "Contactanos al 132, de lunes a viernes, de 8 a 21hs."
+      },
+      {
+        "type": "phone",
+        "label": "Desde el exterior",
+        "value": "+598 2915 4411",
+        "url": "https://www.santander.com.uy/preguntas-frecuentes/como-puedo-contactarme-con-el-banco?tipo=305",
+        "quote": "Si estás en el exterior llamá al +598 2915 4411."
+      },
+      {
+        "type": "email",
+        "label": "Sugerencias y reclamos",
+        "value": "atencionalcliente@santander.com.uy",
+        "url": "https://www.santander.com.uy/sites/default/files/2026-03/Cartilla-tarjeta-de-d%C3%A9bito%20032026.pdf",
+        "quote": "Por sugerencias y reclamos, diríjase a: atencionalcliente@santander.com.uy"
+      }
+    ],
+    "block": {
+      "text": "Crédito: llamá al 132, o al +598 2915 4411 desde el exterior; toman denuncias de tarjetas las 24 h. Débito: avisá a Banred al 2916-1234 (24 h) y hacé la denuncia policial.",
+      "url": "https://www.santander.com.uy/sites/default/files/2026-03/Cartilla-tarjeta-de-d%C3%A9bito%20032026.pdf",
+      "quote": "dar aviso en forma telefónica e inmediata a BANRED a fin de inhabilitar la misma",
+      "also": {
+        "url": "https://www.santander.com.uy/preguntas-frecuentes/como-puedo-contactarme-con-el-banco?tipo=305",
+        "quote": "Te ofrecemos soporte las 24hs para denuncias de tarjetas"
+      }
+    },
+    "limits": null,
+    "trouble": [
+      {
+        "q": "No me llega la notificación push",
+        "a": "Revisá que las notificaciones de la app Santander estén activadas en el celular.",
+        "url": "https://www.santander.com.uy/santander-digital/tutoriales-para-vos",
+        "quote": "Recordá activar las notificaciones de tu celular para la app Santander."
+      },
+      {
+        "q": "Veo algo sospechoso",
+        "a": "Reportalo por los canales oficiales del banco o llamando al 132.",
+        "url": "https://www.santander.com.uy/ciberseguridad/Si-sospechas-reportalo",
+        "quote": "reportalo a través de nuestros canales oficiales o al 132"
+      }
+    ],
+    "notFound": [
+      "No encontré los montos de los límites diarios de transferencias, retiros o compras.",
+      "Las respuestas sobre clave olvidada o cambio de celular no se pudieron leer: el centro de ayuda redirige a una página genérica."
+    ]
+  },
+  {
+    "id": "bbva",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "BBVA Uruguay (Banco Bilbao Vizcaya Argentaria Uruguay S.A.), supervisado por el BCU.",
+      "url": "https://www.bbva.com.uy/personas/servicios/app-bbva.html",
+      "quote": "Institución supervisada por el Banco Central del Uruguay."
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANCO BILBAO VIZCAYA ARGENTARIA URUGUAY S.A."
+    },
+    "cost": {
+      "text": "Según la cuenta. Puede ser gratis si acreditás sueldo, jubilación u honorarios, o si tenés de 18 a 25 años. Si no, hay opciones con costo mensual.",
+      "url": "https://www.bbva.com.uy/personas/productos/cuentas.html",
+      "quote": "También gratuita si acreditás tu sueldo, jubilación, honorarios o servicios personales."
+    },
+    "signup": [
+      {
+        "title": "Hacete cliente",
+        "text": "La cuenta se abre 100% en línea con tu cédula vigente e internet.",
+        "url": "https://www.bbva.com.uy/personas/productos/cuentas.html",
+        "quote": "Cédula vigente y conexión a internet. El proceso es 100% digital."
+      },
+      {
+        "title": "Creá tu usuario",
+        "text": "Bajá la app y date de alta con la autogestión. Vas a necesitar tu tarjeta de débito.",
+        "url": "https://play.google.com/store/apps/details?id=com.bbva.glomo.uy&hl=es_419&gl=UY",
+        "quote": "Creá tu usuario ahora, solo necesitas tu tarjeta de débito"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Línea BBVA",
+        "value": "(2) 1929",
+        "hours": "Lunes a viernes de 9 a 20",
+        "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/cartilla-contractual-de-producto/Cartilla-Instrumentos-Electronicos.pdf",
+        "quote": "comunicarse a nuestra línea BBVA (2) 1929 de lunes a viernes"
+      },
+      {
+        "type": "phone",
+        "label": "Desde el exterior",
+        "value": "+598 2409 8835",
+        "url": "https://www.bbva.com.uy/personas/servicios/app-bbva.html",
+        "quote": "Para llamar desde el exterior +598 2409 8835"
+      },
+      {
+        "type": "web",
+        "label": "Reclamos",
+        "value": "https://www.bbva.com.uy/personas/atencion-al-cliente/atencion-de-reclamos.html",
+        "hours": "Respuesta en hasta 15 días corridos",
+        "url": "https://www.bbva.com.uy/personas/atencion-al-cliente/atencion-de-reclamos.html",
+        "quote": "no será mayor a quince días corridos"
+      }
+    ],
+    "block": {
+      "text": "Débito: denunciá a Banred al 2916 1234 (24 h) y avisá al banco para pedir otra. Crédito: llamá al 21929, opción 1 y opción 1.",
+      "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/cartilla-contractual-de-producto/Cartilla-Instrumentos-Electronicos.pdf",
+      "quote": "la denuncia ante Banred, al teléfono 2916 1234",
+      "also": {
+        "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito.html",
+        "quote": "Llamando al 21929: Opción 1 (Tarjeta de crédito) / Opción 1 (Robo y extravío)"
+      }
+    },
+    "limits": {
+      "text": "Débito: retiro diario de $ 15.000 y USD 500, y compra diaria por los mismos montos, salvo pacto en contrario. Hasta 5 extracciones por día.",
+      "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/cartilla-contractual-de-producto/Cartilla-Instrumentos-Electronicos.pdf",
+      "quote": "es de $15.000 y USD 500, asimismo el límite diario de compra"
+    },
+    "trouble": [
+      {
+        "q": "Ya tenía usuario y dejé de usarlo",
+        "a": "Podés reactivar tu clave con la tarjeta de débito o el Token SMS.",
+        "url": "https://www.bbva.com.uy/personas/servicios/app-bbva.html",
+        "quote": "Si ya tenías un usuario y no estabas operando podés reactivar tu clave"
+      },
+      {
+        "q": "Perdí el token físico",
+        "a": "Llamá al 29160686, opción 2, para bloquearlo.",
+        "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/cartilla-contractual-de-producto/Cartilla-Instrumentos-Electronicos.pdf",
+        "quote": "comunicándose con el teléfono 29160686, opción 2"
+      }
+    ],
+    "notFound": [
+      "No encontré montos máximos de transferencias desde la app.",
+      "No pude leer la página de desbloqueo ni la de emergencias (en mantenimiento o cargada en un marco)."
+    ]
+  },
+  {
+    "id": "scotiabank",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Scotiabank Uruguay S.A.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "SCOTIABANK URUGUAY S.A. Misiones 1399"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "SCOTIABANK URUGUAY S.A. Misiones 1399"
+    },
+    "cost": {
+      "text": "Cuenta Digital: sin costo fijo mensual. Si el saldo promedio del mes es menor a $ 5.000, se cobran UI 13.",
+      "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital",
+      "quote": "La Cuenta Digital es una cuenta sin costo fijo mensual."
+    },
+    "signup": [
+      {
+        "title": "Bajá ScotiaMóvil",
+        "text": "Si sos cliente y no tenés usuario, descargá la app y registrate con tu tarjeta de débito.",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/ScotiaMovil",
+        "quote": "Si aún no tenés usuario y sos cliente de Scotiabank descargala y registrate"
+      },
+      {
+        "title": "Activá la Clave Digital",
+        "text": "Es el método de seguridad para validar las operaciones. Pide número y vencimiento de la débito y el PIN de cajero.",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/ScotiaMovil",
+        "quote": "El método de seguridad que necesitas para validar todas tus operaciones digitales."
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención al cliente",
+        "value": "1991",
+        "hours": "Lunes a viernes de 9:00 a 19:00",
+        "url": "https://cdn.aglty.io/scotiabank-uruguay/pdf/personas/instructivos/Folleto_Digital_ClaveDigital.pdf",
+        "quote": "atención al cliente al teléfono 1991, de lunes a viernes"
+      },
+      {
+        "type": "email",
+        "label": "Servicio al cliente",
+        "value": "servicioalcliente@scotiabank.com.uy",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/contactanos",
+        "quote": "presentar un reclamo escribinos a servicioalcliente@scotiabank.com.uy"
+      },
+      {
+        "type": "branch",
+        "label": "Sucursales",
+        "value": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/sucursales",
+        "hours": "Lunes a viernes de 13 a 17",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/sucursales",
+        "quote": "Todas las sucursales Scotiabank están abiertas de Lunes a Viernes"
+      }
+    ],
+    "block": {
+      "text": "Llamá enseguida al (+598 2) 140 1800, las 24 h: interno 1 crédito, 2 débito, 3 otras. La débito se repone en sucursal. Después hacé la denuncia policial.",
+      "url": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/central-de-denuncias",
+      "quote": "En caso de robo y extravío de alguna de tus Tarjetas Scotiabank llamá"
+    },
+    "limits": null,
+    "trouble": [
+      {
+        "q": "Olvidé la clave",
+        "a": "Llamá al (02) 1991 para generar una clave de acceso nueva.",
+        "url": "https://www.scotiabank.com.uy/Acerca-de/preguntas-frecuentes",
+        "quote": "te solicitamos te comuniques al teléfono (02)1991"
+      },
+      {
+        "q": "¿Cómo entro con la huella?",
+        "a": "En ScotiaMóvil activá el inicio de sesión con huella digital.",
+        "url": "https://www.scotiabank.com.uy/Personas/guia-banca-digital/primeros-pasos/default",
+        "quote": "¿Cómo configurar mi App ScotiaMóvil para ingresar con huella digital?"
+      },
+      {
+        "q": "No encuentro la tarjeta de crédito",
+        "a": "Podés bloquearla temporalmente desde la app, también las de tus adicionales.",
+        "url": "https://www.scotiabank.com.uy/Personas/guia-banca-digital/funcionalidades-destacadas/bloqueo-temporal",
+        "quote": "podés bloquear temporalmente tu tarjeta de crédito"
+      }
+    ],
+    "notFound": [
+      "No encontré montos máximos de transferencias, pagos o retiros (sólo cupos de operaciones sin costo).",
+      "No encontré cómo recuperar el acceso al cambiar de celular."
+    ]
+  },
+  {
+    "id": "heritage",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Banque Heritage (Uruguay) S.A., 100% propiedad de Banque Heritage Suiza, con casa matriz en Ginebra.",
+      "url": "https://www.heritage.com.uy/",
+      "quote": "100% propiedad de Banque Heritage Suiza, con Casa Matriz en Ginebra"
+    },
+    "regulator": {
+      "text": "El Banco Central lo lista como banco privado.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/paginas/bancos_instituciones_lst.aspx",
+      "quote": "BANQUE HERITAGE (URUGUAY) S.A."
+    },
+    "cost": {
+      "text": "Residentes (tarifario dic. 2026): 90 UI por mes de mantenimiento y otras 90 UI si el saldo promedio es menor a USD 10.000.",
+      "url": "https://www.heritage.com.uy/Files/tarifarios/TARIFARIO-RESIDENTES.pdf",
+      "quote": "Costo mensual por saldo promedio inferior a USD 10.000"
+    },
+    "signup": [
+      {
+        "title": "Abrí una cuenta",
+        "text": "La Cuenta Smart se abre en línea con la ID digital de Abitab. Por teléfono: 2916 0177, opción 2.",
+        "url": "https://www.heritage.com.uy/cuentasmart/",
+        "quote": "Por más información contactanos al: Abrila Online aquí con ID digital Abitab"
+      },
+      {
+        "title": "Descargá la app",
+        "text": "Bajá HeritageUy. Desde ella se generan y recuperan las contraseñas.",
+        "url": "https://www.heritage.com.uy/app/",
+        "quote": "Descargá la app HeritageUy y accedé a tu banco desde donde quieras."
+      },
+      {
+        "title": "Ingresá con código",
+        "text": "Se pide usuario, contraseña y un código temporal por SMS, WhatsApp, mail o TOKEN.",
+        "url": "https://www.heritage.com.uy/comunicado_cambio_accesos_ebanking.pdf",
+        "quote": "y un código único y temporal (OTP-One Time Password)"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Banco",
+        "value": "(+598) 2916 0177",
+        "url": "https://www.heritage.com.uy/",
+        "quote": "Tel.: (+598) 2916 0177"
+      },
+      {
+        "type": "email",
+        "label": "Contacto",
+        "value": "banqueheritage@heritage.com.uy",
+        "url": "https://www.heritage.com.uy/",
+        "quote": "Fax: (+598) 2916 5256 Email: banqueheritage@heritage.com.uy"
+      },
+      {
+        "type": "email",
+        "label": "Reclamos",
+        "value": "atenciondereclamos@heritage.com.uy",
+        "hours": "Respuesta en hasta 15 días corridos",
+        "url": "https://www.heritage.com.uy/",
+        "quote": "Por consultas o reclamos dirigirse a atenciondereclamos@heritage.com.uy"
+      }
+    ],
+    "block": {
+      "text": "Débito: llamá al 2901 9880, las 24 h. Crédito: el banco publica 2902 6800 (exterior 005411 4340 5656) y 2901 9880 según la tarjeta. También desde la app.",
+      "url": "https://www.heritage.com.uy/",
+      "quote": "Por denuncias de robo o extravío comuníquese al 2901 9880 las 24 horas"
+    },
+    "limits": {
+      "text": "Débito: retiro y compras de hasta UYU 30.000 y USD 1.000 por día. Se puede pedir aumento en sucursal (dato de 2020).",
+      "url": "https://www.heritage.com.uy/Files/faq/Preguntas_Frecuentes_de_Tarjetas_de_Debito.pdf",
+      "quote": "usted puede retirar diariamente hasta UYU 30.000 pesos uruguayos"
+    },
+    "trouble": [
+      {
+        "q": "Olvidé el PIN de la débito",
+        "a": "Pedí una reimpresión a tu ejecutivo de cuenta o a serviciosdecuenta@heritage.com.uy.",
+        "url": "https://www.heritage.com.uy/Files/faq/Preguntas_Frecuentes_de_Tarjetas_de_Debito.pdf",
+        "quote": "Debe solicitar una reimpresión del plástico a su ejecutivo de cuenta"
+      },
+      {
+        "q": "El cajero se quedó con la tarjeta",
+        "a": "Las tarjetas retenidas se destruyen: pedí una reimpresión a tu ejecutivo o a serviciosdecuenta.",
+        "url": "https://www.heritage.com.uy/Files/faq/Preguntas_Frecuentes_de_Tarjetas_de_Debito.pdf",
+        "quote": "Las tarjetas retenidas por los cajeros son destruidas"
+      },
+      {
+        "q": "Voy a usar la débito en otro país",
+        "a": "Avisá antes países y fechas a tu ejecutivo o a serviciosdecuenta, para que no se bloquee.",
+        "url": "https://www.heritage.com.uy/Files/faq/Preguntas_Frecuentes_de_Tarjetas_de_Debito.pdf",
+        "quote": "Por seguridad y para evitar el bloqueo de la tarjeta deberá avisar"
+      }
+    ],
+    "notFound": [
+      "No encontré el horario de la atención telefónica general.",
+      "No encontré límites de transferencias por app o e-banking.",
+      "La FAQ de débito (2020) todavía indica el 2916 0177 opción 1 para extravío; la portada actual publica 2901 9880 (se usó ésta)."
+    ]
+  },
+  {
+    "id": "creditel",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Creditel es la marca de Socur S.A., que da préstamos en efectivo y tarjeta de crédito.",
+      "url": "https://play.google.com/store/apps/details?id=uy.com.creditel.app&gl=UY&hl=es_419",
+      "quote": "Socur S.A. (Creditel) se encuentra supervisada"
+    },
+    "regulator": {
+      "text": "El BCU tiene a Socur S.A. en su lista de empresas administradoras de crédito.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/emp_admin_cred.aspx",
+      "quote": "SOCUR S.A. Av. Dr. Américo Ricaldoni 1674"
+    },
+    "cost": {
+      "text": "Transferirte el efectivo desde la app no tiene costo extra. El préstamo sí cobra intereses y seguros: mirá la TEA y el total antes de aceptar.",
+      "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+      "quote": "No, no tenés que pagar ningún costo extra",
+      "rendered": true
+    },
+    "signup": [
+      {
+        "title": "Hacete cliente",
+        "text": "Primero tenés que pedir un préstamo en efectivo o la tarjeta. Sin eso no podés registrarte.",
+        "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+        "quote": "Para registrarte tenés que ser cliente de Creditel solicitando previamente",
+        "rendered": true
+      },
+      {
+        "title": "Descargá y registrate",
+        "text": "Bajá la app, tocá «Registrarme», cargá tus datos e ingresá el código que te llega por SMS.",
+        "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+        "quote": "Vas a recibir un SMS con un código de verificación en el teléfono registrado",
+        "rendered": true
+      },
+      {
+        "title": "Verificá tu identidad",
+        "text": "Escaneá tu cédula de los dos lados y sacate una selfie. Después podés entrar con huella, Face ID o PIN.",
+        "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+        "quote": "te vamos a pedir que escanees el frente y dorso de tu cédula",
+        "rendered": true
+      },
+      {
+        "title": "Agregá tu cuenta bancaria",
+        "text": "En tu Perfil, en cuentas bancarias, tocá «Agregar». Desde la app solo entran cuentas a tu nombre.",
+        "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+        "quote": "Desde la app solo podrás agregar cuentas a tu nombre",
+        "rendered": true
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención al cliente",
+        "value": "2908 0000",
+        "hours": "Con agente: lunes a viernes de 9 a 20 y sábados de 9 a 13",
+        "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+        "quote": "hablá con un agente de lunes a viernes de 9 a 20 horas",
+        "rendered": true
+      },
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp",
+        "value": "097 770 770",
+        "url": "https://www.creditel.com.uy/centro-ayuda/atencion-cliente",
+        "quote": "Escribinos por WhatsApp 097 770 770"
+      },
+      {
+        "type": "email",
+        "label": "Correo de ayuda",
+        "value": "consultas@creditel.com.uy",
+        "url": "https://play.google.com/store/apps/details?id=uy.com.creditel.app&gl=UY&hl=es_419",
+        "quote": "Correo de ayuda consultas@creditel.com.uy"
+      },
+      {
+        "type": "branch",
+        "label": "Casa central",
+        "value": "Av. Dr. Américo Ricaldoni 1674",
+        "url": "https://www.creditel.com.uy/centro-ayuda/atencion-cliente",
+        "quote": "Casa Central - Av Dr. Américo Ricaldoni 1674"
+      }
+    ],
+    "block": {
+      "text": "Hacé el bloqueo temporal en la app. Para el definitivo llamá ya al 2908 0000 (opción robo/extravío) o andá a una sucursal. Las compras anteriores al bloqueo corren por tu cuenta.",
+      "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+      "quote": "Para hacer el bloqueo definitivo, comunícate a la brevedad al 29080000",
+      "rendered": true
+    },
+    "limits": null,
+    "trouble": [
+      {
+        "q": "No recuerdo mi contraseña",
+        "a": "Tocá «documento y contraseña» y después «Olvidé mi contraseña». Cargá los datos con la nueva clave y confirmá con el código que llega por SMS.",
+        "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+        "quote": "Ingresá los datos solicitados con la nueva contraseña",
+        "rendered": true
+      },
+      {
+        "q": "Pedí una transferencia y no llega",
+        "a": "Se acreditan en días hábiles de 9 a 15. Si la pedís después de las 15, entra el día hábil siguiente.",
+        "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+        "quote": "Las transferencias realizadas luego de las 15:00 horas, se acreditarán",
+        "rendered": true
+      },
+      {
+        "q": "Veo una compra que no hice",
+        "a": "Bloqueá la tarjeta llamando al 2908 0000 y hacé el reclamo en una sucursal o por teléfono, dentro de los 60 días. Sin el seguro Tarjeta Protegida Plus, Creditel dice que la compra la pagás vos.",
+        "url": "https://www.creditel.com.uy/centro-ayuda/preguntas-frecuentes",
+        "quote": "En caso contrario el cliente deberá asumir la compra en cuestión.",
+        "rendered": true
+      }
+    ],
+    "notFound": [
+      "Límites de transferencias o pagos desde la app",
+      "Costo anual de la tarjeta en texto legible (la cartilla se publica como PDF sin texto extraíble)",
+      "Qué hacer si te roban el teléfono",
+      "Qué hacer si no llega el código SMS"
+    ]
+  },
+  {
+    "id": "cabal",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "La app es de Cabal Uruguay S.A., la empresa de la tarjeta Cabal. Tu tarjeta la emite una entidad aparte (Bandes, Fucerep, CrediCompras, entre otras).",
+      "url": "https://play.google.com/store/apps/details?id=uy.com.cabal.app&gl=UY&hl=es_419",
+      "quote": "Acerca del desarrollador CABAL URUGUAY S.A."
+    },
+    "regulator": null,
+    "cost": {
+      "text": "La app se descarga gratis. El costo de la tarjeta lo fija cada emisor.",
+      "url": "https://www.cabal.com.uy/bienvenido-a-cabal-movil/",
+      "quote": "Descarga gratuitamente nuestra app Cabal Móvil"
+    },
+    "signup": [
+      {
+        "title": "Tené tu tarjeta Cabal",
+        "text": "La app sirve para usuarios de tarjeta Cabal de cualquier emisor.",
+        "url": "https://www.cabal.com.uy/bienvenido-a-cabal-movil/",
+        "quote": "para todos sus usuarios de Tarjeta Cabal y de todos los Emisores"
+      },
+      {
+        "title": "Registrate",
+        "text": "Bajá la app y registrate en un solo paso con la tarjeta a mano.",
+        "url": "https://play.google.com/store/apps/details?id=uy.com.cabal.app&gl=UY&hl=es_419",
+        "quote": "Simplemente tené a mano tu tarjeta Cabal y en un solo paso"
+      },
+      {
+        "title": "O usá tu usuario web",
+        "text": "Si ya tenés usuario de Cabal Web, entrá a la app con ese mismo.",
+        "url": "https://play.google.com/store/apps/details?id=uy.com.cabal.app&gl=UY&hl=es_419",
+        "quote": "Si ya contás con un usuario Cabal Web podes utilizarlo en la app"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Cabal Responde",
+        "value": "2712 3333",
+        "hours": "Operadora: lunes a viernes de 10 a 18. Servicio de voz: 24 horas",
+        "url": "https://www.cabal.com.uy/contacto/",
+        "quote": "A través de Operadora: Lunes a Viernes de 10:00 a 18:00"
+      },
+      {
+        "type": "email",
+        "label": "Correo de ayuda de la app",
+        "value": "app@cabal.com.uy",
+        "url": "https://play.google.com/store/apps/details?id=uy.com.cabal.app&gl=UY&hl=es_419",
+        "quote": "Correo de ayuda app@cabal.com.uy"
+      },
+      {
+        "type": "web",
+        "label": "Formulario de contacto",
+        "value": "https://www.cabal.com.uy/contacto/",
+        "url": "https://www.cabal.com.uy/contacto/",
+        "quote": "Ponemos a tu disposición todos los medios de comunicación"
+      }
+    ],
+    "block": {
+      "text": "Si perdiste o te robaron la tarjeta, denuncialo al 2712 3333, las 24 horas, todos los días. En la app también podés bloquearla temporalmente.",
+      "url": "https://www.cabal.com.uy/contacto/",
+      "quote": "(+598) 2712 3333 las 24hs. los 365 días del año"
+    },
+    "limits": null,
+    "trouble": [
+      {
+        "q": "Olvidé mi clave",
+        "a": "En el acceso de usuarios de Cabal Web tocá «¿Olvidaste tu clave?». Ese usuario es el mismo que sirve en la app.",
+        "url": "https://acceso.cabal.com.uy/AccesoCabalSocios/acceso/login.jsp",
+        "quote": "¿Olvidaste tu clave?"
+      }
+    ],
+    "notFound": [
+      "Cabal Uruguay no aparece en la lista de administradoras de crédito del BCU ni se halló otra lista del BCU que la incluya",
+      "Límites de compra o saldo (dependen del emisor)",
+      "Qué hacer si perdés el teléfono",
+      "Qué hacer si no llega un código",
+      "WhatsApp de atención"
+    ]
+  },
+  {
+    "id": "passcard",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "La tarjeta y la app son de Pass Card S.A., de Montevideo, creada en 2005.",
+      "url": "https://www.passcard.com.uy/pagina/institucional",
+      "quote": "Nacimos el 16 de agosto del año 2005 en la ciudad de Montevideo"
+    },
+    "regulator": {
+      "text": "El BCU tiene a Pass Card S.A. en su lista de empresas administradoras de crédito.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/emp_admin_cred.aspx",
+      "quote": "PASS CARD S.A. Yaguarón 1407, Montevideo"
+    },
+    "cost": {
+      "text": "La tarjeta es gratis el primer año. Después el costo depende del grupo de afinidad; mirá la cartilla de tu tarjeta. Las adicionales son gratis.",
+      "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+      "quote": "Tarjeta Passcard es gratis durante el primer año"
+    },
+    "signup": [
+      {
+        "title": "Mirá los requisitos",
+        "text": "Tener de 18 a 80 años, trabajar al momento de pedirla, ganar más de $10.000 líquidos y tener buena referencia crediticia.",
+        "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+        "quote": "Ser trabajador activo al momento de la solicitud"
+      },
+      {
+        "title": "Juntá los papeles",
+        "text": "Cédula vigente, constancia de domicilio y último recibo de sueldo u otro comprobante de ingresos.",
+        "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+        "quote": "Cédula Uruguaya vigente y en buen estado"
+      },
+      {
+        "title": "Pedí la tarjeta",
+        "text": "Con el formulario de la web, en las sucursales Cash o en la casa central. Si sale aprobada, la retirás con tus documentos.",
+        "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+        "quote": "En nuestra web ingresando los datos en el siguiente formulario"
+      },
+      {
+        "title": "Usá la app",
+        "text": "En la app ves límite, saldo y movimientos, activás la tarjeta, pagás y la bloqueás.",
+        "url": "https://play.google.com/store/apps/details?id=com.passcard.app&gl=UY&hl=es_419",
+        "quote": "Con la App de PassCard podés gestionar tu tarjeta de crédito"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Centro de Atención al Cliente",
+        "value": "2901 8965",
+        "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+        "quote": "comunicarte con nuestro centro de atención al cliente al 2901 8965"
+      },
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp",
+        "value": "091 018 965",
+        "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+        "quote": "o enviá un whatsapp al 091.01.89.65"
+      },
+      {
+        "type": "email",
+        "label": "Correo de ayuda de la app",
+        "value": "passcarduy@gmail.com",
+        "url": "https://play.google.com/store/apps/details?id=com.passcard.app&gl=UY&hl=es_419",
+        "quote": "Correo de ayuda passcarduy@gmail.com"
+      },
+      {
+        "type": "branch",
+        "label": "Casa central",
+        "value": "Yaguarón 1403, Montevideo",
+        "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+        "quote": "en nuestra Casa Central en Yaguarón 1403"
+      }
+    ],
+    "block": {
+      "text": "Bloqueala en la app y denunciá enseguida al 2901 8965 o en Yaguarón 1403, además de la denuncia policial. Los cargos previos a la denuncia corren por tu cuenta.",
+      "url": "https://www.passcard.com.uy/uploads/images/ckeditor/2026_11_13%20-%20Cartilla%20Afinidad%20PassCard.pdf",
+      "quote": "de inmediato la denuncia telefónica al Centro de Atención al Cliente"
+    },
+    "limits": {
+      "text": "En efectivo podés retirar hasta el 30% del límite de la tarjeta, si tenés disponible.",
+      "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+      "quote": "permite extraer hasta el 30% del límite total de tu tarjeta"
+    },
+    "trouble": [
+      {
+        "q": "Olvidé la clave de autogestión",
+        "a": "En la web, en Autogestión, tocá «Olvidé mi clave, deseo recuperarla».",
+        "url": "https://www.passcard.com.uy/autogestion",
+        "quote": "Olvidé mi clave, deseo recuperarla"
+      },
+      {
+        "q": "Se me bloqueó por falta de pago",
+        "a": "Se bloquea a los 20 días del primer cierre impago y vuelve a funcionar cuando pagás el mínimo. Con tres cierres sin pagarlo, se cancela.",
+        "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+        "quote": "Quedará habilitada una vez que se realice el pago mínimo"
+      },
+      {
+        "q": "No me llegó la tarjeta renovada",
+        "a": "Pedila en la Casa Central o llamá al 2901 8965.",
+        "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+        "quote": "En el caso de no recibirla, solicítala personalmente en nuestra Casa Central"
+      }
+    ],
+    "notFound": [
+      "Horario de atención telefónica y de WhatsApp",
+      "Cómo registrarse dentro de la app paso a paso",
+      "Qué hacer si perdés el teléfono",
+      "Qué hacer si no llega un código"
+    ]
+  },
+  {
+    "id": "verde-fucac",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Verde es la cooperativa de ahorro y crédito antes llamada FUCAC, fundada en 1972.",
+      "url": "https://verde.com.uy/conocenos_quienes_somos.php",
+      "quote": "es la mayor cooperativa de ahorro y crédito de Uruguay"
+    },
+    "regulator": {
+      "text": "El BCU la supervisa como administradora de crédito.",
+      "url": "https://verde.com.uy/conocenos_quienes_somos.php",
+      "quote": "supervisada por el Banco Central del Uruguay como administradora de crédito"
+    },
+    "cost": {
+      "text": "La tarjeta Visa no tiene costo anual. Como socio pagás cuota social: $330 por mes con un crédito activo y $165 si ya lo cancelaste (IVA incluido).",
+      "url": "https://verde.com.uy/tu_verde_preguntas_frecuentes.php",
+      "quote": "Su valor es de $330 (IVA incluido) por mes"
+    },
+    "signup": [
+      {
+        "title": "Hacete socio",
+        "text": "Para pedir préstamo o tarjeta necesitás ser mayor de 18 y tener cédula vigente.",
+        "url": "https://verde.com.uy/tu_verde_preguntas_frecuentes.php",
+        "quote": "necesitas ser mayor de 18 años y contar con tu cédula"
+      },
+      {
+        "title": "Descargá la app y registrate",
+        "text": "Bajá la app de Verde y registrate con tu cédula. Ahí ves préstamos, tarjeta y la cuenta Grin.",
+        "url": "https://play.google.com/store/apps/details?id=com.verde&gl=UY&hl=es_419",
+        "quote": "Descargá la app de Verde, registrate con tu cédula"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención de Verde",
+        "value": "1787",
+        "hours": "Consultas de tarjeta: lunes a viernes de 8:30 a 20 y sábados de 9 a 13",
+        "url": "https://verde.com.uy/tu_verde_preguntas_frecuentes.php",
+        "quote": "Al 1787 de lunes a viernes de 8:30hs a 20:00hs"
+      },
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp",
+        "value": "095 688 888",
+        "url": "https://verde.com.uy/nuestros_productos_tarjeta_de_credito.php",
+        "quote": "También podés solicitarla por WhatsApp al 095 688 888"
+      },
+      {
+        "type": "email",
+        "label": "Correo de ayuda",
+        "value": "info@verde.com.uy",
+        "url": "https://play.google.com/store/apps/details?id=com.verde&gl=UY&hl=es_419",
+        "quote": "Correo de ayuda info@verde.com.uy"
+      },
+      {
+        "type": "web",
+        "label": "Sucursales",
+        "value": "https://verde.com.uy/conocenos_locales.php",
+        "url": "https://verde.com.uy/tu_verde_preguntas_frecuentes.php",
+        "quote": "Estamos en varios puntos de Montevideo y el resto del país"
+      }
+    ],
+    "block": {
+      "text": "Tarjeta perdida o robada: llamá a Visa al 2901 9880, las 24 horas.",
+      "url": "https://verde.com.uy/tu_verde_preguntas_frecuentes.php",
+      "quote": "Visa - Tel: 2901 9880, las 24hs los 365 días"
+    },
+    "limits": null,
+    "trouble": [
+      {
+        "q": "Me atrasé en una cuota",
+        "a": "Te pueden gestionar el cobro, anotar en el Clearing y retener el 20% del sueldo o pasividad. Podés pedir refinanciación llamando al 1787, opción 2.",
+        "url": "https://verde.com.uy/tu_verde_preguntas_frecuentes.php",
+        "quote": "comunicate con el Departamento de Cobranza llamando al 1787, opción 2"
+      },
+      {
+        "q": "Perdí el celular o mi clave de Verde en línea",
+        "a": "Avisá a Verde dentro de las 24 horas. El teléfono de atención es el 1787.",
+        "url": "https://verde.com.uy/documentos/Terminos_y_Condiciones_Generales_de_uso_del_servicio_VERDE_en_linea.pdf",
+        "quote": "el Usuario se obliga a realizar dentro de las 24 horas de ocurrido el hecho la correspondiente denuncia ante VERDE"
+      }
+    ],
+    "notFound": [
+      "Qué hacer si olvidaste la contraseña de la app o no llega un código",
+      "Límites de transferencias, pagos o saldo en Grin",
+      "Horario de WhatsApp"
+    ]
+  },
+  {
+    "id": "abitab",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "La app es de Abitab S.A., con sede en Av. Daniel Fernández Crespo 2160, Montevideo.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/emp_Trans_Fondos_Lst.aspx",
+      "quote": "ABITAB S.A. Avda. Daniel Fernandez Crespo 2160"
+    },
+    "regulator": {
+      "text": "El BCU incluye a Abitab S.A. en su lista de empresas de transferencia de fondos.",
+      "url": "https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/emp_Trans_Fondos_Lst.aspx",
+      "quote": "ABITAB S.A. Avda. Daniel Fernandez Crespo 2160"
+    },
+    "cost": {
+      "text": "La app se descarga gratis.",
+      "url": "https://apps.apple.com/uy/app/abitab/id1111265951",
+      "quote": "Free · Designed for iPad. Not verified"
+    },
+    "signup": [
+      {
+        "title": "Descargá la app",
+        "text": "Bajala de Google Play o del App Store. Sirve para pagar más de 1.000 servicios, mandar giros y usar Locker Abitab.",
+        "url": "https://play.google.com/store/apps/details?id=uy.com.abitab.app&gl=UY&hl=es_419",
+        "quote": "realizá pagos de más de 1.000 servicios de forma rápida y segura"
+      },
+      {
+        "title": "Identificate en un local",
+        "text": "Andá una sola vez a un local de Abitab para verificar tu identidad. Así pasás a ser Usuario Plus y accedés a todas las funciones.",
+        "url": "https://play.google.com/store/apps/details?id=uy.com.abitab.app&gl=UY&hl=es_419",
+        "quote": "te pedimos una única identificación en nuestros locales para verificar tu identidad"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Teléfono de ayuda de la app",
+        "value": "2924 0404",
+        "url": "https://play.google.com/store/apps/details?id=uy.com.abitab.app&gl=UY&hl=es_419",
+        "quote": "Número de teléfono +59829240404"
+      },
+      {
+        "type": "email",
+        "label": "Soporte de la app",
+        "value": "soporte.app@abitab.com.uy",
+        "url": "https://play.google.com/store/apps/details?id=uy.com.abitab.app&gl=UY&hl=es_419",
+        "quote": "Correo de ayuda soporte.app@abitab.com.uy"
+      }
+    ],
+    "block": null,
+    "limits": null,
+    "trouble": [
+      {
+        "q": "La app no abre o me pide reinstalarla",
+        "a": "Abitab pide que mandes una captura del error a soporte.app@abitab.com.uy para revisarlo.",
+        "url": "https://apps.apple.com/uy/app/abitab/id1111265951",
+        "quote": "por favor envíanos captura del error a soporte.app@abitab.com.uy"
+      }
+    ],
+    "notFound": [
+      "El sitio abitab.com.uy responde 403 a lecturas automáticas: no se leyeron sus preguntas frecuentes, límites ni condiciones de Usuario Plus.",
+      "Qué hacer si perdés el teléfono o te lo roban",
+      "Límites de pagos o giros desde la app (en una fuente que se pudiera leer)",
+      "Horario del teléfono de ayuda",
+      "WhatsApp de atención",
+      "Si el Usuario Plus tiene costo (en una fuente que se pudiera leer)",
+      "Qué hacer si olvidaste la contraseña"
+    ]
+  },
+  {
+    "id": "miredpagos",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "Es de Redpagos, razón social NUMMI S.A.",
+      "url": "https://www.redpagos.com.uy/politicas-de-privacidad-12",
+      "quote": "NUMMI S.A. (en adelante Redpagos) pone a disposición de sus clientes diferentes Servicios"
+    },
+    "regulator": null,
+    "cost": null,
+    "signup": [
+      {
+        "title": "Usá tu usuario Midinero",
+        "text": "Miredpagos entra con el mismo usuario y contraseña que la app de Midinero.",
+        "url": "https://www.redpagos.com.uy/contacto-9",
+        "quote": "Si tenes la App de Midinero o de Miredpagos es el mismo Usuario y Contraseña."
+      },
+      {
+        "title": "Si no tenés usuario",
+        "text": "Registrate y validalo en el Redpagos más cercano.",
+        "url": "https://www.redpagos.com.uy/contacto-9",
+        "quote": "podes realizar el registro y validarlo en el Redpagos más cercano."
+      },
+      {
+        "title": "Pagá tus cuentas",
+        "text": "Escaneá una o varias facturas, pagá en la app o completá el pago en un local.",
+        "url": "https://play.google.com/store/apps/details?id=com.miredpagos.myapp&hl=es_419&gl=UY",
+        "quote": "Con Miredpagos podés elegir entre ir a un local o hacer todo desde tu celular."
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Consultas Miredpagos",
+        "value": "2705 4444",
+        "url": "https://www.redpagos.com.uy/miredpagos-23",
+        "quote": "2705 4444 📩 miredpagosapp@redpagos.com.uy"
+      },
+      {
+        "type": "email",
+        "label": "Correo de Miredpagos",
+        "value": "miredpagosapp@redpagos.com.uy",
+        "url": "https://play.google.com/store/apps/details?id=com.miredpagos.myapp&hl=es_419&gl=UY",
+        "quote": "Correo de ayuda miredpagosapp@redpagos.com.uy"
+      },
+      {
+        "type": "phone",
+        "label": "Atención Redpagos",
+        "value": "2700 8788",
+        "url": "https://www.redpagos.com.uy/contacto-9",
+        "quote": "Servicio de atención al cliente 2700 8788"
+      }
+    ],
+    "block": null,
+    "limits": null,
+    "trouble": [],
+    "notFound": [
+      "Costo de la app o de la cuenta.",
+      "Límites de pagos o giros.",
+      "Qué hacer si perdés el celular u olvidás la contraseña.",
+      "Cómo figura Redpagos o Miredpagos en el BCU.",
+      "Si el ciberataque a Midinero (20/12/2026) afecta el ingreso a Miredpagos: el comunicado de Midinero no la menciona.",
+      "Horario de atención."
+    ]
+  },
+  {
+    "id": "paganza",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "La app y el servicio son de ADURO S.A.",
+      "url": "https://www.paganza.com/TerminosYCondicionesApp",
+      "quote": "acuerdo vinculante entre ADURO S.A. PAGANZA (incluidas sus filiales y subsidiarias, etc) y usted."
+    },
+    "regulator": {
+      "text": "La Billetera móvil opera con licencia de emisora de dinero electrónico (IEDE), supervisada por el BCU.",
+      "url": "https://www.paganza.com/",
+      "quote": "La Billetera móvil opera bajo licencia de Institución Emisora de Dinero Electrónico (IEDE) supervisada"
+    },
+    "cost": {
+      "text": "Bajar y usar la app es gratis. Pagar con tarjeta de débito suma 1,67% más IVA y cargar o retirar efectivo en Redpagos tiene cargo. Una cuenta sin movimientos por 12 meses paga $ 140 por mes más IVA.",
+      "url": "https://www.paganza.com/TerminosYCondicionesApp",
+      "quote": "Cuenta inmovilizada es aquella que en los últimos 12 meses no computó ninguna transacción."
+    },
+    "signup": [
+      {
+        "title": "Registrate",
+        "text": "Creá tu cuenta en la app o en paganza.com y aceptá el tratamiento de tus datos.",
+        "url": "https://www.paganza.com/TerminosYCondicionesApp",
+        "quote": "el usuario deberá registrarse como tal realizando la solicitud en www.paganza.com"
+      },
+      {
+        "title": "Vinculá cómo pagar",
+        "text": "Vinculá tus cuentas bancarias para debitar desde la que elijas.",
+        "url": "https://www.paganza.com/",
+        "quote": "Vinculá tus cuentas bancarias para poder debitar desde la que elijas en cada pago."
+      },
+      {
+        "title": "Habilitá la billetera",
+        "text": "Para mandar plata o cargar saldo, habilitá la Billetera desde la app o la web y completá los datos que te piden.",
+        "url": "https://www.paganza.com/TerminosYCondicionesApp",
+        "quote": "el usuario deberá habilitar la funcionalidad de “Billetera” desde la “App” o sitio web"
+      }
+    ],
+    "support": [
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp",
+        "value": "097 014 878",
+        "url": "https://play.google.com/store/apps/details?id=paganza.android&hl=es_419&gl=UY",
+        "quote": "+598 97 014 878"
+      },
+      {
+        "type": "email",
+        "label": "Correo",
+        "value": "hola@paganza.com",
+        "hours": "9 a 18; responden dentro de 48 horas",
+        "url": "https://www.paganza.com/TerminosYCondicionesApp",
+        "quote": "por correo electrónico desde la oficina de la empresa en el horario de 9 a 18 horas"
+      }
+    ],
+    "block": {
+      "text": "Si perdés, te roban o cambiás el celular, entrá a paganza.com desde una computadora y usá «Cerrar sesión» en Configuración / Dispositivos.",
+      "url": "https://www.paganza.com/TerminosYCondicionesApp",
+      "quote": "el usuario deberá ingresar desde cualquier computadora con conexión a Internet al sitio web de Paganza"
+    },
+    "limits": {
+      "text": "Mandar plata desde la Billetera: por defecto hasta $ 20.000 o US$ 500 por día. Para otras operaciones los topes son distintos.",
+      "url": "https://www.paganza.com/TerminosYCondicionesApp",
+      "quote": "como restricción un tope máximo diario establecido en $ 20.000"
+    },
+    "trouble": [
+      {
+        "q": "Cambié de celular, ¿por qué no puedo entrar?",
+        "a": "Paganza valida el dispositivo además del usuario y la contraseña. Desde la web podés cerrar la sesión del anterior.",
+        "url": "https://www.paganza.com/TerminosYCondicionesApp",
+        "quote": "se verifica que el acceso se está realizando desde un dispositivo validado."
+      },
+      {
+        "q": "¿Qué pasa si dejo la cuenta sin usar?",
+        "a": "Si en 12 meses no hacés ningún movimiento, cobran $ 140 por mes más IVA, o el saldo si es menor. La cuenta nunca queda en rojo.",
+        "url": "https://www.paganza.com/TerminosYCondicionesApp",
+        "quote": "$140 mensual más IVA o el saldo total en caso de ser menor"
+      }
+    ],
+    "notFound": [
+      "Cómo recuperar la contraseña o el PIN olvidado.",
+      "Qué hacer si no llega un código.",
+      "Teléfono de línea para atención."
+    ]
+  },
+  {
+    "id": "tuapp",
+    "checkedOn": "2026-12-27",
+    "company": {
+      "text": "tuapp es de Antel (Administración Nacional de Telecomunicaciones).",
+      "url": "https://play.google.com/store/apps/details?id=uy.com.antel.bits&gl=UY&hl=es_419",
+      "quote": "Acerca del desarrollador ADMINISTRACION NACIONAL DE TELECOMUNICACIONES"
+    },
+    "regulator": null,
+    "cost": {
+      "text": "El servicio y los SMS son gratis para vos. Algunas compras o pagos pueden tener un cargo, que se avisa antes de confirmar.",
+      "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+      "quote": "NO, el servicio es gratis para el usuario"
+    },
+    "signup": [
+      {
+        "title": "Revisá qué medio de pago tenés",
+        "text": "Necesitás cuenta en el BROU, tarjeta ANDA, Tarjeta D o factura de Antel fija o móvil (la móvil, con contrato a tu nombre). Sirve con cualquier compañía.",
+        "url": "https://www.tuapp.com.uy/que-es-tuapp/",
+        "quote": "independientemente de la operadora telefónica, que cuente con alguna de las siguientes"
+      },
+      {
+        "title": "Descargá y registrate",
+        "text": "Bajá la app, verificá tu línea móvil con el SMS y registrate.",
+        "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+        "quote": "Al ingresar te solicitará verificar el servicio móvil a través de un SMS"
+      },
+      {
+        "title": "Agregá un medio de pago",
+        "text": "En Ajustes, Medios de Pago, tocá «Agregar Medio de Pago». Te lleva a Antel Pagos para asociarlo.",
+        "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+        "quote": "ingresando en ajustes, medios de pago, se le desplegará la lista"
+      },
+      {
+        "title": "Sumá un medio de contacto",
+        "text": "En Ajustes, Medios de Contacto, cargá un correo o un celular y validalo. Te sirve para resetear el PIN.",
+        "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+        "quote": "Los medios de contacto sirven para poder resetear su PIN en caso de olvidarlo"
+      }
+    ],
+    "support": [
+      {
+        "type": "phone",
+        "label": "Atención de tuapp",
+        "value": "0800 2222",
+        "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+        "quote": "puede llamar al 0800 2222 para solicitar el reseteo"
+      },
+      {
+        "type": "email",
+        "label": "Contacto de tuapp",
+        "value": "contacto@tuapp.com.uy",
+        "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+        "quote": "o enviar un correo a contacto@tuapp.com.uy"
+      }
+    ],
+    "block": {
+      "text": "La billetera pide un PIN. Si perdiste o te robaron el celular, llamá al 0800 2222 para pedir que la bloqueen.",
+      "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+      "quote": "el usuario puede solicitar el bloqueo de la billetera llamando al 0800 2222"
+    },
+    "limits": null,
+    "trouble": [
+      {
+        "q": "Olvidé el PIN",
+        "a": "Si tenés un medio de contacto cargado, tocá «¿Olvidó su PIN?» en la pantalla del PIN. Si no, llamá al 0800 2222 o escribí a contacto@tuapp.com.uy.",
+        "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+        "quote": "Si tiene medios de contacto registrados puede resetear el PIN"
+      },
+      {
+        "q": "Se me bloqueó la aplicación",
+        "a": "Llamá al 0800 2222 o mandá un correo a contacto@tuapp.com.uy para pedir el desbloqueo.",
+        "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+        "quote": "Debe llamar al 0800 2222 para solicitar el desbloqueo de la aplicación"
+      },
+      {
+        "q": "Cambié de número de celular",
+        "a": "Podés importar tu billetera con «importar billetera», dentro de «¿olvidaste tu pin?» en la pantalla de ingreso.",
+        "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+        "quote": "podés importar tu billetera ingresando en la opción \"importar billetera\""
+      },
+      {
+        "q": "¿Puedo usarla en dos teléfonos?",
+        "a": "No con la misma billetera. En otro equipo tenés que registrarte con una cuenta distinta.",
+        "url": "https://www.tuapp.com.uy/preguntas-frecuentes/",
+        "quote": "No es posible tener más de un terminal con una misma billetera electrónica"
+      }
+    ],
+    "notFound": [
+      "No figura en las listas del BCU revisadas ni en el sitio de tuapp un registro de Antel o tuapp como institución supervisada",
+      "Límites de montos para pagos o envíos",
+      "Horario del 0800 2222",
+      "WhatsApp o chat de atención"
+    ]
+  }
+]

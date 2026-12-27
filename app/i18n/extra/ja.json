@@ -2075,7 +2075,8 @@
     "rateHistory": "ローン金利の推移",
     "schoolBonus": "就学手当",
     "professionalStamp": "専門職用収入印紙：価格",
-    "carResale": "再販価値の高い車"
+    "carResale": "再販価値の高い車",
+    "usdPurchase": "カードでドル建てで支払う"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguayサイトマップ",

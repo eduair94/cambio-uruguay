@@ -306,7 +306,7 @@ function namedBy(page: Page, money: Money, rubro: Rubro): Named | null {
     const stops = [...text.matchAll(/[.;|]\s|[!?]|\ba? ?consultar\b/g)].map(stop => stop.index! + stop[0].length);
     const cut = stops.reverse().find(stop => /[a-z]/.test(text.slice(stop))) ?? 0;
     const subject = subjectOf(text.slice(cut), rubro);
-    if (!subject) return subject;
+    if (!subject) return subject === null ? null : undefined;
     const at = from + cut + subject.from;
     return { service: subject.service, at, before: text.slice(cut), lead: text.slice(cut, cut + subject.from), rest: text.slice(cut + subject.to), between: at < money.start ? plain.slice(from + cut + subject.to, money.start) : plain.slice(money.end, at), after };
   };

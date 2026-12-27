@@ -9,10 +9,12 @@ import {
   SHARED_LINK_TITLE_LENGTH,
   type SharedLinkResponse,
 } from '../../utils/sharedLinks'
+import { joinShareFilters } from '../../utils/shareFilters'
 import { publicShareSummary } from '../../utils/shareSummary'
 import { SharedLinkModel, type SharedLinkDoc } from '../models/SharedLink'
 import { readBoundedJsonBody } from './boundedJsonBody'
 import { connectDb } from './db'
+import { sharedFilterLabels } from './shareFilterLabels'
 import { siteNavDocs } from './siteNavIndex'
 
 export class SharedLinkError extends Error {
@@ -58,7 +60,8 @@ export function readSharedLinkBody(event: H3Event): Promise<unknown> {
  * `{ title, description }` body), anyone could publish anonymous text under cambio-uruguay.com.
  * The title is the target page's own name in the site navigation (the closest listed ancestor for
  * a page that is not listed itself); the description lists only filters whose values come from a
- * closed vocabulary (`publicShareSummary`: departments, currencies, conditions, numbers).
+ * closed vocabulary: the directory's own chips without the free text (`sharedFilterLabels`) or, on
+ * any other page, departments, currencies, conditions and numbers (`publicShareSummary`).
  */
 export function sharedLinkText(path: string): { title: string; description: string } {
   const url = new URL(path, SHARED_LINK_ORIGIN)
@@ -73,10 +76,9 @@ export function sharedLinkText(path: string): { title: string; description: stri
   }
   return {
     title: normalizeShareText(title, SHARED_LINK_TITLE_LENGTH) || 'Cambio Uruguay',
-    description: normalizeShareText(
-      publicShareSummary(path, locale),
-      SHARED_LINK_DESCRIPTION_LENGTH
-    ),
+    description:
+      joinShareFilters(sharedFilterLabels(path, locale), SHARED_LINK_DESCRIPTION_LENGTH) ||
+      normalizeShareText(publicShareSummary(path, locale), SHARED_LINK_DESCRIPTION_LENGTH),
   }
 }
 

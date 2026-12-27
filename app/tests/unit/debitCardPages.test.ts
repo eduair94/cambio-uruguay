@@ -25,6 +25,7 @@ import {
   dateLabel,
   formatNumberEs,
 } from '../../utils/entityPages'
+import { moneyAppPageBySlug } from '../../utils/moneyAppPageSlugs'
 import { rankingTierForScore } from '../../utils/rankingTiers'
 
 const PAGES = join(__dirname, '..', '..', 'pages')
@@ -33,6 +34,8 @@ const cardOf = (page: DebitCardPageModel) => DEBIT_CARDS.find(card => card.id ==
 
 function routeExists(path: string): boolean {
   const clean = (path.split('#')[0] ?? '').split('?')[0] ?? ''
+  const app = clean.match(/^\/apps-economia-uruguay\/([^/]+)$/)?.[1]
+  if (app) return moneyAppPageBySlug(app) !== undefined
   const family = clean.match(/^\/comparativas\/([^/]+)$/)?.[1]
   if (family) return Boolean(getComparativaFamily(family))
   const rel = clean.replace(/^\//, '')

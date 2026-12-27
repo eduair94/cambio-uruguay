@@ -43,11 +43,15 @@
         <span class="d-inline-block">{{ place }}</span>
       </p>
       <p v-if="listing.oem" class="cu-listing-card__meta cr-card__fit">OEM {{ listing.oem }}</p>
-      <p v-if="listing.department" class="cu-listing-card__meta">{{ listing.department }}</p>
-      <p class="cu-listing-card__meta cu-listing-card__source">
-        {{ carPartsSourceLine(listing) }}
-        <VIcon icon="mdi-open-in-new" size="14" class="cr-card__out" aria-hidden="true" />
-      </p>
+      <div class="cu-listing-card__foot">
+        <div class="cu-listing-card__where">
+          <p v-if="listing.department" class="cu-listing-card__meta">{{ listing.department }}</p>
+          <p class="cu-listing-card__meta cu-listing-card__source">
+            {{ carPartsSourceLine(listing) }}
+            <VIcon icon="mdi-open-in-new" size="14" class="cr-card__out" aria-hidden="true" />
+          </p>
+        </div>
+      </div>
     </div>
   </article>
 </template>

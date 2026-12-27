@@ -1143,7 +1143,8 @@ card of rentals, sales and property opportunities. Below 960px it is a row of ab
 152, then place, price, title and facts; marks below; a foot with the source, the reading date and
 44px icons), except with `photo-first` (rentals since 2026-12-04, the lists of homes for sale and
 of property opportunities since 2026-12-22; the map keeps the row): from 360 to 959px the photo
-spans the card at 4:3 and the text follows without a box. The title's link covers the card and
+spans the card at 4:3, edge to edge, and the text follows inside the same bordered box (the box
+came back on 2026-12-27: without it nobody could tell where one advert ended). The title's link covers the card and
 opens the ficha, the arrow opens the original advert, secondary actions live in the three-dots
 menu. In rentals the photo opens the quick view instead of a photo viewer, and the foot starts
 with a «Vista rápida» text button (`#actions`: link ink, sentence case, 44px tall) in place of
@@ -1158,9 +1159,13 @@ split (`rentalTight`): «$ 541/m²» breaks only between facts.
 
 **The Listing Card** (`app/assets/css/listing-cards.css`, 2026-12-05) is the card of every listing
 directory: autos, motos, used computers, lawn mowers, equipar la casa, scooters and e-bikes. A
-directory's list is always `cu-listing-grid`, and there, from 360 to 599px, **the photo leads**: the
-full width at 4:3, no box, the facts below, 32px between adverts (owner, 2026-12-22, like
-InfoCasas). Outside that grid (similar adverts on a sheet) and under 360px it is a compact row
+directory's list is always `cu-listing-grid`, and there, from 360 to 599px, **the photo leads**
+(owner, 2026-12-22, like InfoCasas): 4:3, edge to edge at the top of a bordered 12px box, 16px between
+boxes (owner, 2026-12-27: without a box nobody could tell where one advert ended and the next began).
+Below it the text uses the whole width: short facts as pills (`directory/CardFacts`, one "·" line
+everywhere else), labelled facts in two columns (`__specs`), and a foot over a hairline (`__foot`)
+with the place and source on one side and the action on the other. Those wrappers are
+`display: contents` outside that range, so the row and the desktop card do not change. Outside that grid (similar adverts on a sheet) and under 360px it is a compact row
 (photo on the left, facts on the right); from 600px a card
 with the photo on top and the body growing to the card's height, so the source line (`__source`)
 sits at the foot of every card in a grid row. Pieces: `__photo`, `__nophoto`, `__body`, `__badges`,

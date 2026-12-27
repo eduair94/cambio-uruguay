@@ -61,8 +61,14 @@ const CATALOGUE_IDS: Record<EntityPageFamily, string[]> = {
   'tarjetas-de-debito': DEBIT_CARDS.map(card => card.id),
 }
 
-/** The detail page of each family, its route param and the helper its index links with. */
-const FAMILY_FILES: Record<EntityPageFamily, { detail: string; param: string; linker: string }> = {
+/**
+ * The detail page of each family, its route param and the helper its index links with. `row` is the
+ * component that draws each entry of the index, when the link is there.
+ */
+const FAMILY_FILES: Record<
+  EntityPageFamily,
+  { detail: string; param: string; linker: string; row?: string }
+> = {
   couriers: {
     detail: 'couriers-uruguay/[courier].vue',
     param: 'courier',
@@ -77,6 +83,7 @@ const FAMILY_FILES: Record<EntityPageFamily, { detail: string; param: string; li
     detail: 'tarjetas-de-debito-uruguay/[tarjeta].vue',
     param: 'tarjeta',
     linker: 'debitCardPagePath',
+    row: 'components/debitCards/Ficha.vue',
   },
 }
 
@@ -146,7 +153,10 @@ describe.each(ENTITY_PAGE_FAMILIES)('the %s family', family => {
   })
 
   it('links every row of its index page to the detail page', () => {
-    expect(read(join(route.index.slice(1), 'index.vue'))).toContain(files.linker)
+    const row = files.row
+      ? readFileSync(join(APP, files.row), 'utf8')
+      : read(join(route.index.slice(1), 'index.vue'))
+    expect(row).toContain(files.linker)
   })
 })
 

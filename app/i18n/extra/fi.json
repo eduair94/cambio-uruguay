@@ -2075,7 +2075,8 @@
     "rateHistory": "Lainakorkojen historia",
     "schoolBonus": "Koulubonus",
     "professionalStamp": "Leimamerkki asiakirjoihin: hinta",
-    "carResale": "Autot, joilla on jälleenmyyntiarvo"
+    "carResale": "Autot, joilla on jälleenmyyntiarvo",
+    "usdPurchase": "Dollareilla maksaminen kortilla"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-sivustokartta",

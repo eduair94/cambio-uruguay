@@ -46,11 +46,17 @@
           >{{ spec }}</span
         >
       </p>
-      <p v-if="place" class="cu-listing-card__meta cu-listing-card__meta--product">{{ place }}</p>
-      <p class="cu-listing-card__meta cu-listing-card__source">
-        {{ depositoSeller(listing) }}
-        <VIcon icon="mdi-open-in-new" size="14" aria-hidden="true" />
-      </p>
+      <div class="cu-listing-card__foot">
+        <div class="cu-listing-card__where">
+          <p v-if="place" class="cu-listing-card__meta cu-listing-card__meta--product">
+            {{ place }}
+          </p>
+          <p class="cu-listing-card__meta cu-listing-card__source">
+            {{ depositoSeller(listing) }}
+            <VIcon icon="mdi-open-in-new" size="14" aria-hidden="true" />
+          </p>
+        </div>
+      </div>
     </div>
   </article>
 </template>

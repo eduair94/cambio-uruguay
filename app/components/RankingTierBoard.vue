@@ -1,6 +1,6 @@
 <template>
   <section class="ranking-tier-board" :aria-label="ariaLabel">
-    <div v-for="tier in RANKING_TIERS" :key="tier.id" class="ranking-tier-row" :data-tier="tier.id">
+    <div v-for="tier in tiers" :key="tier.id" class="ranking-tier-row" :data-tier="tier.id">
       <div class="ranking-tier-label" :style="tierStyle(tier.id)">{{ tier.id }}</div>
       <div class="ranking-tier-content">
         <p class="ranking-tier-blurb">{{ tier.blurb }}</p>
@@ -12,7 +12,8 @@
             class="ranking-tier-item"
             v-bind="item.href.startsWith('/') ? { to: item.href } : { href: item.href }"
           >
-            <span class="ranking-tier-mono" :style="monoStyle(item.brandId ?? item.id)">
+            <UsefulAppsIcon v-if="item.icon" :name="item.name" :src="item.icon" :size="32" />
+            <span v-else class="ranking-tier-mono" :style="monoStyle(item.brandId ?? item.id)">
               {{ monogram(item.name) }}
             </span>
             <span class="ranking-tier-name">{{ item.name }}</span>
@@ -27,7 +28,12 @@
 
 <script setup lang="ts">
 import { monogram, monoStyle, readableOn } from '~/utils/brandColors'
-import { RANKING_TIERS, rankingTierForScore, type RankingTierId } from '~/utils/rankingTiers'
+import {
+  RANKING_TIERS,
+  RANKING_TIER_COLORS,
+  rankingTierForScore,
+  type RankingTierId,
+} from '~/utils/rankingTiers'
 
 // A path goes through the router (a page of its own); an `#anchor` stays a plain link.
 const NuxtLink = resolveComponent('NuxtLink')
@@ -38,28 +44,27 @@ export interface RankingTierItem {
   score: number
   href: string
   brandId?: string
+  /** The issuer's logo; without it, its monogram. */
+  icon?: string | null
 }
 
 const props = defineProps<{
   items: readonly RankingTierItem[]
   ariaLabel: string
+  /** Leave out the tiers nobody is in. */
+  hideEmpty?: boolean
 }>()
 
-const TIER_COLORS: Record<RankingTierId, string> = {
-  S: '#0f9f6e',
-  A: '#22a447',
-  B: '#84a91f',
-  C: '#d39a12',
-  D: '#e46f16',
-  F: '#cf3e45',
-}
+const tiers = computed(() =>
+  props.hideEmpty ? RANKING_TIERS.filter(tier => itemsFor(tier.id).length) : RANKING_TIERS
+)
 
 function itemsFor(tier: RankingTierId): readonly RankingTierItem[] {
   return props.items.filter(item => rankingTierForScore(item.score) === tier)
 }
 
 function tierStyle(tier: RankingTierId): Record<string, string> {
-  const background = TIER_COLORS[tier]
+  const background = RANKING_TIER_COLORS[tier]
   return { background, color: readableOn(background) }
 }
 </script>

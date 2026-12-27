@@ -93,7 +93,7 @@ const NO_ES_PAGINA_DE_LECTURA = new Map([
 ])
 
 /**
- * Las cuatro listas CURADAS, sin clasificar A PROPÓSITO y con el mismo motivo que
+ * Las listas CURADAS, sin clasificar A PROPÓSITO y con el mismo motivo que
  * `directoriosTramoParity.test.ts` ya le escribió a `/apps-utiles-uruguay`: no son fichas de un
  * relevamiento propio, y a una familia que no se midió no se le inventa un multiplicador. Valen 1×
  * y salen en la alerta `unclassified-families` hasta que alguien tenga sus cifras.
@@ -101,11 +101,11 @@ const NO_ES_PAGINA_DE_LECTURA = new Map([
 const LISTA_CURADA = [
   '/apps-utiles-uruguay',
   '/apps-de-beneficios-uruguay',
-  '/apps-economia-uruguay',
   '/juegos-hechos-en-uruguay',
   // La cuarta, /apps-hechas-en-uruguay (2026-11-20), salió de esta lista el 2026-12-01: pasó a
   // `pages/apps-hechas-en-uruguay/index.vue` con una ficha por proyecto, y este cotejo sólo mira
-  // las páginas raíz. Sigue sin tramo, como las otras tres.
+  // las páginas raíz. Sigue sin tramo, como las demás.
+  // /apps-economia-uruguay salió por lo mismo el 2026-12-27, con una página por app.
 ]
 
 /**

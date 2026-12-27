@@ -53,20 +53,26 @@
           (moneda estimada)
         </span>
       </p>
-      <p class="cu-listing-card__meta">{{ facts }}</p>
-      <p
-        v-if="displacement"
-        class="moto-card__cc"
-        :title="displacementSource ?? undefined"
-        data-testid="moto-displacement"
-      >
-        <VIcon size="16" aria-hidden="true">mdi-engine-outline</VIcon>
-        <span class="moto-card__cc-value">{{ displacement }}</span>
-        <span v-if="motoDisplacementEstimated(moto)" class="moto-card__cc-note">estimada</span>
-      </p>
-      <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
-      <p class="cu-listing-card__meta cu-listing-card__source">{{ moto.sourceName }}</p>
-      <MotosCompareLink v-if="!moto.closed" :moto-key="moto.key" />
+      <div class="moto-card__facts">
+        <DirectoryCardFacts :facts="facts" />
+        <p
+          v-if="displacement"
+          class="moto-card__cc"
+          :title="displacementSource ?? undefined"
+          data-testid="moto-displacement"
+        >
+          <VIcon size="16" aria-hidden="true">mdi-engine-outline</VIcon>
+          <span class="moto-card__cc-value">{{ displacement }}</span>
+          <span v-if="motoDisplacementEstimated(moto)" class="moto-card__cc-note">estimada</span>
+        </p>
+      </div>
+      <div class="cu-listing-card__foot">
+        <div class="cu-listing-card__where">
+          <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
+          <p class="cu-listing-card__meta cu-listing-card__source">{{ moto.sourceName }}</p>
+        </div>
+        <MotosCompareLink v-if="!moto.closed" :moto-key="moto.key" />
+      </div>
     </div>
   </article>
 </template>
@@ -108,9 +114,7 @@ const facts = computed(() =>
     motoKmLabel(props.moto.km),
     props.moto.type ? MOTO_TYPE_LABEL[props.moto.type] : null,
     props.moto.fuel === 'electrica' ? 'Eléctrica' : null,
-  ]
-    .filter(Boolean)
-    .join('\u00A0· ')
+  ].filter((fact): fact is string => Boolean(fact))
 )
 const place = computed(() => motoPlace(props.moto))
 const sellerTitle = computed(() => motoSellerTitle(props.moto))
@@ -122,6 +126,10 @@ const risk = computed(() => {
 </script>
 
 <style scoped>
+/* Sólo dibuja algo en la lista del teléfono: ahí la cilindrada es una etiqueta más de la fila. */
+.moto-card__facts {
+  display: contents;
+}
 .moto-card__cc {
   display: flex;
   flex-wrap: wrap;
@@ -146,6 +154,22 @@ const risk = computed(() => {
   white-space: nowrap;
 }
 
+@media (min-width: 360px) and (max-width: 599px) {
+  .cu-listing-grid .moto-card__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-block: 4px;
+  }
+  .cu-listing-grid .moto-card__facts > :deep(.cu-listing-card__facts) {
+    display: contents;
+  }
+  .cu-listing-grid .moto-card__cc {
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(var(--v-theme-on-surface), 0.08);
+  }
+}
 @media (min-width: 600px) {
   .moto-card__title {
     display: block;

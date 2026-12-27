@@ -47,7 +47,9 @@ import {
   type EntityScoreRow,
   type EntitySource,
 } from './entityPages'
+import { MONEY_APP_PAGES, moneyAppPagePath } from './moneyAppPageSlugs'
 import { RANKING_TIERS, rankingTierForScore, type RankingTierId } from './rankingTiers'
+import { USD_PURCHASE_PATH } from './usdPurchasePage'
 
 const ROUTE = ENTITY_PAGE_ROUTES['tarjetas-de-debito']
 
@@ -459,8 +461,13 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     return to ? [{ to, label: entry.name, hint: `${entry.overall}/100` }] : []
   })
 
+  const app = MONEY_APP_PAGES.find(entry => entry.cardId === card.id)
   const tools: EntityLink[] = [
-    { to: ROUTE.index, label: 'Ranking completo y calculadora' },
+    ...(app
+      ? [{ to: moneyAppPagePath(app.slug), label: `La app de ${app.name}: ayuda y contacto` }]
+      : []),
+    { to: ROUTE.index, label: 'La tier list completa' },
+    { to: USD_PURCHASE_PATH, label: 'Calculadora: comprar en dólares con tarjeta' },
     { to: '/comparativas/tarjetas-de-debito', label: 'Comparativas de tarjetas de débito' },
     { to: '/descuentos-con-tarjeta-uruguay', label: 'Mapa de descuentos por banco' },
     { to: '/cuenta-remunerada-uruguay', label: 'La plata que rinde sola' },

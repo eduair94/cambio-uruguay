@@ -31,7 +31,7 @@ describe('share card text layout', () => {
   it('describes public filters without inventing results or including unknown parameters', () => {
     expect(
       publicShareSummary('/autos-usados-uruguay?brand=Toyota&priceMax=20000&token=hidden', 'es')
-    ).toBe('Precio hasta: 20000')
+    ).toBe('Precio hasta: 20.000')
     expect(
       publicShareSummary('/alquileres-uruguay?department=san-jose&bedrooms=2&currency=usd', 'es')
     ).toBe('Departamento: San José · Dormitorios: 2 · Moneda: USD')
@@ -52,7 +52,7 @@ describe('share card text layout', () => {
     ).toBe('')
     expect(
       publicShareSummary('/autos-usados-uruguay?priceMax=20.000&yearMin=2018x&kmMax=50000', 'es')
-    ).toBe('Kilometraje hasta: 50000')
+    ).toBe('Kilometraje hasta: 50.000')
   })
   const measure = (text: string) => text.length * 10
   it('wraps public copy without overflowing or dropping ordinary words', () => {

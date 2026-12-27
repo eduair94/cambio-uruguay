@@ -86,10 +86,14 @@
           {{ line.text }}
         </p>
       </div>
-      <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
-      <p class="cu-listing-card__meta cu-listing-card__source">
-        {{ COMPUTER_SOURCE_LABEL[computer.source] }}
-      </p>
+      <div class="cu-listing-card__foot">
+        <div class="cu-listing-card__where">
+          <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
+          <p class="cu-listing-card__meta cu-listing-card__source">
+            {{ COMPUTER_SOURCE_LABEL[computer.source] }}
+          </p>
+        </div>
+      </div>
     </div>
   </article>
 </template>

@@ -12,7 +12,8 @@ El destino sale de la ruta actual de Vue, no de la URL de la primera petición S
 antiguos que pasan un canonical de la misma página conservan ahora los filtros de la ruta actual.
 Los parámetros admitidos están declarados por página en `app/utils/sharedLinks.ts`; una dirección
 de referencia, coordenadas personales, tokens, tracking y parámetros desconocidos no se guardan.
-Al incorporar un filtro público nuevo hay que ampliar esa lista y su prueba de ida y vuelta.
+Al incorporar un filtro público nuevo hay que ampliar esa lista: `shareFilterLabels.test.ts` falla si
+el enlace corto pierde un filtro de los directorios que cubre.
 
 ## Enlaces guardados
 
@@ -27,9 +28,11 @@ Antes el cuerpo de la petición traía `title` y `description` y se dibujaban en
 en su tarjeta de marca: cualquiera podía acuñar un enlace de cambio-uruguay.com que dijera lo que
 escribiera. Ahora el título es el nombre de la página en la navegación del sitio (o el de la página
 listada más cercana; si no hay, "Cambio Uruguay") y la descripción enumera sólo filtros de
-vocabulario cerrado (`publicShareSummary`: departamento, moneda, condición y números). El texto
-libre de la URL —el buscador, la marca, el modelo, el barrio, la categoría— no se imprime nunca, ni
-en la tarjeta del servidor ni en la que dibuja el navegador. Y se recalcula en cada lectura, así que
+vocabulario cerrado, con las mismas palabras que las etiquetas de la página
+(`server/utils/shareFilterLabels.ts`, un directorio por entrada; los que no tienen entrada usan
+`publicShareSummary`: departamento, moneda, condición y números). El texto libre de la URL —el
+buscador, la marca, el modelo, un barrio que no conocemos— no se imprime nunca en lo que sirve el
+sitio. Y se recalcula en cada lectura, así que
 ninguna fila guardada se sirve tal como se guardó. Lo vigilan `sharedLinksService.test.ts` y
 `shareTarget.test.ts`.
 
@@ -50,7 +53,13 @@ Los archivos se ofrecen sólo si `navigator.canShare({ files })` los acepta. Can
 sistema no se presenta como error. Si falla Clipboard API, el campo visible permite copiar a mano.
 
 La tarjeta se dibuja localmente con texto público y el enlace; no captura la pantalla ni carga
-imágenes externas. Los object URLs se liberan al cerrar/navegar/desmontar y las preparaciones viejas
+imágenes externas. Desde el 27/12/2026 lleva **todos los filtros elegidos**, como pastillas, y el
+mensaje los enumera: `pageShareFilters()` lee los elementos con `data-share-filter`, que pone
+`DirectoryFilterChips` en cada etiqueta de la página, así que un filtro nuevo aparece sin tocar nada
+más (hasta ese día la tarjeta los sacaba de la URL con una lista corta y se perdía, por ejemplo, la
+carrocería). Ésta sí incluye la marca o el texto buscado: la dibuja el navegador de quien comparte,
+con lo que ya ve en su pantalla. Una página con etiquetas propias sólo tiene que ponerles
+`data-share-filter`. Los object URLs se liberan al cerrar/navegar/desmontar y las preparaciones viejas
 se descartan. Para compartir resultados que no están en la URL, el consumidor debe serializar
 primero su estado público; no se presupone que localStorage viaje con un enlace.
 

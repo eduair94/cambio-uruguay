@@ -797,17 +797,31 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         changefreq: 'monthly',
         keywords: [
           'tarjetas de debito uruguay',
+          'mejor tarjeta de debito',
           'mejor tarjeta para comprar en dolares',
+          'tier list tarjetas',
+          'tarjeta prepaga',
+          'prex',
+          'oca blue',
+          'midinero',
+        ],
+      },
+      {
+        to: '/comprar-en-dolares-con-tarjeta-uruguay',
+        labelKey: 'nav.usdPurchase',
+        icon: 'mdi-calculator-variant-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'comprar en dolares uruguay',
           'prex comision',
           'prex compra exterior',
           'oca comision dolares',
-          'comprar en dolares uruguay',
           'pagar juegos online uruguay',
           'comprar en steam uruguay',
           'comision compra internacional',
           'pagar en dolares con tarjeta',
           'tarjeta prepaga dolares',
-          'astropay comision',
         ],
       },
       {
@@ -6718,6 +6732,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'tarjetas-de-debito-uruguay/[tarjeta]': 'banking',
   // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug (utils/entityPageSlugs.ts).
   'como-sacar-tarjeta/[tarjeta]': 'banking',
+  // Una página por app de dinero: el mapa puro es utils/moneyAppPageSlugs.ts; cuelga del directorio.
+  'apps-economia-uruguay/[app]': 'tools',
   'casas-de-cambio/[tipo]': 'houses',
   // Una página por institución del tarifario IAMC del MSP (/mutualista/casmu, /mutualista/comepa…).
   // Los slugs son los del propio archivo (utils/mutualistaPages.ts), el mismo mapa puro que leen el

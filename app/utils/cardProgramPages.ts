@@ -373,7 +373,7 @@ export function buildCardProgramPage(program: CardProgram): CardProgramPageModel
     { to: '/descuentos-con-tarjeta-uruguay', label: 'Mapa de descuentos por banco' },
     { to: '/pagar-cuentas-con-tarjeta', label: 'Pagar cuentas con tarjeta: ¿suma puntos?' },
     { to: '/conviene-comprar-en-cuotas', label: '¿Conviene comprar en cuotas?' },
-    { to: '/tarjetas-de-debito-uruguay', label: 'Tarjetas de débito para comprar en dólares' },
+    { to: '/tarjetas-de-debito-uruguay', label: 'Ranking de tarjetas de débito' },
   ]
 
   const sources = uniqueSources(
