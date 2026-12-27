@@ -983,9 +983,8 @@ export interface Overcost {
  * the spread. Without that second part a card with «0 % commission» and no dollars read as free.
  */
 export function overcostOf(card: DebitCard, purchaseUsd: number): Overcost {
-  const { subtotalUsd } = estimateIntlCost({ purchaseUsd, card, fxVenta: 1 })
-  const spread = card.fundeaEnUsd ? 0 : (purchaseUsd * (card.forcedSpreadPct ?? 0)) / 100
-  return { usd: round2(subtotalUsd - purchaseUsd + spread), approximate: spread > 0 }
+  const spreadPct = card.fundeaEnUsd ? 0 : spreadPctOf(card)
+  return { usd: purchaseExtra(card, purchaseUsd, spreadPct).extraUsd, approximate: spreadPct > 0 }
 }
 
 export function getDebitCard(id: string): DebitCard | undefined {
@@ -1063,6 +1062,47 @@ export function estimateIntlCost(input: IntlCostInput): IntlCostResult {
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100
+}
+
+/**
+ * How far over the reference dollar an issuer sells when it converts from pesos, in %, for the ones
+ * that do not publish it. The Prex purchase of {@link PREX_CASE} was converted at this margin.
+ */
+export const ASSUMED_SPREAD_PCT = 2.7
+
+/** The conversion margin to assume for a card: its own estimate when there is one. */
+export const spreadPctOf = (card: DebitCard): number => card.forcedSpreadPct ?? ASSUMED_SPREAD_PCT
+
+export interface PurchaseExtra {
+  commissionUsd: number
+  ivaUsd: number
+  /** What the conversion from pesos adds; 0 when it is paid from a balance in dollars. */
+  spreadUsd: number
+  extraUsd: number
+  /** `extraUsd` over the price, in %. */
+  extraPct: number
+}
+
+/**
+ * Everything a purchase abroad costs over its price, piece by piece and in dollars: the commission,
+ * its IVA and, paying from pesos, the margin of the exchange (which also applies to the commission).
+ */
+export function purchaseExtra(
+  card: DebitCard,
+  purchaseUsd: number,
+  /** Margin over the reference dollar, in %. 0 = paid from a balance in dollars. */
+  spreadPct: number
+): PurchaseExtra {
+  const cost = estimateIntlCost({ purchaseUsd, card, fxVenta: 1 })
+  const spreadUsd = round2((cost.subtotalUsd * Math.max(0, spreadPct)) / 100)
+  const extraUsd = round2(cost.subtotalUsd - cost.purchaseUsd + spreadUsd)
+  return {
+    commissionUsd: cost.comisionUsd,
+    ivaUsd: cost.ivaUsd,
+    spreadUsd,
+    extraUsd,
+    extraPct: cost.purchaseUsd > 0 ? round2((extraUsd / cost.purchaseUsd) * 100) : 0,
+  }
 }
 
 /** The canonical worked example: the Prex USD 49,99 game-item case from the post. */
