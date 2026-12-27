@@ -1489,7 +1489,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'Los impuestos: al comprar y todos los años',
-        body: 'Al comprar pagás el Impuesto a las Trasmisiones Patrimoniales (ITP), y también lo pagan una promesa y una cesión de posesión. Después el terreno paga aunque esté vacío. El impuesto a los baldíos es departamental, así que cada intendencia decide a quién alcanza: Paysandú lo cobra a los terrenos urbanos sin construir y Maldonado exonera, a pedido, terrenos parquizados de zonas balnearias. Sumá escribano y, si hay, inmobiliaria. Y antes de firmar, que el vendedor muestre los certificados al día: el estudio de deudas va antes de la seña.',
+        body: 'Al comprar pagás el Impuesto a las Trasmisiones Patrimoniales (ITP), y también lo pagan una promesa y una cesión de posesión. Después el terreno paga aunque esté vacío. El impuesto a los baldíos es departamental, así que cada intendencia decide a quién alcanza: Paysandú lo cobra a los terrenos urbanos sin construir, Colonia pide el 10 % del valor cada año (hasta 30 % en algunas avenidas y ramblas) y Maldonado exonera, a pedido, terrenos parquizados de zonas balnearias. Sumá escribano y, si hay, inmobiliaria. Y antes de firmar, que el vendedor muestre los certificados al día: el estudio de deudas va antes de la seña.',
         table: {
           headers: ['Impuesto', 'Cuánto', 'Cuándo'],
           rows: [
@@ -1514,6 +1514,10 @@ export const redditGuides: readonly Guide[] = [
         links: [
           { label: 'Calcular el ITP', to: '/impuesto-a-las-trasmisiones-patrimoniales-uruguay' },
           { label: 'Contribución inmobiliaria', to: '/contribucion-inmobiliaria-uruguay' },
+          {
+            label: 'Contribución y baldíos en Colonia',
+            to: '/contribucion-inmobiliaria-uruguay/colonia',
+          },
           { label: 'Impuesto de Primaria', to: '/impuesto-de-primaria-uruguay' },
           { label: 'Costos de escrituración', to: '/guias/costos-de-escrituracion-uruguay' },
         ],

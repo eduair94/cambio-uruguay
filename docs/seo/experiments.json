@@ -6211,6 +6211,19 @@
         "invertir en propiedades uruguay"
       ],
       "hypothesis": "Pagina nueva. El directorio de ventas ya estimaba el alquiler, pero su lista filtrada es noindex y nadie que busca comprar para alquilar podia llegar. Junta las viviendas en venta que, con el alquiler mas bajo que estimamos y los gastos descontados, dejan mas que lo usual en su zona, con el error medido del metodo a la vista. Exito a 28 dias: indexada y con impresiones propias en esas consultas, sin que /venta-viviendas-uruguay pierda porcion."
+    },
+    {
+      "id": "contribucion-inmobiliaria-colonia",
+      "shippedOn": "2026-12-27",
+      "routes": [
+        "/contribucion-inmobiliaria-uruguay/colonia"
+      ],
+      "queries": [
+        "contribucion inmobiliaria colonia",
+        "consulta de contribucion por padron colonia",
+        "contribucion inmobiliaria colonia 2027"
+      ],
+      "hypothesis": "Pagina nueva: la tercera ficha por departamento. La del 20/12 dejo afuera a Colonia porque su calendario solo aparecia en prensa; hoy la ficha del tramite de la intendencia publica las cinco cuotas y los descuentos, y el Texto Ordenado vigente al 29/10/2026 trae alicuotas, multas, exoneraciones y el impuesto a los baldios. Los resultados de esa consulta son la intendencia, redes y portales locales. Lo que ninguno junta: que la primera cuota vence en mayo, que el descuento al contado exige ser buen pagador y que la exoneracion de jubilados cierra antes, en marzo, con dos fechas oficiales distintas. Exito a 28 dias: indexada y con impresiones propias en esas consultas."
     }
   ]
 }

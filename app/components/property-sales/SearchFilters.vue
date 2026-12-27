@@ -30,15 +30,18 @@
         <!-- Con «Aplicar», como los demás campos de este panel. -->
         <ClosedScopeFilters :live="false" />
         <PropertyAgencyFilter v-model="draft.agency" />
-        <VCheckbox
-          v-if="!closed && mobile"
-          v-model="draft.rentDeal"
-          :label="t('rentalDeals')"
-          :messages="t('rentalDealsHint')"
-          density="compact"
-          color="primary"
-          data-testid="sale-filter-rental-deals"
-        />
+        <fieldset v-if="!closed && mobile">
+          <!-- La explicación va aparte: en `messages` sería un aviso (role="alert") que se anuncia solo. -->
+          <VCheckbox
+            v-model="draft.rentDeal"
+            :label="t('rentalDeals')"
+            density="compact"
+            hide-details
+            aria-describedby="sale-filter-rental-deals-hint"
+            data-testid="sale-filter-rental-deals"
+          />
+          <p id="sale-filter-rental-deals-hint">{{ t('rentalDealsHint') }}</p>
+        </fieldset>
         <VTextField
           v-model="draft.q"
           :label="t('keywords')"

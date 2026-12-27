@@ -9,17 +9,16 @@
 //
 // QUÉ DEPARTAMENTOS, Y POR QUÉ NO LOS DIECINUEVE. Entra un departamento sólo si su intendencia
 // publica en su propio sitio lo que la ficha promete (calendario, bonificaciones con su porcentaje,
-// dónde se paga) y eso se pudo leer ahí. El 2026-12-20 se miraron cuatro:
+// dónde se paga) y eso se pudo leer ahí. De los cuatro que se miraron:
 //
-//   - Montevideo y Canelones: entran.
+//   - Montevideo y Canelones (2026-12-20) y Colonia (2026-12-27): entran. Colonia publica el
+//     calendario en la ficha del trámite y las reglas en su Texto Ordenado (TOTIC).
 //   - Maldonado: afuera. Su portal tributario publica las cinco cuotas y el 6 % de enero, pero con
 //     las fechas de 2026 (ya vencidas) y sin el calendario ni la bonificación de 2027, y no publica
 //     cómo se calcula. Una ficha con fechas pasadas y sin escala no se sostiene sola.
-//   - Colonia: afuera. El calendario 2026 sólo apareció en prensa local citando a la intendencia;
-//     en colonia.gub.uy no estaba. Un diario es una pista, no la fuente.
 //
-// LA REGLA DE CADA DATO. Todo lo de acá se leyó el 2026-12-20 en el sitio de la intendencia (o en
-// su normativa) y lleva el `source` de donde salió. Lo que la intendencia no publica no se completa:
+// LA REGLA DE CADA DATO. Todo lo de acá se leyó el día `verifiedAt` de cada departamento en el sitio
+// de la intendencia (o en su normativa) y lleva el `source` de donde salió. Lo que la intendencia no publica no se completa:
 // va a `notPublished`, con la fecha en que se miró. En particular:
 //
 //   - Montevideo publica los MESES de las tres cuotas (marzo, julio y noviembre) y no el día; el
@@ -40,13 +39,16 @@ import {
   CI_TASA_GENERAL,
   type TramoCi,
 } from './propertyTax'
+import type { SourceDiscrepancy } from './sourceDiscrepancy'
 
 /** La página nacional de la que cuelga la familia. */
 export const CI_HUB_PATH = '/contribucion-inmobiliaria-uruguay'
 export const CI_HUB_LABEL = 'Contribución inmobiliaria'
 
-/** Día en que se contrastó todo este archivo contra los sitios de las intendencias. */
-export const CI_DEPT_VERIFIED_AT = '2026-12-20'
+/** Día en que se leyeron las fuentes de Montevideo y Canelones. */
+const VERIFIED_AT_MVD_CAN = '2026-12-20'
+/** Día en que se leyeron las de Colonia. */
+const VERIFIED_AT_COLONIA = '2026-12-27'
 
 export interface CiDeptSource {
   readonly id: string
@@ -56,9 +58,12 @@ export interface CiDeptSource {
   readonly verifiedAt: string
 }
 
-/** Las fuentes de un departamento, todas leídas el día de `CI_DEPT_VERIFIED_AT`. */
-function sourcesReadOn(list: readonly Omit<CiDeptSource, 'verifiedAt'>[]): readonly CiDeptSource[] {
-  return Object.freeze(list.map(source => ({ ...source, verifiedAt: CI_DEPT_VERIFIED_AT })))
+/** Las fuentes de un departamento, todas leídas el mismo día. */
+function sourcesReadOn(
+  verifiedAt: string,
+  list: readonly Omit<CiDeptSource, 'verifiedAt'>[]
+): readonly CiDeptSource[] {
+  return Object.freeze(list.map(source => ({ ...source, verifiedAt })))
 }
 
 /** Un dato con la fuente de donde salió. */
@@ -108,6 +113,8 @@ export interface CiDeptFaq {
 export interface CiDepartamento {
   readonly slug: string
   readonly name: string
+  /** Día (AAAA-MM-DD) en que se leyó en las fuentes todo lo de esta ficha. */
+  readonly verifiedAt: string
   /** Nombre de la intendencia, como se presenta. */
   readonly authority: string
   readonly title: string
@@ -130,16 +137,27 @@ export interface CiDepartamento {
      * cuenta de la página nacional. Sólo sirve con la escala de `CI_ESCALA_2026` (Montevideo).
      */
     readonly workedExample: number | null
+    /** La primera y la última alícuota de cada zona, cuando la norma distingue por zona. */
+    readonly zones?: {
+      readonly rows: readonly {
+        readonly zone: string
+        readonly from: number
+        readonly to: number
+      }[]
+      readonly source: string
+    }
   }
   readonly calendars: readonly CiDeptCalendar[]
   readonly bonuses: readonly CiDeptBonus[]
   readonly bonusNotes: readonly CiDeptFact[]
+  /** Dos documentos de la intendencia que no coinciden sobre un beneficio. */
+  readonly bonusDiscrepancy?: SourceDiscrepancy
   readonly payment: readonly CiDeptFact[]
   readonly links: readonly CiDeptLink[]
   /** Multas y recargos por atraso. `null` cuando la intendencia no los publica en una norma vigente. */
   readonly late: readonly CiDeptFact[] | null
   readonly extras: readonly CiDeptFact[]
-  /** Lo que se buscó y la intendencia no publica, a la fecha de `CI_DEPT_VERIFIED_AT`. */
+  /** Lo que se buscó y la intendencia no publica, a la fecha de `verifiedAt`. */
   readonly notPublished: readonly string[]
   readonly faq: readonly CiDeptFaq[]
   readonly sources: readonly CiDeptSource[]
@@ -163,7 +181,7 @@ const pct = (rate: number): string =>
 // Montevideo
 // ---------------------------------------------------------------------------
 
-const MVD_SOURCES = sourcesReadOn([
+const MVD_SOURCES = sourcesReadOn(VERIFIED_AT_MVD_CAN, [
   {
     id: 'tramite',
     label:
@@ -214,6 +232,7 @@ const adicionalesMvd = CI_ADICIONALES.map(a => `${pct(a.proporcion)} de ${a.nomb
 const MONTEVIDEO: CiDepartamento = {
   slug: 'montevideo',
   name: 'Montevideo',
+  verifiedAt: VERIFIED_AT_MVD_CAN,
   authority: 'Intendencia de Montevideo',
   title: 'Contribución inmobiliaria Montevideo 2027: cuotas y pago',
   description:
@@ -409,7 +428,7 @@ const MONTEVIDEO: CiDepartamento = {
 // Canelones
 // ---------------------------------------------------------------------------
 
-const CAN_SOURCES = sourcesReadOn([
+const CAN_SOURCES = sourcesReadOn(VERIFIED_AT_MVD_CAN, [
   {
     id: 'deuda',
     label:
@@ -456,6 +475,7 @@ const CAN_CONTADO = 0.1
 const CANELONES: CiDepartamento = {
   slug: 'canelones',
   name: 'Canelones',
+  verifiedAt: VERIFIED_AT_MVD_CAN,
   authority: 'Gobierno de Canelones',
   // Sin año: el calendario publicado es el de 2026 y la intendencia todavía no publicó el de 2027.
   title: 'Contribución inmobiliaria Canelones: descuentos y pago',
@@ -630,10 +650,318 @@ const CANELONES: CiDepartamento = {
 }
 
 // ---------------------------------------------------------------------------
+// Colonia
+// ---------------------------------------------------------------------------
+
+const COL_EXONERACION_URL = 'https://www.colonia.gub.uy/index.php?x=s&i=122'
+const COL_JUBILADOS_URL =
+  'https://www.colonia.gub.uy/uploads/a088ab5afc1bf96ae3ce8a4cc507b59a0bd03a35.pdf'
+
+const COL_SOURCES = sourcesReadOn(VERIFIED_AT_COLONIA, [
+  {
+    id: 'urbana',
+    label:
+      'Intendencia de Colonia — Contribución Inmobiliaria Urbana y Suburbana (calendario 2026, descuentos y pago)',
+    url: 'https://www.colonia.gub.uy/index.php?x=unTramitesYServicios&p=overall&y=fe5dbbcea5ce7e2988b8c69bcfdfde8904aabc1f',
+  },
+  {
+    id: 'rural',
+    label: 'Intendencia de Colonia — Contribución Inmobiliaria Rural (calendario 2026)',
+    url: 'https://www.colonia.gub.uy/index.php?x=unTramitesYServicios&p=overall&y=0ade7c2cf97f75d009975f4d720d1fa6c19f4897',
+  },
+  {
+    id: 'totic',
+    label:
+      'Intendencia de Colonia — Texto Ordenado de Tributos e Ingresos (TOTIC), vigente al 29/10/2026 (PDF)',
+    url: 'https://www.colonia.gub.uy/uploads/normativa/TOTIC%2029102026.pdf',
+  },
+  {
+    id: 'exoneracion',
+    label: 'Intendencia de Colonia — Exoneración de Contribución Inmobiliaria 2026',
+    url: COL_EXONERACION_URL,
+  },
+  {
+    id: 'jubilados',
+    label:
+      'Intendencia de Colonia — Declaración jurada de jubilados y pensionistas, exoneración 2026 (PDF)',
+    url: COL_JUBILADOS_URL,
+  },
+  {
+    id: 'instructivo',
+    label: 'Intendencia de Colonia — Instructivo para consultar, emitir y pagar recibos (PDF)',
+    url: 'https://www.colonia.gub.uy/uploads/Instructivo%20para%20Consulta-Emision-Pagos%20de%20Recibos%20de%20Contribucion%20Urbana-SubUrbana%20via%20Web.pdf',
+  },
+])
+
+const COLONIA: CiDepartamento = {
+  slug: 'colonia',
+  name: 'Colonia',
+  verifiedAt: VERIFIED_AT_COLONIA,
+  authority: 'Intendencia de Colonia',
+  // Sin año: el calendario publicado es el de 2026.
+  title: 'Contribución inmobiliaria Colonia: vencimientos y pago',
+  description:
+    'En Colonia se paga en 5 cuotas y la primera vence en mayo: 10 % de descuento al contado y 5 % por pagar en fecha. Jubilados, deuda y dónde se paga.',
+  heading: 'Contribución inmobiliaria en Colonia: vencimientos, descuentos y dónde se paga',
+  lead: 'En Colonia la contribución urbana y suburbana se paga en cinco cuotas, y la primera venció en mayo en 2026, no en febrero ni en marzo como en otros departamentos. Pagar todo el año junto dentro del plazo de la primera cuota tiene 10\u00A0% de descuento para el buen pagador, y cada cuota pagada en fecha, 5\u00A0%. Lo que llega antes es el pedido de exoneración de los jubilados: en 2026 cerró en marzo.',
+  summary: [
+    {
+      label: 'Cómo se calcula',
+      text: 'Por franjas sobre el valor imponible, con alícuotas distintas para la capital, el resto del departamento y las zonas suburbanas.',
+    },
+    {
+      label: 'Cuándo vence',
+      text: 'Cinco cuotas: en 2026, el 8/5, 26/6, 21/8, 23/10 y 23/12. El calendario 2027 todavía no está publicado.',
+    },
+    {
+      label: 'Descuento',
+      text: '10\u00A0% al contado siendo buen pagador, o 5\u00A0% por pagar en fecha. Jubilados con un tope de ingresos: 50\u00A0%.',
+    },
+    {
+      label: 'Dónde se paga',
+      text: 'En línea con el número de padrón, en Abitab, Redpagos o el Correo, o en las oficinas de la intendencia.',
+    },
+  ],
+  calculation: {
+    facts: [
+      {
+        text: 'Se calcula por franjas sobre el valor imponible del padrón, que se ajusta cada año por la inflación del año anterior.',
+        source: 'totic',
+      },
+      {
+        text: 'Hay un mínimo: el impuesto de un padrón no puede ser menor a 2 unidades reajustables (UR) de enero.',
+        source: 'totic',
+      },
+      {
+        text: 'Los padrones de los balnearios pagan con las alícuotas urbanas del resto del departamento, no con las de Colonia del Sacramento.',
+        source: 'totic',
+      },
+      {
+        text: 'Si construiste, reformaste o ampliaste, el valor imponible nuevo lo determina la Dirección de Catastro de la intendencia.',
+        source: 'totic',
+      },
+    ],
+    scale: null,
+    scaleYear: null,
+    scaleSource: null,
+    specialRateCap: null,
+    workedExample: null,
+    zones: {
+      rows: [
+        { zone: 'Urbana, Colonia del Sacramento', from: 0.007443, to: 0.01915 },
+        { zone: 'Urbana, resto del departamento', from: 0.007443, to: 0.019929 },
+        { zone: 'Suburbana, en todo el departamento', from: 0.012, to: 0.0245 },
+      ],
+      source: 'totic',
+    },
+  },
+  calendars: [
+    {
+      title: 'Urbana y suburbana, 2026',
+      rows: [
+        { label: 'Primera cuota o pago contado', when: '8 de mayo de 2026', source: 'urbana' },
+        { label: 'Segunda cuota', when: '26 de junio de 2026', source: 'urbana' },
+        { label: 'Tercera cuota', when: '21 de agosto de 2026', source: 'urbana' },
+        { label: 'Cuarta cuota', when: '23 de octubre de 2026', source: 'urbana' },
+        { label: 'Quinta cuota', when: '23 de diciembre de 2026', source: 'urbana' },
+      ],
+      notes: [
+        {
+          text: 'Para pagar el año en curso hay que estar al día con la contribución de los años anteriores y con los convenios.',
+          source: 'urbana',
+        },
+      ],
+    },
+    {
+      title: 'Rural, 2026',
+      rows: [
+        { label: 'Primera cuota', when: '24 de julio de 2026', source: 'rural' },
+        { label: 'Segunda cuota', when: '21 de agosto de 2026', source: 'rural' },
+        { label: 'Tercera cuota', when: '23 de octubre de 2026', source: 'rural' },
+        { label: 'Cuarta cuota', when: '20 de noviembre de 2026', source: 'rural' },
+        { label: 'Quinta cuota', when: '22 de diciembre de 2026', source: 'rural' },
+      ],
+      notes: [
+        {
+          text: 'Los padrones rurales de hasta 50 hectáreas de índice CONEAT pueden pedir la exoneración de la Ley 19.355 en las oficinas administrativas de la intendencia.',
+          source: 'rural',
+        },
+      ],
+    },
+  ],
+  bonuses: [
+    {
+      name: 'Pago contado',
+      rate: 0.1,
+      condition:
+        'Pagar el año entero dentro del plazo de la primera cuota y ser buen pagador: haber pagado en fecha, por lo menos, todo el último año (artículo 20).',
+      source: 'totic',
+    },
+    {
+      name: 'Pago en fecha',
+      rate: 0.05,
+      condition: 'Cada cuota que se paga antes de que venza.',
+      source: 'urbana',
+    },
+    {
+      name: 'Jubilados y pensionistas',
+      rate: 0.5,
+      condition:
+        'Si los ingresos de todo el núcleo familiar no pasan de 10 BPC ($\u00A068.640 en el formulario de 2026), es la única propiedad, vive ahí y el valor real no pasa del tope: $\u00A0889.898 en ese formulario.',
+      source: 'jubilados',
+    },
+  ],
+  bonusNotes: [
+    {
+      text: 'La ficha del trámite dice sólo «pago contado: 10\u00A0% de descuento». La condición de buen pagador la pone el decreto que la intendencia recoge en el artículo 20 de su Texto Ordenado.',
+      source: 'totic',
+    },
+    {
+      text: 'La exoneración de jubilados no es automática: quien la tuvo antes la tiene que volver a pedir cada año, con la declaración jurada, en la oficina de la intendencia de su localidad.',
+      source: 'exoneracion',
+    },
+    {
+      text: 'Esa exoneración es de la mitad de la contribución: la tasa de limpieza y el impuesto de alumbrado se pagan igual.',
+      source: 'jubilados',
+    },
+  ],
+  bonusDiscrepancy: {
+    summary: 'La intendencia dio dos fechas para pedir la exoneración de 2026.',
+    versions: [
+      {
+        source: 'La página de exoneraciones',
+        says: 'que se presenta hasta el último día hábil de marzo de 2026',
+        url: COL_EXONERACION_URL,
+      },
+      {
+        source: 'El formulario de jubilados',
+        says: 'que se recibe solamente hasta el 13 de marzo de 2026',
+        url: COL_JUBILADOS_URL,
+      },
+    ],
+    advice:
+      'Las fechas de 2027 no están publicadas: para no quedar afuera, presentala antes de mediados de marzo.',
+    checkedOn: VERIFIED_AT_COLONIA,
+  },
+  payment: [
+    {
+      text: 'En línea, desde la consulta de la intendencia: se entra como usuario no registrado, se busca el padrón por localidad y número, y se paga con el banco que elijas de la lista.',
+      source: 'instructivo',
+    },
+    {
+      text: 'En Abitab, Redpagos o el Correo Uruguayo, con el recibo impreso de esa misma consulta. El recibo sirve hasta el vencimiento que trae escrito: después hay que emitir otro.',
+      source: 'instructivo',
+    },
+    {
+      text: 'En las oficinas de la intendencia de todo el departamento. Los convenios y las exoneraciones se tramitan ahí o en la oficina de Colonia en Montevideo.',
+      source: 'urbana',
+    },
+  ],
+  links: [
+    {
+      label: 'Consultar la deuda, emitir el recibo y pagar',
+      url: 'https://sistemas.colonia.gub.uy/ords/f?p=204',
+      detail: 'Pide la localidad y el número de padrón. No hace falta tener usuario.',
+      source: 'instructivo',
+    },
+    {
+      label: 'La ficha del trámite',
+      url: 'https://www.colonia.gub.uy/index.php?x=unTramitesYServicios&p=overall&y=fe5dbbcea5ce7e2988b8c69bcfdfde8904aabc1f',
+      detail: 'El calendario del año y los descuentos, como los publica la intendencia.',
+      source: 'urbana',
+    },
+    {
+      label: 'Formularios de exoneración',
+      url: COL_EXONERACION_URL,
+      detail: 'Jubilados y pensionistas, cooperativas de vivienda, instituciones y otros.',
+      source: 'exoneracion',
+    },
+  ],
+  late: [
+    {
+      text: 'Dentro de los cinco días hábiles siguientes al vencimiento, la multa es de 5\u00A0% de lo que quedó sin pagar.',
+      source: 'totic',
+    },
+    {
+      text: 'Después y hasta los 90 días corridos, 10\u00A0%. Pasados los 90 días, 20\u00A0%.',
+      source: 'totic',
+    },
+    {
+      text: 'A la multa se suma un recargo mensual que se calcula día por día.',
+      source: 'totic',
+    },
+    {
+      text: 'La deuda se puede financiar en hasta 36 cuotas mensuales, y en hasta 60 si se acredita que no se puede pagar así.',
+      source: 'totic',
+    },
+    {
+      text: 'La contribución urbana y suburbana prescribe a los 10 años.',
+      source: 'totic',
+    },
+  ],
+  extras: [
+    {
+      text: 'La sobretasa de salubridad y limpieza, para los padrones que tienen ese servicio: se calcula con la mitad de las alícuotas de la contribución, y el doble de eso si pasa el saneamiento por el frente y la casa no está conectada.',
+      source: 'totic',
+    },
+    {
+      text: 'Los terrenos baldíos urbanos pagan un impuesto aparte de 10\u00A0% del valor, que sube a 20\u00A0% en las zonas turísticas que fije la intendencia y a 30\u00A0% sobre General Flores, Artigas y las ramblas Cristóbal Colón y de las Américas de Colonia del Sacramento.',
+      source: 'totic',
+    },
+    {
+      text: 'Para ese impuesto también es baldío el terreno con una construcción que vale menos del doble que el terreno.',
+      source: 'totic',
+    },
+    {
+      text: 'El alumbrado público no viene acá: se cobra en la factura de UTE, salvo que el padrón no tenga un servicio de luz a nombre de nadie.',
+      source: 'totic',
+    },
+  ],
+  notPublished: [
+    'El calendario de 2027: la ficha del trámite todavía tiene el de 2026.',
+    'El plazo y los topes de 2027 para pedir la exoneración.',
+    'Las franjas en pesos de hoy: el Texto Ordenado trae las del decreto de 2011. El monto de tu padrón sale en la consulta de deuda.',
+  ],
+  faq: [
+    {
+      id: 'vencimiento-col',
+      question: '¿Cuándo vence la contribución inmobiliaria en Colonia?',
+      answer:
+        'Son cinco cuotas. En 2026 la urbana y suburbana venció el 8 de mayo, el 26 de junio, el 21 de agosto, el 23 de octubre y el 23 de diciembre; la rural, entre julio y diciembre. El calendario de 2027 todavía no está en el sitio de la intendencia.',
+    },
+    {
+      id: 'descuento-col',
+      question: '¿Cuánto descuento hay por pagar todo el año junto?',
+      answer:
+        'Un 10\u00A0%, si pagás dentro del plazo de la primera cuota y sos buen pagador, es decir, si pagaste en fecha por lo menos todo el último año. Si pagás en cuotas, cada una pagada en fecha tiene 5\u00A0%.',
+    },
+    {
+      id: 'deuda-col',
+      question: '¿Cómo consulto la deuda por número de padrón?',
+      answer:
+        'En la consulta en línea de la intendencia, entrando como usuario no registrado. Elegís la localidad, escribís el número de padrón y ves la cuenta corriente. Desde ahí se emite el recibo para pagar en una red de cobranza o se paga con el banco.',
+    },
+    {
+      id: 'jubilados-col',
+      question: '¿Los jubilados pagan contribución en Colonia?',
+      answer:
+        'Pagan la mitad si los ingresos del núcleo familiar no pasan de 10 BPC, es su única propiedad, viven ahí y el valor real no supera el tope del año. Se pide de nuevo cada año, y en 2026 el plazo cerró en marzo. La tasa de limpieza y el alumbrado se pagan igual.',
+    },
+    {
+      id: 'atraso-col',
+      question: '¿Qué multa hay por pagar tarde?',
+      answer:
+        'Un 5\u00A0% si pagás dentro de los cinco días hábiles siguientes, 10\u00A0% hasta los 90 días y 20\u00A0% después, más un recargo que corre día por día.',
+    },
+  ],
+  sources: COL_SOURCES,
+}
+
+// ---------------------------------------------------------------------------
 // El catálogo
 // ---------------------------------------------------------------------------
 
-const DEPARTAMENTOS: readonly CiDepartamento[] = Object.freeze([MONTEVIDEO, CANELONES])
+const DEPARTAMENTOS: readonly CiDepartamento[] = Object.freeze([MONTEVIDEO, CANELONES, COLONIA])
 
 export function ciDepartamentoSlugs(): string[] {
   return DEPARTAMENTOS.map(d => d.slug)
