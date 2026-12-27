@@ -45,10 +45,10 @@ function whereIs(place: Record<string, any>, lat: number, lng: number): { depart
   return { department, locality: last.length > 3 && !/[\d+]/.test(last) ? last : null };
 }
 
-/** ¿Ese nombre es de este rubro? */
-export function belongsTo(rubro: Rubro, name: string): boolean {
+/** ¿Es de este rubro? Lo dice el tipo que le puso Google o su nombre. */
+export function belongsTo(rubro: Rubro, name: string, types: readonly string[]): boolean {
   const key = fold(name);
-  return key.replace(/[^a-z]/g, "").length >= 3 && !rubro.reject?.test(key) && (!rubro.accept || rubro.accept.test(key));
+  return key.replace(/[^a-z]/g, "").length >= 3 && !rubro.reject?.test(key) && ((!!rubro.type && types.includes(rubro.type)) || rubro.accept.test(key));
 }
 
 /** null si no es de Uruguay o no es de este rubro. */
@@ -59,7 +59,7 @@ export function placeFacts(raw: unknown, rubro: Rubro, locate: LocateBarrio, day
   const lat = number(place.geometry?.location?.lat);
   const lng = number(place.geometry?.location?.lng);
   if (!placeId || !written || lat === null || lng === null) return null;
-  if (!belongsTo(rubro, written)) return null;
+  if (!belongsTo(rubro, written, Array.isArray(place.types) ? place.types : [])) return null;
   const where = whereIs(place, lat, lng);
   if (!where) return null;
   const { street } = addressParts(`${text(place.vicinity) ?? ""}, `);

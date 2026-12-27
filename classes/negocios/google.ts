@@ -29,7 +29,7 @@ export function nearbyAsker(base: string, rubro: Rubro, take: TakeCall): { ask: 
         "placesNearby",
         "token" in search
           ? { location, pagetoken: search.token }
-          : { location, radius: String(search.radiusM), ...(rubro.type && { type: rubro.type }), ...(rubro.keyword && { keyword: rubro.keyword }) }
+          : { location, radius: String(search.radiusM), ...rubro.searches[search.by] }
       );
       if (!/^(OK|ZERO_RESULTS)$/.test(answer?.status)) return null;
       return { results: answer!.results ?? [], next: answer!.next_page_token ?? null };

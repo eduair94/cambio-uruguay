@@ -1,9 +1,10 @@
 // Los rubros del directorio de negocios. Sumar uno es una entrada acá y otra en
 // app/utils/negociosRubros.ts (la paridad la vigila app/tests/unit/negociosRubrosParity.test.ts).
 //
-// `type` es el tipo de Google; `keyword`, para los rubros que Google no tiene. `reject` saca lo que Google
-// archiva mal; `accept`, cuando está, es lo que el NOMBRE tiene que decir (los rubros por palabra traen
-// de todo). Los dos se prueban sobre el nombre en minúsculas y sin tildes.
+// `searches`: lo que se le pregunta a Google. Va por palabra y no por tipo: a la mayoría de los negocios Google no
+// les puso el tipo (medido el 27/12/2026: «dentista» trae todos los `dentist` y entre 1,9 y 2,7 veces más; «ferretería»
+// y «gimnasio», hasta 3 y 4). Una palabra trae también vecinos de otra cosa, así que entra el que tiene el `type` del
+// rubro o lo dice en el NOMBRE (`accept`), y nunca el que dice `reject`. Los dos se prueban en minúsculas y sin tildes.
 //
 // `services`: lista cerrada de lo que se puede filtrar. `name` lo reconoce en el nombre del negocio; en el
 // sitio web lo busca Claude con `label` y el código exige la cita (reading.ts), que tiene que tener `proof`.
@@ -16,11 +17,15 @@ export interface RubroService {
   /** Precio posible en pesos: afuera es un error de lectura. null: no se publican precios de esto. */
   band: readonly [number, number] | null;
 }
+export interface RubroSearch {
+  keyword?: string;
+  type?: string;
+}
 export interface Rubro {
   key: string;
+  searches: readonly RubroSearch[];
   type: string | null;
-  keyword: string | null;
-  accept: RegExp | null;
+  accept: RegExp;
   reject: RegExp | null;
   services: readonly RubroService[];
 }
@@ -30,11 +35,12 @@ const service = (key: string, label: string, proof: RegExp, band: RubroService["
 export const RUBROS: readonly Rubro[] = [
   {
     key: "dentistas",
+    // «Clínica dental» suma otra quinta parte de los que «dentista» no trae.
+    searches: [{ keyword: "dentista" }, { keyword: "clínica dental" }],
     type: "dentist",
-    keyword: null,
-    accept: null,
+    accept: /odont|\bdent(?!ro\b)|dent\b|dental|endodon|periodon|maxilofacial|implantolog|\bbrackets|smile|sonris|sorri|caries|\bbucal|rehabilitacion oral/,
     // «Clínica Odontología Cavalleri - Dental, Health & Beauty» es un consultorio; «Beauty Point» no.
-    reject: /^(?!.*(?:odonto|dentist|clinica dental|consultorio)).*\b(?:beauty|peluqueria|unas|spa|laboratorio dental|deposito dental|insumos)\b|\b(?:veterinari\w*|facultad)\b/,
+    reject: /^(?!.*(?:odonto|dentist|clinica dental|consultorio)).*\b(?:beauty|peluqueria|unas|spa|laboratorio dental|deposito dental|insumos)\b|\b(?:veterinari\w*|facultad|universidad|asociacion|jardin)\b/,
     services: [
       service("consulta", "Consulta", /\bconsultas?\b|valoracion|diagnostico|evaluacion/, [300, 6_000], null),
       service("urgencias", "Urgencias", /urgenc|emergenc|de guardia/, [200, 9_000]),
@@ -58,9 +64,9 @@ export const RUBROS: readonly Rubro[] = [
   },
   {
     key: "ferreterias",
+    searches: [{ keyword: "ferretería" }],
     type: "hardware_store",
-    keyword: null,
-    accept: null,
+    accept: /ferret|\bferre|tornill|bulon|herramient|\bbarraca\b(?! de lanas)|sanitaria/,
     reject: /\b(veterinari\w*|supermercado|farmacia|restaurante|panaderia)\b/,
     services: [
       service("llaves", "Copia de llaves", /(?:copias?|duplicados?) de (?:la |las |tu |tus )?llave|llaves en el acto|cerraj/, null, /\bllaves\b|cerraj/),
@@ -75,9 +81,9 @@ export const RUBROS: readonly Rubro[] = [
   },
   {
     key: "farmacias",
+    searches: [{ keyword: "farmacia" }],
     type: "pharmacy",
-    keyword: null,
-    accept: null,
+    accept: /farmac|\bbotica\b|\bfarma/,
     reject: /\b(veterinari\w*|cannabis|supermercado)\b/,
     services: [
       service("envio", "Envío a domicilio", /\benvios?\b|delivery|a domicilio/, null, null),
@@ -91,9 +97,9 @@ export const RUBROS: readonly Rubro[] = [
   },
   {
     key: "veterinarias",
+    searches: [{ keyword: "veterinaria" }],
     type: "veterinary_care",
-    keyword: null,
-    accept: null,
+    accept: /veterin|\bvet\b|(?:clinica|hospital|urgencias?|emergencias?|centro medico) (?:de )?animal/,
     reject: /\b(facultad|agro ?insumos|colegio)\b/,
     services: [
       service("urgencias", "Urgencias", /urgenc|emergenc|(?<!\b(?:en|de|ruta) )\b24 ?(?:h(?:s|rs|oras?)?\b|[/x]? ?7\b)/),
@@ -110,8 +116,8 @@ export const RUBROS: readonly Rubro[] = [
   },
   {
     key: "gomerias",
+    searches: [{ keyword: "gomería" }],
     type: null,
-    keyword: "gomería",
     accept: /\bgomeri|neumatic|\bcubiertas?\b|\bllantas?\b|\btires?\b|\bgomas?\b|\balineaci/,
     reject: /\b(?:goma eva|espuma|estacion de servicio|burletes?|techos?)\b/,
     services: [
@@ -126,9 +132,10 @@ export const RUBROS: readonly Rubro[] = [
   },
   {
     key: "cerrajerias",
+    // Son pocas y cada búsqueda trae alguna que la otra no.
+    searches: [{ keyword: "cerrajería" }, { type: "locksmith" }],
     type: "locksmith",
-    keyword: null,
-    accept: null,
+    accept: /cerraj|\bllaves\b/,
     reject: /\b(veterinari\w*|farmacia)\b/,
     services: [
       service("24-horas", "Atiende las 24 horas", /(?<!\b(?:en|de|ruta) )\b24 ?(?:h(?:s|rs|oras?)?\b|[/x]? ?7\b)/),
@@ -141,8 +148,8 @@ export const RUBROS: readonly Rubro[] = [
   },
   {
     key: "opticas",
+    searches: [{ keyword: "óptica" }],
     type: null,
-    keyword: "óptica",
     accept: /\boptic|\blentes?\b|\bvision\b|oftalm|anteojo/,
     reject: /\bfibra\b|^(?!.*\boptic).*\b(?:laboratorio|fotograf\w*|centro medico|televis\w*|tv)\b/,
     services: [
@@ -156,9 +163,9 @@ export const RUBROS: readonly Rubro[] = [
   },
   {
     key: "gimnasios",
+    searches: [{ keyword: "gimnasio" }],
     type: "gym",
-    keyword: null,
-    accept: null,
+    accept: /gimnasi|\bgim|gym\b|\bgym|fitness|\bfit\b|cross ?(?:fit|box|training)|funcional|pilates|\byoga\b|\bbox(?:eo|ing)?\b|musculacion|entrenamiento|\btraining\b/,
     reject: /\b(plaza de deportes|liceo|escuela|estadio|saludable al aire|estacion saludable)\b/,
     services: [
       service("cuota", "Cuota mensual", /\bmensual|\bcuotas?\b|\bpases?\b|\bplan(?:es)?\b|\bpor mes\b|veces (?:por|a la) semana/, [500, 9_000], null),

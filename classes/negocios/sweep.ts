@@ -3,7 +3,7 @@
 // Places Nearby devuelve 60 negocios como mucho por círculo (tres páginas de 20). Se parte de cuadrados de
 // 70 km que cubren el país y el que vuelve lleno se parte en cuatro, hasta que ninguno está lleno: el
 // campo se resuelve en una consulta y Pocitos en muchas. Medido el 27/12/2026: 314 consultas para 860
-// consultorios de dentistas y 356 para 978 ferreterías.
+// consultorios de dentistas y 356 para 978 ferreterías, preguntando por tipo; por palabra vuelve el doble.
 //
 // Cada consulta se cobra (5.000 por mes son gratis, para toda la clave): el estado del barrido se guarda
 // después de cada cuadrado, así una corrida cortada sigue donde quedó y no paga dos veces. Los cuadrados
@@ -15,6 +15,8 @@ export interface Cell {
   lat: number;
   lng: number;
   half: number;
+  /** Con cuál de las búsquedas del rubro se pregunta. */
+  by?: number;
   /** Veces que Google no lo contestó en este barrido. */
   tries?: number;
 }
@@ -31,7 +33,7 @@ export interface NearbyPage {
   results: unknown[];
   next: string | null;
 }
-export type AskNearby = (search: { lat: number; lng: number; radiusM: number } | { token: string; lat: number; lng: number }) => Promise<NearbyPage | null>;
+export type AskNearby = (search: { lat: number; lng: number; radiusM: number; by: number } | { token: string; lat: number; lng: number }) => Promise<NearbyPage | null>;
 
 const ROOT_HALF_KM = 35;
 /** Más chico no se parte: 350 m con sesenta negocios es una galería, no un barrio. */
@@ -75,17 +77,22 @@ export function rootCells(): Cell[] {
   return cells.filter(touchesUruguay);
 }
 
-export function splitCell({ lat, lng, half }: Cell): Cell[] {
+export function splitCell({ lat, lng, half, by = 0 }: Cell): Cell[] {
   const next = half / 2;
   const dLat = next / KM_PER_DEGREE;
   const dLng = lngDegrees(next, lat);
-  return [-1, 1].flatMap(row => [-1, 1].map(column => ({ lat: round(lat + row * dLat), lng: round(lng + column * dLng), half: next }))).filter(touchesUruguay);
+  return [-1, 1].flatMap(row => [-1, 1].map(column => ({ lat: round(lat + row * dLat), lng: round(lng + column * dLng), half: next, by }))).filter(touchesUruguay);
 }
 
-export const newSweep = (plan: readonly Cell[] = []): SweepState => ({ pending: plan.length ? [...plan] : rootCells(), leaves: [], failed: 0 });
+/** Desde el plan de la vez anterior o, si no hay, el país entero con cada una de las `searches` búsquedas del rubro. */
+export const newSweep = (plan: readonly Cell[] = [], searches = 1): SweepState => ({
+  pending: plan.length ? [...plan] : Array.from({ length: searches }, (_, by) => rootCells().map(cell => ({ ...cell, by }))).flat(),
+  leaves: [],
+  failed: 0,
+});
 
 async function readCell(cell: Cell, ask: AskNearby, wait: (ms: number) => Promise<void>): Promise<{ places: unknown[]; full: boolean; whole: boolean }> {
-  let page = await ask({ lat: cell.lat, lng: cell.lng, radiusM: radiusOf(cell) });
+  let page = await ask({ lat: cell.lat, lng: cell.lng, radiusM: radiusOf(cell), by: cell.by ?? 0 });
   if (!page) return { places: [], full: false, whole: false };
   const places = [...page.results];
   for (let read = 1; page.next && read < PAGES; read++) {
@@ -115,7 +122,7 @@ export async function runSweep(
 ): Promise<SweepState & { outage: boolean }> {
   const wait = options.wait ?? (ms => new Promise<void>(resolve => setTimeout(resolve, ms)));
   const inFlight = new Set<Cell>();
-  const queue = state.pending.map(({ lat, lng, half }): Cell => ({ lat, lng, half }));
+  const queue = state.pending.map(({ lat, lng, half, by = 0 }): Cell => ({ lat, lng, half, by }));
   const leaves = [...state.leaves];
   let failed = state.failed;
   let silent = 0;

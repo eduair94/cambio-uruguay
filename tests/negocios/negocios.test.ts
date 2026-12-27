@@ -45,6 +45,21 @@ describe("una ficha de Google", () => {
     expect(facts({ name: "Estación Ancap" }, rubroOf("gomerias")!)).toBeNull();
     expect(facts({ name: "Gomería El Rápido 24 hs" }, rubroOf("gomerias")!)).not.toBeNull();
   });
+  it.each([
+    ["dentistas", ["ODONTO MONTEVIDEO", "Clinident", "NovaDent", "Dental-Key", "dentalhub", "Virtus Dental", "BracketsUp! Punta del Este", "Sorrifácil Maldonado", "Smile & Care", "Odontología_a.g"], ["Universidad de la Empresa | Sede Pocitos", "Consultorio Médico del Deportista", "Occidente Seguros", "Farmacia Presidente Batlle", "Asociación Odontológica Uruguaya"]],
+    ["ferreterias", ["Ferretería Araca's", "FERRESTEEL", "Tornillería Unión", "Barraca Durazno"], ["China store", "Almacén Kamila", "Barraca de lanas Trinidad"]],
+    ["farmacias", ["Farmacia San Roque"], ["Natal 16", "ANCAP"]],
+    ["veterinarias", ["Veterinaria El Estribo", "Urgencia Animal Durazno", "Vet Sur"], ["Almacén Rural Durazno", "Animal Shop Unión"]],
+    ["gimnasios", ["Osadía Gym", "Mudraz Gym", "GIMFEMENINO EQUILIBRIO", "Boxing Club Durazno", "La Jungla Fitness Box"], ["Casa de los Deportes", "Chacra Santa Rita"]],
+  ])("sin el tipo de Google, a %s los reconoce por el nombre", (key, yes, no) => {
+    const taken = (name: string) => !!facts({ name, types: ["establishment", "health"] }, rubroOf(key)!);
+    expect(yes.filter(name => !taken(name))).toEqual([]);
+    expect(no.filter(taken)).toEqual([]);
+  });
+  it("con el tipo de Google entra aunque el nombre no lo diga", () => {
+    expect(facts({ name: "Dra. Karina Grauer", types: ["dentist"] })).not.toBeNull();
+    expect(facts({ name: "Dra. Karina Grauer", types: ["health"] })).toBeNull();
+  });
   it("sin opiniones no hay calificación", () => expect(facts({ user_ratings_total: 0, rating: 0 })).toMatchObject({ rating: null, reviews: 0 }));
   it("corta el nombre lleno de palabras y no repite una dirección", () => {
     expect(placeName("🦷 Clínica Sol | Implantes, ortodoncia, blanqueamiento, carillas y prótesis en Pocitos")).toBe("Clínica Sol");
@@ -274,7 +289,7 @@ describe("el barrido", () => {
       expect(ids).toHaveLength(299);
       expect(ids).not.toContain("p0");
     });
-    it("respeta el tope del mes: corta el barrido y lo sigue otro día sin publicar a medias", async () => {
+    it("respeta el tope del mes: corta el barrido, no lo da por cerrado y lo sigue otro día", async () => {
       const store = memoryStore();
       const { ask } = world(POINTS);
       const capped = (max: number) => {
@@ -283,7 +298,8 @@ describe("el barrido", () => {
         return () => ({ ask: (async search => (left-- > 0 ? ask(search) : ((spent = true), null))) as AskNearby, spent: () => spent });
       };
       expect(await runNegocios(options(store, { ask: capped(30) }))).toBe(true);
-      expect(store.published.size).toBe(0);
+      expect((await store.state("dentistas")).sweptAt).toBeNull();
+      expect(store.published.get("dentistas")?.entries.length ?? 0).toBeLessThan(300);
       await runNegocios(options(store, { ask: capped(10_000), only: undefined }));
       expect(store.published.get("dentistas")!.entries).toHaveLength(300);
     });
@@ -505,7 +521,7 @@ describe("los topes y las fallas de Google", () => {
     const fetcher = vi.fn(async (_url: string) => new Response(JSON.stringify({ status: "OK", results: raws(1) })));
     vi.stubGlobal("fetch", fetcher);
     const store = memoryStore();
-    store.counters.set("calls.2026-12.nearby", 3_595);
+    store.counters.set("calls.2026-12.nearby", 3_995);
     store.counters.set("calls.2026-12.details", 3_000);
     await runNegocios(options(store, DAY, { ask: undefined, details: undefined }));
     const paths = () => fetcher.mock.calls.map(([url]) => new URL(url).pathname);
@@ -517,6 +533,35 @@ describe("los topes y las fallas de Google", () => {
     expect((await store.state("dentistas")).sweptAt).toBe("2027-01-02");
     vi.unstubAllGlobals();
   });
+  it("el primer barrido se reparte en días: publica lo que lleva, pregunta con todas las palabras y al final cierra", async () => {
+    const asked = new Set<string>();
+    vi.stubGlobal("fetch", async (url: string) => {
+      const query = new URL(url).searchParams;
+      asked.add(query.get("keyword") ?? query.get("type")!);
+      return new Response(JSON.stringify({ status: "OK", results: raws(30) }));
+    });
+    const store = memoryStore();
+    store.counters.set(`calls.${DAY}.nearby`, 640);
+    expect(await runNegocios(options(store, DAY, { ask: undefined }))).toBe(true);
+    expect((await store.state("dentistas")).sweptAt).toBeNull();
+    expect(ids(store)).toHaveLength(30);
+    expect(store.counters.get("calls.2026-12.nearby")).toBe(10);
+    await runNegocios(options(store, "2026-12-28", { ask: undefined }));
+    expect(await store.state("dentistas")).toMatchObject({ sweptAt: "2026-12-28", found: 30 });
+    expect([...asked]).toEqual(["dentista", "clínica dental"]);
+    vi.unstubAllGlobals();
+  });
+  it("mira primero las fichas de los rubros de arriba", async () => {
+    const seen: string[] = [];
+    const store = memoryStore();
+    const which = (key: string) => (key === "ferreterias" ? raws(3).map(item => ({ ...item, place_id: `f-${item.place_id}`, name: "Ferretería Sol", user_ratings_total: 900 })) : raws(3));
+    await runNegocios(options(store, DAY, {
+      only: undefined,
+      ask: rubro => (/^(dentistas|ferreterias)$/.test(rubro.key) ? answers(which(rubro.key))() : answers([])()),
+      details: async id => (seen.push(id), open(id)),
+    }));
+    expect(seen.map(id => id.startsWith("f-"))).toEqual([false, false, false, true, true, true]);
+  });
   it("distingue la ficha que no existe de la que no contestó", async () => {
     for (const [status, want] of [["NOT_FOUND", "gone"], ["ZERO_RESULTS", "gone"], ["INVALID_REQUEST", null], ["OVER_QUERY_LIMIT", null]] as const) {
       vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ data: { status } })));
@@ -524,7 +569,7 @@ describe("los topes y las fallas de Google", () => {
     }
     vi.unstubAllGlobals();
     const { ask, spent } = nearbyAsker("http://proxy", DENTISTAS, async () => false);
-    expect([await ask({ lat: 0, lng: 0, radiusM: 1 }), spent()]).toEqual([null, true]);
+    expect([await ask({ lat: 0, lng: 0, radiusM: 1, by: 0 }), spent()]).toEqual([null, true]);
   });
   it("un corte de un momento no deja a una ciudad afuera", async () => {
     let calls = 0;
@@ -547,7 +592,7 @@ describe("los topes y las fallas de Google", () => {
     const store = memoryStore();
     expect(await runNegocios(options(store, DAY, { ask: () => ({ ask, spent: () => false }) }))).toBe(false);
     expect(ask.mock.calls.length).toBeLessThan(20);
-    expect((await store.state("dentistas")).state!.pending).toHaveLength(rootCells().length);
+    expect((await store.state("dentistas")).state!.pending).toHaveLength(rootCells().length * DENTISTAS.searches.length);
     await runNegocios(options(store, "2026-12-28"));
     expect(ids(store)).toHaveLength(30);
   });
@@ -618,7 +663,7 @@ describe("los topes y las fallas de Google", () => {
     await runNegocios(options(store, DAY));
     const list = raws(30).filter((_, i) => i !== 1 && i !== 2);
     Object.assign(list[0], { name: "Beauty Point" });
-    const details = async (id: string) => open(id, id === "p1" ? { types: ["store"] } : id === "p2" ? { placeId: "p5" } : {});
+    const details = async (id: string) => open(id, id === "p1" ? { name: "Dra. Karina Grauer", types: ["store"] } : id === "p2" ? { placeId: "p5" } : {});
     await runNegocios(options(store, "2027-01-25", { ask: answers(list), details }));
     expect(ids(store)).toHaveLength(27);
     for (const id of ["p0", "p1", "p2"]) expect(ids(store)).not.toContain(id);
@@ -649,7 +694,9 @@ describe("los topes y las fallas de Google", () => {
 it("los rubros están bien formados", () => {
   expect(new Set(RUBROS.map(rubro => rubro.key)).size).toBe(RUBROS.length);
   for (const rubro of RUBROS) {
-    expect(!!rubro.type !== !!rubro.keyword, rubro.key).toBe(true);
+    expect(rubro.searches.length, rubro.key).toBeGreaterThan(0);
+    for (const search of rubro.searches) expect(!!search.type !== !!search.keyword, rubro.key).toBe(true);
+    expect(rubro.accept.source).not.toMatch(/[áéíóúñA-Z]/);
     expect(new Set(rubro.services.map(service => service.key)).size, rubro.key).toBe(rubro.services.length);
     for (const { proof, name } of rubro.services) for (const pattern of [proof, name]) expect(pattern?.source ?? "").not.toMatch(/[áéíóúñA-Z]/);
   }

@@ -14,14 +14,14 @@ publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/202
 
 ## Sumar un rubro
 
-1. Una entrada en `classes/negocios/rubros.ts`: cómo se busca en Google (`type` o `keyword`), qué nombres entran
-   (`accept`, `reject`) y qué servicios tiene, cada uno con las palabras que lo prueban (`proof`), las que alcanzan
+1. Una entrada en `classes/negocios/rubros.ts`: con qué palabras se busca en Google (`searches`), qué nombres entran
+   (`accept`, `reject`; también entra el que Google marca con el `type` del rubro) y qué servicios tiene, cada uno con las palabras que lo prueban (`proof`), las que alcanzan
    en el nombre (`name`) y, si admite precio, la banda en pesos fuera de la que un monto es un error (`band`).
 2. Su espejo con los textos en `app/utils/negociosRubros.ts`. `negociosRubrosParity.test.ts` exige las mismas claves.
-3. `node dist/sync_negocios.js --dry-run --refresh --rubro=<x> --json=<archivo>` **gasta cupo de Google** (~350
-   pedidos) y no escribe. Mirar qué quedó afuera antes de publicar.
+3. `node dist/sync_negocios.js --dry-run --refresh --rubro=<x> --json=<archivo>` **gasta cupo de Google** (400 a
+   900 pedidos) y no escribe. Mirar qué quedó afuera antes de publicar.
 
-El cupo del mes alcanza para unos diez rubros. Más que eso pide subir `SWEEP_EVERY_DAYS` o `NEARBY_PER_MONTH`.
+El cupo del mes alcanza para estos ocho rubros. Otro más pide subir `SWEEP_EVERY_DAYS` o `NEARBY_PER_MONTH`.
 
 ## El job
 
@@ -29,9 +29,11 @@ El cupo del mes alcanza para unos diez rubros. Más que eso pide subir `SWEEP_EV
 
 1. **Un barrido**, si a algún rubro le toca (26 días). Google muestra 60 resultados como mucho por búsqueda: el país se
    cubre con cuadrados que se parten en cuatro donde hay más, y los cuadrados que sirvieron quedan de plan para la vez
-   siguiente (`sweep.ts`). La primera corrida barre todos los rubros seguidos; después, uno por día.
-2. **Fichas** (sitio web y horario): primero los que faltaron en el barrido, después los nunca mirados, de más a
-   menos opiniones. 300 por corrida, una vez cada 90 días por negocio.
+   siguiente (`sweep.ts`). Se busca por **palabra** y no por el tipo de Google, que la
+   mayoría de los negocios no tiene (ver «Medido»). El primer llenado son unas 5.000 consultas y se reparte a 650 por
+   día, en el orden de `RUBROS`: lo encontrado se publica mientras el rubro se completa. Después, un rubro por día.
+2. **Fichas** (sitio web y horario): primero los que faltaron en el barrido, después los nunca mirados, en el orden de
+   `RUBROS` y de más a menos opiniones. 600 por corrida, una vez cada 90 días por negocio.
 3. **Sitios web propios** (`site.ts`, sobre el lector de residenciales): hasta 8 páginas, primero las de precios,
    `robots.txt` respetado, cada 30 días. Una red social, un linktree o una guía ajena no son su sitio. Una cadena se
    lee una vez.
@@ -43,7 +45,7 @@ releerse de Google.
 
 Reglas:
 
-- **Los topes del mes viven en la base y se reservan antes de pedir**: 3.600 búsquedas y 3.000 fichas. El cupo gratis
+- **Los topes del mes viven en la base y se reservan antes de pedir**: 4.000 búsquedas (650 por día) y 3.000 fichas. El cupo gratis
   de Google (5.000 de cada una) lo comparten residenciales, armadores y desarmaderos. Sitio y horario son un extra
   de la ficha con 1.000 gratis por mes y US$ 3 cada mil después: a lo sumo US$ 6 por mes.
 - **Cada respuesta se guarda apenas llega.** Una corrida cortada sigue donde quedó.
@@ -106,5 +108,20 @@ archive. Es el mismo criterio de residenciales, armadores y desarmaderos: fuente
 | Pedidos a Google | 314 | 356 |
 | Tiempo del barrido | 46 s | 46 s |
 | Publicados | 876 | 1.162 |
+
+Eso fue preguntando por el **tipo** de Google. En la misma zona, por palabra aparecen muchos más, porque Google no les
+puso el tipo:
+
+| | Por tipo | Por palabra |
+| --- | --- | --- |
+| Dentistas, 500 m de Pocitos | 14 | 38 con «dentista», 6 más con «clínica dental» |
+| Dentistas, Durazno | 10 | 19 y 2 más |
+| Ferreterías, 700 m de Unión | 8 | 24 |
+| Farmacias, la misma zona | 7 | 13 |
+| Veterinarias, la misma zona | 3 | 10 |
+| Gimnasios, la misma zona | 11 | 48 |
+
+La palabra trae también vecinos de otra cosa: entra el que tiene el tipo del rubro o lo dice en el nombre, así que queda
+afuera el consultorio que se llama sólo como su dueño y Google no marcó.
 
 De 45 sitios de dentistas (40 distintos), 12 negocios publican algún precio que se puede comprobar.

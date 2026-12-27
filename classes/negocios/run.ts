@@ -12,9 +12,11 @@ import { newSweep, runSweep, type AskNearby } from "./sweep";
 import type { BusinessPlace, Retry, RubroState } from "./types";
 
 /** Por mes calendario. El cupo gratis de Google (5.000 de cada uno) lo comparten otros directorios. */
-const NEARBY_PER_MONTH = 3_600;
+const NEARBY_PER_MONTH = 4_000;
+/** Para no gastar el mes en dos días: el primer llenado, unas 5.000 consultas, se reparte en una semana. */
+const NEARBY_PER_DAY = 650;
 const DETAILS_PER_MONTH = 3_000;
-const DETAILS_PER_RUN = 300;
+const DETAILS_PER_RUN = 600;
 const READINGS_PER_DAY = 300;
 const READINGS_PER_RUN = 150;
 const SWEEP_EVERY_DAYS = 26;
@@ -90,7 +92,7 @@ async function sweep(rubro: Rubro, options: RunOptions, take: TakeCall, log: (li
   const taken = new Set([...known.values()].map(place => place.slug));
   const google = (options.ask ?? ((which, permit) => nearbyAsker(options.googleBase, which, permit)))(rubro, take);
 
-  const end = await runSweep(saved.state ?? newSweep(saved.plan), {
+  const end = await runSweep(saved.state ?? newSweep(saved.plan, rubro.searches.length), {
     ask: google.ask,
     mayAsk: () => !google.spent(),
     wait: options.wait,
@@ -126,22 +128,23 @@ async function sweep(rubro: Rubro, options: RunOptions, take: TakeCall, log: (li
   return true;
 }
 
-/** Los que faltaron en el último barrido bueno primero, después los que nunca se miraron, de más a menos opiniones. */
+/** Los que faltaron en el último barrido bueno, después los que nunca se miraron en el orden de RUBROS, de más a menos opiniones. */
 function detailsQueue(places: readonly BusinessPlace[], states: ReadonlyMap<string, RubroState>, day: string): BusinessPlace[] {
   const missing = (place: BusinessPlace): boolean => {
     const from = states.get(place.rubro)?.sweptFrom ?? "";
     return place.sweep < from && place.seenAt < from;
   };
   const rank = (place: BusinessPlace): number => (missing(place) ? 0 : place.details ? 2 : 1);
+  const turn = (place: BusinessPlace): number => RUBROS.findIndex(rubro => rubro.key === place.rubro);
   return places
     .filter(place => isOpen(place) && !waiting(place.detailsRetry, day) && (missing(place) || !place.details || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS))
-    .sort((a, b) => rank(a) - rank(b) || b.reviews - a.reviews);
+    .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? turn(a) - turn(b) : 0) || b.reviews - a.reviews);
 }
 
 /** ¿Esa ficha ya no va en este rubro? Cambió de nombre o de tipo, o Google la juntó con otra que ya está. */
 const moved = (place: BusinessPlace, { placeId, name, types }: PlaceDetails, known: ReadonlySet<string>): boolean => {
   const rubro = rubroOf(place.rubro)!;
-  return (!!rubro.type && !!types.length && !types.includes(rubro.type)) || (!!name && !belongsTo(rubro, name)) || (placeId !== place.placeId && known.has(`${place.rubro} ${placeId}`));
+  return (!!name && !belongsTo(rubro, name, types)) || (placeId !== place.placeId && known.has(`${place.rubro} ${placeId}`));
 };
 
 async function lookUpDetails(queue: readonly BusinessPlace[], known: ReadonlySet<string>, options: RunOptions, take: TakeCall): Promise<{ read: number; down: boolean }> {
@@ -247,7 +250,8 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   const { store, day, now } = options;
   const log = options.log ?? ((line: string) => console.log(`[negocios] ${line}`));
   const month = day.slice(0, 7);
-  const take: TakeCall = kind => store.take(`calls.${month}.${kind}`, kind === "nearby" ? NEARBY_PER_MONTH : DETAILS_PER_MONTH);
+  const take: TakeCall = async kind =>
+    kind === "nearby" ? (await store.take(`calls.${day}.nearby`, NEARBY_PER_DAY)) && store.take(`calls.${month}.nearby`, NEARBY_PER_MONTH) : store.take(`calls.${month}.details`, DETAILS_PER_MONTH);
   let ok = true;
 
   const swept = new Set<string>();
@@ -265,7 +269,9 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   const places = (await Promise.all(rubros.map(rubro => store.places(rubro.key)))).flat();
   const publish = async (report: (line: string) => void): Promise<void> => {
     for (const rubro of rubros) {
-      const { sweptAt } = states.get(rubro.key)!;
+      const state = states.get(rubro.key)!;
+      // El primer barrido lleva días: lo encontrado sale mientras se completa.
+      const sweptAt = state.sweptAt ?? (state.state ? day : null);
       if (!sweptAt) continue;
       const snapshot = buildSnapshot(places.filter(place => place.rubro === rubro.key), rubro, sweptAt, now, day);
       if (!snapshot.entries.length) continue;
