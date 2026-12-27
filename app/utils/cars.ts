@@ -17,6 +17,7 @@ import {
   CAR_COST_KM,
   carCoverName,
   carMonthlyKey,
+  carPatenteCapName,
   formatCarUyu,
   type CarCostKm,
   type CarCostPreference,
@@ -668,7 +669,7 @@ function anyCarsQuery(input: Record<string, unknown>): CarsQuery {
     costKm: CAR_COST_KM.find(km => km === integer(input.costKm, 1, 100_000)) ?? CAR_COST_DEFAULT_KM,
     cover: oneOf(input.cover, CAR_COST_COVERS) || 'soa',
     costMax: integer(input.costMax, 1_000, 1_000_000),
-    patenteMax: integer(input.patenteMax, 1_000, 2_000_000),
+    patenteMax: integer(input.patenteMax, 0, 2_000_000),
     sort: oneOf(input.sort, CAR_SORTS) || carsDefaultSort(estado),
     page: directoryPage(input.page),
   }
@@ -1158,8 +1159,8 @@ export function carsFilterChips(
   if (query.kmMax) add('kmMax', `Hasta ${query.kmMax.toLocaleString('es-UY')} km`, ['kmMax'])
   if (query.l100Max) add('l100Max', economyCapLabel(query.l100Max, economyUnit), ['l100Max'])
   if (query.costMax) add('costMax', `Hasta ${formatCarUyu(query.costMax)} por mes`, ['costMax'])
-  if (query.patenteMax)
-    add('patenteMax', `Patente hasta ${formatCarUyu(query.patenteMax)}`, ['patenteMax'])
+  if (query.patenteMax !== null)
+    add('patenteMax', carPatenteCapName(query.patenteMax), ['patenteMax'])
   if (query.cover !== 'soa') add('cover', `Con ${carCoverName(query.cover)}`, ['cover'])
   if (query.costKm !== CAR_COST_DEFAULT_KM)
     add('costKm', `${query.costKm.toLocaleString('es-UY')} km por año`, ['costKm'])

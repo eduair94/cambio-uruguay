@@ -10,8 +10,9 @@
     <span class="photo-tiles__meta">
       <span class="text-no-wrap">{{ item.adverts }}</span>
       <template v-if="item.years">
-        · <span class="text-no-wrap">{{ item.years }}</span></template
-      >
+        <span class="photo-tiles__dot"> · </span>
+        <span class="photo-tiles__line text-no-wrap">{{ item.years }}</span>
+      </template>
     </span>
   </PhotoTiles>
 </template>

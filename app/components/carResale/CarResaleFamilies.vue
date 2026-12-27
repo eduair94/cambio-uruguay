@@ -14,8 +14,9 @@
         <strong v-if="item.price" class="photo-tiles__figure">{{ item.price }}</strong>
         <span v-else class="photo-tiles__meta">Pocos avisos para decir un precio</span>
         <span class="photo-tiles__meta">
-          <span class="text-no-wrap">{{ item.adverts }}</span> ·
-          <span class="text-no-wrap">{{ item.years }}</span>
+          <span class="text-no-wrap">{{ item.adverts }}</span>
+          <span class="photo-tiles__dot"> · </span>
+          <span class="photo-tiles__line text-no-wrap">{{ item.years }}</span>
         </span>
       </PhotoTiles>
     </template>

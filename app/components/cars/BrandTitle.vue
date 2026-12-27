@@ -11,8 +11,9 @@ defineProps<{ slug: string }>()
 </script>
 
 <style scoped>
+/* `inline-flex` se apoya en la línea de base y le suma 5px al alto del título. */
 .brand-title {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 10px;
 }

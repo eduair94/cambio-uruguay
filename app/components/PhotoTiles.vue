@@ -9,7 +9,8 @@
   every width. With `visible`, the rest folds and stays in the HTML.
 
   Under the name, `value` and `note`; the default slot (`item`) draws something else there, with the
-  classes `photo-tiles__figure` (the figure) and `photo-tiles__meta` (what goes with it).
+  classes `photo-tiles__figure` (the figure) and `photo-tiles__meta` (what goes with it). Two facts in
+  one meta: `photo-tiles__dot` between them and `photo-tiles__line` on the second.
 
   Plain anchors and one click handler (utils/spaLinks.ts): a page of a brand has up to thirty. Not a
   `cu-listing-card`, which on a phone is one advert per row.
@@ -180,5 +181,14 @@ a.photo-tiles__card:hover .photo-tiles__name {
   font-size: var(--cu-font-meta);
   line-height: 1.4;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* On a phone the second fact has its own line: the dot was left alone at the end of the first. */
+@media (max-width: 599.98px) {
+  .photo-tiles__body :slotted(.photo-tiles__dot) {
+    display: none;
+  }
+  .photo-tiles__body :slotted(.photo-tiles__line) {
+    display: block;
+  }
 }
 </style>

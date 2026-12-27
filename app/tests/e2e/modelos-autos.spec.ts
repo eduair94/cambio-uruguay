@@ -322,6 +322,24 @@ test('the share button never covers the title beside the photo', async ({ page }
   expect(gap).toBeGreaterThan(0)
 })
 
+test('the filters of a make start as close to its title as any other section', async ({ page }) => {
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await open(page, `${BRANDS}/chevrolet`, 'light')
+    const gap = await page.locator('#modelos').evaluate(section => {
+      const range = document.createRange()
+      range.selectNodeContents(section.querySelector('h2')!)
+      return (
+        section.querySelector('.v-chip')!.getBoundingClientRect().top -
+        range.getBoundingClientRect().bottom
+      )
+    })
+    // 16px of the section; on a wide screen the field beside the chips is 17px taller, half of it above.
+    expect(gap).toBeGreaterThan(12)
+    expect(gap).toBeLessThan(width < 600 ? 20 : 28)
+  }
+})
+
 test('the hub finds a model by name and opens its page', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await open(page, HUB, 'light')
