@@ -35,7 +35,7 @@ const plotFigures = (text: string): number[] => figuresOf(text, [
   new RegExp(`(\\d[\\d.,]*)\\s*${M2}(?: cuadrados)?\\s*(?:de )?(?:${LAND}|tierra|terr)\\b`, "g"),
 ]);
 /** The one surface the text gives to what is built; `null` when it gives none or several. */
-const builtFigure = (text: string): number | null => measure(text, [
+const builtFigure = (whole: string): number | null => measure(whole.replace(/\bcada un[oa]?\b[^.\n]{0,40}/g, " "), [
   new RegExp(`(\\d[\\d.,]*)\\s*${M2}(?: cuadrados)?\\s*(?:de )?(?:construid|edificad|cubiert|techad)`, "g"),
   new RegExp(`\\b(?:superficie|area|metraje|metros|total|construidos?)\\s*(?:total )?(?:construid[oa]s?|edificad[oa]s?|cubiert[oa]s?|techad[oa]s?|en total)\\s*(?:de |: ?|en total |aprox\\.? )?(\\d[\\d.,]*)\\s*${M2}`, "g"),
 ], 8, 200_000);
@@ -87,7 +87,8 @@ export function depositoFigures(reading: DepositoReading, kind: DepositoKind, us
   const isPlot = (value: number) => plots.some((plot) => near(plot, value)) && !(built !== null && near(built, value));
   const usable = [reading.builtM2, reading.m2].filter((value): value is number => value !== null && !isPlot(value));
   const portal = usable[0] ?? null, inTitle = titleSurface(reading.title, portal, reading.landM2);
-  let m2 = inTitle ?? (built !== null && (portal === null || built >= portal * 0.25) ? built : portal) ?? textSurface(reading.description);
+  // Under half of what the portal says, it is one part of the place: the house in front, one of the sheds.
+  let m2 = inTitle ?? (built !== null && (portal === null || built > portal * 0.5) ? built : portal) ?? textSurface(reading.description);
   if (m2 !== null && (m2 < 1 || m2 > 200_000)) m2 = null;
   const usd = (amount: number) => (reading.currency === "USD" ? amount : amount / usdUyu);
   const none: DepositoFigures = { price: null, priceUsd: null, perM2: false, m2, usdM2: null };

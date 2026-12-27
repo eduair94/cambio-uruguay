@@ -53,7 +53,7 @@ describe("qué es y qué no entra", () => {
 
   it("vendido, reservado o de otro rubro", () => {
     for (const title of ["VENDIDO galpón en Aguada", "Galpón en Pando reservado", "Casa en venta con jardín", "Terreno en Ruta 8", "Venta casa con galpón", "Chacra en Venta en Canelones con 10Has, 3 galpones, 1 casa y apto", "Iza - Venta Local Comercial. CON RENTA", "2324/P/2 Venta Terreno La Blanqueada c/construccion"]) expect(depositoRejected(title), title).toBe(true);
-    for (const title of ["Terreno con galpón", "Venta de depósito", "Local depósito y apartamento", "VENTA Y ALQUILER LOCAL COMERCIAL GALPON DEPOSITO", "Venta 1200m2 en terreno de 4339m2 en Bella Vista", "Alquiler - Local Industrial- Chacra 5has con Galpon 600mt2"]) expect(depositoRejected(title), title).toBe(false);
+    for (const title of ["Terreno con galpón", "Venta de depósito", "Local depósito y apartamento", "VENTA Y ALQUILER LOCAL COMERCIAL GALPON DEPOSITO", "San Martín y Libres, 2950 m2 construídos, terreno 3185 m2", "Venta 1200m2 en terreno de 4339m2 en Bella Vista", "Alquiler - Local Industrial- Chacra 5has con Galpon 600mt2"]) expect(depositoRejected(title), title).toBe(false);
   });
 
   it("el IVA del precio, no el de la comisión", () => {

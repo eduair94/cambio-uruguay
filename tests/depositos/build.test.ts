@@ -37,6 +37,8 @@ describe("precio y superficie", () => {
     [37_000, "Galpón en venta sobre predio de 37.000 m²", "Oportunidad única.", null],
     [500, "Galpón de 500 m2 en padrón de 500 m2", "", 500],
     [200, "Galpón de 10 x 20 m", "", 200], [800, "Depósito 20x40 mts", "", 800],
+    [466, "Padrón único, vivienda u oficinas + depósito", "dos niveles en 498 m2. Al frente, 122 m2 construidos.", 466],
+    [140, "Galpones a pasos de Ruta 39", "Estos 2 galpones cuenta cada uno con 70m2 techados y 40m2 de explanada", 140],
     [1_000, "Galpón en venta", "Nave de 1.000 m2 con 80 m2 construidos de oficinas", 1_000],
   ])("el portal dice %s y el aviso «%s»", (portal, title, description, m2) =>
     expect(one({ op: "venta", amount: 900_000, builtM2: portal, m2: portal, title, description }).m2).toBe(m2));
