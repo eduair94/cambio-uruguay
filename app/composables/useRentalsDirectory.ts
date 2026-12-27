@@ -36,13 +36,13 @@ export async function useRentalsDirectory(
   const api = closed ? '/api/rentals/alquilados' : '/api/rentals'
   // matchingOffer llega como copia de una de sus ofertas; compartir la referencia hace que el
   // payload la escriba una sola vez (utils/rentalSharedOffer.ts).
+  // Un 503 es la base frenada unos segundos: el reintento de siempre salía en el acto y encontraba
+  // la misma demora (Sentry BACKEND-C, 27/12/2026).
   const { data, pending, error, refresh } = await useAsyncData<RentalsResponse>(
     closed ? 'rental-directory-closed' : `rental-directory:${landing?.path ?? ''}`,
     () =>
       $fetch<RentalsResponse>(api, {
         query: availability.withRevision(requestParams.value),
-        // Un 503 es la base frenada unos segundos. El reintento de siempre salía en el acto y
-        // encontraba la misma demora (Sentry BACKEND-C, 27/12/2026).
         retry: 1,
         retryDelay: 1500,
       }),
