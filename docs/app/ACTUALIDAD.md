@@ -41,8 +41,8 @@ Lo que ningún validador ve y es de quien escribe: distinguir **propuesto** de *
 no se sabe, no acusar a nadie y no sacar una conclusión que ninguna fuente dice.
 
 Los bloques de una sección son `text`, `list`, `steps`, `table`, `note`, `stats`, `cards` (opciones con
-foto) y `calculator` (un precio antes y después, o un porcentaje sobre lo que paga hoy quien lee). Son los
-mismos de cualquier página escrita como datos: `PAGINAS_DE_CONTENIDO.md`, «Con el cuerpo en el JSON».
+foto), `norm` (la frase textual de una norma) y `calculator` (un precio antes y después, o un porcentaje
+sobre lo que paga hoy quien lee). Son los mismos de las guías y las páginas en JSON: `CONTENIDO_SIN_BUILD.md`.
 
 ## Adónde sale cada nota
 

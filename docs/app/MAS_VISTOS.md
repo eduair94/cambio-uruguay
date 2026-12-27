@@ -12,7 +12,7 @@ mercado. Diseño: `docs/superpowers/specs/2026-12-26-directorios-mas-vistos-desi
   alquileres, viviendas, motos, computadoras y celulares), y mientras tengan diez filas en 30 días
   (`mostViewedSolid`): con menos la lista no dice nada. El resto se lee y se enlaza, sin sitemap.
 - **En cada ficha y vista rápida:** `components/directory/Interest.vue`, «Cuánto se mira»: visitas de 7 y
-  30 días, día por día, cuántos siguieron al aviso original y el puesto.
+  30 días, día por día, cuántos clics tuvo hacia el aviso original y el puesto.
 - **Job:** `currency-directory-views` (`sync_directory_views.ts`, `14 * * * *`), `classes/directoryviews/`.
 
 ## Qué es una visita
@@ -33,7 +33,7 @@ alcanzaba con Google Analytics.
 - **No se guarda quién miró qué.** Para no contar dos veces, `directoryviewseen` tiene una huella (HMAC de
   la IP, el navegador, el día y el elemento, con clave del servidor) que se borra sola a los dos días. La
   huella lleva el elemento adentro, así que dos de la misma persona no se pueden juntar.
-- «Siguieron» cuenta a quien salió hacia el aviso original (`utils/outboundExit.ts`), también si primero
+- «Clics» cuenta a quien salió hacia el aviso original (`utils/outboundExit.ts`), también si primero
   vio el cartel de salida.
 - Un id que no está en su catálogo no se cuenta. Los avisos vendidos o retirados, los autos 0 km y el modo
   de cartas del repaso tampoco.

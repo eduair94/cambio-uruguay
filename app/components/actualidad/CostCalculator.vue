@@ -42,7 +42,8 @@
 </template>
 
 <script setup lang="ts">
-import { costChange, type CostChoice, type CostRow } from '~/utils/pageBlocks'
+import { costChange, type CostChoice } from '~/utils/actualidad'
+import type { CostRow } from '~/utils/contentBlocks'
 import { formatNumber } from '~/utils/format'
 
 const props = defineProps<{ rows: readonly CostRow[] }>()

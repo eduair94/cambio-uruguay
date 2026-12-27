@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   IMPACT_SECTION,
   NOTA_TOPICS,
+  costChange,
   notaInternalLinks,
   notaPage,
   parseNota,
   type Nota,
 } from '../../utils/actualidad'
-import { costChange, type CostRow } from '../../utils/pageBlocks'
+import type { CostRow } from '../../utils/contentBlocks'
 import { notaFeedItems } from '../../utils/publicFeedItems'
 import { pageJsonLd } from '../../utils/pageSeo'
 import { TWEET_LIMIT, notaXItem, tweetLength } from '../../utils/xPosts'

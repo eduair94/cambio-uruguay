@@ -12,7 +12,7 @@ import {
   SITUATION_ROWS,
   UNIFIED_ALLOWANCE_FAQS,
   UNIFIED_AMOUNTS,
-} from '../../utils/unifiedAllowance'
+} from '../../contenido/paginas/uruguayAbraza'
 
 const { early } = UNIFIED_AMOUNTS
 const example = (home: string, today: string) =>

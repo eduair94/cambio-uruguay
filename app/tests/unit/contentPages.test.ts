@@ -7,13 +7,16 @@ import {
   linkPath,
   type ContentPageMeta,
 } from '../../utils/contentPage'
-import { cardPaths, sectionIssues, type PageSectionData } from '../../utils/pageBlocks'
+import { jsonGuides } from '../../contenido/guias'
+import { compiledCatalog } from '../../utils/contentCatalog'
 import { frameIssues, showsPicture } from './helpers/pageKit'
 import WITHOUT_PICTURES from './contentPages.withoutPictures.json'
-import { routeExists } from './helpers/socialCopy'
+import { pageExists } from './helpers/pageExists'
 
 // Every page built with `<ContentPage>`, checked with its real values. Nothing to register: the test
 // finds the page, follows the import of the object it passes and runs the validator over it.
+//
+// A page whose body is data too (`<JsonPage>`) has its own test: contentCatalog.test.ts.
 //
 // If CI sent you here, the message names the page and what is wrong with its object. The recipe is
 // docs/app/PAGINAS_DE_CONTENIDO.md.
@@ -70,42 +73,18 @@ const componentsOf = (source: string) =>
       .map(([, tag]) => [tag!, withoutComments(read(COMPONENT_FILES.get(tag!)!))])
   )
 
-/** `alquiler/[departamento]/index.vue` → a pattern: a link to one value of a family is a real page. */
-const FAMILIES = vueFiles(PAGES)
-  .map(file => relative(PAGES, file).replaceAll('\\', '/'))
-  .filter(file => file.includes('['))
-  .map(file => {
-    const route = file.replace(/(?:\/index)?\.vue$/, '').replace(/\[[^\]]+\]/g, '[^/]+')
-    return new RegExp(`^/${route}$`)
-  })
-const exists = (path: string) =>
-  routeExists(path) || (!path.startsWith('/guias/') && FAMILIES.some(family => family.test(path)))
-
-/** What a page imports from its catalogue, by name. */
-async function catalogueExport(file: string, name: string): Promise<unknown> {
-  const from = [
-    ...read(join(PAGES, file)).matchAll(/import\s*\{([^}]*)\}\s*from\s*'~\/(utils\/[^']+)'/g),
-  ].find(([, names]) => names!.split(',').some(item => item.trim() === name))?.[2]
-  if (!from) throw new Error(`${file}: importá ${name} desde su catálogo en ~/utils`)
-  return ((await import(join(APP, `${from}.ts`))) as Record<string, unknown>)[name]
-}
-
-/** The body of a page written as data: what it passes to `<PageBlocks :sections="X">`. */
-async function pageSections(file: string): Promise<readonly PageSectionData[]> {
-  const names = [
-    ...read(join(PAGES, file)).matchAll(/<PageBlocks\s[^>]*?:sections="([A-Z][A-Z0-9_]*)"/g),
-  ]
-  const bodies = await Promise.all(names.map(([, name]) => catalogueExport(file, name!)))
-  return bodies.flat() as PageSectionData[]
-}
-
 /** The object a page passes to `<ContentPage :page="X">`, loaded from the catalogue it imports. */
 async function pageObject(file: string): Promise<ContentPageMeta> {
   const source = read(join(PAGES, file))
   const name = /<ContentPage\s[^>]*?:page="([A-Z][A-Z0-9_]*)"/.exec(source)?.[1]
   if (!name)
     throw new Error(`${file}: <ContentPage> recibe :page="NOMBRE_PAGE", una constante del catálogo`)
-  return (await catalogueExport(file, name)) as ContentPageMeta
+  const from = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'~\/(utils\/[^']+)'/g)].find(
+    ([, names]) => names!.split(',').some(item => item.trim() === name)
+  )?.[2]
+  if (!from) throw new Error(`${file}: importá ${name} desde su catálogo en ~/utils`)
+  const catalogue = (await import(join(APP, `${from}.ts`))) as Record<string, ContentPageMeta>
+  return catalogue[name]!
 }
 
 describe('las páginas de contenido', () => {
@@ -127,29 +106,31 @@ describe('las páginas de contenido', () => {
       ...(page.related ?? []).map(link => link.to),
       ...(page.parents ?? []).map(parent => parent.path),
       ...(page.faqs ?? []).flatMap(faq => (faq.link ? [faq.link.to] : [])),
-      ...cardPaths(await pageSections(file)),
     ]
-    expect(links.map(linkPath).filter(path => !exists(path))).toEqual([])
+    expect(links.map(linkPath).filter(path => !pageExists(path))).toEqual([])
   })
 
-  it('un cuerpo escrito como datos cumple el esquema', async () => {
-    for (const file of cataloguePages) {
-      const sections = await pageSections(file)
-      if (sections.length) expect(sectionIssues(sections), file).toEqual([])
-    }
-  })
-
-  // The owner's floor for a new page (26/12/2026): the reader sees what the page is about, in cards
-  // with a photo (`<PhotoTiles>`, or a `cards` block) or an image of its own. The list holds the
-  // pages from before and only shrinks: a page leaves it when it gets its picture. A new one goes in
-  // only when nothing about its subject can be shown, and the PR says why.
-  it('muestran de qué hablan: una foto o una imagen', async () => {
-    const without: string[] = []
-    for (const file of cataloguePages) {
+  // The owner's floor for a new page (26/12/2026): the reader sees what it is about, in cards with a
+  // photo (`<PhotoTiles>`, or a `cards` block in a JSON page or guide) or in an image of its own. The list
+  // holds the pages from before and only shrinks: a page leaves it when it gets its picture. A new
+  // one goes in only when nothing about its subject can be shown, and the PR says why.
+  it('muestran de qué hablan: una foto o una imagen', () => {
+    const drawn = cataloguePages.filter(file => {
       const source = withoutComments(read(join(PAGES, file)))
-      if (!showsPicture(source, componentsOf(source), await pageSections(file))) without.push(file)
-    }
-    expect(without.sort()).toEqual(WITHOUT_PICTURES)
+      return !showsPicture({ source, components: componentsOf(source) })
+    })
+    const written = [
+      ...compiledCatalog.pages.map(page => ({ name: `${page.path.slice(1)}.vue`, ...page })),
+      ...jsonGuides.map(guide => ({ name: `guias/${guide.slug}`, ...guide })),
+    ]
+      .filter(
+        ({ sections }) =>
+          !sections
+            .flatMap(section => section.blocks ?? [])
+            .some(block => block.type === 'cards' && block.cards.some(card => card.image))
+      )
+      .map(({ name }) => name)
+    expect([...drawn, ...written].sort()).toEqual(WITHOUT_PICTURES)
   })
 
   it.each(kitPages)('%s usa el marco sin repetirlo ni dejarlo a medias', async file => {

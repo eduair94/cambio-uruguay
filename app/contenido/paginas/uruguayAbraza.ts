@@ -1,12 +1,14 @@
 // Content of `/uruguay-abraza-asignacion-unificada`. PURE module: no Vue or Nuxt, relative imports only.
+// Published without a build (docs/app/CONTENIDO_SIN_BUILD.md).
 //
 // IMPO publica la tabla de montos del art. 226 como imagen: está transcripta de la página 43 del
 // Diario Oficial del 16/10/2026. Los textos del BPS no dicen los montos.
 
-import type { ContentPageMeta } from './contentPage'
-import type { FaqItem } from './faqAnswers'
-import type { PageSource } from './pageSeo'
-import { TUS } from './stateSupport'
+import { tableBlock } from '../../utils/contentBlocks'
+import type { FaqItem } from '../../utils/faqAnswers'
+import type { JsonPage } from '../../utils/jsonPage'
+import type { PageSource } from '../../utils/pageSeo'
+import { TUS } from '../../utils/stateSupport'
 
 /** Day every figure below was read from its source. */
 export const UNIFIED_ALLOWANCE_VERIFIED_AT = '2026-12-24'
@@ -14,9 +16,8 @@ export const UNIFIED_ALLOWANCE_VERIFIED_AT = '2026-12-24'
 const LAW_URL = 'https://www.impo.com.uy/bases/leyes/20531-2026'
 const MIDES_CARD_URL =
   'https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/programas/tarjeta-uruguay-social'
-export const DECLARATION_URL = 'https://declaracion.mides.gub.uy'
-export const SOCIAL_CARD_URL = MIDES_CARD_URL
-export const LAW_ARTICLE_URL = (article: number) => `${LAW_URL}/${article}`
+const DECLARATION_URL = 'https://declaracion.mides.gub.uy'
+const LAW_ARTICLE_URL = (article: number) => `${LAW_URL}/${article}`
 
 export const UNIFIED_ALLOWANCE_SOURCES: readonly PageSource[] = [
   {
@@ -71,9 +72,9 @@ export const UNIFIED_AMOUNTS = {
   older: { most: 6600, middle: 4400, least: 2200 },
 } as const
 
-export const AMOUNT_MAX = pesos(UNIFIED_AMOUNTS.early.most)
-export const AMOUNT_MIDDLE = pesos(UNIFIED_AMOUNTS.early.middle)
-export const AMOUNT_MIN = pesos(UNIFIED_AMOUNTS.early.least)
+const AMOUNT_MAX = pesos(UNIFIED_AMOUNTS.early.most)
+const AMOUNT_MIDDLE = pesos(UNIFIED_AMOUNTS.early.middle)
+const AMOUNT_MIN = pesos(UNIFIED_AMOUNTS.early.least)
 
 const amountRow = (who: string, amounts: { most: number; middle: number; least: number }) => ({
   who,
@@ -82,7 +83,7 @@ const amountRow = (who: string, amounts: { most: number; middle: number; least: 
   least: pesos(amounts.least),
 })
 
-export const AMOUNT_ROWS = [
+const AMOUNT_ROWS = [
   amountRow(
     'Embarazo, niños de 0 a 3 años, o discapacidad moderada o severa',
     UNIFIED_AMOUNTS.early
@@ -91,7 +92,7 @@ export const AMOUNT_ROWS = [
 ]
 
 /** Porción que se suspende si faltan los controles de salud o el centro de estudio (art. 230). */
-export const SUSPENDED_SHARE_PERCENT = 40
+const SUSPENDED_SHARE_PERCENT = 40
 
 export interface HomeExample {
   readonly home: string
@@ -142,7 +143,7 @@ export const HOME_EXAMPLES: readonly HomeExample[] = [
   },
 ]
 
-export const HOME_ROWS = HOME_EXAMPLES.map(({ home, today, now, next }) => ({
+const HOME_ROWS = HOME_EXAMPLES.map(({ home, today, now, next }) => ({
   home,
   today,
   now: pesos(now),
@@ -196,7 +197,7 @@ export const CARD_DEPOSIT_DAYS = [
   { digits: '9 y 0', day: 18 },
 ] as const
 
-export const CARD_DAY_ROWS = CARD_DEPOSIT_DAYS.map(({ digits, day }) => ({
+const CARD_DAY_ROWS = CARD_DEPOSIT_DAYS.map(({ digits, day }) => ({
   digits,
   day: `Día ${day}`,
 }))
@@ -209,7 +210,7 @@ export const CARD_AMOUNT_ROWS = CARD_HOMES.map((home, index) => {
   return { home, single: pesos(single), double: pesos(single * TUS.factorDuplicada) }
 })
 
-export const PARENTING_BONUS_2026 = { single: pesos(2783), double: pesos(3339) } as const
+const PARENTING_BONUS_2026 = { single: pesos(2783), double: pesos(3339) } as const
 
 export const UNIFIED_ALLOWANCE_FAQS: readonly FaqItem[] = [
   {
@@ -266,7 +267,7 @@ export const UNIFIED_ALLOWANCE_FAQS: readonly FaqItem[] = [
   },
 ]
 
-export const UNIFIED_ALLOWANCE_PAGE: ContentPageMeta = {
+export const UNIFIED_ALLOWANCE_PAGE: JsonPage = {
   path: '/uruguay-abraza-asignacion-unificada',
   title: 'Uruguay Abraza: quién cobra, montos y fecha',
   description:
@@ -292,6 +293,152 @@ export const UNIFIED_ALLOWANCE_PAGE: ContentPageMeta = {
     {
       to: '/guias/asignacion-familiar-doble-uruguay',
       label: 'Asignación familiar doble por discapacidad',
+    },
+  ],
+  lead: `Desde febrero de 2027 el BPS paga una sola asignación por cada embarazo y por cada niño nacido desde el 1.º de enero de 2025: **${AMOUNT_MAX}**, **${AMOUNT_MIDDLE}** o **${AMOUNT_MIN}** por mes, según la situación del hogar. Si ya cobrás Plan de Equidad, Tarjeta Uruguay Social o Bono Crianza por ese hijo, **pasás sin hacer ningún trámite**.`,
+  after: [
+    {
+      type: 'note',
+      tone: 'primary',
+      icon: 'mdi-calendar-alert',
+      label: 'Si tenés que anotarte, no lo dejes para después',
+      text: 'La ley paga desde la fecha en que presentás la solicitud, no desde que nació tu hijo. Cada mes que esperás después de enero es un mes que no se cobra.',
+    },
+  ],
+  sections: [
+    {
+      id: 'que-tengo-que-hacer',
+      title: 'Qué tenés que hacer según tu caso',
+      intro:
+        'Buscá tu situación. Si tenés hijos de edades distintas, puede tocarte más de una fila.',
+      blocks: [
+        tableBlock(
+          [
+            { key: 'situation', title: 'Tu caso', prose: true },
+            { key: 'todo', title: 'Qué hacés', prose: true },
+            { key: 'when', title: 'Cuándo', prose: true },
+          ],
+          SITUATION_ROWS
+        ),
+      ],
+      note: `La declaración jurada se completa en [declaracion.mides.gub.uy](${DECLARATION_URL}). Con ella el BPS y el MIDES evalúan tu hogar. Por consultas, 0800 1997, opción 6.`,
+    },
+    {
+      id: 'cuanto-paga',
+      title: 'Cuánto paga por mes',
+      blocks: [
+        {
+          type: 'text',
+          text: 'El monto es por cada chico y no baja por tener más de uno. En un embarazo se cuenta cada bebé. La ley ordena los hogares en diez grupos según su vulnerabilidad y paga a los cinco primeros.',
+        },
+        tableBlock(
+          [
+            { key: 'who', title: 'Por quién', prose: true },
+            { key: 'most', title: 'Más vulnerables (grupos 1 y 2)' },
+            { key: 'middle', title: 'Intermedios (3 y 4)' },
+            { key: 'least', title: 'Grupo 5' },
+          ],
+          AMOUNT_ROWS
+        ),
+      ],
+      note: `Son los montos del [artículo 226 de la ley](${LAW_ARTICLE_URL(226)}), a valores de enero de 2026. Se ajustan por inflación y el valor de 2027 no estaba publicado cuando escribimos esto. En qué grupo queda tu hogar lo decide el MIDES con tus ingresos, tu vivienda y quiénes viven con vos: ninguna calculadora puede decírtelo antes.`,
+    },
+    {
+      id: 'cuanto-cambia',
+      title: 'Cuánto cambia contra lo que se cobra hoy',
+      intro:
+        'Son ejemplos de la Oficina de Planeamiento y Presupuesto, por hogar y por mes, en pesos de enero de 2026.',
+      blocks: [
+        tableBlock(
+          [
+            { key: 'home', title: 'Hogar', prose: true },
+            { key: 'today', title: 'Qué cobra hoy', prose: true },
+            { key: 'now', title: 'Hoy' },
+            { key: 'next', title: 'Con la unificada' },
+          ],
+          HOME_ROWS
+        ),
+      ],
+      note: 'Son casos tipo: lo que cobrás hoy no define en qué grupo vas a quedar. La asignación común y la del Plan de Equidad están explicadas en [cuánto es la asignación familiar](/asignacion-familiar-uruguay).',
+    },
+    {
+      id: 'como-se-cobra',
+      title: 'Cómo se cobra, y qué pasa el 30 de junio',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Desde febrero, todos los meses.** También la asignación común, que hasta ahora se depositaba cada dos.',
+            '**Si cobrás en banco o en una tarjeta prepaga,** seguís igual y no hacés nada.',
+            '**Si cobrás en efectivo o por la Tarjeta Uruguay Social,** tenés hasta el 30 de junio de 2027 para elegir un banco, una tarjeta de dinero electrónico o la tarjeta Uruguay Abraza.',
+            '**Si no elegís,** te pagan por el medio electrónico que ya tengas registrado para la asignación. Si no tenés ninguno, el pago queda suspendido hasta que elijas.',
+          ],
+        },
+      ],
+      note: 'El día y el lugar se consultan como siempre: están en [fecha de cobro del BPS](/fecha-de-cobro-bps-uruguay).',
+    },
+    {
+      id: 'tarjeta-uruguay-social',
+      title: 'Si hoy cobrás con la Tarjeta Uruguay Social (TUS) del MIDES',
+      blocks: [
+        {
+          type: 'text',
+          text: 'Por un hijo que pasa a la asignación unificada, la TUS y el Bono Crianza dejan de pagarse aparte: quedan adentro del monto nuevo. Por los nacidos hasta 2024 siguen, y hasta el 30 de junio de 2027 podés seguir cobrando en la misma tarjeta.',
+        },
+        tableBlock(
+          [
+            { key: 'home', title: 'Menores en el hogar' },
+            { key: 'single', title: 'TUS simple' },
+            { key: 'double', title: 'TUS doble' },
+          ],
+          CARD_AMOUNT_ROWS
+        ),
+        {
+          type: 'text',
+          text: `A eso se suman $ 470 por cada menor de 0 a 3 años y $ 470 por embarazo. El Bono Crianza es de ${PARENTING_BONUS_2026.single} por beneficiario con TUS simple y de ${PARENTING_BONUS_2026.double} con TUS doble. El depósito depende del último número de tu cédula, sin contar el que va después del guion:`,
+        },
+        tableBlock(
+          [
+            { key: 'digits', title: 'Tu cédula termina en' },
+            { key: 'day', title: 'Depósito' },
+          ],
+          CARD_DAY_ROWS
+        ),
+      ],
+      note: `Montos de enero de 2026. El acceso para consultar el saldo está en [la página de la TUS del MIDES](${MIDES_CARD_URL}), y el teléfono del ministerio es el 0800 7263.`,
+    },
+    {
+      id: 'condiciones',
+      title: 'Qué te piden para seguir cobrando',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Los controles de salud del niño al día.',
+            'Que esté inscripto y vaya al centro de estudio, cuando tenga edad para eso. Si pasa a un liceo público, el certificado lo llevás vos; los privados se lo mandan al BPS.',
+            'Que los datos del hogar sean ciertos. Si se comprueba una falsedad, el BPS suspende el pago y puede reclamar lo cobrado.',
+          ],
+        },
+        {
+          type: 'norm',
+          headline: 'Si falta la salud o el estudio, no se pierde todo',
+          detail:
+            'Primero hay instancias para volver a vincular al niño con el centro de salud o de estudio. Si no alcanza, se suspende una parte hasta que se regularice.',
+          quote: `se suspenderá el pago del ${SUSPENDED_SHARE_PERCENT}% (cuarenta por ciento) de la prestación, hasta tanto se produzca la referida vinculación o revinculación`,
+          article: 'Ley 20.531, artículo 230',
+          url: LAW_ARTICLE_URL(230),
+        },
+      ],
+    },
+    {
+      id: 'estafas',
+      title: 'Cuidado con los mensajes',
+      blocks: [
+        {
+          type: 'text',
+          text: 'El BPS avisa que no hay que dar datos ni claves por teléfono, correo o mensaje, y que desconfíes de las cadenas con montos o fechas que no estén en su página. Las formas más comunes de engaño están en [estafas en Uruguay](/estafas-uruguay).',
+        },
+      ],
     },
   ],
 }

@@ -5,27 +5,25 @@
 // (lo vigila `tests/unit/llmsIndex.test.ts`).
 import { AI_TOOLSETS } from '../../utils/aiSearch'
 import { DIRECTORIOS } from '../../utils/directorios'
-import { guides } from '../../utils/guides'
 import { LLMS_SITE_URL } from '../../utils/llmsFull'
 import { renderLlmsIndex } from '../../utils/llmsIndex'
 import { OPEN_DATA_ENDPOINTS } from '../../utils/openData'
 import { tools } from '../../utils/tools'
 import { FEEDS_OPML_PATH, PUBLIC_FEEDS } from '../../utils/publicFeeds'
+import { fromContent } from '../utils/liveContent'
 
 /**
  * `/llms.txt`: el índice del sitio para asistentes de IA (formato de llmstxt.org) — directorios de
  * precios con su cadencia de actualización, cotizaciones, herramientas, guías, la API de datos
  * abiertos y el servidor MCP — generado de los mismos catálogos que dibujan las páginas.
  *
- * Se renderiza una vez por proceso: todos los catálogos son módulos estáticos, así que la salida
- * no cambia hasta el próximo deploy. Misma caché que `/llms-full.txt`: el navegador revalida
+ * Se renderiza una vez por catálogo publicado: el de guías puede cambiar sin un build
+ * (`server/utils/liveContent.ts`) y los demás son módulos estáticos. Misma caché que `/llms-full.txt`: el navegador revalida
  * siempre, el borde lo guarda una hora (cuando la Cache Rule de Cloudflare lo cubre; ver
  * docs/app/SEO_README.md, «Superficie para agentes de IA»).
  */
-let body: string | undefined
-
-export default defineEventHandler(event => {
-  body ??= renderLlmsIndex({
+const body = fromContent(({ guides }) =>
+  renderLlmsIndex({
     siteUrl: LLMS_SITE_URL,
     directorios: DIRECTORIOS,
     tools,
@@ -35,7 +33,10 @@ export default defineEventHandler(event => {
     feeds: PUBLIC_FEEDS,
     feedsOpmlPath: FEEDS_OPML_PATH,
   })
+)
+
+export default defineEventHandler(event => {
   setResponseHeader(event, 'content-type', 'text/plain; charset=utf-8')
   setResponseHeader(event, 'cache-control', 'public, max-age=0, must-revalidate, s-maxage=3600')
-  return body
+  return body()
 })

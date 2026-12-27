@@ -18,8 +18,9 @@ export default defineEventHandler(async (event): Promise<GuideMostRead> => {
 
   const exclude = String(getQuery(event).exclude ?? '').slice(0, 120)
   const read = await readGuideOrder()
+  const rows = guideIndexAllRows()
   return {
-    rows: mostReadGuideRows(guideIndexAllRows, read.order, exclude, GUIDE_MOST_READ),
-    total: guideIndexAllRows.length,
+    rows: mostReadGuideRows(rows, read.order, exclude, GUIDE_MOST_READ),
+    total: rows.length,
   }
 })

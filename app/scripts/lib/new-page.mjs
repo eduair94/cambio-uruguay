@@ -58,12 +58,6 @@ const objectList = (rows, keys, indent) =>
 
 export function catalogueSource(brief, today) {
   const NAME = constantName(brief.topic)
-  const sections = brief.sections?.length
-    ? `
-/** The body, in the blocks of utils/pageBlocks.ts. */
-export const ${NAME}_SECTIONS: readonly PageSectionData[] = ${JSON.stringify(brief.sections, null, 2)}
-`
-    : ''
   const faqs = brief.faqs?.length
     ? brief.faqs
     : [{ id: 'pregunta', question: PLACEHOLDER, answer: PLACEHOLDER }]
@@ -73,7 +67,7 @@ export const ${NAME}_SECTIONS: readonly PageSectionData[] = ${JSON.stringify(bri
 
 import type { ContentPageMeta } from './contentPage'
 import type { FaqItem } from './faqAnswers'
-${sections ? "import type { PageSectionData } from './pageBlocks'\n" : ''}import type { PageSource } from './pageSeo'
+import type { PageSource } from './pageSeo'
 
 /** Day every figure below was read from its source. */
 export const ${NAME}_VERIFIED_AT = '${brief.verifiedAt ?? today}'
@@ -98,7 +92,7 @@ export const ${NAME}_PAGE: ContentPageMeta = {
   related: [
 ${objectList(brief.related ?? [{ to: PLACEHOLDER, label: PLACEHOLDER }], ['to', 'label'], '    ')}  ],
 }
-${sections}`
+`
 }
 
 /** `fishingLicense` + `CostCalculator` → `FishingLicenseCostCalculator`, its file and its tag. */
@@ -130,20 +124,16 @@ export function pageSource(brief) {
     </PageSection>`
     )
     .join('')
-  const SECTIONS = `${constantName(brief.topic)}_SECTIONS`
-  const body = brief.sections?.length
-    ? `<PageBlocks :sections="${SECTIONS}" />`
-    : `<PageSection id="${PLACEHOLDER}" title="${PLACEHOLDER}" intro="${PLACEHOLDER}">
-      <p>${PLACEHOLDER}</p>
-    </PageSection>`
   return `<template>
   <ContentPage :page="${PAGE}">
-    ${body}${own}
+    <PageSection id="${PLACEHOLDER}" title="${PLACEHOLDER}" intro="${PLACEHOLDER}">
+      <p>${PLACEHOLDER}</p>
+    </PageSection>${own}
   </ContentPage>
 </template>
 
 <script setup lang="ts">
-import { ${PAGE}${brief.sections?.length ? `, ${SECTIONS}` : ''} } from '~/utils/${brief.topic}'
+import { ${PAGE} } from '~/utils/${brief.topic}'
 </script>
 `
 }

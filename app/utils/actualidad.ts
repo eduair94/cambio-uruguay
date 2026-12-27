@@ -5,21 +5,21 @@
 //
 // PURE module: no Vue or Nuxt, relative imports only. The page, the API and the tests share it.
 
+import {
+  BlockReader,
+  SOCIAL_HOSTS,
+  blockTexts,
+  compactFields,
+  readBlock,
+  readStat,
+  sourceHost,
+  type BlockStat,
+  type ContentBlock,
+  type CostRow,
+} from './contentBlocks'
 import { contentPageIssues, linkPath, type ContentPageMeta, type PageLink } from './contentPage'
 import type { FaqItem } from './faqAnswers'
 import type { PageSource } from './pageSeo'
-import {
-  Reader,
-  SOCIAL_HOSTS,
-  cardPaths,
-  compact,
-  readSections,
-  readStat,
-  sectionTexts,
-  sourceHost,
-  type PageSectionData,
-  type PageStat,
-} from './pageBlocks'
 import { plainRichText, richTextLinks } from './richText'
 
 export const ACTUALIDAD_PATH = '/actualidad'
@@ -53,6 +53,14 @@ export interface NotaSource extends PageSource {
   readonly readAt: string
 }
 
+export interface NotaSection {
+  /** The anchor: short, in Spanish, never changed. */
+  readonly id: string
+  readonly title: string
+  readonly intro?: string
+  readonly blocks: readonly ContentBlock[]
+}
+
 /** What whoever publishes sends. The dates of publication are the server's. */
 export interface NotaInput {
   readonly slug: string
@@ -65,8 +73,8 @@ export interface NotaInput {
   readonly verifiedAt: string
   /** The story is still moving: the page says so. */
   readonly developing?: boolean
-  readonly stats?: readonly PageStat[]
-  readonly sections: readonly PageSectionData[]
+  readonly stats?: readonly BlockStat[]
+  readonly sections: readonly NotaSection[]
   readonly faqs?: readonly FaqItem[]
   readonly related?: readonly PageLink[]
   readonly sources: readonly NotaSource[]
@@ -103,7 +111,8 @@ export const MAX_TWEET = 250
 export const MIN_NOTA_TEXT = 1200
 
 const DAY_MS = 86_400_000
-function readSource(r: Reader, raw: unknown, at: string): NotaSource {
+
+function readSource(r: BlockReader, raw: unknown, at: string): NotaSource {
   const source = r.object(raw, at)
   const url = r.text(source.url, `${at}.url`, 500)
   if (SOCIAL_HOSTS.test(sourceHost(url)))
@@ -119,7 +128,14 @@ function readSource(r: Reader, raw: unknown, at: string): NotaSource {
 
 /** Every text of the body, for a length or a search. */
 export function notaTexts(nota: Pick<NotaInput, 'lead' | 'sections'>): string[] {
-  return [nota.lead, ...sectionTexts(nota.sections)]
+  return [
+    nota.lead,
+    ...nota.sections.flatMap(section => [
+      section.title,
+      section.intro ?? '',
+      ...blockTexts(section.blocks),
+    ]),
+  ]
 }
 
 /** The paths of this site the article links to: whoever publishes checks that they answer. */
@@ -127,7 +143,6 @@ export function notaInternalLinks(nota: NotaInput): string[] {
   const inline = notaTexts(nota).flatMap(richTextLinks)
   const blocks = [
     ...inline,
-    ...cardPaths(nota.sections),
     ...(nota.related ?? []).map(link => link.to),
     ...(nota.faqs ?? []).flatMap(faq => (faq.link ? [faq.link.to] : [])),
   ]
@@ -186,18 +201,20 @@ function editorialIssues(nota: NotaInput, now: Date): string[] {
       `sections: ${length} caracteres es un titular, no una nota (mínimo ${MIN_NOTA_TEXT})`
     )
 
+  const ids = nota.sections.map(section => section.id)
+  if (new Set(ids).size !== ids.length) issues.push('sections: dos secciones con el mismo id')
   if (/https?:\/\//.test(nota.tweet ?? '')) issues.push('tweet: la dirección se agrega sola')
   return issues
 }
 
 /** An article ready to store, or everything wrong with it, in Spanish. */
 export function parseNota(raw: unknown, now: Date): { nota: NotaInput; issues: string[] } {
-  const r = new Reader()
+  const r = new BlockReader()
   const body = r.object(raw, 'nota')
   if (!isNotaTopic(body.topic))
     r.fail('topic', `«${body.topic}» no es ${Object.keys(NOTA_TOPICS).join(', ')}`)
 
-  const nota: NotaInput = compact({
+  const nota: NotaInput = compactFields({
     slug: r.id(body.slug, 'slug'),
     topic: body.topic as NotaTopic,
     title: r.text(body.title, 'title', 80),
@@ -209,7 +226,17 @@ export function parseNota(raw: unknown, now: Date): { nota: NotaInput; issues: s
     stats: body.stats
       ? r.list(body.stats, 'stats', 2, 4, (item, at) => readStat(r, item, at))
       : undefined,
-    sections: readSections(r, body.sections, 'sections', 2, 10),
+    sections: r.list(body.sections, 'sections', 2, 10, (item, at) => {
+      const section = r.object(item, at)
+      return compactFields({
+        id: r.id(section.id, `${at}.id`),
+        title: r.text(section.title, `${at}.title`, 100),
+        intro: r.optional(section.intro, `${at}.intro`, 240),
+        blocks: r.list(section.blocks, `${at}.blocks`, 1, 8, (block, where) =>
+          readBlock(r, block, where)
+        ),
+      })
+    }),
     faqs: body.faqs
       ? r.list(body.faqs, 'faqs', 2, 8, (item, at) => {
           const faq = r.object(item, at)
@@ -223,7 +250,7 @@ export function parseNota(raw: unknown, now: Date): { nota: NotaInput; issues: s
     related: body.related
       ? r.list(body.related, 'related', 1, 6, (item, at) => {
           const link = r.object(item, at)
-          return compact({
+          return compactFields({
             to: r.text(link.to, `${at}.to`, 160),
             label: r.text(link.label, `${at}.label`, 90),
             note: r.optional(link.note, `${at}.note`, 140),
@@ -237,4 +264,23 @@ export function parseNota(raw: unknown, now: Date): { nota: NotaInput; issues: s
   // The shape first: the rules below read fields that may not be there yet.
   if (r.issues.length) return { nota, issues: r.issues }
   return { nota, issues: [...contentPageIssues(notaPage(nota)), ...editorialIssues(nota, now)] }
+}
+
+// ── The calculator ───────────────────────────────────────────────────────────────────────────
+
+/** What the reader marked: how many of a fixed price, or how much they pay today. */
+export type CostChoice = Readonly<Record<string, number | null | undefined>>
+
+/** How much more a line costs per month, with what the reader said. Zero when it is not theirs. */
+export function costRowChange(row: CostRow, chosen: number | null | undefined): number {
+  const amount = chosen && Number.isFinite(chosen) && chosen > 0 ? chosen : 0
+  return 'pct' in row ? (amount * row.pct) / 100 : amount * (row.after - row.before)
+}
+
+export function costChange(
+  rows: readonly CostRow[],
+  choice: CostChoice
+): { month: number; year: number } {
+  const month = Math.round(rows.reduce((sum, row) => sum + costRowChange(row, choice[row.id]), 0))
+  return { month, year: month * 12 }
 }

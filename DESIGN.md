@@ -872,8 +872,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A titled section of a page                       | `<PageSection>` (title, intro, `#note`; it owns the space between blocks; `free` for a component with its own layout) | `contentPages.test.ts`        |
 | The gap between two sections of a page           | `.cu-gap-below` or `.cu-gap-above`; the token `--cu-section-gap` in CSS     | `verticalRhythm.test.ts`      |
 | What the reader must not miss                    | `<KeyNote>` (`label` or `title`; `tone`)                                    | `pageKit.test.ts`             |
-| Options to pick from, each with its photo        | `<PhotoTiles>`: two per row on a phone, four from 600 px; the table goes after | `contentPages.test.ts`        |
-| A body written as data (JSON sections)           | `<PageBlocks :sections>`; schema in `app/utils/pageBlocks.ts`               | `pageBlocks.test.ts`          |
+| Options to pick from, each with its photo        | `<PhotoTiles>`: two per row on a phone, four from 600 px; the table after   | `contentPages.test.ts`        |
 | Two to four figures in a row                     | `<StatRow>` of `<StatTile>`                                                 | —                             |
 | What a norm says, quoted                         | `<NormCard>`                                                                | —                             |
 | A short table of facts                           | `<FactTable>` (same `headers` / `items` as `DataTableTools`)                | `tablesMobileContract.test.ts` |

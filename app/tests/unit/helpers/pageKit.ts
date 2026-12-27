@@ -1,13 +1,12 @@
-import type { PageSectionData } from '../../../utils/pageBlocks'
-
 /**
  * A page whose SEO the kit writes. `usePageSeo()` puts the title, the description, the canonical, the
  * social card and the breadcrumb of the page that calls it, and `<ContentPage>` calls it for the pages
- * it frames. There is nothing left to grep in the page, so what they write is asserted with values in
- * `pageSeo.test.ts`. `useSearchLandingSeo()` calls it for a directory opened with a filter set.
+ * it frames; `<JsonPage>` is a `<ContentPage>` whose body is data too. There is nothing left to grep
+ * in the page, so what they write is asserted with values in `pageSeo.test.ts`.
+ * `useSearchLandingSeo()` calls it for a directory opened with a filter set.
  */
 export const usesPageKit = (source: string): boolean =>
-  /\b(?:usePageSeo|useSearchLandingSeo)\s*\(|<ContentPage[\s/>]/.test(source)
+  /\b(?:usePageSeo|useSearchLandingSeo)\s*\(|<(?:ContentPage|JsonPage)[\s/>]/.test(source)
 
 interface FramedPage {
   /** The page, without comments. */
@@ -70,20 +69,13 @@ export function frameIssues({ source, components, faqs, related }: FramedPage): 
   return issues
 }
 
-/** What draws a picture of the thing the page is about: the kit's pieces, a component's own image. */
+/** What draws a picture of the thing a page is about: a shared piece or an image of its own. */
 const PICTURE =
   /<(?:PhotoTiles|CarsModelTiles|DirectoryCardImage|DirectoryGallery|EngravedHead|OwnVideoLink|NuxtImg|VImg|img|picture)[\s/>]/
 
-/**
- * Whether a page shows the reader a picture, in its own body, in one of its components or in a card
- * of its data. `PageBlocks` does not count by itself: it can draw cards, and the page may have none.
- */
-export const showsPicture = (
-  source: string,
-  components: ReadonlyMap<string, string>,
-  sections: readonly PageSectionData[] = []
-): boolean =>
-  [source, ...components.values()].some(code => PICTURE.test(code)) ||
-  sections.some(section =>
-    section.blocks.some(block => block.type === 'cards' && block.cards.some(card => card.image))
-  )
+/** Whether a page shows the reader a picture, in its own body or in one of its components. */
+export const showsPicture = ({
+  source,
+  components,
+}: Pick<FramedPage, 'source' | 'components'>): boolean =>
+  [source, ...components.values()].some(code => PICTURE.test(code))

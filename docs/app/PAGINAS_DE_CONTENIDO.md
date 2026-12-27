@@ -9,6 +9,10 @@ Una página de contenido son dos archivos:
   lo que rodea al texto (título, descripción, fuentes, preguntas, enlaces).
 - **La página**, `app/pages/<ruta>.vue`: `<ContentPage :page="TEMA_PAGE">` con sus secciones adentro.
 
+**¿Es sólo texto, tablas y pasos?** Entonces puede ser un dato y publicarse sin compilar: una guía en
+JSON (`/guias/<slug>`, sale entera sin build) o el cuerpo de la página en JSON (`<JsonPage>`). Ver
+`CONTENIDO_SIN_BUILD.md`. Lo que sigue es para la página con algo propio adentro.
+
 ## 1. Crearla
 
 ```bash
@@ -22,46 +26,6 @@ Crea la página, el catálogo y su test, y la registra donde hace falta: menú y
 (`utils/siteNav.ts`), nombres en es/en/pt, tema (`utils/guideHubs.ts`), tramo de valor
 (`classes/revenueplan/value.ts`) y libro de cambios (`docs/seo/experiments.json`). Al terminar dice lo
 que falta. Donde hay que escribir deja `COMPLETAR`, y el test falla mientras quede uno.
-
-### Con el cuerpo en el JSON
-
-Si el brief trae `sections`, la página sale **entera**: no hay nada que escribir en el `.vue`. Cada
-sección es `{ id, title, intro?, blocks }` y cada bloque, uno de éstos (`app/utils/pageBlocks.ts`):
-
-| Bloque       | Qué lleva                                                              |
-| ------------ | ---------------------------------------------------------------------- |
-| `cards`      | `cards: [{ title, to?, image?, alt?, value?, note? }]`, de 2 a 24       |
-| `text`       | `text`, con `**negrita**` y `[enlaces](/ruta)`                         |
-| `list`       | `items`                                                                |
-| `steps`      | `steps: [{ title?, text }]`                                            |
-| `table`      | `caption`, `headers`, `rows`                                           |
-| `stats`      | `stats: [{ label, value, note? }]`, de 2 a 4                           |
-| `note`       | `tone`, `label?`, `title?`, `text`                                     |
-| `calculator` | `rows` con un precio antes y después, o un porcentaje                  |
-
-`npm run new:page -- --example` trae uno de muestra. **Es el mismo formato de una nota de
-`/actualidad`** (`ACTUALIDAD.md`), con el mismo control y los mismos componentes (`<PageBlocks>`): un
-bloque nuevo se agrega una vez en `pageBlocks.ts` y `PageBlock.vue`, y lo tienen los dos.
-
-La imagen de una tarjeta es del sitio: un archivo de `public/img/` o una foto copiada a
-`fotos.cambio-uruguay.com`. La de otro sitio se rechaza: se cae sola o no es nuestra para mostrar.
-
-### Cuándo una página es un archivo y cuándo un dato
-
-Cada `.vue` suma una ruta por idioma al build, y el build ya usa casi toda la memoria del runner
-(`AGENTS.md`, «Deploy»). Por eso:
-
-- **Una página que se escribe a mano**: el kit, de a una.
-- **Muchas páginas del mismo tipo** (una por barrio, por modelo, por trámite): UNA ruta dinámica
-  (`pages/<familia>/[slug].vue`) y un documento por página en la base, como `/actualidad/<slug>`,
-  `/apps-hechas-en-uruguay/<slug>` o `/autos-usados-uruguay/precios/<slug>`. El cuerpo va en
-  `sections`, se controla con `sectionIssues` al guardar y publicar no pide build. Cien mil
-  documentos cuestan lo mismo que uno.
-
-El formato aguanta esa cantidad; lo que la limita es tener algo propio que decir en cada una. Una
-página por documento sólo se indexa si trae datos que las otras no tienen (los directorios lo miden:
-mínimo de avisos, `noindex` debajo). Miles de textos parecidos hechos en serie son lo que Google llama
-abuso de contenido a escala, y lo paga el sitio entero.
 
 `section` es el `id` de una sección de `NAV_SECTIONS`; `hub.slug`, el de un tema de `guideHubs`. Si
 una no existe, el comando lo dice y no escribe nada.
@@ -162,15 +126,36 @@ before you write it».
 
 Se arma pensando en quien la usa, no en el dato que hay:
 
-1. **Se ve de qué habla.** Las opciones van en tarjetas con foto, `<PhotoTiles>` o un bloque `cards`; la
-   tabla completa va después, plegada en `<CollapsibleSection>`, para quien quiere comparar.
+1. **Se ve de qué habla.** Las opciones van en tarjetas con foto: `<PhotoTiles>` o, en JSON, un bloque
+   `cards`. La tabla completa va después, plegada en `<CollapsibleSection>`, para quien quiere comparar.
 2. **El lector elige.** Si la respuesta depende de él (cuánto gasta, qué le importa), se le pregunta
    arriba con uno o dos controles y la lista cambia en el momento.
 3. **La respuesta primero**, en dos oraciones, y después el detalle.
 
-`contentPages.test.ts` exige lo primero: una página del kit sin ninguna imagen lo pone en rojo. Las de
-antes están en `contentPages.withoutPictures.json`, que sólo se achica. Ejemplo:
+`contentPages.test.ts` exige lo primero en las páginas del kit y en las páginas y guías en JSON. Las de
+antes están en `contentPages.withoutPictures.json`, que sólo se achica. Los grabados que ya hay están en
+`public/img/grabados/`; el de un tema nuevo se hace en ese mismo estilo. Ejemplo:
 `mejores-autos-para-revender-uruguay.vue`.
+
+## Muchas páginas del mismo tipo
+
+Una por barrio, por modelo, por trámite: **nunca un `.vue` por página**. Cada uno suma una ruta por
+idioma al build, que ya usa casi toda la memoria del runner (`AGENTS.md`, «Deploy»).
+
+| Cuántas            | Cómo                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| De a una           | El kit, o una guía en JSON (`CONTENIDO_SIN_BUILD.md`)                                                         |
+| Cientos o miles    | UNA ruta dinámica (`pages/<familia>/[slug].vue`) y un documento por página en la base; un job los escribe    |
+
+El documento lleva el cuerpo en los mismos bloques de `utils/contentBlocks.ts`, se controla con
+`readBlock` al guardarlo y se dibuja con `<ContentBlock>`: así una página de la base, una guía y una nota
+de `/actualidad` tienen la misma forma. El catálogo de `contenido/` no sirve para esa cantidad: viaja
+entero en el build y en un solo archivo.
+
+Lo que limita la cantidad no es el formato sino tener algo propio que decir en cada una. Sólo se indexa la
+que trae datos que las otras no tienen, con un mínimo de muestra y `noindex` debajo, como en los
+directorios. Miles de textos parecidos hechos en serie son lo que Google llama abuso de contenido a
+escala, y lo paga el sitio entero.
 
 **La página casi nunca necesita `<style>`.** `<p>`, `<ul>` y `<ol>` pelados ya salen con su medida, su
 interlineado y su sangría, y `PageSection` pone el espacio entre bloques.

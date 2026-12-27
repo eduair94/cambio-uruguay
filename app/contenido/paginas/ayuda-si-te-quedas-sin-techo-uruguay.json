@@ -1,0 +1,241 @@
+{
+  "path": "/ayuda-si-te-quedas-sin-techo-uruguay",
+  "title": "Me quedo sin techo: a dónde ir hoy",
+  "description": "Teléfonos gratis para conseguir dónde dormir esta noche en Uruguay, comida, trámites sin costo y con quién hablar. Leídos en las páginas oficiales.",
+  "h1": "Si te quedás sin techo: a quién llamar y a dónde ir",
+  "eyebrow": "AYUDA HOY",
+  "icon": "mdi-lifebuoy",
+  "lead": "Primero los teléfonos. Son gratis y no hace falta estar ya en la calle para llamar.",
+  "verifiedAt": "2026-12-23",
+  "sources": [
+    {
+      "label": "Funcionamiento del Programa Calle en Montevideo",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/funcionamiento-del-programa-calle-montevideo",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Nuevos teléfonos por personas en situación de calle",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/ministerio-desarrollo-social-renueva-telefonos-para-recibir-informacion",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Puertas de Entrada",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/puertas-entrada-del-programa-calle",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Traslado a centros nocturnos",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/servicio-traslado-centros-nocturnos",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Tarjeta Uruguay Social",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/programas/tarjeta-uruguay-social",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Líneas de prevención del suicidio y apoyo emocional",
+      "url": "https://www.gub.uy/ministerio-salud-publica/comunicacion/publicaciones/normativa-sobre-prevencion-del-suicidio",
+      "publisher": "Ministerio de Salud Pública"
+    },
+    {
+      "label": "Líneas gratuitas en la portada",
+      "url": "https://www.asse.com.uy/home",
+      "publisher": "ASSE"
+    },
+    {
+      "label": "Ley 18.283, de pensiones",
+      "url": "https://www.impo.com.uy/bases/leyes/18283-2008",
+      "publisher": "IMPO"
+    }
+  ],
+  "sourcesNote": "El gobierno anunció el 21 de diciembre de 2026 que va a cambiar cómo funcionan los refugios. Si algo de acá no coincide, vale lo que te digan por teléfono.",
+  "faqs": [
+    {
+      "id": "entrar-solo",
+      "question": "¿Puedo ir a un refugio por mi cuenta?",
+      "answer": "Sí. En Montevideo te presentás en cualquier Puerta de Entrada del MIDES, desde las 18 horas, sin que nadie te derive. Si ahí no hay lugar, te asignan otro centro y te dan boletos para llegar. Es para mayores de 18 años."
+    },
+    {
+      "id": "sin-cedula",
+      "question": "¿Necesito la cédula para entrar?",
+      "answer": "La página del MIDES que explica cómo entrar no pide ningún documento. Si no la tenés, andá igual. La cédula nueva te puede salir gratis: el trámite se inicia en una oficina del MIDES."
+    },
+    {
+      "id": "reservar",
+      "question": "Todavía tengo techo, ¿puedo pedir lugar antes?",
+      "answer": "No encontramos ninguna página oficial que diga que se puede reservar. Lo que conviene hacer ahora es ir a la oficina del MIDES de tu zona, contar para cuándo te quedás sin lugar y pedir la tarjeta, que demora."
+    },
+    {
+      "id": "plata",
+      "question": "¿Hay una ayuda en plata para un adulto sin hijos?",
+      "answer": "No encontramos una mensualidad que alcance para vivir. La Tarjeta Uruguay Social sí se puede pedir sin hijos: en 2026 son $ 1.935 por mes, sólo para comida e higiene. Si trabajaste en planilla en el último año, fijate en el seguro de paro."
+    },
+    {
+      "id": "trabajo",
+      "question": "¿Puedo buscar trabajo viviendo en un refugio?",
+      "answer": "Sí. En el currículum no pongas dirección: alcanza con el departamento, un teléfono y un correo. Los avisos no necesitan saber dónde dormís. En los centros diurnos hay baño, ducha y ropa para ir a una entrevista."
+    }
+  ],
+  "related": [
+    {
+      "to": "/conseguir-trabajo-uruguay",
+      "label": "Conseguir trabajo: por dónde empezar"
+    },
+    {
+      "to": "/hacer-curriculum-uruguay",
+      "label": "Hacer el currículum"
+    },
+    {
+      "to": "/seguro-de-paro-uruguay",
+      "label": "Seguro de paro"
+    },
+    {
+      "to": "/vivir-con-25000-pesos-uruguay",
+      "label": "Vivir con 25.000 pesos por mes"
+    }
+  ],
+  "after": [
+    {
+      "type": "component",
+      "name": "shelter-lines"
+    }
+  ],
+  "sections": [
+    {
+      "id": "esta-noche",
+      "title": "Si es para esta noche",
+      "intro": "Esto es para Montevideo. En el interior, el pedido se hace al 911 y te orienta el MIDES del departamento.",
+      "blocks": [
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "title": "Llamá o escribí antes de las 18",
+              "text": "Contá tu edad, dónde estás y que hoy no tenés dónde dormir. Preguntá qué Puerta de Entrada te conviene."
+            },
+            {
+              "title": "Andá a una Puerta de Entrada",
+              "text": "Abren desde las 18. Hay para hombres, para mujeres y mixtas. La [lista con direcciones del MIDES](https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/puertas-entrada-del-programa-calle) es de mayo de 2025: confirmá la dirección por teléfono."
+            },
+            {
+              "title": "Si ahí no hay lugar, te mandan a otro",
+              "text": "Te asignan un centro y te dan boletos. De lunes a sábado, desde las 19, también pasa un [ómnibus gratis](https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/servicio-traslado-centros-nocturnos) que lleva a los centros nocturnos."
+            },
+            {
+              "title": "Mientras esperás, comé y bañate",
+              "text": "Los [centros Puertas Abiertas](https://www.gub.uy/ministerio-desarrollo-social/tramites-y-servicios/servicios/centros-comunitarios-puertas-abiertas) reciben de 18 a 22. Para el día, la Intendencia tiene [centros con ducha, ropa y comida](https://montevideo.gub.uy/tipo/area-tematica/inclusion-social/programa-calle)."
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "icon": "mdi-phone-off-outline",
+          "label": "Un número que ya no va",
+          "text": "En internet todavía aparece el 0800 8798. El MIDES lo cambió en abril de 2026: ahora es el 0800 365 0."
+        }
+      ]
+    },
+    {
+      "id": "quedan-dias",
+      "title": "Si te quedan días o semanas",
+      "intro": "Es el mejor momento para moverte. Lo que sigue demora, y se puede empezar hoy.",
+      "blocks": [
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "title": "Andá a la oficina del MIDES de tu zona",
+              "text": "Decí la fecha en que te quedás sin lugar. Hay [una en cada departamento](https://www.gub.uy/ministerio-desarrollo-social/territorio). En la misma entrevista pedí la [Tarjeta Uruguay Social](https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/programas/tarjeta-uruguay-social): se puede sin tener hijos, y si no te da el puntaje, preguntá por los cupos para situaciones críticas."
+            },
+            {
+              "title": "Afiliate gratis a ASSE",
+              "text": "Sin ingresos, [la afiliación](https://www.gub.uy/tramites/afiliacion-asse) no cuesta nada y tampoco pagás órdenes. Con eso tenés médico y el carné de salud que piden en muchos trabajos."
+            },
+            {
+              "title": "Poné la cédula al día",
+              "text": "Si está vencida o la perdiste, en el MIDES te pueden dar [la renovación sin costo](https://www.gub.uy/tramites/exoneracion-costo-tramite-cedula-identidad). Sin cédula no te pueden contratar en regla."
+            },
+            {
+              "title": "Avisale a alguien, con una fecha",
+              "text": "«¿Me aguantás en el sillón hasta el 15?» es más fácil de contestar que «estoy mal». Un pedido con principio y fin recibe más síes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comida",
+      "title": "Dónde comer",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Hoy, en Montevideo:** la Intendencia publica [la lista de ollas y merenderos](https://ckan.montevideo.gub.uy/dataset/ollas-y-merenderos-apoyadas-por-el-plan-abc) con dirección, días y horarios.",
+            "**Para todos los días:** el almuerzo o la vianda del INDA se [pide en línea](https://www.gub.uy/tramites/solicitud-acceso-programa-inda) o en el 0800 7263. Hay una evaluación, así que no es para hoy mismo.",
+            "**Si ya dormís en un refugio:** al comedor del INDA entrás directo. Pedíselo al equipo del centro."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pension",
+      "title": "Si vivís en una pensión y debés",
+      "intro": "La ley dice cuántos días de atraso tienen que pasar para que puedan terminar tu hospedaje, si la pensión está registrada.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Días de atraso que permiten terminar el hospedaje",
+          "headers": [
+            {
+              "title": "Cómo pagás"
+            },
+            {
+              "title": "Atraso",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            ["Por día", "5 días"],
+            ["Por semana", "12 días"],
+            ["Por quincena", "20 días"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "No se pueden quedar con tus cosas por la deuda. Y si la pensión no está registrada, la ley te trata como inquilino: para sacarte hace falta un juicio. Es la [Ley 18.283](https://www.impo.com.uy/bases/leyes/18283-2008)."
+        }
+      ]
+    },
+    {
+      "id": "refugios",
+      "title": "Qué esperar de un refugio",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Lo que cuenta la gente que pasó por uno es desparejo. En contra: al principio el lugar se pide cada día, en los que son sólo de noche hay que salir a la mañana, y hubo robos y peleas. A favor: cama, cena, desayuno, y en algunos un equipo que ayuda con la salud y con la búsqueda de trabajo. Llevá poco y lo importante encima: cédula, celular y cargador."
+        }
+      ]
+    },
+    {
+      "id": "no-das-mas",
+      "title": "Si no das más",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Quedarse sin trabajo y sin casa al mismo tiempo puede hacerte pensar en no seguir. Eso se habla, y hay gente que atiende para eso a cualquier hora. No tenés que saber qué decir: con «estoy mal» alcanza."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Línea Vida:** [0800 0767](tel:08000767), o *0767 desde el celular.",
+            "**Apoyo emocional:** [0800 1920](tel:08001920).",
+            "**Si estás en peligro ahora:** andá a la emergencia más cercana, de cualquier hospital, o llamá al [105](tel:105). En la calle, al [911](tel:911).",
+            "**Si te vas de casa por violencia:** [0800 4141](tel:08004141), o *4141 desde el celular."
+          ]
+        }
+      ]
+    }
+  ]
+}

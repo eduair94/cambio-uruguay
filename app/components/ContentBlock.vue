@@ -1,4 +1,12 @@
-<!-- One block of a page written as data (`PageBlocks`), drawn with the site's own piece for it. -->
+<!--
+  One block of a text stored as data (`utils/contentBlocks.ts`), drawn with the site's own piece for
+  it: the articles of /actualidad, the guides and the pages of `contenido/paginas`.
+
+    <ContentBlock v-for="(block, i) in section.blocks" :key="i" :block="block" />
+
+  A block this build does not know draws nothing: a text published without a build may be read by a
+  worker of the previous one (docs/app/CONTENIDO_SIN_BUILD.md).
+-->
 <template>
   <template v-if="block.type === 'text'">
     <p v-for="(paragraph, index) in block.text.split(/\n{2,}/)" :key="index">
@@ -16,7 +24,7 @@
       :key="index"
       :n="index + 1"
       :title="step.title"
-      title-tag="h3"
+      :title-tag="block.headings === false ? 'span' : 'h3'"
     >
       <RichText :text="step.text" />
     </StepListItem>
@@ -42,7 +50,7 @@
   <KeyNote
     v-else-if="block.type === 'note'"
     :tone="block.tone"
-    :icon="NOTE_ICONS[block.tone]"
+    :icon="block.icon ?? NOTE_ICONS[block.tone]"
     :label="block.label"
     :title="block.title"
   >
@@ -53,16 +61,27 @@
 
   <PhotoTiles v-else-if="block.type === 'cards'" :items="cards" />
 
-  <ActualidadCostCalculator v-else :rows="block.rows" />
+  <NormCard
+    v-else-if="block.type === 'norm'"
+    :headline="block.headline"
+    :detail="block.detail"
+    :quote="block.quote"
+    :article="block.article"
+    :url="block.url"
+  />
+
+  <ActualidadCostCalculator v-else-if="block.type === 'calculator'" :rows="block.rows" />
+
+  <LazyShelterHelpLines v-else-if="block.type === 'component' && block.name === 'shelter-lines'" />
 </template>
 
 <script setup lang="ts">
-import type { NoteTone, PageBlock } from '~/utils/pageBlocks'
+import type { BlockTone, ContentBlock } from '~/utils/contentBlocks'
 
-const props = defineProps<{ block: PageBlock }>()
+const props = defineProps<{ block: ContentBlock }>()
 const localePath = useLocalePath()
 
-const NOTE_ICONS: Record<NoteTone, string> = {
+const NOTE_ICONS: Record<BlockTone, string> = {
   primary: 'mdi-lightbulb-on-outline',
   info: 'mdi-information-outline',
   warning: 'mdi-alert-outline',

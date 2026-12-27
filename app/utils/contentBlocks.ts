@@ -1,24 +1,11 @@
-// The body of a page written as DATA: sections of blocks (text, list, steps, table, note, stats, cards
-// with a photo, calculator), checked by `readSections` and drawn by `components/PageBlocks.vue`.
-//
-// ONE format for the two ways a page is born, so they look the same and the text moves between them:
-//   - an article in the database (`/actualidad`), published through the API with no build;
-//   - an editorial page of the kit whose brief brings `sections` (`npm run new:page`).
-// A new kind of block goes here once and both have it. Guide: docs/app/PAGINAS_DE_CONTENIDO.md.
+// The pieces a text stored as DATA is written with: a paragraph, a list, a table, a note, a rule of the
+// law. An article of /actualidad (`utils/actualidad.ts`), a guide (`utils/guides.ts`) and a page of
+// `contenido/paginas` share them, and `components/ContentBlock.vue` draws each one with the site's
+// own component. What is stored never carries markup: **bold** and [links](/path), `utils/richText.ts`.
 //
 // PURE module: no Vue or Nuxt, relative imports only.
 
 import { isSafeHref, richTextLinks } from './richText'
-
-/** Where the site keeps the photos it copies (classes/media/b2.ts). */
-const PHOTO_HOST = 'https://fotos.cambio-uruguay.com'
-
-/** A picture that is the site's to show: a file of `public/img` or of its photo bucket. */
-export function isOwnImage(src: string): boolean {
-  const path = src.startsWith(`${PHOTO_HOST}/`) ? src.slice(PHOTO_HOST.length) : src
-  const own = path !== src || path.startsWith('/img/')
-  return own && !path.includes('..') && /^\/[\w./-]+\.(?:webp|avif|jpe?g|png|svg)$/.test(path)
-}
 
 /** One line of the calculator: a price that changes, or a rise over an amount the reader types. */
 export type CostRow =
@@ -38,47 +25,79 @@ export type CostRow =
       readonly example: number
     }
 
-export interface PageTableHeader {
+export interface BlockTableHeader {
   readonly title: string
   readonly align?: 'start' | 'end'
   readonly prose?: boolean
 }
 
-export type PageBlock =
+export type ContentBlock =
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'list'; readonly items: readonly string[] }
-  | { readonly type: 'steps'; readonly steps: readonly { title?: string; text: string }[] }
+  | {
+      readonly type: 'steps'
+      readonly steps: readonly { title?: string; text: string }[]
+      /** `false`: the title of a step is bold text and not a heading of the page. */
+      readonly headings?: boolean
+    }
   | {
       readonly type: 'table'
-      readonly caption: string
-      readonly headers: readonly PageTableHeader[]
+      /** What the table is, for a screen reader. */
+      readonly caption?: string
+      readonly headers: readonly BlockTableHeader[]
       readonly rows: readonly (readonly string[])[]
     }
   | {
       readonly type: 'note'
-      readonly tone: NoteTone
+      readonly tone: BlockTone
+      /** An mdi icon instead of the tone's own. */
+      readonly icon?: string
       readonly label?: string
       readonly title?: string
       readonly text: string
     }
-  | { readonly type: 'stats'; readonly stats: readonly PageStat[] }
-  | { readonly type: 'cards'; readonly cards: readonly PageCard[] }
+  | { readonly type: 'stats'; readonly stats: readonly BlockStat[] }
+  /** Options the reader picks from, each with its photo (`PhotoTiles`). */
+  | { readonly type: 'cards'; readonly cards: readonly BlockCard[] }
   | { readonly type: 'calculator'; readonly rows: readonly CostRow[] }
+  /** A rule: what it means, its literal sentence and its article (`NormCard`). */
+  | {
+      readonly type: 'norm'
+      readonly headline: string
+      readonly detail?: string
+      readonly quote: string
+      readonly article: string
+      readonly url: string
+    }
+  /** A component of the site, by its name in {@link BLOCK_COMPONENTS}: it brings its own data. */
+  | { readonly type: 'component'; readonly name: BlockComponent }
 
-export const NOTE_TONES = ['primary', 'info', 'warning', 'success', 'error'] as const
-export type NoteTone = (typeof NOTE_TONES)[number]
-export interface PageStat {
+/**
+ * Icons that only a text of `contenido/` uses. The icon font is cut at build time, so naming one here
+ * is what makes the change that brings it a build (`tests/unit/contentCatalog.test.ts`).
+ */
+export const CONTENT_ICONS = ['mdi-phone-off-outline'] as const
+
+/**
+ * The components a text may place between its paragraphs. A closed list: what is stored is a name,
+ * never markup, and `components/ContentBlock.vue` says what each one draws. Adding one is code.
+ */
+export const BLOCK_COMPONENTS = ['shelter-lines'] as const
+export type BlockComponent = (typeof BLOCK_COMPONENTS)[number]
+
+export const BLOCK_TONES = ['primary', 'info', 'warning', 'success', 'error'] as const
+export type BlockTone = (typeof BLOCK_TONES)[number]
+export interface BlockStat {
   readonly label: string
   readonly value: string
   readonly note?: string
 }
 
-/** A thing the reader can pick, with its photo: `components/PhotoTiles.vue` draws them. */
-export interface PageCard {
+export interface BlockCard {
   readonly title: string
   /** A path of this site: the whole card is the link. */
   readonly to?: string
-  /** One of the site's own pictures (`isOwnImage`). Without it, the card shows an icon. */
+  /** One of the site's own pictures ({@link isOwnImage}). Without it, the card shows an icon. */
   readonly image?: string
   /** What the picture shows, when the title does not say it. */
   readonly alt?: string
@@ -87,12 +106,18 @@ export interface PageCard {
   readonly note?: string
 }
 
-export interface PageSectionData {
-  /** The anchor: short, in Spanish, never changed. */
-  readonly id: string
-  readonly title: string
-  readonly intro?: string
-  readonly blocks: readonly PageBlock[]
+/** Where the site keeps the photos it copies (classes/media/b2.ts). */
+const PHOTO_HOST = 'https://fotos.cambio-uruguay.com'
+
+/** A picture that is the site's to show: a file of `public/img` or of its photo bucket. */
+export function isOwnImage(src: string): boolean {
+  const copied = src.startsWith(`${PHOTO_HOST}/`)
+  const path = copied ? src.slice(PHOTO_HOST.length) : src
+  return (
+    (copied || path.startsWith('/img/')) &&
+    !path.includes('..') &&
+    /^\/[\w./-]+\.(?:webp|avif|jpe?g|png|svg)$/.test(path)
+  )
 }
 
 /** A post is a lead, never the source of a fact: the original document or outlet is. */
@@ -111,7 +136,7 @@ export function sourceHost(url: string): string {
 }
 
 /** Reads an unknown body field by field: what is not in the schema is dropped, never stored. */
-export class Reader {
+export class BlockReader {
   readonly issues: string[] = []
 
   fail(at: string, message: string): void {
@@ -178,6 +203,13 @@ export class Reader {
     return id
   }
 
+  icon(value: unknown, at: string): string | undefined {
+    if (value === undefined) return undefined
+    if (typeof value !== 'string' || !/^mdi-[a-z0-9-]+$/.test(value))
+      this.fail(at, `«${value}» no es un ícono mdi`)
+    return value as string
+  }
+
   day(value: unknown, at: string): string {
     const day = typeof value === 'string' ? value : ''
     if (!ISO_DAY.test(day) || Number.isNaN(Date.parse(day)))
@@ -187,20 +219,38 @@ export class Reader {
 }
 
 /** `{ a, b: undefined }` → `{ a }`: an absent field stays absent in the stored document. */
-export function compact<T extends object>(value: T): T {
+export function compactFields<T extends object>(value: T): T {
   return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T
 }
 
-export function readStat(r: Reader, raw: unknown, at: string): PageStat {
+export function readStat(r: BlockReader, raw: unknown, at: string): BlockStat {
   const stat = r.object(raw, at)
-  return compact({
+  return compactFields({
     label: r.text(stat.label, `${at}.label`, 60),
     value: r.text(stat.value, `${at}.value`, 30),
     note: r.optional(stat.note, `${at}.note`, 90),
   })
 }
 
-function readCostRow(r: Reader, raw: unknown, at: string): CostRow {
+function readCard(r: BlockReader, raw: unknown, at: string): BlockCard {
+  const card = r.object(raw, at)
+  const to = r.optional(card.to, `${at}.to`, 160)
+  if (to && !(to.startsWith('/') && isSafeHref(to)))
+    r.fail(`${at}.to`, `«${to}» no es una ruta interna`)
+  const image = r.optional(card.image, `${at}.image`, 300)
+  if (image && !isOwnImage(image))
+    r.fail(`${at}.image`, `«${image}» no es una imagen del sitio (/img/… o ${PHOTO_HOST}/…)`)
+  return compactFields({
+    title: r.text(card.title, `${at}.title`, 60),
+    to,
+    image,
+    alt: r.optional(card.alt, `${at}.alt`, 140),
+    value: r.optional(card.value, `${at}.value`, 30),
+    note: r.optional(card.note, `${at}.note`, 90),
+  })
+}
+
+function readCostRow(r: BlockReader, raw: unknown, at: string): CostRow {
   const row = r.object(raw, at)
   const base = { id: r.id(row.id, `${at}.id`), label: r.text(row.label, `${at}.label`, 80) }
   if (row.pct !== undefined) {
@@ -215,10 +265,19 @@ function readCostRow(r: Reader, raw: unknown, at: string): CostRow {
   }
 }
 
-function readTable(r: Reader, block: Record<string, unknown>, at: string): PageBlock {
+function readTable(
+  r: BlockReader,
+  block: Record<string, unknown>,
+  at: string,
+  source: BlockSource
+): ContentBlock {
+  const caption =
+    source === 'repo'
+      ? r.optional(block.caption, `${at}.caption`, 160)
+      : r.text(block.caption, `${at}.caption`, 160)
   const headers = r.list(block.headers, `${at}.headers`, 2, 5, (raw, where) => {
     const header = r.object(raw, where)
-    return compact({
+    return compactFields({
       title: r.text(header.title, `${where}.title`, 40),
       align: header.align === 'end' ? ('end' as const) : undefined,
       prose: header.prose === true ? true : undefined,
@@ -230,28 +289,34 @@ function readTable(r: Reader, block: Record<string, unknown>, at: string): PageB
       r.fail(where, `tiene ${cells.length} celdas y la tabla ${headers.length} columnas`)
     return cells
   })
-  return { type: 'table', caption: r.text(block.caption, `${at}.caption`, 160), headers, rows }
+  return compactFields({ type: 'table' as const, caption, headers, rows })
 }
 
-function readCard(r: Reader, raw: unknown, at: string): PageCard {
-  const card = r.object(raw, at)
-  const to = r.optional(card.to, `${at}.to`, 160)
-  if (to && !(to.startsWith('/') && isSafeHref(to)))
-    r.fail(`${at}.to`, `«${to}» no es una ruta interna`)
-  const image = r.optional(card.image, `${at}.image`, 300)
-  if (image && !isOwnImage(image))
-    r.fail(`${at}.image`, `«${image}» no es una imagen del sitio (/img/… o ${PHOTO_HOST}/…)`)
-  return compact({
-    title: r.text(card.title, `${at}.title`, 60),
-    to,
-    image,
-    alt: r.optional(card.alt, `${at}.alt`, 140),
-    value: r.optional(card.value, `${at}.value`, 30),
-    note: r.optional(card.note, `${at}.note`, 90),
-  })
+/** The rows of a `<FactTable>`, objects by column, as a block: for a page that computes them. */
+export function tableBlock<K extends string>(
+  headers: readonly (BlockTableHeader & { readonly key: K })[],
+  items: readonly Readonly<Record<K, string>>[]
+): ContentBlock {
+  return {
+    type: 'table',
+    headers: headers.map(({ key: _key, ...header }) => header),
+    rows: items.map(item => headers.map(header => item[header.key])),
+  }
 }
 
-function readBlock(r: Reader, raw: unknown, at: string): PageBlock {
+/**
+ * Where the text comes from. `repo`: a file of `contenido/`, read by a person in a pull request, may
+ * place a component of the site and leave a table without a caption. `api`: an article published
+ * through `POST /api/actualidad/publish`.
+ */
+export type BlockSource = 'repo' | 'api'
+
+export function readBlock(
+  r: BlockReader,
+  raw: unknown,
+  at: string,
+  source: BlockSource = 'api'
+): ContentBlock {
   const block = r.object(raw, at)
   switch (block.type) {
     case 'text':
@@ -262,22 +327,24 @@ function readBlock(r: Reader, raw: unknown, at: string): PageBlock {
         items: r.list(block.items, `${at}.items`, 2, 14, (item, where) => r.rich(item, where, 500)),
       }
     case 'steps':
-      return {
-        type: 'steps',
+      return compactFields({
+        type: 'steps' as const,
+        headings: block.headings === false ? false : undefined,
         steps: r.list(block.steps, `${at}.steps`, 2, 10, (item, where) => {
           const step = r.object(item, where)
-          return compact({
+          return compactFields({
             title: r.optional(step.title, `${where}.title`, 90),
             text: r.rich(step.text, `${where}.text`, 600),
           })
         }),
-      }
+      })
     case 'table':
-      return readTable(r, block, at)
+      return readTable(r, block, at, source)
     case 'note':
-      return compact({
+      return compactFields({
         type: 'note' as const,
-        tone: r.oneOf(block.tone, `${at}.tone`, NOTE_TONES),
+        tone: r.oneOf(block.tone, `${at}.tone`, BLOCK_TONES),
+        icon: r.icon(block.icon, `${at}.icon`),
         label: r.optional(block.label, `${at}.label`, 60),
         title: r.optional(block.title, `${at}.title`, 140),
         text: r.rich(block.text, `${at}.text`, 800),
@@ -297,91 +364,47 @@ function readBlock(r: Reader, raw: unknown, at: string): PageBlock {
         type: 'calculator',
         rows: r.list(block.rows, `${at}.rows`, 1, 10, (item, where) => readCostRow(r, item, where)),
       }
-    default:
-      r.fail(`${at}.type`, `«${block.type}» no es un bloque conocido`)
-      return { type: 'text', text: '' }
+    case 'norm': {
+      const url = r.text(block.url, `${at}.url`, 500)
+      if (!/^https?:\/\/\S+$/.test(url)) r.fail(`${at}.url`, 'no es una dirección absoluta')
+      return compactFields({
+        type: 'norm' as const,
+        headline: r.text(block.headline, `${at}.headline`, 140),
+        detail: r.optional(block.detail, `${at}.detail`, 600),
+        quote: r.text(block.quote, `${at}.quote`, 900),
+        article: r.text(block.article, `${at}.article`, 140),
+        url,
+      })
+    }
+    case 'component':
+      if (source === 'repo')
+        return { type: 'component', name: r.oneOf(block.name, `${at}.name`, BLOCK_COMPONENTS) }
   }
+  r.fail(`${at}.type`, `«${block.type}» no es un bloque conocido`)
+  return { type: 'text', text: '' }
 }
 
-/** The body of a page stored as data. The shape only: what each family owes is its own to check. */
-export function readSections(
-  r: Reader,
-  raw: unknown,
-  at: string,
-  min = 1,
-  max = 12
-): PageSectionData[] {
-  const sections = r.list(raw, at, min, max, (item, where) => {
-    const section = r.object(item, where)
-    return compact({
-      id: r.id(section.id, `${where}.id`),
-      title: r.text(section.title, `${where}.title`, 100),
-      intro: r.optional(section.intro, `${where}.intro`, 240),
-      blocks: r.list(section.blocks, `${where}.blocks`, 1, 8, (block, blockAt) =>
-        readBlock(r, block, blockAt)
-      ),
-    })
+/** Every sentence of a list of blocks, with its marks: for a length, a search or its links. */
+export function blockTexts(blocks: readonly ContentBlock[]): string[] {
+  return blocks.flatMap(block => {
+    switch (block.type) {
+      case 'text':
+      case 'note':
+        return [block.text]
+      case 'list':
+        return [...block.items]
+      case 'steps':
+        return block.steps.map(step => `${step.title ?? ''} ${step.text}`)
+      case 'table':
+        return block.rows.flat()
+      case 'cards':
+        return block.cards.map(
+          ({ title, to, note }) => `${to ? `[${title}](${to})` : title} ${note ?? ''}`
+        )
+      case 'norm':
+        return [block.detail ?? '', block.quote]
+      default:
+        return []
+    }
   })
-  const ids = sections.map(section => section.id)
-  if (new Set(ids).size !== ids.length) r.fail(at, 'dos secciones con el mismo id')
-  return sections
-}
-
-/** Everything wrong with a body written in a catalogue, in Spanish. Empty when it can ship. */
-export function sectionIssues(sections: unknown): string[] {
-  const r = new Reader()
-  readSections(r, sections, 'sections')
-  return r.issues
-}
-
-/** Every text of a body, for a length or a search. */
-export function sectionTexts(sections: readonly PageSectionData[]): string[] {
-  return sections.flatMap(section => [
-    section.title,
-    section.intro ?? '',
-    ...section.blocks.flatMap(block => {
-      switch (block.type) {
-        case 'text':
-        case 'note':
-          return [block.text]
-        case 'list':
-          return [...block.items]
-        case 'steps':
-          return block.steps.map(step => `${step.title ?? ''} ${step.text}`)
-        case 'table':
-          return block.rows.flat()
-        case 'cards':
-          return block.cards.map(card => `${card.title} ${card.note ?? ''}`)
-        default:
-          return []
-      }
-    }),
-  ])
-}
-
-/** The paths of this site a body links to from its cards. */
-export const cardPaths = (sections: readonly PageSectionData[]): string[] =>
-  sections.flatMap(section =>
-    section.blocks.flatMap(block =>
-      block.type === 'cards' ? block.cards.flatMap(card => (card.to ? [card.to] : [])) : []
-    )
-  )
-
-// ── The calculator ───────────────────────────────────────────────────────────────────────────
-
-/** What the reader marked: how many of a fixed price, or how much they pay today. */
-export type CostChoice = Readonly<Record<string, number | null | undefined>>
-
-/** How much more a line costs per month, with what the reader said. Zero when it is not theirs. */
-export function costRowChange(row: CostRow, chosen: number | null | undefined): number {
-  const amount = chosen && Number.isFinite(chosen) && chosen > 0 ? chosen : 0
-  return 'pct' in row ? (amount * row.pct) / 100 : amount * (row.after - row.before)
-}
-
-export function costChange(
-  rows: readonly CostRow[],
-  choice: CostChoice
-): { month: number; year: number } {
-  const month = Math.round(rows.reduce((sum, row) => sum + costRowChange(row, choice[row.id]), 0))
-  return { month, year: month * 12 }
 }

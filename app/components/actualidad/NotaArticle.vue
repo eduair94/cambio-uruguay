@@ -15,7 +15,15 @@
       <StatRow v-if="nota.stats?.length" :stats="nota.stats" class="mt-4" />
     </template>
 
-    <PageBlocks :sections="nota.sections" />
+    <PageSection
+      v-for="section in nota.sections"
+      :id="section.id"
+      :key="section.id"
+      :title="section.title"
+      :intro="section.intro"
+    >
+      <ContentBlock v-for="(block, index) in section.blocks" :key="index" :block="block" />
+    </PageSection>
 
     <PageSection v-if="nota.updates.length" id="que-cambio" title="Qué cambió en esta nota">
       <ul>

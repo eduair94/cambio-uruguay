@@ -1,12 +1,18 @@
 // Content of `/bono-escolar-uruguay`. PURE module: no Vue or Nuxt, relative imports only.
+// Published without a build (docs/app/CONTENIDO_SIN_BUILD.md).
 //
 // El sitio no nombraba el bono. Lo confirmado de 2027 (quién entra) va separado de lo que la ANEP
 // todavía no anunció (monto y día): los dos valen null hasta que se publiquen.
 
-import { BPS_MONTH_CALENDARS, bpsAsignacionRows, bpsPaymentRange } from './bpsPaymentDates'
-import type { ContentPageMeta } from './contentPage'
-import type { FaqItem } from './faqAnswers'
-import type { PageSource } from './pageSeo'
+import {
+  BPS_MONTH_CALENDARS,
+  bpsAsignacionRows,
+  bpsPaymentRange,
+} from '../../utils/bpsPaymentDates'
+import { tableBlock } from '../../utils/contentBlocks'
+import type { FaqItem } from '../../utils/faqAnswers'
+import type { JsonPage } from '../../utils/jsonPage'
+import type { PageSource } from '../../utils/pageSeo'
 
 /** Day every figure below was read from its source. */
 export const SCHOOL_BONUS_VERIFIED_AT = '2026-12-25'
@@ -54,7 +60,7 @@ export const SCHOOL_BONUS_SOURCES: readonly PageSource[] = [
   },
 ]
 
-export const SEARCH_URL = 'https://bono.anep.edu.uy/'
+const SEARCH_URL = 'https://bono.anep.edu.uy/'
 
 const count = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 const pesos = (value: number) => `$\u00A0${count(value)}`
@@ -219,7 +225,7 @@ export const SCHOOL_BONUS_FAQS: readonly FaqItem[] = [
   },
 ]
 
-export const SCHOOL_BONUS_PAGE: ContentPageMeta = {
+export const SCHOOL_BONUS_PAGE: JsonPage = {
   path: '/bono-escolar-uruguay',
   title: 'Bono escolar 2027: quién cobra y cuándo',
   description:
@@ -245,6 +251,92 @@ export const SCHOOL_BONUS_PAGE: ContentPageMeta = {
     {
       to: '/becas-para-estudiar-uruguay',
       label: 'Becas para estudiar: Butiá, Fondo de Solidaridad y Bienestar',
+    },
+  ],
+  lead: `En 2027 el bono suma a las escuelas y jardines públicos del quintil 4, además de los que ya cobraron. **No hay que anotarse**: se consulta con la cédula del niño. La ANEP todavía no anunció el monto ni el día. En 2026 fueron **${LAST_AMOUNT} por escolar** y se pagaron desde el 3 de marzo.`,
+  after: [
+    {
+      type: 'note',
+      tone: 'primary',
+      icon: 'mdi-school-outline',
+      label: 'Lo que decide es la escuela, no tu sueldo',
+      text: 'La ANEP ordena sus centros en cinco grupos, del más vulnerable al menos: son los quintiles. Si la escuela entra, cobran todos sus alumnos, tengan o no asignación familiar.',
+    },
+  ],
+  sections: [
+    {
+      id: 'me-toca',
+      title: '¿Me toca en 2027?',
+      intro: 'Buscá a qué centro va tu hijo.',
+      blocks: [
+        tableBlock(
+          [
+            { key: 'situation', title: 'Tu caso', prose: true },
+            { key: 'answer', title: '¿Cobra en 2027?', prose: true },
+          ],
+          CASE_ROWS
+        ),
+      ],
+      note: 'Es el plan que publicó la ANEP. La beca del liceo y de UTU está explicada en [becas para estudiar](/becas-para-estudiar-uruguay).',
+    },
+    {
+      id: 'consultar',
+      title: 'Cómo consultar si te corresponde',
+      blocks: [{ type: 'steps', steps: CHECK_STEPS, headings: false }],
+      note: `El buscador: [bono.anep.edu.uy](${SEARCH_URL}).`,
+    },
+    {
+      id: 'cuando-se-paga',
+      title: 'Cuándo y dónde se cobra',
+      intro: 'En 2026 hubo dos formas de pago, según si el niño cobraba asignación.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Con asignación familiar:** el bono llega junto con la asignación, en el mismo lugar.',
+            '**Sin asignación:** se retira con la cédula del niño en Abitab, Anda, Redpagos o los supermercados El Dorado.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Para 2027 falta el anuncio. Lo que ya tiene fecha es el inicio de clases en Inicial y Primaria, el **1.º de marzo**, y el cobro de las asignaciones de ese mes:',
+        },
+        tableBlock(
+          [
+            { key: 'how', title: 'Cómo cobrás la asignación', prose: true },
+            { key: 'when', title: 'Marzo de 2027' },
+          ],
+          MARCH_ROWS
+        ),
+      ],
+      note: 'Son las fechas de la asignación en marzo de 2027. Que el bono salga esos días es lo que pasó en 2026, no algo confirmado. Cómo saber tu día: [fecha de cobro del BPS](/fecha-de-cobro-bps-uruguay).',
+    },
+    {
+      id: 'ano-por-ano',
+      title: 'Cómo fue creciendo, año por año',
+      blocks: [
+        tableBlock(
+          [
+            { key: 'year', title: 'Año' },
+            { key: 'schools', title: 'Escuelas' },
+            { key: 'pupils', title: 'Escolares' },
+            { key: 'amount', title: 'Por escolar' },
+            { key: 'firstDay', title: 'Primer día' },
+          ],
+          EDITION_ROWS
+        ),
+      ],
+      note: 'El primer día es el de quienes cobran asignación; en 2025 el resto empezó a cobrar el lunes siguiente.',
+    },
+    {
+      id: 'estafas',
+      title: 'Cuidado con los mensajes que piden anotarse',
+      blocks: [
+        {
+          type: 'text',
+          text: 'El bono no tiene formulario, así que un enlace para inscribirse no es de la ANEP ni del BPS. Las formas más comunes de engaño están en [estafas en Uruguay](/estafas-uruguay).',
+        },
+      ],
     },
   ],
 }

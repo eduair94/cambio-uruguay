@@ -61,6 +61,14 @@ describe('buildSearchIndex', () => {
     expect(buildSearchIndex(ctx)).toEqual(buildSearchIndex(ctx))
   })
 
+  it('lists the guides it is given instead of the compiled ones', () => {
+    const guides = [
+      { slug: 'nueva', title: 'Una guía nueva', description: 'De hoy.', tag: 'AUTOS' },
+    ]
+    const found = buildSearchIndex({ ...ctx, guides }).filter(d => d.to?.startsWith('/guias/'))
+    expect(found.map(d => d.to)).toEqual(['/guias/nueva'])
+  })
+
   it('needs no live rate rows', () => {
     expect(() => buildSearchIndex({ locale: 'en', t: (k: string) => k })).not.toThrow()
   })

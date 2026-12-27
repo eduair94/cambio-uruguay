@@ -34,32 +34,6 @@ const EXAMPLE = {
   sources: [{ label: 'Nombre de la norma o ficha', url: 'https://…', publisher: 'Organismo' }],
   faqs: [{ id: 'quien', question: '¿…?', answer: 'Texto plano, sin HTML.' }],
   related: [{ to: '/otra-pagina-del-sitio', label: 'Qué encuentra ahí' }],
-  // The body as data: the page comes out whole, with nothing to write in the .vue. The blocks are
-  // those of utils/pageBlocks.ts, the same an article of /actualidad has. Without it, the page is
-  // created with an empty section to write.
-  sections: [
-    {
-      id: 'cuales-hay',
-      title: 'Cuál te toca',
-      intro: 'Las opciones, con foto: el lector elige la suya.',
-      blocks: [
-        {
-          type: 'cards',
-          cards: [
-            {
-              title: 'Costa',
-              to: '/otra-pagina',
-              image: '/img/….webp',
-              value: '$ 502',
-              note: 'por año',
-            },
-            { title: 'Embarcado', image: '/img/….webp', value: '$ 1.004', note: 'por año' },
-          ],
-        },
-        { type: 'text', text: 'Texto con **negrita** y [enlaces](/otra-pagina).' },
-      ],
-    },
-  ],
   // Only for what no piece of the kit draws; most pages need none.
   components: [],
   queries: ['permiso de pesca uruguay'],
