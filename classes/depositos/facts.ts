@@ -28,8 +28,8 @@ const PATTERNS: Readonly<Record<Exclude<keyof DepositoFacts, "heightM">, RegExp>
 const DENIED = /\b(?:sin|no|ni|tampoco|nunca|falta(?:n|ria)?|carece)(?:\s+(?:el|la|los|las|un|una|es|son|esta|hay|se|tiene|posee|cuenta|dispone|incluye|admite|permite|acepta|entran?|ingresan?|pasan?|apt[oa]s?|con|de|para|por|a|en|entrada|acceso|ingreso|corriente|energia|instalacion|habilitacion|servicios?|red|tod[oa]s?|cualquier|grandes))*\s*$/;
 /** "Posibilidad de trifásica", "ex planta del frigorífico": neither a yes nor a no. */
 const UNSURE = /\b(?:posibilidad(?:es)?|posible|opcion|futur[ao]s?|eventual|proyecto)\b(?:\s+[a-z]+){0,4}\s*$|\bex(?:\s+[a-z]+){0,3}\s*$/;
-/** "A 8 km de Pando, Ruta 101 y Zona Franca". */
-const NEARBY = /\b(?:a \d[\d.,]* ?(?:km|kms|kilometros|m|mts|metros|min|minutos|cuadras) de|cerca(?:n[oa])? (?:del?|al?)|proxim[oa] al?|metros de|pasos de|frente al?)\b[^.\n]{0,60}$/;
+/** "A 8 km de Pando, Ruta 101 y Zona Franca", "ideal para centro logístico": it is not in one. */
+const NEARBY = /\b(?:a \d[\d.,]* ?(?:km|kms|kilometros|m|mts|metros|min|minutos|cuadras) de|cerca(?:n[oa])? (?:del?|al?)|proxim[oa] al?|metros de|pasos de|frente al?|prox|entre|apt[oa]|ideal(?:es)?|potencial\w*|interesante|estrategic[oa]|desarrollar|aprovechamiento)\b[^.\n]{0,60}$/;
 
 /** true = stated, false = the advert denies it, null = silence, a possibility or somebody else's. */
 function claim(text: string, pattern: RegExp, name: string): boolean | null {

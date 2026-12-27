@@ -23,7 +23,7 @@ describe("lo que dice el aviso", () => {
     ["No cuenta con corriente trifásica", "threePhase", false], ["Posibilidad de trifásica", "threePhase", null],
     ["Posibilidad de realizar entrepiso", "mezzanine", null], ["Ex planta del frigorífico Castro", "coldRoom", null],
     ["No tiene habilitación de bomberos", "fire", false], ["Habilitación de bomberos vigente", "fire", true],
-    ["A 8 km de Pando, Ruta 101 y Zona Franca", "park", null], ["Ubicado en Zona Franca", "park", true],
+    ["A 8 km de Pando, Ruta 101 y Zona Franca", "park", null], ["Ubicado en Zona Franca", "park", true], ["Ideal para empresas, centros logísticos, depósitos", "park", null], ["Local sobre Ruta 84, prox Zonamerica", "park", null], ["Alquiler en complejo industrial ideal para local comercial", "park", true],
   ] as const)("%s: %s %s", (text, name, value) => expect(facts(text)[name]).toBe(value));
   it("los baños que cuenta el portal valen como dichos", () => {
     expect(depositoFacts("Galpón", "", 2).bathroom).toBe(true);

@@ -79,6 +79,13 @@ describe("dos lugares no son uno", () => {
   });
 });
 
+describe("el nombre del barrio", () => {
+  it("con y sin tilde es el mismo, y queda el que la lleva", () => {
+    const rows = buildDepositos([reading({ place: "Malvin Norte", title: "Galpón uno" }), reading({ place: "Malvín Norte", title: "Nave dos", builtM2: 900, m2: 900 })], 40).rows;
+    expect(rows.map((row) => row.place)).toEqual(["Malvín Norte", "Malvín Norte"]);
+  });
+});
+
 describe("un portal que hoy no contestó", () => {
   it("sus avisos siguen contando y su copia no vuelve suelta", () => {
     const shown = one({ id: "infocasas:7:alquiler", title: "Alquiler galpón Aguada con entrada de camiones" });

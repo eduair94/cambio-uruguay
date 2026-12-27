@@ -215,6 +215,11 @@ export function buildDepositos(readings: readonly DepositoReading[], usdUyu: num
       },
     }];
   });
+  // "Malvín Norte" and "Malvin Norte" are one neighbourhood; the spelling with its accents names both.
+  const spelling = new Map<string, string>(), every = [...candidates.map(({ row }) => row), ...carried];
+  const accents = (name: string) => name.normalize("NFD").length - name.length;
+  for (const { place } of every) if (place && accents(place) >= accents(spelling.get(flatten(place)) ?? "")) spelling.set(flatten(place), place);
+  for (const { row } of candidates) if (row.place) row.place = spelling.get(flatten(row.place))!;
   const kept = new Set(carried.map((row) => row.listingId));
   const { rows: shown, folded } = fold([...candidates, ...carried.map((row): Candidate => ({ sellerKey: "", row: { ...row, others: [...row.others] } }))]);
   return { shown, rows: shown.filter((row) => !kept.has(row.listingId)), partial: readings.filter((reading) => reading.partial).map((reading) => reading.id), unpublished: [...rejected, ...folded], dropped: { rechazado: rejected.length, repetido: folded.length } };
@@ -238,7 +243,7 @@ export function zonesOf(rows: readonly DepositoRow[]): DepositoZoneRow[] {
   const groups = new Map<string, DepositoRow[]>();
   for (const row of priced(rows)) {
     if (!row.place) continue;
-    const key = `${row.op}|${row.department}|${flatten(row.place)}`;
+    const key = `${row.op}|${row.department}|${row.place}`;
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
   const middle = (values: number[]) => round(percentile(values.sort((a, b) => a - b), 0.5));
