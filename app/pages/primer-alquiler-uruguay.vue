@@ -100,7 +100,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
         <article v-for="bill in c.bills" :key="bill.id" class="bill-row">
           <h3>{{ bill.title }}</h3>
           <div>
-            <ProseText :text="bill.text" />
+            <ProseText class="bill-text" :text="bill.text" />
             <div class="source-links">
               <a
                 v-for="key in bill.sources"
@@ -552,7 +552,8 @@ useHead(() => ({
 .bill-row > div {
   min-width: 0;
 }
-.bill-row p {
+.bill-row p,
+.bill-text {
   margin: 0;
   font-size: 0.95rem;
 }

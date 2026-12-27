@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 
 // A long text is stored as one string with a line per idea (`utils/prose.ts`) and drawn by <ProseText>.
 // A page that prints it with {{ }} shows the dashes in the middle of a paragraph and nothing fails, so
-// this reads the server HTML of every page that has no parameter, plus the ones drawn from a catalogue.
+// this reads the server HTML of every page that has no parameter, plus some of every family that has one.
 const PAGES_DIR = join(import.meta.dirname, '..', '..', 'pages')
 const CATEGORIES = [
   ...readFileSync(
@@ -23,6 +23,21 @@ function staticPages(dir = PAGES_DIR, prefix = ''): string[] {
   })
 }
 
+/** Up to six pages of every family the sitemap lists: one template each, fed by different records. */
+function familyPages(paths: string[]): string[] {
+  const families = new Map<string, string[]>()
+  for (const path of paths) {
+    const parts = path.split('/')
+    if (parts.length < 3 || /^(en|pt)$/.test(parts[1]!)) continue
+    const family = [...parts.slice(0, -1), parts.length].join('/')
+    families.set(family, [...(families.get(family) ?? []), path])
+  }
+  return [...families.values()].flatMap(list => {
+    const step = Math.max(1, Math.floor(list.length / 6))
+    return list.filter((_, index) => index % step === 0).slice(0, 6)
+  })
+}
+
 /** The lines of the page's text that still carry the mark of a list. */
 function rawLines(html: string): string[] {
   const text = html
@@ -33,7 +48,20 @@ function rawLines(html: string): string[] {
 
 test('no page prints the lines of a stored text raw', async ({ request }) => {
   test.setTimeout(900_000)
-  const paths = [...staticPages(), ...CATEGORIES, '/glosario/ui', '/indicadores/unidad-indexada']
+  const listed: { loc: string }[] = await (await request.get('/api/__sitemap__/urls')).json()
+  const families = familyPages(listed.map(entry => new URL(entry.loc, 'http://x').pathname))
+  for (const family of ['/tarjetas-de-credito-uruguay/', '/comparativas/', '/guias/', '/importar/'])
+    expect(families.some(path => path.startsWith(family))).toBe(true)
+  const paths = [
+    ...new Set([
+      ...staticPages(),
+      ...CATEGORIES,
+      ...families,
+      '/glosario/ui',
+      '/indicadores/unidad-indexada',
+      '/comparativas/tarjetas-de-credito',
+    ]),
+  ]
   expect(CATEGORIES.length).toBeGreaterThan(5)
   const raw: string[] = []
   let read = 0

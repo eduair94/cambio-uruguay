@@ -63,9 +63,13 @@ export interface EntityScoreRow {
   what: string
 }
 
-/** Collapse runs of whitespace and trim. */
+/** Collapse runs of whitespace and trim, line by line: the lines are the list `ProseText` draws. */
 export function normalizeSpaces(text: string): string {
-  return text.replace(/\s+/g, ' ').trim()
+  return text
+    .split('\n')
+    .map(line => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n')
 }
 
 /** End a sentence with a period unless it already closes itself. */
@@ -115,7 +119,7 @@ function firstThatFits(
 ): string {
   const clean = candidates
     .filter((candidate): candidate is string => typeof candidate === 'string')
-    .map(normalizeSpaces)
+    .map(candidate => normalizeSpaces(candidate).replaceAll('\n', ' '))
     .filter(Boolean)
   return clean.find(candidate => candidate.length <= max) ?? clean[clean.length - 1] ?? ''
 }

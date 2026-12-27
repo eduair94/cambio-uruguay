@@ -50,7 +50,9 @@
             <dl class="entity-facts">
               <div v-for="fact in page.facts" :key="fact.label" class="entity-fact">
                 <dt>{{ fact.label }}</dt>
-                <dd>{{ fact.value }}</dd>
+                <dd>
+                  <ProseText class="mb-0" :text="fact.value" />
+                </dd>
               </div>
             </dl>
             <p class="text-caption text-medium-emphasis mt-3 mb-0">{{ page.verificationNote }}</p>

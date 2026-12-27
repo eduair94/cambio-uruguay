@@ -83,7 +83,7 @@
 
           <section v-if="page.rationale" class="mb-8" aria-labelledby="programa-por-que">
             <h2 id="programa-por-que" class="cu-section-title mb-3">Por qué ese puntaje</h2>
-            <p class="text-body-1 entity-prose mb-0">{{ page.rationale }}</p>
+            <ProseText class="text-body-1 entity-prose mb-0" :text="page.rationale" />
           </section>
 
           <!-- The ficha, field by field -->
@@ -97,7 +97,9 @@
             <dl class="entity-facts">
               <div v-for="fact in page.facts" :key="fact.label" class="entity-fact">
                 <dt>{{ fact.label }}</dt>
-                <dd>{{ fact.value }}</dd>
+                <dd>
+                  <ProseText class="mb-0" :text="fact.value" />
+                </dd>
               </div>
             </dl>
           </section>

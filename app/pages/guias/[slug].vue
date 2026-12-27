@@ -207,9 +207,10 @@
                   {{ glueFigures(faq.q) }}
                 </VExpansionPanelTitle>
                 <VExpansionPanelText>
-                  <p class="text-body-1 text-grey-lighten-1 guide-prose mb-0">
-                    {{ glueFigures(faq.a) }}
-                  </p>
+                  <ProseText
+                    class="text-body-1 text-grey-lighten-1 guide-prose mb-0"
+                    :text="glueFigures(faq.a)"
+                  />
                 </VExpansionPanelText>
               </VExpansionPanel>
             </VExpansionPanels>

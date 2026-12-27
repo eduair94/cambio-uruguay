@@ -69,8 +69,12 @@
               <tbody>
                 <tr v-for="row in comparison.rows" :key="row.dimension.id">
                   <td>{{ row.dimension.label }} ({{ row.dimension.weight }}%)</td>
-                  <td :data-label="pair.a.shortName">{{ row.a }}</td>
-                  <td :data-label="pair.b.shortName">{{ row.b }}</td>
+                  <td :data-label="pair.a.shortName">
+                    <ProseText class="mb-0" :text="row.a" />
+                  </td>
+                  <td :data-label="pair.b.shortName">
+                    <ProseText class="mb-0" :text="row.b" />
+                  </td>
                   <td data-label="Gana">
                     {{
                       row.winner === 'tie'
@@ -113,8 +117,12 @@
               <tbody>
                 <tr v-for="row in factRows" :key="row.label">
                   <td>{{ row.label }}</td>
-                  <td :data-label="pair.a.shortName">{{ row.a }}</td>
-                  <td :data-label="pair.b.shortName">{{ row.b }}</td>
+                  <td :data-label="pair.a.shortName">
+                    <ProseText class="mb-0" :text="row.a" />
+                  </td>
+                  <td :data-label="pair.b.shortName">
+                    <ProseText class="mb-0" :text="row.b" />
+                  </td>
                 </tr>
               </tbody>
             </VTable>
@@ -151,7 +159,7 @@
             <div v-for="side in sides" :key="`v-${side.slug}`" class="mb-4">
               <template v-if="side.verdict">
                 <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ side.shortName }}</h3>
-                <p class="text-body-1 comparativa-prose mb-0">{{ side.verdict }}</p>
+                <ProseText class="text-body-1 comparativa-prose mb-0" :text="side.verdict" />
               </template>
             </div>
           </section>
