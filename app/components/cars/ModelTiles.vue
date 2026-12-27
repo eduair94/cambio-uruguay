@@ -37,8 +37,9 @@
                 <span class="model-tile__meta">
                   <span class="text-no-wrap">{{ item.adverts }}</span>
                   <template v-if="item.years">
-                    · <span class="text-no-wrap">{{ item.years }}</span></template
-                  >
+                    <span class="model-tile__dot"> · </span>
+                    <span class="model-tile__years text-no-wrap">{{ item.years }}</span>
+                  </template>
                 </span>
               </div>
             </a>
@@ -141,5 +142,14 @@ const onLinkClick = createSpaLinkHandler(path => navigateTo(path))
   font-size: var(--cu-font-meta);
   line-height: 1.4;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* En el teléfono los años van en su renglón: el punto quedaba suelto al final del de arriba. */
+@media (max-width: 599.98px) {
+  .model-tile__dot {
+    display: none;
+  }
+  .model-tile__years {
+    display: block;
+  }
 }
 </style>
