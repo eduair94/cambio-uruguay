@@ -80,6 +80,7 @@ export async function askReading(rubro: Rubro, name: string, pages: SitePages, d
     line: "haiku",
     maxTokens: MAX_TOKENS,
   });
-  if (!answer || answer === "unusable") return answer;
+  if (answer === "unusable") return answer;
+  if (!answer) return null;
   return { hash: readingHash(rubro.key, pages), readAt: day, model: answer.model, raw: answer.value };
 }
