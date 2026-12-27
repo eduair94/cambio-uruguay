@@ -15,6 +15,8 @@ const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8')
 const CLOSED = (...directory: string[]) => ['components/closed/Page.vue', ...directory]
 
 /** Cada página `wide` y dónde vive lo que marca `cu-listing` (la página o un componente suyo). */
+const LAND = ['components/land/Directory.vue', 'components/cars/SidebarLayout.vue']
+
 const WIDE: Record<string, readonly string[]> = {
   'pages/alquileres-uruguay/index.vue': ['components/rentals/Directory.vue'],
   // Los mismos directorios con un filtro puesto (25/12/2026, docs/app/PAGINAS_DE_BUSQUEDA.md).
@@ -23,6 +25,12 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/casas-en-venta/[zona].vue': ['components/property-sales/Directory.vue'],
   'pages/apartamentos-en-venta/index.vue': ['components/property-sales/Directory.vue'],
   'pages/apartamentos-en-venta/[zona].vue': ['components/property-sales/Directory.vue'],
+  // Terrenos (26/12/2026): el directorio, sus oportunidades y sus páginas de búsqueda.
+  'pages/terrenos-en-venta-uruguay/index.vue': LAND,
+  'pages/oportunidades-terrenos-uruguay.vue': LAND,
+  'pages/terrenos-en-venta/[zona].vue': LAND,
+  'pages/chacras-en-venta/index.vue': LAND,
+  'pages/campos-en-venta/index.vue': LAND,
   'pages/laptops-usadas-uruguay/index.vue': [
     'components/computadoras/Directory.vue',
     'components/computadoras/Results.vue',

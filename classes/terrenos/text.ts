@@ -29,7 +29,7 @@ export function readNumber(raw: string): number | null {
 /** Whether the words right before a match deny it ("sin saneamiento", "no cuenta con luz"). */
 export function denied(text: string, index: number): boolean {
   const before = text.slice(Math.max(0, index - 40), index);
-  return /\b(?:sin|ni|nunca|jamas|tampoco|(?:libre|fuera|lejos) de|no(?: (?:es|son|siendo|esta|se trata de|se encuentra|tiene|hay|cuenta con|posee|llega|dispone de|incluye|acepta|se aceptan?))?|falta(?:n|ria)?|carece de|a falta de)(?: (?:el|la|los|las|un|una|tod[oa]s?|cualquier|de|en|venta de|servicios? de|red de|conexion (?:a|de)))*\s*$/.test(before);
+  return /\b(?:sin|ni|nunca|jamas|tampoco|(?:libre|fuera|lejos) de|no(?: (?:es|son|siendo|esta|se trata de|se encuentra|tiene|hay|cuenta con|posee|llega|dispone de|incluye|acepta|se aceptan?|se venden?|se|corresponden? a))?|falta(?:n|ria)?|carece de|a falta de)(?: (?:el|la|los|las|un|una|tod[oa]s?|cualquier|de|en|venta de|servicios? de|red de|conexion (?:a|de)))*\s*$/.test(before);
 }
 
 /** True only when the text states it at least once without denying it. Silence stays `null`. */

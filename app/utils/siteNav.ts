@@ -1871,6 +1871,42 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/terrenos-en-venta-uruguay',
+        labelKey: 'nav.landForSale',
+        icon: 'mdi-terrain',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'terrenos en venta uruguay',
+          'terreno en venta',
+          'comprar terreno uruguay',
+          'chacras en venta',
+          'campos en venta uruguay',
+          'precio por metro cuadrado terreno',
+          'precio por hectarea campo',
+          'terrenos baratos cerca del mar',
+          'land for sale uruguay',
+          'terrenos a venda uruguai',
+        ],
+      },
+      {
+        to: '/oportunidades-terrenos-uruguay',
+        labelKey: 'nav.landOpportunities',
+        icon: 'mdi-map-marker-star-outline',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'oportunidades terrenos uruguay',
+          'terrenos baratos uruguay',
+          'terrenos por debajo de los parecidos',
+          'terreno para construir y alquilar',
+          'invertir en terrenos uruguay',
+          'zonas que crecen uruguay terrenos',
+        ],
+      },
+      {
         to: '/inmobiliarias-uruguay',
         localized: true,
         labelKey: 'nav.realEstateAgencies',
@@ -6546,6 +6582,9 @@ export const UNLISTED_ROUTES: ReadonlyArray<{ to: string; priority: number; chan
     // (docs/app/PAGINAS_DE_BUSQUEDA.md).
     { to: '/casas-en-venta', priority: 0.8, changefreq: 'daily' },
     { to: '/apartamentos-en-venta', priority: 0.8, changefreq: 'daily' },
+    // Lo mismo con los terrenos: las enlaza /terrenos-en-venta-uruguay.
+    { to: '/chacras-en-venta', priority: 0.8, changefreq: 'daily' },
+    { to: '/campos-en-venta', priority: 0.8, changefreq: 'daily' },
     // Lo que ya no se ofrece de cada directorio: las enlazan su directorio y /avisos-vendidos-uruguay.
     ...CLOSED_PAGES.map(({ path }) => ({ to: path, priority: 0.6, changefreq: 'daily' })),
     // Lo más visto de cada directorio: su directorio y /lo-mas-visto-uruguay.
@@ -6570,6 +6609,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'alquileres-uruguay/[busqueda]': 'housing',
   'casas-en-venta/[zona]': 'housing',
   'apartamentos-en-venta/[zona]': 'housing',
+  'terrenos-en-venta/[zona]': 'housing',
   'computadoras-usadas-uruguay/[busqueda]': 'consumer',
   'laptops-usadas-uruguay/[busqueda]': 'consumer',
   'autos-usados-uruguay/en-[departamento]': 'cars',
@@ -6577,6 +6617,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'precio/[slug]': 'consumer',
   'supermercado/[slug]': 'consumer',
   'venta-viviendas-uruguay/[key]': 'housing',
+  'terrenos-en-venta-uruguay/[key]': 'housing',
   'autos-usados-uruguay/[key]': 'cars',
   'motos-usadas-uruguay/[key]': 'cars',
   'motos-usadas-uruguay/aviso/[key]': 'cars',

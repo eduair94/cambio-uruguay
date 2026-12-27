@@ -5,7 +5,7 @@ Pedido del dueño (26/12/2026): «ver cuáles son los elementos de cada director
 directorio). También mostrar datos en ficha», para quien busca, para quien publica y para quien sigue el
 mercado. Diseño: `docs/superpowers/specs/2026-12-26-directorios-mas-vistos-design.md`.
 
-- **Registro único:** `app/utils/mostViewed.ts` (`MOST_VIEWED_PAGES`, 17 directorios). Una página nueva es
+- **Registro único:** `app/utils/mostViewed.ts` (`MOST_VIEWED_PAGES`, 18 directorios). Una página nueva es
   una entrada ahí, su fuente en `classes/directoryviews/sources.ts`, su catálogo en
   `app/server/utils/directoryVisits.ts` y un `pages/<directorio>/mas-vistos.vue` de una línea.
 - **Páginas:** `/<directorio>/mas-vistos` o `mas-vistas` y el índice. Sólo seis se indexan (autos,

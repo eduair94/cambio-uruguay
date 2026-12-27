@@ -94,7 +94,9 @@ export function landFacts(title: string, description: string): LandFacts {
 
 const FLOODED = /\binundables?\b|\bse inunda\b|\bpuede inundarse\b/g;
 /** Any "no" earlier in the same clause: the ways of denying it are endless, and to say of a plot that it floods is worse than not to. */
-const NOT_FLOODED = /\b(?:no|sin|ni|nunca|jamas|tampoco|nada|ningun[oa]?s?|lejos|libre|fuera|exent[oa])\b[^.,;:()\n]*$/;
+const NOT_FLOODED = /\b(?:no|sin|ni|nunca|jamas|tampoco|nada|ningun[oa]?s?|cero|lejos|alejad[oa]s?|libre|fuera|exent[oa]|encima|a (?:mas de |unos |unas )?\d+ ?(?:m|mts?|metros|cuadras|km) de)\b[^.,;:()\n]*$/;
+/** «¿Inundable? No». */
+const FLOODED_NO = /^\s*[?:]\s*no\b/;
 const POSSESSION = /\bderechos? (?:posesorios?|de posesion)\b|(?<!\bentrega (?:de )?(?:la )?)\bposesion (?:de|con|por) (?:mas de )?\d+ anos\b|\b(?:vend[eo]|venta de|solo|unicamente) (?:la )?posesion\b|\bsin titulos?\b(?! (?:pendientes?|observad))|\b(?:prescripcion|usucapion)\b/g;
 const RIGHTS = /\b(?:derechos? (?:hereditarios?|sucesorios?)|cesion de derechos|nuda propiedad|usufructo|(?:cuota|parte|fraccion|porcentaje) indivis[ao]|padron en (?:condominio|copropiedad)|remate judicial|promesa de compraventa inscripta|cesion de promesa)\b/g;
 /** "En pozo" is a project sold before it exists, and also where the water comes from. */
@@ -110,7 +112,11 @@ export function landConditions(title: string, description: string): LandConditio
   if (states(text, RIGHTS)) found.push("rights");
   // An advert that denies it once is not marked for naming it again: "la zona inundable queda a 200 m".
   const flooded = [...text.matchAll(FLOODED)];
-  if (flooded.length && !flooded.some(match => NOT_FLOODED.test(text.slice(Math.max(0, match.index - 80), match.index)))) found.push("floodable");
+  const saysNot = (match: RegExpMatchArray) => {
+    const at = match.index ?? 0;
+    return NOT_FLOODED.test(text.slice(Math.max(0, at - 80), at)) || FLOODED_NO.test(text.slice(at + match[0].length));
+  };
+  if (flooded.length && !flooded.some(saysNot)) found.push("floodable");
   if (states(text, PRESALE)) found.push("presale");
   return found;
 }

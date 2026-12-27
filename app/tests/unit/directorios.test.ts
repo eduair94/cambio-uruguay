@@ -93,6 +93,7 @@ describe('el registro de directorios', () => {
     const component = (file: string) => join(__dirname, '..', '..', 'components', file)
     const delegated: Record<string, string> = {
       '/venta-viviendas-uruguay': component('property-sales/Directory.vue'),
+      '/terrenos-en-venta-uruguay': component('land/Directory.vue'),
       '/alquileres-uruguay': component('rentals/Directory.vue'),
       '/computadoras-usadas-uruguay': component('computadoras/Directory.vue'),
       '/casas-de-cambio': component('CasasComparativa.vue'),

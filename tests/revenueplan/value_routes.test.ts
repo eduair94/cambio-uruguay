@@ -149,6 +149,8 @@ describe("las rutas de la tabla de tramos existen", () => {
       "/equipar-casa-uruguay/alguna-categoria",
       "/tiendas-online-uruguay/alguna-tienda",
       "/venta-viviendas-uruguay/alguna-ficha",
+      "/terrenos-en-venta-uruguay/alguna-ficha",
+      "/terrenos-en-venta/alguna-zona",
       "/inmobiliarias-uruguay/alguna-inmobiliaria",
       "/motos-usadas-uruguay/alguna-ficha",
       "/sillas-escritorio-uruguay/algun-modelo",

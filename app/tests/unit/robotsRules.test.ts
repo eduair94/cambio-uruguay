@@ -225,6 +225,7 @@ describe('robots.txt rules', () => {
     const filtered = [
       '/no/autos-usados-uruguay?model=nissan-versa&yearMax=2015&yearMin=2015',
       '/hr/venta-viviendas-uruguay?agency=infocasas%3A133834',
+      '/de/terrenos-en-venta-uruguay?tipo=chacra',
       '/de/descuentos-con-tarjeta-uruguay?banco=bbva',
       '/pt/cuanto-vale-mi-auto-uruguay?marca=fiat',
     ]

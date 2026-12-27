@@ -77,6 +77,11 @@ test('matches property SSR paths and locales, while APIs, fletes and non-reads b
     '/casas-en-venta',
     '/casas-en-venta/pocitos?bedrooms=3',
     '/apartamentos-en-venta/pocitos',
+    '/terrenos-en-venta-uruguay',
+    '/en/terrenos-en-venta-uruguay/infocasas-123?a=1',
+    '/oportunidades-terrenos-uruguay',
+    '/terrenos-en-venta/punta-del-este',
+    '/chacras-en-venta',
   ])
     assert.equal(isPropertySsrRequest('GET', path), true)
   assert.equal(isPropertySsrRequest('HEAD', '/alquileres/key'), true)
@@ -87,6 +92,8 @@ test('matches property SSR paths and locales, while APIs, fletes and non-reads b
     '/_nuxt/file.js',
     '/alquileres-uruguay-falso',
     '/casas-en-venta-falso',
+    '/terrenos-en-venta-falso',
+    '/api/land',
   ])
     assert.equal(isPropertySsrRequest('GET', path), false)
   assert.equal(isPropertySsrRequest('POST', '/alquileres/key'), false)

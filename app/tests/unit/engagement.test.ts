@@ -99,6 +99,8 @@ describe('end-of-page share invitation', () => {
     expect(shareAudienceFor('/alquileres/abc-123')).toBe('rent')
     expect(shareAudienceFor('/alquiler-de-temporada-uruguay')).toBe('rent')
     expect(shareAudienceFor('/venta-viviendas-uruguay/infocasas-1')).toBe('home')
+    expect(shareAudienceFor('/terrenos-en-venta-uruguay')).toBe('home')
+    expect(shareAudienceFor('/oportunidades-terrenos-uruguay')).toBe('home')
     expect(shareAudienceFor('/autos-usados-uruguay/precios/toyota-hilux')).toBe('vehicle')
     expect(shareAudienceFor('/motos-usadas-uruguay')).toBe('vehicle')
     expect(shareAudienceFor('/')).toBe('rates')

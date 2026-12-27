@@ -45,6 +45,14 @@ describe('guessedUrlRedirect', () => {
     )
   })
 
+  it('los terrenos sin zona van al directorio, y una zona no se toca', () => {
+    expect(guessedUrlRedirect('/terrenos-en-venta')).toBe('/terrenos-en-venta-uruguay')
+    expect(guessedUrlRedirect('/pt/terrenos-en-venta/', '?tipo=chacra')).toBe(
+      '/pt/terrenos-en-venta-uruguay?tipo=chacra'
+    )
+    expect(guessedUrlRedirect('/terrenos-en-venta/punta-del-diablo')).toBeNull()
+  })
+
   it('«<moneda>-hoy» va a la cotización de esa moneda, como /dolar-hoy', () => {
     expect(guessedUrlRedirect('/real-hoy')).toBe('/cotizacion/real')
     expect(guessedUrlRedirect('/euro-hoy')).toBe('/cotizacion/euro')

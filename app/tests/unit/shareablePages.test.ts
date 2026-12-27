@@ -72,6 +72,7 @@ const CARRIERS: Record<string, string> = {
   DepositosPage: 'components/depositos/Page.vue',
   ContentPage: 'components/ContentPage.vue',
   ComputadorasDirectory: 'components/computadoras/Directory.vue',
+  LandDirectory: 'components/land/Directory.vue',
   JsonPage: 'components/JsonPage.vue',
   MostViewedPage: 'components/mostViewed/Page.vue',
   PageCrumbs: 'components/PageCrumbs.vue',

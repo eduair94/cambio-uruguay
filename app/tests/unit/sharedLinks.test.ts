@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { landEmptyQuery } from '../../utils/land'
 import {
   isSharedLinkId,
   isShareablePath,
@@ -33,6 +34,19 @@ describe('public share targets', () => {
     expect(
       normalizeSharePath('/equipar-casa-uruguay/productos/heladera?condicion=nuevo&marca=lg')
     ).toBe('/equipar-casa-uruguay/productos/heladera?condicion=nuevo&marca=lg')
+  })
+
+  it('keeps every filter of the land directory, in its opportunities and its search pages too', () => {
+    const query = Object.keys(landEmptyQuery())
+      .sort()
+      .map(key => `${key}=1`)
+      .join('&')
+    for (const path of [
+      '/terrenos-en-venta-uruguay',
+      '/oportunidades-terrenos-uruguay',
+      '/terrenos-en-venta/punta-del-diablo',
+    ])
+      expect(normalizeSharePath(`${path}?${query}`)).toBe(`${path}?${query}`)
   })
 
   it('keeps budget rental criteria, discounts and non-vehicle directories shareable', () => {

@@ -6117,6 +6117,38 @@
       "hypothesis": "Pagina nueva. Contesta con los avisos propios que modelos conservan mas el precio a tres anios y cuales ademas se van rapido, cuanto se pide por deportivos, descapotables y 4x4, y hasta cuanto pagar afuera un auto traido con el regimen de retornados. DataForSEO mide 140 busquedas por mes de autos deportivos uruguay y 10 de cada consulta de reventa o retorno: los resultados son directorios y foros, ninguno con el dato medido. Exito a 28 dias: indexada, con impresiones propias en reventa y retornados y en la cola de deportivos."
     },
     {
+      "id": "terrenos-en-venta-directorio-nuevo",
+      "shippedOn": "2026-12-26",
+      "routes": [
+        "/terrenos-en-venta-uruguay",
+        "/oportunidades-terrenos-uruguay",
+        "/terrenos-en-venta/*",
+        "/chacras-en-venta",
+        "/campos-en-venta"
+      ],
+      "queries": [
+        "terrenos en venta",
+        "terrenos en venta montevideo",
+        "terrenos en venta maldonado",
+        "chacras en venta uruguay",
+        "campos en venta uruguay"
+      ],
+      "hypothesis": "Paginas nuevas. El sitio no tenia nada que contestara a quien busca un terreno, y los resultados son portales que listan sin decir si un precio es alto o bajo. El directorio junta los avisos de dos portales, con lista, mapa, precio por metro contra lotes parecidos de otros anunciantes y una pagina de oportunidades con la cuenta a la vista; 38 busquedas con volumen medido tienen su propia direccion. Exito a 28 dias: el directorio y la mayoria de las busquedas indexados, con impresiones propias en consultas de zona, y porcion de clics por encima de cero."
+    },
+    {
+      "id": "guia-comprar-un-terreno-rehecha",
+      "shippedOn": "2026-12-26",
+      "routes": ["/guias/comprar-un-terreno-uruguay"],
+      "queries": [
+        "comprar un terreno en uruguay",
+        "que mirar antes de comprar un terreno",
+        "requisitos para comprar un terreno en uruguay",
+        "se puede construir en terreno rural uruguay",
+        "casa prefabricada en terreno uruguay permiso"
+      ],
+      "hypothesis": "La guia no tenia una cifra, una fuente ni una pregunta frecuente, y su titulo hablaba solo del titulo de propiedad. Ahora contesta en el orden del comprador (categoria de suelo, metros que exige la ley, inundacion, costa, servicios, titulo, promesa, impuestos, permiso) con la norma enlazada y lleva al directorio de terrenos. Exito a 28 dias: sube la porcion de clics del sitio de esta guia."
+    },
+    {
       "id": "contenedores-directorios-nuevos",
       "shippedOn": "2026-12-26",
       "routes": [

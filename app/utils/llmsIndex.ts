@@ -37,6 +37,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   alquileres: 'novedades cada hora y lectura completa de todos los portales una vez por día',
   // currency-property-opportunities (diaria); la horaria sólo recalcula, no lee portales.
   ventas: 'una lectura de los portales por día',
+  // currency-terrenos: cinco corridas por día; cada lista se lee entera una vez por día.
+  terrenos: 'novedades cinco veces por día y lectura completa de los portales una vez por día',
   // server/utils/agencies.ts: se agrupa al pedirla sobre los avisos vigentes de alquiler y venta.
   inmobiliarias: 'se arma con los avisos vigentes de alquileres y ventas',
   // currency-residenciales: los lunes; las listas del MSP y del MIDES se publican un par de veces por año.
@@ -127,6 +129,11 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     directorio: 'ventas',
     pattern: '/apartamentos-en-venta/<zona>',
     what: 'apartamentos en venta en la zona y precio pedido por dormitorios',
+  },
+  {
+    directorio: 'terrenos',
+    pattern: '/terrenos-en-venta/<zona>',
+    what: 'terrenos en venta en la zona y cuánto se pide por m²',
   },
   {
     directorio: 'computadoras',

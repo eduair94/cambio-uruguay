@@ -780,6 +780,16 @@ const hubs: readonly GuideHub[] = [
         to: '/venta-viviendas-uruguay',
       },
       {
+        label: 'Terrenos en venta',
+        description: 'Terrenos, chacras y campos, con lo que se pide por m² o por hectárea.',
+        to: '/terrenos-en-venta-uruguay',
+      },
+      {
+        label: 'Oportunidades en terrenos',
+        description: 'Terrenos que piden menos que los parecidos, y por qué está cada uno.',
+        to: '/oportunidades-terrenos-uruguay',
+      },
+      {
         label: 'Casas contenedor',
         description: 'Precios por dormitorios, qué queda fuera del precio y dónde se permiten.',
         to: '/casas-contenedor-uruguay',

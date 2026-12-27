@@ -18,7 +18,7 @@ export const FAMILIES = [
   [/^\/(?:actualidad|blog|newsletter)\//, 5],
   [/^\/(?:descuentos-con-tarjeta-uruguay|tiendas-online-uruguay|precio)\//, 6],
   [
-    /^\/(?:autos-usados-uruguay|motos-usadas-uruguay|celulares-uruguay|sillas-escritorio-uruguay|equipar-casa-uruguay|monopatines-electricos-uruguay|bicicletas-electricas-uruguay|venta-viviendas-uruguay|inmobiliarias-uruguay)\//,
+    /^\/(?:autos-usados-uruguay|motos-usadas-uruguay|celulares-uruguay|sillas-escritorio-uruguay|equipar-casa-uruguay|monopatines-electricos-uruguay|bicicletas-electricas-uruguay|venta-viviendas-uruguay|terrenos-en-venta-uruguay|inmobiliarias-uruguay)\//,
     7,
   ],
   [/^\/alquileres\//, null],

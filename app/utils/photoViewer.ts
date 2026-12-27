@@ -26,12 +26,14 @@ export interface PropertyPhotoRef {
 /**
  * De dónde se traen las fotos que la lista no manda.
  *
- * Ni el directorio de alquileres ni el de ventas mandan la galería en el payload de la búsqueda
+ * Ni el directorio de alquileres, ni el de ventas, ni el de terrenos mandan la galería en el payload de la búsqueda
  * (ver `rentalPublicPropertyProjection` y `propertySaleSummaryProjection`): son decenas de fotos
  * por tarjeta. Cada superficie dice qué aviso está mirando y el visor pide esa ficha al abrirse.
  */
 export type PropertyGallerySource =
-  { kind: 'rental'; key: string; params?: Record<string, unknown> } | { kind: 'sale'; key: string }
+  | { kind: 'rental'; key: string; params?: Record<string, unknown> }
+  | { kind: 'sale'; key: string }
+  | { kind: 'land'; key: string }
 
 /** Lo que una tarjeta le pide a la página cuando alguien toca su foto. */
 export interface PropertyPreviewRequest {

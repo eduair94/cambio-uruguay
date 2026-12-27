@@ -227,7 +227,7 @@ const { canonicalUrl } = usePageSeo(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--cu-space-3);
+  gap: var(--cu-space-5) var(--cu-space-3);
   margin-bottom: var(--cu-space-4);
 }
 .brand-tools__sort {

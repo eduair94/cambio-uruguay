@@ -29,6 +29,11 @@ const FICHAS: Record<string, { route: string; before: string; after: string }> =
     after: "t('description')",
     before: "t('amenities')",
   },
+  'pages/terrenos-en-venta-uruguay/[key].vue': {
+    route: '/terrenos-en-venta-uruguay/infocasas-123',
+    after: 'id="descripcion"',
+    before: 'id="precio"',
+  },
 }
 
 describe('la unidad intermedia de las fichas', () => {
