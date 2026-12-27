@@ -78,7 +78,7 @@
 
     <section class="cu-gap-above" aria-labelledby="como-leer-title">
       <h2 id="como-leer-title" class="cu-section-title mb-3">Cómo leer estos datos</h2>
-      <ul class="text-body-1 pl-5">
+      <BulletList class="text-body-1">
         <li>Son precios <strong>pedidos</strong> en avisos, no precios de venta cerrados.</li>
         <li>
           Un aviso que no vimos en los últimos cuatro días desaparece de acá; uno cuyo precio queda
@@ -97,7 +97,7 @@
           «Agregar a mi lista» guarda el aviso en tu navegador, nada más; la lista suma en pesos y
           te dice qué imprescindible te falta.
         </li>
-      </ul>
+      </BulletList>
     </section>
   </VContainer>
 </template>

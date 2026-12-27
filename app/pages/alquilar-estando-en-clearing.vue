@@ -93,7 +93,7 @@
             financieras y <strong>servicios como Movistar, Antel o UTE</strong>. Es el que consultan
             aseguradoras e inmobiliarias.
           </p>
-          <ul class="reg-list">
+          <BulletList class="reg-list mb-0">
             <li>Es donde suele caer una deuda de telefonía.</li>
             <li>Caduca a los <strong>5 años</strong> desde que se incorpora el dato.</li>
             <li>
@@ -107,7 +107,7 @@
               >
               (Ley 18.331).
             </li>
-          </ul>
+          </BulletList>
         </VCard>
       </VCol>
       <VCol cols="12" md="6">
@@ -122,14 +122,14 @@
             <strong>bancos y financieras reguladas</strong>, con una categoría de 1A a 5. Una deuda
             con una telefónica <strong>no</strong> aparece acá.
           </p>
-          <ul class="reg-list">
+          <BulletList class="reg-list mb-0">
             <li>
               La categoría <strong>4 o 5</strong> es la que bloquea el Fondo de Garantía de
               Alquiler.
             </li>
             <li>Podés estar en el Clearing y no en el BCU (y al revés).</li>
             <li>La consulta de tu situación es gratis y online.</li>
-          </ul>
+          </BulletList>
         </VCard>
       </VCol>
     </VRow>
@@ -868,14 +868,8 @@ useHead(() => ({
   background: rgba(var(--v-theme-success), 0.06);
   border-color: rgba(var(--v-theme-success), 0.3);
 }
-.reg-list {
-  padding-left: 20px;
-  margin: 0;
-}
 .reg-list li {
   font-size: var(--cu-font-list);
-  line-height: 1.6;
-  margin-bottom: 6px;
 }
 
 /* Matcher output */

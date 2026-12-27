@@ -322,7 +322,7 @@
       <h2 id="fuentes" class="cu-section-title section-heading mb-3">
         De dónde salen estos números
       </h2>
-      <ul class="tight-list text-body-2">
+      <BulletList class="text-body-2">
         <li>
           <strong>Fixing PTAX y su serie diaria:</strong> Banco Central do Brasil (<a
             href="https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
@@ -357,7 +357,7 @@
           Todo junto y en JSON, sin registro:
           <NuxtLink :to="localePath('/api-cotizaciones-regionales')">la API regional</NuxtLink>.
         </li>
-      </ul>
+      </BulletList>
     </section>
   </VContainer>
 </template>
@@ -692,12 +692,5 @@ useHead(() => ({
 .winner-card {
   border-color: rgb(var(--v-theme-success));
   border-width: 2px;
-}
-.tight-list {
-  margin-top: 0;
-  padding-left: 1.15rem;
-}
-.tight-list li + li {
-  margin-top: 8px;
 }
 </style>

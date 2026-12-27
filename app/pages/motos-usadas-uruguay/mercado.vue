@@ -174,7 +174,7 @@
 
       <section class="mb-6">
         <h2 class="cu-section-title mb-3">Qué no dice este informe</h2>
-        <ul class="report-caveats">
+        <BulletList class="mb-0">
           <li v-for="line in report.caveats" :key="line">{{ line }}</li>
           <li>
             No hay oportunidades de motos. La regla que las hace válidas en autos compara dentro de
@@ -182,7 +182,7 @@
             equivalente medido todavía.
           </li>
           <li>Se recalcula todos los días con la corrida del directorio.</li>
-        </ul>
+        </BulletList>
       </section>
 
       <section>
@@ -433,13 +433,6 @@ useHead(() => ({
   gap: 12px;
   padding: 4px 0;
   border-bottom: 1px solid rgba(var(--v-border-color), 0.15);
-}
-.report-caveats {
-  margin: 0;
-  padding-left: 20px;
-}
-.report-caveats li {
-  margin-top: 6px;
 }
 .report-note {
   margin-top: 8px;

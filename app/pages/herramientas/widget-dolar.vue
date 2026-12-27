@@ -157,7 +157,7 @@
         vivo de más de 40 casas de cambio y bancos. Lo agregás a tu web pegando una línea de código
         <strong>iframe</strong>, sin instalar nada.
       </p>
-      <ul class="text-body-2 ps-4 mb-3">
+      <BulletList class="text-body-2 mb-3">
         <li class="mb-1">Gratis y sin registro.</li>
         <li class="mb-1">Dólar, euro, real y peso argentino: elegís cuáles.</li>
         <li class="mb-1">
@@ -166,7 +166,7 @@
         <li class="mb-1">Se actualiza solo cada 10 minutos.</li>
         <li class="mb-1">Funciona en cualquier web, blog, WordPress o CMS.</li>
         <li class="mb-1">Tema claro u oscuro para combinar con tu diseño.</li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mb-3">
         Si preferís armar tu propio diseño, los mismos datos están en la
         <NuxtLink :to="localePath('/desarrolladores')">API pública, sin clave</NuxtLink>.

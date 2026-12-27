@@ -43,7 +43,7 @@
             que le reportan comercios, financieras y empresas. Es el que suelen consultar para
             venderte en cuotas.
           </p>
-          <ul class="reg-list">
+          <BulletList class="reg-list mb-0">
             <li>
               Una deuda <strong>impaga</strong> se registra por 5 años, y el acreedor puede pedir
               <strong>por única vez</strong> otros 5. Pueden ser diez.
@@ -68,7 +68,7 @@
               (Ley 18.331).
             </li>
             <li>Te tienen que responder en <strong>5 días hábiles</strong>.</li>
-          </ul>
+          </BulletList>
         </VCard>
       </VCol>
       <VCol cols="12" md="6">
@@ -83,14 +83,14 @@
             financieras reguladas, y una <strong>categoría de 1A (mejor) a 5 (peor)</strong>. Es el
             que mira un banco antes de darte un préstamo.
           </p>
-          <ul class="reg-list">
+          <BulletList class="reg-list mb-0">
             <li>
               La consulta de tu propia situación es <strong>gratis y online</strong>, pero primero
               creás una cuenta con tu correo: la contraseña te llega a esa dirección.
             </li>
             <li>Tu banco está <strong>obligado a informarte</strong> tu categoría.</li>
             <li>No es lo mismo que el Clearing: podés estar en uno y no en el otro.</li>
-          </ul>
+          </BulletList>
         </VCard>
       </VCol>
     </VRow>
@@ -119,14 +119,14 @@
       de alquiler. Casos concretos, con su fuente:
     </p>
     <VCard variant="flat" class="section-card pa-5 pa-sm-6 mb-6">
-      <ul class="rights">
+      <BulletList class="rights mb-0">
         <li v-for="c in CLEARING_CONSEQUENCES" :key="c.id">
           <strong>{{ c.title }}.</strong> {{ c.text }}
           <template v-if="c.sourceUrl">
             <a :href="c.sourceUrl" target="_blank" rel="noopener noreferrer">Fuente</a>
           </template>
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mt-4 mb-0">
         Quién presta igual, a qué tasa y con qué gastos, con los topes de usura vigentes al lado:
         <NuxtLink :to="localePath('/prestamo-sin-recibo-de-sueldo-uruguay')"
@@ -261,7 +261,7 @@
         <VIcon color="primary" class="mt-1">mdi-scale-balance</VIcon>
         Tus derechos (Ley 18.331)
       </h2>
-      <ul class="rights">
+      <BulletList class="rights mb-0">
         <li><strong>Te tienen que avisar.</strong> No pueden registrarte sin notificarte.</li>
         <li>
           <strong>Acceso gratuito cada 6 meses.</strong> Podés pedir qué datos tuyos tienen, sin
@@ -294,7 +294,7 @@
           para comunicar la cancelación a la base, y la base tres días hábiles para actualizar el
           dato. Si a los dos meses seguís figurando igual, no es demora: es incumplimiento.
         </li>
-      </ul>
+      </BulletList>
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
         Pagar no te borra del registro: lo que corresponde es que quede asentado como
         <strong>cancelada</strong>, y esa mención puede quedar hasta cinco años más contados desde
@@ -812,17 +812,11 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.05);
   border-color: rgba(var(--v-theme-primary), 0.3);
 }
-
-.reg-list,
-.rights {
-  padding-left: 20px;
-  margin: 0;
-}
-.reg-list li,
 .rights li {
   font-size: var(--cu-font-list);
-  line-height: 1.6;
-  margin-bottom: 6px;
+}
+.reg-list li {
+  font-size: var(--cu-font-list);
 }
 
 /* Debt rows */

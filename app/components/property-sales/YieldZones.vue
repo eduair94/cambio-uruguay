@@ -80,11 +80,11 @@
         <template #item.ourPct="{ item }">{{ maybePct(item.ourPct) }}</template>
       </DataTableTools>
 
-      <ul class="sale-zones__method">
+      <BulletList class="mt-4 mb-4">
         <li>{{ t('methodCohort') }}</li>
         <li>{{ t('methodAsking') }}</li>
         <li>{{ t('methodSeason') }}</li>
-      </ul>
+      </BulletList>
       <p class="sale-zones__soft">
         {{ t('updated', { date: date(snapshot.generatedAt) }) }}
         <template v-if="snapshot.seasonalReadAt">
@@ -216,12 +216,6 @@ const validationHeaders = computed<DataTableToolsHeader<YieldValidation>[]>(() =
 .sale-zones__heading {
   margin-top: 24px;
   font-size: var(--cu-font-lead);
-}
-.sale-zones__method {
-  margin: 16px 0;
-  padding-left: 20px;
-  display: grid;
-  gap: 6px;
 }
 .sale-zones__soft {
   font-size: 0.875rem;

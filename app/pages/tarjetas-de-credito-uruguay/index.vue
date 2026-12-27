@@ -393,7 +393,7 @@
         Buena parte de lo que se publicita como "beneficio de la tarjeta" en realidad lo da la ley y
         lo tenés con cualquier medio de pago electrónico:
       </p>
-      <ul class="tarjetas-macro">
+      <BulletList class="tarjetas-macro mb-0">
         <li>
           <strong>2 puntos menos de IVA</strong> pagando con débito, dinero electrónico o
           instrumentos análogos (Ley 19.210; guía DGI del 08/04/2026). No aplica a tarjeta de
@@ -415,7 +415,7 @@
           UI por persona y por mes, pagando de forma presencial con débito, crédito o dinero
           electrónico emitido en Uruguay.
         </li>
-      </ul>
+      </BulletList>
     </VCard>
 
     <!-- The questions people bring to this page, phrased as they phrase them (r/uruguay, 2026),
@@ -688,16 +688,7 @@ useHead(() => ({
 }
 
 .tarjetas-macro {
-  margin: 0;
-  padding-left: 1.1rem;
   font-size: var(--cu-font-list);
-  line-height: 1.6;
-}
-.tarjetas-macro li {
-  margin-bottom: 10px;
-}
-.tarjetas-macro li:last-child {
-  margin-bottom: 0;
 }
 
 .tarjetas-changes {

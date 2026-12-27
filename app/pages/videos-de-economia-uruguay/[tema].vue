@@ -112,11 +112,11 @@
         Un video queda fijo en el día que se grabó. Estas páginas del sitio se actualizan con los
         datos vigentes.
       </p>
-      <ul class="practica">
+      <BulletList class="mb-0">
         <li v-for="link in topic.related" :key="link.to">
           <NuxtLink :to="localePath(link.to)">{{ link.label }}</NuxtLink>
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- Sibling topics: el camino lateral entre las páginas de la familia. -->
@@ -338,14 +338,6 @@ useHead(() => ({
   font-size: var(--cu-font-label);
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.16);
-}
-
-.practica {
-  margin: 0;
-  padding-left: 1.15rem;
-  display: grid;
-  gap: 0.5rem;
-  line-height: 1.55;
 }
 
 @media (max-width: 599px) {

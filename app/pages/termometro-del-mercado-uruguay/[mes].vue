@@ -27,13 +27,13 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
 
     <section class="page-section" aria-labelledby="titulares-title">
       <h2 id="titulares-title" class="cu-block-title mb-3">Los titulares</h2>
-      <ul class="headline-list">
+      <BulletList class="mb-0">
         <li v-for="h in headlineRows" :key="h.key">
           <NuxtLink v-if="h.path" :to="localePath(h.path)">{{ h.text }}</NuxtLink>
           <span v-else>{{ h.text }}</span>
           <span v-if="h.n" class="text-medium-emphasis"> ({{ h.n }} avisos el último día)</span>
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 text-medium-emphasis mt-3 mb-2">
         Un titular exige que el veredicto se repita los tres últimos días del mes y, en los
         mercados, {{ TREND_REPORT_MIN_N }} avisos por día o más.
@@ -44,11 +44,11 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
 
     <section class="page-section" aria-labelledby="conteos-title">
       <h2 id="conteos-title" class="cu-block-title mb-3">Cuántas series se movieron</h2>
-      <ul class="method-list">
+      <BulletList class="mb-0">
         <li v-for="row in countRows" :key="row.vertical">
           <strong>{{ row.label }}.</strong> {{ row.text }}
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section class="page-section" aria-labelledby="seguir-title">
@@ -196,13 +196,5 @@ useHead(() => ({
 <style scoped>
 .page-section {
   margin-bottom: 32px;
-}
-.method-list,
-.headline-list {
-  margin: 0;
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 </style>

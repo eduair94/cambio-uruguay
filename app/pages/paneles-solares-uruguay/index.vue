@@ -191,7 +191,7 @@ docs/app/PANELES_SOLARES.md.
         Pedí al menos dos presupuestos con los mismos datos: tus últimas facturas de luz, la
         potencia contratada y fotos del techo. Con eso, preguntá a cada uno:
       </p>
-      <ul class="sol-checklist">
+      <BulletList class="mb-4">
         <li>
           <strong>Cuántos kWp de paneles y cuántos kWh por mes</strong> estima, y con qué consumo
           hizo la cuenta. Sin los kWp no se pueden comparar dos precios.
@@ -218,9 +218,9 @@ docs/app/PANELES_SOLARES.md.
           <strong>Obras parecidas a la tuya</strong> que puedas ver, y qué mantenimiento necesita el
           equipo.
         </li>
-      </ul>
+      </BulletList>
       <h3 class="sol-subtitle">Lo que pide UTE para conectar los paneles a la red</h3>
-      <ul class="sol-checklist">
+      <BulletList class="mb-4">
         <li>La potencia del inversor no puede superar la potencia que tenés contratada.</li>
         <li>
           La energía que se estima generar en un año no puede superar tu consumo anual, así que
@@ -231,7 +231,7 @@ docs/app/PANELES_SOLARES.md.
           generación o baterías en paralelo con la red también requiere el registro o la
           autorización de la Dirección Nacional de Energía.
         </li>
-      </ul>
+      </BulletList>
       <p>
         Fuente:
         <a :href="SOLAR_UTE_RULES" target="_blank" rel="noopener nofollow">portal de UTE</a>, leído
@@ -512,12 +512,5 @@ useHead({
 }
 .sol-prose a {
   color: rgb(var(--v-theme-link));
-}
-.sol-checklist {
-  display: grid;
-  gap: 8px;
-  max-width: 72ch;
-  margin-bottom: 16px;
-  padding-left: 24px;
 }
 </style>

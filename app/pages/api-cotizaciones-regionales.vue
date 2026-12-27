@@ -180,7 +180,7 @@
 
       <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-tag-outline" class="mt-4">
         <p class="alert-title font-weight-bold mb-1">Los campos que importan y suelen ignorarse</p>
-        <ul class="tight-list text-body-2 mb-0">
+        <BulletList class="text-body-2 mb-0">
           <li>
             <code>kind</code> dice qué clase de precio es: <code>official</code>,
             <code>wholesale</code>, <code>parallel</code>, <code>financial</code>,
@@ -199,7 +199,7 @@
             <code>rejected</code>, en la raíz: lo que el validador descartó y por qué. Sirve para
             detectar que una fuente se rompió el día que se rompe.
           </li>
-        </ul>
+        </BulletList>
       </VAlert>
     </section>
 
@@ -743,13 +743,6 @@ useHead(() => ({
 }
 .tile-value {
   margin-top: 0;
-}
-.tight-list {
-  margin-top: 0;
-  padding-left: 1.15rem;
-}
-.tight-list li + li {
-  margin-top: 6px;
 }
 .endpoint {
   border: 1px solid rgba(128, 128, 128, 0.28);

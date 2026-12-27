@@ -138,7 +138,7 @@
                     : 'el valor catastral actualizado, porque quedó por debajo del precio'
                 }}.
               </p>
-              <ul class="itp-list">
+              <BulletList class="mt-3">
                 <li>
                   Paga el que vende ({{ ITP_SELLER_RATE }} %):
                   <strong>{{ formatPesos(breakdown.seller) }}</strong>
@@ -151,7 +151,7 @@
                   Total de ITP en la escritura:
                   <strong>{{ formatPesos(breakdown.total) }}</strong>
                 </li>
-              </ul>
+              </BulletList>
               <p class="text-caption text-medium-emphasis itp-note">
                 Es sólo el ITP. El que vende tiene además el IRPF de la sección siguiente, y los
                 honorarios del escribano no están en ninguna de las dos cuentas: el total de gastos
@@ -222,11 +222,11 @@
               no existe: el artículo 8.º no exonera por primera vivienda ni por vivienda única. Las
               exoneraciones que sí están son otras, y ninguna depende de cuántas casas tengas.
             </p>
-            <ul class="itp-list mb-4">
+            <BulletList class="mb-4 mt-3">
               <li v-for="item in exemptions" :key="item.id">
                 <strong>{{ item.label }}.</strong> {{ item.detail }}
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-1 itp-prose mb-4">
               Aparte de esa lista, el régimen de <strong>vivienda promovida</strong> exonera el ITP
               de la compra en los proyectos que lo tienen aprobado. Es un beneficio del proyecto, no
@@ -292,7 +292,7 @@
           <!-- 7. Relacionadas -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Seguir por acá</h2>
-            <ul class="itp-list">
+            <BulletList class="mt-3">
               <li>
                 <NuxtLink
                   class="cu-link"
@@ -323,7 +323,7 @@
                   Comprar o alquilar</NuxtLink
                 >: la comparación donde la escrituración es uno de los costos que no se ven.
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -550,16 +550,6 @@ useHead(() => ({
 .itp-subhead {
   margin-top: 24px;
   margin-bottom: 8px;
-}
-
-.itp-list {
-  margin-top: 12px;
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.itp-list li + li {
-  margin-top: 8px;
 }
 
 .itp-unpublished-q {

@@ -96,11 +96,11 @@
 
       <section class="mb-8">
         <h2 class="cu-block-title mb-2">Qué revisar antes de comprar</h2>
-        <ul class="budget-guides">
+        <BulletList>
           <li v-for="guide in GUIDES" :key="guide.to">
             <NuxtLink :to="localePath(guide.to)">{{ guide.label }}</NuxtLink>
           </li>
-        </ul>
+        </BulletList>
       </section>
 
       <section class="mb-8">
@@ -264,8 +264,5 @@ useHead(() => ({
 <style scoped>
 .budget-table {
   overflow-x: auto;
-}
-.budget-guides {
-  padding-left: 1.25rem;
 }
 </style>

@@ -35,23 +35,23 @@
 
             <div class="block">
               <div class="block-label">Qué se paga</div>
-              <ul class="tight-list">
+              <BulletList class="tight-list mb-0">
                 <li v-for="(c, i) in r.costs" :key="i">{{ c }}</li>
-              </ul>
+              </BulletList>
             </div>
 
             <VRow class="block">
               <VCol cols="12" sm="6">
                 <div class="block-label">A favor</div>
-                <ul class="tight-list">
+                <BulletList class="tight-list mb-0">
                   <li v-for="(p, i) in r.pros" :key="i">{{ p }}</li>
-                </ul>
+                </BulletList>
               </VCol>
               <VCol cols="12" sm="6">
                 <div class="block-label">En contra</div>
-                <ul class="tight-list">
+                <BulletList class="tight-list mb-0">
                   <li v-for="(c, i) in r.cons" :key="i">{{ c }}</li>
-                </ul>
+                </BulletList>
               </VCol>
             </VRow>
 
@@ -918,13 +918,7 @@ useHead(() => ({
 }
 
 .tight-list {
-  padding-left: 1.1rem;
-  line-height: 1.5;
-  margin-bottom: 0;
   font-size: 0.95rem;
-}
-.tight-list li + li {
-  margin-top: 8px;
 }
 
 .myth-claim {

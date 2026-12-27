@@ -237,15 +237,15 @@
             <div class="housing-card__grid mt-3">
               <section>
                 <h3 class="housing-card__label">Por qué</h3>
-                <ul class="text-body-2 pl-4 mb-0">
+                <BulletList class="text-body-2 mb-0">
                   <li v-for="line in result.reasons" :key="line">{{ line }}</li>
-                </ul>
+                </BulletList>
               </section>
               <section v-if="result.tradeoffs.length">
                 <h3 class="housing-card__label">Lo que resignás</h3>
-                <ul class="text-body-2 pl-4 mb-0">
+                <BulletList class="text-body-2 mb-0">
                   <li v-for="line in result.tradeoffs" :key="line">{{ line }}</li>
-                </ul>
+                </BulletList>
               </section>
             </div>
 
@@ -328,13 +328,13 @@
 
         <section v-else class="housing-empty">
           <p class="text-body-1 mb-3">Completá el formulario, o empezá por uno de estos casos:</p>
-          <ul class="text-body-1 pl-5 mb-0">
+          <BulletList class="text-body-1 mb-0">
             <li v-for="profile in EXAMPLE_PROFILES" :key="profile.title">
               <NuxtLink :to="localePath({ path: HOUSING_ADVISOR_PATH, query: profile.query })">
                 {{ profile.title }}
               </NuxtLink>
             </li>
-          </ul>
+          </BulletList>
         </section>
       </VCol>
     </VRow>
@@ -363,7 +363,7 @@
 
     <section class="cu-gap-above">
       <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
-      <ul class="housing-method text-body-1 pl-5 mb-4">
+      <BulletList class="text-body-1 mb-4">
         <li>
           <strong>Los precios.</strong> Para cada barrio, la mediana de lo que se pide por
           {{ bedroomsText }}: alquileres de los avisos de los últimos diez días y ventas de los
@@ -399,7 +399,7 @@
           denuncias, servicios, luz y agua, reclamos y, si vas a comprar, rentabilidad. Lo que
           marcás como importante pesa el triple, y un dato que falta vale el punto medio.
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 text-medium-emphasis">
         No incluye la contribución inmobiliaria ni el impuesto de Primaria, que dependen del valor
         catastral de cada padrón, ni los seguros del crédito. Para la cuenta completa de alquilar
@@ -797,9 +797,6 @@ useHead({
   grid-template-columns: 130px 110px 1fr;
   align-items: center;
   gap: 8px;
-}
-.housing-method li + li {
-  margin-top: 12px;
 }
 .housing-checklist {
   max-width: 820px;

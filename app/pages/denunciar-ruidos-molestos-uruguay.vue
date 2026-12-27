@@ -279,12 +279,12 @@
             <h2 class="cu-section-title mb-3">{{ t('anonymousHeading') }}</h2>
             <p class="text-body-1 noise-prose mb-3">{{ t('anonymousAnswer') }}</p>
             <p class="text-body-2 noise-prose mb-1">Fuera de Montevideo:</p>
-            <ul class="noise-list mb-3">
+            <BulletList class="noise-list mb-3">
               <li v-for="department in departments" :key="department.id">
                 <strong>{{ department.name }}:</strong>
                 {{ noiseDepartmentIdentity(department) }}.
               </li>
-            </ul>
+            </BulletList>
             <a
               href="https://www.gub.uy/tramites/denuncias-ambiente"
               target="_blank"
@@ -432,9 +432,9 @@
               class="mb-4"
             >
               <p class="mb-1 text-body-2 font-weight-bold">Todavía te faltan datos obligatorios:</p>
-              <ul class="noise-missing mb-0">
+              <BulletList class="noise-missing mb-0">
                 <li v-for="field in missing" :key="field">{{ field }}</li>
-              </ul>
+              </BulletList>
             </VAlert>
 
             <VCard variant="flat" class="cu-panel pa-4">
@@ -761,13 +761,10 @@ useHead(() => ({
 }
 
 .noise-missing {
-  padding-left: 1.1rem;
   font-size: var(--cu-font-list);
 }
 .noise-list {
-  padding-left: 1.1rem;
   font-size: var(--cu-font-secondary);
-  line-height: 1.6;
 }
 
 /* `.noise-table` sits on both the VTables and the DataTableTools tables. The latter's class

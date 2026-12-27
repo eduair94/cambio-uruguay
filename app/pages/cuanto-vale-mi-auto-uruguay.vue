@@ -153,7 +153,7 @@
               </div>
             </div>
 
-            <ul class="text-body-2 pl-5 mt-4 mb-0">
+            <BulletList class="text-body-2 mt-4 mb-0">
               <li v-if="estimate.basis === 'years'" data-testid="valuation-neighbours">
                 No hay cinco avisos de {{ query.year }}: sale de
                 <strong>{{ estimate.row.n }} avisos de {{ neighbourYears }}</strong
@@ -202,7 +202,7 @@
                 de
                 {{ carReportPercent(negotiationCut, 1) }}. Contá con ese margen al publicar.
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-2 mt-4 mb-0">
               <NuxtLink :to="localePath(carMarketPath(query.model))">
                 Ver los precios de {{ market?.brand }} {{ market?.model }} año por año
@@ -315,7 +315,7 @@
 
     <section class="cu-gap-above">
       <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
-      <ul class="text-body-1 pl-5">
+      <BulletList class="text-body-1">
         <li>
           Se toman los avisos vigentes del <strong>mismo modelo y año</strong> —o de la misma
           versión, motor y caja, si la elegís y hay avisos suficientes— y se miran sus precios: la
@@ -370,7 +370,7 @@
           los meses, pero es plata. El detalle de la patente, en la
           <NuxtLink :to="localePath(PATENTE_CALCULATOR_PATH)">calculadora de patente</NuxtLink>.
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mb-0">
         ¿Es una moto?
         <NuxtLink :to="localePath(MOTO_VALUATION_PATH)">Tasador de motos usadas</NuxtLink>.

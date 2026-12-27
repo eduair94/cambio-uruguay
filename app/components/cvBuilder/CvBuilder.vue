@@ -10,9 +10,9 @@
       <CvBuilderSheet :sheet="sheet" />
       <KeyNote v-if="issues.length" tone="info" title="Antes de mandarlo">
         <template #block>
-          <ul class="cv-builder__issues">
+          <BulletList class="mb-0">
             <li v-for="issue in issues" :key="issue.id">{{ issue.text }}</li>
-          </ul>
+          </BulletList>
         </template>
       </KeyNote>
       <div class="cu-actions">
@@ -109,10 +109,6 @@ async function copy() {
   display: grid;
   gap: var(--cu-space-3);
   min-width: 0;
-}
-.cv-builder__issues {
-  margin: 0;
-  padding-left: 1.1em;
 }
 .cv-builder__privacy {
   margin: 0;

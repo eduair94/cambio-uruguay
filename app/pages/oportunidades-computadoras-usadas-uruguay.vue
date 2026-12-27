@@ -258,7 +258,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
 
     <section id="metodo" class="pc-section">
       <h2 class="cu-section-title">Cómo se calcula</h2>
-      <ul class="guide-list">
+      <BulletList class="mb-0">
         <li>
           <strong>La referencia depende de lo que es el aviso.</strong> Una PC de escritorio se mide
           contra la suma de sus mismas piezas usadas, y sólo cuando TODAS tienen precio. Una
@@ -289,7 +289,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           Son precios <strong>pedidos</strong> en avisos, no precios de venta cerrados, y las
           especificaciones son lo que dice el aviso: no las verificamos.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section class="pc-section">
@@ -617,14 +617,6 @@ useHead(() => ({
   padding: 6px 0;
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-variant-numeric: tabular-nums;
-}
-.guide-list {
-  margin: 0;
-  padding-left: 20px;
-  max-width: 76ch;
-}
-.guide-list li {
-  margin-top: 8px;
 }
 .card-title {
   margin: 0;

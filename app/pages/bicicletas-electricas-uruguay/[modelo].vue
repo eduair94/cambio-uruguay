@@ -173,11 +173,11 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
     <!-- ── Cuánto rinde ───────────────────────────────────────────────────── -->
     <section v-if="rinde.length" class="modelo-section" aria-labelledby="rinde-title">
       <h2 id="rinde-title" class="cu-section-title">Cuánto rinde de verdad</h2>
-      <ul class="facts">
+      <BulletList class="mt-4 mb-0">
         <li v-for="fact in rinde" :key="fact.key">
           <strong>{{ fact.head }}</strong> {{ fact.body }}
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <VAlert v-if="over25" type="info" variant="tonal" class="modelo-section">
@@ -694,14 +694,6 @@ useHead(() => {
 }
 
 /* Rinde */
-.facts {
-  margin: 16px 0 0;
-  padding-left: 20px;
-  max-width: 72ch;
-}
-.facts li + li {
-  margin-top: 8px;
-}
 
 /* Hermanos */
 .siblings {

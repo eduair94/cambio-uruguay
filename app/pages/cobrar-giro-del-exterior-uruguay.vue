@@ -96,7 +96,7 @@
         <VCard class="mb-5" variant="outlined">
           <VCardText class="pa-5">
             <h2 class="cu-block-title tips-title mb-0">Antes de ir al mostrador</h2>
-            <ul class="tips-list text-body-2 mb-0">
+            <BulletList class="text-body-2 mb-0 mt-3">
               <li>
                 Llamá a la sucursal y confirmá que ese local paga giros. Una casa puede ser agente y
                 no operar el servicio en todas sus bocas: la ficha de cada casa lista sus
@@ -118,14 +118,14 @@
                 >
                 sirve para verificar que la casa existe y está habilitada, no para comparar costos.
               </li>
-            </ul>
+            </BulletList>
           </VCardText>
         </VCard>
 
         <VCard variant="outlined">
           <VCardText class="pa-5">
             <h2 class="cu-block-title next-title mb-0">Seguir por acá</h2>
-            <ul class="next-list text-body-2 mb-0">
+            <BulletList class="text-body-2 mb-0 mt-3">
               <li>
                 <NuxtLink :to="localePath('/casas-de-cambio')"
                   >Directorio de casas de cambio</NuxtLink
@@ -150,7 +150,7 @@
                 >
                 — qué montos obliga la ley a canalizar por medios electrónicos.
               </li>
-            </ul>
+            </BulletList>
           </VCardText>
         </VCard>
       </VCol>
@@ -326,16 +326,5 @@ useHead(() => ({
 .tips-title,
 .next-title {
   margin-top: 0;
-}
-
-.tips-list,
-.next-list {
-  margin-top: 10px;
-  padding-left: 20px;
-}
-
-.tips-list li + li,
-.next-list li + li {
-  margin-top: 8px;
 }
 </style>

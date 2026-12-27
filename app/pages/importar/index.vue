@@ -28,7 +28,7 @@
           <!-- Lo común a todas las categorías -->
           <VCard variant="flat" class="hub-frame pa-5 mb-6">
             <h2 class="cu-block-title mb-3">Lo que vale para cualquier envío</h2>
-            <ul class="hub-list">
+            <BulletList class="mb-0">
               <li>
                 <strong>Franquicia anual:</strong> hasta US$ {{ FRANCHISE_ANNUAL_USD }} por año en
                 un máximo de {{ FRANCHISE_MAX_SHIPMENTS }} envíos, exenta de aranceles. El IVA sigue
@@ -48,7 +48,7 @@
                 <strong>Los dos regímenes son excluyentes:</strong> un envío entra por uno o por el
                 otro, nunca partido entre los dos.
               </li>
-            </ul>
+            </BulletList>
             <div class="d-flex flex-wrap ga-2 mt-4">
               <VChip
                 :to="localePath('/herramientas/calculadora-impuestos-importacion')"
@@ -216,16 +216,6 @@ useHead({
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
   background: rgba(var(--v-theme-on-surface), 0.03);
-}
-
-.hub-list {
-  padding-left: 1.1rem;
-  line-height: 1.75;
-  margin: 0;
-}
-
-.hub-list li + li {
-  margin-top: 8px;
 }
 
 .category-grid {

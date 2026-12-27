@@ -220,15 +220,15 @@
           <div class="chw__points">
             <div v-if="profile.strengths.length">
               <h4 class="chw__points-title">{{ t('pros') }}</h4>
-              <ul class="chw__list">
+              <BulletList class="chw__list mt-2">
                 <li v-for="point in profile.strengths" :key="point">{{ point }}</li>
-              </ul>
+              </BulletList>
             </div>
             <div v-if="profile.weaknesses.length">
               <h4 class="chw__points-title">{{ t('cons') }}</h4>
-              <ul class="chw__list">
+              <BulletList class="chw__list mt-2">
                 <li v-for="point in profile.weaknesses" :key="point">{{ point }}</li>
-              </ul>
+              </BulletList>
             </div>
           </div>
           <p class="chw__note">
@@ -600,6 +600,7 @@ const otherCurrencies = computed(() =>
 </script>
 
 <style scoped src="./howItWorksShared.css"></style>
+
 <style scoped>
 /* Tres intervalos: 4–8px entre un rótulo y su dato, 16px entre los ítems de un grupo y 24px entre
    grupos. Hasta el 30/11/2026 eran dos (8 y 24) y el dato quedaba pegado a su rótulo y cada ítem
@@ -856,12 +857,7 @@ const otherCurrencies = computed(() =>
   font-weight: 700;
 }
 .chw__list {
-  display: grid;
-  gap: 8px;
-  margin-top: 8px;
-  padding-left: 20px;
   font-size: 0.95rem;
-  line-height: 1.5;
 }
 
 .chw__links {

@@ -244,12 +244,12 @@
         <h2 id="ley-title" class="cu-block-title mb-2">
           La cuenta gratis de la Ley 19.210 no es sólo para asalariados
         </h2>
-        <ul class="np-list text-body-2">
+        <BulletList class="text-body-2 mb-0">
           <li v-for="l in LAW_19210_POINTS" :key="l.id">
             {{ glueFigures(l.text) }}
             <a :href="l.sourceUrl" target="_blank" rel="noopener noreferrer">{{ l.sourceLabel }}</a>
           </li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -332,12 +332,12 @@
           <strong>Con una adicional.</strong> A la adicional no se le piden ingresos. Los puntos y
           la deuda son del titular:
         </p>
-        <ul class="np-list text-body-2">
+        <BulletList class="text-body-2 mb-0">
           <li v-for="a in ADDITIONAL_CARD_POINTS" :key="a.id">
             {{ glueFigures(a.text) }}
             <a :href="a.sourceUrl" target="_blank" rel="noopener noreferrer">{{ a.sourceLabel }}</a>
           </li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -384,18 +384,18 @@
     <!-- Mitos -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5 np-card">
       <h2 class="cu-block-title mb-3">Lo que se repite y no es así</h2>
-      <ul class="np-list text-body-2">
+      <BulletList class="text-body-2 mb-0">
         <li v-for="m in NO_PAYSLIP_MYTHS" :key="m.myth">
           <strong>{{ m.myth }}</strong> {{ glueFigures(m.fact) }}
         </li>
-      </ul>
+      </BulletList>
     </VCard>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
     <VCard variant="flat" class="pa-4 pa-sm-5 mt-5">
       <h2 class="cu-block-title mb-2">También te puede servir</h2>
-      <ul class="np-list">
+      <BulletList class="mb-0">
         <li>
           <NuxtLink :to="localePath('/tarjetas-de-socio-uruguay')"
             >Tarjetas de socio: descuentos sin banco</NuxtLink
@@ -419,7 +419,7 @@
             >Descuento de IVA con tarjeta</NuxtLink
           >
         </li>
-      </ul>
+      </BulletList>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Requisitos, costos y programas leídos en la página de cada emisor, de la ley en IMPO y de la
         DGI el {{ reviewedLabel }}. El conteo de descuentos con débito se calcula con el catálogo
@@ -670,14 +670,6 @@ useHead({
 .np-top__score {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.np-list {
-  margin: 0;
-  padding-left: 1.1rem;
-  line-height: 1.7;
-}
-.np-list li + li {
-  margin-top: 0.4rem;
 }
 .np-dl {
   display: grid;

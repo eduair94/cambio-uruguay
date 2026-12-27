@@ -119,7 +119,7 @@
     </template>
 
     <PageSection id="para-que-sirve" title="Para qué te sirve">
-      <ul class="cu-list">
+      <BulletList>
         <li>
           <b>Si buscás:</b> lo que mira mucha gente suele recibir más consultas. Si te interesa,
           contactá pronto; si no hay apuro, mirá lo que se ofrece mucho y se mira poco.
@@ -130,7 +130,7 @@
           fotos.
         </li>
         <li>Muchas visitas no quieren decir que algo sea bueno, barato ni confiable.</li>
-      </ul>
+      </BulletList>
     </PageSection>
     <PageSection id="como-se-cuenta" title="Cómo se cuenta">
       <MostViewedMethod :own-since="data?.ownSince ?? null" />

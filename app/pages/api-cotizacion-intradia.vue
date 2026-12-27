@@ -73,12 +73,12 @@
               <VIcon color="success">mdi-check-circle-outline</VIcon>
               <span class="text-subtitle-1 font-weight-bold">Lo que sí publicamos</span>
             </div>
-            <ul class="text-body-2 tight-list">
+            <BulletList class="text-body-2">
               <li>Que el pedido vino de un estudiante de UTEC.</li>
               <li>El contenido funcional del pedido: cotización y variación dentro del día.</li>
               <li>El endpoint, su contrato, sus límites y cómo se calcula cada campo.</li>
               <li>La fecha en que se publicó el cambio.</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
@@ -87,12 +87,12 @@
               <VIcon color="error">mdi-close-circle-outline</VIcon>
               <span class="text-subtitle-1 font-weight-bold">Lo que no publicamos</span>
             </div>
-            <ul class="text-body-2 tight-list">
+            <BulletList class="text-body-2">
               <li>Nombre y apellido.</li>
               <li>Dirección de correo electrónico (ni completa ni parcialmente ofuscada).</li>
               <li>Captura, cita textual o reenvío del mensaje.</li>
               <li>Cualquier dato que, cruzado con otro, vuelva determinable a la persona.</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -821,13 +821,6 @@ useHead(() => ({
 }
 .alert-title {
   margin-top: 0;
-}
-.tight-list {
-  margin-top: 0;
-  padding-left: 1.15rem;
-}
-.tight-list li + li {
-  margin-top: 6px;
 }
 .endpoint {
   border: 1px solid rgba(128, 128, 128, 0.28);

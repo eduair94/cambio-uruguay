@@ -78,9 +78,9 @@
                     <strong>{{ payout.when }}</strong>
                   </td>
                   <td data-label="Qué trae">
-                    <ul class="constr-items">
+                    <BulletList>
                       <li v-for="item in payout.items" :key="item">{{ item }}</li>
-                    </ul>
+                    </BulletList>
                   </td>
                   <td data-label="Qué período cubre">{{ payout.covers }}</td>
                 </tr>
@@ -309,9 +309,9 @@
           <!-- 7. Cómo y dónde se cobra -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Dónde se cobra y cómo ver el recibo</h2>
-            <ul class="constr-list">
+            <BulletList class="mt-3">
               <li v-for="channel in channels" :key="channel">{{ channel }}</li>
-            </ul>
+            </BulletList>
             <VAlert type="success" variant="tonal" density="comfortable" class="mt-4">
               <p class="text-body-2 constr-alert">{{ CONSTRUCTION_RECEIPT_NOTE }}</p>
             </VAlert>
@@ -349,12 +349,12 @@
           <!-- 11. Relacionadas -->
           <section>
             <h2 class="cu-block-title mb-3">Seguir por acá</h2>
-            <ul class="constr-list">
+            <BulletList class="mt-3">
               <li v-for="link in relatedLinks" :key="link.to">
                 <NuxtLink :to="localePath(link.to)" class="cu-link">{{ link.label }}</NuxtLink>
                 — {{ link.detail }}
               </li>
-            </ul>
+            </BulletList>
           </section>
         </VCol>
       </VRow>
@@ -623,22 +623,6 @@ useHead(() => ({
 
 .constr-note {
   margin-top: 12px;
-  line-height: 1.6;
-}
-
-.constr-list {
-  margin-top: 12px;
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.constr-list li + li {
-  margin-top: 8px;
-}
-
-.constr-items {
-  margin-top: 0;
-  padding-left: 1.1rem;
   line-height: 1.6;
 }
 

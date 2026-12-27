@@ -210,7 +210,7 @@
     <section class="mb-8">
       <h2 class="cu-block-title mb-3">Por qué "9 % de IMESI" no es "el auto sube 9 %"</h2>
       <VCard variant="flat" class="practica pa-5">
-        <ul class="practica-list mb-0">
+        <BulletList class="practica-list mb-0">
           <li>
             <strong>El hecho generador no sos vos.</strong> El Título 11 del Texto Ordenado 2023
             grava "la primera enajenación" de estos bienes, y los contribuyentes son "los
@@ -240,7 +240,7 @@
             operación". Por eso un punto de IMESI no se traslada uno a uno al precio final: se
             traslada amplificado por el IVA que se calcula encima.
           </li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -278,7 +278,7 @@
           El Decreto 147/026 <strong>no tiene artículo transitorio</strong>: el art. 2 dice sólo
           "Comuníquese y archívese". Combinando eso con las dos normas que sí rigen la liquidación:
         </p>
-        <ul class="practica-list mb-3">
+        <BulletList class="practica-list mb-3">
           <li>
             El anticipo del IMESI al importar se paga "a las alícuotas vigentes al momento de la
             importación" (Decreto 520/007 art. 5).
@@ -287,7 +287,7 @@
             El hecho generador del impuesto es la primera enajenación, hecha por el importador
             (Título 11 T.O. 2023, art. 1).
           </li>
-        </ul>
+        </BulletList>
         <p class="text-body-2 mt-3 mb-3">
           Lo que queda <strong>sin resolver por norma expresa</strong> es qué pasa con una unidad
           importada en 2026 —con su anticipo pagado a la tasa de hoy— cuya primera enajenación (la
@@ -392,7 +392,7 @@
     <section class="mb-8">
       <h2 class="cu-block-title mb-3">Qué preguntar antes de firmar</h2>
       <VCard variant="flat" class="practica pa-5 mb-4">
-        <ul class="practica-list mb-0">
+        <BulletList class="practica-list mb-0">
           <li>
             <strong>El valor en aduana declarado de esa unidad.</strong> Es el único número que
             decide el tramo. No sirve el precio de lista ni el precio bonificado.
@@ -408,11 +408,11 @@
             <strong>Fecha de entrega y precio, por escrito en la reserva</strong>, si la entrega cae
             después del 1°/1/2027.
           </li>
-        </ul>
+        </BulletList>
       </VCard>
 
       <p class="text-body-2 text-medium-emphasis mb-2">Para seguir la cuenta completa:</p>
-      <ul class="practica-list mb-0">
+      <BulletList class="practica-list mb-0">
         <li>
           <NuxtLink to="/guias/costos-de-tener-auto-uruguay">Cuánto cuesta tener un auto</NuxtLink>
           — el gasto mensual, más allá del precio de compra.
@@ -433,7 +433,7 @@
           <NuxtLink to="/pizarra">La pizarra del dólar</NuxtLink> — los umbrales están fijados en
           dólares y el auto se paga en pesos.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- Sources -->
@@ -657,12 +657,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .practica-list {
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   font-size: var(--cu-font-list);
-  line-height: 1.6;
 }
 /* Las matrices son VTable con tarjetas en el teléfono (responsive-tables.css). Los encabezados
    parten renglón: con `nowrap` cada matriz medía 711 px y se deslizaba de costado entre 600 y

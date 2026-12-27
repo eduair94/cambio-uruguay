@@ -786,7 +786,7 @@
             Es el trade-off que nadie cuenta, y es exactamente al revés de lo que uno esperaría de
             la figura “moderna”:
           </p>
-          <ul class="finding-list mb-3">
+          <BulletList class="finding-list mb-3">
             <li>
               <strong>Director de SA no remunerado:</strong> aporta <strong>cero</strong> (Ley
               16.713 art. 171 lit. A). A cambio, no tiene FONASA.
@@ -806,7 +806,7 @@
               <strong>no aporta a BPS</strong>: el art. 172 no alcanza a las sociedades por
               acciones.
             </li>
-          </ul>
+          </BulletList>
           <VAlert type="warning" variant="tonal" density="compact">
             Una SAS unipersonal (accionista único = administrador) paga como mínimo
             <strong>{{ money(FIGURES.bpsAdminSas.value) }} por mes</strong> aunque el negocio no
@@ -968,7 +968,7 @@
         son una (Ley 16.060 art. 36), y se prueba por cualquier medio (art. 41). No hay que firmar
         nada.
       </p>
-      <ul class="danger-list">
+      <BulletList class="danger-list mb-0">
         <li>
           <strong>Responsabilidad solidaria e ilimitada, sin beneficio de excusión</strong>
           (art. 39): un acreedor puede ir por el <strong>100%</strong> de la deuda contra el socio
@@ -986,7 +986,7 @@
         <li>
           Regularizarla después <strong>no limpia la responsabilidad anterior</strong> (art. 42).
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 mt-3 mb-0">
         Es barata solo hasta el día que algo sale mal. Si van a tomar deuda, contratar gente o
         firmar contratos con penalidades, la SAS cuesta
@@ -2422,13 +2422,8 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.05);
   border-color: rgba(var(--v-theme-primary), 0.3);
 }
-.finding-list {
-  padding-left: 18px;
-}
 .finding-list li {
   font-size: var(--cu-font-list);
-  line-height: 1.6;
-  margin-bottom: 8px;
 }
 
 /* ── Régimen ── */
@@ -2443,14 +2438,8 @@ useHead(() => ({
   border-radius: 16px;
   background: rgba(var(--v-theme-error), 0.05);
 }
-.danger-list {
-  padding-left: 20px;
-  margin: 0;
-}
 .danger-list li {
   font-size: var(--cu-font-list);
-  line-height: 1.65;
-  margin-bottom: 8px;
 }
 
 /* ── Mitos ── */

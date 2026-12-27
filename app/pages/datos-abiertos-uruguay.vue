@@ -167,7 +167,7 @@
           class="params mb-3"
           :title="`Parámetros (${endpoint.parametros.length})`"
         >
-          <ul class="tight-list text-body-2">
+          <BulletList class="text-body-2">
             <li v-for="param in endpoint.parametros" :key="param.nombre">
               <code>{{ param.nombre }}</code> — {{ param.descripcion
               }}<template v-if="param.valores">: {{ param.valores.join(', ') }}</template
@@ -176,7 +176,7 @@
                 >)</template
               >
             </li>
-          </ul>
+          </BulletList>
         </CollapsibleSection>
         <pre class="codeblock"><code>curl "{{ SITE }}{{ endpoint.ejemplo }}"</code></pre>
         <div class="d-flex flex-wrap ga-2 mt-2 cu-actions">
@@ -284,7 +284,7 @@
 
     <section class="cu-gap-below" aria-labelledby="otras">
       <h2 id="otras" class="cu-section-title section-heading mb-3">Las otras APIs del sitio</h2>
-      <ul class="tight-list text-body-1">
+      <BulletList class="text-body-1">
         <li>
           <NuxtLink :to="localePath('/desarrolladores')">Cotizaciones</NuxtLink> de más de 40 casas
           de cambio y bancos, con histórico (<code>api.cambio-uruguay.com</code>).
@@ -302,7 +302,7 @@
           <NuxtLink :to="localePath('/empresas')">Planes para empresas</NuxtLink>, si necesitás
           volumen o un monitor de competencia.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <PressMentions
@@ -559,13 +559,6 @@ li code,
 .endpoint-path {
   font-size: 0.95rem;
   word-break: break-all;
-}
-.tight-list {
-  margin-top: 0;
-  padding-left: 1.15rem;
-}
-.tight-list li + li {
-  margin-top: 6px;
 }
 @layer vuetify-overrides.cu-reset {
   pre.codeblock {

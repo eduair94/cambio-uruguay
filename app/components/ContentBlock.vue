@@ -14,9 +14,7 @@
     </p>
   </template>
 
-  <ul v-else-if="block.type === 'list'">
-    <li v-for="(item, index) in block.items" :key="index"><RichText :text="item" /></li>
-  </ul>
+  <BulletList v-else-if="block.type === 'list'" :items="block.items" />
 
   <StepList v-else-if="block.type === 'steps'">
     <StepListItem

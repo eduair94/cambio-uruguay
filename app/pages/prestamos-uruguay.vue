@@ -266,7 +266,7 @@
           icon="mdi-alert-outline"
         >
           <p class="mb-1"><strong>Cuatro cosas antes de entusiasmarte:</strong></p>
-          <ul class="gremial-caveats">
+          <BulletList class="gremial-caveats mb-0">
             <li>
               <strong>Solo para afiliados o socios.</strong> No es una alternativa abierta al
               público: tenés que pertenecer al gremio o asociarte a la cooperativa.
@@ -289,7 +289,7 @@
               por el sindicato SUNCA): la Justicia condenó en junio de 2025 a tres ex dirigentes por
               una maniobra estimada en torno a US$&nbsp;1&nbsp;millón.
             </li>
-          </ul>
+          </BulletList>
         </VAlert>
 
         <VAlert
@@ -846,12 +846,6 @@ useHead(() => ({
   background: rgba(124, 58, 237, 0.1);
 }
 .gremial-caveats {
-  margin: 0;
-  padding-left: 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   font-size: var(--cu-font-list);
-  line-height: 1.55;
 }
 </style>

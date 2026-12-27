@@ -141,12 +141,12 @@
       <div class="text-subtitle-2 font-weight-bold mb-1">
         El artículo que casi nadie cita, y que resuelve muchas deudas viejas y chicas
       </div>
-      <ul class="rights mb-0">
+      <BulletList class="mb-0">
         <li v-for="p in PEQUENOS_CREDITOS" :key="p.titulo">
           <strong>{{ p.titulo }}.</strong> {{ p.texto }}
           <span class="text-caption text-medium-emphasis">({{ p.articulo }})</span>
         </li>
-      </ul>
+      </BulletList>
     </VAlert>
 
     <h2 class="cu-block-title mb-4">A quién reclamarle</h2>
@@ -351,12 +351,6 @@ useHead(() => ({
 }
 .sources li {
   margin-bottom: 4px;
-}
-.rights {
-  padding-left: 1.1rem;
-}
-.rights li {
-  margin-bottom: 6px;
 }
 .rules :deep(.v-list-item__prepend) {
   align-self: start;

@@ -1,6 +1,6 @@
 <!-- Qué es una visita y qué no: igual en cada página de lo más visto y en su índice. -->
 <template>
-  <ul class="cu-list">
+  <BulletList>
     <li>
       Una visita es una persona que abrió la ficha o la vista rápida y se quedó al menos tres
       segundos. Cada persona cuenta una vez por día en cada una.
@@ -24,7 +24,7 @@
       <NuxtLink :to="localePath('/privacidad')" class="cu-link">Privacidad</NuxtLink>.
     </li>
     <li>El ranking se actualiza cada hora. Nadie puede pagar por aparecer.</li>
-  </ul>
+  </BulletList>
 </template>
 
 <script setup lang="ts">

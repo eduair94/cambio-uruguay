@@ -30,7 +30,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 
     <section class="page-section" aria-labelledby="como-title">
       <h2 id="como-title" class="cu-block-title mb-3">Cómo lo medimos</h2>
-      <ul class="method-list cu-prose">
+      <BulletList class="mb-0">
         <li>
           <strong>Mediana pedida.</strong> Una observación por vivienda, aunque esté publicada en
           varios portales (tomamos la lectura más reciente, nunca la más barata). Se publica con
@@ -49,12 +49,12 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
         <li>
           Son precios pedidos, sin gastos comunes. El contrato que se firma puede ser otro número.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section class="page-section" aria-labelledby="seguir-title">
       <h2 id="seguir-title" class="cu-block-title mb-3">Para seguir</h2>
-      <ul class="method-list cu-prose">
+      <BulletList class="mb-0">
         <!-- El directorio y sus páginas están en la barra "En esta sección": acá sólo lo que no. -->
         <li>
           <NuxtLink :to="localePath('/por-que-no-baja-el-alquiler-uruguay')"
@@ -71,7 +71,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
             >autos usados</NuxtLink
           >.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
@@ -150,12 +150,5 @@ useHead(() => ({
 <style scoped>
 .page-section {
   margin-bottom: 32px;
-}
-.method-list {
-  margin: 0;
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 </style>

@@ -35,7 +35,7 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
         Estar en esta lista no es una recomendación: no les compramos ni las evaluamos. Lo que sí
         conviene hacer con cualquier cuenta:
       </p>
-      <ul class="emp-tips">
+      <BulletList>
         <li>Mirá desde cuándo publica y si la gente comenta y etiqueta lo que compró.</li>
         <li>
           Pedí nombre y cédula o RUT antes de transferir, y preferí pagar al retirar o contra
@@ -46,7 +46,7 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
           Guardá las capturas del chat y del pago. Si algo sale mal,
           <NuxtLink :to="localePath('/estafas-uruguay')">qué hacer si te estafaron</NuxtLink>.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section class="emp-section">
@@ -249,12 +249,5 @@ useSchemaOrg([
   max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), 0.82);
   line-height: 1.6;
-}
-.emp-tips {
-  display: grid;
-  gap: 6px;
-  max-width: 72ch;
-  padding-left: 1.2em;
-  line-height: 1.55;
 }
 </style>

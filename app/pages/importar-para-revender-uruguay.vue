@@ -148,9 +148,9 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
 
         <VAlert :type="verdictTone" variant="tonal" class="mt-5" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
-          <ul class="reason-list mb-0">
+          <BulletList class="reason-list mb-0">
             <li v-for="(r, i) in decision.reasons" :key="i">{{ r }}</li>
-          </ul>
+          </BulletList>
         </VAlert>
 
         <VAlert
@@ -649,13 +649,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .reason-list {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   font-size: var(--cu-font-list);
-  line-height: 1.55;
 }
 .cost-title {
   font-size: var(--cu-font-meta);

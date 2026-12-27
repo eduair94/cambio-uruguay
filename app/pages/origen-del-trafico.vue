@@ -34,7 +34,7 @@
       <section class="mb-8" aria-labelledby="answer-title">
         <VCard variant="tonal" color="primary" class="pa-5">
           <h2 id="answer-title" class="cu-block-title mb-3">La respuesta corta</h2>
-          <ul class="text-body-1 traffic__answer">
+          <BulletList class="text-body-1">
             <li>
               <strong>{{ prPercent(answer.searchShareUy) }}</strong> {{ searchSentence }}
             </li>
@@ -71,7 +71,7 @@
                 Hoy ningún backlink de otro sitio trae una cantidad grande de gente.
               </template>
             </li>
-          </ul>
+          </BulletList>
         </VCard>
       </section>
 
@@ -658,12 +658,6 @@ useHead(() => ({
 }
 .traffic__lead {
   max-width: 48rem;
-}
-.traffic__answer {
-  padding-left: 1.2rem;
-}
-.traffic__answer li:not(:last-child) {
-  margin-bottom: 0.45rem;
 }
 /* `break-word` y no `anywhere`: `anywhere` deja la columna en un ancho mínimo de una letra y el
    dominio se partía en «notebook.google.co / m». Los cortes son los `<wbr>` (puntos y barras). */

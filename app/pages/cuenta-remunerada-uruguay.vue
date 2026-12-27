@@ -61,23 +61,23 @@
       <div class="split-grid">
         <div class="split-box split-box--no">
           <div class="split-tag">Lo que NO es</div>
-          <ul class="split-list">
+          <BulletList class="split-list mb-0">
             <li>No es un interés sobre tu saldo.</li>
             <li>No es un depósito bancario.</li>
             <li>No tiene garantía de capital.</li>
             <li>No lo cubre el seguro de depósitos (COPAB).</li>
             <li>No hay tasa fija ni prometida.</li>
-          </ul>
+          </BulletList>
         </div>
         <div class="split-box split-box--si">
           <div class="split-tag">Lo que SÍ es</div>
-          <ul class="split-list">
+          <BulletList class="split-list mb-0">
             <li>Una cuota de un fondo de inversión, supervisado por el BCU.</li>
             <li>Invertido en Letras de Regulación Monetaria y deuda del Estado uruguayo.</li>
             <li>Con rescate diario: la plata sigue disponible para pagar y transferir.</li>
             <li>Con un rendimiento variable, que se acredita en días hábiles.</li>
             <li>Con una comisión que se descuenta adentro del fondo.</li>
-          </ul>
+          </BulletList>
         </div>
       </div>
     </VCard>
@@ -1192,10 +1192,7 @@ function fmtDate(iso: string): string {
   margin-bottom: 0.5rem;
 }
 .split-list {
-  margin: 0;
-  padding-left: 1.1rem;
   font-size: var(--cu-font-list);
-  line-height: 1.65;
 }
 
 /* ¿Cuál conviene? — la celda que gana ese punto.

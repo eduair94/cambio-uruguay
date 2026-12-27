@@ -87,7 +87,7 @@
       </p>
 
       <VCard variant="flat" class="practica pa-5">
-        <ul class="practica-list">
+        <BulletList class="practica-list mb-0">
           <li>
             <strong>Sí, se paga en el momento.</strong> Declarás el excedente con una
             <strong>Declaración Jurada de equipaje</strong> y las facturas de compra ítem por ítem;
@@ -107,7 +107,7 @@
             <strong>La franquicia se usa una vez por mes</strong> (Decreto 139/014 art. 9), no una
             vez por año — así lo dice la norma desde 2014 y no cambió con la actualización de 2019.
           </li>
-        </ul>
+        </BulletList>
       </VCard>
 
       <VAlert
@@ -133,7 +133,7 @@
       </p>
 
       <VCard variant="flat" class="practica pa-5">
-        <ul class="practica-list">
+        <BulletList class="practica-list mb-0">
           <li>
             <strong>El arancel ya no es 50% fijo.</strong> Se calcula según la clasificación NCM
             (Nomenclatura Común MERCOSUR) de cada producto — varía por producto, no hay un
@@ -164,7 +164,7 @@
               Si es para revender, mirá la guía de importación comercial</NuxtLink
             >.
           </li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -399,13 +399,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .practica-list {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   font-size: var(--cu-font-list);
-  line-height: 1.6;
 }
 .faq-panels {
   border: 1px solid rgba(var(--v-border-color), 0.14);

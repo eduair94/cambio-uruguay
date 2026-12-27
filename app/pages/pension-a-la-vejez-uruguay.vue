@@ -35,7 +35,7 @@
       Estos son los requisitos de la vía por <strong>vejez</strong>. Si lo tuyo es una incapacidad,
       la vía es otra y <a href="#invalidez" class="cu-link">no tiene edad mínima</a>.
     </p>
-    <ul class="plain-list mb-2">
+    <BulletList class="mb-2">
       <li>
         Tener más de {{ AGE_REQUIREMENT.base }} años, o más de {{ AGE_REQUIREMENT.caregiverFrom }}
         con la excepción por cuidados.
@@ -43,7 +43,7 @@
       <li>Cumplir la regla de residencia en el país.</li>
       <li>No configurar causal jubilatoria en ningún organismo previsional.</li>
       <li>Cumplir la carencia de recursos que evalúa el BPS.</li>
-    </ul>
+    </BulletList>
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-3">
       {{ CAREGIVER_DETAIL }}
     </VAlert>
@@ -90,7 +90,7 @@
         </VCard>
       </VCol>
     </VRow>
-    <ul class="plain-list mb-2">
+    <BulletList class="mb-2">
       <li>
         <strong>Monto:</strong> {{ formatUYU(INVALIDITY_AMOUNT_2026, 0) }} por mes, el mismo que la
         pensión a la vejez.
@@ -99,7 +99,7 @@
       <li><strong>Residencia:</strong> {{ INVALIDITY_RESIDENCY_RULE }}</li>
       <li><strong>Ingresos:</strong> {{ INVALIDITY_MEANS_TEST }}</li>
       <li>{{ INVALIDITY_LAPSE_RULE }}</li>
-    </ul>
+    </BulletList>
     <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
       Lo que no está acá —cómo trabaja la evaluación médica por dentro, si la prestación es
       vitalicia— el BPS no lo publica en esa ficha, así que no lo afirmamos:
@@ -321,11 +321,5 @@ useHead(() => ({
 }
 .sources li {
   margin-bottom: 4px;
-}
-.plain-list {
-  padding-left: 1.1rem;
-}
-.plain-list li {
-  margin-bottom: 6px;
 }
 </style>

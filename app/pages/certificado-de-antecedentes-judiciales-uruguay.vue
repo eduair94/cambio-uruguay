@@ -137,7 +137,7 @@
           <!-- 4. Cómo se hace -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Cómo se tramita</h2>
-            <ul class="caj-list">
+            <BulletList>
               <li>
                 <strong>Con Identidad digital avanzada</strong> — se hace enteramente en línea, sin
                 ir a ningún lado.
@@ -152,7 +152,7 @@
                 <strong>Presencial</strong> — en la Dirección Nacional de Policía Científica, en
                 Montevideo, o en las jefaturas departamentales.
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -398,16 +398,6 @@ useHead(() => ({
 
 .caj-table th {
   white-space: nowrap;
-}
-
-.caj-list {
-  margin-top: 0;
-  padding-left: 1.2rem;
-}
-
-.caj-list li {
-  margin-top: 8px;
-  line-height: 1.65;
 }
 
 .caj-unpublished-q {

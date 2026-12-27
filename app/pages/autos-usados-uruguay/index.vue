@@ -74,7 +74,7 @@
 
       <section id="como-leer" class="cu-gap-above">
         <h2 class="cu-section-title mb-3">Cómo leer estos datos</h2>
-        <ul class="text-body-1 pl-5">
+        <BulletList class="text-body-1">
           <li>Son precios <strong>pedidos</strong> en avisos, no precios de venta cerrados.</li>
           <li>
             Al abrir un aviso, «Contra uno 0 km» lo compara con uno nuevo del mismo modelo y año, si
@@ -121,7 +121,7 @@
             Los avisos en pesos se muestran en pesos; el filtro en dólares usa la cotización del
             día.
           </li>
-        </ul>
+        </BulletList>
       </section>
     </CarsDirectory>
     <!-- :ad="false": el directorio ya lleva su unidad en la grilla (tests/unit/feedAd.test.ts). -->
