@@ -611,6 +611,18 @@ const otrasDeduccionesAnuales = ref<number | null>(0)
 const bpc = ref<number | null>(URUGUAY.bpc)
 const recibido = ref<number | null>(null)
 
+useFormDraft('sueldo-liquido', {
+  mode,
+  nominalInput,
+  liquidoInput,
+  hijos,
+  hijosDiscapacidad,
+  conyugeACargo,
+  cuotaHipotecariaAnual,
+  otrasDeduccionesAnuales,
+  recibido,
+})
+
 const opts = computed(() => ({
   hijos: hijos.value || 0,
   hijosDiscapacidad: hijosDiscapacidad.value || 0,
