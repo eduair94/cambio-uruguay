@@ -91,6 +91,13 @@ const TRANSLATED_ADVERTS_DISALLOW = [
   // La ficha española sigue abierta y en el sitemap.
   '/*/descuentos-con-tarjeta-uruguay/local/',
 ]
+// La tarjeta para compartir de cada terreno, que desde el 27/12/2026 es una imagen fija. Las direcciones
+// viejas siguen dibujando una por aviso y por idioma, y PerplexityBot pedía 2,4 por segundo: los cuatro
+// procesos del sitio al 113 % y dos deploys caídos porque la app no contestaba a tiempo.
+// Sólo para los rastreadores de IA: las redes no las piden.
+const ADVERT_CARDS_DISALLOW = ['infocasas-', 'casasweb-'].map(
+  key => `/__og-image__/image/*terrenos-en-venta-uruguay/${key}`
+)
 // Los directorios traducidos CON filtros en la query (`/no/autos-usados-uruguay?model=…&yearMin=…`),
 // sólo para los rastreadores de IA. Cada combinación por idioma es un render entero sin caché y su
 // canónica es la página sin query. Access log del 2026-12-21, 85 minutos: 4.660 pedidos, 3.567 de
@@ -167,6 +174,7 @@ const AI_CRAWLER_RULES = {
     '/api/property-contact/',
     '/api/advert-contact/',
     ...TRANSLATED_ADVERTS_DISALLOW,
+    ...ADVERT_CARDS_DISALLOW,
     ...TRANSLATED_FILTERS_DISALLOW,
     ...PARTS_FILTERS_DISALLOW,
     ...API_DISALLOW,

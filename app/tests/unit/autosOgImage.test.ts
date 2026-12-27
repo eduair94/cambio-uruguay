@@ -194,6 +194,16 @@ describe('social card of a car advert', () => {
     expect(head.payload).toBe(true)
   })
 
+  it.each(['', '/en'])('and an advert of land (%s) at the static land card', async prefix => {
+    const head = await renderHead(
+      `${prefix}/terrenos-en-venta-uruguay/infocasas-194775476`,
+      {},
+      setupCall('pages/terrenos-en-venta-uruguay/[key].vue', 'defineOgImage')
+    )
+    expect(head.ogImage).toBe(`${SITE}/img/og-terrenos.png`)
+    expect(head.twitterImage).toBe(`${SITE}/img/og-terrenos.png`)
+  })
+
   it('leaves every other page with its own generated card', async () => {
     const head = await renderHead('/autos-usados-uruguay/hasta-6000-dolares', {})
     expect(head.ogImage).toBe(
