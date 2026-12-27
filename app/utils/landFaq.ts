@@ -41,7 +41,7 @@ export const LAND_FAQ: FaqItem[] = [
     id: 'precio',
     question: '¿Cuánto cuesta el metro cuadrado de terreno en Uruguay?',
     answer:
-      'No hay una cifra que sirva para todo el país. El 26 de diciembre de 2026 el precio típico iba de US$ 31 por m² en el lugar más barato a US$ 3.040 en el más caro, entre 96 lugares con avisos suficientes. La tabla de esta página dice lo que se pide en cada uno.',
+      'No hay una cifra que sirva para todo el país. A fines de diciembre de 2026 el precio típico iba de unos US$ 30 por m² en el lugar más barato a unos US$ 3.000 en el más caro, entre cerca de cien lugares con avisos suficientes. La tabla de esta página dice lo que se pide hoy en cada uno.',
     link: { label: 'Ver los precios por zona', to: `${LAND_PATH}#precios-por-zona` },
   },
   {

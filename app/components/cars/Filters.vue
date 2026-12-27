@@ -613,7 +613,11 @@ const steps = (values: readonly number[], current: string, label: (value: number
     .map(value => ({ title: label(value), value: String(value) })),
 ]
 const costMonthItems = computed(() => steps(CAR_COST_MONTH_STEPS, draft.costMax, formatCarUyu))
-const patenteItems = computed(() => steps(CAR_PATENTE_STEPS, draft.patenteMax, formatCarUyu))
+const patenteItems = computed(() =>
+  steps(CAR_PATENTE_STEPS, draft.patenteMax, value =>
+    value === 0 ? 'No paga (hasta 1975)' : formatCarUyu(value)
+  )
+)
 const costKmItems = CAR_COST_KM.map(value => ({
   title: `${value.toLocaleString('es-UY')} km`,
   value: String(value),

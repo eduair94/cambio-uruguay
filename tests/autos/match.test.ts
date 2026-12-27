@@ -108,6 +108,15 @@ describe("text helpers", () => {
     expect(yearFromText("modelo 2019 igual al 2021", MAX)).toBe(2019);
     expect(yearFromText("2019 o 2021", MAX)).toBeNull();
     expect(yearFromText("motor 1600 cc", MAX)).toBeNull();
+    // A percentage, an amount or a day is not a year: the two adverts that showed it, 2026-12-26.
+    expect(yearFromText("PASSAT CC. FINANCIACIÓN DEL 50% Y CUOTAS A SOLA FIRMA", MAX)).toBeNull();
+    expect(yearFromText("Kia EV5 con descuento del 30 % en diciembre", MAX)).toBeNull();
+    expect(yearFromText("entrega del 20 por ciento", MAX)).toBeNull();
+    expect(yearFromText("cuotas del 10.000, oferta del 15 al 20", MAX)).toBeNull();
+    expect(yearFromText("financio del 50% , camioneta del 63", MAX)).toBe(1963);
+    // Still years: "al día" is the paperwork, and a pair is one model year.
+    expect(yearFromText("Fusca del 63 al día", MAX)).toBe(1963);
+    expect(yearFromText("Gol modelo 98/99", MAX)).toBe(1998);
   });
   it("reads km", () => {
     expect(kmFromText("250,000km")).toBe(250_000);
