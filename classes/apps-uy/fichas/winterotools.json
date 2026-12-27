@@ -1,0 +1,78 @@
+{
+  "slug": "winterotools",
+  "status": "published",
+  "name": "WinteroTools",
+  "url": "https://teroware.com.uy/",
+  "platforms": [
+    "windows"
+  ],
+  "category": "herramientas",
+  "summary": "Programa para Windows que reúne limpieza, reparación del sistema, diagnóstico de red, seguridad y rescate de equipos, con un informe para entregarle al cliente.",
+  "tagline": "para mantener y reparar computadoras con Windows",
+  "howItWorks": [
+    {
+      "title": "Elegís la edición",
+      "text": "La Lite, en Microsoft Store, sólo consulta y diagnostica. La completa se descarga del sitio y tiene una prueba de 3 días sin tarjeta."
+    },
+    {
+      "title": "Revisás el equipo",
+      "text": "Muestra el estado de los discos, los programas que arrancan con Windows, la red y la seguridad."
+    },
+    {
+      "title": "Corregís lo que haga falta",
+      "text": "La edición completa limpia archivos temporales, repara archivos de Windows con SFC y DISM y restablece la red."
+    },
+    {
+      "title": "Entregás el informe",
+      "text": "Genera un reporte del equipo y de lo que se hizo."
+    }
+  ],
+  "features": [
+    "Limpieza de temporales y búsqueda de archivos repetidos",
+    "Reparación de Windows con SFC y DISM",
+    "Salud de los discos con datos SMART",
+    "Diagnóstico y reparación de la red",
+    "Copia de archivos en equipos que no arrancan bien",
+    "Órdenes de trabajo en el plan para talleres"
+  ],
+  "audience": "Técnicos, talleres de reparación y usuarios avanzados que mantienen computadoras con Windows 10 u 11.",
+  "price": "La edición Lite es gratis. Los planes pagos cuestan US$ 12 (Tech) y US$ 29 (MSP) por mes, o US$ 99 y US$ 269 por año.",
+  "priceKind": "freemium",
+  "publisher": "Teroware, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice «Hecho en Uruguay», y su política de privacidad ubica a quien lo desarrolla en Atlántida, Canelones.",
+  "originSource": "https://teroware.com.uy/privacidad",
+  "note": "La edición completa pide permisos de administrador y, según su propia web, Windows puede mostrar un aviso de seguridad al instalarla. Hacé una copia de tus archivos antes de limpiar o reparar.",
+  "faq": [
+    {
+      "q": "¿Qué diferencia hay entre la Lite y los planes pagos?",
+      "a": "La Lite muestra información del equipo, la red y la seguridad, sin modificar nada. Los pagos además limpian, reparan, rescatan y automatizan."
+    },
+    {
+      "q": "¿En cuántas computadoras sirve la licencia?",
+      "a": "En hasta 2 con el plan Tech y hasta 5 con el plan MSP, según su web."
+    },
+    {
+      "q": "¿Manda los datos de la computadora a internet?",
+      "a": "Su política de privacidad dice que lo que analiza no sale del equipo. Con una licencia paga recibe el correo, un identificador del equipo y las activaciones."
+    }
+  ],
+  "sources": [
+    {
+      "label": "WinteroTools: funciones, precios y preguntas",
+      "url": "https://teroware.com.uy/",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "WinteroTools: política de privacidad",
+      "url": "https://teroware.com.uy/privacidad",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "WinteroTools Lite en Microsoft Store",
+      "url": "https://apps.microsoft.com/detail/9PL56ZWQKPGR",
+      "readAt": "2026-12-27"
+    }
+  ],
+  "verifiedAt": "2026-12-27"
+}

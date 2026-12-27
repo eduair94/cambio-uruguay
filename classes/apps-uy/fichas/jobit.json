@@ -1,0 +1,80 @@
+{
+  "slug": "jobit",
+  "status": "published",
+  "name": "JobIt",
+  "url": "https://jobs.wefaber.net/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Buscador de trabajo que junta en una sola lista avisos de portales uruguayos, llamados del Estado en Uruguay Concursa y ofertas de empresas, sin crear una cuenta.",
+  "tagline": "para buscar trabajo en varios portales a la vez",
+  "howItWorks": [
+    {
+      "title": "Buscás o filtrás",
+      "text": "Por puesto o empresa, rubro, departamento, jornada y modalidad. Un filtro deja sólo los avisos que no piden experiencia."
+    },
+    {
+      "title": "Guardás los que te sirven",
+      "text": "Las ofertas guardadas y tus postulaciones quedan en tu navegador, sin registrarte."
+    },
+    {
+      "title": "Te postulás en el aviso original",
+      "text": "JobIt no recibe postulaciones: el botón te lleva al portal o a la empresa que publicó la oferta."
+    }
+  ],
+  "features": [
+    "Avisos de portales uruguayos y de Uruguay Concursa en una lista",
+    "Filtro de ofertas que no piden experiencia",
+    "Vista en lista o en mapa",
+    "Páginas para primer empleo, estudiantes y medio horario",
+    "Informe del mercado laboral armado con los avisos",
+    "Las empresas pueden publicar sus ofertas"
+  ],
+  "audience": "Quien busca trabajo en Uruguay, sobre todo el primero, y no quiere revisar cada portal por separado.",
+  "price": "Buscar es gratis y no pide cuenta. Publicar ofertas como empresa también es gratis hoy.",
+  "priceKind": "gratis",
+  "publisher": "WeFaber, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que lo hace WeFaber, un estudio de software de Montevideo, Uruguay.",
+  "originSource": "https://wefaber.net/",
+  "note": "Está en beta. Los avisos son de otros portales: antes de postularte, confirmá en el original que la oferta siga abierta.",
+  "faq": [
+    {
+      "q": "¿Hace falta crear una cuenta?",
+      "a": "No para buscar, filtrar, guardar ni descartar ofertas. La cuenta es opcional para quien busca, y la necesitan las empresas que publican."
+    },
+    {
+      "q": "¿JobIt es una agencia de empleo?",
+      "a": "No. Sus términos aclaran que no selecciona personal ni recibe postulaciones: cada una se hace en el sitio que publicó el aviso."
+    }
+  ],
+  "sources": [
+    {
+      "label": "JobIt: qué es",
+      "url": "https://jobs.wefaber.net/que-es-jobit",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "JobIt: precios",
+      "url": "https://jobs.wefaber.net/precios",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "JobIt: términos del servicio",
+      "url": "https://jobs.wefaber.net/terminos",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "JobIt: política de privacidad",
+      "url": "https://jobs.wefaber.net/privacidad",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "WeFaber",
+      "url": "https://wefaber.net/",
+      "readAt": "2026-12-27"
+    }
+  ],
+  "verifiedAt": "2026-12-27"
+}

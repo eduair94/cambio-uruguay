@@ -1,0 +1,63 @@
+{
+  "slug": "compras-publicas-uy",
+  "status": "published",
+  "name": "Compras Públicas UY",
+  "url": "https://compras-publicas-uy.pages.dev/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Observatorio de las compras del Estado uruguayo: qué organismos llaman, qué proveedores reciben adjudicaciones y qué productos se compran, con datos abiertos de ARCE.",
+  "tagline": "para ver qué compra el Estado y a quién",
+  "howItWorks": [
+    {
+      "title": "Elegís el año",
+      "text": "Los indicadores muestran llamados, adjudicaciones, organismos compradores y proveedores del período."
+    },
+    {
+      "title": "Abrís un ranking",
+      "text": "Hay uno de organismos, uno de proveedores y uno de productos y servicios, cada uno con buscador."
+    },
+    {
+      "title": "Buscás una compra",
+      "text": "El explorador encuentra llamados por producto, título o identificador, y cada uno enlaza su ficha en ARCE."
+    }
+  ],
+  "features": [
+    "Perfil de cada organismo y de cada proveedor",
+    "Evolución mes a mes de llamados y adjudicaciones",
+    "Filtros por año",
+    "Buscador de productos del catálogo de ARCE",
+    "Enlace a la publicación oficial de cada llamado",
+    "Metodología y límites de los datos explicados"
+  ],
+  "audience": "Empresas que le venden al Estado, periodistas, estudiantes y cualquiera que quiera saber qué se compra con fondos públicos.",
+  "price": "Es gratis y no pide registro.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que quien la desarrolla estudia en la Udelar, la universidad pública de Uruguay.",
+  "originSource": "https://compras-publicas-uy.pages.dev/",
+  "note": "No es un sitio oficial ni una cartelera de licitaciones abiertas. Cuenta compras, no plata: no publica montos.",
+  "faq": [
+    {
+      "q": "¿Sirve para enterarse de licitaciones abiertas?",
+      "a": "No. El propio sitio aclara que son datos históricos. El 27 de diciembre de 2026, la última actualización de su fuente era del 15."
+    },
+    {
+      "q": "¿Los rankings muestran quién cobró más?",
+      "a": "No. Ordenan por cantidad de llamados o de adjudicaciones. Una adjudicación no confirma que la compra se haya entregado o pagado."
+    },
+    {
+      "q": "¿Están completos todos los años?",
+      "a": "No necesariamente. Se puede elegir desde 2015, pero los archivos que procesa son los de 2025 y 2026, y el sitio avisa que la cobertura depende de la fuente."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Compras Públicas UY: indicadores, explorador y metodología",
+      "url": "https://compras-publicas-uy.pages.dev/",
+      "readAt": "2026-12-27"
+    }
+  ],
+  "verifiedAt": "2026-12-27"
+}

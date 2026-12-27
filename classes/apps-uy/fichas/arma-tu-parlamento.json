@@ -1,0 +1,61 @@
+{
+  "slug": "arma-tu-parlamento",
+  "status": "published",
+  "name": "Armá tu Parlamento",
+  "url": "https://voto-cantado.com/armatuparlamento/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Simulador que convierte votos en bancas: movés el porcentaje de cada partido y muestra cómo quedarían Diputados y el Senado de Uruguay con las reglas uruguayas de reparto.",
+  "tagline": "para ver cuántas bancas da cada resultado electoral",
+  "howItWorks": [
+    {
+      "title": "Elegís de dónde partir",
+      "text": "De los votos de la elección de 2024 o de una encuesta publicada."
+    },
+    {
+      "title": "Movés los votos",
+      "text": "Cambiás el porcentaje de cada partido, agregás uno nuevo o elegís quién gana el balotaje."
+    },
+    {
+      "title": "Mirás las bancas",
+      "text": "Calcula los 99 diputados y los 31 votos del Senado, marca quién llega a la mayoría y permite armar coaliciones."
+    },
+    {
+      "title": "Compartís el resultado",
+      "text": "Genera una imagen o un enlace con tu proyección."
+    }
+  ],
+  "features": [
+    "Reparto de diputados por departamento",
+    "Comparación con las bancas de 2024",
+    "Coaliciones armadas por vos",
+    "Punto de partida con encuestas publicadas",
+    "Explicación del cálculo, con la ley y las actas",
+    "Modo claro y oscuro"
+  ],
+  "audience": "Quien sigue la política uruguaya, da clases sobre el tema o quiere entender cómo se pasa de votos a bancas.",
+  "priceKind": null,
+  "uruguayBy": "hilo",
+  "origin": "Su web no dice de dónde es quien la hace; la presentó en r/uruguay.",
+  "note": "No es un pronóstico, y el propio sitio lo aclara: los indecisos arrancan sin repartir y los cambios se aplican parejos en todo el país.",
+  "faq": [
+    {
+      "q": "¿Predice las elecciones de 2029?",
+      "a": "No. Aplica las reglas de reparto a los votos que le ponés. Todavía no hay candidatos, y una encuesta tiene margen de error."
+    },
+    {
+      "q": "¿Cómo se sabe que la cuenta está bien?",
+      "a": "Según su web, con los votos reales de 2019 y de 2024 da las mismas 99 bancas de diputados y las 30 del Senado por partido."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Armá tu Parlamento: simulador y método",
+      "url": "https://voto-cantado.com/armatuparlamento/",
+      "readAt": "2026-12-27"
+    }
+  ],
+  "verifiedAt": "2026-12-27"
+}

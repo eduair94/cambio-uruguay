@@ -1,0 +1,88 @@
+{
+  "slug": "resigue",
+  "status": "published",
+  "name": "Resigue",
+  "url": "https://resigue.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Ayuda a decidir qué hacer con un aparato roto: si está en garantía, qué puede tener, hasta cuánto conviene pagar el arreglo y dónde dejarlo si no tiene solución.",
+  "tagline": "para reparar antes de tirar",
+  "howItWorks": [
+    {
+      "title": "Mirás la garantía",
+      "text": "Hay una guía por marca con plazos y contactos, y una herramienta que orienta con una foto de la factura."
+    },
+    {
+      "title": "Contás la falla",
+      "text": "Unas preguntas sobre el aparato te dicen qué puede ser, qué probar y qué contarle al taller."
+    },
+    {
+      "title": "Hacés la cuenta",
+      "text": "Con el precio de uno nuevo calcula hasta cuánto conviene pagar por el arreglo."
+    },
+    {
+      "title": "Pedís precio o lo reciclás",
+      "text": "Se puede pedir un arreglo a talleres, o buscar por departamento dónde dejar lo que no tiene arreglo."
+    }
+  ],
+  "features": [
+    "Guía de garantías por marca, con la fuente de cada plazo",
+    "Cuenta de reparar o comprar nuevo",
+    "Puntos para dejar aparatos, pilas y baterías",
+    "Derechos del consumidor sobre garantías",
+    "Seguimiento de la reparación con un código",
+    "Herramienta para que los talleres ordenen sus trabajos"
+  ],
+  "audience": "Quien tiene un electrodoméstico, un celular u otro aparato roto en Uruguay, y talleres que quieran recibir pedidos.",
+  "price": "Es gratis para las personas y los talleres. A importadores y marcas les cobra desde US$ 99 por mes más IVA, con 12 semanas de prueba.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que nació en Montevideo, Uruguay, y que la llevan adelante dos personas desde ahí.",
+  "originSource": "https://resigue.com/nosotros",
+  "note": "La red de talleres recién empieza: los pedidos de arreglo arrancan por lavarropas, heladeras y calefones en Montevideo. Las guías y la cuenta ya se pueden usar.",
+  "faq": [
+    {
+      "q": "¿Resigue repara el aparato?",
+      "a": "No. El arreglo lo hace un taller. El sitio pregunta en talleres y te pasa hasta tres precios para que elijas."
+    },
+    {
+      "q": "¿Qué pasa con la foto de la factura?",
+      "a": "Su política de privacidad dice que la lee un servicio externo de inteligencia artificial y que no guarda la foto."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Resigue: tengo algo roto",
+      "url": "https://resigue.com/personas",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "Resigue: cómo funciona",
+      "url": "https://resigue.com/como-funciona",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "Resigue: guía de garantías",
+      "url": "https://resigue.com/garantias",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "Resigue: quiénes somos y en qué etapa está",
+      "url": "https://resigue.com/nosotros",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "Resigue: términos y precios para empresas",
+      "url": "https://resigue.com/terminos",
+      "readAt": "2026-12-27"
+    },
+    {
+      "label": "Resigue: política de privacidad",
+      "url": "https://resigue.com/privacidad",
+      "readAt": "2026-12-27"
+    }
+  ],
+  "verifiedAt": "2026-12-27"
+}

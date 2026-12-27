@@ -54,6 +54,8 @@ export const APPS_UY_PUBLISHERS_ALLOWED: Readonly<Record<string, string>> = Obje
   tulicencia: "ELEM, según su web",
   chorizo: "Lunarkoi, según sus términos",
   "host-factura": "Host Admin SAS, según sus términos",
+  jobit: "WeFaber, según su web",
+  winterotools: "Teroware, según su web",
   ...Object.fromEntries(STUDIOS.flatMap(({ publisher, games }) => games.map(slug => [slug, publisher]))),
 });
 
