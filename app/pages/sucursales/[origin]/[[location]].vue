@@ -259,6 +259,7 @@ import {
   type BranchPage,
 } from '~/utils/branches'
 import { applyBranchCorrections, type BranchFieldSources } from '~/utils/branchCorrections'
+import { trustedLocality } from '~/utils/branchLocality'
 import { casaHubPath } from '~/utils/casaBrandPage'
 
 interface BranchDirectory {
@@ -628,6 +629,8 @@ const {
           dept: String(row.Departamento ?? ''),
           phone: String(row.Telefono ?? ''),
           hours: String(row.Horarios ?? ''),
+          lat: Number(row.latitude),
+          lng: Number(row.longitude),
           fieldSources: undefined as BranchFieldSources | undefined,
         })
         return {
@@ -637,8 +640,8 @@ const {
           CorreoElectronico: branchEmail(origin, row.CorreoElectronico) || undefined,
           Horarios: corrected.fieldSources?.hours ? corrected.hours : row.Horarios,
           Nombre: row.Nombre,
-          Departamento: row.Departamento,
-          Localidad: row.Localidad,
+          Departamento: corrected.dept,
+          Localidad: trustedLocality(String(row.Localidad ?? ''), corrected.dept),
           id: row.id,
           latitude: row.latitude,
           longitude: row.longitude,

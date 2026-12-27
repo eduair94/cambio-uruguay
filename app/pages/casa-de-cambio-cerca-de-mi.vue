@@ -102,7 +102,7 @@
           :google-review-count="item.casa.googleReviewCount"
           :hours="item.branch.hours"
           :address="item.branch.address"
-          :locality="item.branch.locality"
+          :locality="item.branch.locality || item.branch.dept"
           :lat="item.branch.lat"
           :lng="item.branch.lng"
         />

@@ -1,5 +1,6 @@
 import { branchEmail } from '../../utils/branches'
 import { applyBranchCorrections, type BranchFieldSources } from '../../utils/branchCorrections'
+import { trustedLocality } from '../../utils/branchLocality'
 
 export interface MapBranch {
   origin: string
@@ -26,7 +27,7 @@ export function projectBackendBranch(raw: any): MapBranch | null {
   const lng = Number(raw?.lng)
   if (!isFinite(lat) || !isFinite(lng) || lat === 0 || lng === 0) return null
   const email = branchEmail(str(raw.origin), raw.email)
-  return applyBranchCorrections({
+  const branch = applyBranchCorrections({
     origin: str(raw.origin),
     id: str(raw.id),
     name: str(raw.name),
@@ -41,6 +42,8 @@ export function projectBackendBranch(raw: any): MapBranch | null {
     mapUrl: str(raw.mapUrl),
     source: 'bcu' as const,
   })
+  // After the corrections: where the department was the wrong half, the locality is right.
+  return { ...branch, locality: trustedLocality(branch.locality, branch.dept) }
 }
 
 // Rough metres between two lat/lng points (equirectangular approximation — fine for ~tens of metres).
