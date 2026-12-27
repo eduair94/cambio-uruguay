@@ -29,7 +29,7 @@ const decode = text =>
     .replace(/\\u([0-9a-f]{4})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&([aeiou]|n)(?:acute|tilde|uml);/gi, '$1')
+    .replace(/&([aeioun])(?:acute|tilde|uml);/gi, '$1')
     .replace(/&(\w+);/g, (match, name) => ENTITIES[name] ?? match)
 
 /** Letters and digits only: spaces, accents, quotation marks and line breaks change between reads. */
