@@ -495,7 +495,7 @@ useHead(() => ({
 }
 
 .evidence-key__list small {
-  color: rgba(var(--v-theme-on-surface), 0.64);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
   line-height: 1.35;
 }
@@ -638,7 +638,7 @@ useHead(() => ({
 }
 
 .common-label {
-  color: rgba(var(--v-theme-on-surface), 0.62);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .faq-answer {
@@ -663,7 +663,7 @@ useHead(() => ({
 }
 
 .source-links__label {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -733,7 +733,7 @@ useHead(() => ({
 }
 
 .source-index__list small {
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
 }
 

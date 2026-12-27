@@ -366,7 +366,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   width: 100%;
   height: 100%;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
 /* La foto que todavía no pidió archivo: el mismo fondo, sin ícono, porque no falló nada. */

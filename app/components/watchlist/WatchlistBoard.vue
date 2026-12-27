@@ -273,7 +273,7 @@ function driftIcon(pct: number): string {
 }
 
 .wl-muted {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .wl-drift {

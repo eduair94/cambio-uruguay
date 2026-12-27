@@ -492,7 +492,7 @@ useHead({
 .entity-score-den {
   font-size: 1rem;
   font-weight: 600;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .entity-facts {
@@ -515,7 +515,7 @@ useHead({
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgba(var(--v-theme-on-surface), 0.62);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .entity-fact dd {
   margin: 0;
@@ -529,7 +529,7 @@ useHead({
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: rgba(var(--v-theme-on-surface), 0.62);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .entity-bullets {
   font-size: var(--cu-font-secondary);
@@ -556,6 +556,6 @@ useHead({
   text-decoration: var(--cu-link-hover, underline);
 }
 .entity-publisher {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

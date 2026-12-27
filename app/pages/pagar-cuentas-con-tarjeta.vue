@@ -551,7 +551,7 @@ useHead(() => ({
   color: rgba(255, 255, 255, 0.6);
 }
 .v-theme--light .calc-result-label {
-  color: rgba(0, 0, 0, 0.66);
+  color: rgba(0, 0, 0, 0.74);
 }
 .calc-net {
   font-size: var(--cu-font-content);

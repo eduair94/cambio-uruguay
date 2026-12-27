@@ -255,7 +255,7 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 .creator-videos__handle {
   display: block;
   font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   overflow-wrap: anywhere;
 }
 
@@ -283,6 +283,6 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.4;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

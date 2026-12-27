@@ -1015,7 +1015,7 @@ useHead(() => ({
   margin-top: 12px;
   font-size: var(--cu-font-meta);
   line-height: 1.5;
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-bottom: 8px;
 }
 .route-detail-text {
@@ -1025,7 +1025,7 @@ useHead(() => ({
 }
 .route-detail-source {
   font-size: var(--cu-font-meta);
-  color: rgba(var(--v-theme-on-surface), 0.68);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .table-scroll {
@@ -1106,7 +1106,7 @@ useHead(() => ({
   color: #0d47a1;
 }
 .sources-list span {
-  color: rgba(var(--v-theme-on-surface), 0.62);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .cross-link {

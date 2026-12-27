@@ -128,7 +128,7 @@ const summary = computed(() => {
   background: rgb(var(--v-theme-info));
 }
 .change {
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .chart {
   display: block;
@@ -160,7 +160,7 @@ const summary = computed(() => {
   gap: 8px;
   margin-top: 4px;
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
 }
 .axis > :not(.axis-end) {

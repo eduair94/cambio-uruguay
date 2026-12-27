@@ -28,7 +28,7 @@ function familyPages(paths: string[]): string[] {
   const families = new Map<string, string[]>()
   for (const path of paths) {
     const parts = path.split('/')
-    if (parts.length < 3 || /^(en|pt)$/.test(parts[1]!)) continue
+    if (parts.length < 3 || ['en', 'pt'].includes(parts[1]!)) continue
     const family = [...parts.slice(0, -1), parts.length].join('/')
     families.set(family, [...(families.get(family) ?? []), path])
   }
@@ -40,10 +40,9 @@ function familyPages(paths: string[]): string[] {
 
 /** The lines of the page's text that still carry the mark of a list. */
 function rawLines(html: string): string[] {
-  const text = html
-    .replace(/<(script|style|textarea|pre|code)\b[\s\S]*?<\/\1>/g, '')
-    .replace(/<[^>]+>/g, '<>')
-  return [...text.matchAll(/\n- [^<\n]{0,80}/g)].map(match => match[0].trim())
+  const code = /<(?:script|style|textarea|pre|code)\b[\s\S]*?<\/(?:script|style|textarea|pre|code)>/
+  const texts = html.split(new RegExp(`${code.source}|<[^>]+>`))
+  return texts.flatMap(text => text.match(/\n- [^\n]{0,80}/g) ?? []).map(line => line.trim())
 }
 
 test('no page prints the lines of a stored text raw', async ({ request }) => {

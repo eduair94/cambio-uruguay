@@ -61,7 +61,7 @@ defineProps<{ block: QuoteBlock }>()
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .quote-value {
   font-size: 1.5rem;

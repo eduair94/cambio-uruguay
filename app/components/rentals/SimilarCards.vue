@@ -110,7 +110,7 @@ const specs = (entry: RentalPublicProperty) =>
   justify-content: center;
   aspect-ratio: 3 / 2;
   background: rgba(var(--v-theme-on-surface), 0.06);
-  color: rgba(var(--v-theme-on-surface), 0.5);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .rental-similar-cards__media img {
   width: 100%;
