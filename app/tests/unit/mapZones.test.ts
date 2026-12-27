@@ -38,7 +38,10 @@ describe('the badges of a map of areas', () => {
     expect(placeZones([{ x: 0, y: 0 }], [at(0, 0, false), at(80, 0, true)], true).groups).toEqual(
       new Map([[1, [0]]])
     )
-    expect([...placeZones([{ x: 0, y: 0 }], [at(0, 0, false)], true).shown.keys()]).toEqual([0])
+    const alone = placeZones([{ x: 0, y: 5 }], [at(0, 0, false)], true)
+    expect([...alone.shown.keys()]).toEqual([0])
+    // Below the price, with air: 24 of the pin, 6 of air and 22 of half a badge.
+    expect(5 + alone.moved.get(0)!).toBe(24 + 6 + 22)
   })
   it('loses none when it merges, and leaves out the ones without room when it does not', () => {
     const zones = Array.from({ length: 60 }, (_, index) => ({

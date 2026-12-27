@@ -713,6 +713,7 @@ function declutterZones() {
     item.joined = joined.map(other => zoneMarkers[other]!.zone)
     badge.textContent = groupCount.value.format(zone.count + adverts(joined))
     tooltip.textContent = joined.length ? `${zone.label} +${joined.length}` : zone.label
+    badge.style.translate = `0 ${placed.moved.get(index) ?? 0}px`
     if (!zoneLayer.hasLayer(marker)) zoneLayer.addLayer(marker)
   }
   if (props.mergeZones)

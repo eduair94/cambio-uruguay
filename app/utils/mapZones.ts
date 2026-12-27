@@ -16,11 +16,14 @@ export interface PlacedZones {
   shown: Map<number, number[]>
   /** Index of an obstacle, with the indices of the areas its group also counts. */
   groups: Map<number, number[]>
+  /** Index of an area drawn above or below the lone pin on its place, with how many px it moved. */
+  moved: Map<number, number>
 }
 
 /** Half the badge (44 px) and the air kept around it, in px. */
 const HALF = 22
 const AIR = 6
+const REACH = HALF + AIR
 /** How far an area under a lone pin looks for a badge or a group to join. */
 const JOIN = 90
 
@@ -37,20 +40,22 @@ export function placeZones(
   obstacles: readonly MapObstacle[],
   merge: boolean
 ): PlacedZones {
-  const placed: PlacedZones = { shown: new Map(), groups: new Map() }
+  const placed: PlacedZones = { shown: new Map(), groups: new Map(), moved: new Map() }
   const taken = obstacles.map(({ box, group }, index) => ({
     box,
     joined: group ? { map: placed.groups, index } : null,
   }))
-  for (const [index, { x, y }] of zones.entries()) {
-    const reach = HALF + AIR
-    const touching = taken.filter(
+  const touchedAt = (x: number, y: number) =>
+    taken.filter(
       ({ box }) =>
-        x + reach > box.left &&
-        x - reach < box.right &&
-        y + reach > box.top &&
-        y - reach < box.bottom
+        x + REACH > box.left &&
+        x - REACH < box.right &&
+        y + REACH > box.top &&
+        y - REACH < box.bottom
     )
+  for (const [index, { x, y }] of zones.entries()) {
+    const touching = touchedAt(x, y)
+    let moved = 0
     if (touching.length && !merge) continue
     if (touching.length) {
       const near = (list: typeof taken) =>
@@ -64,10 +69,17 @@ export function placeZones(
         map.set(into, [...(map.get(into) ?? []), index])
         continue
       }
+      // Only the price of one advert is there: the badge goes right above or below it.
+      moved =
+        touching
+          .flatMap(({ box }) => [box.bottom + REACH - y, box.top - REACH - y])
+          .sort((a, b) => Math.abs(a) - Math.abs(b))
+          .find(step => !touchedAt(x, y + step).length) ?? 0
+      if (moved) placed.moved.set(index, moved)
     }
     placed.shown.set(index, [])
     taken.push({
-      box: { left: x - HALF, top: y - HALF, right: x + HALF, bottom: y + HALF },
+      box: { left: x - HALF, top: y + moved - HALF, right: x + HALF, bottom: y + moved + HALF },
       joined: { map: placed.shown, index },
     })
   }
