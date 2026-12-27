@@ -189,7 +189,7 @@ Todo lo calcula sync_computadoras.ts (`classes/computadoras/analysis.ts`); acá 
     </template>
 
     <PageSection id="como-se-calcula" class="cu-gap-above" title="Cómo se calcula">
-      <ul class="cu-list cu-measure pca-list">
+      <BulletList>
         <li>
           <strong>Son precios pedidos, no de venta.</strong> Nadie publica cuánto se pagó. Usamos la
           mediana, el precio que parte los avisos en dos mitades, para que uno disparatado no la
@@ -209,7 +209,7 @@ Todo lo calcula sync_computadoras.ts (`classes/computadoras/analysis.ts`); acá 
           <strong>El armado incluye todo lo de la torre.</strong> Fuente, gabinete y cooler también
           suman. Monitor, teclado, mouse y Windows van aparte, igual que en la usada.
         </li>
-      </ul>
+      </BulletList>
     </PageSection>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
@@ -497,9 +497,5 @@ const { canonicalUrl } = usePageSeo(() => ({
   display: block;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: var(--cu-font-meta);
-}
-.pca-list {
-  display: grid;
-  gap: var(--cu-space-2);
 }
 </style>

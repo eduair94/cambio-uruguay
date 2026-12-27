@@ -70,9 +70,9 @@
         icon="mdi-map-marker-radius-outline"
         class="mt-4"
       >
-        <ul class="cv-region-list">
+        <BulletList class="cv-region-list mb-0">
           <li v-for="(n, i) in regionNotes" :key="i">{{ n }}</li>
-        </ul>
+        </BulletList>
       </CollapsibleSection>
 
       <!-- La excepción Maldonado / Punta del Este, con los datos del INE -->
@@ -361,9 +361,9 @@
             <p class="cv-basket-detail mb-0">{{ item.detail }}</p>
           </div>
         </div>
-        <ul class="cv-basket-caveats">
+        <BulletList class="cv-basket-caveats mt-4 mb-3">
           <li v-for="(c, i) in basket.caveats" :key="i">{{ c }}</li>
-        </ul>
+        </BulletList>
         <p class="text-caption text-grey-lighten-1 mb-0">
           Tu caso hoy: como {{ housing === 'alquila' ? 'inquilino/a' : 'no inquilino/a' }} en
           {{ cityProse[city] }}, la línea de pobreza per cápita que te aplica el INE es
@@ -1094,23 +1094,11 @@ const faq = computed(() => [
   border: 1px solid rgba(var(--v-theme-on-surface), 0.14);
   background: rgba(var(--v-theme-on-surface), 0.04);
 }
-.cv-region-list,
-.cv-basket-caveats {
-  margin: 0;
-  padding-left: 1.1rem;
-}
-.cv-region-list li,
 .cv-basket-caveats li {
   font-size: var(--cu-font-list);
-  line-height: 1.5;
-  margin-bottom: 0.35rem;
 }
-.cv-region-list li:last-child,
-.cv-basket-caveats li:last-child {
-  margin-bottom: 0;
-}
-.cv-basket-caveats {
-  margin: 14px 0 12px;
+.cv-region-list li {
+  font-size: var(--cu-font-list);
 }
 .cv-basket-grid {
   display: grid;

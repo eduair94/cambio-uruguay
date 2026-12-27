@@ -141,12 +141,12 @@
       </p>
 
       <VCard class="rule-card cu-surface pa-5 pa-md-6 mb-6" variant="flat">
-        <ul class="rule-list mb-0">
+        <BulletList class="mb-0">
           <li>«{{ DGI_REGLA.pesos }}»</li>
           <li>«{{ DGI_REGLA.conversion }}»</li>
           <li>«{{ DGI_REGLA.sinCotizacion }}»</li>
           <li>«{{ DGI_REGLA.arbitraje }}»</li>
-        </ul>
+        </BulletList>
       </VCard>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">
@@ -430,18 +430,6 @@ useHead(() => ({
 }
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
-}
-
-.rule-list {
-  margin-top: 0;
-  padding-left: 1.1rem;
-  line-height: 1.6;
-}
-.rule-list li {
-  margin-bottom: 8px;
-}
-.rule-list li:last-child {
-  margin-bottom: 0;
 }
 
 .bcu-table :deep(th) {

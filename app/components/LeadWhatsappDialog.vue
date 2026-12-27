@@ -83,14 +83,14 @@
             <VExpansionPanels v-if="olderAbout.length" variant="accordion" class="cu-panels">
               <VExpansionPanel :title="`Info anterior (${olderAbout.length})`">
                 <VExpansionPanelText>
-                  <ul class="lead-wa__history">
+                  <BulletList class="mb-0">
                     <li v-for="(item, index) in olderAbout" :key="index">
                       <span>{{ item.about }}</span>
                       <span v-if="item.date" class="text-medium-emphasis">
                         · {{ formatDate(item.date) }}</span
                       >
                     </li>
-                  </ul>
+                  </BulletList>
                 </VExpansionPanelText>
               </VExpansionPanel>
             </VExpansionPanels>
@@ -421,12 +421,6 @@ function siteLabel(url: string): string {
   margin: 0;
   white-space: pre-line;
   overflow-wrap: anywhere;
-}
-.lead-wa__history {
-  margin: 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 4px;
 }
 .lead-wa__links {
   display: grid;

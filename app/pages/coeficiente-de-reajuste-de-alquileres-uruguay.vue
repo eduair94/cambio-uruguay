@@ -100,7 +100,7 @@
               cosas en los doce meses anteriores al vencimiento del plazo y quedarse con
               <strong>la menor de las dos variaciones</strong>:
             </p>
-            <ul class="cra-list mb-0">
+            <BulletList class="mb-0 mt-3">
               <li>
                 el <strong>Índice de Precios del Consumo</strong> del mes anterior al reajuste
                 contra el mismo mes del año previo;
@@ -110,7 +110,7 @@
                 igual. La URA no es la UR: el artículo 14 la define como el promedio de la UR de un
                 mes con la de los dos meses anteriores.
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-1 cra-prose">
               Por eso el coeficiente de esta página no se deriva de la UR ni del IPC que el sitio ya
               publica: es el menor de dos cocientes sobre una unidad promediada, y el decreto ya lo
@@ -132,7 +132,7 @@
                 alquiler reajustado con el coeficiente. No es automático y tiene condiciones
                 estrictas:
               </p>
-              <ul class="cra-list mb-0">
+              <BulletList class="mb-0 mt-3">
                 <li>
                   <strong>quince días corridos</strong> desde que el coeficiente se publica en el
                   Diario Oficial;
@@ -146,7 +146,7 @@
                   y rige <strong>de futuro</strong>, hasta entregar la finca, con reajustes cada
                   doce meses por el procedimiento del artículo 15.
                 </li>
-              </ul>
+              </BulletList>
               <p class="text-body-2 text-medium-emphasis cra-prose mb-0">
                 Esto no es asesoramiento legal y el encuadre de cada contrato puede cambiarlo: el
                 texto de los artículos está enlazado abajo y una consulta profesional antes de
@@ -473,16 +473,6 @@ useHead(() => ({
 
 .cra-result {
   margin-bottom: 0;
-}
-
-.cra-list {
-  margin-top: 12px;
-  padding-left: 1.25rem;
-  max-width: 68ch;
-}
-
-.cra-list li + li {
-  margin-top: 8px;
 }
 
 .cra-table {

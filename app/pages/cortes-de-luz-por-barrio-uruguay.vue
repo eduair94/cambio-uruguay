@@ -131,7 +131,7 @@
     <section id="como-se-mide" class="cu-gap-below">
       <h2 class="cu-section-title mb-4">Cómo se mide, y qué no dice este número</h2>
       <VCard variant="flat" class="method-card pa-5 pa-md-6">
-        <ul class="method-list mb-0">
+        <BulletList class="mb-0">
           <li>
             <strong>La fuente es el mapa de UTE.</strong> Cada diez minutos se lee el mapa público
             de la situación del servicio eléctrico y se integra el tiempo que cada área estuvo
@@ -156,7 +156,7 @@
             <strong>Un área sin dato no aparece con cero.</strong> No aparece. La ausencia no es una
             afirmación.
           </li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -313,16 +313,6 @@ useHead(() => ({
 .method-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
-}
-.method-list {
-  padding-left: 1.1rem;
-  max-width: 78ch;
-}
-.method-list li {
-  margin-top: 0.75rem;
-}
-.method-list li:first-child {
-  margin-top: 0;
 }
 .sources {
   padding-left: 1.1rem;

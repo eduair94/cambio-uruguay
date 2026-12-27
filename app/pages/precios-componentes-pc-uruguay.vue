@@ -200,7 +200,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
     <!-- ── Cómo leemos los precios ────────────────────────────────────────── -->
     <section class="pc-section">
       <h2 class="cu-section-title">Cómo leemos los precios</h2>
-      <ul class="guide-list">
+      <BulletList class="mb-0">
         <li>
           <strong>Nueva</strong> es la mediana de las ofertas nuevas de Mercado Libre Uruguay y de
           tiendas de informática uruguayas cuyo título nombra exactamente esa pieza y nada más: sin
@@ -227,7 +227,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
           Son precios pedidos en avisos y publicaciones, no precios de venta cerrados. El precio de
           una tienda puede cambiar el mismo día: tocá la oferta más barata para ver el de ahora.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section class="pc-section">
@@ -559,14 +559,6 @@ useHead(() => ({
 .pc-anchor {
   /* La barra del sitio es fixed (65 px): sin este margen el ancla queda tapada. */
   scroll-margin-top: 84px;
-}
-.guide-list {
-  margin: 0;
-  padding-left: 20px;
-  max-width: 76ch;
-}
-.guide-list li {
-  margin-top: 8px;
 }
 .card-title {
   margin: 0;

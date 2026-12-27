@@ -347,7 +347,7 @@
     <section class="ip-section">
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <h2 class="cu-section-title ip-h2">Antes de hacerlo</h2>
-        <ul class="ip-legal">
+        <BulletList class="mb-0">
           <li>Es información general, no asesoramiento financiero, legal ni tributario.</li>
           <li>
             La operación se hace entre cuentas propias. Aun así, bancos y emisoras de dinero
@@ -361,7 +361,7 @@
             de preaviso). Las cotizaciones son las publicadas: manda el número que ves al confirmar.
           </li>
           <li>Cada persona es responsable de cumplir sus obligaciones tributarias.</li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -829,15 +829,6 @@ useHead(() => ({
   color: var(--ip-muted);
   line-height: 1.6;
   max-width: 72ch;
-}
-.ip-legal {
-  margin: 0;
-  padding-inline-start: 20px;
-  line-height: 1.6;
-  max-width: 72ch;
-}
-.ip-legal li + li {
-  margin-top: 8px;
 }
 
 @media (max-width: 900px) {

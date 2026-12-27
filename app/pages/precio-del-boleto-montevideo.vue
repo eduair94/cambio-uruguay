@@ -273,21 +273,21 @@
       <div class="cards-grid mb-3">
         <VCard variant="flat" class="data-table pa-4">
           <div class="text-overline mb-2">Tarjeta STM (usuario corriente)</div>
-          <ul class="plain-list mb-0">
+          <BulletList class="mb-0">
             <li v-for="fila in COSTO_TARJETAS.corriente" :key="fila.vez">
               <strong>{{ fila.vez }}:</strong> {{ fila.costo.toLowerCase() }}
             </li>
-          </ul>
+          </BulletList>
         </VCard>
         <VCard variant="flat" class="data-table pa-4">
           <div class="text-overline mb-2">
             {{ COSTO_TARJETAS.especialesAplicaA }}
           </div>
-          <ul class="plain-list mb-0">
+          <BulletList class="mb-0">
             <li v-for="fila in COSTO_TARJETAS.especiales" :key="fila.vez">
               <strong>{{ fila.vez }}:</strong> {{ fila.costo.toLowerCase() }}
             </li>
-          </ul>
+          </BulletList>
         </VCard>
       </div>
     </section>
@@ -326,7 +326,7 @@
     <!-- Relacionadas -->
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-2">Seguir por acá</h2>
-      <ul class="plain-list mb-0">
+      <BulletList class="mb-0">
         <li>
           <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')"
             >¿Conviene auto, moto u ómnibus?</NuxtLink
@@ -343,7 +343,7 @@
           <NuxtLink :to="localePath('/peajes-uruguay')">Peajes de Uruguay</NuxtLink> — los tres
           precios que tiene el mismo paso según cómo se pague.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- Fuentes -->
@@ -553,15 +553,6 @@ useHead(() => ({
 .sources-note {
   font-size: var(--cu-font-list);
   line-height: 1.5;
-}
-.plain-list {
-  margin-top: 0;
-  padding-left: 1.25rem;
-}
-.plain-list li {
-  margin-bottom: 0.5rem;
-  line-height: 1.55;
-  max-width: 76ch;
 }
 .gap-card {
   border: 1px solid rgba(var(--v-theme-warning), 0.35);

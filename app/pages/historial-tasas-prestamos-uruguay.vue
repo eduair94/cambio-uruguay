@@ -110,7 +110,7 @@
     </template>
 
     <PageSection id="como-se-arma" title="Cómo se arma este historial">
-      <ul>
+      <BulletList>
         <li>
           <strong>Una vez por semana</strong> leemos la página de cada entidad. Guardamos una tasa
           sólo si la cifra está escrita ahí, con el enlace y la fecha.
@@ -123,7 +123,7 @@
           <strong>Los topes</strong> son los del Banco Central, que reemplaza su tabla todos los
           meses. Guardamos cada una.
         </li>
-      </ul>
+      </BulletList>
     </PageSection>
   </ContentPage>
 </template>

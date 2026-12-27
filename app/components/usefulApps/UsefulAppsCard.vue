@@ -15,9 +15,9 @@
     </div>
 
     <p class="ua-card__summary">{{ app.summary }}</p>
-    <ul class="ua-card__uses">
+    <BulletList class="ua-card__uses mt-2">
       <li v-for="use in app.uses" :key="use">{{ use }}</li>
-    </ul>
+    </BulletList>
 
     <div v-if="view.meta.length" class="ua-card__meta">
       <span v-for="item in view.meta" :key="item.text" class="ua-meta">
@@ -174,13 +174,7 @@ const view = computed(() =>
   line-height: 1.5;
 }
 .ua-card__uses {
-  margin-top: 8px;
-  padding-left: 20px;
   font-size: 0.875rem;
-  line-height: 1.5;
-}
-.ua-card__uses li + li {
-  margin-top: 4px;
 }
 .ua-card__meta {
   display: flex;

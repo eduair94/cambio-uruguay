@@ -287,11 +287,11 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
         <p class="text-body-1 mb-0">{{ t(`guide${part}`) }}</p>
       </section>
       <h3 class="text-h6 mt-8 mb-3">{{ t('relatedTitle') }}</h3>
-      <ul class="pl-5">
+      <BulletList>
         <li v-for="link in related" :key="link.path" class="mb-2">
           <NuxtLink :to="localePath(link.path)">{{ t(link.label) }}</NuxtLink>
         </li>
-      </ul>
+      </BulletList>
     </section>
   </VContainer>
 </template>

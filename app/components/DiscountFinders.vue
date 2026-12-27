@@ -137,18 +137,18 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
             <VIcon size="14" color="success" class="mr-1">mdi-check-circle-outline</VIcon>
             Para qué sirve
           </p>
-          <ul class="finder-list">
+          <BulletList class="finder-list mb-0">
             <li v-for="(x, i) in primary.strengths" :key="i">{{ x }}</li>
-          </ul>
+          </BulletList>
         </VCol>
         <VCol cols="12" sm="6">
           <p class="finder-label">
             <VIcon size="14" color="warning" class="mr-1">mdi-alert-circle-outline</VIcon>
             Qué mirar con lupa
           </p>
-          <ul class="finder-list">
+          <BulletList class="finder-list mb-0">
             <li v-for="(x, i) in primary.caveats" :key="i">{{ x }}</li>
-          </ul>
+          </BulletList>
         </VCol>
       </VRow>
 
@@ -270,16 +270,7 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
 }
 
 .finder-list {
-  margin: 0;
-  padding-left: 18px;
   font-size: var(--cu-font-list);
-  line-height: 1.55;
-}
-.finder-list li {
-  margin-bottom: 6px;
-}
-.finder-list li:last-child {
-  margin-bottom: 0;
 }
 
 .finder-sources {

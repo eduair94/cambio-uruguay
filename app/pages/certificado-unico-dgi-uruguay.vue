@@ -105,9 +105,9 @@
         El art. 80 lo llama «certificado único y de vigencia anual». Pero el inciso D faculta a la
         DGI a suspender los certificados anuales ya emitidos, y los tres motivos son éstos:
       </p>
-      <ul class="reasons mb-5">
+      <BulletList class="mb-5">
         <li v-for="ground in DGI_SUSPENSION_GROUNDS" :key="ground">{{ ground }}</li>
-      </ul>
+      </BulletList>
       <p class="mb-0">
         El tercero es el que más sorprende y tiene página propia acá:
         <NuxtLink :to="localePath('/impuesto-de-primaria-uruguay')">
@@ -167,9 +167,9 @@
               no lo hace en {{ DGI_BUYER_TAKEOVER_DAYS }} días, puede pedirlo el adquirente o el
               profesional interviniente.
             </p>
-            <ul class="mb-0 ops-list">
+            <BulletList class="mb-0">
               <li v-for="op in DGI_SPECIAL_OPERATIONS" :key="op">{{ op }}</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -342,15 +342,11 @@ useHead(() => ({
   font-size: var(--cu-font-list);
 }
 
-.reasons,
-.ops-list,
 .sources {
   margin-top: 0;
   padding-left: 1.25rem;
 }
 
-.reasons li,
-.ops-list li,
 .sources li {
   margin-top: 0.35rem;
 }

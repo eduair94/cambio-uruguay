@@ -80,7 +80,7 @@
           por los artículos de la canasta que declara con la mediana del país de esos mismos
           artículos.
         </p>
-        <ul class="precios-resumen text-body-1 mb-3">
+        <BulletList class="text-body-1 mb-3">
           <li v-if="summaryLines.chains">
             <strong>Por cadena:</strong> {{ summaryLines.chains }}
             <a href="#cadenas">Ver la tabla</a>
@@ -104,7 +104,7 @@
             <strong>La canasta:</strong> {{ summaryLines.basket }}
             <a href="#canasta-articulos">Ver artículo por artículo</a>
           </li>
-        </ul>
+        </BulletList>
         <p class="text-caption text-medium-emphasis mb-0" style="max-width: 75ch">
           Vale para esta canasta y este día. La mediana de cada artículo se calcula con todos los
           comercios que lo declaran, también farmacias y autoservicios, y no sólo con los locales
@@ -1444,13 +1444,6 @@ useHead(() => ({
 #departamentos,
 #cadenas {
   scroll-margin-top: 88px;
-}
-.precios-resumen {
-  padding-left: 1.25rem;
-  max-width: 75ch;
-}
-.precios-resumen li + li {
-  margin-top: 0.5rem;
 }
 .precios-basket__group td {
   font-weight: 600;

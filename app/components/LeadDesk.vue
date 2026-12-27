@@ -32,7 +32,7 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
         {{ CENSOR_NOTE }} Podés probar con uno de cada {{ LEAD_SAMPLE_ONE_IN }} números, marcado
         como «muestra gratis».
       </p>
-      <ul class="cu-list mb-3">
+      <BulletList class="mb-3">
         <li>Copiá los teléfonos o abrí WhatsApp desde cada fila.</li>
         <li>Descargá un CSV con una fila por aviso o por anunciante, o una libreta .vcf.</li>
         <li>
@@ -40,7 +40,7 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
           búsquedas cada día.
         </li>
         <li>Navegá sin anuncios en todo el sitio.</li>
-      </ul>
+      </BulletList>
       <p class="mb-2">
         <strong>Pago único de {{ completoOnce }} por {{ AD_FREE_MONTHS }} meses.</strong>
         Podés pagar sin cuenta y activarlo después. No se renueva solo.

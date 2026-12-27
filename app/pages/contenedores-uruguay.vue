@@ -64,7 +64,7 @@
         <h2 id="contenedores-comprar" class="cu-section-title mt-0 mb-3">
           Qué mirar antes de comprar o alquilar
         </h2>
-        <ul class="cu-list cu-measure">
+        <BulletList>
           <li>
             <strong>Nuevo, de un solo viaje o usado.</strong> «One trip» es el que hizo un solo
             viaje con carga y se vende casi como nuevo. Un usado puede servir igual para guardar
@@ -93,7 +93,7 @@
             <NuxtLink :to="localePath(CONTENEDOR_PATHS.casas)">casas contenedor</NuxtLink>
             está lo que piden Salto, Maldonado, Rocha y Lavalleja.
           </li>
-        </ul>
+        </BulletList>
       </section>
     </template>
   </ContenedoresPage>

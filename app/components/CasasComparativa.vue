@@ -456,18 +456,18 @@
                   <VIcon size="small" color="success" class="me-1">mdi-thumb-up-outline</VIcon>
                   {{ c.strengthsLabel }}
                 </h3>
-                <ul class="casas-list">
+                <BulletList class="casas-list mb-0">
                   <li v-for="(s, i) in r.strengths" :key="i">{{ s }}</li>
-                </ul>
+                </BulletList>
               </VCol>
               <VCol v-if="r.weaknesses.length" cols="12" md="6">
                 <h3 class="text-subtitle-2 font-weight-bold mb-1">
                   <VIcon size="small" color="warning" class="me-1">mdi-thumb-down-outline</VIcon>
                   {{ c.weaknessesLabel }}
                 </h3>
-                <ul class="casas-list">
+                <BulletList class="casas-list mb-0">
                   <li v-for="(w, i) in r.weaknesses" :key="i">{{ w }}</li>
-                </ul>
+                </BulletList>
               </VCol>
             </VRow>
             <p v-if="r.branchNote" class="text-caption text-grey-lighten-1 mb-2 mt-1">
@@ -487,7 +487,7 @@
             </div>
             <div v-if="r.press.length" class="mb-2">
               <span class="text-caption font-weight-bold me-2">{{ c.pressLabel }}:</span>
-              <ul class="casas-list">
+              <BulletList class="casas-list mb-0">
                 <li v-for="(p, i) in r.press" :key="i">
                   <a
                     :href="p.url"
@@ -497,7 +497,7 @@
                     >{{ p.label }}</a
                   >
                 </li>
-              </ul>
+              </BulletList>
             </div>
             <div class="d-flex flex-wrap ga-2 mt-2">
               <VChip
@@ -1465,18 +1465,21 @@ useHead(() => ({
   line-height: 1.55;
 }
 
-.casas-list,
 .casas-sources {
   margin: 0;
   padding-left: 1.1rem;
 }
 
-.casas-list li,
 .casas-sources li {
   margin-bottom: 0.35rem;
   font-size: var(--cu-font-list);
   color: rgba(var(--v-theme-on-surface), 0.82);
   line-height: 1.55;
+}
+
+.casas-list li {
+  font-size: var(--cu-font-list);
+  color: rgba(var(--v-theme-on-surface), 0.82);
 }
 
 .casas-prose {

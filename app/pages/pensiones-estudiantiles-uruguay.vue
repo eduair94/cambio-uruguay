@@ -169,9 +169,9 @@
               <dd>{{ row.route.window }}</dd>
             </div>
           </dl>
-          <ul class="route-list mt-3">
+          <BulletList class="route-list mt-3 mb-0">
             <li v-for="(req, i) in row.route.requires" :key="i">{{ req }}</li>
-          </ul>
+          </BulletList>
           <a
             class="route-source cu-target"
             :href="row.route.sourceUrl"
@@ -249,9 +249,9 @@
             <VIcon size="14" class="mr-1">mdi-calendar-clock</VIcon>
             {{ route.window }}
           </p>
-          <ul class="route-list">
+          <BulletList class="route-list mb-0">
             <li v-for="(req, i) in route.requires" :key="i">{{ req }}</li>
-          </ul>
+          </BulletList>
           <a
             class="route-source cu-target"
             :href="route.sourceUrl"
@@ -727,10 +727,7 @@ useHead(() => ({
   margin: 0;
 }
 .route-list {
-  margin-bottom: 0;
-  padding-left: 1.1rem;
   font-size: var(--cu-font-meta);
-  line-height: 1.6;
 }
 .route-source {
   gap: 4px;

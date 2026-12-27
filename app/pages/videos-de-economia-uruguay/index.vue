@@ -261,7 +261,7 @@
       <!-- Related -->
       <section class="mb-4">
         <h2 class="cu-section-title mb-3">Seguí por acá</h2>
-        <ul class="practica">
+        <BulletList class="mb-0">
           <li>
             <NuxtLink :to="localePath('/dolar-hoy')">El dólar hoy</NuxtLink> — la pizarra de todas
             las casas de cambio, en vivo. Ningún video te va a dar el precio de este minuto.
@@ -279,7 +279,7 @@
             <NuxtLink :to="localePath('/herramientas')">Las calculadoras</NuxtLink> — cuando el
             video te dejó con la cuenta a medio hacer.
           </li>
-        </ul>
+        </BulletList>
       </section>
     </template>
   </VContainer>
@@ -619,14 +619,6 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
   padding: 1rem 1.25rem;
-}
-
-.practica {
-  margin: 0;
-  padding-left: 1.15rem;
-  display: grid;
-  gap: 0.5rem;
-  line-height: 1.55;
 }
 
 @media (max-width: 599px) {

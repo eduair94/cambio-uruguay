@@ -170,14 +170,14 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
         {{ storeEsCount(profile.catalog!.offers) }} ofertas encontradas en nuestros propios
         catálogos de precios.
       </p>
-      <ul class="catalog-verticals">
+      <BulletList class="mt-2 mb-0">
         <li v-for="vertical in profile.catalog!.verticals" :key="vertical.key">
           <NuxtLink :to="localePath(vertical.url)" class="tienda-link">{{
             vertical.label
           }}</NuxtLink>
           ({{ storeEsCount(vertical.offers) }} {{ vertical.offers === 1 ? 'oferta' : 'ofertas' }})
         </li>
-      </ul>
+      </BulletList>
       <p class="source-note">
         Fuente: catálogos propios · revisado el {{ storeFormatDate(profile.catalog!.checkedAt) }}
       </p>
@@ -201,14 +201,14 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
     <!-- ── Cómo comprar con menos riesgo ──────────────────────────────────── -->
     <section class="tienda-section" aria-labelledby="riesgo-title">
       <h2 id="riesgo-title" class="cu-section-title">{{ buyingAdvice.title }}</h2>
-      <ul class="advice-list">
+      <BulletList class="mt-3 mb-0">
         <li v-for="(item, index) in buyingAdvice.items" :key="index">
           <NuxtLink v-if="item.to" :to="localePath(item.to)" class="tienda-link">{{
             item.text
           }}</NuxtLink>
           <template v-else>{{ item.text }}</template>
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- ── Si tenés un problema ───────────────────────────────────────────── -->
@@ -651,18 +651,6 @@ useHead(() => ({
 .thread-meta {
   font-size: 0.75rem;
   opacity: 0.7;
-}
-.catalog-verticals {
-  margin: 8px 0 0;
-  padding-left: 22px;
-}
-.advice-list {
-  margin: 12px 0 0;
-  padding-left: 22px;
-  max-width: 70ch;
-}
-.advice-list li {
-  padding: 4px 0;
 }
 .tienda-correction {
   padding: 20px;

@@ -37,9 +37,9 @@
             falta cualquiera, el arrendamiento se rige por el Decreto-Ley 14.219 o por el Código
             Civil, según el caso.
           </p>
-          <ul class="req-list">
+          <BulletList class="req-list">
             <li v-for="req in NO_GUARANTEE_REQUIREMENTS" :key="req">{{ req }}</li>
-          </ul>
+          </BulletList>
         </template>
       </KeyNote>
     </header>
@@ -322,15 +322,8 @@ useHead(() => ({
   margin-top: 12px;
   max-width: 72ch;
 }
-
-.req-list {
-  margin-top: 0;
-  padding-left: 20px;
-}
 .req-list li {
-  margin-bottom: 6px;
   font-size: var(--cu-font-list);
-  line-height: 1.5;
 }
 
 /* El plazo y la norma empiezan con el nombre del paso, no al medio de su explicación. */

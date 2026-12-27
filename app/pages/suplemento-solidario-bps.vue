@@ -84,9 +84,9 @@
 
     <!-- ¿Te corresponde? -->
     <h2 class="cu-block-title mb-2">¿Te corresponde?</h2>
-    <ul class="plain-list mb-4">
+    <BulletList class="mb-4">
       <li v-for="e in ELIGIBLE" :key="e">{{ e }}</li>
-    </ul>
+    </BulletList>
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6">
       {{ RESIDENCY_RULE }}
     </VAlert>
@@ -326,11 +326,5 @@ useHead(() => ({
 }
 .sources li {
   margin-bottom: 4px;
-}
-.plain-list {
-  padding-left: 1.1rem;
-}
-.plain-list li {
-  margin-bottom: 6px;
 }
 </style>

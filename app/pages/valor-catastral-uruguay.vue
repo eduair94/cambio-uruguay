@@ -159,9 +159,9 @@
               Hay un trámite de revisión, y la solicitud no se cobra. El gasto está en otro lado, y
               conviene saberlo antes de arrancar:
             </p>
-            <ul class="cat-list mb-4">
+            <BulletList class="mb-4">
               <li v-for="item in revisionRequisitos" :key="item">{{ item }}</li>
-            </ul>
+            </BulletList>
             <VAlert type="warning" variant="tonal" density="comfortable" class="mb-0">
               <p class="text-body-2 cat-alert">
                 La ficha dice que el estudio <strong>«puede cambiar»</strong> el valor catastral
@@ -178,9 +178,9 @@
               La lista de acceso libre de la Sede Electrónica es más larga que la cédula sola. Tres
               de estos servicios contestan preguntas por las que se suele pagar un gestor:
             </p>
-            <ul class="cat-list mb-0">
+            <BulletList class="mb-0">
               <li v-for="item in freeAccess" :key="item">{{ item }}</li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- 6. Presencial -->
@@ -218,7 +218,7 @@
           <!-- 9. Seguir por acá -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Seguir por acá</h2>
-            <ul class="cat-list">
+            <BulletList>
               <li>
                 <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay')">
                   Contribución inmobiliaria </NuxtLink
@@ -244,7 +244,7 @@
                   Viviendas en venta </NuxtLink
                 >— lo que piden los avisos, que es otra cosa que el valor fiscal.
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- 10. Fuentes -->
@@ -496,16 +496,6 @@ useHead(() => ({
 .cat-note {
   margin-top: 12px;
   line-height: 1.6;
-}
-
-.cat-list {
-  margin-top: 0;
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.cat-list li + li {
-  margin-top: 8px;
 }
 
 .cat-table th,

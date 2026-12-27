@@ -119,9 +119,9 @@
               Si antes del <strong>{{ chooseByDate }}</strong> elegiste una de estas opciones,
               cobrás por depósito:
             </p>
-            <ul class="cobro-list mb-3">
+            <BulletList class="mb-3">
               <li v-for="opt in FONASA_COBRO.depositOptions" :key="opt">{{ opt }}</li>
-            </ul>
+            </BulletList>
             <p class="mb-0 text-medium-emphasis text-body-2">
               El BPS acredita el dinero dentro de las {{ FONASA_COBRO.depositWithin }} siguientes al
               primer día de pago.
@@ -132,9 +132,9 @@
           <VCard variant="flat" class="cobro-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Presencial</div>
             <p class="mb-2">Si no elegiste depósito, cobrás con cédula de identidad en:</p>
-            <ul class="cobro-list mb-0">
+            <BulletList class="mb-0">
               <li v-for="place in FONASA_COBRO.inPerson" :key="place">{{ place }}</li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -634,13 +634,6 @@ useHead(() => ({
 <style scoped>
 .consulta-card {
   background: rgba(var(--v-theme-primary), 0.06);
-}
-.cobro-list {
-  margin-top: 0;
-  padding-left: 1.1rem;
-}
-.cobro-list li {
-  margin-bottom: 4px;
 }
 .verdict-card.is-ok {
   background: rgba(22, 199, 132, 0.08);

@@ -399,11 +399,11 @@
             <VRow>
               <VCol cols="12" md="5">
                 <div class="mp-sub">Por porción ({{ task.nutrients.kcal }} kcal)</div>
-                <ul class="mp-list">
+                <BulletList class="mb-3">
                   <li v-for="ing in task.ingredients" :key="ing.id">
                     {{ gramsLabel(ing.grams) }} de {{ ing.name.toLowerCase() }}
                   </li>
-                </ul>
+                </BulletList>
                 <p class="text-caption text-medium-emphasis mb-0">
                   Para {{ portionsLabel(task.portions) }} multiplicá por {{ task.portions }}.
                   Proteína {{ task.nutrients.protein }} g · carbohidratos
@@ -568,11 +568,11 @@
             <VRow>
               <VCol cols="12" md="5">
                 <div class="mp-sub">Ingredientes (1 porción)</div>
-                <ul class="mp-list">
+                <BulletList class="mb-3">
                   <li v-for="ing in card.ingredients" :key="ing.id">
                     {{ gramsLabel(ing.grams) }} de {{ ing.name.toLowerCase() }}
                   </li>
-                </ul>
+                </BulletList>
               </VCol>
               <VCol cols="12" md="7">
                 <div class="mp-sub">Pasos</div>
@@ -612,7 +612,7 @@
     <!-- ── Cómo se calcula ───────────────────────────────────────────── -->
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Cómo se calcula</h2>
-      <ul class="mp-list text-body-2">
+      <BulletList class="text-body-2 mb-3">
         <li>
           <strong>Calorías:</strong> metabolismo basal por Mifflin–St Jeor (10·kg + 6,25·cm −
           5·edad, +5 hombres / −161 mujeres) por el factor de actividad (1,2 a 1,9). Bajar = −15 %
@@ -640,7 +640,7 @@
           <strong>Determinismo:</strong> mismos datos, mismo plan. "Otra combinación" cambia la
           semilla, nada más. No hay inteligencia artificial en ningún paso.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
@@ -1148,14 +1148,6 @@ useHead(() => ({
   font-weight: 700;
   font-size: 0.875rem;
   margin-bottom: 0.35rem;
-}
-.mp-list {
-  padding-left: 1.2rem;
-  margin-top: 0;
-  margin-bottom: 0.75rem;
-}
-.mp-list li {
-  margin-bottom: 0.3rem;
 }
 .mp-stats {
   display: grid;

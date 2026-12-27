@@ -143,11 +143,11 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
               olvido: es que no los podemos sostener con una fuente vigente, y un número vencido
               sobre esto hace desistir a alguien que sí tiene derecho.
             </p>
-            <ul class="outage-list">
+            <BulletList>
               <li v-for="item in noPublicado" :key="item.label">
                 <strong>{{ item.label }}.</strong> {{ item.detail }}
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- El `FAQPage` lo arma el `@graph` de esta página, así que el componente no lo repite. -->
@@ -164,7 +164,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
           <!-- 6. Seguir -->
           <section class="mt-8" aria-labelledby="seguir-title">
             <h2 id="seguir-title" class="cu-section-title mb-3">Para seguir</h2>
-            <ul class="outage-list">
+            <BulletList>
               <li>
                 A qué organismo va cada problema y con qué plazo:
                 <NuxtLink :to="localePath('/a-quien-le-reclamo-uruguay')" class="cu-link">
@@ -177,7 +177,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
                   Defensa del Consumidor</NuxtLink
                 >.
               </li>
-            </ul>
+            </BulletList>
           </section>
         </VCol>
       </VRow>
@@ -314,13 +314,6 @@ useHead({
 .outage-lead,
 .outage-prose {
   max-width: 68ch;
-}
-.outage-list {
-  padding-left: 1.1rem;
-  max-width: 72ch;
-}
-.outage-list li {
-  margin-top: 0.6rem;
 }
 .outage-steps {
   padding-left: 1.1rem;

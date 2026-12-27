@@ -28,7 +28,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 
     <section class="page-section" aria-labelledby="como-title">
       <h2 id="como-title" class="cu-block-title mb-3">Cómo lo medimos</h2>
-      <ul class="method-list">
+      <BulletList class="mb-0">
         <li>
           <strong>Mediana pedida.</strong> Un aviso, una observación, sólo con precio en dólares
           publicado como tal: una moneda deducida o un precio en pesos convertido quedan afuera. Se
@@ -48,12 +48,12 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
           Quedan afuera los avisos que declaran choque, deuda, recupero o chapa extranjera, igual
           que en la página de cada modelo.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <section class="page-section" aria-labelledby="seguir-title">
       <h2 id="seguir-title" class="cu-block-title mb-3">Para seguir</h2>
-      <ul class="method-list">
+      <BulletList class="mb-0">
         <!-- El directorio y sus páginas están en la barra "En esta sección": acá sólo lo que no. -->
         <li>
           La misma medida para
@@ -70,7 +70,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
           >
           lista uno por uno los que se movieron en los últimos días.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
@@ -157,12 +157,5 @@ useHead(() => ({
 <style scoped>
 .page-section {
   margin-bottom: 32px;
-}
-.method-list {
-  margin: 0;
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 </style>

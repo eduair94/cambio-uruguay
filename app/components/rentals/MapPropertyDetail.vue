@@ -130,9 +130,9 @@
           </dl>
           <template v-if="amenities.length">
             <h4 class="rental-map-detail__section-title">{{ t('mapAmenities') }}</h4>
-            <ul class="rental-map-detail__amenities">
+            <BulletList class="rental-map-detail__amenities mb-0">
               <li v-for="amenity in amenities" :key="amenity">{{ amenity }}</li>
-            </ul>
+            </BulletList>
           </template>
         </section>
 
@@ -547,12 +547,7 @@ onMounted(async () => {
   margin-top: 16px;
 }
 .rental-map-detail__amenities {
-  padding-left: 20px;
-  margin: 0;
   overflow-wrap: anywhere;
-}
-.rental-map-detail__amenities li + li {
-  margin-top: 4px;
 }
 .rental-map-detail__offers li + li {
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

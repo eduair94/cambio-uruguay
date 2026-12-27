@@ -49,7 +49,7 @@ buscador o datos en vivo, es una página con `<ContentPage>`.
 | `type`       | Dibuja                    | Campos                                                    |
 | ------------ | ------------------------- | --------------------------------------------------------- |
 | `text`       | Uno o más párrafos        | `text` (párrafos separados por una línea en blanco)       |
-| `list`       | Lista                     | `items`                                                   |
+| `list`       | `BulletList`              | `items`                                                   |
 | `steps`      | `StepList`                | `steps: [{ title?, text }]`, `headings: false`            |
 | `table`      | `FactTable`               | `headers: [{ title, align?, prose? }]`, `rows`, `caption` |
 | `note`       | `KeyNote`                 | `tone`, `text`, `label?`, `title?`, `icon?`               |

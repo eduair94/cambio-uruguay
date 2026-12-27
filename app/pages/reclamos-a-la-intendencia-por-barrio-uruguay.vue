@@ -119,7 +119,7 @@
     <section id="como-se-mide" class="cu-gap-below">
       <h2 class="cu-section-title mb-4">Cómo se cuenta, y qué no dice este número</h2>
       <VCard variant="flat" class="method-card pa-5 pa-md-6">
-        <ul class="method-list mb-0">
+        <BulletList class="mb-0">
           <li>
             <strong>La fuente es el volcado de la propia Intendencia.</strong> El Sistema Único de
             Reclamos se publica como datos abiertos y se relee cuando cambia su ficha. Son los
@@ -161,7 +161,7 @@
             abiertos públicos, con la ventana y la fecha a la vista. La Intendencia publica el
             volcado; esta tabla no la publica nadie.
           </li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 
@@ -330,13 +330,6 @@ useHead(() => ({
 .method-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
-}
-.method-list {
-  padding-left: 1.1rem;
-  max-width: 78ch;
-}
-.method-list li + li {
-  margin-top: 0.75rem;
 }
 .sources {
   padding-left: 1.1rem;

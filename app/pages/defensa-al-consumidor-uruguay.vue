@@ -149,9 +149,9 @@
       </VCard>
       <VCard variant="flat" class="cu-panel pa-5">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Ejemplos que enumera la ley</h3>
-        <ul class="mb-0 pl-4 text-medium-emphasis">
+        <BulletList class="mb-0 text-medium-emphasis">
           <li v-for="(c, i) in ABUSIVE_CLAUSE_EXAMPLES" :key="i">{{ c }}</li>
-        </ul>
+        </BulletList>
       </VCard>
     </section>
 

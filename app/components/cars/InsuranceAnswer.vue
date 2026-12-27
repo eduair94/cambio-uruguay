@@ -19,9 +19,9 @@
     <h3 class="text-subtitle-1 font-weight-bold mb-1">
       ¿Cuánto pagás de seguro por un {{ car.model }}?
     </h3>
-    <ul v-if="summary.length" class="text-body-2 pl-5 mb-3" data-testid="car-insurance-summary">
+    <BulletList v-if="summary.length" class="text-body-2 mb-3" data-testid="car-insurance-summary">
       <li v-for="item in summary" :key="item.cover">{{ carInsuranceSummaryLine(item) }}</li>
-    </ul>
+    </BulletList>
     <p class="text-body-2 text-medium-emphasis mb-3">
       Nadie publica el precio por modelo. Si tenés uno, contá el tuyo: es anónimo, y con
       {{ CAR_INSURANCE_MIN_ANSWERS }} respuestas mostramos el rango.

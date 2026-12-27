@@ -26,7 +26,7 @@
       :label="`Promociones hasta el ${formatIsoDay(ANTEL_MOBILE_PROMO.validUntil)}`"
     >
       <template #block>
-        <ul>
+        <BulletList>
           <li>
             Celular: 30 % menos los primeros {{ ANTEL_MOBILE_PROMO.months }} meses al contratar o
             pasar a un plan mayor. En los 24 meses del contrato, el de 130 Gigas queda en $&nbsp;{{
@@ -41,7 +41,7 @@
             }}
             de promedio, todavía más del doble que Fibra con límite 1.
           </li>
-        </ul>
+        </BulletList>
       </template>
     </KeyNote>
 
@@ -116,7 +116,7 @@
       >
         <template #item.name="{ item }"><AntelPlanName :plan="item.plan" /></template>
       </FactTable>
-      <ul>
+      <BulletList>
         <li>
           <strong>El de 40 casi no trae llamadas.</strong> Alcanza para unos
           {{ cheapestMobile.antelMinutes }} minutos a Antel, que salen del mismo saldo que los
@@ -130,7 +130,7 @@
           <strong>Con contrato también podés recargar.</strong> Por ejemplo, 3 GB por $&nbsp;58 que
           duran 24 horas, o datos sin tope durante 3 horas por $&nbsp;60.
         </li>
-      </ul>
+      </BulletList>
     </PageSection>
 
     <PageSection id="con-limite-o-sin-limite" title="Con límite o sin límite: cuestan lo mismo">

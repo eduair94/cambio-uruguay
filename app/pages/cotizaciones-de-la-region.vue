@@ -423,11 +423,11 @@
         <p class="text-body-2 mb-2">
           <strong>En esta corrida no respondieron:</strong>
         </p>
-        <ul class="tight-list text-body-2">
+        <BulletList class="text-body-2">
           <li v-for="source in failedSources" :key="source.id">
             {{ sourceName(source.id) }} — {{ source.note }}
           </li>
-        </ul>
+        </BulletList>
       </div>
     </section>
 
@@ -982,13 +982,6 @@ useHead(() => ({
 }
 .cross-table :deep(td) {
   font-variant-numeric: tabular-nums;
-}
-.tight-list {
-  margin-top: 0;
-  padding-left: 1.15rem;
-}
-.tight-list li + li {
-  margin-top: 6px;
 }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

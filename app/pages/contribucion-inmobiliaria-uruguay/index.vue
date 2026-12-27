@@ -63,9 +63,9 @@
         El documento de la intendencia y el artículo A.439 del Texto Ordenado nombran cuatro
         figuras. Con que se dé una alcanza:
       </p>
-      <ul class="plain-list mb-4">
+      <BulletList class="mb-4">
         <li v-for="quien in CI_CONTRIBUYENTES" :key="quien">{{ quien }}</li>
-      </ul>
+      </BulletList>
       <p class="note-text mb-0">
         El promitente comprador cuenta: alcanza con la
         <strong>promesa inscripta o con fecha cierta</strong>, sin escritura. Y si alquilás, la
@@ -179,12 +179,12 @@
         Porque la alícuota es sólo el impuesto. Encima van dos adicionales, los dos calculados sobre
         ese mismo importe:
       </p>
-      <ul class="plain-list mb-4">
+      <BulletList class="mb-4">
         <li v-for="adicional in CI_ADICIONALES" :key="adicional.nombre">
           <strong>{{ porcentaje(adicional.proporcion, 0) }} — {{ adicional.nombre }}.</strong>
           {{ adicional.destino }}
         </li>
-      </ul>
+      </BulletList>
       <p class="note-text mb-0">
         Entre los dos suman <strong>{{ porcentaje(adicionalesTotal, 0) }}</strong> del impuesto
         antes de que entre nada más. Y el propio documento de la intendencia avisa que la factura
@@ -202,7 +202,7 @@
         separadas—. Es la razón por la que alguien que alquila puede recibir un papel con el nombre
         «contribución» arriba.
       </p>
-      <ul class="plain-list mb-4">
+      <BulletList class="mb-4">
         <li>
           Alícuota: <strong>{{ porMil(CI_TASA_GENERAL.alicuota) }}</strong> sobre el aforo del
           inmueble (tierra y mejoras), en todos los casos.
@@ -215,7 +215,7 @@
           por cada uno de los cuatro servicios departamentales que no se presten en la zona:
           {{ CI_TASA_GENERAL.servicios.join(', ').toLowerCase() }}.
         </li>
-      </ul>
+      </BulletList>
       <p class="note-text mb-0">
         Las cuatro rebajas del {{ porcentaje(CI_TASA_GENERAL.rebajaPorServicioAusente, 0) }} son la
         tasa entera: si no se presta ninguno de los cuatro, no queda tasa. El mínimo mensual sólo
@@ -241,9 +241,9 @@
         </tbody>
       </VTable>
       <p class="section-intro text-medium-emphasis mb-3">Dónde:</p>
-      <ul class="plain-list mb-4">
+      <BulletList class="mb-4">
         <li v-for="canal in CI_CANALES_DE_PAGO" :key="canal">{{ canal }}</li>
-      </ul>
+      </BulletList>
       <p class="note-text mb-2">
         Medios admitidos: {{ CI_MEDIOS.admitidos.join(', ').toLowerCase() }}.
         <strong>{{ CI_MEDIOS.excluido }}</strong>
@@ -504,15 +504,6 @@ useHead(() => ({
 .table-note {
   font-size: var(--cu-font-list);
   line-height: 1.5;
-}
-.plain-list {
-  margin-top: 0;
-  padding-left: 1.25rem;
-}
-.plain-list li {
-  margin-bottom: 0.5rem;
-  line-height: 1.55;
-  max-width: 76ch;
 }
 .data-table {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

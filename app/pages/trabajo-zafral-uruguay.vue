@@ -74,9 +74,9 @@
     <section id="liquidacion" class="cu-gap-below">
       <h2 class="cu-section-title mb-4">Lo que se liquida el último día</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
-        <ul class="tight-list mb-4">
+        <BulletList class="mb-4">
           <li v-for="nombre in ZAFRAL_SE_LIQUIDA" :key="nombre">{{ nombre }}</li>
-        </ul>
+        </BulletList>
         <p class="mb-0">
           Las tres se calculan sobre lo que cobraste y los días que trabajaste, así que no hay un
           importe que esta página pueda publicar: las calculadoras del sitio lo resuelven con los
@@ -268,14 +268,5 @@ useHead(() => ({
   line-height: 1.6;
   max-width: 78ch;
   margin-top: 0;
-}
-
-.tight-list {
-  padding-left: 1.1rem;
-  line-height: 1.55;
-  margin-top: 0;
-}
-.tight-list li {
-  margin-bottom: 0.4rem;
 }
 </style>

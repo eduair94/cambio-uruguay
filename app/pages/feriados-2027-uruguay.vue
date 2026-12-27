@@ -197,12 +197,12 @@
         que estas fechas «se continuarán observando en el día de la semana que ocurriere, cualquiera
         que este fuera». Un feriado en domingo se pierde.
       </p>
-      <ul class="perdidos-list">
+      <BulletList>
         <li v-for="fila in enFinDeSemana" :key="fila.key">
           <strong>{{ fila.nombre }}</strong> — {{ formatoLargo(fila.observado) }}
           <span v-if="fila.pago" class="text-medium-emphasis">(y es feriado pago)</span>
         </li>
-      </ul>
+      </BulletList>
       <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
         El contraste con los móviles es el punto de toda la regla: el 18 de mayo cae martes y el 12
         de octubre también, y los dos pasan al lunes anterior justamente para no perderse en medio
@@ -515,16 +515,6 @@ useHead(() => ({
 .feriados-table {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
   border-radius: 12px;
-}
-
-.perdidos-list {
-  margin-top: 0;
-  padding-left: 1.25rem;
-}
-
-.perdidos-list li {
-  line-height: 1.7;
-  margin-top: 0.35rem;
 }
 
 /* El almanaque ------------------------------------------------------------------------------ */

@@ -198,9 +198,9 @@ completa.
       <div class="font-weight-bold mb-2">
         Lo que {{ authority.subject }} todavía no publicó (al {{ verifiedLabel }})
       </div>
-      <ul class="cu-list mb-0">
+      <BulletList class="mb-0">
         <li v-for="item in dept.notPublished" :key="item">{{ item }}</li>
-      </ul>
+      </BulletList>
     </VAlert>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded class="cu-gap-below" />

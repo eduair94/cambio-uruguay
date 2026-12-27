@@ -38,9 +38,9 @@
         El Texto Ordenado de la DGI, Título 13, artículo 2, nombra cuatro figuras. Con que se dé una
         alcanza:
       </p>
-      <ul class="plain-list mb-4">
+      <BulletList class="mb-4">
         <li v-for="quien in CONTRIBUYENTES" :key="quien">{{ quien }}</li>
-      </ul>
+      </BulletList>
       <p class="note-text mb-0">
         Si comprás, pasás a ser contribuyente <strong>el año civil siguiente</strong> al de la
         compra: quien escritura en febrero empieza a pagar el 1.º de enero del año que viene. Y en
@@ -147,11 +147,11 @@
         Además del piso por valor, el artículo 5 del Título 13 exonera por la condición del padrón o
         de su dueño:
       </p>
-      <ul class="plain-list mb-4">
+      <BulletList class="mb-4">
         <li v-for="exo in EXONERACIONES" :key="exo.literal">
           <strong>{{ exo.literal }})</strong> {{ exo.texto }}
         </li>
-      </ul>
+      </BulletList>
       <p class="note-text mb-0">
         La del literal f es la única que no se aplica sola: hay que presentar una declaración jurada
         ante la DGI dentro del plazo del ejercicio. Si todos los padrones ya están por debajo del
@@ -166,9 +166,9 @@
         Son {{ CUOTAS_ANUALES }} cuotas al año. La DGI expone la factura en su web durante los 20
         días previos a cada vencimiento.
       </p>
-      <ul class="plain-list mb-4">
+      <BulletList class="mb-4">
         <li v-for="canal in CANALES_DE_PAGO" :key="canal">{{ canal }}</li>
-      </ul>
+      </BulletList>
       <p class="note-text mb-3">
         Lo cobra la DGI, no la intendencia. La contribución inmobiliaria es otro impuesto, con otro
         calendario: cuándo vence y dónde se paga en
@@ -349,15 +349,6 @@ useHead(() => ({
 .table-note {
   font-size: var(--cu-font-list);
   line-height: 1.5;
-}
-.plain-list {
-  margin-top: 0;
-  padding-left: 1.25rem;
-}
-.plain-list li {
-  margin-bottom: 0.5rem;
-  line-height: 1.55;
-  max-width: 76ch;
 }
 .data-table {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

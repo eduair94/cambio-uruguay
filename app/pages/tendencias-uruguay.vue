@@ -200,14 +200,14 @@
           reproduce el contenido.
         </p>
         <VCard variant="flat" class="news-card pa-4">
-          <ul class="news-list">
+          <BulletList class="mb-0">
             <li v-for="item in snapshot.news" :key="item.url">
               <a :href="item.url" target="_blank" rel="noopener noreferrer nofollow">{{
                 item.title
               }}</a>
               <span class="text-medium-emphasis"> — {{ item.source }}</span>
             </li>
-          </ul>
+          </BulletList>
         </VCard>
       </section>
 
@@ -215,7 +215,7 @@
       <section class="mb-8">
         <h2 class="cu-section-title mb-3">Cómo se arma esta página</h2>
         <VCard variant="flat" class="practica pa-5">
-          <ul class="practica-list">
+          <BulletList class="mb-0">
             <li>
               <strong>Tres fuentes públicas, leídas cada 3 horas:</strong> el RSS de tendencias
               diarias de Google para Uruguay, la edición uruguaya de Google Noticias y los listados
@@ -249,14 +249,14 @@
               resto. Una lista corta en silencio se ve igual que un día tranquilo, y no son lo
               mismo.
             </li>
-          </ul>
+          </BulletList>
         </VCard>
       </section>
 
       <!-- Recirculation -->
       <section class="mb-4">
         <h2 class="cu-section-title mb-1">Si viniste por alguno de estos temas</h2>
-        <ul class="practica-list">
+        <BulletList class="mb-0">
           <li>
             <NuxtLink to="/dolar-hoy">El dólar hoy</NuxtLink> — la pizarra de todas las casas, en
             vivo.
@@ -274,7 +274,7 @@
             <NuxtLink to="/buscar">Buscar en el sitio</NuxtLink> — si tu pregunta no está acá
             arriba.
           </li>
-        </ul>
+        </BulletList>
       </section>
     </template>
   </VContainer>
@@ -497,16 +497,12 @@ useHead(() => ({
   white-space: nowrap;
 }
 
-.headlines,
-.news-list,
-.practica-list {
+.headlines {
   margin-bottom: 0;
   padding-left: 1.1rem;
 }
 
-.headlines li,
-.news-list li,
-.practica-list li {
+.headlines li {
   margin-bottom: 0.5rem;
   line-height: 1.5;
 }

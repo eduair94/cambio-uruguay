@@ -69,9 +69,9 @@
         El mismo artículo tiene un segundo inciso que ninguna tabla de plazos muestra, y le cambia
         el resultado justo a quien más lo necesita.
       </p>
-      <ul class="plain-list mb-0">
+      <BulletList class="mb-0">
         <li v-for="(item, index) in SURVIVOR_LIFELONG_CASES" :key="index">{{ item }}</li>
-      </ul>
+      </BulletList>
     </VCard>
 
     <h2 class="cu-block-title mb-4">Hijos y padres: hasta cuándo</h2>
@@ -406,14 +406,5 @@ useHead(() => ({
 
 .sources li {
   margin-top: 0.35rem;
-}
-
-.plain-list {
-  padding-left: 1.1rem;
-  margin: 0;
-}
-
-.plain-list li {
-  margin-top: 0.4rem;
 }
 </style>

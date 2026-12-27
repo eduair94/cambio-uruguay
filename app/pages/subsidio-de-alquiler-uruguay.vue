@@ -184,15 +184,15 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
           <!-- 4. A quién va dirigido y qué piden -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">A quién va dirigido</h2>
-            <ul class="subsidy-list mb-5">
+            <BulletList class="mb-5">
               <li v-for="group in priorityGroups" :key="group">{{ group }}</li>
-            </ul>
+            </BulletList>
             <h3 class="text-h6 font-weight-bold mb-3">Lo que piden además del ingreso</h3>
-            <ul class="subsidy-list">
+            <BulletList>
               <li v-for="requirement in requirements" :key="requirement.id">
                 <strong>{{ requirement.label }}</strong> — {{ requirement.detail }}
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-2 text-medium-emphasis subsidy-prose mt-4">
               La categoría 5 del BCU y el clearing no son lo mismo, y la diferencia decide
               postulaciones:
@@ -220,11 +220,11 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
               Porque no las pudimos sostener con una fuente oficial vigente, y una cifra sin fuente
               en una decisión de vivienda es peor que ninguna.
             </p>
-            <ul class="subsidy-list">
+            <BulletList>
               <li v-for="item in unpublished" :key="item.id">
                 <strong>{{ item.what }}</strong> — {{ item.why }}
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -239,7 +239,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
           <!-- 7. Fuentes y vecinos -->
           <section class="mb-4">
             <h2 class="cu-section-title mb-3">Fuentes</h2>
-            <ul class="subsidy-list mb-6">
+            <BulletList class="mb-6">
               <li v-for="source in sources" :key="source.id">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
                   source.label
@@ -248,7 +248,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
                   — la ficha muestra la fecha {{ displayDate(source.shownAt) }}
                 </template>
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-2 subsidy-prose">
               Si lo que necesitás es firmar un contrato en el mercado y no te alcanza la garantía,
               la comparación está en
@@ -496,13 +496,6 @@ useHead(() => ({
 .subsidy-lead,
 .subsidy-prose {
   max-width: 68ch;
-}
-.subsidy-list {
-  padding-left: 1.1rem;
-  max-width: 72ch;
-}
-.subsidy-list li {
-  margin-top: 0.5rem;
 }
 .subsidy-table :deep(th) {
   font-weight: 700;

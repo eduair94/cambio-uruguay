@@ -18,7 +18,7 @@
       title="Con qué comparamos cada terreno"
       intro="Cuando un aviso dice que pide menos o más que los parecidos, es contra otros avisos de hoy."
     >
-      <ul class="cu-list cu-prose">
+      <BulletList>
         <li>
           Hasta 14 lotes de otros anunciantes, en la misma zona o en la que la contiene. De cada
           inmobiliaria entran dos como máximo.
@@ -36,7 +36,7 @@
           Las chacras se comparan sólo con chacras. Los campos no se comparan: su precio depende del
           suelo.
         </li>
-      </ul>
+      </BulletList>
       <p class="cu-measure">
         Lo probamos con 5.121 lotes: calculamos cuánto pediría cada uno a partir de los avisos de
         otros anunciantes. Cuando los parecidos piden precios cercanos entre sí, la mitad de las
@@ -53,7 +53,7 @@
     </PageSection>
 
     <PageSection id="lo-que-no-sabemos" title="Lo que no sabemos">
-      <ul class="cu-list cu-prose">
+      <BulletList>
         <li>En cuánto se termina vendiendo cada terreno. Sólo vemos lo que pide el aviso.</li>
         <li>
           Si se puede construir. Los mapas oficiales de suelo y de inundación no cubren todo el
@@ -65,7 +65,7 @@
         </li>
         <li>Si tiene deudas, embargos o problemas de título.</li>
         <li>Si sigue a la venta en este momento: un aviso puede quedar publicado de más.</li>
-      </ul>
+      </BulletList>
     </PageSection>
 
     <PageSection

@@ -147,7 +147,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
         </h2>
       </VCardItem>
       <VCardText class="text-body-2" style="max-width: 75ch">
-        <ul class="pl-4 mb-2">
+        <BulletList class="mb-2">
           <li class="mb-1">
             <strong>Para contactar al anunciante.</strong> El teléfono, el chat y el formulario
             viven en el portal. Acá cada ficha enlaza al aviso original y ahí termina nuestro
@@ -167,7 +167,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
             real: un aviso puede estar publicado un rato antes de aparecer acá, y uno dado de baja
             puede seguir visible hasta la próxima lectura.
           </li>
-        </ul>
+        </BulletList>
         <p class="mb-0">
           Lo honesto es esto: para <em>encontrar</em> conviene mirarlos todos de una vez, y para
           <em>cerrar</em> hay que ir al aviso original. Las dos cosas se usan juntas.

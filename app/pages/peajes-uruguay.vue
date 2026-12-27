@@ -126,12 +126,12 @@
         <VCol v-for="group in plazasByRoute" :key="group.route" cols="12" sm="6" md="4">
           <VCard variant="flat" class="plaza-card pa-5 h-100">
             <div class="plaza-route mb-3">{{ group.route }}</div>
-            <ul class="plaza-list">
+            <BulletList>
               <li v-for="plaza in group.plazas" :key="plaza.name">
                 <strong>{{ plaza.name }}</strong> — {{ plaza.km }}
                 <span class="d-block text-caption text-medium-emphasis">{{ plaza.operator }}</span>
               </li>
-            </ul>
+            </BulletList>
           </VCard>
         </VCol>
       </VRow>
@@ -144,12 +144,12 @@
         Las exoneraciones generales valen en cualquier peaje del país y salen de los arts. 19 y 20
         del Reglamento.
       </p>
-      <ul class="plain-list mb-8">
+      <BulletList class="mb-8">
         <li v-for="exemption in TOLL_EXEMPTIONS" :key="exemption.who">
           {{ exemption.who }}
           <span class="text-caption text-medium-emphasis">({{ exemption.article }})</span>
         </li>
-      </ul>
+      </BulletList>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">Y siete exoneraciones por dónde vivís</h3>
       <p class="section-intro mb-5">
@@ -233,9 +233,9 @@
         >; qué tarifa toma el ministerio en cada caso no lo precisa la norma, así que la cuenta va
         con su base a la vista y no como importe cerrado. Los casos que la habilitan son cuatro:
       </p>
-      <ul class="plain-list">
+      <BulletList>
         <li v-for="item in TOLL_FINE_CASES" :key="item">{{ item }}</li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- Cuándo cambia -->
@@ -436,15 +436,11 @@ useHead(() => ({
   color: var(--cu-primary-ink);
 }
 
-.plaza-list,
-.plain-list,
 .sources {
   margin-top: 0;
   padding-left: 1.25rem;
 }
 
-.plaza-list li,
-.plain-list li,
 .sources li {
   margin-top: 0.4rem;
 }

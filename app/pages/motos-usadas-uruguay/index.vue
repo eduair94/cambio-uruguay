@@ -175,7 +175,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
     <section id="como-leer" class="hub-section">
       <h2 class="cu-section-title">Cómo leer estos datos</h2>
-      <ul class="guide-list">
+      <BulletList class="mb-0">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados. En
           Uruguay las transferencias de usados no se publican por modelo, así que lo que se puede
@@ -235,7 +235,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           al aviso original.
         </li>
         <li v-if="sourceLine">Fuentes leídas: {{ sourceLine }}. {{ COVERAGE_LIMIT_NOTE }}</li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- ── Seguí con el detalle ───────────────────────────────────────────── -->
@@ -532,14 +532,6 @@ useHead(() => ({
 }
 .hub-section h2 {
   margin: 0 0 12px;
-}
-.guide-list {
-  margin: 0;
-  padding-left: 20px;
-  max-width: 76ch;
-}
-.guide-list li {
-  margin-top: 8px;
 }
 .section-note {
   margin: 12px 0 0;

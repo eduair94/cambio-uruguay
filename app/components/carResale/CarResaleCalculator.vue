@@ -72,7 +72,7 @@
           :value="formatCarUsd(budget.maxPurchaseUsd)"
         />
         <p v-else class="font-weight-bold">Con estos números no cierra a ningún precio.</p>
-        <ul class="mt-3 text-body-2 pl-4">
+        <BulletList class="mt-3 text-body-2">
           <li>
             En tres años se vendería a unos <b>{{ formatCarUsd(budget.saleUsd) }}</b
             >: conserva el <b>{{ carReportPercent(keep3) }}</b
@@ -96,7 +96,7 @@
             >.
           </li>
           <li>Falta restar el seguro y el mantenimiento.</li>
-        </ul>
+        </BulletList>
       </template>
       <p v-else class="text-body-2 text-medium-emphasis">
         Completá el precio de acá y lo que sale traerlo, y te decimos hasta cuánto pagar.

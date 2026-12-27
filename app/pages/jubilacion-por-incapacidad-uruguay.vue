@@ -89,11 +89,11 @@
           <!-- 3. Los mínimos de actividad -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Cuántos años de aportes piden</h2>
-            <ul class="inc-list mb-4">
+            <BulletList class="mb-4">
               <li v-for="rule in serviceRules" :key="rule.id">
                 <strong>{{ rule.label }}</strong> — {{ rule.detail }}
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-2 inc-note">
               El corte de los seis meses va por edad cumplida: con 25 justos todavía son seis meses;
               desde los 26, dos años.
@@ -129,17 +129,17 @@
               <strong>{{ fallbackShare }}&nbsp;%</strong> del sueldo básico jubilatorio.
             </p>
             <p class="text-subtitle-2 font-weight-bold inc-sub">Los complementos que se suman</p>
-            <ul class="inc-list mb-3">
+            <BulletList class="mb-3">
               <li v-for="complement in complements" :key="complement.id">
                 <strong>+{{ complement.percent }}&nbsp;%</strong> — {{ complement.label }}
               </li>
-            </ul>
+            </BulletList>
             <p class="text-body-2 inc-note mb-2">
               Un hijo cuenta para el 20&nbsp;% si cumple alguna de estas cuatro condiciones:
             </p>
-            <ul class="inc-list mb-0">
+            <BulletList class="mb-0">
               <li v-for="condition in childConditions" :key="condition">{{ condition }}</li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- 5. El piso, y la asimetría -->
@@ -170,9 +170,9 @@
               prestación: es la <strong>evaluación de incapacidad</strong>. Es presencial y lo que
               pide es esto:
             </p>
-            <ul class="inc-list mb-4">
+            <BulletList class="mb-4">
               <li v-for="doc in evaluationDocs" :key="doc">{{ doc }}</li>
-            </ul>
+            </BulletList>
             <p class="text-body-1 inc-prose">
               La revisión de un subsidio ya en curso se pide
               <strong>desde {{ reviewLeadDays }} días antes de que venza</strong> la prestación: es
@@ -220,9 +220,9 @@
           <!-- 8. Los controles -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Los controles no terminan con el alta</h2>
-            <ul class="inc-list mb-0">
+            <BulletList class="mb-0">
               <li v-for="control in controls" :key="control">{{ control }}</li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- 9. Qué régimen rige -->
@@ -271,7 +271,7 @@
           <!-- 12. Seguir por acá -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Seguir por acá</h2>
-            <ul class="inc-list">
+            <BulletList>
               <li>
                 <NuxtLink :to="localePath('/pension-a-la-vejez-uruguay')">
                   Pensión a la vejez e invalidez </NuxtLink
@@ -302,7 +302,7 @@
                 <NuxtLink :to="localePath('/iass-uruguay')"> IASS </NuxtLink>— el impuesto que grava
                 las pasividades, que es lo que pasa a ser la jubilación por incapacidad.
               </li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- 13. Fuentes -->
@@ -557,16 +557,6 @@ useHead(() => ({
   .inc-dl dd {
     margin-bottom: 0.6rem;
   }
-}
-
-.inc-list {
-  margin-top: 0;
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.inc-list li + li {
-  margin-top: 0.5rem;
 }
 
 .inc-unpublished {

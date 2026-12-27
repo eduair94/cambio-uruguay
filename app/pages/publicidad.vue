@@ -107,9 +107,9 @@
           <!-- Lo que no se vende -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">{{ t('publicidad.notSoldTitle') }}</h2>
-            <ul class="publicidad-list">
+            <BulletList>
               <li v-for="item in notSold" :key="item">{{ item }}</li>
-            </ul>
+            </BulletList>
           </section>
 
           <!-- Reglas -->
@@ -285,15 +285,6 @@ useHead({
 
 .publicidad-format__facts dd {
   margin: 0;
-}
-
-.publicidad-list {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.publicidad-list li {
-  margin-top: 6px;
 }
 
 .publicidad-rule {

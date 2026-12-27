@@ -158,9 +158,9 @@
         Se deja de aportar cuando ocurre <strong>lo primero</strong> de estas cuatro cosas. Son los
         literales A a D del art. 3.
       </p>
-      <ul class="plain-list">
+      <BulletList>
         <li v-for="cause in SOLIDARITY_END_CAUSES" :key="cause">{{ cause }}</li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- El adicional -->
@@ -213,7 +213,7 @@
         El aporte es una deducción admitida del IRPF, así que no se paga «encima» del impuesto: baja
         la base.
       </p>
-      <ul class="plain-list">
+      <BulletList>
         <li>
           <NuxtLink :to="localePath('/herramientas/calculadora-sueldo-liquido')"
             >La calculadora de sueldo líquido</NuxtLink
@@ -236,7 +236,7 @@
             >la beca del Fondo de Solidaridad</NuxtLink
           >: quién la recibe, cuánto es y hasta cuándo se pide.
         </li>
-      </ul>
+      </BulletList>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -481,13 +481,11 @@ useHead(() => ({
   font-size: var(--cu-font-list);
 }
 
-.plain-list,
 .sources {
   margin-top: 0;
   padding-left: 1.25rem;
 }
 
-.plain-list li,
 .sources li {
   margin-top: 0.4rem;
 }

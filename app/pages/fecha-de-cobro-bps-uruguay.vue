@@ -257,9 +257,9 @@
       Los pagos a domicilio en Montevideo y las giras de pago en el interior siguen como siempre.
     </p>
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6">
-      <ul class="plain-list mb-0">
+      <BulletList class="mb-0">
         <li v-for="doc in BPS_REQUIRED_DOCUMENTS" :key="doc">{{ doc }}</li>
-      </ul>
+      </BulletList>
     </VAlert>
 
     <!-- `:emit-schema="false"`: el FAQPage de esta página va en su propio `@graph`, abajo.
@@ -475,12 +475,5 @@ useHead(() => ({
 }
 .sources li {
   margin-bottom: 4px;
-}
-.plain-list {
-  padding-left: 1.1rem;
-  margin: 0;
-}
-.plain-list li {
-  margin-bottom: 6px;
 }
 </style>

@@ -213,11 +213,11 @@
           {{ asOfLabel }}
         </VChip>
       </div>
-      <ul class="changes-list">
+      <BulletList class="changes-list mb-0">
         <li v-for="c in changes" :key="c.id">
           <strong>{{ c.name }}</strong> — {{ c.text }}
         </li>
-      </ul>
+      </BulletList>
     </VCard>
 
     <!-- Methodology -->
@@ -330,7 +330,7 @@
           <VIcon size="16" color="primary" class="mr-1">mdi-shield-alert-outline</VIcon>
           Cómo reconocer una estafa de “préstamo sin clearing”
         </p>
-        <ul class="warn-list">
+        <BulletList class="warn-list mb-0">
           <li>
             <strong>Te piden un adelanto.</strong> Ningún prestamista legal cobra “gastos de
             gestión”, “sellado” o “seguro” <em>antes</em> de darte la plata. Si te piden depositar
@@ -348,7 +348,7 @@
             <strong>La tasa no aparece por ningún lado.</strong> Por la Ley 18.212 hay un tope de
             usura; quien no publica su tasa suele estar arriba de él.
           </li>
-        </ul>
+        </BulletList>
         <p class="text-caption text-medium-emphasis mb-0 mt-3">
           Más señales y qué hacer si ya caíste, en
           <NuxtLink :to="localePath('/estafas-uruguay')" class="loantier-link">
@@ -1560,19 +1560,18 @@ useHead(() => ({
 }
 
 /* Changes --------------------------------------------------------------- */
-.changes-list,
-.warn-list,
 .plist,
 .src-list {
   margin: 0;
   padding-left: 18px;
 }
 
-.changes-list li,
 .warn-list li {
-  margin-bottom: 6px;
   font-size: 0.875rem;
-  line-height: 1.5;
+}
+
+.changes-list li {
+  font-size: 0.875rem;
 }
 
 /* Clearing table -------------------------------------------------------- */
