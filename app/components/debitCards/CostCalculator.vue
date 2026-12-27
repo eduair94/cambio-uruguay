@@ -4,7 +4,7 @@
 -->
 <template>
   <SurfaceCard>
-    <VRow dense>
+    <VRow density="comfortable">
       <VCol cols="12" sm="7">
         <VSelect
           v-model="cardId"
@@ -69,7 +69,7 @@
       icon="mdi-swap-horizontal"
       class="mt-4"
     >
-      <VRow dense>
+      <VRow density="comfortable">
         <VCol cols="12" sm="6">
           <DecimalField
             :model-value="reference"

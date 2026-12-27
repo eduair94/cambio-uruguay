@@ -74,9 +74,21 @@
       </dl>
     </div>
 
-    <p class="cu-prose mb-4">
-      <strong>Para quién:</strong> <span>{{ card.bestFor }}</span>
-    </p>
+    <div class="debit-ficha__for">
+      <p class="cu-prose mb-0">
+        <strong>Para quién:</strong> <span>{{ card.bestFor }}</span>
+      </p>
+      <VBtn
+        v-if="pagePath"
+        :to="localePath(pagePath)"
+        variant="tonal"
+        color="primary"
+        append-icon="mdi-arrow-right"
+        :aria-label="`Ver la ficha de ${card.name}`"
+      >
+        Ver la ficha
+      </VBtn>
+    </div>
 
     <CollapsibleSection title="Costos, ventajas y fuentes">
       <p class="cu-prose">{{ card.verdict }}</p>
@@ -93,7 +105,7 @@
           >Cómo funciona ese rendimiento</NuxtLink
         >
       </p>
-      <VRow dense class="mb-2">
+      <VRow density="compact" class="mb-2">
         <VCol v-for="list in opinions" :key="list.title" cols="12" md="6">
           <h4 class="text-subtitle-2 mb-1">{{ list.title }}</h4>
           <ul class="cu-list-reset text-body-2">
@@ -126,18 +138,6 @@
         note="Comentarios de uruguayos sobre el emisor, sin editar. El saldo de esas opiniones entra en la reputación, junto con la nota de la app en las tiendas."
       />
     </CollapsibleSection>
-
-    <div v-if="pagePath" class="cu-actions mt-4">
-      <VBtn
-        :to="localePath(pagePath)"
-        variant="tonal"
-        color="primary"
-        append-icon="mdi-arrow-right"
-        :aria-label="`Ver la ficha de ${card.name}`"
-      >
-        Ver la ficha
-      </VBtn>
-    </div>
   </VCard>
 </template>
 
@@ -314,6 +314,13 @@ const opinions = computed(() => [
   margin: 0;
   font-weight: 600;
 }
+.debit-ficha__for {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cu-space-4);
+  margin-bottom: var(--cu-space-4);
+}
 
 @media (max-width: 959px) {
   .debit-ficha__facts {
@@ -324,6 +331,10 @@ const opinions = computed(() => [
 /* The points say the same as the letter beside them, to the reader who needs the exact figure: on a
    phone they go under it and the name keeps the width. */
 @media (max-width: 599px) {
+  .debit-ficha__for {
+    flex-direction: column;
+    align-items: stretch;
+  }
   .debit-ficha__score {
     flex-direction: column;
     gap: var(--cu-space-1);

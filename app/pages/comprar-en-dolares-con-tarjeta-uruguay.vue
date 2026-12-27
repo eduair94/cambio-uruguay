@@ -32,7 +32,7 @@
     </PageSection>
 
     <PageSection id="los-dos-costos" title="De dónde sale cada costo" free>
-      <EngravedHead art="ficha-costos">
+      <EngravedHead art="paso-monedas">
         <h3 class="cu-block-title mb-1">La comisión</h3>
         <p class="mb-0">
           Es un porcentaje de la compra, a veces con un cargo fijo, y lleva IVA encima. Prex cobra
