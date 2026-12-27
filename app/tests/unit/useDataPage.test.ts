@@ -33,7 +33,12 @@ afterEach(() => {
 describe('useDataPage', () => {
   it('sends the page that ran out of data to its directory', async () => {
     nuxt({ keys: { marca: 'james' }, page: null, groups: [] })
-    await expect(useDataPage('/x', fallback)).rejects.toMatchObject({ statusCode: 404 })
+    // Unit tests run as the browser (vitest.config.ts), where the page keeps waiting while the router
+    // replaces it: an error there would cover the directory it is going to.
+    const settled = vi.fn()
+    useDataPage('/x', fallback).then(settled, settled)
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(settled).not.toHaveBeenCalled()
     expect(navigateTo).toHaveBeenCalledWith(
       { path: '/lista/james' },
       { redirectCode: 302, replace: true }
