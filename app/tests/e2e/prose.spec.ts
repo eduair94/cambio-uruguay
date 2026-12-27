@@ -5,11 +5,12 @@ import { expect, test } from '@playwright/test'
 // A long text is stored as one string with a line per idea (`utils/prose.ts`) and drawn by <ProseText>.
 // A page that prints it with {{ }} shows the dashes in the middle of a paragraph and nothing fails, so
 // this reads the server HTML of every page that has no parameter, plus the ones drawn from a catalogue.
-const PAGES_DIR = join(__dirname, '..', '..', 'pages')
+const PAGES_DIR = join(import.meta.dirname, '..', '..', 'pages')
 const CATEGORIES = [
-  ...readFileSync(join(__dirname, '..', '..', 'utils', 'importCategories.ts'), 'utf8').matchAll(
-    /^\s+slug: '([a-z0-9-]+)'/gm
-  ),
+  ...readFileSync(
+    join(import.meta.dirname, '..', '..', 'utils', 'importCategories.ts'),
+    'utf8'
+  ).matchAll(/^\s+slug: '([a-z0-9-]+)'/gm),
 ].map(match => `/importar/${match[1]}`)
 
 function staticPages(dir = PAGES_DIR, prefix = ''): string[] {
@@ -26,8 +27,8 @@ function staticPages(dir = PAGES_DIR, prefix = ''): string[] {
 function rawLines(html: string): string[] {
   const text = html
     .replace(/<(script|style|textarea|pre|code)\b[\s\S]*?<\/\1>/g, '')
-    .replace(/<[^>]+>/g, '\u0000')
-  return [...text.matchAll(/\n- [^\u0000\n]{0,80}/g)].map(match => match[0].trim())
+    .replace(/<[^>]+>/g, '<>')
+  return [...text.matchAll(/\n- [^<\n]{0,80}/g)].map(match => match[0].trim())
 }
 
 test('no page prints the lines of a stored text raw', async ({ request }) => {

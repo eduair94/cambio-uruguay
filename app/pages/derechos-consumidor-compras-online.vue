@@ -142,8 +142,9 @@
         density="comfortable"
         icon="mdi-gavel"
         class="mb-4"
-        ><ProseText class="mb-0" :text="delivery.intro"
-      /></VAlert>
+      >
+        <ProseText class="mb-0" :text="delivery.intro" />
+      </VAlert>
       <VCard variant="flat" class="letter pa-4 pa-sm-5">
         <div class="complaint-builder mb-4">
           <div class="d-flex align-center ga-2 mb-4">

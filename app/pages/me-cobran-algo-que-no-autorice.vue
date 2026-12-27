@@ -51,9 +51,9 @@
           <SourceChips :sources="action.sources" />
         </StepListItem>
       </StepList>
-      <VAlert type="warning" variant="tonal" density="comfortable" icon="mdi-help-rhombus-outline"
-        ><ProseText class="mb-0" :text="STOP_ACTIONS_GAP"
-      /></VAlert>
+      <VAlert type="warning" variant="tonal" density="comfortable" icon="mdi-help-rhombus-outline">
+        <ProseText class="mb-0" :text="STOP_ACTIONS_GAP" />
+      </VAlert>
     </section>
 
     <!-- Quién hace qué -->

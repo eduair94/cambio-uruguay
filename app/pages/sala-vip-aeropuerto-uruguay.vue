@@ -360,8 +360,9 @@
               variant="tonal"
               density="compact"
               class="my-3 text-caption"
-              ><ProseText class="mb-0" :text="lounge.status"
-            /></VAlert>
+            >
+              <ProseText class="mb-0" :text="lounge.status" />
+            </VAlert>
             <div class="text-caption text-medium-emphasis mb-1 font-weight-bold">Entran</div>
             <div class="d-flex flex-wrap ga-1 mb-3">
               <VChip v-for="n in lounge.networks" :key="n" size="x-small" variant="outlined">
