@@ -5932,26 +5932,40 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'salir-de-deudas-de-tarjeta-uruguay',
-    title: 'Deudas de tarjeta: con el mínimo no salís',
+    title: 'Deudas de tarjeta: con el mínimo salís lento',
     description:
-      'Lo que no pagás va al rotativo y los intereses se cobran sobre intereses. Bola de nieve ordena por monto y avalancha por tasa, que paga menos en total.',
+      'El mínimo cubre los intereses y sólo una parte de la deuda. Bola de nieve ordena por monto y avalancha por tasa, que es la que paga menos en total.',
     tag: 'TARJETA',
-    updatedAt: '2026-07-18',
+    // El 27/12/2026 se corrigió contra el art. 19 de la Ley 19.731: decía que pagando el mínimo se
+    // acumulaban intereses sobre intereses, y el mínimo legal cubre TODOS los intereses devengados,
+    // los cargos y un porcentaje del capital. La capitalización es de quien paga menos que eso.
+    updatedAt: '2026-12-27',
     sections: [
       {
         heading: 'Por qué el pago mínimo es una trampa',
-        body: 'Porque todo lo que no pagás queda financiado a la tasa del rotativo, de las más caras del mercado. Para salir, empezá por dejar de pagar solo el mínimo.',
+        body: 'Porque baja la deuda muy de a poco, y todo lo que no pagás queda financiado a la tasa del rotativo, de las más caras del mercado. Para salir, pagá más que el mínimo.',
         blocks: [
           {
             type: 'text',
-            text: 'Al mes siguiente pagás intereses sobre ese saldo. Si volvés a pagar el mínimo, los intereses se siguen acumulando sobre lo que queda.',
+            text: 'La ley fija qué tiene que cubrir, por lo menos, el pago mínimo (Ley 19.731, art. 19):',
           },
           {
             type: 'list',
             items: [
-              '**Aunque pagues puntualmente** todos los meses, la deuda puede casi no bajar.',
-              '**Si seguís consumiendo**, incluso puede subir.',
-              '**Para qué está diseñado:** para que sigas pagando intereses el mayor tiempo posible, no para que salgas de la deuda.',
+              '**Todos los intereses** generados hasta la fecha de pago.',
+              '**Los cargos** por uso y mantenimiento de la tarjeta de ese mes.',
+              '**Un porcentaje de lo que debés**, contando las compras del mes. Es el que acordaste en el contrato.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Un ejemplo nuestro, con una deuda de $ 10.000 y un porcentaje del 10 %: el primer mes la deuda baja $ 1.000 y el segundo, $ 900. Cada pago baja menos que el anterior.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si seguís comprando**, casi no baja: en ese mismo ejemplo, con $ 1.000 de compras por mes, después de doce pagos todavía debés unos $ 9.300.',
+              '**Mientras tanto**, todos los meses pagás intereses por lo que queda.',
             ],
           },
         ],
@@ -5962,7 +5976,13 @@ export const redditGuides: readonly Guide[] = [
         blocks: [
           {
             type: 'text',
-            text: 'Los intereses del mes siguiente se calculan sobre esa parte impaga y se suman al saldo: terminás pagando intereses sobre intereses. Por eso la deuda puede crecer sola aunque no compres nada nuevo.',
+            text: 'Los intereses del mes siguiente se calculan sobre esa parte impaga. Si pagás por lo menos el mínimo, quedan cubiertos con ese pago.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Pagar menos que el mínimo sí la agranda',
+            text: 'Quedás en atraso: a la deuda se le suman los intereses que no cubriste y los de mora. Ahí puede crecer aunque no compres nada nuevo.',
           },
           {
             type: 'steps',
@@ -6062,6 +6082,13 @@ export const redditGuides: readonly Guide[] = [
       { label: 'Tarjetas de crédito', to: '/tarjetas-de-credito-uruguay' },
       { label: 'Saldar deudas', to: '/saldar-deudas-uruguay' },
       { label: 'Entender TEA, TNA y CFT', to: '/guias/entender-tea-tna-y-cft' },
+    ],
+    sources: [
+      {
+        label: 'Ley 19.731, art. 19: qué tiene que cubrir el pago mínimo de la tarjeta de crédito',
+        url: 'https://www.impo.com.uy/bases/leyes/19731-2018/19',
+        publisher: 'IMPO',
+      },
     ],
     steps: [
       {
@@ -9080,7 +9107,7 @@ export const redditGuides: readonly Guide[] = [
             type: 'note',
             tone: 'warning',
             title: 'La trampa del pago mínimo',
-            text: 'Si pagás solo el mínimo, casi todo se va en intereses. El capital casi no baja y la deuda se alarga por años.',
+            text: 'El mínimo cubre los intereses y sólo una parte de lo que debés (Ley 19.731, art. 19). El capital baja de a poco y la deuda se alarga. Si pagás menos que el mínimo, los intereses sin cubrir se suman.',
           },
           {
             type: 'text',
