@@ -107,7 +107,9 @@
           v-bind="field"
           @update:model-value="changeBand"
           ><template #selection
-            ><span>{{ compactBandLabel(query.band) }}</span></template
+            ><span :data-share-filter="bandLabel(query.band)">{{
+              compactBandLabel(query.band)
+            }}</span></template
           ></VSelect
         >
         <ShareButtons

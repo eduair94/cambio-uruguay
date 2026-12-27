@@ -76,15 +76,19 @@ const privateRoutes = [
   ...EXCLUDED_ROUTES.filter(route => !SHAREABLE_EXCLUDED.has(route)),
   '/mi-lista',
 ]
-const keys = (value: string) => new Set(value.split(' '))
+const keys = (value: string) => new Set(value.trim().split(/\s+/))
 // A filter missing here is dropped from the short link without a word: whoever opens it sees another
 // search. Until 2026-12-27 that happened to cars' size, sale speed, parts, owners' score and costs, and to
-// ten of the rentals'. tests/unit/sharedLinkFilters.test.ts compares these lists with each directory's own.
+// ten of the rentals'. tests/unit/shareFilterLabels.test.ts compares these lists with each directory's own.
 const carFilters = keys(
   'estado q brand model yearMin yearMax kmMax l100Max priceMin priceMax fuel transmission body size sale rep repcosto puntaje doors color department seller source priceDrop opportunity noRisk dealerBelow sinceDays costKm cover costMax patenteMax sort page tier category measured'
 )
 const rentalFilters = keys(
-  'availability q department departamento neighborhood neighborhoods type types sinBarrios sinTipos sinPortales sinPalabras residencias dias bajo plazo sinMuebles sinNoche source bedrooms bedroomsExact bathrooms areaMin areaMax currency priceMin priceMax monthlyMax expensesMax multi pets parking furnished garantia guarantees comodidades amenities gc withExpenses dueno owner agency servicios sedes radio radioKm sort page perPage view'
+  `availability q department departamento neighborhood neighborhoods type types sinBarrios sinTipos
+  sinPortales sinPalabras residencias dias bajo plazo sinMuebles sinNoche source bedrooms bedroomsExact
+  bathrooms areaMin areaMax currency priceMin priceMax monthlyMax expensesMax multi pets parking
+  furnished garantia guarantees comodidades amenities gc withExpenses dueno owner agency servicios sedes
+  radio radioKm sort page perPage view`
 )
 const propertyFilters = keys(
   'q department locality neighborhood zone type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity seller agency dueno owner photos recent rent minYield rentDeal sort page perPage view keys'

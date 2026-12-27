@@ -145,7 +145,7 @@ import {
   type SharedLinkResponse,
 } from '~/utils/sharedLinks'
 import { renderShareCard } from '~/utils/shareCard'
-import { joinShareFilters, pageShareFilters } from '~/utils/shareFilters'
+import { pageShareFilters } from '~/utils/shareFilters'
 import { publicShareSummary } from '~/utils/shareSummary'
 
 const props = withDefaults(
@@ -304,14 +304,16 @@ async function openShare() {
     props.text || document.title || t('share.defaultText'),
     SHARED_LINK_TITLE_LENGTH
   )
-  shareDescription.value = normalizeShareText(
-    props.description ||
-      joinShareFilters(filters, SHARED_LINK_DESCRIPTION_LENGTH) ||
-      publicShareSummary(path, locale.value) ||
-      document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content ||
-      '',
-    SHARED_LINK_DESCRIPTION_LENGTH
-  )
+  // The message takes every filter, however many: only the text the server prints has a limit.
+  shareDescription.value =
+    filters.join(' · ') ||
+    normalizeShareText(
+      props.description ||
+        publicShareSummary(path, locale.value) ||
+        document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content ||
+        '',
+      SHARED_LINK_DESCRIPTION_LENGTH
+    )
   track('share_open', {
     content_path: route.path,
     has_filters: hasFilters.value,

@@ -183,7 +183,7 @@ export const CAR_COMPARISON_MESSAGES = {
     remove: 'Remove {name}',
     empty: 'Start with the cars you are considering',
     emptyHelp:
-      'Search by make or model and add two or three listings. You can also start with Compare this car on any listing page.',
+      'Search by make or model and add two or three listings. You can also start with the Compare button on any listing.',
     oneMore: 'Add another car to compare the differences.',
     searchLabel: 'Make, model or trim',
     searchPlaceholder: 'For example: Onix, Corolla or Gol',

@@ -86,6 +86,18 @@ describe('what the preview of a short link says', () => {
       '1 bedroom',
     ])
     expect(
+      sharedFilterLabels(
+        `${RENTALS}?source=infocasas&availability=hide_multiple&sinNoche=1&multi=1`,
+        'es'
+      )
+    ).toEqual([
+      'Ocultar posibles precios por noche',
+      'En más de un portal',
+      'Sin reportes de 2+ usuarios',
+      'InfoCasas',
+    ])
+    expect(sharedFilterLabels(`${RENTALS}?sinPortales=facebook`, 'es')).toHaveLength(1)
+    expect(
       sharedFilterLabels('/motos-usadas-uruguay?departamento=salto&kmMax=20000', 'es')
     ).toEqual(['Salto', 'Hasta 20.000 km'])
     expect(sharedFilterLabels('/guias?q=dolar', 'es')).toEqual([])
@@ -107,6 +119,10 @@ describe('what the preview of a short link says', () => {
       'chevrolet-llama099',
       'llama099,llama099',
       'gpu-llama099',
+      // Names every object has: «in» took them for a filter and printed the function.
+      'toString',
+      'constructor',
+      '__proto__',
     ]
     for (const [path, keys] of Object.entries(DIRECTORIES))
       for (const locale of ['', '/en', '/pt'])
@@ -117,7 +133,7 @@ describe('what the preview of a short link says', () => {
             expect(
               sharedLinkText(`${locale}${path}?${params}`).description,
               `${path}?${params}`
-            ).not.toMatch(/llama|099/i)
+            ).not.toMatch(/llama|099|native code|\[object|toString|constructor|__proto__/i)
         }
   })
 

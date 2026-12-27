@@ -1,3 +1,5 @@
+import { roundRect } from './canvasShapes'
+
 /** Draw only explicitly shared public text. No page screenshot, external image or private state. */
 export interface ShareCardContent {
   title: string
@@ -21,7 +23,8 @@ export const pillHeight = (size: number) => Math.round(size * 1.6)
 const pillPadding = (size: number) => Math.round(size * 0.6)
 
 /**
- * Every filter in the biggest letter that fits the box, in rows. Only when not even the smallest one
+ * Every filter in the biggest letter that fits the box, in rows, and whole: a list too wide for a row
+ * («Pocitos, Cordón, …») gets one pill per name. Only when not even the smallest one
  * fits does the last pill say how many are left («+3»): a filter never goes missing without a word.
  */
 export function layoutSharePills(
@@ -30,10 +33,16 @@ export function layoutSharePills(
   width: number,
   height: number
 ): { size: number; pills: ShareCardPill[] } {
+  const smallest = PILL_SIZES[PILL_SIZES.length - 1]!
+  const room = (size: number) => width - pillPadding(size) * 2
+  const items = labels.flatMap(label =>
+    measure(label, smallest) > room(smallest) ? label.split(', ') : [label]
+  )
   const place = (texts: readonly string[], size: number) => {
     const pad = pillPadding(size) * 2
     let x = 0
     let y = 0
+    const whole = texts.every(text => measure(text, size) <= room(size))
     const pills = texts.map(label => {
       const text = wrapCardText(label, value => measure(value, size), width - pad, 1)[0] ?? ''
       const box = Math.min(width, Math.ceil(measure(text, size)) + pad)
@@ -45,18 +54,17 @@ export function layoutSharePills(
       x += box + PILL_GAP
       return pill
     })
-    return { pills, fits: y + pillHeight(size) <= height }
+    return { pills, whole, fits: y + pillHeight(size) <= height }
   }
   for (const size of PILL_SIZES) {
-    const { pills, fits } = place(labels, size)
-    if (fits) return { size, pills }
+    const { pills, whole, fits } = place(items, size)
+    if (fits && (whole || size === smallest)) return { size, pills }
   }
-  const size = PILL_SIZES[PILL_SIZES.length - 1]!
-  for (let count = labels.length - 1; count > 0; count--) {
-    const { pills, fits } = place([...labels.slice(0, count), `+${labels.length - count}`], size)
-    if (fits) return { size, pills }
+  for (let count = items.length - 1; count > 0; count--) {
+    const { pills, fits } = place([...items.slice(0, count), `+${items.length - count}`], smallest)
+    if (fits) return { size: smallest, pills }
   }
-  return { size, pills: place(labels.slice(0, 1), size).pills }
+  return { size: smallest, pills: place(items.slice(0, 1), smallest).pills }
 }
 
 export function wrapCardText(
@@ -134,8 +142,7 @@ export async function renderShareCard(content: ShareCardContent): Promise<Blob> 
     ctx.font = font(size)
     for (const pill of pills) {
       ctx.fillStyle = '#24375c'
-      ctx.beginPath()
-      ctx.roundRect(56 + pill.x, top + pill.y, pill.width, pillHeight(size), 12)
+      roundRect(ctx, 56 + pill.x, top + pill.y, pill.width, pillHeight(size), 12)
       ctx.fill()
       ctx.fillStyle = '#ffffff'
       ctx.fillText(pill.text, 56 + pill.x + pillPadding(size), top + pill.y + size * 1.15)

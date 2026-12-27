@@ -15,9 +15,10 @@ import { listingAlertChips } from '../../utils/listingAlerts'
 import { MOTOS_PATH } from '../../utils/motos'
 import { PROPERTY_MACRO_ZONES } from '../../utils/propertyMacroZones'
 import { PROPERTY_SALES_PATH } from '../../utils/propertySales'
+import { rentalAvailabilityCopy } from '../../utils/rentalAvailabilityMessages'
 import { rentalMessages } from '../../utils/rentalMessages'
 import { rentalTypeMessage } from '../../utils/rentalPresentation'
-import { normalizeRentalQuery } from '../../utils/rentals'
+import { normalizeRentalQuery, RENTAL_SOURCE_LABEL } from '../../utils/rentals'
 import { searchLandingDirectory } from '../../utils/searchLandings/core'
 import { shareDepartment } from '../../utils/shareSummary'
 
@@ -105,10 +106,34 @@ function rentalLabels(raw: Input, locale: string): string[] {
   add(query.unfurnished === true && say('unfurnished'))
   add(query.owner && say('owner'))
   add(query.withExpenses && say('expensesKnown'))
+  add(query.hideStayPrices && say('hideStayPrices'))
+  add(query.multi && say('multi'))
   if (query.term) add(say(query.term === 'invernal' ? 'termWinter' : 'termAnnual'))
   add(query.currency)
+  if (query.availability !== 'all')
+    add(
+      rentalAvailabilityCopy(language)[
+        query.availability === 'hide_multiple' ? 'chipMultiple' : 'chipAny'
+      ]
+    )
+  const portal = (key: string) => RENTAL_SOURCE_LABEL[key as keyof typeof RENTAL_SOURCE_LABEL]
+  add(query.source && portal(query.source))
+  if (query.excludeSources?.length)
+    add(say('without').replace('{items}', query.excludeSources.map(portal).join(', ')))
   add(query.guarantees.map(guarantee => say(guarantee)).join(', '))
   add(query.amenities.map(amenity => say(`amenity-${amenity}`)).join(', '))
+  add(query.sedes.length > 0 && `${say('nearby')} · ${query.radioKm} km`)
+  const services = query.servicios ?? []
+  const best = services.filter(service => service.max === null)
+  if (best.length)
+    add(
+      say('serviceChips').replace(
+        '{items}',
+        best.map(({ attribute }) => say(`serviceChip-${attribute}`)).join(', ')
+      )
+    )
+  for (const { attribute, max } of services)
+    if (max !== null) add(say(`serviceMax-${attribute}`, number(max)))
   return labels
 }
 

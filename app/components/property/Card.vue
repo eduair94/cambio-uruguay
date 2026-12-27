@@ -571,6 +571,10 @@ const imageAttrs = computed(() => ({
     overflow: hidden;
     padding: 0 12px;
   }
+  /* Lo que va arriba de la foto (oportunidades: cuánto menos pide) no toca el borde. */
+  .property-card--photo-first .property-card__lead {
+    padding-top: 12px;
+  }
   .property-card--photo-first .property-card__photo {
     flex: none;
     width: auto;

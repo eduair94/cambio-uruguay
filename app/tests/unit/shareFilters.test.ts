@@ -15,10 +15,12 @@ describe('the filters the page shows', () => {
     page.innerHTML = `
       <button><span>SUV o crossover</span></button>
       <div style="display:none">${chip('SUV o crossover')}${chip(' Hasta 50.000\n km ')}</div>
+      <span data-share-filter="Más de $ 10.000 a $ 15.000">10.000–15.000</span>
       <div>${chip('Core i5-8350U', '8 GB')}${chip('SUV o crossover')}</div>`
     expect(pageShareFilters(page)).toEqual([
       'SUV o crossover',
       'Hasta 50.000 km',
+      'Más de $ 10.000 a $ 15.000',
       'Core i5-8350U · 8 GB',
     ])
     expect(pageShareFilters(document.createElement('div'))).toEqual([])
@@ -56,6 +58,19 @@ describe('the filters on the card', () => {
     const { pills, size } = layoutSharePills(labels, measure, 1088, 226)
     expect(pills.at(-1)!.text).toBe(`+${60 - (pills.length - 1)}`)
     expect(inside({ size, pills }, 226)).toBe(true)
+  })
+
+  it('keeps a long list whole, one pill per name', () => {
+    const barrios = Array.from({ length: 12 }, (_, index) => `Villa Española ${index}`)
+    const { pills } = layoutSharePills(['Montevideo', barrios.join(', ')], measure, 1088, 226)
+    expect(pills.map(pill => pill.text)).toEqual(['Montevideo', ...barrios])
+  })
+
+  it('prefers a smaller letter to cutting a filter', () => {
+    const long = 'Sin reportes de dos o más usuarios en los últimos treinta días'
+    const { pills, size } = layoutSharePills([long], measure, 1088, 226)
+    expect(pills[0]!.text).toBe(long)
+    expect(size).toBeLessThan(40)
   })
 
   it('cuts one endless filter to the card', () => {
