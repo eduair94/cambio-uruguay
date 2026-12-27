@@ -238,7 +238,12 @@ export const CASH_LIMIT_FAQ: readonly CashLimitFaq[] = Object.freeze([
   {
     question: '¿Quién paga la multa si se incumple, el que da o el que recibe?',
     answer:
-      'Los dos. El artículo 46 los hace responsables «en forma solidaria tanto quienes paguen como quienes reciban dichos pagos». La única excepción son los honorarios profesionales y los pagos a trabajadores que prestan servicios fuera de la relación de dependencia: ahí responde únicamente quien cobra. La multa máxima es el mayor entre el 25 % del monto mal pagado y 10.000 UI, la controla la Administración Tributaria y prescribe a los cinco años.',
+      'Los dos. El artículo 46 los hace responsables «en forma solidaria tanto quienes paguen como quienes reciban dichos pagos».\n' +
+      'La única excepción son los honorarios profesionales y los pagos a trabajadores que prestan servicios fuera de la relación de dependencia: ahí responde únicamente quien cobra.\n' +
+      'Sobre la multa:\n' +
+      '- Máximo: el mayor entre el 25 % del monto mal pagado y 10.000 UI.\n' +
+      '- Quién la controla: la Administración Tributaria.\n' +
+      '- Prescripción: a los cinco años.',
   },
   {
     question: '¿Un comercio puede negarse a recibirme efectivo?',

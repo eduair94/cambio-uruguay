@@ -59,7 +59,7 @@
           </p>
           <ul class="plain-list">
             <li v-for="row in insurance" :key="row.id">
-              <strong>{{ row.label }}.</strong> {{ row.detail }}
+              <ProseText class="mb-0" :label="`${row.label}.`" :text="row.detail" />
               <a
                 v-if="row.source"
                 :href="row.source.url"
@@ -86,7 +86,7 @@
           </p>
           <ol class="plain-list">
             <li v-for="row in documents" :key="row.id">
-              <strong>{{ row.label }}.</strong> {{ row.detail }}
+              <ProseText class="mb-0" :label="`${row.label}.`" :text="row.detail" />
               <a
                 v-if="row.source"
                 :href="row.source.url"
@@ -108,7 +108,7 @@
           </p>
           <ul class="plain-list">
             <li v-for="row in drivers" :key="row.id">
-              <strong>{{ row.label }}.</strong> {{ row.detail }}
+              <ProseText class="mb-0" :label="`${row.label}.`" :text="row.detail" />
               <a
                 v-if="row.source"
                 :href="row.source.url"
@@ -132,7 +132,7 @@
           </p>
           <ul class="plain-list">
             <li v-for="reading in stayReadings" :key="reading.label">
-              <strong>{{ reading.label }}.</strong> {{ reading.detail }}
+              <ProseText class="mb-0" :label="`${reading.label}.`" :text="reading.detail" />
               <a
                 v-if="reading.source"
                 :href="reading.source.url"
@@ -148,7 +148,7 @@
           </p>
           <ul class="plain-list">
             <li v-for="row in stayRules" :key="row.id">
-              <strong>{{ row.label }}.</strong> {{ row.detail }}
+              <ProseText class="mb-0" :label="`${row.label}.`" :text="row.detail" />
               <a
                 v-if="row.source"
                 :href="row.source.url"
@@ -169,7 +169,7 @@
           </p>
           <ul class="plain-list">
             <li v-for="row in exclusions" :key="row.id">
-              <strong>{{ row.label }}.</strong> {{ row.detail }}
+              <ProseText class="mb-0" :label="`${row.label}.`" :text="row.detail" />
               <a
                 v-if="row.source"
                 :href="row.source.url"

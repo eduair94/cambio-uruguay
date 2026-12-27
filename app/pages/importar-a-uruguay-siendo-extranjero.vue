@@ -541,7 +541,11 @@ const faqs = [
   },
   {
     q: '¿Ser ciudadano de un país del Mercosur cambia el impuesto?',
-    a: 'No en el régimen postal personal. La nacionalidad Mercosur puede facilitar el trámite de residencia temporaria y, luego, la obtención de documento uruguayo. El paquete enviado desde otro país del bloque sigue siendo una importación y, bajo franquicia, paga IVA del 22%, con un mínimo de US$ 20 por envío (Título 10 del T.O. 2023, art. 13 lit. B, inciso agregado por la Ley 20.446 art. 660), salvo que el envío esté integrado exclusivamente por bienes exonerados. Ese piso no aparece en las preguntas frecuentes del MEF ni de la Aduana, que lo citan sólo para la prestación única del 60%.',
+    a:
+      'No en el régimen postal personal: el paquete enviado desde otro país del bloque sigue siendo una importación y, bajo franquicia, paga IVA del 22%, salvo que el envío esté integrado exclusivamente por bienes exonerados.\n' +
+      '- Mínimo de IVA: US$ 20 por envío, con la misma salvedad (Título 10 del T.O. 2023, art. 13 lit. B, inciso agregado por la Ley 20.446 art. 660).\n' +
+      '- Qué dicen el MEF y la Aduana: ese piso no aparece en sus preguntas frecuentes, que lo citan sólo para la prestación única del 60%.\n' +
+      '- Para qué sirve la nacionalidad Mercosur: puede facilitar el trámite de residencia temporaria y, luego, la obtención de documento uruguayo.',
   },
   {
     q: '¿Puedo usar la cédula y la franquicia de un amigo uruguayo?',
@@ -557,7 +561,16 @@ const faqs = [
   },
   {
     q: '¿Y si mando desde mi país ropa, libros o una computadora que ya son míos?',
-    a: 'Si llegan por correo, siguen necesitando una declaración y un valor. Con los libros el tratamiento es distinto: su importación está exonerada de todo tributo nacional, gravámenes aduaneros y tasas consulares (Título 10 del T.O. 2023, art. 41; Ley 15.913 art. 8 lit. C), no les corre el mínimo de US$ 20 de IVA y no consumen ni los US$ 800 ni los 3 envíos (Decreto 50/026 art. 4; RG DNA 11/2026 num. 26). Un obsequio familiar genuino puede estar exento de tributos, pero consume cupo y debe ser realmente persona a persona. Si te mudás para establecer residencia, existe un régimen separado para menaje; una estadía de seis meses no lo activa automáticamente. Si los traés con vos, consultá la guía de equipaje de viajero.',
+    a:
+      'Si llegan por correo, siguen necesitando una declaración y un valor. Con los libros el tratamiento es distinto.\n' +
+      'La importación de libros tiene estas diferencias:\n' +
+      '- Tributos: está exonerada de todo tributo nacional, gravámenes aduaneros y tasas consulares (Título 10 del T.O. 2023, art. 41; Ley 15.913 art. 8 lit. C).\n' +
+      '- Mínimo de IVA: no les corre el de US$ 20.\n' +
+      '- Cupo: no consumen ni los US$ 800 ni los 3 envíos (Decreto 50/026 art. 4; RG DNA 11/2026 num. 26).\n' +
+      'Para otras situaciones:\n' +
+      '- Obsequio familiar genuino: puede estar exento de tributos, pero consume cupo y debe ser realmente persona a persona.\n' +
+      '- Si te mudás para establecer residencia: existe un régimen separado para menaje; una estadía de seis meses no lo activa automáticamente.\n' +
+      '- Si los traés con vos: consultá la guía de equipaje de viajero.',
   },
 ]
 

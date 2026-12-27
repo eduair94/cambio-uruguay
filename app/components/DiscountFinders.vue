@@ -108,7 +108,7 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
       </div>
 
       <p class="text-body-2">{{ primary.tagline }}</p>
-      <p class="text-body-2">{{ primary.how }}</p>
+      <ProseText class="text-body-2" :text="primary.how" />
 
       <div class="mb-3">
         <p class="finder-label">Bancos y emisores que declara cubrir</p>

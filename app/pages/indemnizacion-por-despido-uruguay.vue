@@ -218,7 +218,7 @@
             <p class="regla-source text-caption text-medium-emphasis mb-2">
               <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />{{ r.source }}
             </p>
-            <p class="regla-detail text-body-2 mb-0">{{ r.detail }}</p>
+            <ProseText class="regla-detail text-body-2 mb-0" :text="r.detail" />
           </VCard>
         </VCol>
       </VRow>

@@ -340,8 +340,14 @@ export const IRPF_NO_INCOME = Object.freeze({
   short:
     'No: sin ingresos en el año no se da ninguno de los casos con que DGI define la obligación.',
   detail: [
-    'Los tres grupos de obligados que publica DGI para la campaña 2026 parten de haber cobrado algo en el año: el dependiente que superó el tope sin cobrar en diciembre o con más de un empleador, el que tuvo dos pagadores a la vez sin el formulario 3100 o el que optó por la reducción del 5 %; el independiente que «haya prestado servicios personales» fuera de la relación de dependencia; y quien obtuvo rentas de capital sin retención. Sin sueldo, sin facturación y sin rentas, no entrás en ninguno.',
-    'Si estás inscripto como profesional o independiente y no trabajaste en todo el año, tampoco: DGI pide el formulario 1302 de IVA «sin actividad» sólo a quien declaró en el IRPF rentas fuera de la relación de dependencia. Ojo con dos cosas que no son «sin ingresos»: haber cobrado sólo parte del año (si superaste el tope y no cobraste en diciembre, sí declarás) y tus aportes al BPS o a una caja paraestatal, que tienen sus propias reglas y no salen de esta página.',
+    'Sin sueldo, sin facturación y sin rentas, no entrás en ninguno de los tres grupos de obligados que publica DGI para la campaña 2026: todos parten de haber cobrado algo en el año.\n' +
+      '- Dependiente: el que superó el tope sin cobrar en diciembre o con más de un empleador, el que tuvo dos pagadores a la vez sin el formulario 3100 o el que optó por la reducción del 5 %.\n' +
+      '- Independiente: el que «haya prestado servicios personales» fuera de la relación de dependencia.\n' +
+      '- Con rentas sin retención: quien obtuvo rentas de capital sin retención.',
+    'Si estás inscripto como profesional o independiente y no trabajaste en todo el año, tampoco: DGI pide el formulario 1302 de IVA «sin actividad» sólo a quien declaró en el IRPF rentas fuera de la relación de dependencia.\n' +
+      'Ojo con dos cosas que no son «sin ingresos»:\n' +
+      '- Haber cobrado sólo parte del año: si superaste el tope y no cobraste en diciembre, sí declarás.\n' +
+      '- Tus aportes al BPS o a una caja paraestatal: tienen sus propias reglas y no salen de esta página.',
   ],
   sources: [
     {
@@ -450,7 +456,13 @@ export const RENTAL_CREDIT_TOURISM_QUOTE =
  * reglamentación"). La frase ahora separa los dos ejes en vez de resumir el artículo entero en uno.
  */
 export const RENTAL_CREDIT_CONDITION =
-  'Para calcular el crédito, el artículo 51 (Título 7) del Texto Ordenado pone una sola condición: identificar al arrendador (nombre y documento o RUT). Quién puede computarlo es otra cosa, y la fija el mismo artículo en la oración siguiente: "el titular o titulares del contrato de arrendamiento, en las condiciones que establezca la reglamentación". Esa reglamentación es la que suma el resto, y está en la guía operativa de DGI: el contrato tiene que ser escrito y de un año o más (aunque esté vencido), tenés que ser titular del contrato de arrendamiento, y tenés que haber generado IRPF por rentas de trabajo en el ejercicio que declarás. Cada una, con su cita, está en la tabla de abajo.'
+  'Para calcular el crédito, el artículo 51 (Título 7) del Texto Ordenado pone una sola condición: identificar al arrendador (nombre y documento o RUT). Quién puede computarlo es otra cosa, y tiene más requisitos.\n' +
+  'Lo fija el mismo artículo en la oración siguiente: "el titular o titulares del contrato de arrendamiento, en las condiciones que establezca la reglamentación".\n' +
+  'Esa reglamentación es la que suma el resto, y está en la guía operativa de DGI:\n' +
+  '- Contrato: tiene que ser escrito y de un año o más (aunque esté vencido).\n' +
+  '- Titularidad: tenés que ser titular del contrato de arrendamiento.\n' +
+  '- IRPF: tenés que haber generado IRPF por rentas de trabajo en el ejercicio que declarás.\n' +
+  'Cada una, con su cita, está en la tabla de abajo.'
 
 /** Por qué el 6 % sigue circulando, en una sola idea. */
 export const RENTAL_CREDIT_CONFUSION =
@@ -712,13 +724,30 @@ export const DGI_FAQ: readonly DgiFaq[] = Object.freeze([
     question: '¿Tengo que presentar declaración de IRPF?',
     short: 'La mayoría no. El caso típico que sí es haber tenido más de un empleador.',
     answer:
-      'La propia DGI aclara que la mayoría de las personas no están obligadas. Si sos dependiente, tuviste un solo empleador, cobraste en diciembre y no superaste el tope del año, el ajuste anual ya se hizo en tu recibo y no tenés que hacer nada. Estás obligado si tuviste más de un empleador y superaste el tope, si superaste el tope y no cobraste en diciembre, si tuviste ingresos simultáneos y no presentaste el formulario 3100, si optaste por la reducción del 5 % por núcleo familiar, si prestaste servicios personales fuera de relación de dependencia, o si tuviste rentas de capital sin retención.',
+      'La propia DGI aclara que la mayoría de las personas no están obligadas.\n' +
+      'Si sos dependiente, tuviste un solo empleador, cobraste en diciembre y no superaste el tope del año, el ajuste anual ya se hizo en tu recibo y no tenés que hacer nada.\n' +
+      'Estás obligado en cualquiera de estos casos:\n' +
+      '- Más de un empleador: si además superaste el tope.\n' +
+      '- Sin cobrar en diciembre: si además superaste el tope.\n' +
+      '- Ingresos simultáneos: si no presentaste el formulario 3100.\n' +
+      '- Núcleo familiar: si optaste por la reducción del 5 %.\n' +
+      '- Si prestaste servicios personales fuera de relación de dependencia.\n' +
+      '- Si tuviste rentas de capital sin retención.',
   },
   {
     question: '¿Estoy obligado a presentar la declaración de IRPF si no tuve ingresos en el año?',
     short: 'No: sin ingresos no se da ninguno de los casos que obligan.',
     answer:
-      'No. Todos los casos con que DGI define la obligación en la campaña 2026 parten de haber cobrado algo en el año: superar el tope con más de un empleador o sin cobrar en diciembre, tener dos pagadores a la vez sin el formulario 3100, haber prestado servicios personales por tu cuenta o haber tenido rentas de capital sin retención. Si estás inscripto como independiente y no trabajaste, DGI pide el formulario 1302 «sin actividad» sólo a quien declaró en el IRPF rentas fuera de la relación de dependencia. Dos cosas no cuentan como «sin ingresos»: haber cobrado sólo una parte del año (si superaste el tope y no cobraste en diciembre, declarás) y tus aportes al BPS o a una caja, que tienen reglas propias.',
+      'No. Todos los casos con que DGI define la obligación en la campaña 2026 parten de haber cobrado algo en el año.\n' +
+      'Esos casos son:\n' +
+      '- Superar el tope: con más de un empleador o sin cobrar en diciembre.\n' +
+      '- Dos pagadores a la vez: sin el formulario 3100.\n' +
+      '- Haber prestado servicios personales por tu cuenta.\n' +
+      '- Haber tenido rentas de capital sin retención.\n' +
+      'Si estás inscripto como independiente y no trabajaste, DGI pide el formulario 1302 «sin actividad» sólo a quien declaró en el IRPF rentas fuera de la relación de dependencia.\n' +
+      'Dos cosas no cuentan como «sin ingresos»:\n' +
+      '- Haber cobrado sólo una parte del año: si superaste el tope y no cobraste en diciembre, declarás.\n' +
+      '- Tus aportes al BPS o a una caja: tienen reglas propias.',
   },
   {
     question: '¿Cuándo cobro la devolución?',
@@ -731,20 +760,34 @@ export const DGI_FAQ: readonly DgiFaq[] = Object.freeze([
     short:
       'Hasta el 8 % del alquiler de tu vivienda permanente, si cumplís las condiciones de DGI.',
     answer:
-      'Si sos arrendatario de tu vivienda permanente, podés imputar contra tu IRPF hasta el 8 % del alquiler efectivamente pagado y devengado en el ejercicio que declarás, no de un año fijo. El Texto Ordenado 2023 de DGI lo dice así: "los contribuyentes que fueran arrendatarios de inmuebles con destino a vivienda permanente podrán imputar el pago de este impuesto hasta el monto equivalente al 8% (ocho por ciento) del precio del arrendamiento, siempre que se identifique el arrendador". Esa identificación es lo único que exige el artículo, pero la guía operativa de DGI agrega condiciones propias para poder computarlo: tenés que ser titular del contrato de arrendamiento, el contrato tiene que ser escrito y de un año o más (aunque esté vencido), y tenés que haber generado IRPF por rentas de trabajo en el ejercicio.',
+      'Si sos arrendatario de tu vivienda permanente, podés imputar contra tu IRPF hasta el 8 % del alquiler efectivamente pagado y devengado en el ejercicio que declarás, no de un año fijo.\n' +
+      'El Texto Ordenado 2023 de DGI lo dice así: "los contribuyentes que fueran arrendatarios de inmuebles con destino a vivienda permanente podrán imputar el pago de este impuesto hasta el monto equivalente al 8% (ocho por ciento) del precio del arrendamiento, siempre que se identifique el arrendador".\n' +
+      'Esa identificación es lo único que exige el artículo, pero la guía operativa de DGI agrega condiciones propias para poder computarlo:\n' +
+      '- Titularidad: tenés que ser titular del contrato de arrendamiento.\n' +
+      '- Contrato: tiene que ser escrito y de un año o más (aunque esté vencido).\n' +
+      '- Tipo de renta: tenés que haber generado IRPF por rentas de trabajo en el ejercicio.',
   },
   {
     question: '¿El crédito por alquiler es 6 % u 8 %?',
     short: 'Es 8 % para vivienda permanente. El 6 % es otra cosa, dos veces.',
     answer:
-      'Es 8 %, no 6 %. El 6 % que circula es dos cosas distintas y ninguna es el crédito general vigente: fue la tasa histórica, para ejercicios cerrados antes del 31/12/2023, y en el mismo artículo del Texto Ordenado 2023 de DGI sigue siendo el tope de un régimen aparte, el de los arrendamientos turísticos temporarios ("facúltase al Poder Ejecutivo a instrumentar un régimen de imputación de un monto de hasta el 6% (seis por ciento) del precio del arrendamiento, siempre que se identifique al arrendador"). Si alquilás para vivir todo el año, el porcentaje que te corresponde es 8 %.',
+      'Es 8 %, no 6 %. Si alquilás para vivir todo el año, el porcentaje que te corresponde es 8 %.\n' +
+      'El 6 % que circula es dos cosas distintas y ninguna es el crédito general vigente:\n' +
+      '- Tasa histórica: fue la que rigió para ejercicios cerrados antes del 31/12/2023.\n' +
+      '- Arrendamientos turísticos temporarios: en el mismo artículo del Texto Ordenado 2023 de DGI, el 6 % sigue siendo el tope de este régimen aparte.\n' +
+      'Sobre ese régimen, el artículo dice: "facúltase al Poder Ejecutivo a instrumentar un régimen de imputación de un monto de hasta el 6% (seis por ciento) del precio del arrendamiento, siempre que se identifique al arrendador".',
   },
   {
     question: '¿Cómo reclamo el crédito por alquiler?',
     short:
       'Ser titular de un contrato escrito de un año o más (puede estar vencido), sin necesidad de registrarlo, con el formulario 1102 o 1103.',
     answer:
-      'DGI da acceso al crédito a "los contribuyentes del IRPF por rentas de trabajo que fueran arrendatarios de inmuebles con destino a vivienda permanente, cuyos contratos hayan sido celebrados por escrito (aunque se encuentren vencidos) y tengan un plazo igual o mayor a un año, en tanto puedan identificar al arrendador". Además, "solamente podrán acceder a este crédito quienes sean titulares del contrato de arrendamiento", y hace falta haber generado IRPF por rentas de trabajo en el ejercicio que declarás. No hace falta registrar el contrato: "no es condición necesaria que el contrato se encuentre inscripto para poder computar el crédito". El trámite es la declaración jurada anual: "debe presentar la declaración jurada correspondiente, formulario 1102 o 1103".',
+      'El trámite es la declaración jurada anual: "debe presentar la declaración jurada correspondiente, formulario 1102 o 1103".\n' +
+      'Condiciones para acceder al crédito:\n' +
+      '- Quiénes: DGI da acceso a "los contribuyentes del IRPF por rentas de trabajo que fueran arrendatarios de inmuebles con destino a vivienda permanente, cuyos contratos hayan sido celebrados por escrito (aunque se encuentren vencidos) y tengan un plazo igual o mayor a un año, en tanto puedan identificar al arrendador".\n' +
+      '- Titularidad: "solamente podrán acceder a este crédito quienes sean titulares del contrato de arrendamiento".\n' +
+      '- IRPF generado: hace falta haber generado IRPF por rentas de trabajo en el ejercicio que declarás.\n' +
+      'No hace falta registrar el contrato: "no es condición necesaria que el contrato se encuentre inscripto para poder computar el crédito".',
   },
   {
     question: '¿El crédito por alquiler tiene tope?',
@@ -762,18 +805,35 @@ export const DGI_FAQ: readonly DgiFaq[] = Object.freeze([
     question: '¿Prescriben las deudas con DGI?',
     short: 'Sí, a los 5 años — o 10 si no declaraste. Pero no se aplica sola.',
     answer:
-      'El derecho al cobro prescribe a los cinco años contados desde el fin del año civil en que se produjo el hecho gravado. El plazo se estira a diez años si hubo defraudación, si no te inscribiste, si no denunciaste el hecho generador, si no presentaste las declaraciones, o si el organismo no tuvo conocimiento del hecho. Y hay una trampa práctica: la prescripción no opera automáticamente, opera a petición de parte. Hay que hacer el trámite para que se declare.',
+      'Sí, pero no automáticamente. El derecho al cobro prescribe a los cinco años contados desde el fin del año civil en que se produjo el hecho gravado.\n' +
+      'El plazo se estira a diez años en estos casos:\n' +
+      '- Si hubo defraudación.\n' +
+      '- Si no te inscribiste.\n' +
+      '- Si no denunciaste el hecho generador.\n' +
+      '- Si no presentaste las declaraciones.\n' +
+      '- Si el organismo no tuvo conocimiento del hecho.\n' +
+      'Y hay una trampa práctica: la prescripción no opera automáticamente, opera a petición de parte. Hay que hacer el trámite para que se declare.',
   },
   {
     question: '¿La patente vieja prescribe a los cinco años igual que un impuesto de DGI?',
     short: 'No. El Código Tributario excluye los tributos departamentales.',
     answer:
-      'El artículo 1 del Código Tributario dice que sus disposiciones se aplican a todos los tributos «con excepción de los aduaneros y los departamentales». La patente de rodados y la contribución inmobiliaria son departamentales, así que el plazo del artículo 38 no las rige: hay que ver qué dispone la intendencia que corresponde. Es la confusión más cara de esta página, porque lleva a dejar correr una deuda creyendo que se va a caer sola.',
+      'No. La patente de rodados es un tributo departamental, así que el plazo del artículo 38 del Código Tributario no la rige: hay que ver qué dispone la intendencia que corresponde.\n' +
+      'El artículo 1 del Código dice que sus disposiciones se aplican a todos los tributos «con excepción de los aduaneros y los departamentales». La contribución inmobiliaria también es departamental.\n' +
+      'Es la confusión más cara de esta página, porque lleva a dejar correr una deuda creyendo que se va a caer sola.',
   },
   {
     question: '¿Qué interrumpe el plazo de prescripción?',
     short: 'Seis cosas, y dos dependen de vos: reconocer la deuda o pagar una parte.',
     answer:
-      'Interrumpir significa que el plazo vuelve a empezar de cero. El artículo 39 del Código Tributario enumera seis causales: el acta final de inspección; la notificación de la resolución del organismo competente de la que resulte un crédito contra el sujeto pasivo; el reconocimiento expreso o tácito de la obligación por parte del deudor; cualquier pago o consignación total o parcial de la deuda; el emplazamiento judicial; y todos los demás medios del derecho común. Las dos que más importan son las que dependen de vos: pagar una cuota para «mostrar voluntad de pago», o reconocer la deuda aunque sea tácitamente, reinicia el plazo entero sobre una deuda que quizá ya estaba prescripta.',
+      'Lo interrumpen seis causales. Las dos que más importan dependen de vos: pagar una cuota para «mostrar voluntad de pago», o reconocer la deuda aunque sea tácitamente.\n' +
+      'Interrumpir significa que el plazo vuelve a empezar de cero. Esas dos lo reinician entero sobre una deuda que quizá ya estaba prescripta.\n' +
+      'Las seis del artículo 39 del Código Tributario:\n' +
+      '- El acta final de inspección.\n' +
+      '- La notificación de la resolución del organismo competente de la que resulte un crédito contra el sujeto pasivo.\n' +
+      '- El reconocimiento expreso o tácito de la obligación por parte del deudor.\n' +
+      '- Cualquier pago o consignación total o parcial de la deuda.\n' +
+      '- El emplazamiento judicial.\n' +
+      '- Todos los demás medios del derecho común.',
   },
 ])

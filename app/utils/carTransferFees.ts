@@ -609,17 +609,33 @@ export const CAR_TRANSFER_FAQ: readonly CarTransferFaq[] = Object.freeze([
   {
     question: '¿Cuánto sale transferir un auto en Uruguay?',
     answer:
-      'Lo que cobra la intendencia es la libreta nueva (el Documento de Identificación Vehicular), y en 2026 sale $ 1.779,52 en cualquier departamento: el importe lo fija el Texto Ordenado del SUCIVE que el Congreso de Intendentes remite a todas las intendencias. Las cinco fichas oficiales actualizadas en 2026 (Lavalleja, Paysandú, Maldonado, Cerro Largo y Rivera) lo publican redondeado, $ 1.780. El escribano, el libre de prenda y la inspección van aparte y ninguna ficha los tarifa.',
+      'Lo que cobra la intendencia es la libreta nueva (el Documento de Identificación Vehicular), y en 2026 sale $ 1.779,52 en cualquier departamento.\n' +
+      '- Quién fija el importe: el Texto Ordenado del SUCIVE que el Congreso de Intendentes remite a todas las intendencias.\n' +
+      '- Qué publican las fichas: las cinco oficiales actualizadas en 2026 (Lavalleja, Paysandú, Maldonado, Cerro Largo y Rivera) lo ponen redondeado, $ 1.780.\n' +
+      '- Qué va aparte: el escribano, el libre de prenda y la inspección, y ninguna ficha los tarifa.',
   },
   {
     question: '¿El precio cambia según el departamento?',
     answer:
-      'No, para un auto particular. El Texto Ordenado del SUCIVE dice que por los trámites de un vehículo «solo pagarán» las matrículas, el documento de identificación del vehículo (DIV) y los documentos que se pidan, por los importes que fija ese mismo texto, el que el Congreso de Intendentes remite a todas las intendencias. La única salvedad que prevé el mismo artículo son las tasas propias de cada intendencia por la inscripción, habilitación o control que exija «el servicio a que está afectado el vehículo», como un taxi, un remise o un transporte de carga. Si una ficha dice otro número es porque está desactualizada: San José publica $ 1.419 en una ficha de 2022, que es el importe del Texto Ordenado de 2022 ($ 1.419,24), y Canelones $ 1.620 en una ficha de febrero de 2025.',
+      'No, para un auto particular. Los importes los fija el Texto Ordenado del SUCIVE, el que el Congreso de Intendentes remite a todas las intendencias.\n' +
+      'Ese texto dice que por los trámites de un vehículo «solo pagarán», por esos importes:\n' +
+      '- Las matrículas.\n' +
+      '- El documento de identificación del vehículo (DIV).\n' +
+      '- Los documentos que se pidan.\n' +
+      'La única salvedad que prevé el mismo artículo son las tasas propias de cada intendencia por la inscripción, habilitación o control que exija «el servicio a que está afectado el vehículo», como un taxi, un remise o un transporte de carga.\n' +
+      'Si una ficha dice otro número es porque está desactualizada:\n' +
+      '- San José: publica $ 1.419 en una ficha de 2022, que es el importe del Texto Ordenado de 2022 ($ 1.419,24).\n' +
+      '- Canelones: publica $ 1.620 en una ficha de febrero de 2025.',
   },
   {
     question: '¿Qué piden todas las intendencias?',
     answer:
-      'Sólo dos cosas figuran en las nueve fuentes leídas: documento de identidad de quien firma y Seguro Obligatorio de Automotores (SOA) vigente. Un título o compraventa que acredite la titularidad aparece en ocho de nueve. Lo demás varía: la libreta de propiedad y la patente al día figuran en seis, la inspección del vehículo en cuatro (más dos que la piden sólo en ciertos casos), el libre de prenda y embargo en tres y la constancia de domicilio en dos.',
+      'Sólo dos cosas figuran en las nueve fuentes leídas: documento de identidad de quien firma y Seguro Obligatorio de Automotores (SOA) vigente.\n' +
+      'Un título o compraventa que acredite la titularidad aparece en ocho de nueve.\n' +
+      'Lo demás varía:\n' +
+      '- Libreta de propiedad y patente al día: figuran en seis.\n' +
+      '- Inspección del vehículo: figura en cuatro, más dos que la piden sólo en ciertos casos.\n' +
+      '- Figuran el libre de prenda y embargo en tres y la constancia de domicilio en dos.',
   },
   {
     question: '¿Se puede hacer en línea?',
@@ -634,7 +650,10 @@ export const CAR_TRANSFER_FAQ: readonly CarTransferFaq[] = Object.freeze([
   {
     question: '¿Cuántos departamentos publican su ficha?',
     answer:
-      'En el catálogo nacional de trámites (gub.uy/tramites) encontramos ficha para ocho departamentos, y Montevideo publica su instructivo en su propio portal. Los diez restantes —Artigas, Colonia, Durazno, Flores, Florida, Río Negro, Rocha, Salto, Soriano y Tacuarembó— no tienen ficha en el catálogo; Salto, Tacuarembó y Río Negro publican el trámite en el portal de su intendencia, y en los demás hay que preguntarlo en la intendencia.',
+      'En el catálogo nacional de trámites (gub.uy/tramites) encontramos ficha para ocho departamentos, y Montevideo publica su instructivo en su propio portal.\n' +
+      'Los diez restantes no tienen ficha en el catálogo:\n' +
+      '- Salto, Tacuarembó y Río Negro: publican el trámite en el portal de su intendencia.\n' +
+      '- Artigas, Colonia, Durazno, Flores, Florida, Rocha y Soriano: hay que preguntarlo en la intendencia.',
   },
 ])
 

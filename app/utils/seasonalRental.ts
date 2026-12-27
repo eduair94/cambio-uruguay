@@ -349,10 +349,28 @@ export const SEASONAL_FAQ: readonly SeasonalFaq[] = Object.freeze([
   }),
   Object.freeze({
     question: '¿Hay que registrarse para alquilar por Airbnb en Uruguay?',
-    answer: `Si además de cobrar das al menos un servicio adicional, sí. El Decreto ${SEASONAL_DECREE_NUMBER}, que reglamenta la Ley 20.352 y rige desde el ${formatSpanishDate(SEASONAL_DECREE_IN_FORCE_AT)}, llama inmueble de uso turístico al que se ofrece por dinero para un hospedaje de hasta 120 días con al menos un servicio adicional: limpieza durante la estadía, recepción o información al turista, gastronomía, entretenimientos, traslados o ropa de cama. Quien ya alquilaba ese día tiene ${SEASONAL_TRANSITION_DAYS} días corridos para inscribirse sin sanción, hasta el ${formatSpanishDate(SEASONAL_TRANSITION_ENDS_AT)}; quien empieza después se inscribe antes.`,
+    answer:
+      'Si además de cobrar das al menos un servicio adicional, sí.\n' +
+      `El Decreto ${SEASONAL_DECREE_NUMBER} reglamenta la Ley 20.352 y rige desde el ${formatSpanishDate(SEASONAL_DECREE_IN_FORCE_AT)}.\n` +
+      'Llama inmueble de uso turístico al que se ofrece por dinero para un hospedaje de hasta 120 días con al menos uno de estos servicios adicionales:\n' +
+      '- Limpieza durante la estadía\n' +
+      '- Recepción o información al turista\n' +
+      '- Gastronomía\n' +
+      '- Entretenimientos\n' +
+      '- Traslados\n' +
+      '- Ropa de cama\n' +
+      'El plazo para inscribirse depende de cuándo empezaste:\n' +
+      `- Quien ya alquilaba ese día: tiene ${SEASONAL_TRANSITION_DAYS} días corridos desde que rige el decreto para inscribirse sin sanción, hasta el ${formatSpanishDate(SEASONAL_TRANSITION_ENDS_AT)}.\n` +
+      '- Quien empieza después: se inscribe antes de empezar.',
   }),
   Object.freeze({
     question: '¿Cuál es la multa por alquilar sin registro?',
-    answer: `El art. 11 del decreto remite a las sanciones de la Ley 19.253, cuyo art. 37 prevé advertencia, amonestación y una multa de hasta ${SEASONAL_MAX_FINE_TEXT}, que puede llegar al doble si hay reincidencia; la clausura y la prohibición de operar las dicta un juez, salvo la clausura preventiva, que el Ministerio puede ordenar con cuenta al juez dentro de las 72 horas. El decreto pide aplicarlas con proporcionalidad, razonabilidad y gradualidad, y durante los ${SEASONAL_TRANSITION_DAYS} días de adecuación no se sanciona la falta de registro.`,
+    answer:
+      `Una multa de hasta ${SEASONAL_MAX_FINE_TEXT}, que puede llegar al doble si hay reincidencia. Durante los ${SEASONAL_TRANSITION_DAYS} días de adecuación no se sanciona la falta de registro.\n` +
+      'El art. 11 del decreto remite a las sanciones de la Ley 19.253. Además de la multa, son estas:\n' +
+      '- Advertencia y amonestación: las prevé, igual que la multa, el art. 37 de esa ley.\n' +
+      '- Clausura y prohibición de operar: las dicta un juez, salvo la clausura preventiva.\n' +
+      '- Clausura preventiva: el Ministerio puede ordenarla con cuenta al juez dentro de las 72 horas.\n' +
+      'El decreto pide aplicar las sanciones con proporcionalidad, razonabilidad y gradualidad.',
   }),
 ])

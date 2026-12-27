@@ -605,8 +605,7 @@
         <VExpansionPanel v-for="(f, i) in faqs" :key="i">
           <VExpansionPanelTitle class="faq-q">{{ f.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <div class="faq-a cu-links" v-html="f.a" />
+            <ProseText html class="faq-a cu-links mb-0" :text="f.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -1000,13 +999,24 @@ const sources = [
 const faqs = [
   {
     q: 'Uso un cupón de descuento en el carrito que deja el producto abajo de US$ 200. ¿Entra por franquicia o pago 60%?',
-    a: 'Entra por franquicia y, si es una compra de <strong>EE.UU.</strong>, además queda <strong>sin IVA</strong> —siempre que el cupón esté realmente aplicado y el <strong>total de la factura</strong> no supere los US$ 200—. La Aduana mira el total de la factura de compra <em>ya con el descuento restado</em> (<a href="https://www.impo.com.uy/bases/decretos/50-2026/5" target="_blank" rel="noopener noreferrer">Decreto 50/026, art. 5</a>), no el precio de lista. Es el método de <strong>valor de transacción</strong> de la OMC: el valor es “el precio realmente pagado o por pagar”, así que un descuento genuino no se “vuelve a sumar” (<a href="https://www.aduanas.gub.uy/innovaportal/v/2806/8/innova.front/valor-en-aduana.html" target="_blank" rel="noopener noreferrer">DNA — valor en aduana</a>). <strong>Ojo con el malentendido más común:</strong> cruzar los US$ 200 <em>no</em> te lleva al 60% —te prende el <strong>IVA (~22%)</strong>—. El 60% (prestación única) es el régimen <em>alternativo</em>, para cuando NO usás la franquicia (agotaste los 3 envíos o el tope de US$ 800 del año).',
+    a:
+      'Entra por franquicia y, si es una compra de <strong>EE.UU.</strong>, además queda <strong>sin IVA</strong>, siempre que el cupón esté realmente aplicado y el <strong>total de la factura</strong> no supere los US$ 200.\n' +
+      'Por qué cuenta el precio con descuento:\n' +
+      '- Qué mira la Aduana: el total de la factura de compra <em>ya con el descuento restado</em> (<a href="https://www.impo.com.uy/bases/decretos/50-2026/5" target="_blank" rel="noopener noreferrer">Decreto 50/026, art. 5</a>), no el precio de lista.\n' +
+      '- Qué método es: el de <strong>valor de transacción</strong> de la OMC. El valor es “el precio realmente pagado o por pagar”, así que un descuento genuino no se “vuelve a sumar” (<a href="https://www.aduanas.gub.uy/innovaportal/v/2806/8/innova.front/valor-en-aduana.html" target="_blank" rel="noopener noreferrer">DNA — valor en aduana</a>).\n' +
+      '<strong>Ojo con el malentendido más común:</strong> cruzar los US$ 200 <em>no</em> te lleva al 60%, te prende el <strong>IVA (~22%)</strong>.\n' +
+      'El 60% (prestación única) es el régimen <em>alternativo</em>, para cuando NO usás la franquicia (agotaste los 3 envíos o el tope de US$ 800 del año).',
     aText:
       'Sí, entra por franquicia y, si es compra de EE.UU., queda sin IVA, siempre que el cupón esté realmente aplicado y el total de la factura no supere los US$ 200. La Aduana valora sobre el total de la factura de compra ya con el descuento restado (Decreto 50/026, art. 5), no sobre el precio de lista. Es el método de valor de transacción de la OMC: el valor es el precio realmente pagado, así que un descuento genuino no se vuelve a sumar. Importante: cruzar los US$ 200 no te lleva al 60%, te prende el IVA (~22%). El 60% (prestación única) es el régimen alternativo, para cuando no usás la franquicia (agotaste los 3 envíos o el tope de US$ 800 del año).',
   },
   {
     q: '¿La Aduana puede desconocer el descuento y cobrarme igual?',
-    a: 'Si es un cupón <strong>real y reflejado en la factura o comprobante</strong>, se sostiene: guardá ese comprobante con el descuento ya aplicado. La Aduana puede exigir la factura o la declaración de valor (art. 5) y, ante una <em>“duda razonable”</em>, cuestionar y revaluar un valor artificialmente bajo (control antisubfacturación, previsto en el Acuerdo de Valoración de la OMC). Un descuento <strong>genuino</strong> —pactado al momento de la compra, no inventado ni fuera de la factura— se defiende sin problema.',
+    a:
+      'Si es un cupón <strong>real y reflejado en la factura o comprobante</strong>, se sostiene: guardá ese comprobante con el descuento ya aplicado.\n' +
+      'La Aduana puede:\n' +
+      '- Exigir la factura o la declaración de valor (art. 5).\n' +
+      '- Ante una <em>“duda razonable”</em>, cuestionar y revaluar un valor artificialmente bajo (control antisubfacturación, previsto en el Acuerdo de Valoración de la OMC).\n' +
+      'Un descuento <strong>genuino</strong>, pactado al momento de la compra, no inventado ni fuera de la factura, se defiende sin problema.',
     aText:
       'Si el cupón es real y está reflejado en la factura o comprobante, se sostiene: guardá ese comprobante con el descuento ya aplicado. La Aduana puede exigir la factura o la declaración de valor (art. 5) y, ante una duda razonable, cuestionar y revaluar un valor artificialmente bajo (control antisubfacturación del Acuerdo de Valoración de la OMC). Un descuento genuino, pactado al momento de la compra y reflejado en la factura, se defiende sin problema.',
   },
@@ -1018,49 +1028,118 @@ const faqs = [
   },
   {
     q: 'Mi envío llega por correo no exprés. ¿Puedo usar la franquicia igual?',
-    a: 'Sí. Desde el 1.º de mayo de 2026 la modalidad <strong>ya no cambia nada</strong>: el Decreto 50/026 (art. 1) regula por igual los envíos de los <em>"operadores postales, públicos o privados"</em>, así que el Correo y un courier comparten régimen, tope anual y contador de franquicia. Los viejos límites por envío —<strong>US$ 50</strong> para el correo no exprés y <strong>US$ 200</strong> para el exprés— eran los arts. 3 y 4 del <strong>Decreto 356/014</strong>, <strong>derogado</strong> por el art. 19 del 50/026. La tabla del MEF los pone en la columna "Hasta 30/04/2026" y su guía dice, textual: <em>"No es un tope por compra"</em>. <strong>Pero ojo:</strong> la <a href="https://www.correo.com.uy/como-declarar-su-compra-u-obsequio" target="_blank" rel="noopener noreferrer">página del Correo para declarar</a> todavía publica los topes viejos en el paso 3 (y se contradice en el paso 4). Si el formulario te niega la franquicia, reclamá: no es la norma vigente. Igual te conviene saber cómo llega tu paquete: el exprés son <em>solo</em> los EMS (tracking que empieza con E, ej. <code>EC123456789US</code>); el no exprés es dos letras + nueve números + dos letras, como <code>RJ284204981CN</code>, y ahí caen el "envío gratis" de AliExpress, Shein o Temu.',
+    a:
+      'Sí. Desde el 1.º de mayo de 2026 la modalidad <strong>ya no cambia nada</strong>: el Correo y un courier comparten régimen, tope anual y contador de franquicia.\n' +
+      'El Decreto 50/026 (art. 1) regula por igual los envíos de los <em>"operadores postales, públicos o privados"</em>.\n' +
+      'Sobre los viejos límites por envío:\n' +
+      '- Cuáles eran: <strong>US$ 50</strong> para el correo no exprés y <strong>US$ 200</strong> para el exprés.\n' +
+      '- Dónde estaban: en los arts. 3 y 4 del <strong>Decreto 356/014</strong>, <strong>derogado</strong> por el art. 19 del 50/026.\n' +
+      '- Qué dice el MEF: su tabla los pone en la columna "Hasta 30/04/2026" y su guía dice, textual: <em>"No es un tope por compra"</em>.\n' +
+      '<strong>Pero ojo:</strong> la <a href="https://www.correo.com.uy/como-declarar-su-compra-u-obsequio" target="_blank" rel="noopener noreferrer">página del Correo para declarar</a> todavía publica los topes viejos en el paso 3 (y se contradice en el paso 4). Si el formulario te niega la franquicia, reclamá: no es la norma vigente.\n' +
+      'Igual te conviene saber cómo llega tu paquete:\n' +
+      '- Exprés: son <em>solo</em> los EMS (tracking que empieza con E, ej. <code>EC123456789US</code>).\n' +
+      '- No exprés: es dos letras + nueve números + dos letras, como <code>RJ284204981CN</code>, y ahí caen el "envío gratis" de AliExpress, Shein o Temu.',
     aText:
       'Sí. Desde el 1 de mayo de 2026 la modalidad ya no cambia nada: el Decreto 50/026 art. 1 regula por igual a los operadores postales públicos o privados, así que el Correo y un courier comparten régimen, tope anual y contador de franquicia. Los viejos límites por envío (US$ 50 para correo no exprés y US$ 200 para exprés) eran los arts. 3 y 4 del Decreto 356/014, derogado por el art. 19 del 50/026; la tabla del MEF los ubica en la columna "Hasta 30/04/2026" y su guía dice "No es un tope por compra". Pero la página del Correo para declarar todavía publica los topes viejos en el paso 3 y se contradice en el paso 4: si el formulario te niega la franquicia, reclamá. Para identificar la modalidad: el exprés son solo los EMS (tracking que empieza con E, por ejemplo EC123456789US) y el no exprés es dos letras + nueve números + dos letras, como RJ284204981CN.',
   },
   {
     q: 'Me manda un regalo un familiar del exterior. ¿Paga impuestos?',
-    a: 'No, si es un <strong>obsequio familiar</strong> genuino. El art. 3 del Decreto 50/026 exonera de <em>todo tributo</em> —incluido el IVA— a los envíos con obsequios familiares, y el Correo lo define así: envío <strong>no comercial entre las partes</strong>, remitido y consignado por <strong>personas físicas</strong>, con mercadería en <strong>cantidades razonables</strong>, nueva o usada, para uso o consumo personal del destinatario. Dos detalles que importan: el obsequio <strong>igual usa un envío de tu cupo de 3</strong> y sigue sujeto a los topes anuales, y para acreditar el valor no se presenta factura sino una <strong>declaración de valor</strong>. En los obsequios no te piden el medio de pago; en las compras sí. Paso a paso, y si te mandan una carta adentro: <a href="/recibir-regalos-del-exterior-uruguay" target="_blank" rel="noopener noreferrer">cómo recibir regalos del exterior</a>.',
+    a:
+      'No, si es un <strong>obsequio familiar</strong> genuino. El art. 3 del Decreto 50/026 exonera de <em>todo tributo</em>, incluido el IVA, a los envíos con obsequios familiares.\n' +
+      'El Correo lo define con estas condiciones:\n' +
+      '- Tipo de envío: <strong>no comercial entre las partes</strong>.\n' +
+      '- Quién manda y quién recibe: remitido y consignado por <strong>personas físicas</strong>.\n' +
+      '- Mercadería: en <strong>cantidades razonables</strong>, nueva o usada, para uso o consumo personal del destinatario.\n' +
+      'Hay otros detalles que importan:\n' +
+      '- Cupo y topes: el obsequio <strong>igual usa un envío de tu cupo de 3</strong> y sigue sujeto a los topes anuales.\n' +
+      '- Valor: para acreditarlo no se presenta factura sino una <strong>declaración de valor</strong>.\n' +
+      '- Medio de pago: en los obsequios no te lo piden; en las compras sí.\n' +
+      'Paso a paso, y si te mandan una carta adentro: <a href="/recibir-regalos-del-exterior-uruguay" target="_blank" rel="noopener noreferrer">cómo recibir regalos del exterior</a>.',
     aText:
       'No, si es un obsequio familiar genuino. El art. 3 del Decreto 50/026 exonera de todo tributo, incluido el IVA, a los envíos con obsequios familiares, y el Correo los define como envío no comercial entre las partes, remitido y consignado por personas físicas, con mercadería en cantidades razonables, nueva o usada, para uso o consumo personal del destinatario. El obsequio igual usa un envío del cupo de 3 y sigue sujeto a los topes anuales; el valor se acredita con una declaración de valor, no con factura. En los obsequios no se pide el medio de pago; en las compras sí.',
   },
   {
     q: '¿Qué no puedo traer nunca por este régimen?',
-    a: 'Todo lo <strong>gravado por IMESI</strong> queda fuera de la franquicia y de la prestación única: bebidas alcohólicas y bebidas sin alcohol concentradas (incluidos suplementos nutricionales concentrados), tabaco y cigarrillos, aceites y grasas lubricantes, y <strong>perfumería y cosméticos</strong> —el que más sorprende—. Tampoco entran los productos de origen animal y vegetal no autorizados por el MGAP ni los bienes prohibidos por seguridad, como inflamables, gases comprimidos, explosivos, corrosivos y armas. Las baterías de litio sueltas y ciertos líquidos pueden ser rechazados por las reglas de transporte del operador, aunque eso no equivale por sí solo a una prohibición aduanera universal. Los <strong>lentes de sol</strong> se pueden traer hasta <strong>dos unidades, una sola vez</strong>, y requieren certificado del Sector Óptico del MSP por VUCE antes de liberarse. La lista oficial no es taxativa.',
+    a:
+      'Todo lo <strong>gravado por IMESI</strong> queda fuera de la franquicia y de la prestación única. Tampoco entran ciertos productos de origen animal y vegetal ni los bienes prohibidos por seguridad.\n' +
+      'Lo gravado por IMESI es:\n' +
+      '- Bebidas: alcohólicas y sin alcohol concentradas (incluidos suplementos nutricionales concentrados).\n' +
+      '- Tabaco y cigarrillos.\n' +
+      '- Aceites y grasas lubricantes.\n' +
+      '- <strong>Perfumería y cosméticos</strong>: el que más sorprende.\n' +
+      'Los otros productos que no entran son:\n' +
+      '- Origen animal y vegetal: los no autorizados por el MGAP.\n' +
+      '- Prohibidos por seguridad: bienes como inflamables, gases comprimidos, explosivos, corrosivos y armas.\n' +
+      'Las baterías de litio sueltas y ciertos líquidos pueden ser rechazados por las reglas de transporte del operador, aunque eso no equivale por sí solo a una prohibición aduanera universal.\n' +
+      'Los <strong>lentes de sol</strong> se pueden traer hasta <strong>dos unidades, una sola vez</strong>, y requieren certificado del Sector Óptico del MSP por VUCE antes de liberarse.\n' +
+      'La lista oficial no es taxativa.',
     aText:
       'Todo lo gravado por IMESI queda fuera: bebidas alcohólicas, bebidas sin alcohol concentradas y suplementos concentrados, tabaco y cigarrillos, aceites y grasas lubricantes, y perfumería y cosméticos. Tampoco entran productos de origen animal y vegetal no autorizados ni bienes prohibidos por seguridad. Las baterías de litio sueltas y ciertos líquidos pueden estar restringidos por el transporte sin ser una prohibición aduanera universal. Los lentes de sol se pueden traer hasta dos unidades, una sola vez, con certificado del Sector Óptico del MSP tramitado por VUCE. La lista oficial no es taxativa.',
   },
   {
     q: 'El vendedor me mandó la compra en varios paquetes. ¿Qué hago?',
-    a: 'Una <strong>declaración por cada paquete</strong>, aunque compartan la misma factura: así lo exige la Aduana y lo confirma el Correo. Y cada paquete se cuenta como un envío, así que una compra partida en tres te puede consumir <strong>los tres usos de franquicia del año</strong> —o, si no usás franquicia, pagar <strong>tres veces el mínimo de US$ 20</strong>—. Si podés, pedile al vendedor que lo mande junto; <strong>AliExpress no consolida</strong>, cada tienda y cada depósito despacha por su cuenta y hasta puede mezclar en un paquete productos de dos órdenes distintas. Cuando eso pasa, declarás el valor de lo que viene en <em>ese</em> envío con las facturas de las dos órdenes. Ojo también con el peso: por encima de <strong>20 kg</strong> el envío sale del régimen y necesita despachante.',
+    a:
+      'Una <strong>declaración por cada paquete</strong>, aunque compartan la misma factura: así lo exige la Aduana y lo confirma el Correo.\n' +
+      'Cada paquete se cuenta como un envío, así que una compra partida en tres te puede consumir <strong>los tres usos de franquicia del año</strong> o, si no usás franquicia, hacerte pagar <strong>tres veces el mínimo de US$ 20</strong>.\n' +
+      'Qué tener en cuenta con los paquetes:\n' +
+      '- Si podés, pedile al vendedor que lo mande junto.\n' +
+      '- <strong>AliExpress no consolida</strong>: cada tienda y cada depósito despacha por su cuenta y hasta puede mezclar en un paquete productos de dos órdenes distintas.\n' +
+      '- Si te mezclan dos órdenes: declarás el valor de lo que viene en <em>ese</em> envío con las facturas de las dos órdenes.\n' +
+      '- Ojo también con el peso: por encima de <strong>20 kg</strong> el envío sale del régimen y necesita despachante.',
     aText:
       'Una declaración por cada paquete, aunque compartan la misma factura. Cada paquete cuenta como un envío, así que una compra partida en tres puede consumirte los tres usos de franquicia del año, o pagar tres veces el mínimo de US$ 20 si no usás franquicia. AliExpress no consolida: cada tienda y cada depósito despacha por su cuenta y puede mezclar en un paquete productos de dos órdenes; en ese caso se declara el valor de lo que viene en ese envío, con las facturas de ambas órdenes. Por encima de 20 kg el envío sale del régimen y necesita despachante.',
   },
   {
     q: 'Declaré US$ 19,15 y el Correo me pide US$ 26. ¿Cómo puede costar más que el producto?',
-    a: 'Porque son dos cosas sumadas y ninguna es un error. Sin franquicia, el envío paga la <strong>prestación única</strong>: 60% de 19,15 son 11,49, por debajo del piso, así que el tributo es el <strong>mínimo de US$ 20</strong>, que corre <em>por envío</em> y no baja porque el producto sea barato. Encima va el <strong>cargo administrativo del Correo</strong>, que publica en su página de <a href="https://www.correo.com.uy/gestiones-administrativas-envios-exterior" target="_blank" rel="noopener noreferrer">gestiones administrativas</a>: <strong>US$ 1,50 + 5% del impuesto</strong> si declarás antes de que el envío llegue, o <strong>US$ 5 + 5%</strong> si lo registrás cuando ya arribó (dentro de los 10 días de la notificación de retención). Con franquicia, ese 5% no se aplica. Veinte, más cinco, más uno: <strong>US$ 26</strong>. Declarándolo antes del arribo habrían sido US$ 22,50. Qué se cobra entre el día 11 y el 30 no está publicado, y a los 30 días el envío cae en abandono. <strong>¿Se puede arreglar?</strong> Si todavía no pagaste, sí: mientras el pago figura pendiente la fila del envío en Ahíva ofrece <strong>Editar</strong> y <strong>Borrar</strong>; al marcar franquicia te pide el medio de pago y tenés que cumplir el art. 4 (persona física, uso personal, comprador = titular del pago = destinatario). Sobre ese mismo paquete desde China la franquicia no exime del IVA, y ojo con la cuenta: el 22% de 19,15 da 4,21, pero el IVA de un envío postal <strong>no puede ser menor a US$ 20</strong> (Título 10, art. 13 lit. B, inciso agregado por el art. 660 de la Ley 20.446, y Resolución General 11/2026 de Aduanas, Anexo I num. 27). O sea: <strong>US$ 20</strong> más el cargo base sin el 5% = <strong>US$ 25</strong> con el envío retenido, contra US$ 26 por prestación única. Te ahorra <strong>un dólar</strong> y quema uno de los 3 envíos del año: no vale la pena. Si ya pagaste, ninguna fuente oficial publica recálculo ni devolución: sólo queda reclamar (0800 2108, info@aduanas.gub.uy).',
+    a:
+      'Porque son dos cosas sumadas y ninguna es un error: el tributo y lo que cobra el Correo. Veinte, más cinco, más uno: <strong>US$ 26</strong>.\n' +
+      'Sin franquicia, el envío paga la <strong>prestación única</strong>: 60% de 19,15 son 11,49, por debajo del piso, así que el tributo es el <strong>mínimo de US$ 20</strong>, que corre <em>por envío</em> y no baja porque el producto sea barato.\n' +
+      'Encima va el <strong>cargo administrativo del Correo</strong>, que publica en su página de <a href="https://www.correo.com.uy/gestiones-administrativas-envios-exterior" target="_blank" rel="noopener noreferrer">gestiones administrativas</a>:\n' +
+      '- Si declarás antes de que el envío llegue: <strong>US$ 1,50 + 5% del impuesto</strong>.\n' +
+      '- Si lo registrás cuando ya arribó: <strong>US$ 5 + 5%</strong> (dentro de los 10 días de la notificación de retención).\n' +
+      '- Con franquicia: ese 5% no se aplica.\n' +
+      'Declarándolo antes del arribo habrían sido US$ 22,50. Qué se cobra entre el día 11 y el 30 no está publicado, y a los 30 días el envío cae en abandono.\n' +
+      '<strong>¿Se puede arreglar?</strong> Si todavía no pagaste, sí:\n' +
+      '- En Ahíva: mientras el pago figura pendiente, la fila del envío ofrece <strong>Editar</strong> y <strong>Borrar</strong>.\n' +
+      '- Al marcar franquicia: te pide el medio de pago y tenés que cumplir el art. 4 (persona física, uso personal, comprador = titular del pago = destinatario).\n' +
+      'Sobre ese mismo paquete desde China la franquicia no exime del IVA, y ojo con la cuenta:\n' +
+      '- IVA: el 22% de 19,15 da 4,21, pero el IVA de un envío postal <strong>no puede ser menor a US$ 20</strong>.\n' +
+      '- Norma de ese mínimo: Título 10, art. 13 lit. B, inciso agregado por el art. 660 de la Ley 20.446, y Resolución General 11/2026 de Aduanas, Anexo I num. 27.\n' +
+      '- Total con el envío retenido: <strong>US$ 20</strong> más el cargo base sin el 5% = <strong>US$ 25</strong>, contra US$ 26 por prestación única.\n' +
+      'Te ahorra <strong>un dólar</strong> y quema uno de los 3 envíos del año: no vale la pena.\n' +
+      'Si ya pagaste, ninguna fuente oficial publica recálculo ni devolución: sólo queda reclamar (0800 2108, info@aduanas.gub.uy).',
     aText:
       'Son dos cosas sumadas. Sin franquicia el envío paga la prestación única: 60% de 19,15 da 11,49, por debajo del piso, así que el tributo es el mínimo de US$ 20, que corre por envío. Encima va el cargo administrativo del Correo: US$ 1,50 más 5% del impuesto si declarás antes del arribo, o US$ 5 más 5% si lo registrás con el paquete ya llegado, dentro de los 10 días de la notificación de retención; con franquicia el 5% no se aplica. Veinte más cinco más uno son US$ 26; declarando antes habrían sido US$ 22,50. El tramo entre el día 11 y el 30 no está publicado y a los 30 días el envío cae en abandono. Se puede arreglar mientras no hayas pagado: la fila del envío en Ahíva ofrece Editar y Borrar, y al marcar franquicia te pide el medio de pago y hay que cumplir el art. 4. Sobre ese paquete desde China la franquicia no exime del IVA, y el IVA de un envío postal no puede ser menor a US$ 20 (Título 10 art. 13 lit. B, inciso agregado por el art. 660 de la Ley 20.446, y RG 11/2026 de Aduanas, Anexo I num. 27): serían US$ 20 más el cargo base sin el 5%, o sea US$ 25 con el envío retenido, contra US$ 26 por prestación única. Ahorra un dólar y consume uno de los 3 envíos del año, así que no vale la pena. Si ya pagaste, ninguna fuente oficial publica recálculo ni devolución y sólo queda reclamar.',
   },
   {
     q: '¿Qué datos de la tarjeta tengo que dar al declarar?',
-    a: 'El registro oficial pide <strong>banco o plataforma de pago</strong>, <strong>sello</strong> (marca), <strong>últimos cuatro dígitos</strong>, <strong>tipo de tarjeta o medio</strong> y <strong>vencimiento</strong> cuando es tarjeta (<a href="https://www.impo.com.uy/bases/comunicados-comercio-exterior-aduanas/11-2026" target="_blank" rel="noopener noreferrer">Comunicado 11/2026</a>). Podés cargar más de un medio, pero todos deben estar <strong>a tu nombre</strong>: titular del pago, comprador y destinatario tienen que coincidir (Decreto 50/026, art. 4 lit. e). Aduanas informó además que <strong>no recibe el historial de compras, montos, fechas ni comercios</strong> de la tarjeta; para validar remite titular y últimos cuatro dígitos al emisor.',
+    a:
+      'El registro oficial pide <strong>banco o plataforma de pago</strong>, <strong>sello</strong> (marca), <strong>últimos cuatro dígitos</strong>, <strong>tipo de tarjeta o medio</strong> y <strong>vencimiento</strong> cuando es tarjeta.\n' +
+      'Esos datos figuran en el <a href="https://www.impo.com.uy/bases/comunicados-comercio-exterior-aduanas/11-2026" target="_blank" rel="noopener noreferrer">Comunicado 11/2026</a>. Sobre los medios de pago y su validación:\n' +
+      '- Más de un medio: podés cargarlo, pero todos deben estar <strong>a tu nombre</strong>: titular del pago, comprador y destinatario tienen que coincidir (Decreto 50/026, art. 4 lit. e).\n' +
+      '- Historial: Aduanas informó además que <strong>no recibe el historial de compras, montos, fechas ni comercios</strong> de la tarjeta.\n' +
+      '- Validación: según informó Aduanas, para validar remite titular y últimos cuatro dígitos al emisor.',
     aText:
       'El registro pide banco o plataforma de pago, sello o marca, últimos cuatro dígitos, tipo de tarjeta o medio y vencimiento cuando es tarjeta. Se puede cargar más de un medio, pero todos deben estar a nombre del usuario: titular del pago, comprador y destinatario deben coincidir. Aduanas informó que no recibe historial de compras, montos, fechas ni comercios de la tarjeta.',
   },
   {
     q: '¿Puedo traer mercadería para revender?',
-    a: 'Con la <strong>franquicia no</strong>: exige uso personal y sin fines comerciales. No existe una cantidad legal fija que separe lo personal de lo comercial; la Aduana evalúa cantidad, naturaleza, variedad y finalidad. Un envío de hasta US$ 800 y 20 kg tratado como comercial puede ir por <strong>prestación única (60%, mínimo US$ 20)</strong>, pero eso no reemplaza las obligaciones fiscales o permisos de una actividad de reventa habitual. Si importás para un negocio, confirmá la estructura con un despachante, DGI y VUCE antes de comprar.',
+    a:
+      'Con la <strong>franquicia no</strong>: exige uso personal y sin fines comerciales.\n' +
+      'Qué se considera comercial y qué pasa en ese caso:\n' +
+      '- Cantidad: no existe una cantidad legal fija que separe lo personal de lo comercial; la Aduana evalúa cantidad, naturaleza, variedad y finalidad.\n' +
+      '- Envío tratado como comercial: si es de hasta US$ 800 y 20 kg, puede ir por <strong>prestación única (60%, mínimo US$ 20)</strong>.\n' +
+      '- Reventa habitual: pagar la prestación única no reemplaza las obligaciones fiscales o permisos de esa actividad.\n' +
+      'Si importás para un negocio, confirmá la estructura con un despachante, DGI y VUCE antes de comprar.',
     aText:
       'Con la franquicia no: exige uso personal y sin fines comerciales. No hay una cantidad legal fija; Aduanas evalúa cantidad, naturaleza, variedad y finalidad. Un envío de hasta 800 dólares y 20 kg tratado como comercial puede ir por prestación única del 60%, pero eso no reemplaza las obligaciones fiscales o permisos de una reventa habitual.',
   },
   {
     q: '¿Y si no declaro o no voy a pagar?',
-    a: 'Si no declarás, el envío <strong>queda retenido</strong> por la Aduana y se te acumulan demoras y costos de depósito. Y hay un reloj: pasados <strong>30 días</strong> de retenido, el Correo avisa que el envío se declara <strong>en abandono</strong> (la Ley 20.446 art. 631 fija 30 días desde el ingreso cuando hubo incumplimiento y no pagaste los tributos, y 90 días si simplemente no lo retiraste). Perdido el plazo, perdiste la mercadería. Si tu paquete ya está trabado, tenemos el paso a paso.',
+    a:
+      'Si no declarás, el envío <strong>queda retenido</strong> por la Aduana y se te acumulan demoras y costos de depósito. Y hay un reloj: pasados <strong>30 días</strong> de retenido, el Correo avisa que el envío se declara <strong>en abandono</strong>.\n' +
+      'La Ley 20.446 art. 631 fija 30 días desde el ingreso cuando hubo incumplimiento y no pagaste los tributos, y 90 días si simplemente no lo retiraste.\n' +
+      'Perdido el plazo, perdiste la mercadería. Si tu paquete ya está trabado, tenemos el paso a paso.',
     aText:
       'Si no declarás, el envío queda retenido por la Aduana y se acumulan demoras y costos de depósito. Pasados 30 días de retenido el Correo avisa que el envío se declara en abandono; la Ley 20.446 art. 631 fija 30 días desde el ingreso cuando hubo incumplimiento y no se pagaron los tributos, y 90 días si simplemente no se retiró. Vencido el plazo se pierde la mercadería.',
   },
@@ -1069,19 +1148,44 @@ const faqs = [
   // guía del MEF del 24/4/2026 — all read on 2026-09-22.
   {
     q: '¿Cuántas franquicias me quedan? ¿Dónde lo consulto?',
-    a: 'En la consulta oficial de la Aduana: <a href="https://luciakit.aduanas.gub.uy/LuciaKit/encomiendaspostales.aspx" target="_blank" rel="noopener noreferrer">luciakit.aduanas.gub.uy</a>, con <strong>ID Uruguay de nivel intermedio o superior</strong> (el usuario gub.uy básico no alcanza). Es la misma pantalla del registro de identidad: la primera vez completás el formulario y desde entonces ahí mismo ves tus envíos en uso de franquicia. La DNA la explica en <a href="https://www.aduanas.gub.uy/innovaportal/v/28224/1/innova.front/" target="_blank" rel="noopener noreferrer">"Consulte franquicias utilizadas"</a> y se llega también desde su chatbot Sara (botón "Identidad Digital Franquicias"). No se puede consultar sólo con la cédula: la "Consulta por CI" del chatbot es para encomiendas retenidas, la página "Consultas Franquicias" es un cubo estadístico y el formulario de Gripper es un servicio del courier. Las <strong>franquicias de 2026</strong> son 3 envíos y US$ 800 acumulados por año civil, 20 kg por envío: cada paquete liberado bajo franquicia gasta un envío sin importar el monto, también los obsequios familiares y las compras de EE.UU. que no pagan IVA.',
+    a:
+      'En la consulta oficial de la Aduana: <a href="https://luciakit.aduanas.gub.uy/LuciaKit/encomiendaspostales.aspx" target="_blank" rel="noopener noreferrer">luciakit.aduanas.gub.uy</a>, con <strong>ID Uruguay de nivel intermedio o superior</strong>.\n' +
+      'El usuario gub.uy básico no alcanza. Así funciona la consulta:\n' +
+      '- Pantalla: es la misma del registro de identidad. La primera vez completás el formulario y desde entonces ahí mismo ves tus envíos en uso de franquicia.\n' +
+      '- Explicación de la DNA: está en <a href="https://www.aduanas.gub.uy/innovaportal/v/28224/1/innova.front/" target="_blank" rel="noopener noreferrer">"Consulte franquicias utilizadas"</a>.\n' +
+      '- Otro acceso: se llega también desde el chatbot Sara de la DNA (botón "Identidad Digital Franquicias").\n' +
+      'No se puede consultar sólo con la cédula, y estas opciones son para otra cosa:\n' +
+      '- La "Consulta por CI" del chatbot: es para encomiendas retenidas.\n' +
+      '- La página "Consultas Franquicias": es un cubo estadístico.\n' +
+      '- El formulario de Gripper: es un servicio del courier.\n' +
+      'Las <strong>franquicias de 2026</strong> son 3 envíos y US$ 800 acumulados por año civil, 20 kg por envío.\n' +
+      'Cada paquete liberado bajo franquicia gasta un envío sin importar el monto, también los obsequios familiares y las compras de EE.UU. que no pagan IVA.',
     aText:
       'En la consulta oficial de la Aduana, luciakit.aduanas.gub.uy, con ID Uruguay de nivel intermedio o superior; el usuario gub.uy básico no alcanza. Es la misma pantalla del registro de identidad: la primera vez completás el formulario y desde entonces ahí mismo ves tus envíos en uso de franquicia. La DNA la explica en "Consulte franquicias utilizadas" y se llega también desde su chatbot Sara, botón "Identidad Digital Franquicias". No se puede consultar sólo con la cédula: la "Consulta por CI" del chatbot es para encomiendas retenidas, la página "Consultas Franquicias" es un cubo estadístico y el formulario de Gripper es un servicio del courier. Las franquicias de 2026 son 3 envíos y US$ 800 acumulados por año civil, 20 kg por envío: cada paquete liberado bajo franquicia gasta un envío sin importar el monto, también los obsequios familiares y las compras de EE.UU. que no pagan IVA.',
   },
   {
     q: '¿Cuándo cambian las franquicias? ¿Se renuevan el 1.º de enero o el 1.º de mayo?',
-    a: 'El <strong>1.º de enero</strong>. Se cuentan por año civil (Decreto 50/026, art. 4 lit. c) y al año siguiente volvés a tener 3 envíos y US$ 800; el saldo que no usaste no se acumula (guía del MEF del 24/4/2026: "Al otro año se resetea en tres compras y 800 dólares"). <strong>No</strong> se reiniciaron el 1.º de mayo de 2026 cuando cambió el régimen: el art. 18 manda contar "todos los envíos realizados en el año civil, tanto con el régimen anterior como con el que se reglamenta", y el MEF lo dice textual: "el contador no se resetea en mayo". Tampoco se renuevan a los 12 meses de cada compra.',
+    a:
+      'El <strong>1.º de enero</strong>. Se cuentan por año civil (Decreto 50/026, art. 4 lit. c) y al año siguiente volvés a tener 3 envíos y US$ 800.\n' +
+      'El saldo que no usaste no se acumula (guía del MEF del 24/4/2026: "Al otro año se resetea en tres compras y 800 dólares").\n' +
+      '<strong>No</strong> se reiniciaron el 1.º de mayo de 2026 cuando cambió el régimen:\n' +
+      '- El art. 18: manda contar "todos los envíos realizados en el año civil, tanto con el régimen anterior como con el que se reglamenta".\n' +
+      '- El MEF: lo dice textual, "el contador no se resetea en mayo".\n' +
+      'Tampoco se renuevan a los 12 meses de cada compra.',
     aText:
       'El 1.º de enero. Se cuentan por año civil (Decreto 50/026, art. 4 lit. c) y al año siguiente volvés a tener 3 envíos y US$ 800; el saldo que no usaste no se acumula, según la guía del MEF del 24/4/2026. No se reiniciaron el 1.º de mayo de 2026 cuando cambió el régimen: el art. 18 manda contar todos los envíos realizados en el año civil, tanto con el régimen anterior como con el nuevo, y el MEF lo dice textual: el contador no se resetea en mayo. Tampoco se renuevan a los 12 meses de cada compra.',
   },
   {
     q: 'Compré en diciembre y el paquete llega en enero: ¿de qué año es la franquicia?',
-    a: 'Del año en que la Aduana <strong>libera</strong> (desaduana) el paquete, no del año de la compra ni del de arribo. La DNA lo escribe en dos páginas: "la fecha que debe tener en cuenta es la de desaduanamiento de la encomienda" (<a href="https://www.aduanas.gub.uy/innovaportal/v/28224/1/innova.front/" target="_blank" rel="noopener noreferrer">Consulte franquicias utilizadas</a>) y "la franquicia se computa el día en que el envío es liberado por Aduana, independientemente de la fecha en que realiza la compra" (<a href="https://www.aduanas.gub.uy/innovaportal/v/28227/1/innova.front/" target="_blank" rel="noopener noreferrer">Tips para tus compras web</a>). Dos consecuencias: una compra del 29 de diciembre liberada en enero gasta una franquicia del año nuevo, y si te quedaba una franquicia y el envío no se libera antes del 31 de diciembre, esa se pierde. Si querés usar la del año que termina, comprá con margen para que el paquete llegue y se libere antes.',
+    a:
+      'Del año en que la Aduana <strong>libera</strong> (desaduana) el paquete, no del año de la compra ni del de arribo.\n' +
+      'La DNA lo escribe en dos páginas:\n' +
+      '- <a href="https://www.aduanas.gub.uy/innovaportal/v/28224/1/innova.front/" target="_blank" rel="noopener noreferrer">Consulte franquicias utilizadas</a>: "la fecha que debe tener en cuenta es la de desaduanamiento de la encomienda".\n' +
+      '- <a href="https://www.aduanas.gub.uy/innovaportal/v/28227/1/innova.front/" target="_blank" rel="noopener noreferrer">Tips para tus compras web</a>: "la franquicia se computa el día en que el envío es liberado por Aduana, independientemente de la fecha en que realiza la compra".\n' +
+      'Eso tiene dos consecuencias:\n' +
+      '- Si se libera en enero: una compra del 29 de diciembre gasta una franquicia del año nuevo.\n' +
+      '- Si te quedaba una franquicia: si el envío no se libera antes del 31 de diciembre, esa se pierde.\n' +
+      'Si querés usar la del año que termina, comprá con margen para que el paquete llegue y se libere antes.',
     aText:
       'Del año en que la Aduana libera (desaduana) el paquete, no del año de la compra ni del de arribo. La DNA lo escribe en dos páginas: la fecha que debe tenerse en cuenta es la de desaduanamiento de la encomienda, y la franquicia se computa el día en que el envío es liberado por Aduana, independientemente de la fecha de la compra. Dos consecuencias: una compra del 29 de diciembre liberada en enero gasta una franquicia del año nuevo, y si te quedaba una franquicia y el envío no se libera antes del 31 de diciembre, esa se pierde. Si querés usar la del año que termina, comprá con margen para que el paquete llegue y se libere antes.',
   },

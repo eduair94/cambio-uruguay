@@ -206,7 +206,11 @@ export const PENSION_FAQ: readonly FaqItem[] = [
     id: 'a-quien-corresponde',
     question: '¿A quién le corresponde?',
     answer:
-      'Por la vía de la vejez, a mayores de 70 años (o de 65 con al menos 7 años de cuidado directo y no remunerado de familiares con discapacidad severa) que residieron en el país al menos 10 de los últimos 20 años, no tienen jubilación y cumplen la carencia de recursos que evalúa el BPS. Por la vía de la invalidez no hay edad mínima: corresponde a quien tiene una incapacidad total dictaminada por el BPS, con el mismo requisito de residencia.',
+      'Por la vía de la vejez, a mayores de 70 años (65 en un caso) sin jubilación ni recursos suficientes; por la de la invalidez, a quien tiene una incapacidad total dictaminada por el BPS, sin edad mínima.\n' +
+      'Requisitos por la vía de la vejez:\n' +
+      '- Desde los 65: al menos 7 años de cuidado directo y no remunerado de familiares con discapacidad severa.\n' +
+      '- Residencia: en el país al menos 10 de los últimos 20 años. También rige para la invalidez.\n' +
+      '- Recursos: cumplir la carencia de recursos que evalúa el BPS.',
   },
   {
     id: 'invalidez-edad',

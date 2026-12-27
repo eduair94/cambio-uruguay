@@ -121,7 +121,7 @@
     <VCard variant="flat" class="section-card pa-5 pa-sm-6 mb-6">
       <BulletList class="rights mb-0">
         <li v-for="c in CLEARING_CONSEQUENCES" :key="c.id">
-          <strong>{{ c.title }}.</strong> {{ c.text }}
+          <ProseText class="mb-0" :label="`${c.title}.`" :text="c.text" />
           <template v-if="c.sourceUrl">
             <a :href="c.sourceUrl" target="_blank" rel="noopener noreferrer">Fuente</a>
           </template>

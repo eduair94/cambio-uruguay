@@ -112,7 +112,11 @@ export const firstRentalEn: FirstRentalCopy = {
     {
       id: 'ose',
       title: 'OSE: changing the account holder',
-      text: 'Prepare identification and a document proving the property’s cadastral number (padrón), such as a property tax bill or cadastral certificate; bring the contract too. If debt appears, OSE allows you to submit proof of your connection to the property and a sworn statement to request separation from that debt. It does not disappear simply because you say you have just moved in. The procedure is listed as free, except for the professional stamp required for that debt separation; a new or separate connection is a different procedure.',
+      text:
+        'Prepare identification and a document proving the property’s cadastral number (padrón), such as a property tax bill or cadastral certificate; bring the contract too.\n' +
+        '- If debt appears: OSE allows you to submit proof of your connection to the property and a sworn statement to request separation from that debt. It does not disappear simply because you say you have just moved in.\n' +
+        '- Cost: the procedure is listed as free, except for the professional stamp required for that debt separation.\n' +
+        '- New or separate connection: it is a different procedure.',
       sources: ['ose'],
     },
     {

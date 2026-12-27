@@ -739,7 +739,19 @@ const FAQ: FaqItem[] = [
     id: 'regional-que-dolar',
     question: '¿Por qué Argentina tiene siete dólares y los demás países uno?',
     answer:
-      'Porque Argentina realmente tiene siete precios simultáneos y legales para la misma moneda: el oficial, el blue de la calle, el MEP y el contado con liquidación (que se compran con títulos), el mayorista al que operan los bancos, el cripto y el de tarjeta, que suma impuestos. Mostrar uno solo y llamarlo "el dólar en Argentina" es equivocarse seis veces de cada siete. Los demás países no tienen esa fragmentación: Brasil tiene el fixing PTAX y el turismo, Bolivia tiene el oficial y el paralelo, y Paraguay, Chile y Uruguay tienen la referencia y lo que cobra el mostrador.',
+      'Porque Argentina realmente tiene siete precios simultáneos y legales para la misma moneda. Los demás países no tienen esa fragmentación.\n' +
+      'Los siete precios de Argentina son:\n' +
+      '- Oficial.\n' +
+      '- Blue: el de la calle.\n' +
+      '- MEP y contado con liquidación: se compran con títulos.\n' +
+      '- Mayorista: al que operan los bancos.\n' +
+      '- Cripto.\n' +
+      '- De tarjeta: suma impuestos.\n' +
+      'Mostrar uno solo y llamarlo "el dólar en Argentina" es equivocarse seis veces de cada siete.\n' +
+      'En los demás países, los precios son estos:\n' +
+      '- Brasil: el fixing PTAX y el turismo.\n' +
+      '- Bolivia: el oficial y el paralelo.\n' +
+      '- Paraguay, Chile y Uruguay: la referencia y lo que cobra el mostrador.',
   },
   {
     id: 'regional-cada-cuanto',
@@ -751,7 +763,15 @@ const FAQ: FaqItem[] = [
     id: 'regional-de-donde',
     question: '¿De dónde salen los datos?',
     answer:
-      'De veintidós fuentes públicas: cinco bancos centrales (Argentina, Brasil, Paraguay, Chile y Bolivia), proveedores de datos de mercado, dos medios argentinos, casas de cambio paraguayas y cuatro referencias internacionales que se contrastan entre sí. La fila de Uruguay es nuestra —sale de las casas que este sitio releva cada cinco minutos— y también se contrasta contra un tercero. La tabla de fuentes de esta página enlaza a cada original.',
+      'De veintidós fuentes públicas, salvo la fila de Uruguay, que es nuestra.\n' +
+      'Las fuentes públicas son:\n' +
+      '- Cinco bancos centrales: Argentina, Brasil, Paraguay, Chile y Bolivia.\n' +
+      '- Proveedores de datos de mercado.\n' +
+      '- Dos medios argentinos.\n' +
+      '- Casas de cambio paraguayas.\n' +
+      '- Cuatro referencias internacionales que se contrastan entre sí.\n' +
+      'La fila de Uruguay sale de las casas que este sitio releva cada cinco minutos, y también se contrasta contra un tercero.\n' +
+      'La tabla de fuentes de esta página enlaza a cada original.',
   },
   {
     id: 'regional-confiable',

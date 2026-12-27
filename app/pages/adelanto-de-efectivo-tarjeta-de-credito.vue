@@ -377,9 +377,7 @@
             </span>
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="text-body-2 mb-3">
-              <em>{{ issuer.lectura }}</em>
-            </p>
+            <ProseText class="text-body-2 mb-3" :text="issuer.lectura" />
             <dl class="detail-list">
               <dt>Qué publica como tasa</dt>
               <dd>{{ issuer.teaNota }}</dd>
@@ -781,7 +779,7 @@
         <VExpansionPanel v-for="(f, i) in faqs" :key="i">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="text-body-2 mb-0" v-html="f.a" />
+            <ProseText html class="text-body-2 mb-0" :text="f.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>

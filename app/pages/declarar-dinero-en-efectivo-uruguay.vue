@@ -166,7 +166,7 @@
       <VExpansionPanels variant="accordion" class="faq-panels">
         <VExpansionPanel v-for="(faq, i) in faqs" :key="i" :title="faq.q">
           <template #text>
-            <p class="text-body-2 mb-0" v-text="faq.a" />
+            <ProseText class="text-body-2 mb-0" :text="faq.a" />
           </template>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -315,7 +315,11 @@ const faqs = [
   },
   {
     q: '¿Me pueden quedar con la plata?',
-    a: 'Constatada la infracción, la Aduana retiene la suma equivalente a la multa y la deposita en la cuenta del Tesoro Nacional como garantía, y su resolución es título ejecutivo. Si además hay sospechas fundadas de que los fondos vienen de un delito, se pide la orden judicial de incautación: probar un origen distinto determina la devolución, y pasados seis meses sin esa prueba la fiscalía pide el decomiso de pleno derecho.',
+    a:
+      'Constatada la infracción, la Aduana retiene la suma equivalente a la multa y la deposita en la cuenta del Tesoro Nacional como garantía. Su resolución es título ejecutivo.\n' +
+      'Si además hay sospechas fundadas de que los fondos vienen de un delito, se pide la orden judicial de incautación:\n' +
+      '- Si probás un origen distinto: se determina la devolución.\n' +
+      '- Pasados seis meses sin esa prueba: la fiscalía pide el decomiso de pleno derecho.',
   },
   {
     q: '¿Y qué pide el país al que viajo?',

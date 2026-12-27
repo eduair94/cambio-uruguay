@@ -175,7 +175,7 @@
         <VExpansionPanel v-for="f in faqs" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="mb-0" v-html="f.a" />
+            <ProseText html class="mb-0" :text="f.a" />
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -264,7 +264,14 @@ const faqs = [
   },
   {
     q: '¿Qué pasa si no declaro y me agarran?',
-    a: 'Depende de si ocultaste el bien o no. Si lo llevás a la vista y no completaste la declaración, lo normal es que te retengan el excedente hasta que pagues el 50%; no encontramos una fuente primaria que confirme un plazo exacto de abandono o remate, así que no te damos un número que no podemos respaldar. Si en cambio lo ocultaste activamente (doble fondo, entre la ropa), es <strong>contrabando</strong>: el art. 211 del Código Aduanero aplica sanciones acumulativas — comiso del bien, comiso del medio de transporte, el doble de los tributos que correspondían, y una multa del 20% del valor en aduana.',
+    a:
+      'Depende de si ocultaste el bien o no: si lo llevás a la vista y no completaste la declaración, lo normal es que te retengan el excedente hasta que pagues el 50%; si lo ocultaste activamente (doble fondo, entre la ropa), es <strong>contrabando</strong>.\n' +
+      'Para el bien retenido, no encontramos una fuente primaria que confirme un plazo exacto de abandono o remate, así que no te damos un número que no podemos respaldar.\n' +
+      'Para el contrabando, el art. 211 del Código Aduanero aplica sanciones acumulativas:\n' +
+      '- Comiso del bien.\n' +
+      '- Comiso del medio de transporte.\n' +
+      '- El doble de los tributos que correspondían.\n' +
+      '- Una multa del 20% del valor en aduana.',
   },
   {
     q: '¿Es lo mismo si soy residente que si soy turista?',
@@ -276,11 +283,22 @@ const faqs = [
   },
   {
     q: '¿Puedo declarar que lo traigo para mi emprendimiento o actividad profesional?',
-    a: 'Sí, y no hace falta esconderlo: el propio Decreto 139/014 (art. 3°) contempla expresamente que tu declaración de equipaje incluya "bienes relacionados al ejercicio de una actividad profesional o estudio". Decir la verdad sobre que es para tu negocio no te saca automáticamente del régimen de equipaje — lo que importa es si, por cantidad, naturaleza o variedad, se parece a inventario para vender (importación comercial) o a herramienta de trabajo para tu propio uso (ver la pregunta siguiente). Una notebook de diseño, una cámara profesional o un set de herramientas de tu oficio entran en esa lógica; 20 unidades iguales del mismo producto, no. Si no califica, no es que pagués más — cambia el mecanismo entero (ver "Si Aduana lo considera importación comercial" más abajo).',
+    a:
+      'Sí, y no hace falta esconderlo: decir la verdad sobre que es para tu negocio no te saca automáticamente del régimen de equipaje.\n' +
+      'El propio Decreto 139/014 (art. 3°) contempla expresamente que tu declaración de equipaje incluya "bienes relacionados al ejercicio de una actividad profesional o estudio".\n' +
+      'Lo que importa es a qué se parece lo que traés, por cantidad, naturaleza o variedad:\n' +
+      '- Herramienta de trabajo para tu propio uso (ver la pregunta siguiente): por ejemplo, una notebook de diseño, una cámara profesional o un set de herramientas de tu oficio.\n' +
+      '- Inventario para vender (importación comercial): por ejemplo, 20 unidades iguales del mismo producto.\n' +
+      'Si no califica, no es que pagués más: cambia el mecanismo entero (ver "Si Aduana lo considera importación comercial" más abajo).',
   },
   {
     q: '¿Qué es "uso personal" y por qué es zona gris?',
-    a: 'Sí hay un test en la norma, pero no es un número: el Decreto 139/014 (art. 1°) define "equipaje" como lo que un viajero puede destinar a uso o consumo personal "siempre que por su cantidad, naturaleza o variedad no permitieren presumir que se importan... con fines comerciales o industriales". No dice "hasta 3 unidades" ni "hasta USD X" — es un estándar cualitativo, y aplicarlo caso a caso queda en manos del funcionario en el momento de la inspección. Cuanto más se parezca lo que traés a inventario de negocio (varias unidades iguales, embalaje comercial, valor alto concentrado en un solo rubro), mayor el riesgo de que lo traten como importación y no como equipaje, aunque pagues el 50%.',
+    a:
+      'Es lo que podés destinar a uso o consumo personal sin que se presuma un fin comercial o industrial. Es zona gris porque hay un test en la norma, pero no es un número.\n' +
+      '- Qué dice el Decreto 139/014 (art. 1°): el equipaje es para uso o consumo personal "siempre que por su cantidad, naturaleza o variedad no permitieren presumir que se importan... con fines comerciales o industriales".\n' +
+      '- Qué no dice: "hasta 3 unidades" ni "hasta USD X". Es un estándar cualitativo.\n' +
+      '- Quién lo aplica: el funcionario, caso a caso, en el momento de la inspección.\n' +
+      '- Qué sube el riesgo: que se parezca a inventario de negocio (varias unidades iguales, embalaje comercial, valor alto concentrado en un solo rubro). Pueden tratarlo como importación y no como equipaje, aunque pagues el 50%.',
   },
   {
     q: '¿Y si el equipo llega por separado, no en la valija?',

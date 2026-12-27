@@ -96,7 +96,12 @@ export const LOCAL_PROJECTS: readonly LocalProject[] = Object.freeze([
     regulationNote:
       'Emisores y ON inscriptos en el Registro de Mercado de Valores del BCU (Superintendencia de Servicios Financieros). Se colocan por oferta pública en la BVM y/o BEVSA; el inversor opera a través de un corredor de bolsa autorizado.',
     taxNote:
-      'El interés cobrado directamente por una persona física residente NO está exento: tributa IRPF (rentas de capital mobiliario) a tasa reducida —0,5% en instrumentos en pesos a tasa fija a más de 3 años, 7% en moneda extranjera a más de 3 años por suscripción pública con cotización— o 12% general en los demás casos. La exención plena solo aplica a rentas distribuidas por fondos de inversión y fideicomisos financieros. Consultá a un contador.',
+      'El interés cobrado directamente por una persona física residente NO está exento: tributa IRPF (rentas de capital mobiliario) a tasa reducida o al 12% general, según el caso.\n' +
+      '- En pesos: 0,5% en instrumentos a tasa fija a más de 3 años.\n' +
+      '- En moneda extranjera: 7% a más de 3 años por suscripción pública con cotización.\n' +
+      '- En los demás casos: 12% general.\n' +
+      'La exención plena solo aplica a rentas distribuidas por fondos de inversión y fideicomisos financieros.\n' +
+      'Consultá a un contador.',
     liquidity:
       'Media — cotizan en BVM/BEVSA, pero el mercado secundario uruguayo es delgado; puede costar vender antes del vencimiento.',
     horizon: 'Mediano a largo (2 a 10+ años según la ON).',

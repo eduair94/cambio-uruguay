@@ -107,7 +107,7 @@
         El hint dependía solo del monotributo, que es el único régimen que `clients` movía. Ahora
         cada respuesta dice qué cambia de verdad, y la de "Exterior" es la que más cambia.
       -->
-      <p class="q-hint">{{ clientsHint }}</p>
+      <ProseText class="q-hint" :text="clientsHint" />
 
       <!--
         3 bis — las dos preguntas que decidían el impuesto y la página no hacía. Solo aparecen si
@@ -458,7 +458,7 @@
           <VIcon color="warning" size="28">mdi-help-circle-outline</VIcon>
           <h3 class="text-h6 font-weight-bold mb-0">No podemos recomendarte un régimen</h3>
         </div>
-        <p class="text-body-2 mb-0">{{ noVerdictText }}</p>
+        <ProseText class="text-body-2 mb-0" :text="noVerdictText" />
         <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
           Esto <strong>no</strong> es una falla de la herramienta: es el resultado honesto. Darte el
           régimen “más barato” cuando a todos les falta la parte más cara del cálculo sería
@@ -532,7 +532,9 @@
         </div>
 
         <ul v-if="recommended.cost.notes.length" class="notes mt-4">
-          <li v-for="(n, i) in recommended.cost.notes" :key="i">{{ n }}</li>
+          <li v-for="(n, i) in recommended.cost.notes" :key="i">
+            <ProseText class="mb-0" :text="n" />
+          </li>
         </ul>
 
         <!--
@@ -568,7 +570,7 @@
           :data-testid="`warning-${w.kind}`"
         >
           <div class="text-subtitle-2 font-weight-bold mb-1">{{ warningTitle(w) }}</div>
-          <p class="mb-2">{{ w.text }}</p>
+          <ProseText class="mb-2" :text="w.text" />
           <a :href="w.url" target="_blank" rel="noopener noreferrer" class="norm-link">
             {{ w.norm }}
             <VIcon size="12">mdi-open-in-new</VIcon>
@@ -625,19 +627,21 @@
 
         <!-- Razones legales, cada una con su norma. -->
         <ul v-if="r.reasons.length" class="reasons cu-list-reset">
-          <li v-for="(reason, i) in r.reasons" :key="i">
+          <li v-for="(reason, i) in r.reasons" :key="i" class="d-flex align-start ga-2">
             <VIcon
               size="14"
               :color="reason.status === 'excluido' ? 'error' : 'warning'"
-              class="mr-1"
+              class="mt-1"
             >
               {{ reason.status === 'excluido' ? 'mdi-close-circle' : 'mdi-alert-circle-outline' }}
             </VIcon>
-            <span>{{ reason.text }}</span>
-            <a :href="reason.url" target="_blank" rel="noopener noreferrer" class="norm-link ml-1">
-              {{ reason.norm }}
-              <VIcon size="12">mdi-open-in-new</VIcon>
-            </a>
+            <div>
+              <ProseText class="mb-0" :text="reason.text" />
+              <a :href="reason.url" target="_blank" rel="noopener noreferrer" class="norm-link">
+                {{ reason.norm }}
+                <VIcon size="12">mdi-open-in-new</VIcon>
+              </a>
+            </div>
           </li>
         </ul>
 
@@ -647,7 +651,7 @@
             <VIcon size="14" color="warning" class="mr-1">mdi-help-circle-outline</VIcon>
             Por qué no le ponemos precio
           </div>
-          <p v-for="(c, i) in r.cannotCost" :key="i" class="mb-2">{{ c }}</p>
+          <ProseText v-for="(c, i) in r.cannotCost" :key="i" class="mb-2" :text="c" />
         </div>
 
         <!-- Elegible y calculable, pero más caro que la recomendación. -->
@@ -864,7 +868,7 @@
             class="lockout-box mb-3"
           >
             <div class="text-overline mb-1">Cerrojo de salida — {{ reg.lockout.years }} años</div>
-            <p class="text-body-2 mb-1">{{ reg.lockout.text }}</p>
+            <ProseText class="text-body-2 mb-1" :text="reg.lockout.text" />
             <a :href="reg.lockout.url" target="_blank" rel="noopener noreferrer" class="norm-link">
               {{ reg.lockout.norm }}
               <VIcon size="12">mdi-open-in-new</VIcon>
@@ -1049,9 +1053,7 @@
           <VIcon size="16" color="error" class="mr-1">mdi-close</VIcon>
           <span>“{{ m.claim }}”</span>
         </div>
-        <p class="myth-truth mb-0">
-          <strong>{{ m.verdict }}</strong> {{ m.why }}
-        </p>
+        <ProseText class="myth-truth mb-0" :label="m.verdict" :text="m.why" />
       </div>
     </VCard>
 
@@ -1063,7 +1065,7 @@
       <VCard variant="flat" class="section-card pa-5 pa-sm-6">
         <div v-for="n in ex.notes" :key="n.id" class="explainer">
           <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ n.title }}</h3>
-          <p v-for="(p, j) in n.body" :key="j" class="text-body-2 mb-2">{{ p }}</p>
+          <ProseText v-for="(p, j) in n.body" :key="j" class="text-body-2 mb-2" :text="p" />
           <ul class="sources-list mb-0">
             <li v-for="s in n.sources" :key="s.url">
               <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
@@ -1152,7 +1154,7 @@
           <VIcon size="16" color="primary" class="mr-1">mdi-help-circle-outline</VIcon>
           <span>{{ u.q }}</span>
         </div>
-        <p class="unknown-a mb-0">{{ u.a }}</p>
+        <ProseText class="unknown-a mb-0" :text="u.a" />
       </div>
     </VCard>
 
@@ -1929,11 +1931,20 @@ const unknowns = [
   },
   {
     q: '¿Un profesional con Caja (CJPPU) que factura por una unipersonal aporta a BPS, a la Caja, o a las dos?',
-    a: 'Es la incógnita más cara de la página, y no la podemos cerrar. La unipersonal no es una persona jurídica distinta de vos, así que seguís facturando "en nombre propio" — el supuesto del art. 43 de la Ley 17.738. Pero el mismo artículo dice que eso rige "sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder", sin decir cuándo corresponden. Ninguna norma resuelve el choque, y lo que pagás a la CJPPU depende de tu categoría. Por eso, si marcás esa casilla, NO te damos un total en NINGÚN régimen: un número inventado en cualquiera de las dos direcciones sería peor que no darte ninguno.',
+    a:
+      'No lo podemos cerrar: ninguna norma resuelve el choque, y es la incógnita más cara de la página.\n' +
+      '- A favor de la Caja: la unipersonal no es una persona jurídica distinta de vos, así que seguís facturando "en nombre propio", el supuesto del art. 43 de la Ley 17.738.\n' +
+      '- La salvedad: el mismo artículo dice que eso rige "sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder", sin decir cuándo corresponden.\n' +
+      '- Lo que pagás a la CJPPU: depende de tu categoría.\n' +
+      'Por eso, si marcás esa casilla, NO te damos un total en NINGÚN régimen: un número inventado en cualquiera de las dos direcciones sería peor que no darte ninguno.',
   },
   {
     q: '¿Qué títulos ampara exactamente la Caja de Profesionales?',
-    a: 'El listado no está en la ley. La Ley 17.738 art. 42 remite a las profesiones del régimen anterior (Ley 12.997, de pago en IMPO) más las que incorpore el Directorio de la Caja, y la Ley 20.410 (2025) no las enumera. No existe una lista oficial en bps.gub.uy, dgi.gub.uy, gub.uy ni impo.com.uy. Sí podemos afirmar que el desarrollador de software SIN un título amparado aporta a BPS: BPS define "no profesional" por la actividad, "tengan o no título universitario".',
+    a:
+      'El listado no está en la ley, y no existe una lista oficial en bps.gub.uy, dgi.gub.uy, gub.uy ni impo.com.uy.\n' +
+      '- Ley 17.738 art. 42: remite a las profesiones del régimen anterior (Ley 12.997, de pago en IMPO) más las que incorpore el Directorio de la Caja.\n' +
+      '- Ley 20.410 (2025): no las enumera.\n' +
+      'Sí podemos afirmar que el desarrollador de software SIN un título amparado aporta a BPS: BPS define "no profesional" por la actividad, "tengan o no título universitario".',
   },
   {
     q: '¿La SA está excluida del Literal E?',
@@ -1949,7 +1960,11 @@ const unknowns = [
   },
   {
     q: '¿Cuánto aporta de jubilatorio un servicios-personales que esté en Literal E?',
-    a: 'BPS deja esa celda literalmente vacía en la Categoría 1.ª de su tabla de aportación gradual. Podríamos calcularla, pero no la publica y no la inventamos. Por eso presentamos el camino IRPF Cat. II sin gradualidad, que es lo verificado: el descuento de los primeros 3 años de la Ley 19.889 es un beneficio del LITERAL E, y cesa al entrar al régimen general de IVA. El monotributo tiene una rebaja propia y distinta, la de la Ley 19.942, de dos tramos: 25% el primer año y 50% el segundo.',
+    a:
+      'No lo sabemos: BPS deja esa celda literalmente vacía en la Categoría 1.ª de su tabla de aportación gradual. Podríamos calcularla, pero no la publica y no la inventamos.\n' +
+      'Por eso presentamos el camino IRPF Cat. II sin gradualidad, que es lo verificado.\n' +
+      '- Literal E: el descuento de los primeros 3 años de la Ley 19.889 es un beneficio del LITERAL E, y cesa al entrar al régimen general de IVA.\n' +
+      '- Monotributo: tiene una rebaja propia y distinta, la de la Ley 19.942, de dos tramos: 25% el primer año y 50% el segundo.',
   },
   {
     q: '¿Y el FONASA del socio de una sociedad de hecho?',
@@ -1957,7 +1972,11 @@ const unknowns = [
   },
   {
     q: '¿El IRAE y el IRPF que muestran son exactos?',
-    a: 'No: son un TECHO, a propósito. Al IRAE ficto no le descontamos los sueldos de dueños o socios que el art. 64 admite restar, porque no te preguntamos si te pagás sueldo. Al IRPF no le restamos el crédito por deducciones (aportes, hijos a cargo), que se descuenta a una tasa del 14% o del 8%. En los dos casos, lo que realmente pagarías es MENOS que lo que mostramos — nunca más. Preferimos errar para el lado que no te deja mal parado.',
+    a:
+      'No: son un TECHO, a propósito. En los dos casos, lo que realmente pagarías es MENOS que lo que mostramos, nunca más.\n' +
+      '- IRAE ficto: no le descontamos los sueldos de dueños o socios que el art. 64 admite restar, porque no te preguntamos si te pagás sueldo.\n' +
+      '- IRPF: no le restamos el crédito por deducciones (aportes, hijos a cargo), que se descuenta a una tasa del 14% o del 8%.\n' +
+      'Preferimos errar para el lado que no te deja mal parado.',
   },
   {
     q: `El tope de ${uiLabel(FIGURES.topeIraePreceptivoUi.value)} UI, ¿se mide sobre lo que facturás este año o el anterior?`,
@@ -1969,7 +1988,13 @@ const unknowns = [
   },
   {
     q: '¿Hay condiciones del monotributo que el recomendador no chequea?',
-    a: 'Sí, tres, porque no te las preguntamos y no inventamos una compuerta sin el dato: no verificamos si tenés más de un puesto o local a la vez (Ley 18.083 art. 71 lit. B), ni si tenés otra actividad con aporte patronal (art. 71 lit. C), ni —en el monotributo social— si tu giro es servicio doméstico o construcción, que están excluidos (Decreto 220/012 art. 2). Si alguno es tu caso, el monotributo puede no corresponderte aunque el recomendador no lo marque: confirmalo con BPS o un contador.',
+    a:
+      'Sí, tres, porque no te las preguntamos y no inventamos una compuerta sin el dato.\n' +
+      'No verificamos:\n' +
+      '- Puestos o locales: si tenés más de uno a la vez (Ley 18.083 art. 71 lit. B).\n' +
+      '- Otra actividad: si tenés otra con aporte patronal (art. 71 lit. C).\n' +
+      '- En el monotributo social: si tu giro es servicio doméstico o construcción, que están excluidos (Decreto 220/012 art. 2).\n' +
+      'Si alguno es tu caso, el monotributo puede no corresponderte aunque el recomendador no lo marque: confirmalo con BPS o un contador.',
   },
 ]
 

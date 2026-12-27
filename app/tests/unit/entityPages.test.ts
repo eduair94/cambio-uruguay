@@ -200,6 +200,14 @@ describe('the shared copy helpers', () => {
     expect(ensurePeriod('Listo.')).toBe('Listo.')
   })
 
+  it('keeps the lines ProseText draws as a list, and flattens them in a meta description', () => {
+    const note = 'El plazo depende:\n- A la cuenta:  48 horas.\n- A la tarjeta: más'
+    expect(ensurePeriod(note)).toBe(
+      'El plazo depende:\n- A la cuenta: 48 horas.\n- A la tarjeta: más.'
+    )
+    expect(fitDescription([note])).not.toContain('\n')
+  })
+
   it('lowers a capitalised word but never an acronym or a symbol', () => {
     expect(lowerFirst('Desde EE.UU.')).toBe('desde EE.UU.')
     expect(lowerFirst('US$2,20/100 g')).toBe('US$2,20/100 g')

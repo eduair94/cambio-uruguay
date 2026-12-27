@@ -60,9 +60,10 @@
                 <p class="text-subtitle-1 font-weight-bold mb-2 regime-verdict">
                   {{ glueAmounts(row.outcome.verdict) }}
                 </p>
-                <p class="text-body-2 text-grey-lighten-1 mb-0 regime-detail">
-                  {{ glueAmounts(row.outcome.detail) }}
-                </p>
+                <ProseText
+                  class="text-body-2 text-grey-lighten-1 mb-0 regime-detail"
+                  :text="glueAmounts(row.outcome.detail)"
+                />
               </VCard>
             </div>
           </section>
@@ -103,7 +104,7 @@
                     {{ glueAmounts(line.value) }}
                   </td>
                   <td data-label="Por qué">
-                    {{ glueAmounts(line.detail) }}
+                    <ProseText class="mb-1" :text="glueAmounts(line.detail)" />
                     <a
                       v-if="line.source"
                       :href="line.source.url"
@@ -132,9 +133,10 @@
                 <VIcon size="small" color="success">mdi-check-decagram-outline</VIcon>
                 <span class="text-subtitle-2 font-weight-bold">{{ benefit.title }}</span>
               </div>
-              <p class="text-body-2 text-grey-lighten-1 benefit-detail mb-2">
-                {{ glueAmounts(benefit.detail) }}
-              </p>
+              <ProseText
+                class="text-body-2 text-grey-lighten-1 benefit-detail mb-2"
+                :text="glueAmounts(benefit.detail)"
+              />
               <a
                 :href="benefit.url"
                 target="_blank"
@@ -151,9 +153,10 @@
             <h2 id="declararlo" class="cu-block-title mb-2">
               Cómo declararlo para que te apliquen el beneficio
             </h2>
-            <p class="text-body-2 text-grey-lighten-1 section-intro mb-4">
-              {{ glueAmounts(category.declare.intro) }}
-            </p>
+            <ProseText
+              class="text-body-2 text-grey-lighten-1 section-intro mb-4"
+              :text="glueAmounts(category.declare.intro)"
+            />
             <StepList
               :steps="category.declare.steps.map(step => ({ title: step.name, text: step.text }))"
             />
@@ -192,12 +195,14 @@
                   {{ ORGANISM_LABEL[proc.organism] }}
                 </span>
               </div>
-              <p class="text-body-2 text-grey-lighten-1 procedure-line mb-2">
-                <strong>Cuándo:</strong> {{ glueAmounts(proc.when) }}
-              </p>
-              <p class="text-body-2 text-grey-lighten-1 procedure-line mb-2">
-                <strong>Cómo:</strong> {{ glueAmounts(proc.how) }}
-              </p>
+              <div class="text-body-2 text-grey-lighten-1 procedure-line mb-2">
+                <strong>Cuándo:</strong>
+                <ProseText class="mb-0" :text="glueAmounts(proc.when)" />
+              </div>
+              <div class="text-body-2 text-grey-lighten-1 procedure-line mb-2">
+                <strong>Cómo:</strong>
+                <ProseText class="mb-0" :text="glueAmounts(proc.how)" />
+              </div>
               <a
                 :href="proc.url"
                 target="_blank"
@@ -214,7 +219,7 @@
             <h2 id="considerar" class="cu-block-title mb-3">Cosas a considerar</h2>
             <ul class="consideration-list">
               <li v-for="(item, i) in category.considerations" :key="i" class="mb-2">
-                <BreakableText :text="glueAmounts(item)" />
+                <ProseText class="mb-0" :text="glueAmounts(item)" />
               </li>
             </ul>
           </section>
@@ -239,9 +244,10 @@
               <VExpansionPanel v-for="(faq, i) in category.faqs" :key="i">
                 <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
                 <VExpansionPanelText>
-                  <p class="text-body-2 text-grey-lighten-1 faq-answer mb-0">
-                    {{ glueAmounts(faq.a) }}
-                  </p>
+                  <ProseText
+                    class="text-body-2 text-grey-lighten-1 faq-answer mb-0"
+                    :text="glueAmounts(faq.a)"
+                  />
                 </VExpansionPanelText>
               </VExpansionPanel>
             </VExpansionPanels>

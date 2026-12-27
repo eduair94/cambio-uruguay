@@ -38,7 +38,7 @@
               <VIcon :icon="fact.icon" :color="fact.color" class="mr-2" />
               <p class="fact-title mb-0">{{ fact.title }}</p>
             </div>
-            <p class="mb-0 text-body-2">{{ fact.body }}</p>
+            <ProseText class="mb-0 text-body-2" :text="fact.body" />
           </VCard>
         </VCol>
       </VRow>
@@ -351,7 +351,7 @@
             <VIcon :icon="item.icon" color="primary" class="mr-1" />
           </template>
           <VListItemTitle class="text-wrap font-weight-bold mb-1">{{ item.title }}</VListItemTitle>
-          <p class="text-body-2 mb-0">{{ item.body }}</p>
+          <ProseText class="text-body-2 mb-0" :text="item.body" />
         </VListItem>
       </VList>
 
@@ -376,7 +376,9 @@
                 class="cu-link"
                 >{{ row.label }}</a
               >
-              <div class="text-caption text-medium-emphasis">{{ row.detail }}</div>
+              <div class="text-caption text-medium-emphasis">
+                <ProseText class="mb-0" :text="row.detail" />
+              </div>
             </td>
             <td data-label="Tipo">{{ row.condition === 'usada' ? 'Usada' : 'Nueva' }}</td>
             <td class="text-right text-no-wrap" data-label="Precio">{{ pesos(row.priceUyu) }}</td>
@@ -450,7 +452,7 @@
             </div>
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p class="text-body-2 mb-2">{{ rule.body }}</p>
+            <ProseText class="text-body-2 mb-2" :text="rule.body" />
             <p class="text-caption mb-0">
               <a
                 v-for="(src, i) in rule.sources"
@@ -878,7 +880,11 @@ const legal: LegalRule[] = [
     title: 'Importar ropa usada',
     verdict: 'Permitido',
     color: 'success',
-    body: 'La lista de prohibiciones de importación de la DNA son doce decretos, todos de vehículos usados y autopartes. La única norma que nombra la partida de la ropa usada (6309.00.10.00) es el Decreto 432/012, que la exime de licencia cuando son donaciones a organismos públicos: una facilidad, no una prohibición. Y desde 2022 la licencia textil (Decreto 8/022) cubre los capítulos 61 y 62 —ropa nueva— pero no la 6309. La ausencia de prohibición se prueba por ausencia: si vas a importar un volumen grande, confirmalo con un despachante.',
+    body:
+      'No hay una norma que prohíba importar ropa usada, pero esa ausencia de prohibición se prueba por ausencia: si vas a importar un volumen grande, confirmalo con un despachante.\n' +
+      '- Prohibiciones de importación de la DNA: la lista son doce decretos, todos de vehículos usados y autopartes.\n' +
+      '- Decreto 432/012: es la única norma que nombra la partida de la ropa usada (6309.00.10.00) y la exime de licencia cuando son donaciones a organismos públicos: una facilidad, no una prohibición.\n' +
+      '- Licencia textil (Decreto 8/022): desde 2022 cubre los capítulos 61 y 62 (ropa nueva), pero no la 6309.',
     sources: ['dnaProhibiciones', 'decreto432', 'decreto8'],
   },
   {
@@ -913,7 +919,14 @@ const legal: LegalRule[] = [
     title: 'Comprar ropa de contrabando para revender',
     verdict: 'Infracción',
     color: 'error',
-    body: 'El art. 212 del Código Aduanero aplica las sanciones del contrabando a quien adquiera o posea mercadería para comercializarla «sabiendo o debiendo saber» que entró de contrabando, y presume que lo sabía si no tiene comprobante de pago de tributos, de fabricación nacional o de compra en plaza. Las sanciones incluyen el comiso, el doble de los tributos y una multa del 20\u00A0% del valor; con montos grandes hay además delito penal. Pedí factura o boleta al mayorista.',
+    body:
+      'El art. 212 del Código Aduanero aplica las sanciones del contrabando a quien adquiera o posea mercadería para comercializarla «sabiendo o debiendo saber» que entró de contrabando. Pedí factura o boleta al mayorista.\n' +
+      'El artículo presume que lo sabía si no tiene comprobante de pago de tributos, de fabricación nacional o de compra en plaza.\n' +
+      'Las sanciones incluyen:\n' +
+      '- El comiso.\n' +
+      '- El doble de los tributos.\n' +
+      '- Una multa del 20\u00A0% del valor.\n' +
+      'Con montos grandes hay además delito penal.',
     sources: ['codigoAduanero'],
   },
   {

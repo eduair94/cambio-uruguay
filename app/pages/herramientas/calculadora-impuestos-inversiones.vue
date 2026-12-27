@@ -1514,15 +1514,32 @@ const faq = [
   },
   {
     q: '¿Pago IRPF por mi cuenta en un bróker del exterior?',
-    a: 'Sí, desde el 1 de enero de 2026. La Ley 20.446 extendió el IRPF a todos los rendimientos de capital del exterior y, por primera vez, a los incrementos patrimoniales (vender acciones, ETFs o bonos extranjeros). La tasa es 12%. El 8% no es una tasa: es una retención reducida que solo puede aplicar un bróker uruguayo que además ejerza la custodia de los activos, y es definitiva solo si vos optás por tomarla así. Sin agente de retención uruguayo corresponden anticipos semestrales al 12%. Además, para los activos que coticen en bolsas de reconocido prestigio y hayas comprado antes del 31/12/2025, el costo fiscal es la cotización a esa fecha: la apreciación anterior a 2026 queda fuera del impuesto.',
+    a:
+      'Sí, desde el 1 de enero de 2026. La tasa es 12%.\n' +
+      'La Ley 20.446 extendió el IRPF a todos los rendimientos de capital del exterior y, por primera vez, a los incrementos patrimoniales (vender acciones, ETFs o bonos extranjeros).\n' +
+      'Cómo se paga y sobre qué costo:\n' +
+      '- Con bróker uruguayo: el 8% no es una tasa, es una retención reducida que solo puede aplicar si además ejerce la custodia de los activos, y es definitiva solo si vos optás por tomarla así.\n' +
+      '- Sin agente de retención uruguayo: corresponden anticipos semestrales al 12%.\n' +
+      '- Comprados antes del 31/12/2025: para los activos que coticen en bolsas de reconocido prestigio, el costo fiscal es la cotización a esa fecha. La apreciación anterior a 2026 queda fuera del impuesto.',
   },
   {
     q: '¿Cuánto se paga por vender acciones o un ETF?',
-    a: 'La regla general es la real: (precio de venta − costo fiscal actualizado) × 12%. La base ficta del 20% del precio, que equivale a una tasa efectiva de 2,4%, NO es el régimen por defecto: es obligatoria solo cuando no podés probar el costo, y una opción en otros casos. Además, están exentas las operaciones de hasta 30.000 UI cada una cuya suma anual quede por debajo de 90.000 UI, y las acciones y obligaciones negociables con oferta pública y cotización bursátil.',
+    a:
+      'La regla general es la real: (precio de venta − costo fiscal actualizado) × 12%.\n' +
+      'La base ficta del 20% del precio, que equivale a una tasa efectiva de 2,4%, NO es el régimen por defecto: es obligatoria solo cuando no podés probar el costo, y una opción en otros casos.\n' +
+      'Además, están exentas:\n' +
+      '- Por monto: las operaciones de hasta 30.000 UI cada una cuya suma anual quede por debajo de 90.000 UI.\n' +
+      '- Por cotización: las acciones y obligaciones negociables con oferta pública y cotización bursátil.',
   },
   {
     q: '¿Cuánto paga la cripto?',
-    a: 'No está resuelto y por eso no publicamos ningún número. No hay norma tributaria específica para criptomonedas: la única posición oficial conocida es la Consulta DGI Nº 6.419 (2021), que la trataría como bien mueble incorporal, y la citamos según fuentes secundarias porque no accedimos a su texto primario. La Ley 20.345 regula a los proveedores de servicios de activos virtuales, no la tributación. Tras la reforma de 2026 la fuente de la renta sigue sin definirse: ni el Decreto 95/026 ni la Resolución DGI 1517/2026 mencionan cripto. Consultá un contador.',
+    a:
+      'No está resuelto y por eso no publicamos ningún número. No hay norma tributaria específica para criptomonedas.\n' +
+      'Qué dice cada fuente:\n' +
+      '- Consulta DGI Nº 6.419 (2021): es la única posición oficial conocida y la trataría como bien mueble incorporal. La citamos según fuentes secundarias porque no accedimos a su texto primario.\n' +
+      '- Ley 20.345: regula a los proveedores de servicios de activos virtuales, no la tributación.\n' +
+      '- Reforma de 2026: la fuente de la renta sigue sin definirse. Ni el Decreto 95/026 ni la Resolución DGI 1517/2026 mencionan cripto.\n' +
+      'Consultá un contador.',
   },
   {
     q: '¿El alquiler paga 10,5%?',
@@ -1530,7 +1547,10 @@ const faq = [
   },
   {
     q: '¿Dónde se declara todo esto?',
-    a: 'El IRPF Categoría I se declara con el Formulario 1101 (el 1102 y el 1103 son de Categoría II, rentas del trabajo). La campaña 2026, por el ejercicio 2025, va del 29 de junio al 31 de agosto de 2026, en ventana única: no hay escalonamiento por terminación de cédula o RUT para la declaración anual. Si tuviste retención automática (bancos, sujetos pasivos de IRAE, organismos públicos) podés darle carácter definitivo y quedar liberado de la declaración.',
+    a:
+      'El IRPF Categoría I se declara con el Formulario 1101 (el 1102 y el 1103 son de Categoría II, rentas del trabajo).\n' +
+      'La campaña 2026, por el ejercicio 2025, va del 29 de junio al 31 de agosto de 2026, en ventana única: no hay escalonamiento por terminación de cédula o RUT para la declaración anual.\n' +
+      'Si tuviste retención automática (bancos, sujetos pasivos de IRAE, organismos públicos) podés darle carácter definitivo y quedar liberado de la declaración.',
   },
 ]
 </script>

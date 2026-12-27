@@ -124,7 +124,7 @@ describe('el encuadre que decide el resultado', () => {
   it('advierte que dejar de pagar te manda al Clearing', () => {
     const trap = CHARGE_TRAPS.find(t => t.id === 'dejar-de-pagar')!
     expect(trap.detail).toContain('Central de Riesgos')
-    expect(trap.detail).toContain('mora')
+    expect(trap.detail).toMatch(/mora/i)
   })
 
   it('corrige la confusión entre plazo de financiación y plazo de cobertura', () => {

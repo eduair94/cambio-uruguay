@@ -126,7 +126,7 @@
           icon="mdi-trophy-outline"
         >
           <p class="text-subtitle-1 font-weight-bold mb-2">{{ verdict.headline }}</p>
-          <p class="text-body-2 mb-0 verdict-body">{{ verdict.detail }}</p>
+          <ProseText class="text-body-2 mb-0 verdict-body" :text="verdict.detail" />
         </VAlert>
       </VCard>
     </section>
@@ -229,7 +229,10 @@
           <VChip size="x-small" variant="tonal" color="primary" class="mb-2">
             {{ step.when }}
           </VChip>
-          <p class="text-body-2 text-medium-emphasis step-detail mb-2">{{ step.detail }}</p>
+          <ProseText
+            class="text-body-2 text-medium-emphasis step-detail mb-2"
+            :text="step.detail"
+          />
           <SourceChips :sources="step.sources" />
         </StepListItem>
       </StepList>
@@ -246,7 +249,10 @@
           <VIcon size="20" color="warning" class="mt-1">mdi-alert-outline</VIcon>
           <div>
             <p class="text-subtitle-2 font-weight-bold mb-2">{{ trap.title }}</p>
-            <p class="text-body-2 text-medium-emphasis trap-detail mb-2">{{ trap.detail }}</p>
+            <ProseText
+              class="text-body-2 text-medium-emphasis trap-detail mb-2"
+              :text="trap.detail"
+            />
             <SourceChips :sources="trap.sources" />
           </div>
         </div>

@@ -85,7 +85,11 @@ export const LOUNGES: readonly Lounge[] = Object.freeze([
     ],
     walkInUsd: WALK_IN_USD,
     status:
-      'En obra. La sala definitiva cerró la noche del 9 de febrero de 2026 y funciona una sala provisoria frente a las puertas de embarque 7 y 8. En la provisoria NO hay duchas, ni área de silencio, ni sala de juegos para chicos. La nueva sala —más de 2.000 m² y una inversión declarada de US$ 10 millones— estaba prevista para el inicio del segundo semestre de 2026; al 19/8/2026 Priority Pass sigue publicando el aviso de cierre “hasta nuevo aviso”.',
+      'En obra. La sala definitiva cerró la noche del 9 de febrero de 2026 y funciona una sala provisoria frente a las puertas de embarque 7 y 8.\n' +
+      '- En la provisoria: NO hay duchas, ni área de silencio, ni sala de juegos para chicos.\n' +
+      '- La nueva sala: más de 2.000 m² y una inversión declarada de US$ 10 millones.\n' +
+      '- Apertura de la nueva sala: estaba prevista para el inicio del segundo semestre de 2026.\n' +
+      '- Al 19/8/2026: Priority Pass sigue publicando el aviso de cierre “hasta nuevo aviso”.',
     facilities: [
       'Wifi sin costo',
       'Buffet y barra de bebidas (con alcohol)',
@@ -1094,7 +1098,10 @@ export interface Faq {
 export const FAQS: readonly Faq[] = Object.freeze([
   {
     q: '¿Cuál es la forma más barata de entrar a la Sala VIP de Carrasco?',
-    a: `Con una tarjeta Itaú Visa Platinum, Visa Infinite o Mastercard Black: la app (Visa Airport Companion o Mastercard Airport Experiences) vende hasta diez accesos por año a <strong>US$ 10</strong> cada uno. Es la única tarifa preferencial que publica un emisor uruguayo, y queda muy por debajo de los US$ 35 por visita de Priority Pass y de los US$ ${WALK_IN_USD} del ingreso suelto. Si no tenés esa tarjeta, lo más barato para una o dos visitas al año es pagar la entrada; con descuento de socio (Club El País o Medicina Personalizada) baja a US$ ${Math.round(WALK_IN_USD * 0.8)}.`,
+    a:
+      'Con una tarjeta Itaú Visa Platinum, Visa Infinite o Mastercard Black: la app (Visa Airport Companion o Mastercard Airport Experiences) vende hasta diez accesos por año a <strong>US$ 10</strong> cada uno.\n' +
+      `Es la única tarifa preferencial que publica un emisor uruguayo, y queda muy por debajo de los US$ 35 por visita de Priority Pass y de los US$ ${WALK_IN_USD} del ingreso suelto.\n` +
+      `Si no tenés esa tarjeta, lo más barato para una o dos visitas al año es pagar la entrada; con descuento de socio (Club El País o Medicina Personalizada) baja a US$ ${Math.round(WALK_IN_USD * 0.8)}.`,
   },
   {
     q: '¿Cuántas salas VIP hay en Uruguay?',
@@ -1122,7 +1129,10 @@ export const FAQS: readonly Faq[] = Object.freeze([
   },
   {
     q: '¿Conviene comprar una membresía?',
-    a: `Casi nunca, si volás desde Uruguay. La membresía más barata del operador cuesta US$ 864 por 12 accesos (US$ 72 cada uno): apenas por debajo del ingreso suelto y siete veces la tarifa de US$ 10 de Itaú. Priority Pass Standard (US$ 99 + US$ 35 por visita) le gana al ingreso suelto recién en la segunda visita del año (US$ 169 contra US$ 180). La cuenta cambia si además usás salas en el exterior, que es para lo que esas membresías están pensadas.`,
+    a:
+      'Casi nunca, si volás desde Uruguay. La cuenta cambia si además usás salas en el exterior, que es para lo que esas membresías están pensadas.\n' +
+      '- La membresía más barata del operador: cuesta US$ 864 por 12 accesos (US$ 72 cada uno), apenas por debajo del ingreso suelto y siete veces la tarifa de US$ 10 de Itaú.\n' +
+      '- Priority Pass Standard (US$ 99 + US$ 35 por visita): le gana al ingreso suelto recién en la segunda visita del año (US$ 169 contra US$ 180).',
   },
   {
     q: '¿Qué pasa si mi tarjeta está bloqueada?',

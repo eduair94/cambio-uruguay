@@ -386,6 +386,8 @@ export const INCAPACITY_FAQ: readonly IncapacityFaq[] = Object.freeze([
     id: 'mientras-se-resuelve',
     question: '¿Qué cobro mientras el BPS resuelve?',
     answer:
-      'Si la Junta Médica del Servicio de Certificaciones Médicas de ASSE te declara imposibilitado para tu empleo, ASSE sigue pagando el subsidio por enfermedad por hasta 180 días contados desde ese dictamen, con carácter de adelanto: después se descuenta de la primera liquidación y el saldo se cobra en cuotas que no pueden pasar del 10 % del beneficio (Decreto-Ley 14.407, art. 17). Dentro de esos 180 días te tienen que examinar los servicios médicos del BPS, y si los dos dictámenes no coinciden decide un tribunal médico de ASSE, BPS y MSP.',
+      'Si la Junta Médica del Servicio de Certificaciones Médicas de ASSE te declara imposibilitado para tu empleo, ASSE sigue pagando el subsidio por enfermedad por hasta 180 días contados desde ese dictamen, con carácter de adelanto.\n' +
+      'Ese adelanto después se descuenta de la primera liquidación y el saldo se cobra en cuotas que no pueden pasar del 10 % del beneficio (Decreto-Ley 14.407, art. 17).\n' +
+      'Dentro de esos 180 días te tienen que examinar los servicios médicos del BPS. Si los dos dictámenes no coinciden, decide un tribunal médico de ASSE, BPS y MSP.',
   },
 ])

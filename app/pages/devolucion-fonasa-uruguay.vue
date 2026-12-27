@@ -91,7 +91,7 @@
         </p>
         <!-- El valor NO queda fijo hasta enero: se mueve con cada ajuste de cuotas salud. -->
         <VAlert type="info" variant="tonal" density="compact" class="mb-0">
-          <span class="text-body-2">{{ CPE_ADJUSTMENT_RULE }}</span>
+          <ProseText class="text-body-2 mb-0" :text="CPE_ADJUSTMENT_RULE" />
         </VAlert>
       </VCard>
     </section>

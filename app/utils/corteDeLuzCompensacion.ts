@@ -190,7 +190,11 @@ export const CORTE_LUZ_NO_PUBLICADO: readonly CorteLuzExcluido[] = Object.freeze
   {
     label: 'A partir de cuántas horas de corte nace la compensación',
     detail:
-      'El reglamento fija metas por agrupamiento en dos tablas, pero el texto publicado en IMPO anota que la Tabla 1 fue modificada por la Resolución URSEA 88/005 y las dos tablas por la 36/006, y el texto ordenado que publica URSEA es un PDF escaneado sin texto seleccionable. No se puede afirmar hoy qué valor rige para cada agrupamiento, y un umbral vencido publicado como vigente es exactamente el dato que haría desistir a alguien que sí tiene derecho. El umbral depende del agrupamiento de tu suministro y lo determina URSEA.',
+      'El umbral depende del agrupamiento de tu suministro y lo determina URSEA. No se puede afirmar hoy qué valor rige para cada agrupamiento.\n' +
+      'El reglamento fija metas por agrupamiento en dos tablas, pero hay dos problemas con los textos publicados:\n' +
+      '- Texto publicado en IMPO: anota que la Tabla 1 fue modificada por la Resolución URSEA 88/005 y las dos tablas por la 36/006.\n' +
+      '- Texto ordenado que publica URSEA: es un PDF escaneado sin texto seleccionable.\n' +
+      'Un umbral vencido publicado como vigente es exactamente el dato que haría desistir a alguien que sí tiene derecho.',
   },
   {
     label: 'Cuánta plata es la compensación',
@@ -236,12 +240,19 @@ export const CORTE_LUZ_FAQ: readonly CorteLuzFaq[] = Object.freeze([
   {
     question: '¿Cuántas horas sin luz tienen que pasar para que me compensen?',
     answer:
-      'Depende del agrupamiento al que pertenece tu suministro y lo determina URSEA: el reglamento fija metas distintas según la zona y el nivel de tensión, medidas por semestre y no por corte. No publicamos esos números porque las dos tablas del reglamento fueron modificadas por resoluciones posteriores y el texto ordenado vigente que publica URSEA es un PDF escaneado, así que no se puede verificar qué valor rige hoy para cada agrupamiento.',
+      'Depende del agrupamiento al que pertenece tu suministro y lo determina URSEA: el reglamento fija metas distintas según la zona y el nivel de tensión, medidas por semestre y no por corte.\n' +
+      'No publicamos esos números porque no se puede verificar qué valor rige hoy para cada agrupamiento.\n' +
+      'Las dos tablas del reglamento fueron modificadas por resoluciones posteriores y el texto ordenado vigente que publica URSEA es un PDF escaneado.',
   },
   {
     question: '¿Qué pasa si el corte fue por un temporal?',
     answer:
-      'El reglamento considera configurada la fuerza mayor de pleno derecho cuando el corte fue consecuencia de temperaturas mayores a 45 °C o menores a −10 °C, vientos de más de 130 km/h o inundaciones de carácter excepcional, y esas interrupciones salen del cómputo. Pero UTE tiene que notificar el caso a URSEA dentro de los 3 días hábiles siguientes: si no lo hace, se considera que renunció a la fuerza mayor y esas horas vuelven a contar.',
+      'Si el temporal llega a los límites que fija el reglamento, se considera configurada la fuerza mayor de pleno derecho y esas interrupciones salen del cómputo, pero UTE tiene que notificar el caso a URSEA.\n' +
+      'Eso rige cuando el corte fue consecuencia de:\n' +
+      '- Temperaturas: mayores a 45 °C o menores a −10 °C.\n' +
+      '- Vientos: de más de 130 km/h.\n' +
+      '- Inundaciones: de carácter excepcional.\n' +
+      'UTE tiene que hacer la notificación dentro de los 3 días hábiles siguientes. Si no lo hace, se considera que renunció a la fuerza mayor y esas horas vuelven a contar.',
   },
   {
     question: '¿Y si UTE no me contesta el reclamo?',

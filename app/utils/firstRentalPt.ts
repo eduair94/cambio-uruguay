@@ -112,7 +112,12 @@ export const firstRentalPt: FirstRentalCopy = {
     {
       id: 'ose',
       title: 'OSE: troca de titularidade do serviço',
-      text: 'Prepare seu documento de identificação e um comprovante do cadastro do imóvel (padrón), como uma conta de tributos ou certidão cadastral; leve também o contrato. Se houver dívida, a OSE prevê a apresentação do vínculo com o imóvel e de uma declaração juramentada para solicitar a desvinculação. A dívida não desaparece apenas porque você informa que acabou de se mudar. O procedimento é informado como gratuito, exceto pelo selo profissional para essa desvinculação; uma nova ligação ou a individualização do serviço é outro procedimento.',
+      text:
+        'Prepare seu documento de identificação e um comprovante do cadastro do imóvel (padrón), como uma conta de tributos ou certidão cadastral; leve também o contrato.\n' +
+        'Outros pontos a considerar:\n' +
+        '- Se houver dívida: a OSE prevê a apresentação do vínculo com o imóvel e de uma declaração juramentada para solicitar a desvinculação. A dívida não desaparece apenas porque você informa que acabou de se mudar.\n' +
+        '- Custo: o procedimento é informado como gratuito, exceto pelo selo profissional para essa desvinculação.\n' +
+        '- Nova ligação ou individualização do serviço: é outro procedimento.',
       sources: ['ose'],
     },
     {

@@ -214,7 +214,7 @@
           <p>La tasa mínima es una lista cerrada (artículo 36 del Título 10):</p>
           <BulletList>
             <li v-for="item in IVA_MINIMA_ITEMS" :key="item.ref">
-              <strong>{{ ivaLegalRef(item.ref) }}.</strong> {{ item.text }}
+              <ProseText class="mb-0" :label="`${ivaLegalRef(item.ref)}.`" :text="item.text" />
             </li>
           </BulletList>
         </section>
@@ -223,7 +223,7 @@
           <p>Están exonerados, entre otros (artículo 38 del Título 10):</p>
           <BulletList>
             <li v-for="item in IVA_EXONERADOS" :key="item.ref">
-              <strong>{{ ivaLegalRef(item.ref) }}.</strong> {{ item.text }}
+              <ProseText class="mb-0" :label="`${ivaLegalRef(item.ref)}.`" :text="item.text" />
             </li>
           </BulletList>
           <p>{{ IVA_INTEREST_NOTE }}</p>

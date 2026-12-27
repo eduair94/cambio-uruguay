@@ -52,7 +52,7 @@
           </VChip>
         </div>
 
-        <p class="verdict-answer mb-4">{{ active.answer }}</p>
+        <ProseText class="verdict-answer mb-4" :text="active.answer" />
 
         <VAlert
           v-if="active.againstYou"

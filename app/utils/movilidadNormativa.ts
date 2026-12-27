@@ -218,7 +218,13 @@ export const MOVILIDAD_NORMATIVA: ReadonlyArray<MovilidadNormativaDepartamento> 
         fecha: '2026-12-21',
       }),
     ]),
-    nota: 'En ciclovías y bicisendas el máximo baja a 20 km/h (art. 2). Entre 15 y 18 años hace falta la autorización de los padres o tutores (art. 6), y no se puede llevar acompañante (art. 5). Cada vehículo lleva una identificación (código QR o adhesivo, art. 4). La Intendencia tiene 180 días desde la promulgación para reglamentar el decreto, sin cambiar el período de adaptación de hasta 12 meses de la ordenanza (art. 7). Casco, visibilidad y seguro están en el texto de la ordenanza que el decreto adopta y no en sus artículos propios: por eso no los afirmamos acá.',
+    nota:
+      'En ciclovías y bicisendas el máximo baja a 20 km/h (art. 2).\n' +
+      '- Entre 15 y 18 años: hace falta la autorización de los padres o tutores (art. 6).\n' +
+      '- Acompañante: no se puede llevar (art. 5).\n' +
+      '- Identificación: cada vehículo lleva una (código QR o adhesivo, art. 4).\n' +
+      '- Reglamentación: la Intendencia tiene 180 días desde la promulgación para reglamentar el decreto, sin cambiar el período de adaptación de hasta 12 meses de la ordenanza (art. 7).\n' +
+      'Casco, visibilidad y seguro están en el texto de la ordenanza que el decreto adopta y no en sus artículos propios: por eso no los afirmamos acá.',
   }),
   Object.freeze({
     departamento: 'Lavalleja',
@@ -255,7 +261,13 @@ export const MOVILIDAD_NORMATIVA: ReadonlyArray<MovilidadNormativaDepartamento> 
         fecha: '2026-12-21',
       }),
     ]),
-    nota: 'En ciclovías y bicisendas el máximo baja a 15 km/h (art. 7). Exige luz blanca adelante y roja atrás siempre encendidas, frenos y timbre (art. 11), y prohíbe llevar acompañante, auriculares o el celular en la mano (art. 8). Para el registro se declaran la cédula o el RUT, el domicilio, el tipo, la marca, el modelo, el número de serie y la constancia del seguro (art. 19). No alcanza a las bicicletas de pedaleo asistido ni a los vehículos con asiento, que siguen su propia norma (art. 2), y tiene reglas aparte para las empresas de alquiler (arts. 14 a 16).',
+    nota:
+      'En ciclovías y bicisendas el máximo baja a 15 km/h (art. 7).\n' +
+      '- Equipamiento: exige luz blanca adelante y roja atrás siempre encendidas, frenos y timbre (art. 11).\n' +
+      '- Prohibido: llevar acompañante, auriculares o el celular en la mano (art. 8).\n' +
+      '- Para el registro: se declaran la cédula o el RUT, el domicilio, el tipo, la marca, el modelo, el número de serie y la constancia del seguro (art. 19).\n' +
+      '- A quiénes no alcanza: a las bicicletas de pedaleo asistido ni a los vehículos con asiento, que siguen su propia norma (art. 2).\n' +
+      '- Empresas de alquiler: tiene reglas aparte (arts. 14 a 16).',
   }),
   Object.freeze({
     departamento: 'Montevideo',
@@ -366,7 +378,14 @@ export const MOVILIDAD_NORMATIVA: ReadonlyArray<MovilidadNormativaDepartamento> 
         fecha: '2026-06-04',
       }),
     ]),
-    nota: 'El decreto también exige luces delanteras y traseras, frenos en ambas ruedas o un sistema equivalente, base de apoyo para los pies y dispositivo sonoro, y admite una sola persona por vehículo. La factura de compra no figura entre los papeles del registro, que es sólo administrativo y no prueba la propiedad. Se pueden anotar hasta tres conductores más, cada uno con su cédula; los menores van con sus padres o tutores, y quien no tiene ninguna libreta de conducir vigente hace un curso corto y una prueba teórica básica. Los inspectores pueden retener un vehículo sin registrar hasta que se regularice.',
+    nota:
+      'El decreto también exige luces delanteras y traseras, frenos en ambas ruedas o un sistema equivalente, base de apoyo para los pies y dispositivo sonoro, y admite una sola persona por vehículo.\n' +
+      'El registro es sólo administrativo y no prueba la propiedad. La factura de compra no figura entre los papeles.\n' +
+      'Sobre los conductores y el trámite de registro:\n' +
+      '- Otros conductores: se pueden anotar hasta tres más, cada uno con su cédula.\n' +
+      '- Menores: al trámite de registro van con sus padres o tutores.\n' +
+      '- Sin ninguna libreta de conducir vigente: se hace un curso corto y una prueba teórica básica.\n' +
+      'Los inspectores pueden retener un vehículo sin registrar hasta que se regularice.',
   }),
   Object.freeze({
     departamento: 'Soriano',

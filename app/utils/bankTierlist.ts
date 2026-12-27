@@ -315,7 +315,13 @@ export const BANKS: readonly BankEntity[] = Object.freeze([
       'Menor cantidad de sucursales y cajeros que BROU/Itaú/Santander.',
     ],
     verdict:
-      'Nos escribieron diciendo que la app "es una bosta y encima se ve espantosa". Tienen media razón, y nos hicieron mirar mejor. "Una bosta" exagera: en histórico puntúa 4,61/5 en Play y 4,76/5 en la App Store. Pero nuestro "app de referencia" con 84/100 era indefendible: viene en caída desde mediados de 2025 (promedio mensual 4,45 → 2,58), las últimas 60 reseñas dan 3,1/5 con 32% de una estrella. Lo que NO encontramos es lo de "espantosa": de las 50 reseñas negativas más recientes, casi ninguna habla del diseño — se quejan de que no anda, no de cómo se ve. Bajamos la app de 84 a 62. Actualización de agosto de 2026: le llegó Google Pay (solo Visa), así que le devolvemos 4 puntos de app —de 62 a 66— porque uno de los dos huecos de billetera se cerró. El otro sigue abierto: en iPhone no pagás.',
+      'Nos escribieron diciendo que la app "es una bosta y encima se ve espantosa". Tienen media razón, y nos hicieron mirar mejor: bajamos la app de 84 a 62, y en agosto de 2026 le devolvimos 4 puntos, de 62 a 66.\n' +
+      'Esto es lo que vimos al revisar:\n' +
+      '- "Una bosta" exagera: en histórico puntúa 4,61/5 en Play y 4,76/5 en la App Store.\n' +
+      '- La caída: nuestro "app de referencia" con 84/100 era indefendible, porque viene en caída desde mediados de 2025 (promedio mensual 4,45 → 2,58).\n' +
+      '- Las últimas 60 reseñas: dan 3,1/5, con 32% de una estrella.\n' +
+      '- Lo de "espantosa": NO lo encontramos. De las 50 reseñas negativas más recientes, casi ninguna habla del diseño: se quejan de que no anda, no de cómo se ve.\n' +
+      'Los 4 puntos de la actualización de agosto de 2026 son porque le llegó Google Pay (solo Visa) y se cerró uno de los dos huecos de billetera. El otro sigue abierto: en iPhone no pagás.',
   },
   {
     id: 'heritage',
@@ -393,7 +399,11 @@ export const BANKS: readonly BankEntity[] = Object.freeze([
       'Comisiones altas: retiro en cajero USD 3 o $ 45 + IVA; en Abitab USD 1,90 o $ 35 + IVA; compras en el exterior 2,5% + USD 0,50 + IVA.',
     ],
     verdict:
-      'Le debíamos una corrección. Sus apps son las mejor puntuadas del tablero (4,8/5 con más de 210 mil reseñas entre Play y la App Store) y fue la PRIMERA en pagar rendimientos diarios en Uruguay —a fines de marzo de 2026, dos meses antes que Mercado Pago—, así que "producto pobre" ya no corre. Lo que la hunde no es el producto: es qué pasa cuando algo sale mal. Su 1,9/5 en Trustpilot (sobre solo 70 reseñas, ojo) y su manejo de los fraudes le siguen costando caro. Marcá el filtro "atención" y se va sola a F. Útil y cómoda; no le confíes plata que no puedas perder.',
+      'Útil y cómoda; no le confíes plata que no puedas perder. Lo que la hunde no es el producto: es qué pasa cuando algo sale mal.\n' +
+      'Le debíamos una corrección: "producto pobre" ya no corre, por dos motivos.\n' +
+      '- Sus apps: son las mejor puntuadas del tablero (4,8/5 con más de 210 mil reseñas entre Play y la App Store).\n' +
+      '- Rendimientos diarios: fue la PRIMERA en pagarlos en Uruguay, a fines de marzo de 2026, dos meses antes que Mercado Pago.\n' +
+      'Le siguen costando caro su 1,9/5 en Trustpilot (sobre solo 70 reseñas, ojo) y su manejo de los fraudes. Marcá el filtro "atención" y se va sola a F.',
   },
   {
     id: 'btg',
@@ -423,7 +433,14 @@ export const BANKS: readonly BankEntity[] = Object.freeze([
     ],
     flag: 'Marca nueva desde el 10/07/2026 (ex-HSBC): los datos y la experiencia de cliente todavía se están formando',
     verdict:
-      'El 10 de julio de 2026 HSBC Uruguay pasó a ser BTG Pactual: la compra (US$ 175 millones, aprobada por el BCU en junio) se concretó, hsbc.com.uy quedó reducido a un aviso y el home banking se mudó a ibanca.btgpactual.uy. Para el cliente, por ahora, sigue todo igual: misma app, mismo teléfono, mismas sucursales, mismo equipo. Lo que cambia es el rumbo — la única cuenta para personas que publica es "Excellence", que su propio sitio llama "Banca Premium": el ex-Premier de HSBC con otro nombre. Dice querer estar en el top 3 del país en dos o tres años, pero hoy el escaparate es MÁS premium que el de HSBC, no menos. Tiene días de vida: lo puntuamos conservador y lo revisamos en semanas.',
+      'El 10 de julio de 2026 HSBC Uruguay pasó a ser BTG Pactual. Para el cliente, por ahora, sigue todo igual: misma app, mismo teléfono, mismas sucursales, mismo equipo.\n' +
+      'Con el pase hubo tres novedades:\n' +
+      '- La compra: se concretó, por US$ 175 millones, aprobada por el BCU en junio.\n' +
+      '- El sitio anterior: hsbc.com.uy quedó reducido a un aviso.\n' +
+      '- El home banking: se mudó a ibanca.btgpactual.uy.\n' +
+      'Lo que cambia es el rumbo: la única cuenta para personas que publica es "Excellence", que su propio sitio llama "Banca Premium". Es el ex-Premier de HSBC con otro nombre.\n' +
+      'Dice querer estar en el top 3 del país en dos o tres años, pero hoy el escaparate es MÁS premium que el de HSBC, no menos.\n' +
+      'Tiene días de vida: lo puntuamos conservador y lo revisamos en semanas.',
   },
 ])
 

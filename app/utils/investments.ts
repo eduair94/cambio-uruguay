@@ -101,7 +101,14 @@ export const INVESTMENTS: InvestmentOption[] = [
     riskLevel: 'variable',
     minInvestment: { amount: 1000, currency: 'USD' },
     feesNote:
-      'Letras de Regulación Monetaria: 2 puntos de la tasa al comprar y 1 punto al vender antes del vencimiento, sin costo de custodia. Fondos: 1% + IVA de entrada, sin salida ni custodia. Bonos: 1,5% + IVA al comprar y 1% + IVA al vender; acciones comunes: 1% + IVA al comprar y 1,5% + IVA al vender; en los dos, mínimo de USD 100 + IVA. Custodia de bonos y acciones: 3,5% + IVA sobre cupones y dividendos (2,75% en Personal Bank). Tarifario, versión del 1/11/2026, apartado 10',
+      'Letras de Regulación Monetaria: 2 puntos de la tasa al comprar y 1 punto al vender antes del vencimiento, sin costo de custodia.\n' +
+      'Los demás productos tienen estos costos:\n' +
+      '- Fondos: 1% + IVA de entrada, sin salida ni custodia.\n' +
+      '- Bonos: 1,5% + IVA al comprar y 1% + IVA al vender.\n' +
+      '- Acciones comunes: 1% + IVA al comprar y 1,5% + IVA al vender.\n' +
+      '- Mínimo en bonos y en acciones: USD 100 + IVA.\n' +
+      '- Custodia de bonos y acciones: 3,5% + IVA sobre cupones y dividendos (2,75% en Personal Bank).\n' +
+      'Tarifario, versión del 1/11/2026, apartado 10.',
     regulation: 'bcu',
     regulationNote:
       'Supervisado por el BCU como banco (intermediación financiera); NO figura en el registro de Corredores de Bolsa/Agentes de Valores del BCU',
@@ -110,7 +117,13 @@ export const INVESTMENTS: InvestmentOption[] = [
     online: true,
     website: 'https://www.itau.com.uy',
     source: 'https://www.itau.com.uy/inst/paratiInversiones.html',
-    note: 'Sin marca de "brokerage" propia. A sus clientes les vende online, desde la web del banco (Inversiones): fondos de Itaú Asset, plazo fijo, fondos de inversión en dólares (mínimo US$ 1.000), Letras de Regulación Monetaria (mínimo $ 100.000, a 30, 90, 180 o 360 días) y certificados de depósito; el tarifario cobra además la compra y venta de bonos y acciones. Página leída el 20/11/2026: https://www.itau.com.uy/inst/paratiInversiones.html. Tarifario: https://www.itau.com.uy/inst/aci/docs/tarifario.pdf',
+    note:
+      'Sin marca de "brokerage" propia. A sus clientes les vende online, desde la web del banco (Inversiones): fondos de Itaú Asset, plazo fijo, fondos de inversión en dólares, Letras de Regulación Monetaria y certificados de depósito.\n' +
+      '- Fondos de inversión en dólares: mínimo US$ 1.000.\n' +
+      '- Letras de Regulación Monetaria: mínimo $ 100.000, a 30, 90, 180 o 360 días.\n' +
+      '- Bonos y acciones: el tarifario cobra además la compra y venta.\n' +
+      'Página leída el 20/11/2026: https://www.itau.com.uy/inst/paratiInversiones.html\n' +
+      'Tarifario: https://www.itau.com.uy/inst/aci/docs/tarifario.pdf',
     rating: null,
     reviewSources: [],
     lrm: { seller: 'itau', publishedFee: 'lrm' },
@@ -122,7 +135,11 @@ export const INVESTMENTS: InvestmentOption[] = [
     riskLevel: 'variable',
     minInvestment: { amount: 10000, currency: 'USD' },
     feesNote:
-      'Compra y venta de valores: 2% sobre el precio más una comisión fija de USD 40 + IVA (las operaciones con valores públicos nacionales están exoneradas de IVA); no tiene un renglón propio para letras. Mínimo por operación: USD 10.000, EUR 10.000 o $ 100.000. Custodia: comisión mensual sobre la cartera, de 0,20% a 1,60% + IVA anual según el segmento y el volumen; los fondos de inversión (salvo ETF) no la pagan. Manual de tarifas de inversión, leído el 20/11/2026',
+      'Compra y venta de valores: 2% sobre el precio más una comisión fija de USD 40 + IVA (las operaciones con valores públicos nacionales están exoneradas de IVA).\n' +
+      '- Letras: no tiene un renglón propio para ellas.\n' +
+      '- Mínimo por operación: USD 10.000, EUR 10.000 o $ 100.000.\n' +
+      '- Custodia: comisión mensual sobre la cartera, de 0,20% a 1,60% + IVA anual según el segmento y el volumen; los fondos de inversión (salvo ETF) no la pagan.\n' +
+      'Manual de tarifas de inversión, leído el 20/11/2026.',
     regulation: 'bcu',
     regulationNote:
       'Supervisado por el Banco Central del Uruguay como banco; NO figura en el registro de Corredores de Bolsa/Agentes de Valores del BCU',
@@ -131,7 +148,12 @@ export const INVESTMENTS: InvestmentOption[] = [
     online: false,
     website: 'https://www.santander.com.uy',
     source: 'https://www.santander.com.uy/manual-de-tarifas?tipo=inversion',
-    note: 'Santander Select ofrece, con un ejecutivo certificado en inversiones, plazo fijo, fondos de inversión, bonos, acciones, Letras de Regulación Monetaria y commercial papers (https://www.santander.com.uy/select), y las letras tienen página propia (https://www.santander.com.uy/Inversiones/Letras-de-Regulaci%C3%B3n-Monetaria-y-Notas-emitidas-por-el-Gobierno-Central). La App Inversiones se habilita en una instancia presencial o por videollamada con el ejecutivo Select o Private Banking (https://www.santander.com.uy/santander-digital/app-inversiones). El banco no publica un patrimonio mínimo para ser Select: los tramos de custodia de su manual incluyen clientes Select con menos de USD 100.000. Páginas leídas el 20/11/2026',
+    note:
+      'Santander Select ofrece, con un ejecutivo certificado en inversiones, plazo fijo, fondos de inversión, bonos, acciones, Letras de Regulación Monetaria y commercial papers (https://www.santander.com.uy/select).\n' +
+      '- Letras: tienen página propia (https://www.santander.com.uy/Inversiones/Letras-de-Regulaci%C3%B3n-Monetaria-y-Notas-emitidas-por-el-Gobierno-Central).\n' +
+      '- App Inversiones: se habilita en una instancia presencial o por videollamada con el ejecutivo Select o Private Banking (https://www.santander.com.uy/santander-digital/app-inversiones).\n' +
+      '- El banco no publica un patrimonio mínimo para ser Select: los tramos de custodia de su manual incluyen clientes Select con menos de USD 100.000.\n' +
+      'Páginas leídas el 20/11/2026.',
     rating: null,
     reviewSources: [],
     lrm: { seller: 'santander', publishedFee: 'valores' },
@@ -143,7 +165,11 @@ export const INVESTMENTS: InvestmentOption[] = [
     riskLevel: 'variable',
     minInvestment: null,
     feesNote:
-      'Letras de Regulación Monetaria y demás instrumentos que operan por tasa, en pesos: 1,50 % anual sobre el valor nominal hasta $ 250.000, 1 % hasta $ 9.999.999 y 0,50 % desde $ 10.000.000, ponderado por el plazo, con un mínimo de $ 2.500 por operación. Bonos y acciones (operan por precio): de 1,25% a 0,50% según el monto; en dólares, 1,25% por debajo de USD 10.000 y 0,50% desde USD 500.000. Custodia: 0,08% + IVA por trimestre en acciones y ETF (mínimo USD 25 + IVA); el resto, sin cargo. Tarifario de servicios financieros, apartados 2 y 3, leído el 20/11/2026',
+      'Letras de Regulación Monetaria y demás instrumentos que operan por tasa, en pesos: 1,50 % anual sobre el valor nominal hasta $ 250.000, 1 % hasta $ 9.999.999 y 0,50 % desde $ 10.000.000, ponderado por el plazo, con un mínimo de $ 2.500 por operación.\n' +
+      '- Bonos y acciones (operan por precio): de 1,25% a 0,50% según el monto; en dólares, 1,25% por debajo de USD 10.000 y 0,50% desde USD 500.000.\n' +
+      '- Custodia de acciones y ETF: 0,08% + IVA por trimestre (mínimo USD 25 + IVA).\n' +
+      '- Custodia del resto: sin cargo.\n' +
+      'Tarifario de servicios financieros, apartados 2 y 3, leído el 20/11/2026.',
     regulation: 'bcu',
     regulationNote:
       'Supervisado por el BCU como banco; NO figura en el registro de Corredores de Bolsa/Agentes de Valores del BCU',
@@ -152,7 +178,12 @@ export const INVESTMENTS: InvestmentOption[] = [
     online: false,
     website: 'https://www.brou.com.uy',
     source: 'https://www.brou.com.uy/personas/inversiones/instrumentos-financieros',
-    note: 'Letras, bonos, acciones y obligaciones negociables, con un Ejecutivo de Negocios: a «¿Dónde puedo realizar mis inversiones en el Banco República?» sus preguntas frecuentes responden «En nuestras dependencias» (https://www.brou.com.uy/personas/inversiones/instrumentos-financieros/preguntas-frecuentes, leídas el 20/11/2026), y su sitio no describe una compra de títulos por e-BROU. Tarifario: https://www.brou.com.uy/documents/20182/112335/Tarifario_Sitio.pdf/681aecbe-2ba8-4616-844a-97ebd97e0175. Sin mínimo publicado para bonos/acciones individuales; el fondo "República Renta Pesos" sí publica un mínimo de $ 5.000 UYU',
+    note:
+      'Letras, bonos, acciones y obligaciones negociables, con un Ejecutivo de Negocios. El sitio del banco no describe una compra de títulos por e-BROU.\n' +
+      '- Dónde se invierte: a «¿Dónde puedo realizar mis inversiones en el Banco República?» sus preguntas frecuentes responden «En nuestras dependencias».\n' +
+      '- Sin mínimo publicado para bonos/acciones individuales; el fondo "República Renta Pesos" sí publica un mínimo de $ 5.000 UYU.\n' +
+      '- Preguntas frecuentes, leídas el 20/11/2026: https://www.brou.com.uy/personas/inversiones/instrumentos-financieros/preguntas-frecuentes\n' +
+      '- Tarifario: https://www.brou.com.uy/documents/20182/112335/Tarifario_Sitio.pdf/681aecbe-2ba8-4616-844a-97ebd97e0175',
     rating: null,
     reviewSources: [],
     lrm: { seller: 'brou', publishedFee: 'lrm' },
@@ -173,7 +204,14 @@ export const INVESTMENTS: InvestmentOption[] = [
     online: false,
     website: 'https://www.scotiabank.com.uy',
     source: 'https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/int_Valores.aspx',
-    note: 'En Banca Premium (pide ingresos líquidos de $ 300.000 por mes o inversiones por más de USD 100.000) ofrece como productos propios plazo fijo, Letras de Regulación Monetaria y Notas (de 30 a 360 días, acreditadas en cuenta al vencer; «Aplica mínimos», sin decir cuál), Notas del MEF, bonos uruguayos y letras y bonos del Tesoro de EE.UU. Páginas leídas el 20/11/2026: https://www.scotiabank.com.uy/Banca-Premium/default y https://www.scotiabank.com.uy/Banca-Premium/Inversiones/default',
+    note:
+      'En Banca Premium ofrece productos propios de renta fija local y de EE.UU. Pide ingresos líquidos de $ 300.000 por mes o inversiones por más de USD 100.000.\n' +
+      '- Plazo fijo.\n' +
+      '- Letras de Regulación Monetaria y Notas: de 30 a 360 días, acreditadas en cuenta al vencer; «Aplica mínimos», sin decir cuál.\n' +
+      '- Notas del MEF.\n' +
+      '- Bonos uruguayos.\n' +
+      '- Letras y bonos del Tesoro de EE.UU.\n' +
+      'Páginas leídas el 20/11/2026: https://www.scotiabank.com.uy/Banca-Premium/default y https://www.scotiabank.com.uy/Banca-Premium/Inversiones/default',
     rating: null,
     reviewSources: [],
     lrm: { seller: 'scotiabank', publishedFee: 'none' },
@@ -185,7 +223,11 @@ export const INVESTMENTS: InvestmentOption[] = [
     riskLevel: 'variable',
     minInvestment: null,
     feesNote:
-      'Letras de Regulación Monetaria: 1,20% sobre todos los importes, con un mínimo de USD 50; el manual no dice si es anual ni si se pondera por el plazo. Bonos: 1,10% hasta USD 49.999 y 1% desde USD 50.000, con un mínimo de USD 150. Fondos, al comprar: 1% renta fija, 1,25% mixta y 1,50% variable; vender no cuesta. Custodia de valores: 0,80% como máximo, IVA incluido. Manual de tarifas y comisiones del 3/9/2026, secciones 42 y 43, leído el 20/11/2026',
+      'Letras de Regulación Monetaria: 1,20% sobre todos los importes, con un mínimo de USD 50; el manual no dice si es anual ni si se pondera por el plazo.\n' +
+      '- Bonos: 1,10% hasta USD 49.999 y 1% desde USD 50.000, con un mínimo de USD 150.\n' +
+      '- Fondos, al comprar: 1% renta fija, 1,25% mixta y 1,50% variable; vender no cuesta.\n' +
+      '- Custodia de valores: 0,80% como máximo, IVA incluido.\n' +
+      'Manual de tarifas y comisiones del 3/9/2026, secciones 42 y 43, leído el 20/11/2026.',
     regulation: 'bcu',
     regulationNote:
       'Supervisado por el BCU como banco (BIC BBVAUYMM); NO figura en el registro de Corredores de Bolsa/Agentes de Valores del BCU',
@@ -363,7 +405,12 @@ export const INVESTMENTS: InvestmentOption[] = [
     online: true,
     website: 'https://www.bvm.com.uy',
     source: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=309',
-    note: 'Cotiza en la BVM con cantidad negociable mínima de 100 (https://www.bvm.com.uy/operativa/instrumento/id/LRM$). El mínimo de $ 100.000 lo fija el BCU: «La cantidad mínima que admitida por el sistema para el ingreso de propuestas es de $100.000, exigiéndose múltiplos de $10.000» (Instrumentos emitidos por el Banco Central del Uruguay, punto 1.2, leído el 20/11/2026: https://www.bcu.gub.uy/Politica-Economica-y-Mercados/Documents/caracteristicas_instrumentos_BCU.pdf). Itaú las vende online desde $ 100.000. El rendimiento se fija en cada licitación (variable)',
+    note:
+      'El mínimo de $ 100.000 lo fija el BCU. El rendimiento se fija en cada licitación (variable).\n' +
+      '- Texto del BCU: «La cantidad mínima que admitida por el sistema para el ingreso de propuestas es de $100.000, exigiéndose múltiplos de $10.000»\n' +
+      '- Fuente: Instrumentos emitidos por el Banco Central del Uruguay, punto 1.2, leído el 20/11/2026: https://www.bcu.gub.uy/Politica-Economica-y-Mercados/Documents/caracteristicas_instrumentos_BCU.pdf\n' +
+      '- Itaú: las vende online desde $ 100.000.\n' +
+      '- BVM: cotiza con cantidad negociable mínima de 100 (https://www.bvm.com.uy/operativa/instrumento/id/LRM$).',
     rating: null,
     reviewSources: [],
   },
@@ -706,34 +753,60 @@ export const CUSTODY_INSOLVENCY: Readonly<{
     {
       title: 'El liquidador es el BCU, en sede administrativa',
       detail:
-        'El Banco Central del Uruguay puede intervenir o suspender de inmediato las actividades del intermediario cuando entienda que están en riesgo los intereses de terceros, y es liquidador en sede administrativa de los que estén en situación de insolvencia, pudiendo facultar a un tercero para practicarla. En todos los casos debe adoptar las medidas necesarias para asegurar que los activos de terceros queden debidamente cautelados.',
+        'El Banco Central del Uruguay es liquidador en sede administrativa de los intermediarios que estén en situación de insolvencia, y puede facultar a un tercero para practicar la liquidación.\n' +
+        'También puede intervenir o suspender de inmediato las actividades del intermediario cuando entienda que están en riesgo los intereses de terceros.\n' +
+        'En todos los casos debe adoptar las medidas necesarias para asegurar que los activos de terceros queden debidamente cautelados.',
       source: 'Ley 18.627, arts. 106 y 108',
     },
     {
       title: 'Antes de operar dejó una garantía en el BCU',
       detail:
-        'Los intermediarios deben constituir y mantener de forma permanente una garantía a favor del BCU por un monto no inferior a UI 2.000.000 (dos millones de unidades indexadas), por las eventuales obligaciones que pudieran asumir con el propio Banco o con terceros. Ese piso es el permanente. Aparte, la norma agrega dos garantías adicionales que todavía están en plazo de adecuación: si hacen gestión de portafolios y los activos bajo manejo superan UI 1.000.000.000 (un mil millones), deben constituir "por el exceso a este monto, una garantía adicional equivalente al 0,05% (cinco por diez mil) del portafolio gestionado" —lo transcribimos tal cual porque la norma usa las dos expresiones y no aclara sobre qué base se calcula—; y si mantienen en una cuenta global fondos o valores de personas vinculadas junto con los de otros clientes, otra adicional de UI 500.000. La disposición transitoria del art. 149 da hasta el 31/03/2027 para adecuarse a lo que comunicó la Circular 2477, salvo la adicional por personas vinculadas en cuentas globales, que debe cumplirse antes del 30/09/2026.',
+        'Los intermediarios deben constituir y mantener de forma permanente una garantía a favor del BCU por un monto no inferior a UI 2.000.000 (dos millones de unidades indexadas).\n' +
+        'Es por las eventuales obligaciones que pudieran asumir con el propio Banco o con terceros. Ese piso es el permanente.\n' +
+        'Aparte, la norma agrega dos garantías adicionales que todavía están en plazo de adecuación:\n' +
+        '- Gestión de portafolios: si los activos bajo manejo superan UI 1.000.000.000 (un mil millones), deben constituir "por el exceso a este monto, una garantía adicional equivalente al 0,05% (cinco por diez mil) del portafolio gestionado".\n' +
+        '- Cuentas globales: si mantienen en una cuenta global fondos o valores de personas vinculadas junto con los de otros clientes, otra adicional de UI 500.000.\n' +
+        'La garantía por gestión de portafolios la transcribimos tal cual porque la norma usa las dos expresiones y no aclara sobre qué base se calcula.\n' +
+        'La disposición transitoria del art. 149 da hasta el 31/03/2027 para adecuarse a lo que comunicó la Circular 2477, salvo la adicional por personas vinculadas en cuentas globales, que debe cumplirse antes del 30/09/2026.',
       source:
         'Ley 18.627, art. 101 y RNMV, art. 149 (disposición transitoria: 30/09/2026 y 31/03/2027)',
     },
     {
       title: 'En cuenta ómnibus, tu plata no puede respaldar operaciones ajenas',
       detail:
-        'En las cuentas globales no se admite en ningún caso que los fondos o valores de los clientes se usen, directa o indirectamente, para respaldar obligaciones de operaciones propias del intermediario ni de otros clientes, ni pueden mantenerse saldos negativos de clientes. El intermediario debe tener conciliación diaria que asegure la correcta atribución a cada cliente, y necesita tu consentimiento expreso y previo, dejado en el contrato de forma clara y destacada. Ojo con la fecha: esta redacción entró con la Circular 2504 y la propia resolución le da a las instituciones 180 días para adecuarse, así que a agosto de 2026 el plazo todavía corre.',
+        'En las cuentas globales no se admite en ningún caso que los fondos o valores de los clientes se usen, directa o indirectamente, para respaldar obligaciones de operaciones propias del intermediario ni de otros clientes.\n' +
+        'En esas cuentas también rige lo siguiente:\n' +
+        '- Saldos negativos: no pueden mantenerse saldos negativos de clientes.\n' +
+        '- Conciliación diaria: el intermediario debe tenerla, de modo que asegure la correcta atribución a cada cliente.\n' +
+        '- Tu consentimiento: el intermediario lo necesita expreso y previo, dejado en el contrato de forma clara y destacada.\n' +
+        'Ojo con la fecha: esta redacción entró con la Circular 2504 y la propia resolución le da a las instituciones 180 días para adecuarse, así que a agosto de 2026 el plazo todavía corre.',
       source:
         'RNMV, arts. 209.2 y 209.4 (redacción de la Circular 2504, vigente desde el 24/06/2026, con 180 días de adecuación)',
     },
     {
       title: 'Te tienen que decir por norma quién es el custodio',
       detail:
-        'Sobre las cuentas globales abiertas a nombre del intermediario, tiene que informarte el nombre de las instituciones financieras donde quedan depositados los fondos o custodiados los valores, la jurisdicción a la que pertenecen, los organismos reguladores de su país de origen si son del exterior, y la calificación de riesgo de la entidad de custodia o la indicación expresa de que no tiene. No es un favor que pedís: es información mínima obligatoria. Pero pedila sabiendo el calendario: el literal g. entró con la Circular 2504, vigente desde el 24/06/2026, y la misma resolución da 180 días de adecuación, que a agosto de 2026 no vencieron.',
+        'Sobre las cuentas globales abiertas a nombre del intermediario, tiene que informarte el nombre de las instituciones financieras donde quedan depositados los fondos o custodiados los valores. No es un favor que pedís: es información mínima obligatoria.\n' +
+        'De esas instituciones también tiene que informarte:\n' +
+        '- Jurisdicción: aquella a la que pertenecen.\n' +
+        '- Organismos reguladores: los de su país de origen, si son del exterior.\n' +
+        '- Calificación de riesgo: la de la entidad de custodia, o la indicación expresa de que no tiene.\n' +
+        'Pero pedí esa información sabiendo el calendario: el literal g. entró con la Circular 2504, vigente desde el 24/06/2026, y la misma resolución da 180 días de adecuación, que a agosto de 2026 no vencieron.',
       source:
         'RNMV, art. 210 lit. g (redacción de la Circular 2504, vigente desde el 24/06/2026, con 180 días de adecuación)',
     },
     {
       title: 'El estado de cuenta mensual es tu prueba',
       detail:
-        'El intermediario debe mandarte estados de cuenta con todas las operaciones, todos los costos asociados —incluidos los diferenciales de precios—, las posiciones en efectivo y en valores y la rentabilidad anual, con periodicidad al menos mensual y dentro de los 7 días corridos del cierre del período. Si operás por cuenta global, debe discriminar las transacciones y reflejar tu posición consolidada. Además, una caja de valores puede extender las certificaciones que le soliciten. La redacción vigente del art. 212 es la de la Circular 2504 (24/06/2026), con 180 días de adecuación que a agosto de 2026 siguen corriendo.',
+        'El intermediario debe mandarte estados de cuenta con periodicidad al menos mensual y dentro de los 7 días corridos del cierre del período.\n' +
+        'Esos estados de cuenta deben incluir:\n' +
+        '- Operaciones: todas.\n' +
+        '- Costos asociados: todos, incluidos los diferenciales de precios.\n' +
+        '- Posiciones: en efectivo y en valores.\n' +
+        '- Rentabilidad: la anual.\n' +
+        'Si operás por cuenta global, el intermediario debe discriminar las transacciones y reflejar tu posición consolidada.\n' +
+        'Además, una caja de valores puede extender las certificaciones que le soliciten.\n' +
+        'La redacción vigente del art. 212 es la de la Circular 2504 (24/06/2026), con 180 días de adecuación que a agosto de 2026 siguen corriendo.',
       source:
         'RNMV, art. 212 (redacción de la Circular 2504, vigente desde el 24/06/2026, con 180 días de adecuación) y Ley 18.627, art. 60 num. 4',
     },
@@ -742,7 +815,10 @@ export const CUSTODY_INSOLVENCY: Readonly<{
     {
       title: 'La garantía del BCU no es una cobertura por inversor',
       detail:
-        'Es un piso fijo por entidad, no un monto por cliente ni proporcional a tu cartera, y se constituye a favor del Banco Central para responder por las obligaciones del intermediario con el Banco o con terceros. La ley la define en beneficio de los acreedores que el intermediario tenga o llegue a tener por su actividad, no como un reintegro a cada inversor. La garantía total además tiene tope: la Responsabilidad Patrimonial Básica exigida para bancos.',
+        'La garantía del BCU es un piso fijo por entidad, no un monto por cliente ni proporcional a tu cartera.\n' +
+        '- Para qué se constituye: a favor del Banco Central, para responder por las obligaciones del intermediario con el Banco o con terceros.\n' +
+        '- A quién beneficia: la ley la define en beneficio de los acreedores que el intermediario tenga o llegue a tener por su actividad, no como un reintegro a cada inversor.\n' +
+        '- Tope: la garantía total además tiene uno, la Responsabilidad Patrimonial Básica exigida para bancos.',
       source: 'Ley 18.627, art. 101 y RNMV, art. 149',
     },
     {
@@ -754,20 +830,36 @@ export const CUSTODY_INSOLVENCY: Readonly<{
     {
       title: 'Del custodio del exterior para allá manda otro derecho',
       detail:
-        'La separación del art. 109 rige sobre el intermediario uruguayo. La norma exige que las instituciones donde se depositen los fondos o valores de clientes —locales o del exterior— y la propia actividad de custodia por cuenta de terceros estén sujetas a regulación y supervisión en su país de origen, y que al referenciarte a una institución del exterior te digan que está regida y controlada por autoridades de ese país y no por el BCU, cuál es la jurisdicción para resolver diferencias y que tu relación con ella se rige por normas del exterior. Qué pasa allá en una insolvencia lo define ese régimen, que no verificamos acá. Distinguí qué es nuevo y qué no: que el custodio tenga que estar regulado y supervisado en su país llegó con la Circular 2504 y todavía corre su plazo de adecuación; lo que te tienen que decir de la institución del exterior a la que te referencian es exigible hoy, viene sin cambios de la redacción anterior del art. 210.',
+        'La separación del art. 109 rige sobre el intermediario uruguayo. Qué pasa en el exterior en una insolvencia lo define el régimen de allá, que no verificamos acá.\n' +
+        'La norma exige que estén sujetas a regulación y supervisión en su país de origen las instituciones donde se depositen los fondos o valores de clientes, locales o del exterior, y la propia actividad de custodia por cuenta de terceros.\n' +
+        'También exige que, al referenciarte a una institución del exterior, te digan:\n' +
+        '- Quién la controla: que está regida y controlada por autoridades de su país y no por el BCU.\n' +
+        '- Jurisdicción: cuál es la que corresponde para resolver diferencias.\n' +
+        '- Normas aplicables: que tu relación con ella se rige por normas del exterior.\n' +
+        'Distinguí qué es nuevo y qué no:\n' +
+        '- Nuevo: que el custodio tenga que estar regulado y supervisado en su país llegó con la Circular 2504 y todavía corre su plazo de adecuación.\n' +
+        '- Exigible hoy: lo que te tienen que decir de la institución del exterior a la que te referencian, que viene sin cambios de la redacción anterior del art. 210.',
       source:
         'RNMV, art. 210 lit. f (texto sin cambios desde la Circular 2320, vigente desde el 22/01/2019: no es disposición nueva de la Circular 2504) y art. 209.2 (creado por la Circular 2504, vigente desde el 24/06/2026, con 180 días de adecuación)',
     },
     {
       title: 'No hay plazo legal para que te devuelvan los títulos',
       detail:
-        'Buscamos en la Ley 18.627 y en la Recopilación de Normas del Mercado de Valores un plazo para restituir los valores de clientes en una liquidación y no lo encontramos. Sí hay plazos para otras cosas: un déficit de garantía debe subsanarse dentro de los 8 días hábiles de ocurrido, y la garantía se mantiene hasta el año posterior a la pérdida de la calidad de intermediario —o mientras mantenga a su nombre custodias de fondos o valores de clientes— y hasta que se resuelvan por sentencia ejecutoriada las acciones judiciales entabladas en su contra.',
+        'Buscamos en la Ley 18.627 y en la Recopilación de Normas del Mercado de Valores un plazo para restituir los valores de clientes en una liquidación y no lo encontramos.\n' +
+        'Sí hay plazos para otras cosas:\n' +
+        '- Déficit de garantía: debe subsanarse dentro de los 8 días hábiles de ocurrido.\n' +
+        '- Mantenimiento de la garantía: hasta el año posterior a la pérdida de la calidad de intermediario, o mientras mantenga a su nombre custodias de fondos o valores de clientes.\n' +
+        '- Si hay acciones judiciales contra el intermediario: la garantía se mantiene, además, hasta que se resuelvan por sentencia ejecutoriada.',
       source: 'Ley 18.627, art. 101 y RNMV, arts. 149 y 151',
     },
     {
       title: 'La caja de valores y los sistemas de compensación cobran igual',
       detail:
-        'El artículo siguiente al de la separación patrimonial pone un recorte explícito: la suspensión de actividades o la liquidación por insolvencia del intermediario no impide el estricto cumplimiento de las obligaciones que asumió en el ámbito de una caja de valores o en los sistemas de compensación y liquidación de valores. Esas obligaciones se liquidan como prevea la reglamentación y, para eso, pueden realizarse los bienes que el intermediario hubiese afectado en garantía, sin necesidad de procedimiento judicial alguno. Recién si sobra algo, ese remanente integra la masa activa de la liquidación.',
+        'La suspensión de actividades o la liquidación por insolvencia del intermediario no impide el estricto cumplimiento de las obligaciones que asumió en una caja de valores o en los sistemas de compensación y liquidación de valores.\n' +
+        'Es un recorte explícito que pone el artículo siguiente al de la separación patrimonial. Con esas obligaciones pasa lo siguiente:\n' +
+        '- Cómo se liquidan: como prevea la reglamentación.\n' +
+        '- Con qué bienes: para eso pueden realizarse los que el intermediario hubiese afectado en garantía, sin necesidad de procedimiento judicial alguno.\n' +
+        '- Si sobra algo: recién ahí ese remanente integra la masa activa de la liquidación.',
       source: 'Ley 18.627, art. 110',
     },
   ],
@@ -775,13 +867,17 @@ export const CUSTODY_INSOLVENCY: Readonly<{
     {
       missing: 'Un fondo de compensación al inversor tipo SIPC',
       instead:
-        'No consta que exista en Uruguay. El único fondo de garantía del sistema financiero es el Fondo de Garantía de Depósitos Bancarios, y la COPAB describe su objeto como garantizar los depósitos en bancos y cooperativas de intermediación financiera. Ni la Ley 18.627 ni la Recopilación de Normas del Mercado de Valores crean un fondo que reponga valores a los clientes de un intermediario. Lo que hay es separación patrimonial, que es otra cosa: evita que tus títulos paguen deudas ajenas, no cubre pérdidas.',
+        'No consta que exista en Uruguay un fondo que reponga valores a los clientes de un intermediario: ni la Ley 18.627 ni la Recopilación de Normas del Mercado de Valores lo crean.\n' +
+        'El único fondo de garantía del sistema financiero es el Fondo de Garantía de Depósitos Bancarios, y la COPAB describe su objeto como garantizar los depósitos en bancos y cooperativas de intermediación financiera.\n' +
+        'Lo que hay es separación patrimonial, que es otra cosa: evita que tus títulos paguen deudas ajenas, no cubre pérdidas.',
       source: 'COPAB — Sobre el Seguro de Depósitos; Ley 18.627; RNMV',
     },
     {
       missing: 'La COPAB cubriendo tu cuenta de inversión',
       instead:
-        'El FGDB opera hasta el equivalente a USD 10.000 para el total de tus depósitos en moneda extranjera y hasta UI 250.000 para el total en moneda nacional, por persona y por institución, y sólo sobre depósitos en bancos y cooperativas de intermediación financiera. Un corredor de bolsa no es una institución de intermediación financiera y el efectivo que tenés ahí no es un depósito bancario. La COPAB tampoco es quien lo liquida: su rol de resolución alcanza a las instituciones de intermediación financiera; al corredor lo liquida el BCU.',
+        'El FGDB opera sólo sobre depósitos en bancos y cooperativas de intermediación financiera. Un corredor de bolsa no es una institución de intermediación financiera y el efectivo que tenés ahí no es un depósito bancario.\n' +
+        'El fondo opera hasta el equivalente a USD 10.000 para el total de tus depósitos en moneda extranjera y hasta UI 250.000 para el total en moneda nacional, por persona y por institución.\n' +
+        'La COPAB tampoco es quien liquida al corredor: su rol de resolución alcanza a las instituciones de intermediación financiera; al corredor lo liquida el BCU.',
       source: 'COPAB — Cobertura y ¿Quiénes somos?; Ley 18.627, art. 108',
     },
     {
@@ -793,13 +889,23 @@ export const CUSTODY_INSOLVENCY: Readonly<{
     {
       missing: 'Cuotapartes de un fondo de inversión cubiertas por el FGDB',
       instead:
-        'Tampoco. La normativa de protección del ahorro bancario excluye expresamente de la garantía "toda otra colocación que se realice contra la emisión de un valor negociable en los mercados bursátiles". Lo que protege a un fondo de inversión es otro mecanismo: la Ley 16.774 lo define como un patrimonio de afectación independiente y establece que el patrimonio del Fondo no responderá por las deudas de los aportantes ni de las sociedades administradoras o depositarias. De nuevo: separación, no seguro.',
+        'Tampoco. Lo que protege a un fondo de inversión es otro mecanismo. De nuevo: separación, no seguro.\n' +
+        '- Garantía: la normativa de protección del ahorro bancario excluye expresamente de ella "toda otra colocación que se realice contra la emisión de un valor negociable en los mercados bursátiles".\n' +
+        '- Patrimonio independiente: la Ley 16.774 define al fondo de inversión como un patrimonio de afectación independiente.\n' +
+        '- Deudas: la misma ley establece que el patrimonio del Fondo no responderá por las deudas de los aportantes ni de las sociedades administradoras o depositarias.',
       source: 'COPAB — Depósitos excluidos, lit. c; Ley 16.774, art. 1',
     },
     {
       missing: 'Que estar en el registro del BCU signifique que el BCU te respalda',
       instead:
-        'La Ley 18.627 dice que los intermediarios están sujetos a la fiscalización de la Superintendencia de Servicios Financieros, que necesitan su autorización para actuar y qué requisitos hay que acreditar para quedar inscripto. De respaldo, nada. La fórmula famosa —"esta inscripción sólo acredita que se ha cumplido con los requisitos establecidos legal y reglamentariamente, no significando que el Banco Central del Uruguay exprese un juicio de valor"— existe, pero la Recopilación se la impone a los prospectos de los emisores y al reglamento y prospecto de los fondos de inversión, no al registro de tu corredor. Buscamos una fórmula equivalente referida a la inscripción de un intermediario de valores y no la encontramos. Que esté autorizado e inscripto es necesario y no es suficiente.',
+        'Que esté autorizado e inscripto es necesario y no es suficiente. De respaldo, la Ley 18.627 no dice nada.\n' +
+        'Lo que dice la ley sobre los intermediarios:\n' +
+        '- Fiscalización: están sujetos a la de la Superintendencia de Servicios Financieros.\n' +
+        '- Autorización: necesitan la de esa Superintendencia para actuar.\n' +
+        '- Inscripción: qué requisitos hay que acreditar para quedar inscripto.\n' +
+        'Existe una fórmula famosa: "esta inscripción sólo acredita que se ha cumplido con los requisitos establecidos legal y reglamentariamente, no significando que el Banco Central del Uruguay exprese un juicio de valor".\n' +
+        'Pero la Recopilación se la impone a los prospectos de los emisores y al reglamento y prospecto de los fondos de inversión, no al registro de tu corredor.\n' +
+        'Buscamos una fórmula equivalente referida a la inscripción de un intermediario de valores y no la encontramos.',
       source: 'Ley 18.627, arts. 95 a 97; RNMV, arts. 13 y 82 (textos de inserción obligatoria)',
     },
   ],

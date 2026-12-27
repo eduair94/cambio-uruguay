@@ -439,7 +439,14 @@ export const TOLL_FAQ: readonly TollFaqItem[] = Object.freeze([
   },
   {
     question: '¿Qué pasa si paso el peaje sin pagar?',
-    answer: `Si el vehículo se puede identificar, el importe se envía al cobro por el SUCIVE y hay un plazo perentorio e improrrogable de ${String(TOLL_SUCIVE_DEADLINE_DAYS)} días calendario, contados desde el día siguiente a su publicación por el SUCIVE, para pagarlo; vencido ese plazo corre un recargo mensual. Distinto es evadir: con la matrícula adulterada, tapada, sin coincidencia entre la de adelante y la de atrás o con el TAG desactualizado, el MTOP puede aplicar una multa de ${String(TOLL_FINE_MULTIPLIER)} veces la tarifa, y de ${String(TOLL_FINE_MULTIPLIER_REPEAT)} veces si la infracción se reitera.`,
+    answer:
+      'Si el vehículo se puede identificar, el importe se envía al cobro por el SUCIVE, con plazo para pagarlo. Distinto es evadir: el MTOP puede aplicar una multa.\n' +
+      `El plazo es perentorio e improrrogable: ${String(TOLL_SUCIVE_DEADLINE_DAYS)} días calendario, contados desde el día siguiente a su publicación por el SUCIVE. Vencido, corre un recargo mensual.\n` +
+      'Es evadir pasar con:\n' +
+      '- La matrícula adulterada o tapada.\n' +
+      '- La matrícula sin coincidencia entre la de adelante y la de atrás.\n' +
+      '- El TAG desactualizado.\n' +
+      `La multa es de ${String(TOLL_FINE_MULTIPLIER)} veces la tarifa, y de ${String(TOLL_FINE_MULTIPLIER_REPEAT)} veces si la infracción se reitera.`,
   },
   {
     question: '¿Cuándo vuelven a subir los peajes?',

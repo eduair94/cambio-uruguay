@@ -13,7 +13,7 @@
 
       <VCard class="cu-panel idea-card pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">Lo que cambia, y lo que no</div>
-        <p class="mb-0">{{ ZAFRAL_CORE_IDEA }}</p>
+        <ProseText class="mb-0" :text="ZAFRAL_CORE_IDEA" />
       </VCard>
     </header>
 

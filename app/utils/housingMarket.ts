@@ -208,7 +208,9 @@ export const HOUSING_ANSWERS: readonly HousingAnswer[] = Object.freeze([
     question: 'Levantan edificios en todos lados: ¿quién vive ahí?',
     short: 'En Montevideo, gente: es el departamento con MENOS vivienda vacía del país.',
     answer:
-      'El Censo 2023 relevó 1.659.048 viviendas en el país y encontró un 19,5 % desocupadas, pero ese promedio engaña. Montevideo tiene la vacancia más baja de todo el país: 9,6 %, con el 90,4 % de las viviendas ocupadas. Y de las que están vacías en Montevideo, el 34 % está ofrecida en venta o alquiler —o sea, está en el mercado— y sólo el 13,6 % es de uso temporal. La imagen de torres vacías no aparece en los datos de Montevideo.',
+      'La imagen de torres vacías no aparece en los datos de Montevideo: tiene la vacancia más baja de todo el país, 9,6 %, con el 90,4 % de las viviendas ocupadas.\n' +
+      'El Censo 2023 relevó 1.659.048 viviendas en el país y encontró un 19,5 % desocupadas, pero ese promedio engaña.\n' +
+      'De las que están vacías en Montevideo, el 34 % está ofrecida en venta o alquiler, o sea, está en el mercado, y sólo el 13,6 % es de uso temporal.',
   },
   {
     question: 'Entonces, ¿de dónde sale el 19,5 % de viviendas vacías?',
@@ -221,13 +223,21 @@ export const HOUSING_ANSWERS: readonly HousingAnswer[] = Object.freeze([
     short:
       'Porque en Montevideo no hay stock ocioso, y el régimen fiscal no premia bajar el precio.',
     answer:
-      'Dos cosas a la vez. Primero: con 9,6 % de vacancia, Montevideo no tiene el excedente que haría caer los precios. Segundo: el régimen de vivienda promovida de la Ley 18.795 exonera hasta el 100 % del IRPF, IRAE o IRNR sobre la renta del alquiler durante 10 años, más el Impuesto al Patrimonio por 10 años y el ITP en la compra. Un incentivo que actúa sobre el impuesto a la renta mejora el rendimiento neto del propietario sin necesidad de que el alquiler baje. Qué tanto de la evolución del precio se explica por eso es discutible, y no lo afirmamos: lo que sí es un hecho es qué premia el régimen y qué no.',
+      'Dos cosas a la vez: Montevideo no tiene el excedente de viviendas que haría caer los precios, con 9,6 % de vacancia, y el régimen de vivienda promovida mejora el rendimiento neto del propietario sin necesidad de que el alquiler baje.\n' +
+      'El régimen de vivienda promovida de la Ley 18.795 exonera de estos impuestos:\n' +
+      '- Renta del alquiler: hasta el 100 % del IRPF, IRAE o IRNR durante 10 años.\n' +
+      '- Impuesto al Patrimonio: por 10 años.\n' +
+      '- ITP: en la compra.\n' +
+      'Es un incentivo que actúa sobre el impuesto a la renta.\n' +
+      'Qué tanto de la evolución del precio se explica por eso es discutible, y no lo afirmamos: lo que sí es un hecho es qué premia el régimen y qué no.',
   },
   {
     question: '¿Ningún inversor piensa en 10 años, o en una crisis?',
     short: 'Diez años es literalmente el plazo del beneficio fiscal.',
     answer:
-      'La exoneración sobre la renta del alquiler y la del Impuesto al Patrimonio duran 10 años contados desde que termina la obra. No es un horizonte arbitrario: es el horizonte que fija la norma. Al año 11 la misma unidad empieza a tributar como cualquier otra, y ahí el rendimiento neto del alquiler cae aunque el precio no se mueva. Es un dato que conviene tener antes de comprar para alquilar, porque cambia la cuenta del último tramo del proyecto.',
+      'Los 10 años no son un horizonte arbitrario: es el que fija la norma. La exoneración sobre la renta del alquiler y la del Impuesto al Patrimonio duran 10 años contados desde que termina la obra.\n' +
+      'Al año 11 la misma unidad empieza a tributar como cualquier otra, y ahí el rendimiento neto del alquiler cae aunque el precio no se mueva.\n' +
+      'Es un dato que conviene tener antes de comprar para alquilar, porque cambia la cuenta del último tramo del proyecto.',
   },
   {
     question: '¿Qué es una vivienda promovida?',

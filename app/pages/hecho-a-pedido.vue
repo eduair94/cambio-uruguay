@@ -118,7 +118,7 @@
           class="mt-4"
         >
           <p class="alert-title font-weight-bold mb-1">Lo no obvio</p>
-          <p class="text-body-2 mb-0">{{ feature.insight }}</p>
+          <ProseText class="text-body-2 mb-0" :text="feature.insight" />
         </VAlert>
 
         <div class="cu-actions mt-4">

@@ -209,7 +209,14 @@ export const JOB_SEARCH_FAQS: readonly FaqItem[] = [
     id: 'como-consiguieron',
     question: '¿Por dónde consigue trabajo la gente en Uruguay?',
     answer:
-      'Leímos 66 relatos de uruguayos que contaron en foros cómo consiguieron. El más repetido fue un conocido (18), después LinkedIn (11, casi todo oficina e informática), los portales (8), escribirle directo a la empresa (6) y las pasantías del Estado (6). Llevar el currículum en mano, 2. No es una encuesta, pero coincide con la de Juventud de 2018: casi 7 de cada 10 jóvenes llegaron a su primer trabajo por un amigo, un familiar o un conocido.',
+      'Lo más repetido fue un conocido: 18 de los 66 relatos que leímos de uruguayos que contaron en foros cómo consiguieron.\n' +
+      'Después aparecen:\n' +
+      '- LinkedIn: 11, casi todo oficina e informática.\n' +
+      '- Los portales: 8.\n' +
+      '- Escribirle directo a la empresa: 6.\n' +
+      '- Las pasantías del Estado: 6.\n' +
+      '- Llevar el currículum en mano: 2.\n' +
+      'No es una encuesta, pero coincide con la de Juventud de 2018: casi 7 de cada 10 jóvenes llegaron a su primer trabajo por un amigo, un familiar o un conocido.',
   },
   {
     id: 'cuanto-demora',

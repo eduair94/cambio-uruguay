@@ -183,7 +183,7 @@
       <dl class="ine-faq">
         <template v-for="f in faq" :key="f.q">
           <dt>{{ f.q }}</dt>
-          <dd>{{ f.a }}</dd>
+          <dd><ProseText class="mb-0" :text="f.a" /></dd>
         </template>
       </dl>
     </section>
@@ -247,7 +247,15 @@ async function copy(text: string, key: string) {
 const faq = [
   {
     q: '¿Y la API del catálogo ANDA del INE?',
-    a: 'Existe y funciona (www4.ine.gub.uy/anda/index.php/api): devuelve los 393 estudios del catálogo, sus diccionarios de variables y los microdatos, por ejemplo cada persona encuestada en la Encuesta Continua de Hogares. Son datos para procesar, no las cifras publicadas: para llegar a la tasa de desempleo hay que aplicar los ponderadores y la metodología de la encuesta. Este servidor sirve las cifras que el INE ya calculó y publica en sus planillas. La página de datos abiertos de ANDA todavía remite a Google Fusion Tables, un servicio que Google cerró en 2019.',
+    a:
+      'Existe y funciona (www4.ine.gub.uy/anda/index.php/api), pero son datos para procesar, no las cifras publicadas.\n' +
+      'La API devuelve:\n' +
+      '- Estudios: los 393 del catálogo.\n' +
+      '- Diccionarios de variables: los de esos estudios.\n' +
+      '- Microdatos: por ejemplo, cada persona encuestada en la Encuesta Continua de Hogares.\n' +
+      'Para llegar a la tasa de desempleo hay que aplicar los ponderadores y la metodología de la encuesta.\n' +
+      'Este servidor sirve las cifras que el INE ya calculó y publica en sus planillas.\n' +
+      'La página de datos abiertos de ANDA todavía remite a Google Fusion Tables, un servicio que Google cerró en 2019.',
   },
   {
     q: '¿Es un servicio oficial del INE?',

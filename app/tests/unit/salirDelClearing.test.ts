@@ -114,8 +114,8 @@ describe('qué pasa si estoy en clearing', () => {
       expect(text).not.toMatch(/la única/i)
       expect(text).toContain(isoDateEs(LOAN_CLEARING_REVIEWED))
     }
-    expect(prestamos.text).toContain(`con recibo de sueldo, ${clearingNames('pide')}`)
-    expect(prestamos.text).toContain(`sin recibo, ${clearingNames('no-pide')}`)
+    expect(prestamos.text).toContain(`Con recibo de sueldo: ${clearingNames('pide')}.`)
+    expect(prestamos.text).toContain(`Sin recibo: ${clearingNames('no-pide')}.`)
     const estafa = CLEARING_CONSEQUENCES.find(c => c.id === 'estafa')!
     expect(estafa.text).toMatch(/no requiere gestores ni intermediarios/)
     for (const c of CLEARING_CONSEQUENCES) {

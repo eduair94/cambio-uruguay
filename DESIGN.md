@@ -903,6 +903,7 @@ and one had already lost the rule that kept its source line at the foot.
 | The pages to read next, chosen by hand           | `<PageNextSteps>`                                                           | `contentPages.test.ts`        |
 | Steps the reader follows                         | `<StepList>` / `<StepListItem>`                                             | `stepListVuetify.test.ts`     |
 | A bulleted list of text                          | `<BulletList>` (`:items` with **bold** and links, or its `<li>`)             | `bulletList.test.ts`          |
+| A long text stored as data (FAQ answer, note)    | `<ProseText :text>`: a line is a paragraph, `- ` lines are a list            | `prose.test.ts`, `proseDensity.test.ts`|
 | Something that folds (method notes, detail)      | `<CollapsibleSection>` / one `VExpansionPanels`                             | `collapsiblesVuetify.test.ts` |
 | A table of records                               | `<DataTableTools>`; a short one, `<FactTable>`                              | `nativeControls.test.ts`      |
 | Two to four things side by side                  | `<CompareTable>`                                                            | —                             |
@@ -1301,6 +1302,11 @@ thumbnail in view.
 
 ### Bulleted lists
 
+- **`<ProseText>`** (`app/components/ProseText.vue`) for a text that lives in a catalogue as one
+  string. Write it for a phone: the answer first, then one idea per line, and parallel points as
+  `- Label: text`. The same string is what JSON-LD, search and the assistant read. Never print such a
+  field with `{{ }}`: `tests/e2e/prose.spec.ts` reads every page and fails on a raw `- `. `label` is a
+  bold start (`label="Ojo:"`); `html` only for text of this repo that already carries tags.
 - **`<BulletList>`** (`app/components/BulletList.vue`) for reasons, conditions, notes: data form
   `:items="[…]"`, or its own `<li>` in the slot. A page passes margins and `text-body-2`, never an
   indent, a gap or a line height.

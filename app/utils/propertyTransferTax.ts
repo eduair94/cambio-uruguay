@@ -373,7 +373,10 @@ export const ITP_FAQ: readonly ItpFaq[] = Object.freeze([
   {
     question: '¿Cuánto paga de impuestos el que vende?',
     answer:
-      'Dos cosas distintas: el 2 % de ITP sobre el valor catastral actualizado, y el IRPF por incremento patrimonial, que es el 12 % de la renta computable. Si compró el inmueble antes del 1.º de julio de 2007 puede optar por el criterio ficto, donde la renta computable es el 15 % del mayor entre el precio y el valor real, o sea un 1,8 % de esa cifra. Si lo compró después, sólo puede usar el criterio real, y ahí el ITP que pagó se deduce.',
+      'Dos cosas distintas: el 2 % de ITP sobre el valor catastral actualizado, y el IRPF por incremento patrimonial, que es el 12 % de la renta computable.\n' +
+      'La renta computable depende de cuándo compró el inmueble:\n' +
+      '- Antes del 1.º de julio de 2007: puede optar por el criterio ficto, donde la renta computable es el 15 % del mayor entre el precio y el valor real, o sea un 1,8 % de esa cifra.\n' +
+      '- Después: sólo puede usar el criterio real, y ahí el ITP que pagó se deduce.',
   },
   {
     question: '¿Cuándo hay que pagarlo?',
@@ -383,6 +386,12 @@ export const ITP_FAQ: readonly ItpFaq[] = Object.freeze([
   {
     question: '¿Y si vendo mi casa para comprar otra?',
     answer:
-      'Esa es una exoneración del IRPF, no del ITP, y tiene cinco condiciones: que el inmueble vendido no pase de 1.200.000 UI, que al menos el 50 % del precio vaya a comprar la nueva vivienda permanente, que entre las dos operaciones no pasen más de 12 meses, que la nueva no pase de 1.800.000 UI y que las dos sean casa habitación permanente. Aun cumpliendo todo, el escribano retiene igual y la devolución se le pide después a la DGI.',
+      'Hay una exoneración del IRPF, no del ITP, y tiene cinco condiciones. Aun cumpliendo todo, el escribano retiene igual y la devolución se le pide después a la DGI.\n' +
+      'Las cinco condiciones son:\n' +
+      '- Inmueble vendido: que no pase de 1.200.000 UI.\n' +
+      '- Destino del precio: que al menos el 50 % vaya a comprar la nueva vivienda permanente.\n' +
+      '- Plazo: que entre las dos operaciones no pasen más de 12 meses.\n' +
+      '- Vivienda nueva: que no pase de 1.800.000 UI.\n' +
+      '- Uso: que las dos sean casa habitación permanente.',
   },
 ])

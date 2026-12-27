@@ -543,7 +543,11 @@ const faqItems = computed<FaqItem[]>(() => {
       id: 'cuanto-cobra',
       question: '¿Cuánto cobra un armador de muebles en Montevideo?',
       answer: ropero
-        ? `Por un ropero, la tarifa más baja que publica cada prestador va de ${armadorMoney(ropero.min)} a ${armadorMoney(ropero.max)}, con una mediana de ${armadorMoney(ropero.median)} entre los ${ropero.n} que la publican; un placard grande o con espejo cuesta más que eso. Los muebles chicos (mesas de luz, estantes) cuestan bastante menos y los placares grandes o las cuchetas, más. Los avisos de Marketplace y Mercado Libre suelen poner en la tarjeta el precio desde${adCard ? ` (mediana ${armadorMoney(adCard.median)})` : ''}, que corresponde al mueble más chico.`
+        ? `Por un ropero, la tarifa más baja que publica cada prestador va de ${armadorMoney(ropero.min)} a ${armadorMoney(ropero.max)}, con una mediana de ${armadorMoney(ropero.median)} entre los ${ropero.n} que la publican.\n` +
+          '- Placard grande o con espejo: cuesta más que eso.\n' +
+          '- Cuchetas: también cuestan más.\n' +
+          '- Muebles chicos (mesas de luz, estantes): cuestan bastante menos.\n' +
+          `Los avisos de Marketplace y Mercado Libre suelen poner en la tarjeta el precio desde${adCard ? ` (mediana ${armadorMoney(adCard.median)})` : ''}, que corresponde al mueble más chico.`
         : 'Depende del mueble: los muebles chicos cuestan bastante menos que un ropero o una cucheta. En el directorio cada prestador muestra los precios que publica, con su fuente y su fecha.',
     },
     {

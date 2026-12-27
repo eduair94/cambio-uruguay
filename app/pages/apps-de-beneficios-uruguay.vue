@@ -175,7 +175,7 @@
                 </div>
               </dl>
 
-              <p class="text-body-2 mb-2"><strong>Cómo se usa.</strong> {{ program.how }}</p>
+              <ProseText class="text-body-2 mb-2" label="Cómo se usa." :text="program.how" />
               <p class="text-body-2 mt-3 mb-2"><strong>Cómo entrás.</strong> {{ program.join }}</p>
               <p class="text-body-2 mt-3 mb-3">
                 <strong>Retorno.</strong>
@@ -524,7 +524,9 @@ const FAQ: FaqItem[] = [
     id: 'abono-cultural-bps',
     question: '¿Los jubilados pagan lo mismo por Socio Espectacular?',
     answer:
-      'No. Quien cobra del BPS una jubilación o pensión de hasta 8 BPC puede acceder a la misma tarjeta por el Abono Cultural, que cubre un año entero en vez de una cuota mensual, con la posibilidad de descontarlo del recibo en 6 o 12 cuotas. Hay un conflicto entre dos fuentes oficiales sobre el importe —Socio Espectacular publica $ 1.580 al contado y el BPS sigue mostrando $ 1.525—, así que conviene confirmar el monto en la ventanilla; el trámite es presencial.',
+      'No. Quien cobra del BPS una jubilación o pensión de hasta 8 BPC puede acceder a la misma tarjeta por el Abono Cultural, que cubre un año entero en vez de una cuota mensual.\n' +
+      'El abono se puede descontar del recibo en 6 o 12 cuotas. El trámite es presencial.\n' +
+      'Hay un conflicto entre dos fuentes oficiales sobre el importe: Socio Espectacular publica $ 1.580 al contado y el BPS sigue mostrando $ 1.525. Por eso conviene confirmar el monto en la ventanilla.',
   },
   {
     id: 'app-descuentos-uruguay',

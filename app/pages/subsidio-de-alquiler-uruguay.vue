@@ -190,7 +190,11 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
             <h3 class="text-h6 font-weight-bold mb-3">Lo que piden además del ingreso</h3>
             <BulletList>
               <li v-for="requirement in requirements" :key="requirement.id">
-                <strong>{{ requirement.label }}</strong> — {{ requirement.detail }}
+                <ProseText
+                  class="mb-0"
+                  :label="`${requirement.label} —`"
+                  :text="requirement.detail"
+                />
               </li>
             </BulletList>
             <p class="text-body-2 text-medium-emphasis subsidy-prose mt-4">
@@ -222,7 +226,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
             </p>
             <BulletList>
               <li v-for="item in unpublished" :key="item.id">
-                <strong>{{ item.what }}</strong> — {{ item.why }}
+                <ProseText class="mb-0" :label="`${item.what} —`" :text="item.why" />
               </li>
             </BulletList>
           </section>

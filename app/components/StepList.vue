@@ -37,8 +37,8 @@
         :title="typeof step === 'string' ? undefined : step.title"
         :title-tag="titleTag"
       >
-        <template v-if="typeof step === 'string'">{{ step }}</template>
-        <template v-else-if="step.text">{{ step.text }}</template>
+        <ProseText v-if="typeof step === 'string'" class="mb-0" :text="step" />
+        <ProseText v-else-if="step.text" class="mb-0" :text="step.text" />
       </StepListItem>
     </template>
     <slot v-else />

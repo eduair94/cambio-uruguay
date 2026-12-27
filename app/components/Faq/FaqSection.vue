@@ -29,10 +29,11 @@
       <div v-for="item in items" :key="item.id" :data-faq-id="item.id" class="faq-dl-item">
         <dt class="text-subtitle-1 font-weight-bold mb-1">{{ item.question }}</dt>
         <dd class="text-body-2 mb-5">
-          {{ item.answer }}
-          <NuxtLink v-if="item.link" :to="localePath(item.link.to)" class="faq-link">{{
-            item.link.label
-          }}</NuxtLink>
+          <ProseText :text="item.answer" class="mb-0">
+            <NuxtLink v-if="item.link" :to="localePath(item.link.to)" class="faq-link">{{
+              item.link.label
+            }}</NuxtLink>
+          </ProseText>
         </dd>
       </div>
     </dl>

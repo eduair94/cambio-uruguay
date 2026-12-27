@@ -144,7 +144,7 @@
     >
       <BulletList>
         <li v-for="item in REGISTRY_OPEN_QUESTIONS" :key="item.label">
-          <strong>{{ item.label }}.</strong> {{ item.text }}
+          <ProseText class="mb-0" :label="`${item.label}.`" :text="item.text" />
         </li>
       </BulletList>
     </PageSection>

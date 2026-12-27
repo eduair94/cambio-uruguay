@@ -159,7 +159,7 @@
 
               <VExpansionPanelText>
                 <div class="faq-answer">
-                  <p>{{ faq.answer }}</p>
+                  <ProseText class="faq-answer__text" :text="faq.answer" />
 
                   <div class="faq-answer__actions">
                     <NuxtLink
@@ -527,7 +527,7 @@ useHead(() => ({
   line-height: 1.7;
 }
 
-.faq-answer p {
+.faq-answer__text {
   margin-bottom: 14px;
 }
 

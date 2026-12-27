@@ -110,7 +110,10 @@ export const GIFT_BLOCKER_GROUPS: GiftBlockerGroup[] = [
         title: 'Armas, municiones, explosivos y pirotecnia',
         tier: 'prohibido',
         effect:
-          'La Aduana no admite armas en el régimen de encomiendas postales internacionales: no es cuestión de conseguir permiso, no entran por ese canal. La pirotecnia de estruendo está prohibida por la Ley 20.246. Con las réplicas y el airsoft no hay norma vigente que los regule: lo único que hay es que la Aduana lista las pistolas de aire comprimido como mercadería controlada por el Servicio de Material y Armamento, que es criterio administrativo, no norma. De cuchillos y navajas no se encontró norma uruguaya que los prohíba por encomienda, pero el operador de origen igual puede rechazarlos.',
+          'La Aduana no admite armas en el régimen de encomiendas postales internacionales: no es cuestión de conseguir permiso, no entran por ese canal.\n' +
+          '- Pirotecnia de estruendo: está prohibida por la Ley 20.246.\n' +
+          '- Réplicas y airsoft: no hay norma vigente que los regule; lo único es que la Aduana lista las pistolas de aire comprimido como mercadería controlada por el Servicio de Material y Armamento, que es criterio administrativo, no norma.\n' +
+          '- Cuchillos y navajas: no se encontró norma uruguaya que los prohíba por encomienda, pero el operador de origen igual puede rechazarlos.',
         fix: 'Descartá del envío cualquier arma o pirotecnia. Con una réplica no hay trámite que la habilite para una persona física: el riesgo es que quede retenida sin salida.',
         icon: 'mdi-pistol',
       },
@@ -152,7 +155,15 @@ export const GIFT_BLOCKER_GROUPS: GiftBlockerGroup[] = [
         title: 'Perfumería y maquillaje',
         tier: 'fuera-regimen',
         effect:
-          'La perfumería y la cosmética gravadas por IMESI quedan fuera del régimen postal, y ahí caen el perfume y el maquillaje. Pero no toda la cosmética paga IMESI: el Decreto 96/990, art. 27, deja expresamente afuera del impuesto los jabones de tocador, la crema y la brocha de afeitar, el dentífrico, el cepillo de dientes, el agua colonia, el desodorante, el talco, el champú y el protector solar registrado ante el MSP; y los acondicionadores, tintes de pelo y lociones para después de afeitar están a tasa 0%. Eso no saca al envío del régimen.',
+          'La perfumería y la cosmética gravadas por IMESI quedan fuera del régimen postal, y ahí caen el perfume y el maquillaje.\n' +
+          'Pero no toda la cosmética paga IMESI. El Decreto 96/990, art. 27, deja expresamente afuera del impuesto estos productos:\n' +
+          '- Jabones de tocador, champú y talco.\n' +
+          '- Crema y brocha de afeitar.\n' +
+          '- Dentífrico y cepillo de dientes.\n' +
+          '- Agua colonia y desodorante.\n' +
+          '- Protector solar registrado ante el MSP.\n' +
+          'Los acondicionadores, tintes de pelo y lociones para después de afeitar están a tasa 0%.\n' +
+          'Ni lo que queda afuera del impuesto ni lo que está a tasa 0% saca al envío del régimen.',
         fix: 'Si querés que el paquete pase liso, que no lleve perfume ni maquillaje. Y tené presente el otro filtro: el MSP controla los cosméticos y, como regla, no autoriza el ingreso de productos de salud por particulares.',
         icon: 'mdi-bottle-tonic-outline',
       },
@@ -192,7 +203,13 @@ export const GIFT_BLOCKER_GROUPS: GiftBlockerGroup[] = [
         title: 'Medicamentos',
         tier: 'permiso',
         effect:
-          'El MSP no autoriza el ingreso de productos de salud del exterior por particulares: no existe una franja general de “uso personal”. La única puerta es la excepción del Decreto 18/020, art. 19 — un producto no registrado en el país, con prescripción médica específica, consentimiento informado del paciente y sin equivalente registrado acá. Sin esa autorización el envío queda fuera del régimen entero: ni franquicia ni prestación única (Decreto 50/026, art. 7).',
+          'El MSP no autoriza el ingreso de productos de salud del exterior por particulares: no existe una franja general de “uso personal”. La única puerta es la excepción del Decreto 18/020, art. 19.\n' +
+          'Esa excepción es para un producto que cumpla todo esto:\n' +
+          '- No está registrado en el país.\n' +
+          '- Tiene prescripción médica específica.\n' +
+          '- Tiene consentimiento informado del paciente.\n' +
+          '- No tiene equivalente registrado acá.\n' +
+          'Sin esa autorización el envío queda fuera del régimen entero: ni franquicia ni prestación única (Decreto 50/026, art. 7).',
         fix: 'La autorización se pide antes, por correo a farmacovigilancia@msp.gub.uy —no es VUCE y es gratis—, con los formularios firmados por vos, tu médico tratante y la dirección técnica de tu prestador. Si el medicamento sí está registrado en Uruguay, no hay trámite publicado para traerlo: conseguilo acá.',
         icon: 'mdi-medical-bag',
       },

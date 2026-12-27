@@ -1169,44 +1169,110 @@ export const APOYOS_FAQ: readonly ApoyosFaq[] = Object.freeze([
     question: 'Trabajo en blanco y tengo hijos. ¿Me corresponde alguna asignación?',
     short: 'Sí: la contributiva, $ 1.347 por hijo por mes si el hogar no pasa $ 50.502.',
     answer:
-      'La asignación familiar del Decreto-Ley 15.084 es justamente la del trabajador privado, y la genera el empleo: industria y comercio, rural, servicio doméstico y construcción, en actividad o en seguro de paro. BPS publica la tabla con vigencia enero de 2026: $ 1.347 por mes y por beneficiario si la suma de los ingresos salariales del hogar no pasa $ 50.502, y $ 674 si no pasa $ 84.688. Con hijos con discapacidad se cobra el doble. Dos detalles que cambian el resultado. El primero: el tope mira la SUMA de los ingresos del generante y su cónyuge o concubino, así que dos sueldos mínimos ($ 50.766) ya se pasan del primer tramo por poco más de doscientos pesos y el hogar cae a $ 674 por hijo. El segundo: no llega sola. Hay que solicitarla, se cobra cada dos meses, y se pide con el certificado de escolaridad del chico —hasta los 14 en primaria, hasta los 18 si cursa liceo o UTU—. Si nadie la pidió, no se está cobrando.',
+      'La asignación familiar del Decreto-Ley 15.084 es justamente la del trabajador privado, y la genera el empleo. Pero no llega sola: hay que solicitarla.\n' +
+      'Alcanza a industria y comercio, rural, servicio doméstico y construcción, en actividad o en seguro de paro.\n' +
+      'BPS publica la tabla con vigencia enero de 2026, por mes y por beneficiario:\n' +
+      '- Si la suma de los ingresos salariales del hogar no pasa $ 50.502: $ 1.347.\n' +
+      '- Si no pasa $ 84.688: $ 674.\n' +
+      '- Con hijos con discapacidad: se cobra el doble.\n' +
+      'Un detalle que cambia el resultado: el tope mira la SUMA de los ingresos del generante y su cónyuge o concubino.\n' +
+      'Así que dos sueldos mínimos ($ 50.766) ya se pasan del primer tramo por poco más de doscientos pesos y el hogar cae a $ 674 por hijo.\n' +
+      'El otro detalle es el trámite:\n' +
+      '- Cobro: cada dos meses.\n' +
+      '- Qué se presenta: el certificado de escolaridad del chico, hasta los 14 en primaria, hasta los 18 si cursa liceo o UTU.\n' +
+      '- Si nadie la pidió: no se está cobrando.',
   },
   {
     question: '¿Puedo cobrar la asignación del Plan de Equidad si tengo trabajo formal?',
     short: 'Sí. La Ley 18.227 mide al hogar, no al recibo de sueldo.',
     answer:
-      'Es la confusión más cara de esta página. La Asignación Familiar del Plan de Equidad no es «la de los que no trabajan»: el artículo 1 de la Ley 18.227 la define para niños y adolescentes que integren hogares en situación de vulnerabilidad socioeconómica, y el artículo 2 aclara cómo se mide esa vulnerabilidad —ingresos del hogar, condiciones habitacionales y del entorno, composición del hogar, características de sus integrantes y situación sanitaria—. El BPS lo dice con todas las letras en su documento de actualización: se provee cobertura con independencia de si quien genera el derecho está en empleo formal o informal. Los montos de enero de 2026 son bastante más altos que los de la contributiva: $ 2.686,51 por el primer beneficiario, con una escala que hace que cada hijo siguiente sume menos, más $ 1.151,38 de complemento por el que curse nivel medio y $ 3.837,90 por hijo con discapacidad. Son incompatibles entre sí, y el artículo 9 permite optar por la del Plan de Equidad en todo momento. A cambio pide dos cosas todos los años: que los chicos estén inscriptos y asistan a clase, y que tengan los controles médicos al día.',
+      'Sí: según el BPS, se provee cobertura con independencia de si quien genera el derecho está en empleo formal o informal. Lo que cuenta es que el hogar esté en situación de vulnerabilidad socioeconómica.\n' +
+      'Lo dice con todas las letras en su documento de actualización. Es la confusión más cara de esta página: la Asignación Familiar del Plan de Equidad no es «la de los que no trabajan».\n' +
+      'El artículo 1 de la Ley 18.227 la define para niños y adolescentes que integren hogares en esa situación. El artículo 2 aclara cómo se mide la vulnerabilidad:\n' +
+      '- Ingresos del hogar.\n' +
+      '- Condiciones habitacionales y del entorno.\n' +
+      '- Composición del hogar.\n' +
+      '- Características de sus integrantes.\n' +
+      '- Situación sanitaria.\n' +
+      'Los montos de enero de 2026 son bastante más altos que los de la contributiva:\n' +
+      '- Primer beneficiario: $ 2.686,51, con una escala que hace que cada hijo siguiente sume menos.\n' +
+      '- Complemento por el que curse nivel medio: $ 1.151,38 más.\n' +
+      '- Por hijo con discapacidad: $ 3.837,90.\n' +
+      'Las dos asignaciones son incompatibles entre sí, y el artículo 9 permite optar por la del Plan de Equidad en todo momento.\n' +
+      'A cambio pide dos cosas todos los años: que los chicos estén inscriptos y asistan a clase, y que tengan los controles médicos al día.',
   },
   {
     question: '¿Cómo se calcula la asignación del Plan de Equidad si tengo tres hijos?',
     short: 'No se multiplica: la ley usa una escala con exponente 0,6.',
     answer:
-      'El artículo 4 de la Ley 18.227 no fija un monto por chico sino una escala. El monto por beneficiario es el resultado de multiplicar el valor base por la cantidad de beneficiarios elevada a 0,6 y dividir esa cifra entre la misma cantidad. Puesto al derecho: lo que cobra el hogar es el valor base multiplicado por la cantidad de hijos elevada a 0,6. Con un hijo da exactamente el número que publica BPS; con dos no da el doble, y con tres tampoco da el triple. Es una escala de equivalencia, la misma idea por la que la línea de pobreza de un hogar de dos no es el doble que la de uno. El complemento por educación media se calcula igual, pero contando solamente a los que cursan ese nivel, y la prestación por discapacidad no entra en la escala: es un monto fijo por chico. Los valores de la ley están expresados a enero de 2008 y se ajustan por el índice de precios al consumo, que es por lo que el «700» del texto legal hoy son $ 2.686,51.',
+      'Lo que cobra el hogar es el valor base multiplicado por la cantidad de hijos elevada a 0,6. Con un hijo da exactamente el número que publica BPS; con dos no da el doble, y con tres tampoco da el triple.\n' +
+      'El artículo 4 de la Ley 18.227 no fija un monto por chico sino una escala de equivalencia, la misma idea por la que la línea de pobreza de un hogar de dos no es el doble que la de uno.\n' +
+      'Cada monto sale así:\n' +
+      '- Monto por beneficiario: es el resultado de multiplicar el valor base por la cantidad de beneficiarios elevada a 0,6 y dividir esa cifra entre la misma cantidad.\n' +
+      '- Complemento por educación media: se calcula igual, pero contando solamente a los que cursan ese nivel.\n' +
+      '- Prestación por discapacidad: no entra en la escala, es un monto fijo por chico.\n' +
+      'Los valores de la ley están expresados a enero de 2008 y se ajustan por el índice de precios al consumo, que es por lo que el «700» del texto legal hoy son $ 2.686,51.',
   },
   {
     question: 'No tengo hijos y gano el mínimo. ¿Qué hay para mí?',
     short: 'Poco, y conviene decirlo: casi toda la red se activa por hijos o por el ICC.',
     answer:
-      'Esta es la respuesta incómoda del artículo. La protección social uruguaya está construida alrededor de dos llaves: tener menores a cargo, y calificar como hogar vulnerable en el Índice de Carencias Críticas del MIDES. Una persona sola, sin hijos, trabajando en blanco por el salario mínimo, no abre ninguna de las dos: no genera asignación, no entra a la Tarjeta Uruguay Social salvo por las poblaciones específicas que la propia norma lista, y sin ninguna de esas dos tampoco llega el Bono Social de UTE ni la tarifa social de OSE, que se activan con el padrón del MIDES. Lo que sí hay es esto, y no es nada: el carné de salud gratis si sos usuario de ASSE, los cursos del INEFOP con certificado, la licencia por estudio paga que casi nadie pide, y la consulta gratuita al MTSS para saber cuál es el laudo de tu categoría, que en esta banda es lo que más plata mueve, porque una parte de estos sueldos no son «lo que paga el mercado» sino categorías mal asignadas. Y una advertencia concreta: la garantía de alquiler del Estado pide un ingreso líquido del núcleo de al menos 15 UR, hoy $ 28.851,60, así que con un solo salario mínimo no se llega al piso para pedirla; con dos ingresos en la casa, sí.',
+      'Esta es la respuesta incómoda del artículo: una persona sola, sin hijos, trabajando en blanco por el salario mínimo, no abre ninguna de las dos llaves de la protección social uruguaya. Igual tenés cuatro opciones, y no es poca cosa.\n' +
+      'Esas dos llaves son tener menores a cargo y calificar como hogar vulnerable en el Índice de Carencias Críticas del MIDES. Sin ellas:\n' +
+      '- Asignación: no la genera.\n' +
+      '- Tarjeta Uruguay Social: no entra, salvo por las poblaciones específicas que la propia norma lista.\n' +
+      '- Bono Social de UTE y tarifa social de OSE: sin asignación ni tarjeta tampoco llegan, porque se activan con el padrón del MIDES.\n' +
+      'Lo que sí hay es esto:\n' +
+      '- Carné de salud: gratis si sos usuario de ASSE.\n' +
+      '- Cursos del INEFOP: con certificado.\n' +
+      '- Licencia por estudio: es paga y casi nadie la pide.\n' +
+      '- Consulta gratuita al MTSS: para saber cuál es el laudo de tu categoría.\n' +
+      'En esta banda, el laudo es lo que más plata mueve, porque una parte de estos sueldos no son «lo que paga el mercado» sino categorías mal asignadas.\n' +
+      'Y una advertencia concreta: la garantía de alquiler del Estado pide un ingreso líquido del núcleo de al menos 15 UR, hoy $ 28.851,60. Con un solo salario mínimo no se llega al piso para pedirla; con dos ingresos en la casa, sí.',
   },
   {
     question: '¿Cuánto puede bajar la factura de luz y de agua?',
     short:
       'Hasta 90 % la luz y el agua a $ 156,76, pero sólo con TUS, AFAM-PE o Asistencia a la Vejez.',
     answer:
-      'El Bono Social de UTE descuenta el 90 % de la factura para hogares con Tarjeta Uruguay Social duplicada, el 85 % con TUS simple y el 80 % con Asignación Familiar del Plan de Equidad o Asistencia a la Vejez. Aplica sobre un consumo de hasta 250 kWh por mes en hogares de una a cuatro personas y hasta 300 kWh en los de cinco o más, y exige tres cosas del lado de UTE: ser titular de un único servicio residencial, tener potencia contratada de hasta 4,5 kW y estar en tarifa Residencial Simple, Doble o Triple Horario. Lo mejor es que no hay trámite: el MIDES le pasa el padrón a UTE y el descuento aparece en la factura. La tarifa social de OSE funciona parecido pero con un importe fijo en vez de un porcentaje: $ 156,76 por mes con consumo de hasta 15 m³, o $ 250,85 en el interior con saneamiento incluido, y lo que exceda se cobra a la tarifa familiar. La contracara de que sea automático es que no se puede pedir por separado: la puerta de entrada es siempre la evaluación del MIDES.',
+      'La de luz, entre el 80 % y el 90 % con el Bono Social de UTE; la de agua pasa a un importe fijo por mes con la tarifa social de OSE.\n' +
+      'El bono de UTE descuenta, según el hogar:\n' +
+      '- 90 % de la factura: con Tarjeta Uruguay Social (TUS) duplicada.\n' +
+      '- 85 %: con TUS simple.\n' +
+      '- 80 %: con Asignación Familiar del Plan de Equidad o Asistencia a la Vejez.\n' +
+      'El descuento aplica sobre un consumo de hasta 250 kWh por mes en hogares de una a cuatro personas y hasta 300 kWh en los de cinco o más.\n' +
+      'Del lado de UTE se exigen tres cosas:\n' +
+      '- Titularidad: ser titular de un único servicio residencial.\n' +
+      '- Potencia contratada: tener hasta 4,5 kW.\n' +
+      '- Tarifa: estar en Residencial Simple, Doble o Triple Horario.\n' +
+      'Lo mejor es que no hay trámite: el MIDES le pasa el padrón a UTE y el descuento aparece en la factura.\n' +
+      'La tarifa social de OSE funciona parecido, pero con un importe fijo en vez de un porcentaje: $ 156,76 por mes con consumo de hasta 15 m³, o $ 250,85 en el interior con saneamiento incluido. Lo que exceda se cobra a la tarifa familiar.\n' +
+      'La contracara de que sea automático es que no se puede pedir por separado: la puerta de entrada es siempre la evaluación del MIDES.',
   },
   {
     question: '¿Cómo hago para que el MIDES evalúe mi hogar?',
     short: 'Oficina territorial o 0800 7263; hay una visita al hogar y la mide el ICC.',
     answer:
-      'La Tarjeta Uruguay Social y la asignación del Plan de Equidad no se resuelven con un formulario de ingresos: se resuelven con el Índice de Carencias Críticas, que pondera ingresos, vivienda, entorno, composición del hogar y situación sanitaria. Por eso ninguna calculadora —tampoco la nuestra— puede decirte si calificás. Lo que sí se puede decir es el camino: presentarse en una oficina territorial del MIDES o llamar al 0800 7263 y pedir el relevamiento, que incluye una visita al hogar. Conviene llevar cédulas de todos los integrantes, constancia de domicilio (una factura de UTE u OSE sirve), comprobantes de ingresos de cualquier tipo —y si no hay recibo, una declaración jurada— y constancias de escolaridad de los chicos desde los 2 años. Ese mismo relevamiento es el que después habilita, sin trámite adicional, el descuento de UTE y la tarifa de OSE.',
+      'El camino es presentarse en una oficina territorial del MIDES o llamar al 0800 7263 y pedir el relevamiento, que incluye una visita al hogar.\n' +
+      'Conviene llevar:\n' +
+      '- Cédulas: las de todos los integrantes.\n' +
+      '- Constancia de domicilio: una factura de UTE u OSE sirve.\n' +
+      '- Comprobantes de ingresos: de cualquier tipo, y si no hay recibo, una declaración jurada.\n' +
+      '- Constancias de escolaridad: las de los chicos desde los 2 años.\n' +
+      'La Tarjeta Uruguay Social y la asignación del Plan de Equidad no se resuelven con un formulario de ingresos, sino con el Índice de Carencias Críticas.\n' +
+      'Ese índice pondera ingresos, vivienda, entorno, composición del hogar y situación sanitaria. Por eso ninguna calculadora, tampoco la nuestra, puede decirte si calificás.\n' +
+      'Ese mismo relevamiento es el que después habilita, sin trámite adicional, el descuento de UTE y la tarifa de OSE.',
   },
   {
     question: 'Con todo eso, ¿la cuenta cierra?',
     short: 'En un hogar con hijos cambia mucho; en una persona sola, casi nada.',
     answer:
-      'Depende de cuál de los dos hogares seas, y esa es la conclusión honesta. Para un hogar con dos o tres menores que califique por el ICC, la suma de la asignación del Plan de Equidad, la Tarjeta Uruguay Social y el descuento de UTE es de varios miles de pesos por mes: es la diferencia entre pagar el alquiler y no pagarlo, y es plata que hoy hay hogares que no cobran simplemente porque nadie fue a pedirla. Para una persona sola que cobra el mínimo, no: el sistema casi no la ve, y la resta sigue dando lo que da. Lo que hay que evitar son las dos mentiras cómodas. Una es decir que con administración doméstica se resuelve, que no. La otra es decir que no hay nada que hacer, que tampoco: entre el laudo de la categoría, las asignaciones que no se piden y las tarifas sociales que se activan solas, hay ingreso real sobre la mesa que se está dejando pasar.',
+      'Depende de cuál de los dos hogares seas, y esa es la conclusión honesta: con dos o tres menores y calificando por el ICC, la ayuda es de varios miles de pesos por mes; para una persona sola que cobra el mínimo, no cierra.\n' +
+      '- Hogar con dos o tres menores que califique por el ICC: esa cifra es la suma de la asignación del Plan de Equidad, la Tarjeta Uruguay Social y el descuento de UTE. Es la diferencia entre pagar el alquiler y no pagarlo.\n' +
+      '- Persona sola que cobra el mínimo: el sistema casi no la ve, y la resta sigue dando lo que da.\n' +
+      'En el primer caso, es plata que hoy hay hogares que no cobran simplemente porque nadie fue a pedirla.\n' +
+      'Lo que hay que evitar son las dos mentiras cómodas: decir que con administración doméstica se resuelve, que no, y decir que no hay nada que hacer, que tampoco.\n' +
+      'Entre el laudo de la categoría, las asignaciones que no se piden y las tarifas sociales que se activan solas, hay ingreso real sobre la mesa que se está dejando pasar.',
   },
 ])
 

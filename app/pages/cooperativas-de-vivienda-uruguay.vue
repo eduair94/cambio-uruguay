@@ -176,7 +176,7 @@
             </p>
             <BulletList>
               <li v-for="item in unpublished" :key="item.id">
-                <strong>{{ item.label }}</strong> — {{ item.why }}
+                <ProseText class="mb-0" :label="`${item.label} —`" :text="item.why" />
               </li>
             </BulletList>
           </section>

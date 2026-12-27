@@ -611,15 +611,17 @@ const faqItems = computed(() => [
     id: 'movilidad-monopatin-registro-factura',
     question: '¿Cómo registro mi monopatín? ¿Necesito la factura?',
     answer:
-      'En San José el registro ya funciona: se hace en la oficina de Tránsito con la cédula, una ' +
-      'constancia de domicilio, la póliza del seguro de responsabilidad civil y el monopatín, que ' +
-      'inspeccionan y le ponen una identificación (Resolución 730/2026). La factura no está entre ' +
-      'los papeles que pide. Maldonado (Decreto 4129/026) y Florida (Decreto 52/26) crearon su ' +
-      'registro, pero dejan el trámite a una reglamentación que no encontramos publicada; Maldonado ' +
-      'adelanta que se declara la cédula o el RUT, el domicilio, los datos del vehículo, el número ' +
-      'de serie y el seguro, y que el registro es gratuito. En los tres, el registro es ' +
-      'administrativo y no prueba que el monopatín sea tuyo. La ordenanza común del Congreso de ' +
-      'Intendentes da hasta 12 meses para adaptarse.',
+      'En San José el registro ya funciona: se hace en la oficina de Tránsito y la factura no está entre los papeles que pide. Maldonado y Florida crearon su registro, pero dejan el trámite a una reglamentación que no encontramos publicada.\n' +
+      'En San José (Resolución 730/2026) vas con:\n' +
+      '- la cédula\n' +
+      '- una constancia de domicilio\n' +
+      '- la póliza del seguro de responsabilidad civil\n' +
+      '- el monopatín, que inspeccionan y le ponen una identificación\n' +
+      'Los otros dos departamentos lo crearon por decreto:\n' +
+      '- Florida: Decreto 52/26.\n' +
+      '- Maldonado: Decreto 4129/026. Adelanta que se declara la cédula o el RUT, el domicilio, los datos del vehículo, el número de serie y el seguro, y que el registro es gratuito.\n' +
+      'En los tres, el registro es administrativo y no prueba que el monopatín sea tuyo.\n' +
+      'La ordenanza común del Congreso de Intendentes da hasta 12 meses para adaptarse.',
   },
   {
     id: 'movilidad-monopatin-donde',

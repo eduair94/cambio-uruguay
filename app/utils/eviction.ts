@@ -98,7 +98,9 @@ const NO_GUARANTEE_STEPS: readonly EvictionStep[] = Object.freeze([
     days: 3,
     businessDays: true,
     detail:
-      'Vencido el plazo pactado sin pagar, el arrendador intima el pago —puede ser por telegrama colacionado— y la mora se configura si no pagás dentro de los tres días hábiles contados desde el día hábil siguiente al de la intimación, salvo que el contrato haya pactado mora automática. Los tributos y costos de la primera intimación son del arrendador; los de las siguientes, tuyos, y no pueden pasar del 20 % de lo reclamado.',
+      'La mora se configura si no pagás dentro de los tres días hábiles contados desde el día hábil siguiente al de la intimación, salvo que el contrato haya pactado mora automática.\n' +
+      'El arrendador intima el pago una vez vencido el plazo pactado sin pagar. Puede ser por telegrama colacionado.\n' +
+      'Los tributos y costos de la primera intimación son del arrendador. Los de las siguientes son tuyos y no pueden pasar del 20 % de lo reclamado.',
     article: 'Ley 19.889, art. 437',
     url: `${LUC}/437`,
   },
@@ -237,7 +239,9 @@ const COMMON_STEPS: readonly EvictionStep[] = Object.freeze([
     days: null,
     businessDays: false,
     detail:
-      'Procede la reforma de los plazos de la intimación si, dentro del término acordado, consignás los arrendamientos devengados más un 20 % como única indemnización por intereses y gastos; el juzgado amplía entonces el plazo hasta completar el que corresponda al buen pagador. Se decreta una sola vez en cada caso. Y para recurrir la sentencia de primera instancia hay que acreditar que consignaste los alquileres en el Banco de la República, mes a mes.',
+      'Procede la reforma de los plazos de la intimación si, dentro del término acordado, consignás los arrendamientos devengados más un 20 % como única indemnización por intereses y gastos.\n' +
+      'El juzgado amplía entonces el plazo hasta completar el que corresponda al buen pagador. Se decreta una sola vez en cada caso.\n' +
+      'Para recurrir la sentencia de primera instancia hay que acreditar que consignaste los alquileres en el Banco de la República, mes a mes.',
     article: 'Decreto-Ley 14.219, art. 52',
     url: `${DL14219}/52`,
   },
@@ -339,7 +343,10 @@ export const EVICTION_FAQ: readonly EvictionFaqEntry[] = Object.freeze([
     question: '¿Puedo frenar el desalojo pagando lo que debo?',
     short: 'En el régimen común sí, con un recargo del 40 % y una sola vez.',
     answer:
-      'En el régimen común, el juicio queda clausurado si dentro del plazo para oponer excepciones consignás la suma adeudada más el 40 % de esa suma por intereses, tributos y costos (Decreto-Ley 14.219, art. 51, en la redacción de la Ley 15.799, art. 17). El beneficio se usa una sola vez. Mucho material todavía publica el 60 %, que es la redacción original de 1974. En el régimen sin garantía de la LUC no existe esta clausura: lo más parecido es la excepción de pago del artículo 440, que no admite pago parcial y se rechaza sin sustanciar si no la acompañás con prueba documental.',
+      'En el régimen común, sí: el juicio queda clausurado si dentro del plazo para oponer excepciones consignás la suma adeudada más el 40 % de esa suma. En el régimen sin garantía de la LUC no existe esta clausura.\n' +
+      '- Qué cubre el 40 %: intereses, tributos y costos (Decreto-Ley 14.219, art. 51, en la redacción de la Ley 15.799, art. 17). Mucho material todavía publica el 60 %, que es la redacción original de 1974.\n' +
+      '- Cuántas veces: el beneficio se usa una sola vez.\n' +
+      '- En el régimen sin garantía: lo más parecido es la excepción de pago del artículo 440, que no admite pago parcial y se rechaza sin sustanciar si no la acompañás con prueba documental.',
   },
   {
     question: '¿Cuánto tarda un desalojo en total?',
@@ -351,19 +358,28 @@ export const EVICTION_FAQ: readonly EvictionFaqEntry[] = Object.freeze([
     question: '¿Es cierto que como buen pagador tengo un año para irme?',
     short: 'Ese año es de otras causales, y para fincas anteriores a junio de 1968.',
     answer:
-      'El plazo de un año del artículo 32 del Decreto-Ley 14.219 es para las causales excepcionales del artículo 24 y los numerales 1.º y 5.º del artículo 26, no para el desalojo por falta de pago. Y vive en el Capítulo VI de la ley, que es uno de los que el artículo 102 deja afuera: los contratos sobre fincas construidas después del 2 de junio de 1968 quedan excluidos de la ley salvo el Capítulo VII y la Sección I del Capítulo VIII, que es el procedimiento. O sea que en un apartamento moderno ese año no se invoca.',
+      'No para el desalojo por falta de pago: el plazo de un año del artículo 32 del Decreto-Ley 14.219 es para otras causales. Y en un apartamento moderno ese año no se invoca.\n' +
+      '- Para qué causales es: las excepcionales del artículo 24 y los numerales 1.º y 5.º del artículo 26.\n' +
+      '- Dónde está: en el Capítulo VI de la ley, que es uno de los que el artículo 102 deja afuera.\n' +
+      '- Qué excluye el artículo 102: los contratos sobre fincas construidas después del 2 de junio de 1968, salvo el Capítulo VII y la Sección I del Capítulo VIII, que es el procedimiento.',
   },
   {
     question: 'Me llegó una intimación de pago. ¿Ya estoy en mora?',
     short: 'Todavía no: la mora se configura al vencer el plazo de la intimación.',
     answer:
-      'No. En el régimen común quedás incurso en mora si no pagás dentro de los diez días hábiles siguientes a la intimación, y esa intimación no puede hacerse sino diez días después del día en que el pago debió efectuarse (Decreto-Ley 14.219, art. 55). En el régimen sin garantía el plazo es de tres días hábiles desde el día hábil siguiente al de la intimación, salvo que el contrato haya pactado mora automática (Ley 19.889, art. 437).',
+      'No. Quedás en mora si no pagás dentro del plazo que sigue a la intimación, que depende del régimen.\n' +
+      '- Régimen común: diez días hábiles siguientes a la intimación, que no puede hacerse sino diez días después del día en que el pago debió efectuarse (Decreto-Ley 14.219, art. 55).\n' +
+      '- Régimen sin garantía: tres días hábiles desde el día hábil siguiente al de la intimación, salvo que el contrato haya pactado mora automática (Ley 19.889, art. 437).',
   },
   {
     question: '¿Qué puedo contestar en el juicio?',
     short: 'En la LUC, sólo tres cosas, y el pago parcial no cuenta.',
     answer:
-      'En el régimen sin garantía podés oponer exclusivamente las excepciones del artículo 133 del Código General del Proceso, la falta de cumplimiento de los requisitos del artículo 421 y la excepción de pago; el pago parcial no se admite y el tribunal rechaza sin sustanciar toda excepción sin prueba suficiente o con finalidad dilatoria (Ley 19.889, art. 440). En el régimen común el plazo para oponer excepciones es de diez días hábiles y perentorios (Decreto-Ley 14.219, art. 47).',
+      'En el régimen común podés oponer excepciones en diez días hábiles y perentorios (Decreto-Ley 14.219, art. 47). En el régimen sin garantía, exclusivamente estas (Ley 19.889, art. 440):\n' +
+      '- Las del artículo 133 del Código General del Proceso.\n' +
+      '- La falta de cumplimiento de los requisitos del artículo 421.\n' +
+      '- La excepción de pago; el pago parcial no se admite.\n' +
+      'En este régimen, el tribunal rechaza sin sustanciar toda excepción sin prueba suficiente o con finalidad dilatoria.',
   },
 ])
 

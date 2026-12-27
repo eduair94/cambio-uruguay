@@ -128,7 +128,7 @@
       <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
       <div v-for="item in FAQ" :key="item.question" class="mb-4">
         <h3 class="text-subtitle-1 font-weight-bold">{{ item.question }}</h3>
-        <p class="text-body-2">{{ item.answer }}</p>
+        <ProseText class="text-body-2" :text="item.answer" />
       </div>
 
       <p class="text-body-2 mt-8">

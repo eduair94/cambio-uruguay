@@ -62,7 +62,9 @@
           <tr v-for="step in regime.steps" :key="step.id">
             <td data-label="Paso">
               <div class="font-weight-medium">{{ step.label }}</div>
-              <div class="text-caption text-medium-emphasis step-detail">{{ step.detail }}</div>
+              <div class="text-caption text-medium-emphasis step-detail">
+                <ProseText class="mb-0" :text="step.detail" />
+              </div>
             </td>
             <td data-label="Plazo">
               <strong>{{ step.deadline }}</strong>

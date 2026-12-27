@@ -272,7 +272,14 @@ export const MONEY_ROUTES: readonly MoneyRoute[] = Object.freeze([
   },
   {
     title: 'Por tu cuenta: changas, clases particulares, vender lo que hacés',
-    body: 'Acá hay un hueco real y conviene saberlo. El trámite del carné existe para el empleo, porque pide el formulario de un empleador. Para la actividad por cuenta propia no hay un trámite equivalente publicado. Eso no vuelve ilegal dar clases o vender lo que hacés, pero sí significa que nadie te está controlando la jornada ni el riesgo: los límites de 6 horas, el horario diurno y la lista de trabajos prohibidos son igual tu referencia. Si el ingreso empieza a ser regular y significativo, consultá en el INAU antes de crecer.',
+    body:
+      'Acá hay un hueco real y conviene saberlo: para la actividad por cuenta propia no hay un trámite equivalente publicado. Eso no vuelve ilegal dar clases o vender lo que hacés.\n' +
+      'El trámite del carné existe para el empleo, porque pide el formulario de un empleador.\n' +
+      'Pero el hueco sí significa que nadie te está controlando la jornada ni el riesgo. Igual son tu referencia:\n' +
+      '- Los límites de 6 horas.\n' +
+      '- El horario diurno.\n' +
+      '- La lista de trabajos prohibidos.\n' +
+      'Si el ingreso empieza a ser regular y significativo, consultá en el INAU antes de crecer.',
     requires: 'Nada publicado. Usá los límites de arriba como referencia propia.',
     sourceIndex: 3,
   },

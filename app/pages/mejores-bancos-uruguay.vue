@@ -312,10 +312,7 @@
             </span>
           </div>
 
-          <p class="ficha-verdict text-body-2 mb-4">
-            <VIcon size="15" color="primary" class="mr-1">mdi-gavel</VIcon>
-            {{ r.entity.verdict }}
-          </p>
+          <ProseText class="ficha-verdict text-body-2 mb-4" :text="r.entity.verdict" />
 
           <!-- Score bars -->
           <div class="score-bars mb-4">

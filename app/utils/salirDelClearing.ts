@@ -148,12 +148,25 @@ export const CLEARING_CONSEQUENCES: readonly ClearingConsequence[] = Object.free
   {
     id: 'prestamos',
     title: 'Los bancos y casi todas las financieras te dicen que no',
-    text: 'OCA exige "no figurar actualmente en el clearing", Crédito de la Casa pide no tener incumplimientos en Infocred ni Clearing ni siquiera para su línea chica, República Microfinanzas exige "sin morosidad vigente en Clearing de informes y/o sistema financiero" y el BROU pide no tener información negativa. Las que dicen en su propia página que prestan estando en el clearing son financieras, ninguna es un banco y en todas queda sujeto a evaluación (leídas el 20 de noviembre de 2026): con recibo de sueldo, ANDA y Cash; sin recibo, Pronto! y Volvé; Pago Después también lo dice y no publica si pide recibo. La tasa cambia mucho de una a otra, y cada una la republica todos los meses.',
+    text:
+      'Las que dicen en su propia página que prestan estando en el clearing son financieras, ninguna es un banco y en todas queda sujeto a evaluación (leídas el 20 de noviembre de 2026).\n' +
+      '- Con recibo de sueldo: ANDA y Cash.\n' +
+      '- Sin recibo: Pronto! y Volvé.\n' +
+      '- Pago Después: también lo dice y no publica si pide recibo.\n' +
+      'La tasa cambia mucho de una a otra, y cada una la republica todos los meses.\n' +
+      'Esto piden las que te dicen que no:\n' +
+      '- OCA exige "no figurar actualmente en el clearing".\n' +
+      '- Crédito de la Casa: pide no tener incumplimientos en Infocred ni Clearing, ni siquiera para su línea chica.\n' +
+      '- República Microfinanzas: exige "sin morosidad vigente en Clearing de informes y/o sistema financiero".\n' +
+      '- BROU: pide no tener información negativa.',
   },
   {
     id: 'despues-de-pagar',
     title: 'Pagar no te borra: te deja como "cancelada"',
-    text: 'Una persona de 24 años que figuró como 5C en el BCU y en el Clearing, pagó todo y sigue rechazada, contó su caso en r/uruguay en julio de 2026, y en los comentarios le dijeron "5 años", "3 años si pagaste con atraso" y "hasta 15 años dependiendo del rubro". La ley dice hasta 5 años no renovables para una obligación cancelada, contados desde el pago; Equifax declara que conserva la "operación cancelada con atraso" 3 años.',
+    text:
+      'La ley dice hasta 5 años no renovables para una obligación cancelada, contados desde el pago; Equifax declara que conserva la "operación cancelada con atraso" 3 años.\n' +
+      'Una persona de 24 años que figuró como 5C en el BCU y en el Clearing, pagó todo y sigue rechazada, contó su caso en r/uruguay en julio de 2026.\n' +
+      'En los comentarios le dijeron "5 años", "3 años si pagaste con atraso" y "hasta 15 años dependiendo del rubro".',
     sourceLabel: 'r/uruguay — Mejorar historial crediticio (24 de julio de 2026)',
     sourceUrl: 'https://reddit.com/r/uruguay/comments/1v5gvl4/mejorar_historial_crediticio/',
   },
@@ -182,7 +195,12 @@ export function clearingFaq(): FaqItem[] {
       id: 'que-pasa',
       question: '¿Qué pasa si estoy en clearing?',
       answer:
-        'Te rechazan tarjetas, préstamos de banco y de la mayoría de las financieras, y una garantía de alquiler puede trabarse: un usuario con reporte 1C fue rechazado inicialmente por Porto y lo aceptaron al reenviar la solicitud con su reporte Clearing. Del sueldo no te descuentan nada por figurar; una retención sólo existe si la autorizaste. Prestar, prestan algunas financieras que lo dicen en su propia página: ANDA y Cash con recibo de sueldo, Pronto! y Volvé sin recibo (leídas el 20 de noviembre de 2026). Antes de pedir, el primer paso es mirar el informe gratis y corregir lo que esté mal.',
+        'Te rechazan tarjetas, préstamos de banco y de la mayoría de las financieras, y una garantía de alquiler puede trabarse. Del sueldo no te descuentan nada por figurar; una retención sólo existe si la autorizaste.\n' +
+        'Sobre la garantía de alquiler: un usuario con reporte 1C fue rechazado inicialmente por Porto y lo aceptaron al reenviar la solicitud con su reporte Clearing.\n' +
+        'Prestar, prestan algunas financieras que lo dicen en su propia página (leídas el 20 de noviembre de 2026):\n' +
+        '- Con recibo de sueldo: ANDA y Cash.\n' +
+        '- Sin recibo: Pronto! y Volvé.\n' +
+        'Antes de pedir, el primer paso es mirar el informe gratis y corregir lo que esté mal.',
       link: {
         label: 'Quién presta sólo con la cédula y a qué tasa',
         to: '/prestamo-sin-recibo-de-sueldo-uruguay',
@@ -192,13 +210,24 @@ export function clearingFaq(): FaqItem[] {
       id: 'cuanto-tiempo',
       question: '¿Cuánto tiempo quedo en el clearing?',
       answer:
-        'Depende de si pagaste. Una obligación impaga se registra por cinco años desde que la incorporaron, y si al vencer sigue impaga el acreedor puede pedir por única vez, dentro de los treinta días anteriores al vencimiento, un nuevo registro por otros cinco: pueden ser diez años. Una obligación ya cancelada permanece registrada como tal por un máximo de cinco años no renovables, contados desde la cancelación (Ley 18.331, art. 22); Equifax declara que la conserva como "operación cancelada con atraso" tres años. Cuando pagás, el acreedor tiene cinco días hábiles para avisar y la base tres días hábiles para actualizar.',
+        'Depende de si pagaste: impaga, una obligación se registra por cinco años, que pueden ser diez; ya cancelada, por un máximo de cinco (Ley 18.331, art. 22).\n' +
+        '- Si sigue impaga: los cinco años corren desde que la incorporaron. Si al vencer sigue impaga, el acreedor puede pedir por única vez, dentro de los treinta días anteriores al vencimiento, un nuevo registro por otros cinco.\n' +
+        '- Si ya está cancelada: permanece registrada como tal por un máximo de cinco años no renovables, contados desde la cancelación. Equifax declara que la conserva como "operación cancelada con atraso" tres años.\n' +
+        'Cuando pagás, el acreedor tiene cinco días hábiles para avisar y la base tres días hábiles para actualizar.',
     },
     {
       id: 'como-lo-veo',
       question: '¿Cómo sé si estoy en el clearing y cuánto cuesta el informe?',
       answer:
-        'Gratis, una vez cada 6 meses (Ley 18.331, art. 14): entrá a clearing.com.uy, elegí «Derecho de Acceso» y respondé unas preguntas para acreditar tu identidad; Equifax también lo da por WhatsApp al 094 094 860. Si querés consultarlo más seguido, el informe pago cuesta $ 540 (MiClearing) o $ 740 y $ 990 (Huella Financiera por 3 o 6 meses); las Alertas MiClearing son gratuitas. Tu calificación en el Banco Central se consulta gratis en consultadeuda.bcu.gub.uy. Visto el 24 de diciembre de 2026.',
+        'Gratis, una vez cada 6 meses (Ley 18.331, art. 14): entrá a clearing.com.uy, elegí «Derecho de Acceso» y respondé unas preguntas para acreditar tu identidad.\n' +
+        'Equifax también lo da por WhatsApp al 094 094 860.\n' +
+        'Si querés consultarlo más seguido, el informe pago tiene estos precios:\n' +
+        '- MiClearing: $ 540.\n' +
+        '- Huella Financiera por 3 meses: $ 740.\n' +
+        '- Huella Financiera por 6 meses: $ 990.\n' +
+        'Las Alertas MiClearing son gratuitas.\n' +
+        'Tu calificación en el Banco Central se consulta gratis en consultadeuda.bcu.gub.uy.\n' +
+        'Visto el 24 de diciembre de 2026.',
     },
     {
       id: 'clearing-vs-bcu',

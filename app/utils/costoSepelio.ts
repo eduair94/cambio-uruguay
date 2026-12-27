@@ -463,7 +463,11 @@ export const SEPELIO_FAQ: readonly SepelioFaq[] = Object.freeze([
   {
     question: 'Si no había plata ni cobertura, ¿qué pasa en Canelones?',
     answer:
-      'La Intendencia de Canelones tiene un servicio fúnebre gratuito que exonera de tributos municipales a las personas de escasos recursos que fallecen, y con la inhumación quedan exonerados también la reducción posterior y la colocación de un ornato simple. Se acredita con una constancia de precariedad que expide el Juez de Paz de lunes a viernes, o la comisaría seccional los sábados, domingos y feriados, y se presenta en la oficina de la localidad.',
+      'La Intendencia de Canelones tiene un servicio fúnebre gratuito que exonera de tributos municipales a las personas de escasos recursos que fallecen.\n' +
+      'Con la inhumación quedan exonerados también la reducción posterior y la colocación de un ornato simple.\n' +
+      'Se acredita con una constancia de precariedad, que se presenta en la oficina de la localidad. Quién la expide depende del día:\n' +
+      '- De lunes a viernes: el Juez de Paz.\n' +
+      '- Sábados, domingos y feriados: la comisaría seccional.',
   },
   {
     question: '¿Qué incluye un servicio fúnebre básico?',

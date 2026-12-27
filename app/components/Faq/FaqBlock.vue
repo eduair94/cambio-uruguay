@@ -15,7 +15,9 @@
           <dl v-if="expanded" class="faq-dl">
             <div v-for="item in items" :key="item.id" :data-faq-id="item.id" class="faq-dl-item">
               <dt class="text-subtitle-1 font-weight-bold mb-1">{{ item.question }}</dt>
-              <dd class="cu-measure text-body-2 text-grey-lighten-1 mb-5">{{ item.answer }}</dd>
+              <dd class="cu-measure text-body-2 text-grey-lighten-1 mb-5">
+                <ProseText :text="item.answer" class="mb-0" />
+              </dd>
             </div>
           </dl>
 
@@ -24,7 +26,7 @@
             <VExpansionPanel v-for="item in items" :key="item.id" :data-faq-id="item.id">
               <VExpansionPanelTitle>{{ item.question }}</VExpansionPanelTitle>
               <VExpansionPanelText>
-                <div class="cu-measure">{{ item.answer }}</div>
+                <ProseText :text="item.answer" class="cu-measure mb-0" />
               </VExpansionPanelText>
             </VExpansionPanel>
           </VExpansionPanels>

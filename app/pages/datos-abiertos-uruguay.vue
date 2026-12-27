@@ -383,7 +383,10 @@ const FAQ: FaqItem[] = [
     id: 'datos-abiertos-que-mide',
     question: '¿Qué mide exactamente la mediana?',
     answer:
-      'El precio PEDIDO en los avisos vigentes ese día, no el precio al que se cerró el contrato o la venta, que en Uruguay no se publica. Cada cohorte (mercado, moneda, tipo, dormitorios y lugar, o modelo de auto) necesita al menos 8 avisos para tener mediana, y las monedas nunca se convierten: un aviso en dólares no se mezcla con uno en pesos. Las bandas de autos por año y por versión de /api/datos/autos/precios necesitan 5 avisos por fila, y el parámetro minimo sube ese piso.',
+      'El precio PEDIDO en los avisos vigentes ese día, no el precio al que se cerró el contrato o la venta, que en Uruguay no se publica.\n' +
+      '- Mínimo por cohorte: cada una (mercado, moneda, tipo, dormitorios y lugar, o modelo de auto) necesita al menos 8 avisos para tener mediana.\n' +
+      '- Monedas: nunca se convierten; un aviso en dólares no se mezcla con uno en pesos.\n' +
+      '- Bandas de autos: las bandas por año y por versión de /api/datos/autos/precios necesitan 5 avisos por fila, y el parámetro minimo sube ese piso.',
   },
   {
     id: 'datos-abiertos-limites',

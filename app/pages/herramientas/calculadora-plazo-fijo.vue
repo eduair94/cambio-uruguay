@@ -349,7 +349,9 @@
         y no coinciden con la fecha del documento): {{ vigenciasText }}.
       </p>
       <BulletList class="text-caption text-medium-emphasis mb-0">
-        <li v-for="note in BROU_DEPOSIT_BOARD.notes" :key="note">{{ note }}</li>
+        <li v-for="note in BROU_DEPOSIT_BOARD.notes" :key="note">
+          <ProseText class="mb-0" :text="note" />
+        </li>
       </BulletList>
     </VCard>
 
@@ -482,7 +484,7 @@
           <h2 class="cu-block-title">Lo que no publica el BCU</h2>
           <ul>
             <li v-for="gap in absences" :key="gap.missing">
-              <strong>{{ gap.missing }}.</strong> {{ gap.instead }}
+              <ProseText class="mb-0" :label="`${gap.missing}.`" :text="gap.instead" />
               <em class="text-caption d-block mt-1">{{ gap.source }}</em>
             </li>
           </ul>
@@ -832,7 +834,12 @@ const faq = [
   },
   {
     q: '¿Puedo comparar la tasa de todos los bancos en un cuadro oficial?',
-    a: `No existe. El BCU publica las tasas pasivas sólo como total del sistema bancario, sin abrir por institución ni siquiera entre banca pública y privada; las únicas tasas banco por banco que publica son las de tarjeta de crédito, que son del lado de los préstamos. Para comparar plazos fijos hay que mirar la pizarra que publica cada banco por su cuenta, y eso es lo que junta esta calculadora: ${PLAZO_FIJO_BANCOS.map(b => b.name).join(', ')}, leídas en la página de cada uno el ${reviewedText}.`,
+    a:
+      'No existe. Para comparar plazos fijos hay que mirar la pizarra que publica cada banco por su cuenta, y eso es lo que junta esta calculadora.\n' +
+      'Lo que publica el BCU no alcanza para comparar plazos fijos:\n' +
+      '- Tasas pasivas: sólo como total del sistema bancario, sin abrir por institución ni siquiera entre banca pública y privada.\n' +
+      '- Tasas banco por banco: las únicas que publica son las de tarjeta de crédito, que son del lado de los préstamos.\n' +
+      `Las pizarras que junta la calculadora son las de ${PLAZO_FIJO_BANCOS.map(b => b.name).join(', ')}, leídas en la página de cada uno el ${reviewedText}.`,
   },
   {
     q: '¿Cómo funciona el interés compuesto?',

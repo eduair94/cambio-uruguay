@@ -334,7 +334,12 @@ export const GUARANTEE_ROUTES: readonly GuaranteeRoute[] = Object.freeze([
     forClearing:
       'Es la ruta que menos depende de tu pasado. No hay informe que consultar, así que el clearing no aparece en la ecuación.',
     caveat:
-      'Necesitás el dinero disponible. El tope legal es de 5 meses de alquiler; el BHU cobra una comisión del 5 % sobre lo depositado y deja integrarlo hasta en 10 cuotas. El depósito lo puede hacer otra persona que aporte los fondos, y para retirarlo hace falta la autorización de la otra parte o una orden judicial. Si el depósito queda alcanzado por un embargo de quien depositó, el BHU sólo puede liberarle los fondos al arrendador.',
+      'Necesitás el dinero disponible. El tope legal es de 5 meses de alquiler.\n' +
+      '- Comisión: el BHU cobra un 5 % sobre lo depositado.\n' +
+      '- Cuotas: el BHU deja integrarlo hasta en 10 cuotas.\n' +
+      '- Quién deposita: el depósito lo puede hacer otra persona que aporte los fondos.\n' +
+      '- Para retirarlo: hace falta la autorización de la otra parte o una orden judicial.\n' +
+      '- Si hay un embargo: si el depósito queda alcanzado por un embargo de quien depositó, el BHU sólo puede liberarle los fondos al arrendador.',
     sourceUrl: 'https://bhu.com.uy/sites/default/files/2023-04/ES.AHR.04.pdf',
   },
   {

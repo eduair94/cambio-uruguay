@@ -379,7 +379,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
         Esto es lo que dice la ley en general; la tabla de arriba no afirma que ninguna tienda la
         haya incumplido.
       </p>
-      <p class="text-body-2 mb-3">{{ legalScenario.answer }}</p>
+      <ProseText class="text-body-2 mb-3" :text="legalScenario.answer" />
       <ul class="articles mb-3">
         <li v-for="(article, index) in legalScenario.articles" :key="index">{{ article }}</li>
       </ul>

@@ -13,7 +13,7 @@
 
       <VCard class="cu-panel idea-card pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">Lo primero, porque cambia el orden de todo</div>
-        <p class="mb-0">{{ UNDECLARED_CORE_IDEA }}</p>
+        <ProseText class="mb-0" :text="UNDECLARED_CORE_IDEA" />
       </VCard>
     </header>
 
@@ -38,7 +38,7 @@
               </div>
             </div>
 
-            <p class="mb-4">{{ d.detail }}</p>
+            <ProseText class="mb-4" :text="d.detail" />
 
             <VRow>
               <VCol cols="12" md="6">
@@ -82,7 +82,7 @@
         <VCol v-for="c in UNDECLARED_CLOCK" :key="c.norm" cols="12" md="4">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ c.label }}</h3>
-            <p class="mb-3 text-medium-emphasis">{{ c.detail }}</p>
+            <ProseText class="mb-3 text-medium-emphasis" :text="c.detail" />
             <div class="text-caption norm-tag">{{ c.norm }}</div>
           </VCard>
         </VCol>
@@ -100,7 +100,7 @@
         <VCol v-for="l in UNDECLARED_LOSSES" :key="l.title" cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ l.title }}</h3>
-            <p class="mb-3 text-medium-emphasis flex-grow-1">{{ l.detail }}</p>
+            <ProseText class="mb-3 text-medium-emphasis flex-grow-1" :text="l.detail" />
             <VBtn
               v-if="l.to"
               :to="localePath(l.to)"
@@ -130,7 +130,7 @@
             :to="o.to ? localePath(o.to) : undefined"
           >
             <h3 class="text-subtitle-2 font-weight-bold mb-1">{{ o.title }}</h3>
-            <p class="mb-0 text-caption text-medium-emphasis">{{ o.detail }}</p>
+            <ProseText class="mb-0 text-caption text-medium-emphasis" :text="o.detail" />
           </VCard>
         </VCol>
       </VRow>
