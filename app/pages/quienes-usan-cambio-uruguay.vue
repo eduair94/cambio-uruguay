@@ -36,11 +36,11 @@
     <section class="cu-gap-below" aria-labelledby="publicos-title">
       <h2 id="publicos-title" class="cu-section-title mb-1">En sitios que se pueden visitar</h2>
       <p class="text-body-2 text-medium-emphasis mb-4 showcase__lead">
-        Cada uno muestra nuestras cotizaciones y lo dice. La cita es el pie que escribieron ellos,
-        tal cual; la fecha es la del día en que lo vimos publicado.
+        Cada uno muestra nuestras cotizaciones y lo dice. La cita es lo que escribieron ellos, tal
+        cual; la fecha es la del día en que lo vimos publicado.
       </p>
       <VRow>
-        <VCol v-for="u in PUBLIC_USES" :key="u.id" cols="12" md="4">
+        <VCol v-for="u in PUBLIC_USES" :key="u.id" cols="12" md="6">
           <SurfaceCard class="h-100 d-flex flex-column">
             <h3 class="text-subtitle-1 font-weight-bold mb-0">
               <a :href="u.url" target="_blank" rel="noopener" class="showcase__name">{{
@@ -54,7 +54,7 @@
                 <p class="mb-0">«{{ u.quote }}»</p>
               </blockquote>
               <figcaption class="text-caption text-medium-emphasis">
-                Pie en su sitio · visto el
+                Texto de su sitio · visto el
                 <time :datetime="u.verifiedAt">{{ formatDate(u.verifiedAt) }}</time>
               </figcaption>
             </figure>
