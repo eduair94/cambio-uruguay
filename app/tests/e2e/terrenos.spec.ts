@@ -287,7 +287,7 @@ for (const theme of ['light', 'dark'] as const) {
 test('the page says how much more an advert asks, however much it is', async ({ page }) => {
   const odd = CARDS.find(card => landComparison(card) && !landCompareLine(card))!
   await page.setViewportSize(size(360))
-  await open(page, landPath(odd.key), odd.place)
+  await open(page, landPath(odd.key), new RegExp(odd.place, 'i'))
   const sentence = landGapText(landComparison(odd)!)
   await expect(page.locator('#precio')).toContainText(`${sentence}.`)
 })
