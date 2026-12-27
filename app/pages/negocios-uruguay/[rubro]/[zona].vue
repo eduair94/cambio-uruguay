@@ -15,9 +15,9 @@ mismo directorio con el lugar ya puesto. Cómo se arma y las preguntas están en
     />
     <PageHead :title="heading" align="start">
       <template v-if="summary.total">
-        <strong>{{ summary.total.toLocaleString('es-UY') }}</strong>
-        <span> {{ summary.total === 1 ? rubro.singular : negocioPlural(rubro) }}</span> en lista y
-        en mapa, leídos de Google Maps el <span>{{ sweptDay }}</span
+        <strong>{{ summary.total.toLocaleString('es-UY') }}</strong
+        >{{ ' ' }} <span>{{ summary.total === 1 ? rubro.singular : negocioPlural(rubro) }}</span> en
+        lista y en mapa, leídos de Google Maps el <span>{{ sweptDay }}</span
         >.
       </template>
       <template v-else-if="directory.payload.value.unavailable">

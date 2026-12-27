@@ -18,9 +18,9 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
     />
     <PageHead :title="heading" align="start">
       <template v-if="summary.total">
-        <strong>{{ summary.total.toLocaleString('es-UY') }}</strong>
-        <span> {{ summary.total === 1 ? rubro.singular : negocioPlural(rubro) }}</span> de todo el
-        país, leídos de Google Maps el <span>{{ sweptDay }}</span
+        <strong>{{ summary.total.toLocaleString('es-UY') }}</strong
+        >{{ ' ' }} <span>{{ summary.total === 1 ? rubro.singular : negocioPlural(rubro) }}</span> de
+        todo el país, leídos de Google Maps el <span>{{ sweptDay }}</span
         >.
       </template>
       <template v-else>{{ rubro.summary }}</template>

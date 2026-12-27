@@ -242,6 +242,8 @@ watch(mdAndUp, wide => {
 .dir-browser__filters {
   display: none;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  /* Un campo con ayuda abajo no estira a los de al lado. */
+  align-items: start;
   gap: var(--cu-space-3);
   margin-bottom: var(--cu-space-3);
 }

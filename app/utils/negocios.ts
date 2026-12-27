@@ -245,7 +245,7 @@ export const NEGOCIOS_FILTERS: readonly { key: NegociosFilterKey; label: string;
     { key: 'tiene', label: 'Que tenga' },
   ]
 export const NEGOCIOS_SORTS = [
-  { value: 'destacados', title: 'Mejor puntuados en Google', short: 'Puntaje' },
+  { value: 'destacados', title: 'Por puntaje', short: 'Puntaje' },
   { value: 'opiniones', title: 'Con más opiniones', short: 'Más opiniones' },
   { value: 'nombre', title: 'De la A a la Z', short: 'A a Z' },
 ] as const
