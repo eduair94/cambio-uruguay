@@ -68,7 +68,8 @@ describe('on-surface-variant is never used as text colour on a normal surface', 
   // The owner read 60 % gray on a gray card as «horrible contraste» (2026-12-27): the light theme
   // now writes muted text at 74 %, in one variable. A percentage by hand would not follow it.
   it('muted text takes the shared opacity, not a fainter one written by hand', () => {
-    const FAINT = /^\s*color: rgba\(var\(--v-theme-on-(?:surface|background)\), 0\.[56]\d?\)/
+    const FAINT =
+      /^\s*color: rgba\((?:var\(--v-theme-on-(?:surface|background)\)|0, 0, 0), 0\.[56]\d?\)(?!.*\/\* off)/
     const offenders = files.flatMap(file =>
       readFileSync(file, 'utf8')
         .split('\n')

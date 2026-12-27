@@ -413,7 +413,7 @@
   .v-btn--disabled:not(.v-btn--loading).v-btn--variant-flat
 ) {
   background: rgba(var(--v-theme-on-surface), 0.12);
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  color: rgba(var(--v-theme-on-surface), 0.6); /* off: fainter than muted text on purpose */
 }
 
 :where(

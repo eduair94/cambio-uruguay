@@ -240,7 +240,7 @@
     </section>
 
     <!-- Ajustes -->
-    <VExpansionPanels id="ajustar" v-model="adjustOpen" variant="default" class="adjust mb-8" flat>
+    <VExpansionPanels id="ajustar" v-model="adjustOpen" variant="default" class="mb-8" flat>
       <VExpansionPanel value="adjust">
         <VExpansionPanelTitle>
           <span class="adjust-title">Ajustar el rendimiento y las cotizaciones</span>
@@ -1115,12 +1115,6 @@ useHead(() => ({
 }
 
 /* ── Ajustes ── */
-.adjust {
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
 .adjust-title {
   font-weight: 600;
 }

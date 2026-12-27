@@ -291,7 +291,7 @@ strokes and dots keep `rgb(var(--v-theme-warning))`. `color="secondary"`, `"succ
 `"error"` and any palette hue (`color="teal"`) on a chip or a button already take a readable ink from
 `critical.css`: never lighten or darken a chip by hand. Muted text is
 `var(--v-medium-emphasis-opacity)`, 74 % of the ink in the light theme (60 % passed the norm and was still hard to
-read on a phone, 2026-12-27); `.text-disabled` is the floor, 60 %, and never by `opacity` on a box that also holds a coloured chip or a link.
+read on a phone, 2026-12-27); `.text-disabled` takes the same ink, and never by `opacity` on a box that also holds a coloured chip or a link.
 
 **The Map Ramp Is Data Rule.** The map shades, Map No Data and Map Ink are the only literals allowed
 outside the theme tokens, and only inside a map layer: they answer to the tile background, not to

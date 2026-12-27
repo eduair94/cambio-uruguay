@@ -19,8 +19,9 @@ const shot = async (page: Page, name: string) => {
 }
 
 /** The lowest contrast between the text of each element and the backgrounds painted under it. */
-const lowestContrast = (page: Page, selector: string) =>
-  page.locator(selector).evaluateAll(elements => {
+const lowestContrast = async (page: Page, selector: string) => {
+  expect(await page.locator(selector).count(), selector).toBeGreaterThan(0)
+  return page.locator(selector).evaluateAll(elements => {
     const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
     const paint = (colors: string[]) => {
       context.clearRect(0, 0, 1, 1)
@@ -45,6 +46,7 @@ const lowestContrast = (page: Page, selector: string) =>
       })
     )
   })
+}
 
 for (const theme of ['light', 'dark'] as const) {
   test(`muted text reads well on the import cards (${theme})`, async ({ page }) => {

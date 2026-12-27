@@ -989,7 +989,7 @@ textarea {
   inset: -7px -12px -7px -6px;
 }
 /* `.text-disabled` is used across the site as quiet TEXT (footnotes, "updated at"), not for
-   disabled controls: Vuetify's 38 % measured 2.67:1 on white. 60 % clears AA in both themes. */
+   disabled controls: Vuetify's 38 % measured 2.67:1 on white. It takes the ink of muted text. */
 .text-disabled {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
