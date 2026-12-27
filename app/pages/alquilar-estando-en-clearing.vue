@@ -52,7 +52,7 @@
           :class="`answer-group--${group.id}`"
         >
           <h3 class="answer-title">{{ group.title }}</h3>
-          <ul class="answer-list">
+          <BulletList class="answer-list mb-0">
             <li v-for="route in group.routes" :key="route.id">
               <a :href="`#garantia-${route.id}`" class="answer-link">{{ route.name }}</a
               >: {{ route.verdictLine }}
@@ -61,7 +61,7 @@
               <a href="#aseguradoras" class="answer-link">{{ otherInsurersNames }}</a
               >: ninguna publica que acepte personas en el Clearing.
             </li>
-          </ul>
+          </BulletList>
         </div>
       </div>
       <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
@@ -941,14 +941,8 @@ useHead(() => ({
   font-weight: 800;
   margin-bottom: 8px;
 }
-.answer-list {
-  padding-left: 18px;
-  margin: 0;
-}
 .answer-list li {
   font-size: var(--cu-font-list);
-  line-height: 1.55;
-  margin-bottom: 6px;
   overflow-wrap: anywhere;
 }
 .answer-link,

@@ -429,9 +429,9 @@
 
             <section class="mb-8">
               <h2 class="cu-section-title mb-3">Antes de ir</h2>
-              <ul class="casa-bullets">
+              <BulletList class="casa-bullets">
                 <li v-for="(tip, i) in operationTips" :key="i">{{ tip }}</li>
-              </ul>
+              </BulletList>
             </section>
           </template>
 
@@ -886,12 +886,7 @@ useHead({
 }
 
 .casa-bullets {
-  padding-left: 1.15rem;
-  line-height: 1.75;
   color: rgba(var(--v-theme-on-surface), 0.86);
-}
-.casa-bullets li {
-  margin-bottom: 0.45rem;
 }
 
 .casa-branch {

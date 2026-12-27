@@ -130,15 +130,15 @@
                   <p class="text-caption text-medium-emphasis mb-3">{{ side.subtitle }}</p>
                   <template v-if="side.pros.length">
                     <p class="comparativa-sublabel">A favor</p>
-                    <ul class="comparativa-bullets mb-3">
+                    <BulletList class="comparativa-bullets mb-3">
                       <li v-for="(item, i) in side.pros" :key="`p-${i}`">{{ item }}</li>
-                    </ul>
+                    </BulletList>
                   </template>
                   <template v-if="side.cons.length">
                     <p class="comparativa-sublabel">En contra</p>
-                    <ul class="comparativa-bullets mb-0">
+                    <BulletList class="comparativa-bullets mb-0">
                       <li v-for="(item, i) in side.cons" :key="`c-${i}`">{{ item }}</li>
-                    </ul>
+                    </BulletList>
                   </template>
                 </VCard>
               </VCol>
@@ -393,13 +393,8 @@ useHead({
 }
 
 .comparativa-bullets {
-  padding-left: 1.1rem;
-  line-height: 1.65;
   font-size: var(--cu-font-secondary);
   color: rgba(var(--v-theme-on-surface), 0.86);
-}
-.comparativa-bullets li {
-  margin-bottom: 0.35rem;
 }
 
 .comparativa-sources a:hover {

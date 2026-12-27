@@ -11,7 +11,7 @@
   Steps in order are a StepList; links in a row, a RowList; a layout of cards, `.cu-list-reset`.
 -->
 <template>
-  <VSheet tag="ul" color="transparent" class="cu-bullets">
+  <VSheet tag="ul" class="cu-bullets">
     <slot>
       <li v-for="(item, index) in items" :key="index"><RichText :text="item" /></li>
     </slot>
