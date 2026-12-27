@@ -744,6 +744,7 @@ export const CONTENIDO_PATHS = new Set([
   // arriba. Sin esta línea `bucketOf` las deja en `otro` (no son una familia plegada).
   "/contribucion-inmobiliaria-uruguay/montevideo",
   "/contribucion-inmobiliaria-uruguay/canelones",
+  "/contribucion-inmobiliaria-uruguay/colonia",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
   "/incubadoras-de-empresas-uruguay",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
