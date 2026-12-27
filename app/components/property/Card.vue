@@ -11,7 +11,7 @@
   - `#photo-action` va sobre la foto, arriba a la derecha (guardar, desde el 4/12/2026).
   - La flecha del pie abre el aviso original, con el `rel` y el `data-cta` de cada directorio.
   - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px, salvo con `photo-first`: la foto
-    a lo ancho arriba y el texto debajo, sin caja (alquileres desde el 4/12/2026, ver abajo); desde
+    a lo ancho arriba y el texto debajo, en la misma caja (ver abajo); desde
     960, `layout` manda: `tile`
     (foto arriba, para grillas), `row` (foto a la izquierda) o `rail` (`row` que lleva el pie en una
     tercera columna cuando la lista mide 860 px o más).
@@ -562,24 +562,22 @@ const imageAttrs = computed(() => ({
 /* Desde 360 px: a 320×640 la foto a lo ancho dejaba el primer precio fuera de la primera
    pantalla, así que ahí sigue la fila compacta. */
 @media (min-width: 360px) and (max-width: 959px) {
-  /* La foto primero, como cualquier buscador de alojamiento (pedido del dueño, 4/12/2026: «¿está
-     bien que sea tan denso todo?»). En la fila compacta la foto medía 100 px al lado de siete
-     renglones, con caja, divisor y pie de dos renglones: mucho marco por aviso. Acá la foto lleva
-     el ancho, el texto va debajo sin caja y el aire entre avisos lo pone la grilla. */
+  /* La foto primero, como cualquier buscador de alojamiento (pedido del dueño, 4/12/2026). La caja
+     volvió el 27/12/2026: sin ella el texto flotaba entre su foto y la del aviso siguiente, y no se
+     entendía dónde terminaba uno y empezaba el otro. El pie conserva su filete. */
   .property-card--photo-first {
     display: flex;
     flex-direction: column;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
+    overflow: hidden;
+    padding: 0 12px;
   }
   .property-card--photo-first .property-card__photo {
     flex: none;
-    width: 100%;
+    width: auto;
     height: auto;
     aspect-ratio: 4 / 3;
-    border-radius: 16px;
+    margin-inline: -12px;
+    border-radius: 0;
   }
   .property-card--photo-first .property-card__main {
     margin-top: 12px;
@@ -600,29 +598,13 @@ const imageAttrs = computed(() => ({
   .property-card--photo-first .property-card__notes {
     margin-top: 8px;
   }
+  /* En una fila de dos tarjetas el pie va al fondo de las dos. */
   .property-card--photo-first .property-card__rail {
-    margin-top: 4px;
+    margin-top: auto;
+    padding-top: 12px;
   }
-  /* El pie sin divisor ni sangría negativa: la tarjeta ya no tiene caja que cruzar. */
-  .property-card--photo-first .property-card__foot {
-    margin-inline: 0;
-    padding: 0;
-    border-top: 0;
-  }
-  /* En las páginas de lo que ya no se ofrece (components/closed/Page.vue) la caja se queda: a muchos
-     avisos ya no les queda foto, y un texto suelto no se lee como tarjeta. */
-  .closed-page .property-card--photo-first {
-    overflow: hidden;
-    padding: 0 12px 12px;
-    border: 1px solid var(--property-card-line);
-    border-radius: 12px;
-    background: rgb(var(--v-theme-surface));
-  }
-  .closed-page .property-card--photo-first .property-card__photo {
-    width: auto;
-    margin-inline: -12px;
-    border-radius: 0;
-  }
+  /* En las páginas de lo que ya no se ofrece (components/closed/Page.vue) a muchos avisos no les
+     queda foto: el recuadro vacío mide menos. */
   .closed-page .property-card--photo-first .property-card__photo:has(.property-card__nophoto) {
     height: 96px;
     aspect-ratio: auto;

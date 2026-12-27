@@ -20,6 +20,8 @@ const labels = {
 }[props.locale]
 const title = props.title.slice(0, 160)
 const description = props.description.slice(0, 240)
+/** The server only writes filters there («SUV · Desde 2022»): with two or more, each one is a pill. */
+const filters = description.split(' · ')
 const titleSize = title.length > 100 ? 46 : title.length > 65 ? 54 : 64
 const root: CSSProperties = {
   display: 'flex',
@@ -58,6 +60,22 @@ const summary: CSSProperties = {
   lineHeight: 1.4,
   color: '#d1dbe9',
 }
+const pills: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: '14px',
+  marginTop: '28px',
+}
+const pillSize = description.length > 170 ? 24 : description.length > 90 ? 28 : 34
+const pill: CSSProperties = {
+  display: 'flex',
+  padding: '10px 20px',
+  borderRadius: '12px',
+  backgroundColor: '#24375c',
+  fontSize: `${pillSize}px`,
+  fontWeight: 600,
+}
 const footer: CSSProperties = {
   ...row,
   paddingTop: '24px',
@@ -85,7 +103,10 @@ const action: CSSProperties = {
     </div>
     <div class="flex-col" :style="body">
       <div :style="heading">{{ title }}</div>
-      <div v-if="description" :style="summary">{{ description }}</div>
+      <div v-if="filters.length > 1" class="flex-row" :style="pills">
+        <div v-for="filter in filters" :key="filter" :style="pill">{{ filter }}</div>
+      </div>
+      <div v-else-if="description" :style="summary">{{ description }}</div>
     </div>
     <div class="flex-row" :style="footer">
       <div>cambio-uruguay.com{{ shortPath }}</div>

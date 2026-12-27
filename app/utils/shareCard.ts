@@ -2,8 +2,61 @@
 export interface ShareCardContent {
   title: string
   description: string
+  /** The filters of a search, one label each. They take the place of the description. */
+  filters?: readonly string[]
   url: string
   footer: string
+}
+
+export interface ShareCardPill {
+  text: string
+  x: number
+  y: number
+  width: number
+}
+/** Font sizes of the filters, from the biggest: three fill the card and twenty still fit in it. */
+const PILL_SIZES = [40, 36, 32, 28, 25, 22] as const
+const PILL_GAP = 14
+export const pillHeight = (size: number) => Math.round(size * 1.6)
+const pillPadding = (size: number) => Math.round(size * 0.6)
+
+/**
+ * Every filter in the biggest letter that fits the box, in rows. Only when not even the smallest one
+ * fits does the last pill say how many are left («+3»): a filter never goes missing without a word.
+ */
+export function layoutSharePills(
+  labels: readonly string[],
+  measure: (text: string, size: number) => number,
+  width: number,
+  height: number
+): { size: number; pills: ShareCardPill[] } {
+  const place = (texts: readonly string[], size: number) => {
+    const pad = pillPadding(size) * 2
+    let x = 0
+    let y = 0
+    const pills = texts.map(label => {
+      const text = wrapCardText(label, value => measure(value, size), width - pad, 1)[0] ?? ''
+      const box = Math.min(width, Math.ceil(measure(text, size)) + pad)
+      if (x && x + box > width) {
+        x = 0
+        y += pillHeight(size) + PILL_GAP
+      }
+      const pill = { text, x, y, width: box }
+      x += box + PILL_GAP
+      return pill
+    })
+    return { pills, fits: y + pillHeight(size) <= height }
+  }
+  for (const size of PILL_SIZES) {
+    const { pills, fits } = place(labels, size)
+    if (fits) return { size, pills }
+  }
+  const size = PILL_SIZES[PILL_SIZES.length - 1]!
+  for (let count = labels.length - 1; count > 0; count--) {
+    const { pills, fits } = place([...labels.slice(0, count), `+${labels.length - count}`], size)
+    if (fits) return { size, pills }
+  }
+  return { size, pills: place(labels.slice(0, 1), size).pills }
 }
 
 export function wrapCardText(
@@ -56,17 +109,48 @@ export async function renderShareCard(content: ShareCardContent): Promise<Blob> 
   ctx.fillText('CAMBIO URUGUAY', 116, 70)
   ctx.fillStyle = '#ffffff'
   ctx.font = '700 54px sans-serif'
-  const title = wrapCardText(content.title, text => ctx.measureText(text).width, 1088, 3)
-  title.forEach((line, i) => ctx.fillText(line, 56, 160 + i * 64))
-  ctx.font = '28px sans-serif'
-  ctx.fillStyle = '#d5dfef'
-  const description = wrapCardText(
-    content.description,
+  const filters = content.filters ?? []
+  // The brand is already written above, and the filters need the room.
+  const heading = content.title.replace(/\s*\|\s*Cambio Uruguay\s*$/i, '')
+  const title = wrapCardText(
+    heading,
     text => ctx.measureText(text).width,
     1088,
-    3
+    filters.length ? 2 : 3
   )
-  description.forEach((line, i) => ctx.fillText(line, 56, 365 + i * 37))
+  title.forEach((line, i) => ctx.fillText(line, 56, 160 + i * 64))
+  if (filters.length) {
+    const top = 160 + (title.length - 1) * 64 + 40
+    const font = (size: number) => `600 ${size}px sans-serif`
+    const { size, pills } = layoutSharePills(
+      filters,
+      (text, size) => {
+        ctx.font = font(size)
+        return ctx.measureText(text).width
+      },
+      1088,
+      490 - top
+    )
+    ctx.font = font(size)
+    for (const pill of pills) {
+      ctx.fillStyle = '#24375c'
+      ctx.beginPath()
+      ctx.roundRect(56 + pill.x, top + pill.y, pill.width, pillHeight(size), 12)
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+      ctx.fillText(pill.text, 56 + pill.x + pillPadding(size), top + pill.y + size * 1.15)
+    }
+  } else {
+    ctx.font = '28px sans-serif'
+    ctx.fillStyle = '#d5dfef'
+    const description = wrapCardText(
+      content.description,
+      text => ctx.measureText(text).width,
+      1088,
+      3
+    )
+    description.forEach((line, i) => ctx.fillText(line, 56, 365 + i * 37))
+  }
   ctx.fillStyle = '#64b5f6'
   ctx.font = '700 28px sans-serif'
   const url = content.url.replace(/^https?:\/\//, '')

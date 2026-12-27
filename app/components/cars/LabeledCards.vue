@@ -32,12 +32,6 @@ defineProps<{
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: 16px;
 }
-/* Ahí la tarjeta no lleva caja: el aire separa un aviso del otro (assets/css/listing-cards.css). */
-@media (min-width: 360px) and (max-width: 599px) {
-  .labeled-cards {
-    gap: 32px;
-  }
-}
 /* Tres filas compartidas con las vecinas (subgrid): etiqueta, nota y tarjeta. Una etiqueta de dos
    líneas baja la fila entera y las tarjetas arrancan a la misma altura. */
 .labeled-cards__item {

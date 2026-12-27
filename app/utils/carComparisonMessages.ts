@@ -29,7 +29,7 @@ export const CAR_COMPARISON_MESSAGES = {
     remove: 'Quitar {name}',
     empty: 'Empezá por los autos que estás considerando',
     emptyHelp:
-      'Buscá por marca o modelo y agregá dos o tres avisos. También podés empezar desde el botón Comparar este auto de cualquier ficha.',
+      'Buscá por marca o modelo y agregá dos o tres avisos. También podés empezar desde el botón Comparar de cualquier ficha.',
     oneMore: 'Agregá otro auto para ver las diferencias.',
     searchLabel: 'Marca, modelo o versión',
     searchPlaceholder: 'Por ejemplo: Onix, Corolla o Gol',
@@ -337,7 +337,7 @@ export const CAR_COMPARISON_MESSAGES = {
     remove: 'Remover {name}',
     empty: 'Comece pelos carros que está considerando',
     emptyHelp:
-      'Busque por marca ou modelo e adicione dois ou três anúncios. Você também pode começar pelo botão Comparar este carro de qualquer ficha.',
+      'Busque por marca ou modelo e adicione dois ou três anúncios. Você também pode começar pelo botão Comparar de qualquer ficha.',
     oneMore: 'Adicione outro carro para comparar as diferenças.',
     searchLabel: 'Marca, modelo ou versão',
     searchPlaceholder: 'Por exemplo: Onix, Corolla ou Gol',

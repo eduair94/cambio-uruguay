@@ -97,23 +97,27 @@
         Ver el modelo en todos los vendedores
       </NuxtLink>
       <p class="cu-listing-card__meta cu-listing-card__meta--product">{{ facts }}</p>
-      <p class="cu-listing-card__meta cu-listing-card__meta--product cu-listing-card__source">
-        {{ sourceLine }}
-        <span class="text-no-wrap"> · visto el {{ seen }}</span>
-      </p>
-      <VBtn
-        v-if="!hideList"
-        :color="inList ? undefined : 'primary'"
-        :variant="inList ? 'outlined' : 'tonal'"
-        size="small"
-        class="eq-card__add"
-        :prepend-icon="inList ? 'mdi-check' : 'mdi-playlist-plus'"
-        :aria-pressed="inList"
-        data-testid="equipar-toggle-lista"
-        @click="emit('toggle', producto)"
-      >
-        {{ inList ? 'En mi lista' : 'Agregar a mi lista' }}
-      </VBtn>
+      <div class="cu-listing-card__foot">
+        <div class="cu-listing-card__where">
+          <p class="cu-listing-card__meta cu-listing-card__meta--product cu-listing-card__source">
+            {{ sourceLine }}
+            <span class="text-no-wrap"> · visto el {{ seen }}</span>
+          </p>
+        </div>
+        <VBtn
+          v-if="!hideList"
+          :color="inList ? undefined : 'primary'"
+          :variant="inList ? 'outlined' : 'tonal'"
+          size="small"
+          class="eq-card__add"
+          :prepend-icon="inList ? 'mdi-check' : 'mdi-playlist-plus'"
+          :aria-pressed="inList"
+          data-testid="equipar-toggle-lista"
+          @click="emit('toggle', producto)"
+        >
+          {{ inList ? 'En mi lista' : 'Agregar a mi lista' }}
+        </VBtn>
+      </div>
     </div>
   </article>
 </template>
@@ -205,6 +209,7 @@ const modelPath = computed(() =>
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .eq-card__add {
+  flex: none;
   align-self: flex-start;
   margin-top: 4px;
   text-transform: none;

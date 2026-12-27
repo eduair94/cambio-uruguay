@@ -54,8 +54,9 @@
         :translate="chip.verbatim ? 'no' : undefined"
         @click:close="remove(chip)"
       >
-        <!-- Un solo elemento: el contenido de la ficha es flex y se come los espacios del « · ». -->
-        <span
+        <!-- Un solo elemento: el contenido de la ficha es flex y se come los espacios del « · ». La
+             tarjeta de «Compartir» lee de acá qué filtros hay (utils/shareFilters.ts). -->
+        <span data-share-filter
           ><span
             v-for="part in chip.parts ?? [chip.label]"
             :key="part"

@@ -116,7 +116,6 @@
           color="primary"
           variant="text"
           :text="t('title')"
-          :description="chips.map(chip => chip.label).join(' · ')"
         />
       </div>
       <DirectoryFilterChips

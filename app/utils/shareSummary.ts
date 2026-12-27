@@ -113,6 +113,9 @@ const fold = (value: string) =>
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase()
+/** The department as the site writes it, or null: what a link may print of a place. */
+export const shareDepartment = (value: string): string | null =>
+  DEPARTMENTS.get(fold(value)) ?? null
 const DEPARTMENTS = new Map(DEPARTMENT_NAMES.map(name => [fold(name), name]))
 const CURRENCIES = new Set(['UYU', 'USD', 'EUR', 'BRL', 'ARS'])
 const CONDITIONS = new Map([
@@ -120,6 +123,10 @@ const CONDITIONS = new Map([
   ['usado', { es: 'usado', en: 'used', pt: 'usado' }],
 ])
 const NUMERIC = new Set([3, 4, 7, 11, 12, 13])
+/** Prices and kilometres, with their thousands apart; a year is not one of them. */
+const GROUPED = new Set([3, 4, 13])
+const grouped = (value: string, locale: string) =>
+  Number(value).toLocaleString(locale === 'en' ? 'en-US' : 'es-UY')
 
 /**
  * The value as the card may print it, or null. Only closed vocabularies pass: a department, a
@@ -128,8 +135,9 @@ const NUMERIC = new Set([3, 4, 7, 11, 12, 13])
  * carry words its author typed under the site's name.
  */
 function closedValue(index: number, raw: string, locale: string): string | null {
-  if (NUMERIC.has(index)) return /^\d{1,9}$/.test(raw) ? raw : null
-  if (index === 5) return DEPARTMENTS.get(fold(raw)) ?? null
+  if (NUMERIC.has(index))
+    return /^\d{1,9}$/.test(raw) ? (GROUPED.has(index) ? grouped(raw, locale) : raw) : null
+  if (index === 5) return shareDepartment(raw)
   if (index === 10) return CURRENCIES.has(raw.toUpperCase()) ? raw.toUpperCase() : null
   if (index === 8) {
     const condition = CONDITIONS.get(fold(raw))
@@ -138,7 +146,11 @@ function closedValue(index: number, raw: string, locale: string): string | null 
   return null
 }
 
-/** A brief readable preview, never an assertion about how many results or current prices exist. */
+/**
+ * The filters whose name does not depend on the directory. It ships with the share button of every
+ * page, so it stays small: a directory with its chips on screen says them all (utils/shareFilters.ts),
+ * and the server names the rest (server/utils/shareFilterLabels.ts).
+ * A brief readable preview, never an assertion about how many results or current prices exist. */
 export function publicShareSummary(path: string, locale: string): string {
   const names = labels[locale as keyof typeof labels] || labels.es
   const params = new URL(path, 'https://cambio-uruguay.com').searchParams
@@ -151,7 +163,6 @@ export function publicShareSummary(path: string, locale: string): string {
     if (!text) continue
     used.add(index)
     parts.push(`${names[index]}: ${normalizeShareText(text, 60)}`)
-    if (parts.length === 5) break
   }
   return parts.join(' · ')
 }

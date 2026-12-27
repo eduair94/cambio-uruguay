@@ -10,9 +10,10 @@
     :size="size"
     prepend-icon="mdi-compare-horizontal"
     class="car-compare-link"
+    :aria-label="carKey ? t('compareCar') : undefined"
     @click="openOwnComparison"
   >
-    {{ t(carKey ? 'compareCar' : 'compare') }}
+    {{ t(carKey ? 'compareOne' : 'compare') }}
   </VBtn>
 </template>
 
@@ -31,9 +32,17 @@ const localePath = useLocalePath()
 const { t } = useI18n({
   useScope: 'local',
   messages: {
-    es: { compareCar: 'Comparar este auto', compare: 'Comparar autos' },
-    en: { compareCar: 'Compare this car', compare: 'Compare cars' },
-    pt: { compareCar: 'Comparar este carro', compare: 'Comparar carros' },
+    es: {
+      compareCar: 'Comparar este auto',
+      compareOne: 'Comparar',
+      compare: 'Comparar autos',
+    },
+    en: { compareCar: 'Compare this car', compareOne: 'Compare', compare: 'Compare cars' },
+    pt: {
+      compareCar: 'Comparar este carro',
+      compareOne: 'Comparar',
+      compare: 'Comparar carros',
+    },
   },
 })
 

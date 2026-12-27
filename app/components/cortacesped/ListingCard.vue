@@ -55,11 +55,15 @@
         <li v-for="chip in chips" :key="chip">{{ chip }}</li>
       </ul>
       <p v-if="listing.freeShipping" class="cu-listing-card__meta">Envío gratis</p>
-      <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
-      <p class="cu-listing-card__meta cu-listing-card__source">
-        {{ source }}
-        <VIcon icon="mdi-open-in-new" size="14" class="cc-card__out" aria-hidden="true" />
-      </p>
+      <div class="cu-listing-card__foot">
+        <div class="cu-listing-card__where">
+          <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
+          <p class="cu-listing-card__meta cu-listing-card__source">
+            {{ source }}
+            <VIcon icon="mdi-open-in-new" size="14" class="cc-card__out" aria-hidden="true" />
+          </p>
+        </div>
+      </div>
     </div>
   </article>
 </template>
