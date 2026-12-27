@@ -37,7 +37,7 @@
       </li>
       <li v-if="zones.length">
         <span class="land-map__badge" aria-hidden="true">12</span>
-        Avisos de un lugar que no publican su punto
+        Avisos sin punto propio, juntos por lugar
       </li>
     </ul>
     <ClientOnly>
@@ -47,6 +47,7 @@
           aerial
           :branches="pins"
           :zones="badges"
+          merge-zones
           :popups="false"
           :marker-hit-size="44"
           :highlight-id="selected"
