@@ -37,12 +37,11 @@
         aria-label="Tier list de tarjetas de débito y prepagas"
         hide-empty
       />
-      <VEmptyState
+      <EmptyResults
         v-else
-        icon="mdi-credit-card-search-outline"
         title="Ninguna tarjeta cumple todo eso"
-        action-text="Ver todas"
-        @click:action="clearFilters"
+        clearable
+        @clear="clearFilters"
       />
     </PageSection>
 

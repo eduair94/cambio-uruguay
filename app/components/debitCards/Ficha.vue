@@ -105,9 +105,9 @@
         </VCol>
       </VRow>
       <p v-if="discountPath" class="text-body-2">
-        <NuxtLink :to="localePath(discountPath)" class="cu-link cu-target"
-          >Ver en el mapa qué comercios le hacen descuento</NuxtLink
-        >
+        <NuxtLink :to="localePath(discountPath)" class="cu-link cu-target">
+          Ver en el mapa qué comercios le hacen descuento
+        </NuxtLink>
       </p>
       <h4 class="text-subtitle-2 mb-1">Fuentes</h4>
       <ul class="cu-list-reset text-body-2">

@@ -2073,7 +2073,8 @@
     "rateHistory": "Laenuintresside ajalugu",
     "schoolBonus": "Kooliboonus",
     "professionalStamp": "Kutsealane tempelmark: hind",
-    "carResale": "Autod, millel on edasimüügiväärtus"
+    "carResale": "Autod, millel on edasimüügiväärtus",
+    "usdPurchase": "Kaardiga dollarites maksmine"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay saidikaart",

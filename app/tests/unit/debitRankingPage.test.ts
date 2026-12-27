@@ -16,7 +16,8 @@ describe('the filters of the debit ranking', () => {
   })
 
   it('kinds add up and features narrow down', () => {
-    expect(ids(['prepaga', 'fintech']).length).toBe(ids(['prepaga']).length + ids(['fintech']).length)
+    const together = ids(['prepaga', 'fintech']).length
+    expect(together).toBe(ids(['prepaga']).length + ids(['fintech']).length)
     const both = filterDebitCards(DEBIT_RANKING, { kinds: [], features: ['dolares', 'rinde'] })
     for (const card of both) {
       expect(card.fundeaEnUsd && card.yieldOnBalance.available, card.id).toBe(true)
