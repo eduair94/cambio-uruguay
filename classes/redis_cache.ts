@@ -144,7 +144,7 @@ class RedisCacheService {
       if (!data) return null;
       return JSON.parse(data) as T;
     } catch (err: any) {
-      console.error(`Redis GET error [${key}]:`, err.message);
+      console.error("Redis GET error [%s]:", key, err.message);
       this.rotate(err);
       return null;
     }
@@ -164,7 +164,7 @@ class RedisCacheService {
       }
       return true;
     } catch (err: any) {
-      console.error(`Redis SET error [${key}]:`, err.message);
+      console.error("Redis SET error [%s]:", key, err.message);
       this.rotate(err);
       return false;
     }
@@ -179,7 +179,7 @@ class RedisCacheService {
       await this.client.del(key);
       return true;
     } catch (err: any) {
-      console.error(`Redis DEL error [${key}]:`, err.message);
+      console.error("Redis DEL error [%s]:", key, err.message);
       this.rotate(err);
       return false;
     }

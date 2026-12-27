@@ -1,4 +1,5 @@
 import axios from "axios";
+import { bcuAgent } from "./bcurates/refresh";
 import { load } from "cheerio";
 import { Cambio } from "./cambio";
 import { MongooseServer, Schema } from "./database";
@@ -34,7 +35,7 @@ class BCU_Details {
         const cambio: Cambio = new origins[origin](origin);
         const bcu = (cambio as any).bcu;
         if (bcu && bcu.includes("InformacionInstitucion")) {
-          const html = await axios.get(bcu).then((res) => res.data);
+          const html = await axios.get(bcu, { httpsAgent: bcuAgent() }).then((res) => res.data);
           const $ = load(html);
           const name = $(".data #ctl00_ctl63_g_69ba7a44_6c44_4cfc_b1c0_7533ca184061_ctl00_lblNombreFantasia").text().trim();
           const address = $(".data #ctl00_ctl63_g_69ba7a44_6c44_4cfc_b1c0_7533ca184061_ctl00_lblDireccion").text().trim();

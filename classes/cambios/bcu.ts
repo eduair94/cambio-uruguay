@@ -2,6 +2,7 @@ import axios from "axios";
 import { load } from "cheerio";
 import { CambioObj } from "../../interfaces/Cambio";
 import { fetchCurrentCotizaciones } from "../bcu_soap";
+import { bcuAgent } from "../bcurates/refresh";
 import { Cambio } from "../cambio";
 class CambioBCU extends Cambio {
   name = "Banco Central del Uruguay";
@@ -75,7 +76,7 @@ class CambioBCU extends Cambio {
   }
 
   async get_data_html(): Promise<CambioObj[]> {
-    const web_data = await axios.get(this.website).then((res) => res.data);
+    const web_data = await axios.get(this.website, { httpsAgent: bcuAgent() }).then((res) => res.data);
     const $ = load(web_data);
     // 2025 redesign: rows live in tbody[id*='lstCotizaciones'] with class-based cells
     // (td.Moneda / td.Fecha / td.Venta / td.Compra / td.Arbitraje). Select by the

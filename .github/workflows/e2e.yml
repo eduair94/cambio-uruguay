@@ -51,6 +51,10 @@ concurrency:
   group: e2e-${{ github.ref }}-${{ inputs.spec && 'spec' || 'full' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The token only reads. A job that writes (merge, issues) asks for it in its own `permissions`.
+permissions:
+  contents: read
+
 jobs:
   # Un solo spec a pedido (workflow_dispatch con `spec`). Se llama distinto a propósito: la compuerta
   # del automerge (deploy.yml) espera la corrida COMPLETA del PR, y hasta el 2026-12-03 un dispatch
