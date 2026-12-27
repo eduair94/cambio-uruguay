@@ -61,18 +61,7 @@
 
       <PageSection id="ranking" :title="crumb" :intro="rankingIntro" free>
         <template v-if="period.top.length">
-          <ol class="cu-list-reset" data-testid="most-viewed-ranking">
-            <MostViewedRow
-              v-for="(item, index) in ranking"
-              :key="item.row.id"
-              :row="item.row"
-              :place="index + 1"
-              :visits="item.top.visits"
-              :before="item.top.before"
-              :highest="period.top[0]!.visits"
-              :icon="page.icon"
-            />
-          </ol>
+          <MostViewedList :page="page" :items="ranking" data-testid="most-viewed-ranking" />
           <VBtn
             v-if="ranked.length > ranking.length"
             variant="outlined"
@@ -178,7 +167,7 @@ const rows = computed(() => new Map(data.value?.rows.map(row => [row.id, row])))
 const ranked = computed(() =>
   (period.value?.top ?? []).flatMap(top => {
     const row = rows.value.get(top.id)
-    return row ? [{ top, row }] : []
+    return row ? [{ row, visits: top.visits, before: top.before }] : []
   })
 )
 const ranking = computed(() => (all.value ? ranked.value : ranked.value.slice(0, FIRST)))

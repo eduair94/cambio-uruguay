@@ -3,14 +3,21 @@
   para una casilla adelante (elegir para comparar) y una acción al final (quitar, volver a mostrar).
   La comparten los favoritos de alquileres, los autos guardados y los avisos ocultos
   (docs/app/MODO_REPASO.md): una fila se arregla una sola vez.
+
+  Con `photo`, en el teléfono es una tarjeta con la foto arriba y a lo ancho, como en los directorios
+  (dueño, 26/12/2026); un aviso sin foto sigue siendo la fila con su ícono.
 -->
 <template>
-  <li class="listing-row">
+  <li
+    class="listing-row"
+    :class="photo && ['listing-row--card', { 'listing-row--photo': picture && !failed }]"
+  >
     <span v-if="$slots.start" class="listing-row__start"><slot name="start" /></span>
     <component :is="tag" v-bind="link" class="listing-row__main" @click="emit('open')">
       <img
         v-if="picture && !failed"
         ref="image"
+        :class="photo && `listing-row__image--${photo}`"
         :src="picture"
         alt=""
         width="96"
@@ -44,6 +51,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 
 const NuxtLink = resolveComponent('NuxtLink')
+const QuickLink = resolveComponent('DirectoryQuickLink')
 
 const props = withDefaults(
   defineProps<{
@@ -61,6 +69,14 @@ const props = withDefaults(
     href?: string | null
     /** Un ranking: primero qué es, después cuánto sale. */
     named?: boolean
+    /**
+     * En el teléfono, la foto arriba: `cover` la llena, `wide` también pero apaisada (la captura de
+     * un sitio, la portada de un juego), `whole` muestra entero un producto sobre blanco y
+     * `mark` deja en su tamaño la imagen chica de una cuenta.
+     */
+    photo?: 'cover' | 'wide' | 'whole' | 'mark'
+    /** Sin ficha propia: un toque avisa con `quick-view` en vez de salir al aviso original. */
+    quickView?: boolean
   }>(),
   {
     price: '',
@@ -70,19 +86,26 @@ const props = withDefaults(
     to: undefined,
     href: null,
     named: false,
+    photo: undefined,
+    quickView: false,
   }
 )
-const emit = defineEmits<{ open: [] }>()
+const emit = defineEmits<{ open: []; 'quick-view': [] }>()
 const image = ref<HTMLImageElement | null>(null)
 const failed = useImageFallback(image, () => props.picture)
 
-const tag = computed(() => (props.href ? 'a' : props.to ? NuxtLink : 'div'))
+const quick = computed(() => props.quickView && Boolean(props.href))
+const tag = computed(() =>
+  quick.value ? QuickLink : props.href ? 'a' : props.to ? NuxtLink : 'div'
+)
 const link = computed(() =>
-  props.href
-    ? { href: props.href, target: '_blank', rel: 'nofollow noopener' }
-    : props.to
-      ? { to: props.to }
-      : {}
+  quick.value
+    ? { href: props.href, quickView: true, onQuickView: () => emit('quick-view') }
+    : props.href
+      ? { href: props.href, target: '_blank', rel: 'nofollow noopener' }
+      : props.to
+        ? { to: props.to }
+        : {}
 )
 </script>
 
@@ -152,5 +175,65 @@ const link = computed(() =>
   display: flex;
   flex: none;
   margin-inline-end: -12px;
+}
+
+/* La misma franja que las listas de los directorios (assets/css/listing-cards.css). */
+@media (min-width: 360px) and (max-width: 599px) {
+  .listing-row--card {
+    position: relative;
+    overflow: hidden;
+    padding-inline: 12px;
+    border: 1px solid var(--cu-panel-stroke);
+    border-radius: 12px;
+    background: rgb(var(--v-theme-surface));
+  }
+  /* La tarjeta recorta: el foco del teclado va por dentro. */
+  .listing-row--card .listing-row__main:focus-visible {
+    outline-offset: -2px;
+  }
+  .listing-row--card:last-child {
+    border-bottom: 1px solid var(--cu-panel-stroke);
+  }
+  .listing-row--photo {
+    display: block;
+    padding-inline: 0;
+  }
+  .listing-row--photo .listing-row__start {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    margin: 0;
+    pointer-events: none;
+    inset-inline-start: 12px;
+  }
+  .listing-row--photo .listing-row__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+  .listing-row--photo .listing-row__main img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+  }
+  .listing-row--photo .listing-row__main .listing-row__image--wide {
+    aspect-ratio: 16 / 9;
+  }
+  .listing-row--photo .listing-row__main .listing-row__image--whole {
+    object-fit: contain;
+    background: #fff;
+  }
+  .listing-row--photo .listing-row__main .listing-row__image--mark {
+    aspect-ratio: 2 / 1;
+    object-fit: scale-down;
+  }
+  .listing-row--photo .listing-row__text {
+    gap: 2px;
+    padding: 12px 16px 16px;
+  }
+  .listing-row--photo .listing-row__text .listing-row__name + b {
+    font-size: 1.25rem;
+  }
 }
 </style>

@@ -236,8 +236,8 @@ describe('the block of each item', () => {
       .map(file => join(app, dir, file))
       .filter(file => readFileSync(file, 'utf8').includes('<DirectoryInterest'))
   )
-  it('is in every page of an item and in the three quick views', () => {
-    expect(files.length).toBe(18)
+  it('is in every page of an item and in the four quick views', () => {
+    expect(files.length).toBe(19)
   })
   it.each(files.map(file => [file.slice(app.length).replace(/\\/g, '/'), file]))(
     '%s shows it under a condition that exists',

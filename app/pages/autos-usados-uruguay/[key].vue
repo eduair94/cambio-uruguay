@@ -496,7 +496,7 @@
             >
               Más {{ car.brand }} {{ car.model }} {{ isNew ? '0 km' : 'parecidos' }}
             </h3>
-            <div class="cars-grid">
+            <div class="cu-listing-grid">
               <CarsListingCard v-for="other in similar" :key="other.key" :car="other" />
             </div>
           </template>
@@ -1210,11 +1210,6 @@ useHead(() => ({
 }
 .car-equipment__item--missing {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.cars-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr));
-  gap: 16px;
 }
 @media (min-width: 600px) {
   /* Los repuestos en venta llegan después: hasta que una columna tenga algo, la otra va entera. */
