@@ -19,3 +19,13 @@ export const RANKING_TIERS: readonly RankingTierMeta[] = Object.freeze([
 export function rankingTierForScore(score: number): RankingTierId {
   return RANKING_TIERS.find(tier => score >= tier.min)?.id ?? 'F'
 }
+
+/** One colour per tier, the same in the board and on each card. */
+export const RANKING_TIER_COLORS: Readonly<Record<RankingTierId, string>> = Object.freeze({
+  S: '#0f9f6e',
+  A: '#22a447',
+  B: '#84a91f',
+  C: '#d39a12',
+  D: '#e46f16',
+  F: '#cf3e45',
+})

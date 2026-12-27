@@ -22,6 +22,7 @@
 // and say so in feeNote. Informational, not financial advice.
 
 import { incidentCap, scoreWithIncident, sinkIncidents, withIncident } from './issuerIncidents'
+import { issuerReputation, reputationScore } from './issuerReputation'
 
 /** Date (YYYY-MM-DD) the fees below were last verified against sources. */
 export const DEBIT_CARDS_LAST_REVIEWED = '2026-08-17'
@@ -48,9 +49,13 @@ export type DimId =
   | 'spreadCambio'
   | 'saldoUSD'
   | 'rendimientoSaldo'
+  | 'reputacion'
   | 'costo'
   | 'aceptacion'
   | 'recarga'
+
+/** What a card is scored on by hand; `reputacion` is computed from people's opinions. */
+type EditorialDimId = Exclude<DimId, 'reputacion'>
 
 /**
  * Transparent, weighted rubric for the "pagar en dólares / comprar ítems de
@@ -64,6 +69,10 @@ export type DimId =
  * deliberately modest weight: the yield is in PESOS and does nothing to lower
  * the cost of a purchase in dollars, which is what this page ranks. It breaks
  * ties between otherwise similar cards instead of driving the ranking.
+ *
+ * `reputacion` joined on 2026-12-27: a ranking of costs alone kept a wallet whose app had been down
+ * for a week in the middle of the table. Nobody scores it by hand: `utils/issuerReputation.ts` turns
+ * what people say on Reddit and in the app stores into 0–100, and a daily task refreshes it.
  */
 export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
   {
@@ -71,7 +80,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Comisión en el exterior',
     short: 'Comisión',
     icon: 'mdi-percent-outline',
-    weight: 26,
+    weight: 24,
     what: 'Cuánto cobra el emisor por una compra internacional (% sobre el monto + cargo fijo + IVA sobre la comisión). Menos es mejor.',
   },
   {
@@ -79,7 +88,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Spread de cambio',
     short: 'Spread',
     icon: 'mdi-swap-horizontal',
-    weight: 22,
+    weight: 20,
     what: 'El margen que se lleva el emisor al convertir tus pesos a dólares, sobre el tipo mayorista. Menos spread, mejor.',
   },
   {
@@ -87,7 +96,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Saldo en dólares',
     short: 'Saldo USD',
     icon: 'mdi-cash-multiple',
-    weight: 16,
+    weight: 14,
     what: '¿Podés tener o cargar saldo directamente en USD y así saltear la conversión pesos→dólar (y su spread)?',
   },
   {
@@ -95,15 +104,23 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Rendimiento del saldo',
     short: 'Rendimiento',
     icon: 'mdi-chart-line',
-    weight: 10,
+    weight: 9,
     what: '¿La plata quieta en la cuenta genera algo sin que hagas nada? Pesa poco a propósito: el rendimiento es en pesos y no abarata la compra en dólares.',
+  },
+  {
+    id: 'reputacion',
+    label: 'Reputación',
+    short: 'Reputación',
+    icon: 'mdi-account-voice',
+    weight: 12,
+    what: 'Qué dice la gente del emisor: las opiniones en Reddit y la nota de su app en Google Play y el App Store, mitad y mitad. Se calcula, no la ponemos nosotros.',
   },
   {
     id: 'costo',
     label: 'Costo de la tarjeta',
     short: 'Costo',
     icon: 'mdi-tag-outline',
-    weight: 10,
+    weight: 9,
     what: 'Emisión, mantenimiento y costos fijos frente al beneficio para comprar en dólares.',
   },
   {
@@ -111,7 +128,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Aceptación',
     short: 'Aceptación',
     icon: 'mdi-check-decagram-outline',
-    weight: 9,
+    weight: 7,
     what: 'Red (Visa/Mastercard) y que funcione de verdad en tiendas de juegos internacionales (Steam, PSN, Google Play), con 3-D Secure.',
   },
   {
@@ -119,7 +136,7 @@ export const DEBIT_RUBRIC: readonly RubricDimension[] = Object.freeze([
     label: 'Recarga',
     short: 'Recarga',
     icon: 'mdi-plus-circle-outline',
-    weight: 7,
+    weight: 5,
     what: 'Qué tan fácil y barato es cargar fondos (transferencia, red de cobranzas, débito automático).',
   },
 ])
@@ -178,6 +195,11 @@ export interface DebitCard {
   fxSpreadNote: string
   /** Human-readable one-line cost structure for an international USD purchase. */
   feeNote: string
+  /**
+   * What converting costs on a card that cannot hold dollars, as % over the official rate: the part of
+   * a purchase abroad nobody can skip. Absent when a USD balance skips it.
+   */
+  forcedSpreadPct?: number
   /** true when any figure above is an estimate/secondary, not an official published number. */
   estimate: boolean
   /** 0–100 per rubric dimension. */
@@ -191,6 +213,9 @@ export interface DebitCard {
   verified: boolean
   sources: readonly SourceLink[]
 }
+
+/** A card as researched: everything but the reputation, which is computed. */
+type EditorialCard = Omit<DebitCard, 'scores'> & { scores: Record<EditorialDimId, number> }
 
 export const KIND_LABELS: Readonly<Record<CardKind, string>> = Object.freeze({
   banco: 'Débito bancario',
@@ -229,7 +254,7 @@ export const NETWORK_LABELS: Readonly<Record<CardNetwork, string>> = Object.free
 //     reason it ranks badly here — is unchanged.
 //   - No bank, OCA Blue or MiDinero pays anything on an idle balance.
 // ─────────────────────────────────────────────────────────────────────────────
-export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
+const EDITORIAL_CARDS: readonly EditorialCard[] = [
   {
     id: 'prex',
     name: 'Prex',
@@ -774,6 +799,8 @@ export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
       'Cuenta y tarjeta solo en pesos: NO podés tener saldo en dólares, así que toda compra en USD se convierte. La referencia en los T&C es el dólar vendedor BROU; la prensa estima que el tipo efectivo queda ~4% por encima del oficial.',
     feeNote:
       'Sin comisión del emisor (0%) ni cargo fijo por compra internacional; la prepaga Mastercard internacional (física y virtual) no cobra emisión, mantenimiento ni recargo por compra en el exterior, y el retiro en cajeros Banred es sin comisión. El costo real está escondido en el spread del "dólar tarjeta" (~4% estimado sobre el oficial).',
+    // Press estimate of its «dólar tarjeta» over the official rate; see fxSpreadNote.
+    forcedSpreadPct: 4,
     estimate: true,
     scores: {
       comisionExterior: 100,
@@ -829,7 +856,15 @@ export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
       },
     ],
   },
-])
+]
+
+/** The published catalogue: what the site researched plus what people say of each issuer. */
+export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze(
+  EDITORIAL_CARDS.map(card => ({
+    ...card,
+    scores: { ...card.scores, reputacion: reputationScore(issuerReputation(card.id)) },
+  }))
+)
 
 export const DEBIT_SOURCES: readonly SourceLink[] = Object.freeze([
   {
@@ -873,6 +908,22 @@ export const DEBIT_REDDIT_ENTITY: Readonly<Record<string, string>> = Object.free
   'scotiabank-debito': 'scotiabank',
   'santander-debito': 'santander',
   'mercado-pago': 'mercadopago',
+})
+
+/**
+ * The issuer's app in the store snapshot (`utils/usefulAppsCatalog.ts`): its icon and its rating.
+ * Mercado Pago's rating on Google Play is the one of the app in every country.
+ */
+export const DEBIT_STORE_APP: Readonly<Record<string, string>> = Object.freeze({
+  prex: 'prex',
+  'oca-blue': 'oca',
+  'itau-debito': 'itau',
+  'bbva-debito': 'bbva',
+  midinero: 'midinero',
+  'brou-debito': 'ebrou',
+  'scotiabank-debito': 'scotiabank',
+  'santander-debito': 'santander',
+  'mercado-pago': 'mercado-pago',
 })
 
 /** The distinct Reddit entities behind the debit/prepaid cards we rank. */
@@ -919,9 +970,22 @@ export function rankedCards(cards: readonly DebitCard[] = DEBIT_CARDS): RankedCa
   return sinkIncidents(scored, c => c.id).map((c, i) => ({ ...c, rank: i + 1 }))
 }
 
-/** Medal for the top three, else null. */
-export function medalFor(rank: number): string | null {
-  return rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null
+/** What a purchase abroad costs on top of its price, in dollars. */
+export interface Overcost {
+  usd: number
+  /** Part of it is an estimate (a conversion the issuer does not publish). */
+  approximate: boolean
+}
+
+/**
+ * What a card adds to a purchase of `purchaseUsd`, paid the cheapest way that card allows: from a USD
+ * balance when it can hold one (commission + IVA), or converting from pesos when it cannot, which adds
+ * the spread. Without that second part a card with «0 % commission» and no dollars read as free.
+ */
+export function overcostOf(card: DebitCard, purchaseUsd: number): Overcost {
+  const { subtotalUsd } = estimateIntlCost({ purchaseUsd, card, fxVenta: 1 })
+  const spread = card.fundeaEnUsd ? 0 : (purchaseUsd * (card.forcedSpreadPct ?? 0)) / 100
+  return { usd: round2(subtotalUsd - purchaseUsd + spread), approximate: spread > 0 }
 }
 
 export function getDebitCard(id: string): DebitCard | undefined {

@@ -1,0 +1,131 @@
+{
+  "asOf": "2026-12-27",
+  "issuers": {
+    "prex": {
+      "reddit": {
+        "net": 10,
+        "opinions": 484
+      },
+      "android": {
+        "rating": 4.8,
+        "count": 142910
+      },
+      "ios": {
+        "rating": 4.8,
+        "count": 94514
+      }
+    },
+    "oca-blue": {
+      "reddit": {
+        "net": 4,
+        "opinions": 221
+      },
+      "android": {
+        "rating": 4.7,
+        "count": 56341
+      },
+      "ios": {
+        "rating": 4.8,
+        "count": 36292
+      }
+    },
+    "itau-debito": {
+      "reddit": {
+        "net": 18,
+        "opinions": 737
+      },
+      "android": {
+        "rating": 4.8,
+        "count": 29296
+      },
+      "ios": {
+        "rating": 4.8,
+        "count": 22794
+      }
+    },
+    "bbva-debito": {
+      "reddit": {
+        "net": 20,
+        "opinions": 103
+      },
+      "android": {
+        "rating": 4.6,
+        "count": 13155
+      },
+      "ios": {
+        "rating": 4.8,
+        "count": 11884
+      }
+    },
+    "midinero": {
+      "reddit": {
+        "net": -20,
+        "opinions": 44
+      },
+      "android": {
+        "rating": 4.5,
+        "count": 53816
+      },
+      "ios": {
+        "rating": 4.7,
+        "count": 20437
+      }
+    },
+    "brou-debito": {
+      "reddit": {
+        "net": -6,
+        "opinions": 587
+      },
+      "android": {
+        "rating": 4.3,
+        "count": 26890
+      },
+      "ios": {
+        "rating": 3.5,
+        "count": 1622
+      }
+    },
+    "scotiabank-debito": {
+      "reddit": {
+        "net": -8,
+        "opinions": 127
+      },
+      "android": {
+        "rating": 2.2,
+        "count": 3801
+      },
+      "ios": {
+        "rating": 2.3,
+        "count": 611
+      }
+    },
+    "santander-debito": {
+      "reddit": {
+        "net": -15,
+        "opinions": 377
+      },
+      "android": {
+        "rating": 4.7,
+        "count": 45007
+      },
+      "ios": {
+        "rating": 4.6,
+        "count": 35099
+      }
+    },
+    "mercado-pago": {
+      "reddit": {
+        "net": 8,
+        "opinions": 145
+      },
+      "android": {
+        "rating": 4.8,
+        "count": 15779468
+      },
+      "ios": {
+        "rating": 4.8,
+        "count": 75266
+      }
+    }
+  }
+}
