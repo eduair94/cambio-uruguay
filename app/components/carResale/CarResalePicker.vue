@@ -36,6 +36,7 @@
       <template v-if="!picks.length">
         Ningún modelo medido cumple eso. Probá con otro monto.
       </template>
+      <template v-else-if="total === 1">Un solo modelo cumple lo que elegiste.</template>
       <template v-else-if="goal === 'keep'">
         <b>{{ total }}</b> modelos, del que más conserva el precio al que menos.
       </template>

@@ -27,7 +27,8 @@ it('una tarjeta cuenta como un enlace del texto', () => {
 
 it.each([
   ['/img/autos/marcas.svg', true],
-  ['https://fotos.cambio-uruguay.com/fb/1/a.jpg', true],
+  ['https://fotos.cambio-uruguay.com/logos/a.webp', true],
+  ['https://fotos.cambio-uruguay.com/fb/1/a.jpg', false],
   ['https://fotos.cambio-uruguay.com.evil.uy/a.jpg', false],
   ['/img/../server/a.png', false],
   ['//evil.uy/img/a.png', false],

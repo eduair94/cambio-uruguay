@@ -105,6 +105,12 @@ describe('/mejores-autos-para-revender-uruguay', () => {
       ).toEqual([])
     })
 
+    it('un documento de antes no llama rápido a uno que no lo es', () => {
+      const old = model('berlingo', { early: { share: 0.3, adverts: 90 }, both: true })
+      expect(resalePicks({ models: [old] }, 'both', 0)).toEqual([])
+      expect(resaleTile(old, 'keep').badge).toBeUndefined()
+    })
+
     it('marcan lo que el modelo suma a lo elegido', () => {
       const [, dzire] = data.models
       expect(resaleTile(dzire!, 'keep').badge).toBe('Se vende rápido')

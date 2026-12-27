@@ -63,7 +63,7 @@ Son los mismos de `/actualidad`. `component` es una lista cerrada en `utils/cont
 es código: el nombre ahí y su rama en `components/ContentBlock.vue`.
 
 La imagen de una tarjeta es del sitio: un archivo de `public/img/` (uno nuevo compila) o una foto copiada
-a `fotos.cambio-uruguay.com`. La de otro sitio se rechaza. Una guía o una página nueva lleva al menos una
+a `fotos.cambio-uruguay.com`. Se rechazan la de otro sitio y la de un aviso de Facebook, que se borra. Una guía o una página nueva lleva al menos una
 (`PAGINAS_DE_CONTENIDO.md`, «El piso de una página nueva»).
 
 Un ícono tiene que estar en el código del sitio, porque la fuente se recorta en el build. Si es nuevo, va

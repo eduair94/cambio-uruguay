@@ -120,7 +120,10 @@ describe('las páginas de contenido', () => {
       return !showsPicture({ source, components: componentsOf(source) })
     })
     const written = [
-      ...compiledCatalog.pages.map(page => ({ name: `${page.path.slice(1)}.vue`, ...page })),
+      ...compiledCatalog.pages.map(page => ({
+        name: `${page.path.slice(1)}.vue`,
+        sections: [{ blocks: page.after }, ...page.sections],
+      })),
       ...jsonGuides.map(guide => ({ name: `guias/${guide.slug}`, ...guide })),
     ]
       .filter(

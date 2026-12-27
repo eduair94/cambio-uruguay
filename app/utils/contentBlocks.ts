@@ -109,13 +109,17 @@ export interface BlockCard {
 /** Where the site keeps the photos it copies (classes/media/b2.ts). */
 const PHOTO_HOST = 'https://fotos.cambio-uruguay.com'
 
-/** A picture that is the site's to show: a file of `public/img` or of its photo bucket. */
+/**
+ * A picture that is the site's to show and will still be there: a file of `public/img` or of its
+ * photo bucket, but not the copy of a Facebook advert, deleted days after the advert goes.
+ */
 export function isOwnImage(src: string): boolean {
   const copied = src.startsWith(`${PHOTO_HOST}/`)
   const path = copied ? src.slice(PHOTO_HOST.length) : src
   return (
     (copied || path.startsWith('/img/')) &&
     !path.includes('..') &&
+    !/^\/fbg?\//.test(path) &&
     /^\/[\w./-]+\.(?:webp|avif|jpe?g|png|svg)$/.test(path)
   )
 }

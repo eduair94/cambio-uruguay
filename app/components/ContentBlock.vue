@@ -91,9 +91,9 @@ const NOTE_ICONS: Record<BlockTone, string> = {
 
 const cards = computed(() =>
   props.block.type === 'cards'
-    ? props.block.cards.map(({ to, image, ...card }) => ({
+    ? props.block.cards.map(({ to, image, ...card }, index) => ({
         ...card,
-        key: card.title,
+        key: `${index}-${card.title}`,
         href: to ? localePath(to) : null,
         photo: image,
       }))

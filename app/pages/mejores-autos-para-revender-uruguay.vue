@@ -1,13 +1,12 @@
 <template>
   <ContentPage :page="CAR_RESALE_PAGE" share>
     <template #lead>
-      Hay autos que casi no pierden valor y autos que se venden rápido: pocas veces son los mismos.
+      Hay autos que casi no pierden valor y autos que se venden rápido: no siempre son los mismos.
       <template v-if="data">
         Los que más lo conservan hoy: <b translate="no">{{ leaders }}</b
-        >.
+        >. Elegí abajo qué te importa y cuánto querés gastar. Si pensás traer uno de afuera,
+        <a href="#hasta-cuanto-pagar" class="cu-link">calculá hasta cuánto pagarlo</a>.
       </template>
-      Elegí abajo qué te importa y cuánto querés gastar. Si pensás traer uno de afuera,
-      <a href="#hasta-cuanto-pagar" class="cu-link">calculá hasta cuánto pagarlo</a>.
     </template>
 
     <LoadError v-if="!data" class="cu-gap-below" @retry="refresh()" />
@@ -28,7 +27,8 @@
             >.
           </template>
           «Venta rápida» es que muchos de sus avisos se bajan antes de vencer: no sabemos si se
-          vendieron. Se actualiza solo cada hora; la última fue el
+          vendieron. En la tabla es la columna «Se van en 4 semanas». Se actualiza solo cada hora;
+          la última fue el
           <b>{{ formatCarDate(data.generatedAt) }}</b
           >.
         </template>

@@ -210,6 +210,10 @@ export const RESALE_BUDGETS = [
   { value: 40_000, title: 'Hasta US$ 40.000' },
 ] as const
 
+const isFast = (model: PublicCarResaleModel): boolean => model.early?.tier === 'fast'
+/** A document from before `tier` counted as «both» a model that goes only a little faster. */
+const hasBoth = (model: PublicCarResaleModel): boolean => model.both && isFast(model)
+
 /** The models that meet a goal, the best first. The job already sends them by what they keep. */
 export function resalePicks(
   data: Pick<PublicCarResaleSnapshotData, 'models'>,
@@ -218,10 +222,8 @@ export function resalePicks(
 ): PublicCarResaleModel[] {
   const affordable = data.models.filter(model => !budget || model.medianUsd <= budget)
   if (goal === 'keep') return affordable
-  if (goal === 'both') return affordable.filter(model => model.both)
-  return affordable
-    .filter(model => model.early?.tier === 'fast')
-    .sort((a, b) => b.early!.share - a.early!.share)
+  if (goal === 'both') return affordable.filter(hasBoth)
+  return affordable.filter(isFast).sort((a, b) => b.early!.share - a.early!.share)
 }
 
 export interface ResaleTile extends PhotoTile {
@@ -238,7 +240,7 @@ export function resaleTile(model: PublicCarResaleModel, goal: ResaleGoal): Resal
     title: resaleModelName(model),
     photo: model.photo,
     alt: `${resaleModelName(model)} usado`,
-    ...(model.both && badge ? { badge } : {}),
+    ...(hasBoth(model) && badge ? { badge } : {}),
     keep: carReportPercent(model.keep3),
     tier: model.early?.tier ?? null,
     asked: formatCarUsd(model.medianUsd),
