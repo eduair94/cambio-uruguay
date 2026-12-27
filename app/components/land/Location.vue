@@ -9,32 +9,26 @@
 -->
 <template>
   <div class="land-location" data-testid="land-location">
-    <VLazy
+    <div
       v-if="spot || waiting"
-      v-model="near"
+      ref="box"
       class="land-location__map"
       :class="{ 'land-location__map--compact': compact }"
-      :options="{ rootMargin: '200px 0px' }"
-      :transition="false"
     >
-      <ClientOnly v-if="spot">
-        <LocationsMap
-          :aerial="!compact"
-          :branches="pins"
-          :zones="areas"
-          :center="[spot.lat, spot.lng]"
-          :zoom="spot.kind === 'point' ? 15 : 13"
-          :popups="false"
-          :marker-hit-size="44"
-          height="100%"
-          @zone-click="openZone($event.id)"
-        />
-        <template #fallback>
-          <LoadingState variant="block" label="Cargando el mapa" />
-        </template>
-      </ClientOnly>
+      <LocationsMap
+        v-if="near && spot"
+        :aerial="!compact"
+        :branches="pins"
+        :zones="areas"
+        :center="[spot.lat, spot.lng]"
+        :zoom="spot.kind === 'point' ? 15 : 13"
+        :popups="false"
+        :marker-hit-size="44"
+        height="100%"
+        @zone-click="openZone($event.id)"
+      />
       <LoadingState v-else variant="block" label="Cargando el mapa" />
-    </VLazy>
+    </div>
     <p v-if="spot?.kind === 'point'">
       El punto es el que publica el aviso y puede no ser el lugar exacto: pedí el número de padrón y
       la ubicación a quien vende.
@@ -66,19 +60,36 @@ const props = defineProps<{
 const localePath = useLocalePath()
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 
-const near = ref(false)
 const asked = shallowRef<LandZone | null>(null)
 const spot = computed(() => landSpot(props.land, props.zone ?? asked.value))
 const waiting = ref(props.zone === undefined && !!props.land.zone && !spot.value)
-watch(near, async seen => {
-  if (!seen || !waiting.value) return
+
+const box = ref<HTMLElement | null>(null)
+const near = ref(false)
+let observer: IntersectionObserver | undefined
+async function show() {
+  near.value = true
+  if (!waiting.value) return
   // Without an answer the text says it: the rest of the quick view does not depend on this.
   const detail = await $fetch<LandDetailResponse>(
     `/api/land/ficha/${encodeURIComponent(props.land.key)}`
   ).catch(() => null)
   asked.value = detail?.zone ?? null
   waiting.value = false
+}
+onMounted(() => {
+  if (!box.value) return
+  observer = new IntersectionObserver(
+    entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      observer?.disconnect()
+      void show()
+    },
+    { rootMargin: '200px 0px' }
+  )
+  observer.observe(box.value)
 })
+onBeforeUnmount(() => observer?.disconnect())
 
 const pins = computed(() =>
   spot.value?.kind === 'point'
