@@ -101,7 +101,23 @@ export const panelesSolaresGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: depende de cuánto consumís y de tu tarifa',
-      body: `Con la tarifa Simple y ${middle.kwhMonthly} kWh por mes, un sistema de ${middle.panels} paneles cuesta unos US$ ${formatNumber(middle.priceUsd, 0)} y se recupera en ${years(middle.years)}. Con 230 kWh por mes no se recupera en un plazo razonable. Pero hay algo para hacer antes, que no cuesta nada: mirar si te conviene otra tarifa. Pasarte a la Triple horario ya baja la factura, y contra esa factura más baja los paneles rinden mucho menos. La tabla muestra las dos cuentas para una casa en Montevideo con el techo al norte, pagando al contado. El rendimiento es por encima de la inflación y supone que la luz sube igual que los demás precios. La última columna salta entre 700 y 900 kWh porque en el año 13 suponemos un cambio de inversor: si la plata se había recuperado por poco, ese gasto alarga el plazo.`,
+      body: `Con la tarifa Simple y ${middle.kwhMonthly} kWh por mes, un sistema de ${middle.panels} paneles cuesta unos US$ ${formatNumber(middle.priceUsd, 0)} y se recupera en ${years(middle.years)}. Con 230 kWh por mes no se recupera en un plazo razonable.`,
+      blocks: [
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Antes, mirá tu tarifa',
+          text: 'Fijate si te conviene otra: mirarlo no cuesta nada. Pasarte a la Triple horario ya baja la factura, y contra esa factura más baja los paneles rinden mucho menos.',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Qué muestra la tabla:** las dos cuentas para una casa en Montevideo con el techo al norte, pagando al contado.',
+            '**Rendimiento:** es por encima de la inflación y supone que la luz sube igual que los demás precios.',
+            '**Salto entre 700 y 900 kWh (última columna):** en el año 13 suponemos un cambio de inversor. Si la plata se había recuperado por poco, ese gasto alarga el plazo.',
+          ],
+        },
+      ],
       table: {
         headers: [
           'Consumo por mes',
@@ -129,12 +145,55 @@ export const panelesSolaresGuide: Guide = {
     },
     {
       heading: 'Por qué la tarifa cambia todo',
-      body: `Los paneles generan de día. En la Simple, el kWh vale lo mismo a cualquier hora, así que el que generás al mediodía vale tanto como el que gastás a la noche. En la Doble y la Triple, el de las horas de sol cuesta mucho menos: el caro es el de la punta, entre las 17 y las 23, cuando los paneles generan poco o nada. Por eso, si ya tenés la Triple, el plazo se estira: con 500 kWh por mes son ${years(SOLAR_GUIDE_TRIPLE_YEARS[500])} y con 900 son ${years(SOLAR_GUIDE_TRIPLE_YEARS[900])}. La comparación supone que un 20 % de tu consumo cae en la punta y un 15 % en la madrugada. Si usás mucha luz entre las 17 y las 23, la Triple te sirve menos y los paneles, más. El trámite para cambiar no tiene costo, y el reglamento de UTE pide quedarse 12 meses en la tarifa elegida.`,
+      body: 'Los paneles generan de día. En la Simple, ese kWh vale tanto como el que gastás a la noche. En la Doble y la Triple, el de las horas de sol cuesta mucho menos.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'En la Doble y la Triple, el kWh caro es el de la punta, entre las 17 y las 23, cuando los paneles generan poco o nada. Por eso, si ya tenés la Triple, el plazo se estira:',
+        },
+        {
+          type: 'stats',
+          stats: [
+            {
+              label: 'Plazo con la Triple y 500 kWh por mes',
+              value: `${years(SOLAR_GUIDE_TRIPLE_YEARS[500])}`,
+            },
+            {
+              label: 'Plazo con la Triple y 900 kWh por mes',
+              value: `${years(SOLAR_GUIDE_TRIPLE_YEARS[900])}`,
+            },
+          ],
+        },
+        {
+          type: 'list',
+          items: [
+            '**Qué supone la comparación:** un 20 % de tu consumo cae en la punta y un 15 % en la madrugada.',
+            '**Si usás mucha luz entre las 17 y las 23:** la Triple te sirve menos y los paneles, más.',
+            '**Cambiar de tarifa:** el trámite no tiene costo, y el reglamento de UTE pide quedarse 12 meses en la tarifa elegida.',
+          ],
+        },
+      ],
       links: [{ label: 'Compará las tres tarifas de UTE', to: '/factura-de-ute-uruguay' }],
     },
     {
       heading: 'UTE no te descuenta los kWh que entregás: te los compra',
-      body: `De lo que generan los paneles de una casa que no cambia sus horarios, cerca del 30 % se usa en el momento. El resto va a la red. UTE lo paga al precio de la energía de tu tarifa, pero sin IVA y con retención de impuestos, y lo descuenta de la factura siguiente. El kWh que usás en el momento vale más, porque te evita comprar uno con IVA. El Decreto 173/010 obliga a UTE a comprar durante 10 años; después no hay precio garantizado. Y hay un tope: en el año no podés entregar más de lo que le comprás. Poner paneles de más no da más ganancia.`,
+      body: 'UTE te paga lo que entregás al precio de la energía de tu tarifa, pero sin IVA y con retención de impuestos. Lo descuenta de la factura siguiente.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Uso en el momento:** cerca del 30 % de lo que generan los paneles, en una casa que no cambia sus horarios. El resto va a la red.',
+            '**Qué kWh vale más:** el que usás en el momento, porque te evita comprar uno con IVA.',
+            '**Plazo de compra:** el Decreto 173/010 obliga a UTE a comprar durante 10 años. Después no hay precio garantizado.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Hay un tope anual',
+          text: 'En el año no podés entregar más de lo que le comprás a UTE. Poner paneles de más no da más ganancia.',
+        },
+      ],
     },
     {
       heading: 'Qué se vende y qué resuelve cada cosa',
@@ -168,12 +227,53 @@ export const panelesSolaresGuide: Guide = {
     },
     {
       heading: 'En cuotas: la cuota le gana al ahorro',
-      body: `Con ${loan.kwhMonthly} kWh por mes, financiar todo en ${loan.months} cuotas sin interés ni comisión da ${pesos(loan.installmentUyu)} por mes y el ahorro es de ${pesos(loan.savingUyu)}. O sea que durante tres años ponés ${pesos(loan.installmentUyu - loan.savingUyu)} de tu bolsillo todos los meses: los paneles no «se pagan solos» mientras dura el préstamo. Itaú publica cuotas sin interés en dólares, a 24 y 36 meses, con instaladores asociados. Preguntá la comisión y pedí por escrito el precio al contado: si al contado sale menos, esa diferencia es el interés. Con un préstamo común en pesos, a la tasa media de mercado, el plazo de este mismo ejemplo pasa de ${years(middle.years)} a ${years(loan.yearsAtPesoRate)}.`,
+      body: `Los paneles no «se pagan solos» mientras dura el préstamo: durante tres años ponés ${pesos(loan.installmentUyu - loan.savingUyu)} de tu bolsillo todos los meses.`,
+      blocks: [
+        {
+          type: 'text',
+          text: `Es la cuenta con ${loan.kwhMonthly} kWh por mes, financiando todo en ${loan.months} cuotas sin interés ni comisión:`,
+        },
+        {
+          type: 'stats',
+          stats: [
+            { label: 'Cuota por mes', value: `${pesos(loan.installmentUyu)}` },
+            { label: 'Ahorro por mes', value: `${pesos(loan.savingUyu)}` },
+          ],
+        },
+        {
+          type: 'list',
+          items: [
+            '**Cuotas sin interés:** Itaú las publica en dólares, a 24 y 36 meses, con instaladores asociados.',
+            `**Préstamo común en pesos:** a la tasa media de mercado, el plazo de este mismo ejemplo pasa de ${years(middle.years)} a ${years(loan.yearsAtPesoRate)}.`,
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Pedí el precio al contado',
+          text: 'Pedilo por escrito y preguntá la comisión. Si al contado sale menos, esa diferencia es el interés.',
+        },
+      ],
       links: [{ label: 'Compará préstamos', to: '/prestamos-uruguay' }],
     },
     {
       heading: 'Las reglas pueden cambiar en 2027',
-      body: 'Según la prensa, el gobierno prepara un decreto para quienes se conecten desde 2027: pagaría la energía que entregás al precio del mercado mayorista, bastante más bajo, y cobraría un cargo sobre la que generás para vos. Al 21 de diciembre de 2026 no encontramos un decreto publicado. Si estás por firmar, preguntale al instalador qué pasa si la habilitación de UTE llega después del cambio, y pedí la respuesta por escrito. La calculadora muestra cuánto se alarga el plazo con ese precio.',
+      body: 'Según la prensa, el gobierno prepara un decreto para quienes se conecten desde 2027. Al 21 de diciembre de 2026 no encontramos un decreto publicado.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Energía que entregás:** se pagaría al precio del mercado mayorista, bastante más bajo. La calculadora muestra cuánto se alarga el plazo con ese precio.',
+            '**Energía que generás para vos:** tendría un cargo.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Si estás por firmar',
+          text: 'Preguntale al instalador qué pasa si la habilitación de UTE llega después del cambio, y pedí la respuesta por escrito.',
+        },
+      ],
     },
     {
       heading: 'Si vivís en un apartamento',

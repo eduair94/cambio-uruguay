@@ -19,30 +19,142 @@ export const pagosGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Es legal que el almacén te pida un mínimo para el débito?',
-        body: 'Sí, y desde hace años. La Ley 19.210 de inclusión financiera tenía un artículo 64 que, en la versión actualizada que publica el BCU, decía que los comercios que decidieran aceptar tarjetas de débito o instrumentos de dinero electrónico "tampoco podrán limitar la aceptación de los referidos medios de pago electrónico estableciendo montos mínimos para su uso". Esa regla ya no existe: el artículo 224 de la Ley 19.889, la LUC del 9 de julio de 2020, derogó los artículos 36, 36 BIS, 39, 40, 41, 41 BIS, 43, 44 y 64 de la Ley 19.210, y por eso en IMPO el artículo 64 figura como derogado. Mucha gente sigue citando la prohibición porque durante unos años fue ley, pero hoy un cartel de "débito desde $ 100" no viola la Ley 19.210. Lo que el comercio no puede hacer es sorprenderte: el precio y las condiciones se informan antes de que compres, y eso lo exige otra ley que sigue vigente.',
+        body: 'Sí, es legal desde hace años. La prohibición de poner montos mínimos se derogó en 2020: hoy un cartel de "débito desde $ 100" no viola la Ley 19.210.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué decía la regla:** el artículo 64 de la Ley 19.210, de inclusión financiera, alcanzaba a los comercios que decidieran aceptar tarjetas de débito o dinero electrónico.',
+              '**Texto que publica el BCU, en su versión actualizada:** "tampoco podrán limitar la aceptación de los referidos medios de pago electrónico estableciendo montos mínimos para su uso".',
+              '**Quién la derogó:** el artículo 224 de la Ley 19.889, la LUC del 9 de julio de 2020. En IMPO el artículo 64 figura como derogado.',
+              '**Qué más cayó de la Ley 19.210:** los artículos 36, 36 BIS, 39, 40, 41, 41 BIS, 43 y 44.',
+              '**Por qué se sigue citando:** durante unos años fue ley.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'No pueden sorprenderte',
+            text: 'El precio y las condiciones se informan antes de que compres. Lo exige otra ley que sigue vigente.',
+          },
+        ],
       },
       {
         heading: '¿Y pueden cobrarte más caro si pagás con tarjeta?',
-        body: 'El mismo artículo 64 derogado era el que prohibía el recargo: los comercios que aceptaran débito o dinero electrónico no podían cobrar "un precio mayor si el pago se realiza mediante estos instrumentos que si el mismo se realiza con efectivo", y cualquier promoción pensada para el pago en efectivo tenía que extenderse al débito. Al caer el artículo en 2020 cayeron las tres cosas juntas: la prohibición del mínimo, la del recargo y la de la promoción exclusiva para efectivo. Lo que queda en pie es la Ley 17.250 de relaciones de consumo. Su artículo 15 obliga al proveedor a informar antes de cerrar la compra "el precio, incluidos los impuestos", y su artículo 12 dice que la oferta con información suficientemente precisa vincula a quien la emite. En la práctica: si la góndola dice un precio y en la caja te agregan un recargo por tarjeta que no estaba anunciado en ningún lado, tenés base para reclamar; si el recargo estaba informado antes de comprar, es una condición del comercio que podés aceptar o no.',
+        body: 'Sí, si te informan el recargo antes de comprar: es una condición del comercio que podés aceptar o no. Si la góndola dice un precio y el recargo aparece recién en la caja, sin anuncio en ningún lado, tenés base para reclamar.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El artículo 64, derogado en 2020, tenía tres prohibiciones para los comercios que aceptaran débito o dinero electrónico. Cayeron juntas:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Mínimo:** exigir un monto mínimo.',
+              '**Recargo:** cobrar "un precio mayor si el pago se realiza mediante estos instrumentos que si el mismo se realiza con efectivo".',
+              '**Promoción exclusiva para efectivo:** cualquier promoción pensada para ese pago tenía que extenderse al débito.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Queda en pie la Ley 17.250 de relaciones de consumo. Su artículo 15 obliga al proveedor a informar antes de cerrar la compra "el precio, incluidos los impuestos". Su artículo 12 dice que la oferta con información suficientemente precisa vincula a quien la emite.',
+          },
+        ],
       },
       {
         heading: '¿Un comercio está obligado a aceptar tarjetas?',
-        body: 'Lo que la Ley 19.210 vigente dice sobre los comercios y las tarjetas está en su artículo 65: los proveedores o comercios "podrán optar por aceptar tarjetas de débito o crédito" como medio de pago, y los emisores de tarjetas tienen prohibido exigirles que acepten los dos tipos de instrumento. O sea, el comercio elige qué acepta y el emisor no puede atarle el débito al crédito. De ahí sale el panorama que se ve en cualquier barrio: supermercados que cobran con débito cualquier monto, almacenes con cartel de mínimo y locales que sólo aceptan efectivo o transferencia. Ninguno está en infracción sólo por eso. Donde sí aparece una obligación es del lado de la información: el artículo 6 de la Ley 17.250 le reconoce al consumidor el derecho a una información "suficiente, clara, veraz", así que si el comercio pone condiciones para un medio de pago, lo razonable es que estén a la vista antes de que llegues a la caja y no que te las cuenten con la compra ya embolsada.',
+        body: 'No. El comercio elige qué medios de pago acepta. Pero si pone condiciones para alguno, lo razonable es que estén a la vista antes de que llegues a la caja.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Ley 19.210, artículo 65, vigente:** los proveedores o comercios "podrán optar por aceptar tarjetas de débito o crédito" como medio de pago.',
+              '**Límite a los emisores:** tienen prohibido exigirle al comercio que acepte los dos tipos de tarjeta. No pueden atarle el débito al crédito.',
+              '**Ley 17.250, artículo 6:** el consumidor tiene derecho a una información "suficiente, clara, veraz". No es razonable que te cuenten las condiciones con la compra ya embolsada.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Por eso en cualquier barrio hay supermercados que cobran con débito cualquier monto, almacenes con cartel de mínimo y locales que sólo aceptan efectivo o transferencia. Ninguno está en infracción sólo por eso.',
+          },
+        ],
       },
       {
         heading: 'Por qué a un almacén le molesta una venta de $ 30',
-        body: 'Porque cada cobro con tarjeta tiene un costo para el comercio: la empresa que le da el servicio de POS le cobra una comisión, el arancel, y le acredita la plata en el plazo que fija el contrato. En una compra grande ese costo se diluye; en una de dos huevos puede comerse el margen entero. Por eso el mínimo aparece casi siempre en comercios chicos y casi nunca en supermercados. Lo que no es cierto es que el comercio chico pague de su bolsillo la rebaja de IVA que recibís al pagar con débito. Si el comercio está en IVA mínimo o Monotributo, la DGI lo dice así: "Quienes dispondrán del crédito fiscal equivalente a la reducción, serán las entidades administradoras de los instrumentos de pago o las redes de cobranza", y "estos contribuyentes percibirán el importe total de la operación, sin considerar la reducción". Y si está en el régimen general, la DGI le reconoce "un crédito por un monto equivalente al impuesto rebajado". El costo que le molesta al almacenero es el arancel, no el descuento de IVA, y conviene tenerlo claro antes de discutir en el mostrador.',
+        body: 'Porque cada cobro con tarjeta le cuesta una comisión, el arancel. En una compra grande se diluye; en una de dos huevos puede comerse el margen entero.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El arancel lo cobra la empresa que da el servicio de POS, que además acredita la plata en el plazo que fija el contrato. Por eso el mínimo aparece casi siempre en comercios chicos y casi nunca en supermercados.',
+          },
+          {
+            type: 'text',
+            text: 'No es cierto que el comercio chico pague de su bolsillo la rebaja de IVA que recibís al pagar con débito. Conviene saberlo antes de discutir en el mostrador. La DGI lo explica según el régimen:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**IVA mínimo o Monotributo, quién tiene el crédito:** "Quienes dispondrán del crédito fiscal equivalente a la reducción, serán las entidades administradoras de los instrumentos de pago o las redes de cobranza".',
+              '**IVA mínimo o Monotributo, qué cobra el comercio:** "estos contribuyentes percibirán el importe total de la operación, sin considerar la reducción".',
+              '**Régimen general:** la DGI le reconoce al comercio "un crédito por un monto equivalente al impuesto rebajado".',
+            ],
+          },
+        ],
       },
       {
         heading: 'El descuento de IVA no tiene nada que ver con el cartel',
-        body: 'La rebaja por pagar con débito o dinero electrónico es, según la DGI, "una reducción de dos puntos porcentuales del IVA", y se aplica a las ventas a consumidor final. El mínimo que ponga el comercio es otra cosa: si te cobran con débito, el cálculo de la rebaja es el mismo, compres mucho o poco. Lo que cambia es quién te vende. En un comercio del régimen general es una rebaja del IVA, así que lo que no lleva IVA no tiene nada que rebajar. Pero si le comprás a un contribuyente de IVA mínimo o Monotributo, o a ciertos comercios chicos de comestibles, farmacias y quioscos, la DGI prevé que hasta el 31 de diciembre de 2026 la rebaja pueda calcularse como el 1,64 % del total, aunque parte de lo que lleves esté exento. O sea que en la feria o en el almacén del barrio, que lo tuyo no lleve IVA no siempre explica que falte el descuento. Para chequearlo, mirá el comprobante del POS: tiene que mostrar el importe sin reducción, el monto de la reducción y la leyenda "Reducción IVA Ley No 19.210". Si querés ver cuánto te devuelven según el medio de pago y qué compras entran, lo tenemos explicado aparte, con ejemplos.',
+        body: 'El mínimo lo pone el comercio y no cambia la rebaja: si te cobran con débito, se calcula igual, compres mucho o poco. Lo que cambia es quién te vende.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Según la DGI, la rebaja por pagar con débito o dinero electrónico es "una reducción de dos puntos porcentuales del IVA" y se aplica a las ventas a consumidor final.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Régimen general:** es una rebaja del IVA, así que lo que no lleva IVA no tiene nada que rebajar.',
+              '**IVA mínimo, Monotributo o ciertos comercios chicos de comestibles, farmacias y quioscos:** la DGI prevé que hasta el 31 de diciembre de 2026 pueda ser el 1,64 % del total, aunque parte esté exenta.',
+              '**Feria o almacén del barrio:** por eso, que lo tuyo no lleve IVA no siempre explica que falte el descuento.',
+              '**Cómo chequearlo:** el comprobante del POS tiene que mostrar el importe sin reducción, el monto de la reducción y la leyenda "Reducción IVA Ley No 19.210".',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Cuánto te devuelven según el medio de pago y qué compras entran lo tenemos explicado aparte, con ejemplos.',
+          },
+        ],
         links: [
           { label: 'Descuento de IVA con tarjeta', to: '/descuento-de-iva-con-tarjeta-uruguay' },
         ],
       },
       {
         heading: 'Qué podés hacer en el mostrador y dónde reclamar',
-        body: 'En el momento, lo práctico es preguntar antes de pedir: si hay cartel de mínimo, sumás algo a la compra, pagás en efectivo o, si el comercio lo acepta, por transferencia. Discutir con el artículo 64 en la mano no sirve, porque esa regla ya no rige. Donde sí vale reclamar es cuando te cobran un precio distinto del exhibido o del informado antes de pagar, por ejemplo un recargo por tarjeta que no estaba anunciado. Para eso está el trámite de consulta, reclamo o denuncia de Defensa del Consumidor: es gratuito, se inicia en línea con usuario gub.uy o identidad digital, y el reclamo busca resolver el problema con el comercio mediante una mediación, con una duración estimada de 45 días corridos; el 0800 7005 es la línea gratuita para consultar cómo va. Guardá el ticket y, si podés, sacale una foto al precio exhibido y al cartel de medios de pago, porque es lo que demuestra qué te informaron antes de comprar.',
+        body: 'Preguntá por el mínimo antes de pedir. Si te cobran un precio distinto del exhibido o del informado antes de pagar, reclamá gratis en Defensa del Consumidor.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Si hay cartel de mínimo:** sumás algo a la compra, pagás en efectivo o, si el comercio lo acepta, por transferencia.',
+              '**Qué no sirve:** discutir con el artículo 64 en la mano, porque esa regla ya no rige.',
+              '**Qué sí vale reclamar:** por ejemplo, un recargo por tarjeta que no estaba anunciado.',
+              '**Cómo se inicia:** en línea, con usuario gub.uy o identidad digital. El trámite es el de consulta, reclamo o denuncia.',
+              '**Qué busca el reclamo:** resolver el problema con el comercio mediante una mediación.',
+            ],
+          },
+          {
+            type: 'stats',
+            stats: [
+              { label: 'Duración estimada', value: '45 días', note: 'Corridos' },
+              { label: 'Línea para consultar cómo va', value: '0800 7005', note: 'Gratuita' },
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Guardá las pruebas',
+            text: 'Guardá el ticket y, si podés, sacale una foto al precio exhibido y al cartel de medios de pago. Es lo que demuestra qué te informaron antes de comprar.',
+          },
+        ],
         links: [
           { label: 'Defensa del Consumidor: cómo reclamar', to: '/defensa-al-consumidor-uruguay' },
           { label: 'A quién le reclamo', to: '/a-quien-le-reclamo-uruguay' },
@@ -130,27 +242,174 @@ export const pagosGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Qué es el saldo retenido si no saqué ningún préstamo?',
-        body: 'Las apps de los bancos muestran con palabras parecidas dos cosas que no tienen nada que ver. Una es plata tuya bloqueada por una compra que se autorizó pero todavía no se cerró: el comercio pidió permiso para cobrarte un monto y el banco lo apartó del disponible hasta que la operación se confirme o se anule. La otra es un débito que el banco te tiene que hacer y no pudo, porque cuando fue a cobrarlo no había saldo, y que queda pendiente hasta que entre plata. La primera suele aparecer después de pasar la tarjeta en un hotel, una estación de servicio o una rentadora de autos; la segunda, cuando volvés a usar una cuenta que tuviste quieta durante meses. Antes de reclamar, abrí el detalle del movimiento: si tiene nombre de comercio, es lo primero; si dice comisión, costo de tarjeta o no tiene comercio, casi siempre es lo segundo.',
+        body: 'Puede ser plata tuya bloqueada por una compra autorizada que todavía no se cerró, o un débito que el banco no pudo hacerte por falta de saldo. Las apps de los bancos los muestran con palabras parecidas, pero no tienen nada que ver.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Cómo distinguir los dos casos',
+            headers: [
+              { title: 'Caso' },
+              { title: 'Compra sin cerrar' },
+              { title: 'Débito pendiente' },
+            ],
+            rows: [
+              [
+                'Qué pasó',
+                'El comercio pidió permiso para cobrarte y el banco apartó el monto del disponible',
+                'El banco fue a cobrar y no había saldo',
+              ],
+              [
+                'Hasta cuándo',
+                'Hasta que la operación se confirme o se anule',
+                'Hasta que entre plata',
+              ],
+              [
+                'Cuándo suele aparecer',
+                'Tras pasar la tarjeta en un hotel, una estación de servicio o una rentadora de autos',
+                'Al volver a usar una cuenta quieta durante meses',
+              ],
+              [
+                'Qué dice el detalle',
+                'Nombre de comercio',
+                'Comisión, costo de tarjeta o sin comercio (casi siempre es este caso)',
+              ],
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Antes de reclamar, abrí el detalle del movimiento y fijate cuál de los dos es.',
+          },
+        ],
       },
       {
         heading: 'La preautorización: por qué el comercio bloquea más de lo que gastás',
-        body: 'Una compra con tarjeta tiene dos momentos: la autorización, cuando el comercio consulta y el banco reserva el monto, y la compensación, cuando el cobro efectivamente se liquida. Las condiciones particulares de la tarjeta de débito Visa del BROU lo dicen con todas las letras al hablar de compras en el exterior, que "quedarán sujetas a eventuales ajustes por diferencias entre los tipos de cambio al momento de la autorización y de la efectiva compensación". En hoteles, surtidores y alquiler de autos el comercio autoriza un monto estimado o una garantía, y después cobra lo real. Las cifras pueden ser grandes: Avis Uruguay publica que, si no contratás cobertura, el monto a bloquear es "el total estimado de la renta más un adicional que varía entre los USD 3.000.- y los USD 5.000.-". La misma rentadora aclara que no acepta tarjetas de débito como depósito en garantía, porque no permiten el crédito posterior para devolverlo. Con una tarjeta de crédito, esa reserva come límite; con una de débito, come tu sueldo.',
+        body: 'Porque en hoteles, surtidores y alquiler de autos el comercio autoriza un monto estimado o una garantía, y después cobra lo real.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              { title: 'Autorización', text: 'El comercio consulta y el banco reserva el monto.' },
+              { title: 'Compensación', text: 'El cobro efectivamente se liquida.' },
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Visa débito del BROU:** sus condiciones particulares dicen que las compras en el exterior "quedarán sujetas a eventuales ajustes por diferencias entre los tipos de cambio al momento de la autorización y de la efectiva compensación".',
+              '**Avis Uruguay, sin cobertura contratada:** publica que bloquea "el total estimado de la renta más un adicional que varía entre los USD 3.000.- y los USD 5.000.-".',
+              '**Débito como garantía en Avis:** no lo acepta como depósito, porque esas tarjetas no permiten el crédito posterior para devolverlo.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Crédito o débito',
+            text: 'Con una tarjeta de crédito, la reserva te saca límite. Con una de débito, te saca plata del sueldo.',
+          },
+        ],
       },
       {
         heading: '¿Cuánto tarda en liberarse una preautorización?',
-        body: 'Ninguno de los tarifarios y cartillas de débito que revisamos de BROU, Itaú, Santander, BBVA, Scotiabank, OCA Blue y Prex publica un plazo fijo para que una preautorización vuelva al disponible, así que desconfiá de cualquier número redondo que te den como regla general. Lo que decide el plazo es el comercio: la reserva se libera cuando cobra el importe definitivo, que reemplaza a la autorización, o cuando la anula. Si pagaste el hotel en efectivo al irte, o el surtidor te cobró menos de lo autorizado, lo que corresponde es que el comercio anule o ajuste esa autorización. Pedile un comprobante de la anulación, porque es la prueba que te sirve para reclamarle al banco, que es quien tiene los datos de la operación. Mientras tanto esa plata no se puede usar, y es la mejor razón para no dejar como garantía la tarjeta de la cuenta donde cobrás el sueldo.',
+        body: 'No hay un plazo fijo publicado: depende del comercio. La reserva se libera cuando cobra el importe definitivo, que reemplaza a la autorización, o cuando la anula.',
+        blocks: [
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Desconfiá de los números redondos',
+            text: 'Revisamos tarifarios y cartillas de débito de BROU, Itaú, Santander, BBVA, Scotiabank, OCA Blue y Prex: ninguno publica un plazo. No tomes como regla general el que te digan.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Pagaste el hotel en efectivo** al irte, o el surtidor te cobró menos de lo autorizado: corresponde que el comercio anule o ajuste esa autorización.',
+              '**Pedile un comprobante de la anulación:** es la prueba para reclamarle al banco, que es quien tiene los datos de la operación.',
+              '**Mientras tanto, esa plata no se puede usar.** Es la mejor razón para no dejar como garantía la tarjeta de la cuenta donde cobrás el sueldo.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Si dice "pendiente de ejecución", mirá las comisiones',
-        body: 'Es el caso de la mayoría de las consultas: una cuenta quieta, sin saldo, que siguió generando cargos que el banco no pudo debitar. En el BROU, por ejemplo, la página de comisiones de cuentas de personas, consultada en setiembre de 2026, fija para la Cuenta Ahorro una comisión de administración de UI 30 mensuales, que no se cobra si el saldo promedio del mes supera $ 40.600 o US$ 1.000, un umbral que se actualiza cada año con la unidad indexada; y cobra el exceso de movimientos a UI 20 en sucursales y UI 15 en el resto de los canales, que con la bonificación promocional del 20 % que publica el banco quedan en UI 16 y UI 12. A eso se suman el costo de la tarjeta y otros cargos. Si cuando el banco va a cobrar no hay saldo, el cargo no se borra: queda pendiente. Por eso, apenas depositás, la plata "desaparece": el sistema cobra lo que tenía en espera. Las condiciones de su débito prevén incluso cobrar la comisión por uso en otras redes de cualquier otra cuenta que tengas en el banco, si la asociada a la tarjeta no tiene fondos.',
+        body: 'Suele ser una cuenta quieta y sin saldo que siguió generando cargos que el banco no pudo debitar. El cargo no se borra: queda pendiente y se cobra apenas depositás. Por eso la plata "desaparece".',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Es el caso de la mayoría de las consultas. Un ejemplo es la Cuenta Ahorro del BROU, según su página de comisiones de cuentas de personas, consultada en setiembre de 2026.',
+          },
+          {
+            type: 'table',
+            caption: 'Comisiones de la Cuenta Ahorro del BROU',
+            headers: [
+              { title: 'Cargo' },
+              { title: 'Comisión' },
+              { title: 'Con bonificación promocional del 20 %' },
+            ],
+            rows: [
+              ['Administración, por mes', 'UI 30', 'No se indica'],
+              ['Exceso de movimientos en sucursales', 'UI 20', 'UI 16'],
+              ['Exceso de movimientos en el resto de los canales', 'UI 15', 'UI 12'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Sin comisión de administración:** si el saldo promedio del mes supera $ 40.600 o US$ 1.000. El umbral se actualiza cada año con la unidad indexada.',
+              '**Se suman** el costo de la tarjeta y otros cargos.',
+              '**Uso en otras redes:** si la cuenta asociada a la tarjeta no tiene fondos, las condiciones del débito del BROU prevén cobrar esa comisión de cualquier otra cuenta que tengas en el banco.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Compras en otra moneda: por qué no coincide lo retenido con lo cobrado',
-        body: 'Cuando la compra es en dólares, en pesos argentinos o en cualquier moneda distinta a la de tu cuenta, lo que se reserva al autorizar es una estimación: el cobro final se hace con el tipo de cambio del momento de la compensación. El BROU lo escribe así en las condiciones de su tarjeta de débito: imputa el importe "según el tipo de cambio compra/venta que tengan vigente las Entidades Organizadoras en el momento de la compensación". Por eso una diferencia chica entre lo retenido y lo que al final se debita es esperable, y no hace falta reclamarla. Otra cosa es que el cargo aparezca dos veces, que la diferencia sea grande o que días después la reserva siga ahí además del débito definitivo: eso ya no es un ajuste de cambio sino algo para reclamar, con la fecha, el comercio y el importe de las dos operaciones anotados.',
+        body: 'Porque lo que se reserva al autorizar es una estimación, y el cobro final usa el tipo de cambio del momento de la compensación. Una diferencia chica es esperable y no hace falta reclamarla.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Pasa con compras en dólares, en pesos argentinos o en cualquier moneda distinta a la de tu cuenta.',
+          },
+          {
+            type: 'text',
+            text: 'Las condiciones de la tarjeta de débito del BROU dicen que imputa el importe "según el tipo de cambio compra/venta que tengan vigente las Entidades Organizadoras en el momento de la compensación".',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Reclamá si el cargo aparece dos veces.**',
+              '**Reclamá si la diferencia es grande.**',
+              '**Reclamá si días después la reserva sigue ahí**, además del débito definitivo.',
+              '**Qué anotar para reclamar:** la fecha, el comercio y el importe de las dos operaciones.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cuando no se libera: el orden del reclamo',
-        body: 'Primero, al banco o a la emisora, por escrito y pidiendo número de reclamo. El BCU explica que las instituciones supervisadas tienen un servicio de atención de reclamos y que "a los 15 días corridos de recibido, la institución debe darte una respuesta"; ese plazo se puede prorrogar, pero te lo tienen que avisar. Si no contestan o la respuesta no te conforma, el paso siguiente depende del tema. Para cobros mal hechos, comisiones u operaciones que no reconocés, el trámite de denuncias del BCU deriva a Defensa del Consumidor, que es la que media con la institución; el BCU recibe las denuncias sobre presuntas infracciones como una puesta en conocimiento del regulador, que no es lo mismo que una mediación de tu caso. Si lo que ves es un cargo que nunca hiciste, ya no es una retención: es otro problema, con su propio procedimiento y sus propios plazos.',
+        body: 'Reclamá primero al banco o a la emisora, por escrito y pidiendo número de reclamo. Si no contestan o la respuesta no te conforma, el paso siguiente depende del tema.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Esperá la respuesta',
+                text: 'El BCU explica que las instituciones supervisadas tienen un servicio de atención de reclamos y que "a los 15 días corridos de recibido, la institución debe darte una respuesta". Se puede prorrogar, pero te tienen que avisar.',
+              },
+              {
+                title: 'Andá a Defensa del Consumidor',
+                text: 'Es la que media con la institución. Ahí deriva el trámite de denuncias del BCU por cobros mal hechos, comisiones u operaciones que no reconocés.',
+              },
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Denuncia ante el BCU:** recibe las de presuntas infracciones como una puesta en conocimiento del regulador. No es lo mismo que una mediación de tu caso.',
+              '**Cargo que nunca hiciste:** ya no es una retención. Es otro problema, con su propio procedimiento y sus propios plazos.',
+            ],
+          },
+        ],
         links: [
           { label: 'Me cobran algo que no autoricé', to: '/me-cobran-algo-que-no-autorice' },
           { label: 'Clonación de tarjetas', to: '/clonacion-de-tarjetas-uruguay' },
@@ -250,28 +509,148 @@ export const pagosGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿El banco puede revertir la transferencia?',
-        body: 'No por su cuenta, y esa es la parte que más frustra. Una transferencia confirmada no se anula: el BROU lo dice en su centro de asistencia y agrega la regla que explica todo lo demás, "El Banco no puede debitar fondos de una cuenta sin la autorización del titular". Lo que sí hace el banco es gestionar el contacto con quien recibió la plata para pedirle esa autorización. Si el destinatario firma, el banco debita y te devuelve; si no contesta o se niega, el banco no tiene cómo sacar la plata de esa cuenta y el camino pasa a ser legal. Por eso la primera hora cuenta: cuanto antes pidas la devolución, antes le llega el aviso a una persona que todavía no gastó lo que le cayó. Esa regla no es un capricho de un banco en particular: la cuenta de destino no es tuya ni del banco que usaste, y nadie la puede tocar sin su titular.',
+        body: 'No por su cuenta: una transferencia confirmada no se anula. El banco sólo puede contactar a quien recibió la plata y pedirle que autorice la devolución.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El BROU lo dice en su centro de asistencia: "El Banco no puede debitar fondos de una cuenta sin la autorización del titular". No es un capricho de un banco en particular: la cuenta de destino no es tuya ni del banco que usaste, y nadie la puede tocar sin su titular.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si el destinatario firma:** el banco debita y te devuelve.',
+              '**Si no contesta o se niega:** el banco no tiene cómo sacar la plata de esa cuenta y el camino pasa a ser legal.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'La primera hora cuenta',
+            text: 'Cuanto antes pidas la devolución, antes le llega el aviso a una persona que todavía no gastó lo que le cayó.',
+          },
+        ],
       },
       {
         heading: 'Qué pedirle al banco y cuánto demora',
-        body: 'En el BROU la solicitud se hace desde eBROU, en Administrar, Trámites varios, Transferencias, Solicitudes, o en una sucursal, y te llega por correo un número de caso. El banco dice que "usualmente, se brinda una respuesta a los 10 días hábiles de realizada la solicitud", y que si la transferencia fue a otro banco puede demorar más porque intervienen otras partes. Dos límites que conviene saber antes de empezar. El trámite es para destinatario equivocado: si te equivocaste en el importe o en la moneda, el BROU aclara que no interviene. Y el contacto con el destinatario lo hace el banco por teléfono y correo, desde el 2099 9399, sin pedir nunca contraseñas ni códigos, un dato útil también si alguna vez sos vos quien recibe plata ajena. En otros bancos el nombre del trámite cambia, pero pedí lo mismo: una solicitud de devolución por transferencia errónea, con número de reclamo.',
+        body: 'Pedí una solicitud de devolución por transferencia errónea, con número de reclamo. El BROU dice que "usualmente, se brinda una respuesta a los 10 días hábiles de realizada la solicitud".',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Dónde, en el BROU:** en eBROU, en Administrar, Trámites varios, Transferencias, Solicitudes, o en una sucursal. Te llega por correo un número de caso.',
+              '**Si fue a otro banco:** puede demorar más, porque intervienen otras partes.',
+              '**Quién contacta al destinatario:** el BROU, por teléfono y correo, desde el 2099 9399. Nunca pide contraseñas ni códigos. Te sirve saberlo también si un día recibís plata ajena.',
+              '**En otros bancos:** el nombre del trámite cambia, pero pedí lo mismo.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Sólo para destinatario equivocado',
+            text: 'Si te equivocaste en el importe o en la moneda, el BROU aclara que no interviene.',
+          },
+        ],
       },
       {
         heading: 'Quien recibió la plata tiene que devolverla',
-        body: 'No es una cuestión de buena voluntad. El Código Civil, en la parte dedicada al pago indebido, dice en su artículo 1312 que "el que por error ha hecho un pago tiene derecho de repetir lo pagado, si prueba que no lo debía". El artículo 1316 completa la cuenta: quien recibe de buena fe una cantidad indebida "está obligado a restituir otro tanto", y quien la recibe de mala fe debe además "los intereses corrientes". Y puede haber un costado penal: el artículo 353 del Código Penal castiga, a denuncia del ofendido, la apropiación de cosas ajenas habidas por error o caso fortuito, con multa de 20 a 400 unidades reajustables. No hace falta recitarle artículos a nadie, pero sí ayuda saber que la persona que se niega a devolver no está en una zona gris.',
+        body: 'Sí, es una obligación legal y no una cuestión de buena voluntad. El Código Civil te da derecho a recuperar lo que pagaste por error, si probás que no lo debías.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Tu derecho (Código Civil, art. 1312, pago indebido):** "el que por error ha hecho un pago tiene derecho de repetir lo pagado, si prueba que no lo debía".',
+              '**Si la recibió de buena fe (art. 1316):** "está obligado a restituir otro tanto".',
+              '**Si la recibió de mala fe (art. 1316):** debe además "los intereses corrientes".',
+              '**Puede haber un costado penal (Código Penal, art. 353):** castiga la apropiación de cosas ajenas habidas por error o caso fortuito, a denuncia del ofendido. Multa: 20 a 400 unidades reajustables.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'No hace falta recitarle artículos a nadie, pero ayuda saber que quien se niega a devolver no está en una zona gris.',
+          },
+        ],
       },
       {
         heading: 'La denuncia policial ayuda, pero no destraba la plata',
-        body: 'Es habitual leer que con una denuncia policial el banco ya puede devolverte la transferencia. No es lo que dice el banco: sin autorización del titular no debita, y para ese caso el BROU responde que "podés evaluar iniciar acciones judiciales con el debido asesoramiento legal". La denuncia sirve para otra cosa. Deja constancia fechada de los hechos, habilita la vía penal del artículo 353, que sólo se mueve a denuncia del ofendido, y puede ser lo que convenza al destinatario de firmar cuando se entera de que hay una causa abierta. Conviene hacerla en una comisaría con todo impreso: el comprobante de la transferencia con fecha y hora, el número de caso del banco, la respuesta del banco si ya la tenés y cualquier mensaje con la otra persona. Cuanto más ordenado llegues, más fácil es que la denuncia describa bien lo que pasó.',
+        body: 'No alcanza para que el banco te devuelva la plata, aunque es habitual leer lo contrario: sin autorización del titular, no debita. Sirve como constancia y para abrir la vía penal.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Si el titular no autoriza, el BROU responde que "podés evaluar iniciar acciones judiciales con el debido asesoramiento legal".',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Deja constancia** fechada de los hechos.',
+              '**Habilita la vía penal** del artículo 353, que sólo se mueve a denuncia del ofendido.',
+              '**Puede convencer al destinatario** de firmar, cuando se entera de que hay una causa abierta.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Dónde conviene hacerla:** en una comisaría, con todo impreso y ordenado, así es más fácil que la denuncia describa bien lo que pasó.',
+              '**Comprobante** de la transferencia, con fecha y hora.',
+              '**Número de caso** del banco, y su respuesta si ya la tenés.',
+              '**Mensajes** con la otra persona, cualquiera que tengas.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Si no devuelve: la vía civil',
-        body: 'Cuando el destinatario no autoriza y no hay acuerdo, lo que queda es reclamarle judicialmente la devolución de lo pagado por error, con los artículos 1312 y 1316 del Código Civil como base. Es un juicio, con abogado y con costos, y tiene sentido evaluarlo según el monto que está en juego. Si no podés pagar un abogado, hay puertas gratuitas, como la Defensoría Pública y el consultorio jurídico de la Facultad de Derecho, cada una con sus requisitos. Para ese momento, el expediente lo armás desde el primer día: el comprobante de la transferencia, el número de caso del banco, la respuesta del banco diciendo que el destinatario no autorizó, la denuncia policial y los mensajes. Todo eso prueba que el pago existió y que no lo debías, que es exactamente lo que exige el artículo 1312 para poder repetir lo pagado.',
+        body: 'Si el destinatario no autoriza y no hay acuerdo, queda reclamarle judicialmente lo que pagaste por error. Es un juicio, con abogado y con costos: evaluá si vale la pena según el monto.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Base legal:** artículos 1312 y 1316 del Código Civil.',
+              '**Si no podés pagar un abogado:** hay puertas gratuitas, como la Defensoría Pública y el consultorio jurídico de la Facultad de Derecho, cada una con sus requisitos.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Armá el expediente desde el primer día. Tiene que probar que el pago existió y que no lo debías, que es lo que exige el artículo 1312 para poder repetir lo pagado:',
+          },
+          {
+            type: 'list',
+            items: [
+              'Comprobante de la transferencia.',
+              'Número de caso del banco.',
+              'Respuesta del banco diciendo que el destinatario no autorizó.',
+              'Denuncia policial.',
+              'Mensajes.',
+            ],
+          },
+        ],
         links: [{ label: 'Abogado gratis en Uruguay', to: '/guias/abogado-gratis-uruguay' }],
       },
       {
         heading: 'Pagaste y no te mandaron el producto: es otro problema',
-        body: 'Acá no hubo error: vos elegiste a quién transferir, y el banco no se mete en una transferencia voluntaria aunque del otro lado haya un vendedor que no cumplió. El camino depende de quién te vendió. Si es un comercio o una empresa, es una relación de consumo y podés iniciar un reclamo ante Defensa del Consumidor, que es gratuito, se hace en línea y busca una mediación con el proveedor, por ejemplo para que te entregue el producto o te devuelva la plata. Si es un particular que te engañó para quedarse con tu dinero, la figura es la estafa, que el artículo 347 del Código Penal castiga con seis meses de prisión a cuatro años de penitenciaría, y va con denuncia policial. En los dos casos lo que pesa son las capturas de la publicación, la conversación, el comprobante y los datos de la cuenta de destino.',
+        body: 'Acá no hubo error: vos elegiste a quién transferir, y el banco no se mete en una transferencia voluntaria aunque el vendedor no cumpla. El camino depende de quién te vendió.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Qué hacer según quién te vendió',
+            headers: [{ title: 'Quién te vendió' }, { title: 'Qué es' }, { title: 'Qué hacer' }],
+            rows: [
+              ['Comercio o empresa', 'Relación de consumo', 'Reclamo ante Defensa del Consumidor'],
+              [
+                'Particular que te engañó para quedarse con tu dinero',
+                'Estafa (art. 347 del Código Penal)',
+                'Denuncia policial',
+              ],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Defensa del Consumidor:** es gratuito, se hace en línea y busca una mediación con el proveedor, por ejemplo para que te entregue el producto o te devuelva la plata.',
+              '**Pena por estafa:** seis meses de prisión a cuatro años de penitenciaría.',
+              '**Qué pesa en los dos casos:** las capturas de la publicación, la conversación, el comprobante y los datos de la cuenta de destino.',
+            ],
+          },
+        ],
         links: [
           { label: 'Estafas en Uruguay', to: '/estafas-uruguay' },
           { label: 'Derechos en compras online', to: '/derechos-consumidor-compras-online' },
@@ -279,7 +658,23 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo no volver a pasar por esto',
-        body: 'Antes de confirmar, leé el nombre del destinatario que te muestra la app y compará con el que esperabas: es el control más barato que existe y el que evita casi todos los errores de dígito. Si vas a mandar un monto grande a una cuenta nueva, hacé primero una transferencia chica y pedí que te confirmen que llegó. Guardá como destinatarios frecuentes las cuentas que usás seguido en lugar de tipear el número cada vez, o transferí con el alias, eligiendo de tu agenda el celular de alguien que ya conocés. Y para comprarle a desconocidos, preferí un medio donde un tercero retenga el pago hasta que recibas lo que compraste, en lugar de una transferencia directa, que no tiene vuelta atrás si del otro lado no cumplen.',
+        body: 'Antes de confirmar, leé el nombre del destinatario que te muestra la app y comparalo con el que esperabas. Es el control más barato y evita casi todos los errores de dígito.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Monto grande a cuenta nueva:** hacé primero una transferencia chica y pedí que te confirmen que llegó.',
+              '**Cuentas que usás seguido:** guardalas como destinatarios frecuentes en lugar de tipear el número cada vez.',
+              '**Con alias:** también podés transferir así, eligiendo de tu agenda el celular de alguien que ya conocés.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si le comprás a desconocidos',
+            text: 'Preferí un medio donde un tercero retenga el pago hasta que recibas la compra. La transferencia directa no tiene vuelta atrás si del otro lado no cumplen.',
+          },
+        ],
         links: [{ label: 'Alias para transferir', to: '/guias/alias-para-transferir-uruguay' }],
       },
     ],
@@ -394,11 +789,46 @@ export const pagosGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Qué te descuentan cuando te llega un SWIFT',
-        body: 'Una transferencia internacional recibida paga, como mínimo, dos cosas. La comisión de tu banco por acreditarla, que cada uno publica en su tarifario y es la que compara esta guía. Y los gastos de los bancos por los que pasa la plata en el camino, los intermediarios o corresponsales, que pueden descontarse del monto antes de que llegue. El BROU lo aclara en su página: su comisión no incluye "eventuales gastos y tarifas que cobren los Bancos emisores, Bancos intermediarios o corresponsales". Itaú, en cambio, publica una escala propia de costo de corresponsal además de su comisión. Por eso el mismo envío de US$ 1.000 puede llegar con distinto neto según el banco y según cómo lo instruya quien te paga: si del otro lado aceptan hacerse cargo de los gastos del envío, llega más limpio. Lo que no cambia es que la comisión de recepción la paga el que recibe, así que conviene elegir el banco antes de pasarle los datos al cliente.',
+        body: 'Como mínimo, dos cosas: la comisión de tu banco por acreditarla y los gastos de los bancos intermediarios o corresponsales, que pueden descontarse del monto antes de que llegue.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Comisión de tu banco:** cada uno la publica en su tarifario y es la que compara esta guía. La paga siempre el que recibe.',
+              '**BROU:** aclara en su página que su comisión no incluye "eventuales gastos y tarifas que cobren los Bancos emisores, Bancos intermediarios o corresponsales".',
+              '**Itaú:** publica una escala propia de costo de corresponsal, además de su comisión.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El mismo envío de US$ 1.000 puede llegar con distinto neto según el banco y según cómo lo instruya quien te paga. Si del otro lado aceptan hacerse cargo de los gastos del envío, llega más limpio.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Elegí el banco antes',
+            text: 'Como la comisión de recepción la pagás vos, conviene elegir el banco antes de pasarle los datos al cliente.',
+          },
+        ],
       },
       {
         heading: 'La tabla: cuánto cobra cada banco por recibir',
-        body: 'Estas son las comisiones para personas físicas que figuran en los tarifarios vigentes a setiembre de 2026, sin contar gastos de intermediarios salvo donde el banco los publica. Las diferencias de estructura importan más que el número suelto: BROU y Scotiabank cobran un porcentaje con mínimo y máximo, Santander un tanto por mil con mínimo y máximo, Itaú un fijo más una escala de corresponsal por tramo, y BBVA un porcentaje para montos chicos y un fijo por encima de US$ 150. Si tu banco no está acá, buscá en su tarifario el rubro de órdenes de pago o giros recibidos del exterior: casi todos lo publican con ese nombre. Y mirá también qué pasa con la moneda: BBVA, por ejemplo, aclara que cobra en la moneda de la transferencia recibida.',
+        body: 'Depende del banco, y la estructura del cobro importa más que el número suelto. Son comisiones para personas físicas, de tarifarios vigentes a setiembre de 2026, sin gastos de intermediarios salvo donde el banco los publica.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**BROU y Scotiabank:** un porcentaje con mínimo y máximo.',
+              '**Santander:** un tanto por mil con mínimo y máximo.',
+              '**Itaú:** un fijo más una escala de corresponsal por tramo.',
+              '**BBVA:** un porcentaje para montos chicos y un fijo por encima de US$ 150. Aclara que cobra en la moneda de la transferencia recibida.',
+            ],
+          },
+          {
+            type: 'text',
+            text: '¿Tu banco no está? Buscá en su tarifario el rubro de órdenes de pago o giros recibidos del exterior: casi todos lo publican con ese nombre. Mirá también qué pasa con la moneda.',
+          },
+        ],
         table: {
           headers: ['Banco', 'Comisión por recibir', 'Condiciones que publica', 'Tarifario'],
           rows: [
@@ -443,7 +873,21 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: 'Ejemplo: cuánto se queda cada banco según el monto',
-        body: 'Aplicando esas tarifas tal como están publicadas, sin más gastos de intermediarios que la escala de corresponsal que publica Itaú, la foto cambia bastante según el monto. En envíos de US$ 500 a US$ 1.000 pesan los mínimos: el BROU no baja de US$ 35 y Santander no baja de US$ 28, mientras que Scotiabank arranca en US$ 17,50. En envíos grandes pesan los máximos y los fijos: a US$ 30.000 el BROU topea en US$ 100, Santander cobra US$ 49,50 y BBVA sigue en US$ 30. Si cobrás seguido montos chicos, lo que más te conviene mirar es el mínimo; si cobrás pocas veces montos grandes, el máximo o el fijo. Juntar varios cobros en uno solo, cuando el cliente lo acepta, baja el costo por dólar en los bancos con mínimo alto, porque pagás el piso una vez en lugar de varias.',
+        body: 'El costo cambia bastante según el monto. Si cobrás seguido montos chicos, lo que más te conviene mirar es el mínimo. Si cobrás pocas veces montos grandes, el máximo o el fijo.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**De US$ 500 a US$ 1.000 pesan los mínimos:** el BROU no baja de US$ 35 y Santander no baja de US$ 28, mientras que Scotiabank arranca en US$ 17,50.',
+              '**En envíos grandes pesan los máximos y los fijos:** a US$ 30.000 el BROU topea en US$ 100, Santander cobra US$ 49,50 y BBVA sigue en US$ 30.',
+              '**Juntar varios cobros en uno:** si el cliente lo acepta, baja el costo por dólar en los bancos con mínimo alto, porque pagás el piso una vez en lugar de varias.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El cálculo aplica las tarifas tal como están publicadas, sin más gastos de intermediarios que la escala de corresponsal que publica Itaú.',
+          },
+        ],
         table: {
           headers: ['Monto recibido', 'BROU', 'Itaú', 'Santander', 'BBVA', 'Scotiabank'],
           rows: [
@@ -456,15 +900,90 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: '¿Por qué rebota una transferencia al BROU?',
-        body: 'En los foros se repite que el BROU rechaza todo lo que viene de ciertas plataformas, pero no encontramos ninguna regla publicada por el banco que lo diga. Lo que sí está escrito explica buena parte de los rebotes. El BROU pide que el número de cuenta vaya en 14 dígitos consecutivos, sin puntos ni guiones, con el código SWIFT BROUUYMM, y que el nombre del beneficiario coincida con el del titular de la cuenta, junto con su dirección. Además, devuelve al ordenante las transferencias recibidas por menos de US$ 100, salvo excepciones como las de pasividades. Un número de cuenta en formato viejo, un nombre abreviado o una dirección distinta de la registrada alcanzan para que el pago no se acredite. Antes de pasar tus datos, copiá el formato exacto que muestra tu banco para recibir del exterior y mandáselo al cliente por escrito, no dictado.',
+        body: 'Buena parte de los rebotes se explica por datos que no cumplen el formato que pide el banco o por montos de menos de US$ 100.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Número de cuenta:** 14 dígitos consecutivos, sin puntos ni guiones. Un formato viejo alcanza para que el pago no se acredite.',
+              '**Código SWIFT:** BROUUYMM.',
+              '**Nombre del beneficiario:** tiene que coincidir con el del titular de la cuenta. Un nombre abreviado puede bastar para que no se acredite.',
+              '**Dirección:** va junto con el nombre. Si es distinta de la registrada, también alcanza para que no se acredite.',
+              '**Monto mínimo:** las transferencias recibidas por menos de US$ 100 se devuelven al ordenante, salvo excepciones como las de pasividades.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Antes de pasar tus datos, copiá el formato exacto que muestra tu banco para recibir del exterior y mandáselo al cliente por escrito, no dictado.',
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Lo que se dice en foros',
+            text: 'Se repite que el BROU rechaza todo lo que viene de ciertas plataformas, pero no encontramos ninguna regla publicada por el banco que lo diga.',
+          },
+        ],
       },
       {
         heading: 'Wise en Uruguay: qué hace y qué no',
-        body: 'Wise sirve para cobrarle a un cliente del exterior y después pasar la plata a tu banco, pero conviene entender el recorrido. Lo que su centro de ayuda documenta para Uruguay es el envío de pesos uruguayos a una cuenta bancaria local, con nombre completo, dirección, cédula de 8 dígitos, número de cuenta de hasta 20 dígitos, tipo de cuenta y banco, y un tope de 10,5 millones de pesos por transferencia. Una vez que Wise recibe y convierte la plata, la llegada suele tomar dos días hábiles, y la conversión puede sumar hasta dos días hábiles más. Traducido: tus dólares se convierten a pesos en Wise antes de entrar a tu cuenta, así que el tipo de cambio de Wise pasa a ser parte del costo. Si lo que necesitás es tener dólares en tu banco uruguayo, eso vuelve a ser una transferencia internacional y aplica la tabla de arriba. Compará las dos rutas por el neto final, no por la comisión anunciada.',
+        body: 'Wise sirve para cobrarle a un cliente del exterior y después pasar la plata a tu banco. Pero tus dólares se convierten a pesos en Wise antes de entrar a tu cuenta, así que su tipo de cambio pasa a ser parte del costo.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Lo que su centro de ayuda documenta para Uruguay es el envío de pesos uruguayos a una cuenta bancaria local.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Datos que pide:** nombre completo, dirección, cédula de 8 dígitos, número de cuenta de hasta 20 dígitos, tipo de cuenta y banco.',
+              '**Tope:** 10,5 millones de pesos por transferencia.',
+              '**Llegada:** suele tomar dos días hábiles una vez que Wise recibe y convierte la plata.',
+              '**Conversión:** puede sumar hasta dos días hábiles más.',
+              '**Si necesitás dólares en tu banco uruguayo:** eso vuelve a ser una transferencia internacional y aplica la tabla de arriba.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Compará el neto final',
+            text: 'Compará las dos rutas por lo que te queda al final, no por la comisión anunciada.',
+          },
+        ],
       },
       {
         heading: 'PayPal, Payoneer y las plataformas: el costo está en otro lado',
-        body: 'Con las plataformas de cobro la comisión del banco uruguayo suele ser lo de menos: el costo está en el porcentaje que se queda la plataforma al recibir el pago, en el tipo de cambio si convierte y en el cargo por retirar a tu cuenta local. Por eso no sirve comparar la comisión SWIFT de tu banco contra la idea de que la plataforma es gratis: hay que sumar las tres capas. Antes de aceptar una forma de pago, preguntale al cliente en qué moneda te paga y por qué vía, abrí la página de tarifas vigente de la plataforma para Uruguay y hacé la cuenta con un cobro real. En los cobros del exterior hay además un tema que no es de costo sino de papeles: el banco puede pedirte que justifiques de dónde viene la plata, con la factura o el contrato con el cliente, y cuanto antes lo tengas armado, menos se traba la acreditación.',
+        body: 'Con las plataformas de cobro, la comisión del banco uruguayo suele ser lo de menos. El costo está en lo que cobra la plataforma, y no es gratis: hay que sumar tres capas antes de compararla con un SWIFT.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Al recibir el pago:** el porcentaje que se queda la plataforma.',
+              '**Si convierte:** el tipo de cambio.',
+              '**Al retirar:** el cargo por pasar la plata a tu cuenta local.',
+            ],
+          },
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Preguntá',
+                text: 'Antes de aceptar una forma de pago, consultale al cliente en qué moneda te paga y por qué vía.',
+              },
+              {
+                title: 'Mirá las tarifas',
+                text: 'Abrí la página de tarifas vigente de la plataforma para Uruguay.',
+              },
+              { title: 'Hacé la cuenta', text: 'Calculá con un cobro real.' },
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Tené los papeles prontos',
+            text: 'En los cobros del exterior, el banco puede pedirte que justifiques de dónde viene la plata, con la factura o el contrato con el cliente. Cuanto antes lo tengas armado, menos se traba la acreditación.',
+          },
+        ],
         links: [
           { label: 'Contractor en Uruguay', to: '/contractor-en-uruguay' },
           {
@@ -475,7 +994,21 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué hacer con los dólares cuando llegan',
-        body: 'La comisión de recepción es sólo la primera parte del costo si después convertís. Quien cobra del exterior suele necesitar pesos para vivir, y ahí el spread entre la compra y la venta puede costar más que el propio SWIFT. Una vez acreditados los dólares, compará dónde venderlos antes de hacerlo en tu mismo banco por comodidad: el precio cambia entre bancos y casas de cambio, y en un monto grande la diferencia se nota. Si vas a pagar cosas en dólares o a volver a sacar plata del país, dejarla en dólares te ahorra dos conversiones. La parte de impuestos es un tema aparte del costo de la transferencia: si lo que cobrás es por un trabajo hecho para el exterior, cómo se factura y qué se declara lo explicamos en otra guía.',
+        body: 'Si vas a pasarlos a pesos, compará dónde venderlos antes de hacerlo en tu mismo banco por comodidad. Si vas a pagar cosas en dólares o a volver a sacar plata del país, dejarlos en dólares te ahorra dos conversiones.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Quien cobra del exterior suele necesitar pesos para vivir. Si después convertís, la comisión de recepción es sólo la primera parte del costo.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Spread:** la diferencia entre la compra y la venta puede costar más que el propio SWIFT.',
+              '**Dónde vender:** el precio cambia entre bancos y casas de cambio, y en un monto grande la diferencia se nota.',
+              '**Impuestos:** son un tema aparte del costo de la transferencia. Si cobrás por un trabajo hecho para el exterior, cómo se factura y qué se declara lo explicamos en otra guía.',
+            ],
+          },
+        ],
         links: [
           {
             label: 'Cobrar en dólares y gastar en pesos',
@@ -569,19 +1102,112 @@ export const pagosGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Qué es el alias para transferir en Uruguay?',
-        body: 'Es tu número de celular funcionando como dirección de tu cuenta. El BCU lo explica en su portal para usuarios: podés asociar un alias a tu cuenta, como tu número de celular, para que te transfieran con ese dato en lugar del número de cuenta. En setiembre de 2024 lo presentó como uno de los hitos del sistema de pagos, una "modalidad que permite asociar el número de cuenta al número de celular". No es el alias argentino de tres palabras: acá, en la práctica, es el celular. Los términos de Itaú ya prevén otros formatos, como un correo electrónico, cadenas de texto o un código QR, pero lo que describen hoy los bancos para transferir entre personas es el número de móvil. La transferencia en sí no cambia: sale de la app de tu banco como cualquier otra, sólo que en vez de tipear el número de cuenta elegís un contacto o escribís un celular.',
+        body: 'Es tu número de celular funcionando como dirección de tu cuenta: te transfieren con ese dato en lugar del número de cuenta.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'La transferencia en sí no cambia: sale de la app de tu banco como cualquier otra, sólo que elegís un contacto o escribís un celular.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Según el BCU:** su portal para usuarios explica que podés asociar a tu cuenta un alias, como tu número de celular.',
+              '**Desde cuándo se destaca:** en setiembre de 2024 el BCU lo presentó como uno de los hitos del sistema de pagos, una "modalidad que permite asociar el número de cuenta al número de celular".',
+              '**No es el alias argentino** de tres palabras: acá, en la práctica, es el celular.',
+              '**Otros formatos:** los términos de Itaú ya prevén correo electrónico, cadenas de texto o un código QR.',
+              '**Lo que se usa hoy:** para transferir entre personas, los bancos describen el número de móvil.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cómo se activa en el BROU y en Itaú',
-        body: 'Para recibir, cada banco te pide activar el servicio y elegir a qué cuentas llega la plata. En el BROU se hace en eBROU, en el menú Administrar, Cuentas para recibir transferencias al celular: habilitás el número que figura en tu información personal, asociás una cuenta en pesos y una en dólares, o sólo una, aceptás las condiciones y confirmás con un código que te llega por SMS. En Itaú está en la app, en el menú de arriba a la derecha, Transferencias a Contactos: seguís la adhesión, confirmás tu número y asociás tus cuentas favoritas en pesos o en dólares, y lo que te transfieran a tu celular se acredita ahí. Para enviar no necesitás haber activado la recepción: escribís el número o lo elegís de tu agenda, y la app te muestra si ese contacto tiene un alias confirmado. Si tenés cuentas en más de un banco, la activación se hace en cada uno.',
+        body: 'Para recibir, activás el servicio en eBROU o en la app de Itaú y elegís a qué cuentas llega la plata. Para enviar no necesitás haber activado la recepción.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'BROU: entrá al menú',
+                text: 'En eBROU, andá a Administrar, Cuentas para recibir transferencias al celular.',
+              },
+              {
+                title: 'BROU: habilitá y asociá',
+                text: 'Habilitá el número que figura en tu información personal y asociá una cuenta en pesos y una en dólares, o sólo una.',
+              },
+              {
+                title: 'BROU: confirmá',
+                text: 'Aceptá las condiciones y confirmá con el código que te llega por SMS.',
+              },
+            ],
+          },
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Itaú: entrá al menú',
+                text: 'En la app, abrí el menú de arriba a la derecha, Transferencias a Contactos.',
+              },
+              {
+                title: 'Itaú: adherí y asociá',
+                text: 'Seguí la adhesión, confirmá tu número y asociá tus cuentas favoritas en pesos o en dólares. Lo que te transfieran a tu celular se acredita ahí.',
+              },
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Para enviar:** escribís el número o lo elegís de tu agenda, y la app te muestra si ese contacto tiene un alias confirmado.',
+              '**Cuentas en varios bancos:** la activación se hace en cada uno.',
+            ],
+          },
+        ],
       },
       {
         heading: '¿Sirve para transferir a otro banco?',
-        body: 'Sí, y esa es la gracia. El BROU responde en su asistencia que se puede transferir a un celular "siempre y cuando ese celular tenga asociada una cuenta en el BROU u otro banco local", y los términos de Itaú hablan de transferir a contactos con un alias confirmado por el propio banco, por otra institución de intermediación financiera o por una institución emisora de dinero electrónico. O sea que el alias es interoperable: el celular de alguien de otro banco o de una billetera regulada funciona igual, siempre que esa persona lo haya activado. Dos límites. El número puede ser extranjero, pero la cuenta tiene que ser de una institución local, y por esta vía no se hacen transferencias internacionales. Y si la otra persona nunca asoció su número, la app no la va a encontrar como alias y vas a tener que pedirle el número de cuenta como siempre.',
+        body: 'Sí. Funciona con el celular de alguien de otro banco local o de una billetera regulada, siempre que esa persona haya activado el alias.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Según el BROU:** se puede "siempre y cuando ese celular tenga asociada una cuenta en el BROU u otro banco local", responde en su asistencia.',
+              '**Según los términos de Itaú:** el alias del contacto puede estar confirmado por el propio banco, otra institución de intermediación financiera o una institución emisora de dinero electrónico.',
+            ],
+          },
+          { type: 'text', text: 'Tiene dos límites:' },
+          {
+            type: 'list',
+            items: [
+              '**Sólo cuentas locales:** el número puede ser extranjero, pero la cuenta tiene que ser de una institución local. Por esta vía no se hacen transferencias internacionales.',
+              '**Número sin asociar:** si la otra persona nunca lo asoció, la app no la encuentra como alias y tenés que pedirle el número de cuenta.',
+            ],
+          },
+        ],
       },
       {
         heading: '¿Cuánto cuesta y cuál es el tope?',
-        body: 'El alias no tiene tarifa propia: cuesta lo mismo que la transferencia que termina siendo. El BROU lo dice así: "Las tarifas son las mismas que aplican a los servicios de transferencias a cuentas BROU y SPI", y entre bancos se liquida por el Sistema de Pagos Interbancarios. Con los topes conviene mirar tu banco: los términos de Itaú, por ejemplo, se reservan poner límites por monto o por cantidad. Como referencia, el BCU describía en setiembre de 2024 las transferencias interbancarias instantáneas como de "hasta aproximadamente 20.000 pesos, en tiempo real, las 24 horas, los 365 días", y la cartilla de Scotiabank vigente desde el 1/7/2026 sólo habilita el giro instantáneo por importes menores a US$ 500 o $ 22.000; por encima figura como "No habilitado" y hay que ir por la transferencia común. Cuánto cobra cada banco por cada tipo de transferencia lo tenemos comparado aparte.',
+        body: 'El alias no tiene tarifa propia: cuesta lo mismo que la transferencia que termina siendo. El tope depende de tu banco.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El BROU lo dice así: "Las tarifas son las mismas que aplican a los servicios de transferencias a cuentas BROU y SPI". Entre bancos se liquida por el Sistema de Pagos Interbancarios.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Itaú:** sus términos se reservan poner límites por monto o por cantidad.',
+              '**BCU, setiembre de 2024:** describía las interbancarias instantáneas como de "hasta aproximadamente 20.000 pesos, en tiempo real, las 24 horas, los 365 días".',
+              '**Scotiabank, cartilla vigente desde el 1/7/2026:** giro instantáneo sólo por importes menores a US$ 500 o $ 22.000.',
+              '**Por encima de eso en Scotiabank:** figura como "No habilitado" y hay que ir por la transferencia común.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Cuánto cobra cada banco por cada tipo de transferencia lo tenemos comparado aparte.',
+          },
+        ],
         links: [
           {
             label: 'Comisiones de transferencia por banco',
@@ -591,11 +1217,40 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: '¿Qué datos ve el que me transfiere?',
-        body: 'Tu nombre, y eso es a propósito. Los términos de Itaú establecen que, para dar el servicio, el banco puede informar nombre, apellido y número de cuenta del cliente vinculado al alias, y que esa información "podrá ser proporcionada a cualquier usuario del servicio de Transferencia por Alias que identifique el Alias del Cliente". Es el mismo principio que te protege cuando mandás plata: ver el nombre del titular antes de confirmar es lo que te permite darte cuenta de que te equivocaste de persona. Lo que no se comparte es tu agenda: Itaú aclara que no va a compartir información de tus contactos y que la app sólo procesa los números de móvil para ver cuáles tienen alias, sin guardar los contactos. Si no querés que alguien te transfiera con tu celular, no tenés que activar nada: podés seguir pasando el número de cuenta, porque el alias es opcional.',
+        body: 'Ve tu nombre, y es a propósito: sirve para confirmar que no se equivocó de persona. Según los términos de Itaú, el banco también puede informar tu número de cuenta.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué puede informar Itaú:** nombre, apellido y número de cuenta del cliente vinculado al alias, para dar el servicio.',
+              '**A quién:** esa información "podrá ser proporcionada a cualquier usuario del servicio de Transferencia por Alias que identifique el Alias del Cliente".',
+              '**Tu agenda no se comparte:** Itaú aclara que la app sólo procesa los números de móvil para ver cuáles tienen alias, sin guardar los contactos.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El alias es opcional. Si no querés que te transfieran con tu celular, no actives nada y seguí pasando el número de cuenta.',
+          },
+        ],
       },
       {
         heading: 'Por qué conviene, y el cuidado que sigue haciendo falta',
-        body: 'La ventaja principal es sacar del medio el número de cuenta, que es donde se cometen los errores: dígitos de más o de menos, ceros, números de sucursal viejos o capturas de pantalla desactualizadas. Con el alias elegís a una persona de tu agenda y la app te devuelve su nombre. El BCU apunta en la misma dirección con el enmascaramiento del número de cuenta, que según su comunicado "ayuda al emisor a verificar el nombre del beneficiario". Pero el celular no es infalible: si tipeás un número a mano y le errás a un dígito, podés caer en el alias de otra persona. La regla que sirve para cualquier transferencia sigue valiendo: antes de confirmar, leé el nombre que te muestra la app. Si igual te equivocaste, la devolución se le pide al banco y depende de que la otra persona la autorice.',
+        body: 'Conviene porque evita los errores del número de cuenta: elegís a una persona de tu agenda y la app te devuelve su nombre. Igual, leé ese nombre antes de confirmar.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Errores que evita:** dígitos de más o de menos, ceros, números de sucursal viejos o capturas de pantalla desactualizadas.',
+              '**Qué dice el BCU:** apunta en la misma dirección con el enmascaramiento del número de cuenta, que según su comunicado "ayuda al emisor a verificar el nombre del beneficiario".',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'El celular no es infalible',
+            text: 'Si tipeás un número a mano y le errás a un dígito, podés caer en el alias de otra persona. La devolución se le pide al banco y depende de que la otra persona la autorice.',
+          },
+        ],
         links: [
           {
             label: 'Transferí a la cuenta equivocada',
@@ -605,7 +1260,23 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: 'Si cambiás de número o querés desactivarlo',
-        body: 'El alias sigue a tu línea, no a tu teléfono. En el BROU el número se cambia desde eBROU, en Información Personal, Modificar teléfono celular, y el cambio se confirma con la Llave Digital. Para dejar de recibir por celular, en el mismo menú de cuentas para recibir transferencias al celular elegís deshabilitar y confirmás con tu contraseña de eBROU. Conviene revisarlo cada vez que cambiás de línea o cerrás una de las cuentas asociadas, para que la plata que te manden con tu número llegue a una cuenta que sigas usando. Y si alguien te pide que actives o cambies el alias por teléfono o por mensaje, cortá: el cambio lo hacés vos, desde la app o la web de tu banco, con tu propia clave.',
+        body: 'El alias sigue a tu línea, no a tu teléfono. En el BROU, el número se cambia y el servicio se deshabilita desde eBROU.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Cambiar el número en el BROU:** en Información Personal, Modificar teléfono celular. Se confirma con la Llave Digital.',
+              '**Dejar de recibir en el BROU:** en el menú de cuentas para recibir transferencias al celular, elegís deshabilitar y confirmás con tu contraseña de eBROU.',
+              '**Cuándo revisarlo:** cada vez que cambiás de línea o cerrás una cuenta asociada, para que la plata llegue a una cuenta que sigas usando.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si te lo piden, cortá',
+            text: 'Si alguien te pide por teléfono o por mensaje que actives o cambies el alias, cortá. El cambio lo hacés vos, desde la app o la web de tu banco, con tu propia clave.',
+          },
+        ],
       },
     ],
     faqs: [
@@ -691,11 +1362,59 @@ export const pagosGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Qué pasa cuando pagás en pesos argentinos con tu tarjeta',
-        body: 'Hay tres pasos y en ninguno interviene la pizarra de tu banco en Uruguay. El comercio argentino te cobra en pesos argentinos; la red de la tarjeta, Visa o Mastercard, convierte esa compra a dólares; y tu banco te la debita en dólares o, si la tarjeta está asociada sólo a una cuenta en pesos uruguayos, te la vuelve a convertir. La cartilla de BBVA lo describe tal cual: "Toda compra que se realice en el exterior será convertida a USD (dólares americanos) y luego se debitará de la cuenta en USD que tenga asociada la tarjeta de débito"; si no hay cuenta en dólares, el importe en USD se convierte a pesos uruguayos. Sobre esa cadena se suman dos costos que dependen de tu emisor: la comisión por compra en el exterior y, en algunos casos, un adicional sobre el tipo de cambio de la red. Por eso la misma compra en Buenos Aires puede salirte distinto con cada tarjeta que tenés en la billetera.',
+        body: 'La red de la tarjeta convierte la compra a dólares y tu banco te la debita en dólares o en pesos uruguayos. La pizarra de tu banco en Uruguay no interviene.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Cobra el comercio',
+                text: 'El comercio argentino te cobra en pesos argentinos.',
+              },
+              { title: 'Convierte la red', text: 'Visa o Mastercard pasa esa compra a dólares.' },
+              {
+                title: 'Debita tu banco',
+                text: 'Te la debita en dólares. Si la tarjeta está asociada sólo a una cuenta en pesos uruguayos, te la vuelve a convertir.',
+              },
+            ],
+          },
+          {
+            type: 'text',
+            text: 'La cartilla de BBVA: "Toda compra que se realice en el exterior será convertida a USD (dólares americanos) y luego se debitará de la cuenta en USD que tenga asociada la tarjeta de débito". Si no hay cuenta en dólares, el importe en USD se convierte a pesos uruguayos.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Comisión del emisor:** se suma por compra en el exterior y depende de cada emisor.',
+              '**Adicional sobre el cambio:** en algunos casos, el emisor suma un extra al tipo de cambio de la red.',
+              '**Resultado:** la misma compra en Buenos Aires puede salirte distinto con cada tarjeta que tenés.',
+            ],
+          },
+        ],
       },
       {
         heading: 'El dólar para turistas: qué dice el BCRA',
-        body: 'Argentina trata distinto la plata que entra por los consumos de turistas. Las normas cambiarias del BCRA, en su texto ordenado al 25 de agosto de 2025, exceptúan de la obligación de liquidar en el mercado de cambios "los cobros por consumos en el país efectuados por no residentes mediante tarjetas de débito, crédito, compra o prepagas emitidas en el exterior", y extienden la excepción a billeteras electrónicas o pagos con débito inmediato en una cuenta del exterior. La norma no fija qué tipo de cambio te aplican, pero por esa excepción la conversión de tus compras con tarjeta puede no coincidir con el dólar oficial argentino del día. Cuánto se separa una cotización de la otra depende del mercado argentino en cada momento, y no hay una cifra fija que valga para todo el viaje: miralo cerca de la fecha en nuestro tablero regional, que muestra en paralelo los distintos dólares argentinos, y compará con lo que te debitó tu banco en la primera compra.',
+        body: 'La conversión de tus compras con tarjeta puede no coincidir con el dólar oficial argentino del día, por una excepción para consumos de turistas en las normas cambiarias del BCRA.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El texto ordenado al 25 de agosto de 2025 no fija qué tipo de cambio te aplican. Lo que hace es exceptuar de la obligación de liquidar en el mercado de cambios:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Tarjetas:** "los cobros por consumos en el país efectuados por no residentes mediante tarjetas de débito, crédito, compra o prepagas emitidas en el exterior".',
+              '**Otros medios:** billeteras electrónicas o pagos con débito inmediato en una cuenta del exterior.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'No hay una cifra fija',
+            text: 'La diferencia entre cotizaciones depende del mercado argentino en cada momento. Cerca de la fecha, mirá los distintos dólares argentinos en paralelo en nuestro tablero regional y compará con lo que te debitó tu banco en la primera compra.',
+          },
+        ],
         links: [
           { label: 'Cotizaciones de la región', to: '/cotizaciones-de-la-region' },
           { label: 'Dólar blue hoy', to: '/dolar-blue-hoy' },
@@ -703,7 +1422,31 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto recarga cada emisor por comprar afuera',
-        body: 'Esta es la comisión que cada banco o emisora publica por compras en el exterior con débito o prepaga. Mirá dos columnas, no una: la comisión en sí y lo que cobran por sacar efectivo de un cajero afuera, que es la alternativa habitual al pago con tarjeta. Ojo con Itaú: la compra con Visa Débito es sin costo, pero su manual agrega que "las transacciones en moneda extranjera tienen un 3% adicional sobre el tipo de cambio de Visa Internacional", y el peso argentino es moneda extranjera. En crédito las condiciones cambian según el plástico: Itaú, por ejemplo, no cobra recargo por compras en el exterior con el paquete Personal Bank, cobra 1 % más IVA con el Full y 3 % más IVA con el Light. Para la comparación completa de tarjetas de débito y prepagas, con más emisores, tenemos una página aparte.',
+        body: 'Depende del banco o emisora. En el cuadro mirá dos columnas: la comisión que publican por compras en el exterior con débito o prepaga, y lo que cobran por sacar efectivo de un cajero afuera, la alternativa habitual.',
+        blocks: [
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Ojo con Itaú débito',
+            text: 'La compra con Visa Débito es sin costo, pero su manual agrega que "las transacciones en moneda extranjera tienen un 3% adicional sobre el tipo de cambio de Visa Internacional". El peso argentino es moneda extranjera.',
+          },
+          {
+            type: 'text',
+            text: 'En crédito, las condiciones cambian según el plástico. Por ejemplo, el recargo de Itaú por compras en el exterior:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Personal Bank:** sin recargo.',
+              '**Full:** 1 % más IVA.',
+              '**Light:** 3 % más IVA.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'La comparación completa de tarjetas de débito y prepagas, con más emisores, está en una página aparte.',
+          },
+        ],
         table: {
           headers: ['Tarjeta', 'Compra en el exterior', 'Retiro en cajero del exterior', 'Fuente'],
           rows: [
@@ -743,7 +1486,31 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: '¿Efectivo o tarjeta en Argentina?',
-        body: 'Depende de dónde vayas a gastar y de qué tarjeta tengas. La tarjeta tiene a favor que no andás con billetes y que la conversión la hace la red; tiene en contra la comisión del emisor, que en el cuadro va de cero a más del 3 %. El efectivo tiene dos variantes. Sacar pesos argentinos de un cajero con tu tarjeta uruguaya suma la comisión fija del banco por retiro, más lo que cobre la red o el dueño del cajero, y la conversión también la hace la red: sirve para montos que justifiquen el fijo, no para retiros chicos y repetidos. Llevar dólares o pesos argentinos desde Uruguay te obliga a comparar dónde cambiar, y con los pesos argentinos conviene mirar la diferencia entre compra y venta antes de salir. Una combinación razonable es la tarjeta con menor recargo para lo grande, como alojamiento, supermercado y transporte, y algo de efectivo para lo chico.',
+        body: 'Depende de dónde gastes y de qué tarjeta tengas. Una combinación razonable: la tarjeta con menor recargo para lo grande (alojamiento, supermercado, transporte) y algo de efectivo para lo chico.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Tarjeta, cajero o billetes',
+            headers: [{ title: 'Opción' }, { title: 'Costo' }, { title: 'Tené en cuenta' }],
+            rows: [
+              [
+                'Pagar con tarjeta',
+                'Comisión del emisor: en el cuadro, de cero a más del 3 %',
+                'No andás con billetes. Convierte la red',
+              ],
+              [
+                'Sacar pesos argentinos del cajero con tarjeta uruguaya',
+                'Comisión fija del banco por retiro, más lo que cobre la red o el dueño del cajero',
+                'Convierte la red. Sirve para montos que justifiquen el fijo, no para retiros chicos y repetidos',
+              ],
+              [
+                'Llevar dólares o pesos argentinos desde Uruguay',
+                'Depende de dónde cambies',
+                'Compará dónde cambiar. Con pesos argentinos, mirá la diferencia entre compra y venta antes de salir',
+              ],
+            ],
+          },
+        ],
         links: [
           {
             label: 'Cambiar pesos argentinos en Uruguay',
@@ -754,11 +1521,56 @@ export const pagosGuides: readonly Guide[] = [
       },
       {
         heading: 'Pagá desde dólares, no desde pesos uruguayos',
-        body: 'Si tu tarjeta de débito está asociada sólo a una cuenta en pesos uruguayos, cada compra en Argentina pasa por dos conversiones: de pesos argentinos a dólares en la red, y de dólares a pesos uruguayos en tu banco. Asociar una caja de ahorro en dólares elimina la segunda. La cartilla de BBVA lo dice expresamente: la compra se convierte a USD y se debita de la cuenta en dólares asociada a la tarjeta, y sólo si no hay cuenta en dólares se pasa a pesos. En el caso de Itaú, además, el 3 % sobre el tipo de cambio de Visa se aplica a las transacciones en moneda extranjera, así que conviene calcularlo aunque la compra figure como sin costo. Antes de viajar, fijate en la app a qué cuenta está asociada cada tarjeta, cargá dólares en la que vayas a usar y hacé una compra chica el primer día para ver cuánto te debitaron por cada peso argentino.',
+        body: 'Asociá una caja de ahorro en dólares a tu tarjeta de débito: en cada compra en Argentina te ahorrás la segunda conversión, la de dólares a pesos uruguayos.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Sólo cuenta en pesos uruguayos:** cada compra se convierte dos veces: de pesos argentinos a dólares en la red, y de dólares a pesos uruguayos en tu banco.',
+              '**BBVA:** su cartilla dice que la compra se convierte a USD y se debita de la cuenta en dólares asociada a la tarjeta. Sólo si no hay cuenta en dólares se pasa a pesos.',
+              '**Itaú:** el 3 % sobre el tipo de cambio de Visa se aplica a las transacciones en moneda extranjera. Calculalo aunque la compra figure como sin costo.',
+            ],
+          },
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Revisá la cuenta',
+                text: 'Antes de viajar, fijate en la app a qué cuenta está asociada cada tarjeta.',
+              },
+              { title: 'Cargá dólares', text: 'Ponelos en la que vayas a usar.' },
+              {
+                title: 'Probá el primer día',
+                text: 'Hacé una compra chica para ver cuánto te debitaron por cada peso argentino.',
+              },
+            ],
+          },
+        ],
       },
       {
         heading: 'Prex, Mercado Pago y otras prepagas',
-        body: 'Las prepagas funcionan igual que el débito: pagan con el saldo que cargaste y convierten según la moneda que tengas. Prex publica en su cartilla de uso, consultada en setiembre de 2026, una "Comisión por compras de productos, servicios y retiros en el exterior (2,5% + USD 0,5) + IVA", y aparte "USD 3 + IVA" por cada retiro en efectivo en el exterior; el fijo de medio dólar pesa más cuanto más chica es la compra, así que rinde en pagos medianos y no en un café. Y como el peso argentino no es dólar ni peso uruguayo, la misma cartilla avisa que esas compras quedan sujetas "al tipo de cambio de la marca y costos asociados que no excederán el 1,5% del valor de la transacción". Con la tarjeta de Mercado Pago, antes de viajar revisá en su centro de ayuda si cobra comisión por compras en el exterior y a qué tipo de cambio convierte: si la tarjeta sólo tiene saldo en pesos uruguayos, cada compra en pesos argentinos pasa por las dos conversiones que explicamos arriba, aunque la comisión sea cero. La cuenta que importa es la misma para todas: cuántos pesos uruguayos o dólares salieron de tu saldo por cada peso argentino que pagaste.',
+        body: 'Funcionan igual que el débito: pagan con el saldo que cargaste y convierten según la moneda que tengas. Para comparar, mirá cuántos pesos uruguayos o dólares salieron de tu saldo por cada peso argentino que pagaste.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Prex, comisión:** su cartilla de uso, consultada en setiembre de 2026, publica "Comisión por compras de productos, servicios y retiros en el exterior (2,5% + USD 0,5) + IVA".',
+              '**Prex, retiro en efectivo en el exterior:** la cartilla suma aparte "USD 3 + IVA" por cada uno.',
+              '**Prex, pesos argentinos:** por no ser dólar ni peso uruguayo, van "al tipo de cambio de la marca y costos asociados que no excederán el 1,5% del valor de la transacción", avisa la cartilla.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Por ese fijo de medio dólar, que pesa más cuanto más chica es la compra, vemos que Prex rinde en pagos medianos y no en un café.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Mercado Pago: revisá antes de viajar',
+            text: 'Mirá en su centro de ayuda si la tarjeta cobra comisión por compras en el exterior y a qué tipo de cambio convierte. Si sólo tiene saldo en pesos uruguayos, cada compra en pesos argentinos pasa por las dos conversiones explicadas arriba, aunque la comisión sea cero.',
+          },
+        ],
       },
     ],
     faqs: [

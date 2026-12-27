@@ -33,14 +33,51 @@ export const cajaProfesionalesGuide: Guide = {
   sections: [
     {
       heading: `La respuesta corta: desde enero aportás el ${t2027} de tu sueldo ficto`,
-      body: `La Caja de Profesionales no cobra sobre lo que facturás: cobra un porcentaje de un sueldo ficto, que depende de la categoría en la que estás. La Ley 20.410, de 2025, fijó la tasa en 18,5 % y dejó al Poder Ejecutivo subirla, y el Decreto 244/025 la fijó así: ${t2026} en 2026, ${t2027} desde el 1° de enero de 2027 y ${t2028} desde el 1° de enero de 2028. Con el mismo ficto, pasar de ${t2026} a ${t2027} es pagar un ${subaRelativa} más. Pero en enero los fictos además se ajustan por el Índice Medio de Salarios Nominales, así que la cuota de 2027 en pesos la publica la Caja cuando se conoce ese índice: hasta entonces, cualquier monto «de 2027» que leas es una estimación.`,
+      body: `Desde el 1° de enero de 2027 aportás a la Caja de Profesionales el ${t2027} de tu sueldo ficto, que depende de tu categoría y no de lo que facturás. Con el mismo ficto, pasar de ${t2026} a ${t2027} es pagar un ${subaRelativa} más.`,
+      blocks: [
+        {
+          type: 'text',
+          text: 'La Ley 20.410, de 2025, fijó la tasa en 18,5 % y dejó al Poder Ejecutivo subirla. El Decreto 244/025 la fijó así:',
+        },
+        {
+          type: 'table',
+          caption: 'Tasa de aporte',
+          headers: [{ title: 'Desde' }, { title: 'Tasa' }],
+          rows: [
+            ['2026', `${t2026}`],
+            ['1° de enero de 2027', `${t2027}`],
+            ['1° de enero de 2028', `${t2028}`],
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'La cuota 2027 en pesos',
+          text: 'En enero los fictos además se ajustan por el Índice Medio de Salarios Nominales. La Caja publica la cuota cuando se conoce ese índice: hasta entonces, cualquier monto «de 2027» que leas es una estimación.',
+        },
+      ],
       links: [
         { label: 'El Fondo de Solidaridad, que es aparte', to: '/fondo-de-solidaridad-uruguay' },
       ],
     },
     {
       heading: 'La escala que rige hoy',
-      body: `Esta es la escala de 10 categorías de la Ley 17.738, la de la mayoría de los afiliados, tal como la publica la Caja para 2026. La cuota unificada es lo que se paga por mes: el aporte más los gravámenes que suma la ley. Se empieza en la 1ª y se sube sola de categoría cada tres años de aportes. La «1ª especial» cuesta ${pesosCaja(especial.cuota)} en vez de ${pesosCaja(primera.cuota)} y dura doce meses, sólo para quien se afilia en plazo y declara ejercicio desde el egreso. Quien egresó desde el 1° de enero de 2026 está en la carrera de 15 categorías, que sube cada dos años y arranca en ${pesosCaja(CAJA_PROF_ESCALA15_PRIMERA_CUOTA)} por mes; la tabla de cada escala está en la página de la Caja. Un ejemplo con estas cifras: en 4ª categoría el ficto es ${pesosCaja(cuarta.ficto)}, así que un punto más de tasa son ${subaCuarta} más por mes, antes del ajuste de enero.`,
+      body: 'La mayoría de los afiliados está en la escala de 10 categorías de la Ley 17.738. Esta es la que publica la Caja para 2026; la cuota unificada es lo que se paga por mes: el aporte más los gravámenes que suma la ley.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Cómo se sube:** empezás en la 1ª y subís sola de categoría cada tres años de aportes.',
+            `**1ª especial:** cuesta ${pesosCaja(especial.cuota)} en vez de ${pesosCaja(primera.cuota)} y dura doce meses. Es sólo para quien se afilia en plazo y declara ejercicio desde el egreso.`,
+            `**Egreso desde el 1° de enero de 2026:** va la carrera de 15 categorías, que sube cada dos años y arranca en ${pesosCaja(CAJA_PROF_ESCALA15_PRIMERA_CUOTA)} por mes.`,
+            '**Tablas completas:** la de cada escala está en la página de la Caja.',
+          ],
+        },
+        {
+          type: 'text',
+          text: `Ejemplo con estas cifras: en 4ª categoría el ficto es ${pesosCaja(cuarta.ficto)}, así que un punto más de tasa son ${subaCuarta} más por mes, antes del ajuste de enero.`,
+        },
+      ],
       table: {
         headers: ['Categoría', 'Sueldo ficto', 'Cuota mensual 2026'],
         rows: CAJA_PROF_ESCALA_2026.map(r => [r.categoria, pesosCaja(r.ficto), pesosCaja(r.cuota)]),
@@ -48,7 +85,26 @@ export const cajaProfesionalesGuide: Guide = {
     },
     {
       heading: 'Si la suba te pesa: tres salidas, y ninguna es gratis',
-      body: `La primera es bajar de categoría. Cada suba de tasa abre ${OP.diasParaBajarTrasAumento} días, desde el 1° de enero de 2027, para volver a aportar sobre un ficto menor, con las reglas de la opción de siempre (art. 56 de la Ley 17.738): según la Caja, en la escala de 10 se puede bajar hasta la ${OP.pisoBajadaEscala10}ª y en la de 15 hasta la ${OP.pisoBajadaEscala15}ª. Fuera de esa ventana, la opción se hace en cada cambio de categoría, desde 90 días antes hasta 60 días después. La segunda es la escala de fictos reducidos de la Ley 20.410, para quien se habilitó antes de 2026: cada vez que sube la tasa, el ficto de cada categoría baja en la misma proporción, así que el monto que pagás queda igual. Se pide una sola vez, es irrevocable y se puede hasta el ${reducidaHasta}. La tercera es pasarse a la carrera de 15 categorías, entrando en la 4ª o la 5ª, para quien se habilitó antes de 2026 y nació después del 31/12/1984; también una sola vez e irrevocable. Las tres tienen el mismo costo: la jubilación, los subsidios y la pensión se calculan sobre el ficto, y un ficto menor da una jubilación menor. El decreto obliga a la Caja a darte asesoramiento con una proyección de tu jubilación antes de elegir: pedilo.`,
+      body: 'Podés bajar de categoría, pasarte a los fictos reducidos o pasarte a la carrera de 15. Las tres tienen el mismo costo: con un ficto menor, la jubilación es menor, y los subsidios y la pensión también se calculan sobre el ficto.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            `**Bajar de categoría:** cada suba de tasa abre ${OP.diasParaBajarTrasAumento} días, desde el 1° de enero de 2027, para volver a aportar sobre un ficto menor, con las reglas de siempre (art. 56 de la Ley 17.738).`,
+            `**Hasta dónde bajás:** según la Caja, hasta la ${OP.pisoBajadaEscala10}ª en la escala de 10 y hasta la ${OP.pisoBajadaEscala15}ª en la de 15.`,
+            '**Bajar fuera de esa ventana:** la opción se hace en cada cambio de categoría, desde 90 días antes hasta 60 días después.',
+            '**Fictos reducidos (Ley 20.410):** si te habilitaste antes de 2026. Cada vez que sube la tasa, el ficto de cada categoría baja en la misma proporción y pagás el mismo monto.',
+            `**Plazo de los fictos reducidos:** se piden una sola vez, hasta el ${reducidaHasta}, y es irrevocable.`,
+            '**Carrera de 15 categorías:** entrás en la 4ª o la 5ª, si te habilitaste antes de 2026 y naciste después del 31/12/1984. También es una sola vez e irrevocable.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Pedí la proyección antes de elegir',
+          text: 'El decreto obliga a la Caja a darte asesoramiento con una proyección de tu jubilación antes de elegir.',
+        },
+      ],
       links: [
         {
           label: 'Cómo funciona la jubilación',
@@ -58,11 +114,46 @@ export const cajaProfesionalesGuide: Guide = {
     },
     {
       heading: 'Lo que no es cierto',
-      body: `«Si bajo de categoría me devuelven lo que aporté de más»: no, la Caja lo dice expresamente, la permanencia o el descenso son «sin derecho a reclamar devolución de aportes». «Bajo ahora y el año que viene vuelvo»: la opción se toma por tres años en la escala de 10 (dos en la de 15), una vez hecha y vencido el plazo para optar no se puede revertir y, si bajaste, la carrera de categorías se hace otra vez desde la elegida. «Pasarme a la escala reducida no cambia nada porque pago lo mismo»: pagás lo mismo sobre un ficto más bajo, y la jubilación se calcula sobre ese ficto. Y la suba no la decidió la Caja este mes: está escrita desde noviembre de 2025 en el Decreto 244/025, con la de 2028 incluida.`,
+      body: 'Bajar de categoría no da devolución ni se deshace en un año, y en la escala reducida la jubilación sale de un ficto más bajo.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '«Si bajo de categoría me devuelven lo que aporté de más»: la Caja lo niega expresamente: permanecer o bajar es «sin derecho a reclamar devolución de aportes».',
+            '«Bajo ahora y el año que viene vuelvo»: son tres años en la escala de 10 (dos en la de 15).',
+            '«Pasarme a la escala reducida no cambia nada porque pago lo mismo»: pagás lo mismo, pero sobre ese ficto.',
+            'La suba no la decidió la Caja este mes: está desde noviembre de 2025 en el Decreto 244/025, con la de 2028.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          text: 'Vencido el plazo para optar, no se revierte. Si bajaste, rehacés la carrera de categorías desde la elegida.',
+        },
+      ],
     },
     {
       heading: 'Ejercicio y no ejercicio: quién paga',
-      body: `Aporta quien ejerce su profesión en forma libre: por su cuenta y no como empleado, tenga o no empresa. Para la ley alcanza con estar disponible para hacerlo, aunque ese mes no hayas facturado nada (art. 43 de la Ley 17.738). Si trabajás sólo en relación de dependencia, ese sueldo aporta al BPS (o a la caja de tu actividad) y ante la Caja podés declarar no ejercicio: mientras dure no pagás, pero tampoco generás años para la jubilación de la Caja. Cualquiera de las dos declaraciones se mantiene por lo menos ${OP.diasMinimosDeclaracion} días, y si la hacés con más de ${OP.diasRetroactividadEnPlazo} días de atraso queda fuera del plazo legal: se presenta con un formulario aparte y hay que probar lo declarado. Si dudás de si tu tarea cuenta como ejercicio, preguntalo por escrito a la Caja antes de declarar: corregirlo después es el trámite fuera de plazo, con prueba.`,
+      body: 'Aporta quien ejerce su profesión en forma libre: por su cuenta y no como empleado, tenga o no empresa. Alcanza con estar disponible para hacerlo, aunque ese mes no hayas facturado nada (art. 43 de la Ley 17.738).',
+      blocks: [
+        {
+          type: 'text',
+          text: 'Si trabajás sólo en relación de dependencia, ese sueldo aporta al BPS (o a la caja de tu actividad) y ante la Caja podés declarar no ejercicio. Mientras dure no pagás, pero tampoco generás años para la jubilación de la Caja.',
+        },
+        {
+          type: 'list',
+          items: [
+            `**Duración mínima:** cualquiera de las dos declaraciones se mantiene por lo menos ${OP.diasMinimosDeclaracion} días.`,
+            `**Fuera de plazo:** con más de ${OP.diasRetroactividadEnPlazo} días de atraso, se presenta con un formulario aparte y hay que probar lo declarado.`,
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Si dudás, preguntá antes',
+          text: 'Si no sabés si tu tarea cuenta como ejercicio, preguntalo por escrito a la Caja antes de declarar. Corregirlo después es el trámite fuera de plazo, con prueba.',
+        },
+      ],
       links: [
         { label: 'Qué empresa abrir si facturás', to: '/que-empresa-abrir-uruguay' },
         { label: 'Facturar como freelancer', to: '/guias/facturar-como-freelancer-uruguay' },

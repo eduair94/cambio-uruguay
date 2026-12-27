@@ -20,11 +20,70 @@ export const tramitesGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Ciudadanía natural, legal o nacionalidad? No son lo mismo',
-        body: 'Antes de juntar un solo papel conviene saber en qué casillero estás, porque cada uno tiene su propio camino. La Constitución llama ciudadanos naturales a quienes nacieron en el territorio y también a los hijos de padre o madre orientales nacidos afuera, "por el hecho de avecinarse en el país e inscribirse en el Registro Cívico" (art. 74). La ciudadanía legal es otra cosa: la del artículo 75, pensada para extranjeros que se radican acá. Y la nacionalidad es una tercera categoría, que define la Ley 16.021: son nacionales los nacidos en el territorio y sus hijos, sea cual sea el lugar de nacimiento, y los nietos nacidos afuera son ciudadanos naturales. La ciudadanía legal no aparece en esa lista, y eso tiene consecuencias concretas. El artículo 81 de la Constitución dice que la nacionalidad no se pierde ni aun naturalizándose en otro país, mientras que "la ciudadanía legal se pierde por cualquier otra forma de naturalización ulterior".',
+        body: 'Son tres categorías distintas y cada una tiene su propio camino. Conviene saber cuál es la tuya antes de juntar papeles.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Ciudadanía natural:** la tienen los nacidos en el territorio (art. 74 de la Constitución).',
+              '**Hijos nacidos afuera:** los de padre o madre orientales también son ciudadanos naturales, "por el hecho de avecinarse en el país e inscribirse en el Registro Cívico" (art. 74).',
+              '**Nietos nacidos afuera:** son ciudadanos naturales, según la Ley 16.021.',
+              '**Nacionalidad:** la define la Ley 16.021. Son nacionales los nacidos en el territorio y sus hijos, nazcan donde nazcan.',
+              '**Ciudadanía legal:** es para extranjeros que se radican acá (art. 75). No figura en la lista de la Ley 16.021.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'La ciudadanía legal se pierde',
+            text: 'Según el artículo 81 de la Constitución, la nacionalidad no se pierde ni aun naturalizándose en otro país. En cambio, "la ciudadanía legal se pierde por cualquier otra forma de naturalización ulterior".',
+          },
+        ],
       },
       {
         heading: 'Si tu padre o tu madre nació en Uruguay, este no es tu trámite',
-        body: 'Es la confusión más frecuente: alguien nacido en Brasil o en Argentina, con padre uruguayo, pregunta cómo hacerse uruguayo y le ofrecen el camino de la residencia. No lo necesita. Por el artículo 2 de la Ley 16.021 ya tiene la nacionalidad, y por el artículo 74 de la Constitución es ciudadano natural en cuanto se avecina en el país y se inscribe en el Registro Cívico. La misma ley dice qué cuenta como avecinarse: entre otros actos, permanecer más de tres meses, alquilar o comprar una vivienda para habitarla, tomar un empleo o cursar al menos dos meses en un centro de estudios, y la Corte Electoral tiene que constatar como mínimo dos (art. 5). Eso se acredita con el certificado de avecinamiento de la Corte Electoral. Su Manual de Ciudadanía pide tu partida de nacimiento, inscripta en el Registro de Estado Civil o la de tu país apostillada o visada, la de tu padre o madre uruguayo, un documento de los tres meses anteriores que pruebe el avecinamiento y la cédula de identidad, así que la cédula va primero. El certificado vale sólo para el período inscripcional en que se tramita, y con él te inscribís en el Registro Cívico.',
+        body: 'No necesitás la ciudadanía legal ni el camino de la residencia: ya tenés la nacionalidad (art. 2, Ley 16.021). Sos ciudadano natural cuando te avecinás en el país y te inscribís en el Registro Cívico (art. 74 de la Constitución).',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Es la confusión más frecuente, por ejemplo en nacidos en Brasil o en Argentina con padre uruguayo. La Corte Electoral tiene que constatar como mínimo dos actos de avecinamiento (art. 5 de la Ley 16.021). Entre otros, cuentan:',
+          },
+          {
+            type: 'list',
+            items: [
+              'Permanecer más de tres meses.',
+              'Alquilar o comprar una vivienda para habitarla.',
+              'Tomar un empleo.',
+              'Cursar al menos dos meses en un centro de estudios.',
+            ],
+          },
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Sacá la cédula',
+                text: 'Va primero, porque te la piden para el certificado.',
+              },
+              {
+                title: 'Juntá las partidas',
+                text: 'La tuya, inscripta en el Registro de Estado Civil o la de tu país apostillada o visada, y la de tu padre o madre uruguayo.',
+              },
+              {
+                title: 'Probá el avecinamiento',
+                text: 'Con un documento de los tres meses anteriores.',
+              },
+              {
+                title: 'Pedí el certificado de avecinamiento',
+                text: 'Lo da la Corte Electoral. Los requisitos están en su Manual de Ciudadanía.',
+              },
+              {
+                title: 'Inscribite en el Registro Cívico',
+                text: 'Hacelo con ese certificado, que vale sólo para el período inscripcional en que se tramita.',
+              },
+            ],
+          },
+        ],
         links: [
           {
             label: 'Cuánto sale la cédula de identidad',
@@ -35,11 +94,51 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Tres años con familia, cinco sin ella: qué pide el artículo 75',
-        body: 'El artículo 75 reconoce el derecho a la ciudadanía legal a los extranjeros "de buena conducta" que tengan "algún capital en giro o propiedad en el país" o profesen "alguna ciencia, arte o industria", con tres años de residencia habitual si tienen familia constituida en la República y cinco si no la tienen. Hay una tercera vía, la gracia especial de la Asamblea General por servicios notables o méritos relevantes, que es excepcional. La ficha de la Corte Electoral agrega las condiciones prácticas: acreditar que tenés 18 años, comprender y expresarte en español ("de no ser así no se dará curso al trámite") y que la residencia sea habitual. Esto último tiene una regla concreta que conviene leer dos veces: "Las salidas del país no pueden superar los 6 meses seguidos", y si las superan, el plazo de tres o cinco años "comenzará de cero" desde que volvés a entrar a Uruguay. Un semestre largo afuera te puede costar años de espera.',
+        body: 'El artículo 75 pide tres años de residencia habitual si tenés familia constituida en la República y cinco si no la tenés. También exige buena conducta y capital, propiedad o una actividad.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Conducta:** el artículo habla de extranjeros "de buena conducta".',
+              '**Capital o actividad:** tener "algún capital en giro o propiedad en el país" o profesar "alguna ciencia, arte o industria".',
+              '**Edad:** acreditar que tenés 18 años, según la ficha de la Corte Electoral.',
+              '**Idioma:** la ficha pide comprender y expresarte en español ("de no ser así no se dará curso al trámite").',
+              '**Gracia especial:** es una tercera vía, excepcional. La da la Asamblea General por servicios notables o méritos relevantes.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Ojo con los viajes largos',
+            text: '"Las salidas del país no pueden superar los 6 meses seguidos", dice la ficha. Si las superan, el plazo de tres o cinco años "comenzará de cero" desde que volvés a entrar a Uruguay.',
+          },
+        ],
       },
       {
         heading: 'Casarte con un uruguayo no te hace uruguayo',
-        body: 'Uruguay no da la ciudadanía por matrimonio. Casarte con una persona uruguaya, o tener una unión concubinaria reconocida, hace dos cosas más modestas. La primera es que puede ayudarte a acreditar familia constituida, que es lo que baja el plazo del artículo 75 de cinco a tres años. Pero la libreta sola no alcanza: el Manual de Ciudadanía de la Corte Electoral dice que tiene familia constituida "quien tenga en la República cónyuge, concubino declarado judicialmente, hijos, padres o hermanos a su cargo", y que la prueba abarca el parentesco, que esos familiares residan en el país y "el hecho de encontrarse estos a cargo del solicitante". La definición no pide que el cónyuge sea uruguayo. La segunda es que te abre la residencia: el artículo 33 de la Ley 18.250 da la categoría de residentes permanentes a "los cónyuges, concubinos, padres y hermanos de uruguayos bastando que acrediten dicho vínculo". Ese paso no se saltea, porque la ficha de la carta pide el certificado de residencia de Migración. Lo que el casamiento no hace es bajar el plazo de residencia habitual por debajo de los tres años.',
+        body: 'Uruguay no da la ciudadanía por matrimonio. Casarte, o tener una unión concubinaria reconocida, puede ayudarte a bajar el plazo de cinco a tres años y te abre la residencia.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El plazo baja si acreditás familia constituida (art. 75), y la libreta sola no alcanza. El Manual de Ciudadanía de la Corte Electoral pide probar:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**El parentesco:** tiene familia constituida "quien tenga en la República cónyuge, concubino declarado judicialmente, hijos, padres o hermanos a su cargo". No pide que el cónyuge sea uruguayo.',
+              '**La residencia:** que esos familiares residan en el país.',
+              '**La dependencia:** "el hecho de encontrarse estos a cargo del solicitante".',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Residencia permanente:** la Ley 18.250 (art. 33) la da a "los cónyuges, concubinos, padres y hermanos de uruguayos bastando que acrediten dicho vínculo".',
+              '**Paso obligatorio:** la ficha de la carta pide el certificado de residencia de Migración.',
+              '**Mínimo de tres años:** casarte no baja la residencia habitual por debajo de ese plazo.',
+            ],
+          },
+        ],
         links: [
           { label: 'Residencia legal en Uruguay', to: '/mudarme-a-uruguay-residencia' },
           { label: 'Casarse por civil en Uruguay', to: '/guias/casarse-por-civil-uruguay' },
@@ -47,7 +146,26 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué se presenta y quiénes pueden ser tus testigos',
-        body: 'La ficha de la Corte Electoral ordena la prueba en bloques. La nacionalidad y la edad se acreditan con la partida de nacimiento, inscripta en el Libro de Extranjeros del Registro Civil o del país de origen apostillada o visada, o con el pasaporte. El ingreso y la residencia, con el certificado de residencia y el de movimientos migratorios que expide la Dirección Nacional de Migración. Los medios de vida durante los tres o cinco años, con constancias del BPS como la historia laboral, el certificado de jubilación o la constancia de empresa unipersonal, o con certificados de cajas profesionales; estudiantes, religiosos y deportistas tienen constancias propias. El certificado de antecedentes judiciales no lo pedís vos: la Sección Ciudadanía Legal lo recaba directamente. Los testigos no van el primer día; se les fija una audiencia después. Tienen que ser mayores de 25 años, presentar credencial cívica y conocerte hace tres o cinco años según tu caso, y no pueden ser familiares, empleados o empleadores, militares, policías en actividad ni funcionarios electorales.',
+        body: 'La ficha de la Corte Electoral pide probar nacionalidad, edad, ingreso, residencia y medios de vida. Los testigos no van el primer día: se les fija una audiencia después.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Nacionalidad y edad:** pasaporte o partida de nacimiento, inscripta en el Libro de Extranjeros del Registro Civil o del país de origen apostillada o visada.',
+              '**Ingreso y residencia:** certificados de residencia y de movimientos migratorios, que expide la Dirección Nacional de Migración.',
+              '**Medios de vida:** por los tres o cinco años, con constancias del BPS (como historia laboral, certificado de jubilación o constancia de empresa unipersonal) o certificados de cajas profesionales.',
+              '**Con constancias propias:** estudiantes, religiosos y deportistas, para acreditar los medios de vida.',
+              '**Antecedentes judiciales:** el certificado no lo pedís vos. Lo recaba directamente la Sección Ciudadanía Legal.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Cada testigo debe:** ser mayor de 25 años, presentar credencial cívica y conocerte hace tres o cinco años, según tu caso.',
+              '**No pueden ser testigos:** familiares, empleados o empleadores, militares, policías en actividad ni funcionarios electorales.',
+            ],
+          },
+        ],
         table: {
           headers: ['Qué hay que probar', 'Con qué', 'Quién lo expide'],
           rows: [
@@ -76,11 +194,44 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Dónde se hace, cuánto cuesta y cuánto demora',
-        body: 'En Montevideo se tramita en la Sección Ciudadanía Legal de la Corte Electoral, Ituzaingó 1467, planta baja, de lunes a viernes de 10:00 a 14:30. Se agenda por la web, y hay un dato que ahorra frustración: "Los cupos de la agenda web se liberan todos los lunes hábiles alrededor de la hora 10:00 am". En el interior se hace en las Oficinas Electorales Departamentales, casi todas sin agenda previa; en Canelones sólo atiende la oficina de la ciudad de Canelones, no las de Pando, Las Piedras o Ciudad de la Costa. El trámite no tiene costo, según la ficha actualizada el 27 de mayo de 2026: lo que sí pagás son los papeles que juntes por tu lado, como apostillas o traducciones. Lo que la ficha no publica es cuánto demora la resolución, y no lo vamos a inventar. El estado del expediente se consulta en la oficina electoral de tu departamento.',
+        body: 'Se hace en la Corte Electoral, en Montevideo o en la oficina de tu departamento. No tiene costo, según la ficha actualizada el 27 de mayo de 2026, que no publica cuánto demora la resolución.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Montevideo:** Sección Ciudadanía Legal, Ituzaingó 1467, planta baja, de lunes a viernes de 10:00 a 14:30. Se agenda por la web.',
+              '**Cupos web:** "Los cupos de la agenda web se liberan todos los lunes hábiles alrededor de la hora 10:00 am".',
+              '**Interior:** Oficinas Electorales Departamentales, casi todas sin agenda previa.',
+              '**Canelones:** sólo atiende la oficina de la ciudad de Canelones, no las de Pando, Las Piedras o Ciudad de la Costa.',
+              '**Lo que sí pagás:** los papeles que juntes por tu lado, como apostillas o traducciones.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Sin plazo publicado',
+            text: 'No vamos a inventar una demora. El estado del expediente se consulta en la oficina electoral de tu departamento.',
+          },
+        ],
       },
       {
         heading: 'Después de la carta: tres años para votar y lo que la puede hacer caer',
-        body: 'La carta de ciudadanía no te da todos los derechos el mismo día. El artículo 75 establece que los derechos inherentes a la ciudadanía legal no pueden ejercerse hasta tres años después de otorgada la carta, y la ficha lo traduce en un paso concreto: a los tres años se presenta la carta para obtener la credencial cívica. Aun sin ciudadanía, el artículo 78 permite votar a extranjeros de buena conducta, con familia constituida, con capital, propiedad o profesión en el país y quince años de residencia habitual. La ciudadanía legal también se puede suspender: el artículo 80 incluye, sólo para ciudadanos legales, la falta superviniente de la buena conducta que exigió el 75. Y se pierde si después te naturalizás en otro país (art. 81). Un cambio reciente ayuda en los viajes: desde el 23 de abril de 2025 el pasaporte uruguayo rotula el campo como "Nacionalidad/Ciudadanía" y usa el código URY también para los ciudadanos legales.',
+        body: 'Los derechos de la ciudadanía legal se ejercen recién tres años después de otorgada la carta, según el artículo 75. La ficha del trámite indica que a los tres años presentás la carta para obtener la credencial cívica.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Votar sin ciudadanía:** el artículo 78 lo permite a extranjeros de buena conducta, con familia constituida, con capital, propiedad o profesión en el país y quince años de residencia habitual.',
+              '**Pasaporte:** desde el 23 de abril de 2025 el uruguayo rotula el campo como "Nacionalidad/Ciudadanía" y usa el código URY también para los ciudadanos legales. Ayuda en los viajes.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Se puede suspender o perder',
+            text: 'Se pierde si después te naturalizás en otro país (art. 81). Se puede suspender si dejás de tener la buena conducta que exigió el 75, una causal que el artículo 80 prevé sólo para ciudadanos legales.',
+          },
+        ],
       },
     ],
     steps: [
@@ -194,7 +345,22 @@ export const tramitesGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'No existe una cédula para argentinos: existe la residencia Mercosur',
-        body: 'La cédula uruguaya de un extranjero es la consecuencia de un trámite migratorio, no un trámite en sí. Para un argentino ese trámite es liviano en requisitos por una razón legal: el artículo 33 de la Ley 18.250 da la categoría de residentes permanentes a "los nacionales de los Estados Partes del Mercosur y Estados Asociados que acrediten dicha nacionalidad". El artículo tiene esa forma desde la Ley 19.254 de 2014, y su texto vigente es el que le dio la Ley 20.075 en 2022. La ficha de Migración no pide demostrar un contrato de trabajo ni medios de vida: pide acreditar la nacionalidad y cumplir una base documental corta. Los países que entran por esta vía, según esa ficha, son Argentina, Brasil, Chile, Bolivia, Paraguay, Perú, Ecuador, Colombia, Venezuela, Surinam y Guyana. Esta guía cubre ese camino y la cédula que sale de él. Si no sos del Mercosur, o querés comparar con las otras residencias, la página de residencia legal del sitio las tiene todas.',
+        body: 'No hay un trámite de cédula para argentinos: la cédula sale de un trámite migratorio, la residencia Mercosur. Tiene pocos requisitos: acreditar la nacionalidad y cumplir una base documental corta.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El artículo 33 de la Ley 18.250 da la categoría de residentes permanentes a "los nacionales de los Estados Partes del Mercosur y Estados Asociados que acrediten dicha nacionalidad".',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Qué no te piden:** la ficha de Migración no exige demostrar contrato de trabajo ni medios de vida.',
+              '**Países que entran, según la ficha:** Argentina, Brasil, Chile, Bolivia, Paraguay, Perú, Ecuador, Colombia, Venezuela, Surinam y Guyana.',
+              '**Origen de la norma:** el artículo tiene esa forma desde la Ley 19.254 de 2014. Su texto vigente es el que le dio la Ley 20.075 en 2022.',
+              '**Otros casos:** esta guía cubre sólo este camino y su cédula. Si no sos del Mercosur o querés comparar, mirá la página de residencia legal del sitio, que tiene todas las residencias.',
+            ],
+          },
+        ],
         links: [
           {
             label: 'Residencia legal en Uruguay: todas las vías',
@@ -204,11 +370,54 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué papeles pide Migración',
-        body: 'La ficha de la Residencia Legal Permanente Mercosur, actualizada el 12 de marzo de 2026, pide foto carné, documento de identidad vigente, el certificado de antecedentes penales "a nivel nacional del país de donde residió los últimos 5 años (por más de 6 meses)" y el certificado de vacunas vigente según el Decreto 136/2018. Todo va en original y vigente. Los documentos extranjeros se presentan apostillados o legalizados, salvo los de Brasil, y traducidos por traductor público uruguayo cuando corresponda; los documentos electrónicos que se puedan verificar no necesitan apostilla. Para menores se suman la partida de nacimiento y la autorización expresa de quienes ejercen la patria potestad. Hay un detalle de redacción que puede complicar a quien ya vive acá: el certificado de antecedentes se pide por el país donde residiste los últimos cinco años. Si esos años los pasaste en Uruguay, confirmá con Migración qué certificado te corresponde antes de la audiencia, porque la documentación faltante se recibe en una única instancia.',
+        body: 'Foto carné, documento de identidad, certificado de antecedentes penales y certificado de vacunas. Todo en original y vigente.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Antecedentes penales:** "a nivel nacional del país de donde residió los últimos 5 años (por más de 6 meses)".',
+              '**Vacunas:** certificado vigente según el Decreto 136/2018.',
+              '**Menores:** se suman la partida de nacimiento y la autorización expresa de quienes ejercen la patria potestad.',
+              '**Documentos extranjeros:** van apostillados o legalizados, salvo los de Brasil, y traducidos por traductor público uruguayo cuando corresponda.',
+              '**Documentos electrónicos:** si se pueden verificar, no necesitan apostilla.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si ya vivís en Uruguay',
+            text: 'Si pasaste acá los últimos cinco años, confirmá con Migración qué certificado de antecedentes te corresponde antes de la audiencia. La documentación faltante se recibe en una única instancia.',
+          },
+          {
+            type: 'text',
+            text: 'Fuente: ficha de la Residencia Legal Permanente Mercosur, actualizada el 12 de marzo de 2026.',
+          },
+        ],
       },
       {
         heading: 'Cuánto cuesta en 2026',
-        body: 'El arancel de la residencia está en Unidades Indexadas, así que el importe en pesos cambia con la UI, y la ficha aclara además que el valor se reajusta cada semestre. Según la ficha de Migración actualizada el 12 de marzo de 2026, la residencia permanente Mercosur cuesta 557,30 UI; los nacionales de Paraguay y Brasil están exentos por reciprocidad, los argentinos no. Aparte se pagan 55,70 UI por el certificado migratorio que te pide la Dirección Nacional de Identificación Civil, y 225,60 UI por cada permiso de reingreso si salís del país mientras el trámite sigue abierto. La cédula por primera vez cuesta $ 456 desde el 1 de julio de 2026. Un último costo que no figura en ninguna tabla: si no comparecés a la audiencia en el horario agendado, perdés lo que pagaste.',
+        body: 'La residencia permanente Mercosur cuesta 557,30 UI y la cédula por primera vez, $ 456 desde el 1 de julio de 2026. Aparte se paga el certificado migratorio: 55,70 UI.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Certificado migratorio:** te lo pide la Dirección Nacional de Identificación Civil.',
+              '**Permiso de reingreso:** 225,60 UI por cada uno, si salís del país mientras el trámite sigue abierto.',
+              '**Exentos de la residencia:** los nacionales de Paraguay y Brasil, por reciprocidad. Los argentinos no.',
+              '**Importe en pesos:** el arancel de la residencia está en Unidades Indexadas (UI) y cambia con ellas. La ficha aclara además que el valor se reajusta cada semestre.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El valor de la residencia sale de la ficha de Migración actualizada el 12 de marzo de 2026.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'No faltes a la audiencia',
+            text: 'Si no comparecés en el horario agendado, perdés lo que pagaste. Este costo no figura en ninguna tabla.',
+          },
+        ],
         table: {
           headers: ['Concepto', 'Importe', 'Vigencia'],
           rows: [
@@ -237,15 +446,75 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'La cédula no espera a que salga la residencia',
-        body: 'Es lo que más se pregunta cuando alguien llega sin documento uruguayo. No hace falta esperar la resolución: el Documento Nacional de Identidad por primera vez para personas nacidas en el exterior se tramita con el certificado de residencia en trámite que expide Migración. Además te piden el testimonio de tu partida de nacimiento inscripta en la sección extranjeros del Registro Civil; si todavía no está inscripta, la ficha admite expedir un documento provisorio con el certificado de residencia y la partida traducida y apostillada, o un certificado consular. Esa cédula es provisoria por norma: el artículo 15 del Decreto 501/978 dice que al extranjero con el trámite de Migración sin terminar se le expide "con carácter de provisoria", y el Decreto 208/013 fijó su vigencia inicial en dos años, "pudiendo renovarse hasta en dos oportunidades, por el plazo de un año cada una". Los mayores de 10 años la retiran a partir de 5 días hábiles, con un máximo de 90 días.',
+        body: 'No hace falta esperar la resolución: si naciste en el exterior, sacás la primera cédula con el certificado de residencia en trámite que expide Migración. Es provisoria y su vigencia inicial es de dos años.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Nombre del trámite:** Documento Nacional de Identidad por primera vez para personas nacidas en el exterior.',
+              '**También te piden:** el testimonio de tu partida de nacimiento inscripta en la sección extranjeros del Registro Civil.',
+              '**Si no está inscripta:** la ficha admite un documento provisorio con el certificado de residencia y la partida traducida y apostillada, o un certificado consular.',
+              '**Retiro:** los mayores de 10 años la retiran a partir de 5 días hábiles, con un máximo de 90 días.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El artículo 15 del Decreto 501/978 dice que al extranjero con el trámite de Migración sin terminar se le expide "con carácter de provisoria".',
+          },
+          {
+            type: 'text',
+            text: 'El Decreto 208/013 fijó la vigencia inicial, "pudiendo renovarse hasta en dos oportunidades, por el plazo de un año cada una".',
+          },
+        ],
       },
       {
         heading: '¿Cuánto tarda Migración en resolver?',
-        body: 'La ficha del trámite no publica un plazo: dice que la solicitud y la documentación enviada será analizada por la Dirección Nacional de Migración, y nada más. La ley sí pone uno. El artículo 33 de la Ley 18.250, en su texto vigente, dice que "El Ministerio del Interior deberá expedirse sobre el otorgamiento de la residencia solicitada en un plazo no mayor a noventa días hábiles". Es la vara con la que se puede medir un expediente que se estira. Que la cédula provisoria dure dos años y se pueda renovar dos veces más tampoco es un detalle administrativo: el Decreto 208/013 explica en sus considerandos que amplió el plazo porque el anterior no alcanzaba para obtener la residencia permanente. Y una advertencia de la ficha de Migración que conviene tener presente desde el primer día: la cédula de residente en trámite no se renueva si no cumpliste con la totalidad de los requisitos, así que dejar papeles pendientes se paga cuando vence el documento.',
+        body: 'La ficha del trámite no publica un plazo. La ley sí: el Ministerio del Interior tiene hasta noventa días hábiles para expedirse.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué dice la ficha:** sólo que la Dirección Nacional de Migración analizará la solicitud y la documentación enviada.',
+              '**Qué dice la ley:** "El Ministerio del Interior deberá expedirse sobre el otorgamiento de la residencia solicitada en un plazo no mayor a noventa días hábiles".',
+              '**Dónde está:** artículo 33 de la Ley 18.250, texto vigente. Te sirve para medir un expediente que se estira.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'La cédula provisoria dura dos años y se puede renovar dos veces más. El Decreto 208/013 explica en sus considerandos que amplió el plazo porque el anterior no alcanzaba para obtener la residencia permanente.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'No dejes papeles pendientes',
+            text: 'Según la ficha de Migración, la cédula de residente en trámite no se renueva si no cumpliste con la totalidad de los requisitos.',
+          },
+        ],
       },
       {
         heading: 'Viví años sin regularizar: ¿me pueden expulsar?',
-        body: 'Es la pregunta que frena a mucha gente, y la ley la contesta mejor que los foros. Quedarse en el país después de vencido el plazo de permanencia autorizado es, efectivamente, una causal de expulsión: la enumera el literal C del artículo 51 de la Ley 18.250. Pero el artículo 52, con la redacción de la Ley 20.212, obliga a la Dirección Nacional de Migración, en ese caso, a intimarte antes a regularizar tu situación "en un plazo perentorio de sesenta días corridos", atendiendo a las circunstancias del caso, como el parentesco con un nacional y tus condiciones personales y sociales. El artículo 9 aclara que la irregularidad migratoria no te impide acceder a la justicia ni a los establecimientos de salud. Y para un argentino, la categoría de residente permanente sale de la nacionalidad, no de cuánto tiempo estuvo en regla. La ficha de la residencia Mercosur no menciona recargos por el tiempo irregular anterior. Cuanto antes empieces, antes tenés cédula.',
+        body: 'Quedarte con el plazo de permanencia vencido es causal de expulsión, pero antes la Dirección Nacional de Migración está obligada a intimarte a regularizar tu situación.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**La causal:** literal C del artículo 51 de la Ley 18.250.',
+              '**Plazo de la intimación:** "en un plazo perentorio de sesenta días corridos", según el artículo 52, con la redacción de la Ley 20.212.',
+              '**Qué se atiende:** las circunstancias del caso, como el parentesco con un nacional y tus condiciones personales y sociales.',
+              '**Justicia y salud:** el artículo 9 aclara que la irregularidad migratoria no te impide acceder a la justicia ni a los establecimientos de salud.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Para un argentino, la categoría de residente permanente sale de la nacionalidad, no de cuánto tiempo estuvo en regla. Cuanto antes empieces, antes tenés cédula.',
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Recargos por el tiempo irregular',
+            text: 'La ficha de la residencia Mercosur no los menciona.',
+          },
+        ],
         links: [
           {
             label: 'Ciudadanía legal: requisitos y plazos',
@@ -364,19 +633,102 @@ export const tramitesGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Dónde se reserva: un trámite en dos etapas',
-        body: 'El casamiento civil lo celebra un Oficial del Registro de Estado Civil, y la reserva no es un solo paso. En la primera etapa van la pareja y los cuatro testigos a comenzar el expediente, y en ese momento sólo se pagan los edictos que se publican en el Diario Oficial. En la segunda etapa se agenda otra visita, "como mínimo después de los 8 días hábiles contados desde la primera publicación del Edicto", se paga el resto y se fija ante el Oficial la fecha de la ceremonia. La inscripción se hace "como máximo dentro de los tres (3) meses previos a la fecha de celebrar el matrimonio", así que no sirve empezar con un año de anticipación. En Montevideo todo arranca por internet, con agenda en Sarandí 428 y la oficina asignada según la inicial del primer apellido. En el interior se va directo al Registro Civil del municipio o, en las localidades sin municipio, al de la capital departamental.',
+        body: 'Se reserva en el Registro de Estado Civil y lleva dos visitas: una para comenzar el expediente y otra para fijar la fecha. En Montevideo empezás por internet; en el interior vas directo al Registro Civil.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Comenzar el expediente',
+                text: 'Van la pareja y los cuatro testigos. En ese momento sólo se pagan los edictos que se publican en el Diario Oficial.',
+              },
+              {
+                title: 'Fijar la ceremonia',
+                text: 'Se agenda otra visita "como mínimo después de los 8 días hábiles contados desde la primera publicación del Edicto". Se paga el resto y se fija la fecha ante el Oficial del Registro, que celebra el casamiento.',
+              },
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Montevideo:** agenda en Sarandí 428 y oficina asignada según la inicial del primer apellido.',
+              '**Interior:** Registro Civil del municipio o, en las localidades sin municipio, el de la capital departamental.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'No empieces un año antes',
+            text: 'La inscripción se hace "como máximo dentro de los tres (3) meses previos a la fecha de celebrar el matrimonio".',
+          },
+        ],
       },
       {
         heading: 'Los testigos: cuántos, quiénes y qué les preguntan',
-        body: 'Son cuatro, mayores de 18 años, y la ficha dice que pueden ser "parientes o amigos"; cada uno lleva su documento de identidad. Tienen que estar en la primera etapa y el día de la ceremonia. Lo que les toca es declarar, y la ficha dice qué: "El domicilio de los contrayentes, sean éstos uruguayos o extranjeros, se probará mediante la declaración de los testigos propuestos". Es todo lo que la ficha les atribuye, así que no hay nada que estudiar antes de ir, más allá de conocer los datos que van a declarar. La ficha resuelve también el problema clásico del testigo que falla el día del casamiento: "puede ser otro el testigo compareciente que se registrará en el mismo acto", sin reiniciar el trámite. Si querés más de cuatro, cada testigo adicional cuesta $ 1.436 según la ficha de mayo de 2026, sin importar el lugar donde se celebre el matrimonio.',
+        body: 'Son cuatro, mayores de 18 años, y pueden ser "parientes o amigos". Declaran el domicilio de los contrayentes.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué llevan:** cada uno, su documento de identidad.',
+              '**Cuándo van:** a la primera etapa y el día de la ceremonia.',
+              '**Si uno falla el día del casamiento:** "puede ser otro el testigo compareciente que se registrará en el mismo acto", sin reiniciar el trámite.',
+              '**Si querés más de cuatro:** cada adicional cuesta $ 1.436 según la ficha de mayo de 2026, sin importar dónde se celebre el matrimonio.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'La ficha dice: "El domicilio de los contrayentes, sean éstos uruguayos o extranjeros, se probará mediante la declaración de los testigos propuestos".',
+          },
+          {
+            type: 'text',
+            text: 'Es todo lo que la ficha les atribuye. No hay nada que estudiar antes, más allá de conocer los datos que van a declarar.',
+          },
+        ],
       },
       {
         heading: '¿Y si no tenés a quién llevar de testigo?',
-        body: 'La ficha no prevé un casamiento civil sin testigos: los cuatro son requisito de la primera etapa y del acto. Lo que sí da es flexibilidad sobre quiénes pueden ser. No tienen que ser familiares, porque pueden ser "parientes o amigos", y lo único que la ficha les exige es la edad y el documento de identidad. Tampoco tienen que ser los mismos de principio a fin, porque el que no puede ir a la ceremonia se sustituye en el mismo acto. Hay, sí, un criterio que pesa en la elección: lo que los testigos declaran es el domicilio de los contrayentes, así que conviene que sean personas que efectivamente lo conozcan y puedan declararlo sin dudar. Si la pareja viene de afuera y no conoce a nadie en Uruguay, conseguir esos cuatro testigos es lo primero que hay que resolver, antes de agendar la primera etapa.',
+        body: 'La ficha no prevé un casamiento civil sin testigos: los cuatro son requisito de la primera etapa y del acto. Sí da flexibilidad sobre quiénes pueden ser.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**No tienen que ser familiares:** pueden ser "parientes o amigos". La ficha sólo les exige la edad y el documento de identidad.',
+              '**No tienen que ser siempre los mismos:** el que no puede ir a la ceremonia se sustituye en el mismo acto.',
+              '**A quién elegir:** conviene que conozcan de verdad el domicilio de los contrayentes, porque es lo que declaran, y puedan declararlo sin dudar.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Si la pareja viene de afuera y no conoce a nadie en Uruguay, conseguir los cuatro testigos es lo primero que hay que resolver, antes de agendar la primera etapa.',
+          },
+        ],
       },
       {
         heading: 'Cuánto cuesta: oficina, domicilio y edictos',
-        body: 'La ficha del Registro Civil, actualizada el 29 de mayo de 2026, publica el costo del trámite además de la publicación en el Diario Oficial: $ 1.149 si el matrimonio se celebra en la oficina, desglosado en $ 670 de expediente y certificado y $ 479 de libreta matrimonial, y $ 35.130 si se celebra a domicilio, con expediente, certificado y libreta incluidos. Cada testigo por encima de los cuatro cuesta $ 1.436, y una copia del expediente matrimonial, $ 153. Los edictos se pagan aparte en la primera etapa y la ficha no cifra ese importe; la tarifa que publica IMPO, que edita el Diario Oficial, es de $ 712 con IVA incluido para los edictos matrimoniales desde el 4 de febrero de 2026, y los de matrimonio in extremis se publican sin costo. Casarse a domicilio sale más de treinta veces lo que sale en la oficina.',
+        body: 'Cuesta $ 1.149 en la oficina o $ 35.130 a domicilio, más de treinta veces más. Los edictos en el Diario Oficial se pagan aparte.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**En la oficina:** $ 670 de expediente y certificado y $ 479 de libreta matrimonial.',
+              '**A domicilio:** el precio incluye expediente, certificado y libreta.',
+              '**Testigos extra:** $ 1.436 por cada uno por encima de los cuatro.',
+              '**Copia del expediente matrimonial:** $ 153.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Estos costos son de la ficha del Registro Civil, actualizada el 29 de mayo de 2026.',
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'La ficha no cifra los edictos',
+            text: 'Se pagan en la primera etapa. IMPO, que edita el Diario Oficial, publica una tarifa de $ 712 con IVA incluido para edictos matrimoniales desde el 4 de febrero de 2026. Los de matrimonio in extremis se publican sin costo.',
+          },
+        ],
         table: {
           headers: ['Concepto', 'Importe', 'Fuente y vigencia'],
           rows: [
@@ -406,15 +758,73 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué documentos llevar',
-        body: 'La ficha del trámite pide documento de identidad a los contrayentes y a los testigos, además de agenda previa y cuatro testigos. Si alguno está divorciado, se presenta el testimonio de la partida del matrimonio anterior con la constancia del divorcio; si el divorcio fue en el extranjero, la sentencia original legalizada o apostillada y traducida. Si es viudo o viuda, la partida de matrimonio y la de defunción. Si corresponde legitimar hijos después del matrimonio, hay que presentar sus partidas al inscribirse, con el reconocimiento de ambos padres. Para los extranjeros solteros y mayores de edad, la ficha menciona el documento de identidad y, si no hablan español, la presencia de un traductor público uruguayo. Hay además una regla que sólo alcanza a las mujeres: el artículo 112 del Código Civil no permite el nuevo casamiento hasta 301 días después de la viudez o el divorcio, salvo que hayan pasado noventa días y se presente un certificado médico que acredite que no hay embarazo.',
+        body: 'Documento de identidad de los contrayentes y de los cuatro testigos, además de agenda previa. Si hay divorcio, viudez o hijos a legitimar, se suman partidas.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Divorcio:** testimonio de la partida del matrimonio anterior con la constancia del divorcio.',
+              '**Divorcio en el extranjero:** sentencia original legalizada o apostillada y traducida.',
+              '**Viudez:** partida de matrimonio y partida de defunción.',
+              '**Hijos a legitimar después del matrimonio:** sus partidas al inscribirse, con el reconocimiento de ambos padres.',
+              '**Extranjeros solteros y mayores de edad:** la ficha menciona el documento de identidad y, si no hablan español, la presencia de un traductor público uruguayo.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Espera sólo para mujeres',
+            text: 'El artículo 112 del Código Civil no les permite volver a casarse hasta 301 días después de la viudez o el divorcio, salvo que hayan pasado noventa días y presenten un certificado médico que acredite que no hay embarazo.',
+          },
+        ],
       },
       {
         heading: 'Edad mínima y quién no se puede casar',
-        body: 'Desde la Ley 20.443, de diciembre de 2025, el primer impedimento del artículo 91 del Código Civil dice: "Ser cualquiera de los contrayentes menor de dieciocho años de edad o tener dieciséis años de edad y no contar, en este último caso, con previa autorización judicial". La ficha lo baja a tierra: los menores de 16 no pueden casarse, y entre los 16 y los 18 hace falta autorización judicial. El mismo artículo enumera los demás impedimentos dirimentes: la falta de consentimiento libre, un matrimonio anterior no disuelto, el parentesco en línea recta por consanguinidad o afinidad, el parentesco entre hermanos y la condena por el homicidio de un cónyuge respecto del sobreviviente. Para todo lo demás, la ficha dirige el trámite a personas mayores de 16 años, "no importando su sexo ni nacionalidad", y aclara que el matrimonio civil se puede celebrar en cualquier lugar del país, sin importar dónde residan los contrayentes.',
+        body: 'Los menores de 16 no pueden casarse, y entre los 16 y los 18 hace falta autorización judicial. Tampoco puede casarse quien tenga otro de los impedimentos del artículo 91 del Código Civil.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Desde la Ley 20.443, de diciembre de 2025, el primer impedimento dice: "Ser cualquiera de los contrayentes menor de dieciocho años de edad o tener dieciséis años de edad y no contar, en este último caso, con previa autorización judicial".',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Consentimiento:** que falte el consentimiento libre.',
+              '**Matrimonio anterior:** que no esté disuelto.',
+              '**Parentesco en línea recta:** por consanguinidad o afinidad.',
+              '**Hermanos:** el parentesco entre ellos.',
+              '**Homicidio:** la condena por el homicidio de un cónyuge, respecto del sobreviviente.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Esos son los demás impedimentos dirimentes. Para todo lo demás, la ficha dirige el trámite a mayores de 16 años, "no importando su sexo ni nacionalidad". Se puede celebrar en cualquier lugar del país, sin importar dónde residan los contrayentes.',
+          },
+        ],
       },
       {
         heading: 'Antes de firmar: el régimen de bienes se decide antes',
-        body: 'El día del Registro Civil también queda definido, aunque no lo hablen, cómo van a quedar sus bienes. El artículo 1938 del Código Civil permite que los esposos hagan convenciones especiales, las capitulaciones matrimoniales, pero "Antes de la celebración del matrimonio", y agrega que la ley rige la asociación conyugal en cuanto a los bienes "sólo a falta de convenciones especiales". Si no firman nada, quedan en el régimen legal, la sociedad conyugal. Si prefieren separación de bienes, hay que pactarla antes del casamiento, no después, porque ya casados el camino es otro y pasa por el juzgado. La forma la fija el artículo 1943: escritura pública cuando los bienes que aporta cualquiera de los dos pasan de 500 unidades reajustables o se constituyen derechos sobre inmuebles, y en los demás casos alcanza con un documento privado firmado por los dos y tres testigos. Y si uno de los dos es extranjero, conviene saber que el casamiento no le da la ciudadanía uruguaya: le sirve para la residencia y puede acortar el plazo de la ciudadanía legal, que tiene su propia guía con los requisitos.',
+        body: 'Si no firman nada antes de casarse, el día del Registro Civil quedan en el régimen legal, la sociedad conyugal, aunque no lo hablen. Si prefieren separación de bienes, tienen que pactarla antes del casamiento.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El artículo 1938 del Código Civil permite convenciones especiales, las capitulaciones matrimoniales, pero "Antes de la celebración del matrimonio". La ley rige la asociación conyugal en cuanto a los bienes "sólo a falta de convenciones especiales".',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Escritura pública (artículo 1943):** si los bienes que aporta cualquiera de los dos pasan de 500 unidades reajustables o se constituyen derechos sobre inmuebles.',
+              '**Documento privado (artículo 1943):** alcanza en los demás casos, firmado por los dos y tres testigos.',
+              '**Si uno es extranjero:** casarse no le da la ciudadanía uruguaya. Le sirve para la residencia y puede acortar el plazo de la ciudadanía legal, que tiene su propia guía con los requisitos.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Después es por juzgado',
+            text: 'Ya casados, el camino para separar bienes es otro y pasa por el juzgado.',
+          },
+        ],
         links: [
           {
             label: 'Régimen patrimonial del matrimonio',
@@ -534,7 +944,27 @@ export const tramitesGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Hay una ley que diga cuánto hay que guardar?',
-        body: 'Para una persona que no factura, no hay una regla general de conservación de comprobantes. Lo que existen son plazos de prescripción: el tiempo durante el cual alguien te puede reclamar un pago, o vos podés reclamar algo que te deben. El comprobante vale mientras ese reloj corre, porque es la prueba de que pagaste o de lo que te correspondía cobrar; pasado el plazo, deja de ser necesario para esa deuda. Por eso la respuesta útil no es un número único sino uno por tipo de papel, y cada uno sale de una norma distinta: el Código Tributario para los impuestos, la Ley 18.091 para lo laboral y el Código Civil para el alquiler y las deudas en general. La tabla resume cada caso. Hay una excepción que va al revés: los recibos de sueldo conviene guardarlos mucho más allá de cualquier plazo de reclamo, por la jubilación.',
+        body: 'No hay una regla general si sos una persona que no factura. Lo que existe son plazos de prescripción, distintos para cada tipo de papel.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'La prescripción marca durante cuánto tiempo te pueden reclamar un pago, o podés reclamar vos algo que te deben. Mientras corre, el comprobante prueba que pagaste o lo que te correspondía cobrar. Pasado el plazo, deja de ser necesario para esa deuda.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Impuestos:** Código Tributario.',
+              '**Laboral:** Ley 18.091.',
+              '**Alquiler y deudas en general:** Código Civil.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Excepción: recibos de sueldo',
+            text: 'Conviene guardarlos mucho más allá de cualquier plazo de reclamo, por la jubilación.',
+          },
+        ],
         table: {
           headers: ['Papel', 'Cuánto guardarlo', 'Norma'],
           rows: [
@@ -573,7 +1003,26 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Impuestos: cinco años, pero contados desde el 31 de diciembre',
-        body: 'El artículo 38 del Código Tributario dice que el derecho al cobro de los tributos "prescribirá a los cinco años contados a partir de la terminación del año civil en que se produjo el hecho gravado". El detalle está en el punto de partida: no se cuentan cinco años desde que presentaste la declaración ni desde que pagaste, sino desde el cierre del año en que ocurrió lo que genera el impuesto. Los comprobantes del IRPF por lo que ganaste en 2021, por ejemplo, conviene tenerlos hasta que termine 2026. El mismo artículo estira el plazo a diez años cuando el contribuyente haya incurrido en defraudación o no cumpla con las obligaciones de inscribirse, de denunciar el hecho generador o de presentar las declaraciones. O sea que si estabas obligado a declarar y no lo hiciste, el reloj que te corre es el de diez. Esto vale para los papeles que respaldan lo que declaraste o lo que te retuvieron.',
+        body: 'Guardalos cinco años desde el cierre del año en que ocurrió lo que genera el impuesto, no desde que declaraste o pagaste. En algunos casos el plazo es de diez.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El artículo 38 del Código Tributario dice que el derecho al cobro de los tributos "prescribirá a los cinco años contados a partir de la terminación del año civil en que se produjo el hecho gravado".',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Ejemplo:** los comprobantes del IRPF por lo que ganaste en 2021 conviene tenerlos hasta que termine 2026.',
+              '**Qué papeles:** los que respaldan lo que declaraste o lo que te retuvieron.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Cuándo son diez años',
+            text: 'Según el mismo artículo, si hubo defraudación o si no cumpliste con la obligación de inscribirte, de denunciar el hecho generador o de presentar las declaraciones. Si debías declarar y no lo hiciste, te corre el de diez.',
+          },
+        ],
         links: [
           { label: 'Declaración de IRPF', to: '/declaracion-de-irpf-uruguay' },
           {
@@ -584,7 +1033,21 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Recibos de sueldo: el reloj del reclamo y el de la jubilación',
-        body: 'Para reclamarle algo a un empleador corren dos plazos de la Ley 18.091 que conviene no mezclar. El artículo 1 dice que las acciones "prescriben al año, a partir del día siguiente a aquél en que haya cesado la relación laboral": es el tiempo que tenés para mover el reclamo después de irte. El artículo 2 dice que los créditos laborales "prescriben a los cinco años, contados desde la fecha en que pudieron ser exigibles": es cuánto para atrás podés reclamar. Con eso, los recibos de un trabajo que dejaste hace más de un año ya no te sirven para demandar, salvo que antes hayas cortado el plazo, por ejemplo pidiendo audiencia de conciliación en el Ministerio de Trabajo (art. 3). Pero no los tires. El BPS acepta los recibos de sueldo como prueba cuando tu historia laboral tiene huecos: para los períodos posteriores al 1º de abril de 1996 se adjuntan a la denuncia por diferencias de salario o actividades no declaradas, y esos huecos se pueden descubrir muchos años después. Para este papel en particular, la recomendación es guardarlo siempre, aunque sea escaneado.',
+        body: 'Guardalos siempre, aunque sea escaneados. Para reclamarle a un empleador corren dos plazos de la Ley 18.091, pero ante el BPS te pueden servir muchos años después.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Tiempo para reclamar después de irte (artículo 1):** las acciones "prescriben al año, a partir del día siguiente a aquél en que haya cesado la relación laboral".',
+              '**Cuánto para atrás podés reclamar (artículo 2):** los créditos laborales "prescriben a los cinco años, contados desde la fecha en que pudieron ser exigibles".',
+              '**Si te fuiste hace más de un año:** ya no te sirven para demandar, salvo que antes hayas cortado el plazo, por ejemplo pidiendo audiencia de conciliación en el Ministerio de Trabajo (art. 3).',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El BPS los acepta como prueba cuando tu historia laboral tiene huecos. Para los períodos posteriores al 1º de abril de 1996, se adjuntan a la denuncia por diferencias de salario o actividades no declaradas.',
+          },
+        ],
         links: [
           {
             label: 'Cómo entender tu recibo de sueldo',
@@ -595,7 +1058,26 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Alquiler: cuatro años, y el último recibo vale doble',
-        body: 'El artículo 1222 del Código Civil fija en cuatro años la prescripción de "la obligación de pagar los atrasos" del precio de los arriendos, sea la finca rústica o urbana. El mismo artículo alcanza a los intereses de dinero prestado y a "todo lo que debe pagarse por años o plazos periódicos más cortos". Cada mes tiene su propio reloj, que corre desde que ese pago venció. Hay otra regla del Código que cambia qué papeles guardar: el artículo 1462 dice que, cuando el pago "deba hacerse en prestaciones parciales y en períodos determinados, el recibo o carta de pago correspondiente al último período hace presumir el pago de los anteriores, salvo la prueba en contrario". Traducido: si el mismo arrendador te reclama un mes viejo del alquiler, el recibo del último mes que le pagaste ya juega a tu favor, y quien reclama tiene que probar lo contrario, porque la presunción vale entre los mismos acreedor y deudor. Conviene igual conservar todos durante los cuatro años, y el comprobante del depósito de garantía hasta que lo recuperes. Los gastos comunes tienen una regla propia, que explica la página dedicada.',
+        body: 'Conservá todos los recibos cuatro años, contados para cada mes desde que venció ese pago. El último recibo, además, hace presumir que pagaste los meses anteriores.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Artículo 1222 del Código Civil:** fija ese plazo para "la obligación de pagar los atrasos" del precio de los arriendos, sea la finca rústica o urbana.',
+              '**También alcanza** a los intereses de dinero prestado y a "todo lo que debe pagarse por años o plazos periódicos más cortos".',
+              '**Depósito de garantía:** guardá el comprobante hasta que lo recuperes.',
+              '**Gastos comunes:** tienen una regla propia, que explica la página dedicada.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El artículo 1462 dice que, cuando el pago "deba hacerse en prestaciones parciales y en períodos determinados, el recibo o carta de pago correspondiente al último período hace presumir el pago de los anteriores, salvo la prueba en contrario".',
+          },
+          {
+            type: 'text',
+            text: 'Si el mismo arrendador te reclama un mes viejo, el recibo del último mes que le pagaste juega a tu favor y él tiene que probar lo contrario. La presunción vale entre los mismos acreedor y deudor.',
+          },
+        ],
         links: [
           { label: 'El depósito de alquiler', to: '/guias/deposito-de-alquiler-uruguay' },
           { label: 'Deuda de gastos comunes', to: '/deuda-de-gastos-comunes-uruguay' },
@@ -603,7 +1085,22 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'UTE, OSE y Antel: el plazo que no te vamos a inventar',
-        body: 'Es la pregunta más común y la que peor se contesta en los foros. No encontramos una norma que fije, para las facturas de UTE, OSE o Antel, un plazo de prescripción propio y expreso, así que no publicamos uno. Las dos reglas generales del Código Civil que podrían entrar en juego dan números muy distintos, cuatro años para lo que se paga por plazos periódicos y diez para toda acción personal por deuda, y decidir cuál corresponde a una factura de un ente público es una discusión jurídica que no vamos a zanjar acá. Lo práctico es otra cosa. Guardá siempre el comprobante de la última factura paga de cada servicio, los convenios de pago que firmes y cualquier constancia de reclamo o de baja, que son los papeles que cortan una discusión. Si pagás por débito automático o desde la app del banco, el estado de cuenta ya funciona como comprobante, y cuesta poco bajarlo en PDF.',
+        body: 'No encontramos una norma que fije un plazo de prescripción propio y expreso para las facturas de UTE, OSE o Antel, así que no publicamos uno. Guardá siempre el comprobante de la última factura paga de cada servicio.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Convenios y constancias:** guardá también los convenios de pago que firmes y cualquier constancia de reclamo o de baja. Son los papeles que cortan una discusión.',
+              '**Débito automático o app del banco:** el estado de cuenta ya funciona como comprobante, y cuesta poco bajarlo en PDF.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Por qué no hay un número',
+            text: 'Podrían entrar en juego dos reglas generales del Código Civil: cuatro años para lo que se paga por plazos periódicos y diez para toda acción personal por deuda. Cuál corresponde a una factura de un ente público es una discusión jurídica que no zanjamos acá.',
+          },
+        ],
         links: [
           { label: 'La factura de UTE', to: '/factura-de-ute-uruguay' },
           { label: 'La factura de OSE', to: '/factura-de-ose-uruguay' },
@@ -612,11 +1109,64 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'La regla general: diez años, no veinte',
-        body: 'Si escuchaste que las deudas prescriben a los veinte años, ese número no es el vigente. Desde la Ley 19.889, de julio de 2020, el artículo 1216 del Código Civil dice: "Toda acción personal por deuda exigible se prescribe por diez años, sin perjuicio de lo que al respecto dispongan leyes especiales. El tiempo comenzará a correr desde que la deuda es exigible". Es la regla que se aplica cuando no hay otra más específica, y por eso marca el techo razonable para los papeles que prueban que cancelaste algo: la constancia de cancelación de un préstamo, el recibo de un pago a un particular, el acuerdo que cerró una deuda. Para esos, diez años desde que la deuda se hizo exigible. Y fijate siempre si hay una regla más específica: el mismo artículo aclara que cede ante las leyes especiales, como pasa con los impuestos y con lo laboral, y el propio Código fija plazos más cortos, como los cuatro años del alquiler en el artículo 1222.',
+        body: 'Si no hay una regla más específica, las deudas prescriben a los diez años desde que son exigibles. Los veinte años que quizás escuchaste ya no están vigentes.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Desde la Ley 19.889, de julio de 2020, el artículo 1216 del Código Civil dice: "Toda acción personal por deuda exigible se prescribe por diez años, sin perjuicio de lo que al respecto dispongan leyes especiales. El tiempo comenzará a correr desde que la deuda es exigible".',
+          },
+          {
+            type: 'text',
+            text: 'Ese es el techo razonable para los papeles que prueban que cancelaste algo:',
+          },
+          {
+            type: 'list',
+            items: [
+              'La constancia de cancelación de un préstamo.',
+              'El recibo de un pago a un particular.',
+              'El acuerdo que cerró una deuda.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Fijate si hay otra regla',
+            text: 'El artículo cede ante las leyes especiales, como pasa con los impuestos y lo laboral. El propio Código fija plazos más cortos, como los cuatro años del alquiler (artículo 1222).',
+          },
+        ],
       },
       {
         heading: 'Cómo guardar sin llenarte la casa de papel',
-        body: 'Para el uso cotidiano, una foto legible o el PDF descargado alcanza para saber y mostrar quién cobró, cuánto, por qué concepto y en qué fecha, que es lo que se discute cuando alguien reclama un pago. Armá una carpeta por año y, dentro, una por tipo de papel: así el descarte se vuelve mecánico. Cada enero podés sacar los recibos de alquiler que vencieron hace más de cuatro años y, con el cierre del año, los respaldos de impuestos cuyo plazo de cinco años terminó, siempre que hayas declarado cuando correspondía. Lo que no se descarta con el calendario son los recibos de sueldo, las constancias de cancelación de deudas, las escrituras y todo lo que tenga que ver con la jubilación o con una herencia. Y si algún comprobante está impreso en papel térmico, como muchos tickets, escanealo pronto: esa impresión se borra con el tiempo y el papel queda en blanco justo cuando lo necesitás.',
+        body: 'Para el uso cotidiano alcanza una foto legible o el PDF descargado. Armá una carpeta por año y, dentro, una por tipo de papel.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Se tiene que ver quién cobró, cuánto, por qué concepto y en qué fecha: es lo que se discute cuando alguien reclama un pago.',
+          },
+          {
+            type: 'table',
+            caption: 'Qué podés descartar y qué no',
+            headers: [{ title: 'Papel' }, { title: 'Cuándo se descarta' }],
+            rows: [
+              ['Recibos de alquiler', 'Cada enero, los que vencieron hace más de cuatro años'],
+              [
+                'Respaldos de impuestos',
+                'Con el cierre del año, si terminó su plazo de cinco años y declaraste cuando correspondía',
+              ],
+              [
+                'Recibos de sueldo, constancias de cancelación de deudas y escrituras',
+                'No se descartan con el calendario',
+              ],
+              ['Todo lo de la jubilación o de una herencia', 'No se descarta con el calendario'],
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Escaneá pronto el papel térmico',
+            text: 'Muchos tickets usan ese papel. La impresión se borra con el tiempo y queda en blanco justo cuando lo necesitás.',
+          },
+        ],
       },
     ],
     faqs: [

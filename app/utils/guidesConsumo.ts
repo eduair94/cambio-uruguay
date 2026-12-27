@@ -18,7 +18,25 @@ export const consumoGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿La ley te da derecho a devolver algo que compraste en el local?',
-        body: 'No, y es la confusión más extendida. El derecho de arrepentimiento de cinco días hábiles del artículo 16 de la Ley 17.250 está escrito para la oferta que se hace fuera del local empresarial, por medio postal, telefónico, televisivo, informático o similar: la compra por internet, por teléfono o en un stand. El Ministerio de Economía lo resume con una frase: en la tienda física el consumidor pudo ver el producto, por lo tanto no aplica el derecho de retracto. Así que si compraste en el local y no te quedó el talle, no te gustó el color o simplemente cambiaste de idea, la ley no obliga al comercio a recibirte el producto ni a devolverte la plata. Lo que decide tu caso son otras dos cosas, que suelen jugar más a tu favor de lo que parece: la política de cambios que el propio comercio anunció, y la garantía legal si el producto sale fallado. Si la compra fue online, esta guía no es la tuya: ahí sí corren los cinco días hábiles, con las excepciones que enumera el artículo 16 bis.',
+        body: 'No. Si compraste en el local y no te quedó el talle, no te gustó el color o cambiaste de idea, la ley no obliga al comercio a recibirte el producto ni a devolverte la plata. Es la confusión más extendida.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El derecho de arrepentimiento de cinco días hábiles (artículo 16 de la Ley 17.250) es para la oferta hecha fuera del local empresarial, por medio postal, telefónico, televisivo, informático o similar: compras por internet, por teléfono o en un stand.',
+          },
+          {
+            type: 'text',
+            text: 'El Ministerio de Economía lo resume así: en la tienda física el consumidor pudo ver el producto, por lo tanto no aplica el derecho de retracto.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Política de cambios:** decide tu caso la que el propio comercio anunció. Suele jugar más a tu favor de lo que parece.',
+              '**Garantía legal:** también decide, si el producto sale fallado, y también suele jugar más a tu favor de lo que parece.',
+              '**Si compraste online:** esta guía no es la tuya. Ahí sí corren los cinco días hábiles, con las excepciones que enumera el artículo 16 bis.',
+            ],
+          },
+        ],
         links: [
           {
             label: 'Tus derechos en las compras online',
@@ -28,23 +46,149 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Lo que sí obliga al comercio: la política que anunció',
-        body: 'El MEF deja claro el punto de partida: en el marco de su política comercial, el proveedor establece libremente si acepta devoluciones o cambios, y puede no aceptarlos. Pero esa política tiene que estar informada de forma que la conozca quien compra antes de la transacción, y también quien recibe el producto, por ejemplo cuando es un regalo. Una vez anunciada, lo ata: el artículo 14 de la Ley 17.250 dice que toda información difundida por cualquier medio obliga al oferente que ordenó su difusión. Traducido al mostrador: si el cartel de la caja, el ticket o la web de la tienda dicen que hay cambios dentro de los treinta días, eso es exigible aunque hoy el vendedor te diga otra cosa. Por eso, cuando te niegan un cambio, lo primero es sacarle una foto al cartel o guardar la captura de la política publicada, con fecha. Si la tienda nunca informó nada, lo que tenés es la buena voluntad del comercio, no un derecho.',
+        body: 'Según el MEF, el comercio establece libremente si acepta cambios o devoluciones, y puede no aceptarlos. Pero la política que anunció lo obliga.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Cuándo informarla:** quien compra tiene que conocerla antes de la transacción.',
+              '**Si es un regalo, por ejemplo:** también tiene que poder conocerla quien recibe el producto.',
+              '**Por qué lo ata:** según el artículo 14 de la Ley 17.250, toda información difundida por cualquier medio obliga al oferente que ordenó su difusión.',
+              '**Ejemplo:** si el cartel de la caja, el ticket o la web dicen que hay cambios dentro de los treinta días, es exigible aunque hoy el vendedor te diga otra cosa.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Si te niegan un cambio, lo primero es sacarle una foto al cartel o guardar la captura de la política publicada, con fecha.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si nunca informó nada',
+            text: 'Lo que tenés es la buena voluntad del comercio, no un derecho.',
+          },
+        ],
       },
       {
         heading: 'Ticket, plazo y liquidaciones: lo que te pueden exigir',
-        body: 'Dentro de esa libertad, el MEF enumera lo que el comercio puede hacer: no proponer cambios ni devoluciones, restringirlos a productos que no estén en liquidación o saldos, pedir siempre el ticket de compra o de cambio para hacerlos efectivos, y fijar un plazo máximo para efectuarlos. La condición es la misma de antes: que lo haya informado antes de que pagaras. Por eso el ticket de cambio que te dan al comprar un regalo no es un detalle, es lo que te permite hacer valer la política. En las liquidaciones hay un matiz que conviene tener claro. Si la prenda estaba marcada como saldo con una falla, el artículo 19 de la ley obliga a indicar esa circunstancia en forma clara y visible, y el artículo 37 deja fuera del reclamo los vicios aparentes que aceptaste expresamente. Si al comprar aceptaste expresamente esa falla, ya no la podés reclamar; un defecto distinto que aparezca después, sí.',
+        body: 'Según el MEF, el comercio puede no proponer cambios ni devoluciones, exigir el ticket, fijar un plazo máximo o excluir productos en liquidación o saldos. En todos los casos, tiene que haberlo informado antes de que pagaras.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué ticket:** el de compra o el de cambio. Te lo puede pedir siempre para hacer efectivo el cambio o la devolución.',
+              '**Si es un regalo:** el ticket de cambio que te dan al comprar es lo que te permite hacer valer la política.',
+              '**Saldos con falla:** si la prenda estaba marcada así, el artículo 19 de la ley obliga a indicar esa circunstancia en forma clara y visible.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Fallas que aceptaste al comprar',
+            text: 'El artículo 37 deja fuera del reclamo los vicios aparentes que aceptaste expresamente: esa falla ya no la podés reclamar. Un defecto distinto que aparezca después, sí.',
+          },
+        ],
       },
       {
         heading: 'Vale o efectivo, y a qué precio se hace el cambio',
-        body: 'Tres criterios del MEF resuelven la mayoría de las discusiones de mostrador. Primero, si el comercio te da un vale de cambio en lugar del dinero, ese vale no puede tener vencimiento: el Ministerio explica que, si venciera sin usarse, habría un enriquecimiento injusto del comercio, que cobró sin entregar nada a cambio. El mismo razonamiento aplica a las gift cards: si no se usan, la tienda no se puede quedar con esa plata. Segundo, si compraste en promoción, por ejemplo con descuento del IVA, en un Black Friday o con el descuento de una tarjeta, para el cambio se toma el precio del producto sin el descuento, el precio de lista. Tercero, si lo que corresponde es una devolución de dinero, el monto es el efectivamente pagado, no el de lista. O sea: cambiar algo que pagaste rebajado te da crédito por su precio de lista, y devolverlo te reintegra lo que pagaste.',
+        body: 'Según el MEF, si te dan un vale en lugar del dinero, no puede tener vencimiento. Si compraste en promoción, el cambio se hace por el precio de lista y la devolución de dinero, por lo que pagaste.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Qué monto se toma',
+            headers: [{ title: 'Caso' }, { title: 'Monto' }],
+            rows: [
+              [
+                'Cambio de algo comprado en promoción (descuento del IVA, Black Friday o descuento de una tarjeta, por ejemplo)',
+                'Precio de lista, sin el descuento',
+              ],
+              [
+                'Devolución de dinero, si corresponde',
+                'Lo efectivamente pagado, no el precio de lista',
+              ],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Por qué no vence el vale:** el Ministerio explica que, si venciera sin usarse, habría un enriquecimiento injusto del comercio, que cobró sin entregar nada a cambio.',
+              '**Gift cards:** aplica el mismo razonamiento. Si no se usan, la tienda no se puede quedar con esa plata.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Si el producto sale fallado, no dependés de ninguna política',
-        body: 'Todo lo anterior es para el cambio por gusto. Cuando el producto tiene un defecto la situación es otra, y un cartel que diga que no se aceptan cambios no te quita nada: frente al incumplimiento, el artículo 33 de la Ley 17.250 te deja elegir entre exigir el cumplimiento, aceptar otro producto o la reparación, o resolver el contrato con la restitución de lo pagado actualizada, con derecho además a daños y perjuicios. La elección es tuya, así que el comercio no te puede imponer un vale. Lo que sí tiene reloj es el reclamo. Por el artículo 37, los vicios aparentes caducan a los treinta días si el producto no es duradero y a los noventa si lo es, contados desde la entrega; los vicios ocultos tienen que evidenciarse dentro de seis meses y caducan a los tres meses de manifestarse. En los aparentes, reclamar por escrito ante el proveedor interrumpe el plazo hasta que te lo niegue en forma inequívoca.',
+        body: 'Si el producto tiene un defecto, elegís vos la solución y el comercio no te puede imponer un vale. Un cartel que diga que no se aceptan cambios no te quita nada: eso es para el cambio por gusto.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Exigir el cumplimiento:** es una de las opciones que te da el artículo 33 de la Ley 17.250 frente al incumplimiento.',
+              '**Aceptar otro producto o la reparación.**',
+              '**Resolver el contrato:** con la restitución de lo pagado, actualizada.',
+              '**Daños y perjuicios:** es un derecho que se suma a la opción que elijas.',
+            ],
+          },
+          { type: 'text', text: 'El reclamo sí tiene plazo, y lo fija el artículo 37.' },
+          {
+            type: 'table',
+            caption: 'Plazos para reclamar',
+            headers: [{ title: 'Defecto' }, { title: 'Plazo' }],
+            rows: [
+              ['Aparente, producto no duradero', 'Caduca a los treinta días desde la entrega'],
+              ['Aparente, producto duradero', 'Caduca a los noventa días desde la entrega'],
+              [
+                'Oculto',
+                'Tiene que evidenciarse dentro de seis meses y caduca a los tres meses de manifestarse',
+              ],
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Reclamá por escrito',
+            text: 'En los vicios aparentes, reclamar por escrito ante el proveedor interrumpe el plazo hasta que te lo niegue en forma inequívoca.',
+          },
+        ],
       },
       {
         heading: 'Cómo reclamar si te niegan el cambio',
-        body: 'Empezá por el comercio y por escrito: un mail o un mensaje donde digas qué compraste, cuándo, qué política anunciaba la tienda y qué pedís, con la foto del cartel o la captura de la web y el ticket adjuntos. Si es un defecto, ese reclamo escrito es además lo que interrumpe el plazo de los vicios aparentes. Si no te responden o te lo niegan, el reclamo ante Defensa del Consumidor se hace en línea en gub.uy, no tiene costo y pide Usuario gub.uy de nivel intermedio, cédula digital, Identidad Digital de Abitab o TuID de Antel. El propio trámite estima una duración total de 45 días corridos, y pasados 15 días hábiles desde que la oficina le envía tu reclamo al proveedor podés consultar el estado al 0800 7005. Antes de iniciarlo conviene saber qué puede hacer el organismo por vos y qué no, porque eso cambia lo que le pedís: lo tenemos explicado en la página de Defensa del Consumidor.',
+        body: 'Reclamá primero al comercio, por escrito. Si no te responden o te lo niegan, reclamá ante Defensa del Consumidor en línea en gub.uy, sin costo.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Escribile al comercio',
+                text: 'Mandá un mail o un mensaje que diga qué compraste, cuándo, qué política anunciaba la tienda y qué pedís. Adjuntá el ticket y la foto del cartel o la captura de la web.',
+              },
+              {
+                title: 'Mirá qué puede hacer el organismo',
+                text: 'Antes de iniciar el trámite, conviene saber qué puede hacer por vos y qué no, porque cambia lo que le pedís. Está explicado en nuestra página de Defensa del Consumidor.',
+              },
+              {
+                title: 'Iniciá el reclamo en gub.uy',
+                text: 'Pide Usuario gub.uy de nivel intermedio, cédula digital, Identidad Digital de Abitab o TuID de Antel.',
+              },
+              {
+                title: 'Consultá el estado',
+                text: 'Podés llamar al 0800 7005 pasados 15 días hábiles desde que la oficina le envía tu reclamo al proveedor.',
+              },
+            ],
+          },
+          {
+            type: 'text',
+            text: '**Duración total que estima el propio trámite:** 45 días corridos.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si es un defecto',
+            text: 'El reclamo escrito al comercio es además lo que interrumpe el plazo de los vicios aparentes.',
+          },
+        ],
         links: [
           { label: 'Qué puede hacer Defensa del Consumidor', to: '/defensa-al-consumidor-uruguay' },
           { label: 'A quién le reclamo según el problema', to: '/a-quien-le-reclamo-uruguay' },
@@ -147,30 +291,194 @@ export const consumoGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Cuánto te cobra Mercado Libre por cada venta?',
-        body: 'Publicar es gratis; lo que se paga es un cargo cuando concretás la venta. Según la página de costos de Mercado Libre Uruguay consultada en setiembre de 2026, ese cargo va de 11,5% a 17% del precio, según la categoría del producto, y se le suma un costo fijo por unidad en los productos baratos: $ 15 en los de menos de $ 500, $ 25 entre $ 500 y $ 750, y $ 40 entre $ 750 y $ 1.000, con los libros exceptuados. El precio mínimo para publicar es $ 50, o $ 20 en algunas categorías de consumo masivo. Hacé la cuenta antes de fijar el precio: en un producto de $ 800, el cargo por venta queda entre $ 92 y $ 136 según la categoría, más los $ 40 de costo fijo. Por eso un artículo de $ 300 que parece un buen negocio puede dejarte bastante menos de lo que imaginabas, y la propia plataforma sugiere armar packs o combos con lo barato. El porcentaje exacto de tu categoría aparece al publicar y en el simulador de costos de Mercado Libre.',
+        body: 'Publicar es gratis. Cuando concretás la venta pagás un cargo de 11,5% a 17% del precio, según la categoría, más un costo fijo por unidad en los productos baratos.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Costo fijo por unidad (libros exceptuados)',
+            headers: [{ title: 'Precio del producto' }, { title: 'Costo fijo' }],
+            rows: [
+              ['Menos de $ 500', '$ 15'],
+              ['Entre $ 500 y $ 750', '$ 25'],
+              ['Entre $ 750 y $ 1.000', '$ 40'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Precio mínimo para publicar:** $ 50, o $ 20 en algunas categorías de consumo masivo.',
+              '**Ejemplo con $ 800:** el cargo queda entre $ 92 y $ 136 según la categoría, más los $ 40 de costo fijo.',
+              '**Productos baratos:** uno de $ 300 puede dejarte bastante menos de lo que imaginabas. La plataforma sugiere armar packs o combos.',
+              '**Tu porcentaje exacto:** aparece al publicar y en el simulador de costos de Mercado Libre. Hacé la cuenta antes de fijar el precio.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Datos según la página de costos de Mercado Libre Uruguay, consultada en setiembre de 2026.',
+          },
+        ],
       },
       {
         heading: '¿Hay publicaciones gratis de verdad?',
-        body: 'Existe una prueba limitada gratis, pensada para quien vende poco, con condiciones que conviene conocer antes de usarla. Según la misma página de costos, esas publicaciones duran 60 días, tienen una exposición baja en el listado y no ofrecen cuotas, y si sos MercadoLíder no las podés usar. Para productos nuevos exigen no tener más de 5 ventas concretadas en el último año, y para usados no más de 20; en los dos casos el stock por publicación es de una unidad y el máximo es de diez publicaciones simultáneas. Es una buena puerta para vender las cosas de tu casa, no para armar un negocio: la baja exposición hace que el artículo aparezca menos, y la falta de cuotas le resta atractivo frente a una publicación paga, que por defecto ofrece hasta 12 cuotas sin recargo según el banco y la tarjeta del comprador.',
+        body: 'Sí, pero es una prueba limitada para quien vende poco. Sirve para vender las cosas de tu casa, no para armar un negocio.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Límites según el tipo de producto',
+            headers: [{ title: 'Condición' }, { title: 'Nuevos' }, { title: 'Usados' }],
+            rows: [
+              ['Ventas concretadas en el último año', 'No más de 5', 'No más de 20'],
+              ['Stock por publicación', 'Una unidad', 'Una unidad'],
+              ['Publicaciones simultáneas', 'Hasta diez', 'Hasta diez'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Duración:** 60 días.',
+              '**Exposición baja:** el artículo aparece menos en el listado.',
+              '**Sin cuotas:** resta atractivo frente a una paga, que por defecto ofrece hasta 12 cuotas sin recargo según el banco y la tarjeta del comprador.',
+              '**MercadoLíder:** si lo sos, no las podés usar.',
+            ],
+          },
+          { type: 'text', text: 'Condiciones según la misma página de costos de Mercado Libre.' },
+        ],
       },
       {
         heading: 'Envíos: qué te pagan si entregás vos con Flex',
-        body: 'Con Envíos Flex la logística es tuya: entregás con tu propio vehículo o contratás un servicio aparte, y la idea es ofrecer envíos rápidos. A cambio, Mercado Libre te da dinero para cubrir el envío. Según su nota de tarifas de Flex consultada en setiembre de 2026, en productos nuevos y usados de hasta $ 1.000 y en publicaciones gratuitas le cobra el envío al comprador y te acredita $ 169 si la entrega es en una zona cercana a tu domicilio, $ 200 si es de media distancia y $ 290 si es lejana. En productos nuevos desde $ 1.000 el envío es gratis para el comprador y lo que recibís es un descuento en la comisión, según tu reputación, de hasta $ 33,8, $ 40 o $ 58 según la zona. El monto es por venta y no por producto, y se acredita a los dos días de marcar la entrega como realizada. Antes de activarlo, compará esos montos con lo que te cuesta de verdad cada viaje.',
+        body: 'Mercado Libre te acredita $ 169, $ 200 o $ 290 por venta según la zona. En productos nuevos desde $ 1.000, lo que recibís es un descuento en la comisión.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Qué recibís según la zona de entrega, contada desde tu domicilio',
+            headers: [
+              { title: 'Zona' },
+              { title: 'Nuevos y usados de hasta $ 1.000 y publicaciones gratuitas' },
+              { title: 'Nuevos desde $ 1.000 (descuento según tu reputación)' },
+            ],
+            rows: [
+              ['Cercana', '$ 169', 'Hasta $ 33,8'],
+              ['Media distancia', '$ 200', 'Hasta $ 40'],
+              ['Lejana', '$ 290', 'Hasta $ 58'],
+              ['Quién paga el envío', 'El comprador', 'Gratis para el comprador'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Quién entrega:** vos, con tu propio vehículo o con un servicio que contratás aparte. La idea es ofrecer envíos rápidos.',
+              '**Cómo se cuenta:** el monto es por venta, no por producto.',
+              '**Cuándo se acredita:** a los dos días de marcar la entrega como realizada.',
+              '**Antes de activarlo:** compará esos montos con lo que te cuesta de verdad cada viaje.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Montos según la nota de tarifas de Flex de Mercado Libre, consultada en setiembre de 2026.',
+          },
+        ],
       },
       {
         heading: '¿Cuándo cobrás y cómo retirás la plata?',
-        body: 'La plata de la venta entra a tu cuenta de Mercado Pago, pero no queda disponible enseguida: queda retenida mientras dura la operación. Según la ayuda de Mercado Pago consultada en setiembre de 2026, si vendés con envíos de Mercado Libre y ya entregaste, el dinero se libera a los 2 días si tenés reputación y el producto es nuevo, y a los 6 días en los demás casos. Si hacés los envíos por tu cuenta, lo que decide es avisar la entrega: si no sos MercadoLíder, con el aviso y la confirmación del comprador se libera a los 5 días, y sin aviso tarda 22 días; si sos MercadoLíder, es inmediato con aviso y confirmación, o 21 días sin aviso. Una vez disponible, el retiro a una cuenta bancaria es gratis y el dinero llega al banco al día hábil siguiente. Marcar la entrega no es un trámite menor: te puede ahorrar más de dos semanas de espera.',
+        body: 'La plata entra a tu cuenta de Mercado Pago, pero queda retenida mientras dura la operación. Una vez disponible, retirarla a una cuenta bancaria es gratis y llega al día hábil siguiente.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Cuándo se libera el dinero',
+            headers: [{ title: 'Tu caso' }, { title: 'Situación' }, { title: 'Plazo' }],
+            rows: [
+              [
+                'Envíos de Mercado Libre, ya entregado',
+                'Tenés reputación y el producto es nuevo',
+                '2 días',
+              ],
+              ['Envíos de Mercado Libre, ya entregado', 'Demás casos', '6 días'],
+              [
+                'Envíos por tu cuenta, no MercadoLíder',
+                'Con aviso y confirmación del comprador',
+                '5 días',
+              ],
+              ['Envíos por tu cuenta, no MercadoLíder', 'Sin aviso', '22 días'],
+              ['Envíos por tu cuenta, MercadoLíder', 'Con aviso y confirmación', 'Inmediato'],
+              ['Envíos por tu cuenta, MercadoLíder', 'Sin aviso', '21 días'],
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Avisá la entrega',
+            text: 'Si hacés los envíos por tu cuenta, marcar la entrega te puede ahorrar más de dos semanas de espera.',
+          },
+          {
+            type: 'text',
+            text: 'Plazos según la ayuda de Mercado Pago, consultada en setiembre de 2026.',
+          },
+        ],
       },
       {
         heading: '¿Cuándo tenés que registrarte ante DGI y BPS?',
-        body: 'Vender de vez en cuando cosas propias que ya no usás no es lo mismo que comprar para revender todos los meses. Lo segundo es una actividad comercial, y para eso hay dos puertas. La inscripción como empresa unipersonal es, según gub.uy, el trámite con el que una persona física se registra como contribuyente antes de empezar una actividad comercial, industrial o de servicios personales no profesionales: se hace en línea en BPS, dentro del mes en que empezás o hasta 10 días antes, y en 2026 genera un timbre profesional de $ 270. La otra es el Monotributo, un único pago mensual que concentra los aportes al BPS y los impuestos de la DGI, con condiciones estrictas: vender bienes y servicios exclusivamente a consumidores finales, salvo excepciones que prevé la DGI, no tener más de un dependiente y, si tenés local, que no pase de 15 metros cuadrados. No encontramos en la normativa un número de ventas a partir del cual te volvés empresa, así que desconfiá de quien te dé uno: lo que define la inscripción es que lo que hacés sea una actividad comercial.',
+        body: 'Cuando lo que hacés es una actividad comercial, como comprar para revender todos los meses. Vender de vez en cuando cosas propias que ya no usás no es lo mismo.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Para registrarte hay dos puertas: la empresa unipersonal y el Monotributo.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Unipersonal, qué es:** según gub.uy, registra a una persona física como contribuyente antes de empezar una actividad comercial, industrial o de servicios personales no profesionales.',
+              '**Unipersonal, trámite:** en línea en BPS, dentro del mes en que empezás o hasta 10 días antes. En 2026 genera un timbre profesional de $ 270.',
+              '**Monotributo, qué es:** un único pago mensual que concentra los aportes al BPS y los impuestos de la DGI.',
+              '**Monotributo, a quién vendés:** bienes y servicios exclusivamente a consumidores finales, salvo excepciones que prevé la DGI.',
+              '**Monotributo, tamaño:** no más de un dependiente y, si tenés local, que no pase de 15 metros cuadrados.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'No hay un número de ventas',
+            text: 'No encontramos en la normativa un número de ventas a partir del cual te volvés empresa. Desconfiá de quien te dé uno.',
+          },
+        ],
         links: [
           { label: 'Cómo abrir una unipersonal', to: '/guias/abrir-empresa-unipersonal-uruguay' },
         ],
       },
       {
         heading: 'Monotributo o unipersonal para vender online',
-        body: 'El Monotributo es la opción más barata para empezar, pero tiene techo. Para 2026 la DGI publicó un tope de ingresos anuales de $ 1.175.537 para el monotributista unipersonal y de $ 1.959.229 para la sociedad de hecho, con un tope de activos de $ 979.614. Es un tope de ingresos, no de ganancia, así que el número que se mira es lo que vendés. Y hay una segunda condición que muchos vendedores pasan por alto: el Monotributo exige vender exclusivamente a consumidores finales, con excepciones puntuales que enumera la DGI, de modo que si tu negocio es venderle a empresas que te piden factura, en principio no te sirve. Si tus ventas van a superar el tope o apuntás a clientes empresa, el camino es una unipersonal fuera del Monotributo: la pequeña empresa del literal E, que paga IVA mínimo y admite más ingresos, o el régimen general, cada una con otras obligaciones y otro costo. La elección tiene más matices de los que entran acá y los desarrollamos en las guías enlazadas abajo. Antes de escalar, sentate con los números de un mes real: ventas, cargo por venta, costo fijo, envíos y el aporte que te tocaría pagar.',
+        body: 'El Monotributo es lo más barato para empezar, pero tiene tope de ingresos y exige vender exclusivamente a consumidores finales, salvo excepciones puntuales que enumera la DGI. Si vas a superar el tope o apuntás a empresas, va una unipersonal fuera del Monotributo.',
+        blocks: [
+          {
+            type: 'stats',
+            stats: [
+              {
+                label: 'Tope de ingresos anuales, monotributista unipersonal',
+                value: '$ 1.175.537',
+                note: 'DGI, 2026',
+              },
+              {
+                label: 'Tope de ingresos anuales, sociedad de hecho',
+                value: '$ 1.959.229',
+                note: 'DGI, 2026',
+              },
+              { label: 'Tope de activos', value: '$ 979.614', note: 'DGI, 2026' },
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Ingresos, no ganancia:** para el tope se mira lo que vendés.',
+              '**Empresas que te piden factura:** si tu negocio es venderles a ellas, en principio el Monotributo no te sirve. Muchos vendedores pasan por alto esta condición.',
+              '**Pequeña empresa del literal E:** unipersonal fuera del Monotributo que paga IVA mínimo y admite más ingresos.',
+              '**Régimen general:** la otra opción fuera del Monotributo. Cada una tiene otras obligaciones y otro costo.',
+              '**Antes de escalar:** mirá los números de un mes real: ventas, cargo por venta, costo fijo, envíos y el aporte que te tocaría pagar.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'La elección tiene más matices: los desarrollamos en las guías enlazadas abajo.',
+          },
+        ],
         links: [
           {
             label: 'Monotributo: qué es y cuándo conviene',
@@ -264,7 +572,28 @@ export const consumoGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Cada cuánto se paga la patente y cuándo vence en 2027?',
-        body: 'La patente se paga en seis cuotas, una cada dos meses, en los meses impares: enero, marzo, mayo, julio, setiembre y noviembre. Lo dice el artículo 21 del Texto Ordenado del SUCIVE 2027, que el Congreso de Intendentes publicó el 9 de diciembre de 2026, y vale para autos, motos y camionetas. Lo que falta es el día exacto de cada cuota: al 25 de diciembre de 2026 el SUCIVE seguía mostrando el calendario 2026, en el que la primera venció el 20 de enero. Los descuentos no cambian: 20% si pagás el año entero en un solo acto, dentro del plazo de la primera cuota, o 10% sobre cada cuota que pagues en fecha, y no se acumulan (artículo 31). Así que la decisión de pagar contado se toma en enero. El valor tampoco cambia para los vehículos a nafta o gasoil: el plenario del 15 de noviembre de 2026 mantuvo el de 2026 en todas las categorías. Los eléctricos 0 km sí cambian: 3% si valen menos de US$ 19.000 sin IVA, 4% hasta US$ 25.000 y 5% de ahí para arriba. También anunció un mes de reempadronamiento gratuito en 2027 y otro en 2028, para empadronar el vehículo en el departamento donde vive su dueño.',
+        body: 'En seis cuotas, una cada dos meses, en los meses impares: enero, marzo, mayo, julio, setiembre y noviembre. Falta el día exacto de cada una: al 25 de diciembre de 2026 el SUCIVE seguía mostrando el calendario 2026, en el que la primera venció el 20 de enero.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Los meses salen del artículo 21 del Texto Ordenado del SUCIVE 2027, que el Congreso de Intendentes publicó el 9 de diciembre de 2026. Vale para autos, motos y camionetas.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Descuento del 20%:** si pagás el año entero en un solo acto, dentro del plazo de la primera cuota. Por eso, pagar contado se decide en enero.',
+              '**Descuento del 10%:** sobre cada cuota que pagues en fecha. No se acumula con el del 20% (artículo 31). Los dos siguen igual que antes.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Nafta o gasoil:** el valor no cambia. El plenario del 15 de noviembre de 2026 mantuvo el de 2026 en todas las categorías.',
+              '**Eléctricos 0 km:** el valor sí cambia. Es 3% si valen menos de US$ 19.000 sin IVA, 4% hasta US$ 25.000 y 5% de ahí para arriba.',
+              '**Reempadronamiento gratuito:** el mismo plenario anunció un mes en 2027 y otro en 2028, para empadronar el vehículo en el departamento donde vive su dueño.',
+            ],
+          },
+        ],
         links: [
           { label: 'Calculadora de patente', to: '/calculadora-de-patente-uruguay' },
           { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
@@ -272,26 +601,142 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'SUCIVE: cómo consultar la deuda del auto o de la moto',
-        body: 'Se hace en sucive.gub.uy, en la opción de consulta de deuda: es gratis y no pide cédula. Pide el origen del vehículo, nacional o extranjero, la matrícula, el padrón y el gobierno departamental donde está empadronado. El padrón figura en la libreta o en una factura anterior del vehículo. Es la misma consulta para autos y para motos, y es la respuesta directa a cuánto debe tu moto: el valor depende de la categoría, el modelo y el año, así que no se estima desde afuera. Si lo que querés saber es cuánto vale la patente anual y cómo se calcula, eso lo explicamos en la página de multas y patente. Las infracciones de tránsito tienen una consulta aparte en el mismo sitio, con los mismos datos. Una regla del artículo 29 del Texto Ordenado explica por qué a veces el sistema no te deja pagar solo la cuota del mes: cuando hay conceptos vencidos en más de un vencimiento se pagan primero los más antiguos, y la patente no se puede pagar si hay deuda heredada o un convenio con más de una cuota de atraso o con la última cuota vencida. Las multas y las cuotas de convenio, en cambio, se pueden pagar siempre.',
+        body: 'Entrá a sucive.gub.uy, en la opción de consulta de deuda. Es gratis, no pide cédula y es la misma consulta para autos y motos.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Datos que pide:** origen del vehículo (nacional o extranjero), matrícula, padrón y gobierno departamental donde está empadronado.',
+              '**Dónde está el padrón:** en la libreta o en una factura anterior del vehículo.',
+              '**Cuánto debe tu moto:** lo ves ahí. Depende de la categoría, el modelo y el año, así que no se estima desde afuera.',
+              '**Infracciones de tránsito:** tienen una consulta aparte en el mismo sitio, con los mismos datos.',
+              '**Valor de la patente anual:** cuánto es y cómo se calcula está en la página de multas y patente.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'A veces el sistema no te deja pagar solo la cuota del mes. Lo explica el artículo 29 del Texto Ordenado:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Varios vencimientos impagos:** si hay conceptos vencidos en más de un vencimiento, se pagan primero los más antiguos.',
+              '**Patente bloqueada:** no se puede pagar si hay deuda heredada, o un convenio con más de una cuota de atraso o con la última cuota vencida.',
+              '**Multas y cuotas de convenio:** se pueden pagar siempre.',
+            ],
+          },
+        ],
         links: [
           { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
         ],
       },
       {
         heading: 'Dónde se paga: en línea, en redes de cobranza o por débito',
-        body: 'Hay tres caminos. El primero es el pago en línea del SUCIVE, en la opción para pagar patente, convenio, infracciones y otros; al consultarlo en setiembre de 2026, los medios que ofrecía eran Banred, otros bancos y Visa para medios emitidos en Uruguay, y Visa para los emitidos en el extranjero. El segundo son las redes de cobranza: la Intendencia de Montevideo menciona Correo Uruguayo, Abitab y Redpagos. El tercero es el débito automático: según la Intendencia de Montevideo, quienes ya pagaban por débito bancario o con tarjeta hasta 2016 siguen sin trámite, y las consultas de adhesión se hacen con la tarjeta, porque la intendencia no interviene en ese proceso. Un detalle del Texto Ordenado explica varias sorpresas: el artículo 32 instituye el pago con tarjetas y débitos bancarios, pero sin financiación del SUCIVE. Si alguien te ofrece pagar la patente en cuotas con una tarjeta, esa financiación es de la tarjeta, con su propio costo, y conviene mirarlo antes de aceptarla.',
+        body: 'Hay tres caminos: el pago en línea del SUCIVE, las redes de cobranza y el débito automático.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**En línea:** en la opción para pagar patente, convenio, infracciones y otros.',
+              '**Medios emitidos en Uruguay:** Banred, otros bancos y Visa, al consultarlo en setiembre de 2026.',
+              '**Medios emitidos en el extranjero:** Visa, en esa misma consulta.',
+              '**Redes de cobranza:** la Intendencia de Montevideo menciona Correo Uruguayo, Abitab y Redpagos.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si ya tenías débito:** según la Intendencia de Montevideo, quienes pagaban por débito bancario o con tarjeta hasta 2016 siguen sin trámite.',
+              '**Para adherirte al débito:** consultá con la tarjeta, porque la intendencia no interviene en ese proceso.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Las cuotas las cobra la tarjeta',
+            text: 'El artículo 32 del Texto Ordenado instituye el pago con tarjetas y débitos bancarios, pero sin financiación del SUCIVE. Si te ofrecen cuotas con una tarjeta, la financiación es de ella: mirá su costo antes de aceptar.',
+          },
+        ],
       },
       {
         heading: '¿Puedo pagar SUCIVE con OCA?',
-        body: 'Es una de las preguntas que más se buscan, y la respuesta depende de por dónde pagues. En el pago en línea del SUCIVE, la única marca de tarjeta que figuraba como opción al consultarlo en setiembre de 2026 era Visa, junto con Banred y la opción de otros bancos; OCA no aparece como medio propio. Eso no quiere decir que no haya forma: la Intendencia de Montevideo deriva las consultas de adhesión al débito automático a la tarjeta de crédito, porque no interviene en ese proceso, así que la pregunta concreta hay que hacérsela a OCA o al emisor de tu tarjeta: si te adhiere al débito de la patente y en qué condiciones. Si lo que te ofrecen es un plan de cuotas, acordate del artículo 32: el SUCIVE no financia, así que el costo de esas cuotas lo pone la tarjeta. Y si buscás la bonificación del 20% por pago contado, fijate que el pago llegue en un solo acto y dentro del plazo de tu primera cuota.',
+        body: 'Depende de por dónde pagues. En el pago en línea del SUCIVE, OCA no aparece como medio propio. Por débito automático, tenés que preguntarle a OCA o al emisor de tu tarjeta.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**En línea:** al consultarlo en setiembre de 2026, la única marca de tarjeta que figuraba era Visa, junto con Banred y la opción de otros bancos.',
+              '**Débito automático:** la Intendencia de Montevideo deriva las consultas de adhesión a la tarjeta de crédito, porque no interviene en ese proceso.',
+              '**Qué preguntar:** si te adhiere al débito de la patente y en qué condiciones.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si te ofrecen cuotas:** el SUCIVE no financia (artículo 32), así que el costo lo pone la tarjeta.',
+              '**Si buscás el 20% por pago contado:** fijate que el pago llegue en un solo acto y dentro del plazo de tu primera cuota.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cómo hacer un convenio por la deuda de patente',
-        body: 'El convenio se rige por el artículo 25 del Texto Ordenado del SUCIVE 2026. Hay dos tipos: uno por multas de tránsito, que se otorga por cada multa de la boleta, y otro por patente y conceptos conexos, que se firma uno por cada departamento donde tengas deuda; si debés en varios, se firman todos en una misma operación. Se puede suscribir en cualquier departamento, sin importar dónde esté el vehículo. El saldo se paga en hasta 36 cuotas mensuales, pero antes hay una entrega inicial que se paga dentro de los tres días hábiles de firmar y no puede ser menor al total de la deuda dividido la cantidad de cuotas más una: con 36 cuotas, un treinta y sieteavo de la deuda. Mientras no pagues esa entrega el convenio queda bloqueado, y si no la pagás en plazo caduca. Después, se cae con tres cuotas de atraso y revive la deuda original. En Montevideo la Intendencia lo ofrece en línea desde Mi Montevideo o en forma presencial con agenda, y el trámite en sí no tiene costo.',
+        body: 'Firmás el convenio en cualquier departamento, sin importar dónde esté el vehículo, pagás una entrega inicial y el saldo va en hasta 36 cuotas mensuales.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Por multas de tránsito:** se otorga un convenio por cada multa de la boleta.',
+              '**Por patente y conceptos conexos:** se firma uno por cada departamento donde tengas deuda. Si debés en varios, se firman todos en una misma operación.',
+              '**En Montevideo:** la Intendencia lo ofrece en línea desde Mi Montevideo o en forma presencial con agenda. El trámite en sí no tiene costo.',
+              '**Norma:** artículo 25 del Texto Ordenado del SUCIVE 2026.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'La entrega inicial no puede ser menor al total de la deuda dividido la cantidad de cuotas más una. Con 36 cuotas, es un treinta y sieteavo de la deuda.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Cuándo perdés el convenio',
+            text: 'La entrega se paga dentro de los tres días hábiles de firmar. Hasta entonces el convenio queda bloqueado, y si no pagás en plazo caduca. Después, se cae con tres cuotas de atraso y revive la deuda original.',
+          },
+        ],
       },
       {
         heading: 'Si ya se te pasó el vencimiento',
-        body: 'Pagar tarde no es gratis, pero la diferencia entre reaccionar rápido y dejarlo estar es grande. El artículo 30 del Texto Ordenado fija una multa del 5% si pagás dentro de los cinco días hábiles siguientes al vencimiento, del 10% hasta los noventa días corridos y del 20% después, más un recargo mensual que se capitaliza día por día; el mismo artículo reduce esos porcentajes a la mitad para toda deuda que se pague desde 2019, así que en la práctica son 2,5%, 5% y 10%. El salto que más conviene evitar es el primero: pasados cinco días hábiles la multa se duplica. Además, al pagar fuera de plazo esa cuota pierde la bonificación del 10%. Si la deuda ya es de varios años el problema cambia de categoría, porque bloquea la transferencia del vehículo y puede terminar en el retiro de las placas; eso lo desarrollamos en las páginas de patente y de autos con deuda, para no repetirlo acá.',
+        body: 'Pagá dentro de los cinco días hábiles siguientes al vencimiento: la multa es de 2,5% en la práctica. Pasado ese plazo se duplica.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Multa según cuándo pagues',
+            headers: [
+              { title: 'Cuándo pagás' },
+              { title: 'Multa fijada' },
+              { title: 'En la práctica' },
+            ],
+            rows: [
+              ['Hasta cinco días hábiles', '5%', '2,5%'],
+              ['Hasta noventa días corridos', '10%', '5%'],
+              ['Después', '20%', '10%'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Por qué es la mitad:** el artículo 30 del Texto Ordenado fija las multas y también las reduce a la mitad para toda deuda que se pague desde 2019.',
+              '**Recargo:** se suma uno mensual, que se capitaliza día por día.',
+              '**Bonificación:** la cuota pagada fuera de plazo pierde la del 10%.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si debés varios años',
+            text: 'La deuda bloquea la transferencia del vehículo y puede terminar en el retiro de las placas. Lo desarrollamos en las páginas de patente y de autos con deuda.',
+          },
+        ],
         links: [
           { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
           { label: 'Comprar un auto con deuda', to: '/comprar-auto-con-deuda-uruguay' },
@@ -299,7 +744,32 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'El calendario 2026, ya cerrado',
-        body: 'La patente se paga en seis cuotas bimestrales, y desde 2013 el cobro está centralizado para todo el país. El calendario 2026 es: 20 de enero, 20 de marzo, 20 de mayo, 20 de julio, 21 de setiembre y 20 de noviembre. La quinta cuota vence el 21 porque el 20 de setiembre de 2026 cae domingo. Y cuando una fecha cae sábado, domingo o feriado, la Intendencia de Montevideo aclara que no se aplican multas ni recargos hasta pasado el primer día hábil. A eso se suman las dos bonificaciones del artículo 31 del Texto Ordenado del SUCIVE, que no se acumulan: un 20% si pagás el año entero de una vez dentro del plazo de la primera cuota que te vence, en un solo acto, y un 10% sobre lo que pagues en fecha si vas cuota por cuota. Con la sexta cuota, la del 20 de noviembre, se cerró el calendario 2026: lo que viene es la patente 2027, que se explica al principio de esta página.',
+        body: 'El calendario 2026 se cerró con la sexta cuota, la del 20 de noviembre. Lo que viene es la patente 2027, que se explica al principio de esta página.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Vencimientos 2026: seis cuotas bimestrales',
+            headers: [{ title: 'Cuota' }, { title: 'Vencimiento' }],
+            rows: [
+              ['Primera', '20 de enero'],
+              ['Segunda', '20 de marzo'],
+              ['Tercera', '20 de mayo'],
+              ['Cuarta', '20 de julio'],
+              ['Quinta', '21 de setiembre (el 20 cae domingo)'],
+              ['Sexta', '20 de noviembre'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si la fecha cae sábado, domingo o feriado:** la Intendencia de Montevideo aclara que no se aplican multas ni recargos hasta pasado el primer día hábil.',
+              '**20% de bonificación:** si pagás el año entero de una vez, en un solo acto, dentro del plazo de la primera cuota que te vence.',
+              '**10% de bonificación:** sobre lo que pagues en fecha, si vas cuota por cuota.',
+              '**No se acumulan:** las dos bonificaciones son del artículo 31 del Texto Ordenado del SUCIVE.',
+              '**Cobro centralizado:** desde 2013, para todo el país.',
+            ],
+          },
+        ],
       },
     ],
     steps: [
@@ -427,19 +897,100 @@ export const consumoGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Libreta, documento de compraventa e inscripción',
-        body: 'El documento de compraventa, su inscripción en la Dirección General de Registros y la libreta de la intendencia cumplen funciones diferentes. El documento recoge la compra; su inscripción da publicidad registral al acto. La libreta identifica al titular ante la intendencia: cambiarla de nombre no sustituye la inscripción de la compraventa. El Registro de Vehículos Automotores también anota otros actos, como prendas y embargos específicos, según el artículo 25 de la Ley 16.871. Por eso, antes de comprar un auto «sin títulos», conviene aclarar qué falta: la documentación de la compra o su inscripción. Cuando alguien dice que un auto no tiene títulos, casi siempre quiere decir lo segundo: que ninguna de sus ventas se inscribió en el Registro, aunque la libreta haya cambiado de nombre varias veces.',
+        body: 'Son tres cosas distintas: el documento recoge la compra, la inscripción en la Dirección General de Registros le da publicidad registral y la libreta te identifica como titular ante la intendencia.',
+        blocks: [
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'La libreta no alcanza',
+            text: 'Cambiar la libreta de nombre no sustituye la inscripción de la compraventa.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Auto «sin títulos»:** antes de comprarlo, conviene aclarar qué falta, si la documentación de la compra o su inscripción.',
+              '**Qué suele querer decir:** casi siempre, que ninguna de sus ventas se inscribió en el Registro, aunque la libreta haya cambiado de nombre varias veces.',
+              '**Qué más se anota:** el Registro de Vehículos Automotores también anota otros actos, como prendas y embargos específicos (artículo 25 de la Ley 16.871).',
+            ],
+          },
+        ],
       },
       {
         heading: '¿Es obligatorio hacer el título?',
-        body: 'No. La DGR describe la inscripción como voluntaria, y el artículo 85 de la Ley 16.871 dice a quién le toca: el adquirente «tiene la carga de la registración y será responsable ante el enajenante si no lo hiciere». O sea que, si comprás y no inscribís, el riesgo lo asumís vos. Esto se refiere a la inscripción registral, no a prescindir de la documentación de la compra ni de los requisitos para cambiar la libreta. La ficha común de cambio de titularidad de Montevideo pide título inscripto definitivamente o testimonio notarial. Existe también un trámite por parte de la persona vendedora, limitado a vehículos con afectación Particular, Transporte Profesional de Carga o Turismo, que admite otras opciones documentales. Entre ellas hay documentos notariales que acreditan la venta o promesa y la entrega del vehículo; hay que cumplir las condiciones de la ficha correspondiente, y no es una vía general sin documentos. En Maldonado, en cambio, alcanza con acreditar titularidad o representación: que se presente el titular, un apoderado con carta poder certificada, que vale hasta un año, o el título original inscripto. Fuentes sobre inscripción registral y trámites de Montevideo consultadas el 7/11/2026.',
+        body: 'No. La DGR describe la inscripción como voluntaria, pero si comprás y no inscribís, el riesgo lo asumís vos.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El artículo 85 de la Ley 16.871 dice que el adquirente «tiene la carga de la registración y será responsable ante el enajenante si no lo hiciere».',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Voluntaria es sólo la inscripción',
+            text: 'Esto no te permite prescindir de la documentación de la compra ni de los requisitos para cambiar la libreta.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Montevideo, trámite común:** la ficha de cambio de titularidad pide título inscripto definitivamente o testimonio notarial.',
+              '**Montevideo, trámite por la parte vendedora:** sólo para vehículos con afectación Particular, Transporte Profesional de Carga o Turismo. Admite otras opciones documentales.',
+              '**Qué admite ese trámite:** entre otras opciones, documentos notariales que acreditan la venta o promesa y la entrega del vehículo.',
+              '**Límite de ese trámite:** hay que cumplir las condiciones de su ficha. No es una vía general sin documentos.',
+              '**Maldonado:** alcanza con acreditar titularidad o representación. Sirve que se presente el titular, o un apoderado con carta poder certificada (vale hasta un año), o el título original inscripto.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Fuentes sobre inscripción registral y trámites de Montevideo consultadas el 7/11/2026.',
+          },
+        ],
       },
       {
         heading: 'Qué te protege el título frente a un embargo',
-        body: 'Lo que compra la inscripción es protección: según el artículo 54 de la Ley 16.871, los actos registrados son oponibles a terceros desde su presentación al Registro, con las reglas de prioridad de ese mismo artículo, y el artículo 25 permite inscribir embargos específicos y otras medidas cautelares. Si tu compra no consta inscripta, un embargo sobre el vehículo puede anotarse aunque la libreta ya esté a tu nombre. El manual de la DGR prevé que un oficio de embargo ingrese como primera inscripción cuando no hay un título inscripto anterior. Su Resolución 40/2021 aclara que, en ese caso, no se controla que el embargado coincida con el titular municipal. La inscripción permite hacer valer la compra frente a terceros conforme a las reglas de publicidad y prioridad registral. Tener o no tener una compraventa inscripta no determina por sí solo el resultado de un embargo concreto: hay que revisar los antecedentes y las fechas de los actos.',
+        body: 'La inscripción te permite hacer valer la compra frente a terceros, según las reglas de publicidad y prioridad registral. Pero tenerla o no tenerla no define por sí sola el resultado de un embargo concreto.',
+        blocks: [
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si tu compra no está inscripta',
+            text: 'Un embargo sobre el vehículo puede anotarse aunque la libreta ya esté a tu nombre.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Desde cuándo protege:** los actos registrados son oponibles a terceros desde su presentación al Registro, con las reglas de prioridad del mismo artículo (artículo 54 de la Ley 16.871).',
+              '**Qué se puede inscribir:** embargos específicos y otras medidas cautelares (artículo 25).',
+              '**Sin título inscripto anterior:** el manual de la DGR prevé que un oficio de embargo ingrese como primera inscripción.',
+              '**Sin control de titular:** en ese caso no se controla que el embargado coincida con el titular municipal, aclara la Resolución 40/2021 de la DGR.',
+              '**Ante un embargo concreto:** hay que revisar los antecedentes y las fechas de los actos.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cuánto sale: lo que cobra el Registro y lo que no está publicado',
-        body: 'El costo tiene tres partes, y sólo dos tienen precio publicado. La primera es la tasa del Registro por inscribir la compraventa: según la ficha del trámite en gub.uy consultada en setiembre de 2026, son $ 2.530 en trámite normal y $ 3.812 en urgentísimo. La segunda es la intendencia, si además cambiás la libreta: en 2026 la libreta de circulación cuesta $ 1.779,52 en Montevideo y la transferencia sale $ 1.780 en Maldonado. La tercera, y normalmente la más grande, son los honorarios del escribano, que redacta la compraventa, controla los antecedentes, pide los certificados y presenta la inscripción. Eso no tiene una tarifa oficial publicada, así que pedí presupuesto por escrito antes de empezar y desconfiá de los números sueltos que circulan, porque dependen del profesional, del vehículo y del departamento. Si querés revisar antes de comprar, el certificado de información del Registro sobre el vehículo y las personas cuesta $ 1.265 en trámite común, según su ficha en gub.uy consultada en setiembre de 2026, e incluye hasta tres automotores o diez personas por formulario.',
+        body: 'Pagás la tasa del Registro, la intendencia si además cambiás la libreta, y los honorarios del escribano. Esa última parte, normalmente la más grande, no tiene tarifa oficial publicada.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Tasa del Registro:** se paga por inscribir la compraventa. Son $ 2.530 en trámite normal y $ 3.812 en urgentísimo.',
+              '**Intendencia, en 2026:** la libreta de circulación cuesta $ 1.779,52 en Montevideo y la transferencia sale $ 1.780 en Maldonado.',
+              '**Escribano:** redacta la compraventa, controla los antecedentes, pide los certificados y presenta la inscripción.',
+              '**Revisar antes de comprar:** el certificado de información sobre el vehículo y las personas cuesta $ 1.265 en trámite común. Incluye hasta tres automotores o diez personas por formulario.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Pedí presupuesto por escrito',
+            text: 'Hacelo antes de empezar y desconfiá de los números sueltos que circulan: los honorarios dependen del profesional, del vehículo y del departamento.',
+          },
+          {
+            type: 'text',
+            text: 'Los precios de la tasa y del certificado del Registro son según sus fichas en gub.uy, consultadas en setiembre de 2026.',
+          },
+        ],
         table: {
           headers: ['Concepto', 'Quién lo cobra', 'Monto publicado (setiembre 2026)'],
           rows: [
@@ -462,12 +1013,69 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Comprar un usado sin títulos: qué revisar antes de pagar',
-        body: 'Que la compra de un auto no esté inscripta no es en sí una señal de estafa: puede ser un 0 km de único dueño o un usado cuyas ventas nunca se inscribieron. Lo que cambia es cuánto tenés que verificar vos. Primero, el Registro: pedí el certificado de información sobre el vehículo y sobre quien vende, para ver inscripciones, prendas o embargos. Segundo, quién vende: para la primera inscripción de un usado, el manual de la Dirección General de Registros exige que el titular de la libreta coincida con el vendedor o que el escribano certifique su legitimación. Si no coinciden, el escribano debe comprobar y certificar por qué esa persona está legitimada para vender; no alcanza con dar por supuesto que puede hacerlo. Tercero, el cónyuge: el mismo manual indica que se controla el consentimiento conyugal cuando corresponde, en base al artículo 27 de la Ley 16.871. Cuarto, las deudas del vehículo, que no están en el Registro sino en el SUCIVE y que traban la transferencia. Antes de cambiar la libreta en Montevideo, revisá qué trámite corresponde y qué documentación exige.',
+        body: 'Revisá el Registro, quién vende, el consentimiento del cónyuge y las deudas. Que la compra no esté inscripta no es en sí una señal de estafa, pero cambia cuánto tenés que verificar vos.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Puede ser un 0 km de único dueño o un usado cuyas ventas nunca se inscribieron.',
+          },
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Registro',
+                text: 'Pedí el certificado de información sobre el vehículo y sobre quien vende, para ver inscripciones, prendas o embargos.',
+              },
+              {
+                title: 'Quién vende',
+                text: 'Para la primera inscripción de un usado, el manual de la Dirección General de Registros exige que el titular de la libreta coincida con el vendedor o que el escribano certifique su legitimación.',
+              },
+              {
+                title: 'Cónyuge',
+                text: 'El mismo manual indica que se controla el consentimiento conyugal cuando corresponde, en base al artículo 27 de la Ley 16.871.',
+              },
+              {
+                title: 'Deudas',
+                text: 'Las del vehículo no están en el Registro sino en el SUCIVE, y traban la transferencia.',
+              },
+              {
+                title: 'Libreta',
+                text: 'Antes de cambiarla en Montevideo, revisá qué trámite corresponde y qué documentación exige.',
+              },
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si vendedor y titular no coinciden',
+            text: 'El escribano debe comprobar y certificar por qué esa persona está legitimada para vender. No alcanza con dar por supuesto que puede hacerlo.',
+          },
+        ],
         links: [{ label: 'Comprar un auto con deuda', to: '/comprar-auto-con-deuda-uruguay' }],
       },
       {
         heading: 'Tengo la libreta a mi nombre pero no el título: ¿hago algo?',
-        body: 'Es la situación de quien compró en una automotora, pasó la libreta a su nombre y después escuchó que le faltaban los títulos. La respuesta depende de un dato que no está en la libreta: si el auto tiene alguna inscripción en el Registro. Si nunca la tuvo, tu compra se puede inscribir igual: el manual del Registro trata la venta del importador o concesionario como primera venta de 0 km, y el usado que nunca se inscribió entra por la vía de la primera inscripción de auto usado cuando alguien decide hacerla. Si en cambio el auto sí tiene inscripciones, el Registro todavía muestra al último titular inscripto, y ahí aplica todo lo del apartado sobre embargos. En los dos casos, la decisión informada empieza por pedir el certificado del Registro antes de gastar en el título, y sigue por pensar en la reventa: quien te lo compre después va a mirar exactamente lo mismo, y un auto con la historia registral en orden es más fácil de vender a alguien que quiera hacer las cosas bien.',
+        body: 'Empezá por pedir el certificado del Registro, antes de gastar en el título. Lo que corresponde depende de si el auto tiene alguna inscripción, y eso no figura en la libreta.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Es la situación de quien compró en una automotora, pasó la libreta a su nombre y después escuchó que le faltaban los títulos.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si nunca se inscribió:** tu compra se puede inscribir igual.',
+              '**Venta de 0 km sin inscripción previa:** el manual del Registro trata la venta del importador o concesionario como primera venta de 0 km.',
+              '**Usado que nunca se inscribió:** entra por la vía de la primera inscripción de auto usado, cuando alguien decide hacerla.',
+              '**Si ya tiene inscripciones:** el Registro todavía muestra al último titular inscripto, y aplica todo lo del apartado sobre embargos.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'En los dos casos, pensá también en la reventa: quien te lo compre va a mirar lo mismo. Con la historia registral en orden, es más fácil venderlo a alguien que quiera hacer las cosas bien.',
+          },
+        ],
       },
     ],
     steps: [
@@ -579,7 +1187,24 @@ export const consumoGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Cuánto sale hoy la garrafa de 13 kg?',
-        body: 'El precio se fija por kilo. Desde el 1 de julio de 2026 el precio máximo de venta al público del supergás es $ 93,56 el kilo, tras una baja del 7,6% que el Ministerio de Industria, Energía y Minería tradujo en $ 100 menos para la garrafa de 13 kg. El MIEM confirmó el 30 de octubre que ese máximo se mantiene desde el 1 de noviembre de 2026. Precio consultado el 7 de noviembre de 2026. Multiplicado por 13, la garrafa queda en $ 1.216,28; la cuenta es nuestra, porque los comunicados oficiales publican el precio del kilo y no siempre el de la garrafa. Si el precio que te pasan por una recarga de 13 kg es distinto, preguntá qué incluye antes de pagar. Y como el precio se revisa periódicamente, antes de hacer cuentas a largo plazo, por ejemplo para decidir qué cocina comprar, mirá el último comunicado oficial: el importe usado en esta cuenta puede cambiar en el próximo ajuste, para arriba o para abajo.',
+        body: 'La garrafa de 13 kg queda en $ 1.216,28, al precio máximo de venta al público de $ 93,56 el kilo. Precio consultado el 7 de noviembre de 2026.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Desde cuándo rige:** desde el 1 de julio de 2026, tras una baja del 7,6%. El Ministerio de Industria, Energía y Minería (MIEM) la tradujo en $ 100 menos para la garrafa de 13 kg.',
+              '**Última confirmación:** el 30 de octubre, el MIEM confirmó que ese máximo se mantiene desde el 1 de noviembre de 2026.',
+              '**La cuenta es nuestra:** multiplicamos el kilo por 13. Los comunicados oficiales publican el precio del kilo y no siempre el de la garrafa.',
+              '**Si te pasan otro precio** por una recarga de 13 kg, preguntá qué incluye antes de pagar.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'El precio puede cambiar',
+            text: 'Se revisa periódicamente y puede subir o bajar en el próximo ajuste. Antes de hacer cuentas a largo plazo, por ejemplo para decidir qué cocina comprar, mirá el último comunicado oficial.',
+          },
+        ],
         links: [
           {
             label: 'Precio por kilo, vigencia e histórico de combustibles',
@@ -589,20 +1214,126 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: '¿Quién fija el precio y dónde se publica?',
-        body: 'Lo fija el Poder Ejecutivo, que anuncia cada ajuste, o la decisión de no ajustar, en un comunicado oficial. La metodología está en el Decreto 130/025 y toma como referencia el precio de paridad de importación que informa todos los meses la Unidad Reguladora de Servicios de Energía y Agua, la URSEA; el precio de referencia suma además otros componentes de la cadena, como la distribución y los impuestos. Pero la referencia no es el precio final. En setiembre de 2026, según el comunicado oficial, la URSEA calculaba que el GLP habría justificado $ 98,96 el kilo, y el Poder Ejecutivo lo dejó en $ 93,56. O sea que el precio del supergás es una decisión de política y no el resultado automático del mercado internacional: puede quedarse quieto aunque la referencia suba, o bajar, como pasó en julio de 2026. Por eso el dato confiable es siempre el del último comunicado, no el precio que alguien recuerda de hace unos meses.',
+        body: 'Lo fija el Poder Ejecutivo, que anuncia en un comunicado oficial cada ajuste o la decisión de no ajustar. El dato confiable es siempre el del último comunicado, no el que alguien recuerda de hace unos meses.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Metodología:** está en el Decreto 130/025.',
+              '**Referencia:** es el precio de paridad de importación que informa todos los meses la Unidad Reguladora de Servicios de Energía y Agua (URSEA).',
+              '**Otros componentes:** el precio de referencia suma además los de la cadena, como la distribución y los impuestos.',
+            ],
+          },
+          {
+            type: 'table',
+            caption: 'Setiembre de 2026, según el comunicado oficial',
+            headers: [{ title: 'Precio del GLP' }, { title: 'Por kilo' }],
+            rows: [
+              ['Lo que habría justificado, según la URSEA', '$ 98,96'],
+              ['Lo que fijó el Poder Ejecutivo', '$ 93,56'],
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El precio final es una decisión de política, no el resultado automático del mercado internacional. Puede quedarse quieto aunque la referencia suba, o bajar, como pasó en julio de 2026.',
+          },
+        ],
       },
       {
         heading: 'El descuento del 50% para hogares con prestaciones',
-        body: 'Existe un subsidio del MIDES para la recarga de garrafas de 13 kg, y desde el 1 de febrero de 2025 la única forma de usarlo es a través de tuapp. Un decreto del 22 de diciembre de 2026 lo extendió hasta el 31 de diciembre de 2027. El beneficio aplica un 50% de descuento en cada recarga, con un tope de una garrafa por mes de enero a marzo y de octubre a diciembre, dos por mes de abril a setiembre, y doce en el año. Según el comunicado del MIDES, pueden acceder los titulares de cobro de Asignaciones Familiares del Plan de Equidad, de Asignaciones Familiares contributivas del BPS en el primer escalón de ingresos, de Asistencia a la Vejez, de Canasta de Servicios y de la Tarjeta Uruguay Social en las categorías que el Ministerio enumera. Se canjea en los puntos de venta de DUCSA, RIOGAS, MEGAL y ACODIKE adheridos a tuapp, y se solicita en la web del MIDES o en sus oficinas. Al precio máximo de setiembre de 2026, la mitad de una garrafa son $ 608,14.',
+        body: 'El MIDES subsidia el 50% de cada recarga de garrafas de 13 kg a titulares de ciertas prestaciones. Desde el 1 de febrero de 2025 se usa únicamente a través de tuapp.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Tope de garrafas con descuento',
+            headers: [{ title: 'Período' }, { title: 'Tope' }],
+            rows: [
+              ['Enero a marzo', 'una por mes'],
+              ['Abril a setiembre', 'dos por mes'],
+              ['Octubre a diciembre', 'una por mes'],
+              ['Todo el año', 'doce'],
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Según el comunicado del MIDES, pueden acceder los titulares de cobro de:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Asignaciones Familiares** del Plan de Equidad.',
+              '**Asignaciones Familiares contributivas** del BPS, en el primer escalón de ingresos.',
+              '**Asistencia a la Vejez.**',
+              '**Canasta de Servicios.**',
+              '**Tarjeta Uruguay Social**, en las categorías que el Ministerio enumera.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Dónde se solicita:** en la web del MIDES o en sus oficinas.',
+              '**Dónde se canjea:** en los puntos de venta de DUCSA, RIOGAS, MEGAL y ACODIKE adheridos a tuapp.',
+              '**Hasta cuándo:** 31 de diciembre de 2027, por la extensión que dispuso un decreto del 22 de diciembre de 2026.',
+              '**Cuánto es:** la mitad de una garrafa son $ 608,14, al precio máximo de setiembre de 2026.',
+            ],
+          },
+        ],
         links: [{ label: 'Asignación familiar', to: '/asignacion-familiar-uruguay' }],
       },
       {
         heading: '¿Cuánto dura una garrafa? Por qué no te damos un número',
-        body: 'Es la pregunta del millón, y la respuesta honesta es que depende demasiado de tu casa como para publicar una cifra: cuántas personas cocinan, cuántas veces por día, si el horno también es a gas, si hervís el agua en la hornalla o en una jarra eléctrica, y hasta la época del año. Por eso las respuestas que circulan van de semanas a meses, y todas pueden ser ciertas para quien las da. Lo que sí podés tener es tu propio número, y sale sin esfuerzo: anotá la fecha en que conectás una garrafa nueva y la fecha en que se termina. Dividí el precio de la recarga, $ 1.216,28 al precio máximo vigente en setiembre de 2026, por la cantidad de días que duró, y vas a saber cuánto te cuesta el gas por día. Ese es el dato que después sirve para comparar con la electricidad, mucho más que cualquier promedio ajeno.',
+        body: 'Depende demasiado de tu casa como para publicar una cifra. Las respuestas que circulan van de semanas a meses, y todas pueden ser ciertas para quien las da. Lo que sí podés es calcular tu propio número.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Quiénes y cuánto:** cuántas personas cocinan y cuántas veces por día.',
+              '**El horno:** si también es a gas.',
+              '**El agua:** si la hervís en la hornalla o en una jarra eléctrica.',
+              '**La época del año.**',
+            ],
+          },
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Anotá el inicio',
+                text: 'Registrá la fecha en que conectás una garrafa nueva.',
+              },
+              { title: 'Anotá el final', text: 'Registrá la fecha en que se termina.' },
+              {
+                title: 'Dividí',
+                text: 'Precio de la recarga ($ 1.216,28 al precio máximo vigente en setiembre de 2026) por los días que duró. Eso te cuesta el gas por día.',
+              },
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Ese dato te sirve para comparar con la electricidad, mucho más que cualquier promedio ajeno.',
+          },
+        ],
       },
       {
         heading: 'Cuánto sale el kWh de UTE para cocinar',
-        body: 'Del lado eléctrico, el precio lo publica UTE en su pliego tarifario vigente desde el 1 de enero de 2026, y viene sin IVA. En la Tarifa Residencial Simple, el kilovatio hora cuesta $ 6,744 entre 1 y 100 kWh por mes, $ 8,452 entre 101 y 600 kWh, y $ 10,539 de ahí en adelante. La energía lleva IVA, y la DGI explica que en principio todos los bienes y servicios están gravados a la tasa básica del 22%, así que esos precios pasan a ser unos $ 8,23, $ 10,31 y $ 12,86; el cargo fijo mensual, en cambio, está exonerado de IVA. Lo que importa para la cocina es el último kWh de tu factura: si tu hogar ya consume más de 100 kWh al mes, cada kWh que sume una cocina eléctrica lo vas a pagar al precio del segundo o del tercer escalón, no al del primero. En la Tarifa Residencial Doble Horario, que exige al menos 3,5 kW de potencia contratada, la energía fuera de punta cuesta $ 4,771 más IVA y la de punta $ 12,034 más IVA.',
+        body: 'En la Tarifa Residencial Simple, el kWh cuesta unos $ 8,23, $ 10,31 o $ 12,86 con IVA, según el escalón de consumo mensual. Para la cocina importa el precio del último kWh de tu factura.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Precios sin IVA:** $ 6,744 entre 1 y 100 kWh por mes, $ 8,452 entre 101 y 600 kWh, y $ 10,539 de ahí en adelante.',
+              '**De dónde salen:** del pliego tarifario de UTE vigente desde el 1 de enero de 2026, que viene sin IVA.',
+              '**IVA:** la energía lo lleva. La DGI explica que en principio todos los bienes y servicios están gravados a la tasa básica del 22%. El cargo fijo mensual está exonerado.',
+              '**Tarifa Residencial Doble Horario:** $ 4,771 más IVA fuera de punta y $ 12,034 más IVA en punta. Exige al menos 3,5 kW de potencia contratada.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si ya pasás los 100 kWh',
+            text: 'Si tu hogar ya consume más de 100 kWh al mes, cada kWh que sume una cocina eléctrica lo pagás al precio del segundo o del tercer escalón, no al del primero.',
+          },
+        ],
         table: {
           headers: ['Tarifa y tramo', 'kWh sin IVA', 'kWh con IVA del 22%'],
           rows: [
@@ -617,7 +1348,41 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Cocina a gas o eléctrica: cómo hacer la comparación con tus números',
-        body: 'Con esos dos precios ya se puede comparar sin inventar nada. Del lado del gas, el costo diario sale de dividir la recarga por los días que te dura, como vimos antes. Del lado eléctrico, el consumo es la potencia del artefacto en kilovatios, que figura en su etiqueta, por las horas de uso: un horno de 2 kW prendido una hora gasta como máximo 2 kWh, porque el termostato lo corta cuando llega a temperatura, y en el segundo escalón de la Residencial Simple eso son unos $ 20,62 con IVA. Multiplicá por las veces por semana que lo usarías y tenés el costo mensual. Dos advertencias para que la cuenta sea justa. Compará lo mismo contra lo mismo: si pensás en una cocina combinada, con hornallas a gas y horno eléctrico, sólo se mueve el horno. Y si cocinás en un horario fijo, la Doble Horario puede cambiar mucho el resultado, pero la hora punta la elegís vos, cuatro horas seguidas entre las 17 y las 23, y esa elección se mantiene al menos doce meses.',
+        body: 'Compará lo que te cuesta el gas por día con lo que gastaría el artefacto eléctrico: su potencia en kilovatios por las horas de uso, al precio de tu kWh.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Costo del gas',
+                text: 'Dividí el precio de la recarga por los días que te dura.',
+              },
+              {
+                title: 'Consumo eléctrico',
+                text: 'Buscá los kW en la etiqueta y multiplicalos por las horas. Un horno de 2 kW en una hora gasta como máximo 2 kWh, porque el termostato lo corta al llegar a temperatura.',
+              },
+              {
+                title: 'Costo por uso',
+                text: 'Pasalo a pesos: esos 2 kWh son unos $ 20,62 con IVA en el segundo escalón de la Residencial Simple.',
+              },
+              {
+                title: 'Costo mensual',
+                text: 'Multiplicá por las veces por semana que lo usarías y llevalo al mes.',
+              },
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Compará lo mismo contra lo mismo: si pensás en una cocina combinada, con hornallas a gas y horno eléctrico, sólo se mueve el horno.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Ojo con la Doble Horario',
+            text: 'Si cocinás en un horario fijo, puede cambiar mucho el resultado. La hora punta la elegís vos, cuatro horas seguidas entre las 17 y las 23, y esa elección se mantiene al menos doce meses.',
+          },
+        ],
       },
     ],
     faqs: [

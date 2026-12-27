@@ -28,7 +28,19 @@ export const lactanciaEnElTrabajoGuide: Guide = {
   sections: [
     {
       heading: `La respuesta corta: ${pausas} por jornada, pagas`,
-      body: `Si volvés a trabajar y seguís amamantando, podés interrumpir la jornada ${PAUSAS_POR_JORNADA === 2 ? 'dos' : PAUSAS_POR_JORNADA} veces, media hora cada vez, o una sola vez durante una hora, a tu elección. Lo dice el artículo 10 del Decreto 234/018, que modificó el decreto de 1954 que ya daba ese derecho, y lo cuenta como trabajo efectivo: el Ministerio de Trabajo (MTSS) escribe que «este tiempo deberá ser pago por el empleador». Las pausas van aparte del descanso intermedio, no lo reemplazan. Y si el local es grande, la empresa tiene que tener una sala de lactancia. La tabla junta lo que rige hoy.`,
+      body: `Si volvés a trabajar y seguís amamantando, podés interrumpir la jornada ${PAUSAS_POR_JORNADA === 2 ? 'dos' : PAUSAS_POR_JORNADA} veces, media hora cada vez, o una sola vez durante una hora. Elegís vos, y es tiempo pago.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**La norma:** artículo 10 del Decreto 234/018, que modificó el decreto de 1954 que ya daba ese derecho.',
+            '**Trabajo efectivo:** así lo cuenta el decreto. El Ministerio de Trabajo (MTSS) escribe que «este tiempo deberá ser pago por el empleador».',
+            '**Descanso intermedio:** las pausas van aparte, no lo reemplazan.',
+            '**Sala de lactancia:** si el local es grande, la empresa tiene que tener una.',
+          ],
+        },
+        { type: 'text', text: 'La tabla junta lo que rige hoy.' },
+      ],
       table: {
         headers: ['Quién', 'Qué le corresponde', 'Norma'],
         rows: CASOS_LACTANCIA.map(c => [c.quien, c.derecho, c.norma]),
@@ -36,7 +48,31 @@ export const lactanciaEnElTrabajoGuide: Guide = {
     },
     {
       heading: 'Cuándo empiezan y hasta cuándo duran',
-      body: `Las pausas corren cuando terminás la licencia maternal, o el medio horario de cuidados si lo usaste: son una alternativa a ese medio horario, no se suman. El medio horario lo paga el BPS (el ${MEDIO_HORARIO_PORCENTAJE} % del jornal de tu subsidio, con un tope de ${MEDIO_HORARIO_HORAS_MAX} horas de trabajo por día) y llega hasta los ${MEDIO_HORARIO_HASTA_MESES} meses del bebé; las pausas las paga la empresa. Ninguna norma fija una edad límite para las pausas: el decreto dice que la duración la fija tu médico, y el MTSS las reconoce hasta los ${PAUSAS_HASTA_ANIOS_MTSS} años del niño, siguiendo el criterio de la Organización Mundial de la Salud.`,
+      body: 'Empiezan cuando terminás la licencia maternal, o el medio horario de cuidados si lo usaste. Ninguna norma fija una edad límite: el decreto dice que la duración la fija tu médico.',
+      blocks: [
+        {
+          type: 'text',
+          text: `El MTSS reconoce las pausas hasta los ${PAUSAS_HASTA_ANIOS_MTSS} años del niño, siguiendo el criterio de la Organización Mundial de la Salud.`,
+        },
+        {
+          type: 'table',
+          caption: 'Medio horario y pausas: son alternativas, no se suman',
+          headers: [{ title: 'Caso' }, { title: 'Medio horario' }, { title: 'Pausas' }],
+          rows: [
+            [
+              'Quién paga',
+              `El BPS: ${MEDIO_HORARIO_PORCENTAJE} % del jornal de tu subsidio`,
+              'La empresa',
+            ],
+            [
+              'Hasta cuándo',
+              `${MEDIO_HORARIO_HASTA_MESES} meses del bebé`,
+              'Lo que fije tu médico',
+            ],
+            ['Tope de trabajo', `${MEDIO_HORARIO_HORAS_MAX} horas por día`, 'No aplica'],
+          ],
+        },
+      ],
       links: [
         {
           label: 'Licencia por maternidad y medio horario',
@@ -50,11 +86,46 @@ export const lactanciaEnElTrabajoGuide: Guide = {
     },
     {
       heading: `La sala de lactancia: desde ${SALA_DESDE_MUJERES} mujeres o ${SALA_DESDE_EMPLEADOS} empleados`,
-      body: `La Ley 19.530 de 2017 obliga a tener una sala de lactancia en todo edificio o local, público o privado, donde trabajen o estudien ${SALA_DESDE_MUJERES} mujeres o más, o trabajen ${SALA_DESDE_EMPLEADOS} empleados o más. El Decreto 234/018 dice cómo tiene que ser: separada de los baños, con privacidad, abierta en todo el horario de trabajo, con un sillón o silla con respaldo lavable, un lavatorio con agua corriente a no más de 10 metros y una heladera o freezer de uso exclusivo para guardar la leche. Si varias empresas comparten un edificio y ninguna llega sola al número, tienen que tener una sala común. Si el local no llega a esos números pero hay al menos una mujer en lactancia, la empresa igual tiene que darle un espacio para amamantar, extraerse y conservar la leche.`,
+      body: `Es obligatoria en todo edificio o local, público o privado, donde trabajen o estudien ${SALA_DESDE_MUJERES} mujeres o más, o trabajen ${SALA_DESDE_EMPLEADOS} empleados o más. Lo dice la Ley 19.530 de 2017.`,
+      blocks: [
+        { type: 'text', text: 'El Decreto 234/018 dice cómo tiene que ser la sala:' },
+        {
+          type: 'list',
+          items: [
+            '**Ubicación:** separada de los baños y con privacidad.',
+            '**Horario:** abierta en todo el horario de trabajo.',
+            '**Asiento:** un sillón o silla con respaldo lavable.',
+            '**Agua:** un lavatorio con agua corriente a no más de 10 metros.',
+            '**Frío:** una heladera o freezer de uso exclusivo para guardar la leche.',
+          ],
+        },
+        {
+          type: 'list',
+          items: [
+            '**Edificio compartido:** si hay varias empresas y ninguna llega sola al número, tienen que tener una sala común.',
+            '**Local más chico:** si no llega a esos números pero hay al menos una mujer en lactancia, la empresa igual tiene que darle un espacio para amamantar, extraerse y conservar la leche.',
+          ],
+        },
+      ],
     },
     {
       heading: 'En el sector público es distinto',
-      body: `Las funcionarias públicas tienen un régimen propio, el del artículo 12 de la Ley 19.121: la jornada se puede reducir hasta la mitad por lactancia durante un máximo de ${PUBLICO_REDUCCION_MESES} meses contados desde que termina la licencia maternal, con certificado. Terminado ese plazo, vuelven a la jornada habitual y pueden usar las mismas dos pausas de media hora o una de una hora. La Oficina Nacional del Servicio Civil aclaró en 2025 que esos ${PUBLICO_REDUCCION_MESES} meses se cuentan desde el fin de la licencia maternal aunque en el medio se use la licencia de cuidados del recién nacido: no se corren hacia adelante.`,
+      body: `Las funcionarias públicas pueden reducir la jornada hasta la mitad por lactancia, con certificado, durante un máximo de ${PUBLICO_REDUCCION_MESES} meses desde que termina la licencia maternal.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**La norma:** es un régimen propio, el del artículo 12 de la Ley 19.121.',
+            '**Terminado ese plazo:** vuelven a la jornada habitual y pueden usar las mismas dos pausas de media hora o una de una hora.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'El plazo no se corre',
+          text: 'La Oficina Nacional del Servicio Civil aclaró en 2025 que los meses se cuentan desde el fin de la licencia maternal aunque en el medio se use la licencia de cuidados del recién nacido.',
+        },
+      ],
     },
     {
       heading: 'Si no te dejan tomarlas',

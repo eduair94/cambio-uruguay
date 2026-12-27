@@ -29,7 +29,24 @@ export const bonosGlobalesGuide: Guide = {
   sections: [
     {
       heading: 'Qué son los bonos globales',
-      body: `Son la deuda que el Estado uruguayo coloca en el mercado internacional, en dólares, en pesos y en unidades indexadas (UI). Cada bono tiene un cupón, que es el interés anual que paga sobre su valor nominal, y una fecha de vencimiento. Al ${AL}, la Unidad de Gestión de Deuda del Ministerio de Economía (MEF) listaba ${BONOS_GLOBALES.length} en esas tres monedas, más algunos en yenes y en francos suizos que se colocan en esos mercados. Se compran y se venden todos los días a precio de mercado, así que no son un depósito: si vendés antes del vencimiento, cobrás lo que valga ese día.`,
+      body: 'Son la deuda que el Estado uruguayo coloca en el mercado internacional, en dólares, en pesos y en unidades indexadas (UI).',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Cupón:** el interés anual que paga el bono sobre su valor nominal.',
+            '**Vencimiento:** cada bono tiene su fecha.',
+            `**Cuántos hay:** al ${AL}, la Unidad de Gestión de Deuda del Ministerio de Economía (MEF) listaba ${BONOS_GLOBALES.length} en esas tres monedas.`,
+            '**Otras monedas:** hay algunos más en yenes y en francos suizos, que se colocan en esos mercados.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'No son un depósito',
+          text: 'Se compran y se venden todos los días a precio de mercado. Si vendés antes del vencimiento, cobrás lo que valga ese día.',
+        },
+      ],
       links: [
         {
           label: 'Bonos y renta fija: no son un depósito',
@@ -39,7 +56,20 @@ export const bonosGlobalesGuide: Guide = {
     },
     {
       heading: 'Los dos bonos de 2031',
-      body: `Vencen dos en 2031. El ${usd31.name} es en dólares, paga ${pctBono(usd31.coupon)} anual y vence el ${fechaBono(usd31.maturity)}; el MEF lo marca como amortizable, o sea que devuelve el capital en cuotas antes de esa fecha. El ${uyu31.name} es en pesos uruguayos, paga ${pctBono(uyu31.coupon)} anual, vence el ${fechaBono(uyu31.maturity)} y devuelve todo el capital al final. El cupón no cambia nunca; lo que se mueve todos los días es el precio, y con él el rendimiento que obtiene quien compra hoy.`,
+      body: `En 2031 vencen dos: el ${usd31.name}, en dólares, y el ${uyu31.name}, en pesos uruguayos.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            `**${usd31.name}:** paga ${pctBono(usd31.coupon)} anual y vence el ${fechaBono(usd31.maturity)}. El MEF lo marca como amortizable: devuelve el capital en cuotas antes de esa fecha.`,
+            `**${uyu31.name}:** paga ${pctBono(uyu31.coupon)} anual, vence el ${fechaBono(uyu31.maturity)} y devuelve todo el capital al final.`,
+          ],
+        },
+        {
+          type: 'text',
+          text: 'El cupón no cambia nunca. Lo que se mueve todos los días es el precio, y con él el rendimiento que obtiene quien compra hoy.',
+        },
+      ],
       table: {
         headers: BONO_HEADERS,
         rows: bonos2031().map(bonoRow),
@@ -47,7 +77,28 @@ export const bonosGlobalesGuide: Guide = {
     },
     {
       heading: 'Dónde ver la cotización de hoy',
-      body: 'El precio de un bono se publica cada 100 de valor nominal: 101 quiere decir que por 100 dólares (o pesos, o UI) de bono se paga 101. La Bolsa de Valores de Montevideo publica en su sitio las operaciones del día y el cierre de cada bono, en la sección Operativa. Cuando el precio está por encima de 100, el rendimiento de quien compra es menor que el cupón; cuando está por debajo, es mayor. Este sitio no publica el precio de los bonos: lo que sigue son las condiciones de cada uno, que no cambian.',
+      body: 'En el sitio de la Bolsa de Valores de Montevideo, sección Operativa: publica las operaciones del día y el cierre de cada bono.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'El precio se publica cada 100 de valor nominal: 101 quiere decir que por 100 dólares (o pesos, o UI) de bono se paga 101.',
+        },
+        {
+          type: 'table',
+          caption: 'Qué rinde según el precio',
+          headers: [{ title: 'Precio' }, { title: 'Rendimiento de quien compra' }],
+          rows: [
+            ['Por encima de 100', 'Menor que el cupón'],
+            ['Por debajo de 100', 'Mayor que el cupón'],
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'Acá no publicamos precios',
+          text: 'Este sitio no publica el precio de los bonos. Lo que sigue son las condiciones de cada uno, que no cambian.',
+        },
+      ],
     },
     {
       heading: 'Los bonos en dólares',
@@ -64,7 +115,30 @@ export const bonosGlobalesGuide: Guide = {
     },
     {
       heading: 'La última emisión: julio de 2026',
-      body: `El ${fechaBono(R.date)} el Gobierno colocó el equivalente a US$ ${R.totalUsdM.toLocaleString('es-UY')} millones en dos bonos que ya existían. Del ${R.uyu.name}, el equivalente a US$ ${R.uyu.usdM.toLocaleString('es-UY')} millones con un rendimiento de ${pctBono(R.uyu.yieldPct)} anual en pesos, por debajo del ${pctBono(R.uyu.firstCouponPct)} de su primera emisión; el ${R.uyu.domesticSharePct} % se pagó entregando Letras de Regulación Monetaria o Notas del Tesoro. Del ${R.usd.name}, US$ ${R.usd.usdM} millones con un rendimiento de ${pctBono(R.usd.yieldPct)}, ${R.usd.spreadBp} puntos básicos por encima del bono del Tesoro de Estados Unidos del mismo plazo.`,
+      body: `El ${fechaBono(R.date)} el Gobierno colocó el equivalente a US$ ${R.totalUsdM.toLocaleString('es-UY')} millones en dos bonos que ya existían.`,
+      blocks: [
+        {
+          type: 'table',
+          caption: 'Lo colocado en cada bono',
+          headers: [{ title: 'Bono' }, { title: 'Monto' }, { title: 'Rendimiento' }],
+          rows: [
+            [
+              `${R.uyu.name}`,
+              `Equivalente a US$ ${R.uyu.usdM.toLocaleString('es-UY')} millones`,
+              `${pctBono(R.uyu.yieldPct)} anual en pesos`,
+            ],
+            [`${R.usd.name}`, `US$ ${R.usd.usdM} millones`, `${pctBono(R.usd.yieldPct)}`],
+          ],
+        },
+        {
+          type: 'list',
+          items: [
+            `**${R.uyu.name}, rendimiento:** quedó por debajo del ${pctBono(R.uyu.firstCouponPct)} de su primera emisión.`,
+            `**${R.uyu.name}, pago:** el ${R.uyu.domesticSharePct} % se pagó entregando Letras de Regulación Monetaria o Notas del Tesoro.`,
+            `**${R.usd.name}, rendimiento:** ${R.usd.spreadBp} puntos básicos por encima del bono del Tesoro de Estados Unidos del mismo plazo.`,
+          ],
+        },
+      ],
       links: [
         { label: 'Letras de Regulación Monetaria', to: '/letras-de-regulacion-monetaria-uruguay' },
       ],

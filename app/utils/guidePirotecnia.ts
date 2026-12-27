@@ -21,7 +21,17 @@ export const pirotecniaGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: no toda la pirotecnia está prohibida',
-      body: `Hay tres reglas que se suman. En todo el país está prohibido importar, fabricar, vender o almacenar pirotecnia de más de ${PIROTECNIA_TOPE_DB} decibeles para uso comercial o domiciliario. En la franja costera arbolada, desde el decreto firmado el 16 de diciembre de 2026, tampoco se pueden usar, distribuir ni vender cañitas voladoras, globos de los deseos y similares, hagan ruido o no. Y cada departamento puede tener su propia norma: en Rocha y en Colonia está prohibido usar pirotecnia sonora, y en Montevideo y San José sólo se vende libremente la de menos ruido.`,
+      body: 'No toda está prohibida: depende del ruido, del lugar y del tipo de producto. Hay tres reglas que se suman.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            `**Todo el país:** prohibido importar, fabricar, vender o almacenar la de más de ${PIROTECNIA_TOPE_DB} decibeles para uso comercial o domiciliario.`,
+            '**Franja costera arbolada:** prohibido usar, distribuir o vender cañitas voladoras, globos de los deseos y similares, con o sin ruido, desde el decreto firmado el 16 de diciembre de 2026.',
+            '**Cada departamento:** puede tener su norma. Rocha y Colonia prohíben usar la sonora; en Montevideo y San José sólo se vende libremente la de menos ruido.',
+          ],
+        },
+      ],
       table: {
         headers: ['Qué', 'Dónde', 'Qué está prohibido'],
         rows: [
@@ -45,7 +55,28 @@ export const pirotecniaGuide: Guide = {
     },
     {
       heading: 'Cañitas voladoras y globos: qué cambió en la costa',
-      body: `Un decreto de 1990 ya prohibía distribuir y vender cañitas voladoras en la costa, pero no decía nada de tirarlas. El Decreto 322/026 reescribió ese artículo: agrega el uso, nombra los globos de los deseos y los globos aerostáticos, y permite que los requise la autoridad competente y no sólo la Policía. La zona no es toda la costa. Son los bosques y las zonas urbanizadas densamente arboladas que están a menos de ${FRANJA_COSTERA_KM} km del Río de la Plata o del océano, donde la vegetación es continua y puede propagar un incendio. No encontramos un mapa oficial que la dibuje, así que la referencia práctica es ésa: un balneario entre pinos entra; una cuadra sin árboles, no. La multa por infringir ese artículo va de ${MULTA_FRANJA_UR.min} a ${MULTA_FRANJA_UR.max} UR. Un detalle de fecha: el 24 de diciembre de 2026 la base de IMPO todavía mostraba el texto anterior, y el nuevo se lee en el PDF firmado que publicó Presidencia.`,
+      body: 'Ahora también está prohibido tirar cañitas voladoras y globos de los deseos en la franja costera arbolada, no sólo venderlos o distribuirlos. No abarca toda la costa.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Antes:** un decreto de 1990 ya prohibía distribuir y vender cañitas voladoras en la costa, pero no decía nada de tirarlas.',
+            '**Ahora:** el Decreto 322/026 reescribió ese artículo. Agrega el uso y nombra los globos de los deseos y los globos aerostáticos.',
+            '**Requisa:** la puede hacer la autoridad competente, no sólo la Policía.',
+            `**Multa por infringir ese artículo:** de ${MULTA_FRANJA_UR.min} a ${MULTA_FRANJA_UR.max} UR.`,
+          ],
+        },
+        {
+          type: 'text',
+          text: `La zona son los bosques y las zonas urbanizadas densamente arboladas a menos de ${FRANJA_COSTERA_KM} km del Río de la Plata o del océano, donde la vegetación es continua y puede propagar un incendio.`,
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'No encontramos un mapa oficial',
+          text: 'La referencia práctica es ésa: un balneario entre pinos entra; una cuadra sin árboles, no. Además, el 24 de diciembre de 2026 la base de IMPO todavía mostraba el texto anterior. El nuevo se lee en el PDF firmado que publicó Presidencia.',
+        },
+      ],
       links: [
         {
           label: 'Cuánto vale la UR hoy',
@@ -55,11 +86,51 @@ export const pirotecniaGuide: Guide = {
     },
     {
       heading: `El tope de ruido: ${PIROTECNIA_TOPE_DB} decibeles en todo el país`,
-      body: `La Ley 20.246 fijó el límite en ${PIROTECNIA_TOPE_ANTERIOR_DB} decibeles y lo bajó a ${PIROTECNIA_TOPE_DB} a los dos años, o sea desde el 29 de diciembre de 2025. Ese mismo día terminó el plazo para vender o usar el stock viejo que lo superaba. La ley alcanza a quien importa, fabrica, vende o guarda; el artículo de la prohibición no menciona al que enciende un artefacto en su casa. Quedan afuera los fuegos esencialmente lumínicos para aeropuertos, para proteger cultivos y para espectáculos con técnicos habilitados y autorización previa. Las multas dependen de una reglamentación que, según la prensa de diciembre de 2026, todavía no se dictó.`,
+      body: `El tope es de ${PIROTECNIA_TOPE_DB} decibeles desde el 29 de diciembre de 2025. Alcanza a quien importa, fabrica, vende o guarda; el artículo de la prohibición no menciona al que enciende un artefacto en su casa.`,
+      blocks: [
+        {
+          type: 'text',
+          text: `La Ley 20.246 fijó el límite en ${PIROTECNIA_TOPE_ANTERIOR_DB} decibeles y lo bajó a los dos años. El día de la baja terminó también el plazo para vender o usar el stock viejo que superaba el tope nuevo.`,
+        },
+        { type: 'text', text: 'Quedan afuera los fuegos esencialmente lumínicos para:' },
+        {
+          type: 'list',
+          items: [
+            'Aeropuertos.',
+            'Protección de cultivos.',
+            'Espectáculos con técnicos habilitados y autorización previa.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'Multas sin reglamentar',
+          text: 'Las multas dependen de una reglamentación que, según la prensa de diciembre de 2026, todavía no se dictó.',
+        },
+      ],
     },
     {
       heading: 'Cómo saber si lo que comprás está permitido',
-      body: `La ley obliga a que cada artefacto lleve al frente un hexágono de color según el ruido que hace: verde, amarillo o rojo. El verde llega hasta ${HEXAGONO_VERDE_DB} decibeles. Con el amarillo mirá además el número: la clasificación del Ejército de 2021 lo llevaba hasta ${PIROTECNIA_TOPE_ANTERIOR_DB}, y hoy el tope es ${PIROTECNIA_TOPE_DB}. Un producto sin etiqueta no cumple la ley. El puesto o el comercio tiene que estar autorizado por Bomberos y registrado en el Servicio de Material y Armamento del Ejército, y en Montevideo los puestos de la calle necesitan además el permiso de la Intendencia, que en esta temporada va del 20 de diciembre de 2026 al 6 de enero de 2027.`,
+      body: 'Mirá el hexágono de color que cada artefacto tiene que llevar al frente, según el ruido que hace. Un producto sin etiqueta no cumple la ley. Fijate también que el puesto esté autorizado.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Colores del hexágono:** verde, amarillo o rojo.',
+            `**Verde:** llega hasta ${HEXAGONO_VERDE_DB} decibeles.`,
+            `**Amarillo:** mirá además el número. La clasificación del Ejército de 2021 lo llevaba hasta ${PIROTECNIA_TOPE_ANTERIOR_DB}, y hoy el tope es ${PIROTECNIA_TOPE_DB}.`,
+          ],
+        },
+        { type: 'text', text: 'El puesto o comercio necesita:' },
+        {
+          type: 'list',
+          items: [
+            '**Bomberos:** autorización.',
+            '**Ejército:** registro en el Servicio de Material y Armamento.',
+            '**Puestos de la calle en Montevideo:** además, permiso de la Intendencia. En esta temporada va del 20 de diciembre de 2026 al 6 de enero de 2027.',
+          ],
+        },
+      ],
     },
     {
       heading: 'Qué dice cada departamento',
@@ -71,7 +142,21 @@ export const pirotecniaGuide: Guide = {
     },
     {
       heading: 'Dónde avisar o denunciar',
-      body: `Si hay fuego, humo o alguien tirando cañitas o globos cerca de árboles, llamá al 911 mientras pasa y decí la dirección y qué se está usando. El decreto nuevo no crea una línea propia para denunciar. Por una venta sin permiso o de productos no autorizados, los que controlan son Bomberos, el Servicio de Material y Armamento y la Intendencia de tu departamento. En Montevideo, la central de Convivencia recibe denuncias por ruido las 24 horas en el ${NOISE_NIGHT_LINE}. Sacá una foto del puesto o de la etiqueta y anotá la dirección y la hora: ayuda a que la denuncia se pueda comprobar.`,
+      body: 'Si hay fuego, humo o alguien tirando cañitas o globos cerca de árboles, llamá al 911 mientras pasa. Decí la dirección y qué se está usando.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Venta sin permiso o de productos no autorizados:** controlan Bomberos, el Servicio de Material y Armamento y la Intendencia de tu departamento.',
+            `**Ruido en Montevideo:** la central de Convivencia recibe denuncias las 24 horas en el ${NOISE_NIGHT_LINE}.`,
+            '**Línea propia:** el decreto nuevo no crea una para denunciar.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Sacá una foto del puesto o de la etiqueta y anotá la dirección y la hora: ayuda a que la denuncia se pueda comprobar.',
+        },
+      ],
       links: [
         {
           label: 'Denunciar ruidos molestos, por departamento',

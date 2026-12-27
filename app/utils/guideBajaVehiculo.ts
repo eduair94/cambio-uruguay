@@ -36,7 +36,29 @@ export const bajaVehiculoGuide: Guide = {
     },
     {
       heading: 'Baja definitiva o chapas en depósito: no es lo mismo',
-      body: `La baja es definitiva: el Texto Ordenado del SUCIVE la define como el retiro del vehículo de la circulación, y circular después es una infracción. Si sólo querés dejar de usarlo un tiempo, lo que existe es entregar las chapas en depósito. Para volver a circular se pagan chapas y libreta nuevas: el juego de chapas de auto sale ${bajaPesos(CHAPAS_2026)} en 2026 y ${bajaPesos(CHAPAS_2027)} en 2027. Dejarlo guardado en el garaje no sirve: mientras las chapas sigan vigentes, que el auto no se use no es motivo para no pagar la patente.`,
+      body: 'La baja es definitiva: circular después es una infracción. Si sólo querés dejar de usar el vehículo un tiempo, lo que existe es entregar las chapas en depósito.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Baja definitiva:** el Texto Ordenado del SUCIVE la define como el retiro del vehículo de la circulación.',
+            '**Chapas en depósito:** para volver a circular se pagan chapas y libreta nuevas.',
+          ],
+        },
+        {
+          type: 'stats',
+          stats: [
+            { label: 'Juego de chapas de auto en 2026', value: `${bajaPesos(CHAPAS_2026)}` },
+            { label: 'Juego de chapas de auto en 2027', value: `${bajaPesos(CHAPAS_2027)}` },
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Guardarlo en el garaje no sirve',
+          text: 'Mientras las chapas sigan vigentes, que el auto no se use no es motivo para no pagar la patente.',
+        },
+      ],
       links: [
         {
           label: 'Cuánto se paga de patente',
@@ -46,7 +68,24 @@ export const bajaVehiculoGuide: Guide = {
     },
     {
       heading: 'En Montevideo: agenda, gratis y con plazo si fue un choque o un hurto',
-      body: `La intendencia pide agendarse, o iniciarlo por correo a bajas.vehiculos@imm.gub.uy. Firma el titular, no hace falta llevar el auto a inspección, y si las chapas o la libreta no aparecen se presenta la denuncia policial. Si el auto quedó destruido o te lo robaron, tenés ${DIAS_AVISO_MONTEVIDEO} días para avisar; contalos desde el día del hecho. Avisando a tiempo dejás de pagar patente desde el mes siguiente, y pasarse del plazo tiene una multa equivalente a la patente del año. Si ya habías pagado el año entero, la devolución es otro trámite, también gratis.`,
+      body: `La baja es gratis y la firma el titular, con agenda o iniciándola por correo. Si el auto quedó destruido o te lo robaron, tenés ${DIAS_AVISO_MONTEVIDEO} días para avisar, desde el día del hecho.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Correo para iniciarla:** bajas.vehiculos@imm.gub.uy.',
+            '**Inspección:** no hace falta llevar el auto.',
+            '**Chapas o libreta que no aparecen:** se presenta la denuncia policial.',
+            '**Si ya pagaste el año entero:** la devolución es otro trámite, también gratis.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Choque o hurto: avisá a tiempo',
+          text: 'Si avisás en plazo, dejás de pagar patente desde el mes siguiente. Si te pasás, hay una multa equivalente a la patente del año.',
+        },
+      ],
     },
     {
       heading: 'Además de la intendencia: el Registro de Automotores',
@@ -55,7 +94,22 @@ export const bajaVehiculoGuide: Guide = {
     },
     {
       heading: 'Si lo vendés a un desarmadero o para repuestos',
-      body: 'Entregar el auto y cobrar no te saca del registro: mientras figure a tu nombre, la patente y las multas te siguen llegando a vos. Tenés dos caminos. Uno es dar la baja vos, con las chapas en la mano, y vender después los restos. El otro es que el comprador haga la transferencia; en Montevideo, además, el vendedor puede iniciar el cambio de titular. Sea cual sea, dejá la venta por escrito, con fecha, datos del comprador y los números de motor y chasis, y no entregues las chapas ni la libreta sin una constancia.',
+      body: 'Entregar el auto y cobrar no te saca del registro: mientras figure a tu nombre, la patente y las multas te siguen llegando a vos. Tenés que dar la baja o lograr que se transfiera.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Dar la baja vos:** la hacés con las chapas en la mano y vendés después los restos.',
+            '**Transferencia:** la hace el comprador. En Montevideo, además, el vendedor puede iniciar el cambio de titular.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'En los dos casos, dejá constancia',
+          text: 'Poné la venta por escrito, con fecha, datos del comprador y números de motor y chasis. No entregues las chapas ni la libreta sin una constancia.',
+        },
+      ],
       links: [
         { label: 'Desarmaderos por departamento', to: '/desarmaderos-de-autos-uruguay' },
         {

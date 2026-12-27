@@ -79,11 +79,51 @@ export const politicaMonetariaGuides: readonly Guide[] = Object.freeze([
     sections: [
       {
         heading: 'En cuánto está hoy',
-        body: `La Tasa de Política Monetaria (TPM) del Banco Central del Uruguay está en ${pct(nivel)} anual. El Comité de Política Monetaria (COPOM) la subió ${LAST_DECISION.changeBp} puntos básicos el ${fecha(LAST_DECISION.date)} —venía de ${pct(nivelAnterior)}—. Es la tasa de referencia con la que el BCU conduce la política monetaria: no es lo que te cobra un banco por un préstamo ni lo que paga un plazo fijo, es el número alrededor del cual se acomodan los dos.`,
+        body: `La Tasa de Política Monetaria (TPM) del Banco Central del Uruguay está en ${pct(nivel)} anual.`,
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              `**Último cambio:** el Comité de Política Monetaria (COPOM) la subió ${LAST_DECISION.changeBp} puntos básicos el ${fecha(LAST_DECISION.date)}. Venía de ${pct(nivelAnterior)}.`,
+              '**Para qué sirve:** es la tasa de referencia con la que el BCU conduce la política monetaria.',
+              '**Qué no es:** ni lo que te cobra un banco por un préstamo ni lo que paga un plazo fijo. Es el número alrededor del cual se acomodan los dos.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Por qué la subió si la inflación está dentro del rango',
-        body: `El IPC llegó a ${pct(DECISION_CONTEXT.ipcInteranualPct)} interanual en ${DECISION_CONTEXT.ipcMes}: por encima de la meta de ${pct(DECISION_CONTEXT.metaPct)} a ${DECISION_CONTEXT.horizonteAnios} años, pero dentro del rango de tolerancia de ${DECISION_CONTEXT.rangoPct[0]} % a ${DECISION_CONTEXT.rangoPct[1]} %. La inflación subyacente subió a ${pct(DECISION_CONTEXT.subyacentePct)}, impulsada por el precio de la carne. El BCU dice que no ve señales de que las subas se extiendan al conjunto de los precios, y que movió la tasa «para evitar que los aumentos de precios de corto plazo se transformen en presiones persistentes». Según su proyección, la inflación sigue subiendo en los próximos meses, se mantiene dentro del rango y empieza a bajar a partir del segundo trimestre de 2027.`,
+        body: 'El BCU dice que la movió «para evitar que los aumentos de precios de corto plazo se transformen en presiones persistentes». La inflación está dentro del rango, pero por encima de la meta.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'La inflación frente a la meta',
+            headers: [{ title: 'Dato' }, { title: 'Valor' }],
+            rows: [
+              [
+                `IPC interanual en ${DECISION_CONTEXT.ipcMes}`,
+                `${pct(DECISION_CONTEXT.ipcInteranualPct)}`,
+              ],
+              [
+                `Meta a ${DECISION_CONTEXT.horizonteAnios} años`,
+                `${pct(DECISION_CONTEXT.metaPct)}`,
+              ],
+              [
+                'Rango de tolerancia',
+                `${DECISION_CONTEXT.rangoPct[0]} % a ${DECISION_CONTEXT.rangoPct[1]} %`,
+              ],
+              ['Inflación subyacente', `${pct(DECISION_CONTEXT.subyacentePct)}`],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Inflación subyacente:** subió impulsada por el precio de la carne.',
+              '**Resto de los precios:** el BCU dice que no ve señales de que las subas se extiendan al conjunto.',
+              '**Proyección del BCU:** la inflación sigue subiendo en los próximos meses, se mantiene dentro del rango y empieza a bajar a partir del segundo trimestre de 2027.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Qué inflación espera el mercado',
@@ -95,7 +135,28 @@ export const politicaMonetariaGuides: readonly Guide[] = Object.freeze([
       },
       {
         heading: `Las ${reuniones} reuniones de 2026, una por una`,
-        body: `El COPOM publica un comunicado también cuando no la toca, y eso es la mitad de la respuesta a «¿el mes que viene baja?»: de las ${reuniones} reuniones del año, ${movimientos} movieron la tasa y ${reuniones - movimientos} la dejaron donde estaba. La tasa arrancó 2026 bajando —cien puntos básicos en enero y setenta y cinco en marzo—, se quedó quieta cuatro reuniones seguidas y volvió a subir en octubre y en diciembre, veinticinco puntos cada vez.`,
+        body: `De las ${reuniones} reuniones del año, ${movimientos} movieron la tasa y ${reuniones - movimientos} la dejaron donde estaba.`,
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Enero y marzo',
+                text: 'La tasa arrancó 2026 bajando: cien puntos básicos en enero y setenta y cinco en marzo.',
+              },
+              { title: 'Sin cambios', text: 'Se quedó quieta cuatro reuniones seguidas.' },
+              {
+                title: 'Octubre y diciembre',
+                text: 'Volvió a subir, veinticinco puntos cada vez.',
+              },
+            ],
+          },
+          {
+            type: 'text',
+            text: 'El COPOM publica un comunicado también cuando no la toca. Eso es la mitad de la respuesta a «¿el mes que viene baja?».',
+          },
+        ],
         table: {
           headers: ['Reunión', 'Decisión', 'Quedó en'],
           rows: [...COPOM_DECISIONS_2026]
@@ -110,7 +171,27 @@ export const politicaMonetariaGuides: readonly Guide[] = Object.freeze([
       },
       {
         heading: 'Lo que esta guía no dice',
-        body: `Ninguna proyección de la próxima reunión. La TPM la decide un Directorio en una fecha, y cualquier número «esperado» que publicáramos sería nuestro y no del BCU; lo que sí se puede decir es qué dijo que va a mirar: las perspectivas de inflación, la evolución de las expectativas y los riesgos para volver a la meta. Tampoco un «desde cuándo» inventado para las reuniones que la mantienen: sólo se fecha la que la movió. Un comunicado que dice que la tasa «continúe» en un nivel no prueba en qué día empezó ese nivel, y escribirlo igual sería darle una fecha de origen a un dato que no la trae.`,
+        body: 'No damos ninguna proyección de la próxima reunión ni inventamos un «desde cuándo» para las reuniones que mantienen la tasa.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'La TPM la decide un Directorio en una fecha. Cualquier número «esperado» que publicáramos sería nuestro y no del BCU. Lo que sí se puede decir es qué dijo que va a mirar:',
+          },
+          {
+            type: 'list',
+            items: [
+              'Las perspectivas de inflación.',
+              'La evolución de las expectativas.',
+              'Los riesgos para volver a la meta.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Sólo fechamos los cambios',
+            text: 'Sólo lleva fecha la reunión que movió la tasa. Un comunicado que dice que «continúe» en un nivel no prueba qué día empezó ese nivel. Ponerle fecha sería darle un origen que el dato no trae.',
+          },
+        ],
       },
     ],
     faqs: [

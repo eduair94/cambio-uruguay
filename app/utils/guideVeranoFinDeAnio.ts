@@ -44,7 +44,17 @@ export const finDeAnioLaboralGuide: Guide = {
   sections: [
     {
       heading: 'La respuesta corta: los dos son días laborables',
-      body: 'La Ley 16.805 dice qué feriados se observan el día que caen, y ni el 24 ni el 31 de diciembre están en esa lista; tampoco son de los tres que se corren al lunes. O sea que por ley son días de trabajo comunes: no hay medio día, no hay cierre obligatorio y no hay recargo por trabajarlos. Los feriados de esa semana son el 25 de diciembre —el Día de la Familia— y el 1.º de enero, y los dos son además feriados pagos. Si en tu trabajo igual te dan medio día, eso existe: sale del convenio de tu grupo de Consejo de Salarios, que es otro lugar y se puede consultar.',
+      body: 'No son feriados: por ley, el 24 y el 31 de diciembre son días de trabajo comunes. No hay medio día, ni cierre obligatorio, ni recargo por trabajarlos.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Qué dice la ley:** la Ley 16.805 lista los feriados que se observan el día que caen, y ninguno de los dos está. Tampoco son de los tres que se corren al lunes.',
+            '**Feriados de esa semana:** el 25 de diciembre (Día de la Familia) y el 1.º de enero. Los dos son además feriados pagos.',
+            '**Si igual te dan medio día:** sale del convenio de tu grupo de Consejo de Salarios, que se puede consultar.',
+          ],
+        },
+      ],
       links: [
         { label: 'Qué feriados se corren al lunes', to: '/feriados-que-se-corren-uruguay' },
         { label: 'Los feriados de 2027', to: '/feriados-2027-uruguay' },
@@ -52,7 +62,21 @@ export const finDeAnioLaboralGuide: Guide = {
     },
     {
       heading: `Qué abre el 24 y el 31 de diciembre de ${FIN_DE_ANIO_HORARIOS_ANIO}`,
-      body: 'Los dos caen jueves. Si tenés un trámite en el banco, hacelo a más tardar el miércoles 23: el 24 los bancos pueden atender apenas dos horas y no hay canje de cheques. En el supermercado manda la hora de cierre del convenio, que es un tope: un local puede cerrar antes. De los ómnibus de Montevideo, el año pasado las frecuencias bajaron desde las 18:00 y no hubo salidas de las terminales después de las 19:30; las de este año se consultan en la web del STM, en «Horario especial». Las casas de cambio no tienen un horario común: cada una fija el suyo.',
+      body: 'Los dos caen jueves. Si tenés un trámite en el banco, hacelo a más tardar el miércoles 23.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Bancos:** el 24 pueden atender apenas dos horas y no hay canje de cheques.',
+            '**Supermercados:** manda la hora de cierre del convenio, que es un tope: un local puede cerrar antes.',
+            '**Casas de cambio:** no tienen un horario común, cada una fija el suyo.',
+          ],
+        },
+        {
+          type: 'text',
+          text: '**Ómnibus de Montevideo:** el año pasado las frecuencias bajaron desde las 18:00 y no hubo salidas de las terminales después de las 19:30. Las de este año se consultan en la web del STM, en «Horario especial».',
+        },
+      ],
       table: {
         headers: ['Qué', 'Jueves 24', 'Jueves 31', 'Quién lo dice'],
         rows: FIN_DE_ANIO_HORARIOS.map(h => [h.que, h.dia24, h.dia31, h.fuente]),
@@ -67,7 +91,24 @@ export const finDeAnioLaboralGuide: Guide = {
     },
     {
       heading: 'Las cuatro fechas del fin de año, una por una',
-      body: 'La tabla no decide nada por su cuenta: la columna del medio sale de la misma lista del artículo 2 de la Ley 16.805 que publica la página de los feriados, y la de pago, del artículo 18 de la Ley 12.590, que nombra cinco fechas y sólo cinco: 1.º de enero, 1.º de mayo, 18 de julio, 25 de agosto y 25 de diciembre. En esos cinco días, dice la norma, todo trabajador «percibirá remuneración como si trabajara» y «en caso de trabajar recibirá doble paga».',
+      body: 'De las cuatro fechas, sólo el 25 de diciembre y el 1.º de enero son feriados pagos.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'El artículo 18 de la Ley 12.590 nombra cinco feriados pagos y sólo cinco: esos dos, 1.º de mayo, 18 de julio y 25 de agosto. En esos cinco días, dice la norma, todo trabajador:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Si no trabaja:** «percibirá remuneración como si trabajara».',
+            '**Si trabaja:** «en caso de trabajar recibirá doble paga».',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'De ese artículo sale la columna de pago de la tabla. La del medio sale de la lista del artículo 2 de la Ley 16.805, la misma que publica la página de los feriados.',
+        },
+      ],
       table: {
         headers: ['Fecha', '¿Es feriado?', 'Qué se cobra', 'Norma'],
         rows: FIN_DE_ANIO_FECHAS.map(fecha => [
@@ -80,7 +121,24 @@ export const finDeAnioLaboralGuide: Guide = {
     },
     {
       heading: 'Cómo se paga el feriado del 25 y el del 1.º',
-      body: 'El MTSS lo resume en una línea: «Si el trabajador es jornalero y trabaja un feriado pago recibe doble jornal». Al mensual le corresponde el mes completo más un día, calculado como el sueldo dividido 30. Y conviene saber que en un feriado laborable —los otros cinco del año, como el 6 de enero o el 2 de noviembre— la cuenta es distinta: «Si se trabaja, el jornalero cobrará por ese día, pero al mensual no se le paga más de la cantidad fija». El 25 de diciembre tampoco se corre si cae sábado o domingo: es una de las diez entradas del artículo 2, que «se continuarán observando en el día de la semana en que ocurrieren, cualquiera fuere el mismo».',
+      body: 'Si trabajás el 25 o el 1.º, como jornalero cobrás doble jornal. Como mensual, el mes completo más un día: el sueldo dividido 30.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'El MTSS lo resume así: «Si el trabajador es jornalero y trabaja un feriado pago recibe doble jornal».',
+        },
+        {
+          type: 'list',
+          items: [
+            '**En un feriado laborable es distinto:** son los otros cinco del año, como el 6 de enero o el 2 de noviembre.',
+            '**Cómo se paga el laborable:** «Si se trabaja, el jornalero cobrará por ese día, pero al mensual no se le paga más de la cantidad fija».',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'El 25 de diciembre no se corre si cae sábado o domingo. Es una de las diez entradas del artículo 2, que «se continuarán observando en el día de la semana en que ocurrieren, cualquiera fuere el mismo».',
+        },
+      ],
       links: [
         { label: 'Cómo se pagan los feriados', to: '/guias/feriados-en-uruguay-como-se-pagan' },
         { label: 'Horas extras', to: '/horas-extras-uruguay' },
@@ -88,7 +146,23 @@ export const finDeAnioLaboralGuide: Guide = {
     },
     {
       heading: 'El medio día no es una ley: es tu convenio',
-      body: 'El artículo 5 de la Ley 10.449 habilita a los Consejos de Salarios a fijar condiciones de trabajo cuando lo acuerdan las delegaciones de empleadores y de trabajadores del grupo, y esas decisiones rigen una vez que el Poder Ejecutivo las registra y publica. Ahí —y no en la ley de feriados— aparecen la media jornada del 24 y del 31, la hora de cierre o, en algunas ramas, esos días declarados feriado pago para la actividad. Un grupo puede tenerlo escrito y el de al lado no, y ninguno de los dos está equivocado: por eso la respuesta general es «no es feriado» y la respuesta tuya está en tu convenio. La tabla trae cinco que leímos en el acta publicada; no son todos, y que tu rubro no esté no quiere decir que no tenga nada.',
+      body: 'La respuesta general es «no es feriado»; la tuya está en tu convenio. Un grupo puede tener escrito el medio día y el de al lado no, y ninguno de los dos está equivocado.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Qué puede traer el convenio:** media jornada el 24 y el 31, la hora de cierre o, en algunas ramas, esos días como feriado pago para la actividad.',
+            '**Quién lo fija:** los Consejos de Salarios, si lo acuerdan las delegaciones de empleadores y de trabajadores del grupo (artículo 5 de la Ley 10.449).',
+            '**Desde cuándo rige:** una vez que el Poder Ejecutivo registra y publica la decisión.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'La tabla no es completa',
+          text: 'Trae cinco convenios que leímos en el acta publicada. Que tu rubro no esté no quiere decir que no tenga nada.',
+        },
+      ],
       table: {
         headers: ['Rubro', 'Grupo', 'Qué dice del 24 y el 31', 'Vigencia'],
         rows: FIN_DE_ANIO_CONVENIOS.map(c => [c.rubro, c.grupo, c.dice, c.vigencia]),
@@ -101,7 +175,20 @@ export const finDeAnioLaboralGuide: Guide = {
     },
     {
       heading: 'Lo que esta guía no te puede decir',
-      body: 'Qué dos horas abre tu banco el 24, ni el horario de tu oficina pública o de tu shopping. Lo publica cada uno, año por año, y es una decisión de atención al público: que el día sea laborable no obliga a nadie a abrir el horario completo, igual que un feriado no obliga a nadie a cerrar. De los convenios sólo citamos los que leímos; el Observatorio del Instituto Cuesta Duarte, enlazado en las fuentes, resume los de más rubros. Y acá no vas a encontrar ningún monto: lo que se publica es la regla de pago que la norma escribe, no una cifra de jornal.',
+      body: 'No podemos decirte qué dos horas abre tu banco el 24, ni el horario de tu oficina pública o de tu shopping. Lo publica cada uno, año por año.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'El horario es una decisión de atención al público. Que el día sea laborable no obliga a nadie a abrir el horario completo, igual que un feriado no obliga a nadie a cerrar.',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Convenios:** sólo citamos los que leímos. El Observatorio del Instituto Cuesta Duarte, enlazado en las fuentes, resume los de más rubros.',
+            '**Montos:** no vas a encontrar ninguno. Se publica la regla de pago que la norma escribe, no una cifra de jornal.',
+          ],
+        },
+      ],
       links: [
         { label: 'Cuándo se cobra el aguinaldo', to: '/cuando-se-cobra-el-aguinaldo-uruguay' },
         { label: 'Salario vacacional', to: '/salario-vacacional-uruguay' },

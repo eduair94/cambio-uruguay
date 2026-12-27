@@ -20,7 +20,22 @@ export const viviendasJubiladosBpsGuide: Guide = {
   sections: [
     {
       heading: `La respuesta corta: ingresos de hasta ${tope} y no tener vivienda`,
-      body: `El BPS tiene un programa de Soluciones Habitacionales para jubilados y pensionistas por sobrevivencia que viven en el país y cuyos ingresos nominales no superan las ${tope}, que el BPS publica como ${TOPE_INGRESOS_PESOS_BPS}. La Unidad Reajustable cambia todos los meses, así que el tope en pesos se mueve con ella. Además no podés ser dueño ni copropietario de una vivienda, promitente comprador, usufructuario o titular del derecho de uso y habitación, ni estar en otro programa de vivienda; y esas condiciones valen también para las personas con las que vayas a vivir. El BPS ofrece tres tipos de solución —vivienda, subsidio de alquiler y cupo cama, con el subsidio en dos variantes— y a todas se entra por la misma inscripción.`,
+      body: `Podés entrar si sos jubilado o pensionista por sobrevivencia, vivís en el país, tus ingresos nominales no superan las ${tope} y no tenés vivienda.`,
+      blocks: [
+        {
+          type: 'text',
+          text: `El programa es Soluciones Habitacionales, del BPS, que publica ese tope como ${TOPE_INGRESOS_PESOS_BPS}. La Unidad Reajustable cambia todos los meses, y el tope en pesos se mueve con ella.`,
+        },
+        {
+          type: 'list',
+          items: [
+            '**Sin derechos sobre una vivienda:** no podés ser dueño, copropietario, promitente comprador, usufructuario ni titular del derecho de uso y habitación.',
+            '**Sin otro programa:** no podés estar en otro programa de vivienda.',
+            '**Quienes vivan con vos:** esas condiciones valen también para ellos.',
+            '**Qué ofrece:** vivienda, subsidio de alquiler (en dos variantes) y cupo cama. A todas se entra por la misma inscripción.',
+          ],
+        },
+      ],
       table: {
         headers: ['Modalidad', 'Qué es'],
         rows: MODALIDADES.map(m => [m.modalidad, m.queEs]),
@@ -37,12 +52,48 @@ export const viviendasJubiladosBpsGuide: Guide = {
     },
     {
       heading: 'Qué ingresos cuentan para el tope',
-      body: `Se suma todo lo que cobrás de forma regular y permanente, no sólo lo del BPS: si tenés recibos de otras cajas o ingresos del exterior, los tenés que presentar, y lo mismo vale para quien vaya a vivir con vos. Hay cuatro ingresos que el BPS no cuenta: la prima por edad, la renta permanente por accidente de trabajo del Banco de Seguros del Estado, la pensión para hijos de personas fallecidas por violencia doméstica y las prestaciones reparatorias para exiliados y presos políticos. El tope se mira sobre el nominal, antes de descuentos como el IASS.`,
+      body: 'Cuenta todo lo que cobrás de forma regular y permanente, no sólo lo del BPS. Se mira el nominal, antes de descuentos como el IASS.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'Si tenés recibos de otras cajas o ingresos del exterior, los tenés que presentar. Lo mismo vale para quien vaya a vivir con vos.',
+        },
+        { type: 'text', text: 'Hay cuatro ingresos que el BPS no cuenta:' },
+        {
+          type: 'list',
+          items: [
+            '**Prima por edad.**',
+            '**Renta permanente** por accidente de trabajo del Banco de Seguros del Estado.',
+            '**Pensión para hijos** de personas fallecidas por violencia doméstica.',
+            '**Prestaciones reparatorias** para exiliados y presos políticos.',
+          ],
+        },
+      ],
       links: [{ label: 'IASS: impuesto a las jubilaciones', to: '/iass-uruguay' }],
     },
     {
       heading: 'Lo que te dan: una vivienda prestada, no una propia',
-      body: `En las tres modalidades de vivienda el BPS entrega la casa en comodato, que quiere decir que te la presta para que vivas ahí: no la comprás ni pasa a tu nombre. Puede ser una vivienda de los complejos del propio BPS o una que el BPS alquila en el mercado para vos. En el nuevo subsidio de alquiler son los dueños o las inmobiliarias quienes ofrecen la casa al BPS, que fija el alquiler por el promedio del mercado y con un tope de ${TOPE_ALQUILER_UR} UR sin gastos comunes; la vivienda tiene que tener al menos un dormitorio, baño propio y entrada independiente. Las fichas del BPS no publican una cuota a cargo del beneficiario ni quién paga los gastos comunes y los servicios: es una de las preguntas para hacer al inscribirte.`,
+      body: 'En las tres modalidades de vivienda, el BPS te da la casa en comodato: te la presta para que vivas ahí. No la comprás ni pasa a tu nombre.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'Puede ser una vivienda de los complejos del propio BPS o una que el BPS alquila en el mercado para vos.',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Nuevo subsidio de alquiler:** los dueños o las inmobiliarias ofrecen la casa al BPS.',
+            `**Alquiler en ese subsidio:** lo fija el BPS por el promedio del mercado, con un tope de ${TOPE_ALQUILER_UR} UR sin gastos comunes.`,
+            '**Cómo tiene que ser esa vivienda:** al menos un dormitorio, baño propio y entrada independiente.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'Preguntá qué te toca pagar',
+          text: 'Las fichas del BPS no publican una cuota a cargo del beneficiario ni quién paga los gastos comunes y los servicios. Preguntalo al inscribirte.',
+        },
+      ],
       links: [{ label: 'Subsidio de alquiler del MVOT', to: '/subsidio-de-alquiler-uruguay' }],
     },
     {
@@ -52,7 +103,36 @@ export const viviendasJubiladosBpsGuide: Guide = {
     },
     {
       heading: 'Cómo anotarte',
-      body: 'La inscripción es presencial, en las oficinas del BPS, de lunes a viernes de 9:15 a 16. Llevá tu cédula de identidad vigente y en buen estado, los recibos de otras cajas y los comprobantes de ingresos del exterior si los tenés, y, si vas a vivir con alguien, su cédula y su recibo de ingresos. En el nuevo subsidio de alquiler los beneficiarios se eligen entre los inscriptos según el orden del padrón, y el BPS no publica tiempos de espera. Para consultas del programa está el 2400 9196, internos 1700, 1708 y 1771, de 9:15 a 16; y la línea general del BPS, *1997 desde celular o 0800 1997 desde un fijo, de lunes a viernes de 8 a 18.',
+      body: 'Te anotás en persona en las oficinas del BPS, de lunes a viernes de 9:15 a 16, con tu cédula de identidad vigente y en buen estado.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Si cobrás de otras cajas:** llevá los recibos.',
+            '**Si tenés ingresos del exterior:** llevá los comprobantes.',
+            '**Si vas a vivir con alguien:** llevá su cédula y su recibo de ingresos.',
+          ],
+        },
+        {
+          type: 'table',
+          caption: 'Teléfonos para consultas',
+          headers: [{ title: 'Para qué' }, { title: 'Número' }, { title: 'Horario' }],
+          rows: [
+            ['Consultas del programa', '2400 9196, internos 1700, 1708 y 1771', '9:15 a 16'],
+            [
+              'Línea general del BPS',
+              '*1997 desde celular o 0800 1997 desde un fijo',
+              'Lunes a viernes de 8 a 18',
+            ],
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'info',
+          title: 'No se sabe cuánto demora',
+          text: 'En el nuevo subsidio de alquiler, los beneficiarios se eligen entre los inscriptos según el orden del padrón. El BPS no publica tiempos de espera.',
+        },
+      ],
     },
   ],
   steps: [

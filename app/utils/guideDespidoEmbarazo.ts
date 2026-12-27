@@ -21,7 +21,28 @@ export const despidoEmbarazoGuide: Guide = {
   sections: [
     {
       heading: `La respuesta corta: ${seis} además de la indemnización común`,
-      body: `La Ley 11.577 dice que la trabajadora embarazada conserva su empleo si vuelve en condiciones normales y que «no podrá ser despedida». Si la despiden, el empleador tiene que pagarle un importe equivalente a ${seis} más la indemnización legal que corresponda (art. 17). Son dos cosas distintas que se suman: la especial, fija en seis meses, y la común, que para un mensual es un mes por año trabajado con tope de seis. La misma regla, con un plazo escrito, rige para el servicio doméstico, y desde 2024 hay una versión más corta para el padre que vuelve de la licencia. Esta guía describe el régimen de la actividad privada, que es el que explica el Ministerio de Trabajo (MTSS).`,
+      body: `Si despiden a una trabajadora embarazada, el empleador tiene que pagarle un importe equivalente a ${seis} más la indemnización legal que corresponda (Ley 11.577, art. 17).`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Indemnización especial:** fija en seis meses.',
+            '**Indemnización común:** para un mensual, un mes por año trabajado con tope de seis. Se suma a la especial.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'La ley dice que la trabajadora embarazada conserva su empleo si vuelve en condiciones normales y que «no podrá ser despedida».',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Servicio doméstico:** rige la misma regla, con un plazo escrito.',
+            '**Padre que vuelve de la licencia:** desde 2024 hay una versión más corta.',
+            '**Alcance de esta guía:** el régimen de la actividad privada, que es el que explica el Ministerio de Trabajo (MTSS).',
+          ],
+        },
+      ],
       table: {
         headers: ['Quién', 'Qué le corresponde', 'Norma'],
         rows: CASOS.map(c => [c.quien, c.extra, c.norma]),
@@ -32,11 +53,52 @@ export const despidoEmbarazoGuide: Guide = {
     },
     {
       heading: 'No hace falta que te echen por el embarazo, pero la empresa tiene que saberlo',
-      body: 'El MTSS lo explica así: no se requiere que el despido sea a causa del embarazo, sino en ocasión del embarazo. Es una responsabilidad objetiva: el empleador no se libra probando que tenía otro motivo, como recortar personal. Lo que sí exige la jurisprudencia es que el empleador conozca el embarazo. Por eso el MTSS recomienda avisarlo por un medio fehaciente, por ejemplo un telegrama colacionado, y no sólo de palabra o por mensaje. Cuando el embarazo ya es evidente, el empleador no puede alegar que no lo sabía.',
+      body: 'Alcanza con que el despido sea en ocasión del embarazo, no a causa de él, según el MTSS. Pero la jurisprudencia exige que el empleador conozca el embarazo.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'Es una responsabilidad objetiva: el empleador no se libra probando que tenía otro motivo, como recortar personal.',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Cómo avisar:** el MTSS recomienda un medio fehaciente, por ejemplo un telegrama colacionado, y no sólo de palabra o por mensaje.',
+            '**Embarazo ya evidente:** el empleador no puede alegar que no lo sabía.',
+          ],
+        },
+      ],
     },
     {
       heading: 'Hasta cuándo dura la protección después de volver',
-      body: `La Ley 11.577 protege el embarazo y el regreso, pero no dice por cuánto tiempo después de volver. Los jueces lo resolvieron por analogía con otras dos leyes: unos aplican los 30 días de conservación del empleo que el Decreto-Ley 14.407 da a quien vuelve de una enfermedad, y algunos Tribunales de Apelaciones del Trabajo prefieren los ${DIAS_PROTECCION_DOMESTICA} días desde el reintegro que la Ley 16.074 da a quien vuelve de un accidente de trabajo. También miran si la empresa realmente quiso conservar el puesto: un despido poco después del regreso obliga por lo menos a explicar sus causas. En el servicio doméstico no hay que discutirlo, porque la Ley 18.065 lo escribió: la protección dura hasta que pasen por lo menos ${DIAS_PROTECCION_DOMESTICA} días desde el reintegro efectivo de la licencia.`,
+      body: 'La Ley 11.577 protege el embarazo y el regreso, pero no dice por cuánto tiempo después de volver. Los jueces aplican plazos de otras dos leyes. En el servicio doméstico, el plazo sí está escrito.',
+      blocks: [
+        {
+          type: 'table',
+          caption: 'Plazos de protección después de volver',
+          headers: [{ title: 'Quién lo aplica' }, { title: 'Plazo' }, { title: 'De dónde sale' }],
+          rows: [
+            [
+              'Unos jueces, por analogía',
+              '30 días',
+              'Decreto-Ley 14.407: conservación del empleo al volver de una enfermedad',
+            ],
+            [
+              'Algunos Tribunales de Apelaciones del Trabajo, por analogía',
+              `${DIAS_PROTECCION_DOMESTICA} días desde el reintegro`,
+              'Ley 16.074: regreso de un accidente de trabajo',
+            ],
+            [
+              'Servicio doméstico, por ley',
+              `Por lo menos ${DIAS_PROTECCION_DOMESTICA} días desde el reintegro efectivo de la licencia`,
+              'Ley 18.065',
+            ],
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Los jueces también miran si la empresa realmente quiso conservar el puesto: un despido poco después del regreso obliga por lo menos a explicar sus causas.',
+        },
+      ],
       links: [
         {
           label: 'Licencia por maternidad y paternidad',
@@ -47,7 +109,23 @@ export const despidoEmbarazoGuide: Guide = {
     },
     {
       heading: 'Se cobra aunque no te toque la indemnización común',
-      body: 'Según el MTSS, la indemnización especial es independiente de la común, así que se paga aunque la común no corresponda: si te despiden durante el período de prueba, si la empresa cierra o si todavía no generaste derecho a la común por antigüedad. Lo que sí la hace perder es la notoria mala conducta, la misma causa grave que anula la indemnización común, y que el empleador tiene que probar. Una renuncia tampoco la genera, porque no es un despido: si estás pensando en irte, mirá antes qué pasa si lo hacés vos.',
+      body: 'Sí: según el MTSS, la indemnización especial es independiente de la común y se paga aunque la común no corresponda.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Período de prueba:** se paga si te despiden mientras dura.',
+            '**Cierre de la empresa:** también se paga.',
+            '**Poca antigüedad:** se paga aunque todavía no hayas generado derecho a la común.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Cuándo no se cobra',
+          text: 'Se pierde por notoria mala conducta, la misma causa grave que anula la común y que el empleador tiene que probar. Una renuncia tampoco la genera, porque no es un despido: si pensás en irte, mirá antes qué pasa si lo hacés vos.',
+        },
+      ],
       links: [
         { label: 'Pedir que me despidan', to: '/guias/pedir-que-me-despidan-uruguay' },
         { label: 'Renunciar al trabajo', to: '/renunciar-al-trabajo-uruguay' },
@@ -55,16 +133,60 @@ export const despidoEmbarazoGuide: Guide = {
     },
     {
       heading: `El padre: ${DIAS_PROTECCION_PADRE} días después de la licencia y ${MESES_ESPECIAL_PADRE} meses de salario`,
-      body: `Desde la Ley 20.312, de agosto de 2024, y con la redacción que le dio la Ley 20.364 de setiembre de ese año, el artículo 8 bis de la Ley 19.161 protege al trabajador que se toma la licencia por paternidad: no puede ser despedido hasta que pasen por lo menos ${DIAS_PROTECCION_PADRE} días desde su reintegro. Si lo despiden, el empleador paga ${MESES_ESPECIAL_PADRE} meses de salario más la indemnización legal que corresponda. Vale también para la licencia por adopción y para toda ausencia por paternidad o adopción que venga de una ley, un reglamento o un convenio. A diferencia de la madre, acá el empleador sí puede librarse si prueba la notoria mala conducta o que el despido no tiene relación directa ni indirecta con la licencia.`,
+      body: `El trabajador que se toma la licencia por paternidad no puede ser despedido hasta que pasen por lo menos ${DIAS_PROTECCION_PADRE} días desde su reintegro. Si lo despiden, cobra ${MESES_ESPECIAL_PADRE} meses de salario más la indemnización legal que corresponda.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**También cubre:** la licencia por adopción y toda ausencia por paternidad o adopción que venga de una ley, un reglamento o un convenio.',
+            '**Diferencia con la madre:** el empleador puede librarse si prueba la notoria mala conducta o que el despido no tiene relación directa ni indirecta con la licencia.',
+          ],
+        },
+        {
+          type: 'text',
+          text: 'Está en el artículo 8 bis de la Ley 19.161. Rige desde la Ley 20.312, de agosto de 2024, con la redacción que le dio la Ley 20.364, de setiembre de ese año.',
+        },
+      ],
     },
     {
       heading:
         'El subsidio por maternidad se cobra igual, y el cambio de tareas también está protegido',
-      body: 'Si te despiden durante el embarazo o el descanso posparto, no perdés el subsidio por maternidad del BPS: la Ley 19.161 dice que el derecho a cobrarlo entero no se ve afectado si la relación laboral se suspende o termina en ese período. Y si tu trabajo puede afectar tu salud o la del bebé, la Ley 17.215 te da derecho a pedir un cambio temporario de tareas con certificado médico, sin que baje tu sueldo; la empresa no puede suspenderte ni despedirte por haberlo pedido, y al terminar ese período tiene que devolverte a tus funciones.',
+      body: 'Si te despiden durante el embarazo o el descanso posparto, no perdés el subsidio por maternidad del BPS. Tampoco pueden despedirte por haber pedido un cambio de tareas por salud.',
+      blocks: [
+        {
+          type: 'text',
+          text: '**Subsidio:** la Ley 19.161 dice que el derecho a cobrarlo entero no se ve afectado si la relación laboral se suspende o termina en ese período.',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Cambio temporario de tareas:** la Ley 17.215 te da derecho a pedirlo, con certificado médico, si tu trabajo puede afectar tu salud o la del bebé.',
+            '**Sueldo:** no puede bajar por el cambio.',
+            '**Suspensión:** la empresa tampoco puede suspenderte por haberlo pedido.',
+            '**Al terminar ese período:** tiene que devolverte a tus funciones.',
+          ],
+        },
+      ],
     },
     {
       heading: 'Cómo reclamar',
-      body: 'Pedí la liquidación por escrito y desglosada: la indemnización especial tiene que aparecer aparte de la común, del aguinaldo, de la licencia y del salario vacacional. Si no está, el camino es pedir la audiencia de conciliación en el MTSS. Ojo con el plazo: las acciones laborales prescriben al año del día siguiente al despido, y presentarte en el MTSS a pedir la audiencia interrumpe ese plazo (Ley 18.091). Llevá la prueba de que la empresa sabía del embarazo, como el telegrama, un certificado entregado o los mensajes. Si no podés pagar un abogado, hay consultorios jurídicos gratuitos.',
+      body: 'Pedí la liquidación por escrito y desglosada. Si la indemnización especial no aparece aparte, pedí la audiencia de conciliación en el MTSS.',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            '**Qué va separado:** la especial tiene que figurar aparte de la común, del aguinaldo, de la licencia y del salario vacacional.',
+            '**Qué prueba llevar:** la de que la empresa sabía del embarazo, como el telegrama, un certificado entregado o los mensajes.',
+            '**Si no podés pagar un abogado:** hay consultorios jurídicos gratuitos.',
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Tenés un año para reclamar',
+          text: 'Las acciones laborales prescriben al año del día siguiente al despido. Presentarte en el MTSS a pedir la audiencia interrumpe ese plazo (Ley 18.091).',
+        },
+      ],
       links: [
         { label: 'Abogado gratis', to: '/guias/abogado-gratis-uruguay' },
         { label: 'Despido y liquidación', to: '/guias/despido-y-liquidacion-uruguay' },

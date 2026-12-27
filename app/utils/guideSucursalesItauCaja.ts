@@ -66,17 +66,69 @@ export const sucursalesItauCajaGuide: Guide = {
   sections: [
     {
       heading: `Las ${conCaja.length} sucursales de Itaú que tienen caja`,
-      body: `Según el listado de sucursales que publica el propio banco, consultado el ${fecha(ITAU_VERIFIED_AT)}, Itaú tiene ${total} sucursales y sólo ${conCaja.length} marcan «Cajas» entre sus servicios. En Montevideo son ${mvdConCaja.length} de ${mvd.length}: ${enumerar(conDireccion(mvdConCaja))}. En el interior son ${interiorConCaja.length} de ${interior.length}: ${enumerar(conDireccion(interiorConCaja))}. En todas, la atención con personal es de ${conCaja[0]?.attentionHours ?? 'lunes a viernes'}; el autoservicio abre más tarde, hasta las 19 o las 20 según la sucursal.`,
+      body: `Sólo ${conCaja.length} de las ${total} sucursales de Itaú marcan «Cajas» entre sus servicios: ${mvdConCaja.length} en Montevideo y ${interiorConCaja.length} en el interior.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            `**Montevideo (de ${mvd.length} sucursales):** ${enumerar(conDireccion(mvdConCaja))}.`,
+            `**Interior (de ${interior.length} sucursales):** ${enumerar(conDireccion(interiorConCaja))}.`,
+            `**Atención con personal:** en todas las que tienen caja, ${conCaja[0]?.attentionHours ?? 'lunes a viernes'}.`,
+            '**Autoservicio:** abre más tarde, hasta las 19 o las 20 según la sucursal.',
+          ],
+        },
+        {
+          type: 'text',
+          text: `Los datos salen del listado de sucursales que publica el propio banco, consultado el ${fecha(ITAU_VERIFIED_AT)}.`,
+        },
+      ],
       table: { headers: HEADERS, rows: conCaja.map(fila) },
     },
     {
       heading: `Las ${sinCaja.length} sucursales sin caja: qué hay en cada una`,
-      body: `Las otras ${sinCaja.length} no tienen caja. ${soloAutoservicio.length} son sólo autoservicio, sin atención con personal: ${enumerar(nombres(soloAutoservicio))}. Las ${sinCaja.length - soloAutoservicio.length} restantes (${enumerar(nombres(sinCaja.filter(b => b.attentionHours)))}) tienen además atención al cliente de ${sinCaja.find(b => b.attentionHours)?.attentionHours ?? 'lunes a viernes'}, que sirve para gestiones con un ejecutivo pero no para operar en efectivo en ventanilla. Todas tienen lobby de autoservicio. Si vas a una de estas para algo que necesita una caja, vas a tener que ir a otra.`,
+      body: `Las otras ${sinCaja.length} sucursales no tienen caja. Todas tienen lobby de autoservicio y algunas suman atención al cliente, pero no operan en efectivo en ventanilla.`,
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            `**Sólo autoservicio, sin personal (${soloAutoservicio.length}):** ${enumerar(nombres(soloAutoservicio))}.`,
+            `**También con atención al cliente (${sinCaja.length - soloAutoservicio.length}):** ${enumerar(nombres(sinCaja.filter(b => b.attentionHours)))}.`,
+            `**Horario de esa atención:** ${sinCaja.find(b => b.attentionHours)?.attentionHours ?? 'lunes a viernes'}. Sirve para gestiones con un ejecutivo.`,
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Si necesitás una caja',
+          text: 'En estas sucursales no vas a poder hacer el trámite: vas a tener que ir a otra.',
+        },
+      ],
       table: { headers: HEADERS, rows: sinCaja.map(fila) },
     },
     {
       heading: 'Antes de ir: tres cosas que conviene saber',
-      body: `Primero, el listado del banco y el padrón del Banco Central no coinciden, y la tabla de sucursales de este sitio sale del padrón: ahí figuran dependencias que la lista del banco no muestra al público, como la casa central de Dr. Luis Bonavita 1266, y faltan algunas que el banco sí lista. Para saber si hay caja, la referencia es la lista del banco. Segundo, la marca de servicios puede cambiar sin aviso: si vas a depositar o retirar una suma importante, llamá antes al ${ITAU_PHONE}, el teléfono que publica la misma página. Tercero, el listado marca como accesibles ${enumerar(nombres(accesibles))}, y con espacio exclusivo para clientes Personal Bank ${enumerar(nombres(personalBank))}.`,
+      body: 'Para saber si hay caja, guiate por la lista del banco, no por la tabla de sucursales de este sitio. Si vas a mover una suma importante, llamá antes.',
+      blocks: [
+        {
+          type: 'text',
+          text: 'La tabla de este sitio sale del padrón del Banco Central, que no coincide con el listado del banco.',
+        },
+        {
+          type: 'list',
+          items: [
+            '**De más en el padrón:** dependencias que la lista del banco no muestra al público, como la casa central de Dr. Luis Bonavita 1266.',
+            '**De menos en el padrón:** algunas sucursales que el banco sí lista.',
+            `**Accesibles, según el listado:** ${enumerar(nombres(accesibles))}.`,
+            `**Con espacio exclusivo para clientes Personal Bank, según el listado:** ${enumerar(nombres(personalBank))}.`,
+          ],
+        },
+        {
+          type: 'note',
+          tone: 'warning',
+          title: 'Los servicios pueden cambiar sin aviso',
+          text: `Antes de depositar o retirar una suma importante, llamá al ${ITAU_PHONE}, el teléfono que publica la misma página del banco.`,
+        },
+      ],
       links: [
         { label: 'Sucursales de Itaú según el BCU', to: '/sucursales/itau' },
         { label: 'Retirar efectivo en Uruguay', to: '/retirar-efectivo-uruguay' },

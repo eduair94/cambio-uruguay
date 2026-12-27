@@ -122,11 +122,55 @@ export const pobrezaGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'La respuesta corta',
-        body: `En ${POVERTY_LINE_MONTH}, una persona que vive sola en Montevideo está bajo la línea de pobreza si los ingresos líquidos de su hogar no llegan a ${formatPesos(one.montevideoTenant)} cuando alquila, o a ${formatPesos(one.montevideoOwner)} cuando no alquila. En el interior esas dos cifras son ${formatPesos(one.interiorTenant)} y ${formatPesos(one.interiorOwner)}. Un hogar de tres personas que alquila en Montevideo queda debajo con menos de ${formatPesos(three.montevideoTenant)}. Esa última es la que suele circular sola, y es la que hace que el tema se entienda mal: ${formatPesos(three.montevideoTenant)} no es «la» línea de pobreza, es la de un hogar de tres personas, en Montevideo, que paga alquiler. Para el mismo hogar sin alquiler la línea es ${formatPesos(three.montevideoOwner)}, y para una persona sola en el interior que no alquila, ${formatPesos(one.interiorOwner)}.`,
+        body: `En ${POVERTY_LINE_MONTH}, una persona que vive sola en Montevideo está bajo la línea si los ingresos líquidos de su hogar no llegan a ${formatPesos(one.montevideoTenant)} cuando alquila, o a ${formatPesos(one.montevideoOwner)} cuando no alquila.`,
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Otros hogares: están bajo la línea con ingresos líquidos menores a',
+            headers: [{ title: 'Hogar' }, { title: 'Alquila' }, { title: 'No alquila' }],
+            rows: [
+              [
+                'Una persona, interior',
+                `${formatPesos(one.interiorTenant)}`,
+                `${formatPesos(one.interiorOwner)}`,
+              ],
+              [
+                'Tres personas, Montevideo',
+                `${formatPesos(three.montevideoTenant)}`,
+                `${formatPesos(three.montevideoOwner)}`,
+              ],
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'No hay una sola línea',
+            text: 'La cifra que suele circular sola es la de tres personas que alquilan en Montevideo. Por eso el tema se entiende mal: no es «la» línea de pobreza, es la de ese hogar.',
+          },
+        ],
       },
       {
         heading: `El cuadro completo (${POVERTY_LINE_MONTH})`,
-        body: `Ingresos líquidos del hogar por mes, en pesos, según la región y según si el hogar paga alquiler. Las filas de una, dos y tres personas son el cuadro 2 del informe del INE, transcripto sin redondear: el informe lo publica hasta tres integrantes. Para un hogar más grande, la nota metodológica del INE da la fórmula: ${FORMULA}. Las filas de ${ESTIMATED_SIZES.map(hogar).join(' y ')} son una cuenta nuestra con esa fórmula y los componentes de ${BASKET_COMPONENTS.month} del cuadro 3, no cifras publicadas por el INE. Aplicada a una, dos y tres personas, la misma cuenta se aparta del cuadro 2 en ${deviation === 1 ? '1 peso' : `${deviation} pesos`} como máximo, porque los componentes del cuadro 3 vienen redondeados.`,
+        body: 'La línea sube o baja según la región, la cantidad de integrantes y si el hogar paga alquiler. El cuadro muestra ingresos líquidos del hogar por mes, en pesos.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Una, dos y tres personas:** es el cuadro 2 del informe del INE, transcripto sin redondear. El informe lo publica hasta tres integrantes.',
+              `**Hogares más grandes:** la nota metodológica del INE da la fórmula: ${FORMULA}.`,
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Filas calculadas por nosotros',
+            text: `Las de ${ESTIMATED_SIZES.map(hogar).join(' y ')} no son cifras publicadas por el INE. Las calculamos con esa fórmula y los componentes de ${BASKET_COMPONENTS.month} del cuadro 3.`,
+          },
+          {
+            type: 'text',
+            text: `Aplicada a una, dos y tres personas, nuestra cuenta se aparta del cuadro 2 en ${deviation === 1 ? '1 peso' : `${deviation} pesos`} como máximo, porque los componentes del cuadro 3 vienen redondeados.`,
+          },
+        ],
         table: {
           headers: [
             'Hogar',
@@ -145,7 +189,48 @@ export const pobrezaGuides: readonly Guide[] = [
       },
       {
         heading: 'Por qué alquilar mueve la línea',
-        body: `La diferencia entre las dos columnas de Montevideo es de ${formatPesos(tenureGap(one, 'montevideo'))} para una persona sola, ${formatPesos(tenureGap(two, 'montevideo'))} para dos y ${formatPesos(tenureGap(three, 'montevideo'))} para tres; en el interior, de ${formatPesos(tenureGap(one, 'interior'))}, ${formatPesos(tenureGap(two, 'interior'))} y ${formatPesos(tenureGap(three, 'interior'))}. No es un recargo arbitrario: está en la metodología. La línea de pobreza es la suma de la canasta básica alimentaria y la no alimentaria, y sobre la segunda el informe dice que «${RENT_QUOTE}». Ese alquiler es un rubro fijo de la canasta, el mismo monto para todos los inquilinos del mismo tamaño y región, y no el alquiler que paga cada hogar: en ${BASKET_COMPONENTS.month}, para una persona sola en Montevideo, la canasta no alimentaria es de ${formatPesos(mvd.nonFoodTenant)} para el inquilino y ${formatPesos(mvd.nonFoodOwner)} para el que no alquila (cuadro 3), y esos ${formatPesos(rentItem('montevideo'))} de diferencia son exactamente la distancia entre las dos líneas. Del otro lado de la comparación, el ingreso del hogar tampoco suma el valor locativo: a quien no alquila no se le cuenta como ingreso lo que pagaría si tuviera que alquilar la vivienda que ocupa. Según la nota metodológica, cada componente se actualiza mes a mes con su índice del IPC, y el del alquiler con el de alquileres.`,
+        body: 'Porque la línea suma la canasta básica alimentaria y la no alimentaria, y la segunda incluye un alquiler sólo para los inquilinos. No es un recargo arbitrario: está en la metodología.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Cuánto más alta es la línea si el hogar alquila',
+            headers: [{ title: 'Hogar' }, { title: 'Montevideo' }, { title: 'Interior' }],
+            rows: [
+              [
+                'Una persona',
+                `${formatPesos(tenureGap(one, 'montevideo'))}`,
+                `${formatPesos(tenureGap(one, 'interior'))}`,
+              ],
+              [
+                'Dos personas',
+                `${formatPesos(tenureGap(two, 'montevideo'))}`,
+                `${formatPesos(tenureGap(two, 'interior'))}`,
+              ],
+              [
+                'Tres personas',
+                `${formatPesos(tenureGap(three, 'montevideo'))}`,
+                `${formatPesos(tenureGap(three, 'interior'))}`,
+              ],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              `**Qué dice el informe** sobre la canasta no alimentaria: «${RENT_QUOTE}».`,
+              '**Es un monto fijo:** el mismo para todos los inquilinos del mismo tamaño y región, no el alquiler que paga cada hogar.',
+              '**Si no alquilás:** no se te cuenta como ingreso el valor locativo, es decir, lo que pagarías si tuvieras que alquilar la vivienda que ocupás.',
+              '**Actualización:** según la nota metodológica, cada componente se actualiza mes a mes con su índice del IPC, y el del alquiler con el de alquileres.',
+            ],
+          },
+          {
+            type: 'text',
+            text: `Ejemplo de ${BASKET_COMPONENTS.month}, una persona sola en Montevideo (cuadro 3): la canasta no alimentaria es de ${formatPesos(mvd.nonFoodTenant)} si alquila y ${formatPesos(mvd.nonFoodOwner)} si no.`,
+          },
+          {
+            type: 'text',
+            text: `Esos ${formatPesos(rentItem('montevideo'))} de diferencia son exactamente la distancia entre las dos líneas.`,
+          },
+        ],
         links: [
           { label: 'Alquileres: lo que piden los avisos de hoy', to: '/alquileres-uruguay' },
           {
@@ -156,7 +241,33 @@ export const pobrezaGuides: readonly Guide[] = [
       },
       {
         heading: 'La línea de indigencia, mes por mes',
-        body: `La indigencia usa otra vara: compara el ingreso del hogar con lo que cuesta sólo la comida, la canasta básica alimentaria. En ${mesIndigencia} de 2026 esa canasta fue de ${formatPesos(basket.montevideo)} por persona en Montevideo y ${formatPesos(basket.interior)} en el interior, y para un hogar de más integrantes la nota metodológica la multiplica por la cantidad de personas. La tabla es la serie del cuadro 3, que el informe publica mes por mes para el hogar de una persona. Siempre queda bastante por debajo de la línea de pobreza del mismo hogar, porque la de pobreza suma a esa canasta la no alimentaria, que incluye vivienda, transporte, salud y educación, entre otros rubros.`,
+        body: 'La indigencia compara el ingreso del hogar con lo que cuesta sólo la comida: la canasta básica alimentaria. La tabla muestra su valor mes por mes para el hogar de una persona.',
+        blocks: [
+          {
+            type: 'stats',
+            stats: [
+              {
+                value: `${formatPesos(basket.montevideo)}`,
+                label: 'Canasta por persona en Montevideo',
+                note: `${mesIndigencia} de 2026`,
+              },
+              {
+                value: `${formatPesos(basket.interior)}`,
+                label: 'Canasta por persona en el interior',
+                note: `${mesIndigencia} de 2026`,
+              },
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Hogares con más integrantes:** la nota metodológica multiplica la canasta por la cantidad de personas.',
+              '**De dónde sale la tabla:** es la serie del cuadro 3 del informe.',
+              '**Frente a la línea de pobreza:** siempre queda bastante por debajo de la del mismo hogar, porque la de pobreza suma la canasta no alimentaria.',
+              '**Qué incluye la no alimentaria:** vivienda, transporte, salud y educación, entre otros rubros.',
+            ],
+          },
+        ],
         table: {
           headers: ['Mes de 2026', 'Montevideo', 'Interior'],
           rows: INDIGENCE_BASKET_2026.map(month => [
@@ -168,7 +279,38 @@ export const pobrezaGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánta gente está debajo',
-        body: `En el ${POVERTY_INCIDENCE.period}, el ${pct(POVERTY_INCIDENCE.current.people)} de las personas y el ${pct(POVERTY_INCIDENCE.current.households)} de los hogares estaban bajo la línea de pobreza, contra ${pct(POVERTY_INCIDENCE.previous.people)} y ${pct(POVERTY_INCIDENCE.previous.households)} un año antes: una baja de ${pp(incidenceChange(POVERTY_INCIDENCE, 'people'))} y ${pp(incidenceChange(POVERTY_INCIDENCE, 'households'))} puntos porcentuales. Cada estimación viene con su margen de error al 95 %, que el INE publica en el cuadro 1 de cada informe: ±${pp(POVERTY_INCIDENCE.current.peopleMargin)} y ±${pp(POVERTY_INCIDENCE.previous.peopleMargin)} puntos para las personas y ±${pp(POVERTY_INCIDENCE.current.householdsMargin)} y ±${pp(POVERTY_INCIDENCE.previous.householdsMargin)} para los hogares, en ese orden (2026 y 2025). La indigencia pasó de ${pct(INDIGENCE_INCIDENCE.previous.people)} a ${pct(INDIGENCE_INCIDENCE.current.people)} de las personas.`,
+        body: `En el ${POVERTY_INCIDENCE.period}, el ${pct(POVERTY_INCIDENCE.current.people)} de las personas y el ${pct(POVERTY_INCIDENCE.current.households)} de los hogares estaban bajo la línea de pobreza. Es menos que un año antes.`,
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              `**Personas:** un año antes eran el ${pct(POVERTY_INCIDENCE.previous.people)}. Bajó ${pp(incidenceChange(POVERTY_INCIDENCE, 'people'))} puntos porcentuales.`,
+              `**Hogares:** un año antes eran el ${pct(POVERTY_INCIDENCE.previous.households)}. Bajó ${pp(incidenceChange(POVERTY_INCIDENCE, 'households'))} puntos porcentuales.`,
+              `**Indigencia:** pasó de ${pct(INDIGENCE_INCIDENCE.previous.people)} a ${pct(INDIGENCE_INCIDENCE.current.people)} de las personas.`,
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Cada estimación viene con su margen de error al 95 %, que el INE publica en el cuadro 1 de cada informe.',
+          },
+          {
+            type: 'table',
+            caption: 'Margen de error de la pobreza, en puntos',
+            headers: [{ title: 'Estimación' }, { title: '2026' }, { title: '2025' }],
+            rows: [
+              [
+                'Personas',
+                `±${pp(POVERTY_INCIDENCE.current.peopleMargin)}`,
+                `±${pp(POVERTY_INCIDENCE.previous.peopleMargin)}`,
+              ],
+              [
+                'Hogares',
+                `±${pp(POVERTY_INCIDENCE.current.householdsMargin)}`,
+                `±${pp(POVERTY_INCIDENCE.previous.householdsMargin)}`,
+              ],
+            ],
+          },
+        ],
         table: {
           headers: [
             'Medida (margen al 95 %)',
@@ -222,7 +364,16 @@ export const pobrezaGuides: readonly Guide[] = [
       },
       {
         heading: 'Lo que esta línea es y lo que no',
-        body: `Es la vara con la que el INE mide la pobreza del país. No es el salario mínimo ni dice cuánto te tienen que pagar. Y hay una norma que sí la usa como requisito: para el Monotributo Social Mides, la ${POVERTY_LINE_LEGAL.monotributoSocial.law} pone como condición que todos los integrantes del emprendimiento «${POVERTY_LINE_LEGAL.monotributoSocial.quote}». La asignación familiar del Plan de Equidad, en cambio, no la nombra: la ${POVERTY_LINE_LEGAL.asignacionFamiliar.law} manda determinar qué hogares están en situación de vulnerabilidad «${POVERTY_LINE_LEGAL.asignacionFamiliar.quote}».`,
+        body: 'Es la vara con la que el INE mide la pobreza del país. No es el salario mínimo ni dice cuánto te tienen que pagar.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              `**Monotributo Social Mides:** sí la usa como requisito. La ${POVERTY_LINE_LEGAL.monotributoSocial.law} pide que todos los integrantes del emprendimiento «${POVERTY_LINE_LEGAL.monotributoSocial.quote}».`,
+              `**Asignación familiar del Plan de Equidad:** no la nombra. La ${POVERTY_LINE_LEGAL.asignacionFamiliar.law} manda determinar qué hogares están en situación de vulnerabilidad «${POVERTY_LINE_LEGAL.asignacionFamiliar.quote}».`,
+            ],
+          },
+        ],
         links: [
           {
             label: 'Facturar en monotributo, también el Monotributo Social Mides',
@@ -237,7 +388,21 @@ export const pobrezaGuides: readonly Guide[] = [
       },
       {
         heading: 'Cada cuánto se actualiza',
-        body: `El INE publica la incidencia de la pobreza en informes por semestre, con la Encuesta Continua de Hogares, y en cada informe trae el valor de las canastas mes por mes (cuadro 3). El del ${POVERTY_INCIDENCE.period} lo difundió Presidencia el 07/10/2026. Esta guía lleva ese último informe, con su mes a la vista. Las cuentas propias están escritas al lado del número: restas entre celdas del mismo cuadro —la brecha por tenencia y la baja entre semestres— y las filas de ${ESTIMATED_SIZES.map(hogar).join(' y ')}, armadas con la fórmula del INE.`,
+        body: 'El INE publica la incidencia de la pobreza por semestre, con la Encuesta Continua de Hogares. Cada informe trae el valor de las canastas mes por mes (cuadro 3).',
+        blocks: [
+          {
+            type: 'text',
+            text: `Esta guía usa el último informe, el del ${POVERTY_INCIDENCE.period}, con su mes a la vista. Lo difundió Presidencia el 07/10/2026.`,
+          },
+          { type: 'text', text: 'También hay cuentas propias, explicadas al lado del número:' },
+          {
+            type: 'list',
+            items: [
+              '**Restas entre celdas del mismo cuadro:** la brecha por tenencia y la baja entre semestres.',
+              `**Filas de ${ESTIMATED_SIZES.map(hogar).join(' y ')}:** armadas con la fórmula del INE.`,
+            ],
+          },
+        ],
       },
     ],
     faqs: [

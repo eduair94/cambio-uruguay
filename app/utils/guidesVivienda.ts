@@ -19,16 +19,76 @@ export const viviendaGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Hay un tope legal para la comisión inmobiliaria?',
-        body: 'No. Ninguna ley fija cuánto cobra una inmobiliaria en Uruguay, y lo que se repite como si fuera norma —el 3 % más IVA en la venta, un mes más IVA en el alquiler— sale de un documento privado: el Arancel Oficial de la Cámara Inmobiliaria Uruguaya, fechado en setiembre de 2007. El propio texto se define como "arancel mínimo" y dice que su incumplimiento lo sanciona la Comisión de Ética de la Cámara, o sea que ordena a sus socios, no a vos. La Ley 20.380, de 2024, que regula a los operadores inmobiliarios, les reconoce "el cobro de sus honorarios", pero no fija montos ni dice quién los paga. La única regla legal sobre quién paga está en el Código de Comercio, en el capítulo de los corredores: el artículo 112 dice que todo derecho de corretaje, "no mediando estipulación en contrario, será pagado proporcionalmente por las partes". Es una regla supletoria, que rige sólo si no se pactó otra cosa. Por eso la pregunta útil no es cuánto permite la ley, sino qué dice el papel que te hacen firmar antes de la visita, la reserva o el contrato, porque eso es lo que después se puede reclamar.',
+        body: 'No. Ninguna ley fija cuánto cobra una inmobiliaria en Uruguay. Lo que vale es lo que dice el papel que te hacen firmar antes de la visita, la reserva o el contrato: eso es lo que después se puede reclamar.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El 3 % más IVA en la venta y un mes más IVA en el alquiler se repiten como si fueran norma, pero salen de un documento privado: el Arancel Oficial de la Cámara Inmobiliaria Uruguaya, de setiembre de 2007.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Arancel de la Cámara:** se define como "arancel mínimo" y su incumplimiento lo sanciona la Comisión de Ética de la Cámara. Ordena a sus socios, no a vos.',
+              '**Ley 20.380, de 2024:** regula a los operadores inmobiliarios y les reconoce "el cobro de sus honorarios", pero no fija montos ni dice quién los paga.',
+              '**Código de Comercio, artículo 112:** es la única regla legal sobre quién paga. Está en el capítulo de los corredores.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Ese artículo dice que todo derecho de corretaje, "no mediando estipulación en contrario, será pagado proporcionalmente por las partes". Es una regla supletoria: rige sólo si no se pactó otra cosa.',
+          },
+        ],
       },
       {
         heading: 'Cuánto cobra la inmobiliaria cuando vendés o comprás',
-        body: 'El artículo 1 del arancel de la Cámara fija el 3 % sobre el precio total de la venta a cada parte, vendedora y compradora, y el artículo 12 obliga a sumarle el IVA. Con la tasa básica del 22 %, cada parte paga el 3,66 % del precio: en una venta de 150.000 dólares son 5.490 dólares para el comprador y otros tantos para el vendedor. En Maldonado y Punta del Este la cámara local publica el mismo orden de magnitud con otra presentación: 4 % a cada parte, que es 3,28 % de arancel más IVA, según su tabla 2023/2025, que seguía publicada en setiembre de 2026. El arancel de la Cámara prevé además dos rebajas que casi nadie pide: si vendés y comprás con la misma inmobiliaria dentro de noventa días, la operación menor admite hasta 50 % de bonificación, y cuando el vendedor es la empresa promotora de un edificio, a esa parte se le puede rebajar hasta la mitad. Esta comisión va aparte de los honorarios del escribano y del ITP, que se liquidan en la escritura.',
+        body: 'El arancel de la Cámara fija el 3 % del precio total para cada parte, vendedora y compradora. Con el IVA del 22 %, cada una paga el 3,66 %.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Comisión por la venta, para cada parte',
+            headers: [{ title: 'Arancel' }, { title: 'Sin IVA' }, { title: 'Con IVA' }],
+            rows: [
+              ['Cámara Inmobiliaria Uruguaya (artículos 1 y 12)', '3 %', '3,66 %'],
+              ['Cámara local de Maldonado y Punta del Este (tabla 2023/2025)', '3,28 %', '4 %'],
+            ],
+          },
+          {
+            type: 'text',
+            text: 'En una venta de 150.000 dólares, con el 3,66 % son 5.490 dólares para el comprador y otros tantos para el vendedor. La tabla de Maldonado y Punta del Este seguía publicada en setiembre de 2026.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si vendés y comprás** con la misma inmobiliaria dentro de noventa días, el arancel de la Cámara Inmobiliaria Uruguaya admite hasta 50 % de bonificación en la operación menor. Casi nadie la pide.',
+              '**Si vende la promotora** de un edificio, ese mismo arancel de la Cámara Inmobiliaria Uruguaya permite rebajarle a esa parte hasta la mitad. Casi nadie lo pide.',
+              '**Gastos aparte:** los honorarios del escribano y el ITP no están incluidos. Se liquidan en la escritura.',
+            ],
+          },
+        ],
         links: [{ label: 'Costos de escrituración', to: '/guias/costos-de-escrituracion-uruguay' }],
       },
       {
         heading: 'Cuánto cobran por alquilar, y por qué al dueño a veces no',
-        body: 'Para los contratos de un año o más en régimen de libre contratación, el artículo 6 del arancel fija "un mes de alquiler a cada parte", con una salvedad que explica mucho de lo que se discute en los foros: al arrendador, es decir al dueño, se le puede bonificar hasta el 50 %. Al inquilino el arancel no le prevé ninguna rebaja. Si el contrato es por menos de un año se cobra a prorrata, y en los alquileres de temporada de hasta cinco meses la comisión es el 8 % del monto total del contrato a cada parte, con la redacción del contrato incluida. Todo eso lleva IVA, así que el mes de comisión es en realidad 1,22 alquileres: sobre un alquiler de 25.000 pesos, son 30.500 pesos. Que el dueño no pague nada no sale del arancel, que como mínimo le cobraría la mitad, sino de la competencia entre inmobiliarias por conseguir la propiedad para publicarla. Las renovaciones se cobran igual, con rebaja de hasta 50 % para cada parte.',
+        body: 'En contratos de un año o más de libre contratación, el arancel fija "un mes de alquiler a cada parte", más IVA. Si al dueño no le cobran nada, es porque las inmobiliarias compiten por conseguir su propiedad para publicarla.',
+        blocks: [
+          {
+            type: 'stats',
+            stats: [
+              { label: 'Mes de comisión, con IVA', value: '1,22 alquileres' },
+              { label: 'Sobre un alquiler de 25.000 pesos', value: '30.500 pesos' },
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Dueño (arrendador):** el artículo 6 permite bonificarle hasta el 50 %. Como mínimo, el arancel le cobraría la mitad.',
+              '**Inquilino:** el arancel no le prevé ninguna rebaja en esos contratos.',
+              '**Menos de un año:** se cobra a prorrata, más IVA.',
+              '**Temporada, hasta cinco meses:** 8 % del monto total del contrato a cada parte, más IVA, con la redacción del contrato incluida.',
+              '**Renovaciones:** se cobran igual, con rebaja de hasta 50 % para cada parte.',
+            ],
+          },
+        ],
         table: {
           headers: ['Operación', 'Arancel de la Cámara (setiembre de 2007)', 'Con IVA del 22 %'],
           rows: [
@@ -57,11 +117,57 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: 'El IVA no aparece por pedir factura',
-        body: 'Una queja frecuente es que la inmobiliaria cotiza la comisión "limpia" y, cuando pedís factura, te agrega el IVA como si fuera un recargo por exigir el comprobante. No funciona así. La DGI lo resume en una línea: todos los bienes y servicios están gravados a la tasa básica del 22 %, salvo que estén exonerados o gravados a la tasa mínima del 10 %. Y el propio arancel de la Cámara dice que a sus montos "deberá adicionarse el impuesto al valor agregado, de acuerdo con las tasas vigentes". O sea que el precio real de la comisión es con IVA desde el principio, y así conviene compararla entre inmobiliarias. Si te ofrecen un descuento a cambio de no documentar el pago, lo que estás aceptando es quedarte sin constancia de lo que pagaste, justo en el tipo de operación donde más la vas a necesitar si después hay un reclamo por el depósito, por la garantía o por una comisión cobrada dos veces.',
+        body: 'La comisión lleva IVA desde el principio, pidas o no factura. No es un recargo por exigir el comprobante, aunque algunas inmobiliarias coticen "limpia" y lo agreguen después. Compará siempre precios con IVA.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué dice la DGI:** todos los bienes y servicios están gravados a la tasa básica del 22 %, salvo que estén exonerados o gravados a la tasa mínima del 10 %.',
+              '**Qué dice el arancel de la Cámara:** a sus montos "deberá adicionarse el impuesto al valor agregado, de acuerdo con las tasas vigentes".',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Descuento por no documentar el pago',
+            text: 'Si lo aceptás, te quedás sin constancia de lo que pagaste. La vas a necesitar si después hay un reclamo por el depósito, por la garantía o por una comisión cobrada dos veces.',
+          },
+        ],
       },
       {
         heading: 'Cuándo te la cobran y qué pasa si la operación se cae',
-        body: 'Esta es la parte que el arancel de la Cámara no resuelve: no dice en qué momento se gana la comisión ni qué pasa si la venta o el alquiler no se concretan, y la regla del Código de Comercio sólo reparte el corretaje entre las partes cuando no se pactó otra cosa. Lo que decide es el documento que firmaste: la autorización de venta si sos el dueño, el boleto de reserva o la promesa si comprás, el contrato si alquilás. Ahí tiene que decir si la comisión se paga al firmar la promesa o al escriturar, si se devuelve cuando el estudio de título encuentra un problema y si hay exclusividad. Leé esa cláusula antes de entregar plata, no después, y si no está, pedí que la agreguen por escrito. Y si ya estás alquilando y te querés ir antes de tiempo, lo que te pueden cobrar sale del contrato de arrendamiento, no del arancel.',
+        body: 'Depende del documento que firmaste. El arancel de la Cámara no dice en qué momento se gana la comisión ni qué pasa si la venta o el alquiler no se concretan.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El Código de Comercio tampoco lo resuelve: sólo reparte el corretaje entre las partes cuando no se pactó otra cosa.',
+          },
+          {
+            type: 'table',
+            caption: 'Qué documento decide',
+            headers: [{ title: 'Tu caso' }, { title: 'Documento' }],
+            rows: [
+              ['Sos el dueño y vendés', 'Autorización de venta'],
+              ['Comprás', 'Boleto de reserva o promesa'],
+              ['Alquilás', 'Contrato'],
+              ['Ya alquilás y te querés ir antes', 'Contrato de arrendamiento, no el arancel'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Momento del pago:** tiene que decir si se paga al firmar la promesa o al escriturar.',
+              '**Devolución:** si se devuelve cuando el estudio de título encuentra un problema.',
+              '**Exclusividad:** si la hay.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Leé la cláusula antes de pagar',
+            text: 'Hacelo antes de entregar plata, no después. Si no está, pedí que la agreguen por escrito.',
+          },
+        ],
         links: [
           { label: 'Promesa de compraventa y seña', to: '/guias/promesa-de-compraventa-uruguay' },
           {
@@ -72,11 +178,44 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: 'Por qué te piden la cédula y el origen de la plata',
-        body: 'Cuando la inmobiliaria interviene en una compraventa no es sólo un intermediario comercial. El artículo 13 de la Ley 19.574, en el texto que le dio la Ley 20.469 de 2026, incluye a las inmobiliarias, a los promotores inmobiliarios, a las empresas constructoras y a los demás intermediarios en transacciones que involucren inmuebles, salvo los arrendamientos, entre los sujetos obligados del sistema contra el lavado de activos, y los obliga a reportar a la Unidad de Información y Análisis Financiero del Banco Central las operaciones inusuales o sospechosas. Por eso te piden documentos y te pueden hacer firmar una declaración sobre el origen de los fondos: no es desconfianza personal ni un trámite que se invente la empresa. Lo mismo te va a pasar con el escribano, que está alcanzado por la misma ley cuando interviene en operaciones inmobiliarias. Conviene tener a mano los comprobantes de dónde sale la plata antes de firmar la reserva, para que la operación no se demore en el último paso.',
+        body: 'Porque la ley contra el lavado de activos obliga a las inmobiliarias que intervienen en una compraventa a reportar operaciones inusuales o sospechosas. No es desconfianza personal ni un trámite que se invente la empresa.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**La norma:** artículo 13 de la Ley 19.574, en el texto que le dio la Ley 20.469 de 2026.',
+              '**A quiénes obliga:** inmobiliarias, promotores inmobiliarios, empresas constructoras y demás intermediarios en transacciones que involucren inmuebles, salvo los arrendamientos.',
+              '**A quién reportan:** a la Unidad de Información y Análisis Financiero del Banco Central.',
+              '**Qué te pueden pedir:** documentos y la firma de una declaración sobre el origen de los fondos.',
+              '**El escribano también:** lo alcanza la misma ley cuando interviene en operaciones inmobiliarias.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Tené a mano los comprobantes de dónde sale la plata antes de firmar la reserva, para que la operación no se demore en el último paso.',
+          },
+        ],
       },
       {
         heading: 'Cómo negociarla antes de que sea tarde',
-        body: 'Como el arancel es de la Cámara y no de la ley, la comisión se negocia, y el momento para hacerlo es antes de la visita. Una vez que conociste la propiedad a través de una inmobiliaria, tratar directo con el dueño para evitarla es exactamente el conflicto que la comisión existe para cubrir, y la discusión se vuelve mucho más difícil. Pedí por escrito el porcentaje o el monto, si incluye IVA, a quién se le cobra y en qué momento. Si alquilás, preguntá si el dueño también paga: el arancel prevé que pague por lo menos la mitad de lo que pagás vos. Buscar el mismo inmueble publicado por su dueño es legítimo, pero hacelo antes de ir a verlo con un agente. Y hacé la cuenta del costo total de entrada, porque la comisión se suma a la garantía, al primer mes y muchas veces a un depósito.',
+        body: 'Negociala antes de la visita. Se puede, porque el arancel es de la Cámara y no de la ley.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Pedí por escrito:** el porcentaje o el monto, si incluye IVA, a quién se le cobra y en qué momento.',
+              '**Si alquilás:** preguntá si el dueño también paga. El arancel prevé que pague por lo menos la mitad de lo que pagás vos.',
+              '**Si buscás trato directo:** es legítimo buscar el mismo inmueble publicado por su dueño, pero hacelo antes de ir a verlo con un agente.',
+              '**Costo total de entrada:** a la comisión sumale la garantía, el primer mes y muchas veces un depósito.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'No esquives a la inmobiliaria después',
+            text: 'Si conociste la propiedad a través de ella, tratar directo con el dueño para evitar la comisión es exactamente el conflicto que la comisión existe para cubrir. La discusión se vuelve mucho más difícil.',
+          },
+        ],
         links: [{ label: 'Garantías de alquiler', to: '/guias/garantias-de-alquiler-uruguay' }],
       },
     ],
@@ -160,15 +299,106 @@ export const viviendaGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Judicial o de la ANV: dos remates con reglas distintas',
-        body: 'Casi todo lo que se remata en Uruguay entra por una de dos puertas. El remate judicial lo ordena un juzgado dentro de una ejecución —un banco, una intendencia o cualquier acreedor que ejecuta una deuda— y sus reglas están en el Código General del Proceso. El remate extrajudicial que más ve un particular es el de la Agencia Nacional de Vivienda: vende sin pasar por un juez viviendas de la cartera hipotecaria que administra, al amparo de los artículos 80 y 81 de la Carta Orgánica del BHU, por remisión de la Ley 18.125, que es lo que citan sus propios edictos. En los dos casos el martillo lo baja un rematador, y eso sí tiene ley propia: el Decreto-Ley 15.508 exige estar inscripto en la matrícula del Registro Nacional de Rematadores, obliga a rematar personalmente y en voz alta, y le prohíbe comprar los bienes que remata. Antes de mirar precios, averiguá cuál de los dos es, porque cambian la seña, la comisión, los plazos y quién se hace cargo de las deudas.',
+        body: 'El remate judicial lo ordena un juzgado; el de la Agencia Nacional de Vivienda (ANV) se hace sin juez. Antes de mirar precios, averiguá cuál es: cambian la seña, la comisión, los plazos y quién se hace cargo de las deudas.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Casi todo lo que se remata en Uruguay entra por una de estas dos vías.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Remate judicial:** se hace dentro de una ejecución de un banco, una intendencia o cualquier acreedor que ejecuta una deuda. Sus reglas están en el Código General del Proceso (CGP).',
+              '**Remate de la ANV:** es el extrajudicial que más ve un particular. Vende viviendas de la cartera hipotecaria que administra.',
+              '**Base legal de la ANV:** artículos 80 y 81 de la Carta Orgánica del BHU, por remisión de la Ley 18.125, según citan sus propios edictos.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**En los dos casos** remata un rematador, regido por el Decreto-Ley 15.508.',
+              '**Matrícula:** tiene que estar inscripto en la del Registro Nacional de Rematadores.',
+              '**Cómo remata:** personalmente y en voz alta.',
+              '**Prohibición:** no puede comprar los bienes que remata.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cómo funciona un remate judicial: seña, saldo y escritura',
-        body: 'El artículo 387 del CGP ordena publicar el remate en el Diario Oficial, en la plataforma del Poder Judicial y en un diario de la zona, y el aviso tiene que decir que se remata "sin base y al mejor postor": no hay un precio mínimo garantizado. En el acto, el mejor postor deposita una seña que fija el tribunal y que no puede ser menor al 10 % de su oferta. El saldo se paga dentro de los veinte días corridos siguientes a la notificación del auto que aprueba el remate, un plazo que no se corta por la feria judicial ni por la Semana de Turismo, y la escritura se firma en treinta días con el escribano designado. La comisión del rematador la fija la Suprema Corte en la Acordada 7.883 de 2016: 3 % a cargo del comprador y 1 % a cargo del vendedor en inmuebles, sobre el valor obtenido. Si no depositás el saldo o no escriturás, el artículo 390 es tajante: "se tendrá por no hecha la oferta y perderá la seña", y se llama al segundo postor. La misma norma cierra otra puerta: no podés negarte a escriturar "alegando defectos de titulación anteriores al remate". Por eso el título se estudia antes de levantar la mano.',
+        body: 'Si sos el mejor postor, dejás una seña en el acto, pagás el saldo en veinte días corridos y escriturás en treinta. Si no cumplís, perdés la seña. Estudiá el título antes de ofertar.',
+        blocks: [
+          {
+            type: 'steps',
+            headings: false,
+            steps: [
+              {
+                title: 'Aviso',
+                text: 'El artículo 387 del CGP ordena publicarlo en el Diario Oficial, la plataforma del Poder Judicial y un diario de la zona. Debe decir "sin base y al mejor postor": no hay un precio mínimo garantizado.',
+              },
+              {
+                title: 'Seña',
+                text: 'La fija el tribunal y no puede ser menor al 10 % de tu oferta.',
+              },
+              {
+                title: 'Saldo',
+                text: 'El plazo corre desde la notificación del auto que aprueba el remate. No se corta por la feria judicial ni por la Semana de Turismo.',
+              },
+              { title: 'Escritura', text: 'Se firma con el escribano designado.' },
+            ],
+          },
+          {
+            type: 'stats',
+            stats: [
+              {
+                label: 'Comisión del rematador a cargo del comprador',
+                value: '3 %',
+                note: 'En inmuebles, sobre el valor obtenido. Acordada 7.883 de 2016 de la Suprema Corte.',
+              },
+              {
+                label: 'Comisión del rematador a cargo del vendedor',
+                value: '1 %',
+                note: 'En inmuebles, sobre el valor obtenido. Misma acordada.',
+              },
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si no pagás o no escriturás',
+            text: 'Artículo 390: "se tendrá por no hecha la oferta y perderá la seña", y se llama al segundo postor. Tampoco podés negarte a escriturar "alegando defectos de titulación anteriores al remate".',
+          },
+        ],
       },
       {
         heading: 'Cómo funciona un remate de la ANV',
-        body: 'La ANV publica sus remates en el Diario Oficial y en su sitio, con estas condiciones a setiembre de 2026: la base es el 50 % del valor de tasación, la seña es el 5 % de la oferta y la comisión del rematador es el 1 % más IVA, bastante menos que en un remate judicial. En el acto se paga además una suma por gastos de remate que figura en el edicto y que no forma parte del precio, y si el remate es en el interior la ANV avisa que se suma otro 1 % por las Leyes 12.700 y 16.694. Los plazos los fija cada edicto, que la propia ANV llama la referencia obligatoria: su página dice que el plazo para el saldo por lo general es de cinco días hábiles, y el edicto de abril de 2026 daba diez días desde la aprobación del remate para el saldo y diez desde el aviso de la ANV para escriturar, con los pagos del acto a acreditar en 72 horas hábiles bajo pena de multa. Se puede financiar en unidades indexadas hasta el tope del edicto, sólo para el mejor postor. No pueden ofertar los funcionarios de la ANV, sus cónyuges ni quien tenga un crédito vigente en el sistema público de vivienda.',
+        body: 'La base es el 50 % del valor de tasación, la seña es el 5 % de la oferta y la comisión del rematador es el 1 % más IVA, bastante menos que en un remate judicial. Son condiciones a setiembre de 2026.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Dónde se publica:** en el Diario Oficial y en el sitio de la ANV.',
+              '**Gastos de remate:** se pagan en el acto. La suma figura en el edicto y no forma parte del precio.',
+              '**En el interior:** la ANV avisa que se suma otro 1 % por las Leyes 12.700 y 16.694.',
+              '**Financiación:** se puede en unidades indexadas, hasta el tope del edicto y sólo para el mejor postor.',
+              '**No pueden ofertar:** los funcionarios de la ANV, sus cónyuges ni quien tenga un crédito vigente en el sistema público de vivienda.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Saldo, según la página de la ANV:** por lo general, cinco días hábiles.',
+              '**Saldo, en el edicto de abril de 2026:** diez días desde la aprobación del remate.',
+              '**Escritura, en ese edicto:** diez días desde el aviso de la ANV.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Los plazos los fija cada edicto',
+            text: 'La propia ANV lo llama la referencia obligatoria. En el de abril de 2026, los pagos del acto se debían acreditar en 72 horas hábiles bajo pena de multa.',
+          },
+        ],
         table: {
           headers: ['Punto', 'Remate judicial', 'Remate de la ANV'],
           rows: [
@@ -203,16 +433,87 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: 'Qué deudas del inmueble pasan a ser tuyas',
-        body: 'Es la pregunta que más plata cuesta si se contesta mal. En los remates de la ANV en Montevideo la regla está escrita, pero no es un regalo: por lo general, la contribución inmobiliaria, los tributos de cobro conjunto y el Impuesto de Primaria adeudados están incluidos en los gastos de remate, que pagás en el acto aparte del precio, y la ANV se encarga de cancelarlos; en otros departamentos, avisa la propia agencia, el procedimiento puede variar. El edicto de abril de 2026 precisa que se hace cargo del pago, hasta la fecha del remate y "exclusivamente", de la Tasa General Municipal, la Contribución Inmobiliaria, la Tarifa de Saneamiento y el Impuesto de Primaria. Todo lo demás que se deba al escriturar —consumos, cargas del inmueble, conexión al saneamiento— corre por cuenta del comprador, y la ANV aclara que la deuda de gastos comunes también es de cargo del comprador, así que hay que pedirla a la administración del edificio antes de ofertar. En un remate judicial no hay una respuesta única: el edicto dice qué se paga con el precio y qué queda a tu cargo, y conviene pedir la deuda del padrón y la constancia del administrador antes del remate. Esas deudas se restan de lo que estás dispuesto a ofrecer, no se descubren después.',
+        body: 'Depende del remate. En los de la ANV en Montevideo, por lo general los tributos adeudados van en los gastos de remate y el resto de las deudas lo pagás vos. En uno judicial, lo dice el edicto.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**ANV en Montevideo:** los gastos de remate suelen incluir contribución inmobiliaria, tributos de cobro conjunto e Impuesto de Primaria adeudados.',
+              '**Cómo se pagan:** vos pagás esos gastos en el acto, aparte del precio, y la ANV se encarga de cancelar las deudas.',
+              '**ANV en otros departamentos:** la propia agencia avisa que el procedimiento puede variar.',
+              '**Remate judicial:** no hay una respuesta única. El edicto dice qué se paga con el precio y qué queda a tu cargo. Conviene pedir antes la deuda del padrón y la constancia del administrador.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Edicto de abril de 2026, paga la ANV:** hasta la fecha del remate y "exclusivamente", Tasa General Municipal, Contribución Inmobiliaria, Tarifa de Saneamiento e Impuesto de Primaria.',
+              '**En la ANV, paga el comprador:** todo lo demás que se deba al escriturar, como consumos, cargas del inmueble y conexión al saneamiento.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Gastos comunes: los pagás vos',
+            text: 'La ANV aclara que esa deuda es de cargo del comprador. Pedila a la administración del edificio antes de ofertar. En cualquier remate, restá las deudas a tu cargo de lo que estás dispuesto a ofrecer.',
+          },
+        ],
         links: [{ label: 'Deuda de gastos comunes', to: '/deuda-de-gastos-comunes-uruguay' }],
       },
       {
         heading: 'Si la casa está ocupada',
-        body: 'Muchos inmuebles se rematan con gente adentro, y el comprador paga antes de recibir las llaves. El edicto de la ANV de abril de 2026 lo dice sin rodeos: "Se desconoce el estado ocupacional del bien". La ANV se compromete a usar las facultades de la Carta Orgánica del BHU para entregarlo libre de ocupantes, pero aclara que ese trámite "no obstará a la obligación del mejor postor de integrar el precio y otorgar la escritura de compraventa", y en su página repite que la escritura es independiente de la entrega del bien. En la práctica eso significa que vas a pagar el total y escriturar dentro de los plazos aunque la vivienda siga ocupada, y que el tiempo hasta mudarte no depende de vos: la ANV explica que para recuperar el inmueble tiene que iniciar un proceso judicial que, estadísticamente, dura entre seis y diez meses. Si no tenés dónde vivir mientras tanto, o si pensabas alquilarla para pagar un préstamo, esos meses pueden costarte más de lo que ahorraste en el precio. En un remate judicial, preguntale al rematador qué surge del expediente sobre los ocupantes antes de ofertar.',
+        body: 'En un remate de la ANV tenés que pagar el total y escriturar en plazo aunque la vivienda siga ocupada. Cuándo te mudás no depende de vos.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Muchos inmuebles se rematan con gente adentro, y el comprador paga antes de recibir las llaves.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Qué avisa el edicto de la ANV de abril de 2026:** "Se desconoce el estado ocupacional del bien".',
+              '**A qué se compromete la ANV:** a usar las facultades de la Carta Orgánica del BHU para entregarlo libre de ocupantes.',
+              '**Qué aclara:** ese trámite "no obstará a la obligación del mejor postor de integrar el precio y otorgar la escritura de compraventa". Su página repite que la escritura es independiente de la entrega.',
+              '**Cuánto demora:** la ANV explica que tiene que iniciar un proceso judicial que, estadísticamente, dura entre seis y diez meses.',
+              '**En un remate judicial:** antes de ofertar, preguntale al rematador qué surge del expediente sobre los ocupantes.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'La espera también cuesta',
+            text: 'Si no tenés dónde vivir mientras tanto, o pensabas alquilarla para pagar un préstamo, esos meses pueden costarte más de lo que ahorraste en el precio.',
+          },
+        ],
       },
       {
         heading: 'Lo que no vas a poder revisar antes de ofertar',
-        body: 'Una compraventa común te da semanas para visitar, estudiar el título y negociar. Un remate no. El edicto de la ANV dice que el bien "se vende en los estados de conservación y situación jurídica en que se encuentre a la fecha de la subasta", exonerando a la agencia de responsabilidad, y en el remate judicial el artículo 390 del CGP te impide negarte a escriturar por defectos de título anteriores. Como muchas veces no vas a poder entrar, lo que sí podés hacer es leer el edicto completo, pedir el número de padrón, consultar la deuda de tributos, hablar con la administración si es propiedad horizontal, mirar la zona y la fachada, y preguntarle al rematador todo lo que sepa del estado. Hacé la cuenta con el peor escenario: precio, seña, comisión, gastos de remate, escritura e impuestos, arreglos sin haber visto el interior y meses sin poder usarla. Si con esa cuenta sigue siendo barata, recién ahí es una oportunidad.',
+        body: 'Muchas veces no vas a poder entrar al inmueble, y no tenés las semanas que da una compraventa común para visitar, estudiar el título y negociar. Hacé la cuenta con el peor escenario.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Remate de la ANV:** según el edicto, el bien "se vende en los estados de conservación y situación jurídica en que se encuentre a la fecha de la subasta". La agencia queda exonerada de responsabilidad.',
+              '**Remate judicial:** el artículo 390 del CGP te impide negarte a escriturar por defectos de título anteriores.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Lo que sí podés hacer:** leer el edicto completo.',
+              'Pedir el número de padrón y consultar la deuda de tributos.',
+              'Hablar con la administración, si es propiedad horizontal.',
+              'Mirar la zona y la fachada.',
+              'Preguntarle al rematador todo lo que sepa del estado.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Qué sumar en la cuenta',
+            text: 'Precio, seña, comisión, gastos de remate, escritura e impuestos, arreglos sin haber visto el interior y meses sin poder usarla. Sólo si así sigue siendo barata es una oportunidad.',
+          },
+        ],
         links: [{ label: 'Costos de escrituración', to: '/guias/costos-de-escrituracion-uruguay' }],
       },
     ],
@@ -318,29 +619,186 @@ export const viviendaGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Qué te venden cuando te venden derechos posesorios',
-        body: 'Poseer no es lo mismo que ser dueño. La posesión es tener una cosa con ánimo de dueño, por uno mismo o por otro en nombre propio; la propiedad de un inmueble, en cambio, se prueba con un título inscripto en el Registro. Cuando alguien te vende derechos posesorios sobre un terreno o una casa, no te está vendiendo la propiedad —si la tuviera, te haría una compraventa común ante escribano—: te está cediendo su situación de hecho, la ocupación que tiene y el tiempo que lleva ocupando. El dueño registral sigue siendo otra persona. La cesión se hace por escrito, pero no aparece entre los actos que se inscriben en la sección inmobiliaria del Registro de la Propiedad: la lista del artículo 17 de la Ley 16.871 nombra las transmisiones de dominio, las promesas, los embargos, las demandas y sentencias y los arrendamientos, y no nombra la posesión. Para convertir eso en propiedad hace falta que se cumpla el plazo de prescripción y que un juez lo declare. Todo lo que pagues antes de esa sentencia es plata puesta sobre una expectativa.',
+        body: 'No te venden la propiedad: te ceden una situación de hecho, la ocupación que tiene el vendedor y el tiempo que lleva ocupando. El dueño registral sigue siendo otra persona.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Posesión y propiedad',
+            headers: [
+              { title: 'Caso' },
+              { title: 'Posesión' },
+              { title: 'Propiedad de un inmueble' },
+            ],
+            rows: [
+              [
+                'Qué es',
+                'Tener una cosa con ánimo de dueño, por uno mismo o por otro en nombre propio',
+                'Ser dueño',
+              ],
+              [
+                'Cómo se prueba o se cede',
+                'Se cede por escrito',
+                'Se prueba con un título inscripto en el Registro',
+              ],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si fuera el dueño:** quien te vende te haría una compraventa común ante escribano.',
+              '**La cesión no figura en el Registro:** no aparece entre los actos que se inscriben en la sección inmobiliaria del Registro de la Propiedad.',
+              '**Qué nombra la lista (artículo 17, Ley 16.871):** transmisiones de dominio, promesas, embargos, demandas y sentencias y arrendamientos. No nombra la posesión.',
+              '**Para llegar a ser propietario:** se tiene que cumplir el plazo de prescripción y un juez lo tiene que declarar.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Pagás por una expectativa',
+            text: 'Todo lo que pagues antes de esa sentencia es plata puesta sobre una expectativa.',
+          },
+        ],
       },
       {
         heading: '¿Cuántos años hacen falta para prescribir un inmueble?',
-        body: 'El Código Civil tiene dos plazos para los inmuebles, y los dos llevan la redacción que les dio la Ley 19.889 en julio de 2020. El artículo 1204 dice que la propiedad se adquiere "por la posesión de diez años con buena fe y justo título": es el caso de quien compró creyendo que el vendedor era el dueño, con un título que habría transmitido la propiedad si lo hubiera sido. El artículo 1211 fija el plazo largo: veinte años, "sin necesidad de parte del poseedor, de presentar título y sin que pueda oponérsele la mala fe". Si en algún foro leíste 25 o 30 años, no es lo que dice el texto vigente, y eso vale también para las posesiones que empezaron antes: el artículo 467 de esa ley aplicó los plazos nuevos a las prescripciones en curso y sólo demoró hasta dos años después de su vigencia las que por la rebaja quedaban cumplidas antes, un colchón que ya pasó. Quien compra derechos posesorios sabe que el vendedor no es el dueño, así que lo prudente es hacer la cuenta con los veinte años y no con los diez. Y esos veinte años no son de cualquier ocupación: tienen que ser de posesión con ánimo de dueño, sin que el titular la haya interrumpido.',
+        body: 'El Código Civil pide diez años con buena fe y justo título, o veinte sin ellos. Si comprás derechos posesorios sabés que el vendedor no es el dueño, así que lo prudente es contar veinte.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Los dos plazos para inmuebles',
+            headers: [{ title: 'Artículo' }, { title: 'Plazo' }, { title: 'Qué dice' }],
+            rows: [
+              ['1204', 'Diez años', '"por la posesión de diez años con buena fe y justo título"'],
+              [
+                '1211',
+                'Veinte años',
+                '"sin necesidad de parte del poseedor, de presentar título y sin que pueda oponérsele la mala fe"',
+              ],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Para quién es el de diez:** quien compró creyendo que el vendedor era el dueño, con un título que habría transmitido la propiedad si lo hubiera sido.',
+              '**Qué cuenta para los veinte:** no cualquier ocupación, sólo la posesión con ánimo de dueño, sin que el titular la haya interrumpido.',
+              '**Si leíste 25 o 30 años en un foro:** no es lo que dice el texto vigente. La redacción de los dos artículos es de la Ley 19.889, de julio de 2020.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Los plazos nuevos también valen para posesiones que empezaron antes: el artículo 467 de esa ley los aplicó a las prescripciones en curso. Sólo demoró, hasta dos años después de su vigencia, las que por la rebaja quedaban cumplidas antes. Ese colchón ya pasó.',
+          },
+        ],
       },
       {
         heading: '¿Te sirven los años del que te vende?',
-        body: 'Es la pregunta de quien tiene la oportunidad de comprar "derechos posesorios de más de veinte años", y la respuesta está en el artículo 1206. Para el plazo largo del artículo 1211, el poseedor actual puede completar el tiempo "añadiendo la de aquel o aquellos que le precedieron en la posesión, si la obtuviera de ellos por título universal o particular, oneroso o lucrativo". Una cesión es un título particular, así que en principio los años del vendedor se suman a los tuyos, y los de quien le vendió a él también, siempre que cada eslabón esté documentado. El problema no es la regla, es la prueba. Si en esos veinte años hubo períodos en que alguien vivió ahí como inquilino, como cuidador o por préstamo del dueño, esos años no son de posesión, porque esa persona tenía la cosa en nombre de otro. Pedí los papeles de cada traspaso, recibos de tributos y servicios a lo largo del tiempo, fotos y testigos que puedan declarar desde cuándo, y desconfiá de las cadenas con huecos.',
+        body: 'En principio sí: para el plazo de veinte años, los del vendedor se suman a los tuyos, y también los de quien le vendió a él, siempre que cada eslabón esté documentado.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Para el plazo largo del artículo 1211, el artículo 1206 permite completar el tiempo "añadiendo la de aquel o aquellos que le precedieron en la posesión, si la obtuviera de ellos por título universal o particular, oneroso o lucrativo".',
+          },
+          {
+            type: 'text',
+            text: 'Una cesión es un título particular, por eso entra. El problema no es la regla, es la prueba.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Hay años que no cuentan',
+            text: 'Si en esos veinte años alguien vivió ahí como inquilino, como cuidador o por préstamo del dueño, esos años no son de posesión: tenía la cosa en nombre de otro.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Pedí los papeles** de cada traspaso.',
+              '**Pedí recibos** de tributos y servicios a lo largo del tiempo.',
+              '**Pedí fotos y testigos** que puedan declarar desde cuándo.',
+              '**Desconfiá de las cadenas con huecos**, aunque te ofrezcan "derechos posesorios de más de veinte años".',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cómo es el juicio para titular',
-        body: 'La prescripción no se tramita en una oficina: se pide en un juicio. Quien demanda tiene que probar la posesión durante todo el plazo, y como del otro lado puede haber alguien que no conocés —el titular registral, sus herederos o cualquier interesado—, se cita por edictos a todos los que se consideren con derecho a oponerse y, si nadie aparece, el juzgado les nombra un defensor. Hace falta además un plano de mensura hecho para ese fin: el artículo 247 de la Ley 19.355 manda a la Dirección Nacional de Catastro inscribir los planos que se van a usar en juicios de prescripción en un Registro Provisorio, que pasa a definitivo recién con la sentencia firme. La sentencia que te declara propietario se inscribe en el Registro de la Propiedad, y ahí recién tenés título. No hay un plazo publicado para todo esto: depende del juzgado, de la prueba y de si alguien se opone. Si el titular aparece y discute tu posesión, el juicio se transforma en un pleito con resultado incierto.',
+        body: 'La prescripción no se tramita en una oficina: se pide en un juicio, donde tenés que probar la posesión durante todo el plazo. Recién tenés título cuando la sentencia se inscribe en el Registro de la Propiedad.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Citación por edictos:** se cita a todos los que se consideren con derecho a oponerse, porque puede haber alguien que no conocés: el titular registral, sus herederos o cualquier interesado.',
+              '**Si nadie aparece:** el juzgado les nombra un defensor.',
+              '**Plano de mensura:** tiene que estar hecho para ese fin.',
+              '**Inscripción del plano:** el artículo 247 de la Ley 19.355 manda a la Dirección Nacional de Catastro inscribirlo en un Registro Provisorio. Pasa a definitivo recién con la sentencia firme.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Si el titular aparece y discute tu posesión, el juicio se transforma en un pleito con resultado incierto.',
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Sin plazo publicado',
+            text: 'No hay un plazo publicado para todo esto: depende del juzgado, de la prueba y de si alguien se opone.',
+          },
+        ],
         links: [{ label: 'Abogado gratis en Uruguay', to: '/guias/abogado-gratis-uruguay' }],
       },
       {
         heading: 'El ITP se paga dos veces',
-        body: 'Es un costo que casi nadie cuenta al comparar precios. El Título 19 del Texto Ordenado de la DGI grava con el Impuesto a las Transmisiones Patrimoniales las cesiones de derechos posesorios sobre inmuebles, y aclara que "a los efectos del impuesto, serán consideradas como enajenación del dominio pleno": la cesión paga como una compraventa, 2 % el que cede y 2 % el que adquiere. Después, la sentencia declarativa de prescripción adquisitiva es otro hecho gravado, que se configura el día en que la sentencia queda ejecutoriada, y quien resulta declarado propietario tributa como "los demás contribuyentes", al 4 %. Sumá esos dos impuestos a los honorarios del juicio, del agrimensor y del escribano antes de decidir si el precio bajo de unos derechos posesorios realmente es una ganga, y compará el total con lo que costaría una casa con título en la misma zona.',
+        body: 'El Impuesto a las Transmisiones Patrimoniales (ITP) se paga en la cesión y otra vez con la sentencia que te declara propietario. Casi nadie cuenta ese costo al comparar precios.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Cuándo se paga el ITP',
+            headers: [{ title: 'Momento' }, { title: 'Quién paga' }, { title: 'Tasa' }],
+            rows: [
+              ['Cesión de derechos posesorios', 'El que cede', '2 %'],
+              ['Cesión de derechos posesorios', 'El que adquiere', '2 %'],
+              [
+                'Sentencia declarativa de prescripción adquisitiva',
+                'Quien resulta declarado propietario',
+                '4 %',
+              ],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Por qué paga la cesión:** el Título 19 del Texto Ordenado de la DGI dice que "a los efectos del impuesto, serán consideradas como enajenación del dominio pleno". Paga como una compraventa.',
+              '**Por qué paga la sentencia:** es otro hecho gravado, que se configura el día en que queda ejecutoriada. Se tributa como "los demás contribuyentes".',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Sumá todo antes de decidir',
+            text: 'A los dos impuestos agregales los honorarios del juicio, del agrimensor y del escribano. Compará el total con lo que costaría una casa con título en la misma zona, para ver si el precio bajo es realmente una ganga.',
+          },
+        ],
         links: [{ label: 'Costos de escrituración', to: '/guias/costos-de-escrituracion-uruguay' }],
       },
       {
         heading: 'Si sos heredero y vivís en la casa',
-        body: 'Ser heredero y ser poseedor son cosas distintas, aunque a veces se crucen. Si la casa figura a nombre de alguien que murió y vos sos uno de sus herederos, lo normal es que el camino sea la sucesión, no la prescripción: la sucesión te reconoce como heredero y reparte los bienes entre todos los que tienen derecho. Prescribir contra los otros herederos no está descartado, pero vas a tener que probar que durante todo el plazo poseíste como único dueño y no como uno más de los herederos que vivía ahí con permiso de los demás, que es exactamente lo que ellos van a sostener. Al revés, cuando el que poseía sin título era el fallecido, la herencia es un título universal y el artículo 1206 te deja sumar su tiempo de posesión al tuyo. Pagar la contribución, UTE y OSE ayuda a probar que poseíste, pero por sí solo no te hace dueño ni reemplaza el juicio.',
+        body: 'Si la casa figura a nombre de alguien que murió y sos uno de sus herederos, lo normal es que el camino sea la sucesión, no la prescripción. Ser heredero y ser poseedor son cosas distintas, aunque a veces se crucen.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué hace la sucesión:** te reconoce como heredero y reparte los bienes entre todos los que tienen derecho.',
+              '**Prescribir contra los otros herederos:** no está descartado, pero tenés que probar que durante todo el plazo poseíste como único dueño.',
+              '**Qué van a sostener ellos:** que eras uno más de los herederos y vivías ahí con permiso de los demás.',
+              '**Si el fallecido poseía sin título:** la herencia es un título universal y el artículo 1206 te deja sumar su tiempo de posesión al tuyo.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Pagar las cuentas no alcanza',
+            text: 'Pagar la contribución, UTE y OSE ayuda a probar que poseíste, pero por sí solo no te hace dueño ni reemplaza el juicio.',
+          },
+        ],
         links: [
           { label: 'Cómo funciona una sucesión', to: '/guias/como-funciona-una-sucesion-uruguay' },
         ],
@@ -454,15 +912,89 @@ export const viviendaGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Qué es el CUD y qué deudas certifica',
-        body: 'El Certificado Único Departamental nació con el artículo 487 de la Ley 17.930, de 2005: lo expide "la Intendencia correspondiente a solicitud del interesado" y acredita "que no tiene deudas pendientes en el departamento". La misma ley limitó su exigencia a contribuyentes de la DGI y del BPS, y el Decreto 502/007 lo reglamentó: tiene vigencia anual, se pide en cada departamento donde el contribuyente tenga bienes y certifica que no debe contribución inmobiliaria, impuesto a la concentración de inmuebles rurales ni patente de rodados, con sus sanciones, o que tiene un convenio vigente por esas deudas. Fijate lo que no está en esa lista: el Impuesto de Primaria, las facturas de OSE y UTE y los gastos comunes no forman parte del CUD, así que tener el certificado no quiere decir que el inmueble no deba nada. Es una constancia sobre la persona y sus tributos departamentales, que se declara para todos sus bienes del departamento, no un informe completo de un padrón.',
+        body: 'El Certificado Único Departamental (CUD) acredita que no debés tributos departamentales, o que tenés un convenio vigente por esas deudas. Es sobre la persona y todos sus bienes del departamento, no un informe completo de un padrón.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Tributos que certifica, con sus sanciones:** contribución inmobiliaria, impuesto a la concentración de inmuebles rurales y patente de rodados.',
+              '**Vigencia:** anual.',
+              '**Dónde se pide:** en cada departamento donde el contribuyente tenga bienes.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'No cubre todas las deudas',
+            text: 'El Impuesto de Primaria, las facturas de OSE y UTE y los gastos comunes no forman parte del CUD. Tenerlo no quiere decir que el inmueble no deba nada.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Artículo 487 de la Ley 17.930, de 2005:** lo creó. Lo expide "la Intendencia correspondiente a solicitud del interesado" y acredita "que no tiene deudas pendientes en el departamento".',
+              '**A quién se le exige:** la misma ley lo limitó a contribuyentes de la DGI y del BPS.',
+              '**Decreto 502/007:** lo reglamentó.',
+            ],
+          },
+        ],
       },
       {
         heading: '¿Lo necesito para vender mi casa?',
-        body: 'Si sos un particular que no tributa IRAE ni IMEBA, casi seguro que no. El artículo 2 del Decreto 502/007 hace exigible el certificado a los sujetos pasivos del IRAE, del IMEBA y del impuesto a la concentración de inmuebles rurales, y el artículo 3 agrega que no corresponde controlarlo "en todos los casos en que se efectúe la declaración de no ser contribuyente". La ficha de la Intendencia de Montevideo, actualizada en febrero de 2026, lo traduce así: el CUD pueden solicitarlo los contribuyentes de IRAE o IMEBA que además sean sujetos pasivos de contribución inmobiliaria o patente, y quedan exceptuadas las personas que declaren no ser contribuyentes de esos impuestos. En la práctica, cuando vendés tu casa como persona física, declarás que no sos contribuyente y no hay CUD que tramitar. Eso no significa que nadie mire las deudas: la misma ficha aclara que el control del CUD es sin perjuicio de la obligación legal del escribano de controlar el pago de la contribución inmobiliaria. Ojo en Canelones: su ficha, de mayo de 2026, suma a quienes tributan IRPF por trabajo independiente, aunque el texto vigente del decreto no los nombra; si es tu caso, preguntá en la intendencia antes de firmar.',
+        body: 'Si sos un particular que no tributa IRAE ni IMEBA, casi seguro que no. En la práctica, al vender tu casa como persona física declarás que no sos contribuyente y no hay CUD que tramitar.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**A quién se le exige:** a los sujetos pasivos del IRAE, del IMEBA y del impuesto a la concentración de inmuebles rurales (artículo 2 del Decreto 502/007).',
+              '**Cuándo no se controla:** "en todos los casos en que se efectúe la declaración de no ser contribuyente" (artículo 3).',
+              '**Quién puede pedirlo en Montevideo:** contribuyentes de IRAE o IMEBA que además sean sujetos pasivos de contribución inmobiliaria o patente.',
+              '**Exceptuados en Montevideo:** quienes declaren no ser contribuyentes de esos impuestos, según la ficha de la Intendencia actualizada en febrero de 2026.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Las deudas se miran igual: la ficha de Montevideo aclara que el control del CUD es sin perjuicio de la obligación legal del escribano de controlar el pago de la contribución inmobiliaria.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Ojo en Canelones',
+            text: 'Su ficha, de mayo de 2026, suma a quienes tributan IRPF por trabajo independiente, aunque el texto vigente del decreto no los nombra. Si es tu caso, preguntá en la intendencia antes de firmar.',
+          },
+        ],
       },
       {
         heading: 'En qué operaciones te lo van a pedir',
-        body: 'Si sos contribuyente, el CUD aparece en más lugares de los que uno imagina. El Decreto 502/007 obliga a controlarlo a las instituciones financieras cuando otorgan o renuevan préstamos de más de 20.000 unidades indexadas, y a escribanos y registros públicos en compraventas, permutas, donaciones, daciones en pago, aportes a sociedades, fideicomisos, hipotecas y promesas de inmuebles, y en las operaciones equivalentes sobre vehículos, prendas incluidas. También tiene excepciones que conviene conocer: no se exige para bienes del BHU o de la ANV, en las ejecuciones forzadas judiciales o extrajudiciales, en las adquisiciones por sucesión o prescripción, en las compraventas que cumplen una promesa inscripta con la ocupación ya entregada, en las hipotecas que se firman en el mismo acto de la compra ni en los autos cero kilómetro. Si tu operación cae en una de esas, el escribano no debería pedírtelo, y si lo hace, preguntale bajo qué supuesto.',
+        body: 'Si sos contribuyente, te piden el CUD en préstamos de más de 20.000 unidades indexadas y en compraventas, hipotecas y otras operaciones con inmuebles y vehículos, salvo excepciones.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'El Decreto 502/007 obliga a controlarlo a las instituciones financieras, a los escribanos y a los registros públicos:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Instituciones financieras:** cuando otorgan o renuevan esos préstamos.',
+              '**Escribanos y registros, inmuebles:** en compraventas, permutas, donaciones, daciones en pago, aportes a sociedades, fideicomisos, hipotecas y promesas.',
+              '**Escribanos y registros, vehículos:** en las operaciones equivalentes, prendas incluidas.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'No se exige en los casos que siguen. Si tu operación es una de estas, el escribano no debería pedírtelo. Si lo hace, preguntale bajo qué supuesto.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Bienes del BHU** o de la ANV.',
+              '**Ejecuciones forzadas,** judiciales o extrajudiciales.',
+              '**Adquisiciones** por sucesión o prescripción.',
+              '**Promesa previa:** compraventas que cumplen una promesa inscripta con la ocupación ya entregada.',
+              '**Hipotecas** que se firman en el mismo acto de la compra.',
+              '**Autos** cero kilómetro.',
+            ],
+          },
+        ],
         links: [
           { label: 'Comprar en remate', to: '/guias/comprar-en-remate-uruguay' },
           { label: 'Derechos posesorios', to: '/guias/derechos-posesorios-uruguay' },
@@ -470,7 +1002,32 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto cuesta y cuánto dura, según la intendencia',
-        body: 'Cada intendencia fija su tasa, y no todas la publican. En Montevideo, según la ficha actualizada el 26 de febrero de 2026, el CUD cuesta 0,10 unidades reajustables y la declaración jurada lleva un timbre profesional, que desde el 1.º de enero de 2027 sale 290 pesos (la ficha dice 270, el valor de 2026); el certificado dura un año desde que se expide y la constancia negativa de expedición, seis meses. Llega por correo unas 24 horas hábiles después de pagar en línea, o 72 horas hábiles si pagaste en Abitab o Redpagos, y si necesitás el original en papel tenés 60 días para retirarlo. En Canelones, la ficha actualizada el 21 de mayo de 2026 marca una unidad reajustable más el timbre profesional. En Maldonado, la ficha del portal nacional de trámites menciona una tasa de servicio y el timbre, sin publicar el monto. Como la unidad reajustable se actualiza todos los meses, el valor en pesos cambia: fijate el vigente el día que pagues.',
+        body: 'Cada intendencia fija su tasa y no todas la publican. En Montevideo, según la ficha actualizada el 26 de febrero de 2026, el CUD cuesta 0,10 unidades reajustables, más un timbre profesional en la declaración jurada, y dura un año desde que se expide.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Timbre en Montevideo:** desde el 1.º de enero de 2027 sale 290 pesos. La ficha dice 270, el valor de 2026.',
+              '**Canelones:** una unidad reajustable más el timbre profesional, según la ficha actualizada el 21 de mayo de 2026.',
+              '**Maldonado:** la ficha del portal nacional de trámites menciona una tasa de servicio y el timbre, sin publicar el monto.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si pagás en línea en Montevideo:** llega por correo unas 24 horas hábiles después.',
+              '**Si pagás en Abitab o Redpagos en Montevideo:** llega por correo unas 72 horas hábiles después.',
+              '**Original en papel en Montevideo:** si lo necesitás, tenés 60 días para retirarlo.',
+              '**Constancia negativa de expedición en Montevideo:** dura seis meses.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'El valor en pesos cambia',
+            text: 'La unidad reajustable se actualiza todos los meses. Fijate el valor vigente el día que pagues.',
+          },
+        ],
         table: {
           headers: ['Intendencia', 'Costo publicado', 'Vigencia', 'Cómo se pide'],
           rows: [
@@ -504,11 +1061,54 @@ export const viviendaGuides: readonly Guide[] = [
       },
       {
         heading: '¿Lo puede tramitar cualquiera o hace falta un escribano?',
-        body: 'No hace falta ningún título habilitante: lo pide el propio contribuyente. En Montevideo se hace en línea con usuario gub.uy o cédula electrónica, cargando los datos y los padrones, o en forma presencial con agenda previa, con hasta tres solicitudes por reserva. Una persona física presenta el formulario de declaración jurada, paga la tasa y el timbre y, si va en persona, lleva fotocopia de la cédula; si en la declaración incluye vehículos, adjunta el certificado del seguro obligatorio de cada uno. Donde sí entra un escribano es en las empresas: una persona jurídica tiene que presentar un certificado notarial que acredite su constitución, vigencia y representación, y un apoderado necesita un poder con firmas certificadas, con documentación de no más de 90 días. La declaración jurada tiene que incluir todos los inmuebles y vehículos, propios y gananciales, de los que el declarante sea sujeto pasivo en el departamento, y la Intendencia advierte que una falsedad se denuncia penalmente.',
+        body: 'Lo pide el propio contribuyente, sin ningún título habilitante. El escribano hace falta si el trámite es de una empresa, y un apoderado necesita un poder con firmas certificadas.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**En línea, en Montevideo:** con usuario gub.uy o cédula electrónica, cargando los datos y los padrones.',
+              '**Presencial, en Montevideo:** con agenda previa y hasta tres solicitudes por reserva.',
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Persona física:** presenta el formulario de declaración jurada y paga la tasa y el timbre. Si va en persona, lleva fotocopia de la cédula.',
+              '**Si declarás vehículos:** adjuntá el certificado del seguro obligatorio de cada uno.',
+              '**Persona jurídica:** certificado notarial que acredite su constitución, vigencia y representación.',
+              '**Apoderado:** la documentación debe tener no más de 90 días.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Declará todos tus bienes',
+            text: 'La declaración jurada tiene que incluir todos los inmuebles y vehículos, propios y gananciales, de los que seas sujeto pasivo en el departamento. La Intendencia advierte que una falsedad se denuncia penalmente.',
+          },
+        ],
       },
       {
         heading: 'Si no sos contribuyente: cómo mirar las deudas igual',
-        body: 'Que no te pidan el CUD no te exime de saber qué debe el inmueble, sobre todo si sos el que compra. En Montevideo, la consulta web de deudas de la Intendencia no tiene costo, se hace con usuario ID Uruguay y muestra, entre otros conceptos, la contribución inmobiliaria urbana y suburbana, la tasa general municipal, los tributos domiciliarios y la tarifa de saneamiento; te pide los datos del titular y el número de cuenta corriente del inmueble. La página no la presenta como un certificado, así que tomala como información: para la escritura, el escribano hace sus propios controles. Si comprás, pedile al vendedor que te muestre esa consulta antes de firmar la promesa, y averiguá por separado lo que el CUD nunca cubre, como los gastos comunes del edificio y el Impuesto de Primaria.',
+        body: 'En Montevideo podés usar la consulta web de deudas de la Intendencia, que no tiene costo. Si comprás, pedile al vendedor que te la muestre antes de firmar la promesa.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué necesitás:** usuario ID Uruguay, los datos del titular y el número de cuenta corriente del inmueble.',
+              '**Qué muestra:** entre otros conceptos, contribución inmobiliaria urbana y suburbana, tasa general municipal, tributos domiciliarios y tarifa de saneamiento.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'La página no la presenta como un certificado: tomala como información. Para la escritura, el escribano hace sus propios controles.',
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Averiguá aparte el resto',
+            text: 'Que no te pidan el CUD no te exime de saber qué debe el inmueble, sobre todo si comprás. Consultá por separado lo que el CUD nunca cubre, como los gastos comunes del edificio y el Impuesto de Primaria.',
+          },
+        ],
         links: [
           { label: 'Impuesto de Primaria', to: '/impuesto-de-primaria-uruguay' },
           { label: 'Deuda de gastos comunes', to: '/deuda-de-gastos-comunes-uruguay' },

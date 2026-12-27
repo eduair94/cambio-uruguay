@@ -15,11 +15,37 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'La pregunta correcta no es solo "a cuánto está"',
-        body: 'Antes de comprar dólares conviene separar dos cosas distintas: el precio del dólar y tu necesidad concreta. El precio cambia todo el tiempo y nadie puede anticiparlo con certeza; en cambio, tu necesidad (un viaje, un ahorro, un pago en dólares) sí la conocés. La mayoría de las malas decisiones cambiarias no vienen de "comprar caro", sino de comprar con apuro, en el primer lugar a mano y sin comparar. La cotización del día es el punto de partida, no la respuesta completa.',
+        body: 'Antes de comprar, separá el precio del dólar de tu necesidad concreta. La cotización del día es el punto de partida, no la respuesta completa.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**El precio** cambia todo el tiempo y nadie puede anticiparlo con certeza.',
+              '**Tu necesidad** sí la conocés: un viaje, un ahorro, un pago en dólares.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'La mayoría de las malas decisiones cambiarias no vienen de "comprar caro", sino de comprar con apuro, en el primer lugar a mano y sin comparar.',
+          },
+        ],
       },
       {
         heading: 'Qué mirar en la cotización antes de decidir',
-        body: 'En Cambio Uruguay vas a ver, para cada casa de cambio, un precio de compra y uno de venta. Si vos comprás dólares, te importa el precio de venta de la casa (lo que te cobra por cada dólar). La diferencia entre comprar en el mejor y en el peor lugar puede ser de varios pesos por dólar, y en montos altos eso se vuelve dinero real. Nuestra plataforma reúne más de 40 casas de cambio con datos del Banco Central del Uruguay (BCU) actualizados aproximadamente cada 10 minutos, así que la foto que ves es muy cercana al mercado en vivo.',
+        body: 'Si comprás dólares, mirá el precio de venta de cada casa de cambio: es lo que te cobra por cada dólar.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Dos precios por casa:** en Cambio Uruguay vas a ver uno de compra y uno de venta.',
+              '**Diferencia entre casas:** entre el mejor y el peor lugar para comprar puede haber varios pesos por dólar. En montos altos, eso se vuelve dinero real.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Reunimos más de 40 casas de cambio con datos del Banco Central del Uruguay (BCU), actualizados aproximadamente cada 10 minutos. Lo que ves es muy cercano al mercado en vivo.',
+          },
+        ],
         links: [
           { label: 'Si comprás dólares, mirá la venta', to: '/guias/comprar-dolares-mejor-precio' },
         ],
@@ -30,7 +56,20 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Tu horizonte importa más que el titular del día',
-        body: 'Si necesitás los dólares la semana que viene, intentar "adivinar el piso" rara vez vale la pena: el costo de equivocarte supera al ahorro de acertar por unos centésimos. Si en cambio ahorrás en dólares a largo plazo, el ruido diario importa todavía menos y conviene una estrategia de compras escalonadas en el tiempo, que promedia el precio y baja el riesgo de comprar todo en un mal momento. Definir tu horizonte antes de mirar el precio evita decisiones emocionales.',
+        body: 'Definí para cuándo necesitás los dólares antes de mirar el precio. Así evitás decisiones emocionales.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Los necesitás la semana que viene:** intentar "adivinar el piso" rara vez vale la pena. Equivocarte cuesta más de lo que ahorrás si acertás por unos centésimos.',
+              '**Ahorrás a largo plazo:** el ruido diario importa todavía menos y conviene escalonar las compras en el tiempo.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Las compras escalonadas promedian el precio y bajan el riesgo de comprar todo en un mal momento.',
+          },
+        ],
       },
       {
         heading: 'Errores frecuentes al comprar dólares hoy',
@@ -52,7 +91,21 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Por qué el dólar tiene varios precios a la vez',
-        body: 'Cuando mirás las cotizaciones notás que el "dólar" no tiene un único precio: cambia según cómo se mueva el dinero. No es lo mismo recibir billetes físicos que mover saldos entre cuentas o enviar fondos al exterior. Cada modalidad tiene costos operativos y riesgos distintos para la casa de cambio, y eso se refleja en el precio. Entender estos tipos es la diferencia entre comparar peras con peras y confundirte con un número que no aplica a tu caso.',
+        body: 'El "dólar" no tiene un único precio: cambia según cómo se mueva el dinero. Cada modalidad tiene costos operativos y riesgos distintos para la casa de cambio, y eso se refleja en la cotización.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Billetes físicos:** recibís efectivo.',
+              '**Entre cuentas:** movés saldos.',
+              '**Al exterior:** enviás fondos.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Si conocés estos tipos, comparás precios equivalentes y no te confundís con un número que no aplica a tu caso.',
+          },
+        ],
       },
       {
         heading: 'BILLETE: el dólar físico, en mano',
@@ -76,7 +129,21 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Cómo elegir el tipo correcto para tu operación',
-        body: 'La regla práctica es simple: si vas a manejar efectivo, mirá BILLETE; si movés saldos entre cuentas dentro del país, mirá TRANSFERENCIA; si enviás o recibís fondos del exterior, mirá CABLE; y si operás por la plataforma del BROU, mirá eBROU. Usá INTERBANCARIO solo como contexto. Comparar el mismo tipo entre las más de 40 casas de cambio del comparador es la forma de encontrar realmente el mejor precio para lo que necesitás.',
+        body: 'Elegí el tipo según cómo vas a mover el dinero y compará ese mismo tipo entre las más de 40 casas de cambio del comparador. Así encontrás realmente el mejor precio para lo que necesitás.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Qué cotización mirar',
+            headers: [{ title: 'Tu operación' }, { title: 'Tipo' }],
+            rows: [
+              ['Manejar efectivo', 'BILLETE'],
+              ['Mover saldos entre cuentas dentro del país', 'TRANSFERENCIA'],
+              ['Enviar o recibir fondos del exterior', 'CABLE'],
+              ['Operar por la plataforma del BROU', 'eBROU'],
+            ],
+          },
+          { type: 'text', text: 'Usá INTERBANCARIO solo como contexto.' },
+        ],
       },
     ],
   },
@@ -154,7 +221,16 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Horarios y días hábiles: el mercado tiene su ritmo',
-        body: 'El mercado cambiario uruguayo se mueve principalmente en días hábiles y en horario bancario. Durante esas horas las cotizaciones se actualizan con más frecuencia y reflejan mejor la oferta y demanda. Fuera de ese horario, en fines de semana o feriados, los precios suelen quedar "congelados" en la última referencia y hay menos casas operando. Si podés elegir, operar en pleno día hábil te da el mercado más representativo.',
+        body: 'Si podés elegir, cambiá en pleno día hábil y en horario bancario: es cuando el mercado es más representativo.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**En horario bancario:** el mercado cambiario uruguayo se mueve principalmente ahí. Las cotizaciones se actualizan con más frecuencia y reflejan mejor la oferta y demanda.',
+              '**Fuera de ese horario, fines de semana o feriados:** los precios suelen quedar "congelados" en la última referencia y hay menos casas operando.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Volatilidad: cuándo el precio se mueve más',
@@ -162,7 +238,17 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Por qué intentar "adivinar el piso" suele fallar',
-        body: 'Esperar el mínimo perfecto es tentador pero costoso: si te equivocás, el ahorro potencial se transforma en pérdida, y el estrés de vigilar el precio todos los días rara vez se justifica. Para la mayoría de las personas, el momento de cambiar lo define la necesidad real (un viaje, un pago, un ahorro), no un pronóstico. Aceptar que no se puede temporizar el mercado con precisión es, paradójicamente, la decisión más rentable.',
+        body: 'Porque no se puede temporizar el mercado con precisión, y aceptarlo es la decisión más rentable. Para la mayoría, el momento de cambiar lo define la necesidad real, no un pronóstico.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Necesidades reales:** un viaje, un pago, un ahorro.',
+              '**Costo de equivocarte:** esperar el mínimo perfecto es tentador, pero si fallás, el ahorro potencial se transforma en pérdida.',
+              '**Estrés:** vigilar el precio todos los días rara vez se justifica.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Compras escalonadas: bajar el riesgo del timing',
@@ -188,7 +274,31 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Da igual si llega por el Correo o por un courier',
-        body: 'Mucha gente cree que hay dos regímenes distintos según quién te traiga el paquete. No los hay: el Decreto 50/026 regula en su artículo 1 los envíos en los que intervienen los operadores postales "públicos o privados", así que el Correo Uruguayo y un courier privado comparten el mismo régimen, el mismo tope anual y el mismo contador de franquicia, que es único por persona y se consulta en la web de la Aduana. Sí conviene saber cómo llega tu paquete, porque cambia el precio, el plazo y el trámite: los envíos exprés son únicamente los EMS (Express Mail Service y Casilla Mía), con seguimiento que empieza con E; los no exprés son las modalidades PP y SIMPLE, con seguimiento de dos letras + nueve números + dos letras. Si llega por el Correo, la declaración la hacés vos en la web del Correo; si llega por un courier privado, la gestiona el courier.',
+        body: 'Sí, da igual: el Correo Uruguayo y un courier privado comparten el mismo régimen, el mismo tope anual y el mismo contador de franquicia. Lo que cambia es el precio, el plazo y el trámite.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué dice la norma:** el artículo 1 del Decreto 50/026 regula los envíos en los que intervienen operadores postales "públicos o privados".',
+              '**Contador de franquicia:** es único por persona y se consulta en la web de la Aduana.',
+              '**Si llega por el Correo:** la declaración la hacés vos en la web del Correo.',
+              '**Si llega por un courier privado:** la gestiona el courier.',
+            ],
+          },
+          {
+            type: 'table',
+            caption: 'Cómo saber si tu envío es exprés',
+            headers: [{ title: 'Tipo' }, { title: 'Modalidades' }, { title: 'Seguimiento' }],
+            rows: [
+              [
+                'Exprés',
+                'Únicamente los EMS (Express Mail Service y Casilla Mía)',
+                'Empieza con E',
+              ],
+              ['No exprés', 'PP y SIMPLE', 'Dos letras + nueve números + dos letras'],
+            ],
+          },
+        ],
         links: [
           { label: 'Comparar couriers de Uruguay', to: '/couriers-uruguay' },
           { label: 'Franquicia y aduana: las reglas', to: '/franquicia-aduana-uruguay' },
@@ -196,15 +306,94 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuidado con los topes por envío que todavía circulan',
-        body: 'Hasta el 30 de abril de 2026 el tope dependía de la modalidad: USD 50 por envío si llegaba por correo no exprés y USD 200 si era exprés, según los artículos 3 y 4 del Decreto 356/014. Ese decreto quedó derogado por el artículo 19 del Decreto 50/026, y la tabla oficial del MEF ubica esos dos números en la columna "hasta 30/04/2026". El problema es que siguen publicados: la página del Correo Uruguayo donde declarás tu compra los repite en su paso 3 y después se contradice en el paso 4, y la página de "Encomiendas Postales" de la Aduana suma un mínimo de USD 10 que también quedó viejo. Si al declarar te niegan la franquicia por uno de esos topes, reclamá citando el Decreto 50/026 y la guía del MEF del 24 de abril de 2026.',
+        body: 'Los topes de USD 50 por envío (correo no exprés) y USD 200 (exprés) rigieron hasta el 30 de abril de 2026. Ya están derogados, pero siguen publicados.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Los fijaban los artículos 3 y 4 del Decreto 356/014, que quedó derogado por el artículo 19 del Decreto 50/026.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Tabla oficial del MEF:** ubica esos dos números en la columna "hasta 30/04/2026".',
+              '**Página del Correo Uruguayo:** donde declarás tu compra, los repite en su paso 3 y después se contradice en el paso 4.',
+              '**Página de la Aduana:** la de "Encomiendas Postales" suma un mínimo de USD 10 que también quedó viejo.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si te niegan la franquicia',
+            text: 'Si al declarar te la niegan por uno de esos topes, reclamá citando el Decreto 50/026 y la guía del MEF del 24 de abril de 2026.',
+          },
+        ],
       },
       {
         heading: 'La franquicia anual de USD 800',
-        body: 'Desde mayo de 2026 rige una franquicia anual de hasta USD 800 por persona, que se puede usar hasta 3 veces al año, con un máximo de 20 kg por envío. Lo que entra dentro de la franquicia queda exento de aranceles, pero igual paga IVA: 22% para la mayoría de los productos, 10% para los que están en la tasa mínima (los medicamentos, por ejemplo) y nada para los que están exonerados, como los libros y el material educativo, que por el artículo 41 del Título 10 y el artículo 8 literal C de la Ley 15.913 están libres de todo tributo nacional, gravámenes aduaneros y tasas consulares. A eso se suman dos casos exentos de todo tributo: las compras de origen estadounidense de hasta USD 200 (acuerdo TIFA), siempre que el vendedor que factura figure en el registro de empresas extranjeras de la Aduana, y los obsequios familiares. Ojo con el piso, porque cambia la cuenta: el IVA de un envío postal no puede ser inferior a USD 20 por envío (Título 10 del T.O. 2023, art. 13 literal B, inciso agregado por el art. 660 de la Ley 20.446, y RG DNA 11/2026), salvo que el envío esté integrado exclusivamente por bienes exonerados. O sea que con franquicia una compra chica no paga "22% y listo": por debajo de USD 90,91 a la tasa básica —o de USD 200 a la mínima— pagás igual los USD 20. Hay que decirlo con todas las letras porque ni el MEF ni la Aduana lo mencionan al explicar la franquicia en sus preguntas frecuentes: ahí el mínimo aparece sólo asociado al 60%. La franquicia exige además ser mayor de edad, con documento uruguayo, para uso personal y pagando con una tarjeta internacional o dinero electrónico cuyo titular seas vos y que además seas el destinatario. Y no todo consume cupo: los libros y los medicamentos de uso personal —estos últimos, con la debida autorización del Ministerio de Salud Pública— quedan fuera del tope de USD 800 y de los 3 envíos (Decreto 50/026 art. 4 y RG DNA 11/2026 num. 26). Eso no sale solo: la declaración lleva un campo de tipo de envío y los libros van por el código J/01, "Material al amparo de la Ley N.º 15.913/87" (RG DNA 11/2026 num. 28 lit. c), mientras que lo que marca el operador por defecto es la franquicia. Y preparate para pelearla, porque la excepción no aparece en las preguntas frecuentes del MEF ni en las de la Aduana, y una noticia oficial de la propia Aduana de abril de 2026 dice, sin mencionarla, que todos los envíos de franquicia consumen tanto el cupo en dólares como el de los 3 envíos. La clave es que es anual: conviene administrarla y no agotarla en una compra chica si pensás traer más cosas.',
+        body: 'Desde mayo de 2026 podés traer hasta USD 800 al año por persona, en hasta 3 envíos de 20 kg como máximo cada uno. No pagás aranceles, pero sí IVA: mínimo USD 20 por envío, salvo que traiga exclusivamente bienes exonerados.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'IVA dentro de la franquicia',
+            headers: [
+              { title: 'Productos' },
+              { title: 'IVA' },
+              { title: 'Pagás USD 20 si la compra es de' },
+            ],
+            rows: [
+              ['La mayoría (tasa básica)', '22%', 'Menos de USD 90,91'],
+              ['Tasa mínima (medicamentos, por ejemplo)', '10%', 'Menos de USD 200'],
+              [
+                'Exonerados (como libros y material educativo)',
+                'Nada',
+                'No aplica si todo el envío es exonerado',
+              ],
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Una compra chica no paga "22% y listo". El piso surge del Título 10 del T.O. 2023, art. 13 literal B (inciso agregado por el art. 660 de la Ley 20.446), y de la RG DNA 11/2026. En sus preguntas frecuentes, el MEF y la Aduana sólo asocian el mínimo al 60%.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Quién puede usarla:** mayores de edad con documento uruguayo, para uso personal.',
+              '**Pago y destino:** con tarjeta internacional o dinero electrónico a tu nombre, y el destinatario tenés que ser vos.',
+              '**Compras de origen estadounidense:** hasta USD 200 no pagan ningún tributo (acuerdo TIFA), si el vendedor que factura figura en el registro de empresas extranjeras de la Aduana.',
+              '**Obsequios familiares:** también están exentos de todo tributo.',
+              '**Libros y material educativo:** libres de todo tributo nacional, gravámenes aduaneros y tasas consulares (art. 41 del Título 10 y art. 8 literal C de la Ley 15.913).',
+              '**No consumen cupo ni envíos:** los libros, y los medicamentos de uso personal con la debida autorización del Ministerio de Salud Pública (Decreto 50/026 art. 4 y RG DNA 11/2026 num. 26).',
+              '**Código para libros:** en tipo de envío va J/01, "Material al amparo de la Ley N.º 15.913/87" (RG DNA 11/2026 num. 28 lit. c). El operador marca por defecto la franquicia.',
+              '**Cómo administrarla:** es anual, así que no la agotes en una compra chica si pensás traer más cosas.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Quizás tengas que pelear la excepción',
+            text: 'Que libros y medicamentos no consuman cupo no aparece en las preguntas frecuentes del MEF ni de la Aduana. Una noticia oficial de la Aduana de abril de 2026 dice, sin mencionar la excepción, que todos los envíos de franquicia consumen el cupo en dólares y el de los 3 envíos.',
+          },
+        ],
       },
       {
         heading: 'El régimen simplificado: 60% sobre el valor',
-        body: 'Para los envíos que no van por la franquicia está el régimen simplificado o prestación única, que aplica una tasa única del 60% sobre el valor de la compra, con un mínimo de USD 20 por envío. No es un castigo automático: la Ley 20.446 (art. 627) dice que el titular "podrá optar" por pagarla, y lo que está exonerado por ley —los libros y el material educativo— no pasa a pagar 60% por no usar la franquicia. Es un cálculo sencillo: si traés algo por fuera de la franquicia, multiplicá el valor por 0,60 para estimar el impuesto, y si da menos de USD 20, pagás USD 20. Ese piso de USD 20 no es exclusivo de este régimen: desde 2026 el IVA de un envío postal tiene un mínimo del mismo monto, así que en compras chicas el "ahorro" de usar la franquicia es menor de lo que parece. Se aplica al envío entero, nunca al excedente, y no se le suma IVA aparte. A diferencia de la franquicia, no tiene límite de veces al año y sí admite mercadería para revender. A ese costo hay que sumarle el flete y los cargos del courier.',
+        body: 'Para los envíos que no van por la franquicia, podés pagar una tasa única del 60% sobre el valor de la compra, con un mínimo de USD 20 por envío. También se llama prestación única.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Para estimar el impuesto, multiplicá el valor por 0,60. Si da menos de USD 20, pagás USD 20. Aparte van el flete y los cargos del courier.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Es opcional:** la Ley 20.446 (art. 627) dice que el titular "podrá optar" por pagarla.',
+              '**Exonerados por ley:** los libros y el material educativo no pasan a pagar 60% por no usar la franquicia.',
+              '**Sobre qué se aplica:** el envío entero, nunca el excedente. No se le suma IVA aparte.',
+              '**Diferencias con la franquicia:** no tiene límite de veces al año y admite mercadería para revender.',
+              '**En compras chicas:** el "ahorro" de usar la franquicia es menor de lo que parece, porque desde 2026 el IVA de un envío postal también tiene un mínimo de USD 20.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cómo estimar el costo total antes de comprar',
@@ -212,7 +401,22 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Usá la calculadora de impuestos de importación',
-        body: 'Para no hacer las cuentas a mano, nuestra calculadora de impuestos de importación te permite ingresar el valor, elegir si aplicás la franquicia y ver el impuesto y el costo total estimado, tanto para el régimen courier como para el general. Si traés varias cosas de una, el carrito de importación hace la cuenta del envío completo. Recordá que son valores de referencia: verificá siempre las condiciones vigentes con Aduanas y tu courier antes de comprar.',
+        body: 'Con nuestra calculadora de impuestos de importación ingresás el valor, elegís si aplicás la franquicia y ves el impuesto y el costo total estimado.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Regímenes que cubre:** courier y general.',
+              '**Si traés varias cosas de una:** el carrito de importación hace la cuenta del envío completo.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Son valores de referencia',
+            text: 'Antes de comprar, verificá siempre las condiciones vigentes con Aduanas y tu courier.',
+          },
+        ],
         links: [
           {
             label: 'Calculadora de impuestos de importación',
@@ -330,11 +534,42 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Las tres vías por las que te llega la plata',
-        body: 'Cuando una empresa o un cliente del exterior te paga, el dinero puede entrar por tres caminos y el costo cambia muchísimo entre ellos. El primero es la transferencia bancaria internacional por la red SWIFT, directo a tu cuenta uruguaya: es la única vía que te puede dejar dólares en una caja de ahorro, y también la que suma comisiones de bancos que vos no elegiste. El segundo es una cuenta receptora en una plataforma, Payoneer, Wise o PayPal, donde el dinero queda en dólares o euros y el costo real recién aparece cuando lo bajás a Uruguay. El tercero es la plataforma de contrato, tipo Deel, Remote u Ontop, que suele pagar por transferencia local y te ahorra el problema, salvo que pidas cobrar en otra moneda. Prex no es una cuarta vía: no recibe nada del exterior, es el último salto de las otras.',
+        body: 'Hay tres vías: transferencia SWIFT a tu banco, cuenta receptora en una plataforma o plataforma de contrato. El costo cambia muchísimo entre ellas.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Transferencia SWIFT:** va directo a tu cuenta uruguaya. Es la única que te puede dejar dólares en una caja de ahorro, y también la que suma comisiones de bancos que vos no elegiste.',
+              '**Cuenta receptora (Payoneer, Wise o PayPal):** el dinero queda en dólares o euros. El costo real recién aparece cuando lo bajás a Uruguay.',
+              '**Plataforma de contrato (tipo Deel, Remote u Ontop):** suele pagar por transferencia local y te ahorra el problema, salvo que pidas cobrar en otra moneda.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Prex no es una cuarta vía: no recibe nada del exterior, es el último salto de las otras.',
+          },
+        ],
       },
       {
         heading: 'La comparativa, en una tabla',
-        body: 'La tabla junta las seis vías con lo que cada proveedor publica al 16 de setiembre de 2026. Leéla mirando dos columnas a la vez, porque el error clásico es quedarse en una: casi ninguna vía te cobra fuerte al recibir y casi todas te cobran al sacar. Payoneer no cobra nada por acreditarte en la misma moneda y después se lleva hasta el 4 % en el retiro; Wise es al revés, recibir es gratis y todo el costo está en el envío hacia acá. Donde dice no publica no es un olvido nuestro: es que la cifra no está en la web del proveedor y sale recién del cotizador o de la pantalla de confirmación. Y falta una columna que no se puede tabular, el tipo de cambio con el que te convierten, que más abajo tiene su propia sección.',
+        body: 'Mirá dos columnas a la vez, la de recibir y la de sacar: casi ninguna vía cobra fuerte al recibir y casi todas cobran al sacar.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Payoneer:** no cobra por acreditarte en la misma moneda, pero se lleva hasta el 4 % en el retiro.',
+              '**Wise:** recibir es gratis y todo el costo está en el envío hacia acá.',
+              '**Donde dice no publica:** la cifra no está en la web del proveedor. Sale recién del cotizador o de la pantalla de confirmación.',
+              '**Fecha de los datos:** son seis vías, con lo que cada proveedor publica al 16 de setiembre de 2026.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Falta el tipo de cambio',
+            text: 'La cotización con la que te convierten no se puede tabular. Más abajo tiene su propia sección.',
+          },
+        ],
         table: {
           headers: [
             'Vía',
@@ -397,11 +632,55 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Payoneer: barato al recibir, caro al bajar',
-        body: 'Payoneer es el estándar de los marketplaces, de Upwork a Amazon, porque la cuenta receptora ya viene integrada en el pago. Su tarifario publica que recibir de una empresa o de un cliente directo es gratis si te pagan en la misma moneda de esa cuenta, y 1 % con un mínimo de USD 1 si la moneda es distinta; lo que cobra un marketplace varía según el marketplace y no tiene porcentaje general publicado. El costo fuerte llega al bajar la plata: retirar a un banco local en una moneda distinta a la de tu saldo cuesta entre 1,2 % y 4 %, con un mínimo de hasta USD 20, y los relevamientos de terceros ubican el caso uruguayo cerca del 3 %. Por cajero son USD 3,15 de Payoneer más alrededor de USD 1,40 del cajero, según esos mismos relevamientos. La tarjeta cuesta USD 29,95 al año y exige haber recibido USD 100 antes.',
+        body: 'Según su tarifario, recibir de una empresa o cliente directo es gratis si te pagan en la misma moneda de la cuenta receptora. El costo fuerte es retirar a un banco local en una moneda distinta a la de tu saldo: entre 1,2 % y 4 %.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Otros costos de Payoneer',
+            headers: [{ title: 'Operación' }, { title: 'Costo' }],
+            rows: [
+              [
+                'Recibir de empresa o cliente directo en otra moneda, según el tarifario',
+                '1 %, mínimo USD 1',
+              ],
+              ['Recibir de un marketplace', 'Varía según cuál; sin porcentaje general publicado'],
+              ['Mínimo del retiro a banco local en otra moneda', 'Hasta USD 20'],
+              [
+                'Cajero, según relevamientos de terceros',
+                'USD 3,15 de Payoneer más alrededor de USD 1,40 del cajero',
+              ],
+              ['Tarjeta', 'USD 29,95 al año; exige haber recibido USD 100 antes'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Caso uruguayo:** los relevamientos de terceros ubican ese retiro a banco local cerca del 3 %.',
+              '**Por qué se usa tanto:** es el estándar de los marketplaces, de Upwork a Amazon, porque la cuenta receptora ya viene integrada en el pago.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Wise: sí funciona acá, pero sólo te entrega pesos',
-        body: 'Wise habilita a Uruguay: el país figura en su lista oficial de lugares donde se puede abrir un saldo, sin el asterisco de restricción que llevan otros, así que podés tener cuenta y guardar dólares o euros adentro. Y acá está el dato que decide el caso, el que casi nadie cuenta: cuando el dinero sale de Wise hacia una cuenta bancaria uruguaya, llega en pesos. Lo dice su propia página de envíos a Uruguay. No hay opción de acreditar dólares en un banco de acá, así que si lo que buscás son dólares, esta vía no te sirve y la única forma de conservarlos es dejar el saldo adentro de Wise. Si te sirven los pesos, en cambio, es de lo más barato medido en porcentaje y sin sorpresas de corresponsalía. Lo demás que hace y que no hace Wise acá está en la guía de al lado.',
+        body: 'Podés tener cuenta en Wise desde Uruguay y guardar dólares o euros adentro. Pero cuando la plata sale hacia un banco uruguayo, llega en pesos.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Si buscás dólares:** no te sirve, porque no hay opción de acreditarlos en un banco de acá. La única forma de conservarlos es dejar el saldo adentro de Wise.',
+              '**Si te sirven los pesos:** es de lo más barato medido en porcentaje y sin sorpresas de corresponsalía.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Uruguay figura en la lista oficial de Wise de lugares donde se puede abrir un saldo, sin el asterisco de restricción que llevan otros. Lo de los pesos lo dice su propia página de envíos a Uruguay.',
+          },
+          {
+            type: 'text',
+            text: 'Lo demás que hace y que no hace Wise acá está en la guía de al lado.',
+          },
+        ],
         links: [
           {
             label: 'Wise en Uruguay, en detalle',
@@ -411,12 +690,53 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Prex: no recibe del exterior, es el último salto',
-        body: 'Prex aparece en todas las conversaciones porque tiene cuenta bimoneda y tarjeta internacional sin costo de mantenimiento, pero conviene tener claro qué no hace: no recibe transferencias bancarias del exterior ni una SWIFT directa. Lo que sí hace es ser el puente barato desde Payoneer o desde PayPal. Retirar de Payoneer a Prex cuesta 2 %, con un mínimo de USD 10, es instantáneo y tiene topes de USD 2.000 por retiro, USD 10.000 por mes y USD 30.000 por año. Retirar de PayPal a Prex cuesta USD 4 más IVA, con topes de USD 2.000 diarios y USD 3.000 mensuales. El detalle que sorprende: esos retiros se acreditan siempre en pesos, aunque tu cuenta sea bimoneda. La comisión de Prex nunca es la única que pagás, se suma a la que ya se llevó el primer salto.',
+        body: 'Prex no recibe transferencias bancarias del exterior ni una SWIFT directa. Sirve como puente barato para bajar plata desde Payoneer o PayPal.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Retirar a Prex',
+            headers: [{ title: 'Desde' }, { title: 'Costo' }, { title: 'Topes' }],
+            rows: [
+              [
+                'Payoneer (instantáneo)',
+                '2 %, mínimo USD 10',
+                'USD 2.000 por retiro, USD 10.000 por mes y USD 30.000 por año',
+              ],
+              ['PayPal', 'USD 4 más IVA', 'USD 2.000 diarios y USD 3.000 mensuales'],
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Siempre se acredita en pesos',
+            text: 'Esos retiros llegan en pesos aunque tu cuenta sea bimoneda. Y la comisión de Prex se suma a la que ya se llevó el primer salto.',
+          },
+          {
+            type: 'text',
+            text: 'Aparece en todas las conversaciones porque tiene cuenta bimoneda y tarjeta internacional sin costo de mantenimiento.',
+          },
+        ],
         links: [{ label: 'Cotización de Prex', to: '/casa/prex' }],
       },
       {
         heading: 'El banco por SWIFT: por qué el monto decide',
-        body: 'La SWIFT al banco es la única vía que te puede dejar dólares en tu propia caja de ahorro, y ahí está su valor. Cuánto te cuesta depende de con quién tengas la cuenta: el BROU, el Itaú, el Santander y el BBVA publican tarifario y sus estructuras no se parecen entre sí, así que el pago que sale barato en uno sale caro en otro. Para elegir vía alcanza con la regla: la comisión del banco arranca en un mínimo fijo y termina en un tope, o sea que castiga los pagos chicos y perdona los grandes, justo al revés que una plataforma. Aparte, los bancos intermediarios descuentan lo suyo en el camino y eso no lo controla nadie. Un detalle antes de dar una cuenta: el tarifario del BBVA publica para los pagos más chicos un porcentaje muy superior al del resto de la plaza, así que confirmalo con el banco. Los números banco por banco están en la guía de al lado.',
+        body: 'La SWIFT es la única vía que te puede dejar dólares en tu propia caja de ahorro. La comisión del banco tiene un mínimo fijo y un tope: castiga los pagos chicos y perdona los grandes, justo al revés que una plataforma.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Depende de tu banco:** BROU, Itaú, Santander y BBVA publican tarifario, con estructuras que no se parecen. El pago que sale barato en uno sale caro en otro.',
+              '**Bancos intermediarios:** descuentan lo suyo en el camino y eso no lo controla nadie.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'BBVA: confirmá antes',
+            text: 'Para los pagos más chicos, su tarifario publica un porcentaje muy superior al del resto de la plaza. Confirmalo con el banco antes de dar la cuenta.',
+          },
+          { type: 'text', text: 'Los números banco por banco están en la guía de al lado.' },
+        ],
         links: [
           {
             label: 'Cuánto cobra cada banco por recibir',
@@ -426,7 +746,21 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'El costo que no se ve: el tipo de cambio',
-        body: 'La comisión se publica; la cotización con la que te convierten, no siempre, y suele pesar más que la comisión. El spread entre lo que una plataforma compra y lo que vende se aplica sobre todo el monto y no figura en ninguna tabla de costos, así que una vía con comisión baja y cotización mala te puede dejar menos plata que otra con comisión visible y buen precio. Acá no te vamos a dejar un número congelado, porque envejece en horas y sigue pareciendo creíble: el dato hay que mirarlo el día que liquidás. Medimos en vivo la cotización propia de Prex y la de más de cuarenta casas de cambio, así que la pregunta honesta, cuántos pesos te quedan en la mano al final con todo descontado, se puede contestar con el precio de hoy y no con el de la nota.',
+        body: 'La cotización con la que te convierten suele pesar más que la comisión y no siempre se publica. Mirala el día que liquidás.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Cómo te afecta:** el spread entre lo que una plataforma compra y lo que vende se aplica sobre todo el monto y no figura en ninguna tabla de costos.',
+              '**Comisión baja no alcanza:** con mala cotización te puede dejar menos plata que otra vía con comisión visible y buen precio.',
+              '**Qué comparar:** cuántos pesos te quedan en la mano al final, con todo descontado.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'No dejamos un número fijo porque envejece en horas y sigue pareciendo creíble. Medimos en vivo la cotización propia de Prex y la de más de cuarenta casas de cambio, para que hagas la cuenta con el precio de hoy.',
+          },
+        ],
         links: [
           { label: 'Comparar plataformas y casas', to: '/comparar-plataformas-dolar-uruguay' },
           { label: 'Cotización de Prex, en vivo', to: '/casa/prex' },
@@ -435,7 +769,24 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'El lado impositivo, como regla general',
-        body: 'Esto es la regla, no un consejo para tu caso: para eso está un contador. La DGI publica que no están gravadas por IVA las exportaciones de servicios que determinó el Poder Ejecutivo en el artículo 34 del Decreto 220/998, y esa lista es cerrada: que el cliente esté afuera no alcanza por sí solo. La exoneración de IRAE por exportación de servicios es otra cosa, con requisitos propios, y no viene junto con la del IVA. Sobre dónde queda la plata, el criterio de la ley es dónde se presta el servicio y no dónde queda depositado el dinero: la fórmula del principio de la fuente habla de rentas provenientes de actividades desarrolladas en la República. Y el monotributo casi nunca encaja acá: el BPS lo acota a actividades en la vía pública o en locales de hasta 15 metros cuadrados.',
+        body: 'Las exportaciones de servicios no están gravadas por IVA sólo si están en la lista cerrada del artículo 34 del Decreto 220/998. Que el cliente esté afuera no alcanza por sí solo.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**IVA:** la lista la determinó el Poder Ejecutivo, según publica la DGI.',
+              '**IRAE:** la exoneración por exportación de servicios es otra cosa. Tiene requisitos propios y no viene junto con la del IVA.',
+              '**Dónde queda la plata:** la ley mira dónde se presta el servicio, no dónde se deposita. El principio de la fuente habla de rentas provenientes de actividades desarrolladas en la República.',
+              '**Monotributo:** casi nunca encaja acá. El BPS lo acota a actividades en la vía pública o en locales de hasta 15 metros cuadrados.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Es la regla general',
+            text: 'No es un consejo para tu caso: para eso está un contador.',
+          },
+        ],
         links: [
           { label: 'Facturar en monotributo', to: '/facturar-en-monotributo-uruguay' },
           {
@@ -446,7 +797,22 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Mandar plata afuera y las remesas familiares',
-        body: 'Del otro lado del mostrador valen las mismas familias: el banco por SWIFT, un servicio de remesas o una plataforma. Un servicio puede anunciar envío gratis y aplicarte una cotización peor, y terminar más caro que otro con comisión explícita: la única cifra que importa es cuánto recibe efectivamente la persona del otro lado, con todo descontado. Si las remesas te llegan de forma recurrente, las diferencias chicas de cotización se acumulan a lo largo del año, así que tené a mano la referencia del mejor precio del día y liquidá donde te convenga cuando puedas elegir. Y si la remesa entra por SWIFT a tu banco vale la misma regla de arriba: el mínimo fijo de la comisión vuelve carísima una transferencia chica, así que juntar dos meses en un envío suele salir mejor que mandar todos los meses.',
+        body: 'Podés mandar por banco (SWIFT), servicio de remesas o plataforma. La única cifra que importa es cuánto recibe la persona del otro lado, con todo descontado.',
+        blocks: [
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Ojo con el envío gratis',
+            text: 'Un servicio puede anunciarlo, aplicarte una cotización peor y terminar más caro que otro con comisión explícita.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Si recibís remesas seguido:** las diferencias chicas de cotización se acumulan en el año. Tené a mano el mejor precio del día y liquidá donde te convenga cuando puedas elegir.',
+              '**Si entran por SWIFT a tu banco:** el mínimo fijo de la comisión vuelve carísima una transferencia chica. Juntar dos meses en un envío suele salir mejor que mandar todos los meses.',
+            ],
+          },
+        ],
       },
     ],
     faqs: [
@@ -1092,15 +1458,51 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'USDT frente al dólar billete y el dólar de las casas de cambio',
-        body: 'El USDT no es lo mismo que un dólar billete: es un activo digital que representa un dólar, no efectivo ni un depósito bancario. Su precio en pesos uruguayos depende de la cotización del dólar más el spread y las comisiones de la plataforma donde lo compres. Conviene comparar siempre ese precio final contra la cotización del dólar en las casas de cambio relevadas en Cambio Uruguay, porque no siempre el camino cripto resulta más barato.',
+        body: 'No son lo mismo: el USDT es un activo digital que representa un dólar, no efectivo ni un depósito bancario. El camino cripto no siempre resulta más barato.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Precio en pesos uruguayos:** depende de la cotización del dólar más el spread y las comisiones de la plataforma donde lo compres.',
+              '**Antes de comprar:** compará siempre ese precio final con la cotización del dólar en las casas de cambio relevadas en Cambio Uruguay.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Para qué se usa y quién lo usa',
-        body: 'El USDT se usa para ahorrar en una unidad estable, mover fondos rápido entre plataformas o países, y operar dentro de exchanges de criptomonedas sin exponerse a la volatilidad del Bitcoin. En Uruguay lo utilizan sobre todo personas familiarizadas con el ecosistema cripto. Para alguien que solo quiere comprar dólares para ahorrar o viajar, el dólar tradicional de las casas de cambio sigue siendo el camino más simple y directo.',
+        body: 'El USDT lo usan en Uruguay sobre todo personas familiarizadas con el ecosistema cripto. Si solo querés comprar dólares para ahorrar o viajar, el dólar tradicional de las casas de cambio sigue siendo el camino más simple y directo.',
+        blocks: [
+          { type: 'text', text: 'Se usa para:' },
+          {
+            type: 'list',
+            items: [
+              '**Ahorrar** en una unidad estable.',
+              '**Mover fondos** rápido entre plataformas o países.',
+              '**Operar dentro de exchanges** de criptomonedas sin exponerse a la volatilidad del Bitcoin.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Riesgos y aspectos a tener en cuenta',
-        body: 'Operar con USDT implica riesgos distintos a los del dólar tradicional: riesgo de la plataforma o exchange (custodia, seguridad, posibilidad de fraude), riesgo de que la stablecoin se aleje de su paridad con el dólar, y un marco regulatorio que sigue evolucionando en Uruguay y la región. No es dinero de curso legal y no está cubierto por las garantías del sistema bancario. Antes de operar, conviene informarse bien, usar plataformas serias y no volcar más de lo que estás dispuesto a arriesgar.',
+        body: 'El USDT tiene riesgos distintos a los del dólar tradicional: puede fallar la plataforma, puede alejarse de su paridad con el dólar y las reglas siguen cambiando.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Plataforma o exchange:** custodia, seguridad y posibilidad de fraude.',
+              '**Marco regulatorio:** sigue evolucionando en Uruguay y la región.',
+              '**Curso legal:** no es dinero de curso legal.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Sin garantía bancaria',
+            text: 'No está cubierto por las garantías del sistema bancario. Antes de operar, informate bien, usá plataformas serias y no vuelques más de lo que estás dispuesto a arriesgar.',
+          },
+        ],
       },
     ],
     related: [
@@ -1120,15 +1522,62 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'La moneda oficial es el peso uruguayo',
-        body: 'La moneda oficial de Uruguay es el peso uruguayo, cuyo código internacional es UYU y se representa con el símbolo $ (a veces $U para distinguirlo del dólar). Lo emite el Banco Central del Uruguay (BCU) y se divide en 100 centésimos, aunque en la práctica los centésimos ya casi no se usan. El peso uruguayo actual existe desde 1993, cuando reemplazó al "nuevo peso" quitándole tres ceros. Es la moneda de curso legal: todos los precios, sueldos e impuestos se expresan en pesos, y siempre podés pagar en pesos en cualquier comercio del país.',
+        body: 'Es el peso uruguayo: su código internacional es UYU y su símbolo es $ (a veces $U para distinguirlo del dólar). Es la moneda de curso legal y siempre podés pagar con ella en cualquier comercio del país.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Quién lo emite:** el Banco Central del Uruguay (BCU).',
+              '**Dónde se usa:** todos los precios, sueldos e impuestos se expresan en pesos.',
+              '**Centésimos:** el peso se divide en 100, aunque en la práctica ya casi no se usan.',
+              '**Desde cuándo:** el actual existe desde 1993, cuando reemplazó al "nuevo peso" quitándole tres ceros.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Billetes y monedas que circulan',
-        body: 'Los billetes en circulación son de 20, 50, 100, 200, 500, 1.000 y 2.000 pesos uruguayos. Las monedas son de 1, 2, 5, 10 y 50 pesos. Los billetes de mayor valor (1.000 y 2.000) llevan medidas de seguridad modernas como hilo de seguridad, marca de agua y tintas que cambian de color. Para montos chicos del día a día alcanzan los billetes de 100, 200 y 500; para pagos grandes o cambio de divisas conviene la tarjeta o la transferencia.',
+        body: 'Circulan billetes de 20 a 2.000 pesos uruguayos y monedas de 1 a 50 pesos.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Valores en circulación, en pesos uruguayos',
+            headers: [{ title: 'Tipo' }, { title: 'Valores' }],
+            rows: [
+              ['Billetes', '20, 50, 100, 200, 500, 1.000 y 2.000'],
+              ['Monedas', '1, 2, 5, 10 y 50'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Montos chicos del día a día:** alcanzan los billetes de 100, 200 y 500.',
+              '**Pagos grandes o cambio de divisas:** conviene la tarjeta o la transferencia.',
+              '**Seguridad en los de 1.000 y 2.000:** llevan medidas modernas como hilo de seguridad, marca de agua y tintas que cambian de color.',
+            ],
+          },
+        ],
       },
       {
         heading: 'El dólar en Uruguay: muy usado, pero no es la moneda local',
-        body: 'Aunque la moneda es el peso, el dólar estadounidense tiene un peso enorme en la economía uruguaya: se usa para ahorrar, fijar el precio de alquileres e inmuebles y cerrar operaciones grandes. Muchos comercios de zonas turísticas aceptan dólares, pero a un tipo de cambio propio que suele ser peor que el de una casa de cambio. Por eso, para gastar en el día a día conviene pagar en pesos y cambiar los dólares donde te den el mejor precio.',
+        body: 'El dólar estadounidense se usa mucho, pero la moneda es el peso. Para gastar en el día a día conviene pagar en pesos y cambiar los dólares donde te den el mejor precio.',
+        blocks: [
+          { type: 'text', text: 'El dólar pesa muchísimo en la economía uruguaya. Se usa para:' },
+          {
+            type: 'list',
+            items: [
+              'Ahorrar.',
+              'Fijar el precio de alquileres e inmuebles.',
+              'Cerrar operaciones grandes.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Si pagás con dólares',
+            text: 'Muchos comercios de zonas turísticas los aceptan, pero a un tipo de cambio propio que suele ser peor que el de una casa de cambio.',
+          },
+        ],
       },
       {
         heading: 'En Uruguay no hay "dólar blue"',
@@ -1156,11 +1605,36 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Casi siempre conviene pagar en pesos',
-        body: 'En Uruguay la moneda de curso legal es el peso uruguayo, y para los gastos del día a día casi siempre conviene pagar en pesos. Muchos hoteles, restaurantes y comercios de zonas turísticas aceptan dólares estadounidenses, pero aplican su propio tipo de cambio, que suele ser bastante menos favorable que el de una casa de cambio. En la práctica, pagar un café o una cena en dólares significa, casi siempre, recibir un cambio peor del que conseguirías cambiando esos mismos dólares en una casa de cambio y pagando en pesos.',
+        body: 'Para los gastos del día a día casi siempre conviene pagar en pesos: el tipo de cambio que aplican los comercios que aceptan dólares suele ser bastante menos favorable que el de una casa de cambio.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Moneda de curso legal:** el peso uruguayo.',
+              '**Dónde aceptan dólares estadounidenses:** muchos hoteles, restaurantes y comercios de zonas turísticas, cada uno con su propio tipo de cambio.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Si pagás un café o una cena en dólares, casi siempre recibís un cambio peor que si cambiás esos mismos dólares en una casa de cambio y pagás en pesos.',
+          },
+        ],
       },
       {
         heading: 'Cuándo sí puede tener sentido pagar en dólares',
-        body: 'Pagar directamente en dólares puede ser cómodo para montos puntuales en lugares muy turísticos, cuando no querés cambiar efectivo o no tenés pesos a mano. Pero conviene preguntar siempre qué tipo de cambio aplican antes de aceptar: si está muy por debajo del precio de mercado, te conviene pagar en pesos o con tarjeta. Para compras grandes (electrónica, hospedaje, excursiones) suele ser mejor la tarjeta, que usa un tipo de cambio más cercano al oficial.',
+        body: 'Puede ser cómodo para montos puntuales en lugares muy turísticos, cuando no querés cambiar efectivo o no tenés pesos a mano.',
+        blocks: [
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Preguntá el tipo de cambio',
+            text: 'Hacelo siempre antes de aceptar. Si está muy por debajo del precio de mercado, te conviene pagar en pesos o con tarjeta.',
+          },
+          {
+            type: 'text',
+            text: 'Para compras grandes (electrónica, hospedaje, excursiones) suele ser mejor la tarjeta, que usa un tipo de cambio más cercano al oficial.',
+          },
+        ],
       },
       {
         heading: 'Efectivo en dólares: cambialo, no lo gastes directo',
@@ -1190,7 +1664,33 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Qué beneficios de IVA tienen los turistas',
-        body: 'Los turistas no residentes en Uruguay acceden a beneficios de IVA siempre que paguen con una tarjeta (débito o crédito) emitida en el exterior o con una transferencia desde el exterior; el pago en efectivo no califica. Hay tres beneficios distintos: el alojamiento en hoteles está exonerado del IVA durante todo el año; la gastronomía (restaurantes, bares y cafés independientes del hospedaje) tiene una reducción del IVA que rige por temporada; y en la compra de bienes se puede pedir la devolución "Tax Free" de parte del IVA al salir del país. Conviene conocer cada uno por separado, porque las condiciones y la vigencia cambian.',
+        body: 'Si sos turista no residente en Uruguay, tenés tres beneficios de IVA: en hoteles, en gastronomía y en compra de bienes. Tenés que pagar con tarjeta emitida en el exterior o con transferencia desde el exterior.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Los tres beneficios',
+            headers: [{ title: 'Gasto' }, { title: 'Beneficio' }, { title: 'Cuándo' }],
+            rows: [
+              ['Alojamiento en hoteles', 'Exonerado del IVA', 'Todo el año'],
+              [
+                'Restaurantes, bares y cafés independientes del hospedaje',
+                'Reducción del IVA',
+                'Por temporada',
+              ],
+              [
+                'Compra de bienes',
+                'Devolución "Tax Free" de parte del IVA',
+                'Se pide al salir del país',
+              ],
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'El efectivo no califica',
+            text: 'La tarjeta puede ser de débito o crédito. Mirá cada beneficio por separado: cambian las condiciones y la vigencia.',
+          },
+        ],
       },
       {
         heading: 'Hoteles: sin IVA durante todo el año',
@@ -1198,11 +1698,39 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Gastronomía: reducción general y beneficios de temporada',
-        body: 'En los servicios gastronómicos comprendidos, independientes del hospedaje, la reducción general de nueve puntos de IVA alcanza a residentes y no residentes hasta el 30 de abril de 2027 (Decreto 235/026; guía DGI del 02/10/2026 consultada el 23/10/2026). Exige consumo final y pago con tarjeta de crédito, débito, dinero electrónico o instrumento análogo cuyo titular sea una persona física; si el pago es parcial, la reducción es proporcional. Es distinta de una exoneración total de temporada para no residentes: consultá a la DGI por esa posibilidad según las fechas del viaje.',
+        body: 'En los servicios gastronómicos comprendidos, independientes del hospedaje, hay una reducción general de nueve puntos de IVA hasta el 30 de abril de 2027. Alcanza a residentes y no residentes.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Consumo:** tiene que ser consumo final.',
+              '**Medio de pago:** tarjeta de crédito, débito, dinero electrónico o instrumento análogo.',
+              '**Titular:** el del medio de pago tiene que ser una persona física.',
+              '**Pago parcial:** la reducción es proporcional.',
+              '**Fuente:** Decreto 235/026; guía DGI del 02/10/2026 consultada el 23/10/2026.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'No es la exoneración total',
+            text: 'Esta reducción es distinta de una exoneración total de temporada para no residentes. Consultá a la DGI por esa posibilidad según las fechas del viaje.',
+          },
+        ],
       },
       {
         heading: 'Tax Free: devolución del IVA en compras de bienes',
-        body: 'En la compra de bienes (no de servicios como hoteles o restaurantes) existe el sistema "Tax Free": al salir del país, el turista puede recuperar una parte del IVA pagado, gestionándolo en los puntos de salida como el Aeropuerto de Carrasco, Laguna del Sauce, puertos y pasos de frontera. Suele requerir un monto mínimo de compra por factura y presentar los comprobantes. No aplica a restaurantes, hoteles, combustible ni peajes.',
+        body: 'Si sos turista y comprás bienes, con el sistema "Tax Free" podés recuperar una parte del IVA pagado al salir del país.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Dónde se gestiona:** en los puntos de salida, como el Aeropuerto de Carrasco, Laguna del Sauce, puertos y pasos de frontera.',
+              '**Qué suele pedirse:** un monto mínimo de compra por factura y presentar los comprobantes.',
+              '**Qué no cubre:** servicios como restaurantes u hoteles, ni combustible ni peajes.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Requisito clave: pagar con tarjeta del exterior',
@@ -1246,7 +1774,17 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'En el aeropuerto cambiás peor',
-        body: 'Cambiar dólares en el Aeropuerto Internacional de Carrasco (Montevideo) es cómodo y está disponible casi a toda hora, pero casi siempre te dan una cotización peor que en las casas de cambio del centro de la ciudad. Es lo habitual en aeropuertos de todo el mundo: la conveniencia se paga con un tipo de cambio menos favorable y, a veces, comisiones. La recomendación práctica es cambiar en el aeropuerto solo lo justo para llegar a tu alojamiento y moverte las primeras horas, y dejar el grueso del cambio para una casa de cambio del centro, donde vas a conseguir más pesos por cada dólar.',
+        body: 'Casi siempre te dan una cotización peor que en las casas de cambio del centro. Cambiá en el aeropuerto solo lo justo para llegar a tu alojamiento y moverte las primeras horas.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**A favor:** cambiar dólares en el Aeropuerto Internacional de Carrasco (Montevideo) es cómodo y está disponible casi a toda hora.',
+              '**En contra:** esa conveniencia se paga con un tipo de cambio menos favorable y, a veces, comisiones. Es lo habitual en aeropuertos de todo el mundo.',
+              '**El grueso del cambio:** dejalo para una casa de cambio del centro, donde vas a conseguir más pesos por cada dólar.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cuánto conviene cambiar al llegar',
@@ -1295,11 +1833,48 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Dos redes de cajeros: Banred y RedBROU',
-        body: 'En Uruguay hay dos grandes redes de cajeros automáticos: RedBROU (del Banco República, con logo azul) y Banred (que agrupa a la banca privada, con logo verde). Ambas aceptan tarjetas internacionales Visa, Mastercard y otras. La mayoría de los cajeros entregan pesos uruguayos, y muchos también permiten retirar dólares. Los billetes suelen dispensarse en múltiplos de 100, así que no esperes recibir cifras "exactas" al centavo.',
+        body: 'En Uruguay hay dos grandes redes de cajeros automáticos: RedBROU y Banred. Ambas aceptan tarjetas internacionales Visa, Mastercard y otras.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Cómo reconocer cada red',
+            headers: [{ title: 'Red' }, { title: 'De quién es' }, { title: 'Logo' }],
+            rows: [
+              ['RedBROU', 'Banco República', 'Azul'],
+              ['Banred', 'Agrupa a la banca privada', 'Verde'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Pesos uruguayos:** los entregan la mayoría de los cajeros.',
+              '**Dólares:** muchos cajeros también permiten retirarlos.',
+              '**Billetes:** suelen salir en múltiplos de 100, así que no esperes cifras "exactas" al centavo.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Límites por extracción para tarjetas del exterior',
-        body: 'Con tarjeta extranjera, los cajeros uruguayos suelen tener un tope por extracción relativamente bajo —del orden de unos pocos miles de pesos cuando entregan pesos, o unos cientos de dólares cuando entregan dólares—, y a veces un máximo diario. Esto significa que para necesidades de efectivo grandes puede que tengas que hacer varias extracciones (con su comisión cada una) o, directamente, cambiar billetes en una casa de cambio.',
+        body: 'Con tarjeta extranjera, los cajeros uruguayos suelen tener un tope por extracción relativamente bajo, y a veces también un máximo diario.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Tope habitual por extracción',
+            headers: [{ title: 'Si el cajero entrega' }, { title: 'Tope aproximado' }],
+            rows: [
+              ['Pesos', 'Unos pocos miles de pesos'],
+              ['Dólares', 'Unos cientos de dólares'],
+            ],
+          },
+          {
+            type: 'list',
+            items: [
+              '**Varias extracciones:** puede que las necesites si precisás mucho efectivo. Cada una tiene su comisión.',
+              '**Casa de cambio:** la otra opción para montos grandes es cambiar billetes directamente ahí.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Comisiones: las del cajero y las de tu banco',
@@ -1329,19 +1904,79 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Llevá tu documento, aunque cambies un monto chico',
-        body: 'Para cambiar dólares en Uruguay, llevá cédula o pasaporte y consultá qué documento acepta la casa de cambio, especialmente si sos turista. No cuentes con poder operar sin identificación sólo porque el monto sea pequeño. La normativa del Banco Central exige identificar a clientes habituales y ocasionales, con una excepción limitada para ciertas operaciones de clientes ocasionales. Esa excepción no garantiza que cualquier casa atienda sin documento.',
+        body: 'Para cambiar dólares en Uruguay, llevá cédula o pasaporte. No cuentes con poder operar sin identificación sólo porque el monto sea pequeño.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Antes de ir:** consultá qué documento acepta la casa de cambio, especialmente si sos turista.',
+              '**Qué exige el Banco Central:** su normativa obliga a identificar a clientes habituales y ocasionales.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Hay una excepción limitada',
+            text: 'Vale para ciertas operaciones de clientes ocasionales, pero no garantiza que cualquier casa atienda sin documento.',
+          },
+        ],
       },
       {
         heading: 'La excepción de USD 3.000 es por operación individual',
-        body: 'El artículo 296 de la Recopilación de Normas de Regulación y Control del Sistema Financiero permite exceptuar de la identificación a clientes ocasionales cuando el importe individual no supera USD 3.000 o su equivalente en otras monedas: incluye exactamente USD 3.000. No es un cupo diario. La excepción no abarca transferencias de fondos ni se aplica si se intenta fraccionar una operación para eludir la identificación. Si hay indicios o sospecha de lavado de activos u otros delitos contemplados por la norma, corresponde identificar al cliente cualquiera sea el monto.',
+        body: 'Si sos cliente ocasional, la norma permite exceptuarte de la identificación cuando el importe individual no supera USD 3.000 o su equivalente en otras monedas. No es un cupo diario.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Lo establece el artículo 296 de la Recopilación de Normas de Regulación y Control del Sistema Financiero. El límite incluye exactamente USD 3.000.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Transferencias de fondos:** la excepción no las abarca.',
+              '**Operación fraccionada:** no se aplica si se intenta dividirla para eludir la identificación.',
+              '**Indicios o sospecha** de lavado de activos u otros delitos contemplados por la norma: corresponde identificar al cliente cualquiera sea el monto.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Qué información pueden pedirte',
-        body: 'Cuando corresponde identificar a una persona física como cliente ocasional, el artículo 297 contempla nombre y apellido, copia del documento o constancia de su consulta o verificación en una fuente oficial, domicilio y teléfono. Otros requisitos dependen del tipo de cliente y de la operación. Antes de ir, consultá qué documentación y respaldo sobre el origen de los fondos te pedirán; no conviene asumir que alcanza con una declaración jurada genérica. Si actuás por otra persona, avisalo al consultar.',
+        body: 'Si corresponde identificarte como persona física y cliente ocasional, el artículo 297 contempla nombre y apellido, documento, domicilio y teléfono. Otros requisitos dependen del tipo de cliente y de la operación.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Del documento se contempla una copia, o la constancia de su consulta o verificación en una fuente oficial.',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Antes de ir:** consultá qué documentación y respaldo sobre el origen de los fondos te pedirán.',
+              '**Declaración jurada genérica:** no conviene asumir que alcanza.',
+              '**Si actuás por otra persona:** avisalo al consultar.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Viajar con más de USD 10.000: declarar en Aduanas',
-        body: 'La declaración al cruzar la frontera es una obligación distinta de la identificación en la casa de cambio. Para un viajero, el artículo 29 de la Ley 19.574 exige declarar ante la Dirección Nacional de Aduanas el transporte de efectivo, metales preciosos u otros instrumentos monetarios por un monto superior a USD 10.000 o su equivalente en otras monedas. El texto vigente dice superior, no igual o superior. Aplica al entrar o salir de Uruguay; verificá también las reglas del otro país de tu viaje.',
+        body: 'Si entrás o salís de Uruguay con más de USD 10.000 o su equivalente en otras monedas, tenés que declararlo ante la Dirección Nacional de Aduanas.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué se declara:** el transporte de efectivo, metales preciosos u otros instrumentos monetarios.',
+              '**Desde qué monto:** el texto vigente dice superior, no igual o superior.',
+              '**Norma para viajeros:** artículo 29 de la Ley 19.574.',
+              '**Otro país de tu viaje:** verificá también sus reglas.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Son dos obligaciones distintas',
+            text: 'La declaración al cruzar la frontera es distinta de la identificación en la casa de cambio.',
+          },
+        ],
       },
     ],
     sources: [
@@ -1377,7 +2012,17 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'La propina no es obligatoria, pero se acostumbra ~10%',
-        body: 'En Uruguay la propina no es obligatoria ni está incluida por ley, pero existe la costumbre de dejar alrededor del 10% en restaurantes y bares cuando el servicio fue bueno. No es una regla rígida: podés dejar algo menos o más según tu experiencia. Cada vez más posnet permiten agregar la propina al pagar con tarjeta, así que no hace falta tener efectivo. En lugares muy turísticos a veces ya aparece un cargo por servicio en la cuenta; en ese caso, la propina adicional es opcional.',
+        body: 'En Uruguay la propina no es obligatoria ni está incluida por ley. La costumbre es dejar alrededor del 10% en restaurantes y bares cuando el servicio fue bueno.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Cuánto dejar:** no es una regla rígida, podés dejar algo menos o más según tu experiencia.',
+              '**Con tarjeta:** cada vez más posnet permiten agregar la propina al pagar, así que no hace falta tener efectivo.',
+              '**Cargo por servicio:** en lugares muy turísticos a veces ya aparece en la cuenta. En ese caso, la propina adicional es opcional.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Ojo con el "cubierto": no es propina',
@@ -1408,15 +2053,60 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Qué billetes y monedas circulan',
-        body: 'En Uruguay circulan billetes de 20, 50, 100, 200, 500, 1.000 y 2.000 pesos uruguayos, y monedas de 1, 2, 5, 10 y 50 pesos. Los billetes los emite el Banco Central del Uruguay y llevan retratos de figuras de la cultura y la historia uruguaya. Para los gastos cotidianos lo más práctico son los billetes de 100, 200 y 500; los de 1.000 y 2.000 son cómodos para montos altos, aunque a veces cuesta que en comercios chicos tengan cambio.',
+        body: 'Circulan billetes de 20, 50, 100, 200, 500, 1.000 y 2.000 pesos uruguayos, y monedas de 1, 2, 5, 10 y 50 pesos.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Gastos cotidianos:** lo más práctico son los billetes de 100, 200 y 500.',
+              '**Montos altos:** los de 1.000 y 2.000 son cómodos, aunque a veces cuesta que en comercios chicos tengan cambio.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Los billetes los emite el Banco Central del Uruguay y llevan retratos de figuras de la cultura y la historia uruguaya.',
+          },
+        ],
       },
       {
         heading: 'Medidas de seguridad de los billetes',
-        body: 'Los billetes uruguayos, sobre todo los de mayor valor, incluyen varias medidas de seguridad: marca de agua visible al trasluz, hilo de seguridad incrustado, números o motivos que se completan perfectamente al mirar el billete contra la luz, tintas que cambian de color al inclinarlo y relieves que se sienten al tacto. El billete de 2.000 pesos de las series más nuevas suma elementos holográficos y de color cambiante. Conocer estas marcas ayuda a identificar un billete genuino.',
+        body: 'Los billetes uruguayos, sobre todo los de mayor valor, tienen varias medidas de seguridad que ayudan a identificar uno genuino. Se ven a contraluz, al inclinarlo o al tacto.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Marca de agua:** visible al trasluz.',
+              '**Hilo de seguridad:** está incrustado en el billete.',
+              '**Números o motivos:** se completan perfectamente al mirar el billete contra la luz.',
+              '**Tintas:** cambian de color al inclinarlo.',
+              '**Relieves:** se sienten al tacto.',
+              '**Billete de 2.000 pesos:** las series más nuevas suman elementos holográficos y de color cambiante.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cómo reconocer un billete falso',
-        body: 'La regla básica es "tocar, mirar y girar": tocá el billete para sentir los relieves del papel (el papel moneda tiene una textura particular), miralo al trasluz para ver la marca de agua y el hilo de seguridad, y giralo o inclinalo para ver las tintas que cambian de color. Desconfiá de billetes con colores apagados, superficie demasiado lisa o brillante, o marcas de agua que se ven impresas en vez de aparecer al trasluz. Ante la duda, no aceptes el billete.',
+        body: 'La regla básica es "tocar, mirar y girar". Ante la duda, no aceptes el billete.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Tocá:** sentí los relieves del papel. El papel moneda tiene una textura particular.',
+              '**Mirá al trasluz:** buscá la marca de agua y el hilo de seguridad.',
+              '**Girá o incliná:** fijate en las tintas que cambian de color.',
+            ],
+          },
+          { type: 'text', text: 'Desconfiá si ves alguna de estas señales:' },
+          {
+            type: 'list',
+            items: [
+              'Colores apagados.',
+              'Superficie demasiado lisa o brillante.',
+              'Marcas de agua que se ven impresas en vez de aparecer al trasluz.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Consejo al cambiar o recibir efectivo',
@@ -1439,7 +2129,22 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Horarios típicos de las casas de cambio',
-        body: 'La mayoría de las casas de cambio en Uruguay abren de lunes a viernes en horario comercial, en general aproximadamente de 9:00 a 18:00 o 19:00, y los sábados con horario reducido (muchas hasta el mediodía o primeras horas de la tarde). Los domingos, la mayoría permanece cerrada. Estos horarios son orientativos: cada casa fija el suyo y puede variar según la sucursal, la ciudad y la época del año, sobre todo en zonas turísticas durante la temporada de verano. El mercado cambiario, además, se mueve en días hábiles, por lo que los fines de semana y feriados no hay actualización de cotizaciones.',
+        body: 'En Uruguay, la mayoría abre de lunes a viernes en horario comercial, en general aproximadamente de 9:00 a 18:00 o 19:00, y los sábados con horario reducido. Los domingos, la mayoría cierra.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Sábados:** muchas abren hasta el mediodía o primeras horas de la tarde.',
+              '**Fines de semana y feriados:** no se actualizan las cotizaciones, porque el mercado cambiario se mueve en días hábiles.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Los horarios son orientativos',
+            text: 'Cada casa fija el suyo. Puede variar según la sucursal, la ciudad y la época del año, sobre todo en zonas turísticas durante la temporada de verano.',
+          },
+        ],
       },
       {
         heading: 'Sábados, domingos y feriados',
@@ -1447,7 +2152,24 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Cambiar fuera de hora: aeropuerto y terminales',
-        body: 'Para cambiar fuera del horario comercial, las alternativas más habituales son el Aeropuerto Internacional de Carrasco, donde hay servicio de cambio prácticamente las 24 horas, y la Terminal Tres Cruces de Montevideo, con horario extendido. La contracara es que la cotización en aeropuertos y terminales suele ser menos favorable que en una casa de cambio del centro, así que conviene cambiar ahí solo lo necesario y dejar el grueso para el horario y el lugar donde consigas mejor precio.',
+        body: 'Lo más habitual es ir al Aeropuerto Internacional de Carrasco o a la Terminal Tres Cruces de Montevideo. Suelen pagar peor que una casa de cambio del centro.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Dónde cambiar fuera del horario comercial',
+            headers: [{ title: 'Lugar' }, { title: 'Horario de cambio' }],
+            rows: [
+              ['Aeropuerto de Carrasco', 'Prácticamente las 24 horas'],
+              ['Terminal Tres Cruces', 'Extendido'],
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Cambiá ahí solo lo necesario',
+            text: 'La cotización en aeropuertos y terminales suele ser menos favorable. Dejá el grueso para el horario y el lugar donde consigas mejor precio.',
+          },
+        ],
       },
       {
         heading: 'Shoppings y zonas turísticas',
@@ -1477,7 +2199,21 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'El "dólar fiscal" es la compra del BROU del día hábil anterior',
-        body: 'Para convertir a pesos una operación en moneda extranjera —facturar en dólares, liquidar IVA o calcular IRPF— en Uruguay no se usa cualquier cotización ni necesariamente la del día: la regla general de la DGI es tomar el tipo de cambio comprador (de compra) del Banco República (BROU) del día hábil anterior al de la operación. Por eso se lo conoce como "dólar fiscal" o "tipo de cambio para facturar". Es independiente del precio al que vos hayas comprado o vendido los dólares: a efectos impositivos vale esa referencia.',
+        body: 'Por regla general de la DGI, para pasar a pesos una operación en moneda extranjera se usa el tipo de cambio comprador (de compra) del Banco República (BROU) del día hábil anterior al de la operación.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Cuándo se aplica:** al facturar en dólares, liquidar IVA o calcular IRPF en Uruguay.',
+              '**Qué no se usa:** cualquier cotización, ni necesariamente la del día.',
+              '**Cómo se lo conoce:** "dólar fiscal" o "tipo de cambio para facturar".',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'No depende del precio al que vos hayas comprado o vendido los dólares: a efectos impositivos vale esa referencia.',
+          },
+        ],
       },
       {
         heading: 'Compra, no venta: un detalle que cambia el número',
@@ -1485,7 +2221,16 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Por qué "el día hábil anterior"',
-        body: 'La conversión se hace con la cotización del día hábil anterior al hecho gravado, no con la del mismo día. Si ese día anterior no fue hábil o no hubo cotización (fines de semana, feriados), se toma la del último día hábil con cotización disponible. El sistema de comprobantes fiscales electrónicos (eFactura) de la DGI controla justamente que el tipo de cambio declarado en un CFE en moneda extranjera respete esta referencia.',
+        body: 'Porque la conversión se hace con la cotización del día hábil anterior al hecho gravado, no con la del mismo día.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Fines de semana y feriados:** si ese día anterior no fue hábil o no hubo cotización, se toma la del último día hábil con cotización disponible.',
+              '**Control de la DGI:** su sistema de comprobantes fiscales electrónicos (eFactura) controla que el tipo de cambio declarado en un CFE en moneda extranjera respete esta referencia.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Dónde encontrar la cotización de compra del BROU',
@@ -1531,19 +2276,75 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'Las criptomonedas no son moneda de curso legal',
-        body: 'En Uruguay, la única moneda de curso legal es el peso uruguayo: las criptomonedas (Bitcoin, USDT y demás) no son dinero en sentido legal, sino activos. Eso no las hace ilegales —comprarlas, tenerlas y operarlas es legal—, pero sí significa que nadie está obligado a aceptarlas como pago y que, jurídicamente, no se las trata como una divisa. El tratamiento impositivo es otra cosa, y es justamente lo que todavía no está resuelto: lo vemos más abajo.',
+        body: 'La única moneda de curso legal en Uruguay es el peso uruguayo. Las criptomonedas (Bitcoin, USDT y demás) no son dinero en sentido legal, sino activos. Comprarlas, tenerlas y operarlas es legal.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Como pago:** nadie está obligado a aceptarlas.',
+              '**Jurídicamente:** no se las trata como una divisa.',
+              '**Impuestos:** es otra cosa, y todavía no está resuelta. Lo vemos más abajo.',
+            ],
+          },
+        ],
       },
       {
         heading: 'La Ley de Activos Virtuales y el rol del Banco Central',
-        body: 'Uruguay aprobó una Ley de Activos Virtuales (Ley N.º 20.345) que incorpora a los proveedores de servicios de activos virtuales (los llamados PSAV: exchanges, plataformas, custodios) bajo la órbita de supervisión del Banco Central del Uruguay (BCU). El objetivo es dar un marco a la actividad —registro, requisitos, prevención de lavado— para quienes prestan estos servicios en el país. Es un marco relativamente nuevo y en desarrollo, así que conviene seguir su reglamentación.',
+        body: 'La Ley de Activos Virtuales (Ley N.º 20.345) puso a los proveedores de servicios de activos virtuales (PSAV) bajo la supervisión del Banco Central del Uruguay (BCU).',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Quiénes son PSAV:** exchanges, plataformas y custodios.',
+              '**Qué busca la ley:** dar un marco a quienes prestan estos servicios en el país, con registro, requisitos y prevención de lavado.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'info',
+            title: 'Marco en desarrollo',
+            text: 'Es relativamente nuevo, así que conviene seguir su reglamentación.',
+          },
+        ],
       },
       {
         heading: 'Impuestos: no está resuelto, y hay que decirlo así',
-        body: 'No existe una norma tributaria específica que diga cómo tributan las criptomonedas en Uruguay. Por eso acá no vas a encontrar un porcentaje: cualquier tabla que te dé una tasa exacta para cripto se está adelantando a la norma. La única posición oficial conocida de la DGI es la Consulta N.º 6.419 (2021), que —según fuentes secundarias, no accedimos a su texto primario— trataría a las criptomonedas como un bien mueble incorporal; no es una ley ni una resolución general. La Ley 20.345 de activos virtuales tampoco cambió la tributación: regula a los proveedores (PSAV) y su supervisión por el BCU. Y la reforma de 2026 no lo aclaró: ni el Decreto 95/026 ni la Resolución DGI 1517/2026 mencionan la cripto, así que ni siquiera está definido si una ganancia en cripto se considera renta de fuente uruguaya o del exterior. Si operás montos relevantes o de forma habitual, consultá a un contador.',
+        body: 'No existe una norma tributaria específica que diga cómo tributan las criptomonedas en Uruguay. Por eso acá no vas a encontrar un porcentaje: cualquier tabla con una tasa exacta para cripto se adelanta a la norma.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Consulta N.º 6.419 (2021):** es la única posición oficial conocida de la DGI. No es una ley ni una resolución general.',
+              '**Qué diría esa consulta:** trataría a las criptomonedas como un bien mueble incorporal, según fuentes secundarias. No accedimos a su texto primario.',
+              '**Ley 20.345 de activos virtuales:** no cambió la tributación. Regula a los proveedores (PSAV) y su supervisión por el BCU.',
+              '**Reforma de 2026:** no lo aclaró. Ni el Decreto 95/026 ni la Resolución DGI 1517/2026 mencionan la cripto.',
+              '**Fuente de la renta:** ni siquiera está definido si una ganancia en cripto se considera renta de fuente uruguaya o del exterior.',
+            ],
+          },
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'Cuándo consultar a un contador',
+            text: 'Si operás montos relevantes o de forma habitual, consultá a un contador.',
+          },
+        ],
       },
       {
         heading: 'USDT y "dólar cripto": estable, pero no es un dólar bancario',
-        body: 'El USDT y otras stablecoins buscan mantener su valor cerca de un dólar, y por eso se usan como forma de "tener dólares" dentro del mundo cripto. Pero un USDT no es un dólar billete ni un depósito bancario: depende de la plataforma donde lo tengas y del respaldo de su emisor. Para comprar dólares de forma simple y regulada, las casas de cambio siguen siendo el camino más directo; el USDT es una herramienta del ecosistema cripto, con sus propias ventajas y riesgos.',
+        body: 'El USDT y otras stablecoins buscan mantener su valor cerca de un dólar, pero un USDT no es un dólar billete ni un depósito bancario.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Para qué se usan:** como forma de "tener dólares" dentro del mundo cripto, por ese valor cercano al dólar.',
+              '**De qué depende un USDT:** de la plataforma donde lo tengas y del respaldo de su emisor.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Para comprar dólares de forma simple y regulada, las casas de cambio siguen siendo el camino más directo. El USDT es una herramienta del ecosistema cripto, con sus propias ventajas y riesgos.',
+          },
+        ],
       },
       {
         heading: 'Antes de operar, informate y asesorate',
@@ -1571,15 +2372,57 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'No todos los billetes de dólar se reciben igual',
-        body: 'Aunque un billete de dólar sea auténtico, una casa de cambio o un banco en Uruguay puede rechazarlo o pagarte un poco menos si está muy deteriorado: roto, manchado, escrito, con cinta, muy gastado o de una serie antigua. No es un capricho: estos billetes son más difíciles de reinsertar en el circuito internacional, y por eso a veces se descuenta una comisión o directamente no se aceptan. Conviene revisar el estado de tus dólares antes de ir a cambiar.',
+        body: 'Una casa de cambio o un banco en Uruguay puede rechazarte un dólar auténtico, o pagarte un poco menos, si está muy deteriorado. Revisá el estado de tus billetes antes de ir a cambiar.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Daños a la vista:** roto, manchado, escrito o con cinta.',
+              '**Desgaste:** muy gastado.',
+              '**Antigüedad:** de una serie antigua.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'No es un capricho: estos billetes son más difíciles de reinsertar en el circuito internacional. Por eso a veces se descuenta una comisión o directamente no se aceptan.',
+          },
+        ],
       },
       {
         heading: 'Por qué pasa esto',
-        body: 'Las casas de cambio y los bancos terminan exportando o redepositando los billetes que reciben, y para ese circuito los dólares deben estar en buen estado y, muchas veces, ser de series recientes. Un billete deteriorado implica costos extra (verificación, canje, logística) que la institución traslada con una comisión o no asume. Por eso un mismo dólar puede valerte un poco menos si está feo, aunque su valor legal sea idéntico.',
+        body: 'Porque las casas de cambio y los bancos terminan exportando o redepositando los billetes que reciben, y uno deteriorado les genera costos extra.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Qué pide ese circuito:** billetes en buen estado y, muchas veces, de series recientes.',
+              '**Costos extra:** verificación, canje y logística.',
+              '**Qué hace la institución:** los traslada con una comisión o no los asume.',
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Por eso un mismo dólar puede valerte un poco menos si está feo, aunque su valor legal sea idéntico.',
+          },
+        ],
       },
       {
         heading: 'El mito de la "cara chica" y la "cara grande"',
-        body: 'Es común escuchar que los billetes de "cara chica" (diseños más viejos) valen menos que los de "cara grande" (rediseñados). Ese fenómeno es sobre todo del circuito informal argentino; en Uruguay, donde el mercado cambiario es libre y formal, todas las emisiones de dólar son de curso legal y valen lo mismo. Lo que sí puede bajar el precio no es el diseño en sí, sino el estado del billete (deterioro) o, en algún caso, series muy antiguas que ciertas casas prefieren no manejar.',
+        body: 'En Uruguay, los billetes de "cara chica" y de "cara grande" valen lo mismo: todas las emisiones de dólar son de curso legal.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Es común escuchar que los de "cara chica" (diseños más viejos) valen menos que los de "cara grande" (rediseñados). Eso es sobre todo del circuito informal argentino; en Uruguay el mercado cambiario es libre y formal.',
+          },
+          { type: 'text', text: 'Lo que sí puede bajar el precio no es el diseño en sí, sino:' },
+          {
+            type: 'list',
+            items: [
+              '**Estado del billete:** el deterioro.',
+              '**Series muy antiguas:** en algún caso, ciertas casas prefieren no manejarlas.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Cómo evitar problemas al cambiar',
@@ -1606,15 +2449,53 @@ export const coreGuides: readonly Guide[] = [
     sections: [
       {
         heading: 'La verdad incómoda: nadie predice el dólar con certeza',
-        body: 'La pregunta "¿a cuánto va a llegar el dólar?" no tiene una respuesta confiable, y conviene desconfiar de quien asegure lo contrario. En Uruguay el dólar flota: su precio lo determina el mercado, con intervenciones puntuales del Banco Central. Depende de tantos factores —decisiones de la Reserva Federal de EE.UU., la situación de Argentina y Brasil, los precios de exportación, la oferta y la demanda local— que ningún pronóstico es seguro. Lo que sí podés hacer es entender las referencias disponibles y decidir con una estrategia en lugar de una corazonada.',
+        body: 'No hay una respuesta confiable a "¿a cuánto va a llegar el dólar?", y conviene desconfiar de quien asegure lo contrario. Lo que sí podés hacer es entender las referencias disponibles y decidir con una estrategia, no con una corazonada.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'En Uruguay el dólar flota: su precio lo determina el mercado, con intervenciones puntuales del Banco Central. Ningún pronóstico es seguro porque depende de muchos factores, entre ellos:',
+          },
+          {
+            type: 'list',
+            items: [
+              'Las decisiones de la Reserva Federal de EE.UU.',
+              'La situación de Argentina y Brasil.',
+              'Los precios de exportación.',
+              'La oferta y la demanda local.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Las expectativas del mercado y la encuesta del BCU',
-        body: 'Una referencia útil son las expectativas del mercado. El Banco Central del Uruguay publica periódicamente una Encuesta de Expectativas Económicas, donde analistas estiman, entre otras variables, hacia dónde podría ir el tipo de cambio. Esa proyección mediana no es una garantía —se ajusta mes a mes según cambian las condiciones— pero da una idea de qué espera el mercado. Tomala como un termómetro de consenso, no como una promesa.',
+        body: 'El Banco Central del Uruguay publica periódicamente una Encuesta de Expectativas Económicas. Sirve como referencia de qué espera el mercado, no como una promesa.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Quiénes responden:** analistas, que estiman hacia dónde podría ir el tipo de cambio, entre otras variables.',
+              '**Qué muestra:** una proyección mediana, que indica el consenso del mercado.',
+              '**Qué límite tiene:** no es una garantía. Se ajusta mes a mes según cambian las condiciones.',
+            ],
+          },
+        ],
       },
       {
         heading: 'Qué mueve realmente al dólar',
-        body: 'El dólar en Uruguay se mueve por una combinación de factores: la política monetaria de la Reserva Federal (cuando suben las tasas en EE.UU., el dólar tiende a fortalecerse en el mundo), las condiciones de la región —en especial Argentina y Brasil—, los flujos de comercio exterior, el precio de los commodities y las decisiones del Banco Central. Por eso el precio puede moverse con noticias internacionales, no solo locales. Entender estos motores ayuda más que buscar un número mágico.',
+        body: 'Lo mueve una combinación de factores internacionales, regionales y locales. Por eso el precio puede cambiar con noticias de afuera, no solo de Uruguay.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Reserva Federal:** su política monetaria influye. Cuando suben las tasas en EE.UU., el dólar tiende a fortalecerse en el mundo.',
+              '**La región:** pesan las condiciones de los países vecinos, en especial Argentina y Brasil.',
+              '**Comercio exterior:** influyen sus flujos.',
+              '**Commodities:** influye su precio.',
+              '**Banco Central:** influyen sus decisiones.',
+            ],
+          },
+          { type: 'text', text: 'Entender estos factores ayuda más que buscar un número mágico.' },
+        ],
       },
       {
         heading: 'Por qué "adivinar el piso" suele fallar',
@@ -1622,7 +2503,18 @@ export const coreGuides: readonly Guide[] = [
       },
       {
         heading: 'Una estrategia mejor que pronosticar',
-        body: 'En lugar de adivinar, definí tu horizonte y comprá de forma escalonada: dividir la compra en el tiempo promedia el precio y baja el riesgo de comprar todo en un mal momento. Mirá el histórico para ubicar si el precio de hoy está alto o bajo respecto de las últimas semanas, compará entre casas para conseguir el mejor precio y seguí las noticias del dólar para tener contexto. Con horizonte, comparación y compras escalonadas decidís mejor que con cualquier pronóstico.',
+        body: 'Definí tu horizonte, comprá de forma escalonada y compará entre casas. Así decidís mejor que con cualquier pronóstico.',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**Compra escalonada:** dividir la compra en el tiempo promedia el precio y baja el riesgo de comprar todo en un mal momento.',
+              '**Histórico:** miralo para ubicar si el precio de hoy está alto o bajo respecto de las últimas semanas.',
+              '**Casas de cambio:** comparar te ayuda a conseguir el mejor precio.',
+              '**Noticias del dólar:** seguilas para tener contexto.',
+            ],
+          },
+        ],
       },
     ],
     related: [
