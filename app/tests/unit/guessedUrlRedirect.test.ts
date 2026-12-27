@@ -54,6 +54,12 @@ describe('guessedUrlRedirect', () => {
   })
 
   it('«<moneda>-hoy» va a la cotización de esa moneda, como /dolar-hoy', () => {
+    expect(guessedUrlRedirect('/autos-0-km')).toBe('/autos-0km-uruguay')
+    expect(guessedUrlRedirect('/autos-0-km-uruguay')).toBe('/autos-0km-uruguay')
+    expect(guessedUrlRedirect('/autos-0km')).toBe('/autos-0km-uruguay')
+    expect(guessedUrlRedirect('/indicadores/ur')).toBe('/indicadores/unidad-reajustable')
+    expect(guessedUrlRedirect('/seguro-de-paro')).toBe('/seguro-de-paro-uruguay')
+    expect(guessedUrlRedirect('/autos-0km-uruguay')).toBeNull()
     expect(guessedUrlRedirect('/real-hoy')).toBe('/cotizacion/real')
     expect(guessedUrlRedirect('/euro-hoy')).toBe('/cotizacion/euro')
     expect(guessedUrlRedirect('/en/peso-argentino-hoy')).toBe('/en/cotizacion/peso-argentino')

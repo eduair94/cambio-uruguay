@@ -137,6 +137,18 @@ describe('carsMatch / carsSort', () => {
     })
     expect((match.title as { $regex: string }).$regex).toContain('[aáàä]')
   })
+  it('en la página de 0 km, «0km» no se busca en el título: describe la página', () => {
+    const title = (q: string, estado = '0km') =>
+      (carsMatch(normalizeCarsQuery({ q, estado }), NOW, 4).title as { $regex: string } | undefined)
+        ?.$regex
+    const byd = title('byd')
+    for (const q of ['byd 0km', 'BYD 0 KM', 'byd 0-km', 'cero km byd', '0 kilómetros byd'])
+      expect(title(q)?.toLowerCase(), q).toBe(byd)
+    expect(title('0km')).toBeUndefined()
+    // Un número que termina en cero no es «0 km», y en usados el texto queda como se escribió.
+    expect(title('10 km')).toContain('10 km')
+    expect(title('byd 0km', '')).toContain('0km')
+  })
   it('finds both names of a make that Mercado Libre lists twice', () => {
     for (const brand of ['byd', 'byd-auto'])
       expect(carsMatch(normalizeCarsQuery({ brand }), NOW, 4).brandSlug).toEqual({
