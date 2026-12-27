@@ -130,7 +130,7 @@ async function readCarInsight(
   const alternatives = [...newest, ...lowestKm].filter(item =>
     seen.has(item.key) ? false : (seen.add(item.key), true)
   )
-  const insight = buildCarInsight({
+  return buildCarInsight({
     car,
     peers,
     alternatives,
@@ -140,6 +140,10 @@ async function readCarInsight(
     advisor,
     fuel: insightFuel(fuel),
   })
+}
+
+/** La foto grande de los avisos de Facebook elegidos. */
+async function withPickCovers(insight: CarInsight): Promise<CarInsight> {
   const cars = await withFacebookCovers(
     insight.picks.map(pick => pick.car),
     { link: 'permalink', photo: 'picture' }
@@ -173,7 +177,8 @@ export function loadCarInsight(
   const timeout = new Promise<null>(resolve => {
     timer = setTimeout(() => resolve(null), timeoutMs)
   })
-  return Promise.race([readCarInsight(car, market, freshDays).catch(() => null), timeout]).finally(
-    () => clearTimeout(timer)
-  )
+  // Las fotos van fuera del tope, con el suyo: una foto lenta no puede dejar la ficha sin análisis.
+  return Promise.race([readCarInsight(car, market, freshDays).catch(() => null), timeout])
+    .finally(() => clearTimeout(timer))
+    .then(insight => insight && withPickCovers(insight))
 }

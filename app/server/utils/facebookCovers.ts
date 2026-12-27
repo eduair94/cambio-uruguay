@@ -37,7 +37,16 @@ export async function withFacebookCovers<T extends Row>(
     if (id) ids.add(id)
   }
   if (!ids.size) return rows
-  const covers = await facebookCovers([...ids]).catch(() => new Map<string, string>())
+  // `maxTimeMS` no cuenta la espera de una conexión libre: el tope de acá sí, porque la foto es
+  // opcional y ninguna ficha espera por ella.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const none = new Map<string, string>()
+  const covers = await Promise.race([
+    facebookCovers([...ids]).catch(() => none),
+    new Promise<Map<string, string>>(resolve => {
+      timer = setTimeout(() => resolve(none), MAX_TIME_MS)
+    }),
+  ]).finally(() => clearTimeout(timer))
   if (!covers.size) return rows
   return rows.map(row => {
     const cover = covers.get(itemId(row, fields.link) ?? '')
@@ -52,7 +61,8 @@ async function facebookCovers(ids: string[]): Promise<Map<string, string>> {
   if (!collection) return covers
   const docs = await collection
     .find(
-      { id: { $in: ids } },
+      // De un aviso retirado el sitio no muestra la foto (utils/closedRemoved.ts).
+      { id: { $in: ids }, state: { $ne: 'removed' } },
       { projection: { _id: 0, id: 1, photos: { $slice: 1 } }, maxTimeMS: MAX_TIME_MS }
     )
     .toArray()

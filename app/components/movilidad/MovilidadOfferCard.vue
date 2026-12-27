@@ -3,7 +3,7 @@
 
   Es la MISMA fila que la lista de texto publicaba antes (`MovilidadOffer`, del documento del
   catálogo), no una consulta nueva: la foto viaja desde el 2026-09-22 en la propia oferta
-  (`EquiparOffer.image`) y nunca es de Facebook Marketplace, porque esas URLs son del vendedor y
+  (`EquiparOffer.image`) y nunca es la URL de Facebook Marketplace, porque esas son del vendedor y
   vencen — una tarjeta construida sobre una de ésas se rompe sola en unos días.
 
   Tiene su propio componente y no reusa `EquiparListingCard` porque recibe otro dato (la oferta del
@@ -19,7 +19,7 @@
       :href="offer.url"
       :quick-view="quickView"
       class="cu-listing-card__photo cu-listing-card__photo--product"
-      :class="{ 'mv-card__photo--shop': offer.source !== 'facebook' }"
+      :class="{ 'mv-card__photo--shop': offer.source !== 'facebook' && offer.condition === 'new' }"
       :aria-label="
         quickView
           ? `Fotos y datos de ${offer.title}`
