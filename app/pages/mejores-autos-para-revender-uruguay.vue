@@ -96,7 +96,7 @@
     </PageSection>
 
     <PageSection id="que-no-dice" title="Lo que estos datos no dicen">
-      <ul>
+      <BulletList>
         <li>
           <strong>No es un pronóstico.</strong> Compara autos de distinta edad con los precios de
           hoy. Si baja todo el mercado, bajan todos.
@@ -109,7 +109,7 @@
           <strong>Falta tu auto.</strong> Los kilómetros, el estado, los papeles y si hay repuestos
           acá también cambian el precio.
         </li>
-      </ul>
+      </BulletList>
     </PageSection>
   </ContentPage>
 </template>

@@ -142,11 +142,11 @@
       title="Lo que todavía no está claro"
       :intro="`Al ${formatIsoDay(TOURIST_RENTAL_REGISTRY_VERIFIED_AT)}. Ante la duda, preguntá en el Registro antes de publicar.`"
     >
-      <ul>
+      <BulletList>
         <li v-for="item in REGISTRY_OPEN_QUESTIONS" :key="item.label">
           <strong>{{ item.label }}.</strong> {{ item.text }}
         </li>
-      </ul>
+      </BulletList>
     </PageSection>
   </ContentPage>
 </template>

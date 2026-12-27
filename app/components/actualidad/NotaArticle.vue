@@ -26,12 +26,12 @@
     </PageSection>
 
     <PageSection v-if="nota.updates.length" id="que-cambio" title="Qué cambió en esta nota">
-      <ul>
+      <BulletList>
         <li v-for="update in newestFirst" :key="update.at">
           <time :datetime="update.at" class="font-weight-medium">{{ when(update.at) }}</time
           >: {{ update.text }}
         </li>
-      </ul>
+      </BulletList>
     </PageSection>
   </ContentPage>
 </template>

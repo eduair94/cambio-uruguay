@@ -20,7 +20,7 @@ function vueFiles(dir: string): string[] {
 
 describe('BulletList', () => {
   it('is a real <ul> on VSheet, without the tab stop VList adds', () => {
-    const source = read('components/BulletList.vue').replace(/<!--[\s\S]*?-->/g, '')
+    const source = read('components/BulletList.vue').split('\n<template>')[1]
     expect(source).toMatch(/<VSheet tag="ul"[^>]*class="cu-bullets"/)
     expect(source).not.toMatch(/<VList\b/)
   })
@@ -35,7 +35,7 @@ describe('BulletList', () => {
     const byHand = ['components', 'pages', 'layouts']
       .flatMap(dir => vueFiles(join(APP, dir)))
       .filter(file =>
-        /<ul\b[^>]*class="[^"]*(?<![\w-])p[ls]-[1-9]/.test(readFileSync(file, 'utf8'))
+        /<ul\s[^>]*class="[^"]*(?<![\w-])p[ls]-[1-9]/.test(readFileSync(file, 'utf8'))
       )
       .map(file => relative(APP, file).replace(/\\/g, '/'))
     expect(byHand).toEqual([])

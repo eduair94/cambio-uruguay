@@ -208,7 +208,7 @@
     </div>
 
     <CollapsibleSection class="asesor__rules" title="Cómo elegimos">
-      <ul>
+      <BulletList>
         <li><strong>El trayecto en el mapa:</strong> {{ TRAYECTO_REGLA }}</li>
         <li>
           <strong>Autonomía real:</strong> contamos el
@@ -242,7 +242,7 @@
           Sólo entran avisos de tiendas y de Mercado Libre con ficha técnica leída, nunca de
           Facebook, y nunca uno con precio dudoso. Confirmá los datos en el aviso antes de comprar.
         </li>
-      </ul>
+      </BulletList>
     </CollapsibleSection>
   </div>
 </template>

@@ -85,7 +85,7 @@
     </PageSection>
 
     <PageSection id="sin-timbre" title="Cuándo no tenés que comprarlo">
-      <ul>
+      <BulletList>
         <li>
           <strong>Si el trámite es en línea y lo cobra solo.</strong> El BPS, por ejemplo, suma el
           timbre de sus
@@ -104,7 +104,7 @@
         <li>
           <strong>En las declaraciones por prevención del lavado de activos.</strong>
         </li>
-      </ul>
+      </BulletList>
       <template #note>
         Si falta el timbre, responde por él quien otorga el documento y también quien lo presenta o
         lo recibe, según el

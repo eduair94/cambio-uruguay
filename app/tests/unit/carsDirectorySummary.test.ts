@@ -500,6 +500,12 @@ async function renderMarket(props: Record<string, unknown>): Promise<string> {
       () =>
         vue.h('table', slots.default?.()),
   })
+  app.component('BulletList', {
+    setup:
+      (_, { slots }) =>
+      () =>
+        vue.h('ul', slots.default?.()),
+  })
   app.component('VBtn', {
     setup:
       (_, { slots }) =>
