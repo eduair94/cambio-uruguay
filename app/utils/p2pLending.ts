@@ -1034,7 +1034,11 @@ export const WORLD_CASES: readonly WorldCase[] = Object.freeze([
     country: 'China',
     what: 'El regulador liquidó el sector completo entre 2016 y 2020. No quedó ninguna plataforma operando.',
     numbers:
-      'De unas 2.600 plataformas simultáneamente activas en 2015 (5.970 registradas en 2017) a cero a mediados de noviembre de 2020. Más de 5.400 habían colapsado o entrado en problemas, con más de 2 millones de inversores afectados, y quedaron sin recuperar más de 800.000 millones de yuanes (US$ 115.000 millones). El mayor fraude, Ezubao, captó 59.800 millones de yuanes de más de 900.000 inversores; su fundador recibió cadena perpetua.',
+      'De unas 2.600 plataformas simultáneamente activas en 2015 (5.970 registradas en 2017) a cero a mediados de noviembre de 2020.\n' +
+      '- Plataformas caídas: más de 5.400 habían colapsado o entrado en problemas.\n' +
+      '- Inversores afectados: más de 2 millones.\n' +
+      '- Dinero sin recuperar: más de 800.000 millones de yuanes (US$ 115.000 millones).\n' +
+      '- El mayor fraude: Ezubao captó 59.800 millones de yuanes de más de 900.000 inversores; su fundador recibió cadena perpetua.',
     source: 'https://www.chinadaily.com.cn/a/202011/30/WS5fc4b574a31024ad0ba98e57.html',
     sourceLabel: 'China Daily, 30/11/2020 · SCMP, 14/08/2020',
   },

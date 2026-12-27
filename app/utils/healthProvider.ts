@@ -307,7 +307,12 @@ export interface MobilityException {
  * noviembre» y se va. Va arriba, al lado del veredicto.
  */
 export const ASSE_ANYTIME_RULE =
-  'El calendario por dígito manda sólo si te pasás a una mutualista. El cambio hacia ASSE o hacia un seguro integral se puede tramitar en cualquier momento del año: BPS lo publica entre las condiciones del cambio («el cambio hacia ASSE o seguros integrales puede realizarse en cualquier momento»), y para ASSE lo dicen además dos decretos vigentes — el Decreto 344/020 art. 17, «todos los usuarios del Seguro Nacional de Salud, sin excepción, podrán en cualquier momento cambiar de prestador integral de salud a la Administración de los Servicios de Salud del Estado», y el Decreto 114/023 art. 5, que lo ratifica sin excepciones. No hace falta causal, ni resolución de la JUNASA, ni esperar tu mes.'
+  'El calendario por dígito manda sólo si te pasás a una mutualista. El cambio hacia ASSE o hacia un seguro integral se puede tramitar en cualquier momento del año.\n' +
+  'Que se puede en cualquier momento lo publica BPS y, para ASSE, lo dicen además dos decretos vigentes:\n' +
+  '- BPS, entre las condiciones del cambio: «el cambio hacia ASSE o seguros integrales puede realizarse en cualquier momento».\n' +
+  '- Decreto 344/020 art. 17: «todos los usuarios del Seguro Nacional de Salud, sin excepción, podrán en cualquier momento cambiar de prestador integral de salud a la Administración de los Servicios de Salud del Estado».\n' +
+  '- Decreto 114/023 art. 5: ratifica lo anterior sin excepciones.\n' +
+  'Para el cambio hacia ASSE o hacia un seguro integral no hace falta causal, ni resolución de la JUNASA, ni esperar tu mes.'
 
 /**
  * La contrapartida, que va pegada a la regla anterior o la convierte en una trampa: entrar es

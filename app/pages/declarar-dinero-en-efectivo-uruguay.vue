@@ -201,14 +201,23 @@
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </li>
       </ul>
-      <p class="text-caption text-medium-emphasis mt-3 mb-0">
-        Verificado contra fuente primaria el {{ lastResearchedLabel }}. Ojo con dos fuentes que
-        siguen desactualizadas: la página de normativa de aduanas.gub.uy todavía cita el art. 19 de
-        la Ley 17.835 como norma de base —hoy el régimen corre por el art. 29 de la Ley 19.574— y el
-        art. 2 del Decreto 255/006 conserva una banda de multa de 1.000 a 20.000.000 UI que la ley
-        vigente reemplazó por los porcentajes de arriba. No publicamos esa banda como si fuera lo
-        que se paga hoy.
-      </p>
+      <ProseText class="text-caption text-medium-emphasis mt-3 mb-0"
+        ><p>
+          Verificado contra fuente primaria el {{ lastResearchedLabel }}. Ojo con dos fuentes que
+          siguen desactualizadas:
+        </p>
+        <BulletList
+          ><li>
+            Página de normativa de aduanas.gub.uy: todavía cita el art. 19 de la Ley 17.835 como
+            norma de base. Hoy el régimen corre por el art. 29 de la Ley 19.574.
+          </li>
+          <li>
+            Art. 2 del Decreto 255/006: conserva una banda de multa de 1.000 a 20.000.000 UI que la
+            ley vigente reemplazó por los porcentajes de arriba.
+          </li></BulletList
+        >
+        <p>No publicamos esa banda como si fuera lo que se paga hoy.</p></ProseText
+      >
     </VCard>
 
     <VAlert type="warning" variant="tonal" density="comfortable" icon="mdi-alert-outline">

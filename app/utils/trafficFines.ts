@@ -297,7 +297,11 @@ export const REEMPADRONAMIENTO_URL = 'https://www.sucive.gub.uy/solicitud_reempa
  * tributo es una alícuota sobre un valor imponible (aforo) que se fija centralmente y por año.
  */
 export const PATENTE_AFORO_RULE =
-  'La patente no se calcula sobre lo que pagaste por el vehículo: se calcula sobre un valor de aforo. La Comisión del artículo 4 de la ley 18.860 eleva una propuesta de valores imponibles antes del 31 de octubre de cada año, y quien resuelve es el Congreso de Intendentes, antes del 15 de noviembre. Ese valor de mercado es el promedio de los valores de comercialización que surgen de estudios públicos y privados para cada año, modelo y marca. Por eso el importe se consulta por matrícula y no se estima.'
+  'La patente no se calcula sobre lo que pagaste por el vehículo: se calcula sobre un valor de aforo. Por eso el importe se consulta por matrícula y no se estima.\n' +
+  'Ese valor de mercado se fija así:\n' +
+  '- Qué es: el promedio de los valores de comercialización que surgen de estudios públicos y privados para cada año, modelo y marca.\n' +
+  '- Quién propone: la Comisión del artículo 4 de la ley 18.860 eleva una propuesta de valores imponibles antes del 31 de octubre de cada año.\n' +
+  '- Quién resuelve: el Congreso de Intendentes, antes del 15 de noviembre.'
 
 export interface PatenteRate {
   /** Categoría fiscal del texto ordenado: A autos, B camiones, C motos. */
@@ -383,7 +387,11 @@ export const PATENTE_RATES: readonly PatenteRate[] = Object.freeze([
  * que tributan por alícuota de las que arrastran su importe histórico.
  */
 export const MOTO_CILINDRADA_RULE =
-  'No existe una escala nacional que diga cuánto paga una moto según sus centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc: desde 500 cc la moto tributa por alícuota sobre el valor de mercado (5% si es 0 km, 4,5% si es usada empadronada en 2024 o 2025), y hasta 499 cc el monto de la 0 km lo determina la intendencia del primer empadronamiento y después arrastra de un año a otro (en 2027 se paga lo mismo que en 2026). O sea: para las motos de hasta 499 cc el importe no sale de ninguna fórmula publicada, sale de la consulta por matrícula. No publicamos qué proporción del parque son porque no encontramos esa estadística en fuente oficial.'
+  'No existe una escala nacional que diga cuánto paga una moto según sus centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc.\n' +
+  '- Desde 500 cc: la moto tributa por alícuota sobre el valor de mercado (5% si es 0 km, 4,5% si es usada empadronada en 2024 o 2025).\n' +
+  '- Hasta 499 cc: el monto de la 0 km lo determina la intendencia del primer empadronamiento y después arrastra de un año a otro (en 2027 se paga lo mismo que en 2026).\n' +
+  'O sea: para las motos de hasta 499 cc el importe no sale de ninguna fórmula publicada, sale de la consulta por matrícula.\n' +
+  'No publicamos qué proporción del parque son porque no encontramos esa estadística en fuente oficial.'
 
 export interface PatenteBand {
   years: string
@@ -460,7 +468,17 @@ export const PATENTE_BONIFICACIONES: readonly PatenteBonificacion[] = Object.fre
  * sólo la primera frase deja leer que un imprevisto personal conserva el 20% por tiempo indefinido.
  */
 export const PATENTE_BONIFICACION_TRAP =
-  'Las dos bonificaciones son únicas y no se acumulan: o el 20% de contado o el 10% por pagar cada cuota en fecha (art. 31 del texto ordenado). El 20% se aplica sobre el pago del monto anualizado hecho dentro del plazo de la primera cuota que te vence, así que dejar pasar esa primera cuota normalmente lo hace perder. Y el mismo artículo agrega una condición que sorprende: el pago tiene que hacerse en un solo acto, y son inválidos a estos efectos los depósitos que se hagan en más de una vez, aunque sumados den el total. Hay dos excepciones escritas, pero ninguna es una prórroga que se pida por haber tenido un imprevisto propio. El artículo 11 habla de quien «por causa ajena a su voluntad» no pudo pagar en fecha, y lo que describe después es un mecanismo del sistema: aplica cuando el pago no estaba habilitado y, «una vez que queda habilitado el pago», el sistema se lo comunica a la intendencia y la intendencia al contribuyente. Recién ahí se abre una ventana, y es cerrada: se puede pagar «sin las sanciones por mora y con las bonificaciones correspondientes» hasta el fin del mes siguiente si esa comunicación cae dentro de los 15 primeros días del mes, y hasta el 15 del mes subsiguiente si cae después del 15. La otra excepción: el SUCIVE extiende los beneficios por circular cuando el vehículo todavía no tiene valor de patente asignado. Si es tu caso, preguntá antes de darlo por perdido.'
+  'Las dos bonificaciones son únicas y no se acumulan: o el 20% de contado o el 10% por pagar cada cuota en fecha (art. 31 del texto ordenado).\n' +
+  'Para el 20%, el artículo pide:\n' +
+  '- Plazo: se aplica sobre el pago del monto anualizado hecho dentro del plazo de la primera cuota que te vence, así que dejar pasar esa primera cuota normalmente lo hace perder.\n' +
+  '- Un solo acto: son inválidos a estos efectos los depósitos que se hagan en más de una vez, aunque sumados den el total. Es una condición que sorprende.\n' +
+  'Hay dos excepciones escritas, pero ninguna es una prórroga que se pida por haber tenido un imprevisto propio:\n' +
+  '- Pago no habilitado: el artículo 11 habla de quien «por causa ajena a su voluntad» no pudo pagar en fecha, y lo que describe después es un mecanismo del sistema, que aplica cuando el pago no estaba habilitado.\n' +
+  '- Vehículo sin valor asignado: el SUCIVE extiende los beneficios por circular cuando el vehículo todavía no tiene valor de patente asignado. Si es tu caso, preguntá antes de darlo por perdido.\n' +
+  'En el caso del artículo 11, «una vez que queda habilitado el pago», el sistema se lo comunica a la intendencia y la intendencia al contribuyente.\n' +
+  'Recién ahí se abre una ventana, y es cerrada: se puede pagar «sin las sanciones por mora y con las bonificaciones correspondientes» hasta una fecha que depende de cuándo cae esa comunicación:\n' +
+  '- Dentro de los 15 primeros días del mes: hasta el fin del mes siguiente.\n' +
+  '- Después del 15: hasta el 15 del mes subsiguiente.'
 
 // ---------------------------------------------------------------------------
 // PATENTE: consulta de deuda, medios de pago y estado de los valores 2027
@@ -501,7 +519,13 @@ export const PATENTE_DEUDA_QUE_NECESITAS =
  * franjas viven en `patenteCalculator.ts#PATENTE_2027`, que es quien las calcula.
  */
 export const PATENTE_2027_STATUS =
-  'El Congreso de Intendentes resolvió la patente 2027 el 15 de noviembre de 2026: los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor (3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima). El Texto Ordenado del SUCIVE 2027, publicado el 9 de diciembre, mantiene las seis cuotas en los meses impares y los descuentos: 20 % si pagás el año entero dentro del plazo de la primera cuota o 10 % por cada cuota en fecha. El día exacto de cada vencimiento todavía no estaba publicado al 25 de diciembre de 2026; en 2026 la primera cuota venció el 20 de enero.'
+  'En 2027 los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor. Lo resolvió el Congreso de Intendentes el 15 de noviembre de 2026.\n' +
+  'Los eléctricos 0 km pagan:\n' +
+  '- 3 %: si vale menos de US$ 19.000 sin IVA.\n' +
+  '- 4 %: hasta US$ 25.000.\n' +
+  '- 5 %: por encima de ese valor.\n' +
+  'El Texto Ordenado del SUCIVE 2027, publicado el 9 de diciembre, mantiene las seis cuotas en los meses impares y los descuentos: 20 % si pagás el año entero dentro del plazo de la primera cuota o 10 % por cada cuota en fecha.\n' +
+  'El día exacto de cada vencimiento todavía no estaba publicado al 25 de diciembre de 2026; en 2026 la primera cuota venció el 20 de enero.'
 export interface PatentePaymentChannel {
   label: string
   detail: string
@@ -531,7 +555,12 @@ export const PATENTE_PAYMENT_CHANNELS: readonly PatentePaymentChannel[] = Object
  * completa las desempata. Se publica la contradicción, no una de las dos versiones.
  */
 export const PATENTE_OCA_NOTE =
-  'No pudimos confirmar si las tarjetas OCA son un canal de pago de la patente: una fuente dice que OCA habilitó el pago en cuotas con tarjeta de crédito, y otra dice lo contrario, y no encontramos una página oficial de SUCIVE con la lista completa de medios de pago que resuelva la contradicción. Los cuatro canales de arriba sí están confirmados. Si pensás pagar con OCA, confirmalo antes en la tarjeta o en la red de cobranza en vez de darlo por hecho.'
+  'No pudimos confirmar si las tarjetas OCA son un canal de pago de la patente. Los cuatro canales de arriba sí están confirmados.\n' +
+  'Sobre OCA, esto es lo que encontramos y lo que falta:\n' +
+  '- A favor: una fuente dice que OCA habilitó el pago en cuotas con tarjeta de crédito.\n' +
+  '- En contra: otra fuente dice lo contrario.\n' +
+  '- Sin fuente oficial: no encontramos una página de SUCIVE con la lista completa de medios de pago que resuelva la contradicción.\n' +
+  'Si pensás pagar con OCA, confirmalo antes en la tarjeta o en la red de cobranza en vez de darlo por hecho.'
 
 // ---------------------------------------------------------------------------
 // PATENTE: qué pasa si no pagás
@@ -555,7 +584,11 @@ export const PATENTE_MORA_TIERS: readonly MoraTier[] = Object.freeze([
 ])
 
 export const PATENTE_MORA_RECARGO_RULE =
-  'Además de la multa corre un recargo mensual capitalizable diariamente, que se calcula día por día. La tasa no es un número fijo del sistema: sale de incrementar en un 30% el promedio de las tasas medias para empresas del Banco Central, para préstamos en moneda nacional no reajustables de hasta 366 días, de la última publicación al 30 de setiembre del año anterior, y también se reduce a la mitad. Se actualiza todos los años, así que el porcentaje concreto se mira en la liquidación, no acá.'
+  'Además de la multa corre un recargo mensual capitalizable diariamente, que se calcula día por día. La tasa no es un número fijo del sistema.\n' +
+  'La tasa sale de incrementar en un 30% el promedio de las tasas medias para empresas del Banco Central, y también se reduce a la mitad. Ese promedio es:\n' +
+  '- Por tipo de préstamo: el de préstamos en moneda nacional no reajustables de hasta 366 días.\n' +
+  '- Por fecha: el de la última publicación al 30 de setiembre del año anterior.\n' +
+  'La tasa se actualiza todos los años, así que el porcentaje concreto se mira en la liquidación, no acá.'
 
 export interface PatenteConsequence {
   label: string
@@ -621,16 +654,33 @@ export const PATENTE_CONSEQUENCES: readonly PatenteConsequence[] = Object.freeze
  * negativa inventada: buscamos la norma y el organismo, y no hay fuente que lo diga.
  */
 export const PATENTE_CLEARING_ABSENCE =
-  'No consta que la intendencia informe la deuda de patente al Clearing de Informes. El Texto Ordenado del SUCIVE 2026 no menciona el clearing ni ninguna central de riesgo crediticio en ninguna de sus disposiciones, y no encontramos norma ni comunicación oficial que establezca ese reporte. Las palancas que las normas sí prevén son otras: no poder pagar la cuota corriente mientras arrastres deuda vieja, el bloqueo de la transferencia, el bloqueo del reempadronamiento cuando hay deuda vencida, la multa por circular con la patente vencida y el retiro de placas por cinco o más ejercicios de deuda. Si alguien te dice que la patente impaga «te manda al clearing», pedile la fuente.'
+  'No consta que la intendencia informe la deuda de patente al Clearing de Informes.\n' +
+  'El Texto Ordenado del SUCIVE 2026 no menciona el clearing ni ninguna central de riesgo crediticio en ninguna de sus disposiciones, y no encontramos norma ni comunicación oficial que establezca ese reporte.\n' +
+  'Las palancas que las normas sí prevén son otras:\n' +
+  '- Cuota corriente: no poder pagarla mientras arrastres deuda vieja.\n' +
+  '- Transferencia: el bloqueo.\n' +
+  '- Reempadronamiento: el bloqueo cuando hay deuda vencida.\n' +
+  '- Circulación: la multa por circular con la patente vencida.\n' +
+  '- Placas: el retiro por cinco o más ejercicios de deuda.\n' +
+  'Si alguien te dice que la patente impaga «te manda al clearing», pedile la fuente.'
 
 /** Prescripción del tributo de patente. NO es la de las multas y por eso está separada. */
 export const PATENTE_PRESCRIPTION_YEARS = 10
 
 export const PATENTE_PRESCRIPTION_RULE =
-  'El derecho al cobro del tributo de patente de rodados y sus conexos prescribe, para todas las intendencias, a los diez años contados a partir de la terminación del año civil en que se produjo el hecho gravado (artículo 18 del Texto Ordenado del SUCIVE 2026). Lo que ese artículo sí agrega es que la prescripción, tanto la de las multas de tránsito como la de las deudas tributarias, requiere sin excepciones haber sido autorizada por acto administrativo: resolución del intendente o de quien haga sus veces. Lo que NO dice es qué interrumpe el plazo de la patente: el texto vigente no regula la interrupción de esta prescripción, así que no vas a encontrar ahí ni que reconocer la deuda la interrumpe ni que no la interrumpe. Como la multa de tránsito prescribe a los cinco años y sí tiene causales de interrupción escritas, son dos relojes distintos sobre el mismo vehículo: no mezcles uno con el otro.'
+  'El derecho al cobro de la patente de rodados y sus conexos prescribe, para todas las intendencias, a los diez años contados a partir de la terminación del año civil en que se produjo el hecho gravado.\n' +
+  'Lo establece el artículo 18 del Texto Ordenado del SUCIVE 2026. Sobre esa prescripción, el texto deja claro qué exige y qué no regula:\n' +
+  '- Qué exige: tanto la prescripción de las multas de tránsito como la de las deudas tributarias requiere sin excepciones haber sido autorizada por acto administrativo: resolución del intendente o de quien haga sus veces.\n' +
+  '- Qué NO dice: qué interrumpe el plazo de la patente. El texto vigente no regula la interrupción de esta prescripción, así que no vas a encontrar ahí ni que reconocer la deuda la interrumpe ni que no la interrumpe.\n' +
+  'La multa de tránsito prescribe a los cinco años y sí tiene causales de interrupción escritas. Son dos relojes distintos sobre el mismo vehículo: no mezcles uno con el otro.'
 
 export const PATENTE_PRESCRIPTION_TRAMITE =
-  'Tampoco opera sola: hay que pedirla. En Montevideo es un trámite sin costo, con formulario firmado, cédula del titular y documentación que acredite la propiedad, y termina en una resolución de cancelación de deuda que se notifica por correo electrónico. La deuda a prescribir tiene que tener una antigüedad mayor a diez años contados desde la terminación del año civil del hecho gravado: en 2026 se pueden prescribir deudas de 2015 y anteriores.'
+  'Tampoco opera sola: hay que pedirla.\n' +
+  'En Montevideo el trámite es así:\n' +
+  '- Costo: sin costo.\n' +
+  '- Qué se presenta: formulario firmado, cédula del titular y documentación que acredite la propiedad.\n' +
+  '- Cómo termina: en una resolución de cancelación de deuda que se notifica por correo electrónico.\n' +
+  'La deuda a prescribir tiene que tener una antigüedad mayor a diez años contados desde la terminación del año civil del hecho gravado: en 2026 se pueden prescribir deudas de 2015 y anteriores.'
 
 // ---------------------------------------------------------------------------
 // PATENTE: convenio de pago
@@ -705,7 +755,11 @@ export const CONVENIO_FACTS: readonly ConvenioFact[] = Object.freeze([
  * es publicar la ausencia: no sabemos qué interrumpe, y eso es exactamente lo que se dice.
  */
 export const CONVENIO_VS_PRESCRIPCION_NOTE =
-  'Ojo con trasladar mecánicamente la advertencia de las multas, pero ojo también con darla vuelta. En las multas está escrito qué interrumpe la prescripción: convenio, notificación y cualquier reconocimiento expreso o tácito. En la patente no está escrito: el artículo 18 del Texto Ordenado del SUCIVE 2026 fija los diez años y no regula la interrupción, así que no hay norma que te diga que reconocer la deuda no mueve el reloj. Y firmar un plan de regularización nunca es neutro: se adhiere suscribiendo un documento donde reconocés los adeudos. Si tenés deuda de patente de más de diez años y estás mirando la prescripción, ese es el orden: primero pedís la prescripción, después firmás algo.'
+  'Si tenés deuda de patente de más de diez años y estás mirando la prescripción, ese es el orden: primero pedís la prescripción, después firmás algo.\n' +
+  'Ojo con trasladar mecánicamente la advertencia de las multas, pero ojo también con darla vuelta:\n' +
+  '- En las multas: está escrito qué interrumpe la prescripción: convenio, notificación y cualquier reconocimiento expreso o tácito.\n' +
+  '- En la patente: no está escrito. El artículo 18 del Texto Ordenado del SUCIVE 2026 fija los diez años y no regula la interrupción, así que no hay norma que te diga que reconocer la deuda no mueve el reloj.\n' +
+  'Y firmar un plan de regularización nunca es neutro: se adhiere suscribiendo un documento donde reconocés los adeudos.'
 
 // ---------------------------------------------------------------------------
 // PATENTE: reempadronar en otro departamento
@@ -716,7 +770,9 @@ export const CONVENIO_VS_PRESCRIPCION_NOTE =
  * barata. No se elige: lo determina el domicilio permanente del titular, y hay declaración jurada.
  */
 export const REEMPADRONAR_RULE =
-  'El departamento donde empadronás no se elige por conveniencia. Los tributos a los vehículos configuran el hecho generador en el domicilio permanente del titular del vehículo, que para las personas físicas es aquel donde tiene la residencia con ánimo de permanecer en ella. La única alternativa que la ley prevé es optar por radicarlo en otra jurisdicción cuando tenés ahí actividades laborales o intereses económicos que se relacionen con la circulación habitual del vehículo.'
+  'El departamento donde empadronás no se elige por conveniencia: los tributos a los vehículos configuran el hecho generador en el domicilio permanente del titular del vehículo.\n' +
+  'Para las personas físicas, ese domicilio es aquel donde tienen la residencia con ánimo de permanecer en ella.\n' +
+  'La única alternativa que la ley prevé es optar por radicarlo en otra jurisdicción cuando tenés ahí actividades laborales o intereses económicos que se relacionen con la circulación habitual del vehículo.'
 
 export interface ReempadronarStep {
   label: string

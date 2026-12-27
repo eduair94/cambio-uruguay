@@ -384,15 +384,27 @@
         </li>
         <li><strong>Los gastos de compra.</strong> {{ HOUSING_BUY_ENTRY.figure.note }}</li>
         <li>
-          <strong>Cómo es el barrio.</strong> Denuncias del Ministerio del Interior, cortes de luz
-          de UTE, cortes de agua de OSE, reclamos de saneamiento, limpieza y alumbrado de la
-          Intendencia y servicios cercanos de OpenStreetMap. Cada barrio se compara con todos los
-          barrios medidos: "menos denuncias que el 70 %" quiere decir que el 70 % de los barrios
-          tiene más. Son registros, no un riesgo individual. El de agua se publica entero, zona por
-          zona, en
-          <NuxtLink :to="localePath('/cortes-de-agua-por-barrio-uruguay')"
-            >cortes de agua programados por barrio</NuxtLink
-          >, con cuántos avisó OSE en cada una.
+          <ProseText class="mb-0"
+            ><p>
+              <strong>Cómo es el barrio.</strong> Cada barrio se compara con todos los barrios
+              medidos: "menos denuncias que el 70 %" quiere decir que el 70 % de los barrios tiene
+              más.
+            </p>
+            <p>Son registros, no un riesgo individual. Estos son los datos:</p>
+            <BulletList
+              ><li>Denuncias del Ministerio del Interior.</li>
+              <li>Cortes de luz de UTE.</li>
+              <li>Cortes de agua de OSE.</li>
+              <li>Reclamos de saneamiento, limpieza y alumbrado de la Intendencia.</li>
+              <li>Servicios cercanos de OpenStreetMap.</li></BulletList
+            >
+            <p>
+              El registro de agua se publica entero, zona por zona, en
+              <NuxtLink :to="localePath('/cortes-de-agua-por-barrio-uruguay')"
+                >cortes de agua programados por barrio</NuxtLink
+              >, con cuántos avisó OSE en cada una.
+            </p></ProseText
+          >
         </li>
         <li>
           <strong>El orden.</strong> Cada barrio se puntúa en precio, metros por la plata,

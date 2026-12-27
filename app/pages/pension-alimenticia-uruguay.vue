@@ -4,17 +4,21 @@
       <ShareButtons corner />
       <VChip color="primary" variant="flat" size="small" class="mb-4">FAMILIA Y DINERO</VChip>
       <h1 class="cu-page-title mb-4">Pensión alimenticia en Uruguay: cuánto es y cómo se fija</h1>
-      <p class="cu-lead mt-0 mb-6">
-        No hay porcentaje. El artículo 46 del Código de la Niñez y la Adolescencia manda que la
-        prestación sea
-        <strong
-          >proporcional a las posibilidades del obligado y a las necesidades del
-          beneficiario</strong
-        >, y eso lo resuelve el juez expediente por expediente. La ley uruguaya escribe un solo
-        número, y es un piso para un caso puntual:
-        <strong>{{ UNIVERSAL_FLOOR_BPC }} BPC ({{ money(floorUyu) }}) por núcleo familiar</strong>
-        cuando el tribunal no tiene información sobre los ingresos del obligado.
-      </p>
+      <ProseText class="cu-lead mt-0 mb-6"
+        ><p>No hay porcentaje.</p>
+        <p>
+          El artículo 46 del Código de la Niñez y la Adolescencia manda que la prestación sea
+          <strong
+            >proporcional a las posibilidades del obligado y a las necesidades del
+            beneficiario</strong
+          >, y eso lo resuelve el juez expediente por expediente.
+        </p>
+        <p>
+          La ley uruguaya escribe un solo número, y es un piso para un caso puntual:
+          <strong>{{ UNIVERSAL_FLOOR_BPC }} BPC ({{ money(floorUyu) }}) por núcleo familiar</strong>
+          cuando el tribunal no tiene información sobre los ingresos del obligado.
+        </p></ProseText
+      >
 
       <KeyNote icon="mdi-scale-balance" label="Lo que casi todo el mundo viene a buscar">
         «El 30 % del sueldo», «un tercio», «20 % por hijo»: ninguna de esas cifras está en ninguna

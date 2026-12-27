@@ -667,19 +667,28 @@
               no "el excedente".
             </li>
           </BulletList>
-          <p>
-            <strong>¿Cambia algo si llega por el Correo y no por un courier?</strong> Desde el 1.º
-            de mayo de 2026, <strong>no</strong>: el Decreto 50/026 (art. 1) regula por igual los
-            envíos de los <em>"operadores postales, públicos o privados"</em>, con un único tope
-            anual y un único contador de franquicia. Los viejos límites por envío —US$ 50 para el
-            <strong>correo no exprés (PP, SIMPLE)</strong>, US$ 200 para el
-            <strong>exprés (EMS)</strong>— eran los arts. 3 y 4 del Decreto 356/014,
-            <strong>derogado</strong>. Cuidado, porque la página del Correo para declarar todavía
-            los publica: el detalle está en
-            <NuxtLink :to="localePath('/franquicia-aduana-uruguay')"> franquicia y aduana</NuxtLink
-            >, y las tarifas de cada vía en
-            <NuxtLink :to="localePath('/couriers-uruguay')">couriers de Uruguay</NuxtLink>.
-          </p>
+          <ProseText
+            ><p>
+              <strong>¿Cambia algo si llega por el Correo y no por un courier?</strong> Desde el 1.º
+              de mayo de 2026, <strong>no</strong>: el Decreto 50/026 (art. 1) regula por igual los
+              envíos de los <em>"operadores postales, públicos o privados"</em>, con un único tope
+              anual y un único contador de franquicia.
+            </p>
+            <p>
+              Los viejos límites por envío —US$ 50 para el
+              <strong>correo no exprés (PP, SIMPLE)</strong>, US$ 200 para el
+              <strong>exprés (EMS)</strong>— eran los arts. 3 y 4 del Decreto 356/014,
+              <strong>derogado</strong>.
+            </p>
+            <p>
+              Cuidado, porque la página del Correo para declarar todavía los publica: el detalle
+              está en
+              <NuxtLink :to="localePath('/franquicia-aduana-uruguay')">
+                franquicia y aduana</NuxtLink
+              >, y las tarifas de cada vía en
+              <NuxtLink :to="localePath('/couriers-uruguay')">couriers de Uruguay</NuxtLink>.
+            </p></ProseText
+          >
           <p>
             Ojo con el <strong>valor</strong> que se mira para los topes de US$ 200 y US$ 800: es el
             <strong>total de la factura</strong> — precio + <em>sales tax</em> + el envío que te

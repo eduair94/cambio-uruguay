@@ -487,7 +487,12 @@ export const IRPF_AGUINALDO_RULE =
 
 /** Formulario 3100: lo que le decís al empleador para que retenga bien. */
 export const IRPF_FORM_3100_RULE =
-  'El formulario 3100 se presenta ante el empleador al empezar y ante cada cambio. Sirve para tres cosas: informar deducciones (hijos, Fondo de Solidaridad, caja profesional), avisar que tenés otro ingreso simultáneo que sumado supera 7 BPC (para que no te aplique el mínimo no imponible dos veces) y pedir la reducción del 5 % por núcleo familiar o la exclusión de retenciones. Sin 3100 el empleador retiene sin ninguna deducción por hijos: las recuperás en la declaración anual, pero a costa de esperar.'
+  'El formulario 3100 se presenta ante el empleador al empezar y ante cada cambio.\n' +
+  'Sirve para tres cosas:\n' +
+  '- Informar deducciones: hijos, Fondo de Solidaridad, caja profesional.\n' +
+  '- Avisar otro ingreso: que tenés otro ingreso simultáneo que sumado supera 7 BPC, para que no te aplique el mínimo no imponible dos veces.\n' +
+  '- Pedir la reducción o la exclusión: la reducción del 5 % por núcleo familiar o la exclusión de retenciones.\n' +
+  'Sin 3100 el empleador retiene sin ninguna deducción por hijos: las recuperás en la declaración anual, pero a costa de esperar.'
 
 /** Exclusión del régimen de retenciones 2026 (Decreto 32/026): quién puede pedir que no le retengan. */
 export const IRPF_EXCLUSION_2026 = Object.freeze({
@@ -603,7 +608,12 @@ export const IRPF_NEGATIVE_MEANING =
 
 /** Por qué al año siguiente da a favor o en contra: el ajuste de diciembre. */
 export const IRPF_DECEMBER_ADJUSTMENT =
-  'Al 31 de diciembre el empleador recalcula el año entero. Si da a pagar, lo retiene en el recibo de diciembre; si da a favor, el crédito se lo comunica a DGI y DGI te lo devuelve. Con un solo empleador todo el año la retención es definitiva y no hay nada que declarar. Con dos empleadores, sin ingresos en diciembre o con la reducción del 5 % por núcleo familiar, el ajuste no se puede hacer en el recibo y hay que declarar.'
+  'Al 31 de diciembre el empleador recalcula el año entero.\n' +
+  'El resultado depende de tu caso:\n' +
+  '- Si da a pagar: lo retiene en el recibo de diciembre.\n' +
+  '- Si da a favor: el crédito se lo comunica a DGI y DGI te lo devuelve.\n' +
+  '- Con un solo empleador todo el año: la retención es definitiva y no hay nada que declarar.\n' +
+  '- Con dos empleadores, sin ingresos en diciembre o con la reducción del 5 % por núcleo familiar: el ajuste no se puede hacer en el recibo y hay que declarar.'
 
 /** Devoluciones automáticas 2026: sin trámite, sólo para el caso simple. */
 export const IRPF_AUTO_REFUNDS_2026 = Object.freeze({

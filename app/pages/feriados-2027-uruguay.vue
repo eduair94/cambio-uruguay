@@ -6,17 +6,24 @@
       <h1 class="cu-page-title mb-4">
         Feriados 2027 en Uruguay: calendario con las 15 fechas y los 6 fines de semana largos
       </h1>
-      <p class="lead mb-6">
-        En 2027 hay <strong>{{ resumen.dias }} días de feriado</strong> y dejan
-        <strong>{{ resumen.finesDeSemanaLargos }} fines de semana largos</strong>, dos de ellos de
-        cuatro días: <strong>Carnaval</strong> (lunes 8 y martes 9 de febrero) y
-        <strong>Semana de Turismo</strong> (jueves 25 y viernes 26 de marzo). El artículo 1 de la
-        <strong>Ley 16.805</strong> corre al lunes <strong>dos</strong> de los tres feriados móviles
-        —el 18 de mayo pasa al lunes 17 y el 12 de octubre al lunes 11—, y el 19 de abril ya cae
-        lunes solo. En el otro platillo,
-        <strong>{{ resumen.enFinDeSemana }} feriados caen sábado o domingo</strong> y no se corren a
-        ningún lado.
-      </p>
+      <ProseText class="lead mb-6"
+        ><p>
+          En 2027 hay <strong>{{ resumen.dias }} días de feriado</strong> y dejan
+          <strong>{{ resumen.finesDeSemanaLargos }} fines de semana largos</strong>, dos de ellos de
+          cuatro días: <strong>Carnaval</strong> (lunes 8 y martes 9 de febrero) y
+          <strong>Semana de Turismo</strong> (jueves 25 y viernes 26 de marzo).
+        </p>
+        <p>
+          El artículo 1 de la <strong>Ley 16.805</strong> corre al lunes <strong>dos</strong> de los
+          tres feriados móviles: el 18 de mayo pasa al lunes 17 y el 12 de octubre al lunes 11. El
+          19 de abril ya cae lunes solo.
+        </p>
+        <p>
+          En el otro platillo,
+          <strong>{{ resumen.enFinDeSemana }} feriados caen sábado o domingo</strong> y no se corren
+          a ningún lado.
+        </p></ProseText
+      >
 
       <KeyNote icon="mdi-scale-balance" label="De dónde sale este calendario">
         No de una publicación oficial del año: el Estado no publica un calendario anual de feriados,

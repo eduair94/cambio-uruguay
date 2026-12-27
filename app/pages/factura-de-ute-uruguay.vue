@@ -327,15 +327,23 @@
       <h2 class="cu-section-title mb-2">
         Y el agua: el mismo metro cúbico se paga dos veces, pero no en todos lados igual
       </h2>
-      <p class="mb-4" style="max-width: 72ch">
-        El dato que casi nadie tiene presente:
-        <strong
-          >en los 18 departamentos donde OSE presta el saneamiento —todos menos Montevideo— el cargo
-          variable del saneamiento es el 100 % del cargo variable del agua</strong
-        >. Ahí cada metro cúbico se factura dos veces en la misma boleta, una como agua y otra como
-        saneamiento, y hay dos cargos fijos: el de agua (según el diámetro de la conexión) y el del
-        saneamiento de OSE, de {{ formatUYU(OSE_SANEAMIENTO_FIXED) }} por unidad y por mes.
-      </p>
+      <ProseText class="mb-4" style="max-width: 72ch"
+        ><p>
+          El dato que casi nadie tiene presente:
+          <strong
+            >en los 18 departamentos donde OSE presta el saneamiento —todos menos Montevideo— el
+            cargo variable del saneamiento es el 100 % del cargo variable del agua</strong
+          >.
+        </p>
+        <p>
+          Ahí cada metro cúbico se factura dos veces en la misma boleta, una como agua y otra como
+          saneamiento.
+        </p>
+        <p>
+          Ahí también hay dos cargos fijos: el de agua (según el diámetro de la conexión) y el del
+          saneamiento de OSE, de {{ formatUYU(OSE_SANEAMIENTO_FIXED) }} por unidad y por mes.
+        </p></ProseText
+      >
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-5">
         <strong>Si vivís en Montevideo, ese renglón no está en tu factura de OSE.</strong> La Ley
         11.907 le encarga a OSE el alcantarillado «en todo el territorio de la República, excepto en

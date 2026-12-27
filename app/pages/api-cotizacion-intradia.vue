@@ -105,17 +105,33 @@
         class="mt-4"
       >
         <p class="alert-title font-weight-bold mb-1">Por qué, en concreto</p>
-        <p class="text-body-2 mb-2">
-          Una dirección de correo electrónico es un
-          <strong>dato personal</strong> en los términos del artículo 4 literal D de la
-          <strong>Ley Nº 18.331</strong> (Protección de Datos Personales y Acción de Habeas Data):
-          «información de cualquier tipo referida a personas físicas o jurídicas determinadas o
-          determinables». Publicarla sería una <strong>comunicación de datos</strong> (art. 4
-          literal B: «toda revelación de datos realizada a una persona distinta del titular»), y el
-          artículo 17 sólo la admite con <strong>previo consentimiento del titular</strong>,
-          informándole la finalidad e identificando al destinatario. Ese consentimiento no existe:
-          nadie escribe un correo con una consulta técnica esperando figurar en una página web.
-        </p>
+        <ProseText class="text-body-2 mb-2"
+          ><p>
+            Una dirección de correo electrónico es un <strong>dato personal</strong> en los términos
+            del artículo 4 literal D de la <strong>Ley Nº 18.331</strong> (Protección de Datos
+            Personales y Acción de Habeas Data).
+          </p>
+          <BulletList
+            ><li>
+              <strong>Qué dice ese literal:</strong> «información de cualquier tipo referida a
+              personas físicas o jurídicas determinadas o determinables».
+            </li>
+            <li>
+              <strong>Publicar la dirección:</strong> sería una
+              <strong>comunicación de datos</strong> (art. 4 literal B: «toda revelación de datos
+              realizada a una persona distinta del titular»).
+            </li>
+            <li>
+              <strong>Artículo 17:</strong> sólo admite esa comunicación con
+              <strong>previo consentimiento del titular</strong>, informándole la finalidad e
+              identificando al destinatario.
+            </li></BulletList
+          >
+          <p>
+            Ese consentimiento no existe: nadie escribe un correo con una consulta técnica esperando
+            figurar en una página web.
+          </p></ProseText
+        >
         <p class="text-body-2 mb-0">
           El artículo 9 establece el mismo principio con carácter general —el tratamiento es lícito
           cuando el titular prestó consentimiento «libre, previo, expreso e informado»— y su

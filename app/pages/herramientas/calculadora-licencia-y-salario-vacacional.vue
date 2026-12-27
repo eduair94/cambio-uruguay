@@ -265,13 +265,23 @@
       </p>
 
       <h2 class="cu-block-title">Qué días se cuentan: domingos, feriados y sábados</h2>
-      <p>
-        Dentro de la licencia <strong>no se cuentan los feriados ni los domingos</strong>, y los
-        sábados sí. Las dos páginas del MTSS no lo dicen igual. Sus preguntas frecuentes dicen que
-        dentro de los veinte días «no se incluyen los feriados, ni los domingos, pero sí los días
-        sábados». Su página «Régimen de licencia» sólo nombra los feriados, igual que el artículo 1
-        de la Ley 12.590, y habla de domingos excluidos únicamente para los trabajadores rurales.
-      </p>
+      <ProseText
+        ><p>
+          Dentro de la licencia <strong>no se cuentan los feriados ni los domingos</strong>, y los
+          sábados sí.
+        </p>
+        <p>Las dos páginas del MTSS no lo dicen igual:</p>
+        <BulletList
+          ><li>
+            <strong>Sus preguntas frecuentes:</strong> dentro de los veinte días «no se incluyen los
+            feriados, ni los domingos, pero sí los días sábados».
+          </li>
+          <li>
+            Su página «Régimen de licencia»: sólo nombra los feriados, igual que el artículo 1 de la
+            Ley 12.590, y habla de domingos excluidos únicamente para los trabajadores rurales.
+          </li></BulletList
+        ></ProseText
+      >
       <p>
         La diferencia la salva el decreto que las dos citan. El Decreto 497/978 declara que los
         sábados se computan «por no ser feriados», y recuerda que la reglamentación de la ley
@@ -281,14 +291,30 @@
       </p>
 
       <h2 class="cu-block-title">Cómo se calcula el salario vacacional</h2>
-      <p>
-        Es el <strong>100 % del jornal líquido de vacaciones</strong> por cada día de licencia (Ley
-        16.101, art. 4). El jornal del mensual es la treintava parte del sueldo; el del jornalero,
-        el jornal vigente (Ley 12.590, art. 10), siempre a los valores de cuando gozás la licencia
-        (Ley 13.556, art. 3). El líquido es ese jornal menos los aportes a la seguridad social
-        (Decreto 615/989, art. 3). La suma no lleva aportes al BPS, pero sí paga IRPF, aparte del
-        sueldo y a la tasa marginal más alta que ya pagás (DGI).
-      </p>
+      <ProseText
+        ><p>
+          Es el <strong>100 % del jornal líquido de vacaciones</strong> por cada día de licencia
+          (Ley 16.101, art. 4).
+        </p>
+        <p>
+          El jornal se toma siempre a los valores de cuando gozás la licencia (Ley 13.556, art. 3) y
+          sale así:
+        </p>
+        <BulletList
+          ><li>
+            <strong>Si sos mensual:</strong> es la treintava parte del sueldo (Ley 12.590, art. 10).
+          </li>
+          <li><strong>Si sos jornalero:</strong> es el jornal vigente (Ley 12.590, art. 10).</li>
+          <li>
+            <strong>El líquido:</strong> es ese jornal menos los aportes a la seguridad social
+            (Decreto 615/989, art. 3).
+          </li></BulletList
+        >
+        <p>
+          La suma no lleva aportes al BPS, pero sí paga IRPF, aparte del sueldo y a la tasa marginal
+          más alta que ya pagás (DGI).
+        </p></ProseText
+      >
       <p>
         El detalle de cada regla, con las fechas de pago y qué entra en la base, está en
         <NuxtLink :to="localePath('/salario-vacacional-uruguay')"
@@ -303,17 +329,33 @@
       </p>
 
       <h2 class="cu-block-title">Lo que esta cuenta no hace</h2>
-      <p>
-        Es el mínimo legal de la actividad privada. Un laudo o un convenio colectivo pueden darte
-        más, nunca menos. La construcción liquida la licencia por su propio régimen:
-        <NuxtLink :to="localePath('/licencia-de-la-construccion-uruguay')"
-          >licencia de la construcción</NuxtLink
-        >. El trabajador rural también tiene reglas propias. Si cobrás variable (comisiones o
-        destajo), tu jornal es el promedio de lo que cobraste en el año anterior a la licencia (Ley
-        13.556, art. 3): calculalo y escribilo como jornal. Y si te vas de la empresa, el resto de
-        lo que te toca está en
-        <NuxtLink :to="localePath('/renunciar-al-trabajo-uruguay')">renunciar al trabajo</NuxtLink>.
-      </p>
+      <ProseText
+        ><p>
+          Es el mínimo legal de la actividad privada. Un laudo o un convenio colectivo pueden darte
+          más, nunca menos.
+        </p>
+        <p>Hay casos con reglas o cuentas propias:</p>
+        <BulletList
+          ><li>
+            <strong>Construcción:</strong> liquida la licencia por su propio régimen:
+            <NuxtLink :to="localePath('/licencia-de-la-construccion-uruguay')"
+              >licencia de la construcción</NuxtLink
+            >.
+          </li>
+          <li><strong>Trabajador rural:</strong> también tiene reglas propias.</li>
+          <li>
+            Si cobrás variable (comisiones o destajo): tu jornal es el promedio de lo que cobraste
+            en el año anterior a la licencia (Ley 13.556, art. 3). Calculalo y escribilo como
+            jornal.
+          </li>
+          <li>
+            <strong>Si te vas de la empresa:</strong> el resto de lo que te toca está en
+            <NuxtLink :to="localePath('/renunciar-al-trabajo-uruguay')"
+              >renunciar al trabajo</NuxtLink
+            >.
+          </li></BulletList
+        ></ProseText
+      >
     </template>
   </ToolShell>
 </template>

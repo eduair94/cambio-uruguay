@@ -91,22 +91,43 @@
     <!-- ── La regla, en prosa ─────────────────────────────────────────────── -->
     <section class="tp-section" aria-labelledby="regla-title">
       <h2 id="regla-title" class="cu-section-title">Qué se está comparando</h2>
-      <p class="tp-p">
-        El costo de un vehículo no es una cuota mensual. Es plata que ponés adelante, plata que
-        pagás todos los meses, y valor que recuperás cuando lo vendés. Por eso acá todo se calcula
-        como
-        <strong>costo acumulado mes a mes, ya descontado lo que el vehículo todavía vale</strong>, y
-        el «costo por mes» es ese acumulado dividido por el horizonte que elijas. Es lo único que
-        permite compararlo contra el ómnibus, que no tiene ni inversión ni reventa.
-      </p>
-      <p class="tp-p">
-        El ómnibus es la referencia porque es el único modo que ya tenés disponible sin poner un
-        peso. Si un modo cruza por debajo de su curva, hay <strong>punto de equilibrio</strong> y se
-        publica en meses. Si no la cruza nunca —el caso del auto, casi siempre— la respuesta
-        correcta no es «no conviene» sino <strong>cuánto te sale la hora que ganás</strong>:
-        comparala contra lo que ganás vos por hora. Y si un modo es más caro <em>y</em> más lento,
-        lo decimos sin vueltas y no calculamos ninguna de las dos.
-      </p>
+      <ProseText class="tp-p"
+        ><p>
+          El costo de un vehículo no es una cuota mensual. Es plata que ponés adelante, plata que
+          pagás todos los meses, y valor que recuperás cuando lo vendés.
+        </p>
+        <p>
+          Por eso acá todo se calcula como
+          <strong>costo acumulado mes a mes, ya descontado lo que el vehículo todavía vale</strong>,
+          y el «costo por mes» es ese acumulado dividido por el horizonte que elijas.
+        </p>
+        <p>
+          Es lo único que permite compararlo contra el ómnibus, que no tiene ni inversión ni
+          reventa.
+        </p></ProseText
+      >
+      <ProseText class="tp-p"
+        ><p>
+          El ómnibus es la referencia porque es el único modo que ya tenés disponible sin poner un
+          peso.
+        </p>
+        <p>Lo que publicamos de cada modo depende de cómo queda frente al ómnibus:</p>
+        <BulletList
+          ><li>
+            <strong>Si cruza por debajo de su curva:</strong> hay
+            <strong>punto de equilibrio</strong> y se publica en meses.
+          </li>
+          <li>
+            <strong>Si no la cruza nunca:</strong> es el caso del auto, casi siempre, y la respuesta
+            correcta no es «no conviene» sino <strong>cuánto te sale la hora que ganás</strong>:
+            comparala contra lo que ganás vos por hora.
+          </li>
+          <li>
+            Si es más caro <em>y</em> más lento: lo decimos sin vueltas y no calculamos ninguna de
+            las dos.
+          </li></BulletList
+        ></ProseText
+      >
     </section>
 
     <!-- ── La calculadora ─────────────────────────────────────────────────── -->
@@ -608,13 +629,18 @@
     <!-- ── Los supuestos, visibles y editables ────────────────────────────── -->
     <section class="tp-section" aria-labelledby="supuestos-title">
       <h2 id="supuestos-title" class="cu-section-title">Los supuestos (podés cambiarlos)</h2>
-      <p class="section-intro">
-        Todo lo que no publica ningún catálogo del sitio está acá, con su valor, su fecha y el
-        enlace a quien lo publica. Si cambiás uno, la cuenta de arriba se rehace y la cifra pasa a
-        figurar como tuya. Lo que el sitio declara como «no existe» no se puede completar desde acá:
-        no hay tabla nacional de patente para una moto de menos de 500 cc, así que la moto va sin
-        patente en la cuenta y el importe se consulta por matrícula.
-      </p>
+      <ProseText class="section-intro"
+        ><p>
+          Todo lo que no publica ningún catálogo del sitio está acá, con su valor, su fecha y el
+          enlace a quien lo publica.
+        </p>
+        <p>Si cambiás uno, la cuenta de arriba se rehace y la cifra pasa a figurar como tuya.</p>
+        <p>
+          Lo que el sitio declara como «no existe» no se puede completar desde acá: no hay tabla
+          nacional de patente para una moto de menos de 500 cc, así que la moto va sin patente en la
+          cuenta y el importe se consulta por matrícula.
+        </p></ProseText
+      >
 
       <VExpansionPanels variant="accordion" multiple>
         <VExpansionPanel v-for="grupo in assumptionGroups" :key="grupo.id">

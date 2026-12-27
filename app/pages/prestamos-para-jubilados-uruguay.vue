@@ -133,17 +133,33 @@
             </p>
 
             <h3 class="text-subtitle-1 font-weight-bold retiree-h3">El tope de la cuota</h3>
-            <p class="text-body-2 retiree-prose mb-3">
-              Dos topes que no coinciden, y un piso que manda sobre los dos.
-              <strong>La ficha del préstamo</strong> (actualizada el 6/8/2026) dice que la cuota no
-              puede superar el {{ capFicha }}&nbsp;%. <strong>El reglamento</strong> que esa misma
-              ficha enlaza dice {{ capReglamento }}&nbsp;% de la suma de los haberes nominales. No
-              elegimos uno: el que vale en tu caso es el que te muestra el simulador del BPS. Y
-              aparte de los dos, ningún préstamo puede dejarte cobrando menos del
-              {{ floorPct }}&nbsp;% del nominal deducidos el aporte al SNIS y el IASS, contando
-              también las retenciones que ya tengas: pensión alimenticia, garantía de alquiler, la
-              cuota de un préstamo del BROU.
-            </p>
+            <ProseText class="text-body-2 retiree-prose mb-3"
+              ><p>Dos topes que no coinciden, y un piso que manda sobre los dos.</p>
+              <BulletList
+                ><li>
+                  <strong>Tope de la ficha:</strong>
+                  <strong>La ficha del préstamo</strong> (actualizada el 6/8/2026) dice que la cuota
+                  no puede superar el {{ capFicha }}&nbsp;%.
+                </li>
+                <li>
+                  <strong>Tope del reglamento:</strong> <strong>El reglamento</strong> que esa misma
+                  ficha enlaza dice {{ capReglamento }}&nbsp;% de la suma de los haberes nominales.
+                </li>
+                <li>
+                  <strong>Piso, aparte de los dos:</strong> ningún préstamo puede dejarte cobrando
+                  menos del {{ floorPct }}&nbsp;% del nominal deducidos el aporte al SNIS y el IASS,
+                  contando también las retenciones que ya tengas.
+                </li></BulletList
+              >
+              <p>
+                Esas retenciones son: pensión alimenticia, garantía de alquiler, la cuota de un
+                préstamo del BROU.
+              </p>
+              <p>
+                Entre los dos topes no elegimos uno: el que vale en tu caso es el que te muestra el
+                simulador del BPS.
+              </p></ProseText
+            >
             <VAlert type="info" variant="tonal" density="comfortable" class="mb-5">
               <p class="text-body-2 retiree-alert">
                 <strong>Los seis haberes no entran en cualquier plazo.</strong> En 6 y en 12 cuotas
@@ -411,15 +427,28 @@
             <h2 id="otros-title" class="cu-section-title mb-3">
               Otras puertas: ANDA, cooperativas y financieras
             </h2>
-            <p class="text-body-1 retiree-prose mb-4">
-              Fuera del BPS y del BROU, lo que te ofrecen contra la pasividad suele ser un
-              <strong>Crédito de Nómina</strong>: un préstamo que se cobra por descuento del recibo,
-              con dos límites de la Ley 19.210. La suma de esas cuotas no puede pasar del
-              {{ nominaCap }}&nbsp;% de tus haberes nominales, y la tasa no puede superar en más de
-              un 20&nbsp;% la tasa media del BCU. Y el descuento sólo vale si lo autorizaste por
-              escrito: sin ese consentimiento firmado es nulo. Algunas de las que lo dicen en su
-              propio sitio:
-            </p>
+            <ProseText class="text-body-1 retiree-prose mb-4"
+              ><p>
+                Fuera del BPS y del BROU, lo que te ofrecen contra la pasividad suele ser un
+                <strong>Crédito de Nómina</strong>: un préstamo que se cobra por descuento del
+                recibo, con dos límites de la Ley 19.210.
+              </p>
+              <BulletList
+                ><li>
+                  <strong>Límite de las cuotas:</strong> la suma de esas cuotas no puede pasar del
+                  {{ nominaCap }}&nbsp;% de tus haberes nominales.
+                </li>
+                <li>
+                  <strong>Límite de la tasa:</strong> no puede superar en más de un 20&nbsp;% la
+                  tasa media del BCU.
+                </li></BulletList
+              >
+              <p>
+                Y el descuento sólo vale si lo autorizaste por escrito: sin ese consentimiento
+                firmado es nulo.
+              </p>
+              <p>Algunas de las que lo dicen en su propio sitio:</p></ProseText
+            >
             <VCard
               v-for="lender in otherLenders"
               :key="lender.id"
@@ -458,16 +487,37 @@
             <h2 id="descuento-title" class="cu-section-title mb-3">
               Cuánto te pueden descontar de la jubilación
             </h2>
-            <p class="text-body-1 retiree-prose mb-4">
-              La regla la pone el artículo 3 de la Ley 17.829, y vale igual para un sueldo que para
-              una pasividad: todos los descuentos juntos no pueden dejarte cobrando menos del
-              <strong>{{ floorPct }}&nbsp;%</strong> del nominal, una vez restados los impuestos a
-              la renta y los aportes. Baja al {{ floorHousingPct }}&nbsp;% si entre los descuentos
-              hay una garantía de alquiler o actos cooperativos. Si no alcanza para todos, la ley
-              fija quién cobra primero: después de la pensión alimenticia, la garantía de alquiler y
-              la cuota sindical vienen los créditos de la División Crédito Social del BROU, antes
-              que la mutualista y que cualquier crédito de nómina.
-            </p>
+            <ProseText class="text-body-1 retiree-prose mb-4"
+              ><p>
+                Todos los descuentos juntos no pueden dejarte cobrando menos del
+                <strong>{{ floorPct }}&nbsp;%</strong> del nominal, una vez restados los impuestos a
+                la renta y los aportes.
+              </p>
+              <BulletList
+                ><li>
+                  <strong>Qué norma lo dice:</strong> la regla la pone el artículo 3 de la Ley
+                  17.829, y vale igual para un sueldo que para una pasividad.
+                </li>
+                <li>
+                  <strong>Cuándo baja el mínimo:</strong> baja al {{ floorHousingPct }}&nbsp;% si
+                  entre los descuentos hay una garantía de alquiler o actos cooperativos.
+                </li></BulletList
+              >
+              <p>Si no alcanza para todos, la ley fija quién cobra primero:</p>
+              <BulletList
+                ><li>
+                  <strong>Antes que el BROU:</strong> la pensión alimenticia, la garantía de
+                  alquiler y la cuota sindical.
+                </li>
+                <li>
+                  <strong>Después de esos:</strong> los créditos de la División Crédito Social del
+                  BROU.
+                </li>
+                <li>
+                  <strong>Detrás del BROU:</strong> la mutualista y cualquier crédito de nómina.
+                </li></BulletList
+              ></ProseText
+            >
             <ol class="retiree-order mb-4">
               <li v-for="rank in retentionOrder" :key="rank.position">{{ rank.label }}</li>
             </ol>

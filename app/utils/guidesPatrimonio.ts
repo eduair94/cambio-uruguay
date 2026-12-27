@@ -292,7 +292,11 @@ export const patrimonioGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuál es la tasa del Impuesto al Patrimonio de personas físicas?',
-        a: 'El artículo 53 del Título 14 fija una escala progresiva que va del 0,70 % al 2,75 % según múltiplos del mínimo no imponible, pero el mismo artículo manda reducir esas tasas un 0,10 % anual desde 2016, con piso de 0,10 %, así que la escala escrita no es la vigente. Ninguna publicación oficial de la DGI imprime la escala efectiva, ni siquiera el instructivo del ejercicio, así que acá no publicamos un porcentaje: el importe se estima con el simulador de la DGI.',
+        a:
+          'Acá no publicamos un porcentaje: la escala escrita en la ley no es la vigente y ninguna publicación oficial de la DGI imprime la escala efectiva. El importe se estima con el simulador de la DGI.\n' +
+          '- Escala escrita: el artículo 53 del Título 14 fija una escala progresiva que va del 0,70 % al 2,75 % según múltiplos del mínimo no imponible.\n' +
+          '- Reducción anual: el mismo artículo manda reducir esas tasas un 0,10 % anual desde 2016, con piso de 0,10 %.\n' +
+          '- Escala efectiva: no figura ni siquiera en el instructivo del ejercicio.',
       },
       {
         q: '¿Conviene declarar como núcleo familiar?',

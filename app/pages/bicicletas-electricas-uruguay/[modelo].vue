@@ -234,14 +234,21 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
 
     <section class="modelo-section" aria-labelledby="metodo-title">
       <h2 id="metodo-title" class="cu-section-title">De dónde salen estos datos</h2>
-      <p class="section-intro">
-        Juntamos los avisos de Mercado Libre y de las tiendas que nombran la misma marca y el mismo
-        modelo; los que Mercado Libre agrupa en un mismo producto de su catálogo cuentan como el
-        mismo modelo. Nunca se une por precio ni por foto, y los avisos de Facebook Marketplace no
-        entran: sus títulos no alcanzan para saber qué modelo es. La ficha es lo que declara cada
-        vendedor{{ brandSheet ? ' o la marca' : '' }}, no una medición nuestra. Se actualiza cada
-        hora.
-      </p>
+      <ProseText class="section-intro"
+        ><p>
+          Juntamos los avisos de Mercado Libre y de las tiendas que nombran la misma marca y el
+          mismo modelo; los que Mercado Libre agrupa en un mismo producto de su catálogo cuentan
+          como el mismo modelo.
+        </p>
+        <p>
+          Nunca se une por precio ni por foto, y los avisos de Facebook Marketplace no entran: sus
+          títulos no alcanzan para saber qué modelo es.
+        </p>
+        <p>
+          La ficha es lo que declara cada vendedor{{ brandSheet ? ' o la marca' : '' }}, no una
+          medición nuestra. Se actualiza cada hora.
+        </p></ProseText
+      >
     </section>
   </VContainer>
 </template>

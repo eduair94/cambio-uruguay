@@ -6,13 +6,21 @@
       <h1 class="cu-page-title mb-4">
         Ropa por kilo y fardos en Uruguay: cuánto se gana y qué es legal
       </h1>
-      <p class="lead mb-6">
-        Revender ropa barata es uno de los negocios más viejos de las ferias uruguayas, y desde que
-        en Argentina se volvió a permitir la ropa usada importada se vende en redes como «fardos de
-        ropa americana». Acá está lo que pudimos verificar: de dónde sacan la ropa los feriantes de
-        Montevideo, cuánto deja un lote según cuánto se venda, qué dice la norma y por qué traer un
-        fardo por courier casi nunca cierra. Cada cifra tiene su fuente al pie.
-      </p>
+      <ProseText class="lead mb-6"
+        ><p>
+          Revender ropa barata es uno de los negocios más viejos de las ferias uruguayas, y desde
+          que en Argentina se volvió a permitir la ropa usada importada se vende en redes como
+          «fardos de ropa americana».
+        </p>
+        <p>Acá está lo que pudimos verificar:</p>
+        <BulletList
+          ><li>De dónde sacan la ropa los feriantes de Montevideo.</li>
+          <li>Cuánto deja un lote según cuánto se venda.</li>
+          <li>Qué dice la norma.</li>
+          <li>Por qué traer un fardo por courier casi nunca cierra.</li></BulletList
+        >
+        <p>Cada cifra tiene su fuente al pie.</p></ProseText
+      >
 
       <KeyNote
         icon="mdi-alert-outline"

@@ -192,15 +192,22 @@
           <strong>Volar</strong> (millas): <strong>1 milla por cada US$1</strong> gastado con
           crédito (1 milla cada US$2 con débito).
         </p>
-        <p class="text-body-2 mb-3">
-          El reglamento de Volar excluye expresamente los adelantos de efectivo, los intereses, las
-          comisiones y —textual— los
-          <strong>pagos por las redes de cobranza Abitab o Redpagos</strong>. Como Totalnet
-          <strong>no</strong> es Abitab/Redpagos sino un adquirente que procesa el pago como compra,
-          y el "pago de servicios" no figura como categoría excluida, lo esperable es que un pago
-          por Totalnet con tarjeta Itaú <strong>sí sume millas Volar</strong>, igual que el débito
-          automático cargado a la tarjeta de crédito (que el reglamento lista como que sí acumula).
-        </p>
+        <ProseText class="text-body-2 mb-3"
+          ><p>
+            Lo esperable es que un pago por Totalnet con tarjeta Itaú
+            <strong>sí sume millas Volar</strong>, igual que el débito automático cargado a la
+            tarjeta de crédito (que el reglamento lista como que sí acumula).
+          </p>
+          <p>
+            El reglamento de Volar excluye expresamente los adelantos de efectivo, los intereses,
+            las comisiones y —textual— los
+            <strong>pagos por las redes de cobranza Abitab o Redpagos</strong>.
+          </p>
+          <p>
+            Pero Totalnet <strong>no</strong> es Abitab/Redpagos sino un adquirente que procesa el
+            pago como compra, y el "pago de servicios" no figura como categoría excluida.
+          </p></ProseText
+        >
         <VAlert
           type="warning"
           variant="tonal"

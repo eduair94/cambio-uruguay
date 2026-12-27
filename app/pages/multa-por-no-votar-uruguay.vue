@@ -6,18 +6,31 @@
       <h1 class="cu-page-title mb-4">
         Multa por no votar en Uruguay: cuánto es y qué trámites te traba
       </h1>
-      <p class="lead mb-6">
-        El artículo 8 de la <strong>Ley 16.017</strong> la fija en <strong>1&nbsp;UR</strong> la
-        primera elección en la que no votás y <strong>3&nbsp;UR</strong> por cada una de las
-        siguientes, y el artículo 12 la <strong>duplica</strong> si sos funcionario público o
-        profesional con título de la Universidad de la República. La Corte Electoral publica el
-        monto en pesos elección por elección: en las <strong>Nacionales de 2024</strong> fue de
-        <strong>{{ pesos(nacionales2024!.pesos) }}</strong> y en las
-        <strong>Departamentales de 2025</strong>, de
-        <strong>{{ pesos(departamentales2025!.pesos) }}</strong
-        >. No hay plazo para pagarla, y se paga <strong>una por cada elección</strong> en la que no
-        se votó.
-      </p>
+      <ProseText class="lead mb-6"
+        ><p>
+          El artículo 8 de la <strong>Ley 16.017</strong> la fija en <strong>1&nbsp;UR</strong> la
+          primera elección en la que no votás y <strong>3&nbsp;UR</strong> por cada una de las
+          siguientes.
+        </p>
+        <BulletList
+          ><li>
+            Si sos funcionario público o profesional con título de la Universidad de la República:
+            el artículo 12 la <strong>duplica</strong>.
+          </li>
+          <li>
+            <strong>Monto en pesos:</strong> la Corte Electoral lo publica elección por elección; en
+            las <strong>Nacionales de 2024</strong> fue de
+            <strong>{{ pesos(nacionales2024!.pesos) }}</strong> y en las
+            <strong>Departamentales de 2025</strong>, de
+            <strong>{{ pesos(departamentales2025!.pesos) }}</strong
+            >.
+          </li>
+          <li>
+            <strong>Pago:</strong> no hay plazo para pagarla, y se paga
+            <strong>una por cada elección</strong> en la que no se votó.
+          </li></BulletList
+        ></ProseText
+      >
 
       <KeyNote icon="mdi-alert-outline" label="Lo que la multa no arregla">
         De los ocho actos que la ley traba mientras la credencial cívica no tenga el sello,
@@ -199,18 +212,30 @@
     <!-- Cómo se paga -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cómo se paga, y cómo se pide la devolución</h2>
-      <p class="section-intro text-medium-emphasis mb-4">
-        El artículo 8 manda pagar en las <strong>Juntas Electorales</strong> del departamento donde
-        se debía votar, que estampan en la credencial el sello de constancia; si no llevás la
-        credencial, la Junta emite una constancia del pago. Hoy la Corte Electoral además publica un
-        <strong>formulario en línea</strong> para pagar y otro para pedir la
-        <strong>devolución</strong> de una multa que no correspondía. Lo que no cambia es que
-        <strong>no hay plazo</strong> para pagar y que se debe una multa por cada elección. Si la
-        credencial se te perdió, reponerla es otro trámite:
-        <NuxtLink :to="localePath('/guias/credencial-civica-uruguay')" class="cu-link">
-          cuánto sale y cómo se renueva la credencial cívica</NuxtLink
-        >.
-      </p>
+      <ProseText class="section-intro text-medium-emphasis mb-4"
+        ><p>
+          El artículo 8 manda pagar en las <strong>Juntas Electorales</strong> del departamento
+          donde se debía votar, que estampan en la credencial el sello de constancia; si no llevás
+          la credencial, la Junta emite una constancia del pago.
+        </p>
+        <BulletList
+          ><li>
+            <strong>En línea:</strong> hoy la Corte Electoral además publica un
+            <strong>formulario en línea</strong> para pagar y otro para pedir la
+            <strong>devolución</strong> de una multa que no correspondía.
+          </li>
+          <li>
+            <strong>Lo que no cambia:</strong> <strong>no hay plazo</strong> para pagar y se debe
+            una multa por cada elección.
+          </li>
+          <li>
+            <strong>Si la credencial se te perdió:</strong> reponerla es otro trámite:
+            <NuxtLink :to="localePath('/guias/credencial-civica-uruguay')" class="cu-link">
+              cuánto sale y cómo se renueva la credencial cívica</NuxtLink
+            >.
+          </li></BulletList
+        ></ProseText
+      >
       <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :href="VOTING_FINE_SOURCES['corte-multas']!.url"

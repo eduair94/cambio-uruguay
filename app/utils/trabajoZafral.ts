@@ -67,7 +67,9 @@ export const ZAFRAL_VERIFIED_AT = '2026-11-30'
 
 /** La idea que ordena la página: lo único que cambia es una de las cinco partidas. */
 export const ZAFRAL_CORE_IDEA =
-  'Un contrato zafral o de temporada no es un trabajo con menos derechos: es un trabajo con fecha de fin. Las partidas que se generan por tiempo trabajado —aguinaldo, licencia y salario vacacional— se cobran igual, en la proporción que corresponda. Lo que cambia es la indemnización por despido: el MTSS pone a los zafrales entre quienes no tienen derecho a cobrarla, porque el contrato termina cuando termina la zafra y eso no es un despido.'
+  'Un contrato zafral o de temporada no es un trabajo con menos derechos: es un trabajo con fecha de fin.\n' +
+  '- Lo que se cobra igual: las partidas que se generan por tiempo trabajado (aguinaldo, licencia y salario vacacional), en la proporción que corresponda.\n' +
+  '- Lo que cambia: la indemnización por despido. El MTSS pone a los zafrales entre quienes no tienen derecho a cobrarla, porque el contrato termina cuando termina la zafra y eso no es un despido.'
 
 /** El requisito del jornalero de industria y comercio, tomado del catálogo del seguro de paro. */
 const PARO_JORNALERO = REQUIREMENTS.find(requisito =>

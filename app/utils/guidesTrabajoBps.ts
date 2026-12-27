@@ -418,7 +418,16 @@ export const trabajoBpsGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Puedo comprar bonos FONASA si estoy cesante?',
-        a: 'No: en Uruguay el FONASA no vende bonos ni admite la afiliación voluntaria de desempleados —no hay ninguna categoría así en la lista de beneficiarios del BPS ni en la Ley 18.211—. Lo que tenés depende de dónde estés parado. Si cobrás el seguro de paro, seguís con FONASA, porque del subsidio se descuenta el aporte. Si no, la cobertura llega hasta el último día del mes en que te desvinculaste o en que terminó el subsidio, según la pregunta frecuente del BPS actualizada el 15 de setiembre de 2025. Después, las salidas son ASSE —gratis si los ingresos del hogar no superan 62 UR más 2,5 UR por integrante, o pagando la Cuota ASSE— o quedarte en tu mutualista como socio individual. La única cuota que un particular le paga al FONASA es la de los hijos de 18 a 21 años, $ 3.513 por mes desde julio de 2026 según el cuadro del MSP. Los «bonos» de esa búsqueda son los Bonos de Atención de Salud del FONASA de Chile, que es otro sistema.',
+        a:
+          'No: en Uruguay el FONASA no vende bonos ni admite la afiliación voluntaria de desempleados. No hay ninguna categoría así en la lista de beneficiarios del BPS ni en la Ley 18.211.\n' +
+          'Lo que tenés depende de dónde estés parado:\n' +
+          '- Si cobrás el seguro de paro: seguís con FONASA, porque del subsidio se descuenta el aporte.\n' +
+          '- Si no lo cobrás: la cobertura llega hasta el último día del mes en que te desvinculaste o en que terminó el subsidio, según la pregunta frecuente del BPS actualizada el 15 de setiembre de 2025.\n' +
+          'Después, las salidas son dos:\n' +
+          '- ASSE: gratis si los ingresos del hogar no superan 62 UR más 2,5 UR por integrante, o pagando la Cuota ASSE.\n' +
+          '- Tu mutualista: quedarte como socio individual.\n' +
+          'La única cuota que un particular le paga al FONASA es la de los hijos de 18 a 21 años, $ 3.513 por mes desde julio de 2026 según el cuadro del MSP.\n' +
+          'Los «bonos» de esa búsqueda son los Bonos de Atención de Salud del FONASA de Chile, que es otro sistema.',
       },
       {
         q: '¿Cuántos días duran los bonos de FONASA?',
@@ -2298,7 +2307,10 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         q: '¿Quién paga el aguinaldo si estoy incapacitado con certificado médico?',
-        a: 'El BPS, no tu empleador. El Decreto-Ley 14.407 (art. 28) manda pagar la parte proporcional del aguinaldo por el tiempo en subsidio, y la página del BPS (actualizada el 8 de setiembre de 2026) lo confirma: 70 % de la materia gravada, tope $ 67.754 (valor 01/2026), más la cuota parte de aguinaldo. Los días trabajados los liquida el empleador. En el BSE por accidente, ninguna fuente primaria dice quién liquida esa cuota parte: consultalo.',
+        a:
+          'El BPS, no tu empleador, paga la parte proporcional del aguinaldo por el tiempo en subsidio. Los días trabajados los liquida el empleador.\n' +
+          'Lo manda el Decreto-Ley 14.407 (art. 28) y lo confirma la página del BPS (actualizada el 8 de setiembre de 2026): 70 % de la materia gravada, tope $ 67.754 (valor 01/2026), más la cuota parte de aguinaldo.\n' +
+          'En el BSE por accidente, ninguna fuente primaria dice quién liquida esa cuota parte: consultalo.',
       },
       {
         q: '¿Me corresponde aguinaldo si estoy en negro?',
@@ -2306,7 +2318,14 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         q: '¿Qué pasa si no me pagan el aguinaldo a tiempo?',
-        a: 'Desde el día en que venció corre automáticamente un recargo del 10 % a tu favor (Ley 18.572, art. 29), y el empleador queda expuesto a una multa del doble del sueldo anual complementario (Ley 12.840, art. 7), que cobra el Estado. Con vínculo vigente denunciás en la Inspección General del Trabajo (Oficina 108, Juncal 1511); si ya te fuiste, en el Centro de Asesoramiento del MTSS; las liquidaciones las hace DINATRA (0800 7171). Tenés un año desde el cese.',
+        a:
+          'Desde el día en que venció corre automáticamente un recargo del 10 % a tu favor (Ley 18.572, art. 29).\n' +
+          'El empleador queda expuesto, además, a una multa del doble del sueldo anual complementario (Ley 12.840, art. 7), que cobra el Estado.\n' +
+          'Dónde ir según el caso:\n' +
+          '- Con vínculo vigente: denunciás en la Inspección General del Trabajo (Oficina 108, Juncal 1511).\n' +
+          '- Si ya te fuiste: denunciás en el Centro de Asesoramiento del MTSS.\n' +
+          '- Liquidaciones: las hace DINATRA (0800 7171).\n' +
+          'Tenés un año desde el cese.',
       },
       {
         q: '¿Cuántos días de aguinaldo corresponden por año?',
@@ -3196,7 +3215,12 @@ export const trabajoBpsGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Cuánto es la asignación familiar doble en 2026?',
-        a: 'En el régimen contributivo, $ 2.694 por mes por beneficiario si los ingresos del hogar no pasan de $ 50.502, y $ 1.348 si no pasan de $ 84.688: son el doble de los $ 1.347 y $ 674 que publica el BPS con vigencia 1/2026. En el Plan de Equidad no se duplica nada y el valor propio del beneficiario con discapacidad es de $ 3.837,89 por mes, también con vigencia 1/2026. Los tres son pesos y se ajustan, así que verificá la vigencia antes de hacer cuentas.',
+        a:
+          'En el régimen contributivo, $ 2.694 o $ 1.348 por mes por beneficiario, según los ingresos del hogar. En el Plan de Equidad no se duplica nada.\n' +
+          '- Si no pasan de $ 50.502: $ 2.694, el doble de los $ 1.347 que publica el BPS con vigencia 1/2026.\n' +
+          '- Si no pasan de $ 84.688: $ 1.348, el doble de los $ 674 de esa misma publicación.\n' +
+          '- Plan de Equidad: el valor propio del beneficiario con discapacidad es de $ 3.837,89 por mes, también con vigencia 1/2026.\n' +
+          'Los tres son pesos y se ajustan, así que verificá la vigencia antes de hacer cuentas.',
       },
       {
         q: '¿Hasta cuándo se puede pedir?',
@@ -3204,7 +3228,11 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         q: '¿Qué certificado hay que presentar?',
-        a: 'El de la Comisión Honoraria del Centro Martínez Visca (ex Patronato), que es el que nombran las dos fichas del BPS. En el Plan de Equidad, el literal D del artículo 6 de la Ley 18.227 agrega que la discapacidad se acredita con certificado de los servicios médicos del BPS y que, para la discapacidad psíquica de niños y adolescentes, también sirve el certificado del Registro creado por la Ley 13.711, con revisiones periódicas como máximo cada tres años.',
+        a:
+          'El de la Comisión Honoraria del Centro Martínez Visca (ex Patronato), que es el que nombran las dos fichas del BPS.\n' +
+          'En el Plan de Equidad, el literal D del artículo 6 de la Ley 18.227 agrega dos puntos:\n' +
+          '- Certificado del BPS: la discapacidad se acredita con certificado de los servicios médicos del BPS.\n' +
+          '- Discapacidad psíquica de niños y adolescentes: también sirve el certificado del Registro creado por la Ley 13.711, con revisiones periódicas como máximo cada tres años.',
       },
       {
         q: '¿Se pueden cobrar las dos asignaciones familiares a la vez?',
@@ -3516,7 +3544,16 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuánto se paga de aportes al BPS por una trabajadora doméstica?',
-        a: 'El aporte jubilatorio es del 22,5 % en total: 15 % que se le descuenta a la persona trabajadora y 7,5 % a cargo del hogar. Arriba de eso, FRL 0,10 % cada parte, el seguro de accidentes del BSE al 1,87 % patronal —que viene en la misma factura del BPS—, el fondo de garantía de créditos laborales al 0,025 % patronal y el fondo social al 0,03 % por parte, que es opcional. Fonasa no tiene un número único: la tasa personal va del 3 % al 8 % según cónyuge e hijos a cargo y la remuneración, y la patronal es 5 % más el complemento de cuota mutual.',
+        a:
+          'El aporte jubilatorio es del 22,5 % en total: 15 % que se le descuenta a la persona trabajadora y 7,5 % a cargo del hogar. Aparte van los otros aportes y Fonasa.\n' +
+          'Arriba del aporte jubilatorio se suman:\n' +
+          '- FRL: 0,10 % cada parte.\n' +
+          '- Seguro de accidentes del BSE: 1,87 % patronal, que viene en la misma factura del BPS.\n' +
+          '- Fondo de garantía de créditos laborales: 0,025 % patronal.\n' +
+          '- Fondo social: 0,03 % por parte, que es opcional.\n' +
+          'Fonasa no tiene un número único:\n' +
+          '- Tasa personal: va del 3 % al 8 % según cónyuge e hijos a cargo y la remuneración.\n' +
+          '- Tasa patronal: es 5 % más el complemento de cuota mutual.',
       },
       {
         q: '¿Cuándo hay que inscribirla en el BPS?',
@@ -3524,7 +3561,12 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuántas horas puede trabajar y qué descansos le corresponden?',
-        a: 'La Ley 18.065 limita la jornada a 8 horas diarias y 44 semanales. El descanso semanal es de 36 horas ininterrumpidas que comprenden todo el domingo, y las partes acuerdan el día del descanso restante. El descanso intermedio es de 30 minutos pagados en el régimen con retiro y de un mínimo de 2 horas, no remuneradas, sin retiro. Sin retiro hay además un descanso nocturno de 9 horas continuas que no se puede interrumpir.',
+        a:
+          'La Ley 18.065 limita la jornada a 8 horas diarias y 44 semanales. Los descansos son el semanal, el intermedio y, sin retiro, también el nocturno.\n' +
+          '- Descanso semanal: 36 horas ininterrumpidas que comprenden todo el domingo, y las partes acuerdan el día del descanso restante.\n' +
+          '- Descanso intermedio con retiro: 30 minutos pagados.\n' +
+          '- Descanso intermedio sin retiro: un mínimo de 2 horas, no remuneradas.\n' +
+          '- Descanso nocturno sin retiro: 9 horas continuas que no se puede interrumpir.',
       },
       {
         q: '¿Con cuántas horas accede a la mutualista?',
@@ -3798,7 +3840,12 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         q: '¿Puedo seguir cobrando el sueldo en efectivo?',
-        a: 'La modalidad no la elige una sola parte: el artículo 11 de la Ley 19.210 dice que se acuerda entre trabajador y empleador al inicio de la relación laboral y rige por un año, prorrogable por igual período si no se acuerda otra. Lo que la ley no derogó es el efectivo: el artículo 10 arranca con «sin perjuicio de la modalidad de pago en efectivo». Distinto es el derecho a elegir la institución, que ahí sí es tuyo y unilateral.',
+        a:
+          'Sí, si lo acordás con tu empleador: la ley no derogó el efectivo, pero la modalidad no la elige una sola parte.\n' +
+          '- Acuerdo: el artículo 11 de la Ley 19.210 dice que la modalidad se acuerda entre trabajador y empleador al inicio de la relación laboral.\n' +
+          '- Plazo: rige por un año, prorrogable por igual período si no se acuerda otra.\n' +
+          '- Efectivo: el artículo 10 arranca con «sin perjuicio de la modalidad de pago en efectivo».\n' +
+          'Distinto es el derecho a elegir la institución, que ahí sí es tuyo y unilateral.',
       },
       {
         q: '¿Cobro una jubilación: tengo el mismo derecho?',
@@ -4259,7 +4306,12 @@ export const trabajoBpsGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Hay una ley de acoso laboral en Uruguay?',
-        a: 'Hay una ley de acoso SEXUAL en el trabajo, que es la Ley 18.561, y su artículo 2 exige que la conducta sea «de naturaleza sexual»: el maltrato que no lo es queda fuera de esa ley. La norma vigente que abarca el acoso sin limitarlo a lo sexual es el Convenio 190 de la OIT, aprobado por la Ley 19.849. Y en la práctica no te quedás sin canal: el propio trámite del Ministerio de Trabajo nombra el «acoso moral» entre los casos que recibe. Si tu caso es puntual, la Oficina de Asesoramiento y Denuncias asesora antes de que denuncies.',
+        a:
+          'Hay una ley de acoso SEXUAL en el trabajo, que es la Ley 18.561. El maltrato que no es sexual queda fuera de esa ley, pero lo abarca el Convenio 190 de la OIT.\n' +
+          '- Ley 18.561: su artículo 2 exige que la conducta sea «de naturaleza sexual».\n' +
+          '- Convenio 190 de la OIT: aprobado por la Ley 19.849, es la norma vigente que abarca el acoso sin limitarlo a lo sexual.\n' +
+          'Y en la práctica no te quedás sin canal: el propio trámite del Ministerio de Trabajo nombra el «acoso moral» entre los casos que recibe.\n' +
+          'Si tu caso es puntual, la Oficina de Asesoramiento y Denuncias asesora antes de que denuncies.',
       },
       {
         q: '¿Cuánto sale denunciar acoso en el Ministerio de Trabajo?',
@@ -4271,11 +4323,18 @@ export const trabajoBpsGuides: readonly Guide[] = [
       },
       {
         q: '¿Me pueden despedir si denuncio?',
-        a: 'El artículo 12 de la Ley 18.561 dice que la persona afectada y los testigos no pueden ser despedidos ni sancionados, y presume —salvo prueba en contrario— que el despido o la sanción son represalia si caen dentro de los ciento ochenta días de presentada la denuncia en sede administrativa o judicial. Ese despido se califica de abusivo y paga la indemnización especial tarifada, con la salvaguarda de la notoria mala conducta.',
+        a:
+          'El artículo 12 de la Ley 18.561 dice que la persona afectada y los testigos no pueden ser despedidos ni sancionados.\n' +
+          'Presume, salvo prueba en contrario, que el despido o la sanción son represalia si caen dentro de los ciento ochenta días de presentada la denuncia en sede administrativa o judicial.\n' +
+          'El despido que se presume represalia se califica de abusivo y paga la indemnización especial tarifada, con la salvaguarda de la notoria mala conducta.',
       },
       {
         q: 'Si el acoso fue sexual, ¿cuánto se cobra?',
-        a: 'El artículo 11 da dos opciones y hay que elegir una. Reclamar una indemnización por daño moral de un mínimo de seis mensualidades según la última remuneración, o considerarse indirectamente despedido/a: en ese caso el despido es abusivo y suma una indemnización especial tarifada de seis mensualidades que la ley declara acumulable a la indemnización común. Como se calculan sobre tu última remuneración, el monto en pesos sale de tu recibo.',
+        a:
+          'Un mínimo de seis mensualidades. El artículo 11 da dos opciones y hay que elegir una:\n' +
+          '- Daño moral: reclamar una indemnización de ese mínimo, según la última remuneración.\n' +
+          '- Despido indirecto: considerarse indirectamente despedido/a. El despido es abusivo y suma una indemnización especial tarifada de seis mensualidades, que la ley declara acumulable a la indemnización común.\n' +
+          'Como se calculan sobre tu última remuneración, el monto en pesos sale de tu recibo.',
       },
       {
         q: '¿Tiene que haber un protocolo en mi trabajo?',

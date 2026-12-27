@@ -587,21 +587,27 @@
             </tr>
           </tbody>
         </VTable>
-        <p class="text-caption tool-muted mt-3 mb-0">
-          Todo el cálculo va en dólares, y no es una simplificación: lo dice la ley, no el decreto.
-          «Para los bienes situados en el exterior, el costo fiscal se determinará considerando el
-          valor en la moneda en que se realizó la referida inversión, valuada a la cotización del
-          día anterior al de la enajenación» —
-          <a
-            href="https://www.impo.com.uy/bases/todgi-2023/7-2024"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="tool-link"
-            >Título 7, art. 32</a
-          >, inciso agregado por la Ley 20.446 (art. 651 num. 2). Costo y precio se convierten con
-          el mismo tipo de cambio, así que
-          <strong>la devaluación del peso no genera renta gravada</strong>.
-        </p>
+        <ProseText class="text-caption tool-muted mt-3 mb-0"
+          ><p>
+            Todo el cálculo va en dólares, y no es una simplificación: lo dice la ley, no el
+            decreto.
+          </p>
+          <p>
+            «Para los bienes situados en el exterior, el costo fiscal se determinará considerando el
+            valor en la moneda en que se realizó la referida inversión, valuada a la cotización del
+            día anterior al de la enajenación» (<a
+              href="https://www.impo.com.uy/bases/todgi-2023/7-2024"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tool-link"
+              >Título 7, art. 32</a
+            >, inciso agregado por la Ley 20.446, art. 651 num. 2).
+          </p>
+          <p>
+            Costo y precio se convierten con el mismo tipo de cambio, así que
+            <strong>la devaluación del peso no genera renta gravada</strong>.
+          </p></ProseText
+        >
       </VCard>
 
       <!-- El estate tax: el riesgo más grande y menos mencionado, y no depende de hacer nada mal. -->
@@ -695,32 +701,62 @@
       <h2 class="cu-block-title">Qué NO te cobra Estados Unidos</h2>
       <BulletList>
         <li>
-          <strong>La ganancia de capital.</strong> Un no residente que estuvo
-          <strong>menos de {{ US_PRESENCE_DAYS_THRESHOLD }} días</strong> en EE.UU. durante el año
-          fiscal no paga impuesto estadounidense por vender acciones o ETFs,
-          <strong
-            >salvo que la ganancia esté efectivamente conectada con un negocio en EE.UU.</strong
+          <ProseText class="mb-0"
+            ><p>
+              <strong>La ganancia de capital.</strong> Un no residente que estuvo
+              <strong>menos de {{ US_PRESENCE_DAYS_THRESHOLD }} días</strong> en EE.UU. durante el
+              año fiscal no paga impuesto estadounidense por vender acciones o ETFs,
+              <strong
+                >salvo que la ganancia esté efectivamente conectada con un negocio en EE.UU.</strong
+              >
+            </p>
+            <BulletList
+              ><li>
+                <strong>Lo importante para un uruguayo:</strong> la exención
+                <strong>no viene de un tratado</strong>, viene del propio estatuto, así que la tenés
+                igual aunque Uruguay no tenga convenio.
+              </li>
+              <li>
+                <strong>Si estuviste 183 días o más:</strong> la regla se da vuelta y tu ganancia
+                neta paga {{ US_CAPITAL_GAIN_PCT_IF_PRESENT }}%, y aplica aun por operaciones hechas
+                estando fuera del país.
+              </li>
+              <li>
+                Es una regla de <strong>presencia física</strong>, no de residencia fiscal ni de
+                monto: no hay mínimo no imponible ni escalones.
+              </li></BulletList
+            >
+            <p>
+              <br />
+              La misma Pub. 519 lista además <strong>cuatro clases de ganancia</strong> que pagan
+              sin importar los 183 días:
+            </p>
+            <BulletList
+              ><li>Madera, carbón o mineral de hierro con interés económico retenido.</li>
+              <li>Pagos contingentes por patentes y derechos de autor.</li>
+              <li>Ciertas transferencias de patentes.</li>
+              <li>Las <strong>obligaciones con descuento de emisión (OID)</strong>.</li></BulletList
+            >
+            <p>Para un ETF de acciones no cambia nada; para uno de bonos OID, puede.</p></ProseText
           >
-          Y lo importante para un uruguayo: la exención <strong>no viene de un tratado</strong>,
-          viene del propio estatuto, así que la tenés igual aunque Uruguay no tenga convenio. La
-          regla se da vuelta si estuviste 183 días o más: ahí tu ganancia neta paga
-          {{ US_CAPITAL_GAIN_PCT_IF_PRESENT }}%, y aplica aun por operaciones hechas estando fuera
-          del país. Es una regla de <strong>presencia física</strong>, no de residencia fiscal ni de
-          monto: no hay mínimo no imponible ni escalones.
-          <br />
-          La misma Pub. 519 lista además <strong>cuatro clases de ganancia</strong> que pagan sin
-          importar los 183 días: madera, carbón o mineral de hierro con interés económico retenido,
-          pagos contingentes por patentes y derechos de autor, ciertas transferencias de patentes y
-          las <strong>obligaciones con descuento de emisión (OID)</strong>. Para un ETF de acciones
-          no cambia nada; para uno de bonos OID, puede.
         </li>
         <li>
-          <strong>Ningún impuesto por sacar la plata.</strong> El capital que vuelve no es renta.
-          Existe desde el 1 de enero de 2026 un impuesto federal del {{ US_REMITTANCE_TAX_PCT }}% a
-          las remesas, y por eso vale nombrarlo: el propio artículo lo limita a las transferencias
-          en las que el remitente <strong>entrega efectivo</strong>, giro postal o cheque de caja.
-          Un wire debitado de una cuenta de bróker o de banco no encaja. Sí le puede pegar a quien
-          mande plata a Uruguay desde un local de remesas pagando en efectivo.
+          <ProseText class="mb-0"
+            ><p>
+              <strong>Ningún impuesto por sacar la plata.</strong> El capital que vuelve no es
+              renta.
+            </p>
+            <p>
+              Existe desde el 1 de enero de 2026 un impuesto federal del
+              {{ US_REMITTANCE_TAX_PCT }}% a las remesas, y por eso vale nombrarlo: el propio
+              artículo lo limita a las transferencias en las que el remitente
+              <strong>entrega efectivo</strong>, giro postal o cheque de caja.
+            </p>
+            <p>
+              Un wire debitado de una cuenta de bróker o de banco no encaja. Sí le puede pegar a
+              quien mande plata a Uruguay desde un local de remesas pagando en efectivo.
+            </p></ProseText
+          >
         </li>
       </BulletList>
 
@@ -744,12 +780,22 @@
           <strong>vacía</strong>.
         </li>
         <li>
-          <strong>El W-8BEN igual hay que tenerlo, y vence.</strong> No sirve para invocar un
-          tratado que no existe, pero sí acredita que sos persona extranjera y reclama la excepción
-          al <em>backup withholding</em> sobre el producido de la venta. Vale desde la firma hasta
-          el <strong>último día del tercer año calendario siguiente</strong>, y hay que presentar
-          uno nuevo dentro de los 30 días de cualquier cambio de circunstancias. Si se te vence
-          mientras «dejás la plata un tiempo», el bróker pasa a retenerte por defecto.
+          <ProseText class="mb-0"
+            ><p>
+              <strong>El W-8BEN igual hay que tenerlo, y vence.</strong> No sirve para invocar un
+              tratado que no existe, pero sí acredita que sos persona extranjera y reclama la
+              excepción al <em>backup withholding</em> sobre el producido de la venta.
+            </p>
+            <p>
+              Vale desde la firma hasta el
+              <strong>último día del tercer año calendario siguiente</strong>, y hay que presentar
+              uno nuevo dentro de los 30 días de cualquier cambio de circunstancias.
+            </p>
+            <p>
+              Si se te vence mientras «dejás la plata un tiempo», el bróker pasa a retenerte por
+              defecto.
+            </p></ProseText
+          >
         </li>
         <li>
           <strong>Sin W-8BEN vigente, la retención muerde el bruto.</strong> El
@@ -799,29 +845,50 @@
         uruguayo <em>sin</em> tratado propio igual accede al 15%: usa el tratado de Irlanda, no el
         suyo.
       </p>
-      <p>
-        Y no muda el problema a Dublín. Irlanda no le retiene nada al inversor no residente, ni
-        sobre las distribuciones ni al vender. El camino que aplica a un ETF cotizado es el primero
-        y <strong>no lleva condición</strong>: las cuotapartes mantenidas en un
-        <strong>sistema de compensación reconocido</strong> —el caso de un ETF que se compra y vende
-        en bolsa— no requieren deducción de <em>exit tax</em> (párr. 4.2.3 del manual de Revenue).
-        Hay un segundo camino, el de los inversores no residentes de un fondo constituido a partir
-        del 1 de abril de 2000, pero ése <strong>sí tiene condición</strong>: la norma lo concede
-        <em
-          >siempre que el fondo tenga la declaración de no residencia antes del hecho imponible</em
+      <ProseText
+        ><p>
+          Y no muda el problema a Dublín. Irlanda no le retiene nada al inversor no residente, ni
+          sobre las distribuciones ni al vender.
+        </p>
+        <p>
+          Hay dos caminos. El que aplica a un ETF cotizado es el primero y
+          <strong>no lleva condición</strong>; el segundo <strong>sí tiene condición</strong>:
+        </p>
+        <BulletList
+          ><li>
+            <strong>Primer camino:</strong> las cuotapartes mantenidas en un
+            <strong>sistema de compensación reconocido</strong>, el caso de un ETF que se compra y
+            vende en bolsa, no requieren deducción de <em>exit tax</em> (párr. 4.2.3 del manual de
+            Revenue).
+          </li>
+          <li>
+            <strong>Segundo camino:</strong> el de los inversores no residentes de un fondo
+            constituido a partir del 1 de abril de 2000. La norma lo concede
+            <em
+              >siempre que el fondo tenga la declaración de no residencia antes del hecho
+              imponible</em
+            >
+            (párr. 4.2.8).
+          </li></BulletList
         >
-        (párr. 4.2.8). Irlanda tampoco cobra impuesto a la herencia sobre esas cuotapartes cuando ni
-        el causante ni el beneficiario son residentes irlandeses.
-      </p>
-      <p>
-        Del lado uruguayo, la herencia de cuotapartes de un fondo del exterior no paga:
-        <strong>el ITP grava las trasmisiones patrimoniales de bienes ubicados en el país</strong>,
-        y dentro de ellas la transmisión de <em>inmuebles</em> por causa de muerte (Título 19, art.
-        1º lit. E). No alcanza a estos activos. Con lo cual, para este activo concreto, la herencia
-        no paga impuesto sucesorio en ninguna de las tres jurisdicciones — pero eso es una
-        conclusión sobre cuotapartes de un fondo del exterior, no una regla general sobre cualquier
-        herencia.
-      </p>
+        <p>
+          Irlanda tampoco cobra impuesto a la herencia sobre esas cuotapartes cuando ni el causante
+          ni el beneficiario son residentes irlandeses.
+        </p></ProseText
+      >
+      <ProseText
+        ><p>Del lado uruguayo, la herencia de cuotapartes de un fondo del exterior no paga.</p>
+        <p>
+          <strong>El ITP grava las trasmisiones patrimoniales de bienes ubicados en el país</strong
+          >, y dentro de ellas la transmisión de <em>inmuebles</em> por causa de muerte (Título 19,
+          art. 1º lit. E). No alcanza a estos activos.
+        </p>
+        <p>
+          Con lo cual, para este activo concreto, la herencia no paga impuesto sucesorio en ninguna
+          de las tres jurisdicciones. Pero eso es una conclusión sobre cuotapartes de un fondo del
+          exterior, no una regla general sobre cualquier herencia.
+        </p></ProseText
+      >
       <p>
         Sobre el estate tax, el mecanismo es el mismo artículo que hace todo el trabajo: las
         acciones son bien situado en EE.UU. <strong>únicamente</strong> si las emitió una sociedad

@@ -224,16 +224,22 @@
 
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Lo que esta página no publica</h2>
-      <p class="text-body-2 soa-block mb-0">
-        Cuánto sale un SOA. El artículo 11 de la Ley 18.412 consagra la libertad de contratación:
-        cada aseguradora fija su prima y el Banco Central aprueba condiciones y primas de referencia
-        (art. 10). No hay una cifra oficial que citar, y una cuenta propia no sería un precio: sería
-        una estimación nuestra con apariencia de dato. Para el costo mensual de tener un auto, con
-        sus supuestos a la vista, está
-        <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
-          la comparación entre auto, moto y ómnibus</NuxtLink
-        >.
-      </p>
+      <ProseText class="text-body-2 soa-block mb-0"
+        ><p>
+          Cuánto sale un SOA. No hay una cifra oficial que citar, y una cuenta propia no sería un
+          precio: sería una estimación nuestra con apariencia de dato.
+        </p>
+        <p>
+          El artículo 11 de la Ley 18.412 consagra la libertad de contratación: cada aseguradora
+          fija su prima y el Banco Central aprueba condiciones y primas de referencia (art. 10).
+        </p>
+        <p>
+          Para el costo mensual de tener un auto, con sus supuestos a la vista, está
+          <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
+            la comparación entre auto, moto y ómnibus</NuxtLink
+          >.
+        </p></ProseText
+      >
     </section>
 
     <section class="cu-gap-below">

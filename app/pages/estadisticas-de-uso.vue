@@ -16,14 +16,24 @@
         </VBtn>
       </div>
     </div>
-    <p class="text-body-2 text-medium-emphasis mb-6">
-      Panel privado. Qué hace la gente en cada página y qué hay que arreglar primero, cruzando
-      Cloudflare, Google Analytics, la inspección de URLs de Search Console, las opiniones del sitio
-      y, cuando tengan su clave, Clarity, Bing y CrUX. Lo escribe el job
-      <code>currency-usage-insights</code> todos los días a las 09:21 de Uruguay y sólo lo ven las
-      cuentas de <code>NUXT_ADMIN_EMAILS</code>. Nada de esto se junta desde el navegador: el job
-      lee las APIs del lado del servidor.
-    </p>
+    <ProseText class="text-body-2 text-medium-emphasis mb-6"
+      ><p>Panel privado. Qué hace la gente en cada página y qué hay que arreglar primero.</p>
+      <p>Cruza estas fuentes:</p>
+      <BulletList
+        ><li>Cloudflare.</li>
+        <li>Google Analytics.</li>
+        <li>La inspección de URLs de Search Console.</li>
+        <li>Las opiniones del sitio.</li>
+        <li><strong>Cuando tengan su clave:</strong> Clarity, Bing y CrUX.</li></BulletList
+      >
+      <p>
+        Lo escribe el job <code>currency-usage-insights</code> todos los días a las 09:21 de Uruguay
+        y sólo lo ven las cuentas de <code>NUXT_ADMIN_EMAILS</code>.
+      </p>
+      <p>
+        Nada de esto se junta desde el navegador: el job lee las APIs del lado del servidor.
+      </p></ProseText
+    >
 
     <LoadingState v-if="pending" variant="block" class="mb-4" label="Cargando el tablero de uso…" />
 

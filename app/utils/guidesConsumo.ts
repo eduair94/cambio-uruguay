@@ -1107,11 +1107,19 @@ export const consumoGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Hacer título de auto o no?',
-        a: 'No es obligatorio: la inscripción es voluntaria y la carga de hacerla es del comprador (art. 85 de la Ley 16.871). Lo que da es protección frente a terceros, porque lo inscripto es oponible desde que se presenta al Registro (art. 54). Es distinta del documento de compraventa y del cambio de titular en la libreta. En Montevideo, el trámite común pide título inscripto o testimonio notarial; la vía iniciada por la persona vendedora tiene otras opciones documentales y un alcance limitado.',
+        a:
+          'No es obligatorio: la inscripción es voluntaria y la carga de hacerla es del comprador (art. 85 de la Ley 16.871).\n' +
+          '- Qué da: protección frente a terceros, porque lo inscripto es oponible desde que se presenta al Registro (art. 54).\n' +
+          '- De qué es distinta: del documento de compraventa y del cambio de titular en la libreta.\n' +
+          '- Trámite común en Montevideo: pide título inscripto o testimonio notarial.\n' +
+          '- Vía iniciada por la persona vendedora en Montevideo: tiene otras opciones documentales y un alcance limitado.',
       },
       {
         q: '¿Qué pasa si compro un auto sin títulos?',
-        a: 'Si no existe una inscripción antecedente, la compra de un usado puede presentarse como primera inscripción, con la documentación y certificación notarial que exige la DGR. Si ya hay antecedentes, hay que revisar la historia registral. La libreta a tu nombre no impide por sí sola un embargo: el manual admite que un oficio ingrese como primera inscripción sin controlar la coincidencia entre el embargado y el titular municipal.',
+        a:
+          'Si no existe una inscripción antecedente, la compra de un usado puede presentarse como primera inscripción, con la documentación y certificación notarial que exige la DGR. Si ya hay antecedentes, hay que revisar la historia registral.\n' +
+          'La libreta a tu nombre no impide por sí sola un embargo.\n' +
+          'El manual admite que un oficio ingrese como primera inscripción sin controlar la coincidencia entre el embargado y el titular municipal.',
       },
       {
         q: '¿Cuánto sale hacer el título de un auto?',
@@ -1127,7 +1135,11 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Puedo pasar la libreta a mi nombre sin título?',
-        a: 'Depende del departamento y del trámite. En Montevideo, la ficha común pide título inscripto definitivamente o testimonio notarial. El cambio iniciado por la persona vendedora admite otras opciones documentales y se limita a vehículos con afectación Particular, Transporte Profesional de Carga o Turismo; no elimina los demás requisitos de esa ficha. En Maldonado alcanza con que se presente el titular, un apoderado con carta poder certificada o el título original inscripto.',
+        a:
+          'Depende del departamento y del trámite.\n' +
+          '- Montevideo, ficha común: pide título inscripto definitivamente o testimonio notarial.\n' +
+          '- Montevideo, cambio iniciado por la persona vendedora: admite otras opciones documentales y no elimina los demás requisitos de esa ficha. Se limita a vehículos con afectación Particular, Transporte Profesional de Carga o Turismo.\n' +
+          '- Maldonado: alcanza con que se presente el titular, un apoderado con carta poder certificada o el título original inscripto.',
       },
     ],
     related: [

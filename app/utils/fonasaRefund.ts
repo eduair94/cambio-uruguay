@@ -136,7 +136,11 @@ export const CPE_FROM = CPE_CURRENT.from
  * La regla va sin cifras a propósito: el valor vive en `CPE_HISTORY`, con su decreto y su fecha.
  */
 export const CPE_ADJUSTMENT_RULE =
-  'Ese valor no queda fijo hasta el enero siguiente. El artículo 17 del Decreto 317/025 dispone que el costo promedio equivalente se ajusta en las mismas oportunidades que el Poder Ejecutivo determine para las cuotas salud, y que además, en enero de cada año, se recalcula incorporando los cambios en las expectativas de vida de la población. En 2026 ya pasó una vez: el ajuste de cuotas de julio, el Decreto 163/026, movió el CPE en la misma fecha. El próximo cambio llega con el próximo ajuste de cuotas salud, no con el calendario.'
+  'Ese valor no queda fijo hasta el enero siguiente. El próximo cambio llega con el próximo ajuste de cuotas salud, no con el calendario.\n' +
+  'El artículo 17 del Decreto 317/025 dispone dos cosas sobre el costo promedio equivalente (CPE):\n' +
+  '- Ajuste: se hace en las mismas oportunidades que el Poder Ejecutivo determine para las cuotas salud.\n' +
+  '- Recálculo: además, en enero de cada año, se recalcula incorporando los cambios en las expectativas de vida de la población.\n' +
+  'En 2026 ya pasó una vez: el ajuste de cuotas de julio, el Decreto 163/026, movió el CPE en la misma fecha.'
 /** Ejercicio al que le corresponde ese CPE (el que se cobra al año siguiente). */
 export const CPE_EXERCISE = 2026
 

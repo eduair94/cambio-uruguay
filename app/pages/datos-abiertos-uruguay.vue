@@ -271,15 +271,22 @@
       >
         {{ copied === 'cita' ? 'Copiado' : 'Copiar el crédito' }}
       </VBtn>
-      <p class="text-body-1 mb-0">
-        Los <strong>avisos</strong> de <code>/api/datos/alquileres</code> y
-        <code>/api/datos/autos</code> no son nuestros: son de sus anunciantes y de los portales
-        donde se publicaron. Por eso la API devuelve una ficha mínima con el enlace a la ficha del
-        sitio —sin fotos, sin contactos y sin coordenadas— para buscar y enlazar, no para republicar
-        el directorio. Tampoco licenciamos la Guía de Precios de Mercado Libre que las páginas de
-        cada modelo muestran al lado de nuestras bandas: es de Mercado Libre, y por eso
-        <code>/api/datos/autos/precios</code> no la trae.
-      </p>
+      <ProseText class="text-body-1 mb-0"
+        ><p>
+          Los <strong>avisos</strong> de <code>/api/datos/alquileres</code> y
+          <code>/api/datos/autos</code> no son nuestros: son de sus anunciantes y de los portales
+          donde se publicaron.
+        </p>
+        <p>
+          Por eso la API devuelve una ficha mínima con el enlace a la ficha del sitio (sin fotos,
+          sin contactos y sin coordenadas) para buscar y enlazar, no para republicar el directorio.
+        </p>
+        <p>
+          Tampoco licenciamos la Guía de Precios de Mercado Libre que las páginas de cada modelo
+          muestran al lado de nuestras bandas: es de Mercado Libre, y por eso
+          <code>/api/datos/autos/precios</code> no la trae.
+        </p></ProseText
+      >
     </section>
 
     <section class="cu-gap-below" aria-labelledby="otras">

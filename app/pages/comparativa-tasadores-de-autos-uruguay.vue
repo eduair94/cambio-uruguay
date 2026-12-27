@@ -93,14 +93,19 @@
         modelo de un año antes a uno después, o tres; los nuestros, los del mismo año sin deuda ni
         choque declarados. Cada rango abre la página de donde sale.
       </p>
-      <p class="text-body-1 mt-4 mb-0">
-        En {{ summary.within2 }} de {{ summary.cars }} la diferencia es menor a 2&nbsp;%. La mayor
-        es la {{ summary.widest.name }} ({{ signed(summary.widest.gap, 0) }}), y no es casualidad:
-        con 238.000 km «típicos» y versiones 4x2 y 4x4 mezcladas, los dos rangos son enormes —el
-        suyo va de US$&nbsp;30.900 a 45.600 y el nuestro de 30.762 a 48.229—. Cuando dos tasadores
-        coinciden, el precio está bien establecido; cuando no, lo que hay es poca muestra o autos
-        distintos con el mismo nombre, y ningún número reemplaza abrir los avisos.
-      </p>
+      <ProseText class="text-body-1 mt-4 mb-0"
+        ><p>En {{ summary.within2 }} de {{ summary.cars }} la diferencia es menor a 2&nbsp;%.</p>
+        <p>
+          La mayor es la {{ summary.widest.name }} ({{ signed(summary.widest.gap, 0) }}), y no es
+          casualidad: con 238.000 km «típicos» y versiones 4x2 y 4x4 mezcladas, los dos rangos son
+          enormes. El suyo va de US$&nbsp;30.900 a 45.600 y el nuestro de 30.762 a 48.229.
+        </p>
+        <p>
+          Cuando dos tasadores coinciden, el precio está bien establecido; cuando no, lo que hay es
+          poca muestra o autos distintos con el mismo nombre, y ningún número reemplaza abrir los
+          avisos.
+        </p></ProseText
+      >
     </section>
 
     <section id="metodo" class="cu-gap-above">
@@ -182,15 +187,24 @@
           tres autos se quedaba sin número.
         </li>
         <li>
-          <strong>No era por falta de avisos.</strong> Revisamos la lectura antes de tocar la
-          cuenta: de Mercado Libre entran
-          {{ grouped(VALUATION_BACKTEST.unanswered.mercadoLibre.read) }} de los
-          {{ grouped(VALUATION_BACKTEST.unanswered.mercadoLibre.reported) }} que informa. Lo que
-          faltaba era sumar: un modelo con doce avisos repartidos en ocho años no junta cinco en
-          ninguno. Sumando los de los años vecinos, nuestro tasador llega al mismo
-          {{ signless(VALUATION_BACKTEST.ladder.coverage, 0) }}. Lo que sigue sin respuesta son,
-          sobre todo, {{ grouped(VALUATION_BACKTEST.unanswered.tinyModels.models) }} modelos con
-          menos de cinco avisos en total: ahí ningún método tiene con qué.
+          <ProseText class="mb-0"
+            ><p>
+              <strong>No era por falta de avisos.</strong> Revisamos la lectura antes de tocar la
+              cuenta: de Mercado Libre entran
+              {{ grouped(VALUATION_BACKTEST.unanswered.mercadoLibre.read) }} de los
+              {{ grouped(VALUATION_BACKTEST.unanswered.mercadoLibre.reported) }} que informa.
+            </p>
+            <p>
+              Lo que faltaba era sumar: un modelo con doce avisos repartidos en ocho años no junta
+              cinco en ninguno. Sumando los de los años vecinos, nuestro tasador llega al mismo
+              {{ signless(VALUATION_BACKTEST.ladder.coverage, 0) }}.
+            </p>
+            <p>
+              Lo que sigue sin respuesta son, sobre todo,
+              {{ grouped(VALUATION_BACKTEST.unanswered.tinyModels.models) }} modelos con menos de
+              cinco avisos en total: ahí ningún método tiene con qué.
+            </p></ProseText
+          >
         </li>
         <li>
           <strong>La recta se rompe con pocos datos.</strong> En

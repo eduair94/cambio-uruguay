@@ -431,19 +431,43 @@ export const comoSaberSiTengoDeudasGuide: Guide = {
   faqs: [
     {
       q: '¿Dónde puedo averiguar todas las deudas que tengo?',
-      a: 'En ningún lugar único: no hay un organismo que junte todas las deudas de una persona. Lo más cerca son dos registros que reúnen a muchos acreedores, la Central de Riesgos del Banco Central, con bancos, financieras y administradoras de crédito, y el Clearing de Informes de Equifax, con lo que le informan los acreedores que reportan a esa base. Lo demás se consulta en cada acreedor: la patente en el SUCIVE, los tributos en tu intendencia, el BPS y la DGI con tu usuario, y UTE, OSE y Antel con el número de cuenta o por teléfono.',
+      a:
+        'En ningún lugar único: no hay un organismo que junte todas las deudas de una persona. Lo más cerca son dos registros que reúnen a muchos acreedores, la Central de Riesgos del Banco Central y el Clearing de Informes de Equifax.\n' +
+        '- Central de Riesgos: con bancos, financieras y administradoras de crédito.\n' +
+        '- Clearing de Informes: con lo que le informan los acreedores que reportan a esa base.\n' +
+        'Lo demás se consulta en cada acreedor:\n' +
+        '- Patente: en el SUCIVE.\n' +
+        '- Tributos: en tu intendencia.\n' +
+        '- BPS y DGI: con tu usuario.\n' +
+        '- UTE, OSE y Antel: con el número de cuenta o por teléfono.',
     },
     {
       q: '¿Cómo saber si tengo deudas con mi número de cédula?',
-      a: 'Con el número de documento se buscan dos cosas: la Central de Riesgos del BCU, que primero te pide crear una cuenta con tu correo y después el tipo y número de documento, el mes y el año y una pregunta de seguridad, y el informe del Clearing, que se pide acreditando tu identidad. Las demás consultas no salen con la cédula sola: el SUCIVE busca por matrícula y padrón, la Intendencia de Montevideo por el número de cuenta corriente de cada tributo, y UTE y OSE por el número de cuenta de la factura.',
+      a:
+        'Con el número de documento se buscan dos cosas: la Central de Riesgos del BCU y el informe del Clearing. Las demás consultas no salen con la cédula sola.\n' +
+        '- Central de Riesgos del BCU: primero te pide crear una cuenta con tu correo y después el tipo y número de documento, el mes y el año y una pregunta de seguridad.\n' +
+        '- Informe del Clearing: se pide acreditando tu identidad.\n' +
+        'Las demás consultas se buscan con otros datos:\n' +
+        '- SUCIVE: por matrícula y padrón.\n' +
+        '- Intendencia de Montevideo: por el número de cuenta corriente de cada tributo.\n' +
+        '- UTE y OSE: por el número de cuenta de la factura.',
     },
     {
       q: '¿Es gratis consultar si tengo deudas?',
-      a: 'Casi siempre. La Ley 18.331 (artículo 14) hace gratuito el acceso a lo que una base de datos tenga de vos, a intervalos de seis meses, y la Intendencia de Montevideo dice que su consulta de deudas «no tiene costo». En las consultas del BCU, el SUCIVE, UTE y OSE que abrimos el 21 de octubre de 2026 no apareció ningún cobro para entrar. Lo que se paga es el informe de Equifax por internet o en las redes de cobranza, y algunos certificados, como la constancia de deuda por obra de red de OSE, que cuesta 1 UR más IVA.',
+      a:
+        'Casi siempre. Lo que se paga es el informe de Equifax por internet o en las redes de cobranza, y algunos certificados, como la constancia de deuda por obra de red de OSE, que cuesta 1 UR más IVA.\n' +
+        'Lo que es gratis o no mostró costo:\n' +
+        '- Bases de datos: la Ley 18.331 (artículo 14) hace gratuito el acceso a lo que una base de datos tenga de vos, a intervalos de seis meses.\n' +
+        '- Intendencia de Montevideo: dice que su consulta de deudas «no tiene costo».\n' +
+        '- BCU, SUCIVE, UTE y OSE: en las consultas que abrimos el 21 de octubre de 2026 no apareció ningún cobro para entrar.',
     },
     {
       q: '¿Cuánto tiempo queda registrada una deuda?',
-      a: 'En el Clearing, una deuda impaga puede figurar cinco años desde que se incorpora, y si sigue impaga el acreedor puede pedir por única vez otros cinco, dentro de los treinta días anteriores al vencimiento. Si la pagaste, queda registrada como cancelada hasta cinco años desde el pago, sin renovación (Ley 18.331, art. 22), y según la guía de IMPO y la propia Equifax, el Clearing la conserva tres años. En la Central de Riesgos del BCU no se publican las deudas con más de 15 años de su vencimiento, ni las prescriptas ni las extinguidas por remisión.',
+      a:
+        'En el Clearing, una deuda impaga puede figurar cinco años desde que se incorpora, y otros cinco si sigue impaga y el acreedor lo pide. En la Central de Riesgos del BCU no se publican las deudas con más de 15 años de su vencimiento.\n' +
+        '- Renovación en el Clearing: el acreedor puede pedirla por única vez, dentro de los treinta días anteriores al vencimiento.\n' +
+        '- Si la pagaste: queda registrada como cancelada hasta cinco años desde el pago, sin renovación (Ley 18.331, art. 22), y según la guía de IMPO y la propia Equifax, el Clearing la conserva tres años.\n' +
+        '- Otras que el BCU no publica: las prescriptas y las extinguidas por remisión.',
     },
     {
       q: '¿Cómo saber si tengo deudas con BPS?',
@@ -451,11 +475,23 @@ export const comoSaberSiTengoDeudasGuide: Guide = {
     },
     {
       q: '¿Cómo saber si tengo deudas con DGI?',
-      a: 'Entrando a los servicios en línea como usuario registrado, con tu cédula y la clave o con la cédula electrónica: ahí están la bandeja de comunicaciones, las declaraciones presentadas, los pagos y los convenios y facilidades de pago. Si presentaste una declaración de IRPF o IASS, la clave se genera en línea con tu cédula, tu fecha de nacimiento y el total de ingresos de la última declaración; si no, se pide con la cédula en Abitab o en la DGI. El teléfono de la DGI es el 1344.',
+      a:
+        'Entrando a los servicios en línea como usuario registrado, con tu cédula y la clave o con la cédula electrónica.\n' +
+        'Ahí están la bandeja de comunicaciones, las declaraciones presentadas, los pagos y los convenios y facilidades de pago.\n' +
+        'La clave se consigue de dos formas:\n' +
+        '- Si presentaste una declaración de IRPF o IASS: se genera en línea con tu cédula, tu fecha de nacimiento y el total de ingresos de la última declaración.\n' +
+        '- Si no: se pide con la cédula en Abitab o en la DGI.\n' +
+        'El teléfono de la DGI es el 1344.',
     },
     {
       q: '¿Cómo consulto la deuda con la Intendencia de Montevideo?',
-      a: 'Con el trámite Información de deudas, que muestra los saldos vencidos y a vencer de tus cuentas de tributos y no tiene costo. En línea entrás con usuario ID Uruguay o con la cédula electrónica y cargás el número de cuenta corriente, que es distinto para cada tributo y figura en la factura. Sin ese número, podés escribir al WhatsApp 099 019 500 («chatear» y la opción Tributos), llamar al 1950 3000, opción 2, o ir a un centro comunal zonal.',
+      a:
+        'Con el trámite Información de deudas, que muestra los saldos vencidos y a vencer de tus cuentas de tributos y no tiene costo.\n' +
+        'En línea entrás con usuario ID Uruguay o con la cédula electrónica y cargás el número de cuenta corriente, que es distinto para cada tributo y figura en la factura.\n' +
+        'Sin ese número, tenés tres opciones:\n' +
+        '- WhatsApp: podés escribir al 099 019 500 («chatear» y la opción Tributos).\n' +
+        '- Teléfono: podés llamar al 1950 3000, opción 2.\n' +
+        '- En persona: podés ir a un centro comunal zonal.',
     },
   ],
   related: [
@@ -1227,11 +1263,24 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       q: '¿Cuánto demora en llegar un pedido de Shein a Uruguay?',
-      a: `Entre ${SHEIN_TOTAL_MIN_DAYS} y ${SHEIN_TOTAL_MAX_DAYS} días laborables desde que pagás, según Shein: de ${SHEIN_PROCESSING_DAYS[0]} a ${SHEIN_PROCESSING_DAYS[1]} días de procesado más ${SHEIN_STD_TRANSIT_DAYS[0]} a ${SHEIN_STD_TRANSIT_DAYS[1]} días laborables de envío estándar. Es una estimación que puede estirarse por vuelos, preventas, clima o temporada alta, y Shein no dice si incluye el paso por la aduana uruguaya. Si 48 horas después de la fecha estimada no llegó, Shein pide que contactes a su atención al cliente; tenés 90 días desde la fecha de pago para reclamar.`,
+      a:
+        `Entre ${SHEIN_TOTAL_MIN_DAYS} y ${SHEIN_TOTAL_MAX_DAYS} días laborables desde que pagás, según Shein.\n` +
+        `- Procesado: de ${SHEIN_PROCESSING_DAYS[0]} a ${SHEIN_PROCESSING_DAYS[1]} días.\n` +
+        `- Envío estándar: de ${SHEIN_STD_TRANSIT_DAYS[0]} a ${SHEIN_STD_TRANSIT_DAYS[1]} días laborables más.\n` +
+        '- Posibles demoras: es una estimación que puede estirarse por vuelos, preventas, clima o temporada alta.\n' +
+        '- Aduana uruguaya: Shein no dice si la estimación incluye ese paso.\n' +
+        '- Si no llegó 48 horas después de la fecha estimada: Shein pide que contactes a su atención al cliente.\n' +
+        '- Plazo para reclamar: tenés 90 días desde la fecha de pago.',
     },
     {
       q: '¿Cuánto pago de impuestos por un pedido de Shein?',
-      a: `Con la franquicia pagás IVA del ${IVA_PCT} sobre la factura, envío incluido, con un mínimo de ${IVA_FLOOR} por envío. En una factura de hasta ${sheinUsd(SHEIN_FLOOR_UP_TO_USD)} pagás el mínimo: ${sheinUsd(EJ_75.cart)} de ropa más ${sheinUsd(EJ_75.shipping)} de envío terminan en ${sheinUsd(EJ_75.total)}, y ${sheinUsd(EJ_80.cart)}, con envío gratis, en ${sheinUsd(EJ_80.total)}. Si ya usaste los tres envíos del año o el cupo, pagás la prestación única del ${SIMPLIFIED_RATE_PCT} % sobre la factura en lugar del IVA. Lo liquida y lo cobra el operador postal o courier que trae el paquete, no Shein.`,
+      a:
+        `Con la franquicia pagás IVA del ${IVA_PCT} sobre la factura, envío incluido, con un mínimo de ${IVA_FLOOR} por envío.\n` +
+        `En una factura de hasta ${sheinUsd(SHEIN_FLOOR_UP_TO_USD)} pagás el mínimo. Dos ejemplos:\n` +
+        `- Con envío pago: ${sheinUsd(EJ_75.cart)} de ropa más ${sheinUsd(EJ_75.shipping)} de envío terminan en ${sheinUsd(EJ_75.total)}.\n` +
+        `- Con envío gratis: ${sheinUsd(EJ_80.cart)} terminan en ${sheinUsd(EJ_80.total)}.\n` +
+        `Si ya usaste los tres envíos del año o el cupo, pagás la prestación única del ${SIMPLIFIED_RATE_PCT} % sobre la factura en lugar del IVA.\n` +
+        'Lo liquida y lo cobra el operador postal o courier que trae el paquete, no Shein.',
     },
     {
       q: '¿Los precios de Shein son en dólares o en pesos?',
@@ -1239,7 +1288,15 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       q: '¿Por qué me piden la cédula después de comprar en Shein?',
-      a: 'Porque el operador postal o courier que trae el paquete lo declara ante la Aduana, y el Decreto 50/026 lo obliga a registrar tu número de documento, tu nombre completo y el del titular del medio de pago, tu domicilio y, de la tarjeta, el tipo, el emisor y los cuatro últimos dígitos (art. 9). La Aduana nunca pide el número completo de la tarjeta ni su código de seguridad, y el envío no se libera hasta que los datos sean correctos.',
+      a:
+        'Porque el operador postal o courier que trae el paquete lo declara ante la Aduana, y el Decreto 50/026 lo obliga a registrar tus datos (art. 9).\n' +
+        'Los datos que tiene que registrar son:\n' +
+        '- Identidad: tu número de documento y tu nombre completo.\n' +
+        '- Medio de pago: el nombre completo del titular.\n' +
+        '- Domicilio: el tuyo.\n' +
+        '- Tarjeta: el tipo, el emisor y los cuatro últimos dígitos.\n' +
+        'La Aduana nunca pide el número completo de la tarjeta ni su código de seguridad.\n' +
+        'El envío no se libera hasta que los datos sean correctos.',
     },
     {
       q: '¿Hay una tienda de Shein en Uruguay?',
@@ -1247,11 +1304,21 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       q: '¿Necesito casillero para comprar en Shein desde Uruguay?',
-      a: 'No hace falta: Shein entrega directo en Uruguay. Y no cuentes con que el casillero te saque el IVA: la exoneración de los envíos desde Estados Unidos exige que los embarque un vendedor residente fiscal en ese país con destino a Uruguay, y eso se acredita con la factura (Decreto 50/026, art. 3). Comprando con tu dirección en Uruguay, los términos de Shein nombran como vendedora a Fashion Choice Pte. Ltd.; con una dirección de Miami te pueden redirigir al sitio de Estados Unidos, con sus propios términos y su propio vendedor. Lo que el casillero sí agrega es el flete del courier.',
+      a:
+        'No hace falta: Shein entrega directo en Uruguay. Y no cuentes con que el casillero te saque el IVA.\n' +
+        'La exoneración de los envíos desde Estados Unidos exige que los embarque un vendedor residente fiscal en ese país con destino a Uruguay, y eso se acredita con la factura (Decreto 50/026, art. 3).\n' +
+        'El vendedor puede cambiar según la dirección que uses:\n' +
+        '- Con tu dirección en Uruguay: los términos de Shein nombran como vendedora a Fashion Choice Pte. Ltd.\n' +
+        '- Con una dirección de Miami: te pueden redirigir al sitio de Estados Unidos, con sus propios términos y su propio vendedor.\n' +
+        'Lo que el casillero sí agrega es el flete del courier.',
     },
     {
       q: '¿Se puede traer maquillaje de Shein a Uruguay?',
-      a: `Sí, pero no como un paquete común: lo gravado por IMESI, como el maquillaje y los perfumes, queda fuera del régimen de envíos postales (Decreto 50/026, art. 7), o sea sin franquicia ni prestación única del ${SIMPLIFIED_RATE_PCT} %. Según la Aduana, rige el régimen general de importación y hace falta un despachante de aduana para liberar el envío, después de pagar los tributos. Si algo así llega sin despachar, el decreto te deja devolverlo a tu costo dentro de los 30 días, siempre que no hayas incumplido la normativa vigente.`,
+      a:
+        'Sí, pero no como un paquete común: lo gravado por IMESI, como el maquillaje y los perfumes, queda fuera del régimen de envíos postales (Decreto 50/026, art. 7).\n' +
+        `- Qué perdés: al quedar fuera de ese régimen, no hay franquicia ni prestación única del ${SIMPLIFIED_RATE_PCT} %.\n` +
+        '- Cómo se libera el envío: según la Aduana, rige el régimen general de importación y hace falta un despachante de aduana, después de pagar los tributos.\n' +
+        '- Si llega sin despachar: el decreto te deja devolverlo a tu costo dentro de los 30 días, siempre que no hayas incumplido la normativa vigente.',
     },
     {
       q: '¿Shein me cobra los impuestos cuando compro?',
@@ -1259,7 +1326,10 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       q: '¿Cómo devuelvo algo a Shein desde Uruguay?',
-      a: 'Desde "Mis pedidos", dentro de los 30 días desde que lo recibiste y con la prenda sin usar, sin lavar y con sus etiquetas. El único método que figura es la devolución autogestionada: el envío de vuelta lo pagás vos y Shein dice que no lo reembolsa, salvo las excepciones de su política. La salida al exterior la registra el operador postal y, si su valor no pasa de US$ 200, está exenta de tributos (Decreto 50/026, art. 10).',
+      a:
+        'Desde "Mis pedidos", dentro de los 30 días desde que lo recibiste y con la prenda sin usar, sin lavar y con sus etiquetas.\n' +
+        'El único método que figura es la devolución autogestionada: el envío de vuelta lo pagás vos y Shein dice que no lo reembolsa, salvo las excepciones de su política.\n' +
+        'La salida al exterior la registra el operador postal y, si su valor no pasa de US$ 200, está exenta de tributos (Decreto 50/026, art. 10).',
     },
     {
       q: '¿Puedo pagar Shein con la tarjeta de otra persona?',
@@ -2062,7 +2132,12 @@ export const irpfDeAlquileresGuide: Guide = {
     },
     {
       q: '¿Hay devolución de IRPF por alquileres?',
-      a: `Para el dueño, sí, si declarás por lo real: cuando lo que te retuvieron o anticipaste supera el impuesto, el excedente se imputa a otras obligaciones tributarias o se pide en devolución (Resolución DGI 662/007, numeral 2), por ejemplo cuando tus gastos deducibles pasan del ${P125} del alquiler. Si dejás el ${P105} como definitivo, no presentás declaración por esas rentas. Del lado del inquilino está el crédito de hasta el 8 % del alquiler de su vivienda permanente, que descuenta de su IRPF en la declaración jurada identificando al arrendador.`,
+      a:
+        'Para el dueño, sí, si declarás por lo real y lo que te retuvieron o anticipaste supera el impuesto. Del lado del inquilino hay un crédito que se descuenta del IRPF.\n' +
+        'Así funciona en cada caso:\n' +
+        `- Dueño que declara por lo real: el excedente se imputa a otras obligaciones tributarias o se pide en devolución (Resolución DGI 662/007, numeral 2), por ejemplo cuando tus gastos deducibles pasan del ${P125} del alquiler.\n` +
+        `- Dueño que deja el ${P105} como definitivo: no presentás declaración por esas rentas.\n` +
+        '- Inquilino: el crédito es de hasta el 8 % del alquiler de su vivienda permanente y lo descuenta en la declaración jurada identificando al arrendador.',
     },
   ],
   related: [

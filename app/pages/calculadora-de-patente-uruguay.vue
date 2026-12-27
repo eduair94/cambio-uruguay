@@ -199,16 +199,32 @@
               {{ uyu(declared.minUyu) }} a {{ uyu(declared.maxUyu) }} según la versión.
             </li>
             <li v-else-if="estimated" data-testid="patente-estimated">
-              <strong>Es una estimación:</strong> usamos la mediana de lo que se pide hoy por
-              {{ estimatedLabel }} ({{ usd(valueUsd) }}, {{ marketRow?.n }} avisos). El aforo
-              oficial suele ser <strong>más alto</strong>: para 2027 quedó congelado en los valores
-              de 2026, que se fijaron con precios de setiembre de 2025, y lo que se pide por los
-              usados bajó desde entonces. En los {{ aforoGap.cases }} casos con valor imponible
-              publicado que pudimos comparar, quedó entre {{ percent(aforoGap.low) }} y
-              {{ percent(aforoGap.high) }} por encima de la mediana de hoy. Por eso el cálculo ya
-              suma un {{ percent(CAR_PATENTE_DEFAULT_FACTOR - 1) }}, lo que los avisos que declaran
-              su patente muestran de más en la mediana.
-              <NuxtLink :to="aforoTo">Ver los casos</NuxtLink>.
+              <ProseText class="mb-0"
+                ><p>
+                  <strong>Es una estimación:</strong> usamos la mediana de lo que se pide hoy por
+                  {{ estimatedLabel }} ({{ usd(valueUsd) }}, {{ marketRow?.n }} avisos). El aforo
+                  oficial suele ser <strong>más alto</strong>.
+                </p>
+                <BulletList
+                  ><li>
+                    <strong>Por qué es más alto:</strong> para 2027 el aforo quedó congelado en los
+                    valores de 2026, que se fijaron con precios de setiembre de 2025, y lo que se
+                    pide por los usados bajó desde entonces.
+                  </li>
+                  <li>
+                    <strong>Cuánto más alto:</strong> en los {{ aforoGap.cases }} casos con valor
+                    imponible publicado que pudimos comparar, quedó entre
+                    {{ percent(aforoGap.low) }} y {{ percent(aforoGap.high) }} por encima de la
+                    mediana de hoy.
+                  </li>
+                  <li>
+                    <strong>Qué hace el cálculo:</strong> por eso ya suma un
+                    {{ percent(CAR_PATENTE_DEFAULT_FACTOR - 1) }}, lo que los avisos que declaran su
+                    patente muestran de más en la mediana.
+                    <NuxtLink :to="aforoTo">Ver los casos</NuxtLink>.
+                  </li></BulletList
+                ></ProseText
+              >
             </li>
             <li v-if="exerciseNote">{{ exerciseNote }}</li>
             <li v-if="rule.zeroKm && !rule.moto && choice.exercise === 2027">
@@ -247,12 +263,21 @@
       <h2 class="cu-section-title mb-3">Qué se resolvió para 2027</h2>
       <BulletList class="text-body-1">
         <li>
-          <strong>Vehículos a nafta o gasoil:</strong> «se mantiene el valor de la patente 2026 para
-          todas las categorías, sin ajustes». No se actualizó la tabla de aforos ni se aplicó
-          inflación: lo que pagaste en 2026 es lo que vas a pagar en 2027. Una duda: si empadronaste
-          un auto 0 km en 2026 pagaste 5 % sin IVA, y el texto ordenado de 2027 pone 4,5 % del valor
-          de mercado para todo lo empadronado hasta 2026, que da un poco más. El comunicado dice que
-          no hay ajustes; confirmá el tuyo en la consulta del SUCIVE.
+          <ProseText class="mb-0"
+            ><p>
+              <strong>Vehículos a nafta o gasoil:</strong> «se mantiene el valor de la patente 2026
+              para todas las categorías, sin ajustes». Lo que pagaste en 2026 es lo que vas a pagar
+              en 2027: no se actualizó la tabla de aforos ni se aplicó inflación.
+            </p>
+            <p>
+              Una duda: si empadronaste un auto 0 km en 2026 pagaste 5 % sin IVA, y el texto
+              ordenado de 2027 pone 4,5 % del valor de mercado para todo lo empadronado hasta 2026,
+              que da un poco más.
+            </p>
+            <p>
+              El comunicado dice que no hay ajustes; confirmá el tuyo en la consulta del SUCIVE.
+            </p></ProseText
+          >
         </li>
         <li>
           <strong>Eléctricos 0 km:</strong> dejan de tener una sola alícuota.

@@ -248,23 +248,37 @@
     <section class="mb-8">
       <h2 class="cu-block-title mb-3">Valor en aduana vs. precio de vidriera</h2>
       <VCard variant="flat" class="practica pa-5">
-        <p class="text-body-2 mb-3">
-          El decreto habla siempre de "valor en aduana en ocasión de la importación", nunca de
-          precio de venta. Según <strong>Martín Vallcorba</strong>, subsecretario del MEF
-          (1°/7/2026), US$ 19.000 de valor en aduana "equivale a un precio de venta al público de
-          entre 29.000 y 30.000 dólares, dependiendo del modelo", con precios finales "un 50&nbsp;%
-          o 60&nbsp;% mayores" al valor en aduana. Pero el propio Vallcorba aclaró el límite de esa
-          equivalencia: <strong>"no hay una regla única"</strong> para convertir el valor de aduana
-          en el precio que le llega al consumidor.
-        </p>
-        <p class="text-body-2 mb-0">
-          Por eso algunos medios titularon con "US$ 30.000 de precio de venta al público": no es una
-          invención de la prensa, es la traducción que dio el propio subsecretario. Pero la regla
-          del decreto sigue siendo el valor en aduana, y ese valor por modelo
-          <strong>no es público</strong>: no existe un canal donde un comprador pueda consultarlo.
-          Por eso esta página no publica una tabla "modelo → precio final": cualquiera que la
-          publique está estimando, no citando una fuente oficial.
-        </p>
+        <ProseText class="text-body-2 mb-3"
+          ><p>
+            El decreto habla siempre de "valor en aduana en ocasión de la importación", nunca de
+            precio de venta.
+          </p>
+          <p>
+            Según <strong>Martín Vallcorba</strong>, subsecretario del MEF (1°/7/2026), US$ 19.000
+            de valor en aduana "equivale a un precio de venta al público de entre 29.000 y 30.000
+            dólares, dependiendo del modelo", con precios finales "un 50&nbsp;% o 60&nbsp;% mayores"
+            al valor en aduana.
+          </p>
+          <p>
+            Pero el propio Vallcorba aclaró el límite de esa equivalencia:
+            <strong>"no hay una regla única"</strong> para convertir el valor de aduana en el precio
+            que le llega al consumidor.
+          </p></ProseText
+        >
+        <ProseText class="text-body-2 mb-0"
+          ><p>
+            Por eso algunos medios titularon con "US$ 30.000 de precio de venta al público": no es
+            una invención de la prensa, es la traducción que dio el propio subsecretario.
+          </p>
+          <p>
+            Pero la regla del decreto sigue siendo el valor en aduana, y ese valor por modelo
+            <strong>no es público</strong>: no existe un canal donde un comprador pueda consultarlo.
+          </p>
+          <p>
+            Por eso esta página no publica una tabla "modelo → precio final": cualquiera que la
+            publique está estimando, no citando una fuente oficial.
+          </p></ProseText
+        >
       </VCard>
     </section>
 

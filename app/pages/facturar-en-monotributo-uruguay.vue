@@ -285,16 +285,28 @@
           </tbody>
         </VTable>
       </div>
-      <p class="table-note">
-        «Sin FONASA» incluye
-        {{ formatUYU(MONO_APORTES_2026.composicion.seguroEnfermedadSinFonasa, 0) }}
-        de seguro de enfermedad sin cobertura médica (el 8 % de una BPC). «Cónyuge a cargo» es, en
-        palabras de BPS, el cónyuge o concubino que no tiene cobertura FONASA por su propia
-        actividad o pasividad y la recibe a través del titular: si tu pareja ya tiene FONASA por su
-        trabajo o jubilación, pagás la columna «sin cónyuge a cargo». Las columnas «sin hijos» salen
-        del PDF de detalle de BPS. El caso en que ambos cónyuges integran la misma empresa paga otro
-        monto, más alto, y no está en esta tabla.
-      </p>
+      <ProseText class="table-note"
+        ><p>
+          «Sin FONASA» incluye
+          {{ formatUYU(MONO_APORTES_2026.composicion.seguroEnfermedadSinFonasa, 0) }} de seguro de
+          enfermedad sin cobertura médica (el 8 % de una BPC).
+        </p>
+        <BulletList
+          ><li>
+            «Cónyuge a cargo»: es, en palabras de BPS, el cónyuge o concubino que no tiene cobertura
+            FONASA por su propia actividad o pasividad y la recibe a través del titular.
+          </li>
+          <li>
+            <strong>Pareja con FONASA propio:</strong> si tu pareja ya tiene FONASA por su trabajo o
+            jubilación, pagás la columna «sin cónyuge a cargo».
+          </li>
+          <li>Columnas «sin hijos»: salen del PDF de detalle de BPS.</li>
+          <li>
+            <strong>Ambos cónyuges en la misma empresa:</strong> el caso en que ambos la integran
+            paga otro monto, más alto, y no está en esta tabla.
+          </li></BulletList
+        ></ProseText
+      >
       <p class="table-note">
         Las empresas que abrieron hasta el 31/12/2020 quedan en la ley 18.083: no tienen gradualidad
         y pagan siempre el monto pleno, el mismo de la fila «Desde el mes 25» de arriba.

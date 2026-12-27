@@ -169,17 +169,31 @@
         Son los únicos precios nuevos publicados hasta el
         {{ formatIsoDay(ANTEL_PLANS_VERIFIED_AT) }}. El resto sube 4,2 % en promedio.
       </p>
-      <p>
-        El comunicado de Antel dice además que aumenta la velocidad de subida de todos los planes de
-        fibra. No publica la lista. El cuadro que difundió El Observador es más corto: Fibra Básico
-        pasa de 30 a 100 Mbps y Fibra Plus de 40 a 150, mientras que los planes con límite y Ultra
-        Gamer quedan como estaban. Si tenés uno de esos, preguntá en el 123 antes de contar con la
-        mejora. En
-        <NuxtLink :to="localePath('/actualidad/tarifas-2027-ute-antel-ose')">
-          cuánto suben UTE, Antel y OSE en 2027
-        </NuxtLink>
-        está la cuenta de los tres servicios juntos.
-      </p>
+      <ProseText
+        ><p>
+          El comunicado de Antel dice además que aumenta la velocidad de subida de todos los planes
+          de fibra. No publica la lista.
+        </p>
+        <p>El cuadro que difundió El Observador es más corto:</p>
+        <BulletList
+          ><li><strong>Fibra Básico:</strong> pasa de 30 a 100 Mbps.</li>
+          <li><strong>Fibra Plus:</strong> pasa de 40 a 150 Mbps.</li>
+          <li>
+            <strong>Planes con límite y Ultra Gamer:</strong> quedan como estaban.
+          </li></BulletList
+        >
+        <p>
+          Si tenés un plan con límite o Ultra Gamer, preguntá en el 123 antes de contar con la
+          mejora.
+        </p>
+        <p>
+          En
+          <NuxtLink :to="localePath('/actualidad/tarifas-2027-ute-antel-ose')">
+            cuánto suben UTE, Antel y OSE en 2027
+          </NuxtLink>
+          está la cuenta de los tres servicios juntos.
+        </p></ProseText
+      >
     </PageSection>
 
     <PageSection id="contrato" title="Antes de firmar o de cambiar">

@@ -111,15 +111,27 @@
     <!-- Cuotas sin interés -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cuotas sin interés</h2>
-      <p class="mb-0" style="max-width: 72ch">
-        Ofrecer cuotas sin interés en código QR, link de pago o checkout suma un cargo fijo aparte
-        de la comisión base, sea que el comprador elija 3, 6, 9 o 12 cuotas:
-        <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.qr) }}&nbsp;% + IVA</strong> en QR y
-        <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.link) }}&nbsp;% + IVA</strong> en link de pago
-        y checkout. En Point Smart no hay recargo aparte: el costo de la financiación ya está
-        integrado en el porcentaje según el tramo de cuotas de la tabla de arriba. El recargo sale
-        de la ayuda de Mercado Pago leída el {{ helpVerifiedAt }}.
-      </p>
+      <ProseText class="mb-0" style="max-width: 72ch"
+        ><p>
+          Ofrecer cuotas sin interés en código QR, link de pago o checkout suma un cargo fijo aparte
+          de la comisión base, sea que el comprador elija 3, 6, 9 o 12 cuotas:
+        </p>
+        <BulletList
+          ><li>
+            <strong>En QR:</strong>
+            <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.qr) }}&nbsp;% + IVA</strong>.
+          </li>
+          <li>
+            <strong>En link de pago y checkout:</strong>
+            <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.link) }}&nbsp;% + IVA</strong>.
+          </li>
+          <li>
+            <strong>En Point Smart:</strong> no hay recargo aparte; el costo de la financiación ya
+            está integrado en el porcentaje según el tramo de cuotas de la tabla de arriba.
+          </li></BulletList
+        >
+        <p>El recargo sale de la ayuda de Mercado Pago leída el {{ helpVerifiedAt }}.</p></ProseText
+      >
     </section>
 
     <!-- Point: el aparato -->

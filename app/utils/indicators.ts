@@ -290,7 +290,11 @@ export const indicators: readonly Indicator[] = Object.freeze([
     shortDef:
       'La Unidad Previsional (UP) sigue a los salarios, no a la inflación, y cambia todos los días. Mirá su valor de hoy y pasalo a pesos.',
     whatItIs:
-      'La Unidad Previsional (UP) es una unidad de cuenta creada por la Ley N° 19.608, del 13 de abril de 2018. Arrancó valiendo exactamente $ 1,00 el último día del mes en que esa ley entró en vigencia y desde entonces cambia todos los días: cada mes acumula la misma variación que acumuló el Índice Medio de Salarios Nominales del mes anterior. Por eso sigue a los salarios y no a la inflación, que es lo que la separa de la Unidad Indexada; y a diferencia de la Unidad Reajustable, que se mueve una vez por mes, la UP se mueve todos los días.',
+      'La Unidad Previsional (UP) es una unidad de cuenta que cambia todos los días y sigue a los salarios, no a la inflación. Fue creada por la Ley N° 19.608, del 13 de abril de 2018.\n' +
+      '- Valor inicial: arrancó valiendo exactamente $ 1,00 el último día del mes en que esa ley entró en vigencia.\n' +
+      '- Cómo se ajusta: cada mes acumula la misma variación que acumuló el Índice Medio de Salarios Nominales del mes anterior.\n' +
+      '- Diferencia con la Unidad Indexada: la UP sigue a los salarios y la Unidad Indexada, a la inflación.\n' +
+      '- Diferencia con la Unidad Reajustable: la Unidad Reajustable se mueve una vez por mes; la UP, todos los días.',
     usedFor: [],
     useUnknown: {
       heading: '¿Para qué se usa? Las normas no lo dicen',

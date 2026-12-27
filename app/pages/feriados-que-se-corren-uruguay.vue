@@ -129,17 +129,29 @@
     <!-- Qué significa para cambiar plata -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Y para cambiar plata, ¿qué cambia?</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
-        Esto es lo que esta página <strong>no</strong> te puede decir: si abre tu casa de cambio.
-        Ninguna norma las obliga a cerrar en feriado ni a abrir, así que cada casa lo decide, y el
-        horario de un feriado no siempre es el que figura publicado. Lo que sí sirve saber de
-        antemano es <em>qué lunes</em> va a ser feriado, que es justamente lo que resuelve la tabla
-        de arriba. Si lo que buscás es el año entero ya resuelto —con Carnaval y Semana de Turismo,
-        que esta página no fecha porque la ley no les pone fecha—, está en
-        <NuxtLink :to="localePath('/feriados-2027-uruguay')" class="cu-link">
-          los feriados de 2027 y sus seis fines de semana largos</NuxtLink
-        >.
-      </p>
+      <ProseText class="section-intro text-medium-emphasis mb-5"
+        ><p>
+          Esto es lo que esta página <strong>no</strong> te puede decir: si abre tu casa de cambio.
+        </p>
+        <BulletList
+          ><li>
+            <strong>Abrir o cerrar:</strong> ninguna norma obliga a las casas de cambio a cerrar en
+            feriado ni a abrir, así que cada casa lo decide.
+          </li>
+          <li><strong>Horario de un feriado:</strong> no siempre es el que figura publicado.</li>
+          <li>
+            <strong>Lo que sí sirve saber de antemano:</strong> <em>qué lunes</em> va a ser feriado,
+            que es justamente lo que resuelve la tabla de arriba.
+          </li>
+          <li>
+            <strong>Si buscás el año entero ya resuelto:</strong> está en
+            <NuxtLink :to="localePath('/feriados-2027-uruguay')" class="cu-link">
+              los feriados de 2027 y sus seis fines de semana largos</NuxtLink
+            >, con Carnaval y Semana de Turismo, que esta página no fecha porque la ley no les pone
+            fecha.
+          </li></BulletList
+        ></ProseText
+      >
       <RowList>
         <RowItem :to="localePath('/casas-de-cambio-abiertas-fin-de-semana')">
           Casas abiertas fin de semana

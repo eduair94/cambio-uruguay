@@ -236,18 +236,37 @@
               >.
             </p>
             <VAlert type="success" variant="tonal" density="comfortable" class="mb-0">
-              <p class="text-body-2 itp-alert">
-                <strong>Vender para comprar otra sí tiene exoneración, pero del IRPF.</strong> Hacen
-                falta las cinco condiciones: que la vivienda vendida no pase de
-                {{ formatUi(IRPF_HOME_EXEMPTION.soldMaxUi) }} UI, que al menos el
-                {{ IRPF_HOME_EXEMPTION.reinvestedSharePercent }} % del precio vaya a la nueva, que
-                entre las dos operaciones no pasen más de
-                {{ IRPF_HOME_EXEMPTION.monthsBetween }} meses, que la nueva no pase de
-                {{ formatUi(IRPF_HOME_EXEMPTION.boughtMaxUi) }} UI y que las dos sean casa
-                habitación permanente. Y aun cumpliendo todo,
-                <strong>el escribano retiene igual</strong>: la devolución se le pide después a la
-                DGI.
-              </p>
+              <ProseText class="text-body-2 itp-alert"
+                ><p>
+                  <strong>Vender para comprar otra sí tiene exoneración, pero del IRPF.</strong>
+                  Hacen falta las cinco condiciones:
+                </p>
+                <BulletList
+                  ><li>
+                    <strong>Vivienda vendida:</strong> que no pase de
+                    {{ formatUi(IRPF_HOME_EXEMPTION.soldMaxUi) }} UI.
+                  </li>
+                  <li>
+                    <strong>Precio:</strong> que al menos el
+                    {{ IRPF_HOME_EXEMPTION.reinvestedSharePercent }} % vaya a la nueva.
+                  </li>
+                  <li>
+                    <strong>Plazo:</strong> que entre las dos operaciones no pasen más de
+                    {{ IRPF_HOME_EXEMPTION.monthsBetween }} meses.
+                  </li>
+                  <li>
+                    <strong>Vivienda nueva:</strong> que no pase de
+                    {{ formatUi(IRPF_HOME_EXEMPTION.boughtMaxUi) }} UI.
+                  </li>
+                  <li>
+                    <strong>Destino:</strong> que las dos sean casa habitación permanente.
+                  </li></BulletList
+                >
+                <p>
+                  Y aun cumpliendo todo, <strong>el escribano retiene igual</strong>: la devolución
+                  se le pide después a la DGI.
+                </p></ProseText
+              >
             </VAlert>
           </section>
 

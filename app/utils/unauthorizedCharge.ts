@@ -295,7 +295,9 @@ export const STOP_ACTIONS: StopAction[] = [
  * que le pedís al banco.
  */
 export const STOP_ACTIONS_GAP =
-  'No encontramos ninguna norma uruguaya que obligue al emisor a bloquear hacia adelante un cobro recurrente iniciado por un comercio. Buscamos en la Ley 19.731, la Ley 19.210, la Recopilación de Regulación y Control y la de Sistema de Pagos: no hay un «stop payment» genérico. Si querés certeza de que el cobro pare, la vía escrita es rescindir el contrato Y dar de baja o sustituir la tarjeta — no pedirle al banco que «lo frene».'
+  'No encontramos ninguna norma uruguaya que obligue al emisor a bloquear hacia adelante un cobro recurrente iniciado por un comercio.\n' +
+  'Buscamos en la Ley 19.731, la Ley 19.210, la Recopilación de Regulación y Control y la de Sistema de Pagos: no hay un «stop payment» genérico.\n' +
+  'Si querés certeza de que el cobro pare, la vía escrita es rescindir el contrato Y dar de baja o sustituir la tarjeta, no pedirle al banco que «lo frene».'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // La norma, citada
@@ -368,7 +370,9 @@ export const NORM_QUOTES: NormQuote[] = [
     quote: 'El pago del premio o de la primera cuota implicará la aceptación de su importe.',
     article: 'Ley 19.678, art. 6, inciso 4',
     useFor:
-      'Anticipalo, porque es la defensa estándar. Se contesta con lo que el artículo dice y con lo que no dice: acepta el IMPORTE, no la existencia de una renovación que nunca se pactó. Y en una relación de consumo choca de frente con el art. 31 lit. H de la Ley 17.250, que hace abusiva la cláusula que toma tu silencio por aceptación. Honestidad ante todo: no encontramos pronunciamiento uruguayo publicado que zanje esa tensión, así que es un argumento, no una certeza.',
+      'Anticipalo, porque es la defensa estándar. Se contesta con lo que el artículo dice y con lo que no dice: acepta el IMPORTE, no la existencia de una renovación que nunca se pactó.\n' +
+      'Y en una relación de consumo choca de frente con el art. 31 lit. H de la Ley 17.250, que hace abusiva la cláusula que toma tu silencio por aceptación.\n' +
+      'Honestidad ante todo: no encontramos pronunciamiento uruguayo publicado que zanje esa tensión, así que es un argumento, no una certeza.',
     sources: [
       {
         label: 'Ley 19.678 art. 6',

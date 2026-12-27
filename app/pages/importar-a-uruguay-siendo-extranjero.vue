@@ -189,15 +189,22 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
             </div>
             <div>
               <h3>La franquicia sí puede estar disponible</h3>
-              <p>
-                Hasta <strong>3 envíos</strong> y <strong>US$ 800 acumulados</strong> por año civil.
-                Exonera aranceles, no siempre impuestos: compras de Mercosur, China y otros orígenes
-                pagan IVA; las de EE.UU. pueden quedar sin IVA hasta US$ 200. Ese IVA también tiene
-                un <strong>piso de US$ 20 por envío</strong> (Título 10 del T.O. 2023, art. 13 lit.
-                B, inciso agregado por la Ley 20.446 art. 660), salvo que el envío esté integrado
-                exclusivamente por bienes cuya importación está exonerada. Ni el MEF ni la Aduana lo
-                mencionan al explicar la franquicia: lo citan sólo para el 60%.
-              </p>
+              <ProseText
+                ><p>
+                  Hasta <strong>3 envíos</strong> y <strong>US$ 800 acumulados</strong> por año
+                  civil. Exonera aranceles, no siempre impuestos: compras de Mercosur, China y otros
+                  orígenes pagan IVA; las de EE.UU. pueden quedar sin IVA hasta US$ 200.
+                </p>
+                <p>
+                  Ese IVA también tiene un <strong>piso de US$ 20 por envío</strong> (Título 10 del
+                  T.O. 2023, art. 13 lit. B, inciso agregado por la Ley 20.446 art. 660), salvo que
+                  el envío esté integrado exclusivamente por bienes cuya importación está exonerada.
+                </p>
+                <p>
+                  Ni el MEF ni la Aduana mencionan ese piso al explicar la franquicia: lo citan sólo
+                  para el 60%.
+                </p></ProseText
+              >
             </div>
           </article>
 

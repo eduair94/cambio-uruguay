@@ -105,26 +105,34 @@
         <!-- Quién está detrás -->
         <section id="autor" class="about-section">
           <h2 class="cu-section-title">{{ t('acerca.authorTitle') }}</h2>
-          <p class="about-prose">
-            Cambio Uruguay fue creado y es mantenido por
-            <a
-              class="about-link"
-              href="https://www.linkedin.com/in/eduardo-airaudo/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Eduardo Airaudo</a
-            >, desarrollador uruguayo, junto a un equipo que cuida que la información sea clara,
-            precisa y útil. El proyecto nació de una necesidad concreta: comparar cotizaciones sin
-            perder tiempo ni pagar de más. Si querés conocer al autor o ponerte en contacto, podés
-            hacerlo a través de su perfil profesional o de su
-            <a
-              class="about-link"
-              href="https://github.com/eduair94"
-              target="_blank"
-              rel="noopener noreferrer"
-              >perfil en GitHub</a
-            >, donde el código del sitio es público.
-          </p>
+          <ProseText class="about-prose"
+            ><p>
+              Cambio Uruguay fue creado y es mantenido por
+              <a
+                class="about-link"
+                href="https://www.linkedin.com/in/eduardo-airaudo/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Eduardo Airaudo</a
+              >, desarrollador uruguayo, junto a un equipo que cuida que la información sea clara,
+              precisa y útil.
+            </p>
+            <p>
+              El proyecto nació de una necesidad concreta: comparar cotizaciones sin perder tiempo
+              ni pagar de más.
+            </p>
+            <p>
+              Si querés conocer al autor o ponerte en contacto, podés hacerlo a través de su perfil
+              profesional o de su
+              <a
+                class="about-link"
+                href="https://github.com/eduair94"
+                target="_blank"
+                rel="noopener noreferrer"
+                >perfil en GitHub</a
+              >, donde el código del sitio es público.
+            </p></ProseText
+          >
         </section>
 
         <!-- Desde cuándo funcionamos: la prueba es de un tercero (Internet Archive), no nuestra.

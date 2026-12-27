@@ -137,14 +137,21 @@
           </tbody>
         </VTable>
       </VCard>
-      <p class="text-caption text-medium-emphasis mb-6">
-        Aprobadas por el Congreso de Intendentes el 14 de noviembre de 2025 para el ejercicio
-        {{ PATENTE_YEAR }}. Se revotan todos los años: el mecanismo queda, los números hay que
-        volver a mirarlos. Una aclaración sobre los eléctricos usados: la noticia del Congreso de
-        Intendentes dice «2,25% sobre Valor de Mercado» a secas y el artículo 2.1 del Texto Ordenado
-        del SUCIVE 2026 dice «2,25% del valor de mercado sin IVA». Esta tabla sigue al texto
-        ordenado, que es la norma, no a la nota de prensa.
-      </p>
+      <ProseText class="text-caption text-medium-emphasis mb-6"
+        ><p>
+          Aprobadas por el Congreso de Intendentes el 14 de noviembre de 2025 para el ejercicio
+          {{ PATENTE_YEAR }}. Se revotan todos los años: el mecanismo queda, los números hay que
+          volver a mirarlos.
+        </p>
+        <p>
+          Una aclaración sobre los eléctricos usados: la noticia del Congreso de Intendentes dice
+          «2,25% sobre Valor de Mercado» a secas y el artículo 2.1 del Texto Ordenado del SUCIVE
+          2026 dice «2,25% del valor de mercado sin IVA».
+        </p>
+        <p>
+          Esta tabla sigue al texto ordenado, que es la norma, no a la nota de prensa.
+        </p></ProseText
+      >
 
       <VRow class="mb-4">
         <VCol cols="12" md="6">
@@ -384,7 +391,9 @@
         label="¿Y el clearing?"
         class="mt-4 mb-4"
       >
-        {{ PATENTE_CLEARING_ABSENCE }}
+        <template #block>
+          <ProseText class="mb-0" :text="PATENTE_CLEARING_ABSENCE" />
+        </template>
       </KeyNote>
 
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">

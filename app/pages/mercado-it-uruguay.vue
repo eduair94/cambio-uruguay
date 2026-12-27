@@ -200,18 +200,33 @@
             </tbody>
           </VTable>
         </VCard>
-        <p class="small mt-4">
-          Esto no prueba causa. Los lanzamientos vienen en racimo —abril, mayo y junio de 2025 traen
-          uno cada uno—, así que la ventana de tres meses de un lanzamiento casi siempre contiene
-          otro: lo que se mide es el racimo, no el producto de esa fila. Los gráficos por trimestre
-          no llevan marca: un trimestre tapa dos o tres lanzamientos y un punto ahí no distinguiría
-          nada. El sub además cambió de composición con los años, como dice el método más abajo. Y
-          el mercado se movió por cosas que no son un lanzamiento: el índice de avisos de Indeed que
-          está más abajo en esta página se derrumba a lo largo de 2022 y 2023, y ese movimiento no
-          tiene ninguna fila en esta tabla. La comparación además juega en contra suyo a propósito:
-          muchos meses «sin lanzamiento» tienen uno a dos o tres meses de distancia y comparten
-          media ventana con él, y eso acerca las dos proporciones.{{ robustnessNote }}
-        </p>
+        <ProseText class="small mt-4"
+          ><p>
+            Esto no prueba causa. Los lanzamientos vienen en racimo —abril, mayo y junio de 2025
+            traen uno cada uno—, así que la ventana de tres meses de un lanzamiento casi siempre
+            contiene otro: lo que se mide es el racimo, no el producto de esa fila.
+          </p>
+          <BulletList
+            ><li>
+              <strong>Los gráficos por trimestre:</strong> no llevan marca, porque un trimestre tapa
+              dos o tres lanzamientos y un punto ahí no distinguiría nada.
+            </li>
+            <li>
+              <strong>El sub:</strong> además cambió de composición con los años, como dice el
+              método más abajo.
+            </li>
+            <li>
+              <strong>El mercado:</strong> se movió por cosas que no son un lanzamiento. El índice
+              de avisos de Indeed que está más abajo en esta página se derrumba a lo largo de 2022 y
+              2023, y ese movimiento no tiene ninguna fila en esta tabla.
+            </li>
+            <li>
+              <strong>La comparación:</strong> además juega en contra suyo a propósito. Muchos meses
+              «sin lanzamiento» tienen uno a dos o tres meses de distancia y comparten media ventana
+              con él, y eso acerca las dos proporciones.{{ robustnessNote }}
+            </li></BulletList
+          ></ProseText
+        >
       </section>
 
       <section class="block" aria-labelledby="quien">
@@ -391,23 +406,44 @@
             conserva lo publicado aunque después se borre; los votos y lo que se borró después se
             leen con la API oficial de Reddit.
           </p>
-          <p>
-            <strong>Qué se clasificó.</strong> Todos los posts y todos los comentarios que hablan de
-            trabajo, sueldos, estudio, IA, despidos o el exterior ({{
-              fmtInt(snap.corpus.classifiedComments)
-            }}). Un modelo de lenguaje ({{ snap.model }}) leyó cada uno con una rúbrica escrita en
-            rioplatense: si habla del mercado o de la carrera, qué postura tiene de −2 a +2, de qué
-            temas, qué piensa de la IA y si el autor cuenta algo que le pasó. Una pregunta
-            angustiada cuenta como pesimista; una oferta de trabajo sin opinión, como neutral.
-          </p>
-          <p>
-            <strong>Cómo se controló.</strong> Una muestra al azar se leyó a mano sin ver la
-            etiqueta del modelo y después se comparó (tabla). El modelo nunca se va a más de un
-            punto de la lectura humana y su sesgo de nivel es chico; sí confunde seguido "neutral"
-            con "levemente negativo o positivo". Por eso la página mira sobre todo
-            <em>tendencias</em>: ese error es el mismo todos los meses. Y hay un control que no pasa
-            por ningún modelo: las frases de alarma literales (gráfico).
-          </p>
+          <ProseText
+            ><p>
+              <strong>Qué se clasificó.</strong> Todos los posts y todos los comentarios que hablan
+              de trabajo, sueldos, estudio, IA, despidos o el exterior ({{
+                fmtInt(snap.corpus.classifiedComments)
+              }}).
+            </p>
+            <p>
+              Un modelo de lenguaje ({{ snap.model }}) leyó cada uno con una rúbrica escrita en
+              rioplatense:
+            </p>
+            <BulletList
+              ><li>Si habla del mercado o de la carrera.</li>
+              <li>Qué postura tiene, de −2 a +2.</li>
+              <li>De qué temas habla.</li>
+              <li>Qué piensa de la IA.</li>
+              <li>Si el autor cuenta algo que le pasó.</li></BulletList
+            >
+            <p>
+              Una pregunta angustiada cuenta como pesimista; una oferta de trabajo sin opinión, como
+              neutral.
+            </p></ProseText
+          >
+          <ProseText
+            ><p>
+              <strong>Cómo se controló.</strong> Una muestra al azar se leyó a mano sin ver la
+              etiqueta del modelo y después se comparó (tabla).
+            </p>
+            <p>
+              El modelo nunca se va a más de un punto de la lectura humana y su sesgo de nivel es
+              chico; sí confunde seguido "neutral" con "levemente negativo o positivo". Por eso la
+              página mira sobre todo <em>tendencias</em>: ese error es el mismo todos los meses.
+            </p>
+            <p>
+              Y hay un control que no pasa por ningún modelo: las frases de alarma literales
+              (gráfico).
+            </p></ProseText
+          >
           <p>
             <strong>Límites.</strong> Reddit no es el mercado: escribe más quien está buscando,
             quien está enojado y quien tiene tiempo. El sub cambió de composición (en 2022 había

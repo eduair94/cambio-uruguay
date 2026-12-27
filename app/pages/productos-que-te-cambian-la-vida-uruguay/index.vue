@@ -132,13 +132,28 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
         {{ PRODUCTOS_VIDA_COUNT_RULE }} No cuentan las preguntas, los deseos ni lo que a alguien no
         le gusta. Las razones van con nuestras palabras: no citamos a nadie ni mostramos usuarios.
       </p>
-      <p class="vida-section__intro">
-        Los precios son de avisos nuevos de Mercado Libre Uruguay, leídos cuatro veces por día. Cada
-        lectura toma las primeras páginas de una o dos búsquedas por producto, no todo Mercado
-        Libre, y una variante sólo tiene precio típico con al menos 8 avisos nuevos. El precio
-        típico es la mediana; «la mitad sale entre…» deja afuera el cuarto más barato y el cuarto
-        más caro. Son precios pedidos: confirmá en el aviso antes de comprar, con el envío.
-      </p>
+      <ProseText class="vida-section__intro"
+        ><p>
+          Los precios son de avisos nuevos de Mercado Libre Uruguay, leídos cuatro veces por día.
+          Son precios pedidos: confirmá en el aviso antes de comprar, con el envío.
+        </p>
+        <p>Así se leen y se calculan:</p>
+        <BulletList
+          ><li>
+            <strong>Qué toma cada lectura:</strong> las primeras páginas de una o dos búsquedas por
+            producto, no todo Mercado Libre.
+          </li>
+          <li>
+            <strong>Mínimo de avisos:</strong> una variante sólo tiene precio típico con al menos 8
+            avisos nuevos.
+          </li>
+          <li><strong>Precio típico:</strong> es la mediana.</li>
+          <li>
+            <strong>Rango de precios:</strong> «la mitad sale entre…» deja afuera el cuarto más
+            barato y el cuarto más caro.
+          </li></BulletList
+        ></ProseText
+      >
       <p v-if="usdRate" class="vida-section__intro">
         Los avisos en dólares se convierten a {{ usdRate }} por dólar.
       </p>

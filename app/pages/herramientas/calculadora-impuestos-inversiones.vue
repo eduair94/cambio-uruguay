@@ -49,15 +49,28 @@
             data-testid="cripto-no-resuelto"
           >
             <p class="mb-2 font-weight-bold">{{ CRYPTO_RULE.label }}</p>
-            <p class="mb-2">
-              No te mostramos ningún número porque <strong>la ley no fija ninguno</strong>. No hay
-              norma tributaria específica para criptomonedas: la única posición oficial conocida es
-              la Consulta DGI Nº 6.419 (2021) —que la trataría como bien mueble incorporal— y la
-              citamos según fuentes secundarias, porque no accedimos a su texto primario. La Ley
-              20.345 regula a los proveedores de servicios de activos virtuales, no la tributación.
-              Después de la reforma de 2026, la <strong>fuente</strong> de la renta sigue sin
-              definirse: ni el Decreto 95/026 ni la Resolución DGI 1517/2026 mencionan cripto.
-            </p>
+            <ProseText class="mb-2"
+              ><p>
+                No te mostramos ningún número porque <strong>la ley no fija ninguno</strong>: no hay
+                norma tributaria específica para criptomonedas.
+              </p>
+              <BulletList
+                ><li>
+                  <strong>Única posición oficial conocida:</strong> la Consulta DGI Nº 6.419 (2021),
+                  que la trataría como bien mueble incorporal. La citamos según fuentes secundarias,
+                  porque no accedimos a su texto primario.
+                </li>
+                <li>
+                  Ley 20.345: regula a los proveedores de servicios de activos virtuales, no la
+                  tributación.
+                </li>
+                <li>
+                  <strong>Después de la reforma de 2026:</strong> la <strong>fuente</strong> de la
+                  renta sigue sin definirse. Ni el Decreto 95/026 ni la Resolución DGI 1517/2026
+                  mencionan cripto.
+                </li></BulletList
+              ></ProseText
+            >
             <p class="mb-0">
               <strong>Consultá un contador antes de declarar cripto.</strong> Cualquier porcentaje
               que veas por ahí como «la tasa de cripto en Uruguay» es una interpretación, no una

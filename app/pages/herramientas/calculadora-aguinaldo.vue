@@ -146,18 +146,33 @@
         especiales.
       </p>
       <h2 class="cu-block-title">Cuánto te descuentan del aguinaldo</h2>
-      <p>
-        El aguinaldo no se cobra entero. Lleva el <strong>aporte jubilatorio del 15&nbsp;%</strong>,
-        el <strong>FONASA</strong> y el <strong>FRL del 0,10&nbsp;%</strong>, igual que el sueldo:
-        el BPS lo dice en su comunicado del ajuste anual del IRPF (las deducciones por aportes
-        jubilatorios, Seguro Nacional de Salud y FRL «deben incluir los aportes personales por
-        concepto de aguinaldo»). La tasa de FONASA es la que te toca por tu sueldo del mes, porque
-        la prueba de las 2,5 BPC se hace sin el aguinaldo. El <strong>IRPF</strong> va aparte: la
-        DGI grava el aguinaldo legal a una tasa fija, la marginal más alta que ya pagás por el resto
-        de tu sueldo, así que no te sube de franja; con un sueldo de hasta 7 BPC ({{
-          formatUYU(sieteBpc)
-        }}) es cero. La cuenta de arriba hace exactamente eso.
-      </p>
+      <ProseText
+        ><p>
+          El aguinaldo no se cobra entero. Lleva el
+          <strong>aporte jubilatorio del 15&nbsp;%</strong>, el <strong>FONASA</strong> y el
+          <strong>FRL del 0,10&nbsp;%</strong>, igual que el sueldo. El <strong>IRPF</strong> va
+          aparte.
+        </p>
+        <BulletList
+          ><li>
+            <strong>Qué dice el BPS:</strong> en su comunicado del ajuste anual del IRPF, las
+            deducciones por aportes jubilatorios, Seguro Nacional de Salud y FRL «deben incluir los
+            aportes personales por concepto de aguinaldo».
+          </li>
+          <li>
+            <strong>Tasa de FONASA:</strong> es la que te toca por tu sueldo del mes, porque la
+            prueba de las 2,5 BPC se hace sin el aguinaldo.
+          </li>
+          <li>
+            <strong>Tasa de IRPF:</strong> la DGI grava el aguinaldo legal a una tasa fija, la
+            marginal más alta que ya pagás por el resto de tu sueldo, así que no te sube de franja.
+          </li>
+          <li>
+            Sueldo de hasta 7 BPC ({{ formatUYU(sieteBpc) }}): el IRPF del aguinaldo es cero.
+          </li></BulletList
+        >
+        <p>La cuenta de arriba hace exactamente eso.</p></ProseText
+      >
       <p>
         No hay antigüedad mínima: con pocos meses en la empresa cobrás la parte de esos meses, y eso
         es lo que calcula el modo "Sueldo mensual fijo". Si trabajaste en negro, estuviste

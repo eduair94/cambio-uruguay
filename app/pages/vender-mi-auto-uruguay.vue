@@ -157,15 +157,26 @@
             En {{ dealerCheaper }} se da vuelta: la automotora pide menos que el dueño.
           </template>
         </p>
-        <p class="text-body-1 mb-2">
-          Eso es lo que <strong>pide</strong> la automotora cuando vende. Lo que te
-          <strong>ofrece</strong> por tu auto si se lo dejás en parte de pago es otro número, más
-          bajo, y ninguna automotora publica cuánto paga. Por eso lo estimamos: el
-          <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador</NuxtLink> calcula cuánto te
-          pagaría una por tu auto, con la cuenta entera —precio de reventa, lo que se rebaja al
-          negociar, cuánto tarda en venderlo, la preparación y su margen— y cada renglón dice si
-          sale de los avisos o de un supuesto.
-        </p>
+        <ProseText class="text-body-1 mb-2"
+          ><p>
+            Eso es lo que <strong>pide</strong> la automotora cuando vende. Lo que te
+            <strong>ofrece</strong> por tu auto si se lo dejás en parte de pago es otro número, más
+            bajo, y ninguna automotora publica cuánto paga.
+          </p>
+          <p>
+            Por eso lo estimamos: el
+            <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador</NuxtLink> calcula cuánto te
+            pagaría una por tu auto, con la cuenta entera:
+          </p>
+          <BulletList
+            ><li>Precio de reventa.</li>
+            <li>Lo que se rebaja al negociar.</li>
+            <li>Cuánto tarda en venderlo.</li>
+            <li>La preparación.</li>
+            <li>Su margen.</li></BulletList
+          >
+          <p>Cada renglón de la cuenta dice si sale de los avisos o de un supuesto.</p></ProseText
+        >
         <p class="text-body-2 text-medium-emphasis mb-0">
           La cuenta que sí podés hacer: el precio de mercado que te da el tasador menos lo que te
           ofrecen es lo que te cuesta no vender por tu cuenta. A veces vale la pena —no tenés que
@@ -252,18 +263,25 @@
 
       <section>
         <h2 class="cu-section-title mb-3">De dónde salen estos números</h2>
-        <p class="text-body-1 mb-0">
-          De los avisos vigentes de Mercado Libre, Facebook Marketplace y ocho webs de automotoras y
-          clasificados, que leemos todos los días; un mismo auto publicado en varias fuentes cuenta
-          una vez. Cada efecto se mide comparando autos del mismo modelo y año y se publica con la
-          cantidad de comparaciones que lo sostienen. Datos del {{ formatCarDate(generatedAt) }}. El
-          detalle está en el
-          <NuxtLink :to="localePath(CAR_REPORT_PATH)">informe del mercado</NuxtLink>. Si todavía no
-          compraste el próximo, mirá
-          <NuxtLink :to="localePath('/mejores-autos-para-revender-uruguay')"
-            >qué modelos conservan mejor el precio</NuxtLink
-          >.
-        </p>
+        <ProseText class="text-body-1 mb-0"
+          ><p>
+            De los avisos vigentes de Mercado Libre, Facebook Marketplace y ocho webs de automotoras
+            y clasificados, que leemos todos los días; un mismo auto publicado en varias fuentes
+            cuenta una vez.
+          </p>
+          <p>
+            Cada efecto se mide comparando autos del mismo modelo y año y se publica con la cantidad
+            de comparaciones que lo sostienen. Datos del {{ formatCarDate(generatedAt) }}. El
+            detalle está en el
+            <NuxtLink :to="localePath(CAR_REPORT_PATH)">informe del mercado</NuxtLink>.
+          </p>
+          <p>
+            Si todavía no compraste el próximo, mirá
+            <NuxtLink :to="localePath('/mejores-autos-para-revender-uruguay')"
+              >qué modelos conservan mejor el precio</NuxtLink
+            >.
+          </p></ProseText
+        >
       </section>
     </template>
   </VContainer>

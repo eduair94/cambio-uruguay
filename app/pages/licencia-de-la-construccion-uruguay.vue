@@ -16,16 +16,32 @@
             <h1 class="cu-page-title mb-3">
               Licencia, salario vacacional y aguinaldo de la construcción
             </h1>
-            <p class="text-body-1 constr-lead">
-              Si trabajás en obra, estas tres partidas
-              <strong>no te las paga la empresa: te las paga el BPS</strong>. El dinero sale igual
-              del bolsillo del empleador, pero viaja dentro del Aporte Unificado de la Construcción
-              —su cuota parte de cargas salariales es del
-              <strong>{{ formatRate(AUC_WAGE_CHARGES_RATE) }}&nbsp;%</strong> de las remuneraciones
-              gravadas— y el Banco de Previsión Social las liquida y las deposita. Por eso tienen un
-              calendario propio, con <strong>tres pagos al año</strong> y un tope de
-              {{ DECEMBER_LICENCIA_CAP_DAYS }} días de licencia en diciembre.
-            </p>
+            <ProseText class="text-body-1 constr-lead"
+              ><p>
+                Si trabajás en obra, estas tres partidas
+                <strong>no te las paga la empresa: te las paga el BPS</strong>.
+              </p>
+              <BulletList
+                ><li>
+                  <strong>De dónde sale el dinero:</strong> sale igual del bolsillo del empleador,
+                  pero viaja dentro del Aporte Unificado de la Construcción.
+                </li>
+                <li>
+                  <strong>Cargas salariales:</strong> su cuota parte en ese aporte es del
+                  <strong>{{ formatRate(AUC_WAGE_CHARGES_RATE) }}&nbsp;%</strong> de las
+                  remuneraciones gravadas.
+                </li>
+                <li>
+                  <strong>Quién liquida y deposita:</strong> el Banco de Previsión Social las
+                  liquida y las deposita.
+                </li>
+                <li>
+                  <strong>Calendario:</strong> como las paga el BPS, tienen uno propio, con
+                  <strong>tres pagos al año</strong> y un tope de
+                  {{ DECEMBER_LICENCIA_CAP_DAYS }} días de licencia en diciembre.
+                </li></BulletList
+              ></ProseText
+            >
             <VAlert
               class="mt-4"
               color="primary"

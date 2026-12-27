@@ -6,14 +6,28 @@
       <h1 class="cu-page-title mb-4">
         Seguro de paro: cuánto cobrás, cuántos meses y por qué baja
       </h1>
-      <p class="cu-lead cu-ink-soft mb-6">
-        La pregunta que más se repite no es cuánto cobro: es
-        <strong>por qué cada mes me pagan menos</strong>. La respuesta es que la causal despido es
-        decreciente por diseño —del 66&nbsp;% al 40&nbsp;% del promedio— y que además
-        <strong>cada mes tiene su propio tope</strong>, que también baja. Las otras dos causales no
-        funcionan así: suspensión total y trabajo reducido van al 50&nbsp;% fijo. Acá está la cuenta
-        con los porcentajes y los topes {{ capsYear }} que publica BPS.
-      </p>
+      <ProseText class="cu-lead cu-ink-soft mb-6"
+        ><p>
+          La pregunta que más se repite no es cuánto cobro: es
+          <strong>por qué cada mes me pagan menos</strong>. La respuesta es que la causal despido es
+          decreciente por diseño y las otras dos no funcionan así:
+        </p>
+        <BulletList
+          ><li>
+            <strong>Porcentaje por despido:</strong> baja del 66&nbsp;% al 40&nbsp;% del promedio.
+          </li>
+          <li>
+            <strong>Tope por despido:</strong> además,
+            <strong>cada mes tiene su propio tope</strong>, que también baja.
+          </li>
+          <li>
+            <strong>Suspensión total y trabajo reducido:</strong> van al 50&nbsp;% fijo.
+          </li></BulletList
+        >
+        <p>
+          Acá está la cuenta con los porcentajes y los topes {{ capsYear }} que publica BPS.
+        </p></ProseText
+      >
 
       <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-3">Las tres causales</div>
@@ -171,15 +185,25 @@
     <!-- Requirements -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Qué tenés que tener aportado</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
-        En industria y comercio se miran los <strong>12 meses anteriores</strong> a que se configure
-        la causal, y ahí la palabra clave es que
-        <strong>los requisitos son acumulativos, no alternativas</strong>: tener los 150 jornales
-        sin los 180 días en planilla no alcanza. En el rural y en el servicio doméstico no traslades
-        esos números: <strong>cambia el período y cambian también las cantidades</strong> —al rural
-        mensual BPS le pide 270 días, no 180—, y el jornalero rural tiene un solo requisito, los 225
-        jornales.
-      </p>
+      <ProseText class="text-medium-emphasis mb-5" style="max-width: 72ch"
+        ><p>
+          En industria y comercio se miran los <strong>12 meses anteriores</strong> a que se
+          configure la causal, y ahí la palabra clave es que
+          <strong>los requisitos son acumulativos, no alternativas</strong>: tener los 150 jornales
+          sin los 180 días en planilla no alcanza.
+        </p>
+        <p>En el rural y en el servicio doméstico no traslades esos números:</p>
+        <BulletList
+          ><li>
+            <strong>Qué cambia:</strong>
+            <strong>cambia el período y cambian también las cantidades</strong>.
+          </li>
+          <li><strong>Rural mensual:</strong> BPS le pide 270 días, no 180.</li>
+          <li>
+            <strong>Jornalero rural:</strong> tiene un solo requisito, los 225 jornales.
+          </li></BulletList
+        ></ProseText
+      >
       <VRow>
         <VCol v-for="r in REQUIREMENTS" :key="r.label" cols="12" md="6" lg="4">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
@@ -347,7 +371,9 @@
       </p>
       <VCard variant="flat" class="cu-panel warn-card pa-5">
         <BulletList class="mb-0">
-          <li v-for="(c, i) in TERMINATION_CAUSES" :key="i" class="mb-2">{{ c }}</li>
+          <li v-for="(c, i) in TERMINATION_CAUSES" :key="i" class="mb-2">
+            <ProseText class="mb-0" :text="c" />
+          </li>
         </BulletList>
       </VCard>
     </section>
@@ -362,7 +388,9 @@
       </p>
       <VCard variant="flat" class="cu-panel warn-card pa-5">
         <BulletList class="mb-0">
-          <li v-for="(u, i) in UNIPERSONAL_WHILE_ON_BENEFIT" :key="i" class="mb-2">{{ u }}</li>
+          <li v-for="(u, i) in UNIPERSONAL_WHILE_ON_BENEFIT" :key="i" class="mb-2">
+            <ProseText class="mb-0" :text="u" />
+          </li>
         </BulletList>
       </VCard>
     </section>

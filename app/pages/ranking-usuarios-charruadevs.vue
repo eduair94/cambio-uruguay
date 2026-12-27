@@ -158,15 +158,27 @@
             una postura muchas veces para llegar arriba. Además, ninguna tabla admite cuentas con
             menos de {{ A.minOps }} opiniones, y quedan afuera AutoModerator y las cuentas borradas.
           </p>
-          <p class="text-body-2 mb-0">
-            Qué no dice: nada sobre las personas. El clasificador acierta el signo entre el 61 % y
-            el 69 % de las veces y nunca se va más de un punto (validación ciega en la
-            <NuxtLink :to="localePath('/mercado-it-uruguay')">página del termómetro</NuxtLink>), así
-            que una posición concreta puede estar mal por un lugar o dos; lo que aguanta es la forma
-            general. Tampoco mide si alguien tiene razón: el sub podía tener razón en 2023 y estar
-            equivocado hoy, y esto no lo sabe. Si estás en la lista y no querés estar,
-            <NuxtLink :to="localePath('/contacto')">escribinos</NuxtLink> y te sacamos.
-          </p>
+          <ProseText class="text-body-2 mb-0"
+            ><p>
+              Qué no dice: nada sobre las personas. Tampoco mide si alguien tiene razón: el sub
+              podía tener razón en 2023 y estar equivocado hoy, y esto no lo sabe.
+            </p>
+            <BulletList
+              ><li>
+                <strong>Acierto del clasificador:</strong> acierta el signo entre el 61 % y el 69 %
+                de las veces y nunca se va más de un punto (validación ciega en la
+                <NuxtLink :to="localePath('/mercado-it-uruguay')">página del termómetro</NuxtLink>).
+              </li>
+              <li>
+                <strong>Posiciones:</strong> por eso, una posición concreta puede estar mal por un
+                lugar o dos; lo que aguanta es la forma general.
+              </li>
+              <li>
+                <strong>Si estás en la lista y no querés estar:</strong>
+                <NuxtLink :to="localePath('/contacto')">escribinos</NuxtLink> y te sacamos.
+              </li></BulletList
+            ></ProseText
+          >
         </VCard>
         <p class="upd">
           Datos al {{ updatedAt }}. Se recalcula todos los días con el resto del termómetro.

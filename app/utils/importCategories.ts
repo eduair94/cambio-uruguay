@@ -25,7 +25,10 @@ import { IMPORT_PRODUCT_TYPES, type Organism } from './importProductTypes'
 // Fecha de exigibilidad confirmada en el aviso público de la DNA el 23/11/2026:
 // https://www.aduanas.gub.uy/innovaportal/v/28219/9/innova.front/compras-web-y-envios.html
 const SELLER_REGISTRY_RULE =
-  'Desde el 1.º de febrero de 2027, para acceder a la exoneración de IVA en envíos elegibles de EE.UU. de hasta US$ 200, el emisor de la factura deberá figurar en el registro de empresas extranjeras de la DNA. Hasta entonces el registro no es exigible para esa exoneración. Si el envío trae facturas de varios vendedores, cuando se exija deberán figurar todos. El operador postal puede pedir que se agregue un vendedor y la DNA publica la lista (RG 26/2026).'
+  'Desde el 1.º de febrero de 2027, para acceder a la exoneración de IVA en envíos elegibles de EE.UU. de hasta US$ 200, el emisor de la factura deberá figurar en el registro de empresas extranjeras de la DNA.\n' +
+  '- Hasta entonces: el registro no es exigible para esa exoneración.\n' +
+  '- Si el envío trae facturas de varios vendedores: cuando se exija, deberán figurar todos.\n' +
+  '- Si hay que agregar un vendedor: puede pedirlo el operador postal, y la DNA publica la lista (RG 26/2026).'
 
 const SELLER_REGISTRY_SHORT =
   'desde el 1.º de febrero de 2027, siempre que el emisor de la factura figure en el registro de empresas extranjeras de la DNA; hasta entonces ese registro no es exigible. Si falta, el operador postal puede pedir que lo agreguen (RG 26/2026).'

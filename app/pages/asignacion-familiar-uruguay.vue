@@ -129,20 +129,35 @@
       </VTable>
 
       <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
-        <p class="note-text mb-0">
-          <VIcon icon="mdi-calendar-sync-outline" color="warning" size="18" class="mr-1" />
-          <strong>El depósito viene cada dos meses.</strong> BPS define esta prestación como
-          «bimestral», pero publica el monto <em>por mes</em>. Por eso el importe que llega a la
-          cuenta es el doble del de la tabla, y no es un pago de más. Con tres hijos o más, además,
-          el tope sube <strong>1,2338 BPC</strong> —{{
-            pesos(TOPE_INCREMENTO_POR_BENEFICIARIO)
-          }}
-          con vigencia {{ ASIGNACION_FAMILIAR_VIGENCIA }}— por cada hijo adicional: queda en
-          {{ pesos(topeDeIngresos(FRANJAS_CONTRIBUTIVAS[1]!.topeIngresos, 3)) }} con tres,
-          {{ pesos(topeDeIngresos(FRANJAS_CONTRIBUTIVAS[1]!.topeIngresos, 4)) }} con cuatro y
-          {{ pesos(topeDeIngresos(FRANJAS_CONTRIBUTIVAS[1]!.topeIngresos, 5)) }} con cinco. En esos
-          casos el monto que corresponde es el de la segunda franja.
-        </p>
+        <ProseText class="note-text mb-0"
+          ><p>
+            <VIcon icon="mdi-calendar-sync-outline" color="warning" size="18" class="mr-1" />
+            <strong>El depósito viene cada dos meses.</strong> BPS define esta prestación como
+            «bimestral», pero publica el monto <em>por mes</em>. Por eso el importe que llega a la
+            cuenta es el doble del de la tabla, y no es un pago de más.
+          </p>
+          <p>
+            Con tres hijos o más, además, el tope sube <strong>1,2338 BPC</strong> ({{
+              pesos(TOPE_INCREMENTO_POR_BENEFICIARIO)
+            }}
+            con vigencia {{ ASIGNACION_FAMILIAR_VIGENCIA }}) por cada hijo adicional. Queda en:
+          </p>
+          <BulletList
+            ><li>
+              <strong>Con tres hijos:</strong>
+              {{ pesos(topeDeIngresos(FRANJAS_CONTRIBUTIVAS[1]!.topeIngresos, 3)) }}.
+            </li>
+            <li>
+              <strong>Con cuatro:</strong>
+              {{ pesos(topeDeIngresos(FRANJAS_CONTRIBUTIVAS[1]!.topeIngresos, 4)) }}.
+            </li>
+            <li>
+              <strong>Con cinco:</strong>
+              {{ pesos(topeDeIngresos(FRANJAS_CONTRIBUTIVAS[1]!.topeIngresos, 5)) }}.
+            </li></BulletList
+          >
+          <p>En esos casos el monto que corresponde es el de la segunda franja.</p></ProseText
+        >
       </VCard>
     </section>
 
@@ -217,15 +232,25 @@
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-4">Lo que esta página no te va a decir</h2>
       <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6">
-        <p class="callout-text mb-0">
-          <strong>A partir de qué ingreso se considera «vulnerable» un hogar.</strong> El art. 2 de
-          la Ley 18.227 no fija un número: manda determinarlo «conforme a criterios estadísticos»,
-          pesando ingresos, condiciones de la vivienda y del entorno, composición del hogar,
-          características de sus integrantes y situación sanitaria, y remite a la reglamentación. El
-          índice concreto con el que BPS puntúa cada hogar no es un dato publicado, así que
-          cualquier umbral que pusiéramos acá sería inventado. La única forma de saberlo es
-          solicitarlo y que BPS evalúe.
-        </p>
+        <ProseText class="callout-text mb-0"
+          ><p>
+            <strong>A partir de qué ingreso se considera «vulnerable» un hogar.</strong> El art. 2
+            de la Ley 18.227 no fija un número: manda determinarlo «conforme a criterios
+            estadísticos» y remite a la reglamentación. Para eso pesa:
+          </p>
+          <BulletList
+            ><li>Ingresos.</li>
+            <li>Condiciones de la vivienda y del entorno.</li>
+            <li>Composición del hogar.</li>
+            <li>Características de sus integrantes.</li>
+            <li>Situación sanitaria.</li></BulletList
+          >
+          <p>
+            El índice concreto con el que BPS puntúa cada hogar no es un dato publicado, así que
+            cualquier umbral que pusiéramos acá sería inventado.
+          </p>
+          <p>La única forma de saberlo es solicitarlo y que BPS evalúe.</p></ProseText
+        >
       </VCard>
     </section>
 

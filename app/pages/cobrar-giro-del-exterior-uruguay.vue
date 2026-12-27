@@ -41,15 +41,23 @@
           <p class="alert-title text-subtitle-2 font-weight-bold mb-0">
             Acá no vas a encontrar comisiones ni el tipo de cambio del giro
           </p>
-          <p class="alert-body text-body-2 mb-0">
-            Los fija la red según el corredor, el monto y el momento, y cambian sin aviso: no hay
-            ninguna fuente propia que permita publicarlos sin inventarlos. Esta página contesta lo
-            que sí es verificable —<em>quién</em> opera el servicio y <em>dónde</em> tiene
-            mostrador— y el costo lo confirmás en la casa antes de operar. Si la diferencia que te
-            importa es la del cambio de la moneda una vez que cobraste, esa sí está medida en
-            <NuxtLink :to="localePath('/mejor-casa-de-cambio')">la comparación de pizarras</NuxtLink
-            >.
-          </p>
+          <ProseText class="alert-body text-body-2 mb-0"
+            ><p>
+              Los fija la red según el corredor, el monto y el momento, y cambian sin aviso: no hay
+              ninguna fuente propia que permita publicarlos sin inventarlos.
+            </p>
+            <p>
+              Esta página contesta lo que sí es verificable: <em>quién</em> opera el servicio y
+              <em>dónde</em> tiene mostrador. El costo lo confirmás en la casa antes de operar.
+            </p>
+            <p>
+              Si la diferencia que te importa es la del cambio de la moneda una vez que cobraste,
+              esa sí está medida en
+              <NuxtLink :to="localePath('/mejor-casa-de-cambio')"
+                >la comparación de pizarras</NuxtLink
+              >.
+            </p></ProseText
+          >
         </VAlert>
 
         <section v-for="group in groups" :key="group.verdict" class="mb-6">

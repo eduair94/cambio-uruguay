@@ -160,29 +160,42 @@
           class="mt-4"
           data-testid="equipo-de-trabajo"
         />
-        <p class="q-hint">
-          Esto no es un detalle: es lo que decide si tu renta es de trabajo (IRPF) o empresarial
-          (IRAE). El
-          <a
-            href="https://www.impo.com.uy/bases/todgi2023/101-2024/12_T4"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="norm-link"
-            >Título 4 art. 12 lit. B num. 1<VIcon size="12">mdi-open-in-new</VIcon></a
-          >
-          dice que “no existe actividad empresarial” cuando la actividad se desarrolla “utilizando
-          exclusivamente bienes de activo fijo <strong>aportados por el prestatario</strong>” — el
-          cliente, no un empleador: si hubiera empleador habría relación de dependencia, que es otra
-          cosa. Para software, DGI lo lee duro: una notebook propia ya alcanza para que haya
-          combinación de capital y trabajo
-          <a
-            href="https://www.impo.com.uy/bases/consultas-tributarias/6703-2025"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="norm-link"
-            >(Consulta 6.703)<VIcon size="12">mdi-open-in-new</VIcon></a
-          >.
-        </p>
+        <ProseText class="q-hint"
+          ><p>
+            Esto no es un detalle: es lo que decide si tu renta es de trabajo (IRPF) o empresarial
+            (IRAE).
+          </p>
+          <BulletList
+            ><li>
+              <strong>Qué dice la norma:</strong> el
+              <a
+                href="https://www.impo.com.uy/bases/todgi2023/101-2024/12_T4"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="norm-link"
+                >Título 4 art. 12 lit. B num. 1<VIcon size="12">mdi-open-in-new</VIcon></a
+              >
+              dice que “no existe actividad empresarial” cuando la actividad se desarrolla
+              “utilizando exclusivamente bienes de activo fijo
+              <strong>aportados por el prestatario</strong>”.
+            </li>
+            <li>
+              <strong>Quién es el prestatario:</strong> el cliente, no un empleador. Si hubiera
+              empleador habría relación de dependencia, que es otra cosa.
+            </li>
+            <li>
+              <strong>Para software:</strong> DGI lo lee duro. Una notebook propia ya alcanza para
+              que haya combinación de capital y trabajo
+              <a
+                href="https://www.impo.com.uy/bases/consultas-tributarias/6703-2025"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="norm-link"
+                >(Consulta 6.703)<VIcon size="12">mdi-open-in-new</VIcon></a
+              >.
+            </li></BulletList
+          ></ProseText
+        >
       </div>
 
       <!-- Cuántos son -->
@@ -737,45 +750,59 @@
               </tr>
             </tbody>
           </VTable>
-          <p class="text-caption text-medium-emphasis mb-0">
-            Base:
-            <a
-              href="https://www.impo.com.uy/bases/todgi-2023/7-2024"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Título 7 art. 38 lit. C</a
-            >, reglamentado por el
-            <a
-              href="https://www.impo.com.uy/bases/decretos/148-2007/34"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Dto. 148/007 art. 34</a
-            >, que exonera las utilidades “distribuidas por las sociedades personales cuyos ingresos
-            no hayan superado en el ejercicio que dé origen a la distribución el límite establecido
-            para liquidar preceptivamente el IRAE en el régimen de contabilidad suficiente” — y ese
-            límite lo fija el
-            <a
-              href="https://www.impo.com.uy/bases/decretos/150-2007/168"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Dto. 150/007 art. 168 lit. b</a
-            >: {{ uiLabel(FIGURES.topeDividendosExentosUi.value) }} UI de ingresos del ejercicio
-            anterior, a valores de cierre. Aplica a la SAS porque la
-            <a
-              href="https://www.impo.com.uy/bases/leyes/19820-2019/42"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Ley 19.820 art. 42</a
-            >
-            la asimila a las sociedades personales a todos los efectos tributarios, incluida la
-            distribución de utilidades — y DGI lo confirmó en la
-            <a
-              href="https://www.impo.com.uy/bases/consultas-tributarias/6306-2020"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Consulta 6306</a
-            >.
-          </p>
+          <ProseText class="text-caption text-medium-emphasis mb-0"
+            ><p>
+              Se exoneran las utilidades “distribuidas por las sociedades personales cuyos ingresos
+              no hayan superado en el ejercicio que dé origen a la distribución el límite
+              establecido para liquidar preceptivamente el IRAE en el régimen de contabilidad
+              suficiente”.
+            </p>
+            <BulletList
+              ><li>
+                <strong>Base:</strong>
+                <a
+                  href="https://www.impo.com.uy/bases/todgi-2023/7-2024"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Título 7 art. 38 lit. C</a
+                >, reglamentado por el
+                <a
+                  href="https://www.impo.com.uy/bases/decretos/148-2007/34"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Dto. 148/007 art. 34</a
+                >.
+              </li>
+              <li>
+                <strong>Límite:</strong> lo fija el
+                <a
+                  href="https://www.impo.com.uy/bases/decretos/150-2007/168"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Dto. 150/007 art. 168 lit. b</a
+                >
+                en {{ uiLabel(FIGURES.topeDividendosExentosUi.value) }} UI de ingresos del ejercicio
+                anterior, a valores de cierre.
+              </li>
+              <li>
+                <strong>Por qué aplica a la SAS:</strong> la
+                <a
+                  href="https://www.impo.com.uy/bases/leyes/19820-2019/42"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Ley 19.820 art. 42</a
+                >
+                la asimila a las sociedades personales a todos los efectos tributarios, incluida la
+                distribución de utilidades. DGI lo confirmó en la
+                <a
+                  href="https://www.impo.com.uy/bases/consultas-tributarias/6306-2020"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Consulta 6306</a
+                >.
+              </li></BulletList
+            ></ProseText
+          >
         </VCard>
       </VCol>
 
@@ -1431,7 +1458,13 @@ const sellsServicios = computed(() => sells.value === 'servicios' || sells.value
 const clientsHint = computed(() => {
   switch (clients.value) {
     case 'exterior':
-      return 'Exportar cambia el IVA, no el impuesto a la renta. Los servicios exportados solo quedan fuera del IVA si encuadran en algún numeral de la lista taxativa del Dto. 220/998 art. 34 (el software está en el numeral 11); los bienes exportados quedan fuera directamente por ley. Pero el IRAE o el IRPF se pagan igual: el Título 4 art. 16 mira dónde desarrollás la actividad, no dónde vive tu cliente. Abajo, en cada régimen, está lo que le cambia a ese régimen en particular.'
+      return (
+        'Exportar cambia el IVA, no el impuesto a la renta.\n' +
+        '- IVA en servicios exportados: solo quedan fuera si encuadran en algún numeral de la lista taxativa del Dto. 220/998 art. 34 (el software está en el numeral 11).\n' +
+        '- IVA en bienes exportados: quedan fuera directamente por ley.\n' +
+        '- IRAE o IRPF: se pagan igual, porque el Título 4 art. 16 mira dónde desarrollás la actividad, no dónde vive tu cliente.\n' +
+        'Abajo, en cada régimen, está lo que le cambia a ese régimen en particular.'
+      )
     case 'mixto':
       return 'Una clientela mixta descarta el monotributo, que exige vender EXCLUSIVAMENTE a consumidores finales — aunque la mayoría de tus ventas sean a consumidores. Si además parte de esa mezcla va al exterior, mirá las notas de IVA de cada régimen: aplican solo a esa parte.'
     case 'empresas':
@@ -1522,7 +1555,12 @@ const zeroPricedRecommendation = computed(
 const noVerdictText = computed(
   () =>
     verdict.value.noRecommendation ??
-    'Con los datos que nos diste, el régimen más barato de los que podrías usar da un costo mensual de CERO — y cero no es un precio: es la señal de que falta un componente. Puede ser un dato del formulario que se contradice con otro (por ejemplo, que nadie trabaje en la empresa y tampoco haya empleados), unos honorarios de contador puestos en cero, o una facturación en cero. Preferimos decírtelo antes que mostrarte un $ 0 que no vas a pagar: revisá la facturación, los honorarios y cuántos socios trabajan en la empresa.'
+    'Con los datos que nos diste, el régimen más barato de los que podrías usar da un costo mensual de CERO, y cero no es un precio: es la señal de que falta un componente.\n' +
+      'Puede ser por alguno de estos motivos:\n' +
+      '- Un dato del formulario que se contradice con otro: por ejemplo, que nadie trabaje en la empresa y tampoco haya empleados.\n' +
+      '- Unos honorarios de contador puestos en cero.\n' +
+      '- Una facturación en cero.\n' +
+      'Preferimos decírtelo antes que mostrarte un $ 0 que no vas a pagar: revisá la facturación, los honorarios y cuántos socios trabajan en la empresa.'
 )
 
 /** Everything we did NOT present as the verdict — so nothing ever disappears from the page. */

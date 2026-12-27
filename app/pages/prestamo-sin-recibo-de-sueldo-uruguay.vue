@@ -181,16 +181,30 @@
       <h2 id="cedula-title" class="cu-block-title mb-1">
         Sólo con cédula: quién presta y a qué tasa
       </h2>
-      <p class="text-body-2 mb-3">
-        Sólo con la cédula prestan <strong>{{ soloCedulaNames }}</strong
-        >. "Sólo con cédula" quiere decir <strong>sin comprobante de ingresos</strong>, no "sin
-        mirar el clearing": son dos requisitos distintos y cada financiera se para en un lugar
-        diferente. OCA exige no figurar en el clearing y Crédito de la Casa lo exige hasta para su
-        línea chica; de las que anuncian la cédula sola, la que dice prestar estando en el clearing
-        es Pronto!; las demás que lo dicen están en <a href="#clearing">la tabla de arriba</a>. Lo
-        que sigue está leído de la página de cada institución el
-        {{ fmtDate(SOLO_CEDULA_REVIEWED) }} (las filas releídas después llevan su fecha).
-      </p>
+      <ProseText class="text-body-2 mb-3"
+        ><p>
+          Sólo con la cédula prestan <strong>{{ soloCedulaNames }}</strong
+          >.
+        </p>
+        <p>
+          "Sólo con cédula" quiere decir <strong>sin comprobante de ingresos</strong>, no "sin mirar
+          el clearing": son dos requisitos distintos y cada financiera se para en un lugar
+          diferente.
+        </p>
+        <BulletList
+          ><li><strong>OCA:</strong> exige no figurar en el clearing.</li>
+          <li><strong>Crédito de la Casa:</strong> lo exige hasta para su línea chica.</li>
+          <li>
+            <strong>Pronto!:</strong> de las que anuncian la cédula sola, es la que dice prestar
+            estando en el clearing; las demás que lo dicen están en
+            <a href="#clearing">la tabla de arriba</a>.
+          </li></BulletList
+        >
+        <p>
+          Lo que sigue está leído de la página de cada institución el
+          {{ fmtDate(SOLO_CEDULA_REVIEWED) }} (las filas releídas después llevan su fecha).
+        </p></ProseText
+      >
       <VCard variant="outlined" class="mb-4">
         <VTable class="cu-mobile-cards cu-stack-md loan-np__table" density="comfortable">
           <thead>
@@ -308,60 +322,117 @@
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Si sos jubilado o pensionista</h3>
         <BulletList class="text-body-2 mb-0">
           <li>
-            <strong>BROU con retención</strong> (BPS u organismo con convenio): cédula vigente, a
-            sola firma desde el primer mes de cobro, renovación con el 40 % de las cuotas pagas; el
-            plazo y la afectación bajan con la edad (hasta 70 años, 60 meses y 35 % del nominal;
-            desde 90 años, 12 meses y 20 %). No cobra comisión de concesión ni seguro, pero su
-            página de préstamos con convenio prevé una comisión por cancelación anticipada. Tasas
-            vigentes desde el {{ fmtDate(BROU_RATES_IN_FORCE_SINCE) }}: de
-            {{ brouRange.cheapest }} + IVA (preferencial por eBROU) a {{ brouRange.dearest }} + IVA
-            (estándar en sucursal); los calificados 3 en el BCU pagan {{ brouSpreadLabel }} puntos
-            más.
-            <a
-              href="https://www.brou.com.uy/personas/prestamos/prestamo-consumo/prestamos-con-convenio-en-pesos"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Fuente</a
-            >
-            ·
-            <a
-              href="https://www.brou.com.uy/documents/20182/22237/TASAS_VIGENTES_PRESTAMOS_PERSONAS.pdf/6ed06833-7c12-4f9f-8001-f7fb52f60a60"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Tasas (PDF del BROU)</a
+            <ProseText class="mb-0"
+              ><p>
+                <strong>BROU con retención</strong> (BPS u organismo con convenio): cédula vigente,
+                a sola firma desde el primer mes de cobro, renovación con el 40 % de las cuotas
+                pagas.
+              </p>
+              <BulletList
+                ><li>
+                  <strong>Plazo y afectación:</strong> bajan con la edad (hasta 70 años, 60 meses y
+                  35 % del nominal; desde 90 años, 12 meses y 20 %).
+                </li>
+                <li>
+                  <strong>Comisiones y seguro:</strong> no cobra comisión de concesión ni seguro,
+                  pero su página de préstamos con convenio prevé una comisión por cancelación
+                  anticipada.
+                </li>
+                <li>
+                  Tasas vigentes desde el {{ fmtDate(BROU_RATES_IN_FORCE_SINCE) }}: de
+                  {{ brouRange.cheapest }} + IVA (preferencial por eBROU) a
+                  {{ brouRange.dearest }} + IVA (estándar en sucursal).
+                </li>
+                <li>
+                  <strong>Calificados 3 en el BCU:</strong> pagan {{ brouSpreadLabel }} puntos más.
+                </li></BulletList
+              >
+              <p>
+                <a
+                  href="https://www.brou.com.uy/personas/prestamos/prestamo-consumo/prestamos-con-convenio-en-pesos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Fuente</a
+                >
+                ·
+                <a
+                  href="https://www.brou.com.uy/documents/20182/22237/TASAS_VIGENTES_PRESTAMOS_PERSONAS.pdf/6ed06833-7c12-4f9f-8001-f7fb52f60a60"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Tasas (PDF del BROU)</a
+                >
+              </p></ProseText
             >
           </li>
           <li>
-            La campaña <strong>Préstamos a Pasivos 2026</strong> del BROU va en noviembre y
-            diciembre: por eBROU desde el 9 de noviembre y, si cobrás menos de $ 30.000 nominales,
-            por WhatsApp (2 1996 000) del 16 de noviembre al 22 de diciembre. En sucursales atiende
-            dos dígitos verificadores de la cédula por día: quien cobra la pasividad en el BROU, del
-            16 al 20 de noviembre y del 9 al 15 de diciembre; quien no, del 24 al 30 de noviembre y
-            del 16 al 22 de diciembre. Desde el 23 de diciembre, todos los pasivos. Durante la
-            campaña no exige un porcentaje mínimo de cuotas pagas para renovar. Leído el
-            {{ fmtDate(BROU_PASIVOS_CAMPAIGN.readOn) }} en la
-            <a
-              :href="BROU_PASIVOS_CAMPAIGN.sourceUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="BROU — Campaña Préstamos a Pasivos 2026"
-              >página de la campaña del BROU</a
-            >.
+            <ProseText class="mb-0"
+              ><p>
+                La campaña <strong>Préstamos a Pasivos 2026</strong> del BROU va en noviembre y
+                diciembre.
+              </p>
+              <BulletList
+                ><li><strong>Por eBROU:</strong> desde el 9 de noviembre.</li>
+                <li>
+                  Por WhatsApp (2 1996 000): si cobrás menos de $ 30.000 nominales, del 16 de
+                  noviembre al 22 de diciembre.
+                </li></BulletList
+              >
+              <p>
+                En sucursales atiende dos dígitos verificadores de la cédula por día, en fechas que
+                dependen de dónde cobrás:
+              </p>
+              <BulletList
+                ><li>
+                  <strong>Quien cobra la pasividad en el BROU:</strong> del 16 al 20 de noviembre y
+                  del 9 al 15 de diciembre.
+                </li>
+                <li>
+                  <strong>Quien no:</strong> del 24 al 30 de noviembre y del 16 al 22 de diciembre.
+                </li>
+                <li><strong>Desde el 23 de diciembre:</strong> todos los pasivos.</li></BulletList
+              >
+              <p>Durante la campaña no exige un porcentaje mínimo de cuotas pagas para renovar.</p>
+              <p>
+                Leído el {{ fmtDate(BROU_PASIVOS_CAMPAIGN.readOn) }} en la
+                <a
+                  :href="BROU_PASIVOS_CAMPAIGN.sourceUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="BROU — Campaña Préstamos a Pasivos 2026"
+                  >página de la campaña del BROU</a
+                >.
+              </p></ProseText
+            >
           </li>
           <li>
-            <strong>ANDA, nómina para pasivos</strong>: hasta 80 años, cobro por banco o IEDE,
-            buenos antecedentes y "Contrato Persona" de BPS firmado; 29,10 % (menos de 10.000 UI) o
-            28,30 % (10.000 UI o más) + IVA en noviembre de 2026, leído el
-            {{ fmtDate(CLEARING_REVIEWED) }}. <strong>Creditel</strong>: adelanto de jubilación
-            hasta $ 40.000 a 30 días (las fuentes de ANDA y Creditel están en la tabla de arriba).
-            Por la
-            <a
-              href="https://www.impo.com.uy/bases/leyes/17829-2004"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Ley 17.829</a
+            <ProseText class="mb-0"
+              ><p>
+                <strong>ANDA, nómina para pasivos</strong>: hasta 80 años, cobro por banco o IEDE,
+                buenos antecedentes y "Contrato Persona" de BPS firmado.
+              </p>
+              <BulletList
+                ><li>
+                  <strong>Tasas de ANDA en nómina para pasivos:</strong> 29,10 % (menos de 10.000
+                  UI) o 28,30 % (10.000 UI o más) + IVA en noviembre de 2026, leído el
+                  {{ fmtDate(CLEARING_REVIEWED) }}.
+                </li>
+                <li>
+                  <strong>Creditel</strong>: adelanto de jubilación hasta $ 40.000 a 30 días (las
+                  fuentes de ANDA y Creditel están en la tabla de arriba).
+                </li>
+                <li>
+                  <strong>Mínimo en mano:</strong> por la
+                  <a
+                    href="https://www.impo.com.uy/bases/leyes/17829-2004"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Ley 17.829</a
+                  >
+                  tenés que cobrar en mano al menos el 35 % del nominal después de impuestos y
+                  aportes.
+                </li></BulletList
+              ></ProseText
             >
-            tenés que cobrar en mano al menos el 35 % del nominal después de impuestos y aportes.
           </li>
         </BulletList>
         <p class="text-body-2 mt-2 mb-0">

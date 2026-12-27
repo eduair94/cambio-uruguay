@@ -103,14 +103,20 @@
           <!-- 4. Cuánto se paga -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Cómo se calcula el monto</h2>
-            <p class="text-body-1 inc-prose mb-4">
-              No es un porcentaje fijo del sueldo. El BPS toma tu sueldo básico jubilatorio y le
-              aplica la tasa de adquisición de derechos que te habría correspondido
-              <em>si hubieras podido seguir trabajando</em> hasta configurar causal, proyectando los
-              años que te faltan. Y manda considerar una edad mínima de 65 años incluso si la edad
-              normal que te toca fuera menor (Ley 20.130, art. 48), que es la tasa de
-              <strong>{{ rateAt65 }}&nbsp;% por año computado</strong> de la tabla del art. 46.
-            </p>
+            <ProseText class="text-body-1 inc-prose mb-4"
+              ><p>No es un porcentaje fijo del sueldo.</p>
+              <p>
+                El BPS toma tu sueldo básico jubilatorio y le aplica la tasa de adquisición de
+                derechos que te habría correspondido
+                <em>si hubieras podido seguir trabajando</em> hasta configurar causal, proyectando
+                los años que te faltan.
+              </p>
+              <p>
+                Y manda considerar una edad mínima de 65 años incluso si la edad normal que te toca
+                fuera menor (Ley 20.130, art. 48), que es la tasa de
+                <strong>{{ rateAt65 }}&nbsp;% por año computado</strong> de la tabla del art. 46.
+              </p></ProseText
+            >
             <VAlert type="info" variant="tonal" density="comfortable" class="mb-4">
               <p class="text-body-2 inc-alert">
                 <strong>El promedio no es el de veinte años.</strong> La jubilación común promedia
@@ -187,34 +193,52 @@
           <!-- 7. Mientras se resuelve -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Qué se cobra mientras se resuelve</h2>
-            <p class="text-body-1 inc-prose mb-4">
-              Entre la
-              <NuxtLink
-                class="cu-link"
-                :to="localePath('/guias/me-certifique-subsidio-por-enfermedad-uruguay')"
+            <ProseText class="text-body-1 inc-prose mb-4"
+              ><p>
+                Entre la
+                <NuxtLink
+                  class="cu-link"
+                  :to="localePath('/guias/me-certifique-subsidio-por-enfermedad-uruguay')"
+                >
+                  licencia médica </NuxtLink
+                >y la prestación por incapacidad hay un puente que casi nadie nombra. Si la Junta
+                Médica del Servicio de Certificaciones Médicas de ASSE declara a la persona
+                imposibilitada para su empleo, ASSE sigue pagando el subsidio:
+              </p>
+              <BulletList
+                ><li>
+                  <strong>Plazo:</strong> por
+                  <strong>hasta {{ prejubilatorioDays }} días</strong> contados desde ese dictamen.
+                </li>
+                <li>
+                  <strong>Carácter del pago:</strong> prejubilatorio (Decreto-Ley 14.407, art. 17).
+                </li></BulletList
               >
-                licencia médica </NuxtLink
-              >y la prestación por incapacidad hay un puente que casi nadie nombra. Si la Junta
-              Médica del Servicio de Certificaciones Médicas de ASSE declara a la persona
-              imposibilitada para su empleo, ASSE sigue pagando el subsidio por
-              <strong>hasta {{ prejubilatorioDays }} días</strong> contados desde ese dictamen, con
-              carácter prejubilatorio (Decreto-Ley 14.407, art. 17). Cuánto paga el subsidio por
-              enfermedad según tu sueldo lo calcula la
-              <NuxtLink
-                class="cu-link"
-                :to="localePath('/herramientas/calculadora-subsidio-por-enfermedad')"
-                >calculadora del subsidio por enfermedad</NuxtLink
-              >.
-            </p>
-            <p class="text-body-1 inc-prose">
-              Ese adelanto no es un regalo: se descuenta de la primera liquidación jubilatoria y, si
-              queda saldo, se cobra en cuotas mensuales que no pueden pasar del
-              <strong>{{ prejubilatorioCapPct }}&nbsp;%</strong> del valor nominal del beneficio.
-              Dentro de esos {{ prejubilatorioDays }} días tienen que examinarte los servicios
-              médicos del BPS, y si los dos dictámenes no coinciden decide, en forma definitiva e
-              irrecurrible, un tribunal médico con un médico de ASSE, uno del BPS y uno del
-              Ministerio de Salud Pública como presidente.
-            </p>
+              <p>
+                Cuánto paga el subsidio por enfermedad según tu sueldo lo calcula la
+                <NuxtLink
+                  class="cu-link"
+                  :to="localePath('/herramientas/calculadora-subsidio-por-enfermedad')"
+                  >calculadora del subsidio por enfermedad</NuxtLink
+                >.
+              </p></ProseText
+            >
+            <ProseText class="text-body-1 inc-prose"
+              ><p>
+                Ese adelanto no es un regalo: se descuenta de la primera liquidación jubilatoria y,
+                si queda saldo, se cobra en cuotas mensuales que no pueden pasar del
+                <strong>{{ prejubilatorioCapPct }}&nbsp;%</strong> del valor nominal del beneficio.
+              </p>
+              <p>
+                Dentro de esos {{ prejubilatorioDays }} días tienen que examinarte los servicios
+                médicos del BPS.
+              </p>
+              <p>
+                Si los dos dictámenes no coinciden decide, en forma definitiva e irrecurrible, un
+                tribunal médico con un médico de ASSE, uno del BPS y uno del Ministerio de Salud
+                Pública como presidente.
+              </p></ProseText
+            >
           </section>
 
           <!-- 8. Los controles -->
@@ -228,14 +252,21 @@
           <!-- 9. Qué régimen rige -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Acá el régimen no lo decide tu año de nacimiento</h2>
-            <p class="text-body-1 inc-prose mb-4">
-              En la jubilación común la Ley 20.130 parte la tabla por año de nacimiento. En estas
-              dos prestaciones dice lo contrario: «El régimen aplicable se determinará en función de
-              la fecha en que sea solicitada la cobertura cualquiera fuera la oportunidad de ingreso
-              al mercado de trabajo» (art. 6, num. 3). La ficha del BPS lo resume en una línea:
-              alcanza a los afiliados de cualquier régimen que soliciten amparo después del
-              {{ regimeStartDisplay }}.
-            </p>
+            <ProseText class="text-body-1 inc-prose mb-4"
+              ><p>
+                En la jubilación común la Ley 20.130 parte la tabla por año de nacimiento. En estas
+                dos prestaciones dice lo contrario:
+              </p>
+              <p>
+                «El régimen aplicable se determinará en función de la fecha en que sea solicitada la
+                cobertura cualquiera fuera la oportunidad de ingreso al mercado de trabajo» (art. 6,
+                num. 3).
+              </p>
+              <p>
+                La ficha del BPS lo resume en una línea: alcanza a los afiliados de cualquier
+                régimen que soliciten amparo después del {{ regimeStartDisplay }}.
+              </p></ProseText
+            >
             <p class="text-body-1 inc-prose">
               Y un dato que vale para quien cobra del Banco de Seguros: las rentas por incapacidad
               permanente o muerte de la Ley 16.074 —las del

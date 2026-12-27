@@ -166,15 +166,22 @@
     <!-- Varios organismos -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Si cobrás de más de un organismo</h2>
-      <p class="section-intro mb-5">
-        Es el caso que casi no está explicado en ningún lado, y el que más sorpresas da en el ajuste
-        final. Cada organismo retiene sobre lo que paga él, sin saber lo que pagan los otros, así
-        que el mínimo no imponible se descuenta más de una vez y durante el año te retienen de
-        menos. El BPS lo resuelve con una <strong>opción que hay que pedir</strong>: cuando las
-        pasividades simultáneas de distintos organismos superan en conjunto el mínimo mensualizado
-        de {{ IASS_MNI_BPC_MONTHLY }} BPC, se puede solicitar que el descuento se haga sobre la
-        totalidad de los ingresos del BPS con esta escala.
-      </p>
+      <ProseText class="section-intro mb-5"
+        ><p>
+          Es el caso que casi no está explicado en ningún lado, y el que más sorpresas da en el
+          ajuste final.
+        </p>
+        <p>
+          Cada organismo retiene sobre lo que paga él, sin saber lo que pagan los otros, así que el
+          mínimo no imponible se descuenta más de una vez y durante el año te retienen de menos.
+        </p>
+        <p>
+          El BPS lo resuelve con una <strong>opción que hay que pedir</strong>: cuando las
+          pasividades simultáneas de distintos organismos superan en conjunto el mínimo mensualizado
+          de {{ IASS_MNI_BPC_MONTHLY }} BPC, se puede solicitar que el descuento se haga sobre la
+          totalidad de los ingresos del BPS con esta escala.
+        </p></ProseText
+      >
       <VTable density="comfortable" class="iass-table cu-mobile-cards">
         <thead>
           <tr>
