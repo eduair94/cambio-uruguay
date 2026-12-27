@@ -27,6 +27,12 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.pull_request.number) || 'production-deploy' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The token only reads. A job that writes (merge, issues) asks for it in its own `permissions`.
+permissions:
+  contents: read
+  # dorny/paths-filter lists the files of a pull request.
+  pull-requests: read
+
 jobs:
   secret-scan:
     name: Secret scan gate

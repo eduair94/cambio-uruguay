@@ -1,7 +1,7 @@
 import axios from "axios";
 import { CheerioAPI, load } from "cheerio";
 import getDistance from "geolib/es/getDistance";
-import https from "https";
+import { bcuAgent } from "./bcurates/refresh";
 import moment from "moment-timezone";
 import { CambioObj } from "../interfaces/Cambio";
 import { implausibleReason, rateKey, shouldAlert } from "./rate_plausibility";
@@ -18,10 +18,9 @@ moment.tz.setDefault("America/Montevideo");
 // Set a default timeout for all axios requests to prevent hanging on unresponsive servers
 axios.defaults.timeout = 15000; // 15 seconds
 
-// The BCU currently serves an incomplete certificate chain on some Linux
-// hosts. Keep the exception scoped to requests whose URL is hard-coded to the
-// official BCU hostname; never weaken TLS for scraper websites in general.
-const bcuHttpsAgent = new https.Agent({ rejectUnauthorized: false });
+// www.bcu.gub.uy serves its certificate without the intermediates: this agent adds them and still
+// verifies the chain. Every other site is read with Node's normal checks.
+const bcuHttpsAgent = bcuAgent();
 
 /**
  * La colección de cotizaciones (`cambio-uy`), compartida.
