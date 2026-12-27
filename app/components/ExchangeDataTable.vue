@@ -309,7 +309,7 @@ const formatDistance = (distance: number) => {
   color: rgba(0, 0, 0, 0.87) !important;
 }
 .v-theme--light .published-rate {
-  color: rgba(0, 0, 0, 0.62);
+  color: rgba(0, 0, 0, 0.74);
 }
 .v-theme--light .text-teal-lighten-2 {
   color: #00695c !important;

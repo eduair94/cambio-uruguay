@@ -755,7 +755,7 @@ useHead(() => ({
 }
 .kpi-label {
   font-size: var(--cu-font-meta);
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-top: 8px;
 }
 
@@ -791,7 +791,7 @@ useHead(() => ({
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
   font-size: var(--cu-font-label);
   letter-spacing: 0.12em;
-  color: rgba(var(--v-theme-on-surface), 0.64);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .ds-v {
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
@@ -910,7 +910,7 @@ useHead(() => ({
 .opp-clear {
   font-size: var(--cu-font-meta);
   line-height: 1.6;
-  color: rgba(var(--v-theme-on-surface), 0.65);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   border-color: rgba(52, 211, 153, 0.35);
   padding: 13px 14px;
 }
@@ -924,7 +924,7 @@ useHead(() => ({
 }
 .opp-b {
   font-size: var(--cu-font-meta);
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   margin-top: 6px;
   line-height: 1.5;
 }
@@ -938,7 +938,7 @@ useHead(() => ({
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
   font-size: var(--cu-font-label);
   letter-spacing: 0.13em;
-  color: rgba(var(--v-theme-on-surface), 0.64);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .src-chip {
   font-size: var(--cu-font-label);

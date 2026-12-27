@@ -1346,7 +1346,7 @@ function clearNeighborhoods() {
   color: rgb(var(--v-theme-on-surface));
 }
 .rental-search__service--off .rental-search__service-name {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .rental-search__service-limit {
   font-size: 0.8rem;
@@ -1377,7 +1377,7 @@ function clearNeighborhoods() {
 }
 .rental-search__service-note--foot {
   margin-top: 2px;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .rental-search__checks {
   display: flex;

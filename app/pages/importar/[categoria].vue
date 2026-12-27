@@ -592,7 +592,7 @@ useHead({
 .regime-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
-  background: rgba(var(--v-theme-on-surface), 0.03);
+  background: rgb(var(--v-theme-surface));
 }
 
 .regime-good {
@@ -613,7 +613,7 @@ useHead({
 .related-links {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
-  background: rgba(var(--v-theme-on-surface), 0.03);
+  background: rgb(var(--v-theme-surface));
 }
 
 .category-table th,
@@ -642,7 +642,7 @@ useHead({
 }
 
 .source-note {
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-weight: 400;
 }
 

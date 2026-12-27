@@ -332,7 +332,7 @@ useSeoMeta({
 }
 
 .widget--light .widget-badge {
-  color: rgba(0, 0, 0, 0.62);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 /* The idle dot, in the badge's own grey (white at .3 vanished on the light card). */
@@ -349,7 +349,7 @@ useSeoMeta({
 }
 
 .widget--light .widget-label {
-  color: rgba(0, 0, 0, 0.62);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 .widget--light .widget-value {
@@ -357,11 +357,11 @@ useSeoMeta({
 }
 
 .widget--light .widget-value::before {
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 .widget--light .widget-link {
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 .widget--light .widget-link:hover {
@@ -444,7 +444,7 @@ useSeoMeta({
 
 .widget--light .widget-table thead th,
 .widget--light .widget-source {
-  color: rgba(0, 0, 0, 0.62);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 .widget--light .widget-table tbody tr + tr {

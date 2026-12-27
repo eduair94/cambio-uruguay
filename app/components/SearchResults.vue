@@ -163,7 +163,7 @@ function onPointerMove(event: MouseEvent, idx: number) {
 .v-theme--light {
   .search-results__group,
   .search-results__heading {
-    color: rgba(0, 0, 0, 0.6);
+    color: rgba(0, 0, 0, 0.74);
   }
 
   .search-results__item--active,

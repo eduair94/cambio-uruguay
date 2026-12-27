@@ -152,7 +152,7 @@ const ariaLabel = computed(() =>
   margin-top: 4px;
   font-size: 0.8rem;
   line-height: 1.35;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
 }
 .title {
@@ -170,7 +170,7 @@ const ariaLabel = computed(() =>
   margin-top: 4px;
   font-size: 0.8rem;
   line-height: 1.35;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .badges {
   display: flex;
@@ -216,7 +216,7 @@ const ariaLabel = computed(() =>
   padding-top: 8px;
   font-size: 0.75rem;
   line-height: 1.4;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .place {
   display: inline-flex;

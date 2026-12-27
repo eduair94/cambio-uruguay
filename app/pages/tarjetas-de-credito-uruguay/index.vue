@@ -857,7 +857,7 @@ useHead(() => ({
   text-align: right;
 }
 .v-theme--light .score-dim {
-  color: rgba(0, 0, 0, 0.65);
+  color: rgba(0, 0, 0, 0.74);
 }
 .score-track {
   height: 8px;
@@ -920,7 +920,7 @@ useHead(() => ({
   margin-bottom: 2px;
 }
 .v-theme--light .rank-facts dt {
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(0, 0, 0, 0.74);
 }
 .rank-facts dd {
   margin: 0;

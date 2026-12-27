@@ -48,7 +48,7 @@ const thinking = computed(() => !props.steps.some(step => step.state === 'runnin
   gap: 8px;
   font-size: 0.875rem;
   line-height: 1.45;
-  color: rgba(var(--v-theme-on-surface), 0.66);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .step.running {
   color: rgb(var(--v-theme-on-surface));

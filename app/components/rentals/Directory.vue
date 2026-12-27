@@ -2184,7 +2184,7 @@ watch(
 }
 .rentals-provenance__sep {
   padding-inline: 8px;
-  color: rgba(var(--v-theme-on-surface), 0.55);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .rentals-provenance a,
 .rentals-external a {

@@ -240,8 +240,8 @@ rgb(var(--v-theme-on-surface)))` — because the raw hues measure 2.0–2.9:1 on
   content surfaces.
 - **White** (`#ffffff`): Primary dark-theme text and text on strong filled actions.
 - **Ink Black** (`#000000`): **never solid.** It exists only as the light theme's ink at reduced
-  alpha, mirroring Vuetify's emphasis levels: `0.76` for a lead paragraph, `0.6` for hints and
-  field labels, `0.12`–`0.1` for hairlines, `0.02` for a card's tonal fill. The dark theme's
+  alpha, mirroring Vuetify's emphasis levels: `0.76` for a lead paragraph, `0.74` for muted
+  text, hints and field labels (`--v-medium-emphasis-opacity`, never a percentage by hand), `0.12`–`0.1` for hairlines, `0.02` for a card's tonal fill. The dark theme's
   counterpart is White at `0.82` / `0.14` / `0.03`. Both are surface ink, not palette colors: a
   solid black or a solid white fill is drift.
 - Muted dark text is drawn from the canvas ramps (`#b3bdcc`, `#b5bdc9`, `#818da0`), not from grey.
@@ -289,8 +289,9 @@ measured 2.28:1 and `#00897b` 4.31:1 on white. The token switches with the theme
 writes a `.v-theme--light X { color: #8a4f00 }` mirror again; five did until 2026-12-05. Fills,
 strokes and dots keep `rgb(var(--v-theme-warning))`. `color="secondary"`, `"success"`, `"warning"`, `"info"`,
 `"error"` and any palette hue (`color="teal"`) on a chip or a button already take a readable ink from
-`critical.css`: never lighten or darken a chip by hand. Quiet text goes down to 60 % of the ink, not
-below, and never by `opacity` on a box that also holds a coloured chip or a link.
+`critical.css`: never lighten or darken a chip by hand. Muted text is
+`var(--v-medium-emphasis-opacity)`, 74 % of the ink in the light theme (60 % passed the norm and was still hard to
+read on a phone, 2026-12-27); `.text-disabled` takes the same ink, and never by `opacity` on a box that also holds a coloured chip or a link.
 
 **The Map Ramp Is Data Rule.** The map shades, Map No Data and Map Ink are the only literals allowed
 outside the theme tokens, and only inside a map layer: they answer to the tile background, not to
@@ -1180,7 +1181,7 @@ the product; facts that wrap). A directory adds only what sets it apart under it
   declares neither; the few filled ones say so.
 - **Focus:** Primary-color stroke plus the global focus-visible outline.
 - **Error / Disabled:** Semantic color plus readable copy; light-theme labels, hints, and messages
-  are forced to `rgba(0, 0, 0, 0.6)` at full opacity so Vuetify's emphasis multiplier cannot wash
+  are forced to `rgba(0, 0, 0, 0.74)` at full opacity so Vuetify's emphasis multiplier cannot wash
   them below AA.
 
 ### Collapsibles

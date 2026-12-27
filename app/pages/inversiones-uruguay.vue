@@ -1127,7 +1127,7 @@ useHead(() => ({
   color: rgba(255, 255, 255, 0.5);
 }
 .v-theme--light .investment-specs dt {
-  color: rgba(0, 0, 0, 0.62);
+  color: rgba(0, 0, 0, 0.74);
 }
 
 .investment-specs dd {

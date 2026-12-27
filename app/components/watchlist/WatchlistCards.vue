@@ -127,7 +127,7 @@ function formatRate(n: number): string {
 
 .wl-unit {
   font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .wl-row-best {
