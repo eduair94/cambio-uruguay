@@ -10,6 +10,7 @@ import { normalizeCarsQuery } from '~/utils/cars'
 import { carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { computerNormalizeQuery } from '~/utils/computadoras'
 import { contenedorNormalize } from '~/utils/contenedores'
+import { DEPOSITO_RANGE_NAMES, depositoNormalize } from '~/utils/depositos'
 import { cortacespedNormalizeQuery } from '~/utils/cortacesped'
 import { solarEquipmentNormalize } from '~/utils/solarEquipment'
 import { motoNormalizeQuery } from '~/utils/motos'
@@ -64,6 +65,14 @@ describe('every directory orders its desde/hasta ranges', () => {
       () => contenedorNormalize({ m2Min: '60', m2Max: '15' }),
       ['m2Min', 'm2Max'],
     ],
+    ...DEPOSITO_RANGE_NAMES.map(
+      name =>
+        [
+          `depositos: ${name}`,
+          () => depositoNormalize({ [`${name}Min`]: '60', [`${name}Max`]: '15' }),
+          [`${name}Min`, `${name}Max`],
+        ] as [string, () => object, [string, string]]
+    ),
     [
       'equipos solares: precio',
       () => solarEquipmentNormalize({ precioMinUsd: '2000', precioMaxUsd: '100' }),

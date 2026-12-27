@@ -273,6 +273,9 @@ export const DIRECTORIO_PATHS = new Set([
   // Casas contenedor y contenedores (2026-12-26): directorio de avisos relevado por un job.
   "/casas-contenedor-uruguay",
   "/contenedores-uruguay",
+  // Depósitos y galpones (2026-12-26): directorio de avisos relevado por un job.
+  "/depositos-y-galpones-en-alquiler-uruguay",
+  "/depositos-y-galpones-en-venta-uruguay",
   // Repuestos de autos (2026-12-21): directorio de avisos relevado por un job.
   "/repuestos-de-autos-uruguay",
   // Desarmaderos (2026-12-22): directorio de negocios relevado por un job, como armadores.

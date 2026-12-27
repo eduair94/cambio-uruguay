@@ -54,6 +54,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-26',
     kind: 'nuevo',
+    title: 'Depósitos y galpones, en alquiler y en venta',
+    body: 'Los avisos de InfoCasas, Casasweb y Mercado Libre juntos y sin repetidos, con cuánto se pide por m² según el tamaño y la zona. Se filtra por lo que dice el aviso: altura, entrada para camiones, trifásica, muelle, oficinas, vigilancia o si se vende con renta.',
+    to: '/depositos-y-galpones-en-alquiler-uruguay',
+  },
+  {
+    date: '2026-12-26',
+    kind: 'nuevo',
     title: 'Terrenos, chacras y campos en venta, con lo que se pide por m²',
     body: 'Buscá por zona, tamaño, servicios, cercanía al mar o categoría de suelo, en lista o en mapa. Cada terreno se compara con los parecidos de la zona, y una página aparte junta los que piden menos, con el motivo a la vista.',
     to: '/terrenos-en-venta-uruguay',
