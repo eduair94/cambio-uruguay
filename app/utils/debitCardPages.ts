@@ -39,6 +39,7 @@ import {
   lowerFirst,
   nearest,
   normalizeSpaces,
+  rankingAnswer,
   scoreSummary,
   uniqueSources,
   type EntityFact,
@@ -289,6 +290,20 @@ function exampleFor(card: DebitCard, table: readonly ExampleRow[]): DebitExample
   }
 }
 
+/** The worked purchase as the reader pays it: the total first, then one line per charge. */
+function exampleAnswer(name: string, example: DebitExample, conversionNote: string): string {
+  const total = formatUsd(example.subtotalUsd)
+  if (!example.comisionUsd && !example.ivaUsd)
+    return `Nada: ${name} no cobra comisión por compra en el exterior.\n${conversionNote}`
+  return [
+    `En total pagás ${total}, antes de convertir.`,
+    `- Compra: ${formatUsd(example.purchaseUsd)}`,
+    `- Comisión: ${formatUsd(example.comisionUsd)}`,
+    ...(example.ivaUsd ? [`- IVA sobre la comisión: ${formatUsd(example.ivaUsd)}`] : []),
+    conversionNote,
+  ].join('\n')
+}
+
 /** Build the page model for one card. Throws for a card with no slug: CI catches it. */
 export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
   const path = debitCardPagePath(card.id)
@@ -393,9 +408,11 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
         {
           id: 'incidente',
           question: `¿Qué funciona hoy de ${name}?`,
-          answer: normalizeSpaces(
-            `${incident.summary} Funciona: ${joinSpanishList(incident.works.map(lowerFirst))}. No funciona: ${joinSpanishList(incident.down.map(lowerFirst))}.`
-          ),
+          answer: [
+            normalizeSpaces(incident.summary),
+            `- Funciona: ${joinSpanishList(incident.works.map(lowerFirst))}.`,
+            `- No funciona: ${joinSpanishList(incident.down.map(lowerFirst))}.`,
+          ].join('\n'),
         },
       ]
     : []
@@ -412,17 +429,7 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     faq.push({
       id: 'compra-de-ejemplo',
       question: `¿Cuánto pagás de comisión en una compra de US$ ${DEBIT_EXAMPLE_USD} con ${name}?`,
-      answer: normalizeSpaces(
-        `${
-          example.comisionUsd === 0 && example.ivaUsd === 0
-            ? `Nada: ${name} no cobra comisión por compra en el exterior, así que la compra queda en ${formatUsd(
-                example.subtotalUsd
-              )} antes de convertir.`
-            : `${formatUsd(example.comisionUsd)} de comisión${
-                example.ivaUsd > 0 ? ` y ${formatUsd(example.ivaUsd)} de IVA sobre ella` : ''
-              }: la compra queda en ${formatUsd(example.subtotalUsd)} antes de convertir.`
-        } ${conversionNote}`
-      ),
+      answer: exampleAnswer(name, example, conversionNote),
     })
   }
   faq.push(
@@ -439,11 +446,9 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     {
       id: 'ranking',
       question: `¿En qué puesto está ${name} en el ranking de tarjetas de débito?`,
-      answer: normalizeSpaces(
-        `Puesto ${self.rank} de ${of}, con ${self.overall} puntos sobre 100: tier ${tier}, ${lowerFirst(
-          ensurePeriod(tierBlurb)
-        )} ${summary}`
-      ),
+      answer: incident
+        ? `${rankingAnswer(self, of, scores)}\nPor la rúbrica suma ${self.rubricScore} puntos: va última mientras dure el incidente.`
+        : rankingAnswer(self, of, scores),
     },
     {
       id: 'para-quien',

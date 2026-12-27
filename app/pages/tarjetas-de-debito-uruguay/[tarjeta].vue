@@ -148,7 +148,9 @@
                     </span>
                   </td>
                   <td class="cu-num" data-label="Peso">{{ row.weight }}&nbsp;%</td>
-                  <td class="cu-num" data-label="Puntaje">{{ row.score }}</td>
+                  <td class="cu-num" data-label="Puntaje">
+                    <PcBar :value="row.score" :max="100" />
+                  </td>
                 </tr>
               </tbody>
             </VTable>
@@ -270,7 +272,6 @@
             heading="Preguntas frecuentes"
             heading-id="preguntas"
             :emit-schema="false"
-            expanded
           />
 
           <VCard variant="flat" class="entity-card cu-panel pa-5 mt-8 mb-6">

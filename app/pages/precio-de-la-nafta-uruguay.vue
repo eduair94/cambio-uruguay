@@ -167,7 +167,7 @@
       </div>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <PageSources :sources="sources" class="mt-8 mb-8">
       <template #after> Verificado el {{ verifiedAt }}. </template>

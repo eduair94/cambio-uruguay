@@ -112,7 +112,7 @@
       </v-card-text>
     </v-card>
 
-    <FaqSection :items="COMPARE_FAQ" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="COMPARE_FAQ" heading="Preguntas frecuentes" />
   </v-container>
 </template>
 

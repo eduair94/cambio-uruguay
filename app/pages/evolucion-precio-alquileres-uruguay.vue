@@ -74,7 +74,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
       </BulletList>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

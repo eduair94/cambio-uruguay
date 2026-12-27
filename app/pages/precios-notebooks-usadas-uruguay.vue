@@ -350,7 +350,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
         </VRow>
       </section>
 
-      <FaqSection v-if="faq.length" :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+      <FaqSection v-if="faq.length" :items="faq" heading="Preguntas frecuentes" />
     </template>
   </VContainer>
 </template>

@@ -292,12 +292,7 @@ hay un precio para hoy).
       </p>
     </section>
 
-    <FaqSection
-      :items="faq"
-      heading="Preguntas frecuentes"
-      heading-id="preguntas"
-      :expanded="true"
-    />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" heading-id="preguntas" />
 
     <!-- ── Otros almacenamientos y modelos de la marca ───────────────────── -->
     <section v-if="detail.siblings.length" class="detail-section" aria-labelledby="hermanos-title">

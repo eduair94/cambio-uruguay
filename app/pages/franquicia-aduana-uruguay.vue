@@ -601,14 +601,7 @@
         Las dudas que más se repiten sobre el valor que mira la Aduana.
       </p>
 
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="(f, i) in faqs" :key="i">
-          <VExpansionPanelTitle class="faq-q">{{ f.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <ProseText html class="faq-a cu-links mb-0" :text="f.a" />
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" html />
       <VBtn
         :to="localePath('/preguntas-frecuentes-aduana-uruguay')"
         variant="text"
@@ -1323,17 +1316,5 @@ useHead(() => ({
     grid-template-columns: 1fr;
     gap: 4px;
   }
-}
-.faq-q {
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-.faq-a {
-  font-size: var(--cu-font-list);
-  line-height: 1.65;
-}
-.faq-a :deep(a):hover,
-.faq-a a:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

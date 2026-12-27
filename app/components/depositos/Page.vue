@@ -135,7 +135,7 @@ Lo comparten las páginas de alquiler y de venta: cada una pone su texto y su gu
       </ul>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" />
 
     <DirectoryCoverageDialog
       v-model:open="coverageOpen"

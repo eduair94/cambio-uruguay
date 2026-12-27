@@ -58,14 +58,7 @@
     <!-- FAQ (also emitted as FAQPage schema by the page) -->
     <section v-if="doc.faqs?.length" class="mb-6">
       <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" class="longform-faq-panels">
-        <VExpansionPanel v-for="(faq, i) in doc.faqs" :key="i">
-          <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <ProseText class="text-body-1 longform-prose mb-0" :text="faq.a" />
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="doc.faqs" />
     </section>
 
     <!-- Sources: primary references for any legal or numeric claim above -->
@@ -147,14 +140,6 @@ const allRelated = computed<LongformLink[]>(() => {
 }
 .longform-bullets li {
   margin-bottom: 0.35rem;
-}
-
-/* Multi-line FAQ titles are cramped at Vuetify's default title line-height. */
-.longform-faq-panels :deep(.v-expansion-panel-title) {
-  line-height: 1.5;
-  padding-top: 0.85rem;
-  padding-bottom: 0.85rem;
-  min-height: 3.25rem;
 }
 
 .longform-table th,

@@ -199,12 +199,7 @@ aviso + noindex.
       class="af-block"
     />
 
-    <FaqSection
-      v-if="faqItems.length"
-      :items="faqItems"
-      :heading="`Preguntas sobre ${app.name}`"
-      :expanded="true"
-    />
+    <FaqSection v-if="faqItems.length" :items="faqItems" :heading="`Preguntas sobre ${app.name}`" />
 
     <section class="af-block" aria-labelledby="af-fuentes">
       <h2 id="af-fuentes" class="cu-section-title af-section-title">De dónde sale esta ficha</h2>

@@ -275,11 +275,7 @@
       </v-card>
     </template>
 
-    <FaqSection
-      :items="ANALYSIS_FAQ"
-      heading="Preguntas frecuentes sobre descuentos por banco"
-      :expanded="true"
-    />
+    <FaqSection :items="ANALYSIS_FAQ" heading="Preguntas frecuentes sobre descuentos por banco" />
   </v-container>
 </template>
 

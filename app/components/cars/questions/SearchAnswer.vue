@@ -82,7 +82,7 @@
       </RowList>
     </PageSection>
 
-    <FaqSection v-if="faq.length" :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection v-if="faq.length" :items="faq" heading="Preguntas frecuentes" />
   </div>
 </template>
 

@@ -751,14 +751,7 @@
     <!-- FAQ -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
       <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="(f, i) in faqs" :key="i">
-          <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <ProseText html class="text-body-2 mb-0" :text="f.a" />
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" html />
     </VCard>
 
     <!-- Related -->

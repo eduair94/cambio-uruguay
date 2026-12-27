@@ -143,24 +143,7 @@
     <!-- FAQ -->
     <section class="mb-6" aria-labelledby="faq-title">
       <h2 id="faq-title" class="cu-block-title mb-3">Preguntas concretas</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="f in NOPAYSLIP_FAQ" :key="f.q">
-          <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <ProseText class="text-body-2 mb-2" :text="f.a" />
-            <a
-              v-if="f.source"
-              :href="f.source.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-caption d-inline-flex align-center ga-1"
-            >
-              <VIcon size="12">mdi-open-in-new</VIcon>{{ f.source.label }} —
-              {{ f.source.publisher }}
-            </a>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="NOPAYSLIP_FAQ" />
     </section>
 
     <!-- Seguí leyendo -->

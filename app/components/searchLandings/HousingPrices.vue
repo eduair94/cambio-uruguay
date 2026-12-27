@@ -36,13 +36,7 @@
       </VTable>
     </section>
     <!-- :ad="false": the directory above already carries its unit in the grid. -->
-    <FaqSection
-      v-if="faq.length"
-      :items="faq"
-      heading="Preguntas frecuentes"
-      :expanded="true"
-      :ad="false"
-    />
+    <FaqSection v-if="faq.length" :items="faq" heading="Preguntas frecuentes" :ad="false" />
   </div>
 </template>
 

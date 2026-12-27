@@ -136,7 +136,7 @@
       >.
     </p>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde salen estos días</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">

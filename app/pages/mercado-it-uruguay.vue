@@ -392,7 +392,7 @@
       </section>
     </template>
 
-    <FaqSection v-if="faq.length" :items="faq" heading="Preguntas frecuentes" expanded />
+    <FaqSection v-if="faq.length" :items="faq" heading="Preguntas frecuentes" />
 
     <section v-if="snap" class="block" aria-labelledby="metodo">
       <div class="kicker">Cómo se hizo</div>

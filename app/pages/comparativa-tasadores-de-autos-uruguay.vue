@@ -582,11 +582,7 @@
       </BulletList>
     </section>
 
-    <FaqSection
-      :items="[...VALUATION_COMPARISON_FAQ]"
-      heading="Preguntas frecuentes"
-      :expanded="true"
-    />
+    <FaqSection :items="[...VALUATION_COMPARISON_FAQ]" heading="Preguntas frecuentes" />
 
     <section class="cu-gap-above">
       <h2 class="cu-block-title mb-2">Probalas vos</h2>

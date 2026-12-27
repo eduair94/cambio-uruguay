@@ -309,7 +309,6 @@
     <FaqSection
       :items="faqItems"
       :heading="`Preguntas frecuentes sobre los descuentos de ${bank?.name}`"
-      :expanded="true"
     />
 
     <p class="text-caption text-medium-emphasis mt-6 mb-0">

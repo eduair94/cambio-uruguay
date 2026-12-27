@@ -318,7 +318,7 @@
       intro="Medios y catálogos que publican o describen nuestros datos, con el enlace al original y lo que agregamos nosotros."
     />
 
-    <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="FAQ" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

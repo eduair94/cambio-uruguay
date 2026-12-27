@@ -256,7 +256,7 @@
       </section>
 
       <!-- FAQ -->
-      <FaqBlock :items="faqItems" heading="Preguntas frecuentes" expanded />
+      <FaqBlock :items="faqItems" heading="Preguntas frecuentes" />
 
       <!-- Related -->
       <section class="mb-4">

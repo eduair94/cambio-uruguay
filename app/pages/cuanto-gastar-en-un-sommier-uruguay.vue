@@ -333,7 +333,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
       </p>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <!-- ── Seguí por acá ──────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="seguir-title">

@@ -204,7 +204,7 @@
 
     <!-- 5. FAQ -->
     <section class="cu-gap-below">
-      <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" />
+      <FaqSection :items="FAQ" heading="Preguntas frecuentes" />
     </section>
 
     <!-- 6. CTA -->

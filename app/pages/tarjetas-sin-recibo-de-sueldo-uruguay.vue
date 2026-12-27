@@ -392,7 +392,7 @@
       </BulletList>
     </VCard>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <VCard variant="flat" class="pa-4 pa-sm-5 mt-5">
       <h2 class="cu-block-title mb-2">También te puede servir</h2>

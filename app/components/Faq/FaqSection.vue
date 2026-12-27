@@ -6,9 +6,9 @@
   end up visibly narrower than every section above them. This variant renders no container and no
   column, so it inherits whatever width its parent section uses.
 
-  Same markup contract as FaqBlock otherwise (`data-faq-id`, `.faq-dl-item`, dt/dd or accordion)
-  and the same FAQPage JSON-LD via `useFaqSchema`, so extractors and the e2e selectors see no
-  difference.
+  The questions are always the accordion of `FaqPanels`, with every answer in the server HTML. Until
+  2026-12-27 a prop `expanded` drew them as running text, and 119 pages used it: that mode is gone and
+  does not come back (docs/app/REDACCION.md). Same FAQPage JSON-LD as FaqBlock, via `useFaqSchema`.
 
   The default slot (`items`) draws the questions some other way; the heading, the ad and the JSON-LD
   stay here.
@@ -24,29 +24,12 @@
     <AdSlot v-if="ad" placement="in-article" class="faq-section__ad" />
     <h2 v-if="heading" :id="headingId" class="cu-section-title mb-3">{{ heading }}</h2>
 
-    <!-- Expanded: answers always in the DOM (best for AI Overviews and for reading). -->
-    <dl v-if="expanded" class="faq-dl">
-      <div v-for="item in items" :key="item.id" :data-faq-id="item.id" class="faq-dl-item">
-        <dt class="text-subtitle-1 font-weight-bold mb-1">{{ item.question }}</dt>
-        <dd class="text-body-2 mb-5">
-          <ProseText :text="item.answer" class="mb-0">
-            <NuxtLink v-if="item.link" :to="localePath(item.link.to)" class="faq-link">{{
-              item.link.label
-            }}</NuxtLink>
-          </ProseText>
-        </dd>
-      </div>
-    </dl>
-
-    <!-- Compact accordion, for pages that only want the questions visible. -->
-    <slot v-else :items="items"><FaqPanels :items="items" /></slot>
+    <slot :items="items"><FaqPanels :items="items" /></slot>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { FaqItem } from '~/utils/faqAnswers'
-
-const localePath = useLocalePath()
 
 const props = withDefaults(
   defineProps<{
@@ -55,11 +38,10 @@ const props = withDefaults(
     /** Ancla del título, para el índice de la página: la sección empieza con un anuncio. */
     headingId?: string
     emitSchema?: boolean
-    expanded?: boolean
     /** La unidad intermedia antes de las preguntas. `false` si la página ya pone la suya. */
     ad?: boolean
   }>(),
-  { heading: '', headingId: undefined, emitSchema: true, expanded: false, ad: true }
+  { heading: '', headingId: undefined, emitSchema: true, ad: true }
 )
 
 useFaqSchema(
@@ -81,27 +63,5 @@ useFaqSchema(
 /* La unidad abre la sección con su propio margen (32px, AdSlot.vue); el título va debajo. */
 .faq-section__ad {
   margin-block-start: 0;
-}
-
-/* Browsers indent <dd> by ~40px by default, which reads as a broken hanging indent next to the
-   questions. The answer belongs at the same left edge as its question. */
-.faq-dl {
-  margin: 0;
-}
-.faq-dl-item dd {
-  margin-inline-start: 0;
-  color: rgba(var(--v-theme-on-surface), 0.75);
-}
-/* The last answer ends the block: what comes after sets the distance. */
-.faq-dl-item:last-child dd {
-  margin-bottom: 0;
-}
-
-/* The optional per-answer link (fix round F1, item 14): inline after the answer text, same
-   semantic blue every other in-page link in this family uses (see .tienda-link). */
-.faq-link {
-  display: inline-block;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
 }
 </style>

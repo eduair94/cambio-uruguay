@@ -126,10 +126,7 @@
       </ol>
 
       <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>
-      <div v-for="item in FAQ" :key="item.question" class="mb-4">
-        <h3 class="text-subtitle-1 font-weight-bold">{{ item.question }}</h3>
-        <ProseText class="text-body-2" :text="item.answer" />
-      </div>
+      <FaqPanels :items="FAQ" />
 
       <p class="text-body-2 mt-8">
         Más para desarrolladores —código abierto, referencia completa de la API y servidor MCP— en

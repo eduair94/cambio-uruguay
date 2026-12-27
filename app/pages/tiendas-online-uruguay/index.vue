@@ -108,7 +108,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
       </p>
     </section>
 
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

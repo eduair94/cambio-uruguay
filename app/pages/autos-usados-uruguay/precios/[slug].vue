@@ -188,7 +188,6 @@
         :items="faq"
         heading="Preguntas frecuentes"
         heading-id="preguntas"
-        expanded
         class="cu-gap-below"
       />
 

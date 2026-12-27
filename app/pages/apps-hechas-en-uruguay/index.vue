@@ -102,7 +102,7 @@ juegos tienen su página, /juegos-hechos-en-uruguay.
       </p>
     </section>
 
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

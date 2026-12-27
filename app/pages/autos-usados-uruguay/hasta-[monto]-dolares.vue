@@ -125,7 +125,7 @@
         </p>
       </section>
 
-      <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+      <FaqSection :items="faq" heading="Preguntas frecuentes" />
     </template>
   </VContainer>
 </template>

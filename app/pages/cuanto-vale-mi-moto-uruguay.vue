@@ -321,7 +321,7 @@
       </p>
     </section>
 
-    <FaqSection :items="[...MOTO_VALUATION_FAQ]" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="[...MOTO_VALUATION_FAQ]" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

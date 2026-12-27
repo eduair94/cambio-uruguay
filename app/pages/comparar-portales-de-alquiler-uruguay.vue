@@ -230,7 +230,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
       </VCardText>
     </VCard>
 
-    <FaqSection :items="COMPARE_FAQ" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="COMPARE_FAQ" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

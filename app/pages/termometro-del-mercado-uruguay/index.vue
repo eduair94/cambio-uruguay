@@ -267,7 +267,7 @@ lectura falla) dibuja el método y el FAQ.
       </ul>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

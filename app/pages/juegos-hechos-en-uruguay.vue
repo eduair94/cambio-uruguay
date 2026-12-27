@@ -81,7 +81,6 @@ lleva a su ficha.
       v-if="summary.total"
       :items="faqItems"
       heading="Preguntas frecuentes"
-      :expanded="true"
       class="cu-gap-below"
     />
     <PageNextSteps :links="JUEGOS_HECHOS_RELATED" class="cu-gap-below" />

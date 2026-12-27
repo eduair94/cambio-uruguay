@@ -334,16 +334,7 @@
             <v-icon start>mdi-frequently-asked-questions</v-icon>
             Preguntas frecuentes sobre la {{ indicator.abbr }}
           </v-card-title>
-          <v-expansion-panels variant="accordion" class="pa-2">
-            <v-expansion-panel v-for="(faq, i) in indicator.faqs" :key="i">
-              <v-expansion-panel-title class="font-weight-medium">
-                {{ faq.question }}
-              </v-expansion-panel-title>
-              <v-expansion-panel-text>
-                <ProseText :text="faq.answer" class="text-body-2 mb-0" />
-              </v-expansion-panel-text>
-            </v-expansion-panel>
-          </v-expansion-panels>
+          <FaqPanels :items="indicator.faqs" class="pa-2" />
         </v-card>
       </v-col>
     </v-row>

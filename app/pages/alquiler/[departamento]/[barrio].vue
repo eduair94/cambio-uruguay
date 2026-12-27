@@ -196,7 +196,7 @@
         </BulletList>
       </section>
 
-      <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+      <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
       <AssistantCta topic="hogar" class="mt-6" />
     </template>

@@ -200,23 +200,29 @@ export function scoreExtremes(
   return { best, worst }
 }
 
-/** `acumulación 25%, canje 20% y costo 15%`: the rubric weights, for running prose. */
-export function rubricWeightsText(rows: readonly EntityScoreRow[]): string {
-  return joinSpanishList(rows.map(row => `${row.label.toLocaleLowerCase('es')} ${row.weight}%`))
-}
+/** What to say about an axis: «saldo en dólares (90)». */
+const axisText = (row: EntityScoreRow) => `${row.label.toLocaleLowerCase('es')} (${row.score})`
 
-/**
- * The score card in two sentences: the strongest axis, the weakest, and how the overall is built.
- *
- * Stating the weights next to the number is the point: the overall is computed in code from them,
- * never typed by hand, and a reader who disagrees with a weight can see exactly what to discount.
- */
+/** One line under the score table, which already shows every axis with its weight. */
 export function scoreSummary(rows: readonly EntityScoreRow[]): string {
   const extremes = scoreExtremes(rows)
   if (!extremes) return ''
-  const { best, worst } = extremes
-  const lower = (row: EntityScoreRow) => row.label.toLocaleLowerCase('es')
-  return `Su eje más fuerte es ${lower(best)} (${best.score}) y el más flojo, ${lower(worst)} (${worst.score}). El puntaje general no se escribe a mano: se calcula a partir de ${rows.length} ejes con peso fijo, ${rubricWeightsText(rows)}.`
+  return `Lo más fuerte es ${axisText(extremes.best)}; lo más flojo, ${axisText(extremes.worst)}. El total sale de estos ${rows.length} ejes, cada uno con su peso.`
+}
+
+/** The position in a ranking and what moved it, for the questions of an entity page. */
+export function rankingAnswer(
+  entry: { rank: number; overall: number },
+  of: number,
+  rows: readonly EntityScoreRow[]
+): string {
+  const lines = [`Puesto ${entry.rank} de ${of}, con ${entry.overall} puntos sobre 100.`]
+  const extremes = scoreExtremes(rows)
+  if (extremes) {
+    lines.push(`- Lo más fuerte: ${axisText(extremes.best)}.`)
+    lines.push(`- Lo más flojo: ${axisText(extremes.worst)}.`)
+  }
+  return lines.join('\n')
 }
 
 /**

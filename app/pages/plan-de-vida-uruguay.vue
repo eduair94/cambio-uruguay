@@ -337,7 +337,7 @@
       intro="Un creador uruguayo muestra cómo planificar el año financiero paso a paso para no improvisar. Si te sirve, suscribite a su canal."
     />
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" class="mb-8" />
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Seguí con el detalle</h2>

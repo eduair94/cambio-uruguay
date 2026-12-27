@@ -266,7 +266,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
       </VRow>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" class="mb-8" />
 
     <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-scale-balance">
       Es una comparación de precios publicados, con su fecha. No es una recomendación de compra: la

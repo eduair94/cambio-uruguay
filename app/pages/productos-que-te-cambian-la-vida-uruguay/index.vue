@@ -164,7 +164,7 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
       </p>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

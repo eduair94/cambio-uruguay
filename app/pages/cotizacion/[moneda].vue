@@ -283,16 +283,7 @@
               <v-icon start>mdi-frequently-asked-questions</v-icon>
               {{ $t('cotizacion.faqTitle') }}
             </v-card-title>
-            <v-expansion-panels variant="accordion" class="pa-2">
-              <v-expansion-panel v-for="faq in currencyFaqs" :key="faq.id">
-                <v-expansion-panel-title class="font-weight-medium">
-                  {{ faq.question }}
-                </v-expansion-panel-title>
-                <v-expansion-panel-text>
-                  <ProseText :text="faq.answer" class="text-body-2 mb-0" />
-                </v-expansion-panel-text>
-              </v-expansion-panel>
-            </v-expansion-panels>
+            <FaqPanels :items="currencyFaqs" class="pa-2" />
           </v-card>
         </v-col>
       </v-row>

@@ -284,7 +284,7 @@
       </VCol>
     </VRow>
 
-    <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="FAQ" heading="Preguntas frecuentes" />
 
     <!-- Sources -->
     <VCard variant="outlined" class="mt-6">
