@@ -84,16 +84,17 @@ async function readButton(page: Page) {
   }, TRIGGER)
 }
 
-/** How far the button of the crumbs ends from the right edge of the results under it. */
-async function gapToResults(page: Page) {
+/** How far the button of the crumbs ends from the inner edge of a directory's frame, where its grid
+ *  ends (`expectGridFillsFrame` in repuestos.spec.ts). The frame and not the grid: without a database
+ *  a directory draws no results. */
+async function gapToFrame(page: Page) {
   return page.evaluate(() => {
-    const right = (selector: string) =>
-      Array.from(document.querySelectorAll(selector))
-        .map(el => el.getBoundingClientRect())
-        .find(box => box.width > 0)?.right
-    const button = right('.page-crumbs .share-trigger')
-    const results = right('.container_custom--wide > .v-container > .cu-listing')
-    return button === undefined || results === undefined ? null : Math.round(results - button)
+    const container = document.querySelector('.container_custom--wide > .v-container')
+    const button = document.querySelector('.page-crumbs .share-trigger')
+    if (!container || !button) return null
+    const inner =
+      container.getBoundingClientRect().right - parseFloat(getComputedStyle(container).paddingRight)
+    return Math.round(inner - button.getBoundingClientRect().right)
   })
 }
 
@@ -107,7 +108,7 @@ for (const route of ['/computadoras-usadas-uruguay', '/autos-usados-uruguay']) {
       await page.setViewportSize({ width, height: 900 })
       await page.goto(route, { waitUntil: 'load' })
       await expect
-        .poll(async () => Math.abs((await gapToResults(page)) ?? 999), {
+        .poll(async () => Math.abs((await gapToFrame(page)) ?? 999), {
           message: `${route} a ${width}px`,
         })
         .toBeLessThanOrEqual(1)
