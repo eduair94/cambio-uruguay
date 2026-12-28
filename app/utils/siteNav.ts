@@ -2616,6 +2616,8 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'seguro obligatorio automotores uruguay',
           'multa por circular sin seguro uruguay',
           'me choco un auto sin seguro uruguay',
+          'me chocaron y solo tiene soa',
+          'quien paga el arreglo si me chocan',
           'tope del seguro obligatorio uruguay',
           'soa ciclomotor uruguay',
           'prescripcion reclamo soa',

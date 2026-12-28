@@ -6363,6 +6363,20 @@
         "contribucion inmobiliaria punta del este"
       ],
       "hypothesis": "Pagina nueva: la cuarta ficha por departamento, publicada cuatro dias antes de que abra el pago con descuento. Las del 20 y el 27/12 dejaron afuera a Maldonado porque su portal solo tenia las fechas de 2026; las resoluciones 12486/2026 y 12487/2026 (17/12) fijan calendario, bonificaciones y minimos de 2027. Los resultados de esa consulta son inmobiliarias y prensa local, y el portal tributario todavia muestra las cuotas y el tope del anio pasado. Lo que ninguno junta: el minimo de cada tributo de la factura, que pagar el 1/3 no tiene recargo pero la norma pide pagar antes del 28/2 para sumar por buen pagador, y que el plan para deudores cierra el 31/3/2027. Exito a 28 dias: indexada y con impresiones propias en esas consultas."
+    },
+    {
+      "id": "soa-me-chocaron-quien-paga",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/seguro-obligatorio-de-auto-uruguay"
+      ],
+      "queries": [
+        "el soa cubre daños materiales a terceros",
+        "me chocaron y no tiene seguro",
+        "me chocaron el auto estacionado",
+        "que cubre el soa plus en uruguay"
+      ],
+      "hypothesis": "La pagina decia que el SOA no paga la chapa y ahi terminaba. Quien llega despues de un choque pregunta lo que sigue: quien paga el arreglo segun el seguro del otro, como se reclama y que plazo hay. Se agrega esa seccion con los pasos del BSE (camaras que se borran a los 7 dias, reclamo de no asegurados) y las normas del reclamo (Ley 19.678 art. 75, Codigo Civil art. 1332, CGP arts. 37 y 293). No se tocan titulo ni descripcion. Exito a 28 dias: impresiones propias en las consultas de choque y mas cuota de clics de la pagina."
     }
   ]
 }
