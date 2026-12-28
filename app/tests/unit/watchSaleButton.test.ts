@@ -3,7 +3,7 @@
 // tipo `listing-watch`): el botón, lo que le entrega al diálogo de alertas y dónde se cablea. El
 // botón se monta con Vuetify de verdad; el cableado entre archivos se lee del código, porque ahí es
 // donde un renombre silencioso apaga el botón sin que ningún test de lógica se entere.
-import { readFileSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
@@ -356,6 +356,22 @@ describe('wiring', () => {
     const motos = read('components/motos/Directory.vue')
     expect(motos).toContain(':alert-host="false"')
     expect(motos.match(/<RentalAlertDialogHost\s*\/>/g)).toHaveLength(1)
+  })
+
+  it('no file mounts the alert dialog twice, nor an alert button without a dialog', () => {
+    for (const file of [
+      ...globSync('components/**/*.vue', { cwd: APP }),
+      ...globSync('pages/**/*.vue', { cwd: APP }),
+    ]) {
+      const source = read(file)
+      const own = source.match(/<RentalAlertDialogHost\b/g)?.length ?? 0
+      const shared =
+        /<DirectoryReviewDialogs\b/.test(source) && !source.includes(':alert-host="false"')
+      if (/ReviewDialogs\.vue$/.test(file)) continue
+      expect(own + Number(shared), `${file} mounts it twice`).toBeLessThan(2)
+      if (source.includes('<DirectorySearchAlert'))
+        expect(own + Number(shared), `${file} never mounts it`).toBe(1)
+    }
   })
 
   it('every kind of alert has its icon, its label and its texts', () => {

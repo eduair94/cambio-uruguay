@@ -238,6 +238,54 @@ describe('rental alert transport without network sends', () => {
       'https://cambio-uruguay.com/repuestos-de-autos-uruguay?marca=fiat'
     )
   })
+  it('links a computer to its page and a home product to its own advert', () => {
+    const base = {
+      expenses: null,
+      department: '',
+      neighborhood: '',
+      bedrooms: null,
+      image: null,
+      price: { amount: 400, currency: 'USD' },
+    }
+    const computer = {
+      ...base,
+      id: 'pc:fb-100001',
+      propertyKey: 'pc:fb-100001',
+      title: 'PC gamer RTX 3060',
+      url: '/computadoras-usadas-uruguay/fb-100001',
+    } as RentalAlertCandidate
+    const mail = rentalAlertEmail(
+      { ...alert, kind: 'computer-search', filters: { oportunidad: '1' } },
+      [computer],
+      'digest-pc'
+    )
+    expect(mail.subject).toBe('Nuevas computadoras usadas para tu búsqueda')
+    expect(mail.html).toContain('https://cambio-uruguay.com/computadoras-usadas-uruguay/fb-100001')
+
+    const product = {
+      ...base,
+      id: 'home:store:tata:1',
+      propertyKey: 'home:store:tata:1',
+      title: 'Heladera no frost 300 L',
+      url: '/equipar-casa-uruguay/productos/heladera',
+      link: 'https://www.example.com.uy/heladera-300',
+    } as RentalAlertCandidate
+    const forged = { ...product, id: 'home:store:tata:2', link: 'javascript:alert(1)' }
+    const home = rentalAlertEmail(
+      { ...alert, kind: 'home-search', filters: { categoria: 'heladera' } },
+      [product, forged],
+      'digest-home'
+    )
+    expect(home.html).toContain('https://www.example.com.uy/heladera-300')
+    expect(home.html).not.toContain('javascript:')
+  })
+  it('says that an advert may be some days old only when one was recognised late', () => {
+    const note = 'recién ahora supimos que cumple tu búsqueda'
+    const send = (item: RentalAlertCandidate) =>
+      rentalAlertEmail({ ...alert, kind: 'computer-search', filters: {} }, [item], 'd').text
+    expect(send(candidate)).not.toContain(note)
+    expect(send({ ...candidate, late: true })).toContain(note)
+  })
   it('counts new adverts and drops in the push body without naming any advert', async () => {
     const drop = {
       ...candidate,

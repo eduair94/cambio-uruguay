@@ -83,17 +83,20 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
           </h2>
-          <VSelect
-            v-if="!smAndDown"
-            :model-value="query.orden"
-            :items="sortItems"
-            label="Ordenar"
-            density="compact"
-            variant="outlined"
-            hide-details
-            max-width="320"
-            @update:model-value="sortBy"
-          />
+          <div class="d-flex align-center ga-3">
+            <DirectorySearchAlert kind="pcpart-search" :filters="pcOffersParams(query)" />
+            <VSelect
+              v-if="!smAndDown"
+              :model-value="query.orden"
+              :items="sortItems"
+              label="Ordenar"
+              density="compact"
+              variant="outlined"
+              hide-details
+              max-width="320"
+              @update:model-value="sortBy"
+            />
+          </div>
         </div>
         <p
           v-if="query.orden === 'rendimiento' || query.orden === 'relacion'"
@@ -113,7 +116,15 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
           noun-plural="avisos"
           @remove="removeChip"
           @clear="clear"
-        />
+        >
+          <template #actions>
+            <DirectorySearchAlert
+              kind="pcpart-search"
+              :filters="pcOffersParams(query)"
+              when-found
+            />
+          </template>
+        </EmptyResults>
         <DirectoryResultsLoading v-else :busy="pending" label="Buscando componentes…">
           <div ref="resultsList" class="cu-listing-grid">
             <FeedEdge :feed="feed" edge="top" />
@@ -165,6 +176,8 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
 
     <FaqSection :items="FAQ" heading="Preguntas frecuentes" :ad="false" />
 
+    <RentalAlertDialogHost />
+
     <DirectoryCoverageDialog
       v-model:open="coverageOpen"
       anchor="como-leer"
@@ -185,6 +198,7 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
 <script setup lang="ts">
 import { useDisplay } from 'vuetify'
 import { VPagination } from 'vuetify/components'
+import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import { COMPUTADORAS_PATH, COMPUTER_COMPONENTS_PATH, computerLongDate } from '~/utils/computadoras'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'

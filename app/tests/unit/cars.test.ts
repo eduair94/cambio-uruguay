@@ -70,6 +70,7 @@ describe('normalizeCarsQuery', () => {
       source: '',
       priceDrop: false,
       opportunity: false,
+      tier: '',
       noRisk: false,
       dealerBelow: false,
       sinceDays: null,

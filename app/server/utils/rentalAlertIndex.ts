@@ -1,4 +1,4 @@
-import { isListingAlertKind } from '../../utils/listingAlerts'
+import { LISTING_ALERT_KINDS, isListingAlertKind } from '../../utils/listingAlerts'
 import type { RentalAlertKind } from '../../utils/rentalAlerts'
 import {
   RentalAlertEventModel,
@@ -10,6 +10,7 @@ import { connectDb } from './db'
 import { listingAlertInventoryUnchanged } from './listingAlertSources'
 import { withRentalAlertLease } from './rentalAlertLease'
 import { readAlertInventory } from './rentalAlertCandidates'
+import { planRentalAlertMarks, writeRentalAlertMarks } from './rentalAlertMarks'
 import { planRentalAlertPrices, writeRentalAlertPrices } from './rentalAlertPrices'
 
 export interface RentalAlertIndexResult {
@@ -65,8 +66,19 @@ export async function refreshRentalAlertIndex(
       const priced = inventory.prices
         ? await planRentalAlertPrices(kind, ids, inventory.prices, frontier, baseline)
         : { events: [], writes: [] }
-      fresh.push(...priced.events)
+      const appeared = new Set(fresh.map(row => row.candidateId))
+      const marked = inventory.marks
+        ? await planRentalAlertMarks(
+            kind,
+            ids,
+            inventory.marks,
+            id => baseline || appeared.has(id),
+            frontier
+          )
+        : { events: [], silent: [], writes: [] }
+      fresh.push(...priced.events, ...marked.events)
       added.push(...fresh)
+      if (!options.dryRun) await writeRentalAlertMarks(marked.silent)
       if (!options.dryRun && fresh.length)
         await RentalAlertEventModel.bulkWrite(
           fresh.map(row => ({
@@ -74,9 +86,10 @@ export async function refreshRentalAlertIndex(
           })),
           { ordered: true }
         )
-      if (!options.dryRun && priced.writes.length) {
+      if (!options.dryRun && (priced.writes.length || marked.writes.length)) {
         await guard()
         await writeRentalAlertPrices(priced.writes)
+        await writeRentalAlertMarks(marked.writes)
       }
     }
     const state: RentalAlertIndexDoc = {
@@ -92,9 +105,46 @@ export async function refreshRentalAlertIndex(
     }
     return { state, added }
   }
-  // One lock per kind: events, prices and the index document are all per kind, and four catalogues
+  // One lock per kind: events, prices, marks and the index document are all per kind, and four catalogues
   // scanned under one lock made every new subscription of another kind wait or fail meanwhile.
   return options.dryRun ? run() : withRentalAlertLease(`index:${kind}`, run)
+}
+
+/** A directory nobody follows yet is read once a day, so that its first alert finds it read. */
+const PREWARM_MS = 24 * 3_600_000
+
+/**
+ * Creating an alert waits for the first reading of its directory, and the largest one has tens of
+ * thousands of adverts. The runner calls this with nobody waiting: one directory per run.
+ */
+export async function prewarmRentalAlertIndex(
+  active: readonly RentalAlertKind[],
+  now = Date.now()
+): Promise<RentalAlertKind | null> {
+  await connectDb()
+  const idle = LISTING_ALERT_KINDS.filter(kind => !active.includes(kind))
+  const seen = new Map(
+    (
+      await RentalAlertIndexModel.find({ _id: { $in: idle } })
+        .select({ _id: 1, scannedAt: 1 })
+        .lean()
+    ).map(row => [row._id, new Date(row.scannedAt).getTime()])
+  )
+  const due = idle
+    .filter(kind => now - (seen.get(kind) ?? 0) > PREWARM_MS)
+    .sort((a, b) => (seen.get(a) ?? 0) - (seen.get(b) ?? 0))
+  let failure: unknown
+  for (const kind of due)
+    try {
+      const { state } = await refreshRentalAlertIndex(kind)
+      // Not published again since its last reading: nothing was read, so the next one gets the turn.
+      if (new Date(state.scannedAt).getTime() !== seen.get(kind)) return kind
+    } catch (error) {
+      // A directory that cannot be read must not keep the others waiting.
+      failure ??= error
+    }
+  if (failure) throw failure
+  return null
 }
 
 /** Called before subscription creation/resume: observe the existing inventory synchronously, silently for that subscriber. */

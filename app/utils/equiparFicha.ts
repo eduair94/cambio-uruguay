@@ -344,7 +344,8 @@ export function equiparFichaParams(query: EquiparFichaQuery | undefined): Record
 export const equiparFichaActive = (query: EquiparFichaQuery | undefined): boolean =>
   Object.keys(equiparFichaParams(query)).length > 0
 
-const path = (field: string) => `ficha.values.${field}`
+/** Dónde guarda la fila un campo de su ficha. */
+export const equiparFichaPath = (field: string) => `ficha.values.${field}`
 
 /**
  * La parte de ficha del `$match`. `ignore` lleva claves `eqficha.<grupo>` (para contar la faceta de
@@ -364,15 +365,15 @@ export function equiparFichaMatch(
       for (const slug of value) {
         if (ignore.includes(`eqficha.${grupo.key}.${slug}`)) continue
         const opcion = grupo.opciones.find(o => o.slug === slug)
-        if (opcion?.field) match[path(opcion.field)] = true
+        if (opcion?.field) match[equiparFichaPath(opcion.field)] = true
       }
     } else if (typeof value === 'string' && value) {
       const opcion = grupo.opciones.find(o => o.slug === value)
       const rango = opcion ? null : equiparFichaRango(grupo, value)
       if (opcion)
-        match[path(grupo.field)] =
+        match[equiparFichaPath(grupo.field)] =
           typeof opcion.cond === 'object' ? { ...opcion.cond } : opcion.cond
-      else if (rango) match[path(grupo.field)] = rango
+      else if (rango) match[equiparFichaPath(grupo.field)] = rango
     }
   }
   return match

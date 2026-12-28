@@ -6,18 +6,21 @@ export const rentalAlertButtonMessages = {
   es: {
     createAlert: 'Crear alerta',
     notify: 'Avisarme',
+    notifyWhenFound: 'Avisarme cuando aparezca',
     unsupportedFilter:
       'Algún filtro no está disponible para alertas. La búsqueda no se modificó; revisá los filtros antes de volver a intentar.',
   },
   en: {
     createAlert: 'Create alert',
     notify: 'Notify me',
+    notifyWhenFound: 'Notify me when one appears',
     unsupportedFilter:
       'A filter is not available for alerts. Your search was not changed; review the filters and try again.',
   },
   pt: {
     createAlert: 'Criar alerta',
     notify: 'Me avise',
+    notifyWhenFound: 'Me avise quando aparecer',
     unsupportedFilter:
       'Algum filtro não está disponível para alertas. A busca não mudou; confira os filtros e tente novamente.',
   },

@@ -1,9 +1,10 @@
-# Alertas de búsqueda (alquileres, viviendas en venta, autos y motos usados)
+# Alertas de búsqueda (viviendas, autos, motos, repuestos, computadoras, productos)
 
 El motor nació para alquileres y conserva sus nombres (`rentalAlert*`, colecciones `rentalalert*`):
-desde el 2026-10-17 atiende cinco tipos de suscripción en las mismas colecciones, la misma tarea y
-los mismos leases (y desde el 2026-12-08 un sexto, `listing-watch`, que sigue UN aviso en vez de una
-búsqueda: ver «Avisos seguidos»). Renombrar colecciones con suscripciones vivas no compraba nada.
+desde el 2026-10-17 atiende varios tipos de suscripción en las mismas colecciones, la misma tarea y
+los mismos leases (desde el 2026-12-08 también `listing-watch`, que sigue UN aviso en vez de una
+búsqueda: ver «Avisos seguidos»; desde el 2026-12-28, siete directorios de cosas en venta: ver
+«Computadoras, componentes y productos»). Renombrar colecciones con suscripciones vivas no compraba nada.
 Diseño de la extensión: `docs/superpowers/specs/2026-10-17-alertas-de-busqueda-design.md`.
 
 | tipo | página | identidad | catálogo leído | bajas |
@@ -14,6 +15,13 @@ Diseño de la extensión: `docs/superpowers/specs/2026-10-17-alertas-de-busqueda
 | `moto-search` | `/motos-usadas-uruguay` | `moto:<key>` | `motocatalog` (meta `uy-motos`) | sí |
 | `sale-search` | `/venta-viviendas-uruguay` | `sale:<key>` | `propertysalecatalog` (meta `uy-sales`) | sí |
 | `part-search` | `/repuestos-de-autos-uruguay` y sus páginas de marca | `part:<listingId>` | `carpartlistings` (meta de repuestos) | no |
+| `computer-search` | `/computadoras-usadas-uruguay` y `/oportunidades-computadoras-usadas-uruguay` | `pc:<slug>` | `computercatalog` | sí |
+| `pcpart-search` | `/componentes-pc-uruguay` | `pcpart:<id>` | `computerpartoffers` | sí |
+| `home-search` | `/equipar-casa-uruguay/productos` y sus categorías | `home:<listingId>` | `equiparlistings` | sí |
+| `mobility-search` | `/monopatines-electricos-uruguay`, `/bicicletas-electricas-uruguay` | `mob:<listingId>` | `movilidadlistings` | sí |
+| `mower-search` | `/cortadoras-de-cesped-uruguay` | `mower:<listingId>` | `cortacespedlistings` | sí |
+| `solar-search` | `/paneles-solares-uruguay/equipos` | `solar:<listingId>` | `solarlistings` | sí |
+| `container-search` | las dos páginas de contenedores | `cont:<listingId>` | `contenedorlistings` | sí |
 | `listing-watch` | la vista rápida de los siete directorios con avisos de Facebook | `<id>~<estado>~<stateSince>` | `fbitemphotos` | no |
 
 Los filtros de autos, motos y ventas se normalizan con el normalizador y el serializador de la propia
@@ -80,6 +88,59 @@ pieza, lado, usado o nuevo, autos por partes). Tres diferencias con los demás d
 El índice de novedades corre cada 10 minutos y los repuestos se publican una vez por día (44.289 avisos
 el 21/12/2026). `rentalAlertIndex.ts` no vuelve a leer un directorio mientras su última publicación
 (`generatedAt`) sea la misma que ya leyó; vale para autos, motos, ventas y repuestos.
+
+## Computadoras, componentes y productos (desde el 28/12/2026)
+
+Siete tipos nuevos con la misma fábrica (`goods()` en `app/server/utils/listingAlertGoods.ts`): cada uno
+declara su colección, su meta, el filtro de su página y los datos de la tarjeta. Lo común a todos los
+directorios está en `listingAlertKit.ts`. Para sumar un directorio: el tipo en `utils/listingAlerts.ts`
+(normalizador, serializador, dirección y chips), su entrada en `GOODS_ALERT_SOURCES`, los textos en
+`rentalAlertMessages.ts` y `KIND_COPY`, y `<DirectorySearchAlert>` en la página.
+
+- **Oportunidades**: no tienen un tipo propio. La página de oportunidades de computadoras guarda una
+  `computer-search` con `oportunidad=1` (`computerDealSearch`) y la de autos una `car-search` con
+  `opportunity=1`.
+- **Una alerta siempre dice de qué es**: `mobility-search` exige `categoria` y `container-search` guarda
+  siempre `ambito`, porque cada uno alimenta dos páginas. El filtro de precios dudosos (`precio`) se rechaza.
+- **El botón** es `components/directory/SearchAlert.vue`: al lado del orden y, con `when-found`, en la
+  lista vacía («Avisarme cuando aparezca»). La página monta un solo `RentalAlertDialogHost`
+  (`DirectoryReviewDialogs` ya lo trae). En los listados de vendidos no aparece.
+- **El enlace del correo** va a la ficha del sitio en computadoras y componentes, y al aviso original en el
+  resto, sólo si es una dirección https.
+- **Celulares y sillas quedan afuera**: son catálogos de modelos, no de avisos.
+
+## Datos que se saben después (marcas, desde el 28/12/2026)
+
+Un aviso se ve primero en la tarjeta de búsqueda; su ficha, sus fotos y la comparación con los demás se
+leen horas después. Hasta entonces «una PC con RTX 3060» o «una oportunidad» no lo encuentran, y cuando
+el dato aparece el aviso ya no es nuevo: antes nadie se enteraba.
+
+- Cada tipo declara qué campos de su filtro pueden llegar tarde (`ListingAlertMark`: autos, motos,
+  computadoras, componentes, equipar, movilidad). La colección `rentalalertmarks` guarda, por aviso, los
+  que ya se vieron. No vence y nada se quita: un dato que se va y vuelve no se anuncia otra vez.
+- Un dato nuevo en un aviso conocido es un evento más del libro, `<aviso>~mark~<campo>`. Sólo le llega a
+  la búsqueda **cuyo propio filtro mira ese campo** (`listingAlertMarkUsed` lee los campos del `$match` de
+  la página): quien sigue todas las computadoras no recibe el mismo aviso dos veces.
+- Un aviso que la alerta ya mandó en los últimos 60 días no sale otra vez por un dato tardío
+  (`withoutSentLate`): los jobs de fichas escriben en las filas vivas antes de que el índice las relea, y el
+  resumen pudo usar ese dato.
+- La primera lectura de un tipo y los datos que un aviso ya traía al aparecer se guardan en silencio, y
+  antes que los eventos: un corte entre las dos escrituras no anuncia nada de más.
+- El correo lo aclara: «Algún aviso puede tener unos días: recién ahora supimos que cumple tu búsqueda».
+- Cambiar las marcas de un tipo cambia lo que su libro significa: subir su número en `VERSION`
+  (`listingAlertSources.ts`) hace una nueva base silenciosa.
+
+## Cuándo se lee cada directorio
+
+- Un directorio con la misma `generatedAt` que la última lectura no se vuelve a leer. `sync_equipar.ts` y
+  `sync_movilidad.ts` escriben la meta ANTES que los avisos: una lectura hecha dentro de los 15 minutos de
+  esa fecha (`settleMs`) se repite en la corrida siguiente.
+- **Precalentado** (`prewarmRentalAlertIndex`): al crear una alerta la persona espera la primera lectura
+  de su directorio. Cada corrida lee, sin nadie esperando, un directorio que nadie sigue y que no se leyó en
+  24 horas.
+- Medido el 28/12/2026 con los volúmenes de producción en una base local: primera lectura de equipar
+  (75.547 filas, 32.114 publicadas) 18 s y de autos (20.501) 13 s; la lectura siguiente 3,3 s y 1,9 s;
+  sin publicación nueva, 6 ms.
 
 ## Avisos seguidos: «Avisarme si se vende» (`listing-watch`)
 
@@ -201,6 +262,7 @@ La implementación vive completa en `app/` y usa su MongoDB, sin imports desde e
 - `rentalalertleases`: exclusión entre los workers de Nuxt, con dueño y vencimiento.
 - `rentalalertquotas`: límites efímeros de altas.
 - `rentalalertprices`: último y menor precio visto por tipo y aviso, para las bajas.
+- `rentalalertmarks`: datos filtrables ya vistos por tipo y aviso, para avisar de los que llegan tarde.
 - `pushregistrations`: propiedad única de cada dispositivo por hash de token.
 
 `listing-watch` no agrega colecciones. El app lee `fbitemphotos` (la escribe `currency-fb-photos`) y,

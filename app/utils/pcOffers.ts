@@ -21,6 +21,8 @@ import {
 } from './pcBuilder'
 
 export const PC_OFFERS_PER_PAGE = 30
+/** Una oferta que nadie volvió a ver en estos días no se muestra, aunque el job se haya frenado. */
+export const PC_OFFERS_FRESH_DAYS = 5
 /** Desde cuánto menos que la mediana se la llama «buen precio». */
 export const PC_GOOD_PRICE_PCT = 10
 

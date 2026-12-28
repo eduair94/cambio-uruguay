@@ -657,6 +657,13 @@ rechazaban ahora entran y 457 que se publicaban salen. El lector tarda alrededor
 gana el título; un equipo vendido junto con una impresora, un monitor o un televisor sigue siendo ambiguo; y quedan los
 discos que la auditoría vio y el lector todavía no (193).
 
+## Avisarme (28/12/2026)
+
+El directorio y las oportunidades guardan una alerta `computer-search`; los componentes, una `pcpart-search`.
+Un dato que llega después (placa leída de una foto, oportunidad) también avisa. Un campo filtrable nuevo que
+pueda llegar tarde se suma a `COMPUTER_MARKS` (`app/server/utils/listingAlertGoods.ts`). Ver
+`docs/app/RENTAL_ALERTS.md`.
+
 ## Lo que queda
 
 - Puntajes medidos por modelo: el índice de rendimiento usa niveles propios por gama y generación.

@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   prepareRentalAlertBaseline,
+  prewarmRentalAlertIndex,
   refreshRentalAlertIndex,
   rentalAlertFrontier,
 } from '../../server/utils/rentalAlertIndex'
+import { LISTING_ALERT_KINDS } from '../../utils/listingAlerts'
 const mocks = vi.hoisted(() => ({
   inventory: vi.fn(),
   previous: vi.fn(),
@@ -14,11 +16,20 @@ const mocks = vi.hoisted(() => ({
   priceWrite: vi.fn(),
   leases: [] as string[],
   unchanged: vi.fn(),
+  marks: vi.fn(),
+  markWrite: vi.fn(),
+  states: vi.fn(),
 }))
 vi.mock('../../server/models/RentalAlertPrice', () => ({
   RentalAlertPriceModel: {
     find: () => ({ select: () => ({ lean: mocks.prices }) }),
     bulkWrite: mocks.priceWrite,
+  },
+}))
+vi.mock('../../server/models/RentalAlertMark', () => ({
+  RentalAlertMarkModel: {
+    find: () => ({ select: () => ({ lean: mocks.marks }) }),
+    bulkWrite: mocks.markWrite,
   },
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn() }))
@@ -39,7 +50,11 @@ vi.mock('../../server/models/RentalAlertEvent', () => ({
     find: () => ({ select: () => ({ lean: mocks.known }) }),
     bulkWrite: mocks.write,
   },
-  RentalAlertIndexModel: { findById: () => ({ lean: mocks.previous }), replaceOne: mocks.state },
+  RentalAlertIndexModel: {
+    findById: () => ({ lean: mocks.previous }),
+    find: () => ({ select: () => ({ lean: mocks.states }) }),
+    replaceOne: mocks.state,
+  },
 }))
 
 describe('persistent rental novelty index', () => {
@@ -53,6 +68,8 @@ describe('persistent rental novelty index', () => {
     })
     mocks.known.mockResolvedValue([])
     mocks.prices.mockResolvedValue([])
+    mocks.marks.mockResolvedValue([])
+    mocks.states.mockResolvedValue([])
     mocks.unchanged.mockResolvedValue(false)
     mocks.leases.length = 0
   })
@@ -134,6 +151,97 @@ describe('persistent rental novelty index', () => {
     })
     await refreshRentalAlertIndex('rental-search', { dryRun: true })
     expect(mocks.priceWrite).not.toHaveBeenCalled()
+  })
+
+  describe('facts learned after the first appearance', () => {
+    const seen = {
+      scannedAt: new Date('2026-01-01'),
+      baselineAt: new Date('2026-01-01'),
+      algorithm: 'v1',
+    }
+    const inventory = (marks: string[]) =>
+      mocks.inventory.mockResolvedValue({
+        ids: ['pc:fb-1'],
+        marks: new Map([['pc:fb-1', marks]]),
+        algorithm: 'v1',
+        sourceVersion: 'later',
+      })
+    const written = () =>
+      mocks.markWrite.mock.calls.flatMap(([rows]) =>
+        rows.map(
+          (row: { updateOne: { update: { $addToSet: { marks: { $each: string[] } } } } }) =>
+            row.updateOne.update.$addToSet.marks.$each
+        )
+      )
+
+    it('makes one event per new fact of a known advert, and writes the ledger after it', async () => {
+      mocks.previous.mockResolvedValue(seen)
+      mocks.known.mockResolvedValue([{ _id: 'computer-search:pc:fb-1' }])
+      mocks.marks.mockResolvedValue([{ _id: 'computer-search:pc:fb-1', marks: ['ramGb'] }])
+      inventory(['ramGb', 'gpuModel'])
+      const result = await refreshRentalAlertIndex('computer-search')
+      expect(result.added.map(row => row.candidateId)).toEqual(['pc:fb-1~mark~gpuModel'])
+      expect(result.added[0]!.baseline).toBe(false)
+      expect(written()).toEqual([['gpuModel']])
+      expect(mocks.write.mock.invocationCallOrder[0]).toBeLessThan(
+        mocks.markWrite.mock.invocationCallOrder[0]!
+      )
+    })
+    it('says nothing apart about a new advert: its facts are stored before it is announced', async () => {
+      mocks.previous.mockResolvedValue(seen)
+      inventory(['gpuModel'])
+      const result = await refreshRentalAlertIndex('computer-search')
+      expect(result.added.map(row => row.candidateId)).toEqual(['pc:fb-1'])
+      expect(written()).toEqual([['gpuModel']])
+      expect(mocks.markWrite.mock.invocationCallOrder[0]).toBeLessThan(
+        mocks.write.mock.invocationCallOrder[0]!
+      )
+    })
+    it('seeds the facts of the first reading without events, and nothing in a dry run', async () => {
+      mocks.known.mockResolvedValue([{ _id: 'computer-search:pc:fb-1' }])
+      inventory(['gpuModel'])
+      expect((await refreshRentalAlertIndex('computer-search')).added).toEqual([])
+      expect(written()).toEqual([['gpuModel']])
+      mocks.markWrite.mockClear()
+      await refreshRentalAlertIndex('computer-search', { dryRun: true })
+      expect(mocks.markWrite).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('reading a directory before anybody follows it', () => {
+    const now = Date.parse('2026-12-28T12:00:00Z')
+    it('takes one directory per run, the one never read first', async () => {
+      mocks.states.mockResolvedValue(
+        LISTING_ALERT_KINDS.filter(kind => kind !== 'mower-search').map(kind => ({
+          _id: kind,
+          scannedAt: new Date(now - 48 * 3_600_000),
+        }))
+      )
+      expect(await prewarmRentalAlertIndex([], now)).toBe('mower-search')
+      expect(mocks.leases).toEqual(['index:mower-search'])
+    })
+    it('gives the turn to the next directory when the oldest one cannot be read', async () => {
+      const day = (days: number) => new Date(now - days * 86_400_000)
+      mocks.states.mockResolvedValue(
+        LISTING_ALERT_KINDS.map(kind => ({
+          _id: kind,
+          scannedAt: day(kind === 'solar-search' ? 9 : kind === 'mower-search' ? 8 : 0),
+        }))
+      )
+      mocks.inventory.mockRejectedValueOnce(new Error('solar is down'))
+      expect(await prewarmRentalAlertIndex([], now)).toBe('mower-search')
+      expect(mocks.leases).toEqual(['index:solar-search', 'index:mower-search'])
+    })
+    it('leaves alone what an active alert reads anyway and what was read today', async () => {
+      mocks.states.mockResolvedValue(
+        LISTING_ALERT_KINDS.filter(kind => kind !== 'mower-search').map(kind => ({
+          _id: kind,
+          scannedAt: new Date(now - 3_600_000),
+        }))
+      )
+      expect(await prewarmRentalAlertIndex(['mower-search'], now)).toBeNull()
+      expect(mocks.inventory).not.toHaveBeenCalled()
+    })
   })
 
   it('seeds every existing ID silently before returning an activation boundary', async () => {

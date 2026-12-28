@@ -183,6 +183,13 @@
           cuántos hay. Que no haya un aviso no quiere decir que la pieza no se consiga: muchas casas
           venden sólo por teléfono.
         </template>
+        <template v-if="!closed" #actions>
+          <DirectorySearchAlert
+            kind="part-search"
+            :filters="carPartsQueryParams(query)"
+            when-found
+          />
+        </template>
       </EmptyResults>
 
       <DirectoryResultsLoading v-else :busy="pending" label="Buscando repuestos…">
@@ -225,8 +232,6 @@
     :offset="feed.offset"
     icon="mdi-car-wrench"
   />
-
-  <RentalAlertDialogHost v-if="!closed" />
 
   <slot />
 
@@ -280,7 +285,6 @@
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
-import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import {
   CAR_PARTS_MEDIAN_MIN,
   CAR_PARTS_SORT_ITEMS,

@@ -5,7 +5,7 @@
  */
 import type { ListingAlertKind } from '../../utils/listingAlerts'
 import type { RentalAlertCandidate, RentalAlertMoney } from '../../utils/rentalAlerts'
-import { carKeyValid, carPath, carsMatch, normalizeCarsQuery } from '../../utils/cars'
+import { carKeyValid, carPath, carPercent, carsMatch, normalizeCarsQuery } from '../../utils/cars'
 import {
   CAR_PARTS_PATH,
   CAR_PARTS_ROW_PROJECTION,
@@ -46,54 +46,28 @@ import {
   PropertySaleCatalogModel,
 } from '../models/PropertySaleCatalog'
 import { connectDb } from './db'
+import { GOODS_ALERT_SOURCES } from './listingAlertGoods'
+import {
+  PAGE,
+  candidate,
+  count,
+  criteriaPaths,
+  knownMarks,
+  money,
+  present,
+  scanFields,
+  statedPrice,
+  text,
+  type ListingAlertMark,
+  type ListingAlertSource,
+  type Row,
+} from './listingAlertKit'
 import type { RentalAlertInventory } from './rentalAlertMatching'
 
-type Row = Record<string, any>
-const PAGE = 1000
 const MATCH_CHUNK = 400
-const number = new Intl.NumberFormat('es-UY')
-const text = (value: unknown, max = 200) =>
-  typeof value === 'string' ? value.trim().slice(0, max) : ''
-
-function money(amount: unknown, currency: unknown): RentalAlertMoney | null {
-  return typeof amount === 'number' &&
-    Number.isFinite(amount) &&
-    amount > 0 &&
-    (currency === 'UYU' || currency === 'USD')
-    ? { amount, currency }
-    : null
-}
-
-function candidate(
-  id: string,
-  row: Row,
-  price: RentalAlertMoney,
-  url: string,
-  facts: Array<string | false | null | undefined>,
-  extra: Partial<RentalAlertCandidate> = {}
-): RentalAlertCandidate {
-  return {
-    id,
-    propertyKey: id,
-    title: text(row.title, 300) || id,
-    url,
-    price,
-    expenses: null,
-    department: text(row.department, 100),
-    neighborhood: '',
-    bedrooms: null,
-    image: null,
-    facts: facts.filter((fact): fact is string => typeof fact === 'string' && fact !== ''),
-    ...extra,
-  }
-}
 
 const year = (value: unknown) =>
   typeof value === 'number' && Number.isInteger(value) && value > 1900 ? String(value) : null
-const count = (value: unknown, unit: string) =>
-  typeof value === 'number' && Number.isFinite(value) && value > 0
-    ? `${number.format(value)} ${unit}`
-    : null
 
 export function carAlertCandidate(row: Row): RentalAlertCandidate | null {
   const price = money(row.price, row.currency)
@@ -102,6 +76,8 @@ export function carAlertCandidate(row: Row): RentalAlertCandidate | null {
     year(row.year),
     count(row.km, 'km'),
     text(row.department, 100),
+    typeof row.opportunity?.gap === 'number' &&
+      `${carPercent(row.opportunity.gap)} bajo la mediana de los autos iguales`,
   ])
 }
 
@@ -187,19 +163,53 @@ export function partAlertCandidate(row: Row): RentalAlertCandidate | null {
 /** `priceUyu` is null when the published price was a filler («1», «111»). */
 const partPrice = (row: Row) => (row.priceUyu ? money(row.price, row.currency) : null)
 
-interface Source {
-  prefix: string
-  meta: () => Promise<Row | null>
-  scan: (after: string) => Promise<Row[]>
-  price: (row: Row) => RentalAlertMoney | null
-  validKey: (key: string) => boolean
-  match: (filters: Record<string, string>, keys: string[], now: number) => Promise<Row[]>
-  build: (row: Row) => RentalAlertCandidate | null
-}
-
 const scanQuery = (after: string) => (after ? { key: { $gt: after } } : {})
 
-const SOURCES: Record<ListingAlertKind, Source> = {
+/**
+ * What an advert may get after its first appearance. The reading of its own page, the photos and the
+ * comparison with the other adverts come in later runs, and until they do it fails the filter.
+ */
+const CAR_MARKS: readonly ListingAlertMark[] = [
+  ...[
+    'opportunity',
+    'priceDrop',
+    'km',
+    'fuel',
+    'transmission',
+    'body.type',
+    'size.type',
+    'doors',
+    'color',
+    'department',
+    'saleSpeed.tier',
+    'parts.ease',
+    'parts.cost',
+    'review.score',
+    'fuelEconomy.litersPer100Km',
+    'ownership.patente.annualUyu',
+    'ownership.monthly',
+  ].map(path => ({ path })),
+  { path: 'dealerOffer.fit', known: value => value === 'debajo' },
+  { path: 'opportunity.tier', known: value => value === 'strict' },
+]
+const MOTO_MARKS: readonly ListingAlertMark[] = [
+  ...['displacement', 'type', 'color', 'km', 'department', 'specs.uniqueOwner', 'priceDrop'].map(
+    path => ({ path })
+  ),
+  // The filter by band reads the exact figure only where there is no band: either one is the fact.
+  { path: 'displacementBand', known: (band, row) => present(band) || present(row.displacement) },
+]
+/** The exact figure is a fact of its own only for a search by cc, not for one by band. */
+const motoCriteria = (filters: Record<string, string>) => {
+  const { cilindrada, ...query } = motoNormalizeQuery(filters)
+  return {
+    ...motoMatch({ ...query, cilindrada: '' }, '1970-01-01', 1),
+    ...(cilindrada && { displacementBand: cilindrada }),
+  }
+}
+
+const SOURCES: Record<ListingAlertKind, ListingAlertSource> = {
+  ...GOODS_ALERT_SOURCES,
   'car-search': {
     prefix: 'car:',
     meta: async () =>
@@ -208,13 +218,14 @@ const SOURCES: Record<ListingAlertKind, Source> = {
         .lean()) as Row | null,
     scan: async after =>
       (await CarCatalogModel.find(scanQuery(after))
-        .select({ _id: 0, key: 1, price: 1, currency: 1, currencyInferred: 1 })
+        .select(scanFields('key', CAR_MARKS))
         .sort({ key: 1 })
         .limit(PAGE)
         .maxTimeMS(15_000)
         .lean()) as Row[],
-    // A deduced currency (Facebook) never counts for opportunities and never makes a drop either.
-    price: row => (row.currencyInferred === true ? null : money(row.price, row.currency)),
+    price: statedPrice,
+    marks: CAR_MARKS,
+    criteria: filters => carsMatch(normalizeCarsQuery(filters), new Date(0), 1),
     validKey: carKeyValid,
     match: async (filters, keys, now) => {
       const meta = await SOURCES['car-search'].meta()
@@ -236,12 +247,14 @@ const SOURCES: Record<ListingAlertKind, Source> = {
         .lean()) as Row | null,
     scan: async after =>
       (await MotoCatalogModel.find(scanQuery(after))
-        .select({ _id: 0, key: 1, price: 1, currency: 1, currencyInferred: 1 })
+        .select(scanFields('key', MOTO_MARKS))
         .sort({ key: 1 })
         .limit(PAGE)
         .maxTimeMS(15_000)
         .lean()) as Row[],
-    price: row => (row.currencyInferred === true ? null : money(row.price, row.currency)),
+    price: statedPrice,
+    marks: MOTO_MARKS,
+    criteria: motoCriteria,
     validKey: key => /^[\w-]{1,80}$/.test(key),
     match: async (filters, keys, now) => {
       const meta = await SOURCES['moto-search'].meta()
@@ -315,10 +328,30 @@ const SOURCES: Record<ListingAlertKind, Source> = {
   },
 }
 
-const listingAlertAlgorithm = (kind: ListingAlertKind) => `${kind}-v1`
+/** Changing the marks of a kind changes what its ledger means: raise its version. */
+const VERSION: Partial<Record<ListingAlertKind, number>> = { 'car-search': 2, 'moto-search': 2 }
+const listingAlertAlgorithm = (kind: ListingAlertKind) => `${kind}-v${VERSION[kind] ?? 1}`
+
+const usedPaths = new WeakMap<Record<string, string>, string[]>()
+/**
+ * Does this search look at that fact? Only then is it news that the advert got it: «una PC con RTX»
+ * is told when the board is read, and the person who follows every computer is not told twice.
+ */
+export function listingAlertMarkUsed(
+  kind: ListingAlertKind,
+  filters: Record<string, string>,
+  mark: string
+): boolean {
+  let paths = usedPaths.get(filters)
+  if (!paths) {
+    paths = criteriaPaths(SOURCES[kind].criteria?.(filters))
+    usedPaths.set(filters, paths)
+  }
+  return paths.some(path => path === mark || path.startsWith(`${mark}.`))
+}
 
 /**
- * Was this observation made on what the directory still publishes? Every publisher writes its rows
+ * Was this observation made on what the directory still publishes? A publisher writes its rows
  * and only then the meta, so an unchanged `generatedAt` means nothing new to observe: without this
  * the parts directory (44.000 rows, one run a day) was read whole every ten minutes.
  */
@@ -341,31 +374,39 @@ export async function readListingAlertInventory(
   const source = SOURCES[kind]
   const before = await source.meta()
   if (!before?.generatedAt) throw new Error(`${kind} inventory is unavailable`)
+  const now = Date.now()
   const ids = new Set<string>()
+  const marks = new Map<string, string[]>()
   const prices = new Map<string, RentalAlertMoney>()
   let after = ''
   for (;;) {
     await guard()
-    const rows = await source.scan(after)
+    const rows = await source.scan(after, now)
     for (const row of rows) {
       if (typeof row.key !== 'string' || !source.validKey(row.key)) continue
       const id = `${source.prefix}${row.key}`
       ids.add(id)
       const price = source.price(row)
       if (price) prices.set(id, price)
+      const known = knownMarks(row, source.marks)
+      if (known.length) marks.set(id, known)
     }
     if (rows.length < PAGE) break
     after = String(rows.at(-1)!.key)
   }
   const final = await source.meta()
-  // Every publisher writes rows, prunes, and only then the meta: a moved version means a mixed read.
+  // Rows are written before the meta (`settleMs` is the exception): a moved version is a mixed read.
   if (before.generatedAt !== final?.generatedAt || !ids.size)
     throw new Error(`${kind} inventory changed during observation; retry later`)
+  const settling = now - Date.parse(String(before.generatedAt)) < (source.settleMs ?? 0)
   return {
     ids: [...ids].sort(),
     prices,
+    marks,
     algorithm: listingAlertAlgorithm(kind),
-    sourceVersion: String(before.generatedAt),
+    // Read while the publisher may still be writing: a version that never matches, so the next run
+    // reads it again until the rows are all there.
+    sourceVersion: `${before.generatedAt}${settling ? '~early' : ''}`,
   }
 }
 

@@ -141,6 +141,7 @@
 </template>
 <script setup lang="ts">
 import { CAR_PARTS_PATH } from '~/utils/carPartsDirectory'
+import { listingAlertPath } from '~/utils/listingAlerts'
 import { RENTAL_ALERT_KIND_TITLE, rentalAlertMessages } from '~/utils/rentalAlertMessages'
 import RentalAlertSummary from './RentalAlertSummary.vue'
 import { rentalAlertErrorCode } from '~/composables/useRentalAlerts'
@@ -158,6 +159,13 @@ const KIND_ICON: Record<RentalAlertKind, string> = {
   'moto-search': 'mdi-motorbike',
   'sale-search': 'mdi-home-city-outline',
   'part-search': 'mdi-car-wrench',
+  'computer-search': 'mdi-laptop',
+  'pcpart-search': 'mdi-expansion-card',
+  'home-search': 'mdi-sofa-outline',
+  'mobility-search': 'mdi-scooter-electric',
+  'mower-search': 'mdi-mower',
+  'solar-search': 'mdi-solar-panel',
+  'container-search': 'mdi-truck-cargo-container',
   'listing-watch': 'mdi-bell-ring-outline',
   'lead-search': 'mdi-card-account-phone-outline',
 }
@@ -168,6 +176,30 @@ const DIRECTORIES = [
   { label: 'findSales', to: '/venta-viviendas-uruguay', icon: KIND_ICON['sale-search'] },
   { label: 'findMotos', to: '/motos-usadas-uruguay', icon: KIND_ICON['moto-search'] },
   { label: 'findParts', to: CAR_PARTS_PATH, icon: KIND_ICON['part-search'] },
+  {
+    label: 'findComputer',
+    to: listingAlertPath('computer-search'),
+    icon: KIND_ICON['computer-search'],
+  },
+  { label: 'findPcpart', to: listingAlertPath('pcpart-search'), icon: KIND_ICON['pcpart-search'] },
+  { label: 'findHome', to: listingAlertPath('home-search'), icon: KIND_ICON['home-search'] },
+  {
+    label: 'findMobility',
+    to: listingAlertPath('mobility-search'),
+    icon: KIND_ICON['mobility-search'],
+  },
+  {
+    label: 'findBikes',
+    to: listingAlertPath('mobility-search', { categoria: 'bicicleta-electrica' }),
+    icon: 'mdi-bicycle-electric',
+  },
+  { label: 'findMower', to: listingAlertPath('mower-search'), icon: KIND_ICON['mower-search'] },
+  { label: 'findSolar', to: listingAlertPath('solar-search'), icon: KIND_ICON['solar-search'] },
+  {
+    label: 'findContainer',
+    to: listingAlertPath('container-search'),
+    icon: KIND_ICON['container-search'],
+  },
   {
     label: 'findOpportunities',
     to: '/oportunidades-inmobiliarias-uruguay?operation=rent',

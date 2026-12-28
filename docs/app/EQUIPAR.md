@@ -618,6 +618,11 @@ Frío/Calor") y viene en formato uruguayo: punto de miles y coma decimal, salvo 
 **Siguiente:** páginas por modelo de electrodoméstico (el código de modelo de la ficha de ML es exacto)
 y las fichas de tienda.
 
+## Avisarme (28/12/2026)
+
+El directorio guarda una alerta `home-search` con los filtros de la lista, ficha técnica incluida; el de
+monopatines y bicicletas, una `mobility-search`. Ver `docs/app/RENTAL_ALERTS.md`.
+
 ## Un producto y su marca (27/12/2026)
 
 `/equipar-casa-uruguay/productos/<categoria>/<marca>`: unas 190 páginas («lavarropas James») con el

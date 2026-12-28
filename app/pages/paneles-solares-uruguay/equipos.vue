@@ -125,17 +125,20 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
           </h2>
-          <VSelect
-            v-if="!smAndDown"
-            :model-value="query.orden"
-            :items="sortItems"
-            label="Ordenar"
-            density="compact"
-            variant="outlined"
-            hide-details
-            max-width="280"
-            @update:model-value="sortBy"
-          />
+          <div class="d-flex align-center ga-3">
+            <DirectorySearchAlert kind="solar-search" :filters="solarEquipmentParams(query)" />
+            <VSelect
+              v-if="!smAndDown"
+              :model-value="query.orden"
+              :items="sortItems"
+              label="Ordenar"
+              density="compact"
+              variant="outlined"
+              hide-details
+              max-width="280"
+              @update:model-value="sortBy"
+            />
+          </div>
         </div>
         <p v-if="query.orden === 'unidad'" class="text-body-2 text-medium-emphasis mt-0 mb-3">
           Sólo paneles, inversores y baterías, agrupados: el precio por W, por kW o por kWh no se
@@ -155,6 +158,13 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
         >
           <template v-if="chips.length">
             El tipo de sistema y la marca sólo los tienen los avisos que los dicen en el título.
+          </template>
+          <template #actions>
+            <DirectorySearchAlert
+              kind="solar-search"
+              :filters="solarEquipmentParams(query)"
+              when-found
+            />
           </template>
         </EmptyResults>
         <DirectoryResultsLoading v-else :busy="pending" label="Buscando equipos…">
@@ -219,6 +229,8 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" />
 
+    <RentalAlertDialogHost />
+
     <DirectoryCoverageDialog
       v-model:open="coverageOpen"
       anchor="como-leer"
@@ -241,6 +253,7 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
 <script setup lang="ts">
 import { useDisplay } from 'vuetify'
 import { VPagination } from 'vuetify/components'
+import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'

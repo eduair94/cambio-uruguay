@@ -45,6 +45,8 @@ export interface RentalAlertInventory {
   ids: string[]
   /** Current asking price per id, when the kind can notify price drops. */
   prices?: Map<string, RentalAlertMoney>
+  /** The filterable facts known of each advert, when they may arrive after it (`rentalAlertMarks.ts`). */
+  marks?: Map<string, string[]>
   algorithm: string
   sourceVersion: string
 }
