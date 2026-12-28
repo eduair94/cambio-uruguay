@@ -674,6 +674,8 @@ function apply() {
       ...Object.fromEntries(CAR_SWITCHES.map(key => [key, draft[key] ? '1' : ''])),
       estado: props.query.estado,
       sort: props.query.sort,
+      // Sin campo propio acá: viene en el enlace de una alerta y vale mientras se miren oportunidades.
+      tier: draft.opportunity ? props.query.tier : '',
     })
   )
 }
