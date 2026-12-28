@@ -74,8 +74,9 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
             y el día en que la leímos.
           </li>
           <li>
-            <strong>El teléfono y el horario.</strong> Se los pedimos a Google Maps cuando tocás el
-            botón. No los guardamos.
+            <strong>El teléfono, el horario y las opiniones.</strong> Se los pedimos a Google Maps
+            cuando tocás el botón. Guardamos sólo si abre de noche o el fin de semana y la cuenta de
+            qué dicen las opiniones.
           </li>
           <li>
             <strong>Qué falta.</strong> Los negocios que no están en Google Maps, y lo que hacen los
