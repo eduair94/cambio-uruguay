@@ -220,6 +220,18 @@ describe('persistent rental novelty index', () => {
       expect(await prewarmRentalAlertIndex([], now)).toBe('mower-search')
       expect(mocks.leases).toEqual(['index:mower-search'])
     })
+    it('gives the turn to the next directory when the oldest one cannot be read', async () => {
+      const day = (days: number) => new Date(now - days * 86_400_000)
+      mocks.states.mockResolvedValue(
+        LISTING_ALERT_KINDS.map(kind => ({
+          _id: kind,
+          scannedAt: day(kind === 'solar-search' ? 9 : kind === 'mower-search' ? 8 : 0),
+        }))
+      )
+      mocks.inventory.mockRejectedValueOnce(new Error('solar is down'))
+      expect(await prewarmRentalAlertIndex([], now)).toBe('mower-search')
+      expect(mocks.leases).toEqual(['index:solar-search', 'index:mower-search'])
+    })
     it('leaves alone what an active alert reads anyway and what was read today', async () => {
       mocks.states.mockResolvedValue(
         LISTING_ALERT_KINDS.filter(kind => kind !== 'mower-search').map(kind => ({

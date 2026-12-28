@@ -386,6 +386,10 @@ describe('facts learned after the first appearance', () => {
     expect(used('computer-search', { pantalla: 'chica,media' }, 'screenInches')).toBe(true)
     expect(used('car-search', { opportunity: '1' }, 'opportunity')).toBe(true)
     expect(used('car-search', { brand: 'fiat' }, 'opportunity')).toBe(false)
+    expect(used('car-search', { tier: 'strict' }, 'opportunity.tier')).toBe(true)
+    // By band, the exact figure learned later is not news: the band already matched.
+    expect(used('moto-search', { cilindrada: 'hasta-125' }, 'displacement')).toBe(false)
+    expect(used('moto-search', { ccMin: '125' }, 'displacement')).toBe(true)
     expect(used('pcpart-search', { buenas: '1' }, 'belowPct')).toBe(true)
     expect(used('pcpart-search', { pieza: 'gpu' }, 'belowPct')).toBe(false)
     expect(used('mower-search', { tipo: 'tractor' }, 'kind')).toBe(false)

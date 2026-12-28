@@ -121,6 +121,9 @@ el dato aparece el aviso ya no es nuevo: antes nadie se enteraba.
 - Un dato nuevo en un aviso conocido es un evento más del libro, `<aviso>~mark~<campo>`. Sólo le llega a
   la búsqueda **cuyo propio filtro mira ese campo** (`listingAlertMarkUsed` lee los campos del `$match` de
   la página): quien sigue todas las computadoras no recibe el mismo aviso dos veces.
+- Un aviso que la alerta ya mandó en los últimos 60 días no sale otra vez por un dato tardío
+  (`withoutSentLate`): los jobs de fichas escriben en las filas vivas antes de que el índice las relea, y el
+  resumen pudo usar ese dato.
 - La primera lectura de un tipo y los datos que un aviso ya traía al aparecer se guardan en silencio, y
   antes que los eventos: un corte entre las dos escrituras no anuncia nada de más.
 - El correo lo aclara: «Algún aviso puede tener unos días: recién ahora supimos que cumple tu búsqueda».

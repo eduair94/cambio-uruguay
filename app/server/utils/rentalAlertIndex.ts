@@ -132,10 +132,19 @@ export async function prewarmRentalAlertIndex(
   )
   const due = idle
     .filter(kind => now - (seen.get(kind) ?? 0) > PREWARM_MS)
-    .sort((a, b) => (seen.get(a) ?? 0) - (seen.get(b) ?? 0))[0]
-  if (!due) return null
-  await refreshRentalAlertIndex(due)
-  return due
+    .sort((a, b) => (seen.get(a) ?? 0) - (seen.get(b) ?? 0))
+  let failure: unknown
+  for (const kind of due)
+    try {
+      const { state } = await refreshRentalAlertIndex(kind)
+      // Not published again since its last reading: nothing was read, so the next one gets the turn.
+      if (new Date(state.scannedAt).getTime() !== seen.get(kind)) return kind
+    } catch (error) {
+      // A directory that cannot be read must not keep the others waiting.
+      failure ??= error
+    }
+  if (failure) throw failure
+  return null
 }
 
 /** Called before subscription creation/resume: observe the existing inventory synchronously, silently for that subscriber. */

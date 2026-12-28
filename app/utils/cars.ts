@@ -57,6 +57,7 @@ import type {
   PublicCarPartsCost,
   PublicCarPartsEase,
   PublicCarSaleSpeedTier,
+  PublicCarTier,
   PublicCarSeller,
   PublicCarSizeType,
   PublicCarSource,
@@ -127,6 +128,11 @@ export const CAR_NEW_SORTS: readonly CarSort[] = [
 export const carsDefaultSort = (estado: CarState | ''): CarSort =>
   estado ? 'recent' : CAR_DEFAULT_SORT
 /** Los filtros de sí o no: viajan como "1" en la URL. */
+const CAR_TIERS = ['strict', 'exploratory'] as const
+const CAR_TIER_LABELS: Record<PublicCarTier, string> = {
+  strict: 'Comparación sólida',
+  exploratory: 'Comparación exploratoria',
+}
 export const CAR_SWITCHES = ['priceDrop', 'opportunity', 'noRisk', 'dealerBelow'] as const
 export const CAR_DEALER_BELOW_LABEL = 'Piden lo que pagaría una automotora, o menos'
 /** Orden de las oportunidades: por defecto, la diferencia contra la mediana. */
@@ -403,6 +409,8 @@ export interface CarsQuery {
   priceDrop: boolean
   /** Sólo los que están baratos contra autos iguales. */
   opportunity: boolean
+  /** Cuánto respalda la comparación a la oportunidad: el filtro de la página de oportunidades. */
+  tier: PublicCarTier | ''
   /** Saca los avisos donde el vendedor declara deuda, choque, recupero o papeles. */
   noRisk: boolean
   /** Sólo los que piden lo mismo o menos que lo que pagaría una automotora (classes/autos/dealerOffer.ts). */
@@ -523,7 +531,7 @@ export interface CarSubjectFilters {
 export type CarSubjectDraft = { [K in keyof CarSubjectFilters]: string }
 
 export interface CarOpportunityQuery extends CarSubjectFilters {
-  tier: 'strict' | 'exploratory' | ''
+  tier: PublicCarTier | ''
   brand: string
   sort: CarOpportunitySort
   page: number
@@ -613,6 +621,7 @@ const NEW_CAR_QUERY: Partial<CarsQuery> = {
   sale: [],
   source: '',
   opportunity: false,
+  tier: '',
   noRisk: false,
   dealerBelow: false,
 }
@@ -663,6 +672,7 @@ function anyCarsQuery(input: Record<string, unknown>): CarsQuery {
     source: oneOf(input.source, CAR_SOURCES_PUBLIC),
     priceDrop: flag(input.priceDrop),
     opportunity: flag(input.opportunity),
+    tier: oneOf(input.tier, CAR_TIERS),
     noRisk: flag(input.noRisk),
     dealerBelow: flag(input.dealerBelow),
     sinceDays: integer(input.sinceDays, 1, 365),
@@ -769,6 +779,7 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   if (query.source) match.source = query.source
   if (query.priceDrop) match.priceDrop = { $ne: null }
   if (query.opportunity) match.opportunity = { $ne: null }
+  if (query.tier) match['opportunity.tier'] = query.tier
   // Sin riesgo declarado = el aviso no dice nada. La ausencia no es una afirmación de que el auto
   // esté limpio, sólo de que el vendedor no declaró nada; por eso el filtro se llama así.
   if (query.noRisk) match['risks.0'] = { $exists: false }
@@ -945,7 +956,7 @@ export function carSubjectOrder(sort: string, a: PublicCarListing, b: PublicCarL
 
 export function normalizeCarOpportunityQuery(input: Record<string, unknown>): CarOpportunityQuery {
   return {
-    tier: oneOf(input.tier, ['strict', 'exploratory'] as const),
+    tier: oneOf(input.tier, CAR_TIERS),
     brand: slugParam(input.brand),
     ...normalizeCarSubjectFilters(input),
     sort: oneOf(input.sort, CAR_OPPORTUNITY_SORTS) || 'gap',
@@ -1193,6 +1204,7 @@ export function carsFilterChips(
   if (query.source) add('source', named(facets?.sources, query.source), ['source'])
   if (query.priceDrop) add('priceDrop', 'Bajó de precio', ['priceDrop'])
   if (query.opportunity) add('opportunity', 'Sólo oportunidades', ['opportunity'])
+  if (query.tier) add('tier', CAR_TIER_LABELS[query.tier], ['tier'])
   if (query.noRisk) add('noRisk', 'Sin deuda ni choque declarados', ['noRisk'])
   if (query.dealerBelow) add('dealerBelow', CAR_DEALER_BELOW_LABEL, ['dealerBelow'])
 

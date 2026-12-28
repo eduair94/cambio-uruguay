@@ -54,6 +54,7 @@ import {
   criteriaPaths,
   knownMarks,
   money,
+  present,
   scanFields,
   statedPrice,
   text,
@@ -189,17 +190,23 @@ const CAR_MARKS: readonly ListingAlertMark[] = [
     'ownership.monthly',
   ].map(path => ({ path })),
   { path: 'dealerOffer.fit', known: value => value === 'debajo' },
+  { path: 'opportunity.tier', known: value => value === 'strict' },
 ]
 const MOTO_MARKS: readonly ListingAlertMark[] = [
-  'displacement',
-  'displacementBand',
-  'type',
-  'color',
-  'km',
-  'department',
-  'specs.uniqueOwner',
-  'priceDrop',
-].map(path => ({ path }))
+  ...['displacement', 'type', 'color', 'km', 'department', 'specs.uniqueOwner', 'priceDrop'].map(
+    path => ({ path })
+  ),
+  // The filter by band reads the exact figure only where there is no band: either one is the fact.
+  { path: 'displacementBand', known: (band, row) => present(band) || present(row.displacement) },
+]
+/** The exact figure is a fact of its own only for a search by cc, not for one by band. */
+const motoCriteria = (filters: Record<string, string>) => {
+  const { cilindrada, ...query } = motoNormalizeQuery(filters)
+  return {
+    ...motoMatch({ ...query, cilindrada: '' }, '1970-01-01', 1),
+    ...(cilindrada && { displacementBand: cilindrada }),
+  }
+}
 
 const SOURCES: Record<ListingAlertKind, ListingAlertSource> = {
   ...GOODS_ALERT_SOURCES,
@@ -247,7 +254,7 @@ const SOURCES: Record<ListingAlertKind, ListingAlertSource> = {
         .lean()) as Row[],
     price: statedPrice,
     marks: MOTO_MARKS,
-    criteria: filters => motoMatch(motoNormalizeQuery(filters), '1970-01-01', 1),
+    criteria: motoCriteria,
     validKey: key => /^[\w-]{1,80}$/.test(key),
     match: async (filters, keys, now) => {
       const meta = await SOURCES['moto-search'].meta()

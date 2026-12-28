@@ -11,7 +11,7 @@ export const PAGE = 1000
  */
 export interface ListingAlertMark {
   path: string
-  known?: (value: unknown) => boolean
+  known?: (value: unknown, row: Row) => boolean
 }
 
 export interface ListingAlertSource {
@@ -90,7 +90,7 @@ export function scanFields(
 const valueAt = (row: Row, path: string): unknown =>
   path.split('.').reduce<unknown>((value, part) => (value as Row | null | undefined)?.[part], row)
 
-const present = (value: unknown) =>
+export const present = (value: unknown) =>
   value !== null &&
   value !== undefined &&
   value !== false &&
@@ -98,7 +98,9 @@ const present = (value: unknown) =>
   !(Array.isArray(value) && !value.length)
 
 export const knownMarks = (row: Row, marks: readonly ListingAlertMark[] = []): string[] =>
-  marks.filter(({ path, known = present }) => known(valueAt(row, path))).map(({ path }) => path)
+  marks
+    .filter(({ path, known = present }) => known(valueAt(row, path), row))
+    .map(({ path }) => path)
 
 /** Every field a Mongo filter looks at, `$and`/`$or` included. */
 export function criteriaPaths(criteria: unknown): string[] {

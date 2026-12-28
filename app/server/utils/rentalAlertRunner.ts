@@ -166,6 +166,36 @@ async function persistCursor(
   )
 }
 
+/** How far back to look for an earlier notice: a fact is learned hours or days after the advert. */
+const LATE_MS = 60 * 86_400_000
+
+/**
+ * A fact learned late is news only to whoever has not been sent that advert. The digest matches the
+ * live rows, so it may already have used a fact that the index sees in its next reading.
+ */
+export async function withoutSentLate(
+  alertId: string,
+  matches: RentalAlertCandidate[]
+): Promise<RentalAlertCandidate[]> {
+  const base = (id: string) => id.split('~')[0]!
+  const late = [...new Set(matches.filter(item => item.late).map(item => base(item.id)))]
+  if (!late.length) return matches
+  const rows = await RentalAlertOutboxModel.aggregate<{ _id: string }>([
+    {
+      $match: {
+        alertId,
+        state: { $ne: 'cancelled' },
+        createdAt: { $gte: new Date(Date.now() - LATE_MS) },
+      },
+    },
+    { $unwind: '$candidateIds' },
+    { $group: { _id: { $arrayElemAt: [{ $split: ['$candidateIds', '~'] }, 0] } } },
+    { $match: { _id: { $in: late } } },
+  ]).option({ maxTimeMS: 15_000 })
+  const sent = new Set(rows.map(row => row._id))
+  return matches.filter(item => !item.late || !sent.has(base(item.id)))
+}
+
 async function gather(alert: RentalAlertDoc, index: RentalAlertIndexResult, now: number) {
   let cursor = rentalAlertCursor(alert, index.state)
   const candidates: RentalAlertCandidate[] = []
@@ -197,11 +227,14 @@ async function gather(alert: RentalAlertDoc, index: RentalAlertIndexResult, now:
     // Unwanted events are still walked by the selection below, so the cursor moves past them.
     const wanted = page.filter(event => alertEventWanted(alert, event))
     const matches = wanted.length
-      ? await matchAlertCandidates(
-          alert.kind,
-          alert.filters,
-          wanted.map(event => event.candidateId),
-          { priceDrops: alertWantsPriceDrops(alert), now }
+      ? await withoutSentLate(
+          String(alert._id),
+          await matchAlertCandidates(
+            alert.kind,
+            alert.filters,
+            wanted.map(event => event.candidateId),
+            { priceDrops: alertWantsPriceDrops(alert), now }
+          )
         )
       : []
     const selected = rentalAlertSelectEvents(page, matches, DIGEST_LIMIT - candidates.length)
