@@ -1045,6 +1045,10 @@
         {
           "to": "/mejores-autos-para-revender-uruguay",
           "label": "Autos para revender"
+        },
+        {
+          "to": "/comparar-autos-electricos-uruguay",
+          "label": "Comparar autos eléctricos"
         }
       ],
       "guides": [

@@ -84,13 +84,17 @@ async function open(page: Page, path = PATH, theme: 'light' | 'dark' = 'light') 
 async function expectNoSideScroll(page: Page) {
   const wide = await page.evaluate(() => {
     const width = document.documentElement.clientWidth
-    return [...document.querySelectorAll('main *')]
-      .filter(node => {
-        const box = node.getBoundingClientRect()
-        return box.width > 0 && box.height > 0 && (box.right > width + 1 || box.left < -1)
-      })
-      .map(node => node.getAttribute('class') || node.tagName)
-      .slice(0, 8)
+    return (
+      [...document.querySelectorAll('main *')]
+        // Off the screen on purpose: the feedback form's trap and the header of a table shown as cards.
+        .filter(node => !node.closest('.cu-honeypot, .cu-mobile-cards thead'))
+        .filter(node => {
+          const box = node.getBoundingClientRect()
+          return box.width > 0 && box.height > 0 && (box.right > width + 1 || box.left < -1)
+        })
+        .map(node => node.getAttribute('class') || node.tagName)
+        .slice(0, 8)
+    )
   })
   expect(wide).toEqual([])
 }
@@ -151,6 +155,7 @@ test('the controls change the answer, the figures and the address', async ({ pag
 
   // With three there is no room for a fourth; one out, another in. Never fewer than two.
   const models = page.getByTestId('ev-models')
+  await expect(models.getByRole('button', { pressed: true })).toHaveCount(3)
   await models.getByText('BYD Yuan Plus').click()
   await expect(cars).toHaveCount(2)
   await models.getByText('GAC Aion V').click({ force: true })

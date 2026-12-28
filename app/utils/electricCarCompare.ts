@@ -83,7 +83,8 @@ export interface EvModel {
   readonly warrantyYears: number
   readonly warrantyKm: number
   readonly batteryWarranty: string
-  readonly euroNcapYear: number
+  /** Five stars in the four; a whole phrase, so the translation job reads it. */
+  readonly euroNcap: string
   /** Units of November 2026 (ACAU). */
   readonly soldInNovember: number
   readonly soldNote?: string
@@ -151,7 +152,7 @@ export const EV_MODELS: readonly EvModel[] = [
     warrantyYears: 5,
     warrantyKm: 150_000,
     batteryWarranty: '8 años o 150.000 km',
-    euroNcapYear: 2022,
+    euroNcap: 'Ensayo de 2022',
     soldInNovember: 220,
     forYou: 'Querés una marca con más años acá y ver el auto desde el celular.',
     pros: [
@@ -229,7 +230,7 @@ export const EV_MODELS: readonly EvModel[] = [
     warrantyYears: 8,
     warrantyKm: 160_000,
     batteryWarranty: '8 años o 160.000 km',
-    euroNcapYear: 2025,
+    euroNcap: 'Ensayo de 2025',
     soldInNovember: 195,
     forYou: 'Viajás seguido y no querés estar pendiente de la carga.',
     pros: [
@@ -306,7 +307,7 @@ export const EV_MODELS: readonly EvModel[] = [
     warrantyYears: 6,
     warrantyKm: 150_000,
     batteryWarranty: '8 años o 150.000 km',
-    euroNcapYear: 2026,
+    euroNcap: 'Ensayo de 2026',
     soldInNovember: 198,
     forYou: 'Querés gastar menos y andás sobre todo en la ciudad.',
     pros: [
@@ -398,12 +399,12 @@ export const EV_MODELS: readonly EvModel[] = [
     bootLitres: 461,
     adults: 5,
     lengthMm: 4615,
-    androidAuto: 'yes',
+    androidAuto: 'check',
     app: null,
     warrantyYears: 5,
     warrantyKm: 150_000,
     batteryWarranty: '8 años o 150.000 km',
-    euroNcapYear: 2025,
+    euroNcap: 'Ensayo de 2025',
     soldInNovember: 153,
     soldNote: 'Suma el EX5 híbrido enchufable',
     forYou: 'Priorizás el espacio y querés elegir entre muchos vendedores.',
@@ -420,6 +421,9 @@ export const EV_MODELS: readonly EvModel[] = [
       },
       { text: 'La Max es la versión más cara de los cuatro modelos.', versions: ['max'] },
       { text: 'La Urban no trae rueda de auxilio.', versions: ['urban'] },
+      {
+        text: 'El Android Auto está en duda: la ficha oficial lo nombra, pero la unidad que probó Autoblog en 2025 no lo tenía. Probalo con tu celular.',
+      },
       { text: 'A algunos dueños la suspensión les resulta blanda.' },
     ],
   },
@@ -448,7 +452,12 @@ export interface EvAdvertRow {
   priceUsd: number
   source: string
   picture: string | null
+  fuel?: string | null
 }
+
+/** Geely sells a plug-in hybrid EX5 (EM-i) under the same model. */
+const isElectric = (row: EvAdvertRow): boolean =>
+  (row.fuel ?? 'electrico') === 'electrico' && !/\bem-?i\b|h[ií]brid/i.test(row.title)
 
 /** One advert alone can be a typing error or a deposit. */
 const MIN_ADVERTS = 2
@@ -463,7 +472,9 @@ const middle = (values: readonly number[]): number =>
 export function evOffers(rows: readonly EvAdvertRow[], readAt: string | null): EvOffers {
   const models: Record<string, EvOffer> = {}
   for (const model of EV_MODELS) {
-    const own = rows.filter(row => row.marketSlug === model.slug && row.priceUsd > 0)
+    const own = rows.filter(
+      row => row.marketSlug === model.slug && row.priceUsd > 0 && isElectric(row)
+    )
     if (!own.length) continue
     const versions: EvOffer['versions'] = {}
     for (const version of model.versions) {
@@ -595,7 +606,7 @@ export const evPoints = (points: readonly EvPoint[], version: EvVersion): string
 export interface EvPriority {
   readonly id: string
   readonly label: string
-  /** «gana en …» */
+  /** «Gana en: …». Capitalised: the translation job skips lowercase words. */
   readonly inWords: string
   readonly prefer: 'min' | 'max'
   readonly value: (column: EvColumn) => number
@@ -605,56 +616,56 @@ export const EV_PRIORITIES: readonly EvPriority[] = [
   {
     id: 'precio',
     label: 'Pagar menos',
-    inWords: 'precio',
+    inWords: 'Precio',
     prefer: 'min',
     value: column => column.priceUsd,
   },
   {
     id: 'ruta',
     label: 'Llegar más lejos en ruta',
-    inWords: 'autonomía en ruta',
+    inWords: 'Autonomía en ruta',
     prefer: 'max',
     value: column => column.range.road,
   },
   {
     id: 'carga',
     label: 'Cargar rápido en viaje',
-    inWords: 'carga rápida',
+    inWords: 'Carga rápida',
     prefer: 'max',
     value: column => column.version.dcKw,
   },
   {
     id: 'baul',
     label: 'Baúl grande',
-    inWords: 'baúl',
+    inWords: 'Baúl',
     prefer: 'max',
     value: column => column.model.bootLitres,
   },
   {
     id: 'seguridad',
     label: 'Airbags y frenado automático',
-    inWords: 'airbags y ayudas al manejo',
+    inWords: 'Airbags y ayudas al manejo',
     prefer: 'max',
     value: column => (column.version.aids ? 100 : 0) + column.version.airbags,
   },
   {
     id: 'garantia',
     label: 'Garantía larga',
-    inWords: 'garantía',
+    inWords: 'Garantía',
     prefer: 'max',
     value: column => column.model.warrantyYears,
   },
   {
     id: 'celular',
     label: 'App y celular en pantalla',
-    inWords: 'app y celular',
+    inWords: 'App y celular',
     prefer: 'max',
     value: column => (column.model.androidAuto === 'yes' ? 1 : 0) + (column.model.app ? 1 : 0),
   },
   {
     id: 'trayectoria',
     label: 'Más años en Uruguay',
-    inWords: 'años en Uruguay',
+    inWords: 'Años en Uruguay',
     prefer: 'min',
     value: column => column.model.since,
   },
@@ -671,8 +682,11 @@ export function parseEvPriorities(value: unknown): string[] {
 export interface EvAnswer {
   /** Who wins something of what matters, the one that wins most first. */
   winners: { index: number; wins: string[] }[]
-  /** Two or more win the same number of things: the reader has to break the tie. */
-  tied: boolean
+  /**
+   * The first ones win the same number of things: the very same ones (`same`: nothing chosen tells
+   * them apart) or different ones (`split`: the reader has to say which weighs more).
+   */
+  tie: 'same' | 'split' | null
   /** What matters and does not tell them apart. */
   even: string[]
 }
@@ -690,11 +704,10 @@ export function evAnswer(columns: readonly EvColumn[], priorities: readonly stri
     .map((own, index) => ({ index, wins: own }))
     .filter(item => item.wins.length)
     .sort((a, b) => b.wins.length - a.wins.length || a.index - b.index)
-  return {
-    winners,
-    tied: winners.length > 1 && winners[0]!.wins.length === winners[1]!.wins.length,
-    even,
-  }
+  const leaders = winners.filter(item => item.wins.length === winners[0]!.wins.length)
+  const sets = new Set(leaders.map(item => item.wins.join()))
+  const tie = leaders.length < 2 ? null : sets.size > 1 ? 'split' : 'same'
+  return { winners, tie, even }
 }
 
 // -- The bars ----------------------------------------------------------------------------------------
@@ -914,7 +927,7 @@ export function evTableRows(columns: readonly EvColumn[]): CompareRow[] {
     ),
     row('Seguridad', 'ncap', 'Euro NCAP', column => ({
       value: '5 estrellas',
-      note: `Ensayo de ${column.model.euroNcapYear}`,
+      note: column.model.euroNcap,
     })),
     row('Pantalla y celular', 'android', 'Android Auto', column =>
       column.model.androidAuto === 'yes'
@@ -1004,7 +1017,7 @@ export const EV_BUYING_STEPS = [
   },
   {
     title: 'Conectá tu celular en la prueba de manejo',
-    text: 'Abrí Waze con Android Auto o CarPlay. En el Aion V es lo primero que hay que mirar.',
+    text: 'Abrí Waze con Android Auto o CarPlay. En el Aion V y el EX5 es lo primero que hay que mirar.',
   },
   {
     title: 'Preguntá por el service',

@@ -128,6 +128,22 @@ describe('precio de los avisos', () => {
     expect(middle(5_000)).toBeUndefined()
   })
 
+  it('el EX5 híbrido enchufable no es una versión del eléctrico', () => {
+    const offers = evOffers(
+      [
+        advert('geely-ex5', 'Geely Ex5 Em-i Pro 2027 0km', 34_990),
+        advert('geely-ex5', 'Geely Ex5 Pro', 34_990, { fuel: 'hibrido' }),
+        advert('geely-ex5', 'Geely Ex5 Pro', 30_990, { fuel: 'electrico' }),
+        advert('geely-ex5', 'Geely Ex5 Pro', 30_990),
+      ],
+      null
+    )
+    expect(offers.models['geely-ex5']).toMatchObject({
+      adverts: 2,
+      versions: { pro: { usd: 30_990, adverts: 2 } },
+    })
+  })
+
   it('prefiere la foto de la marca y nunca un logo', () => {
     const offers = evOffers(
       [
@@ -182,13 +198,20 @@ describe('la respuesta', () => {
   ]
   it('cuenta qué gana cada uno', () => {
     const answer = evAnswer(picked, ['ruta', 'carga', 'precio'])
-    expect(answer.winners[0]).toEqual({ index: 1, wins: ['autonomía en ruta', 'carga rápida'] })
-    expect(answer.winners[1]).toEqual({ index: 2, wins: ['precio'] })
-    expect(answer.tied).toBe(false)
+    expect(answer.winners[0]).toEqual({ index: 1, wins: ['Autonomía en ruta', 'Carga rápida'] })
+    expect(answer.winners[1]).toEqual({ index: 2, wins: ['Precio'] })
+    expect(answer.tie).toBeNull()
   })
 
   it('un empate es un empate', () => {
-    expect(evAnswer(picked, ['precio', 'ruta']).tied).toBe(true)
+    expect(evAnswer(picked, ['precio', 'ruta']).tie).toBe('split')
+    // Both win everything chosen: nothing to weigh, another thing to choose.
+    const same = evAnswer(
+      [column('byd-yuan-plus', 'luxury'), column('gwm-5', 'high'), column('geely-ex5', 'pro')],
+      ['seguridad']
+    )
+    expect(same.winners.map(item => item.index)).toEqual([0, 1])
+    expect(same.tie).toBe('same')
   })
 
   it('lo que no los separa se dice aparte', () => {
@@ -196,7 +219,7 @@ describe('la respuesta', () => {
       [column('byd-yuan-plus', 'gl'), column('byd-yuan-plus', 'luxury')],
       ['baul']
     )
-    expect(answer).toEqual({ winners: [], tied: false, even: ['baúl'] })
+    expect(answer).toEqual({ winners: [], tie: null, even: ['Baúl'] })
   })
 
   it('cada cosa que importa la gana alguno de los cuatro', () => {

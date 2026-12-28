@@ -9,18 +9,18 @@
     <PageSection
       id="comparar"
       title="¿Cuál es para vos?"
-      intro="Cambiá los autos, la versión y lo que te importa: todo lo de abajo cambia con vos."
+      intro="Cambiá los autos, la versión y lo que te importa: la respuesta, las barras y la tabla cambian con vos."
       free
     >
       <ElectricCarComparePicker
         :columns="columns"
         :priorities="priorities"
         @update:picks="value => (picks = value)"
-        @update:priorities="value => (priorities = value)"
+        @update:priorities="value => (priorities = parseEvPriorities(value))"
       />
       <template #note>
         <template v-if="readAt">
-          Precios: lo que más se repite en los avisos 0 km del
+          Precios: el del medio de los avisos 0 km del
           <span class="text-no-wrap">{{ formatCarDate(readAt) }}</span
           >. Sin avisos de una versión, va el precio del importador del
           <span class="text-no-wrap">{{ verifiedOn }}</span
@@ -64,6 +64,7 @@
           :rows="tableRows"
           icon="mdi-car-electric"
           label="Comparación de autos eléctricos 0 km"
+          :removable="columns.length > 2"
           @remove="removeModel"
         />
       </CollapsibleSection>
@@ -225,7 +226,10 @@ const chosen = computed(() => {
   if (matters !== EV_DEFAULT_PRIORITIES.join(',')) query.importa = matters
   return query
 })
-watch(chosen, query => router.replace({ path: route.path, query }))
+watch(chosen, own => {
+  const { modelos: _models, importa: _matters, ...others } = route.query
+  return router.replace({ query: { ...others, ...own }, hash: route.hash })
+})
 // «Atrás», or a link to another comparison: the address decides.
 watch(
   () => [route.query.modelos, route.query.importa],

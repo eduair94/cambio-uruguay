@@ -16,7 +16,10 @@
           </span>
           <span class="ev-bars__value" :class="{ 'ev-bars__value--best': bar.best }">
             {{ bar.label }}
-            <VIcon v-if="bar.best" icon="mdi-check-circle" size="16" aria-label="El mejor" />
+            <template v-if="bar.best">
+              <VIcon icon="mdi-check-circle" size="16" />
+              <span class="d-sr-only">El mejor</span>
+            </template>
           </span>
           <span class="ev-bars__track" aria-hidden="true">
             <span

@@ -12,6 +12,7 @@
         multiple
         column
         class="ev-picker__chips"
+        role="group"
         :aria-labelledby="modelsId"
         data-testid="ev-models"
         @update:model-value="setModels"
@@ -20,6 +21,8 @@
           v-for="model in EV_MODELS"
           :key="model.slug"
           :value="model.slug"
+          role="button"
+          :aria-pressed="isPicked(model.slug)"
           :variant="isPicked(model.slug) ? 'flat' : 'tonal'"
           :color="isPicked(model.slug) ? 'primary' : undefined"
           :disabled="isPicked(model.slug) ? picks.length <= 2 : picks.length >= EV_COMPARE_MAX"
@@ -54,6 +57,7 @@
             variant="outlined"
             divided
             class="ev-car__versions"
+            role="group"
             :aria-label="`Versión del ${column.model.name}`"
             @update:model-value="version => setVersion(index, String(version))"
           >
@@ -61,6 +65,7 @@
               v-for="version in column.model.versions"
               :key="version.id"
               :value="version.id"
+              :aria-pressed="version.id === column.version.id"
               size="small"
               class="text-none"
               translate="no"
@@ -79,6 +84,7 @@
         column
         mandatory
         class="ev-picker__chips"
+        role="group"
         :aria-labelledby="prioritiesId"
         data-testid="ev-priorities"
         @update:model-value="value => emit('update:priorities', value as string[])"
@@ -87,6 +93,8 @@
           v-for="priority in EV_PRIORITIES"
           :key="priority.id"
           :value="priority.id"
+          role="button"
+          :aria-pressed="priorities.includes(priority.id)"
           :variant="priorities.includes(priority.id) ? 'flat' : 'tonal'"
           :color="priorities.includes(priority.id) ? 'primary' : undefined"
           >{{ priority.label }}</VChip
@@ -105,21 +113,24 @@
           En eso están iguales. Marcá otra cosa que te importe.
         </p>
         <template v-else>
-          <p v-if="answer.tied" class="mb-0">
+          <p v-if="answer.tie === 'split'" class="mb-0">
             Depende de cuál de tus prioridades pese más: ninguno gana en todas.
+          </p>
+          <p v-else-if="answer.tie === 'same'" class="mb-0">
+            Hay empate: ganan en lo mismo. Marcá otra cosa que te importe para separarlos.
           </p>
           <ul class="ev-picker__winners cu-list-reset">
             <li v-for="winner in answer.winners" :key="winner.index">
               <CarsCompareKeyMark :index="winner.index" :size="14" />
               <span>
                 <strong translate="no">{{ columns[winner.index]?.name }}</strong>
-                gana en
+                gana en:
                 <b v-for="win in winner.wins" :key="win" class="ev-picker__item">{{ win }}</b>
               </span>
             </li>
           </ul>
           <p v-if="answer.even.length" class="ev-picker__hint">
-            Empatan en
+            No los separa:
             <b v-for="item in answer.even" :key="item" class="ev-picker__item">{{ item }}</b>
           </p>
         </template>
@@ -254,7 +265,7 @@ function setVersion(index: number, version: string) {
 }
 @media (min-width: 600px) {
   .ev-picker__cars {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
     gap: var(--cu-space-4);
   }
   .ev-car {

@@ -30,6 +30,7 @@ export default defineEventHandler(async (event): Promise<EvOffers> => {
               priceUsd: 1,
               source: 1,
               picture: 1,
+              fuel: 1,
             })
             .maxTimeMS(5_000)
             .lean<

@@ -500,6 +500,8 @@ import {
 
 type PropulsionChoice = 'electric' | 'hybrid-a' | 'hybrid-b' | 'hybrid-c'
 
+const localePath = useLocalePath()
+
 const propulsionChoice = ref<PropulsionChoice>('electric')
 const customsValueUsd = ref(15_000)
 const engineCc = ref(1_500)
