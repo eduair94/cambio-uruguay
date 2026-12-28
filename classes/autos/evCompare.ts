@@ -27,7 +27,7 @@ export interface EvSource {
 export const EV_SOURCES: readonly EvSource[] = [
   {
     slug: "byd-yuan-plus", sold: /yuan plus|atto 3/i, page: "https://byd.com.uy/autos/byd-yuan-plus/",
-    from: /\|Reservar\|/, until: /\|También te puede interesar\|/, names: /\|(BYD (?:YUAN PLUS|ATTO 3)[^|]{0,20})(?=\|)/gi,
+    from: /\|Reservar\|/, until: /\|También te puede interesar\|/, names: /\|([^|]{0,30}(?:yuan plus|atto 3)(?!\d)[^|]{0,25})(?=\|)/gi,
   },
   {
     slug: "gac-aion-v", sold: /aion v\b/i, page: "https://www.gacmotor.uy/modelos/aionV",
@@ -90,39 +90,48 @@ export function parseEvSales(html: string, readAt: string): EvSales {
 
 export interface EvSheet {
   facts: string[];
-  /** Last day the page said `facts`. */
+  /** First and last day the page said `facts`. */
+  since: string;
   readAt: string;
   changedAt: string | null;
-  /** A different reading, until a second one says the same: half a page is not a change. */
-  pending: string[] | null;
+  /** A different reading, until one of another day says the same: half a page is not a change. */
+  pending: { facts: string[]; at: string } | null;
 }
 
-const MIN_FACTS = 5;
-const FIGURE = /\d[\d.,]*\s?(?:km|kwh|kw|hp|cv|nm|airbags|adas|años|mm|litros|l|s)(?![\p{L}\d])/giu;
+const MIN_FACTS = 12;
+/** A price, or a bare «24.990»: currency-autos-0km reads those. */
+const PRICE = /(?:USD|U\$S|US\$)\s*[\d.,]+|^\d{2}\.\d{3}$/gi;
 
-/** Versions, figures with their unit and PDF files of the page, without order or repetition. Prices are left out. */
+/**
+ * Everything the page says of this car, without prices, order or repetition: each sentence and each PDF of
+ * the car's own part, and every version named anywhere. Equipment is written in words, so the figures alone
+ * would miss a car that lost its automatic braking.
+ */
 export function evFacts(source: EvSource, html: string): string[] {
   const text = strip(html);
   const start = text.search(source.from);
   const length = start < 0 ? -1 : text.slice(start).search(source.until);
   if (length <= 0) throw new Error("the page no longer has the part about this car");
-  const own = text.slice(start, start + length);
+  const own = text.slice(start, start + length).split("|");
   const facts = [
-    ...[...text.matchAll(source.names)].map(match => match[1]!.trim().toLowerCase()),
-    ...[...own.matchAll(/→[^|]*\/([^|/]+\.pdf)/gi)].map(match => match[1]!),
-    ...[...own.replace(/→[^|]*|▣[^|]*/g, "").replace(/\|/g, " ").matchAll(FIGURE)].map(match => match[0].toLowerCase().replace(/\s+/g, " ")),
-  ];
-  const unique = [...new Set(facts)].sort();
-  if (unique.length < MIN_FACTS) throw new Error(`the page has ${unique.length} readable figures`);
+    ...[...text.matchAll(source.names)].map(match => match[1]!),
+    ...own.flatMap(item => /^→.*\/([^/]+\.pdf)/i.exec(item)?.[1] ?? []),
+    ...own.filter(item => !/^[→▣]/.test(item)),
+  ].map(fact => fact.replace(PRICE, "").replace(/\s+/g, " ").trim().toLowerCase());
+  const unique = [...new Set(facts.filter(fact => /[\p{L}\d]/u.test(fact)))].sort();
+  if (unique.length < MIN_FACTS) throw new Error(`the page has ${unique.length} readable texts about this car`);
   return unique;
 }
 
-const same = (a: readonly string[], b: readonly string[] | null): boolean => !!b && a.length === b.length && a.every((fact, index) => fact === b[index]);
+const same = (a: readonly string[], b: readonly string[] | undefined): boolean => !!b && a.length === b.length && a.every((fact, index) => fact === b[index]);
+/** A deploy starts the job again minutes later: that is the same reading twice, not a confirmation. */
+const CONFIRM_MS = 12 * 3_600_000;
 
 export function nextSheet(previous: EvSheet | undefined, facts: string[], at: string): EvSheet {
-  if (!previous) return { facts, readAt: at, changedAt: null, pending: null };
+  if (!previous) return { facts, since: at, readAt: at, changedAt: null, pending: null };
   if (same(facts, previous.facts)) return { ...previous, readAt: at, pending: null };
-  return same(facts, previous.pending) ? { facts, readAt: at, changedAt: at, pending: null } : { ...previous, pending: facts };
+  if (!same(facts, previous.pending?.facts)) return { ...previous, pending: { facts, at } };
+  return Date.parse(at) - Date.parse(previous.pending!.at) < CONFIRM_MS ? previous : { facts, since: at, readAt: at, changedAt: at, pending: null };
 }
 
 // -- The daily reading -------------------------------------------------------------------------------
@@ -132,6 +141,8 @@ export interface EvCompareMeta {
   sheets: Record<string, EvSheet>;
   /** The oldest of the four readings, null while one is missing: what classes/freshness watches. */
   sheetsReadAt: string | null;
+  /** The notice nobody received yet: it stays until Telegram takes it. */
+  notice: string | null;
 }
 
 export interface EvChange {
@@ -153,7 +164,10 @@ export async function readEvCompare(
   const attempt = async (label: string, url: string, use: (html: string) => void): Promise<void> => {
     try {
       const { origin, pathname } = new URL(url);
-      if (!robotsAllows((await readPage(`${origin}/robots.txt`)).body ?? "", pathname)) throw new Error("robots.txt no longer allows it");
+      const robots = await readPage(`${origin}/robots.txt`);
+      // A 4xx is «there is no robots.txt»; a 5xx or a timeout is not knowing what it says.
+      if (robots.body === null && !/^HTTP 4/.test(robots.failure ?? "")) throw new Error(`robots.txt: ${robots.failure}`);
+      if (!robotsAllows(robots.body ?? "", pathname)) throw new Error("robots.txt no longer allows it");
       const page = await readPage(url);
       if (page.body === null) throw new Error(page.failure ?? "no answer");
       use(page.body);
@@ -185,12 +199,17 @@ export async function readEvCompare(
     });
   }
   const readings = EV_SOURCES.map(({ slug }) => sheets[slug]?.readAt ?? "").sort();
-  return { meta: { sales, sheets, sheetsReadAt: readings[0] || null }, changes, failures, read };
+  const notice = [previous?.notice, changes.length ? evChangeMessage(changes) : null].filter(Boolean).join("\n\n") || null;
+  return { meta: { sales, sheets, sheetsReadAt: readings[0] || null, notice }, changes, failures, read };
 }
+
+/** Telegram cuts at 4,096 characters, and one page can change many sentences. */
+const some = (facts: readonly string[], none: string): string =>
+  facts.length ? facts.slice(0, 8).map(fact => (fact.length > 90 ? `${fact.slice(0, 90)}…` : fact)).join("; ") + (facts.length > 8 ? ` y ${facts.length - 8} más` : "") : none;
 
 /** The Telegram notice. Telegram reads Markdown: an underscore of a file name would break the message. */
 export const evChangeMessage = (changes: readonly EvChange[]): string =>
   [
     "Cambió la página de un importador. Hay que revisar /comparar-autos-electricos-uruguay:",
-    ...changes.map(({ page, added, removed }) => `${page}\nAhora dice: ${added.join(", ") || "nada nuevo"}\nYa no dice: ${removed.join(", ") || "nada"}`),
+    ...changes.map(({ page, added, removed }) => `${page}\nAhora dice: ${some(added, "nada nuevo")}\nYa no dice: ${some(removed, "nada")}`),
   ].join("\n\n").replace(/[_*`[\]]/g, " ");

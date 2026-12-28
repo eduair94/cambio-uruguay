@@ -75,19 +75,18 @@
           @remove="removeModel"
         />
       </CollapsibleSection>
-      <template v-if="sheets.changed.length || sheets.readAt" #note>
+      <template v-if="sheets.changed.length || sheets.same" #note>
         <template v-if="sheets.changed.length">
-          El importador cambió la página de
+          El importador cambió la página del
           <template v-for="(model, index) in sheets.changed" :key="model.slug"
             ><template v-if="index">, </template><b>{{ model.name }}</b></template
           >
           y todavía no revisamos qué. Confirmá la versión y el equipamiento con el vendedor.
         </template>
         <template v-else>
-          Los datos de cada auto son del
-          <span class="text-no-wrap">{{ verifiedOn }}</span
-          >. El <span class="text-no-wrap">{{ formatCarDate(sheets.readAt) }}</span> las páginas de
-          los cuatro importadores seguían diciendo lo mismo.
+          Entre el <span class="text-no-wrap">{{ formatCarDate(sheets.same?.from) }}</span> y el
+          <span class="text-no-wrap">{{ formatCarDate(sheets.same?.to) }}</span
+          >, los cuatro importadores no cambiaron lo que dicen de estos autos en su página.
         </template>
       </template>
     </PageSection>
@@ -191,7 +190,7 @@
     <PageSection id="yuan-plus-nuevo" title="¿Conviene esperar al Yuan Plus nuevo?">
       <p>
         En marzo de 2026 BYD presentó en Europa uno renovado, con más batería y carga mucho más
-        rápida. Al <span class="text-no-wrap">{{ formatCarDate(bydSeenAt) }}</span
+        rápida. Al <span class="text-no-wrap">{{ bydReadOn }}</span
         >, BYD Uruguay no lo anunciaba en su página. Si comprás el actual, usalo para negociar:
         cuando llegue el nuevo, el tuyo va a valer menos.
       </p>
@@ -224,6 +223,7 @@ import {
   EV_SALES,
   evByd,
   evColumn,
+  evModel,
   evPicksParam,
   evPricesHold,
   evSalesStory,
@@ -245,8 +245,7 @@ const RANGE_HEADERS = [
 ]
 
 /** At noon: midnight UTC is still the day before in Montevideo. */
-const VERIFIED_AT = `${ELECTRIC_CAR_COMPARE_VERIFIED_AT}T12:00:00Z`
-const verifiedOn = formatCarDate(VERIFIED_AT)
+const verifiedOn = formatCarDate(`${ELECTRIC_CAR_COMPARE_VERIFIED_AT}T12:00:00Z`)
 
 const route = useRoute()
 const router = useRouter()
@@ -263,9 +262,8 @@ const sales = computed(() => offers.value?.sales ?? EV_SALES)
 const salesStory = computed(() => evSalesStory(sales.value))
 const sheets = computed(() => evSheets(offers.value?.sheets ?? {}))
 const bydChanged = computed(() => sheets.value.changed.some(model => model.brandSlug === 'byd'))
-const bydSeenAt = computed(() =>
-  bydChanged.value ? VERIFIED_AT : (offers.value?.sheets?.['byd-yuan-plus']?.readAt ?? VERIFIED_AT)
-)
+/** The day a person looked for the new one: a job cannot tell an announcement from other news. */
+const bydReadOn = formatCarDate(`${evModel('byd-yuan-plus')!.verifiedAt}T12:00:00Z`)
 
 const picks = ref<EvPick[]>(parseEvPicks(route.query.modelos))
 const priorities = ref<string[]>(parseEvPriorities(route.query.importa))

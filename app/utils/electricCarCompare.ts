@@ -59,6 +59,8 @@ export interface EvModel {
   readonly brand: string
   readonly name: string
   readonly importer: string
+  /** Day somebody last read this car's sheet: it turns off the notice that its page changed. */
+  readonly verifiedAt: string
   /** Year it started to be sold in Uruguay. */
   readonly since: number
   readonly versions: readonly EvVersion[]
@@ -98,6 +100,7 @@ export const EV_MODELS: readonly EvModel[] = [
     brand: 'BYD',
     name: 'Yuan Plus',
     importer: 'Sadar',
+    verifiedAt: '2026-12-27',
     since: 2022,
     versions: [
       {
@@ -175,6 +178,7 @@ export const EV_MODELS: readonly EvModel[] = [
     brand: 'GAC',
     name: 'Aion V',
     importer: 'Lestido (Piornedo SAS)',
+    verifiedAt: '2026-12-27',
     since: 2025,
     versions: [
       {
@@ -251,6 +255,7 @@ export const EV_MODELS: readonly EvModel[] = [
     brand: 'GWM',
     name: 'ORA 5',
     importer: 'Santa Rosa',
+    verifiedAt: '2026-12-27',
     since: 2026,
     versions: [
       {
@@ -306,7 +311,7 @@ export const EV_MODELS: readonly EvModel[] = [
     euroNcap: 'Ensayo de 2026',
     forYou: 'Querés gastar menos y andás sobre todo en la ciudad.',
     pros: [
-      { text: 'El más barato, también en su versión completa.' },
+      { text: 'De los más baratos, también en su versión completa.' },
       { text: 'Android Auto y CarPlay sin cable: Waze funciona sin tocar nada.' },
       { text: 'Buenos materiales y botones de verdad para lo que más se usa.' },
       { text: 'Andar cómodo, según la prueba y sus dueños.' },
@@ -332,6 +337,7 @@ export const EV_MODELS: readonly EvModel[] = [
     brand: 'Geely',
     name: 'EX5',
     importer: 'Grupo Fiancar',
+    verifiedAt: '2026-12-27',
     since: 2025,
     versions: [
       {
@@ -451,7 +457,8 @@ export interface EvSales {
 }
 
 export interface EvSheetRead {
-  /** Last day the importer's page said the same as in the previous reading. */
+  /** First and last day the importer's page was read saying the same. */
+  since: string
   readAt: string
   changedAt: string | null
 }
@@ -511,9 +518,9 @@ export function evWatch(meta: unknown): EvWatch {
         : null,
     sheets: Object.fromEntries(
       known.flatMap(slug => {
-        const { readAt, changedAt } = fields(fields(sheets)[slug])
-        return isIso(readAt)
-          ? [[slug, { readAt, changedAt: isIso(changedAt) ? changedAt : null }]]
+        const { since, readAt, changedAt } = fields(fields(sheets)[slug])
+        return isIso(since) && isIso(readAt)
+          ? [[slug, { since, readAt, changedAt: isIso(changedAt) ? changedAt : null }]]
           : []
       })
     ),
@@ -875,7 +882,11 @@ export function evTableRows(columns: readonly EvColumn[], sales: EvSales = EV_SA
     key: string,
     label: string,
     cell: (column: EvColumn) => CompareCell,
-    rank?: { prefer: 'min' | 'max'; value: (column: EvColumn) => number; bestLabel?: string },
+    rank?: {
+      prefer: 'min' | 'max'
+      value: (column: EvColumn) => number | null
+      bestLabel?: string
+    },
     note?: string
   ): CompareRow => ({
     key,
@@ -1033,7 +1044,10 @@ export function evTableRows(columns: readonly EvColumn[], sales: EvSales = EV_SA
       }),
       {
         prefer: 'max',
-        value: column => sales.units[column.model.slug] ?? 0,
+        value: column => {
+          const units = sales.units[column.model.slug]
+          return units === undefined ? null : (units ?? 0)
+        },
         bestLabel: 'Más',
       },
       formatEvMonth(sales.month)
@@ -1066,7 +1080,8 @@ export const formatEvMonth = (month: string): string =>
 function evSold(sales: EvSales, slug: string): string {
   const units = sales.units[slug]
   if (units === undefined) return 'Sin dato'
-  return units === null ? `${sales.floor} o menos` : String(units)
+  const total = sales.floor
+  return units === null ? `${total} o menos` : String(units)
 }
 
 /** The three of the title, and what their sales say about the BYD. */
@@ -1089,13 +1104,21 @@ export function evSalesStory(sales: EvSales) {
   }
 }
 
-/** Whether the importers' pages still say what they said when the catalogue was checked. */
+/** The cars whose page changed since somebody read it and, without any, the days the four were seen the same. */
 export function evSheets(sheets: EvWatch['sheets']) {
   const changed = EV_MODELS.filter(
-    model => (sheets[model.slug]?.changedAt ?? '').slice(0, 10) > ELECTRIC_CAR_COMPARE_VERIFIED_AT
+    model => (sheets[model.slug]?.changedAt ?? '').slice(0, 10) > model.verifiedAt
   )
-  const readings = EV_MODELS.map(model => sheets[model.slug]?.readAt ?? '').sort()
-  return { changed, readAt: changed.length ? null : readings[0] || null }
+  const read = EV_MODELS.flatMap(model => sheets[model.slug] ?? [])
+  const from =
+    read
+      .map(sheet => sheet.since)
+      .sort()
+      .at(-1) ?? ''
+  const to = read.map(sheet => sheet.readAt).sort()[0] ?? ''
+  // One reading alone compares nothing.
+  const same = !changed.length && read.length === EV_MODELS.length
+  return { changed, same: same && from.slice(0, 10) < to.slice(0, 10) ? { from, to } : null }
 }
 
 /** Whether today's prices still hold what the text says of them. */

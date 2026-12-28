@@ -42,10 +42,12 @@ export default defineEventHandler(async (event): Promise<EvLive> => {
               >[]
             >()
         : []
+      // The prices do not depend on it, and the page has the last month written by hand.
       const watched = await CarCatalogMetaModel.findOne({ key: 'uy-ev-compare' })
         .select({ _id: 0, meta: 1 })
         .maxTimeMS(5_000)
         .lean()
+        .catch(() => null)
       const offers = evOffers(
         rows.map(row => ({ ...row, picture: carSafePicture(row.source, row.picture) })),
         meta?.lastReadAt ?? null

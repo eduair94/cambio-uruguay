@@ -316,7 +316,12 @@ describe('los textos fijos dicen lo mismo que los datos', () => {
 })
 
 describe('lo que trae el job de cada día', () => {
-  const read = { facts: ['480 km'], readAt: '2027-01-04T08:47:00.000Z', pending: null }
+  const read = {
+    facts: ['480 km'],
+    since: '2026-12-28T05:47:00.000Z',
+    readAt: '2027-01-04T05:47:00.000Z',
+    pending: null,
+  }
   const meta = {
     sheetsReadAt: read.readAt,
     sales: {
@@ -339,7 +344,11 @@ describe('lo que trae el job de cada día', () => {
       units: { 'byd-yuan-plus': 90, 'gwm-5': null },
       mixed: ['geely-ex5'],
     })
-    expect(watched.sheets['gwm-5']).toEqual({ readAt: read.readAt, changedAt: null })
+    expect(watched.sheets['gwm-5']).toEqual({
+      since: read.since,
+      readAt: read.readAt,
+      changedAt: null,
+    })
     expect(evWatch(undefined)).toEqual({ sales: null, sheets: {} })
     expect(evWatch({ sales: { month: 'enero' }, sheets: 'x' })).toEqual({ sales: null, sheets: {} })
   })
@@ -376,17 +385,27 @@ describe('lo que trae el job de cada día', () => {
     expect(evSalesStory({ ...EV_SALES, units: { 'byd-yuan-plus': 220 } }).lead).toBeNull()
   })
 
-  it('una página que cambió se avisa hasta que alguien revise la ficha', () => {
+  it('una página que cambió se avisa hasta que alguien revise la ficha de ese auto', () => {
     const { sheets } = evWatch(meta)
     expect(evSheets(sheets).changed.map(model => model.slug)).toEqual(['gac-aion-v'])
-    expect(evSheets(sheets).readAt).toBeNull()
-    const still = {
-      ...sheets,
-      'gac-aion-v': { readAt: read.readAt, changedAt: '2026-12-20T00:00:00Z' },
-    }
-    expect(evSheets(still)).toEqual({ changed: [], readAt: read.readAt })
-    // Without the four readings nothing is said of «los cuatro importadores».
-    expect(evSheets({ 'gwm-5': sheets['gwm-5']! })).toEqual({ changed: [], readAt: null })
+    expect(evSheets(sheets).same).toBeNull()
+    const seen = { since: read.since, readAt: read.readAt, changedAt: null }
+    const reviewed = { ...sheets, 'gac-aion-v': { ...seen, changedAt: '2026-12-20T00:00:00Z' } }
+    expect(evSheets(reviewed)).toEqual({ changed: [], same: { from: read.since, to: read.readAt } })
+    // One reading alone, or three cars, does not support «los cuatro no cambiaron».
+    const first = { ...reviewed, 'gwm-5': { ...seen, since: read.readAt } }
+    expect(evSheets(first)).toEqual({ changed: [], same: null })
+    expect(evSheets({ 'gwm-5': seen })).toEqual({ changed: [], same: null })
+  })
+
+  it('sin el dato de uno, ninguno se lleva el «Más»', () => {
+    const best = (sales: typeof EV_SALES) =>
+      evTableRows(every, sales).find(item => item.key === 'ventas')!.best
+    expect(best(EV_SALES)?.length).toBeGreaterThan(0)
+    expect(
+      best({ ...EV_SALES, units: { ...EV_SALES.units, 'gwm-5': null } })?.length
+    ).toBeGreaterThan(0)
+    expect(best(evWatch(meta).sales!)).toEqual([])
   })
 
   it('lo que el texto dice de los precios se calla cuando deja de ser cierto', () => {

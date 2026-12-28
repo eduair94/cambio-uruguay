@@ -11,7 +11,7 @@ const PATH = '/comparar-autos-electricos-uruguay'
 test.setTimeout(150_000)
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 
-const READ_AT = '2027-01-04T08:47:00.000Z'
+const SEEN = { since: '2026-12-28T05:47:00.000Z', readAt: '2027-01-04T05:47:00.000Z' }
 const offers: EvLive = {
   readAt: '2026-12-27T06:11:00.000Z',
   models: {
@@ -46,10 +46,10 @@ const offers: EvLive = {
     mixed: ['geely-ex5'],
   },
   sheets: {
-    'byd-yuan-plus': { readAt: READ_AT, changedAt: null },
-    'gac-aion-v': { readAt: READ_AT, changedAt: '2027-01-03T08:47:00.000Z' },
-    'gwm-5': { readAt: READ_AT, changedAt: null },
-    'geely-ex5': { readAt: READ_AT, changedAt: null },
+    'byd-yuan-plus': { ...SEEN, changedAt: null },
+    'gac-aion-v': { ...SEEN, changedAt: '2027-01-03T08:47:00.000Z' },
+    'gwm-5': { ...SEEN, changedAt: null },
+    'geely-ex5': { ...SEEN, changedAt: null },
   },
 }
 
@@ -145,6 +145,16 @@ for (const theme of ['light', 'dark'] as const) {
     })
   }
 }
+
+test('it shows the month and the changed page that the job read', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page)
+  const byd = page.locator('#byd-vale-la-pena')
+  await expect(byd).toContainText('diciembre de 2026')
+  await expect(byd).toContainText('301')
+  await expect(byd).toContainText('121 o menos')
+  await expect(page.locator('#tabla')).toContainText('cambió la página del Aion V')
+})
 
 test('the controls change the answer, the figures and the address', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
