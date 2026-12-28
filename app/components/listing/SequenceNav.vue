@@ -28,10 +28,10 @@
       >
       <div class="listing-seq__steps">
         <!-- El sustantivo no entra entre los dos botones de un teléfono; quien escucha lo oye igual. -->
-        <span class="listing-seq__where" aria-live="polite"
-          ><span class="listing-seq__noun">{{ `${capitalNoun} ` }}</span
-          ><span>{{ position }}</span></span
-        >
+        <p class="listing-seq__where" aria-live="polite">
+          <span class="listing-seq__noun">{{ `${capitalNoun} ` }}</span
+          ><span>{{ position }}</span>
+        </p>
         <VBtn
           :to="neighbors.prev ? to(neighbors.prev.key) : undefined"
           :disabled="!neighbors.prev"
@@ -192,6 +192,7 @@ function cardMeta(item: ListingSequenceItem) {
   gap: 8px;
 }
 .listing-seq__where {
+  margin-block: 0;
   margin-inline-end: 8px;
   font-size: 1rem;
   font-weight: 600;
