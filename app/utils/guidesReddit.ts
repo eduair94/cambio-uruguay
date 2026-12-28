@@ -14560,12 +14560,45 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'feriados-en-uruguay-como-se-pagan',
-    title: 'Feriados pagos: cuándo se cobra doble',
+    title: 'Feriados no laborables: los 5 que son pagos',
     description:
-      'Cinco feriados pagos generales; Carnaval y Semana de Turismo son comunes, salvo convenio. Cómo se paga y qué cambia al redistribuir las horas del sábado.',
+      '1º de enero, 1º de mayo, 18 de julio, 25 de agosto y 25 de diciembre: se cobran sin trabajar y, si trabajás, doble. El resto es laborable, salvo convenio.',
     tag: 'FERIADOS',
-    updatedAt: '2026-11-04',
+    updatedAt: '2026-12-28',
     sections: [
+      {
+        heading: 'Feriados no laborables y laborables en 2027',
+        body: 'Se les dice «no laborables» a los cinco feriados pagos del artículo 18 de la Ley 12.590. Los demás son feriados comunes o laborables: se trabaja y se cobra como cualquier día.',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Qué día se observa cada feriado de 2027',
+            headers: [{ title: 'Feriado' }, { title: 'Día en 2027' }, { title: 'Tipo' }],
+            rows: [
+              ['1º de enero', 'Viernes 1', 'No laborable (pago)'],
+              ['Día de los Niños (Reyes)', 'Miércoles 6 de enero', 'Laborable'],
+              ['Carnaval', 'Lunes 8 y martes 9 de febrero', 'Laborable'],
+              ['Semana de Turismo', 'Jueves 25 y viernes 26 de marzo', 'Laborable'],
+              ['Desembarco de los 33 Orientales', 'Lunes 19 de abril', 'Laborable'],
+              ['Día de los Trabajadores', 'Sábado 1º de mayo', 'No laborable (pago)'],
+              ['Batalla de Las Piedras', 'Lunes 17 de mayo (se corre)', 'Laborable'],
+              ['Natalicio de Artigas', 'Sábado 19 de junio', 'Laborable'],
+              ['Jura de la Constitución', 'Domingo 18 de julio', 'No laborable (pago)'],
+              ['Declaratoria de la Independencia', 'Miércoles 25 de agosto', 'No laborable (pago)'],
+              ['12 de octubre', 'Lunes 11 de octubre (se corre)', 'Laborable'],
+              ['Día de los Difuntos', 'Martes 2 de noviembre', 'Laborable'],
+              ['25 de diciembre', 'Sábado 25', 'No laborable (pago)'],
+            ],
+          },
+          {
+            type: 'text',
+            text: 'Los cinco no laborables de 2026 fueron las mismas fechas: no cambian de un año a otro, sólo el día de la semana en que caen.',
+          },
+        ],
+        links: [
+          { label: 'Cuáles se corren al lunes y por qué', to: '/feriados-que-se-corren-uruguay' },
+        ],
+      },
       {
         heading: 'Primero, distinguí el régimen general de tu convenio',
         body: 'En la actividad privada, el pago de un feriado depende de su clasificación y del convenio que te corresponde.',
@@ -14699,6 +14732,10 @@ export const redditGuides: readonly Guide[] = [
       },
     ],
     faqs: [
+      {
+        q: '¿Qué diferencia hay entre un feriado laborable y uno no laborable?',
+        a: 'El no laborable es pago: se cobra aunque no se trabaje y, si se trabaja, corresponde doble paga. Son cinco. En el laborable, o feriado común, se trabaja y se cobra como un día cualquiera, salvo que tu convenio diga algo mejor.',
+      },
       {
         q: '¿Cuáles son los feriados pagos en Uruguay?',
         a: 'El régimen general del artículo 18 de la Ley 12.590 establece cinco: 1º de enero, 1º de mayo, 18 de julio, 25 de agosto y 25 de diciembre. Se cobran aunque no se trabajen y, si se trabajan, se pagan doble. Un convenio colectivo puede reconocer otros feriados pagos para una actividad.',
