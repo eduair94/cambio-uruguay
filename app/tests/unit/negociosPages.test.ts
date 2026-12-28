@@ -229,8 +229,9 @@ async function render(
     app.component(name, await load(`components/${path}.vue`, globals))
   for (const name of BOXES) app.component(name, slotsOf('div'))
   app.component('NuxtLink', Link).component('LinkRows', Rows).component('FactTable', Table)
-  // La vista rápida sólo existe después de tocar una tarjeta.
-  app.component('DirectoryReviewDialogs', { inheritAttrs: false, render: () => null })
+  // La vista rápida y el popup de contacto sólo existen después de tocar una tarjeta.
+  for (const name of ['DirectoryReviewDialogs', 'LazyLeadWhatsappDialog'])
+    app.component(name, { inheritAttrs: false, render: () => null })
   const warnings: string[] = []
   app.config.warnHandler = message => warnings.push(message)
   // Lo que una página tira al armarse (un 404) lo recibe Nuxt por acá.
