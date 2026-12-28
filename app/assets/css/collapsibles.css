@@ -44,13 +44,6 @@
     border: thin solid var(--cu-panel-line);
   }
 
-  /* Straight inside a card, the card is the box: only lines between the rows, never two frames. */
-  .v-card > .v-expansion-panels--variant-accordion {
-    border: 0;
-    border-block-start: thin solid var(--cu-panel-line);
-    border-radius: 0;
-  }
-
   /* The other variants keep their separated cards: each card gets the border. */
   .v-expansion-panels:not(.v-expansion-panels--variant-accordion) > .v-expansion-panel {
     border: thin solid var(--cu-panel-line);

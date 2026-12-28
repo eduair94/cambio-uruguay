@@ -20,7 +20,7 @@
   The JSON-LD keeps publishing `item.answer`, so both have to say the same.
 -->
 <template>
-  <VExpansionPanels variant="accordion" multiple data-testid="faq-panels">
+  <VExpansionPanels variant="accordion" multiple class="faq-panels" data-testid="faq-panels">
     <VExpansionPanel
       v-for="(item, index) in entries"
       :key="item.question"
@@ -80,6 +80,11 @@ const entries = computed(() => faqEntries(props.items))
 </script>
 
 <style scoped>
+/* Straight inside a card the card is the box: lines between the rows, never two frames. */
+.v-card > .faq-panels {
+  border-width: thin 0 0;
+  border-radius: 0;
+}
 /* What follows an answer, in the blue every link of the page has. */
 .faq-panels__link {
   display: inline-block;

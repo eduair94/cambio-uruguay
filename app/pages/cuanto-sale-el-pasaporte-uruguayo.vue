@@ -156,14 +156,7 @@
         >.
       </p>
 
-      <VRow>
-        <VCol v-for="item in PASSPORT_UNPUBLISHED" :key="item.key" cols="12" md="6">
-          <VCard class="unpublished-card cu-surface pa-5 h-100" variant="flat">
-            <div class="font-weight-bold mb-2">{{ item.pregunta }}</div>
-            <p class="applicant-text text-medium-emphasis mb-0">{{ item.porQue }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <FaqPanels :items="unanswered" />
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -217,6 +210,11 @@ import {
   totalPasaporte,
   type PassportPair,
 } from '~/utils/passport'
+
+const unanswered = PASSPORT_UNPUBLISHED.map(({ pregunta, porQue }) => ({
+  question: pregunta,
+  answer: porQue,
+}))
 
 const localePath = useLocalePath()
 

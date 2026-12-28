@@ -290,17 +290,17 @@ function exampleFor(card: DebitCard, table: readonly ExampleRow[]): DebitExample
   }
 }
 
-/** The worked purchase as the reader pays it: the total first, then one line per charge. */
-function exampleAnswer(name: string, example: DebitExample, conversionNote: string): string {
-  const total = formatUsd(example.subtotalUsd)
+/** The worked purchase: the commission first, since it is the question, and then the sum. */
+function exampleAnswer(card: DebitCard, example: DebitExample, conversionNote: string): string {
   if (!example.comisionUsd && !example.ivaUsd)
-    return `Nada: ${name} no cobra comisión por compra en el exterior.\n${conversionNote}`
+    return `Nada: ${card.name} no cobra comisión por compra en el exterior.\n${conversionNote}`
+  const commission = formatUsd(example.comisionUsd)
   return [
-    `En total pagás ${total}, antes de convertir.`,
-    `- Compra: ${formatUsd(example.purchaseUsd)}`,
-    `- Comisión: ${formatUsd(example.comisionUsd)}`,
-    ...(example.ivaUsd ? [`- IVA sobre la comisión: ${formatUsd(example.ivaUsd)}`] : []),
-    conversionNote,
+    example.ivaUsd
+      ? `${commission} de comisión, más ${formatUsd(example.ivaUsd)} de IVA.`
+      : `${commission} de comisión. ${ivaSentence(card)}`,
+    `- Total con la compra: ${formatUsd(example.subtotalUsd)}, antes de convertir.`,
+    `- ${conversionNote}`,
   ].join('\n')
 }
 
@@ -332,7 +332,7 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
   // below still add up to something the reader can check.
   const incident = activeIncident(card.id)
   const summary = incident
-    ? `Por la rúbrica suma ${self.rubricScore} puntos; mientras dure el incidente queda en ${self.overall} y la tarjeta va última. ${scoreSummary(scores)}`
+    ? `Por la rúbrica suma ${self.rubricScore} puntos; mientras dure el incidente queda en ${self.overall} y la tarjeta va última.`
     : scoreSummary(scores)
 
   const title = fitTitle([
@@ -429,7 +429,7 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     faq.push({
       id: 'compra-de-ejemplo',
       question: `¿Cuánto pagás de comisión en una compra de US$ ${DEBIT_EXAMPLE_USD} con ${name}?`,
-      answer: exampleAnswer(name, example, conversionNote),
+      answer: exampleAnswer(card, example, conversionNote),
     })
   }
   faq.push(

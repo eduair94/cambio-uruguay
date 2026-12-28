@@ -12,17 +12,26 @@ import { faqEntries } from '../../utils/faqEntries'
 // que suma título, anuncio y JSON-LD). Ver docs/app/REDACCION.md.
 const APP = join(__dirname, '..', '..')
 
-/** Los dos buscadores de preguntas: cada panel lleva sus chips, sus fuentes y su ancla. */
+/** Los dos buscadores de preguntas (cada panel lleva sus chips, sus fuentes y su ancla) y lo que no es una lista de preguntas frecuentes. */
 const KEEP = [
+  // Una tabla y una lista de hechos del contrato, cada uno con su fuente.
+  'components/antel/HechosTabla.vue',
+  // Las tres o cuatro respuestas con ícono que abren la página: van a la vista a propósito.
+  'pages/importar-para-revender-uruguay.vue',
   'pages/preguntas-economia-personal.vue',
   'pages/preguntas-frecuentes-aduana-uruguay.vue',
+  'pages/que-pasa-si-no-pago-antel.vue',
+  'pages/recibir-regalos-del-exterior-uruguay.vue',
 ]
 
 /** `v-for` que recorre preguntas, por el nombre de la lista o el de cada una. */
 const QUESTION_LOOP =
   /v-for="(?:\(?(?:faq|pregunta)\b[^"]*|[^"]*\s(?:in|of)\s+(?:[\w$]+\??\.)*\w*(?:faqs?|faqItems|faqEntries|preguntas))"/i
-/** La pregunta de un ítem escrita como término de una lista de definiciones. */
-const QUESTION_DT = /<dt[^>]*>\s*\{\{\s*\w+\.(?:q|question|pregunta)\s*\}\}/
+/** La pregunta de un ítem escrita en cualquier etiqueta (`state.q` es lo que se buscó). */
+const QUESTION_TEXT =
+  /\{\{\s*(?!state\.)\w+\.(?:q|pregunta)\s*\}\}|<dt[^>]*>\s*\{\{\s*\w+\.question\s*\}\}/
+/** Un panel escrito a mano que se titula con una pregunta. */
+const QUESTION_PANEL = /<(?:VExpansionPanel|v-expansion-panel)(?:Title|-title)?\s[^>]*title="`?¿/
 
 /** El modo de texto corrido que FaqSection y FaqBlock tenían hasta ese día. */
 const EXPANDED = /<Faq(?:Section|Block)\s(?:[^>]*[\s:])?expanded[\s=>]/
@@ -57,7 +66,8 @@ const TEMPLATES = ['components', 'pages', 'layouts']
   }))
   .filter(({ file }) => !file.startsWith('components/Faq/'))
 
-const drawsByHand = (template: string) => QUESTION_LOOP.test(template) || QUESTION_DT.test(template)
+const drawsByHand = (template: string) =>
+  [QUESTION_LOOP, QUESTION_TEXT, QUESTION_PANEL].some(shape => shape.test(template))
 
 describe('las preguntas frecuentes van en el acordeón', () => {
   it('ninguna página ni componente dibuja su propia lista', () => {
@@ -82,6 +92,8 @@ describe('las preguntas frecuentes van en el acordeón', () => {
     expect(drawsByHand('<li v-for="f in NOPAYSLIP_FAQ" :key="f.q">')).toBe(true)
     expect(drawsByHand('<template v-for="x in rows"><dt>{{ x.q }}</dt></template>')).toBe(true)
     expect(drawsByHand('<VExpansionPanel v-for="faq in group.items" :key="faq.id">')).toBe(true)
+    expect(drawsByHand('<p class="b">{{ item.pregunta }}</p>')).toBe(true)
+    expect(drawsByHand('<VExpansionPanel title="¿Es una suscripción?">')).toBe(true)
     expect(drawsByHand('<div v-for="group in faqGroups" :key="group.id">')).toBe(false)
     expect(drawsByHand('<FaqPanels :items="faqs" />')).toBe(false)
     expect(EXPANDED.test('<FaqSection expanded :items="faqs" />')).toBe(true)
@@ -93,7 +105,7 @@ describe('las preguntas frecuentes van en el acordeón', () => {
 /** Un renglón de una respuesta entra en unas cinco líneas de un teléfono. */
 const LINE_MAX = 300
 /** Las que ya eran más largas el 2026-12-27. Sólo baja: una respuesta nueva se corta en renglones. */
-const LONG_ANSWERS = 650
+const LONG_ANSWERS = 640
 
 const STRING = /'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g
 const ANSWER = new RegExp(
@@ -115,7 +127,7 @@ function longAnswers(source: string): number {
 describe('una respuesta se lee de un vistazo', () => {
   it('ninguna respuesta nueva es un párrafo largo', () => {
     const total = readdirSync(join(APP, 'utils'), { recursive: true, encoding: 'utf8' })
-      .filter(file => file.endsWith('.ts'))
+      .filter(file => file.endsWith('.ts') && !file.startsWith('generated'))
       .reduce((sum, file) => sum + longAnswers(readFileSync(join(APP, 'utils', file), 'utf8')), 0)
     expect(
       total,
