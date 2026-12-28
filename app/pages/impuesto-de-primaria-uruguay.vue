@@ -174,11 +174,14 @@
         calendario: cuándo vence y dónde se paga en
         <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay/montevideo')"
           >Montevideo</NuxtLink
-        >
-        y en
+        >, en
         <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay/canelones')"
           >Canelones</NuxtLink
-        >.
+        >
+        y en
+        <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay/maldonado')"
+          >Maldonado</NuxtLink
+        >, donde el descuento por pagar el año junto corre en enero.
       </p>
       <ProseText class="note-text mb-0">
         <p>

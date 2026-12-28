@@ -6350,6 +6350,19 @@
         "comparar autos electricos uruguay"
       ],
       "hypothesis": "Pagina nueva: quien elige un SUV electrico 0 km no tenia donde compararlos, porque el comparador del sitio es de usados y ninguno de estos modelos tiene avisos usados suficientes. La consulta salio de un hilo de r/AutosUy del 26/12/2026. Se espera que en 28 dias aparezca en las busquedas de comparacion entre estos modelos (X vs Y) y en las de precio por modelo; si solo junta impresiones sin clics, la respuesta tiene que ir por par de modelos y no en una pagina unica."
+    },
+    {
+      "id": "contribucion-inmobiliaria-maldonado",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/contribucion-inmobiliaria-uruguay/maldonado"
+      ],
+      "queries": [
+        "contribucion inmobiliaria maldonado",
+        "contribucion inmobiliaria maldonado 2027",
+        "contribucion inmobiliaria punta del este"
+      ],
+      "hypothesis": "Pagina nueva: la cuarta ficha por departamento, publicada cuatro dias antes de que abra el pago con descuento. Las del 20 y el 27/12 dejaron afuera a Maldonado porque su portal solo tenia las fechas de 2026; las resoluciones 12486/2026 y 12487/2026 (17/12) fijan calendario, bonificaciones y minimos de 2027. Los resultados de esa consulta son inmobiliarias y prensa local, y el portal tributario todavia muestra las cuotas y el tope del anio pasado. Lo que ninguno junta: el minimo de cada tributo de la factura, que pagar el 1/3 no tiene recargo pero la norma pide pagar antes del 28/2 para sumar por buen pagador, y que el plan para deudores cierra el 31/3/2027. Exito a 28 dias: indexada y con impresiones propias en esas consultas."
     }
   ]
 }

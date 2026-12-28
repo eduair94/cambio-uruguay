@@ -10,8 +10,10 @@ import {
   getCiDepartamento,
   isCiDepartamentoSlug,
   listCiDepartamentos,
+  minimumYearlyBill,
   stackedDiscount,
 } from '../../utils/propertyTaxDepartments'
+import { CI_DEPT_INDEX } from '../../utils/propertyTaxIndex'
 import { discrepancyProblems } from '../../utils/sourceDiscrepancy'
 
 // Las fichas de /contribucion-inmobiliaria-uruguay/<departamento>. Lo que se vigila es lo que
@@ -21,13 +23,13 @@ import { discrepancyProblems } from '../../utils/sourceDiscrepancy'
 const appRoot = resolve(__dirname, '../..')
 
 describe('the department catalogue', () => {
-  it('covers Montevideo, Canelones and Colonia, and nothing it could not verify', () => {
-    expect(ciDepartamentoSlugs()).toEqual(['montevideo', 'canelones', 'colonia'])
+  it('covers Montevideo, Canelones, Maldonado and Colonia, and nothing it could not verify', () => {
+    expect(ciDepartamentoSlugs()).toEqual(['montevideo', 'canelones', 'maldonado', 'colonia'])
   })
 
   it('answers 404 for an unknown department', () => {
     expect(isCiDepartamentoSlug('montevideo')).toBe(true)
-    expect(isCiDepartamentoSlug('maldonado')).toBe(false)
+    expect(isCiDepartamentoSlug('salto')).toBe(false)
     expect(isCiDepartamentoSlug('')).toBe(false)
     expect(getCiDepartamento('rocha')).toBeUndefined()
   })
@@ -43,6 +45,7 @@ describe('the department catalogue', () => {
         ...dept.calculation.facts.map(f => f.source),
         ...(dept.calculation.scaleSource ? [dept.calculation.scaleSource] : []),
         ...(dept.calculation.zones ? [dept.calculation.zones.source] : []),
+        ...(dept.calculation.minimums ? [dept.calculation.minimums.source] : []),
         ...dept.calendars.flatMap(c => [...c.rows, ...c.notes].map(r => r.source)),
         ...dept.bonuses.map(b => b.source),
         ...dept.bonusNotes.map(n => n.source),
@@ -61,7 +64,9 @@ describe('the department catalogue', () => {
     '%s: sources are official pages read on the verification day',
     (_slug, dept) => {
       for (const s of dept.sources) {
-        expect(new URL(s.url).hostname).toMatch(/(^|\.)(montevideo|imcanelones|colonia)\.gub\.uy$/)
+        expect(new URL(s.url).hostname).toMatch(
+          /(^|\.)((montevideo|imcanelones|colonia|maldonado)\.gub|impo\.com)\.uy$/
+        )
         expect(s.verifiedAt).toBe(dept.verifiedAt)
       }
       for (const l of dept.links) expect(l.url).toMatch(/^https:\/\//)
@@ -138,7 +143,45 @@ describe('Colonia', () => {
   })
 })
 
+describe('Maldonado', () => {
+  const maldonado = getCiDepartamento('maldonado')!
+
+  it('prints the 2027 dates of Resolución 12486/2026, none of the expired 2026 ones', () => {
+    const [whole, instalments] = maldonado.calendars
+    expect(whole!.rows.map(r => r.when)).toEqual([
+      'Del 1.º de enero al 1.º de febrero de 2027',
+      'Del 2 de febrero al 1.º de marzo de 2027',
+    ])
+    expect(instalments!.rows.map(r => r.when)).toEqual([
+      '1.º de marzo de 2027',
+      '30 de abril de 2027',
+      '30 de junio de 2027',
+      '31 de agosto de 2027',
+      '1.º de noviembre de 2027',
+    ])
+    // El tope de 2026 sigue en el portal de la intendencia: no puede colarse.
+    expect(JSON.stringify(maldonado)).not.toContain('29.219')
+  })
+
+  it('moves both deadlines because their last day is a Sunday', () => {
+    expect(new Date('2027-01-31T12:00:00Z').getUTCDay()).toBe(0)
+    expect(new Date('2027-02-28T12:00:00Z').getUTCDay()).toBe(0)
+  })
+
+  it('adds up only the taxes every property pays', () => {
+    const { rows } = maldonado.calculation.minimums!
+    expect(rows.map(r => r.amount)).toEqual([4849, 4849, 2149, 2149])
+    expect(minimumYearlyBill(rows)).toBe(11_847)
+  })
+})
+
 describe('the wiring', () => {
+  it('the search index lists the same departments as the catalogue', () => {
+    expect(CI_DEPT_INDEX.map(d => [d.slug, d.name])).toEqual(
+      listCiDepartamentos().map(d => [d.slug, d.name])
+    )
+  })
+
   it('the sitemap publishes every department from the same catalogue', () => {
     const sitemap = readFileSync(resolve(appRoot, 'server/api/__sitemap__/urls.get.ts'), 'utf8')
     expect(sitemap).toContain('ciDepartamentoSlugs().forEach')
