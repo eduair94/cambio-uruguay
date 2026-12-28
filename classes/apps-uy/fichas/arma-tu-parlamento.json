@@ -37,6 +37,7 @@
   ],
   "audience": "Quien sigue la política uruguaya, da clases sobre el tema o quiere entender cómo se pasa de votos a bancas.",
   "priceKind": null,
+  "publisher": "Voto cantado, según su web",
   "uruguayBy": "hilo",
   "origin": "Su web no dice de dónde es quien la hace; la presentó en r/uruguay.",
   "note": "No es un pronóstico, y el propio sitio lo aclara: los indecisos arrancan sin repartir y los cambios se aplican parejos en todo el país.",
@@ -54,8 +55,13 @@
     {
       "label": "Armá tu Parlamento: simulador y método",
       "url": "https://voto-cantado.com/armatuparlamento/",
-      "readAt": "2026-12-27"
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "Voto cantado: portada",
+      "url": "https://voto-cantado.com/",
+      "readAt": "2026-12-28"
     }
   ],
-  "verifiedAt": "2026-12-27"
+  "verifiedAt": "2026-12-28"
 }

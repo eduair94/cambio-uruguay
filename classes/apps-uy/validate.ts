@@ -58,6 +58,7 @@ export const APPS_UY_PUBLISHERS_ALLOWED: Readonly<Record<string, string>> = Obje
   jobit: "WeFaber, según su web",
   winterotools: "Teroware, según su web",
   "cmd-licita": "CMD Tech, según sus términos",
+  "arma-tu-parlamento": "Voto cantado, según su web",
   ...Object.fromEntries(STUDIOS.flatMap(({ publisher, games }) => games.map(slug => [slug, publisher]))),
 });
 
