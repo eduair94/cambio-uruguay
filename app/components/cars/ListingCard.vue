@@ -309,7 +309,8 @@ const place = computed(() =>
 }
 .car-card__kml {
   display: flex;
-  align-items: center;
+  /* El valor y su nota tienen distinto tamaño: centrados, cada uno apoyaba a otra altura. */
+  align-items: baseline;
   gap: 4px;
   margin: 0;
   font-size: 0.8rem;
@@ -318,6 +319,10 @@ const place = computed(() =>
      "estimado" envolvia y cada ficha quedaba de un alto distinto. */
   white-space: nowrap;
   overflow: hidden;
+}
+.car-card__kml > .v-icon,
+.car-card__kml > .v-btn {
+  align-self: center;
 }
 /*
  * En la fila angosta la palabra "Consumo" se comia el dato: quedaba "Consumo ~ 7..." y el

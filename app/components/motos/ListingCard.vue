@@ -133,11 +133,15 @@ const risk = computed(() => {
 .moto-card__cc {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* El valor y su nota tienen distinto tamaño: centrados, cada uno apoyaba a otra altura. */
+  align-items: baseline;
   gap: 0 4px;
   margin: 0;
   font-size: 0.8rem;
   font-weight: 600;
+}
+.moto-card__cc > .v-icon {
+  align-self: center;
 }
 .moto-card__cc-note {
   font-size: 0.75rem;
