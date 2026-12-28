@@ -716,7 +716,7 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     id: 'registro-comprador-obligatorio',
     question: '¿El registro de identidad de franquicias ya es obligatorio?',
     shortAnswer:
-      'Al 26 de julio de 2026 sigue siendo voluntario hasta que Aduanas comunique lo contrario.',
+      'Al 28 de diciembre de 2026 sigue siendo voluntario hasta que Aduanas comunique lo contrario.',
     answer:
       'La RG DNA 10/2026 creó el registro, pero dispuso una etapa voluntaria. Si te registrás, la información del envío debe ser consistente con tus datos; si no te registraste, hoy esa sola omisión no impide la liberación.',
     category: 'antes-de-comprar',

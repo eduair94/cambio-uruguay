@@ -411,17 +411,21 @@
       <VCard variant="flat" class="traps pa-5 mb-4">
         <p class="text-subtitle-2 font-weight-bold mb-2">Paso a paso</p>
         <StepList>
-          <StepListItem :n="1" title="Usuario gub.uy de nivel intermedio.">
-            El básico (autorregistrado) no alcanza: la Resolución General 10/2026 de la Aduana (num.
-            3) exige "un nivel mínimo intermedio o superior". Se sube por videollamada, con firma
-            digital (cédula con chip y lector) o de forma presencial, según el
-            <a
-              href="https://www.aduanas.gub.uy/innovaportal/v/28449/1/innova.front/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >formulario de identidad digital de la DNA</a
-            >
-            (27/4/2026).
+          <StepListItem :n="1" title="Identidad digital de nivel intermedio o superior.">
+            <p class="mb-2">
+              El usuario gub.uy básico no alcanza: lo exige la Resolución General 10/2026 (num. 3).
+              Sirve cualquiera de estas:
+            </p>
+            <DigitalIdOptions class="mb-2" />
+            <p class="mb-0">
+              Lo explica la Aduana en su
+              <a
+                href="https://www.aduanas.gub.uy/innovaportal/v/28449/1/innova.front/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >formulario de identidad digital</a
+              >.
+            </p>
           </StepListItem>
           <StepListItem :n="2" title="Entrá al formulario.">
             <a
@@ -496,8 +500,8 @@
         icon="mdi-email-alert-outline"
       >
         <strong>Registrarse hoy es voluntario.</strong> La RG 10/2026 (num. 7) rige "en forma
-        facultativa" desde el 27/4/2026 hasta que la DNA comunique que es obligatoria; al 22 de
-        setiembre de 2026 no hay fecha publicada. Dos consecuencias de registrarte: el mail que
+        facultativa" desde el 27/4/2026 hasta que la DNA comunique que es obligatoria; al 28 de
+        diciembre de 2026 no hay fecha publicada. Dos consecuencias de registrarte: el mail que
         cargás recibe <strong>alertas de la DNA sobre el uso de tu franquicia</strong> y la vigencia
         de tus medios de pago (num. 6 lit. b); y si un envío no coincide con lo que declaraste —una
         tarjeta o una dirección que no cargaste— <strong>no se libera</strong> hasta que corrijas el

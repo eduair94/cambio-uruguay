@@ -86,6 +86,58 @@
       >.
     </p>
 
+    <!-- El trámite de la DNA (RG 10/2026). Obligatoriedad y consecuencias: preguntas frecuentes de la
+         Aduana, leídas el 28/12/2026. Cuando la DNA publique la fecha, cambia este bloque, el aviso de
+         /franquicia-aduana-uruguay y el paso 2 de /declarar-compra-exterior-uruguay. -->
+    <section class="mb-6" aria-labelledby="registro-aduana">
+      <h2 id="registro-aduana" class="cu-block-title mb-2">¿Tengo que registrarme en la Aduana?</h2>
+      <p class="text-body-2 mb-4">
+        <strong>Todavía no es obligatorio.</strong> La Aduana dice que lo va a ser, pero no publicó
+        la fecha. El registro es para usar la franquicia, es online y se hace una sola vez.
+      </p>
+      <StepList class="mb-4">
+        <StepListItem :n="1" title="Conseguí una identidad digital">
+          <p class="mb-2">El usuario gub.uy básico no alcanza. Sirve cualquiera de estas:</p>
+          <DigitalIdOptions />
+        </StepListItem>
+        <StepListItem :n="2" title="Completá el formulario de la Aduana">
+          Entrás con esa identidad al
+          <a
+            href="https://luciakit.aduanas.gub.uy/LuciaKit/encomiendaspostales.aspx"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cu-link"
+            >registro de franquicias</a
+          >. Pide tus datos y los últimos 4 dígitos de las tarjetas con las que comprás, que tienen
+          que estar a tu nombre.
+        </StepListItem>
+      </StepList>
+      <VAlert type="info" variant="tonal" density="comfortable" class="mb-2">
+        Hoy el paquete se puede liberar aunque no estés registrado. Cuando sea obligatorio, sin
+        registro no se libera.
+      </VAlert>
+      <p class="text-caption text-medium-emphasis mb-0">
+        Consultado el 28 de diciembre de 2026 en las
+        <a
+          href="https://www.aduanas.gub.uy/innovaportal/v/28231/1/innova.front/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cu-link"
+          >preguntas frecuentes de la Aduana</a
+        >.
+      </p>
+    </section>
+
+    <h2 class="cu-block-title mb-2">Dónde ver las reglas vigentes</h2>
+    <BulletList class="mb-6">
+      <li v-for="rule in OFFICIAL_RULES" :key="rule.url">
+        <strong>{{ rule.title }}:</strong>{{ ' ' }}
+        <a :href="rule.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
+          rule.label
+        }}</a>
+      </li>
+    </BulletList>
+
     <!-- El contraste que explica por qué la gente siente que "antes no pagaba" -->
     <h2 class="cu-block-title mb-2">Por qué una compra en EE.UU. no paga y ésta sí</h2>
     <p class="text-body-2 mb-6">
@@ -216,6 +268,30 @@ const RULES = [
   {
     title: `Sin cupo, ${SIMPLIFIED_RATE_PCT} % del valor`,
     detail: `Agotado el cupo, el envío pasa a la prestación única: ${SIMPLIFIED_RATE_PCT} % de la factura con un mínimo de US$ ${SIMPLIFIED_MIN_USD}. O una o la otra, nunca las dos.`,
+  },
+]
+
+/** Las páginas oficiales donde se sigue el régimen, de la más fácil de leer a la norma. */
+const OFFICIAL_RULES = [
+  {
+    title: 'Cómo está hoy',
+    label: 'Aduanas, envíos postales internacionales',
+    url: 'https://www.aduanas.gub.uy/innovaportal/v/28219/9/innova.front/compras-web-y-envios.html',
+  },
+  {
+    title: 'Qué cambió',
+    label: 'Aduanas, resoluciones generales de 2026',
+    url: 'https://www.aduanas.gub.uy/innovaportal/v/28211/8/innova.front/2026.html',
+  },
+  {
+    title: 'La norma del régimen',
+    label: 'Decreto 50/026',
+    url: 'https://www.impo.com.uy/bases/decretos/50-2026',
+  },
+  {
+    title: 'La norma del registro',
+    label: 'Resolución General 10/2026',
+    url: 'https://impo.com.uy/bases/resoluciones-generales-aduanas-nd/10-2026',
   },
 ]
 
