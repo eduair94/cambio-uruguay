@@ -324,7 +324,11 @@ function openAsked() {
   if (advert) {
     map.value?.focusPoint(advert)
     select(advert.key)
-  } else if (place) openZone(place.key)
+  } else if (place) {
+    // A whole place, not a door: from further away.
+    map.value?.focusPoint(place, 13)
+    openZone(place.key)
+  }
 }
 function listZone(key: string) {
   map.value?.exitFullscreen()

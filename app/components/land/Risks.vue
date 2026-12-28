@@ -17,7 +17,7 @@
           : 'El aviso no publica un punto propio, así que no hay qué buscar en los mapas.'
       }}
     </p>
-    <p v-else-if="land.geo?.around">
+    <p v-else-if="land.geo?.around && !floodNote">
       El aviso marca una zona y no el punto exacto: consultamos los mapas en el centro de esa zona.
     </p>
     <KeyNote icon="mdi-file-document-check-outline" tone="warning" label="Lo que vale">
@@ -39,7 +39,7 @@
 import { formatIsoDay } from '~/utils/format'
 import { LAND_SOILS, landCategory, type LandCard } from '~/utils/land'
 import type { LandFact } from '~/utils/landDetail'
-import { LAND_FLOOD_TEXT } from '~/utils/landText'
+import { LAND_FLOOD_TEXT, landFloodNote } from '~/utils/landText'
 
 const props = defineProps<{ land: LandCard }>()
 const { locale } = useI18n({ useScope: 'global' })
@@ -48,7 +48,7 @@ const labelOf = (value: string | null | undefined) =>
   LAND_SOILS.find(({ id }) => id === value)?.label ?? 'Sin dato'
 const category = computed(() => landCategory(props.land)?.value ?? null)
 const flood = computed(() => props.land.soil?.flood ?? null)
-const floodNote = computed(() => (flood.value ? LAND_FLOOD_TEXT[flood.value].note : ''))
+const floodNote = computed(() => landFloodNote(props.land))
 const facts = computed<LandFact[]>(() => [
   { label: 'Categoría del suelo, en el mapa', value: labelOf(props.land.soil?.category) },
   { label: 'Categoría, según el aviso', value: labelOf(props.land.facts.category) },

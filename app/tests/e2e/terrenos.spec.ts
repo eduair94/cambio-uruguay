@@ -354,6 +354,14 @@ for (const [width, theme] of [
     await page.goBack()
     await expect(stage).toBeHidden()
     await expect(where).toBeVisible()
+
+    // And from there to the map of the search, on this advert or on its place.
+    await where.getByTestId('land-location-search').click()
+    await expect(page).toHaveURL(/vista=mapa/)
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await expect(page.locator('.map-detail')).toBeVisible()
+    await expect(page.locator('.map-detail')).toBeInViewport()
+    await shot(page, `vista-rapida-al-mapa-${width}-${theme}`)
   })
 
   test(`an advert opens on the map of the search at ${width} px (${theme})`, async ({ page }) => {

@@ -879,12 +879,12 @@ function getCenter(): { lat: number; lng: number } | null {
   const point = map?.getCenter()
   return point ? { lat: point.lat, lng: point.lng } : null
 }
-function focusPoint(point: { lat: number; lng: number }) {
+function focusPoint(point: { lat: number; lng: number }, zoom = 16) {
   if (!map) return
   // A late marker response must not replace the point the user explicitly chose.
   hasFitted = true
   framed = null
-  map.setView([point.lat, point.lng], 16, { animate: false })
+  map.setView([point.lat, point.lng], zoom, { animate: false })
 }
 
 function cashIcon(p: CashPoint) {
