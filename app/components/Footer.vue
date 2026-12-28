@@ -53,7 +53,7 @@
               <VBtn
                 v-for="action in feedbackActions"
                 :key="action.key"
-                :href="localePath(action.path) + action.suffix"
+                :href="localePath(action.to) + action.suffix"
                 :prepend-icon="action.icon"
                 :data-cta="action.cta"
                 variant="outlined"
@@ -231,21 +231,21 @@ const linkAttrs = (href?: string) => ({
 const feedbackActions = [
   {
     key: 'suggest',
-    path: '/contacto',
+    to: '/contacto',
     suffix: '#sugerencias',
     icon: 'mdi-lightbulb-on-outline',
     cta: 'footer_suggest',
   },
   {
     key: 'bug',
-    path: '/contacto',
+    to: '/contacto',
     suffix: '?tipo=bug#sugerencias',
     icon: 'mdi-bug-outline',
     cta: 'footer_bug',
   },
   {
     key: 'changelog',
-    path: '/novedades',
+    to: '/novedades',
     suffix: '',
     icon: 'mdi-update',
     cta: 'footer_changelog',

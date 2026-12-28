@@ -34,7 +34,7 @@ const px = (selector: string, prop: string) => {
 describe('the suggestion box of the footer', () => {
   it('draws its three actions as outlined Vuetify buttons that are real links', () => {
     expect(block).toMatch(/<VBtn\s[^>]*v-for="action in feedbackActions"/)
-    expect(block).toMatch(/<VBtn\s[^>]*:href="localePath\(action\.path\) \+ action\.suffix"/)
+    expect(block).toMatch(/<VBtn\s[^>]*:href="localePath\(action\.to\) \+ action\.suffix"/)
     expect(block).toMatch(/<VBtn\s[^>]*variant="outlined"/)
     for (const cta of ['footer_suggest', 'footer_bug', 'footer_changelog'])
       expect(source).toContain(`cta: '${cta}'`)
