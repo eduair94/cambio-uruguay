@@ -555,6 +555,8 @@ jobs:
               # emailTemplateParity.test.ts compara la plantilla de correos del backend con app/utils/emailTemplate.ts
               - 'classes/email/template.ts'
               - 'classes/equipar/registry.ts'
+              # mcpDirectories.test.ts pasa cada filtro que ofrece el MCP por el normalizador de su página
+              - 'mcp/src/directories/registry.ts'
               - 'classes/usefulapps/catalog.ts'
               # rateHistory.test.ts exige un nombre en app/utils/rateHistory.ts para cada condición que se sigue
               - 'classes/loantiers/conditions.ts'

@@ -548,3 +548,189 @@ describe('gráficos', () => {
     expect(changeLabel(41, 41)).toBe('sin cambios')
   })
 })
+
+describe('searches, directories and the web', () => {
+  const site = 'https://cambio-uruguay.com'
+  const kinds = (blocks: ReturnType<typeof buildChatBlocks>) => blocks.map(block => block.kind)
+
+  it('gives the link of each search with its filters readable', () => {
+    const blocks = buildChatBlocks([
+      {
+        name: 'search_used_cars',
+        args: { condition: 'new', fuel: 'electrico', priceMaxUsd: 17000 },
+        data: { total: 133, items: [], siteUrl: `${site}/autos-0km-uruguay?fuel=electrico` },
+      },
+      {
+        name: 'search_directory',
+        args: { directory: 'motos', text: 'wave', filters: ['tipo=calle,scooter', 'bajo=1'] },
+        data: {
+          label: 'Motos usadas',
+          total: 2,
+          items: [],
+          siteUrl: `${site}/motos-usadas-uruguay`,
+        },
+      },
+    ])
+    expect(blocks).toEqual([
+      {
+        kind: 'searches',
+        items: [
+          {
+            label: 'Autos 0 km',
+            url: `${site}/autos-0km-uruguay?fuel=electrico`,
+            filters: ['electrico', 'hasta US$ 17.000'],
+            total: 133,
+          },
+          {
+            label: 'Motos usadas',
+            url: `${site}/motos-usadas-uruguay`,
+            filters: ['wave', 'calle, scooter', 'bajo'],
+            total: 2,
+          },
+        ],
+      },
+    ])
+  })
+
+  it('keeps each search once, drops the empty ones and any address outside the site', () => {
+    const call = (siteUrl: string, total: number) => ({
+      name: 'search_used_cars',
+      args: {},
+      data: { total, items: [], siteUrl },
+    })
+    const items = (calls: ReturnType<typeof call>[]) => {
+      const block = buildChatBlocks(calls).find(b => b.kind === 'searches')
+      return block?.kind === 'searches' ? block.items.map(item => item.url) : []
+    }
+    expect(items([call(`${site}/a`, 3), call(`${site}/a`, 3), call(`${site}/b`, 0)])).toEqual([
+      `${site}/a`,
+    ])
+    expect(items([call(`${site}/b`, 0)])).toEqual([`${site}/b`])
+    expect(
+      items([call('https://cambio-uruguay.com.evil.com/a', 3), call('javascript:x', 1)])
+    ).toEqual([])
+  })
+
+  it('links every catalogue of a product search and says when the link is partial', () => {
+    const [block] = buildChatBlocks([
+      {
+        name: 'search_products',
+        args: { text: 'iphone 13' },
+        data: {
+          items: [],
+          total: 0,
+          searchLinks: [
+            { label: 'Celulares', url: `${site}/celulares-uruguay`, filtersInLink: false },
+          ],
+        },
+      },
+    ])
+    expect(block).toMatchObject({
+      kind: 'searches',
+      items: [{ label: 'Celulares', partial: true }],
+    })
+  })
+
+  it('draws the car inside an opportunity', () => {
+    const [cards] = buildChatBlocks([
+      {
+        name: 'find_car_opportunities',
+        data: {
+          total: 1,
+          items: [
+            {
+              car: {
+                key: 'ml-MLU1',
+                title: 'Gol',
+                priceUsd: 7000,
+                siteUrl: `${site}/autos-usados-uruguay/ml-MLU1`,
+              },
+            },
+          ],
+        },
+      },
+    ])
+    expect(cards).toMatchObject({ kind: 'cards', cards: [{ title: 'Gol', price: 'US$ 7.000' }] })
+  })
+
+  it('says a new car has 0 km and a price that may be the down payment', () => {
+    const [cards] = buildChatBlocks([
+      {
+        name: 'search_used_cars',
+        data: {
+          items: [
+            {
+              key: 'a',
+              title: 'JMEV',
+              priceUsd: 15990,
+              isNew: true,
+              priceFrom: true,
+              siteUrl: `${site}/x/a`,
+            },
+            {
+              key: 'b',
+              title: 'Seagull',
+              priceUsd: 5000,
+              km: 10,
+              doubtfulPrice: true,
+              siteUrl: `${site}/x/b`,
+            },
+          ],
+        },
+      },
+    ])
+    expect(cards).toMatchObject({
+      cards: [
+        { price: 'desde US$ 15.990', facts: ['0 km'] },
+        { badges: [{ label: '¿Es sólo la entrega?', tone: 'warn' }] },
+      ],
+    })
+  })
+
+  it('gives each directory its own carousel', () => {
+    const search = (label: string, id: string) => ({
+      name: 'search_directory',
+      args: {},
+      data: {
+        label,
+        total: 1,
+        items: [{ title: id, url: `https://x.com/${id}` }],
+        siteUrl: `${site}/${id}`,
+      },
+    })
+    const blocks = buildChatBlocks([search('Motos usadas', 'm'), search('Terrenos', 't')])
+    expect(kinds(blocks)).toEqual(['cards', 'cards', 'searches'])
+    expect(blocks.slice(0, 2).map(b => (b.kind === 'cards' ? b.title : ''))).toEqual([
+      'Motos usadas',
+      'Terrenos',
+    ])
+  })
+
+  it('shows what it read on the internet apart from the pages of the site', () => {
+    const blocks = buildChatBlocks([
+      {
+        name: 'web_search',
+        data: {
+          sources: [
+            { title: 'A', url: 'https://a.com/?id=1' },
+            { title: 'B', url: 'https://a.com/?id=2' },
+            { title: 'mal', url: 'javascript:x' },
+          ],
+          queries: ['jmev ev3'],
+        },
+      },
+      { name: 'read_page', data: { title: 'Patente', url: `${site}/patente` } },
+    ])
+    expect(blocks).toMatchObject([
+      { variant: 'sources', items: [{ title: 'Patente' }] },
+      {
+        variant: 'web',
+        items: [
+          { title: 'A' },
+          { title: 'B' },
+          { url: 'https://www.google.com/search?q=jmev%20ev3' },
+        ],
+      },
+    ])
+  })
+})

@@ -16,6 +16,7 @@ import { listDirectories, searchProducts } from "../dist/products/search.js";
 import { planHomeSetup } from "../dist/products/home.js";
 import { checkOnlineStore } from "../dist/products/stores.js";
 import { supermarketPrices } from "../dist/products/groceries.js";
+import { searchDirectory, SEARCHABLE_DIRECTORIES } from "../dist/directories/search.js";
 import { readPage, searchSite, siteSections } from "../dist/sitio/site.js";
 
 const site = httpSiteApi(process.env.SITE_BASE_URL || undefined);
@@ -58,6 +59,8 @@ await run("compare_neighborhoods safety", () => compareNeighborhoods(site, { dep
 await run("find_property_opportunities", () => findPropertyOpportunities(site, { department: "Montevideo", perPage: 3 }));
 await run("find_property_opportunities sale", () => findPropertyOpportunities(site, { operation: "sale", perPage: 3 }));
 await run("search_used_cars", () => searchUsedCars(site, { brand: "Chevrolet", model: "Onix", priceMaxUsd: 16000, limit: 3 }));
+await run("search_used_cars 0 km, electric", () => searchUsedCars(site, { condition: "new", fuel: "electrico", priceMaxUsd: 17000, limit: 3 }));
+await run("search_used_cars brand it files under another", () => searchUsedCars(site, { condition: "all", brand: "JMEV", model: "EV3", limit: 3 }));
 const carKey = results.search_used_cars?.data.items?.[0]?.key;
 if (carKey) await run("get_car", () => getCar(site, { key: carKey }));
 await run("find_car_opportunities", () => findCarOpportunities(site, { limit: 3 }));
@@ -86,6 +89,13 @@ await run("supermarket_prices", () => supermarketPrices(site, { text: "aceite", 
 await run("search_site", () => searchSite(site, { query: "cuanto puedo traer por courier sin pagar impuestos" }));
 await run("search_site navigation", () => searchSite(site, { query: "alquileres" }));
 await run("read_page", () => readPage(site, { page: "https://cambio-uruguay.com/alquilar-en-uruguay" }));
+const directoryNeeds = { negocios: { filters: ["rubro=dentistas"] }, descuentos: { text: "farmashop" } };
+for (const directory of SEARCHABLE_DIRECTORIES)
+  await run(`search_directory ${directory}`, async () => {
+    const out = await searchDirectory(site, { directory, limit: 3, ...directoryNeeds[directory] });
+    if (!out.data.items.length) throw new Error("no rows: the API changed shape, or the directory is empty");
+    return out;
+  });
 await run("site_sections", () => siteSections(site));
 
 console.log(failures ? `\n${failures} failure(s)` : "\nall green");

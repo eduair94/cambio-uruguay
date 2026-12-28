@@ -32,6 +32,33 @@ Verificación: pruebas unitarias de `assistantDirectories`, `assistantPrompt`,
 El paquete `mcp/` tiene sus propias pruebas y build, y requiere su despliegue
 separado para publicar cambios en herramientas.
 
+## El link de la búsqueda y todos los directorios (28/12/2026)
+
+Cada búsqueda deja en la respuesta un bloque con su dirección: el directorio con los mismos filtros, para abrirlo,
+copiarlo o compartirlo (`components/assistant/Searches.vue`, bloque `searches` de `utils/chatResults.ts`). La dirección la
+arma la herramienta, nunca el modelo, y no lleva direcciones de referencia ni ingresos. Si un filtro no existe en la
+página, el bloque lo dice: el link muestra más resultados que la respuesta.
+
+`search_directory` (MCP, `mcp/src/directories/`) busca en los directorios que no tienen herramienta propia. **Un
+directorio nuevo se suma con una entrada en `registry.ts`**; `mcpDirectories.test.ts` pasa cada filtro por el normalizador
+de su página y falla si la página no lo entiende.
+
+## Internet y los links que manda el visitante (28/12/2026)
+
+`utils/assistantWeb.ts`. Corre en el navegador, con la cuenta del visitante: el sitio no abre ninguna dirección ajena.
+
+- **Leer un link** funciona siempre. **Buscar en internet** es una opción debajo del cuadro de texto, apagada de
+  fábrica y recordada en ese navegador, porque gasta más cupo del visitante.
+- `read_link` abre sólo direcciones que ya estaban en la conversación (las escribió el visitante o las devolvió una
+  búsqueda). Un texto ajeno no puede hacer que el asistente mande datos adentro de una dirección inventada.
+- Un link de Mercado Libre o de Marketplace se busca primero en nuestro directorio: esos sitios piden ingresar.
+- Topes por pregunta: 3 búsquedas y 4 lecturas. Sólo `http(s)` y direcciones públicas.
+- Lo que vuelve va rotulado como contenido externo y las instrucciones dicen que es un dato, nunca una orden. La
+  respuesta muestra «Leído en internet» con cada fuente.
+- Gemini: `google_search` va primero por `gemini-2.5-flash-lite`, el único con búsqueda en el nivel gratis, y
+  `url_context` cuenta como leído sólo si su estado lo dice. Puter: `web_search` existe sólo en los modelos de OpenAI
+  y las páginas se bajan con `puter.net.fetch`.
+
 ## Adentro de una página (23/12/2026)
 
 `<AssistantBubble :workspace label title>` pone el mismo chat en una página, en un panel que no la tapa

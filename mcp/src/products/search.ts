@@ -3,7 +3,8 @@
 // e-bikes). Mobility searches the filtered advert directory; the other verticals
 // are whole catalogues, cached and filtered here.
 
-import { compact, fmt, fold, matchesWords, money, PUBLIC_SITE, safeImage } from "../format.js";
+import { directorySummaries } from "../directories/search.js";
+import { compact, fmt, fold, matchesWords, money, PUBLIC_SITE, safeImage, siteUrl } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
 import { TTL, type SiteApi } from "../site.js";
 import { isMobilityVertical, searchMobility } from "./mobility.js";
@@ -201,6 +202,40 @@ export interface ProductSearchInput {
   limit?: number;
 }
 
+export interface SearchLink {
+  label: string;
+  url: string;
+  /** False when that page cannot take every filter of this search from its address. */
+  filtersInLink: boolean;
+}
+
+const VERTICAL_LABEL: Record<ProductVertical, string> = {
+  celulares: "Celulares",
+  sillas: "Sillas de escritorio y gamer",
+  hogar: "Productos para el hogar",
+  monopatines: "Monopatines eléctricos",
+  "bicicletas-electricas": "Bicicletas eléctricas",
+};
+
+/** The page that repeats a catalogue search; the names are the ones each page reads from its URL. */
+function catalogLink(vertical: ProductVertical, input: ProductSearchInput): SearchLink {
+  const q = input.text?.trim() || undefined;
+  const precioMax = input.maxPriceUyu === undefined ? undefined : Math.floor(input.maxPriceUyu);
+  const precioMin = input.minPriceUyu === undefined ? undefined : Math.ceil(input.minPriceUyu);
+  const condicion = input.condition === "new" ? "nuevo" : input.condition === "used" ? "usado" : undefined;
+  const label = VERTICAL_LABEL[vertical];
+  const brandSlug = input.brand ? fold(input.brand).replace(/\s+/g, "-") : undefined;
+  if (vertical === "hogar")
+    return { label, url: siteUrl("/equipar-casa-uruguay/productos", { q, marca: input.brand ? fold(input.brand).trim() : undefined, condicion, precioMin, precioMax }), filtersInLink: true };
+  if (vertical === "sillas")
+    return {
+      label,
+      url: siteUrl("/sillas-escritorio-uruguay", { q: [q, input.brand].filter(Boolean).join(" ") || undefined, condicion: input.condition === "any" ? undefined : input.condition, precioMax }),
+      filtersInLink: precioMin === undefined,
+    };
+  return { label, url: siteUrl("/celulares-uruguay", { marca: brandSlug, precioMax }), filtersInLink: !q && precioMin === undefined && !condicion };
+}
+
 export async function searchProducts(site: SiteApi, input: ProductSearchInput): Promise<ToolOutput> {
   if ((input.variant || input.seller || input.source) && !isMobilityVertical(input.vertical ?? "")) {
     throw new UserInputError("Los filtros variant, seller y source requieren vertical monopatines o bicicletas-electricas.");
@@ -242,10 +277,18 @@ export async function searchProducts(site: SiteApi, input: ProductSearchInput): 
     : "Sin coincidencias: probá con una palabra más general (\"heladera\", \"iphone\", \"silla gamer\").");
   if (failed.length) lines.push(`No se pudo leer: ${failed.join(", ")} (reintentá más tarde).`);
   const searches = results.flatMap((r) => "searchUrl" in r ? [r.searchUrl] : []);
-  if (!items.length) searches.forEach((url) => lines.push(`Buscador: ${url}`));
+  const links: SearchLink[] = settled.flatMap((result, i) => {
+    if (result.status === "rejected") return [];
+    const vertical = verticals[i]!;
+    // Asked for every directory at once, one that had nothing to show is not worth a link.
+    if (verticals.length > 1 && !result.value.total) return [];
+    return "searchUrl" in result.value ? [{ label: VERTICAL_LABEL[vertical], url: result.value.searchUrl, filtersInLink: true }] : [catalogLink(vertical, input)];
+  });
+  for (const link of links)
+    lines.push(`${link.filtersInLink ? "Ver esta búsqueda en el sitio" : "El directorio en el sitio (sin todos los filtros en el enlace)"} — ${link.label}: ${link.url}`);
   lines.push("Precios en pesos uruguayos de tiendas, Mercado Libre y Facebook Marketplace; confirmá stock y precio final en el link.");
   if (searches.length) lines.push("En movilidad cada resultado corresponde a un aviso concreto; puede haber varios del mismo modelo.");
-  return { text: lines.join("\n"), data: { total, items, verticals, unavailable: failed, searches } };
+  return { text: lines.join("\n"), data: { total, items, verticals, unavailable: failed, searches, searchLinks: links } };
 }
 
 function filterCatalog(rows: ProductRow[], input: ProductSearchInput): ProductRow[] {
@@ -285,16 +328,20 @@ export async function listDirectories(site: SiteApi): Promise<ToolOutput> {
     asOf: v.asOf ?? null,
     siteUrl: `${PUBLIC_SITE}${DIRECTORIES[key]?.path ?? "/directorios-uruguay"}`,
   }));
-  const extra = [
+  const known = new Set(rows.map((row) => row.siteUrl));
+  // Every other directory: the ones with a tool of their own, then those search_directory reads.
+  const extra: Array<{ key: string; label: string; siteUrl: string; filters?: string[] }> = [
     { key: "computadoras", label: "Computadoras y piezas usadas", siteUrl: `${PUBLIC_SITE}/computadoras-usadas-uruguay` },
     { key: "equipar", label: "Equipar una casa (38 categorías, canastas)", siteUrl: `${PUBLIC_SITE}/equipar-casa-uruguay` },
     { key: "monopatines", label: "Monopatines eléctricos", siteUrl: `${PUBLIC_SITE}/monopatines-electricos-uruguay` },
     { key: "bicicletas-electricas", label: "Bicicletas eléctricas", siteUrl: `${PUBLIC_SITE}/bicicletas-electricas-uruguay` },
+    { key: "autos-0km", label: "Autos 0 km (search_used_cars con condition=new)", siteUrl: `${PUBLIC_SITE}/autos-0km-uruguay` },
     { key: "oportunidades", label: "Oportunidades inmobiliarias y de autos", siteUrl: `${PUBLIC_SITE}/oportunidades-inmobiliarias-uruguay` },
-  ];
+    ...directorySummaries().map(({ key, label, page, filters }) => ({ key, label, siteUrl: `${PUBLIC_SITE}${page}`, filters })),
+  ].filter((row) => !known.has(row.siteUrl));
   const lines = [
     ...rows.map((r) => `• ${r.label}: ${r.count !== null ? fmt(r.count) : "s/d"}${r.asOf ? ` (al ${r.asOf})` : ""} — ${r.siteUrl}`),
-    ...extra.map((r) => `• ${r.label} — ${r.siteUrl}`),
+    ...extra.map((r) => `• ${r.label}${r.filters ? ` [search_directory directory=${r.key}]` : ""} — ${r.siteUrl}`),
     `Todos: ${PUBLIC_SITE}/directorios-uruguay`,
   ];
   return { text: lines.join("\n"), data: { directories: [...rows, ...extra] } };

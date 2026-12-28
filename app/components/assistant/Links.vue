@@ -1,14 +1,7 @@
 <template>
   <section class="links" :aria-label="block.title">
     <h3 class="links-title">
-      <VIcon
-        :icon="
-          block.variant === 'news'
-            ? 'mdi-newspaper-variant-outline'
-            : 'mdi-book-open-page-variant-outline'
-        "
-        size="18"
-      />
+      <VIcon :icon="ICON[block.variant]" size="18" />
       {{ block.title }}
     </h3>
     <ol class="links-list cu-list-reset" data-link-area="assistant_sources">
@@ -31,6 +24,14 @@ import type { LinkItem, LinksBlock } from '~/utils/chatResults'
 
 defineProps<{ block: LinksBlock }>()
 
+const ICON: Record<LinksBlock['variant'], string> = {
+  news: 'mdi-newspaper-variant-outline',
+  sources: 'mdi-book-open-page-variant-outline',
+  web: 'mdi-web',
+}
+/** Redirects of Google's: the outlet is already in the title or in `meta`. */
+const REDIRECT = /^(?:news|vertexaisearch\.cloud|www)\.google\.|^google\./
+
 /**
  * Where it lives: the path on this site, or the outlet's domain. A news item's link is Google
  * News's redirect, so its own outlet (already in `meta`) is the only useful "where".
@@ -40,8 +41,7 @@ function meta(item: LinkItem): string {
   try {
     const url = new URL(item.url)
     const host = url.hostname.replace(/^www\./, '')
-    where =
-      host === 'cambio-uruguay.com' ? url.pathname : /(?:^|\.)news\.google\./.test(host) ? '' : host
+    where = host === 'cambio-uruguay.com' ? url.pathname : REDIRECT.test(host) ? '' : host
   } catch {
     /* no "where" for a URL that does not parse */
   }

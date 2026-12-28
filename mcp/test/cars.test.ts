@@ -46,9 +46,16 @@ describe("resolveCarModel", () => {
     expect(await resolveCarModel(site, "Chevrolet", "Onix Plus")).toEqual({ brand: "chevrolet", model: "chevrolet-onix-plus" });
   });
 
-  it("keeps an already prefixed slug and falls back to brand-model", async () => {
+  it("keeps an already prefixed slug and searches the adverts for a model it does not list", async () => {
     expect(await resolveCarModel(site, "Chevrolet", "chevrolet-prisma")).toEqual({ brand: "chevrolet", model: "chevrolet-prisma" });
-    expect(await resolveCarModel(site, "Chevrolet", "Cruze")).toEqual({ brand: "chevrolet", model: "chevrolet-cruze" });
+    expect(await resolveCarModel(site, "Chevrolet", "Cruze")).toEqual({ brand: "chevrolet", text: "Cruze" });
+  });
+
+  it("searches the adverts for a brand the directory files under another one", async () => {
+    const { site: empty } = fakeSite({ "/api/cars": { total: 0, items: [], facets: { models: [] } } });
+    expect(await resolveCarModel(empty, "JMEV", "EV3")).toEqual({ text: "JMEV EV3" });
+    expect(await resolveCarModel(empty, "JMEV")).toEqual({ text: "JMEV" });
+    expect(await resolveCarModel(empty, undefined, "Seagull")).toEqual({ text: "Seagull" });
   });
 });
 
@@ -67,6 +74,36 @@ describe("searchUsedCars", () => {
     expect(out.text).toContain("US$ 7.900");
     expect(out.text).toContain("27 % bajo su cohorte");
     expect(out.data.siteUrl).toBe("https://cambio-uruguay.com/autos-usados-uruguay?priceMax=10000&transmission=manual&sort=recent");
+  });
+});
+
+describe("searchUsedCars by condition", () => {
+  const answer = { total: 1, items: [car({ condition: "new", km: undefined, priceFrom: true, opportunity: null })], facets: {} };
+
+  it("asks for 0 km cars and links their own page, without the filters a new car cannot have", async () => {
+    const { site, calls } = fakeSite({ "/api/cars": answer });
+    const out = await searchUsedCars(site, { condition: "new", priceMaxUsd: 17000, kmMax: 60000, sort: "km_asc" });
+    expect(calls[0]!.query).toMatchObject({ estado: "0km", priceMax: 17000, sort: "price_asc" });
+    expect(calls[0]!.query!.kmMax).toBeUndefined();
+    expect(out.text).toContain("0 km");
+    expect(out.text).toContain("desde US$ 7.900");
+    const url = new URL(out.data.siteUrl as string);
+    expect(url.pathname).toBe("/autos-0km-uruguay");
+    expect(url.searchParams.get("priceMax")).toBe("17000");
+    expect(url.searchParams.has("estado")).toBe(false);
+    expect(out.text).toContain(`Ver esta búsqueda en el sitio: ${url.href}`);
+  });
+
+  it("compares used and 0 km in one search", async () => {
+    const { site, calls } = fakeSite({ "/api/cars": answer });
+    const out = await searchUsedCars(site, { condition: "all", priceMaxUsd: 17000 });
+    expect(calls[0]!.query).toMatchObject({ estado: "todos" });
+    expect(out.data.siteUrl).toContain("/autos-usados-uruguay?estado=todos");
+  });
+
+  it("flags a price that can hardly be the car's", () => {
+    expect(compactCar(car({ priceUsd: 5000, reference: { priceUsd: 16000 } }) as never)).toMatchObject({ doubtfulPrice: true });
+    expect(compactCar(car({ priceUsd: 15000, reference: { priceUsd: 16000 } }) as never)).not.toHaveProperty("doubtfulPrice");
   });
 });
 

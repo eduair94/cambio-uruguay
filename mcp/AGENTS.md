@@ -1,6 +1,6 @@
 # mcp/ — AGENTS
 
-Open-source MCP server (`cambio-uruguay-mcp`, published to npm) wrapping the public cambio-uruguay rates API AND the site API (rentals, used cars, used computers, products) as 39 read-only tools in 7 toolsets, plus a Claude skill; isolated package with its own build and deploy surface.
+Open-source MCP server (`cambio-uruguay-mcp`, published to npm) wrapping the public cambio-uruguay rates API AND the site API (rentals, used cars, used computers, products) as 40 read-only tools in 7 toolsets, plus a Claude skill; isolated package with its own build and deploy surface.
 
 Start with `mcp/README.md` (client configs, tool list, env table) and `mcp/DEPLOY.md` (hosted endpoint, nginx). This file = only what's beyond them.
 
@@ -17,7 +17,7 @@ Start with `mcp/README.md` (client configs, tool list, env table) and `mcp/DEPLO
 
 ## Site toolsets: alquileres, autos, computadoras, productos, sitio
 
-27 more tools read the **site** API (`SITE_BASE_URL`, default `https://cambio-uruguay.com`, the Nuxt
+28 more tools read the **site** API (`SITE_BASE_URL`, default `https://cambio-uruguay.com`, the Nuxt
 `app/server/api/*` routes over the APP DB), not the rates API. Same pattern as `tools.ts`: pure
 handlers `(site: SiteApi, input) => Promise<ToolOutput>` in `src/rentals/`, `src/cars/`,
 `src/products/`; zod + descriptions in `src/register/*.ts`; `safe()` turns failures into MCP tool
@@ -33,6 +33,7 @@ at initialisation; `src/register/prompts.ts` holds 7 guided workflows.
 | `src/cars/` | directory, opportunities, ficha, model market, declared risks, report |
 | `src/computers/` | directory, opportunities, one advert, part prices, and `recommend.ts`: ranks the directory for a purpose and a budget. Its score is an ordering aid (tier + series year of the processor, RAM, disk, graphics card, unspent budget, discount), never shown as a benchmark |
 | `src/products/` | unified search (phones, chairs, equipar, movilidad), home basket, stores, SIPC prices, directories |
+| `src/directories/` | `search_directory`: one tool for every directory without its own. `registry.ts` is DATA (API route, page, filters, row → `cleanRow`), `search.ts` the only handler, `discounts.ts` the card discounts (two API routes). **A new directory on the site = one entry in `registry.ts`**; `app/tests/unit/mcpDirectories.test.ts` runs each filter through the page's own normaliser, so a filter the page does not understand fails in CI |
 | `src/sitio/` | whole-site search (`/api/site/search`: navigation hits from the header search index + BM25 passages from the nightly RAG index `ragchunks`, no embeddings per query), page text (`/api/site/page`, 8 000-char windows), menu (`/api/site/sections`). Passage numbers are as of the crawl date, which every result carries |
 | `skills/buscador-uruguay/` | Agent Skill; `npm run pack-skill` writes `app/public/descargas/buscador-uruguay-skill.zip` (test fails on drift) |
 | `scripts/smoke.mjs` | `npm run smoke`: every site handler against production. Run it after touching a handler: it found 4 real defects the unit tests could not |
@@ -62,6 +63,11 @@ at initialisation; `src/register/prompts.ts` holds 7 guided workflows.
 - **`/api/rentals/fit`** is 10 req/min per IP and 30/min per worker, and a cold worker needs 30–60 s to load the
   catalogue (Cloudflare can 502 once): the hosted server shares one IP, so heavy use hits 429.
 - The car valuation `diesel` coefficient is computed but not advice (it measures the version); it is not shown.
+- **The chat cuts a tool description at 2,000 characters** (`toFunctionDeclarations`) and every definition travels on
+  every question. That is why `search_directory` lists the directories and filters in its parameters and shows the
+  first `SHOWN_FILTERS` of each: `list_directories` has them all.
+- **A shareable link must say what it leaves out**: `filtersInLink: false` when a filter has no parameter on the page.
+  A link that silently drops a filter shows other results than the answer.
 - Never log request bodies: household incomes and addresses travel in `rank_rentals_for_household`.
 - **CORS** (`src/cors.ts`): only the site origins (+ `MCP_CORS_ORIGINS`) get headers, for the browser chat at `/asistente-ia` (Puter.js user-pays sign-in, `app/utils/puterChat.ts`, or the visitor's own Gemini key, `app/utils/geminiChat.ts`). The preflight is answered before the SDK transport, which would 405. Removing the site origin breaks that page silently.
 

@@ -56,8 +56,11 @@ export const RESUME_GRACE_MS = 15_000
 /** …but a request sent a moment before the visitor switched apps keeps a normal wait. */
 export const RESUME_MIN_AGE_MS = 40_000
 
+/** The ranking, and a search or a page read by another model, take longer than one request. */
+const SLOW_TOOLS = new Set(['rank_rentals_for_household', 'web_search', 'read_link'])
+
 export function toolTimeout(name: string): number {
-  return name === 'rank_rentals_for_household' ? SLOW_TOOL_TIMEOUT_MS : TOOL_TIMEOUT_MS
+  return SLOW_TOOLS.has(name) ? SLOW_TOOL_TIMEOUT_MS : TOOL_TIMEOUT_MS
 }
 
 /** Whether the page is on screen, and a call when it comes back to it (or the network does). */

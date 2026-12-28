@@ -17,7 +17,7 @@ export const ASSISTANT_DIRECTORIES: Record<AssistantTopic, { path: string; tool:
     path: '/oportunidades-autos-usados-uruguay',
     tool: 'find_car_opportunities',
   },
-  motos: { path: '/motos-usadas-uruguay', tool: 'search_site y read_page' },
+  motos: { path: '/motos-usadas-uruguay', tool: 'search_directory, directory="motos"' },
   computadoras: { path: '/computadoras-usadas-uruguay', tool: 'recommend_used_computer' },
   oportunidadesComputadoras: {
     path: '/oportunidades-computadoras-usadas-uruguay',

@@ -77,6 +77,7 @@ const FAMILY_LABEL: Record<ToolFamily, string> = {
   productos: 'productos',
   cambio: 'cotizaciones',
   sitio: 'guías del sitio',
+  internet: 'internet',
 }
 
 const html = computed(() => renderChatMarkdown(props.answer.text))
