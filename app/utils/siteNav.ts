@@ -592,6 +592,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'semana de turismo 2027',
           'cuando es carnaval 2027',
           'cuantos feriados hay en 2027',
+          'hay omnibus el 1 de enero',
         ],
       },
       {

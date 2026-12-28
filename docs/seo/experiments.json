@@ -6377,6 +6377,18 @@
         "que cubre el soa plus en uruguay"
       ],
       "hypothesis": "La pagina decia que el SOA no paga la chapa y ahi terminaba. Quien llega despues de un choque pregunta lo que sigue: quien paga el arreglo segun el seguro del otro, como se reclama y que plazo hay. Se agrega esa seccion con los pasos del BSE (camaras que se borran a los 7 dias, reclamo de no asegurados) y las normas del reclamo (Ley 19.678 art. 75, Codigo Civil art. 1332, CGP arts. 37 y 293). No se tocan titulo ni descripcion. Exito a 28 dias: impresiones propias en las consultas de choque y mas cuota de clics de la pagina."
+    },
+    {
+      "id": "feriados-2027-omnibus-anio-nuevo",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/feriados-2027-uruguay"
+      ],
+      "queries": [
+        "hay omnibus el 1 de enero",
+        "omnibus 1 de enero"
+      ],
+      "hypothesis": "El calendario de 2027 decia que el 1 de enero es feriado y no que funciona ese dia. Se agrega el cuadro de servicios de Montevideo del 31/12 y el 1/1 segun la Intendencia, que se esconde solo el 9/1/2027, y una pregunta frecuente que queda. No se tocan titulo ni descripcion. Es un pico de pocos dias: el exito es que la pagina junte impresiones en esas consultas esa semana, no una suba sostenida."
     }
   ]
 }
