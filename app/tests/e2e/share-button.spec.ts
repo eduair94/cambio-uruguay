@@ -84,7 +84,36 @@ async function readButton(page: Page) {
   }, TRIGGER)
 }
 
+/** How far the button of the crumbs ends from the right edge of the results under it. */
+async function gapToResults(page: Page) {
+  return page.evaluate(() => {
+    const right = (selector: string) =>
+      Array.from(document.querySelectorAll(selector))
+        .map(el => el.getBoundingClientRect())
+        .find(box => box.width > 0)?.right
+    const button = right('.page-crumbs .share-trigger')
+    const results = right('.container_custom--wide > .v-container > .cu-listing')
+    return button === undefined || results === undefined ? null : Math.round(results - button)
+  })
+}
+
 test.describe.configure({ mode: 'parallel' })
+
+// The crumbs of a directory were capped at the 1224px of its text, so on a wide screen the button
+// floated 500px short of the grid, in line with nothing (owner, 2026-12-28).
+for (const route of ['/computadoras-usadas-uruguay', '/autos-usados-uruguay']) {
+  test(`compartir termina donde termina la grilla en ${route}`, async ({ page }) => {
+    for (const width of [1440, 2000]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(route, { waitUntil: 'load' })
+      await expect
+        .poll(async () => Math.abs((await gapToResults(page)) ?? 999), {
+          message: `${route} a ${width}px`,
+        })
+        .toBeLessThanOrEqual(1)
+    }
+  })
+}
 
 for (const route of routes) {
   test(`compartir en ${route}`, async ({ page }) => {

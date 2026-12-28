@@ -991,12 +991,14 @@ useSchemaOrg([
    regla lleva `.container_custom` dos veces de especificidad para ganarles sin depender del orden.
    Lo que usa el ancho es lo que la página marca `cu-listing` (filtros, grilla, barra de la lista);
    todo lo demás es lectura y se queda en 1224, el ancho interior del pie del layout, alineado a la
-   izquierda con todo lo demás. SIN scope por lo mismo que el riel: el contenedor y sus hijos son de
-   la página. */
+   izquierda con todo lo demás. Las migas no son lectura: su renglón termina en el botón de compartir
+   (PageCrumbs.vue), que va al borde de la grilla; con el tope quedaba a 500 px de él en una pantalla
+   de 2000 (reclamo del dueño, 28/12/2026). SIN scope por lo mismo que el riel: el contenedor y sus
+   hijos son de la página. */
 .container_custom.container_custom--wide > .v-container {
   max-width: none;
 }
-.container_custom.container_custom--wide > .v-container > :not(.cu-listing) {
+.container_custom.container_custom--wide > .v-container > :not(.cu-listing, .page-crumbs) {
   max-width: 1224px;
 }
 

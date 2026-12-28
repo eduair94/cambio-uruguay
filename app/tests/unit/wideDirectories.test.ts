@@ -296,7 +296,7 @@ describe('directorios con marco ancho', () => {
     const tailInner = px(tail, 'max-width')! - 2 * px(tail, 'padding-inline')!
     const reading = rule(
       unscoped,
-      '.container_custom.container_custom--wide > .v-container > :not(.cu-listing)'
+      '.container_custom.container_custom--wide > .v-container > :not(.cu-listing, .page-crumbs)'
     )
     expect(px(reading, 'max-width')).toBe(tailInner)
     expect(reading).not.toMatch(/margin/)

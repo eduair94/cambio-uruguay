@@ -528,7 +528,7 @@ sits exactly as far from the edge as the content does on the left. Inside the fr
 left edge for everything. What uses the width is what the page marks `cu-listing` (the filter grid,
 the results, a sticky list bar), and the mark only counts on a direct child of the page's container:
 a component that renders the whole directory has several roots, or carries the mark on its own.
-Every other block is reading: it stays at 1224px (the tail's inner
+Every other block except the crumbs is reading: it stays at 1224px (the tail's inner
 width) and is **left-aligned**, not centred in a wide column; its text fills it. The tail aligns left with
 them. A child route that is reading (a
 listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take
@@ -1382,7 +1382,9 @@ float is ignored there). A listing sheet's title is long and shares its column w
 there the button goes in the row of the crumbs, at the right (`<ListingTopbar>`, owner, 2026-12-25):
 inside `.cu-keep-together`, a flex, it had been drawn alone above the title, at the left. Any other
 page that opens with crumbs (every directory) writes them with `<PageCrumbs>`, which puts the button
-at the right end of that row (owner, 2026-12-26: 270 pages had it only in the footer). Anywhere
+at the right end of that row (owner, 2026-12-26: 270 pages had it only in the footer). In a
+directory's frame that row is as wide as the grid, not the 1224px of the text, so the button ends
+where the results end (owner, 2026-12-28). Anywhere
 else it joins a row that already exists (chips, actions). The end of every page already invites to
 share (`ReaderFollowUp`), so a page does not close with a second one.
 Guarded by `shareCorner.test.ts`, and `shareablePages.test.ts` fails a public page without it.
