@@ -1,0 +1,59 @@
+import { CarNewCatalogModel } from '../../models/CarCatalog'
+import { loadCarNewCatalogMeta } from '../../utils/cars'
+import { carSafePicture } from '../../../utils/cars'
+import type { PublicCarListing } from '../../../utils/carsPublic'
+import { EV_MODELS, evOffers, type EvOffers } from '../../../utils/electricCarCompare'
+
+let cache: { expires: number; offers: EvOffers } | null = null
+
+/**
+ * What the 0 km adverts ask today for each version of /comparar-autos-electricos-uruguay, and a photo
+ * of each model. Without a catalogue it answers empty: the page has the importers' prices.
+ */
+export default defineEventHandler(async (event): Promise<EvOffers> => {
+  try {
+    if (!cache || cache.expires < Date.now()) {
+      // The meta connects to the database and is null once nobody has renewed the catalogue.
+      const meta = await loadCarNewCatalogMeta()
+      const rows = meta
+        ? await CarNewCatalogModel.find({
+            marketSlug: { $in: EV_MODELS.map(model => model.slug) },
+            lastSeen: {
+              $gte: new Date(Date.now() - meta.freshDays * 86_400_000).toISOString(),
+            },
+          })
+            .select({
+              _id: 0,
+              marketSlug: 1,
+              title: 1,
+              trim: 1,
+              priceUsd: 1,
+              source: 1,
+              picture: 1,
+              fuel: 1,
+            })
+            .maxTimeMS(5_000)
+            .lean<
+              Pick<
+                PublicCarListing,
+                'marketSlug' | 'title' | 'trim' | 'priceUsd' | 'source' | 'picture'
+              >[]
+            >()
+        : []
+      const offers = evOffers(
+        rows.map(row => ({ ...row, picture: carSafePicture(row.source, row.picture) })),
+        meta?.lastReadAt ?? null
+      )
+      cache = { offers, expires: Date.now() + 300_000 }
+    }
+    setResponseHeader(event, 'cache-control', 'public, max-age=300, s-maxage=600')
+    return cache.offers
+  } catch (error) {
+    setResponseHeader(event, 'cache-control', 'no-store')
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'New cars temporarily unavailable',
+      cause: error,
+    })
+  }
+})

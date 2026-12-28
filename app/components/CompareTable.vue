@@ -57,6 +57,7 @@
             </NuxtLink>
             <span v-if="column.detail" class="cmp-model__detail">{{ column.detail }}</span>
             <VBtn
+              v-if="removable"
               variant="text"
               size="small"
               prepend-icon="mdi-close"
@@ -133,6 +134,8 @@ const props = withDefaults(
     cornerLabel?: string
     /** Lo que se escribe cuando el dato no está. */
     unknown?: string
+    /** `false` when none can go: a comparison of two that needs two. */
+    removable?: boolean
     removeText?: string
     removeLabel?: (name: string) => string
   }>(),
@@ -142,6 +145,7 @@ const props = withDefaults(
     label: undefined,
     cornerLabel: 'Dato',
     unknown: '—',
+    removable: true,
     removeText: 'Sacar',
     removeLabel: (name: string) => `Sacar ${name} de la comparación`,
   }

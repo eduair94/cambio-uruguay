@@ -25,6 +25,8 @@ export default <RouterConfig>{
     const popped = poppedScroll(window.history.state)
     if (to.path.replace(/\/$/, '') === from.path.replace(/\/$/, '')) {
       resumeScrollRecording()
+      // Sólo cambió un filtro: el `#ancla` con el que se entró no vuelve a tirar de la página.
+      if (to.hash && to.hash === from.hash && to.fullPath !== from.fullPath) return false
       if (from.hash && !to.hash) return { left: 0, top: 0 }
       if (to.hash) return { el: to.hash, top: hashScrollMarginTop(to.hash), behavior: hashBehavior }
       return false

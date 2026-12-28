@@ -1252,6 +1252,12 @@ const hubs: readonly GuideHub[] = [
           'Qué modelos conservan el precio y salen rápido, y hasta cuánto pagar uno que traés del exterior.',
         to: '/mejores-autos-para-revender-uruguay',
       },
+      {
+        label: 'Comparar autos eléctricos',
+        description:
+          'Yuan Plus, Aion V, ORA 5 y EX5 lado a lado: precio, autonomía medida, patente y lo bueno y lo malo de cada uno.',
+        to: '/comparar-autos-electricos-uruguay',
+      },
     ],
     terms: ['imesi', 'tasa-efectiva-anual', 'arancel-aduanero'],
     relatedHubs: ['deudas-y-credito-uruguay', 'finanzas-personales-y-jubilacion-uruguay'],
