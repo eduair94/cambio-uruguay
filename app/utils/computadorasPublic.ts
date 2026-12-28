@@ -90,6 +90,10 @@ export interface ComputerPublicGpu {
   slug: string | null
   label: string
   vramGb: number | null
+  /** El aviso no dice la memoria: es la única con la que salió ese modelo. */
+  vramInferred?: boolean
+  /** Tampoco la dice y ese modelo salió con varias: la menor de ellas. */
+  vramFloorGb?: number
   integrated: boolean
   year: number | null
   basis: ComputerPublicBasis

@@ -56,6 +56,7 @@ import {
   multiFilterParts,
 } from './multiFilter'
 import { directoryPage } from './pageWithinResults'
+import { gpuMemoryMatch, PC_GAMES_FILTER_MAX, pcNeedMatch, type PcGameNeed } from './pcGames'
 import { orderedRange } from './orderedRange'
 import { allWordsPattern } from './searchText'
 
@@ -441,6 +442,7 @@ export const COMPUTER_TRACKED_VALUES: Readonly<Record<string, readonly string[]>
   estado: Object.keys(COMPUTER_CONDITION_LABEL),
   vendedor: Object.keys(COMPUTER_SELLER_LABEL),
   evidencia: Object.keys(COMPUTER_TIER_LABEL),
+  juegoNivel: ['rec'],
 }
 /** Los veredictos que cuentan como «pide menos que sus piezas». */
 export const COMPUTER_BELOW_VERDICTS: readonly ComputerPublicVerdict[] = Object.freeze([
@@ -465,6 +467,7 @@ export const COMPUTER_MULTI_KEYS = Object.freeze([
   'pantalla',
   'estado',
   'departamento',
+  'juego',
 ] as const)
 export type ComputerMultiKey = (typeof COMPUTER_MULTI_KEYS)[number]
 
@@ -536,6 +539,10 @@ export interface ComputerQuery {
   servidor: boolean
   /** Lo máximo que puede gastar de luz por día prendida 24 horas, en pesos. */
   luzMax: number | null
+  /** Juegos que tiene que correr, TODOS (`resident-evil-4`…): sus requisitos los resuelve el servidor. */
+  juego: string
+  /** Que llegue a lo recomendado y no sólo a lo mínimo. */
+  juegoNivel: '' | 'rec'
   orden: ComputerSort
   pagina: number
 }
@@ -659,6 +666,9 @@ export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQu
     computerAmount(raw.precioMaxUsd, 1, 100_000)
   )
   const grupo = computerStr(raw.grupo, 100)
+  const juego = multiFilterList(multiFilterLike(raw.juego, COMPUTER_FACET_SLUG_RE, true))
+    .slice(0, PC_GAMES_FILTER_MAX)
+    .join(',')
   return {
     q: computerStr(raw.q, 80),
     grupo: computerGroupOf(grupo) ? grupo : '',
@@ -696,6 +706,8 @@ export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQu
     evidencia: computerOneOf(raw.evidencia, Object.keys(COMPUTER_TIER_LABEL) as ComputerTier[]),
     servidor: computerFlag(raw.servidor),
     luzMax: computerStep(raw.luzMax, COMPUTER_POWER_COST_STEPS),
+    juego,
+    juegoNivel: juego ? computerOneOf(raw.juegoNivel, ['rec'] as const) : '',
     orden: (COMPUTER_SORTS as readonly string[]).includes(orden) ? orden : COMPUTER_DEFAULT_SORT,
     pagina: directoryPage(raw.pagina),
   }
@@ -738,6 +750,8 @@ export function computerQueryParams(query: ComputerQuery): Record<string, string
   if (query.evidencia) params.evidencia = query.evidencia
   if (query.servidor) params.servidor = '1'
   if (query.luzMax != null) params.luzMax = String(query.luzMax)
+  if (query.juego) params.juego = query.juego
+  if (query.juegoNivel) params.juegoNivel = query.juegoNivel
   if (query.orden !== COMPUTER_DEFAULT_SORT) params.orden = query.orden
   if (query.pagina > 1) params.pagina = String(query.pagina)
   return params
@@ -800,7 +814,11 @@ export function computerQueryWithout(
     else if (name === 'estado') next.estado = ''
     else if (name === 'vendedor') next.vendedor = ''
     else if (name === 'evidencia') next.evidencia = ''
-    else if (
+    else if (name === 'juegoNivel') next.juegoNivel = ''
+    else if (name === 'juego') {
+      next.juego = ''
+      next.juegoNivel = ''
+    } else if (
       name === 'q' ||
       name === 'procesador' ||
       name === 'placa' ||
@@ -859,8 +877,11 @@ export function computerFilterChips(
   facets?: ComputerFacets
 ): ComputerFilterChip[] {
   const chips: Array<Omit<ComputerFilterChip, 'key'>> = []
-  const named = (list: readonly ComputerFacet[] | undefined, slug: string, fallback: string) =>
-    list?.find(facet => facet.value === slug)?.label ?? fallback
+  const named = (
+    list: ReadonlyArray<Pick<ComputerFacet, 'value' | 'label'>> | undefined,
+    slug: string,
+    fallback: string
+  ) => list?.find(facet => facet.value === slug)?.label ?? fallback
   /** Un filtro de selección múltiple es UN chip («Lenovo o HP»), como en autos: su cruz lo saca
    * entero y el panel es donde se quita una sola opción. */
   const any = (
@@ -872,6 +893,16 @@ export function computerFilterChips(
   const group = computerGroupOf(query.grupo)
   if (group) chips.push({ keys: ['grupo'], label: group.labels.join(' · '), parts: group.labels })
   if (query.tipo) chips.push({ keys: ['tipo'], label: computerTipoLabel(query.tipo) })
+  if (query.juego) {
+    // Todos a la vez, por eso «y» y no el «o» de las demás listas.
+    const games = multiFilterList(query.juego)
+      .map(slug => named(facets?.games, slug, computerSlugTitle(slug)))
+      .join(' y ')
+    chips.push({
+      keys: ['juego'],
+      label: query.juegoNivel ? `Corre ${games} con lo recomendado` : `Corre ${games}`,
+    })
+  }
   if (query.marcaEquipo)
     chips.push({
       keys: ['marcaEquipo'],
@@ -998,9 +1029,12 @@ export function computerEscapeRegExp(value: string): string {
 export function computerMatch(
   query: ComputerQuery,
   today: string,
-  freshDays: number
+  freshDays: number,
+  /** Lo que piden los juegos de `query.juego`. Sin eso (un juego que no existe) no cumple ninguna. */
+  games: PcGameNeed | null = null
 ): Record<string, unknown> {
   const match: Record<string, unknown> = {}
+  const and: Record<string, unknown>[] = []
   const floor = computerFreshFloor(today, freshDays)
   if (floor) match.lastSeen = { $gte: floor }
   if (!query.tipo) match.kindGroup = 'computer'
@@ -1016,7 +1050,8 @@ export function computerMatch(
   if (query.dedicada) match.gpuDedicated = true
   // Aparte, y no mezclado con los de arriba: elegir otra familia en el panel no puede pisar la del grupo.
   const group = computerGroupOf(query.grupo)
-  if (group) match.$and = [group.match]
+  if (group) and.push(group.match)
+  if (query.juego) and.push(...(games ? pcNeedMatch(games) : [{ slug: { $in: [] } }]))
   // `$gte` ya excluye null: un aviso que no declara la RAM no cumple un mínimo de RAM.
   if (query.ramMin != null) match.ramGb = { $gte: query.ramMin }
   // `true` y nada más: un disco de tipo «no declarado» deja `hasSsd` en null, y no se lo muestra
@@ -1069,7 +1104,7 @@ export function computerMatch(
     if (ranges.length === 1) match.screenInches = ranges[0]
     else match.$or = ranges.map(screenInches => ({ screenInches }))
   }
-  if (query.vramMin != null) match['gpu.vramGb'] = { $gte: query.vramMin }
+  if (query.vramMin != null) and.push(gpuMemoryMatch(query.vramMin))
   if (query.estado) match.condition = multiFilterMatch(query.estado)
   if (query.vendedor) match.sellerType = query.vendedor
   if (query.conDatos) match.specCount = { $gte: 3 }
@@ -1095,6 +1130,7 @@ export function computerMatch(
     if (!query.debajo) match['valuation.verdict'] = { $ne: null }
     match['valuation.ratio'] = { $ne: null }
   }
+  if (and.length) match.$and = and
   return match
 }
 
@@ -1304,6 +1340,8 @@ export interface ComputerFacets {
   /** Los modelos de placa dedicada, de notebook y de escritorio: el filtro «Placa de video».
    * Opcional por lo mismo, y vacía hasta que el job reescribe las filas con `gpuModel`. */
   gpuModels?: ComputerFacet[]
+  /** Los juegos elegidos, con su nombre: el buscador de juegos es otra ruta. */
+  games?: Array<Pick<ComputerFacet, 'value' | 'label'>>
 }
 
 export const COMPUTER_EMPTY_FACETS: ComputerFacets = Object.freeze({
@@ -1328,7 +1366,7 @@ export const COMPUTER_EMPTY_FACETS: ComputerFacets = Object.freeze({
  * producción dos facetas cruzadas por agregar una en otra posición de un `Promise.all`. Acá no hay
  * desestructuración por posición: cada faceta se guarda por su `name`.
  */
-export type ComputerFacetName = Exclude<keyof ComputerFacets, 'rams'>
+export type ComputerFacetName = Exclude<keyof ComputerFacets, 'rams' | 'games'>
 
 export const COMPUTER_FACET_SPECS: ReadonlyArray<{
   name: ComputerFacetName
@@ -1583,11 +1621,12 @@ export function computerListInMemory(
   rows: readonly ComputerPublicListing[],
   meta: ComputerPublicMeta | null,
   query: ComputerQuery,
-  today: string
+  today: string,
+  games: PcGameNeed | null = null
 ): ComputerListResponse {
   const coverage = computerCoverageOf(meta)
   const freshDays = coverage?.freshDays ?? COMPUTER_FRESH_DAYS_FALLBACK
-  const match = computerMatch(query, today, freshDays)
+  const match = computerMatch(query, today, freshDays, games)
   const matched = computerSortRows(
     rows.filter(row => computerFilterMatches(match, row)),
     computerSortSpec(query.orden)
@@ -1595,7 +1634,7 @@ export function computerListInMemory(
   const facets: ComputerFacets = { ...COMPUTER_EMPTY_FACETS }
   for (const spec of COMPUTER_FACET_SPECS) {
     if (spec.when && !spec.when(query)) continue
-    const facetMatch = computerMatch(spec.relax(query), today, freshDays)
+    const facetMatch = computerMatch(spec.relax(query), today, freshDays, games)
     facets[spec.name] = computerLabelFacet(
       spec.name,
       computerFacetRowsInMemory(rows, facetMatch, spec.field, spec.limit, spec.labelField)
@@ -1605,7 +1644,10 @@ export function computerListInMemory(
     COMPUTER_RAM_STEPS.map(
       step =>
         rows.filter(row =>
-          computerFilterMatches(computerMatch({ ...query, ramMin: step }, today, freshDays), row)
+          computerFilterMatches(
+            computerMatch({ ...query, ramMin: step }, today, freshDays, games),
+            row
+          )
         ).length
     )
   )
@@ -1814,8 +1856,17 @@ export function computerGpuLabel(listing: Pick<ComputerPublicListing, 'gpu'>): s
   if (!gpu) return null
   if (gpu.integrated)
     return gpu.model ? `Gráficos integrados (${gpu.label})` : 'Gráficos integrados'
-  const vram = gpu.vramGb && !/\d\s*gb/i.test(gpu.label) ? ` ${gpu.vramGb} GB` : ''
-  return `${gpu.label}${vram}`
+  if (!gpu.vramGb || /\d\s*gb/i.test(gpu.label)) return gpu.label
+  // «RTX 2060 6 GB (de notebook)»: la memoria va con el modelo, no después de la aclaración.
+  const [, name = gpu.label, note = ''] = /^(.*?)( \(.*\))?$/.exec(gpu.label) ?? []
+  return `${name} ${gpu.vramGb} GB${note}`
+}
+
+/** De dónde sale la memoria de la placa cuando el aviso no la dice. */
+export function computerGpuMemoryNote(gpu: ComputerPublicListing['gpu']): string | null {
+  if (gpu?.vramInferred) return 'el aviso no dice la memoria: es la de fábrica de ese modelo'
+  const size = gpu?.vramFloorGb
+  return size ? `el aviso no dice la memoria: ese modelo salió desde ${size} GB` : null
 }
 
 export function computerScreenLabel(inches: number | null | undefined): string | null {

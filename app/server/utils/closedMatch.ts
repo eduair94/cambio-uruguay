@@ -5,11 +5,7 @@ import {
 } from '../../utils/carPartsDirectory'
 import { normalizeCarsQuery } from '../../utils/cars'
 import type { ClosedPageKey } from '../../utils/closedPages'
-import {
-  COMPUTER_FRESH_DAYS_FALLBACK,
-  computerMatch,
-  computerNormalizeQuery,
-} from '../../utils/computadoras'
+import { COMPUTER_FRESH_DAYS_FALLBACK } from '../../utils/computadoras'
 import {
   CORTACESPED_FRESH_DAYS_FALLBACK,
   cortacespedListMatch,
@@ -22,6 +18,7 @@ import { normalizePropertySalesQuery } from '../../utils/propertySales'
 import { propertySalesClosedMatch, propertySalesClosedRaw } from '../../utils/propertySalesQuery'
 import { closedRentalMatch } from './closedRentals'
 import { equiparProductosMatch } from './equiparProductos'
+import { computerMatchOf } from './pcGames'
 import { readPropertySalesMeta } from './propertySales'
 import { motosListMatch } from './motosList'
 
@@ -42,8 +39,7 @@ export const CLOSED_MATCH = {
   equipar: raw => equiparProductosMatch(equiparProductosNormalize(raw, 'equipar'), ''),
   cortadoras: raw =>
     cortacespedListMatch(cortacespedNormalizeQuery(raw), today(), CORTACESPED_FRESH_DAYS_FALLBACK),
-  computadoras: raw =>
-    computerMatch(computerNormalizeQuery(raw), today(), COMPUTER_FRESH_DAYS_FALLBACK),
+  computadoras: raw => computerMatchOf(raw, today(), COMPUTER_FRESH_DAYS_FALLBACK),
   // En las copias sólo hay usados.
   autos: raw =>
     carsListMatch(normalizeCarsQuery({ ...raw, estado: '' }), new Date(), CARS_FRESH_DAYS),

@@ -111,9 +111,10 @@ For stdio set `MCP_TOOLSETS=alquileres,autos` (default: all).
 | Tool | Description |
 |---|---|
 | `recommend_used_computer` | What to buy for a purpose (home server, programming, office, study, gaming, editing) and a budget in dollars or pesos: ranks the directory by processor, memory, storage, graphics card and price, leaves out declared faults and decoy prices, and says why each one and what to confirm. |
-| `search_used_computers` | The directory with its filters: kind (machines or loose parts), brand, processor, graphics card, memory, storage, price, department, source, no declared faults, only opportunities. |
+| `search_used_computers` | The directory with its filters: kind (machines or loose parts), brand, processor, graphics card, memory, storage, price, department, source, the games it has to run, no declared faults, only opportunities. |
 | `find_computer_opportunities` | Adverts asking 15–55 % less than their reference (their used parts, identical machines or the same part), with the evidence. |
 | `get_used_computer` | One advert part by part (new and used price today), the median of identical machines, the same one new, similar adverts. |
+| `can_computer_run_game` | Whether an advert reaches the minimum or the recommended requirements a game (or every game of a series) publishes, which part falls short, and the source. |
 | `computer_part_prices` | Today's new and used price of a PC part, the cheapest new offer, or what assembling a typical PC costs. |
 
 ### Products (`productos`)

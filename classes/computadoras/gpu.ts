@@ -40,6 +40,8 @@ const GPU_SPELLING: ReadonlyArray<[RegExp, string]> = [
   [/(?<=\d\s?gb?)(?=(?:rtx|gtx|rx)\s*\d)/g, " "], [/\brx\s*[.:]\s*(?=\d{3,4}(?!\d))/g, "rx "], [/\brk\s*(?=[56][5-9]\d{1,2}(?!\d))/g, "rx "],
   [new RegExp(`\\b(rtx|gtx|rx|gt)\\s*-?\\s*(\\d{3,4})\\s*(ti|super|xt)?${GLUED}`, "g"), "$1 $2 $3 "],
   [new RegExp(`(?<![0-9a-z.,])${NVIDIA_NUMBER}\\s*(ti|super)?(?=(?:msi|asus|evga|zotac|gigabyte|galax|palit|pny)\\b)`, "g"), "$1 $2 "],
+  // «RTX EVGA 2060 6gb»: la marca entre la serie y el número.
+  [/\b(rtx|gtx|rx)\s+(?:(?:evga|msi|asus|gigabyte|zotac|palit|pny|galax|gainward|sapphire|xfx|asrock|powercolor)\s+)+(?=\d{3,4}(?!\d))/g, "$1 "],
   // «2060 rtx super»; una serie equivocada («GTX 3060», «RTX 1660 Ti») no cambia de qué placa se habla.
   [/(?<![0-9])(\d{4})\s*(rtx|gtx)\s*(super|ti)(?![a-z])/g, "$2 $1 $3"],
   [/\bgtx\s*-?\s*(?=(?:20[5-8]0|30[5-9]0|40[5-9]0|50[5-9]0)(?!\d))/g, "rtx "], [/\brtx\s*-?\s*(?=(?:10[5-8]0|16[356]0|750\s*ti|9[5-8]0)(?!\d))/g, "gtx "],
@@ -74,11 +76,12 @@ function amdYear(number: number): number | null {
 /**
  * La VRAM escrita cerca del modelo («rtx 3060 12gb», «rx 580 8gb»). Un número seguido de «ram» o
  * «ddr4» es la memoria del sistema («Rtx 4050 16gb Ram»), y más de 16 GB sólo existe en la gama x90
- * y la RX 7900 («Legion Pro 5 – RTX 5070 – 32GB» son 32 GB de RAM).
+ * y la RX 7900 («Legion Pro 5 – RTX 5070 – 32GB» son 32 GB de RAM). «RTX 2060 6gb / Ram: 32gb» en dos
+ * renglones: con dos puntos, «ram» es el rótulo de lo que sigue.
  */
 function vramNear(text: string, start: number, end: number): number | null {
   const after = text.slice(end, end + 24);
-  const match = /^\s*(?:ti\b|super\b|xt\b|oc\b|de\b|\s)*\s*(\d{1,2})\s*(?:gb|g\b)(?!\s*(?:de\s*)?(?:ram|ddr|memoria(?!\s*de\s*video)))/.exec(after)
+  const match = /^\s*(?:ti\b|super\b|xt\b|oc\b|de\b|\s)*\s*(\d{1,2})\s*(?:gb|g\b)(?!\s*(?:de\s*)?(?:ram(?!\s*:)|ddr|memoria(?!\s*de\s*video|\s*(?:ram\s*)?:)))/.exec(after)
     ?? /^[^,/+]{0,14}?\b(\d{1,2})\s*gb\s*(?:gddr\d|vram|de\s*video)/.exec(after);
   const value = match ? Number(match[1]) : NaN;
   return [1, 2, 3, 4, 6, 8, 10, 11, 12, 16, 20, 24, 32].includes(value) ? value : null;
@@ -381,6 +384,49 @@ export function pickGpu(title: GpuIdentity | null, description: GpuIdentity | nu
   if (rank(description) > rank(title)) return { gpu: description!, basis: "description" };
   const same = !!description?.vramGb && !title!.vramGb && !title!.integrated && description.model === title!.model;
   return { gpu: same ? description! : title!, basis: "title" };
+}
+
+/** Con qué memorias salió de fábrica cada modelo de escritorio. Uno que no está no se completa. */
+const FACTORY_DESKTOP: Readonly<Record<string, readonly number[]>> = {
+  "gtx-750": [1, 2, 4], "gtx-750-ti": [1, 2, 4], "gtx-760": [2, 4], "gtx-770": [2, 4], "gtx-780": [3, 6], "gtx-780-ti": [3],
+  "gtx-660": [2, 3], "gtx-670": [2, 4], "gtx-680": [2, 4], "gtx-950": [2], "gtx-960": [2, 4], "gtx-970": [4], "gtx-980": [4], "gtx-980-ti": [6],
+  "gt-1030": [2, 4], "gtx-1050": [2, 3], "gtx-1050-ti": [4], "gtx-1060": [3, 5, 6], "gtx-1070": [8], "gtx-1070-ti": [8], "gtx-1080": [8], "gtx-1080-ti": [11],
+  "gtx-1630": [4], "gtx-1650": [4], "gtx-1650-super": [4], "gtx-1660": [6], "gtx-1660-super": [6], "gtx-1660-ti": [6],
+  "rtx-2060": [6, 12], "rtx-2060-super": [8], "rtx-2070": [8], "rtx-2070-super": [8], "rtx-2080": [8], "rtx-2080-super": [8], "rtx-2080-ti": [11],
+  "rtx-3050": [6, 8], "rtx-3060": [8, 12], "rtx-3060-ti": [8], "rtx-3070": [8], "rtx-3070-ti": [8], "rtx-3080": [10, 12], "rtx-3080-ti": [12], "rtx-3090": [24], "rtx-3090-ti": [24],
+  // «4070 Ti Super» (16 GB) se lee como 4070 Ti.
+  "rtx-4060": [8], "rtx-4060-ti": [8, 16], "rtx-4070": [12], "rtx-4070-super": [12], "rtx-4070-ti": [12, 16], "rtx-4080": [16], "rtx-4080-super": [16], "rtx-4090": [24],
+  "rtx-5050": [8], "rtx-5060": [8], "rtx-5060-ti": [8, 16], "rtx-5070": [12], "rtx-5070-ti": [16], "rtx-5080": [16], "rtx-5090": [32],
+  "rx-460": [2, 4], "rx-470": [4, 8], "rx-480": [4, 8], "rx-550": [2, 4], "rx-560": [2, 4], "rx-570": [4, 8], "rx-580": [4, 8], "rx-590": [8], "rx-vega-56": [8], "rx-vega-64": [8],
+  "rx-5500-xt": [4, 8], "rx-5600-xt": [6], "rx-5700": [8], "rx-5700-xt": [8],
+  "rx-6400": [4], "rx-6500-xt": [4, 8], "rx-6600": [8], "rx-6600-xt": [8], "rx-6650-xt": [8], "rx-6700": [10], "rx-6700-xt": [12], "rx-6750-xt": [12],
+  "rx-6800": [16], "rx-6800-xt": [16], "rx-6900-xt": [16], "rx-6950-xt": [16],
+  "rx-7600": [8], "rx-7600-xt": [16], "rx-7700-xt": [12], "rx-7800-xt": [16], "rx-7900-gre": [16], "rx-7900-xt": [20], "rx-7900-xtx": [24],
+  "rx-9060-xt": [8, 16], "rx-9070": [16], "rx-9070-xt": [16],
+  "arc-a380": [6], "arc-a580": [8], "arc-a750": [8], "arc-a770": [8, 16], "arc-b570": [10], "arc-b580": [12],
+};
+/** Las de notebook: el mismo nombre suele traer menos memoria que la de escritorio. */
+const FACTORY_NOTEBOOK: Readonly<Record<string, readonly number[]>> = {
+  mx110: [2], mx130: [2, 4], mx150: [2, 4], mx230: [2, 4], mx250: [2, 4], mx330: [2, 4], mx350: [2, 4], mx450: [2], mx550: [2, 4], mx570: [2, 4],
+  "gtx-950m": [2, 4], "gtx-960m": [2, 4], "gtx-965m": [2, 4], "gtx-970m": [3, 6], "gtx-980m": [4, 8],
+  "gtx-1050": [2, 3, 4], "gtx-1050-ti": [4], "gtx-1060": [3, 6], "gtx-1070": [8], "gtx-1080": [8], "gtx-1650": [4], "gtx-1650-ti": [4], "gtx-1660-ti": [6],
+  "rtx-2050": [4], "rtx-2060": [6], "rtx-2070": [8], "rtx-2070-super": [8], "rtx-2080": [8], "rtx-2080-super": [8],
+  "rtx-3050": [4, 6], "rtx-3050-ti": [4], "rtx-3060": [6], "rtx-3070": [8], "rtx-3070-ti": [8], "rtx-3080": [8, 16], "rtx-3080-ti": [16],
+  "rtx-4050": [6], "rtx-4060": [8], "rtx-4070": [8], "rtx-4080": [12], "rtx-4090": [16],
+  "rx-5500m": [4, 8], "rx-5600m": [6], "rx-6500m": [4], "rx-6600m": [8], "rx-6700m": [10], "rx-6800m": [12], "rx-7600m": [8],
+  "rtx-5050": [8], "rtx-5060": [8], "rtx-5070": [8, 12], "rtx-5070-ti": [12], "rtx-5080": [16], "rtx-5090": [24],
+};
+
+/**
+ * La placa con la memoria que el aviso no dice. Un modelo que salió con UNA sola la tiene (`vramInferred`);
+ * de uno que salió con varias no se elige: `vramFloorGb` es la menor, el piso que tiene seguro. Va al
+ * final de la lectura, después de texto y fotos, y no toca la identidad de pieza (`slug`).
+ */
+export function withFactoryVram<T extends GpuIdentity>(gpu: T): T {
+  const model = gpu.vramGb ? null : gpuModelSlug(gpu);
+  const sizes = model ? (gpu.mobile ? FACTORY_NOTEBOOK : FACTORY_DESKTOP)[model] : undefined;
+  if (!sizes) return gpu;
+  return sizes.length === 1 ? { ...gpu, vramGb: sizes[0]!, vramInferred: true } : { ...gpu, vramFloorGb: Math.min(...sizes) };
 }
 
 /**

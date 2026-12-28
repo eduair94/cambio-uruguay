@@ -265,6 +265,15 @@ las fotos, lo que dice el aviso; después el desglose pieza por pieza y las pare
         class="pc-page__section"
       />
 
+      <!-- ── Qué juegos corre ─────────────────────────────────────────────── -->
+      <ComputadorasGameCheck
+        v-if="computer.kindGroup === 'computer' && computer.performance"
+        :key="computer.slug"
+        :slug="computer.slug"
+        :closed="Boolean(closed)"
+        class="pc-page__section"
+      />
+
       <!-- ── Prendida todo el día ─────────────────────────────────────────── -->
       <section v-if="powerRows.length" class="pc-page__section" data-testid="pc-server-section">
         <h2 class="cu-block-title mb-1">¿Cuánta luz gasta prendida las 24 horas?</h2>
@@ -397,6 +406,7 @@ import {
   computerOpportunityDetail,
   computerOpportunityLine,
   computerGpuLabel,
+  computerGpuMemoryNote,
   computerPerformanceBreakdown,
   computerPerformanceText,
   computerIncludesText,
@@ -606,7 +616,11 @@ const specRows = computed(() => {
     rows.push({
       label: 'Placa de video',
       value: gpu,
-      detail: [COMPUTER_BASIS_LABEL[item.gpu.basis], computerSeriesYearText(item.gpu.year)]
+      detail: [
+        COMPUTER_BASIS_LABEL[item.gpu.basis],
+        computerGpuMemoryNote(item.gpu),
+        computerSeriesYearText(item.gpu.year),
+      ]
         .filter(Boolean)
         .join(' · '),
     })

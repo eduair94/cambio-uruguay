@@ -1,0 +1,206 @@
+[
+  {
+    "name": "VALORANT",
+    "url": "https://playvalorant.com/en-us/specs/",
+    "year": 2020,
+    "rank": 3,
+    "min": {
+      "cpu": "Intel i3-540, AMD Athlon 200GE",
+      "gpu": "Intel HD 4000, AMD Radeon R5 220",
+      "ram": "4GB",
+      "storage": null,
+      "notes": "VRAM 1GB"
+    },
+    "rec": {
+      "cpu": "Intel i3-4150, AMD Ryzen 3 1200",
+      "gpu": "NVIDIA Geforce GT 730, AMD Radeon R7 240",
+      "ram": "4GB",
+      "storage": null,
+      "notes": "VRAM 1GB"
+    },
+    "readAt": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "name": "League of Legends",
+    "url": "https://support.riotgames.com/en-us/league-of-legends/performance/minimum-and-recommended-system-requirements-league-of-legends",
+    "year": 2009,
+    "rank": 3,
+    "min": {
+      "cpu": "Intel: Core i3-530 / AMD: FX-4100",
+      "gpu": "GeForce 400 Series / AMD: HD 6570 / Intel: HD 4600",
+      "ram": "2GB",
+      "storage": "16GB HDD",
+      "notes": "VRAM 1GB"
+    },
+    "rec": {
+      "cpu": "Intel: Core i5-8250 / AMD: Ryzen 3 1200",
+      "gpu": "NVidia: GeForce 560 / AMD: Radeon HD 6950 / Intel: UHD 630",
+      "ram": "4GB",
+      "storage": "16GB SSD",
+      "notes": "VRAM 2GB"
+    },
+    "readAt": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "name": "Teamfight Tactics",
+    "url": "https://support.riotgames.com/en-us/tft/performance/tft-minimum-and-recommended-pc-specs",
+    "year": 2019,
+    "rank": 150,
+    "min": {
+      "cpu": "Intel: Core i3-530 / AMD: A6-3650",
+      "gpu": "GeForce 400 Series / AMD: HD 6570 / Intel: HD 4600",
+      "ram": "2GB",
+      "storage": "16GB HDD",
+      "notes": "VRAM 1GB"
+    },
+    "rec": {
+      "cpu": "Intel: Core i5-8250 / AMD: Ryzen 3 1200",
+      "gpu": "NVidia: Geforce 560 / AMD: Radeon HD 6950 / Intel: UHD 630",
+      "ram": "4GB",
+      "storage": "16GB SSD",
+      "notes": "VRAM 2GB"
+    },
+    "readAt": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "name": "Fortnite",
+    "url": "https://www.epicgames.com/help/c-34254770/c-37371353/a16548002",
+    "year": 2017,
+    "rank": 2,
+    "min": {
+      "cpu": "Core i3-3225 3.3 GHz",
+      "gpu": "Intel HD 4000 on PC; AMD Radeon Vega 8",
+      "ram": "8 GB RAM",
+      "storage": null,
+      "notes": null
+    },
+    "rec": {
+      "cpu": "Core i5-7300U 3.5 GHz, AMD Ryzen 3 3300U, or equivalent",
+      "gpu": "Nvidia GTX 960, AMD R9 280, or equivalent DX11 GPU",
+      "ram": "16 GB RAM or higher",
+      "storage": null,
+      "notes": "Video Memory: 2 GB VRAM"
+    },
+    "readAt": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "name": "Minecraft: Java Edition",
+    "url": "https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc",
+    "year": 2011,
+    "rank": 4,
+    "min": {
+      "cpu": "Intel Core i3-10100, AMD Ryzen 3 3100",
+      "gpu": "NVIDIA GTX 950 or newer, AMD Radeon RX 460 or newer, Intel Arc A310 or newer (discrete) or Intel i5-6400 or newer (integrated iGPU)",
+      "ram": "8 GB (with discrete GPU) or 12 GB (with integrated GPU)",
+      "storage": "2 GB minimum",
+      "notes": "at least 2 GB VRAM"
+    },
+    "rec": {
+      "cpu": "Intel Core i5-12400, AMD Ryzen 5 5600",
+      "gpu": "NVIDIA GeForce RTX 2060, AMD Radeon RX 5600 XT, Intel Arc A580. 6 GB VRAM.",
+      "ram": "16 GB",
+      "storage": "4 GB recommended",
+      "notes": null
+    },
+    "readAt": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "name": "Minecraft: Bedrock Edition",
+    "url": "https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc",
+    "year": 2015,
+    "rank": 30,
+    "min": {
+      "cpu": "Intel Celeron J4105 | AMD FX-4100",
+      "gpu": "Intel HD Graphics 4000 / AMD Radeon R5 220",
+      "ram": "4 GB",
+      "storage": "4 GB minimum",
+      "notes": null
+    },
+    "rec": {
+      "cpu": "Intel i7-6500U | AMD A8-6600K",
+      "gpu": "NVIDIA GeForce 940M | AMD Radeon HD 8570D",
+      "ram": "8 GB",
+      "storage": "8 GB recommended",
+      "notes": null
+    },
+    "readAt": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "name": "Roblox",
+    "url": "https://en.help.roblox.com/hc/en-us/articles/203312800-Computer-Hardware-Operating-System-Requirements",
+    "year": 2006,
+    "rank": 5,
+    "min": {
+      "cpu": "clock speed of 1.6 Ghz or better",
+      "gpu": "DirectX 10 or higher feature level support",
+      "ram": "at least 1 GB of memory",
+      "storage": "at least 300 MB of system storage space",
+      "notes": null
+    },
+    "rec": null,
+    "readAt": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "name": "Genshin Impact",
+    "url": "https://support.hoyoverse.com/hc/en-us/articles/52089402685593-What-are-the-system-requirements-to-play-Genshin-Impact",
+    "year": 2020,
+    "rank": 40,
+    "min": {
+      "cpu": "6th Generation Intel Core i5 or AMD Ryzen series or equivalent",
+      "gpu": "NVIDIA GeForce GTX 1050 or equivalent / Intel Iris Xe or equivalent",
+      "ram": "8 GB",
+      "storage": "110 GB of available storage space or more",
+      "notes": null
+    },
+    "rec": {
+      "cpu": "7th Generation Intel Core i7 or AMD Ryzen 5000 series or better",
+      "gpu": "NVIDIA GeForce GTX 1060 6GB or better",
+      "ram": "16 GB",
+      "storage": "110 GB of available storage space or more",
+      "notes": null
+    },
+    "readAt": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "name": "Honkai: Star Rail",
+    "url": "https://www.hoyolab.com/article/47893861",
+    "year": 2023,
+    "rank": 120,
+    "min": {
+      "cpu": "Intel i5-4460, AMD equivalent, or better",
+      "gpu": "NVIDIA GeForce GTX 1050 or higher discrete graphics card",
+      "ram": "8 GB",
+      "storage": null,
+      "notes": null
+    },
+    "rec": {
+      "cpu": "Intel i7-9700, AMD equivalent, or better",
+      "gpu": "NVIDIA GeForce GTX 1060 6GB or higher discrete graphics card",
+      "ram": "16 GB",
+      "storage": null,
+      "notes": null
+    },
+    "readAt": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "name": "Alan Wake 2",
+    "url": "https://www.epicgames.com/help/c-46305258/c-31078580/a10483714?lang=en-US",
+    "year": 2023,
+    "rank": 60,
+    "min": {
+      "cpu": "Intel i5-7600K or AMD equivalent",
+      "gpu": "GeForce GTX 1070 / Radeon RX 5600 XT",
+      "ram": "16 GB RAM",
+      "storage": "90GB SSD",
+      "notes": null
+    },
+    "rec": {
+      "cpu": "AMD Ryzen 7 3700X, or Intel equivalent",
+      "gpu": "GeForce RTX 3060 or Radeon RX 6600 XT",
+      "ram": "16 GB RAM or higher",
+      "storage": "90GB SSD",
+      "notes": null
+    },
+    "readAt": "2026-12-28T00:00:00.000Z"
+  }
+]

@@ -11,7 +11,7 @@
 // «ssd 240»).
 import { chipsetOf } from "./chipset";
 import { pickCpu, readCpu } from "./cpu";
-import { integratedFor, pickGpu, readGpu, vramFits } from "./gpu";
+import { integratedFor, pickGpu, readGpu, vramFits, withFactoryVram } from "./gpu";
 import { classifyKind, GPU_WORD, withoutWanted } from "./kind";
 import { dedupeDrives, machineDrives, readRam, readRamType } from "./memory";
 import { cardIsGone, withoutForeignParts, withoutSought } from "./mentions";
@@ -351,6 +351,8 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
       const integrated = integratedFor(specs.cpu);
       if (integrated) specs.gpu = { ...integrated, basis: specs.cpu!.basis, inferred: true };
     }
+    // En una placa suelta la memoria es parte de lo que se vende: si el aviso no la dice, no se supone.
+    if (specs.gpu && machine) specs.gpu = withFactoryVram(specs.gpu);
   }
 
   // RAM y discos, sobre el texto sin la placa de video.

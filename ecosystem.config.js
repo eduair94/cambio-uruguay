@@ -394,6 +394,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Los requisitos de los juegos de PC (API pública de Steam, más los que no están ahí cargados a
+      // mano), para decir qué computadora corre cada uno. 400 fichas por corrida a 1,6 s: la primera
+      // carga lleva ocho corridas; después casi todas terminan en dos minutos. No usa el puente de
+      // Mercado Libre ni un Chrome.
+      name: "currency-pc-games",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_pc_games.js",
+      cron_restart: "22 */4 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Lee en las FOTOS de los avisos de computadoras de Facebook lo que su texto no dice (la
       // captura de «Acerca de», la etiqueta, la factura): Claude Haiku transcribe y el lector del
       // directorio decide qué pieza es (docs/app/COMPUTADORAS.md, «Especificaciones leídas de las

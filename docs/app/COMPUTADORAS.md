@@ -74,6 +74,20 @@ sin su memoria la completa la descripción cuando es el mismo modelo.
 Medido sobre los 22.622 avisos guardados, lector viejo contra nuevo: 64 avisos pasan de «sin placa» a la suya,
 28 placas que no eran del equipo y se van, 11 procesadores corregidos y ningún cambio de RAM.
 
+### La memoria de la placa (28/12/2026)
+
+La mitad de las máquinas con placa dedicada no mostraba su memoria. Un aviso decía «RTX EVGA 2060 6gb» y «potencial
+de upgrade, ejemplo R7 5800x3d, rtx 3070»: la marca entre la serie y el número escondía la placa y la ficha tomaba la
+del ejemplo. Tres reglas:
+
+- La marca del ensamblador puede ir entre la serie y el número, y lo que se propone como mejora es ajeno.
+- «6gb» seguido de «Ram: 32gb» en el renglón siguiente es de la placa.
+- Si el aviso no la dice, `withFactoryVram` pone la única memoria con la que salió ese modelo (`vramInferred`; la
+  ficha lo aclara) o, si hubo varias, la menor (`vramFloorGb`). Las de notebook tienen su propia tabla.
+
+Medido sobre 7.126 avisos: máquinas con la memoria a la vista, de 733 a 1.146 de 1.510; 19 lecturas de placa
+cambiaron y las 19 eran correcciones.
+
 ## Precios por pieza (`classes/computadoras/parts.ts`)
 
 Identidades: `cpu:<modelo>`, `gpu:<modelo>[-<vram>gb]` + la base sin VRAM para los modelos que se
@@ -459,6 +473,28 @@ por última vez»).
   `ComparablesDialog.vue` y `ComparablesList.vue`.
 - Medido en producción el 24/12/2026: 209 grupos de iguales con 1.732 avisos (el mayor, 44) y 113
   piezas con precio usado (la mayor, 64). Por eso la lista no lleva tope ni páginas.
+
+## ¿Corre este juego? (28/12/2026)
+
+La sección «¿Corre tu juego?» de la ficha, el filtro «Juegos que corre» y las tools `can_computer_run_game` y
+`search_used_computers(games)` del MCP comparan un aviso con los requisitos que publica cada juego.
+
+- **De dónde salen**: `sync_pc_games.ts` lee la ficha pública de Steam (`appdetails`, sin clave) de los 3.000 juegos
+  más vendidos en Uruguay, 400 por corrida, cada 4 horas: la primera carga tarda unas 8 corridas y después sólo relee
+  a los 90 días. Los que no están en Steam (Fortnite, VALORANT, Minecraft…) están en `classes/pcgames/official.json`,
+  leídos a mano de la página de su editor.
+- **Cómo se comparan**: `requirements.ts` lleva cada renglón a la escala de `performance.ts` (el índice de la placa y
+  del procesador del directorio). Entre alternativas («i5-8500 / Ryzen 5 3500») vale la de menor índice; lo
+  recomendado nunca pide menos que lo mínimo. Se guarda el texto (`fields`) y los niveles se rehacen en cada corrida:
+  mejorar el lector no obliga a releer Steam.
+- **La regla vive dos veces** (`app/utils/pcGames.ts`): `pcNeedChecks` da el veredicto y `pcNeedMatch` el filtro de
+  Mongo. `pcGames.test.ts` las coteja máquina por máquina. En la ficha, un dato que falta es «Faltan datos», nunca
+  «No llega»; en el filtro ese aviso queda afuera. Los requisitos son de Windows: una Mac no entra.
+- **El filtro** (`juego`, hasta 6 y se piden todos; `juegoNivel=rec`) lo resuelve el servidor (`computerMatchOf`), así
+  que vale también para lo vendido y para «Avisarme». Un juego desconocido no devuelve avisos.
+- Es una estimación con lo que declara el vendedor: no dice cuadros por segundo.
+
+Vista previa: `npx ts-node sync_pc_games.ts --dry-run --limit=60 --json=<archivo>` y `PC_GAMES_PREVIEW_FILE=<archivo>`.
 
 ## Vista rápida y modo repaso (5/12/2026)
 

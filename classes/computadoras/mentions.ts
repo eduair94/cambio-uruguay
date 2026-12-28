@@ -19,11 +19,18 @@ const COMPARED =
 const NOT_INCLUDED =
   "(?:(?:permut[oae]r?|cambi[oae]r?)(?:\\s+(?:solo|unicamente))?\\s+por|(?:upgrade|actualizar(?:l[ao])?|actualizable|mejorar(?:\\s+el\\s+procesador)?)\\s+a|instala(?:r|le|rle|ndo)|meter(?:le)?|pon[eé]le|agr[eé]gale|soporta(?:\\s+hasta)?|(?:agrega(?:r|ndo)|pon(?:er|iendo)|suma(?:r|ndo)|coloca(?:r|ndo))(?:le)?|(?:use|usaba|usado|usada|probado|probada)\\s+con|tenia)";
 
+/** «Mucho potencial de upgrade, ejemplo R7 5800x3d, rtx 3070»: lo que se le podría poner, de cualquier clase. */
+const UPGRADE_IDEA = new RegExp(
+  `(?<![a-z0-9])((?:upgrade|actualiza(?:r|cion|ble)|mejoras?|ampliar|ampliable)\\b[^.;|]{0,30}?\\b(?:ejemplo|ej\\.?|como|tipo)\\s*:?)(\\s+(?:${GPU_MODEL}|${CPU_MODEL})(?:\\s*(?:,|/|-|\\+|\\by\\b|\\bo\\b)\\s*${LEAD}(?:${GPU_MODEL}|${CPU_MODEL}))*)`,
+  "g"
+);
+
 const FOREIGN = new RegExp(`(?<![a-z0-9])(${COMPARED}|${NOT_INCLUDED})(\\s+(?:${chain(GPU_MODEL)}|${chain(CPU_MODEL)}))`, "g");
 
 /** El texto sin las piezas ajenas: cada modelo comparado se cambia por `#`, que ningún `\s*` cruza. */
 export function withoutForeignParts(text: string): string {
-  return text.replace(FOREIGN, (_all, phrase: string, part: string) => phrase + "#".repeat(part.length));
+  const erase = (_all: string, phrase: string, part: string): string => phrase + "#".repeat(part.length);
+  return text.replace(UPGRADE_IDEA, erase).replace(FOREIGN, erase);
 }
 
 const CARD = "(?:(?:placa|tarjeta)\\s*(?:de\\s*)?(?:video|grafica)|grafica|gpu)";
