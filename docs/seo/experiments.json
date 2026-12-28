@@ -6307,7 +6307,7 @@
     },
     {
       "id": "negocios-directorio-por-rubro",
-      "shippedOn": "2026-12-27",
+      "shippedOn": "2026-12-28",
       "routes": [
         "/negocios-uruguay",
         "/negocios-uruguay/*"
@@ -6323,7 +6323,7 @@
     },
     {
       "id": "precios-dentista-pagina-nueva",
-      "shippedOn": "2026-12-27",
+      "shippedOn": "2026-12-28",
       "routes": [
         "/precios-dentista-uruguay"
       ],
