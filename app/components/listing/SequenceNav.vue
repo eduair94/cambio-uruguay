@@ -280,10 +280,14 @@ function cardMeta(item: ListingSequenceItem) {
     order: 1;
     margin: 0;
     text-align: center;
-    white-space: normal;
   }
   .listing-seq__step:last-child {
     order: 2;
+  }
+  /* A 360 px, con letra normal, «10 de 1.234» entra en un renglón sólo sin las flechas. */
+  .listing-seq__steps .listing-seq__step :deep(.v-btn__prepend),
+  .listing-seq__steps .listing-seq__step :deep(.v-btn__append) {
+    display: none;
   }
   .listing-seq__noun {
     position: absolute;

@@ -229,9 +229,14 @@ function openZone(zona: string) {
 .land-location__stage {
   min-height: 0;
 }
+.land-location__stage :deep(.locations-map-frame),
+.land-location__stage :deep(.leaflet-container) {
+  border-radius: 0;
+}
 .land-location__caption {
   margin: 0;
-  padding: var(--cu-space-3) var(--cu-dialog-gutter);
+  /* The header of a dialog starts at 20px. */
+  padding: var(--cu-space-3) 20px;
   padding-bottom: calc(var(--cu-space-3) + env(safe-area-inset-bottom, 0px));
 }
 </style>

@@ -408,9 +408,22 @@ for (const width of [360, 412]) {
     await expect(page.getByTestId('listing-sequence-back').first()).toBeVisible()
     await page.evaluate(() => scrollTo(0, 0))
     await shot(page, `ficha-desde-lista-${width}-light`)
+    // One line each: «Volver a los resultados», and «Anterior», «1 de 64», «Siguiente».
+    const lines = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate(node => {
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          return new Set([...range.getClientRects()].map(({ bottom }) => Math.round(bottom / 8)))
+            .size
+        })
+    expect(await lines('.listing-topbar__back .v-btn__content')).toBe(1)
+    expect(await lines('.listing-seq__where > span:last-child')).toBe(1)
     // The first photo began at 292 px (owner, 2026-12-27).
     const photo = (await page.locator('main img[src*="example.com/foto"]').first().boundingBox())!
-    expect(photo.y).toBeLessThan(230)
+    expect(photo.y).toBeLessThan(200)
     await expectNoSideScroll(page)
   })
 }

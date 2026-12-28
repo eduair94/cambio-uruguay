@@ -71,6 +71,9 @@ defineProps<{
 .listing-topbar__back.v-btn {
   min-height: 48px;
   font-size: 1rem;
+  /* En mayúsculas ocupaba dos renglones a 360 px. */
+  letter-spacing: normal;
+  text-transform: none;
 }
 @media (min-width: 600px) {
   .listing-topbar__back.v-btn {
