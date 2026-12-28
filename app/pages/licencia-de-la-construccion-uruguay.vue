@@ -340,12 +340,7 @@
               Las cifras que se buscaron y no se publican, con el motivo, porque un número sin una
               fuente vigente que lo sostenga no entra:
             </p>
-            <div v-for="item in unpublished" :key="item.id" class="constr-unpublished">
-              <p class="text-subtitle-2 font-weight-bold constr-unpublished-q">
-                {{ item.question }}
-              </p>
-              <p class="text-body-2 constr-prose">{{ item.why }}</p>
-            </div>
+            <FaqPanels :items="unpublished" />
           </section>
 
           <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -410,7 +405,11 @@ const postponements = POSTPONEMENT_RULES
 const aucComponents = AUC_COMPONENTS
 const conditions = CONSTRUCTION_CONDITIONS
 const channels = CONSTRUCTION_PAYMENT_CHANNELS
-const unpublished = CONSTRUCTION_UNPUBLISHED
+const unpublished = CONSTRUCTION_UNPUBLISHED.map(({ id, question, why }) => ({
+  id,
+  question,
+  answer: why,
+}))
 const faqs = CONSTRUCTION_FAQ
 const sources = CONSTRUCTION_SOURCES
 
@@ -644,15 +643,6 @@ useHead(() => ({
 
 .constr-panels {
   margin-top: 12px;
-}
-
-.constr-unpublished {
-  margin-top: 16px;
-}
-
-.constr-unpublished-q {
-  margin-top: 0;
-  margin-bottom: 4px;
 }
 
 .constr-table th,

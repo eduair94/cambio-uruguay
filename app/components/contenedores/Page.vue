@@ -135,7 +135,7 @@ su guía (docs/app/CONTENEDORES.md).
       </BulletList>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" />
 
     <DirectoryCoverageDialog
       v-model:open="coverageOpen"

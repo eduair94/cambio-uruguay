@@ -48,7 +48,7 @@ describe("lo que un documento fresco todavía esconde", () => {
   });
 
   it("una lista oficial con edición nueva, vencida o que ya no se encuentra", () => {
-    const list = { id: "facultad", label: "lista de la Facultad", url: "https://odon.uy/a.pdf", validTo: "2026-12-31", askedAt: "2026-12-24", seenAt: "2026-12-24", newer: null };
+    const list = { id: "facultad", label: "lista de la Facultad", url: "https://odon.uy/a.pdf", validTo: "2026-12-31", askedAt: "2026-12-24", seenAt: "2026-12-24", newer: null, known: [] };
     expect(staleLists([list, { ...list, validTo: null }], NOW)).toEqual([]);
     expect(staleLists([{ ...list, newer: "https://odon.uy/b.pdf" }], NOW)).toEqual(["lista de la Facultad: hay una edición más nueva, https://odon.uy/b.pdf"]);
     expect(staleLists([list], new Date("2027-01-02T13:26:00Z"))).toEqual(["lista de la Facultad: la que usamos regía hasta el 2026-12-31"]);

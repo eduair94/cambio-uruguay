@@ -2076,7 +2076,8 @@
     "schoolBonus": "Kooliboonus",
     "professionalStamp": "Kutsealane tempelmark: hind",
     "carResale": "Autod, millel on edasimüügiväärtus",
-    "usdPurchase": "Kaardiga dollarites maksmine"
+    "usdPurchase": "Kaardiga dollarites maksmine",
+    "electricCarCompare": "Võrdle elektriautosid"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay saidikaart",

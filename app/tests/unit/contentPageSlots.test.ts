@@ -2,6 +2,7 @@ import * as vue from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
 import type { ContentPageMeta } from '../../utils/contentPage'
+import * as faqEntries from '../../utils/faqEntries'
 import * as pageSeo from '../../utils/pageSeo'
 import { compileComponent, evaluateComponent } from './helpers/sfc'
 
@@ -35,6 +36,7 @@ const globals = {
 const modules = {
   '~/utils/pageSeo': pageSeo,
   '~/utils/format': { formatIsoDay: (day: string) => day },
+  '~/utils/faqEntries': faqEntries,
 }
 
 const KIT = {

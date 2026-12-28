@@ -201,19 +201,7 @@
             <h2 id="preguntas-frecuentes" class="cu-section-title guide-anchor mb-3" tabindex="-1">
               {{ readingT('guideReading.faqs') }}
             </h2>
-            <VExpansionPanels variant="accordion" class="guide-faq-panels">
-              <VExpansionPanel v-for="(faq, i) in guide.faqs" :key="i">
-                <VExpansionPanelTitle class="font-weight-medium">
-                  {{ glueFigures(faq.q) }}
-                </VExpansionPanelTitle>
-                <VExpansionPanelText>
-                  <ProseText
-                    class="text-body-1 text-grey-lighten-1 guide-prose mb-0"
-                    :text="glueFigures(faq.a)"
-                  />
-                </VExpansionPanelText>
-              </VExpansionPanel>
-            </VExpansionPanels>
+            <FaqPanels :items="faqItems" />
           </section>
 
           <!-- Sources: primary references for any legal figure stated above -->
@@ -338,6 +326,9 @@ const guide = computed(() =>
 // The topic hub this guide belongs to, if any — the spoke → hub backlink.
 const hub = computed(() => (current.value ? getHub(current.value.theme) : hubOfGuide(slug.value)))
 const adsOn = computed(() => adDensityForPath(route.path) !== 'none')
+const faqItems = computed(() =>
+  (guide.value?.faqs ?? []).map(faq => ({ q: glueFigures(faq.q), a: glueFigures(faq.a) }))
+)
 const sectionIds = computed(() => guideSectionIds(guide.value?.sections ?? []))
 /** Dónde explica la guía la jubilación mínima: la calculadora enlaza ahí a quien cobra cerca. */
 const minimumAnchor = computed(() => {
@@ -551,15 +542,6 @@ useHead({
 .guide-blocks > :deep(:is(p, ul)) {
   max-width: var(--cu-measure);
   line-height: 1.7;
-}
-
-/* FAQ question: multi-line titles were cramped (Vuetify's default title
-   line-height is tight). Give them breathing room top/bottom and per-line. */
-.guide-faq-panels :deep(.v-expansion-panel-title) {
-  line-height: 1.5;
-  padding-top: 0.85rem;
-  padding-bottom: 0.85rem;
-  min-height: 3.25rem;
 }
 
 .guide-table th,

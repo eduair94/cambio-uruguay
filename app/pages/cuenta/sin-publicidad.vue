@@ -582,97 +582,14 @@
 
     <section class="cu-gap-above sin-publicidad__faq" aria-labelledby="sp-faq">
       <h2 id="sp-faq" class="cu-block-title mb-3">Preguntas</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel title="¿Es una suscripción?">
-          <VExpansionPanelText>
-            Si elegís «Una vez», no: pagás una vez, la cuenta queda sin anuncios
-            {{ AD_FREE_MONTHS }} meses y no hay cobros automáticos. Si elegís «Todos los meses», sí:
-            {{ PROVIDER_LABEL[provider].name }} te cobra el plan cada mes hasta que lo canceles. La
-            tarjeta la guarda el medio de pago, nunca nosotros.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-        <VExpansionPanel title="¿Qué es ser socio fundador?">
-          <VExpansionPanelText>
-            El precio de lanzamiento del aporte mensual: el plan Lector a
-            {{ formatAdFreeAmount(AD_FREE_FOUNDER.price.UYU, 'UYU') }} (o
-            {{ formatAdFreeAmount(AD_FREE_FOUNDER.price.USD, 'USD') }}) por mes en vez de
-            {{ formatAdFreeAmount(AD_FREE_MONTHLY_PRICE.lector.UYU, 'UYU') }}, sólo para los
-            primeros {{ AD_FREE_FOUNDER.spots }} y hasta el
-            {{ founderCloseDate(AD_FREE_FOUNDER.endsAt) }}. Un lugar se ocupa con el primer cobro, y
-            el contador de esta página cuenta pagos reales. El precio se mantiene mientras la
-            suscripción siga activa; si la cancelás, un aporte nuevo va al precio normal.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-        <VExpansionPanel title="¿Cómo cancelo el aporte mensual?">
-          <VExpansionPanelText>
-            En esta página, con tu cuenta iniciada: «Dejar de aportar todos los meses». No se te
-            cobra más, y lo que ya pagaste sigue hasta el final de su mes. También podés cancelarlo
-            desde Mercado Pago o PayPal; acá se ve solo.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-        <VExpansionPanel title="Pagué sin cuenta, ¿cómo lo activo?">
-          <VExpansionPanelText>
-            Al volver del pago te pedimos iniciar sesión, y el aporte queda en esa cuenta. Si
-            cerraste la página o pagaste desde otro dispositivo, entrá con una cuenta cuyo correo
-            sea el mismo que usaste en Mercado Pago o PayPal: se activa solo. Si no, volvé a esta
-            página en el mismo navegador donde pagaste, o
-            <NuxtLink :to="localePath('/contacto')">escribinos</NuxtLink>.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-        <VExpansionPanel :title="`¿Qué pasa cuando terminan los ${AD_FREE_MONTHS} meses?`">
-          <VExpansionPanelText>
-            Vuelven los anuncios. Si querés, podés aportar de nuevo; si lo hacés antes de que
-            termine, los {{ AD_FREE_MONTHS }} meses nuevos se suman al final de los que te quedan.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-        <VExpansionPanel title="¿Cómo se decide mi plan?">
-          <VExpansionPanelText>
-            El aporte mensual te da el plan que elegiste. Los cobros mensuales no se suman para
-            cambiar de nivel. Para los pagos únicos se suma lo que aportaste en la misma moneda en
-            los últimos {{ AD_FREE_MONTHS }} meses. Los mínimos son {{ planLadder('UYU') }} por
-            Mercado Pago, o {{ planLadder('USD') }} por PayPal. Si hacés otro pago único, se suma.
-            En Empresa las descargas de las mesas de contactos llegan a {{ EMPRESA_ROWS }} filas y
-            {{ EMPRESA_PER_HOUR }} veces por hora, tus claves de la
-            <NuxtLink :to="localePath('/empresas')">API</NuxtLink> pasan al cupo Empresa y se abre
-            el monitor de competencia con una clave activa. Cuando termina el plan, las claves que
-            pasaron a Empresa con tu aporte vuelven al cupo gratis.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-        <VExpansionPanel title="Pagué en Abitab o RedPagos, ¿cuándo se activa?">
-          <VExpansionPanelText>
-            Cuando Mercado Pago acredita el pago, en general en el mismo día. No tenés que hacer
-            nada: la cuenta queda sin anuncios sola.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-        <VExpansionPanel title="Aporté y sigo viendo anuncios">
-          <VExpansionPanelText>
-            Fijate de haber iniciado sesión con la misma cuenta en ese dispositivo y recargá la
-            página. Si el pago quedó pendiente, se activa cuando se acredite. Si sigue igual,
-            <NuxtLink :to="localePath('/contacto')">escribinos</NuxtLink>.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-        <VExpansionPanel title="¿Me devuelven el aporte si me arrepiento?">
-          <VExpansionPanelText>
-            Sí. <NuxtLink :to="localePath('/contacto')">Escribinos</NuxtLink> dentro de los 5 días
-            hábiles del pago y te lo devolvemos completo, como prevé la ley de relaciones de consumo
-            (Ley 17.250, artículo 16). Al devolverlo, vuelven los anuncios.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-        <VExpansionPanel title="¿Qué datos guardan?">
-          <VExpansionPanelText>
-            El monto, la fecha, el medio de pago y el identificador del pago que nos da Mercado Pago
-            o PayPal, asociados a tu cuenta. Los datos de la tarjeta los maneja el medio de pago:
-            nosotros nunca los vemos. Más en la
-            <NuxtLink :to="localePath('/privacidad')">política de privacidad</NuxtLink>.
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="questions" />
     </section>
   </VContainer>
 </template>
 
 <script setup lang="ts">
 import { scrollMotion } from '~/utils/motionPresets'
+import type { FaqInput } from '~/utils/faqEntries'
 import type { AdFreeSummary } from '~/composables/useAdFree'
 import {
   adFreeItems,
@@ -783,6 +700,81 @@ function planLadder(currency: AdFreeCurrency): string {
   )
   return `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}`
 }
+
+const contactLink = { to: '/contacto', label: 'Escribinos' }
+
+/** A computed list: the first answer names the payment method the reader has selected. */
+const questions = computed<FaqInput[]>(() => [
+  {
+    question: '¿Es una suscripción?',
+    answer:
+      'Lo elegís vos:\n' +
+      `- «Una vez»: no. Pagás una vez, la cuenta queda sin anuncios ${AD_FREE_MONTHS} meses y no hay cobros automáticos.\n` +
+      `- «Todos los meses»: sí. ${PROVIDER_LABEL[provider.value].name} te cobra el plan cada mes hasta que lo canceles.\n` +
+      'La tarjeta la guarda el medio de pago, nunca nosotros.',
+  },
+  {
+    question: '¿Qué es ser socio fundador?',
+    answer:
+      `El precio de lanzamiento del aporte mensual: el plan Lector a ${formatAdFreeAmount(AD_FREE_FOUNDER.price.UYU, 'UYU')} (o ${formatAdFreeAmount(AD_FREE_FOUNDER.price.USD, 'USD')}) por mes en vez de ${formatAdFreeAmount(AD_FREE_MONTHLY_PRICE.lector.UYU, 'UYU')}.\n` +
+      `- Cupo: los primeros ${AD_FREE_FOUNDER.spots}, hasta el ${founderCloseDate(AD_FREE_FOUNDER.endsAt)}. Un lugar se ocupa con el primer cobro, y el contador de esta página cuenta pagos reales.\n` +
+      '- Duración: el precio se mantiene mientras la suscripción siga activa. Si la cancelás, un aporte nuevo va al precio normal.',
+  },
+  {
+    question: '¿Cómo cancelo el aporte mensual?',
+    answer:
+      'En esta página, con tu cuenta iniciada: «Dejar de aportar todos los meses».\n' +
+      'No se te cobra más, y lo que ya pagaste sigue hasta el final de su mes. También podés cancelarlo desde Mercado Pago o PayPal; acá se ve solo.',
+  },
+  {
+    question: 'Pagué sin cuenta, ¿cómo lo activo?',
+    answer:
+      'Al volver del pago te pedimos iniciar sesión, y el aporte queda en esa cuenta. Si cerraste la página o pagaste desde otro dispositivo:\n' +
+      '- Entrá con una cuenta cuyo correo sea el mismo que usaste en Mercado Pago o PayPal: se activa solo.\n' +
+      '- Si no, volvé a esta página en el mismo navegador donde pagaste, o escribinos.',
+    link: contactLink,
+  },
+  {
+    question: `¿Qué pasa cuando terminan los ${AD_FREE_MONTHS} meses?`,
+    answer: `Vuelven los anuncios. Si querés, podés aportar de nuevo; si lo hacés antes de que termine, los ${AD_FREE_MONTHS} meses nuevos se suman al final de los que te quedan.`,
+  },
+  {
+    question: '¿Cómo se decide mi plan?',
+    answer:
+      'Depende de cómo aportás:\n' +
+      '- Todos los meses: tenés el plan que elegiste. Los cobros mensuales no se suman para cambiar de nivel.\n' +
+      `- Pagos únicos: se suma lo que aportaste en la misma moneda en los últimos ${AD_FREE_MONTHS} meses. Los mínimos son ${planLadder('UYU')} por Mercado Pago, o ${planLadder('USD')} por PayPal.\n` +
+      `En Empresa las descargas de las mesas de contactos llegan a ${EMPRESA_ROWS} filas y ${EMPRESA_PER_HOUR} veces por hora, tus claves de la API pasan al cupo Empresa y se abre el monitor de competencia con una clave activa.\n` +
+      'Cuando termina el plan, las claves que pasaron a Empresa con tu aporte vuelven al cupo gratis.',
+    link: { to: '/empresas', label: 'La API para empresas' },
+  },
+  {
+    question: 'Pagué en Abitab o RedPagos, ¿cuándo se activa?',
+    answer:
+      'Cuando Mercado Pago acredita el pago, en general en el mismo día. No tenés que hacer nada: la cuenta queda sin anuncios sola.',
+  },
+  {
+    question: 'Aporté y sigo viendo anuncios',
+    answer:
+      'Fijate de haber iniciado sesión con la misma cuenta en ese dispositivo y recargá la página.\n' +
+      'Si el pago quedó pendiente, se activa cuando se acredite. Si sigue igual, escribinos.',
+    link: contactLink,
+  },
+  {
+    question: '¿Me devuelven el aporte si me arrepiento?',
+    answer:
+      'Sí. Escribinos dentro de los 5 días hábiles del pago y te lo devolvemos completo, como prevé la ley de relaciones de consumo (Ley 17.250, artículo 16).\n' +
+      'Al devolverlo, vuelven los anuncios.',
+    link: contactLink,
+  },
+  {
+    question: '¿Qué datos guardan?',
+    answer:
+      'El monto, la fecha, el medio de pago y el identificador del pago que nos da Mercado Pago o PayPal, asociados a tu cuenta.\n' +
+      'Los datos de la tarjeta los maneja el medio de pago: nosotros nunca los vemos.',
+    link: { to: '/privacidad', label: 'Política de privacidad' },
+  },
+])
 
 /** Dearest first (the anchor); each plan says who it is for and what it adds, in its own words. */
 const PLANS_SHOWN: { id: AdFreePlan; name: string; for: string; lines: string[] }[] = [

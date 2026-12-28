@@ -54,6 +54,8 @@ export interface RentFaqEntry {
   cat: RentFaqCategoryId
   /** Primary source backing the answer, when there is a specific one. */
   sourceUrl?: string
+  /** A page of this site that goes on from here. */
+  link?: { to: string; label: string }
 }
 
 // NOTE: entries are appended by category below. The gap topics mined from Reddit
@@ -82,8 +84,11 @@ export const RENT_FAQ: readonly RentFaqEntry[] = Object.freeze([
   {
     cat: 'garantias',
     q: '¿Estoy en el clearing, puedo alquilar igual?',
-    a: 'Sí. El seguro de alquiler te rechaza porque revisa tu historial (es excluyente), pero el depósito, el dueño directo, un garante y el régimen sin garantía no dependen de tu clearing, y la garantía estatal FGA lo tolera dentro de límites. Tenemos una guía dedicada a alquilar estando en el clearing.',
-    sourceUrl: 'https://cambio-uruguay.com/alquilar-estando-en-clearing',
+    a: 'Sí. El seguro de alquiler te rechaza porque revisa tu historial (es excluyente), pero el depósito, el dueño directo, un garante y el régimen sin garantía no dependen de tu clearing, y la garantía estatal FGA lo tolera dentro de límites.',
+    link: {
+      to: '/alquilar-estando-en-clearing',
+      label: 'Guía para alquilar estando en el clearing',
+    },
   },
 
   // --- Depósito ---

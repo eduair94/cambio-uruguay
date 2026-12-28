@@ -163,7 +163,7 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
       </BulletList>
     </PageSection>
 
-    <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
+    <FaqSection :items="FAQ" heading="Preguntas frecuentes" :ad="false" />
 
     <DirectoryCoverageDialog
       v-model:open="coverageOpen"

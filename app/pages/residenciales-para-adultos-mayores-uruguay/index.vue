@@ -153,7 +153,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
         </div>
       </PageSection>
 
-      <FaqSection :items="RESIDENCIALES_FAQ" heading="Preguntas frecuentes" expanded />
+      <FaqSection :items="RESIDENCIALES_FAQ" heading="Preguntas frecuentes" />
 
       <div class="rs-end">
         <PageNextSteps :links="RESIDENCIALES_NEXT" />

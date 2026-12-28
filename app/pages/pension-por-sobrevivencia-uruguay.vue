@@ -199,7 +199,7 @@
     <!-- El FAQPage de JSON-LD lo emite este componente (`useFaqSchema`): por eso el `@graph`
          de abajo lleva sólo el BreadcrumbList y el Article. Dos nodos FAQPage en una misma
          página no es el doble de datos estructurados, es un conflicto. -->
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis survivor-prose mb-2">

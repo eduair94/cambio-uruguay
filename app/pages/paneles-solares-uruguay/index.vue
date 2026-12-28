@@ -241,7 +241,7 @@ docs/app/PANELES_SOLARES.md.
       </p>
     </section>
 
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

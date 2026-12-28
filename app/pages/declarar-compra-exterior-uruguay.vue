@@ -258,14 +258,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-3">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="faq in faqs" :key="faq.q">
-          <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <ProseText html class="mb-0" :text="faq.a" />
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" html />
     </section>
 
     <section class="cu-gap-below" aria-labelledby="fuentes">

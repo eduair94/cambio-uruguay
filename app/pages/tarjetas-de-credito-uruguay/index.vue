@@ -438,7 +438,6 @@
     <FaqSection
       :items="faq"
       heading="Preguntas frecuentes sobre anualidad, puntos y tasas"
-      expanded
       :ad="false"
     />
 

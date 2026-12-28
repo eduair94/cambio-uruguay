@@ -735,7 +735,7 @@
       </VRow>
     </section>
 
-    <FaqBlock heading="Preguntas frecuentes sobre préstamos en Uruguay" :items="FAQ" expanded />
+    <FaqBlock heading="Preguntas frecuentes sobre préstamos en Uruguay" :items="FAQ" />
 
     <!-- Sources -->
     <section class="mt-4">

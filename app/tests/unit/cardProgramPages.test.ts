@@ -216,7 +216,7 @@ describe('the FAQ quotes the ficha instead of paraphrasing it', () => {
       expect(answer('canje')).toBe(ensurePeriod(program.redemptionNote))
       expect(answer('costo')).toBe(ensurePeriod(program.feeNote))
       expect(answer('descuentos')).toBe(ensurePeriod(program.discountNote))
-      expect(answer('ranking')).toContain(`puesto ${page.rank} de ${page.of}`)
+      expect(answer('ranking')).toContain(`Puesto ${page.rank} de ${page.of}`)
       const ids = page.faq.map(item => item.id)
       expect(new Set(ids).size).toBe(ids.length)
       for (const item of page.faq) expect(item.question.endsWith('?')).toBe(true)

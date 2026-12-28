@@ -1176,13 +1176,7 @@
         lo que se puede verificar contra una fuente primaria. Lo que sigue no lo sabemos —
         <strong>y por eso no lo inventamos</strong>.
       </p>
-      <div v-for="(u, i) in unknowns" :key="i" class="unknown">
-        <div class="unknown-q">
-          <VIcon size="16" color="primary" class="mr-1">mdi-help-circle-outline</VIcon>
-          <span>{{ u.q }}</span>
-        </div>
-        <ProseText class="unknown-a mb-0" :text="u.a" />
-      </div>
+      <FaqPanels :items="unknowns" />
     </VCard>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -2535,25 +2529,6 @@ useHead(() => ({
   border-radius: 16px;
   background: rgba(var(--v-theme-primary), 0.04);
 }
-.unknown {
-  padding: 12px 0;
-  border-bottom: 1px dashed rgba(var(--v-border-color), 0.2);
-}
-.unknown:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-.unknown-q {
-  font-weight: 700;
-  font-size: var(--cu-font-list);
-  margin-bottom: 4px;
-}
-.unknown-a {
-  font-size: var(--cu-font-list);
-  line-height: 1.65;
-  opacity: 0.9;
-}
-
 /* ── Ciclo de vida / IVA de las compras ── */
 .explainer {
   padding-top: 20px;

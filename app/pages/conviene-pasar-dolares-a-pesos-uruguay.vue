@@ -383,12 +383,7 @@
     <!-- Preguntas -->
     <section class="faq mb-4" aria-labelledby="faq-h">
       <h2 id="faq-h" class="section-title cu-section-title">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion" flat class="faq-panels">
-        <VExpansionPanel v-for="f in faqs" :key="f.q">
-          <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText><ProseText html class="mb-0" :text="f.a" /></VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" html />
     </section>
   </VContainer>
 </template>
@@ -1201,12 +1196,6 @@ useHead(() => ({
   margin-top: 24px;
   font-size: 0.8rem;
   max-width: 96ch;
-}
-
-.faq-panels {
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  overflow: hidden;
 }
 
 /* ── Responsive ── */

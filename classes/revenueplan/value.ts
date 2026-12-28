@@ -778,6 +778,8 @@ export const CONTENIDO_PATHS = new Set([
   "/mejores-autos-para-revender-uruguay",
   // 2026-12-27: página nueva, clasificada en el mismo commit que la publica.
   "/comprar-en-dolares-con-tarjeta-uruguay",
+  // 2026-12-27: página nueva, clasificada en el mismo commit que la publica.
+  "/comparar-autos-electricos-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

@@ -194,7 +194,7 @@
       </v-card-text>
     </v-card>
 
-    <FaqSection :items="SOCIOS_FAQ" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="SOCIOS_FAQ" heading="Preguntas frecuentes" />
   </v-container>
 </template>
 

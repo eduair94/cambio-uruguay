@@ -217,7 +217,7 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
       </BulletList>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" />
 
     <DirectoryCoverageDialog
       v-model:open="coverageOpen"

@@ -119,17 +119,7 @@
     <!-- FAQ -->
     <VCard v-if="faq && faq.length" variant="flat" class="tool-section cu-panel mt-6 pa-5">
       <h2 class="cu-block-title mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="(item, i) in faq" :key="i" :title="item.q">
-          <template #text>
-            <ProseText
-              class="text-body-2 text-grey-lighten-1"
-              style="line-height: 1.7"
-              :text="item.a"
-            />
-          </template>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faq" />
     </VCard>
 
     <!-- Related tools -->

@@ -293,10 +293,7 @@
               Cinco datos que los resúmenes de este tema publican y acá no van, con el motivo al
               lado. El primero es el más repetido de todos.
             </p>
-            <div v-for="item in unpublished" :key="item.id" class="inc-unpublished mb-3">
-              <p class="text-subtitle-2 font-weight-bold inc-unpublished-q">{{ item.what }}</p>
-              <p class="text-body-2 inc-prose inc-unpublished-a">{{ item.why }}</p>
-            </div>
+            <FaqPanels :items="unpublished" />
           </section>
 
           <!-- 12. Seguir por acá -->
@@ -390,7 +387,11 @@ const complements = INCAPACITY_COMPLEMENTS
 const childConditions = INCAPACITY_CHILD_CONDITIONS
 const evaluationDocs = INCAPACITY_EVALUATION_DOCS
 const controls = INCAPACITY_CONTROLS
-const unpublished = INCAPACITY_UNPUBLISHED
+const unpublished = INCAPACITY_UNPUBLISHED.map(({ id, what, why }) => ({
+  id,
+  question: what,
+  answer: why,
+}))
 const faqs = INCAPACITY_FAQ
 const sources = INCAPACITY_SOURCES
 
@@ -588,20 +589,6 @@ useHead(() => ({
   .inc-dl dd {
     margin-bottom: 0.6rem;
   }
-}
-
-.inc-unpublished {
-  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding-left: 0.9rem;
-}
-
-.inc-unpublished-q,
-.inc-unpublished-a {
-  margin-top: 0;
-}
-
-.inc-unpublished-q {
-  margin-bottom: 0.25rem;
 }
 
 .inc-sources-title {

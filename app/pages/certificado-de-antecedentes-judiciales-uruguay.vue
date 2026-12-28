@@ -171,10 +171,7 @@
               Son preguntas reales que la ficha oficial no responde. Preferimos decir que no las
               sabemos antes que copiar un número de un blog.
             </p>
-            <div v-for="item in unpublished" :key="item.question" class="caj-unpublished mb-3">
-              <p class="text-subtitle-2 font-weight-bold caj-unpublished-q">{{ item.question }}</p>
-              <ProseText class="text-body-2 caj-prose caj-unpublished-a" :text="item.answer" />
-            </div>
+            <FaqPanels :items="unpublished" />
           </section>
 
           <!-- 7. Fuentes -->
@@ -398,14 +395,6 @@ useHead(() => ({
 
 .caj-table th {
   white-space: nowrap;
-}
-
-.caj-unpublished-q {
-  margin-block: 0;
-}
-
-.caj-unpublished-a {
-  margin-top: 4px;
 }
 
 .caj-sources-title {

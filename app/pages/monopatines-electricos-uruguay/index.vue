@@ -336,7 +336,7 @@
 
     <!-- `:ad="false"`: la segunda unidad de la página ya la pone el directorio, en la grilla
          (components/feed/Ad.vue). Con las dos, la página pasaría el tope de maxAdSlots. -->
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :ad="false" />
 
     <!-- ── Otras páginas ─────────────────────────────────────────────────── -->
     <section class="catalog-section related" aria-labelledby="related-title">

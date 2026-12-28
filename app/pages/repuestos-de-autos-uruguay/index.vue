@@ -80,13 +80,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
     </RepuestosDirectory>
 
     <!-- :ad="false": el directorio ya lleva su unidad en la grilla. -->
-    <FaqSection
-      :items="faq"
-      heading="Preguntas frecuentes"
-      :expanded="true"
-      :ad="false"
-      class="cu-gap-above mb-8"
-    />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" class="cu-gap-above mb-8" />
   </VContainer>
 </template>
 

@@ -61,6 +61,14 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-27',
     kind: 'nuevo',
+    title: 'Comparar autos eléctricos 0 km',
+    body: 'Yuan Plus, Aion V, ORA 5 y EX5 lado a lado: elegís los autos y qué te importa, y ves cuál gana, con el precio de los avisos, la autonomía medida en ruta y lo bueno y lo malo de cada uno.',
+    to: '/comparar-autos-electricos-uruguay',
+    origin: 'comunidad',
+  },
+  {
+    date: '2026-12-27',
+    kind: 'nuevo',
     title: 'Oportunidades de compra para alquilar',
     body: 'Las viviendas en venta que, alquiladas, dejan más que lo usual en su zona, ordenadas por lo que queda al año después de gastos. Cada una dice qué alquiler contamos, con qué avisos lo comparamos y qué revisar antes de comprar.',
     to: '/oportunidades-compra-para-alquilar-uruguay',

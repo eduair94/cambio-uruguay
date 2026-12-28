@@ -300,10 +300,7 @@
           <!-- 6. Lo que no publicamos -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Lo que esta página no dice, y por qué</h2>
-            <div v-for="item in unpublished" :key="item.id" class="mb-3">
-              <p class="text-body-2 font-weight-bold itp-unpublished-q mb-1">{{ item.what }}</p>
-              <p class="text-body-2 itp-prose">{{ item.why }}</p>
-            </div>
+            <FaqPanels :items="unpublished" />
           </section>
 
           <!-- 7. Relacionadas -->
@@ -397,7 +394,11 @@ const rates = ITP_RATES
 const criteria = IRPF_CRITERIA
 const deadlines = ITP_DEADLINES
 const exemptions = ITP_EXEMPTIONS
-const unpublished = ITP_UNPUBLISHED
+const unpublished = ITP_UNPUBLISHED.map(({ id, what, why }) => ({
+  id,
+  question: what,
+  answer: why,
+}))
 const faqs = ITP_FAQ
 const sources = ITP_SOURCES
 
@@ -567,10 +568,6 @@ useHead(() => ({
 .itp-subhead {
   margin-top: 24px;
   margin-bottom: 8px;
-}
-
-.itp-unpublished-q {
-  margin-top: 0;
 }
 
 .itp-table th,

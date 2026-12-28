@@ -319,6 +319,12 @@
           <strong>fecha de entrega y el precio queden por escrito</strong>
           en la reserva. Ante un vacío normativo, un papel firmado vale más que una promesa verbal.
         </p>
+        <p class="text-body-2 mt-3 mb-0">
+          ¿Todavía no elegiste? Mirá la
+          <NuxtLink :to="localePath('/comparar-autos-electricos-uruguay')"
+            >comparación de los eléctricos más vendidos</NuxtLink
+          >.
+        </p>
       </VCard>
     </section>
 
@@ -493,6 +499,8 @@ import {
 } from '~/utils/electricVehicleTax'
 
 type PropulsionChoice = 'electric' | 'hybrid-a' | 'hybrid-b' | 'hybrid-c'
+
+const localePath = useLocalePath()
 
 const propulsionChoice = ref<PropulsionChoice>('electric')
 const customsValueUsd = ref(15_000)

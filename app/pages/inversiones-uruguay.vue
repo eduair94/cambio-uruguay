@@ -688,7 +688,7 @@
 
     <!-- Las preguntas que antes sólo estaban en el JSON-LD. FaqSection emite el FAQPage; la página
          ya pone su propia unidad in-article, así que la del bloque va apagada. -->
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded :ad="false" class="mb-6" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" class="mb-6" />
 
     <!-- Disclaimer -->
     <VAlert

@@ -39,6 +39,7 @@ import {
   lowerFirst,
   nearest,
   normalizeSpaces,
+  rankingAnswer,
   scoreSummary,
   uniqueSources,
   type EntityFact,
@@ -131,21 +132,6 @@ export interface DebitCardPageModel {
   sources: EntitySource[]
   /** What the rubric alone gives; only while an incident caps the published score. */
   cappedFrom: number | null
-}
-
-/** "cobra 2,5% + US$ 0,50 fijo + IVA por compra en el exterior", from the ficha's own fields. */
-export function commissionPhrase(card: DebitCard): string {
-  if (card.comisionExteriorPct === null) {
-    return 'no publica una comisión oficial por compra en el exterior'
-  }
-  const fixed = card.cargoFijoUsd ?? 0
-  if (card.comisionExteriorPct === 0 && fixed === 0) {
-    return 'no cobra comisión por compra en el exterior'
-  }
-  const parts = [`${formatNumberEs(card.comisionExteriorPct)}%`]
-  if (fixed > 0) parts.push(`${formatUsd(fixed)} fijo`)
-  if (card.ivaSobreComision) parts.push('IVA')
-  return `cobra ${parts.join(' + ')} por compra en el exterior`
 }
 
 /** The commission as the figure that opens the description: `2,5% + US$ 0,50 fijo + IVA de comisión`. */
@@ -289,6 +275,24 @@ function exampleFor(card: DebitCard, table: readonly ExampleRow[]): DebitExample
   }
 }
 
+/** A note of the catalogue with each sentence on its own line, the shape an answer is read in. */
+const sentenceLines = (note: string) =>
+  ensurePeriod(normalizeSpaces(note)).replace(/([^.]{3}[.)]) (?=[A-ZÁÉÍÓÚ¿¡])/g, '$1\n')
+
+/** The worked purchase: the commission first, since it is the question, and then the sum. */
+function exampleAnswer(card: DebitCard, example: DebitExample, conversionNote: string): string {
+  if (!example.comisionUsd && !example.ivaUsd)
+    return `Nada: ${card.name} no cobra comisión por compra en el exterior.\n${conversionNote}`
+  const commission = formatUsd(example.comisionUsd)
+  return [
+    example.ivaUsd
+      ? `${commission} de comisión, más ${formatUsd(example.ivaUsd)} de IVA.`
+      : `${commission} de comisión. ${ivaSentence(card)}`,
+    `- Total con la compra: ${formatUsd(example.subtotalUsd)}, antes de convertir.`,
+    `- ${conversionNote}`,
+  ].join('\n')
+}
+
 /** Build the page model for one card. Throws for a card with no slug: CI catches it. */
 export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
   const path = debitCardPagePath(card.id)
@@ -317,7 +321,7 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
   // below still add up to something the reader can check.
   const incident = activeIncident(card.id)
   const summary = incident
-    ? `Por la rúbrica suma ${self.rubricScore} puntos; mientras dure el incidente queda en ${self.overall} y la tarjeta va última. ${scoreSummary(scores)}`
+    ? `Por la rúbrica suma ${self.rubricScore} puntos; mientras dure el incidente queda en ${self.overall} y la tarjeta va última.`
     : scoreSummary(scores)
 
   const title = fitTitle([
@@ -393,9 +397,13 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
         {
           id: 'incidente',
           question: `¿Qué funciona hoy de ${name}?`,
-          answer: normalizeSpaces(
-            `${incident.summary} Funciona: ${joinSpanishList(incident.works.map(lowerFirst))}. No funciona: ${joinSpanishList(incident.down.map(lowerFirst))}.`
-          ),
+          answer: [
+            normalizeSpaces(incident.summary),
+            'Funciona:',
+            ...incident.works.map(item => `- ${item}`),
+            'No funciona:',
+            ...incident.down.map(item => `- ${item}`),
+          ].join('\n'),
         },
       ]
     : []
@@ -405,45 +413,33 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     {
       id: 'comision-exterior',
       question: `¿Cuánto cobra ${name} por comprar en el exterior?`,
-      answer: normalizeSpaces(`${name} ${commissionPhrase(card)}. ${ensurePeriod(card.feeNote)}`),
+      answer: sentenceLines(card.feeNote),
     },
   ]
   if (example) {
     faq.push({
       id: 'compra-de-ejemplo',
       question: `¿Cuánto pagás de comisión en una compra de US$ ${DEBIT_EXAMPLE_USD} con ${name}?`,
-      answer: normalizeSpaces(
-        `${
-          example.comisionUsd === 0 && example.ivaUsd === 0
-            ? `Nada: ${name} no cobra comisión por compra en el exterior, así que la compra queda en ${formatUsd(
-                example.subtotalUsd
-              )} antes de convertir.`
-            : `${formatUsd(example.comisionUsd)} de comisión${
-                example.ivaUsd > 0 ? ` y ${formatUsd(example.ivaUsd)} de IVA sobre ella` : ''
-              }: la compra queda en ${formatUsd(example.subtotalUsd)} antes de convertir.`
-        } ${conversionNote}`
-      ),
+      answer: exampleAnswer(card, example, conversionNote),
     })
   }
   faq.push(
     {
       id: 'saldo-en-dolares',
       question: `¿Se puede tener saldo en dólares en ${name}?`,
-      answer: `${card.fundeaEnUsd ? 'Sí.' : 'No.'} ${ensurePeriod(card.fxSpreadNote)}`,
+      answer: `${card.fundeaEnUsd ? 'Sí.' : 'No.'} ${sentenceLines(card.fxSpreadNote)}`,
     },
     {
       id: 'rendimiento',
       question: `¿El saldo de ${name} genera rendimiento?`,
-      answer: `${ensurePeriod(card.yieldOnBalance.label)} ${ensurePeriod(card.yieldOnBalance.detail)}`,
+      answer: `${ensurePeriod(card.yieldOnBalance.label)}\n${sentenceLines(card.yieldOnBalance.detail)}`,
     },
     {
       id: 'ranking',
       question: `¿En qué puesto está ${name} en el ranking de tarjetas de débito?`,
-      answer: normalizeSpaces(
-        `Puesto ${self.rank} de ${of}, con ${self.overall} puntos sobre 100: tier ${tier}, ${lowerFirst(
-          ensurePeriod(tierBlurb)
-        )} ${summary}`
-      ),
+      answer: incident
+        ? `${rankingAnswer(self, of, scores)}\nPor la rúbrica suma ${self.rubricScore} puntos: va última mientras dure el incidente.`
+        : rankingAnswer(self, of, scores),
     },
     {
       id: 'para-quien',

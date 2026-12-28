@@ -264,13 +264,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
     </section>
 
     <!-- :ad="false": el directorio ya lleva su unidad en la grilla (tests/unit/feedAd.test.ts). -->
-    <FaqSection
-      :items="faq"
-      heading="Preguntas frecuentes"
-      :expanded="true"
-      :ad="false"
-      class="mb-8"
-    />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" class="mb-8" />
 
     <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-scale-balance">
       Esto es una comparación de precios pedidos en avisos públicos, con su fecha. No es una

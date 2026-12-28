@@ -577,7 +577,8 @@ describe('la página lee la tabla y los topes del util, no a mano', () => {
     expect(page).toContain('CLEARING_CLOSED')
     expect(page).toContain("hash: '#con-clearing'")
     expect(page).toContain('/prestamos-para-jubilados-uruguay')
-    expect(page).toMatch(/<FaqSection[^>]* expanded\s*\/>/)
+    // FaqSection dibuja las respuestas en el HTML con el panel cerrado: faqPanels.test.ts.
+    expect(page).toMatch(/<FaqSection\b/)
     expect(page).not.toMatch(/la única que dice/)
     expect(page).not.toMatch(/no publicó fechas de la edición 2026/)
     expect(page).not.toMatch(/UI de agosto de 2026/)

@@ -92,7 +92,7 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
       </p>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

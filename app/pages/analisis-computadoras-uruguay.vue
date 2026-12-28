@@ -212,7 +212,7 @@ Todo lo calcula sync_computadoras.ts (`classes/computadoras/analysis.ts`); acá 
       </BulletList>
     </PageSection>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" />
     <PageNextSteps :links="NEXT" class="cu-gap-above" />
   </VContainer>
 </template>

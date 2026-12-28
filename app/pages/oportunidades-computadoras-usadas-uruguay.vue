@@ -346,7 +346,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
     </section>
 
     <!-- :ad="false": la página ya lleva su unidad dentro de la grilla (FeedAd, feedAd.test.ts). -->
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" />
   </VContainer>
 </template>
 

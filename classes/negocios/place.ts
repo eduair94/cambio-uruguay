@@ -7,7 +7,7 @@ import type { BusinessPlace, NegocioHours } from "./types";
 
 /** El barrio del INE de un punto de Montevideo, o null. */
 export type LocateBarrio = (lng: number, lat: number) => string | null;
-export type PlaceFacts = Omit<BusinessPlace, "slug" | "firstSeen" | "sweep" | "details" | "site" | "reading" | "detailsRetry" | "siteRetry" | "readingRetry">;
+export type PlaceFacts = Omit<BusinessPlace, "slug" | "firstSeen" | "sweep" | "details" | "site" | "reading" | "opinions" | "unread" | "detailsRetry" | "siteRetry" | "readingRetry">;
 
 const text = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
 const number = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);

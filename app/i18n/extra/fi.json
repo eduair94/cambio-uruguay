@@ -2076,7 +2076,8 @@
     "schoolBonus": "Koulubonus",
     "professionalStamp": "Leimamerkki asiakirjoihin: hinta",
     "carResale": "Autot, joilla on jälleenmyyntiarvo",
-    "usdPurchase": "Dollareilla maksaminen kortilla"
+    "usdPurchase": "Dollareilla maksaminen kortilla",
+    "electricCarCompare": "Vertaile sähköautoja"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-sivustokartta",

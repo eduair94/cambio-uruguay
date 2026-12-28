@@ -79,12 +79,10 @@ describe('ninguna página publica dos FAQPage', () => {
   })
 
   it('distingue la etiqueta desactivada de la que emite, incluso partida en varias líneas', () => {
-    expect(schemaEmittingTags('<FaqSection :items="faq" expanded />')).toHaveLength(1)
-    expect(schemaEmittingTags('<FaqSection :items="faq" :emit-schema="false" expanded />')).toEqual(
-      []
-    )
+    expect(schemaEmittingTags('<FaqSection :items="faq" />')).toHaveLength(1)
+    expect(schemaEmittingTags('<FaqSection :items="faq" :emit-schema="false" />')).toEqual([])
     expect(
-      schemaEmittingTags('<FaqSection\n  :items="faq"\n  :emit-schema="false"\n  expanded\n/>')
+      schemaEmittingTags('<FaqSection\n  :items="faq"\n  :emit-schema="false"\n  heading="x"\n/>')
     ).toEqual([])
     // Dos apariciones, una desactivada y otra no: la que emite se tiene que seguir viendo.
     expect(

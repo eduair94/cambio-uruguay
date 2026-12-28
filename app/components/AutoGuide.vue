@@ -59,14 +59,7 @@
 
     <section v-if="guide.faqs.length" class="cu-gap-below">
       <h2 class="cu-section-title mb-4">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="faq in guide.faqs" :key="faq.question">
-          <VExpansionPanelTitle class="font-weight-medium">{{ faq.question }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <ProseText class="text-body-2 autoguide-prose mb-0" :text="faq.answer" />
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="guide.faqs" />
     </section>
 
     <!-- Answering one question usually creates the next one. Sending the reader to a page that

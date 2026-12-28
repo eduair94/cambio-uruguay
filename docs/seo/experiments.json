@@ -6334,6 +6334,22 @@
         "tratamiento de conducto precio uruguay"
       ],
       "hypothesis": "Lo que se busca es el tratamiento y no la consulta: brackets 3.600 por mes, carillas y blanqueamiento 1.300 cada uno, conducto 1.000 e implantes 720 (Google Ads, Uruguay). Los resultados son clinicas que no dan el precio y comparadores que no dicen de donde lo sacan. La pagina pone juntos el arancel de la AOU, el de la Facultad de Odontologia y lo que publican clinicas con nombre, sin promediarlos. Exito a 28 dias: impresiones en al menos tres tratamientos y posicion media mejor que 20 en alguno."
+    },
+    {
+      "id": "comparar-autos-electricos-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-27",
+      "routes": [
+        "/comparar-autos-electricos-uruguay"
+      ],
+      "queries": [
+        "byd yuan plus vs aion v",
+        "byd yuan plus uruguay",
+        "gac aion v uruguay",
+        "gwm ora 5 uruguay",
+        "geely ex5 uruguay",
+        "comparar autos electricos uruguay"
+      ],
+      "hypothesis": "Pagina nueva: quien elige un SUV electrico 0 km no tenia donde compararlos, porque el comparador del sitio es de usados y ninguno de estos modelos tiene avisos usados suficientes. La consulta salio de un hilo de r/AutosUy del 26/12/2026. Se espera que en 28 dias aparezca en las busquedas de comparacion entre estos modelos (X vs Y) y en las de precio por modelo; si solo junta impresiones sin clics, la respuesta tiene que ir por par de modelos y no en una pagina unica."
     }
   ]
 }

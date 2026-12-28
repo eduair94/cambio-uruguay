@@ -718,7 +718,7 @@
       </dl>
     </section>
 
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" class="mb-8" />
 
     <section class="tp-section" aria-labelledby="seguir-title">
       <h2 id="seguir-title" class="cu-section-title">Seguí con el detalle</h2>

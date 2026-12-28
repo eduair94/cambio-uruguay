@@ -104,7 +104,8 @@ export async function askOpinions(rubro: string, businesses: readonly (readonly 
     line: "haiku",
     maxTokens: 8_000,
   });
-  if (!answer || answer === "unusable") return answer;
+  if (answer === "unusable") return "unusable";
+  if (!answer) return null;
   const mentions = Array.isArray(answer.value?.mentions) ? answer.value.mentions : [];
   return businesses.map((texts, index) =>
     countOpinions(

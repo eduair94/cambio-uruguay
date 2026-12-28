@@ -189,12 +189,7 @@
 
     <section class="ine-section" aria-labelledby="ine-faq">
       <h2 id="ine-faq" class="cu-section-title ine-h2">Preguntas frecuentes</h2>
-      <dl class="ine-faq">
-        <template v-for="f in faq" :key="f.q">
-          <dt>{{ f.q }}</dt>
-          <dd><ProseText class="mb-0" :text="f.a" /></dd>
-        </template>
-      </dl>
+      <FaqPanels :items="faq" />
     </section>
   </VContainer>
 </template>
@@ -603,27 +598,5 @@ useHead(() => ({
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: rgba(var(--v-theme-on-surface), 0.03);
-}
-
-/* ── FAQ ── */
-.ine-faq {
-  max-width: 68ch;
-  margin-bottom: 0;
-}
-
-.ine-faq dt {
-  font-weight: 700;
-  margin-top: 24px;
-}
-
-.ine-faq dt:first-child {
-  margin-top: 0;
-}
-
-.ine-faq dd {
-  margin: 8px 0 0;
-  overflow-wrap: anywhere;
-  line-height: 1.6;
-  color: rgba(var(--v-theme-on-surface), 0.82);
 }
 </style>

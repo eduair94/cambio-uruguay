@@ -36,6 +36,7 @@ import {
   lowerFirst,
   nearest,
   normalizeSpaces,
+  rankingAnswer,
   scoreSummary,
   uniqueSources,
   type EntityFact,
@@ -329,11 +330,7 @@ export function buildCardProgramPage(program: CardProgram): CardProgramPageModel
     {
       id: 'ranking',
       question: `¿Qué puntaje tiene ${name} en el ranking?`,
-      answer: normalizeSpaces(
-        `${self.overall} sobre 100: puesto ${self.rank} de ${of} en nuestro ranking de tarjetas de crédito de Uruguay, tier ${tier}, ${lowerFirst(
-          ensurePeriod(tierBlurb)
-        )} ${summary}`
-      ),
+      answer: rankingAnswer(self, of, scores),
     },
     {
       id: 'para-quien',

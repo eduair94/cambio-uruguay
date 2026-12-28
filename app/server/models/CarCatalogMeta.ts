@@ -2,7 +2,7 @@ import mongoose, { Schema } from 'mongoose'
 import type { PublicCarCatalogMeta, PublicCarNewCatalogMeta } from '../../utils/carsPublic'
 
 interface CarCatalogMetaDocument {
-  key: 'uy-cars' | 'uy-cars-new'
+  key: 'uy-cars' | 'uy-cars-new' | 'uy-ev-compare'
   generatedAt: string
   meta: PublicCarCatalogMeta | PublicCarNewCatalogMeta
 }

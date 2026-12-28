@@ -230,7 +230,7 @@ FAMILY: Spanish only, like the hub and equipar-casa-uruguay: the canonical carri
       </p>
     </section>
 
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" />
 
     <!-- ── Corregir un dato ───────────────────────────────────────────────── -->
     <section class="tienda-section tienda-correction" aria-labelledby="corregir-title">

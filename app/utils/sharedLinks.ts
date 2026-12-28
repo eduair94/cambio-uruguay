@@ -118,6 +118,7 @@ const queryKeys: Record<string, Set<string>> = {
   '/oportunidades-autos-usados-uruguay': carFilters,
   '/autos-chocados-y-con-deuda-uruguay': carFilters,
   '/autos-usados-uruguay/comparar': keys('autos'),
+  '/comparar-autos-electricos-uruguay': keys('modelos importa'),
   '/motos-usadas-uruguay': keys(
     'marca modelo cilindrada tipo combustible departamento vendedor precioMaxUsd anioDesde anioHasta q precioMinUsd kmMax ccMin ccMax color dias bajo sinRiesgo unicoDueno fuente sort page'
   ),
