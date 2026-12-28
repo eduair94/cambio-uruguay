@@ -182,11 +182,13 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             {{ payload.total === 1 ? 'oportunidad' : 'oportunidades' }}
           </h2>
           <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
-          <DirectorySavedButton
-            :count="review.savedCount.value"
-            class="cu-trail"
-            @click="review.savedOpen.value = true"
-          />
+          <div class="d-flex align-center ga-2 cu-trail">
+            <DirectorySearchAlert kind="computer-search" :filters="computerDealSearch(query)" />
+            <DirectorySavedButton
+              :count="review.savedCount.value"
+              @click="review.savedOpen.value = true"
+            />
+          </div>
           <VSelect
             v-if="!smAndDown"
             :model-value="query.orden"
@@ -211,6 +213,13 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           Hoy no hay avisos que cumplan estas condiciones con esos filtros. Es un resultado válido:
           la regla es exigente a propósito.
         </p>
+        <DirectorySearchAlert
+          v-if="!payload.items.length"
+          kind="computer-search"
+          :filters="computerDealSearch(query)"
+          when-found
+          class="mb-4"
+        />
         <AssistantCta v-if="!payload.items.length" topic="oportunidadesComputadoras" class="mb-4" />
         <DirectoryResultsLoading
           v-if="payload.items.length"
@@ -372,6 +381,7 @@ import {
   computerDealFiltered,
   computerDealNormalizeQuery,
   computerDealQueryParams,
+  computerDealSearch,
   computerDealsEmpty,
   computerDealSummaryText,
   computerLongDate,

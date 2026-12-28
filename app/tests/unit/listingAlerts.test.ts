@@ -5,7 +5,9 @@ import {
   listingAlertChips,
   listingAlertPath,
   normalizeListingAlertFilters,
+  type ListingAlertKind,
 } from '../../utils/listingAlerts'
+import { computerDealNormalizeQuery, computerDealSearch } from '../../utils/computadoras'
 import {
   RENTAL_ALERT_KINDS,
   RENTAL_ALERT_LIMIT,
@@ -32,6 +34,13 @@ describe('listing alert kinds', () => {
       'moto-search',
       'sale-search',
       'part-search',
+      'computer-search',
+      'pcpart-search',
+      'home-search',
+      'mobility-search',
+      'mower-search',
+      'solar-search',
+      'container-search',
       'listing-watch',
       'lead-search',
     ])
@@ -157,6 +166,95 @@ describe('part search filters', () => {
         'es'
       )
     ).toEqual(['Fiat', 'Uno', 'Capot', 'Usados'])
+  })
+})
+
+describe('the directories of things for sale', () => {
+  const rejected = (kind: ListingAlertKind, filters: Record<string, unknown>) =>
+    code(() => normalizeListingAlertFilters(kind, filters))
+
+  it.each<[ListingAlertKind, Record<string, string>, string[]]>([
+    [
+      'computer-search',
+      { tipo: 'notebook', gpu: 'rtx-3060', ramMin: '16', oportunidad: '1' },
+      ['Sólo oportunidades'],
+    ],
+    ['pcpart-search', { pieza: 'gpu', estado: 'usado', buenas: '1' }, []],
+    ['home-search', { categoria: 'heladera', condicion: 'usado', precioMax: '15000' }, []],
+    [
+      'mobility-search',
+      { categoria: 'monopatin-electrico', condicion: 'usado' },
+      ['Monopatines eléctricos'],
+    ],
+    ['mower-search', { tipo: 'tractor' }, []],
+    ['solar-search', { tipo: 'panel' }, []],
+    ['container-search', { ambito: 'casas' }, ['Casas contenedor']],
+  ])(
+    '%s keeps its filters, forgets the order and the page, and says them',
+    (kind, filters, chips) => {
+      const kept = normalizeListingAlertFilters(kind, {
+        ...filters,
+        orden: 'recientes',
+        pagina: '2',
+        page: '2',
+        dias: '7',
+      })
+      expect(kept).toEqual(filters)
+      // What is stored reads the same the next day: the alert is never «sin efecto» on its own.
+      expect(normalizeListingAlertFilters(kind, kept)).toEqual(filters)
+      const labels = listingAlertChips(kind, kept, 'es')
+      expect(labels.length).toBeGreaterThanOrEqual(1)
+      expect(labels).toEqual(expect.arrayContaining(chips))
+    }
+  )
+
+  it('rejects a filter the page would drop instead of following more than was asked', () => {
+    expect(rejected('computer-search', { ramMin: '17' })).toBe('unsupported_filter')
+    expect(rejected('computer-search', { color: 'rojo' })).toBe('unsupported_filter')
+    expect(rejected('pcpart-search', { pieza: 'turbina' })).toBe('unsupported_filter')
+    expect(rejected('home-search', { categoria: 'submarino' })).toBe('unsupported_filter')
+    expect(rejected('solar-search', { tipo: 'molino' })).toBe('unsupported_filter')
+  })
+  it('does not follow doubtful prices, nor scooters and bikes together', () => {
+    expect(rejected('home-search', { precio: 'dudoso' })).toBe('unsupported_filter')
+    expect(rejected('mobility-search', {})).toBe('unsupported_filter')
+    expect(rejected('mobility-search', { condicion: 'usado' })).toBe('unsupported_filter')
+  })
+  it('opens the page of the category or the scope, without repeating it in the address', () => {
+    const url = (kind: ListingAlertKind, filters: Record<string, string>) =>
+      rentalAlertSearchUrl({ kind, filters })
+    expect(url('mobility-search', { categoria: 'bicicleta-electrica', condicion: 'usado' })).toBe(
+      '/bicicletas-electricas-uruguay?condicion=usado'
+    )
+    expect(url('mobility-search', { categoria: 'monopatin-electrico' })).toBe(
+      '/monopatines-electricos-uruguay'
+    )
+    expect(listingAlertPath('container-search', { ambito: 'casas' })).not.toBe(
+      listingAlertPath('container-search', { ambito: 'contenedores' })
+    )
+    expect(url('container-search', { ambito: 'casas' })).not.toContain('?')
+    expect(url('computer-search', { gpu: 'rtx-3060' })).toBe(
+      '/computadoras-usadas-uruguay?gpu=rtx-3060'
+    )
+  })
+  it('stores which container page was followed even when nobody says it', () => {
+    expect(normalizeListingAlertFilters('container-search', {})).toEqual({ ambito: 'contenedores' })
+  })
+  it('follows the computer opportunities as a search of the directory', () => {
+    const search = (raw: Record<string, string>) =>
+      normalizeListingAlertFilters(
+        'computer-search',
+        computerDealSearch(computerDealNormalizeQuery(raw))
+      )
+    // Without a type the opportunities page shows computers and parts; the directory, computers.
+    expect(search({})).toEqual({ oportunidad: '1', tipo: 'todos' })
+    expect(search({ tipo: 'computadoras', orden: 'precio' })).toEqual({ oportunidad: '1' })
+    expect(search({ tipo: 'gpu', evidencia: 'solida', precioMaxUsd: '300' })).toEqual({
+      evidencia: 'solida',
+      oportunidad: '1',
+      precioMaxUsd: '300',
+      tipo: 'gpu',
+    })
   })
 })
 

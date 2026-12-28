@@ -184,6 +184,101 @@ const KIND_COPY: Record<SearchKind, Record<Locale, { fresh: string; updates: str
       updates: 'Novidades na sua busca de peças',
     },
   },
+  'computer-search': {
+    es: {
+      fresh: 'Nuevas computadoras usadas para tu búsqueda',
+      updates: 'Novedades en tu búsqueda de computadoras usadas',
+    },
+    en: {
+      fresh: 'New used computers for your search',
+      updates: 'Updates for your used computer search',
+    },
+    pt: {
+      fresh: 'Novos computadores usados para sua busca',
+      updates: 'Novidades na sua busca de computadores usados',
+    },
+  },
+  'pcpart-search': {
+    es: {
+      fresh: 'Nuevos componentes de PC para tu búsqueda',
+      updates: 'Novedades en tu búsqueda de componentes de PC',
+    },
+    en: {
+      fresh: 'New PC components for your search',
+      updates: 'Updates for your PC component search',
+    },
+    pt: {
+      fresh: 'Novos componentes de PC para sua busca',
+      updates: 'Novidades na sua busca de componentes de PC',
+    },
+  },
+  'home-search': {
+    es: {
+      fresh: 'Nuevos productos para la casa en tu búsqueda',
+      updates: 'Novedades en tu búsqueda de productos para la casa',
+    },
+    en: {
+      fresh: 'New home products for your search',
+      updates: 'Updates for your home product search',
+    },
+    pt: {
+      fresh: 'Novos produtos para a casa na sua busca',
+      updates: 'Novidades na sua busca de produtos para a casa',
+    },
+  },
+  'mobility-search': {
+    es: {
+      fresh: 'Nuevos vehículos eléctricos para tu búsqueda',
+      updates: 'Novedades en tu búsqueda de monopatines o bicicletas eléctricas',
+    },
+    en: {
+      fresh: 'New electric vehicles for your search',
+      updates: 'Updates for your electric scooter or bike search',
+    },
+    pt: {
+      fresh: 'Novos veículos elétricos para sua busca',
+      updates: 'Novidades na sua busca de patinetes ou bicicletas elétricas',
+    },
+  },
+  'mower-search': {
+    es: {
+      fresh: 'Nuevas cortadoras de césped para tu búsqueda',
+      updates: 'Novedades en tu búsqueda de cortadoras de césped',
+    },
+    en: { fresh: 'New lawn mowers for your search', updates: 'Updates for your lawn mower search' },
+    pt: {
+      fresh: 'Novos cortadores de grama para sua busca',
+      updates: 'Novidades na sua busca de cortadores de grama',
+    },
+  },
+  'solar-search': {
+    es: {
+      fresh: 'Nuevos equipos solares para tu búsqueda',
+      updates: 'Novedades en tu búsqueda de equipos solares',
+    },
+    en: {
+      fresh: 'New solar equipment for your search',
+      updates: 'Updates for your solar equipment search',
+    },
+    pt: {
+      fresh: 'Novos equipamentos solares para sua busca',
+      updates: 'Novidades na sua busca de equipamentos solares',
+    },
+  },
+  'container-search': {
+    es: {
+      fresh: 'Nuevos avisos de contenedores para tu búsqueda',
+      updates: 'Novedades en tu búsqueda de contenedores',
+    },
+    en: {
+      fresh: 'New container listings for your search',
+      updates: 'Updates for your container search',
+    },
+    pt: {
+      fresh: 'Novos anúncios de contêineres para sua busca',
+      updates: 'Novidades na sua busca de contêineres',
+    },
+  },
   'lead-search': {
     es: {
       fresh: 'Contactos nuevos para tu búsqueda',
@@ -350,7 +445,14 @@ export function rentalAlertTitle(
   return candidates.some(item => item.previousPrice) ? titles.updates : titles.fresh
 }
 
-/** Only an original advert on Mercado Libre Uruguay over https leaves the site from an email. */
+/** An advert that was there before and only now is known to match («con RTX», «oportunidad»). */
+const LATE_NOTE: Record<Locale, string> = {
+  es: 'Algún aviso puede tener unos días: recién ahora supimos que cumple tu búsqueda.',
+  en: 'Some listings may be a few days old: we only now learned that they match your search.',
+  pt: 'Algum anúncio pode ter alguns dias: só agora soubemos que ele corresponde à sua busca.',
+}
+
+/** A moto advert only leaves the site for Mercado Libre Uruguay, over https. */
 const EXTERNAL_ADVERT = /^https:\/\/(?:[a-z0-9-]+\.)*mercadolibre\.com\.uy\/[^\s"'<>]*$/i
 const INTERNAL_PATH = /^\/[\w\-/%.]+$/
 
@@ -364,12 +466,12 @@ function candidateLink(
     // sólo en español (`defineI18nRoute` en la página, como el blog y las sucursales). Enlazar
     // /en/alquileres/... mandaba a un 404. El catálogo (`searchUrl`) sí conserva su espejo.
     return rentalValidKey(item.propertyKey) ? `${ORIGIN}/alquileres/${item.propertyKey}` : searchUrl
-  // A part has no page of its own on the site: its advert is the shop's or the seller's
-  // (`partAlertCandidate` only lets the five known sources through).
-  const external = alert.kind === 'part-search' ? HTTPS_ADVERT : EXTERNAL_ADVERT
+  // Parts, home products, mowers… have no page of their own on the site: the advert is the shop's
+  // or the seller's.
+  const external = alert.kind === 'moto-search' ? EXTERNAL_ADVERT : HTTPS_ADVERT
   if (item.link && external.test(item.link)) return item.link
-  // Autos and sales have their own page per advert (Spanish path, always present); motos do not.
-  if (INTERNAL_PATH.test(item.url) && item.url !== listingAlertPath(alert.kind))
+  // Cars, sales and computers have a page per advert (Spanish path, always present).
+  if (INTERNAL_PATH.test(item.url) && item.url !== listingAlertPath(alert.kind, alert.filters))
     return `${ORIGIN}${item.url}`
   return searchUrl
 }
@@ -466,7 +568,11 @@ export function rentalAlertEmail(
       ].join(' ')
     : lead
       ? l.note
-      : [c.note, ...(alert.kind === 'rental-opportunity' ? [c.comparison] : [])].join(' ')
+      : [
+          ...(candidates.some(item => item.late) ? [LATE_NOTE[locale]] : []),
+          c.note,
+          ...(alert.kind === 'rental-opportunity' ? [c.comparison] : []),
+        ].join(' ')
   const intro = watch ? w.intro : lead ? l.intro : hasDrops ? INTRO_UPDATES[locale] : c.intro
   const count = lead ? l.count(candidates.length) : rentalAlertCountLine(locale, candidates)
   // The survey of the people who get these alerts (/opinion-alquileres, in Spanish): the alert's id

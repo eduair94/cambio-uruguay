@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   rentalInventory: vi.fn(),
   listingMatch: vi.fn(),
   listingInventory: vi.fn(),
+  markUsed: vi.fn(),
 }))
 vi.mock('../../server/utils/rentalAlertMatching', () => ({
   matchRentalAlertCandidates: mocks.rentalMatch,
@@ -23,6 +24,7 @@ vi.mock('../../server/utils/rentalAlertMatching', () => ({
 vi.mock('../../server/utils/listingAlertSources', () => ({
   matchListingAlertCandidates: mocks.listingMatch,
   readListingAlertInventory: mocks.listingInventory,
+  listingAlertMarkUsed: mocks.markUsed,
 }))
 
 const car = (id: string, amount: number): RentalAlertCandidate => ({
@@ -114,12 +116,47 @@ describe('which ledger events a subscription reads', () => {
   const at = new Date('2026-10-17T12:00:00Z')
   const event = (candidateId: string, discoveredAt: Date) => ({ candidateId, discoveredAt })
   it('always reads new adverts and reads drops only after consenting to them', () => {
-    const alert = { kind: 'car-search' as const, priceDrops: true, priceDropsFrom: at }
+    const alert = {
+      kind: 'car-search' as const,
+      filters: {},
+      priceDrops: true,
+      priceDropsFrom: at,
+    }
     expect(alertEventWanted(alert, event('car:ml-MLU100001', new Date(+at - 1)))).toBe(true)
     expect(alertEventWanted(alert, event(drop, at))).toBe(false)
     expect(alertEventWanted(alert, event(drop, new Date(+at + 1)))).toBe(true)
-    expect(alertEventWanted({ kind: 'car-search', priceDrops: true }, event(drop, at))).toBe(true)
-    expect(alertEventWanted({ kind: 'car-search' }, event(drop, new Date(+at + 1)))).toBe(false)
+    expect(
+      alertEventWanted({ kind: 'car-search', filters: {}, priceDrops: true }, event(drop, at))
+    ).toBe(true)
+    expect(
+      alertEventWanted({ kind: 'car-search', filters: {} }, event(drop, new Date(+at + 1)))
+    ).toBe(false)
+  })
+})
+
+describe('an advert whose fact became known later', () => {
+  const mark = 'car:ml-MLU100001~mark~opportunity'
+  it('is sent as late, once, and only while it still matches', async () => {
+    mocks.listingMatch.mockResolvedValue([car('car:ml-MLU100001', 9000)])
+    const found = await matchAlertCandidates('car-search', { opportunity: '1' }, [mark], {
+      priceDrops: false,
+    })
+    expect(mocks.listingMatch.mock.calls.at(-1)![2]).toEqual(['car:ml-MLU100001'])
+    expect(found).toMatchObject([{ id: mark, propertyKey: 'car:ml-MLU100001', late: true }])
+    // Two facts of one advert in one digest are one card.
+    const both = [found[0]!, { ...found[0]!, id: 'car:ml-MLU100001~mark~km' }]
+    expect(groupAlertCandidates(both)).toHaveLength(1)
+    mocks.listingMatch.mockResolvedValue([])
+    expect(await matchAlertCandidates('car-search', {}, [mark], { priceDrops: false })).toEqual([])
+  })
+  it('is read only by a search that looks at that fact', () => {
+    const event = { candidateId: mark, discoveredAt: new Date() }
+    const filters = { opportunity: '1' }
+    mocks.markUsed.mockReturnValueOnce(true).mockReturnValueOnce(false)
+    expect(alertEventWanted({ kind: 'car-search', filters }, event)).toBe(true)
+    expect(mocks.markUsed).toHaveBeenCalledWith('car-search', filters, 'opportunity')
+    expect(alertEventWanted({ kind: 'car-search', filters: {} }, event)).toBe(false)
+    expect(alertEventWanted({ kind: 'rental-search', filters: {} }, event)).toBe(false)
   })
 })
 

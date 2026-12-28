@@ -87,17 +87,20 @@
           {{ payload.total === 1 ? 'aviso' : 'avisos' }}
           <span class="results-kind">· {{ computerTipoLabel(query.tipo) }}</span>
         </h2>
-        <VSelect
-          v-if="!smAndDown"
-          :model-value="sort.value.value"
-          :items="[...sort.items.value]"
-          label="Ordenar"
-          density="compact"
-          variant="outlined"
-          hide-details
-          class="sort-select"
-          @update:model-value="sort.pick"
-        />
+        <div class="d-flex align-center ga-3">
+          <DirectorySearchAlert v-if="!closed" kind="computer-search" :filters="alertFilters" />
+          <VSelect
+            v-if="!smAndDown"
+            :model-value="sort.value.value"
+            :items="[...sort.items.value]"
+            label="Ordenar"
+            density="compact"
+            variant="outlined"
+            hide-details
+            class="sort-select"
+            @update:model-value="sort.pick"
+          />
+        </div>
       </div>
       <DirectoryUsdFilterNote>
         <template v-if="sort.value.value === 'relacion'">
@@ -164,6 +167,9 @@
         <template v-if="chips.length">
           Sacá un filtro y mirá cuántas aparecen: el precio, la RAM y el tipo son los que más
           recortan.
+        </template>
+        <template v-if="!closed" #actions>
+          <DirectorySearchAlert kind="computer-search" :filters="alertFilters" when-found />
         </template>
       </EmptyResults>
       <AssistantCta
@@ -248,6 +254,7 @@ import {
   computerAvisoPath,
   computerFilterChips,
   computerNormalizeQuery,
+  computerQueryParams,
   computerQueryWithout,
   computerTipoLabel,
   type ComputerListResponse,
@@ -298,6 +305,7 @@ const showServer = computed(
 const kwhAmount = COMPUTER_KWH_UYU.toLocaleString('es-UY', { maximumFractionDigits: 1 })
 const chips = computed(() => computerFilterChips(props.query, props.payload.facets))
 const filterCount = computed(() => chips.value.length + (closed?.chips.value.length ?? 0))
+const alertFilters = computed(() => computerQueryParams(props.query))
 function clear() {
   closed?.clear()
   apply(computerNormalizeQuery({ orden: props.query.orden }))

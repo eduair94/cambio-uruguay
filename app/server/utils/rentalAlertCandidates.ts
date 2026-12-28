@@ -1,7 +1,8 @@
 /**
  * The one place the engine asks "what is in this catalogue" and "which of these ids does this
  * search still match", for every saved-search kind. Price-drop ids resolve to their advert and are
- * sent only while the advert still has the dropped price.
+ * sent only while the advert still has the dropped price; a fact learned later resolves to its advert
+ * for the searches that look at that fact.
  */
 import { isListingAlertKind, kindSupportsPriceDrops } from '../../utils/listingAlerts'
 import {
@@ -10,7 +11,11 @@ import {
   type RentalAlertFilters,
   type RentalAlertKind,
 } from '../../utils/rentalAlerts'
-import { matchListingAlertCandidates, readListingAlertInventory } from './listingAlertSources'
+import {
+  listingAlertMarkUsed,
+  matchListingAlertCandidates,
+  readListingAlertInventory,
+} from './listingAlertSources'
 import { matchLeadAlertCandidates, readLeadAlertInventory } from './leadAlertSource'
 import { matchListingWatchCandidates, readListingWatchInventory } from './listingWatchSource'
 import {
@@ -18,6 +23,7 @@ import {
   readRentalAlertInventory,
   type RentalAlertInventory,
 } from './rentalAlertMatching'
+import { parseRentalAlertMarkId } from './rentalAlertMarks'
 import { isRentalAlertDropId, parseRentalAlertDropId } from './rentalAlertPrices'
 
 export function readAlertInventory(
@@ -51,11 +57,24 @@ export function alertFiltersCurrent(alert: { kind: RentalAlertKind; filters: unk
   return rentalAlertFiltersCurrent(alert.kind, alert.filters)
 }
 
-/** New adverts always; a drop only with consent, and only if found after consent was given. */
+/**
+ * New adverts always; a fact learned later only if the search looks at it; a drop only with consent,
+ * and only if found after consent was given.
+ */
 export function alertEventWanted(
-  alert: { kind: RentalAlertKind; priceDrops?: boolean; priceDropsFrom?: Date | null },
+  alert: {
+    kind: RentalAlertKind
+    filters: RentalAlertFilters
+    priceDrops?: boolean
+    priceDropsFrom?: Date | null
+  },
   event: { candidateId: string; discoveredAt: Date }
 ): boolean {
+  const mark = parseRentalAlertMarkId(event.candidateId)
+  if (mark)
+    return (
+      isListingAlertKind(alert.kind) && listingAlertMarkUsed(alert.kind, alert.filters, mark.path)
+    )
   if (!isRentalAlertDropId(event.candidateId)) return true
   if (!alertWantsPriceDrops(alert)) return false
   return (
@@ -76,7 +95,7 @@ export async function matchAlertCandidates(
   const bases = new Set<string>()
   for (const id of ids) {
     if (!isRentalAlertDropId(id)) {
-      bases.add(id)
+      bases.add(parseRentalAlertMarkId(id)?.base ?? id)
       continue
     }
     const drop = wantDrops ? parseRentalAlertDropId(id) : null
@@ -98,8 +117,9 @@ export async function matchAlertCandidates(
   for (const id of ids) {
     const drop = drops.get(id)
     if (!drop) {
-      const current = isRentalAlertDropId(id) ? undefined : byId.get(id)
-      if (current) result.push(current)
+      const mark = parseRentalAlertMarkId(id)
+      const current = isRentalAlertDropId(id) ? undefined : byId.get(mark?.base ?? id)
+      if (current) result.push(mark ? { ...current, id, late: true } : current)
       continue
     }
     const current = byId.get(drop.base)

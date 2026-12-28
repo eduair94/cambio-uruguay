@@ -30,6 +30,7 @@ vi.mock('../../server/utils/rentalAlertIndex', () => ({
     state: { algorithm: 'v1', baselineAt: new Date(0), scannedAt: new Date() },
     added: [],
   }),
+  prewarmRentalAlertIndex: async () => null,
 }))
 vi.mock('../../server/utils/rentalAlertCandidates', () => ({
   alertEventWanted: () => true,

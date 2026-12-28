@@ -125,6 +125,9 @@
           Sacá un filtro y mirá cuántas aparecen: el año, el precio y la cilindrada son los que más
           recortan.
         </template>
+        <template v-if="!closed" #actions>
+          <DirectorySearchAlert kind="moto-search" :filters="motoQueryParams(query)" when-found />
+        </template>
       </EmptyResults>
       <AssistantCta
         v-if="!searching && !payload.items.length"

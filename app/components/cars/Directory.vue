@@ -159,6 +159,9 @@
             onlyNew ? '.' : ': el año, el precio y los kilómetros son los que más recortan.'
           }}
         </template>
+        <template v-if="!onlyNew && !closed" #actions>
+          <DirectorySearchAlert kind="car-search" :filters="alertFilters" when-found />
+        </template>
       </EmptyResults>
       <AssistantCta
         v-if="noResults && !onlyNew"

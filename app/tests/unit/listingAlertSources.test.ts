@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   carAlertCandidate,
   listingAlertInventoryUnchanged,
+  listingAlertMarkUsed,
   matchListingAlertCandidates,
   motoAlertCandidate,
   partAlertCandidate,
@@ -19,6 +20,13 @@ const mocks = vi.hoisted(() => ({
   saleMeta: vi.fn(),
   partFind: vi.fn(),
   partMeta: vi.fn(),
+  pcFind: vi.fn(),
+  pcMeta: vi.fn(),
+  offerFind: vi.fn(),
+  homeFind: vi.fn(),
+  homeMeta: vi.fn(),
+  boxFind: vi.fn(),
+  boxMeta: vi.fn(),
 }))
 /** Every query-builder method returns the same chain; `lean`/`option` resolve the rows. */
 const { chain, metaModel } = vi.hoisted(() => {
@@ -50,6 +58,26 @@ vi.mock('../../server/models/CarPartMeta', () => ({ CarPartMetaModel: metaModel(
 vi.mock('../../server/models/PropertySaleCatalog', () => ({
   PropertySaleCatalogModel: { find: mocks.saleFind, aggregate: mocks.saleAggregate },
   PropertySaleCatalogMetaModel: metaModel(mocks.saleMeta),
+}))
+vi.mock('../../server/models/ComputerCatalog', () => ({
+  ComputerCatalogModel: { find: mocks.pcFind },
+}))
+vi.mock('../../server/models/ComputerMeta', () => ({ ComputerMetaModel: metaModel(mocks.pcMeta) }))
+vi.mock('../../server/models/ComputerPartOffer', () => ({
+  ComputerPartOfferModel: { find: mocks.offerFind },
+}))
+vi.mock('../../server/models/EquiparListing', () => ({
+  EquiparListingModel: { find: mocks.homeFind },
+}))
+vi.mock('../../server/models/ContenedorListing', () => ({
+  ContenedorListingModel: { find: mocks.boxFind },
+}))
+vi.mock('../../server/models/ContenedorMeta', () => ({
+  ContenedorMetaModel: metaModel(mocks.boxMeta),
+}))
+vi.mock('../../server/utils/retailMeta', () => ({
+  equiparProductosMeta: mocks.homeMeta,
+  movilidadProductosMeta: mocks.homeMeta,
 }))
 
 const now = Date.parse('2026-10-17T12:00:00Z')
@@ -233,7 +261,7 @@ describe('listing alert inventory', () => {
     const inventory = await readListingAlertInventory('car-search')
     expect(inventory.ids).toEqual(['car:ml-MLU100001', 'car:ml-MLU100002'])
     expect(inventory.prices?.get('car:ml-MLU100001')).toEqual({ amount: 8000, currency: 'USD' })
-    expect(inventory.algorithm).toBe('car-search-v1')
+    expect(inventory.algorithm).toBe('car-search-v2')
     expect(inventory.sourceVersion).toBe('g1')
   })
   it('keeps a car whose currency was deduced out of the price ledger', async () => {
@@ -316,5 +344,165 @@ describe('listing alert matching', () => {
       await matchListingAlertCandidates('car-search', {}, ['moto:ml-1', 'car:bad key'], now)
     ).toEqual([])
     expect(mocks.carFind).not.toHaveBeenCalled()
+  })
+})
+
+describe('facts learned after the first appearance', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('reads them with the inventory, and only when a filter could select them', async () => {
+    mocks.pcMeta.mockResolvedValue({ generatedAt: 'g1' })
+    mocks.pcFind.mockReturnValue(
+      chain([
+        {
+          slug: 'fb-100001',
+          price: 500,
+          currency: 'USD',
+          gpuModel: 'rtx-3060',
+          gpuDedicated: false,
+          specCount: 2,
+          opportunity: { tier: 'exploratoria', savingsPct: 20 },
+        },
+        { slug: 'fb-100002', price: 300, currency: 'USD', gpuModel: null, specCount: 4 },
+      ])
+    )
+    const { marks } = await readListingAlertInventory('computer-search')
+    expect(marks?.get('pc:fb-100001')).toEqual(['gpuModel', 'opportunity'])
+    expect(marks?.get('pc:fb-100002')).toEqual(['specCount'])
+  })
+  it('are news only for the search that looks at them', () => {
+    const used = (
+      kind: Parameters<typeof listingAlertMarkUsed>[0],
+      filters: object,
+      mark: string
+    ) => listingAlertMarkUsed(kind, filters as Record<string, string>, mark)
+    expect(used('computer-search', { gpu: 'rtx-3060' }, 'gpuModel')).toBe(true)
+    expect(used('computer-search', { gpu: 'rtx-3060' }, 'ramGb')).toBe(false)
+    expect(used('computer-search', {}, 'gpuModel')).toBe(false)
+    expect(used('computer-search', { oportunidad: '1' }, 'opportunity')).toBe(true)
+    expect(used('computer-search', { oportunidad: '1' }, 'opportunity.tier')).toBe(false)
+    expect(used('computer-search', { evidencia: 'solida' }, 'opportunity.tier')).toBe(true)
+    // Several screen sizes are an `$or` in the directory's filter.
+    expect(used('computer-search', { pantalla: 'chica,media' }, 'screenInches')).toBe(true)
+    expect(used('car-search', { opportunity: '1' }, 'opportunity')).toBe(true)
+    expect(used('car-search', { brand: 'fiat' }, 'opportunity')).toBe(false)
+    expect(used('pcpart-search', { buenas: '1' }, 'belowPct')).toBe(true)
+    expect(used('pcpart-search', { pieza: 'gpu' }, 'belowPct')).toBe(false)
+    expect(used('mower-search', { tipo: 'tractor' }, 'kind')).toBe(false)
+  })
+  it('every mark of a kind can be selected by some filter of its directory', async () => {
+    // A mark no filter looks at would fill the ledger with events nobody can receive.
+    const looks =
+      (kind: Parameters<typeof listingAlertMarkUsed>[0], filters: object[]) => (mark: string) =>
+        filters.some(item => listingAlertMarkUsed(kind, item as Record<string, string>, mark))
+    const computer = looks('computer-search', [
+      { marca: 'intel', familia: 'core-i5', cpuAnio: '2020', ramMin: '16', ssd: '1' },
+      { procesador: 'cpu:core-i5-10400', gpu: 'rtx-3060', placa: 'gpu:rtx-3060', dedicada: '1' },
+      { vramMin: '8', ramTipo: 'ddr4', discoMin: '512', pantalla: 'chica', linea: 'thinkpad' },
+      { marcaEquipo: 'Lenovo', estado: 'good', vendedor: 'tienda', departamento: 'Salto' },
+      {
+        monitor: '1',
+        servidor: '1',
+        luzMax: '20',
+        conDatos: '1',
+        evidencia: 'solida',
+        debajo: '1',
+      },
+    ])
+    mocks.pcMeta.mockResolvedValue({ generatedAt: 'g1' })
+    let projection: Record<string, number> = {}
+    mocks.pcFind.mockImplementation(() => {
+      const c = chain([{ slug: 'fb-100001' }]) as { select: unknown }
+      c.select = (fields: Record<string, number>) => {
+        projection = fields
+        return c
+      }
+      return c
+    })
+    await readListingAlertInventory('computer-search')
+    const facts = Object.keys(projection).filter(
+      path => !['_id', 'slug', 'price', 'currency', 'currencyInferred'].includes(path)
+    )
+    expect(facts.length).toBeGreaterThan(15)
+    expect(facts.filter(path => !computer(path))).toEqual([])
+  })
+})
+
+describe('the directories of things for sale', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('links a computer to its page here and a home product to its original advert', async () => {
+    mocks.pcMeta.mockResolvedValue({ generatedAt: 'g1' })
+    mocks.pcFind.mockReturnValue(
+      chain([{ slug: 'fb-100001', title: 'PC RTX 3060', price: 500, currency: 'USD', kind: 'pc' }])
+    )
+    const [pc] = await matchListingAlertCandidates('computer-search', {}, ['pc:fb-100001'], now)
+    expect(pc).toMatchObject({ id: 'pc:fb-100001', title: 'PC RTX 3060' })
+    expect(pc!.url).toContain('/computadoras-usadas-uruguay/')
+    expect(pc!.link).toBeUndefined()
+
+    mocks.homeMeta.mockResolvedValue({ generatedAt: new Date(now).toISOString() })
+    const row = {
+      listingId: 'ml:MLU1',
+      title: 'Heladera James',
+      price: 15000,
+      currency: 'UYU',
+      category: 'heladera',
+      categoryLabel: 'Heladera',
+      condition: 'used',
+      source: 'ml',
+      sellerName: 'x',
+      url: 'https://articulo.mercadolibre.com.uy/MLU-1',
+    }
+    mocks.homeFind.mockReturnValue(chain([row]))
+    const match = () =>
+      matchListingAlertCandidates(
+        'home-search',
+        { categoria: 'heladera', condicion: 'usado' },
+        ['home:ml:MLU1'],
+        now
+      )
+    expect((await match())[0]).toMatchObject({
+      id: 'home:ml:MLU1',
+      url: '',
+      link: row.url,
+      facts: expect.arrayContaining(['Heladera', 'Usado']),
+    })
+    const [page, keys] = mocks.homeFind.mock.calls.at(-1)![0].$and
+    expect(JSON.stringify(page)).toContain('heladera')
+    expect(keys).toEqual({ listingId: { $in: ['ml:MLU1'] } })
+    mocks.homeFind.mockReturnValue(chain([{ ...row, url: 'javascript:alert(1)' }]))
+    expect((await match())[0]!.link).toBeUndefined()
+  })
+  it('keeps container homes and containers in their own alert', async () => {
+    mocks.boxMeta.mockResolvedValue({ generatedAt: 'g1' })
+    const box = { price: 5000, currency: 'USD', url: 'https://x.com/a', op: 'venta', title: 'x' }
+    mocks.boxFind.mockReturnValue(
+      chain([
+        { ...box, listingId: 'ml:1', kind: 'casa' },
+        { ...box, listingId: 'ml:2', kind: 'maritimo' },
+      ])
+    )
+    const ids = async (ambito: string) =>
+      (
+        await matchListingAlertCandidates('container-search', { ambito }, [
+          'cont:ml:1',
+          'cont:ml:2',
+        ])
+      ).map(row => row.id)
+    expect(await ids('casas')).toEqual(['cont:ml:1'])
+    expect(await ids('contenedores')).toEqual(['cont:ml:2'])
+  })
+  it('reads again a directory whose rows may still be on their way', async () => {
+    const generatedAt = new Date(Date.now() - 60_000).toISOString()
+    mocks.homeMeta.mockResolvedValue({ generatedAt })
+    mocks.homeFind.mockReturnValue(chain([{ listingId: 'ml:1', price: 5, currency: 'USD' }]))
+    const early = await readListingAlertInventory('home-search')
+    expect(await listingAlertInventoryUnchanged('home-search', early)).toBe(false)
+    mocks.homeMeta.mockResolvedValue({
+      generatedAt: new Date(Date.now() - 3_600_000).toISOString(),
+    })
+    const settled = await readListingAlertInventory('home-search')
+    expect(await listingAlertInventoryUnchanged('home-search', settled)).toBe(true)
   })
 })

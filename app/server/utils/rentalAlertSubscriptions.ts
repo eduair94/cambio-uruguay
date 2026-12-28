@@ -171,6 +171,21 @@ const DEFAULT_NAMES: Record<RentalAlertKind, Record<RentalAlertLocale, string>> 
   'moto-search': { es: 'Motos usadas', en: 'Used motorcycles', pt: 'Motos usadas' },
   'sale-search': { es: 'Viviendas en venta', en: 'Homes for sale', pt: 'Imóveis à venda' },
   'part-search': { es: 'Repuestos de autos', en: 'Car parts', pt: 'Peças de carro' },
+  'computer-search': { es: 'Computadoras usadas', en: 'Used computers', pt: 'Computadores usados' },
+  'pcpart-search': { es: 'Componentes de PC', en: 'PC components', pt: 'Componentes de PC' },
+  'home-search': { es: 'Productos para la casa', en: 'Home products', pt: 'Produtos para a casa' },
+  'mobility-search': {
+    es: 'Monopatines o bicicletas eléctricas',
+    en: 'Electric scooters or bikes',
+    pt: 'Patinetes ou bicicletas elétricas',
+  },
+  'mower-search': { es: 'Cortadoras de césped', en: 'Lawn mowers', pt: 'Cortadores de grama' },
+  'solar-search': { es: 'Equipos solares', en: 'Solar equipment', pt: 'Equipamentos solares' },
+  'container-search': {
+    es: 'Contenedores y casas contenedor',
+    en: 'Containers and container homes',
+    pt: 'Contêineres e casas contêiner',
+  },
   'listing-watch': {
     es: 'Aviso que seguís',
     en: 'Listing you follow',

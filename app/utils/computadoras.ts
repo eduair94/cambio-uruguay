@@ -2437,6 +2437,14 @@ export function computerDealQueryParams(query: ComputerDealQuery): Record<string
   return params
 }
 
+/** Las oportunidades que se miran, como una búsqueda del directorio: lo que sigue una alerta. Acá sin
+ * tipo es todo, y en el directorio son las computadoras. */
+export function computerDealSearch(query: ComputerDealQuery): Record<string, string> {
+  const { tipo, orden: _orden, pagina: _pagina, ...rest } = computerDealQueryParams(query)
+  const search = { ...rest, oportunidad: '1' }
+  return tipo === 'computadoras' ? search : { ...search, tipo: tipo || 'todos' }
+}
+
 /** Igual que el directorio: cada combinación de filtros es una copia fina y sólo la URL base se
  * indexa. El orden no cuenta. */
 export function computerDealFiltered(query: ComputerDealQuery): boolean {

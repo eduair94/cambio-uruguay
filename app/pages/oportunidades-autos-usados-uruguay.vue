@@ -153,18 +153,21 @@
               {{ data.total.toLocaleString('es-UY') }}
               {{ data.total === 1 ? 'oportunidad' : 'oportunidades' }}
             </h2>
-            <VSelect
-              v-if="!smAndDown"
-              :model-value="query.sort"
-              :items="sortItems"
-              label="Ordenar"
-              density="compact"
-              variant="outlined"
-              hide-details
-              class="deal-sort"
-              data-testid="deal-sort"
-              @update:model-value="value => navigate({ ...query, sort: value, page: 1 })"
-            />
+            <div class="d-flex align-center ga-3">
+              <DirectorySearchAlert kind="car-search" :filters="alertFilters" />
+              <VSelect
+                v-if="!smAndDown"
+                :model-value="query.sort"
+                :items="sortItems"
+                label="Ordenar"
+                density="compact"
+                variant="outlined"
+                hide-details
+                class="deal-sort"
+                data-testid="deal-sort"
+                @update:model-value="value => navigate({ ...query, sort: value, page: 1 })"
+              />
+            </div>
           </div>
           <p class="text-body-2 text-medium-emphasis mb-4">
             Cálculo del
@@ -196,6 +199,13 @@
             Hoy no hay autos que cumplan estas condiciones con esos filtros. Es un resultado válido:
             la regla es exigente a propósito.
           </p>
+          <DirectorySearchAlert
+            v-if="!data.items.length"
+            kind="car-search"
+            :filters="alertFilters"
+            when-found
+            class="mt-4"
+          />
           <DirectoryResultsLoading :busy="pending" label="Buscando oportunidades…">
             <div ref="resultsList" class="cu-listing-grid cu-listing-grid--rows">
               <AssistantCta
@@ -229,6 +239,8 @@
         </template>
       </template>
     </CarsSidebarLayout>
+
+    <RentalAlertDialogHost />
 
     <template v-if="summary?.total">
       <section v-if="summary.budgets.length" id="por-presupuesto" class="cu-gap-above">
@@ -354,6 +366,7 @@
 import { directoryPageCount } from '~/utils/pageWithinResults'
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
+import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import { CAR_RISKS_PATH } from '~/utils/carsRisk'
 import { carBudgetPath } from '~/utils/carBudget'
 import {
@@ -412,6 +425,11 @@ const { data, error, pending } = await useAsyncData(
     }),
   { watch: [query] }
 )
+/** La misma lista como una búsqueda del directorio, que es lo que sigue una alerta. */
+const alertFilters = computed(() => ({
+  ...carOpportunityQueryParams(query.value),
+  opportunity: '1',
+}))
 // El resumen de la lista entera (sin filtros) que la API manda con cada página. Opcional: una
 // respuesta que el borde cacheó antes del despliegue no lo trae, y entonces no se dibuja nada.
 const summary = computed(() => data.value?.summary)

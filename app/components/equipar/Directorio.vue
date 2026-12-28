@@ -83,6 +83,7 @@
           </div>
           <!-- Guardados y orden juntos, a la derecha del título (y debajo cuando no entran). -->
           <div class="d-flex align-center ga-2">
+            <DirectorySearchAlert v-if="alert" :kind="alert.kind" :filters="alert.filters" />
             <!-- Lo guardado desde la vista rápida (modo repaso). En equipar es «Mi lista», que ya
                  tiene su página y su barra. -->
             <DirectorySavedButton
@@ -133,6 +134,9 @@
           <template v-if="chips.length">
             Sacá un filtro y mirá cuántos aparecen: la marca, el precio y nuevo o usado son los que
             más recortan.
+          </template>
+          <template v-if="alert" #actions>
+            <DirectorySearchAlert :kind="alert.kind" :filters="alert.filters" when-found />
           </template>
         </EmptyResults>
         <AssistantCta
@@ -310,6 +314,16 @@ const sort = useClosedSort({
   value: () => props.query.orden,
   pick: value => emit('update', { ...props.query, orden: value as EquiparProductosSort, page: 1 }),
 })
+/** La alerta de esta búsqueda. Ni lo que ya no se ofrece ni los precios dudosos se esperan. */
+const alert = computed(() =>
+  closed || props.query.precio
+    ? null
+    : {
+        kind:
+          props.vertical === 'movilidad' ? ('mobility-search' as const) : ('home-search' as const),
+        filters: equiparProductosParams(props.query),
+      }
+)
 const filterCount = computed(() => props.chips.length + (closed?.chips.value.length ?? 0))
 const apiPath = `/api/${props.vertical}/productos${closed ? '/vendidos' : ''}`
 const load = (query: EquiparProductosQuery, signal?: AbortSignal) =>

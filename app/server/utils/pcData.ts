@@ -15,13 +15,11 @@ import {
   type PcStoredOffer,
   type PcUsPrice,
 } from '../../utils/pcBuilder'
-import { pcWithFacts } from '../../utils/pcOffers'
+import { PC_OFFERS_FRESH_DAYS, pcWithFacts } from '../../utils/pcOffers'
 import { readComputerPreview } from './computadorasPreview'
 import { connectDb } from './db'
 
 const TTL_MS = 5 * 60_000
-/** Una oferta que nadie volvió a ver en estos días no se muestra, aunque el job se haya frenado. */
-const FRESH_DAYS = 5
 /** Un precio de EE.UU. se relee cada 4 u 8 días. */
 const ABROAD_FRESH_DAYS = 14
 const dayAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)
@@ -52,7 +50,7 @@ async function readPcData(): Promise<PcData> {
   if (file) return bundle(file.partOffers, file.builds, file.analysis, file.abroad)
   await connectDb()
   const [offers, metas] = await Promise.all([
-    ComputerPartOfferModel.find({ lastSeen: { $gte: dayAgo(FRESH_DAYS) } })
+    ComputerPartOfferModel.find({ lastSeen: { $gte: dayAgo(PC_OFFERS_FRESH_DAYS) } })
       .select({ _id: 0, __v: 0 })
       .maxTimeMS(10_000)
       .lean(),

@@ -12,7 +12,9 @@ import { isRentalAmenity } from './rentalAmenities'
 import { RentalAlertValidationError } from './alertErrors'
 import {
   isListingAlertKind,
+  LISTING_ALERT_KINDS,
   listingAlertPath,
+  listingAlertUrlFilters,
   normalizeListingAlertFilters,
   type ListingAlertKind,
 } from './listingAlerts'
@@ -34,10 +36,7 @@ export type RentalAlertKind =
 export const RENTAL_ALERT_KINDS: readonly RentalAlertKind[] = [
   'rental-search',
   'rental-opportunity',
-  'car-search',
-  'moto-search',
-  'sale-search',
-  'part-search',
+  ...LISTING_ALERT_KINDS,
   'listing-watch',
   'lead-search',
 ]
@@ -126,6 +125,8 @@ export interface RentalAlertCandidate {
   previousPrice?: RentalAlertMoney
   /** External advert, when the directory has no page of its own for it (motos). */
   link?: string
+  /** An advert that was already there: what makes it match became known later. */
+  late?: true
   /** Set only on a `listing-watch` candidate: what happened to the followed advert. */
   watchState?: ListingWatchState
   /** Set only on a `lead-search` candidate: the full number and who publishes. */
@@ -452,9 +453,12 @@ export function rentalAlertSearchUrl(alert: {
     return `${prefix}${LISTING_WATCH_FEEDS[alert.filters.feed ?? ''] ?? '/'}`
   // The desks exist only in Spanish.
   if (alert.kind === 'lead-search') return leadAlertSearchUrl(alert.filters)
-  const params = new URLSearchParams(alert.filters)
-  const path = isListingAlertKind(alert.kind)
-    ? listingAlertPath(alert.kind)
+  const listing = isListingAlertKind(alert.kind) ? alert.kind : null
+  const params = new URLSearchParams(
+    listing ? listingAlertUrlFilters(listing, alert.filters) : alert.filters
+  )
+  const path = listing
+    ? listingAlertPath(listing, alert.filters)
     : alert.kind === 'rental-opportunity'
       ? '/oportunidades-inmobiliarias-uruguay'
       : '/alquileres-uruguay'

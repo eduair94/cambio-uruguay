@@ -50,11 +50,17 @@
             <span class="results-kind">· {{ cortacespedListLabel(query) }}</span>
           </h2>
           <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
-          <DirectorySavedButton
-            :count="review.savedCount.value"
-            class="cu-trail"
-            @click="review.savedOpen.value = true"
-          />
+          <div class="d-flex align-center ga-2 cu-trail">
+            <DirectorySearchAlert
+              v-if="!closed"
+              kind="mower-search"
+              :filters="cortacespedQueryParams(query)"
+            />
+            <DirectorySavedButton
+              :count="review.savedCount.value"
+              @click="review.savedOpen.value = true"
+            />
+          </div>
           <VSelect
             v-if="!smAndDown"
             :model-value="sort.value.value"
@@ -95,6 +101,13 @@
           <template v-if="chips.length">
             Sacá un filtro y mirá cuántas aparecen: el ancho de corte y la potencia sólo los cumplen
             los avisos que los declaran.
+          </template>
+          <template v-if="!closed" #actions>
+            <DirectorySearchAlert
+              kind="mower-search"
+              :filters="cortacespedQueryParams(query)"
+              when-found
+            />
           </template>
         </EmptyResults>
 
@@ -150,6 +163,7 @@ import {
   cortacespedFilterChips,
   cortacespedListLabel,
   cortacespedNormalizeQuery,
+  cortacespedQueryParams,
   cortacespedQueryWithout,
   type CortacespedListResponse,
   type CortacespedQuery,

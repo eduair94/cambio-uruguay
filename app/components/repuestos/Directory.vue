@@ -183,6 +183,13 @@
           cuántos hay. Que no haya un aviso no quiere decir que la pieza no se consiga: muchas casas
           venden sólo por teléfono.
         </template>
+        <template v-if="!closed" #actions>
+          <DirectorySearchAlert
+            kind="part-search"
+            :filters="carPartsQueryParams(query)"
+            when-found
+          />
+        </template>
       </EmptyResults>
 
       <DirectoryResultsLoading v-else :busy="pending" label="Buscando repuestos…">

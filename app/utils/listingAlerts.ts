@@ -1,7 +1,8 @@
 /**
  * Saved searches for the listing directories that are not rentals: used cars, used motos, homes for
- * sale and car parts. Each kind normalises with its own directory's normaliser and serialiser, so a stored
- * alert and the page it came from can never disagree about what the search means.
+ * sale, car parts, computers, PC components, home equipment, electric scooters and bikes, lawn mowers,
+ * solar equipment and containers. Each kind normalises with its own directory's normaliser and
+ * serialiser, so a stored alert and the page it came from can never disagree about what the search means.
  */
 import { RentalAlertValidationError } from './alertErrors'
 import {
@@ -12,8 +13,40 @@ import {
   carPartsQueryParams,
 } from './carPartsDirectory'
 import { carsFilterChips, carsQueryParams, normalizeCarsQuery } from './cars'
+import {
+  COMPUTADORAS_PATH,
+  computerFilterChips,
+  computerNormalizeQuery,
+  computerQueryParams,
+} from './computadoras'
+import {
+  CONTENEDOR_PATHS,
+  contenedorChips,
+  contenedorNormalize,
+  contenedorParams,
+  contenedorScopeOf,
+} from './contenedores'
+import {
+  CORTACESPED_EMPTY_FACETS,
+  CORTACESPED_PATH,
+  cortacespedFilterChips,
+  cortacespedNormalizeQuery,
+  cortacespedQueryParams,
+} from './cortacesped'
+import { equiparCategoryPage } from './equiparCategoryPages'
+import {
+  EQUIPAR_PRODUCTOS_PATH,
+  equiparProductosChips,
+  equiparProductosNormalize,
+  equiparProductosParams,
+  type EquiparProductosFacets,
+  type RetailProductosVertical,
+} from './equiparProductos'
+import { MOVILIDAD_MODEL_HUBS, isMovilidadModelCategoria } from './movilidadModelos'
 import { motoFilterChips, motoNormalizeQuery, motoQueryParams, type MotoFacets } from './motos'
 import { multiFilterList } from './multiFilter'
+import { PC_PARTS_PATH } from './pcBuilder'
+import { PC_EMPTY_FACETS, pcOfferChips, pcOffersParams, pcOffersQuery } from './pcOffers'
 import { propertyMacroZone } from './propertyMacroZones'
 import {
   PROPERTY_SALES_PATH,
@@ -21,12 +54,26 @@ import {
   propertySalesQueryToParams,
 } from './propertySales'
 import { propertySaleSourceName, propertySalesMessages } from './propertySalesMessages'
+import {
+  SOLAR_EQ_PATH,
+  solarEquipmentChips,
+  solarEquipmentNormalize,
+  solarEquipmentParams,
+  type SolarEquipmentFacets,
+} from './solarEquipment'
 
 export const LISTING_ALERT_KINDS = [
   'car-search',
   'moto-search',
   'sale-search',
   'part-search',
+  'computer-search',
+  'pcpart-search',
+  'home-search',
+  'mobility-search',
+  'mower-search',
+  'solar-search',
+  'container-search',
 ] as const
 export type ListingAlertKind = (typeof LISTING_ALERT_KINDS)[number]
 
@@ -63,46 +110,112 @@ const PRESENTATION = new Set([
 
 interface ListingDirectory {
   path: string
-  allowed: ReadonlySet<string>
-  defaults: Record<string, unknown>
   params: (input: Record<string, unknown>) => Record<string, string>
   /**
-   * Filters that only exist together (a part's model without its brand, a piece outside its system)
-   * are dropped by the page as a set, so each key cannot be tried alone: every one has to survive.
+   * The directory reads every filter on its own, so each one is tried alone. Without it the filters
+   * may only exist together (a part's model without its brand, the litres of a fridge without the
+   * category) and the page drops them as a set: every one given has to survive.
    */
-  dependent?: true
+  alone?: { allowed: ReadonlySet<string>; defaults: Record<string, unknown> }
+  /** A value the page accepts and an alert cannot follow. */
+  refuses?: (params: Record<string, string>) => boolean
+  /** The filter that chooses the page, for a directory that lives on two. */
+  place?: { key: string; path: (value: string | undefined) => string }
 }
+
+const homeParams = (vertical: RetailProductosVertical) => (input: Record<string, unknown>) =>
+  equiparProductosParams(equiparProductosNormalize(input, vertical))
 
 const DIRECTORIES: Record<ListingAlertKind, ListingDirectory> = {
   'car-search': {
     path: '/autos-usados-uruguay',
-    allowed: new Set(Object.keys(normalizeCarsQuery({}))),
-    defaults: { ...normalizeCarsQuery({}) },
+    alone: {
+      allowed: new Set(Object.keys(normalizeCarsQuery({}))),
+      defaults: { ...normalizeCarsQuery({}) },
+    },
     params: input => carsQueryParams(normalizeCarsQuery(input)),
   },
   'moto-search': {
     path: '/motos-usadas-uruguay',
-    allowed: new Set(Object.keys(motoNormalizeQuery({}))),
-    defaults: { ...motoNormalizeQuery({}) },
+    alone: {
+      allowed: new Set(Object.keys(motoNormalizeQuery({}))),
+      defaults: { ...motoNormalizeQuery({}) },
+    },
     params: input => motoQueryParams(motoNormalizeQuery(input)),
   },
   'sale-search': {
     path: PROPERTY_SALES_PATH,
-    allowed: new Set([...Object.keys(normalizePropertySalesQuery({})), 'dueno']),
-    defaults: { ...normalizePropertySalesQuery({}) },
+    alone: {
+      allowed: new Set([...Object.keys(normalizePropertySalesQuery({})), 'dueno']),
+      defaults: { ...normalizePropertySalesQuery({}) },
+    },
     params: input => propertySalesQueryToParams(normalizePropertySalesQuery(input)),
   },
   'part-search': {
     path: CAR_PARTS_PATH,
-    allowed: new Set(Object.keys(carPartsNormalizeQuery({}))),
-    defaults: { ...carPartsNormalizeQuery({}) },
     params: input => carPartsQueryParams(carPartsNormalizeQuery(input)),
-    dependent: true,
+  },
+  'computer-search': {
+    path: COMPUTADORAS_PATH,
+    params: input => computerQueryParams(computerNormalizeQuery(input)),
+  },
+  'pcpart-search': {
+    path: PC_PARTS_PATH,
+    params: input => pcOffersParams(pcOffersQuery(input)),
+  },
+  'home-search': {
+    path: EQUIPAR_PRODUCTOS_PATH,
+    params: homeParams('equipar'),
+    // «Precio dudoso» shows the adverts whose price is not one: nobody waits for those.
+    refuses: params => 'precio' in params,
+  },
+  'mobility-search': {
+    path: MOVILIDAD_MODEL_HUBS['monopatin-electrico'],
+    params: homeParams('movilidad'),
+    // Without its category the search would mix scooters and bikes, which no page does.
+    refuses: params => 'precio' in params || !params.categoria,
+    place: {
+      key: 'categoria',
+      path: value =>
+        MOVILIDAD_MODEL_HUBS[isMovilidadModelCategoria(value) ? value : 'monopatin-electrico'],
+    },
+  },
+  'mower-search': {
+    path: CORTACESPED_PATH,
+    params: input => cortacespedQueryParams(cortacespedNormalizeQuery(input)),
+  },
+  'solar-search': {
+    path: SOLAR_EQ_PATH,
+    params: input => solarEquipmentParams(solarEquipmentNormalize(input)),
+  },
+  'container-search': {
+    path: CONTENEDOR_PATHS.contenedores,
+    // `ambito` is the page (homes or containers), not a filter of its own URL.
+    params: input => ({
+      ...contenedorParams(contenedorNormalize(input)),
+      ambito: contenedorScopeOf(input.ambito),
+    }),
+    place: { key: 'ambito', path: value => CONTENEDOR_PATHS[contenedorScopeOf(value)] },
   },
 }
 
-export function listingAlertPath(kind: ListingAlertKind): string {
-  return DIRECTORIES[kind].path
+/** The directory's address: the one of these filters, when it lives on two pages. */
+export function listingAlertPath(
+  kind: ListingAlertKind,
+  filters: Record<string, unknown> = {}
+): string {
+  const { path, place } = DIRECTORIES[kind]
+  const chosen = place && filters[place.key]
+  return chosen ? place.path(String(chosen)) : path
+}
+
+/** The stored filters as the page's own query: without the one that already chose the page. */
+export function listingAlertUrlFilters(
+  kind: ListingAlertKind,
+  filters: Record<string, string>
+): Record<string, string> {
+  const place = DIRECTORIES[kind].place
+  return Object.fromEntries(Object.entries(filters).filter(([key]) => key !== place?.key))
 }
 
 const populated = (value: unknown) =>
@@ -127,25 +240,26 @@ export function normalizeListingAlertFilters(
   )
     throw new RentalAlertValidationError('invalid_alert')
   const directory = DIRECTORIES[kind]
-  const empty = JSON.stringify(filterParams(directory, {}))
+  const { alone } = directory
+  const empty = alone ? JSON.stringify(filterParams(directory, {})) : ''
   const kept: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
     if (PRESENTATION.has(key) || !populated(value)) continue
-    if (!directory.allowed.has(key) || Array.isArray(value))
+    if (Array.isArray(value) || (alone && !alone.allowed.has(key)))
       throw new RentalAlertValidationError('unsupported_filter')
     if (!['string', 'number', 'boolean'].includes(typeof value) || String(value).length > 200)
       throw new RentalAlertValidationError('invalid_alert')
     kept[key] = value
-    if (directory.dependent) continue
-    const alone = JSON.stringify(filterParams(directory, { [key]: value }))
+    if (!alone) continue
     const neutral =
-      ['0', 'all', 'false'].includes(String(value)) ||
-      String(directory.defaults[key]) === String(value)
-    if (alone === empty && !neutral) throw new RentalAlertValidationError('unsupported_filter')
+      ['0', 'all', 'false'].includes(String(value)) || String(alone.defaults[key]) === String(value)
+    if (JSON.stringify(filterParams(directory, { [key]: value })) === empty && !neutral)
+      throw new RentalAlertValidationError('unsupported_filter')
   }
   const params = filterParams(directory, kept)
-  if (directory.dependent && Object.keys(kept).some(key => !(key in params)))
+  if (!alone && Object.keys(kept).some(key => !(key in params)))
     throw new RentalAlertValidationError('unsupported_filter')
+  if (directory.refuses?.(params)) throw new RentalAlertValidationError('unsupported_filter')
   return Object.fromEntries(Object.entries(params).sort(([a], [b]) => a.localeCompare(b)))
 }
 
@@ -182,6 +296,56 @@ const SALE_LABELS: Record<string, string> = {
   rentDeal: 'rentalDeals',
 }
 const SALE_FLAGS = new Set(['rentDeal', 'agency', 'owner', 'parking', 'furnished', 'photos'])
+
+/** Facet names we do not store, from their slugs: «sur-solar» → «Sur Solar». */
+const named = (value: string) =>
+  multiFilterList(value).map(item => ({ value: item, label: slugName(item), count: 0 }))
+
+const MOBILITY_NAMES: Record<string, string> = {
+  'monopatin-electrico': 'Monopatines eléctricos',
+  'bicicleta-electrica': 'Bicicletas eléctricas',
+}
+const homeChips = (vertical: RetailProductosVertical, filters: Record<string, unknown>) => {
+  const query = equiparProductosNormalize(filters, vertical)
+  const facet = (slug: string, name = slugName(slug)) => (slug ? [{ slug, name, count: 0 }] : [])
+  const category = query.categoria
+  return equiparProductosChips(query, {
+    categorias: facet(category, MOBILITY_NAMES[category] ?? equiparCategoryPage(category)?.label),
+    variantes: facet(query.variante),
+    marcas: facet(query.marca),
+    // A seller's key is `store:motociclo`: the source is not part of its name.
+    vendedores: facet(query.vendedor, slugName(query.vendedor.replace(/^[a-z]+:/, ''))),
+  } as EquiparProductosFacets)
+}
+
+/** The directories whose page prints its own chips from the query alone. */
+const CHIPS: Partial<
+  Record<ListingAlertKind, (filters: Record<string, unknown>) => { label: string }[]>
+> = {
+  'computer-search': filters => computerFilterChips(computerNormalizeQuery(filters)),
+  'pcpart-search': filters => pcOfferChips(pcOffersQuery(filters), PC_EMPTY_FACETS),
+  'home-search': filters => homeChips('equipar', filters),
+  'mobility-search': filters => homeChips('movilidad', filters),
+  'mower-search': filters => {
+    const query = cortacespedNormalizeQuery(filters)
+    return cortacespedFilterChips(query, {
+      ...CORTACESPED_EMPTY_FACETS,
+      brands: named(query.marca),
+      sellers: named(query.vendedor),
+    })
+  },
+  'solar-search': filters => {
+    const query = solarEquipmentNormalize(filters)
+    return solarEquipmentChips(query, {
+      marca: named(query.marca),
+      vende: [],
+    } as unknown as SolarEquipmentFacets)
+  },
+  'container-search': filters => [
+    { label: contenedorScopeOf(filters.ambito) === 'casas' ? 'Casas contenedor' : 'Contenedores' },
+    ...contenedorChips(contenedorNormalize(filters)),
+  ],
+}
 
 /** The same chips the directory shows above its results, as plain text for the alert summary. */
 export function listingAlertChips(
@@ -220,6 +384,8 @@ export function listingAlertChips(
       models: named(query.modelo, `${query.marca}-`),
     }).map(chip => chip.label)
   }
+  const chips = CHIPS[kind]?.(filters)
+  if (chips) return chips.map(chip => chip.label)
   const lang = locale.startsWith('en') ? 'en' : locale.startsWith('pt') ? 'pt' : 'es'
   const messages = propertySalesMessages[lang] as Record<string, string>
   const query = normalizePropertySalesQuery(filters)

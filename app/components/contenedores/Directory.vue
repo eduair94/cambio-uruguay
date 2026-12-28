@@ -49,11 +49,13 @@
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
           </h2>
           <!-- Lo guardado desde la vista rápida (docs/app/MODO_REPASO.md). -->
-          <DirectorySavedButton
-            :count="review.savedCount.value"
-            class="cu-trail"
-            @click="review.savedOpen.value = true"
-          />
+          <div class="d-flex align-center ga-2 cu-trail">
+            <DirectorySearchAlert kind="container-search" :filters="alertFilters" />
+            <DirectorySavedButton
+              :count="review.savedCount.value"
+              @click="review.savedOpen.value = true"
+            />
+          </div>
           <VSelect
             v-if="!smAndDown"
             :model-value="query.orden"
@@ -89,6 +91,9 @@
           <template v-if="chips.length">
             Sacá un filtro y mirá cuántos aparecen: el tamaño, los dormitorios y lo que incluye sólo
             los cumplen los avisos que lo dicen.
+          </template>
+          <template #actions>
+            <DirectorySearchAlert kind="container-search" :filters="alertFilters" when-found />
           </template>
         </EmptyResults>
         <DirectoryResultsLoading v-else :busy="pending" label="Buscando avisos…">
@@ -145,6 +150,7 @@ import {
   type ContenedorSort,
   contenedorChips,
   contenedorNormalize,
+  contenedorParams,
   contenedorWithout,
 } from '~/utils/contenedores'
 import { contenedorListingMark, contenedorQuickView } from '~/utils/contenedoresQuickView'
@@ -184,6 +190,8 @@ const sortNote = computed(() => {
 })
 
 const chips = computed(() => contenedorChips(props.query))
+/** Las casas y los contenedores son dos páginas: la alerta guarda cuál. */
+const alertFilters = computed(() => ({ ...contenedorParams(props.query), ambito: props.scope }))
 const clear = () => apply(contenedorNormalize({ orden: props.query.orden }))
 function removeChip(key: string) {
   const chip = chips.value.find(item => item.key === key)

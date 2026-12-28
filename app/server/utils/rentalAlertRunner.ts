@@ -14,7 +14,11 @@ import {
 import { connectDb } from './db'
 import { leadAlertTier } from './leadAlertAccess'
 import { tierAtLeast } from '../../utils/adFree'
-import { refreshRentalAlertIndex, type RentalAlertIndexResult } from './rentalAlertIndex'
+import {
+  prewarmRentalAlertIndex,
+  refreshRentalAlertIndex,
+  type RentalAlertIndexResult,
+} from './rentalAlertIndex'
 import { withRentalAlertLease } from './rentalAlertLease'
 import {
   alertEventWanted,
@@ -508,7 +512,14 @@ export async function runRentalAlerts(options: { dryRun?: boolean } = {}) {
       if (alerts.length < 100) break
       after = String(alerts.at(-1)!._id)
     }
-    return { dryRun, ...totals, errors }
+    let prewarmed: RentalAlertKind | null = null
+    if (!dryRun)
+      try {
+        prewarmed = await prewarmRentalAlertIndex(kinds)
+      } catch {
+        errors.push('prewarm')
+      }
+    return { dryRun, ...totals, prewarmed, errors }
   }
   return dryRun ? run() : withRentalAlertLease('runner', run)
 }
