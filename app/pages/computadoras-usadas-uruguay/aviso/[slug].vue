@@ -80,7 +80,6 @@ las fotos, lo que dice el aviso; después el desglose pieza por pieza y las pare
               <ComputadorasVerdictBadge v-if="verdict" :listing="computer" />
               <p v-if="ratioText" class="pc-page__verdict-text" data-testid="pc-ratio">
                 {{ ratioText }}
-                <a href="#precio" class="cu-link">Ver el análisis</a>
               </p>
             </div>
           </div>
