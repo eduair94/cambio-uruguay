@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { analyzeSearch, matches, type CatalogRow } from '../../../classes/carquestions/analyze'
 import {
@@ -227,6 +229,20 @@ describe('car questions: parity with the backend', () => {
     for (const off of [{ year: 2017 }, { km: null }, { km: 100_001 }, { priceUsd: 15_001 }])
       expect(matches({ ...row, ...off }, wanted)).toBe(false)
     expect(analyzeSearch([row], wanted).total).toBe(1)
+  })
+})
+
+describe('the models table', () => {
+  // Clarity, 28/12/2026: four taps on «Changan E-STAR», a model with no page of its own.
+  it('never prints a model as loose text: without a page it opens its adverts', () => {
+    const source = readFileSync(
+      resolve(__dirname, '../../components/cars/questions/SearchAnswer.vue'),
+      'utf8'
+    )
+    const cell = source.slice(source.indexOf('#item.model='), source.indexOf('#item.adverts='))
+    expect(cell).toMatch(/<NuxtLink/)
+    expect(cell).not.toMatch(/v-else|<span/)
+    expect(cell).toContain('directory({ ...page.criteria, model: item.marketSlug })')
   })
 })
 
