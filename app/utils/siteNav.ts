@@ -5059,6 +5059,46 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Aranceles de la AOU y de la Facultad, y lo que publican las clínicas.
+        to: '/precios-dentista-uruguay',
+        labelKey: 'nav.preciosDentista',
+        icon: 'mdi-tooth-outline',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'cuanto cobra un dentista',
+          'precios dentista uruguay',
+          'cuanto sale un implante dental',
+          'precio brackets uruguay',
+          'precio extraccion de muela',
+          'cuanto sale una limpieza dental',
+          'precio tratamiento de conducto',
+          'dentista gratis facultad de odontologia',
+          'aranceles odontologicos',
+        ],
+      },
+      {
+        // La portada; cada rubro, zona y negocio tiene su página (DYNAMIC_ROUTE_KEYS).
+        to: '/negocios-uruguay',
+        labelKey: 'nav.negocios',
+        icon: 'mdi-store-search-outline',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'negocios por rubro',
+          'dentistas cerca de mi',
+          'ferreterias cerca de mi',
+          'farmacias cerca',
+          'veterinarias uruguay',
+          'gomeria 24 horas',
+          'cerrajeria 24 horas',
+          'opticas uruguay',
+          'gimnasios cerca de mi',
+        ],
+      },
+      {
         to: '/cambiar-de-mutualista-uruguay',
         labelKey: 'nav.cambiarMutualista',
         icon: 'mdi-hospital-box-outline',
@@ -6689,6 +6729,10 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // Un departamento, una ciudad o un barrio con búsquedas propias (RESIDENCIAL_ZONES).
   'residenciales-para-adultos-mayores-uruguay/[zona]': 'housing',
   'residenciales-para-adultos-mayores-uruguay/residencial/[slug]': 'housing',
+  // Un rubro, el rubro en una zona y un negocio: misma sección que la portada.
+  'negocios-uruguay/[rubro]/index': 'claims',
+  'negocios-uruguay/[rubro]/[zona]': 'claims',
+  'negocios-uruguay/[rubro]/local/[slug]': 'claims',
   'blog/[slug]': 'news',
   // Una nota por noticia, guardada como dato y publicada por API (docs/app/ACTUALIDAD.md).
   'actualidad/[slug]': 'news',

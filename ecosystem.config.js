@@ -1702,6 +1702,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Directorio de negocios (/negocios-uruguay): dentistas, ferreterías, farmacias… de Google Maps, con los
+      // servicios y precios que cada uno publica en su sitio, leídos por Claude (el plan del dueño, sin cargo).
+      // Todos los días 05:22 UTC: barre a lo sumo un rubro, el que tiene 26 días o más (~350 pedidos), y sigue con
+      // las fichas, sitios y lecturas que falten, con topes por mes guardados en la base. Lanzarlo de más no
+      // vuelve a pagar nada. Corta a los 45 min. Needs APP_MONGO_URI.
+      name: "currency-negocios",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_negocios.js",
+      cron_restart: "22 5 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Productos que te cambian la vida (/productos-que-te-cambian-la-vida-uruguay): lo que nombró
       // r/uruguay en el hilo del 19/11/2026 con su precio de hoy, SÓLO Mercado Libre por el puente
       // :9656 (classes/productosvida/registry.ts). El minuto :13 es el hueco libre del puente

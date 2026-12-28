@@ -1,6 +1,6 @@
-// Lo que la página de un residencial trae en vivo de Google Maps al tocar el botón.
+// Lo que la página de un residencial o de un negocio trae en vivo de Google Maps al tocar el botón.
 import { describe, expect, it, vi } from 'vitest'
-import { readResidencialGoogle } from '../../server/utils/residencialGoogle'
+import { readPlaceGoogleLive } from '../../server/utils/placeGoogleLive'
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0])
 const place = {
@@ -29,13 +29,13 @@ const place = {
   ],
 }
 
-describe('readResidencialGoogle', () => {
+describe('readPlaceGoogleLive', () => {
   it('trae las opiniones con texto y sólo las fotos que subió el negocio', async () => {
     const photo = vi.fn(async (reference: string) => {
       if (reference === 'rota') throw new Error('502')
       return JPEG
     })
-    const live = await readResidencialGoogle('id', {
+    const live = await readPlaceGoogleLive('id', {
       details: async () => ({ status: 'OK', result: place }),
       photo,
     })
@@ -49,7 +49,7 @@ describe('readResidencialGoogle', () => {
   })
 
   it('no publica como foto lo que no es un JPEG', async () => {
-    const live = await readResidencialGoogle('id', {
+    const live = await readPlaceGoogleLive('id', {
       details: async () => ({ status: 'OK', result: place }),
       photo: async () => new TextEncoder().encode('<html>'),
     })
@@ -64,6 +64,6 @@ describe('readResidencialGoogle', () => {
         throw new Error('timeout')
       },
     ])
-      expect(await readResidencialGoogle('id', { details, photo })).toBeNull()
+      expect(await readPlaceGoogleLive('id', { details, photo })).toBeNull()
   })
 })

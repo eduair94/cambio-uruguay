@@ -283,6 +283,8 @@ export const DIRECTORIO_PATHS = new Set([
   "/desarmaderos-de-autos-uruguay",
   // Residenciales (2026-12-26): directorio relevado por un job. Sus zonas, en DIRECTORIO_PREFIXES.
   "/residenciales-para-adultos-mayores-uruguay",
+  // Directorio de negocios (2026-12-27): relevado por un job. Sus rubros, en DIRECTORIO_PREFIXES.
+  "/negocios-uruguay",
   // Paneles solares (2026-12-21): directorio de empresas relevado a mano, como armadores.
   "/paneles-solares-uruguay",
   "/paneles-solares-uruguay/equipos",
@@ -342,6 +344,7 @@ export const DIRECTORIO_PREFIXES = [
   "/laptops-usadas-uruguay/",
   "/residenciales-para-adultos-mayores-uruguay/",
   "/motos-usadas-uruguay/",
+  "/negocios-uruguay/",
   "/precio/",
   "/sillas-escritorio-uruguay/",
   "/terrenos-en-venta-uruguay/",
@@ -369,6 +372,8 @@ export const CONTENIDO_PATHS = new Set([
   // del día adentro).
   "/cambiar-dolares-itau-prex-uruguay",
   "/alquilar-estando-en-clearing",
+  // 2026-12-27: precios del dentista, una guía de cuánto sale con su tabla.
+  "/precios-dentista-uruguay",
   "/denunciar-ruidos-molestos-uruguay",
   "/trabajo-para-menores-de-edad-uruguay",
   "/sala-vip-aeropuerto-uruguay",

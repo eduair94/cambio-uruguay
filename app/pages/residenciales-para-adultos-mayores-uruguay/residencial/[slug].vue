@@ -42,7 +42,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
           />
         </div>
         <div v-else-if="located" class="rs-home__media">
-          <ResidencialesHomeMap :entry="located" :nearby="data.nearby" />
+          <DirectoryPlaceMap :points="mapPoints" :selected="located.id" @open="openHome" />
         </div>
 
         <div class="rs-home__facts">
@@ -101,7 +101,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
               <tr v-if="rated">
                 <th scope="row">Opiniones</th>
                 <td>
-                  <a href="#opiniones"><ResidencialesGoogleRating :google="rated" /></a>
+                  <a href="#opiniones"><DirectoryGoogleRating :google="rated" /></a>
                 </td>
               </tr>
               <tr>
@@ -218,11 +218,21 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
         />
 
         <PageSection v-if="entry.google" id="opiniones" title="Opiniones en Google Maps">
-          <ResidencialesGoogleLive :entry="entry" />
+          <DirectoryGoogleLive
+            class="rs-google"
+            :endpoint="`/api/residenciales/google/${entry.slug}`"
+            :name="entry.name"
+            noun="residencial"
+            :maps-url="residencialMapsUrl(entry)"
+            :rating="entry.google.rating"
+            :count="entry.google.count"
+            :day="entry.google.day"
+            testid="residencial-google"
+          />
         </PageSection>
 
         <PageSection v-if="entry.photos.length && located" id="mapa" title="Dónde queda">
-          <ResidencialesHomeMap :entry="located" :nearby="data.nearby" />
+          <DirectoryPlaceMap :points="mapPoints" :selected="located.id" @open="openHome" />
         </PageSection>
 
         <PageSection
@@ -272,6 +282,7 @@ import {
   residencialMapsUrl,
   residencialPath,
   residencialPhone,
+  residencialPin,
   residencialPlace,
   residencialRated,
   residencialServiceQuotes,
@@ -301,6 +312,17 @@ const licensed = computed(() => entry.value?.status === 'habilitado')
 const located = computed(() =>
   entry.value && residencialLocated(entry.value) ? entry.value : null
 )
+/** La casa y las más cercanas, en el mapa: tocar otra abre su página. */
+const mapPoints = computed(() =>
+  [located.value, ...(data.value?.nearby ?? []).map(near => near.entry)].flatMap(home =>
+    home ? [residencialPin(home)] : []
+  )
+)
+function openHome(id: string) {
+  const near = data.value?.nearby.find(({ entry: home }) => home.id === id)
+  const path = near && residencialPath(near.entry)
+  if (path) void navigateTo(localePath(path))
+}
 const rated = computed(() => entry.value && residencialRated(entry.value))
 const host = computed(() => (entry.value?.website ? residencialHost(entry.value.website) : ''))
 const networks = computed(() =>

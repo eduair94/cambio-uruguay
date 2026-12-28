@@ -409,6 +409,19 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/jubilacion-por-incapacidad-uruguay',
     '/pension-por-sobrevivencia-uruguay',
   ],
+  // Quien mira lo que sale el dentista mira también qué le cubre la mutualista.
+  '/precios-dentista-uruguay': [
+    '/negocios-uruguay',
+    '/tickets-mutualistas-uruguay',
+    '/cambiar-de-mutualista-uruguay',
+    '/carne-de-salud-uruguay',
+  ],
+  '/negocios-uruguay': [
+    '/precios-dentista-uruguay',
+    '/armadores-de-muebles-montevideo',
+    '/desarmaderos-de-autos-uruguay',
+    '/a-quien-le-reclamo-uruguay',
+  ],
   // Quien llega a un desarmadero trae una pieza que no consigue o un auto que quiere entregar.
   '/desarmaderos-de-autos-uruguay': [
     '/repuestos-de-autos-uruguay',

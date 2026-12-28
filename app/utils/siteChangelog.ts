@@ -47,6 +47,20 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-27',
     kind: 'nuevo',
+    title: 'Dentistas, ferreterías, farmacias y otros negocios, por barrio',
+    body: 'Elegís el rubro y la zona, en lista o en mapa. De cada negocio ves su puntaje en Google y lo que dice ofrecer en su sitio, con la frase. Si publica precios, también están.',
+    to: '/negocios-uruguay',
+  },
+  {
+    date: '2026-12-27',
+    kind: 'nuevo',
+    title: 'Cuánto cobra un dentista en Uruguay',
+    body: 'El precio de cada tratamiento según la Asociación Odontológica, la Facultad y las clínicas que lo publican. Podés comparar tu presupuesto y contar cuánto pagaste.',
+    to: '/precios-dentista-uruguay',
+  },
+  {
+    date: '2026-12-27',
+    kind: 'nuevo',
     title: 'Comparar autos eléctricos 0 km',
     body: 'Yuan Plus, Aion V, ORA 5 y EX5 lado a lado: elegís los autos y qué te importa, y ves cuál gana, con el precio de los avisos, la autonomía medida en ruta y lo bueno y lo malo de cada uno.',
     to: '/comparar-autos-electricos-uruguay',

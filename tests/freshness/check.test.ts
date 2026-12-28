@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { stampProjection, staleDocuments, staleInside, writtenAt } from "../../classes/freshness/check";
+import { stampProjection, staleDocuments, staleInside, staleLists, writtenAt } from "../../classes/freshness/check";
 import { WATCHED, type Watched } from "../../classes/freshness/registry";
 
 const NOW = new Date("2026-12-25T13:26:00Z");
@@ -17,6 +17,9 @@ describe("los documentos que publica el sitio", () => {
     const failing = async () => Promise.reject(new Error("timeout"));
     expect(await staleDocuments([one()], async () => null, NOW)).toEqual(["ranking de préstamos: no hay nada guardado"]);
     expect(await staleDocuments([one()], failing, NOW)).toEqual(["ranking de préstamos: no se pudo leer (timeout)"]);
+    // Uno que todavía se está llenando no se congeló; con documento se vigila como los demás.
+    expect(await staleDocuments([one({ filling: true })], async () => null, NOW)).toEqual([]);
+    expect(await staleDocuments([one({ filling: true })], async () => ({ asOf: daysAgo(12) }), NOW)).toHaveLength(1);
   });
 
   it("encuentra la fecha también adentro de `doc`", () => {
@@ -45,5 +48,13 @@ describe("lo que un documento fresco todavía esconde", () => {
     const rates = { oca: { ...rate, scrapedAt: daysAgo(31) }, anda: { ...rate, scrapedAt: daysAgo(8) }, cerrada: { ...rate, scrapedAt: daysAgo(90) } };
     expect(staleInside({ rates }, { vigenteDesde: "2026-12-01" }, NOW)).toEqual(["tasa de oca: última lectura comprobada el 2026-11-24"]);
     expect(staleInside({ rates: {} }, { vigenteDesde: "2026-11-01" }, NOW)).toHaveLength(1);
+  });
+
+  it("una lista oficial con edición nueva, vencida o que ya no se encuentra", () => {
+    const list = { id: "facultad", label: "lista de la Facultad", url: "https://odon.uy/a.pdf", validTo: "2026-12-31", askedAt: "2026-12-24", seenAt: "2026-12-24", newer: null, known: [] };
+    expect(staleLists([list, { ...list, validTo: null }], NOW)).toEqual([]);
+    expect(staleLists([{ ...list, newer: "https://odon.uy/b.pdf" }], NOW)).toEqual(["lista de la Facultad: hay una edición más nueva, https://odon.uy/b.pdf"]);
+    expect(staleLists([list], new Date("2027-01-02T13:26:00Z"))).toEqual(["lista de la Facultad: la que usamos regía hasta el 2026-12-31"]);
+    expect(staleLists([{ ...list, seenAt: "2026-11-01" }, { ...list, seenAt: null }], NOW)).toHaveLength(2);
   });
 });

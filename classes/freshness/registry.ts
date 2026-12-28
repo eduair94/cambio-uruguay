@@ -4,6 +4,8 @@
 // loan ranking sat on its 2026-11-08 snapshot for 47 days with every run ending in 0. Each limit leaves room
 // for two or three missed runs of its job.
 
+import { RUBROS } from "../negocios/rubros";
+
 export interface Watched {
   what: string;
   db: "app" | "api";
@@ -13,9 +15,18 @@ export interface Watched {
   maxDays: number;
   /** Path of the field with the day the source was read, when the document is also rewritten without reading it. */
   stamp?: string;
+  /** Its first run may take weeks: until there is a document, nothing went stale. */
+  filling?: true;
 }
 
-const app = (maxDays: number, collection: string, key: string | undefined, what: string, stamp?: string): Watched => ({ db: "app", collection, key, maxDays, what, stamp });
+const app = (maxDays: number, collection: string, key: string | undefined, what: string, stamp?: string): Watched => ({
+  db: "app",
+  collection,
+  key,
+  maxDays,
+  what,
+  stamp,
+});
 const api = (maxDays: number, collection: string, key: string | undefined, what: string): Watched => ({ db: "api", collection, key, maxDays, what });
 
 export const WATCHED: readonly Watched[] = [
@@ -72,6 +83,9 @@ export const WATCHED: readonly Watched[] = [
   app(3, "armadorsnapshots", "mvd", "armadores de muebles"),
   app(20, "desarmaderossnapshots", "uy", "desarmaderos"),
   app(10, "residencialessnapshots", "uy", "residenciales"),
+  app(3, "businessdirectories", undefined, "directorio de negocios"),
+  ...RUBROS.map(({ key }): Watched => ({ ...app(40, "businessdirectories", key, `${key} de Google Maps`, "sweptAt"), filling: true })),
+  app(3, "dentalpricechecks", "uy", "revisión de los precios de dentista", "checkedAt"),
   app(10, "usefulappssnapshots", "uy", "apps útiles"),
   app(10, "incubatedprojectmetas", "uy", "ideas para retomar"),
   app(2, "emprendimientometas", "current", "emprendimientos de Instagram"),

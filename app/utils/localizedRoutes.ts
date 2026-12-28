@@ -112,6 +112,7 @@ export const SPANISH_ONLY_ROUTES: readonly RegExp[] = Object.freeze([
   /^\/(?:bicicletas-electricas|monopatines-electricos)-uruguay\/[^/]+$/,
   /^\/equipar-casa-uruguay\/productos\/[^/]+\/[^/]+$/,
   /^\/residenciales-para-adultos-mayores-uruguay\/(?:residencial\/)?[^/]+$/,
+  /^\/negocios-uruguay\/[^/]+(?:\/(?:local\/)?[^/]+)?$/,
   /^\/opinion(?:es)?-alquileres$/,
   /^\/opinion-detallada$/,
 ])

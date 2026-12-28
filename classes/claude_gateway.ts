@@ -8,13 +8,14 @@
 // The plan is shared with the owner's own sessions, so there is no retry here: a failure is `null` and
 // the caller tries again on its next run. It never throws and never logs the key.
 //
-// Two users: the suggestion box (askGateway) and classes/llm.ts, which sends a web search here when the
-// prepaid credit cannot pay for it (askGatewayGrounded, with a daily cap).
+// Three users: the suggestion box (askGateway), classes/llm.ts, which sends a web search here when the
+// prepaid credit cannot pay for it (askGatewayGrounded, with a daily cap), and the business directory,
+// which reads each shop's website into a fixed schema (askGatewayJSON; its cap is in classes/negocios/).
 import axios from "axios";
 import fs from "fs";
 import path from "path";
 import { usageDir } from "./aiSpend";
-import { groundedReplyOf, pinnedToGemini, webSearchToolFor } from "./anthropic";
+import { groundedReplyOf, parseJsonText, pinnedToGemini, toClaudeSchema, webSearchToolFor } from "./anthropic";
 import type { GroundedReply } from "./gemini";
 
 const BASE_URL = "https://claude-api.checkleaked.com";
@@ -114,6 +115,40 @@ export async function askGateway(request: GatewayRequest): Promise<GatewayReply 
     return text.trim() ? { text: text.trim(), model } : null;
   } catch (error) {
     console.warn(`[claude-gateway] no answer: ${why(error)}`);
+    return null;
+  }
+}
+
+export type GatewayJsonRequest = Omit<GatewayRequest, "search"> & { schema: unknown };
+
+/**
+ * An answer that follows `schema`. `null` if the gateway did not answer; `unusable` if it did and the answer is
+ * cut, refused or not JSON: the same question would end the same way.
+ */
+export async function askGatewayJSON<T>(request: GatewayJsonRequest): Promise<{ value: T; model: string } | "unusable" | null> {
+  if (!gatewayKey()) return null;
+  const unusable = (reason: string): "unusable" => {
+    console.warn(`[claude-gateway] unusable JSON: ${reason}`);
+    return "unusable";
+  };
+  try {
+    const { data, model } = await postMessage(
+      request.line,
+      {
+        max_tokens: request.maxTokens,
+        system: [{ type: "text", text: request.system, cache_control: { type: "ephemeral" } }],
+        messages: [{ role: "user", content: request.prompt }],
+        output_config: { effort: "low", format: { type: "json_schema", schema: toClaudeSchema(request.schema) } },
+      },
+      request.timeoutMs ?? 90_000
+    );
+    if (data.stop_reason !== "end_turn") return unusable(`stop_reason ${data.stop_reason}`);
+    const blocks: Array<{ type: string; text?: string }> = data.content ?? [];
+    const value = parseJsonText(blocks.map(block => (block.type === "text" ? block.text : "")).join(""));
+    return value === undefined ? unusable("not JSON") : { value: value as T, model };
+  } catch (error) {
+    if ((error as { response?: { status?: number } }).response?.status === 400) return unusable(why(error));
+    console.warn(`[claude-gateway] no JSON: ${why(error)}`);
     return null;
   }
 }

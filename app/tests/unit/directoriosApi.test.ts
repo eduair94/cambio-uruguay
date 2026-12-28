@@ -63,6 +63,14 @@ function seedAll() {
     reviewedAt: '2026-09-14T07:17:00.000Z',
   })
   m.responses.set('/api/precios', { day: '2026-09-18', count: 213 })
+  m.responses.set('/api/negocios', {
+    rubros: [
+      { key: 'dentistas', total: 900, sweptAt: '2026-12-26', departments: 19 },
+      { key: 'ferreterias', total: 100, sweptAt: '2026-12-20', departments: 12 },
+      { key: 'opticas', total: 0, sweptAt: null, departments: 0 },
+    ],
+    unavailable: false,
+  })
 }
 
 /** La última cabecera cache-control que dejó la ruta. */
@@ -99,6 +107,12 @@ describe('GET /api/directorios', () => {
     seedAll()
     const { cifras } = await handler({})
     expect(cifras.celulares).toEqual({ count: 4, asOf: '2026-09-18' })
+  })
+
+  it('negocios suma los rubros publicados, con la fecha del más viejo', async () => {
+    seedAll()
+    const { cifras } = await handler({})
+    expect(cifras.negocios).toEqual({ count: 1000, asOf: '2026-12-20' })
   })
 
   it('sillas pide el resumen liviano, el mismo que usa su página para esos números', async () => {

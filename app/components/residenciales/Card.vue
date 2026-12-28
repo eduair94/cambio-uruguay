@@ -79,7 +79,7 @@ const rated = computed(() => residencialRated(props.entry))
         />
       </component>
     </div>
-    <p v-if="rated"><ResidencialesGoogleRating :google="rated" /></p>
+    <p v-if="rated"><DirectoryGoogleRating :google="rated" /></p>
     <p v-if="entry.address" translate="no">{{ entry.address }}</p>
     <p v-else class="rs-card__muted">Las listas no dicen la calle</p>
     <ResidencialesStatusText class="rs-card__muted" :entry="entry" :editions="editions" />

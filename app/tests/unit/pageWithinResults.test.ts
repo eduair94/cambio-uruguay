@@ -102,6 +102,7 @@ describe('los directorios leen la página igual', () => {
       'components/repuestos/Directory.vue',
       'components/equipar/Directorio.vue',
       'components/residenciales/Directory.vue',
+      'components/negocios/Directory.vue',
     ]) {
       const source = readFileSync(appDir + file, 'utf8')
       expect(source, file).toContain('directoryPageCount(')

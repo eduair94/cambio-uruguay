@@ -77,4 +77,37 @@ describe('contacto de un negocio de Google, en vivo', () => {
     expect(result.status).toBe(502)
     expect(result.body).toMatchObject({ ok: false })
   })
+
+  it('el horario se pide y se devuelve sólo donde el directorio lo usa', async () => {
+    const week = ['lunes: 9:00–18:00', 'domingo: Cerrado']
+    const fetcher = vi.fn(async (_url: string, _options: { params: Record<string, string> }) => ({
+      ...details,
+      result: { ...details.result, opening_hours: { weekday_text: week } },
+    }))
+    const input = { placeId: PLACE, ip: '4.4.4.4', gmapsBase: 'http://proxy' }
+    const allowed = async () => true
+    const plain = await createPlaceContactService({ fetcher, allowed }).read(input)
+    expect(plain.body).not.toHaveProperty('hours')
+    const full = await createPlaceContactService({ fetcher, allowed, hours: true }).read(input)
+    expect(full.body.hours).toEqual(week)
+    expect(
+      fetcher.mock.calls.map(([, { params }]) => params.fields!.includes('opening_hours'))
+    ).toEqual([false, true])
+  })
+
+  it('cada lista vale por la suya, y el tope del día es de todos', async () => {
+    const fetcher = vi.fn(async () => details)
+    const { read } = createPlaceContactService({
+      fetcher,
+      allowed: async (_id, scope) => scope === 'dentistas',
+      now: () => 0,
+      daily: 2,
+    })
+    const ask = async (scope: string, ip: string) =>
+      (await read({ placeId: PLACE, ip, gmapsBase: 'http://proxy', scope })).status
+    expect(await ask('farmacias', '1')).toBe(404)
+    expect([await ask('dentistas', '1'), await ask('dentistas', '2')]).toEqual([200, 200])
+    expect(await ask('dentistas', '3')).toBe(429)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
 })

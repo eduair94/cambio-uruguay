@@ -9,9 +9,10 @@ import mongoose from "mongoose";
 import { appConnection } from "./classes/appdb";
 import { loadBcuRates } from "./classes/bcurates/store";
 import { MongooseServer, withTimeout } from "./classes/database";
-import { stampProjection, staleDocuments, staleInside, type ReadDoc } from "./classes/freshness/check";
+import { stampProjection, staleDocuments, staleInside, staleLists, type ReadDoc } from "./classes/freshness/check";
 import { WATCHED } from "./classes/freshness/registry";
 import { loadLoanRates } from "./classes/loans/store";
+import { mongoStore } from "./classes/negocios/store";
 import { notifyAdmin } from "./classes/notify";
 
 const read: ReadDoc = watched => {
@@ -23,7 +24,14 @@ const read: ReadDoc = watched => {
 async function main(): Promise<number> {
   await withTimeout(MongooseServer.startConnectionPromise(), 15000);
   const now = new Date();
-  const stale = [...(await staleDocuments(WATCHED, read, now)), ...staleInside(await loadLoanRates(), await loadBcuRates(), now)];
+  const stale = [
+    ...(await staleDocuments(WATCHED, read, now)),
+    ...staleInside(await loadLoanRates(), await loadBcuRates(), now),
+    ...(await mongoStore.dentalCheck().then(
+      check => staleLists(check?.lists ?? [], now),
+      error => [`listas de precios de dentista: no se pudo leer (${error instanceof Error ? error.message : error})`]
+    )),
+  ];
   for (const line of stale) console.warn(`[freshness] ${line}`);
   console.log(`[freshness] ${WATCHED.length} documentos revisados, ${stale.length} atrasados`);
   if (!stale.length) return 0;

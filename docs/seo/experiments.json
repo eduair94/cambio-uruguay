@@ -6306,6 +6306,36 @@
       "hypothesis": "Paginas nuevas: una por app de dinero, aunque no publique cotizaciones. Hasta hoy el nombre de cada app solo tenia una tarjeta dentro del directorio, la ficha de su tarjeta de debito o la guia para sacarla, y ninguna contestaba para que sirve la app, como se empieza, que cuesta y a que telefono llamar si no anda. Cada dato enlaza a la pagina oficial de donde salio. Reciben enlace desde cada tarjeta del directorio. El antes es cero: se mira si entran al indice y con que consultas a 28 dias. Confusor: el ciberataque de MiDinero (19/12) trae trafico de noticia a su pagina."
     },
     {
+      "id": "negocios-directorio-por-rubro",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/negocios-uruguay",
+        "/negocios-uruguay/*"
+      ],
+      "queries": [
+        "dentista cerca",
+        "ferreteria cerca",
+        "gomeria 24 horas",
+        "veterinaria 24 horas",
+        "cerrajero montevideo"
+      ],
+      "hypothesis": "Familia nueva. Google Ads mide en Uruguay 93.000 busquedas por mes de ferreteria, 35.500 de veterinaria, 33.900 de gomeria (2.900 con 24 horas), 20.000 de cerrajeria y 18.300 de dentista. La mayoria se la queda el mapa de Google, asi que no se espera ganar el nombre pelado del rubro sino lo que el mapa no filtra: quien dice que hace un tratamiento, quien publica precios y quien abre las 24 horas por departamento. Los rubros entran de a uno por dia. Exito a 28 dias: mas de la mitad de las paginas de rubro indexadas y con impresiones propias en consultas de servicio y zona."
+    },
+    {
+      "id": "precios-dentista-pagina-nueva",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/precios-dentista-uruguay"
+      ],
+      "queries": [
+        "cuanto salen los brackets en uruguay",
+        "precio implante dental uruguay",
+        "cuanto sale un blanqueamiento dental",
+        "tratamiento de conducto precio uruguay"
+      ],
+      "hypothesis": "Lo que se busca es el tratamiento y no la consulta: brackets 3.600 por mes, carillas y blanqueamiento 1.300 cada uno, conducto 1.000 e implantes 720 (Google Ads, Uruguay). Los resultados son clinicas que no dan el precio y comparadores que no dicen de donde lo sacan. La pagina pone juntos el arancel de la AOU, el de la Facultad de Odontologia y lo que publican clinicas con nombre, sin promediarlos. Exito a 28 dias: impresiones en al menos tres tratamientos y posicion media mejor que 20 en alguno."
+    },
+    {
       "id": "comparar-autos-electricos-uruguay-pagina-nueva",
       "shippedOn": "2026-12-27",
       "routes": [

@@ -1,16 +1,19 @@
-// "Ver teléfono" de un negocio con ficha en Google Maps (armadores de muebles, desarmaderos): se
-// consulta Place Details EN VIVO al tocar el botón y no se guarda nada (las políticas de Places no
-// permiten archivar esos campos; ver docs/app/MOVING_SERVICES.md, mismo proxy y mismo criterio).
+// "Ver teléfono" de un negocio con ficha en Google Maps (armadores de muebles, desarmaderos y
+// /negocios-uruguay): se consulta Place Details EN VIVO al tocar el botón y no se guarda nada (las
+// políticas de Places no permiten archivar esos campos; ver docs/app/MOVING_SERVICES.md, mismo proxy y
+// mismo criterio).
 // Sólo place ids que el directorio publica hoy: un visitante no puede usar estas rutas para
 // consultar cualquier negocio.
 // Límites por proceso y por directorio (como movingReviews): 10 por IP por minuto, 60 en total.
 import {
+  type H3Event,
   defineEventHandler,
   getRequestIP,
   getRouterParam,
   setResponseHeader,
   setResponseStatus,
 } from 'h3'
+import { createIpRateLimit } from './ipRateLimit'
 
 export const PLACE_CONTACT_FIELDS =
   'name,formatted_phone_number,international_phone_number,website,url'
@@ -22,6 +25,8 @@ export interface PlaceContactBody {
   internationalPhone: string | null
   website: string | null
   mapsUrl: string | null
+  /** Un renglón por día, como lo escribe Google. Sólo en los directorios que lo piden. */
+  hours?: string[]
   error?: 'invalid_request' | 'not_found' | 'not_configured' | 'rate_limited' | 'upstream'
 }
 
@@ -45,18 +50,29 @@ const httpUrl = (value: unknown): string | null => {
   return raw && /^https?:\/\//i.test(raw) ? raw : null
 }
 
+const weekOf = (value: unknown): string[] => {
+  const days = (value as { weekday_text?: unknown } | null | undefined)?.weekday_text
+  return Array.isArray(days) ? days.flatMap(day => text(day) ?? []).slice(0, 7) : []
+}
+
 export function createPlaceContactService(options: {
   fetcher: Fetcher
-  allowed: (placeId: string) => Promise<boolean>
+  /** `scope`: el rubro, en un directorio con más de una lista. */
+  allowed: (placeId: string, scope: string) => Promise<boolean>
+  /** Pide además el horario de la semana (Google lo cobra junto con el teléfono). */
+  hours?: boolean
   now?: () => number
   perIp?: number
   global?: number
+  /** Tope por día entre todos: miles de fichas que un robot puede recorrer. Sin él, no hay. */
+  daily?: number
 }) {
   const now = options.now ?? Date.now
   const perIp = options.perIp ?? 10
   const globalMax = options.global ?? 60
   const hits = new Map<string, { count: number; resetAt: number }>()
   let globalHits = { count: 0, resetAt: 0 }
+  const today = createIpRateLimit({ max: options.daily ?? Infinity, windowMs: 24 * 60 * 60_000 })
 
   const take = (ip: string): boolean => {
     const time = now()
@@ -64,6 +80,7 @@ export function createPlaceContactService(options: {
     const hit = hits.get(ip)
     const current = !hit || hit.resetAt <= time ? { count: 0, resetAt: time + 60_000 } : hit
     if (current.count >= perIp || globalHits.count >= globalMax) return false
+    if (!today('all', time)) return false
     current.count++
     globalHits.count++
     if (hits.size > 2_000) hits.clear()
@@ -76,16 +93,22 @@ export function createPlaceContactService(options: {
       placeId: string
       ip: string
       gmapsBase: string
+      scope?: string
     }): Promise<{ status: number; body: PlaceContactBody }> {
       if (!PLACE_ID.test(input.placeId)) return { status: 400, body: empty('invalid_request') }
       if (!input.gmapsBase) return { status: 503, body: empty('not_configured') }
-      if (!(await options.allowed(input.placeId))) return { status: 404, body: empty('not_found') }
+      if (!(await options.allowed(input.placeId, input.scope ?? '')))
+        return { status: 404, body: empty('not_found') }
       if (!take(input.ip)) return { status: 429, body: empty('rate_limited') }
       let data: { status?: unknown; result?: Record<string, unknown> } | null = null
       try {
         const url = `${input.gmapsBase.replace(/\/+$/, '')}/placeDetails`
         data = (await options.fetcher(url, {
-          params: { place_id: input.placeId, fields: PLACE_CONTACT_FIELDS, language: 'es' },
+          params: {
+            place_id: input.placeId,
+            fields: options.hours ? `${PLACE_CONTACT_FIELDS},opening_hours` : PLACE_CONTACT_FIELDS,
+            language: 'es',
+          },
           timeout: 15_000,
         })) as typeof data
       } catch {
@@ -101,6 +124,7 @@ export function createPlaceContactService(options: {
           internationalPhone: text(data.result.international_phone_number),
           website: httpUrl(data.result.website),
           mapsUrl: httpUrl(data.result.url),
+          ...(options.hours ? { hours: weekOf(data.result.opening_hours) } : {}),
         },
       }
     },
@@ -114,16 +138,29 @@ const ALLOW_LIST_MS = 600_000
  * La ruta `/api/<directorio>/contacto/<placeId>`: el mismo servicio para cada directorio, con SU
  * lista de negocios publicados. Si la lista no se puede leer, no se consulta a Google por nadie.
  */
-export function definePlaceContactHandler(readPlaceIds: () => Promise<ReadonlySet<string>>) {
-  let allowList: { ids: ReadonlySet<string>; at: number } | null = null
-  const published = async (): Promise<ReadonlySet<string>> => {
-    if (!allowList || Date.now() - allowList.at >= ALLOW_LIST_MS)
-      allowList = { ids: await readPlaceIds(), at: Date.now() }
-    return allowList.ids
+export function definePlaceContactHandler(
+  readPlaceIds: (scope: string) => Promise<ReadonlySet<string>>,
+  options: {
+    /** De qué lista es el pedido, en un directorio con más de una (el rubro de /negocios-uruguay). */
+    scope?: (event: H3Event) => string
+    hours?: boolean
+    daily?: number
+  } = {}
+) {
+  const allowLists = new Map<string, { ids: ReadonlySet<string>; at: number }>()
+  const published = async (scope: string): Promise<ReadonlySet<string>> => {
+    const known = allowLists.get(scope)
+    if (known && Date.now() - known.at < ALLOW_LIST_MS) return known.ids
+    const ids = await readPlaceIds(scope)
+    allowLists.set(scope, { ids, at: Date.now() })
+    return ids
   }
   const service = createPlaceContactService({
-    fetcher: (url, options) => $fetch(url, { params: options.params, timeout: options.timeout }),
-    allowed: async placeId => (await published().catch(() => new Set<string>())).has(placeId),
+    fetcher: (url, request) => $fetch(url, { params: request.params, timeout: request.timeout }),
+    allowed: async (placeId, scope) =>
+      (await published(scope).catch(() => new Set<string>())).has(placeId),
+    hours: options.hours,
+    daily: options.daily,
   })
   return defineEventHandler(async event => {
     setResponseHeader(event, 'Cache-Control', 'no-store, max-age=0')
@@ -134,6 +171,7 @@ export function definePlaceContactHandler(readPlaceIds: () => Promise<ReadonlySe
       placeId: getRouterParam(event, 'placeId') ?? '',
       ip: getRequestIP(event, { xForwardedFor: true }) || 'unknown',
       gmapsBase: movingReviews?.gmapsUrl || casasReviews?.gmapsUrl || '',
+      scope: options.scope?.(event),
     })
     setResponseStatus(event, response.status)
     return response.body
