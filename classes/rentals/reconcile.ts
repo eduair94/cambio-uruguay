@@ -249,8 +249,8 @@ export function propertyFromRentalOffers(
       identity && street && number
         ? `addr|${matchText(department)}|${matchText(street)}|${number}`
         : (safePrevious?.addressKey ?? `solo|${offerId(canonical)}`),
-    latitude: identity ? (identity.latitude ?? null) : (safePrevious?.latitude ?? null),
-    longitude: identity ? (identity.longitude ?? null) : (safePrevious?.longitude ?? null),
+    latitude: identity ? (identity.latitude ?? canonical.identity?.publicPoint?.latitude ?? null) : (safePrevious?.latitude ?? null),
+    longitude: identity ? (identity.longitude ?? canonical.identity?.publicPoint?.longitude ?? null) : (safePrevious?.longitude ?? null),
     bedrooms: attribute("bedrooms"),
     bathrooms: attribute("bathrooms"),
     area: attribute("area"),

@@ -50,6 +50,7 @@ interface FitIdentity {
   latitude?: number
   longitude?: number
   addressHidden?: boolean
+  publicPoint?: { latitude?: number; longitude?: number }
   bedrooms?: number
   bathrooms?: number
   area?: number
@@ -289,6 +290,7 @@ function openFitCursor(): FitCursor {
             'latitude',
             'longitude',
             'addressHidden',
+            'publicPoint',
             'bedrooms',
             'bathrooms',
             'area',

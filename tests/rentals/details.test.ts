@@ -153,6 +153,8 @@ describe("source details keep their original attribution and do not guess unavai
     expect(row?.publishedAt).toBeNull();
     expect(row?.addressHidden).toBe(true);
     expect(row).toMatchObject({ address: "", street: "", streetNumber: "", latitude: null, longitude: null, neighborhood: "Centro", locality: "Montevideo" });
+    // The portal draws this point on the advert's public map: only the street is hidden.
+    expect(row?.publicPoint).toEqual({ latitude: -34.9, longitude: -56.1 });
   });
 
   it("uses El País's original description and all source images with the primary first, excluding AI and contacts", () => {

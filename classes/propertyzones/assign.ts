@@ -15,7 +15,7 @@ import type { UteLocality } from "../utilities/power/zones";
  *    an address;
  * 2. the advertised name equal to an official one (INE, UTE) of the same department;
  * 3. a measured alias: an advertised name with at least ALIAS_MIN_LISTINGS geolocated listings of
- *    which at least ALIAS_MIN_SHARE fall in one area;
+ *    which at least ALIAS_MIN_SHARE fall in one area (an approximate point does not vote);
  * 4. otherwise nothing, and the listing enters no neighbourhood filter.
  */
 export const SHARED_POINT_MIN = 5;
@@ -29,6 +29,9 @@ export interface ListingLocation {
   locality?: string | null;
   latitude: number | null;
   longitude: number | null;
+  /** The advertiser hides the street and the portal draws only the surroundings: good for this
+   * listing's own area, not to teach what a neighbourhood name means to the others. */
+  approximate?: boolean;
 }
 export type ZoneEvidence = "coordinate" | "name" | "alias";
 export interface OfficialZone {
@@ -84,7 +87,7 @@ export function buildZoneAssigner({ ine, localities, rows, ineAliases = {} }: {
 
   const tallies = new Map<string, Map<string, number>>();
   for (const row of rows) {
-    const id = byCoordinate(row);
+    const id = row.approximate ? null : byCoordinate(row);
     if (!id || !row.neighborhood) continue;
     const key = nameKey(row.department, row.neighborhood);
     if (exact.has(key)) continue;

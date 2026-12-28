@@ -61,6 +61,18 @@ describe("buildAskingModel", () => {
     expect(at(3)).toBeNull();
   });
 
+  it("counts once a home listed under several neighbouring barrios", () => {
+    const flat: AskingObservation = { ...home("Pocitos", 60), id: "flat", seller: "x", scopes: scopesOf("Pocitos"), askUsd: 700 };
+    const copies = ["Buceo", "Malvin"].map((neighborhood, index) => ({
+      ...flat, id: `flat${index}`, seller: `y${index}`, neighborhood, scopes: { barrio: `b|montevideo|${neighborhood.toLowerCase()}` },
+    }));
+    const few = market.filter(row => row.neighborhood === "Pocitos").slice(0, 12);
+    for (const rows of [[...few, flat, ...copies], [...copies, flat, ...few]]) {
+      const result = buildAskingModel(rows).estimate(home("Pocitos", 60), scopesOf("Pocitos"))!;
+      expect(result.comparables.filter(item => item.id.startsWith("flat")).map(item => item.id)).toEqual(["flat"]);
+    }
+  });
+
   it("ignores a figure typed with one digit more", () => {
     const typo = market.map((row, index) => index % 25 ? row : { ...row, askUsd: row.askUsd * 10 });
     expect(Math.abs(buildAskingModel(typo).estimate(home("Pocitos", 60), scopesOf("Pocitos"))!.usd / truth("Pocitos", 60, false) - 1)).toBeLessThan(0.06);
