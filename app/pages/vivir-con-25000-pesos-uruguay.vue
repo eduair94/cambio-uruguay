@@ -1514,7 +1514,6 @@ useHead(() => ({
 
 <style scoped>
 .section-intro {
-  max-width: 72ch;
   margin-top: 0;
 }
 
@@ -1716,7 +1715,6 @@ useHead(() => ({
 }
 .fijos-note {
   margin-top: 1rem;
-  max-width: 72ch;
   font-size: 0.95rem;
   line-height: 1.6;
 }

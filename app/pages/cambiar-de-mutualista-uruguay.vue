@@ -33,7 +33,7 @@
     <!-- Checker -->
     <section id="cuando-me-toca" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Cuándo te toca?</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         El último dígito de tu cédula es el que va después del guión (el verificador).
       </p>
 
@@ -125,7 +125,7 @@
     <!-- Exceptions -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Las cinco salidas fuera de fecha</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Si estás en alguna de estas, no tenés que esperar a tu mes.
       </p>
       <VRow>
@@ -147,7 +147,7 @@
     <!-- Refund -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">La devolución de FONASA</h2>
-      <p class="mb-5" style="max-width: 72ch">
+      <p class="mb-5">
         Aportás al FONASA un porcentaje de tu ingreso, pero la cobertura que comprás tiene un costo
         tope anual. <strong>Si aportaste por encima de ese tope, la diferencia vuelve.</strong> Es
         plata propia, no un beneficio.
@@ -216,7 +216,7 @@
     <!-- Cuando se corta el trabajo -->
     <section id="si-se-cae-el-amparo" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Si se te cae el amparo: renuncia, despido, fin del paro</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Mientras cobrás el seguro de paro seguís cubierto y el aporte sale del propio subsidio. El
         problema empieza el día después: para el generante no hay período de continuidad publicado.
       </p>
@@ -255,7 +255,7 @@
     <!-- Urgencia y emergencia -->
     <section id="urgencia-y-emergencia" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Urgencia y emergencia en un prestador que no es el tuyo</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         No son la misma regla, y la diferencia decide adónde tenés que ir. Ley 19.535 arts. 145 a
         148 y su Decreto reglamentario 211/018.
       </p>
@@ -281,7 +281,7 @@
         <p class="mb-2">{{ FONASA_MANDATORY_RULE }}</p>
         <p class="mb-0">{{ FONASA_RATE_RULE }}</p>
       </VAlert>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-4">
         Esto es entre lo que podés elegir sin salir del Seguro Nacional de Salud:
       </p>
       <VRow>

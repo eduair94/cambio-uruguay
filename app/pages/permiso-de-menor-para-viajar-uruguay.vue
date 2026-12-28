@@ -483,13 +483,11 @@ useHead(() => ({
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro {
-  max-width: 72ch;
   margin-top: 0;
 }
 .body-text,
 .note-text {
   line-height: 1.6;
-  max-width: 72ch;
 }
 .fee-figure {
   margin-top: 0;

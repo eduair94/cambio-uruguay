@@ -94,7 +94,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
           encontramos ninguna tarifa. Estas son las dos referencias que hay.
         </template>
         <ResidencialesPriceReference />
-        <div class="cu-prose cu-links rs-text">
+        <div class="cu-links rs-text">
           <p>
             Están lejos una de la otra, y la guía no dice de dónde saca sus cifras.
             <a :href="RESIDENCIALES_AVISOS" target="_blank" rel="noopener">Los avisos</a> de Mercado
@@ -130,7 +130,7 @@ De dónde sale cada dato: docs/app/RESIDENCIALES.md.
       </PageSection>
 
       <PageSection id="denuncias" title="Dónde denunciar un problema">
-        <div class="cu-prose cu-links rs-text">
+        <div class="cu-links rs-text">
           <p>
             <strong>Maltrato o abuso.</strong> El servicio del MIDES para personas mayores atiende a
             la persona, a un familiar o a cualquiera que lo vea, gratis y en reserva. Cubre

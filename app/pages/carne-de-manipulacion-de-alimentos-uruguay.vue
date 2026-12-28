@@ -376,12 +376,7 @@ useHead({
 }
 
 .lead {
-  max-width: 74ch;
   font-size: var(--cu-font-lead);
-}
-
-.section-intro {
-  max-width: 72ch;
 }
 
 .table-card,

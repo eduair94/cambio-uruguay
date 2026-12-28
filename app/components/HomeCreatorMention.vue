@@ -330,7 +330,6 @@ function onClick(linkKind: 'mention' | 'video' | 'channel' | 'subscribe') {
 }
 
 .creator-mention__relationship {
-  max-width: var(--cu-measure);
   margin: 16px 0 0;
   font-size: var(--cu-font-meta);
   line-height: 1.5;

@@ -4,7 +4,7 @@
     <h1 class="cu-page-title mb-2">
       Tarjetas de socio y programas de beneficios en Uruguay (sin ser de crédito ni de débito)
     </h1>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 74ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       {{ cards.length }} programas uruguayos que dan descuentos sin ser una tarjeta bancaria: clubes
       de diarios, socios de shoppings, fidelidad de supermercados y combustible, abonos de cine y
       teatro. De cada uno decimos cuánto cuesta de verdad, cómo se saca paso a paso y qué beneficio
@@ -172,7 +172,7 @@
 
     <!-- Método -->
     <v-card variant="flat" class="cu-panel mb-6">
-      <v-card-text style="max-width: 78ch">
+      <v-card-text>
         <h2 class="cu-block-title mb-2">Cómo se armó esta lista</h2>
         <p class="text-body-2 mb-2">
           Se relevaron 83 programas candidatos y cada uno se verificó contra la web oficial del

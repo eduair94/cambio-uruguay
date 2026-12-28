@@ -624,11 +624,9 @@ useHead(() => ({
 /* Paso `display` de DESIGN.md, tal cual: el resto de las páginas todavía usa una
  * escala propia, pero acá no hay motivo para salirse de la documentada. */
 .hero-lead {
-  max-width: 68ch;
   line-height: 1.6;
 }
 .body-text {
-  max-width: 72ch;
   line-height: 1.6;
 }
 .clon-block-title {

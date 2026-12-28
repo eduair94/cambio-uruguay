@@ -46,9 +46,7 @@ const DETECTORS = {
     d.get('background') === 'rgba(33, 150, 243, 0.1)' && d.has('border'),
   /** The lead paragraph written out instead of `.cu-lead`. */
   copiedLead: (_rule: Rule, d: Map<string, string>) =>
-    d.get('font-size') === '1.075rem' &&
-    d.get('line-height') === '1.65' &&
-    d.get('max-width') === '72ch',
+    d.get('font-size') === '1.075rem' && d.get('line-height') === '1.65',
   /** The softened ink mirrored by hand instead of `.cu-ink-soft`. */
   mirrorInkSoft: (rule: Rule, d: Map<string, string>) =>
     isLight(rule) && d.get('color') === 'rgba(0, 0, 0, 0.76)',

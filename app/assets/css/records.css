@@ -20,13 +20,12 @@
   }
 
   /* ── Bulleted text (`BulletList`) ──
-   * The reading measure, an indent on the side the language starts from, air between the lines so
+   * An indent on the side the language starts from, air between the lines so
    * each one reads apart, and the dot in the site's blue. The sheet's own surface and ink go here and
    * not through `color="transparent"`, which would beat `text-medium-emphasis` on the list. */
   .cu-bullets {
     background: none;
     color: inherit;
-    max-width: var(--cu-measure);
     padding-inline-start: 1.25rem;
     line-height: 1.6;
   }

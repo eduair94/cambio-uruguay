@@ -267,7 +267,6 @@ useHead(() => ({
 }
 
 .coins-lead {
-  max-width: 820px;
   line-height: 1.6;
 }
 

@@ -2,7 +2,7 @@
   <VContainer fluid class="ro-page py-6">
     <ShareButtons corner :url="shareUrl" :text="SHARE_TEXT" variant="tonal" color="primary" />
     <h1 class="cu-page-title mb-1">Hilos para contestar en Reddit</h1>
-    <p class="text-body-2 text-medium-emphasis mb-2 ro-lead">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Preguntas de los últimos 30 días en los subreddits uruguayos que una página de Cambio Uruguay
       contesta: cuál, por qué y qué dato aportar al responder. Se actualiza todos los días a las
       07:21 con los hilos nuevos de r/uruguay, r/monte_video, r/Uruguay_nomas, r/AutosUy y siete
@@ -689,9 +689,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.ro-lead {
-  max-width: 72ch;
-}
 .ro-chips {
   display: flex;
   flex-wrap: wrap;

@@ -6,11 +6,11 @@
         <VIcon color="indigo" size="32">mdi-domain</VIcon>
         <h1 class="cu-page-title">Datos de cotizaciones para empresas</h1>
       </div>
-      <p class="text-body-1 text-medium-emphasis mb-4 empresas-page__lead">
+      <p class="text-body-1 text-medium-emphasis mb-4">
         Consultá por API las cotizaciones de más de 40 casas de cambio de Uruguay, actualizadas cada
         cinco minutos. Podés probarla sin clave o crear una gratis para medir tu consumo.
       </p>
-      <p v-if="showEmpresa" ref="empresaOffer" class="text-body-1 mb-4 empresas-page__lead">
+      <p v-if="showEmpresa" ref="empresaOffer" class="text-body-1 mb-4">
         Con el <strong>plan Empresa</strong>, cada clave activa te da hasta
         {{ perDay('business') }} pedidos por día y acceso al monitor de competencia. Pagá
         <strong>{{ annualPrice }}</strong> por {{ AD_FREE_MONTHS }} meses sin renovación automática
@@ -398,12 +398,8 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.empresas-page__lead {
-  max-width: 760px;
-}
 .empresas-page__list {
   padding-left: 1.25rem;
-  max-width: 820px;
 }
 .empresas-page__list li {
   margin-bottom: 6px;
@@ -414,6 +410,5 @@ useHead(() => ({
   background: rgba(var(--v-theme-on-surface), 0.06);
   font-size: var(--cu-font-list);
   overflow-x: auto;
-  max-width: 820px;
 }
 </style>

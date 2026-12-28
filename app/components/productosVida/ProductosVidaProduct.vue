@@ -314,7 +314,6 @@ function variantLabelOf(id: string): string | null {
   background: rgb(var(--v-theme-secondary));
 }
 .vida-why {
-  max-width: 65ch;
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -332,7 +331,6 @@ function variantLabelOf(id: string): string | null {
   min-width: 0;
 }
 .vida-tips__text {
-  max-width: 65ch;
   font-size: 0.95rem;
   line-height: 1.5;
 }

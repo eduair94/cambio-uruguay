@@ -741,7 +741,6 @@ useHead(() => ({
 }
 .opportunities__header {
   margin: 16px 0 26px;
-  max-width: 880px;
 }
 .opportunities h1 {
   margin: 0 0 12px;
@@ -750,7 +749,6 @@ useHead(() => ({
   margin: 0;
   font-size: 1rem;
   line-height: 1.7;
-  max-width: 70ch;
 }
 .opportunities__intro-links {
   display: flex;
@@ -941,7 +939,6 @@ useHead(() => ({
   font-size: var(--cu-font-list);
   line-height: 1.75;
   margin: 12px 0 0;
-  max-width: 72ch;
 }
 .opportunities__method ul {
   padding-left: 20px;

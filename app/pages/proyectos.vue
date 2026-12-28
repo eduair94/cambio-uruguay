@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="family-page py-6 py-md-10 cu-prose">
+  <VContainer class="family-page py-6 py-md-10">
     <header class="mb-8">
       <ShareButtons corner />
       <h1 class="cu-page-title mb-3" translate="no">{{ FAMILY_NAME }}</h1>
@@ -150,7 +150,6 @@ usePageSeo({
 
 <style scoped>
 .family-page__lead {
-  max-width: 65ch;
   font-size: var(--cu-font-lead);
   line-height: 1.6;
 }

@@ -301,7 +301,6 @@ watch(
   gap: 0 12px;
 }
 .rental-alert-panel__hint {
-  max-width: 65ch;
   margin: 4px 0 0;
 }
 .rental-alert-panel__outdated {

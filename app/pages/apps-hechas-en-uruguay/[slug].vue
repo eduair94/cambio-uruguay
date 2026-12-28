@@ -468,7 +468,6 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
 .af-lead {
-  max-width: 68ch;
   margin-bottom: 16px;
   font-size: 1.075rem;
   line-height: 1.6;

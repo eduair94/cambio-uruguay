@@ -213,7 +213,6 @@ function checkedDate(value: string) {
   margin: 8px 0 0;
   font-size: 0.8rem;
   line-height: 1.6;
-  max-width: 75ch;
 }
 .review-score {
   display: flex;

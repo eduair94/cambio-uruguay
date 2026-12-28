@@ -159,7 +159,6 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 
 .creator-videos__intro {
   margin: 0 0 16px;
-  max-width: 70ch;
 }
 
 /* `min(100%, …)`: en un teléfono de 320 px la tarjeta deja ~232 px y una columna de 240 fijos

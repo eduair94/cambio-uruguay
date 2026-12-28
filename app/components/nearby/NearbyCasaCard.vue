@@ -144,7 +144,6 @@ const wazeHref = computed(() => wazeUrl(props.lat, props.lng))
 }
 
 .nearby-address {
-  max-width: 75ch;
   line-height: 1.45;
 }
 
@@ -152,7 +151,6 @@ const wazeHref = computed(() => wazeUrl(props.lat, props.lng))
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  max-width: 80ch;
   line-height: 1.45;
 }
 

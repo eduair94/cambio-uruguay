@@ -44,7 +44,6 @@ const blocks = computed(() => [
 .idea-evaluation {
   display: grid;
   gap: var(--cu-space-5);
-  max-width: var(--cu-measure);
 }
 .idea-evaluation p {
   margin: 0;

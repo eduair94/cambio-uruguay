@@ -36,7 +36,7 @@
       <VBtn v-if="short" variant="tonal" color="link" class="text-none" @click="all = true">
         Ver los {{ zones.length }} lugares
       </VBtn>
-      <p class="cu-measure text-body-2 text-medium-emphasis">
+      <p class="text-body-2 text-medium-emphasis">
         <template v-if="missingCount">
           Otros {{ missingCount }} lugares con avisos no tienen cifra: para darla pedimos al menos 8
           lotes vacíos de 3 vendedores distintos.

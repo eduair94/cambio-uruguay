@@ -10,8 +10,8 @@
         <VIcon :icon="headline.icon" size="28" aria-hidden="true" class="solar-verdict__icon" />
         {{ headline.title }}
       </h2>
-      <p class="cu-measure mb-0">{{ headline.body }}</p>
-      <p v-if="tariffTip" class="cu-measure mt-3 mb-0">{{ tariffTip }}</p>
+      <p class="mb-0">{{ headline.body }}</p>
+      <p v-if="tariffTip" class="mt-3 mb-0">{{ tariffTip }}</p>
       <VBtn
         v-if="tooBig"
         class="mt-4"

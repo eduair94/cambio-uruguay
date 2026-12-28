@@ -580,7 +580,7 @@
       </VTable>
     </section>
 
-    <section class="cu-gap-above sin-publicidad__faq" aria-labelledby="sp-faq">
+    <section class="cu-gap-above" aria-labelledby="sp-faq">
       <h2 id="sp-faq" class="cu-block-title mb-3">Preguntas</h2>
       <FaqPanels :items="questions" />
     </section>
@@ -1310,7 +1310,6 @@ watch(
 }
 
 .sin-publicidad__lead {
-  max-width: 62ch;
   line-height: 1.6;
 }
 
@@ -1586,10 +1585,6 @@ watch(
   justify-self: start;
 }
 
-.sin-publicidad__why {
-  max-width: 760px;
-}
-
 .sin-publicidad__why p {
   line-height: 1.6;
 }
@@ -1630,9 +1625,5 @@ watch(
 .sin-publicidad__trust .v-icon {
   margin-top: 2px;
   flex: none;
-}
-
-.sin-publicidad__faq {
-  max-width: 760px;
 }
 </style>

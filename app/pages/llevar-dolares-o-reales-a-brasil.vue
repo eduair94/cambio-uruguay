@@ -646,12 +646,10 @@ useHead(() => ({
   color: #f2fbf6;
 }
 .hero-lead {
-  max-width: 74ch;
   margin-top: 0;
   color: rgba(242, 251, 246, 0.88);
 }
 .hero-verdict {
-  max-width: 74ch;
   margin-top: 0;
   color: #d8ffe9;
 }
@@ -674,7 +672,6 @@ useHead(() => ({
 }
 .section-lead {
   margin-top: 0;
-  max-width: 80ch;
 }
 .alert-title {
   margin-top: 0;

@@ -67,9 +67,7 @@
     <!-- Obligation -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Estás obligado?</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
-        Alcanza con caer en uno de estos casos.
-      </p>
+      <p class="text-medium-emphasis mb-5">Alcanza con caer en uno de estos casos.</p>
 
       <VCard variant="flat" class="ok-card cu-panel pa-5 mb-5">
         <div class="d-flex align-start">
@@ -148,7 +146,7 @@
       <h2 id="cuanto-me-retienen-title" class="cu-section-title mb-2">
         Cuánto IRPF te retienen por mes en 2026
       </h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         La BPC 2026 vale {{ formatUYU(BPC_2026, 0) }} (Decreto 11/026). Hasta 7 BPC nominales,
         {{ formatUYU(IRPF_MNI_MONTHLY_2026, 0) }} al mes, no hay retención. Por encima, el empleador
         aplica esta escala a la renta del mes y le resta un porcentaje de tus aportes: por eso, en
@@ -193,7 +191,7 @@
       </p>
 
       <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-3">Lo que resta: las deducciones</h3>
-      <p class="text-medium-emphasis mt-0 mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mt-0 mb-4">
         Las deducciones no bajan la base: se suman y sobre esa suma se aplica un
         {{ IRPF_DEDUCTION_RATE.lowPct }} % si tu nominal no supera
         {{ IRPF_DEDUCTION_RATE.thresholdBpcMonthly }} BPC ({{
@@ -256,7 +254,7 @@
           </tbody>
         </VTable>
       </VCard>
-      <p class="text-caption text-medium-emphasis mt-0 mb-4" style="max-width: 80ch">
+      <p class="text-caption text-medium-emphasis mt-0 mb-4">
         {{ IRPF_EXAMPLE_DISCLAIMER }}
         <a :href="irpfSource('simulador').url" target="_blank" rel="noopener noreferrer">
           Simulador mensual de DGI
@@ -299,7 +297,7 @@
         </p>
         <p class="mb-0">{{ REFUND_RULE }}</p>
       </VCard>
-      <p class="text-caption text-medium-emphasis mt-3 mb-0" style="max-width: 80ch">
+      <p class="text-caption text-medium-emphasis mt-3 mb-0">
         {{ IRPF_REFUND_RULE_CAVEAT }}
       </p>
     </section>
@@ -344,12 +342,12 @@
       <h3 class="text-subtitle-1 font-weight-bold mt-5 mb-3">
         Calendario oficial de devoluciones 2026: según cuándo presentaste
       </h3>
-      <p v-if="nextWindow" class="text-medium-emphasis mt-0 mb-3" style="max-width: 72ch">
+      <p v-if="nextWindow" class="text-medium-emphasis mt-0 mb-3">
         Si presentás hoy, tu corte es el {{ fmtDay(nextWindow.filedBy) }}: cobrás por banco desde el
         {{ fmtDay(nextWindow.bank) }} y en Abitab o Redpagos desde el
         {{ fmtDay(nextWindow.networks) }}.
       </p>
-      <p v-else class="text-medium-emphasis mt-0 mb-3" style="max-width: 72ch">
+      <p v-else class="text-medium-emphasis mt-0 mb-3">
         La tabla de 2026 terminó; DGI publica la del año siguiente al abrir la campaña.
       </p>
       <VCard variant="flat" class="cu-panel pa-0 mb-3">
@@ -413,7 +411,7 @@
       <h2 id="credito-alquiler-title" class="cu-section-title mb-2">
         Si alquilás: el crédito del {{ RENTAL_CREDIT_PCT }} %
       </h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Si sos arrendatario de tu vivienda permanente, podés imputar parte de lo que pagás de
         alquiler contra tu IRPF. El porcentaje que circula en foros y notas viejas es
         {{ RENTAL_CREDIT_PCT_HISTORIC }} %: el vigente es {{ RENTAL_CREDIT_PCT }} %.
@@ -474,7 +472,7 @@
       <h2 id="irpf-past-years-title" class="cu-section-title mt-0 mb-4">
         {{ pastYears.heading }}
       </h2>
-      <div v-for="item in pastYears.cases" :key="item.id" class="mb-6" style="max-width: 72ch">
+      <div v-for="item in pastYears.cases" :key="item.id" class="mb-6">
         <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-2">{{ item.heading }}</h3>
         <p class="mt-0 mb-2">{{ item.body }}</p>
         <a :href="IRPF_PROCEDURE_SOURCES[item.source]" target="_blank" rel="noopener noreferrer">
@@ -488,7 +486,7 @@
         </h3>
         <p class="mt-0 mb-0">{{ IRPF_PAST_YEARS_FIGURES }}</p>
       </VCard>
-      <p class="mt-0 mb-4" style="max-width: 72ch">{{ pastYears.limit }}</p>
+      <p class="mt-0 mb-4">{{ pastYears.limit }}</p>
       <p class="text-body-2 text-medium-emphasis mt-0 mb-2">
         {{ pastYears.verifiedLabel }}
         <time :datetime="IRPF_PROCEDURES_VERIFIED_AT">{{ proceduresVerifiedAt }}</time
@@ -508,7 +506,7 @@
       <h2 id="debo-irpf-title" class="cu-section-title mb-2">
         Si debo IRPF: plazos, cuotas y convenio
       </h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         El saldo a pagar de la declaración del ejercicio {{ IRPF_CAMPAIGN.incomeYear }} se puede
         pagar en cinco cuotas iguales. Son los vencimientos de la Resolución DGI 2284/025 para este
         ejercicio, no un derecho permanente: una cuota vencida entra en mora.
@@ -550,7 +548,7 @@
       <h3 class="text-subtitle-1 font-weight-bold mt-5 mb-3">
         Ya vencido: el recargo real, mes a mes
       </h3>
-      <p class="text-medium-emphasis mt-0 mb-3" style="max-width: 72ch">
+      <p class="text-medium-emphasis mt-0 mb-3">
         A la multa del artículo 94 (tabla de abajo) se le suma un recargo mensual, calculado día por
         día. No es una tasa fija: la fija el Poder Ejecutivo y DGI la publica cada mes.
         <template v-if="latestMora">
@@ -615,7 +613,7 @@
     <!-- Mora -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Si te da a pagar y llegás tarde</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         La mora se configura <strong>por el solo vencimiento del plazo</strong>: no hace falta que
         DGI te intime ni que te enteres. La multa escala con el atraso.
       </p>

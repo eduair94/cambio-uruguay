@@ -8,7 +8,7 @@
       class="px-0 mb-2"
     />
 
-    <header class="mb-6 advisor-header">
+    <header class="mb-6">
       <h1 class="cu-page-title mb-2">¿Qué auto usado comprar?</h1>
       <p class="text-body-1 mb-3">
         Contanos cuánto tenés, para qué lo vas a usar y qué te importa más. Te decimos qué modelo y
@@ -809,9 +809,6 @@ useHead({
 </script>
 
 <style scoped>
-.advisor-header {
-  max-width: 820px;
-}
 .advisor-form {
   display: flex;
   flex-direction: column;

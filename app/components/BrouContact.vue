@@ -6,13 +6,13 @@
 <template>
   <section data-testid="brou-contact">
     <h2 class="cu-section-title mb-3">Cómo contactar al BROU</h2>
-    <p v-if="hasEmail" class="text-body-2 cu-prose mb-3">
+    <p v-if="hasEmail" class="text-body-2 mb-3">
       El correo de cada sucursal es el que figura en el
       <a :href="BCU_FICHA" v-bind="EXTERNAL" class="cu-link">registro del Banco Central</a>. El BROU
       no lo muestra en su sitio, así que no podemos asegurar en cuánto contestan. No mandes claves
       ni datos de tarjetas por correo. Para consultas, el banco da estos canales:
     </p>
-    <p v-else class="text-body-2 cu-prose mb-3">
+    <p v-else class="text-body-2 mb-3">
       El BROU no muestra en su sitio un correo por sucursal. Para consultas, da estos canales:
     </p>
     <RowList>

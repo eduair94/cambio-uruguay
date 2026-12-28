@@ -21,7 +21,7 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
       <h1 class="cu-page-title mt-0 mb-3">
         Precios de paneles solares, inversores y baterías en Uruguay
       </h1>
-      <p class="cu-measure mt-0 mb-2">
+      <p class="mt-0 mb-2">
         Avisos de Mercado Libre y de {{ STORE_COUNT }} tiendas solares uruguayas, leídos una vez por
         día. Son precios pedidos por el equipo: la instalación se paga aparte, salvo donde el aviso
         dice que está incluida. Para contratar la obra, mirá las

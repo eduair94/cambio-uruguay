@@ -186,7 +186,7 @@
           </VCard>
         </VCol>
       </VRow>
-      <p class="text-body-2 text-medium-emphasis mt-5 mb-0" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mt-5 mb-0">
         La vuelta también está protegida: si a la madre la despiden embarazada o al volver, la
         empresa paga seis meses de sueldo además de la indemnización común, y al padre, tres meses
         si lo despiden antes de los 30 días de su reintegro. Cuándo corre y cómo reclamarlo, en
@@ -194,7 +194,7 @@
           despido por embarazo</NuxtLink
         >.
       </p>
-      <p class="text-body-2 text-medium-emphasis mt-3 mb-0" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
         Si después del medio horario seguís amamantando, la empresa te tiene que dar dos pausas
         pagas de media hora por jornada, o una hora junta, y desde cierto tamaño una sala de
         lactancia. Cómo se piden y qué hacer si no te las dan, en
@@ -202,7 +202,7 @@
           lactancia en el trabajo</NuxtLink
         >.
       </p>
-      <p class="text-body-2 text-medium-emphasis mt-3 mb-0" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
         Y si el embarazo todavía no llega: la fertilización in vitro la financia el Fondo Nacional
         de Recursos, hasta tres intentos y con un copago que depende del ingreso de la pareja. Los
         tramos y cómo se pide, en
@@ -459,7 +459,6 @@ useHead(() => ({
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro,
 .formula-note {
-  max-width: 72ch;
   margin-top: 0;
 }
 .note-text,

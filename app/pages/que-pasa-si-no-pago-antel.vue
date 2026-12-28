@@ -7,7 +7,7 @@
   utils/antelDeuda.ts.
 -->
 <template>
-  <VContainer class="antel py-6 cu-prose">
+  <VContainer class="antel py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -18,7 +18,7 @@
 
     <h1 class="cu-page-title mb-3">¿Qué pasa si no pagás la factura de Antel?</h1>
 
-    <ProseText class="text-body-1 mb-4" style="max-width: 68ch">
+    <ProseText class="text-body-1 mb-4">
       <p>Antel no corta por días sino por facturas.</p>
       <BulletList>
         <li>
@@ -86,7 +86,7 @@
       <h2 id="escaleras-title" class="cu-block-title mb-2">
         Cuándo corta: las tres escaleras de Antel, factura por factura
       </h2>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         Tres documentos, tres escaleras que no coinciden, las tres de Antel. La del contrato móvil
         es la más dura; la del tarifario de fija es la única con un plazo en días y la que más tarda
         en suprimir; la tabla general de junio de 2023 ya no está en el sitio. Para internet no hay
@@ -141,7 +141,6 @@
       </VAlert>
       <ProseText
         class="text-body-2 text-medium-emphasis mb-0"
-        style="max-width: 68ch"
         :label="`${ANTECEDENTE_COVID.pregunta}.`"
         :text="ANTECEDENTE_COVID.respuesta"
       >
@@ -163,7 +162,7 @@
       <h2 id="sanciones-title" class="cu-block-title mb-2">
         Multas y recargos: cada documento trae su fórmula
       </h2>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         El reglamento remite al Código Tributario, el tarifario de fija fija porcentajes propios y
         el contrato móvil trae una tasa atada al BCU. Ninguna es "la de Antel" a secas.
       </p>
@@ -210,7 +209,7 @@
       <h2 id="contrato-title" class="cu-block-title mb-2">
         Cuándo vence tu contrato y cómo saberlo
       </h2>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         Los plazos que Antel imprime en la tienda y en el tarifario. La fecha exacta de tu contrato
         no está en ninguna app: está en el contrato. Si estás por renovar, mirá antes
         <NuxtLink :to="localePath('/planes-antel-uruguay')" class="cu-link">
@@ -253,7 +252,7 @@
     <!-- Rescisión anticipada -->
     <section aria-labelledby="rescision-title" class="mb-6">
       <h2 id="rescision-title" class="cu-block-title mb-2">Irse antes de tiempo: cuánto cuesta</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         No es un porcentaje ni una parte proporcional: es el saldo entero del contrato, más lo que
         no pagaste al entrar.
       </p>
@@ -265,7 +264,7 @@
       <h2 id="morosos-title" class="cu-block-title mb-2">
         El registro de morosos de Antel no es el Clearing
       </h2>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         Es la confusión más cara de las dos direcciones: creer que una deuda con Antel te arruina el
         crédito en todos lados, o creer que estar limpio en el Clearing te alcanza para contratar.
       </p>
@@ -275,7 +274,7 @@
     <!-- A favor del cliente -->
     <section aria-labelledby="favor-title" class="mb-6">
       <h2 id="favor-title" class="cu-block-title mb-2">Lo que juega para tu lado</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         El reintegro por corte no llega solo: sale a solicitud del cliente.
       </p>
       <VList density="comfortable" class="rules" lines="two">
@@ -326,7 +325,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       De los documentos de Antel, de URSEC y de las normas en IMPO, no de un resumen ni de un foro.
       Cada cifra de la página apunta a uno de estos documentos. Última lectura de todos:
       {{ verifiedAt }}.

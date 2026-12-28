@@ -793,7 +793,6 @@ useHead(() => {
   margin: 12px 0 0;
 }
 .lead {
-  max-width: 68ch;
   font-size: 1.075rem;
 }
 .cel-link {
@@ -811,7 +810,6 @@ useHead(() => {
   font-size: var(--cu-font-lead);
 }
 .section-intro {
-  max-width: 72ch;
   font-size: 0.95rem;
   /* Ink, not opacity: `opacity` dimmed the links inside too, to 4.43:1 (axe, 2026-11-30). */
   color: rgba(var(--v-theme-on-surface), 0.87);
@@ -819,7 +817,6 @@ useHead(() => {
 .hint {
   font-size: var(--cu-font-meta);
   opacity: 0.75;
-  max-width: 60ch;
 }
 .table-wrap {
   overflow-x: auto;

@@ -818,7 +818,6 @@ onBeforeUnmount(() => {
 }
 .rent-estimator p {
   margin: 8px 0 0;
-  max-width: 72ch;
   line-height: 1.65;
 }
 .rent-estimator__form {
@@ -885,7 +884,6 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-  max-width: 780px;
   margin: 18px 0 0;
   padding: 18px 0;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
@@ -920,7 +918,6 @@ onBeforeUnmount(() => {
 }
 .rent-estimator__position {
   margin-top: 18px;
-  max-width: 760px;
 }
 .rent-estimator__position-bar {
   display: flex;
@@ -961,7 +958,6 @@ onBeforeUnmount(() => {
 }
 .rent-estimator__selection {
   margin-top: 24px;
-  max-width: 820px;
 }
 .rent-estimator__selection p {
   margin-top: 0;

@@ -34,7 +34,6 @@ const open = ref(false)
 
 <style scoped>
 .directory-lead__text {
-  max-width: 68ch;
   margin: 0 0 8px;
 }
 .directory-lead__links {

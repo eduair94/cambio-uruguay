@@ -437,14 +437,12 @@ useHead(() => ({
 .lead {
   font-size: 1.075rem;
   line-height: 1.6;
-  max-width: 72ch;
   margin-top: 0;
 }
 .section-intro,
 .note-text,
 .table-note,
 .sources-note {
-  max-width: 76ch;
   margin-top: 0;
 }
 .note-text,
@@ -465,7 +463,6 @@ useHead(() => ({
 }
 .plain-list li {
   line-height: 1.55;
-  max-width: 76ch;
 }
 .sources-list {
   margin-top: 0.5rem;

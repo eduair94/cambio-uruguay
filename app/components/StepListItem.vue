@@ -1,5 +1,5 @@
 <!--
-  Un paso de <StepList>: punto numerado en Action Blue y el texto a la medida de lectura.
+  Un paso de <StepList>: punto numerado en Action Blue y el texto al lado.
   El número se escribe (`:n="2"`): en el HTML del servidor tiene que estar el mismo que ve la página.
 -->
 <template>
@@ -56,7 +56,6 @@ withDefaults(
   /* Una URL larga en un paso ensanchaba la lista entera en el celular. */
   min-width: 0;
   overflow-wrap: anywhere;
-  max-width: 72ch;
   padding-top: 1px;
   line-height: 1.5;
 }

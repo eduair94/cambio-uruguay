@@ -1,7 +1,7 @@
 <!-- Los supuestos de la calculadora solar: qué son, de dónde salen y un campo para cambiarlos. -->
 <template>
   <CollapsibleSection title="Qué suponemos, y cómo cambiarlo" icon="mdi-clipboard-list-outline">
-    <p class="text-body-2 cu-measure mb-4">
+    <p class="text-body-2 mb-4">
       Ninguno de estos números lo sabe nadie de antemano. Si tenés uno mejor, ponelo: la cuenta de
       arriba cambia.
     </p>

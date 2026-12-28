@@ -1175,7 +1175,6 @@ onMounted(async () => {
 }
 .welcome-lead {
   margin: 4px 0 0;
-  max-width: 60ch;
   font-size: 0.95rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.76);

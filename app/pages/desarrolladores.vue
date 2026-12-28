@@ -7,7 +7,7 @@
         <VIcon color="primary" size="32">mdi-code-tags</VIcon>
         <h1 class="cu-page-title">{{ t('dev.title') }}</h1>
       </div>
-      <p class="text-body-1 text-medium-emphasis mb-6" style="max-width: 760px">
+      <p class="text-body-1 text-medium-emphasis mb-6">
         {{ t('dev.subtitle') }}
       </p>
 
@@ -309,7 +309,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
       </VCard>
 
       <!-- MCP server config (reuses the shared card used on /conectar). -->
-      <div class="mt-6" style="max-width: 640px">
+      <div class="mt-6">
         <p class="text-subtitle-2 font-weight-bold mb-2">
           <VIcon size="18" color="primary" class="mr-1">mdi-robot-happy</VIcon>
           {{ t('dev.mcp') }}

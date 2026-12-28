@@ -52,7 +52,7 @@
 
     <section v-if="ranking" id="familias" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Las tres familias, una por una</h2>
-      <p class="text-medium-emphasis mb-6" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-6">
         La tasa es <strong>reclamos cada 1.000 clientes de UTE</strong> del mismo barrio en la
         ventana medida. La columna de comparación dice qué parte de los otros barrios con dato
         reclama más: 100 % es el barrio que menos reclama de todos.
@@ -65,7 +65,7 @@
           <VIcon :icon="family.icon" size="small" class="mr-1" />
           {{ family.label }}
         </h3>
-        <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
+        <p class="text-body-2 text-medium-emphasis mb-4">
           {{ family.blurb }} Mediana de
           <strong>{{ formatClaimRateLabel(family.median) }} clientes</strong> en
           {{ family.rows.length }} barrios. El que más reclama es
@@ -167,7 +167,7 @@
 
     <section id="como-reclamar" class="cu-gap-below">
       <h2 class="cu-section-title mb-4">Si tenés algo para reclamar</h2>
-      <p class="mb-4" style="max-width: 72ch">
+      <p class="mb-4">
         Los reclamos de esta página entran por la Intendencia, que es la que atiende el alumbrado,
         el saneamiento y la limpieza de la vía pública. Lo que se corta de luz adentro de tu casa es
         otra cosa y lo atiende UTE; el agua, OSE. Si del otro lado hay una empresa y no un servicio
@@ -319,7 +319,6 @@ useHead(() => ({
 
 <style scoped>
 .im-claims-page .lead {
-  max-width: 72ch;
   font-size: var(--cu-font-lead);
   line-height: 1.6;
 }
@@ -333,7 +332,6 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  max-width: 78ch;
 }
 .sources li + li {
   margin-top: 0.4rem;

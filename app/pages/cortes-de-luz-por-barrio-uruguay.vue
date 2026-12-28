@@ -68,7 +68,7 @@
 
     <section v-if="ranking" id="ranking" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Dónde hay más y dónde hay menos cortes</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Minutos por cliente y por mes, sólo cortes <strong>no programados</strong>. La columna de
         referencia compara contra los {{ POWER_OUTAGE_BENCHMARK_MINUTES }} min al mes que salen del
         Tca de 3,6 h por semestre que URSEA publica para el agrupamiento «Urbano alta densidad BT».
@@ -120,7 +120,7 @@
         </tbody>
       </VTable>
 
-      <p class="text-medium-emphasis mt-5 mb-0" style="max-width: 72ch">
+      <p class="text-medium-emphasis mt-5 mb-0">
         De las {{ ranking.rows.length }} áreas medidas,
         <strong>{{ ranking.aboveBenchmark }}</strong> están por encima de esa referencia y
         {{ ranking.rows.length - ranking.aboveBenchmark }} por debajo. Departamentos con dato:
@@ -162,7 +162,7 @@
 
     <section id="reclamo" class="cu-gap-below">
       <h2 class="cu-section-title mb-4">Si el corte te afectó</h2>
-      <p class="mb-4" style="max-width: 72ch">
+      <p class="mb-4">
         El reclamo arranca en UTE y, si la respuesta no conforma, URSEA atiende en segunda
         instancia. Las compensaciones por incumplimiento de los indicadores de calidad no se piden
         caso por caso: se descuentan de la factura cuando el agrupamiento incumple. Eso está
@@ -306,7 +306,6 @@ useHead(() => ({
 
 <style scoped>
 .outages-page .lead {
-  max-width: 72ch;
   font-size: var(--cu-font-lead);
   line-height: 1.6;
 }

@@ -64,7 +64,6 @@ const bodyId = useId()
 
 <style scoped>
 .property-description__body {
-  max-width: 72ch;
   overflow-wrap: anywhere;
 }
 .property-description__body p {

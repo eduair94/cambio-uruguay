@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="assistant-page py-6 cu-prose">
+  <VContainer class="assistant-page py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -11,7 +11,7 @@
 
     <div class="text-overline text-medium-emphasis mb-2">Asistente con IA · gratis</div>
     <h1 class="cu-page-title mb-3">Un asistente que conoce todo el sitio y busca por vos</h1>
-    <ProseText class="text-body-1 mb-4" style="max-width: 68ch">
+    <ProseText class="text-body-1 mb-4">
       <p>Preguntale como se lo preguntarías a alguien:</p>
       <BulletList>
         <li>Cuánto podés traer por courier.</li>

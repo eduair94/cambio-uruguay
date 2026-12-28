@@ -610,7 +610,6 @@ useHead(() => ({
 .empty,
 .section-note {
   margin: 12px 0 0;
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .pc-section {

@@ -3,7 +3,7 @@ Qué quiere decir cada estado de la lista: las tres etapas del trámite y lo que
 lista de habilitados NO prueba. La comparten la página de todo el país y las de zona.
 -->
 <template>
-  <div class="cu-prose cu-links rs-help">
+  <div class="cu-links rs-help">
     <StepList :steps="RESIDENCIALES_STAGES" />
     <p>
       <strong>Con certificado social del MIDES:</strong> pasó dos etapas y no figura entre los

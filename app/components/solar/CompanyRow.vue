@@ -268,7 +268,6 @@ const sourceLabel = (url: string): string => {
 }
 .sol-row__detail {
   gap: 12px;
-  max-width: 80ch;
   font-size: 0.875rem;
 }
 .sol-row__name {

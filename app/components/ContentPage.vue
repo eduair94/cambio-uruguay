@@ -89,16 +89,12 @@ const crumbs = computed(() => {
 </script>
 
 <style scoped>
-/* The page's text at the reading measure and with a line that breathes, whatever tag it is in: a
-   page writes plain <p> and <ul> and adds no class. Tables, cards and grids keep the whole width.
+/* The page's text with a line that breathes, whatever tag it is in: a page writes plain <p> and <ul>
+   and adds no class. It fills the column, like the tables and cards (tests/unit/textWidth.test.ts).
    Zero-weight selectors: any component's own rule wins, and `.page-free` opts out of them. */
 :where(.content-page)
   :deep(:where(p, :is(ul, ol):not([class]) > li, .cu-bullets > li):where(:not(.page-free *))) {
   line-height: 1.7;
-}
-:where(.content-page)
-  :deep(:where(p, blockquote, :is(ul, ol):not([class])):where(:not(.page-free *))) {
-  max-width: var(--cu-measure);
 }
 /* The indent the reset took away. */
 @layer vuetify-overrides.cu-reset {

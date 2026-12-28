@@ -10,7 +10,7 @@
            cierre publicado, con su fecha (el BCU no publica fines de semana ni feriados). -->
       <VCard
         v-if="ultimoBillete"
-        class="latest-card cu-surface pa-4 mb-6"
+        class="cu-surface pa-4 mb-6"
         variant="flat"
         data-testid="bcu-latest"
       >
@@ -412,9 +412,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.latest-card {
-  max-width: 72ch;
-}
 .latest-figures {
   margin-top: 0;
   font-size: var(--cu-font-lead);
@@ -423,7 +420,6 @@ useHead(() => ({
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro {
-  max-width: 72ch;
   margin-top: 0;
 }
 .note-text {

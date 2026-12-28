@@ -1,5 +1,5 @@
 <template>
-  <div class="cu-prose temporada-page">
+  <div class="temporada-page">
     <VContainer>
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">

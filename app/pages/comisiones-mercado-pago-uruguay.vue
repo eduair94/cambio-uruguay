@@ -22,7 +22,7 @@
     <!-- Calculadora -->
     <section id="calcular" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Calculá cuánto te queda de una venta</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Elegí el medio de cobro y el plazo con el que trabajás: se descuenta la comisión de Mercado
         Pago y el 22 % de IVA que se le agrega a esa comisión.
       </p>
@@ -88,7 +88,7 @@
     <!-- Tabla completa -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">La tabla oficial, medio por medio</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Todos los porcentajes son <strong>+ IVA</strong>. "Te quedan" es el neto de una venta de
         $&nbsp;1.000, comisión e IVA ya descontados. Las tarjetas internacionales tienen sus propias
         tasas, más altas que las locales: están en la tabla, en las filas del Point.
@@ -111,7 +111,7 @@
     <!-- Cuotas sin interés -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cuotas sin interés</h2>
-      <ProseText class="mb-0" style="max-width: 72ch">
+      <ProseText class="mb-0">
         <p>
           Ofrecer cuotas sin interés en código QR, link de pago o checkout suma un cargo fijo aparte
           de la comisión base, sea que el comprador elija 3, 6, 9 o 12 cuotas:

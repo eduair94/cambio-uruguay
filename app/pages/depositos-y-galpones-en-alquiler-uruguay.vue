@@ -23,7 +23,7 @@
         <h2 id="depositos-mirar" class="cu-section-title mt-0 mb-3">
           Qué mirar antes de alquilar un galpón
         </h2>
-        <ul class="cu-list cu-measure">
+        <ul class="cu-list">
           <li>
             <strong>La altura que sirve.</strong> Preguntá la altura libre en el punto más bajo,
             bajo vigas y luces. La de la cumbrera, que es la que suele decir el aviso, no alcanza
@@ -58,7 +58,7 @@
             En un parque logístico pueden sumar bastante al precio del aviso.
           </li>
         </ul>
-        <p class="cu-measure mb-0">
+        <p class="mb-0">
           Si lo que querés es guardar pocas cosas, mirá las
           <NuxtLink :to="{ path: localePath(DEPOSITO_PATHS.alquiler), query: { tipo: 'baulera' } }"
             >bauleras</NuxtLink

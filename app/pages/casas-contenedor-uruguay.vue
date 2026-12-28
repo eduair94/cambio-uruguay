@@ -54,7 +54,7 @@
 
       <section class="cu-gap-above" aria-labelledby="casas-normas">
         <h2 id="casas-normas" class="cu-section-title mt-0 mb-3">Dónde se puede instalar</h2>
-        <p class="cu-measure mt-0">
+        <p class="mt-0">
           Una casa contenedor necesita permiso de construcción, como cualquier vivienda, y cada
           intendencia pone sus condiciones. Estas cuatro tienen una norma propia sobre contenedores.
           En los demás departamentos, preguntá en la oficina de arquitectura con el número de padrón

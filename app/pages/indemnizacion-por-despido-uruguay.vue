@@ -428,7 +428,6 @@ useHead(() => ({
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro,
 .formula-note {
-  max-width: 72ch;
   margin-top: 0;
 }
 .note-text,

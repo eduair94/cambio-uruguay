@@ -661,9 +661,6 @@ useHead(() => ({
   align-items: center;
   gap: 6px;
 }
-.lead {
-  max-width: 75ch;
-}
 .bank-dot {
   display: inline-block;
   width: 10px;

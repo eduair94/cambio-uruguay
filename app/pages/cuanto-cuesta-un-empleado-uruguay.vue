@@ -369,7 +369,6 @@ useHead(() => ({
 .lead {
   font-size: var(--cu-font-lead);
   line-height: 1.7;
-  max-width: 72ch;
   margin-top: 0;
 }
 
@@ -388,7 +387,6 @@ useHead(() => ({
 
 .sources {
   padding-left: 1.25rem;
-  max-width: 76ch;
 }
 
 .sources li {

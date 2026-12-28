@@ -30,14 +30,14 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
             <h1 class="cu-page-title mb-3">
               Compensación por corte de luz: cuándo UTE tiene que pagarte
             </h1>
-            <p class="text-body-1 outage-lead">
+            <p class="text-body-1">
               Empecemos por lo que más viaje ahorra: la compensación por los cortes
               <strong>no se pide</strong>. URSEA calcula los indicadores de calidad al cierre de
               cada semestre y, si UTE superó las metas, la compensación llega
               <strong>como descuento en tu factura</strong>. Son palabras de URSEA: no es necesario
               que el usuario realice trámite alguno para recibirla.
             </p>
-            <p class="text-body-1 outage-lead mt-3">
+            <p class="text-body-1 mt-3">
               El reclamo que sí se hace es otro: el del problema concreto, y arranca en UTE. Ése
               tiene su propia compensación por demora, que es el único porcentaje que la norma
               escribe como número: si UTE no contesta en plazo, debe
@@ -57,7 +57,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
           <!-- 1. Cómo llega la plata -->
           <section class="mb-8" aria-labelledby="mecanismo-title">
             <h2 id="mecanismo-title" class="cu-section-title mb-3">Cómo llega la compensación</h2>
-            <p class="text-body-1 outage-prose mb-4">
+            <p class="text-body-1 mb-4">
               Las metas de calidad no se miden corte por corte: se miden por semestre y por grupo de
               suministros. Eso explica las dos cosas que más desconciertan —que un apagón largo
               puede no generar nada y que un descuento puede aparecer sin que lo hayas pedido—.
@@ -74,7 +74,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
           <!-- 2. Lo que no cuenta -->
           <section class="mb-8" aria-labelledby="excluidos-title">
             <h2 id="excluidos-title" class="cu-section-title mb-3">Los cortes que no cuentan</h2>
-            <p class="text-body-1 outage-prose mb-4">
+            <p class="text-body-1 mb-4">
               Es la mitad que casi nunca se cuenta, y la que explica por qué después de un temporal
               con media ciudad a oscuras puede no haber compensación. Ojo con la segunda: la fuerza
               mayor no es automática para UTE, hay que declararla.
@@ -106,7 +106,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
             <h2 id="reclamo-title" class="cu-section-title mb-3">
               El reclamo que sí se hace, paso por paso
             </h2>
-            <p class="text-body-1 outage-prose mb-4">
+            <p class="text-body-1 mb-4">
               Este es el camino del problema concreto: el corte que se repite, la factura que no
               cierra, el artefacto que se quemó. El orden no es decorativo —si te salteás a UTE,
               URSEA archiva la solicitud—.
@@ -140,7 +140,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
             <h2 id="no-publicado-title" class="cu-section-title mb-3">
               Lo que esta página no publica, y por qué
             </h2>
-            <p class="text-body-1 outage-prose mb-4">
+            <p class="text-body-1 mb-4">
               Tres datos que mucha gente viene a buscar y que acá no vas a encontrar. No es un
               olvido: es que no los podemos sostener con una fuente vigente, y un número vencido
               sobre esto hace desistir a alguien que sí tiene derecho.
@@ -309,13 +309,8 @@ useHead({
 </script>
 
 <style scoped>
-.outage-lead,
-.outage-prose {
-  max-width: 68ch;
-}
 .outage-steps {
   padding-left: 1.1rem;
-  max-width: 72ch;
 }
 .outage-steps li {
   margin-top: 1.1rem;

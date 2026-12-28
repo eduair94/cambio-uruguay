@@ -8,7 +8,7 @@
       class="px-0 mb-2"
     />
 
-    <header class="mb-6 housing-header">
+    <header class="mb-6">
       <h1 class="cu-page-title mb-2">¿Dónde vivir? Alquilar o comprar, barrio por barrio</h1>
       <p class="text-body-1 mb-3">
         Contanos qué buscás, cuánto entra en tu hogar y qué te importa más. Te decimos en qué
@@ -341,7 +341,7 @@
 
     <section class="cu-gap-above">
       <h2 class="cu-section-title mb-3">Antes de firmar</h2>
-      <ol class="housing-checklist pl-5">
+      <ol class="pl-5">
         <li v-for="item in HOUSING_ADVISOR_CHECKLIST" :key="item.title" class="mb-3">
           <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ item.title }}</h3>
           <p class="text-body-2 mb-1">{{ item.detail }}</p>
@@ -747,9 +747,6 @@ useHead({
 </script>
 
 <style scoped>
-.housing-header {
-  max-width: 820px;
-}
 .housing-form {
   display: flex;
   flex-direction: column;
@@ -809,9 +806,6 @@ useHead({
   grid-template-columns: 130px 110px 1fr;
   align-items: center;
   gap: 8px;
-}
-.housing-checklist {
-  max-width: 820px;
 }
 @media (max-width: 599.98px) {
   .housing-card__grid {

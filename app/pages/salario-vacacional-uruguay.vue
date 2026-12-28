@@ -54,7 +54,7 @@
     <!-- Cuándo -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Las tres fechas, y qué fija cada una</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
+      <p class="text-medium-emphasis mb-5">
         La licencia y su salario vacacional tienen momentos distintos: primero se genera el derecho,
         después se cobra el jornal del período, y el salario vacacional acompaña a ese pago.
       </p>
@@ -100,7 +100,7 @@
     <!-- Cuántos días -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cuántos días de licencia te tocan</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
+      <p class="text-medium-emphasis mb-5">
         Veinte días es el piso para cualquier trabajador de la actividad privada. La antigüedad
         <strong>en la misma empresa</strong> suma días complementarios —uno por cada cuatro años, a
         partir de los cinco— y la Ley 12.590 aclara que el cambio de propietario de la empresa no
@@ -163,7 +163,7 @@
     <!-- Cuánto -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cómo sale el número</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
+      <p class="text-medium-emphasis mb-5">
         Dos pasos, los dos escritos en la norma: primero se obtiene el jornal líquido de vacaciones,
         y después se multiplica por los días que se van a gozar.
       </p>
@@ -215,7 +215,7 @@
       <h3 class="text-h6 font-weight-bold mb-2">
         Mensual, jornalero o variable: cuál es tu jornal
       </h3>
-      <p class="section-intro text-medium-emphasis mb-4">
+      <p class="text-medium-emphasis mb-4">
         El jornal de vacaciones se define según cómo te pagan (Ley 12.590, art. 10), y siempre a los
         valores vigentes en el momento en que gozás la licencia (Ley 13.556, art. 3).
       </p>
@@ -237,7 +237,7 @@
       </VTable>
 
       <h3 class="text-h6 font-weight-bold mb-2">Qué entra, qué se descuenta y qué queda afuera</h3>
-      <p class="section-intro text-medium-emphasis mb-4">
+      <p class="text-medium-emphasis mb-4">
         Lo que más se pregunta después de ver el recibo: si las horas extras cuentan, si le sacan
         aportes, si paga IRPF y si suma para el aguinaldo.
       </p>
@@ -304,7 +304,7 @@
     <!-- Simulador -->
     <section id="simulador" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Simulador: cuánto te tendrían que pagar</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
+      <p class="text-medium-emphasis mb-5">
         Para un trabajador <strong>mensual</strong> de la actividad privada. Escribí tu sueldo
         nominal y los días de licencia que te tomás en este tramo; los aportes salen de las tasas
         del BPS y el IRPF sobre la suma se estima a la tasa marginal máxima que alcanza ese sueldo.
@@ -464,7 +464,7 @@
           </div>
         </dl>
 
-        <ProseText class="sim-note text-caption text-medium-emphasis mb-0 mt-4">
+        <ProseText class="text-caption text-medium-emphasis mb-0 mt-4">
           <p>
             Estimación con las tasas de aportes personales del BPS (jubilatorio 15 %, FONASA según
             franja y situación familiar, FRL 0,10 %) y la BPC 2026 de
@@ -674,11 +674,6 @@ useHead(() => ({
 }
 .lead-link:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-.section-intro,
-.formula-note,
-.sim-note {
-  max-width: 72ch;
 }
 .note-text,
 .milestone__detail,

@@ -1,7 +1,7 @@
 <template>
   <section id="monitor" ref="root" class="monitor-panel cu-gap-above">
     <h2 class="cu-block-title mb-1">Monitor de competencia</h2>
-    <p class="text-body-2 text-medium-emphasis mb-4 monitor-panel__intro">
+    <p class="text-body-2 text-medium-emphasis mb-4">
       Te avisamos por Telegram o por correo cuando otra casa mueve su pizarra, cuando cambia tu
       lugar en el grupo o cuando la tuya quedó quieta mientras las demás se movieron, y te mandamos
       un resumen al cierre del día. {{ TRIAL_DAYS }} días de prueba gratis; después sigue con el
@@ -305,9 +305,3 @@ onMounted(async () => {
   }
 })
 </script>
-
-<style scoped>
-.monitor-panel__intro {
-  max-width: 760px;
-}
-</style>

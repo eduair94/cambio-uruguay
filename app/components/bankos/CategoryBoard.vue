@@ -12,7 +12,7 @@
 <template>
   <section class="category-board mt-8">
     <h2 class="cu-block-title mb-1">Descuentos por rubro</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       ¿Con qué tarjeta conviene el supermercado, la farmacia o salir a comer? El emisor con más
       marcas adheridas en cada rubro y los dos que le siguen.
     </p>
@@ -65,7 +65,7 @@
           </tr>
         </tbody>
       </VTable>
-      <p class="text-caption text-medium-emphasis mt-2 mb-0" style="max-width: 75ch">
+      <p class="text-caption text-medium-emphasis mt-2 mb-0">
         Cada número es la cantidad de marcas. Una marca puede tener beneficio con más de un emisor,
         así que las cuentas de un rubro se superponen. El nombre del rubro abre su comparativa
         completa, con la lista de marcas.

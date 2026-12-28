@@ -462,7 +462,6 @@ const coverageRows = computed(() =>
 }
 .results-note {
   margin: 0 0 12px;
-  max-width: 72ch;
   font-size: 0.8rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }

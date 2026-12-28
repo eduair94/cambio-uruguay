@@ -450,7 +450,6 @@ useHead({
   margin-bottom: 12px;
 }
 .sol-lead {
-  max-width: 72ch;
   margin-bottom: 8px;
   line-height: 1.55;
 }
@@ -508,7 +507,6 @@ useHead({
   margin-top: 16px;
 }
 .sol-prose p {
-  max-width: 72ch;
   margin-bottom: 16px;
 }
 .sol-prose a {

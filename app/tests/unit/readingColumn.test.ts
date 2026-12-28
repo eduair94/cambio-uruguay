@@ -41,8 +41,8 @@ describe('columna de lectura', () => {
     expect(block).not.toContain('@media')
   })
 
-  it('el texto de esa columna conserva la medida de lectura', () => {
-    expect(block).toMatch(/:where\(p, blockquote, [^{]*\{ max-width: 72ch; \}/)
+  it('el texto de esa columna la llena, como las tablas y las tarjetas', () => {
+    expect(block).not.toMatch(/\dch\b/)
   })
 
   it('el script de auditoría mide con las mismas reglas', () => {

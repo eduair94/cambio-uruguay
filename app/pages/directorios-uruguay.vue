@@ -270,9 +270,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.lead {
-  max-width: 68ch;
-}
 .directorio-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));

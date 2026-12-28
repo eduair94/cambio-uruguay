@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="tele py-6 cu-prose">
+  <VContainer class="tele py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -10,7 +10,7 @@
 
     <h1 class="cu-page-title mb-3">Teletrabajo en Uruguay: qué te tiene que dar la empresa</h1>
 
-    <p class="text-body-1 mb-4" style="max-width: 68ch">
+    <p class="text-body-1 mb-4">
       El teletrabajo tiene ley propia desde 2021 y reglamento desde 2022, y las preguntas de siempre
       están contestadas ahí: quién pone la computadora, cuántas horas podés no contestar, si la hora
       de más de un martes es extra y en qué plazo se puede volver a la oficina. Acá está cada
@@ -53,7 +53,7 @@
     </div>
 
     <h2 class="cu-block-title mb-2">Lo que pone la empresa</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       La provisión de las herramientas se acuerda entre las partes y tiene que constar en el
       contrato. Lo que la norma resuelve es el caso en que no se acordó nada.
     </p>
@@ -110,7 +110,7 @@
     </VList>
 
     <h2 class="cu-block-title mb-2">Qué tiene que decir el acuerdo por escrito</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       El decreto enumera lo que tiene que constar en el documento. Si alguno de estos puntos no está
       en tu contrato o en su anexo, falta, y es justo el que después se discute.
     </p>
@@ -135,7 +135,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale todo esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Del texto vigente de cada norma, leído artículo por artículo, no de un resumen. Última
       lectura: {{ verifiedAt }}. Son {{ articulos.length }} artículos entre la Ley 19.978, el
       Decreto 86/022 y la Ley 16.074.

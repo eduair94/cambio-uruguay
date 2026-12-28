@@ -676,11 +676,9 @@ useHead(() => ({
   margin: 4px 0 0;
 }
 .lead {
-  max-width: 68ch;
   font-size: 1.075rem;
 }
 .criterion {
-  max-width: 68ch;
   font-size: 0.95rem;
   opacity: 0.88;
 }
@@ -692,7 +690,6 @@ useHead(() => ({
   font-size: var(--cu-font-lead);
 }
 .section-intro {
-  max-width: 70ch;
   font-size: 0.95rem;
 }
 /* Enlaces: el azul de enlace del tema, que pasa AA en los dos modos (nunca primary). Los que van
@@ -710,7 +707,6 @@ useHead(() => ({
 }
 .as-of,
 .table-note {
-  max-width: 70ch;
   font-size: 0.8rem;
   opacity: 0.75;
 }
@@ -786,7 +782,6 @@ useHead(() => ({
 
 /* Núcleos */
 .core-list {
-  max-width: 70ch;
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
@@ -810,7 +805,6 @@ useHead(() => ({
 
 /* Calculadora */
 .calc {
-  max-width: 70ch;
   margin-top: 24px;
   padding: 20px;
   border: 1px solid rgba(var(--v-border-color), 0.25);

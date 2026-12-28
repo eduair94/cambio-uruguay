@@ -21,7 +21,6 @@ const CATALOG = [
   'cu-callout',
   'cu-lead',
   'cu-ink-soft',
-  'cu-measure',
   'cu-eyebrow',
   'cu-list',
   'cu-sources',

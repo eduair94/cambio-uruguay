@@ -16,7 +16,7 @@ lectura falla) dibuja el método y el FAQ.
     <header class="hero">
       <ShareButtons corner />
       <h1 class="hero__title cu-page-title">¿Suben o bajan los precios en Uruguay?</h1>
-      <p class="hero__lead">
+      <p class="cu-lead mb-2">
         Todos los días miramos las series de precios que guardamos —alquileres por barrio, viviendas
         en venta, autos usados por modelo y las cotizaciones— y decimos de cada una si sube, baja o
         no tiene una tendencia clara.
@@ -580,18 +580,8 @@ useHead(() => ({
 .tone-ink--flat {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-
-/* ---- hero ---- */
-.hero {
-  max-width: 72ch;
-}
 .hero__title {
   margin-bottom: 16px;
-}
-.hero__lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  margin-bottom: 8px;
 }
 .hero__note {
   font-size: 0.95rem;
@@ -626,7 +616,6 @@ useHead(() => ({
   margin-bottom: 8px;
 }
 .section-intro {
-  max-width: 72ch;
   font-size: 0.95rem;
   line-height: 1.5;
   margin-bottom: 24px;
@@ -900,7 +889,6 @@ useHead(() => ({
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  max-width: 72ch;
   padding: 20px 24px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
@@ -957,7 +945,6 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 72ch;
   padding-left: 20px;
   margin-bottom: 0;
   font-size: 0.95rem;

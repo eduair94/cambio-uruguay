@@ -23,7 +23,7 @@
         <h2 id="depositos-mirar" class="cu-section-title mt-0 mb-3">
           Qué mirar antes de comprar un galpón
         </h2>
-        <ul class="cu-list cu-measure">
+        <ul class="cu-list">
           <li>
             <strong>Qué metros te están vendiendo.</strong> Pedí por separado lo construido, el
             terreno y lo que figura en los planos. Un galpón chico en un terreno grande sale caro
@@ -52,7 +52,7 @@
             el escribano pide los certificados.
           </li>
         </ul>
-        <p class="cu-measure mb-0">
+        <p class="mb-0">
           Para sacar la cuenta, compará con lo que se pide por
           <NuxtLink :to="localePath(DEPOSITO_PATHS.alquiler)">alquilar un galpón</NuxtLink> del
           mismo tamaño en la misma zona, y sumá la

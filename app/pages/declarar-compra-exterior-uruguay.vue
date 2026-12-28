@@ -696,10 +696,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.hero {
-  max-width: 900px;
-}
-
 .eyebrow,
 .section-kicker {
   color: rgb(var(--v-theme-link));

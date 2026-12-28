@@ -245,7 +245,6 @@ onBeforeUnmount(() => {
   padding-top: 32px;
 }
 .contacts-intro {
-  max-width: 70ch;
   margin-top: 12px;
   margin-bottom: 28px;
   line-height: 1.6;
@@ -318,7 +317,6 @@ onBeforeUnmount(() => {
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-top: 20px;
   font-size: 0.875rem;
-  max-width: 75ch;
   line-height: 1.6;
 }
 .contacts-notes p {

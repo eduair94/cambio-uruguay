@@ -25,7 +25,7 @@
       </figure>
     </div>
 
-    <p v-if="info.description" class="text-body-1 mt-0 mb-3 brand-about__prose">
+    <p v-if="info.description" class="text-body-1 mt-0 mb-3">
       {{ info.description }}
     </p>
 
@@ -103,9 +103,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.brand-about__prose {
-  max-width: 68ch;
-}
 .brand-about__gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));

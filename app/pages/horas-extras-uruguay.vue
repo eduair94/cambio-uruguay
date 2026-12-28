@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="horas py-6 cu-prose">
+  <VContainer class="horas py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -12,7 +12,7 @@
       Horas extras en Uruguay: cuánto se pagan y cuántas te pueden pedir
     </h1>
 
-    <p class="text-body-1 mb-4" style="max-width: 68ch">
+    <p class="text-body-1 mb-4">
       Una hora extra es la que pasa el límite de jornada que te aplica a vos, y no vale lo mismo un
       martes que un feriado. Acá está lo que dicen las cuatro normas que rigen el tema, con el
       artículo al lado de cada número.
@@ -46,7 +46,7 @@
     </div>
 
     <h2 class="cu-block-title mb-2">Desde cuándo es extra</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       El límite no es el mismo en toda la actividad privada, y la diferencia entre 44 y 48 horas es
       una jornada entera al mes. La hora extra empieza donde termina el tope que te aplica.
     </p>
@@ -87,7 +87,7 @@
     </VList>
 
     <h2 class="cu-block-title mb-2">El recargo nocturno es otra cosa</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Es la confusión más común en lo que hay publicado: el nocturno no es una hora extra, es un
       recargo por el horario, y sale de otra ley. Una misma hora puede ser extra, nocturna, o las
       dos.
@@ -107,7 +107,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde salen estos números</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Del texto vigente de cada norma, no de un resumen. Última lectura: {{ verifiedAt }}.
     </p>
     <ul class="sources mb-6">

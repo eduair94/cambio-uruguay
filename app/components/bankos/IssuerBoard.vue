@@ -18,7 +18,7 @@
 <template>
   <section id="comparacion-por-emisor" class="issuer-board mt-8">
     <h2 class="cu-block-title mb-1">Descuentos por banco</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       <template v-if="readLabel"
         >Cobertura de cada emisor en la lectura del {{ readLabel }}. </template
       >Tocá «Ver en el mapa» en tu banco para sumar sus tarjetas; se combinan con las que ya tengas.

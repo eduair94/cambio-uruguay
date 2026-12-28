@@ -131,7 +131,6 @@ async function load() {
   gap: var(--cu-space-3);
 }
 .google-live__review {
-  max-width: 75ch;
   padding-bottom: var(--cu-space-3);
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }

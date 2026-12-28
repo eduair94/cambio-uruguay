@@ -98,7 +98,7 @@
           />
         </VCol>
       </VRow>
-      <p class="text-body-2 text-medium-emphasis cu-prose mt-3 mb-0">
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
         Si no ponés el dólar que te aplicaron, estimamos un margen de
         {{ formatNumberEs(spreadPctOf(card)) }}&nbsp;% sobre el de referencia. Casi ningún emisor
         publica el suyo.

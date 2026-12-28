@@ -148,7 +148,6 @@ function onTab(event: MouseEvent, tab: UsefulAppCategoryId) {
 
 <style scoped>
 .ua-kit__intro {
-  max-width: 68ch;
   margin-top: 8px;
 }
 .ua-kit__progress {

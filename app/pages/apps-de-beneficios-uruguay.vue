@@ -4,7 +4,7 @@
     <h1 class="cu-page-title mb-2">
       Apps y programas de beneficios en Uruguay: descuentos, puntos y clubes
     </h1>
-    <p class="text-body-2 text-medium-emphasis mb-4 benefits-intro">
+    <p class="text-body-2 text-medium-emphasis mb-4">
       Los descuentos de tu banco ya los tenés en
       <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')">el mapa</NuxtLink>. Esta página
       es la otra mitad: los programas del comercio —supermercado, farmacia, estación de servicio,
@@ -43,7 +43,7 @@
     <!-- The comparison table: what each program actually returns -->
     <section id="retorno" class="mb-8">
       <h2 class="cu-block-title mb-1">Cuánto devuelve cada programa</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3 benefits-intro">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         Para saber el retorno hacen falta dos datos: cuántos puntos deja cada peso y cuánto vale un
         punto. De {{ BENEFIT_PROGRAMS.length }} programas,
         <strong>{{ measurable.length }} publica las dos cosas</strong>. En el resto la casilla dice
@@ -256,7 +256,7 @@
           Cómo mirar un programa de fidelidad en 30 segundos
         </h2>
       </VCardItem>
-      <VCardText class="text-body-2 benefits-intro">
+      <VCardText class="text-body-2">
         <StepList :steps="RULES.map(rule => ({ title: rule.title, text: rule.body }))" />
       </VCardText>
     </VCard>
@@ -266,7 +266,7 @@
       <h2 class="cu-block-title mb-1">
         Buscadores de descuentos: la app para saber dónde tenés beneficio hoy
       </h2>
-      <p class="text-body-2 text-medium-emphasis mb-3 benefits-intro">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         Los programas de arriba son del comercio. Estas herramientas resuelven lo otro: qué
         descuento tenés hoy con las tarjetas que ya llevás en el bolsillo.
       </p>
@@ -609,10 +609,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.benefits-intro {
-  max-width: 78ch;
-}
-
 /* Las fichas repiten dato/valor muchas veces: sin la grilla, cada par ocupa dos
    líneas y la tarjeta se vuelve una columna de texto imposible de escanear. */
 .benefits-facts {

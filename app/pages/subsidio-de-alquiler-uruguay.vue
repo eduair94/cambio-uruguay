@@ -27,14 +27,14 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
             <h1 class="cu-page-title mb-3">
               Subsidio de alquiler en Uruguay: qué paga el Estado y quién entra
             </h1>
-            <p class="text-body-1 subsidy-lead">
+            <p class="text-body-1">
               Empecemos por el no, que es lo que más viaje ahorra: el Estado
               <strong>no subsidia el alquiler que ya estás pagando</strong>. El programa que existe,
               «Abriendo Puertas - Alquiler», pone en alquiler <strong>viviendas del MVOT</strong> y
               el subsidio viaja con esa vivienda. Se entra por un llamado público y, si los
               interesados superan la oferta, por sorteo.
             </p>
-            <p class="text-body-1 subsidy-lead mt-3">
+            <p class="text-body-1 mt-3">
               Los dos números que deciden están en Unidades Reajustables, que se mueven todos los
               meses con los salarios: el alquiler de la vivienda no puede pasar de
               <strong>{{ oneBedroomCapUr }} a {{ topCapUr }} UR</strong> según los
@@ -63,7 +63,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
           <!-- 1. El tope de alquiler: el número que decide si una vivienda entra -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">El tope de alquiler, por dormitorios</h2>
-            <p class="text-body-1 subsidy-prose mb-4">
+            <p class="text-body-1 mb-4">
               Es un tope de la vivienda, no de lo que vas a pagar vos: la ficha lo publica como un
               precio que no se supera. Sirve para una cosa muy concreta, y es la única cuenta que
               podés hacer antes de que abra un llamado: comparar ese techo con lo que piden hoy los
@@ -87,7 +87,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
                 </tr>
               </tbody>
             </VTable>
-            <p class="text-body-2 text-medium-emphasis subsidy-prose">
+            <p class="text-body-2 text-medium-emphasis">
               Para ver contra qué se compara, el directorio de
               <NuxtLink :to="localePath('/alquileres-uruguay')" class="cu-link">
                 alquileres publicados </NuxtLink
@@ -101,7 +101,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
           <!-- 2. El ingreso del hogar: tiene piso, y eso sorprende -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">El ingreso del hogar: hay techo y hay piso</h2>
-            <p class="text-body-1 subsidy-prose mb-4">
+            <p class="text-body-1 mb-4">
               El techo sube con la cantidad de integrantes, como en todos los programas del MVOT. Lo
               que no se espera es el piso:
               <strong>{{ incomeMinUr }} UR para todo tamaño de hogar</strong>. No es un descuido, es
@@ -132,7 +132,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
             <h2 class="cu-section-title mb-3">
               Ojo: la tabla de arriba no es la que rige en un llamado
             </h2>
-            <p class="text-body-1 subsidy-prose mb-4">
+            <p class="text-body-1 mb-4">
               La ficha del programa lo habilita en una línea —cada llamado define sus requisitos
               específicos— y no advierte cuánto puede cambiar. El primer llamado del programa lo
               muestra: pidió <strong>{{ firstCall.rentUr }} UR de alquiler</strong> por un
@@ -174,7 +174,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
                 </tr>
               </tbody>
             </VTable>
-            <p class="text-body-2 text-medium-emphasis subsidy-prose">
+            <p class="text-body-2 text-medium-emphasis">
               La conclusión práctica: la tabla general sirve para saber si tenés alguna chance, y la
               única cifra que decide es la de las bases del llamado abierto. Las dos se publican acá
               enteras, con el enlace a cada ficha, en vez de elegir una.
@@ -197,14 +197,14 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
                 />
               </li>
             </BulletList>
-            <p class="text-body-2 text-medium-emphasis subsidy-prose mt-4">
+            <p class="text-body-2 text-medium-emphasis mt-4">
               La categoría 5 del BCU y el clearing no son lo mismo, y la diferencia decide
               postulaciones:
               <NuxtLink :to="localePath('/salir-del-clearing')" class="cu-link">
                 cómo salir del clearing </NuxtLink
               >explica los dos registros por separado.
             </p>
-            <p class="text-body-2 text-medium-emphasis subsidy-prose mt-4">
+            <p class="text-body-2 text-medium-emphasis mt-4">
               Si sos jubilado o pensionista por sobrevivencia del BPS, hay otro camino: el BPS
               presta viviendas y alquila casas para pasivos con ingresos bajos. Requisitos y cómo
               anotarse en
@@ -220,7 +220,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
           <!-- 5. Lo que no publicamos -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Tres cosas que acá no vas a encontrar</h2>
-            <p class="text-body-1 subsidy-prose mb-4">
+            <p class="text-body-1 mb-4">
               Porque no las pudimos sostener con una fuente oficial vigente, y una cifra sin fuente
               en una decisión de vivienda es peor que ninguna.
             </p>
@@ -253,7 +253,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
                 </template>
               </li>
             </BulletList>
-            <p class="text-body-2 subsidy-prose">
+            <p class="text-body-2">
               Si lo que necesitás es firmar un contrato en el mercado y no te alcanza la garantía,
               la comparación está en
               <NuxtLink :to="localePath('/garantia-de-alquiler-uruguay')" class="cu-link">
@@ -497,10 +497,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.subsidy-lead,
-.subsidy-prose {
-  max-width: 68ch;
-}
 .subsidy-table :deep(th) {
   font-weight: 700;
   white-space: nowrap;

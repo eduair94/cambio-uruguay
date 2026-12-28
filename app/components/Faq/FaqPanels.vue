@@ -36,12 +36,7 @@
       </VExpansionPanelTitle>
       <VExpansionPanelText>
         <slot name="answer" :item="item" :index="index">
-          <ProseText
-            :text="item.answer"
-            :html="html"
-            :class="{ 'cu-links': html }"
-            class="cu-measure mb-0"
-          >
+          <ProseText :text="item.answer" :html="html" :class="{ 'cu-links': html }" class="mb-0">
             <NuxtLink v-if="item.link" :to="localePath(item.link.to)" class="faq-panels__link">{{
               item.link.label
             }}</NuxtLink>

@@ -60,7 +60,7 @@
     <!-- Paths -->
     <section id="vias" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Las tres vías</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Cuál te toca depende de tu nacionalidad. La vía MERCOSUR es sensiblemente más liviana: no
         aparece el requisito de medios de vida, y el carné de salud sólo lo pide la temporaria. Si
         sos argentino, mirá
@@ -93,7 +93,7 @@
         </VCol>
       </VRow>
 
-      <p class="text-medium-emphasis mt-5 mb-0" style="max-width: 72ch">
+      <p class="text-medium-emphasis mt-5 mb-0">
         Los tres listados piden los papeles «apostillado y traducido», y ahí hay una bifurcación que
         la ficha no explica: si el documento sale de un país que no ratificó el Convenio sobre la
         Apostilla, no hay apostilla que pedir. Ese papel va visado por el consulado uruguayo del
@@ -148,7 +148,7 @@
     <!-- Related -->
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-3">¿Y me alcanza para vivir acá?</h2>
-      <p class="text-medium-emphasis mb-3" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-3">
         La otra mitad de la pregunta, con números en vez de impresiones.
       </p>
       <RowList>

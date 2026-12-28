@@ -907,9 +907,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.hero {
-  max-width: 900px;
-}
 /*
  * NOT `--v-theme-primary`. That token is #1976d2, which measures 4.29:1 on the paper canvas and
  * 4.18:1 on the midnight one -- both under AA for 12px text, and axe counts ten of these on this
@@ -934,7 +931,6 @@ useHead(() => ({
 .hero-copy {
   font-size: var(--cu-font-lead) !important;
   line-height: 1.7;
-  max-width: 820px;
 }
 
 .anchor-section {
@@ -1189,7 +1185,6 @@ useHead(() => ({
   font-size: var(--cu-font-list);
   line-height: 1.55;
   margin-bottom: 14px;
-  max-width: 760px;
 }
 .channel-card {
   border: 1px solid rgba(var(--v-border-color), 0.15);

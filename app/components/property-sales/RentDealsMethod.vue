@@ -8,7 +8,7 @@
   <div class="cu-gap-above">
     <PageSection id="como-se-elige" title="Por qué una vivienda aparece acá">
       <BulletList :items="RENT_DEALS_STEPS" />
-      <p class="cu-measure cu-links">
+      <p class="cu-links">
         Los gastos son supuestos nuestros, salvo el IRPF. En la ficha de cada vivienda los cambiás
         por los tuyos.
       </p>
@@ -28,7 +28,7 @@
         noun-gender="m"
         label="el error por lugar y tipo de vivienda"
       />
-      <p v-if="accuracy.rented" class="cu-measure">
+      <p v-if="accuracy.rented">
         También lo comparamos con lo que pagan los inquilinos de {{ number(accuracy.rented.n) }}
         viviendas en venta que lo dicen en su aviso.
         <template v-if="accuracy.rented.biasPct > 1">
@@ -47,7 +47,7 @@
     </PageSection>
 
     <PageSection id="falta-restar" title="Lo que el porcentaje no incluye">
-      <p class="cu-measure cu-links">
+      <p class="cu-links">
         La
         <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay')"
           >contribución inmobiliaria</NuxtLink
@@ -57,9 +57,7 @@
         se calculan sobre el valor catastral, que los avisos no publican. Pedí el número de padrón y
         restalos: bajan lo que te queda.
       </p>
-      <p class="cu-measure">
-        Tampoco suponemos que la vivienda o el alquiler vayan a subir. Eso no se sabe hoy.
-      </p>
+      <p>Tampoco suponemos que la vivienda o el alquiler vayan a subir. Eso no se sabe hoy.</p>
     </PageSection>
 
     <!-- :ad="false": the directory above already carries its unit in the grid. -->

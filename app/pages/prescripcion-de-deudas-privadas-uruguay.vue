@@ -38,7 +38,7 @@
     <!-- The six clocks -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Los plazos, de más corto a más largo</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         El plazo lo fija el TÍTULO, no el acreedor: la misma financiera puede tener tres años contra
         quien firmó un vale y diez contra quien quedó debiendo sin documento. El primero que se le
         cae encima al acreedor es el más corto que su título tolere.
@@ -93,7 +93,7 @@
           </VCard>
         </VCol>
       </VRow>
-      <p class="text-body-2 text-medium-emphasis mt-4 mb-0" style="max-width: 72ch">
+      <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
         Que no puedan ejecutarte no significa que no puedan demandarte. Y el artículo 1217 cierra
         una puerta que se suele intentar: pasados los cinco años, la acción
         <strong>no recupera</strong> el carácter ejecutivo ni por la confesión judicial del deudor
@@ -104,7 +104,7 @@
     <!-- What resets the clock -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Qué vuelve el contador a cero</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Interrumpir la prescripción significa que el plazo empieza de nuevo. Las dos causales son de
         signo opuesto: una la provoca el acreedor y la otra la puede provocar el propio deudor sin
         darse cuenta.

@@ -656,7 +656,6 @@ useHead(() => ({
   margin-bottom: 12px;
 }
 .am-lead {
-  max-width: 72ch;
   margin-bottom: 8px;
   line-height: 1.55;
 }
@@ -664,7 +663,6 @@ useHead(() => ({
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 16px;
-  max-width: 720px;
   margin-bottom: 24px;
 }
 .am-tabs {
@@ -781,20 +779,17 @@ useHead(() => ({
   text-align: center;
 }
 .am-empty p {
-  max-width: 60ch;
   margin-bottom: 0;
 }
 .am-empty__title {
   font-weight: 700;
 }
 .am-prose p {
-  max-width: 72ch;
   margin-bottom: 16px;
 }
 .am-sources {
   display: grid;
   gap: 16px;
-  max-width: 72ch;
   margin-bottom: 24px;
 }
 .am-sources__title {

@@ -41,7 +41,7 @@
         </p>
       </EngravedHead>
       <h3 class="cu-block-title mt-5 mb-1">El margen de cambio</h3>
-      <p class="cu-prose mb-0">
+      <p class="mb-0">
         Si pagás desde pesos, el emisor te vende los dólares a su precio, que está por encima del
         dólar de referencia. No aparece en un renglón: está adentro del tipo de cambio que te
         aplicaron.
@@ -54,7 +54,7 @@
           <VIcon :icon="tip.icon" color="primary" aria-hidden="true" class="mt-1" />
           <div>
             <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ tip.title }}</h3>
-            <p class="cu-prose mb-0">{{ tip.body }}</p>
+            <p class="mb-0">{{ tip.body }}</p>
           </div>
         </li>
       </ul>

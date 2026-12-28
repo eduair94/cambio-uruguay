@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="survivor-page py-6 cu-prose">
+  <VContainer class="survivor-page py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -17,13 +17,13 @@
       Pensión por sobrevivencia (viudez) del BPS: quién la cobra y por cuántos años
     </h1>
 
-    <p class="text-body-1 survivor-prose mb-4">
+    <p class="text-body-1 mb-4">
       La pensión por sobrevivencia la genera el trabajo de quien falleció, y la cobran su viuda o
       viudo, su concubina o concubino, la persona divorciada con pensión alimenticia congrua, los
       hijos y los padres incapacitados. No es la pensión a la vejez, que es el piso de quien nunca
       generó jubilación.
     </p>
-    <p class="text-body-1 survivor-prose mb-6">
+    <p class="text-body-1 mb-6">
       <strong>Lo primero no es quién sos: es la fecha del fallecimiento.</strong> Desde el
       {{ cutoffDate }} rige la Ley 20.130, que derogó los artículos 25 y 26 de la Ley 16.713. Una
       pensión generada hasta el {{ previousRegimeEnd }} sigue el régimen que estaba en pie ese día,
@@ -32,7 +32,7 @@
 
     <!-- El plazo primero: es lo que más se busca y lo que peor se entiende. -->
     <h2 class="cu-block-title mb-2">Por cuántos años se cobra</h2>
-    <p class="text-body-2 survivor-prose mb-3">
+    <p class="text-body-2 mb-3">
       Lo decide la edad que tenía la persona beneficiaria
       <strong>el día del fallecimiento del causante</strong>, no la que tiene hoy ni la que tenga
       cuando haga el trámite: cumplir 40 después no convierte una pensión de cinco años en
@@ -54,7 +54,7 @@
         </tbody>
       </VTable>
     </div>
-    <p class="text-caption text-medium-emphasis survivor-prose mb-4">
+    <p class="text-caption text-medium-emphasis mb-4">
       Decreto 229/023, art. 17, literales A), B) y C). El resumen del BPS escribe el último tramo
       como «mayores de 40 años de edad», que al pie de la letra dejaría afuera a quien tiene 40
       justos; el decreto dice «40 (cuarenta) o más años de edad», así que los 40 exactos son
@@ -93,7 +93,7 @@
     </div>
 
     <h2 class="cu-block-title mb-2">Cuánto es</h2>
-    <p class="text-body-2 survivor-prose mb-3">
+    <p class="text-body-2 mb-3">
       El haber base es un porcentaje del <strong>sueldo básico de pensión</strong>, que es la
       jubilación que percibía el causante o la que le hubiera correspondido (Decreto 229/023, art.
       24). El porcentaje depende de quiénes cobran:
@@ -111,7 +111,7 @@
       laboral del causante, que es un dato que el sitio no tiene. El porcentaje sí es público, y es
       éste.
     </VAlert>
-    <p class="text-body-2 survivor-prose mb-6">
+    <p class="text-body-2 mb-6">
       El BPS publica además un mínimo de pensiones por sobrevivencia de
       <strong>{{ minimumAmount }}</strong> para {{ SURVIVOR_MINIMUM_YEAR }}, con una exclusión que
       cambia lo que el número significa. {{ SURVIVOR_MINIMUM_EXCLUSIONS }} Y hay una regla de
@@ -137,7 +137,7 @@
     </VCard>
 
     <h2 class="cu-block-title mt-8 mb-2">Los topes de ingresos del beneficiario</h2>
-    <p class="text-body-2 survivor-prose mb-3">
+    <p class="text-body-2 mb-3">
       La carencia, la dependencia o la interdependencia económica se miden contra topes que el BPS
       publica en pesos y actualiza. Éstos son los del régimen que arranca el {{ cutoffDate }}.
     </p>
@@ -157,7 +157,7 @@
         </tbody>
       </VTable>
     </div>
-    <p class="text-body-2 survivor-prose mb-3">
+    <p class="text-body-2 mb-3">
       El tope de la viuda o concubina que acredita interdependencia económica no es un valor del año
       en curso: el BPS lo fija <strong>por fecha de fallecimiento</strong>, así que el tramo queda
       clavado el día de la causal. Para un fallecimiento de {{ latestCapRange }} son
@@ -187,7 +187,7 @@
       <p class="text-body-2 survivor-detail mb-0">{{ item.detail }}</p>
     </VCard>
 
-    <p class="text-body-2 survivor-prose cu-links mt-6 mb-6">
+    <p class="text-body-2 cu-links mt-6 mb-6">
       El trámite se inicia en la
       <a :href="bpsNewUrl" target="_blank" rel="noopener">ficha oficial</a>
       del BPS. Si el fallecimiento fue hasta el {{ previousRegimeEnd }}, corresponde
@@ -202,7 +202,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis survivor-prose mb-2">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Todo lo de esta página sale del BPS y de impo.com.uy, cotejado el {{ verifiedAt }}. Ningún
       monto ni porcentaje de acá es una estimación.
     </p>
@@ -387,10 +387,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.survivor-prose {
-  max-width: 68ch;
-}
-
 .survivor-detail {
   margin-top: 0.25rem;
 }

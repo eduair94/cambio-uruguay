@@ -9,7 +9,7 @@ catálogo de `utils/propertyTaxDepartments.ts`. Lo que la intendencia no publica
 completa.
 -->
 <template>
-  <VContainer v-if="dept" class="ci-dept py-6 cu-prose">
+  <VContainer v-if="dept" class="ci-dept py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -426,7 +426,6 @@ useHead({
 }
 .ci-facts,
 .ci-text {
-  max-width: 76ch;
   margin-top: 0;
 }
 .ci-facts li {

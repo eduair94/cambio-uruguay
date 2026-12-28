@@ -8,7 +8,7 @@
 
   The space between the blocks is the section's (16px): they take no `mt-*` or `mb-*`.
   `free` hands the body over to a component with its own layout: no gap, no margins touched, no
-  reading measure on its text. The heading, the intro and the space around the section stay.
+  line height or indent on its text. The heading, the intro and the space around the section stay.
 
     <PageSection id="calcular" title="Cuánto te toca" free><SeveranceCalculator /></PageSection>
 

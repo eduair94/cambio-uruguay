@@ -44,7 +44,7 @@
     <!-- Comparator -->
     <section id="comparador" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Qué tarifa te conviene?</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Todos arrancan en Tarifa Residencial Simple: nadie está en doble o triple horario sin
         haberlo pedido. Poné tu consumo real (está en la factura, en kWh) y cuánto de eso cae en las
         4 horas de punta.
@@ -198,7 +198,7 @@
     <!-- Bill anatomy -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Tu factura, renglón por renglón</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Con los datos que pusiste arriba, en
         <strong>{{ comparison.simple.tariff.name }}</strong
         >. Fijate en la última línea: <strong>el total no es el subtotal por 1,22</strong>, porque
@@ -278,7 +278,7 @@
     <!-- Levers -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Lo que de verdad la baja</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Ordenado por plata ahorrada sobre esfuerzo. Cada una dice también cuándo
         <em>no</em> sirve. Si pensás en generar tu propia energía, el
         <NuxtLink :to="localePath('/paneles-solares-uruguay')"
@@ -306,7 +306,7 @@
     <!-- Discount -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Te toca la bonificación del 40 %?</h2>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-4">
         Es para jubilados del BPS que cobran prima por edad y para becarios del Fondo de
         Solidaridad. Con tus datos de arriba, las dos condiciones medibles dan así:
       </p>
@@ -327,7 +327,7 @@
       <h2 class="cu-section-title mb-2">
         Y el agua: el mismo metro cúbico se paga dos veces, pero no en todos lados igual
       </h2>
-      <ProseText class="mb-4" style="max-width: 72ch">
+      <ProseText class="mb-4">
         <p>
           El dato que casi nadie tiene presente:
           <strong
@@ -377,7 +377,7 @@
           </tbody>
         </VTable>
       </VCard>
-      <p class="text-body-2 text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-body-2 text-medium-emphasis mb-5">
         Los cuadros que siguen son los de <strong>OSE</strong>: el agua es de OSE en todo el país,
         Montevideo incluido. Lo que cambia de un lado al otro es el saneamiento.
       </p>
@@ -428,7 +428,7 @@
       <h2 class="cu-section-title mb-2">
         Plan Redondo: $&nbsp;2.500 o $&nbsp;5.000 de descuento por un electrodoméstico eficiente
       </h2>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-4">
         Es un descuento en la factura de UTE por comprar un equipo con las características que pide
         UTE y registrarlo: no es un precio más bajo en el comercio ni algo automático.
       </p>
@@ -458,7 +458,7 @@
     <!-- Power outage claims and compensation -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Corte de luz: cómo reclamar y qué compensación hay</h2>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-4">
         Primero el reclamo va a UTE. Las compensaciones por calidad del servicio son otra cosa: no
         se piden, se descuentan solas cuando tu zona incumple los indicadores de URSEA.
       </p>
@@ -505,7 +505,7 @@
           </VCard>
         </VCol>
       </VRow>
-      <p class="text-body-2 text-medium-emphasis mt-4 mb-0" style="max-width: 72ch">
+      <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
         Si UTE no responde o la respuesta no te conforma, URSEA atiende en segunda instancia después
         de 15 días hábiles: por
         <a

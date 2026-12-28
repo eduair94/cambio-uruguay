@@ -104,7 +104,6 @@ function formatRate(n: number): string {
   font-size: 0.875rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.86);
-  max-width: 68ch;
 }
 
 .wl-table th {
@@ -151,7 +150,6 @@ function formatRate(n: number): string {
   font-size: 0.75rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.72);
-  max-width: 60ch;
 }
 
 .wl-foot {

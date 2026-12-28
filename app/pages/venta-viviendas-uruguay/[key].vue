@@ -551,7 +551,6 @@ defineOgImageComponent('Cambio', {
 }
 .sale-detail__failure p {
   margin: 16px 0 24px;
-  max-width: 640px;
   line-height: 1.7;
 }
 .sale-detail__header > p {

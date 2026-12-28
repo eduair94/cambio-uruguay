@@ -60,7 +60,7 @@
 
             <section class="cu-gap-below" aria-labelledby="bcu-lista">
               <h2 id="bcu-lista" class="cu-section-title mb-1">Todos los habilitados</h2>
-              <p class="text-body-2 text-medium-emphasis cu-measure mt-0 mb-4">
+              <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
                 Primero los que tienen cotización en el sitio, después el resto, cada grupo por
                 nombre. El departamento filtra por dónde tiene sucursal.
               </p>
@@ -282,7 +282,7 @@
 
             <section class="cu-gap-below" aria-labelledby="bcu-cambios">
               <h2 id="bcu-cambios" class="cu-section-title mb-1">Cambios recientes</h2>
-              <p class="text-body-2 text-medium-emphasis cu-measure mt-0 mb-4">
+              <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
                 Cada lectura se compara con la anterior: una habilitación nueva, una que deja de
                 figurar, una sucursal que abre, cierra o se muda. El registro se lleva desde la
                 primera lectura, el {{ baselineLabel }}.

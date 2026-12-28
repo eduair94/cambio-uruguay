@@ -12,7 +12,7 @@
 <template>
   <section class="reading-rules cu-links mt-8">
     <h2 class="cu-block-title mb-1">Cómo funciona</h2>
-    <p class="text-body-2 mb-4" style="max-width: 75ch">
+    <p class="text-body-2 mb-4">
       Cada banco negocia sus propios descuentos con los comercios. El mapa muestra únicamente los
       locales con beneficio para tus tarjetas, con el detalle de crédito y débito; si tenés de
       varios bancos, ves la unión de todos.
@@ -68,7 +68,7 @@
         </div>
       </li>
     </ul>
-    <p class="text-caption text-medium-emphasis mt-3 mb-0" style="max-width: 75ch">
+    <p class="text-caption text-medium-emphasis mt-3 mb-0">
       Datos de Bankos (bankos.uy) y Tengui (tengui.app). Este sitio no está afiliado a ninguna de
       las dos ni a los bancos mencionados. Si llegaste buscando la app, acá está
       <NuxtLink :to="localePath('/alternativa-a-bankos-uruguay')"
@@ -104,7 +104,6 @@ const ivaNineActive = computed(() => {
 <style scoped>
 .reading-rules__list {
   display: grid;
-  max-width: 80ch;
 }
 .reading-rules__list li {
   display: grid;

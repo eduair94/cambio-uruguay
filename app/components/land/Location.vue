@@ -136,7 +136,6 @@ function openZone(zona: string) {
   gap: var(--cu-space-3);
 }
 .land-location > p {
-  max-width: var(--cu-measure);
   margin: 0;
 }
 .land-location__map {

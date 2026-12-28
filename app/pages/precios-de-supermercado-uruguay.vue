@@ -105,7 +105,7 @@
             <a href="#canasta-articulos">Ver artículo por artículo</a>
           </li>
         </BulletList>
-        <p class="text-caption text-medium-emphasis mb-0" style="max-width: 75ch">
+        <p class="text-caption text-medium-emphasis mb-0">
           Vale para esta canasta y este día. La mediana de cada artículo se calcula con todos los
           comercios que lo declaran, también farmacias y autoservicios, y no sólo con los locales
           comparables<template v-if="nationalLevel"
@@ -302,7 +302,7 @@
           Ningún artículo del catálogo oficial coincide con esos filtros.
           <a href="#buscador" @click.prevent="resetArticleTable">Ver todos</a>.
         </p>
-        <p class="text-caption text-medium-emphasis mt-3 mb-0" style="max-width: 75ch">
+        <p class="text-caption text-medium-emphasis mt-3 mb-0">
           <strong>Por litro o kilo</strong>: la mediana llevada a la misma unidad, para comparar
           envases distintos. <strong>Ahorro buscando</strong>: cuánto menos que la mediana paga
           quien compra en el 10 % de locales más baratos. Se mide contra ese 10 % y no contra el
@@ -327,7 +327,7 @@
           <h3 id="canasta-articulos" class="text-subtitle-1 font-weight-bold mb-2">
             Qué hay en la canasta y cuánto cuesta
           </h3>
-          <p class="text-body-2 mb-3" style="max-width: 75ch">
+          <p class="text-body-2 mb-3">
             <template v-if="summary.basketCost.itemsPriced < summary.basketCost.items">
               {{ summary.basketCost.itemsPriced }} de los {{ summary.basketCost.items }} artículos
               tienen precio en la lectura del {{ summary.dayLabel }} y suman
@@ -404,14 +404,14 @@
               </tbody>
             </VTable>
           </div>
-          <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
+          <p class="text-body-2 text-medium-emphasis mb-3">
             La Canasta Básica Alimentaria la calcula el INE con otra metodología. Para armar un
             presupuesto, usá la
             <NuxtLink :to="localePath('/herramientas/costo-de-vida')"
               >calculadora de costo de vida</NuxtLink
             >.
           </p>
-          <p v-if="workedExample" class="text-body-2 mb-5" style="max-width: 75ch">
+          <p v-if="workedExample" class="text-body-2 mb-5">
             <strong>Cómo se lee el nivel de un local:</strong> {{ workedExample }}
           </p>
         </template>

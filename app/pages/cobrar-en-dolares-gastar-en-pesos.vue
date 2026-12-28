@@ -27,7 +27,7 @@
     <!-- Measure -->
     <section id="medir" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Paso 1: medí tu tipo de cambio real</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Buscá en tu estado de cuenta en dólares una compra que hiciste en pesos. Con esos dos
         importes alcanza.
       </p>
@@ -101,7 +101,7 @@
     <!-- Compare -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Paso 2: compará las tres rutas</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Sobre el mismo gasto mensual en pesos, cuántos dólares te consume cada camino.
       </p>
 

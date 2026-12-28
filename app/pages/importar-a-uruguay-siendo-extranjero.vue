@@ -738,7 +738,6 @@ useHead(() => ({
 }
 
 .hero-lede {
-  max-width: 67ch;
   font-size: var(--cu-font-lead);
   line-height: 1.7;
 }
@@ -770,7 +769,6 @@ useHead(() => ({
 }
 
 .answer-copy {
-  max-width: 64ch;
   color: #e8edf7;
   line-height: 1.65;
 }
@@ -876,7 +874,6 @@ useHead(() => ({
 }
 
 .section-intro {
-  max-width: 72ch;
   margin-bottom: 24px;
 }
 
@@ -910,7 +907,6 @@ useHead(() => ({
 
 .scenario-row p,
 .channel-row p {
-  max-width: 72ch;
   margin-bottom: 0;
   line-height: 1.65;
 }
@@ -954,7 +950,6 @@ useHead(() => ({
 }
 
 .mercosur-copy p {
-  max-width: 68ch;
   line-height: 1.68;
 }
 

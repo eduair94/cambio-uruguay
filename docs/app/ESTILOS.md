@@ -30,7 +30,6 @@ Antes de escribir una regla, en este orden:
 | `--cu-card-gap`                                            | 12 px; 16 desde 600; 24 desde 960                  | el aire entre las tarjetas de un `VRow` (lo toma solo)                                                           |
 | `--cu-font-label/meta/list/secondary/body/lead/title/stat` | .75 / .8 / .875 / .95 / 1 / 1.075 / 1.25 / 1.5 rem | la escala de DESIGN.md                                                                                           |
 | `--cu-font-section/content/page`                           | los tres clamp de los títulos                      | los ponen `.cu-section-title`, `.cu-content-title` y `.cu-page-title`; una cifra destacada también puede usarlos |
-| `--cu-measure`                                             | 72ch                                               | ancho de lectura                                                                                                 |
 | `--cu-anchor-offset`                                       | 80px                                               | dónde cae un ancla `#x`: debajo de la barra fija (ver abajo)                                                     |
 | `--cu-ink-soft`                                            | blanco .82 / negro .76                             | texto de entrada atenuado                                                                                        |
 | `--cu-panel-fill`, `--cu-panel-stroke`                     | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                                                                  |
@@ -75,9 +74,8 @@ apagado en claro hasta el 5/12/2026).
 | -------------------- | ------------------------------------------------------------------------------ |
 | `.cu-panel`          | recuadro tranquilo: fondo, borde de 1 px, radio 12                             |
 | `.cu-callout`        | caja azul que manda a una herramienta o página relacionada                     |
-| `.cu-lead`           | párrafo de entrada (1.075rem, 1.65, 72ch)                                      |
+| `.cu-lead`           | párrafo de entrada (1.075rem, 1.65)                                            |
 | `.cu-ink-soft`       | tinta atenuada en los dos temas (con `.cu-lead` en las guías)                  |
-| `.cu-measure`        | sólo el ancho de lectura                                                       |
 | `.cu-eyebrow`        | kicker azul en mayúsculas sobre un título                                      |
 | `.cu-list`           | sangría de una lista dentro del texto                                          |
 | `.cu-sources`        | lista «Fuentes» al pie (con `.cu-list`)                                        |
@@ -109,7 +107,7 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-gap-above`      | el aire arriba de una sección (`--cu-section-gap`), en vez de `mt-10`                                                          |
 | `.cu-gap-below`      | lo mismo debajo, en vez de `mb-10` o `mb-12`; una de las dos por página                                                        |
 | `.cu-tail-block`     | un bloque del pie que pone el layout: línea fina y 24 adentro                                                                  |
-| `.cu-tail-lead`      | la bajada de ese bloque (0.875rem, tinta media, `--cu-measure`)                                                                |
+| `.cu-tail-lead`      | la bajada de ese bloque (0.875rem, tinta media)                                                                                |
 
 Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la diferencia:
 

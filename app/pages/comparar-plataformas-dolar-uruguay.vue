@@ -495,12 +495,10 @@ useHead(() => ({
 }
 
 .comparison-hero h1 {
-  max-width: 780px;
   margin: 0;
 }
 
 .comparison-hero__subtitle {
-  max-width: 68ch;
   margin: 24px 0 0;
   color: var(--comparison-muted);
   font-size: var(--cu-font-lead);
@@ -518,7 +516,6 @@ useHead(() => ({
   display: flex;
   gap: 9px;
   align-items: flex-start;
-  max-width: 70ch;
   margin-top: 22px;
   color: var(--comparison-muted);
   font-size: var(--cu-font-meta);
@@ -600,7 +597,6 @@ useHead(() => ({
 }
 
 .section-heading p {
-  max-width: 72ch;
   margin: 10px 0 0;
   color: var(--comparison-muted);
   line-height: 1.6;
@@ -828,7 +824,6 @@ useHead(() => ({
 }
 
 .platform-profile p {
-  max-width: 74ch;
   margin: 0;
   color: var(--comparison-muted);
   line-height: 1.6;
@@ -838,7 +833,6 @@ useHead(() => ({
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  max-width: 74ch;
   margin-top: 12px;
   font-size: 0.875rem;
   line-height: 1.55;
@@ -870,7 +864,6 @@ useHead(() => ({
 }
 
 .honest-gap p {
-  max-width: 76ch;
   margin: 0;
   color: var(--comparison-muted);
   line-height: 1.6;
@@ -975,10 +968,6 @@ useHead(() => ({
   .comparison-hero {
     grid-template-columns: 1fr;
     min-height: auto;
-  }
-
-  .audit-ledger {
-    max-width: 760px;
   }
 
   .score-rail {

@@ -7,7 +7,7 @@ Las cifras NO se escriben a mano: salen de /api/rentals/portales, que cuenta con
 de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — nunca se rellena.
 -->
 <template>
-  <VContainer class="cu-prose py-4">
+  <VContainer class="py-4">
     <RentalsFamilyHeader
       :trail="crumbTrail"
       title="Dónde buscar alquiler en Uruguay: los portales, comparados"
@@ -160,7 +160,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
           En qué te conviene ir al portal
         </h2>
       </VCardItem>
-      <VCardText class="text-body-2" style="max-width: 75ch">
+      <VCardText class="text-body-2">
         <BulletList class="mb-2">
           <li class="mb-1">
             <strong>Para contactar al anunciante.</strong> El teléfono, el chat y el formulario
@@ -196,7 +196,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
           Lo que no cubrimos
         </h2>
       </VCardItem>
-      <VCardText class="text-body-2" style="max-width: 75ch">
+      <VCardText class="text-body-2">
         <ProseText>
           <p>La cobertura es parcial y conviene decirlo con nombre y apellido.</p>
           <BulletList>

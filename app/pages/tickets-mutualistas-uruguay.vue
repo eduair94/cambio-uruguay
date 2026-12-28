@@ -16,7 +16,7 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
       <ShareButtons corner />
       <p class="source-kicker mb-2">{{ t('mutualistaCosts.kicker') }}</p>
       <h1 class="cu-page-title mb-3">{{ t('mutualistaCosts.title') }}</h1>
-      <p class="lead mb-3">{{ t('mutualistaCosts.lead') }}</p>
+      <p class="cu-lead mb-3">{{ t('mutualistaCosts.lead') }}</p>
       <a :href="source.pageUrl" target="_blank" rel="noopener noreferrer" class="source-link">
         {{ t('mutualistaCosts.source') }}
         <VIcon size="16" aria-hidden="true">mdi-open-in-new</VIcon>
@@ -400,11 +400,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.lead {
-  max-width: 70ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
-}
 .source-kicker,
 .table-detail {
   font-size: 0.875rem;
@@ -437,7 +432,6 @@ useHead(() => ({
   text-wrap: balance;
 }
 .reading-width {
-  max-width: 72ch;
   line-height: 1.65;
 }
 @media (min-width: 600px) {

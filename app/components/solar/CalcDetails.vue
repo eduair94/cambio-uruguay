@@ -22,7 +22,7 @@
 
     <section aria-labelledby="solar-tarifa">
       <h2 id="solar-tarifa" class="cu-block-title mb-1">Antes de gastar: la tarifa</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3 cu-measure">{{ switchText }}</p>
+      <p class="text-body-2 text-medium-emphasis mb-3">{{ switchText }}</p>
       <VTable density="compact" class="cu-mobile-cards">
         <thead>
           <tr>
@@ -50,7 +50,7 @@
           </tr>
         </tbody>
       </VTable>
-      <p class="text-body-2 text-medium-emphasis mt-3 mb-0 cu-measure cu-links">
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-0 cu-links">
         Por mes, con IVA y descontado lo que paga UTE por la energía. Supone
         {{ solarNumber(inputs.puntaPct) }} % del consumo en la punta y
         {{ solarNumber(inputs.vallePct) }} % en el valle. Para comparar sólo tarifas está el
@@ -62,7 +62,7 @@
 
     <section aria-labelledby="solar-cambios">
       <h2 id="solar-cambios" class="cu-block-title mb-1">Qué pasa si algo cambia</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3 cu-measure">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         El mismo sistema, cambiando una sola cosa por vez.
       </p>
       <VTable density="compact" class="cu-mobile-cards">
