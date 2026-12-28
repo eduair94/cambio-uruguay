@@ -21,7 +21,7 @@ const MAX_PHOTOS = 24
 
 /** The photos of an advert for the viewer: the cover a list carries, or the whole gallery. */
 export function landPhotoRefs(land: LandCard | LandListing): PropertyPhotoRef[] {
-  const urls = [land.image, ...('images' in land ? land.images : [])]
+  const urls = [land.image, ...('images' in land ? land.images : (land.pictures ?? []))]
   return [...new Set(urls.filter(url => typeof url === 'string' && url !== ''))]
     .slice(0, MAX_PHOTOS)
     .map(url => ({ url: url!, sourceName: landSourceName(land.source), sourceUrl: land.url }))

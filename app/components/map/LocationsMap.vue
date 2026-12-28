@@ -36,6 +36,7 @@
           :position="zoomPosition"
         />
         <v-btn
+          v-if="!freeGestures"
           class="locations-map-fs"
           :icon="fullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
           :aria-label="fullscreen ? text.exitFullscreen : text.fullscreen"
@@ -43,7 +44,7 @@
           :size="fullscreen ? 48 : 'small'"
           variant="elevated"
           color="surface"
-          @click="toggleFullscreen"
+          @click="fullscreenByPage ? emit('fullscreen-request') : toggleFullscreen()"
         />
         <!-- What the page needs while the map fills the screen (search, filters, the list), so
              the visitor does not have to leave full screen to change anything. -->
@@ -154,6 +155,12 @@ interface AreaZone {
   label: string
 }
 
+interface MapCircle {
+  lat: number
+  lng: number
+  radiusM: number
+}
+
 interface Props {
   branches: Branch[]
   center?: [number, number]
@@ -196,6 +203,8 @@ interface Props {
    * city at country zoom pile up on a single spot and hide the groups under them.
    */
   zoneMinZoom?: number
+  /** Zones drawn to scale: where something is when only its surroundings are known. */
+  circles?: MapCircle[]
   /** An area without room for its badge is counted by the badge or the group it is under. */
   mergeZones?: boolean
   /**
@@ -242,6 +251,16 @@ interface Props {
    * map/AerialSwitch.vue). For pages where the ground itself is what the visitor is looking at.
    */
   aerial?: boolean
+  /**
+   * The full-screen button only tells the page (`fullscreen-request`). For a map inside a dialog,
+   * where the frame would open under it: the page opens the map in a dialog of its own.
+   */
+  fullscreenByPage?: boolean
+  /**
+   * One finger and the wheel move the map. For a map that fills its window or its dialog: there is
+   * no page to scroll under it, and nothing larger to open.
+   */
+  freeGestures?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -263,6 +282,7 @@ const props = withDefaults(defineProps<Props>(), {
   cashPoints: () => [],
   cashLabel: 'Retiro de efectivo',
   zones: () => [],
+  circles: () => [],
   zoneMinZoom: 0,
   mergeZones: false,
   fitToMarkers: false,
@@ -274,6 +294,8 @@ const props = withDefaults(defineProps<Props>(), {
   zoomPosition: 'topleft',
   asideWidth: '',
   aerial: false,
+  fullscreenByPage: false,
+  freeGestures: false,
 })
 
 const emit = defineEmits<{
@@ -287,6 +309,8 @@ const emit = defineEmits<{
   'user-location-move': [point: { lat: number; lng: number }]
   ready: []
   'fullscreen-change': [value: boolean]
+  /** The full-screen button of a map with `fullscreenByPage`. */
+  'fullscreen-request': []
   /**
    * The camera settled: what is on screen (south, west, north, east) and at which zoom. `user` is
    * false while the camera is where the automatic framing left it, so a page can tell "the map
@@ -311,6 +335,7 @@ const drawn = shallowRef<{ leaflet: any; map: any } | null>(null)
 let cluster: any = null
 let cashCluster: any = null
 let zoneLayer: any = null
+let circleLayer: any = null
 /** Every area marker, biggest first: the ones the layer shows are picked from here (see declutterZones). */
 interface ZoneMarker {
   marker: any
@@ -378,6 +403,8 @@ const text = computed(
     MAP_TEXT[(locale.value as keyof typeof MAP_TEXT) in MAP_TEXT ? (locale.value as 'es') : 'es']
 )
 const fullscreen = ref(false)
+/** The map is all there is on screen: no page under it waits for the finger or the wheel. */
+const ownsGestures = computed(() => fullscreen.value || props.freeGestures)
 const hint = ref<'touch' | 'wheel' | null>(null)
 let hintTimer: ReturnType<typeof setTimeout> | null = null
 let resizeObserver: ResizeObserver | null = null
@@ -396,7 +423,7 @@ function onPageLayer(event: Event): boolean {
 function onWheel(event: WheelEvent) {
   if (onPageLayer(event)) return
   // Trackpad pinch arrives as ctrl+wheel: it zooms, like Ctrl+wheel does.
-  if (fullscreen.value || event.ctrlKey || event.metaKey) {
+  if (ownsGestures.value || event.ctrlKey || event.metaKey) {
     hint.value = null
     return
   }
@@ -406,7 +433,7 @@ function onWheel(event: WheelEvent) {
 }
 let oneFinger = false
 function onTouchStart(event: TouchEvent) {
-  oneFinger = coarse && !fullscreen.value && event.touches.length === 1 && !onPageLayer(event)
+  oneFinger = coarse && !ownsGestures.value && event.touches.length === 1 && !onPageLayer(event)
   if (event.touches.length > 1) hint.value = null
 }
 function onTouchMove(event: TouchEvent) {
@@ -454,7 +481,7 @@ async function toggleFullscreen() {
   if (fullscreen.value) window.addEventListener('keydown', onKeydown)
   else window.removeEventListener('keydown', onKeydown)
   if (map && coarse) {
-    if (fullscreen.value) map.dragging.enable()
+    if (ownsGestures.value) map.dragging.enable()
     else map.dragging.disable()
   }
   syncUserDrag()
@@ -607,10 +634,10 @@ async function init() {
   coarse = window.matchMedia('(pointer: coarse)').matches
   // On a touch screen one finger belongs to the page; two fingers pan and zoom through
   // touchZoom, which follows the pinch's midpoint. The wheel is filtered in onWheel.
-  map = L.map(container, { scrollWheelZoom: true, dragging: !coarse }).setView(
-    props.center,
-    props.zoom
-  )
+  map = L.map(container, {
+    scrollWheelZoom: true,
+    dragging: !coarse || props.freeGestures,
+  }).setView(props.center, props.zoom)
   container.addEventListener('click', onPopupLink)
   for (const type of GESTURE_EVENTS) container.addEventListener(type, onGesture, { passive: true })
   map.on('click', (event: { originalEvent?: MouseEvent; latlng: { lat: number; lng: number } }) => {
@@ -638,6 +665,8 @@ async function init() {
   })
   map.addLayer(cluster)
   if (props.zoomPosition !== 'topleft') map.zoomControl?.setPosition(props.zoomPosition)
+  circleLayer = L.layerGroup().addTo(map)
+  renderCircles()
   zoneLayer = L.layerGroup()
   syncZoneLayer()
   map.on('zoomend', syncZoneLayer)
@@ -850,12 +879,12 @@ function getCenter(): { lat: number; lng: number } | null {
   const point = map?.getCenter()
   return point ? { lat: point.lat, lng: point.lng } : null
 }
-function focusPoint(point: { lat: number; lng: number }) {
+function focusPoint(point: { lat: number; lng: number }, zoom = 16) {
   if (!map) return
   // A late marker response must not replace the point the user explicitly chose.
   hasFitted = true
   framed = null
-  map.setView([point.lat, point.lng], 16, { animate: false })
+  map.setView([point.lat, point.lng], zoom, { animate: false })
 }
 
 function cashIcon(p: CashPoint) {
@@ -936,6 +965,21 @@ function renderMarkers() {
   applyHover(props.hoverId ?? null)
   // New properties may now sit where an area badge was drawn.
   scheduleDeclutter()
+}
+
+function renderCircles() {
+  if (!circleLayer || !L) return
+  circleLayer.clearLayers()
+  for (const { lat, lng, radiusM } of props.circles) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !(radiusM > 0)) continue
+    L.circle([lat, lng], {
+      radius: radiusM,
+      color: '#1976d2',
+      weight: 2,
+      fillOpacity: 0.2,
+      interactive: false,
+    }).addTo(circleLayer)
+  }
 }
 
 function renderZones() {
@@ -1224,7 +1268,7 @@ const USER_PIN_KEYS: Record<string, [number, number]> = {
 function syncUserDrag() {
   const dragging = userMarker?.dragging
   if (!dragging) return
-  if (!coarse || fullscreen.value) dragging.enable()
+  if (!coarse || ownsGestures.value) dragging.enable()
   else dragging.disable()
 }
 
@@ -1349,6 +1393,7 @@ onBeforeUnmount(() => {
   cluster = null
   cashCluster = null
   zoneLayer = null
+  circleLayer = null
   zoneMarkers = []
   if (declutterTimer) clearTimeout(declutterTimer)
   declutterTimer = null
@@ -1386,6 +1431,7 @@ watch(
   () => renderZones(),
   { deep: false }
 )
+watch(() => props.circles, renderCircles)
 watch(
   () => props.cashPoints,
   () => renderCashPoints(),

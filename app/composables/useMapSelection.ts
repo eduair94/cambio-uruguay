@@ -8,6 +8,8 @@ interface LocationsMapHandle {
     id: string,
     padding: { top: number; right: number; bottom: number; left: number }
   ) => void
+  /** Lleva la cámara a un lugar elegido desde fuera del mapa, de cerca. */
+  focusPoint: (point: { lat: number; lng: number }, zoom?: number) => void
   getView: () => MapView | null
   exitFullscreen: () => void
   frameElement: () => HTMLElement | null

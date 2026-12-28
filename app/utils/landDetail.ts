@@ -206,16 +206,33 @@ export function landIsSearch(fullPath: unknown): boolean {
 // --- The map, the price over time and an advert that left ----------------------------------------
 
 export type LandSpot = { lat: number; lng: number } & (
-  { kind: 'point' } | { kind: 'zone'; zone: LandZone }
+  | { kind: 'point' }
+  /** What the advert publishes is a place around the point, drawn as a circle. */
+  | { kind: 'around' | 'shared'; radiusM: number }
+  | { kind: 'zone'; zone: LandZone }
 )
-/** Its own point, or the middle of its zone: a point shared by many adverts places none of them. */
+/** The circle InfoCasas draws for a zone: 76 px across at zoom 16 (measured on its page, 2026-12-28). */
+const AROUND_M = 75
+/** A point several adverts share can be the entrance of a development or the middle of a place. */
+const SHARED_M = 300
+/** What the advert publishes, as exactly as it says it; without a point, the middle of its zone. */
 export function landSpot(land: Pick<LandCard, 'geo'>, zone: LandZone | null): LandSpot | null {
-  if (land.geo?.precision === 'approximate')
-    return { kind: 'point', lat: land.geo.lat, lng: land.geo.lng }
+  if (land.geo) {
+    const { lat, lng, precision, around } = land.geo
+    if (precision === 'shared') return { kind: 'shared', lat, lng, radiusM: SHARED_M }
+    return around ? { kind: 'around', lat, lng, radiusM: AROUND_M } : { kind: 'point', lat, lng }
+  }
   if (zone && zone.lat !== null && zone.lng !== null)
     return { kind: 'zone', lat: zone.lat, lng: zone.lng, zone }
   return null
 }
+
+/**
+ * What the map of a search opens on arriving (`?ver=`): the pin of the advert or, when it shares its
+ * point or has none, the marker of its place. Empty when the map cannot show it.
+ */
+export const landMapTarget = (land: Pick<LandCard, 'key' | 'geo' | 'zone'>): string =>
+  land.geo?.precision === 'approximate' ? land.key : (land.zone ?? '')
 
 /** Only when the seller changed it: one price is not a history. */
 export function landPriceSeries(

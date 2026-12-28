@@ -19,15 +19,29 @@
     original-label="Ver aviso original"
     original-rel="noopener noreferrer nofollow"
     :detail-label="quickView ? 'Vista rápida' : 'Ver ficha'"
-    :image="land.image"
+    :image="photosFailed ? null : land.image"
     :viewer="quickView"
     :quick-view="quickView"
     viewer-label="Ver fotos"
     no-photo-label="Sin fotos"
     no-photo-icon="mdi-terrain"
-    @photo="emit('quick-view')"
-    @quick-view="emit('quick-view')"
+    @photo="emit('quick-view', 0)"
+    @quick-view="emit('quick-view', 0)"
   >
+    <!-- The photos go by without leaving the list; touching one opens the quick view on it. -->
+    <template v-if="quickView && land.photos > 1 && !photosFailed" #photo>
+      <PropertyPhotoCarousel
+        v-bind="photoNewTab"
+        cta="land-photo-open"
+        :photos="landPhotoRefs(land)"
+        :total="land.photos"
+        :source="gallerySource"
+        :title="land.title"
+        open-label="Vista rápida"
+        @open="emit('quick-view', $event)"
+        @failed="photosFailed = true"
+      />
+    </template>
     <template #price>
       <p class="property-card__price">{{ price }}</p>
       <p v-if="notes.note" class="property-card__soft">{{ notes.note }}</p>
@@ -58,6 +72,7 @@ import {
   landPriceNotes,
   landPriceText,
 } from '~/utils/landText'
+import { landPhotoRefs } from '~/utils/landQuickView'
 import { propertyCardDay, type PropertyCardMark } from '~/utils/propertyCard'
 
 const props = withDefaults(
@@ -75,8 +90,15 @@ const props = withDefaults(
   }>(),
   { layout: 'tile', photoFirst: false, quickView: false, savable: false, saved: false }
 )
-const emit = defineEmits<{ 'quick-view': []; save: [] }>()
+const emit = defineEmits<{
+  /** On the photo that was touched. */
+  'quick-view': [photo: number]
+  save: []
+}>()
 const localePath = useLocalePath()
+const photoNewTab = usePhotoNewTab(() => localePath(landPath(props.land.key)))
+const photosFailed = ref(false)
+const gallerySource = computed(() => ({ kind: 'land' as const, key: props.land.key }))
 const { locale } = useI18n({ useScope: 'global' })
 
 const price = computed(() => landPriceText(props.land.price).main)

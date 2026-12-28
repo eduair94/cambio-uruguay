@@ -19,8 +19,14 @@ import type {
 import { publicAdvertiserMetadata, publicSellerName } from '../../utils/propertyAdvertiser'
 
 /** A row of `landcatalog`, as the job writes it (LandRow, classes/terrenos/types.ts). */
-export type StoredLand = Omit<LandListing, 'photos' | 'twins' | 'compare'> & {
+export type StoredLand = Omit<
+  LandListing,
+  'photos' | 'pictures' | 'videoId' | 'twins' | 'compare'
+> & {
   photos?: number
+  pictures?: string[]
+  /** Missing in the rows written before 2026-12-28. */
+  videoId?: string | null
   twins: string[]
   compare: (LandComparison & { places: string[]; keys: string[] }) | null
   rank: number
@@ -54,7 +60,7 @@ function pick<T extends object>(
 }
 const PRICE: ReadonlyArray<keyof LandPrice> = ['usd', 'amount', 'currency', 'basis', 'from']
 const AREA: ReadonlyArray<keyof LandArea> = ['m2', 'check']
-const GEO: ReadonlyArray<keyof NonNullable<LandCard['geo']>> = ['lat', 'lng', 'precision']
+const GEO: ReadonlyArray<keyof NonNullable<LandCard['geo']>> = ['lat', 'lng', 'precision', 'around']
 const CUT: ReadonlyArray<keyof LandCut> = ['fromUsd', 'day', 'pct']
 const SOIL: ReadonlyArray<keyof LandSoil> = ['category', 'instrument', 'flood', 'readAt']
 const OPPORTUNITY: ReadonlyArray<keyof LandOpportunity> = ['level', 'reasons']
@@ -135,6 +141,11 @@ const LOTS: ReadonlyArray<keyof NonNullable<LandZone['lots']>> = [
   'medianM2',
 ]
 
+/** How many photos of each advert travel with a list. */
+export const LAND_CARD_PICTURES = 3
+const pictures = (urls: readonly string[] | undefined): string[] =>
+  (urls ?? []).map(safeUrl).filter(url => url !== null)
+
 const rentCase = (rent: LandRentCase | null): LandRentCase | null =>
   rent
     ? {
@@ -159,6 +170,7 @@ export function landCard(row: StoredLand): LandCard {
     url: safeUrl(row.url) ?? '',
     title: row.title ?? '',
     image: safeUrl(row.image),
+    pictures: pictures(row.pictures ?? row.images?.slice(0, LAND_CARD_PICTURES)),
     photos: row.photos ?? row.images?.length ?? 0,
     kind: row.kind,
     price: pick(row.price, PRICE)!,
@@ -198,7 +210,8 @@ export function landListing(row: StoredLand): LandListing {
   return {
     ...landCard(row),
     description: row.description ?? '',
-    images: (row.images ?? []).map(safeUrl).filter(url => url !== null),
+    images: pictures(row.images),
+    videoId: /^[\w-]{11}$/.test(row.videoId ?? '') ? row.videoId! : null,
     history: (row.history ?? []).map(({ day, usd }) => ({ day, usd })),
   }
 }

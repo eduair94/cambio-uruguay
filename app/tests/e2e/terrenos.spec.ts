@@ -38,7 +38,17 @@ const { rows, meta: META } = JSON.parse(JSON.stringify(fixture).replaceAll('"id"
   rows: NonNullable<Parameters<typeof landRow>[0]>[]
   meta: StoredLandMeta
 }
-const ROWS = rows.map(row => landRow({ ...row, lastSeen: NOW }))
+// Real adverts bring several photos; one with a hidden street publishes a zone, and one brings a video.
+const ROWS = rows.map((row, index) =>
+  landRow({
+    ...row,
+    lastSeen: NOW,
+    images: row.image ? [0, 1, 2, 3].map(n => `https://example.com/foto/${index}-${n}.jpg`) : [],
+  })
+)
+const AROUND = ROWS.find(({ geo }) => geo?.precision === 'approximate')!
+AROUND.geo = { ...AROUND.geo!, around: true }
+AROUND.videoId = 'ldS4kkHqvjA'
 const CARDS: LandCard[] = [...ROWS].sort((a, b) => b.rank - a.rank).map(landCard)
 const CATALOG = {
   rows: CARDS,
@@ -187,6 +197,8 @@ async function shot(page: Page, name: string, fullPage = false) {
 }
 const size = (width: number) => ({ width, height: width < 960 ? 800 : 900 })
 const card = (page: Page) => page.locator('[data-land-key]')
+/** What an advert draws on its map: its point, its place or the circle of a zone. */
+const SPOT = '.leaflet-marker-icon, path.leaflet-interactive, .leaflet-overlay-pane path'
 
 for (const theme of ['light', 'dark'] as const) {
   for (const width of [360, 740, 1024, 1440]) {
@@ -293,7 +305,7 @@ for (const width of [360, 1440]) {
     // Where it is, without leaving the quick view: its point, or the place it says.
     const where = dialog.getByTestId('land-location')
     await where.scrollIntoViewIfNeeded()
-    await expect(where.locator('.leaflet-marker-icon').first()).toBeVisible()
+    await expect(where.locator(SPOT).first()).toBeVisible()
     await expectNoSideScroll(page)
     await shot(page, `vista-rapida-mapa-${width}-light`)
     await dialog.getByTestId('directory-interest').scrollIntoViewIfNeeded()
@@ -302,6 +314,117 @@ for (const width of [360, 1440]) {
       '12 clics al aviso original'
     )
     await shot(page, `vista-rapida-visitas-${width}-light`)
+  })
+}
+
+for (const [width, theme] of [
+  [360, 'light'],
+  [360, 'dark'],
+  [1440, 'light'],
+] as const) {
+  test(`the map of the quick view fills the screen at ${width} px (${theme})`, async ({ page }) => {
+    await page.setViewportSize(size(width))
+    await open(page, LAND_PATH, 'Terrenos, chacras y campos en venta', theme)
+    await card(page).first().getByRole('heading').getByRole('link').click()
+    const where = page.getByRole('dialog').getByTestId('land-location')
+    await where.scrollIntoViewIfNeeded()
+    await expect(where.locator(SPOT).first()).toBeVisible()
+    const button = where.getByRole('button', { name: 'Ver el mapa en pantalla completa' })
+    const stage = page.locator('.land-location__stage')
+
+    await button.click()
+    await expect(stage.locator(SPOT).first()).toBeVisible()
+    const box = (await stage.boundingBox())!
+    expect(box.width).toBeGreaterThan(width - 2)
+    expect(box.height).toBeGreaterThan(size(width).height * 0.6)
+    // On top of the quick view, not under it.
+    const onTop = await stage.evaluate(node => {
+      const { x, y, width, height } = node.getBoundingClientRect()
+      return node.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    })
+    expect(onTop).toBe(true)
+    await shot(page, `mapa-entero-${width}-${theme}`)
+
+    // Esc and «Atrás» close the map and leave the quick view open.
+    await page.keyboard.press('Escape')
+    await expect(stage).toBeHidden()
+    await expect(where).toBeVisible()
+    await button.click()
+    await expect(stage).toBeVisible()
+    await page.goBack()
+    await expect(stage).toBeHidden()
+    await expect(where).toBeVisible()
+
+    // And from there to the map of the search, on this advert or on its place.
+    await where.getByTestId('land-location-search').click()
+    await expect(page).toHaveURL(/vista=mapa/)
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await expect(page.locator('.map-detail')).toBeVisible()
+    await expect(page.locator('.map-detail')).toBeInViewport()
+    await shot(page, `vista-rapida-al-mapa-${width}-${theme}`)
+  })
+
+  test(`an advert opens on the map of the search at ${width} px (${theme})`, async ({ page }) => {
+    await page.setViewportSize(size(width))
+    await open(page, landPath(AROUND.key), new RegExp(AROUND.place, 'i'), theme)
+    await page.locator('#ubicacion').scrollIntoViewIfNeeded()
+    await expect(page.locator('#ubicacion .leaflet-overlay-pane path').first()).toBeVisible()
+    await expect(page.locator('#ubicacion')).not.toContainText('no publica')
+    await shot(page, `ficha-ubicacion-${width}-${theme}`)
+    await expect(page.locator('#video')).toBeVisible()
+    await page.locator('#video').scrollIntoViewIfNeeded()
+    await shot(page, `ficha-video-${width}-${theme}`)
+    await page.getByTestId('land-location-search').click()
+    await expect(page).toHaveURL(/vista=mapa/)
+    await expect(page.getByTestId('land-map-summary')).toBeVisible()
+    await expect(
+      page.locator(`.locations-map-frame a[href*="${AROUND.key}"]`).first()
+    ).toBeVisible()
+    await shot(page, `ficha-al-mapa-${width}-${theme}`)
+  })
+}
+
+for (const width of [360, 412]) {
+  test(`an advert opened from the list starts near the top at ${width} px`, async ({ page }) => {
+    await page.setViewportSize(size(width))
+    await open(page, LAND_PATH, 'Terrenos, chacras y campos en venta')
+    // The photos of a result go by without leaving the list.
+    const carousel = card(page).first().getByRole('group').first()
+    await expect(carousel.locator('.photo-carousel__slide')).not.toHaveCount(1)
+    await shot(page, `lista-carrusel-${width}-light`)
+    const key = await card(page).first().getAttribute('data-land-key')
+    await page.evaluate(
+      to =>
+        (
+          document.querySelector('#__nuxt') as unknown as {
+            __vue_app__: {
+              config: { globalProperties: { $router: { push(to: string): unknown } } }
+            }
+          }
+        ).__vue_app__.config.globalProperties.$router.push(to),
+      landPath(key!)
+    )
+    await expect(page.getByTestId('land-price')).toBeVisible()
+    await expect(page.getByTestId('listing-sequence-back').first()).toBeVisible()
+    await page.evaluate(() => scrollTo(0, 0))
+    await shot(page, `ficha-desde-lista-${width}-light`)
+    // One line each: «Volver a los resultados», and «Anterior», «1 de 64», «Siguiente».
+    const lines = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate(node => {
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          return new Set([...range.getClientRects()].map(({ bottom }) => Math.round(bottom / 8)))
+            .size
+        })
+    expect(await lines('.listing-topbar__back .v-btn__content')).toBe(1)
+    expect(await lines('.listing-seq__where > span:last-child')).toBe(1)
+    // The first photo began at 292 px (owner, 2026-12-27).
+    const photo = (await page.locator('main img[src*="example.com/foto"]').first().boundingBox())!
+    expect(photo.y).toBeLessThan(200)
+    await expectNoSideScroll(page)
   })
 }
 
@@ -328,7 +451,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.locator('#construir')).toBeVisible()
       // The map draws itself when the reader gets there, as in rentals.
       await page.locator('#ubicacion').scrollIntoViewIfNeeded()
-      await expect(page.locator('#ubicacion .leaflet-marker-icon').first()).toBeVisible()
+      await expect(page.locator('#ubicacion').locator(SPOT).first()).toBeVisible()
       await page.evaluate(() => scrollTo(0, 0))
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
       await expectNoSideScroll(page)

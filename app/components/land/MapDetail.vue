@@ -20,8 +20,7 @@
           <VIcon size="16" icon="mdi-layers-outline" aria-hidden="true" />{{ soil }}
         </li>
         <li>
-          <VIcon size="16" icon="mdi-map-marker-radius-outline" aria-hidden="true" />El punto es el
-          que publica el aviso: puede no ser el lugar exacto.
+          <VIcon size="16" icon="mdi-map-marker-radius-outline" aria-hidden="true" />{{ exactness }}
         </li>
       </ul>
     </template>
@@ -65,6 +64,11 @@ const compare = computed(() =>
   props.land && !props.land.opportunity?.reasons.includes('price')
     ? landCompareLine(props.land)
     : ''
+)
+const exactness = computed(() =>
+  props.land?.geo?.around
+    ? 'El aviso marca una zona aproximada, no el punto exacto.'
+    : 'El punto es el que publica el aviso: puede no ser el lugar exacto.'
 )
 const soil = computed(() => (props.land ? landSoilText(props.land) : ''))
 </script>
