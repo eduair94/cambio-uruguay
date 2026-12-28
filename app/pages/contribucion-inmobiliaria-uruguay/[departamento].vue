@@ -233,7 +233,7 @@ completa.
       </BulletList>
     </VAlert>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded class="cu-gap-below" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" class="cu-gap-below" />
 
     <section class="cu-gap-below" aria-labelledby="otros">
       <h2 id="otros" class="cu-section-title mb-3">Otros departamentos</h2>

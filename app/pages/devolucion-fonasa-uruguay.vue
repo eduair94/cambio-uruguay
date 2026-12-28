@@ -410,7 +410,7 @@
     </section>
 
     <!-- FAQ -->
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" expanded class="cu-gap-below" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" class="cu-gap-below" />
 
     <!-- Anticipo FONASA de servicios personales -->
     <section class="cu-gap-below">

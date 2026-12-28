@@ -309,7 +309,6 @@
     <FaqSection
       :items="[...CAR_COMPARE_FAQ]"
       heading="Preguntas frecuentes"
-      :expanded="true"
       class="compare-section"
     />
 

@@ -639,12 +639,7 @@
         </VRow>
       </section>
 
-      <FaqSection
-        :items="faqItems"
-        heading="Preguntas frecuentes"
-        :expanded="true"
-        class="cu-gap-below"
-      />
+      <FaqSection :items="faqItems" heading="Preguntas frecuentes" class="cu-gap-below" />
 
       <section class="mb-4">
         <h2 class="cu-section-title mb-3">Seguí con el resto del presupuesto</h2>

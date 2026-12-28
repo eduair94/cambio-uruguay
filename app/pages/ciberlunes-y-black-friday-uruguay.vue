@@ -441,7 +441,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
       </ul>
     </section>
 
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

@@ -594,7 +594,7 @@
       </VTable>
     </section>
 
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" />
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below cu-gap-above">

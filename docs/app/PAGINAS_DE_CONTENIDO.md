@@ -32,6 +32,9 @@ una no existe, el comando lo dice y no escribe nada.
 
 ## 2. Escribirla
 
+Cómo se redacta —qué va en un componente, largo de las oraciones, preguntas frecuentes—:
+`REDACCION.md`.
+
 ```vue
 <template>
   <ContentPage :page="HEALTH_CARD_PAGE">
@@ -57,21 +60,22 @@ agrega debajo las páginas relacionadas, la opinión y el anuncio del cierre.
 
 Qué usar para cada cosa:
 
-| Querés mostrar                            | Usá                                                               |
-| ----------------------------------------- | ----------------------------------------------------------------- |
-| Una sección con su título                 | `<PageSection id title intro>`; aclaración al pie, `#note`        |
-| Lo que nadie puede pasar por alto         | `<KeyNote label>` o `<KeyNote title>`; `tone="warning"` si cuesta |
-| Opciones para elegir, con su foto         | `<PhotoTiles :items>`; lo de abajo del nombre, con su slot        |
-| Dos a cuatro cifras juntas                | `<StatRow :stats>`                                                |
-| Una tabla corta (importes, plazos, casos) | `<FactTable :headers :items>`                                     |
-| Una tabla larga, con búsqueda y orden     | `<DataTableTools>` (los mismos `headers` / `items`)               |
-| Un paso a paso                            | `<StepList :steps>`                                               |
-| Lo que dice una norma, textual            | `<NormCard headline quote article url>`                           |
-| Dos a cuatro cosas lado a lado            | `<CompareTable>`                                                  |
-| Fuentes oficiales que se contradicen      | `<SourceDiscrepancyAlert>`                                        |
-| Algo que se pliega                        | `<CollapsibleSection>`                                            |
-| Un comentario al pasar                    | `<VAlert>`                                                        |
-| Invitar a otra página en medio del texto  | un enlace en la oración, o `.cu-callout`                          |
+| Querés mostrar                            | Usá                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| Una sección con su título                 | `<PageSection id title intro>`; aclaración al pie, `#note`         |
+| Lo que nadie puede pasar por alto         | `<KeyNote label>` o `<KeyNote title>`; `tone="warning"` si cuesta  |
+| Opciones para elegir, con su foto         | `<PhotoTiles :items>`; lo de abajo del nombre, con su slot         |
+| Dos a cuatro cifras juntas                | `<StatRow :stats>`                                                 |
+| Una tabla corta (importes, plazos, casos) | `<FactTable :headers :items>`                                      |
+| Una tabla larga, con búsqueda y orden     | `<DataTableTools>` (los mismos `headers` / `items`)                |
+| Un paso a paso                            | `<StepList :steps>`                                                |
+| Lo que dice una norma, textual            | `<NormCard headline quote article url>`                            |
+| Dos a cuatro cosas lado a lado            | `<CompareTable>`                                                   |
+| Fuentes oficiales que se contradicen      | `<SourceDiscrepancyAlert>`                                         |
+| Preguntas y respuestas                    | `<FaqPanels :items>`; las de la página ya las pone `<ContentPage>` |
+| Algo que se pliega                        | `<CollapsibleSection>`                                             |
+| Un comentario al pasar                    | `<VAlert>`                                                         |
+| Invitar a otra página en medio del texto  | un enlace en la oración, o `.cu-callout`                           |
 
 ### Cuando ninguna pieza alcanza: un componente propio
 
@@ -142,10 +146,10 @@ antes están en `contentPages.withoutPictures.json`, que sólo se achica. Los gr
 Una por barrio, por modelo, por trámite: **nunca un `.vue` por página**. Cada uno suma una ruta por
 idioma al build, que ya usa casi toda la memoria del runner (`AGENTS.md`, «Deploy»).
 
-| Cuántas            | Cómo                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| De a una           | El kit, o una guía en JSON (`CONTENIDO_SIN_BUILD.md`)                                                         |
-| Cientos o miles    | UNA ruta dinámica (`pages/<familia>/[slug].vue`) y un documento por página en la base; un job los escribe: `docs/app/PAGINAS_DE_DATOS.md` |
+| Cuántas         | Cómo                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| De a una        | El kit, o una guía en JSON (`CONTENIDO_SIN_BUILD.md`)                                                                                     |
+| Cientos o miles | UNA ruta dinámica (`pages/<familia>/[slug].vue`) y un documento por página en la base; un job los escribe: `docs/app/PAGINAS_DE_DATOS.md` |
 
 El documento lleva el cuerpo en los mismos bloques de `utils/contentBlocks.ts`, se controla con
 `readBlock` al guardarlo y se dibuja con `<ContentBlock>`: así una página de la base, una guía y una nota

@@ -336,7 +336,7 @@
       </BulletList>
     </section>
 
-    <FaqSection :items="MINIMUM_WAGE_FAQ" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="MINIMUM_WAGE_FAQ" heading="Preguntas frecuentes" />
 
     <PageSources :sources="MINIMUM_WAGE_SOURCES" class="cu-gap-above">
       <template v-if="data" #after>

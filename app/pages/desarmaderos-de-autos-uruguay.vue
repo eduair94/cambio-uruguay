@@ -203,7 +203,7 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
       </RowList>
     </section>
 
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" />
   </VContainer>
 </template>
 

@@ -261,7 +261,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
       </BulletList>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" />
   </VContainer>
 </template>
 

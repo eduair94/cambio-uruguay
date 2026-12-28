@@ -418,7 +418,7 @@
     </VRow>
 
     <!-- FAQ (la separación superior la trae FaqSection) -->
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" />
 
     <!-- Sources -->
     <h2 class="cu-block-title mb-1 mt-8">Fuentes</h2>

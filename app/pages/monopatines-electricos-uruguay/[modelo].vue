@@ -216,12 +216,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
       </p>
     </section>
 
-    <FaqSection
-      :items="faqItems"
-      heading="Preguntas frecuentes"
-      heading-id="preguntas"
-      :expanded="true"
-    />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" heading-id="preguntas" />
 
     <section class="modelo-section" aria-labelledby="metodo-title">
       <h2 id="metodo-title" class="cu-section-title">De dónde salen estos datos</h2>

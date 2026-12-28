@@ -663,24 +663,7 @@
           <VIcon :icon="group.category.icon" size="20" color="primary" start />
           {{ group.category.title }}
         </h3>
-        <VExpansionPanels variant="accordion" class="faq-panels">
-          <VExpansionPanel v-for="faq in group.entries" :key="faq.q">
-            <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
-            <VExpansionPanelText>
-              <ProseText class="mb-0" :text="faq.a" />
-              <a
-                v-if="faq.sourceUrl"
-                :href="faq.sourceUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="faq-source"
-              >
-                Fuente oficial
-                <VIcon size="13" icon="mdi-open-in-new" />
-              </a>
-            </VExpansionPanelText>
-          </VExpansionPanel>
-        </VExpansionPanels>
+        <FaqPanels :items="group.entries" />
       </div>
     </section>
 
@@ -1041,8 +1024,7 @@ useHead(() => ({
   align-self: center;
   flex: 0 0 auto;
 }
-.guarantee-panels,
-.faq-panels {
+.guarantee-panels {
   border: 1px solid rgba(var(--v-border-color), 0.15);
   border-radius: 16px;
   overflow: hidden;
@@ -1053,22 +1035,6 @@ useHead(() => ({
   letter-spacing: -0.01em;
   display: flex;
   align-items: center;
-}
-.faq-source {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 10px;
-  font-size: var(--cu-font-meta);
-  font-weight: 700;
-  color: var(--cu-primary-ink);
-  text-decoration: none;
-}
-.v-theme--light .faq-source {
-  color: #0d47a1;
-}
-.faq-source:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 .guarantee-grid {
   display: grid;

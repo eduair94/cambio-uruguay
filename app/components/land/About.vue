@@ -111,7 +111,6 @@
       :items="LAND_FAQ"
       heading="Preguntas frecuentes"
       heading-id="preguntas"
-      expanded
       :ad="false"
     />
 

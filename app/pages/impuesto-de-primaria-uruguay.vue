@@ -204,7 +204,7 @@
       </ProseText>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <PageSources :sources="IEP_SOURCES" class="cu-gap-above">
       Todo lo de arriba sale de estas páginas, contrastadas el {{ verifiedAt }}. Ninguna cifra de

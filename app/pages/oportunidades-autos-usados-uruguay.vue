@@ -346,13 +346,7 @@
     </section>
 
     <!-- `:ad="false"`: la página ya lleva su unidad dentro de la grilla (FeedAd, feedAd.test.ts). -->
-    <FaqSection
-      v-if="faq.length"
-      :items="faq"
-      heading="Preguntas frecuentes"
-      :expanded="true"
-      :ad="false"
-    />
+    <FaqSection v-if="faq.length" :items="faq" heading="Preguntas frecuentes" :ad="false" />
   </VContainer>
 </template>
 

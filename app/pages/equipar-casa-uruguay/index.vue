@@ -307,7 +307,7 @@ planner is client state only and never persists.
       </CollapsibleSection>
     </section>
 
-    <FaqSection :items="faqItems" :heading="c.faqTitle" :expanded="true" />
+    <FaqSection :items="faqItems" :heading="c.faqTitle" />
 
     <section class="equipar-section related" aria-labelledby="related-title">
       <h2 id="related-title" class="cu-section-title">{{ c.relatedTitle }}</h2>

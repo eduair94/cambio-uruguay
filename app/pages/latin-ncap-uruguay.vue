@@ -184,7 +184,7 @@
       </BulletList>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" class="mb-8" />
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Seguí con el auto que estás mirando</h2>

@@ -227,7 +227,6 @@
     <FaqSection
       :items="faqItems"
       :heading="`Preguntas frecuentes sobre descuentos en ${page.label.toLowerCase()}`"
-      :expanded="true"
     />
 
     <p class="text-caption text-medium-emphasis mt-6 mb-0">

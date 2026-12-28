@@ -485,12 +485,7 @@
       </p>
     </section>
 
-    <FaqSection
-      :items="[...CAR_ADVISOR_FAQ]"
-      heading="Preguntas frecuentes"
-      :expanded="true"
-      :ad="false"
-    />
+    <FaqSection :items="[...CAR_ADVISOR_FAQ]" heading="Preguntas frecuentes" :ad="false" />
 
     <AssistantCta topic="autos" :filters="assistantFilters" class="mt-8" />
   </VContainer>

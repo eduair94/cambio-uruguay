@@ -67,7 +67,6 @@
       :items="RENT_DEALS_FAQ"
       heading="Preguntas frecuentes"
       heading-id="preguntas"
-      expanded
       :ad="false"
     />
 

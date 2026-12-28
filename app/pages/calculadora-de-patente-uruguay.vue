@@ -479,11 +479,7 @@
       </p>
     </section>
 
-    <FaqSection
-      :items="[...PATENTE_CALCULATOR_FAQ]"
-      heading="Preguntas frecuentes"
-      :expanded="true"
-    />
+    <FaqSection :items="[...PATENTE_CALCULATOR_FAQ]" heading="Preguntas frecuentes" />
 
     <section class="cu-gap-above">
       <h2 class="cu-block-title mb-2">Fuentes</h2>

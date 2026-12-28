@@ -6,7 +6,7 @@
       <p class="text-body-1 text-medium-emphasis cu-prose">
         {{ t('faq.intro') }}
       </p>
-      <FaqSection :items="items" :emit-schema="true" :expanded="true" :ad="false" />
+      <FaqSection :items="items" :emit-schema="true" :ad="false" />
     </VContainer>
   </main>
 </template>

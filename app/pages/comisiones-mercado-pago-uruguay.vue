@@ -215,7 +215,7 @@
       </VAlert>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded class="cu-gap-below" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" class="cu-gap-below" />
 
     <!-- Seguir leyendo -->
     <section class="cu-gap-below">

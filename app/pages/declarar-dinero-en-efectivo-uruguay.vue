@@ -163,13 +163,7 @@
     <!-- FAQ -->
     <section class="mb-8">
       <h2 class="cu-block-title mb-4">Preguntas que se repiten</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="(faq, i) in faqs" :key="i" :title="faq.q">
-          <template #text>
-            <ProseText class="text-body-2 mb-0" :text="faq.a" />
-          </template>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" />
     </section>
 
     <!-- Internal links -->
@@ -424,11 +418,6 @@ useHead(() => ({
 }
 .changes-table th {
   white-space: nowrap;
-}
-.faq-panels {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  overflow: hidden;
 }
 /* Dos segmentos de ancho parejo que pueden encoger. Con `flex-grow-1` solo (grow sin
    shrink) los rótulos con ícono suman 336px en una columna de 285 y «Reincidencia»

@@ -70,6 +70,7 @@ final de esa página.
 
 - "question": la duda como la haría una persona, no como la titularía un manual.
 - "answer": 2 a 4 oraciones. Español rioplatense, de vos. Concreto, sin rodeos.
+  La primera contesta la pregunta. Un renglón (\\n) por idea, ninguno de más de 280 caracteres.
 - "sourceUrls": las URLs de arriba que sostienen ESA respuesta.
 
 REGLA DURA, se verifica por código: ningún número puede faltar en el texto descargado. Si una duda

@@ -240,17 +240,7 @@
           <!-- FAQ -->
           <section v-if="category.faqs.length" class="mb-8">
             <h2 id="preguntas" class="cu-block-title mb-3">Preguntas frecuentes</h2>
-            <VExpansionPanels variant="accordion" class="category-faq-panels">
-              <VExpansionPanel v-for="(faq, i) in category.faqs" :key="i">
-                <VExpansionPanelTitle class="font-weight-medium">{{ faq.q }}</VExpansionPanelTitle>
-                <VExpansionPanelText>
-                  <ProseText
-                    class="text-body-2 text-grey-lighten-1 faq-answer mb-0"
-                    :text="glueAmounts(faq.a)"
-                  />
-                </VExpansionPanelText>
-              </VExpansionPanel>
-            </VExpansionPanels>
+            <FaqPanels :items="faqItems" />
           </section>
 
           <!-- Fuentes -->
@@ -346,6 +336,10 @@ const TONE_ICON: Record<RegimeOutcome['tone'], string> = {
   warn: 'mdi-alert-circle-outline',
   bad: 'mdi-close-circle-outline',
 }
+
+const faqItems = computed(() =>
+  (category.value?.faqs ?? []).map(faq => ({ q: faq.q, a: glueAmounts(faq.a) }))
+)
 
 const regimeRows = computed(() => {
   const c = category.value
@@ -577,7 +571,6 @@ useHead({
 .regime-detail,
 .benefit-detail,
 .procedure-line,
-.faq-answer,
 .cta-text {
   line-height: 1.7;
 }
@@ -650,13 +643,5 @@ useHead({
 .source-note {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-weight: 400;
-}
-
-/* El título de la pregunta se apretaba en varias líneas (line-height de Vuetify). */
-.category-faq-panels :deep(.v-expansion-panel-title) {
-  line-height: 1.5;
-  padding-top: 0.85rem;
-  padding-bottom: 0.85rem;
-  min-height: 3.25rem;
 }
 </style>

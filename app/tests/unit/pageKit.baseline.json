@@ -380,25 +380,10 @@
     "subsidio-de-alquiler-uruguay.vue"
   ],
   "faq": [
-    "adelanto-de-efectivo-tarjeta-de-credito.vue",
-    "alquilar-en-uruguay.vue",
-    "alquilar-sin-recibo-de-sueldo.vue",
-    "conviene-pasar-dolares-a-pesos-uruguay.vue",
-    "cuenta-remunerada-uruguay.vue",
-    "declarar-compra-exterior-uruguay.vue",
-    "declarar-dinero-en-efectivo-uruguay.vue",
     "estadisticas-de-uso.vue",
-    "franquicia-aduana-uruguay.vue",
-    "franquicia-viajero-uruguay.vue",
-    "guias/[slug].vue",
-    "importar-para-revender-uruguay.vue",
-    "importar/[categoria].vue",
     "pensiones-estudiantiles-uruguay.vue",
     "preguntas-economia-personal.vue",
-    "preguntas-frecuentes-aduana-uruguay.vue",
-    "primer-alquiler-uruguay.vue",
-    "recibir-regalos-del-exterior-uruguay.vue",
-    "sala-vip-aeropuerto-uruguay.vue"
+    "preguntas-frecuentes-aduana-uruguay.vue"
   ],
   "note": ["cuando-me-puedo-jubilar-uruguay.vue"]
 }

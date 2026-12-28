@@ -422,7 +422,7 @@
       </p>
     </section>
 
-    <FaqSection :items="[...HOUSING_ADVISOR_FAQ]" heading="Preguntas frecuentes" :expanded="true" />
+    <FaqSection :items="[...HOUSING_ADVISOR_FAQ]" heading="Preguntas frecuentes" />
 
     <AssistantCta topic="hogar" :filters="assistantFilters" class="mt-8" />
   </VContainer>

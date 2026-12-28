@@ -406,13 +406,12 @@
         cada una.
       </p>
 
-      <VRow>
-        <VCol v-for="c in CASOS" :id="`caso-${c.id}`" :key="c.id" cols="12">
-          <SurfaceCard>
-            <h3 class="card-title">{{ c.question }}</h3>
-            <p class="caso-short">{{ c.short }}</p>
+      <!-- Un caso por panel: la respuesta corta se lee sin abrirlo. -->
+      <FaqPanels :items="casoItems">
+        <template #answer="{ index }">
+          <!-- Una vuelta: sólo le da nombre al caso de este panel. -->
+          <template v-for="c in CASOS.slice(index, index + 1)" :key="c.id">
             <ProseText v-for="(d, i) in c.detail" :key="i" class="caso-detail" :text="d" />
-
             <div v-if="c.table" class="mt-4 mb-2">
               <VTable class="rate-table cu-mobile-cards">
                 <thead>
@@ -437,21 +436,19 @@
             </div>
             <p v-if="c.table?.note" class="table-note">{{ c.table.note }}</p>
 
-            <template #footer>
-              <div class="caso-sources">
-                <span class="caso-sources-label">Fuentes, vistas el {{ casosVerifiedAt }}:</span>
-                <template v-for="(s, i) in c.sources" :key="s.url">
-                  <a :href="s.url" target="_blank" rel="noopener noreferrer" class="source-link">
-                    {{ s.label }}</a
-                  ><span v-if="s.seenOn !== MONO_CASOS_VERIFIED_AT">
-                    (vista el {{ longDate(s.seenOn) }})</span
-                  ><span v-if="i < c.sources.length - 1"> · </span>
-                </template>
-              </div>
-            </template>
-          </SurfaceCard>
-        </VCol>
-      </VRow>
+            <div class="caso-sources">
+              <span class="caso-sources-label">Fuentes, vistas el {{ casosVerifiedAt }}:</span>
+              <template v-for="(s, i) in c.sources" :key="s.url">
+                <a :href="s.url" target="_blank" rel="noopener noreferrer" class="source-link">
+                  {{ s.label }}</a
+                ><span v-if="s.seenOn !== MONO_CASOS_VERIFIED_AT">
+                  (vista el {{ longDate(s.seenOn) }})</span
+                ><span v-if="i < c.sources.length - 1"> · </span>
+              </template>
+            </div>
+          </template>
+        </template>
+      </FaqPanels>
     </section>
 
     <!-- Mitos -->
@@ -765,6 +762,12 @@ const longDate = (iso: string) =>
   })
 const verifiedAt = longDate(MONO_INVOICING_VERIFIED_AT)
 const aportesVerifiedAt = longDate(MONO_APORTES_2026.verifiedAt)
+const casoItems = CASOS.map(({ id, question, short, detail }) => ({
+  id,
+  question,
+  short,
+  answer: detail.join('\n'),
+}))
 const casosVerifiedAt = longDate(MONO_CASOS_VERIFIED_AT)
 const casosExtendedAt = longDate(MONO_CASOS_EXTENDED_AT)
 
@@ -981,11 +984,6 @@ useHead(() => ({
 }
 
 /* Qué pasa si…: la respuesta corta primero, el detalle después, las fuentes fechadas al pie. */
-.caso-short {
-  font-weight: 600;
-  color: rgb(var(--v-theme-link));
-  margin-bottom: 16px;
-}
 .caso-detail {
   margin-bottom: 0;
   opacity: 0.88;

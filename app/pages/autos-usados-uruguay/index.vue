@@ -142,13 +142,7 @@
       </section>
     </CarsDirectory>
     <!-- :ad="false": el directorio ya lleva su unidad en la grilla (tests/unit/feedAd.test.ts). -->
-    <FaqSection
-      v-if="faq.length"
-      :items="faq"
-      heading="Preguntas frecuentes"
-      :expanded="true"
-      :ad="false"
-    />
+    <FaqSection v-if="faq.length" :items="faq" heading="Preguntas frecuentes" :ad="false" />
     <DirectoryCoverageDialog
       v-model:open="coverageOpen"
       anchor="como-leer"

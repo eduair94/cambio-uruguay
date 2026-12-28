@@ -365,7 +365,7 @@
       </VCard>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="ip-section" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" class="ip-section" />
 
     <RelatedInline class="mt-8" />
   </VContainer>

@@ -253,6 +253,7 @@ Root pm2 entrypoints live at repo root: `index.ts`, `sync.ts`, `sync_aduana*.ts`
   familias, órdenes de magnitud — dice lo mismo, no expone facturación y además envejece bien.
 
 ## Página nueva en el sitio
+- **Todo texto que ve un lector sigue `docs/app/REDACCION.md`** (regla del dueño, 27/12/2026): primero un componente que se mira o se toca, después oraciones cortas con la respuesta adelante. Las preguntas frecuentes van SIEMPRE en `<FaqPanels :items>` / `<FaqSection>` (recibe el JSON y dibuja el colapsable de Vuetify), nunca como texto corrido ni armadas a mano: `app/tests/unit/faqCollapsible.test.ts`.
 - `cd app && npm run new:page -- <brief.json>` la crea y la registra en todos lados; se arma con `<ContentPage>` y sus piezas. Receta: `docs/app/PAGINAS_DE_CONTENIDO.md`.
 - Si es sólo texto, tablas y pasos, va como JSON y se publica sin compilar: `docs/app/CONTENIDO_SIN_BUILD.md`.
 - Un directorio con un filtro puesto y dirección propia (`/laptops-usadas-uruguay`, `/casas-en-venta/pocitos`, `/alquileres-uruguay/salto`) es una fila en `app/utils/searchLandings/`, sólo con demanda medida y avisos: `docs/app/PAGINAS_DE_BUSQUEDA.md`.

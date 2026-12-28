@@ -775,14 +775,7 @@
     <!-- ── FAQ ── -->
     <section id="faq" class="mb-6">
       <h2 class="cu-section-title">Preguntas frecuentes</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="(f, i) in faqs" :key="i">
-          <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <ProseText html class="text-body-2 mb-0" :text="f.a" />
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" html />
     </section>
 
     <!-- ── Gaps ── -->

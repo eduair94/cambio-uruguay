@@ -44,6 +44,7 @@ import {
   joinSpanishList,
   lowerFirst,
   nearest,
+  rankingAnswer,
   scoreExtremes,
   scoreSummary,
   uniqueSources,
@@ -243,7 +244,7 @@ describe('the shared copy helpers', () => {
     expect(nearest([10, 4, 6, 5], n => Math.abs(n - 5), 3)).toEqual([5, 4, 6])
   })
 
-  it('finds the strongest and weakest axis and states the weights', () => {
+  it('finds the strongest and weakest axis and says them in one line', () => {
     const rows = [
       { id: 'a', label: 'Alfa', weight: 60, score: 40, what: '' },
       { id: 'b', label: 'Beta', weight: 40, score: 90, what: '' },
@@ -253,7 +254,24 @@ describe('the shared copy helpers', () => {
     const summary = scoreSummary(rows)
     expect(summary).toContain('beta (90)')
     expect(summary).toContain('alfa (40)')
-    expect(summary).toContain('alfa 60% y beta 40%')
+    // The weights are the table right above this line: repeating them is what made it a wall of text.
+    expect(summary).toContain('2 ejes')
+    expect(summary).not.toContain('60')
+  })
+
+  it('answers the position in a ranking with one line per fact', () => {
+    const rows = [
+      { id: 'a', label: 'Alfa', weight: 60, score: 40, what: '' },
+      { id: 'b', label: 'Beta', weight: 40, score: 90, what: '' },
+    ]
+    expect(rankingAnswer({ rank: 2, overall: 60 }, 9, rows).split('\n')).toEqual([
+      'Puesto 2 de 9, con 60 puntos sobre 100.',
+      '- Lo más fuerte: beta (90).',
+      '- Lo más flojo: alfa (40).',
+    ])
+    expect(rankingAnswer({ rank: 1, overall: 80 }, 3, [])).toBe(
+      'Puesto 1 de 3, con 80 puntos sobre 100.'
+    )
   })
 
   it('links only head-to-heads that exist, and only ones the entity is in', () => {

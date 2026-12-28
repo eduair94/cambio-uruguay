@@ -271,12 +271,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
       <p class="section-intro">{{ hourlyCost }}</p>
     </section>
 
-    <FaqSection
-      :items="faq"
-      heading="Preguntas frecuentes"
-      heading-id="preguntas"
-      :expanded="true"
-    />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" heading-id="preguntas" />
 
     <!-- ── Otras categorías ───────────────────────────────────────────────── -->
     <section v-if="siblings.length" class="catalog-section" aria-labelledby="otras-title">

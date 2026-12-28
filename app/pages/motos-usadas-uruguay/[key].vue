@@ -245,13 +245,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
       </VRow>
     </section>
 
-    <FaqSection
-      :items="faq"
-      heading="Preguntas frecuentes"
-      heading-id="preguntas"
-      :expanded="true"
-      class="mb-8"
-    />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" heading-id="preguntas" class="mb-8" />
   </VContainer>
 </template>
 

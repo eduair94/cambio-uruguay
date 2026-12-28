@@ -196,7 +196,7 @@
 
     <!-- `:emit-schema="false"`: el FAQPage de esta página va en su propio `@graph`, abajo.
          Sin esto el componente emite un SEGUNDO nodo FAQPage con las mismas preguntas. -->
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" expanded />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" />
 
     <h2 class="cu-block-title section-heading mt-8 mb-2">De dónde sale esto</h2>
     <p class="body text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">

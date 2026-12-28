@@ -132,7 +132,7 @@
 
     <!-- El `FAQPage` lo escribe el `@graph` de abajo, con las mismas preguntas: el componente no
          tiene que emitir un segundo nodo (`faqSchemaOnce.test.ts`). -->
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded :emit-schema="false" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale todo esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">

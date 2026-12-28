@@ -154,12 +154,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
           </section>
 
           <!-- El `FAQPage` lo arma el `@graph` de esta página, así que el componente no lo repite. -->
-          <FaqSection
-            :items="faqs"
-            heading="Preguntas frecuentes"
-            :expanded="true"
-            :emit-schema="false"
-          />
+          <FaqSection :items="faqs" heading="Preguntas frecuentes" :emit-schema="false" />
 
           <!-- 5. Fuentes -->
           <PageSources :sources="sources" class="mt-8" />

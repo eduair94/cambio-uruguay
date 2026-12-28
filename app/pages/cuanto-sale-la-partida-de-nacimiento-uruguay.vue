@@ -209,14 +209,7 @@
         publica un dato falso con cara de dato oficial.
       </p>
 
-      <VRow>
-        <VCol v-for="item in PARTIDA_UNPUBLISHED" :key="item.key" cols="12" md="4">
-          <VCard class="cu-surface pa-5 h-100" variant="flat">
-            <div class="font-weight-bold mb-2">{{ item.pregunta }}</div>
-            <p class="waiver-text text-medium-emphasis mb-0">{{ item.porQue }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <FaqPanels :items="unanswered" />
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -271,6 +264,11 @@ import {
   recargoUrgente,
   sobreprecioUrgente,
 } from '~/utils/birthCertificate'
+
+const unanswered = PARTIDA_UNPUBLISHED.map(({ pregunta, porQue }) => ({
+  question: pregunta,
+  answer: porQue,
+}))
 
 const localePath = useLocalePath()
 

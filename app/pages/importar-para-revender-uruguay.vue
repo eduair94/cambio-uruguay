@@ -335,14 +335,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
     <!-- FAQ -->
     <section class="mb-8" aria-label="Preguntas frecuentes">
       <h2 class="cu-block-title mb-4">Lo que se pregunta después</h2>
-      <VExpansionPanels variant="accordion" class="faq-panels">
-        <VExpansionPanel v-for="f in faqs" :key="f.q">
-          <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <ProseText html class="mb-0" :text="f.a" />
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqs" html />
       <VBtn
         :to="localePath('/preguntas-frecuentes-aduana-uruguay')"
         variant="text"
@@ -719,11 +712,6 @@ useHead(() => ({
   margin-top: 6px;
   font-size: var(--cu-font-meta);
   font-weight: 600;
-}
-.faq-panels {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  overflow: hidden;
 }
 .sources-list {
   display: flex;

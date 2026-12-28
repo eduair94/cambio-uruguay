@@ -417,16 +417,7 @@
     <!-- FAQ -->
     <section id="faq" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">Preguntas frecuentes</h2>
-      <VCard variant="flat" class="panel faq pa-1 pa-sm-2">
-        <VExpansionPanels variant="accordion" class="faq-panels">
-          <VExpansionPanel v-for="f in faqs" :key="f.q">
-            <VExpansionPanelTitle class="faq-q">{{ f.q }}</VExpansionPanelTitle>
-            <VExpansionPanelText eager>
-              <ProseText html class="faq-a cu-links mb-0" :text="f.a" />
-            </VExpansionPanelText>
-          </VExpansionPanel>
-        </VExpansionPanels>
-      </VCard>
+      <FaqPanels :items="faqs" html />
       <VBtn
         :to="localePath('/preguntas-frecuentes-aduana-uruguay')"
         variant="text"
@@ -1162,19 +1153,6 @@ useHead(() => ({
 
 /* Pasos */
 .step-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
-
-/* FAQ */
-.faq-q {
-  font-weight: 700;
-  font-size: var(--cu-font-body);
-}
-.faq-a {
-  font-size: var(--cu-font-list);
-  line-height: 1.65;
-}
-.faq-a :deep(a):hover {
   text-decoration: var(--cu-link-hover, underline);
 }
 

@@ -127,7 +127,7 @@
         </NuxtLink>
       </div>
 
-      <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
+      <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
       <p class="text-caption text-medium-emphasis mt-6">
         Datos del catálogo público de descuentos, leídos

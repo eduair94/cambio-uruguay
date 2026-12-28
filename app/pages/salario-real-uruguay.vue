@@ -153,7 +153,7 @@
       </RowList>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <section class="mt-8 mb-8">
       <h2 class="cu-section-title mb-3">Fuentes</h2>

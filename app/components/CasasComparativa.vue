@@ -599,16 +599,7 @@
     <!-- FAQ -->
     <VCard variant="flat" class="casas-section mt-4 pa-5" data-testid="casas-faq">
       <h2 class="cu-block-title mb-3">{{ c.faqTitle }}</h2>
-      <VExpansionPanels variant="accordion">
-        <VExpansionPanel v-for="(item, i) in c.faq" :key="i">
-          <VExpansionPanelTitle class="text-subtitle-2 font-weight-medium">
-            {{ item.q }}
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <p class="casas-prose mb-0">{{ withDate(item.a) }}</p>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
+      <FaqPanels :items="faqItems" />
     </VCard>
 
     <!-- Disclaimer -->
@@ -708,6 +699,7 @@ const fmtResearchDate = computed(() =>
   })
 )
 const withDate = (s: string): string => s.replace('{date}', fmtResearchDate.value)
+const faqItems = computed(() => c.value.faq.map(item => ({ q: item.q, a: withDate(item.a) })))
 
 // --- Live data (rates + branch metadata). Failure-tolerant: the reputation
 // snapshot still renders with "—" in the live columns if the API is down.

@@ -336,7 +336,7 @@
       </VAlert>
     </section>
 
-    <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
+    <FaqSection :items="faq" heading="Preguntas frecuentes" class="mb-8" />
 
     <section aria-label="Seguí leyendo">
       <h2 class="cu-block-title mb-3">Seguí leyendo</h2>
