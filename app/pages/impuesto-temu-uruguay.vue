@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="temu-page py-6 cu-prose">
+  <VContainer class="temu-page py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -13,7 +13,7 @@
       Impuesto Temu: cuánto pagás realmente por una compra en Temu, Shein o AliExpress
     </h1>
 
-    <p class="text-body-1 mb-6" style="max-width: 68ch">
+    <p class="text-body-1 mb-6">
       No existe ningún impuesto que se llame así ni que grave a Temu en particular. «Impuesto Temu»
       es como se le terminó diciendo al régimen de envíos postales internacionales que rige desde el
       1.º de mayo de 2026, y se aplica igual a cualquier plataforma del exterior. Lo que cambió no
@@ -48,7 +48,7 @@
 
     <!-- Los ejemplos, calculados por el mismo motor que la calculadora del sitio -->
     <h2 class="cu-block-title mb-2">Cuatro compras y lo que paga cada una</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Calculado sobre una factura emitida fuera de EE.UU., que es el caso de las tres plataformas.
       El valor es el total de la factura, incluido el envío que cobre el propio vendedor.
     </p>
@@ -88,7 +88,7 @@
 
     <!-- El contraste que explica por qué la gente siente que "antes no pagaba" -->
     <h2 class="cu-block-title mb-2">Por qué una compra en EE.UU. no paga y ésta sí</h2>
-    <p class="text-body-2 mb-6" style="max-width: 68ch">
+    <p class="text-body-2 mb-6">
       Por el acuerdo TIFA: una factura emitida en EE.UU. de hasta US$&nbsp;{{
         USA_IVA_EXEMPTION_USD
       }}
@@ -120,7 +120,7 @@
     </VRow>
 
     <h2 class="cu-block-title mb-2">Lo que todavía no está claro</h2>
-    <ProseText class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
+    <ProseText class="text-body-2 text-medium-emphasis mb-6">
       <p>
         El mínimo de US$&nbsp;{{ POSTAL_IVA_MIN_USD }} de IVA por envío está en la ley, pero ninguna
         página oficial dirigida al público lo menciona al explicar la franquicia.
@@ -141,7 +141,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Cada importe de esta página se apoya en una norma publicada, no en la prensa que bautizó el
       nombre. Última verificación contra fuente primaria: {{ verifiedAt }}.
     </p>

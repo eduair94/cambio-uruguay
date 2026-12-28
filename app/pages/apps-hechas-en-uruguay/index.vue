@@ -260,12 +260,10 @@ useHead(() => ({
   flex-shrink: 0;
 }
 .ah-section-intro {
-  max-width: 72ch;
   margin-top: 12px;
   line-height: 1.6;
 }
 .ah-steps {
-  max-width: 72ch;
   margin-top: 12px;
   padding-left: 22px;
   line-height: 1.55;

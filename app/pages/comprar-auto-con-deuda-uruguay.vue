@@ -610,7 +610,6 @@ useHead(() => ({
 
 <style scoped>
 .cardebt-prose {
-  max-width: 74ch;
   line-height: 1.65;
 }
 

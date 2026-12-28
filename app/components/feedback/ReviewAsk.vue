@@ -114,7 +114,6 @@ function dismiss() {
 .review-ask__text,
 .review-ask__share,
 .review-ask__quiet {
-  max-width: 65ch;
   font-size: var(--cu-font-secondary);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

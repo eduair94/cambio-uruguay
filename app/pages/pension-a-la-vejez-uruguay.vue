@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="pension-vejez-page py-6 cu-prose">
+  <VContainer class="pension-vejez-page py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -11,7 +11,7 @@
     <div class="text-overline text-medium-emphasis mb-2">BPS · Prestación no contributiva</div>
     <h1 class="cu-page-title mb-3">Pensión a la vejez del BPS: requisitos y monto</h1>
 
-    <p class="text-body-1 mb-6" style="max-width: 68ch">
+    <p class="text-body-1 mb-6">
       Es una prestación no contributiva del BPS para personas mayores que no tienen jubilación ni
       recursos suficientes para vivir. Acá están los requisitos que publica el BPS; la carencia de
       recursos la evalúa el BPS caso por caso, con toda la documentación, no una cuenta que se pueda
@@ -31,7 +31,7 @@
 
     <!-- ¿Te corresponde? -->
     <h2 class="cu-block-title mb-2">¿Te corresponde por vejez?</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Estos son los requisitos de la vía por <strong>vejez</strong>. Si lo tuyo es una incapacidad,
       la vía es otra y <a href="#invalidez" class="cu-link">no tiene edad mínima</a>.
     </p>
@@ -53,7 +53,7 @@
 
     <!-- Qué mira el BPS de tus ingresos -->
     <h2 class="cu-block-title mb-2">Qué mira el BPS de tus ingresos</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Esto no es una calculadora: son las tres reglas de carencia de recursos que el BPS publica
       para la vía por vejez. El BPS decide con la declaración jurada y la documentación de cada
       caso, no con esta página.
@@ -74,7 +74,7 @@
     <h2 id="invalidez" class="cu-block-title mb-2">
       La otra vía: {{ INVALIDITY_NAME.toLowerCase() }}
     </h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       El BPS liquida las dos prestaciones en una sola fila —"Pensión vejez e invalidez",
       {{ formatUYU(INVALIDITY_AMOUNT_2026, 0) }} por mes— y por eso se las confunde. Pero son dos
       prestaciones distintas, con su propia ficha, y los requisitos no son los mismos.
@@ -100,7 +100,7 @@
       <li><ProseText class="mb-0" label="Ingresos:" :text="INVALIDITY_MEANS_TEST" /></li>
       <li>{{ INVALIDITY_LAPSE_RULE }}</li>
     </BulletList>
-    <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-6">
       Lo que no está acá —cómo trabaja la evaluación médica por dentro, si la prestación es
       vitalicia— el BPS no lo publica en esa ficha, así que no lo afirmamos:
       <a :href="INVALIDITY_URL" target="_blank" rel="noopener" class="cu-link">
@@ -115,7 +115,7 @@
 
     <!-- No la confundas con... -->
     <h2 class="cu-block-title mb-2">No la confundas con…</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Es la confusión más común del tema: la pensión a la vejez del BPS, la asistencia a la vejez
       del MIDES y la jubilación son tres prestaciones distintas, con distinto organismo y distintos
       requisitos.
@@ -141,7 +141,7 @@
 
     <!-- Cómo se pide -->
     <h2 class="cu-block-title mb-2">Cómo se pide</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       El trámite se inicia en el BPS, que evalúa la edad, la residencia y la carencia de recursos
       con la documentación de cada caso.
     </p>
@@ -157,7 +157,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Contrastado contra el BPS. Última lectura: {{ verifiedAt }}.
     </p>
     <ul class="sources mb-6">

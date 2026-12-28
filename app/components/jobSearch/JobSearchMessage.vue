@@ -74,7 +74,6 @@ const text = computed(() => jobMessage(kind.value, fields))
 }
 .job-message__text {
   margin: 0;
-  max-width: var(--cu-measure, 70ch);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }

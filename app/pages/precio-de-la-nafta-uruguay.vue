@@ -7,7 +7,7 @@
         Combustibles<template v-if="month"> · vigente desde el 1.º de {{ month }}</template>
       </VChip>
       <h1 class="cu-page-title mb-3">Precio de la nafta en Uruguay hoy</h1>
-      <p class="text-body-1" style="max-width: 68ch">
+      <p class="text-body-1">
         La Nafta Súper 95 vale <strong>{{ fmt(latest.super95) }}</strong> el litro y la Premium 97
         <strong>{{ fmt(latest.premium97) }}</strong
         >; el Gasoil 50-S, <strong>{{ fmt(latest.gasoil50s) }}</strong
@@ -16,13 +16,13 @@
           >, vigentes desde el 1.º de {{ month }}</template
         >.
       </p>
-      <p v-if="superMove" class="text-body-2 text-medium-emphasis mb-1" style="max-width: 68ch">
+      <p v-if="superMove" class="text-body-2 text-medium-emphasis mb-1">
         {{ superMove }}
       </p>
-      <p v-if="yearMove" class="text-body-2 text-medium-emphasis" style="max-width: 68ch">
+      <p v-if="yearMove" class="text-body-2 text-medium-emphasis">
         {{ yearMove }}
       </p>
-      <p class="text-body-2 mt-2" style="max-width: 68ch">
+      <p class="text-body-2 mt-2">
         El supergás se fija por kilo, pero se compra por garrafa:
         <NuxtLink :to="garrafaLink" class="cu-link">cuánto sale la de 13 kg</NuxtLink>.
       </p>
@@ -66,7 +66,7 @@
 
     <section v-if="tanks.length" class="mb-8">
       <h2 class="cu-section-title mb-3">Cuánto sale llenar el tanque</h2>
-      <p class="mb-3" style="max-width: 68ch">
+      <p class="mb-3">
         Con los precios de hoy, desde vacío. La capacidad de tu vehículo está en el manual.
       </p>
       <VTable class="cu-mobile-cards" density="comfortable">
@@ -96,11 +96,11 @@
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Cuándo cambia el precio</h2>
-      <p v-if="nextMonth" class="mb-2" style="max-width: 68ch">
+      <p v-if="nextMonth" class="mb-2">
         El próximo cambio posible es el <strong>1.º de {{ nextMonth }}</strong
         >.
       </p>
-      <p style="max-width: 68ch">
+      <p>
         El decreto se firma en los últimos días del mes, después del informe de paridad de
         importación que publica
         <a :href="URSEA_PPI_URL" target="_blank" rel="noopener noreferrer" class="cu-link">URSEA</a
@@ -163,7 +163,7 @@
       <h2 class="cu-section-title mb-3">Cómo se fija el precio</h2>
       <div v-for="s in howItWorks" :key="s.heading" class="mb-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ s.heading }}</h3>
-        <p class="text-body-2" style="max-width: 68ch">{{ s.body }}</p>
+        <p class="text-body-2">{{ s.body }}</p>
       </div>
     </section>
 

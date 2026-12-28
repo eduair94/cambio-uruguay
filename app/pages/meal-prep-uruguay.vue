@@ -1121,7 +1121,6 @@ useHead(() => ({
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
-  max-width: 820px;
   line-height: 1.6;
   font-size: 1rem;
   margin-top: 0;
@@ -1142,7 +1141,6 @@ useHead(() => ({
 .mp-para {
   margin-top: 0;
   margin-bottom: 1rem;
-  max-width: 900px;
 }
 .mp-sub {
   font-weight: 700;

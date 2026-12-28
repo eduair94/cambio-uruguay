@@ -46,35 +46,8 @@ const FIX_CSS = `
     flex: 0 0 100%;
     max-width: 100%;
   }
-  .container_custom
-    > .v-container
-    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
-    > .v-col:only-child
-    :where(p, blockquote, ul:not([class]), ol:not([class])),
-  .container_custom
-    > :not(.v-container)
-    > .v-container
-    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
-    > .v-col:only-child
-    :where(p, blockquote, ul:not([class]), ol:not([class])) {
-    max-width: 72ch;
-  }
 }
-@layer vuetify-overrides.cu-reset {
-  .container_custom
-    > .v-container
-    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
-    > .v-col:only-child
-    :where(p.text-center, .text-center p),
-  .container_custom
-    > :not(.v-container)
-    > .v-container
-    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
-    > .v-col:only-child
-    :where(p.text-center, .text-center p) {
-    margin-inline: auto;
-  }
-}`
+`
 
 const PROBE = `(() => {
   const cc = document.querySelector('.container_custom')

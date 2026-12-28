@@ -139,7 +139,6 @@ function apply(zones: RentalZonePreferences) {
 }
 .barrio-pages-intro {
   margin: 0 0 16px;
-  max-width: 72ch;
 }
 .barrio-pages-group + .barrio-pages-group {
   margin-top: 20px;

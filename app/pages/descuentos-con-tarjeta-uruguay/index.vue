@@ -2,7 +2,7 @@
   <v-container fluid class="px-4 py-2 pa-sm-4">
     <ShareButtons corner :url="shareUrl" />
     <h1 class="cu-page-title mb-2">Descuentos con tarjeta en Uruguay: el mapa por banco</h1>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 70ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Marcá tus tarjetas y mirá en el mapa qué comercios te dan descuento. Podés sumar todas las que
       quieras: se combinan en un solo mapa.
     </p>
@@ -1154,7 +1154,7 @@
 
     <section v-if="hub.topBrands.length" class="mt-8">
       <h2 class="cu-block-title mb-1">Marcas con descuento en Uruguay</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 70ch">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         Las cadenas con más locales del catálogo. Cada una abre su página: qué emisor da el
         beneficio, si aplica con débito y el mapa de sus locales.
       </p>

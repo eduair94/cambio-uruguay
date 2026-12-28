@@ -120,7 +120,7 @@
           </tr>
         </tbody>
       </VTable>
-      <p class="table-note text-caption text-medium-emphasis mt-3 mb-0">
+      <p class="text-caption text-medium-emphasis mt-3 mb-0">
         La columna de $ 1.000 es la misma cuenta sobre un total redondo, para que la diferencia
         entre una rebaja y otra se vea en pesos y no en puntos.
       </p>
@@ -175,7 +175,7 @@
         </div>
         <ProseText class="nonres__detail text-body-2 mb-0" :text="item.detail" />
       </VCard>
-      <p class="nonres-note cu-links text-caption text-medium-emphasis mt-3 mb-0">
+      <p class="cu-links text-caption text-medium-emphasis mt-3 mb-0">
         Si pagás con una tarjeta emitida fuera de Uruguay, en
         <NuxtLink :to="localePath('/descuentos-tarjetas-extranjeras-uruguay')"
           >beneficios para tarjetas extranjeras</NuxtLink
@@ -204,7 +204,7 @@
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </li>
       </ul>
-      <p class="sources-note text-caption text-medium-emphasis mt-3 mb-0">
+      <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Revisión general del {{ verifiedAt }}; prórroga y condiciones de gastronomía consultadas el
         {{ gastronomyVerifiedAt }}. Para operaciones posteriores al 30/4/2027, consultá la normativa
         vigente en la DGI.
@@ -402,15 +402,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-/* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
-   cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.formula-note,
-.sources-note,
-.table-note,
-.nonres-note {
-  max-width: 72ch;
-}
 .section-intro,
 .formula-note {
   margin-top: 0;

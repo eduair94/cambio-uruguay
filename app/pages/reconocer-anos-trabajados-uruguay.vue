@@ -410,12 +410,10 @@ useHead(() => ({
 .lead {
   font-size: var(--cu-font-lead);
   line-height: 1.7;
-  max-width: 72ch;
   margin-top: 0;
 }
 
 .section-intro {
-  max-width: 72ch;
   color: rgb(var(--v-theme-on-surface));
   opacity: 0.7;
   margin-top: 0;
@@ -456,7 +454,6 @@ useHead(() => ({
 }
 
 .footnote {
-  max-width: 72ch;
   font-size: var(--cu-font-list);
   opacity: 0.7;
 }

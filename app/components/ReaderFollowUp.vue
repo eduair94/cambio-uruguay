@@ -167,7 +167,6 @@ watch(
 }
 .reader-followup p {
   margin: 8px 0 0;
-  max-width: 65ch;
   font-size: 0.95rem;
   line-height: 1.5;
 }

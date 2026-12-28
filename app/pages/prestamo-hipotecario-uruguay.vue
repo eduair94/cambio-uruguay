@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="mortgage py-6 cu-prose">
+  <VContainer class="mortgage py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -12,7 +12,7 @@
       Préstamo hipotecario en Uruguay: por qué la cuota va en UI o UR
     </h1>
 
-    <p class="intro text-body-1 mb-4" style="max-width: 68ch">
+    <p class="intro text-body-1 mb-4">
       Un crédito para comprar vivienda en Uruguay casi nunca se firma en pesos y nunca en dólares:
       va en <strong>Unidades Indexadas</strong> o en <strong>Unidades Reajustables</strong>. Eso
       cambia lo único que importa —cuánto pagás cada mes— sin que el banco toque nada. Y los
@@ -64,7 +64,7 @@
 
     <!-- Las dos unidades -->
     <h2 class="cu-block-title section-heading mb-2">UI o UR: qué mueve tu cuota</h2>
-    <p class="body text-body-2 text-medium-emphasis mb-4" style="max-width: 68ch">
+    <p class="body text-body-2 text-medium-emphasis mb-4">
       Las dos son unidades de cuenta que se actualizan solas. La diferencia no es cosmética: define
       contra qué corre tu cuota durante los próximos veinte años.
     </p>
@@ -92,7 +92,7 @@
     <h2 class="cu-block-title section-heading mb-2">
       El Fondo de Garantía de Créditos Hipotecarios, límite por límite
     </h2>
-    <p class="body text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="body text-body-2 text-medium-emphasis mb-3">
       Es el fondo de la ANV que permite financiar una parte del precio que el banco por sí solo no
       presta. Cada fila va con la frase publicada por la ANV, para que se pueda verificar sin
       creernos.
@@ -125,7 +125,7 @@
 
     <!-- IRPF -->
     <h2 class="cu-block-title section-heading mb-2">Qué parte baja del IRPF</h2>
-    <p class="body text-body-1 mb-3" style="max-width: 68ch">
+    <p class="body text-body-1 mb-3">
       Las cuotas del hipotecario son deducción admitida, con dos condiciones y un tope. Tiene que
       ser tu <strong>vivienda única y permanente</strong>, y la DGI exige que «el costo de la
       vivienda no haya superado UI 1:000.000». El tope anual son
@@ -140,7 +140,7 @@
         no lo hay, en partes iguales.
       </p>
     </VAlert>
-    <p class="body text-body-2 mb-2" style="max-width: 68ch">La DGI admite las cuotas de:</p>
+    <p class="body text-body-2 mb-2">La DGI admite las cuotas de:</p>
     <BulletList class="req-list mb-2">
       <li v-for="lender in DEDUCTIBLE_LENDERS" :key="lender">{{ lender }}</li>
     </BulletList>
@@ -155,7 +155,7 @@
 
     <!-- Plan UR -->
     <h2 class="cu-block-title section-heading mb-2">Si arrastrás un crédito viejo en UR</h2>
-    <p class="body text-body-1 mb-3" style="max-width: 68ch">
+    <p class="body text-body-1 mb-3">
       No es lo mismo pedir un préstamo hoy que deber uno de los noventa. El Plan UR de la ANV rebaja
       la tasa de créditos en Unidades Reajustables ya otorgados, siempre que el monto original no
       haya superado los <strong>USD {{ PLAN_UR_MAX_ORIGINAL_USD.toLocaleString('es-UY') }}</strong>
@@ -170,7 +170,7 @@
 
     <!-- Lo que no está acá -->
     <h2 class="cu-block-title section-heading mb-2">Lo que esta página no publica</h2>
-    <ProseText class="body text-body-1 mb-6" style="max-width: 68ch">
+    <ProseText class="body text-body-1 mb-6">
       <p>
         <strong>Ninguna tasa de interés.</strong> Cada prestamista fija la suya y la mueve, y una
         tasa copiada acá envejece sin avisar: la que decide tu cuota es la del contrato que te
@@ -199,7 +199,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" />
 
     <h2 class="cu-block-title section-heading mt-8 mb-2">De dónde sale esto</h2>
-    <p class="body text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="body text-body-2 text-medium-emphasis mb-2">
       Cada cifra de esta página está leída de la fuente oficial del programa. Última lectura:
       {{ verifiedAt }}.
     </p>

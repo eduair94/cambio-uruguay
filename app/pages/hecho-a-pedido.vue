@@ -100,11 +100,11 @@
         <h3 class="entry-title text-h6 font-weight-bold mb-3">{{ feature.title }}</h3>
 
         <div class="entry-grid">
-          <div class="entry-block">
+          <div>
             <p class="block-label text-overline mb-1">Qué se pidió</p>
             <p class="text-body-2 mb-0">{{ feature.asked }}</p>
           </div>
-          <div class="entry-block">
+          <div>
             <p class="block-label text-overline mb-1">Qué se hizo</p>
             <p class="text-body-2 mb-0">{{ feature.built }}</p>
           </div>
@@ -390,7 +390,6 @@ useHead(() => ({
   color: #f7f4ff;
 }
 .hero-lead {
-  max-width: 74ch;
   margin-top: 0;
   color: rgba(247, 244, 255, 0.88);
 }
@@ -413,7 +412,6 @@ useHead(() => ({
 }
 .section-lead {
   margin-top: 0;
-  max-width: 80ch;
 }
 .entry-title {
   margin-top: 0;
@@ -427,9 +425,6 @@ useHead(() => ({
   .entry-grid {
     grid-template-columns: 1fr 1fr;
   }
-}
-.entry-block p {
-  max-width: 62ch;
 }
 .block-label {
   margin-top: 0;

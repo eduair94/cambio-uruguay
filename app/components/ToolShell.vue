@@ -307,7 +307,6 @@ useHead(() => ({
 
 <style scoped>
 .tool-intro {
-  max-width: 760px;
   line-height: 1.6;
 }
 

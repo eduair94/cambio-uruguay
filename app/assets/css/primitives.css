@@ -31,17 +31,11 @@
 .cu-lead {
   font-size: var(--cu-font-lead);
   line-height: 1.65;
-  max-width: var(--cu-measure);
 }
 
 /* Softened reading ink, both themes (pairs with .cu-lead on the guide pages). */
 .cu-ink-soft {
   color: var(--cu-ink-soft);
-}
-
-/* Reading measure for an intro paragraph that is not a lead. */
-.cu-measure {
-  max-width: var(--cu-measure);
 }
 
 /* The small blue kicker above a section heading. */
@@ -311,5 +305,4 @@
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: var(--cu-font-list);
   line-height: 1.5;
-  max-width: var(--cu-measure);
 }

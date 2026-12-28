@@ -487,7 +487,6 @@ useHead(() => ({
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   align-items: start;
   gap: 16px;
-  max-width: 720px;
   margin-bottom: 24px;
 }
 .ua-block {
@@ -502,7 +501,6 @@ useHead(() => ({
   margin-bottom: 16px;
 }
 .ua-section-intro {
-  max-width: 72ch;
   margin-top: 12px;
 }
 .ua-results-head {
@@ -516,7 +514,6 @@ useHead(() => ({
   margin-bottom: 0;
 }
 .ua-blurb {
-  max-width: 72ch;
   margin-top: 4px;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
@@ -610,7 +607,6 @@ useHead(() => ({
   font-size: 0.875rem;
 }
 .ua-steps {
-  max-width: 72ch;
   margin-top: 12px;
   padding-left: 22px;
   line-height: 1.55;

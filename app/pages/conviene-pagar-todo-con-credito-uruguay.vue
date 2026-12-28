@@ -735,7 +735,6 @@ function fmtDate(iso: string): string {
 .hero-lead {
   font-size: var(--cu-font-body);
   line-height: 1.6;
-  max-width: 62ch;
   margin-bottom: 1rem;
 }
 .hero-meta {

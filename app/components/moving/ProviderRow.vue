@@ -282,7 +282,6 @@ function formatPrice(price: MovingPrice): string {
 }
 .provider p {
   margin: 8px 0 0;
-  max-width: 72ch;
 }
 .provider-categories {
   color: rgb(var(--v-theme-link));

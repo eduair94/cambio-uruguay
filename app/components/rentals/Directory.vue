@@ -680,7 +680,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
       </ClientOnly>
       <SearchLandingsHousingPrices v-if="landing" :landing="landing" />
       <SearchLandingsLinks :landings="RENTAL_LANDINGS" :current="landing?.path" />
-      <section id="rental-coverage" class="rentals-notes cu-prose">
+      <section id="rental-coverage" class="rentals-notes">
         <h2 class="cu-block-title">{{ t('methodology') }}</h2>
         <p>{{ t('methodText') }}</p>
         <p>{{ t('scopeText') }} {{ t('freshnessText') }}</p>
@@ -2164,7 +2164,6 @@ watch(
 }
 .rentals-lead {
   margin: 0;
-  max-width: 75ch;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
@@ -2399,7 +2398,6 @@ watch(
 }
 .rentals-notes {
   margin-top: var(--cu-section-gap);
-  max-width: 78ch;
   /* «Fuentes y cobertura» salta acá: que el título no quede bajo la cabecera fija. */
   scroll-margin-top: 88px;
 }

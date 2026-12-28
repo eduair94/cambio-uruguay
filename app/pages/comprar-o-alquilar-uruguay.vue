@@ -27,7 +27,7 @@
     <!-- Calculator -->
     <section id="comparador" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">El comparador</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Poné tus números. Los importes van todos en la misma moneda: si el precio lo pensás en
         dólares, el alquiler y los gastos también.
       </p>
@@ -288,7 +288,7 @@
     <!-- Method -->
     <section>
       <h2 class="cu-block-title mb-3">Cómo está hecha la cuenta</h2>
-      <ProseText class="text-body-2 text-medium-emphasis mb-0" style="max-width: 76ch">
+      <ProseText class="text-body-2 text-medium-emphasis mb-0">
         <p>
           La cuota se calcula por sistema francés sobre el monto financiado. Ninguna cifra la pone
           el sitio: todas las ponés vos.

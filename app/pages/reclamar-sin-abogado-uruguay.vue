@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="small-claims py-6 cu-prose">
+  <VContainer class="small-claims py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -10,7 +10,7 @@
 
     <h1 class="cu-page-title mb-3">Reclamar sin abogado en Uruguay: hasta cuánto y por qué vía</h1>
 
-    <p class="text-body-1 mb-4" style="max-width: 68ch">
+    <p class="text-body-1 mb-4">
       La regla del Código General del Proceso es que hay que comparecer con abogado en todos los
       actos del proceso, y el escrito sin su firma se rechaza de plano. Pero hay dos excepciones con
       tope, las dos escritas en unidades reajustables: un reclamo de consumo por la Ley 18.507 y los
@@ -76,7 +76,7 @@
 
     <!-- El proceso de consumo -->
     <h2 class="cu-block-title mb-2">El reclamo de consumo, paso por paso</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Es el procedimiento sumario del artículo 2 de la Ley 18.507, y casi todos sus plazos están en
       la propia ley.
     </p>
@@ -129,7 +129,7 @@
 
     <!-- Qué tiene que decir el escrito -->
     <h2 class="cu-block-title mb-2">Qué tiene que decir el escrito</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       El artículo 2.1 de la Ley 18.507 le pide los requisitos del artículo 117 del CGP, más el monto
       máximo reclamado.
     </p>
@@ -161,7 +161,7 @@
 
     <!-- Conciliación previa -->
     <h2 class="cu-block-title mb-2">Conciliación previa: de qué asuntos se exceptúa</h2>
-    <p class="text-body-2 mb-2" style="max-width: 68ch">
+    <p class="text-body-2 mb-2">
       Antes de iniciar cualquier otro proceso hay que pedir audiencia de conciliación ante el
       Juzgado de Paz o de Conciliación del domicilio del demandado (CGP art. 293). Estos asuntos
       quedan afuera (CGP art. 294):
@@ -179,7 +179,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Todo lo de arriba sale del texto actualizado de las normas en IMPO. Última lectura:
       {{ verifiedAt }}.
     </p>

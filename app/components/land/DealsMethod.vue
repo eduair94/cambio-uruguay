@@ -20,7 +20,7 @@
           <p class="text-body-2 text-medium-emphasis">{{ limit }}</p>
         </SurfaceCard>
       </div>
-      <p class="cu-measure cu-links">
+      <p class="cu-links">
         Pedimos una diferencia de 20 % porque el método se equivoca: probado con lotes que ya tenían
         precio, la mitad de las veces la diferencia fue de 19 % o menos. En chacras fue de 27 %, y
         ahí pedimos 30 %.
@@ -41,12 +41,12 @@
     </PageSection>
 
     <PageSection id="suba" title="Por qué no decimos cuánto va a subir">
-      <p class="cu-measure">
+      <p>
         Porque no lo sabemos. Que una zona haya sumado viviendas cuenta lo que ya pasó, y ese cambio
         puede estar en el precio que hoy se pide. Tampoco tenemos los precios a los que se vendieron
         los terrenos: sólo los que piden los avisos.
       </p>
-      <p class="cu-measure">
+      <p>
         Un terreno, mientras tanto, cuesta plata: la contribución, el mantenimiento y los gastos
         comunes si está en un barrio privado. Sumalos antes de comprar para esperar.
       </p>
@@ -84,7 +84,7 @@
           <span class="font-weight-medium" translate="no">{{ item.department }}</span>
         </template>
       </DataTableTools>
-      <p class="cu-measure text-body-2 text-medium-emphasis cu-links">
+      <p class="text-body-2 text-medium-emphasis cu-links">
         Con pocas ventas, una sola grande mueve el promedio. La publicación no trae cifra de
         Montevideo.
         <a :href="LAND_FIELD_SALES.url" target="_blank" rel="noopener">Informe de DIEA (PDF)</a>.

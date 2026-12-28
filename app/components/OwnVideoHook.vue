@@ -221,7 +221,6 @@ function onLink(linkKind: 'channel' | 'page') {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.45;
-  max-width: 60ch;
 }
 
 .own-video__actions {

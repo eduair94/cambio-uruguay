@@ -19,7 +19,7 @@
     <!-- Three regimes -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Tres regímenes, no uno</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Antes de contar años, mirá de qué deuda estamos hablando. El plazo cambia por completo.
       </p>
       <VRow>

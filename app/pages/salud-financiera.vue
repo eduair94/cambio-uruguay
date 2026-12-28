@@ -588,7 +588,6 @@ useHead(() => ({
 }
 
 .salud-intro {
-  max-width: 780px;
   line-height: 1.6;
 }
 

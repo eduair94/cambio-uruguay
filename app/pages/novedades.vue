@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="nov-page py-6 py-md-10 cu-prose">
+  <VContainer class="nov-page py-6 py-md-10">
     <header class="nov-hero mb-8">
       <ShareButtons corner />
       <p class="nov-eyebrow mb-2">Cambio Uruguay · actualizado el {{ lastUpdated }}</p>
@@ -184,7 +184,6 @@ defineOgImageComponent('Cambio', {
   color: var(--cu-primary-ink);
 }
 .nov-lead {
-  max-width: 65ch;
   line-height: 1.6;
 }
 

@@ -2096,9 +2096,6 @@ useHead(() => ({
 .rental-page__unavailable {
   padding-block: 24px 80px;
 }
-.rental-page__unavailable-text {
-  max-width: 65ch;
-}
 .rental-page__unavailable h1 {
   margin-bottom: 12px;
 }

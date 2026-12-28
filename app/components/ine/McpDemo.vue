@@ -557,7 +557,6 @@ onMounted(() => {
 }
 
 .ine-demo__intro {
-  max-width: 68ch;
   margin: 8px 0 0;
   color: rgba(var(--v-theme-on-surface), 0.76);
 }

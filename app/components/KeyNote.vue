@@ -70,7 +70,6 @@ withDefaults(
   display: grid;
   gap: 8px;
   min-width: 0;
-  max-width: var(--cu-measure);
   line-height: 1.7;
 }
 .key-note__title {

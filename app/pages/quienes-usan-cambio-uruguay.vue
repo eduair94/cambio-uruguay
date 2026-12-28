@@ -4,7 +4,7 @@
       <ShareButtons corner />
       <p class="showcase__eyebrow">Casos reales · verificados</p>
       <h1 class="cu-page-title mb-3">Quién usa las cotizaciones de Cambio Uruguay</h1>
-      <p class="text-body-1 showcase__lead mb-4">
+      <p class="text-body-1 mb-4">
         Diarios, sitios de noticias, apps y paneles muestran las cotizaciones que publicamos. Acá
         están los que se pueden ir a ver, con lo que dicen de su fuente, y lo que muestran los
         registros de la API sin poner nombres. Si querés lo mismo en tu sitio, el widget y la API
@@ -35,7 +35,7 @@
     <!-- 1. Públicos, con su pie textual -->
     <section class="cu-gap-below" aria-labelledby="publicos-title">
       <h2 id="publicos-title" class="cu-section-title mb-1">En sitios que se pueden visitar</h2>
-      <p class="text-body-2 text-medium-emphasis mb-4 showcase__lead">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         Cada uno muestra nuestras cotizaciones y lo dice. La cita es lo que escribieron ellos, tal
         cual; la fecha es la del día en que lo vimos publicado.
       </p>
@@ -69,7 +69,7 @@
       <h2 id="integraciones-title" class="cu-section-title mb-1">
         Integraciones que no muestran su nombre
       </h2>
-      <p class="text-body-2 text-medium-emphasis mb-4 showcase__lead">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         Entre el {{ formatDate(INTEGRATIONS_WINDOW.from) }} y el
         {{ formatDate(INTEGRATIONS_WINDOW.to) }}, los registros del servidor de la API mostraron
         estos usos, además de los de arriba. No los nombramos: no nos citan en público y no nos toca
@@ -88,7 +88,7 @@
     <!-- 3. El widget, en vivo -->
     <section class="cu-gap-below" aria-labelledby="widget-title">
       <h2 id="widget-title" class="cu-section-title mb-1">Las cotizaciones del día en tu sitio</h2>
-      <p class="text-body-2 text-medium-emphasis mb-4 showcase__lead">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         Lo que hacen a mano los diarios de arriba, en una línea de código: un recuadro que se
         actualiza solo cada 10 minutos, con el mejor precio del mercado o la pizarra del Banco
         República, y el dólar, el euro, el real y el peso argentino que elijas. Así se ven dos de
@@ -126,7 +126,7 @@
     <!-- 4. Catálogos -->
     <section class="cu-gap-below" aria-labelledby="catalogos-title">
       <h2 id="catalogos-title" class="cu-section-title mb-1">Catálogos que listan la API</h2>
-      <p class="text-body-2 text-medium-emphasis mb-4 showcase__lead">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         Directorios de APIs que la revisaron y la sumaron.
       </p>
       <SurfaceCard>
@@ -259,10 +259,6 @@ useHead(() => ({
   text-transform: uppercase;
   color: var(--cu-primary-ink);
   margin-bottom: 8px;
-}
-
-.showcase__lead {
-  max-width: 72ch;
 }
 
 .showcase__name {

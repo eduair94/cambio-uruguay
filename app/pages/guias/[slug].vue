@@ -540,7 +540,6 @@ useHead({
   margin-block: 0;
 }
 .guide-blocks > :deep(:is(p, ul)) {
-  max-width: var(--cu-measure);
   line-height: 1.7;
 }
 

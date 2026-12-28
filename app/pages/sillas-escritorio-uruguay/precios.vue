@@ -180,7 +180,6 @@ useHead(() => ({
 }
 
 .prices-close p {
-  max-width: 62ch;
   margin: 12px 0 0;
   line-height: 1.65;
   opacity: 0.78;

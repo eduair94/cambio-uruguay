@@ -110,7 +110,7 @@ Lo comparten las páginas de alquiler y de venta: cada una pone su texto y su gu
 
     <section id="como-leer" class="cu-gap-above" aria-labelledby="depositos-leer">
       <h2 id="depositos-leer" class="cu-section-title mt-0 mb-3">Cómo leer estos datos</h2>
-      <ul class="cu-list cu-measure">
+      <ul class="cu-list">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no contratos firmados. El precio
           típico es el del medio: la mitad pide menos y la mitad pide más.

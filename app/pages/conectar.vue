@@ -31,7 +31,7 @@
       </VCol>
     </VRow>
 
-    <div class="mt-8" style="max-width: 640px">
+    <div class="mt-8">
       <McpConfigCard />
     </div>
   </VContainer>

@@ -1117,7 +1117,6 @@ function fmtDate(iso: string): string {
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
-  max-width: 760px;
   line-height: 1.6;
   font-size: 1rem;
   margin-bottom: 0.5rem;

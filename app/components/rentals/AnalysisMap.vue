@@ -684,7 +684,6 @@ onBeforeUnmount(() => {
 }
 .analysis-map p {
   margin-top: 10px;
-  max-width: 75ch;
   font-size: 0.875rem;
   line-height: 1.6;
 }

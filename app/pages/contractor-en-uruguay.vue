@@ -25,7 +25,7 @@
     <!-- Calculator -->
     <section id="la-cuenta" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Cuánto tenés que facturar para empatar?</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Un dependiente cobra <strong>trece sueldos al año</strong> contando el aguinaldo. Facturar
         exactamente el nominal ya te deja abajo, y eso es <em>antes</em> de impuestos.
       </p>
@@ -117,7 +117,7 @@
     <!-- Lost benefits -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Lo que no viene con la facturación</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         No es un argumento en contra —muchas veces la tarifa compensa de sobra— pero es lo que hay
         que sumarle al sueldo del otro lado para comparar en serio. Y si el trabajo en relación de
         dependencia es remoto, la

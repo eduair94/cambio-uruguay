@@ -37,13 +37,13 @@
           suelo.
         </li>
       </BulletList>
-      <p class="cu-measure">
+      <p>
         Lo probamos con 5.121 lotes: calculamos cuánto pediría cada uno a partir de los avisos de
         otros anunciantes. Cuando los parecidos piden precios cercanos entre sí, la mitad de las
         veces la diferencia con el precio real del aviso fue de 19 % o menos; contando todos los
         casos, de 28 %.
       </p>
-      <p class="cu-measure cu-links">
+      <p class="cu-links">
         Por eso, sin otro motivo, un terreno recién es una oportunidad cuando pide al menos 20 %
         menos.
         <NuxtLink :to="localePath(`${LAND_DEALS_PATH}#motivos`)"
@@ -100,7 +100,7 @@
           embargos.
         </StepListItem>
       </StepList>
-      <p class="cu-measure cu-links">
+      <p class="cu-links">
         Cada paso, con costos y dónde se pide, está en
         <NuxtLink :to="localePath(LAND_GUIDE)">qué mirar antes de comprar un terreno</NuxtLink>.
       </p>

@@ -56,7 +56,6 @@ withDefaults(
   /* Una URL larga en un paso ensanchaba la lista entera en el celular. */
   min-width: 0;
   overflow-wrap: anywhere;
-  max-width: 72ch;
   padding-top: 1px;
   line-height: 1.5;
 }

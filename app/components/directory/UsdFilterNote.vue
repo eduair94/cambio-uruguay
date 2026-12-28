@@ -16,7 +16,6 @@
 
 <style scoped>
 .usd-note {
-  max-width: 72ch;
   margin: 0 0 12px;
   font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

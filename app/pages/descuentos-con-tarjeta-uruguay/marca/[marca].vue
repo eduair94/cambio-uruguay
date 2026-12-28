@@ -26,8 +26,8 @@
             descuento
           </span>
         </div>
-        <p v-if="summary" class="text-body-1 mt-0 mb-2 brand-page__prose">{{ summary }}</p>
-        <p class="text-body-1 text-medium-emphasis mt-0 mb-0 brand-page__prose">{{ intro }}</p>
+        <p v-if="summary" class="text-body-1 mt-0 mb-2">{{ summary }}</p>
+        <p class="text-body-1 text-medium-emphasis mt-0 mb-0">{{ intro }}</p>
       </header>
 
       <!-- El veredicto: si la tarjeta que tengo en el bolsillo sirve en esta marca. Client-only:
@@ -469,9 +469,3 @@ useHead(() => {
   }
 })
 </script>
-
-<style scoped>
-.brand-page__prose {
-  max-width: 68ch;
-}
-</style>

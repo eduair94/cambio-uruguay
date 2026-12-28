@@ -27,7 +27,7 @@
     <!-- La cuenta, en vivo -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cuánto es hoy, en pesos</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
+      <p class="text-medium-emphasis mb-5">
         Los topes están escritos en Unidades Indexadas, así que en pesos se mueven todos los meses.
         Con la UI en
         <strong>{{ formatUi(valorUi) }}</strong>
@@ -68,13 +68,13 @@
           </div>
         </div>
 
-        <p class="calc-note text-caption text-medium-emphasis mb-0">
+        <p class="text-caption text-medium-emphasis mb-0">
           <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />{{ resultado.explicacion }}
         </p>
       </VCard>
 
       <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
-        <p class="note-text mb-0">
+        <p class="mb-0">
           <VIcon icon="mdi-calendar-alert" color="warning" size="18" class="mr-1" />
           <strong>Ojo con qué UI se usa.</strong> No es la del día en que firmás. El artículo 35
           cierra diciendo que los valores en unidades indexadas «se convertirán considerando la
@@ -88,7 +88,7 @@
     <!-- Los dos quiebres -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Por qué el tope no crece indefinidamente</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
+      <p class="text-medium-emphasis mb-5">
         Como se aplica la condición más favorable de las dos, la curva tiene dos quiebres que casi
         nadie menciona. Hasta los 4.000.000 UI de operación manda siempre el tope fijo, porque el
         5&nbsp;% todavía no llega a las 200.000 UI. Y desde los 9.000.000 UI el techo se congela: el
@@ -120,7 +120,7 @@
       </VTable>
 
       <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
-        <p class="note-text mb-0">
+        <p class="mb-0">
           <VIcon icon="mdi-content-cut" color="warning" size="18" class="mr-1" />
           <strong>Fraccionar no sirve.</strong> El artículo 37 es explícito: para determinar los
           montos «se sumarán los importes de todos los pagos en que se haya fraccionado la operación
@@ -134,7 +134,7 @@
       <h2 class="cu-section-title mb-2">
         Si leíste que los autos y las casas tienen su propia regla, está viejo
       </h2>
-      <p class="section-intro text-medium-emphasis mb-5">
+      <p class="text-medium-emphasis mb-5">
         La Ley 19.210 original traía regímenes separados para vender bienes, autos e inmuebles. La
         LUC los borró de un saque en 2020 y casi nadie actualizó lo que había escrito: hoy hay
         <strong>un solo artículo</strong>, el 35, y vale para todo por igual.
@@ -157,7 +157,7 @@
     <!-- Excepciones -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cuándo el tope no aplica</h2>
-      <p class="section-intro text-medium-emphasis mb-5">
+      <p class="text-medium-emphasis mb-5">
         El artículo 38 deja fuera las operaciones en las que una de las partes es una entidad
         financiera regulada por el Banco Central. Para este sitio importa una en particular:
         <strong>cambiar dólares en una casa de cambio no está alcanzado por el tope</strong>.
@@ -170,7 +170,7 @@
         </li>
       </ul>
 
-      <p class="section-intro text-medium-emphasis mt-5 mb-0">
+      <p class="text-medium-emphasis mt-5 mb-0">
         Eso no vuelve invisible la operación: las casas de cambio tienen sus propias obligaciones de
         registro y de prevención de lavado. Sólo significa que el techo del artículo 35 no es lo que
         te limita ahí. Mirá también
@@ -192,14 +192,14 @@
           <span class="cu-formula-op">→</span>
           <span class="cu-term cu-term-result">el mayor de los dos</span>
         </div>
-        <p class="formula-note mb-3">
+        <p class="mb-3">
           Es una multa <em>máxima</em>: el artículo 46 dice que «podrá alcanzar al mayor» de esos
           dos valores, y lo que se aplique en cada caso lo fija la reglamentación. Con la UI de hoy,
           el piso de 10.000 UI equivale a
           <strong>{{ formatPesos(uiAPesos(MULTA_PISO_UI, valorUi)) }}</strong
           >.
         </p>
-        <p class="formula-note mb-0">
+        <p class="mb-0">
           <strong>Responden los dos lados.</strong> El mismo artículo hace responsables «en forma
           solidaria tanto quienes paguen como quienes reciban dichos pagos». La única excepción son
           los honorarios profesionales y los pagos a trabajadores fuera de la relación de
@@ -408,14 +408,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-/* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
-   cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.section-intro,
-.formula-note,
-.note-text,
-.calc-note {
-  max-width: 72ch;
-}
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
 }
@@ -476,7 +468,6 @@ useHead(() => ({
   margin-top: 0;
   display: grid;
   gap: 10px;
-  max-width: 78ch;
 }
 .excepciones li {
   display: flex;

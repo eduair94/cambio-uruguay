@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="boleto py-6 cu-prose">
+  <VContainer class="boleto py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -46,7 +46,7 @@
     <!-- Con tarjeta -->
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-2">Tarifas con tarjeta STM</h2>
-      <p class="section-intro text-medium-emphasis mb-3">
+      <p class="text-medium-emphasis mb-3">
         Dinero electrónico o pospago. El orden es el de la tabla oficial, para que se pueda cotejar
         renglón a renglón.
       </p>
@@ -108,7 +108,7 @@
     <!-- El sobreprecio -->
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-2">Cuánto más sale pagar en efectivo</h2>
-      <p class="section-intro text-medium-emphasis mb-3">
+      <p class="text-medium-emphasis mb-3">
         Es la única cuenta propia de esta página, y está hecha restando los dos precios publicados
         de cada renglón. En los boletos urbanos el efectivo sale entre
         <strong>{{ porcentaje(sobreprecioMinimoUrbano) }}</strong> y
@@ -142,7 +142,7 @@
         </tbody>
       </VTable>
 
-      <p class="note-text mb-3">
+      <p class="mb-3">
         La <strong>combinación metropolitana</strong> es el único boleto de la tabla que cuesta lo
         mismo de las dos formas: {{ pesos(metropolitana.conTarjeta) }} con tarjeta y
         {{ pesos(metropolitana.enEfectivo) }} en efectivo.
@@ -164,7 +164,7 @@
     <!-- Suburbano -->
     <section id="suburbano" class="cu-gap-below">
       <h2 class="cu-block-title mb-2">Boleto suburbano: cuánto sale según la distancia</h2>
-      <p class="section-intro text-medium-emphasis mb-3">
+      <p class="text-medium-emphasis mb-3">
         El ómnibus que sale de Montevideo hacia Canelones o San José no usa la tabla de la
         Intendencia: el precio lo fija el Ministerio de Transporte por kilómetros. Desde el
         <strong>{{ suburbanoDesde }}</strong> el viaje más corto que cruza el límite sale
@@ -210,13 +210,13 @@
         </tbody>
       </VTable>
 
-      <p class="note-text mb-3">
+      <p class="mb-3">
         Para jubilados y pensionistas comprendidos en el Decreto 371/018 el viaje mínimo es de
         <strong>{{ pesos(SUBURBANO_JUBILADOS_MINIMO) }}</strong
         >. Algunas líneas tienen además viajes zonales más baratos dentro de una misma localidad: la
         lista completa está en la resolución.
       </p>
-      <p class="note-text mb-3">
+      <p class="mb-3">
         <strong>Desde el {{ recargoDesde }}, pagar en efectivo cuesta más.</strong> La misma
         resolución fija un recargo del {{ SUBURBANO_RECARGO_EFECTIVO_PCT }} % sobre estos precios
         para el boleto en efectivo; con medios electrónicos se sigue pagando el precio común.
@@ -233,7 +233,7 @@
     <!-- TUS -->
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-2">Boleto TUS: la devolución del MIDES</h2>
-      <p class="section-intro text-medium-emphasis mb-3">
+      <p class="text-medium-emphasis mb-3">
         Para quienes tienen la Tarjeta Uruguay Social del Ministerio de Desarrollo Social, la
         Intendencia devuelve parte del boleto a mes vencido, y cuánto depende del tipo de viaje. Los
         tres valores son los publicados.
@@ -264,7 +264,7 @@
     <!-- Costo de las tarjetas -->
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-2">Qué cuesta la tarjeta, y qué cuesta reponerla</h2>
-      <p class="section-intro text-medium-emphasis mb-3">
+      <p class="text-medium-emphasis mb-3">
         La Intendencia publica este precio <em>en viajes comunes</em>, no en pesos: así no queda
         viejo cuando cambia la tarifa. Sube con cada reposición, que es la parte que suele
         sorprender.
@@ -299,18 +299,18 @@
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-circle-outline" color="warning" class="mr-3 mt-1" />
           <div>
-            <p class="note-text mb-2">
+            <p class="mb-2">
               <strong>Tarifas del interior.</strong> El STM es el sistema de Montevideo y ésta es la
               tabla de su Intendencia. Las urbanas de cada departamento las fija su propia
               intendencia y las de larga distancia el MTOP: son otras fuentes.
             </p>
-            <p class="note-text mb-2">
+            <p class="mb-2">
               <strong>Una tarifa del año que viene.</strong> El ajuste publicado rige desde el
               {{ vigenciaLarga }} y el siguiente no está resuelto. Ajustar estos precios por
               inflación daría una tabla verosímil y sería una cifra nuestra con cara de dato
               oficial.
             </p>
-            <p class="note-text mb-0">
+            <p class="mb-0">
               <strong>Qué líneas son «diferencial», resuelto.</strong> La propia página oficial
               enumera dos conjuntos distintos: con tarjeta dice «{{
                 DIFERENCIAL_DISCREPANCIA.conTarjeta
@@ -540,14 +540,7 @@ useHead(() => ({
 .lead {
   font-size: 1.075rem;
   line-height: 1.6;
-  max-width: 72ch;
   margin-top: 0;
-}
-.section-intro,
-.note-text,
-.table-note,
-.sources-note {
-  max-width: 76ch;
 }
 .table-note,
 .sources-note {

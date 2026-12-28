@@ -11,8 +11,8 @@
       <h1 class="cu-page-title mb-3">
         Salario real en Uruguay: ¿los sueldos le ganan a la inflación?
       </h1>
-      <p v-if="verdictText" class="text-body-1" style="max-width: 68ch">{{ verdictText }}</p>
-      <p v-if="sectorText" class="text-body-2 text-medium-emphasis" style="max-width: 68ch">
+      <p v-if="verdictText" class="text-body-1">{{ verdictText }}</p>
+      <p v-if="sectorText" class="text-body-2 text-medium-emphasis">
         {{ sectorText }}
       </p>
     </header>
@@ -27,7 +27,7 @@
           </VCard>
         </VCol>
       </VRow>
-      <p class="text-caption text-medium-emphasis mt-2" style="max-width: 68ch">
+      <p class="text-caption text-medium-emphasis mt-2">
         La inflación es la de los mismos doce meses, medida por el IPC que publica el INE.
         {{ asOfLabel }}
       </p>
@@ -35,7 +35,7 @@
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Mes a mes: cuánto ganó o perdió cada sector en un año</h2>
-      <p class="text-body-2 mb-3" style="max-width: 68ch">
+      <p class="text-body-2 mb-3">
         Cada fila compara el salario real de ese mes con el del mismo mes del año anterior.
         Positivo: los sueldos subieron más que los precios.
       </p>
@@ -69,7 +69,7 @@
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Desde 2015</h2>
-      <p class="text-body-2 mb-3" style="max-width: 68ch">
+      <p class="text-body-2 mb-3">
         Índice de salario real del INE (julio de 2008 = 100): si la línea sube, el sueldo promedio
         compra más que antes. Los saltos de enero y julio son los ajustes de los convenios.
       </p>
@@ -89,7 +89,7 @@
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Año por año</h2>
-      <p class="text-body-2 mb-3" style="max-width: 68ch">
+      <p class="text-body-2 mb-3">
         Promedio del salario real de cada año contra el del año anterior. Sólo años completos.
       </p>
       <div class="table-wrap">
@@ -114,12 +114,12 @@
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">Cómo leer estos números</h2>
-      <p class="text-body-2 mb-3" style="max-width: 68ch">
+      <p class="text-body-2 mb-3">
         El salario real es el sueldo medido por lo que alcanza a comprar. El INE lo calcula con el
         Índice Medio de Salarios de trabajadores dependientes permanentes del sector formal, público
         y privado, y lo ajusta por el IPC. Tu aumento depende de tu convenio.
       </p>
-      <ul class="facts text-body-2" style="max-width: 68ch">
+      <ul class="facts text-body-2">
         <li v-if="data">
           Hoy el salario real promedio está <strong>{{ pct(data.vsBase) }}</strong> por encima de
           julio de 2008, el mes que el INE usa como base.
@@ -144,7 +144,7 @@
 
     <section class="mb-8">
       <h2 class="cu-section-title mb-3">¿Y tu sueldo?</h2>
-      <p class="text-body-2 mb-3" style="max-width: 68ch">
+      <p class="text-body-2 mb-3">
         Para saber si a vos te alcanzó, compará tu aumento con la inflación del mismo período y mirá
         cuánto te corresponde por laudo.
       </p>

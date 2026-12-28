@@ -576,7 +576,6 @@ function downloadCsv() {
 }
 .market-details p {
   margin-top: 10px;
-  max-width: 75ch;
   font-size: var(--cu-font-list);
   line-height: 1.65;
 }
@@ -709,7 +708,6 @@ function downloadCsv() {
   list-style: none;
   padding: 0;
   margin-top: 24px !important;
-  max-width: 780px;
 }
 .market-details__coverage li {
   margin-top: 19px;
@@ -742,7 +740,6 @@ function downloadCsv() {
   list-style: none;
   padding: 0;
   margin-top: 16px !important;
-  max-width: 780px;
 }
 .market-details__sources li {
   display: flex;

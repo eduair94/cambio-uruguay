@@ -490,7 +490,6 @@ useHead({
 
 <style scoped>
 .blue-page__lead {
-  max-width: 68ch;
   line-height: 1.7;
   font-size: var(--cu-font-lead);
 }
@@ -500,7 +499,6 @@ useHead({
   min-width: 0;
 }
 .blue-page__prose {
-  max-width: 72ch;
   line-height: 1.8;
 }
 .blue-page__prose p {

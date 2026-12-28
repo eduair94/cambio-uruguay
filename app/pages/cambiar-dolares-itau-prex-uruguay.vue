@@ -682,7 +682,6 @@ useHead(() => ({
   font-size: var(--cu-font-lead);
   line-height: 1.6;
   color: var(--ip-muted);
-  max-width: 60ch;
   margin: 0 0 24px;
 }
 .ip-gain {
@@ -828,7 +827,6 @@ useHead(() => ({
   font-size: 0.875rem;
   color: var(--ip-muted);
   line-height: 1.6;
-  max-width: 72ch;
 }
 
 @media (max-width: 900px) {

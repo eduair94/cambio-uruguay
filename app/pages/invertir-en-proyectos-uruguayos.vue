@@ -443,7 +443,6 @@ useHead(() => ({
 }
 
 .proyectos-intro {
-  max-width: 780px;
   line-height: 1.6;
 }
 .proyecto-caution {

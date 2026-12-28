@@ -384,7 +384,6 @@ const readDate = computed(() =>
 
 .spd-note {
   margin: 0 0 28px;
-  max-width: 72ch;
   font-size: 0.875rem;
   line-height: 1.6;
   color: var(--spd-muted);

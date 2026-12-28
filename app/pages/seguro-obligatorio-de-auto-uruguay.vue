@@ -20,7 +20,7 @@
         SEGURO OBLIGATORIO
       </VChip>
       <h1 class="cu-page-title mb-4">Seguro obligatorio de auto (SOA) en Uruguay</h1>
-      <p class="text-body-1 soa-intro mb-4">
+      <p class="text-body-1 mb-4">
         El SOA es obligatorio para circular y cubre el daño personal, la lesión o la muerte de un
         <strong>tercero</strong>. Las dos cosas que más se malinterpretan: no paga los daños del
         vehículo, y <strong>no te cubre a vos</strong> — la ley saca de la condición de tercero al
@@ -60,7 +60,7 @@
 
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">A quién no le paga este seguro</h2>
-      <p class="text-body-2 text-medium-emphasis soa-block mb-4">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         El artículo 6 enumera quiénes <em>no</em> son terceros. No es una letra chica de la póliza:
         es la ley, y rige igual en cualquier aseguradora.
       </p>
@@ -80,7 +80,7 @@
 
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Qué cubre, y qué sorprende que cubra</h2>
-      <p class="text-body-2 text-medium-emphasis soa-block mb-4">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         La indemnización es por la persona, nunca por la chapa. Pero no exige que haya culpa de
         nadie.
       </p>
@@ -104,7 +104,7 @@
 
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Si el otro no tenía seguro, o se fue</h2>
-      <p class="text-body-2 text-medium-emphasis soa-block mb-4">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         La ley prevé el caso y el damnificado cobra igual. Lo que cambió con el tiempo es quién
         paga.
       </p>
@@ -148,7 +148,7 @@
 
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Circular sin SOA</h2>
-      <p class="text-body-2 text-medium-emphasis soa-block mb-4">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         La multa no está fijada en pesos sino en veces el precio del propio seguro, así que acá va
         la regla y no una cuenta nuestra.
       </p>
@@ -168,7 +168,7 @@
 
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Qué vehículos no lo necesitan</h2>
-      <p class="text-body-2 text-medium-emphasis soa-block mb-4">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         La lista del artículo 3 es corta y cerrada. Un ciclomotor que circula por la vía pública no
         está en ella.
       </p>
@@ -188,7 +188,7 @@
 
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">El tope cambió dos veces, y ya no cambia</h2>
-      <p class="text-body-2 text-medium-emphasis soa-block mb-4">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         Los dos primeros tramos se siguen citando como si fueran el tope de hoy. La escalera del
         artículo 8 terminó: el único vigente es el último.
       </p>
@@ -224,7 +224,7 @@
 
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Lo que esta página no publica</h2>
-      <ProseText class="text-body-2 soa-block mb-0">
+      <ProseText class="text-body-2 mb-0">
         <p>
           Cuánto sale un SOA. No hay una cifra oficial que citar, y una cuenta propia no sería un
           precio: sería una estimación nuestra con apariencia de dato.
@@ -463,11 +463,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.soa-intro,
-.soa-block {
-  max-width: 68ch;
-}
-
 .soa-detail {
   margin-top: 0.25rem;
 }

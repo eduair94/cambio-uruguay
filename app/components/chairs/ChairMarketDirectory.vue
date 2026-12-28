@@ -563,7 +563,6 @@ const ratingAria = (product: ChairCatalogCard): string =>
 
 .market-lead {
   margin: 8px 0 0;
-  max-width: 62ch;
   opacity: 0.82;
 }
 

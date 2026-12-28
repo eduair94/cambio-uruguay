@@ -109,7 +109,6 @@ async function copy() {
   padding-top: 4px;
 }
 .answer {
-  max-width: 72ch;
   font-size: 0.95rem;
   line-height: 1.6;
   overflow-wrap: anywhere;

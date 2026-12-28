@@ -18,7 +18,7 @@
     <!-- Routing -->
     <section id="organismos" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">El organismo que te corresponde</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Defensa del Consumidor es el default. Los servicios regulados tienen el suyo.
       </p>
       <VRow>
@@ -57,7 +57,7 @@
           </VCard>
         </VCol>
       </VRow>
-      <p class="text-body-2 text-medium-emphasis mt-5 mb-0" style="max-width: 72ch">
+      <p class="text-body-2 text-medium-emphasis mt-5 mb-0">
         Los cinco toman reclamos contra una empresa. Si del otro lado no hay una empresa sino una
         persona —alguien publicó un video tuyo sin tu consentimiento—, ninguno de los cinco es
         competente: ese caso va a la Unidad Reguladora y de Control de Datos Personales, que es
@@ -66,7 +66,7 @@
           Cómo se pide el retiro del video y qué plazos corren</NuxtLink
         >.
       </p>
-      <p class="text-body-2 text-medium-emphasis mt-4 mb-0" style="max-width: 72ch">
+      <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
         Y hay un caso que tampoco es ninguno de los cinco porque del otro lado no hay una empresa:
         la luminaria apagada de tu cuadra, la boca de tormenta tapada o el contenedor quemado. Eso
         lo atiende la Intendencia por su propio sistema de reclamos, con su número y su expediente.
@@ -80,7 +80,7 @@
     <!-- Deadlines -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Los plazos no son el mismo</h2>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-4">
         Es el detalle que hace perder la instancia: uno cuenta días hábiles y el otro días corridos.
       </p>
       <VCard variant="flat" class="cu-panel pa-0">
@@ -107,7 +107,7 @@
     <!-- BCU limits -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Lo que el Banco Central no puede hacer</h2>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-4">
         Vale la pena saberlo antes de poner la expectativa ahí. El BCU lo dice expresamente.
       </p>
       <VCard variant="flat" class="cu-panel cannot-card pa-5">

@@ -216,7 +216,7 @@ ficha técnica, historia de precio, comparación, parecidas).
           Según la ficha del aviso en {{ moto.sourceName }}, leída el
           {{ motoLongDate(moto.specs?.readAt) }}. La cargó el vendedor; no la verificamos.
         </p>
-        <VTable density="compact" class="moto-specs__table">
+        <VTable density="compact">
           <tbody>
             <tr v-for="row in specRows" :key="row.label">
               <th scope="row">{{ row.label }}</th>
@@ -534,9 +534,6 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-.moto-specs__table {
-  max-width: 560px;
 }
 @media (min-width: 600px) {
 }

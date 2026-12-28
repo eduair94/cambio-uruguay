@@ -6,7 +6,7 @@ STORY: la serie por zona, tipo y dormitorios; cómo se mide; a dónde seguir; FA
 FORM: página de lectura con un explorador; el estado vive en la URL.
 -->
 <template>
-  <VContainer class="cu-prose page py-6 py-md-10">
+  <VContainer class="page py-6 py-md-10">
     <RentalsFamilyHeader
       :trail="crumbTrail"
       title="Cuánto se mueve el precio de los alquileres en Uruguay"

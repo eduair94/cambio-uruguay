@@ -946,7 +946,6 @@ useHead(() => ({
   color: #f4f8ff;
 }
 .hero-lead {
-  max-width: 74ch;
   margin-top: 0;
   color: rgba(244, 248, 255, 0.88);
 }
@@ -969,7 +968,6 @@ useHead(() => ({
 }
 .section-lead {
   margin-top: 0;
-  max-width: 80ch;
 }
 .alert-title {
   margin-top: 0;

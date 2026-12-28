@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="suplemento-page py-6 cu-prose">
+  <VContainer class="suplemento-page py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -11,7 +11,7 @@
     <div class="text-overline text-medium-emphasis mb-2">BPS · Ley 20.130</div>
     <h1 class="cu-page-title mb-3">Suplemento solidario del BPS: quién lo cobra y cuánto</h1>
 
-    <p class="text-body-1 mb-6" style="max-width: 68ch">
+    <p class="text-body-1 mb-6">
       Es un complemento para las pasividades bajas del régimen nuevo (Ley 20.130): el BPS paga la
       diferencia entre un valor base de {{ formatUYU(BASE_2026, 0) }} y el
       {{ DEDUCTION_PCT }}&nbsp;% de lo que ya cobrás, junto con la jubilación o pensión.
@@ -19,7 +19,7 @@
 
     <!-- Calculadora -->
     <h2 class="cu-block-title mb-2">Calculá tu suplemento estimado</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Es una estimación: el BPS considera todos tus ingresos, y esta cuenta sólo cubre la jubilación
       o pensión de origen y un otro ingreso declarado.
     </p>
@@ -90,7 +90,7 @@
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6">
       {{ RESIDENCY_RULE }}
     </VAlert>
-    <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-6">
       Con una jubilación baja y sin casa propia, el BPS también tiene viviendas y alquileres para
       pasivos:
       <NuxtLink :to="localePath('/guias/viviendas-para-jubilados-bps-uruguay')" class="cu-link">
@@ -100,7 +100,7 @@
 
     <!-- Cómo se calcula -->
     <h2 class="cu-block-title mb-2">Cómo se calcula</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Valor base menos el {{ DEDUCTION_PCT }}&nbsp;% de tus prestaciones previsionales. Estos
       ejemplos salen de la misma fórmula que usa la calculadora, sin otros ingresos.
     </p>
@@ -161,7 +161,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Contrastado contra el BPS. Última lectura: {{ verifiedAt }}.
     </p>
     <ul class="sources mb-6">

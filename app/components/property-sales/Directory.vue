@@ -973,7 +973,6 @@ if (closed) {
 }
 .sales-directory__header > p {
   margin-top: 12px;
-  max-width: 850px;
   line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.75);
 }

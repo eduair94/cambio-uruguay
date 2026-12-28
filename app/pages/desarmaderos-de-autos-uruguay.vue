@@ -87,7 +87,7 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
       </div>
 
       <CollapsibleSection id="fuentes" title="De dónde salen los datos y qué no verificamos">
-        <div class="cu-prose dz-prose">
+        <div class="dz-prose">
           <p>
             Son los negocios con ficha en Google Maps que se llaman a sí mismos desarmadero,
             autopartes o repuestos usados.
@@ -144,7 +144,7 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
       </p>
     </section>
 
-    <section id="antes-de-comprar" class="dz-block cu-prose" aria-labelledby="dz-comprar-title">
+    <section id="antes-de-comprar" class="dz-block" aria-labelledby="dz-comprar-title">
       <h2 id="dz-comprar-title" class="cu-section-title mb-3">
         Qué pedir al comprar una pieza usada
       </h2>
@@ -177,7 +177,7 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
       </BulletList>
     </section>
 
-    <section id="vender" class="dz-block cu-prose" aria-labelledby="dz-vender-title">
+    <section id="vender" class="dz-block" aria-labelledby="dz-vender-title">
       <h2 id="dz-vender-title" class="cu-section-title mb-3">
         Si tenés un auto para vender por partes
       </h2>
@@ -389,7 +389,6 @@ useHead({
   margin-bottom: 12px;
 }
 .dz-lead {
-  max-width: 72ch;
   margin-bottom: 8px;
   line-height: 1.55;
 }

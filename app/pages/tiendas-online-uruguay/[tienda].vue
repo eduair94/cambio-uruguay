@@ -555,7 +555,6 @@ useHead(() => ({
   margin: 0;
 }
 .lead {
-  max-width: 68ch;
   font-size: 1.075rem;
 }
 .tienda-section {

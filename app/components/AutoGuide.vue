@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="autoguide-page py-8 py-md-12 cu-prose">
+  <VContainer class="autoguide-page py-8 py-md-12">
     <header class="mb-6 mb-md-8">
       <ShareButtons corner :url="canonicalUrl" :text="guide.title" />
       <VChip class="mb-3" color="primary" size="small" variant="tonal">

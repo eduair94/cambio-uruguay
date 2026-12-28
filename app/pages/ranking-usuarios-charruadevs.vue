@@ -340,7 +340,6 @@ useSeoMeta({
 .dek {
   font-size: var(--cu-font-lead);
   line-height: 1.6;
-  max-width: 62ch;
   opacity: 0.9;
 }
 .kpis {
@@ -378,7 +377,6 @@ useSeoMeta({
   margin-bottom: 4px;
 }
 .lead {
-  max-width: 72ch;
   line-height: 1.6;
   margin-bottom: 16px;
   opacity: 0.9;

@@ -1151,7 +1151,6 @@ useHead(() => ({
 .car-declared__body {
   display: grid;
   gap: 8px;
-  max-width: 72ch;
 }
 .car-declared__label {
   margin: 0;

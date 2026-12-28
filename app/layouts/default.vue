@@ -984,23 +984,13 @@ useSchemaOrg([
    regla lleva `.container_custom` dos veces de especificidad para ganarles sin depender del orden.
    Lo que usa el ancho es lo que la página marca `cu-listing` (filtros, grilla, barra de la lista);
    todo lo demás es lectura y se queda en 1224, el ancho interior del pie del layout, alineado a la
-   izquierda con todo lo demás. Un párrafo suelto en esos bloques (la bajada del título, la entrada
-   de una sección) conserva los 56rem que tenía en la columna de 900. SIN scope por lo mismo que el
-   riel: el contenedor y sus hijos son de la página. */
+   izquierda con todo lo demás. SIN scope por lo mismo que el riel: el contenedor y sus hijos son de
+   la página. */
 .container_custom.container_custom--wide > .v-container {
   max-width: none;
 }
 .container_custom.container_custom--wide > .v-container > :not(.cu-listing) {
   max-width: 1224px;
-}
-.container_custom.container_custom--wide > .v-container > :not(.cu-listing) > p {
-  max-width: 56rem;
-}
-/* A block the page marks `cu-prose` (critical.css) reads at the site's measure, 72ch, not at
-   those 56rem (~100 characters): the rule above out-specifies the utility. */
-.container_custom.container_custom--wide > .v-container > .cu-prose:not(.cu-listing) > p,
-.container_custom.container_custom--wide > .v-container.cu-prose > :not(.cu-listing) > p {
-  max-width: 72ch;
 }
 
 /* Reading column: one width for every page, and the layout is the only one that sets it.
@@ -1009,7 +999,9 @@ useSchemaOrg([
       edges meet the blocks the layout appends after it.
    2. ~50 pages wrap their content in ONE centred column (`<VRow justify="center"><VCol md="10"
       lg="8|9">`), 837–942 px inside a 1224 px frame. That lone column takes the whole width, with or
-      without the ad rail. Its text keeps the site's measure (72ch, as `.cu-prose`).
+      without the ad rail, and so does its text: until 2026-12-27 paragraphs and lists stopped at
+      72ch under tables and cards of the full width, and every page looked cut short on the right.
+      tests/unit/textWidth.test.ts fails on a new cap.
       A page that is one short form and nothing else says so with `cu-form-column` on the row.
    Until 2026-12-21 a page could still set its own `max-width`: 125 did, with 20 different values
    (720 to 1440), so each page had its own edges. tests/unit/pageWidth.test.ts now fails on one, and
@@ -1031,34 +1023,6 @@ useSchemaOrg([
     > .v-col:only-child {
     flex: 0 0 100%;
     max-width: 100%;
-  }
-  .container_custom
-    > .v-container
-    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
-    > .v-col:only-child
-    :where(p, blockquote, ul:not([class]), ol:not([class])),
-  .container_custom
-    > :not(.v-container)
-    > .v-container
-    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
-    > .v-col:only-child
-    :where(p, blockquote, ul:not([class]), ol:not([class])) {
-    max-width: 72ch;
-  }
-}
-@layer vuetify-overrides.cu-reset {
-  .container_custom
-    > .v-container
-    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
-    > .v-col:only-child
-    :where(p.text-center, .text-center p),
-  .container_custom
-    > :not(.v-container)
-    > .v-container
-    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
-    > .v-col:only-child
-    :where(p.text-center, .text-center p) {
-    margin-inline: auto;
   }
 }
 </style>

@@ -620,7 +620,6 @@ useHead({
   }
 }
 .compare-header {
-  max-width: 820px;
   margin-bottom: 24px;
 }
 .compare-header h1 {
@@ -720,7 +719,6 @@ useHead({
   margin-bottom: 8px;
 }
 .compare-section__lead {
-  max-width: 72ch;
   margin-bottom: 16px;
   color: rgba(var(--v-theme-on-surface), var(--v-high-emphasis-opacity));
 }
@@ -733,10 +731,6 @@ useHead({
 }
 .compare-section__bar .compare-section__title {
   margin-bottom: 0;
-}
-
-.compare-method {
-  max-width: 820px;
 }
 .compare-method__limits {
   font-size: 0.95rem;

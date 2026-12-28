@@ -62,7 +62,7 @@
           </VBtn>
           <span class="text-body-2 text-medium-emphasis" role="status">{{ copyStatus }}</span>
         </div>
-        <p class="text-body-2 text-medium-emphasis cu-measure cu-links mt-4 mb-0">
+        <p class="text-body-2 text-medium-emphasis cu-links mt-4 mb-0">
           Es una estimación con precios publicados y promedios de sol, no un presupuesto. Reglas,
           tarifas y precios leídos el {{ verifiedAt }}. Antes de señar, pedí al menos dos
           presupuestos firmados por un técnico registrado en UTE: quién instala está en el
@@ -75,7 +75,7 @@
 
     <template #content>
       <h2 class="cu-block-title">Por qué no alcanza con mirar cuánto generan</h2>
-      <p class="cu-measure">
+      <p>
         En Uruguay UTE no te descuenta un kWh por cada kWh que entregás: te lo compra. Lo que usás
         en el momento te evita comprar energía a precio de tarifa más IVA. Lo que sobra UTE lo paga
         al precio de la tarifa <strong>sin IVA</strong> (<a
@@ -86,7 +86,7 @@
         >), con retención de impuestos. Por eso conviene usar la energía de día: cada kWh que
         aprovechás en la casa vale más que uno vendido.
       </p>
-      <p class="cu-measure">
+      <p>
         El ahorro que mostramos es la factura de antes, menos la de después, más lo que paga UTE.
         «Te conviene» quiere decir que recuperás la plata dentro de los 10 años que dura el contrato
         con UTE; «da justo», dentro de {{ TIGHT_PAYBACK_YEARS }}. Si después de pasarte a la tarifa
@@ -95,7 +95,7 @@
       </p>
 
       <h2 class="cu-block-title">Cuánto tardan en pagarse según tu consumo</h2>
-      <p class="cu-measure">
+      <p>
         Con la tarifa Simple, {{ solarNumber(exampleInputs.contractedKw) }} kW contratados, techo al
         norte en Montevideo, pago al contado, dólar a {{ formatUYU(exampleInputs.usdUyu) }} y el
         tamaño que más ahorra en cada caso. La columna de la tarifa supone
@@ -125,12 +125,12 @@
           </tr>
         </tbody>
       </VTable>
-      <p class="cu-measure mt-4">
+      <p class="mt-4">
         Con poco consumo no cierra por dos motivos: los primeros
         {{ simpleBrackets[0]!.upTo }} kWh de la Simple son los más baratos, y un sistema de tres
         paneles cuesta casi lo mismo que uno de cinco.
       </p>
-      <p class="cu-measure">
+      <p>
         Que el plazo salte de 10 a más de 13 años entre dos consumos parecidos no es un error. En el
         año {{ exampleInputs.assumptions.inverterYear }} suponemos un cambio de inversor: si para
         entonces la plata se había recuperado por poco, ese gasto la vuelve a dejar en rojo y
@@ -138,7 +138,7 @@
       </p>
 
       <h2 class="cu-block-title">De dónde sale el precio</h2>
-      <p class="cu-measure">
+      <p>
         De los sistemas conectados a la red que se ofrecen con precio publicado. Con ellos
         calculamos un costo fijo más un tanto por kWp. Son avisos, no presupuestos: el techo, la
         estructura y la distancia mueven el número. Si ya tenés uno, escribilo en «Afinar».
@@ -164,7 +164,7 @@
         </tbody>
       </VTable>
 
-      <p class="cu-measure cu-links">
+      <p class="cu-links">
         Qué otros sistemas se venden, qué pasa si pagás en cuotas y qué pedir antes de firmar está
         en la guía
         <NuxtLink :to="localePath('/guias/conviene-poner-paneles-solares-uruguay')"
@@ -173,7 +173,7 @@
       </p>
 
       <h2 class="cu-block-title">Lo que pide UTE</h2>
-      <ul class="cu-measure">
+      <ul>
         <li>
           La generación estimada del año no puede superar tu consumo anual (<a
             :href="solarSourceUrl('ute-microgeneracion')"
@@ -212,7 +212,7 @@
       </ul>
 
       <h2 class="cu-block-title">Lo que esta cuenta no sabe</h2>
-      <p class="cu-measure">
+      <p>
         No ve sombras, el estado del techo ni la instalación eléctrica. No incluye baterías ni
         sistemas aislados de la red. La parte que usás en el momento sale de una simulación con el
         consumo real de cuatro hogares (<a

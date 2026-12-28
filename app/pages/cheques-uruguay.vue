@@ -374,7 +374,6 @@ useHead(() => ({
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro {
-  max-width: 72ch;
   margin-top: 0;
 }
 .deadline-case,
@@ -463,7 +462,6 @@ useHead(() => ({
 .withheld-item {
   padding: 12px 0;
   border-bottom: 1px solid rgba(var(--v-border-color), 0.1);
-  max-width: 78ch;
 }
 .withheld-item:last-child {
   border-bottom: none;

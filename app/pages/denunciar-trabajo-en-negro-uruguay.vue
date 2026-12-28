@@ -22,7 +22,7 @@
     <!-- Las tres puertas -->
     <section id="puertas" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Las tres puertas</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         No compiten entre sí y se pueden usar las tres. Lo que no conviene es golpear la equivocada:
         la propia página del MTSS enumera los casos en que esa oficina no recibe denuncias.
       </p>
@@ -74,7 +74,7 @@
     <!-- El reloj -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">El reloj</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Mientras seguís trabajando ahí no corre el plazo para reclamar. Corre desde que te vas, y
         hay un movimiento gratuito que lo frena.
       </p>
@@ -92,7 +92,7 @@
     <!-- Qué se pierde -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Qué se pierde mientras tanto</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         No son los derechos laborales: es todo lo que el BPS liquida a partir de la actividad
         declarada. Nada de esto se repara solo con el paso del tiempo.
       </p>
@@ -118,7 +118,7 @@
     <!-- Lo que igual te deben -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Lo que te deben igual</h2>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-4">
         Estos derechos nacen de haber trabajado, no de figurar en una planilla. Estar en negro no
         los borra: complica probarlos.
       </p>
@@ -139,7 +139,7 @@
     <!-- Prueba -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Antes de mover nada, juntá prueba</h2>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-4">
         Es el paso que decide el resultado de los otros tres. Lo que se busca no es un contrato: es
         mostrar que trabajabas bajo las órdenes de alguien, en qué horario y por cuánto.
       </p>

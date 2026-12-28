@@ -389,7 +389,6 @@ useHead(() => ({
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 
 .section-intro {
-  max-width: 74ch;
   margin-top: 0;
 }
 

@@ -113,7 +113,7 @@ defineOgImageComponent('Shared', {
 </script>
 
 <template>
-  <VContainer class="shared-page py-6 py-sm-10 cu-prose">
+  <VContainer class="shared-page py-6 py-sm-10">
     <article v-if="shared" class="shared-page__preview" aria-labelledby="shared-title">
       <p class="shared-page__intro text-link">
         <VIcon size="20" aria-hidden="true">mdi-link-variant</VIcon>
@@ -188,7 +188,6 @@ defineOgImageComponent('Shared', {
 }
 
 .shared-page__description {
-  max-width: 65ch;
   margin: 20px 0 0;
   font-size: var(--cu-font-lead);
   line-height: 1.65;

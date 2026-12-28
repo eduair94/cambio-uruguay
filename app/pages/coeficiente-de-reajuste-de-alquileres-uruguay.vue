@@ -1,5 +1,5 @@
 <template>
-  <div class="cu-prose cra-page">
+  <div class="cra-page">
     <VContainer>
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
@@ -472,7 +472,6 @@ useHead(() => ({
 .cra-prose {
   margin-top: 16px;
   margin-bottom: 0;
-  max-width: 68ch;
 }
 /* El párrafo que abre una tarjeta: su aire ya lo da el relleno de la tarjeta. */
 .v-card > .cra-prose:first-of-type {

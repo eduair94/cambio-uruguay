@@ -11,12 +11,12 @@
           : 'Sucursales del BROU que no abren todos los días'
       }}
     </h2>
-    <p class="text-body-2 cu-prose mb-2">
+    <p class="text-body-2 mb-2">
       El banco publica <strong>{{ data.totals.branches }}</strong> locales y les marca caja a
       <strong>{{ data.totals.cash }}</strong
       >. En los demás conviene llamar al 1996 antes de ir a depositar o retirar en ventanilla.
     </p>
-    <p v-if="!deptLabel" class="text-body-2 cu-prose mb-3">
+    <p v-if="!deptLabel" class="text-body-2 mb-3">
       Estas abren sólo algunos días o no atienden al público. Las demás abren de lunes a viernes. En
       la página de cada departamento están todas, con sus cajeros.
     </p>
@@ -35,7 +35,7 @@
 
     <template v-if="data.atms.length">
       <h2 class="cu-section-title mt-6 mb-3">Cajeros automáticos del BROU en {{ deptLabel }}</h2>
-      <p class="text-body-2 cu-prose mb-3">
+      <p class="text-body-2 mb-3">
         Son <strong>{{ data.totals.atms }}</strong
         >, y <strong>{{ data.totals.allDay }}</strong> funcionan las 24 horas. «Horario bancario» es
         como lo publica el banco: abre y cierra con la sucursal.

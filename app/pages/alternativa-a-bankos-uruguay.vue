@@ -4,7 +4,7 @@
     <h1 class="cu-page-title mb-2">
       Alternativa web a Bankos: descuentos con tarjeta sin instalar nada
     </h1>
-    <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
+    <p class="text-body-2 text-medium-emphasis mb-4">
       Bankos es la app uruguaya que junta los descuentos de tus tarjetas en un mapa, y es de donde
       salen los datos que ves acá. Nuestro mapa de descuentos hace lo mismo desde el navegador —sin
       instalar, también en la computadora— y le agrega filtro por día, favoritos sincronizados con
@@ -83,7 +83,7 @@
           En qué te conviene Bankos
         </h2>
       </v-card-item>
-      <v-card-text class="text-body-2" style="max-width: 75ch">
+      <v-card-text class="text-body-2">
         <BulletList class="mb-2">
           <li class="mb-1">
             <strong>Avisos en el teléfono.</strong> La app puede notificarte cuando aparecen

@@ -30,7 +30,6 @@ Antes de escribir una regla, en este orden:
 | `--cu-card-gap`                                            | 12 px; 16 desde 600; 24 desde 960                  | el aire entre las tarjetas de un `VRow` (lo toma solo)                                                           |
 | `--cu-font-label/meta/list/secondary/body/lead/title/stat` | .75 / .8 / .875 / .95 / 1 / 1.075 / 1.25 / 1.5 rem | la escala de DESIGN.md                                                                                           |
 | `--cu-font-section/content/page`                           | los tres clamp de los títulos                      | los ponen `.cu-section-title`, `.cu-content-title` y `.cu-page-title`; una cifra destacada también puede usarlos |
-| `--cu-measure`                                             | 72ch                                               | ancho de lectura                                                                                                 |
 | `--cu-anchor-offset`                                       | 80px                                               | dónde cae un ancla `#x`: debajo de la barra fija (ver abajo)                                                     |
 | `--cu-ink-soft`                                            | blanco .82 / negro .76                             | texto de entrada atenuado                                                                                        |
 | `--cu-panel-fill`, `--cu-panel-stroke`                     | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                                                                  |
@@ -71,34 +70,33 @@ apagado en claro hasta el 5/12/2026).
 
 ## Primitivas (`app/assets/css/primitives.css`)
 
-| Clase                | Qué es                                                                         |
-| -------------------- | ------------------------------------------------------------------------------ |
-| `.cu-panel`          | recuadro tranquilo: fondo, borde de 1 px, radio 12                             |
-| `.cu-callout`        | caja azul que manda a una herramienta o página relacionada                     |
-| `.cu-lead`           | párrafo de entrada (1.075rem, 1.65, 72ch)                                      |
-| `.cu-ink-soft`       | tinta atenuada en los dos temas (con `.cu-lead` en las guías)                  |
-| `.cu-measure`        | sólo el ancho de lectura                                                       |
-| `.cu-eyebrow`        | kicker azul en mayúsculas sobre un título                                      |
-| `.cu-list`           | sangría de una lista dentro del texto                                          |
-| `.cu-sources`        | lista «Fuentes» al pie (con `.cu-list`)                                        |
-| `.cu-sources-stack`  | fuentes como columna de enlaces sin viñetas                                    |
-| `.cu-band`           | cabecera azul con letra blanca (degradé `--cu-band-fill`, legible en los dos)  |
-| `.cu-num`            | cifra en tabla o desglose: tabular, a la derecha, sin cortar                   |
-| `.cu-term`           | un término de una fórmula                                                      |
-| `.cu-formula`        | la línea de una fórmula: términos y `.cu-formula-op` (operadores) en fila      |
-| `.cu-term-law`       | el término que fija la ley; `.cu-term-result`, el que obtiene el lector        |
-| `.cu-note`           | nota corta donde iría una lista (todavía no hay datos, nada que comparar)      |
-| `.cu-honeypot`       | campo trampa para bots (nunca `display: none`)                                 |
-| `.cu-stretched-link` | enlace cuyo clic cubre toda su tarjeta (la tarjeta lleva `position: relative`) |
-| `.cu-link`           | enlace tranquilo: tinta de enlace, semibold, sin subrayado (en el `<a>`)       |
-| `.cu-links`          | lo mismo para todos los `<a>` de un contenedor (listas, HTML inyectado)        |
-| `.cu-icon-link`      | enlace con su ícono en el encabezado de una página (se suma a `.cu-link`)      |
-| `.cu-target`         | control suelto (un «ver más», un botón de orden): 24 px de alto como mínimo    |
-| `.cu-list-reset`     | lista de maquetación: sin viñetas, margen ni sangría                           |
-| `.cu-surface`        | tarjeta sobre el color de superficie con borde fino (grillas, libros)          |
-| `.cu-cover`          | imagen que llena su caja recortando (`object-fit: cover`)                      |
-| `.cu-compare-keys`   | los tres colores que identifican a cada modelo en `cars/compare/*`             |
-| `.cu-edge-fade`      | fila que se desliza de costado: desvanece el borde que tiene más (`useScrollEdges`) |
+| Clase                | Qué es                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `.cu-panel`          | recuadro tranquilo: fondo, borde de 1 px, radio 12                                                                             |
+| `.cu-callout`        | caja azul que manda a una herramienta o página relacionada                                                                     |
+| `.cu-lead`           | párrafo de entrada (1.075rem, 1.65)                                                                                            |
+| `.cu-ink-soft`       | tinta atenuada en los dos temas (con `.cu-lead` en las guías)                                                                  |
+| `.cu-eyebrow`        | kicker azul en mayúsculas sobre un título                                                                                      |
+| `.cu-list`           | sangría de una lista dentro del texto                                                                                          |
+| `.cu-sources`        | lista «Fuentes» al pie (con `.cu-list`)                                                                                        |
+| `.cu-sources-stack`  | fuentes como columna de enlaces sin viñetas                                                                                    |
+| `.cu-band`           | cabecera azul con letra blanca (degradé `--cu-band-fill`, legible en los dos)                                                  |
+| `.cu-num`            | cifra en tabla o desglose: tabular, a la derecha, sin cortar                                                                   |
+| `.cu-term`           | un término de una fórmula                                                                                                      |
+| `.cu-formula`        | la línea de una fórmula: términos y `.cu-formula-op` (operadores) en fila                                                      |
+| `.cu-term-law`       | el término que fija la ley; `.cu-term-result`, el que obtiene el lector                                                        |
+| `.cu-note`           | nota corta donde iría una lista (todavía no hay datos, nada que comparar)                                                      |
+| `.cu-honeypot`       | campo trampa para bots (nunca `display: none`)                                                                                 |
+| `.cu-stretched-link` | enlace cuyo clic cubre toda su tarjeta (la tarjeta lleva `position: relative`)                                                 |
+| `.cu-link`           | enlace tranquilo: tinta de enlace, semibold, sin subrayado (en el `<a>`)                                                       |
+| `.cu-links`          | lo mismo para todos los `<a>` de un contenedor (listas, HTML inyectado)                                                        |
+| `.cu-icon-link`      | enlace con su ícono en el encabezado de una página (se suma a `.cu-link`)                                                      |
+| `.cu-target`         | control suelto (un «ver más», un botón de orden): 24 px de alto como mínimo                                                    |
+| `.cu-list-reset`     | lista de maquetación: sin viñetas, margen ni sangría                                                                           |
+| `.cu-surface`        | tarjeta sobre el color de superficie con borde fino (grillas, libros)                                                          |
+| `.cu-cover`          | imagen que llena su caja recortando (`object-fit: cover`)                                                                      |
+| `.cu-compare-keys`   | los tres colores que identifican a cada modelo en `cars/compare/*`                                                             |
+| `.cu-edge-fade`      | fila que se desliza de costado: desvanece el borde que tiene más (`useScrollEdges`)                                            |
 | `.cu-scroll-stable`  | caja con scroll propio (columna de filtros): reserva el lugar de la barra, fina, para que abrir un grupo no angoste los campos |
 | `.cu-page-title`     | H1 editorial (clamp 1.55–2.5rem, 800, balanceado)                                                                              |
 | `.cu-section-title`  | H2 editorial (clamp 1.35–1.75rem, 700, 1.2)                                                                                    |
@@ -109,7 +107,7 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-gap-above`      | el aire arriba de una sección (`--cu-section-gap`), en vez de `mt-10`                                                          |
 | `.cu-gap-below`      | lo mismo debajo, en vez de `mb-10` o `mb-12`; una de las dos por página                                                        |
 | `.cu-tail-block`     | un bloque del pie que pone el layout: línea fina y 24 adentro                                                                  |
-| `.cu-tail-lead`      | la bajada de ese bloque (0.875rem, tinta media, `--cu-measure`)                                                                |
+| `.cu-tail-lead`      | la bajada de ese bloque (0.875rem, tinta media)                                                                                |
 
 Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la diferencia:
 
@@ -151,20 +149,20 @@ el primer aviso). Hasta el 5/12/2026
 cada directorio tenía una copia idéntica y las copias derivaban (la de motos había perdido el
 `flex-grow` del cuerpo y su fuente no llegaba al pie).
 
-| Clase                                                                     | Pieza                                                                                                 |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `.cu-listing-card`                                                        | el marco (en el `<article>`)                                                                          |
-| `__photo`, `__nophoto`, `__whole`                                         | la foto 4:3 / 3:2, el ícono sin foto y la foto entera sobre blanco                                    |
-| `__body`                                                                  | la columna de datos                                                                                   |
-| `__badges`, `__tag`, `__tag--drop/flag/plain`                             | etiquetas de radio fijo (teal, ámbar, atenuada)                                                       |
-| `__title`, `__price`                                                      | título a dos renglones y precio                                                                       |
-| `__meta`                                                                  | una línea de datos atenuada (lugar, km, fuente)                                                       |
-| `__source`                                                                | con `__meta`: la línea que va al pie de la tarjeta                                                    |
-| `__facts`, `__fact`                                                       | los datos cortos (año, km, motor), de `directory/CardFacts`: una línea con «·»; pastillas en el teléfono |
-| `__specs`, `__foot`, `__where`                                          | envoltorios que sólo existen en el teléfono (`display: contents` en lo demás): datos con rótulo en dos columnas, pie con filete, lugar y fuente |
-| `--product` (+ `__photo--product`, `__title--product`, `__meta--product`) | forma de producto: foto cuadrada en la fila y 4:3 en la tarjeta, título semibold, datos que envuelven |
-| `__pill`, `__pill--new/used/plain`                                        | qué ES el aviso (nuevo, usado, su tipo), relleno; `__tag` es una señal sobre su precio                |
-| `__move`, `__move--down/up`                                               | cómo se movió el precio del propio aviso                                                              |
+| Clase                                                                     | Pieza                                                                                                                                           |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.cu-listing-card`                                                        | el marco (en el `<article>`)                                                                                                                    |
+| `__photo`, `__nophoto`, `__whole`                                         | la foto 4:3 / 3:2, el ícono sin foto y la foto entera sobre blanco                                                                              |
+| `__body`                                                                  | la columna de datos                                                                                                                             |
+| `__badges`, `__tag`, `__tag--drop/flag/plain`                             | etiquetas de radio fijo (teal, ámbar, atenuada)                                                                                                 |
+| `__title`, `__price`                                                      | título a dos renglones y precio                                                                                                                 |
+| `__meta`                                                                  | una línea de datos atenuada (lugar, km, fuente)                                                                                                 |
+| `__source`                                                                | con `__meta`: la línea que va al pie de la tarjeta                                                                                              |
+| `__facts`, `__fact`                                                       | los datos cortos (año, km, motor), de `directory/CardFacts`: una línea con «·»; pastillas en el teléfono                                        |
+| `__specs`, `__foot`, `__where`                                            | envoltorios que sólo existen en el teléfono (`display: contents` en lo demás): datos con rótulo en dos columnas, pie con filete, lugar y fuente |
+| `--product` (+ `__photo--product`, `__title--product`, `__meta--product`) | forma de producto: foto cuadrada en la fila y 4:3 en la tarjeta, título semibold, datos que envuelven                                           |
+| `__pill`, `__pill--new/used/plain`                                        | qué ES el aviso (nuevo, usado, su tipo), relleno; `__tag` es una señal sobre su precio                                                          |
+| `__move`, `__move--down/up`                                               | cómo se movió el precio del propio aviso                                                                                                        |
 
 Lo que distingue a una tarjeta va en su propia clase y su estilo con alcance, con SÓLO la
 diferencia (`car-card--row`, `pc-card__price` tabular, el título de autos sin cortar en

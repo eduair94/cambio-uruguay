@@ -17,14 +17,14 @@
         ALQUILER Y MEDIOS DE PAGO
       </VChip>
       <h1 class="cu-page-title mb-4">Pagar el alquiler en efectivo en Uruguay</h1>
-      <p class="text-body-1 rent-cash-block mb-4">
+      <p class="text-body-1 mb-4">
         <strong>No es obligatorio pagar el alquiler por transferencia.</strong> Lo fue entre el 1 de
         diciembre de 2015 y 2020: la Ley de Inclusión Financiera mandaba acreditar en una cuenta del
         arrendador todo alquiler de más de {{ RENT_BANK_RULE_THRESHOLD_BPC }} BPC al año, con multa
         de {{ RENT_BANK_RULE_FINE_MONTHS }} alquileres para quien cobrara de otra forma. La LUC
         derogó ese artículo por número y nada lo reemplazó.
       </p>
-      <p class="text-body-1 rent-cash-block mb-4">
+      <p class="text-body-1 mb-4">
         Lo que no desapareció es el <strong>tope general de efectivo</strong>, el reglamento del
         IRPF que todavía nombra al decreto derogado, y la exigencia —esa sí de la ley— de estar al
         día con el impuesto para hacer valer el contrato en juicio. Las tres cosas están abajo, cada
@@ -60,7 +60,7 @@
 
     <section class="cu-gap-below" aria-labelledby="que-rige">
       <h2 id="que-rige" class="cu-section-title mb-2">Qué rige hoy, artículo por artículo</h2>
-      <p class="text-body-2 text-medium-emphasis rent-cash-block mb-5">
+      <p class="text-body-2 text-medium-emphasis mb-5">
         La etiqueta de cada bloque dice de qué tipo es la afirmación. «{{
           RENT_PAYMENT_STATUS_LABEL['sin-base-legal']
         }}» no es un sinónimo de derogada: el decreto sigue publicado sin nota de derogación, y
@@ -90,7 +90,7 @@
       <h2 id="por-que-rastro" class="cu-section-title mb-2">
         Por qué conviene que el pago deje rastro igual
       </h2>
-      <p class="text-body-2 text-medium-emphasis rent-cash-block mb-5">
+      <p class="text-body-2 text-medium-emphasis mb-5">
         Que nada lo obligue no quiere decir que no convenga. Las tres razones de abajo no son
         consejos sueltos: cada una sale de un artículo, y dos de ellas de la parte del régimen que
         quedó sin ley.
@@ -110,7 +110,7 @@
 
     <section class="cu-gap-below" aria-labelledby="sin-respuesta">
       <h2 id="sin-respuesta" class="cu-section-title mb-2">Lo que no podemos afirmar</h2>
-      <p class="text-body-2 text-medium-emphasis rent-cash-block mb-5">
+      <p class="text-body-2 text-medium-emphasis mb-5">
         Dos preguntas que el texto de las normas no contesta. Van publicadas porque una página que
         se calla lo que no sabe hace creer que lo sabe todo.
       </p>
@@ -328,10 +328,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.rent-cash-block {
-  max-width: 68ch;
-}
-
 .rent-cash-detail {
   margin-top: 0.25rem;
 }

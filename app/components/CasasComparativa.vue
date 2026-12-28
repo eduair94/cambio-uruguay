@@ -1374,7 +1374,6 @@ useHead(() => ({
 }
 
 .casas-intro {
-  max-width: 72ch;
   line-height: 1.55;
 }
 

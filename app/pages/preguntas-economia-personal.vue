@@ -129,7 +129,7 @@
           class="faq-group cu-gap-below"
           :aria-labelledby="`title-${group.category}`"
         >
-          <div class="faq-group__heading mb-4">
+          <div class="mb-4">
             <div>
               <p class="faq-group__eyebrow mb-1">{{ group.items.length }} preguntas</p>
               <h2 :id="`title-${group.category}`" class="cu-section-title mb-1">
@@ -438,7 +438,6 @@ useHead(() => ({
 }
 
 .faq-lede {
-  max-width: 68ch;
   font-size: var(--cu-font-lead);
   line-height: 1.7;
 }
@@ -584,10 +583,6 @@ useHead(() => ({
   scroll-margin-top: 90px;
 }
 
-.faq-group__heading {
-  max-width: 720px;
-}
-
 .faq-panels :deep(.v-expansion-panel) {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   box-shadow: none;
@@ -642,7 +637,6 @@ useHead(() => ({
 }
 
 .faq-answer {
-  max-width: 84ch;
   color: rgba(var(--v-theme-on-surface), 0.88);
   line-height: 1.68;
 }
@@ -696,10 +690,6 @@ useHead(() => ({
   padding: clamp(22px, 4vw, 36px);
 }
 
-.method-note > div {
-  max-width: 74ch;
-}
-
 .source-index {
   padding: clamp(22px, 4vw, 36px);
 }
@@ -741,10 +731,6 @@ useHead(() => ({
   .faq-hero {
     grid-template-columns: 1fr;
     align-items: start;
-  }
-
-  .evidence-key {
-    max-width: 680px;
   }
 }
 

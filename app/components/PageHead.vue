@@ -95,7 +95,6 @@ withDefaults(
 }
 .page-head__lead {
   margin-top: var(--cu-space-3);
-  max-width: 68ch;
   text-wrap: pretty;
 }
 /* 44px of touch over the 24px chip and its 12px gap: 8px up, it ends where the title starts. */

@@ -278,10 +278,6 @@ useHead(() => ({
   margin-bottom: 0.35rem;
 }
 
-.lead {
-  max-width: 68ch;
-}
-
 .video-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

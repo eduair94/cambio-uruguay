@@ -851,7 +851,6 @@ useHead(() => ({
 
 .detail-verdict {
   margin: 0;
-  max-width: 68ch;
   line-height: 1.5;
 }
 
@@ -894,7 +893,6 @@ useHead(() => ({
 .block-lead {
   margin: 0 0 16px;
   color: rgba(var(--v-theme-on-surface), 0.8);
-  max-width: 70ch;
 }
 
 .platform + .platform {

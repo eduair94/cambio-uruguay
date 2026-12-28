@@ -9,7 +9,7 @@
 <template>
   <div class="home-heading">
     <h2 :id="titleId" class="cu-section-title home-heading__title">{{ title }}</h2>
-    <p v-if="subtitle" class="cu-measure home-heading__subtitle">{{ subtitle }}</p>
+    <p v-if="subtitle" class="home-heading__subtitle">{{ subtitle }}</p>
   </div>
 </template>
 

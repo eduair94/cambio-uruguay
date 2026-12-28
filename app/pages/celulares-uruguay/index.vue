@@ -525,9 +525,6 @@ useHead(() => ({
 .phones-title {
   margin: 0 0 8px;
 }
-.lead {
-  max-width: 68ch;
-}
 .cel-link {
   color: rgb(var(--v-theme-link));
   font-weight: 600;
@@ -622,7 +619,6 @@ useHead(() => ({
   font-size: var(--cu-font-lead);
 }
 .section-intro {
-  max-width: 72ch;
   font-size: 0.95rem;
   /* Ink, not opacity: `opacity` dimmed the links inside too, to 4.43:1 (axe, 2026-11-30). */
   color: rgba(var(--v-theme-on-surface), 0.87);

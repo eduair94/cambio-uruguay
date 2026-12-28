@@ -117,7 +117,7 @@
     <!-- Calculadora -->
     <section id="calculadora" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Qué queda de la tasa que te ofrecen</h2>
-      <p class="text-medium-emphasis mb-5 measure">
+      <p class="text-medium-emphasis mb-5">
         La tasa pactada es el techo, no el rendimiento. De ahí salen los créditos que no pagan, la
         comisión de la plataforma y el IRPF. Poné tus números por cada 100 pesos colocados durante
         un año.
@@ -291,7 +291,7 @@
     <!-- La norma -->
     <section id="norma" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">El régimen, artículo por artículo</h2>
-      <p class="text-medium-emphasis mb-5 measure">
+      <p class="text-medium-emphasis mb-5">
         Todo lo que sigue está en la Recopilación vigente, con la Circular 2.307 al pie de cada
         artículo (resolución del 21 de noviembre de 2018, vigencia con la publicación en el Diario
         Oficial del 28 de noviembre de 2018).
@@ -395,7 +395,7 @@
     <!-- Historia -->
     <section id="historia" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Ocho años de licencia sin usar: la historia uruguaya</h2>
-      <p class="text-medium-emphasis mb-5 measure">
+      <p class="text-medium-emphasis mb-5">
         La figura no se inventó en 2026. Existe desde noviembre de 2018, y antes de eso ya había
         cuatro plataformas operando sin regulación específica.
       </p>
@@ -467,7 +467,7 @@
       <h2 class="cu-section-title mb-2">
         El préstamo entre personas ya se probó en el mundo, y casi siempre se replegó
       </h2>
-      <p class="text-medium-emphasis mb-5 measure">
+      <p class="text-medium-emphasis mb-5">
         No es un modelo nuevo. Es un modelo con veinte años de historia, y la historia no es buena
         para el inversor minorista.
       </p>
@@ -513,7 +513,7 @@
     <!-- Comparativa prestamista -->
     <section id="alternativas-prestar" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Si querés poner plata: contra qué compite</h2>
-      <p class="text-medium-emphasis mb-5 measure">
+      <p class="text-medium-emphasis mb-5">
         El piso sin riesgo en Uruguay hoy está entre 2,3% y 3,0% real anual en Notas del Tesoro en
         UI, exentas de IRPF. Todo lo que supere eso es el precio del riesgo que estás tomando.
       </p>
@@ -580,7 +580,7 @@
     <!-- Comparativa tomador -->
     <section id="alternativas-pedir" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Si necesitás pedir: contra qué compite</h2>
-      <p class="text-medium-emphasis mb-5 measure">
+      <p class="text-medium-emphasis mb-5">
         En Uruguay el precio del crédito no lo define la urgencia sino el requisito que podés
         cumplir. Cada escalón de tasa compra un requisito menos.
       </p>
@@ -888,10 +888,6 @@ useHead(() => ({
   }
 }
 
-.measure {
-  max-width: 72ch;
-}
-
 .verdict-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
 }
@@ -945,14 +941,12 @@ useHead(() => ({
 .check-detail {
   font-size: 0.95rem;
   line-height: 1.6;
-  max-width: 78ch;
 }
 .rule-quote {
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.9rem;
   font-style: italic;
   color: rgba(var(--v-theme-on-surface), 0.75);
-  max-width: 72ch;
 }
 
 .limits-table :deep(td),
@@ -1050,7 +1044,6 @@ useHead(() => ({
   font-size: var(--cu-font-list);
   line-height: 1.6;
   margin-top: 4px;
-  max-width: 78ch;
   color: rgba(var(--v-theme-on-surface), 0.78);
 }
 .tl-src {

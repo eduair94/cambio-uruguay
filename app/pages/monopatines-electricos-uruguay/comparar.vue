@@ -148,11 +148,9 @@ useHead({
   margin: 0;
 }
 .lead {
-  max-width: 72ch;
   font-size: 1.075rem;
 }
 .section-intro {
-  max-width: 72ch;
   font-size: 0.95rem;
   opacity: 0.88;
 }

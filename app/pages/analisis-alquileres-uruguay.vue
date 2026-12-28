@@ -7,7 +7,7 @@ FORM: Market explorer and estimation worksheet (surface seed ab18f049, structure
 not decorative charts. On phones the chart rows recompose and the form stays in document flow.
 -->
 <template>
-  <VContainer class="cu-prose rental-analysis">
+  <VContainer class="rental-analysis">
     <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')">
       <template #share><ShareButtons corner /></template>
       <p>{{ t('intro') }}</p>
@@ -749,7 +749,6 @@ useHead(() => ({
 }
 .rental-analysis p {
   line-height: 1.6;
-  max-width: 72ch;
 }
 .rental-analysis a:not(.v-btn) {
   color: rgb(var(--v-theme-link));

@@ -25,7 +25,7 @@
     <!-- The counterintuitive fact -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">El 19,5&nbsp;% que todos citan no está donde se cree</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         El Censo {{ CENSUS_YEAR }} relevó
         <strong>{{ formatInt(TOTAL_DWELLINGS) }} viviendas</strong> en el país y encontró un
         <strong>{{ formatInt(NATIONAL_VACANCY_PCT) }}&nbsp;%</strong> desocupadas. Ese promedio
@@ -74,7 +74,7 @@
     <!-- Why vacant -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Y las que están vacías, por qué lo están?</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Acá se ve que Montevideo y Maldonado son mercados distintos: en la capital la vivienda vacía
         está mayormente <strong>ofrecida</strong>; en Maldonado está <strong>cerrada</strong>
         esperando el verano.
@@ -113,7 +113,7 @@
     <!-- The incentive -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Qué premia exactamente el régimen</h2>
-      <p class="mb-5" style="max-width: 72ch">
+      <p class="mb-5">
         La Ley 18.795 promueve la inversión privada en vivienda con exoneraciones tributarias. Vale
         la pena mirar sobre qué actúan: <strong>sobre el impuesto que paga el propietario</strong>,
         no sobre el precio del alquiler.

@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="gastos py-6 cu-prose">
+  <VContainer class="gastos py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -12,7 +12,7 @@
       Deuda de gastos comunes: qué pueden hacerte y cuándo prescribe
     </h1>
 
-    <p class="text-body-1 mb-4" style="max-width: 68ch">
+    <p class="text-body-1 mb-4">
       Prescriben a los cuatro años, el interés es del 12 % anual y no se capitaliza, y la cuenta que
       aprobó la asamblea ya es título ejecutivo. Lo importante viene después: nada de eso se puede
       cambiar por reglamento, por más que lo hayas firmado.
@@ -30,7 +30,7 @@
     </VAlert>
 
     <h2 class="cu-block-title mb-2">Qué dice la ley sobre la deuda</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       El artículo 14 del Decreto-Ley 14.560 lleva la redacción que le dio la Ley 19.604 en 2018. La
       anterior decía otra cosa, así que cualquier texto de antes de esa fecha puede estar hablando
       de otro régimen.
@@ -86,7 +86,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Del texto vigente de cada norma, no de un resumen. Última lectura: {{ verifiedAt }}.
     </p>
     <ul class="sources mb-6">

@@ -62,7 +62,6 @@ const { t } = useI18n({ useScope: 'local', messages: casaOwnerCtaMessages })
 .owner-cta__text {
   font-size: 0.875rem;
   margin: 0 0 12px;
-  max-width: 68ch;
 }
 .owner-cta__actions {
   display: flex;

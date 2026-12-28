@@ -459,7 +459,6 @@ useHead({
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 6px 16px;
-  max-width: 72ch;
 }
 .emp-facts dt {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
@@ -491,7 +490,6 @@ useHead({
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  max-width: 72ch;
   padding: 12px 14px;
   border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.04);

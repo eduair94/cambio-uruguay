@@ -1,12 +1,12 @@
 <template>
   <div class="about-page">
-    <VContainer class="about-container cu-prose">
+    <VContainer class="about-container">
       <!-- Header -->
       <header class="about-header">
         <ShareButtons corner />
         <p class="about-eyebrow">{{ t('acerca.tag') }}</p>
         <h1 class="cu-page-title">{{ t('acerca.h1') }}</h1>
-        <p class="about-intro">{{ t('acerca.intro') }}</p>
+        <p class="cu-lead about-intro">{{ t('acerca.intro') }}</p>
         <p class="about-updated">
           {{ t('acerca.lastUpdated', { date: lastUpdatedDisplay }) }}
         </p>
@@ -559,8 +559,6 @@ useHead({
 
 .about-intro {
   margin-top: 24px;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.82);
 }
 

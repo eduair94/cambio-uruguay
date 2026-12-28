@@ -858,7 +858,6 @@ useHead(() => ({
   margin-bottom: 8px;
 }
 .section-intro {
-  max-width: 72ch;
   margin-bottom: 24px;
   opacity: 0.78;
 }
