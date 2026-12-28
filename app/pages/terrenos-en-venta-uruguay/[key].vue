@@ -6,35 +6,36 @@
 -->
 <template>
   <VContainer class="land-page py-6 py-md-10">
-    <div v-if="sequence.neighbors.value" @click.capture="onSequenceClick">
+    <div @click.capture="onSequenceClick">
+      <ListingTopbar :breadcrumbs="breadcrumbs" :back="sequence.neighbors.value?.back">
+        <template v-if="cameFromSearch && !sequence.neighbors.value" #lead>
+          <VBtn
+            variant="text"
+            color="link"
+            prepend-icon="mdi-arrow-left"
+            class="cu-btn-flush"
+            @click="router.back()"
+            >Volver a los resultados</VBtn
+          >
+        </template>
+        <ShareButtons
+          v-if="land"
+          compact
+          variant="tonal"
+          color="link"
+          :url="canonicalUrl"
+          :text="title"
+          :description="price.main"
+        />
+      </ListingTopbar>
       <ListingSequenceNav
+        v-if="sequence.neighbors.value"
         :neighbors="sequence.neighbors.value"
         :to="sequenceTo"
         noun="terreno"
         @step="direction => sequence.trackStep(direction, 'bar')"
       />
     </div>
-    <ListingTopbar :breadcrumbs="breadcrumbs">
-      <template v-if="cameFromSearch && !sequence.neighbors.value" #lead>
-        <VBtn
-          variant="text"
-          color="link"
-          prepend-icon="mdi-arrow-left"
-          class="cu-btn-flush"
-          @click="router.back()"
-          >Volver a los resultados</VBtn
-        >
-      </template>
-      <ShareButtons
-        v-if="land"
-        compact
-        variant="tonal"
-        color="link"
-        :url="canonicalUrl"
-        :text="title"
-        :description="price.main"
-      />
-    </ListingTopbar>
 
     <template v-if="!data || !land">
       <h1 class="cu-section-title mb-3">
@@ -202,6 +203,16 @@
           <p v-else>El aviso no trae descripción.</p>
         </section>
 
+        <section v-if="land.videoId" id="video" class="land-page__section">
+          <h2 class="cu-block-title">Video del terreno</h2>
+          <VideosEmbed
+            class="land-page__video"
+            :video-id="land.videoId"
+            :title="title"
+            :thumbnail="carVideoThumbnail(land.videoId)"
+          />
+        </section>
+
         <!-- La única unidad propia de la ficha, después de lo que la persona vino a ver. -->
         <AdSlot placement="in-article" />
 
@@ -361,6 +372,7 @@
 
 <script setup lang="ts">
 import { CADASTRAL_PATH } from '~/utils/cadastralValue'
+import { carVideoThumbnail } from '~/utils/carModelInfo'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import { formatIsoDay } from '~/utils/format'
 import {
@@ -484,6 +496,7 @@ const sections = computed(() => {
   const compare = landComparison(card)
   return listingSections([
     { href: '#descripcion', label: 'Descripción', icon: 'mdi-text-box-outline' },
+    card.videoId && { href: '#video', label: 'Video', icon: 'mdi-play-circle-outline' },
     {
       href: '#precio',
       label: 'Precio',

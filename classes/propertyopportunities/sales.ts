@@ -146,7 +146,9 @@ export function toInfoCasasSale(row: InfoCasasSaleRow, readAt: string): Opportun
   const images = rentalImages([row.img, ...(Array.isArray(row.images) ? row.images.map(item => item?.image) : [])]);
   const riskFlags: OpportunityRisk[] = [];
   const latitude = number(row.latitude), longitude = number(row.longitude);
-  const geo = row.showAddress === true && latitude !== null && longitude !== null &&
+  // `showAddress` hides the street and nothing else: the portal draws this point for every visitor
+  // either way (checked on its page and in its code, 2026-12-28). The street stays out below.
+  const geo = latitude !== null && longitude !== null &&
     latitude >= -35.5 && latitude <= -30 && longitude >= -58.6 && longitude <= -53
     ? { lat: latitude, lng: longitude, precision: "approximate" as const } : null;
   if (row.isProject === true || row.isProject === 1 || row.isProjectUnit === true || row.isProjectUnit === 1) riskFlags.push("project");

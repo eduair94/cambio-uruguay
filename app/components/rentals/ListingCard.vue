@@ -40,6 +40,7 @@
          en esa foto. Con Ctrl, Cmd, Shift o el botón del medio, la ficha en otra pestaña. -->
     <template v-if="hasPhoto" #photo>
       <PropertyPhotoCarousel
+        v-bind="photoNewTab"
         cta="rental-photo-open"
         :photos="rentalCardPhotoRefs(property)"
         :total="property.photoCount"
@@ -49,9 +50,6 @@
         :open-label="t('quickView')"
         @open="$emit('quick-view', $event)"
         @failed="$emit('photo-failed')"
-        @click.capture="onPhotoPointer"
-        @auxclick="onPhotoPointer"
-        @mousedown="onPhotoPointer"
       />
     </template>
     <template #price>
@@ -190,28 +188,8 @@ defineEmits<{
 }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalMessages })
 const availability = useRentalAvailability()
-const router = useRouter()
 
-/**
- * La foto es un botón del carrusel, no un enlace: sola no sabría abrir la ficha en otra pestaña.
- * Un toque común sigue de largo y abre la vista rápida; con Ctrl, Cmd, Shift o el botón del medio
- * se abre la ficha aparte, como en cualquier enlace (y como la foto de la tarjeta de autos).
- */
-function onPhotoPointer(event: MouseEvent) {
-  if (!(event.target as Element | null)?.closest?.('.photo-carousel__slide')) return
-  const middle = event.button === 1
-  // El botón del medio, al apretarlo, arranca el desplazamiento automático de Windows.
-  if (event.type === 'mousedown') {
-    if (middle) event.preventDefault()
-    return
-  }
-  const aside =
-    event.type === 'auxclick' ? middle : event.metaKey || event.ctrlKey || event.shiftKey
-  if (!aside) return
-  event.preventDefault()
-  event.stopPropagation()
-  window.open(router.resolve(rentalPropertyPath(props.property.key)).href, '_blank', 'noopener')
-}
+const photoNewTab = usePhotoNewTab(() => rentalPropertyPath(props.property.key))
 
 const offer = computed(() => props.property.matchingOffer ?? props.property.offers[0])
 /** El aviso del portal; vacío si ya no se ofrece y su enlace no abre. */

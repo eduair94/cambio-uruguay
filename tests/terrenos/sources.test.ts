@@ -32,8 +32,27 @@ describe("InfoCasas", () => {
     expect(land).toMatchObject({ id: "infocasas:194763501", declared: 720, place: "Ocean Park", area: "Punta Ballena", geo: { lat: -34.88, lng: -55.05 }, publishedAt: "2026-12-20", rural: false });
     expect(JSON.stringify(land)).not.toContain("123 456");
   });
-  it("a hidden address keeps neither the point nor the street", () => {
-    expect(readInfoCasasLand(raw({ showAddress: false }), "terrenos", NOW)).toMatchObject({ geo: null, address: "" });
+  it("a hidden address keeps the zone the portal draws and never the street", () => {
+    const hidden = readInfoCasasLand(raw({ showAddress: false, pointType: true, address: "Bariloche entre Sarmiento y Coconut Grove" }), "terrenos", NOW);
+    expect(hidden).toMatchObject({ geo: { lat: -34.88, lng: -55.05, around: true }, address: "" });
+    expect(JSON.stringify(hidden)).not.toContain("Bariloche");
+    // Without its street the point is never sold as the exact one, whatever the portal calls it.
+    expect(readInfoCasasLand(raw({ showAddress: false, pointType: false }), "terrenos", NOW)).toMatchObject({ geo: { around: true } });
+  });
+  it("tells a zone from a point, and drops a point outside the country", () => {
+    const geo = (over: Record<string, unknown>) => (readInfoCasasLand(raw(over), "terrenos", NOW) as LandReading).geo;
+    expect(geo({ pointType: false })).toEqual({ lat: -34.88, lng: -55.05 });
+    expect(geo({ pointType: true })).toEqual({ lat: -34.88, lng: -55.05, around: true });
+    expect(geo({ showAddress: false, latitude: 0, longitude: 0 })).toBeNull();
+    expect(geo({ latitude: null })).toBeNull();
+  });
+  it("keeps the video of the advert, and only one of YouTube", () => {
+    const video = (youtube: unknown) => (readInfoCasasLand(raw({ youtube }), "terrenos", NOW) as LandReading).videoId;
+    expect(video("https://www.youtube.com/embed/ldS4kkHqvjA")).toBe("ldS4kkHqvjA");
+    expect(video("https://www.youtube.com/watch?si=x&v=ldS4kkHqvjA&t=3")).toBe("ldS4kkHqvjA");
+    expect(video("https://youtu.be/ldS4kkHqvjA?si=1")).toBe("ldS4kkHqvjA");
+    expect(video("https://otro.com/embed/ldS4kkHqvjA")).toBeUndefined();
+    expect(video(null)).toBeUndefined();
   });
   it("sold, paused and priceless adverts are withdrawn; other operations are not land for sale", () => {
     expect(readInfoCasasLand(raw({ sold: true }), "terrenos", NOW)).toBe("withdrawn");

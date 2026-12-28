@@ -1,14 +1,6 @@
 <template>
   <VContainer class="car-page py-6 py-md-10">
-    <!-- Vino de una búsqueda: anterior, siguiente y volver, como en la vista rápida. -->
-    <ListingSequenceNav
-      v-if="sequence.neighbors.value"
-      :neighbors="sequence.neighbors.value"
-      :to="sequenceTo"
-      noun="auto"
-      @step="direction => sequence.trackStep(direction, 'bar')"
-    />
-    <ListingTopbar :breadcrumbs="breadcrumbs">
+    <ListingTopbar :breadcrumbs="breadcrumbs" :back="sequence.neighbors.value?.back">
       <ShareButtons
         v-if="car"
         compact
@@ -19,6 +11,14 @@
         :description="`${formatCarKm(car.km)} · ${priceText}`"
       />
     </ListingTopbar>
+    <!-- Vino de una búsqueda: anterior, siguiente y volver, como en la vista rápida. -->
+    <ListingSequenceNav
+      v-if="sequence.neighbors.value"
+      :neighbors="sequence.neighbors.value"
+      :to="sequenceTo"
+      noun="auto"
+      @step="direction => sequence.trackStep(direction, 'bar')"
+    />
 
     <template v-if="!data || !car">
       <h1 class="cu-section-title mb-3">

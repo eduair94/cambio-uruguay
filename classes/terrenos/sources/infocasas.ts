@@ -23,6 +23,9 @@ export interface InfoCasasLandRow extends InfoCasasSaleRow {
   frontLength?: unknown;
   allowedHeight?: unknown;
   pausd?: unknown;
+  /** `true`: the portal draws a circle and calls the place approximate; `false`: a pin. */
+  pointType?: unknown;
+  youtube?: unknown;
 }
 
 const number = (value: unknown): number | null => {
@@ -43,6 +46,11 @@ const SEA_DISTANCE: Record<string, LandSeaBand> = {
 function seaDistance(value: unknown): LandSeaBand | null {
   const label = flatten(String(value ?? "")).replace(/(\d)\s+(?=\d{3}\b)/g, "$1").replace(/(\d)m\b/g, "$1 m");
   return SEA_DISTANCE[label] ?? null;
+}
+
+/** The portal keeps the address of the player (`https://www.youtube.com/embed/ldS4kkHqvjA`) or of the video. */
+function youtubeId(value: unknown): string | null {
+  return /(?:youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|watch\?(?:[^#]*&)?v=)|youtu\.be\/)([\w-]{11})(?![\w-])/.exec(String(value ?? ""))?.[1] ?? null;
 }
 
 /** Names the portal uses when the advertiser picked no place. */
@@ -72,7 +80,7 @@ export function readInfoCasasLand(row: InfoCasasLandRow, section: Section, readA
   // "Centro" is a place only next to the town it is the centre of, or in Montevideo.
   const named = names.filter(name => !NO_PLACE.has(flatten(name)) || (flatten(name) === "centro" && (names.length > 1 || department === "Montevideo")));
   const latitude = number(row.latitude), longitude = number(row.longitude), shown = row.showAddress === true;
-  const built = positive(row.m2Built);
+  const built = positive(row.m2Built), videoId = youtubeId(row.youtube);
   const portal: LandPortalFacts = {
     financing: on(row.finances) ? true : null,
     swap: on(row.barter) ? true : null,
@@ -89,9 +97,12 @@ export function readInfoCasasLand(row: InfoCasasLandRow, section: Section, readA
     builtM2: built !== null && built >= 15 ? built : null, portal,
     department, place: named[0] || "", area: named[1] || "",
     address: shown ? rentalDescription(row.address, 300) : "",
-    geo: shown && latitude !== null && longitude !== null && latitude >= -35.1 && latitude <= -30 && longitude >= -58.5 && longitude <= -53
-      ? { lat: latitude, lng: longitude } : null,
+    // `showAddress` hides the street and nothing else: the portal draws this point for every visitor
+    // either way, as a circle when it is a zone (checked on its page and in its code, 2026-12-28).
+    geo: latitude !== null && longitude !== null && latitude >= -35.1 && latitude <= -30 && longitude >= -58.5 && longitude <= -53
+      ? { lat: latitude, lng: longitude, ...(row.pointType === true || !shown ? { around: true as const } : {}) } : null,
     images: rentalImages([row.img, ...(Array.isArray(row.images) ? row.images.map(item => item?.image) : [])]).slice(0, 30),
+    ...(videoId ? { videoId } : {}),
     sellerName: rentalDescription(row.owner?.name, 160).replace(/\s+/g, " "),
     sellerKey: row.owner?.id ? `infocasas:${String(row.owner.id)}` : "",
     advertiser: infoCasasAdvertiser(row.owner, { url: url.href, title, description, observedAt: readAt }),

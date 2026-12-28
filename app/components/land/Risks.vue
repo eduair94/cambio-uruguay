@@ -17,6 +17,9 @@
           : 'El aviso no publica un punto propio, así que no hay qué buscar en los mapas.'
       }}
     </p>
+    <p v-else-if="land.geo?.around">
+      El aviso marca una zona y no el punto exacto: consultamos los mapas en el centro de esa zona.
+    </p>
     <KeyNote icon="mdi-file-document-check-outline" tone="warning" label="Lo que vale">
       El informe del padrón que da la intendencia: dice qué categoría tiene el suelo, qué se puede
       construir y si se inunda. Pedilo antes de señar.

@@ -853,6 +853,13 @@ useSchemaOrg([
 .container_custom > :first-child:not(.v-container) > .v-container:first-child {
   padding-top: 16px !important;
 }
+/* La ficha de un aviso abre con su renglón de 44 px (listing/Topbar.vue), que ya trae aire propio: en
+   el teléfono, 16 más sólo bajaban la foto. */
+@media (max-width: 599.98px) {
+  .container_custom > .v-container:first-child:has(.listing-topbar) {
+    padding-top: 0 !important;
+  }
+}
 .container_custom > .v-container:first-child > .v-breadcrumbs:first-child,
 .container_custom
   > :first-child:not(.v-container)

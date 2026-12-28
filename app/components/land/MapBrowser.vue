@@ -66,6 +66,7 @@
           @map-click="close(false)"
           @view-change="onView"
           @fullscreen-change="onFullscreen"
+          @ready="openAsked"
         >
           <template #overlay="{ fullscreen: full, exit }">
             <DirectoryMapBar
@@ -314,6 +315,17 @@ const ZONE_ID = 'lugar:'
 const point = computed(() => points.value.find(({ key }) => key === selected.value) ?? null)
 const zone = computed(() => zones.value.find(({ key }) => ZONE_ID + key === selected.value) ?? null)
 const openZone = (key: string) => select(ZONE_ID + key)
+/** `?ver=`: the advert or the place somebody came from (components/land/Location.vue), once. */
+const route = useRoute()
+const asked = typeof route.query.ver === 'string' ? route.query.ver : ''
+function openAsked() {
+  const advert = points.value.find(({ key }) => key === asked)
+  const place = advert ? undefined : zones.value.find(({ key }) => key === asked)
+  if (advert) {
+    map.value?.focusPoint(advert)
+    select(advert.key)
+  } else if (place) openZone(place.key)
+}
 function listZone(key: string) {
   map.value?.exitFullscreen()
   emit('zone', key)

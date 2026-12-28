@@ -8,7 +8,7 @@ Un resultado es **un anuncio de venta de una fuente**, no una vivienda única ce
 
 Se muestran el precio pedido y la moneda original. Los gastos comunes son mensuales y aparecen aparte; no se suman al precio de adquisición. Un gasto desconocido no equivale a cero. El precio por metro cuadrado identifica la superficie utilizada, porque terreno, superficie construida y superficie total no son intercambiables.
 
-Proyectos, inmuebles ocupados, reformas y gastos adicionales requieren etiquetas basadas en el aviso. Una fecha de última lectura demuestra que vimos la publicación; no certifica que siga disponible. No se publican teléfonos, correos ni coordenadas que el origen oculta.
+Proyectos, inmuebles ocupados, reformas y gastos adicionales requieren etiquetas basadas en el aviso. Una fecha de última lectura demuestra que vimos la publicación; no certifica que siga disponible. No se publican teléfonos, correos ni la calle que el origen oculta.
 
 ## Datos y actualizaciones
 
@@ -20,7 +20,7 @@ Fuentes iniciales: InfoCasas y Casasweb. Sus identificadores se guardan en espac
 
 En Casasweb una tarjeta sólo sirve para descubrir el anuncio. La publicación exige también haber leído su ficha propia completa y comprobar el precio, porque la tarjeta puede omitir cuotas, saldos hipotecarios o derechos parciales. La ampliación diaria prioriza fichas que todavía no tienen esa evidencia. Un texto anterior no se reutiliza para justificar un precio distinto ni recibe una fecha nueva sin volver a leerse.
 
-Las fotografías y características provienen del mismo anuncio que el precio. Una ubicación aproximada conserva esa condición en el mapa; los datos de ubicación ocultos por el portal no se convierten en coordenadas públicas.
+Las fotografías y características provienen del mismo anuncio que el precio. Una ubicación aproximada conserva esa condición en el mapa; el punto se publica sólo si el portal lo dibuja en el mapa del propio aviso, y la calle que el portal oculta no se publica.
 
 Los grupos de anuncios sin coordenada pueden abrir la búsqueda de un barrio de Montevideo. Sus centros proceden de los polígonos públicos de [CAT_Barrios_Mvd del MVOT](https://sit.mvot.gub.uy/arcgis/rest/services/03_CBASE/MAPA_BASE_VECTORIAL/MapServer/56), leídos el 2026-09-06, y son puntos de navegación de zona, nunca ubicaciones de viviendas. Sólo coinciden nombres completos normalizados: no se convierte Pocitos Nuevo en Pocitos ni una localidad de otro departamento en Centro de Montevideo.
 

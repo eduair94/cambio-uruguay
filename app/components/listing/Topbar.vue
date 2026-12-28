@@ -12,12 +12,31 @@
       <ShareButtons compact variant="tonal" color="link" :url="canonical" :text="titulo" />
     </ListingTopbar>
   `#lead` reemplaza las migas (la ficha de venta pone «Volver a la búsqueda»).
+  `back`: la lista de la que se vino. En el teléfono «Volver a los resultados» toma el lugar de las migas,
+  así arriba de la foto quedan dos renglones y no cuatro (reclamo del dueño, 27/12/2026: la foto empezaba
+  a 292 px). En escritorio lo muestra `ListingSequenceNav`.
+  En el teléfono las migas no repiten la página en la que se está: a 360 px la mandaba a otro renglón.
 -->
 <template>
   <div class="listing-topbar">
     <div class="listing-topbar__lead">
       <slot name="lead">
-        <VBreadcrumbs v-if="breadcrumbs?.length" :items="[...breadcrumbs]" class="pa-0" />
+        <VBtn
+          v-if="back"
+          :to="back"
+          variant="text"
+          color="link"
+          prepend-icon="mdi-arrow-left"
+          class="cu-btn-flush listing-topbar__back"
+          data-testid="listing-sequence-back"
+          >Volver a los resultados</VBtn
+        >
+        <VBreadcrumbs
+          v-if="breadcrumbs?.length"
+          :items="[...breadcrumbs]"
+          class="pa-0"
+          :class="{ 'listing-topbar__crumbs--hidden': back }"
+        />
       </slot>
     </div>
     <slot />
@@ -25,7 +44,12 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ breadcrumbs?: ReadonlyArray<{ title: string; to?: string }> }>()
+import type { RouteLocationRaw } from 'vue-router'
+
+defineProps<{
+  breadcrumbs?: ReadonlyArray<{ title: string; to?: string }>
+  back?: RouteLocationRaw | null
+}>()
 </script>
 
 <style scoped>
@@ -43,5 +67,23 @@ defineProps<{ breadcrumbs?: ReadonlyArray<{ title: string; to?: string }> }>()
 }
 .listing-topbar > :deep(.share-buttons) {
   flex: none;
+}
+.listing-topbar__back.v-btn {
+  min-height: 48px;
+  font-size: 1rem;
+}
+@media (min-width: 600px) {
+  .listing-topbar__back.v-btn {
+    display: none;
+  }
+}
+@media (max-width: 599.98px) {
+  .listing-topbar {
+    margin-bottom: 8px;
+  }
+  .listing-topbar__crumbs--hidden,
+  .listing-topbar__lead :deep(.v-breadcrumbs > li:nth-last-child(-n + 2):not(:first-child)) {
+    display: none;
+  }
 }
 </style>
