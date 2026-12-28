@@ -10,7 +10,9 @@
       class="px-0 mb-2"
     />
 
-    <template v-if="!article">
+    <LoadError v-if="loadFailed" class="my-6" @retry="retryLoad" />
+
+    <template v-else-if="!article">
       <h1 class="cu-section-title mb-3">Ese artículo no está en el catálogo</h1>
       <p class="text-body-1 mb-4">
         El catálogo del SIPC cambia: los comercios dan de baja productos y el sistema oficial los
@@ -465,7 +467,11 @@ const localePath = useLocalePath()
 const slug = computed(() => String(route.params.slug || ''))
 
 // El catálogo primero, para resolver el slug a un id sin inventar la relación.
-const { data: catalogue } = await useFetch<any>('/api/precios', {
+const {
+  data: catalogue,
+  error: catalogueError,
+  refresh: refreshCatalogue,
+} = await useFetch<any>('/api/precios', {
   key: 'precios-catalogue',
   default: () => null,
 })
@@ -473,12 +479,38 @@ const { data: catalogue } = await useFetch<any>('/api/precios', {
 const articles = computed<PreciosArticleRow[]>(() => catalogue.value?.articles ?? [])
 const catalogueEntry = computed(() => preciosArticleFromSlug(slug.value, articles.value))
 
-const { data: detail } = await useFetch<any>('/api/precios/article', {
+const {
+  data: detail,
+  error: detailError,
+  refresh: refreshDetail,
+} = await useFetch<any>('/api/precios/article', {
   key: () => `precios-detail-${slug.value}`,
   query: computed(() => ({ id: catalogueEntry.value?.articleId ?? 0 })),
   default: () => null,
   immediate: true,
 })
+
+// Sin respuesta del backend no se sabe si el artículo existe: 503, que Google reintenta, y nunca la
+// pantalla de «no está en el catálogo». Un slug desconocido pide el id 0 y contesta 400.
+const loadFailed = computed(
+  () => !!catalogueError.value || (!!detailError.value && !!catalogueEntry.value)
+)
+const retryLoad = async () => {
+  await refreshCatalogue()
+  await refreshDetail()
+}
+if (import.meta.server && loadFailed.value) {
+  const event = useRequestEvent()
+  if (event) {
+    setResponseStatus(event, 503)
+    useResponseHeader('cache-control').value = 'no-store, max-age=0'
+  }
+} else if (import.meta.server && !detail.value?.article) {
+  // Un artículo que el SIPC retiró, o una dirección inventada: la misma pantalla con su enlace al
+  // comparador, pero 404. Contestaba 200 y Google lo contaba como «soft 404».
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 404)
+}
 
 const article = computed(() => detail.value?.article ?? null)
 const articleName = computed(() => article.value?.name || catalogueEntry.value?.name || 'Artículo')

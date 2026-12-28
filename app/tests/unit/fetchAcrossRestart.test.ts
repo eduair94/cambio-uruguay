@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fetchAcrossRestart, isRestartGap } from '../../server/utils/fetchAcrossRestart'
+import {
+  fetchAcrossRestart,
+  fetchBackend,
+  isRestartGap,
+} from '../../server/utils/fetchAcrossRestart'
 
 const refused = Object.assign(new Error('fetch failed'), {
   name: 'FetchError',
@@ -43,5 +47,32 @@ describe('fetchAcrossRestart (CAMBIO-URUGUAY-BACKEND-3G/3N)', () => {
     expect(isRestartGap(http(503))).toBe(true)
     expect(isRestartGap(timedOut)).toBe(false)
     expect(isRestartGap(http(400))).toBe(false)
+  })
+})
+
+describe('fetchBackend (CAMBIO-URUGUAY-BACKEND-3G/Y, 28/12/2026)', () => {
+  const timeoutsMs = [4_000, 8_000] as const
+
+  it('asks once more after a lone timeout, with the longer limit', async () => {
+    const fetcher = vi.fn().mockRejectedValueOnce(timedOut).mockResolvedValueOnce({ ok: true })
+    await expect(fetchBackend(fetcher, { timeoutsMs })).resolves.toEqual({ ok: true })
+    expect(fetcher.mock.calls).toEqual([[4_000], [8_000]])
+  })
+
+  it('gives up when every limit ran out', async () => {
+    const fetcher = vi.fn().mockRejectedValue(timedOut)
+    await expect(fetchBackend(fetcher, { timeoutsMs })).rejects.toBe(timedOut)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('takes a 404 or a 500 as the answer, and still waits out a reload', async () => {
+    for (const failure of [http(404), http(500)]) {
+      const fetcher = vi.fn().mockRejectedValue(failure)
+      await expect(fetchBackend(fetcher, { timeoutsMs })).rejects.toBe(failure)
+      expect(fetcher).toHaveBeenCalledTimes(1)
+    }
+    const reload = vi.fn().mockRejectedValueOnce(refused).mockResolvedValueOnce('up')
+    await expect(fetchBackend(reload, { timeoutsMs, pauseMs: 1 })).resolves.toBe('up')
+    expect(reload.mock.calls).toEqual([[4_000], [4_000]])
   })
 })

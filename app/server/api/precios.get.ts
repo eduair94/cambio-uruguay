@@ -4,6 +4,7 @@
 // Anyone integrating should call the public API directly: `GET /precios/articles`
 // y `GET /precios/basket`. Esta ruta es la de lectura del sitio, no una segunda
 // API: por eso recorta la canasta (ver `preciosHubProjection.ts`).
+import { fetchBackend } from '../utils/fetchAcrossRestart'
 import { preciosHubPayload } from '../utils/preciosHubProjection'
 
 export default defineCachedEventHandler(
@@ -11,12 +12,16 @@ export default defineCachedEventHandler(
     const base = useRuntimeConfig().apiBaseServer
 
     const [catalogue, basket] = await Promise.all([
-      $fetch<any>(`${base}/precios/articles`, { timeout: 9000 }).catch(() => null),
+      // Sin catálogo se contesta 502, que no entra al caché: un catálogo vacío guardado media hora
+      // decía de cada artículo que no existe. El hub dibuja «sin datos» igual (`default: null`).
+      fetchBackend(timeout => $fetch<any>(`${base}/precios/articles`, { timeout, retry: 0 }), {
+        timeoutsMs: [4000, 8000],
+      }).catch(() => {
+        throw createError({ statusCode: 502, statusMessage: 'Sin respuesta del backend' })
+      }),
       $fetch<any>(`${base}/precios/basket`, { timeout: 9000 }).catch(() => null),
     ])
 
-    // Un catálogo vacío de la forma correcta le gana a un 500: la página
-    // renderiza su estado "sin datos" en vez de no renderizar.
     return preciosHubPayload(catalogue, basket)
   },
   {
