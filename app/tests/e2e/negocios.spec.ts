@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
   NEGOCIOS_PATH,
   type NegocioEntry,
@@ -15,6 +15,7 @@ import {
 } from '../../utils/negocios'
 import { NEGOCIO_RUBROS, negocioRubro } from '../../utils/negociosRubros'
 import type { PlaceGoogleLive } from '../../utils/placeGoogle'
+import type { LeadWhatsappDetail } from '../../utils/leadWhatsapp'
 
 // The local business directory (/negocios-uruguay) with a mocked API: the CI has no database, so the pages
 // are reached with a client navigation. The mock answers with the same functions the API uses, so a filter
@@ -55,6 +56,8 @@ const PLACES = [
 ]
 /** The ones in Pocitos have a website that says something; the first one leads the default order. */
 const WITH_SITE: Partial<NegocioEntry> = {
+  photo: true,
+  whatsapp: true,
   website: SITE,
   instagram: 'https://www.instagram.com/clinicadeprueba/',
   siteReadAt: '2026-12-26',
@@ -147,6 +150,33 @@ const LIVE: PlaceGoogleLive = {
   photos: [],
 }
 
+const PHOTO = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#7c9a92"/><rect y="300" width="640" height="180" fill="#3f5b57"/><circle cx="470" cy="130" r="60" fill="#e8d9b5"/></svg>`
+const CONTACT: LeadWhatsappDetail = {
+  phone: '+598 99 123 456',
+  masked: false,
+  status: 'yes',
+  lineType: 'MOBILE',
+  checkedAt: '2026-12-27',
+  isBusiness: true,
+  profile: {
+    name: 'Clínica de Prueba',
+    about: 'Agendate por acá',
+    aboutHistory: [],
+    photoUrl: null,
+    isEnterprise: false,
+    isVerified: false,
+    business: null,
+  },
+  profileAt: '2026-12-27',
+  waUrl: 'https://wa.me/59899123456?text=Hola',
+  place: {
+    name: 'Clínica de Prueba',
+    hours: ['lunes: 9:00–18:00', 'domingo: Cerrado'],
+    website: SITE,
+    siteWhatsapp: null,
+  },
+}
+
 async function open(
   page: Page,
   path = RUBRO_PATH,
@@ -203,14 +233,22 @@ async function open(
     url => url.pathname.startsWith('/api/negocios/dentistas/contacto/'),
     route =>
       route.fulfill({
-        json: {
-          ok: true,
-          phone: '2604 7480',
-          internationalPhone: '+598 2604 7480',
-          website: SITE,
-          hours: ['lunes: 9:00–18:00', 'domingo: Cerrado'],
-        },
+        // The second one in the list only has a landline.
+        json: route.request().url().endsWith('/ChIJe2e0')
+          ? CONTACT
+          : {
+              ...CONTACT,
+              phone: '+598 2604 7480',
+              status: 'no',
+              isBusiness: null,
+              profile: null,
+              waUrl: null,
+            },
       })
+  )
+  await page.route(
+    url => url.pathname.startsWith('/api/negocios/dentistas/foto/'),
+    route => route.fulfill({ contentType: 'image/svg+xml', body: PHOTO })
   )
   await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
   await expect(async () => {
@@ -249,6 +287,24 @@ async function expectNoSideScroll(page: Page) {
   })
   expect(overflow.wide).toEqual([])
   expect(overflow.page).toBeLessThanOrEqual(1)
+}
+
+/** A button whose text touches its edge looks broken as soon as the pointer paints it. */
+async function expectButtonsPadded(card: Locator) {
+  // An icon on its own is centred in a square: it has no text to touch the edge.
+  const cramped = await card.locator('.v-btn:not(.v-btn--icon)').evaluateAll(buttons =>
+    buttons
+      .filter(button => {
+        const style = getComputedStyle(button)
+        return (
+          parseFloat(style.paddingLeft) < 8 ||
+          parseFloat(style.paddingRight) < 8 ||
+          button.scrollWidth > button.clientWidth + 1
+        )
+      })
+      .map(button => button.textContent)
+  )
+  expect(cramped).toEqual([])
 }
 
 async function shot(page: Page, name: string, fullPage = false) {
@@ -292,10 +348,13 @@ for (const theme of THEMES) {
       await expect(first).toContainText('Pocitos, Montevideo')
       await expect(first).toContainText('Los sábados')
       await expect(first.locator('.ng-card__prices')).toContainText(/desde\s+US\$\s?900/)
-      await expect(first.getByRole('link', { name: /^Ver ficha/ })).toHaveAttribute(
+      await expect(first).toContainText('Tiene WhatsApp')
+      await expect(first.locator('.ng-card__name a')).toHaveAttribute(
         'href',
         negocioPath(dentistas, 'prueba-0')
       )
+      await expect(first.locator('.ng-card__photo img')).toBeVisible()
+      await expectButtonsPadded(first)
       await expect(page.locator('#precios')).toContainText('Implantes')
       await expectNoSideScroll(page)
       await shot(page, `lista-${width}-${theme}`)
@@ -339,7 +398,7 @@ for (const theme of THEMES) {
       await pin.click()
       const panel = page.getByTestId('negocios-map-detail')
       await expect(panel).toBeVisible()
-      await expect(panel.getByRole('link', { name: /^Ver ficha/ })).toHaveAttribute(
+      await expect(panel.getByRole('link', { name: /^Ver la ficha/ })).toHaveAttribute(
         'href',
         /\/local\/prueba-\d+$/
       )
@@ -388,18 +447,92 @@ test('the phone filters are a drawer, and an empty search says so', async ({ pag
   await expectNoSideScroll(page)
 })
 
-test('the phone number comes from Google only after a tap', async ({ page }) => {
-  await page.setViewportSize(viewport(360))
+for (const theme of THEMES)
+  for (const width of [360, 1440] as const)
+    test(`«Contactar» says whether WhatsApp works, then writes or calls at ${width} px (${theme})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport(width))
+      await open(page, RUBRO_PATH, theme)
+      const cards = page.getByTestId('negocio-card')
+      await expect(page.getByText('123 456')).toHaveCount(0)
+      await cards.first().getByTestId('negocio-contacto').click()
+      const dialog = page.getByTestId('lead-whatsapp-dialog')
+      await expect(dialog).toContainText('Tiene WhatsApp')
+      await expect(dialog).toContainText('lunes: 9:00–18:00')
+      await expect(dialog.getByTestId('lead-whatsapp-write')).toHaveAttribute('href', /wa\.me/)
+      await expect(dialog.getByTestId('lead-whatsapp-call')).toHaveAttribute(
+        'href',
+        'tel:+59899123456'
+      )
+      await shot(page, `contacto-${width}-${theme}`)
+      await page.goBack()
+      await expect(dialog).toHaveCount(0)
+      await expect(page).toHaveURL(new RegExp(`${RUBRO_PATH}$`))
+      await cards
+        .filter({ hasText: 'Clínica dental de prueba 1' })
+        .first()
+        .getByTestId('negocio-contacto')
+        .click()
+      await expect(dialog).toContainText('No tiene WhatsApp')
+      await expect(dialog.getByTestId('lead-whatsapp-call')).toBeVisible()
+      await expect(dialog.getByTestId('lead-whatsapp-write')).toHaveCount(0)
+      await shot(page, `contacto-fijo-${width}-${theme}`)
+    })
+
+for (const theme of THEMES)
+  for (const width of SIZES)
+    test(`the quick view goes through the list and into the page at ${width} px (${theme})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport(width))
+      await open(page, RUBRO_PATH, theme)
+      const [first, second] = await page.locator('.ng-card__name').allTextContents()
+      await page.locator('.ng-card__name a').first().click()
+      const view = page.getByTestId('quick-view')
+      await expect(view).toContainText('Negocio 1 de 30')
+      await expect(view).toContainText(first!.trim())
+      await expect(view.getByTestId('quick-view-price')).toContainText('4,9')
+      await expect(view.getByTestId('negocio-contacto')).toBeVisible()
+      await expectButtonsPadded(view.locator('.quick-view__primary'))
+      await shot(page, `vista-rapida-${width}-${theme}`)
+      await view.getByTestId('quick-view-next').click()
+      await expect(view).toContainText('Negocio 2 de 30')
+      await expect(view).toContainText(second!.trim())
+      // A popup over the popup: closing it leaves the business open.
+      await view.getByTestId('negocio-contacto').click()
+      await expect(page.getByTestId('lead-whatsapp-dialog')).toContainText('Llamar')
+      await page.goBack()
+      await expect(page.getByTestId('lead-whatsapp-dialog')).toHaveCount(0)
+      await expect(view).toContainText('Negocio 2 de 30')
+      await view.getByTestId('quick-view-detail').click()
+      await expect(page.locator('h1')).toContainText(second!.trim())
+      const sequence = page.getByTestId('listing-sequence')
+      await expect(sequence).toContainText('Negocio 2 de 30')
+      await sequence.getByTestId('listing-sequence-prev').click()
+      await expect(page.locator('h1')).toContainText(first!.trim())
+      await expectNoSideScroll(page)
+    })
+
+test('the services that do not fit open in place, and stay readable with large letters', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 560 })
   await open(page)
+  await page.addStyleTag({ content: 'html{font-size:130%}' })
   const first = page.getByTestId('negocio-card').first()
-  await expect(first.getByRole('link', { name: '2604 7480' })).toHaveCount(0)
-  await first.getByRole('button', { name: 'Teléfono y horario' }).click()
-  await expect(first.getByRole('link', { name: '2604 7480' })).toHaveAttribute(
-    'href',
-    'tel:+59826047480'
-  )
-  await expect(first).toContainText('lunes: 9:00–18:00')
+  await expect(first).not.toContainText('Urgencias')
+  const more = first.getByTestId('negocio-servicios')
+  await expect(more).toHaveAttribute('aria-expanded', 'false')
+  await more.click()
+  await expect(more).toHaveAttribute('aria-expanded', 'true')
+  await expect(first).toContainText('Urgencias')
+  // The tap opened the list, not the quick view behind it.
+  await expect(page.getByTestId('quick-view')).toHaveCount(0)
+  await expectButtonsPadded(first)
   await expectNoSideScroll(page)
+  await first.scrollIntoViewIfNeeded()
+  await shot(page, 'servicios-abiertos-360-letra-130')
 })
 
 test('a zone page shows only its businesses and links the other zones', async ({ page }) => {

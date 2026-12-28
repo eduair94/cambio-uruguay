@@ -7,6 +7,13 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
 -->
 <template>
   <VContainer>
+    <ListingSequenceNav
+      v-if="sequence.neighbors.value"
+      :neighbors="sequence.neighbors.value"
+      :to="sequenceTo"
+      noun="negocio"
+      @step="direction => sequence.trackStep(direction, 'bar')"
+    />
     <ListingTopbar :breadcrumbs="breadcrumbs">
       <ShareButtons v-if="entry" compact variant="tonal" color="link" :url="canonicalUrl" />
     </ListingTopbar>
@@ -62,6 +69,10 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
                   }}</span>
                 </td>
               </tr>
+              <tr v-if="entry.whatsapp">
+                <th scope="row">WhatsApp</th>
+                <td>Tiene: tocá «Contactar» para escribirle</td>
+              </tr>
               <tr v-if="entry.website">
                 <th scope="row">Sitio web</th>
                 <td>
@@ -82,18 +93,18 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
               </tr>
             </tbody>
           </VTable>
-          <DirectoryGooglePhone
-            label="Teléfono y horario"
-            :endpoint="`/api/negocios/${rubro.key}/contacto/${encodeURIComponent(entry.placeId)}`"
-          />
-          <VBtn
-            color="primary"
-            prepend-icon="mdi-map-marker-outline"
-            :href="negocioMapsUrl(entry)"
-            target="_blank"
-            rel="noopener nofollow"
-            >Ver en Google Maps</VBtn
-          >
+          <div class="ng-home__actions">
+            <NegociosContactButton v-if="own" :rubro="rubro" :entry="own" size="large" />
+            <VBtn
+              variant="outlined"
+              size="large"
+              prepend-icon="mdi-directions"
+              :href="negocioMapsUrl(entry)"
+              target="_blank"
+              rel="noopener nofollow"
+              >Cómo llegar</VBtn
+            >
+          </div>
         </div>
         <DirectoryPlaceMap :points="points" :selected="entry.slug" @open="openNear" />
       </div>
@@ -224,7 +235,7 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
           :title="`${rubro.feminine ? 'Otras' : 'Otros'} ${negocioPlural(rubro)} cerca`"
           intro="En línea recta, de más cerca a más lejos."
         >
-          <ul class="ng-home__near cu-list-reset">
+          <ul class="cu-listing-grid cu-listing-grid--homes cu-list-reset">
             <li v-for="near in data.nearby" :key="near.entry.id">
               <NegociosCard :rubro="rubro" :entry="near.entry" :km="near.km" />
             </li>
@@ -266,6 +277,7 @@ import {
   negocioTitle,
   negocioZoneLabel,
   negocioZoneOf,
+  negociosFeed,
   negociosRubroPath,
   negociosZonePath,
 } from '~/utils/negocios'
@@ -297,6 +309,13 @@ if (missing.value && import.meta.server) {
 } else usePageUnavailable(!data.value)
 
 const entry = computed(() => data.value?.entry ?? null)
+/** La búsqueda de la que vino: anterior, siguiente y volver. */
+const sequenceTo = (other: string) => localePath(negocioPath(rubro, other))
+const sequence = useListingNeighbors({
+  feeds: [negociosFeed(rubro)],
+  key: () => slug,
+  to: sequenceTo,
+})
 const kind = `${rubro.singular[0]!.toUpperCase()}${rubro.singular.slice(1)}`
 const siteDay = computed(() => {
   const day = entry.value?.siteReadAt
@@ -425,13 +444,10 @@ const { canonicalUrl } = usePageSeo(() => {
   min-height: 44px;
   align-items: center;
 }
-.ng-home__near {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+.ng-home__actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--cu-space-3);
-}
-.ng-home__near > li {
-  min-width: 0;
 }
 @media (min-width: 960px) {
   .ng-home__top {

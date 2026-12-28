@@ -105,6 +105,10 @@ export interface NegocioEntry {
   website: string | null
   instagram: string | null
   facebook: string | null
+  /** Subió una foto a Google Maps: la da `negocioPhotoPath`. */
+  photo?: true
+  /** Se le puede escribir por WhatsApp. */
+  whatsapp?: true
   hours: NegocioHours | null
   services: NegocioService[]
   prices: NegocioPrice[]
@@ -238,6 +242,12 @@ export const negociosZonePath = (
 export const negocioPath = (rubro: Pick<NegocioRubro, 'key'>, slug: string): string =>
   `${negociosRubroPath(rubro)}/local/${slug}`
 
+/** El nombre de su lista: guardados, ocultos y «Anterior» y «Siguiente». Es la misma en cada zona. */
+export const negociosFeed = (rubro: Pick<NegocioRubro, 'key'>): string => `negocios-${rubro.key}`
+/** La foto que el negocio subió a Google Maps. */
+export const negocioPhotoPath = (rubro: Pick<NegocioRubro, 'key'>, slug: string): string =>
+  `/api/negocios/${rubro.key}/foto/${slug}.jpg`
+
 export const negocioMapsUrl = (entry: { name: string; placeId: string }): string =>
   `https://www.google.com/maps/search/?${new URLSearchParams({
     api: '1',
@@ -293,6 +303,7 @@ export const NEGOCIO_OPENINGS: Readonly<Record<string, string>> = Object.freeze(
   tarde: 'Hasta las 22 o más',
 })
 export const NEGOCIO_FEATURES: Readonly<Record<string, string>> = Object.freeze({
+  whatsapp: 'WhatsApp',
   web: 'Sitio web',
   precios: 'Precios publicados',
   gratis: 'Primera consulta sin costo',
@@ -315,6 +326,7 @@ const servicesOf = (entry: NegocioEntry): string[] => [
   ]),
 ]
 const featuresOf = (entry: NegocioEntry): string[] => [
+  ...(entry.whatsapp ? ['whatsapp'] : []),
   ...(entry.website ? ['web'] : []),
   ...(entry.prices.some(price => price.amount) ? ['precios'] : []),
   ...(entry.prices.some(price => !price.amount) ? ['gratis'] : []),
@@ -516,10 +528,10 @@ export interface NegocioCard {
   closed?: true
   /** Claves de `NEGOCIO_OPENINGS`. */
   opens?: string[]
-  /** Hasta cuatro, primero los que se buscan. */
+  /** Primero los que se buscan. */
   services?: string[]
-  /** Cuántos servicios más dice tener. */
-  more?: number
+  photo?: true
+  whatsapp?: true
   prices?: Pick<NegocioPrice, 'service' | 'amount' | 'currency' | 'kind'>[]
   /** Contra lo que publican los demás, y en qué tratamientos. */
   level?: { level: PriceLevel; of: string[] }
@@ -527,7 +539,6 @@ export interface NegocioCard {
   praise?: string[]
   complaints?: string[]
 }
-const CARD_SERVICES = 4
 const CARD_PRICES = 2
 const CARD_PRAISE = 3
 
@@ -559,8 +570,9 @@ export function negocioCard(
     ...(praise.length ? { praise: praise.slice(0, CARD_PRAISE) } : {}),
     ...(complaints.length ? { complaints } : {}),
     ...(opens.length ? { opens } : {}),
-    ...(services.length ? { services: services.slice(0, CARD_SERVICES) } : {}),
-    ...(services.length > CARD_SERVICES ? { more: services.length - CARD_SERVICES } : {}),
+    ...(services.length ? { services } : {}),
+    ...(entry.photo ? { photo: true } : {}),
+    ...(entry.whatsapp ? { whatsapp: true } : {}),
     ...(prices.length
       ? {
           prices: prices.map(({ service, amount, currency, kind }) => ({

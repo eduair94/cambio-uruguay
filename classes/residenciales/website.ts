@@ -152,6 +152,13 @@ export function socialProfile(kind: keyof typeof SOCIAL, href: string | null | u
   return name && !NOT_A_PROFILE.test(name) ? `https://www.${kind}.com/${name}` : null;
 }
 
+/** El número uruguayo de un enlace a WhatsApp, como `+598…`; null si no es uno. */
+export function whatsappNumber(href: string): string | null {
+  const digits = /(?:wa\.me\/|whatsapp\.com\/send\/?\?(?:.*&)?phone=)([+\d\s-]{8,24})/i.exec(href.replace(/%2B/gi, "+").replace(/%20/g, " "))?.[1].replace(/\D/g, "");
+  const full = digits?.replace(/^0(?=9\d{7}$)/, "598").replace(/^5980(?=9)/, "598");
+  return full && /^598(?:9[1-9]\d{6}|[24]\d{7})$/.test(full) ? `+${full}` : null;
+}
+
 export interface PageRead {
   /** Los textos en el orden de la página, repetidos incluidos: en una lista de precios dos valen lo mismo. */
   lines: string[];
@@ -161,6 +168,8 @@ export interface PageRead {
   links: string[];
   instagram: string | null;
   facebook: string | null;
+  /** Los números a los que enlaza por WhatsApp. */
+  whatsapp: string[];
 }
 const USEFUL = /nosotros|quienes|servicio|instalac|galeria|fotos|residencia|hogar|contacto|cuidado|atencion/;
 
@@ -197,8 +206,9 @@ export function readPage(
   }
   const photos = photoUrls($, pageUrl);
   const social = { instagram: only("instagram"), facebook: only("facebook") };
+  const whatsapp = [...new Set(hrefs.flatMap(href => whatsappNumber(href) ?? []))];
   const lines = linesIn($);
-  return { photos, links: [...links], ...social, lines, blocks: [...new Set(lines)] };
+  return { photos, whatsapp, links: [...links], ...social, lines, blocks: [...new Set(lines)] };
 }
 
 export interface SiteFetch {

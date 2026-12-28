@@ -37,6 +37,7 @@ import { isExtraLocale } from './locales'
 import { activeIncident } from './issuerIncidents'
 import { MONEY_APP_PAGES, moneyAppPagePath } from './moneyAppPageSlugs'
 import { fold, makeDoc, navToDocs, type SearchDoc } from './siteNav'
+import { CI_DEPT_INDEX } from './propertyTaxIndex'
 import { toolPath, tools } from './tools'
 import { VIDEO_TOPIC_PAGES } from './videoTopics'
 
@@ -178,6 +179,22 @@ export function buildSearchIndex(ctx: SearchIndexContext): SearchDoc[] {
         icon: category.icon,
         to: `/importar/${category.slug}`,
         keywords: [...category.keywords, `importar ${category.navLabel}`],
+      })
+    )
+  }
+
+  // La contribución se busca con el departamento o la ciudad adentro, y cada uno tiene su ficha.
+  for (const dept of CI_DEPT_INDEX) {
+    docs.push(
+      makeDoc({
+        id: `propertytax:${dept.slug}`,
+        type: 'guide',
+        section: 'housing',
+        title: `Contribución inmobiliaria en ${dept.name}`,
+        description: ['Vencimientos, descuentos y dónde se paga', ...dept.places].join(' · '),
+        icon: 'mdi-home-city',
+        to: `/contribucion-inmobiliaria-uruguay/${dept.slug}`,
+        keywords: [dept.name, ...dept.places].map(place => `contribucion inmobiliaria ${place}`),
       })
     )
   }
