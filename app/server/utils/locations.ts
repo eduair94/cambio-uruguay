@@ -1,5 +1,9 @@
 import { branchEmail } from '../../utils/branches'
-import { applyBranchCorrections, type BranchFieldSources } from '../../utils/branchCorrections'
+import {
+  applyBranchCorrections,
+  dropDuplicateBranches,
+  type BranchFieldSources,
+} from '../../utils/branchCorrections'
 import { trustedLocality } from '../../utils/branchLocality'
 
 export interface MapBranch {
@@ -59,9 +63,9 @@ function metresBetween(aLat: number, aLng: number, bLat: number, bLng: number): 
 const DEDUPE_METRES = 60
 
 export function buildLocations(backend: any[], extra: MapBranch[]): MapBranch[] {
-  const projected = (backend || [])
-    .map(projectBackendBranch)
-    .filter((b): b is MapBranch => b !== null)
+  const projected = dropDuplicateBranches(
+    (backend || []).map(projectBackendBranch).filter((b): b is MapBranch => b !== null)
+  )
 
   const kept: MapBranch[] = [...projected]
   for (const e of extra || []) {

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { applyBranchCorrections, PLACE_CORRECTIONS } from '../../utils/branchCorrections'
-import { projectBackendBranch } from '../../server/utils/locations'
+import {
+  applyBranchCorrections,
+  DUPLICATE_BRANCHES,
+  PLACE_CORRECTIONS,
+} from '../../utils/branchCorrections'
+import { buildLocations, projectBackendBranch } from '../../server/utils/locations'
+import { guessedUrlRedirect } from '../../utils/guessedUrl'
 import {
   buildBranchPages,
   telHref,
@@ -121,4 +126,34 @@ describe('verified place corrections', () => {
       expect(applyBranchCorrections(input)).toBe(input)
     }
   })
+})
+
+describe('a counter the BCU lists twice', () => {
+  const pair = (d: (typeof DUPLICATE_BRANCHES)[number]) => [
+    { ...principal, origin: d.origin, id: d.sameAs.id, address: d.sameAs.address },
+    { ...principal, origin: d.origin, id: d.id, address: d.address },
+  ]
+
+  it.each(DUPLICATE_BRANCHES.map(d => [d.id, d] as const))('draws %s once', (_id, d) => {
+    expect(buildLocations(pair(d), []).map(b => b.id)).toEqual([d.sameAs.id])
+  })
+
+  it('keeps the row when its twin is gone or either one moved', () => {
+    const [kept, repeated] = pair(DUPLICATE_BRANCHES[0]!)
+    expect(buildLocations([repeated], [])).toHaveLength(1)
+    expect(buildLocations([kept, { ...repeated, address: 'Otra 123' }], [])).toHaveLength(2)
+    expect(buildLocations([{ ...kept, address: 'Otra 123' }, repeated], [])).toHaveLength(2)
+  })
+
+  it.each(DUPLICATE_BRANCHES.map(d => [d.id, d] as const))(
+    'sends the old page of %s on',
+    (_id, d) => {
+      const names = { cambio_sir: 'Cambio Sir' }
+      const [kept, repeated] = pair(d).map(
+        row => buildBranchPages([projectBackendBranch(row)!], names)[0]!.slug
+      )
+      expect(guessedUrlRedirect(`/sucursal/${repeated}`, '')).toBe(`/sucursal/${kept}`)
+      expect(guessedUrlRedirect(`/pt/sucursal/${repeated}`, '')).toBe(`/pt/sucursal/${kept}`)
+    }
+  )
 })
