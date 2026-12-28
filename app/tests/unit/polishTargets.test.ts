@@ -112,7 +112,10 @@ describe('los botones «Usar» de la calculadora de plazo fijo', () => {
   const { template, css } = sfc('pages/herramientas/calculadora-plazo-fijo.vue')
 
   it('los dos botones llevan la clase que los agranda en el teléfono', () => {
-    const buttons = [...template.matchAll(/<VBtn\b[^>]*>\s*(Usar(?: esta tasa)?)\s*<\/VBtn>/g)]
+    // El texto pasa a «En uso» cuando la tasa ya está puesta: se lee el de elegirla.
+    const buttons = [
+      ...template.matchAll(/<VBtn\b[^>]*>[^<]*'(Usar(?: esta tasa)?)' \}\}\s*<\/VBtn>/g),
+    ]
     expect(buttons.map(m => m[1])).toEqual(['Usar', 'Usar esta tasa'])
     for (const [tag] of buttons) expect(tag).toMatch(/class="rate-use-btn"/)
   })
