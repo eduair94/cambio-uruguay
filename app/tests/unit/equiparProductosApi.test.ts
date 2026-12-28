@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   EQUIPAR_PRODUCTOS_PROJECTION,
-  equiparEscapeRegex,
   equiparProductoPublic,
   equiparProductosMatch,
   equiparProductosSort,
@@ -50,8 +49,11 @@ describe('equiparProductosMatch', () => {
     expect('brandKey' in match).toBe(false)
   })
 
-  it('escapes regex metacharacters', () => {
-    expect(equiparEscapeRegex('a.b*c')).toBe('a\\.b\\*c')
+  it('looks for every word of the text, in any order and as text', () => {
+    const match = equiparProductosMatch(equiparProductosNormalize({ q: 'samsung a.b' }), CUTOFF)
+    const { $regex } = match.title as { $regex: string }
+    expect(new RegExp($regex, 'i').test('Heladera a.b Samsung')).toBe(true)
+    expect(new RegExp($regex, 'i').test('Heladera axb Samsung')).toBe(false)
   })
 })
 

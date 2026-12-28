@@ -35,6 +35,14 @@ describe('el primer resultado es la página que contesta', () => {
     ['clearing', '/alquilar-estando-en-clearing'],
     ['cotizacion', '/cotizacion'],
     ['dol', '/dolar-blue-hoy'],
+    // «minipc» abría el salario mínimo con 154 mini PC publicadas (28/12/2026).
+    ['minipc', '/computadoras-usadas-uruguay/mini-pc'],
+    ['mini pc', '/computadoras-usadas-uruguay/mini-pc'],
+    ['mini-pc', '/computadoras-usadas-uruguay/mini-pc'],
+    ['all in one', '/computadoras-usadas-uruguay/all-in-one'],
+    ['ddr5', '/computadoras-usadas-uruguay/memorias-ram'],
+    ['aire acondicionado', '/equipar-casa-uruguay/productos/aire-acondicionado'],
+    ['televisor', '/equipar-casa-uruguay/productos/tv'],
   ])('%s → %s', (query, path) => {
     expect(searchSiteNav(query, 3)[0]?.path).toBe(path)
   })
@@ -42,6 +50,18 @@ describe('el primer resultado es la página que contesta', () => {
   it('la publicidad del sitio no encabeza una búsqueda de tarifas de un servicio', () => {
     for (const query of ['tarifas ute 2027', 'tarifas antel 2027'])
       expect(searchSiteNav(query, 1)[0]?.path).not.toBe('/publicidad')
+  })
+})
+
+describe('lo que está publicado y no tiene página propia', () => {
+  it.each([
+    ['gabinete', '/computadoras-usadas-uruguay?q=gabinete'],
+    ['cochera', '/alquileres-uruguay?type=garaje'],
+    ['paragolpes', '/repuestos-de-autos-uruguay?q=paragolpes'],
+  ])('%s → el directorio con el filtro puesto', (query, path) => {
+    const hits = searchSiteNav(query, 6)
+    expect(hits.map(hit => hit.path)).toContain(path)
+    expect(hits.find(hit => hit.path === path)!.title).not.toMatch(/^nav\./)
   })
 })
 

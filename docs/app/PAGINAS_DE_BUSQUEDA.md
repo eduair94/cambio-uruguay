@@ -126,6 +126,51 @@ filtro puesto.
 La bajada de cada una dice qué mirar en ese lugar. Lo que no se pudo comprobar va como pregunta para
 hacer, no como dato, y ninguna dice que en un lote se puede construir.
 
+## Computadoras, casas y autos (DataForSEO, Uruguay, 28/12/2026)
+
+| Página | Por mes | Avisos |
+| --- | --- | --- |
+| `/computadoras-usadas-uruguay/all-in-one` | 9.900 | 89 |
+| `/computadoras-usadas-uruguay/memorias-ram` | 1.300 | 312 |
+| `/computadoras-usadas-uruguay/discos` | 1.000 | 208 |
+| `/computadoras-usadas-uruguay/mini-pc` | 880 | 154 |
+| `/computadoras-usadas-uruguay/mothers` | 720 | 130 |
+| `/computadoras-usadas-uruguay/procesadores` | 590 | 206 |
+| `/computadoras-usadas-uruguay/fuentes` | 260 | 57 |
+| `/laptops-usadas-uruguay/samsung` | 110 | 31 |
+| `/laptops-usadas-uruguay/acer` | 90 | 198 |
+| `/laptops-usadas-uruguay/msi` | 30 | 67 |
+| `/casas-en-venta/florida` | 70 | 31 |
+| `/casas-en-venta/san-jose` | 70 | 20 |
+| `/casas-en-venta/colonia` | 50 | 210 |
+| `/autos-usados-uruguay/en-tacuarembo` | 90 | 175 |
+| `/autos-usados-uruguay/en-paysandu` | 70 | 400 |
+| `/autos-usados-uruguay/en-rivera` | 70 | 140 |
+| `/autos-usados-uruguay/en-durazno` | 50 | 130 |
+| `/autos-usados-uruguay/en-canelones` | 40 | 4.885 |
+
+Las búsquedas de computadoras son genéricas («all in one» también es de quien quiere una nueva): el
+volumen no es el de quien busca una usada.
+
+## El buscador del sitio
+
+`app/utils/siteSearch.ts` contesta en los tres lugares donde se busca (la lupa, `/buscar` y la API que usan
+los asistentes) con tres fuentes:
+
+1. **Lo que está en el código** (`searchIndex.ts`): páginas, guías, herramientas y, desde el 28/12/2026,
+   todas las páginas de búsqueda y las categorías para la casa (`searchListings.ts`). Una página de búsqueda
+   nueva aparece sola; `keywords` son los otros nombres con que se la busca («minipc», «mini computadora»).
+2. **Lo que sale de la base** (`searchPlaces.ts`): modelos de autos, motos y celulares, marcas con
+   descuento, tiendas, dentistas, residenciales. El servidor los arma con las direcciones del sitemap, una
+   vez por hora, y los sirve en `/api/site/suggest`. Una familia nueva se suma a `FAMILIES`.
+3. **Los directorios** (`searchDirectories.ts`): las palabras se vuelven filtros. «auto automático en
+   Paysandú» abre `?transmission=automatica&department=Paysandú`, y lo que no es filtro va en `?q=`, que en
+   todos los directorios busca cada palabra por separado (`searchText.ts`).
+
+«mini pc», «mini-pc» y «minipc» son lo mismo. Un parecido («¿Quisiste decir…?») no tapa a un directorio que
+conoce la palabra. `tests/unit/siteSearchQueries.test.ts` guarda las búsquedas reales y qué tiene que abrir
+cada una: una queja nueva se agrega ahí primero.
+
 ## Zonas
 
 «Punta del Este» o «Ciudad de la Costa» son varios barrios del catálogo. `app/utils/propertyMacroZones.ts`

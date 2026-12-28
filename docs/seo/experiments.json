@@ -6419,6 +6419,30 @@
         "deudores alimentarios uruguay"
       ],
       "hypothesis": "La pagina explicaba cuanto es la pension y no contestaba lo que el autocompletado uruguayo pide despues: como se pide, que hace el BPS, como se baja o termina y que pasa si no se paga. Se agregan el paso a paso con la Defensoria Publica, el registro del BPS (Ley 19.480), la tabla de cambios y cese (CNA arts. 48, 55 y 56), el tope de retencion (art. 59), las medidas del juez (art. 60) y la pena del art. 279 BIS del Codigo Penal, que la pagina decia no haber podido verificar. Se corrige a quien alcanza el registro de deudores. El titulo y la descripcion no se tocan: el sujeto de la medicion es el contenido."
+    },
+    {
+      "id": "paginas-de-busqueda-mini-pc-y-piezas",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/computadoras-usadas-uruguay/mini-pc",
+        "/computadoras-usadas-uruguay/all-in-one",
+        "/computadoras-usadas-uruguay/procesadores",
+        "/computadoras-usadas-uruguay/memorias-ram",
+        "/computadoras-usadas-uruguay/discos",
+        "/computadoras-usadas-uruguay/mothers",
+        "/computadoras-usadas-uruguay/fuentes"
+      ],
+      "queries": [
+        "mini pc",
+        "mini pc uruguay",
+        "all in one",
+        "memoria ram",
+        "disco duro",
+        "procesadores",
+        "placa madre",
+        "fuente de pc"
+      ],
+      "hypothesis": "Pedido del dueno: «minipc» no abria nada en el buscador ni tenia pagina propia, con 154 mini PC publicadas. Se agregan los tipos del directorio de computadoras que se buscan (DataForSEO, 28/12/2026) y tienen 15 avisos o mas. Las busquedas son genericas y las encabezan las tiendas de productos nuevos: se esperan impresiones en las variantes con «usada» y «uruguay», y visitas desde el buscador del sitio."
     }
   ]
 }

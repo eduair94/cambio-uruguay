@@ -37,6 +37,7 @@ import type {
 } from './motosPublic'
 import { orderedRange } from './orderedRange'
 import { directoryPage } from './pageWithinResults'
+import { allWordsPattern } from './searchText'
 
 export const MOTOS_PATH = '/motos-usadas-uruguay'
 /** El comparador hermano (`docs/superpowers/specs/2026-09-22-comparador-transporte-design.md`), que
@@ -666,7 +667,7 @@ export function motoMatch(
     if (Number.isFinite(since))
       match.firstSeen = { $gte: new Date(since).toISOString().slice(0, 10) }
   }
-  if (query.q) match.title = { $regex: motoAccentInsensitive(query.q), $options: 'i' }
+  if (query.q) match.title = { $regex: allWordsPattern(query.q), $options: 'i' }
   if (and.length) match.$and = and
   if (query.anioDesde != null || query.anioHasta != null) {
     const year: Record<string, number> = {}
@@ -683,26 +684,6 @@ export function motoMatch(
     match.priceUsd = price
   }
   return match
-}
-
-const MOTO_ACCENTS: Record<string, string> = {
-  a: '[aáàä]',
-  e: '[eéèë]',
-  i: '[iíìï]',
-  o: '[oóòö]',
-  u: '[uúùü]',
-  n: '[nñ]',
-}
-
-/** El texto como expresión regular que no distingue tildes ("Electrica" encuentra "Eléctrica"). */
-export function motoAccentInsensitive(value: string): string {
-  const folded = value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036F]/g, '')
-    .toLowerCase()
-  return folded
-    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/[aeioun]/g, letter => MOTO_ACCENTS[letter]!)
 }
 
 export function motoSortSpec(sort: MotoSort): Record<string, 1 | -1> {

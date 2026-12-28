@@ -12,6 +12,7 @@ import type { PriceHistorySeries } from './priceHistory'
 
 import { MUTUALISTA_SEDES, type MutualistaSede } from './mutualistaSedes'
 import { orderedRange } from './orderedRange'
+import { textPattern } from './searchText'
 import { propertyDealRank, type PropertyDealMark } from './propertyDealRank'
 import { formatRentalServiceSelections, parseRentalServiceSelections } from './rentalZoneServices'
 import type { RentalServiceSelection } from './rentalZoneTypes'
@@ -1348,15 +1349,16 @@ export function buildRentalFilter(
     nonLocation.$expr = rentalBudgetExpression(query, usdUyu, staleDays)
   }
   if (query.q) {
-    // A plain, anchored-free regex over the two fields a person actually types into: the street
-    // and the advert's headline. Escaped, because a stray "(" from a paste must not 500.
-    const safe = query.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const pattern = new RegExp(safe, 'i')
-    nonLocation.$or = [{ title: pattern }, { address: pattern }, { neighborhood: pattern }]
+    // Every word in the fields a person actually types into: the street, the headline and the
+    // neighbourhood. Escaped, because a stray "(" from a paste must not 500.
+    nonLocation.$and = query.q.split(/\s+/).map(word => {
+      const pattern = new RegExp(textPattern(word), 'i')
+      return { $or: [{ title: pattern }, { address: pattern }, { neighborhood: pattern }] }
+    })
   }
 
-  // ── Comodidades ── (ver `rentalAmenities.ts`). En `$and`, igual que la cercanía de abajo: el
-  // buscador de texto ya ocupa el `$or` de primer nivel.
+  // ── Comodidades ── (ver `rentalAmenities.ts`). En `$and`, igual que el buscador de texto de
+  // arriba y la cercanía de abajo.
   if (query.amenities.length) {
     const previos = Array.isArray(nonLocation.$and) ? (nonLocation.$and as unknown[]) : []
     nonLocation.$and = [...previos, ...rentalAmenityConditions(query.amenities)]
@@ -1390,7 +1392,7 @@ export function buildRentalFilter(
     nonLocation.latitude = { $type: 'number' }
     nonLocation.longitude = { $type: 'number' }
     const cerca = puntos.map(sede => ({ $expr: withinKm(sede.lat, sede.lng, query.radioKm) }))
-    // Va en `$and` y no en `$or` de primer nivel porque el buscador de texto ya usa `$or`.
+    // Va en `$and`, detrás de lo que ya pusieron el buscador de texto y los otros filtros.
     const previos = Array.isArray(nonLocation.$and) ? (nonLocation.$and as unknown[]) : []
     nonLocation.$and = [...previos, cerca.length === 1 ? cerca[0] : { $or: cerca }]
   }

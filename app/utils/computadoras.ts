@@ -57,6 +57,7 @@ import {
 } from './multiFilter'
 import { directoryPage } from './pageWithinResults'
 import { orderedRange } from './orderedRange'
+import { allWordsPattern } from './searchText'
 
 export const COMPUTADORAS_PATH = '/computadoras-usadas-uruguay'
 export const COMPUTER_COMPONENTS_PATH = '/precios-componentes-pc-uruguay'
@@ -981,28 +982,9 @@ export function computerFreshFloor(today: string, days: number = COMPUTER_FRESH_
   return new Date(base - Math.max(1, days) * 86_400_000).toISOString().slice(0, 10)
 }
 
-const COMPUTER_ACCENTS: Record<string, string> = {
-  a: '[aáàä]',
-  e: '[eéèë]',
-  i: '[iíìï]',
-  o: '[oóòö]',
-  u: '[uúùü]',
-  n: '[nñ]',
-}
-
 /** Un texto literal dentro de una expresión regular. */
 export function computerEscapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-/** El texto como expresión regular que no distingue tildes ("monitor" encuentra "Mónitor"). */
-export function computerAccentInsensitive(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036F]/g, '')
-    .toLowerCase()
-    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/[aeioun]/g, letter => COMPUTER_ACCENTS[letter]!)
 }
 
 /**
@@ -1057,7 +1039,7 @@ export function computerMatch(
     if (Number.isFinite(since))
       match.publishedAt = { $gte: new Date(since).toISOString().slice(0, 10) }
   }
-  if (query.q) match.title = { $regex: computerAccentInsensitive(query.q), $options: 'i' }
+  if (query.q) match.title = { $regex: allWordsPattern(query.q), $options: 'i' }
   // La marca del equipo, sin distinguir mayúsculas: el informe enlaza con la etiqueta («Lenovo»)
   // y el catálogo puede guardar otra capitalización. Anclada: «HP» no puede encontrar «HPE».
   // Varias marcas son una sola expresión con alternativas (un `$in` no acepta el «sin distinguir

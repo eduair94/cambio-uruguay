@@ -21,7 +21,17 @@ import { MOST_VIEWED_PAGES } from './mostViewed'
 
 /** What kind of thing a search result points at. Drives ranking and the type chip. */
 export type SearchType =
-  'page' | 'tool' | 'currency' | 'convert' | 'glossary' | 'guide' | 'indicator' | 'casa' | 'action'
+  | 'page'
+  | 'tool'
+  | 'currency'
+  | 'convert'
+  | 'glossary'
+  | 'guide'
+  | 'indicator'
+  | 'casa'
+  | 'action'
+  /** A page of adverts or places: a directory with a filter set, a model, a brand, a shop. */
+  | 'listing'
 
 /** A quick action a search result can perform instead of navigating. */
 export interface SearchAction {
@@ -6871,10 +6881,14 @@ export interface SearchDoc {
   keywords: readonly string[]
   /** Folded last path segment. */
   _slug: string
-  /** Folded title. */
+  /** The same with its words written as one: `minipc`. */
+  _compact: string
+  /** The words of the title, folded and padded with spaces (see {@link paddedWords}). */
   _title: string
-  /** Folded `title + description + keywords`. */
+  /** The words of `title + description + keywords`, the same way. */
   _hay: string
+  /** The keywords, one space between words, and the ones of several words also written as one. */
+  _keys: ReadonlySet<string>
 }
 
 /** A scored hit. `suggestion` marks a "did you mean" fallback row. */
@@ -6886,6 +6900,13 @@ export interface SearchResult {
 
 /** Strip diacritics and lowercase, so `Histórico` and `historico` match. */
 export function fold(s: string): string {
+  // Latin letters without the Unicode tables: an index of a thousand entries is folded on a phone.
+  if (/^[\u0000-\u024f\u2000-\u206f]*$/.test(s))
+    return s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f^`¨¯´·¸]/g, '')
+      .toLowerCase()
+      .trim()
   return s
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
@@ -6898,20 +6919,45 @@ export function tokenize(q: string): string[] {
   return fold(q).split(/\s+/).filter(Boolean)
 }
 
+/** What separates words: "mini-pc", "HR-V" and "(BROU)" are read like people type them. */
+const WORD_BREAK = /[^\p{L}\p{M}\p{N}$%]+/u
+function wordsOf(text: string): string[] {
+  const folded = fold(text)
+  // Same words, again without the tables: what is not ASCII here is a dash or a quotation mark.
+  const breaks = /^[\u0000-\u00a9\u00ab-\u00b1\u00bb\u00bf\u2000-\u206f]*$/.test(folded)
+    ? /[^a-z0-9$%]+/
+    : WORD_BREAK
+  return folded.split(breaks).filter(Boolean)
+}
+
+/** Scripts written without spaces between words are matched anywhere, not at a word start. */
+const SPACED_SCRIPT = /^[\u0000-\u052f\u0590-\u06ff]+$/
+
+/** Each pair of neighbours written as one, so "minipc" finds "Mini PC". */
+function joinedPairs(words: readonly string[]): string[] {
+  const pairs: string[] = []
+  for (let i = 1; i < words.length; i++) {
+    const [first, next] = [words[i - 1]!, words[i]!]
+    if (first.length > 1 && next.length > 1 && !FILLER.has(first)) pairs.push(first + next)
+  }
+  return pairs
+}
+
+/** Words between spaces (` mini pc usadas `): "a word starts with" is one substring search. */
+const paddedWords = (words: readonly string[]): string => ` ${words.join(' ')} `
+
+/** What to look for in {@link paddedWords} to know that a word starts with `token`. */
+const wordStart = (token: string): string => (SPACED_SCRIPT.test(token) ? ` ${token}` : token)
+
 /** True when every part of a slug (`brou`, `alter_cambio`) is one of the query's words. */
 function namesSlug(slug: string, tokens: readonly string[]): boolean {
   const parts = slug.split(/[_-]+/).filter(Boolean)
   return parts.length > 0 && parts.every(part => tokens.includes(part))
 }
 
-/** True when any whitespace/hyphen-delimited word of `hay` starts with `token`. */
-function wordStarts(hay: string, token: string): boolean {
-  return hay.split(/[\s-]+/).some(w => w.startsWith(token))
-}
-
 /** Words that say nothing about the topic: "aumento de jubilaciones" is about two words. */
 const FILLER = new Set(
-  'a al con cual cuando cuanto de del e el en es hay la las lo los me mi o para por que se si su un una y'.split(
+  'a al con cual cuando cuanto de del e el en es hay la las lo los me mi o para por que se si su un una uruguay y'.split(
     ' '
   )
 )
@@ -6933,27 +6979,31 @@ function singular(token: string): string {
 }
 
 /**
- * Levenshtein distance, bounded: returns `max + 1` as soon as every cell in a
+ * Levenshtein distance where two swapped letters are one mistake ("iphoen"), bounded: returns `max + 1` as soon as every cell in a
  * row exceeds `max`, so a hopeless comparison costs O(max * len) not O(n * m).
  */
 export function levenshtein(a: string, b: string, max: number): number {
   if (a === b) return 0
   if (Math.abs(a.length - b.length) > max) return max + 1
+  let beforePrev: number[] = []
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
   for (let i = 1; i <= a.length; i++) {
     const curr = [i]
     let rowMin = i
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1
-      const v = Math.min(
+      let v = Math.min(
         (curr[j - 1] as number) + 1,
         (prev[j] as number) + 1,
         (prev[j - 1] as number) + cost
       )
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        v = Math.min(v, (beforePrev[j - 2] as number) + 1)
       curr[j] = v
       if (v < rowMin) rowMin = v
     }
     if (rowMin > max) return max + 1
+    beforePrev = prev
     prev = curr
   }
   return prev[b.length] as number
@@ -6973,6 +7023,7 @@ const TYPE_BOOST: Readonly<Record<SearchType, number>> = Object.freeze({
   guide: 6,
   glossary: 5,
   casa: 4,
+  listing: 3,
 })
 
 /** Deterministic tie-break order (same ranking as the boost). */
@@ -6986,11 +7037,12 @@ const TYPE_ORDER: Readonly<Record<SearchType, number>> = Object.freeze({
   guide: 6,
   glossary: 7,
   casa: 8,
+  listing: 9,
 })
 
 /**
  * Runs only when the tiered pass finds nothing: a bounded typo rescue (at most two edits against
- * a title word). With one token, that token is rescued as before. With more than one, every token
+ * a title word, one in a short word). With one token, that token is rescued as before. With more than one, every token
  * of 4+ characters has to land in the document, in its text or as a near-miss of a title word
  * (shorter ones count only when present): rescuing only the
  * longest token and ignoring the rest let one word propose anything ("subaru impreza" -> impreza
@@ -7000,21 +7052,30 @@ function didYouMean(tokens: string[], docs: readonly SearchDoc[]): SearchResult[
   const q = tokens.reduce((longest, t) => (t.length > longest.length ? t : longest), '')
   if (q.length < 4) return []
   const multi = tokens.length > 1
+  const starts = tokens.map(wordStart)
+  // Titles share most of their words: each one is measured once per token.
+  const measured = tokens.map(() => new Map<string, number>())
   const out: SearchResult[] = []
   for (const doc of docs) {
-    const words = doc._title.split(/[\s-]+/)
+    const words = doc._title.trim().split(' ')
     let worst = 0
-    for (const token of tokens) {
+    for (const [i, token] of tokens.entries()) {
       let best = 3
-      if (multi && doc._hay.includes(token)) best = 0
+      if (multi && doc._hay.includes(starts[i]!)) best = 0
       // A short word absent from the document ("hoy", "en", "uy") neither vetoes nor scores:
       // "cotizacon hoy" is still the cotización typo.
       else if (multi && token.length < 4) continue
-      else if (token.length >= 4)
+      // A model number is not misspelt: "3060" is not "300".
+      else if (/\d/.test(token)) best = 3
+      // Two edits in five letters is another word: "ryzen" is not a typo of "yen".
+      else if (token.length >= 4) {
+        const max = token.length > 5 ? 2 : 1
         for (const word of words) {
-          const d = levenshtein(token, word, 2)
-          if (d < best) best = d
+          let d = measured[i]!.get(word)
+          if (d === undefined) measured[i]!.set(word, (d = levenshtein(token, word, max)))
+          if (d <= max && d < best) best = d
         }
+      }
       if (best > worst) worst = best
       if (worst > 2) break
     }
@@ -7040,47 +7101,57 @@ function didYouMean(tokens: string[], docs: readonly SearchDoc[]): SearchResult[
  * When nothing matches at all, fall back to a bounded single-typo pass.
  */
 export function scoreDocs(query: string, docs: readonly SearchDoc[]): SearchResult[] {
-  const raw = fold(query).replace(/\s+/g, ' ')
-  if (!raw) return []
-  const tokens = tokenize(query)
-  const dashed = raw.replace(/ /g, '-')
+  const tokens = wordsOf(query)
+  if (!tokens.length) return []
+  const raw = tokens.join(' ')
+  const slug = fold(query)
+  const dashed = tokens.join('-')
+  // "minipc" is `mini-pc`; under five letters two words written as one are usually another word.
+  const compact = tokens.join('').length >= 5 ? tokens.join('') : null
   const words = topicWords(tokens)
-  const stems = words.map(singular)
+  const stems = words.map(token => wordStart(singular(token)))
   const years = tokens.filter(t => YEAR.test(t))
   // "ur" and "usd" are complete names: they are not the start of "Uruguay" or "USDT".
-  const isAlias = raw.length <= 3 && docs.some(doc => doc.keywords.includes(raw))
-  const opens = (title: string, word: string) =>
-    isAlias ? title.split(/[^a-z0-9$]+/).includes(word) : wordStarts(title, word)
+  const isAlias = raw.length <= 3 && docs.some(doc => doc._keys.has(raw))
+  // What to look for, once per search: the loop below runs over thousands of documents.
+  const phrase = isAlias ? ` ${raw} ` : wordStart(raw)
+  const starts = words.map(wordStart)
+  const titleStarts = isAlias ? words.map(word => ` ${word} `) : starts
+  const everyToken = tokens.map(wordStart)
   // "bpc 2027" is still the BPC page.
   const bare = years.length ? words.join('-') : dashed
   const hits: SearchResult[] = []
 
   for (const doc of docs) {
     let score = 0
-    if (doc._slug === raw || doc._slug === dashed) score = 100
-    else if (doc._title === raw) score = 92
-    else if (doc._slug === bare) score = 90
-    else if (doc._title.startsWith(raw) && (!isAlias || opens(doc._title, raw))) score = 74
-    else if (words.every(t => opens(doc._title, t))) score = 56
+    // The address of a listing is one word of what it is ("samsung" of the used laptops), so it
+    // is read by its title.
+    const named = doc.type !== 'listing'
+    if (named && (doc._slug === slug || doc._slug === dashed || doc._compact === compact))
+      score = 100
+    else if (doc._title === ` ${raw} `) score = 92
+    else if (named && doc._slug === bare) score = 90
+    else if (doc._title.startsWith(` ${raw}`) && doc._title.includes(phrase)) score = 74
+    else if (titleStarts.every(t => doc._title.includes(t))) score = 56
     // "dólar brou": the query names a casa (by its code) and every other word is about its page.
     // The casa's title ("BROU (Banco República)") rarely matches what people type, and without
     // this the pages that only mention it ranked above the one about it.
     else if (
       doc.type === 'casa' &&
       namesSlug(doc._slug, tokens) &&
-      tokens.every(t => doc._hay.includes(t))
+      everyToken.every(t => doc._hay.includes(t))
     )
       score = 56
-    else if (!isAlias && doc._title.includes(raw)) score = 40
-    else if (stems.every(t => wordStarts(doc._title, t))) score = 38
-    else if (words.every(t => doc._hay.includes(t))) score = 26
+    else if (!isAlias && doc._title.includes(phrase)) score = 40
+    else if (stems.every(t => doc._title.includes(t))) score = 38
+    else if (starts.every(t => doc._hay.includes(t))) score = 26
     else if (stems.every(t => doc._hay.includes(t))) score = 22
 
-    if (tokens.length > 1 && doc.keywords.includes(raw)) score += 12
-    if (words.some(t => doc.keywords.includes(t)))
+    if (tokens.length > 1 && doc._keys.has(raw)) score += 12
+    if (words.some(t => doc._keys.has(t)))
       score += Math.round((30 * stems.filter(t => doc._hay.includes(t)).length) / stems.length)
     if (score === 0) continue
-    if (years.some(y => doc._hay.includes(y))) score += 3
+    if (years.some(y => doc._hay.includes(` ${y}`))) score += 3
 
     hits.push({ doc, score: score + TYPE_BOOST[doc.type] })
   }
@@ -7091,7 +7162,25 @@ export function scoreDocs(query: string, docs: readonly SearchDoc[]): SearchResu
     (a, b) =>
       b.score - a.score ||
       TYPE_ORDER[a.doc.type] - TYPE_ORDER[b.doc.type] ||
+      // The shorter title is more about the word: "Motos usadas" before "¿Auto, moto u ómnibus?".
+      a.doc._title.length - b.doc._title.length ||
       a.doc._title.localeCompare(b.doc._title)
+  )
+}
+
+/**
+ * Two scored lists over different documents as one, best first. A page in both keeps its row of
+ * `first`. Guesses ("did you mean") count only when neither list has a real match.
+ */
+export function mergeResults(
+  first: readonly SearchResult[],
+  second: readonly SearchResult[]
+): SearchResult[] {
+  const seen = new Set(first.map(r => r.doc.to).filter(Boolean))
+  const all = [...first, ...second.filter(r => !r.doc.to || !seen.has(r.doc.to))]
+  const matches = all.filter(r => !r.suggestion)
+  return (matches.length ? matches : all).sort(
+    (a, b) => b.score - a.score || TYPE_ORDER[a.doc.type] - TYPE_ORDER[b.doc.type]
   )
 }
 
@@ -7169,16 +7258,35 @@ export function buildResultGroups(
 }
 
 /** Build a {@link SearchDoc}, precomputing the folded haystacks. */
-export function makeDoc(doc: Omit<SearchDoc, '_slug' | '_title' | '_hay'>): SearchDoc {
+export function makeDoc(
+  doc: Omit<SearchDoc, '_slug' | '_compact' | '_title' | '_hay' | '_keys'>
+): SearchDoc {
   const path = doc.to ?? ''
   const lastSegment = path.slice(path.lastIndexOf('/') + 1)
+  const slug = fold(lastSegment)
   const keywords = doc.keywords.map(fold)
+  const title = wordsOf(doc.title)
+  const phrases = keywords.map(wordsOf)
+  const titlePairs = joinedPairs(title)
+  const keys = new Set<string>()
+  for (const phrase of phrases) {
+    keys.add(phrase.join(' '))
+    if (phrase.length > 1 && phrase.join('').length >= 5) keys.add(phrase.join(''))
+  }
   return {
     ...doc,
     keywords,
-    _slug: fold(lastSegment),
-    _title: fold(doc.title),
-    _hay: fold(`${doc.title} ${doc.description} ${keywords.join(' ')}`),
+    _slug: slug,
+    _compact: slug.replace(/[-_]/g, ''),
+    _title: paddedWords([...title, ...titlePairs]),
+    _hay: paddedWords([
+      ...title,
+      ...wordsOf(doc.description),
+      ...phrases.flat(),
+      ...titlePairs,
+      ...phrases.flatMap(joinedPairs),
+    ]),
+    _keys: keys,
   }
 }
 
