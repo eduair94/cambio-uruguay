@@ -179,10 +179,11 @@
                 variant="tonal"
                 color="primary"
                 class="rate-use-btn"
-                :aria-label="`Usar ${pct(offer.rate)} de ${offer.bankName}, ${offer.channelLabel}`"
+                :prepend-icon="rateInUse(offer.rate) ? 'mdi-check' : undefined"
+                :aria-label="`${rateInUse(offer.rate) ? 'En uso' : 'Usar'}: ${pct(offer.rate)} de ${offer.bankName}, ${offer.channelLabel}`"
                 @click="applyRate(offer.rate)"
               >
-                Usar
+                {{ rateInUse(offer.rate) ? 'En uso' : 'Usar' }}
               </VBtn>
             </td>
           </tr>
@@ -263,9 +264,10 @@
             variant="tonal"
             color="primary"
             class="rate-use-btn"
+            :prepend-icon="rateInUse(marketRate) ? 'mdi-check' : undefined"
             @click="applyRate(marketRate)"
           >
-            Usar esta tasa
+            {{ rateInUse(marketRate) ? 'Tasa en uso' : 'Usar esta tasa' }}
           </VBtn>
         </template>
         <template v-else-if="marketBucket">
@@ -735,6 +737,13 @@ const rateHint = computed(() => {
 const resultEl = ref<HTMLElement | null>(null)
 
 /**
+ * La calculadora arranca con la tasa del BROU y hay bancos con la misma: tocar «Usar» ahí no
+ * cambiaba ningún número y parecía roto (Clarity, 28/12/2026: cinco toques seguidos). El botón dice
+ * cuál está puesta, y también contesta cuando el resultado ya estaba a la vista.
+ */
+const rateInUse = (value: number) => ratePct.value === value && timesPerYear.value === 1
+
+/**
  * Deja la tasa elegida y vuelve a capitalización anual, porque la referencia es una TEA. Los
  * botones están DEBAJO del resultado: si el resultado quedó fuera de la pantalla, se lo trae,
  * para que el visitante vea el número cambiar en vez de tener que ir a buscarlo.
@@ -956,6 +965,11 @@ const faq = [
 
 .table-scroll {
   overflow-x: auto;
+}
+
+/* «En uso» lleva ícono: el ancho reservado evita que la columna cambie al tocar. */
+.bank-table .rate-use-btn {
+  min-width: 104px;
 }
 
 /* En el teléfono «Usar» es la única acción de cada banco y medía 56x28: tamaño de botón por

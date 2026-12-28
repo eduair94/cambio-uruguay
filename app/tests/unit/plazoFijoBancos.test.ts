@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { BROU_DEPOSIT_BOARD, daysForMonths } from '../../utils/investments'
+import { BROU_DEPOSIT_BOARD, brouTrancheFor, daysForMonths } from '../../utils/investments'
 import {
   BROU_MINIMUMS,
   PLAZO_FIJO_BANCOS,
@@ -332,6 +332,22 @@ describe('la página', () => {
     expect(group![0]).toMatch(/\bmandatory\b/)
     expect(group![0]).toMatch(/\bcolumn\b/)
     expect(group![0]).toMatch(/v-for="t in PLAZO_FIJO_PLAZOS_RAPIDOS"/)
+  })
+})
+
+// Clarity, 28/12/2026: cinco toques seguidos en «Usar» sobre la tasa que la calculadora ya tenía.
+describe('el botón de cada tasa', () => {
+  const source = readFileSync(
+    resolve(__dirname, '../../pages/herramientas/calculadora-plazo-fijo.vue'),
+    'utf8'
+  )
+  it('dice cuál está en uso, en los bancos y en la media del BCU', () => {
+    expect(source).toMatch(/\{\{ rateInUse\(offer\.rate\) \? 'En uso' : 'Usar' \}\}/)
+    expect(source).toMatch(/\{\{ rateInUse\(marketRate\) \? 'Tasa en uso' : 'Usar esta tasa' \}\}/)
+  })
+  it('la que abre la calculadora está entre las ofertas: es la que se tocaba sin efecto', () => {
+    const { offers } = comparePlazoFijo('UYU', daysForMonths(12), 100_000)
+    expect(offers.map(o => o.rate)).toContain(brouTrancheFor('UYU', 12)?.online)
   })
 })
 
