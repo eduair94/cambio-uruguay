@@ -3,12 +3,12 @@
     <header class="mb-8">
       <ShareButtons corner />
       <p class="showcase__eyebrow">Casos reales · verificados</p>
-      <h1 class="cu-page-title mb-3">Quién usa las cotizaciones de Cambio Uruguay</h1>
+      <h1 class="cu-page-title mb-3">Quién usa los datos de Cambio Uruguay</h1>
       <p class="text-body-1 mb-4">
-        Diarios, sitios de noticias, apps y paneles muestran las cotizaciones que publicamos. Acá
-        están los que se pueden ir a ver, con lo que dicen de su fuente, y lo que muestran los
-        registros de la API sin poner nombres. Si querés lo mismo en tu sitio, el widget y la API
-        son gratis y sin registro.
+        Diarios, sitios de noticias, mapas y apps muestran las cotizaciones y los precios que
+        publicamos. Acá están los que se pueden ir a ver, con lo que dicen de su fuente, y lo que
+        muestran los registros de la API sin poner nombres. Si querés lo mismo en tu sitio, el
+        widget, la API y los datos abiertos son gratis y sin registro.
       </p>
       <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
@@ -36,8 +36,8 @@
     <section class="cu-gap-below" aria-labelledby="publicos-title">
       <h2 id="publicos-title" class="cu-section-title mb-1">En sitios que se pueden visitar</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
-        Cada uno muestra nuestras cotizaciones y lo dice. La cita es lo que escribieron ellos, tal
-        cual; la fecha es la del día en que lo vimos publicado.
+        Cada uno muestra nuestros datos y lo dice. La cita es lo que escribieron ellos, tal cual; la
+        fecha es la del día en que lo vimos publicado.
       </p>
       <VRow>
         <VCol v-for="u in PUBLIC_USES" :key="u.id" cols="12" md="6">
@@ -59,6 +59,13 @@
               </figcaption>
             </figure>
             <p class="text-body-2 mb-0 mt-auto"><strong>Qué usa:</strong> {{ u.uses }}</p>
+            <p v-if="u.appSlug" class="text-body-2 mb-0 mt-2">
+              <NuxtLink
+                :to="localePath(`/apps-hechas-en-uruguay/${u.appSlug}`)"
+                class="showcase__name"
+                >Qué es y cómo funciona</NuxtLink
+              >
+            </p>
           </SurfaceCard>
         </VCol>
       </VRow>
