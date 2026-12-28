@@ -104,6 +104,32 @@
       </p>
     </section>
 
+    <!-- Se esconde solo cuando vence: después del 9/1 no le sirve a nadie. -->
+    <section v-if="finDeAnioVigente" id="fin-de-anio" class="cu-gap-below no-print">
+      <h2 class="cu-section-title mb-2">
+        Ómnibus y servicios el 31 de diciembre y el 1.º de enero
+      </h2>
+      <p class="section-intro text-medium-emphasis mb-4">
+        En Montevideo no hay ómnibus urbanos el viernes 1.º de enero. El jueves 31, las últimas
+        salidas son entre las 18 y las 19.
+      </p>
+      <FactTable
+        :headers="FIN_DE_ANIO_HEADERS"
+        :items="FIN_DE_ANIO"
+        caption="Servicios de Montevideo en Año Nuevo"
+      />
+      <BulletList class="mt-4" :items="FIN_DE_ANIO_NOTAS" />
+      <p class="text-caption text-medium-emphasis mt-4 mb-0">
+        Fuente:
+        <a
+          href="https://montevideo.gub.uy/noticias/servicios-especiales-de-la-im-por-las-fiestas-tradicionales"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Intendencia de Montevideo</a
+        >, leída el 28 de diciembre de 2026.
+      </p>
+    </section>
+
     <!-- Fines de semana largos -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Los {{ tramos.length }} fines de semana largos</h2>
@@ -274,6 +300,7 @@ import {
   type FeriadoDelAnio,
   type TramoLibre,
 } from '~/utils/feriadosAnuales'
+import { montevideoToday } from '~/utils/newsletterIssue'
 
 const ANIO = 2027
 
@@ -286,6 +313,39 @@ const calendario = calendarioDe(ANIO)
 const tramos = finesDeSemanaLargosDe(ANIO)
 const resumen = resumenDe(ANIO)
 const almanaque = almanaqueDe(ANIO)
+
+// Aviso de la Intendencia de Montevideo del 23/12/2026. El último dato que vence es el del 9/1.
+const FIN_DE_ANIO_HASTA = '2027-01-09'
+const hoy = useState('feriados-2027-hoy', () => montevideoToday())
+const finDeAnioVigente = computed(() => hoy.value < FIN_DE_ANIO_HASTA)
+const FIN_DE_ANIO_HEADERS = [
+  { key: 'servicio', title: 'Servicio' },
+  { key: 'vispera', title: '31 de diciembre', prose: true },
+  { key: 'feriado', title: '1.º de enero', prose: true },
+]
+const FIN_DE_ANIO = [
+  {
+    servicio: 'Ómnibus urbanos',
+    vispera: 'Últimas salidas entre las 18 y las 19',
+    feriado: 'No hay: es el Día del Transportista',
+  },
+  {
+    servicio: 'Locales de la tarjeta STM',
+    vispera:
+      'Tres Cruces de 9 a 15, Nuevocentro de 10 a 15, Colón y Río Branco de 9 a 17, anexo de la IM de 10 a 13, Belloni de 9 a 14',
+    feriado: 'Cerrados',
+  },
+  { servicio: 'Estacionamiento tarifado', vispera: 'Funciona normal', feriado: 'No funciona' },
+  { servicio: 'Policlínicas municipales', vispera: 'De 10:15 a 12:45', feriado: 'Cerradas' },
+  { servicio: 'Mercado Agrícola', vispera: 'De 9 a 18', feriado: 'Cerrado' },
+]
+const FIN_DE_ANIO_NOTAS = [
+  '**Interdepartamentales:** la intendencia no los informa. Consultá a la empresa antes de ir a la terminal.',
+  '**SUCIVE:** no opera desde el 31 de diciembre hasta el jueves 7 de enero. Registro de Vehículos atiende el 31 con agenda, de 10:15 a 12:45, y cierra del 1 al 6.',
+  '**Multas de tránsito:** no se pueden ingresar descargos en Montevideo desde el 31 de diciembre hasta el 9 de enero.',
+  '**Basura:** no la saques desde el mediodía del 31 hasta la primera hora del sábado 2.',
+  '**Bancos y supermercados:** están en [el 24 y el 31 de diciembre](/guias/trabajar-el-24-y-31-de-diciembre-uruguay).',
+]
 
 // Lunes primero, como se imprimen los almanaques acá; `abbr` le da a un lector de pantalla el
 // nombre entero del día en vez de "Mi".
@@ -376,6 +436,11 @@ const rango = (desde: string, hasta: string) =>
 const motivo = (tramo: TramoLibre) => `Lo arma ${tramo.feriados.join(' y ')}.`
 
 const FAQ = [
+  {
+    question: '¿Hay ómnibus el 1.º de enero de 2027?',
+    answer:
+      'En Montevideo no hay servicio urbano: es el Día del Transportista. El 31 de diciembre las últimas salidas son entre las 18 y las 19. Lo informó la Intendencia de Montevideo.',
+  },
   {
     question: '¿Cuántos feriados hay en Uruguay en 2027?',
     answer:

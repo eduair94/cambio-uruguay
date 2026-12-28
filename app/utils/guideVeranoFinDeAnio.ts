@@ -74,7 +74,7 @@ export const finDeAnioLaboralGuide: Guide = {
         },
         {
           type: 'text',
-          text: '**Ómnibus de Montevideo:** el año pasado las frecuencias bajaron desde las 18:00 y no hubo salidas de las terminales después de las 19:30. Las de este año se consultan en la web del STM, en «Horario especial».',
+          text: '**Ómnibus de Montevideo:** el 24 y el 31 las últimas salidas de las terminales son entre las 18 y las 19. El 1.º de enero no hay servicio, según la Intendencia de Montevideo.',
         },
       ],
       table: {

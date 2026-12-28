@@ -38,7 +38,7 @@
 // el tramo de 250.000 UI es el único vigente desde 2012. Los dos primeros se conservan acá porque
 // circulan citados como si fueran el tope de hoy.
 //
-// FUENTES PRIMARIAS, cotejadas contra el texto vigente en impo.com.uy el 2026-10-09 (lista completa
+// FUENTES PRIMARIAS, cotejadas contra el texto vigente en impo.com.uy el 2026-12-28 (lista completa
 // en SOA_SOURCES). El documento está marcado «Documento Actualizado» y sin nota de derogación; el
 // artículo 25 lleva la redacción que le dio la Ley 19.996 de 03/11/2021, art. 46, y su literal B
 // está reglamentado por el Decreto 22/024 de 29/01/2024.
@@ -46,7 +46,7 @@
 // MÓDULO PURO (sin Vue/Nuxt) para que vitest-node lo cargue con imports relativos.
 
 /** Fecha en la que se cotejó todo este archivo contra el texto oficial en impo.com.uy. */
-export const SOA_VERIFIED_AT = '2026-10-09'
+export const SOA_VERIFIED_AT = '2026-12-28'
 
 /** El enlace al artículo puntual, que es como se cita acá: la ley entera no es una fuente. */
 const ley = (article: number) => `https://www.impo.com.uy/bases/leyes/18412-2008/${article}`
@@ -339,6 +339,16 @@ export const SOA_FAQ: readonly SoaFaq[] = Object.freeze([
       'No. La ley define el accidente como el hecho del que resulta un daño personal, de lesión o muerte de un tercero (art. 2): la indemnización es por la persona. Los daños del vehículo se reclaman por derecho común o con una cobertura de mayor cuantía, que es un seguro aparte y voluntario (arts. 23 y 24).',
   },
   {
+    question: '¿Qué hago si me chocaron y el otro sólo tiene SOA?',
+    answer:
+      'Reclamale el arreglo al conductor que causó el choque: el Código Civil obliga a reparar el daño a quien lo causa por culpa (art. 1319).\nSi no paga, el primer paso es pedir una audiencia de conciliación en el Juzgado de Paz de su domicilio (CGP, art. 293).',
+  },
+  {
+    question: '¿Puedo demandar a la aseguradora del que me chocó?',
+    answer:
+      'Por el arreglo del auto, no: el artículo 75 de la Ley 19.678 no admite la acción directa del damnificado contra el asegurador.\nPodés presentarle un reclamo, pero la demanda va contra el responsable. Por lesiones cubiertas por el SOA sí hay acción directa (Ley 18.412, art. 13).',
+  },
+  {
     question: '¿Cuál es el tope del seguro obligatorio?',
     answer:
       'El artículo 8 lo fija en 250.000 UI por vehículo asegurado y por accidente. Está en unidades indexadas, así que en pesos cambia todos los días con el valor de la UI. Los topes de 150.000 y 200.000 UI que todavía se citan eran los del primer y segundo año de vigencia de la ley, en 2009 y 2010.',
@@ -346,12 +356,12 @@ export const SOA_FAQ: readonly SoaFaq[] = Object.freeze([
   {
     question: '¿Y si el que me chocó no tenía seguro o se fue?',
     answer:
-      'Igual se indemniza. El artículo 19 prevé tres casos: vehículo no identificado, vehículo sin seguro obligatorio y vehículo hurtado u obtenido con violencia. La UNASEV actúa como centro de distribución y asigna una aseguradora en proporción a las coberturas de automotores que vende cada una (art. 22).',
+      'Las lesiones se indemnizan igual; el arreglo del auto, no.\nEl artículo 19 prevé tres casos: vehículo no identificado, vehículo sin seguro obligatorio y vehículo hurtado u obtenido con violencia. La UNASEV actúa como centro de distribución y asigna una aseguradora en proporción a las coberturas de automotores que vende cada una (art. 22).',
   },
   {
     question: '¿Cuánto tiempo tengo para reclamar?',
     answer:
-      'Dos años desde el hecho que causó el perjuicio (art. 14). Antes de ir a juicio hay que reclamar a la aseguradora, que tiene 30 días hábiles para contestar; vencido ese plazo o ante una negativa, queda abierta la vía judicial (arts. 12 y 13).',
+      'A la aseguradora, por el SOA, dos años desde el hecho que causó el perjuicio (art. 14). Al responsable, por el arreglo o las lesiones, cuatro años (Código Civil, art. 1332).\nEn el reclamo por SOA, antes de ir a juicio hay que reclamar a la aseguradora, que tiene 30 días hábiles para contestar; vencido ese plazo o ante una negativa, queda abierta la vía judicial (arts. 12 y 13).',
   },
   {
     question: '¿Qué pasa si circulo sin seguro obligatorio?',
@@ -366,7 +376,7 @@ export const SOA_FAQ: readonly SoaFaq[] = Object.freeze([
   {
     question: '¿Cuánto sale el seguro obligatorio?',
     answer:
-      'No hay un precio oficial que citar. El artículo 11 de la Ley 18.412 consagra la libertad de contratación: cada aseguradora fija su prima y el Banco Central aprueba condiciones y primas de referencia (art. 10). Por eso esta página publica el tope de la cobertura, que es legal, y no el precio, que es comercial.',
+      'No hay un precio oficial que citar. El artículo 11 de la Ley 18.412 consagra la libertad de contratación: podés elegir la aseguradora, y cada una sólo le informa al Banco Central sus primas de referencia (art. 10). Por eso esta página publica el tope de la cobertura, que es legal, y no el precio, que es comercial.',
   },
 ])
 

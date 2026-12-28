@@ -27,8 +27,8 @@
         propietario, al conductor y a su familia cercana.
       </p>
       <p class="text-body-2 text-medium-emphasis mb-0">
-        Todo lo de esta página sale de la Ley 18.412 y de las leyes que la modificaron, cotejado
-        contra el texto vigente en impo.com.uy el {{ verifiedAt }}. Cada dato lleva su artículo.
+        Lo del SOA sale de la Ley 18.412; el reclamo por un choque, de la Ley 19.678, el Código
+        Civil, el CGP y el BSE. Todo cotejado contra el texto vigente el {{ verifiedAt }}.
       </p>
     </header>
 
@@ -102,11 +102,60 @@
       </VRow>
     </section>
 
+    <section id="me-chocaron" class="cu-gap-below">
+      <h2 class="cu-section-title mb-2">Te chocaron: quién paga el arreglo de tu auto</h2>
+      <p class="text-body-2 text-medium-emphasis mb-4">
+        Depende del seguro del que causó el choque. Si sólo tiene SOA, el arreglo lo paga él, no su
+        aseguradora.
+      </p>
+      <FactTable :headers="PAYER_HEADERS" :items="CHOQUE_PAYERS" caption="Quién paga el arreglo">
+        <template #item.how="{ item }">
+          {{ item.how }}
+          <a :href="item.url" rel="noopener noreferrer" target="_blank">{{ item.article }}</a>
+        </template>
+      </FactTable>
+
+      <h3 class="cu-block-title mt-8 mb-4">Cómo cobrarlo, paso a paso</h3>
+      <StepList>
+        <StepListItem
+          v-for="(step, i) in CHOQUE_STEPS"
+          :key="step.title"
+          :n="i + 1"
+          :title="step.title"
+        >
+          <p class="mb-0">
+            {{ step.text }}
+            <a v-if="step.link" :href="step.link.url" rel="noopener noreferrer" target="_blank">{{
+              step.link.label
+            }}</a>
+          </p>
+        </StepListItem>
+      </StepList>
+
+      <KeyNote
+        class="mt-6"
+        icon="mdi-scale-balance"
+        :label="`Sin abogado, por menos de ${GENERAL_NO_LAWYER_UR} UR`"
+      >
+        En el Juzgado de Paz podés reclamar sin abogado por menos de
+        {{ GENERAL_NO_LAWYER_UR }} UR<template v-if="noLawyerPesos !== null">
+          (≈ {{ formatPesos(noLawyerPesos) }} al valor de hoy)</template
+        >. Un arreglo de $ 20.000 entra; uno de $ 80.000 necesita abogado, salvo en localidades del
+        interior con menos de tres.
+        <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')"
+          >Cómo se reclama sin abogado</NuxtLink
+        >.
+      </KeyNote>
+
+      <h3 class="cu-block-title mt-8 mb-3">Lo que se repite y no es así</h3>
+      <BulletList :items="CHOQUE_MYTHS" />
+    </section>
+
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Si el otro no tenía seguro, o se fue</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
-        La ley prevé el caso y el damnificado cobra igual. Lo que cambió con el tiempo es quién
-        paga.
+        La ley prevé el caso y el lesionado cobra igual. El arreglo del auto queda afuera. Lo que
+        cambió con el tiempo es quién paga.
       </p>
       <VList class="soa-list bg-transparent" density="comfortable">
         <VListItem v-for="item in SOA_SPECIAL_COVERAGE" :key="item.id" class="px-0">
@@ -123,7 +172,7 @@
     </section>
 
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-4">Los dos plazos que corren</h2>
+      <h2 class="cu-section-title mb-4">Los dos plazos del reclamo por SOA</h2>
       <VTable density="default" class="cu-mobile-cards soa-table">
         <thead>
           <tr>
@@ -230,8 +279,8 @@
           precio: sería una estimación nuestra con apariencia de dato.
         </p>
         <p>
-          El artículo 11 de la Ley 18.412 consagra la libertad de contratación: cada aseguradora
-          fija su prima y el Banco Central aprueba condiciones y primas de referencia (art. 10).
+          El artículo 11 de la Ley 18.412 te deja elegir la aseguradora, y cada una sólo le informa
+          al Banco Central sus primas de referencia (art. 10).
         </p>
         <p>
           Para el costo mensual de tener un auto, con sus supuestos a la vista, está
@@ -256,7 +305,7 @@
       </VRow>
     </section>
 
-    <PageSources :sources="SOA_SOURCES" class="mb-6">
+    <PageSources :sources="ALL_SOURCES" class="mb-6">
       <template #after>
         Cotejado contra el texto vigente el {{ verifiedAt }}. Esta página explica la ley; no es
         asesoramiento legal ni reemplaza a un abogado.
@@ -268,6 +317,8 @@
 <script setup lang="ts">
 import type { ExchangeRate } from '~/types/api'
 import { indicators, liveIndicatorReading } from '~/utils/indicators'
+import { CHOQUE_MYTHS, CHOQUE_PAYERS, CHOQUE_SOURCES, CHOQUE_STEPS } from '~/utils/choqueReclamo'
+import { GENERAL_NO_LAWYER_UR, smallClaimPesos } from '~/utils/smallClaims'
 import {
   SOA_COVERAGE_STEPS,
   SOA_COVERAGE_UI,
@@ -287,19 +338,32 @@ const localePath = useLocalePath()
 const { getProcessedExchangeData } = useApiService()
 
 const uiIndicator = indicators.find(ind => ind.code === 'UI')
+const urIndicator = indicators.find(ind => ind.code === 'UR')
+
+const ALL_SOURCES = [...SOA_SOURCES, ...CHOQUE_SOURCES]
+const PAYER_HEADERS = [
+  { key: 'insurance', title: 'Seguro del otro' },
+  { key: 'payer', title: 'Quién paga tu arreglo', prose: true },
+  { key: 'how', title: 'Qué hacer', prose: true },
+]
 
 // El tope legal está en UI, así que la equivalencia en pesos sale de la lectura EN VIVO o no sale.
 // `liveIndicatorReading` devuelve `null` cuando la lectura falla, y entonces la página publica las
 // unidades sin la cuenta: un valor viejo de la UI estampado como "hoy" es el error que esa función
 // existe para no cometer (ver `utils/indicators.ts`).
-const { data: uiReading } = await useAsyncData('soa-ui', async () => {
-  if (!uiIndicator) return null
+const { data: readings } = await useAsyncData('soa-ui-ur', async () => {
   const result = await getProcessedExchangeData('')
   const rows = (result?.exchangeData ?? []) as ExchangeRate[]
-  return liveIndicatorReading(rows, uiIndicator)
+  return {
+    ui: uiIndicator ? liveIndicatorReading(rows, uiIndicator) : null,
+    ur: urIndicator ? liveIndicatorReading(rows, urIndicator) : null,
+  }
 })
 
-const uiValue = computed(() => uiReading.value?.value ?? null)
+const uiValue = computed(() => readings.value?.ui?.value ?? null)
+const noLawyerPesos = computed(() =>
+  smallClaimPesos(GENERAL_NO_LAWYER_UR, readings.value?.ur?.value)
+)
 const coverageInPesos = computed(() => soaCoverageInPesos(uiValue.value))
 
 const formatUi = (n: number) => n.toLocaleString('es-UY')
@@ -398,7 +462,7 @@ useHead(() => ({
     {
       name: 'keywords',
       content:
-        'seguro obligatorio de auto uruguay, soa uruguay, que cubre el soa, ley 18412, seguro obligatorio automotores uruguay, multa por circular sin seguro uruguay, me choco un auto sin seguro uruguay, tope del seguro obligatorio uruguay, soa ciclomotor uruguay, prescripcion reclamo soa',
+        'seguro obligatorio de auto uruguay, soa uruguay, que cubre el soa, ley 18412, seguro obligatorio automotores uruguay, multa por circular sin seguro uruguay, me choco un auto sin seguro uruguay, me chocaron y solo tiene soa, tope del seguro obligatorio uruguay, soa ciclomotor uruguay, prescripcion reclamo soa',
     },
   ],
   script: [
@@ -449,7 +513,7 @@ useHead(() => ({
               name: 'Cambio Uruguay',
               url: 'https://cambio-uruguay.com',
             },
-            citation: SOA_SOURCES.map(source => ({
+            citation: ALL_SOURCES.map(source => ({
               '@type': 'CreativeWork',
               name: source.label,
               url: source.url,
