@@ -6901,10 +6901,10 @@ export interface SearchResult {
 /** Strip diacritics and lowercase, so `Histórico` and `historico` match. */
 export function fold(s: string): string {
   // Latin letters without the Unicode tables: an index of a thousand entries is folded on a phone.
-  if (/^[ -\u024F\u2000-\u206F]*$/.test(s))
+  if (/^[\u0020-\u024F\u2000-\u206F]*$/.test(s))
     return s
       .normalize('NFD')
-      .replace(/[\u0300-\u036f^`¨¯´·¸]/g, '')
+      .replace(/[\u0300-\u036F^`¨¯´·¸]/g, '')
       .toLowerCase()
       .trim()
   return s
@@ -6924,14 +6924,14 @@ const WORD_BREAK = /[^\p{L}\p{M}\p{N}$%]+/u
 function wordsOf(text: string): string[] {
   const folded = fold(text)
   // Same words, again without the tables: what is not ASCII here is a dash or a quotation mark.
-  const breaks = /^[ -\u00A9\u00AB-\u00B1\u00BB\u00BF\u2000-\u206F]*$/.test(folded)
+  const breaks = /^[\u0020-\u00A9\u00AB-\u00B1\u00BB\u00BF\u2000-\u206F]*$/.test(folded)
     ? /[^a-z0-9$%]+/
     : WORD_BREAK
   return folded.split(breaks).filter(Boolean)
 }
 
 /** Scripts written without spaces between words are matched anywhere, not at a word start. */
-const SPACED_SCRIPT = /^[!-\u052F\u0590-\u06FF]+$/
+const SPACED_SCRIPT = /^[\u0021-\u052F\u0590-\u06FF]+$/
 
 /** Each pair of neighbours written as one, so "minipc" finds "Mini PC". */
 function joinedPairs(words: readonly string[]): string[] {
