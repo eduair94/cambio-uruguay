@@ -134,21 +134,6 @@ export interface DebitCardPageModel {
   cappedFrom: number | null
 }
 
-/** "cobra 2,5% + US$ 0,50 fijo + IVA por compra en el exterior", from the ficha's own fields. */
-export function commissionPhrase(card: DebitCard): string {
-  if (card.comisionExteriorPct === null) {
-    return 'no publica una comisión oficial por compra en el exterior'
-  }
-  const fixed = card.cargoFijoUsd ?? 0
-  if (card.comisionExteriorPct === 0 && fixed === 0) {
-    return 'no cobra comisión por compra en el exterior'
-  }
-  const parts = [`${formatNumberEs(card.comisionExteriorPct)}%`]
-  if (fixed > 0) parts.push(`${formatUsd(fixed)} fijo`)
-  if (card.ivaSobreComision) parts.push('IVA')
-  return `cobra ${parts.join(' + ')} por compra en el exterior`
-}
-
 /** The commission as the figure that opens the description: `2,5% + US$ 0,50 fijo + IVA de comisión`. */
 function commissionFigure(card: DebitCard): string {
   if (card.comisionExteriorPct === null) return 'sin comisión oficial publicada'
@@ -290,6 +275,10 @@ function exampleFor(card: DebitCard, table: readonly ExampleRow[]): DebitExample
   }
 }
 
+/** A note of the catalogue with each sentence on its own line, the shape an answer is read in. */
+const sentenceLines = (note: string) =>
+  ensurePeriod(normalizeSpaces(note)).replace(/([^.]{3}[.)]) (?=[A-ZÁÉÍÓÚ¿¡])/g, '$1\n')
+
 /** The worked purchase: the commission first, since it is the question, and then the sum. */
 function exampleAnswer(card: DebitCard, example: DebitExample, conversionNote: string): string {
   if (!example.comisionUsd && !example.ivaUsd)
@@ -410,8 +399,10 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
           question: `¿Qué funciona hoy de ${name}?`,
           answer: [
             normalizeSpaces(incident.summary),
-            `- Funciona: ${joinSpanishList(incident.works.map(lowerFirst))}.`,
-            `- No funciona: ${joinSpanishList(incident.down.map(lowerFirst))}.`,
+            'Funciona:',
+            ...incident.works.map(item => `- ${item}`),
+            'No funciona:',
+            ...incident.down.map(item => `- ${item}`),
           ].join('\n'),
         },
       ]
@@ -422,7 +413,7 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     {
       id: 'comision-exterior',
       question: `¿Cuánto cobra ${name} por comprar en el exterior?`,
-      answer: normalizeSpaces(`${name} ${commissionPhrase(card)}. ${ensurePeriod(card.feeNote)}`),
+      answer: sentenceLines(card.feeNote),
     },
   ]
   if (example) {
@@ -436,12 +427,12 @@ export function buildDebitCardPage(card: DebitCard): DebitCardPageModel {
     {
       id: 'saldo-en-dolares',
       question: `¿Se puede tener saldo en dólares en ${name}?`,
-      answer: `${card.fundeaEnUsd ? 'Sí.' : 'No.'} ${ensurePeriod(card.fxSpreadNote)}`,
+      answer: `${card.fundeaEnUsd ? 'Sí.' : 'No.'} ${sentenceLines(card.fxSpreadNote)}`,
     },
     {
       id: 'rendimiento',
       question: `¿El saldo de ${name} genera rendimiento?`,
-      answer: `${ensurePeriod(card.yieldOnBalance.label)} ${ensurePeriod(card.yieldOnBalance.detail)}`,
+      answer: `${ensurePeriod(card.yieldOnBalance.label)}\n${sentenceLines(card.yieldOnBalance.detail)}`,
     },
     {
       id: 'ranking',

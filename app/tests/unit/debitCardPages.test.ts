@@ -7,7 +7,6 @@ import { getComparativaFamily, getComparativaPair } from '../../utils/comparativ
 import {
   DEBIT_EXAMPLE_USD,
   allDebitCardPages,
-  commissionPhrase,
   getDebitCardPage,
   type DebitCardPageModel,
 } from '../../utils/debitCardPages'
@@ -119,17 +118,24 @@ describe('the figures are the ficha’s and the ranking’s', () => {
     }
   })
 
-  it('states the commission from the ficha’s own fields', () => {
-    for (const card of DEBIT_CARDS) {
-      const phrase = commissionPhrase(card)
-      if (card.comisionExteriorPct === null) {
-        expect(phrase).toContain('no publica')
-      } else if (card.comisionExteriorPct === 0 && !(card.cargoFijoUsd ?? 0)) {
-        expect(phrase).toBe('no cobra comisión por compra en el exterior')
-      } else {
-        expect(phrase).toContain(`${formatNumberEs(card.comisionExteriorPct)}%`)
-        expect(phrase.includes('IVA')).toBe(card.ivaSobreComision)
+  it('answers what it charges abroad with the ficha’s own figure', () => {
+    for (const page of allDebitCardPages()) {
+      const card = cardOf(page)
+      const answer = page.faq.find(item => item.id === 'comision-exterior')?.answer ?? ''
+      if (card.comisionExteriorPct === null) continue
+      if (card.comisionExteriorPct === 0 && !(card.cargoFijoUsd ?? 0)) {
+        expect(answer, card.id).toMatch(/sin recargo|sin comisión|US\$ 0 /i)
+        continue
       }
+      expect(answer, card.id).toContain(`${formatNumberEs(card.comisionExteriorPct)}%`)
+      expect(answer, card.id).toContain('IVA')
+    }
+  })
+
+  it('gives every sentence of a note its own line', () => {
+    for (const page of allDebitCardPages()) {
+      const answer = page.faq.find(item => item.id === 'comision-exterior')?.answer ?? ''
+      expect(answer.split('\n').length, page.id).toBeGreaterThan(1)
     }
   })
 
