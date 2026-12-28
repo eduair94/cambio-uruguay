@@ -334,7 +334,7 @@ const postalSteps = [
   },
   {
     title: 'Registrate con los datos exactos de tu cédula.',
-    text: 'Nombre, apellido y documento deben coincidir con Identificación Civil. Si vas a usar franquicia, te conviene completar además el <a href="https://www.aduanas.gub.uy/innovaportal/v/28449/1/innova.front/" target="_blank" rel="noopener noreferrer">registro de identidad de Aduanas</a>: en julio de 2026 sigue en etapa voluntaria, se hace una sola vez y la DNA anunció que pasará a ser obligatorio.',
+    text: 'Nombre, apellido y documento deben coincidir con Identificación Civil. Si vas a usar franquicia, te conviene completar además el <a href="https://www.aduanas.gub.uy/innovaportal/v/28449/1/innova.front/" target="_blank" rel="noopener noreferrer">registro de identidad de Aduanas</a>: se hace una sola vez y pide una identidad digital (Id Digital de Abitab, TuID de Antel o un usuario gub.uy de nivel intermedio). Al 28 de diciembre de 2026 sigue siendo voluntario; la Aduana anunció que pasará a ser obligatorio, sin fecha publicada.',
   },
   {
     title: 'Registrá cada paquete por separado.',

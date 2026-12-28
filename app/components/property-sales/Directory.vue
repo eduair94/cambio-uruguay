@@ -996,8 +996,6 @@ if (closed) {
 .sales-directory__sidebar > :first-child {
   position: sticky;
   top: 82px;
-  max-height: calc(100dvh - 100px);
-  overflow-y: auto;
 }
 .sales-directory__content {
   min-width: 0;
