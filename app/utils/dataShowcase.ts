@@ -2,7 +2,7 @@
 //
 // Tres listas, con reglas distintas a propósito:
 //
-//   - PUBLIC_USES: sitios que muestran nuestras cotizaciones en público y lo DICEN. Entra sólo lo
+//   - PUBLIC_USES: sitios que muestran nuestros datos en público y lo DICEN. Entra sólo lo
 //     que cualquiera puede ir a ver: la cita es textual (el pie o la mención que ellos escribieron)
 //     y la fecha es la del día que lo vimos en su sitio. Un sitio que usa la API sin decirlo no
 //     entra con nombre: no es nuestro anunciarlo.
@@ -30,6 +30,8 @@ export interface PublicUse {
   uses: string
   /** YYYY-MM-DD en que lo vimos publicado. */
   verifiedAt: string
+  /** El slug de su ficha en /apps-hechas-en-uruguay, si la tiene. */
+  appSlug?: string
 }
 
 export interface Integration {
@@ -91,6 +93,17 @@ export const PUBLIC_USES: readonly PublicUse[] = Object.freeze([
     quote: 'App · vía cambio-uruguay.com',
     uses: 'La cotización del dólar de Prex. Las demás filas salen de las pizarras públicas, según explica el sitio.',
     verifiedAt: '2026-12-27',
+  },
+  {
+    id: 'tu-barrio-en-datos',
+    name: 'Tu barrio en datos',
+    url: 'https://tu-barrio.cubito.fyi/',
+    kind: 'Mapa con datos públicos de los 62 barrios de Montevideo',
+    what: 'La capa «Inmobiliario» del mapa y la página de cada barrio: alquiler y venta pedidos, por dormitorios y por metro cuadrado, al lado de la cifra de Montevideo.',
+    quote: 'Fuente: Cambio Uruguay (cambio-uruguay.com) bajo licencia CC BY 4.0',
+    uses: 'Los precios de alquiler y de venta por barrio de los datos abiertos.',
+    verifiedAt: '2026-12-28',
+    appSlug: 'tu-barrio-en-datos',
   },
 ])
 
