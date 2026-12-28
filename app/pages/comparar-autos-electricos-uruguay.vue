@@ -77,11 +77,8 @@
       </CollapsibleSection>
       <template v-if="sheets.changed.length || sheets.same" #note>
         <template v-if="sheets.changed.length">
-          El importador cambió la página del
-          <template v-for="(model, index) in sheets.changed" :key="model.slug"
-            ><template v-if="index">, </template><b>{{ model.name }}</b></template
-          >
-          y todavía no revisamos qué. Confirmá la versión y el equipamiento con el vendedor.
+          El importador cambió la página del <b>{{ changedNames }}</b> y todavía no revisamos qué.
+          Confirmá la versión y el equipamiento con el vendedor.
         </template>
         <template v-else>
           Entre el <span class="text-no-wrap">{{ formatCarDate(sheets.same?.from) }}</span> y el
@@ -197,9 +194,7 @@
       </p>
       <p v-if="bydChanged">
         <strong>Después de esa fecha, BYD cambió la página del Yuan Plus.</strong>
-        <a href="https://byd.com.uy/autos/byd-yuan-plus/" target="_blank" rel="noopener"
-          >Mirala antes de decidir</a
-        >.
+        <a v-bind="BYD_PAGE">Mirala antes de decidir</a>.
       </p>
     </PageSection>
 
@@ -245,6 +240,12 @@ const RANGE_HEADERS = [
   { key: 'city', title: 'Medida en ciudad' },
 ]
 
+const BYD_PAGE = {
+  href: 'https://byd.com.uy/autos/byd-yuan-plus/',
+  target: '_blank',
+  rel: 'noopener',
+}
+
 /** At noon: midnight UTC is still the day before in Montevideo. */
 const verifiedOn = formatCarDate(`${ELECTRIC_CAR_COMPARE_VERIFIED_AT}T12:00:00Z`)
 
@@ -262,6 +263,7 @@ const pricesHold = computed(() => evPricesHold(offers.value ?? null))
 const sales = computed(() => offers.value?.sales ?? EV_SALES)
 const salesStory = computed(() => evSalesStory(sales.value))
 const sheets = computed(() => evSheets(offers.value?.sheets ?? {}))
+const changedNames = computed(() => sheets.value.changed.map(model => model.name).join(', '))
 const bydChanged = computed(() => sheets.value.changed.some(model => model.brandSlug === 'byd'))
 /** The day a person looked for the new one: a job cannot tell an announcement from other news. */
 const bydReadOn = formatCarDate(`${evModel('byd-yuan-plus')!.verifiedAt}T12:00:00Z`)
