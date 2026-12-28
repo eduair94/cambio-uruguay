@@ -8,7 +8,7 @@
   >
     <form
       class="sale-search"
-      :class="{ 'sale-search--mobile': mobile }"
+      :class="{ 'sale-search--mobile': mobile, 'sale-search--sidebar': !mobile }"
       :aria-label="t('search')"
       novalidate
       @submit.prevent="submit"
@@ -26,7 +26,7 @@
           @click="emit('update:open', false)"
         />
       </header>
-      <div class="sale-search__body">
+      <div class="sale-search__body cu-scroll-stable">
         <!-- Con «Aplicar», como los demás campos de este panel. -->
         <ClosedScopeFilters :live="false" />
         <PropertyAgencyFilter v-model="draft.agency" />
@@ -534,6 +534,33 @@ watch(
   flex-basis: 100%;
   color: var(--cu-error-ink);
   font-size: var(--cu-font-list);
+}
+/* En la columna scrollean los campos y no el panel: «Limpiar filtros» y «Ver resultados» quedan
+   siempre a la vista (28/12/2026: había que bajar 1.700 px de campos para llegar a ellos). `clip` y
+   no `hidden`: recorta igual, pero deja que el pie se pegue a la ventana (abajo). */
+.sale-search--sidebar {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 100px);
+  overflow: clip;
+}
+.sale-search--sidebar .sale-search__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Al cargar, la columna arranca debajo del encabezado y su final cae fuera de la ventana: el pie se
+   pega al borde de abajo hasta que la columna entra entera. En una ventana baja taparía los campos. */
+@media (min-height: 800px) {
+  .sale-search--sidebar footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+  /* El campo que recibe el foco con el teclado no queda detrás del pie. */
+  .sale-search--sidebar .sale-search__body :deep(input) {
+    scroll-margin-block: 80px;
+  }
 }
 .sale-search--mobile {
   height: 100%;

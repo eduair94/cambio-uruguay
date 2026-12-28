@@ -605,6 +605,32 @@ for (const width of [390, 1440])
     await expect(open).toBeFocused()
     expect(Math.abs((await top()) - before)).toBeLessThan(2)
   })
+test('desktop filter column: clear and apply stay in view while the fields scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await setup(page, 'light')
+  const form = page.getByRole('form', { name: 'Buscar viviendas' })
+  const apply = form.getByTestId('sale-filter-apply')
+  const clear = form.getByRole('button', { name: 'Limpiar filtros' })
+  const body = form.locator('.sale-search__body')
+  const visible = async () => {
+    await expect(apply).toBeInViewport({ ratio: 1 })
+    await expect(clear).toBeInViewport({ ratio: 1 })
+  }
+  // On load the column starts below the page heading and still shows its buttons.
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await visible()
+  await page.evaluate(() => window.scrollTo(0, 700))
+  await visible()
+  expect(await body.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(200)
+  // The last field is reachable and not behind the buttons.
+  await body.evaluate(el => el.scrollTo(0, el.scrollHeight))
+  await visible()
+  const last = (await form.locator('.sale-search__body .v-field').last().boundingBox())!
+  const footer = (await form.locator('footer').boundingBox())!
+  expect(last.y + last.height).toBeLessThanOrEqual(footer.y)
+})
 test('desktop saved comparison, source costs, map point and zone navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await setup(page, 'light')
