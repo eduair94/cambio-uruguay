@@ -370,6 +370,7 @@ describe('lo que trae el job de cada día', () => {
     expect(lead(220, 198, 195)).toContain('no lo separa')
     expect(lead(400, 198, 195)).toBe('De los tres, es el que más se vendió.')
     expect(lead(220, null, 195)).toBe('De los tres, es el que más se vendió.')
+    expect(lead(198, 198, 195)).toBe('De los tres, no es el que más se vendió.')
     expect(lead(null, 201, 149)).toBe('De los tres, no es el que más se vendió.')
     expect(lead(null, null, null)).toBeNull()
     expect(evSalesStory({ ...EV_SALES, units: { 'byd-yuan-plus': 220 } }).lead).toBeNull()

@@ -1080,7 +1080,7 @@ export function evSalesStory(sales: EvSales) {
   return {
     lead: !known
       ? null
-      : !byd || byd < top
+      : !byd || byd <= top
         ? 'De los tres, no es el que más se vendió.'
         : close
           ? 'Que se venda más no lo separa de los otros dos.'
