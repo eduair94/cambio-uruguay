@@ -85,27 +85,41 @@ function haversineExpression(aLat: unknown, aLng: unknown, bLat: unknown, bLng: 
 /**
  * Mirrors rentalNearbyOrigin. A group coordinate alone is insufficient: a currently visible
  * advert must own that exact point and no visible own point may contradict it by over 100m.
- * Hidden addresses and old inferred/centroid points without own evidence remain unknown.
+ * With a hidden street the point is the one its portal draws (`publicPoint`). Old inferred/centroid
+ * points without own evidence remain unknown.
  */
 function rentalDistanceExpression(reference: LatLng) {
-  const ownLat = '$$offer.identity.latitude'
-  const ownLng = '$$offer.identity.longitude'
+  const own = (field: 'latitude' | 'longitude') => ({
+    $cond: [
+      { $eq: ['$$offer.identity.addressHidden', true] },
+      `$$offer.identity.publicPoint.${field}`,
+      `$$offer.identity.${field}`,
+    ],
+  })
+  const ownLat = '$$place.lat'
+  const ownLng = '$$place.lng'
   return {
     $cond: [
       usableCoordinates('$latitude', '$longitude'),
       {
         $let: {
           vars: {
-            locatedOffers: {
+            places: {
               $filter: {
-                input: { $cond: [{ $isArray: '$offers' }, '$offers', []] },
-                as: 'offer',
+                input: {
+                  $map: {
+                    input: { $cond: [{ $isArray: '$offers' }, '$offers', []] },
+                    as: 'offer',
+                    in: {
+                      version: '$$offer.identity.version',
+                      lat: own('latitude'),
+                      lng: own('longitude'),
+                    },
+                  },
+                },
+                as: 'place',
                 cond: {
-                  $and: [
-                    { $eq: ['$$offer.identity.version', 1] },
-                    { $ne: ['$$offer.identity.addressHidden', true] },
-                    usableCoordinates(ownLat, ownLng),
-                  ],
+                  $and: [{ $eq: ['$$place.version', 1] }, usableCoordinates(ownLat, ownLng)],
                 },
               },
             },
@@ -118,8 +132,8 @@ function rentalDistanceExpression(reference: LatLng) {
                     $anyElementTrue: [
                       {
                         $map: {
-                          input: '$$locatedOffers',
-                          as: 'offer',
+                          input: '$$places',
+                          as: 'place',
                           in: {
                             $and: [{ $eq: [ownLat, '$latitude'] }, { $eq: [ownLng, '$longitude'] }],
                           },
@@ -131,8 +145,8 @@ function rentalDistanceExpression(reference: LatLng) {
                     $allElementsTrue: [
                       {
                         $map: {
-                          input: '$$locatedOffers',
-                          as: 'offer',
+                          input: '$$places',
+                          as: 'place',
                           in: {
                             $lte: [
                               haversineExpression('$latitude', '$longitude', ownLat, ownLng),

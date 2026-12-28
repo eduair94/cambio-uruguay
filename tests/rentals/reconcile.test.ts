@@ -221,6 +221,12 @@ describe("propertyFromRentalOffers", () => {
     expect(rebuilt.offers[0]?.identity?.addressHidden).toBe(true);
   });
 
+  it("keeps the point the portal draws when a property is rebuilt from its stored offers", () => {
+    const publicPoint = { latitude: -34.91, longitude: -56.15 };
+    const hidden = offer({ identity: { ...identity, address: "", street: "", streetNumber: "", latitude: null, longitude: null, addressHidden: true, publicPoint } });
+    expect(propertyFromRentalOffers("casa", [hidden], 40)).toMatchObject({ address: "", ...publicPoint });
+  });
+
   it.each([undefined, null, "anda", { anda: true }])(
     "handles non-array legacy guarantees without modifying the original offer: %j",
     (guarantees) => {

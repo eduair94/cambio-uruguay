@@ -216,7 +216,10 @@ export function toRawRental(row: IcRow, observedAt = new Date().toISOString()): 
   const neighborhood = canonicalDepartment(rawNeighborhood) === department ? "" : rawNeighborhood;
   // Search JSON includes address/coordinates even when the publisher hides the street.
   // That flag must survive the import: do not reveal the hidden address or use it as identity.
+  // The point is another matter: the portal draws it on the advert's public map either way.
   const hidesAddress = row.showAddress === false;
+  const latitude = Number.isFinite(Number(row.latitude)) && Number(row.latitude) !== 0 ? Number(row.latitude) : null;
+  const longitude = Number.isFinite(Number(row.longitude)) && Number(row.longitude) !== 0 ? Number(row.longitude) : null;
   const addressLine = hidesAddress ? "" : String(row.address ?? "").split(",")[0]!.trim();
   const { street, number } = parseStreet(addressLine);
 
@@ -236,7 +239,8 @@ export function toRawRental(row: IcRow, observedAt = new Date().toISOString()): 
 
   return {
     locality: String(row.locations?.city?.[0]?.name || "").trim() || undefined,
-    ...(row.showAddress === false ? { addressHidden: true as const } : {}),
+    ...(hidesAddress ? { addressHidden: true as const } : {}),
+    ...(hidesAddress && latitude !== null && longitude !== null ? { publicPoint: { latitude, longitude } } : {}),
     description: rentalDescription(row.description),
     details: rentalOfferDetails({
       description: row.description,
@@ -274,8 +278,8 @@ export function toRawRental(row: IcRow, observedAt = new Date().toISOString()): 
     address: addressLine,
     street,
     streetNumber: number,
-    latitude: !hidesAddress && Number.isFinite(Number(row.latitude)) && Number(row.latitude) !== 0 ? Number(row.latitude) : null,
-    longitude: !hidesAddress && Number.isFinite(Number(row.longitude)) && Number(row.longitude) !== 0 ? Number(row.longitude) : null,
+    latitude: hidesAddress ? null : latitude,
+    longitude: hidesAddress ? null : longitude,
     bedrooms: Number.isFinite(bedrooms as number) ? (bedrooms as number) : null,
     bathrooms: Number.isFinite(bathrooms as number) && (bathrooms as number) > 0 ? (bathrooms as number) : null,
     area: Number.isFinite(area) && area > 0 ? area : null,

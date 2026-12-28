@@ -1672,7 +1672,10 @@ el panel de los directorios: `composables/useFilterDrawer.ts`), con encabezado y
 interno y cierre que descarta cambios sin aplicar. El acceso permanece disponible desde resultados
 profundos, sin volver al comienzo de la página. Se conserva el panel lateral de escritorio.
 
-La dirección y las coordenadas se retiran cuando el publicador marca la dirección como oculta.
+La dirección se retira cuando el publicador la marca como oculta. El punto no (28/12/2026): InfoCasas lo dibuja igual en el
+mapa público del aviso (23 de 81 avisos medidos), así que se guarda aparte, en `identity.publicPoint`, y ubica la vivienda en
+el mapa, «La vida cerca», la distancia y el barrio oficial. `identity.latitude/longitude` siguen vacías: ese punto nunca une
+ni separa avisos, y la calle oculta no se guarda.
 Para unir avisos distintos se exige dirección exacta y unidad explícita; fuera de Montevideo,
 también localidad original coincidente. Las contradicciones de descripción y coordenadas distantes
 pueden vetar una unión, pero nunca demostrarla. Ver la [auditoría completa de identidad](../research/rental-matches-2026-09-06.md).

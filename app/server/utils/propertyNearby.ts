@@ -104,6 +104,7 @@ async function lookupPropertyNearby(
           'offers.identity.latitude': 1,
           'offers.identity.longitude': 1,
           'offers.identity.addressHidden': 1,
+          'offers.identity.publicPoint': 1,
         },
       },
     ]).option({ maxTimeMS: 3000 })
