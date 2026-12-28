@@ -403,7 +403,7 @@ const PREX_AYUDA: DeliverySource = {
  */
 const OCA_CARTILLA: DeliverySource = {
   label: 'OCA — Cartilla OCA Blue (PDF)',
-  url: 'https://www.oca.com.uy/download/Cartilla_OCABlue.pdf',
+  url: 'https://oca.uy/download/Cartilla_OCABlue.pdf',
   kind: 'operador',
 }
 
