@@ -1,5 +1,7 @@
 // Lo que guarda y lo que publica el directorio de negocios. `NegocioEntry` y `NegociosSnapshot` son el
 // contrato con el app (espejo en app/utils/negocios.ts).
+import type { WaProfile } from "../wacheck/profile";
+import type { WaStatus } from "../wacheck/verdict";
 import type { SweepState } from "./sweep";
 
 export interface GeoPoint {
@@ -76,6 +78,10 @@ export interface NegocioEntry {
   website: string | null;
   instagram: string | null;
   facebook: string | null;
+  /** Tiene una foto que subió el propio negocio: la sirve el app, que se la pide a Google. */
+  photo?: true;
+  /** Se le puede escribir por WhatsApp: al número de Google Maps o al que publica en su sitio. */
+  whatsapp?: true;
   hours: NegocioHours | null;
   services: NegocioService[];
   prices: NegocioPrice[];
@@ -128,9 +134,17 @@ export interface BusinessPlace {
   seenAt: string;
   /** Día en que empezó el último barrido que lo trajo. */
   sweep: string;
-  /** Sitio, horario y estado de su ficha: un pedido de Place Details cada varios meses. */
-  details: { readAt: string; website: string | null; hours: NegocioHours | null } | null;
-  site: { readAt: string; pages: SitePages; instagram: string | null; facebook: string | null } | null;
+  /**
+   * Sitio, horario y estado de su ficha: un pedido de Place Details cada varios meses. `photo`: la referencia de
+   * Google a una foto que subió el negocio, null si no tiene. Sin el campo, hay que volver a leer la ficha: es de
+   * antes de que se guardara, o Google ya no la reconoce y el app la borró.
+   */
+  details: { readAt: string; website: string | null; hours: NegocioHours | null; photo?: string | null } | null;
+  /** `whatsapp`: el único número de WhatsApp que enlaza su sitio (`+598…`). */
+  site: { readAt: string; pages: SitePages; instagram: string | null; facebook: string | null; whatsapp?: string | null } | null;
+  /** El teléfono de Google mientras se le pregunta a WhatsApp por él; después se borra. */
+  phone: { since: string; number: string; tries?: number } | null;
+  whatsapp: PlaceWhatsapp | null;
   reading: SiteReading | null;
   opinions: PlaceOpinions | null;
   /** Las opiniones que esperan a Claude, desde qué día. Se borran al leerlas. */
@@ -139,6 +153,18 @@ export interface BusinessPlace {
   detailsRetry: Retry | null;
   siteRetry: Retry | null;
   readingRetry: Retry | null;
+}
+/** Lo que WhatsApp dice del teléfono que un negocio tiene en Google Maps. El número no se guarda. */
+export interface PlaceWhatsapp {
+  status: WaStatus;
+  /** MOBILE / FIXED_LINE. */
+  lineType: string | null;
+  checkedAt: string;
+  /** Las cuatro últimas cifras: si Google cambió el teléfono, esto habla de otro. */
+  ends: string;
+  /** Lo que la cuenta muestra a cualquiera. null mientras no se leyó. */
+  profile: WaProfile | null;
+  profileAt: string | null;
 }
 /** Intentos fallidos seguidos y desde qué día se puede volver a probar. */
 export interface Retry {

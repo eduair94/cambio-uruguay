@@ -34,7 +34,20 @@ const label = computed(
 .google-rating {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
+  gap: 0 4px;
+  align-items: baseline;
+}
+.google-rating > .v-icon {
+  align-self: center;
+}
+/* Las letras de la marca se apoyan a 14 de sus 18 px de alto: bajada eso, en el mismo renglón que el puntaje. */
+.google-rating .google-mark {
+  position: relative;
+  top: 3.6px;
+  margin-inline-start: 4px;
+}
+.google-rating .google-mark :deep(img) {
+  width: auto;
+  height: 16px;
 }
 </style>

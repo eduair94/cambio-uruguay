@@ -81,11 +81,13 @@ const slotsOf = (tag: string): vue.Component => ({
       ),
 })
 const Link = {
-  props: ['to'],
+  props: ['to', 'custom'],
   setup:
-    (props: { to: string }, { slots }: { slots: vue.Slots }) =>
+    (props: { to: string; custom?: string }, { slots }: { slots: vue.Slots }) =>
     () =>
-      vue.h('a', { href: props.to }, slots.default?.()),
+      props.custom === undefined
+        ? vue.h('a', { href: props.to }, slots.default?.())
+        : slots.default?.({ href: props.to }),
 }
 /** Los enlaces de una lista de filas, por su dirección. */
 const Rows = {
@@ -121,8 +123,13 @@ const OWN = {
   DirectoryBrowser: 'directory/Browser',
   DirectoryFilterFields: 'directory/FilterFields',
   DirectoryGoogleRating: 'directory/GoogleRating',
+  DirectoryCardPhoto: 'directory/CardPhoto',
+  DirectoryCardImage: 'directory/CardImage',
+  DirectoryQuickLink: 'directory/QuickLink',
   NegociosCard: 'negocios/Card',
+  NegociosContactButton: 'negocios/ContactButton',
   NegociosDirectory: 'negocios/Directory',
+  NegociosResults: 'negocios/Results',
   NegociosListNotes: 'negocios/ListNotes',
   NegociosPriceRows: 'negocios/PriceRows',
 }
@@ -141,7 +148,8 @@ const BOXES = [
     'DirectoryToolbar',
   ],
   ...['DirectoryFilterChips', 'DirectoryManySelect', 'DirectoryResultsLoading'],
-  ...['DirectoryMapBrowser', 'DirectoryGooglePhone', 'DirectoryPlaceMap', 'DirectoryGoogleLive'],
+  ...['DirectoryMapBrowser', 'DirectoryPlaceMap', 'DirectoryGoogleLive', 'ListingSequenceNav'],
+  ...['FeedEdge', 'FeedControls', 'DirectorySavedButton', 'DirectoryHiddenNotice'],
 ]
 
 /** Un `.vue` con sus imports de `~/utils` de verdad. En el servidor, `import.meta.server` es cierto. */
@@ -200,6 +208,19 @@ async function render(
     definePageMeta: () => {},
     createError: ({ statusCode }: { statusCode: number }) => new Error(String(statusCode)),
     useNegociosDirectory,
+    ref: vue.ref,
+    watch: vue.watch,
+    useId: vue.useId,
+    useI18n: () => ({ t: (key: string, { title = '' } = {}) => `${key} ${title}` }),
+    useImageFallback: () => vue.ref(false),
+    useListingNeighbors: () => ({ neighbors: vue.ref(null), trackStep: () => {} }),
+    useInfiniteFeed: ({ items }: { items: () => unknown[] }) =>
+      vue.reactive({ items: vue.computed(items), atStart: true, offset: 0 }),
+    useDirectoryReview: () => ({
+      savedCount: vue.ref(0),
+      savedOpen: vue.ref(false),
+      hidden: { has: () => false, items: vue.ref([]), remove: () => {}, clear: () => {} },
+    }),
   }
   for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
 
@@ -208,6 +229,8 @@ async function render(
     app.component(name, await load(`components/${path}.vue`, globals))
   for (const name of BOXES) app.component(name, slotsOf('div'))
   app.component('NuxtLink', Link).component('LinkRows', Rows).component('FactTable', Table)
+  // La vista rápida sólo existe después de tocar una tarjeta.
+  app.component('DirectoryReviewDialogs', { inheritAttrs: false, render: () => null })
   const warnings: string[] = []
   app.config.warnHandler = message => warnings.push(message)
   // Lo que una página tira al armarse (un 404) lo recibe Nuxt por acá.

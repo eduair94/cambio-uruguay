@@ -46,6 +46,17 @@ export interface LeadWhatsappDetail {
   profileAt: string | null
   /** `https://wa.me/...` sólo con el número completo y si tiene WhatsApp. */
   waUrl: string | null
+  /** Sólo de un negocio con ficha en Google Maps: el teléfono de arriba es de ahí, pedido recién. */
+  place?: LeadWaPlace
+}
+
+export interface LeadWaPlace {
+  name: string
+  /** «lunes: 9:00–18:00», un renglón por día. */
+  hours: string[]
+  website: string | null
+  /** El WhatsApp que publica en su sitio, si no es el teléfono de Google Maps. */
+  siteWhatsapp: string | null
 }
 
 /** `+598 99 123 456` → `https://wa.me/59899123456?text=…`. null si no es un número entero. */

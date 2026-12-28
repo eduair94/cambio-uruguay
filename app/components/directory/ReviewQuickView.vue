@@ -33,11 +33,12 @@
     @undo="review.undoLast"
     @show-saved="review.showSaved"
   >
+    <template v-if="$slots.actions" #actions><slot name="actions" :item="item" /></template>
     <!-- Lo propio del catálogo; sin eso, el teléfono que el vendedor escribió en su aviso, si lo
          tenemos. Un catálogo con bloques propios pone el suyo (autos, ventas). -->
     <slot :item="item">
       <DirectoryAdvertPhone
-        v-if="!closed"
+        v-if="!closed && view.noun !== 'business'"
         :href="view.externalHref"
         :title="view.title"
         heading-tag="h3"

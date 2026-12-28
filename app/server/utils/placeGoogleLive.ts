@@ -12,6 +12,7 @@ import {
   setResponseHeader,
 } from 'h3'
 import type { PlaceGoogleLive, PlaceReview } from '../../utils/placeGoogle'
+import { fetchPlacePhoto, googlePlacesBase } from './googlePlaces'
 import { createIpRateLimit } from './ipRateLimit'
 
 const FIELDS = 'name,rating,user_ratings_total,url,reviews,photos'
@@ -124,8 +125,7 @@ export function definePlaceGoogleHandler(
     const placeId = await placeIdOf(event, slug)
     if (!placeId) throw createError({ statusCode: 404, statusMessage: 'Sin ficha en Google Maps' })
 
-    const { casasReviews, movingReviews } = useRuntimeConfig()
-    const base = String(movingReviews?.gmapsUrl || casasReviews?.gmapsUrl || '').replace(/\/+$/, '')
+    const base = googlePlacesBase()
     if (!base) throw createError({ statusCode: 503, statusMessage: 'Sin configurar' })
     const now = Date.now()
     const ip =
@@ -142,15 +142,7 @@ export function definePlaceGoogleHandler(
           timeout: 15_000,
           retry: 0,
         }),
-      photo: async (reference, width) =>
-        new Uint8Array(
-          await $fetch<ArrayBuffer>(`${base}/placePhoto`, {
-            params: { maxwidth: width, photoreference: reference },
-            responseType: 'arrayBuffer',
-            timeout: 15_000,
-            retry: 0,
-          })
-        ),
+      photo: (reference, width) => fetchPlacePhoto(base, reference, width),
     })
     if (!live) {
       console.warn(`[${directory}] Google Maps no contestó por ${slug}`)

@@ -1,7 +1,18 @@
-// «Teléfono y horario» de un negocio: Place Details en vivo, sin guardar nada
-// (server/utils/googlePlaceContact.ts). Sólo place ids que ese rubro publica hoy.
+// «Contactar» de un negocio: su teléfono y su horario, que se le piden a Google en ese momento y no se guardan
+// (server/utils/googlePlaceContact.ts), y si se le puede escribir por WhatsApp. Sólo place ids que ese rubro
+// publica hoy.
+import { BusinessPlaceModel } from '../../../../models/BusinessPlace'
+import { connectDb } from '../../../../utils/db'
 import { definePlaceContactHandler, placeIdsOf } from '../../../../utils/googlePlaceContact'
+import { negocioContact } from '../../../../utils/negocioContact'
 import { readNegocios, rubroOfRoute } from '../../../../utils/negocios'
+
+const readPlace = async (rubro: string, placeId: string) => {
+  await connectDb()
+  return BusinessPlaceModel.findOne({ rubro, placeId })
+    .select({ _id: 0, whatsapp: 1, 'site.whatsapp': 1 })
+    .lean()
+}
 
 export default definePlaceContactHandler(
   async key => {
@@ -10,5 +21,18 @@ export default definePlaceContactHandler(
     if (!snapshot) throw new Error(`sin lista de ${key}`)
     return placeIdsOf(snapshot)
   },
-  { scope: event => rubroOfRoute(event).key, hours: true, daily: 300 }
+  {
+    scope: event => rubroOfRoute(event).key,
+    hours: true,
+    daily: 300,
+    answer: async (contact, placeId, key) => {
+      const [snapshot, place] = await Promise.all([
+        readNegocios({ key }),
+        // Sin la base queda el teléfono, que es lo que vinieron a buscar.
+        readPlace(key, placeId).catch(() => null),
+      ])
+      const name = snapshot?.entries.find(entry => entry.placeId === placeId)?.name ?? ''
+      return negocioContact(name, contact, place)
+    },
+  }
 )

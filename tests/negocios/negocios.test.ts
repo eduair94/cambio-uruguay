@@ -3,18 +3,19 @@ import { buildSnapshot, entryOf, PUBLISH_DAYS } from "../../classes/negocios/bui
 import { acceptReading } from "../../classes/negocios/accept";
 import { checkDentalPrices, parseSources, writesAmount, type DentalSources } from "../../classes/negocios/dentalCheck";
 import { departmentAt } from "../../classes/negocios/geo";
-import { nearbyAsker, readDetails } from "../../classes/negocios/google";
+import { nearbyAsker, ownPhoto, readDetails } from "../../classes/negocios/google";
 import { countOpinions, opinionTexts, type RawMention } from "../../classes/negocios/opinions";
 import { belongsTo, hoursOf, placeFacts, placeName, slugFor } from "../../classes/negocios/place";
 import { readingHash } from "../../classes/negocios/reading";
 import { RUBROS, rubroOf } from "../../classes/negocios/rubros";
 import { refreshed, runNegocios, type RunOptions } from "../../classes/negocios/run";
 import { ownWebsite, pageText, readableLines, readSite, siteKey } from "../../classes/negocios/site";
-import { crawlSite, decodePage, readPage } from "../../classes/residenciales/website";
+import { crawlSite, decodePage, readPage, whatsappNumber } from "../../classes/residenciales/website";
 import { isInternalAddress, publicOnly } from "../../classes/publicNet";
 import { memoryStore } from "../../classes/negocios/store";
 import { newSweep, rootCells, runSweep, splitCell, touchesUruguay, type AskNearby, type SweepState } from "../../classes/negocios/sweep";
 import type { BusinessPlace, SiteReading } from "../../classes/negocios/types";
+import { whatsappReader, type WhatsappReader } from "../../classes/negocios/whatsapp";
 
 const DAY = "2026-12-27";
 const DENTISTAS = rubroOf("dentistas")!;
@@ -384,6 +385,8 @@ describe("el barrido", () => {
     website,
     hours: undefined,
     status: "OPERATIONAL",
+    phone: null,
+    photo: null,
   });
   describe("la corrida entera", () => {
     const options = (store: ReturnType<typeof memoryStore>, over: Partial<RunOptions> = {}): RunOptions => ({
@@ -396,7 +399,7 @@ describe("el barrido", () => {
       only: "dentistas",
       ask: () => ({ ask: world(POINTS).ask, spent: () => false }),
       details: async id => open(id, id === "p1" || id === "p2" ? "https://sol.uy/" : null),
-      survey: async () => ({ readAt: DAY, pages: PAGES, instagram: null, facebook: null }),
+      survey: async () => ({ readAt: DAY, pages: PAGES, instagram: null, facebook: null, whatsapp: null }),
       read: async () => reading({ services: [], prices: [price("limpieza", 1700, "Limpieza dental $ 1.700")] }),
       wait: noWait,
       log: () => undefined,
@@ -835,6 +838,8 @@ describe("los topes y las fallas de Google", () => {
     website: null as string | null,
     hours: undefined,
     status: "OPERATIONAL",
+    phone: null as string | null,
+    photo: null as string | null,
     ...over,
   });
   /** Todo el país contesta lo mismo: un barrido es una pasada por los cuadrados grandes. */
@@ -1028,7 +1033,7 @@ describe("los topes y las fallas de Google", () => {
   });
   it("si cambia de sitio web, lo que decía el anterior se va", async () => {
     const store = memoryStore();
-    const survey = vi.fn(async (_website: string, day: string) => ({ readAt: day, pages: PAGES, instagram: null, facebook: null }));
+    const survey = vi.fn(async (_website: string, day: string) => ({ readAt: day, pages: PAGES, instagram: null, facebook: null, whatsapp: null }));
     const read = async () => reading({ services: [], prices: [price("limpieza", 1700, "Limpieza dental $ 1.700")] });
     const at = (website: string) => ({ ask: answers(raws(1)), details: async (id: string) => open(id, { website }), survey, read });
     await runNegocios(options(store, DAY, at("https://vieja.uy/")));
@@ -1050,6 +1055,7 @@ describe("los topes y las fallas de Google", () => {
         pages: [{ url: website, text: `Clínica Dental ${new URL(website).hostname.split(".")[0]}` }],
         instagram: null,
         facebook: null,
+        whatsapp: null,
       }),
     };
     await runNegocios(options(store, DAY, over));
@@ -1077,6 +1083,130 @@ it("los rubros están bien formados", () => {
     expect(new Set(rubro.services.map(service => service.key)).size, rubro.key).toBe(rubro.services.length);
     for (const { proof, name } of rubro.services) for (const pattern of [proof, name]) expect(pattern?.source ?? "").not.toMatch(/[áéíóúñA-Z]/);
   }
+});
+
+describe("la foto y el WhatsApp", () => {
+  const own = { photo_reference: "own", html_attributions: ['<a href="https://maps.google.com/x">Clínica Sol &amp; Luna</a>'] };
+  const visitor = { photo_reference: "visitor", html_attributions: ['<a href="https://maps.google.com/y">Ana Pérez</a>'] };
+  const NUMBERS = { p0: "+598 99 111 222", p1: "+598 2604 7480", p2: "0800 1234", p3: "+598 98 333 444" } as Record<string, string>;
+  const entry = (number: string, hasWhatsapp: boolean) => ({ number, success: true, hasWhatsapp, type: "MOBILE" });
+  const reader = (over: Partial<WhatsappReader> = {}): WhatsappReader => ({
+    check: vi.fn(async (numbers: readonly string[]) => new Map(numbers.map(number => [number, entry(number, number !== "59826047480")] as const))),
+    profile: vi.fn(async (number: string) => ({ number, name: "Clínica" })),
+    ...over,
+  });
+  const run = (store: ReturnType<typeof memoryStore>, whatsapp: WhatsappReader | null, over: Partial<RunOptions> = {}) =>
+    runNegocios({
+      store,
+      googleBase: "http://proxy",
+      locate: () => null,
+      now: new Date(`${DAY}T12:00:00Z`),
+      day: DAY,
+      until: Date.now() + 60_000,
+      only: "dentistas",
+      ask: () => ({ ask: async () => ({ results: Array.from({ length: 4 }, (_, i) => raw(`p${i}`)), next: null }), spent: () => false }),
+      details: async placeId => ({
+        placeId,
+        name: `Clínica Dental ${placeId}`,
+        types: ["dentist"],
+        website: null,
+        hours: undefined,
+        status: "OPERATIONAL",
+        phone: NUMBERS[placeId] ?? null,
+        photo: placeId === "p0" ? "ref" : null,
+      }),
+      survey: async () => null,
+      read: async () => null,
+      opinions: async () => null,
+      whatsapp,
+      wait: noWait,
+      log: () => undefined,
+      ...over,
+    });
+  const saved = (store: ReturnType<typeof memoryStore>, id: string) => [...store.saved.values()].find(({ placeId }) => placeId === id)!;
+
+  it("de las fotos, sólo la que subió el negocio", () => {
+    expect(ownPhoto("Clínica Sol & Luna", [visitor, own])).toBe("own");
+    expect(ownPhoto("Clínica Sol & Luna", [visitor])).toBeNull();
+    expect(ownPhoto("", [{ photo_reference: "x", html_attributions: [""] }])).toBeNull();
+    expect(ownPhoto("Clínica", undefined)).toBeNull();
+  });
+  it("guarda el veredicto y el perfil, publica sólo la marca, y borra el teléfono", async () => {
+    const store = memoryStore();
+    const whatsapp = reader();
+    await run(store, whatsapp);
+    // El 0800 no se consulta.
+    expect(whatsapp.check).toHaveBeenCalledTimes(1);
+    expect(saved(store, "p0")).toMatchObject({ phone: null, whatsapp: { status: "yes", ends: "1222", profileAt: DAY, profile: expect.any(Object) } });
+    expect(saved(store, "p1")).toMatchObject({ phone: null, whatsapp: { status: "no", profile: null } });
+    expect(saved(store, "p2")).toMatchObject({ phone: null, whatsapp: null });
+    const published = store.published.get("dentistas")!.entries;
+    expect(published.filter(one => one.whatsapp).map(one => one.placeId)).toEqual(["p0", "p3"]);
+    expect(published.filter(one => one.photo).map(one => one.placeId)).toEqual(["p0"]);
+    expect(JSON.stringify(published)).not.toMatch(/1222|"ref"|99 111/);
+  });
+  it("una falla del checker no es un «no»: queda para mañana y vence en dos semanas", async () => {
+    const store = memoryStore();
+    expect(await run(store, reader({ check: async () => Promise.reject(new Error("401")) }))).toBe(true);
+    expect(saved(store, "p0")).toMatchObject({ phone: { number: NUMBERS.p0 }, whatsapp: null });
+    const unverified = reader({ check: async numbers => new Map(numbers.map(number => [number, { number, success: false, error: "unverified" }])) });
+    await run(store, unverified, { noGoogle: true });
+    expect(saved(store, "p0")).toMatchObject({ phone: { number: NUMBERS.p0 }, whatsapp: null });
+    const late = reader();
+    await run(store, late, { noGoogle: true, day: "2027-01-15" });
+    expect(late.check).not.toHaveBeenCalled();
+    expect([...store.saved.values()].some(({ phone }) => phone)).toBe(false);
+  });
+  it("un perfil que nunca contesta pasa al final de la cola", async () => {
+    const store = memoryStore();
+    const asked: string[] = [];
+    const whatsapp = reader({ profile: async number => (asked.push(number), number === "59899111222" ? null : { number }) });
+    await run(store, whatsapp);
+    await run(store, whatsapp, { noGoogle: true });
+    expect(saved(store, "p0")).toMatchObject({ phone: { tries: 2 }, whatsapp: { status: "yes", profile: null } });
+    expect(saved(store, "p3").phone).toBeNull();
+    expect(asked).toHaveLength(3);
+  });
+  it("sin la clave del checker no se guarda ningún teléfono, y quien pidió la baja no se consulta", async () => {
+    const store = memoryStore();
+    await run(store, null);
+    expect([...store.saved.values()].some(({ phone }) => phone)).toBe(false);
+    expect(whatsappReader({}, () => false)).toBeNull();
+    const fetcher = vi.fn(async () => new Response("[]"));
+    vi.stubGlobal("fetch", fetcher);
+    const optedOut = whatsappReader({ WHATSAPP_CHECKER_KEY: "k" }, phone => phone === "+59899111222")!;
+    expect((await optedOut.check(["59899111222"])).size).toBe(0);
+    vi.unstubAllGlobals();
+  });
+  it("una ficha leída antes de que se guardara la foto se vuelve a leer una vez", async () => {
+    const store = memoryStore();
+    await run(store, null);
+    const seen = vi.fn(async () => null);
+    await run(store, null, { ask: () => ({ ask: async () => null, spent: () => true }), details: seen });
+    expect(seen).not.toHaveBeenCalled();
+    const old = saved(store, "p0");
+    delete old.details!.photo;
+    await store.savePlaces([old]);
+    await run(store, null, { ask: () => ({ ask: async () => null, spent: () => true }), details: seen });
+    expect(seen).toHaveBeenCalledTimes(1);
+  });
+  it.each([
+    ["https://wa.me/59899123456?text=Hola", "+59899123456"],
+    ["https://api.whatsapp.com/send?text=hola&phone=%2B598%2099123456", "+59899123456"],
+    ["https://api.whatsapp.com/send?phone=598099123456", "+59899123456"],
+    ["https://web.whatsapp.com/send/?phone=099123456", "+59899123456"],
+    ["https://wa.me/message/ABC123", null],
+    ["https://wa.me/5491155551234", null],
+  ])("de %s saca %s", (href, number) => expect(whatsappNumber(href)).toBe(number));
+  it("el sitio que enlaza dos números no dice cuál es", async () => {
+    const home = (...numbers: string[]) => async (url: string) => ({
+      status: url === "https://sol.uy/" ? 200 : 404,
+      body: `<html><body>Clínica Sol ${numbers.map(number => `<a href="https://wa.me/${number}">Escribinos</a>`).join(" ")}</body></html>`,
+      finalUrl: url,
+    });
+    expect((await readSite("https://sol.uy/", DAY, home("59899123456", "59899123456"), 0))!.whatsapp).toBe("+59899123456");
+    expect((await readSite("https://sol.uy/", DAY, home("59899123456", "59899123457"), 0))!.whatsapp).toBeNull();
+  });
 });
 
 describe("las opiniones de Google", () => {
@@ -1123,6 +1253,8 @@ describe("las opiniones de Google", () => {
     website: null,
     hours: undefined,
     status: "OPERATIONAL",
+    phone: null,
+    photo: null,
     reviews: TEXTS.map(text => ({ text })),
     ...over,
   });

@@ -32,15 +32,20 @@ El cupo del mes alcanza para estos ocho rubros. Otro más pide subir `SWEEP_EVER
    siguiente (`sweep.ts`). Se busca por **palabra** y no por el tipo de Google, que la
    mayoría de los negocios no tiene (ver «Medido»). El primer llenado son unas 5.000 consultas y se reparte a 650 por
    día, en el orden de `RUBROS`: lo encontrado se publica mientras el rubro se completa. Después, un rubro por día.
-2. **Fichas** (sitio web y horario): primero los que faltaron en el barrido, después los nunca mirados, en el orden de
+2. **Fichas** (sitio web, horario, teléfono y referencia de la foto): primero los que faltaron en el barrido, después los nunca mirados, en el orden de
    `RUBROS` y de más a menos opiniones. 600 por corrida, una vez cada 90 días por negocio. Al que tiene 3 opiniones o
    más se le piden en el mismo pedido las que Google muestra primero, cinco como mucho.
-3. **Sitios web propios** (`site.ts`, sobre el lector de residenciales): hasta 8 páginas, primero las de precios,
+3. **WhatsApp** (`whatsapp.ts`): le pregunta al WhatsApp Checker, de a 250, si el teléfono de cada ficha tiene. Ver
+   «Contactar».
+4. **Sitios web propios** (`site.ts`, sobre el lector de residenciales): hasta 8 páginas, primero las de precios,
    `robots.txt` respetado, cada 30 días. Una red social, un linktree o una guía ajena no son su sitio. Una cadena se
    lee una vez.
-4. **Claude** (`reading.ts`), sólo si el texto cambió.
-5. **Opiniones** (`opinions.ts`): Claude dice de qué hablan, de a ocho negocios por pregunta. Ver «Calidad y precio».
-6. **Publica** un documento por rubro en `businessdirectories`, también apenas termina un barrido.
+5. **Claude** (`reading.ts`), sólo si el texto cambió.
+6. **Opiniones** (`opinions.ts`): Claude dice de qué hablan, de a ocho negocios por pregunta. Ver «Calidad y precio».
+7. **Publica** un documento por rubro en `businessdirectories`, también apenas termina un barrido.
+
+Los perfiles de WhatsApp se leen de a uno mientras corren los pasos 4 a 6. Una ficha leída antes del 28/12/2026 no tiene
+foto ni teléfono: se relee sola, dentro del mismo tope del mes, así que las fotos y los WhatsApp aparecen de a poco.
 
 `classes/freshness/registry.ts` vigila cada rubro: avisa si el directorio lleva 3 días sin escribirse o un rubro, 40 sin
 releerse de Google.
@@ -140,10 +145,38 @@ Para cargar una: los importes, la dirección y `FACULTY_VALID_TO` en `dentalPric
 Medido el 27/12/2026: hay 95 precios de 29 clínicas y 89 se leen sin navegador. No se pueden volver a mirar los 4 de
 Instagram ni 2 que son la suma de doce cuotas: vencen solos.
 
+## La tarjeta
+
+La dibuja `components/negocios/Card.vue` dentro de `Results.vue`, que arma la lista con las piezas de los demás
+directorios: guardar, ocultar, repaso de a uno y la **vista rápida** con anterior y siguiente (`ReviewQuickView`, datos en
+`app/utils/negociosQuickView.ts`). La ficha entera tiene la misma navegación.
+
+- **La foto** es la que el negocio subió a su ficha de Google (`ownPhoto` compara el nombre del autor); la que sacó un
+  cliente no se usa. El job guarda la referencia y no la imagen. `/api/negocios/<rubro>/foto/<slug>.jpg` se la pide a
+  Google la primera vez que alguien la mira y guarda la copia 24 horas (`placephotos`). Si ninguno de la lista tiene
+  foto, no queda el hueco.
+- **Topes de fotos** (`negocioPhoto.ts`): 200 por día y 3.000 por mes en todo el sitio. Con 1.000 gratis y US$ 7 cada mil
+  después, el peor mes sale unos US$ 14. Al llegar al tope la tarjeta queda sin foto hasta el otro día.
+- Una referencia que Google ya no reconoce se borra, y el job relee esa ficha.
+
+## Contactar
+
+El botón abre un popup (`LeadWhatsappDialog`, el de las mesas de contactos) con el teléfono, el horario y, si tiene, lo
+que muestra su cuenta de WhatsApp. **«Escribir por WhatsApp» sale sólo si se comprobó que tiene**; llamar, siempre que
+haya teléfono.
+
+- El teléfono y el horario se le piden a Google en ese momento (`negocioContact.ts`) y no se guardan.
+- El job sí retiene el teléfono el tiempo justo para consultarlo: lo borra al leer el perfil, si no tiene WhatsApp o a
+  los 14 días. Queda el veredicto, los últimos cuatro números (`ends`) y el perfil. Si el teléfono que da Google
+  termina distinto, el veredicto es de otro número y no se usa.
+- Un número con baja pedida (`carcontactoptouts`) no se consulta. Un «no» se vuelve a mirar cuando se relee la ficha.
+- Sin `WHATSAPP_CHECKER_KEY` el directorio sale igual, sin ese dato.
+
 ## Google
 
 `businessplaces` guarda nombre, dirección, punto, calificación, estado, sitio y un resumen del horario, con su fecha.
-Teléfono, horario completo, opiniones y fotos se piden en vivo cuando alguien los toca y no se guardan. Las
+Teléfono, horario completo y opiniones se piden en vivo cuando alguien los toca. De la foto se guarda una copia por 24
+horas, y el teléfono, hasta que se consulta si tiene WhatsApp (ver «Contactar»). Las
 condiciones de Google permiten guardar el identificador sin límite y las coordenadas 30 días; del resto dicen que no se
 archive. Es el mismo criterio de residenciales, armadores y desarmaderos: fuente a la vista y vencimiento corto.
 

@@ -11,6 +11,7 @@ import { ownWebsite, readSite, siteKey } from "./site";
 import type { Store } from "./store";
 import { newSweep, runSweep, type AskNearby } from "./sweep";
 import type { BusinessPlace, Retry, RubroState } from "./types";
+import { checkPhones, readProfiles, type WhatsappReader } from "./whatsapp";
 
 /** Por mes calendario. El cupo gratis de Google (5.000 de cada uno) lo comparten otros directorios. */
 const NEARBY_PER_MONTH = 4_000;
@@ -59,6 +60,8 @@ export interface RunOptions {
   survey?: typeof readSite;
   read?: typeof askReading;
   opinions?: typeof askOpinions;
+  /** Sin él (falta la clave) nadie pregunta, y los teléfonos no se guardan. */
+  whatsapp?: WhatsappReader | null;
   wait?: (ms: number) => Promise<void>;
   log?: (line: string) => void;
 }
@@ -82,6 +85,8 @@ export const refreshed = (
   taken.add(slug);
   return {
     details: null,
+    phone: null,
+    whatsapp: null,
     site: null,
     reading: null,
     opinions: null,
@@ -168,7 +173,9 @@ function detailsQueue(places: readonly BusinessPlace[], states: ReadonlyMap<stri
   return places
     .filter(
       place =>
-        isOpen(place) && !waiting(place.detailsRetry, day) && (missing(place) || !place.details || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS)
+        isOpen(place) &&
+        !waiting(place.detailsRetry, day) &&
+        (missing(place) || !place.details || place.details.photo === undefined || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS)
     )
     .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? turn(a) - turn(b) : 0) || b.reviews - a.reviews);
 }
@@ -207,7 +214,9 @@ async function lookUpDetails(
       // Lo que decía el sitio anterior no es de éste.
       if (siteOf(place.details?.website) !== siteOf(details.website)) Object.assign(place, { site: null, reading: null, siteRetry: null, readingRetry: null });
       place.status = details.status === "CLOSED_TEMPORARILY" ? "cerrado-por-ahora" : "abierto";
-      place.details = { readAt: day, website: details.website, hours: hoursOf(details.hours, day) };
+      place.details = { readAt: day, website: details.website, hours: hoursOf(details.hours, day), photo: details.photo };
+      place.phone = options.whatsapp && details.phone ? { since: day, number: details.phone } : null;
+      if (!details.phone) place.whatsapp = null;
       const texts = opinionTexts(details.reviews);
       place.unread = texts && { since: day, texts };
       // Quedaron muy pocas escritas: lo contado antes ya no las describe.
@@ -236,17 +245,19 @@ function bySite(places: readonly BusinessPlace[]): { website: string; places: Bu
 async function readSites(groups: ReturnType<typeof bySite>, options: RunOptions): Promise<number> {
   const { day, store } = options;
   const survey = options.survey ?? readSite;
+  // Sin `whatsapp` es una lectura de antes de que se buscara.
+  const fresh = (site: BusinessPlace["site"] | undefined): boolean => site?.whatsapp !== undefined && daysBetween(site.readAt, day) < SITE_EVERY_DAYS;
   const due = groups.filter(({ places }) => {
     const site = places.find(place => place.site)?.site;
     return (
-      (!site || daysBetween(site.readAt, day) >= SITE_EVERY_DAYS || places.some(place => !place.site)) && !places.some(place => waiting(place.siteRetry, day))
+      (!fresh(site) || places.some(place => !place.site)) && !places.some(place => waiting(place.siteRetry, day))
     );
   });
   let read = 0;
   const lane = async (): Promise<void> => {
     while (due.length && Date.now() < options.until) {
       const { website, places } = due.shift()!;
-      const known = places.find(place => place.site && daysBetween(place.site.readAt, day) < SITE_EVERY_DAYS);
+      const known = places.find(place => fresh(place.site));
       // Un local nuevo de una cadena ya leída toma lo que ya se sabe.
       const site = known?.site ?? (await survey(website, day).catch(() => null));
       for (const place of places) {
@@ -383,11 +394,19 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
     if (down) log("Google no contesta las fichas: se sigue en la próxima corrida");
     ok &&= !down;
   }
+  if (options.whatsapp) {
+    log(await checkPhones(places, options.whatsapp, options));
+    // Quién tiene WhatsApp ya se sabe: que salga antes de leer los sitios.
+    await publish(() => undefined);
+  }
+  // Los perfiles van de a uno y con pausa: no esperan a los sitios ni a Claude, ni ellos a los perfiles.
+  const profiles = options.whatsapp ? readProfiles(places, options.whatsapp, options) : null;
   const groups = bySite(places);
   const sites = await readSites(groups, options);
   const claude = await readWithClaude(groups, options);
   const opinions = await readOpinions(places, options);
   log(`${sites} sitios web leídos; opiniones de ${opinions} negocios; Claude leyó ${claude.read} de ${claude.asked}`);
+  if (profiles) log(await profiles);
 
   await publish(log);
   return ok;

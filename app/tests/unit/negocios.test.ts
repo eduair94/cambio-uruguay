@@ -33,6 +33,7 @@ import {
   negociosHub,
   negociosIndexedZones,
   negociosList,
+  negocioPhotoPath,
   negociosMap,
   negociosNormalizeQuery,
   negociosPriceRows,
@@ -43,6 +44,7 @@ import {
   negociosZonePath,
   negociosZoneTitle,
 } from '../../utils/negocios'
+import { negocioListingMark, negocioQuickView } from '../../utils/negociosQuickView'
 import { NEGOCIOS_HUB_FAQ, NEGOCIOS_SOURCES, negociosFaq } from '../../utils/negociosContent'
 import { NEGOCIO_RUBROS, negocioRubro } from '../../utils/negociosRubros'
 import { isSpanishOnlyRoute } from '../../utils/localizedRoutes'
@@ -360,11 +362,52 @@ describe('la tarjeta y el mapa', () => {
     expect(negocioPin(dentistas)(items[0]!)).toMatchObject({ id: items[0]!.id, lat: items[0]!.lat })
   })
 
-  it('primero lo que se buscó, hasta cuatro servicios', () => {
+  it('primero los servicios que se buscaron, y después todos los demás', () => {
     const keys = ['consulta', 'limpieza', 'conducto', 'corona', 'implante', 'placa']
     const card = negocioCard(entry('Todo', { services: keys.map(said) }), doc, ['placa'])
-    expect(card.services).toEqual(['placa', 'consulta', 'limpieza', 'conducto'])
-    expect(card.more).toBe(2)
+    expect(card.services).toEqual(['placa', ...keys.slice(0, -1)])
+  })
+
+  it('dice si tiene foto y WhatsApp, y se filtra por WhatsApp', () => {
+    const own = entry('Con todo', { photo: true, whatsapp: true })
+    expect(negocioCard(own, doc)).toMatchObject({ photo: true, whatsapp: true })
+    expect(negocioPhotoPath(dentistas, own.slug)).toBe(
+      `/api/negocios/dentistas/foto/${own.slug}.jpg`
+    )
+    const query = negociosNormalizeQuery(dentistas, null, { tiene: 'whatsapp' })
+    const both = { ...doc, entries: [entry('Sin nada'), own] }
+    expect(negociosList(both, dentistas, null, query).items.map(({ name }) => name)).toEqual([
+      'Con todo',
+    ])
+  })
+
+  it('la vista rápida pone el puntaje donde un aviso pone el precio, y calla lo que no sabe', () => {
+    const own = entry('Clínica', {
+      rating: 4.9,
+      reviews: 1240,
+      photo: true,
+      whatsapp: true,
+      services: [said('placa')],
+    })
+    const view = negocioQuickView(dentistas, negocioCard(own, doc))
+    expect(view).toMatchObject({
+      noun: 'business',
+      price: '★ 4,9',
+      priceLabel: '1.240 opiniones en Google Maps',
+      pictures: [negocioPhotoPath(dentistas, own.slug)],
+      detailTo: `/negocios-uruguay/dentistas/local/${own.slug}`,
+      downloadable: false,
+    })
+    expect(view.facts.map(({ label }) => label)).toContain('WhatsApp')
+    const bare = negocioQuickView(
+      dentistas,
+      negocioCard(entry('Nada', { rating: null, reviews: 0 }), doc)
+    )
+    expect(bare).toMatchObject({ price: 'Sin opiniones', pictures: [], notices: [] })
+    expect(bare.priceLabel).toBeUndefined()
+    expect(bare.facts.map(({ label }) => label)).not.toContain('WhatsApp')
+    // La tarjeta de compartir y los guardados se dibujan fuera de la página: dirección entera.
+    expect(negocioListingMark(dentistas, negocioCard(own, doc)).picture).toMatch(/^https:/)
   })
 
   it('dice qué destacan las opiniones y si cobra menos, y se puede filtrar por eso', () => {
