@@ -1,11 +1,12 @@
 import { Schema } from "mongoose";
 import { appModel } from "../appdb";
+import type { EvCompareMeta } from "../autos/evCompare";
 import type { PublicCarCatalogMeta, PublicCarNewCatalogMeta } from "../autos/publicTypes";
 
 export interface CarCatalogMetaDocument {
-  key: "uy-cars" | "uy-cars-new";
+  key: "uy-cars" | "uy-cars-new" | "uy-ev-compare";
   generatedAt: string;
-  meta: PublicCarCatalogMeta | PublicCarNewCatalogMeta;
+  meta: PublicCarCatalogMeta | PublicCarNewCatalogMeta | EvCompareMeta;
 }
 
 const CarCatalogMetaSchema = new Schema(
