@@ -31,13 +31,16 @@ export function textCaps(source: string, isCss = false): string[] {
   const blocks = isCss
     ? [clean]
     : [...clean.matchAll(/^<style[^>]*>([\s\S]*?)^<\/style>/gm)].map(m => m[1] ?? '')
-  const rules = blocks.flatMap(css =>
-    [...css.matchAll(/([^{};]+)\{(?=([^{}]*))/g)].flatMap(([, selector = '', body = '']) =>
-      centred(body) ? [] : caps(body).map(cap => `${selector.trim().replace(/\s+/g, ' ')} ${cap}`)
-    )
-  )
+  // Partido por llaves: cada tramo es el cuerpo de la regla cuyo selector cierra el tramo anterior.
+  const rules = blocks.flatMap(css => {
+    const parts = css.split(/[{}]/)
+    return parts.flatMap((body, i) => {
+      const selector = (parts[i - 1] ?? '').split(';').pop()?.trim().replace(/\s+/g, ' ')
+      return centred(body) ? [] : caps(body).map(cap => `${selector} ${cap}`)
+    })
+  })
   if (isCss) return rules
-  const inline = [...clean.matchAll(/<[a-z][\w-]*(?:"[^"]*"|[^">])*>/gi)].flatMap(([tag]) => {
+  const inline = [...clean.matchAll(/<[a-z](?:"[^"]*"|[^">])*>/gi)].flatMap(([tag]) => {
     const style = tag.match(/(?<![:\w-])style="([^"]*)"/)?.[1] ?? ''
     return /\bmx-auto\b|\btext-center\b/.test(tag) || centred(style) ? [] : caps(style)
   })

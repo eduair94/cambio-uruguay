@@ -240,11 +240,15 @@ las fotos, lo que dice el aviso; después el desglose pieza por pieza y las pare
               Lo marcado «leído en una foto» no está en el texto del aviso: lo transcribió una IA de
               una de sus fotos (una captura del sistema, una etiqueta o una factura) y puede tener
               errores.
-              <template v-if="photoReadUrl">
-                <a :href="photoReadUrl" target="_blank" rel="noopener" class="cu-link"
-                  >Ver la foto</a
-                >
-              </template>
+              <a
+                v-if="photoReadUrl"
+                :href="photoReadUrl"
+                target="_blank"
+                rel="noopener"
+                class="cu-link"
+              >
+                Ver la foto
+              </a>
             </p>
             <p v-if="!specRows.length" class="text-body-1">
               El aviso no dice qué tiene adentro: ni procesador, ni memoria, ni disco.
