@@ -1,5 +1,5 @@
 <!--
-  Un paso de <StepList>: punto numerado en Action Blue y el texto a la medida de lectura.
+  Un paso de <StepList>: punto numerado en Action Blue y el texto al lado.
   El número se escribe (`:n="2"`): en el HTML del servidor tiene que estar el mismo que ve la página.
 -->
 <template>

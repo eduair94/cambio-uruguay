@@ -3,7 +3,7 @@
     <!-- Compartir va en toda página pública (shareInviteAllowed), no sólo donde hay newsletter o
          cuenta, y la pregunta nombra a quién le serviría según el tema (shareAudienceFor). -->
     <div v-if="shareHere" class="reader-followup-share">
-      <div>
+      <div class="reader-followup-share__text">
         <h2 class="cu-block-title">{{ shareTitle }}</h2>
         <p>{{ t('readerFollowUp.shareLead') }}</p>
       </div>
@@ -161,6 +161,11 @@ watch(
   flex-wrap: wrap;
   padding-top: var(--cu-space-5);
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+}
+/* The text gives way to what sits beside it; without a basis it pushes it to the next line. */
+.reader-followup-share__text {
+  flex: 1 1 320px;
+  min-width: 0;
 }
 .reader-followup h2 {
   margin: 0;

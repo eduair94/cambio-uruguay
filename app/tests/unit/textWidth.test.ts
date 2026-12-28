@@ -17,13 +17,25 @@ const APP = resolve(__dirname, '../..')
 /** Menos que esto es una celda, una etiqueta o un título corto, no un texto que cruza la página. */
 const READING_CH = 56
 
-const CAP = /(?<![\w-])max-(?:width|inline-size):\s*(?:var\([^)]*,\s*)?([\d.]+)ch/g
+/** En `px` y `rem` el tope también lo lleva un campo o un gráfico: sólo cuenta si la regla es de texto. */
+const READING_PX = 540
+const TEXT =
+  /(?:^|[\s>+~(])(?:p|ul|ol|blockquote)(?:[:.[][^\s>+~]*)?$|\.[\w-]*(?:lead|lede|intro|prose|prosa|hint|note|copy)[\w-]*$/
+
+const CAP =
+  /(?<![\w-])max-(?:width|inline-size):\s*(?:(?:var|min)\([^)]*?)?(?<![\w.-])([\d.]+)(ch|px|rem)/g
 
 const centred = (css: string) =>
   /margin[\w-]*:[^;]*\bauto\b/.test(css) || /text-align:\s*center/.test(css)
 
-const caps = (css: string) =>
-  [...css.matchAll(CAP)].filter(m => Number(m[1]) >= READING_CH).map(m => m[0])
+const caps = (css: string, isText: boolean) =>
+  [...css.matchAll(CAP)]
+    .filter(([, size, unit]) =>
+      unit === 'ch'
+        ? Number(size) >= READING_CH
+        : isText && Number(size) * (unit === 'rem' ? 16 : 1) >= READING_PX
+    )
+    .map(m => m[0])
 
 /** Los topes de lectura de un archivo: reglas de estilo y atributos `style`. */
 export function textCaps(source: string, isCss = false): string[] {
@@ -35,20 +47,23 @@ export function textCaps(source: string, isCss = false): string[] {
   const rules = blocks.flatMap(css => {
     const parts = css.split(/[{}]/)
     return parts.flatMap((body, i) => {
-      const selector = (parts[i - 1] ?? '').split(';').pop()?.trim().replace(/\s+/g, ' ')
-      return centred(body) ? [] : caps(body).map(cap => `${selector} ${cap}`)
+      const selector = ((parts[i - 1] ?? '').split(';').pop() ?? '').trim().replace(/\s+/g, ' ')
+      const isText = selector.split(',').some(one => TEXT.test(one.trim()))
+      return centred(body) ? [] : caps(body, isText).map(cap => `${selector} ${cap}`)
     })
   })
   if (isCss) return rules
   const inline = [...clean.matchAll(/<[a-z](?:"[^"]*"|[^">])*>/gi)].flatMap(([tag]) => {
     const style = tag.match(/(?<![:\w-])style="([^"]*)"/)?.[1] ?? ''
-    return /\bmx-auto\b|\btext-center\b/.test(tag) || centred(style) ? [] : caps(style)
+    return /\bmx-auto\b|\btext-center\b/.test(tag) || centred(style)
+      ? []
+      : caps(style, /^<(?:p|ul|ol|blockquote|ProseText)\b/.test(tag))
   })
   return [...rules, ...inline]
 }
 
 const files = (
-  await glob(['{pages,components,layouts}/**/*.vue', 'assets/css/*.css'], {
+  await glob(['{pages,components,layouts}/**/*.{vue,css}', 'assets/css/*.css'], {
     cwd: APP,
     posix: true,
   })
@@ -65,6 +80,11 @@ describe('el texto llena la columna de su página', () => {
     ])
     expect(textCaps('<template><p style="max-width: 75ch">x</p></template>')).toHaveLength(1)
     expect(textCaps('p { max-width: 72ch }', true)).toHaveLength(1)
+    expect(textCaps(style('.a { max-width: min(72ch, 100%); }'))).toHaveLength(1)
+    expect(textCaps(style('.hero-lead { max-width: 760px; }'))).toHaveLength(1)
+    expect(textCaps(style('.a > p { max-width: 48rem; }'))).toHaveLength(1)
+    expect(textCaps('<template><p style="max-width: 760px">x</p></template>')).toHaveLength(1)
+    expect(textCaps(style('.search-form { max-width: 640px; }'))).toEqual([])
     expect(textCaps(style('.a { margin: 0 auto; max-width: 72ch; }'))).toEqual([])
     expect(textCaps(style('.a { max-width: 72ch; text-align: center; }'))).toEqual([])
     expect(textCaps(style('/* max-width: 72ch */ .a { max-width: 44ch; }'))).toEqual([])

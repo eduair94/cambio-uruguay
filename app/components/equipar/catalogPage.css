@@ -10,9 +10,6 @@
  * Root classes the page puts on its template: `catalog-page` (the VContainer), `catalog-header`,
  * `catalog-section`.
  */
-.catalog-page {
-  max-width: 1120px;
-}
 /* Vuetify 4 does not zero text-block margins: each block declares its own (DESIGN.md → «The
    Text Block Owns Its Top Margin Rule»). */
 .catalog-page p {

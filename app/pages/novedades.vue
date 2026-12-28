@@ -206,7 +206,7 @@ defineOgImageComponent('Cambio', {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 /* From the desktop breakpoint the date and the kind get their own column, so the entry uses the
-   page's width and its text still reads at 72ch. */
+   page's width. */
 @media (min-width: 960px) {
   .nov-entry {
     display: grid;

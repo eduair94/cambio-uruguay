@@ -8,7 +8,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
 <template>
   <section class="chair-market" aria-labelledby="chair-market-title">
     <header class="market-head">
-      <div>
+      <div class="market-head__text">
         <p class="market-kicker">{{ t('chairMarket.kicker') }}</p>
         <component
           :is="headingTag"
@@ -538,6 +538,12 @@ const ratingAria = (product: ChairCatalogCard): string =>
   gap: 24px;
   justify-content: space-between;
   align-items: flex-end;
+}
+
+/* The text gives way to what sits beside it; without a basis it pushes it to the next line. */
+.market-head__text {
+  flex: 1 1 480px;
+  min-width: 0;
 }
 
 .market-kicker {

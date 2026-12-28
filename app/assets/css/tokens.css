@@ -49,8 +49,6 @@
   --cu-font-content: clamp(1.5rem, 3vw, 2.125rem);
   --cu-font-page: clamp(1.55rem, 4.4vw, 2.5rem);
 
-  /* Reading measure of a lead paragraph or a section intro. */
-
   /* The site's bar (VAppBar). On a phone it hides while the reader scrolls down
      (composables/useSiteHeader.ts), so a bar that sticks under it never writes 64px: it takes
      `top: var(--cu-header-offset)` with `transition: top var(--cu-header-motion)`, and both move as

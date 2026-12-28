@@ -2,158 +2,158 @@
 name: Cambio Uruguay
 description: A light-first, evidence-led interface for comparing Uruguay's public market information.
 colors:
-  midnight-canvas: '#0a0e1a'
-  navy-surface: '#121a2e'
-  paper-canvas: '#f6f7f9'
-  paper-surface: '#ffffff'
-  white: '#ffffff'
-  ink-black: '#000000'
-  action-blue: '#1976d2'
-  link-sky: '#64b5f6'
-  ink-blue: '#1565c0'
-  accent-blue: '#448aff'
-  amber-signal: '#ff8f00'
-  amber-deep: '#ff6f00'
-  teal-context: '#26a69a'
-  teal-deep: '#00796b'
-  success-green: '#00e676'
-  light-success: '#2e7d32'
-  warning-amber: '#ffc107'
-  error-orange: '#dd2c00'
-  light-error: '#bf360c'
-  sentiment-positive: '#35d07f'
-  sentiment-neutral: '#7d8aa3'
-  sentiment-negative: '#ff655d'
-  map-shade-1: '#d6e6f5'
-  map-shade-2: '#a8cae8'
-  map-shade-3: '#75a9d7'
-  map-shade-4: '#3d80ba'
-  map-shade-5: '#15517e'
-  map-no-data: '#d4d9df'
-  map-ink: '#102c4c'
+  midnight-canvas: "#0a0e1a"
+  navy-surface: "#121a2e"
+  paper-canvas: "#f6f7f9"
+  paper-surface: "#ffffff"
+  white: "#ffffff"
+  ink-black: "#000000"
+  action-blue: "#1976d2"
+  link-sky: "#64b5f6"
+  ink-blue: "#1565c0"
+  accent-blue: "#448aff"
+  amber-signal: "#ff8f00"
+  amber-deep: "#ff6f00"
+  teal-context: "#26a69a"
+  teal-deep: "#00796b"
+  success-green: "#00e676"
+  light-success: "#2e7d32"
+  warning-amber: "#ffc107"
+  error-orange: "#dd2c00"
+  light-error: "#bf360c"
+  sentiment-positive: "#35d07f"
+  sentiment-neutral: "#7d8aa3"
+  sentiment-negative: "#ff655d"
+  map-shade-1: "#d6e6f5"
+  map-shade-2: "#a8cae8"
+  map-shade-3: "#75a9d7"
+  map-shade-4: "#3d80ba"
+  map-shade-5: "#15517e"
+  map-no-data: "#d4d9df"
+  map-ink: "#102c4c"
 typography:
   display:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: 'clamp(1.55rem, 4.4vw, 2.5rem)'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "clamp(1.55rem, 4.4vw, 2.5rem)"
     fontWeight: 800
     lineHeight: 1.1
-    letterSpacing: '-0.02em'
+    letterSpacing: "-0.02em"
   content-title:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: 'clamp(1.5rem, 3vw, 2.125rem)'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "clamp(1.5rem, 3vw, 2.125rem)"
     fontWeight: 300
     lineHeight: 1.14
-    letterSpacing: '-0.02em'
+    letterSpacing: "-0.02em"
   headline:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: 'clamp(1.35rem, 3vw, 1.75rem)'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "clamp(1.35rem, 3vw, 1.75rem)"
     fontWeight: 700
     lineHeight: 1.2
-    letterSpacing: '-0.01em'
+    letterSpacing: "-0.01em"
   title:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: '1.25rem'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "1.25rem"
     fontWeight: 500
     lineHeight: 1.6
-    letterSpacing: '0.0125em'
+    letterSpacing: "0.0125em"
   lead:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: '1.075rem'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "1.075rem"
     fontWeight: 400
     lineHeight: 1.65
-    letterSpacing: '0.03125em'
+    letterSpacing: "0.03125em"
   body:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: '1rem'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: '0.03125em'
+    letterSpacing: "0.03125em"
   secondary-body:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: '0.95rem'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "0.95rem"
     fontWeight: 400
     lineHeight: 1.5
   list-text:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: '0.875rem'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.45
   meta:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: '0.8rem'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "0.8rem"
     fontWeight: 400
     lineHeight: 1.35
   stat:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: '1.5rem'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.2
   label:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: '0.75rem'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "0.75rem"
     fontWeight: 700
     lineHeight: 1.4
-    letterSpacing: '0.0333em'
+    letterSpacing: "0.0333em"
   eyebrow:
-    fontFamily: 'Open Sans, sans-serif'
-    fontSize: '0.75rem'
+    fontFamily: "Open Sans, sans-serif"
+    fontSize: "0.75rem"
     fontWeight: 700
     lineHeight: 1.4
-    letterSpacing: '0.18em'
+    letterSpacing: "0.18em"
 rounded:
-  xs: '4px'
-  sm: '8px'
-  md: '12px'
-  lg: '16px'
-  pill: '999px'
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  pill: "999px"
 spacing:
-  xs: '4px'
-  sm: '8px'
-  md: '16px'
-  lg: '24px'
-  xl: '40px'
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "40px"
 components:
   button-primary:
-    backgroundColor: '{colors.action-blue}'
-    textColor: '{colors.white}'
-    typography: '{typography.label}'
-    rounded: '{rounded.xs}'
-    padding: '0 20px'
-    height: '40px'
+    backgroundColor: "{colors.action-blue}"
+    textColor: "{colors.white}"
+    typography: "{typography.label}"
+    rounded: "{rounded.xs}"
+    padding: "0 20px"
+    height: "40px"
   button-ghost:
-    backgroundColor: 'transparent'
-    textColor: '{colors.link-sky}'
-    typography: '{typography.label}'
-    rounded: '{rounded.xs}'
-    padding: '0 16px'
-    height: '40px'
+    backgroundColor: "transparent"
+    textColor: "{colors.link-sky}"
+    typography: "{typography.label}"
+    rounded: "{rounded.xs}"
+    padding: "0 16px"
+    height: "40px"
   card:
-    backgroundColor: '{colors.navy-surface}'
-    textColor: '{colors.white}'
-    rounded: '{rounded.lg}'
-    padding: '24px'
+    backgroundColor: "{colors.navy-surface}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.lg}"
+    padding: "24px"
   card-compact:
-    backgroundColor: '{colors.navy-surface}'
-    textColor: '{colors.white}'
-    rounded: '{rounded.md}'
-    padding: '16px'
+    backgroundColor: "{colors.navy-surface}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.md}"
+    padding: "16px"
   input:
-    backgroundColor: '{colors.navy-surface}'
-    textColor: '{colors.white}'
-    rounded: '{rounded.xs}'
-    padding: '0 16px'
-    height: '48px'
+    backgroundColor: "{colors.navy-surface}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.xs}"
+    padding: "0 16px"
+    height: "48px"
   chip:
-    backgroundColor: '{colors.action-blue}'
-    textColor: '{colors.white}'
-    typography: '{typography.label}'
-    rounded: '{rounded.pill}'
-    padding: '0 12px'
-    height: '32px'
+    backgroundColor: "{colors.action-blue}"
+    textColor: "{colors.white}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0 12px"
+    height: "32px"
   eyebrow:
-    backgroundColor: 'transparent'
-    textColor: '{colors.link-sky}'
-    typography: '{typography.eyebrow}'
+    backgroundColor: "transparent"
+    textColor: "{colors.link-sky}"
+    typography: "{typography.eyebrow}"
 ---
 
 # Design System: Cambio Uruguay
@@ -399,10 +399,13 @@ form and nothing else puts `cu-form-column` on its row and its name in the test'
 tables and cards around them. Until 2026-12-27 all of them stopped at 72ch: a note drew its table at
 942px and the bullets under it at 620, so every section ended in a different place and the page looked
 cut short on the right; the owner asked for it to be fixed for the whole site. So left-aligned text
-never carries a `max-width` in `ch`, `px` or `rem`. What keeps a cap: centred text (the gap is even on
-both sides), form fields and search boxes, charts and photos with their own proportion, and the text
-inside a table cell. A line that reads too long is a sign the paragraph is too long: shorten it, or put
-its content in a list, a table or two columns. `app/tests/unit/textWidth.test.ts` fails on a new cap.
+never carries a `max-width`. What keeps a cap: centred text (the gap is even on both sides), form
+fields and search boxes, charts and photos with their own proportion, and the text inside a table
+cell. A line that reads too long is a sign the paragraph is too long: shorten it, or put its content
+in a list, a table or two columns. Beside a button in a wrapping row, the text block takes
+`flex: 1 1 <basis>; min-width: 0`, or it pushes the button to the next line.
+`app/tests/unit/textWidth.test.ts` fails on a new cap in `ch`, and on one in `px` or `rem` whose
+selector is text (a `p`, a list, a lead, an intro, a note).
 
 **The Home Is One Column Rule.** The home is full-bleed only for its tinted bands: every section's
 content sits on the site's own 1224px column and starts at its left edge, with one H2 size
@@ -526,8 +529,8 @@ left edge for everything. What uses the width is what the page marks `cu-listing
 the results, a sticky list bar), and the mark only counts on a direct child of the page's container:
 a component that renders the whole directory has several roots, or carries the mark on its own.
 Every other block is reading: it stays at 1224px (the tail's inner
-width) and is **left-aligned**, not centred in a wide column. A loose paragraph in it keeps the
-56rem it had in the 900px column. The tail aligns left with them. A child route that is reading (a
+width) and is **left-aligned**, not centred in a wide column; its text fills it. The tail aligns left with
+them. A child route that is reading (a
 listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take
 the flag: a guide's measure is its design, and an editorial hub with a directory embedded halfway
 down stays capped. `app/tests/unit/wideDirectories.test.ts` reads the source.
@@ -872,112 +875,112 @@ commit (a primitive in `app/assets/css/primitives.css` or a component), its copi
 and it gets a line here. Copies drift: on 2026-12-05 four directories carried the same listing card
 and one had already lost the rule that kept its source line at the foot.
 
-| The page needs                                                          | Use                                                                                                                                                                                                  | Kept by                                 |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| A whole editorial page (frame, SEO, FAQ, sources)                       | `<ContentPage :page>`; recipe and its slots for your own components: `docs/app/PAGINAS_DE_CONTENIDO.md`                                                                                              | `contentPages.test.ts`                  |
-| The SEO of a page with its own layout                                   | `usePageSeo()` (meta, canonical, card, JSON-LD)                                                                                                                                                      | `pageSeo.test.ts`                       |
-| A titled section of a page                                              | `<PageSection>` (title, intro, `#note`; it owns the space between blocks; `free` for a component with its own layout)                                                                                | `contentPages.test.ts`                  |
-| The gap between two sections of a page                                  | `.cu-gap-below` or `.cu-gap-above`; the token `--cu-section-gap` in CSS                                                                                                                              | `verticalRhythm.test.ts`                |
-| What the reader must not miss                                           | `<KeyNote>` (`label` or `title`; `tone`)                                                                                                                                                             | `pageKit.test.ts`                       |
-| Options to pick from, each with its photo                               | `<PhotoTiles>`: two per row on a phone, four from 600 px; the table after                                                                                                                            | `contentPages.test.ts`                  |
-| Two to four figures in a row                                            | `<StatRow>` of `<StatTile>`                                                                                                                                                                          | —                                       |
-| What a norm says, quoted                                                | `<NormCard>`                                                                                                                                                                                         | —                                       |
-| A short table of facts                                                  | `<FactTable>` (same `headers` / `items` as `DataTableTools`)                                                                                                                                         | `tablesMobileContract.test.ts`          |
-| The head that opens a page (chip, H1, lead)                             | `<PageHead>` (`align="start"` for tools and results)                                                                                                                                                 | `seoContract.test.ts`                   |
-| An editorial H1 / H2                                                    | `.cu-page-title` / `.cu-section-title`                                                                                                                                                               | `stylePrimitives.test.ts`               |
-| A title that is content (a product, a business)                         | `.cu-content-title`                                                                                                                                                                                  | `stylePrimitives.test.ts`               |
-| The title + subtitle that open a home section                           | `<HomeSectionHeading>` (left edge, one size; no `centered`)                                                                                                                                          | `homeSections.test.ts`                  |
-| A block's H2 in a listing sheet or a tool                               | `.cu-block-title`                                                                                                                                                                                    | `stylePrimitives.test.ts`               |
-| A listing sheet's top row: crumbs, share at the right                   | `listing/Topbar` with `<ShareButtons compact variant="tonal" color="link">`; under it, the H1 with `.cu-listing-title`                                                                               | `carEconomyUnitSwitch.test.ts`          |
-| What a listing asks, the sheet's one big figure                         | `.cu-listing-price`                                                                                                                                                                                  | `carEconomyUnitSwitch.test.ts`          |
-| A kicker over a title                                                   | `.cu-eyebrow`                                                                                                                                                                                        | `stylePrimitives.test.ts`               |
-| An opening paragraph                                                    | `.cu-lead` (with `.cu-ink-soft` in guides)                                                                                                                                                           | `stylePrimitives.test.ts`               |
-| A quiet bordered box                                                    | `.cu-panel`; on a card, `variant="flat"`, never `tonal` without a colour                                                                                                                             | `noGreySlab.test.ts`                    |
-| A tonal authored card                                                   | `<SurfaceCard>`; a plain card on the surface, `.cu-surface`                                                                                                                                          | `styleDebt.test.ts`                     |
-| A pointer to a related tool or page                                     | `.cu-callout`                                                                                                                                                                                        | `stylePrimitives.test.ts`               |
-| A way into a lead desk (live counts, filtered)                          | `<LeadsCta>`; a plain link to a desk, `leadDeskLink()`                                                                                                                                               | `leadExport.test.ts`                    |
-| A listing's phone, revealed with one click                              | `<ContactReveal>` (wrappers `cars/SellerPhone`, `property/PhoneReveal`, `directory/AdvertPhone`)                                                                                                     | `rowLists.test.ts`                      |
-| The phone of a business with a Google Maps page                         | `directory/GooglePhone` (asked live to Google on tap, never stored)                                                                                                                                  | —                                       |
-| A large figure with its label and note                                  | `<StatTile>`                                                                                                                                                                                         | —                                       |
-| Where one amount falls in a range (price, offer)                        | `<RangeScale>` (band, median, one mark per known price)                                                                                                                                              | `carSheetPieces.test.ts`                |
-| «7 de cada 10»                                                          | `<OfTen>`: ten marks, the sentence beside it                                                                                                                                                         | `carSheetPieces.test.ts`                |
-| A level in three steps (slow / normal / fast)                           | `<LevelMeter>` beside its word, 1 is the worst for the reader                                                                                                                                        | `carSheetPieces.test.ts`                |
-| A block's head with an engraving                                        | `<EngravedHead art>` (below the fold; the file in `public/img/grabados/`)                                                                                                                            | `carSheetPieces.test.ts`                |
-| Numbers in a table or breakdown                                         | `.cu-num`                                                                                                                                                                                            | `styleDebt.test.ts`                     |
-| Sources at the foot                                                     | `<PageSources>`; chips that name the origin inside a block, `<SourceChips>`                                                                                                                          | `pageKit.test.ts`                       |
-| The questions of a page                                                 | `Faq/FaqSection`; under a heading of its own, `Faq/FaqPanels`                                                                                                                                        | `faqPanels.test.ts`                     |
-| The pages to read next, chosen by hand                                  | `<PageNextSteps>`                                                                                                                                                                                    | `contentPages.test.ts`                  |
-| Steps the reader follows                                                | `<StepList>` / `<StepListItem>`                                                                                                                                                                      | `stepListVuetify.test.ts`               |
-| A bulleted list of text                                                 | `<BulletList>` (`:items` with **bold** and links, or its `<li>`)                                                                                                                                     | `bulletList.test.ts`                    |
-| A long text stored as data (FAQ answer, note)                           | `<ProseText :text>`: a line is a paragraph, `- ` lines are a list                                                                                                                                    | `prose.test.ts`, `proseDensity.test.ts` |
-| Something that folds (method notes, detail)                             | `<CollapsibleSection>` / one `VExpansionPanels`                                                                                                                                                      | `collapsiblesVuetify.test.ts`           |
-| A table of records                                                      | `<DataTableTools>`; a short one, `<FactTable>`                                                                                                                                                       | `nativeControls.test.ts`                |
-| Two to four things side by side                                         | `<CompareTable>`                                                                                                                                                                                     | —                                       |
-| Three or more links in a row                                            | `<RowList>` + `<RowItem>`                                                                                                                                                                            | `rowLists.test.ts`                      |
-| Links the layout draws under every page                                 | `<LinkRows>` in a `.cu-tail-block` (plain anchors, the rest folds inside)                                                                                                                            | `rowLists.test.ts`                      |
-| A record the reader owns; an on/off state                               | `<RecordCard>`; `<StateSwitch>`                                                                                                                                                                      | `rowLists.test.ts`                      |
-| Something done before, to go back to (search, chat)                     | `<HistoryRow>`: the text opens it, its own controls close the line                                                                                                                                   | —                                       |
-| Removing something                                                      | `<RemoveBtn>`, `useUndo()` + `<UndoSnackbar>`, `<ConfirmRemoveDialog>`                                                                                                                               | `rowLists.test.ts`                      |
-| A call to action whose label may wrap                                   | `.cu-cta-btn`                                                                                                                                                                                        | —                                       |
-| Several buttons together; a choice of options                           | `cu-actions`; `VBtnToggle` + `cu-btn-grid`                                                                                                                                                           | —                                       |
-| Views of one thing (tabs)                                               | `VTabs`; on a phone it wraps by itself, `.cu-tabs-scroll` keeps one line                                                                                                                             | `tabsMobile.test.ts`                    |
-| A popup, drawer or sheet                                                | `<DialogHeader>`, `useOverlayHistory(open)` when modal, `useReturnFocus(open)`                                                                                                                       | `dialogHeader.test.ts`                  |
-| A directory's filters                                                   | `directory/FilterPanel` on `useFilterDrawer`; desktop applies with `useLiveFilters`                                                                                                                  | `filterDrawer.test.ts`                  |
-| A range in a filter (year, price, cc)                                   | `directory/RangeFields` (one title, «Desde» / «Hasta»)                                                                                                                                               | `filterColumnUx.test.ts`                |
-| A filter that takes several values                                      | `directory/ManySelect` with `app/utils/multiFilter.ts` (one comma-joined URL value)                                                                                                                  | `multiFilter.test.ts`                   |
-| What a filter means                                                     | `directory/FieldHelp` in the field's `#append-inner`, never a fixed hint                                                                                                                             | `filterColumnUx.test.ts`                |
-| A box that scrolls on its own (a filter column)                         | `.cu-scroll-stable` (the scrollbar never narrows its fields)                                                                                                                                         | `stableMenusAndPanels.test.ts`          |
-| A number field with decimals (US$, %, rate, kg)                         | `<DecimalField>` (`thousands` on amounts: «1.000» is a thousand), never `type="number" step="any"`                                                                                                   | `decimalInput.test.ts`                  |
-| A listing in a directory (autos, PCs, products)                         | `.cu-listing-card`, with `--product` for products (The Listing Card)                                                                                                                                 | `listingCards.test.ts`                  |
-| A property listing                                                      | `property/Card` (The Property Card)                                                                                                                                                                  | —                                       |
-| One listing over its list                                               | `directory/QuickView`                                                                                                                                                                                | —                                       |
-| A listing's photos (thumbnails, full screen)                            | `directory/Gallery` (`framed` on a page); zoom: `directory/PhotoViewer`                                                                                                                              | `polishTargets.test.ts`                 |
-| The list of a directory with photo cards                                | `.cu-listing-grid` (210 px; `--homes` 280, `--rows` 520)                                                                                                                                             | `listingCards.test.ts`                  |
-| The image of a listing card                                             | `directory/CardImage` (`whole`, `eager`) inside `directory/CardPhoto`                                                                                                                                | `listingCards.test.ts`                  |
-| Telling compared models apart (up to three)                             | `.cu-compare-keys` on the page root (`--cmp-a/b/c`)                                                                                                                                                  | `stylePrimitives.test.ts`               |
-| A row that scrolls sideways                                             | `.cu-edge-fade` + `useScrollEdges(track)` (arrows only when it overflows)                                                                                                                            | `stylePrimitives.test.ts`               |
-| A card link that opens the Quick View                                   | `directory/QuickLink` (title); `directory/CardPhoto` (photo)                                                                                                                                         | `directoryCardPhoto.test.ts`            |
-| Changing a fuel figure between km/L and L/100 km                        | `cars/EconomyUnitSwitch` beside the figure; text through `formatEconomy()`                                                                                                                           | `carConsumption.test.ts`                |
-| Label / value facts in two columns, one box                             | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)                                                                                                                           | —                                       |
-| A listing sheet's key facts under its title                             | `listing/KeyFacts` (icon + word, wraps)                                                                                                                                                              | `carDetailHead.test.ts`                 |
-| «On this page» index that sticks under the bar                          | `listing/SectionNav` + `listingSections()` (row on desktop, bar + sheet on phones; items carry an answer). For a sheet of 7+ phone screens and 5+ sections; not for one long list, nor a short sheet | `sectionNavPages.test.ts`               |
-| Landing on an anchor under the fixed bars                               | Nothing per page: `--cu-anchor-offset` in `tokens.css` (136 px when the index is there); a jump from code, `holdScrollAt()`; a page opened on `#ancla` with late blocks, `holdLandingAt()`           | `anchorOffset.test.ts`                  |
-| An anchor to a FAQ block                                                | `<FaqSection heading-id="…">` (the section itself starts with an ad)                                                                                                                                 | `sectionNavPages.test.ts`               |
-| Previous / next result from a listing sheet                             | `listing/SequenceNav` + `useListingNeighbors` (`bar` top, `cards` at end)                                                                                                                            | `listingSequence.test.ts`               |
-| A listing sheet's price + action bar on a phone                         | `listing/MobileBar` (below 960 px; leaves its own spacer)                                                                                                                                            | `fixedBarsBelowDrawer.test.ts`          |
-| A car's alternatives (same model, same money)                           | `cars/InsightPicks` (sheet: «Alternativas»; tasador: under its verdict)                                                                                                                              | —                                       |
-| Same model and year, cheaper or with fewer km                           | `cars/Rivals` with `app/utils/carRivals.ts` (and the button to all of them)                                                                                                                          | `carRivals.test.ts`                     |
-| A saved listing no longer for sale                                      | `directory/FacebookStateChip`; the notice, `directory/UnavailableNotice`                                                                                                                             | `facebookAvailability.test.ts`          |
-| Following one advert until it sells                                     | `directory/WatchSaleButton` (opens the alert dialog; kind `listing-watch`)                                                                                                                           | `watchSaleButton.test.ts`               |
-| Where a directory’s listings come from                                  | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump)                                                                                                                          | `coveragePopup.test.ts`                 |
-| The bar of a full-screen map                                            | `directory/MapBar` (filters, count, chips, way to the list)                                                                                                                                          | `rentalsMap.test.ts`                    |
-| The filters applied to a list, with their crosses                       | `directory/FilterChips` (one line of text on a phone; a tap opens the chips)                                                                                                                         | `rentals.spec.ts` (e2e)                 |
-| «Ask the AI» on a directory                                             | `<AssistantCta>` in the list; `assistant` in the phone bar (`Toolbar`)                                                                                                                               | `assistantPrompt.test.ts`               |
-| A block inside a list of adverts                                        | `.cu-feed-aside`, with `.cu-feed-lead` on the first card                                                                                                                                             | `assistantPrompt.test.ts`               |
-| A directory’s lead and its links                                        | `directory/Lead` (two lines and «Leer más» on a phone)                                                                                                                                               | —                                       |
-| The panel of a map’s selected point                                     | `map/DetailPanel` (side panel; a sheet on a phone; or docked)                                                                                                                                        | —                                       |
-| How a full-screen map is controlled                                     | `map/ControlsLegend` (gestures at the bottom; the «tap to place» prompt)                                                                                                                             | `mapControlsLegend.test.ts`             |
-| A menu of the site (topics, key pages)                                  | `<NavMoreMenu>` / `<MobileNavList>` over `app/utils/sectionPicks.ts`                                                                                                                                 | `sectionPicks.test.ts`                  |
-| A short note where a list would be                                      | `.cu-note`                                                                                                                                                                                           | `stylePrimitives.test.ts`               |
-| A formula line (terms and operators)                                    | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)                                                                                                                                       | `stylePrimitives.test.ts`               |
-| Price bands by variant (new / used)                                     | `equipar/VariantBands`                                                                                                                                                                               | —                                       |
-| A price-catalog page (header, sections, guide)                          | `app/components/equipar/catalogPage.css` + `app/components/movilidad/hubPage.css`, as scoped src                                                                                                     | `catalogPageShell.test.ts`              |
-| No results; still loading; the load failed                              | `<EmptyResults>`; `<LoadingState>`; `<LoadError @retry>`                                                                                                                                             | —                                       |
-| A directory's results while a search loads                              | `directory/ResultsLoading`; first load, `directory/ListingSkeleton`                                                                                                                                  | `resultsLoading.test.ts`                |
-| A list that goes back to its first result when it is filtered or sorted | `useInfiniteFeed` does it; a list without the feed calls `useScrollToResults`                                                                                                                        | `useScrollToResults.test.ts`            |
-| A calculator or tool page                                               | `<ToolShell>`                                                                                                                                                                                        | —                                       |
-| The share button of a page's head                                       | `<ShareButtons corner>`, or the `share` slot of the head component                                                                                                                                   | `shareCorner.test.ts`                   |
-| The site's own short video of a page (the hook)                         | `<OwnVideoHook>` + its row in `app/utils/ownVideos.ts`                                                                                                                                               | `ownVideos.test.ts`                     |
-| The same video on a tool or search page                                 | `<OwnVideoLink>` (a link and a popup; the card would push the tool down)                                                                                                                             | `ownVideos.test.ts`                     |
-| A quiet link with an icon that opens a popup                            | `<PopupLink>`                                                                                                                                                                                        | —                                       |
-| A link with no line; a link that covers its card                        | `.cu-link` / `.cu-links`; `.cu-stretched-link`                                                                                                                                                       | `stylePrimitives.test.ts`               |
-| A control that stands alone (24 px floor)                               | `.cu-target`                                                                                                                                                                                         | `stylePrimitives.test.ts`               |
-| A coloured band with light text (a tool head)                           | `--cu-band-fill`                                                                                                                                                                                     | —                                       |
-| Small coloured text                                                     | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-secondary-ink`, `--cu-info-ink`, `--cu-success-ink`, `--cu-error-ink`                                                                                  | `primaryInkToken.test.ts`               |
-| A price that has not moved in days                                      | `<StaleRateChip>` in a row, `<StaleRateNotice>` on a casa page                                                                                                                                       | `staleRateNotice.test.ts`               |
-| Two official sources that disagree on a fact                            | `<SourceDiscrepancyAlert>` + a `SourceDiscrepancy` beside the data                                                                                                                                   | `sourceDiscrepancy.test.ts`             |
-| A chart the reader zooms or picks points on                             | `useChartZoom`; clicks snap with `nearestMarkedIndex`                                                                                                                                                | `chartMoveMarkers.test.ts`              |
-| A guided tour over a tool's controls                                    | `useGuidedTour().startTour(trigger, steps)` (driver.js on the first tap)                                                                                                                             | —                                       |
+| The page needs                                   | Use                                                                         | Kept by                       |
+| ------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
+| A whole editorial page (frame, SEO, FAQ, sources) | `<ContentPage :page>`; recipe and its slots for your own components: `docs/app/PAGINAS_DE_CONTENIDO.md` | `contentPages.test.ts`        |
+| The SEO of a page with its own layout            | `usePageSeo()` (meta, canonical, card, JSON-LD)                             | `pageSeo.test.ts`             |
+| A titled section of a page                       | `<PageSection>` (title, intro, `#note`; it owns the space between blocks; `free` for a component with its own layout) | `contentPages.test.ts`        |
+| The gap between two sections of a page           | `.cu-gap-below` or `.cu-gap-above`; the token `--cu-section-gap` in CSS     | `verticalRhythm.test.ts`      |
+| What the reader must not miss                    | `<KeyNote>` (`label` or `title`; `tone`)                                    | `pageKit.test.ts`             |
+| Options to pick from, each with its photo        | `<PhotoTiles>`: two per row on a phone, four from 600 px; the table after   | `contentPages.test.ts`        |
+| Two to four figures in a row                     | `<StatRow>` of `<StatTile>`                                                 | —                             |
+| What a norm says, quoted                         | `<NormCard>`                                                                | —                             |
+| A short table of facts                           | `<FactTable>` (same `headers` / `items` as `DataTableTools`)                | `tablesMobileContract.test.ts` |
+| The head that opens a page (chip, H1, lead)      | `<PageHead>` (`align="start"` for tools and results)                        | `seoContract.test.ts`         |
+| An editorial H1 / H2                             | `.cu-page-title` / `.cu-section-title`                                      | `stylePrimitives.test.ts`     |
+| A title that is content (a product, a business)  | `.cu-content-title`                                                         | `stylePrimitives.test.ts`     |
+| The title + subtitle that open a home section    | `<HomeSectionHeading>` (left edge, one size; no `centered`)                 | `homeSections.test.ts`        |
+| A block's H2 in a listing sheet or a tool        | `.cu-block-title`                                                           | `stylePrimitives.test.ts`     |
+| A listing sheet's top row: crumbs, share at the right | `listing/Topbar` with `<ShareButtons compact variant="tonal" color="link">`; under it, the H1 with `.cu-listing-title` | `carEconomyUnitSwitch.test.ts` |
+| What a listing asks, the sheet's one big figure    | `.cu-listing-price`                                                          | `carEconomyUnitSwitch.test.ts` |
+| A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
+| An opening paragraph                             | `.cu-lead` (with `.cu-ink-soft` in guides)                                  | `stylePrimitives.test.ts`     |
+| A quiet bordered box                             | `.cu-panel`; on a card, `variant="flat"`, never `tonal` without a colour    | `noGreySlab.test.ts`          |
+| A tonal authored card                            | `<SurfaceCard>`; a plain card on the surface, `.cu-surface`                 | `styleDebt.test.ts`           |
+| A pointer to a related tool or page              | `.cu-callout`                                                               | `stylePrimitives.test.ts`     |
+| A way into a lead desk (live counts, filtered)   | `<LeadsCta>`; a plain link to a desk, `leadDeskLink()`                      | `leadExport.test.ts`          |
+| A listing's phone, revealed with one click       | `<ContactReveal>` (wrappers `cars/SellerPhone`, `property/PhoneReveal`, `directory/AdvertPhone`) | `rowLists.test.ts`            |
+| The phone of a business with a Google Maps page   | `directory/GooglePhone` (asked live to Google on tap, never stored)          | —                             |
+| A large figure with its label and note           | `<StatTile>`                                                                | —                             |
+| Where one amount falls in a range (price, offer) | `<RangeScale>` (band, median, one mark per known price)                     | `carSheetPieces.test.ts`      |
+| «7 de cada 10»                                   | `<OfTen>`: ten marks, the sentence beside it                                | `carSheetPieces.test.ts`      |
+| A level in three steps (slow / normal / fast)    | `<LevelMeter>` beside its word, 1 is the worst for the reader               | `carSheetPieces.test.ts`      |
+| A block's head with an engraving                 | `<EngravedHead art>` (below the fold; the file in `public/img/grabados/`)   | `carSheetPieces.test.ts`      |
+| Numbers in a table or breakdown                  | `.cu-num`                                                                   | `styleDebt.test.ts`           |
+| Sources at the foot                              | `<PageSources>`; chips that name the origin inside a block, `<SourceChips>` | `pageKit.test.ts`             |
+| The questions of a page                          | `Faq/FaqSection`; under a heading of its own, `Faq/FaqPanels`               | `faqPanels.test.ts`           |
+| The pages to read next, chosen by hand           | `<PageNextSteps>`                                                           | `contentPages.test.ts`        |
+| Steps the reader follows                         | `<StepList>` / `<StepListItem>`                                             | `stepListVuetify.test.ts`     |
+| A bulleted list of text                          | `<BulletList>` (`:items` with **bold** and links, or its `<li>`)             | `bulletList.test.ts`          |
+| A long text stored as data (FAQ answer, note)    | `<ProseText :text>`: a line is a paragraph, `- ` lines are a list            | `prose.test.ts`, `proseDensity.test.ts`|
+| Something that folds (method notes, detail)      | `<CollapsibleSection>` / one `VExpansionPanels`                             | `collapsiblesVuetify.test.ts` |
+| A table of records                               | `<DataTableTools>`; a short one, `<FactTable>`                              | `nativeControls.test.ts`      |
+| Two to four things side by side                  | `<CompareTable>`                                                            | —                             |
+| Three or more links in a row                     | `<RowList>` + `<RowItem>`                                                   | `rowLists.test.ts`            |
+| Links the layout draws under every page          | `<LinkRows>` in a `.cu-tail-block` (plain anchors, the rest folds inside)   | `rowLists.test.ts`            |
+| A record the reader owns; an on/off state        | `<RecordCard>`; `<StateSwitch>`                                             | `rowLists.test.ts`            |
+| Something done before, to go back to (search, chat)| `<HistoryRow>`: the text opens it, its own controls close the line          | —                             |
+| Removing something                               | `<RemoveBtn>`, `useUndo()` + `<UndoSnackbar>`, `<ConfirmRemoveDialog>`      | `rowLists.test.ts`            |
+| A call to action whose label may wrap            | `.cu-cta-btn`                                                               | —                             |
+| Several buttons together; a choice of options    | `cu-actions`; `VBtnToggle` + `cu-btn-grid`                                  | —                             |
+| Views of one thing (tabs)                        | `VTabs`; on a phone it wraps by itself, `.cu-tabs-scroll` keeps one line    | `tabsMobile.test.ts`          |
+| A popup, drawer or sheet                         | `<DialogHeader>`, `useOverlayHistory(open)` when modal, `useReturnFocus(open)` | `dialogHeader.test.ts`        |
+| A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`; desktop applies with `useLiveFilters` | `filterDrawer.test.ts`        |
+| A range in a filter (year, price, cc)            | `directory/RangeFields` (one title, «Desde» / «Hasta»)                      | `filterColumnUx.test.ts`      |
+| A filter that takes several values               | `directory/ManySelect` with `app/utils/multiFilter.ts` (one comma-joined URL value) | `multiFilter.test.ts`         |
+| What a filter means                              | `directory/FieldHelp` in the field's `#append-inner`, never a fixed hint    | `filterColumnUx.test.ts`      |
+| A box that scrolls on its own (a filter column)  | `.cu-scroll-stable` (the scrollbar never narrows its fields)                | `stableMenusAndPanels.test.ts` |
+| A number field with decimals (US$, %, rate, kg)  | `<DecimalField>` (`thousands` on amounts: «1.000» is a thousand), never `type="number" step="any"` | `decimalInput.test.ts`        |
+| A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
+| A property listing                               | `property/Card` (The Property Card)                                         | —                             |
+| One listing over its list                        | `directory/QuickView`                                                       | —                             |
+| A listing's photos (thumbnails, full screen)     | `directory/Gallery` (`framed` on a page); zoom: `directory/PhotoViewer`     | `polishTargets.test.ts`       |
+| The list of a directory with photo cards         | `.cu-listing-grid` (210 px; `--homes` 280, `--rows` 520)                    | `listingCards.test.ts`        |
+| The image of a listing card                      | `directory/CardImage` (`whole`, `eager`) inside `directory/CardPhoto`       | `listingCards.test.ts`        |
+| Telling compared models apart (up to three)      | `.cu-compare-keys` on the page root (`--cmp-a/b/c`)                         | `stylePrimitives.test.ts`     |
+| A row that scrolls sideways                      | `.cu-edge-fade` + `useScrollEdges(track)` (arrows only when it overflows)   | `stylePrimitives.test.ts`     |
+| A card link that opens the Quick View            | `directory/QuickLink` (title); `directory/CardPhoto` (photo)                | `directoryCardPhoto.test.ts`  |
+| Changing a fuel figure between km/L and L/100 km | `cars/EconomyUnitSwitch` beside the figure; text through `formatEconomy()` | `carConsumption.test.ts`      |
+| Label / value facts in two columns, one box      | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)  | —                             |
+| A listing sheet's key facts under its title      | `listing/KeyFacts` (icon + word, wraps)                                     | `carDetailHead.test.ts`       |
+| «On this page» index that sticks under the bar    | `listing/SectionNav` + `listingSections()` (row on desktop, bar + sheet on phones; items carry an answer). For a sheet of 7+ phone screens and 5+ sections; not for one long list, nor a short sheet | `sectionNavPages.test.ts`     |
+| Landing on an anchor under the fixed bars         | Nothing per page: `--cu-anchor-offset` in `tokens.css` (136 px when the index is there); a jump from code, `holdScrollAt()`; a page opened on `#ancla` with late blocks, `holdLandingAt()` | `anchorOffset.test.ts`        |
+| An anchor to a FAQ block                          | `<FaqSection heading-id="…">` (the section itself starts with an ad)        | `sectionNavPages.test.ts`     |
+| Previous / next result from a listing sheet      | `listing/SequenceNav` + `useListingNeighbors` (`bar` top, `cards` at end)   | `listingSequence.test.ts`     |
+| A listing sheet's price + action bar on a phone  | `listing/MobileBar` (below 960 px; leaves its own spacer)                   | `fixedBarsBelowDrawer.test.ts` |
+| A car's alternatives (same model, same money)    | `cars/InsightPicks` (sheet: «Alternativas»; tasador: under its verdict)     | —                             |
+| Same model and year, cheaper or with fewer km    | `cars/Rivals` with `app/utils/carRivals.ts` (and the button to all of them) | `carRivals.test.ts`           |
+| A saved listing no longer for sale               | `directory/FacebookStateChip`; the notice, `directory/UnavailableNotice`    | `facebookAvailability.test.ts`|
+| Following one advert until it sells              | `directory/WatchSaleButton` (opens the alert dialog; kind `listing-watch`)  | `watchSaleButton.test.ts`     |
+| Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |
+| The bar of a full-screen map                     | `directory/MapBar` (filters, count, chips, way to the list)                 | `rentalsMap.test.ts`          |
+| The filters applied to a list, with their crosses | `directory/FilterChips` (one line of text on a phone; a tap opens the chips) | `rentals.spec.ts` (e2e)       |
+| «Ask the AI» on a directory                      | `<AssistantCta>` in the list; `assistant` in the phone bar (`Toolbar`)      | `assistantPrompt.test.ts`     |
+| A block inside a list of adverts                 | `.cu-feed-aside`, with `.cu-feed-lead` on the first card                    | `assistantPrompt.test.ts`     |
+| A directory’s lead and its links                 | `directory/Lead` (two lines and «Leer más» on a phone)                      | —                             |
+| The panel of a map’s selected point              | `map/DetailPanel` (side panel; a sheet on a phone; or docked)               | —                             |
+| How a full-screen map is controlled              | `map/ControlsLegend` (gestures at the bottom; the «tap to place» prompt)    | `mapControlsLegend.test.ts`   |
+| A menu of the site (topics, key pages)           | `<NavMoreMenu>` / `<MobileNavList>` over `app/utils/sectionPicks.ts`        | `sectionPicks.test.ts`        |
+| A short note where a list would be               | `.cu-note`                                                                  | `stylePrimitives.test.ts`     |
+| A formula line (terms and operators)             | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)              | `stylePrimitives.test.ts`     |
+| Price bands by variant (new / used)              | `equipar/VariantBands`                                                      | —                             |
+| A price-catalog page (header, sections, guide)   | `app/components/equipar/catalogPage.css` + `app/components/movilidad/hubPage.css`, as scoped src | `catalogPageShell.test.ts`    |
+| No results; still loading; the load failed       | `<EmptyResults>`; `<LoadingState>`; `<LoadError @retry>`                    | —                             |
+| A directory's results while a search loads       | `directory/ResultsLoading`; first load, `directory/ListingSkeleton`         | `resultsLoading.test.ts`      |
+| A list that goes back to its first result when it is filtered or sorted | `useInfiniteFeed` does it; a list without the feed calls `useScrollToResults` | `useScrollToResults.test.ts` |
+| A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
+| The share button of a page's head                | `<ShareButtons corner>`, or the `share` slot of the head component          | `shareCorner.test.ts`         |
+| The site's own short video of a page (the hook)  | `<OwnVideoHook>` + its row in `app/utils/ownVideos.ts`                      | `ownVideos.test.ts`           |
+| The same video on a tool or search page          | `<OwnVideoLink>` (a link and a popup; the card would push the tool down)    | `ownVideos.test.ts`           |
+| A quiet link with an icon that opens a popup     | `<PopupLink>`                                                               | —                             |
+| A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |
+| A control that stands alone (24 px floor)        | `.cu-target`                                                                | `stylePrimitives.test.ts`     |
+| A coloured band with light text (a tool head)    | `--cu-band-fill`                                                            | —                             |
+| Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-secondary-ink`, `--cu-info-ink`, `--cu-success-ink`, `--cu-error-ink` | `primaryInkToken.test.ts` |
+| A price that has not moved in days               | `<StaleRateChip>` in a row, `<StaleRateNotice>` on a casa page              | `staleRateNotice.test.ts`     |
+| Two official sources that disagree on a fact     | `<SourceDiscrepancyAlert>` + a `SourceDiscrepancy` beside the data          | `sourceDiscrepancy.test.ts`   |
+| A chart the reader zooms or picks points on      | `useChartZoom`; clicks snap with `nearestMarkedIndex`                       | `chartMoveMarkers.test.ts`    |
+| A guided tour over a tool's controls             | `useGuidedTour().startTour(trigger, steps)` (driver.js on the first tap)    | —                             |
 
 Paths: components under `app/components/`, primitives in `app/assets/css/primitives.css`, tokens in
 `app/assets/css/tokens.css`, tests under `app/tests/unit/`.
