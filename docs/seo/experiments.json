@@ -6443,6 +6443,25 @@
         "fuente de pc"
       ],
       "hypothesis": "Pedido del dueno: «minipc» no abria nada en el buscador ni tenia pagina propia, con 154 mini PC publicadas. Se agregan los tipos del directorio de computadoras que se buscan (DataForSEO, 28/12/2026) y tienen 15 avisos o mas. Las busquedas son genericas y las encabezan las tiendas de productos nuevos: se esperan impresiones en las variantes con «usada» y «uruguay», y visitas desde el buscador del sitio."
+    },
+    {
+      "id": "paginas-de-busqueda-autos-cinco-departamentos-mas",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/autos-usados-uruguay/en-tacuarembo",
+        "/autos-usados-uruguay/en-paysandu",
+        "/autos-usados-uruguay/en-rivera",
+        "/autos-usados-uruguay/en-durazno",
+        "/autos-usados-uruguay/en-canelones"
+      ],
+      "queries": [
+        "autos usados tacuarembo",
+        "autos usados paysandu",
+        "autos usados rivera",
+        "autos usados durazno",
+        "autos usados canelones"
+      ],
+      "hypothesis": "Cinco departamentos mas con busquedas medidas (DataForSEO, 28/12/2026: 40 a 90 por mes) y 130 avisos o mas, como los tres del 25/12. Poco volumen y poca competencia: se esperan impresiones propias en cada uno."
     }
   ]
 }

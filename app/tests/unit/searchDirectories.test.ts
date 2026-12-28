@@ -154,6 +154,33 @@ describe('directorySearchLinks', () => {
     ])
   })
 
+  it('takes a department only when it is not the name of a street or of another place', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!.split('?')[1]!)
+    expect(q('alquiler colonia nicolich')).toBe('q=colonia nicolich')
+    expect(q('alquiler san jose de carrasco')).toBe('q=san jose de carrasco')
+    expect(q('alquiler bulevar artigas')).toBe('q=bulevar artigas')
+    expect(q('casa en venta las flores')).toBe('type=casa&q=las flores')
+    expect(q('terreno la paloma rocha')).toBe('departamento=Rocha&q=la paloma')
+    expect(q('alquiler en san josé')).toBe('department=San José')
+    expect(q('apartamento montevideo pocitos')).toBe(
+      'type=apartamento&department=Montevideo&q=pocitos'
+    )
+  })
+
+  it('reads a price limit in the currency of the directory', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!)
+    expect(q('auto hasta 8000 dolares')).toBe('/autos-usados-uruguay?priceMax=8000')
+    expect(q('auto hasta 8 mil dolares')).toBe('/autos-usados-uruguay?priceMax=8000')
+    expect(q('auto hasta 2015')).toBe('/autos-usados-uruguay?yearMax=2015')
+    expect(q('alquiler hasta 20.000')).toBe('/alquileres-uruguay?priceMax=20000')
+    expect(q('alquiler hasta 500 dolares')).toBe('/alquileres-uruguay')
+    expect(q('casa en venta 4 dormitorios')).toBe('/venta-viviendas-uruguay?type=casa&bedrooms=4')
+  })
+
+  it('does not send another device of a phone maker to the phones', () => {
+    expect(tos('monitor samsung')).toEqual([])
+  })
+
   it('does not take a "casa de cambio" or a loose word for a directory', () => {
     for (const q of ['casa de cambio', 'comprar dolares', 'disco externo', 'casa'])
       expect(tos(q), q).toEqual([])

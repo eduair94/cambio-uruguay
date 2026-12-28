@@ -85,7 +85,6 @@
 </template>
 
 <script setup lang="ts">
-import { buildSearchIndex } from '~/utils/searchIndex'
 import { notFoundSuggestions, slugToQuery } from '~/utils/notFoundQuery'
 import { rollPizarra } from '~/utils/pizarraRoll'
 import { EASE_ARRIVE, MOTION_DURATION, motionReduced } from '~/utils/motionPresets'
@@ -95,7 +94,7 @@ const props = defineProps<{
   path: string
 }>()
 
-const { t, locale } = useI18n({
+const { t } = useI18n({
   useScope: 'local',
   messages: {
     es: {
@@ -148,7 +147,6 @@ const { t, locale } = useI18n({
     },
   },
 })
-const { t: tGlobal } = useI18n()
 const localePath = useLocalePath()
 
 // A broken link inside a family sends the reader back to that family's directory first: a dead
@@ -192,9 +190,7 @@ const shownPath = computed(() => {
 const query = slugToQuery(props.path)
 const input = ref(query)
 // A guide withdrawn without a build is still in the compiled list: never offer the page that is missing.
-const docs = buildSearchIndex({ locale: locale.value, t: tGlobal }).filter(
-  doc => doc.to !== props.path
-)
+const docs = useSearchDocs().value.filter(doc => doc.to !== props.path)
 const suggestions = notFoundSuggestions(query, docs, 5)
 
 function search() {

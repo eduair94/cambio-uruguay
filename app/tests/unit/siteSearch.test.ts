@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createSearchPlaces } from '../../server/utils/searchPlaces'
+import { siteNavDocs } from '../../server/utils/siteNavIndex'
 import { carsPageParams, normalizeCarsQuery } from '../../utils/cars'
 import { computerNormalizeQuery, computerQueryParams } from '../../utils/computadoras'
 import { landNormalizeQuery, landQueryParams } from '../../utils/land'
@@ -9,7 +10,7 @@ import { directorySearchLinks } from '../../utils/searchDirectories'
 import { placeDocs, slugTitle } from '../../utils/searchPlaces'
 import { allWordsPattern } from '../../utils/searchText'
 import { makeDoc, scoreDocs } from '../../utils/siteNav'
-import { placeResult, placeRow, siteSearch } from '../../utils/siteSearch'
+import { pickPlaces, placeResult, placeRow, siteSearch } from '../../utils/siteSearch'
 
 const page = (to: string, title: string, keywords: string[] = []) =>
   makeDoc({ id: to, type: 'page', section: 'site', title, description: '', icon: '', to, keywords })
@@ -47,6 +48,10 @@ describe('the filters a directory link sets', () => {
     'casa en venta 3 dormitorios maldonado dueño directo',
     'chacra canelones',
     'terreno campo',
+    'auto hasta 8000 dolares',
+    'notebook hasta 300 dolares',
+    'alquiler hasta 20000',
+    'casa en venta hasta 150000 4 dormitorios',
   ])('%s: the directory keeps every one', query => {
     const links = directorySearchLinks(query).filter(link => WRITE[link.id])
     expect(links.length).toBeGreaterThan(0)
@@ -139,6 +144,42 @@ describe('siteSearch', () => {
   })
 })
 
+describe('the pages of the database next to the others', () => {
+  const many = (...families: Array<[prefix: string, slugs: string[]]>) =>
+    placeDocs(families.flatMap(([prefix, slugs]) => slugs.map(slug => prefix + slug)))
+  const PLACES = many(
+    ['/celulares-uruguay/', [...Array(12).keys()].map(i => `motorola-moto-g${i}4-128gb`)],
+    ['/motos-usadas-uruguay/', [...Array(12).keys()].map(i => `honda-wave-${i}`)],
+    ['/supermercado/', [...Array(12).keys()].map(i => `supermercado-del-barrio-${i}-${900 + i}`)],
+    ['/mutualista/', ['casmu', 'medica-uruguaya', 'asociacion-espanola', 'circulo-catolico']],
+    ['/negocios-uruguay/dentistas/', ['pocitos', 'centro', 'cordon', 'malvin', 'salto', 'rivera']],
+    ['/bicicletas-electricas-uruguay/', [...Array(9).keys()].map(i => `velo-e${i}0`)],
+    ['/monopatines-electricos-uruguay/', [...Array(9).keys()].map(i => `xiaomi-m${i}`)],
+    ['/autos-usados-uruguay/precios/', ['toyota-hilux', 'toyota-hilux-pick-up']]
+  )
+  const rows = (query: string) =>
+    siteSearch(query, siteNavDocs(), pickPlaces(scoreDocs(query, PLACES), 8))
+      .results.slice(0, 8)
+      .map(result => result.doc.to)
+
+  // The palette draws eight rows. Each of these had lost its page to eight single things.
+  it.each([
+    ['moto', '/motos-usadas-uruguay'],
+    ['supermercado', '/precios-de-supermercado-uruguay'],
+    ['mutualista', '/cambiar-de-mutualista-uruguay'],
+    ['dentista', '/precios-dentista-uruguay'],
+    ['bicicleta', '/bicicletas-electricas-uruguay'],
+    ['monopatin', '/monopatines-electricos-uruguay'],
+  ])('%s keeps %s among the first', (query, path) => {
+    expect(rows(query).slice(0, 5)).toContain(path)
+  })
+
+  it('still answers with the thing when the words name it', () => {
+    expect(rows('hilux')[0]).toBe('/autos-usados-uruguay/precios/toyota-hilux')
+    expect(rows('dentista pocitos')[0]).toBe('/negocios-uruguay/dentistas/pocitos')
+  })
+})
+
 describe('the pages of the database on the server', () => {
   const PATHS = ['/autos-usados-uruguay/precios/toyota-hilux']
 
@@ -169,6 +210,15 @@ describe('the pages of the database on the server', () => {
     expect(await places.docs()).toBe(first)
     expect(read).toHaveBeenCalledTimes(2)
     warn.mockRestore()
+  })
+
+  it('does not wait for a sitemap that is still being built', async () => {
+    vi.useFakeTimers()
+    const places = createSearchPlaces(() => new Promise(() => {}))
+    const answer = places.docs()
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(await answer).toEqual([])
+    vi.useRealTimers()
   })
 
   it('answers with nothing when there never was a list', async () => {

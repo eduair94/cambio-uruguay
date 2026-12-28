@@ -119,7 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import { buildSearchIndex, parseAmountQuery } from '~/utils/searchIndex'
+import { parseAmountQuery } from '~/utils/searchIndex'
 import { POPULAR, buildResultGroups, type SearchDoc } from '~/utils/siteNav'
 import {
   SUGGEST_LIMIT_MAX,
@@ -145,9 +145,7 @@ watch(query, q => {
 // The same pure functions the palette runs, executed during SSR: results land
 // in the HTML as crawlable anchors, and the two surfaces can never disagree.
 const liveGuides = await useLiveGuideList()
-const docs = computed(() =>
-  buildSearchIndex({ locale: locale.value, t, guides: liveGuides.value?.guides })
-)
+const docs = useSearchDocs(() => liveGuides.value?.guides)
 // The pages of the database that answer it. Never holds the page: without them, the rest is shown.
 const { data: places } = await useAsyncData(
   'search-places',

@@ -20,12 +20,15 @@ export function textPattern(text: string): string {
     .replace(/[aeioun]/g, letter => ACCENTS[letter]!)
 }
 
+/** The words a directory looks for: a cap, because each one is read against every advert. */
+export const textWords = (text: string): string[] => text.split(/\s+/).filter(Boolean).slice(0, 8)
+
 /**
  * Every word of the text, in any order: "lenovo i5" has to find "Notebook i5 8GB Lenovo", which the
  * phrase as typed did not. One expression, so it stays a single condition on its field.
  */
 export function allWordsPattern(text: string): string {
-  const words = text.split(/\s+/).filter(Boolean).slice(0, 8)
+  const words = textWords(text)
   return words.length > 1
     ? `^${words.map(word => `(?=.*${textPattern(word)})`).join('')}`
     : textPattern(text.trim())

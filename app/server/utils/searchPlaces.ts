@@ -5,6 +5,7 @@
 // that copy and never makes a query of its own. A failure keeps the previous list, and the search
 // goes on without these pages rather than failing.
 import { placeDocs } from '../../utils/searchPlaces'
+import { pickPlaces } from '../../utils/siteSearch'
 import { scoreDocs, type SearchDoc, type SearchResult } from '../../utils/siteNav'
 
 const FRESH_MS = 60 * 60 * 1000
@@ -12,10 +13,13 @@ const RETRY_MS = 60 * 1000
 /** Documents are built this many at a time: ~4,000 in one go would hold the server's only thread. */
 const CHUNK = 100
 
+/** After a deploy the sitemap can take seconds to build: the search does not wait for it. */
+const FIRST_WAIT_MS = 1500
+const firstWait = () => new Promise<void>(resolve => setTimeout(resolve, FIRST_WAIT_MS))
 const pause = () => new Promise<void>(resolve => setImmediate(resolve))
 
 export interface SearchPlaces {
-  /** The documents, or `[]` while they were never loaded. Waits only for the very first load. */
+  /** The documents, or `[]` while they were never loaded. Waits a moment for the very first load. */
   docs(): Promise<SearchDoc[]>
 }
 
@@ -49,7 +53,7 @@ export function createSearchPlaces(
   return {
     async docs() {
       if (now() >= dueAt) loading ??= load()
-      if (!docs.length && loading) await loading
+      if (!docs.length && loading) await Promise.race([loading, firstWait()])
       return docs
     },
   }
@@ -66,7 +70,9 @@ export async function searchPlaces(query: string, limit: number): Promise<Search
   // A misspelt word is looked up when it is the whole search: over thousands of pages, the guess for a
   // longer one costs the server far more than it finds.
   const oneWord = !/\s/.test(query.trim())
-  return scoreDocs(query, await sitePlaces.docs(), oneWord)
-    .filter(result => !result.suggestion || result.score >= 1)
-    .slice(0, limit)
+  const results = scoreDocs(query, await sitePlaces.docs(), oneWord)
+  return pickPlaces(
+    results.filter(result => !result.suggestion || result.score >= 1),
+    limit
+  )
 }

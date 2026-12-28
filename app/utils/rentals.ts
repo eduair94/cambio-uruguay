@@ -12,7 +12,7 @@ import type { PriceHistorySeries } from './priceHistory'
 
 import { MUTUALISTA_SEDES, type MutualistaSede } from './mutualistaSedes'
 import { orderedRange } from './orderedRange'
-import { textPattern } from './searchText'
+import { textPattern, textWords } from './searchText'
 import { propertyDealRank, type PropertyDealMark } from './propertyDealRank'
 import { formatRentalServiceSelections, parseRentalServiceSelections } from './rentalZoneServices'
 import type { RentalServiceSelection } from './rentalZoneTypes'
@@ -1351,7 +1351,7 @@ export function buildRentalFilter(
   if (query.q) {
     // Every word in the fields a person actually types into: the street, the headline and the
     // neighbourhood. Escaped, because a stray "(" from a paste must not 500.
-    nonLocation.$and = query.q.split(/\s+/).map(word => {
+    nonLocation.$and = textWords(query.q).map(word => {
       const pattern = new RegExp(textPattern(word), 'i')
       return { $or: [{ title: pattern }, { address: pattern }, { neighborhood: pattern }] }
     })

@@ -236,6 +236,9 @@ const EQUIPAR_WORDS = words(`
   deshumidificadores acondicionado split horno frigobar termofon tele smart
 `)
 
+/** What the makers of phones also sell, and the phone directory has none of. */
+const NOT_PHONES = words('monitor monitores tablet tablets reloj smartwatch auriculares parlante')
+
 /** Shelf words that usually mean something else in a search ("vacuna covid", "tinta impresora"). */
 const NOT_GROCERIES = words('vacuna vacunas tinta alcohol papa perfume colonia')
 
@@ -313,16 +316,19 @@ type Params = Record<string, string>
 /** Phrases that are a filter. The first of each parameter wins; a match leaves the text. */
 type Rule = readonly [pattern: RegExp, params: Params]
 
-const DEPARTMENTS: ReadonlyArray<readonly [RegExp, string]> = UY_DEPARTMENT_NAMES.map(name => [
-  new RegExp(`\\b${fold(name)}\\b`),
-  name,
-])
+const DEPARTMENTS = UY_DEPARTMENT_NAMES.map(name => ({ name, words: fold(name).split(' ') }))
 
 const HOME_TYPES: readonly Rule[] = [
   [/\bmonoambientes?\b/, { type: 'apartamento', bedrooms: '0' }],
   [/\b(?:apartamentos?|aptos?)\b/, { type: 'apartamento' }],
   [/\b(?:casas?|chalets?)\b/, { type: 'casa' }],
 ]
+
+/** «2 o 3 dormitorios» is a minimum of two, which is how the filter counts. */
+const BEDROOMS = ['1', '2', '3', '4', '5', '6'].map((count): Rule => [
+  new RegExp(`\\b${count}(?: [oy] \\d)? dormitorios?\\b`),
+  { bedrooms: count },
+])
 
 /** What the words of a search set in each directory, in its own URL parameters. */
 const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
@@ -359,19 +365,10 @@ const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
   alquileres: [
     ...HOME_TYPES,
     [/\b(?:cocheras?|garages?|garajes?)\b/, { type: 'garaje' }],
-    [/\b1 dormitorio\b/, { bedrooms: '1' }],
-    // «2 o 3 dormitorios» is a minimum of two, which is how the filter counts.
-    [/\b2(?: [oy] 3)? dormitorios?\b/, { bedrooms: '2' }],
-    [/\b3(?: [oy] 4)? dormitorios?\b/, { bedrooms: '3' }],
+    ...BEDROOMS,
     [/\bdueno directo\b/, { dueno: '1' }],
   ],
-  ventas: [
-    ...HOME_TYPES,
-    [/\b1 dormitorio\b/, { bedrooms: '1' }],
-    [/\b2(?: [oy] 3)? dormitorios?\b/, { bedrooms: '2' }],
-    [/\b3(?: [oy] 4)? dormitorios?\b/, { bedrooms: '3' }],
-    [/\bdueno directo\b/, { owner: '1' }],
-  ],
+  ventas: [...HOME_TYPES, ...BEDROOMS, [/\bdueno directo\b/, { owner: '1' }]],
   terrenos: [
     [/\bchacras?\b/, { tipo: 'chacra' }],
     [/\bcampos?\b/, { tipo: 'campo' }],
@@ -386,6 +383,17 @@ const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
     [/\bpanel(?:es)?\b/, { tipo: 'panel' }],
   ],
 }
+
+/** The price limit of each directory: its parameter, its currency and the amounts that make sense. */
+const PRICE_LIMIT: Readonly<
+  Partial<Record<DirectoryId, { param: string; dollars: boolean; min: number; max: number }>>
+> = {
+  autos: { param: 'priceMax', dollars: true, min: 500, max: 200_000 },
+  computadoras: { param: 'precioMaxUsd', dollars: true, min: 20, max: 10_000 },
+  alquileres: { param: 'priceMax', dollars: false, min: 4000, max: 500_000 },
+  ventas: { param: 'maxPrice', dollars: true, min: 10_000, max: 5_000_000 },
+}
+const UP_TO = /\bhasta (?:(usd|u\$s|us\$|\$) ?)?(\d[\d.]*) ?(mil\b|k\b)? ?(dolares|usd|pesos)?/
 
 /** The parameter of the department, where the directory has that filter. */
 const DEPARTMENT_PARAM: Readonly<Partial<Record<DirectoryId, string>>> = {
@@ -418,10 +426,29 @@ const SHOPPING_WORDS = words(`
   precios barato barata baratos baratas cuanto sale salen vale valen cuesta cuestan costo mensual
   busco uruguay
 `)
+/** Before the name of a department, it is a street or a place: "bulevar Artigas", "Las Flores". */
+const PLACE_PREFIX = words(`
+  av avda avenida barrio bulevar bvar calle doctor el esquina general gral jose la las los parque playa
+  plaza ruta villa y
+`)
+/** Where nothing else has the name, so it may be anywhere; "Colonia Nicolich" is not in Colonia. */
+const PLAIN_DEPARTMENTS = words('montevideo canelones maldonado')
+
 /** Left at either end once the rest is gone: "casas en venta en pocitos" → "pocitos". */
 const LINKING = words('a al con de del en o para por un una y')
 
 const YEAR = /\b(?:19[89]\d|20[0-3]\d)\b/
+
+/** The department a search names: its last words, unless they are the name of a street or a place. */
+function departmentIn(rest: readonly string[]) {
+  for (const { name, words: parts } of DEPARTMENTS) {
+    const at = rest.findIndex((_, i) => parts.every((part, j) => rest[i + j] === part))
+    if (at < 0 || (at > 0 && PLACE_PREFIX.has(rest[at - 1]!))) continue
+    if (at + parts.length === rest.length || PLAIN_DEPARTMENTS.has(parts[0]!))
+      return { name, words: parts, at }
+  }
+  return null
+}
 
 /** The words of the query as parameters of one directory. */
 function paramsFor(id: DirectoryId, q: string): Params {
@@ -442,8 +469,20 @@ function paramsFor(id: DirectoryId, q: string): Params {
     Object.assign(params, found)
   }
   for (const [pattern, found] of RULES[id] ?? []) take(pattern, found)
-  const department = DEPARTMENT_PARAM[id]
-  if (department) for (const [pattern, name] of DEPARTMENTS) take(pattern, { [department]: name })
+  // "hasta 8 mil dólares". In the other currency the limit is left out: the list shows them all.
+  const limit = PRICE_LIMIT[id]
+  const upTo = UP_TO.exec(plain())
+  if (upTo) {
+    const amount = Number(upTo[2]!.replaceAll('.', '')) * (upTo[3] ? 1000 : 1)
+    const currency = upTo[4] ?? upTo[1]
+    const dollars = currency ? currency !== 'pesos' && currency !== '$' : limit?.dollars
+    // «auto hasta 2015» is a year.
+    const year = id === 'autos' && !currency && YEAR.test(String(amount))
+    const fits =
+      !year && limit && dollars === limit.dollars && amount >= limit.min && amount <= limit.max
+    if (year) take(UP_TO, { yearMax: String(amount) })
+    else take(UP_TO, fits ? { [limit.param]: String(amount) } : {})
+  }
 
   // The year of a car is a filter, except in the Peugeot that is called 2008.
   const year = id === 'autos' && !/\bpeugeot\b/.test(plain()) && YEAR.exec(plain())?.[0]
@@ -454,6 +493,12 @@ function paramsFor(id: DirectoryId, q: string): Params {
   let rest = left
     .split(/\s+/)
     .filter(word => bare(word) && !said?.has(bare(word)) && !SHOPPING_WORDS.has(bare(word)))
+  const department = DEPARTMENT_PARAM[id]
+  const found = department && departmentIn(rest.map(bare))
+  if (found) {
+    params[department] = found.name
+    rest = [...rest.slice(0, found.at), ...rest.slice(found.at + found.words.length)]
+  }
   while (rest.length && LINKING.has(bare(rest[0]!))) rest = rest.slice(1)
   while (rest.length && LINKING.has(bare(rest.at(-1)!))) rest = rest.slice(0, -1)
   if (rest.length) params.q = rest.join(' ')
@@ -473,6 +518,7 @@ function readSignals(tokens: string[]): Signals {
   const score = Object.fromEntries(ORDER.map(id => [id, 0])) as Record<DirectoryId, number>
   const kinds = new Set<DirectoryId>()
   const out: Signals = { score, kinds }
+  const otherDevice = tokens.some(t => NOT_PHONES.has(t))
   const motorolaLine = tokens.includes('moto') && tokens.some(t => MOTOROLA_LINE.test(t))
 
   // A word that names the kind of thing ("moto", "heladera", "alquiler") weighs more than a
@@ -504,7 +550,7 @@ function readSignals(tokens: string[]): Signals {
       score.celulares++
       out.phoneBrand ??= 'motorola'
     } else if (MOTO_WORDS.has(t)) names('motos')
-    if (PHONE_BRANDS[t]) {
+    if (PHONE_BRANDS[t] && !otherDevice) {
       score.celulares++
       out.phoneBrand ??= PHONE_BRANDS[t]
     }

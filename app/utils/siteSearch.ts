@@ -29,6 +29,33 @@ export interface PlaceRow extends Pick<SearchDoc, 'title' | 'description' | 'sec
   suggestion?: true
 }
 
+/**
+ * A page about one thing (a model, a branch) goes after the page about all of them: titles that start
+ * with the word put eight Motorolas over the motorbikes for "moto". Only a full title is above that.
+ */
+const PLACE_SCORE_MAX = 59
+const FULL_TITLE_SCORE = 92
+
+/** The best places, with a third of the rows for each family at most. */
+export function pickPlaces(results: readonly SearchResult[], limit: number): SearchResult[] {
+  const perFamily = Math.ceil(limit / 3)
+  const taken = new Map<string, number>()
+  const out: SearchResult[] = []
+  for (const result of results) {
+    if (out.length >= limit) break
+    const family = result.doc.to!.slice(0, result.doc.to!.lastIndexOf('/'))
+    const count = taken.get(family) ?? 0
+    if (count >= perFamily) continue
+    taken.set(family, count + 1)
+    out.push(
+      result.score >= FULL_TITLE_SCORE
+        ? result
+        : { ...result, score: Math.min(result.score, PLACE_SCORE_MAX) }
+    )
+  }
+  return out
+}
+
 export const placeRow = ({ doc, score, suggestion }: SearchResult): PlaceRow => ({
   title: doc.title,
   description: doc.description,
