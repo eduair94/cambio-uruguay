@@ -13,11 +13,15 @@ import {
   CHILD_SUPPORT_NOT_PUBLISHED,
   CHILD_SUPPORT_SOURCES,
   CHILD_SUPPORT_VERIFIED_AT,
+  CLAIM_STEPS,
+  MAX_WITHHOLDING_SHARE,
   NON_PAYMENT_LEVERS,
   OBLIGOR_ORDER,
+  PENAL_MONTHS,
   REGISTRY_OVERDUE_INSTALMENTS,
   REGISTRY_RULES,
   REGISTRY_YEARS,
+  SUPPORT_CHANGES,
   SUPPORT_COVERS,
   SUPPORT_TRAITS,
   UNIVERSAL_FLOOR_BPC,
@@ -46,6 +50,8 @@ describe('el catálogo no publica un porcentaje que la ley no fija', () => {
     ...OBLIGOR_ORDER.map(o => `${o.label} ${o.detail}`),
     ...SUPPORT_TRAITS.map(t => `${t.label} ${t.detail}`),
     ...NON_PAYMENT_LEVERS.map(l => `${l.label} ${l.detail}`),
+    ...CLAIM_STEPS.map(s => `${s.title} ${s.text}`),
+    ...SUPPORT_CHANGES.map(c => `${c.label} ${c.detail}`),
     ...CHILD_SUPPORT_FAQ.map(f => `${f.question} ${f.answer}`),
   ].join('\n')
 
@@ -111,7 +117,7 @@ describe('las fuentes', () => {
   it('son todas oficiales y verificables', () => {
     expect(CHILD_SUPPORT_SOURCES.length).toBeGreaterThanOrEqual(8)
     for (const source of CHILD_SUPPORT_SOURCES) {
-      expect(source.url).toMatch(/^https:\/\/www\.impo\.com\.uy\//)
+      expect(source.url).toMatch(/^https:\/\/www\.(impo\.com|bps\.gub|poderjudicial\.gub)\.uy\//)
       expect(source.label.length).toBeGreaterThan(20)
     }
   })
@@ -123,6 +129,32 @@ describe('las fuentes', () => {
 
   it('lleva la fecha en que se contrastó el texto oficial', () => {
     expect(CHILD_SUPPORT_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+})
+
+describe('lo que se leyó en IMPO el 28/12/2026', () => {
+  const lever = (id: string) => NON_PAYMENT_LEVERS.find(l => l.key === id)
+
+  it('la retención llega a la mitad de los ingresos (CNA art. 59)', () => {
+    expect(MAX_WITHHOLDING_SHARE).toBe(0.5)
+    expect(lever('prioridad')?.detail).toMatch(/hasta la mitad de los ingresos/)
+  })
+
+  it('la pena se publica con su artículo y sin darla por automática', () => {
+    expect(PENAL_MONTHS).toEqual({ min: 3, max: 12 })
+    expect(lever('penal')?.norm).toMatch(/279 BIS/)
+    expect(lever('penal')?.detail).toMatch(/no es automática/)
+    expect(CHILD_SUPPORT_NOT_PUBLISHED.map(i => i.key)).not.toContain('penal')
+  })
+
+  it('el registro alcanza a menores de 21, no sólo a menores de edad (Ley 17.957 art. 2)', () => {
+    expect(REGISTRY_RULES[0]?.detail).toMatch(/menor de 21 años/)
+    expect(REGISTRY_RULES[0]?.detail).toMatch(/provisorias o definitivas/)
+  })
+
+  it('la pensión corre desde la demanda y no se corta sola a los 21', () => {
+    expect(CLAIM_STEPS.at(-1)?.text).toMatch(/desde el día de la demanda/)
+    expect(SUPPORT_CHANGES.find(c => c.key === 'veintiuno')?.detail).toMatch(/No se corta sola/)
   })
 })
 

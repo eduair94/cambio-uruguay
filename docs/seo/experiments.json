@@ -6403,6 +6403,22 @@
         "cuales son los 5 feriados pagos en uruguay"
       ],
       "hypothesis": "La gente busca los feriados «no laborables» y la guia decia solo «pagos»: la expresion no estaba en la pagina, que en 28 dias junto impresiones en posicion 7 y casi ningun clic. Se agrega al principio la tabla de 2027 con que feriado es laborable y cual no, una pregunta frecuente, y el titulo y la descripcion pasan a nombrar los cinco. Las fechas salen del mismo calculo que /feriados-2027-uruguay y un test las compara. Exito a 28 dias: impresiones propias en las consultas de no laborables y mas clics que en la ventana anterior."
+    },
+    {
+      "id": "pension-alimenticia-tramite-bps-y-si-no-paga",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/pension-alimenticia-uruguay"
+      ],
+      "queries": [
+        "tramite pension alimenticia uruguay",
+        "pension alimenticia uruguay bps",
+        "pension alimenticia uruguay hasta que edad",
+        "reduccion de pension alimenticia uruguay",
+        "retencion judicial por pension alimenticia uruguay",
+        "deudores alimentarios uruguay"
+      ],
+      "hypothesis": "La pagina explicaba cuanto es la pension y no contestaba lo que el autocompletado uruguayo pide despues: como se pide, que hace el BPS, como se baja o termina y que pasa si no se paga. Se agregan el paso a paso con la Defensoria Publica, el registro del BPS (Ley 19.480), la tabla de cambios y cese (CNA arts. 48, 55 y 56), el tope de retencion (art. 59), las medidas del juez (art. 60) y la pena del art. 279 BIS del Codigo Penal, que la pagina decia no haber podido verificar. Se corrige a quien alcanza el registro de deudores. El titulo y la descripcion no se tocan: el sujeto de la medicion es el contenido."
     }
   ]
 }

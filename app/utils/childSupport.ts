@@ -26,16 +26,13 @@
 // LO QUE DELIBERADAMENTE NO SE PUBLICA:
 //   - Ningún porcentaje «típico» ni «de referencia» del sueldo. No existe en la norma y no hay
 //     estadística oficial publicada de cuotas fijadas; poner un número sería inventarlo.
-//   - Ninguna consecuencia penal. La figura penal por incumplimiento existe en el debate público,
-//     pero no se pudo verificar su artículo vigente contra el texto oficial, así que no se
-//     afirma. Ver `CHILD_SUPPORT_NOT_PUBLISHED`.
+//   - El tope de ingresos de la Defensoría Pública: el Poder Judicial no lo publica en su sitio.
 //
 // PURE module (sin Vue/Nuxt, imports relativos) para que la página, el sitemap y los tests en
 // Node pelado lean lo mismo.
 //
-// FUENTES PRIMARIAS, verificadas el 2026-09-05 contra impo.com.uy (lista completa en
-// `CHILD_SUPPORT_SOURCES`):
-//   - CNA (Ley 17.823) arts. 45, 46, 47, 50, 51, 52 y 53.
+// FUENTES PRIMARIAS, verificadas el 2026-12-28 (lista completa en `CHILD_SUPPORT_SOURCES`):
+//   - CNA (Ley 17.823) arts. 45 a 64. Código Penal art. 279 BIS. Ley 19.480 (registro del BPS).
 //   - Ley 17.957 arts. 2 y 7 — Registro de deudores alimentarios morosos.
 //   - Ley 18.244 arts. 1 y 2 — la inhabilitación financiera. (El art. 5 de la Ley 17.957 está
 //     DEROGADO por esta ley: citarlo sería citar norma muerta.)
@@ -48,8 +45,8 @@ export interface ChildSupportSource {
   readonly url: string
 }
 
-/** Fecha en la que se contrastó todo este archivo contra el texto oficial en impo.com.uy. */
-export const CHILD_SUPPORT_VERIFIED_AT = '2026-09-05'
+/** Fecha en la que se contrastó todo este archivo contra las fuentes oficiales. */
+export const CHILD_SUPPORT_VERIFIED_AT = '2026-12-28'
 
 // ---------------------------------------------------------------------------
 // El único número que la ley escribe
@@ -70,6 +67,87 @@ export const UNIVERSAL_FLOOR_BPC = 1
 export function universalFloorUyu(bpc: number = URUGUAY.bpc): number {
   return Math.round(UNIVERSAL_FLOOR_BPC * bpc)
 }
+
+// ---------------------------------------------------------------------------
+// Cómo se pide (CNA arts. 48, 49, 54, 58, 63 y 64; CGP arts. 294, 338 y 346)
+// ---------------------------------------------------------------------------
+
+export interface SupportStep {
+  readonly title: string
+  readonly text: string
+}
+
+export const CLAIM_STEPS: readonly SupportStep[] = [
+  {
+    title: 'Conseguí un abogado',
+    text: 'Puede ser particular o de la Defensoría Pública de Familia, que pide una declaración jurada de ingresos y bienes.',
+  },
+  {
+    title: 'Presentá la demanda en el juzgado',
+    text: 'Elegís vos: el del domicilio del niño o el del demandado. No hace falta una conciliación previa.',
+  },
+  {
+    title: 'El juez fija una pensión provisoria',
+    text: 'La fija al recibir la demanda, sin esperar la sentencia.',
+  },
+  {
+    title: 'El otro contesta y declara lo que gana',
+    text: 'Tiene 30 días para contestar, con una declaración jurada de bienes e ingresos. Si miente, el caso pasa a la Fiscalía.',
+  },
+  {
+    title: 'Audiencia y sentencia',
+    text: 'El proceso se concentra en una sola audiencia. La pensión se debe desde el día de la demanda, no desde la sentencia.',
+  },
+]
+
+/** Defensoría Pública de Familia de Montevideo, leída en poderjudicial.gub.uy. */
+export const FAMILY_DEFENDER = {
+  address: 'Av. Uruguay 941, Montevideo',
+  phone: '1907, interno 8285',
+  email: 'deffamiliaconsultas@poderjudicial.gub.uy',
+  url: 'https://www.poderjudicial.gub.uy/institucional/defensorias-publicas',
+} as const
+
+// ---------------------------------------------------------------------------
+// Cuándo cambia y cuándo termina (CNA arts. 48, 55 y 56)
+// ---------------------------------------------------------------------------
+
+export interface SupportChange {
+  readonly key: string
+  readonly label: string
+  readonly detail: string
+  readonly article: string
+}
+
+export const SUPPORT_CHANGES: readonly SupportChange[] = [
+  {
+    key: 'modificar',
+    label: 'Subirla o bajarla',
+    detail:
+      'Se pide al juez cuando cambia lo que gana quien paga o lo que necesita el hijo. El cambio corre desde esa demanda, salvo que el juez disponga otra cosa.',
+    article: 'CNA arts. 48 y 55',
+  },
+  {
+    key: 'veintiuno',
+    label: 'El hijo cumple 21',
+    detail:
+      'No se corta sola. Quien paga pide el cese en el mismo juzgado, con la partida de nacimiento. La otra parte tiene 20 días para oponerse.',
+    article: 'CNA art. 56',
+  },
+  {
+    key: 'dieciocho',
+    label: 'Tiene entre 18 y 21 y se mantiene solo',
+    detail: 'También puede terminar antes de los 21, pero lo tiene que decretar el juez.',
+    article: 'CNA arts. 50 y 56',
+  },
+  {
+    key: 'sinRecursos',
+    label: 'Quien paga no puede pagar',
+    detail:
+      'Es una causa de cese, pero la decreta el juez. Dejar de pagar por cuenta propia acumula deuda.',
+    article: 'CNA art. 56',
+  },
+]
 
 // ---------------------------------------------------------------------------
 // Qué es «alimentos» (CNA art. 46, incisos 1.º y 2.º)
@@ -222,7 +300,7 @@ export const SUPPORT_TRAITS: readonly SupportTrait[] = [
 ]
 
 // ---------------------------------------------------------------------------
-// Si no la pagan: las tres palancas de dinero
+// Si no la pagan
 // ---------------------------------------------------------------------------
 
 export interface NonPaymentLever {
@@ -234,13 +312,19 @@ export interface NonPaymentLever {
   readonly to?: string
 }
 
+/** Tope de la retención mensual por alimentos, como parte de los ingresos (CNA art. 59). */
+export const MAX_WITHHOLDING_SHARE = 1 / 2
+
+/** Código Penal art. 279 BIS, en la redacción de la Ley 19.580 art. 90. */
+export const PENAL_MONTHS = { min: 3, max: 12 } as const
+
 export const NON_PAYMENT_LEVERS: readonly NonPaymentLever[] = [
   {
     key: 'prioridad',
     label: 'La retención sobre el sueldo va primero que todo lo demás',
     norm: 'Ley 17.829, art. 1',
     detail:
-      'En el orden de prelación de las retenciones sobre sueldos y pasividades, tienen prioridad las dispuestas por juez competente destinadas a servir pensiones alimenticias. Van antes que la garantía de alquiler, la cuota social, el préstamo y cualquier otra.',
+      'La empresa descuenta la pensión antes que la garantía de alquiler, la cuota sindical o un préstamo. El juez puede ordenar retener hasta la mitad de los ingresos por mes, según cuántos hijos son y qué necesitan (CNA art. 59).',
     to: '/embargo-de-sueldo-uruguay',
   },
   {
@@ -257,6 +341,20 @@ export const NON_PAYMENT_LEVERS: readonly NonPaymentLever[] = [
     norm: 'Ley 17.957 y Ley 18.244',
     detail:
       'Inscripto en el Registro Nacional de Actos Personales, Sección Interdicciones, las instituciones de intermediación financiera no pueden otorgarle ni renovarle créditos, abrirle cuentas bancarias ni emitirle o renovarle tarjetas de crédito.',
+  },
+  {
+    key: 'libreta',
+    label: 'Sin libreta de conducir y sin salir del país',
+    norm: 'CNA (Ley 17.823), art. 60',
+    detail:
+      'El juez puede suspenderle la libreta de conducir por hasta seis meses, cerrarle las fronteras y embargarle bienes, incluidos los muebles de la casa. Son medidas que decide en cada caso.',
+  },
+  {
+    key: 'penal',
+    label: `Puede ser delito: de ${PENAL_MONTHS.min} a ${PENAL_MONTHS.max} meses de prisión`,
+    norm: 'Código Penal, art. 279 BIS, y CNA art. 57',
+    detail:
+      'Si el juez ya lo intimó y no paga sin causa justificada, el juzgado avisa a la Fiscalía. La pena no es automática: el delito exige que la omisión sea intencional y ponga en peligro la salud del hijo.',
   },
 ]
 
@@ -282,14 +380,14 @@ export const REGISTRY_RULES: readonly RegistryRule[] = [
     key: 'cuando',
     label: `Cuándo procede: más de ${REGISTRY_OVERDUE_INSTALMENTS} cuotas adeudadas`,
     detail:
-      'Adeudar más de tres cuotas alimenticias, total o parcialmente, sobre una pensión fijada por sentencia ejecutoriada o por acuerdo homologado, con beneficiarios menores de edad o incapaces.',
+      'Adeudar más de tres cuotas, enteras o en parte, provisorias o definitivas. La pensión tiene que estar fijada por sentencia firme o por un acuerdo que aprobó el juez, para un menor de 21 años o una persona con discapacidad de cualquier edad.',
     article: 'Ley 17.957 art. 2, en la redacción dada por la Ley 20.212',
   },
   {
     key: 'intimacion',
     label: 'Nunca de sorpresa: primero hay intimación judicial',
     detail:
-      'La inscripción exige intimación judicial previa, y no procede si el obligado acredita carecer transitoriamente de recursos para pagar. Tampoco procede mientras esté pendiente de resolución definitiva una acción de reducción o exoneración.',
+      'La inscripción exige intimación judicial previa, y no procede si el obligado acredita carecer transitoriamente de recursos para pagar. Tampoco procede si antes había pedido que le bajen o le quiten la pensión y el juez todavía no resolvió.',
     article: 'Ley 17.957 art. 2',
   },
   {
@@ -303,7 +401,7 @@ export const REGISTRY_RULES: readonly RegistryRule[] = [
     key: 'duracion',
     label: `Dura ${REGISTRY_YEARS} años, o hasta que se pague`,
     detail:
-      'La inscripción tiene una duración de cinco años y al vencer se da de baja de oficio. Acreditado el pago de la deuda, la cancelación es inmediata.',
+      'La inscripción tiene una duración de cinco años y al vencer se da de baja de oficio. Si se prueba el pago, o si lo pide quien la había solicitado, el juez la da de baja enseguida. Si a los cinco años sigue la deuda, puede ordenar que lo inscriban otra vez.',
     article: 'Ley 17.957 art. 7',
   },
 ]
@@ -334,9 +432,9 @@ export const CHILD_SUPPORT_NOT_PUBLISHED: readonly WithheldClaim[] = [
     why: 'No hay estadística oficial publicada de cuotas fijadas. Un número redondo acá sería inventado, y funcionaría como ancla en una negociación real.',
   },
   {
-    key: 'penal',
-    claim: 'La pena de cárcel por no pagar.',
-    why: 'La figura se menciona todo el tiempo, pero no pudimos verificar su artículo vigente contra el texto oficial. Antes que citar mal una norma penal, no se afirma nada.',
+    key: 'defensoria',
+    claim: 'Hasta cuánto podés ganar para que te atienda la Defensoría Pública.',
+    why: 'El Poder Judicial pide una declaración jurada de ingresos y bienes, pero no encontramos el tope vigente en su sitio. Preguntalo por teléfono antes de ir.',
   },
 ]
 
@@ -353,7 +451,29 @@ export const CHILD_SUPPORT_FAQ: readonly ChildSupportFaq[] = [
   {
     question: '¿Qué porcentaje del sueldo es la pensión alimenticia en Uruguay?',
     answer:
-      'Ninguno fijo. El artículo 46 del Código de la Niñez y la Adolescencia manda que la prestación sea proporcional a las posibilidades económicas del obligado y a las necesidades del beneficiario, y el juez la fija en cada caso. El porcentaje que circula no está en la ley.',
+      'Ninguno fijo. El artículo 46 del Código de la Niñez y la Adolescencia manda que la prestación sea proporcional a las posibilidades económicas del obligado y a las necesidades del beneficiario, y el juez la fija en cada caso. El porcentaje que circula no está en la ley.\n' +
+      '- Lo que sí tiene tope: se puede retener hasta la mitad de los ingresos por mes (CNA art. 59).',
+  },
+  {
+    question: '¿Hay que hacer algún trámite en el BPS para cobrarla?',
+    answer:
+      'No. El juzgado le manda la orden al BPS y el BPS avisa a la empresa, que retiene la plata.\n' +
+      '- Si cambia de trabajo: el BPS avisa a la empresa nueva, sin otro trámite.\n' +
+      '- Si la empresa no paga: se reclama a la empresa o por el juzgado, con tu abogado.',
+  },
+  {
+    question: '¿Desde cuándo se debe la pensión?',
+    answer:
+      'Desde el día en que se presenta la demanda, no desde la sentencia (CNA art. 48). Si la acordaron sin juicio, desde la fecha que pactaron.',
+  },
+  {
+    question: '¿Sirve un acuerdo firmado entre los padres?',
+    answer:
+      'Conviene que lo apruebe el juez. Una transacción sobre pensiones futuras, donde cada parte cede algo, no tiene efecto hasta que el juez la aprueba (CNA art. 54). Además, sin esa aprobación no hay retención por el BPS ni registro de deudores.',
+  },
+  {
+    question: '¿Se puede ir preso por no pagar la pensión?',
+    answer: `Puede pasar, pero no es automático. El artículo 279 BIS del Código Penal castiga con ${PENAL_MONTHS.min} a ${PENAL_MONTHS.max} meses de prisión a quien omite a propósito sus deberes de asistencia y pone en peligro la salud del hijo. Usar maniobras para no pagar es un agravante.`,
   },
   {
     question: '¿Hay un mínimo legal?',
@@ -370,6 +490,11 @@ export const CHILD_SUPPORT_FAQ: readonly ChildSupportFaq[] = [
       'Sólo si para los padres o adoptantes es imposible o insuficiente. Ahí el artículo 51 llama a los ascendientes más próximos, con preferencia los del progenitor obligado. Si hay varios obligados del mismo grado, la obligación se divide en proporción a la capacidad económica de cada uno.',
   },
   {
+    question: '¿Se corta sola cuando el hijo cumple 21?',
+    answer:
+      'No. Quien paga tiene que pedir el cese en el juzgado que la fijó, con la partida de nacimiento. Mientras el juez no lo decrete, la retención sigue (CNA art. 56).',
+  },
+  {
     question: '¿Se puede renunciar a la pensión en un acuerdo entre las partes?',
     answer:
       'El derecho a pedir alimentos no puede renunciarse ni cederse (CNA art. 52). La excepción es puntual: las cuotas ya atrasadas sí pueden renunciarse, y el derecho a demandarlas se transmite por causa de muerte (CNA art. 53).',
@@ -380,7 +505,8 @@ export const CHILD_SUPPORT_FAQ: readonly ChildSupportFaq[] = [
       `Se le puede retener o embargar el sueldo y, si adeuda más de ${REGISTRY_OVERDUE_INSTALMENTS} cuotas con intimación judicial previa, procede la inscripción en el registro de deudores alimentarios morosos.\n` +
       '- Retención judicial: la que es por pensión alimenticia tiene prioridad sobre cualquier otra retención del sueldo (Ley 17.829 art. 1).\n' +
       '- Embargo: puede llegar a la mitad cuando la pensión es de menores servida por sus ascendientes (CGP art. 381).\n' +
-      `- Efecto del registro: durante ${REGISTRY_YEARS} años ningún banco puede darle crédito, abrirle cuenta ni emitirle tarjeta (Leyes 17.957 y 18.244).`,
+      `- Efecto del registro: durante ${REGISTRY_YEARS} años ningún banco puede darle crédito, abrirle cuenta ni emitirle tarjeta (Leyes 17.957 y 18.244).\n` +
+      '- Otras medidas del juez: suspender la libreta de conducir hasta seis meses y cerrar las fronteras (CNA art. 60).',
   },
   {
     question: '¿El registro de deudores alimentarios morosos es el Clearing?',
@@ -404,6 +530,10 @@ export const CHILD_SUPPORT_SOURCES: readonly ChildSupportSource[] = [
     url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/47',
   },
   {
+    label: 'CNA art. 48 — se debe desde la demanda; art. 49 — la pensión provisoria',
+    url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/48',
+  },
+  {
     label: 'CNA art. 50 — beneficiarios: niños, adolescentes y mayores de 18 y menores de 21',
     url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/50',
   },
@@ -418,6 +548,50 @@ export const CHILD_SUPPORT_SOURCES: readonly ChildSupportSource[] = [
   {
     label: 'CNA art. 53 — las pensiones atrasadas sí pueden renunciarse',
     url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/53',
+  },
+  {
+    label: 'CNA art. 55 — aumento y reducción cuando cambia la situación',
+    url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/55',
+  },
+  {
+    label: 'CNA art. 56 — cuándo termina y cómo se pide el cese a los 21 años',
+    url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/56',
+  },
+  {
+    label: 'CNA art. 57 — intimación judicial y aviso a la Fiscalía',
+    url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/57',
+  },
+  {
+    label: 'CNA art. 58 — qué cuenta como ingreso y la declaración jurada',
+    url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/58',
+  },
+  {
+    label: 'CNA art. 59 — hasta la mitad de los ingresos; art. 60 — libreta, fronteras y embargo',
+    url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/60',
+  },
+  {
+    label: 'CNA art. 64 — qué juzgado es competente',
+    url: 'https://www.impo.com.uy/bases/codigo-ninez-adolescencia/17823-2004/64',
+  },
+  {
+    label: 'Código Penal, art. 279 BIS — omisión de los deberes de la patria potestad',
+    url: 'https://www.impo.com.uy/bases/codigo-penal/9155-1933/279-BIS',
+  },
+  {
+    label: 'Ley 19.480 — el registro de obligados alimentarios del BPS y la retención',
+    url: 'https://www.impo.com.uy/bases/leyes/19480-2017',
+  },
+  {
+    label: 'BPS — registro de pensiones alimenticias (RENOA): cómo funciona la retención',
+    url: 'https://www.bps.gub.uy/19135/registro-de-pensiones-alimenticias-para-menores-y-mayores-con-discapacidad.html',
+  },
+  {
+    label: 'BPS — reclamos de retención judicial por pensión alimenticia',
+    url: 'https://www.bps.gub.uy/20153/reclamos-de-retencion-judicial-por-pension-alimenticia.html',
+  },
+  {
+    label: 'Poder Judicial — Defensorías Públicas de todo el país, con dirección y teléfono',
+    url: 'https://www.poderjudicial.gub.uy/institucional/defensorias-publicas',
   },
   {
     label:
@@ -437,5 +611,9 @@ export const CHILD_SUPPORT_SOURCES: readonly ChildSupportSource[] = [
   {
     label: 'Código General del Proceso (Ley 15.982), art. 381 — topes del embargo sobre el sueldo',
     url: 'https://www.impo.com.uy/bases/codigo-general-proceso/15982-1988/381',
+  },
+  {
+    label: 'CGP art. 294 — sin conciliación previa; arts. 338 y 346 — plazo y audiencia única',
+    url: 'https://www.impo.com.uy/bases/codigo-general-proceso/15982-1988/346',
   },
 ]
