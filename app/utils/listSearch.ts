@@ -45,10 +45,12 @@ export function searchList<Entry, Key extends string>(
     values: new Map(filters.map(filter => [filter.key, filter.valuesOf(entry)])),
   }))
   type Row = (typeof rows)[number]
+  const chosen = filters
+    .filter(({ key }) => query[key])
+    .map(({ key, all }) => ({ key, all, wanted: multiFilterList(query[key]) }))
   const passes = (row: Row, except?: Key): boolean =>
-    filters.every(({ key, all }) => {
-      if (key === except || !query[key]) return true
-      const wanted = multiFilterList(query[key])
+    chosen.every(({ key, all, wanted }) => {
+      if (key === except) return true
       const has = (value: string) => row.values.get(key)!.some(item => item.value === value)
       return all ? wanted.every(has) : wanted.some(has)
     })

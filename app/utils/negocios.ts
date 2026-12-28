@@ -284,8 +284,14 @@ const featuresOf = (entry: NegocioEntry): string[] => [
 ]
 
 const departmentLabels = new Map(EMPRENDIMIENTO_DEPARTAMENTOS.map(item => [item.slug, item.label]))
-const placeOption = (text: string | null) =>
-  text ? [{ value: slugOf(text), label: placeLabel(text) }] : []
+/** Unos cientos de lugares para miles de negocios: cada uno se escribe una vez. */
+const placeOptions = new Map<string, readonly [{ value: string; label: string }]>()
+function placeOption(text: string | null): { value: string; label: string }[] {
+  if (!text) return []
+  const known = placeOptions.get(text) ?? [{ value: slugOf(text), label: placeLabel(text) }]
+  placeOptions.set(text, known)
+  return [...known]
+}
 /** Los filtros de lista de un rubro: los servicios son los suyos. */
 function listFilters(rubro: NegocioRubro): readonly ListFilter<NegocioEntry, NegociosFilterKey>[] {
   const named = (labels: Readonly<Record<string, string>>, keys: readonly string[]) =>
@@ -382,29 +388,45 @@ export const negociosChips = (
   facets: NegociosFacets
 ): ListChip<NegociosFilterKey>[] => listChips(listFilters(rubro), query, facets)
 
-const byName = (a: NegocioEntry, b: NegocioEntry) => a.name.localeCompare(b.name, 'es')
+const spanish = new Intl.Collator('es')
+const byName = (a: NegocioEntry, b: NegocioEntry) => spanish.compare(a.name, b.name)
 const score = (entry: NegocioEntry) => placeScore(entry.rating, entry.reviews)
-const SORTERS: Record<string, (a: NegocioEntry, b: NegocioEntry) => number> = {
+type Compare = (a: NegocioEntry, b: NegocioEntry) => number
+const SORTERS: Record<string, Compare> = {
   destacados: (a, b) => score(b) - score(a) || byName(a, b),
   opiniones: (a, b) => b.reviews - a.reviews || byName(a, b),
   nombre: byName,
 }
+/** Todos en un orden, con los cerrados al final. Una vez por documento: filtrar no cambia el orden. */
+const sortedBy = new WeakMap<NegociosSnapshot, Map<string, NegocioEntry[]>>()
+function entriesBy(snapshot: NegociosSnapshot, order: string): NegocioEntry[] {
+  const orders = sortedBy.get(snapshot) ?? new Map<string, NegocioEntry[]>()
+  sortedBy.set(snapshot, orders)
+  const known = orders.get(order)
+  if (known) return known
+  const compare = SORTERS[order]!
+  const sorted = [...snapshot.entries].sort(
+    (a, b) => Number(a.closedForNow) - Number(b.closedForNow) || compare(a, b)
+  )
+  orders.set(order, sorted)
+  return sorted
+}
+
 function searchNegocios(
   snapshot: NegociosSnapshot | null,
   rubro: NegocioRubro,
   zone: NegocioZone | null,
   query: NegociosQuery
 ) {
-  const entries = (snapshot?.entries ?? []).filter(entry => inZone(entry, zone))
+  const entries = (snapshot ? entriesBy(snapshot, query.orden) : []).filter(entry =>
+    inZone(entry, zone)
+  )
   const { found, facets } = searchList(entries, listFilters(rubro), query, entry =>
     [entry.name, entry.address, entry.barrio, entry.locality, entry.department]
       .filter(Boolean)
       .join(' ')
   )
-  const sorted = found.sort(
-    (a, b) => Number(a.closedForNow) - Number(b.closedForNow) || SORTERS[query.orden]!(a, b)
-  )
-  return { entries, found: sorted, facets }
+  return { entries, found, facets }
 }
 
 // ---------------------------------------------------------------------------

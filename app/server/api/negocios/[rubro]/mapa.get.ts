@@ -1,4 +1,4 @@
-// Todos los negocios de una búsqueda, cada uno con lo que dibuja su tarjeta (hasta unos mil): elegir uno en
+// Todos los negocios de una búsqueda, cada uno con lo que dibuja su tarjeta (hasta unos miles, 100 KB comprimidos): elegir uno en
 // el mapa o verlo en la lista del costado no pide nada más.
 import { type NegociosMapResponse, negociosMap } from '../../../../utils/negocios'
 import { negociosCacheControl, negociosRequest, readNegocios } from '../../../utils/negocios'
