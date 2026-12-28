@@ -1,0 +1,67 @@
+{
+  "slug": "spotheon",
+  "status": "published",
+  "name": "Spotheon",
+  "url": "https://spotheon.app/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Mapa abierto donde cualquiera puede dejar una nota en un lugar. Ya trae descuentos con tarjeta, ofertas de trabajo y baños públicos de Uruguay.",
+  "tagline": "un mapa para dejar y leer notas en cada lugar",
+  "howItWorks": [
+    {
+      "title": "Recorré el mapa",
+      "text": "Cada número junta las notas de una zona. Lo tocás para acercarte y abrís un marcador para leer la nota."
+    },
+    {
+      "title": "Filtrá lo que buscás",
+      "text": "Podés dejar sólo un grupo, como empleos, beneficios o baños públicos, y filtrar también por fecha, emoji o autor."
+    },
+    {
+      "title": "Mirá lo que tenés cerca",
+      "text": "«Notas Cercanas» muestra las notas en una lista según tu ubicación."
+    },
+    {
+      "title": "Dejá tu nota",
+      "text": "Con una cuenta escribís la nota, le ponés un emoji y un grupo, y elegís el punto en el mapa."
+    }
+  ],
+  "features": [
+    "Grupos de empleos, beneficios con tarjeta y baños públicos",
+    "Vista de mapa y lista de notas cercanas",
+    "Notas públicas, privadas o sólo para quien tiene el enlace",
+    "Fecha de vencimiento opcional para cada nota",
+    "Enlace para compartir el mapa con los filtros puestos",
+    "Código QR y vista de realidad aumentada para las notas"
+  ],
+  "audience": "Para quien quiere ver qué hay cerca o dejar un dato útil en un punto del mapa.",
+  "priceKind": null,
+  "uruguayBy": "hilo",
+  "origin": "Su web no dice de dónde es quien la hace; la presentó en r/CharruaDevs.",
+  "originSource": "https://www.reddit.com/r/CharruaDevs/comments/1yruip2/",
+  "note": "Quien la hace cargó los descuentos y los empleos desde otras fuentes: confirmá cada uno con el banco o en el aviso original.",
+  "faq": [
+    {
+      "q": "¿Hace falta una cuenta?",
+      "a": "Para mirar el mapa, no. Para dejar notas o comentar hay que iniciar sesión con Google o con un correo."
+    },
+    {
+      "q": "¿Todos ven mis notas?",
+      "a": "Lo elegís en cada nota. Una pública la ve todo el mundo, una no listada se abre sólo con el enlace o el código QR, y una privada la ves sólo vos."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Web de Spotheon",
+      "url": "https://spotheon.app/",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "Presentación en r/CharruaDevs",
+      "url": "https://www.reddit.com/r/CharruaDevs/comments/1yruip2/",
+      "readAt": "2026-12-28"
+    }
+  ],
+  "verifiedAt": "2026-12-28"
+}
