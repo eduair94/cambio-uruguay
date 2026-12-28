@@ -1,0 +1,86 @@
+{
+  "slug": "global-command",
+  "status": "published",
+  "name": "Global Command: Water Conflict 2030",
+  "url": "https://blackhawk-studios.com/es/juegos/global-command/",
+  "urlLabel": "Ver el juego y descargarlo",
+  "platforms": [
+    "windows",
+    "linux"
+  ],
+  "category": "juegos",
+  "genre": "estrategia",
+  "summary": "Estrategia en tiempo real sobre una guerra mundial por el agua: armás una base, elegís un país y peleás en lugares reales, entre ellos la rambla de Punta Carretas.",
+  "tagline": "estrategia en tiempo real en Punta Carretas",
+  "howItWorks": [
+    {
+      "title": "Elegís un país",
+      "text": "Hay más de cien, cada uno con su bandera, sus vehículos y una ventaja propia. Uruguay está."
+    },
+    {
+      "title": "Armás la base",
+      "text": "Arrancás con un cuartel general y un comandante. Sacás agua, acero y combustible, y levantás fábricas."
+    },
+    {
+      "title": "Dirigís o peleás",
+      "text": "Mandás el ejército desde arriba o tomás el control de un soldado, un tanque, un avión o un barco."
+    },
+    {
+      "title": "Cuidás al comandante",
+      "text": "Si muere, perdés la partida."
+    }
+  ],
+  "features": [
+    "Mapas hechos con calles y costas reales",
+    "Edificios que dan refugio y se derrumban",
+    "Partidas contra la computadora",
+    "Salas en línea de 2 a 8 jugadores",
+    "Una guerra global que comparten todos los jugadores",
+    "En español, inglés, francés, portugués, coreano y chino"
+  ],
+  "audience": "Para quien disfruta los juegos de estrategia clásicos y tiene una computadora con una placa de video reciente.",
+  "price": "Es gratis y no tiene compras dentro del juego.",
+  "priceKind": "gratis",
+  "publisher": "Blackhawk Studios, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que el estudio está en Montevideo, Uruguay, y que el juego se hizo acá.",
+  "originSource": "https://blackhawk-studios.com/prensa/",
+  "note": "Es una versión temprana, con errores por corregir. Windows puede mostrar un aviso al instalarlo, porque el estudio todavía no firma sus programas.",
+  "faq": [
+    {
+      "q": "¿Necesito crear una cuenta?",
+      "a": "No para jugar contra la computadora: podés entrar como invitado. La cuenta guarda tu historial y tu lugar en la clasificación."
+    },
+    {
+      "q": "¿Qué computadora hace falta?",
+      "a": "Windows de 64 bits y una placa de video compatible con DirectX 12. El estudio estima 16 GB de memoria, pero aclara que probó pocas computadoras. La versión para Linux es experimental."
+    },
+    {
+      "q": "¿Está hecho con inteligencia artificial?",
+      "a": "En parte. El estudio dice que el código, las voces, los textos y parte del arte se hicieron con ayuda de esas herramientas, bajo su dirección."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Global Command: la página del juego",
+      "url": "https://blackhawk-studios.com/es/juegos/global-command/",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "Blackhawk Studios: datos para la prensa",
+      "url": "https://blackhawk-studios.com/prensa/",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "Global Command en itch.io",
+      "url": "https://blackhawkstudios.itch.io/global-command",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "Global Command: primeros pasos",
+      "url": "https://blackhawk-studios.com/es/wiki/primeros-pasos/",
+      "readAt": "2026-12-28"
+    }
+  ],
+  "verifiedAt": "2026-12-28"
+}

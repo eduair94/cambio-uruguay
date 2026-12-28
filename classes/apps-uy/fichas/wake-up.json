@@ -1,0 +1,72 @@
+{
+  "slug": "wake-up",
+  "status": "published",
+  "name": "Wake Up",
+  "url": "https://wakeuptracker.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Registro diario de hábitos: marcás lo que cumpliste, anotás cómo te sentiste y le ponés un puntaje al día, para ver después qué hábitos coinciden con tus mejores días.",
+  "tagline": "para ver qué hábitos te hacen bien",
+  "howItWorks": [
+    {
+      "title": "Marcás tus hábitos",
+      "text": "Elegís cuáles seguir, por día o por semana, y tildás los que cumpliste."
+    },
+    {
+      "title": "Anotás el día",
+      "text": "Sumás las emociones y un puntaje del 1 al 10."
+    },
+    {
+      "title": "Mirás tus rachas",
+      "text": "La app calcula solas las rachas diarias y semanales, y guarda la mejor."
+    },
+    {
+      "title": "Buscás patrones",
+      "text": "Con el plan pago ves qué hábitos coinciden con tus días de mejor puntaje."
+    }
+  ],
+  "features": [
+    "Hábitos diarios y semanales",
+    "Emociones y puntaje de cada día",
+    "Rachas calculadas solas",
+    "Se instala en el celular o la computadora",
+    "Estadísticas por mes y por año, en el plan pago",
+    "Asistente que responde con tus datos, en el plan pago"
+  ],
+  "audience": "Quien quiere sostener hábitos y llevar un registro corto de sus días.",
+  "price": "Es gratis hasta 5 hábitos. El plan Premium cuesta $ 200 por mes, se paga con Mercado Pago y se renueva solo.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que la desarrollan y la operan desde Uruguay.",
+  "originSource": "https://wakeuptracker.com/politicas",
+  "note": "Es un registro personal, no un servicio de salud. Las estadísticas y el asistente sólo están en el plan pago.",
+  "faq": [
+    {
+      "q": "¿Dónde quedan mis datos?",
+      "a": "Su política dice que los hábitos se guardan en servidores de Estados Unidos, que no vende los datos y que el equipo no los mira salvo que se lo pidas para darte soporte."
+    },
+    {
+      "q": "¿Se pueden borrar?",
+      "a": "Sí. Según su política, si eliminás la cuenta se borra todo de forma permanente e inmediata."
+    },
+    {
+      "q": "¿Está en las tiendas de aplicaciones?",
+      "a": "Su web no enlaza ninguna. Se usa desde el navegador y se puede instalar desde ahí."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Wake Up: qué incluye y planes",
+      "url": "https://wakeuptracker.com/inicio",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "Wake Up: políticas de privacidad",
+      "url": "https://wakeuptracker.com/politicas",
+      "readAt": "2026-12-28"
+    }
+  ],
+  "verifiedAt": "2026-12-28"
+}

@@ -1,0 +1,86 @@
+{
+  "slug": "resvora",
+  "status": "published",
+  "name": "Resvora",
+  "url": "https://www.resvora.com/",
+  "platforms": [
+    "web"
+  ],
+  "category": "negocios",
+  "summary": "Agenda en línea para quienes trabajan por turnos: armás tus horarios, compartís un enlace y tus clientes reservan solos, sin mensajes de ida y vuelta.",
+  "tagline": "para que tus clientes reserven solos",
+  "howItWorks": [
+    {
+      "title": "Creás tu cuenta",
+      "text": "El plan gratis no pide tarjeta."
+    },
+    {
+      "title": "Configurás la agenda",
+      "text": "Definís días, horarios y duración de los turnos. También podés bloquear feriados o vacaciones."
+    },
+    {
+      "title": "Compartís tu enlace",
+      "text": "Tus clientes eligen un horario libre desde ahí."
+    },
+    {
+      "title": "Llegan los recordatorios",
+      "text": "El sistema les avisa por correo antes del turno."
+    }
+  ],
+  "features": [
+    "Página de reservas con enlace propio",
+    "Recordatorios automáticos por correo",
+    "Conexión con Google Calendar",
+    "Historial de turnos por cliente",
+    "Reglas de cancelación y ausencias",
+    "Varias sedes y profesionales en los planes pagos"
+  ],
+  "audience": "Barberías, peluquerías, centros de estética, profesores particulares y otros profesionales que atienden con turno.",
+  "price": "Tiene un plan gratis con hasta 30 reservas por mes. Los planes pagos cuestan US$ 12 por mes para una persona y US$ 24 para un equipo de dos.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que lo opera un emprendimiento con domicilio en Montevideo, Uruguay.",
+  "originSource": "https://www.resvora.com/terminos",
+  "note": "No devuelve los pagos de la suscripción, salvo cobros duplicados o fallas propias. Conviene probar antes el plan gratis.",
+  "faq": [
+    {
+      "q": "¿Qué le falta al plan gratis?",
+      "a": "Admite un solo profesional y una sede, tiene un tope de 30 reservas por mes y deja la marca de Resvora en tu agenda."
+    },
+    {
+      "q": "¿Cuánto cuesta sumar más profesionales?",
+      "a": "El plan para equipos incluye dos. Según sus términos, cada uno adicional cuesta US$ 10 por mes, hasta un máximo de 12."
+    },
+    {
+      "q": "¿Hay que instalar algo?",
+      "a": "No. Funciona desde el navegador del celular, la tableta o la computadora."
+    },
+    {
+      "q": "¿Puedo cobrar la seña desde ahí?",
+      "a": "Todavía no. Su web dice que los pagos en línea están en desarrollo y que, mientras tanto, cobrás por tus medios de siempre."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Resvora: qué hace",
+      "url": "https://www.resvora.com/",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "Resvora: planes y precios",
+      "url": "https://www.resvora.com/planes",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "Resvora: preguntas frecuentes",
+      "url": "https://www.resvora.com/faq",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "Resvora: términos y condiciones",
+      "url": "https://www.resvora.com/terminos",
+      "readAt": "2026-12-28"
+    }
+  ],
+  "verifiedAt": "2026-12-28"
+}

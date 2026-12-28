@@ -1,0 +1,81 @@
+{
+  "slug": "classback",
+  "status": "published",
+  "name": "ClassBack",
+  "url": "https://classback.app/",
+  "platforms": [
+    "android"
+  ],
+  "android": {
+    "id": "app.classback"
+  },
+  "category": "dia-a-dia",
+  "summary": "App para que una clase junte sus apuntes, dudas y fechas de entrega en un solo lugar, con un espacio por materia, en vez de perderlos en un grupo de mensajes.",
+  "tagline": "para que los apuntes no se pierdan en el chat",
+  "howItWorks": [
+    {
+      "title": "Creás una clase o te unís",
+      "text": "Se entra con un código y con aprobación, así que sólo la ven tus compañeros."
+    },
+    {
+      "title": "Separás por materia",
+      "text": "Cada materia tiene su espacio para apuntes, fotos, archivos PDF y preguntas."
+    },
+    {
+      "title": "Anotás las fechas",
+      "text": "Escritos, deberes y entregas van a un calendario compartido, con recordatorios en el teléfono."
+    }
+  ],
+  "features": [
+    "Un espacio por materia",
+    "Calendario compartido con recordatorios",
+    "Horario de clases por día",
+    "Comentarios y dudas en cada publicación",
+    "Widget con las próximas fechas",
+    "En español, inglés y portugués"
+  ],
+  "audience": "Estudiantes que quieren ordenar el material de su clase. Hay que tener 13 años o más.",
+  "price": "Es gratis y no tiene publicidad.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que la hicieron en Uruguay estudiantes de bachillerato tecnológico de UTU.",
+  "originSource": "https://classback.app/about",
+  "note": "Por ahora la app es sólo para Android. Desde la web no se puede crear una cuenta ni ver las clases.",
+  "faq": [
+    {
+      "q": "¿Es una app de Ceibal?",
+      "a": "No. Ganó los Fondos NODO de Ceibal, que le dan apoyo económico, pero su web aclara que es un proyecto independiente y que Ceibal no accede a los datos de los usuarios."
+    },
+    {
+      "q": "¿Alguien revisa lo que se sube?",
+      "a": "No antes de que se publique. Cualquier usuario puede denunciar un contenido y el equipo de la app decide si lo retira."
+    },
+    {
+      "q": "¿Se puede borrar la cuenta?",
+      "a": "Sí, desde los ajustes de la app. Si creaste una clase, pasa a otro miembro."
+    }
+  ],
+  "sources": [
+    {
+      "label": "ClassBack: presentación",
+      "url": "https://classback.app/",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "ClassBack: sobre nosotros",
+      "url": "https://classback.app/about",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "ClassBack: términos y condiciones",
+      "url": "https://classback.app/terms",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "ClassBack en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=app.classback",
+      "readAt": "2026-12-28"
+    }
+  ],
+  "verifiedAt": "2026-12-28"
+}

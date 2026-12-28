@@ -1,0 +1,78 @@
+{
+  "slug": "cmd-licita",
+  "status": "published",
+  "name": "CMD Licita",
+  "url": "https://licita.cmdtech.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "negocios",
+  "summary": "Busca los llamados del Estado uruguayo que coinciden con lo que vende tu empresa, explica cada pliego con inteligencia artificial y avisa de los cambios hasta la adjudicación.",
+  "tagline": "para presentarte a licitaciones del Estado",
+  "howItWorks": [
+    {
+      "title": "Pedís la prueba",
+      "text": "Dejás tus datos en un formulario y te crean la cuenta en menos de un día hábil, según su web."
+    },
+    {
+      "title": "Contás qué vendés",
+      "text": "Elegís los rubros de tu empresa y el radar muestra los llamados abiertos que coinciden."
+    },
+    {
+      "title": "Leés el pliego resumido",
+      "text": "Marca requisitos, garantías, documentos, fechas y riesgos, con la cita del pliego. También podés hacerle preguntas."
+    },
+    {
+      "title": "Seguís la licitación",
+      "text": "Un tablero junta tareas, calendario y alertas por correo cuando hay aclaraciones, prórrogas o adjudicación."
+    }
+  ],
+  "features": [
+    "Radar de llamados de ARCE por rubro",
+    "Resumen del pliego con la cita de cada dato",
+    "Preguntas sobre el pliego y sus circulares",
+    "Tareas, calendario y alertas por correo",
+    "Quién gana en tu rubro y a qué precio unitario",
+    "Revisión de ofertas y simulación del resultado"
+  ],
+  "audience": "Empresas que le venden al Estado uruguayo o quieren empezar a hacerlo.",
+  "price": "Tiene un mes de prueba gratis, sin tarjeta. Después cuesta US$ 49, US$ 149 o US$ 349 por mes más IVA, según cuánto uses la inteligencia artificial.",
+  "priceKind": "pago",
+  "publisher": "CMD Tech, según sus términos",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que lo opera la marca CMD Tech, con domicilio en Montevideo, Uruguay.",
+  "originSource": "https://licita.cmdtech.uy/terminos",
+  "note": "No es de ARCE ni de ningún organismo público. Sus términos piden verificar plazos, requisitos y documentos en el sitio oficial antes de ofertar.",
+  "faq": [
+    {
+      "q": "¿Puedo entrar apenas me registro?",
+      "a": "No. Pedís la prueba con un formulario y esperás a que te creen la cuenta. Después entrás con un enlace que llega a tu correo, sin contraseña."
+    },
+    {
+      "q": "¿Qué pasa si llego al tope de inteligencia artificial?",
+      "a": "Se pausan los análisis hasta el mes siguiente o hasta que pases a un plan mayor. El radar, el seguimiento y las alertas siguen andando."
+    },
+    {
+      "q": "¿Adónde van los documentos que analiza?",
+      "a": "Su política de privacidad dice que se envían a un proveedor externo de inteligencia artificial para generar la respuesta y que los datos de cada empresa sólo los ven sus usuarios."
+    }
+  ],
+  "sources": [
+    {
+      "label": "CMD Licita: qué hace, planes y preguntas",
+      "url": "https://licita.cmdtech.uy/",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "CMD Licita: términos y condiciones",
+      "url": "https://licita.cmdtech.uy/terminos",
+      "readAt": "2026-12-28"
+    },
+    {
+      "label": "CMD Licita: política de privacidad",
+      "url": "https://licita.cmdtech.uy/privacidad",
+      "readAt": "2026-12-28"
+    }
+  ],
+  "verifiedAt": "2026-12-28"
+}
