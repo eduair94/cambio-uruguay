@@ -501,12 +501,10 @@ const review = useDirectoryReview<EquiparProductoPublic>({
 </script>
 
 <style scoped>
-/* The count wraps inside its own column, so «Ordenar» stays on the title's line. */
-@media (min-width: 960px) {
-  .eq-toolbar__title {
-    flex: 1 1 0;
-    min-width: 0;
-  }
+/* The count wraps inside its own column, so «Avisarme» and «Ordenar» stay on the title's line. */
+.eq-toolbar__title {
+  flex: 1 1 0;
+  min-width: 160px;
 }
 .eq-sort {
   max-width: 240px;
