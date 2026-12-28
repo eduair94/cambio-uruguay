@@ -112,7 +112,67 @@ export const PLACE_CORRECTIONS: readonly PlaceCorrection[] = [
     source: 'https://altercambio.com.uy/',
     verifiedAt: '2026-12-25',
   },
+  {
+    // Stored with the point of the other Misiones branch (1482, cambilex-121), a block away.
+    origin: 'cambilex',
+    id: 'cambilex-140',
+    address: 'Misiones 1414 entre Rincón y 25 de mayo',
+    observed: { lat: -34.9062695, lng: -56.20666449999999, dept: 'MONTEVIDEO' },
+    lat: -34.906755,
+    lng: -56.206347,
+    source: 'https://goo.gl/maps/QJsXnR4N9tNzGeF38',
+    verifiedAt: '2026-12-28',
+  },
+  {
+    // Stored with the point of «Bergalli y Santa Teresa» (cambilex-38), 430 m away. Google Maps
+    // has this one with the same phone as the row.
+    origin: 'cambilex',
+    id: 'cambilex-50',
+    address: 'Sarandí s/n esq. Román Bergalli',
+    observed: { lat: -34.9047746, lng: -54.9532083, dept: 'MALDONADO' },
+    lat: -34.9046477,
+    lng: -54.9578847,
+    source: 'https://goo.gl/maps/q5WkCeEDvmn4EereA',
+    verifiedAt: '2026-12-28',
+  },
 ]
+
+interface DuplicateBranch {
+  origin: string
+  id: string
+  address: string
+  /** The row of the same counter that stays. */
+  sameAs: { id: string; address: string }
+  source: string
+  verifiedAt: string
+}
+
+/** One counter the BCU lists twice. Only when the casa's own site lists it once. */
+export const DUPLICATE_BRANCHES: readonly DuplicateBranch[] = [
+  {
+    // Same address, same two phones. The casa lists one branch there, «Carrasco».
+    origin: 'cambio_sir',
+    id: '2557-14',
+    address: 'Avenida Arocena 1649 local 003',
+    sameAs: { id: '2557-3', address: 'Avda. Arocena 1649 Local 003' },
+    source: 'https://www.cambiosir.com.uy/',
+    verifiedAt: '2026-12-28',
+  },
+]
+
+/** Drops the repeated row, and only while both rows still say what they said when verified. */
+export function dropDuplicateBranches<T extends { origin: string; id: string; address: string }>(
+  branches: readonly T[]
+): T[] {
+  const has = (origin: string, id: string, address: string) =>
+    branches.some(
+      b => b.origin === origin && b.id === id && normalize(b.address) === normalize(address)
+    )
+  const repeated = DUPLICATE_BRANCHES.filter(
+    d => has(d.origin, d.id, d.address) && has(d.origin, d.sameAs.id, d.sameAs.address)
+  )
+  return branches.filter(b => !repeated.some(d => d.origin === b.origin && d.id === b.id))
+}
 
 interface BankHoursCorrection {
   id: string

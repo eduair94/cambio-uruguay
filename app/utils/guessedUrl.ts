@@ -67,6 +67,9 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/herramientas/calculadora-de-sueldo-liquido': '/herramientas/calculadora-sueldo-liquido',
   // Agregados el 2026-12-10, mismo origen (GA4, título «Página no encontrada», 28 días).
   '/euro': '/cotizacion/euro',
+  // El BCU lista dos veces este local (`DUPLICATE_BRANCHES`): queda una sola ficha (2026-12-28).
+  '/sucursal/cambio-sir-avenida-arocena-1649-local-003':
+    '/sucursal/cambio-sir-avda-arocena-1649-local-003',
   '/alquileres-uruguay/zonas': '/barrios-alquileres-uruguay',
   '/guias/garantia-de-alquiler': '/guias/garantias-de-alquiler-uruguay',
   '/guias/como-leer-una-cotizacion': '/guias/como-leer-cotizacion-dolar',
