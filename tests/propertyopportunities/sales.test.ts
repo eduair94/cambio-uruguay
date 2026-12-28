@@ -19,9 +19,10 @@ const page = (rows: InfoCasasSaleRow[], currentPage = 1, lastPage = 1, total = r
   } } } })}</script></html>`;
 
 describe("InfoCasas sale-only normalization", () => {
-  it("retains own galleries and dimensions without exposing coordinates when the source hides the address", () => {
+  it("retains own galleries and dimensions and keeps the point the portal draws, never the street it hides", () => {
     const fields = { latitude: -34.9, longitude: -56.2, images: [{ image: "https://cdn.infocasas.com.uy/inside.jpg" }], m2Terrace: 8 };
-    expect(toInfoCasasSale(base({ ...fields, showAddress: false }), NOW)).toMatchObject({ geo: null, areas: { built: 55, total: 63, terrace: 8 } });
+    expect(toInfoCasasSale(base({ ...fields, showAddress: false }), NOW)).toMatchObject({ geo: { lat: -34.9, lng: -56.2, precision: "approximate" }, areas: { built: 55, total: 63, terrace: 8 } });
+    expect(toInfoCasasSale(base({ ...fields, showAddress: false }), NOW)).not.toHaveProperty("address");
     const row = toInfoCasasSale(base({ ...fields, showAddress: true }), NOW)!;
     expect(row.images).toHaveLength(2);
     expect(row.geo).toEqual({ lat: -34.9, lng: -56.2, precision: "approximate" });

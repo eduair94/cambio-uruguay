@@ -253,9 +253,16 @@ const REACH = Math.ceil(ASKING_POLICY.nearKm / (CELL * 91.5));
 /** The `limit` cheapest, kept in order while they arrive: a zone has thousands and forty matter. */
 class Nearest {
   readonly items: { point: Point; cost: number }[] = [];
-  constructor(private readonly limit: number) {}
+  /** `oncePerCopy`: the same home listed under two neighbouring barrios is one opinion, its nearest one. */
+  constructor(private readonly limit: number, private readonly oncePerCopy: boolean) {}
   admits(cost: number): boolean { return this.items.length < this.limit || cost <= this.items[this.items.length - 1]!.cost; }
   add(point: Point, cost: number): void {
+    const twin = this.oncePerCopy ? this.items.findIndex(item => item.point.copy === point.copy) : -1;
+    if (twin >= 0) {
+      const kept = this.items[twin]!;
+      if (kept.cost < cost || (kept.cost === cost && kept.point.row.id <= point.row.id)) return;
+      this.items.splice(twin, 1);
+    }
     let at = this.items.length;
     while (at > 0 && (this.items[at - 1]!.cost > cost || (this.items[at - 1]!.cost === cost && this.items[at - 1]!.point.row.id > point.row.id))) at--;
     this.items.splice(at, 0, { point, cost });
@@ -329,7 +336,7 @@ export function buildAskingModel(observations: readonly AskingObservation[]): As
     for (const scope of ["barrio", "localidad", "departamento"] as const) {
       const zone = scopes[scope];
       if (!zone) continue;
-      const own = worth(home, logArea), nearest = new Nearest(ASKING_POLICY.neighbours);
+      const own = worth(home, logArea), nearest = new Nearest(ASKING_POLICY.neighbours, scope === "barrio");
       const consider = (point: Point, unlike: number, elsewhere: boolean) => {
         // The cells also hold the homes of the zone itself, already offered.
         if (elsewhere && point.row.scopes.barrio === zone) return;

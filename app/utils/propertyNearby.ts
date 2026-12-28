@@ -76,6 +76,7 @@ export function rentalNearbyOrigin(row: {
       latitude?: unknown
       longitude?: unknown
       addressHidden?: unknown
+      publicPoint?: { latitude?: unknown; longitude?: unknown }
     }
   }>
 }): PropertyNearbyOrigin | null {
@@ -83,22 +84,14 @@ export function rentalNearbyOrigin(row: {
   if (!point) return null
   const visiblePoints =
     row.offers?.flatMap(({ identity }) => {
-      const own =
-        identity?.version === 1 && identity.addressHidden !== true
-          ? propertyNearbyOrigin(identity.latitude, identity.longitude)
-          : null
+      if (identity?.version !== 1) return []
+      // With a hidden street only the point its portal draws counts, never a raw coordinate.
+      const place = identity.addressHidden === true ? identity.publicPoint : identity
+      const own = propertyNearbyOrigin(place?.latitude, place?.longitude)
       return own ? [own] : []
     }) || []
   if (visiblePoints.some(own => haversineKm(point, own) > 0.1)) return null
-  return row.offers?.some(
-    ({ identity }) =>
-      identity?.version === 1 &&
-      identity.addressHidden !== true &&
-      identity.latitude === point.lat &&
-      identity.longitude === point.lng
-  )
-    ? point
-    : null
+  return visiblePoints.some(({ lat, lng }) => lat === point.lat && lng === point.lng) ? point : null
 }
 export function propertyNearbyDataState(
   dataAsOf: unknown,

@@ -8,7 +8,7 @@
 // mano.
 import axios from "axios";
 import { assessSerp, type SerpAssessment, type SerpFailure } from "./classify";
-import { dataForSeoAuth, probePaidSerp } from "./dataforseo";
+import { dataForSeoAuth, probePaidSerp, resultHost } from "./dataforseo";
 import { failureOf } from "./serpFailure";
 
 const BASE = process.env.SERP_SERVER_URL || "http://127.0.0.1:5112/google/";
@@ -28,6 +28,17 @@ function resultDomain(value: unknown): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * El dominio de un resultado del servidor propio. Google esconde el enlace detrás de su propia
+ * redirección (`google.com/goto`), y ahí el sitio real viene en `domain`. Sin sitio, el resultado
+ * no cuenta: tomarlo por google.com lo haría pasar por un competidor que no existe.
+ */
+function localResultDomain(result: any): string | null {
+  const link = result?.link ?? result?.url;
+  const hidden = typeof link === "string" && link.startsWith("https://www.google.com/goto?");
+  return hidden ? resultHost(result) : resultDomain(result?.link) ?? resultDomain(result?.url);
 }
 
 /**
@@ -53,7 +64,8 @@ export async function probeSerp(
 async function probeLocalSerp(query: string, timeoutMs = 12000): Promise<SerpProbe> {
   try {
     const res = await axios.get(BASE, {
-      params: { query, gl: "uy", lr: "lang_es", num: 8 },
+      // `keep`: acá alcanza con el dominio, así que el servidor no le pide a Google cada enlace.
+      params: { query, gl: "uy", lr: "lang_es", num: 8, hidden_links: "keep" },
       timeout: timeoutMs,
     });
     const data: any = res.data;
@@ -62,7 +74,7 @@ async function probeLocalSerp(query: string, timeoutMs = 12000): Promise<SerpPro
     if (!results.length) return { status: "failed", reason: "empty-results" };
 
     const domains = results
-      .map((r) => resultDomain(r?.link) ?? resultDomain(r?.url))
+      .map(localResultDomain)
       .filter((domain): domain is string => domain !== null);
     if (!domains.length) return { status: "failed", reason: "invalid-response" };
     // `featured_snippet` viene siempre como objeto; lo que dice si existe es que traiga URL.

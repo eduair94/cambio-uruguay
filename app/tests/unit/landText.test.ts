@@ -23,6 +23,7 @@ import {
   landSoilText,
   landSurface,
   landUnitPrice,
+  landFloodNote,
   landWarnings,
   landZonePin,
 } from '../../utils/landText'
@@ -220,6 +221,16 @@ describe('what the card points out', () => {
     expect(landCardMarks(card)).toEqual([])
     expect(landFeatureLabels(card)).toEqual([])
     expect(landSoilText(card)).toBe('')
+  })
+
+  it('says that a flood reading is of the middle of a zone when the advert gives no exact point', () => {
+    const soil = { category: null, instrument: '', flood: 'media' as const, readAt: '' }
+    const geo = { lat: -34.9, lng: -55, precision: 'approximate' as const }
+    expect(landFloodNote(landCardOf({ soil, geo }))).toContain('en el punto que publica el aviso')
+    expect(landFloodNote(landCardOf({ soil, geo: { ...geo, around: true } }))).toContain(
+      'en el centro de esa zona'
+    )
+    expect(landFloodNote(landCardOf({ geo }))).toBe('')
   })
 
   it('puts the reasons first, then the cut, and every warning once', () => {

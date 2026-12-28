@@ -162,7 +162,8 @@ en el popup», amigable para personas mayores. `useListingReview` escribe en `se
 (`cu_sequence_v1:<feed>`) la lista que se ve, sin ocultos y en el orden de la pantalla, con la
 búsqueda, el desplazamiento de páginas y el total; la ficha la lee con `useListingNeighbors` y
 `listing/SequenceNav` la dibuja dos veces: arriba una fila («Volver a los resultados», «Auto 3 de
-48», «Anterior», «Siguiente», 48 px y con palabras) y al final dos tarjetas con foto, título y precio
+48», «Anterior», «Siguiente», 48 px y con palabras; en el teléfono, desde el 28/12/2026, «Volver a los
+resultados» ocupa el lugar de las migas en `listing/Topbar` y la fila queda en una sola línea) y al final dos tarjetas con foto, título y precio
 de adónde llevan. Las flechas del teclado hacen lo mismo salvo dentro de un campo, la galería, unas
 pestañas o un diálogo. Un aviso que no estaba en la lista (un «parecido», un enlace compartido) no
 muestra nada; la lista caduca a las 2 h. Al llegar desde la lista se lee antes de dibujar (sin

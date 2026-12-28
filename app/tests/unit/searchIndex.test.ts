@@ -75,6 +75,18 @@ describe('buildSearchIndex', () => {
 })
 
 describe('searching the real index', () => {
+  // 28/12/2026: ninguna de estas consultas abría una página en producción.
+  it.each([
+    ['contribucion maldonado', 'maldonado'],
+    ['contribucion inmobiliaria canelones', 'canelones'],
+    ['contribucion colonia', 'colonia'],
+    ['contribucion punta del este', 'maldonado'],
+  ])('«%s» opens the page of its department', (query, slug) => {
+    expect(scoreDocs(query, buildSearchIndex(ctx))[0]?.doc.to).toBe(
+      `/contribucion-inmobiliaria-uruguay/${slug}`
+    )
+  })
+
   const docs = buildSearchIndex(ctx)
 
   it('finds the loans page by a Spanish synonym', () => {

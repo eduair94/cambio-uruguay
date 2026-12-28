@@ -5,7 +5,9 @@
     y con el dedo grande (dueño, 12/12/2026): los botones dicen en palabras adónde llevan, miden
     48 px, y «Auto 3 de 48» dice dónde se está sin tener que adivinarlo.
 
-    `bar`: arriba de todo, una fila — volver a la búsqueda, la posición y las dos flechas.
+    `bar`: arriba, una fila — volver a la búsqueda, la posición y las dos flechas. En el teléfono, las
+    dos flechas con la posición en el medio: «Volver a los resultados» va en el renglón de
+    `ListingTopbar` (su prop `back`), con el botón de compartir.
     `cards`: al final de la ficha, quien leyó hasta abajo sigue con el anterior o el siguiente sin
     volver a subir; cada tarjeta muestra la foto, el título y el precio de adónde lleva.
   -->
@@ -25,7 +27,11 @@
         >Volver a los resultados</VBtn
       >
       <div class="listing-seq__steps">
-        <span class="listing-seq__where" aria-live="polite">{{ where }}</span>
+        <!-- El sustantivo no entra entre los dos botones de un teléfono; quien escucha lo oye igual. -->
+        <p class="listing-seq__where" aria-live="polite">
+          <span class="listing-seq__noun">{{ `${capitalNoun} ` }}</span
+          ><span>{{ position }}</span>
+        </p>
         <VBtn
           :to="neighbors.prev ? to(neighbors.prev.key) : undefined"
           :disabled="!neighbors.prev"
@@ -56,7 +62,7 @@
     <template v-else>
       <h2 class="cu-block-title mb-1">Seguí con tu búsqueda</h2>
       <p class="listing-seq__lead">
-        Estás en el {{ where.toLowerCase() }}.
+        Estás en el {{ `${noun} ${position}` }}.
         <NuxtLink :to="neighbors.back" class="cu-link">Volver a los resultados</NuxtLink>
       </p>
       <div class="listing-seq__cards">
@@ -144,10 +150,10 @@ const props = withDefaults(
 const emit = defineEmits<{ step: [direction: 'prev' | 'next'] }>()
 
 const capitalNoun = computed(() => props.noun.charAt(0).toUpperCase() + props.noun.slice(1))
-const where = computed(() => {
-  const { position, total } = props.neighbors
+const position = computed(() => {
+  const { position: at, total } = props.neighbors
   const of = total ? ` de ${total.toLocaleString('es-UY')}` : ''
-  return `${capitalNoun.value} ${position.toLocaleString('es-UY')}${of}`
+  return `${at.toLocaleString('es-UY')}${of}`
 })
 /** Sin siguiente cargado pero con más resultados, el botón lleva de vuelta a la lista. */
 const nextTo = computed(() => {
@@ -186,6 +192,7 @@ function cardMeta(item: ListingSequenceItem) {
   gap: 8px;
 }
 .listing-seq__where {
+  margin-block: 0;
   margin-inline-end: 8px;
   font-size: 1rem;
   font-weight: 600;
@@ -256,20 +263,38 @@ function cardMeta(item: ListingSequenceItem) {
 }
 
 @media (max-width: 599.98px) {
-  /* En el teléfono: volver; las dos flechas, cada una la mitad; y la posición centrada debajo,
-     como un paginador. En una fila no entran en 390 px (medido en producción: «Siguiente» quedaba
-     cortado), y «Volver a los resultados» solo ya ocupa 274 px. */
+  /* En el teléfono, un renglón: anterior, la posición y siguiente. Con «Terreno 1 de 65» y «Volver a
+     los resultados» eran tres (136 px) y la foto empezaba a 292 px (medido el 27/12/2026 a 412 px). */
+  .listing-seq__back.v-btn {
+    display: none;
+  }
   .listing-seq__steps {
-    display: contents;
+    flex: 1 1 auto;
+    justify-content: space-between;
   }
   .listing-seq__step.v-btn {
-    flex: 1 1 calc(50% - 8px);
+    flex: none;
+    padding-inline: 12px;
   }
   .listing-seq__where {
     order: 1;
-    flex: 1 1 100%;
     margin: 0;
     text-align: center;
+  }
+  .listing-seq__step:last-child {
+    order: 2;
+  }
+  /* A 360 px, con letra normal, «10 de 1.234» entra en un renglón sólo sin las flechas. */
+  .listing-seq__steps .listing-seq__step :deep(.v-btn__prepend),
+  .listing-seq__steps .listing-seq__step :deep(.v-btn__append) {
+    display: none;
+  }
+  .listing-seq__noun {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   /* Una tarjeta por fila, la siguiente primero: es lo que se busca al terminar de leer. */
   .listing-seq__cards {

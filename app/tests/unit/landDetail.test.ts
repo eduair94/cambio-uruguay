@@ -10,6 +10,7 @@ import {
   landGoneZone,
   landIsSearch,
   landListingNode,
+  landMapTarget,
   landNoComparison,
   landPriceSeries,
   landSeoDescription,
@@ -155,17 +156,29 @@ describe('the comparison', () => {
 
 describe('where it is', () => {
   const zone = landZoneOf('maldonado/la-barra')
-  const geo = (precision: 'approximate' | 'shared') => ({ lat: -34.91, lng: -54.87, precision })
-  it('points at the land only with a point of its own', () => {
+  const geo = (precision: 'approximate' | 'shared', around?: true) => ({
+    lat: -34.91,
+    lng: -54.87,
+    precision,
+    ...(around && { around }),
+  })
+  it('draws what the advert publishes, as exactly as it says it', () => {
     expect(landSpot(landCardOf({ geo: geo('approximate') }), zone)).toMatchObject({
       kind: 'point',
       lat: -34.91,
     })
-    expect(landSpot(landCardOf({ geo: geo('shared') }), zone)).toMatchObject({
-      kind: 'zone',
-      lat: -34.9,
-    })
+    const around = landSpot(landCardOf({ geo: geo('approximate', true) }), zone)
+    expect(around).toEqual({ kind: 'around', lat: -34.91, lng: -54.87, radiusM: 75 })
+    // The point of a whole development: wider, and never the middle of the zone in its place.
+    const shared = landSpot(landCardOf({ geo: geo('shared', true) }), zone)
+    expect(shared).toEqual({ kind: 'shared', lat: -34.91, lng: -54.87, radiusM: 300 })
     expect(landSpot(landCardOf(), zone)).toMatchObject({ kind: 'zone' })
+  })
+  it('opens the map of the search on its pin, or on the marker of its place', () => {
+    expect(landMapTarget(landCardOf({ geo: geo('approximate', true) }))).toBe('infocasas-1')
+    expect(landMapTarget(landCardOf({ geo: geo('shared') }))).toBe('maldonado/la-barra')
+    expect(landMapTarget(landCardOf())).toBe('maldonado/la-barra')
+    expect(landMapTarget(landCardOf({ zone: null }))).toBe('')
   })
   it('draws no map without a point nor a placed zone', () => {
     expect(landSpot(landCardOf(), null)).toBeNull()

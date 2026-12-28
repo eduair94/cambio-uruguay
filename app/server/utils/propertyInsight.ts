@@ -142,6 +142,7 @@ export async function loadRentalInsight(key: string): Promise<PropertyInsight | 
         'offers.identity.latitude': 1,
         'offers.identity.longitude': 1,
         'offers.identity.addressHidden': 1,
+        'offers.identity.publicPoint': 1,
       },
     },
   ])

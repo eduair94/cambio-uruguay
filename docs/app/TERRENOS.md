@@ -71,8 +71,15 @@ se aplica a todo lo guardado sin volver a pedir nada (`--analyze-only`).
 - Un descenso de viviendas entre censos suele ser un límite redibujado: no se publica.
 - El alquiler anual y el de enero son dos cifras y nunca se suman.
 - `roomUsdM2: 1500` es un límite **propio**: no hay costo de construcción por m² oficial en Uruguay.
-- Más de la mitad de los avisos no publica un punto propio. `land/Location.vue` (ficha y vista rápida) muestra
-  entonces la zona y lo dice, y el mapa del directorio dibuja las zonas desde que abre: escondidas hasta el zoom
+- **La ubicación de InfoCasas (28/12/2026).** `showAddress: false` esconde sólo la **calle**: el portal dibuja el mapa
+  igual, con un círculo si `pointType` es `true` (zona aproximada) y con un marcador si es `false`. Hasta ese día se
+  descartaba el punto entero y la ficha decía que el aviso no tenía ubicación. Ahora el punto se guarda siempre, con
+  `geo.around` si es una zona, y la calle oculta no se guarda ni se publica nunca.
+- `land/Location.vue` (ficha y vista rápida) dice qué es lo que dibuja (`landSpot`, `utils/landDetail.ts`): el punto
+  del aviso, un círculo de 75 m si es aproximado, uno de 300 m si varios avisos repiten el mismo punto, o la zona si no
+  hay punto. En la vista rápida la pantalla completa es otro diálogo: la del mapa queda debajo del popup.
+  «Ver en el mapa con los demás» abre el mapa del buscador con `?vista=mapa&ver=<clave del aviso o de la zona>`.
+- Sin punto propio, el mapa del directorio dibuja las zonas desde que abre: escondidas hasta el zoom
   8, faltaban 275 de las 352 oportunidades (26/12/2026). Una zona sin lugar para su número se suma
   al número o al grupo que la tapa (`utils/mapZones.ts`) y se separa al acercarse: el mapa cuenta siempre todo.
 - Los mapas oficiales no cubren todo el país: sin respuesta es «sin dato». Se consultan 250 puntos por corrida y
@@ -81,6 +88,7 @@ se aplica a todo lo guardado sin volver a pedir nada (`--analyze-only`).
   vendido o a los 10 días sin verse. Una lista cortada, con una página caída, con un paginador que no se entiende, vacía o
   con menos de la mitad de lo guardado no da de baja a nadie.
 - La fila pública no lleva teléfono ni correo: el permiso de `PROPERTY_ADVERTISERS.md` es para viviendas.
+- El video del aviso (`videoId`, sólo un id de YouTube válido) se publica en la ficha y carga recién al tocarlo.
 - Las condiciones («vende la posesión», «se inunda») son una afirmación sobre un terreno con nombre: ante una negación
   («no siendo un área inundable») no se dice nada. La única marca de inundación de la primera versión, sobre 10.379
   avisos, era justamente una negación.

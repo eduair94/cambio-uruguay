@@ -32,7 +32,7 @@ function ineAliases(): Record<string, string[]> {
 export async function readListingLocations(now: Date): Promise<Array<ListingLocation & { current: OfficialZone | null | undefined }>> {
   const cutoff = new Date(now.getTime() - LISTING_STALE_DAYS * 86_400_000).toISOString().slice(0, 10);
   const cursor = appConnection().collection("rentallistings").find({ lastSeen: { $gte: cutoff } }, {
-    projection: { _id: 0, key: 1, department: 1, neighborhood: 1, latitude: 1, longitude: 1, "offers.identity.locality": 1, officialZone: 1 },
+    projection: { _id: 0, key: 1, department: 1, neighborhood: 1, latitude: 1, longitude: 1, "offers.identity.locality": 1, "offers.identity.addressHidden": 1, officialZone: 1 },
     batchSize: 1000, limit: MAX_LISTINGS + 1, maxTimeMS: 120_000,
   });
   const rows: Array<ListingLocation & { current: OfficialZone | null | undefined }> = [];
@@ -40,10 +40,12 @@ export async function readListingLocations(now: Date): Promise<Array<ListingLoca
     for await (const doc of cursor) {
       if (rows.length >= MAX_LISTINGS) throw new Error("Listing location budget exceeded");
       if (typeof doc.key !== "string" || typeof doc.department !== "string") continue;
-      const locality = (Array.isArray(doc.offers) ? doc.offers : []).map((offer: any) => offer?.identity?.locality).find((value: unknown) => typeof value === "string" && value.trim());
+      const offers: any[] = Array.isArray(doc.offers) ? doc.offers : [];
+      const locality = offers.map(offer => offer?.identity?.locality).find((value: unknown) => typeof value === "string" && value.trim());
       rows.push({ id: doc.key, department: doc.department, neighborhood: typeof doc.neighborhood === "string" ? doc.neighborhood : "",
         locality: locality || null, latitude: typeof doc.latitude === "number" ? doc.latitude : null,
-        longitude: typeof doc.longitude === "number" ? doc.longitude : null, current: doc.officialZone });
+        longitude: typeof doc.longitude === "number" ? doc.longitude : null,
+        approximate: offers.some(offer => offer?.identity?.addressHidden === true), current: doc.officialZone });
     }
   } finally { await cursor.close(); }
   return rows;

@@ -171,6 +171,16 @@ describe('what a stored land lets out', () => {
     expect(Object.entries(answer).filter(([, value]) => value === undefined)).toEqual([])
   })
 
+  it('carries the first photos of each advert, and the video only when it is one of YouTube', () => {
+    const urls = Array.from({ length: 9 }, (_, index) => `https://fotos.example/${index}.jpg`)
+    expect(landCard(landRow({ images: urls })).pictures).toEqual(urls.slice(0, 3))
+    // The database cuts them for the directory, which never reads the gallery.
+    const cut = { ...landRow(), images: undefined as never, pictures: [urls[0]!, 'data:x'] }
+    expect(landCard(cut).pictures).toEqual([urls[0]])
+    expect(landListing(landRow({ videoId: 'ldS4kkHqvjA' })).videoId).toBe('ldS4kkHqvjA')
+    expect(landListing(landRow({ videoId: 'x"><script>' })).videoId).toBeNull()
+    expect(landListing(landRow()).videoId).toBeNull()
+  })
   it('counts the photos the list does not carry', () => {
     expect(landCard({ ...landRow(), photos: 12, images: undefined as never }).photos).toBe(12)
     expect(landCard(landRow({ images: ['a', 'b'] })).photos).toBe(2)

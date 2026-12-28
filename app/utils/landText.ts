@@ -218,6 +218,14 @@ export const LAND_FLOOD_TEXT: Record<LandFlood, { text: string; note: string }> 
   },
 }
 
+/** What the flood map says, and of what: the point of the advert or the middle of the zone it draws. */
+export function landFloodNote({ soil, geo }: Pick<LandCard, 'soil' | 'geo'>): string {
+  if (!soil?.flood) return ''
+  return geo?.around
+    ? 'El aviso marca una zona y no el punto exacto. El mapa de DINAGUA marca riesgo de inundación en el centro de esa zona.'
+    : LAND_FLOOD_TEXT[soil.flood].note
+}
+
 /** What obliges to look twice at the price. Never hidden. */
 export function landWarnings(card: LandCard): PropertyCardMark[] {
   const warn = (id: string, text: string, note: string): PropertyCardMark => ({
@@ -231,13 +239,7 @@ export function landWarnings(card: LandCard): PropertyCardMark[] {
       warn(id, LAND_CONDITION_TEXT[id].text, LAND_CONDITION_TEXT[id].note)
     ),
     ...(card.soil?.flood
-      ? [
-          warn(
-            'flood',
-            LAND_FLOOD_TEXT[card.soil.flood].text,
-            LAND_FLOOD_TEXT[card.soil.flood].note
-          ),
-        ]
+      ? [warn('flood', LAND_FLOOD_TEXT[card.soil.flood].text, landFloodNote(card))]
       : []),
     ...(card.area?.check === 'conflict'
       ? [

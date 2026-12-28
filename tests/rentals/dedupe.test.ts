@@ -498,6 +498,18 @@ describe("sameUnit", () => {
     expect(hidden?.offers[0]?.identity).toMatchObject({ addressHidden: true, address: "", street: "", streetNumber: "" });
   });
 
+  it("shows the home where its portal draws it, without using the point as identity", () => {
+    const publicPoint = { latitude: -34.91, longitude: -56.15 };
+    const rows = buildRentalProperties([
+      listing({ addressHidden: true, publicPoint }),
+      listing({ listingId: "infocasas:2" }),
+    ], context);
+    expect(rows).toHaveLength(2);
+    const hidden = rows.find((row) => row.offers[0]?.listingId === "infocasas:1");
+    expect(hidden).toMatchObject({ address: "", ...publicPoint });
+    expect(hidden?.offers[0]?.identity).toMatchObject({ address: "", street: "", latitude: null, longitude: null, publicPoint });
+  });
+
   it("prefers a publisher's explicit hidden-address flag over completeness for repeated copies of one ID", () => {
     const visible = listing({});
     const hidden = listing({ addressHidden: true });

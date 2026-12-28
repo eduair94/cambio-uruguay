@@ -62,6 +62,8 @@ export type LandSource = "infocasas" | "casasweb";
 export interface LandGeo {
   lat: number;
   lng: number;
+  /** The advert marks a zone around this point and not the point itself: the portal draws a circle there. */
+  around?: true;
 }
 
 /** What a portal's own form says, kept apart from what the text says. `null` = the field is empty. */
@@ -105,6 +107,8 @@ export interface LandReading {
   address: string;
   geo: LandGeo | null;
   images: string[];
+  /** The advert's video on YouTube. Absent = it has none, or it was read before this field existed. */
+  videoId?: string;
   sellerName: string;
   /** The portal's own identity of who publishes, for independence between comparables. */
   sellerKey: string;
@@ -243,6 +247,8 @@ export interface LandRow {
   description: string;
   image: string | null;
   images: string[];
+  /** Its video on YouTube. */
+  videoId: string | null;
   kind: LandKind;
   price: LandPrice;
   area: LandArea | null;

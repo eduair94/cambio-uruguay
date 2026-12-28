@@ -112,7 +112,7 @@ export function landRow(stored: LandStored, now: string, usdUyu: number): LandRo
   const publishedAt = listing.publishedAt && listing.publishedAt <= listing.lastSeen.slice(0, 10) ? listing.publishedAt : null;
   return {
     key: landKey(listing.id), source: listing.source, url: listing.url, title, description,
-    image: listing.images[0] ?? null, images: listing.images,
+    image: listing.images[0] ?? null, images: listing.images, videoId: listing.videoId ?? null,
     kind: landKind(listing.rural, title, area?.m2 ?? null), price, area,
     usdM2: area ? Number((price.usd / area.m2).toPrecision(4)) : null,
     building: building || null, builtM2,

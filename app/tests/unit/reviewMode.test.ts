@@ -142,12 +142,20 @@ describe('los demás catálogos, con las piezas comunes', () => {
     expect(page).not.toContain('LISTING_HIDDEN_PREFIX')
     expect(page).toContain('<DirectoryHiddenNotice')
     expect(page).toMatch(/v-if="review\.hidden\.has\([a-zA-Z.]+\)" class="d-none"/)
-    expect(page).toMatch(/@quick-view="review\.open\([a-zA-Z.]+\)"/)
+    // Terrenos además recuerda qué foto del carrusel se tocó, y abre el mismo aviso.
+    expect(page).toMatch(
+      /@quick-view="(review\.open\([a-zA-Z.]+\)|photo => openAdvert\([a-zA-Z.]+, photo\))"/
+    )
+    if (page.includes('openAdvert(')) {
+      expect(page).toMatch(
+        /function openAdvert\(key: string, photo: number\) \{[^}]*review\.open\(key\)/
+      )
+    }
     // Cuántos avisos hay antes del primero cargado lo sabe el scroll, no cada página.
     expect(page).not.toContain('feedOffset')
   })
   it.each(Object.entries(catalogs))('%s: la foto abre la vista rápida', (_, files) => {
-    expect(read(files.card)).toContain("emit('quick-view')")
+    expect(read(files.card)).toMatch(/emit\('quick-view'(, 0)?\)/)
   })
   it.each(Object.entries(catalogs))('%s: la vista rápida es la común', (_, files) => {
     expect(read(files.quickView)).toContain('DirectoryReviewQuickView')

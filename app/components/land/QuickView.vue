@@ -6,7 +6,7 @@
   Downloaded the first time somebody opens it (LazyLandQuickView).
 -->
 <template>
-  <DirectoryReviewQuickView :review="review" :model="model" :offset="offset">
+  <DirectoryReviewQuickView :review="review" :model="model" :offset="offset" :start-photo="photo">
     <template #default="{ item }">
       <section class="land-where" aria-label="Dónde queda">
         <h3 class="land-where__title">Dónde queda</h3>
@@ -25,6 +25,8 @@ const props = defineProps<{
   review: DirectoryReview<LandCard>
   /** How many adverts there are before the first one loaded (earlier pages). */
   offset: number
+  /** The photo of the card that was touched. */
+  photo: number
 }>()
 const localePath = useLocalePath()
 const { load, cached, real } = usePropertyGalleries()

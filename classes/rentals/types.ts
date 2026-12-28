@@ -95,6 +95,11 @@ export type RentalTerm = "anual" | "invernal";
  */
 export type RentalCommonExpensesSource = "description";
 
+export interface RentalPublicPoint {
+  latitude: number;
+  longitude: number;
+}
+
 /** Original, per-advert facts. Never reconstructed from the merged property's attributes. */
 export interface RentalOfferIdentity {
   version: 1;
@@ -102,6 +107,8 @@ export interface RentalOfferIdentity {
   locality?: string;
   /** Publisher explicitly marks its street address as hidden/approximate. */
   addressHidden?: true;
+  /** See `RawRental.publicPoint`. Where the home is shown, never evidence of which unit it is. */
+  publicPoint?: RentalPublicPoint;
   /** Sanitized original publisher text; contradiction evidence only, never proof of a match. */
   description?: string;
   propertyType: RentalPropertyType;
@@ -283,6 +290,12 @@ export interface RawRental extends RentalAdvertiserFields {
   locality?: string;
   /** Publisher explicitly hides its street; it cannot establish an exact-address match. */
   addressHidden?: true;
+  /**
+   * The point the portal itself draws on the public map of an advert whose street is hidden
+   * (InfoCasas; checked on its page, 2026-12-28). It places the home; `latitude`/`longitude` stay
+   * empty, so it neither joins nor separates adverts.
+   */
+  publicPoint?: RentalPublicPoint;
   /** Original description, sanitized and bounded, for contradictory identity evidence. */
   description?: string;
   details?: RentalOfferDetails;

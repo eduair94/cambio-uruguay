@@ -177,7 +177,7 @@
                   quick-view
                   savable
                   :saved="review.isSaved(item.key)"
-                  @quick-view="review.open(item.key)"
+                  @quick-view="photo => openAdvert(item.key, photo)"
                   @save="review.setSaved(item, !review.isSaved(item.key))"
                 />
               </template>
@@ -201,7 +201,12 @@
     </template>
 
     <!-- Downloaded the first time somebody opens an advert. -->
-    <LazyLandQuickView v-if="review.used.value" :review="review" :offset="feed.offset" />
+    <LazyLandQuickView
+      v-if="review.used.value"
+      :review="review"
+      :offset="feed.offset"
+      :photo="openedPhoto"
+    />
     <DirectorySavedPanel
       v-if="review.marks"
       :open="review.savedOpen.value"
@@ -467,6 +472,16 @@ const review = useDirectoryReview<LandCard>({
   snapshot: landListingMark,
   cardAttribute: 'data-land-key',
   resetOn: searchKey,
+})
+/** The photo of the card that was touched: the quick view opens on it. */
+const openedPhoto = ref(0)
+function openAdvert(key: string, photo: number) {
+  openedPhoto.value = photo
+  review.open(key)
+}
+// The next advert of the quick view starts on its first photo.
+watch(review.current, (next, previous) => {
+  if (next !== null && previous !== null) openedPhoto.value = 0
 })
 const relaxSuggestions = useRelaxCounts({
   active: () =>

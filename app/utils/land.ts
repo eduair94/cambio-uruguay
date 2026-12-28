@@ -133,6 +133,8 @@ export interface LandCard extends AdvertiserMetadata {
   url: string
   title: string
   image: string | null
+  /** The first ones, cover included: what the carousel of a card has before asking for the rest. */
+  pictures: string[]
   /** How many photos its page has. */
   photos: number
   kind: LandKind
@@ -150,7 +152,13 @@ export interface LandCard extends AdvertiserMetadata {
   /** Another place the title names: the advert may be filed in the wrong one. */
   titlePlace: string | null
   address: string
-  geo: { lat: number; lng: number; precision: 'approximate' | 'shared' } | null
+  /** `around`: the advert marks a zone and not the point itself. `shared`: several adverts publish it. */
+  geo: {
+    lat: number
+    lng: number
+    precision: 'approximate' | 'shared'
+    around?: true | null
+  } | null
   sellerName: string
   sellerType: LandSellerType
   facts: LandFacts
@@ -173,6 +181,8 @@ export interface LandCard extends AdvertiserMetadata {
 export interface LandListing extends LandCard {
   description: string
   images: string[]
+  /** Its video on YouTube. */
+  videoId: string | null
   history: Array<{ day: string; usd: number }>
 }
 

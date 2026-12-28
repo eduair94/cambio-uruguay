@@ -76,6 +76,20 @@ describe.skipIf(!uri)('rental reference sorting in Mongo (read-only)', () => {
         }),
       ],
     }),
+    // The street is hidden and the portal draws the point: it places the home.
+    doc('drawn', -34.85, -56.17, {
+      offers: [
+        offer('drawn', null, null, {
+          identity: {
+            version: 1,
+            latitude: null,
+            longitude: null,
+            addressHidden: true,
+            publicPoint: { latitude: -34.85, longitude: -56.17 },
+          },
+        }),
+      ],
+    }),
     doc('unknown-conflict', -34.9, -56.17, {
       offers: [offer('own', -34.9, -56.17), offer('conflict', -34.89, -56.17)],
     }),
@@ -133,15 +147,16 @@ describe.skipIf(!uri)('rental reference sorting in Mongo (read-only)', () => {
 
   it('sorts the entire matching set before pagination, unknown last, with exact stable ties and no private evidence', async () => {
     const rows = await aggregate([...stages(), { $unset: [...RENTAL_DISTANCE_SORT_FIELDS] }])
-    expect(rows.slice(0, 5).map(row => row.key)).toEqual([
+    expect(rows.slice(0, 6).map(row => row.key)).toEqual([
       'origin',
       'near-a',
       'near-b',
       'matching-offer',
+      'drawn',
       'far',
     ])
     expect(rows.filter(row => row.distanceKm === null)).toHaveLength(13)
-    expect(rows).toHaveLength(18)
+    expect(rows).toHaveLength(19)
     expect(rows.some(row => row.key.startsWith('filtered-'))).toBe(false)
     expect(rows.find(row => row.key === 'matching-offer')).toMatchObject({
       priceUyu: 22000,
@@ -156,7 +171,7 @@ describe.skipIf(!uri)('rental reference sorting in Mongo (read-only)', () => {
     }
     expect(JSON.stringify(rows)).not.toMatch(/identity|PRIVATE|_rentalDistance/)
     const pages = []
-    for (let page = 0; page < 3; page++) {
+    for (let page = 0; page < 4; page++) {
       pages.push(...(await aggregate([...stages(), { $skip: page * 6 }, { $limit: 6 }])))
     }
     expect(pages.map(row => row.key)).toEqual(rows.map(row => row.key))

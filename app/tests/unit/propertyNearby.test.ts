@@ -31,6 +31,14 @@ describe('nearby service location and privacy', () => {
       })
     ).toBeNull()
   })
+  it('uses the point a portal draws when the street is hidden, never the raw coordinate', () => {
+    const drawn = { latitude: -34.9, longitude: -56.16 }
+    const hidden = { version: 1, addressHidden: true, latitude: null, longitude: null }
+    expect(
+      rentalNearbyOrigin({ ...drawn, offers: [{ identity: { ...hidden, publicPoint: drawn } }] })
+    ).toEqual(origin)
+    expect(rentalNearbyOrigin({ ...drawn, offers: [{ identity: hidden }] })).toBeNull()
+  })
   it('abstains on contradictory live own points but does not expose a hidden point', () => {
     const row = {
       latitude: -34.9,

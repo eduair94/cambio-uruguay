@@ -5,6 +5,7 @@ import { foldSearchText } from '../../utils/bankosSearch'
 import { LandCatalogModel, LandMetaModel } from '../models/LandCatalog'
 import { connectDb } from './db'
 import {
+  LAND_CARD_PICTURES,
   landCard,
   landCoverage,
   landZone,
@@ -85,7 +86,12 @@ async function load(): Promise<LandCatalog | null> {
   checkedAt = Date.now()
   if (!meta || current?.coverage.generatedAt === meta.generatedAt) return current
   const rows = LandCatalogModel.aggregate<StoredLand>([
-    { $addFields: { photos: { $size: { $ifNull: ['$images', []] } } } },
+    {
+      $addFields: {
+        photos: { $size: { $ifNull: ['$images', []] } },
+        pictures: { $slice: [{ $ifNull: ['$images', []] }, LAND_CARD_PICTURES] },
+      },
+    },
     { $project: { _id: 0, hash: 0, images: 0, history: 0, publicContact: 0 } },
   ])
     .option({ maxTimeMS: 30_000 })
