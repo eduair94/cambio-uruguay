@@ -41,7 +41,7 @@ export function negocioQuickView(rubro: NegocioRubro, entry: NegocioCard): Quick
     title: entry.name,
     subtitle: entry.place,
     pictures: entry.photo ? [negocioPhotoPath(rubro, entry.id)] : [],
-    credits: [`Foto: ${entry.name} en Google Maps`],
+    credits: entry.photo ? [`Foto: ${entry.name} en Google Maps`] : [],
     price: score(entry),
     priceLabel: entry.rating ? opinions(entry) : undefined,
     notices: entry.closed

@@ -395,6 +395,7 @@ describe('la tarjeta y el mapa', () => {
       price: '★ 4,9',
       priceLabel: '1.240 opiniones en Google Maps',
       pictures: [negocioPhotoPath(dentistas, own.slug)],
+      credits: [`Foto: ${own.name} en Google Maps`],
       detailTo: `/negocios-uruguay/dentistas/local/${own.slug}`,
       downloadable: false,
     })
@@ -403,7 +404,7 @@ describe('la tarjeta y el mapa', () => {
       dentistas,
       negocioCard(entry('Nada', { rating: null, reviews: 0 }), doc)
     )
-    expect(bare).toMatchObject({ price: 'Sin opiniones', pictures: [], notices: [] })
+    expect(bare).toMatchObject({ price: 'Sin opiniones', pictures: [], credits: [], notices: [] })
     expect(bare.priceLabel).toBeUndefined()
     expect(bare.facts.map(({ label }) => label)).not.toContain('WhatsApp')
     // La tarjeta de compartir y los guardados se dibujan fuera de la página: dirección entera.
