@@ -212,7 +212,7 @@ function setVersion(index: number, version: string) {
 /* On a phone the photo goes beside the text: three stacked photos took two screens. */
 .ev-car {
   display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
+  grid-template-columns: 108px minmax(0, 1fr);
   overflow: hidden;
 }
 .ev-car__photo {
@@ -249,6 +249,11 @@ function setVersion(index: number, version: string) {
 .ev-car__versions {
   max-width: 100%;
   margin-top: var(--cu-space-1);
+}
+/* Three versions in one row beside the photo of a 360px phone. */
+.ev-car__versions :deep(.v-btn) {
+  min-width: 0;
+  padding-inline: var(--cu-space-2);
 }
 .ev-picker__winners {
   display: grid;

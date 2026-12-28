@@ -163,6 +163,11 @@ test('the controls change the answer, the figures and the address', async ({ pag
   await models.getByText('Geely EX5').click()
   await expect(cars).toHaveCount(3)
   await expect(cars.nth(2)).toContainText('Geely EX5')
+  const versionRows = await cars
+    .nth(2)
+    .getByRole('button')
+    .evaluateAll(all => new Set(all.map(one => Math.round(one.getBoundingClientRect().top))).size)
+  expect(versionRows).toBe(1)
   await expect(page.locator('#a-favor-y-en-contra')).toContainText('461 litros')
   await expect(page).toHaveURL(/modelos=gac-aion-v\.max.*geely-ex5\.pro/)
   await expectNoSideScroll(page)
