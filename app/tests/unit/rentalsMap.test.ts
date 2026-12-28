@@ -234,7 +234,7 @@ describe('el mapa encuadra donde se busca', () => {
     expect(componente).toContain('map.getZoom() !== framed.zoom) return false')
     // Elegir un punto a mano tampoco se pisa.
     expect(componente).toMatch(
-      /hasFitted = true\s+framed = null\s+map\.setView\(\[point\.lat, point\.lng\], 16/
+      /hasFitted = true\s+framed = null\s+map\.setView\(\[point\.lat, point\.lng\], zoom/
     )
   })
 

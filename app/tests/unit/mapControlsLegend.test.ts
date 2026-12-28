@@ -32,7 +32,11 @@ describe('LocationsMap: the visitor’s point', () => {
   })
 
   it('by touch drags only in full screen, where one finger moves the map and not the page', () => {
-    expect(map).toMatch(/if \(!coarse \|\| fullscreen\.value\) dragging\.enable\(\)/)
+    // `freeGestures` is for a map that already fills the screen by itself (the one of a dialog).
+    expect(map).toContain(
+      'const ownsGestures = computed(() => fullscreen.value || props.freeGestures)'
+    )
+    expect(map).toMatch(/if \(!coarse \|\| ownsGestures\.value\) dragging\.enable\(\)/)
   })
 
   it('keeps the camera where the visitor dropped the point', () => {
