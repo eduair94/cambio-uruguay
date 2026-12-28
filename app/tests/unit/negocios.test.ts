@@ -35,6 +35,7 @@ import {
   negociosList,
   negociosMap,
   negociosNormalizeQuery,
+  negociosPriceRows,
   negociosQueryParams,
   negociosQueryWithout,
   negociosRubroPath,
@@ -292,6 +293,18 @@ describe('lo que resume la página', () => {
       },
     ])
     expect(search({}, 'montevideo').summary.prices).toEqual([])
+  })
+
+  it('las sucursales de una cadena cuentan una vez entre los que publican', () => {
+    const chain = [1, 2, 3].map(branch =>
+      entry(`Sucursal ${branch}`, {
+        website: `https://www.cadena.uy/${branch}`,
+        prices: [price('limpieza', 1000)],
+      })
+    )
+    expect(negociosPriceRows(chain, dentistas)).toEqual([])
+    const [row] = negociosPriceRows([...doc.entries, ...chain], dentistas)
+    expect(row).toMatchObject({ service: 'limpieza', total: 4, low: 1000 })
   })
 
   it('un rubro que no publica precios no arma la tabla', () => {

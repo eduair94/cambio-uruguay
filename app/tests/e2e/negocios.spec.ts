@@ -121,6 +121,8 @@ const entries: NegocioEntry[] = Array.from({ length: 30 }, (_, index) => {
     siteReadAt: null,
     seenAt: '2026-12-26',
     ...(index % 3 === 0 ? WITH_SITE : {}),
+    // Each one its own: two that share a site are branches of the same business.
+    ...(index && index % 3 === 0 ? { website: `https://www.prueba${index}.com.uy/` } : {}),
   }
 })
 const snapshot: NegociosSnapshot = {
