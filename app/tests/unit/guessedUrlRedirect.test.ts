@@ -53,6 +53,13 @@ describe('guessedUrlRedirect', () => {
     )
   })
 
+  it('contesta las direcciones cortas que daban 404 (28/12/2026)', () => {
+    expect(guessedUrlRedirect('/cotizacion/prex')).toBe('/casa/prex')
+    expect(guessedUrlRedirect('/couriers-uruguay/soycourier')).toBe('/couriers-uruguay/soy-courier')
+    expect(guessedUrlRedirect('/descuentos')).toBe('/descuentos-con-tarjeta-uruguay')
+    expect(guessedUrlRedirect('/pt/ui/')).toBe('/pt/indicadores/unidad-indexada')
+  })
+
   it('los terrenos sin zona van al directorio, y una zona no se toca', () => {
     expect(guessedUrlRedirect('/terrenos-en-venta')).toBe('/terrenos-en-venta-uruguay')
     expect(guessedUrlRedirect('/pt/terrenos-en-venta/', '?tipo=chacra')).toBe(
