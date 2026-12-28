@@ -50,6 +50,14 @@ describe("buildZoneAssigner", () => {
     expect(assign(listing({ neighborhood: "Poquitos" }))).toBeNull();
   });
 
+  it("does not learn a name from approximate points, which still place their own listing", () => {
+    const rows = Array.from({ length: 12 }, (_, i) => listing({ neighborhood: "Parque Batlle", approximate: true, ...batlle(i) }));
+    const { assign, aliases } = buildZoneAssigner({ ine, localities, rows });
+    expect(aliases).toEqual({});
+    expect(assign(rows[0])).toMatchObject({ zone: "mvd:10", evidence: "coordinate" });
+    expect(assign(listing({ neighborhood: "Parque Batlle" }))).toBeNull();
+  });
+
   it("uses UTE urban areas and names in the interior, never across departments", () => {
     const pde = listing({ department: "Maldonado", neighborhood: "Península", latitude: -34.962, longitude: -54.945 });
     const byName = listing({ department: "Maldonado", neighborhood: "Punta del Este" });
