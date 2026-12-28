@@ -44,6 +44,7 @@ const STUDIOS: readonly { publisher: string; games: readonly string[] }[] = [
   { publisher: "Serbal Dev, según su ficha de Steam", games: ["retruco"] },
   { publisher: "Dragon Dropper, según su web", games: ["beast-dungeon", "into-the-inferno"] },
   { publisher: "Gauchito Game Labs, según su ficha de Google Play", games: ["lunar-base-corp"] },
+  { publisher: "Blackhawk Studios, según su web", games: ["global-command"] },
 ];
 
 /** Quién puede aparecer como "lo publica": marcas u organizaciones que el propio proyecto declara. */
@@ -56,6 +57,7 @@ export const APPS_UY_PUBLISHERS_ALLOWED: Readonly<Record<string, string>> = Obje
   "host-factura": "Host Admin SAS, según sus términos",
   jobit: "WeFaber, según su web",
   winterotools: "Teroware, según su web",
+  "cmd-licita": "CMD Tech, según sus términos",
   ...Object.fromEntries(STUDIOS.flatMap(({ publisher, games }) => games.map(slug => [slug, publisher]))),
 });
 
