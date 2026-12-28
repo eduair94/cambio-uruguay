@@ -2,16 +2,16 @@
 
 exports[`rentalPublicStages: key insertion order > everything, with excluded adverts 1`] = `
 [
-  "$[0].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, officialZone.zone, offers.agency.key, $or, $and, latitude, longitude, department, neighborhood",
+  "$[0].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, officialZone.zone, offers.agency.key, $and, latitude, longitude, department, neighborhood",
   "$[0].$match.area: $type, $gte, $lte",
-  "$[0].$match.$and[0].offers.details.amenities: $regex, $options",
-  "$[0].$match.$and[1].offers.details.amenities: $regex, $options",
-  "$[0].$match.$and[2].$nor[1]: propertyType, priceUyu, title",
-  "$[0].$match.$and[2].$nor[1].priceUyu: $type, $lte",
-  "$[0].$match.$and[2].$nor[1].title: $regex, $options",
-  "$[0].$match.$and[2].$nor[2]: propertyType, priceUyu, title",
-  "$[0].$match.$and[2].$nor[2].priceUyu: $type, $lte",
-  "$[0].$match.$and[2].$nor[2].title: $regex, $options",
+  "$[0].$match.$and[2].offers.details.amenities: $regex, $options",
+  "$[0].$match.$and[3].offers.details.amenities: $regex, $options",
+  "$[0].$match.$and[4].$nor[1]: propertyType, priceUyu, title",
+  "$[0].$match.$and[4].$nor[1].priceUyu: $type, $lte",
+  "$[0].$match.$and[4].$nor[1].title: $regex, $options",
+  "$[0].$match.$and[4].$nor[2]: propertyType, priceUyu, title",
+  "$[0].$match.$and[4].$nor[2].priceUyu: $type, $lte",
+  "$[0].$match.$and[4].$nor[2].title: $regex, $options",
   "$[0].$match.neighborhood: $in, $nin",
   "$[1].$set.offers.$filter: input, as, cond",
   "$[1].$set.offers.$filter.cond.$and[4].$not[0].$in[0].$let: vars, in",
@@ -23,7 +23,7 @@ exports[`rentalPublicStages: key insertion order > everything, with excluded adv
   "$[3].$set.guarantees.$reduce: input, initialValue, in",
   "$[3].$set.matchingOffer.$reduce: input, initialValue, in",
   "$[4].$set: priceUyu, price, currency",
-  "$[5].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, sources.1, officialZone.zone, petsAllowed, parkingSpaces, furnished, guarantees, offers, offers.agency.key, priceUyu, $expr, $or, $and, latitude, longitude, department, neighborhood",
+  "$[5].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, sources.1, officialZone.zone, petsAllowed, parkingSpaces, furnished, guarantees, offers, offers.agency.key, priceUyu, $expr, $and, latitude, longitude, department, neighborhood",
   "$[5].$match.area: $type, $gte, $lte",
   "$[5].$match.offers.$elemMatch: source, stayPriceSuspect, currency, ownerDirect.declared, agency.key, petsAllowed, furnished, $or, parkingSpaces, guarantees, commonExpenses, priceUyu",
   "$[5].$match.offers.$elemMatch.parkingSpaces: $type, $gte, $lte",
@@ -53,30 +53,30 @@ exports[`rentalPublicStages: key insertion order > everything, with excluded adv
   "$[5].$match.$expr.$anyElementTrue[0].$map.in.$let.in.$and[10].$and[13].$or[3].$and[1].$regexMatch: input, regex",
   "$[5].$match.$expr.$anyElementTrue[0].$map.in.$let.in.$and[10].$and[13].$or[4].$and[1].$regexMatch: input, regex",
   "$[5].$match.$expr.$anyElementTrue[0].$map.in.$let.in.$and[21].$lte[0].$floor.$add[0].$convert: input, to, onError, onNull",
-  "$[5].$match.$and[0].offers.details.amenities: $regex, $options",
-  "$[5].$match.$and[1].offers.details.amenities: $regex, $options",
-  "$[5].$match.$and[2].$nor[1]: propertyType, priceUyu, title",
-  "$[5].$match.$and[2].$nor[1].priceUyu: $type, $lte",
-  "$[5].$match.$and[2].$nor[1].title: $regex, $options",
-  "$[5].$match.$and[2].$nor[2]: propertyType, priceUyu, title",
-  "$[5].$match.$and[2].$nor[2].priceUyu: $type, $lte",
-  "$[5].$match.$and[2].$nor[2].title: $regex, $options",
+  "$[5].$match.$and[2].offers.details.amenities: $regex, $options",
+  "$[5].$match.$and[3].offers.details.amenities: $regex, $options",
+  "$[5].$match.$and[4].$nor[1]: propertyType, priceUyu, title",
+  "$[5].$match.$and[4].$nor[1].priceUyu: $type, $lte",
+  "$[5].$match.$and[4].$nor[1].title: $regex, $options",
+  "$[5].$match.$and[4].$nor[2]: propertyType, priceUyu, title",
+  "$[5].$match.$and[4].$nor[2].priceUyu: $type, $lte",
+  "$[5].$match.$and[4].$nor[2].title: $regex, $options",
   "$[5].$match.neighborhood: $in, $nin",
 ]
 `;
 
 exports[`rentalPublicStages: key insertion order > everything, without excluded adverts 1`] = `
 [
-  "$[0].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, officialZone.zone, offers.agency.key, $or, $and, latitude, longitude, department, neighborhood",
+  "$[0].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, officialZone.zone, offers.agency.key, $and, latitude, longitude, department, neighborhood",
   "$[0].$match.area: $type, $gte, $lte",
-  "$[0].$match.$and[0].offers.details.amenities: $regex, $options",
-  "$[0].$match.$and[1].offers.details.amenities: $regex, $options",
-  "$[0].$match.$and[2].$nor[1]: propertyType, priceUyu, title",
-  "$[0].$match.$and[2].$nor[1].priceUyu: $type, $lte",
-  "$[0].$match.$and[2].$nor[1].title: $regex, $options",
-  "$[0].$match.$and[2].$nor[2]: propertyType, priceUyu, title",
-  "$[0].$match.$and[2].$nor[2].priceUyu: $type, $lte",
-  "$[0].$match.$and[2].$nor[2].title: $regex, $options",
+  "$[0].$match.$and[2].offers.details.amenities: $regex, $options",
+  "$[0].$match.$and[3].offers.details.amenities: $regex, $options",
+  "$[0].$match.$and[4].$nor[1]: propertyType, priceUyu, title",
+  "$[0].$match.$and[4].$nor[1].priceUyu: $type, $lte",
+  "$[0].$match.$and[4].$nor[1].title: $regex, $options",
+  "$[0].$match.$and[4].$nor[2]: propertyType, priceUyu, title",
+  "$[0].$match.$and[4].$nor[2].priceUyu: $type, $lte",
+  "$[0].$match.$and[4].$nor[2].title: $regex, $options",
   "$[0].$match.neighborhood: $in, $nin",
   "$[1].$set.offers.$filter: input, as, cond",
   "$[3].$set: sources, petsAllowed, furnished, terms, parkingSpaces, guarantees, lastSeen, freshAt, priceDrop, matchingOffer",
@@ -84,7 +84,7 @@ exports[`rentalPublicStages: key insertion order > everything, without excluded 
   "$[3].$set.guarantees.$reduce: input, initialValue, in",
   "$[3].$set.matchingOffer.$reduce: input, initialValue, in",
   "$[4].$set: priceUyu, price, currency",
-  "$[5].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, sources.1, officialZone.zone, petsAllowed, parkingSpaces, furnished, guarantees, offers, offers.agency.key, priceUyu, $expr, $or, $and, latitude, longitude, department, neighborhood",
+  "$[5].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, sources.1, officialZone.zone, petsAllowed, parkingSpaces, furnished, guarantees, offers, offers.agency.key, priceUyu, $expr, $and, latitude, longitude, department, neighborhood",
   "$[5].$match.area: $type, $gte, $lte",
   "$[5].$match.offers.$elemMatch: source, stayPriceSuspect, currency, ownerDirect.declared, agency.key, petsAllowed, furnished, $or, parkingSpaces, guarantees, commonExpenses, priceUyu",
   "$[5].$match.offers.$elemMatch.parkingSpaces: $type, $gte, $lte",
@@ -114,14 +114,14 @@ exports[`rentalPublicStages: key insertion order > everything, without excluded 
   "$[5].$match.$expr.$anyElementTrue[0].$map.in.$let.in.$and[10].$and[13].$or[3].$and[1].$regexMatch: input, regex",
   "$[5].$match.$expr.$anyElementTrue[0].$map.in.$let.in.$and[10].$and[13].$or[4].$and[1].$regexMatch: input, regex",
   "$[5].$match.$expr.$anyElementTrue[0].$map.in.$let.in.$and[21].$lte[0].$floor.$add[0].$convert: input, to, onError, onNull",
-  "$[5].$match.$and[0].offers.details.amenities: $regex, $options",
-  "$[5].$match.$and[1].offers.details.amenities: $regex, $options",
-  "$[5].$match.$and[2].$nor[1]: propertyType, priceUyu, title",
-  "$[5].$match.$and[2].$nor[1].priceUyu: $type, $lte",
-  "$[5].$match.$and[2].$nor[1].title: $regex, $options",
-  "$[5].$match.$and[2].$nor[2]: propertyType, priceUyu, title",
-  "$[5].$match.$and[2].$nor[2].priceUyu: $type, $lte",
-  "$[5].$match.$and[2].$nor[2].title: $regex, $options",
+  "$[5].$match.$and[2].offers.details.amenities: $regex, $options",
+  "$[5].$match.$and[3].offers.details.amenities: $regex, $options",
+  "$[5].$match.$and[4].$nor[1]: propertyType, priceUyu, title",
+  "$[5].$match.$and[4].$nor[1].priceUyu: $type, $lte",
+  "$[5].$match.$and[4].$nor[1].title: $regex, $options",
+  "$[5].$match.$and[4].$nor[2]: propertyType, priceUyu, title",
+  "$[5].$match.$and[4].$nor[2].priceUyu: $type, $lte",
+  "$[5].$match.$and[4].$nor[2].title: $regex, $options",
   "$[5].$match.neighborhood: $in, $nin",
 ]
 `;
@@ -1443,6 +1443,32 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > every
       "$match": {
         "$and": [
           {
+            "$or": [
+              {
+                "title": /p\\[oóòö\\]c\\[iíìï\\]t\\[oóòö\\]s/i,
+              },
+              {
+                "address": /p\\[oóòö\\]c\\[iíìï\\]t\\[oóòö\\]s/i,
+              },
+              {
+                "neighborhood": /p\\[oóòö\\]c\\[iíìï\\]t\\[oóòö\\]s/i,
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "title": /\\\\\\(v\\[iíìï\\]st\\[aáàä\\]/i,
+              },
+              {
+                "address": /\\\\\\(v\\[iíìï\\]st\\[aáàä\\]/i,
+              },
+              {
+                "neighborhood": /\\\\\\(v\\[iíìï\\]st\\[aáàä\\]/i,
+              },
+            ],
+          },
+          {
             "offers.details.amenities": {
               "$options": "i",
               "$regex": "^(gimnasio|gym)$",
@@ -2415,17 +2441,6 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > every
             },
           ],
         },
-        "$or": [
-          {
-            "title": /pocitos \\\\\\(vista/i,
-          },
-          {
-            "address": /pocitos \\\\\\(vista/i,
-          },
-          {
-            "neighborhood": /pocitos \\\\\\(vista/i,
-          },
-        ],
         "area": {
           "$gte": 40,
           "$lte": 120,
@@ -2553,7 +2568,6 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > every
       "area",
       "officialZone.zone",
       "offers.agency.key",
-      "$or",
       "$and",
       "latitude",
       "longitude",
@@ -2572,7 +2586,6 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > every
       "area",
       "officialZone.zone",
       "offers.agency.key",
-      "$or",
       "$and",
       "latitude",
       "longitude",
@@ -2589,7 +2602,6 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > every
       "area",
       "officialZone.zone",
       "offers.agency.key",
-      "$or",
       "$and",
       "latitude",
       "longitude",
@@ -3771,15 +3783,32 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > q 1`]
   "filter": {
     "match": {
       "$match": {
-        "$or": [
+        "$and": [
           {
-            "title": /pocitos \\\\\\(vista/i,
+            "$or": [
+              {
+                "title": /p\\[oóòö\\]c\\[iíìï\\]t\\[oóòö\\]s/i,
+              },
+              {
+                "address": /p\\[oóòö\\]c\\[iíìï\\]t\\[oóòö\\]s/i,
+              },
+              {
+                "neighborhood": /p\\[oóòö\\]c\\[iíìï\\]t\\[oóòö\\]s/i,
+              },
+            ],
           },
           {
-            "address": /pocitos \\\\\\(vista/i,
-          },
-          {
-            "neighborhood": /pocitos \\\\\\(vista/i,
+            "$or": [
+              {
+                "title": /\\\\\\(v\\[iíìï\\]st\\[aáàä\\]/i,
+              },
+              {
+                "address": /\\\\\\(v\\[iíìï\\]st\\[aáàä\\]/i,
+              },
+              {
+                "neighborhood": /\\\\\\(v\\[iíìï\\]st\\[aáàä\\]/i,
+              },
+            ],
           },
         ],
         "lastSeen": {
@@ -3789,19 +3818,19 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > q 1`]
     },
     "prefilterKeys": [
       "lastSeen",
-      "$or",
+      "$and",
     ],
   },
   "nonLocation": {
     "prefilterKeys": [
       "lastSeen",
-      "$or",
+      "$and",
     ],
   },
   "withoutNeighborhood": {
     "prefilterKeys": [
       "lastSeen",
-      "$or",
+      "$and",
     ],
   },
 }

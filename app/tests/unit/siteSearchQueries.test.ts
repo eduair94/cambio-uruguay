@@ -32,9 +32,10 @@ describe('el primer resultado es la página que contesta', () => {
     ['prex', '/casa/prex'],
     ['nafta', '/precio-de-la-nafta-uruguay'],
     ['shein', '/guias/comprar-en-shein-desde-uruguay'],
-    ['clearing', '/alquilar-estando-en-clearing'],
+    ['clearing', '/salir-del-clearing'],
     ['cotizacion', '/cotizacion'],
-    ['dol', '/dolar-blue-hoy'],
+    ['dol', '/dolar-hoy'],
+    ['invertir', '/inversiones-uruguay'],
     // «minipc» abría el salario mínimo con 154 mini PC publicadas (28/12/2026).
     ['minipc', '/computadoras-usadas-uruguay/mini-pc'],
     ['mini pc', '/computadoras-usadas-uruguay/mini-pc'],

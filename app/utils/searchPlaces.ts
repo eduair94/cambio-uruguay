@@ -54,7 +54,7 @@ export function slugTitle(slug: string): string {
 
 /** `autos-automaticos-hasta-25000-dolares` → `Autos automáticos hasta 25.000 dólares`. */
 const slugNeed = (slug: string): string =>
-  slugTitle(slug).replace(/\b(\d{1,3})(\d{3})\b(?= (?:dólares|km))/g, '$1.$2')
+  slugTitle(slug).replace(/\b(\d{1,3})(\d{3})(?= (?:dólares|km))/g, '$1.$2')
 
 type Family = readonly [
   pattern: RegExp,

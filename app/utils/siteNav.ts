@@ -6901,7 +6901,7 @@ export interface SearchResult {
 /** Strip diacritics and lowercase, so `Histórico` and `historico` match. */
 export function fold(s: string): string {
   // Latin letters without the Unicode tables: an index of a thousand entries is folded on a phone.
-  if (/^[\u0000-\u024f\u2000-\u206f]*$/.test(s))
+  if (/^[ -\u024F\u2000-\u206F]*$/.test(s))
     return s
       .normalize('NFD')
       .replace(/[\u0300-\u036f^`¨¯´·¸]/g, '')
@@ -6924,14 +6924,14 @@ const WORD_BREAK = /[^\p{L}\p{M}\p{N}$%]+/u
 function wordsOf(text: string): string[] {
   const folded = fold(text)
   // Same words, again without the tables: what is not ASCII here is a dash or a quotation mark.
-  const breaks = /^[\u0000-\u00a9\u00ab-\u00b1\u00bb\u00bf\u2000-\u206f]*$/.test(folded)
+  const breaks = /^[ -\u00A9\u00AB-\u00B1\u00BB\u00BF\u2000-\u206F]*$/.test(folded)
     ? /[^a-z0-9$%]+/
     : WORD_BREAK
   return folded.split(breaks).filter(Boolean)
 }
 
 /** Scripts written without spaces between words are matched anywhere, not at a word start. */
-const SPACED_SCRIPT = /^[\u0000-\u052f\u0590-\u06ff]+$/
+const SPACED_SCRIPT = /^[!-\u052F\u0590-\u06FF]+$/
 
 /** Each pair of neighbours written as one, so "minipc" finds "Mini PC". */
 function joinedPairs(words: readonly string[]): string[] {
@@ -6979,8 +6979,9 @@ function singular(token: string): string {
 }
 
 /**
- * Levenshtein distance where two swapped letters are one mistake ("iphoen"), bounded: returns `max + 1` as soon as every cell in a
- * row exceeds `max`, so a hopeless comparison costs O(max * len) not O(n * m).
+ * Levenshtein distance where two swapped letters are one mistake ("iphoen"), bounded: returns
+ * `max + 1` as soon as every cell in a row exceeds `max`, so a hopeless comparison costs
+ * O(max * len) not O(n * m).
  */
 export function levenshtein(a: string, b: string, max: number): number {
   if (a === b) return 0
@@ -7120,7 +7121,7 @@ export function scoreDocs(query: string, docs: readonly SearchDoc[]): SearchResu
   const everyToken = tokens.map(wordStart)
   // "bpc 2027" is still the BPC page.
   const bare = years.length ? words.join('-') : dashed
-  const hits: SearchResult[] = []
+  const hits: Array<SearchResult & { titleLength: number }> = []
 
   for (const doc of docs) {
     let score = 0
@@ -7147,25 +7148,34 @@ export function scoreDocs(query: string, docs: readonly SearchDoc[]): SearchResu
     else if (starts.every(t => doc._hay.includes(t))) score = 26
     else if (stems.every(t => doc._hay.includes(t))) score = 22
 
+    const inTitle = score >= 38
+
     if (tokens.length > 1 && doc._keys.has(raw)) score += 12
     if (words.some(t => doc._keys.has(t)))
       score += Math.round((30 * stems.filter(t => doc._hay.includes(t)).length) / stems.length)
     if (score === 0) continue
     if (years.some(y => doc._hay.includes(` ${y}`))) score += 3
 
-    hits.push({ doc, score: score + TYPE_BOOST[doc.type] })
+    hits.push({
+      doc,
+      score: score + TYPE_BOOST[doc.type],
+      titleLength: inTitle ? doc._title.length : Number.MAX_SAFE_INTEGER,
+    })
   }
 
   if (!hits.length) return didYouMean(tokens, docs)
 
-  return hits.sort(
-    (a, b) =>
-      b.score - a.score ||
-      TYPE_ORDER[a.doc.type] - TYPE_ORDER[b.doc.type] ||
-      // The shorter title is more about the word: "Motos usadas" before "¿Auto, moto u ómnibus?".
-      a.doc._title.length - b.doc._title.length ||
-      a.doc._title.localeCompare(b.doc._title)
-  )
+  return hits
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        TYPE_ORDER[a.doc.type] - TYPE_ORDER[b.doc.type] ||
+        // Of two titles with the word, the shorter is more about it: "Motos usadas" before "¿Auto,
+        // moto u ómnibus?". Without the word a short title says nothing ("Temas").
+        a.titleLength - b.titleLength ||
+        a.doc._title.localeCompare(b.doc._title)
+    )
+    .map(({ doc, score }) => ({ doc, score }))
 }
 
 /**
