@@ -44,7 +44,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/apps-de-beneficios-uruguay':
     'De 10 clubes de beneficios sólo Tienda Inglesa publica lo necesario para medir qué devuelve: 1,67 %. Qué cuesta cada uno y cuándo vencen los puntos.',
   '/apps-economia-uruguay':
-    'Directorio de apps para tu plata en Uruguay: BROU, Itaú, Santander, BBVA, Scotiabank, Mercado Pago, Prex y MiDinero, más inversión, cripto, BPS y DGI.',
+    'Directorio de apps para tu plata en Uruguay: BROU, Itaú, Santander, BBVA, Scotiabank, Mercado Pago y Prex, más inversión, cripto, BPS y DGI.',
   '/apps-hechas-en-uruguay':
     'Ómnibus en vivo, cartelera de cine, descuentos de tarjetas, gastos compartidos y juegos: apps de desarrolladores de acá, revisadas una por una en su web.',
   '/apps-utiles-uruguay':
