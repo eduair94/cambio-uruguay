@@ -45,36 +45,22 @@
             </div>
           </div>
 
-          <!-- The suggestion box and the bug report, from every page. Plain links to the form on
-               /contacto (works without JS, no modal); `?tipo=bug` preselects the report. -->
+          <!-- The suggestion box, the bug report and what was already fixed, from every page. Links
+               with a button's face (they work without JS, no modal). -->
           <div class="cu-footer__feedback" @click="onDirectoryClick">
             <p class="cu-footer__feedback-title">{{ fbT('footer.title') }}</p>
             <div class="cu-footer__feedback-links">
-              <a
-                :href="localePath('/contacto') + '#sugerencias'"
-                class="cu-footer__feedback-link"
-                data-cta="footer_suggest"
+              <VBtn
+                v-for="action in feedbackActions"
+                :key="action.key"
+                :href="localePath(action.to) + action.suffix"
+                :prepend-icon="action.icon"
+                :data-cta="action.cta"
+                variant="outlined"
+                class="text-none cu-footer__feedback-btn"
               >
-                <VIcon size="18" aria-hidden="true">mdi-lightbulb-on-outline</VIcon>
-                {{ fbT('footer.suggest') }}
-              </a>
-              <a
-                :href="localePath('/contacto') + '?tipo=bug#sugerencias'"
-                class="cu-footer__feedback-link"
-                data-cta="footer_bug"
-              >
-                <VIcon size="18" aria-hidden="true">mdi-bug-outline</VIcon>
-                {{ fbT('footer.bug') }}
-              </a>
-              <!-- Lo que ya se arregló, a la vista de quien está por reportar (/novedades). -->
-              <NuxtLink
-                :to="localePath('/novedades')"
-                class="cu-footer__feedback-link"
-                data-cta="footer_changelog"
-              >
-                <VIcon size="18" aria-hidden="true">mdi-update</VIcon>
-                {{ fbT('footer.changelog') }}
-              </NuxtLink>
+                {{ fbT(`footer.${action.key}`) }}
+              </VBtn>
             </div>
           </div>
 
@@ -239,6 +225,32 @@ const linkAttrs = (href?: string) => ({
   target: '_blank',
   rel: 'noopener noreferrer',
 })
+
+// `?tipo=bug` preselects the report on the form of /contacto. The changelog goes last: what was
+// already fixed, in sight of whoever is about to report it.
+const feedbackActions = [
+  {
+    key: 'suggest',
+    to: '/contacto',
+    suffix: '#sugerencias',
+    icon: 'mdi-lightbulb-on-outline',
+    cta: 'footer_suggest',
+  },
+  {
+    key: 'bug',
+    to: '/contacto',
+    suffix: '?tipo=bug#sugerencias',
+    icon: 'mdi-bug-outline',
+    cta: 'footer_bug',
+  },
+  {
+    key: 'changelog',
+    to: '/novedades',
+    suffix: '',
+    icon: 'mdi-update',
+    cta: 'footer_changelog',
+  },
+] as const
 
 // The "connect with us" cluster. Internal entries carry `to`; external ones
 // carry `href`. Order runs share-adjacent (API, dev channels) → social reach.
@@ -425,11 +437,11 @@ $teal: var(--cu-footer-accent);
 }
 
 // Every action of the rail under the share button is the same row: an 18px teal icon, 8px, the
-// label in full ink at 0.9rem/600, 44px tall to tap, starting on the rail's edge. Three components
-// draw it (the install action, the ad-free link, the feedback links) and until 2026-11-30 each
-// brought its own: the install action was a text button in capitals whose icon sat 16px in
-// from every other row, the ad-free link was lighter and tighter. One definition, so the
-// icons share a column and the labels share another.
+// label in full ink at 0.9rem/600, 44px tall to tap, starting on the rail's edge. Two components
+// draw it (the install action and the ad-free link) and until 2026-11-30 each brought
+// its own: the install action was a text button in capitals whose icon sat 16px in from every
+// other row, the ad-free link was lighter and tighter. One definition, so the icons share a column
+// and the labels share another.
 @mixin footer-row {
   display: inline-flex;
   align-items: center;
@@ -472,24 +484,39 @@ $teal: var(--cu-footer-accent);
   }
 }
 
-// The suggestion box: the same rows under a quiet question, in the tagline's muted ink.
+// The suggestion box: a question and its answers as outlined buttons. As bare rows, with the
+// question right on top of them, they did not read as something to press (the owner, 2026-12-27).
 .cu-footer__feedback {
   display: grid;
-  justify-items: start;
-  margin: 8px 0 12px;
-}
-.cu-footer__feedback-links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  gap: 12px;
+  margin: 20px 0;
 }
 .cu-footer__feedback-title {
   margin: 0;
-  color: $muted;
-  font-size: var(--cu-font-meta);
+  color: $ink;
+  font-size: var(--cu-font-list);
+  font-weight: 600;
+  line-height: 1.35;
 }
-.cu-footer__feedback-link {
-  @include footer-row;
+// Each button grows to fill its line, so whatever fits side by side (it changes with the language
+// and the width) both edges stay straight.
+.cu-footer__feedback-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cu-footer__feedback-btn {
+  flex: 1 1 auto;
+  max-width: 100%;
+  min-height: 44px;
+  border-color: color-mix(in srgb, #{$teal} 75%, transparent);
+  color: $ink;
+  font-size: var(--cu-font-list);
+  letter-spacing: normal;
+
+  :deep(.v-icon) {
+    color: $teal;
+  }
 }
 
 .cu-footer__social {
@@ -694,7 +721,7 @@ $teal: var(--cu-footer-accent);
 
   .cu-footer__feedback {
     align-content: start;
-    margin: 0;
+    margin: 0 0 8px;
   }
 
   .cu-footer__social {
@@ -707,14 +734,14 @@ $teal: var(--cu-footer-accent);
     padding: 24px 16px 18px;
   }
 
-  .cu-footer__feedback {
-    margin-top: 16px;
-  }
+  // The suggestion takes a line and the two short labels share the next one from 360px on: at
+  // Vuetify's 16px of padding they needed 358 of the 343px a 375px phone has.
+  .cu-footer__feedback-btn {
+    padding-inline: 8px;
 
-  // Two rows instead of three.
-  .cu-footer__feedback-links {
-    flex-flow: row wrap;
-    column-gap: 16px;
+    &:first-child {
+      flex-basis: 100%;
+    }
   }
 
   // The nine channels fit one row on a phone. At their fixed 40px they needed 376 of the 364
