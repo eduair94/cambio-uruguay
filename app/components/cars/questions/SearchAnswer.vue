@@ -18,10 +18,25 @@
         caption="Modelos con avisos que cumplen los requisitos"
       >
         <template #item.model="{ item }">
-          <NuxtLink v-if="item.hasPage" :to="localePath(carMarketPath(item.marketSlug))">
+          <!-- Sin página propia, el modelo lleva a sus avisos: como texto suelto la gente lo tocaba
+               y no pasaba nada (Clarity, 28/12/2026). -->
+          <NuxtLink
+            :to="
+              item.hasPage
+                ? localePath(carMarketPath(item.marketSlug))
+                : directory({ ...page.criteria, model: item.marketSlug })
+            "
+          >
             {{ item.brand }} {{ item.model }}
           </NuxtLink>
-          <span v-else class="font-weight-medium">{{ item.brand }} {{ item.model }}</span>
+        </template>
+        <template #item.adverts="{ item }">
+          <NuxtLink
+            :to="directory({ ...page.criteria, model: item.marketSlug })"
+            :aria-label="`${carQuestionAdverts(item.adverts)} de ${item.brand} ${item.model}`"
+          >
+            {{ item.adverts }}
+          </NuxtLink>
         </template>
         <template #item.medianUsd="{ item }">{{ formatCarUsd(item.medianUsd) }}</template>
         <template #item.years="{ item }">

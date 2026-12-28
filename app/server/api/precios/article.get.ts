@@ -4,7 +4,7 @@
 //
 // El id se valida acá y no se confía del query: la ruta se cachea por id y un
 // id basura llenaría el caché de entradas inútiles.
-import { fetchAcrossRestart } from '../../utils/fetchAcrossRestart'
+import { fetchBackend } from '../../utils/fetchAcrossRestart'
 
 export default defineCachedEventHandler(
   async event => {
@@ -15,9 +15,14 @@ export default defineCachedEventHandler(
     }
 
     const base = useRuntimeConfig().apiBaseServer
-    const detail = await fetchAcrossRestart(() =>
-      $fetch<any>(`${base}/precios/article/${id}`, { timeout: 9000, retry: 0 })
-    ).catch(() => null)
+    // Un backend caído no es un artículo que no existe: se contesta 502, que no entra al caché. Con
+    // un payload vacío, /precio/<slug> decía media hora «Ese artículo no está en el catálogo».
+    const detail = await fetchBackend(
+      timeout => $fetch<any>(`${base}/precios/article/${id}`, { timeout, retry: 0 }),
+      { timeoutsMs: [4000, 8000] }
+    ).catch(() => {
+      throw createError({ statusCode: 502, statusMessage: 'Sin respuesta del backend' })
+    })
 
     return detail ?? { day: null, article: null, stats: null, series: [], cheapest: null, rows: [] }
   },

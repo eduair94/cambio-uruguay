@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { calendarioDe } from '../../utils/feriadosAnuales'
 import { getGuide, guideSlugs, guides } from '../../utils/guides'
 import { guideSectionText } from './helpers/guideText'
 
@@ -1620,6 +1621,28 @@ describe('contenido nuevo › feriados: cinco pagos, y Semana de Turismo no es u
         /feriados? com[uú]n(?:es)?/i
       )
     }
+  })
+
+  it('la tabla de 2027 coincide con el calendario calculado de la ley', () => {
+    const tabla = getGuide('feriados-en-uruguay-como-se-pagan')!
+      .sections.flatMap(s => s.blocks ?? [])
+      .find(b => b.type === 'table' && b.caption?.includes('2027'))
+    const filas = tabla?.type === 'table' ? tabla.rows : []
+    const diaLargo = new Intl.DateTimeFormat('es-UY', { weekday: 'long', timeZone: 'UTC' })
+    const mes = new Intl.DateTimeFormat('es-UY', { month: 'long', timeZone: 'UTC' })
+    const calendario = calendarioDe(2027)
+    for (const f of calendario) {
+      const fecha = new Date(`${f.observado}T00:00:00Z`)
+      const dia = new RegExp(`${diaLargo.format(fecha)} ${fecha.getUTCDate()}(?!\\d)`, 'i')
+      const fila = filas.find(
+        r => dia.test(r[1]!) && r.join(' ').toLowerCase().includes(mes.format(fecha).toLowerCase())
+      )
+      expect(fila, `falta ${f.nombre} (${f.observado})`).toBeDefined()
+      expect(fila![2]).toBe(f.pago ? 'No laborable (pago)' : 'Laborable')
+      expect(/se corre/.test(fila![1]!)).toBe(f.seCorre)
+    }
+    // Carnaval y Semana de Turismo son dos días en una fila.
+    expect(filas).toHaveLength(calendario.length - 2)
   })
 
   it('distingue el mensual del jornalero', () => {

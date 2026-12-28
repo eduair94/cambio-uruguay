@@ -129,6 +129,26 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   // la calculadora.
   '/indicadores/inflacion': '/herramientas/calculadora-inflacion',
   '/indicadores/ipc': '/herramientas/calculadora-inflacion',
+  // 2026-12-28: 404 desde Uruguay en 14 días (GA4) y, abajo, el nombre de una palabra de páginas
+  // que existen (pasada de rotura del mismo día).
+  '/cotizacion/prex': '/casa/prex',
+  '/couriers-uruguay/soycourier': '/couriers-uruguay/soy-courier',
+  '/couriers-uruguay/puntomio': '/couriers-uruguay/punto-mio',
+  '/descuentos': '/descuentos-con-tarjeta-uruguay',
+  '/feriados': '/feriados-2027-uruguay',
+  '/combustible': '/precio-de-la-nafta-uruguay',
+  '/nafta': '/precio-de-la-nafta-uruguay',
+  '/precio-nafta': '/precio-de-la-nafta-uruguay',
+  '/sueldo': '/herramientas/calculadora-sueldo-liquido',
+  '/sueldo-liquido': '/herramientas/calculadora-sueldo-liquido',
+  '/inflacion': '/herramientas/calculadora-inflacion',
+  '/patente': '/calculadora-de-patente-uruguay',
+  '/aguinaldo': '/herramientas/calculadora-aguinaldo',
+  '/autos-usados': '/autos-usados-uruguay',
+  '/motos': '/motos-usadas-uruguay',
+  '/celulares': '/celulares-uruguay',
+  '/cedula': '/renovar-cedula-de-identidad-uruguay',
+  '/ui': '/indicadores/unidad-indexada',
 })
 
 const DEPARTMENT_BY_SLUG = new Map(RENTAL_DEPARTMENTS.map(name => [slugifyDepartment(name), name]))

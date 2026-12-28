@@ -300,6 +300,7 @@ if (!storeId) {
 
 const { data, error } = await useFetch<PreciosStorePayload>('/api/precios/store', {
   key: `precios-store-${storeId}`,
+  retry: 0,
   query: { id: storeId },
   default: () => null as unknown as PreciosStorePayload,
 })

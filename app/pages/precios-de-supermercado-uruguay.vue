@@ -59,8 +59,10 @@
       </div>
     </header>
 
+    <LoadError v-if="error" class="mb-8" @retry="refresh()" />
+
     <VAlert
-      v-if="!hasData"
+      v-else-if="!hasData"
       type="info"
       variant="tonal"
       density="comfortable"
@@ -720,10 +722,13 @@ const route = useRoute()
 
 // Server-rendered: los números SON la página. Un crawler y alguien con mala
 // conexión tienen que recibirlos en el HTML, no después de un round trip.
-const { data } = await useFetch<any>('/api/precios', {
+const { data, error, refresh } = await useFetch<any>('/api/precios', {
   key: 'precios-hub',
+  // La ruta ya repite un tiempo agotado: el reintento de ofetch duplicaría la espera.
+  retry: 0,
   default: () => null,
 })
+usePageUnavailable(!!error.value)
 
 const articles = computed<PreciosArticleRow[]>(() => data.value?.articles ?? [])
 const basket = computed<any>(() => data.value?.basket ?? null)

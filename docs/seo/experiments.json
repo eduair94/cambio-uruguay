@@ -6389,6 +6389,20 @@
         "omnibus 1 de enero"
       ],
       "hypothesis": "El calendario de 2027 decia que el 1 de enero es feriado y no que funciona ese dia. Se agrega el cuadro de servicios de Montevideo del 31/12 y el 1/1 segun la Intendencia, que se esconde solo el 9/1/2027, y una pregunta frecuente que queda. No se tocan titulo ni descripcion. Es un pico de pocos dias: el exito es que la pagina junte impresiones en esas consultas esa semana, no una suba sostenida."
+    },
+    {
+      "id": "feriados-no-laborables-guia",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/guias/feriados-en-uruguay-como-se-pagan"
+      ],
+      "queries": [
+        "feriados no laborables uruguay",
+        "feriados no laborables en uruguay 2026",
+        "feriados no laborables 2027 uruguay",
+        "cuales son los 5 feriados pagos en uruguay"
+      ],
+      "hypothesis": "La gente busca los feriados «no laborables» y la guia decia solo «pagos»: la expresion no estaba en la pagina, que en 28 dias junto impresiones en posicion 7 y casi ningun clic. Se agrega al principio la tabla de 2027 con que feriado es laborable y cual no, una pregunta frecuente, y el titulo y la descripcion pasan a nombrar los cinco. Las fechas salen del mismo calculo que /feriados-2027-uruguay y un test las compara. Exito a 28 dias: impresiones propias en las consultas de no laborables y mas clics que en la ventana anterior."
     }
   ]
 }
