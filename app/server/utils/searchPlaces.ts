@@ -10,7 +10,7 @@ import { scoreDocs, type SearchDoc, type SearchResult } from '../../utils/siteNa
 const FRESH_MS = 60 * 60 * 1000
 const RETRY_MS = 60 * 1000
 /** Documents are built this many at a time: ~4,000 in one go would hold the server's only thread. */
-const CHUNK = 500
+const CHUNK = 100
 
 const pause = () => new Promise<void>(resolve => setImmediate(resolve))
 
@@ -63,7 +63,10 @@ const sitePlaces = createSearchPlaces(async () => {
 
 /** The pages of the database that answer `query`, best first. */
 export async function searchPlaces(query: string, limit: number): Promise<SearchResult[]> {
-  return scoreDocs(query, await sitePlaces.docs())
+  // A misspelt word is looked up when it is the whole search: over thousands of pages, the guess for a
+  // longer one costs the server far more than it finds.
+  const oneWord = !/\s/.test(query.trim())
+  return scoreDocs(query, await sitePlaces.docs(), oneWord)
     .filter(result => !result.suggestion || result.score >= 1)
     .slice(0, limit)
 }

@@ -7041,6 +7041,18 @@ const TYPE_ORDER: Readonly<Record<SearchType, number>> = Object.freeze({
   listing: 9,
 })
 
+/** The letters of a word as bits: two words `n` edits apart differ in `2n` of them at most. */
+function letterBits(word: string): number {
+  let bits = 0
+  for (let i = 0; i < word.length; i++) bits |= 1 << (word.charCodeAt(i) & 31)
+  return bits
+}
+function bitCount(bits: number): number {
+  let count = 0
+  for (let rest = bits; rest; rest &= rest - 1) count++
+  return count
+}
+
 /**
  * Runs only when the tiered pass finds nothing: a bounded typo rescue (at most two edits against
  * a title word, one in a short word). With one token, that token is rescued as before. With more than one, every token
@@ -7056,6 +7068,7 @@ function didYouMean(tokens: string[], docs: readonly SearchDoc[]): SearchResult[
   const starts = tokens.map(wordStart)
   // Titles share most of their words: each one is measured once per token.
   const measured = tokens.map(() => new Map<string, number>())
+  const letters = tokens.map(letterBits)
   const out: SearchResult[] = []
   for (const doc of docs) {
     const words = doc._title.trim().split(' ')
@@ -7073,7 +7086,11 @@ function didYouMean(tokens: string[], docs: readonly SearchDoc[]): SearchResult[
         const max = token.length > 5 ? 2 : 1
         for (const word of words) {
           let d = measured[i]!.get(word)
-          if (d === undefined) measured[i]!.set(word, (d = levenshtein(token, word, max)))
+          if (d === undefined) {
+            // Most words are ruled out by their letters, long before the distance is worked out.
+            const far = bitCount(letters[i]! ^ letterBits(word)) > 2 * max
+            measured[i]!.set(word, (d = far ? max + 1 : levenshtein(token, word, max)))
+          }
           if (d <= max && d < best) best = d
         }
       }
@@ -7099,9 +7116,9 @@ function didYouMean(tokens: string[], docs: readonly SearchDoc[]): SearchResult[
  * are dropped before the type boost is applied, so the boost re-ranks matches
  * rather than inventing them.
  *
- * When nothing matches at all, fall back to a bounded single-typo pass.
+ * When nothing matches at all, fall back to a bounded single-typo pass, unless `guess` is off.
  */
-export function scoreDocs(query: string, docs: readonly SearchDoc[]): SearchResult[] {
+export function scoreDocs(query: string, docs: readonly SearchDoc[], guess = true): SearchResult[] {
   const tokens = wordsOf(query)
   if (!tokens.length) return []
   const raw = tokens.join(' ')
@@ -7163,7 +7180,7 @@ export function scoreDocs(query: string, docs: readonly SearchDoc[]): SearchResu
     })
   }
 
-  if (!hits.length) return didYouMean(tokens, docs)
+  if (!hits.length) return guess ? didYouMean(tokens, docs) : []
 
   return hits
     .sort(
