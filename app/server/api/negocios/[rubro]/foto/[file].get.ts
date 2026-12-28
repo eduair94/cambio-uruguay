@@ -1,13 +1,7 @@
 // La foto de la tarjeta de un negocio, `/foto/<slug>.jpg` (server/utils/negocioPhoto.ts). Con esa terminación
 // Cloudflare la guarda, y sólo la primera visita del día llega acá.
-import {
-  createError,
-  defineEventHandler,
-  getRequestIP,
-  getRouterParam,
-  setResponseHeaders,
-} from 'h3'
-import { createIpRateLimit } from '../../../../utils/ipRateLimit'
+import { createError, defineEventHandler, getRouterParam, setResponseHeaders } from 'h3'
+import { createIpRateLimit, visitorIp } from '../../../../utils/ipRateLimit'
 import { negocioPhoto } from '../../../../utils/negocioPhoto'
 import { readNegocios, rubroOfRoute } from '../../../../utils/negocios'
 
@@ -19,10 +13,11 @@ export default defineEventHandler(async event => {
   const slug = /^([a-z0-9-]{2,120})\.jpg$/.exec(getRouterParam(event, 'file') ?? '')?.[1]
   const entry =
     slug && (await readNegocios(rubro))?.entries.find(item => item.slug === slug && item.photo)
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
   const photo =
     entry &&
-    (await negocioPhoto(rubro.key, entry.placeId, () => newPhotos(ip, Date.now())).catch(error => {
+    (await negocioPhoto(rubro.key, entry.placeId, () =>
+      newPhotos(visitorIp(event), Date.now())
+    ).catch(error => {
       console.warn(`[negocios] no se pudo leer la foto de ${slug}`, error)
       return null
     }))

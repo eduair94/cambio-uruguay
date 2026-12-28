@@ -8,13 +8,12 @@
 import {
   type H3Event,
   defineEventHandler,
-  getRequestIP,
   getRouterParam,
   setResponseHeader,
   setResponseStatus,
 } from 'h3'
 import { googlePlacesBase } from './googlePlaces'
-import { createIpRateLimit } from './ipRateLimit'
+import { createIpRateLimit, visitorIp } from './ipRateLimit'
 
 export const PLACE_CONTACT_FIELDS =
   'name,formatted_phone_number,international_phone_number,website,url'
@@ -173,7 +172,7 @@ export function definePlaceContactHandler(
     const scope = options.scope?.(event) ?? ''
     const { status, body } = await service.read({
       placeId,
-      ip: getRequestIP(event, { xForwardedFor: true }) || 'unknown',
+      ip: visitorIp(event),
       gmapsBase: googlePlacesBase(),
       scope,
     })

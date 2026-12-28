@@ -6,14 +6,12 @@ import {
   type H3Event,
   createError,
   defineEventHandler,
-  getRequestHeader,
-  getRequestIP,
   getRouterParam,
   setResponseHeader,
 } from 'h3'
 import type { PlaceGoogleLive, PlaceReview } from '../../utils/placeGoogle'
 import { fetchPlacePhoto, googlePlacesBase } from './googlePlaces'
-import { createIpRateLimit } from './ipRateLimit'
+import { createIpRateLimit, visitorIp } from './ipRateLimit'
 
 const FIELDS = 'name,rating,user_ratings_total,url,reviews,photos'
 const PHOTOS_MAX = 4
@@ -128,11 +126,7 @@ export function definePlaceGoogleHandler(
     const base = googlePlacesBase()
     if (!base) throw createError({ statusCode: 503, statusMessage: 'Sin configurar' })
     const now = Date.now()
-    const ip =
-      getRequestHeader(event, 'cf-connecting-ip') ||
-      getRequestIP(event, { xForwardedFor: true }) ||
-      'unknown'
-    if (!perVisitor(ip, now) || !perMinute('all', now) || !perDay('all', now))
+    if (!perVisitor(visitorIp(event), now) || !perMinute('all', now) || !perDay('all', now))
       throw createError({ statusCode: 429, statusMessage: 'Demasiadas consultas' })
 
     const live = await readPlaceGoogleLive(placeId, {

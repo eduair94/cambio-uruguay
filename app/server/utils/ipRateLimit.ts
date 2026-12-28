@@ -3,6 +3,14 @@
 // Es la primera guarda barata, no la única: detrás vienen la prueba de trabajo y los topes por
 // dirección y por día.
 
+import { type H3Event, getRequestHeader, getRequestIP } from 'h3'
+
+/** La cabecera de Cloudflare primero: el primer X-Forwarded-For es lo que el visitante haya querido mandar. */
+export const visitorIp = (event: H3Event): string =>
+  getRequestHeader(event, 'cf-connecting-ip')?.trim() ||
+  getRequestIP(event, { xForwardedFor: true }) ||
+  'unknown'
+
 export interface IpRateLimitOptions {
   /** Pedidos aceptados por IP dentro de la ventana. */
   max: number
