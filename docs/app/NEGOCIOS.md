@@ -156,7 +156,8 @@ directorios: guardar, ocultar, repaso de a uno y la **vista rápida** con anteri
   Google la primera vez que alguien la mira y guarda la copia 24 horas (`placephotos`). Si ninguno de la lista tiene
   foto, no queda el hueco.
 - **Topes de fotos** (`negocioPhoto.ts`): 200 por día y 3.000 por mes en todo el sitio. Con 1.000 gratis y US$ 7 cada mil
-  después, el peor mes sale unos US$ 14. Al llegar al tope la tarjeta queda sin foto hasta el otro día.
+  después, el peor mes sale unos US$ 14. Al llegar al tope la tarjeta queda sin foto hasta el otro día. Una misma
+  persona puede pedir 60 fotos nuevas por hora; las que ya tienen copia no cuentan.
 - Una referencia que Google ya no reconoce se borra, y el job relee esa ficha.
 
 ## Contactar
@@ -167,10 +168,13 @@ haya teléfono.
 
 - El teléfono y el horario se le piden a Google en ese momento (`negocioContact.ts`) y no se guardan.
 - El job sí retiene el teléfono el tiempo justo para consultarlo: lo borra al leer el perfil, si no tiene WhatsApp o a
-  los 14 días. Queda el veredicto, los últimos cuatro números (`ends`) y el perfil. Si el teléfono que da Google
-  termina distinto, el veredicto es de otro número y no se usa.
-- Un número con baja pedida (`carcontactoptouts`) no se consulta. Un «no» se vuelve a mirar cuando se relee la ficha.
-- Sin `WHATSAPP_CHECKER_KEY` el directorio sale igual, sin ese dato.
+  los 14 días. Queda el veredicto, el perfil y el hash del número (`phoneHash`). Si el teléfono que da Google es otro,
+  el veredicto no se usa.
+- **El número que enlaza su sitio** (`wa.me/…`) también se consulta antes de ofrecerlo (`siteWhatsapp`), una vez por
+  lectura del sitio. Si es el mismo que el de Google, manda lo que se averiguó de ése.
+- Un número con baja pedida (`carcontactoptouts`) no se consulta ni se muestra, y lo que ya se sabía de él se borra en la
+  corrida siguiente. Un «no» se vuelve a mirar cuando se relee la ficha.
+- Sin `WHATSAPP_CHECKER_KEY`, y en `--dry-run`, el directorio sale igual, sin ese dato.
 
 ## Google
 

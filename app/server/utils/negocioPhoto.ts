@@ -55,7 +55,11 @@ async function underCap(now: Date): Promise<boolean> {
   return true
 }
 
-async function readPhoto(rubro: string, placeId: string): Promise<PlacePhoto | null> {
+async function readPhoto(
+  rubro: string,
+  placeId: string,
+  mayAsk: () => boolean
+): Promise<PlacePhoto | 'later' | null> {
   await connectDb()
   const _id = `${rubro}/${placeId}`
   const now = new Date()
@@ -68,7 +72,9 @@ async function readPhoto(rubro: string, placeId: string): Promise<PlacePhoto | n
     .lean()
   const reference = place?.details?.photo
   const base = googlePlacesBase()
-  if (!reference || !base || !(await underCap(now))) return null
+  if (!reference || !base) return null
+  if (!mayAsk()) return 'later'
+  if (!(await underCap(now))) return null
 
   let photo: PlacePhoto | null = null
   try {
@@ -97,11 +103,19 @@ async function readPhoto(rubro: string, placeId: string): Promise<PlacePhoto | n
   return photo
 }
 
-const pending = new Map<string, Promise<PlacePhoto | null>>()
-/** null si no tiene, si Google no la dio o si se llegó al tope. Dos pedidos a la vez son uno. */
-export function negocioPhoto(rubro: string, placeId: string): Promise<PlacePhoto | null> {
+const pending = new Map<string, Promise<PlacePhoto | 'later' | null>>()
+/**
+ * null si no tiene, si Google no la dio o si se llegó al tope del sitio; `later` si `mayAsk` no deja preguntarle a
+ * Google ahora. Una copia guardada sale siempre. Dos pedidos a la vez son uno.
+ */
+export function negocioPhoto(
+  rubro: string,
+  placeId: string,
+  mayAsk: () => boolean
+): Promise<PlacePhoto | 'later' | null> {
   const key = `${rubro}/${placeId}`
-  const running = pending.get(key) ?? readPhoto(rubro, placeId).finally(() => pending.delete(key))
+  const running =
+    pending.get(key) ?? readPhoto(rubro, placeId, mayAsk).finally(() => pending.delete(key))
   pending.set(key, running)
   return running
 }

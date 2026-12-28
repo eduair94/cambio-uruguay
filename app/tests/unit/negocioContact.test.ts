@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { carContactHash } from '../../server/utils/carContacts'
 import { negocioContact } from '../../server/utils/negocioContact'
 import { imageType, isUnknownReference } from '../../server/utils/negocioPhoto'
 
@@ -14,7 +15,7 @@ const checked = {
   status: 'yes' as const,
   lineType: 'MOBILE',
   checkedAt: '2026-12-28',
-  ends: '3456',
+  hash: carContactHash('+59899123456'),
   profile: null,
   profileAt: null,
 }
@@ -43,19 +44,46 @@ describe('«Contactar» de un negocio', () => {
     )
     expect(detail).toMatchObject({ status: null, waUrl: null, profile: null })
   })
-  it('un fijo sin WhatsApp escribe al número que publica en su sitio, y dice cuál es', () => {
-    const detail = negocioContact(
-      'Clínica',
-      { ...google, internationalPhone: '+598 2604 7480' },
-      { whatsapp: { ...checked, status: 'no', ends: '7480' }, site: { whatsapp: '+59899123456' } }
-    )
+  const onSite = (status: 'yes' | 'no') => ({
+    siteWhatsapp: { number: '+59899123456', status, checkedAt: '2026-12-28' },
+  })
+  it('un fijo sin WhatsApp escribe al número comprobado de su sitio, y dice cuál es', () => {
+    const landline = { ...google, internationalPhone: '+598 2604 7480' }
+    const no = { ...checked, status: 'no' as const, hash: carContactHash('+59826047480') }
+    const detail = negocioContact('Clínica', landline, { whatsapp: no, ...onSite('yes') })
     expect(detail).toMatchObject({ status: 'no', place: { siteWhatsapp: '+59899123456' } })
     expect(detail.waUrl).toContain('wa.me/59899123456')
-    const same = negocioContact('Clínica', google, {
-      whatsapp: checked,
-      site: { whatsapp: '+59899123456' },
+    expect(negocioContact('Clínica', landline, { whatsapp: no, ...onSite('no') })).toMatchObject({
+      waUrl: null,
+      place: { siteWhatsapp: null },
     })
-    expect(same.place!.siteWhatsapp).toBeNull()
+  })
+  it('si su sitio enlaza el mismo número, un «no» no deja botón para escribir', () => {
+    const no = { ...checked, status: 'no' as const }
+    expect(negocioContact('Clínica', google, { whatsapp: no, ...onSite('yes') })).toMatchObject({
+      status: 'no',
+      waUrl: null,
+      place: { siteWhatsapp: null },
+    })
+    expect(negocioContact('Clínica', google, onSite('yes'))).toMatchObject({
+      status: 'yes',
+      waUrl: expect.stringContaining('wa.me/59899123456'),
+      place: { siteWhatsapp: null },
+    })
+  })
+  it('un número con baja pedida no se muestra ni se ofrece', () => {
+    const optedOut = new Set([checked.hash])
+    expect(negocioContact('Clínica', google, { whatsapp: checked }, optedOut)).toMatchObject({
+      phone: '',
+      status: null,
+      waUrl: null,
+    })
+    const other = { ...google, internationalPhone: '+598 2604 7480' }
+    expect(negocioContact('Clínica', other, onSite('yes'), optedOut)).toMatchObject({
+      phone: '+598 2604 7480',
+      waUrl: null,
+      place: { siteWhatsapp: null },
+    })
   })
   it('sin teléfono o sin la base, contesta lo que tiene', () => {
     expect(

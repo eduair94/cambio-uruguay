@@ -2,15 +2,16 @@
 // (server/utils/googlePlaceContact.ts), y si se le puede escribir por WhatsApp. Sólo place ids que ese rubro
 // publica hoy.
 import { BusinessPlaceModel } from '../../../../models/BusinessPlace'
+import { loadOptedOutPhones } from '../../../../utils/contactOptOut'
 import { connectDb } from '../../../../utils/db'
 import { definePlaceContactHandler, placeIdsOf } from '../../../../utils/googlePlaceContact'
-import { negocioContact } from '../../../../utils/negocioContact'
+import { negocioContact, plainPhone } from '../../../../utils/negocioContact'
 import { readNegocios, rubroOfRoute } from '../../../../utils/negocios'
 
 const readPlace = async (rubro: string, placeId: string) => {
   await connectDb()
   return BusinessPlaceModel.findOne({ rubro, placeId })
-    .select({ _id: 0, whatsapp: 1, 'site.whatsapp': 1 })
+    .select({ _id: 0, whatsapp: 1, siteWhatsapp: 1 })
     .lean()
 }
 
@@ -32,7 +33,12 @@ export default definePlaceContactHandler(
         readPlace(key, placeId).catch(() => null),
       ])
       const name = snapshot?.entries.find(entry => entry.placeId === placeId)?.name ?? ''
-      return negocioContact(name, contact, place)
+      const numbers = [contact.internationalPhone, place?.siteWhatsapp?.number]
+      // Si no se puede saber quién pidió la baja, no se muestra ninguno.
+      const optedOut = await loadOptedOutPhones(
+        numbers.flatMap(number => (number ? [plainPhone(number)] : []))
+      )
+      return negocioContact(name, contact, place, optedOut)
     },
   }
 )

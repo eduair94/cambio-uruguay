@@ -60,6 +60,21 @@
       </p>
 
       <ul
+        v-if="entry.whatsapp || opens.length"
+        class="ng-card__said cu-list-reset"
+        aria-label="Contacto y horario"
+      >
+        <li v-if="entry.whatsapp" class="ng-card__line ng-card__whatsapp">
+          <VIcon size="18" aria-hidden="true">mdi-whatsapp</VIcon>
+          <span>Tiene WhatsApp</span>
+        </li>
+        <li v-for="key in opens" :key="key" class="ng-card__line">
+          <VIcon size="18" aria-hidden="true">mdi-clock-outline</VIcon>
+          <span>{{ NEGOCIO_OPENINGS[key] }}</span>
+        </li>
+      </ul>
+
+      <ul
         v-if="entry.prices"
         class="ng-card__prices cu-list-reset"
         aria-label="Precios que publica"
@@ -98,22 +113,11 @@
       </ul>
 
       <ul
-        v-if="entry.whatsapp || opens.length || services.length"
+        v-if="services.length"
         :id="tagsId"
         class="ng-card__tags cu-list-reset"
-        aria-label="WhatsApp, horario y servicios"
+        aria-label="Servicios"
       >
-        <li v-if="entry.whatsapp" class="cu-listing-card__pill cu-listing-card__pill--new">
-          <VIcon size="14" aria-hidden="true">mdi-whatsapp</VIcon> <span>Tiene WhatsApp</span>
-        </li>
-        <li
-          v-for="key in opens"
-          :key="key"
-          class="cu-listing-card__pill cu-listing-card__pill--plain"
-        >
-          <VIcon size="14" aria-hidden="true">mdi-clock-outline</VIcon>
-          <span>{{ NEGOCIO_OPENINGS[key] }}</span>
-        </li>
         <li
           v-for="key in services"
           :key="key"
@@ -141,14 +145,15 @@
       <div class="ng-card__foot">
         <!-- En el mapa la tarjeta se reusa al elegir otro punto: sin la clave quedaría el popup del anterior. -->
         <NegociosContactButton :key="entry.placeId" :rubro="rubro" :entry="entry" variant="flat" />
+        <!-- «Cómo llegar» se partía en dos renglones al lado de «Contactar» a 360 px. -->
         <VBtn
           variant="outlined"
           prepend-icon="mdi-directions"
           :href="negocioMapsUrl(entry)"
           target="_blank"
           rel="noopener nofollow"
-          :aria-label="`Cómo llegar a ${entry.name}`"
-          >Cómo llegar</VBtn
+          :aria-label="`Cómo ir a ${entry.name}`"
+          >Cómo ir</VBtn
         >
         <VBtn
           v-if="bare"
@@ -227,7 +232,7 @@ watch(
 .ng-card__body {
   display: flex;
   flex-direction: column;
-  gap: var(--cu-space-2);
+  gap: 10px;
   min-width: 0;
 }
 .ng-card__name {
@@ -250,6 +255,10 @@ watch(
 .ng-card__km {
   white-space: nowrap;
   color: rgb(var(--v-theme-on-surface));
+}
+.ng-card__whatsapp {
+  font-weight: 600;
+  color: var(--cu-success-ink);
 }
 .ng-card__bad {
   color: var(--cu-warning-ink);
@@ -305,7 +314,8 @@ watch(
   margin-top: auto;
   padding-top: var(--cu-space-2);
 }
-.ng-card__foot > .v-btn {
+/* `:deep`: «Contactar» viene de otro componente, con más de una raíz. */
+.ng-card__foot > :deep(.v-btn) {
   min-height: 44px;
   padding-inline: 12px;
 }

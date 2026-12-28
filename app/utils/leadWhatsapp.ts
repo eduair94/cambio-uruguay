@@ -55,7 +55,7 @@ export interface LeadWaPlace {
   /** «lunes: 9:00–18:00», un renglón por día. */
   hours: string[]
   website: string | null
-  /** El WhatsApp que publica en su sitio, si no es el teléfono de Google Maps. */
+  /** El que enlaza su sitio, comprobado, si no es el teléfono de Google Maps. */
   siteWhatsapp: string | null
 }
 

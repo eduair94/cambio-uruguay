@@ -29,6 +29,7 @@ const BusinessPlaceSchema = new Schema(
     details: { type: Mixed, default: null },
     phone: { type: Mixed, default: null },
     whatsapp: { type: Mixed, default: null },
+    siteWhatsapp: { type: Mixed, default: null },
     site: { type: Mixed, default: null },
     reading: { type: Mixed, default: null },
     opinions: { type: Mixed, default: null },

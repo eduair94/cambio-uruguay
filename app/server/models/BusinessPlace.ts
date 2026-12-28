@@ -9,14 +9,15 @@ export interface BusinessPlaceDoc {
   rubro: string
   placeId: string
   details?: { photo?: string | null } | null
-  site?: { whatsapp?: string | null } | null
   whatsapp?:
     | (Pick<StoredWaCheck, 'status' | 'checkedAt' | 'profile' | 'profileAt'> & {
         lineType?: string | null
-        /** Las cuatro últimas cifras del teléfono consultado. */
-        ends: string
+        /** De qué número habla: `carContactHash` del teléfono. */
+        hash: string
       })
     | null
+  /** Lo averiguado del número que enlaza su sitio, si es otro. */
+  siteWhatsapp?: { number: string; status: 'yes' | 'no'; checkedAt: string } | null
 }
 
 const BusinessPlaceSchema = new Schema(
@@ -24,8 +25,8 @@ const BusinessPlaceSchema = new Schema(
     rubro: { type: String, required: true },
     placeId: { type: String, required: true },
     details: { type: Schema.Types.Mixed, default: null },
-    site: { type: Schema.Types.Mixed, default: null },
     whatsapp: { type: Schema.Types.Mixed, default: null },
+    siteWhatsapp: { type: Schema.Types.Mixed, default: null },
   },
   // Los índices son del job.
   { autoIndex: false }

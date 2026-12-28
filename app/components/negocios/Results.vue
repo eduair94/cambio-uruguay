@@ -53,13 +53,20 @@
       :alert-host="false"
     >
       <template #actions="{ item }">
-        <NegociosContactButton :key="item.id" :rubro="rubro" :entry="item" />
+        <!-- En el celular, del alto de «Ver ficha». -->
+        <NegociosContactButton
+          :key="item.id"
+          :rubro="rubro"
+          :entry="item"
+          :min-height="phone ? 48 : undefined"
+        />
       </template>
     </DirectoryReviewDialogs>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
 import { VPagination } from 'vuetify/components'
 import type { NegociosDirectoryState } from '~/composables/useNegociosDirectory'
 import {
@@ -80,6 +87,7 @@ const props = defineProps<{
   nounPlural: string
 }>()
 const { rubro, zone, query, payload, pending, fetchList } = props.directory
+const { smAndDown: phone } = useDisplay()
 
 const pageCount = computed(() => directoryPageCount(payload.value.matched, payload.value.perPage))
 /** La búsqueda sin su página ni su vista: otra es otra lista. */

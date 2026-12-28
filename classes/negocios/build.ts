@@ -53,7 +53,7 @@ export function entryOf(place: BusinessPlace, rubro: Rubro, day: string): Negoci
     instagram: linked.instagram ?? site?.instagram ?? null,
     facebook: linked.facebook ?? site?.facebook ?? null,
     ...(place.details?.photo && { photo: true as const }),
-    ...((place.whatsapp?.status === "yes" || site?.whatsapp) && { whatsapp: true as const }),
+    ...((place.whatsapp?.status === "yes" || (site && place.siteWhatsapp?.status === "yes")) && { whatsapp: true as const }),
     hours: place.details?.hours ?? null,
     services: [...services, ...named].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)),
     prices,

@@ -400,7 +400,10 @@
              a los demás barrios», que en alquileres se ve sin bajar (e2e de la vista rápida). En el
              HTML van en el orden en que se ven, para que el tabulador los recorra igual. En escritorio
              los pasos van en un renglón y las flechas, arriba. -->
-        <div class="quick-view__primary">
+        <div
+          class="quick-view__primary"
+          :class="{ 'quick-view__primary--row': review && $slots.actions }"
+        >
           <div v-if="$slots.actions" class="quick-view__extra"><slot name="actions" /></div>
           <!-- Con ficha propia el aviso original va como ícono: «Aviso original» se partía en dos
                renglones a 390 px, y en escritorio «Ver en Mercado Libre» mandaba «Ver ficha completa»
@@ -1293,6 +1296,15 @@ watch(listingId, () => {
 .quick-view__primary {
   display: contents;
 }
+/* Con ocultar, guardar y además un botón del directorio no entra en uno: los pasos van juntos en el segundo. */
+.quick-view__primary--row {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
 /* Lo que suma cada directorio (guardar) va al otro extremo de los dos pasos. */
 .quick-view__extra {
   display: flex;
@@ -1451,6 +1463,7 @@ watch(listingId, () => {
 }
 .quick-view--compact .quick-view__primary {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
 }

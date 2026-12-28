@@ -20,7 +20,7 @@
   >
     <VCard data-testid="lead-whatsapp-dialog">
       <DialogHeader
-        icon="mdi-whatsapp"
+        :icon="placeName ? 'mdi-phone-outline' : 'mdi-whatsapp'"
         :title="heading"
         :title-id="titleId"
         close-label="Cerrar"
@@ -47,17 +47,17 @@
               />
               <VIcon
                 v-else
-                :icon="detail.isBusiness ? 'mdi-storefront-outline' : 'mdi-account'"
+                :icon="detail.isBusiness || place ? 'mdi-storefront-outline' : 'mdi-account'"
                 size="36"
               />
             </VAvatar>
             <div class="lead-wa__who">
               <p v-if="displayName" class="lead-wa__name" translate="no">{{ displayName }}</p>
               <p v-if="detail.phone" class="lead-wa__phone">{{ detail.phone }}</p>
-              <p v-else>Google Maps no publica su teléfono.</p>
+              <p v-else>No hay un teléfono para mostrar.</p>
               <div class="lead-wa__chips">
                 <VChip
-                  v-if="detail.phone"
+                  v-if="detail.phone || place?.siteWhatsapp"
                   :color="statusChip.color"
                   :prepend-icon="statusChip.icon"
                   size="small"
@@ -156,13 +156,13 @@
               </VBtn>
             </template>
           </VAlert>
-          <p v-else-if="detail.status === 'yes' && !profile" class="cu-note">
+          <p v-else-if="place && detail.phone && !detail.waUrl && !detail.status" class="cu-note">
+            No sabemos si ese teléfono tiene WhatsApp.
+          </p>
+          <p v-else-if="!place && detail.status === 'yes' && !profile" class="cu-note">
             El perfil de esta cuenta todavía no se leyó; el barrido lo trae en las próximas horas.
           </p>
-          <p v-else-if="detail.status === null && place" class="cu-note">
-            <template v-if="detail.phone">No sabemos si ese teléfono tiene WhatsApp.</template>
-          </p>
-          <p v-else-if="detail.status === null" class="cu-note">
+          <p v-else-if="!place && detail.status === null" class="cu-note">
             Este número todavía no se consultó; el barrido corre cada hora.
           </p>
 
@@ -176,7 +176,10 @@
 
           <p class="lead-wa__source text-medium-emphasis">
             <template v-if="place">Teléfono, horario y sitio: Google Maps, ahora mismo. </template>
-            <template v-if="!place || detail.status"
+            <template v-if="place && detail.status && !profile"
+              >Si tiene WhatsApp, según el WhatsApp Checker.</template
+            >
+            <template v-else-if="!place || detail.status"
               >Lo que muestra la cuenta a cualquiera que la agende, leído con el WhatsApp
               Checker.</template
             >
@@ -342,6 +345,8 @@ const olderAbout = computed(() =>
 
 const statusChip = computed(() => {
   const status = detail.value?.status
+  if (status !== 'yes' && place.value?.siteWhatsapp)
+    return { label: 'WhatsApp en otro número', color: 'success', icon: 'mdi-check-circle' }
   if (status === 'yes')
     return { label: 'Tiene WhatsApp', color: 'success', icon: 'mdi-check-circle' }
   if (status === 'no')

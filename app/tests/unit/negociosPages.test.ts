@@ -156,7 +156,7 @@ const BOXES = [
 async function load(path: string, globals: Record<string, unknown>) {
   const source = compileComponent(path, path).replaceAll('import.meta.server', 'true')
   const modules: Record<string, unknown> = {
-    vuetify: { useDisplay: () => ({ mdAndUp: vue.ref(true) }) },
+    vuetify: { useDisplay: () => ({ mdAndUp: vue.ref(true), smAndDown: vue.ref(false) }) },
     'vuetify/components': { VPagination: slotsOf('nav') },
   }
   for (const [, name] of source.matchAll(/from ['"]~\/utils\/(\w+)['"]/g))

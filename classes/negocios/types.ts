@@ -145,6 +145,8 @@ export interface BusinessPlace {
   /** El teléfono de Google mientras se le pregunta a WhatsApp por él; después se borra. */
   phone: { since: string; number: string; tries?: number } | null;
   whatsapp: PlaceWhatsapp | null;
+  /** Lo que se averiguó del número que enlaza su sitio, si es otro que el de Google. Sin veredicto, no está. */
+  siteWhatsapp?: { number: string; status: WaStatus; checkedAt: string } | null;
   reading: SiteReading | null;
   opinions: PlaceOpinions | null;
   /** Las opiniones que esperan a Claude, desde qué día. Se borran al leerlas. */
@@ -154,14 +156,14 @@ export interface BusinessPlace {
   siteRetry: Retry | null;
   readingRetry: Retry | null;
 }
-/** Lo que WhatsApp dice del teléfono que un negocio tiene en Google Maps. El número no se guarda. */
+/** Lo que WhatsApp dice del teléfono que un negocio tiene en Google Maps. */
 export interface PlaceWhatsapp {
   status: WaStatus;
   /** MOBILE / FIXED_LINE. */
   lineType: string | null;
   checkedAt: string;
-  /** Las cuatro últimas cifras: si Google cambió el teléfono, esto habla de otro. */
-  ends: string;
+  /** De qué número habla (`phoneHash`): si Google cambió el teléfono, o su dueño pidió la baja, esto no se usa. */
+  hash: string;
   /** Lo que la cuenta muestra a cualquiera. null mientras no se leyó. */
   profile: WaProfile | null;
   profileAt: string | null;

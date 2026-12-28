@@ -291,7 +291,8 @@ async function expectNoSideScroll(page: Page) {
 
 /** A button whose text touches its edge looks broken as soon as the pointer paints it. */
 async function expectButtonsPadded(card: Locator) {
-  const cramped = await card.locator('.v-btn').evaluateAll(buttons =>
+  // An icon on its own is centred in a square: it has no text to touch the edge.
+  const cramped = await card.locator('.v-btn:not(.v-btn--icon)').evaluateAll(buttons =>
     buttons
       .filter(button => {
         const style = getComputedStyle(button)

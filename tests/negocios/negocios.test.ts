@@ -15,7 +15,7 @@ import { isInternalAddress, publicOnly } from "../../classes/publicNet";
 import { memoryStore } from "../../classes/negocios/store";
 import { newSweep, rootCells, runSweep, splitCell, touchesUruguay, type AskNearby, type SweepState } from "../../classes/negocios/sweep";
 import type { BusinessPlace, SiteReading } from "../../classes/negocios/types";
-import { whatsappReader, type WhatsappReader } from "../../classes/negocios/whatsapp";
+import { phoneHash, whatsappReader, type WhatsappReader } from "../../classes/negocios/whatsapp";
 
 const DAY = "2026-12-27";
 const DENTISTAS = rubroOf("dentistas")!;
@@ -1137,13 +1137,13 @@ describe("la foto y el WhatsApp", () => {
     await run(store, whatsapp);
     // El 0800 no se consulta.
     expect(whatsapp.check).toHaveBeenCalledTimes(1);
-    expect(saved(store, "p0")).toMatchObject({ phone: null, whatsapp: { status: "yes", ends: "1222", profileAt: DAY, profile: expect.any(Object) } });
+    expect(saved(store, "p0")).toMatchObject({ phone: null, whatsapp: { status: "yes", hash: phoneHash("099 111 222".replace(/^0/, "+598")), profileAt: DAY, profile: expect.any(Object) } });
     expect(saved(store, "p1")).toMatchObject({ phone: null, whatsapp: { status: "no", profile: null } });
     expect(saved(store, "p2")).toMatchObject({ phone: null, whatsapp: null });
     const published = store.published.get("dentistas")!.entries;
     expect(published.filter(one => one.whatsapp).map(one => one.placeId)).toEqual(["p0", "p3"]);
     expect(published.filter(one => one.photo).map(one => one.placeId)).toEqual(["p0"]);
-    expect(JSON.stringify(published)).not.toMatch(/1222|"ref"|99 111/);
+    expect(JSON.stringify(published)).not.toMatch(/1222|"ref"|99 111|hash/);
   });
   it("una falla del checker no es un «no»: queda para mañana y vence en dos semanas", async () => {
     const store = memoryStore();
@@ -1167,16 +1167,107 @@ describe("la foto y el WhatsApp", () => {
     expect(saved(store, "p3").phone).toBeNull();
     expect(asked).toHaveLength(3);
   });
-  it("sin la clave del checker no se guarda ningún teléfono, y quien pidió la baja no se consulta", async () => {
+  it("sin la clave del checker no se guarda ningún teléfono, y el que había vence igual", async () => {
+    expect(whatsappReader({})).toBeNull();
     const store = memoryStore();
     await run(store, null);
     expect([...store.saved.values()].some(({ phone }) => phone)).toBe(false);
-    expect(whatsappReader({}, () => false)).toBeNull();
-    const fetcher = vi.fn(async () => new Response("[]"));
-    vi.stubGlobal("fetch", fetcher);
-    const optedOut = whatsappReader({ WHATSAPP_CHECKER_KEY: "k" }, phone => phone === "+59899111222")!;
-    expect((await optedOut.check(["59899111222"])).size).toBe(0);
-    vi.unstubAllGlobals();
+    await store.savePlaces([{ ...saved(store, "p0"), phone: { since: DAY, number: NUMBERS.p0 } }]);
+    await run(store, null, { noGoogle: true, day: "2027-01-15" });
+    expect(saved(store, "p0").phone).toBeNull();
+  });
+  it("quien pidió la baja no se consulta, y lo que ya se sabía de su número se borra", async () => {
+    const optedOut = new Set([phoneHash(NUMBERS.p0)]);
+    const fresh = memoryStore();
+    const whatsapp = reader();
+    await run(fresh, whatsapp, { optedOut });
+    expect(vi.mocked(whatsapp.check).mock.calls.flat(2)).not.toContain("59899111222");
+    const store = memoryStore();
+    await run(store, reader());
+    expect(saved(store, "p0").whatsapp).toMatchObject({ status: "yes" });
+    // También si ese día no hay clave.
+    await run(store, null, { noGoogle: true, optedOut });
+    expect(saved(store, "p0")).toMatchObject({ phone: null, whatsapp: null });
+    expect(store.published.get("dentistas")!.entries.find(one => one.placeId === "p0")!.whatsapp).toBeUndefined();
+  });
+  it("al volver a leer la ficha, el perfil queda hasta que haya otro; de un número nuevo no queda nada", async () => {
+    const store = memoryStore();
+    await run(store, reader());
+    const later = { day: "2027-04-15", now: new Date("2027-04-15T12:00:00Z") };
+    const mute = reader({ profile: async () => null });
+    await run(store, mute, later);
+    expect(saved(store, "p0").whatsapp).toMatchObject({ checkedAt: later.day, profile: expect.any(Object), profileAt: DAY });
+
+    const moved = memoryStore();
+    await run(moved, reader());
+    const details: RunOptions["details"] = async placeId => ({
+      placeId,
+      name: `Clínica Dental ${placeId}`,
+      types: ["dentist"],
+      website: null,
+      hours: undefined,
+      status: "OPERATIONAL",
+      phone: "+598 97 555 666",
+      photo: null,
+    });
+    await run(moved, reader({ check: async () => Promise.reject(new Error("503")) }), { ...later, details });
+    expect(saved(moved, "p0").whatsapp).toBeNull();
+  });
+  describe("el número que enlaza su sitio", () => {
+    const withSite = (number: string | null): Partial<RunOptions> => ({
+      details: async placeId => ({
+        placeId,
+        name: `Clínica Dental ${placeId}`,
+        types: ["dentist"],
+        website: `https://${placeId}.com.uy/`,
+        hours: undefined,
+        status: "OPERATIONAL",
+        phone: NUMBERS[placeId] ?? null,
+        photo: null,
+      }),
+      survey: async (_website, day) => ({ readAt: day, pages: [], instagram: null, facebook: null, whatsapp: number }),
+    });
+    const marked = (store: ReturnType<typeof memoryStore>) =>
+      store.published.get("dentistas")!.entries.flatMap(one => (one.whatsapp ? [one.placeId] : []));
+
+    it("se publica sólo si el checker dice que tiene", async () => {
+      const store = memoryStore();
+      await run(store, reader(), withSite("+59891222333"));
+      expect(saved(store, "p1")).toMatchObject({ whatsapp: { status: "no" }, siteWhatsapp: { number: "+59891222333", status: "yes", checkedAt: DAY } });
+      expect(marked(store)).toEqual(["p0", "p1", "p2", "p3"]);
+      const silent = memoryStore();
+      await run(silent, reader({ check: async () => new Map() }), withSite("+59891222333"));
+      expect(marked(silent)).toEqual([]);
+    });
+    it("si es el mismo que el de Google, manda lo que se averiguó de ése", async () => {
+      const store = memoryStore();
+      await run(store, reader(), withSite("+59826047480"));
+      expect(saved(store, "p1")).toMatchObject({ whatsapp: { status: "no" } });
+      expect(saved(store, "p1").siteWhatsapp ?? null).toBeNull();
+      expect(marked(store)).toEqual(["p0", "p3"]);
+    });
+    it("deja de publicarse cuando el sitio lo saca o su dueño pide la baja", async () => {
+      const store = memoryStore();
+      await run(store, reader(), withSite("+59891222333"));
+      await run(store, reader(), { ...withSite("+59891222333"), noGoogle: true, optedOut: new Set([phoneHash("+59891222333")]) });
+      expect(marked(store)).toEqual(["p0", "p3"]);
+      const other = memoryStore();
+      await run(other, reader(), withSite("+59891222333"));
+      await run(other, reader(), { ...withSite(null), noGoogle: true, day: "2027-01-30", now: new Date("2027-01-30T12:00:00Z") });
+      expect(saved(other, "p1").siteWhatsapp).toBeNull();
+    });
+  });
+  it("si se corta la lectura de perfiles, el directorio sale igual y la corrida avisa", async () => {
+    const memory = memoryStore();
+    const store: typeof memory = {
+      ...memory,
+      savePlaces: async places => {
+        if (places.some(place => place.whatsapp?.profileAt)) throw new Error("sin base");
+        await memory.savePlaces(places);
+      },
+    };
+    expect(await run(store, reader())).toBe(false);
+    expect(memory.published.get("dentistas")!.entries).toHaveLength(4);
   });
   it("una ficha leída antes de que se guardara la foto se vuelve a leer una vez", async () => {
     const store = memoryStore();
