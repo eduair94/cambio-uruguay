@@ -49,5 +49,19 @@ suficientes para el comparador de modelos, así que la ficha es un **catálogo e
 - **Estado en la URL**: `?modelos=byd-yuan-plus.luxury,gwm-5.high&importa=precio,ruta`.
 - **Sumar un modelo**: una entrada en `EV_MODELS`, con prueba en ruta del mismo medio (sin ella no se
   puede comparar la autonomía), y revisar los textos fijos de la página que nombran «los cuatro».
-- **Al actualizar**: releer precios, ficha y pros/contras juntos y cambiar la fecha; los tests comparan
-  los textos fijos (el más barato, el que llega más lejos) con los datos.
+- **Qué se mantiene solo**: los precios (`currency-autos-0km`, todos los días) y lo que trae
+  `currency-autos-electricos` (05:47 UTC, `classes/autos/evCompare.ts`, `carcatalogmetas{key:"uy-ev-compare"}`):
+  - Las **ventas del último mes** con datos de ACAU, del ranking de electricos.uy. Publica diez autos: el
+    que no está figura como «N o menos», con las unidades del décimo. Un mes anterior al guardado, un mes
+    sin terminar o un ranking desordenado no se guarda. Sin lectura, la página usa `EV_SALES`.
+  - Si **un importador cambió la página de su auto**: se compara todo el texto de la parte del auto y los PDF
+    de la ficha, sin los precios (sólo las cifras no alcanzan: el equipamiento está en palabras). Hacen
+    falta dos lecturas iguales de días distintos; avisa por Telegram, reintenta hasta que el mensaje sale, y
+    la página dice que ese auto no está revisado. La ficha **no se reescribe sola**.
+  - `currency-data-freshness` avisa si cualquiera de las dos pasa 4 días sin leerse.
+- **Al recibir el aviso**: releer precios, ficha y pros/contras del auto, corregirlo en `EV_MODELS` y mover
+  **su** `verifiedAt`: con esa fecha se apaga el aviso de ese auto y no el de los demás. Si el aviso es del
+  Yuan Plus, mirar si BYD anunció el renovado (`#yuan-plus-nuevo`). `ELECTRIC_CAR_COMPARE_VERIFIED_AT` es la
+  fecha de toda la página (precios de lista y fuentes): se mueve cuando se relee todo. Los tests comparan los
+  textos fijos (el más barato, el que llega más lejos) con los datos, y la bajada y la
+  sección del BYD dejan de hablar de precios si los avisos del día las desmienten (`evPricesHold`).

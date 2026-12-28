@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import type { EvOffers } from '../../utils/electricCarCompare'
+import type { EvLive } from '../../utils/electricCarCompare'
 
 // The electric car comparison with a mocked price API: the CI has no database. It checks that every
 // control answers (cars, version, priorities, table), that the choice travels in the address and that
@@ -11,7 +11,8 @@ const PATH = '/comparar-autos-electricos-uruguay'
 test.setTimeout(150_000)
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 
-const offers: EvOffers = {
+const SEEN = { since: '2026-12-28T05:47:00.000Z', readAt: '2027-01-04T05:47:00.000Z' }
+const offers: EvLive = {
   readAt: '2026-12-27T06:11:00.000Z',
   models: {
     'byd-yuan-plus': {
@@ -36,6 +37,19 @@ const offers: EvOffers = {
       adverts: 40,
       versions: {},
     },
+  },
+  // Another month than the one written in the page: these figures can only come from the job.
+  sales: {
+    month: '2026-12',
+    floor: 121,
+    units: { 'byd-yuan-plus': 301, 'gwm-5': 164, 'gac-aion-v': null, 'geely-ex5': 142 },
+    mixed: ['geely-ex5'],
+  },
+  sheets: {
+    'byd-yuan-plus': { ...SEEN, changedAt: null },
+    'gac-aion-v': { ...SEEN, changedAt: '2027-01-03T08:47:00.000Z' },
+    'gwm-5': { ...SEEN, changedAt: null },
+    'geely-ex5': { ...SEEN, changedAt: null },
   },
 }
 
@@ -131,6 +145,16 @@ for (const theme of ['light', 'dark'] as const) {
     })
   }
 }
+
+test('it shows the month and the changed page that the job read', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page)
+  const byd = page.locator('#byd-vale-la-pena')
+  await expect(byd).toContainText('diciembre de 2026')
+  await expect(byd).toContainText('301')
+  await expect(byd).toContainText('121 o menos')
+  await expect(page.locator('#tabla')).toContainText('cambió la página del Aion V')
+})
 
 test('the controls change the answer, the figures and the address', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
