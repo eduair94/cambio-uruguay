@@ -752,6 +752,7 @@ export const CONTENIDO_PATHS = new Set([
   "/contribucion-inmobiliaria-uruguay/montevideo",
   "/contribucion-inmobiliaria-uruguay/canelones",
   "/contribucion-inmobiliaria-uruguay/colonia",
+  "/contribucion-inmobiliaria-uruguay/maldonado",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
   "/incubadoras-de-empresas-uruguay",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.

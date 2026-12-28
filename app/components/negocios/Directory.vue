@@ -22,7 +22,14 @@ qué hace cada cambio con la URL (la lee `useNegociosDirectory`).
     @remove="without"
     @clear="clear"
   >
-    <template #item="{ item }"><NegociosCard :rubro="rubro" :entry="item" /></template>
+    <template #list="{ changePage, anchor }">
+      <NegociosResults
+        :directory="directory"
+        :anchor="anchor"
+        :go-to-page="changePage"
+        :noun-plural="plural"
+      />
+    </template>
     <template #map="{ filtersOpen, openFilters, remove, showList }">
       <DirectoryMapBrowser
         testid="negocios"

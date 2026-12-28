@@ -9,13 +9,13 @@
 //
 // QUÉ DEPARTAMENTOS, Y POR QUÉ NO LOS DIECINUEVE. Entra un departamento sólo si su intendencia
 // publica en su propio sitio lo que la ficha promete (calendario, bonificaciones con su porcentaje,
-// dónde se paga) y eso se pudo leer ahí. De los cuatro que se miraron:
+// dónde se paga) y eso se pudo leer ahí:
 //
 //   - Montevideo y Canelones (2026-12-20) y Colonia (2026-12-27): entran. Colonia publica el
 //     calendario en la ficha del trámite y las reglas en su Texto Ordenado (TOTIC).
-//   - Maldonado: afuera. Su portal tributario publica las cinco cuotas y el 6 % de enero, pero con
-//     las fechas de 2026 (ya vencidas) y sin el calendario ni la bonificación de 2027, y no publica
-//     cómo se calcula. Una ficha con fechas pasadas y sin escala no se sostiene sola.
+//   - Maldonado (2026-12-28): entra. Estaba afuera porque su portal sólo tenía las fechas de 2026;
+//     las resoluciones 12486/2026 y 12487/2026 fijan el calendario, los descuentos y los mínimos de
+//     2027. El portal tributario todavía muestra el texto de 2026: manda la resolución.
 //
 // LA REGLA DE CADA DATO. Todo lo de acá se leyó el día `verifiedAt` de cada departamento en el sitio
 // de la intendencia (o en su normativa) y lleva el `source` de donde salió. Lo que la intendencia no publica no se completa:
@@ -49,6 +49,8 @@ export const CI_HUB_LABEL = 'Contribución inmobiliaria'
 const VERIFIED_AT_MVD_CAN = '2026-12-20'
 /** Día en que se leyeron las de Colonia. */
 const VERIFIED_AT_COLONIA = '2026-12-27'
+/** Día en que se leyeron las de Maldonado. */
+const VERIFIED_AT_MALDONADO = '2026-12-28'
 
 export interface CiDeptSource {
   readonly id: string
@@ -94,6 +96,15 @@ export interface CiDeptBonus {
   /** Cómo lo dice la intendencia, sin adornos. */
   readonly condition: string
   readonly source: string
+}
+
+/** Un tributo de la factura y lo mínimo que se paga por él en el año. */
+export interface CiDeptMinimum {
+  readonly name: string
+  readonly basis: string
+  readonly amount: number
+  /** `true` si lo paga todo padrón urbano o suburbano, no sólo algunos. */
+  readonly always: boolean
 }
 
 /** Un enlace oficial: pagar, consultar la deuda, bajar la factura. */
@@ -146,6 +157,14 @@ export interface CiDepartamento {
       }[]
       readonly source: string
     }
+    /** El valor imponible lo fija la intendencia y no es el de la cédula de Catastro. */
+    readonly ownValuation?: boolean
+    /** Los tributos de la misma factura con el mínimo anual, cuando la intendencia los publica. */
+    readonly minimums?: {
+      readonly year: number
+      readonly rows: readonly CiDeptMinimum[]
+      readonly source: string
+    }
   }
   readonly calendars: readonly CiDeptCalendar[]
   readonly bonuses: readonly CiDeptBonus[]
@@ -172,6 +191,11 @@ export interface CiDepartamento {
 export function stackedDiscount(rates: readonly number[]): number {
   const remaining = rates.reduce((left, rate) => left * (1 - rate), 1)
   return Math.round((1 - remaining) * 10000) / 10000
+}
+
+/** Lo mínimo que suma la factura anual de cualquier padrón: los tributos que pagan todos. */
+export function minimumYearlyBill(rows: readonly CiDeptMinimum[]): number {
+  return rows.filter(row => row.always).reduce((sum, row) => sum + row.amount, 0)
 }
 
 const pct = (rate: number): string =>
@@ -958,10 +982,393 @@ const COLONIA: CiDepartamento = {
 }
 
 // ---------------------------------------------------------------------------
+// Maldonado
+// ---------------------------------------------------------------------------
+
+const MAL_CALENDARIO_URL =
+  'https://www.maldonado.gub.uy/noticias/contribucion-inmobiliaria-pagando-hasta-1o-febrero-se-accedera-bonificaciones'
+const MAL_PORTAL_URL = 'https://www.maldonado.gub.uy/portal-tributario'
+const MAL_DEUDORES_URL =
+  'https://www.maldonado.gub.uy/noticias/rige-tramite-online-deudores-tributos-municipales-que-pagan-hasta-25000-pesos-anuales'
+
+const MAL_SOURCES = sourcesReadOn(VERIFIED_AT_MALDONADO, [
+  {
+    id: 'calendario',
+    label: 'Intendencia de Maldonado — Resolución 12486/2026: plazos y descuentos de 2027 (PDF)',
+    url: 'https://www.maldonado.gub.uy/sites/default/files/2026-12/RESOL.%2012486-26.pdf',
+  },
+  {
+    id: 'minimos',
+    label: 'Intendencia de Maldonado — Resolución 12487/2026: ajuste y mínimos de 2027 (PDF)',
+    url: 'https://www.maldonado.gub.uy/sites/default/files/2026-12/RESOL.%2012487-26.pdf',
+  },
+  {
+    id: 'atencion',
+    label: 'Intendencia de Maldonado — Anuncio del pago 2027, con días y horarios (21/12/2026)',
+    url: MAL_CALENDARIO_URL,
+  },
+  {
+    id: 'portal',
+    label: 'Intendencia de Maldonado — Portal Tributario (consulta, pago y lugares)',
+    url: MAL_PORTAL_URL,
+  },
+  {
+    id: 'digesto',
+    label: 'Intendencia de Maldonado — Digesto departamental, tributos',
+    url: 'https://digesto.maldonado.gub.uy/armado-volumen/13',
+  },
+  {
+    id: 'ambiental',
+    label:
+      'IMPO — Decreto Departamental de Maldonado 4113/025 (adicional ambiental, única propiedad)',
+    url: 'https://www.impo.com.uy/bases/decretos-junta-depart-maldonado-nd/4113-2025',
+  },
+  {
+    id: 'presupuesto',
+    label: 'IMPO — Decreto Departamental de Maldonado 4036/021 (jubilados, alumbrado, baldíos)',
+    url: 'https://www.impo.com.uy/bases/decretos-junta-depart-maldonado-nd/4036-2021',
+  },
+  {
+    id: 'discapacidad',
+    label: 'IMPO — Decreto Departamental de Maldonado 4114/025 (hogares con discapacidad)',
+    url: 'https://www.impo.com.uy/bases/decretos-junta-depart-maldonado-nd/4114-2025',
+  },
+  {
+    id: 'jubilados',
+    label: 'Intendencia de Maldonado — Exoneración para jubilados y pensionistas, plazo de 2026',
+    url: 'https://www.maldonado.gub.uy/noticias/jubilados-pensionistas-pueden-realizar-tramite-exoneracion-contribucion-inmobiliaria-hasta',
+  },
+  {
+    id: 'deudores',
+    label: 'IMPO — Decreto Departamental de Maldonado 4125/026 (facilidades para deudores)',
+    url: 'https://www.impo.com.uy/bases/decretos-junta-depart-maldonado-nd/4125-2026',
+  },
+  {
+    id: 'deudores-tramite',
+    label: 'Intendencia de Maldonado — Trámite en línea para deudores (2/10/2026)',
+    url: MAL_DEUDORES_URL,
+  },
+  {
+    id: 'rural',
+    label: 'Intendencia de Maldonado — Contribución Inmobiliaria Rural, ejercicio 2026',
+    url: 'https://www.maldonado.gub.uy/noticias/contribucion-inmobiliaria-rural-criterios-montos-definidos-ejercicio-2026',
+  },
+])
+
+/** Debajo de esta suma, la factura de 2027 se puede pagar en cinco cuotas (Resolución 12486/2026). */
+const MAL_TOPE_CUOTAS = 30_692
+
+const MALDONADO: CiDepartamento = {
+  slug: 'maldonado',
+  name: 'Maldonado',
+  verifiedAt: VERIFIED_AT_MALDONADO,
+  authority: 'Intendencia de Maldonado',
+  title: 'Contribución inmobiliaria Maldonado 2027: fechas y descuento',
+  description:
+    'En Maldonado, pagar todo 2027 entre el 1/1 y el 1/2 tiene 6 % de descuento. Hasta el 1/3 no hay recargo, y si no llega a $ 30.692 va en 5 cuotas.',
+  heading: 'Contribución inmobiliaria en Maldonado 2027: descuento, cuotas y dónde se paga',
+  lead: 'En Maldonado y Punta del Este, pagar la contribución de todo 2027 entre el 1.º de enero y el 1.º de febrero tiene 6\u00A0% de descuento. Del 2 de febrero al 1.º de marzo se paga sin descuento y sin recargo. En cinco cuotas sólo puede pagar quien tiene una factura anual menor a $\u00A030.692.',
+  summary: [
+    {
+      label: 'Cuánto sube',
+      text: 'Un 5,04\u00A0% en 2027, por la inflación. El monto de tu padrón se consulta desde el 1.º de enero.',
+    },
+    {
+      label: 'Cuándo vence',
+      text: 'El año entero, el 1.º de marzo de 2027. En cuotas: 1/3, 30/4, 30/6, 31/8 y 1/11.',
+    },
+    {
+      label: 'Descuento',
+      text: '6\u00A0% pagando hasta el 1.º de febrero, más 1\u00A0% por año de buen pagador.',
+    },
+    {
+      label: 'Dónde se paga',
+      text: 'En el Portal Tributario, en Abitab, Redpagos o el Correo, o en las cajas del Campus.',
+    },
+  ],
+  calculation: {
+    facts: [
+      {
+        text: 'Se calcula sobre el valor imponible del padrón, que en Maldonado lo fija la Dirección de Agrimensura y Catastro de la propia intendencia.',
+        source: 'digesto',
+      },
+      {
+        text: 'Ese valor se ajusta cada 1.º de enero por la inflación de los doce meses cerrados en noviembre. Para 2027 el ajuste es de 5,04\u00A0%.',
+        source: 'minimos',
+      },
+      {
+        text: 'En la misma factura va el adicional Impuesto General Ambiental, que paga la limpieza y los residuos: 3\u00A0% del monto imponible de la contribución en una vivienda.',
+        source: 'ambiental',
+      },
+      {
+        text: 'También va el adicional de Alumbrado Público, de 3,5\u00A0% sobre la misma base.',
+        source: 'presupuesto',
+      },
+    ],
+    scale: null,
+    scaleYear: null,
+    scaleSource: null,
+    specialRateCap: null,
+    workedExample: null,
+    ownValuation: true,
+    minimums: {
+      year: 2027,
+      rows: [
+        {
+          name: 'Contribución Inmobiliaria',
+          basis: 'Sobre el valor imponible del padrón',
+          amount: 4849,
+          always: true,
+        },
+        {
+          name: 'Adicional Impuesto General Ambiental',
+          basis:
+            '3\u00A0% del monto imponible de la contribución; 4\u00A0% en restaurantes y hoteles de más de 60 habitaciones con restaurante, y 6\u00A0% en shoppings y supermercados grandes',
+          amount: 4849,
+          always: true,
+        },
+        {
+          name: 'Adicional Alumbrado Público',
+          basis: '3,5\u00A0% del monto imponible de la contribución',
+          amount: 2149,
+          always: true,
+        },
+        {
+          name: 'Tasa de Conservación de Pavimento',
+          basis: 'Sólo los padrones a los que se les cobra',
+          amount: 2149,
+          always: false,
+        },
+      ],
+      source: 'minimos',
+    },
+  },
+  calendars: [
+    {
+      title: 'Pago de todo el año 2027',
+      rows: [
+        {
+          label: 'Con 6\u00A0% de descuento',
+          when: 'Del 1.º de enero al 1.º de febrero de 2027',
+          source: 'calendario',
+        },
+        {
+          label: 'Sin descuento ni recargo',
+          when: 'Del 2 de febrero al 1.º de marzo de 2027',
+          source: 'calendario',
+        },
+      ],
+      notes: [
+        {
+          text: 'El 31 de enero y el 28 de febrero de 2027 caen domingo: por eso los dos plazos se corren al lunes siguiente.',
+          source: 'calendario',
+        },
+      ],
+    },
+    {
+      title: 'En cinco cuotas, 2027',
+      rows: [
+        { label: 'Primera cuota', when: '1.º de marzo de 2027', source: 'calendario' },
+        { label: 'Segunda cuota', when: '30 de abril de 2027', source: 'calendario' },
+        { label: 'Tercera cuota', when: '30 de junio de 2027', source: 'calendario' },
+        { label: 'Cuarta cuota', when: '31 de agosto de 2027', source: 'calendario' },
+        { label: 'Quinta cuota', when: '1.º de noviembre de 2027', source: 'calendario' },
+      ],
+      notes: [
+        {
+          text: `Sólo si la contribución y los tributos que vienen con ella suman menos de $\u00A0${MAL_TOPE_CUOTAS.toLocaleString('es-UY')} en el año. Las cuotas se ajustan por la inflación.`,
+          source: 'calendario',
+        },
+        {
+          text: 'La contribución rural va aparte y se cobra más tarde: la de 2026 venció el 3 de noviembre.',
+          source: 'rural',
+        },
+      ],
+    },
+  ],
+  bonuses: [
+    {
+      name: 'Pago del año en enero',
+      rate: 0.06,
+      condition:
+        'Pagar todo 2027 entre el 1.º de enero y el 1.º de febrero. Corre sobre la contribución y los tributos que se cobran con ella.',
+      source: 'calendario',
+    },
+    {
+      name: 'Buen pagador',
+      rate: 0.01,
+      condition:
+        'Pagar el total en enero o febrero dos años seguidos. Suma 1\u00A0% más por cada año siguiente, hasta un máximo de 8\u00A0%.',
+      source: 'calendario',
+    },
+    {
+      name: 'Jubilados y pensionistas',
+      rate: 1,
+      condition:
+        'Única propiedad en la que viven, si la contribución que les toca es la mínima. Si es de hasta el doble de la mínima, se exonera 50\u00A0%.',
+      source: 'presupuesto',
+    },
+    {
+      name: 'Única propiedad, ingresos bajos',
+      rate: 0.5,
+      condition:
+        'Ingresos del hogar de hasta 9 BPC, sin comercio en el padrón y un aforo cercano al mínimo. En hogares de un solo adulto con menores a cargo es 60\u00A0%.',
+      source: 'ambiental',
+    },
+    {
+      name: 'Hogares con discapacidad',
+      rate: 1,
+      condition:
+        'Única propiedad, ingresos de menos de 25 BPC y un integrante con discapacidad permanente que le impide trabajar. Baja a 50\u00A0% o 10\u00A0% cuando la contribución es más alta.',
+      source: 'discapacidad',
+    },
+  ],
+  bonusNotes: [
+    {
+      text: 'Si se te pasa el 1.º de febrero, pagar el total durante ese mes igual cuenta para el buen pagador. La resolución habla de pagar antes del 28 de febrero: el 1.º de marzo no tiene recargo, pero no conviene llegar a ese día.',
+      source: 'calendario',
+    },
+    {
+      text: 'Un solo año sin pagar en enero o febrero hace perder todo lo acumulado como buen pagador, y se vuelve a empezar.',
+      source: 'calendario',
+    },
+    {
+      text: 'Las exoneraciones se piden todos los años y antes de que empiece el ejercicio. Para 2027, el anuncio de la intendencia a jubilados y pensionistas puso como plazo el 31 de octubre de 2026.',
+      source: 'jubilados',
+    },
+  ],
+  payment: [
+    {
+      text: 'En línea, en el Portal Tributario: se busca por padrón y localidad, o por el Código Municipal del recibo, y se paga con tarjeta o por transferencia. También desde Banred o Sistarbanc.',
+      source: 'portal',
+    },
+    {
+      text: 'En Abitab, Redpagos o el Correo, y por débito automático si lo gestionás en tu banco.',
+      source: 'portal',
+    },
+    {
+      text: 'En las cajas de la Oficina de Tributos, planta baja de la Tribuna Oeste del Campus de Maldonado. Del 4 al 8 de enero atienden de 9:15 a 14:45, y el 6 cierran.',
+      source: 'atencion',
+    },
+    {
+      text: 'Del 11 al 29 de enero, de lunes a viernes de 9:15 a 18:00. Además, el sábado 30 de enero de 9:00 a 15:00 y el lunes 1.º de febrero de 9:15 a 18:00.',
+      source: 'atencion',
+    },
+    {
+      text: 'En los municipios, salvo los de Maldonado y Punta del Este, que tienen tótems de autogestión.',
+      source: 'portal',
+    },
+  ],
+  links: [
+    {
+      label: 'Consultar el monto y pagar',
+      url: MAL_PORTAL_URL,
+      detail:
+        'Contribución urbana y rural, convenios y duplicado de recibo. Lo de 2027, desde el 1.º de enero.',
+      source: 'portal',
+    },
+    {
+      label: 'Pedir las facilidades para deudores',
+      url: MAL_DEUDORES_URL,
+      detail:
+        'El anuncio de la intendencia, con el formulario en línea. Hasta el 31 de marzo de 2027.',
+      source: 'deudores-tramite',
+    },
+  ],
+  late: [
+    {
+      text: 'La multa es de 2\u00A0% por cada mes o fracción de atraso, con un máximo de 20\u00A0%.',
+      source: 'digesto',
+    },
+    {
+      text: 'A la multa se suma un recargo por mes. El Digesto publica 1\u00A0% y la intendencia lo puede cambiar cada año.',
+      source: 'digesto',
+    },
+    {
+      text: 'Hasta el 31 de marzo de 2027 hay un plan para ponerse al día sin multas ni recargos: la deuda se actualiza sólo por inflación. No alcanza a la contribución rural.',
+      source: 'deudores',
+    },
+    {
+      text: 'Si en 2026 la contribución y sus dos adicionales sumaron hasta $\u00A025.000, el plan da hasta 10\u00A0% de descuento al contado o hasta 24 cuotas en unidades indexadas. Lo que venció hace más de cinco años no entra en la cuenta.',
+      source: 'deudores',
+    },
+    {
+      text: 'Si sumaron más, lo estudia una comisión: hasta 5\u00A0% de descuento al contado o hasta 12 cuotas, con 10\u00A0% de interés anual.',
+      source: 'deudores',
+    },
+    {
+      text: 'Dejar de pagar tres cuotas seguidas del plan hace volver las multas y los recargos.',
+      source: 'deudores',
+    },
+  ],
+  extras: [
+    {
+      text: 'El Impuesto a los Terrenos Baldíos se cobra junto con la contribución, por metro cuadrado y según la zona.',
+      source: 'digesto',
+    },
+    {
+      text: 'En las zonas balnearias se puede pedir la exoneración del baldío para un parque arbolado o ajardinado lindero a la casa, del mismo dueño. La primera vez, antes del 31 de enero; después, con una declaración jurada cada año hasta esa misma fecha.',
+      source: 'digesto',
+    },
+    {
+      text: 'La Tasa Forestal, donde corresponde, es de 0,001 UR por metro cuadrado.',
+      source: 'minimos',
+    },
+    {
+      text: 'El adicional de videovigilancia ya no se cobra: venció el 31 de diciembre de 2025.',
+      source: 'ambiental',
+    },
+  ],
+  notPublished: [
+    'La tabla vigente de alícuotas de la contribución: no la encontramos en las resoluciones de 2027 ni en el Digesto. El monto sale en la consulta por padrón.',
+    'El texto de 2027 en el Portal Tributario: los horarios de caja ya son los nuevos, pero las cuotas y el tope que muestra son los de 2026.',
+    'El plazo para pedir las exoneraciones de 2028.',
+  ],
+  faq: [
+    {
+      id: 'vencimiento-mal',
+      question: '¿Cuándo vence la contribución inmobiliaria 2027 en Maldonado?',
+      answer:
+        'El 1.º de marzo de 2027 es el último día para pagar el año entero sin recargo. Con el 6\u00A0% de descuento, el plazo termina antes: el 1.º de febrero. En cuotas vence el 1.º de marzo, el 30 de abril, el 30 de junio, el 31 de agosto y el 1.º de noviembre.',
+    },
+    {
+      id: 'cuotas-mal',
+      question: '¿Se puede pagar en cuotas?',
+      answer:
+        'Sí, en cinco, si la contribución y los tributos que vienen con ella suman menos de $\u00A030.692 en el año. Las cuotas se ajustan por inflación y no tienen el descuento de enero.',
+    },
+    {
+      id: 'buen-pagador-mal',
+      question: '¿Cómo funciona el descuento de buen pagador?',
+      answer:
+        'Desde el segundo año seguido en que pagás el total en enero o febrero, tenés 1\u00A0%, y suma otro 1\u00A0% cada año hasta 8\u00A0%. Si un año no pagás en esos meses, perdés lo acumulado.',
+    },
+    {
+      id: 'punta-mal',
+      question: '¿En Punta del Este se paga distinto?',
+      answer:
+        'No cambian las fechas ni los descuentos: la contribución la cobra la Intendencia de Maldonado para todo el departamento, también en Punta del Este, Piriápolis, San Carlos y José Ignacio. Lo que cambia es el valor imponible de cada padrón, que la intendencia puede diferenciar por zona.',
+    },
+    {
+      id: 'deuda-mal',
+      question: 'Debo años anteriores, ¿qué puedo hacer?',
+      answer:
+        'Hasta el 31 de marzo de 2027 podés entrar en un plan que saca multas y recargos y deja la deuda ajustada por inflación. Se paga al contado con un descuento o en cuotas, y se inicia en línea.',
+    },
+  ],
+  sources: MAL_SOURCES,
+}
+
+// ---------------------------------------------------------------------------
 // El catálogo
 // ---------------------------------------------------------------------------
 
-const DEPARTAMENTOS: readonly CiDepartamento[] = Object.freeze([MONTEVIDEO, CANELONES, COLONIA])
+const DEPARTAMENTOS: readonly CiDepartamento[] = Object.freeze([
+  MONTEVIDEO,
+  CANELONES,
+  MALDONADO,
+  COLONIA,
+])
 
 export function ciDepartamentoSlugs(): string[] {
   return DEPARTAMENTOS.map(d => d.slug)

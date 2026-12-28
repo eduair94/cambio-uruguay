@@ -190,7 +190,7 @@
       <p class="dir-map__note">
         {{ nearestNote }}
       </p>
-      <ul class="dir-map__grid cu-list-reset">
+      <ul class="cu-listing-grid cu-listing-grid--homes cu-list-reset">
         <li v-for="{ entry, km } in nearest" :key="entry.id">
           <slot name="card" :item="entry" :km="km" :bare="false" />
         </li>
@@ -463,12 +463,7 @@ const visible = computed<Item[]>(() => {
   gap: var(--cu-space-2);
   margin-top: var(--cu-space-3);
 }
-.dir-map__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: var(--cu-space-3);
-}
-.dir-map__grid > li {
+.dir-map__nearest li {
   min-width: 0;
 }
 </style>

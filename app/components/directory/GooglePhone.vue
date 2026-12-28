@@ -2,7 +2,8 @@
 /**
  * «Ver teléfono» de un negocio con ficha en Google Maps: se pide en vivo al tocar el botón y no se
  * guarda (server/utils/googlePlaceContact.ts). Lo usan las filas de armadores de muebles y las
- * tarjetas de desarmaderos y de /negocios-uruguay, que trae además el horario. El teléfono del vendedor de UN AVISO es otra cosa: `<ContactReveal>`.
+ * tarjetas de desarmaderos; /negocios-uruguay tiene su popup (`<NegociosContactButton>`). El teléfono
+ * del vendedor de UN AVISO es otra cosa: `<ContactReveal>`.
  */
 const props = withDefaults(
   defineProps<{
@@ -18,8 +19,6 @@ interface PlaceContact {
   phone: string | null
   internationalPhone: string | null
   website: string | null
-  /** «lunes: 9:00–18:00», un renglón por día. Sólo si ese directorio lo pide. */
-  hours?: string[]
 }
 const state = ref<'idle' | 'loading' | 'done' | 'error' | 'limited'>('idle')
 const contact = ref<PlaceContact | null>(null)
@@ -73,9 +72,6 @@ async function load() {
       </a>
       <span v-if="!contact.phone && !contact.website" class="gp__muted">{{ NO_PHONE }}</span>
       <span class="gp__source">Datos de Google Maps</span>
-      <ul v-if="contact.hours?.length" class="gp__hours cu-list-reset" aria-label="Horario">
-        <li v-for="day in contact.hours" :key="day">{{ day }}</li>
-      </ul>
     </template>
     <span v-if="MESSAGE[state]" class="gp__muted" role="status">{{ MESSAGE[state] }}</span>
   </span>
@@ -110,9 +106,5 @@ async function load() {
 }
 .gp__source {
   font-size: 0.75rem;
-}
-/* Un renglón entero para la lista: el teléfono y el sitio quedan arriba. */
-.gp__hours {
-  flex-basis: 100%;
 }
 </style>

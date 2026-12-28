@@ -6,13 +6,12 @@ import {
   type H3Event,
   createError,
   defineEventHandler,
-  getRequestHeader,
-  getRequestIP,
   getRouterParam,
   setResponseHeader,
 } from 'h3'
 import type { PlaceGoogleLive, PlaceReview } from '../../utils/placeGoogle'
-import { createIpRateLimit } from './ipRateLimit'
+import { fetchPlacePhoto, googlePlacesBase } from './googlePlaces'
+import { createIpRateLimit, visitorIp } from './ipRateLimit'
 
 const FIELDS = 'name,rating,user_ratings_total,url,reviews,photos'
 const PHOTOS_MAX = 4
@@ -124,15 +123,10 @@ export function definePlaceGoogleHandler(
     const placeId = await placeIdOf(event, slug)
     if (!placeId) throw createError({ statusCode: 404, statusMessage: 'Sin ficha en Google Maps' })
 
-    const { casasReviews, movingReviews } = useRuntimeConfig()
-    const base = String(movingReviews?.gmapsUrl || casasReviews?.gmapsUrl || '').replace(/\/+$/, '')
+    const base = googlePlacesBase()
     if (!base) throw createError({ statusCode: 503, statusMessage: 'Sin configurar' })
     const now = Date.now()
-    const ip =
-      getRequestHeader(event, 'cf-connecting-ip') ||
-      getRequestIP(event, { xForwardedFor: true }) ||
-      'unknown'
-    if (!perVisitor(ip, now) || !perMinute('all', now) || !perDay('all', now))
+    if (!perVisitor(visitorIp(event), now) || !perMinute('all', now) || !perDay('all', now))
       throw createError({ statusCode: 429, statusMessage: 'Demasiadas consultas' })
 
     const live = await readPlaceGoogleLive(placeId, {
@@ -142,15 +136,7 @@ export function definePlaceGoogleHandler(
           timeout: 15_000,
           retry: 0,
         }),
-      photo: async (reference, width) =>
-        new Uint8Array(
-          await $fetch<ArrayBuffer>(`${base}/placePhoto`, {
-            params: { maxwidth: width, photoreference: reference },
-            responseType: 'arrayBuffer',
-            timeout: 15_000,
-            retry: 0,
-          })
-        ),
+      photo: (reference, width) => fetchPlacePhoto(base, reference, width),
     })
     if (!live) {
       console.warn(`[${directory}] Google Maps no contestó por ${slug}`)

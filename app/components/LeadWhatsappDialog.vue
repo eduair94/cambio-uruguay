@@ -5,6 +5,9 @@
   los botones para llamarle y escribirle. Los datos los arma `/api/lead-whatsapp` con el mismo permiso
   que el teléfono de la tabla. La ficha de un auto lo abre como «Ver quién es» con `detail-url`
   (/api/cars/contact/<key>/whatsapp), donde el número ya es público. Ver docs/app/CONTACTOS_WHATSAPP.md.
+
+  Un negocio de Google Maps (`detail.place`, components/negocios/ContactButton.vue) lo abre como «Contactar»: suma
+  el horario y el sitio, y puede no tener teléfono o no saberse si tiene WhatsApp.
 -->
 <template>
   <VDialog
@@ -17,17 +20,17 @@
   >
     <VCard data-testid="lead-whatsapp-dialog">
       <DialogHeader
-        icon="mdi-whatsapp"
+        :icon="placeName ? 'mdi-phone-outline' : 'mdi-whatsapp'"
         :title="heading"
         :title-id="titleId"
         close-label="Cerrar"
         @close="open = false"
       />
       <VCardText class="lead-wa">
-        <LoadingState v-if="pending" variant="block" label="Leyendo lo que dijo WhatsApp…" />
+        <LoadingState v-if="pending" variant="block" :label="loadingLabel" />
 
         <VAlert v-else-if="error" type="warning" variant="tonal" role="alert">
-          No se pudo leer este contacto.
+          {{ error }}
           <template #append>
             <VBtn variant="text" @click="refresh()">Reintentar</VBtn>
           </template>
@@ -44,15 +47,17 @@
               />
               <VIcon
                 v-else
-                :icon="detail.isBusiness ? 'mdi-storefront-outline' : 'mdi-account'"
+                :icon="detail.isBusiness || place ? 'mdi-storefront-outline' : 'mdi-account'"
                 size="36"
               />
             </VAvatar>
             <div class="lead-wa__who">
-              <p v-if="displayName" class="lead-wa__name">{{ displayName }}</p>
-              <p class="lead-wa__phone">{{ detail.phone }}</p>
+              <p v-if="displayName" class="lead-wa__name" translate="no">{{ displayName }}</p>
+              <p v-if="detail.phone" class="lead-wa__phone">{{ detail.phone }}</p>
+              <p v-else>No hay un teléfono para mostrar.</p>
               <div class="lead-wa__chips">
                 <VChip
+                  v-if="detail.phone || place?.siteWhatsapp"
                   :color="statusChip.color"
                   :prepend-icon="statusChip.icon"
                   size="small"
@@ -75,6 +80,21 @@
           </div>
 
           <FactsGrid :facts="facts" />
+
+          <section v-if="place?.hours.length" class="lead-wa__group">
+            <h3 class="lead-wa__title">Horario</h3>
+            <ul class="cu-list-reset lead-wa__links">
+              <li v-for="day in place.hours" :key="day">{{ day }}</li>
+            </ul>
+          </section>
+          <section v-if="place?.website" class="lead-wa__group">
+            <h3 class="lead-wa__title">Sitio web</h3>
+            <p class="lead-wa__text">
+              <a :href="place.website" target="_blank" rel="noopener nofollow" translate="no">{{
+                siteLabel(place.website)
+              }}</a>
+            </p>
+          </section>
 
           <section v-if="profile?.about || profile?.aboutHistory.length" class="lead-wa__group">
             <h3 class="lead-wa__title">Info</h3>
@@ -136,10 +156,13 @@
               </VBtn>
             </template>
           </VAlert>
-          <p v-else-if="detail.status === 'yes' && !profile" class="cu-note">
+          <p v-else-if="place && detail.phone && !detail.waUrl && !detail.status" class="cu-note">
+            No sabemos si ese teléfono tiene WhatsApp.
+          </p>
+          <p v-else-if="!place && detail.status === 'yes' && !profile" class="cu-note">
             El perfil de esta cuenta todavía no se leyó; el barrido lo trae en las próximas horas.
           </p>
-          <p v-else-if="detail.status === null" class="cu-note">
+          <p v-else-if="!place && detail.status === null" class="cu-note">
             Este número todavía no se consultó; el barrido corre cada hora.
           </p>
 
@@ -148,16 +171,26 @@
             :key="optoutEndpoint"
             :endpoint="optoutEndpoint"
             @removed="emit('removed')"
-            @failed="error = true"
+            @failed="error = FAILED"
           />
 
           <p class="lead-wa__source text-medium-emphasis">
-            Lo que muestra la cuenta a cualquiera que la agende, leído con el WhatsApp Checker.
+            <template v-if="place">Teléfono, horario y sitio: Google Maps, ahora mismo. </template>
+            <template v-if="place && detail.status && !profile"
+              >Si tiene WhatsApp, según el WhatsApp Checker.</template
+            >
+            <template v-else-if="!place || detail.status"
+              >Lo que muestra la cuenta a cualquiera que la agende, leído con el WhatsApp
+              Checker.</template
+            >
           </p>
         </template>
       </VCardText>
 
-      <VCardActions v-if="detail" class="cu-actions lead-wa__foot">
+      <VCardActions
+        v-if="detail && (!place || telHref || detail.waUrl)"
+        class="cu-actions lead-wa__foot"
+      >
         <VBtn
           v-if="telHref"
           variant="tonal"
@@ -170,6 +203,7 @@
           Llamar
         </VBtn>
         <VBtn
+          v-if="!place || detail.waUrl"
           color="success"
           variant="flat"
           size="large"
@@ -217,6 +251,8 @@ const props = withDefaults(
     heading?: string
     /** POST de «¿Es tu número?»: sólo en la mesa de productos, cuyos avisos no tienen ficha. */
     optoutEndpoint?: string | null
+    /** De un negocio con ficha en Google Maps: su nombre. */
+    placeName?: string | null
   }>(),
   {
     vertical: undefined,
@@ -225,6 +261,7 @@ const props = withDefaults(
     detailUrl: null,
     heading: 'WhatsApp del contacto',
     optoutEndpoint: null,
+    placeName: null,
   }
 )
 const emit = defineEmits<{ channel: [channel: 'call' | 'whatsapp']; removed: [] }>()
@@ -243,7 +280,11 @@ function unlock() {
 const { authFetch } = useAuthFetch()
 const detail = ref<LeadWhatsappDetail | null>(null)
 const pending = ref(false)
-const error = ref(false)
+const error = ref<string | null>(null)
+const FAILED = 'No se pudo leer este contacto.'
+const loadingLabel = computed(() =>
+  props.placeName ? 'Pidiéndole el teléfono a Google Maps…' : 'Leyendo lo que dijo WhatsApp…'
+)
 let request = 0
 
 const requestUrl = computed(() => {
@@ -259,12 +300,17 @@ async function refresh(): Promise<void> {
   if (!url) return
   const mine = ++request
   pending.value = true
-  error.value = false
+  error.value = null
   try {
     const answer = await authFetch<LeadWhatsappDetail>(url)
     if (mine === request) detail.value = answer
-  } catch {
-    if (mine === request) error.value = true
+  } catch (failure) {
+    if (mine !== request) return
+    const { statusCode } = (failure ?? {}) as { statusCode?: number }
+    error.value =
+      props.placeName && statusCode === 429
+        ? 'Hay muchas consultas en este momento. Probá en un minuto, o abrí la ficha en Google Maps.'
+        : FAILED
   } finally {
     if (mine === request) pending.value = false
   }
@@ -282,6 +328,7 @@ watch(
 )
 
 const profile = computed(() => detail.value?.profile ?? null)
+const place = computed(() => detail.value?.place ?? null)
 // Llamar sólo con el número entero: uno censurado no se marca.
 const telHref = computed(() => {
   const d = detail.value
@@ -290,13 +337,16 @@ const telHref = computed(() => {
   return /^\+?\d{8,15}$/.test(digits) ? `tel:${digits}` : null
 })
 const business = computed(() => profile.value?.business ?? null)
-const displayName = computed(() => business.value?.name ?? profile.value?.name ?? null)
+const accountName = computed(() => business.value?.name ?? profile.value?.name ?? null)
+const displayName = computed(() => place.value?.name || accountName.value)
 const olderAbout = computed(() =>
   (profile.value?.aboutHistory ?? []).filter(item => item.about !== profile.value?.about)
 )
 
 const statusChip = computed(() => {
   const status = detail.value?.status
+  if (status !== 'yes' && place.value?.siteWhatsapp)
+    return { label: 'WhatsApp en otro número', color: 'success', icon: 'mdi-check-circle' }
   if (status === 'yes')
     return { label: 'Tiene WhatsApp', color: 'success', icon: 'mdi-check-circle' }
   if (status === 'no')
@@ -331,6 +381,11 @@ const facts = computed(() => {
   const d = detail.value
   if (!d) return []
   const out: Array<{ label: string; value: string }> = []
+  // Que la cuenta se llame como el negocio dice que el número es suyo.
+  if (d.place && accountName.value)
+    out.push({ label: 'Nombre en WhatsApp', value: accountName.value })
+  if (d.place?.siteWhatsapp)
+    out.push({ label: 'WhatsApp de su sitio', value: d.place.siteWhatsapp })
   const line = lineTypeLabel(d.lineType)
   if (line) out.push({ label: 'Línea', value: line })
   if (d.checkedAt) out.push({ label: 'Consultado', value: formatDate(d.checkedAt) })
@@ -348,7 +403,8 @@ const facts = computed(() => {
 
 const hours = computed(() => {
   const config = business.value?.hours
-  if (!config) return []
+  // El de Google Maps ya está arriba.
+  if (!config || place.value?.hours.length) return []
   return WEEKDAY_LABELS.filter(([day]) => config[day]).map(
     ([day, label]) => [label, hoursLabel(config[day]!)] as const
   )

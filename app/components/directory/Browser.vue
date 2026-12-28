@@ -121,21 +121,24 @@
     >
       <slot name="empty" />
     </EmptyResults>
-    <DirectoryResultsLoading v-else :busy="pending" :label="`Buscando ${nounPlural}…`">
-      <ul class="dir-browser__grid cu-list-reset">
-        <li v-for="item in payload.items" :key="item.id">
-          <slot name="item" :item="item" />
-        </li>
-      </ul>
-    </DirectoryResultsLoading>
-    <VPagination
-      v-if="query.vista === 'lista' && pages > 1"
-      :model-value="payload.page"
-      :length="pages"
-      :total-visible="3"
-      class="mt-6"
-      @update:model-value="changePage"
-    />
+    <!-- Un directorio con vista rápida dibuja su lista entera; el resto pone sólo la tarjeta. -->
+    <slot v-else name="list" :change-page="changePage" :anchor="RESULTS_ID">
+      <DirectoryResultsLoading :busy="pending" :label="`Buscando ${nounPlural}…`">
+        <ul class="dir-browser__grid cu-list-reset">
+          <li v-for="item in payload.items" :key="item.id">
+            <slot name="item" :item="item" />
+          </li>
+        </ul>
+      </DirectoryResultsLoading>
+      <VPagination
+        v-if="pages > 1"
+        :model-value="payload.page"
+        :length="pages"
+        :total-visible="3"
+        class="mt-6"
+        @update:model-value="changePage"
+      />
+    </slot>
   </section>
 </template>
 

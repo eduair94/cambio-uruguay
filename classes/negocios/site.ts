@@ -111,5 +111,7 @@ export async function readSite(website: string, day: string, fetchPage: SiteFetc
     return text ? [{ url: page.url, text }] : [];
   });
   const found = (kind: "instagram" | "facebook"): string | null => crawl.pages.map(page => page[kind]).find(Boolean) ?? null;
-  return { readAt: day, pages, instagram: found("instagram"), facebook: found("facebook") };
+  // El que enlaza dos números distintos no dice cuál es el de esta sucursal.
+  const whatsapp = new Set(crawl.pages.flatMap(page => page.whatsapp));
+  return { readAt: day, pages, instagram: found("instagram"), facebook: found("facebook"), whatsapp: whatsapp.size === 1 ? [...whatsapp][0] : null };
 }

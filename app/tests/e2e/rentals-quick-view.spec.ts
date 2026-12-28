@@ -413,7 +413,7 @@ for (const size of sizes) {
       await expect(position(page)).toHaveText('Aviso 1 de 5')
       // Dice qué pasó y se deshace ahí mismo, sin tapar el pie: Ocultar se vuelve a tocar enseguida.
       const undoNotice = page.getByTestId('quick-view-undo-notice')
-      await expect(undoNotice).toContainText('Aviso oculto. No vuelve a aparecer en esta lista.')
+      await expect(undoNotice).toContainText('Oculto: no vuelve a aparecer en esta lista.')
       await hide.click({ trial: true })
       await page.getByTestId('quick-view-undo').click()
       await expect(title(page)).toHaveText('Apartamento luminoso de prueba 1')

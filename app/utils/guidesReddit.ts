@@ -3248,6 +3248,10 @@ export const redditGuides: readonly Guide[] = [
             label: 'Contribución y baldíos en Colonia',
             to: '/contribucion-inmobiliaria-uruguay/colonia',
           },
+          {
+            label: 'Contribución y baldíos en Maldonado',
+            to: '/contribucion-inmobiliaria-uruguay/maldonado',
+          },
           { label: 'Impuesto de Primaria', to: '/impuesto-de-primaria-uruguay' },
           { label: 'Costos de escrituración', to: '/guias/costos-de-escrituracion-uruguay' },
         ],
