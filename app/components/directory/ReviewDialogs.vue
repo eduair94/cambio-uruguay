@@ -17,7 +17,11 @@
     :review="review"
     :model="model"
     :offset="offset"
-  />
+  >
+    <template v-if="$slots.actions" #actions="{ item }">
+      <slot name="actions" :item="item" />
+    </template>
+  </LazyDirectoryReviewQuickView>
   <RentalAlertDialogHost v-if="alertHost" />
   <DirectorySavedPanel
     v-if="review.marks"

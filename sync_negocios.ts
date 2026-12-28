@@ -17,8 +17,10 @@ import { checkDentalPrices } from "./classes/negocios/dentalCheck";
 import { RUBROS, rubroOf } from "./classes/negocios/rubros";
 import { runNegocios } from "./classes/negocios/run";
 import { memoryStore, mongoStore } from "./classes/negocios/store";
+import { whatsappReader } from "./classes/negocios/whatsapp";
 import { areaLocator } from "./classes/propertyzones/geo";
 import { INE_DISPLAY_NAMES } from "./classes/propertyzones/names";
+import { loadContactOptOuts } from "./classes/autos/store";
 import { loadOfficialPropertyZoneGeometry } from "./classes/propertyzones/sources/geometry";
 
 const GOOGLE_BASE = process.env.ARMADORES_GMAPS_URL || process.env.STORES_GMAPS_URL || "http://127.0.0.1:2221";
@@ -47,6 +49,10 @@ async function main(): Promise<void> {
   const now = new Date();
   const memory = memoryStore();
   const store = dryRun ? memory : mongoStore;
+  // El que pidió que no usen su número lo pidió para todo el sitio. Sin la base no se sabe quién fue: no se consulta.
+  const optedOut = dryRun ? undefined : await loadContactOptOuts();
+  const whatsapp = dryRun ? null : whatsappReader(process.env);
+  if (!whatsapp && !dryRun) console.warn("[negocios] sin WHATSAPP_CHECKER_KEY: no se mira quién tiene WhatsApp");
   const ok = await runNegocios({
     store,
     googleBase: GOOGLE_BASE,
@@ -55,6 +61,8 @@ async function main(): Promise<void> {
     day: uyDay(now),
     until: Date.now() + MINUTES * 60_000,
     only,
+    whatsapp,
+    optedOut,
     noGoogle: dryRun && !process.argv.includes("--refresh"),
   });
   try {

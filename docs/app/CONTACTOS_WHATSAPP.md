@@ -79,6 +79,9 @@ Con el número completo el pie suma «Llamar» (`tel:`) al lado de «Escribir po
 «Ver teléfono del vendedor» a cualquiera), así que por la misma regla el perfil va completo. Sólo
 acepta un celular que la ficha publica de ese aviso. Ver `AUTOS_CONTACTOS.md`.
 
+**Los directorios de negocios** (`/negocios-uruguay`) lo abren con «Contactar» (desde el 28/12/2026): el teléfono es el
+que el negocio publica en Google Maps y el veredicto lo guarda su propio job, no este. Ver `NEGOCIOS.md`, «Contactar».
+
 ## Cómo se lee la respuesta (la trampa)
 
 `success: false` **no** quiere decir "no tiene WhatsApp". El checker lo pone también cuando el

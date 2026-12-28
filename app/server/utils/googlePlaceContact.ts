@@ -8,12 +8,12 @@
 import {
   type H3Event,
   defineEventHandler,
-  getRequestIP,
   getRouterParam,
   setResponseHeader,
   setResponseStatus,
 } from 'h3'
-import { createIpRateLimit } from './ipRateLimit'
+import { googlePlacesBase } from './googlePlaces'
+import { createIpRateLimit, visitorIp } from './ipRateLimit'
 
 export const PLACE_CONTACT_FIELDS =
   'name,formatted_phone_number,international_phone_number,website,url'
@@ -145,6 +145,8 @@ export function definePlaceContactHandler(
     scope?: (event: H3Event) => string
     hours?: boolean
     daily?: number
+    /** Lo que se contesta cuando Google dio el contacto; sin esto, el contacto. */
+    answer?: (contact: PlaceContactBody, placeId: string, scope: string) => Promise<unknown>
   } = {}
 ) {
   const allowLists = new Map<string, { ids: ReadonlySet<string>; at: number }>()
@@ -166,15 +168,16 @@ export function definePlaceContactHandler(
     setResponseHeader(event, 'Cache-Control', 'no-store, max-age=0')
     setResponseHeader(event, 'CDN-Cache-Control', 'no-store')
     setResponseHeader(event, 'X-Robots-Tag', 'noindex')
-    const { casasReviews, movingReviews } = useRuntimeConfig()
-    const response = await service.read({
-      placeId: getRouterParam(event, 'placeId') ?? '',
-      ip: getRequestIP(event, { xForwardedFor: true }) || 'unknown',
-      gmapsBase: movingReviews?.gmapsUrl || casasReviews?.gmapsUrl || '',
-      scope: options.scope?.(event),
+    const placeId = getRouterParam(event, 'placeId') ?? ''
+    const scope = options.scope?.(event) ?? ''
+    const { status, body } = await service.read({
+      placeId,
+      ip: visitorIp(event),
+      gmapsBase: googlePlacesBase(),
+      scope,
     })
-    setResponseStatus(event, response.status)
-    return response.body
+    setResponseStatus(event, status)
+    return body.ok && options.answer ? options.answer(body, placeId, scope) : body
   })
 }
 

@@ -19,6 +19,8 @@ export interface QuickViewNotice {
  * posición, el repaso y la navegación no van acá: son de la lista.
  */
 export interface QuickViewModel {
+  /** Qué se recorre, si no son avisos: «Negocio 3 de 40». */
+  noun?: 'listing' | 'model' | 'business'
   title: string
   subtitle?: string
   pictures: readonly string[]
