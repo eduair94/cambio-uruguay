@@ -811,6 +811,16 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // What ages in /comparar-autos-electricos-uruguay: the units sold in the last published month
+      // and whether an importer changed the page of its car. Five public pages, a few seconds.
+      name: "currency-autos-electricos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_autos_electricos.js",
+      cron_restart: "47 5 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // The model explained on every advert page: its Wikipedia summary and up to four YouTube
       // reviews verified through YouTube's own oEmbed (classes/autos/modelInfo/). 40 models a run,
       // refreshed monthly; one or two grounded Gemini calls per model (up to 80 a run), far from the

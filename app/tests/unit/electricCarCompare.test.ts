@@ -10,6 +10,7 @@ import {
   EV_MODELS,
   EV_PRIORITIES,
   EV_RANGE_ROWS,
+  EV_SALES,
   evAnswer,
   evBars,
   evByd,
@@ -19,8 +20,13 @@ import {
   evPatente,
   evPicksParam,
   evPoints,
+  evPricesHold,
   evRange,
+  evSalesStory,
+  evSheets,
   evTableRows,
+  evWatch,
+  formatEvMonth,
   parseEvPicks,
   parseEvPriorities,
   type EvAdvertRow,
@@ -295,11 +301,7 @@ describe('los textos fijos dicen lo mismo que los datos', () => {
     expect(PAGE).toContain('La Yuan Plus GL, la ORA 5 Middle y las EX5 Urban y Pro no frenan solas')
   })
 
-  it('las ventas de noviembre y los precios de las preguntas', () => {
-    const sold = (slug: string) => evModel(slug)!.soldInNovember
-    expect(PAGE).toContain(
-      `${sold('byd-yuan-plus')} Yuan Plus, ${sold('gwm-5')} ORA 5 y ${sold('gac-aion-v')} Aion V`
-    )
+  it('los precios de las preguntas', () => {
     const answer = ELECTRIC_CAR_COMPARE_FAQS.find(item => item.id === 'mas-barato')!.answer
     for (const [slug, id] of [
       ['gwm-5', 'middle'],
@@ -310,5 +312,89 @@ describe('los textos fijos dicen lo mismo que los datos', () => {
       const usd = column(slug, id).priceUsd
       expect(answer).toContain(`US$ ${Math.floor(usd / 1000)}.${usd % 1000}`)
     }
+  })
+})
+
+describe('lo que trae el job de cada día', () => {
+  const read = { facts: ['480 km'], readAt: '2027-01-04T08:47:00.000Z', pending: null }
+  const meta = {
+    sheetsReadAt: read.readAt,
+    sales: {
+      ...EV_SALES,
+      month: '2027-01',
+      readAt: read.readAt,
+      units: { 'byd-yuan-plus': 90, 'gwm-5': null, otro: 7 },
+    },
+    sheets: {
+      ...Object.fromEntries(EV_MODELS.map(model => [model.slug, { ...read, changedAt: null }])),
+      'gac-aion-v': { ...read, changedAt: '2027-01-03T08:47:00.000Z' },
+    },
+  }
+
+  it('sale campo por campo, sin el texto que compara', () => {
+    const watched = evWatch(meta)
+    expect(watched.sales).toEqual({
+      month: '2027-01',
+      floor: 138,
+      units: { 'byd-yuan-plus': 90, 'gwm-5': null },
+      mixed: ['geely-ex5'],
+    })
+    expect(watched.sheets['gwm-5']).toEqual({ readAt: read.readAt, changedAt: null })
+    expect(evWatch(undefined)).toEqual({ sales: null, sheets: {} })
+    expect(evWatch({ sales: { month: 'enero' }, sheets: 'x' })).toEqual({ sales: null, sheets: {} })
+  })
+
+  it('la tabla dice el mes, y un auto que no está entre los diez no figura en cero', () => {
+    const row = (sales = evWatch(meta).sales!) =>
+      evTableRows(every, sales).find(item => item.key === 'ventas')!
+    const cell = (slug: string, sales?: typeof EV_SALES) =>
+      row(sales).cells[every.findIndex(item => item.model.slug === slug)]
+    expect(row().note).toBe('enero de 2027')
+    expect(cell('byd-yuan-plus')).toMatchObject({ value: '90' })
+    expect(cell('gwm-5')).toMatchObject({ value: '138 o menos' })
+    expect(cell('gac-aion-v')).toMatchObject({ value: 'Sin dato' })
+    expect(cell('geely-ex5', EV_SALES)).toMatchObject({
+      value: '153',
+      note: 'Suma el híbrido enchufable del mismo nombre',
+    })
+    expect(formatEvMonth('2026-11')).toBe('noviembre de 2026')
+  })
+
+  it('la frase de las ventas cambia con las ventas', () => {
+    const lead = (byd: number | null, ora: number | null, aion: number | null) =>
+      evSalesStory({
+        ...EV_SALES,
+        units: { 'byd-yuan-plus': byd, 'gwm-5': ora, 'gac-aion-v': aion },
+      }).lead
+    expect(evSalesStory(EV_SALES).lead).toContain('no lo separa')
+    expect(lead(220, 198, 195)).toContain('no lo separa')
+    expect(lead(400, 198, 195)).toBe('De los tres, es el que más se vendió.')
+    expect(lead(220, null, 195)).toBe('De los tres, es el que más se vendió.')
+    expect(lead(null, 201, 149)).toBe('De los tres, no es el que más se vendió.')
+    expect(lead(null, null, null)).toBeNull()
+    expect(evSalesStory({ ...EV_SALES, units: { 'byd-yuan-plus': 220 } }).lead).toBeNull()
+  })
+
+  it('una página que cambió se avisa hasta que alguien revise la ficha', () => {
+    const { sheets } = evWatch(meta)
+    expect(evSheets(sheets).changed.map(model => model.slug)).toEqual(['gac-aion-v'])
+    expect(evSheets(sheets).readAt).toBeNull()
+    const still = {
+      ...sheets,
+      'gac-aion-v': { readAt: read.readAt, changedAt: '2026-12-20T00:00:00Z' },
+    }
+    expect(evSheets(still)).toEqual({ changed: [], readAt: read.readAt })
+    // Without the four readings nothing is said of «los cuatro importadores».
+    expect(evSheets({ 'gwm-5': sheets['gwm-5']! })).toEqual({ changed: [], readAt: null })
+  })
+
+  it('lo que el texto dice de los precios se calla cuando deja de ser cierto', () => {
+    expect(evPricesHold(null)).toBe(true)
+    const cheap = (slug: string, version: string, usd: number) => ({
+      readAt: read.readAt,
+      models: { [slug]: { photo: null, adverts: 3, versions: { [version]: { usd, adverts: 3 } } } },
+    })
+    expect(evPricesHold(cheap('geely-ex5', 'urban', 23_990))).toBe(false)
+    expect(evPricesHold(cheap('byd-yuan-plus', 'luxury', 26_990))).toBe(false)
   })
 })

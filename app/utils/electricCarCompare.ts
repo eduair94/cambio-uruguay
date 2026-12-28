@@ -3,7 +3,8 @@
 //
 // The used-car comparator needs a dozen adverts per model, and these are sold new: none of them has
 // enough. So the technical data is a catalogue written by hand from the importers' sheets and from one
-// outlet's road tests, and only the price is live (the 0 km adverts of `carnewcatalog`).
+// outlet's road tests. Live: the price (the 0 km adverts of `carnewcatalog`), the units sold and
+// whether an importer changed its page since the catalogue was checked (job currency-autos-electricos).
 //
 // Two traps of this subject, both kept visible on the page:
 //   * Advertised ranges mix cycles (GWM's 435 km is WLTP, BYD's 480 km is NEDC). `nedcKm` is always
@@ -85,9 +86,6 @@ export interface EvModel {
   readonly batteryWarranty: string
   /** Five stars in the four; a whole phrase, so the translation job reads it. */
   readonly euroNcap: string
-  /** Units of November 2026 (ACAU). */
-  readonly soldInNovember: number
-  readonly soldNote?: string
   readonly forYou: string
   readonly pros: readonly EvPoint[]
   readonly cons: readonly EvPoint[]
@@ -153,7 +151,6 @@ export const EV_MODELS: readonly EvModel[] = [
     warrantyKm: 150_000,
     batteryWarranty: '8 años o 150.000 km',
     euroNcap: 'Ensayo de 2022',
-    soldInNovember: 220,
     forYou: 'Querés una marca con más años acá y ver el auto desde el celular.',
     pros: [
       { text: 'BYD es la marca que más vende en Uruguay, y este modelo está acá desde 2022.' },
@@ -231,7 +228,6 @@ export const EV_MODELS: readonly EvModel[] = [
     warrantyKm: 160_000,
     batteryWarranty: '8 años o 160.000 km',
     euroNcap: 'Ensayo de 2025',
-    soldInNovember: 195,
     forYou: 'Viajás seguido y no querés estar pendiente de la carga.',
     pros: [
       { text: 'El que llega más lejos con una carga, en las dos versiones.' },
@@ -308,7 +304,6 @@ export const EV_MODELS: readonly EvModel[] = [
     warrantyKm: 150_000,
     batteryWarranty: '8 años o 150.000 km',
     euroNcap: 'Ensayo de 2026',
-    soldInNovember: 198,
     forYou: 'Querés gastar menos y andás sobre todo en la ciudad.',
     pros: [
       { text: 'El más barato, también en su versión completa.' },
@@ -405,8 +400,6 @@ export const EV_MODELS: readonly EvModel[] = [
     warrantyKm: 150_000,
     batteryWarranty: '8 años o 150.000 km',
     euroNcap: 'Ensayo de 2025',
-    soldInNovember: 153,
-    soldNote: 'Suma el EX5 híbrido enchufable',
     forYou: 'Priorizás el espacio y querés elegir entre muchos vendedores.',
     pros: [
       { text: 'El baúl más grande: 461 litros.' },
@@ -445,6 +438,32 @@ export interface EvOffers {
   models: Record<string, EvOffer>
 }
 
+/** Units sold in one month, by model. The ranking has ten rows. */
+export interface EvSales {
+  /** «2026-11» */
+  month: string
+  /** Units of the last row: a model that is not there sold that or less. */
+  floor: number
+  /** null = not in the ranking; a missing model could not be told apart. */
+  units: Record<string, number | null>
+  /** Models whose figure also counts a hybrid with the same name. */
+  mixed: string[]
+}
+
+export interface EvSheetRead {
+  /** Last day the importer's page said the same as in the previous reading. */
+  readAt: string
+  changedAt: string | null
+}
+
+export interface EvWatch {
+  sales: EvSales | null
+  sheets: Record<string, EvSheetRead>
+}
+
+/** What `/api/cars/electricos-0km` answers. */
+export type EvLive = EvOffers & EvWatch
+
 export interface EvAdvertRow {
   marketSlug: string
   title: string
@@ -453,6 +472,52 @@ export interface EvAdvertRow {
   source: string
   picture: string | null
   fuel?: string | null
+}
+
+/** The month in which the catalogue was written: what the page says without the daily reading. */
+export const EV_SALES: EvSales = {
+  month: '2026-11',
+  floor: 138,
+  units: { 'byd-yuan-plus': 220, 'gac-aion-v': 195, 'gwm-5': 198, 'geely-ex5': 153 },
+  mixed: ['geely-ex5'],
+}
+
+type Fields = Record<string, unknown>
+const fields = (value: unknown): Fields =>
+  value && typeof value === 'object' ? (value as Fields) : {}
+const isIso = (value: unknown): value is string =>
+  typeof value === 'string' && Number.isFinite(Date.parse(value))
+
+/** The document of currency-autos-electricos, field by field: the text it compares stays in the database. */
+export function evWatch(meta: unknown): EvWatch {
+  const { sales, sheets } = fields(meta)
+  const { month, floor, units, mixed } = fields(sales)
+  const known = EV_MODELS.map(model => model.slug)
+  return {
+    sales:
+      typeof month === 'string' && /^20\d\d-(?:0[1-9]|1[0-2])$/.test(month) && Number(floor) > 0
+        ? {
+            month,
+            floor: Number(floor),
+            units: Object.fromEntries(
+              known
+                .map(slug => [slug, fields(units)[slug]] as const)
+                .filter((entry): entry is [string, number | null] =>
+                  entry[1] === null ? true : Number(entry[1]) > 0
+                )
+            ),
+            mixed: known.filter(slug => Array.isArray(mixed) && mixed.includes(slug)),
+          }
+        : null,
+    sheets: Object.fromEntries(
+      known.flatMap(slug => {
+        const { readAt, changedAt } = fields(fields(sheets)[slug])
+        return isIso(readAt)
+          ? [[slug, { readAt, changedAt: isIso(changedAt) ? changedAt : null }]]
+          : []
+      })
+    ),
+  }
 }
 
 /** Geely sells a plug-in hybrid EX5 (EM-i) under the same model. */
@@ -804,7 +869,7 @@ export function evBars(columns: readonly EvColumn[]): EvBarGroup[] {
 /** In a 90 px column the price breaks after «US$», never inside the figure. */
 const tablePrice = (usd: number): string => formatCarUsd(usd).replace(NBSP, ' ')
 
-export function evTableRows(columns: readonly EvColumn[]): CompareRow[] {
+export function evTableRows(columns: readonly EvColumn[], sales: EvSales = EV_SALES): CompareRow[] {
   const row = (
     group: string,
     key: string,
@@ -959,12 +1024,19 @@ export function evTableRows(columns: readonly EvColumn[]): CompareRow[] {
     row(
       'Respaldo',
       'ventas',
-      'Vendidos en noviembre de 2026',
+      'Autos vendidos en un mes',
       column => ({
-        value: String(column.model.soldInNovember),
-        note: column.model.soldNote,
+        value: evSold(sales, column.model.slug),
+        note: sales.mixed.includes(column.model.slug)
+          ? 'Suma el híbrido enchufable del mismo nombre'
+          : undefined,
       }),
-      { prefer: 'max', value: column => column.model.soldInNovember, bestLabel: 'Más' }
+      {
+        prefer: 'max',
+        value: column => sales.units[column.model.slug] ?? 0,
+        bestLabel: 'Más',
+      },
+      formatEvMonth(sales.month)
     ),
   ]
 }
@@ -982,6 +1054,62 @@ export const evTableColumns = (
     image: column.photo,
     to: to(column.model),
   }))
+
+// -- What the daily reading says -----------------------------------------------------------------------
+
+/** «2026-11» → «noviembre de 2026» */
+export const formatEvMonth = (month: string): string =>
+  new Intl.DateTimeFormat('es-UY', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${month}-15T12:00:00Z`)
+  )
+
+function evSold(sales: EvSales, slug: string): string {
+  const units = sales.units[slug]
+  if (units === undefined) return 'Sin dato'
+  return units === null ? `${sales.floor} o menos` : String(units)
+}
+
+/** The three of the title, and what their sales say about the BYD. */
+export function evSalesStory(sales: EvSales) {
+  const slugs = ['byd-yuan-plus', 'gwm-5', 'gac-aion-v']
+  const [byd, ...rivals] = slugs.map(slug => sales.units[slug])
+  const top = Math.max(...rivals.map(units => units ?? 0))
+  // Nothing to say when a figure is missing or none of the three is in the ranking.
+  const known = byd !== undefined && !rivals.includes(undefined) && !!(byd || top)
+  const close = !!byd && rivals.every(units => !!units && byd <= units * 1.5)
+  return {
+    lead: !known
+      ? null
+      : !byd || byd < top
+        ? 'De los tres, no es el que más se vendió.'
+        : close
+          ? 'Que se venda más no lo separa de los otros dos.'
+          : 'De los tres, es el que más se vendió.',
+    stats: slugs.map(slug => ({ label: evModel(slug)!.name, value: evSold(sales, slug) })),
+  }
+}
+
+/** Whether the importers' pages still say what they said when the catalogue was checked. */
+export function evSheets(sheets: EvWatch['sheets']) {
+  const changed = EV_MODELS.filter(
+    model => (sheets[model.slug]?.changedAt ?? '').slice(0, 10) > ELECTRIC_CAR_COMPARE_VERIFIED_AT
+  )
+  const readings = EV_MODELS.map(model => sheets[model.slug]?.readAt ?? '').sort()
+  return { changed, readAt: changed.length ? null : readings[0] || null }
+}
+
+/** Whether today's prices still hold what the text says of them. */
+export function evPricesHold(offers: EvOffers | null): boolean {
+  const from = (slug: string) =>
+    Math.min(
+      ...evModel(slug)!.versions.map(
+        version => evColumn({ slug, version: version.id }, offers).priceUsd
+      )
+    )
+  const [byd, ora, aion, ex5] = ['byd-yuan-plus', 'gwm-5', 'gac-aion-v', 'geely-ex5'].map(from)
+  const { price, patente } = evByd(offers)
+  return ora! < Math.min(byd!, aion!, ex5!) && byd! > aion! && price > 0 && patente > 0
+}
 
 // -- «¿Vale la pena pagar más por el BYD?» ------------------------------------------------------------
 
@@ -1091,7 +1219,7 @@ export const ELECTRIC_CAR_COMPARE_SOURCES: readonly PageSource[] = [
     publisher: 'Autoblog Uruguay',
   },
   {
-    label: 'Eléctricos más vendidos en noviembre de 2026, con datos de ACAU',
+    label: 'Eléctricos más vendidos de cada mes, con datos de ACAU',
     url: 'https://electricos.uy/vehiculos/mas-vendidos',
     publisher: 'electricos.uy',
   },

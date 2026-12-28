@@ -49,5 +49,16 @@ suficientes para el comparador de modelos, así que la ficha es un **catálogo e
 - **Estado en la URL**: `?modelos=byd-yuan-plus.luxury,gwm-5.high&importa=precio,ruta`.
 - **Sumar un modelo**: una entrada en `EV_MODELS`, con prueba en ruta del mismo medio (sin ella no se
   puede comparar la autonomía), y revisar los textos fijos de la página que nombran «los cuatro».
-- **Al actualizar**: releer precios, ficha y pros/contras juntos y cambiar la fecha; los tests comparan
-  los textos fijos (el más barato, el que llega más lejos) con los datos.
+- **Qué se mantiene solo**: los precios (`currency-autos-0km`, todos los días) y lo que trae
+  `currency-autos-electricos` (05:47 UTC, `classes/autos/evCompare.ts`, `carcatalogmetas{key:"uy-ev-compare"}`):
+  - Las **ventas del último mes** con datos de ACAU, del ranking de electricos.uy. Publica diez autos: el
+    que no está figura como «N o menos», con las unidades del décimo. Un mes anterior al guardado, un mes
+    sin terminar o un ranking desordenado no se guarda. Sin lectura, la página usa `EV_SALES`.
+  - Si **un importador cambió la página de su auto**: versiones, cifras con unidad y archivo de la ficha
+    técnica, sin los precios. Hacen falta dos lecturas iguales; avisa una vez por Telegram y la página dice
+    que esos datos no están revisados. La ficha **no se reescribe sola**.
+  - `currency-data-freshness` avisa si cualquiera de las dos pasa 4 días sin leerse.
+- **Al recibir el aviso**: releer precios, ficha y pros/contras del auto, corregir `EV_MODELS` y mover
+  `ELECTRIC_CAR_COMPARE_VERIFIED_AT`; con esa fecha el aviso de la página se apaga. Los tests comparan los
+  textos fijos (el más barato, el que llega más lejos) con los datos, y las frases sobre precios se callan
+  solas si los avisos del día las desmienten (`evPricesHold`).

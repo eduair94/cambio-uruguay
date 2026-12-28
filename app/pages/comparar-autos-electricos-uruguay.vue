@@ -1,9 +1,16 @@
 <template>
   <ContentPage :page="ELECTRIC_CAR_COMPARE_PAGE" share>
     <template #lead>
-      El <strong>ORA 5</strong> es el más barato y el <strong>Aion V</strong> el que llega más
-      lejos. El <strong>Yuan Plus</strong> sale más y no te lleva más lejos: pagás los años de BYD
-      en Uruguay y la app. Elegí abajo qué te importa y mirá cuál gana.
+      <template v-if="pricesHold">
+        El <strong>ORA 5</strong> es el más barato y el <strong>Aion V</strong> el que llega más
+        lejos. El <strong>Yuan Plus</strong> sale más y no te lleva más lejos: pagás los años de BYD
+        en Uruguay y la app.
+      </template>
+      <template v-else>
+        El <strong>Aion V</strong> es el que llega más lejos. Los precios se movieron: mirá abajo
+        cuánto sale hoy cada uno.
+      </template>
+      Elegí abajo qué te importa y mirá cuál gana.
     </template>
 
     <PageSection
@@ -68,23 +75,48 @@
           @remove="removeModel"
         />
       </CollapsibleSection>
+      <template v-if="sheets.changed.length || sheets.readAt" #note>
+        <template v-if="sheets.changed.length">
+          El importador cambió la página de
+          <template v-for="(model, index) in sheets.changed" :key="model.slug"
+            ><template v-if="index">, </template><b>{{ model.name }}</b></template
+          >
+          y todavía no revisamos qué. Confirmá la versión y el equipamiento con el vendedor.
+        </template>
+        <template v-else>
+          Los datos de cada auto son del
+          <span class="text-no-wrap">{{ verifiedOn }}</span
+          >. El <span class="text-no-wrap">{{ formatCarDate(sheets.readAt) }}</span> las páginas de
+          los cuatro importadores seguían diciendo lo mismo.
+        </template>
+      </template>
     </PageSection>
 
     <PageSection id="byd-vale-la-pena" title="¿Vale la pena pagar más por el BYD?">
-      <p>
-        Por autonomía, no. Contra el ORA 5 High, el Yuan Plus Luxury es más caro, paga más patente y
-        llega casi a la misma distancia:
+      <template v-if="pricesHold">
+        <p>
+          Por autonomía, no. Contra el ORA 5 High, el Yuan Plus Luxury es más caro, paga más patente
+          y llega casi a la misma distancia:
+        </p>
+        <StatRow :stats="bydStats" />
+      </template>
+      <p v-else>
+        Por autonomía, no: el ORA 5 High llega casi a la misma distancia. Cuánto sale hoy cada uno
+        está arriba, en la comparación.
       </p>
-      <StatRow :stats="bydStats" />
       <p>
         <strong>Sí, si valorás la marca.</strong> BYD es la que más vende, hace años que está acá y
         tiene app. Eso suele ayudar con los repuestos y la reventa, aunque nadie publica cuánto
         demora cada service.
       </p>
       <p>
-        <strong>Que se venda más no lo separa de los otros dos.</strong> En noviembre de 2026 se
-        vendieron 220 Yuan Plus, 198 ORA 5 y 195 Aion V.
+        <template v-if="salesStory.lead"
+          ><strong>{{ salesStory.lead }}</strong
+          >{{ ' ' }}</template
+        >Autos vendidos en <b class="text-no-wrap">{{ formatEvMonth(sales.month) }}</b
+        >, según ACAU:
       </p>
+      <StatRow :stats="salesStory.stats" />
       <KeyNote icon="mdi-shield-alert-outline" tone="warning" title="Ojo con las versiones baratas">
         La Yuan Plus GL, la ORA 5 Middle y las EX5 Urban y Pro no frenan solas ante un choque ni
         avisan del punto ciego. El Aion V lo trae en todas.
@@ -159,8 +191,15 @@
     <PageSection id="yuan-plus-nuevo" title="¿Conviene esperar al Yuan Plus nuevo?">
       <p>
         En marzo de 2026 BYD presentó en Europa uno renovado, con más batería y carga mucho más
-        rápida. Al 27 de diciembre no encontramos fecha ni precio para Uruguay. Si comprás el
-        actual, usalo para negociar: cuando llegue el nuevo, el tuyo va a valer menos.
+        rápida. Al <span class="text-no-wrap">{{ formatCarDate(bydSeenAt) }}</span
+        >, BYD Uruguay no lo anunciaba en su página. Si comprás el actual, usalo para negociar:
+        cuando llegue el nuevo, el tuyo va a valer menos.
+      </p>
+      <p v-if="bydChanged">
+        <strong>Después de esa fecha, BYD cambió la página del Yuan Plus.</strong>
+        <a href="https://byd.com.uy/autos/byd-yuan-plus/" target="_blank" rel="noopener"
+          >Mirala antes de decidir</a
+        >.
       </p>
     </PageSection>
 
@@ -182,11 +221,16 @@ import {
   EV_DEFAULT_PICKS,
   EV_DEFAULT_PRIORITIES,
   EV_RANGE_ROWS,
+  EV_SALES,
   evByd,
   evColumn,
   evPicksParam,
+  evPricesHold,
+  evSalesStory,
+  evSheets,
   evTableColumns,
   evTableRows,
+  formatEvMonth,
   parseEvPicks,
   parseEvPriorities,
   type EvPick,
@@ -201,7 +245,8 @@ const RANGE_HEADERS = [
 ]
 
 /** At noon: midnight UTC is still the day before in Montevideo. */
-const verifiedOn = formatCarDate(`${ELECTRIC_CAR_COMPARE_VERIFIED_AT}T12:00:00Z`)
+const VERIFIED_AT = `${ELECTRIC_CAR_COMPARE_VERIFIED_AT}T12:00:00Z`
+const verifiedOn = formatCarDate(VERIFIED_AT)
 
 const route = useRoute()
 const router = useRouter()
@@ -211,6 +256,15 @@ const localePath = useLocalePath()
 const { data: offers } = await useFetch('/api/cars/electricos-0km', { timeout: 2500, retry: 0 })
 const readAt = computed(() =>
   Object.keys(offers.value?.models ?? {}).length ? (offers.value?.readAt ?? null) : null
+)
+
+const pricesHold = computed(() => evPricesHold(offers.value ?? null))
+const sales = computed(() => offers.value?.sales ?? EV_SALES)
+const salesStory = computed(() => evSalesStory(sales.value))
+const sheets = computed(() => evSheets(offers.value?.sheets ?? {}))
+const bydChanged = computed(() => sheets.value.changed.some(model => model.brandSlug === 'byd'))
+const bydSeenAt = computed(() =>
+  bydChanged.value ? VERIFIED_AT : (offers.value?.sheets?.['byd-yuan-plus']?.readAt ?? VERIFIED_AT)
 )
 
 const picks = ref<EvPick[]>(parseEvPicks(route.query.modelos))
@@ -247,7 +301,9 @@ const tableColumns = computed(() =>
   )
 )
 const tableRows = computed(() =>
-  evTableRows(columns.value).filter(row => !onlyDifferent.value || !isSameCompareRow(row))
+  evTableRows(columns.value, sales.value).filter(
+    row => !onlyDifferent.value || !isSameCompareRow(row)
+  )
 )
 function removeModel(slug: string) {
   if (picks.value.length > 2) picks.value = picks.value.filter(pick => pick.slug !== slug)
