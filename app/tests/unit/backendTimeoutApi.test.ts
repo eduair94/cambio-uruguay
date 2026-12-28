@@ -37,7 +37,7 @@ describe('un backend que no contesta a tiempo', () => {
     async name => {
       const urls: string[] = []
       fetchMock.mockImplementation(async (url: string) => {
-        if (url.endsWith('/precios/basket')) return null
+        if (name === 'articles' && url.endsWith('/precios/basket')) return { day: '2026-12-28' }
         urls.push(url)
         throw timedOut
       })
@@ -45,6 +45,14 @@ describe('un backend que no contesta a tiempo', () => {
       expect(urls).toHaveLength(2)
     }
   )
+
+  it('una canasta que no contesta tampoco se guarda como «no hay canasta»', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.endsWith('/precios/articles')) return { day: '2026-12-28', articles: [] }
+      throw timedOut
+    })
+    await expect(routes.articles({})).rejects.toMatchObject({ statusCode: 502 })
+  })
 
   it('el segundo intento alcanza', async () => {
     const detail = { day: '2026-12-28', article: { name: 'Arroz' }, rows: [] }
@@ -58,16 +66,31 @@ describe('un backend que no contesta a tiempo', () => {
   })
 })
 
-describe('/precio/<slug>', () => {
-  const page = readFileSync(resolve(__dirname, '../../pages/precio/[slug].vue'), 'utf8')
+const pageSource = (path: string) => readFileSync(resolve(__dirname, '../../pages', path), 'utf8')
 
-  it('una lectura que falla es 503 con «Reintentar»; un artículo que no existe, 404', () => {
-    expect(page).toMatch(/<LoadError v-if="loadFailed"[^>]*@retry="retryLoad"/)
-    expect(page).toMatch(
-      /import\.meta\.server && loadFailed\.value\) \{[\s\S]*?setResponseStatus\(event, 503\)/
+describe('las páginas que leen esas rutas', () => {
+  const article = pageSource('precio/[slug].vue')
+  const hub = pageSource('precios-de-supermercado-uruguay.vue')
+  const store = pageSource('supermercado/[slug].vue')
+
+  it('/precio/<slug>: una lectura que falla es 503 con «Reintentar»; un artículo que no existe, 404', () => {
+    expect(article).toMatch(/<LoadError v-if="loadFailed"[^>]*@retry="retryLoad"/)
+    expect(article).toContain('usePageUnavailable(loadFailed.value)')
+    expect(article).toMatch(
+      /!loadFailed\.value && !detail\.value\?\.article\) \{[\s\S]*?setResponseStatus\(event, 404\)/
     )
-    expect(page).toMatch(
-      /else if \(import\.meta\.server && !detail\.value\?\.article\) \{[\s\S]*?setResponseStatus\(event, 404\)/
-    )
+  })
+
+  it('el comparador no dice «todavía no hay una lectura» cuando la lectura falló', () => {
+    expect(hub).toMatch(/<LoadError v-if="error"[^>]*@retry="refresh\(\)"/)
+    expect(hub).toContain('usePageUnavailable(!!error.value)')
+  })
+
+  it('ninguna suma el reintento de ofetch a los dos intentos de la ruta', () => {
+    for (const source of [article, hub, store]) {
+      const reads = source.match(/useFetch<[^(]*\('\/api\/precios[^\n]*\{\n[\s\S]*?\n\}\)/g) ?? []
+      expect(reads.length).toBeGreaterThan(0)
+      for (const read of reads) expect(read).toContain('retry: 0')
+    }
   })
 })

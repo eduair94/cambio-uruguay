@@ -11,16 +11,18 @@ export default defineCachedEventHandler(
   async () => {
     const base = useRuntimeConfig().apiBaseServer
 
-    const [catalogue, basket] = await Promise.all([
-      // Sin catálogo se contesta 502, que no entra al caché: un catálogo vacío guardado media hora
-      // decía de cada artículo que no existe. El hub dibuja «sin datos» igual (`default: null`).
-      fetchBackend(timeout => $fetch<any>(`${base}/precios/articles`, { timeout, retry: 0 }), {
+    // Sin una de las dos lecturas se contesta 502, que no entra al caché: un catálogo vacío guardado
+    // media hora decía de cada artículo que no existe, y una canasta vacía, que no había lectura.
+    const read = (path: string) =>
+      fetchBackend(timeout => $fetch<any>(`${base}${path}`, { timeout, retry: 0 }), {
         timeoutsMs: [4000, 8000],
-      }).catch(() => {
-        throw createError({ statusCode: 502, statusMessage: 'Sin respuesta del backend' })
-      }),
-      $fetch<any>(`${base}/precios/basket`, { timeout: 9000 }).catch(() => null),
-    ])
+      })
+    const [catalogue, basket] = await Promise.all([
+      read('/precios/articles'),
+      read('/precios/basket'),
+    ]).catch(() => {
+      throw createError({ statusCode: 502, statusMessage: 'Sin respuesta del backend' })
+    })
 
     return preciosHubPayload(catalogue, basket)
   },

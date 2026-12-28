@@ -473,6 +473,7 @@ const {
   refresh: refreshCatalogue,
 } = await useFetch<any>('/api/precios', {
   key: 'precios-catalogue',
+  retry: 0,
   default: () => null,
 })
 
@@ -485,6 +486,7 @@ const {
   refresh: refreshDetail,
 } = await useFetch<any>('/api/precios/article', {
   key: () => `precios-detail-${slug.value}`,
+  retry: 0,
   query: computed(() => ({ id: catalogueEntry.value?.articleId ?? 0 })),
   default: () => null,
   immediate: true,
@@ -499,13 +501,8 @@ const retryLoad = async () => {
   await refreshCatalogue()
   await refreshDetail()
 }
-if (import.meta.server && loadFailed.value) {
-  const event = useRequestEvent()
-  if (event) {
-    setResponseStatus(event, 503)
-    useResponseHeader('cache-control').value = 'no-store, max-age=0'
-  }
-} else if (import.meta.server && !detail.value?.article) {
+usePageUnavailable(loadFailed.value)
+if (import.meta.server && !loadFailed.value && !detail.value?.article) {
   // Un artículo que el SIPC retiró, o una dirección inventada: la misma pantalla con su enlace al
   // comparador, pero 404. Contestaba 200 y Google lo contaba como «soft 404».
   const event = useRequestEvent()
