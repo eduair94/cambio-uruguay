@@ -1440,7 +1440,6 @@ useHead(() => ({
 .lead {
   font-size: var(--cu-font-lead);
   line-height: 1.6;
-  max-width: 70ch;
   margin: 0 0 16px;
 }
 .hero-grid {

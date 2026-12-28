@@ -7,7 +7,7 @@ FORM: Handover checklist with a recurring-bill ledger and an optional budget; gr
 surface seed 98df6264. Read mode, phone at a viewing or signing; respect the user's saved theme.
 -->
 <template>
-  <VContainer class="cu-prose first-rental py-6 py-md-10">
+  <VContainer class="first-rental py-6 py-md-10">
     <RentalsFamilyHeader :trail="crumbTrail" :eyebrow="c.eyebrow" :title="c.title">
       <template #share><ShareButtons corner /></template>
       <p>{{ c.intro }}</p>
@@ -43,7 +43,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
         </div>
         <span class="check-count" role="status">{{ checklistStatus }}</span>
       </div>
-      <ul class="handover-list cu-prose">
+      <ul class="handover-list">
         <li
           v-for="item in c.checklist"
           :key="item.id"
@@ -160,11 +160,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
       </article>
     </section>
 
-    <section
-      id="responsabilidades"
-      class="guide-section reading-block"
-      aria-labelledby="owner-title"
-    >
+    <section id="responsabilidades" class="guide-section" aria-labelledby="owner-title">
       <h2 id="owner-title" class="cu-section-title">{{ c.ownerTitle }}</h2>
       <p>{{ c.ownerText }}</p>
       <div class="source-links">
@@ -195,7 +191,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
       </div>
     </section>
 
-    <section id="entrada" class="guide-section reading-block" aria-labelledby="entry-title">
+    <section id="entrada" class="guide-section" aria-labelledby="entry-title">
       <h2 id="entry-title" class="cu-section-title">{{ c.entryTitle }}</h2>
       <p>{{ c.entryText }}</p>
       <p>
@@ -431,9 +427,6 @@ useHead(() => ({
   background: rgb(var(--v-theme-surface));
   border-radius: 12px;
 }
-.quick-answer > p {
-  max-width: 72ch;
-}
 .first-rental .scope-note {
   margin-top: 16px;
   padding-top: 16px;
@@ -472,7 +465,6 @@ useHead(() => ({
   scroll-margin-top: 88px;
 }
 .section-intro {
-  max-width: 75ch;
   font-size: 0.95rem;
 }
 .section-top {
@@ -514,7 +506,6 @@ useHead(() => ({
 .check-detail {
   display: block;
   margin-top: 8px;
-  max-width: 72ch;
   font-size: 0.95rem;
   line-height: 1.65;
 }
@@ -561,10 +552,6 @@ useHead(() => ({
 }
 .procedure {
   margin-top: 24px;
-  max-width: 72ch;
-}
-.reading-block {
-  max-width: 72ch;
 }
 .budget-section {
   padding: 24px;

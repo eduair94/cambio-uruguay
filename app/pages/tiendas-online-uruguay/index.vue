@@ -326,12 +326,10 @@ useHead(() => ({
   margin: 0;
 }
 .lead {
-  max-width: 68ch;
   font-size: 1.075rem;
 }
 .tiendas-disclaimer {
   margin-top: 16px !important;
-  max-width: 68ch;
 }
 .tiendas-filters {
   display: flex;
@@ -355,7 +353,6 @@ useHead(() => ({
   margin-top: 32px;
 }
 .section-intro {
-  max-width: 68ch;
   font-size: var(--cu-font-list);
   opacity: 0.85;
 }

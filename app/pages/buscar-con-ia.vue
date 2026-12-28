@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="ai-page py-6 cu-prose">
+  <VContainer class="ai-page py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -11,7 +11,7 @@
 
     <div class="text-overline text-medium-emphasis mb-2">Asistentes de IA · MCP</div>
     <h1 class="cu-page-title mb-3">Buscá alquiler, auto o productos con tu IA</h1>
-    <p class="text-body-1 mb-4" style="max-width: 68ch">
+    <p class="text-body-1 mb-4">
       Conectá Claude, ChatGPT o tu editor a los datos de este sitio y pedile lo que necesitás con
       tus palabras: «somos dos, trabajamos en el Centro, tenemos un perro y hasta $ 35.000». La IA
       cruza tu presupuesto, tus ingresos, dónde trabaja o estudia cada uno y tus requisitos con las
@@ -66,7 +66,7 @@
     </VRow>
 
     <h2 id="conectar" class="cu-block-title mb-2">Cómo conectarlo</h2>
-    <p class="text-body-2 mb-3" style="max-width: 68ch">
+    <p class="text-body-2 mb-3">
       Es un servidor <strong>MCP</strong> (Model Context Protocol), el estándar con el que los
       asistentes de IA usan herramientas externas. Es gratis, no pide cuenta ni clave y sólo lee
       datos públicos. La dirección es:
@@ -106,7 +106,7 @@
     </VExpansionPanels>
 
     <h2 class="cu-block-title mb-2">Sólo lo que usás</h2>
-    <p class="text-body-2 mb-3" style="max-width: 68ch">
+    <p class="text-body-2 mb-3">
       La dirección de arriba trae las {{ AI_TOOL_COUNT }} herramientas. Si tu asistente se confunde
       con tantas, conectá sólo la parte que te sirve:
     </p>
@@ -128,7 +128,7 @@
         </tr>
       </tbody>
     </VTable>
-    <p class="text-body-2 mb-6" style="max-width: 68ch">
+    <p class="text-body-2 mb-6">
       Las estadísticas oficiales del INE —inflación, salarios, desempleo, ingresos, pobreza— salen
       de un servidor de código abierto que se puede usar solo. Cómo funciona, qué datos tiene y una
       prueba en vivo de sus cinco pasos, en
@@ -136,7 +136,7 @@
     </p>
 
     <h2 class="cu-block-title mb-2">La skill para Claude</h2>
-    <p class="text-body-2 mb-3" style="max-width: 68ch">
+    <p class="text-body-2 mb-3">
       La skill le enseña a Claude cómo buscar bien en Uruguay: qué preguntarte antes (sin
       interrogatorios), qué herramienta usar para cada pedido, que el total de un alquiler incluye
       los gastos comunes, qué garantías existen, qué revisar antes de señar un auto. Si Claude no

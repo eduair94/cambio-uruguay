@@ -729,7 +729,6 @@ useHead(() => ({
   font-weight: 600;
 }
 .mapa-intro {
-  max-width: 62ch;
   line-height: 1.6;
 }
 .mapa-stamp {
@@ -889,7 +888,6 @@ useHead(() => ({
   font-size: var(--cu-font-secondary);
   line-height: 1.68;
   color: rgba(var(--v-theme-on-surface), 0.85);
-  max-width: 72ch;
   margin-bottom: 13px;
 }
 .opp-grid {

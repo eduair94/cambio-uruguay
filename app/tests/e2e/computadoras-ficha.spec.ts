@@ -214,11 +214,17 @@ for (const [width, theme] of [
     await expect(page.getByTestId('pc-valuation-section')).toContainText('Gabinete')
     await expect(page.getByTestId('pc-advert-facts')).toContainText('Montevideo')
 
-    // En escritorio el precio acompaña a las especificaciones; en el teléfono va debajo.
+    // «¿Cómo está el precio?» va justo debajo de los botones, en la misma columna que el precio que
+    // explica: en una segunda fila quedaba colgado lejos de él (27/12/2026). Las especificaciones van
+    // bajo las fotos.
     const specs = (await page.getByTestId('pc-specs').boundingBox())!
     const position = (await page.getByTestId('pc-price-position').boundingBox())!
+    const summary = (await page.locator('.pc-page__summary').boundingBox())!
+    const actions = (await page.locator('.pc-page__summary .cu-actions').boundingBox())!
+    expect(Math.abs(position.x - summary.x)).toBeLessThanOrEqual(1)
+    expect(position.y - (actions.y + actions.height)).toBeLessThan(120)
     if (width >= 960) expect(position.x).toBeGreaterThan(specs.x + specs.width)
-    else expect(position.y).toBeGreaterThan(specs.y + specs.height)
+    else expect(specs.y).toBeGreaterThan(position.y + position.height)
 
     // Cada total va bajo la columna que suma; en el teléfono, a todo el ancho de la tabla.
     const table = page.locator('.pc-parts__table')

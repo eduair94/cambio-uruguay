@@ -130,7 +130,6 @@ const actualizadosLabel = new Intl.ListFormat('es', { type: 'conjunction' }).for
 
 <style scoped>
 .normativa-nacional {
-  max-width: 70ch;
   font-size: 0.95rem;
   opacity: 0.88;
 }
@@ -202,7 +201,6 @@ const actualizadosLabel = new Intl.ListFormat('es', { type: 'conjunction' }).for
 }
 .normativa-sin-norma,
 .normativa-revisado {
-  max-width: 74ch;
   margin-top: 16px !important;
   font-size: 0.875rem;
   opacity: 0.8;

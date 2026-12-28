@@ -28,7 +28,7 @@
         <span>{{ incident.issuerName }}</span
         >: <span>{{ incident.title }}</span>
       </p>
-      <p class="text-body-2 cu-prose mt-0 mb-3">
+      <p class="text-body-2 mt-0 mb-3">
         <span>{{ incident.summary }}</span>
         <span v-if="borrowed" class="d-block mt-1">
           Esta app usa la cuenta de <strong>{{ incident.issuerName }}</strong
@@ -50,10 +50,10 @@
           </ul>
         </VCol>
       </VRow>
-      <p class="text-body-2 cu-prose mt-2 mb-2">
+      <p class="text-body-2 mt-2 mb-2">
         <strong>Sin confirmar:</strong> <span>{{ incident.unknown }}</span>
       </p>
-      <p class="text-body-2 cu-prose mt-0 mb-3">
+      <p class="text-body-2 mt-0 mb-3">
         <strong>Cuidado con los mensajes falsos:</strong> <span>{{ incident.advice }}</span>
       </p>
       <VBtn

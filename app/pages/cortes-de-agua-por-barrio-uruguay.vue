@@ -53,7 +53,7 @@
 
     <section v-if="ranking" id="ranking" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Dónde se avisaron más cortes y dónde menos</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Avisos de corte programado en la ventana medida. La columna de comparación dice qué parte de
         las otras zonas con dato está peor: 100 % es la zona con menos avisos de todas.
         <strong>No es un ranking de calidad del servicio</strong>: una zona con muchos avisos puede
@@ -100,7 +100,7 @@
         </tbody>
       </VTable>
 
-      <p class="text-medium-emphasis mt-5 mb-0" style="max-width: 72ch">
+      <p class="text-medium-emphasis mt-5 mb-0">
         Departamentos con al menos una zona nombrada: {{ ranking.departments.join(', ') }}.
       </p>
     </section>
@@ -146,7 +146,7 @@
 
     <section id="que-hacer" class="cu-gap-below">
       <h2 class="cu-section-title mb-4">Si te dejaron sin agua</h2>
-      <p class="mb-4" style="max-width: 72ch">
+      <p class="mb-4">
         El aviso de OSE dice la fecha, la franja horaria y la zona de cada corte programado, así que
         es lo primero que conviene mirar antes de reclamar: un corte avisado no es una falla. Si no
         había aviso, o si el agua no volvió cuando decía, el reclamo arranca en OSE.
@@ -297,7 +297,6 @@ useHead(() => ({
 
 <style scoped>
 .water-cuts-page .lead {
-  max-width: 72ch;
   font-size: var(--cu-font-lead);
   line-height: 1.6;
 }
@@ -307,7 +306,6 @@ useHead(() => ({
 }
 .sources {
   padding-left: 1.1rem;
-  max-width: 78ch;
 }
 .sources li + li {
   margin-top: 0.4rem;

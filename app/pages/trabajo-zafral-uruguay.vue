@@ -22,7 +22,7 @@
     <!-- Las cinco partidas -->
     <section id="partidas" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Las cinco partidas, una por una</h2>
-      <p class="text-medium-emphasis mb-5 section-intro">
+      <p class="text-medium-emphasis mb-5">
         En el orden en que las cobra alguien que termina una temporada: primero las tres que se
         liquidan con el último sueldo, después la que no existe y al final la del BPS.
       </p>
@@ -55,7 +55,7 @@
     <!-- Qué mirar antes de que termine -->
     <section id="chequeos" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Qué mirar antes de que termine la temporada</h2>
-      <p class="text-medium-emphasis mb-5 section-intro">
+      <p class="text-medium-emphasis mb-5">
         Cuatro cosas que se resuelven mientras la relación laboral está viva y se vuelven difíciles
         después.
       </p>
@@ -252,10 +252,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-intro {
-  max-width: 72ch;
-}
-
 .idea-card {
   border-color: rgba(var(--v-theme-primary), 0.5);
 }
@@ -266,7 +262,6 @@ useHead(() => ({
 }
 .regla {
   line-height: 1.6;
-  max-width: 78ch;
   margin-top: 0;
 }
 </style>

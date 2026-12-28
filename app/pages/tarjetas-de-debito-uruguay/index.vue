@@ -59,7 +59,7 @@
     <!-- The calculator lived here until 27/12/2026 and other sites link to its anchor. -->
     <section id="calculadora" class="cu-callout cu-gap-below pa-4 pa-md-5">
       <h2 class="cu-block-title mb-1">¿Vas a comprar en dólares?</h2>
-      <p class="cu-prose mb-3">
+      <p class="mb-3">
         Poné el monto y la tarjeta, y mirá cuánto se va en comisión y cuánto en el cambio.
       </p>
       <VBtn
@@ -74,7 +74,7 @@
 
     <PageSection id="como-se-calcula" title="Cómo se calcula el puntaje" free>
       <CollapsibleSection title="Qué pesa cada cosa" icon="mdi-scale-balance">
-        <p class="cu-prose">
+        <p>
           Cada tarjeta lleva una nota de 0 a 100 en cada punto de esta lista, y el puntaje es el
           promedio según lo que pesa cada uno. Ningún emisor paga por aparecer ni por subir.
         </p>
@@ -93,10 +93,10 @@
               aria-hidden="true"
               class="my-1"
             />
-            <p class="text-body-2 text-medium-emphasis cu-prose mb-0">{{ dim.what }}</p>
+            <p class="text-body-2 text-medium-emphasis mb-0">{{ dim.what }}</p>
           </li>
         </ul>
-        <p class="cu-prose mt-4 mb-0">
+        <p class="mt-4 mb-0">
           Si un emisor tiene un incidente abierto, como un ciberataque que lo dejó sin app, su
           tarjeta va última y no pasa de {{ INCIDENT_SCORE_CAP }} puntos aunque sea barata. Cuando
           el servicio vuelve, recupera su puntaje.

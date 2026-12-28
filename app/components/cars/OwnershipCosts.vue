@@ -13,7 +13,6 @@
     :energy-unit="costs.fuel === 'electrico' ? 'kWh' : 'L'"
     :insurance="insurance"
     :preference="preference"
-    class="car-costs"
     data-testid="car-ownership-costs"
   >
     <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Lo que se viene</h3>
@@ -163,10 +162,6 @@ const inspection = computed(() => carInspectionDue(props.car.year, new Date().ge
 </script>
 
 <style scoped>
-/* A todo el ancho de la ficha el monto queda a mil píxeles de su rótulo. */
-.car-costs {
-  max-width: 880px;
-}
 .car-next {
   display: grid;
   gap: 16px;

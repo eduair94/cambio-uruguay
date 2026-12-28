@@ -453,7 +453,7 @@
         desde 2024, con los valores de {{ PATENTE_MOTO_MONTEVIDEO.year }} (la norma los actualiza
         cada año por IPC más 5 %, y la tabla actualizada no está publicada):
       </p>
-      <VTable class="cu-mobile-cards patente__moto-table" density="compact">
+      <VTable class="cu-mobile-cards" density="compact">
         <thead>
           <tr>
             <th scope="col">Cilindrada</th>
@@ -947,9 +947,6 @@ useHead({
 .v-table :deep(td),
 .v-table :deep(th) {
   font-variant-numeric: tabular-nums;
-}
-.patente__moto-table {
-  max-width: 420px;
 }
 @media (max-width: 599px) {
   .patente__options {

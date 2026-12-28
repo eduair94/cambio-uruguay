@@ -8,7 +8,7 @@
       class="px-0 mb-2"
     />
 
-    <header class="mb-8 smn-header">
+    <header class="mb-8">
       <h1 class="cu-page-title mb-3">
         Vivir con el salario mínimo en Uruguay: las formas que cierran
       </h1>
@@ -259,7 +259,7 @@
       </template>
     </section>
 
-    <section class="cu-gap-below smn-prosa" aria-labelledby="smn-decisiones">
+    <section class="cu-gap-below" aria-labelledby="smn-decisiones">
       <h2 id="smn-decisiones" class="cu-section-title mb-3">Qué hace cada decisión</h2>
       <dl class="smn-definiciones">
         <template v-for="id in PALANCA_IDS" :key="id">
@@ -272,7 +272,7 @@
       </dl>
     </section>
 
-    <section class="cu-gap-below smn-prosa" aria-labelledby="smn-entrar">
+    <section class="cu-gap-below" aria-labelledby="smn-entrar">
       <h2 id="smn-entrar" class="cu-section-title mb-3">Cómo entrar: la garantía</h2>
       <p class="text-body-1 mb-3">
         Con un sueldo mínimo el problema no es sólo el mes: es que te acepten. Estas son las puertas
@@ -294,7 +294,7 @@
       </p>
     </section>
 
-    <section class="cu-gap-below smn-prosa" aria-labelledby="smn-limites">
+    <section class="cu-gap-below" aria-labelledby="smn-limites">
       <h2 id="smn-limites" class="cu-section-title mb-3">Lo que esta cuenta no tiene</h2>
       <BulletList class="text-body-1">
         <li class="mb-2">
@@ -702,9 +702,6 @@ useHead({
 </script>
 
 <style scoped>
-.smn-header {
-  max-width: 820px;
-}
 .smn-formas {
   display: grid;
   /* Son cuatro: de a dos. Con tantas como entraran, la cuarta quedaba sola en su fila. */
@@ -818,9 +815,6 @@ useHead({
 .smn-cargando {
   opacity: 0.6;
   transition: opacity 0.2s;
-}
-.smn-prosa {
-  max-width: 820px;
 }
 .smn-avisos :deep(.v-pagination__list) {
   flex-wrap: wrap;

@@ -28,7 +28,6 @@ const signals = computed(() => ideaSignals(props.idea))
 .idea-signals {
   display: grid;
   gap: var(--cu-space-3);
-  max-width: var(--cu-measure);
 }
 .idea-signals li {
   display: flex;

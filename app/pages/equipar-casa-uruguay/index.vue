@@ -605,7 +605,6 @@ useHead(() => ({
   margin: 6px 0 0;
 }
 .lead {
-  max-width: 62ch;
   font-size: 1.075rem;
 }
 .as-of {
@@ -647,7 +646,6 @@ useHead(() => ({
   margin-top: var(--cu-section-gap);
 }
 .section-intro {
-  max-width: 68ch;
   opacity: 0.85;
 }
 
@@ -1008,7 +1006,6 @@ useHead(() => ({
   font-size: 0.875rem;
 }
 .method-p {
-  max-width: 74ch;
   font-size: 0.95rem;
 }
 .sources {

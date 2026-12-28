@@ -153,7 +153,6 @@ function countText(count: number): string {
 
 .empty-results__text {
   margin: 0;
-  max-width: 60ch;
   font-size: var(--cu-font-secondary);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

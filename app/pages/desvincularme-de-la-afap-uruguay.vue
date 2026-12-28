@@ -40,7 +40,7 @@
     <!-- Checker -->
     <section id="me-corresponde" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Te da para revocar?</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Hay dos condiciones que podés chequear vos y otras que sólo puede confirmar BPS.
       </p>
 
@@ -118,11 +118,7 @@
     <!-- ¿Desde qué sueldo va plata a la AFAP? -->
     <section id="desde-que-sueldo" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Desde qué sueldo va plata a la AFAP?</h2>
-      <ProseText
-        class="text-medium-emphasis mb-5"
-        style="max-width: 72ch"
-        :text="AFAP_TOPE_ANSWER"
-      />
+      <ProseText class="text-medium-emphasis mb-5" :text="AFAP_TOPE_ANSWER" />
 
       <VRow>
         <VCol cols="12" md="5">
@@ -275,11 +271,7 @@
     <!-- ¿En qué está invertida la plata? -->
     <section id="donde-esta-la-plata" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿En qué está invertida la plata y por qué no va afuera?</h2>
-      <ProseText
-        class="text-medium-emphasis mb-5"
-        style="max-width: 72ch"
-        :text="AFAP_WHY_NOT_ABROAD"
-      />
+      <ProseText class="text-medium-emphasis mb-5" :text="AFAP_WHY_NOT_ABROAD" />
 
       <VCard variant="flat" class="cu-panel pa-0 mb-5">
         <div class="px-4 pt-4 pb-2 text-overline">
@@ -380,7 +372,7 @@
     <!-- ¿Sobre qué te cobran? -->
     <section id="que-te-cobran" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">¿Sobre qué te cobra la AFAP?</h2>
-      <ProseText class="text-medium-emphasis mb-4" style="max-width: 72ch" :text="AFAP_FEE_MYTH" />
+      <ProseText class="text-medium-emphasis mb-4" :text="AFAP_FEE_MYTH" />
 
       <VCard class="cu-panel warn-card pa-5 pa-md-6 mb-5" variant="flat">
         <div class="text-overline mb-2">La ley, textual</div>

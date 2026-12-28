@@ -637,7 +637,6 @@ defineOgImageComponent('Cambio', {
 .hero-lead {
   font-size: var(--cu-font-lead);
   opacity: 0.9;
-  max-width: 65ch;
 }
 .section-heading {
   margin: 2.25rem 0 1rem;

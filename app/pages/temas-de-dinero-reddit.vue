@@ -266,7 +266,6 @@ useHead(() => ({
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
-  max-width: 780px;
   line-height: 1.65;
   margin-bottom: 0;
 }

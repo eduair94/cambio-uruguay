@@ -1418,7 +1418,6 @@ useHead(() => ({
 }
 
 .hero-lead {
-  max-width: 68ch;
   margin-top: 12px;
   color: rgba(255, 255, 255, 0.9);
   font-size: 0.95rem;

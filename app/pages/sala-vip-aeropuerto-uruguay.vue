@@ -708,7 +708,6 @@ useHead(() => ({
   color: rgba(255, 255, 255, 0.88);
   font-size: var(--cu-font-body);
   line-height: 1.6;
-  max-width: 62ch;
   margin-bottom: 0.75rem;
 }
 .hero-meta {

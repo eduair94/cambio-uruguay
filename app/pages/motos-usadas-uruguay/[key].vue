@@ -8,7 +8,7 @@ la cifra arriba, las tablas, y el bloque de "cómo leer esto" al final.
 FAMILY: Sólo español; canonical literal y absoluto.
 -->
 <template>
-  <VContainer class="moto-ficha py-6 py-md-10 cu-prose">
+  <VContainer class="moto-ficha py-6 py-md-10">
     <PageCrumbs :items="breadcrumbs" class="px-0 pb-2" />
 
     <!-- Un solo h1 en la plantilla, con el texto adaptado: dos <h1> en ramas excluyentes pasan
@@ -504,7 +504,6 @@ useHead(() => ({
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto: todo párrafo cuyo espaciado
    importa declara el suyo (app/AGENTS.md). */
 .lead {
-  max-width: 68ch;
   margin: 0 0 16px;
 }
 .facts {
@@ -529,7 +528,6 @@ useHead(() => ({
 .section-note,
 .abstain {
   margin: 12px 0;
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .table-wrap {

@@ -412,7 +412,6 @@ useHead({
 }
 
 .guide-bullets {
-  max-width: 72ch;
   padding-left: 1.1rem;
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.86);

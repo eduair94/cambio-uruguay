@@ -325,12 +325,12 @@ font switching.
   Pair it with a measure of 24–28ch so it breaks at two lines, never four. Class: `cu-content-title`.
 - **Headline** (700, `clamp(1.35rem, 3vw, 1.75rem)`, 1.2): major section openings inside a page.
 - **Title** (500, 1.25rem, 1.6): card, tool, and dialog titles. Matches Vuetify `text-h6`.
-- **Lead** (400, 1.075rem, 1.65, measure 72ch): the paragraph that answers the page's question
+- **Lead** (400, 1.075rem, 1.65): the paragraph that answers the page's question
   before any section does — the `.lead` under an `h1`. It is a _documented role, not drift_: the
   same declaration appears verbatim on 18 pages, and it is deliberately the smallest step that
   still separates the opening paragraph from body copy. Flattening it to Body would erase that
   separation on all 18 at once, which is why the ramp records it instead. One per page.
-- **Body** (400, 1rem, 1.5): reading text; prose stays within 65–75ch.
+- **Body** (400, 1rem, 1.5): reading text; it fills the page's column (The Text Fills The Column Rule).
 - **Label** (700, 0.75rem, 0.0333em): metadata, compact controls, status labels, table meta.
 - **Eyebrow** (700, 0.75rem, 0.18em, uppercase): the small colored kicker above a display heading or
   a section title. One per section at most.
@@ -391,12 +391,21 @@ rail. The page's `<VContainer>` fills the frame, and so does a page's single cen
 justify="center"><VCol md="10" lg="9">`), with or without the rail, so its edges always meet the
 blocks the layout appends after it. **A page root never declares a width**, neither in a scoped rule
 nor in a `style`: until 2026-12-21, 125 did, with twenty values between 720 and 1440, and /novedades
-was 860px of page over a 1224px tail. What stays narrow is the text, never the page: `cu-prose` on
-the container caps paragraphs and plain lists at 72ch, while cards, tables and grids use the width. If
-that leaves half the page empty, give the space a job (the date column of /novedades, the invitation
-beside the form in `NewsletterCapture.vue`) instead of shrinking the page. A page that is one short
+was 860px of page over a 1224px tail. A page that is one short
 form and nothing else puts `cu-form-column` on its row and its name in the test's list.
 `app/tests/unit/pageWidth.test.ts` fails on a new one; `npm run audit:column` measures every template.
+
+**The Text Fills The Column Rule.** Paragraphs, lists, steps and leads use the same width as the
+tables and cards around them. Until 2026-12-27 all of them stopped at 72ch: a note drew its table at
+942px and the bullets under it at 620, so every section ended in a different place and the page looked
+cut short on the right; the owner asked for it to be fixed for the whole site. So left-aligned text
+never carries a `max-width`. What keeps a cap: centred text (the gap is even on both sides), form
+fields and search boxes, charts and photos with their own proportion, and the text inside a table
+cell. A line that reads too long is a sign the paragraph is too long: shorten it, or put its content
+in a list, a table or two columns. Beside a button in a wrapping row, the text block takes
+`flex: 1 1 <basis>; min-width: 0`, or it pushes the button to the next line.
+`app/tests/unit/textWidth.test.ts` fails on a new cap in `ch`, and on one in `px` or `rem` whose
+selector is text (a `p`, a list, a lead, an intro, a note).
 
 **The Home Is One Column Rule.** The home is full-bleed only for its tinted bands: every section's
 content sits on the site's own 1224px column and starts at its left edge, with one H2 size
@@ -520,8 +529,8 @@ left edge for everything. What uses the width is what the page marks `cu-listing
 the results, a sticky list bar), and the mark only counts on a direct child of the page's container:
 a component that renders the whole directory has several roots, or carries the mark on its own.
 Every other block is reading: it stays at 1224px (the tail's inner
-width) and is **left-aligned**, not centred in a wide column. A loose paragraph in it keeps the
-56rem it had in the 900px column. The tail aligns left with them. A child route that is reading (a
+width) and is **left-aligned**, not centred in a wide column; its text fills it. The tail aligns left with
+them. A child route that is reading (a
 listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take
 the flag: a guide's measure is its design, and an editorial hub with a directory embedded halfway
 down stays capped. `app/tests/unit/wideDirectories.test.ts` reads the source.
@@ -1315,7 +1324,7 @@ thumbnail in view.
 - **`<BulletList>`** (`app/components/BulletList.vue`) for reasons, conditions, notes: data form
   `:items="[…]"`, or its own `<li>` in the slot. A page passes margins and `text-body-2`, never an
   indent, a gap or a line height.
-- **Look:** 20px indent, 8px between lines, text at 72ch and 1.6, the dot in `--cu-primary-ink`.
+- **Look:** 20px indent, 8px between lines, line height 1.6, the dot in `--cu-primary-ink`.
 - **On `VSheet`, not `VList`:** Vuetify's list is a menu, with a tab stop and arrow keys on every one.
 - **Not a bulleted list:** steps (`<StepList>`), links in a row (`<RowList>`), a layout of cards or
   chips (`.cu-list-reset`), the sources at the foot (`<PageSources>`).
@@ -1327,7 +1336,7 @@ thumbnail in view.
   `:steps="[string | { title, text }]"`, or template form with `<StepListItem :n="1" title="…">`
   for rich steps. No hand-made `<ol>` numbering, counters or number badges.
 - **Look:** a 24px Action Blue dot carrying the step number (0.8rem, 700, tabular), a 1px line in
-  the border token joining the dots, 12px from dot to text, 16px between steps, text at 72ch and
+  the border token joining the dots, 12px from dot to text, 16px between steps, line height
   1.5. A step title is 700 at body size; `title-tag="h3"` keeps it in the heading outline without
   changing its size. `dot-color="warning"` only beside text that says why.
 - **Still a list:** `role="list"` / `listitem`, and the number is text inside the dot.

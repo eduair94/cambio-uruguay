@@ -850,7 +850,6 @@ useHead(() => ({
 }
 
 .hero-lead {
-  max-width: 67ch;
   margin: 24px 0 0;
   color: #cbd5e1;
   font-size: var(--cu-font-body);
@@ -869,7 +868,6 @@ useHead(() => ({
 }
 
 .case-origin {
-  max-width: 70ch;
   margin: 24px 0 0;
   color: #b5bdc9;
   font-size: 0.8rem;
@@ -951,7 +949,6 @@ useHead(() => ({
 }
 
 .section-intro {
-  max-width: 74ch;
   margin-bottom: 24px;
 }
 

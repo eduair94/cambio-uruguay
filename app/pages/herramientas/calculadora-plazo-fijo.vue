@@ -880,7 +880,6 @@ const faq = [
 .ref-intro {
   font-size: 0.95rem;
   line-height: 1.6;
-  max-width: 72ch;
   margin-bottom: 16px;
 }
 

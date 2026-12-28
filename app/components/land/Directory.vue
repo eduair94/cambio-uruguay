@@ -572,7 +572,6 @@ else {
   width: 230px;
 }
 .land-dir__note {
-  max-width: 72ch;
   margin-bottom: var(--cu-space-3);
 }
 </style>

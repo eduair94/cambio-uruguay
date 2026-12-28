@@ -420,7 +420,6 @@ useHead({
 }
 
 .dolar-intro {
-  max-width: 760px;
   line-height: 1.6;
 }
 </style>

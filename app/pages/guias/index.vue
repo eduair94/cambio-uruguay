@@ -5,7 +5,7 @@
       <ShareButtons corner />
       <header class="cu-page-head gi-head text-center pt-0">
         <h1 class="gi-title cu-page-title">{{ t('guias.h1') }}</h1>
-        <p class="gi-lead">
+        <p class="cu-lead gi-lead">
           {{ t('guias.lead', { n: rows.length }) }}
           <span class="gi-lead-more">{{ t('guias.leadMore') }}</span>
         </p>
@@ -400,8 +400,6 @@ useHead({
 .gi-lead {
   margin: 0 auto 24px;
   max-width: 60ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: var(--gi-muted);
   text-wrap: pretty;
 }

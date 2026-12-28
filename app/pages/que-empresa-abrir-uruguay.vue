@@ -2279,7 +2279,6 @@ useHead(() => ({
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
-  max-width: 780px;
   line-height: 1.65;
   margin-bottom: 0;
 }
@@ -2309,7 +2308,6 @@ useHead(() => ({
   line-height: 1.55;
   opacity: 0.8;
   margin: 8px 0 0;
-  max-width: 780px;
 }
 .socios-block {
   border: 1px dashed rgba(var(--v-theme-primary), 0.4);

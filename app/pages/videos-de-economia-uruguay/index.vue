@@ -509,10 +509,6 @@ useHead(() => ({
   margin-bottom: 0.35rem;
 }
 
-.lead {
-  max-width: 68ch;
-}
-
 .topic-chips {
   display: flex;
   flex-wrap: wrap;

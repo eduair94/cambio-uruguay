@@ -1057,7 +1057,6 @@ h3 {
 }
 .method-details p {
   margin: 12px 0;
-  max-width: 850px;
   line-height: 1.6;
 }
 .method-details a {

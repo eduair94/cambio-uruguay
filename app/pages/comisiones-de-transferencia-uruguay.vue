@@ -249,7 +249,7 @@
     <!-- Ranking de destinos -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Desde {{ homeLabel }}, ¿a dónde conviene moverlo?</h2>
-      <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         Los mismos {{ amountLabel }}, contra cada institución que publica pizarra y tarifario. La
         columna que importa es la última: es la diferencia de pizarra ya con las dos transferencias
         descontadas.
@@ -315,7 +315,7 @@
     <!-- Tarifarios -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Lo que cobra cada institución por transferir</h2>
-      <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         Salida a otra institución, por canal digital, persona física. Cada fila es la del documento
         oficial, sin reescribir.
       </p>
@@ -374,7 +374,7 @@
     <!-- Escalones -->
     <section v-if="cliffs.length" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Los escalones: un peso más y la comisión salta</h2>
-      <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         Ninguna de estas tarifas es continua. En estos cortes, transferir un peso de más cambia de
         banda y multiplica la comisión. Salen calculados del propio tarifario, no de una lista
         escrita a mano: si la institución mueve el corte, el número de acá se mueve con él.
@@ -396,7 +396,7 @@
     <!-- Otros pro-tips -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Las otras exoneraciones que ya están escritas</h2>
-      <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-body-2 text-medium-emphasis mb-4">
         Buscando el costo de la ruta aparecieron varias más, en los mismos documentos. Ninguna es un
         truco: son renglones de tarifario que casi nadie lee.
       </p>
@@ -828,7 +828,6 @@ useHead(() => ({
 }
 
 .hero-lead {
-  max-width: 68ch;
   line-height: 1.6;
 }
 .com-block-title {

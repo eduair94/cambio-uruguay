@@ -338,7 +338,6 @@ useHead({
 <style scoped>
 /* El renglón de lectura de la página: mismo ancho y aire en todos sus párrafos. */
 .foreign-text {
-  max-width: 74ch;
   line-height: 1.7;
 }
 </style>

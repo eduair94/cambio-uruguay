@@ -76,7 +76,6 @@ function fmt(n: number): string {
 .hub-facts {
   display: grid;
   gap: 4px;
-  max-width: 75ch;
 }
 /* Una línea de datos separados por un punto medio; en un teléfono corta donde entra. El punto va
    ADELANTE de cada dato, y la lista empieza 18 px a la izquierda con esa franja recortada: el

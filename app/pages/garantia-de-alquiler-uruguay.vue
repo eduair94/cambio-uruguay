@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="cu-prose rental-guarantee py-6">
+  <VContainer class="rental-guarantee py-6">
     <RentalsFamilyHeader
       :trail="crumbTrail"
       title="Garantía de alquiler en Uruguay: cuánto cuesta cada opción"
@@ -47,7 +47,7 @@
 
     <!-- La comparación -->
     <h2 class="cu-block-title mb-2">Las cinco opciones, comparadas</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Un guion significa que el emisor no publica esa cifra. Las garantías privadas cotizan caso a
       caso y no publican precio, así que acá tampoco hay uno inventado.
     </p>
@@ -101,7 +101,7 @@
 
     <!-- Cuánto se lleva el 3 % -->
     <h2 class="cu-block-title mb-2">Qué se lleva el 3 % en un mes</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       La comisión de la CGN se cobra a las dos partes, así que sobre el alquiler el servicio se
       lleva el doble del porcentaje que figura en el folleto. Sobre tres alquileres de ejemplo:
     </p>
@@ -165,12 +165,12 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Cada cifra de esta página está leída de la fuente oficial del programa. Última lectura:
       {{ verifiedAt }}. Lo que el emisor no publica queda como un guion: ninguna garantía privada
       publica su precio y acá no hay ninguno estimado.
     </p>
-    <ul class="sources cu-prose mb-6">
+    <ul class="sources mb-6">
       <li v-for="src in RENTAL_GUARANTEE_SOURCES" :key="src.url">
         <a :href="src.url" target="_blank" rel="noopener" class="cu-link">{{ src.label }}</a>
       </li>

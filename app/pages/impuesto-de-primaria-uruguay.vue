@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="primaria py-6 cu-prose">
+  <VContainer class="primaria py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -345,13 +345,11 @@ useHead(() => ({
 .lead {
   font-size: 1.075rem;
   line-height: 1.6;
-  max-width: 72ch;
   margin-top: 0;
 }
 .section-intro,
 .note-text,
 .table-note {
-  max-width: 76ch;
   margin-top: 0;
 }
 .table-note {

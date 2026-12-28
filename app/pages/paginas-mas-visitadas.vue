@@ -16,7 +16,7 @@
       <h1 class="top-pages__title cu-page-title mb-3">
         Las páginas más visitadas de Cambio Uruguay
       </h1>
-      <p class="text-body-1 top-pages__lead mb-2">
+      <p class="text-body-1 mb-2">
         Qué consulta la gente en Uruguay: las cien páginas con más visitas en una semana normal, las
         que están creciendo, las que recomiendan los asistentes de IA y cómo llega cada visita.
       </p>
@@ -768,9 +768,6 @@ useHead(() => ({
 }
 .top-pages__title {
   line-height: 1.15;
-}
-.top-pages__lead {
-  max-width: 48rem;
 }
 .top-pages__subject {
   max-width: 26rem;

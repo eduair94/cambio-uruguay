@@ -522,7 +522,6 @@ useHead(() => ({
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto (app/AGENTS.md). */
 .lead {
-  max-width: 72ch;
   margin: 0 0 12px;
 }
 .pc-section {
@@ -533,7 +532,6 @@ useHead(() => ({
 }
 .section-note {
   margin: 0 0 12px;
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .nb-subtitle {

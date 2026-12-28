@@ -4,8 +4,8 @@ dato, lo que sale hoy cada pieza nueva y usada, y cómo está el precio contra e
 iguales. Es la página de decidir, no la de buscar: noindex, como la de autos y motos, porque un
 aviso de Marketplace vence en días.
 OWN-WORLD: La forma de /autos-usados-uruguay/<key> (rediseño del 25/12/2026): arriba lo que decide
-—fotos, qué tiene adentro, precio con su veredicto y el paso siguiente—; abajo, lo que dice el aviso
-y, al lado, cómo está el precio; después el desglose pieza por pieza y las parecidas.
+—fotos, qué tiene adentro, precio con su veredicto, el paso siguiente y cómo está ese precio—; bajo
+las fotos, lo que dice el aviso; después el desglose pieza por pieza y las parecidas.
 -->
 <template>
   <VContainer class="pc-page py-6 py-md-10">
@@ -80,7 +80,6 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
               <ComputadorasVerdictBadge v-if="verdict" :listing="computer" />
               <p v-if="ratioText" class="pc-page__verdict-text" data-testid="pc-ratio">
                 {{ ratioText }}
-                <a href="#precio" class="cu-link">Ver el análisis</a>
               </p>
             </div>
           </div>
@@ -126,126 +125,136 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
             </VBtn>
           </div>
           <DirectoryAdvertPhone v-if="!closed" :href="computer.url" :title="computer.title" />
-        </div>
 
-        <!-- En escritorio, bajo las fotos: la columna de al lado es la más larga. -->
-        <FactsGrid :facts="advertFacts" class="pc-page__facts" data-testid="pc-advert-facts" />
-      </div>
-
-      <!-- La unidad intermedia, en el primer corte después de lo que la persona vino a ver (foto,
-           precio, datos), como en la ficha de motos. -->
-      <AdSlot placement="in-article" />
-
-      <div class="pc-page__pair">
-        <!-- ── Lo que dice el aviso ─────────────────────────────────────────── -->
-        <section class="pc-page__specs" data-testid="pc-specs">
-          <h2 class="cu-block-title mb-1">Lo que dice el aviso</h2>
-          <p class="text-body-2 text-medium-emphasis mb-4">
-            Leído {{ computer.detailRead ? 'del título y de la descripción' : 'del título' }} del
-            aviso{{ computer.photoRead?.fields?.length ? ' y de sus fotos' : '' }}. Es lo que
-            publicó el vendedor: no lo verificamos.
-          </p>
-          <VTable v-if="specRows.length" class="pc-specs__table cu-mobile-cards">
-            <tbody>
-              <tr v-for="row in specRows" :key="row.label">
-                <th scope="row">{{ row.label }}</th>
-                <td>
-                  {{ row.value }}
-                  <span v-if="row.detail" class="pc-specs__detail">{{ row.detail }}</span>
-                </td>
-              </tr>
-            </tbody>
-          </VTable>
-          <p
-            v-if="computer.photoRead?.fields?.length"
-            class="text-body-2 text-medium-emphasis mt-3 mb-0"
-            data-testid="pc-photo-read"
-          >
-            Lo marcado «leído en una foto» no está en el texto del aviso: lo transcribió una IA de
-            una de sus fotos (una captura del sistema, una etiqueta o una factura) y puede tener
-            errores.
-            <template v-if="photoReadUrl">
-              <a :href="photoReadUrl" target="_blank" rel="noopener" class="cu-link">Ver la foto</a>
-            </template>
-          </p>
-          <p v-if="!specRows.length" class="text-body-1">
-            El aviso no dice qué tiene adentro: ni procesador, ni memoria, ni disco.
-            <template v-if="!closed">Preguntalo antes de comparar el precio.</template>
-          </p>
-        </section>
-
-        <!-- ── Cómo está el precio ──────────────────────────────────────────── -->
-        <SurfaceCard id="precio" class="pc-page__position" data-testid="pc-price-position">
-          <h2 class="cu-block-title mb-4">¿Cómo está el precio?</h2>
-          <!-- La oportunidad va primero: es la conclusión más fuerte que la página hace de un aviso,
-             y por eso viene con su referencia en números y con el enlace a cómo se decide. -->
-          <VAlert
-            v-if="deal"
-            color="success"
-            density="compact"
-            class="mb-4"
-            data-testid="pc-opportunity-detail"
-          >
-            <p class="mb-1">
-              <strong>Oportunidad: {{ deal.text }}</strong>
-              <span class="text-medium-emphasis"> · {{ deal.tier }}</span>
+          <!-- ── Cómo está el precio ──────────────────────────────────────────── -->
+          <SurfaceCard id="precio" class="pc-page__position" data-testid="pc-price-position">
+            <h2 class="cu-block-title mb-4">¿Cómo está el precio?</h2>
+            <!-- La oportunidad va primero: es la conclusión más fuerte que la página hace de un aviso,
+               y por eso viene con su referencia en números y con el enlace a cómo se decide. -->
+            <VAlert
+              v-if="deal"
+              color="success"
+              density="compact"
+              class="mb-4"
+              data-testid="pc-opportunity-detail"
+            >
+              <p class="mb-1">
+                <strong>Oportunidad: {{ deal.text }}</strong>
+                <span class="text-medium-emphasis"> · {{ deal.tier }}</span>
+              </p>
+              <p v-if="dealDetail" class="text-body-2 mb-1">{{ dealDetail }}</p>
+              <div v-if="comparablesSource">
+                <DirectoryComparablesButton :source="comparablesSource" />
+              </div>
+              <p class="text-body-2 mb-0">
+                No es una tasación: probala antes de pagar.
+                <NuxtLink :to="localePath(COMPUTER_OPPORTUNITIES_PATH)">
+                  Cómo se eligen las oportunidades
+                </NuxtLink>
+              </p>
+            </VAlert>
+            <p v-if="verdict && ratioText" class="text-body-1">
+              <strong>{{ verdict }}.</strong> {{ ratioText }}
+              {{ verdictNote }}
             </p>
-            <p v-if="dealDetail" class="text-body-2 mb-1">{{ dealDetail }}</p>
-            <div v-if="comparablesSource">
+            <!-- Contra las piezas NUEVAS hay cociente pero no veredicto (24/11/2026): una PC usada casi
+               siempre pide menos que armarla nueva, así que decirlo como veredicto sería decir lo obvio
+               con tono de hallazgo. Se publica la cifra y se dice por qué no hay más. -->
+            <p v-else-if="ratioText" class="text-body-1" data-testid="pc-ratio-new">
+              {{ ratioText }} Sin veredicto: a alguna pieza le falta el precio usado, y contra
+              piezas nuevas una usada casi siempre sale más barata.
+            </p>
+            <p v-else-if="computer.currencyInferred" class="text-body-1">
+              No lo comparamos: la moneda del precio la dedujimos nosotros y podría no ser la del
+              vendedor.
+            </p>
+            <p v-else-if="computer.faults?.length" class="text-body-1">
+              No lo comparamos: el aviso declara una falla, y una máquina que no anda no se compara
+              contra piezas que sí.
+            </p>
+            <p v-else class="text-body-1">
+              Todavía no podemos compararlo: a alguna pieza le falta precio o identidad exacta (un
+              total con piezas de menos daría un número más bajo que el real), o no hay suficientes
+              avisos iguales para una mediana.
+            </p>
+            <div v-if="!deal && verdict && comparablesSource" class="mb-3">
               <DirectoryComparablesButton :source="comparablesSource" />
             </div>
-            <p class="text-body-2 mb-0">
-              No es una tasación: probala antes de pagar.
-              <NuxtLink :to="localePath(COMPUTER_OPPORTUNITIES_PATH)">
-                Cómo se eligen las oportunidades
-              </NuxtLink>
+            <p
+              v-if="comparablesText && !comparablesIsReference"
+              class="text-body-1"
+              data-testid="pc-comparables"
+            >
+              {{ comparablesText }}.
+              <span class="text-medium-emphasis">
+                <template v-if="closed">
+                  Son precios pedidos en otros avisos mientras éste estuvo publicado, sin contar los
+                  de moneda deducida.
+                </template>
+                <template v-else>
+                  Son precios pedidos en otros avisos vigentes, sin contar los de moneda deducida.
+                </template>
+              </span>
             </p>
-          </VAlert>
-          <p v-if="verdict && ratioText" class="text-body-1">
-            <strong>{{ verdict }}.</strong> {{ ratioText }}
-            {{ verdictNote }}
-          </p>
-          <!-- Contra las piezas NUEVAS hay cociente pero no veredicto (24/11/2026): una PC usada casi
-             siempre pide menos que armarla nueva, así que decirlo como veredicto sería decir lo obvio
-             con tono de hallazgo. Se publica la cifra y se dice por qué no hay más. -->
-          <p v-else-if="ratioText" class="text-body-1" data-testid="pc-ratio-new">
-            {{ ratioText }} Sin veredicto: a alguna pieza le falta el precio usado, y contra piezas
-            nuevas una usada casi siempre sale más barata.
-          </p>
-          <p v-else-if="computer.currencyInferred" class="text-body-1">
-            No lo comparamos: la moneda del precio la dedujimos nosotros y podría no ser la del
-            vendedor.
-          </p>
-          <p v-else-if="computer.faults?.length" class="text-body-1">
-            No lo comparamos: el aviso declara una falla, y una máquina que no anda no se compara
-            contra piezas que sí.
-          </p>
-          <p v-else class="text-body-1">
-            Todavía no podemos compararlo: a alguna pieza le falta precio o identidad exacta (un
-            total con piezas de menos daría un número más bajo que el real), o no hay suficientes
-            avisos iguales para una mediana.
-          </p>
-          <div v-if="!deal && verdict && comparablesSource" class="mb-3">
-            <DirectoryComparablesButton :source="comparablesSource" />
-          </div>
-          <p
-            v-if="comparablesText && !comparablesIsReference"
-            class="text-body-1"
-            data-testid="pc-comparables"
-          >
-            {{ comparablesText }}.
-            <span class="text-medium-emphasis">
-              <template v-if="closed">
-                Son precios pedidos en otros avisos mientras éste estuvo publicado, sin contar los
-                de moneda deducida.
-              </template>
-              <template v-else>
-                Son precios pedidos en otros avisos vigentes, sin contar los de moneda deducida.
-              </template>
-            </span>
-          </p>
-          <p v-if="sameNewText" class="text-body-1" data-testid="pc-same-new">{{ sameNewText }}.</p>
-        </SurfaceCard>
+            <p v-if="sameNewText" class="text-body-1" data-testid="pc-same-new">
+              {{ sameNewText }}.
+            </p>
+          </SurfaceCard>
+        </div>
+
+        <!-- En escritorio, bajo las fotos: la columna de al lado lleva el precio y su análisis juntos.
+             Hasta el 27/12/2026 el análisis era una segunda fila y empezaba donde terminaba ésta,
+             colgado lejos del precio que explica. -->
+        <div class="pc-page__detail">
+          <FactsGrid :facts="advertFacts" data-testid="pc-advert-facts" />
+
+          <!-- La unidad intermedia, en el primer corte después de lo que la persona vino a ver (foto,
+               precio, datos), como en la ficha de motos. -->
+          <AdSlot placement="in-article" />
+
+          <!-- ── Lo que dice el aviso ─────────────────────────────────────────── -->
+          <section class="pc-page__specs" data-testid="pc-specs">
+            <h2 class="cu-block-title mb-1">Lo que dice el aviso</h2>
+            <p class="text-body-2 text-medium-emphasis mb-4">
+              Leído {{ computer.detailRead ? 'del título y de la descripción' : 'del título' }} del
+              aviso{{ computer.photoRead?.fields?.length ? ' y de sus fotos' : '' }}. Es lo que
+              publicó el vendedor: no lo verificamos.
+            </p>
+            <VTable v-if="specRows.length" class="pc-specs__table cu-mobile-cards">
+              <tbody>
+                <tr v-for="row in specRows" :key="row.label">
+                  <th scope="row">{{ row.label }}</th>
+                  <td>
+                    {{ row.value }}
+                    <span v-if="row.detail" class="pc-specs__detail">{{ row.detail }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
+            <p
+              v-if="computer.photoRead?.fields?.length"
+              class="text-body-2 text-medium-emphasis mt-3 mb-0"
+              data-testid="pc-photo-read"
+            >
+              Lo marcado «leído en una foto» no está en el texto del aviso: lo transcribió una IA de
+              una de sus fotos (una captura del sistema, una etiqueta o una factura) y puede tener
+              errores.
+              <a
+                v-if="photoReadUrl"
+                :href="photoReadUrl"
+                target="_blank"
+                rel="noopener"
+                class="cu-link"
+              >
+                Ver la foto
+              </a>
+            </p>
+            <p v-if="!specRows.length" class="text-body-1">
+              El aviso no dice qué tiene adentro: ni procesador, ni memoria, ni disco.
+              <template v-if="!closed">Preguntalo antes de comparar el precio.</template>
+            </p>
+          </section>
+        </div>
       </div>
 
       <DirectoryInterest
@@ -332,13 +341,13 @@ y, al lado, cómo está el precio; después el desglose pieza por pieza y las pa
         </div>
       </section>
 
-      <p v-if="closed" class="pc-page__method cu-prose" data-testid="pc-method-note">
+      <p v-if="closed" class="pc-page__method" data-testid="pc-method-note">
         Los precios de las piezas son medianas de mientras el aviso estuvo publicado: nuevas, de las
         ofertas de Mercado Libre Uruguay y de tiendas de informática uruguayas; usadas, de los
         avisos de piezas sueltas de Facebook Marketplace y Mercado Libre. Las especificaciones son
         lo que decía el aviso, no las verificamos. Por cuánto se cerró no lo publica nadie.
       </p>
-      <p v-else class="pc-page__method cu-prose" data-testid="pc-method-note">
+      <p v-else class="pc-page__method" data-testid="pc-method-note">
         Los precios de las piezas son medianas: nuevas, de las ofertas de Mercado Libre Uruguay y de
         tiendas de informática uruguayas; usadas, de los avisos de piezas sueltas de Facebook
         Marketplace y Mercado Libre, leídos el
@@ -767,14 +776,11 @@ useHead(() => ({
   display: grid;
   gap: 8px;
 }
-.pc-page__pair {
-  display: grid;
-  gap: var(--cu-section-gap) 40px;
-  align-items: start;
-  margin-top: var(--cu-section-gap);
+.pc-page__detail {
+  min-width: 0;
 }
 .pc-page__specs {
-  min-width: 0;
+  margin-top: var(--cu-section-gap);
 }
 .pc-page__position {
   scroll-margin-top: calc(var(--cu-header-offset, 64px) + 16px);
@@ -812,32 +818,19 @@ useHead(() => ({
 .pc-grid {
   --listing-min: 230px;
 }
-@media (min-width: 600px) {
-}
 @media (min-width: 960px) {
-  .pc-page__hero,
-  .pc-page__pair {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: 40px;
-  }
   .pc-page__hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     grid-template-rows: auto 1fr;
+    column-gap: 40px;
   }
   .pc-page__summary {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
-  .pc-page__facts {
-    align-self: start;
-  }
   /* En esta columna los dos botones no entran en un renglón: apilados, con el mismo ancho. */
   .pc-page__summary .cu-actions > .v-btn {
     flex: 1 1 auto;
-  }
-  /* Acompaña mientras se lee la tabla de al lado, que suele ser más larga. */
-  .pc-page__position {
-    position: sticky;
-    top: 80px;
   }
 }
 </style>

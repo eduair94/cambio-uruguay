@@ -74,7 +74,6 @@ async function showAll() {
   align-items: center;
 }
 .emp-strip__intro {
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), 0.76);
   font-size: 0.95rem;
 }

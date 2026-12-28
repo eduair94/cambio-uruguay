@@ -485,12 +485,10 @@ useHead({
 }
 
 .frontera-intro {
-  max-width: 760px;
   line-height: 1.6;
 }
 
 .frontera-context {
-  max-width: 820px;
   line-height: 1.7;
 }
 

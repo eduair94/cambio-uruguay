@@ -7,7 +7,7 @@
   horrible») y pidió uno solo para todas las secciones parecidas.
 
   Cada paso es un punto numerado en Action Blue sobre una línea fina: el número informa (el orden
-  importa), la línea dice que es una secuencia. El texto va a la medida de lectura. La lista sigue
+  importa), la línea dice que es una secuencia. El texto llena la columna. La lista sigue
   siendo una lista para un lector de pantalla (`role="list"` / `listitem`) y el número está en el
   texto del punto, no sólo en la posición.
 

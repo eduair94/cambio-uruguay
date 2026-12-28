@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="cobro-page py-6 cu-prose">
+  <VContainer class="cobro-page py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -11,7 +11,7 @@
     <div class="text-overline text-medium-emphasis mb-2">BPS · Prestaciones</div>
     <h1 class="cu-page-title mb-3">Fecha de cobro del BPS: cuándo y dónde cobrás</h1>
 
-    <p class="text-body-1 mb-3" style="max-width: 68ch">
+    <p class="text-body-1 mb-3">
       El BPS no tiene un día único para todos: la fecha depende de la prestación y de dónde cobres.
       Acá están las fechas del mes, las cuatro formas de averiguar la tuya con la cédula y las
       reglas que no cambian de un mes al otro.
@@ -26,7 +26,7 @@
       <template v-if="calendars.length">
         <div v-for="(month, index) in calendars" :key="month.month" :class="{ 'mt-6': index > 0 }">
           <h2 class="cu-block-title mb-2">Cuándo paga el BPS en {{ month.label }}</h2>
-          <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+          <p class="text-body-2 text-medium-emphasis mb-3">
             Lo de pasivos y activos es el pago que corresponde a {{ month.paysFor }}. Donde hay dos
             fechas, la segunda es el último día en que queda habilitado el cobro.
           </p>
@@ -51,7 +51,6 @@
           <p
             v-if="!month.rows.some(row => row.id === 'construccion')"
             class="text-body-2 text-medium-emphasis mb-2"
-            style="max-width: 68ch"
           >
             Construcción y trabajo a domicilio tienen calendario propio, que el BPS publica cerca de
             cada mes en su
@@ -63,7 +62,7 @@
               >calendario de cobros</a
             >.
           </p>
-          <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+          <p class="text-body-2 text-medium-emphasis mb-2">
             El BPS llama «empresas contratistas» a la red de cobranza. Fuente oficial, en PDF:
           </p>
           <ul class="sources">
@@ -77,7 +76,7 @@
       </template>
       <template v-else>
         <h2 class="cu-block-title mb-2">Las fechas de este mes</h2>
-        <p class="text-body-2 text-medium-emphasis mb-0" style="max-width: 68ch">
+        <p class="text-body-2 text-medium-emphasis mb-0">
           Todavía no cargamos acá el calendario de este mes: está en el
           <a
             href="https://www.bps.gub.uy/22437/calendario-de-cobros.html"
@@ -94,7 +93,7 @@
     <!-- El año entero, de la resolución del Directorio: lo que se busca para planificar -->
     <section v-if="year.length > 1" class="mb-6" data-testid="bps-calendario-anual">
       <h2 class="cu-block-title mb-2">Las fechas de cobro del BPS en {{ YEAR }}</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+      <p class="text-body-2 text-medium-emphasis mb-3">
         El Directorio del BPS aprobó el 24 de noviembre de 2026 las fechas de pago de pasivos y
         activos de todo {{ YEAR }} (R.D. 40-56/2026). Por banco o dinero electrónico se cobra el día
         indicado; en persona, dentro del período.
@@ -124,7 +123,7 @@
       </div>
     </section>
 
-    <p class="text-body-1 mb-6" style="max-width: 68ch">
+    <p class="text-body-1 mb-6">
       Desde febrero de 2027 todas las asignaciones familiares se pagan todos los meses, y empieza la
       <NuxtLink :to="localePath('/uruguay-abraza-asignacion-unificada')"
         >asignación unificada Uruguay Abraza</NuxtLink
@@ -134,7 +133,7 @@
 
     <!-- El SMS, que es la vía más rápida -->
     <h2 class="cu-block-title mb-2">Averiguá tu fecha por SMS</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Es la vía que no necesita ni computadora ni datos. Escribí tu cédula y te armamos el texto
       exacto que hay que mandar al <strong>1997</strong>.
     </p>
@@ -253,7 +252,7 @@
         </tbody>
       </VTable>
     </div>
-    <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-4">
       Los pagos a domicilio en Montevideo y las giras de pago en el interior siguen como siempre.
     </p>
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6">
@@ -267,7 +266,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Todo lo de arriba está contrastado contra el propio BPS. Última lectura: {{ verifiedAt }}.
       Cada mes se muestra hasta que termina.
     </p>

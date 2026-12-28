@@ -544,7 +544,6 @@ useHead({
   margin: 0;
   font-size: 1rem;
   line-height: 1.5;
-  max-width: 68ch;
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
@@ -581,7 +580,6 @@ useHead({
   font-size: 0.875rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.72);
-  max-width: 68ch;
 }
 
 .wl-dialog-note {

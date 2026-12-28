@@ -1480,7 +1480,6 @@ useHead(() => ({
   margin-top: 0;
   margin-bottom: 12px;
   line-height: 1.5;
-  max-width: 72ch;
 }
 
 .section-intro,

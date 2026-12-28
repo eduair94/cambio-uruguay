@@ -452,7 +452,6 @@ watch(() => auth.user?.uid, checkPush)
   margin: 0;
 }
 .account-alerts__hint {
-  max-width: 65ch;
   margin: 4px 0 0;
   font-size: 0.875rem;
   line-height: 20px;

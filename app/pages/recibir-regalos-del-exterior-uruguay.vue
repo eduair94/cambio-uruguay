@@ -927,7 +927,6 @@ useHead(() => ({
 .lede {
   font-size: var(--cu-font-body);
   line-height: 1.6;
-  max-width: 62ch;
 }
 /* El índice salta a la <section>, no al <h2>: el margen de scroll va en el ancla real. */
 .page section[id] {

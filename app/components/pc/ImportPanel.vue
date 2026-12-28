@@ -5,7 +5,7 @@
 -->
 <template>
   <div class="cu-panel pc-import" data-testid="pc-import">
-    <p v-if="!marked.length" class="cu-measure pc-import__text">
+    <p v-if="!marked.length" class="pc-import__text">
       <template v-if="plan">
         <span>{{
           plan.shipments.length > 1
@@ -142,7 +142,7 @@
       <PcImportSteps :plan="shown" :rules="rules" :used="query" />
     </template>
 
-    <p class="cu-measure pc-import__note">
+    <p class="pc-import__note">
       <template v-if="shown">
         <span>El flete es el de</span> <strong data-notranslate>{{ courier }}</strong
         >{{ ' ' }}

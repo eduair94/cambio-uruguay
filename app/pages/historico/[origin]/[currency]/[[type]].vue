@@ -2146,7 +2146,6 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 .cu-hist__answer {
-  max-width: 72ch;
   line-height: 1.5;
 }
 .cu-hist__answer time {

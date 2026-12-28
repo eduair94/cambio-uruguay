@@ -28,10 +28,10 @@
             descuento
           </span>
         </div>
-        <p v-if="info?.summary" class="text-body-1 mt-0 mb-2 location-page__prose">
+        <p v-if="info?.summary" class="text-body-1 mt-0 mb-2">
           {{ info.summary }}
         </p>
-        <p class="text-body-2 text-medium-emphasis mt-0 mb-0 location-page__prose">
+        <p class="text-body-2 text-medium-emphasis mt-0 mb-0">
           {{ brandLocationsLine(detail.brandLocations, detail.brandName) }}
           <NuxtLink v-if="brandHref" :to="brandHref" class="cu-link">
             Ver la marca y todos sus locales
@@ -443,9 +443,3 @@ useHead(() => ({
   ],
 }))
 </script>
-
-<style scoped>
-.location-page__prose {
-  max-width: 68ch;
-}
-</style>

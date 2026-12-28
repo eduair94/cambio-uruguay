@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="odoo-page py-6 cu-prose">
+  <VContainer class="odoo-page py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -69,7 +69,7 @@
           <VBtn value="buy">Compra</VBtn>
         </VBtnToggle>
       </div>
-      <VTable density="comfortable" class="cu-mobile-cards odoo-table">
+      <VTable density="comfortable" class="cu-mobile-cards">
         <thead>
           <tr>
             <th>Moneda</th>
@@ -539,7 +539,6 @@ useHead(() => ({
 .odoo-lead {
   font-size: var(--cu-font-lead);
   line-height: 1.6;
-  max-width: 760px;
   margin-bottom: 16px;
 }
 .odoo-actions {
@@ -555,7 +554,6 @@ useHead(() => ({
 }
 .odoo-prose {
   line-height: 1.65;
-  max-width: 760px;
   margin-bottom: 12px;
 }
 .odoo-prose--small {
@@ -574,9 +572,6 @@ useHead(() => ({
   min-width: 240px;
   max-width: 360px;
   flex: 1 1 240px;
-}
-.odoo-table {
-  max-width: 640px;
 }
 .odoo-mono,
 .odoo-code code {

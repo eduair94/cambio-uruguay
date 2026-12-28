@@ -192,7 +192,6 @@ useHead({
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .emp-section__intro {
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), 0.82);
   line-height: 1.6;
 }

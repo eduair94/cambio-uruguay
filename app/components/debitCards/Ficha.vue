@@ -75,7 +75,7 @@
     </div>
 
     <div class="debit-ficha__for">
-      <p class="cu-prose mb-0">
+      <p class="mb-0">
         <strong>Para quién:</strong> <span>{{ card.bestFor }}</span>
       </p>
       <VBtn
@@ -91,13 +91,13 @@
     </div>
 
     <CollapsibleSection title="Costos, ventajas y fuentes">
-      <p class="cu-prose">{{ card.verdict }}</p>
+      <p>{{ card.verdict }}</p>
       <h4 class="text-subtitle-2 mb-1">Qué cobra afuera</h4>
-      <p class="text-body-2 cu-prose">{{ card.feeNote }}</p>
+      <p class="text-body-2">{{ card.feeNote }}</p>
       <h4 class="text-subtitle-2 mb-1">Cómo convierte de pesos</h4>
-      <p class="text-body-2 cu-prose">{{ card.fxSpreadNote }}</p>
+      <p class="text-body-2">{{ card.fxSpreadNote }}</p>
       <h4 class="text-subtitle-2 mb-1">Si el saldo rinde</h4>
-      <ProseText class="text-body-2 cu-prose" :text="card.yieldOnBalance.detail" />
+      <ProseText class="text-body-2" :text="card.yieldOnBalance.detail" />
       <p v-if="card.yieldOnBalance.productId" class="text-body-2">
         <NuxtLink
           :to="localePath(`/cuenta-remunerada-uruguay#producto-${card.yieldOnBalance.productId}`)"

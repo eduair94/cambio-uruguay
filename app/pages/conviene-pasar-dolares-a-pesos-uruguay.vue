@@ -1117,7 +1117,6 @@ useHead(() => ({
   font-size: 0.95rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.76);
-  max-width: 72ch;
   margin: 0 0 16px;
 }
 
@@ -1139,7 +1138,6 @@ useHead(() => ({
   font-size: 0.95rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.76);
-  max-width: 72ch;
   margin: 0 0 16px;
 }
 
@@ -1195,7 +1193,6 @@ useHead(() => ({
 .explain-foot {
   margin-top: 24px;
   font-size: 0.8rem;
-  max-width: 96ch;
 }
 
 /* ── Responsive ── */

@@ -23,7 +23,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
         :description="entries.length ? shareDescription : undefined"
       />
       <h1 class="cu-page-title mb-3">{{ t('title') }}</h1>
-      <p class="comparison-prose text-body-1 mb-0">{{ t('intro') }}</p>
+      <p class="text-body-1 mb-0">{{ t('intro') }}</p>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
         {{ t('modelsLead') }}
         <NuxtLink :to="localePath('/comparar-autos-usados-uruguay')">{{
@@ -164,7 +164,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
       <h2 id="comparison-search" class="cu-section-title mb-2">
         {{ keys.length ? t('search') : t('empty') }}
       </h2>
-      <p v-if="!keys.length" class="comparison-prose text-body-1 mb-4">{{ t('emptyHelp') }}</p>
+      <p v-if="!keys.length" class="text-body-1 mb-4">{{ t('emptyHelp') }}</p>
       <form class="comparison-search__form mt-4" @submit.prevent="submitSearch">
         <VTextField
           v-model="searchDraft"
@@ -482,10 +482,6 @@ defineOgImageComponent('Cambio', {
 </script>
 
 <style scoped>
-.comparison-prose,
-.comparison-guide {
-  max-width: 74ch;
-}
 #comparison-selection,
 #comparison-search {
   scroll-margin-top: 120px;
@@ -546,7 +542,6 @@ defineOgImageComponent('Cambio', {
   border-radius: 12px;
 }
 .comparison-share p {
-  max-width: 64ch;
   margin-top: 0;
 }
 .comparison-search__form {

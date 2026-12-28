@@ -87,7 +87,7 @@
     <!-- Levers -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Las dos palancas que casi nadie usa</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Están en la misma ley que todos citan y aparecen poco. Las dos actúan en el momento en que
         la mayoría afloja.
       </p>
@@ -106,7 +106,7 @@
     <!-- In store -->
     <section id="local" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Compraste en el local</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Acá está el malentendido más repetido: el arrepentimiento de cinco días es de la compra a
         distancia, no del mostrador.
       </p>

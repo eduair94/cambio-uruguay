@@ -15,7 +15,7 @@
       <h1 class="traffic__title cu-page-title mb-3">
         De dónde viene la gente que visita Cambio Uruguay
       </h1>
-      <p class="text-body-1 traffic__lead mb-2">
+      <p class="text-body-1 mb-2">
         Qué buscadores, qué asistentes de IA, qué redes y qué sitios web mandan visitas, cuáles lo
         hacen todos los días y cuál trajo mucha gente de golpe.
       </p>
@@ -655,9 +655,6 @@ useHead(() => ({
 }
 .traffic__title {
   line-height: 1.15;
-}
-.traffic__lead {
-  max-width: 48rem;
 }
 /* `break-word` y no `anywhere`: `anywhere` deja la columna en un ancho mínimo de una letra y el
    dominio se partía en «notebook.google.co / m». Los cortes son los `<wbr>` (puntos y barras). */

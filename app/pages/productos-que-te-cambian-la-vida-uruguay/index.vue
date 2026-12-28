@@ -21,7 +21,7 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
     <header class="vida-header">
       <ShareButtons corner :text="shareText" />
       <h1 class="vida-title cu-page-title">Productos que te cambian la vida, según r/uruguay</h1>
-      <p class="vida-lead">{{ lead }}</p>
+      <p class="cu-lead vida-lead">{{ lead }}</p>
       <p class="vida-asof">
         Leímos
         <a :href="PRODUCTOS_VIDA_THREAD.url" target="_blank" rel="nofollow noopener">
@@ -452,16 +452,13 @@ useSchemaOrg([
 /* En el celular la bajada va en el paso de cuerpo secundario: con el tamaño de bajada eran cinco
    renglones antes de los filtros, y quien llega viene por la lista. Desde 600 px vuelve al suyo. */
 .vida-lead {
-  max-width: 68ch;
   margin-bottom: 8px;
-  font-size: 0.95rem;
-  line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.76);
 }
-@media (min-width: 600px) {
+@media (max-width: 599.98px) {
   .vida-lead {
-    font-size: 1.075rem;
-    line-height: 1.65;
+    font-size: 0.95rem;
+    line-height: 1.5;
   }
 }
 /* La miga actual en un solo renglón en el celular (el H1 de abajo la dice entera): partida, eran dos
@@ -488,7 +485,6 @@ useSchemaOrg([
   color: rgba(var(--v-theme-on-surface), 0.82);
 }
 .vida-asof {
-  max-width: 72ch;
   margin-bottom: 0;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.8rem;
@@ -500,7 +496,6 @@ useSchemaOrg([
 }
 /* Un aviso por página. El texto va en tinta sobre el tinte, nunca en ámbar. */
 .vida-note {
-  max-width: 72ch;
   margin-top: 12px;
   margin-bottom: 0;
   font-size: 0.875rem;
@@ -553,7 +548,6 @@ useSchemaOrg([
   margin-bottom: 8px;
 }
 .vida-section__intro {
-  max-width: 70ch;
   margin-top: 12px;
   margin-bottom: 0;
   font-size: 0.95rem;

@@ -494,7 +494,6 @@ useHead(() => ({
   margin-top: 0;
   font-size: var(--cu-font-lead);
   line-height: 1.7;
-  max-width: 62ch;
 }
 
 .warn-card {
@@ -514,7 +513,6 @@ useHead(() => ({
 .section-intro,
 .body-text {
   line-height: 1.7;
-  max-width: 68ch;
 }
 
 .result-box {
@@ -536,7 +534,6 @@ useHead(() => ({
 .fineprint {
   font-size: var(--cu-font-list);
   line-height: 1.65;
-  max-width: 68ch;
   opacity: 0.85;
 }
 

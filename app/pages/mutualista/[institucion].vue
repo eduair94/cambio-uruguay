@@ -335,7 +335,6 @@ useHead({
 .lead,
 .lead-note,
 .reading-width {
-  max-width: 72ch;
   margin-top: 0;
   line-height: 1.7;
 }

@@ -273,7 +273,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('descriptio
   margin: 0 0 10px;
 }
 .agencies-page p {
-  max-width: 72ch;
   margin: 8px 0;
 }
 .agencies-search {

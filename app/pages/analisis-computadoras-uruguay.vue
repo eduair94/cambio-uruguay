@@ -124,7 +124,7 @@ Todo lo calcula sync_computadoras.ts (`classes/computadoras/analysis.ts`); acá 
             </NuxtLink>
           </template>
         </DataTableTools>
-        <p v-if="savings.dearer.length" class="cu-measure">
+        <p v-if="savings.dearer.length">
           <strong>Ojo:</strong> en {{ savings.dearer.length }} de las
           {{ analysis.savings.length }} piezas comparadas la usada no pide menos que la nueva ({{
             savings.dearer.map(row => row.label).join(', ')

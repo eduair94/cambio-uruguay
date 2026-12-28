@@ -144,7 +144,6 @@ const floors = computed(() => {
   max-width: 18rem;
 }
 .sale-rent-lens__hint {
-  max-width: 72ch;
   margin-top: 8px;
   color: rgba(var(--v-theme-on-surface), 0.76);
   font-size: var(--cu-font-meta);

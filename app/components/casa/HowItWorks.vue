@@ -630,7 +630,6 @@ const otherCurrencies = computed(() =>
 }
 .chw__lead {
   margin-top: 8px;
-  max-width: 72ch;
   line-height: 1.5;
 }
 
@@ -812,7 +811,6 @@ const otherCurrencies = computed(() =>
 .chw__costs {
   display: grid;
   gap: 16px;
-  max-width: 72ch;
 }
 .chw__facts {
   margin-top: 8px;

@@ -63,7 +63,7 @@
     <!-- La cuenta -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">La cuenta, en una línea</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         El artículo 3 de la Ley 18.731 manda comparar, al 31 de diciembre de cada año, tus aportes
         personales al FONASA del año civil contra el costo promedio equivalente (CPE) de tu
         cobertura incrementado en un 25 %. Lo que aportaste de más es el excedente, y ese excedente
@@ -99,11 +99,11 @@
     <!-- Dónde y cómo se cobra en 2026 -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Dónde y cómo se cobra en 2026</h2>
-      <p v-if="!chooseByPassed" class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p v-if="!chooseByPassed" class="text-medium-emphasis mb-5">
         Esto es lo único que depende de vos y lo único que puede demorarte el cobro: elegir dónde
         recibir el dinero antes del {{ chooseByDate }}.
       </p>
-      <p v-else class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p v-else class="text-medium-emphasis mb-5">
         Era lo único que dependía de vos, y el plazo ya venció: si elegiste depósito antes del
         {{ chooseByDate }} cobrás por ahí; si no, el cobro es presencial con cédula.
       </p>
@@ -143,7 +143,7 @@
     <!-- Calculadora -->
     <section id="calcular" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Calculá tu tope y tu excedente</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Con el CPE vigente del ejercicio {{ CPE_EXERCISE }} ({{ money(CPE_CURRENT.monthly) }} desde
         julio), o sea la devolución que se cobra en {{ CPE_EXERCISE + 1 }}. El aporte personal al
         FONASA figura en tu recibo de sueldo como descuento por FONASA: sumá los doce meses del año.
@@ -261,7 +261,7 @@
     <!-- Cifras oficiales -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">El último ejercicio con cifras oficiales</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Los umbrales del ejercicio {{ latest.year + 1 }} todavía no están publicados. Cuando el BPS
         los anuncie —normalmente a comienzos de setiembre, junto con la habilitación de las
         consultas— entran acá. Mientras tanto, esto es lo último confirmado.
@@ -333,7 +333,7 @@
       <h2 id="ajustes-2026" class="cu-section-title mb-2">
         Cuotas, tickets y CPE: los dos ajustes de 2026
       </h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         El CPE que arma tu tope sale del mismo decreto que autoriza el aumento de la cuota mutual y
         de los tickets. En 2026 hubo dos: enero (Decreto 317/025) y julio (Decreto 163/026,
         publicado en el Diario Oficial el 23 de julio). Lo que el Poder Ejecutivo fija es el aumento
@@ -415,7 +415,7 @@
     <!-- Anticipo FONASA de servicios personales -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Anticipo FONASA para servicios personales</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         No confundir con la devolución: es un trámite mensual, no anual. Lo pagan los titulares de
         servicios personales que no están incluidos en el FONASA por otra actividad (dependiente o
         jubilación).

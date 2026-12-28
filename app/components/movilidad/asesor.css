@@ -68,7 +68,6 @@
 }
 .asesor__needs {
   margin: 0;
-  max-width: 62ch;
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -161,7 +160,6 @@
 }
 .asesor__none p {
   margin: 16px 0 0;
-  max-width: 62ch;
 }
 .asesor__count {
   margin: 12px 0;
@@ -171,7 +169,6 @@
 /* «Cómo elegimos»: un CollapsibleSection; el borde, el encabezado y la flecha son los globales. */
 .asesor__rules {
   margin-top: 20px;
-  max-width: 75ch;
 }
 .asesor__rules ul {
   margin: 0;

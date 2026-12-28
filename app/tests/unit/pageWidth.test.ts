@@ -5,8 +5,8 @@
 // veinte valores distintos entre 720 y 1440 px, y pageContainer.test.ts sólo exigía que hubiera un
 // <VContainer>. Cada página tenía sus bordes y al navegar el contenido saltaba de lugar.
 //
-// Si este test falla: borrá el `max-width` de la raíz. Para que el texto no quede en líneas largas,
-// `cu-prose` en el contenedor (72ch). Para una página que es sólo un formulario corto,
+// Si este test falla: borrá el `max-width` de la raíz. El texto llena la
+// columna igual que las tablas (textWidth.test.ts). Para una página que es sólo un formulario corto,
 // `cu-form-column` en su <VRow> y una línea en FORM_PAGES. DESIGN.md → «The Page Fills Its Column Rule».
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'

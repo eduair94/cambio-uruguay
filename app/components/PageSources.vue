@@ -6,10 +6,7 @@
 <template>
   <section v-if="sources.length" id="fuentes">
     <h2 class="cu-block-title mb-3">Fuentes</h2>
-    <p
-      v-if="verifiedAt || note || $slots.default"
-      class="cu-measure text-body-2 text-medium-emphasis mb-3"
-    >
+    <p v-if="verifiedAt || note || $slots.default" class="text-body-2 text-medium-emphasis mb-3">
       <template v-if="verifiedAt">Leídas el {{ formatIsoDay(verifiedAt, locale) }}. </template>
       <slot>{{ note }}</slot>
     </p>
@@ -19,7 +16,7 @@
         <template v-if="source.publisher"> · {{ source.publisher }}</template>
       </li>
     </ul>
-    <div v-if="$slots.after" class="cu-measure text-body-2 text-medium-emphasis mt-3">
+    <div v-if="$slots.after" class="text-body-2 text-medium-emphasis mt-3">
       <slot name="after" />
     </div>
   </section>

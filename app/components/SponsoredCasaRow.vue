@@ -125,7 +125,6 @@ onBeforeUnmount(() => observer?.disconnect())
 
 .sponsored-row__copy p {
   margin: 8px 0 0;
-  max-width: 65ch;
   color: #b3bdcc;
   font-size: var(--cu-font-list);
   line-height: 1.5;

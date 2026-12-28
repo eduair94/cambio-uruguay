@@ -271,7 +271,6 @@ async function choose(value: HelpfulAnswer) {
   gap: 8px 16px;
 }
 .page-helpful__hint {
-  max-width: 65ch;
   font-size: var(--cu-font-secondary);
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

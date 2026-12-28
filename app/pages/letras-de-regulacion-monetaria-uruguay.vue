@@ -1061,9 +1061,6 @@ useHead(() => ({
 .lrm :deep(.v-table) {
   width: 100%;
 }
-.lead {
-  max-width: 68ch;
-}
 /* El contenedor del canvas mide 100 % de alto: sin una altura acá el gráfico colapsa a cero. */
 .chart-wrap {
   position: relative;

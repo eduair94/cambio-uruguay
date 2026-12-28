@@ -116,7 +116,6 @@ const open = ref(false)
 .price-tiles__note {
   margin: 8px 0 0;
   font-size: 0.8rem;
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

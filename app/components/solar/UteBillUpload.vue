@@ -425,7 +425,6 @@ async function confirm() {
   }
 }
 .ute-bill__text {
-  max-width: var(--cu-measure);
   color: var(--cu-ink-soft);
 }
 .ute-bill__privacy {

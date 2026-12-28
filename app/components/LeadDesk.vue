@@ -1134,7 +1134,6 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 :slotted(.lead-desk__intro) {
-  max-width: 74ch;
   margin-top: 10px;
   line-height: 1.6;
 }
@@ -1157,7 +1156,6 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 .lead-desk__foot {
-  max-width: 90ch;
   margin-top: 18px;
   font-size: var(--cu-font-meta);
   line-height: 1.6;

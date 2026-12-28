@@ -137,7 +137,6 @@ onBeforeUnmount(() => observer?.disconnect())
 
 .own-site-promo__copy p {
   margin: 8px 0 0;
-  max-width: 65ch;
   color: #b3bdcc;
   font-size: 0.95rem;
   line-height: 1.5;

@@ -143,7 +143,7 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
             Trayendo parte de EE.UU. bajás {{ computerUsd(plan.savingUsd) }}.
             <a class="cu-link" href="#traer">Ver qué piezas y la cuenta</a>
           </p>
-          <p class="cu-measure text-body-2 text-medium-emphasis mt-4 mb-4">
+          <p class="text-body-2 text-medium-emphasis mt-4 mb-4">
             ¿Ya tenés alguna pieza? Tocá «Cambiar», buscá tu modelo y marcá «Ya la tengo»: no suma
             al total. <span v-if="!custom">El resto se rearma con toda la plata.</span>
           </p>
@@ -219,7 +219,7 @@ Los armados los calcula sync_computadoras.ts una vez por hora (docs/app/COMPUTAD
           <template #item.totalUsd="{ item }">{{ computerUsd(item.totalUsd) }}</template>
           <template #item.score="{ item }"><PcBar :value="item.score" :max="100" /></template>
         </FactTable>
-        <p v-if="payload.other" class="cu-measure">
+        <p v-if="payload.other">
           {{ otherText }}
           <NuxtLink class="cu-link" :to="modeLink"> Ver ese armado </NuxtLink>
         </p>

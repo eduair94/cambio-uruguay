@@ -15,8 +15,7 @@
   272 px of head for 136 px of content. Here the layout owns the top (DESIGN.md, «The Layout Owns
   The Top Rule»), the chip sits 12 px over its title, the lead 12 px under it, anything after
   16 px below, and the head ends 24 px (32 from 960 px) above the page.
-  The twelve copies of «max-width: 760px; line-height: 1.7» on the leads live here as the
-  lead's measure.
+  A centred lead keeps a measure of 68ch; one aligned to the start fills the column.
 -->
 <template>
   <header
@@ -95,8 +94,12 @@ withDefaults(
 }
 .page-head__lead {
   margin-top: var(--cu-space-3);
-  max-width: 68ch;
   text-wrap: pretty;
+}
+/* Centred text keeps its measure: the gap is even on both sides (textWidth.test.ts). */
+.page-head--center .page-head__lead {
+  max-width: 68ch;
+  margin-inline: auto;
 }
 /* 44px of touch over the 24px chip and its 12px gap: 8px up, it ends where the title starts. */
 .page-head__share {

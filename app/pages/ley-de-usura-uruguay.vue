@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="usura py-6 cu-prose">
+  <VContainer class="usura py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -12,7 +12,7 @@
       Ley de usura en Uruguay: cuál es el tope y qué pasa si te lo pasan
     </h1>
 
-    <p class="text-body-1 mb-4" style="max-width: 68ch">
+    <p class="text-body-1 mb-4">
       El tope no es un número fijo: es un porcentaje por encima de la tasa media que publica el
       Banco Central, y cambia según cómo te cobren el crédito. Acá están los seis topes del artículo
       11, qué entra en la cuenta —que es más de lo que dice el contrato— y qué pasa exactamente
@@ -21,7 +21,7 @@
 
     <!-- Los topes primero: es la pregunta. -->
     <h2 class="cu-block-title mb-2">Los seis topes de la ley</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Cada uno es un recargo máximo sobre la tasa media del BCU del trimestre anterior a la fecha en
       que se firmó.
     </p>
@@ -99,7 +99,7 @@
     </VCard>
 
     <h2 class="cu-block-title mb-2">Qué entra en la cuenta</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Esta es la parte que más se ignora, y la que cambia el resultado: el tope no se mide contra la
       tasa que dice el contrato.
     </p>
@@ -165,7 +165,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" :emit-schema="false" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Del texto vigente de la ley, no de un resumen. El artículo 11 tiene la redacción que le dio la
       Ley 19.732 en 2018; la anterior tenía otros topes. Última lectura: {{ verifiedAt }}.
     </p>

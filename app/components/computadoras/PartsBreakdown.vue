@@ -240,7 +240,6 @@ function cheapest(slug: string | null) {
   margin: 8px 0 0;
   font-size: var(--cu-font-list);
   line-height: 1.5;
-  max-width: 76ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

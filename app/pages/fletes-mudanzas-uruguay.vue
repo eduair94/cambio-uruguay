@@ -11,7 +11,7 @@ FORM: Extension of the rental journey: searchable directory with progressively d
     <header>
       <ShareButtons corner />
       <h1 class="cu-page-title">{{ c.title }}</h1>
-      <p class="moving-lead">{{ c.intro }}</p>
+      <p class="cu-lead moving-lead">{{ c.intro }}</p>
       <p class="moving-meta">
         {{ c.reviewed }}: <time :datetime="MOVING_REVIEWED">{{ reviewed }}</time
         >. {{ c.snapshot }}
@@ -136,7 +136,7 @@ FORM: Extension of the rental journey: searchable directory with progressively d
 
     <section id="comparar" class="guide-section" aria-labelledby="compare-title">
       <h2 id="compare-title" class="cu-section-title">{{ c.compareTitle }}</h2>
-      <p class="moving-lead">{{ c.compareIntro }}</p>
+      <p class="cu-lead moving-lead">{{ c.compareIntro }}</p>
       <dl class="quote-checklist">
         <div v-for="item in c.checklist" :key="item.title">
           <dt>{{ item.title }}</dt>
@@ -473,7 +473,6 @@ useHead(() => ({
 }
 .moving-page p {
   margin: 12px 0 0;
-  max-width: 75ch;
 }
 .moving-page a {
   color: rgb(var(--v-theme-link));
@@ -488,10 +487,6 @@ useHead(() => ({
   min-height: 44px;
   align-items: center;
   font-size: 0.875rem;
-}
-.moving-lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .moving-meta,
 .filter-hint {

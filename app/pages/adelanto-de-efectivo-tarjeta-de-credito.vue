@@ -1208,7 +1208,6 @@ function fmtDate(iso: string): string {
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
-  max-width: 780px;
   line-height: 1.6;
   font-size: 1rem;
   margin-bottom: 0.5rem;
@@ -1239,7 +1238,6 @@ function fmtDate(iso: string): string {
   color: rgba(var(--v-theme-on-surface), 0.72);
   line-height: 1.6;
   margin-bottom: 1rem;
-  max-width: 820px;
 }
 
 /* Calculator */

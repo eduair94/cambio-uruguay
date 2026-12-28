@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="bps-elections py-6 cu-prose">
+  <VContainer class="bps-elections py-6">
     <PageCrumbs
       class="px-0 pb-2"
       :items="[
@@ -10,9 +10,7 @@
 
     <h1 class="cu-page-title mb-3">Elecciones del BPS 2026: quién vota y cuánto es la multa</h1>
 
-    <p class="text-body-1 mb-4" style="max-width: 68ch">
-      {{ WHAT_IS_ELECTED }} Se vota el domingo {{ electionLongDate }}.
-    </p>
+    <p class="text-body-1 mb-4">{{ WHAT_IS_ELECTED }} Se vota el domingo {{ electionLongDate }}.</p>
 
     <!-- La cuenta regresiva sólo existe en el cliente: Date.now() en SSR desajustaría la hidratación. -->
     <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
@@ -36,7 +34,7 @@
 
     <!-- ¿Tengo que votar? -->
     <h2 class="cu-block-title mb-2">¿Tengo que votar?</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Hay tres órdenes con padrón propio, cada uno con su corte al 28 de febrero de 2026.
     </p>
     <VRow class="mb-4">
@@ -64,7 +62,7 @@
 
     <!-- La multa en pesos -->
     <h2 class="cu-block-title mb-2">La multa en pesos, hoy</h2>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       La multa se fija en unidades reajustables (UR); lo que se paga en pesos depende de la UR
       vigente el día del cobro.
     </p>
@@ -104,7 +102,7 @@
         el valor de la UR hoy</NuxtLink
       >. El monto real es el que liquide el BPS el día del cobro.
     </p>
-    <ProseText class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
+    <ProseText class="text-body-2 text-medium-emphasis mb-6">
       <p>
         Y la multa no es lo único que deja una omisión: con la credencial sin el sello quedan
         trabados ocho actos de la Ley 16.017.
@@ -141,7 +139,7 @@
 
     <!-- Cómo justificar -->
     <h2 class="cu-block-title mb-2">Cómo justificar el no voto</h2>
-    <p class="text-body-2 mb-2" style="max-width: 68ch">
+    <p class="text-body-2 mb-2">
       Ante la Corte Electoral, entre el 23 de noviembre de 2026 y el 21 de enero de 2027, con alguna
       de estas causales. Si estabas fuera del país, son 60 días desde que entrás a Uruguay; con 75
       años cumplidos no hay que justificar ni pagar. El
@@ -183,7 +181,7 @@
     <FaqSection :items="faq" heading="Preguntas frecuentes" />
 
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
-    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+    <p class="text-body-2 text-medium-emphasis mb-2">
       Contrastado contra el BPS y la Corte Electoral. Última lectura: {{ verifiedAt }}.
     </p>
     <ul class="sources mb-6">

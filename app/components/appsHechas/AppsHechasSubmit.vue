@@ -2,7 +2,7 @@
 <template>
   <section id="manda-tu-app" class="ah-submit" aria-labelledby="ah-manda-title">
     <h2 id="ah-manda-title" class="cu-section-title">{{ title }}</h2>
-    <p class="cu-measure ah-submit__intro">
+    <p class="ah-submit__intro">
       Escribinos el nombre, el enlace a su web o a su ficha de tienda y qué hace en una frase. Lo
       revisamos ahí y, si encaja, lo sumamos con lo que dice el propio proyecto; no se cobra nada
       por aparecer.
@@ -10,7 +10,7 @@
     <SurfaceCard class="ah-submit__form">
       <FeedbackForm embedded lock-kind initial-kind="suggestion" anchor-id="enviar-app" />
     </SurfaceCard>
-    <p class="cu-measure cu-links ah-submit__intro">
+    <p class="cu-links ah-submit__intro">
       ¿Preferís otro canal? Está el
       <NuxtLink :to="`${localePath('/contacto')}#sugerencias`">buzón de contacto</NuxtLink>.
     </p>

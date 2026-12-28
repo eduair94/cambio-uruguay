@@ -543,7 +543,6 @@ useHead(() => {
   margin: 4px 0 0;
 }
 .lead {
-  max-width: 64ch;
   font-size: 1.075rem;
 }
 .price {
@@ -562,7 +561,6 @@ useHead(() => {
   margin-top: var(--cu-section-gap);
 }
 .section-intro {
-  max-width: 70ch;
   font-size: 0.95rem;
   opacity: 0.88;
 }
@@ -642,7 +640,6 @@ useHead(() => {
 /* Ficha */
 .spec-table {
   margin-top: 16px;
-  max-width: 760px;
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 12px;
 }

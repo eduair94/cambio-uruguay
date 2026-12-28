@@ -163,7 +163,6 @@ const money = (value: number): string => `$\u00A0${Math.round(value).toLocaleStr
 }
 .journey-lead {
   margin: 8px 0 0;
-  max-width: 62ch;
   font-size: 0.95rem;
   opacity: 0.85;
 }
@@ -240,7 +239,6 @@ const money = (value: number): string => `$\u00A0${Math.round(value).toLocaleStr
 }
 .stage-blurb {
   margin: 6px 0 0;
-  max-width: 68ch;
   font-size: 0.875rem;
   opacity: 0.85;
 }

@@ -210,7 +210,6 @@ useHead({
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto (app/AGENTS.md). */
 .cr-lead {
-  max-width: 68ch;
   margin: 0;
 }
 .cr-card-title {

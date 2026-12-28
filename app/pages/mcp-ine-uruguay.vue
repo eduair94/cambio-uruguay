@@ -14,7 +14,7 @@
         <h1 class="ine-title cu-page-title">
           Las estadísticas del INE, para cualquier asistente de IA
         </h1>
-        <p class="ine-lead">
+        <p class="cu-lead ine-lead">
           El INE de Uruguay publica sus cifras oficiales en planillas: no hay una API que las sirva
           ya calculadas. Este servidor MCP de código abierto las lee en el momento y las sirve en
           cinco pasos: inflación, salarios, desempleo, ingresos, pobreza, alquileres, la UI y la UR,
@@ -388,9 +388,6 @@ useHead(() => ({
 }
 
 .ine-lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 68ch;
   color: rgba(var(--v-theme-on-surface), 0.76);
   margin-bottom: 24px;
 }
@@ -483,7 +480,6 @@ useHead(() => ({
 }
 
 .ine-prose {
-  max-width: 68ch;
   line-height: 1.6;
   margin-bottom: 16px;
 }

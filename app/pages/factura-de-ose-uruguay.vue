@@ -346,7 +346,6 @@ useHead(() => ({
    sin esto, cada `<p>` que sigue a un hermano se abre 1em por su cuenta. */
 .section-intro {
   margin-top: 0;
-  max-width: 72ch;
   opacity: 0.78;
 }
 .card-title {
@@ -395,7 +394,6 @@ useHead(() => ({
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;
   line-height: 1.6;
-  max-width: 72ch;
 }
 .quote-attr {
   margin-top: 0;

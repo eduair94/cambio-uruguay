@@ -19,7 +19,7 @@ STORY: Arrive with a chair or a budget in mind, narrow it, open the cheapest sel
 
     <!-- The two chair pages answer different questions; each one closes by naming the other. -->
     <aside class="prices-close">
-      <div>
+      <div class="prices-close__text">
         <p class="prices-close__kicker">{{ t('chairTiers.boardKicker') }}</p>
         <h2 class="cu-section-title">{{ t('chairMarket.backToTiers') }}</h2>
         <p>{{ t('chairMarket.backToTiersLead') }}</p>
@@ -165,6 +165,12 @@ useHead(() => ({
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
+/* The text gives way to what sits beside it; without a basis it pushes it to the next line. */
+.prices-close__text {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+
 .prices-close__kicker {
   margin: 0;
   color: rgb(var(--v-theme-link));
@@ -180,7 +186,6 @@ useHead(() => ({
 }
 
 .prices-close p {
-  max-width: 62ch;
   margin: 12px 0 0;
   line-height: 1.65;
   opacity: 0.78;

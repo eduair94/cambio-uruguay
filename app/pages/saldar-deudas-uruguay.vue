@@ -625,10 +625,8 @@ useHead(() => ({
 .hero-lead {
   font-size: var(--cu-font-lead);
   opacity: 0.9;
-  max-width: 60ch;
 }
 .debt-reading-measure {
-  max-width: 70ch;
   line-height: 1.65;
 }
 .salary-facts {

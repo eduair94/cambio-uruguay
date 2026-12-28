@@ -391,7 +391,6 @@ useHead(() => ({
 }
 
 .faq-lede {
-  max-width: 68ch;
   font-size: var(--cu-font-lead);
   line-height: 1.7;
 }
@@ -521,7 +520,6 @@ useHead(() => ({
 }
 
 .faq-answer {
-  max-width: 74ch;
   color: rgba(var(--v-theme-on-surface), 0.88);
   font-size: var(--cu-font-secondary);
   line-height: 1.7;

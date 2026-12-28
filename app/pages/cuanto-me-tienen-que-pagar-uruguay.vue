@@ -19,7 +19,7 @@
     <!-- Layers -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Tu mínimo sale de tres capas</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         Sin entender esto es imposible encontrar el laudo propio, y es donde casi todos se equivocan
         de entrada.
       </p>
@@ -37,7 +37,7 @@
     <!-- Steps -->
     <section id="como-lo-busco" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cómo encontrar el tuyo</h2>
-      <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-5">
         No publicamos tablas de laudos a propósito: son decenas de grupos por subgrupos por
         categorías y cambian en cada ronda. Una tabla acá sería dato viejo garantizado. Esto en
         cambio no caduca.
@@ -62,7 +62,7 @@
     <!-- Groups -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Los grupos de industria y comercio</h2>
-      <ProseText class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <ProseText class="text-medium-emphasis mb-4">
         <p>
           Los 20 que publica el MTSS bajo «Industria, Comercio y actividades en general». No son
           todos los Consejos de Salarios del país: hay otros ámbitos (rural, doméstico, sector
@@ -91,7 +91,7 @@
     <!-- Beyond -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">El laudo te da más que un número</h2>
-      <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
+      <p class="text-medium-emphasis mb-4">
         Es habitual que alguien cobre el mínimo correcto y no esté cobrando una prima que su
         convenio le da.
       </p>

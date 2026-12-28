@@ -2,7 +2,7 @@
   <v-container class="py-4">
     <ShareButtons corner />
     <h1 class="cu-page-title mb-2">¿Qué banco tiene más descuentos en Uruguay?</h1>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 72ch">
+    <p class="text-body-2 text-medium-emphasis mb-3">
       Análisis de los descuentos vigentes de Itaú, BROU, Santander, BBVA, Scotiabank, OCA y ANDA:
       cuántas marcas y locales cubre cada emisor, en cuántas sirve el débito, qué marcas son
       exclusivas y quién lidera cada rubro. Los números se cuentan del mapa de descuentos, no son
@@ -228,7 +228,7 @@
 
       <!-- How to read it -->
       <v-card variant="flat" class="cu-panel mb-4">
-        <v-card-text style="max-width: 75ch">
+        <v-card-text>
           <h2 class="cu-block-title mb-2">Cómo elegir con estos datos</h2>
           <BulletList class="text-body-2 mb-3">
             <li class="mb-1">

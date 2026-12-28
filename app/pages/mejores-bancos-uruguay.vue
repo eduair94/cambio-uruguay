@@ -1097,7 +1097,6 @@ useHead(() => ({
   scroll-margin-top: 6rem;
 }
 .bank-decision-lead {
-  max-width: 70ch;
   margin: 0.5rem 0 1.5rem;
 }
 .bank-decision-row {
@@ -1112,7 +1111,6 @@ useHead(() => ({
   margin: 0;
 }
 .bank-decision-row p {
-  max-width: 70ch;
   line-height: 1.65;
 }
 .bank-decision-sources {
@@ -1164,7 +1162,6 @@ useHead(() => ({
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
-  max-width: 760px;
   line-height: 1.6;
   font-size: 1rem;
   margin-bottom: 0;

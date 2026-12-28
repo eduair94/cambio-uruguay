@@ -699,9 +699,6 @@ defineOgImage({ url: '/img/og-terrenos.png', width: 1200, height: 630 })
 .land-page__section > .v-btn {
   justify-self: start;
 }
-.land-page__section > p {
-  max-width: var(--cu-measure);
-}
 .land-page__more {
   margin-top: var(--cu-block-gap);
 }

@@ -329,8 +329,6 @@
           </StepList>
         </section>
 
-        <!-- El separador de la sección va a todo el ancho, como las demás; el desglose conserva su
-             ancho de lectura adentro (CarsOwnershipCosts). -->
         <div v-if="data.insight?.costs" id="costos" class="car-page__section">
           <CarsOwnershipCosts
             :car="car"
@@ -1151,7 +1149,6 @@ useHead(() => ({
 .car-declared__body {
   display: grid;
   gap: 8px;
-  max-width: 72ch;
 }
 .car-declared__label {
   margin: 0;

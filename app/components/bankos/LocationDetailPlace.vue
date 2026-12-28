@@ -5,7 +5,7 @@
   <section v-if="hasContent" aria-labelledby="location-place-title">
     <h2 id="location-place-title" class="cu-block-title mb-2">Datos del local</h2>
 
-    <p v-if="showDescription" class="text-body-1 mt-0 mb-3 location-place__prose">
+    <p v-if="showDescription" class="text-body-1 mt-0 mb-3">
       {{ place.description }}
     </p>
 
@@ -124,9 +124,3 @@ const hasContent = computed(
     links.value.length > 0
 )
 </script>
-
-<style scoped>
-.location-place__prose {
-  max-width: 68ch;
-}
-</style>

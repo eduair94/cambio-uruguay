@@ -1085,7 +1085,6 @@ h1 {
 }
 
 .hero-lead {
-  max-width: 65ch;
   margin: 24px 0 0;
   color: #b3bdcc;
   font-size: var(--cu-font-lead);
@@ -1420,7 +1419,6 @@ h1 {
 }
 
 .directory-bridge__text {
-  max-width: 62ch;
   margin: 14px 0 0;
   line-height: 1.65;
   opacity: 0.76;
@@ -1496,7 +1494,6 @@ h1 {
 }
 
 .budget-tool__intro > p {
-  max-width: 64ch;
   margin: 0;
   color: rgb(var(--v-theme-on-surface));
   line-height: 1.65;
@@ -1625,7 +1622,6 @@ h1 {
 .watchlist > div > p:not(.board-kicker),
 .method__intro > p,
 .page-close p {
-  max-width: 68ch;
   margin: 0;
   color: rgb(var(--v-theme-on-surface));
   line-height: 1.7;
@@ -1756,7 +1752,6 @@ h1 {
 }
 
 .chair-result__top p {
-  max-width: 68ch;
   margin: 8px 0 0;
   color: rgb(var(--v-theme-on-surface));
   line-height: 1.55;
@@ -2095,7 +2090,6 @@ h1 {
 }
 
 .quote-list p {
-  max-width: 74ch;
   margin: 0;
   line-height: 1.55;
   overflow-wrap: anywhere;

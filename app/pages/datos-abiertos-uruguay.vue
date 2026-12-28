@@ -104,7 +104,7 @@
         de <code>{{ OPEN_DATA_ENDPOINTS[0]!.ejemplo }}</code
         >.
       </p>
-      <VTable v-if="sampleRows.length" density="compact" class="cu-mobile-cards sample-table">
+      <VTable v-if="sampleRows.length" density="compact" class="cu-mobile-cards">
         <thead>
           <tr>
             <th scope="col">Barrio</th>
@@ -527,7 +527,6 @@ useHead(() => ({
   color: #f4f8ff;
 }
 .hero-lead {
-  max-width: 74ch;
   margin-top: 0;
   color: rgba(244, 248, 255, 0.88);
 }
@@ -556,9 +555,6 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.06);
   padding: 10px 14px;
   font-style: italic;
-}
-.sample-table {
-  max-width: 640px;
 }
 /* Las URLs de ejemplo son largas: en un teléfono parten donde haga falta en vez de ensanchar la página. */
 p code,

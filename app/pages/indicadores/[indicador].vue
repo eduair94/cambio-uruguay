@@ -686,7 +686,6 @@ useHead({
   background: linear-gradient(135deg, #7c4dff 0%, #2f81f7 100%);
 }
 .indicador-intro {
-  max-width: 760px;
   line-height: 1.6;
 }
 /* El valor vive sobre el degradado (oscuro en los dos temas): blanco el número, y el rótulo y la

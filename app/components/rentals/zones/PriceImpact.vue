@@ -358,7 +358,6 @@ function sentence(item: RentalZoneImpact['attributes'][number]) {
 }
 .intro {
   margin-top: 8px !important;
-  max-width: 72ch;
 }
 .controls {
   display: flex;
@@ -372,13 +371,11 @@ function sentence(item: RentalZoneImpact['attributes'][number]) {
 .verdict {
   margin-top: 16px !important;
   font-weight: 600;
-  max-width: 72ch;
 }
 .meta {
   margin-top: 8px;
   color: rgba(var(--v-theme-on-surface), 0.76);
   font-size: 0.8rem;
-  max-width: 72ch;
 }
 .v-expansion-panels + .meta {
   margin-top: 16px;
@@ -436,7 +433,6 @@ svg {
   margin-top: 12px;
 }
 .table {
-  max-width: 760px;
   margin-bottom: 8px;
 }
 .table th,
@@ -447,7 +443,6 @@ svg {
   font-weight: 500;
 }
 .zones-table {
-  max-width: 760px;
   font-variant-numeric: tabular-nums;
 }
 </style>
