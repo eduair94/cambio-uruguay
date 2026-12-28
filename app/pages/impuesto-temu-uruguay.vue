@@ -93,8 +93,8 @@
       <h2 id="registro-aduana" class="cu-block-title mb-2">¿Tengo que registrarme en la Aduana?</h2>
       <p class="text-body-2 mb-4">
         <strong>El registro todavía no es obligatorio.</strong> La Aduana avisó que el registro va a
-        ser obligatorio, pero no publicó la fecha. Sirve para usar la franquicia. Se hace por
-        internet y una sola vez.
+        ser obligatorio, pero no publicó la fecha. Es sólo para quienes usan la franquicia. Se hace
+        por internet y una sola vez.
       </p>
       <StepList class="mb-4">
         <StepListItem :n="1" title="Obtener una identidad digital">
