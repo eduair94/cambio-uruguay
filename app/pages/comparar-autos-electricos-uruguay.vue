@@ -86,7 +86,8 @@
         <template v-else>
           Entre el <span class="text-no-wrap">{{ formatCarDate(sheets.same?.from) }}</span> y el
           <span class="text-no-wrap">{{ formatCarDate(sheets.same?.to) }}</span
-          >, los cuatro importadores no cambiaron lo que dicen de estos autos en su página.
+          >, los cuatro importadores no cambiaron en su página lo que dicen de estos autos, sin
+          contar el precio.
         </template>
       </template>
     </PageSection>

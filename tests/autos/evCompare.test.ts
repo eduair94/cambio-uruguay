@@ -78,6 +78,9 @@ describe("las páginas de los importadores", () => {
     expect(facts("geely-ex5", PAGES["geely-ex5"]!.replace("4.615", "4.700"))).not.toEqual(facts("geely-ex5"));
     for (const card of ["BYD NEW YUAN PLUS", "Nuevo BYD Yuan Plus 2027", "BYD ATTO 3 EVO"])
       expect(facts("byd-yuan-plus", `${PAGES["byd-yuan-plus"]!}<h3>${card}</h3><p>Llega en marzo</p>`), card).toContain(card.toLowerCase());
+    // The Middle gains what only the High had: the same sentences, in another version.
+    const base = PAGES["gwm-5"]!.replace("<p>Rueda de repuesto</p>", "<p>Rueda de repuesto</p><p>Frenado autónomo de emergencia</p>");
+    expect(facts("gwm-5", base)).not.toEqual(facts("gwm-5"));
     expect(() => facts("gwm-5", "<h1>Mantenimiento</h1>")).toThrow("no longer has");
   });
 
@@ -109,7 +112,11 @@ describe("la lectura de cada día", () => {
     expect((await read(third.meta, next, renewed)).meta.notice).toBe(third.meta.notice);
     expect((await read({ ...third.meta, notice: null }, next, renewed)).meta.notice).toBeNull();
     const many = Array.from({ length: 60 }, (_, index) => `${index} ${"x".repeat(300)}`);
-    expect(evChangeMessage([{ slug: "gwm-5", page: "https://gwm.com.uy", added: many, removed: many }]).length).toBeLessThan(2_500);
+    const long = EV_SOURCES.map(({ slug, page }) => ({ slug, page, added: many, removed: many }));
+    expect(evChangeMessage(long).length).toBeLessThan(3_900);
+    const queued = await read({ ...second.meta, notice: evChangeMessage(long) }, THIRD, renewed);
+    expect(queued.meta.notice!.length).toBeLessThanOrEqual(3_900);
+    expect(evChangeMessage([{ slug: "gwm-5", page: "https://gwm.com.uy", added: [], removed: [] }])).toContain("de una versión a otra");
   });
 
   it("lo que falla conserva su lectura y su fecha, sin frenar a los demás", async () => {

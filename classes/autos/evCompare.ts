@@ -103,9 +103,9 @@ const MIN_FACTS = 12;
 const PRICE = /(?:USD|U\$S|US\$)\s*[\d.,]+|^\d{2}\.\d{3}$/gi;
 
 /**
- * Everything the page says of this car, without prices, order or repetition: each sentence and each PDF of
- * the car's own part, and every version named anywhere. Equipment is written in words, so the figures alone
- * would miss a car that lost its automatic braking.
+ * Everything the page says of this car, without prices: every version named anywhere, then each sentence and
+ * each PDF of the car's own part, in the order of the page. Equipment is written in words, so the figures alone
+ * would miss a car that lost its automatic braking; and the order says which version has it.
  */
 export function evFacts(source: EvSource, html: string): string[] {
   const text = strip(html);
@@ -114,13 +114,12 @@ export function evFacts(source: EvSource, html: string): string[] {
   if (length <= 0) throw new Error("the page no longer has the part about this car");
   const own = text.slice(start, start + length).split("|");
   const facts = [
-    ...[...text.matchAll(source.names)].map(match => match[1]!),
-    ...own.flatMap(item => /^→.*\/([^/]+\.pdf)/i.exec(item)?.[1] ?? []),
-    ...own.filter(item => !/^[→▣]/.test(item)),
-  ].map(fact => fact.replace(PRICE, "").replace(/\s+/g, " ").trim().toLowerCase());
-  const unique = [...new Set(facts.filter(fact => /[\p{L}\d]/u.test(fact)))].sort();
-  if (unique.length < MIN_FACTS) throw new Error(`the page has ${unique.length} readable texts about this car`);
-  return unique;
+    ...[...new Set([...text.matchAll(source.names)].map(match => match[1]!))].sort(),
+    ...own.flatMap(item => (/^[→▣]/.test(item) ? (/^→.*\/([^/]+\.pdf)/i.exec(item)?.[1] ?? []) : item)),
+  ].map(fact => fact.replace(PRICE, "").replace(/\s+/g, " ").trim().toLowerCase()).filter(fact => /[\p{L}\d]/u.test(fact));
+  const { size } = new Set(facts);
+  if (size < MIN_FACTS) throw new Error(`the page has ${size} readable texts about this car`);
+  return facts;
 }
 
 const same = (a: readonly string[], b: readonly string[] | undefined): boolean => !!b && a.length === b.length && a.every((fact, index) => fact === b[index]);
@@ -199,17 +198,22 @@ export async function readEvCompare(
     });
   }
   const readings = EV_SOURCES.map(({ slug }) => sheets[slug]?.readAt ?? "").sort();
-  const notice = [previous?.notice, changes.length ? evChangeMessage(changes) : null].filter(Boolean).join("\n\n") || null;
+  const notice = [previous?.notice, changes.length ? evChangeMessage(changes) : null].filter(Boolean).join("\n\n").slice(0, MAX_NOTICE) || null;
   return { meta: { sales, sheets, sheetsReadAt: readings[0] || null, notice }, changes, failures, read };
 }
 
-/** Telegram cuts at 4,096 characters, and one page can change many sentences. */
+/** Telegram rejects more than 4,096 characters: a longer notice would be retried forever. */
+const MAX_NOTICE = 3_900;
 const some = (facts: readonly string[], none: string): string =>
-  facts.length ? facts.slice(0, 8).map(fact => (fact.length > 90 ? `${fact.slice(0, 90)}…` : fact)).join("; ") + (facts.length > 8 ? ` y ${facts.length - 8} más` : "") : none;
+  facts.length ? facts.slice(0, 4).map(fact => (fact.length > 90 ? `${fact.slice(0, 90)}…` : fact)).join("; ") + (facts.length > 4 ? ` y ${facts.length - 4} más` : "") : none;
 
 /** The Telegram notice. Telegram reads Markdown: an underscore of a file name would break the message. */
 export const evChangeMessage = (changes: readonly EvChange[]): string =>
   [
     "Cambió la página de un importador. Hay que revisar /comparar-autos-electricos-uruguay:",
-    ...changes.map(({ page, added, removed }) => `${page}\nAhora dice: ${some(added, "nada nuevo")}\nYa no dice: ${some(removed, "nada")}`),
+    ...changes.map(({ page, added, removed }) =>
+      added.length || removed.length
+        ? `${page}\nAhora dice: ${some(added, "nada nuevo")}\nYa no dice: ${some(removed, "nada")}`
+        : `${page}\nDice lo mismo en otro lugar: puede haber equipamiento que pasó de una versión a otra.`
+    ),
   ].join("\n\n").replace(/[_*`[\]]/g, " ");

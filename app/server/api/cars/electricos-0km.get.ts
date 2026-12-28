@@ -47,7 +47,10 @@ export default defineEventHandler(async (event): Promise<EvLive> => {
         .select({ _id: 0, meta: 1 })
         .maxTimeMS(5_000)
         .lean()
-        .catch(() => null)
+        .catch(error => {
+          console.error('[ev-compare] daily reading unavailable', error)
+          return null
+        })
       const offers = evOffers(
         rows.map(row => ({ ...row, picture: carSafePicture(row.source, row.picture) })),
         meta?.lastReadAt ?? null
