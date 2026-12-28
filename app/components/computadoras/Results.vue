@@ -370,6 +370,9 @@ function removeChip(key: string) {
 <style scoped>
 .results-title {
   margin: 0;
+  /* El texto se parte en su columna: «Avisarme» queda a su derecha y no solo en otra fila. */
+  flex: 1 1 0;
+  min-width: 160px;
 }
 .results-kind {
   font-size: 1rem;
@@ -377,6 +380,12 @@ function removeChip(key: string) {
 }
 .sort-select {
   max-width: 260px;
+}
+@media (max-width: 599px) {
+  /* El H1 y los filtros puestos ya lo dicen. */
+  .results-kind {
+    display: none;
+  }
 }
 .pc-anchor {
   /* La barra del sitio es fixed (65 px): sin este margen el encabezado de la lista queda tapado
