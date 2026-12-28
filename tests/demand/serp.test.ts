@@ -24,7 +24,7 @@ describe("probeSerp", () => {
     await probeSerp("licencia por duelo uruguay");
 
     expect(get).toHaveBeenCalledExactlyOnceWith(expect.any(String), expect.objectContaining({
-      params: { query: "licencia por duelo uruguay", gl: "uy", lr: "lang_es", num: 8 },
+      params: { query: "licencia por duelo uruguay", gl: "uy", lr: "lang_es", num: 8, hidden_links: "keep" },
       timeout: 12000,
     }));
   });
@@ -50,6 +50,21 @@ describe("probeSerp", () => {
       status: "classified",
       assessment: { verdict, reason: expect.any(String), calculators, institutional, weak },
     });
+  });
+
+  it("lee el sitio de un enlace escondido por Google y descarta el que no lo dice", async () => {
+    const link = "https://www.google.com/goto?url=CAES_1";
+    vi.spyOn(axios, "get").mockResolvedValue({
+      data: { results: [{ link, domain: "bps.gub.uy" }, { link, domain: "reddit.com" }, { link, domain: "" }] },
+    });
+
+    expect(await probeSerp("licencia uruguay")).toMatchObject({
+      status: "classified",
+      assessment: { institutional: 1, weak: 1 },
+    });
+
+    vi.spyOn(axios, "get").mockResolvedValue({ data: { results: [{ link, domain: "" }] } });
+    expect(await probeSerp("licencia uruguay")).toEqual({ status: "failed", reason: "invalid-response" });
   });
 
   it.each([
