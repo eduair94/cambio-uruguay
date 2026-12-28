@@ -14,7 +14,7 @@
           >, y eso lo resuelve el juez expediente por expediente.
         </p>
         <p>
-          La ley uruguaya escribe un solo número, y es un piso para un caso puntual:
+          La ley uruguaya escribe un solo monto, y es un piso para un caso puntual:
           <strong>{{ UNIVERSAL_FLOOR_BPC }} BPC ({{ money(floorUyu) }}) por núcleo familiar</strong>
           cuando el tribunal no tiene información sobre los ingresos del obligado.
         </p>
@@ -24,8 +24,8 @@
         «El 30 % del sueldo», «un tercio», «20 % por hijo»: ninguna de esas cifras está en ninguna
         norma uruguaya. Buscarlas y no encontrarlas <em>es</em> el dato, porque la cuota no sale de
         una tabla sino de contrastar dos cosas —lo que el obligado puede y lo que el beneficiario
-        necesita— que cambian en cada caso. Lo que sí está escrito, y con artículo al lado, es todo
-        lo demás de esta página.
+        necesita— que cambian en cada caso. Lo que sí tiene un tope es la retención: hasta la mitad
+        de los ingresos por mes.
       </KeyNote>
     </header>
 
@@ -33,7 +33,7 @@
 
     <!-- El piso del art. 46 -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">El único número que la ley escribe</h2>
+      <h2 class="cu-section-title mb-2">El único monto que la ley escribe</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es reciente y casi nadie lo cita: lo agregó la Ley 20.212 de noviembre de 2023 al final del
         artículo 46. Cuando el tribunal no cuenta con información sobre los ingresos del obligado
@@ -57,6 +57,55 @@
           3.º, y la cuota puede ser —y normalmente es— muy superior.
         </VAlert>
       </VCard>
+    </section>
+
+    <!-- Cómo se pide -->
+    <section id="como-se-pide" class="cu-gap-below">
+      <h2 class="cu-section-title mb-4">Cómo se pide, paso a paso</h2>
+      <StepList :steps="CLAIM_STEPS" title-tag="h3" />
+      <p class="defender text-body-2 mb-0">
+        Defensoría Pública de Familia de Montevideo: {{ FAMILY_DEFENDER.address }}, teléfono
+        {{ FAMILY_DEFENDER.phone }},
+        <a :href="`mailto:${FAMILY_DEFENDER.email}`">{{ FAMILY_DEFENDER.email }}</a
+        >. En el interior hay otras:
+        <a :href="FAMILY_DEFENDER.url" target="_blank" rel="noopener noreferrer">
+          ver la lista del Poder Judicial</a
+        >.
+      </p>
+    </section>
+
+    <!-- El registro del BPS -->
+    <section id="bps" class="cu-gap-below">
+      <h2 class="cu-section-title mb-2">Qué hace el BPS con la pensión alimenticia</h2>
+      <p class="section-intro text-medium-emphasis mb-4">
+        No la fija: eso lo hace el juez. Lleva el registro de quienes tienen que pagarla (RENOA) y
+        hace que la empresa la retenga del sueldo.
+      </p>
+      <ul class="cu-list">
+        <li>
+          <strong>Para cobrarla no hacés ningún trámite en el BPS.</strong> El juzgado le manda la
+          orden y el BPS avisa a la empresa.
+        </li>
+        <li>
+          <strong>Si cambia de trabajo, la retención lo sigue.</strong> El BPS avisa a la empresa
+          nueva cuando lo da de alta.
+        </li>
+        <li>
+          <strong>Si cobra del BPS, también se retiene.</strong> Alcanza a jubilaciones y subsidios
+          por desempleo o enfermedad.
+        </li>
+        <li>
+          <strong>Si trabaja en negro, el BPS no tiene a quién avisar.</strong> Hay que decirlo en
+          el juzgado, que puede tomar otras medidas.
+        </li>
+      </ul>
+      <p class="bps-note text-body-2 mb-0">
+        Con tu
+        <NuxtLink :to="localePath('/guias/usuario-personal-bps-uruguay')"
+          >Usuario personal BPS</NuxtLink
+        >
+        ves si la orden ya está cargada y a qué juzgado corresponde.
+      </p>
     </section>
 
     <!-- Qué cubre -->
@@ -111,6 +160,29 @@
       </VCard>
     </section>
 
+    <!-- Cambios y cese -->
+    <section id="cambios" class="cu-gap-below">
+      <h2 class="cu-section-title mb-4">Cuándo cambia y cuándo termina</h2>
+      <VTable class="cu-mobile-cards" density="comfortable">
+        <thead>
+          <tr>
+            <th>Caso</th>
+            <th>Qué pasa</th>
+            <th>Norma</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="c in SUPPORT_CHANGES" :key="c.key">
+            <td data-label="">
+              <span class="font-weight-medium">{{ c.label }}</span>
+            </td>
+            <td data-label="Qué pasa" class="text-body-2 cu-cell-prose">{{ c.detail }}</td>
+            <td data-label="Norma" class="text-caption text-medium-emphasis">{{ c.article }}</td>
+          </tr>
+        </tbody>
+      </VTable>
+    </section>
+
     <!-- Caracteres -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cinco reglas que sorprenden</h2>
@@ -144,14 +216,14 @@
 
     <!-- Si no pagan -->
     <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-2">Si no la pagan: las tres palancas de dinero</h2>
+      <h2 class="cu-section-title mb-2">Qué pasa si no la paga</h2>
       <p class="section-intro text-medium-emphasis mb-5">
-        Las tres son independientes y pueden correr a la vez. Ninguna se activa sola: las tres salen
-        de una resolución judicial.
+        Las medidas son independientes y pueden correr a la vez. Todas las ordena el juez: ninguna
+        se activa sola.
       </p>
 
       <VRow dense>
-        <VCol v-for="lever in NON_PAYMENT_LEVERS" :key="lever.key" cols="12" md="4">
+        <VCol v-for="lever in NON_PAYMENT_LEVERS" :key="lever.key" cols="12" sm="6" md="4">
           <VCard variant="flat" class="cu-surface pa-5 h-100 d-flex flex-column">
             <div class="text-overline mb-2">{{ lever.norm }}</div>
             <p class="lever-label font-weight-medium mb-2">{{ lever.label }}</p>
@@ -257,7 +329,7 @@
 
     <!-- Sources -->
     <PageSources :sources="CHILD_SUPPORT_SOURCES">
-      Contrastado artículo por artículo contra el texto vigente en impo.com.uy el
+      Contrastado contra el texto vigente en IMPO y las páginas del BPS y del Poder Judicial el
       {{ verifiedAt }}. Esta página es informativa y no sustituye el asesoramiento de un abogado: lo
       que vale en un expediente es lo que resuelve el juez.
     </PageSources>
@@ -271,11 +343,14 @@ import {
   CHILD_SUPPORT_NOT_PUBLISHED,
   CHILD_SUPPORT_SOURCES,
   CHILD_SUPPORT_VERIFIED_AT,
+  CLAIM_STEPS,
+  FAMILY_DEFENDER,
   NON_PAYMENT_LEVERS,
   OBLIGOR_ORDER,
   REGISTRY_RULES,
   REGISTRY_OVERDUE_INSTALMENTS,
   REGISTRY_YEARS,
+  SUPPORT_CHANGES,
   SUPPORT_COVERS,
   SUPPORT_TRAITS,
   UNIVERSAL_FLOOR_BPC,
@@ -303,7 +378,7 @@ const description = `Sin porcentaje legal: la fija el juez por proporcionalidad 
 
 defineOgImageComponent('Cambio', {
   title: 'Pensión alimenticia en Uruguay',
-  subtitle: 'Sin porcentaje legal: el piso, el orden y las tres palancas de cobro',
+  subtitle: 'Sin porcentaje legal: el piso, cómo se pide y qué pasa si no se paga',
   tag: 'FAMILIA Y DINERO',
 })
 
@@ -400,6 +475,11 @@ useHead(() => ({
 .floor-note,
 .withheld-why {
   margin-top: 8px;
+}
+.defender,
+.bps-note {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
 }
 
 .floor-figure {
