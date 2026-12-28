@@ -66,6 +66,7 @@ const SITE = {
   DentistPriceRows: load('components/dentist/PriceRows.vue'),
 }
 const BudgetCheck = load('components/dentist/BudgetCheck.vue')
+const { regular: published } = dentalPrices.dentalClinicRows('2026-12-27')
 const PaidReport = load('components/dentist/PaidReport.vue')
 
 const noop = () => {}
@@ -131,7 +132,7 @@ afterEach(() => {
 
 describe('¿es caro mi presupuesto?', () => {
   it('dice a cuánto está de cada precio, y «1.000» es mil', async () => {
-    const host = mount(BudgetCheck)
+    const host = mount(BudgetCheck, { published })
     expect(find(host, 'dental-budget-result')).toBeNull()
     await pick(host, 'Tratamiento', 'limpieza')
     await amount(host, '3.424')
@@ -141,7 +142,7 @@ describe('¿es caro mi presupuesto?', () => {
     expect(result).toContain(
       'Está 37 % por encima del precio más alto que publican las clínicas: $ 2.500.'
     )
-    expect(result).toContain('La Facultad de Odontología cobra $ 470.')
+    expect(result).toContain('la Facultad de Odontología cobra $ 470.')
     expect(result).toContain('Tu presupuesto en pesos suma $ 3.424.')
     // Nada sale del navegador.
     expect(fetchMock).not.toHaveBeenCalled()
@@ -149,7 +150,9 @@ describe('¿es caro mi presupuesto?', () => {
   })
 
   it('dentro del rango muestra los dos extremos; sin precio, lo dice', async () => {
-    const host = mount(BudgetCheck)
+    // Los alineadores no tienen valor de la AOU ni de la Facultad: sin clínicas, no queda ninguno.
+    const others = published.filter(({ key }) => key !== 'alineadores')
+    const host = mount(BudgetCheck, { published: others })
     await pick(host, 'Tratamiento', 'limpieza')
     await amount(host, '2.000')
     find(host, 'dental-row-add').click()
@@ -157,13 +160,13 @@ describe('¿es caro mi presupuesto?', () => {
     await pick(host, 'Tratamiento', 'alineadores', 1)
     await amount(host, '80.000', 1)
     const result = text(find(host, 'dental-budget-result'))
-    expect(result).toContain('Está dentro de lo que publican las clínicas: $ 1.700 a $ 2.500.')
+    expect(result).toContain('Está dentro de lo que publican las clínicas: $ 1.200 a $ 2.500.')
     expect(result).toContain('No tenemos un precio publicado para comparar.')
     expect(result).toContain('Filas que quedaron afuera de esa cuenta: 1.')
   })
 
   it('un precio en dólares se compara y se escribe en dólares', async () => {
-    const host = mount(BudgetCheck)
+    const host = mount(BudgetCheck, { published })
     await pick(host, 'Tratamiento', 'implante')
     await amount(host, '738')
     const result = text(find(host, 'dental-budget-result'))
@@ -175,7 +178,7 @@ describe('¿es caro mi presupuesto?', () => {
 
   it('pasa las filas al formulario sólo si el lector lo pide', async () => {
     const onReport = vi.fn()
-    const host = mount(BudgetCheck, { onReport })
+    const host = mount(BudgetCheck, { published, onReport })
     await pick(host, 'Tratamiento', 'implante')
     await amount(host, '700')
     expect(onReport).not.toHaveBeenCalled()

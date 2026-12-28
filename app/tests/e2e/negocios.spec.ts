@@ -59,6 +59,17 @@ const WITH_SITE: Partial<NegocioEntry> = {
   instagram: 'https://www.instagram.com/clinicadeprueba/',
   siteReadAt: '2026-12-26',
   hours: { open24: false, saturday: true, sunday: false, late: false, readAt: '2026-12-26' },
+  opinions: {
+    readAt: '2026-12-26',
+    read: 5,
+    topics: [
+      { key: 'trato', good: 4, bad: 0 },
+      { key: 'dolor', good: 3, bad: 0 },
+      { key: 'explican', good: 2, bad: 1 },
+      { key: 'precio', good: 1, bad: 0 },
+      { key: 'rapidez', good: 0, bad: 2 },
+    ],
+  },
   services: [
     { key: 'limpieza', from: 'sitio', quote: 'Limpiezas e implantes con turno en el día.' },
     { key: 'implante', from: 'sitio', quote: 'Limpiezas e implantes con turno en el día.' },

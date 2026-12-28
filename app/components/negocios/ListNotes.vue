@@ -12,6 +12,28 @@
     <LinkRows :items="[DENTAL_PRICES]" />
   </PageSection>
 
+  <PageSection id="calidad-y-precio" title="Cómo elegir por calidad y precio">
+    <BulletList>
+      <li>
+        <strong>El orden.</strong> Primero van los de mejor puntaje en Google Maps, que vale más
+        cuantas más opiniones tiene. Suben un poco los que tienen opiniones que hablan bien del
+        precio.
+        <template v-if="rubro.key === 'dentistas'"
+          >Suben también los que publican precios más bajos que la mayoría, y bajan los que cobran
+          más. Se compara el mismo tratamiento, y sólo entre los que publican su precio.</template
+        >
+      </li>
+      <li>
+        <strong>Las opiniones.</strong> Una IA lee hasta cinco por negocio, las que Google Maps
+        muestra primero, y contamos de qué hablan. En la página de cada uno está la cuenta.
+      </li>
+      <li>
+        <strong>Lo que no dice.</strong> La mayoría no publica precios: que falten no quiere decir
+        que cobre más. Pedí presupuesto en dos o tres de tu zona y comparalos.
+      </li>
+    </BulletList>
+  </PageSection>
+
   <PageSection v-if="summary.prices.length" id="precios" title="Qué precios publican">
     <template #intro>
       Los escribe cada negocio en su propio sitio web: <strong>{{ summary.withPrices }}</strong> de

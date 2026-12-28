@@ -28,7 +28,8 @@ const QUESTION = /[¿?]/;
 /** Lo que dice entre comillas un familiar, y el nombre de quien da el servicio: «Fisioterapia con Ana Pérez». */
 const SOMEONE = /^["“«']|[“«]\p{Lu}|\bcon \p{Lu}\p{Ll}{2,} \p{Lu}\p{Ll}{2,}|\b(cocinera|licenciad[ao] en \p{L}+|profesora?) \p{Lu}\p{Ll}{2,}/u;
 /** Lo que la ley pide a todos, la opinión de un familiar y el nombre de quien trabaja ahí no son la oferta de la casa. */
-const NOT_AN_OFFER = /\b(ley|decreto|normativa|exige|obligatorio|recomiendo|gracias|mi (mama|madre|papa|padre|abuel[ao]|ti[ao])|lic|dra?|doctora?s?|psic|copyright|derechos reservados)\b/;
+const NOT_AN_OFFER =
+  /\b(ley|decreto|normativa|exige|obligatorio|recomiendo|gracias|mi (mama|madre|papa|padre|abuel[ao]|ti[ao])|lic|dra?|doctora?s?|psic|copyright|derechos reservados)\b/;
 /** Frases que nombran un servicio sin ofrecerlo, leídas una por una el 26/12/2026: ninguna regla las distingue. */
 const NOT_SERVICES: readonly string[] = reviewed.notServices;
 const CONTACT = /@|https?:|www\.|\d[\d\s.-]{6,}\d/;
@@ -60,7 +61,10 @@ export function decodePage(bytes: Buffer): string {
 
 /** Una frase por renglón: las viñetas escritas como signos (✔, •, ⊛) también separan, y dos textos que la página pega («especializadosLavandería»). */
 const sentencesOf = (block: string): string[] =>
-  block.split(/(?<=[.!?…])\s+(?=[¡¿A-ZÁÉÍÓÚÑ])|(?<=\p{Ll}{2}[.!?…]?)(?=\p{Lu}\p{Ll}{2})|\\n|[^\p{L}\p{M}\p{N}\p{P}\s+²°]+|\s[•*]\s/u).map(part => clean(part.replace(/^[\s•*·–-]+/, ""))).filter(Boolean);
+  block
+    .split(/(?<=[.!?…])\s+(?=[¡¿A-ZÁÉÍÓÚÑ])|(?<=\p{Ll}{2}[.!?…]?)(?=\p{Lu}\p{Ll}{2})|\\n|[^\p{L}\p{M}\p{N}\p{P}\s+²°]+|\s[•*]\s/u)
+    .map(part => clean(part.replace(/^[\s•*·–-]+/, "")))
+    .filter(Boolean);
 
 function capQuote(sentence: string, at: number): string {
   if (sentence.length <= QUOTE_MAX) return sentence;
@@ -73,7 +77,9 @@ function capQuote(sentence: string, at: number): string {
 
 /** Los servicios que nombra un texto, cada uno con la primera frase que lo dice. */
 export function servicesIn(blocks: readonly string[]): SiteService[] {
-  const sentences = blocks.flatMap(sentencesOf).filter(sentence => !CONTACT.test(sentence) && !QUESTION.test(sentence) && !SOMEONE.test(sentence) && !NOT_SERVICES.some(text => sentence.includes(text)));
+  const sentences = blocks
+    .flatMap(sentencesOf)
+    .filter(sentence => !CONTACT.test(sentence) && !QUESTION.test(sentence) && !SOMEONE.test(sentence) && !NOT_SERVICES.some(text => sentence.includes(text)));
   return SITE_SERVICES.flatMap(([key, pattern]) => {
     for (const sentence of sentences) {
       // Quitar tildes puede cambiar los largos; `fold` deja además un solo espacio donde había signos.
@@ -87,8 +93,10 @@ export function servicesIn(blocks: readonly string[]): SiteService[] {
 }
 
 /** Fotos de banco de imágenes: muestran a modelos, no a la casa. */
-const STOCK = /shutter-?stock|i-?stock|depositphotos|freepik|pexels|unsplash|adobe-?stock|dreamstime|123rf|getty|envato|pixabay|vecteezy|gemini|chatgpt|dall-?e|midjourney/i;
-const NOT_A_PHOTO = /logo|icon|favicon|sprite|avatar|placeholder|loading|spinner|banner-?cookie|whatsapp|facebook|instagram|bandera|flag|msp|mides|captcha|gravatar|pixel|emoji|\.svg|\.gif/i;
+const STOCK =
+  /shutter-?stock|i-?stock|depositphotos|freepik|pexels|unsplash|adobe-?stock|dreamstime|123rf|getty|envato|pixabay|vecteezy|gemini|chatgpt|dall-?e|midjourney/i;
+const NOT_A_PHOTO =
+  /logo|icon|favicon|sprite|avatar|placeholder|loading|spinner|banner-?cookie|whatsapp|facebook|instagram|bandera|flag|msp|mides|captcha|gravatar|pixel|emoji|\.svg|\.gif/i;
 
 /** Wix sirve la foto borrosa hasta que corre su JavaScript: se pide la misma, entera y a un ancho razonable. */
 function fullSize(url: string): string {
@@ -103,7 +111,10 @@ function photoUrls($: cheerio.CheerioAPI, pageUrl: string): string[] {
     if (NOT_A_PHOTO.test(`${node.attr("alt") ?? ""} ${node.attr("class") ?? ""} ${node.attr("id") ?? ""}`)) return;
     if (node.closest("header,nav").length) return;
     const largest = (set: string | undefined): string | undefined =>
-      (set ?? "").split(/,\s+/).map(part => part.trim().split(/\s+/)).sort((a, b) => parseInt(b[1] ?? "0") - parseInt(a[1] ?? "0"))[0]?.[0];
+      (set ?? "")
+        .split(/,\s+/)
+        .map(part => part.trim().split(/\s+/))
+        .sort((a, b) => parseInt(b[1] ?? "0") - parseInt(a[1] ?? "0"))[0]?.[0];
     raw.push(largest(node.attr("data-srcset") || node.attr("srcset")) || node.attr("data-src") || node.attr("data-lazy-src") || node.attr("src") || "");
   });
   $("[style*='url(']").each((_, el) => {
@@ -131,7 +142,8 @@ function photoUrls($: cheerio.CheerioAPI, pageUrl: string): string[] {
 
 const SOCIAL = {
   instagram: /^https?:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9._]{2,30})\/?(?:[?#].*)?$/i,
-  facebook: /^https?:\/\/(?:www\.|es-es\.|m\.|web\.)?facebook\.com\/((?:profile\.php\?id=\d+)|(?:p\/[^/?#]+)|(?:pages\/[^?#]+)|[A-Za-z0-9.-]{3,60})\/?(?:[?#&].*)?$/i,
+  facebook:
+    /^https?:\/\/(?:www\.|es-es\.|m\.|web\.)?facebook\.com\/((?:profile\.php\?id=\d+)|(?:p\/[^/?#]+)|(?:pages\/[^?#]+)|[A-Za-z0-9.-]{3,60})\/?(?:[?#&].*)?$/i,
 };
 const NOT_A_PROFILE = /^(p|reel|reels|explore|stories|accounts|tv|sharer|share|share\.php|sharer\.php|tr|plugins|dialog|wix|login|groups|events|watch)$/i;
 /** La dirección limpia del perfil que nombra un enlace, o null si no es un perfil. */
@@ -155,9 +167,17 @@ const USEFUL = /nosotros|quienes|servicio|instalac|galeria|fotos|residencia|hoga
 /** Un enlace a un archivo no es una página. */
 const FILE = /\.\w{2,4}$/;
 
-export function readPage(html: string, pageUrl: string, useful: RegExp = USEFUL, file: RegExp = FILE, linesIn: (page: cheerio.CheerioAPI) => string[] = linesOf): PageRead {
+export function readPage(
+  html: string,
+  pageUrl: string,
+  useful: RegExp = USEFUL,
+  file: RegExp = FILE,
+  linesIn: (page: cheerio.CheerioAPI) => string[] = linesOf
+): PageRead {
   const $ = cheerio.load(html);
-  const hrefs = $("a[href]").toArray().map(el => $(el).attr("href") ?? "");
+  const hrefs = $("a[href]")
+    .toArray()
+    .map(el => $(el).attr("href") ?? "");
   // Un sitio que enlaza dos cuentas distintas no dice cuál es la suya.
   const only = (kind: keyof typeof SOCIAL): string | null => {
     const found = new Set(hrefs.map(href => socialProfile(kind, href)).filter((url): url is string => !!url));
@@ -169,7 +189,8 @@ export function readPage(html: string, pageUrl: string, useful: RegExp = USEFUL,
     try {
       const url = new URL(href, pageUrl);
       url.hash = "";
-      if (url.origin === origin && url.toString() !== pageUrl && !file.test(url.pathname) && useful.test(fold(decodeURI(url.pathname)))) links.add(url.toString());
+      if (url.origin === origin && url.toString() !== pageUrl && !file.test(url.pathname) && useful.test(fold(decodeURI(url.pathname))))
+        links.add(url.toString());
     } catch {
       /* mailto roto, javascript:… */
     }
@@ -191,28 +212,35 @@ const headers = headersOf(RESIDENCIALES_UA);
 /** El `timeout` de axios no corta a un servidor que manda de a un byte: el límite de verdad es éste. */
 const PAGE_LIMIT_MS = 25_000;
 /** Las páginas de un sitio ajeno, con la UA que dice qué directorio pregunta. */
-export const pageFetcher = (userAgent: string): SiteFetch["page"] => async url => {
-  try {
-    const answer = await axios.get<ArrayBuffer>(url, {
-      ...publicOnly,
-      headers: headersOf(userAgent),
-      timeout: 15_000,
-      signal: AbortSignal.timeout(PAGE_LIMIT_MS),
-      maxContentLength: 4_000_000,
-      responseType: "arraybuffer",
-      validateStatus: () => true,
-    });
-    return { status: answer.status, body: decodePage(Buffer.from(answer.data)), finalUrl: answer.request?.res?.responseUrl || url };
-  } catch {
-    return null;
-  }
-};
+export const pageFetcher =
+  (userAgent: string): SiteFetch["page"] =>
+  async url => {
+    try {
+      const answer = await axios.get<ArrayBuffer>(url, {
+        ...publicOnly,
+        headers: headersOf(userAgent),
+        timeout: 15_000,
+        signal: AbortSignal.timeout(PAGE_LIMIT_MS),
+        maxContentLength: 4_000_000,
+        responseType: "arraybuffer",
+        validateStatus: () => true,
+      });
+      return { status: answer.status, body: decodePage(Buffer.from(answer.data)), finalUrl: answer.request?.res?.responseUrl || url };
+    } catch {
+      return null;
+    }
+  };
 export const siteFetch: SiteFetch = {
   page: pageFetcher(RESIDENCIALES_UA),
   /** Con nuestra página como referente: una foto que el servidor niega a otros sitios se vería rota. */
   async image(url) {
     try {
-      const answer = await axios.get<ArrayBuffer>(url, { headers: { ...headers, Referer: SITE }, timeout: 12_000, maxContentLength: MAX_PHOTO_BYTES, responseType: "arraybuffer" });
+      const answer = await axios.get<ArrayBuffer>(url, {
+        headers: { ...headers, Referer: SITE },
+        timeout: 12_000,
+        maxContentLength: MAX_PHOTO_BYTES,
+        responseType: "arraybuffer",
+      });
       return /same-(origin|site)/.test(String(answer.headers["cross-origin-resource-policy"] ?? "")) ? null : Buffer.from(answer.data);
     } catch (error) {
       const { response, message } = error as { response?: { status: number }; message?: string };
@@ -252,7 +280,9 @@ export interface SiteCrawl {
 }
 /** La portada y las páginas que enlaza y sirven, con robots.txt respetado; null si no se pudo leer. */
 export async function crawlSite(
-  website: string, fetchPage: SiteFetch["page"], { maxPages = MAX_PAGES, useful = USEFUL, file = FILE, linesIn = linesOf, wait = PAGE_PAUSE_MS, order = (_url: string): number => 0 } = {}
+  website: string,
+  fetchPage: SiteFetch["page"],
+  { maxPages = MAX_PAGES, useful = USEFUL, file = FILE, linesIn = linesOf, wait = PAGE_PAUSE_MS, order = (_url: string): number => 0 } = {}
 ): Promise<SiteCrawl | null> {
   const start = new URL(website);
   const robots = await fetchPage(`${start.origin}/robots.txt`);
@@ -279,7 +309,12 @@ export async function crawlSite(
       continue;
     }
     // El dominio vencido que hoy es de otro negocio redirige afuera: no es el sitio que se buscaba.
-    if (new URL(answer.finalUrl).hostname.replace(/^www\./, "") !== host) {
+    const landed = new URL(answer.finalUrl).hostname.replace(/^www\./, "");
+    if (landed !== host) {
+      // Salvo el mismo nombre en otra terminación (`clinica.uy` que hoy es `clinica.com.uy`): se empieza de nuevo ahí, con su robots.txt.
+      const [name] = host.split(".");
+      if (!pages.length && name.length >= 5 && landed.split(".")[0] === name)
+        return crawlSite(answer.finalUrl, fetchPage, { maxPages, useful, file, linesIn, wait, order });
       if (!pages.length) return null;
       continue;
     }

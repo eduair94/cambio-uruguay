@@ -332,7 +332,7 @@ describe('lo que resume la página', () => {
 
 describe('la tarjeta y el mapa', () => {
   it('lo que falta no viaja', () => {
-    expect(Object.keys(negocioCard(entries[4]!)).sort()).toEqual(
+    expect(Object.keys(negocioCard(entries[4]!, doc)).sort()).toEqual(
       ['address', 'id', 'lat', 'lng', 'name', 'place', 'placeId'].sort()
     )
     const { items, total } = negociosMap(
@@ -349,9 +349,33 @@ describe('la tarjeta y el mapa', () => {
 
   it('primero lo que se buscó, hasta cuatro servicios', () => {
     const keys = ['consulta', 'limpieza', 'conducto', 'corona', 'implante', 'placa']
-    const card = negocioCard(entry('Todo', { services: keys.map(said) }), ['placa'])
+    const card = negocioCard(entry('Todo', { services: keys.map(said) }), doc, ['placa'])
     expect(card.services).toEqual(['placa', 'consulta', 'limpieza', 'conducto'])
     expect(card.more).toBe(2)
+  })
+
+  it('dice qué destacan las opiniones y si cobra menos, y se puede filtrar por eso', () => {
+    const opinions = {
+      readAt: '2026-12-27',
+      read: 5,
+      topics: [
+        { key: 'trato', good: 4, bad: 0 },
+        { key: 'explican', good: 2, bad: 0 },
+        { key: 'dolor', good: 2, bad: 0 },
+        { key: 'precio', good: 1, bad: 0 },
+        { key: 'rapidez', good: 0, bad: 2 },
+      ],
+    }
+    const praised = entry('Elogiada', { rating: 4.9, reviews: 80, opinions })
+    const all = { ...doc, entries: [...entries, praised] }
+    const card = negocioCard(praised, all)
+    expect(card.praise).toEqual(['precio', 'dolor', 'explican'])
+    expect(card.complaints).toEqual(['rapidez'])
+    const query = negociosNormalizeQuery(dentistas, null, { opinan: 'trato,inventado' })
+    expect(query.opinan).toBe('trato')
+    expect(negociosList(all, dentistas, null, query).items.map(item => item.name)).toEqual([
+      'Elogiada',
+    ])
   })
 
   it('escribe los montos en su moneda', () => {
@@ -362,6 +386,16 @@ describe('la tarjeta y el mapa', () => {
 })
 
 describe('la ficha', () => {
+  it('compara sus precios con los que publican los demás del país', () => {
+    const { entry: own, ranges, card } = negocioFicha(doc, 'muy-opinada')!
+    expect(card.id).toBe('muy-opinada')
+    // El 2.500 se compara con lo mismo que el 1.500, y una consulta gratis con nada.
+    const cleanings = { low: 1200, high: 1800, total: 3 }
+    expect(own.prices.map(({ service }) => service)).toEqual(['limpieza', 'limpieza', 'consulta'])
+    expect(ranges).toEqual([cleanings, cleanings, null])
+    expect(negocioFicha(doc, 'una-opinion')!.ranges).toEqual([])
+  })
+
   it('trae los más cercanos del mismo rubro, sin ella ni los cerrados', () => {
     const ficha = negocioFicha(doc, 'una-opinion')!
     expect(ficha.nearby.map(near => near.entry.name)).toEqual([

@@ -10,7 +10,7 @@ publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/202
 | `/negocios-uruguay/<rubro>` | Lista y mapa, con filtros. En español |
 | `/negocios-uruguay/<rubro>/<zona>` | Lo mismo en un departamento, ciudad o barrio |
 | `/negocios-uruguay/<rubro>/local/<slug>` | Un negocio |
-| `/precios-dentista-uruguay` | Cuánto sale cada tratamiento. Guía aparte: precios verificados a mano y fechados en `app/utils/dentalPrices.ts` |
+| `/precios-dentista-uruguay` | Cuánto sale cada tratamiento. Guía aparte, que se mantiene sola: ver «La guía de precios de dentista» |
 
 ## Sumar un rubro
 
@@ -33,12 +33,14 @@ El cupo del mes alcanza para estos ocho rubros. Otro más pide subir `SWEEP_EVER
    mayoría de los negocios no tiene (ver «Medido»). El primer llenado son unas 5.000 consultas y se reparte a 650 por
    día, en el orden de `RUBROS`: lo encontrado se publica mientras el rubro se completa. Después, un rubro por día.
 2. **Fichas** (sitio web y horario): primero los que faltaron en el barrido, después los nunca mirados, en el orden de
-   `RUBROS` y de más a menos opiniones. 600 por corrida, una vez cada 90 días por negocio.
+   `RUBROS` y de más a menos opiniones. 600 por corrida, una vez cada 90 días por negocio. Al que tiene 3 opiniones o
+   más se le piden en el mismo pedido las que Google muestra primero, cinco como mucho.
 3. **Sitios web propios** (`site.ts`, sobre el lector de residenciales): hasta 8 páginas, primero las de precios,
    `robots.txt` respetado, cada 30 días. Una red social, un linktree o una guía ajena no son su sitio. Una cadena se
    lee una vez.
 4. **Claude** (`reading.ts`), sólo si el texto cambió.
-5. **Publica** un documento por rubro en `businessdirectories`, también apenas termina un barrido.
+5. **Opiniones** (`opinions.ts`): Claude dice de qué hablan, de a ocho negocios por pregunta. Ver «Calidad y precio».
+6. **Publica** un documento por rubro en `businessdirectories`, también apenas termina un barrido.
 
 `classes/freshness/registry.ts` vigila cada rubro: avisa si el directorio lleva 3 días sin escribirse o un rubro, 40 sin
 releerse de Google.
@@ -47,7 +49,9 @@ Reglas:
 
 - **Los topes del mes viven en la base y se reservan antes de pedir**: 4.000 búsquedas (650 por día) y 3.000 fichas. El cupo gratis
   de Google (5.000 de cada una) lo comparten residenciales, armadores y desarmaderos. Sitio y horario son un extra
-  de la ficha con 1.000 gratis por mes y US$ 3 cada mil después: a lo sumo US$ 6 por mes.
+  de la ficha con 1.000 gratis por mes y US$ 3 cada mil después; las opiniones, otro con 1.000 gratis y US$ 5 cada mil.
+  En el peor mes, unos US$ 16. En diciembre de 2026 el tope es menor (`LEFT_IN_MONTH`): el relevamiento de prueba ya
+  había gastado parte del cupo gratis.
 - **Cada respuesta se guarda apenas llega.** Una corrida cortada sigue donde quedó.
 - **No verlo no es que cerró.** Al que falta en un barrido completo se lo busca por su id; sale si Google lo da por
   cerrado, o a los 45 días sin verse (`PUBLISH_DAYS`).
@@ -92,6 +96,49 @@ cruda se guarda, así que cambiar una regla de `accept.ts` no vuelve a pagar nad
 que no dice ninguna, 30 días desde la última vez que el sitio la mostró. Un sitio que deja de contestar se reintenta, y a
 los 80 días de su última lectura (`READING_DAYS`) deja de publicarse todo lo que decía.
 
+## Calidad y precio
+
+El orden de la lista (`app/utils/negocioQuality.ts`) parte del puntaje de Google, que pesa más cuantas más opiniones
+tiene, y lo corre un poco por dos cosas:
+
+- **Cuánto cobra** (±0,15), sólo en dentistas. Se compara el mismo tratamiento, con cinco clínicas o más que lo publiquen
+  y una cadena contada una vez. Antes de separar los tratamientos, una prótesis completa quedaba «cara» contra una
+  parcial. La tarjeta nombra los tratamientos que lo sostienen. Los planes no se comparan: cada uno cubre otra cosa.
+- **Qué dicen del precio las opiniones** (±0,05 por cada una, hasta dos).
+
+**Las opiniones** se leen para contarlas, no para mostrarlas. Claude señala de qué tema habla cada una (trato,
+resultado, explicaciones, dolor, espera, precio, variedad) con la frase, y el código sólo cuenta la que está textual en
+ESA opinión. Se guarda la cuenta y el texto se borra, leído o no, a los 14 días. Un tema se destaca con dos opiniones que
+coincidan; el precio, con una, porque casi nadie lo nombra. La cuenta vence a los 180 días. Son cinco como mucho, las que
+elige Google: la página lo dice.
+
+**Los precios de la guía** se suman al directorio (`app/utils/dentalDirectory.ts`) por el sitio o la cuenta de Instagram
+que cada clínica enlaza en Google Maps. Al revés también viajan, pero uno cargado a mano nunca vuelve a la guía como si
+lo hubiera leído el directorio.
+
+## La guía de precios de dentista
+
+`/precios-dentista-uruguay` junta tres fuentes sin promediarlas: la AOU, la Facultad y lo que publican las clínicas. Lo
+de las clínicas sale de `dentalClinicRows` (`app/utils/dentalPrices.ts`), y de ahí los rangos, el comparador y las
+respuestas:
+
+- **Cargados a mano** en `dentalPrices.ts`. Cada semana `classes/negocios/dentalCheck.ts` abre cada página (las sabe por
+  `GET /api/dentista/precios/fuentes`) y mira si el monto sigue escrito. Si falta en dos revisiones seguidas, la fila
+  sale. Una página que no contesta no prueba nada.
+- **Leídos por este job**: `app/utils/dentalLive.ts` los pasa del directorio al tratamiento que corresponde, con una fila
+  por cadena. Si leyó el mismo monto que hay a mano, le pone su fecha; si leyó otro, vale el suyo. Lo que no se reconoce
+  va con el nombre que le da la clínica y no entra en ningún rango.
+- **Nada se muestra con más de 100 días sin verse**, venga de donde venga. Cada fila lleva su fecha.
+
+Si la API no contesta, la página sale con lo cargado a mano. La revisión se guarda en `dentalpricechecks`, un documento.
+
+Las **listas oficiales** se cargan a mano. La misma revisión mira si hay un PDF más nuevo en la página de la Facultad y
+en los archivos de la AOU, y `currency-data-freshness` avisa si apareció, si la nuestra venció o si no encuentra ninguno.
+Para cargar una: los importes, la dirección y `FACULTY_VALID_TO` en `dentalPrices.ts`.
+
+Medido el 27/12/2026: hay 95 precios de 29 clínicas y 89 se leen sin navegador. No se pueden volver a mirar los 4 de
+Instagram ni 2 que son la suma de doce cuotas: vencen solos.
+
 ## Google
 
 `businessplaces` guarda nombre, dirección, punto, calificación, estado, sitio y un resumen del horario, con su fecha.
@@ -124,4 +171,17 @@ puso el tipo:
 La palabra trae también vecinos de otra cosa: entra el que tiene el tipo del rubro o lo dice en el nombre, así que queda
 afuera el consultorio que se llama sólo como su dueño y Google no marcó.
 
-De 45 sitios de dentistas (40 distintos), 12 negocios publican algún precio que se puede comprobar.
+Los dentistas de todo el país, por palabra (`dentista`, `odontología`…):
+
+| | |
+| --- | --- |
+| Pedidos a Google | 1.372 búsquedas y 1.621 fichas |
+| Negocios | 1.621, contra 860 por tipo |
+| Con opiniones | 1.178; con diez o más, 514 |
+| Con sitio propio que se pudo leer | 270 |
+| Con algún precio comprobable | 47 sitios: 14 con un monto, el resto con la consulta gratis |
+| Con un monto, sumada la guía | 36 fichas |
+| Cuentas de Instagram miradas | 132: 92 activas y 6 que escribieron algún precio |
+
+Casi ninguna clínica publica cuánto cobra, y en Instagram menos. La lista entera se arma en el servidor en 19 ms (p50) y
+el mapa en 27 ms con los 1.621.

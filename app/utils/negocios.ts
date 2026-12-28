@@ -16,10 +16,20 @@ import {
   searchList,
 } from './listSearch'
 import { multiFilterLike, multiFilterList, multiFilterOf } from './multiFilter'
+import {
+  OPINION_TOPICS,
+  PRICE_MIN,
+  type PriceLevel,
+  type PriceRange,
+  isComparable,
+  opinionHighlights,
+  priceLevel,
+  priceRange,
+  valueScore,
+} from './negocioQuality'
 import { type NegocioRubro, negocioPlural, negocioServiceLabel } from './negociosRubros'
 import { pageTitle } from './pageSeo'
 import { directoryPage, pageWithinResults } from './pageWithinResults'
-import { placeScore } from './placeGoogle'
 
 export const NEGOCIOS_PATH = '/negocios-uruguay'
 export const NEGOCIOS_PER_PAGE = 24
@@ -45,18 +55,36 @@ export type NegocioPriceKind = 'precio' | 'desde' | 'parte' | 'promo' | 'mensual
 /** Un precio que el negocio publica en su propio sitio, con la frase que lo dice. */
 export interface NegocioPrice {
   service: string
+  /** Sólo en dentistas: el tratamiento de `DENTAL_TREATMENTS`, o null si no se sabe cuál es. */
+  treatment?: string | null
   label: string
   amount: number
   currency: 'UYU' | 'USD'
   kind: NegocioPriceKind
+  /** En uno cargado a mano, lo que hay que saber de él: puede faltar. */
   quote: string
   url: string
+  /** Sólo en los que se cargaron a mano para la guía de precios: el último día en que se vio escrito. */
+  seenAt?: string
 }
 export interface NegocioService {
   key: string
   /** `nombre`: lo dice su nombre en Google Maps. `sitio`: lo dice su sitio web, con esa frase. */
   from: 'nombre' | 'sitio'
   quote: string | null
+}
+/** Cuántas de las opiniones leídas hablan bien o mal de un tema (`OPINION_TOPICS`). */
+export interface OpinionTopic {
+  key: string
+  good: number
+  bad: number
+}
+/** De qué hablan sus opiniones de Google Maps, sin ningún texto. */
+export interface PlaceOpinions {
+  readAt: string
+  /** Cuántas se leyeron: a lo sumo cinco, las que Google muestra primero. */
+  read: number
+  topics: OpinionTopic[]
 }
 export interface NegocioEntry {
   placeId: string
@@ -79,6 +107,8 @@ export interface NegocioEntry {
   hours: NegocioHours | null
   services: NegocioService[]
   prices: NegocioPrice[]
+  /** Falta en lo publicado antes de que se leyeran. */
+  opinions?: PlaceOpinions | null
   /** Día en que se leyó su sitio web; null si no tiene o no se pudo leer. */
   siteReadAt: string | null
   /** Día en que Google Maps lo mostró por última vez. */
@@ -220,7 +250,7 @@ export const negocioHost = (url: string): string => new URL(url).hostname.replac
 // La búsqueda
 // ---------------------------------------------------------------------------
 
-export type NegociosFilterKey = 'departamento' | 'lugar' | 'servicio' | 'abre' | 'tiene'
+export type NegociosFilterKey = 'departamento' | 'lugar' | 'servicio' | 'opinan' | 'abre' | 'tiene'
 /** Los filtros, tal como viajan en la URL. Los de lista llevan varios valores separados por coma. */
 export type NegociosQuery = Record<NegociosFilterKey, string> & {
   q: string
@@ -238,6 +268,11 @@ export const NEGOCIOS_FILTERS: readonly { key: NegociosFilterKey; label: string;
       hint: 'Sólo aparecen los que lo dicen en su nombre o en su sitio.',
     },
     {
+      key: 'opinan',
+      label: 'Las opiniones destacan',
+      hint: 'Sólo aparecen los que tienen varias opiniones escritas en Google Maps.',
+    },
+    {
       key: 'abre',
       label: 'Abre',
       hint: 'Sólo aparecen los que tienen horario en Google Maps.',
@@ -245,7 +280,7 @@ export const NEGOCIOS_FILTERS: readonly { key: NegociosFilterKey; label: string;
     { key: 'tiene', label: 'Que tenga' },
   ]
 export const NEGOCIOS_SORTS = [
-  { value: 'destacados', title: 'Por puntaje', short: 'Puntaje' },
+  { value: 'destacados', title: 'Mejor calidad y precio', short: 'Calidad y precio' },
   { value: 'opiniones', title: 'Con más opiniones', short: 'Más opiniones' },
   { value: 'nombre', title: 'De la A a la Z', short: 'A a Z' },
 ] as const
@@ -259,6 +294,7 @@ export const NEGOCIO_OPENINGS: Readonly<Record<string, string>> = Object.freeze(
 export const NEGOCIO_FEATURES: Readonly<Record<string, string>> = Object.freeze({
   web: 'Sitio web',
   precios: 'Precios publicados',
+  gratis: 'Primera consulta sin costo',
   opiniones: 'Opiniones en Google',
 })
 const openingsOf = (hours: NegocioHours | null): string[] =>
@@ -279,7 +315,8 @@ const servicesOf = (entry: NegocioEntry): string[] => [
 ]
 const featuresOf = (entry: NegocioEntry): string[] => [
   ...(entry.website ? ['web'] : []),
-  ...(entry.prices.length ? ['precios'] : []),
+  ...(entry.prices.some(price => price.amount) ? ['precios'] : []),
+  ...(entry.prices.some(price => !price.amount) ? ['gratis'] : []),
   ...(entry.rating ? ['opiniones'] : []),
 ]
 
@@ -292,8 +329,27 @@ function placeOption(text: string | null): { value: string; label: string }[] {
   placeOptions.set(text, known)
   return [...known]
 }
+type NegociosFilter = ListFilter<NegocioEntry, NegociosFilterKey>
+/** Lo que un negocio cumple de un filtro no cambia mientras dure su documento: se calcula una vez. */
+function once({ valuesOf, ...filter }: NegociosFilter): NegociosFilter {
+  const known = new WeakMap<NegocioEntry, ReturnType<typeof valuesOf>>()
+  return {
+    ...filter,
+    valuesOf: entry => {
+      const values = known.get(entry) ?? valuesOf(entry)
+      known.set(entry, values)
+      return values
+    },
+  }
+}
+const filtersOf = new Map<string, readonly NegociosFilter[]>()
 /** Los filtros de lista de un rubro: los servicios son los suyos. */
-function listFilters(rubro: NegocioRubro): readonly ListFilter<NegocioEntry, NegociosFilterKey>[] {
+function listFilters(rubro: NegocioRubro): readonly NegociosFilter[] {
+  const known = filtersOf.get(rubro.key) ?? rubroFilters(rubro).map(once)
+  filtersOf.set(rubro.key, known)
+  return known
+}
+function rubroFilters(rubro: NegocioRubro): readonly NegociosFilter[] {
   const named = (labels: Readonly<Record<string, string>>, keys: readonly string[]) =>
     keys.map(value => ({ value, label: labels[value]! }))
   return [
@@ -310,6 +366,17 @@ function listFilters(rubro: NegocioRubro): readonly ListFilter<NegocioEntry, Neg
       valuesOf: entry =>
         servicesOf(entry).map(value => ({ value, label: negocioServiceLabel(rubro, value) })),
       labelOf: value => negocioServiceLabel(rubro, value),
+    },
+    {
+      key: 'opinan',
+      all: true,
+      order: Object.keys(OPINION_TOPICS),
+      valuesOf: entry =>
+        opinionHighlights(entry).praise.map(value => ({
+          value,
+          label: OPINION_TOPICS[value]!.good,
+        })),
+      labelOf: value => OPINION_TOPICS[value]?.good,
     },
     {
       key: 'abre',
@@ -351,6 +418,7 @@ export function negociosNormalizeQuery(
       raw.servicio,
       rubro.services.map(service => service.key)
     ),
+    opinan: multiFilterOf(raw.opinan, Object.keys(OPINION_TOPICS)),
     abre: multiFilterOf(raw.abre, Object.keys(NEGOCIO_OPENINGS)),
     tiene: multiFilterOf(raw.tiene, Object.keys(NEGOCIO_FEATURES)),
     orden: NEGOCIOS_SORTS.find(sort => sort.value === raw.orden)?.value ?? 'destacados',
@@ -390,10 +458,8 @@ export const negociosChips = (
 
 const spanish = new Intl.Collator('es')
 const byName = (a: NegocioEntry, b: NegocioEntry) => spanish.compare(a.name, b.name)
-const score = (entry: NegocioEntry) => placeScore(entry.rating, entry.reviews)
 type Compare = (a: NegocioEntry, b: NegocioEntry) => number
 const SORTERS: Record<string, Compare> = {
-  destacados: (a, b) => score(b) - score(a) || byName(a, b),
   opiniones: (a, b) => b.reviews - a.reviews || byName(a, b),
   nombre: byName,
 }
@@ -404,7 +470,8 @@ function entriesBy(snapshot: NegociosSnapshot, order: string): NegocioEntry[] {
   sortedBy.set(snapshot, orders)
   const known = orders.get(order)
   if (known) return known
-  const compare = SORTERS[order]!
+  const scores = new Map(snapshot.entries.map(entry => [entry, valueScore(snapshot, entry)]))
+  const compare = SORTERS[order] ?? ((a, b) => scores.get(b)! - scores.get(a)! || byName(a, b))
   const sorted = [...snapshot.entries].sort(
     (a, b) => Number(a.closedForNow) - Number(b.closedForNow) || compare(a, b)
   )
@@ -453,11 +520,21 @@ export interface NegocioCard {
   /** Cuántos servicios más dice tener. */
   more?: number
   prices?: Pick<NegocioPrice, 'service' | 'amount' | 'currency' | 'kind'>[]
+  /** Contra lo que publican los demás, y en qué tratamientos. */
+  level?: { level: PriceLevel; of: string[] }
+  /** Hasta tres temas de `OPINION_TOPICS`. */
+  praise?: string[]
+  complaints?: string[]
 }
 const CARD_SERVICES = 4
 const CARD_PRICES = 2
+const CARD_PRAISE = 3
 
-export function negocioCard(entry: NegocioEntry, wanted: readonly string[] = []): NegocioCard {
+export function negocioCard(
+  entry: NegocioEntry,
+  snapshot: NegociosSnapshot,
+  wanted: readonly string[] = []
+): NegocioCard {
   const first = <T>(items: readonly T[], keyOf: (item: T) => string): T[] => [
     ...items.filter(item => wanted.includes(keyOf(item))),
     ...items.filter(item => !wanted.includes(keyOf(item))),
@@ -465,6 +542,8 @@ export function negocioCard(entry: NegocioEntry, wanted: readonly string[] = [])
   const services = first(servicesOf(entry), key => key)
   const prices = first(entry.prices, price => price.service).slice(0, CARD_PRICES)
   const opens = openingsOf(entry.hours)
+  const level = priceLevel(snapshot, entry)
+  const { praise, complaints } = opinionHighlights(entry)
   return {
     id: entry.slug,
     placeId: entry.placeId,
@@ -475,6 +554,9 @@ export function negocioCard(entry: NegocioEntry, wanted: readonly string[] = [])
     lng: entry.lng,
     ...(entry.rating ? { rating: entry.rating, reviews: entry.reviews } : {}),
     ...(entry.closedForNow ? { closed: true } : {}),
+    ...(level && level.level !== 'medio' ? { level } : {}),
+    ...(praise.length ? { praise: praise.slice(0, CARD_PRAISE) } : {}),
+    ...(complaints.length ? { complaints } : {}),
     ...(opens.length ? { opens } : {}),
     ...(services.length ? { services: services.slice(0, CARD_SERVICES) } : {}),
     ...(services.length > CARD_SERVICES ? { more: services.length - CARD_SERVICES } : {}),
@@ -541,21 +623,15 @@ export interface NegociosResponse {
   unavailable: boolean
 }
 
-/** Con menos negocios que éstos un rango de precios no dice nada de los demás. */
-const PRICE_MIN = 3
 export function negociosPriceRows(
   entries: readonly NegocioEntry[],
   rubro: NegocioRubro
 ): NegociosPriceRow[] {
   return rubro.services.flatMap(({ key, label }) =>
     (['UYU', 'USD'] as const).flatMap(currency => {
-      // Una promoción, una cuota o una etapa no se comparan con el precio del trabajo entero.
       const amounts = entries.flatMap(entry => {
         const own = entry.prices.filter(
-          price =>
-            price.service === key &&
-            price.currency === currency &&
-            (price.kind === 'precio' || price.kind === 'desde')
+          price => price.service === key && price.currency === currency && isComparable(price)
         )
         return own.length ? [own.map(price => price.amount)] : []
       })
@@ -612,7 +688,7 @@ export function negociosList(
   return {
     items: found
       .slice((page - 1) * NEGOCIOS_PER_PAGE, page * NEGOCIOS_PER_PAGE)
-      .map(entry => negocioCard(entry, wanted)),
+      .map(entry => negocioCard(entry, snapshot!, wanted)),
     matched: found.length,
     page,
     perPage: NEGOCIOS_PER_PAGE,
@@ -636,7 +712,7 @@ export function negociosMap(
 ): NegociosMapResponse {
   const { found } = searchNegocios(snapshot, rubro, zone, query)
   const wanted = multiFilterList(query.servicio)
-  return { items: found.map(entry => negocioCard(entry, wanted)), total: found.length }
+  return { items: found.map(entry => negocioCard(entry, snapshot, wanted)), total: found.length }
 }
 /** El departamento que se mira, si es uno solo: hasta dónde encuadra el mapa. */
 export const negociosDepartment = (zone: NegocioZone | null, query: NegociosQuery): string | null =>
@@ -733,6 +809,10 @@ export interface NearbyNegocio {
 }
 export interface NegocioFicha {
   entry: NegocioEntry
+  /** La misma tarjeta de la lista. */
+  card: NegocioCard
+  /** Al lado de cada precio suyo, entre cuánto y cuánto lo publican todos. */
+  ranges: (PriceRange | null)[]
   nearby: NearbyNegocio[]
   sweptAt: string
 }
@@ -743,8 +823,10 @@ export function negocioFicha(snapshot: NegociosSnapshot, slug: string): NegocioF
   const others = snapshot.entries.filter(item => item !== entry && !item.closedForNow)
   return {
     entry,
+    card: negocioCard(entry, snapshot),
+    ranges: entry.prices.map(price => priceRange(snapshot, price)),
     nearby: nearestTo(others, entry, NEARBY_ON_PAGE).map(near => ({
-      entry: negocioCard(near.entry),
+      entry: negocioCard(near.entry, snapshot),
       km: near.km,
     })),
     sweptAt: snapshot.sweptAt,

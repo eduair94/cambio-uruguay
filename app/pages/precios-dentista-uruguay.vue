@@ -1,10 +1,16 @@
 <template>
-  <ContentPage :page="DENTAL_PRICES_PAGE">
+  <ContentPage :page="DENTAL_PRICES_PAGE" :faqs="faqs">
     <template #lead>
       La primera consulta es gratis en la Facultad de Odontología. En un consultorio, la Asociación
-      Odontológica Uruguaya (AOU) la pone en <strong>{{ reference('consulta') }}</strong> y las
-      clínicas que publican su precio cobran hasta <strong>{{ dentalMoney(consultaMax) }}</strong
-      >. Abajo está cada tratamiento y podés <a href="#mi-presupuesto">comparar tu presupuesto</a>.
+      Odontológica Uruguaya (AOU) la pone en <strong>{{ reference('consulta') }}</strong
+      >.
+      <template v-if="consulta?.max">
+        Las clínicas que publican su precio cobran hasta
+        <strong>{{ dentalMoney(consulta.max) }}</strong
+        >.
+      </template>
+      Abajo está cada tratamiento y podés
+      <a href="#mi-presupuesto">comparar tu presupuesto</a>.
     </template>
     <template #after>
       <p class="mb-4">
@@ -27,7 +33,7 @@
       </VAlert>
       <DataTableTools
         :headers="TREATMENT_HEADERS"
-        :items="TREATMENT_ROWS"
+        :items="treatmentRows"
         noun="tratamientos"
         noun-gender="m"
         label="los tratamientos"
@@ -77,7 +83,7 @@
         Elegí cada tratamiento y escribí lo que te pidieron. Te decimos a cuánto está de los precios
         publicados.
       </template>
-      <DentistBudgetCheck @report="seed = $event" />
+      <DentistBudgetCheck :published="clinicRows.regular" @report="seed = $event" />
     </PageSection>
 
     <PageSection
@@ -90,8 +96,8 @@
 
     <PageSection id="clinicas" title="Qué clínicas publican sus precios">
       <template #intro>
-        Los leímos el <strong>27 de diciembre de 2026</strong> en la página de cada clínica. No
-        recomendamos ninguna: están porque muestran el precio.
+        Cada precio lleva el último día que lo vimos en la página de la clínica. No recomendamos
+        ninguna: están porque muestran el precio.
       </template>
       <DataTableTools
         :headers="CLINIC_HEADERS"
@@ -105,10 +111,7 @@
             Desde <span>{{ dentalMoney(item.amount, item.currency) }}</span>
           </span>
           <span v-else>{{ dentalMoney(item.amount, item.currency) }}</span>
-          <span
-            v-if="item.kind === 'por-maxilar' || item.kind === 'por-sesion'"
-            class="dental-small"
-          >
+          <span v-if="item.kind !== 'precio' && item.kind !== 'desde'" class="dental-small">
             {{ DENTAL_KIND_LABELS[item.kind] }}
           </span>
           <span v-else-if="item.unit" class="dental-small">{{ item.unit }}</span>
@@ -117,12 +120,18 @@
           <a :href="item.url" target="_blank" rel="noopener" class="notranslate" translate="no">{{
             item.name
           }}</a>
+          <NuxtLink v-if="item.ficha" :to="localePath(item.ficha)" class="dental-small">
+            Opiniones y horario
+          </NuxtLink>
         </template>
         <template #item.address="{ item }">
           <span class="notranslate" translate="no">{{ item.address }}</span>
         </template>
         <template #item.city="{ item }">
           <span class="notranslate" translate="no">{{ item.city }}</span>
+        </template>
+        <template #item.seenAt="{ item }">
+          <span>{{ formatIsoDay(item.seenAt, locale) }}</span>
         </template>
       </DataTableTools>
       <template v-if="clinicRows.promos.length">
@@ -140,7 +149,10 @@
           </template>
           <template #item.until="{ item }">
             <span v-if="item.until">{{ formatIsoDay(item.until, locale) }}</span>
-            <span v-else class="text-medium-emphasis">No lo dice</span>
+            <span v-else class="text-medium-emphasis">Preguntá en la clínica</span>
+          </template>
+          <template #item.seenAt="{ item }">
+            <span>{{ formatIsoDay(item.seenAt, locale) }}</span>
           </template>
         </FactTable>
       </template>
@@ -189,7 +201,8 @@
           <BulletList>
             <li>La primera consulta es gratis. Después pagás según la lista de precios.</li>
             <li>
-              Una limpieza sale {{ school('limpieza') }} y un arreglo {{ school('arreglo') }}.
+              En 2026 una limpieza sale {{ school('limpieza') }} y un arreglo
+              {{ school('arreglo') }}.
             </li>
             <li>Queda en Las Heras 1925, Montevideo.</li>
             <li>
@@ -248,8 +261,8 @@
         </li>
         <li>
           <strong>Clínicas.</strong> Sólo entran las que publican el precio en su propia página, con
-          nombre y dirección. Dejamos afuera sitios que no dicen quién atiende, precios de foros y
-          listas de años anteriores.
+          nombre y dirección. Volvemos a mirar esas páginas y sacamos el precio que ya no está, la
+          promoción que terminó y lo que nadie vio en 100 días.
         </li>
         <li>
           <strong>Lectores.</strong> Mostramos la mediana y lo que pagó la mitad del medio. Nunca
@@ -276,7 +289,9 @@ import {
   DENTAL_TREATMENTS,
   dentalClinicRange,
   dentalClinicRows,
+  dentalFaqs,
   dentalMoney,
+  dentalNothingLive,
   dentalTicketTotal,
   dentalTreatment,
   FACULTY_PATIENTS_URL,
@@ -284,6 +299,8 @@ import {
   SMI_DENTAL_URL,
   type DentalClinicRow,
   type DentalQuoteRow,
+  type DentalRange,
+  type DentalTreatment,
 } from '~/utils/dentalPrices'
 import { formatIsoDay } from '~/utils/format'
 import type { DataTableToolsHeader } from '~/utils/tableTools'
@@ -293,13 +310,20 @@ const localePath = useLocalePath()
 /** Viaja del servidor al navegador: el día no puede cambiar entre los dos. */
 const today = useState('dental-prices-today', () => uruguayToday())
 const facultyExpired = computed(() => today.value > FACULTY_VALID_TO)
-const clinicRows = computed(() => dentalClinicRows(today.value))
+/** Si no contesta quedan los precios cargados a mano. */
+const { data: published } = await useFetch('/api/dentista/precios/clinicas', {
+  default: dentalNothingLive,
+})
+const clinicRows = computed(() => dentalClinicRows(today.value, published.value))
+const faqs = computed(() => dentalFaqs(clinicRows.value.regular))
+const rangeOf = (treatment: DentalTreatment) =>
+  dentalClinicRange(treatment, clinicRows.value.regular)
 /** Lo que el lector pasa de su presupuesto al formulario. */
 const seed = ref<DentalQuoteRow[] | null>(null)
 
 const reference = (key: string) => dentalMoney(dentalTreatment(key)!.aou!.amount)
 const school = (key: string) => dentalMoney(dentalTreatment(key)!.faculty!.amount)
-const consultaMax = dentalClinicRange(dentalTreatment('consulta')!)!.max
+const consulta = computed(() => rangeOf(dentalTreatment('consulta')!))
 
 const STATS = [
   { label: 'Consulta', value: reference('consulta'), note: 'Referencia de la AOU' },
@@ -308,11 +332,10 @@ const STATS = [
   { label: 'Extracción simple', value: reference('extraccion'), note: 'Referencia de la AOU' },
 ]
 
-const TREATMENT_ROWS = DENTAL_TREATMENTS.map(treatment => ({
-  ...treatment,
-  range: dentalClinicRange(treatment),
-}))
-type TreatmentRow = (typeof TREATMENT_ROWS)[number]
+type TreatmentRow = DentalTreatment & { range: DentalRange | null }
+const treatmentRows = computed<TreatmentRow[]>(() =>
+  DENTAL_TREATMENTS.map(treatment => ({ ...treatment, range: rangeOf(treatment) }))
+)
 const TREATMENT_HEADERS: DataTableToolsHeader<TreatmentRow>[] = [
   { key: 'label', title: 'Tratamiento', minWidth: 180 },
   {
@@ -355,6 +378,12 @@ const CLINIC_HEADERS: DataTableToolsHeader<DentalClinicRow>[] = [
   { key: 'address', title: 'Dirección', stack: 'prose', sortable: false, minWidth: 180 },
   { key: 'city', title: 'Ciudad' },
   { key: 'note', title: 'Qué incluye', stack: 'prose', sortable: false, minWidth: 200 },
+  {
+    key: 'seenAt',
+    title: 'Visto el',
+    text: ({ seenAt }) => formatIsoDay(seenAt, locale.value),
+    sortValue: ({ seenAt }) => Date.parse(seenAt),
+  },
 ]
 const PROMO_HEADERS = [
   { key: 'treatment', title: 'Tratamiento' },
@@ -362,6 +391,7 @@ const PROMO_HEADERS = [
   { key: 'name', title: 'Clínica' },
   { key: 'note', title: 'Condiciones', prose: true },
   { key: 'until', title: 'Hasta cuándo' },
+  { key: 'seenAt', title: 'Visto el' },
 ] as const
 
 const TICKET_ROWS = DENTAL_TICKETS.map(ticket => ({

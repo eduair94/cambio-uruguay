@@ -4,6 +4,7 @@
 import { buildSnapshot, daysBetween, isOpen, sweepIsThin } from "./build";
 import { nearbyAsker, readDetails, type PlaceDetails, type TakeCall } from "./google";
 import { belongsTo, hoursOf, placeFacts, slugFor, type LocateBarrio } from "./place";
+import { askOpinions, OPINIONS_BATCH, OPINIONS_MIN, opinionTexts } from "./opinions";
 import { askReading, readingHash } from "./reading";
 import { RUBROS, rubroOf, type Rubro } from "./rubros";
 import { ownWebsite, readSite, siteKey } from "./site";
@@ -16,9 +17,15 @@ const NEARBY_PER_MONTH = 4_000;
 /** Para no gastar el mes en dos días: el primer llenado, unas 5.000 consultas, se reparte en una semana. */
 const NEARBY_PER_DAY = 650;
 const DETAILS_PER_MONTH = 3_000;
+/** Medir el directorio desde afuera del job ya gastó de este cupo: lo que queda gratis ese mes. */
+const LEFT_IN_MONTH: Readonly<Record<string, { nearby: number; details: number }>> = { "2026-12": { nearby: 1_400, details: 2_000 } };
 const DETAILS_PER_RUN = 600;
 const READINGS_PER_DAY = 300;
 const READINGS_PER_RUN = 150;
+/** Preguntas por corrida sobre las opiniones, de a `OPINIONS_BATCH` negocios. */
+const OPINIONS_PER_RUN = 100;
+/** Las opiniones no se guardan: si Claude no las leyó en este plazo, se borran hasta la próxima ficha. */
+const UNREAD_DAYS = 14;
 const SWEEP_EVERY_DAYS = 26;
 /** Un barrido flaco se reintenta a los días que dice, según cuántos van. */
 const RETRY_SWEEP_DAYS = [3, 14];
@@ -48,9 +55,10 @@ export interface RunOptions {
   /** Sin pedidos a Google: sólo sitios, lecturas y publicación. */
   noGoogle?: boolean;
   ask?: (rubro: Rubro, take: TakeCall) => { ask: AskNearby; spent: () => boolean };
-  details?: (placeId: string) => Promise<PlaceDetails | "gone" | null>;
+  details?: (placeId: string, reviews: boolean) => Promise<PlaceDetails | "gone" | null>;
   survey?: typeof readSite;
   read?: typeof askReading;
+  opinions?: typeof askOpinions;
   wait?: (ms: number) => Promise<void>;
   log?: (line: string) => void;
 }
@@ -64,10 +72,29 @@ const failedAgain = (before: Retry | null, day: string, waits: readonly number[]
 const waiting = (retry: Retry | null, day: string): boolean => !!retry && retry.after > day;
 
 /** Lo que se sabe del negocio, con lo que Google dice hoy. */
-export const refreshed = (before: BusinessPlace | undefined, facts: NonNullable<ReturnType<typeof placeFacts>>, taken: Set<string>, sweep: string): BusinessPlace => {
+export const refreshed = (
+  before: BusinessPlace | undefined,
+  facts: NonNullable<ReturnType<typeof placeFacts>>,
+  taken: Set<string>,
+  sweep: string
+): BusinessPlace => {
   const slug = before?.slug ?? slugFor(facts, taken);
   taken.add(slug);
-  return { details: null, site: null, reading: null, detailsRetry: null, siteRetry: null, readingRetry: null, ...before, ...facts, slug, sweep, firstSeen: before?.firstSeen ?? facts.seenAt };
+  return {
+    details: null,
+    site: null,
+    reading: null,
+    opinions: null,
+    unread: null,
+    detailsRetry: null,
+    siteRetry: null,
+    readingRetry: null,
+    ...before,
+    ...facts,
+    slug,
+    sweep,
+    firstSeen: before?.firstSeen ?? facts.seenAt,
+  };
 };
 
 /** El rubro que hoy se barre: el que quedó sin cerrar, si no el más atrasado. */
@@ -87,7 +114,7 @@ async function dueRubro(store: Store, day: string, only?: string): Promise<Rubro
 async function sweep(rubro: Rubro, options: RunOptions, take: TakeCall, log: (line: string) => void): Promise<boolean> {
   const { store, day } = options;
   const saved = await store.state(rubro.key);
-  const startedAt = saved.state ? saved.startedAt ?? day : day;
+  const startedAt = saved.state ? (saved.startedAt ?? day) : day;
   const known = new Map((await store.places(rubro.key)).map(place => [place.placeId, place]));
   const taken = new Set([...known.values()].map(place => place.slug));
   const google = (options.ask ?? ((which, permit) => nearbyAsker(options.googleBase, which, permit)))(rubro, take);
@@ -112,7 +139,9 @@ async function sweep(rubro: Rubro, options: RunOptions, take: TakeCall, log: (li
   });
   const found = [...known.values()].filter(place => place.sweep === startedAt && place.status !== "ajeno").length;
   if (end.pending.length) {
-    log(`${rubro.key}: el barrido sigue en la próxima corrida (${found} negocios, faltan ${end.pending.length} cuadrados${end.outage ? "; Google no contesta" : ""})`);
+    log(
+      `${rubro.key}: el barrido sigue en la próxima corrida (${found} negocios, faltan ${end.pending.length} cuadrados${end.outage ? "; Google no contesta" : ""})`
+    );
     return !end.outage;
   }
   const down = end.failed * 10 > end.leaves.length;
@@ -137,7 +166,10 @@ function detailsQueue(places: readonly BusinessPlace[], states: ReadonlyMap<stri
   const rank = (place: BusinessPlace): number => (missing(place) ? 0 : place.details ? 2 : 1);
   const turn = (place: BusinessPlace): number => RUBROS.findIndex(rubro => rubro.key === place.rubro);
   return places
-    .filter(place => isOpen(place) && !waiting(place.detailsRetry, day) && (missing(place) || !place.details || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS))
+    .filter(
+      place =>
+        isOpen(place) && !waiting(place.detailsRetry, day) && (missing(place) || !place.details || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS)
+    )
     .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? turn(a) - turn(b) : 0) || b.reviews - a.reviews);
 }
 
@@ -147,14 +179,19 @@ const moved = (place: BusinessPlace, { placeId, name, types }: PlaceDetails, kno
   return (!!name && !belongsTo(rubro, name, types)) || (placeId !== place.placeId && known.has(`${place.rubro} ${placeId}`));
 };
 
-async function lookUpDetails(queue: readonly BusinessPlace[], known: ReadonlySet<string>, options: RunOptions, take: TakeCall): Promise<{ read: number; down: boolean }> {
+async function lookUpDetails(
+  queue: readonly BusinessPlace[],
+  known: ReadonlySet<string>,
+  options: RunOptions,
+  take: TakeCall
+): Promise<{ read: number; down: boolean }> {
   const { day } = options;
-  const ask = options.details ?? (placeId => readDetails(options.googleBase, placeId));
+  const ask = options.details ?? ((placeId, reviews) => readDetails(options.googleBase, placeId, reviews));
   let read = 0;
   let inARow = 0;
   for (const place of queue.slice(0, DETAILS_PER_RUN)) {
     if (inARow >= OUTAGE || !(await take("details"))) break;
-    const details = await ask(place.placeId);
+    const details = await ask(place.placeId, place.reviews >= OPINIONS_MIN);
     if (details) {
       inARow = 0;
       read++;
@@ -171,6 +208,10 @@ async function lookUpDetails(queue: readonly BusinessPlace[], known: ReadonlySet
       if (siteOf(place.details?.website) !== siteOf(details.website)) Object.assign(place, { site: null, reading: null, siteRetry: null, readingRetry: null });
       place.status = details.status === "CLOSED_TEMPORARILY" ? "cerrado-por-ahora" : "abierto";
       place.details = { readAt: day, website: details.website, hours: hoursOf(details.hours, day) };
+      const texts = opinionTexts(details.reviews);
+      place.unread = texts && { since: day, texts };
+      // Quedaron muy pocas escritas: lo contado antes ya no las describe.
+      if (!texts) place.opinions = null;
       place.seenAt = day;
     }
     await options.store.savePlaces([place]);
@@ -197,7 +238,9 @@ async function readSites(groups: ReturnType<typeof bySite>, options: RunOptions)
   const survey = options.survey ?? readSite;
   const due = groups.filter(({ places }) => {
     const site = places.find(place => place.site)?.site;
-    return (!site || daysBetween(site.readAt, day) >= SITE_EVERY_DAYS || places.some(place => !place.site)) && !places.some(place => waiting(place.siteRetry, day));
+    return (
+      (!site || daysBetween(site.readAt, day) >= SITE_EVERY_DAYS || places.some(place => !place.site)) && !places.some(place => waiting(place.siteRetry, day))
+    );
   });
   let read = 0;
   const lane = async (): Promise<void> => {
@@ -221,7 +264,10 @@ async function readSites(groups: ReturnType<typeof bySite>, options: RunOptions)
 async function readWithClaude(groups: ReturnType<typeof bySite>, options: RunOptions): Promise<{ asked: number; read: number }> {
   const read = options.read ?? askReading;
   const stale = groups
-    .filter(({ places: [{ site, reading, readingRetry, rubro }] }) => !!site?.pages.length && !waiting(readingRetry, options.day) && reading?.hash !== readingHash(rubro, site.pages))
+    .filter(
+      ({ places: [{ site, reading, readingRetry, rubro }] }) =>
+        !!site?.pages.length && !waiting(readingRetry, options.day) && reading?.hash !== readingHash(rubro, site.pages)
+    )
     // Los que ya fallaron, al final: dos que nunca contestan no pueden tapar a los demás.
     .sort((a, b) => (a.places[0].readingRetry?.tries ?? 0) - (b.places[0].readingRetry?.tries ?? 0));
   let asked = 0;
@@ -245,13 +291,52 @@ async function readWithClaude(groups: ReturnType<typeof bySite>, options: RunOpt
   return { asked, read: done };
 }
 
+/** Lo que dicen las opiniones recién traídas, contado. El texto se borra al leerlo o al vencer. */
+async function readOpinions(places: readonly BusinessPlace[], options: RunOptions): Promise<number> {
+  const { day, store } = options;
+  const ask = options.opinions ?? askOpinions;
+  const pending = places.filter(place => place.unread && isOpen(place));
+  const expired = places.filter(place => place.unread && (!isOpen(place) || daysBetween(place.unread.since, day) > UNREAD_DAYS));
+  for (const place of expired) place.unread = null;
+  if (expired.length) await store.savePlaces(expired);
+  const batches = RUBROS.flatMap(rubro => {
+    const own = pending.filter(place => place.rubro === rubro.key && place.unread).sort((a, b) => b.reviews - a.reviews);
+    return Array.from({ length: Math.ceil(own.length / OPINIONS_BATCH) }, (_, index) => own.slice(index * OPINIONS_BATCH, (index + 1) * OPINIONS_BATCH));
+  });
+  let read = 0;
+  let silent = 0;
+  for (let asked = 0; batches.length && asked < OPINIONS_PER_RUN && silent < 2 && Date.now() < options.until; asked++) {
+    if (!(await store.take(`readings.${day}`, READINGS_PER_DAY))) break;
+    const batch = batches.shift()!;
+    const counted = await ask(
+      batch[0].rubro,
+      batch.map(place => place.unread!.texts),
+      day
+    );
+    silent = counted ? 0 : silent + 1;
+    if (!counted) continue;
+    // Una tanda que contestó cualquier cosa se pregunta de a uno; el que solo tampoco se entiende queda sin contar.
+    if (counted === "unusable" && batch.length > 1) {
+      batches.push(...batch.map(place => [place]));
+      continue;
+    }
+    batch.forEach((place, index) => Object.assign(place, { unread: null, opinions: counted === "unusable" ? null : counted[index] }));
+    if (counted !== "unusable") read += batch.length;
+    await store.savePlaces(batch);
+  }
+  return read;
+}
+
 /** Devuelve false si algo falló y hay que mirarlo (la corrida sale con 1). */
 export async function runNegocios(options: RunOptions): Promise<boolean> {
   const { store, day, now } = options;
   const log = options.log ?? ((line: string) => console.log(`[negocios] ${line}`));
   const month = day.slice(0, 7);
+  const cap = LEFT_IN_MONTH[month] ?? { nearby: NEARBY_PER_MONTH, details: DETAILS_PER_MONTH };
   const take: TakeCall = async kind =>
-    kind === "nearby" ? (await store.take(`calls.${day}.nearby`, NEARBY_PER_DAY)) && store.take(`calls.${month}.nearby`, NEARBY_PER_MONTH) : store.take(`calls.${month}.details`, DETAILS_PER_MONTH);
+    kind === "nearby"
+      ? (await store.take(`calls.${day}.nearby`, NEARBY_PER_DAY)) && store.take(`calls.${month}.nearby`, cap.nearby)
+      : store.take(`calls.${month}.details`, cap.details);
   let ok = true;
 
   const swept = new Set<string>();
@@ -273,11 +358,19 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
       // El primer barrido lleva días: lo encontrado sale mientras se completa.
       const sweptAt = state.sweptAt ?? (state.state ? day : null);
       if (!sweptAt) continue;
-      const snapshot = buildSnapshot(places.filter(place => place.rubro === rubro.key), rubro, sweptAt, now, day);
+      const snapshot = buildSnapshot(
+        places.filter(place => place.rubro === rubro.key),
+        rubro,
+        sweptAt,
+        now,
+        day
+      );
       if (!snapshot.entries.length) continue;
       await store.publish(snapshot);
       const having = (what: (entry: (typeof snapshot.entries)[number]) => unknown): number => snapshot.entries.filter(what).length;
-      report(`${rubro.key}: ${snapshot.entries.length} publicados, ${having(entry => entry.website)} con sitio, ${having(entry => entry.services.length)} con servicios, ${having(entry => entry.prices.length)} con precios`);
+      report(
+        `${rubro.key}: ${snapshot.entries.length} publicados, ${having(entry => entry.website)} con sitio, ${having(entry => entry.services.length)} con servicios, ${having(entry => entry.prices.length)} con precios, ${having(entry => entry.opinions)} con opiniones leídas`
+      );
     }
   };
   // Lo recién barrido sale ya: los sitios web pueden llevar otra media hora.
@@ -293,7 +386,8 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   const groups = bySite(places);
   const sites = await readSites(groups, options);
   const claude = await readWithClaude(groups, options);
-  log(`${sites} sitios web leídos; Claude leyó ${claude.read} de ${claude.asked}`);
+  const opinions = await readOpinions(places, options);
+  log(`${sites} sitios web leídos; opiniones de ${opinions} negocios; Claude leyó ${claude.read} de ${claude.asked}`);
 
   await publish(log);
   return ok;

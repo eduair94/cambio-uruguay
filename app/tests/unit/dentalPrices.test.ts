@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { RUBROS } from '../../../classes/negocios/rubros'
 import { contentPageIssues } from '../../utils/contentPage'
 import {
-  compareDentalQuote,
+  compareDentalQuote as compareQuote,
   DENTAL_CLINICS,
   DENTAL_MIN_REPORTS,
   DENTAL_PRICES_PAGE,
@@ -10,10 +10,12 @@ import {
   DENTAL_TREATMENTS,
   dentalAmountIsPlausible,
   dentalBudget,
-  dentalClinicRange,
+  dentalClinicRange as clinicRange,
   dentalClinicRows,
+  dentalFaqs,
   dentalGap,
   dentalMoney,
+  dentalPriceId,
   dentalReportMonths,
   dentalReportsOf,
   dentalReportSummary,
@@ -22,12 +24,20 @@ import {
   DENTAL_TICKET_IVA,
   DENTAL_TICKET_MONTH,
   MSP_PAGE_URL,
+  type DentalCheck,
+  type DentalLivePrice,
+  type DentalQuoteRow,
   type DentalReport,
+  type DentalTreatment,
 } from '../../utils/dentalPrices'
 import { MUTUALISTA_COST_SOURCE, MUTUALISTA_COSTS } from '../../utils/mutualistaCosts'
 import { mutualistaDisplayName, mutualistaPageSlugs } from '../../utils/mutualistaPages'
 
 const TODAY = '2026-12-27'
+/** Lo publicado hoy sin nada del directorio. */
+const { regular: PUBLISHED } = dentalClinicRows(TODAY)
+const compareDentalQuote = (row: DentalQuoteRow) => compareQuote(row, PUBLISHED)
+const dentalClinicRange = (treatment: DentalTreatment) => clinicRange(treatment, PUBLISHED)
 const plain = (text: string) => text.replaceAll('\u00A0', ' ')
 const PRICES = DENTAL_TREATMENTS.flatMap(treatment =>
   treatment.clinics.map(price => ({ treatment, price }))
@@ -35,14 +45,12 @@ const PRICES = DENTAL_TREATMENTS.flatMap(treatment =>
 
 /** Leídas y descartadas: sin dentista identificado, un foro, vencidas o de antes de mediados de 2025. */
 const EXCLUDED = [
-  'dentistamontevideo.com.uy',
   'brackets.com.uy',
   'dentistas.uy',
   'cuantomecuesta',
   'reddit.com',
   'asse.com.uy',
   'implantesyortodoncia.com.uy',
-  'implantesdentalesmontevideo.com',
 ]
 
 describe('los datos', () => {
@@ -83,9 +91,9 @@ describe('los datos', () => {
       const owner = byKey.get(key === 'brackets-control' ? 'plan' : service)!
       expect(band, key).toEqual(owner.band)
     }
-    // Todos los servicios con precio tienen su tratamiento, menos el plan mensual.
+    // Todos los servicios con precio tienen su tratamiento.
     const covered = new Set(DENTAL_TREATMENTS.map(({ service }) => service))
-    expect(services.map(({ key }) => key).filter(key => !covered.has(key))).toEqual(['plan'])
+    expect(services.map(({ key }) => key).filter(key => !covered.has(key))).toEqual([])
   })
 
   it('todo precio publicado entra en la banda que se le exige a un lector', () => {
@@ -155,22 +163,22 @@ describe('el ticket de la mutualista', () => {
 describe('el rango de las clínicas', () => {
   it('deja afuera las promociones y los precios por maxilar o por sesión', () => {
     expect(dentalClinicRange(dentalTreatment('limpieza')!)).toEqual({
-      min: 1700,
+      min: 1200,
       max: 2500,
-      count: 2,
+      count: 7,
       from: false,
     })
     expect(dentalClinicRange(dentalTreatment('blanqueamiento-consultorio')!)).toMatchObject({
-      min: 7800,
+      min: 6500,
       max: 8500,
     })
     expect(dentalClinicRange(dentalTreatment('implante-corona')!)).toEqual({
       min: 48000,
-      max: 48000,
-      count: 1,
+      max: 58500,
+      count: 3,
       from: true,
     })
-    expect(dentalClinicRange(dentalTreatment('carillas')!)).toBeNull()
+    expect(dentalClinicRange(dentalTreatment('carillas')!)).toMatchObject({ count: 1 })
   })
 
   it('una promoción con fecha desaparece cuando termina', () => {
@@ -179,6 +187,169 @@ describe('el rango de las clínicas', () => {
     expect(names('2027-02-01')).not.toContain('Espacio Dental')
     const { regular } = dentalClinicRows(TODAY)
     expect(regular.some(({ kind }) => kind === 'promo')).toBe(false)
+  })
+})
+
+describe('los precios se mantienen al día', () => {
+  const PUNTO = 'https://www.puntoodontologico.com/precios/'
+  const live = (over: Partial<DentalLivePrice> = {}): DentalLivePrice => ({
+    service: 'limpieza',
+    treatment: 'limpieza',
+    label: 'Limpieza con ultrasonido',
+    amount: 1_900,
+    currency: 'UYU',
+    kind: 'precio',
+    url: PUNTO,
+    readAt: '2027-01-10',
+    name: 'Punto Odontológico Cordón',
+    address: 'Guayabos 1753',
+    city: 'Montevideo',
+    ficha: '/negocios-uruguay/dentistas/local/punto-odontologico-cordon',
+    ...over,
+  })
+  const check = (over: Partial<DentalCheck> = {}): DentalCheck => ({
+    id: dentalPriceId('limpieza', { clinic: 'punto', amount: 1_700 }),
+    askedAt: '2027-01-15',
+    okAt: '2027-01-15',
+    misses: 0,
+    ...over,
+  })
+  const rows = (today: string, prices: DentalLivePrice[] = [], checks: DentalCheck[] = []) =>
+    dentalClinicRows(today, { live: prices, checks })
+  const cleaning = (today: string, prices?: DentalLivePrice[], checks?: DentalCheck[]) =>
+    rows(today, prices, checks).regular.filter(
+      ({ service, host }) => service === 'limpieza' && host === 'puntoodontologico.com'
+    )
+
+  it('el precio que leyó el directorio reemplaza al cargado a mano, con su fecha y su ficha', () => {
+    expect(cleaning('2027-01-20', [live()])).toMatchObject([
+      {
+        amount: 1_900,
+        seenAt: '2027-01-10',
+        name: 'Punto Odontológico',
+        ficha: expect.stringContaining('/local/punto-odontologico-cordon'),
+      },
+    ])
+    const { regular } = rows('2027-01-20', [live({ amount: 9_000 })])
+    expect(clinicRange(dentalTreatment('limpieza')!, regular)).toMatchObject({
+      min: 1_200,
+      max: 9_000,
+      count: 7,
+    })
+  })
+
+  it('un precio del directorio más viejo que el nuestro no lo tapa', () => {
+    const old = live({ readAt: '2026-12-20' })
+    expect(cleaning('2027-01-20', [old])).toMatchObject([{ amount: 1_700 }])
+    // La revisión semanal lo volvió a ver después de que el directorio leyera otro.
+    expect(cleaning('2027-01-20', [live()], [check()])).toMatchObject([{ amount: 1_700 }])
+    const before = check({ askedAt: '2027-01-08', okAt: '2027-01-08' })
+    expect(cleaning('2027-01-20', [live()], [before])).toMatchObject([{ amount: 1_900 }])
+  })
+
+  it('una consulta de niños leída como consulta confirma la nuestra y no suma otra fila', () => {
+    const { regular } = rows('2027-01-20', [
+      live({
+        service: 'consulta',
+        treatment: 'ninos',
+        amount: 1_800,
+        url: 'https://www.cadosalto.uy/consulta',
+      }),
+    ])
+    const own = regular.filter(({ host }) => host === 'cadosalto.uy')
+    expect(own.filter(({ amount }) => amount === 1_800)).toMatchObject([
+      { key: 'ninos', seenAt: '2027-01-10' },
+    ])
+    expect(own.filter(({ key }) => key === 'consulta')).toMatchObject([{ amount: 1_200 }])
+  })
+
+  it('una promoción cargada a mano que terminó no vuelve por el directorio', () => {
+    const again = live({
+      service: 'protesis',
+      treatment: 'protesis-parcial',
+      amount: 2_990,
+      kind: 'promo',
+      url: 'https://espaciodental.uy/',
+    })
+    const amounts = (today: string) =>
+      rows(today, [{ ...again, readAt: '2027-01-30' }]).promos.map(({ amount }) => amount)
+    expect(amounts('2027-01-31').filter(amount => amount === 2_990)).toHaveLength(1)
+    expect(amounts('2027-02-01')).not.toContain(2_990)
+  })
+
+  it('si leyó el mismo monto lo confirma: queda una fila, con lo que ya sabíamos', () => {
+    // Aunque el directorio no sepa decir qué tratamiento es.
+    const same = live({ amount: 1_700, treatment: null, kind: 'parte' })
+    expect(cleaning('2027-01-20', [same])).toMatchObject([
+      { amount: 1_700, kind: 'precio', seenAt: '2027-01-10', note: expect.stringMatching(/Sarro/) },
+    ])
+  })
+
+  it('una parte del trabajo no reemplaza al precio entero, y sola se muestra sin entrar al rango', () => {
+    const part = live({ kind: 'parte', amount: 900 })
+    expect(cleaning('2027-01-20', [part])).toMatchObject([{ amount: 1_700 }])
+    const other = { ...part, url: 'https://otra.uy/', name: 'Otra' }
+    const { regular } = rows('2027-01-20', [other])
+    expect(regular).toContainEqual(expect.objectContaining({ name: 'Otra', kind: 'parte' }))
+    expect(clinicRange(dentalTreatment('limpieza')!, regular)).toMatchObject({ min: 1_200 })
+  })
+
+  it('una promoción del directorio va con las promociones', () => {
+    const { regular, promos } = rows('2027-01-20', [live({ kind: 'promo', amount: 990 })])
+    expect(promos.some(({ amount }) => amount === 990)).toBe(true)
+    expect(regular.some(({ amount }) => amount === 990)).toBe(false)
+  })
+
+  it('un trabajo que no se reconoce sale con el nombre que le da la clínica y no se compara', () => {
+    const odd = live({ treatment: null, label: 'Limpieza profunda', url: 'https://otra.uy/' })
+    expect(rows('2027-01-20', [odd]).regular).toContainEqual(
+      expect.objectContaining({ key: null, treatment: 'Limpieza profunda' })
+    )
+  })
+
+  it('sale de la página cuando faltó en dos revisiones seguidas, no en una', () => {
+    const okAt = '2027-01-01'
+    expect(cleaning('2027-01-20', [], [check({ okAt, misses: 1 })])).toHaveLength(1)
+    const gone = check({ okAt, misses: 2 })
+    expect(cleaning('2027-01-20', [], [gone])).toEqual([])
+    // Una lectura de esa misma página anterior a la revisión no lo revive; una posterior, sí.
+    const { url } = dentalTreatment('limpieza')!.clinics.find(({ clinic }) => clinic === 'punto')!
+    const same = live({ amount: 1_700, url })
+    expect(cleaning('2027-01-20', [same], [gone])).toEqual([])
+    // En otra página de la clínica sigue escrito.
+    expect(cleaning('2027-01-20', [live({ amount: 1_700 })], [gone])).toHaveLength(1)
+    expect(cleaning('2027-01-20', [{ ...same, readAt: '2027-01-18' }], [gone])).toHaveLength(1)
+  })
+
+  it('a los 100 días sin verlo vence, lo haya cargado quien lo haya cargado', () => {
+    // Cargado el 27 de diciembre: el día 100 es el 6 de abril.
+    expect(cleaning('2027-04-06')).toHaveLength(1)
+    expect(cleaning('2027-04-07')).toEqual([])
+    expect(cleaning('2027-04-07', [], [check()])).toMatchObject([{ seenAt: '2027-01-15' }])
+    // Una página que no contesta deja la fecha donde estaba.
+    expect(cleaning('2027-04-26', [], [check({ askedAt: '2027-04-23' })])).toEqual([])
+    expect(cleaning('2027-04-21', [live()])).toEqual([])
+    const { regular, promos } = rows('2028-01-01')
+    expect([...regular, ...promos]).toEqual([])
+    expect(clinicRange(dentalTreatment('limpieza')!, regular)).toBeNull()
+    expect(compareQuote({ treatment: 'limpieza', amount: 1, currency: 'UYU' }, regular)).toEqual(
+      expect.objectContaining({ clinics: null })
+    )
+  })
+
+  it('las respuestas de las preguntas dicen lo publicado hoy', () => {
+    const answer = (id: string, prices = PUBLISHED) =>
+      plain(dentalFaqs(prices).find(faq => faq.id === id)!.answer)
+    expect(answer('brackets')).toContain(
+      'Por cada control, 7 clínicas publican entre $ 1.500 y $ 2.500.'
+    )
+    expect(answer('conducto')).toContain('2 clínicas publican entre $ 6.200 y $ 6.600.')
+    expect(answer('implante')).toContain(
+      'Con la corona, 3 clínicas publican entre $ 48.000 y $ 58.500.'
+    )
+    expect(answer('implante')).toContain('Sin la corona, una clínica publica US$ 615.')
+    expect(answer('consulta')).toContain('4 clínicas publican su precio: va de gratis a $ 1.200.')
+    for (const { id } of DENTAL_PRICES_PAGE.faqs!) expect(answer(id!, [])).not.toMatch(/publica/)
   })
 })
 
@@ -201,7 +372,7 @@ describe('¿es caro mi presupuesto?', () => {
     expect(row.reference).toEqual({ amount: 2853, gap: { percent: 20, direction: 'encima' } })
     expect(row.clinics!.gap).toEqual({ percent: 37, direction: 'encima' })
     expect(compareDentalQuote(quote('limpieza', 2000))!.clinics!.gap).toBeNull()
-    expect(compareDentalQuote(quote('limpieza', 1530))!.clinics!.gap).toEqual({
+    expect(compareDentalQuote(quote('limpieza', 1080))!.clinics!.gap).toEqual({
       percent: 10,
       direction: 'debajo',
     })
@@ -227,13 +398,16 @@ describe('¿es caro mi presupuesto?', () => {
   })
 
   it('el total compara sólo las filas que tienen referencia', () => {
-    const budget = dentalBudget([
-      quote('consulta', 1_235),
-      quote('limpieza', 2_853),
-      quote('corona', 20_000),
-      quote('implante', 900, 'USD'),
-      quote('limpieza', null),
-    ])
+    const budget = dentalBudget(
+      [
+        quote('consulta', 1_235),
+        quote('limpieza', 2_853),
+        quote('corona', 20_000),
+        quote('implante', 900, 'USD'),
+        quote('limpieza', null),
+      ],
+      PUBLISHED
+    )
     expect(budget.totals).toEqual({ UYU: 24_088, USD: 900 })
     expect(budget.compared).toEqual({
       count: 2,
@@ -242,7 +416,7 @@ describe('¿es caro mi presupuesto?', () => {
       gap: { percent: 0, direction: 'igual' },
     })
     expect(budget.withoutReference).toBe(2)
-    expect(dentalBudget([quote('corona', 20_000)]).compared).toBeNull()
+    expect(dentalBudget([quote('corona', 20_000)], PUBLISHED).compared).toBeNull()
   })
 
   it('escribe los montos con su moneda', () => {

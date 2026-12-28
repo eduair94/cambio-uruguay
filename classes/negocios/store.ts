@@ -1,5 +1,6 @@
 // Dónde guarda el job. `Store` es lo único que `run.ts` conoce de la base: los tests usan `memoryStore`.
-import { BusinessDirectoryModel, BusinessMetaModel, BusinessPlaceModel } from "../models/BusinessDirectory";
+import { BusinessDirectoryModel, BusinessMetaModel, BusinessPlaceModel, DentalPriceCheckModel } from "../models/BusinessDirectory";
+import type { DentalCheckDoc } from "./dentalCheck";
 import type { BusinessMeta, BusinessPlace, NegociosSnapshot, RubroState } from "./types";
 
 export const blankState = (): RubroState => ({ sweptAt: null, sweptFrom: null, found: 0, startedAt: null, state: null, plan: [], thin: null });
@@ -12,12 +13,18 @@ export interface Store {
   /** Anota uno más y dice si entra en el tope. Se anota ANTES de pedir: lo que se cae también se paga. */
   take(counter: `calls.${string}.${"nearby" | "details"}` | `readings.${string}`, max: number): Promise<boolean>;
   publish(snapshot: NegociosSnapshot): Promise<void>;
+  /** La última revisión de los precios de dentista cargados a mano (dentalCheck.ts). */
+  dentalCheck(): Promise<DentalCheckDoc | null>;
+  saveDentalCheck(doc: DentalCheckDoc): Promise<void>;
 }
 
 const KEY = "uy";
 export const mongoStore: Store = {
   async state(rubro) {
-    const meta = await BusinessMetaModel.findOne({ key: KEY }).select({ [`rubros.${rubro}`]: 1 }).lean<BusinessMeta>().exec();
+    const meta = await BusinessMetaModel.findOne({ key: KEY })
+      .select({ [`rubros.${rubro}`]: 1 })
+      .lean<BusinessMeta>()
+      .exec();
     return { ...blankState(), ...meta?.rubros?.[rubro] };
   },
   async saveState(rubro, state) {
@@ -32,23 +39,35 @@ export const mongoStore: Store = {
     );
   },
   async take(counter, max) {
-    const meta = await BusinessMetaModel.findOneAndUpdate({ key: KEY }, { $inc: { [counter]: 1 } }, { upsert: true, returnDocument: "after" }).select({ calls: 1, readings: 1 }).lean().exec();
+    const meta = await BusinessMetaModel.findOneAndUpdate({ key: KEY }, { $inc: { [counter]: 1 } }, { upsert: true, returnDocument: "after" })
+      .select({ calls: 1, readings: 1 })
+      .lean()
+      .exec();
     const value = counter.split(".").reduce<any>((node, part) => node?.[part], meta);
     return Number(value) <= max;
   },
   async publish(snapshot) {
     await BusinessDirectoryModel.updateOne({ key: snapshot.key }, { $set: snapshot }, { upsert: true });
   },
+  dentalCheck: () => DentalPriceCheckModel.findOne({ key: KEY }).lean<DentalCheckDoc>().exec(),
+  async saveDentalCheck(doc) {
+    await DentalPriceCheckModel.updateOne({ key: KEY }, { $set: doc }, { upsert: true });
+  },
 };
 
 /** El mismo contrato en memoria, para `--dry-run` y los tests. */
-export function memoryStore(seed: readonly BusinessPlace[] = []): Store & { published: Map<string, NegociosSnapshot>; saved: Map<string, BusinessPlace>; counters: Map<string, number> } {
+export function memoryStore(
+  seed: readonly BusinessPlace[] = []
+): Store & { published: Map<string, NegociosSnapshot>; saved: Map<string, BusinessPlace>; counters: Map<string, number> } {
   const saved = new Map(seed.map(place => [`${place.rubro} ${place.placeId}`, place]));
   const states = new Map<string, RubroState>();
   const counters = new Map<string, number>();
   const published = new Map<string, NegociosSnapshot>();
+  let checked: DentalCheckDoc | null = null;
   return {
-    saved, counters, published,
+    saved,
+    counters,
+    published,
     state: async rubro => structuredClone(states.get(rubro) ?? blankState()),
     saveState: async (rubro, state) => void states.set(rubro, structuredClone(state)),
     places: async rubro => [...saved.values()].filter(place => place.rubro === rubro).map(place => structuredClone(place)),
@@ -58,5 +77,7 @@ export function memoryStore(seed: readonly BusinessPlace[] = []): Store & { publ
       return counters.get(counter)! <= max;
     },
     publish: async snapshot => void published.set(snapshot.key, structuredClone(snapshot)),
+    dentalCheck: async () => structuredClone(checked),
+    saveDentalCheck: async doc => void (checked = structuredClone(doc)),
   };
 }

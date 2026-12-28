@@ -17,7 +17,14 @@ export interface Watched {
   stamp?: string;
 }
 
-const app = (maxDays: number, collection: string, key: string | undefined, what: string, stamp?: string): Watched => ({ db: "app", collection, key, maxDays, what, stamp });
+const app = (maxDays: number, collection: string, key: string | undefined, what: string, stamp?: string): Watched => ({
+  db: "app",
+  collection,
+  key,
+  maxDays,
+  what,
+  stamp,
+});
 const api = (maxDays: number, collection: string, key: string | undefined, what: string): Watched => ({ db: "api", collection, key, maxDays, what });
 
 export const WATCHED: readonly Watched[] = [
@@ -74,6 +81,7 @@ export const WATCHED: readonly Watched[] = [
   app(10, "residencialessnapshots", "uy", "residenciales"),
   app(3, "businessdirectories", undefined, "directorio de negocios"),
   ...RUBROS.map(({ key }) => app(40, "businessdirectories", key, `${key} de Google Maps`, "sweptAt")),
+  app(3, "dentalpricechecks", "uy", "revisión de los precios de dentista", "checkedAt"),
   app(10, "usefulappssnapshots", "uy", "apps útiles"),
   app(10, "incubatedprojectmetas", "uy", "ideas para retomar"),
   app(2, "emprendimientometas", "current", "emprendimientos de Instagram"),

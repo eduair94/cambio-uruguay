@@ -74,7 +74,7 @@
               En la Facultad de Odontología es gratis.
             </li>
             <li v-else-if="row.treatment.faculty">
-              La Facultad de Odontología cobra
+              En 2026, la Facultad de Odontología cobra
               <strong>{{
                 dentalMoney(row.treatment.faculty.amount, row.treatment.currency)
               }}</strong
@@ -138,15 +138,20 @@
 import {
   dentalBudget,
   dentalMoney,
+  type DentalClinicRow,
   type DentalComparison,
   type DentalQuoteRow,
 } from '~/utils/dentalPrices'
 import type { DentalEditableRow } from './PriceRows.vue'
 
+const props = defineProps<{
+  /** Los precios normales que hoy publica la página, para el rango de las clínicas. */
+  published: readonly DentalClinicRow[]
+}>()
 defineEmits<{ report: [rows: DentalQuoteRow[]] }>()
 
 const rows = ref<DentalEditableRow[]>([{ id: 1, treatment: null, amount: null, currency: 'UYU' }])
-const budget = computed(() => dentalBudget(rows.value))
+const budget = computed(() => dentalBudget(rows.value, props.published))
 /** Lo comparado, para pasarlo al formulario si el lector lo pide. */
 const filledRows = computed<DentalQuoteRow[]>(() =>
   budget.value.rows.map(({ treatment, amount, currency }) => ({

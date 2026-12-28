@@ -18,6 +18,8 @@ export const NEGOCIO_OPT_OUT: ReadonlySet<string> = new Set<string>([]);
 
 export const daysBetween = (from: string, to: string): number => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 /** Los que se publican y se siguen mirando. */
+/** Lo que decía la gente hace más de medio año ya no se cuenta: la ficha se relee a los 90 días. */
+const OPINIONS_DAYS = 180;
 export const isOpen = ({ status }: Pick<BusinessPlace, "status">): boolean => status === "abierto" || status === "cerrado-por-ahora";
 export const sweepIsThin = (found: number, before: number): boolean => found < before * THIN;
 
@@ -30,11 +32,22 @@ export function entryOf(place: BusinessPlace, rubro: Rubro, day: string): Negoci
   const reading = site && daysBetween(site.readAt, day) <= READING_DAYS && place.reading?.hash === readingHash(rubro.key, site.pages) ? place.reading : null;
   const { services, prices } = acceptReading(reading, rubro, site?.pages ?? [], day, site?.readAt);
   const said = new Set(services.map(service => service.key));
-  const named = rubro.services.filter(service => !said.has(service.key) && service.name?.test(name)).map(({ key }) => ({ key, from: "nombre" as const, quote: null }));
+  const named = rubro.services
+    .filter(service => !said.has(service.key) && service.name?.test(name))
+    .map(({ key }) => ({ key, from: "nombre" as const, quote: null }));
   const order = rubro.services.map(service => service.key);
   return {
-    placeId: place.placeId, slug: place.slug, name: place.name, address: place.address, locality: place.locality, department: place.department,
-    barrio: place.barrio, lat: place.lat, lng: place.lng, rating: place.rating, reviews: place.reviews,
+    placeId: place.placeId,
+    slug: place.slug,
+    name: place.name,
+    address: place.address,
+    locality: place.locality,
+    department: place.department,
+    barrio: place.barrio,
+    lat: place.lat,
+    lng: place.lng,
+    rating: place.rating,
+    reviews: place.reviews,
     closedForNow: place.status === "cerrado-por-ahora",
     website,
     instagram: linked.instagram ?? site?.instagram ?? null,
@@ -42,6 +55,7 @@ export function entryOf(place: BusinessPlace, rubro: Rubro, day: string): Negoci
     hours: place.details?.hours ?? null,
     services: [...services, ...named].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)),
     prices,
+    opinions: place.opinions?.topics.length && daysBetween(place.opinions.readAt, day) <= OPINIONS_DAYS ? place.opinions : null,
     siteReadAt: reading ? site!.readAt : null,
     seenAt: place.seenAt,
   };

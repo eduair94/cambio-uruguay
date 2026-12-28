@@ -46,12 +46,12 @@
 
     <slot name="foot">
       <FaqSection
-        v-if="page.faqs?.length"
-        :items="faqs"
+        v-if="questions.length"
+        :items="questions"
         heading="Preguntas frecuentes"
         class="cu-gap-below"
       >
-        <slot name="faq" :items="faqs"><FaqPanels :items="faqs" /></slot>
+        <slot name="faq" :items="questions"><FaqPanels :items="questions" /></slot>
       </FaqSection>
       <PageNextSteps v-if="page.related?.length" :links="page.related" class="cu-gap-below" />
       <PageSources
@@ -65,14 +65,19 @@
 
 <script setup lang="ts">
 import type { ContentPageMeta } from '~/utils/contentPage'
+import type { FaqItem } from '~/utils/faqAnswers'
 import { pageTrail } from '~/utils/pageSeo'
 
-const props = defineProps<{ page: ContentPageMeta }>()
+const props = defineProps<{
+  page: ContentPageMeta
+  /** The page's questions with today's figures, when an answer depends on data. */
+  faqs?: readonly FaqItem[]
+}>()
+const questions = computed(() => [...(props.faqs ?? props.page.faqs ?? [])])
 
 const localePath = useLocalePath()
 const { canonicalUrl } = usePageSeo(() => props.page)
 
-const faqs = computed(() => [...(props.page.faqs ?? [])])
 /** The same trail the JSON-LD declares: the reader and the search engine see one. */
 const crumbs = computed(() => {
   const trail = pageTrail(props.page)

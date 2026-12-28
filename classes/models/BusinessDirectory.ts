@@ -3,6 +3,7 @@
 // (espejo: app/server/models/BusinessDirectory.ts).
 import { Schema } from "mongoose";
 import { appModel } from "../appdb";
+import type { DentalCheckDoc } from "../negocios/dentalCheck";
 import type { BusinessMeta, BusinessPlace, NegociosSnapshot } from "../negocios/types";
 
 const { Mixed } = Schema.Types;
@@ -28,6 +29,8 @@ const BusinessPlaceSchema = new Schema(
     details: { type: Mixed, default: null },
     site: { type: Mixed, default: null },
     reading: { type: Mixed, default: null },
+    opinions: { type: Mixed, default: null },
+    unread: { type: Mixed, default: null },
     detailsRetry: { type: Mixed, default: null },
     siteRetry: { type: Mixed, default: null },
     readingRetry: { type: Mixed, default: null },
@@ -57,6 +60,18 @@ const BusinessDirectorySchema = new Schema(
   { timestamps: true }
 );
 
+/** La revisión de los precios de /precios-dentista-uruguay (espejo: app/server/models/DentalPriceCheck.ts). */
+const DentalPriceCheckSchema = new Schema(
+  {
+    key: { type: String, required: true, unique: true },
+    checkedAt: { type: String, required: true },
+    prices: { type: [Mixed], default: [] },
+    lists: { type: [Mixed], default: [] },
+  },
+  { timestamps: true }
+);
+
 export const BusinessPlaceModel = appModel<BusinessPlace>("BusinessPlace", BusinessPlaceSchema, "businessplaces");
 export const BusinessMetaModel = appModel<BusinessMeta>("BusinessMeta", BusinessMetaSchema, "businessmetas");
 export const BusinessDirectoryModel = appModel<NegociosSnapshot>("BusinessDirectory", BusinessDirectorySchema, "businessdirectories");
+export const DentalPriceCheckModel = appModel<DentalCheckDoc & { key: string }>("DentalPriceCheck", DentalPriceCheckSchema, "dentalpricechecks");

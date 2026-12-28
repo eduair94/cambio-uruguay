@@ -13,6 +13,7 @@ import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { uyDay } from "./classes/armadores/build";
 import { BusinessPlaceModel } from "./classes/models/BusinessDirectory";
+import { checkDentalPrices } from "./classes/negocios/dentalCheck";
 import { RUBROS, rubroOf } from "./classes/negocios/rubros";
 import { runNegocios } from "./classes/negocios/run";
 import { memoryStore, mongoStore } from "./classes/negocios/store";
@@ -45,8 +46,9 @@ async function main(): Promise<void> {
   const area = areaLocator(zones.map(zone => ({ id: zone.officialCode, geometry: zone.geometry })));
   const now = new Date();
   const memory = memoryStore();
+  const store = dryRun ? memory : mongoStore;
   const ok = await runNegocios({
-    store: dryRun ? memory : mongoStore,
+    store,
     googleBase: GOOGLE_BASE,
     locate: (lng, lat) => INE_DISPLAY_NAMES[area(lng, lat) ?? ""] ?? null,
     now,
@@ -55,6 +57,12 @@ async function main(): Promise<void> {
     only,
     noGoogle: dryRun && !process.argv.includes("--refresh"),
   });
+  try {
+    console.log(`[negocios] ${await checkDentalPrices({ store, day: uyDay(now), now })}`);
+  } catch (error) {
+    // El directorio ya salió: de una revisión que no corre avisa classes/freshness.
+    console.warn("[negocios] precios de dentista:", error instanceof Error ? error.message : error);
+  }
   const json = argOf("json");
   if (dryRun && json) (await import("fs")).writeFileSync(json, JSON.stringify(Object.fromEntries(memory.published), null, 2));
   process.exit(ok ? 0 : 1);

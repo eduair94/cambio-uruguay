@@ -75,6 +75,7 @@ import {
   negociosQueryParams,
   negociosQueryWithout,
 } from '~/utils/negocios'
+import { OPINION_TOPICS } from '~/utils/negocioQuality'
 import { negocioPlural } from '~/utils/negociosRubros'
 import { directoryPageCount } from '~/utils/pageWithinResults'
 
@@ -90,6 +91,7 @@ const chips = computed(() => negociosChips(rubro, query.value, payload.value.fac
 const track = useTrack()
 const TRACKED = {
   servicio: rubro.services.map(service => service.key),
+  opinan: Object.keys(OPINION_TOPICS),
   abre: Object.keys(NEGOCIO_OPENINGS),
   tiene: Object.keys(NEGOCIO_FEATURES),
 }

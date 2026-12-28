@@ -14,6 +14,7 @@ import {
   negocioMapsUrl,
   negocioPath,
 } from '~/utils/negocios'
+import { OPINION_TOPICS } from '~/utils/negocioQuality'
 import { type NegocioRubro, negocioServiceLabel } from '~/utils/negociosRubros'
 
 const props = withDefaults(
@@ -68,6 +69,21 @@ const opens = computed(() => {
         <span v-if="NEGOCIO_PRICE_KINDS[price.kind]">{{ NEGOCIO_PRICE_KINDS[price.kind] }}</span>
       </li>
     </ul>
+    <p v-if="entry.level" class="ng-card__said">
+      <span v-if="entry.level.level === 'bajo'" class="text-medium-emphasis"
+        >Cobra menos que la mayoría:</span
+      >
+      <span v-else class="text-medium-emphasis">Cobra más que la mayoría:</span>
+      <span v-for="label in entry.level.of" :key="label">{{ label }}</span>
+    </p>
+    <p v-if="entry.praise" class="ng-card__said">
+      <span class="text-medium-emphasis">Destacan:</span>
+      <span v-for="key in entry.praise" :key="key">{{ OPINION_TOPICS[key]?.good }}</span>
+    </p>
+    <p v-if="entry.complaints" class="ng-card__said">
+      <span class="text-medium-emphasis">Se quejan:</span>
+      <span v-for="key in entry.complaints" :key="key">{{ OPINION_TOPICS[key]?.bad }}</span>
+    </p>
     <p v-if="entry.address" translate="no">{{ entry.address }}</p>
     <ul v-if="opens.length" class="ng-card__opens cu-list-reset" aria-label="Cuándo abre">
       <li v-for="key in opens" :key="key">
@@ -140,6 +156,14 @@ const opens = computed(() => {
 .ng-card__closed {
   color: var(--cu-warning-ink);
   font-weight: 600;
+}
+.ng-card__said {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.ng-card__said > span:not(:first-child, :last-child)::after {
+  content: ' ·';
 }
 .ng-card__prices {
   display: grid;

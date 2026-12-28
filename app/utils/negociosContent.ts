@@ -60,8 +60,15 @@ export function negociosFaq(rubro: NegocioRubro): FaqItem[] {
     {
       id: 'orden',
       question: `¿En qué orden salen ${many}?`,
-      answer:
-        'Por el puntaje de Google Maps, teniendo en cuenta cuántas opiniones tiene. Así, un negocio con una sola opinión de 5 no queda antes que uno con cien opiniones y 4,8. El orden se puede cambiar.',
+      answer: [
+        'Por calidad y precio. La calidad es el puntaje de Google Maps, que pesa más cuantas más opiniones tiene: un negocio con una sola opinión de 5 no queda antes que uno con cien opiniones y 4,8. Después suben un poco los que tienen opiniones que hablan bien del precio.',
+        ...(rubro.key === 'dentistas'
+          ? [
+              'También suben los que publican precios más bajos que la mayoría y bajan los que cobran más.',
+            ]
+          : []),
+        'El orden se puede cambiar.',
+      ].join(' '),
     },
     HOW_OFTEN,
     PAID,

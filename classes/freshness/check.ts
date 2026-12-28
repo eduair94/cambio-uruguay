@@ -1,6 +1,7 @@
 import { isStale, type BcuRateTable } from "../bcurates/table";
 import { LOAN_LENDERS, REFINANCING } from "../loans/catalog";
 import type { LoanRatesDoc } from "../loans/store";
+import type { ListCheck } from "../negocios/dentalCheck";
 import type { Watched } from "./registry";
 
 const DAY_MS = 86_400_000;
@@ -12,8 +13,7 @@ type Doc = Record<string, unknown>;
 const stampsOf = ({ stamp }: Pick<Watched, "stamp">) => (stamp ? [stamp] : STAMPS);
 
 /** The fields worth reading: several of these documents weigh megabytes. */
-export const stampProjection = (watched: Pick<Watched, "stamp">): Record<string, 1> =>
-  Object.fromEntries(stampsOf(watched).map(path => [path, 1]));
+export const stampProjection = (watched: Pick<Watched, "stamp">): Record<string, 1> => Object.fromEntries(stampsOf(watched).map(path => [path, 1]));
 
 const at = (doc: Doc | null, path: string): unknown => path.split(".").reduce<unknown>((part, field) => (part as Doc | null | undefined)?.[field], doc);
 
@@ -53,7 +53,24 @@ const RATE_DAYS = 30;
 export function staleInside({ rates }: Pick<LoanRatesDoc, "rates">, table: Pick<BcuRateTable, "vigenteDesde"> | null, now: Date): string[] {
   const lenders = [...LOAN_LENDERS, ...REFINANCING].flatMap(({ id }) => {
     const { scrapedAt } = rates[id] ?? {};
-    return scrapedAt && now.getTime() - Date.parse(scrapedAt) > RATE_DAYS * DAY_MS ? [`tasa de ${id}: última lectura comprobada el ${scrapedAt.slice(0, 10)}`] : [];
+    return scrapedAt && now.getTime() - Date.parse(scrapedAt) > RATE_DAYS * DAY_MS
+      ? [`tasa de ${id}: última lectura comprobada el ${scrapedAt.slice(0, 10)}`]
+      : [];
   });
-  return table && isStale(table, now) ? [...lenders, `topes de usura: rigen desde el ${table.vigenteDesde}, el BCU ya tendría que haber publicado otros`] : lenders;
+  return table && isStale(table, now)
+    ? [...lenders, `topes de usura: rigen desde el ${table.vigenteDesde}, el BCU ya tendría que haber publicado otros`]
+    : lenders;
+}
+
+/** The official page is read every week: a month without finding any list there means it moved. */
+const LIST_DAYS = 40;
+
+/** The official price lists of the dentist guide are typed by hand: say when there is a newer one or ours ended. */
+export function staleLists(lists: readonly ListCheck[], now: Date): string[] {
+  const today = now.toISOString().slice(0, 10);
+  return lists.flatMap(({ label, newer, validTo, seenAt }) => {
+    if (newer) return [`${label}: hay una edición más nueva, ${newer}`];
+    if (validTo && today > validTo) return [`${label}: la que usamos regía hasta el ${validTo}`];
+    return seenAt && now.getTime() - Date.parse(seenAt) <= LIST_DAYS * DAY_MS ? [] : [`${label}: ya no la encontramos en su página oficial`];
+  });
 }

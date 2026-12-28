@@ -113,9 +113,12 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
             :headers="[
               { key: 'label', title: 'Servicio' },
               { key: 'amount', title: 'Precio' },
+              ...(data.ranges.some(Boolean)
+                ? [{ key: 'range', title: 'Lo que publican todos' }]
+                : []),
               { key: 'quote', title: 'Qué dice su sitio', prose: true },
             ]"
-            :items="entry.prices"
+            :items="prices"
             caption="Precios que publica este negocio"
           >
             <template #item.amount="{ item }">
@@ -125,8 +128,24 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
                 {{ NEGOCIO_PRICE_KINDS[item.kind] }}</span
               >
             </template>
+            <template #item.range="{ item }">
+              <template v-if="item.range">
+                de <strong>{{ negocioAmount({ ...item, amount: item.range.low }) }}</strong> a
+                <strong>{{ negocioAmount({ ...item, amount: item.range.high }) }}</strong>
+                <span class="ng-home__label text-medium-emphasis"
+                  >en {{ item.range.total }} {{ negocioPlural(rubro) }}</span
+                >
+              </template>
+              <template v-else>Sin comparación</template>
+            </template>
             <template #item.quote="{ item }">
-              <span>«{{ item.quote }}»</span>
+              <template v-if="item.seenAt">
+                <span v-if="item.quote" class="ng-home__label">{{ item.quote }}</span>
+                <span class="ng-home__label"
+                  >Lo vimos el <span>{{ formatIsoDay(item.seenAt, 'es') }}</span></span
+                >
+              </template>
+              <span v-else>«{{ item.quote }}»</span>
               <a
                 :href="item.url"
                 target="_blank"
@@ -163,6 +182,25 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
               <span v-else>En su nombre</span>
             </template>
           </FactTable>
+        </PageSection>
+
+        <PageSection v-if="topics.length" id="de-que-hablan" title="De qué hablan sus opiniones">
+          <template #intro>
+            Una IA leyó las <strong>{{ entry.opinions!.read }}</strong> opiniones escritas que
+            Google Maps muestra primero, el <span>{{ opinionsDay }}</span
+            >. Contamos cuántas hablan bien y cuántas mal de cada tema. No son todas: tiene
+            <strong>{{ entry.reviews.toLocaleString('es-UY') }}</strong
+            >.
+          </template>
+          <FactTable
+            :headers="[
+              { key: 'topic', title: 'Tema' },
+              { key: 'good', title: 'Hablan bien' },
+              { key: 'bad', title: 'Hablan mal' },
+            ]"
+            :items="topics"
+            caption="De qué hablan las opiniones de este negocio"
+          />
         </PageSection>
 
         <PageSection v-if="entry.rating" id="opiniones" title="Opiniones en Google Maps">
@@ -215,7 +253,6 @@ import {
   type NegocioFicha,
   negocioAmount,
   negocioBusinessNode,
-  negocioCard,
   negocioDescription,
   negocioHost,
   negocioIndexable,
@@ -230,6 +267,7 @@ import {
   negociosRubroPath,
   negociosZonePath,
 } from '~/utils/negocios'
+import { OPINION_TOPICS } from '~/utils/negocioQuality'
 import { NEGOCIOS_SOURCES } from '~/utils/negociosContent'
 import { negocioPlural, negocioRubro } from '~/utils/negociosRubros'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
@@ -261,7 +299,23 @@ const siteDay = computed(() => {
   const day = entry.value?.siteReadAt
   return day ? formatIsoDay(day.slice(0, 10), 'es') : ''
 })
-const own = computed(() => entry.value && negocioCard(entry.value))
+const opinionsDay = computed(() => {
+  const day = entry.value?.opinions?.readAt
+  return day ? formatIsoDay(day.slice(0, 10), 'es') : ''
+})
+const topics = computed(() =>
+  (entry.value?.opinions?.topics ?? []).flatMap(({ key, good, bad }) => {
+    const topic = OPINION_TOPICS[key]
+    return topic ? [{ topic: topic.label, good, bad }] : []
+  })
+)
+const prices = computed(() =>
+  (entry.value?.prices ?? []).map((price, index) => ({
+    ...price,
+    range: data.value!.ranges[index],
+  }))
+)
+const own = computed(() => data.value?.card ?? null)
 const opens = computed(() => own.value?.opens ?? [])
 const services = computed(() => negocioServiceQuotes(rubro, entry.value?.services ?? []))
 const networks = computed(() =>

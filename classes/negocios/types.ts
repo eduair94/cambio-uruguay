@@ -42,6 +42,20 @@ export interface NegocioService {
   quote: string | null;
 }
 
+/** Cuántas de las opiniones leídas hablan bien o mal de un tema (`OPINION_TOPICS`). */
+export interface OpinionTopic {
+  key: string;
+  good: number;
+  bad: number;
+}
+/** De qué hablan sus opiniones de Google Maps, sin ningún texto. */
+export interface PlaceOpinions {
+  readAt: string;
+  /** Cuántas opiniones escritas se leyeron: a lo sumo cinco, las que Google elige. */
+  read: number;
+  topics: OpinionTopic[];
+}
+
 /** Una ficha publicada. */
 export interface NegocioEntry {
   placeId: string;
@@ -65,6 +79,7 @@ export interface NegocioEntry {
   hours: NegocioHours | null;
   services: NegocioService[];
   prices: NegocioPrice[];
+  opinions: PlaceOpinions | null;
   /** Día en que se leyó su sitio web; null si no tiene o no se pudo leer. */
   siteReadAt: string | null;
   /** Día en que Google Maps lo mostró por última vez. */
@@ -115,13 +130,11 @@ export interface BusinessPlace {
   sweep: string;
   /** Sitio, horario y estado de su ficha: un pedido de Place Details cada varios meses. */
   details: { readAt: string; website: string | null; hours: NegocioHours | null } | null;
-  site: {
-    readAt: string;
-    pages: SitePages;
-    instagram: string | null;
-    facebook: string | null;
-  } | null;
+  site: { readAt: string; pages: SitePages; instagram: string | null; facebook: string | null } | null;
   reading: SiteReading | null;
+  opinions: PlaceOpinions | null;
+  /** Las opiniones que esperan a Claude, desde qué día. Se borran al leerlas. */
+  unread: { since: string; texts: string[] } | null;
   /** Lo que no contestó, por paso. */
   detailsRetry: Retry | null;
   siteRetry: Retry | null;

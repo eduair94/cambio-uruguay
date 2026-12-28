@@ -13,8 +13,11 @@ import {
   negociosNormalizeQuery,
 } from '../../utils/negocios'
 import { type NegocioRubro, negocioRubro } from '../../utils/negociosRubros'
+import { uruguayToday } from '../../utils/bankosTerms'
+import { withDentalPrices } from '../../utils/dentalDirectory'
 import { BusinessDirectoryModel } from '../models/BusinessDirectory'
 import { connectDb } from './db'
+import { knownDentalChecks, readDentalChecks } from './dentalChecks'
 
 const MEMO_MS = 5 * 60_000
 const memo = new Map<string, { snapshot: NegociosSnapshot; at: number }>()
@@ -34,14 +37,21 @@ export async function readNegocios(rubro: Pick<NegocioRubro, 'key'>) {
   const known = memo.get(rubro.key)
   if (known && Date.now() - known.at < MEMO_MS) return known.snapshot
   try {
-    const snapshot = (await readPreview(rubro.key)) ?? (await readSnapshot(rubro.key))
-    if (!snapshot) return null
+    const read = (await readPreview(rubro.key)) ?? (await readSnapshot(rubro.key))
+    if (!read) return null
+    const snapshot = rubro.key === 'dentistas' ? await withGuidePrices(read) : read
     memo.set(rubro.key, { snapshot, at: Date.now() })
     return snapshot
   } catch (error) {
     console.warn(`[negocios] no se pudo leer ${rubro.key}`, error)
     return known?.snapshot ?? null
   }
+}
+
+/** Los dentistas llevan además los precios que cargó a mano la guía de precios. */
+async function withGuidePrices(snapshot: NegociosSnapshot): Promise<NegociosSnapshot> {
+  const checks = await readDentalChecks().catch(knownDentalChecks)
+  return withDentalPrices(snapshot, checks, uruguayToday())
 }
 
 async function readSnapshot(key: string): Promise<NegociosSnapshot | null> {
