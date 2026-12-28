@@ -46,7 +46,7 @@ const groups = computed(() => evBars(props.columns))
 <style scoped>
 .ev-bars {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: var(--cu-card-gap);
 }
 .ev-bars__group {

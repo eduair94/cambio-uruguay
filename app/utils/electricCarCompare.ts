@@ -801,6 +801,9 @@ export function evBars(columns: readonly EvColumn[]): EvBarGroup[] {
 
 // -- The table ---------------------------------------------------------------------------------------
 
+/** In a 90 px column the price breaks after «US$», never inside the figure. */
+const tablePrice = (usd: number): string => formatCarUsd(usd).replace(NBSP, ' ')
+
 export function evTableRows(columns: readonly EvColumn[]): CompareRow[] {
   const row = (
     group: string,
@@ -825,7 +828,7 @@ export function evTableRows(columns: readonly EvColumn[]): CompareRow[] {
     (column: EvColumn): CompareCell =>
       `${approx(column)}${column.range[use]}${NBSP}km`
   return [
-    row('Precio y patente', 'precio', 'Precio 0 km', column => formatCarUsd(column.priceUsd), {
+    row('Precio y patente', 'precio', 'Precio 0 km', column => tablePrice(column.priceUsd), {
       prefer: 'min',
       value: column => column.priceUsd,
       bestLabel: 'Menor',
@@ -975,7 +978,7 @@ export const evTableColumns = (
     key: column.model.slug,
     name: `${column.model.brand} ${column.name}`,
     shortName: column.name,
-    detail: formatCarUsd(column.priceUsd),
+    detail: tablePrice(column.priceUsd),
     image: column.photo,
     to: to(column.model),
   }))

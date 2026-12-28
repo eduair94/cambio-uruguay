@@ -241,6 +241,10 @@ describe('lo que se dibuja', () => {
     expect(text('high')).not.toContain('no frena sola')
   })
 
+  it('en la tabla el precio se parte después de US$, no en la cifra', () => {
+    expect(evTableRows(every)[0]!.cells[0]).toBe('US$ 30.990')
+  })
+
   it('las barras y la tabla tienen un valor por auto', () => {
     for (const group of evBars(every)) {
       expect(group.bars).toHaveLength(every.length)
