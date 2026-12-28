@@ -73,7 +73,7 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
     issuerName: 'MiDinero',
     status: 'open',
     startedAt: '2026-12-20',
-    updatedAt: '2026-12-27',
+    updatedAt: '2026-12-28',
     title: 'Sin app ni web por un ciberataque',
     summary:
       'MiDinero sufrió un ciberataque y falla desde el 20 de diciembre de 2026. La empresa y el Banco Central dicen que los saldos no fueron afectados. La plataforma vuelve de a poco y no hay fecha para la app.',
