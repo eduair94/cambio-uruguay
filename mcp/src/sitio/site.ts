@@ -6,7 +6,7 @@
 import { compact, isoDay, truncate } from "../format.js";
 import type { ToolOutput } from "../output.js";
 import { UserInputError } from "../output.js";
-import { TTL, type SiteApi } from "../site.js";
+import { SiteError, TTL, type SiteApi } from "../site.js";
 
 interface NavHit {
   title: string;
@@ -108,12 +108,22 @@ export async function searchSite(site: SiteApi, input: { query: string; limit?: 
   };
 }
 
+const NO_TEXT =
+  "No tengo el texto de esa página, y eso no quiere decir que no exista: las fichas de avisos y de negocios no se leen con read_page. " +
+  "Usá los datos que ya devolvió la búsqueda de su directorio o, si es una guía, buscala con search_site. No digas que la página no existe.";
+
 export async function readPage(site: SiteApi, input: { page: string; offset?: number }): Promise<ToolOutput> {
   const page = input.page.trim();
   if (!page) throw new UserInputError("Pasá la URL o la ruta de una página de cambio-uruguay.com.");
   if (/^https?:\/\//i.test(page) && !/^https?:\/\/(www\.)?cambio-uruguay\.com(\/|$)/i.test(page))
     throw new UserInputError("read_page sólo lee páginas de cambio-uruguay.com.");
-  const res = await site.get<PageResponse>("/api/site/page", { path: page, offset: input.offset ?? 0 }, { ttlMs: TTL.catalog });
+  const res = await site
+    .get<PageResponse>("/api/site/page", { path: page, offset: input.offset ?? 0 }, { ttlMs: TTL.catalog })
+    .catch((error: unknown) => {
+      // The nightly text index leaves out the page of each listing: missing here is not "gone".
+      if (error instanceof SiteError && error.status === 404) throw new SiteError(404, NO_TEXT);
+      throw error;
+    });
   const read = isoDay(res.crawledAt ?? undefined);
   const lines = [
     `# ${res.title}`,

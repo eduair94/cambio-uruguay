@@ -95,9 +95,11 @@ describe("read_page", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("passes a missing page through as a site error", async () => {
+  it("says a page without text is not a page that does not exist", async () => {
     const { site } = fakeSite({ "/api/site/page": new SiteError(404, "No existe o ya no está publicado en cambio-uruguay.com.") });
-    await expect(readPage(site, { page: "/no-existe" })).rejects.toBeInstanceOf(SiteError);
+    const failed = readPage(site, { page: "/residenciales-para-adultos-mayores-uruguay/residencial/uno" });
+    await expect(failed).rejects.toBeInstanceOf(SiteError);
+    await expect(failed).rejects.toThrow(/no quiere decir que no exista/);
   });
 });
 
