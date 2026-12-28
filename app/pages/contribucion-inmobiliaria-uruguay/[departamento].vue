@@ -102,6 +102,38 @@ completa.
         </p>
       </template>
 
+      <template v-if="dept.calculation.minimums">
+        <h3 class="cu-block-title mb-2">
+          Lo mínimo que se paga en {{ dept.calculation.minimums.year }}
+        </h3>
+        <VTable density="comfortable" class="cu-mobile-cards ci-table mb-3">
+          <thead>
+            <tr>
+              <th>Tributo</th>
+              <th>Cómo se calcula</th>
+              <th class="text-right">Mínimo por año</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in dept.calculation.minimums.rows" :key="row.name">
+              <td data-label="Tributo" class="font-weight-bold">{{ row.name }}</td>
+              <td data-label="Cómo se calcula">{{ row.basis }}</td>
+              <td data-label="Mínimo por año" class="text-right font-weight-bold cu-num">
+                {{ pesos(row.amount) }}
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
+        <p class="ci-text mb-2">
+          Sumando los tres que paga todo padrón, ninguna factura baja de
+          <strong>{{ pesos(minimumYearlyBill(dept.calculation.minimums.rows)) }}</strong> por año
+          antes de descuentos y exoneraciones.
+        </p>
+        <p class="ci-small cu-ink-soft mb-4">
+          Fuente: <ContribucionSourceLink :source="source(dept.calculation.minimums.source)" long />
+        </p>
+      </template>
+
       <p v-if="ejemplo" class="ci-text cu-links mb-0">
         Un padrón con un valor imponible de {{ pesos(ejemplo.valorImponible) }} paga
         <strong>{{ pesos(ejemplo.impuesto) }}</strong> por la escala, antes de los adicionales y de
@@ -110,9 +142,16 @@ completa.
       </p>
       <p v-else class="ci-text cu-links mb-0">
         Por qué cada intendencia tiene su escala, y qué es el valor imponible, está en
-        <NuxtLink :to="localePath(CI_HUB_PATH)">la página nacional de la contribución</NuxtLink>. El
-        de tu padrón sale en la cédula catastral:
-        <NuxtLink :to="localePath('/valor-catastral-uruguay')">cómo sacarla</NuxtLink>.
+        <NuxtLink :to="localePath(CI_HUB_PATH)">la página nacional de la contribución</NuxtLink>.
+        <template v-if="dept.calculation.ownValuation">
+          El de tu padrón lo da el catastro de la intendencia: no es el valor de la
+          <NuxtLink :to="localePath('/valor-catastral-uruguay')">cédula catastral</NuxtLink>
+          nacional.
+        </template>
+        <template v-else>
+          El de tu padrón sale en la cédula catastral:
+          <NuxtLink :to="localePath('/valor-catastral-uruguay')">cómo sacarla</NuxtLink>.
+        </template>
       </p>
     </section>
 
@@ -266,6 +305,7 @@ import {
   ciDeptSource,
   getCiDepartamento,
   listCiDepartamentos,
+  minimumYearlyBill,
 } from '~/utils/propertyTaxDepartments'
 import type { FaqItem } from '~/utils/faqAnswers'
 
