@@ -84,7 +84,37 @@ async function readButton(page: Page) {
   }, TRIGGER)
 }
 
+/** How far the button of the crumbs ends from the inner edge of a directory's frame, where its grid
+ *  ends (`expectGridFillsFrame` in repuestos.spec.ts). The frame and not the grid: without a database
+ *  a directory draws no results. */
+async function gapToFrame(page: Page) {
+  return page.evaluate(() => {
+    const container = document.querySelector('.container_custom--wide > .v-container')
+    const button = document.querySelector('.page-crumbs .share-trigger')
+    if (!container || !button) return null
+    const inner =
+      container.getBoundingClientRect().right - parseFloat(getComputedStyle(container).paddingRight)
+    return Math.round(inner - button.getBoundingClientRect().right)
+  })
+}
+
 test.describe.configure({ mode: 'parallel' })
+
+// The crumbs of a directory were capped at the 1224px of its text, so on a wide screen the button
+// floated 500px short of the grid, in line with nothing (owner, 2026-12-28).
+for (const route of ['/computadoras-usadas-uruguay', '/autos-usados-uruguay']) {
+  test(`compartir termina donde termina la grilla en ${route}`, async ({ page }) => {
+    for (const width of [1440, 2000]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(route, { waitUntil: 'load' })
+      await expect
+        .poll(async () => Math.abs((await gapToFrame(page)) ?? 999), {
+          message: `${route} a ${width}px`,
+        })
+        .toBeLessThanOrEqual(1)
+    }
+  })
+}
 
 for (const route of routes) {
   test(`compartir en ${route}`, async ({ page }) => {
