@@ -119,6 +119,9 @@ describe("searchRentals", () => {
     expect(calls[0]!.query).toMatchObject({ components: "country:UY" });
     expect(calls[1]!.query).toMatchObject({ refLat: -34.9, sort: "distancia" });
     expect((out.data.items as Array<{ key: string }>).map((i) => i.key)).toEqual(["near"]);
+    // The link travels: it must not tell anybody where the person lives or works.
+    expect(out.data.filtersInLink).toBe(false);
+    expect(out.data.siteUrl).toBe("https://cambio-uruguay.com/alquileres-uruguay?availability=hide_multiple");
   });
 
   it("takes coordinates in near without geocoding them", async () => {

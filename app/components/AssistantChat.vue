@@ -324,7 +324,6 @@ import {
   PUTER_MODELS,
   PuterChatError,
   loadPuter,
-  messageText,
   puterError,
   runPuterTurn,
   toOpenAiTools,
@@ -919,14 +918,8 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
     })
   // Outside the site: the links of the conversation and, if the visitor turned it on, a search engine.
   const links = new LinkBook()
-  links.add(
-    question,
-    ...before.flatMap(turn => [
-      turn.question,
-      turn.answer?.text,
-      ...(turn.answer?.trace ?? []).map(message => messageText(message)),
-    ])
-  )
+  links.add(question, ...before.map(turn => turn.question))
+  links.addFound(before.map(turn => turn.answer?.blocks))
   const web = props.workspace
     ? null
     : createWebTurn({
@@ -961,7 +954,7 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
         }
       )
       calls.push({ name, args, data: result.data, isError: result.isError })
-      if (!outside) links.add(result.text)
+      if (!outside && !result.isError) links.addFound(result.data, args)
       settle(result.isError ? 'error' : 'done')
       return result
     } catch (e) {

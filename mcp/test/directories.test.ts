@@ -48,12 +48,12 @@ describe("directoryParams", () => {
   const params = (key: DirectoryKey, input: object) => directoryParams(DIRECTORIES_BY_KEY[key], { directory: key, ...input });
 
   it("translates the shared arguments to the names of each directory", () => {
-    expect(params("motos", { text: " honda  wave ", department: "canelones", maxPrice: 2000, sort: "cheapest", filters: ["tipo=calle,scooter", "bajo=sí"] })).toEqual({
+    expect(params("motos", { text: " honda  wave ", department: "canelones", maxPrice: 2000, sort: "cheapest", filters: ["tipo=scooter", "bajo=sí"] })).toEqual({
       q: "honda wave",
       departamento: "Canelones",
       precioMaxUsd: 2000,
       sort: "price_asc",
-      tipo: "calle,scooter",
+      tipo: "scooter",
       bajo: "1",
     });
     expect(params("ventas", { department: "Montevideo", minPrice: 100000 })).toEqual({ department: "Montevideo", minPrice: 100000 });
@@ -76,10 +76,25 @@ describe("filters the site would drop in silence", () => {
   const params = (key: DirectoryKey, filters: string[], more = {}) => directoryParams(directoryOf(key), { directory: key, filters, ...more });
 
   it("reads a number as people write it and refuses what is not one", () => {
-    expect(params("motos", ["kmMax=60.000 km", "anioDesde=2015"])).toEqual({ kmMax: "60000", anioDesde: "2015" });
-    expect(params("ventas", ["minYield=4,5"])).toEqual({ minYield: "4.5" });
+    expect(params("motos", ["kmMax=60.000 km", "anioDesde=2015"])).toEqual({ kmMax: 60000, anioDesde: 2015 });
+    expect(params("ventas", ["minYield=4,5"])).toEqual({ minYield: 4.5 });
     expect(() => params("motos", ["kmMax=pocos"])).toThrow(/va un número entre 0 y 1\.000\.000/);
     expect(() => params("motos", ["anioDesde=15"])).toThrow(/va un número entre 1\.950/);
+  });
+
+  it("refuses two options where the page reads one", () => {
+    expect(() => params("motos", ["tipo=scooter,enduro"])).toThrow(/una sola opción por búsqueda/);
+    expect(params("depositos-alquiler", ["tipo=galpon,deposito"])).toEqual({ tipo: "galpon,deposito" });
+  });
+
+  it("writes a place the way the page reads it", async () => {
+    expect(params("residenciales", ["lugar=Ciudad de la Costa"])).toEqual({ lugar: "ciudad-de-la-costa" });
+    const answer = { entries: [{ name: "Ana", base: { barrio: "Punta Carretas" } }, { name: "Luis", base: { barrio: "Buceo" } }] };
+    const ask = (barrio: string) => searchDirectory(fakeSite({ "/api/armadores": answer }).site, { directory: "armadores", filters: [`barrio=${barrio}`] });
+    const out = await ask("punta-carretas");
+    expect(out.data).toMatchObject({ total: 1, filtersInLink: true });
+    expect(new URL(out.data.siteUrl as string).searchParams.get("barrio")).toBe("Punta Carretas");
+    await expect(ask("Narnia")).rejects.toThrow(/no figura en "barrio". Opciones: Buceo, Punta Carretas/);
   });
 
   it("completes or refuses a filter the page only reads next to another", () => {

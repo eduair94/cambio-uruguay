@@ -59,21 +59,23 @@ function plainNumber(value: string): number | undefined {
 }
 
 /** "marca=honda" → ["marca", "honda"], checked against what the directory accepts. */
-function parseFilter(directory: Directory, raw: string): [string, string] {
+function parseFilter(directory: Directory, raw: string): [string, string | number] {
   const at = raw.indexOf("=");
   const key = (at < 0 ? raw : raw.slice(0, at)).trim();
   let value = at < 0 ? "" : raw.slice(at + 1).trim();
   const spec = Object.hasOwn(directory.filters, key) ? directory.filters[key] : undefined;
   if (spec === undefined) throw new UserInputError(`Este directorio no tiene el filtro "${key}". Filtros: ${filterHelp(directory)}.`);
   if (!value) throw new UserInputError(`Al filtro "${key}" le falta el valor: ${describe(key, spec)}.`);
+  if (directory.single?.includes(key) && value.includes(",")) throw new UserInputError(`"${key}" lleva una sola opción por búsqueda: repetí la búsqueda con cada una.`);
   if (typeof spec === "string") return [key, value.slice(0, 100)];
   if ("hint" in spec) {
     if (spec.number) {
       const amount = plainNumber(value);
       const [min, max] = spec.number;
       if (amount === undefined || amount < min || amount > max) throw new UserInputError(`"${value.slice(0, 40)}" no sirve para "${key}": va un número entre ${fmt(min)} y ${fmt(max)} (${spec.hint}).`);
-      return [key, String(amount)];
+      return [key, amount];
     }
+    if (spec.slug) value = value.split(",").map(slugify).filter(Boolean).join(",");
     if (spec.pattern && !value.split(",").every((part) => spec.pattern!.test(part.trim()))) throw new UserInputError(`"${value.slice(0, 80)}" no sirve para "${key}": ${spec.hint}.`);
     return [key, value.slice(0, 100)];
   }
@@ -181,6 +183,14 @@ function rowLine(row: DirectoryRow, index: number): string {
     .join("\n");
 }
 
+/** The name as the site spells it, or the ones there are. */
+function knownName(rows: Raw[], namesOf: (row: Raw) => readonly unknown[], key: string, asked: string): string {
+  const names = [...new Set(rows.flatMap(namesOf).filter((name): name is string => typeof name === "string" && !!name))].sort();
+  const hit = names.find((name) => slugify(name) === slugify(asked));
+  if (!hit) throw new UserInputError(`"${asked}" no figura en "${key}". Opciones: ${names.slice(0, 80).join(", ")}.`);
+  return hit;
+}
+
 export async function searchDirectory(site: SiteApi, input: DirectorySearchInput): Promise<ToolOutput> {
   if (input.directory === "descuentos") return searchDiscounts(site, input);
   const directory = directoryOf(input.directory);
@@ -208,6 +218,7 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
   if (directory.local) {
     const { haystack, match = {}, link } = directory.local;
     const text = params[directory.text ?? "q"] as string | undefined;
+    for (const [key, namesOf] of Object.entries(directory.local.names ?? {})) if (params[key] !== undefined) params[key] = knownName(rows, namesOf, key, String(params[key]));
     rows = rows.filter(
       (row) =>
         matchesWords(haystack(row), text) &&

@@ -17,7 +17,7 @@ import { equiparProductosNormalize } from '~/utils/equiparProductos'
 import { landNormalizeQuery } from '~/utils/land'
 import { motoNormalizeQuery } from '~/utils/motos'
 import { negociosNormalizeQuery } from '~/utils/negocios'
-import { negocioRubro, NEGOCIO_RUBROS } from '~/utils/negociosRubros'
+import { negocioRubro } from '~/utils/negociosRubros'
 import { pcOffersQuery } from '~/utils/pcOffers'
 import { normalizePropertySalesQuery } from '~/utils/propertySales'
 import { residencialesNormalizeQuery } from '~/utils/residenciales'
@@ -105,6 +105,21 @@ describe('the filters the assistant offers', () => {
           if (!changes({ [name]: value }, base)) ignored.push(`${name}=${value}`)
       }
       expect(ignored).toEqual([])
+    })
+
+    it(`${key}: two options of a filter are read together, or the filter says it takes one`, () => {
+      const wrong: string[] = []
+      for (const [name, spec] of Object.entries(directory.filters)) {
+        if (ELSEWHERE[key]?.includes(name) || !LOCAL_LINK_ONLY(directory, name)) continue
+        if (!Array.isArray(spec) || spec.length < 2) continue
+        const read = (value?: string) =>
+          JSON.stringify(normalize(value === undefined ? {} : { [name]: value }))
+        const [one, two] = spec as string[]
+        const both = read(`${one},${two}`)
+        const together = ![read(), read(one), read(two)].includes(both)
+        if (together === !!directory.single?.includes(name)) wrong.push(name)
+      }
+      expect(wrong).toEqual([])
     })
 
     it(`${key}: the shared arguments land on filters its page has`, () => {

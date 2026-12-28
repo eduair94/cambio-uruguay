@@ -18,6 +18,8 @@ export interface ShapedFilter {
   /** A number between these two. */
   number?: readonly [min: number, max: number];
   pattern?: RegExp;
+  /** The site's key for a name: "Ciudad de la Costa" → "ciudad-de-la-costa". */
+  slug?: true;
   /** One of the options the response counts: search.ts checks it there. */
   counted?: true;
 }
@@ -48,6 +50,8 @@ export interface Directory {
   fixed?: Record<string, QueryValue>;
   /** Accepted filters, by the name they have in the URL. */
   filters: Record<string, FilterSpec>;
+  /** Filters that take one option per search: with two, the page reads none. */
+  single?: readonly string[];
   /** Filters the page only reads together: completes the missing one, or says what is wrong. */
   together?: (params: Record<string, QueryValue>) => string | undefined;
   /** The shared arguments of the tool → this directory's own filter names. */
@@ -68,6 +72,8 @@ export interface Directory {
     haystack: (row: Raw) => string;
     match?: Record<string, (row: Raw, value: string) => boolean>;
     price?: (row: Raw) => number | undefined;
+    /** The names a filter can take, read from the rows: the page wants them spelled its way. */
+    names?: Record<string, (row: Raw) => readonly unknown[]>;
     /** The filters its page reads from the URL. The rest are not in the link. */
     link: readonly string[];
   };
@@ -111,6 +117,7 @@ function depositRow(raw: Raw): DirectoryRow {
 }
 const DEPOSIT: Omit<Directory, "label" | "page" | "fixed"> = {
   api: "/api/depositos",
+  single: ["dias"],
   filters: {
     tipo: ["galpon", "deposito", "industrial", "baulera"],
     zona: "barrio o localidad, como la escribe el sitio",
@@ -179,6 +186,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Casas y apartamentos en venta",
     api: "/api/property-sales",
     page: "/venta-viviendas-uruguay",
+    single: ["type", "amenity", "recent"],
     filters: {
       type: ["casa", "apartamento"],
       neighborhood: 'barrio exacto, con tilde ("Pocitos", "Punta Carretas")',
@@ -224,6 +232,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Terrenos, chacras y campos en venta",
     api: "/api/land",
     page: "/terrenos-en-venta-uruguay",
+    single: ["mar", "dias"],
     filters: {
       tipo: ["terreno", "chacra", "campo"],
       zona: { hint: 'clave "departamento/zona" ("maldonado/la-barra")', pattern: /^[a-z-]+\/[a-z0-9-]+$/ },
@@ -307,6 +316,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Inmobiliarias",
     api: "/api/agencies",
     page: "/inmobiliarias-uruguay",
+    single: ["operation"],
     filters: { operation: ["rent", "sale"] },
     text: "q",
     department: { key: "department", as: "name" },
@@ -326,7 +336,7 @@ export const DIRECTORIES_BY_KEY = {
     api: "/api/residenciales",
     page: "/residenciales-para-adultos-mayores-uruguay",
     filters: {
-      lugar: 'barrio o localidad ("pocitos", "ciudad-de-la-costa")',
+      lugar: { hint: 'barrio o localidad ("pocitos", "ciudad-de-la-costa")', slug: true },
       estado: ["habilitado", "certificado-social", "estuvo-habilitado", "registro"],
       tiene: [
         "fotos", "web", "opiniones", "medico", "enfermeria", "cuidado-24-horas", "nutricion", "fisioterapia", "psicologia", "recreacion",
@@ -361,8 +371,8 @@ export const DIRECTORIES_BY_KEY = {
     page: "/negocios-uruguay",
     filters: {
       rubro: BUSINESS_TYPES,
-      lugar: 'barrio o localidad ("pocitos", "atlantida")',
-      servicio: { hint: "clave del servicio; la respuesta las lista", counted: true },
+      lugar: { hint: 'barrio o localidad ("pocitos", "atlantida")', slug: true },
+      servicio: { hint: 'clave en singular ("implante", "brackets"); la respuesta las lista', slug: true, counted: true },
       opinan: ["precio", "dolor", "resultado", "explican", "rapidez", "trato"],
       abre: ["24-horas", "sabado", "domingo", "tarde"],
       tiene: ["whatsapp", "web", "precios", "gratis", "opiniones"],
@@ -387,6 +397,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Motos usadas",
     api: "/api/motos",
     page: "/motos-usadas-uruguay",
+    single: ["cilindrada", "tipo", "combustible", "vendedor", "color", "dias", "fuente"],
     filters: {
       marca: 'marca ("honda", "yamaha")',
       modelo: 'clave "marca-modelo" ("honda-cb-190")',
@@ -436,6 +447,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Repuestos de autos y autos por partes",
     api: "/api/repuestos",
     page: "/repuestos-de-autos-uruguay",
+    single: ["marca"],
     filters: {
       tipo: ["vehiculos"],
       marca: 'marca del auto ("volkswagen")',
@@ -499,6 +511,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Cortadoras de césped, tractores y robots",
     api: "/api/cortacesped",
     page: "/cortadoras-de-cesped-uruguay",
+    single: ["tipo", "motor", "estado", "corte", "hpMin", "fuente", "marca"],
     filters: {
       tipo: ["cortadora", "tractor", "robot"],
       motor: ["nafta", "electrica", "bateria", "manual"],
@@ -563,7 +576,7 @@ export const DIRECTORIES_BY_KEY = {
       pieza: ["cpu", "gpu", "ram", "storage", "motherboard", "psu", "case", "cooler"],
       modelo: { hint: 'clave del modelo ("ram:ddr4:16"); la respuesta las lista', pattern: /^[a-z]+:[a-z0-9:.-]+$/i },
       estado: ["nuevo", "usado"],
-      vende: "vendedor (mercadolibre, facebook, thot…)",
+      vende: { hint: "vendedor (mercadolibre, facebook, thot…)", counted: true },
       zocalo: ["AM5", "AM4", "LGA1851", "LGA1700", "LGA1200", "LGA1151"],
       ddr: ["ddr5", "ddr4", "ddr3"],
       buenas: FLAG,
@@ -589,6 +602,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Avisos para equipar la casa (electrodomésticos, muebles, colchones…)",
     api: "/api/equipar/productos",
     page: "/equipar-casa-uruguay/productos",
+    single: ["categoria", "variante", "condicion", "fuente"],
     filters: {
       categoria: [
         "heladera", "lavarropas", "cocina", "sommier", "ropero", "colchon", "calefon", "cuchillo", "microondas", "mesa-sillas", "mixer", "sabanas", "tv",
@@ -623,6 +637,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Emprendimientos uruguayos que venden por Instagram",
     api: "/api/emprendimientos",
     page: "/emprendimientos-de-instagram-uruguay",
+    single: ["rubro"],
     filters: {
       rubro: [
         "impresion-3d-y-laser", "arte-y-artesanias", "regalos-y-papeleria", "ninos", "comida", "tecnologia", "servicios", "accesorios", "belleza", "otros",
@@ -731,7 +746,7 @@ export const DIRECTORIES_BY_KEY = {
         raw.pay ? `sueldo ${typeof raw.pay === "string" ? raw.pay : "publicado en el llamado"}` : undefined,
         raw.summary
       ),
-      url: `https://www.uruguayconcursa.gub.uy/llamado/${seg(raw.id)}`,
+      url: raw.id ? `https://www.uruguayconcursa.gub.uy/llamado/${seg(raw.id)}` : undefined,
     }),
   },
   "apps-uruguayas": {
@@ -789,6 +804,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Armadores de muebles (Montevideo)",
     api: "/api/armadores",
     page: "/armadores-de-muebles-montevideo",
+    single: ["mueble", "barrio"],
     filters: { barrio: "barrio de Montevideo", mueble: ["ropero", "cama", "cucheta", "comoda", "mesa-de-luz", "escritorio", "rack", "biblioteca", "cocina", "mesa", "bano", "colgado"] },
     text: "q",
     items: "entries",
@@ -799,6 +815,7 @@ export const DIRECTORIES_BY_KEY = {
           deptSlug(raw.base?.barrio) === deptSlug(value) || !!raw.coverage?.allMontevideo || (raw.coverage?.barrios ?? []).some((name: string) => deptSlug(name) === deptSlug(value)),
         mueble: (raw, value) => (raw.prices ?? []).some((price: Raw) => price.item === value),
       },
+      names: { barrio: (raw) => [raw.base?.barrio, ...(raw.coverage?.barrios ?? [])] },
       link: ["q", "barrio", "mueble"],
     },
     row: (raw) => ({

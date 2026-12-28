@@ -277,7 +277,10 @@ export async function searchRentals(site: SiteApi, input: RentalSearchInput): Pr
     );
   }
   items = items.slice(0, want);
-  const { page: _page, perPage: _perPage, ...pageParams } = params;
+  // The link is made to be shared: never the address the person looked near of. It then shows the
+  // same filters without the distance, and says so.
+  const { page: _page, perPage: _perPage, refLat: _refLat, refLng: _refLng, refLabel: _refLabel, ...pageParams } = params;
+  if (point) delete pageParams.sort;
   const url = siteUrl("/alquileres-uruguay", pageParams);
   const total = Number(res.total) || 0;
   const page = Number(res.page) || 1;
@@ -300,7 +303,11 @@ export async function searchRentals(site: SiteApi, input: RentalSearchInput): Pr
   if (!items.length) lines.push("Sin resultados: probá ampliar barrios, precio o dormitorios.");
   if (neighborhoods.length && !input.neighborhoods?.length)
     lines.push(`Barrios con más resultados: ${neighborhoods.map((f) => `${f.value} (${fmt(f.count)})`).join(", ")}.`);
-  lines.push(`Ver/guardar esta búsqueda o crear una alerta: ${url}`);
+  lines.push(
+    point
+      ? `La búsqueda en el sitio, para guardarla o compartirla (sin la dirección ni la distancia, que se eligen ahí): ${url}`
+      : `Ver/guardar esta búsqueda o crear una alerta: ${url}`
+  );
   if (asOf) lines.push(`Datos al ${asOf}.`);
   lines.push(...notes.map((n) => `Nota: ${n}`));
 
@@ -317,6 +324,7 @@ export async function searchRentals(site: SiteApi, input: RentalSearchInput): Pr
       reference: point ?? null,
       asOf: asOf ?? null,
       siteUrl: url,
+      filtersInLink: !point,
       notes,
     },
   };

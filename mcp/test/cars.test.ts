@@ -94,6 +94,28 @@ describe("searchUsedCars by condition", () => {
     expect(out.text).toContain(`Ver esta búsqueda en el sitio: ${url.href}`);
   });
 
+  it("finds a model named with another brand", async () => {
+    const calls: Array<Record<string, unknown>> = [];
+    const site = {
+      get: async (_path: string, query: Record<string, unknown> = {}) => {
+        calls.push(query);
+        return query.brand ? { total: 0, items: [], facets: { models: [{ slug: "geely-gx3", name: "GX3", count: 4 }] } } : answer;
+      },
+    };
+    const out = await searchUsedCars(site as never, { brand: "Geely", model: "Seagull", condition: "all" });
+    expect(calls.at(-1)).toMatchObject({ q: "Seagull", estado: "todos" });
+    expect(calls.at(-1)!.brand).toBeUndefined();
+    expect(out.text).toContain("Con la marca «Geely» no hay «Seagull»");
+    expect(out.data.siteUrl).not.toContain("brand=");
+  });
+
+  it("never sends a price with decimals: the site would read ten times more", async () => {
+    const { site } = fakeSite({ "/api/cars": answer });
+    const out = await searchUsedCars(site, { priceMaxUsd: 10000.5, maxLitersPer100Km: 6.5 });
+    expect(new URL(out.data.siteUrl as string).searchParams.get("priceMax")).toBe("10000");
+    expect(new URL(out.data.siteUrl as string).searchParams.get("l100Max")).toBe("6");
+  });
+
   it("compares used and 0 km in one search", async () => {
     const { site, calls } = fakeSite({ "/api/cars": answer });
     const out = await searchUsedCars(site, { condition: "all", priceMaxUsd: 17000 });

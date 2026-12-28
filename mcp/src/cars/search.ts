@@ -136,9 +136,16 @@ const NOUN: Record<CarCondition, string> = { used: "autos usados", new: "autos 0
 
 export async function searchUsedCars(site: SiteApi, input: CarSearchInput): Promise<ToolOutput> {
   const condition = input.condition ?? "used";
-  const slugs = await resolveCarModel(site, input.brand, input.model, condition);
-  const params = carSearchParams(input, slugs);
-  const res = await site.get<CarsResponse>("/api/cars", params, { ttlMs: TTL.search });
+  let slugs = await resolveCarModel(site, input.brand, input.model, condition);
+  let params = carSearchParams(input, slugs);
+  let res = await site.get<CarsResponse>("/api/cars", params, { ttlMs: TTL.search });
+  // "Geely Seagull": the model exists and the brand is another one (BYD). Nothing found would be false.
+  const wrongBrand = !res.total && !!slugs.brand && !!slugs.text;
+  if (wrongBrand) {
+    slugs = { text: slugs.text };
+    params = carSearchParams(input, slugs);
+    res = await site.get<CarsResponse>("/api/cars", params, { ttlMs: TTL.search });
+  }
   const limit = Math.max(1, Math.min(24, input.limit ?? 10));
   const items = (res.items ?? []).slice(0, limit).map(compactCar);
   const { estado: _estado, ...rest } = params;
@@ -148,7 +155,9 @@ export async function searchUsedCars(site: SiteApi, input: CarSearchInput): Prom
     `${fmt(res.total ?? 0)} ${NOUN[condition]} coinciden (orden: ${SORT_LABEL[sort] ?? sort}).`,
     ...items.map((c, n) => `${n + 1}. ${carLine(c)}`),
   ];
-  if (slugs.text) lines.push(`El directorio no lista «${slugs.text}» como marca o modelo: se buscaron esas palabras en los avisos.`);
+  if (wrongBrand) lines.push(`Con la marca «${input.brand}» no hay «${slugs.text}»: se buscó en todas las marcas. Fijate en cada aviso cuál es.`);
+  else if (slugs.text && !input.brand) lines.push(`Sin la marca se buscó «${slugs.text}» en el texto de los avisos; con brand el filtro es exacto.`);
+  else if (slugs.text) lines.push(`El directorio no lista «${slugs.text}» como marca o modelo: se buscaron esas palabras en los avisos.`);
   if (!items.length)
     lines.push(
       condition === "used"

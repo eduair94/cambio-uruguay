@@ -7,6 +7,11 @@ export const PUBLIC_SITE = "https://cambio-uruguay.com";
 export type QueryValue = string | number | boolean | null | undefined | readonly (string | number)[];
 
 /** `?a=1&b=x,y` — booleans become "1", empty values are dropped so URLs stay short and cacheable. */
+/** Read with their decimals by the site; every other figure is a whole one there. */
+const DECIMAL = /lat$|lng$|^lon$|yield$/i;
+/** The site drops the point of "1500.5" and reads 15005: a figure travels whole. */
+const plain = (key: string, value: string | number) => (typeof value === "number" && !DECIMAL.test(key) ? Math.floor(value) : value);
+
 export function toQuery(params: Record<string, QueryValue> = {}): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -15,7 +20,7 @@ export function toQuery(params: Record<string, QueryValue> = {}): string {
       if (value.length) search.set(key, value.join(","));
       continue;
     }
-    search.set(key, value === true ? "1" : String(value));
+    search.set(key, value === true ? "1" : String(plain(key, value)));
   }
   const text = search.toString();
   return text ? `?${text}` : "";

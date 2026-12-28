@@ -29,10 +29,9 @@ async function simulate(page: Page, replies: object[]) {
         },
       },
       ai: {
-        chat: async (
-          _messages: unknown,
-          options: { tools?: { function?: { name: string } }[] }
-        ) => {
+        // chat(messages, testMode, options)
+        chat: async (...args: unknown[]) => {
+          const options = args.at(-1) as { tools?: { function?: { name: string } }[] }
           seen.tools.push((options?.tools ?? []).map(tool => tool.function?.name ?? ''))
           return queue.shift() ?? new Promise(() => {})
         },

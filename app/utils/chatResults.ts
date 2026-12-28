@@ -548,7 +548,6 @@ const ARG_LABEL: Record<string, (value: string | number) => string> = {
   brand: String,
   model: String,
   department: String,
-  near: value => `cerca de ${value}`,
   fuel: String,
   transmission: value => TRANSMISSION_LABEL[String(value)]?.toLowerCase() ?? '',
   body: String,
