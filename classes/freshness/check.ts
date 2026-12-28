@@ -34,7 +34,9 @@ export async function staleDocuments(watched: readonly Watched[], read: ReadDoc,
   const lines = await Promise.all(
     watched.map(async one => {
       try {
-        const written = writtenAt(await read(one), one);
+        const doc = await read(one);
+        if (!doc && one.filling) return null;
+        const written = writtenAt(doc, one);
         if (written === null) return `${one.what}: no hay nada guardado`;
         const days = (now.getTime() - written) / DAY_MS;
         return days > one.maxDays ? `${one.what}: ${Math.floor(days)} días sin actualizarse (límite ${one.maxDays})` : null;

@@ -70,10 +70,10 @@ const opens = computed(() => {
       </li>
     </ul>
     <p v-if="entry.level" class="ng-card__said">
-      <span v-if="entry.level.level === 'bajo'" class="text-medium-emphasis"
-        >Cobra menos que la mayoría:</span
-      >
-      <span v-else class="text-medium-emphasis">Cobra más que la mayoría:</span>
+      <span class="text-medium-emphasis">
+        <template v-if="entry.level.level === 'bajo'">Cobra menos que la mayoría:</template>
+        <template v-else>Cobra más que la mayoría:</template>
+      </span>
       <span v-for="label in entry.level.of" :key="label">{{ label }}</span>
     </p>
     <p v-if="entry.praise" class="ng-card__said">

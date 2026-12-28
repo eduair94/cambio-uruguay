@@ -272,7 +272,8 @@ export interface DentalClinicPrice {
   readAt: string
   /** Qué incluye o qué falta, en una frase. */
   note?: string
-  /** Último día de una promoción con fecha. */
+  /** Primer y último día de una promoción con fecha. */
+  from?: string
   until?: string
 }
 
@@ -297,7 +298,7 @@ export interface DentalTreatment {
   note?: string
 }
 
-type Extra = Partial<Pick<DentalClinicPrice, 'updated' | 'note' | 'until'>>
+type Extra = Partial<Pick<DentalClinicPrice, 'updated' | 'note' | 'from' | 'until'>>
 const at = (
   clinic: DentalClinicId,
   amount: number,
@@ -741,6 +742,7 @@ export const DENTAL_TREATMENTS: readonly DentalTreatment[] = [
         note: `Hasta cuatro dientes. ${CASH}`,
       }),
       at('espacio', 2_990, '', 'promo', {
+        from: '2027-01-01',
         until: '2027-01-31',
         note: 'De uno a cuatro dientes. Con débito, efectivo o transferencia.',
       }),
@@ -770,6 +772,7 @@ export const DENTAL_TREATMENTS: readonly DentalTreatment[] = [
       }),
       at('espacio', 6_900, 'promos-aguinaldo-protesisdentales/', 'promo', {
         updated: '2026-12',
+        from: '2027-01-01',
         until: '2027-01-31',
         note: 'Arriba o abajo. Con débito, efectivo o transferencia.',
       }),
@@ -1009,7 +1012,8 @@ export function dentalClinicRows(
   const byId = new Map(checks.map(check => [check.id, check]))
   const seenOn = (treatment: string, price: DentalClinicPrice) =>
     [price.readAt, byId.get(dentalPriceId(treatment, price))?.okAt ?? ''].sort().at(-1)!
-  const isOver = ({ until }: DentalClinicPrice) => !!until && today > until
+  const isOff = ({ from, until }: DentalClinicPrice) =>
+    (!!from && today < from) || (!!until && today > until)
   /** El día de la última revisión, si el monto ya faltó dos veces seguidas. */
   const goneAt = (treatment: string, price: DentalClinicPrice) => {
     const check = byId.get(dentalPriceId(treatment, price))
@@ -1018,7 +1022,7 @@ export function dentalClinicRows(
   const found = live
     .filter(price => isRecent(price.readAt, today))
     .map(price => ({ ...price, host: siteId(price.url) }))
-    // Una promoción que ya terminó, o un monto que la revisión dejó de encontrar en esa misma página
+    // Una promoción que no empezó o ya terminó, o un monto que la revisión dejó de encontrar en esa misma página
     // después de que el directorio la leyera, no vuelve por acá.
     .filter(one =>
       DENTAL_TREATMENTS.every(treatment =>
@@ -1028,7 +1032,7 @@ export function dentalClinicRows(
             !isTheSame(one, treatment) ||
             siteId(price.url) !== one.host ||
             !(
-              isOver(price) ||
+              isOff(price) ||
               (pageOf(price.url) === pageOf(one.url) && one.readAt <= goneAt(treatment.key, price))
             )
         )
@@ -1037,7 +1041,7 @@ export function dentalClinicRows(
 
   const byHand = DENTAL_TREATMENTS.flatMap(({ key, service, label, currency, unit, clinics }) =>
     clinics.flatMap((price): DentalClinicRow[] => {
-      if (isOver(price)) return []
+      if (isOff(price)) return []
       const { site, ...clinic } = DENTAL_CLINICS[price.clinic]
       const host = siteId(site)
       const theirs = found.filter(one => one.host === host)
@@ -1475,31 +1479,31 @@ export const DENTAL_PRICES_PAGE: ContentPageMeta = {
       id: 'consulta',
       question: '¿Cuánto sale una consulta con el dentista en Uruguay?',
       answer:
-        'La Asociación Odontológica Uruguaya la pone en $ 1.235 para agosto de 2026. En la Facultad de Odontología la primera consulta es gratis.',
+        '- Asociación Odontológica Uruguaya: $ 1.235, el valor de agosto de 2026.\n- Facultad de Odontología: la primera consulta es gratis.',
     },
     {
       id: 'brackets',
       question: '¿Cuánto salen los brackets?',
       answer:
-        'Se pagan dos cosas: la colocación y el control de cada mes. Multiplicá el control por los meses que te calculan. En 2026 la aparatología fija sale $ 12.179 en la Facultad de Odontología.',
+        'Se pagan dos cosas: la colocación y el control de cada mes. Multiplicá el control por los meses que te calculan.\n- Facultad de Odontología, en 2026: $ 12.179 la aparatología fija.',
     },
     {
       id: 'conducto',
       question: '¿Cuánto sale un tratamiento de conducto?',
       answer:
-        'Depende del diente. Los valores de la Asociación Odontológica Uruguaya son $ 6.868 en un diente de adelante, $ 9.119 en un premolar y $ 15.191 en una muela. En 2026, en la Facultad sale $ 1.227 con una raíz y $ 2.255 con más de una. El arreglo o la corona que va después se paga aparte.',
+        'Depende del diente. El arreglo o la corona que va después se paga aparte.\n- Asociación Odontológica Uruguaya: $ 6.868 en un diente de adelante, $ 9.119 en un premolar y $ 15.191 en una muela.\n- Facultad de Odontología, en 2026: $ 1.227 con una raíz y $ 2.255 con más de una.',
     },
     {
       id: 'implante',
       question: '¿Cuánto sale un implante dental?',
       answer:
-        'Mirá si el precio incluye la corona. En 2026, en la Facultad el implante sale US$ 310, y el diagnóstico, los pilares y la corona van aparte.',
+        'Mirá si el precio incluye la corona.\n- Facultad de Odontología, en 2026: US$ 310. El diagnóstico, los pilares y la corona van aparte.',
     },
     {
       id: 'carillas',
       question: '¿Cuánto salen las carillas?',
       answer:
-        'En 2026, la Facultad de Odontología cobra entre $ 3.179 y $ 7.216 por diente, según el material.',
+        '- Facultad de Odontología, en 2026: entre $ 3.179 y $ 7.216 por diente, según el material.',
     },
     {
       id: 'blanqueamiento',
@@ -1511,13 +1515,13 @@ export const DENTAL_PRICES_PAGE: ContentPageMeta = {
       id: 'obligatorio',
       question: '¿El dentista tiene que cobrar lo que dice la Asociación Odontológica?',
       answer:
-        'No. Son valores para orientar a los odontólogos y cada uno fija su precio. Un presupuesto más alto no es una irregularidad: puede incluir materiales, laboratorio o radiografías que la lista cobra aparte.',
+        'No. Son valores para orientar a los odontólogos y cada uno fija su precio.\nUn presupuesto más alto no es una irregularidad: puede incluir materiales, laboratorio o radiografías que la lista cobra aparte.',
     },
     {
       id: 'mutualista',
       question: '¿La mutualista cubre el dentista?',
       answer:
-        'La consulta tiene un ticket con un máximo autorizado, que en julio de 2026 iba de $ 0 a $ 968 con IVA según la institución. Los tratamientos dependen de cada mutualista: preguntá cuáles hace y con qué valor antes de pedir hora.',
+        '- La consulta tiene un ticket con un máximo autorizado: en julio de 2026 iba de $ 0 a $ 968 con IVA, según la institución.\n- Los tratamientos dependen de cada mutualista: preguntá cuáles hace y a qué valor antes de pedir hora.',
       link: { label: 'Ver los tickets de cada mutualista', to: '/tickets-mutualistas-uruguay' },
     },
   ],
@@ -1577,7 +1581,7 @@ function clinicsSentence(
           ? `${range.from ? 'desde ' : ''}${min}`
           : `entre ${min} y ${max}`
   return [
-    `${start}, ${range.count === 1 ? 'una clínica publica' : `${range.count} clínicas publican`} ${price}.`,
+    `- ${start}, ${range.count === 1 ? 'una clínica publica' : `${range.count} clínicas publican`} ${price}.`,
   ]
 }
 
@@ -1588,5 +1592,5 @@ export const dentalFaqs = (rows: readonly DentalClinicRow[]): FaqItem[] =>
     answer: [
       faq.answer,
       ...(FAQ_CLINICS[faq.id ?? ''] ?? []).flatMap(clinics => clinicsSentence(clinics, rows)),
-    ].join(' '),
+    ].join('\n'),
   }))

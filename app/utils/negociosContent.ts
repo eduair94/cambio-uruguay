@@ -10,13 +10,13 @@ const HOW_OFTEN: FaqItem = {
   id: 'actualiza',
   question: '¿Cada cuánto se actualiza?',
   answer:
-    'Cada lista se vuelve a leer de Google Maps una vez por mes, y el sitio web de cada negocio también. El que figura cerrado para siempre sale solo, igual que el que Google no muestra desde hace 45 días. Una promoción se quita cuando vence, y el teléfono y las opiniones se le piden a Google en el momento.',
+    '- La lista y el sitio web de cada negocio se vuelven a leer una vez por mes.\n- El que cerró para siempre, o que Google no muestra desde hace 45 días, sale solo.\n- Una promoción se quita cuando vence.\n- El teléfono y las opiniones se le piden a Google en el momento.',
 }
 const FIX: FaqItem = {
   id: 'corregir',
   question: 'Es mi negocio y hay algo mal. ¿Cómo se corrige?',
   answer:
-    'Escribinos desde la página de contacto con el nombre del negocio y qué hay que cambiar. Lo corregimos o lo sacamos, sin costo. El nombre, la dirección y las opiniones vienen de Google Maps: esos datos se cambian en tu ficha de Google.',
+    'Escribinos con el nombre del negocio y qué hay que cambiar. Lo corregimos o lo sacamos, sin costo.\nEl nombre, la dirección y las opiniones se cambian en tu ficha de Google.',
   link: { label: 'Ir a la página de contacto', to: '/contacto' },
 }
 const PAID: FaqItem = {
@@ -45,7 +45,7 @@ export function negociosFaq(rubro: NegocioRubro): FaqItem[] {
       id: 'servicio',
       question: 'Sé que un negocio ofrece un servicio y el filtro no lo muestra. ¿Por qué?',
       answer:
-        'Porque el filtro cuenta sólo lo que está escrito en su nombre o en su sitio web. Muchos no tienen sitio, o no lo dicen. Si te interesa uno que no aparece, llamá y preguntá.',
+        'Porque el filtro cuenta sólo lo que está escrito en su nombre o en su sitio web, y muchos no lo dicen.\nSi te interesa uno que no aparece, llamá y preguntá.',
     },
     ...(rubro.prices
       ? [
@@ -53,7 +53,7 @@ export function negociosFaq(rubro: NegocioRubro): FaqItem[] {
             id: 'precio',
             question: '¿El precio que figura es el que me van a cobrar?',
             answer:
-              'No siempre. Es el que estaba escrito en el sitio del negocio el día que lo leímos, y la página de cada uno muestra la frase y la fecha. Puede haber cambiado o no incluir todo: confirmalo antes de ir.',
+              'No siempre. Es el que estaba en su sitio el día que lo leímos: la página de cada uno muestra la frase y la fecha.\nPuede haber cambiado o no incluir todo. Confirmalo antes de ir.',
           },
         ]
       : []),
@@ -61,14 +61,15 @@ export function negociosFaq(rubro: NegocioRubro): FaqItem[] {
       id: 'orden',
       question: `¿En qué orden salen ${many}?`,
       answer: [
-        'Por calidad y precio. La calidad es el puntaje de Google Maps, que pesa más cuantas más opiniones tiene: un negocio con una sola opinión de 5 no queda antes que uno con cien opiniones y 4,8. Después suben un poco los que tienen opiniones que hablan bien del precio.',
+        'Por calidad y precio. El orden se puede cambiar.',
+        '- Primero, el puntaje de Google Maps, que pesa más cuantas más opiniones tiene: una sola de 5 no le gana a cien de 4,8.',
+        '- Suben un poco los que tienen opiniones que hablan bien del precio, y bajan los que juntan dos quejas o más de lo que cobran.',
         ...(rubro.key === 'dentistas'
           ? [
-              'También suben los que publican precios más bajos que la mayoría y bajan los que cobran más.',
+              '- Suben los que publican precios más bajos que la mayoría y bajan los que cobran más.',
             ]
           : []),
-        'El orden se puede cambiar.',
-      ].join(' '),
+      ].join('\n'),
     },
     HOW_OFTEN,
     PAID,

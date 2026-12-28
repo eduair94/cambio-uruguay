@@ -5,12 +5,12 @@ import { checkDentalPrices, parseSources, writesAmount, type DentalSources } fro
 import { departmentAt } from "../../classes/negocios/geo";
 import { nearbyAsker, readDetails } from "../../classes/negocios/google";
 import { countOpinions, opinionTexts, type RawMention } from "../../classes/negocios/opinions";
-import { hoursOf, placeFacts, placeName, slugFor } from "../../classes/negocios/place";
+import { belongsTo, hoursOf, placeFacts, placeName, slugFor } from "../../classes/negocios/place";
 import { readingHash } from "../../classes/negocios/reading";
 import { RUBROS, rubroOf } from "../../classes/negocios/rubros";
 import { refreshed, runNegocios, type RunOptions } from "../../classes/negocios/run";
 import { ownWebsite, pageText, readableLines, readSite, siteKey } from "../../classes/negocios/site";
-import { decodePage, readPage } from "../../classes/residenciales/website";
+import { crawlSite, decodePage, readPage } from "../../classes/residenciales/website";
 import { isInternalAddress, publicOnly } from "../../classes/publicNet";
 import { memoryStore } from "../../classes/negocios/store";
 import { newSweep, rootCells, runSweep, splitCell, touchesUruguay, type AskNearby, type SweepState } from "../../classes/negocios/sweep";
@@ -65,6 +65,16 @@ describe("una ficha de Google", () => {
       department: "Canelones",
       locality: "Canelones",
     });
+  });
+  it.each([
+    ["ferreterias", ["Ferreira Propiedades", "Ferrere Abogados", "Clínica Ferrés"], ["Ferremax", "Ferretería Ferreira", "Barraca Sur"]],
+    ["opticas", ["Iglesia Visión de Futuro"], ["Visión Center", "Óptica Iglesias"]],
+    ["gimnasios", ["Lava Box"], ["Box 24"]],
+    ["cerrajerias", ["Bar Las Llaves"], ["Llaves Ya", "Cerrajería Barrios"]],
+  ])("%s: una palabra suelta de otro negocio no alcanza", (rubro, others, own) => {
+    const enters = (name: string) => belongsTo(rubroOf(rubro)!, name, []);
+    expect(others.filter(enters)).toEqual([]);
+    expect(own.filter(name => !enters(name))).toEqual([]);
   });
   it("en un rubro que se busca por palabra, el nombre tiene que decirlo", () => {
     expect(facts({ name: "Estación Ancap" }, rubroOf("gomerias")!)).toBeNull();
@@ -267,6 +277,20 @@ describe("la ficha publicada", () => {
     expect(
       entryOf(place({ details: { ...details, website: "https://www.facebook.com/clinicasol" }, site, reading: reading({}) }), DENTISTAS, DAY)
     ).toMatchObject({ website: null, instagram: null, facebook: "https://www.facebook.com/clinicasol" });
+  });
+  it("la promoción de una cadena no se le adjudica a ninguna sucursal", () => {
+    const raw = [
+      { service: "limpieza", label: "Limpieza dental", amount: 1700, currency: "UYU", kind: "precio", quote: "Limpieza dental $ 1.700" },
+      { service: "blanqueamiento", label: "Blanqueamiento", amount: 4400, currency: "UYU", kind: "promo", quote: "Promo blanqueamiento $ 4.400" },
+    ];
+    const pages = [{ url: "https://sol.uy/", text: "Limpieza dental $ 1.700\nPromo blanqueamiento $ 4.400" }];
+    const read = { ...reading({ services: [], prices: raw }), hash: readingHash("dentistas", pages) };
+    const branch = (placeId: string, website: string) =>
+      place({ placeId, slug: placeId, details: { ...details, website }, site: { ...site, pages }, reading: read });
+    const kinds = (...places: BusinessPlace[]) =>
+      buildSnapshot(places, DENTISTAS, DAY, new Date(), DAY).entries.map(({ prices: own }) => own.map(({ kind }) => kind).sort());
+    expect(kinds(branch("a", "https://sol.uy/"))).toEqual([["precio", "promo"]]);
+    expect(kinds(branch("a", "https://sol.uy/"), branch("b", "https://www.sol.uy/salto"))).toEqual([["precio"], ["precio"]]);
   });
   it("no publica lo cerrado ni lo que Google dejó de mostrar", () => {
     const old = new Date(Date.parse(DAY) - (PUBLISH_DAYS + 1) * 86_400_000).toISOString().slice(0, 10);
@@ -644,6 +668,15 @@ describe("lo que encontró la revisión del 27/12/2026", () => {
     expect(read("Promo blanqueamiento $ 4.400", promo, { day: "2027-01-20" })).toBe("blanqueamiento 4400 UYU promo");
     expect(read("Promo blanqueamiento $ 4.400", promo, { day: "2027-02-01" })).toBeNull();
     expect(read("Promo blanqueamiento $ 4.400", promo, { day: "2027-02-01", seen: "2027-01-31" })).toBe("blanqueamiento 4400 UYU promo");
+  });
+  it("una promoción que todavía no empezó no se publica", () => {
+    const text = "Las dos ofertas estarán vigentes durante enero de 2027\nTe esperamos\nPrótesis parciales a $2.990";
+    const promo = { service: "protesis", amount: 2990, kind: "promo" };
+    expect(read(text, promo, { day: "2026-12-31" })).toBeNull();
+    expect(read(text, promo, { day: "2027-01-01" })).toBe("protesis 2990 UYU promo");
+    const later = "Promo blanqueamiento $ 4.400\nA partir del 5 de enero de 2027";
+    expect(read(later, { service: "blanqueamiento", amount: 4400 }, { day: "2027-01-04" })).toBeNull();
+    expect(read(later, { service: "blanqueamiento", amount: 4400 }, { day: "2027-01-05" })).toBe("blanqueamiento 4400 UYU promo");
   });
   it("un trabajo sobre el tratamiento, algo provisorio o una parte no son el tratamiento", () => {
     for (const [text, service, amount] of [
@@ -1025,6 +1058,16 @@ describe("los topes y las fallas de Google", () => {
   });
 });
 
+it("dos dominios que se redirigen entre sí no dejan al lector dando vueltas", async () => {
+  const other = { "clinica.uy": "https://clinica.com.uy/", "clinica.com.uy": "https://clinica.uy/" } as Record<string, string>;
+  const page = vi.fn(async (url: string) => {
+    const { hostname, pathname } = new URL(url);
+    return pathname === "/robots.txt" ? { status: 404, body: "", finalUrl: url } : { status: 200, body: "<html><body>Hola</body></html>", finalUrl: other[hostname] };
+  });
+  expect(await crawlSite("https://clinica.uy/", page, { wait: 0 })).toBeNull();
+  expect(page).toHaveBeenCalledTimes(4);
+});
+
 it("los rubros están bien formados", () => {
   expect(new Set(RUBROS.map(rubro => rubro.key)).size).toBe(RUBROS.length);
   for (const rubro of RUBROS) {
@@ -1070,6 +1113,8 @@ describe("las opiniones de Google", () => {
   it("con menos de tres escritas no dice nada", () => {
     expect(opinionTexts([{ text: "Muy amable" }, { text: "" }, { rating: 5 }, { text: "Buen precio" }])).toBeNull();
     expect(opinionTexts(TEXTS.map(text => ({ text })))).toEqual(TEXTS);
+    // La misma repetida es una.
+    expect(opinionTexts([TEXTS[0], TEXTS[0], TEXTS[1]].map(text => ({ text })))).toBeNull();
   });
   const reviewed = (id: string, over = {}) => ({
     placeId: id,

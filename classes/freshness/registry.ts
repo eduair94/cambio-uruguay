@@ -15,6 +15,8 @@ export interface Watched {
   maxDays: number;
   /** Path of the field with the day the source was read, when the document is also rewritten without reading it. */
   stamp?: string;
+  /** Its first run may take weeks: until there is a document, nothing went stale. */
+  filling?: true;
 }
 
 const app = (maxDays: number, collection: string, key: string | undefined, what: string, stamp?: string): Watched => ({
@@ -82,7 +84,7 @@ export const WATCHED: readonly Watched[] = [
   app(20, "desarmaderossnapshots", "uy", "desarmaderos"),
   app(10, "residencialessnapshots", "uy", "residenciales"),
   app(3, "businessdirectories", undefined, "directorio de negocios"),
-  ...RUBROS.map(({ key }) => app(40, "businessdirectories", key, `${key} de Google Maps`, "sweptAt")),
+  ...RUBROS.map(({ key }): Watched => ({ ...app(40, "businessdirectories", key, `${key} de Google Maps`, "sweptAt"), filling: true })),
   app(3, "dentalpricechecks", "uy", "revisión de los precios de dentista", "checkedAt"),
   app(10, "usefulappssnapshots", "uy", "apps útiles"),
   app(10, "incubatedprojectmetas", "uy", "ideas para retomar"),

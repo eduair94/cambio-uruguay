@@ -183,6 +183,7 @@ describe('el rango de las clínicas', () => {
 
   it('una promoción con fecha desaparece cuando termina', () => {
     const names = (today: string) => dentalClinicRows(today).promos.map(({ name }) => name)
+    expect(names('2026-12-31')).not.toContain('Espacio Dental')
     expect(names('2027-01-31')).toContain('Espacio Dental')
     expect(names('2027-02-01')).not.toContain('Espacio Dental')
     const { regular } = dentalClinicRows(TODAY)

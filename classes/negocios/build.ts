@@ -17,9 +17,9 @@ const THIN = 0.6;
 export const NEGOCIO_OPT_OUT: ReadonlySet<string> = new Set<string>([]);
 
 export const daysBetween = (from: string, to: string): number => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-/** Los que se publican y se siguen mirando. */
 /** Lo que decía la gente hace más de medio año ya no se cuenta: la ficha se relee a los 90 días. */
 const OPINIONS_DAYS = 180;
+/** Los que se publican y se siguen mirando. */
 export const isOpen = ({ status }: Pick<BusinessPlace, "status">): boolean => status === "abierto" || status === "cerrado-por-ahora";
 export const sweepIsThin = (found: number, before: number): boolean => found < before * THIN;
 
@@ -61,10 +61,23 @@ export function entryOf(place: BusinessPlace, rubro: Rubro, day: string): Negoci
   };
 }
 
+const hostOf = ({ website }: Pick<NegocioEntry, "website">): string | null => website && new URL(website).hostname.replace(/^www\./, "");
+/** Una promoción de una cadena suele valer en algunas sucursales, y cuáles son no se lee: no se le adjudica a ninguna. */
+function withoutChainPromos(entries: readonly NegocioEntry[]): NegocioEntry[] {
+  const branches = new Map<string, number>();
+  for (const entry of entries) {
+    const host = hostOf(entry);
+    if (host) branches.set(host, (branches.get(host) ?? 0) + 1);
+  }
+  return entries.map(entry =>
+    (branches.get(hostOf(entry) ?? "") ?? 0) > 1 ? { ...entry, prices: entry.prices.filter(({ kind }) => kind !== "promo") } : entry
+  );
+}
+
 export function buildSnapshot(places: readonly BusinessPlace[], rubro: Rubro, sweptAt: string, now: Date, day: string): NegociosSnapshot {
   const entries = places
     .filter(place => isOpen(place) && !NEGOCIO_OPT_OUT.has(place.placeId) && daysBetween(place.seenAt, day) <= PUBLISH_DAYS)
     .map(place => entryOf(place, rubro, day))
     .sort((a, b) => a.slug.localeCompare(b.slug));
-  return { key: rubro.key, generatedAt: now.toISOString(), sweptAt, entries };
+  return { key: rubro.key, generatedAt: now.toISOString(), sweptAt, entries: withoutChainPromos(entries) };
 }

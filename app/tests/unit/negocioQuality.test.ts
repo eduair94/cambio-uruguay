@@ -1,6 +1,6 @@
 // Calidad y precio: qué destacan las opiniones, quién cobra menos que los demás y el orden que junta las dos cosas.
 import { describe, expect, it } from 'vitest'
-import { OPINION_TOPICS as JOB_TOPICS } from '../../../classes/negocios/opinions'
+import { OPINION_TOPICS as JOB_TOPICS } from '../../../classes/negocios/topics'
 import type {
   NegocioEntry,
   NegocioPrice,
@@ -35,6 +35,12 @@ describe('lo que destacan las opiniones', () => {
         entry(opinions(topic('trato', 3), topic('dolor', 1), topic('precio', 1), topic('raro', 5)))
       )
     ).toEqual({ praise: ['precio', 'trato'], complaints: [] })
+  })
+  it('una queja sola no se le carga a nadie, tampoco del precio', () => {
+    const complaints = (bad: number) =>
+      opinionHighlights(entry(opinions(topic('precio', 0, bad)))).complaints
+    expect(complaints(1)).toEqual([])
+    expect(complaints(2)).toEqual(['precio'])
   })
   it('con tantas a favor como en contra no se dice nada', () => {
     expect(
@@ -104,7 +110,8 @@ describe('el precio contra los demás', () => {
     expect(said(1)).toBeGreaterThan(said(0))
     expect(said(2)).toBeGreaterThan(said(1))
     expect(said(5)).toBe(said(2))
-    expect(said(0, 1)).toBeLessThan(said(0))
+    expect(said(0, 1)).toBe(said(0))
+    expect(said(0, 2)).toBeLessThan(said(0))
   })
   it('barato no tapa una calidad claramente peor, y sin opiniones va al final', () => {
     const all = snapshotOf(...five)

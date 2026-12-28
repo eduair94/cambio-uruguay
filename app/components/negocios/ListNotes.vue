@@ -17,7 +17,7 @@
       <li>
         <strong>El orden.</strong> Primero van los de mejor puntaje en Google Maps, que vale más
         cuantas más opiniones tiene. Suben un poco los que tienen opiniones que hablan bien del
-        precio.
+        precio, y bajan los que juntan dos quejas o más de lo que cobran.
         <template v-if="rubro.key === 'dentistas'"
           >Suben también los que publican precios más bajos que la mayoría, y bajan los que cobran
           más. Se compara el mismo tratamiento, y sólo entre los que publican su precio.</template

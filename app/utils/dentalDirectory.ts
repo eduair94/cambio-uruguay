@@ -57,10 +57,24 @@ export function withDentalPrices(
   // Con ficha, el directorio leyó ese mismo precio.
   for (const row of [...regular, ...promos].filter(({ ficha }) => !ficha))
     byHand.set(row.host, [...(byHand.get(row.host) ?? []), row])
-  const rowsOf = ({ placeId, website, instagram }: NegocioEntry) =>
-    [PLACES[placeId], ...[website, instagram].map(url => url && siteId(url))]
-      .map(site => byHand.get(site ?? ''))
-      .find(Boolean) ?? []
+  const branches = new Map<string, number>()
+  for (const { website } of snapshot.entries)
+    if (website) branches.set(siteId(website), (branches.get(siteId(website)) ?? 0) + 1)
+  const rowsOf = ({ placeId, website, instagram, address }: NegocioEntry) => {
+    const rows =
+      [PLACES[placeId], ...[website, instagram].map(url => url && siteId(url))]
+        .map(site => byHand.get(site ?? ''))
+        .find(Boolean) ?? []
+    // La promoción de una cadena vale en las sucursales que nombra la fila: se reconocen por el número de puerta.
+    const isBranch = !!website && branches.get(siteId(website))! > 1
+    const doors: string[] = address?.match(/\b\d{3,}\b/g) ?? []
+    return rows.filter(
+      row =>
+        !isBranch ||
+        row.kind !== 'promo' ||
+        doors.some(door => row.address.split(/\D+/).includes(door))
+    )
+  }
   return {
     ...snapshot,
     entries: snapshot.entries.map(entry => {

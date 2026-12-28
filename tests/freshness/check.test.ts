@@ -17,6 +17,9 @@ describe("los documentos que publica el sitio", () => {
     const failing = async () => Promise.reject(new Error("timeout"));
     expect(await staleDocuments([one()], async () => null, NOW)).toEqual(["ranking de préstamos: no hay nada guardado"]);
     expect(await staleDocuments([one()], failing, NOW)).toEqual(["ranking de préstamos: no se pudo leer (timeout)"]);
+    // Uno que todavía se está llenando no se congeló; con documento se vigila como los demás.
+    expect(await staleDocuments([one({ filling: true })], async () => null, NOW)).toEqual([]);
+    expect(await staleDocuments([one({ filling: true })], async () => ({ asOf: daysAgo(12) }), NOW)).toHaveLength(1);
   });
 
   it("encuentra la fecha también adentro de `doc`", () => {

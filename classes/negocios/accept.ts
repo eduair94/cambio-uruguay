@@ -192,15 +192,31 @@ function isOver(text: string, day: string, readYear: number): boolean {
   const end = UNTIL.test(plain) || PROMO.test(plain) ? lastDayIn(text, readYear) : null;
   return !!end && end < day;
 }
+const FROM = new RegExp(`\\b(?:durante|en|desde|a partir del?)(?: el| todo)?(?: mes de)? (?:(\\d{1,2}) de )?(${MONTHS.join("|")})\\b(?: (?:del? )?(20\\d\\d))?`, "g");
+/** «Durante enero de 2027», dicho en diciembre: todavía no empezó. */
+const startsLater = (text: string, day: string, readYear: number): boolean =>
+  [...text.matchAll(FROM)].some(
+    ([, date, name, year]) =>
+      new Date(
+        Date.UTC(
+          Number(year ?? readYear),
+          MONTHS.findIndex(month => new RegExp(`^${month}$`).test(name)),
+          Number(date ?? 1)
+        )
+      )
+        .toISOString()
+        .slice(0, 10) > day
+  );
 /** «Durante noviembre», «válido hasta el 30/11». */
 const isDated = (text: string): boolean => UNTIL.test(text) && !!lastDayIn(text, 2000);
 /** Hasta dónde se busca la fecha de una promoción, y cuánto dura publicada la que no dice ninguna. */
 const PROMO_REACH = 6;
 const UNDATED_PROMO_DAYS = 30;
-/** Una promoción vale hasta la fecha escrita más cerca: en su renglón, en el de abajo o en el párrafo de arriba. */
-function promoIsOver(page: Page, first: number, last: number, day: string, { readYear, seen }: Moment): boolean {
+/** Una promoción vale entre las fechas escritas más cerca: en su renglón, en el de abajo o en el párrafo de arriba. */
+function promoIsOff(page: Page, first: number, last: number, day: string, { readYear, seen }: Moment): boolean {
   for (let step = 0; step <= PROMO_REACH; step++) {
     const near = step ? [textOf(page, first - step), textOf(page, last + step)] : [page.plain.slice(page.lines[first].start, page.lines[last].end)];
+    if (near.some(text => startsLater(text, day, readYear))) return true;
     const ends = near.map(text => lastDayIn(text, readYear)).filter((end): end is string => !!end);
     // Con una fecha arriba y otra abajo no se sabe cuál es la suya: vale la que vence antes.
     if (ends.length) return ends.sort()[0] < day;
@@ -491,7 +507,7 @@ function acceptPrice(raw: RawPrice, rubro: Rubro, pages: readonly Page[], day: s
     const last = lineAt(page, end - 1);
     const around = `${page.plain.slice(page.lines[first].start, page.lines[last].end)} ${noteBelow(page, last, rubro)}`;
     if (isOver(around, day, moment.readYear) || titleIsOver(page, first, day, moment.readYear)) continue;
-    const isCurrent = (kind: PriceKind): boolean => kind !== "promo" || !promoIsOver(page, first, last, day, moment);
+    const isCurrent = (kind: PriceKind): boolean => kind !== "promo" || !promoIsOff(page, first, last, day, moment);
     const base = {
       service: service.key,
       // El rótulo es un trozo de la frase; armado con palabras sueltas podría decir lo contrario.

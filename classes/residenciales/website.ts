@@ -282,7 +282,7 @@ export interface SiteCrawl {
 export async function crawlSite(
   website: string,
   fetchPage: SiteFetch["page"],
-  { maxPages = MAX_PAGES, useful = USEFUL, file = FILE, linesIn = linesOf, wait = PAGE_PAUSE_MS, order = (_url: string): number => 0 } = {}
+  { maxPages = MAX_PAGES, useful = USEFUL, file = FILE, linesIn = linesOf, wait = PAGE_PAUSE_MS, order = (_url: string): number => 0, moved = false } = {}
 ): Promise<SiteCrawl | null> {
   const start = new URL(website);
   const robots = await fetchPage(`${start.origin}/robots.txt`);
@@ -312,9 +312,10 @@ export async function crawlSite(
     const landed = new URL(answer.finalUrl).hostname.replace(/^www\./, "");
     if (landed !== host) {
       // Salvo el mismo nombre en otra terminación (`clinica.uy` que hoy es `clinica.com.uy`): se empieza de nuevo ahí, con su robots.txt.
+      // Una sola vez: dos dominios que se redirigen entre sí no terminan nunca.
       const [name] = host.split(".");
-      if (!pages.length && name.length >= 5 && landed.split(".")[0] === name)
-        return crawlSite(answer.finalUrl, fetchPage, { maxPages, useful, file, linesIn, wait, order });
+      if (!moved && !pages.length && name.length >= 5 && landed.split(".")[0] === name)
+        return crawlSite(answer.finalUrl, fetchPage, { maxPages, useful, file, linesIn, wait, order, moved: true });
       if (!pages.length) return null;
       continue;
     }

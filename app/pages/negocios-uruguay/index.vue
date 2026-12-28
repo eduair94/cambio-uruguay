@@ -83,7 +83,7 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
           </li>
         </BulletList>
       </PageSection>
-      <FaqSection :items="NEGOCIOS_HUB_FAQ" heading="Preguntas frecuentes" expanded />
+      <FaqSection :items="NEGOCIOS_HUB_FAQ" heading="Preguntas frecuentes" />
       <div class="ng-end">
         <PageNextSteps :links="NEGOCIOS_NEXT" />
         <PageSources :sources="NEGOCIOS_SOURCES" />

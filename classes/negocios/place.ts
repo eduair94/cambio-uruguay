@@ -2,7 +2,7 @@
 import { addressParts, departmentOf } from "../desarmaderos/google";
 import { fold, tidyName } from "../residenciales/text";
 import { departmentAt } from "./geo";
-import type { Rubro } from "./rubros";
+import { OTHER_TRADE, type Rubro } from "./rubros";
 import type { BusinessPlace, NegocioHours } from "./types";
 
 /** El barrio del INE de un punto de Montevideo, o null. */
@@ -48,7 +48,8 @@ function whereIs(place: Record<string, any>, lat: number, lng: number): { depart
 /** ¿Es de este rubro? Lo dice el tipo que le puso Google o su nombre. */
 export function belongsTo(rubro: Rubro, name: string, types: readonly string[]): boolean {
   const key = fold(name);
-  return key.replace(/[^a-z]/g, "").length >= 3 && !rubro.reject?.test(key) && ((!!rubro.type && types.includes(rubro.type)) || rubro.accept.test(key));
+  if (key.replace(/[^a-z]/g, "").length < 3 || rubro.reject?.test(key)) return false;
+  return (!!rubro.type && types.includes(rubro.type)) || (rubro.accept.test(key) && !OTHER_TRADE.test(key));
 }
 
 /** null si no es de Uruguay o no es de este rubro. */

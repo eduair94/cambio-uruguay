@@ -23,6 +23,7 @@ import {
   type PriceRange,
   isComparable,
   opinionHighlights,
+  ownerOf,
   priceLevel,
   priceRange,
   valueScore,
@@ -269,8 +270,8 @@ export const NEGOCIOS_FILTERS: readonly { key: NegociosFilterKey; label: string;
     },
     {
       key: 'opinan',
-      label: 'Las opiniones destacan',
-      hint: 'Sólo aparecen los que tienen varias opiniones escritas en Google Maps.',
+      label: 'Qué destacan',
+      hint: 'Lo que dicen sus opiniones de Google Maps, si tiene varias.',
     },
     {
       key: 'abre',
@@ -280,7 +281,7 @@ export const NEGOCIOS_FILTERS: readonly { key: NegociosFilterKey; label: string;
     { key: 'tiene', label: 'Que tenga' },
   ]
 export const NEGOCIOS_SORTS = [
-  { value: 'destacados', title: 'Mejor calidad y precio', short: 'Calidad y precio' },
+  { value: 'destacados', title: 'Calidad y precio', short: 'Calidad y precio' },
   { value: 'opiniones', title: 'Con más opiniones', short: 'Más opiniones' },
   { value: 'nombre', title: 'De la A a la Z', short: 'A a Z' },
 ] as const
@@ -598,7 +599,7 @@ export interface NegociosPriceRow {
   service: string
   label: string
   currency: NegocioPrice['currency']
-  /** Cuántos negocios lo publican. */
+  /** Cuántos negocios lo publican; una cadena es uno. */
   total: number
   low: number
   high: number
@@ -629,21 +630,23 @@ export function negociosPriceRows(
 ): NegociosPriceRow[] {
   return rubro.services.flatMap(({ key, label }) =>
     (['UYU', 'USD'] as const).flatMap(currency => {
+      const owners = new Set<string>()
       const amounts = entries.flatMap(entry => {
         const own = entry.prices.filter(
           price => price.service === key && price.currency === currency && isComparable(price)
         )
-        return own.length ? [own.map(price => price.amount)] : []
+        if (own.length) owners.add(ownerOf(entry))
+        return own.map(price => price.amount)
       })
-      return amounts.length >= PRICE_MIN
+      return owners.size >= PRICE_MIN
         ? [
             {
               service: key,
               label,
               currency,
-              total: amounts.length,
-              low: Math.min(...amounts.flat()),
-              high: Math.max(...amounts.flat()),
+              total: owners.size,
+              low: Math.min(...amounts),
+              high: Math.max(...amounts),
             },
           ]
         : []

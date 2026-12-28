@@ -93,7 +93,8 @@ contesta, el directorio sale igual y esos sitios quedan para el día siguiente; 
 cruda se guarda, así que cambiar una regla de `accept.ts` no vuelve a pagar nada.
 
 **Vencimientos.** Una promoción vale hasta la fecha escrita más cerca (su renglón, el de abajo o el título de arriba); la
-que no dice ninguna, 30 días desde la última vez que el sitio la mostró. Un sitio que deja de contestar se reintenta, y a
+que no dice ninguna, 30 días desde la última vez que el sitio la mostró. La que dice «durante enero de 2027» no sale antes
+de enero. La promoción de una cadena no se publica: suele valer en algunas sucursales y el lector no sabe en cuáles. Un sitio que deja de contestar se reintenta, y a
 los 80 días de su última lectura (`READING_DAYS`) deja de publicarse todo lo que decía.
 
 ## Calidad y precio
@@ -104,12 +105,12 @@ tiene, y lo corre un poco por dos cosas:
 - **Cuánto cobra** (±0,15), sólo en dentistas. Se compara el mismo tratamiento, con cinco clínicas o más que lo publiquen
   y una cadena contada una vez. Antes de separar los tratamientos, una prótesis completa quedaba «cara» contra una
   parcial. La tarjeta nombra los tratamientos que lo sostienen. Los planes no se comparan: cada uno cubre otra cosa.
-- **Qué dicen del precio las opiniones** (±0,05 por cada una, hasta dos).
+- **Qué dicen del precio las opiniones** (±0,05 por cada una, hasta dos). Una queja sola no baja a nadie.
 
 **Las opiniones** se leen para contarlas, no para mostrarlas. Claude señala de qué tema habla cada una (trato,
 resultado, explicaciones, dolor, espera, precio, variedad) con la frase, y el código sólo cuenta la que está textual en
 ESA opinión. Se guarda la cuenta y el texto se borra, leído o no, a los 14 días. Un tema se destaca con dos opiniones que
-coincidan; el precio, con una, porque casi nadie lo nombra. La cuenta vence a los 180 días. Son cinco como mucho, las que
+coincidan; un elogio del precio, con una, porque casi nadie lo nombra. Una queja necesita siempre dos. La cuenta vence a los 180 días. Son cinco como mucho, las que
 elige Google: la página lo dice.
 
 **Los precios de la guía** se suman al directorio (`app/utils/dentalDirectory.ts`) por el sitio o la cuenta de Instagram

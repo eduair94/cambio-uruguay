@@ -105,7 +105,9 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
       <div class="cu-gap-above cu-links">
         <PageSection v-if="entry.prices.length" id="precios" title="Qué precios publica">
           <template #intro>
-            Están en su sitio web<template v-if="siteDay"
+            <template v-if="onInstagram">Los publica en Instagram</template
+            ><template v-else>Están en su sitio web</template
+            ><template v-if="siteDay"
               >, leído el <span>{{ siteDay }}</span></template
             >. Pueden haber cambiado o no incluir todo: confirmalos antes de ir.
           </template>
@@ -116,7 +118,7 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
               ...(data.ranges.some(Boolean)
                 ? [{ key: 'range', title: 'Lo que publican todos' }]
                 : []),
-              { key: 'quote', title: 'Qué dice su sitio', prose: true },
+              { key: 'quote', title: 'Dónde lo dice', prose: true },
             ]"
             :items="prices"
             caption="Precios que publica este negocio"
@@ -271,6 +273,7 @@ import { OPINION_TOPICS } from '~/utils/negocioQuality'
 import { NEGOCIOS_SOURCES } from '~/utils/negociosContent'
 import { negocioPlural, negocioRubro } from '~/utils/negociosRubros'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
+import { siteId } from '~/utils/siteId'
 
 // Sólo en español, como las zonas.
 defineI18nRoute({ locales: ['es'] })
@@ -314,6 +317,9 @@ const prices = computed(() =>
     ...price,
     range: data.value!.ranges[index],
   }))
+)
+const onInstagram = computed(() =>
+  prices.value.every(({ url }) => siteId(url).startsWith('instagram.com/'))
 )
 const own = computed(() => data.value?.card ?? null)
 const opens = computed(() => own.value?.opens ?? [])

@@ -564,6 +564,7 @@ jobs:
               - 'classes/residenciales/services.ts'
               # negociosRubrosParity.test.ts compara rubros, servicios y clases de precio con app/utils/negociosRubros.ts
               - 'classes/negocios/rubros.ts'
+              - 'classes/negocios/topics.ts'
               - 'classes/negocios/types.ts'
               # landParity.test.ts compara tipos, listas y límites de los terrenos con app/utils/land.ts y landText.ts
               # (`zones.ts` usa `flatten` de classes/rentals/normalize.ts, que ya está en la lista);

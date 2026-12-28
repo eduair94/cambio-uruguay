@@ -18,9 +18,10 @@ export const OPINION_TOPICS: Readonly<
 })
 const TOPIC_ORDER = Object.keys(OPINION_TOPICS)
 
-/** Se leen cinco como mucho: dos que coinciden ya dicen algo. Del precio hablan pocas, y alcanza con una. */
-const agree = ({ key }: OpinionTopic, count: number, against: number): boolean =>
-  count > against && count >= (key === 'precio' ? 1 : 2)
+/** Se leen cinco como mucho: dos que coinciden ya dicen algo, y una queja sola no se le carga a nadie. */
+const AGREE = 2
+/** Del precio hablan pocas: para decir algo bueno alcanza con una. */
+const praiseMin = ({ key }: OpinionTopic): number => (key === 'precio' ? 1 : AGREE)
 
 /** Lo que las opiniones destacan y aquello de lo que se quejan: claves de `OPINION_TOPICS`. */
 export function opinionHighlights(entry: Pick<NegocioEntry, 'opinions'>): {
@@ -33,8 +34,8 @@ export function opinionHighlights(entry: Pick<NegocioEntry, 'opinions'>): {
   const keysOf = (wanted: (topic: OpinionTopic) => boolean) =>
     topics.filter(wanted).map(({ key }) => key)
   return {
-    praise: keysOf(topic => agree(topic, topic.good, topic.bad)),
-    complaints: keysOf(topic => agree(topic, topic.bad, topic.good)),
+    praise: keysOf(topic => topic.good > topic.bad && topic.good >= praiseMin(topic)),
+    complaints: keysOf(({ good, bad }) => bad > good && bad >= AGREE),
   }
 }
 
@@ -58,7 +59,7 @@ function comparedKey(price: Compared): string | null {
   return `${treatment ?? service} ${currency}`
 }
 /** Las sucursales de una cadena publican los mismos precios: cuentan como uno. */
-const ownerOf = ({ website, placeId }: NegocioEntry) => (website ? siteId(website) : placeId)
+export const ownerOf = ({ website, placeId }: NegocioEntry) => (website ? siteId(website) : placeId)
 
 const published = new WeakMap<NegociosSnapshot, Map<string, number[]>>()
 /** De menor a mayor, lo más bajo que publica cada uno de lo mismo. */
@@ -137,7 +138,7 @@ export function priceLevel(
  * del precio. La diferencia entre un 4,8 y un 5 pesa parecido a cobrar menos que los demás.
  */
 const LEVEL_WEIGHT: Readonly<Record<PriceLevel, number>> = { bajo: 0.15, medio: 0, alto: -0.15 }
-/** Por cada opinión que habla del precio, hasta dos. */
+/** Por cada opinión que habla del precio, hasta dos. Una queja sola no baja a nadie. */
 const OPINION_WEIGHT = 0.05
 export function valueScore(snapshot: NegociosSnapshot, entry: NegocioEntry): number {
   const quality = placeScore(entry.rating, entry.reviews)
@@ -145,6 +146,7 @@ export function valueScore(snapshot: NegociosSnapshot, entry: NegocioEntry): num
   if (!quality) return 0
   const level = priceLevel(snapshot, entry)?.level
   const said = entry.opinions?.topics.find(({ key }) => key === 'precio')
-  const balance = said ? Math.max(-2, Math.min(2, said.good - said.bad)) : 0
+  const least = said && said.bad >= AGREE ? -2 : 0
+  const balance = said ? Math.max(least, Math.min(2, said.good - said.bad)) : 0
   return quality + (level ? LEVEL_WEIGHT[level] : 0) + balance * OPINION_WEIGHT
 }

@@ -41,6 +41,19 @@ describe('withDentalPrices', () => {
     expect(cado.prices[0]!.service).toBe('consulta')
   })
 
+  it('la promoción de una cadena va sólo a las sucursales que nombra, y cuando empezó', () => {
+    const website = 'https://espaciodental.uy/'
+    const chain = ['Carlos Roxlo 1331', 'Av. 8 de Octubre 4645', 'Jose Enrique Rodo 362'].map(
+      address => entry({ address, website })
+    )
+    const promos = (today: string) =>
+      withDentalPrices({ entries: chain } as NegociosSnapshot, [], today).entries.map(one =>
+        one.prices.map(({ amount }) => amount)
+      )
+    expect(promos('2027-01-10')).toEqual([[2_990, 6_900], [2_990, 6_900], []])
+    expect(promos('2026-12-31')).toEqual([[], [], []])
+  })
+
   it('en Instagram es la cuenta y no el dominio', () => {
     const gso = DENTAL_CLINICS.gso.site
     expect(amounts(enriched({ instagram: gso }), 'limpieza')).toEqual([1_500])

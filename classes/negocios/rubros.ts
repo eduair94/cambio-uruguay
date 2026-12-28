@@ -30,6 +30,10 @@ export interface Rubro {
   services: readonly RubroService[];
 }
 
+/** Lo que un nombre dice cuando la palabra del rubro es un apellido o un adorno: «Iglesia Visión de Futuro», «Bar Las Llaves». */
+export const OTHER_TRADE =
+  /\b(?:iglesia|ministerio|inmobiliaria|propiedades|abogad[oa]s?|escribania|hotel|hostel|bar|restaurante?|parrillada|pizzeria|cafeteria|lava|lavadero|lavanderia)\b/;
+
 const service = (key: string, label: string, proof: RegExp, band: RubroService["band"] = null, name: RegExp | null = proof): RubroService => ({ key, label, name, proof, band });
 
 export const RUBROS: readonly Rubro[] = [
@@ -66,7 +70,7 @@ export const RUBROS: readonly Rubro[] = [
     key: "ferreterias",
     searches: [{ keyword: "ferretería" }],
     type: "hardware_store",
-    accept: /ferret|\bferre|tornill|bulon|herramient|\bbarraca\b(?! de lanas)|sanitaria/,
+    accept: /ferret|\bferre(?![iry]|s\b)|tornill|bulon|herramient|\bbarraca\b(?! de lanas)|sanitaria/,
     reject: /\b(veterinari\w*|supermercado|farmacia|restaurante|panaderia)\b/,
     services: [
       service("llaves", "Copia de llaves", /(?:copias?|duplicados?) de (?:la |las |tu |tus )?llave|llaves en el acto|cerraj/, null, /\bllaves\b|cerraj/),
