@@ -119,6 +119,10 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
       { name: 'search_site', what: 'a qué página ir y qué dice el sitio sobre un tema' },
       { name: 'read_page', what: 'el texto de una página, para citarla con precisión' },
       { name: 'site_sections', what: 'el menú: qué hay en el sitio y dónde' },
+      {
+        name: 'search_directory',
+        what: 'motos, terrenos, repuestos, descuentos y los demás directorios',
+      },
     ],
   },
   {

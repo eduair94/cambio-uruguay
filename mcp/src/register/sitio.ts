@@ -12,7 +12,9 @@ import { READ_ONLY } from "./annotations.js";
 export const SITE_TOOLS = ["search_site", "read_page", "site_sections", "search_directory"] as const;
 
 /** Filters named per directory in the tool's own definition; its answers name the rest. */
-const SHOWN_FILTERS = 7;
+const SHOWN_FILTERS = 4;
+/** The label without its examples: the definition travels with every question. */
+const short = (label: string) => label.replace(/\s*\([^)]*\)/g, "");
 
 export function registerSite(server: McpServer, site: SiteApi): void {
   const summaries = directorySummaries();
@@ -64,11 +66,11 @@ export function registerSite(server: McpServer, site: SiteApi): void {
     {
       title: "Buscar en cualquier directorio del sitio",
       description:
-        "Busca en los directorios del sitio que no tienen tool propia (viviendas en venta, terrenos, motos, repuestos, negocios, descuentos con tarjeta, préstamos, llamados públicos y más) y devuelve los resultados y el enlace de la búsqueda ya filtrada, para compartir. " +
+        "Busca en los directorios del sitio que no tienen tool propia y devuelve los resultados y el enlace de la búsqueda ya filtrada, para compartir. " +
         "Alquileres, autos, computadoras, celulares, sillas, hogar y movilidad eléctrica tienen su propia tool. Un filtro o valor equivocado responde con la lista de los válidos.",
       inputSchema: {
-        directory: z.enum(SEARCHABLE_DIRECTORIES).describe(`Qué directorio. ${summaries.map(({ key, label }) => `${key}: ${label}`).join(". ")}.`),
-        text: z.string().max(80).optional().describe('Palabras a buscar: marca, modelo, comercio, pieza, barrio. Pocas y sin el rubro ("honda wave", no "moto honda wave usada").'),
+        directory: z.enum(SEARCHABLE_DIRECTORIES).describe(`Qué directorio. ${summaries.map(({ key, label }) => `${key}: ${short(label)}`).join(". ")}.`),
+        text: z.string().max(80).optional().describe('Pocas palabras y sin el rubro: "honda wave", no "moto honda wave usada".'),
         department: z.string().max(40).optional().describe("Departamento de Uruguay, si el directorio filtra por lugar."),
         minPrice: z.number().min(0).optional().describe("Precio mínimo, en la moneda del directorio (la respuesta la muestra)."),
         maxPrice: z.number().min(0).optional().describe("Precio máximo, en la moneda del directorio."),

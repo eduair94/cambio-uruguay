@@ -72,6 +72,33 @@ describe("directoryParams", () => {
   });
 });
 
+describe("filters the site would drop in silence", () => {
+  const params = (key: DirectoryKey, filters: string[], more = {}) => directoryParams(directoryOf(key), { directory: key, filters, ...more });
+
+  it("reads a number as people write it and refuses what is not one", () => {
+    expect(params("motos", ["kmMax=60.000 km", "anioDesde=2015"])).toEqual({ kmMax: "60000", anioDesde: "2015" });
+    expect(params("ventas", ["minYield=4,5"])).toEqual({ minYield: "4.5" });
+    expect(() => params("motos", ["kmMax=pocos"])).toThrow(/va un número entre 0 y 1\.000\.000/);
+    expect(() => params("motos", ["anioDesde=15"])).toThrow(/va un número entre 1\.950/);
+  });
+
+  it("completes or refuses a filter the page only reads next to another", () => {
+    expect(params("terrenos", ["zona=maldonado/la-barra"])).toEqual({ zona: "maldonado/la-barra", departamento: "Maldonado" });
+    expect(() => params("terrenos", ["zona=la-barra"])).toThrow(/no sirve para "zona"/);
+    expect(() => params("terrenos", ["zona=maldonado/la-barra"], { department: "Rocha" })).toThrow(/no coinciden/);
+    expect(() => params("repuestos", ["modelo=volkswagen-gol"])).toThrow(/pide también "marca"/);
+    expect(() => params("repuestos", ["tipo=vehiculos"], { maxPrice: 5000 })).toThrow(/no tiene precioMax/);
+    expect(() => params("hogar-avisos", ["variante=frigobar"])).toThrow(/pide también "categoria"/);
+  });
+
+  it("refuses an option the site did not count, instead of answering with everything", async () => {
+    const answer = { total: 45_544, items: [], facets: { pieces: [{ value: "paragolpes", count: 12 }, { value: "puerta", count: 9 }] } };
+    const ask = (pieza: string) => searchDirectory(fakeSite({ "/api/repuestos": answer }).site, { directory: "repuestos", filters: [`pieza=${pieza}`] });
+    await expect(ask("parachoques")).rejects.toThrow(/"parachoques" no es una opción de "pieza".*paragolpes \(12\), puerta \(9\)/);
+    await expect(ask("paragolpes")).resolves.toMatchObject({ data: { total: 45_544 } });
+  });
+});
+
 describe("searchDirectory", () => {
   it("returns rows, the total and the link that repeats the search", async () => {
     const { site, calls } = fakeSite({ "/api/motos": { total: 31, items: [moto], facets: { brands: [{ value: "honda", count: 20 }, { value: "yamaha", count: 11 }] } } });

@@ -124,11 +124,14 @@ describe("checkOnlineStore", () => {
 
 describe("listDirectories and supermarketPrices", () => {
   it("lists directories with links", async () => {
-    const { site } = fakeSite({ "/api/directorios": { cifras: { autos: { count: 18977, asOf: "2026-09-21" } } } });
+    const { site } = fakeSite({ "/api/directorios": { cifras: { autos: { count: 18977, asOf: "2026-09-21" }, terrenos: { count: 11245, asOf: "2026-12-28" }, nuevo: { count: 3 } } } });
     const out = await listDirectories(site);
     expect(out.text).toContain("Autos usados: 18.977 (al 2026-09-21) — https://cambio-uruguay.com/autos-usados-uruguay");
     expect(out.text).toContain("Monopatines eléctricos — https://cambio-uruguay.com/monopatines-electricos-uruguay");
     expect(out.text).toContain("Bicicletas eléctricas — https://cambio-uruguay.com/bicicletas-electricas-uruguay");
+    // A directory with a figure keeps the way to search it, and one nobody here knows is not linked to nothing.
+    expect(out.text).toContain("11.245 (al 2026-12-28) [search_directory directory=terrenos] — https://cambio-uruguay.com/terrenos-en-venta-uruguay");
+    expect(out.text).not.toContain("nuevo");
   });
 
   it("finds articles and the cheapest stores of a department", async () => {

@@ -37,7 +37,7 @@ export interface DirectorySearchInput {
 type Raw = Record<string, any>;
 
 const describe = (key: string, spec: Directory["filters"][string]) =>
-  typeof spec === "string" ? `${key} (${spec})` : spec.length === 1 && spec[0] === "1" ? `${key}=1` : `${key}=${spec.join("|")}`;
+  typeof spec === "string" ? `${key} (${spec})` : "hint" in spec ? `${key} (${spec.hint})` : spec.length === 1 && spec[0] === "1" ? `${key}=1` : `${key}=${spec.join("|")}`;
 
 /** Every filter of a directory in one line, for the error that corrects a wrong one. */
 export function filterHelp(directory: Directory): string {
@@ -52,6 +52,12 @@ function departmentName(input: string): string {
   return hit;
 }
 
+/** "60.000", "60000 km", "4,5" → a number the site reads; anything else, undefined. */
+function plainNumber(value: string): number | undefined {
+  const digits = /^\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d{1,2}))?\s*(?:km|m2|m²|cc|%)?\s*$/i.exec(value);
+  return digits ? Number(`${digits[1]!.replace(/\./g, "")}.${digits[2] ?? 0}`) : undefined;
+}
+
 /** "marca=honda" → ["marca", "honda"], checked against what the directory accepts. */
 function parseFilter(directory: Directory, raw: string): [string, string] {
   const at = raw.indexOf("=");
@@ -61,6 +67,16 @@ function parseFilter(directory: Directory, raw: string): [string, string] {
   if (spec === undefined) throw new UserInputError(`Este directorio no tiene el filtro "${key}". Filtros: ${filterHelp(directory)}.`);
   if (!value) throw new UserInputError(`Al filtro "${key}" le falta el valor: ${describe(key, spec)}.`);
   if (typeof spec === "string") return [key, value.slice(0, 100)];
+  if ("hint" in spec) {
+    if (spec.number) {
+      const amount = plainNumber(value);
+      const [min, max] = spec.number;
+      if (amount === undefined || amount < min || amount > max) throw new UserInputError(`"${value.slice(0, 40)}" no sirve para "${key}": va un número entre ${fmt(min)} y ${fmt(max)} (${spec.hint}).`);
+      return [key, String(amount)];
+    }
+    if (spec.pattern && !value.split(",").every((part) => spec.pattern!.test(part.trim()))) throw new UserInputError(`"${value.slice(0, 80)}" no sirve para "${key}": ${spec.hint}.`);
+    return [key, value.slice(0, 100)];
+  }
   if (spec.length === 1 && spec[0] === "1" && /^(true|s[ií]|yes)$/i.test(value)) value = "1";
   const values = value.split(",").map((part) => part.trim()).filter(Boolean);
   const matched = values.map((part) => spec.find((option) => option === part) ?? spec.find((option) => slugify(option) === slugify(part)));
@@ -101,28 +117,54 @@ export function directoryParams(directory: Directory, input: DirectorySearchInpu
     params[key] = sort;
   }
   if (input.page && input.page > 1 && directory.pageKey) params[directory.pageKey] = input.page;
+  const wrong = directory.together?.(params);
+  if (wrong) throw new UserInputError(wrong);
   return params;
 }
 
 const at = (raw: Raw, path: string): unknown => (path ? path.split(".").reduce<any>((value, key) => value?.[key], raw) : raw);
 
-/** The options the site counted for this search, as filters the next call can use. */
-function refinements(directory: Directory, facets: unknown, params: Record<string, QueryValue>): string[] {
-  if (!facets || typeof facets !== "object") return [];
-  return Object.entries(facets as Record<string, unknown>).flatMap(([name, options]) => {
+interface Option {
+  value: string;
+  count?: number;
+}
+/** The options the site counted for this search, by filter name. */
+function countedOptions(directory: Directory, facets: unknown): Map<string, Option[]> {
+  const counted = new Map<string, Option[]>();
+  if (!facets || typeof facets !== "object") return counted;
+  for (const [name, options] of Object.entries(facets as Record<string, unknown>)) {
     const key = directory.facets?.[name] ?? name;
-    if (!Object.hasOwn(directory.filters, key) || params[key] !== undefined) return [];
-    const rows: Array<{ value: string; label?: string; count?: number }> = Array.isArray(options)
-      ? options.map((option: Raw) => ({ value: String(option.value ?? option.slug ?? ""), label: option.label ?? option.name, count: option.count }))
+    if (!Object.hasOwn(directory.filters, key)) continue;
+    const rows: Option[] = Array.isArray(options)
+      ? options.map((option: Raw) => ({ value: String(option.value ?? option.slug ?? ""), count: option.count }))
       : options && typeof options === "object"
         ? Object.entries(options).map(([value, count]) => ({ value, count: Number(count) }))
         : [];
-    const shown = rows
-      .filter((row) => row.value)
-      .slice(0, 8)
-      .map((row) => (row.count ? `${row.value} (${fmt(row.count)})` : row.value));
-    return shown.length > 1 ? [`${key}: ${shown.join(", ")}`] : [];
-  });
+    counted.set(key, rows.filter((row) => row.value));
+  }
+  return counted;
+}
+
+const optionList = (options: Option[], max: number) =>
+  options
+    .slice(0, max)
+    .map((row) => (row.count ? `${row.value} (${fmt(row.count)})` : row.value))
+    .join(", ");
+
+/** Those options as filters the next call can use. */
+const refinements = (counted: Map<string, Option[]>, params: Record<string, QueryValue>): string[] =>
+  [...counted].flatMap(([key, options]) => (params[key] === undefined && options.length > 1 ? [`${key}: ${optionList(options, 8)}`] : []));
+
+/** The site drops an option it does not know and answers everything: that must not read as an answer. */
+function refuseUnknownOptions(directory: Directory, counted: Map<string, Option[]>, params: Record<string, QueryValue>, total: number) {
+  if (!total) return;
+  for (const [key, spec] of Object.entries(directory.filters)) {
+    if (typeof spec !== "object" || !("counted" in spec) || !spec.counted || params[key] === undefined) continue;
+    const options = counted.get(key) ?? [];
+    const known = new Set(options.map(({ value }) => fold(value)));
+    const wrong = String(params[key]).split(",").map((part) => part.trim()).filter((part) => !known.has(fold(part)));
+    if (wrong.length) throw new UserInputError(`"${wrong.join(", ")}" no es una opción de "${key}" con resultados en esta búsqueda. Opciones: ${optionList(options, 40) || spec.hint}.`);
+  }
 }
 
 function rowLine(row: DirectoryRow, index: number): string {
@@ -161,6 +203,8 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
   let rows: Raw[] = Array.isArray(all) ? all : [];
   let total = Number(directory.total ? at(res, directory.total) : rows.length) || 0;
   let shownParams = route.params;
+  const counted = countedOptions(directory, res.facets);
+  refuseUnknownOptions(directory, counted, params, total);
   if (directory.local) {
     const { haystack, match = {}, link } = directory.local;
     const text = params[directory.text ?? "q"] as string | undefined;
@@ -185,11 +229,13 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
         ? "Esa página ya no tiene resultados: pedí una anterior."
         : `Sin resultados con esos filtros: sacá uno, usá menos palabras en text o ampliá el precio. Filtros: ${filterHelp(directory)}.`
     );
-  const more = refinements(directory, res.facets, params);
+  const more = refinements(counted, params);
   if (more.length && items.length) lines.push(`Para afinar (filters): ${more.join(" | ")}.`);
   const unused = Object.keys(directory.filters).filter((key) => params[key] === undefined);
   if (unused.length) lines.push(`Otros filtros: ${unused.join(", ")}.`);
   lines.push(partial ? `El directorio en el sitio (sin estos filtros en el enlace): ${url}` : `Ver esta búsqueda en el sitio: ${url}`);
+  // The site answers a page of 24: the ones not shown must not be skipped by asking for page 2.
+  if (rows.length > items.length) lines.push(`Se muestran ${items.length} de los ${rows.length} de esta página (limit llega a 24).`);
   if (directory.note) lines.push(directory.note);
   return {
     text: lines.join("\n"),

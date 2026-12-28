@@ -317,32 +317,36 @@ export const DIRECTORIES: Record<string, { path: string; label: string }> = {
   tarjetas: { path: "/tarjetas-de-credito-uruguay", label: "Tarjetas de crédito" },
 };
 
+/** Whose figure on /directorios-uruguay counts each one, when the name differs. */
+const FIGURE: Record<string, string> = { "depositos-alquiler": "depositos" };
+
 export async function listDirectories(site: SiteApi): Promise<ToolOutput> {
   const res = await site.get<{ cifras?: Record<string, { count?: number; asOf?: string }> }>("/api/directorios", undefined, {
     ttlMs: TTL.catalog,
   });
-  const rows = Object.entries(res.cifras ?? {}).map(([key, v]) => ({
-    key,
-    label: DIRECTORIES[key]?.label ?? key,
-    count: v.count ?? null,
-    asOf: v.asOf ?? null,
-    siteUrl: `${PUBLIC_SITE}${DIRECTORIES[key]?.path ?? "/directorios-uruguay"}`,
-  }));
-  const known = new Set(rows.map((row) => row.siteUrl));
-  // Every other directory: the ones with a tool of their own, then those search_directory reads.
-  const extra: Array<{ key: string; label: string; siteUrl: string; filters?: string[] }> = [
+  const figures = res.cifras ?? {};
+  const sized = (key: string) => ({ count: figures[key]?.count ?? null, asOf: figures[key]?.asOf ?? null });
+  const own = Object.entries(DIRECTORIES).map(([key, { label, path }]) => ({ key, label, siteUrl: `${PUBLIC_SITE}${path}` }));
+  // The directories with a tool of their own, then those search_directory reads, with their filters.
+  // A figure for a key nobody here knows is left out: without its page there is nothing to open.
+  const searchable = directorySummaries().map(({ key, label, page, filters }) => ({ key, label, siteUrl: `${PUBLIC_SITE}${page}`, filters }));
+  const reached = new Set(searchable.map((row) => row.siteUrl));
+  const rows: Array<{ key: string; label: string; siteUrl: string; filters?: string[]; count: number | null; asOf: string | null }> = [
+    ...own.filter((row) => !reached.has(row.siteUrl)),
     { key: "computadoras", label: "Computadoras y piezas usadas", siteUrl: `${PUBLIC_SITE}/computadoras-usadas-uruguay` },
     { key: "equipar", label: "Equipar una casa (38 categorías, canastas)", siteUrl: `${PUBLIC_SITE}/equipar-casa-uruguay` },
     { key: "monopatines", label: "Monopatines eléctricos", siteUrl: `${PUBLIC_SITE}/monopatines-electricos-uruguay` },
     { key: "bicicletas-electricas", label: "Bicicletas eléctricas", siteUrl: `${PUBLIC_SITE}/bicicletas-electricas-uruguay` },
     { key: "autos-0km", label: "Autos 0 km (search_used_cars con condition=new)", siteUrl: `${PUBLIC_SITE}/autos-0km-uruguay` },
     { key: "oportunidades", label: "Oportunidades inmobiliarias y de autos", siteUrl: `${PUBLIC_SITE}/oportunidades-inmobiliarias-uruguay` },
-    ...directorySummaries().map(({ key, label, page, filters }) => ({ key, label, siteUrl: `${PUBLIC_SITE}${page}`, filters })),
-  ].filter((row) => !known.has(row.siteUrl));
+    ...searchable,
+  ].map((row) => ({ ...row, ...sized(FIGURE[row.key] ?? row.key) }));
   const lines = [
-    ...rows.map((r) => `• ${r.label}: ${r.count !== null ? fmt(r.count) : "s/d"}${r.asOf ? ` (al ${r.asOf})` : ""} — ${r.siteUrl}`),
-    ...extra.map((r) => `• ${r.label}${r.filters ? ` [search_directory directory=${r.key}]` : ""} — ${r.siteUrl}`),
+    ...rows.map(
+      (r) =>
+        `• ${r.label}${r.count === null ? "" : `: ${fmt(r.count)}${r.asOf ? ` (al ${r.asOf})` : ""}`}${r.filters ? ` [search_directory directory=${r.key}]` : ""} — ${r.siteUrl}`
+    ),
     `Todos: ${PUBLIC_SITE}/directorios-uruguay`,
   ];
-  return { text: lines.join("\n"), data: { directories: [...rows, ...extra] } };
+  return { text: lines.join("\n"), data: { directories: rows } };
 }

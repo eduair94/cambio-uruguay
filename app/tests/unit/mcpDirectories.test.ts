@@ -17,6 +17,7 @@ import { equiparProductosNormalize } from '~/utils/equiparProductos'
 import { landNormalizeQuery } from '~/utils/land'
 import { motoNormalizeQuery } from '~/utils/motos'
 import { negociosNormalizeQuery } from '~/utils/negocios'
+import { negocioRubro, NEGOCIO_RUBROS } from '~/utils/negociosRubros'
 import { pcOffersQuery } from '~/utils/pcOffers'
 import { normalizePropertySalesQuery } from '~/utils/propertySales'
 import { residencialesNormalizeQuery } from '~/utils/residenciales'
@@ -38,7 +39,7 @@ const NORMALIZERS: Partial<Record<DirectoryKey, Normalize>> = {
   'casas-contenedor': contenedorNormalize,
   inmobiliarias: normalizeAgencyQuery,
   residenciales: query => residencialesNormalizeQuery(null, query),
-  negocios: query => negociosNormalizeQuery('dentistas', null, query),
+  negocios: query => negociosNormalizeQuery(negocioRubro('dentistas')!, null, query),
   motos: motoNormalizeQuery,
   repuestos: carPartsNormalizeQuery,
   desarmaderos: desarmaderosStateFromQuery,
@@ -56,6 +57,13 @@ const NORMALIZERS: Partial<Record<DirectoryKey, Normalize>> = {
 const ELSEWHERE: Partial<Record<DirectoryKey, string[]>> = { negocios: ['rubro'] }
 const WITH: Partial<Record<DirectoryKey, Record<string, Record<string, string>>>> = {
   repuestos: { modelo: { marca: 'volkswagen' } },
+  'hogar-avisos': { variante: { categoria: 'heladera' } },
+  terrenos: { zona: { departamento: 'Maldonado' } },
+}
+
+/** The same filter name means another thing in another directory. */
+const OWN_SAMPLES: Partial<Record<DirectoryKey, Record<string, string>>> = {
+  'componentes-pc': { modelo: 'ram:ddr4:16' },
 }
 
 /** A plausible value for a filter described in words. */
@@ -72,7 +80,8 @@ const SAMPLES: Record<string, string> = {
   anio: '2015',
   anioDesde: '2015',
   anioHasta: '2020',
-  servicio: 'implantes',
+  servicio: 'implante',
+  pieza: 'paragolpes',
 }
 
 const LOCAL_LINK_ONLY = (directory: Directory, name: string) =>
@@ -89,7 +98,9 @@ describe('the filters the assistant offers', () => {
       for (const [name, spec] of Object.entries(directory.filters)) {
         if (ELSEWHERE[key]?.includes(name) || !LOCAL_LINK_ONLY(directory, name)) continue
         const base = WITH[key]?.[name] ?? {}
-        const values = typeof spec === 'string' ? [SAMPLES[name] ?? '50'] : spec
+        const values = Array.isArray(spec)
+          ? spec
+          : [OWN_SAMPLES[key]?.[name] ?? SAMPLES[name] ?? '50']
         for (const value of values)
           if (!changes({ [name]: value }, base)) ignored.push(`${name}=${value}`)
       }

@@ -7,12 +7,22 @@
 // (search.ts), and why app/tests/unit/mcpDirectories.test.ts runs every one of them through the
 // site's own normaliser: a filter renamed in the app breaks that test, not somebody's search.
 
+import { DEPARTMENTS } from "../register/departments.js";
 import { compact, fmt, money, PUBLIC_SITE, safeImage, slugify, type QueryValue } from "../format.js";
 
 type Raw = Record<string, any>;
 
-/** A closed list of values, or a sentence that says what goes there. */
-export type FilterSpec = readonly string[] | string;
+/** Free text that the site accepts only in one shape. It drops any other in silence. */
+export interface ShapedFilter {
+  hint: string;
+  /** A number between these two. */
+  number?: readonly [min: number, max: number];
+  pattern?: RegExp;
+  /** One of the options the response counts: search.ts checks it there. */
+  counted?: true;
+}
+/** A closed list of values, a sentence that says what goes there, or a shape to check. */
+export type FilterSpec = readonly string[] | string | ShapedFilter;
 
 export interface DirectoryRow {
   title: string;
@@ -38,6 +48,8 @@ export interface Directory {
   fixed?: Record<string, QueryValue>;
   /** Accepted filters, by the name they have in the URL. */
   filters: Record<string, FilterSpec>;
+  /** Filters the page only reads together: completes the missing one, or says what is wrong. */
+  together?: (params: Record<string, QueryValue>) => string | undefined;
   /** The shared arguments of the tool → this directory's own filter names. */
   text?: string;
   department?: { key: string; as: "name" | "slug" };
@@ -65,6 +77,10 @@ export interface Directory {
 }
 
 const FLAG = ["1"] as const;
+const num = (hint: string, min: number, max: number): ShapedFilter => ({ hint, number: [min, max] });
+const M2_MIN = num("m² mínimos", 1, 1e7);
+const M2_MAX = num("m² máximos", 1, 1e7);
+const YEAR = (hint: string) => num(hint, 1950, new Date().getUTCFullYear() + 1);
 const site = (path: string) => `${PUBLIC_SITE}${path}`;
 const seg = (value: unknown) => encodeURIComponent(String(value));
 /** The page of one row; without its key there is none to link. */
@@ -102,8 +118,8 @@ const DEPOSIT: Omit<Directory, "label" | "page" | "fixed"> = {
     comodidades: ["bano", "oficina", "estacionamiento", "vigilancia", "vestuario", "camaras"],
     condicion: ["confoto", "conprecio", "parque", "estrenar", "reciclar"],
     fuente: ["mercadolibre", "infocasas", "casasweb"],
-    m2Min: "m² mínimos",
-    m2Max: "m² máximos",
+    m2Min: M2_MIN,
+    m2Max: M2_MAX,
     dias: ["7", "30", "90"],
   },
   text: "q",
@@ -133,9 +149,9 @@ const CONTAINER: Omit<Directory, "label" | "page" | "fixed"> = {
   filters: {
     op: ["venta", "alquiler"],
     estado: ["nuevo", "usado"],
-    vende: "quién vende (mercadolibre, facebook…)",
-    m2Min: "m² mínimos",
-    m2Max: "m² máximos",
+    vende: { hint: "quién vende; la respuesta los lista (mercadolibre, facebook)", counted: true },
+    m2Min: M2_MIN,
+    m2Max: M2_MAX,
   },
   text: "q",
   department: { key: "departamento", as: "name" },
@@ -167,16 +183,16 @@ export const DIRECTORIES_BY_KEY = {
       type: ["casa", "apartamento"],
       neighborhood: 'barrio exacto, con tilde ("Pocitos", "Punta Carretas")',
       locality: "localidad exacta",
-      bedrooms: "dormitorios (número exacto)",
-      bathrooms: "baños (mínimo)",
-      minArea: "m² mínimos",
-      maxArea: "m² máximos",
+      bedrooms: num("dormitorios, número exacto", 0, 20),
+      bathrooms: num("baños, mínimo", 1, 20),
+      minArea: M2_MIN,
+      maxArea: M2_MAX,
       parking: FLAG,
       furnished: FLAG,
       amenity: ["pool", "gym", "terrace", "garden", "barbecue", "elevator"],
       owner: FLAG,
       rentDeal: FLAG,
-      minYield: "renta bruta anual estimada mínima, en %",
+      minYield: num("renta bruta anual estimada mínima, en %", 0, 100),
       recent: ["1", "3", "7"],
     },
     text: "q",
@@ -210,9 +226,9 @@ export const DIRECTORIES_BY_KEY = {
     page: "/terrenos-en-venta-uruguay",
     filters: {
       tipo: ["terreno", "chacra", "campo"],
-      zona: 'clave "departamento/zona" ("maldonado/la-barra")',
-      supmin: "m² mínimos",
-      supmax: "m² máximos",
+      zona: { hint: 'clave "departamento/zona" ("maldonado/la-barra")', pattern: /^[a-z-]+\/[a-z0-9-]+$/ },
+      supmin: M2_MIN,
+      supmax: M2_MAX,
       tiene: ["agua", "luz", "saneamiento", "pozo", "calle", "cercado", "barrio-privado", "esquina", "vista-al-mar", "financia", "permuta", "divisible"],
       mar: ["frente", "200", "500", "1000"],
       suelo: ["urbano", "suburbano", "rural"],
@@ -220,6 +236,17 @@ export const DIRECTORIES_BY_KEY = {
       oportunidades: FLAG,
       seco: FLAG,
       dias: ["1", "3", "7", "30"],
+    },
+    // The page reads a zone only next to its department, and the zone's key already names it.
+    together: (params) => {
+      const slugs = params.zona ? [...new Set(String(params.zona).split(",").map((zone) => zone.split("/")[0]!))] : [];
+      if (!slugs.length) return undefined;
+      const names = slugs.map((slug) => DEPARTMENTS.find((name) => slugify(name) === slug));
+      if (names.some((name) => !name)) return `"${String(params.zona)}" no es una zona: es departamento/zona, como "maldonado/la-barra".`;
+      const asked = params.departamento === undefined ? names : String(params.departamento).split(",");
+      if (names.some((name) => !asked.includes(name!))) return "La zona y el departamento no coinciden.";
+      params.departamento = asked.join(",");
+      return undefined;
     },
     text: "q",
     department: { key: "departamento", as: "name" },
@@ -335,7 +362,7 @@ export const DIRECTORIES_BY_KEY = {
     filters: {
       rubro: BUSINESS_TYPES,
       lugar: 'barrio o localidad ("pocitos", "atlantida")',
-      servicio: "clave del servicio (los da la respuesta)",
+      servicio: { hint: "clave del servicio; la respuesta las lista", counted: true },
       opinan: ["precio", "dolor", "resultado", "explican", "rapidez", "trato"],
       abre: ["24-horas", "sabado", "domingo", "tarde"],
       tiene: ["whatsapp", "web", "precios", "gratis", "opiniones"],
@@ -364,14 +391,14 @@ export const DIRECTORIES_BY_KEY = {
       marca: 'marca ("honda", "yamaha")',
       modelo: 'clave "marca-modelo" ("honda-cb-190")',
       cilindrada: ["hasta-125", "126-250", "mas-250"],
-      ccMin: "cc mínimos",
-      ccMax: "cc máximos",
+      ccMin: num("cc mínimos", 1, 3_000),
+      ccMax: num("cc máximos", 1, 3_000),
       tipo: ["calle", "naked", "scooter", "doble-proposito", "deportiva", "custom", "chopper", "crucero", "cross", "enduro", "trial", "turismo", "mini"],
       combustible: ["nafta", "electrica", "hibrida", "diesel"],
       vendedor: ["dealer", "private"],
-      anioDesde: "año mínimo",
-      anioHasta: "año máximo",
-      kmMax: "kilómetros máximos",
+      anioDesde: YEAR("año mínimo"),
+      anioHasta: YEAR("año máximo"),
+      kmMax: num("kilómetros máximos", 0, 1e6),
       color: ["negro", "blanco", "rojo", "azul", "gris", "plata", "verde", "naranja", "amarillo", "celeste", "bordo", "beige", "marron", "dorado", "violeta"],
       dias: ["1", "3", "7", "30"],
       bajo: FLAG,
@@ -412,14 +439,19 @@ export const DIRECTORIES_BY_KEY = {
     filters: {
       tipo: ["vehiculos"],
       marca: 'marca del auto ("volkswagen")',
-      modelo: 'clave "marca-modelo" ("volkswagen-gol"), pide marca',
-      anio: "año del auto",
+      modelo: { hint: 'clave "marca-modelo" ("volkswagen-gol"), pide marca', counted: true },
+      anio: { hint: "año del auto", number: [1970, new Date().getUTCFullYear() + 1] },
       sistema: ["carroceria", "iluminacion", "vidrios", "motor", "transmision", "suspension", "frenos", "electricidad", "climatizacion", "interior", "ruedas", "otros"],
-      pieza: 'clave de la pieza ("paragolpes", "farol-trasero"); la respuesta las lista',
+      pieza: { hint: 'clave de la pieza ("paragolpes", "farol-trasero"); la respuesta las lista', counted: true },
       estado: ["usado", "nuevo"],
       lado: ["izquierdo", "derecho"],
       posicion: ["delantero", "trasero"],
       vendedor: ["gil", "aler", "diego", "mercadolibre"],
+    },
+    together: (params) => {
+      if (params.modelo && !params.marca) return 'El filtro "modelo" pide también "marca" (modelo=volkswagen-gol con marca=volkswagen).';
+      const ignored = ["sistema", "pieza", "estado", "lado", "posicion", "precioMin", "precioMax", "orden"].filter((key) => params[key] !== undefined);
+      return params.tipo && ignored.length ? `Un auto que se vende por partes no tiene ${ignored.join(", ")}: sacá eso o sacá tipo=vehiculos.` : undefined;
     },
     text: "q",
     price: { min: "precioMin", max: "precioMax", currency: "UYU" },
@@ -529,7 +561,7 @@ export const DIRECTORIES_BY_KEY = {
     page: "/componentes-pc-uruguay",
     filters: {
       pieza: ["cpu", "gpu", "ram", "storage", "motherboard", "psu", "case", "cooler"],
-      modelo: 'clave del modelo ("ram:ddr4:16"); la respuesta las lista',
+      modelo: { hint: 'clave del modelo ("ram:ddr4:16"); la respuesta las lista', pattern: /^[a-z]+:[a-z0-9:.-]+$/i },
       estado: ["nuevo", "usado"],
       vende: "vendedor (mercadolibre, facebook, thot…)",
       zocalo: ["AM5", "AM4", "LGA1851", "LGA1700", "LGA1200", "LGA1151"],
@@ -564,11 +596,12 @@ export const DIRECTORIES_BY_KEY = {
         "impresora", "horno-electrico", "acolchado", "tostadora", "olla", "pava", "vajilla", "plancha", "limpieza", "tacho", "secarropas", "cortina-bano",
         "deshumidificador", "tabla-picar",
       ],
-      variante: "clave de la variante, pide categoria",
+      variante: { hint: "clave de la variante, pide categoria", counted: true },
       condicion: ["nuevo", "usado"],
       fuente: ["mercadolibre", "facebook", "tienda"],
       marca: "marca",
     },
+    together: (params) => (params.variante && !params.categoria ? 'El filtro "variante" pide también "categoria".' : undefined),
     text: "q",
     price: { min: "precioMin", max: "precioMax", currency: "UYU" },
     pageKey: "page",
@@ -608,9 +641,9 @@ export const DIRECTORIES_BY_KEY = {
       title: raw.name,
       place: words(raw.barrio, raw.departamento).join(", "),
       facts: words(raw.summary, Array.isArray(raw.tags) ? raw.tags.slice(0, 4).join(", ") : undefined),
-      url: `https://www.instagram.com/${seg(raw.handle)}/`,
+      url: raw.handle ? `https://www.instagram.com/${seg(raw.handle)}/` : undefined,
       siteUrl: ficha("/emprendimientos-de-instagram-uruguay/cuenta", raw.handle),
-      source: `@${raw.handle}`,
+      source: raw.handle ? `@${raw.handle}` : undefined,
     }),
     note: "Estar en el directorio no es una recomendación ni una garantía.",
   },

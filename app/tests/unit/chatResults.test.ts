@@ -364,7 +364,7 @@ describe('cotizaciones', () => {
       rentals([rental('a-1')]),
       { name: 'best_house', data: { currency: 'USD', side: 'sell', name: 'Fenix', rate: 40.4 } },
     ]).map(b => b.kind)
-    expect(kinds).toEqual(['quote', 'cards'])
+    expect(kinds).toEqual(['quote', 'cards', 'searches'])
   })
 
   it('la historia usa la pizarra de mostrador cuando la casa publica varias', () => {
