@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { GRUPO21 } from '../../utils/aumentoSalarial'
 import {
   DOMESTIC_WORK_CATEGORIES,
   DOMESTIC_WORK_CONTRIBUTIONS,
@@ -144,6 +145,19 @@ describe('la guía del trabajo doméstico', () => {
         String(category.hourlyUyu)
       )
     }
+  })
+
+  it('muestra los mínimos de enero de 2027 del acta, al lado de los de 2026', () => {
+    const tabla = guide!.sections[0]!.table!
+    expect(tabla.headers).toHaveLength(5)
+    expect(tabla.rows).toEqual([
+      ['General', '$ 32.051', '$ 169', '$ 33.173', '$ 175'],
+      ['Cocina', '$ 33.796', '$ 178', '$ 34.979', '$ 184'],
+      ['Cuidados', '$ 34.885', '$ 184', '$ 36.106', '$ 190'],
+    ])
+    expect(guide!.faqs![0]!.a).toContain('$ 33.173, $ 34.979 y $ 36.106 por mes')
+    expect(guide!.faqs![0]!.a).toContain('$ 175, $ 184 y $ 190 por hora')
+    expect(guide!.sources!.some(source => source.url === GRUPO21.pdfUrl)).toBe(true)
   })
 
   it('dice qué fuente oficial eligió cuando dos dicen distinto', () => {

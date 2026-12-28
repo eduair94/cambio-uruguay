@@ -43,6 +43,7 @@
 // publica: la primera puesta de manifiesto es el 31/12/2027 y recién desde ahí corre el año para
 // observar. Las fechas, los trámites y las citas viven en `utils/historiaLaboral.ts` y esta guía
 // las compone.
+import { GRUPO21, aumSalFechaCorta, aumSalFranjasActa } from './aumentoSalarial'
 import type { Guide } from './guides'
 import {
   HILA_CHECKS,
@@ -83,6 +84,10 @@ import {
 /** El mínimo de la categoría, en pesos ya formateados. `'general'` → `'32.051'`. */
 const minimo = (slug: 'general' | 'cocina' | 'cuidados') =>
   uyu(domesticWorkCategory(slug)!.monthlyUyu)
+
+/** Los mínimos de la categoría desde el 1/1/2027, del acta del Grupo 21. */
+const minimoEnero = (slug: 'general' | 'cocina' | 'cuidados') =>
+  GRUPO21.minimosEnero2027.find(category => category.slug === slug)!
 
 /**
  * Una fecha ISO del catálogo de historia laboral, escrita como la lee una persona.
@@ -3295,11 +3300,11 @@ export const trabajoBpsGuides: readonly Guide[] = [
     title: `Trabajo doméstico: $ ${minimo('general')} por 44 horas`,
     description: `Mínimos del Grupo 21 hasta el 31/12/2026: $ ${minimo('general')} general, $ ${minimo('cocina')} cocina y $ ${minimo('cuidados')} cuidados por 44 horas. Al BPS, 15 % y 7,5 %.`,
     tag: 'TRABAJO',
-    updatedAt: '2026-11-08',
+    updatedAt: '2026-12-28',
     sections: [
       {
         heading: '¿Cuánto hay que pagar como mínimo?',
-        body: `Depende de la tarea PRINCIPAL de la jornada: desde el 1.º de julio de 2026 hay tres categorías, cada una con su mínimo. La tabla muestra los valores que rigen ${DOMESTIC_WORK_WAGE_PERIOD.label}, según el comunicado R 14/2026 del BPS.`,
+        body: `Depende de la tarea PRINCIPAL de la jornada: desde el 1.º de julio de 2026 hay tres categorías, cada una con su mínimo. El 1.º de enero de 2027 los tres suben: la tabla muestra los de 2026, según el comunicado R 14/2026 del BPS, y los nuevos, según el acta del Consejo de Salarios.`,
         blocks: [
           {
             type: 'list',
@@ -3307,7 +3312,9 @@ export const trabajoBpsGuides: readonly Guide[] = [
               '**Tarea principal:** es la que ocupa el 50 % más una hora, dice el BPS. No cuenta todo lo que la persona haga.',
               '**Menos de 44 horas semanales:** usá el valor por hora o una regla de tres sobre el mensual, nunca el mensual entero.',
               '**Mensual y por hora:** se publican por separado y no se derivan uno del otro.',
-              '**Desde el 1.º de enero de 2027:** los mínimos suben con el ajuste que fijó el acta del 6 de julio de 2026. Los montos nuevos están en la guía del aumento salarial de enero.',
+              '**El sueldo de diciembre:** va con el mínimo de 2026 aunque lo pagues en enero. Los valores nuevos son para lo que se trabaja desde el 1.º de enero de 2027.',
+              `**Si ya pagás más que el mínimo:** el sueldo también sube, según cuánto sea por 44 horas semanales: ${aumSalFranjasActa(GRUPO21.franjas)}.`,
+              `**Hasta cuándo rigen los de enero:** hasta el ${aumSalFechaCorta(GRUPO21.minimosHasta)}.`,
             ],
           },
           {
@@ -3321,12 +3328,16 @@ export const trabajoBpsGuides: readonly Guide[] = [
           headers: [
             'Categoría',
             `Mensual por 44 h (${DOMESTIC_WORK_WAGE_PERIOD.label})`,
-            'Por hora',
+            'Por hora en 2026',
+            'Mensual desde el 1/1/2027',
+            'Por hora desde el 1/1/2027',
           ],
           rows: DOMESTIC_WORK_CATEGORIES.map(category => [
             category.name,
             `$ ${uyu(category.monthlyUyu)}`,
             `$ ${uyu(category.hourlyUyu)}`,
+            `$ ${uyu(minimoEnero(category.slug).mensual)}`,
+            `$ ${uyu(minimoEnero(category.slug).hora)}`,
           ]),
         },
         links: [{ label: 'Aumento salarial de enero 2027', to: '/guias/aumento-salarial-uruguay' }],
@@ -3540,7 +3551,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Cuál es el salario mínimo del trabajo doméstico en Uruguay?',
-        a: `Depende de la categoría, y las tres rigen ${DOMESTIC_WORK_WAGE_PERIOD.label}: $ ${minimo('general')} mensuales por 44 horas semanales en la categoría general, $ ${minimo('cocina')} en cocina y $ ${minimo('cuidados')} en cuidados, según el comunicado R 14/2026 del BPS. Por hora, para jornaleros, son $ 169, $ 178 y $ 184. Son pesos y se ajustan, así que verificá la vigencia antes de hacer cuentas.`,
+        a: `Depende de la categoría, y las tres rigen ${DOMESTIC_WORK_WAGE_PERIOD.label}: $ ${minimo('general')} mensuales por 44 horas semanales en la categoría general, $ ${minimo('cocina')} en cocina y $ ${minimo('cuidados')} en cuidados, según el comunicado R 14/2026 del BPS. Por hora, para jornaleros, son $ 169, $ 178 y $ 184. Desde el 1.º de enero de 2027 pasan a $ ${uyu(minimoEnero('general').mensual)}, $ ${uyu(minimoEnero('cocina').mensual)} y $ ${uyu(minimoEnero('cuidados').mensual)} por mes, y a $ ${minimoEnero('general').hora}, $ ${minimoEnero('cocina').hora} y $ ${minimoEnero('cuidados').hora} por hora, según el acta del Consejo de Salarios.`,
       },
       {
         q: '¿Cuánto se paga de aportes al BPS por una trabajadora doméstica?',
@@ -3584,7 +3595,14 @@ export const trabajoBpsGuides: readonly Guide[] = [
       { label: 'Trabajo en negro: qué hacer', to: '/guias/trabajo-en-negro-uruguay' },
       { label: 'Valor de la BPC', to: '/indicadores/bpc' },
     ],
-    sources: DOMESTIC_WORK_SOURCES.map(source => ({ ...source })),
+    sources: [
+      ...DOMESTIC_WORK_SOURCES.map(source => ({ ...source })),
+      {
+        label: `MTSS, acta del Consejo de Salarios del Grupo 21 del ${aumSalFechaCorta(GRUPO21.actaFecha)}: el ajuste y los mínimos desde el 1/1/2027`,
+        url: GRUPO21.pdfUrl,
+        publisher: 'MTSS',
+      },
+    ],
   },
   {
     slug: 'cuenta-sueldo-elegir-banco-uruguay',
