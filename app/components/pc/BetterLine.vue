@@ -7,9 +7,9 @@
       >{{ ' ' }}<span v-if="better.condition === 'used'">hay en venta, con uso:</span
       ><span v-else>hay en venta:</span> <b translate="no">{{ better.name }}</b
       >, que <PcGain :gain="better.gain" />.
-      <span v-if="better.but === 'board'">Va en otra mother.</span>
+      <span v-if="better.but === 'board'">Va en otra motherboard.</span>
       <span v-else-if="better.but === 'vram'">Puede traer menos memoria.</span>
-      <span v-else-if="better.but === 'cable'">Pide un cable de la fuente.</span>
+      <span v-else-if="better.but === 'cable'">Necesita un cable de la fuente.</span>
       <span v-else-if="better.but === 'speed'">Puede ser más lento.</span>
     </span>
   </NuxtLink>

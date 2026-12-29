@@ -76,15 +76,15 @@ const FIELDS = [
   { name: 'estado', label: 'Estado', placeholder: 'Nuevo y usado', help: null },
   {
     name: 'zocalo',
-    label: 'Zócalo',
+    label: 'Socket',
     placeholder: 'Todos',
-    help: 'El encastre del procesador en la mother: los dos tienen que tener el mismo. Sólo lo tienen los avisos de procesadores y mothers.',
+    help: 'El encastre del procesador en la motherboard: los dos tienen que tener el mismo. Sólo lo tienen los avisos de procesadores y motherboards.',
   },
   {
     name: 'ddr',
     label: 'Tipo de memoria',
     placeholder: 'Todos',
-    help: 'La mother acepta un solo tipo. Sólo lo tienen los avisos de memorias y mothers.',
+    help: 'La motherboard acepta un solo tipo. Sólo lo tienen los avisos de memorias y motherboards.',
   },
   { name: 'vende', label: 'Dónde se publica', placeholder: 'Todos', help: null },
 ] as const

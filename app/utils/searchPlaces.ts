@@ -6,6 +6,7 @@
 // hilux", "mcdonalds", "dentista pocitos". A family that is not listed here is not offered.
 //
 // PURE module: relative imports only. Spanish only, like those pages.
+import { PC_ROLE_TITLE } from './pcBuilder'
 import { pcCapital, pcPieceOfSlug } from './pcModels'
 import { makeDoc, type SearchDoc } from './siteNav'
 
@@ -58,7 +59,10 @@ export function slugTitle(slug: string): string {
 const slugNeed = (slug: string): string =>
   slugTitle(slug).replace(/\b(\d{1,3})(\d{3})(?= (?:dólares|km))/g, '$1.$2')
 
-const pieceName = (slug: string): string => pcCapital(pcPieceOfSlug(slug)?.plural ?? slug)
+const pieceName = (slug: string): string => {
+  const piece = pcPieceOfSlug(slug)
+  return piece ? PC_ROLE_TITLE[piece.role] : pcCapital(slug)
+}
 
 /** `ryzen-5-5600x` → `Ryzen 5 5600X`; a size or a chipset alone says what it is: `Fuente 650 W`. */
 function slugPart(piece: string, slug: string): string {

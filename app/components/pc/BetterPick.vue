@@ -61,7 +61,7 @@ const localePath = useLocalePath()
 
 const TAGS: Readonly<Record<PcPickTag, string>> = {
   top: 'La mejor por esa plata',
-  fits: 'Entra en la misma mother',
+  fits: 'Entra en la misma motherboard',
   cheapest: 'La más barata que le gana',
   new: 'La misma, sin uso',
   same: 'Parecida y más barata',

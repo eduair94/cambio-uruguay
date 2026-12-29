@@ -256,6 +256,8 @@ test('without a score to draw, the prices are compared next to the better one', 
   await open(page, '/componentes-pc-uruguay/memorias-ram')
   const rows = page.getByTestId('pc-better-bars').getByRole('listitem')
   await expect(rows).toHaveCount(2)
+  // On its own, a name must say what it is: «Memorias RAM» was translated as the animal.
+  await expect(page.locator('h1')).toHaveText('Memorias RAM para PC en Uruguay')
   await expect(rows.first()).toContainText('US$ 118')
   await expect(rows.last()).toContainText('US$ 115')
   await expect(rows.locator('.pc-bar')).toHaveCount(0)

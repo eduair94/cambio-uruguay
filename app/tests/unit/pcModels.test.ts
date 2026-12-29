@@ -1,6 +1,7 @@
 // Las piezas de PC por modelo: `/componentes-pc-uruguay/<pieza>` y `…/<modelo>`.
 import { describe, expect, it } from 'vitest'
 import { PC_FIXTURE_OFFERS } from '../fixtures/pcParts'
+import { titleFits } from '../../utils/liveRateSeo'
 import type { PcRole, PcStoredOffer } from '../../utils/pcBuilder'
 import {
   PC_PIECES,
@@ -229,7 +230,9 @@ describe('lo demás de la página', () => {
         models,
         example: null,
       }
-      expect(pcPieceTitle(row).length).toBeLessThanOrEqual(60)
+      // Con el nombre del sitio detrás tiene que entrar, y sin perder que hay precios.
+      expect(titleFits(pcPieceTitle(row)), pcPieceTitle(row)).toBe(true)
+      expect(pcPieceTitle(row)).toContain('precios')
       for (const text of [pcPieceDescription(row, null), pcPieceDescription(row, view)]) {
         expect(text.length, text).toBeLessThanOrEqual(160)
         expect(text.length, text).toBeGreaterThan(70)
