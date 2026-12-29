@@ -475,11 +475,16 @@ const PLACE_SUFFIX =
 /** Left at either end once the rest is gone: "casas en venta en pocitos" → "pocitos". */
 const LINKING = words('a al con de del desde en hasta o para por un una y')
 
-const YEAR = /\b(?:19[89]\d|20[0-3]\d)\b(?! ?(?:dolares|usd|pesos|kms?|kilometros)\b)/
+const YEAR_DIGITS = String.raw`19[89]\d|20[0-3]\d`
+/** «2000 dólares» and «2000 km» are not a year. */
+const NO_UNIT = String.raw`\b(?! (?:dolares|usd|pesos|kms?|kilometros)\b)`
+const YEAR = new RegExp(String.raw`\b(?:${YEAR_DIGITS})${NO_UNIT}`)
 const YEARS = new RegExp(
-  `\\b(?:desde |entre |del? )?(${YEAR.source}) ?(?:hasta|al?|y|-) ?(${YEAR.source})`
+  String.raw`\b(?:desde |entre |del? )?(${YEAR_DIGITS})(?: ?- ?| (?:hasta|al?|y) )(${YEAR_DIGITS})${NO_UNIT}`
 )
-const YEAR_FROM = new RegExp(`\\bdesde (${YEAR.source})|(${YEAR.source}) en adelante\\b`)
+const YEAR_FROM = new RegExp(
+  String.raw`\bdesde (${YEAR_DIGITS})${NO_UNIT}|\b(${YEAR_DIGITS}) en adelante\b`
+)
 
 /** The department a search names, unless it is part of the name of a street or of another place. */
 function departmentIn(rest: readonly string[]) {
