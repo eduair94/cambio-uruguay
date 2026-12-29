@@ -121,9 +121,11 @@
         no hace falta que pagues de nuevo.
       </p>
       <p v-if="needsClaim || !hasAccount" class="mb-2">
-        Iniciá sesión y, si el pago salió, el aporte se activa en tu cuenta.
+        Iniciá sesión: si el pago se acreditó, el aporte se activa en tu cuenta.
       </p>
-      <p v-else class="mb-2">Si el pago salió, la cuenta queda sin anuncios sola.</p>
+      <p v-else class="mb-2">
+        Si el pago se acreditó, los anuncios se quitan automáticamente de tu cuenta.
+      </p>
       <VBtn
         v-if="needsClaim || !hasAccount"
         variant="text"
@@ -266,7 +268,8 @@
           <li>
             <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
             <span
-              >El doble de tiempo por el mismo aporte. Cuando la oferta cierre, da
+              >Por el mismo aporte recibís {{ AD_FREE_FOUNDER_ONCE.months }} meses sin anuncios en
+              lugar de {{ AD_FREE_MONTHS }}. Después de la oferta, el mismo aporte da
               {{ AD_FREE_MONTHS }} meses: si esperás, perdés un año entero.</span
             >
           </li>
@@ -320,7 +323,10 @@
           data-testid="ad-free-founder-choose"
           @click="chooseFounder"
         >
-          {{ founderPath === 'once' ? 'Quiero el doble de tiempo' : 'Quiero ser socio fundador' }}
+          <span v-if="founderPath === 'once'"
+            >Quiero los {{ AD_FREE_FOUNDER_ONCE.months }} meses</span
+          >
+          <span v-else>Quiero ser socio fundador</span>
         </VBtn>
         <p v-else class="sin-publicidad__founder-chosen" role="status">
           <VIcon color="success" size="18" aria-hidden="true">mdi-check-circle</VIcon>
@@ -431,8 +437,10 @@
                   color="primary"
                   variant="tonal"
                   class="sin-publicidad__plan-badge"
-                  >{{ period === 'month' ? 'Precio fundador' : 'El doble de tiempo' }}</VChip
                 >
+                  <span v-if="period === 'month'">Precio fundador</span>
+                  <span v-else>{{ AD_FREE_FOUNDER_ONCE.months }} meses</span>
+                </VChip>
               </span>
               <span class="sin-publicidad__plan-for">{{ p.for }}</span>
               <span class="sin-publicidad__plan-price">
