@@ -95,10 +95,10 @@ const SAMSUNG: [string, string] = ['samsung', 'Samsung']
 const MODELS = [
   phone(APPLE, 'iPhone 12', 128, null, band(8000, 12950, 32)),
   phone(APPLE, 'iPhone 15', 128, band(33990, 36500, 4), band(15500, 24560, 52)),
-  phone(APPLE, 'iPhone 16 Pro Max', 256, band(58900, 62000, 5), band(30000, 42250, 42)),
+  phone(APPLE, 'iPhone 16 Pro Max', 256, band(58900, 62000, 5), band(30000, 40000, 42)),
   phone(APPLE, 'iPhone 17', 256, band(53990, 56000, 6), null),
   phone(SAMSUNG, 'Galaxy A17', 128, band(7990, 8900, 1), band(6500, 7850, 5)),
-  phone(SAMSUNG, 'Galaxy S24', 256, band(24900, 27000, 3), band(16000, 25600, 7)),
+  phone(SAMSUNG, 'Galaxy S24', 256, band(24900, 27000, 3), band(16000, 26500, 7)),
 ]
 
 async function open(page: Page, path: string, theme: 'light' | 'dark') {
