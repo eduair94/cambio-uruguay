@@ -211,6 +211,7 @@ import {
   type MonitorAccess,
   type MonitorInput,
 } from '~/utils/competitorMonitor'
+import { serverMessage } from '~/utils/serverMessage'
 
 interface MonitorResponse {
   monitor: MonitorInput | null
@@ -272,8 +273,7 @@ async function load() {
     data.value = res
     Object.assign(form, res.monitor ?? emptyMonitorInput())
   } catch (e: any) {
-    loadError.value =
-      e?.data?.statusMessage || 'No pudimos leer tu monitor. Probá de nuevo en un rato.'
+    loadError.value = serverMessage(e, 'No pudimos leer tu monitor. Probá de nuevo en un rato.')
   } finally {
     loading.value = false
   }
@@ -289,7 +289,7 @@ async function save() {
     saved.value = true
     await load()
   } catch (e: any) {
-    saveError.value = e?.data?.statusMessage || 'No se pudo guardar el monitor.'
+    saveError.value = serverMessage(e, 'No se pudo guardar el monitor.')
   } finally {
     saving.value = false
   }
