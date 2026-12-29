@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 ay",
   "errorCargarCotizaciones": "Alıntıların yüklenmesinde hata oluştu.",
   "noEncontrada": "bulunamadı",
-  "hechoConAmor": "İle yapılmıştır",
-  "porText": "ile",
-  "yText": "Ve",
+  "footerMadeBy": "{author} tarafından, hayatının aşkı T düşünülerek {heart} ile yapıldı",
+  "footerTestedBy": "İlk aşamalarda test eden: {tester}",
   "siguenos": {
     "twitter": "Bizi Twitter'da takip edin",
     "linkedin": "Bizi LinkedIn'de takip edin",

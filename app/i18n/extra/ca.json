@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 mesos",
   "errorCargarCotizaciones": "S'ha produït un error en carregar les cotitzacions",
   "noEncontrada": "no s'ha trobat",
-  "hechoConAmor": "Fet amb",
-  "porText": "per",
-  "yText": "i",
+  "footerMadeBy": "Fet amb {heart} per {author} pensant en T, l’amor de la seva vida",
+  "footerTestedBy": "Provat en les fases inicials per {tester}",
   "siguenos": {
     "twitter": "Segueix-nos a Twitter",
     "linkedin": "Segueix-nos a LinkedIn",

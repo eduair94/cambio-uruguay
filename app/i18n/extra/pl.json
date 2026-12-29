@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 miesiące",
   "errorCargarCotizaciones": "Błąd ładowania cytatów",
   "noEncontrada": "nie znaleziono",
-  "hechoConAmor": "Wykonane z",
-  "porText": "przez",
-  "yText": "I",
+  "footerMadeBy": "Stworzone z {heart} przez {author} z myślą o T, miłości swojego życia",
+  "footerTestedBy": "Testy na wczesnych etapach: {tester}",
   "siguenos": {
     "twitter": "Obserwuj nas na Twitterze",
     "linkedin": "Obserwuj nas na LinkedIn",

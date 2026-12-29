@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 חודשים",
   "errorCargarCotizaciones": "שגיאה בטעינת ציטוטים",
   "noEncontrada": "לא נמצא",
-  "hechoConAmor": "מיוצר עם",
-  "porText": "עַל יְדֵי",
-  "yText": "ו",
+  "footerMadeBy": "נוצר עם {heart} על ידי {author} במחשבה על T, אהבה של פעם בחיים",
+  "footerTestedBy": "בדיקות בשלבים הראשונים: {tester}",
   "siguenos": {
     "twitter": "עקבו אחרינו בטוויטר",
     "linkedin": "עקבו אחרינו בלינקדאין",

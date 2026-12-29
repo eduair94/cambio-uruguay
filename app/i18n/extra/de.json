@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 Monate",
   "errorCargarCotizaciones": "Fehler beim Laden der Zitate",
   "noEncontrada": "nicht gefunden",
-  "hechoConAmor": "Hergestellt mit",
-  "porText": "von",
-  "yText": "Und",
+  "footerMadeBy": "Mit {heart} gemacht von {author}, in Gedanken an T, die Liebe des Lebens",
+  "footerTestedBy": "In der Anfangsphase getestet von {tester}",
   "siguenos": {
     "twitter": "Folgen Sie uns auf Twitter",
     "linkedin": "Folgen Sie uns auf LinkedIn",

@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 месяца",
   "errorCargarCotizaciones": "Ошибка загрузки цитат",
   "noEncontrada": "не найдено",
-  "hechoConAmor": "Сделано с помощью",
-  "porText": "к",
-  "yText": "и",
+  "footerMadeBy": "Сделано с {heart}, автор: {author}, с мыслью о T, любви всей жизни",
+  "footerTestedBy": "Тестирование на ранних этапах: {tester}",
   "siguenos": {
     "twitter": "Подписывайтесь на нас в Твиттере!",
     "linkedin": "Подписывайтесь на нас в LinkedIn",

@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 mesi",
   "errorCargarCotizaciones": "Errore durante il caricamento delle citazioni",
   "noEncontrada": "non trovato",
-  "hechoConAmor": "Fatto con",
-  "porText": "di",
-  "yText": "E",
+  "footerMadeBy": "Fatto con {heart} da {author} pensando a T, l’amore della sua vita",
+  "footerTestedBy": "Testato nelle fasi iniziali da {tester}",
   "siguenos": {
     "twitter": "Seguiteci su Twitter",
     "linkedin": "Seguiteci su LinkedIn",

@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 месеца",
   "errorCargarCotizaciones": "Грешка при зареждане на офертите",
   "noEncontrada": "не е намерено",
-  "hechoConAmor": "Направено с",
-  "porText": "от",
-  "yText": "и",
+  "footerMadeBy": "Направено с {heart} от {author} с мисъл за T, любовта на живота си",
+  "footerTestedBy": "Тествано в началните етапи от {tester}",
   "siguenos": {
     "twitter": "Последвайте ни в Twitter",
     "linkedin": "Последвайте ни в LinkedIn",

@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24个月",
   "errorCargarCotizaciones": "加载报价时出错",
   "noEncontrada": "未找到",
-  "hechoConAmor": "用……制成",
-  "porText": "经过",
-  "yText": "和",
+  "footerMadeBy": "{author} 怀着对此生挚爱 T 的思念，用 {heart} 打造",
+  "footerTestedBy": "早期阶段测试：{tester}",
   "siguenos": {
     "twitter": "请在Twitter上关注我们",
     "linkedin": "请在领英上关注我们。",

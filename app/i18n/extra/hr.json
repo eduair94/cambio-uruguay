@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 mjeseca",
   "errorCargarCotizaciones": "Pogreška pri učitavanju ponuda",
   "noEncontrada": "nije pronađeno",
-  "hechoConAmor": "Napravljeno s",
-  "porText": "po",
-  "yText": "i",
+  "footerMadeBy": "Izrađeno s {heart}, autor: {author}, s mišlju na T, ljubav svog života",
+  "footerTestedBy": "Testiranje u početnim fazama: {tester}",
   "siguenos": {
     "twitter": "Pratite nas na Twitteru",
     "linkedin": "Pratite nas na LinkedInu",

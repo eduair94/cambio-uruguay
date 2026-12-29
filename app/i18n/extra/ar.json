@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 شهرًا",
   "errorCargarCotizaciones": "حدث خطأ أثناء تحميل الاقتباسات",
   "noEncontrada": "غير موجود",
-  "hechoConAmor": "مصنوع من",
-  "porText": "بواسطة",
-  "yText": "و",
+  "footerMadeBy": "صُنع بـ {heart} بواسطة {author} مع التفكير في T، حب العمر",
+  "footerTestedBy": "الاختبار في المراحل الأولى: {tester}",
   "siguenos": {
     "twitter": "تابعونا على تويتر",
     "linkedin": "تابعونا على لينكدإن",

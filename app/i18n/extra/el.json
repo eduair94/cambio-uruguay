@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 μήνες",
   "errorCargarCotizaciones": "Σφάλμα κατά τη φόρτωση εισαγωγικών ...",
   "noEncontrada": "δεν βρέθηκε",
-  "hechoConAmor": "Φτιαγμένο με",
-  "porText": "με",
-  "yText": "και",
+  "footerMadeBy": "Φτιαγμένο με {heart} από: {author}, με τη σκέψη στο άτομο T, τον έρωτα μιας ζωής",
+  "footerTestedBy": "Δοκιμές στα αρχικά στάδια: {tester}",
   "siguenos": {
     "twitter": "Ακολουθήστε μας στο Twitter",
     "linkedin": "Ακολουθήστε μας στο LinkedIn",
