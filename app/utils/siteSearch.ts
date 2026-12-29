@@ -35,17 +35,23 @@ export interface PlaceRow extends Pick<SearchDoc, 'title' | 'description' | 'sec
  */
 const PLACE_SCORE_MAX = 59
 const FULL_TITLE_SCORE = 92
+/** Below any page of the code: the rest of a family only fills the rows nobody else wants. */
+const PLACE_SCORE_FILL = 1
 
-/** The best places, with a third of the rows for each family at most. */
+/** The best places: a third of the rows for each family, then the rest of them while rows are left. */
 export function pickPlaces(results: readonly SearchResult[], limit: number): SearchResult[] {
   const perFamily = Math.ceil(limit / 3)
   const taken = new Map<string, number>()
   const out: SearchResult[] = []
+  const rest: SearchResult[] = []
   for (const result of results) {
     if (out.length >= limit) break
     const family = result.doc.to!.slice(0, result.doc.to!.lastIndexOf('/'))
     const count = taken.get(family) ?? 0
-    if (count >= perFamily) continue
+    if (count >= perFamily) {
+      rest.push({ ...result, score: Math.min(result.score, PLACE_SCORE_FILL) })
+      continue
+    }
     taken.set(family, count + 1)
     out.push(
       result.score >= FULL_TITLE_SCORE
@@ -53,7 +59,7 @@ export function pickPlaces(results: readonly SearchResult[], limit: number): Sea
         : { ...result, score: Math.min(result.score, PLACE_SCORE_MAX) }
     )
   }
-  return out
+  return [...out, ...rest.slice(0, limit - out.length)]
 }
 
 export const placeRow = ({ doc, score, suggestion }: SearchResult): PlaceRow => ({

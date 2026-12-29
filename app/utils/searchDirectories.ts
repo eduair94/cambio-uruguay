@@ -324,11 +324,18 @@ const HOME_TYPES: readonly Rule[] = [
   [/\b(?:casas?|chalets?)\b/, { type: 'casa' }],
 ]
 
-/** «2 o 3 dormitorios» is a minimum of two, which is how the filter counts. */
 const BEDROOMS = ['1', '2', '3', '4', '5', '6'].map((count): Rule => [
-  new RegExp(`\\b${count}(?: [oy] \\d)? dormitorios?\\b`),
+  new RegExp(`\\b${count} dormitorios?\\b`),
   { bedrooms: count },
 ])
+/** The rentals filter is a minimum, so «2 o 3 dormitorios» is two. */
+const BEDROOMS_FROM = ['1', '2', '3', '4', '5'].map((count): Rule => [
+  new RegExp(`\\b${count} [oya] \\d dormitorios?\\b`),
+  { bedrooms: count },
+])
+/** What the bedrooms filter cannot say: the words go and every home stays. */
+const BEDROOMS_UP_TO: Rule = [/\bhasta \d dormitorios?\b/, {}]
+const BEDROOMS_RANGE: Rule = [/\b\d [oya] \d dormitorios?\b/, {}]
 
 /** What the words of a search set in each directory, in its own URL parameters. */
 const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
@@ -365,10 +372,19 @@ const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
   alquileres: [
     ...HOME_TYPES,
     [/\b(?:cocheras?|garages?|garajes?)\b/, { type: 'garaje' }],
+    BEDROOMS_UP_TO,
+    ...BEDROOMS_FROM,
     ...BEDROOMS,
     [/\bdueno directo\b/, { dueno: '1' }],
   ],
-  ventas: [...HOME_TYPES, ...BEDROOMS, [/\bdueno directo\b/, { owner: '1' }]],
+  // This filter is the exact count: a range would hide half of what was asked for.
+  ventas: [
+    ...HOME_TYPES,
+    BEDROOMS_UP_TO,
+    BEDROOMS_RANGE,
+    ...BEDROOMS,
+    [/\bdueno directo\b/, { owner: '1' }],
+  ],
   terrenos: [
     [/\bchacras?\b/, { tipo: 'chacra' }],
     [/\bcampos?\b/, { tipo: 'campo' }],
@@ -389,11 +405,32 @@ const PRICE_LIMIT: Readonly<
   Partial<Record<DirectoryId, { param: string; dollars: boolean; min: number; max: number }>>
 > = {
   autos: { param: 'priceMax', dollars: true, min: 500, max: 200_000 },
+  motos: { param: 'precioMaxUsd', dollars: true, min: 100, max: 100_000 },
   computadoras: { param: 'precioMaxUsd', dollars: true, min: 20, max: 10_000 },
   alquileres: { param: 'priceMax', dollars: false, min: 4000, max: 500_000 },
   ventas: { param: 'maxPrice', dollars: true, min: 10_000, max: 5_000_000 },
+  terrenos: { param: 'preciomax', dollars: true, min: 1000, max: 10_000_000 },
+  equipar: { param: 'precioMax', dollars: false, min: 200, max: 500_000 },
+  cortadoras: { param: 'precioMaxUsd', dollars: true, min: 30, max: 50_000 },
+  solar: { param: 'precioMaxUsd', dollars: true, min: 30, max: 50_000 },
 }
-const UP_TO = /\bhasta (?:(usd|u\$s|us\$|\$) ?)?(\d[\d.]*) ?(mil\b|k\b)? ?(dolares|usd|pesos)?/
+/** What makes the number after "hasta" something else than money. */
+const OTHER_UNIT = [
+  '(?:gb|tb)(?: (?:de )?(?:ram|memoria|ssd|disco))?',
+  'm2|metros|hectareas|has?|litros|kilos|kg|pulgadas|btu|cc|w|kwh?|anos|cuotas|personas',
+].join('|')
+/** Currency, amount, thousands, and then the currency, the kilometres or another unit. */
+const UP_TO = new RegExp(
+  `\\bhasta (?:(usd|u\\$s|us\\$|\\$) ?)?(\\d[\\d.]*) ?(mil\\b|k\\b)? ?(?:de )?` +
+    `(?:(dolares|usd|pesos)\\b|(kms?|kilometros)\\b|(${OTHER_UNIT})\\b)?`
+)
+/** The mileage limit has the same name in the two directories that have one. */
+const HAS_KM: ReadonlySet<DirectoryId> = new Set(['autos', 'motos'])
+/** The first and the last year, where the directory filters by it. */
+const YEAR_PARAMS: Readonly<Partial<Record<DirectoryId, readonly [string, string]>>> = {
+  autos: ['yearMin', 'yearMax'],
+  motos: ['anioDesde', 'anioHasta'],
+}
 
 /** The parameter of the department, where the directory has that filter. */
 const DEPARTMENT_PARAM: Readonly<Partial<Record<DirectoryId, string>>> = {
@@ -431,21 +468,26 @@ const PLACE_PREFIX = words(`
   av avda avenida barrio bulevar bvar calle doctor el esquina general gral jose la las los parque playa
   plaza ruta villa y
 `)
-/** Where nothing else has the name, so it may be anywhere; "Colonia Nicolich" is not in Colonia. */
-const PLAIN_DEPARTMENTS = words('montevideo canelones maldonado')
+/** After it, too: "Colonia Nicolich", "San José de Carrasco", "Rivera y Soca", "Rivera 2500". */
+const PLACE_SUFFIX =
+  /^(?:nicolich|valdense|suiza|miguelete|wilson|orientales|grande|esquina|y|de carrasco|del|\d{3,4})\b/
 
 /** Left at either end once the rest is gone: "casas en venta en pocitos" → "pocitos". */
-const LINKING = words('a al con de del en o para por un una y')
+const LINKING = words('a al con de del desde en hasta o para por un una y')
 
-const YEAR = /\b(?:19[89]\d|20[0-3]\d)\b/
+const YEAR = /\b(?:19[89]\d|20[0-3]\d)\b(?! ?(?:dolares|usd|pesos|kms?|kilometros)\b)/
+const YEARS = new RegExp(
+  `\\b(?:desde |entre |del? )?(${YEAR.source}) ?(?:hasta|al?|y|-) ?(${YEAR.source})`
+)
+const YEAR_FROM = new RegExp(`\\bdesde (${YEAR.source})|(${YEAR.source}) en adelante\\b`)
 
-/** The department a search names: its last words, unless they are the name of a street or a place. */
+/** The department a search names, unless it is part of the name of a street or of another place. */
 function departmentIn(rest: readonly string[]) {
   for (const { name, words: parts } of DEPARTMENTS) {
     const at = rest.findIndex((_, i) => parts.every((part, j) => rest[i + j] === part))
     if (at < 0 || (at > 0 && PLACE_PREFIX.has(rest[at - 1]!))) continue
-    if (at + parts.length === rest.length || PLAIN_DEPARTMENTS.has(parts[0]!))
-      return { name, words: parts, at }
+    if (PLACE_SUFFIX.test(rest.slice(at + parts.length).join(' '))) continue
+    return { name, words: parts, at }
   }
   return null
 }
@@ -469,24 +511,51 @@ function paramsFor(id: DirectoryId, q: string): Params {
     Object.assign(params, found)
   }
   for (const [pattern, found] of RULES[id] ?? []) take(pattern, found)
+  const text = plain()
+  const [yearFrom, yearTo] = YEAR_PARAMS[id] ?? []
+  // The Peugeot that is called 2008 has no year to read.
+  const hasYear = yearFrom && yearTo && !/\bpeugeot\b/.test(text)
+  if (hasYear) {
+    const range = YEARS.exec(text)
+    const from = YEAR_FROM.exec(text)
+    if (range) take(YEARS, { [yearFrom]: range[1]!, [yearTo]: range[2]! })
+    else if (from) take(YEAR_FROM, { [yearFrom]: (from[1] ?? from[2])! })
+  }
+
   // "hasta 8 mil dólares". In the other currency the limit is left out: the list shows them all.
   const limit = PRICE_LIMIT[id]
   const upTo = UP_TO.exec(plain())
   if (upTo) {
-    const amount = Number(upTo[2]!.replaceAll('.', '')) * (upTo[3] ? 1000 : 1)
-    const currency = upTo[4] ?? upTo[1]
+    const [, sign, typed, thousands, currencyWord, km, otherUnit] = upTo
+    const amount = Number(typed!.replaceAll('.', '')) * (thousands ? 1000 : 1)
+    const currency = currencyWord ?? sign
     const dollars = currency ? currency !== 'pesos' && currency !== '$' : limit?.dollars
-    // «auto hasta 2015» is a year.
-    const year = id === 'autos' && !currency && YEAR.test(String(amount))
-    const fits =
-      !year && limit && dollars === limit.dollars && amount >= limit.min && amount <= limit.max
-    if (year) take(UP_TO, { yearMax: String(amount) })
-    else take(UP_TO, fits ? { [limit.param]: String(amount) } : {})
+    // «auto hasta 2015» is a year; «auto hasta 2.000» and «moto hasta 2000» are a price.
+    const year =
+      yearTo &&
+      !currency &&
+      !thousands &&
+      !km &&
+      !otherUnit &&
+      YEAR.test(typed!) &&
+      (id === 'autos' || !typed!.endsWith('00'))
+    const found: Params = {}
+    if (year) found[yearTo] = typed!
+    else if (km) {
+      if (HAS_KM.has(id)) found.kmMax = String(amount)
+    } else if (
+      !otherUnit &&
+      limit &&
+      dollars === limit.dollars &&
+      amount >= limit.min &&
+      amount <= limit.max
+    )
+      found[limit.param] = String(amount)
+    take(UP_TO, found)
   }
 
-  // The year of a car is a filter, except in the Peugeot that is called 2008.
-  const year = id === 'autos' && !/\bpeugeot\b/.test(plain()) && YEAR.exec(plain())?.[0]
-  if (year) take(YEAR, { yearMin: year, yearMax: year })
+  const year = hasYear && !params[yearFrom] && !params[yearTo] && YEAR.exec(plain())?.[0]
+  if (year) take(YEAR, { [yearFrom]: year, [yearTo]: year })
 
   const said = SAID_BY_DIRECTORY[id]
   const bare = (word: string) => fold(word).replace(/[^\p{L}\p{N}]+/gu, '')

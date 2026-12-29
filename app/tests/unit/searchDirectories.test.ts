@@ -165,6 +165,11 @@ describe('directorySearchLinks', () => {
     expect(q('apartamento montevideo pocitos')).toBe(
       'type=apartamento&department=Montevideo&q=pocitos'
     )
+    expect(q('auto salto toyota')).toBe('department=Salto&q=toyota')
+    expect(q('alquiler rocha la paloma')).toBe('department=Rocha&q=la paloma')
+    expect(q('alquiler casa en rocha con patio')).toBe('type=casa&department=Rocha&q=patio')
+    expect(q('alquiler rivera 2500')).toBe('q=rivera 2500')
+    expect(q('alquiler rivera y soca')).toBe('q=rivera y soca')
   })
 
   it('reads a price limit in the currency of the directory', () => {
@@ -175,6 +180,46 @@ describe('directorySearchLinks', () => {
     expect(q('alquiler hasta 20.000')).toBe('/alquileres-uruguay?priceMax=20000')
     expect(q('alquiler hasta 500 dolares')).toBe('/alquileres-uruguay')
     expect(q('casa en venta 4 dormitorios')).toBe('/venta-viviendas-uruguay?type=casa&bedrooms=4')
+    expect(q('moto hasta 2000 dolares')).toBe('/motos-usadas-uruguay?precioMaxUsd=2000')
+    expect(q('terreno hasta 30000 dolares')).toBe('/terrenos-en-venta-uruguay?preciomax=30000')
+    expect(q('heladera hasta 20 mil pesos')).toBe(
+      '/equipar-casa-uruguay/productos?precioMax=20000&q=heladera'
+    )
+    expect(q('heladera hasta 500 dolares')).toBe('/equipar-casa-uruguay/productos?q=heladera')
+  })
+
+  it('does not read a distance, a size or a year as a price', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!)
+    expect(q('auto hasta 100.000 km')).toBe('/autos-usados-uruguay?kmMax=100000')
+    expect(q('auto hasta 50 mil km')).toBe('/autos-usados-uruguay?kmMax=50000')
+    expect(q('auto hasta 100000km')).toBe('/autos-usados-uruguay?kmMax=100000')
+    expect(q('moto hasta 20 mil kilometros')).toBe('/motos-usadas-uruguay?kmMax=20000')
+    expect(q('notebook hasta 32 gb ram')).toBe('/computadoras-usadas-uruguay?tipo=notebook')
+    expect(q('pc hasta 512gb')).toBe('/computadoras-usadas-uruguay')
+    expect(q('terreno hasta 5000 m2')).toBe('/terrenos-en-venta-uruguay')
+    expect(q('auto hasta 2 mil')).toBe('/autos-usados-uruguay?priceMax=2000')
+    expect(q('auto hasta 2.000')).toBe('/autos-usados-uruguay?priceMax=2000')
+    expect(q('auto hasta')).toBe('/autos-usados-uruguay')
+  })
+
+  it('reads a range of years', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!)
+    const range = '/autos-usados-uruguay?yearMin=2010&yearMax=2015'
+    for (const text of ['auto desde 2010 hasta 2015', 'auto 2010 hasta 2015', 'auto 2010 a 2015'])
+      expect(q(text), text).toBe(range)
+    expect(q('auto desde 2015')).toBe('/autos-usados-uruguay?yearMin=2015')
+    expect(q('auto 2015 en adelante')).toBe('/autos-usados-uruguay?yearMin=2015')
+    expect(q('moto hasta 2015')).toBe('/motos-usadas-uruguay?anioHasta=2015')
+    expect(q('moto honda 2018')).toBe(
+      '/motos-usadas-uruguay?marca=honda&anioDesde=2018&anioHasta=2018'
+    )
+  })
+
+  it('sets the bedrooms only where the filter can say what was asked', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!)
+    expect(q('casa en venta 2 o 3 dormitorios')).toBe('/venta-viviendas-uruguay?type=casa')
+    expect(q('alquiler casa 2 o 3 dormitorios')).toBe('/alquileres-uruguay?type=casa&bedrooms=2')
+    expect(q('alquiler hasta 3 dormitorios')).toBe('/alquileres-uruguay')
   })
 
   it('does not send another device of a phone maker to the phones', () => {

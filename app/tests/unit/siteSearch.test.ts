@@ -3,12 +3,16 @@ import { createSearchPlaces } from '../../server/utils/searchPlaces'
 import { siteNavDocs } from '../../server/utils/siteNavIndex'
 import { carsPageParams, normalizeCarsQuery } from '../../utils/cars'
 import { computerNormalizeQuery, computerQueryParams } from '../../utils/computadoras'
+import { cortacespedNormalizeQuery, cortacespedQueryParams } from '../../utils/cortacesped'
+import { equiparProductosNormalize, equiparProductosParams } from '../../utils/equiparProductos'
 import { landNormalizeQuery, landQueryParams } from '../../utils/land'
+import { motoNormalizeQuery, motoQueryParams } from '../../utils/motos'
 import { normalizePropertySalesQuery, propertySalesQueryToParams } from '../../utils/propertySales'
 import { normalizeRentalQuery, rentalQueryToParams } from '../../utils/rentals'
 import { directorySearchLinks } from '../../utils/searchDirectories'
 import { placeDocs, slugTitle } from '../../utils/searchPlaces'
 import { allWordsPattern } from '../../utils/searchText'
+import { solarEquipmentNormalize, solarEquipmentParams } from '../../utils/solarEquipment'
 import { makeDoc, scoreDocs } from '../../utils/siteNav'
 import { pickPlaces, placeResult, placeRow, siteSearch } from '../../utils/siteSearch'
 
@@ -24,11 +28,22 @@ describe('the filters a directory link sets', () => {
     alquileres: filters => rentalQueryToParams(normalizeRentalQuery(filters)),
     ventas: filters => propertySalesQueryToParams(normalizePropertySalesQuery(filters)),
     terrenos: filters => landQueryParams(landNormalizeQuery(filters)),
+    motos: filters => motoQueryParams(motoNormalizeQuery(filters)),
+    equipar: filters => equiparProductosParams(equiparProductosNormalize(filters)),
+    cortadoras: filters => cortacespedQueryParams(cortacespedNormalizeQuery(filters)),
+    solar: filters => solarEquipmentParams(solarEquipmentNormalize(filters)),
   }
 
   // A value the directory does not know is dropped in silence: the link would open everything.
   it.each([
     'auto automatico electrico salto',
+    'auto desde 2010 hasta 2015 hasta 100.000 km',
+    'moto desde 2015 hasta 3000 dolares',
+    'moto hasta 20 mil km',
+    'terreno rocha hasta 30000 dolares',
+    'heladera hasta 20 mil pesos',
+    'tractor cortacesped hasta 3000 dolares',
+    'panel solar hasta 500 dolares',
     'auto hibrido suv',
     'camioneta diesel pickup 2015',
     'auto nafta sedan',
@@ -172,6 +187,16 @@ describe('the pages of the database next to the others', () => {
     ['monopatin', '/monopatines-electricos-uruguay'],
   ])('%s keeps %s among the first', (query, path) => {
     expect(rows(query).slice(0, 5)).toContain(path)
+  })
+
+  it('fills the rows nobody else wants with the rest of the family, last', () => {
+    const phones = Array.from({ length: 12 }, (_, i) => ({
+      doc: page(`/celulares-uruguay/iphone-${i}`, `iPhone ${i}`),
+      score: 70,
+    }))
+    const picked = pickPlaces(phones, 8)
+    expect(picked).toHaveLength(8)
+    expect(picked.map(result => result.score)).toEqual([59, 59, 59, 1, 1, 1, 1, 1])
   })
 
   it('still answers with the thing when the words name it', () => {
