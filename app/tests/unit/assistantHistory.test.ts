@@ -1,7 +1,13 @@
 // Lo que el modelo lee de los turnos anteriores, con cualquiera de los dos proveedores.
 import { describe, expect, it, vi } from 'vitest'
 import type { ChatTurn } from '../../utils/assistantChats'
-import { geminiTrace, modelHistory, staleNote, toGemini } from '../../utils/assistantHistory'
+import {
+  geminiTrace,
+  modelHistory,
+  staleNote,
+  todayNote,
+  toGemini,
+} from '../../utils/assistantHistory'
 import { imagesToResend } from '../../utils/assistantImages'
 import { runChatTurn, type GeminiContent } from '../../utils/geminiChat'
 import { PLACEHOLDER_SIGNATURE, runPuterTurn, type OpenAiMessage } from '../../utils/puterChat'
@@ -183,6 +189,15 @@ describe('lo que leyó hace rato ya no es de hoy', () => {
     expect(note).toContain('22 de diciembre de 2026')
     expect(note).toContain('volvé a buscar')
     expect(staleNote([], NOW)).toBe('')
+  })
+})
+
+describe('la fecha de hoy', () => {
+  it('nombra el día de la semana y la hora de Uruguay, no los del servidor', () => {
+    // 01:30 UTC del martes 29 todavía es lunes 28 en Montevideo.
+    const note = todayNote(Date.UTC(2026, 11, 29, 1, 30))
+    expect(note).toMatch(/lunes,? 28 de diciembre de 2026/)
+    expect(note).toMatch(/(?:22|10):30/)
   })
 })
 
