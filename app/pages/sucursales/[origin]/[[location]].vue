@@ -356,7 +356,7 @@ const location = route.params.location as string | undefined
 // La clave del caché incluye el origen porque el contenido ahora depende de él; con la clave
 // compartida, la segunda casa renderizada en el mismo proceso se habría quedado con el recorte de
 // la primera.
-const { data: directory } = await useAsyncData(
+const { data: directory, error: directoryError } = await useAsyncData(
   `branch-directory-${origin}`,
   () => $fetch<BranchDirectory>('/api/branches'),
   {
@@ -367,6 +367,7 @@ const { data: directory } = await useAsyncData(
     }),
   }
 )
+usePageUnavailable(!!directoryError.value)
 
 /**
  * Display name of the casa, from `localData` rather than the URL.

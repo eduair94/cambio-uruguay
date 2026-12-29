@@ -20,6 +20,7 @@ const routes = {
   rates: await load('../../server/api/refinancing-rates.get'),
   regional: await load('../../server/api/regional.get'),
 }
+const branches = await load('../../server/api/branches.get')
 vi.stubGlobal('getQuery', () => ({ id: '114' }))
 
 const timedOut = Object.assign(new Error('aborted'), {
@@ -68,6 +69,32 @@ describe('un backend que no contesta a tiempo', () => {
   })
 })
 
+describe('/api/branches', () => {
+  const answers: Record<string, unknown> = {
+    '/locations': [],
+    '/localData': { gales: { name: 'Gales' } },
+    '/': [{ origin: 'gales', code: 'USD', type: '', buy: 38, sell: 40 }],
+  }
+
+  it('lista quién cotiza el dólar', async () => {
+    fetchMock.mockImplementation(async (url: string) => answers[url])
+    await expect(branches({})).resolves.toMatchObject({ quotesUsd: ['gales'] })
+  })
+
+  // Guardada media hora, esa ausencia volvía 404 las páginas de cada casa y cada sucursal.
+  it.each(Object.keys(answers))(
+    '%s sin respuesta es un 502, no un directorio con un hueco',
+    async path => {
+      fetchMock.mockImplementation(async (url: string) => {
+        if (url === path) throw timedOut
+        return answers[url]
+      })
+      await expect(branches({})).rejects.toMatchObject({ statusCode: 502 })
+      expect(fetchMock.mock.calls.filter(([url]) => url === path)).toHaveLength(2)
+    }
+  )
+})
+
 const pageSource = (path: string) => readFileSync(resolve(__dirname, '../../pages', path), 'utf8')
 
 describe('las páginas que leen esas rutas', () => {
@@ -87,6 +114,18 @@ describe('las páginas que leen esas rutas', () => {
     expect(hub).toMatch(/<LoadError v-if="error"[^>]*@retry="refresh\(\)"/)
     expect(hub).toContain('usePageUnavailable(!!error.value)')
   })
+
+  it.each(['casa/[origin]/index.vue', 'casa/[origin]/[intent].vue', 'sucursal/[slug].vue'])(
+    '%s: una lectura que falla es 503 antes de decidir el 404',
+    path => {
+      const source = pageSource(path)
+      const failed = source.search(
+        /if \((?:read|directory)Error\.value\) \{\n\s+throw createError\(\{ statusCode: 503/
+      )
+      expect(failed).toBeGreaterThan(-1)
+      expect(source.lastIndexOf('statusCode: 404')).toBeGreaterThan(failed)
+    }
+  )
 
   it('ninguna suma el reintento de ofetch a los dos intentos de la ruta', () => {
     for (const source of [article, hub, store]) {

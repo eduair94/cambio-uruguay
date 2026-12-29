@@ -1,10 +1,10 @@
-import { defineCachedEventHandler } from '#imports'
 import {
   buildBranchPages,
   canonicalCasaName,
   type Branch,
   type BranchPage,
 } from '../../utils/branches'
+import { fetchBackend } from '../utils/fetchAcrossRestart'
 import { buildLocations, type MapBranch } from '../utils/locations'
 import extra from '../data/extra-locations.json'
 
@@ -16,6 +16,15 @@ export interface BranchCasa {
   maps: string
   bcu: string
   departments: string[]
+}
+
+interface QuoteRow {
+  origin?: string
+  code?: string
+  type?: string
+  buy?: number
+  sell?: number
+  isInterBank?: boolean
 }
 
 export interface BranchDirectory {
@@ -59,27 +68,28 @@ export interface BranchDirectory {
  *
  * Cached 30 minutes: branch addresses change on the order of months, and the
  * upstream feed is itself cached.
+ *
+ * Una lectura que falla es un 502, que no entra al caché: el directorio sin cotizaciones (o sin
+ * sucursales) se guardaba media hora y la guarda de cada página contestaba 404 en
+ * `/casa/<casa>/comprar-dolares` o en `/sucursal/<slug>` (visto el 29/12/2026 tras un deploy).
  */
 export default defineCachedEventHandler(
   async (): Promise<BranchDirectory> => {
     const config = useRuntimeConfig()
     const base = config.apiBaseServer || config.public.apiBase
 
-    let rawBranches: unknown[]
-    try {
-      rawBranches = await $fetch<unknown[]>('/locations', { baseURL: base })
-    } catch (err) {
-      console.error('[/api/branches] locations fetch failed:', err)
-      rawBranches = []
-    }
-
-    let localData: Record<string, Partial<BranchCasa>>
-    try {
-      localData = await $fetch<Record<string, Partial<BranchCasa>>>('/localData', { baseURL: base })
-    } catch (err) {
-      console.error('[/api/branches] localData fetch failed:', err)
-      localData = {}
-    }
+    const read = <T>(path: string) =>
+      fetchBackend(timeout => $fetch<T>(path, { baseURL: base, timeout, retry: 0 }), {
+        timeoutsMs: [4000, 8000],
+      })
+    const [rawBranches, localData, rows] = await Promise.all([
+      read<unknown[]>('/locations'),
+      read<Record<string, Partial<BranchCasa>>>('/localData'),
+      read<QuoteRow[]>('/'),
+    ]).catch(err => {
+      console.error('[/api/branches] backend read failed:', err)
+      throw createError({ statusCode: 502, statusMessage: 'Sin respuesta del backend' })
+    })
 
     // Same merge the map uses, so a branch that shows on /mapa also has a page.
     const merged = buildLocations(rawBranches as MapBranch[], extra as MapBranch[])
@@ -110,35 +120,21 @@ export default defineCachedEventHandler(
     const quotesUsd: string[] = []
     const quotes: Record<string, string[]> = {}
     const usd: Record<string, { buy: number; sell: number }> = {}
-    try {
-      const rows = await $fetch<
-        Array<{
-          origin?: string
-          code?: string
-          type?: string
-          buy?: number
-          sell?: number
-          isInterBank?: boolean
-        }>
-      >('/', { baseURL: base })
-      for (const row of rows ?? []) {
-        if (!row?.origin || !row.code || row.isInterBank) continue
-        if (String(row.type ?? '').toUpperCase() === 'INTERBANCARIO') continue
-        if (!(Number(row.buy) > 0) || !(Number(row.sell) > 0)) continue
-        const codes = quotes[row.origin] ?? (quotes[row.origin] = [])
-        if (!codes.includes(row.code)) codes.push(row.code)
-        if (row.code === 'USD') {
-          if (!quotesUsd.includes(row.origin)) quotesUsd.push(row.origin)
-          // Keep the cheapest sell when a casa publishes several USD boards, the
-          // same tie-break `buildUsdComparison` applies.
-          const previous = usd[row.origin]
-          if (!previous || Number(row.sell) < previous.sell) {
-            usd[row.origin] = { buy: Number(row.buy), sell: Number(row.sell) }
-          }
+    for (const row of rows ?? []) {
+      if (!row?.origin || !row.code || row.isInterBank) continue
+      if (String(row.type ?? '').toUpperCase() === 'INTERBANCARIO') continue
+      if (!(Number(row.buy) > 0) || !(Number(row.sell) > 0)) continue
+      const codes = quotes[row.origin] ?? (quotes[row.origin] = [])
+      if (!codes.includes(row.code)) codes.push(row.code)
+      if (row.code === 'USD') {
+        if (!quotesUsd.includes(row.origin)) quotesUsd.push(row.origin)
+        // Keep the cheapest sell when a casa publishes several USD boards, the
+        // same tie-break `buildUsdComparison` applies.
+        const previous = usd[row.origin]
+        if (!previous || Number(row.sell) < previous.sell) {
+          usd[row.origin] = { buy: Number(row.buy), sell: Number(row.sell) }
         }
       }
-    } catch (err) {
-      console.error('[/api/branches] rates fetch failed:', err)
     }
 
     const branches = buildBranchPages(merged as Branch[], casaNames)

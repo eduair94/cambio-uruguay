@@ -428,7 +428,11 @@ interface CasaPageData {
 // SSR fetch: localData (for the casa's name/website/bcu/departments) + today's
 // quotes (for this casa's currency rates). Keyed by origin so each casa page is
 // cached independently.
-const { data, pending } = await useAsyncData<CasaPageData | null>(
+const {
+  data,
+  pending,
+  error: readError,
+} = await useAsyncData<CasaPageData | null>(
   () => `casa-${origin.value}`,
   async () => {
     const casaOrigin = origin.value
@@ -442,7 +446,10 @@ const { data, pending } = await useAsyncData<CasaPageData | null>(
     const rows = (result?.exchangeData ?? []) as ExchangeRate[]
 
     const entry = localData[casaOrigin]
-    if (!entry) return null
+    if (!entry) {
+      if (!result?.error) return null
+      throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible' })
+    }
 
     const ownBranches = (directory?.branches ?? []).filter(branch => branch.origin === casaOrigin)
     // Match the destination's directory requirement. Missing enrichment must
@@ -484,6 +491,11 @@ const { data, pending } = await useAsyncData<CasaPageData | null>(
     }
   }
 )
+
+// Una lectura que falló es un 503: un 404 le dice a Google que saque la página.
+if (readError.value) {
+  throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible', fatal: true })
+}
 
 // The `validate` hook 404s unknown origins before this renders; belt-and-suspenders
 // fallback that keeps the SSR error-path render empty.

@@ -599,7 +599,7 @@ function rankOf(list: ReadonlyArray<{ origin: string }>, origin: string): number
 // Keyed by origin AND intent: the currency slices resolve a different market
 // each, so one cached payload per casa would serve the euro page the guaraní's
 // numbers on client-side navigation between two slices of the same casa.
-const { data: payload } = await useAsyncData(
+const { data: payload, error: readError } = await useAsyncData(
   () => `casa-intent-${origin.value}-${intent.value}`,
   async (): Promise<CasaFacts | null> => {
     const [directory, market, reviews] = await Promise.all([
@@ -639,7 +639,7 @@ const { data: payload } = await useAsyncData(
     const score = stored?.rating ?? researched?.googleRating ?? null
     const count = stored?.count ?? researched?.googleReviewCount ?? null
 
-    return {
+    const read: CasaFacts = {
       origin: origin.value,
       name: casa?.name || localData[origin.value]?.name || origin.value,
       branches,
@@ -671,6 +671,11 @@ const { data: payload } = await useAsyncData(
         ? currencyFactsFor(rows as never, origin.value, intent.value)
         : null,
     }
+    // Sin cotizaciones porque la lectura falló no es «esta casa no cotiza».
+    if (market?.error && !intentIsAvailable(intent.value, read)) {
+      throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible' })
+    }
+    return read
   }
 )
 
@@ -683,6 +688,11 @@ const usdFrozen = computed(() =>
     ? frozenForCode(frozenEntries.value, origin.value, 'USD', facts.value.usd.type)
     : null
 )
+
+// Una lectura que falló es un 503: un 404 le dice a Google que saque la página.
+if (readError.value) {
+  throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible', fatal: true })
+}
 
 // An unknown casa, or an intent this casa has no data for, is a 404 — not an
 // empty section. `intentIsAvailable` is the same gate the sitemap uses, so we

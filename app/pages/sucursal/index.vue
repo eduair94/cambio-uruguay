@@ -91,9 +91,10 @@ interface BranchDirectory {
 const localePath = useLocalePath()
 const query = ref('')
 
-const { data } = await useAsyncData('branch-directory', () =>
+const { data, error } = await useAsyncData('branch-directory', () =>
   $fetch<BranchDirectory>('/api/branches')
 )
+usePageUnavailable(!!error.value)
 
 const branches = computed<BranchPage[]>(() => data.value?.branches ?? [])
 const total = computed(() => branches.value.length)
