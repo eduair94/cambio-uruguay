@@ -49,11 +49,12 @@ const GRAPHICS = /\b(?:rtx|gtx|rx\s?\d{3,4})\b/;
 /** Lo que delata que el aviso no es esa pieza sola: una máquina entera, un kit o una pieza de servidor. */
 const NOT_ALONE: Partial<Record<PartRole, RegExp>> = {
   cpu: new RegExp(`${GRAPHICS.source}|\\bddr\\d|\\b(?:mac|macbook|imac|apple|monitor|mother(?:board)?|placa madre|m5a\\d+)\\b|\\+(?!.*(?:cooler|disipador|wraith))`),
-  gpu: new RegExp(`${PROCESSOR.source}|\\b(?:legion|notebook|laptop|aorus master 1\\d|externas?|e-?gpu|gaming box|thunderbolt|xg mobile|pack|\\d+\\s?tb)\\b`),
+  gpu: new RegExp(`${PROCESSOR.source}|\\b(?:legion|notebook|laptop|aorus master 1\\d|externas?|e-?gpu|gaming box|thunderbolt|xg mobile|pack|\\d+\\s?tb|bloque|\\w*block)\\b|\\bventilador(?:es)? (?:de|para) (?!\\d)`),
   motherboard: new RegExp(`${PROCESSOR.source}|\\bkit\\b|\\s\\+\\s|\\b\\d{3,4}\\s?w\\b`),
-  ram: /\b(?:r-?\s?dimm|registered|servidor(?:es)?|server|ecc)\b/,
+  // «Mother B760M DDR4 4 DIMM Socket» se leía como una memoria de 4 GB, y un hub USB como una fuente.
+  ram: /\b(?:mother(?:board)?|(?:placa|tarjeta) madre|r-?\s?dimm|registered|servidor(?:es)?|server|ecc)\b/,
   storage: /\b(?:lff|sff|sas|servidor(?:es)?)\b/,
-  psu: /^(?!.*\b(?:fuente|psu|power supply)\b)|\b(?:controlador|switch|router|notebook|servidor(?:es)?|rack|redundante)\b/,
+  psu: /^(?!.*\b(?:fuente|psu|power supply)\b)|\b(?:concentrador|hub|bundle|controlador|switch|router|notebook|servidor(?:es)?|rack|redundante)\b/,
 };
 const TO_REPAIR = /\b(?:repuestos?|reparar|no (?:anda|funciona|enciende|da video)|fall(?:a|ado|ada)|leer (?:la )?desc\w*)\b/;
 
@@ -260,7 +261,8 @@ export function mergeOffers(today: readonly PartOffer[], stored: readonly PartOf
   const before = new Map(stored.map((offer) => [offer.id, offer]));
   const out = new Map<string, PartOffer>();
   for (const offer of stored) {
-    if (offer.source === "facebook" || offer.listing) continue;
+    // Lo guardado pasa por la regla de hoy: si no, un aviso mal leído sigue días en la lista.
+    if (offer.source === "facebook" || offer.listing || !isSinglePart(offer.title, offer.role)) continue;
     const keep = offer.source === "store" ? !input.okSellers.has(offer.sellerId) && offer.lastSeen >= cut(OFFER_KEEP_DAYS.store) : offer.lastSeen >= cut(OFFER_KEEP_DAYS.mercadolibre);
     if (keep) out.set(offer.id, offer);
   }

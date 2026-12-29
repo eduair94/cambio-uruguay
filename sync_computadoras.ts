@@ -24,6 +24,7 @@ import { buildGrid } from "./classes/computadoras/builds";
 import { HOLD_MAX_UYU, buildComputerCatalog, notebookRefKey, readListings, usageOf, usedPartObservations, type ReadListing } from "./classes/computadoras/catalog";
 import { buildComparableGroups } from "./classes/computadoras/comparables";
 import { withPricing } from "./classes/computadoras/offerPricing";
+import { MODEL_PHOTOS_ID, refreshModelPhotos, type ModelPhotoBook } from "./classes/computadoras/modelPhotos";
 import { hasFreshNewOffers, mergeOffers, offerInputFromMl, offerInputFromStore, readOffers, usedOffersFrom } from "./classes/computadoras/offers";
 import { buildPartTable } from "./classes/computadoras/parts";
 import { loadPhotoReads } from "./classes/computadoras/photos/store";
@@ -370,6 +371,14 @@ async function main(): Promise<void> {
       await saveMeta(BUILD_GRID_ID, builds, now.toISOString());
       await saveMeta(PARTS_ANALYSIS_ID, analysis, now.toISOString());
     });
+  }
+  // Un modelo con sólo fotos de Marketplace lleva además una de producto. Sin ella, la página igual sale.
+  try {
+    const { book, found, missed } = await refreshModelPhotos(await loadMeta<ModelPhotoBook>(MODEL_PHOTOS_ID), partOffers, day, { search: !fast, deadlineAt: Date.now() + 6 * 60_000 });
+    await saveMeta(MODEL_PHOTOS_ID, book, now.toISOString());
+    console.log(`[computadoras] fotos de producto: ${Object.keys(book.photos).length} piezas, ${found} encontradas y ${missed} sin suerte en esta corrida`);
+  } catch (error) {
+    console.warn(`[computadoras] fotos de producto: ${String((error as Error)?.name || "Error")}; se reintenta en la próxima corrida`);
   }
   if (readsNewParts) await saveMeta(REFS_ID, { notebooks: notebookRefs } satisfies Refs, now.toISOString());
   try {

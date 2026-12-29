@@ -2,9 +2,8 @@
 // hay otra pieza mejor. Sin `precio` parte del aviso más barato de los que cierran con los demás.
 import { pcIsRole, PC_SLUG } from '../../../utils/pcBuilder'
 import { pcBetterForModel, type PcBetterPick, type PcBetterResponse } from '../../../utils/pcBetter'
-import { withFacebookCovers } from '../../utils/facebookCovers'
 import { PC_CACHE_CONTROL } from '../../utils/pcData'
-import { loadPcHub } from '../../utils/pcHub'
+import { loadPcHub, withOfferPhotos } from '../../utils/pcHub'
 
 /** Más que la placa más cara; lo que se pase de acá es un error de tipeo. */
 const MAX_USD = 50_000
@@ -36,10 +35,7 @@ export default defineEventHandler(async (event): Promise<PcBetterResponse> => {
   if (!answer) return { status: 'ok', answer: null }
   // Una sola lectura de fotos para todas las elegidas.
   const picks = [...answer.picks, ...answer.used, ...(answer.stretch ? [answer.stretch] : [])]
-  const offers = await withFacebookCovers(
-    picks.map(pick => pick.offer),
-    { link: 'url', photo: 'image' }
-  )
+  const offers = await withOfferPhotos(picks.map(pick => pick.offer))
   const covered = new Map(picks.map((pick, index) => [pick, { ...pick, offer: offers[index]! }]))
   const of = (pick: PcBetterPick) => covered.get(pick)!
   return {

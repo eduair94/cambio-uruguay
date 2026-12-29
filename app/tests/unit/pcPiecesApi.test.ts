@@ -116,4 +116,17 @@ describe('GET /api/computadoras/ofertas', () => {
     })
     expect(swap.items.some((item: object) => 'better' in item)).toBe(false)
   })
+  it('lleva la foto de producto de esa pieza, aparte de la del aviso', async () => {
+    const [first] = PC_FIXTURE_OFFERS.filter(offer => offer.role === 'gpu')
+    const photos = { [first!.slug]: 'https://ml/p.jpg' }
+    pcData.mockResolvedValue({
+      offers: PC_FIXTURE_OFFERS.slice(),
+      generatedAt: PC_FIXTURE_DAY,
+      photos,
+    })
+    const list = await call(offersRoute, { query: { pieza: 'gpu' } })
+    for (const item of list.items as { slug: string; image: string | null; stock?: string }[])
+      expect(item.stock).toBe(photos[item.slug])
+    expect(list.items.some((item: { stock?: string }) => item.stock)).toBe(true)
+  })
 })

@@ -209,8 +209,15 @@ describe("una pieza sola", () => {
       ["Placa de video GTX 1060 no funciona", "gpu"],
       ["GPU EXTERNA GIGABYTE AORUS RTX 3080 GAMING BOX 10GB THUNDERBOLT 3", "gpu"],
       ["eGPU RTX 3080 ASUS ROG XG Mobile", "gpu"],
+      ["Gigabyte Motherboard B760M D3HP DDR4 4 DIMM Socket", "ram"],
+      ["CONCENTRADOR USB 3.0 TP LINK UH700 DE 7 PUERTOS CON FUENTE DE ALIMENTACIÓN", "psu"],
+      ["Bundle Gigabyte Gabinete C103G + Fuente P650G PG5 80 Plus Gold", "psu"],
+      ["BLOQUE DE REFRIGERACIÓN CORSAIR XG7 RGB RTX 2070 CRD 9020008 WW", "gpu"],
+      ["T129215su 87mm Ventilador De Gigabyte Gtx 1060 1050 Ti Rx Rx", "gpu"],
     ] as const) expect([title, isSinglePart(title, role)]).toEqual([title, false]);
     expect(isSinglePart("Ryzen 5 3600 + cooler Wraith", "cpu")).toBe(true);
+    expect(isSinglePart("Tarjeta Gráfica Rtx 3060 Ti 8 Gb Gddr6 3 Ventiladores", "gpu")).toBe(true);
+    expect(isSinglePart("Memoria Ram Hyper Fury Ddr4 4gb Con Disipador", "ram")).toBe(true);
     expect(isSinglePart("Motherboard Asus B550M-K compatible Ryzen 5000", "motherboard")).toBe(true);
   });
   it("la caja de un disco externo no es un gabinete", () => {
@@ -233,6 +240,10 @@ describe("mergeOffers", () => {
     const stored = [offer("store:thot:x", { firstSeen: "2026-12-01" }), offer("fb-1", { source: "facebook", listing: "fb-1" })];
     const merged = mergeOffers([offer("store:thot:x")], stored, { okSellers: new Set(["store:thot"]), now });
     expect(merged.map((row) => [row.id, row.firstSeen])).toEqual([["thot-x", "2026-12-01"]]);
+  });
+  it("lo guardado que hoy no se reconoce como esa pieza sale sin esperar a que venza", () => {
+    const wrong = offer("ml-ventilador", { source: "mercadolibre", role: "gpu", title: "87mm Ventilador De Gigabyte Gtx 1060", lastSeen: "2026-12-23" });
+    expect(mergeOffers([], [wrong], { okSellers: new Set(), now })).toEqual([]);
   });
   it("sin ofertas nuevas vigentes la horaria lee las piezas nuevas; con una sola, no", () => {
     expect(hasFreshNewOffers([], now)).toBe(false);

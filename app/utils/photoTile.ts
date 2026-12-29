@@ -5,6 +5,8 @@ export interface PhotoTile {
   /** Where the whole card goes, already in the reader's language. Without it, it is not a link. */
   readonly href?: string | null
   readonly photo?: string | null
+  /** Another photo of the same thing, for when the first one does not load. */
+  readonly backup?: string | null
   /** What the photo shows, when the title does not say it. */
   readonly alt?: string
   /** One or two words over the photo: what sets this one apart. */

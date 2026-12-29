@@ -17,6 +17,7 @@ import {
   pcPublicOffer,
   type PcOffer,
   type PcParts,
+  type PcRole,
   type PcStatus,
   type PcStoredOffer,
 } from './pcBuilder'
@@ -290,6 +291,8 @@ export interface PcOffersResponse {
   facets: PcOfferFacets
   /** Cuántas ofertas hay por fuente, sin filtros. */
   sources: Array<{ id: string; name: string; count: number }>
+  /** Una foto de cada pieza; sin ella, su ícono. */
+  photos?: Partial<Record<PcRole, string>>
 }
 
 export const pcEmptyOffers = (query: PcOffersQuery, status: PcStatus): PcOffersResponse => ({

@@ -162,6 +162,8 @@ export interface PcModelRow {
   photo: string | null
   /** De qué aviso es la foto: si es de Marketplace, la copia propia la busca el servidor. */
   photoUrl: string | null
+  /** Otra foto del mismo modelo, por si la primera no carga. */
+  backup: string | null
 }
 
 /** Un precio del que se puede partir: cierra con los demás de su pieza y el aviso dice la moneda. */
@@ -188,12 +190,25 @@ function stateCount(offers: readonly PcStoredOffer[]): PcStateCount {
 
 /** Primero una foto de producto de una tienda; la de Marketplace, sólo si no hay otra. */
 const PHOTO_ORDER = ['store', 'mercadolibre', 'facebook']
-function photoOffer(offers: readonly PcStoredOffer[]): PcStoredOffer | null {
-  let best: PcStoredOffer | null = null
+/** Las fotos de producto que guarda el job, por `slug` de la pieza. */
+export type PcStockPhotos = Readonly<Record<string, string>>
+function modelPhotos(
+  offers: readonly PcStoredOffer[],
+  stock: PcStockPhotos
+): Pick<PcModelRow, 'photo' | 'photoUrl' | 'backup'> {
   const rank = (offer: PcStoredOffer) =>
     PHOTO_ORDER.indexOf(offer.source) + (offer.condition === 'new' ? 0 : 0.5)
-  for (const offer of offers) if (offer.image && (!best || rank(offer) < rank(best))) best = offer
-  return best
+  const shown = offers.filter(offer => offer.image).sort((a, b) => rank(a) - rank(b))
+  const product = [
+    ...shown.filter(offer => offer.source !== 'facebook').map(offer => offer.image!),
+    ...offers.map(offer => stock[offer.slug]).filter(image => !!image),
+  ] as string[]
+  const photo = shown[0]?.image ?? product[0] ?? null
+  return {
+    photo,
+    photoUrl: shown[0]?.url ?? null,
+    backup: product.find(image => image !== photo) ?? null,
+  }
 }
 
 /** Las ofertas de una pieza, por modelo. */
@@ -212,12 +227,15 @@ export function pcOffersByModel(
   return models
 }
 
-export function pcModelRow(key: string, offers: readonly PcStoredOffer[]): PcModelRow {
+export function pcModelRow(
+  key: string,
+  offers: readonly PcStoredOffer[],
+  stock: PcStockPhotos = {}
+): PcModelRow {
   const first = offers[0]!
   const fresh = stateCount(offers.filter(offer => offer.condition === 'new'))
   const used = stateCount(offers.filter(offer => offer.condition === 'used'))
   const froms = [fresh.fromUsd, used.fromUsd].filter((usd): usd is number => usd !== null)
-  const photo = photoOffer(offers)
   return {
     key,
     segment: pcModelSegment(key),
@@ -232,8 +250,7 @@ export function pcModelRow(key: string, offers: readonly PcStoredOffer[]): PcMod
     socket: pcAgreed(offers.map(offer => offer.facts.socket)),
     // Una mother dice qué memoria lleva sólo si todos sus avisos dicen la misma (la B760 va con dos).
     ramType: pcAgreed(offers.map(offer => offer.facts.ramType)),
-    photo: photo?.image ?? null,
-    photoUrl: photo?.url ?? null,
+    ...modelPhotos(offers, stock),
   }
 }
 
@@ -243,7 +260,7 @@ export const pcModelRows = (offers: readonly PcStoredOffer[], role: PcPieceRole)
     .map(([key, rows]) => pcModelRow(key, rows))
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'es'))
 
-/** Con menos avisos que esto un modelo va en la lista corta, sin foto. */
+/** Con menos avisos que esto un modelo va aparte, después de los que más se publican. */
 export const PC_MODEL_TILE_MIN = 3
 /** Con menos, mañana la página puede estar vacía: existe, pero no se ofrece en Google. */
 export const PC_MODEL_INDEX_MIN = 8
@@ -584,14 +601,16 @@ export interface PcPieceTile {
   role: PcRole
   count: number
   path: string
+  photo: string | null
 }
 /** Las ocho piezas, con cuántos avisos hay de cada una. Los gabinetes abren el directorio filtrado. */
 export const pcPieceTiles = (
-  counts: ReadonlyArray<{ value: string; count: number }>
+  counts: ReadonlyArray<{ value: string; count: number }>,
+  photos: Partial<Record<PcRole, string>> = {}
 ): PcPieceTile[] =>
   PC_ROLES.flatMap(role => {
     const count = counts.find(row => row.value === role)?.count ?? 0
     const piece = pcPieceOfRole(role)
     const path = piece ? pcPiecePath(piece) : `${PC_PARTS_PATH}?pieza=${role}`
-    return count ? [{ role, count, path }] : []
+    return count ? [{ role, count, path, photo: photos[role] ?? null }] : []
   })

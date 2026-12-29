@@ -94,6 +94,7 @@ describe("RAM y discos", () => {
       { type: "hdd", gb: 1000 },
     ]);
     expect(readStorage(norm("SSD NVMe WD SN850 1TB"))).toEqual([{ type: "nvme", gb: 1000 }]);
+    expect(readStorage(norm("Ssd Kingston De 480gb Disco Duro Sólido"))).toEqual([{ type: "ssd", gb: 480 }]);
     expect(readStorage(norm("Disco Duro Mecánico 250gb"))).toEqual([{ type: "hdd", gb: 250 }]);
   });
 

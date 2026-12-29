@@ -72,6 +72,7 @@ const tiles = computed(() =>
       title: row.name,
       href: localePath(pcModelPath(row.key)!),
       photo: row.photo,
+      backup: row.backup,
       alt: row.label,
       adverts: pcAdverts(state.count),
       newCount: only('nuevo') ? row.new.count : 0,
