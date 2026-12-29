@@ -35,6 +35,7 @@ import { TECNOLOGIA_CATEGORIES, TECNOLOGIA_STORE_KEYS } from "./classes/tecnolog
 import {
   countFreshTecnologia,
   repairTecnologiaTitles,
+  repairTecnologiaMonitorModes,
   saveTecnologiaListings,
   saveTecnologiaMeta,
   TECNOLOGIA_FRESH_DAYS,
@@ -150,6 +151,9 @@ export async function main(): Promise<void> {
   const remarked = await markDroppedFacebookRows("tecnologialistings", available.droppedIds, unavailable);
   if (remarked) console.log(`[tecnologia] facebook no disponibles marcadas: ${remarked}`);
   await saveTecnologiaMeta(meta);
+  // Reparse legacy monitor rows that have not yet been seen again, without changing freshness.
+  const repairedModes = await repairTecnologiaMonitorModes();
+  if (repairedModes) console.log(`[tecnologia] modos de monitores corregidos: ${repairedModes}`);
 
   // Neither may cost the directories just saved.
   try {
