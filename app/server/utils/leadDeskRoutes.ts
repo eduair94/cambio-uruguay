@@ -16,6 +16,7 @@ import {
   type AdvertiserInput,
 } from './leadExport'
 import { leadAccess } from './propertyLeadAccess'
+import { visitorIp } from './ipRateLimit'
 
 type Pipeline = Record<string, unknown>[]
 type Facet<Row> = { rows?: Row[]; total?: { n: number }[] }
@@ -51,7 +52,7 @@ export function leadListRoute<Row extends { phone: string }>(
 ) {
   const bucket: Bucket = new Map()
   return defineEventHandler(async event => {
-    const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
+    const ip = visitorIp(event)
     if (!carContactRateOk(bucket, ip, 120, 60_000)) {
       throw createError({
         statusCode: 429,
@@ -101,7 +102,7 @@ export function leadExportRoute<Row extends { phone: string }>(
       })
     }
     const limits = leadExportLimits(access.tier)
-    const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
+    const ip = visitorIp(event)
     // Separate counters per tier: a donor who reaches Empresa mid-hour starts on the bigger budget.
     if (!carContactRateOk(downloads, `${access.tier}:${ip}`, limits.perHour, 3_600_000)) {
       throw createError({

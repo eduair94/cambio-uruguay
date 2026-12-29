@@ -96,9 +96,10 @@ async function look(pubId: string): Promise<boolean | null> {
   return blockerVerdict({ scope, reachable, siteReachable })
 }
 
-/** Something else is open or asking: the notice waits for another page. */
+/** Something else is open or asking, or the reader is typing: the notice waits for another page. */
 const pageIsBusy = () =>
   document.visibilityState !== 'visible' ||
+  Boolean(document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) ||
   Boolean(document.querySelector('.v-overlay--active, .cookie-consent'))
 
 /** For the layout: `needed` mounts the notice, which opens itself once per page load. */

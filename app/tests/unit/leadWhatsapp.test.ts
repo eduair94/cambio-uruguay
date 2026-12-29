@@ -63,6 +63,11 @@ const contacts = vi.hoisted(() => ({
   find: vi.fn(() => ({ maxTimeMS: () => ({ lean: async () => [] }) })),
   findOne: vi.fn(() => ({ lean: async () => null })),
 }))
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../server/utils/ipRateLimit')>()),
+  visitorIp: () => 'local',
+}))
 vi.mock('../../server/models/CarContact', () => ({ CarContactModel: contacts }))
 vi.mock('mongoose', () => ({ default: { connection: {} } }))
 vi.mock('../../server/utils/carContacts', () => ({ carContactRateOk: () => true }))
@@ -99,7 +104,6 @@ describe('las líneas de sucursal sólo se consultan desde la ficha del auto', (
 
   it('el popup de la mesa rechaza una consulta directa por clave incluso con acceso completo', async () => {
     const { getQuery } = installNitroGlobals()
-    vi.stubGlobal('getRequestIP', () => 'local')
     vi.stubGlobal('setResponseHeader', vi.fn())
     try {
       getQuery.mockReturnValue({ vertical: 'autos', id: 'ml-MLU1' })

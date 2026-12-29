@@ -2,14 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { installNitroGlobals } from './helpers/nitro'
 
 const lookup = vi.hoisted(() => vi.fn())
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../server/utils/ipRateLimit')>()),
+  visitorIp: () => 'fixture-client',
+}))
 vi.mock('../../server/utils/rentalGeocode', async importOriginal => {
   const original = await importOriginal<typeof import('../../server/utils/rentalGeocode')>()
   return { ...original, lookupRentalGeocode: lookup }
 })
 const { getQuery } = installNitroGlobals()
-const getRequestIP = vi.fn(() => 'fixture-client')
 const setResponseHeader = vi.fn()
-vi.stubGlobal('getRequestIP', getRequestIP)
 vi.stubGlobal('setResponseHeader', setResponseHeader)
 const { RentalGeocodeError } = await import('../../server/utils/rentalGeocode')
 const handler = (await import('../../server/api/rentals/geocode.get')).default

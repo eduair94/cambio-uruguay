@@ -1,6 +1,6 @@
 // app/utils/adFreeReminders.ts
 //
-// When the two service emails of the ad-free contribution go out (server/tasks/adfree/reminders.ts),
+// When the service emails of the ad-free contribution go out (server/tasks/adfree/reminders.ts),
 // pure so the rules are tested without Nitro or Mongo:
 //   - before the period ends: 30 days and 3 days before `adFreeUntil`. A contribution does not renew
 //     itself, so a reader who forgets it simply gets the ads back; telling them is information about
@@ -60,3 +60,8 @@ export function unpaidWindow(now: Date): { from: Date; to: Date } {
     to: new Date(now.getTime() - UNPAID_MIN_AGE_MS),
   }
 }
+
+/** A guest payment gets an hour for its buyer to sign in before anybody writes to them. */
+export const ACTIVATE_MIN_AGE_MS = 3_600_000
+/** Older than this it was sorted out some other way: a first email months later would only confuse. */
+export const ACTIVATE_MAX_AGE_MS = 30 * DAY_MS

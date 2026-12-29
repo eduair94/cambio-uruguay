@@ -316,6 +316,25 @@ export async function claimByPayerEmail(
   return claimed
 }
 
+/**
+ * One guest order opened by an account in another browser: it goes to the account if its payment,
+ * approved or still pending (cash), came with the session's VERIFIED address.
+ */
+export async function claimOrderByPayer(
+  orderId: string,
+  user: { uid: string; email: string | null; emailVerified: boolean }
+): Promise<boolean> {
+  if (!user.email || !user.emailVerified) return false
+  await connectDb()
+  const theirs = await AdFreeDonationModel.exists({
+    orderId,
+    uid: null,
+    payerEmail: user.email.trim().toLowerCase(),
+    status: { $in: ['approved', 'pending'] },
+  })
+  return Boolean(theirs) && (await claimOrderForUser(orderId, user.uid)) === 'ok'
+}
+
 /** `1 de diciembre de 2027`, in Montevideo: how every ad-free email writes a date. */
 export function dateEs(d: Date): string {
   return d.toLocaleDateString('es-UY', {

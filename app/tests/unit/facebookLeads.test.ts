@@ -10,6 +10,11 @@ const adverts = vi.hoisted(() => ({
   })),
 }))
 const others = vi.hoisted(() => ({ findOne: vi.fn(() => ({ lean: async () => null })) }))
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../server/utils/ipRateLimit')>()),
+  visitorIp: () => 'local',
+}))
 vi.mock('../../server/models/AdvertContact', () => ({ AdvertContactModel: adverts }))
 vi.mock('../../server/models/CarContact', () => ({ CarContactModel: others }))
 vi.mock('../../server/models/PropertyContact', () => ({ PropertyContactModel: others }))
@@ -97,7 +102,6 @@ describe('Marketplace en las mesas de autos y viviendas', () => {
 
   it('el popup de WhatsApp encuentra el número y lo devuelve censurado sin el plan', async () => {
     const { getQuery } = installNitroGlobals()
-    vi.stubGlobal('getRequestIP', () => 'local')
     vi.stubGlobal('setResponseHeader', vi.fn())
     try {
       const { default: popup } = await import('../../server/api/lead-whatsapp.get')

@@ -22,6 +22,7 @@ import { osrmLeg } from '../../utils/osrmRoute'
 import { lookupRentalGeocode, RentalGeocodeError } from '../../utils/rentalGeocode'
 import { TRANSPORT_ROUTER_ATTRIBUTION } from '../../utils/transportSnapshot'
 import type { TransportMode, TransportTiming } from '../../../utils/transportModel'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 export interface TransportRutaPoint {
   label: string
@@ -120,7 +121,7 @@ export default defineEventHandler(async (event): Promise<TransportRutaResponse> 
     return emptyResponse('Escribí las dos direcciones completas para calcular el trayecto.')
   }
 
-  const clientKey = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const clientKey = visitorIp(event)
   const now = Date.now()
   if (overLimit(clientKey, now)) {
     setResponseHeader(event, 'retry-after', '300')

@@ -1,17 +1,18 @@
-import { createError, defineEventHandler, getHeader, getRequestIP, setResponseHeader } from 'h3'
+import { createError, defineEventHandler, getHeader, setResponseHeader } from 'h3'
 import {
   createSharedLink,
   readSharedLinkBody,
   SharedLinkError,
   takeSharedLinkQuota,
 } from '../utils/sharedLinks'
+import { visitorIp } from '../utils/ipRateLimit'
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'cache-control', 'no-store')
   try {
     // The body reader accepts JSON only; this also refuses browser cross-site fetches.
     if (getHeader(event, 'sec-fetch-site') === 'cross-site') throw new SharedLinkError(400)
-    takeSharedLinkQuota(getRequestIP(event, { xForwardedFor: true }) || 'unknown')
+    takeSharedLinkQuota(visitorIp(event))
     return await createSharedLink(await readSharedLinkBody(event))
   } catch (error) {
     const statusCode = error instanceof SharedLinkError ? error.statusCode : 503

@@ -1,14 +1,12 @@
 import { lookupRentalGeocode, RentalGeocodeError } from '../../utils/rentalGeocode'
 import type { RentalGeocodeResponse } from '../../../utils/rentalGeocode'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 export default defineEventHandler(async (event): Promise<RentalGeocodeResponse> => {
   // Addresses are user input. Do not put them in the shared edge cache or application logs.
   setResponseHeader(event, 'cache-control', 'no-store')
   try {
-    return await lookupRentalGeocode(
-      getQuery(event) as Record<string, unknown>,
-      getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-    )
+    return await lookupRentalGeocode(getQuery(event) as Record<string, unknown>, visitorIp(event))
   } catch (error) {
     const statusCode = error instanceof RentalGeocodeError ? error.statusCode : 503
     if (statusCode === 429) setResponseHeader(event, 'retry-after', '60')

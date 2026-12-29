@@ -13,6 +13,11 @@ const spent = new Set<string>()
 let failCreate = false
 let storedToday = 0
 
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../server/utils/ipRateLimit')>()),
+  visitorIp: () => ip,
+}))
 vi.mock('../../server/models/SiteReview', () => ({
   SiteReviewModel: {
     create: vi.fn(async (doc: Record<string, unknown>) => {
@@ -68,11 +73,9 @@ vi.stubGlobal('useRuntimeConfig', () => ({
 }))
 installNitroGlobals()
 let ip = '203.0.113.1'
-let cfIp = ''
 vi.stubGlobal('setResponseHeaders', vi.fn())
-vi.stubGlobal('getRequestIP', () => ip)
 vi.stubGlobal('getRequestHeader', (_event: unknown, name: string) =>
-  name === 'cf-connecting-ip' ? cfIp : name === 'user-agent' ? 'Mozilla/5.0 (iPhone)' : undefined
+  name === 'user-agent' ? 'Mozilla/5.0 (iPhone)' : undefined
 )
 
 const handler = (await import('../../server/api/site-review/index.post')).default as (
@@ -118,7 +121,6 @@ beforeEach(() => {
   shotRows.length = 0
   failCreate = false
   storedToday = 0
-  cfIp = ''
   bodyGate = null
   readBody.mockClear()
   sendMail.mockClear()
@@ -219,10 +221,8 @@ describe('POST /api/site-review', () => {
     expect(reviews[0]!.userAgent).toBeNull()
   })
 
-  it('limits by address before reading the body, and prefers the address Cloudflare saw', async () => {
-    cfIp = '198.51.100.7'
+  it('limits by address before reading the body', async () => {
     for (let attempt = 0; attempt < 3; attempt++) {
-      ip = `192.0.2.${attempt}` // a forged X-Forwarded-For changes nothing
       await send({ answers: { falto: `intento ${attempt}` }, pow: solved() })
     }
     readBody.mockClear()

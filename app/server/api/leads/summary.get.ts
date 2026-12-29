@@ -15,11 +15,12 @@ import { AdvertContactModel } from '../../models/AdvertContact'
 import { CarContactModel } from '../../models/CarContact'
 import { PropertyContactModel } from '../../models/PropertyContact'
 import { isLeadVertical } from '../../../utils/leadAlerts'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const bucket = new Map<string, { count: number; resetAt: number }>()
 
 export default defineEventHandler(async event => {
-  const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
+  const ip = visitorIp(event)
   if (!carContactRateOk(bucket, ip, 60, 60_000)) {
     throw createError({ statusCode: 429, statusMessage: 'Demasiadas consultas.' })
   }

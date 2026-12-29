@@ -2,6 +2,7 @@
 // caché ni en un buscador, y tiene un tope por IP para que nadie se baje la tabla de a uno.
 import type { H3Event } from 'h3'
 import { carContactRateOk } from './carContacts'
+import { visitorIp } from './ipRateLimit'
 
 export type ContactBucket = Map<string, { count: number; resetAt: number }>
 
@@ -26,7 +27,7 @@ export function openContactRequest(
   setResponseHeader(event, 'cache-control', 'private, no-store')
   setResponseHeader(event, 'x-robots-tag', 'noindex, nofollow')
   if (!options.valid) throw contactNotFound()
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const ip = visitorIp(event)
   if (carContactRateOk(options.bucket, ip, options.limit, WINDOW_MS)) return
   setResponseHeader(event, 'retry-after', String(WINDOW_MS / 1_000))
   throw createError({ statusCode: 429, statusMessage: 'Too many requests' })

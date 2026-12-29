@@ -8,6 +8,7 @@ import { carContactRateOk } from '../../utils/carContacts'
 import { connectDb } from '../../utils/db'
 import { escapeTelegramMarkdown, sendTelegram } from '../../utils/telegram'
 import { handleFromInput } from '../../../utils/emprendimientos'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const perDay = new Map<string, { count: number; resetAt: number }>()
 
@@ -19,7 +20,7 @@ export default defineEventHandler(async event => {
   })
   const body = await readBody<{ cuenta?: unknown; website?: unknown }>(event)
   if (body?.website) return { ok: true }
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const ip = visitorIp(event)
   if (!carContactRateOk(perDay, ip, 5, 86_400_000)) {
     throw createError({ statusCode: 429, statusMessage: 'Demasiados pedidos' })
   }

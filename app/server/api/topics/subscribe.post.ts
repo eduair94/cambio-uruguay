@@ -11,6 +11,7 @@ import {
   normalizeNewsletterLang,
 } from '../../utils/newsletter'
 import { buildTopicConfirmEmail, isTopic, topicState } from '../../utils/topics'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const hits = new Map<string, { count: number; resetAt: number }>()
 const WINDOW_MS = 60_000
@@ -42,7 +43,7 @@ export default defineEventHandler(async event => {
   if (!isMailerConfigured()) {
     throw createError({ statusCode: 503, statusMessage: 'Notices temporarily unavailable' })
   }
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const ip = visitorIp(event)
   if (!rateOk(ip)) throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
 
   const lang = normalizeNewsletterLang(body?.locale)

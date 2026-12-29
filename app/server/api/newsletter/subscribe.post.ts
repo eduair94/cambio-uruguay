@@ -13,6 +13,7 @@ import {
 } from '../../utils/newsletter'
 import { requestMarketingConsent } from '../../utils/marketingConsent'
 import { consentPath, marketingLang } from '../../../utils/marketingConsent'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 // Light in-memory per-IP rate limit (best-effort; resets on server restart).
 const hits = new Map<string, { count: number; resetAt: number }>()
@@ -51,7 +52,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 503, statusMessage: 'Newsletter temporarily unavailable' })
   }
 
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const ip = visitorIp(event)
   if (!rateOk(ip)) {
     throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
   }
