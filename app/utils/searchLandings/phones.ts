@@ -9,25 +9,28 @@ const phones = (
   filters: Record<string, string>,
   lead: string,
   keywords: readonly string[],
-  title = `${name}: precios en Uruguay`
+  title = `${name}: precios en Uruguay`,
+  pitch = ' nuevos y usados en Uruguay: cada modelo con su memoria, desde cuánto sale nuevo, cuánto se pide por uno usado y la diferencia.'
 ): SearchLanding => ({
   path: `/celulares-uruguay/celulares-${slug}`,
   filters,
   name,
   title,
   lead,
-  pitch:
-    ' nuevos en tiendas uruguayas y Mercado Libre: cada modelo con su memoria, desde cuánto sale y en cuántos vendedores está.',
+  pitch,
   noun: `precios de ${name.replace(/^Celulares/, 'celulares')}`,
   keywords,
 })
+
+const USED_PITCH =
+  ' usados en Mercado Libre: cuánto se suele pedir por cada modelo según la memoria y cuánto menos que uno nuevo.'
 
 export const PHONE_LANDINGS: readonly SearchLanding[] = Object.freeze([
   phones(
     'iphone',
     'iPhone',
     { marca: 'apple' },
-    'Todos los iPhone que se venden nuevos en Uruguay, del 13 al más reciente. El mismo modelo cambia mucho de precio entre tiendas y según la memoria: filtrá por los dos antes de comparar.',
+    'Todos los iPhone que se venden en Uruguay, nuevos y usados, con la diferencia entre los dos. El mismo modelo cambia mucho de precio entre vendedores y según la memoria: filtrá por los dos antes de comparar.',
     ['iphone', 'apple', 'celulares apple', 'celulares iphone', 'precio iphone'],
     'iPhone: precios en Uruguay por modelo'
   ),
@@ -62,9 +65,28 @@ export const PHONE_LANDINGS: readonly SearchLanding[] = Object.freeze([
   phones(
     'baratos',
     'Celulares baratos',
-    { precioMax: '12000' },
+    { estado: 'nuevo', precioMax: '12000' },
     'Celulares nuevos de hasta $ 12.000. En este precio mirá primero la memoria: con 64 GB el teléfono se llena rápido entre WhatsApp y las fotos, y 128 GB suele costar poco más.',
     ['celular barato', 'celulares economicos', 'telefono barato', 'celulares en oferta'],
-    'Celulares baratos en Uruguay'
+    'Celulares baratos en Uruguay',
+    ' nuevos en tiendas uruguayas y Mercado Libre: cada modelo con su memoria, desde cuánto sale y en cuántos vendedores está.'
+  ),
+  phones(
+    'usados',
+    'Celulares usados',
+    { estado: 'usado' },
+    'Lo que se suele pedir por cada modelo usado, al lado de lo que sale nuevo. Dejamos afuera los que declaran una falla. Antes de pagar mirá la batería y comprobá que no tenga una cuenta bloqueada.',
+    ['celular usado', 'celulares usados', 'telefonos usados', 'celulares de segunda mano'],
+    'Celulares usados en Uruguay: precios',
+    USED_PITCH
+  ),
+  phones(
+    'iphone-usados',
+    'iPhone usados',
+    { estado: 'usado', marca: 'apple' },
+    'Lo que se suele pedir por cada iPhone usado según la memoria, al lado de lo que sale nuevo. Pedí la condición de la batería (Ajustes, Batería) y que el dueño cierre su cuenta de iCloud delante tuyo: sin eso el teléfono queda bloqueado.',
+    ['iphone usado', 'iphone usados', 'iphone segunda mano', 'comprar iphone usado'],
+    'iPhone usados en Uruguay: precios',
+    USED_PITCH
   ),
 ])

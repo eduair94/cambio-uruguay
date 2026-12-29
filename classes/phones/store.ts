@@ -22,6 +22,8 @@ export interface StoredPhoneHistoryPoint {
   newMin: number | null;
   newMedian: number | null;
   sellers: number;
+  /** What the used ones asked that day. Absent before 2026-12-29 and on a day without a used band. */
+  usedMedian?: number;
 }
 
 export interface PreviousPhone {
@@ -75,6 +77,7 @@ export function withPhoneHistory(
         newMin: newBand ? newBand.min : null,
         newMedian: newBand ? newBand.median : null,
         sellers: model.newSellers,
+        ...(model.bands.used ? { usedMedian: model.bands.used.median } : {}),
       },
     ]);
     return { ...model, firstSeen: before?.firstSeen ?? today, lastSeen: today, history };

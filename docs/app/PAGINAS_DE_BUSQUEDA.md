@@ -170,7 +170,7 @@ volumen no es el de quien busca una usada.
 - Los tres directorios tienen buscador de modelo y listas que aceptan varias opciones. En motos se puede
   elegir el modelo sin elegir antes la marca. En cortadoras el modelo se busca en el título del aviso: la
   base no lo guarda aparte.
-- En celulares se filtra en el navegador (`utils/phoneDirectory.ts`): son unos 70 modelos que ya llegaron.
+- En celulares se filtra en el navegador (`utils/phoneDirectory.ts`): son unos 150 modelos que ya llegaron.
   Lo que cuenta para indexar son los precios (uno por vendedor de cada modelo), no los modelos.
 
 ## El buscador del sitio

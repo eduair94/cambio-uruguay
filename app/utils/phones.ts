@@ -67,6 +67,8 @@ export interface PhoneHistoryPointDoc {
   newMin: number | null
   newMedian: number | null
   sellers: number
+  /** What the used ones asked that day (median). Absent before 2026-12-29 and without a used band. */
+  usedMedian?: number
 }
 
 /**
@@ -139,8 +141,9 @@ export const PHONE_SLUG_RE = /^[a-z0-9][a-z0-9-]{3,80}$/
  * Mongo projection shared by every LIST read (`GET /api/phones`, and the sibling lookup inside
  * `GET /api/phones/<modelo>`): excludes `history` — up to 365 daily points per model, real weight on
  * a document a list endpoint reads in bulk, and the one field `PhoneModel.ts`'s own doc comment
- * explicitly calls out for this — plus Mongo's own bookkeeping fields. A single model's own page
- * (`PHONE_DETAIL_PROJECTION` below) keeps `history`; nothing else here is private.
+ * explicitly calls out for this — and `offers` (up to 30 adverts per model: a card is drawn from the
+ * bands alone), plus Mongo's own bookkeeping fields. A single model's own page
+ * (`PHONE_DETAIL_PROJECTION` below) keeps both; nothing else here is private.
  */
 export const PHONE_LIST_PROJECTION = {
   _id: 0,
@@ -148,10 +151,23 @@ export const PHONE_LIST_PROJECTION = {
   createdAt: 0,
   updatedAt: 0,
   history: 0,
+  offers: 0,
 } as const
+
+/** What a list read returns: `PHONE_LIST_PROJECTION` over the stored document. */
+export type PhoneListModel = Omit<PhoneModelDoc, 'history' | 'offers'>
 
 /** Mongo projection for a single model's own page: everything except Mongo's bookkeeping fields. */
 export const PHONE_DETAIL_PROJECTION = { _id: 0, __v: 0, createdAt: 0, updatedAt: 0 } as const
+
+/**
+ * What a used one asks. The MEDIAN and not the cheapest: the cheapest used phone is nearly always the
+ * one with a fault its title does not mention.
+ */
+export interface PhoneUsedPrice {
+  typicalUyu: number
+  adverts: number
+}
 
 /** One directory card — the hub's and the sibling list's unit. */
 export interface PhoneHubCard {
@@ -161,11 +177,12 @@ export interface PhoneHubCard {
   familyLabel: string
   storageGb: number
   image: string | null
-  /** The cheapest surviving NEW offer, in UYU (whole pesos — see PhoneBandDoc's own doc comment). */
-  bestNewUyu: number
-  /** The same offer, in whatever currency the seller actually published it in. */
-  bestNewOriginal: { price: number; currency: 'UYU' | 'USD' }
+  /** The cheapest surviving NEW offer, in UYU. Null: nobody sells it new at a price we trust. */
+  bestNewUyu: number | null
+  /** Distinct sellers behind `bestNewUyu`; 0 without it. */
   newSellers: number
+  /** Null: fewer than three used adverts, or prices too far apart to give one. */
+  used: PhoneUsedPrice | null
   lastSeen: string
 }
 
@@ -238,10 +255,77 @@ export function phonePublishable(
   today: string,
   staleDays: number = PHONE_STALE_DAYS
 ): boolean {
-  if (!model.bands?.new) return false
-  if ((model.ambiguousConditions ?? []).includes('new')) return false
-  if (phoneIsStale(model.lastSeen, today, staleDays)) return false
-  return true
+  return !!phoneBand(model, 'new') && !phoneIsStale(model.lastSeen, today, staleDays)
+}
+
+/** The band of one condition, unless the backend abstained on it (`ambiguousConditions`). */
+export function phoneBand(
+  model: Pick<PhoneModelDoc, 'bands' | 'ambiguousConditions'>,
+  condition: PhoneCondition
+): PhoneBandDoc | null {
+  if ((model.ambiguousConditions ?? []).includes(condition)) return null
+  return model.bands?.[condition] ?? null
+}
+
+/** What a used one asks, when the adverts give a price. */
+export function phoneUsedPrice(
+  model: Pick<PhoneModelDoc, 'bands' | 'ambiguousConditions'>
+): PhoneUsedPrice | null {
+  const band = phoneBand(model, 'used')
+  return band ? { typicalUyu: band.median, adverts: band.n } : null
+}
+
+/** Does the directory list this model? With a price of today, new or used: an iPhone 12 is only sold used. */
+export function phoneListed(
+  model: Pick<PhoneModelDoc, 'bands' | 'ambiguousConditions' | 'lastSeen'>,
+  today: string,
+  staleDays: number = PHONE_STALE_DAYS
+): boolean {
+  return (
+    !!(phoneBand(model, 'new') || phoneBand(model, 'used')) &&
+    !phoneIsStale(model.lastSeen, today, staleDays)
+  )
+}
+
+/** Below these a page is one or two adverts away from having no price: not worth a search engine's visit. */
+const PHONE_INDEX_NEW_SELLERS = 2
+const PHONE_INDEX_USED_ADVERTS = 5
+
+/** Does this model's page go in the sitemap? */
+export function phoneIndexable(
+  model: Pick<PhoneModelDoc, 'bands' | 'ambiguousConditions' | 'lastSeen' | 'newSellers'>,
+  today: string
+): boolean {
+  if (phonePublishable(model, today) && model.newSellers >= PHONE_INDEX_NEW_SELLERS) return true
+  return (
+    phoneListed(model, today) && (phoneUsedPrice(model)?.adverts ?? 0) >= PHONE_INDEX_USED_ADVERTS
+  )
+}
+
+/** Up to here the two prices are the same: «1 % menos» would be a precision we do not have. */
+const PHONE_SAME_PRICE = 0.03
+
+export interface PhoneUsedGap {
+  tone: 'less' | 'same' | 'more'
+  /** Whole points, always positive. */
+  pct: number
+  /** Pesos between the two, always positive. */
+  uyu: number
+}
+
+/**
+ * How far a used one is from a new one: what a used one usually asks against the CHEAPEST new, which
+ * are the two figures the reader sees. Against the usual new price the saving would look bigger than
+ * the one they can get.
+ */
+export function phoneUsedGap(card: Pick<PhoneHubCard, 'bestNewUyu' | 'used'>): PhoneUsedGap | null {
+  if (!card.used || !card.bestNewUyu) return null
+  const gap = 1 - card.used.typicalUyu / card.bestNewUyu
+  return {
+    tone: Math.abs(gap) < PHONE_SAME_PRICE ? 'same' : gap > 0 ? 'less' : 'more',
+    pct: Math.round(Math.abs(gap) * 100),
+    uyu: Math.abs(card.bestNewUyu - card.used.typicalUyu),
+  }
 }
 
 const ML_UNKNOWN_SELLER_LABEL = 'Vendedor sin identificar (Mercado Libre)'
@@ -263,47 +347,34 @@ export function phoneSellerLabel(offer: Pick<PhoneOfferDoc, 'sellerKey' | 'selle
   return offer.seller
 }
 
-/** The cheapest surviving NEW offer, or null when the model has none (used-only, refurb-only, …). */
-function bestNewOffer(offers: readonly PhoneOfferDoc[]): PhoneOfferDoc | null {
-  let best: PhoneOfferDoc | null = null
-  for (const offer of offers) {
-    if (offer.condition !== 'new') continue
-    if (!best || offer.priceUyu < best.priceUyu) best = offer
+/** What a card, or the header of a model's page, says about its two prices. */
+export function phonePrices(
+  model: Pick<PhoneModelDoc, 'bands' | 'ambiguousConditions' | 'newSellers'>
+): Pick<PhoneHubCard, 'bestNewUyu' | 'newSellers' | 'used'> {
+  const band = phoneBand(model, 'new')
+  return {
+    bestNewUyu: band?.min ?? null,
+    newSellers: band ? model.newSellers : 0,
+    used: phoneUsedPrice(model),
   }
-  return best
 }
 
 /**
  * One directory card per model — a PURE shape mapper, not a filter: the caller decides which models
- * belong on a card list (`phoneHubGroups`/`phoneSiblings` below both filter by `phonePublishable`
- * first) and in what order; this only reshapes whatever it is handed, in the same order.
- *
- * `bestNewUyu` reads the NEW band's own `min` when a band exists (the same figure `phonePublishable`
- * required to be non-null) rather than recomputing it from `offers`, because the band is exactly what
- * screened those offers; the "original currency" companion still has to come from an actual OFFER —
- * a band has no currency of its own, only a UYU figure — so this falls back to deriving the cheapest
- * surviving new offer directly when a caller hands a model with offers but no band (e.g. a sibling
- * candidate a future task widens the filter for).
+ * belong on a card list (`phoneHubGroups`/`phoneSiblings` below both filter by `phoneListed` first)
+ * and in what order; this only reshapes whatever it is handed, in the same order.
  */
-export function phoneHubCards(models: readonly PhoneModelDoc[]): PhoneHubCard[] {
-  return models.map(model => {
-    const band = model.bands.new ?? null
-    const offer = bestNewOffer(model.offers)
-    return {
-      slug: model.slug,
-      name: model.name,
-      brandLabel: model.brandLabel,
-      familyLabel: model.familyLabel,
-      storageGb: model.storageGb,
-      image: model.image,
-      bestNewUyu: band ? band.min : (offer?.priceUyu ?? 0),
-      bestNewOriginal: offer
-        ? { price: offer.price, currency: offer.currency }
-        : { price: band?.min ?? 0, currency: 'UYU' as const },
-      newSellers: model.newSellers,
-      lastSeen: model.lastSeen,
-    }
-  })
+export function phoneHubCards(models: readonly PhoneListModel[]): PhoneHubCard[] {
+  return models.map(model => ({
+    slug: model.slug,
+    name: model.name,
+    brandLabel: model.brandLabel,
+    familyLabel: model.familyLabel,
+    storageGb: model.storageGb,
+    image: model.image,
+    ...phonePrices(model),
+    lastSeen: model.lastSeen,
+  }))
 }
 
 /**
@@ -323,20 +394,21 @@ function phoneBrandRank(brand: string): number {
 /**
  * The hub's brand → model-card groups, in reading order.
  *
- * Filters to `phonePublishable` first (see its own doc comment for the three conditions), then
- * orders by `PHONE_BRAND_ORDER`, then family, then storage ascending within a family (the
- * smallest/cheapest variant leads) — matching the brief's own "ordenados por marca … y dentro por
- * familia y almacenamiento".
+ * Filters to `phoneListed` first (a price of today, new or used), then orders by `PHONE_BRAND_ORDER`,
+ * then the models still sold new before the ones only sold used (otherwise Apple would open with its
+ * oldest phones), then family, then storage ascending within a family.
  */
 export function phoneHubGroups(
-  models: readonly PhoneModelDoc[],
+  models: readonly PhoneListModel[],
   today: string
 ): PhoneHubBrandGroup[] {
-  const eligible = models.filter(model => phonePublishable(model, today))
+  const eligible = models.filter(model => phoneListed(model, today))
+  const usedOnly = (model: PhoneListModel) => Number(!phoneBand(model, 'new'))
   const sorted = [...eligible].sort(
     (a, b) =>
       phoneBrandRank(a.brand) - phoneBrandRank(b.brand) ||
       a.brand.localeCompare(b.brand) ||
+      usedOnly(a) - usedOnly(b) ||
       a.family.localeCompare(b.family) ||
       a.storageGb - b.storageGb
   )
@@ -358,18 +430,16 @@ const PHONE_SIBLINGS_MAX = 8
 /**
  * Up to `limit` related models for a model's own page: the same family at a DIFFERENT storage tier
  * first (ascending), then other families of the same brand — never the model itself, and never a
- * model this run could not publish a NEW price for (`phonePublishable`): a sibling link the reader
+ * model without a price of today (`phoneListed`): a sibling link the reader
  * clicks into and finds without a headline price is a worse experience than one fewer link.
  */
 export function phoneSiblings(
-  models: readonly PhoneModelDoc[],
+  models: readonly PhoneListModel[],
   current: Pick<PhoneModelDoc, 'key' | 'brand' | 'family'>,
   today: string,
   limit: number = PHONE_SIBLINGS_MAX
 ): PhoneHubCard[] {
-  const candidates = models.filter(
-    model => model.key !== current.key && phonePublishable(model, today)
-  )
+  const candidates = models.filter(model => model.key !== current.key && phoneListed(model, today))
   const sameFamily = candidates
     .filter(model => model.family === current.family)
     .sort((a, b) => a.storageGb - b.storageGb)

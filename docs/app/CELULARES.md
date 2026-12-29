@@ -1,6 +1,6 @@
 # Celulares en Uruguay (`/celulares-uruguay`)
 
-Directorio de precios de celulares nuevos en Uruguay: MercadoLibre + 9 tiendas locales, agrupados
+Directorio de precios de celulares nuevos y usados en Uruguay: MercadoLibre + 9 tiendas locales, agrupados
 por modelo (marca + familia + almacenamiento), con una banda de precio por condición (nunca
 mezcladas) y la cuenta de si conviene traerlo de Estados Unidos en vez de comprarlo acá. Diseño:
 `docs/superpowers/specs/2026-09-16-directorios-de-producto-design.md` (plan C del ledger
@@ -94,8 +94,21 @@ importan.
 **Facebook Marketplace no se usa en absoluto para celulares** (`fbQueries: []`). Un título de
 Marketplace casi nunca trae marca+familia+almacenamiento los tres juntos ("iPhone 13 en buen
 estado", sin GB en ningún lado), así que nada de ahí podría pasar `identifyPhone` de forma confiable.
-Los usados igual llegan al catálogo — a través de la condición `used` que MercadoLibre sí declara —
-sin que los títulos poco fiables de Marketplace contaminen el match de identidad.
+Los usados llegan al catálogo por MercadoLibre, que sí declara la condición, sin que los títulos poco
+fiables de Marketplace contaminen el match de identidad.
+
+**Los usados de MercadoLibre se leen enteros, una vez por día** (`PHONE_SPEC.mlScans`, desde el
+29/12/2026): `MLU1055` con `condition=used`, hasta 60 páginas. Medido ese día: 1.937 avisos en 40
+páginas y 85 segundos. Antes sólo llegaban los que se colaban en las búsquedas por familia, que ordenan
+los nuevos primero: 19 modelos con alguna oferta usada y 9 con banda, sobre 71. Con la lectura entera
+son unos 90 modelos con banda de usado, muchos de ellos (iPhone 11, 12, 13 mini) sin nadie que los venda
+nuevos. Es la última búsqueda del plan, así que la horaria, que hace 8, no la toca y usa los usados de la
+foto de la diaria.
+
+**Un aviso que declara una falla en el título no entra** (`phoneDeclaresFault`: «para repuesto», «pantalla
+dañada», «no anda Face ID», «con detalles», «bloqueado»). Lo negado no cuenta: «sin detalles» es un
+argumento de venta. Lo que el título calla no lo sabemos, y por eso la página publica lo que se suele
+pedir (la mediana) y nunca el usado más barato.
 
 **El puente de MercadoLibre (`:9656`) tiene presupuesto y ventana silenciosa.** La corrida diaria pide
 40 búsquedas de ML y hasta 12 consultas por tienda; la horaria (`--fast`) pide sólo 8 búsquedas de ML
@@ -181,6 +194,10 @@ competencia falsa. La página (`app/utils/phones.ts`, `phoneSellerLabel`) imprim
 vendedor — mientras que cualquier otro vendedor (uno real de ML, o cualquier tienda, que siempre
 tiene su propia clave de registro) conserva su nombre propio.
 
+**Salvo en los usados, donde cada aviso anónimo es un teléfono distinto** de una persona distinta: se
+cuentan por aviso (`listingId`). Con el balde, de 114 iPhone 13 usados quedaba uno solo y nunca había
+banda.
+
 ## El job (`sync_phones.ts`)
 
 | app pm2 | script | cron UTC | qué hace |
@@ -198,7 +215,7 @@ La horaria salta las 7 tiendas Fenicio y busca la mitad de los términos de ML, 
 reconstruiría cada modelo desde un mercado mucho más flaco que el que la diaria acaba de ver — las
 ofertas/bandas de tienda que la diaria encontró desaparecerían 23 horas al día, y el `$set` de
 documento completo de `savePhoneCatalog` pisaría las bandas buenas de ayer con unas armadas sólo con
-ML+Shopify+WooCommerce. Por eso la diaria guarda cada aviso de tienda que publicó (después de la
+ML+Shopify+WooCommerce. Por eso la diaria guarda cada aviso de tienda y cada usado de ML que publicó (después de la
 guarda de unidad) en un solo documento, sin `attributes.DESCRIPTION` (Fenicio copia ahí la
 descripción entera del producto; nada río abajo la lee, y era el grueso del peso del documento) y con
 tope de 12 MB (un documento de Mongo corta en 16 MB; por debajo de eso se prefiere conservar la foto
@@ -247,24 +264,30 @@ fabricaría una observación que nunca ocurrió. Ver [PRICEWATCH.md](PRICEWATCH.
 
 ## Páginas y API
 
-- `GET /api/phones` (el hub, `/celulares-uruguay`): sólo modelos **publicables** — banda nueva
-  existente, `"new"` no está en `ambiguousConditions`, y `lastSeen` no está vencido (más de
+- `GET /api/phones` (el hub, `/celulares-uruguay`): los modelos con un precio de hoy, nuevo **o usado**
+  (`phoneListed`) — una banda, sin ambigüedad en esa condición, y `lastSeen` no vencido (más de
   `PHONE_STALE_DAYS = 4` días) — agrupados por marca en orden fijo (Apple, Samsung, Motorola, Xiaomi,
-  Honor, después el resto alfabético) y, dentro de cada marca, por familia y almacenamiento
-  ascendente.
-- **Los filtros** (desde el 28/12/2026) son los del resto de los directorios: modelo con buscador, marca,
-  memoria, precio en pesos y orden, todos menos el precio y el orden con varias opciones. Se filtra sobre
-  la respuesta ya recibida (`app/utils/phoneDirectory.ts`, `components/phones/Directory.vue`). Las marcas y
-  «baratos» tienen página propia, `/celulares-uruguay/celulares-samsung` (`PAGINAS_DE_BUSQUEDA.md`).
+  Honor, después el resto alfabético) y, dentro de cada marca, primero los que se siguen vendiendo
+  nuevos y después los que sólo se consiguen usados, por familia y almacenamiento ascendente. No lee
+  `offers` ni `history`: la tarjeta sale de las bandas.
+- **La diferencia entre usado y nuevo** (`phoneUsedGap`) compara lo que se suele pedir por uno usado con
+  el nuevo MÁS BARATO, que son las dos cifras que el lector ve. Contra el nuevo del medio el ahorro
+  saldría más grande que el que se puede conseguir. A menos de 3 puntos dice «casi lo mismo».
+- `phonePublishable` sigue hablando sólo del precio nuevo: es lo que encabeza la ficha y lo que compara
+  la cuenta de EE.UU.
+- **Los filtros** (desde el 28/12/2026) son los del resto de los directorios: modelo con buscador, estado
+  (nuevo, usado), marca, memoria, precio en pesos y orden, todos menos el precio y el orden con varias opciones. Se filtra sobre
+  la respuesta ya recibida (`app/utils/phoneDirectory.ts`, `components/phones/Directory.vue`). El precio que se filtra
+  y se ordena es el del estado elegido; sin elegir, cualquiera de los dos. Las marcas, «baratos», «usados»
+  e «iPhone usados» tienen página propia, `/celulares-uruguay/celulares-samsung` (`PAGINAS_DE_BUSQUEDA.md`).
 - `GET /api/phones/<modelo>` (la ficha): sirve el modelo AUNQUE no sea publicable — la página decide
   qué mostrar — pero informa `publishable`/`stale` para que nunca headlinee un precio que la corrida
   no puede sostener. Un slug mal formado da 404 antes de tocar la base; una falla de base de datos da
   **503** con `cache-control: no-store` (nunca cacheada como si fuera un 404 genuino) — sólo un slug
   bien formado sin documento es un 404 real.
-- **El gate del sitemap** (`app/server/api/__sitemap__/urls.get.ts`) es más estricto que el del hub:
-  además de `phonePublishable` (fresco + banda + no ambiguo), exige `newSellers >= 2` — un modelo con
-  un solo vendedor puede aparecer en el hub/su propia ficha, pero no se manda a indexar a Google hasta
-  que haya competencia real detrás del precio.
+- **El gate del sitemap** (`phoneIndexable`) es más estricto que el del hub: exige dos vendedores nuevos
+  o cinco avisos usados. Un modelo con menos puede aparecer en el hub y en su propia ficha, pero no se
+  manda a indexar a Google hasta que haya con qué comparar.
 
 ### La cuenta de traerlo de EE.UU. (`app/utils/phoneImport.ts`, `phoneUsPrices.ts`)
 
@@ -317,8 +340,8 @@ DUA — mismo criterio que el resto de la calculadora de aduana del sitio).
   no queda ninguna otra cosa publicable para el modelo, el modelo entero no headlinea ningún precio.
 - **Un modelo con `lastSeen` vencido** (más de 4 días sin verse): desaparece del hub y del sitemap;
   su propia ficha sigue existiendo pero con un aviso de que el precio no se actualizó.
-- **Un modelo con menos de 2 vendedores nuevos** (`newSellers < 2`): puede aparecer en el hub y en su
-  propia ficha si por lo demás es publicable, pero nunca en el sitemap.
+- **Un modelo con menos de 2 vendedores nuevos y menos de 5 avisos usados**: puede aparecer en el hub y
+  en su propia ficha si por lo demás es publicable, pero nunca en el sitemap.
 - **Usados de cualquier fuente, para pricewatch**: `pricewatchEligible` excluye Facebook y toda
   condición `used` en las tres verticales (equipar, sillas, celulares) — un precio de segunda mano es
   lo que ese vendedor decidió cobrar hoy, no una rebaja sobre un precio de lista.

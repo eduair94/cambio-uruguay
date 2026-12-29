@@ -6592,6 +6592,19 @@
         "celulares motorola"
       ],
       "hypothesis": "Las marcas se buscan mucho (720 a 18.100 por mes) y el directorio sólo las contestaba con una URL filtrada, que es noindex. Las encabezan las tiendas y las operadoras: se esperan impresiones en las variantes con «precio» y «uruguay». El directorio /celulares-uruguay cambia ademas su barra de marcas por el panel de filtros comun, con buscador de modelo; esa ruta no se declara aca."
+    },
+    {
+      "id": "celulares-usados",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/celulares-uruguay/celulares-usados",
+        "/celulares-uruguay/celulares-iphone-usados"
+      ],
+      "queries": [
+        "celulares usados",
+        "iphone usado"
+      ],
+      "hypothesis": "El directorio pasa a leer todos los celulares usados de Mercado Libre (unos 1.900 avisos; antes casi ninguno) y publica cuanto se pide por cada modelo usado al lado del nuevo. Las encabezan los listados de Mercado Libre: se esperan impresiones en las variantes con precio y con el modelo, que esos listados no resumen."
     }
   ]
 }

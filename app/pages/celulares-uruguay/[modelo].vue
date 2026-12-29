@@ -37,6 +37,22 @@ hay un precio para hoy).
         </template>
         <template v-else>{{ reasonUnpublishable }}</template>
       </p>
+      <p v-if="usedPrice" class="text-body-1 lead" data-testid="precio-usado">
+        Usado se suele pedir <strong>{{ phoneMoney(usedPrice.typicalUyu) }}</strong> ({{
+          usedPrice.adverts
+        }}
+        {{ usedPrice.adverts === 1 ? 'aviso' : 'avisos' }})<template v-if="usedGap"
+          >,
+          <template v-if="usedGap.tone === 'same'">casi lo mismo que el nuevo más barato</template>
+          <strong v-else-if="usedGap.tone === 'less'"
+            >{{ usedGap.pct }}&nbsp;% menos que el nuevo más barato</strong
+          >
+          <template v-else>{{ usedGap.pct }}&nbsp;% más que el nuevo más barato</template>
+          <template v-if="usedGap.tone !== 'same'">
+            ({{ phoneMoney(usedGap.uyu) }} de diferencia)</template
+          ></template
+        >.
+      </p>
     </header>
 
     <VAlert v-if="detail.stale" type="warning" variant="tonal" class="mb-4">
@@ -54,6 +70,11 @@ hay un precio para hoy).
     <!-- ── Ofertas ────────────────────────────────────────────────────────── -->
     <section v-if="offerRows.length" class="detail-section" aria-labelledby="ofertas-title">
       <h2 id="ofertas-title" class="cu-section-title">Ofertas por condición</h2>
+      <p v-if="hasUsedOffers" class="section-intro">
+        De los usados mostramos los más baratos. Uno muy por debajo de lo que se suele pedir puede
+        tener una falla que el título no dice: preguntá por la batería, la pantalla y el bloqueo de
+        cuenta antes de pagar.
+      </p>
       <div class="table-wrap">
         <VTable class="cu-mobile-cards offers-table" density="compact">
           <thead>
@@ -76,6 +97,8 @@ hay un precio para hoy).
                   >{{ sellerLabel(offer) }}</NuxtLink
                 >
                 <template v-else>{{ sellerLabel(offer) }}</template>
+                <!-- De un usado, el título es lo único que distingue un aviso de otro. -->
+                <span v-if="offer.condition === 'used'" class="offer-title">{{ offer.title }}</span>
               </td>
               <td data-label="Condición">{{ PHONE_CONDITION_LABEL[offer.condition] }}</td>
               <td data-label="Precio" class="text-right">
@@ -131,7 +154,12 @@ hay un precio para hoy).
               <span class="amount">{{ phoneMoney(row.band.median) }}</span>
               <span class="band-tag">mediana</span>
             </p>
-            <p class="band-range">
+            <p v-if="row.condition === 'used'" class="band-range">
+              La mitad pide entre {{ phoneMoney(row.band.p25) }} y
+              {{ phoneMoney(row.band.p75) }} ({{ row.band.n }}
+              {{ row.band.n === 1 ? 'aviso' : 'avisos' }}).
+            </p>
+            <p v-else class="band-range">
               Entre {{ phoneMoney(row.band.min) }} y {{ phoneMoney(row.band.p75) }} ({{
                 row.band.n
               }}
@@ -150,9 +178,12 @@ hay un precio para hoy).
 
     <!-- ── Historia ───────────────────────────────────────────────────────── -->
     <section class="detail-section" aria-labelledby="historia-title">
-      <h2 id="historia-title" class="cu-section-title">Cómo se movió el precio nuevo</h2>
+      <h2 id="historia-title" class="cu-section-title">Cómo se movió el precio</h2>
       <template v-if="chart">
-        <p class="section-intro">Mínimo y mediana diarios de las ofertas nuevas.</p>
+        <p class="section-intro">
+          Por día: el nuevo más barato, el nuevo del medio y lo que se suele pedir por uno usado.
+          Una línea aparece cuando junta tres días.
+        </p>
         <div class="chart-wrap">
           <ClientOnly>
             <ChartsLineChart
@@ -168,7 +199,7 @@ hay un precio para hoy).
       </template>
       <p v-else-if="seriesStart" class="section-intro">
         La serie arranca el {{ seriesStart }}. El gráfico aparece cuando haya tres días con precio
-        nuevo relevado.
+        relevado.
       </p>
       <p v-else class="section-intro">Todavía no tenemos historia de precio para este modelo.</p>
     </section>
@@ -326,10 +357,13 @@ import {
 import {
   PHONE_STALE_DAYS,
   phoneMoney,
+  phonePrices,
   phoneSellerLabel,
   phoneUsd,
+  phoneUsedGap,
   type PhoneCondition,
   type PhoneDetailResponse,
+  type PhoneHistoryPointDoc,
   type PhoneModelDoc,
   type PhoneOfferDoc,
 } from '~/utils/phones'
@@ -469,6 +503,8 @@ const offerRows = computed(() =>
   )
 )
 
+const hasUsedOffers = computed(() => offerRows.value.some(offer => offer.condition === 'used'))
+
 const bandRows = computed(() =>
   PHONE_CONDITION_ORDER.filter(
     condition => model.value.bands[condition] || model.value.ambiguousConditions.includes(condition)
@@ -497,7 +533,7 @@ const sections = computed(() =>
       href: '#historia-title',
       label: 'Evolución',
       icon: 'mdi-chart-line',
-      note: 'Cómo se movió el precio nuevo',
+      note: 'Cómo se movió el precio',
     },
     {
       href: '#traer-title',
@@ -543,6 +579,11 @@ const headline = computed(() => {
   }
 })
 
+/** Lo que se suele pedir por uno usado y cuánto se aleja del nuevo más barato. Nunca un precio viejo. */
+const prices = computed(() => phonePrices(model.value))
+const usedPrice = computed(() => (detail.value.stale ? null : prices.value.used))
+const usedGap = computed(() => (usedPrice.value ? phoneUsedGap(prices.value) : null))
+
 const reasonUnpublishable = computed(() => {
   if (detail.value.publishable) return ''
   // Las dos señales son independientes (una banda ambigua puede además estar vieja): si las dos
@@ -564,34 +605,30 @@ const reasonUnpublishable = computed(() => {
 
 // ── Historia ───────────────────────────────────────────────────────────────
 const chart = computed(() => {
-  const points = (model.value.history ?? []).filter(point => point.newMedian != null)
-  if (points.length < 3) return null
+  const history = model.value.history ?? []
+  // Una línea por medida, y sólo si junta tres días: con uno o dos no dice hacia dónde va.
+  const lines = [
+    { label: 'Mínimo nuevo', color: '#ef6c00', of: (p: PhoneHistoryPointDoc) => p.newMin },
+    { label: 'Mediana nuevo', color: '#1565c0', of: (p: PhoneHistoryPointDoc) => p.newMedian },
+    { label: 'Usado', color: '#2e7d32', of: (p: PhoneHistoryPointDoc) => p.usedMedian ?? null },
+  ].filter(line => history.filter(point => line.of(point) != null).length >= 3)
+  if (!lines.length) return null
+  const points = history.filter(point => lines.some(line => line.of(point) != null))
   const labels = points.map(point => point.date.slice(0, 10))
   return {
     data: {
       labels: labels.map(date => `${date.slice(8, 10)}/${date.slice(5, 7)}`),
-      datasets: [
-        {
-          label: 'Mínimo nuevo',
-          data: points.map(point => point.newMin),
-          borderColor: '#ef6c00',
-          backgroundColor: '#ef6c00',
-          tension: 0.2,
-          spanGaps: true,
-          pointRadius: labels.length > 60 ? 0 : 2,
-        },
-        {
-          label: 'Mediana nuevo',
-          data: points.map(point => point.newMedian),
-          borderColor: '#1565c0',
-          backgroundColor: '#1565c0',
-          tension: 0.2,
-          spanGaps: true,
-          pointRadius: labels.length > 60 ? 0 : 2,
-        },
-      ],
+      datasets: lines.map(line => ({
+        label: line.label,
+        data: points.map(line.of),
+        borderColor: line.color,
+        backgroundColor: line.color,
+        tension: 0.2,
+        spanGaps: true,
+        pointRadius: labels.length > 60 ? 0 : 2,
+      })),
     },
-    label: `Precio nuevo diario (mínimo y mediana) de ${model.value.name}, del ${longDate(points[0]?.date)} al ${longDate(points[points.length - 1]?.date)}`,
+    label: `Precio por día (${lines.map(line => line.label.toLowerCase()).join(', ')}) de ${model.value.name}, del ${longDate(points[0]?.date)} al ${longDate(points[points.length - 1]?.date)}`,
   }
 })
 
@@ -658,7 +695,9 @@ const faq = computed<FaqItem[]>(() => {
       question: `¿Cuánto sale el ${model.value.name}?`,
       answer: headline.value
         ? `Está desde ${phoneMoney(headline.value.priceUyu)} nuevo, en ${model.value.newSellers} ${model.value.newSellers === 1 ? 'vendedor' : 'vendedores'}, visto el ${headline.value.date}.`
-        : reasonUnpublishable.value,
+        : usedPrice.value
+          ? `Usado se suele pedir ${phoneMoney(usedPrice.value.typicalUyu)}. ${reasonUnpublishable.value}`
+          : reasonUnpublishable.value,
     },
   ]
   if (headline.value) {
@@ -666,6 +705,19 @@ const faq = computed<FaqItem[]>(() => {
       id: `phone-${model.value.slug}-donde`,
       question: `¿Dónde está más barato el ${model.value.name}?`,
       answer: `En ${headline.value.seller}, a ${phoneMoney(headline.value.priceUyu)}, visto el ${headline.value.date}. Los precios cambian todos los días: confirmalo en la oferta antes de comprar.`,
+    })
+  }
+  if (usedPrice.value) {
+    const gap = usedGap.value
+    const against = !gap
+      ? ''
+      : gap.tone === 'same'
+        ? ', casi lo mismo que el nuevo más barato'
+        : `, ${gap.pct} % ${gap.tone === 'less' ? 'menos' : 'más'} que el nuevo más barato`
+    items.push({
+      id: `phone-${model.value.slug}-usado`,
+      question: `¿Cuánto sale un ${model.value.name} usado?`,
+      answer: `Se suele pedir ${phoneMoney(usedPrice.value.typicalUyu)}${against}. Sale de ${usedPrice.value.adverts} avisos de Mercado Libre, sin los que declaran una falla en el título.`,
     })
   }
   items.push({
@@ -690,11 +742,15 @@ const faq = computed<FaqItem[]>(() => {
 // localePath, arriba en el template.
 const canonical = computed(() => `https://cambio-uruguay.com/celulares-uruguay/${slug.value}`)
 const title = computed(() => `${model.value.name}: precio en Uruguay`)
-const description = computed(() =>
-  headline.value
-    ? `${model.value.name} nuevo desde ${phoneMoney(headline.value.priceUyu)} en ${model.value.newSellers} ${model.value.newSellers === 1 ? 'vendedor' : 'vendedores'} de Uruguay. Ofertas por condición y la cuenta de traerlo de Estados Unidos.`
+const description = computed(() => {
+  const found = [
+    headline.value && `nuevo desde ${phoneMoney(headline.value.priceUyu)}`,
+    usedPrice.value && `usado, unos ${phoneMoney(usedPrice.value.typicalUyu)}`,
+  ].filter(Boolean)
+  return found.length
+    ? `${model.value.name} en Uruguay: ${found.join(' y ')}. Ofertas por condición y la cuenta de traerlo de Estados Unidos.`
     : `Precio de ${model.value.name} en Uruguay: ofertas por condición y la cuenta de traerlo de Estados Unidos.`
-)
+})
 
 defineOgImageComponent('Cambio', {
   title: () => title.value,
@@ -705,7 +761,17 @@ defineOgImageComponent('Cambio', {
 // El precio de la descripción, en el título. Los nombres largos ("Apple iPhone 17 Pro Max 256 GB")
 // no entran con la marca y la cifra: el último candidato saca la primera palabra, que es la marca.
 const seoTitle = computed(() => {
-  if (!headline.value) return title.value
+  const used = usedPrice.value
+  if (!headline.value)
+    return used
+      ? pickTitle(
+          [
+            `${model.value.name} usado: unos ${phoneMoney(used.typicalUyu)}`,
+            `${model.value.name} usado: precio`,
+          ],
+          title.value
+        )
+      : title.value
   const price = phoneMoney(headline.value.priceUyu)
   const name = model.value.name
   const words = name.split(' ')
@@ -726,14 +792,28 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
 })
 
-/** Ofertas NUEVAS únicamente: el AggregateOffer nunca mezcla con usado/caja abierta/reacondicionado. */
-const newOffers = computed(() => model.value.offers.filter(offer => offer.condition === 'new'))
+/**
+ * Lo que se declara a Google: las ofertas nuevas o, si el modelo ya sólo se vende usado, las usadas.
+ * Nunca las dos juntas en un AggregateOffer.
+ */
+const declared = computed(() => {
+  const condition: PhoneCondition | null = headline.value ? 'new' : usedPrice.value ? 'used' : null
+  const band = condition && model.value.bands[condition]
+  if (!band) return null
+  const highest = model.value.offers
+    .filter(offer => offer.condition === condition)
+    .reduce((max, offer) => Math.max(max, offer.priceUyu), band.p75)
+  return {
+    itemCondition: `https://schema.org/${condition === 'new' ? 'New' : 'Used'}Condition`,
+    lowPrice: Math.round(band.min),
+    highPrice: Math.round(highest),
+    offerCount: band.n,
+  }
+})
 
 // FAQPage lo emite FaqSection: no se repite acá.
 useHead(() => {
-  const newBand = model.value.bands.new
-  const canPublishProduct = detail.value.publishable && !!newBand && newOffers.value.length > 0
-  const highPrice = newOffers.value.reduce((max, offer) => Math.max(max, offer.priceUyu), 0)
+  const product = declared.value
   return {
     link: [{ rel: 'canonical', href: canonical.value }],
     script: [
@@ -763,7 +843,7 @@ useHead(() => {
             // Nunca declaramos una calificación agregada: este sitio no mide reseñas de producto. Y
             // nunca con un precio que la propia página no headlinea (publishable=false): mejor sin
             // Product que uno inventado.
-            ...(canPublishProduct
+            ...(product
               ? [
                   {
                     '@type': 'Product',
@@ -773,9 +853,7 @@ useHead(() => {
                     offers: {
                       '@type': 'AggregateOffer',
                       priceCurrency: 'UYU',
-                      lowPrice: Math.round(newBand!.min),
-                      highPrice: Math.round(Math.max(highPrice, newBand!.min)),
-                      offerCount: newBand!.n,
+                      ...product,
                     },
                   },
                 ]
@@ -823,6 +901,12 @@ useHead(() => {
 }
 .offers-table {
   margin-top: 12px;
+}
+.offer-title {
+  display: block;
+  font-size: 0.8rem;
+  color: rgba(var(--v-theme-on-surface), 0.74);
+  overflow-wrap: anywhere;
 }
 .offer-move {
   font-size: 0.75rem;

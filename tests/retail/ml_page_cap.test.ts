@@ -42,6 +42,22 @@ describe("harvestMercadoLibre: tope de páginas y reloj opcionales", () => {
     expect(result.note).not.toContain("corte por reloj");
   });
 
+  it("`mlScans` se lee después de las búsquedas, con sus parámetros y su propio tope de páginas", async () => {
+    const withScan: CategorySpec = {
+      ...spec("a", ["uno"]),
+      mlScans: [{ params: { q: "celular", condition: "used" }, maxPages: ENV_DEFAULT + 3 }],
+    };
+    await harvestMercadoLibre([withScan]);
+    expect(fetchJsonMock).toHaveBeenCalledTimes(ENV_DEFAULT * 2 + 3);
+    expect(String(fetchJsonMock.mock.calls[0]![0])).not.toContain("condition=used");
+    expect(String(fetchJsonMock.mock.calls.at(-1)![0])).toContain("condition=used");
+
+    // La corrida horaria pide menos búsquedas de las que hay: ésta queda afuera por ser la última.
+    fetchJsonMock.mockClear();
+    await harvestMercadoLibre([withScan], 1);
+    expect(fetchJsonMock).toHaveBeenCalledTimes(ENV_DEFAULT);
+  });
+
   it("{ maxPagesPerQuery: 2 } lee 2", async () => {
     await harvestMercadoLibre([spec("a", ["uno"])], undefined, { maxPagesPerQuery: 2 });
     expect(fetchJsonMock).toHaveBeenCalledTimes(Math.min(2, ENV_DEFAULT));

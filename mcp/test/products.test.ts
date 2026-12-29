@@ -24,7 +24,7 @@ const heladera = {
 };
 
 const routes = {
-  "/api/phones": { brands: [{ brandLabel: "Apple", models: [{ slug: "apple-iphone-13-128gb", name: "Apple iPhone 13 128 GB", bestNewUyu: 20049, newSellers: 3 }] }] },
+  "/api/phones": { brands: [{ brandLabel: "Apple", models: [{ slug: "apple-iphone-13-128gb", name: "Apple iPhone 13 128 GB", bestNewUyu: 20049, newSellers: 3, used: { typicalUyu: 15000, adverts: 40 } }, { slug: "apple-iphone-12-128gb", name: "Apple iPhone 12 128 GB", bestNewUyu: null, newSellers: 0, used: { typicalUyu: 12950, adverts: 32 } }] }] },
   "/api/chairs": {
     products: [{ slug: "cougar-armor-elite", name: "Cougar armor elite", brand: "Cougar", category: "gaming", price: { median: 10166, min: 9717 }, stars: 4.6, ratingCount: 1886, sellers: 4, offers: [{ seller: "PCCOMPU", priceUyu: 9717, url: "https://ml/x", condition: "new" }] }],
   },
@@ -68,6 +68,27 @@ describe("searchProducts", () => {
     expect(row!.bestPriceUyu).toBe(1500);
     expect(row!.keywords).toBeUndefined();
     expect(row!.siteUrl).toBe("https://cambio-uruguay.com/equipar-casa-uruguay/heladera");
+  });
+
+  it("says a used phone price is the usual one, without the sellers of the new phone", async () => {
+    const { site } = fakeSite(routes);
+    const used = await searchProducts(site, { vertical: "celulares", text: "iphone 13", condition: "used" });
+    expect(used.text).toContain("Apple iPhone 13 128 GB — usado, se suele pedir $ 15.000 (40 avisos)");
+    expect(used.text).toContain("usado ahorra ~25 %");
+    expect(used.text).not.toMatch(/desde|3 vendedores/);
+    const [row] = used.data.items as Array<Record<string, unknown>>;
+    expect(row).toMatchObject({ bestPriceUyu: 15000, priceBasis: "used-typical" });
+    expect(row).not.toHaveProperty("note");
+    expect(row).not.toHaveProperty("sellers");
+  });
+
+  it("prices a phone sold new from its cheapest, and one only sold used by what is asked", async () => {
+    const { site } = fakeSite(routes);
+    const any = await searchProducts(site, { vertical: "celulares" });
+    expect(any.text).toContain("Apple iPhone 13 128 GB — desde $ 20.049 · usado típico $ 15.000");
+    expect(any.text).toContain("Apple iPhone 12 128 GB — usado, se suele pedir $ 12.950 (32 avisos), no se consigue nuevo");
+    const isNew = await searchProducts(site, { vertical: "celulares", condition: "new" });
+    expect((isNew.data.items as Array<{ name: string }>).map((i) => i.name)).toEqual(["Apple iPhone 13 128 GB"]);
   });
 
   it("filters chairs by max price and shows ratings", async () => {

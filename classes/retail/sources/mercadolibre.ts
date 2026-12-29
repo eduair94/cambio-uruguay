@@ -129,6 +129,8 @@ interface MlScan {
   spec: CategorySpec;
   /** A category page is already narrow, so the title filter there is the laxer one. */
   fromCategory: boolean;
+  /** Pages of this scan; the run's own cap when absent. */
+  maxPages?: number;
 }
 
 /**
@@ -142,6 +144,9 @@ function planScans(specs: readonly CategorySpec[]): MlScan[] {
     const scans: MlScan[] = (spec.mlQueries ?? []).map((q) => ({ params: { q }, spec, fromCategory: false }));
     for (const category of spec.mlCategories ?? []) {
       scans.push({ params: { q: spec.mlCategoryQuery ?? spec.mlQueries?.[0] ?? "", category }, spec, fromCategory: true });
+    }
+    for (const { params, maxPages } of spec.mlScans ?? []) {
+      scans.push({ params: { ...params }, spec, fromCategory: "category" in params, maxPages });
     }
     return scans;
   });
@@ -191,7 +196,8 @@ export async function harvestMercadoLibre(
   const budgeted = plan.slice(0, maxScans);
 
   scans: for (const scan of budgeted) {
-    for (let page = 0; page < pagesPerQuery; page++) {
+    const scanPages = Math.min(scan.maxPages ?? pagesPerQuery, (limits.maxPagesPerQuery ?? 0) > 0 ? pagesPerQuery : Infinity);
+    for (let page = 0; page < scanPages; page++) {
       // Checked before every page, never in the middle of one: a page already asked for finishes.
       if (deadlineAt !== null && Date.now() >= deadlineAt) {
         clockCut = true;
