@@ -1401,6 +1401,7 @@
     "verifySent": "Tài khoản đã được tạo. Vui lòng xác minh email của bạn để hoàn tất đăng ký.",
     "tabPassword": "Mật khẩu",
     "tabMagic": "Liên kết email",
+    "sessionPending": "Đang đăng nhập…",
     "googlePending": "Đang kết nối với Google…",
     "googlePendingHint": "Hoàn tất trong cửa sổ Google. Khi quay lại, bạn sẽ được đăng nhập tự động.",
     "showPassword": "Hiển thị mật khẩu",

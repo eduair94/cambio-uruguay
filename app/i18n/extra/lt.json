@@ -1401,6 +1401,7 @@
     "verifySent": "Paskyra sukurta. Norėdami užbaigti registraciją, patvirtinkite el. pašto adresą.",
     "tabPassword": "Slaptažodis",
     "tabMagic": "El. pašto nuoroda",
+    "sessionPending": "Jus prijungiama…",
     "googlePending": "Jungiamasi prie „Google“…",
     "googlePendingHint": "Užbaikite „Google“ lange. Kai grįšite, jau būsite prisijungę.",
     "showPassword": "Rodyti slaptažodį",

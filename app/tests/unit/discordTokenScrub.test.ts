@@ -17,6 +17,7 @@ type Auth = {
   error: string | null
   dialogOpen: boolean
   isLoggedIn: boolean
+  handoffPending: boolean
   openDialog: () => void
 }
 
@@ -33,10 +34,12 @@ async function boot(
   })
   const replaced: Array<Record<string, unknown>> = []
   const rawReplaceState: unknown[] = []
+  let pendingDuringSignIn: boolean | null = null
   const auth: Auth = {
     error: null,
     dialogOpen: false,
     isLoggedIn: false,
+    handoffPending: false,
     // stores/auth.ts: opening the dialog starts it clean.
     openDialog() {
       this.error = null
@@ -58,6 +61,7 @@ async function boot(
             // A successful sign-in reaches the store (onAuthStateChanged → setUser) before the
             // promise the plugin awaits settles.
             signInWithCustomToken: async () => {
+              pendingDuringSignIn = auth.handoffPending
               const result = await signIn()
               auth.isLoggedIn = true
               return result
@@ -90,7 +94,7 @@ async function boot(
   runInNewContext(outputText, context)
   context.exports.default.setup()
   for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r, 0))
-  return { replaced, rawReplaceState, auth, route }
+  return { replaced, rawReplaceState, auth, route, pendingDuringSignIn }
 }
 
 describe('Discord hand-off leaves the address bar through the router', () => {
@@ -114,6 +118,19 @@ describe('Discord hand-off leaves the address bar through the router', () => {
     expect(failed.replaced.at(-1)).toEqual({})
     const refused = await boot('?authError=discord', async () => ({}))
     expect(refused.replaced.at(-1)).toEqual({})
+  })
+})
+
+describe('the login form waits for the Discord hand-off', () => {
+  it('is pending during the sign-in and released after it, also when it fails', async () => {
+    const ok = await boot('?ct=SECRET', async () => ({}))
+    expect(ok.pendingDuringSignIn).toBe(true)
+    expect(ok.auth.handoffPending).toBe(false)
+    const failed = await boot('?ct=SECRET', async () => {
+      throw new Error('auth/invalid-custom-token')
+    })
+    expect(failed.pendingDuringSignIn).toBe(true)
+    expect(failed.auth.handoffPending).toBe(false)
   })
 })
 

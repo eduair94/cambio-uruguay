@@ -1401,6 +1401,7 @@
     "verifySent": "Account aangemaakt. Bevestig je e-mailadres om je registratie te voltooien.",
     "tabPassword": "Wachtwoord",
     "tabMagic": "E-maillink",
+    "sessionPending": "Je wordt ingelogd…",
     "googlePending": "Verbinding maken met Google…",
     "googlePendingHint": "Voltooi het proces in het Google-venster. Wanneer u terugkeert, bent u al ingelogd.",
     "showPassword": "Wachtwoord weergeven",

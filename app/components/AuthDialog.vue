@@ -17,6 +17,18 @@
         <p class="auth-pending__hint">{{ $t('auth.googlePendingHint') }}</p>
       </VCardText>
 
+      <!-- The saved session is still loading: no form, and the dialog closes itself when it arrives
+           (stores/auth.ts, setUser). -->
+      <VCardText
+        v-else-if="store.sessionPending"
+        class="auth-pending"
+        role="status"
+        aria-live="polite"
+      >
+        <VProgressCircular indeterminate color="primary" size="40" />
+        <p class="auth-pending__title">{{ $t('auth.sessionPending') }}</p>
+      </VCardText>
+
       <VCardText v-else>
         <!-- Why we ask, when the reader came for something specific: «Quitar anuncios» needs an
              account, and the generic «favorites» line read as if the button had done something

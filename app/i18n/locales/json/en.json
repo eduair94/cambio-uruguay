@@ -1390,6 +1390,7 @@
     "verifySent": "Account created. Verify your email to finish signing up.",
     "tabPassword": "Password",
     "tabMagic": "Email link",
+    "sessionPending": "Signing you in…",
     "googlePending": "Connecting to Google…",
     "googlePendingHint": "Finish in the Google window. When you come back, you will already be signed in.",
     "showPassword": "Show password",

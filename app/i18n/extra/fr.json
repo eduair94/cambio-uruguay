@@ -1401,6 +1401,7 @@
     "verifySent": "Compte créé. Veuillez vérifier votre adresse e-mail pour finaliser votre inscription.",
     "tabPassword": "Mot de passe",
     "tabMagic": "Lien de messagerie",
+    "sessionPending": "Connexion en cours…",
     "googlePending": "Connexion à Google…",
     "googlePendingHint": "Terminez dans la fenêtre Google. À votre retour, vous serez déjà connecté.",
     "showPassword": "Afficher le mot de passe",

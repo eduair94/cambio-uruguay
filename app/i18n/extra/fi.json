@@ -1401,6 +1401,7 @@
     "verifySent": "Tili luotu. Vahvista sähköpostiosoitteesi rekisteröitymisen loppuun saattamiseksi.",
     "tabPassword": "Salasana",
     "tabMagic": "Sähköpostilinkki",
+    "sessionPending": "Kirjataan sisään…",
     "googlePending": "Yhdistetään Googleen…",
     "googlePendingHint": "Viimeistele Google-ikkunassa. Kun palaat, olet jo kirjautuneena sisään.",
     "showPassword": "Näytä salasana",

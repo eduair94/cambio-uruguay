@@ -1401,6 +1401,7 @@
     "verifySent": "계정이 생성되었습니다. 가입을 완료하려면 이메일을 인증하세요.",
     "tabPassword": "비밀번호",
     "tabMagic": "이메일 링크",
+    "sessionPending": "로그인 중입니다…",
     "googlePending": "구글에 연결 중…",
     "googlePendingHint": "Google 창에서 완료하세요. 돌아오시면 이미 로그인되어 있을 것입니다.",
     "showPassword": "비밀번호 표시",

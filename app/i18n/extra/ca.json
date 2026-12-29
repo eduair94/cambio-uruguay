@@ -1401,6 +1401,7 @@
     "verifySent": "Compte creat. Verifica el teu correu electrònic per acabar de registrar-te.",
     "tabPassword": "Contrasenya",
     "tabMagic": "Enllaç de correu electrònic",
+    "sessionPending": "Iniciant la sessió…",
     "googlePending": "Connectant a Google…",
     "googlePendingHint": "Finalitza a la finestra de Google. Quan tornis, ja hauràs iniciat la sessió.",
     "showPassword": "Mostra la contrasenya",

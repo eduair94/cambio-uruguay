@@ -1401,6 +1401,7 @@
     "verifySent": "Račun je kreiran. Potvrdite svoju e-poštu kako biste dovršili registraciju.",
     "tabPassword": "Lozinka",
     "tabMagic": "Veza e-pošte",
+    "sessionPending": "Prijava…",
     "googlePending": "Povezivanje s Googleom…",
     "googlePendingHint": "Završite u Google prozoru. Kada se vratite, već ćete biti prijavljeni.",
     "showPassword": "Prikaži lozinku",

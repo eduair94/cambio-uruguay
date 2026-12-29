@@ -1401,6 +1401,7 @@
     "verifySent": "Konts ir izveidots. Lai pabeigtu reģistrēšanos, verificējiet savu e-pasta adresi.",
     "tabPassword": "Parole",
     "tabMagic": "E-pasta saite",
+    "sessionPending": "Notiek pieteikšanās…",
     "googlePending": "Notiek savienojuma izveide ar Google…",
     "googlePendingHint": "Pabeidziet Google logā. Kad atgriezīsieties, jūs jau būsiet pierakstījies.",
     "showPassword": "Rādīt paroli",

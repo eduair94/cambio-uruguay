@@ -132,6 +132,67 @@ describe('auth store', () => {
     expect(h.sendEmailVerification).toHaveBeenCalledWith(h.currentUser)
   })
 
+  // Reported 2026-12-29: the login button worked while the saved session was still loading, and the
+  // dialog stayed open over the page of a reader already signed in.
+  describe('while a session is on its way', () => {
+    const reader = { uid: 'u1', email: 'a@b.com' }
+
+    it('closes a dialog opened before the saved session came back', () => {
+      const s = useAuthStore()
+      s.restoring = true
+      s.openDialog()
+      expect(s.sessionPending).toBe(true)
+      s.setUser(reader)
+      expect(s.dialogOpen).toBe(false)
+      expect(s.sessionPending).toBe(false)
+    })
+
+    it('closes it also when the session arrives after the wait ran out', () => {
+      const s = useAuthStore()
+      s.openDialog()
+      s.setUser(reader)
+      expect(s.dialogOpen).toBe(false)
+    })
+
+    it('gives the form back when there was no session after all', () => {
+      const s = useAuthStore()
+      s.restoring = true
+      s.openDialog()
+      s.setUser(null)
+      expect(s.dialogOpen).toBe(true)
+      expect(s.sessionPending).toBe(false)
+    })
+
+    it('keeps waiting for a hand-off after Firebase first reports signed out', () => {
+      const s = useAuthStore()
+      s.restoring = true
+      s.handoffPending = true
+      s.setUser(null)
+      s.openDialog()
+      expect(s.sessionPending).toBe(true)
+      s.setUser(reader)
+      expect(s.dialogOpen).toBe(false)
+      expect(s.sessionPending).toBe(false)
+    })
+
+    it('leaves the dialog open for a guest who needs an account to remove ads', () => {
+      const s = useAuthStore()
+      s.restoring = true
+      s.openDialog('ad-free')
+      s.setUser({ uid: 'g1', isAnonymous: true })
+      expect(s.dialogOpen).toBe(true)
+      expect(s.sessionPending).toBe(false)
+    })
+
+    it('leaves «Cambiar de cuenta» alone when the signed-in user is refreshed', () => {
+      const s = useAuthStore()
+      s.setUser(reader)
+      s.openDialog()
+      s.setUser(reader)
+      expect(s.dialogOpen).toBe(true)
+    })
+  })
+
   it('does not claim logout completed when both device revocation routes failed', async () => {
     vi.stubGlobal('window', {})
     h.currentUser = { getIdToken: vi.fn().mockResolvedValue('id-token') }

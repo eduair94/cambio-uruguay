@@ -29,6 +29,12 @@ export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null as AuthUser | null,
     ready: false,
+    /** This browser holds a saved session and Firebase is still bringing it back
+     *  (plugins/firebase.client.ts). */
+    restoring: false,
+    /** The page arrived with something to sign in with (an emailed link, Discord's token) and that
+     *  sign-in is under way. Apart from `restoring`: Firebase reports "signed out" first. */
+    handoffPending: false,
     dialogOpen: false,
     /** Why the dialog was opened, when the reason changes what it says (components/AuthDialog.vue). */
     dialogReason: null as AuthDialogReason | null,
@@ -42,11 +48,16 @@ export const useAuthStore = defineStore('auth', {
 
   getters: {
     isLoggedIn: state => !!state.user,
+    /** A session is on its way: asking the reader to sign in now would be asking for nothing. */
+    sessionPending: state => !state.user && (state.restoring || state.handoffPending),
   },
 
   actions: {
     setUser(fb: any | null) {
+      const sessionArrived = Boolean(fb) && (!this.ready || this.sessionPending)
       this.ready = true
+      this.restoring = false
+      if (fb) this.handoffPending = false
       if (resolveReady) {
         resolveReady()
         resolveReady = null
@@ -62,6 +73,10 @@ export const useAuthStore = defineStore('auth', {
           }
         : null
       this.freshAccount = Boolean(fb && !fb.isAnonymous && isFreshAccount(fb.metadata, Date.now()))
+      // Opened before the session came back: the reader is already signed in, there is nothing left
+      // to ask. A guest on the way to removing ads still needs an account. Opened later («Cambiar
+      // de cuenta»), the dialog is the reader's and stays.
+      if (sessionArrived && !(this.dialogReason === 'ad-free' && fb.isAnonymous)) this.closeDialog()
     },
 
     async getToken(): Promise<string | null> {

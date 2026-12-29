@@ -1401,6 +1401,7 @@
     "verifySent": "Konto utworzone. Zweryfikuj swój adres e-mail, aby dokończyć rejestrację.",
     "tabPassword": "Hasło",
     "tabMagic": "Link e-mail",
+    "sessionPending": "Logowanie…",
     "googlePending": "Łączenie z Google…",
     "googlePendingHint": "Zakończ w oknie Google. Kiedy wrócisz, będziesz już zalogowany.",
     "showPassword": "Pokaż hasło",

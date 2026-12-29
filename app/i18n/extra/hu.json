@@ -1401,6 +1401,7 @@
     "verifySent": "Fiók létrehozva. A regisztráció befejezéséhez igazolnia kell az e-mail címét.",
     "tabPassword": "Jelszó",
     "tabMagic": "E-mail link",
+    "sessionPending": "Bejelentkezés folyamatban…",
     "googlePending": "Kapcsolódás a Google-hoz…",
     "googlePendingHint": "Fejezd be a Google ablakban. Amikor visszatérsz, már bejelentkezve leszel.",
     "showPassword": "Jelszó megjelenítése",

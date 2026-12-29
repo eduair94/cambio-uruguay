@@ -10,6 +10,10 @@ import {
 // A visitor without a saved session gets a resolved, signed-out auth store and no SDK until they
 // act on auth (the login dialog, a magic link, the Discord hand-off). One with a saved session
 // gets the SDK loaded right away, as its own chunk, to restore that session.
+// How long the login button may wait for a saved session before the reader gets the form anyway
+// (a chunk or a request that never answers). A session that arrives later still closes the dialog.
+const RESTORE_LIMIT_MS = 15_000
+
 export default defineNuxtPlugin({
   name: 'firebase',
   setup(nuxtApp) {
@@ -48,6 +52,13 @@ export default defineNuxtPlugin({
       // A visitor who never signed in here: the signed-out state Firebase would report anyway
       // (the account stores start signed out, so there is nothing to reset).
       if (!hasSession) return signedOutWithoutSdk()
+      // Firebase may have reported already, when the visitor opened the login dialog meanwhile.
+      if (appliedUid === undefined) {
+        store.restoring = true
+        setTimeout(() => {
+          store.restoring = false
+        }, RESTORE_LIMIT_MS)
+      }
       // The SDK chunk did not load: resolve as signed out rather than leave callers waiting.
       return loadFirebaseAuth().then(() => undefined, signedOutWithoutSdk)
     })

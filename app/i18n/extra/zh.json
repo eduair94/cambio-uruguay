@@ -1401,6 +1401,7 @@
     "verifySent": "账户已创建。请验证您的邮箱以完成注册。",
     "tabPassword": "密码",
     "tabMagic": "电子邮件链接",
+    "sessionPending": "正在登录……",
     "googlePending": "正在连接 Google…",
     "googlePendingHint": "请在谷歌窗口中完成操作。返回时，您将自动登录。",
     "showPassword": "显示密码",

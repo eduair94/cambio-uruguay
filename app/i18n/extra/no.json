@@ -1401,6 +1401,7 @@
     "verifySent": "Konto opprettet. Bekreft e-postadressen din for å fullføre registreringen.",
     "tabPassword": "Passord",
     "tabMagic": "E-postlenke",
+    "sessionPending": "Logger deg inn…",
     "googlePending": "Kobler til Google …",
     "googlePendingHint": "Fullfør i Google-vinduet. Når du kommer tilbake, er du allerede logget inn.",
     "showPassword": "Vis passord",

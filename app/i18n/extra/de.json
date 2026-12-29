@@ -1401,6 +1401,7 @@
     "verifySent": "Konto erstellt. Bestätigen Sie Ihre E-Mail-Adresse, um die Registrierung abzuschließen.",
     "tabPassword": "Passwort",
     "tabMagic": "E-Mail-Link",
+    "sessionPending": "Sie werden angemeldet…",
     "googlePending": "Verbindung zu Google wird hergestellt…",
     "googlePendingHint": "Schließen Sie den Vorgang im Google-Fenster ab. Wenn Sie zurückkehren, sind Sie bereits angemeldet.",
     "showPassword": "Passwort anzeigen",

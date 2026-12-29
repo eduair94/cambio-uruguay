@@ -1401,6 +1401,7 @@
     "verifySent": "Konto loodud. Registreerimise lõpetamiseks kinnitage oma e-posti aadress.",
     "tabPassword": "Parool",
     "tabMagic": "E-posti link",
+    "sessionPending": "Sisselogimine…",
     "googlePending": "Ühendamine Google'iga…",
     "googlePendingHint": "Lõpeta Google'i aknas. Tagasi tulles oled juba sisse logitud.",
     "showPassword": "Näita parooli",
