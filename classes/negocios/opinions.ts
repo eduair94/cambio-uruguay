@@ -12,6 +12,11 @@ const topicsOf = (rubro: string) => OPINION_TOPICS.filter(topic => !topic.only |
 export const OPINIONS_MIN = 3;
 /** Negocios por pregunta: cinco opiniones cortas de cada uno. */
 export const OPINIONS_BATCH = 8;
+/**
+ * Lo que Claude razona cuenta en el tope: ocho negocios gastan de 8.100 a 10.100 tokens (medido el 29/12/2026, 35 s como
+ * mucho). Con 8.000 se cortaban y se volvían a preguntar de a uno: nueve preguntas en vez de una.
+ */
+const MAX_TOKENS = 16_000;
 const TEXT_MAX = 1_200;
 const QUOTE_MIN = 4;
 
@@ -95,7 +100,7 @@ export async function askOpinions(rubro: string, businesses: readonly (readonly 
     prompt: `Temas:\n${topics.map(({ key, about }) => `${key}: ${about}`).join("\n")}\n\n${text}`,
     schema: SCHEMA(topics.map(({ key }) => key)),
     line: "haiku",
-    maxTokens: 8_000,
+    maxTokens: MAX_TOKENS,
   });
   if (answer === "unusable") return "unusable";
   if (!answer) return null;

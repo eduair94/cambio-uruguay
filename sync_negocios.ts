@@ -12,11 +12,10 @@ import "dotenv/config";
 
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { uyDay } from "./classes/armadores/build";
-import { BusinessPlaceModel } from "./classes/models/BusinessDirectory";
 import { checkDentalPrices } from "./classes/negocios/dentalCheck";
 import { RUBROS, rubroOf } from "./classes/negocios/rubros";
 import { runNegocios } from "./classes/negocios/run";
-import { memoryStore, mongoStore } from "./classes/negocios/store";
+import { memoryStore, mongoStore, prepareStore } from "./classes/negocios/store";
 import { whatsappReader } from "./classes/negocios/whatsapp";
 import { areaLocator } from "./classes/propertyzones/geo";
 import { INE_DISPLAY_NAMES } from "./classes/propertyzones/names";
@@ -42,7 +41,7 @@ async function main(): Promise<void> {
       process.exit(1);
     }
     await appConnection().asPromise();
-    await BusinessPlaceModel.createIndexes();
+    await prepareStore();
   }
   const zones = loadOfficialPropertyZoneGeometry().zones;
   const area = areaLocator(zones.map(zone => ({ id: zone.officialCode, geometry: zone.geometry })));
