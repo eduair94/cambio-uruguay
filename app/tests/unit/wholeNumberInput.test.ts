@@ -141,3 +141,72 @@ describe('wholeAmountInserted', () => {
     expect(prevented).toBe(1)
   })
 })
+
+describe('digits after a typed separator', () => {
+  /** Un campo que se comporta como el del navegador: lo que no se frena, entra al final. */
+  const typeInto = (el: ReturnType<typeof field>) => {
+    const listeners = new Map<string, (event: unknown) => void>()
+    const send = (data: string | null, inputType = 'insertText') => {
+      let stopped = false
+      listeners.get('beforeinput')!({
+        target: el,
+        inputType,
+        data,
+        preventDefault: () => (stopped = true),
+      })
+      if (stopped) return
+      el.value = inputType === 'deleteContentBackward' ? el.value.slice(0, -1) : el.value + data
+    }
+    listenWholeNumberThousands({
+      addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
+      removeEventListener: () => {},
+      execCommand: (_command: string, _ui: boolean, text: string) => send(text),
+    } as unknown as Document)
+    return {
+      type: (text: string) => [...text].forEach(key => send(key)),
+      backspace: () => send(null, 'deleteContentBackward'),
+      fire: (type: string) => listeners.get(type)!({ target: el }),
+    }
+  }
+  const typed = (text: string, el = field('')) => {
+    typeInto(el).type(text)
+    return el.value
+  }
+
+  it('drops the cents instead of multiplying the amount by a hundred', () => {
+    expect(typed('45000,50')).toBe('45000')
+    expect(typed('45000,5')).toBe('45000')
+    expect(typed('45.000,50')).toBe('45000')
+    expect(typed('45000.50')).toBe('45000')
+    expect(typed('1,250,000.50')).toBe('1250000')
+  })
+
+  it('still reads the separator of thousands', () => {
+    expect(typed('45.000')).toBe('45000')
+    expect(typed('1.250.000')).toBe('1250000')
+    expect(typed('45,000')).toBe('45000')
+    expect(typed('1,250,000')).toBe('1250000')
+  })
+
+  it('leaves a leading comma and decimal fields as they were', () => {
+    expect(typed(',5')).toBe('5')
+    expect(typed('45,50', field('', { step: 'any' }))).toBe('45,50')
+  })
+
+  it('forgets the separator after a deletion, a click or leaving the field', () => {
+    for (const reset of ['pointerdown', 'focusout']) {
+      const el = field('')
+      const keys = typeInto(el)
+      keys.type('45,5')
+      keys.fire(reset)
+      keys.type('6')
+      expect(el.value).toBe('456')
+    }
+    const el = field('')
+    const keys = typeInto(el)
+    keys.type('450,5')
+    keys.backspace()
+    keys.type('7')
+    expect(el.value).toBe('457')
+  })
+})
