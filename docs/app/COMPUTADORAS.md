@@ -664,6 +664,40 @@ Un dato que llega después (placa leída de una foto, oportunidad) también avis
 pueda llegar tarde se suma a `COMPUTER_MARKS` (`app/server/utils/listingAlertGoods.ts`). Ver
 `docs/app/RENTAL_ALERTS.md`.
 
+## Piezas por modelo y «¿hay algo mejor por la misma plata?» (28/12/2026)
+
+Diseño: `docs/superpowers/specs/2026-12-28-componentes-pc-por-modelo-design.md`.
+
+| página | qué contesta |
+|---|---|
+| `/componentes-pc-uruguay/<pieza>` | cuántos avisos hay de cada modelo, nuevos y usados, y desde cuánto |
+| `/componentes-pc-uruguay/<pieza>/<modelo>` | los avisos de un modelo y si por ese precio hay otro mejor |
+
+Siete piezas (`PC_PIECES` en `app/utils/pcModels.ts`); los gabinetes no tienen modelo y su casillero abre el
+directorio. Un modelo de placa junta sus variantes de memoria (`pcModelKey`): la página muestra cada una con su
+precio. Todo sale de las ofertas en memoria (`app/server/utils/pcHub.ts`, una vez por lectura de la base): no hay
+job ni colección nuevos.
+
+**El comparador** (`app/utils/pcBetter.ts`, `GET /api/computadoras/mejor?modelo=&estado=&precio=`) busca, de
+cualquier marca, un aviso que cueste lo mismo o menos (hasta 2 % más) y rinda claramente más: 10 % en placas,
+15 % en procesadores, y más de 3 puntos del índice. Se compara el cuadrado del índice, que es la raíz del
+rendimiento. Reglas, todas por un caso real:
+
+- El candidato necesita precio creíble, moneda dicha y mediana de su mismo estado. Si su precio es una excepción,
+  se dice cuánto se pide normalmente.
+- Contra una pieza nueva, una usada se ofrece aparte y sólo si le gana a lo mejor que se consigue nueva.
+- Una placa sin drivers para juegos nuevos (anterior a 2018) no le gana a una que los tiene; las de estación de
+  trabajo no se comparan; un Ryzen X3D sólo contra otro X3D, porque el índice no mide su caché.
+- RAM: mismo tipo y formato, más GB. Disco: tecnología y tamaño. Fuente: sólo certificadas.
+- Mother, cooler y gabinete no tienen «mejor».
+- Cada opción trae lo que se pierde o hay que revisar: menos memoria, otra mother, otra fuente, sin DLSS.
+
+La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForOffer`); el «Cambiar» del armador no.
+
+Se indexan las piezas con 20 avisos y los modelos con 8 y un precio claro (`pcModelIndexable`, el mismo piso que usa
+el sitemap). Leyendo las comparaciones de las 5.583 ofertas reales se corrigieron quince niveles de
+`classes/computadoras/performance.ts` que daban mal consejo: la Arc A750 le ganaba por 45 % a la RX 6600.
+
 ## Lo que queda
 
 - Puntajes medidos por modelo: el índice de rendimiento usa niveles propios por gama y generación.

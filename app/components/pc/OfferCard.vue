@@ -58,6 +58,7 @@
         Rendimiento {{ offer.score }} de 100
       </p>
       <p v-if="facts" class="cu-listing-card__meta cu-listing-card__meta--product">{{ facts }}</p>
+      <PcBetterLine v-if="offer.better" :better="offer.better" />
       <p class="cu-listing-card__meta cu-listing-card__source">
         {{ pcOfferSeller(offer) }}{{ offer.department ? ` · ${offer.department}` : '' }}
         <VIcon v-if="target.href" icon="mdi-open-in-new" size="14" aria-hidden="true" />
@@ -67,10 +68,16 @@
 </template>
 
 <script setup lang="ts">
-import { PC_ROLE_ICON, pcFactLine, type PcOffer } from '~/utils/pcBuilder'
-import { pcOfferDeal, pcOfferPrice, pcOfferSeller, pcOfferTarget } from '~/utils/pcOffers'
+import { PC_ROLE_ICON, pcFactLine } from '~/utils/pcBuilder'
+import {
+  pcOfferDeal,
+  pcOfferPrice,
+  pcOfferSeller,
+  pcOfferTarget,
+  type PcListedOffer,
+} from '~/utils/pcOffers'
 
-const props = defineProps<{ offer: PcOffer; eager?: boolean }>()
+const props = defineProps<{ offer: PcListedOffer; eager?: boolean }>()
 const localePath = useLocalePath()
 
 const target = computed(() => pcOfferTarget(props.offer))

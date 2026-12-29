@@ -94,7 +94,7 @@ describe('los directorios leen la página igual', () => {
       'pages/oportunidades-autos-usados-uruguay.vue',
       'components/computadoras/Results.vue',
       'pages/oportunidades-computadoras-usadas-uruguay.vue',
-      'pages/componentes-pc-uruguay.vue',
+      'pages/componentes-pc-uruguay/index.vue',
       'components/cortacesped/Directory.vue',
       'components/contenedores/Directory.vue',
       'components/depositos/Directory.vue',

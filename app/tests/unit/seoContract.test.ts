@@ -248,7 +248,10 @@ const NOINDEXED = [
   // El comparador de modelos se indexa en su URL; cada combinación de modelos se sale, como el asesor.
   'comparar-autos-usados-uruguay.vue',
   // Componentes de PC: la URL limpia se indexa; filtros y páginas, no.
-  'componentes-pc-uruguay.vue',
+  'componentes-pc-uruguay/index.vue',
+  // Sus piezas (sin filtros) y cada modelo con avisos suficientes.
+  'componentes-pc-uruguay/[pieza]/[modelo].vue',
+  'componentes-pc-uruguay/[pieza]/index.vue',
   // La ficha de cada computadora usada es siempre noindex: vence en días.
   'computadoras-usadas-uruguay/aviso/[slug].vue',
   // Panel privado de contactos comerciales (requireAdmin).

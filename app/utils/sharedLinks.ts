@@ -208,6 +208,7 @@ function allowedQueryKeys(path: string): Set<string> | undefined {
   )
     return retailFilters
   if (path.startsWith('/repuestos-de-autos-uruguay/')) return partsFilters
+  if (path.startsWith('/componentes-pc-uruguay/')) return keys('q marca estado zocalo ddr orden')
   if (path.startsWith('/residenciales-para-adultos-mayores-uruguay/')) return careHomeFilters
   if (path.startsWith('/negocios-uruguay/')) return businessFilters
   if (path === '/historico' || path.startsWith('/historico/'))

@@ -113,6 +113,16 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/opticas-uruguay': '/negocios-uruguay/opticas',
   '/gimnasios-uruguay': '/negocios-uruguay/gimnasios',
   '/precios-dentista': '/precios-dentista-uruguay',
+  // 2026-12-28: el nombre corto de cada pieza de PC.
+  '/placas-de-video': '/componentes-pc-uruguay/placas-de-video',
+  '/placas-de-video-uruguay': '/componentes-pc-uruguay/placas-de-video',
+  '/tarjetas-graficas': '/componentes-pc-uruguay/placas-de-video',
+  '/tarjetas-graficas-uruguay': '/componentes-pc-uruguay/placas-de-video',
+  '/componentes-pc-uruguay/tarjetas-graficas': '/componentes-pc-uruguay/placas-de-video',
+  '/componentes-pc-uruguay/gabinetes': '/componentes-pc-uruguay',
+  '/procesadores': '/componentes-pc-uruguay/procesadores',
+  '/procesadores-uruguay': '/componentes-pc-uruguay/procesadores',
+  '/componentes-pc': '/componentes-pc-uruguay',
   // Las marcas se eligen en la portada de modelos; cada una tiene su página en `/marcas/<marca>`.
   '/autos-usados-uruguay/marcas': '/autos-usados-uruguay/precios',
   // 2026-12-25: los otros nombres de páginas nuevas.
