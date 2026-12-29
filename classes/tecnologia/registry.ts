@@ -1,5 +1,6 @@
 // Vocabulary for consolas, tablets, monitores, smartwatches, lectores de libros electrónicos and
-// proyectores: six directories (/consolas-uruguay, /tablets-uruguay…) behind one job.
+// proyectores: six directories (/consolas-uruguay, /tablets-uruguay…) behind one job, and a seventh that
+// is not technology and has the same shape: cuatriciclos.
 //
 // Another consumer of the equipar machinery through an injected registry, like movilidad: the row is the
 // shared one and the collection its own (`tecnologialistings`), so a console never shows up in the
@@ -16,7 +17,7 @@ import type { EquiparCategory } from "../equipar/types";
 const NOT_FOR_SALE =
   /\b(repuesto|repuestos|alquiler|alquilo|se alquila|permuto|permuta|compro|busco|reparacion|reparaciones|servicio tecnico|service|no funciona|no anda|no prende|no enciende|(?<!sin )fallas?|a reparar|para reparar|p reparar|reparar|para piezas|por partes|para desarme|chatarra|danad[oa]|rot[oa]|pantalla rota|bloquead[oa]|con icloud|juguete|juguetes|miniatura|llavero|sticker|stickers|calcomania|vinilo|skin|skins|lote)\b/;
 
-/** What opens the title of an accessory or a part of any of the six. */
+/** What opens the title of an accessory or a part of any of these devices. */
 const ACCESORIO_ABRE =
   "funda|fundas|forro|estuche|estuches|case|carcasa|cover|bolso|mochila|valija|maletin|protector|protectores|film|films|vidrio|lamina|templado|mica|cargador|cargadores|cable|cables|adaptador|adaptadores|conector|ficha|fuente|transformador|bateria|baterias|pila|base|bases|soporte|soportes|stand|brazo|pie|dock|docking|hub|ventilador|cooler|teclado|mouse|lapiz|lapices|pencil|stylus|puntero|auricular|auriculares|diadema|headset|headphones|parlante|parlantes|microfono|camara|webcam|modulo|display|flex|placa|lector de|disco|disipador|kit|set|pack|tapa|tapas|boton|botones|tornillo|tornillos|control|controles|mando|mandos|joystick|joysticks|gamepad|volante|pedalera|grip|grips|palanca|analogico|analogo|thumbstick|juego|juegos|tarjeta|gift|suscripcion|membresia|codigo|malla|mallas|correa|correas|pulsera|bisel|hebilla|lampara|pantalla|telon|control remoto|accesorio|accesorios";
 const opens = (words: string): RegExp => new RegExp(`^(?:(?:nuev[oa]s?|usad[oa]s?|original|originales|par|combo|mini|2|x2) )*(?:${words})\\b`);
@@ -25,7 +26,7 @@ const union = (...parts: RegExp[]): RegExp => new RegExp(parts.map((part) => par
 
 /**
  * Every used advert of a kind, read to its last page: the searches are ranked by relevance and that is
- * mostly shops. Of 1.005 used consoles they brought 260 (29/12/2026); the six reads are ~45 pages.
+ * mostly shops. Of 1.005 used consoles they brought 260 (29/12/2026); the seven reads are ~45 pages.
  */
 const usedScan = (q: string, maxPages: number, category?: string): NonNullable<EquiparCategory["mlScans"]> => [
   { params: { q, condition: "used", ...(category ? { category } : {}) }, maxPages },
@@ -291,8 +292,73 @@ const PROYECTORES: EquiparCategory = {
   fbQueries: ["proyector"],
 };
 
+// -------------------------------------------------------------------------------------- cuatriciclos
+
+/** Side by sides: a seat, a wheel and often a cargo box. */
+const UTV =
+  /\b(?:utvs?|side by side|uforce ?\d*|zforce ?\d*|maverick|defender|commander|teryx|ter+ix+|mule|rzr ?\d*|ranger|general|pioneer|freelander|wildcat|fugleman|villain|arenero|cf ?moto (?:u6|u10|z10|625))\b/;
+/**
+ * Half of them never say «cuatriciclo»: they are a make and a model («Honda Trx 420 Fa2»). A model that
+ * is also something else — a Jeep Rubicon, a Land Rover Defender, a Pioneer stereo — needs its make.
+ */
+const CUATRICICLO_INCLUDE = union(
+  /\b(?:cuatri[cs]iclos?|cuatris?|cuadriciclos?|quads?|atv|utvs?|side by side|arenero)\b/,
+  /\b(?:brute force|terr?ixx?|teryx|sportsman|rzr ?\d*|fourtrax|trx ?\d{2,3}\w*|cforce ?\w*|uforce ?\d*|zforce ?\d*|4 ?track|x ?wolf|hisun|landforce)\b/,
+  /\bcan ?am (?:outlander|renegade|maverick|defender|commander|ds)\b/,
+  /\bpolaris (?:ranger|general|scrambler|phoenix|outlaw|ace)\b/,
+  /\bhonda (?:rancher|rubicon|foreman|recc?on|rincon|pioneer)\b/,
+  /\bkawasaki (?:\d{3} )?(?:mule|kvf|kfx|prai?rie|praire|bayou)\b/,
+  /\byamaha (?:raptor|grizzly|kodiak|yfm|yfz|banshee|warrior|blaster|wolverine|viking)\b/,
+  /\bsuzuki (?:king ?quad|ltz|ltr|lta|ozark|quadsport)\b/,
+  /\bcf ?moto (?:u6|u10|z10|goes|x\d|625)\b/,
+  /\bkymco (?:mxu|mongoose|uxv)\b/,
+  /\bzanella fx ?\d+\b/,
+  /\bverado (?:racing|pitbull|farm)\b/,
+  /\bsegway (?:fugleman|villain|snarler)\b/,
+  /\barctic cat\b/
+);
+
+const CUATRICICLOS: EquiparCategory = {
+  key: "cuatriciclo",
+  label: "Cuatriciclos y UTV",
+  room: "tecnologia",
+  tier: "C",
+  regime: "commodity",
+  reason: "Cuatriciclos, UTV e infantiles a nafta, nuevos y usados.",
+  usedOk: true,
+  usedNote: "Pedí verlo arrancar en frío y probá la 4x4 antes de pagar.",
+  variants: [
+    // Before the rest: «mini cuatriciclo 50 cc» costs a tenth of a farm one.
+    { key: "infantil", label: "Infantiles", match: /\b(?:infantil(?:es)?|nin[oa]s?|mini (?:cuatri\w*|quad|atv)|(?:49|50) ?cc)\b/, rank: 3 },
+    { key: "utv", label: "UTV", match: UTV, rank: 2 },
+    { key: "cuatriciclo", label: "Cuatriciclos", fallback: true, rank: 1 },
+  ],
+  include: CUATRICICLO_INCLUDE,
+  titleExclude: union(
+    NOT_FOR_SALE,
+    opens(
+      `${ACCESORIO_ABRE}|trailer|trailers|carro|acoplado|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|goma|gomas|camara|llanta|llantas|rueda|ruedas|rampa|rampas|guinche|winch|malacate|carburador|escape|cano|tanque|amortiguador|amortiguadores|horquilla|motor|caja|cadena|corona|filtro|filtros|aceite|carenado|carenados|plastico|plasticos|paragolpe|paragolpes|defensa|parrilla|baul|asiento|manillar|manubrio|manopla|manoplas|guantes|botas|campera|equipo|lona|pala|arado|rastra|optica|farol|faro|luz|luces|led|cdi|bobina|bujia|arranque|burro|disco|discos|pastilla|pastillas|zapatas|tensor|correa|semieje|homocinetica|radiador|calcos|calco`
+    ),
+    /\bpara (?:(?:tu|el|un|moto|motos|autos?) (?:y )?)*(?:cuatri\w*|atv|utv|quad)\b/,
+    // Toys: battery, pedals, scale models. A farm UTV may be electric; a child's electric one is a toy.
+    /\b(?:6|12|24) ?v\b|\b(?:a bateria|bateria recargable|pata pata|a pedal(?:es)?|pedalero|control remoto|radio control|rc|a escala|escala 1|coleccion|hot ?wheels|lego|playmobil|andador|buggy|karting|kart|peluche|disfraz|remera)\b/,
+    /\b(?:electric[oa].*\b(?:infantil|nin[oa]s?)|(?:infantil|nin[oa]s?).*electric[oa])\b/
+  ),
+  skipSharedVeto: true,
+  urlHint: /(cuatriciclo|utv|atv)/i,
+  storeQueries: [],
+  mlQueries: ["cuatriciclo nafta", "cuatriciclo infantil 50cc", "cfmoto uforce"],
+  // Mercado Libre files them as a type of motorbike, with every make and no accessory.
+  mlScans: [
+    { params: { q: "cuatriciclo", category: "MLU1763", MOTO_TYPE: "399553" }, maxPages: 5 },
+    { params: { q: "utv", category: "MLU1743" }, maxPages: 2 },
+  ],
+  fbQueries: ["cuatriciclo", "utv", "cuatriciclo 4x4"],
+  fbAnchors: UY_INTERIOR_ANCHORS,
+};
+
 /** Matching order: a reader called «tablet lector ebook» is a reader before it is a tablet. */
-export const TECNOLOGIA_CATEGORIES: EquiparCategory[] = [CONSOLAS, LECTORES, TABLETS, MONITORES, RELOJES, PROYECTORES];
+export const TECNOLOGIA_CATEGORIES: EquiparCategory[] = [CONSOLAS, LECTORES, TABLETS, MONITORES, RELOJES, PROYECTORES, CUATRICICLOS];
 
 export const TECNOLOGIA_KEYS = TECNOLOGIA_CATEGORIES.map((category) => category.key);
 

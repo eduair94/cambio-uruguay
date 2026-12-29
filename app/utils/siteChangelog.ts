@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-29',
     kind: 'nuevo',
+    title: 'Cuatriciclos y UTV, nuevos y usados',
+    body: 'Un directorio con los avisos de Mercado Libre y Facebook. Se filtra por marca, modelo, cilindrada y precio, y muestra cuánto se pide nuevo y usado de cada tipo.',
+    to: '/cuatriciclos-uruguay',
+  },
+  {
+    date: '2026-12-29',
+    kind: 'nuevo',
     title: 'Consolas, tablets, monitores, relojes, lectores y proyectores',
     body: 'Seis directorios nuevos con los avisos de tiendas, Mercado Libre y Facebook, nuevos y usados. Cada uno tiene su buscador de modelo y sus filtros: memoria, pulgadas, Hz, estado, departamento y precio.',
     to: '/consolas-uruguay',

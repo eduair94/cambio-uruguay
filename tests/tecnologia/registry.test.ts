@@ -38,6 +38,19 @@ describe("tecnología: which directory and which kind an advert is", () => {
     ["Tablet E Reader Boox Note Air 5 C 10.3 Pulgadas 6gb Ram 64gb", "ereader", "otros"],
     ["Mini Proyector Portátil Wifi Bt Control Remoto Calidad", "proyector", "mini"],
     ["Proyector Inteligente Xiaomi L1 Con Soporte", "proyector", "proyector"],
+    ["Kawasaki Brute Force 750 4x4i Eps", "cuatriciclo", "cuatriciclo"],
+    ["Honda 4x4 Trx 420 Nuevo!", "cuatriciclo", "cuatriciclo"],
+    ["Can Am Outlander 500", "cuatriciclo", "cuatriciclo"],
+    ["Honda Reccon", "cuatriciclo", "cuatriciclo"],
+    ["Zanella Fx250", "cuatriciclo", "cuatriciclo"],
+    ["Cuatriciclo Cfmoto 450l Para 2 Personas 4x4", "cuatriciclo", "cuatriciclo"],
+    ["Cuatriciclo 125 cc sin empadronar", "cuatriciclo", "cuatriciclo"],
+    ["Cfmoto  Utv Uforce600, No Cuatriciclo, No Terix", "cuatriciclo", "utv"],
+    ["Polaris Rzr1000", "cuatriciclo", "utv"],
+    ["Cfmoto U6 Ev Electrico 100% Financiado Sin Interes", "cuatriciclo", "utv"],
+    ["Honda Pioneer 520", "cuatriciclo", "utv"],
+    ["Cuatriciclo Infantil A Nafta", "cuatriciclo", "infantil"],
+    ["Mini Cuatriciclo Para Niño - 50cc - Mundomotos.uy", "cuatriciclo", "infantil"],
   ])("%s → %s / %s", (title, category, kind) => {
     expect([claim(title), variant(title)]).toEqual([category, kind]);
   });
@@ -58,11 +71,19 @@ describe("tecnología: which directory and which kind an advert is", () => {
     "Mini Proyector Soporte De Montaje En Techo De Pared 5 Kg Sop",
     "Pyle Portátil Proyector Soporte, Heavy Duty,",
     "Proyector Astronauta Galaxia Estrellas",
+    "Trailer Para Utv, Autos, Cuatriciclos",
+    "Cuatriciclo Electrico Infantil Con Musica Y Luces Led 6v",
+    "Cuatriciclo A Bateria Para Niños Azul",
+    "Combo Cuatriciclo Pata Pata Y Triciclo Infantil",
+    "Cubierta Para Cuatriciclo 25x8-12",
+    "Cuatriciclo. Excelente Estado.  No Funciona La Batería",
+    "Land Rover Freelander 2008",
+    "Radio Pioneer Bluetooth",
     "Proyector De Galaxias Con 12 Discos Vía Láctea Real",
     "Ezcast Pro Dongle Hdmi Inalambrico Wifi Proyector Tv 1080p",
     "Psp 2000 Spiderman Falla Botones Leer Descripcion",
     "Monitor Dell 24 No Funciona Para Repuestos",
-  ])("is none of the six: %s", (title) => {
+  ])("is none of them: %s", (title) => {
     expect(claim(title)).toBeNull();
   });
 });

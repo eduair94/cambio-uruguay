@@ -42,6 +42,7 @@ export type DirectoryId =
   | 'relojes'
   | 'lectores'
   | 'proyectores'
+  | 'cuatriciclos'
   | 'computadoras'
   | 'alquileres'
   | 'ventas'
@@ -268,6 +269,7 @@ const TECH_NAMES: ReadonlyArray<readonly [RegExp, DirectoryId]> = [
     /\bproyector(?:es)?\b(?! (?:de )?(?:galaxias?|estrellas?|navidad|navidenos?|luces))/,
     'proyectores',
   ],
+  [/\b(?:cuatriciclos?|cuatris?|cuadriciclos?|utvs?|atvs?|side by side)\b/, 'cuatriciclos'],
 ]
 /** What is sold for those machines and none of the directories has: «funda ipad», «joystick ps4». */
 const TECH_EXTRAS =
@@ -310,6 +312,7 @@ const PATH_FAMILY: ReadonlyArray<[RegExp, DirectoryId]> = [
   [/(?:^|\/)smartwatches-uruguay(?:\/|$)/, 'relojes'],
   [/(?:^|\/)lectores-de-libros-uruguay(?:\/|$)/, 'lectores'],
   [/(?:^|\/)proyectores-uruguay(?:\/|$)/, 'proyectores'],
+  [/(?:^|\/)cuatriciclos-uruguay(?:\/|$)/, 'cuatriciclos'],
   [/(?:^|\/)alquileres-uruguay(?:\/|$)/, 'alquileres'],
   [/(?:^|\/)equipar-casa-uruguay(?:\/|$)/, 'equipar'],
   [/(?:^|\/)computadoras-usadas-uruguay(?:\/|$)/, 'computadoras'],
@@ -329,6 +332,7 @@ const ORDER: readonly DirectoryId[] = [
   'relojes',
   'lectores',
   'proyectores',
+  'cuatriciclos',
   'computadoras',
   'alquileres',
   'ventas',
@@ -352,6 +356,7 @@ const PATHS: Readonly<Record<DirectoryId, string>> = {
   relojes: '/smartwatches-uruguay',
   lectores: '/lectores-de-libros-uruguay',
   proyectores: '/proyectores-uruguay',
+  cuatriciclos: '/cuatriciclos-uruguay',
   computadoras: '/computadoras-usadas-uruguay',
   alquileres: '/alquileres-uruguay',
   ventas: '/venta-viviendas-uruguay',
@@ -489,6 +494,12 @@ const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
     [/\bmini\b/, { tipo: 'mini' }],
     ...brands('epson', 'samsung', 'xiaomi', 'viewsonic', 'benq'),
   ],
+  cuatriciclos: [
+    ...STATE,
+    [/\b(?:utvs?|side by side)\b/, { tipo: 'utv' }],
+    [/\b(?:infantil(?:es)?|ninos?|mini|(?:49|50) ?cc)\b/, { tipo: 'infantil' }],
+    ...brands('honda', 'yamaha', 'kawasaki', 'cfmoto', 'polaris', 'suzuki', 'yumbo', 'kymco'),
+  ],
   alquileres: [
     ...HOME_TYPES,
     [/\b(?:cocheras?|garages?|garajes?)\b/, { type: 'garaje' }],
@@ -536,6 +547,7 @@ const PRICE_LIMIT: Readonly<
   relojes: TECH_LIMIT,
   lectores: TECH_LIMIT,
   proyectores: TECH_LIMIT,
+  cuatriciclos: { ...TECH_LIMIT, min: 5000, max: 6_000_000 },
   alquileres: { param: 'priceMax', dollars: false, min: 4000, max: 500_000 },
   ventas: { param: 'maxPrice', dollars: true, min: 10_000, max: 5_000_000 },
   terrenos: { param: 'preciomax', dollars: true, min: 1000, max: 10_000_000 },
@@ -572,6 +584,7 @@ const DEPARTMENT_PARAM: Readonly<Partial<Record<DirectoryId, string>>> = {
   relojes: 'departamento',
   lectores: 'departamento',
   proyectores: 'departamento',
+  cuatriciclos: 'departamento',
   alquileres: 'department',
   ventas: 'department',
   terrenos: 'departamento',
@@ -590,6 +603,7 @@ const SAID_BY_DIRECTORY: Readonly<Partial<Record<DirectoryId, ReadonlySet<string
     'ereader ereaders ebook ebooks lector lectores libro libros electronico electronicos'
   ),
   proyectores: words('proyector proyectores'),
+  cuatriciclos: words('cuatriciclo cuatriciclos cuatri cuatris cuadriciclo cuadriciclos atv atvs'),
   alquileres: words(
     'alquiler alquileres alquilar alquilo arriendo arrendamiento dormitorio dormitorios'
   ),

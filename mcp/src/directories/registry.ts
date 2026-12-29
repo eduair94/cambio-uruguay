@@ -36,6 +36,7 @@ export const FILTER_MEANING: Record<string, string> = {
   tamano: "pies de largo",
   memoria: "almacenamiento en GB",
   pantalla: "pulgadas",
+  cilindrada: "cc: 125 = hasta 125, 300 = 126 a 300, 600 = 301 a 600, 1000 = más de 600",
   hzMin: "Hz como mínimo",
   dias: "aparecidos (publicados o vistos por primera vez) en los últimos N días",
   recent: "confirmados en su portal en los últimos N días; no es la fecha de publicación",
@@ -170,7 +171,8 @@ const tech = (
       raw.modelLabel || raw.variantLabel,
       raw.specs?.pulgadas && `${raw.specs.pulgadas}"`,
       raw.specs?.hz && `${raw.specs.hz} Hz`,
-      raw.specs?.almacenamientoGb && `${raw.specs.almacenamientoGb} GB`
+      raw.specs?.almacenamientoGb && `${raw.specs.almacenamientoGb} GB`,
+      raw.specs?.cc && `${raw.specs.cc} cc`
     ),
     url: raw.url,
     image: raw.image,
@@ -645,6 +647,9 @@ export const DIRECTORIES_BY_KEY = {
     memoria: ["64", "128"],
   }),
   proyectores: tech("Proyectores", "/proyectores-uruguay", "proyector", ["proyector", "mini"]),
+  cuatriciclos: tech("Cuatriciclos y UTV", "/cuatriciclos-uruguay", "cuatriciclo", ["cuatriciclo", "utv", "infantil"], {
+    cilindrada: ["125", "300", "600", "1000"],
+  }),
   solar: {
     label: "Paneles solares, inversores, baterías y kits",
     api: "/api/solar/equipos",

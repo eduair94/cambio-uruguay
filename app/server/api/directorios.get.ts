@@ -196,6 +196,9 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
   async proyectores() {
     return tecnologiaCifra('proyector')
   },
+  async cuatriciclos() {
+    return tecnologiaCifra('cuatriciclo')
+  },
   async contenedores() {
     // components/contenedores/Directory.vue imprime "{{ payload.total }} avisos" de la vista sin
     // filtros de /casas-contenedor-uruguay: la misma ruta, el mismo campo.

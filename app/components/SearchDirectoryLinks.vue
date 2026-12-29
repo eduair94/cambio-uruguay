@@ -55,6 +55,7 @@ const LABELS: Readonly<Record<DirectoryId, string>> = {
   relojes: 'nav.smartwatches',
   lectores: 'nav.lectoresLibros',
   proyectores: 'nav.proyectores',
+  cuatriciclos: 'nav.cuatriciclos',
   computadoras: 'nav.computadorasUsadas',
   alquileres: 'nav.alquileres',
   ventas: 'nav.propertySales',

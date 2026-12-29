@@ -21,7 +21,7 @@ páginas publican sólo las combinaciones que la gente busca y que tienen avisos
 | `/motos-usadas-uruguay/motos-<búsqueda>` | motos | `motos.ts` |
 | `/cortadoras-de-cesped-uruguay/<búsqueda>` | cortadoras | `mowers.ts` |
 | `/celulares-uruguay/celulares-<búsqueda>` | celulares | `phones.ts` |
-| `/{consolas,tablets,monitores,smartwatches,lectores-de-libros}-uruguay/<búsqueda>` | tecnología | `tecnologia.ts` |
+| `/{consolas,tablets,monitores,smartwatches,lectores-de-libros,cuatriciclos}-uruguay/<búsqueda>` | tecnología | `tecnologia.ts` |
 | `/terrenos-en-venta/<zona>` | terrenos | `land.ts` |
 | `/chacras-en-venta` y `/campos-en-venta` | terrenos | `land.ts` |
 

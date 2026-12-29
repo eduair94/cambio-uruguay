@@ -103,6 +103,7 @@ const LANDING_DIRECTORIES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/monitores-uruguay\/[^/]+$/, '/monitores-uruguay'],
   [/^\/smartwatches-uruguay\/[^/]+$/, '/smartwatches-uruguay'],
   [/^\/lectores-de-libros-uruguay\/[^/]+$/, '/lectores-de-libros-uruguay'],
+  [/^\/cuatriciclos-uruguay\/[^/]+$/, '/cuatriciclos-uruguay'],
   [
     /^\/residenciales-para-adultos-mayores-uruguay\/[^/]+$/,
     '/residenciales-para-adultos-mayores-uruguay',

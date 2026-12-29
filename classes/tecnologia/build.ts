@@ -1,4 +1,4 @@
-// From the shared equipar rows to the rows of the six technology directories.
+// From the shared equipar rows to the rows of the technology directories.
 import { bandOf, MIN_USED_BAND_SAMPLE } from "../equipar/bands";
 import { norm } from "../equipar/classify";
 import type { EquiparListingRow } from "../equipar/listings";
@@ -36,6 +36,7 @@ export const TECNOLOGIA_FLOOR_USD: Readonly<Record<string, Readonly<Record<strin
   smartwatch: { "apple-watch": 40, "galaxy-watch": 25, garmin: 35, otros: 10 },
   ereader: { kindle: 25, kobo: 35, otros: 35 },
   proyector: { mini: 15, proyector: 30 },
+  cuatriciclo: { infantil: 200, cuatriciclo: 200, utv: 1500 },
 };
 
 export function belowTecnologiaFloor(row: Pick<EquiparListingRow, "category" | "variant" | "priceUyu">, usdUyu: number): boolean {

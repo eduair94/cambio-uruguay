@@ -16,6 +16,8 @@ export interface TecnologiaSpecs {
   curvo?: true;
   /** Takes a SIM: «Cellular», «LTE», «5G». */
   celular?: true;
+  /** Quads: engine size in cubic centimetres. */
+  cc?: number;
 }
 
 export interface TecnologiaListingRow extends SharedRow {

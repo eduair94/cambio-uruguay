@@ -135,6 +135,7 @@ const SHARE_AUDIENCES: ReadonlyArray<readonly [ShareAudience, readonly string[]]
       '/smartwatches-',
       '/lectores-de-libros-',
       '/proyectores-',
+      '/cuatriciclos-',
       '/casas-contenedor-',
       '/contenedores-',
       '/depositos-y-galpones-',

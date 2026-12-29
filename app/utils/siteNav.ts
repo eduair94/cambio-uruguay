@@ -4557,6 +4557,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/cuatriciclos-uruguay',
+        labelKey: 'nav.cuatriciclos',
+        icon: 'mdi-atv',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'cuatriciclos uruguay',
+          'cuatriciclo usado',
+          'cuatriciclo precio',
+          'cuatri 4x4',
+          'utv uruguay',
+          'atv',
+        ],
+      },
+      {
         // Tractores cortacésped, cortadoras de empuje y robots de Mercado Libre, Facebook
         // Marketplace y tiendas de jardín (currency-cortacesped, 4/12/2026). Al lado de
         // computadoras porque comparte la forma de directorio de avisos, no el tema.

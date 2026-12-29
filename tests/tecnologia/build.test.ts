@@ -63,6 +63,10 @@ describe("tecnología: rows", () => {
   });
 
   it("reads the used adverts of every category to the end", () => {
-    for (const spec of specsFor(TECNOLOGIA_CATEGORIES)) expect(spec.mlScans?.map((scan) => scan.params.condition), spec.key).toEqual(["used"]);
+    // Few enough quads to read them all, new and used together: no condition in the query.
+    for (const spec of specsFor(TECNOLOGIA_CATEGORIES)) {
+      const all = spec.key === "cuatriciclo" ? [undefined, undefined] : ["used"];
+      expect(spec.mlScans?.map((scan) => scan.params.condition), spec.key).toEqual(all);
+    }
   });
 });

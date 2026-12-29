@@ -421,6 +421,16 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'relevado',
   },
   {
+    id: 'cuatriciclos',
+    to: '/cuatriciclos-uruguay',
+    familia: 'compras',
+    titulo: 'Cuatriciclos y UTV',
+    queCompara: 'Cuatriciclos, UTV e infantiles, nuevos y usados, por marca, modelo y cilindrada.',
+    icon: 'mdi-atv',
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
     id: 'cortacesped',
     to: '/cortadoras-de-cesped-uruguay',
     familia: 'compras',

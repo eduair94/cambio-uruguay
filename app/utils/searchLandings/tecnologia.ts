@@ -11,6 +11,7 @@ const PITCH: Readonly<Record<TecnologiaCategory, string>> = {
   smartwatch: ' de tiendas, Mercado Libre y Facebook: precio y modelo de cada uno.',
   ereader: ' de tiendas, Mercado Libre y Facebook: precio y modelo de cada uno.',
   proyector: ' de tiendas, Mercado Libre y Facebook: precio y modelo de cada uno.',
+  cuatriciclo: ' de Mercado Libre y Facebook: precio, modelo y cilindrada de cada uno.',
 }
 
 const landing =
@@ -38,6 +39,7 @@ const tablet = landing('tablet')
 const monitor = landing('monitor')
 const reloj = landing('smartwatch')
 const lector = landing('ereader')
+const cuatri = landing('cuatriciclo')
 
 export const TECNOLOGIA_LANDINGS: Readonly<Record<TecnologiaCategory, readonly SearchLanding[]>> =
   Object.freeze({
@@ -220,6 +222,32 @@ export const TECNOLOGIA_LANDINGS: Readonly<Record<TecnologiaCategory, readonly S
       ),
     ],
     proyector: [],
+    cuatriciclo: [
+      cuatri(
+        'utv',
+        'UTV',
+        'UTV',
+        { tipo: 'utv' },
+        'UTV de trabajo y de paseo, nuevos y usados: UForce, Defender, Mule, Ranger, Pioneer y otros. Tienen volante, asientos y casi siempre caja de carga.',
+        ['utv', 'side by side', 'uforce']
+      ),
+      cuatri(
+        'infantiles',
+        'Cuatriciclos infantiles',
+        'cuatriciclos infantiles',
+        { tipo: 'infantil' },
+        'Cuatriciclos chicos a nafta, de 49 o 50 cc. Los de juguete a batería no están en esta lista.',
+        ['cuatriciclo infantil', 'cuatriciclo para ninos', 'mini cuatriciclo', 'cuatriciclo 50cc']
+      ),
+      cuatri(
+        'usados',
+        'Cuatriciclos usados',
+        'cuatriciclos usados',
+        { estado: 'usado' },
+        'Cuatriciclos y UTV usados. Pedí verlo arrancar en frío y probá la 4x4 y la reversa antes de pagar.',
+        ['cuatriciclo usado', 'cuatriciclos usados', 'utv usado']
+      ),
+    ],
   })
 export const ALL_TECNOLOGIA_LANDINGS: readonly SearchLanding[] = Object.freeze(
   Object.values(TECNOLOGIA_LANDINGS).flat()

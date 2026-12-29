@@ -62,6 +62,7 @@ const NORMALIZERS: Partial<Record<DirectoryKey, Normalize>> = {
   smartwatches: query => tecnologiaNormalizeQuery(query, 'smartwatch'),
   lectores: query => tecnologiaNormalizeQuery(query, 'ereader'),
   proyectores: query => tecnologiaNormalizeQuery(query, 'proyector'),
+  cuatriciclos: query => tecnologiaNormalizeQuery(query, 'cuatriciclo'),
 }
 
 /** Filters that are part of the page's path, or that only mean something next to another one. */

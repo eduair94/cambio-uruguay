@@ -1,6 +1,6 @@
 // Which model an advert sells, read from its title: «PlayStation 5 Slim», «iPad Air», «Galaxy Watch 8».
 //
-// It feeds the «Modelo» filter of the six directories, so precision goes before recall: a title that
+// It feeds the «Modelo» filter of every directory, so precision goes before recall: a title that
 // names no model it knows has none, and the reader still finds it with the search box. Colours, sizes
 // and memory are not the model: they are filters of their own (`tecnologiaSpecs` below), and splitting «iPad Air
 // 128 GB azul» from «iPad Air 256 GB gris» would leave every option with one advert.
@@ -276,6 +276,66 @@ function projectorModel(title: string): TecnologiaModel | null {
   return code ? model(`${brand} ${code.toUpperCase()}`, brand) : null;
 }
 
+// -------------------------------------------------------------------------------------- cuatriciclos
+
+const QUAD_BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bcf ?moto\b|\b[cuz]force ?\d*\b/, "CFMoto"],
+  [/\bcan ?am\b/, "Can-Am"],
+  [/\bhonda\b|\btrx ?\d+\w*\b|\bfourtrax\b/, "Honda"],
+  [/\bkawasaki\b|\bbrute force\b/, "Kawasaki"],
+  [/\bpolaris\b|\bsportsman\b|\brzr ?\d*\b/, "Polaris"],
+  [/\byamaha\b/, "Yamaha"],
+  [/\bsuzuki\b/, "Suzuki"],
+  [/\bkymco\b/, "Kymco"],
+  [/\bhisun\b/, "Hisun"],
+  [/\blandforce\b/, "Landforce"],
+  [/\bsegway\b/, "Segway"],
+  [/\byumbo\b|\b4 ?track\b/, "Yumbo"],
+  [/\bverado\b/, "Verado"],
+  [/\bzanella\b/, "Zanella"],
+  [/\bloncin\b/, "Loncin"],
+  [/\barctic cat\b/, "Arctic Cat"],
+  [/\bktm\b/, "KTM"],
+  [/\bequus\b/, "Equus"],
+  [/\bwinner\b/, "Winner"],
+];
+
+/** The lines with a name of their own: how it is written, its label and its make. */
+const QUAD_LINES: ReadonlyArray<readonly [RegExp, string, string]> = [
+  [/\b([cuz])force ?(\d{3,4})\b/, "", "CFMoto"],
+  [/\btrx ?(\d{2,3})\w*\b/, "Honda TRX", "Honda"],
+  [/\bbrute force(?: (\d{3}))?\b/, "Kawasaki Brute Force", "Kawasaki"],
+  [/\bmule(?: (?:pro ?\w*|\d{3,4}))?\b/, "Kawasaki Mule", "Kawasaki"],
+  [/\boutlander(?: max)?(?: (?:dps|xt|pro))?(?: (\d{3,4}))?\b/, "Can-Am Outlander", "Can-Am"],
+  [/\bmaverick\b/, "Can-Am Maverick", "Can-Am"],
+  [/\bdefender\b/, "Can-Am Defender", "Can-Am"],
+  [/\bsportsman(?: (\d{3,4}))?\b/, "Polaris Sportsman", "Polaris"],
+  [/\brzr ?(\d{3,4})?\b/, "Polaris RZR", "Polaris"],
+  [/\branger\b/, "Polaris Ranger", "Polaris"],
+  [/\bpioneer(?: (\d{3,4}))?\b/, "Honda Pioneer", "Honda"],
+  [/\braptor(?: (\d{3}))?\b/, "Yamaha Raptor", "Yamaha"],
+  [/\bmxu ?(\d{3})?i?\b/, "Kymco MXU", "Kymco"],
+  [/\bfreelander(?: (\d{3}))?\b/, "Hisun Freelander", "Hisun"],
+  [/\b4 ?track(?: (\d{3})\w?)?\b/, "Yumbo 4Track", "Yumbo"],
+  [/\bracing(?: (\d{3}))\b/, "Verado Racing", "Verado"],
+];
+
+/** «Wildcat 1000 no Can Am Cfmoto Kawasaki»: what it says it is not, to come up in more searches. */
+const quadBrand = (title: string): string | null =>
+  brandIn(title.replace(/\bno (?:can ?am|cf ?moto|kawasaki|honda|polaris|yamaha|hisun|terr?ixx?|teryx)\b.*/, ""), QUAD_BRANDS);
+
+function quadModel(title: string): TecnologiaModel | null {
+  const brand = quadBrand(title);
+  for (const [pattern, label, maker] of QUAD_LINES) {
+    const hit = pattern.exec(title);
+    // «Ranger» and «Racing» are words of other makes too.
+    if (!hit || brand !== maker) continue;
+    if (maker === "CFMoto") return model(`CFMoto ${hit[1]!.toUpperCase()}Force ${hit[2]}`, maker);
+    return model(joined(label, hit[1]), maker);
+  }
+  return null;
+}
+
 const READERS: Readonly<Record<string, (title: string) => TecnologiaModel | null>> = {
   consola: consoleModel,
   tablet: tabletModel,
@@ -283,6 +343,7 @@ const READERS: Readonly<Record<string, (title: string) => TecnologiaModel | null
   smartwatch: watchModel,
   ereader: readerModel,
   proyector: projectorModel,
+  cuatriciclo: quadModel,
 };
 
 export const tecnologiaModel = (category: string, title: string): TecnologiaModel | null => {
@@ -296,6 +357,7 @@ export function tecnologiaBrand(category: string, title: string): string | null 
   const text = norm(title);
   if (category === "monitor") return brandIn(text, MONITOR_BRANDS);
   if (category === "proyector") return brandIn(text, PROJECTOR_BRANDS);
+  if (category === "cuatriciclo") return quadBrand(text);
   const makers: ReadonlyArray<readonly [RegExp, string]> = [
     [/\bapple\b|\bipad\b/, "Apple"],
     [/\bsamsung\b/, "Samsung"],
@@ -351,6 +413,18 @@ function inches(title: string, band: readonly [number, number], alone: boolean):
   return bare ? inBand(number(bare[1]!), band) : null;
 }
 
+/**
+ * The engine: next to its unit, or the number of the model, which on a quad is its size («Trx 420»,
+ * «Outlander 700»). Not on a Mule, whose 610 has 401 cc, nor the 100 of «100% financiado».
+ */
+function engineCc(title: string): number | null {
+  const unit = /(?<!\d)(\d{2,4}) ?(?:cc|cm3)\b/.exec(title);
+  if (unit) return inBand(Number(unit[1]), [40, 1100]);
+  if (/\bmule\b/.test(title)) return null;
+  const bare = [...title.matchAll(/(?<!\d|\d[.,])(\d{3,4})(?!\d|[.,]\d|\s?%| financiad)/g)].map((hit) => Number(hit[1]));
+  return bare.find((value) => value >= 110 && value <= 1000) ?? null;
+}
+
 /** What the title of an advert says about the machine; null when it says nothing. */
 export function tecnologiaSpecs(category: string, rawTitle: string): TecnologiaSpecs | null {
   const title = norm(rawTitle);
@@ -384,6 +458,9 @@ export function tecnologiaSpecs(category: string, rawTitle: string): TecnologiaS
       break;
     case "ereader":
       values.almacenamientoGb = storageOf(title, 4);
+      break;
+    case "cuatriciclo":
+      values.cc = engineCc(title);
       break;
     default:
       return null;

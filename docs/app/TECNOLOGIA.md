@@ -1,6 +1,6 @@
-# Consolas, tablets, monitores, relojes, lectores y proyectores
+# Consolas, tablets, monitores, relojes, lectores, proyectores y cuatriciclos
 
-Seis directorios de precios pedidos, nuevos y usados, sobre un solo job y un solo componente. Pedido del
+Siete directorios de precios pedidos, nuevos y usados, sobre un solo job y un solo componente. Pedido del
 dueño (28/12/2026): páginas para lo que se busca y no tenía directorio, con buscador de modelo y los
 filtros de siempre.
 
@@ -12,10 +12,11 @@ filtros de siempre.
 | `/smartwatches-uruguay` | `smartwatch` | tipo, modelo, marca, con chip |
 | `/lectores-de-libros-uruguay` | `ereader` | tipo, modelo, memoria |
 | `/proyectores-uruguay` | `proyector` | tipo, modelo, marca |
+| `/cuatriciclos-uruguay` | `cuatriciclo` | tipo, marca, modelo, cilindrada |
 
-Más estado, precio, departamento, tienda y texto, iguales en las seis. Las páginas de búsqueda
+Más estado, precio, departamento, tienda y texto, iguales en las siete. Las páginas de búsqueda
 (`/consolas-uruguay/playstation-5`, `/tablets-uruguay/ipad`…) son el mismo directorio con un filtro puesto:
-`docs/app/PAGINAS_DE_BUSQUEDA.md`. Los seis
+`docs/app/PAGINAS_DE_BUSQUEDA.md`. Los siete
 directorios responden en todos los idiomas, como los demás del menú; las páginas de búsqueda, sólo en español.
 
 ## Piezas
@@ -23,7 +24,7 @@ directorios responden en todos los idiomas, como los demás del menú; las pági
 | capa | archivo |
 |---|---|
 | job (pm2 `currency-tecnologia`, 14:09 UTC) | `sync_tecnologia.ts` |
-| registro (6 categorías), vetos y tiendas | `classes/tecnologia/registry.ts` |
+| registro (7 categorías), vetos y tiendas | `classes/tecnologia/registry.ts` |
 | modelo, marca y datos que dice el título | `classes/tecnologia/models.ts` |
 | piso de precio, fila publicada, resumen | `classes/tecnologia/build.ts` |
 | guardar y podar (compartido con cortadoras, solar y contenedores) | `classes/equipar/listingStore.ts` |
@@ -64,6 +65,19 @@ relojes 783, lectores 156, proyectores 577).
 - **Nuevo y usado nunca se promedian.** Arriba de cada página, cada tipo muestra los dos precios.
 - **Moneda de Marketplace**: `applyFacebookCurrency`, como en equipar. Una fila con moneda deducida no entra
   en las cifras.
+
+## Cuatriciclos
+
+No son tecnología: comparten el motor porque tienen la misma forma (una lista por aviso, modelo leído del título,
+nuevo y usado aparte). `vehicle: true` les da sus propias notas y vecinos.
+
+- **Sin tiendas**: Mercado Libre (los cuatriciclos dentro de Motos, por `MOTO_TYPE`, y los UTV dentro de Autos) y
+  Facebook, también desde las capitales del interior.
+- **Los de juguete a batería son otro producto**: quedan afuera por título (6 V, 12 V, control remoto) y por un piso de
+  US$ 200; un UTV, US$ 1.500.
+- **La cilindrada sale sólo del título** (`engineCc`), con unidad o como el número del modelo (TRX 420). Sin ella el
+  aviso no cumple el filtro.
+- Medido el 29/12/2026 en Mercado Libre: 12 páginas, 128 avisos publicables.
 
 ## Lo que falta
 

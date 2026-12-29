@@ -4,7 +4,7 @@ know whether the used one is worth it. Here the three are one list, and above it
 is asked for new and used.
 OWN-WORLD: the form of /computadoras-usadas-uruguay and /cortadoras-de-cesped-uruguay (breadcrumb, H1,
 figures that filter, filter column, grid of cards).
-Shared by the six directories of utils/tecnologia.ts and by their search pages (`landing`: the same list
+Shared by the directories of utils/tecnologia.ts and by their search pages (`landing`: the same list
 with a filter already set). Spanish only: docs/app/TECNOLOGIA.md.
 -->
 <template>
@@ -92,7 +92,9 @@ with a filter already set). Spanish only: docs/app/TECNOLOGIA.md.
       <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" class="cu-gap-above" />
 
       <nav class="cu-gap-above" aria-labelledby="tec-otros">
-        <h2 id="tec-otros" class="cu-section-title mt-0 mb-4">Otros directorios de tecnología</h2>
+        <h2 id="tec-otros" class="cu-section-title mt-0 mb-4">
+          {{ config.vehicle ? 'Otros directorios' : 'Otros directorios de tecnología' }}
+        </h2>
         <LinkRows :items="siblings" />
       </nav>
 
@@ -100,7 +102,7 @@ with a filter already set). Spanish only: docs/app/TECNOLOGIA.md.
         v-model:open="coverageOpen"
         anchor="como-leer"
         title="Fuentes y cobertura"
-        lead="Cada fila dice cuántos avisos leyó esa fuente en la última corrida, contando los seis directorios de tecnología."
+        lead="Cada fila dice cuántos avisos leyó esa fuente en la última corrida, contando todos los directorios que salen de esa misma lectura."
         :total="payload.total.toLocaleString('es-UY')"
         total-label="Avisos en esta página"
         :total-note="readAt ? `Última lectura el ${readAt}` : undefined"
@@ -133,8 +135,12 @@ const config = TECNOLOGIA_PAGES[props.category]
 const copy = TECNOLOGIA_COPY[props.category]
 const NOTES = [
   'Son precios pedidos en avisos vigentes, no precios de venta cerrados, y no están todos los que hay en Uruguay.',
-  'El modelo, la memoria y la pantalla son lo que dice el título. No los verificamos.',
-  'Los juegos, fundas, controles, correas y repuestos quedan afuera, por lo que dicen y por un precio mínimo de cada tipo.',
+  config.vehicle
+    ? 'La marca, el modelo y la cilindrada son lo que dice el título. No los verificamos.'
+    : 'El modelo, la memoria y la pantalla son lo que dice el título. No los verificamos.',
+  config.vehicle
+    ? 'Los repuestos, cascos, cubiertas, trailers y juguetes a batería quedan afuera, por lo que dicen y por un precio mínimo de cada tipo.'
+    : 'Los juegos, fundas, controles, correas y repuestos quedan afuera, por lo que dicen y por un precio mínimo de cada tipo.',
   'Un aviso que nadie volvió a ver en tres días sale de la lista.',
   'No publicamos el nombre ni el teléfono del vendedor particular: el enlace va al aviso original.',
 ] as const
@@ -154,11 +160,22 @@ const crumbs = computed(() => [
 ])
 
 const siblings = computed(() =>
-  [
-    ...Object.values(TECNOLOGIA_PAGES).filter(page => page.path !== config.path),
-    { name: 'Celulares', path: '/celulares-uruguay' },
-    { name: 'Computadoras', path: '/computadoras-usadas-uruguay' },
-  ].map(page => ({ to: localePath(page.path), href: page.path, label: page.name }))
+  (config.vehicle
+    ? [
+        { name: 'Motos usadas', path: '/motos-usadas-uruguay' },
+        { name: 'Autos usados', path: '/autos-usados-uruguay' },
+        { name: 'Cortadoras de césped y tractores', path: '/cortadoras-de-cesped-uruguay' },
+        { name: 'Bicicletas eléctricas', path: '/bicicletas-electricas-uruguay' },
+        { name: 'Monopatines eléctricos', path: '/monopatines-electricos-uruguay' },
+      ]
+    : [
+        ...Object.values(TECNOLOGIA_PAGES).filter(
+          page => page.path !== config.path && !page.vehicle
+        ),
+        { name: 'Celulares', path: '/celulares-uruguay' },
+        { name: 'Computadoras', path: '/computadoras-usadas-uruguay' },
+      ]
+  ).map(page => ({ to: localePath(page.path), href: page.path, label: page.name }))
 )
 
 const longDate = (iso: string): string =>
