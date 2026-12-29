@@ -144,7 +144,7 @@ export const TECNOLOGIA_LANDINGS: Readonly<Record<TecnologiaCategory, readonly S
       ),
       monitor(
         '24-pulgadas',
-        'Monitores de 24 pulgadas',
+        'Monitores 24 pulgadas',
         'monitores de 24 pulgadas',
         { pantalla: '24' },
         'De 23 a 25 pulgadas: el tamaño más común para un escritorio. Acá Full HD se ve bien.',
@@ -152,7 +152,7 @@ export const TECNOLOGIA_LANDINGS: Readonly<Record<TecnologiaCategory, readonly S
       ),
       monitor(
         '27-pulgadas',
-        'Monitores de 27 pulgadas',
+        'Monitores 27 pulgadas',
         'monitores de 27 pulgadas',
         { pantalla: '27' },
         'De 26 a 28 pulgadas. En este tamaño conviene 2K: con Full HD las letras se ven gruesas de cerca.',

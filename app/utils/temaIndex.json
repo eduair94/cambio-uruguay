@@ -79,7 +79,7 @@
         },
         {
           "to": "/casas-de-cambio-habilitadas-bcu",
-          "label": "Casas de cambio habilitadas por el BCU"
+          "label": "Casas habilitadas por el BCU"
         },
         {
           "to": "/donde-conseguir-monedas-uruguay",
@@ -197,11 +197,11 @@
       "resources": [
         {
           "to": "/impuesto-temu-uruguay",
-          "label": "Impuesto Temu: la cuenta de cada compra"
+          "label": "Impuesto Temu"
         },
         {
           "to": "/declarar-compra-exterior-uruguay",
-          "label": "Cómo declarar una compra del exterior"
+          "label": "Declarar una compra del exterior"
         },
         {
           "to": "/couriers-uruguay",
@@ -242,6 +242,30 @@
         {
           "to": "/celulares-uruguay",
           "label": "Precio de celulares"
+        },
+        {
+          "to": "/consolas-uruguay",
+          "label": "Consolas"
+        },
+        {
+          "to": "/tablets-uruguay",
+          "label": "Tablets"
+        },
+        {
+          "to": "/monitores-uruguay",
+          "label": "Monitores"
+        },
+        {
+          "to": "/smartwatches-uruguay",
+          "label": "Smartwatches"
+        },
+        {
+          "to": "/lectores-de-libros-uruguay",
+          "label": "Lectores de libros"
+        },
+        {
+          "to": "/proyectores-uruguay",
+          "label": "Proyectores"
         },
         {
           "to": "/computadoras-usadas-uruguay",
@@ -345,7 +369,7 @@
       "resources": [
         {
           "to": "/actualidad",
-          "label": "Actualidad: qué cambia y cómo te afecta"
+          "label": "Actualidad"
         },
         {
           "to": "/termometro-del-mercado-uruguay",
@@ -687,7 +711,7 @@
         },
         {
           "to": "/oportunidades-compra-para-alquilar-uruguay",
-          "label": "Oportunidades de compra para alquilar"
+          "label": "Comprar para alquilar"
         },
         {
           "to": "/terrenos-en-venta-uruguay",
@@ -871,7 +895,7 @@
         },
         {
           "to": "/uruguay-abraza-asignacion-unificada",
-          "label": "Uruguay Abraza (asignación unificada)"
+          "label": "Uruguay Abraza"
         },
         {
           "to": "/bono-escolar-uruguay",

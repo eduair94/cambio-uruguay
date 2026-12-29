@@ -186,7 +186,7 @@ const hubs: readonly GuideHub[] = [
         to: '/casas-de-cambio-en-el-interior-uruguay',
       },
       {
-        label: 'Casas de cambio habilitadas por el BCU',
+        label: 'Casas habilitadas por el BCU',
         description: 'El registro del Banco Central entero, con las que no publican su cotización.',
         to: '/casas-de-cambio-habilitadas-bcu',
       },
@@ -254,12 +254,12 @@ const hubs: readonly GuideHub[] = [
         // El nombre con el que la gente busca este régimen. La guía homónima del catálogo lo
         // EXPLICA; esta página lo CALCULA (cuatro compras resueltas por el mismo motor que la
         // calculadora), así que las etiquetas se separan a propósito.
-        label: 'Impuesto Temu: la cuenta de cada compra',
+        label: 'Impuesto Temu',
         description: 'Cuatro compras calculadas y el mínimo de US$ 20 de IVA por envío postal.',
         to: '/impuesto-temu-uruguay',
       },
       {
-        label: 'Cómo declarar una compra del exterior',
+        label: 'Declarar una compra del exterior',
         description: 'Correo, courier, Amazon Global, Temu y régimen general.',
         to: '/declarar-compra-exterior-uruguay',
       },
@@ -319,6 +319,37 @@ const hubs: readonly GuideHub[] = [
         description:
           'Cuánto sale cada modelo en Uruguay y cuánto costaría traerlo de Estados Unidos.',
         to: '/celulares-uruguay',
+      },
+      {
+        label: 'Consolas',
+        description:
+          'PlayStation, Xbox y Nintendo, nuevas y usadas, con lo que se pide por cada una.',
+        to: '/consolas-uruguay',
+      },
+      {
+        label: 'Tablets',
+        description: 'iPad, Galaxy Tab y otras, nuevas y usadas, por modelo y memoria.',
+        to: '/tablets-uruguay',
+      },
+      {
+        label: 'Monitores',
+        description: 'Por pulgadas, Hz y resolución, nuevos y usados.',
+        to: '/monitores-uruguay',
+      },
+      {
+        label: 'Smartwatches',
+        description: 'Apple Watch, Galaxy Watch, Garmin y otros, nuevos y usados.',
+        to: '/smartwatches-uruguay',
+      },
+      {
+        label: 'Lectores de libros',
+        description: 'Kindle, Kobo y otros, con el precio de cada aviso.',
+        to: '/lectores-de-libros-uruguay',
+      },
+      {
+        label: 'Proyectores',
+        description: 'Para cine en casa y oficina, y miniproyectores.',
+        to: '/proyectores-uruguay',
       },
       {
         label: 'Computadoras usadas',
@@ -422,7 +453,7 @@ const hubs: readonly GuideHub[] = [
     ],
     resources: [
       {
-        label: 'Actualidad: qué cambia y cómo te afecta',
+        label: 'Actualidad',
         description: 'Aumentos, leyes y servicios que cambian, con la cuenta para tu bolsillo.',
         to: '/actualidad',
       },
@@ -789,7 +820,7 @@ const hubs: readonly GuideHub[] = [
         to: '/venta-viviendas-uruguay',
       },
       {
-        label: 'Oportunidades de compra para alquilar',
+        label: 'Comprar para alquilar',
         description: 'Viviendas en venta que alquiladas dejan más que lo usual en su zona.',
         to: '/oportunidades-compra-para-alquilar-uruguay',
       },
@@ -1016,7 +1047,7 @@ const hubs: readonly GuideHub[] = [
         to: '/licencia-por-maternidad-y-paternidad-uruguay',
       },
       {
-        label: 'Uruguay Abraza (asignación unificada)',
+        label: 'Uruguay Abraza',
         description: 'Quién la cobra desde 2027, cuánto paga y cuándo.',
         to: '/uruguay-abraza-asignacion-unificada',
       },

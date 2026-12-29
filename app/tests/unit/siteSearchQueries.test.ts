@@ -116,13 +116,14 @@ describe('el primer resultado es la página que contesta', () => {
   })
 
   it('la marca de un celular en otra cosa no abre los celulares', () => {
-    for (const query of [
-      'monitor samsung',
-      'tablet samsung',
-      'reloj xiaomi',
-      'auriculares samsung',
-    ])
-      expect(searchSiteNav(query, 5).map(hit => hit.path)).toEqual([])
+    expect(searchSiteNav('auriculares samsung', 5).map(hit => hit.path)).toEqual([])
+    for (const [query, page] of [
+      ['monitor samsung', '/monitores-uruguay'],
+      ['tablet samsung', '/tablets-uruguay'],
+      ['reloj xiaomi', '/smartwatches-uruguay'],
+    ] as const)
+      for (const hit of searchSiteNav(query, 5))
+        expect(hit.path.startsWith(page), hit.path).toBe(true)
   })
 
   it('la publicidad del sitio no encabeza una búsqueda de tarifas de un servicio', () => {

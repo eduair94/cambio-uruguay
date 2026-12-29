@@ -11,6 +11,7 @@ import {
   directoriosPorFamilia,
 } from '../../utils/directorios'
 import { navRoutes } from '../../utils/siteNav'
+import { TECNOLOGIA_PAGES } from '../../utils/tecnologia'
 
 const PAGES_DIR = join(__dirname, '..', '..', 'pages')
 const API_ROUTE = join(__dirname, '..', '..', 'server', 'api', 'directorios.get.ts')
@@ -87,8 +88,8 @@ describe('el registro de directorios', () => {
     expect(DIRECTORIOS_CON_CIFRA).toHaveLength(DIRECTORIOS.length - sinCifra.length)
   })
 
-  // Las migas de cada directorio pasan por el hub: Inicio › Directorios › Celulares. Cuatro páginas
-  // delegan todo su contenido a un componente, y es el componente el que arma las migas.
+  // Las migas de cada directorio pasan por el hub: Inicio › Directorios › Celulares. Hay páginas
+  // que delegan todo su contenido a un componente, y es el componente el que arma las migas.
   it('cada página de directorio lleva el eslabón del hub en sus migas', () => {
     const component = (file: string) => join(__dirname, '..', '..', 'components', file)
     const delegated: Record<string, string> = {
@@ -98,6 +99,8 @@ describe('el registro de directorios', () => {
       '/computadoras-usadas-uruguay': component('computadoras/Directory.vue'),
       '/casas-de-cambio': component('CasasComparativa.vue'),
     }
+    for (const page of Object.values(TECNOLOGIA_PAGES))
+      delegated[page.path] = component('tecnologia/Page.vue')
     const routes = [...DIRECTORIOS.map(entry => entry.to), '/bicicletas-electricas-uruguay']
     for (const route of routes) {
       const base = join(PAGES_DIR, ...route.split('/').filter(Boolean))
