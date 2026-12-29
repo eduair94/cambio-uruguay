@@ -847,8 +847,10 @@ useSchemaOrg([
    en 56 páginas, py-8 py-md-12 en 43), más los 16 de las migas cuando abren la página: medido en
    producción el 2026-09-22, el texto de las migas de /celulares-uruguay quedaba a 67 px de la
    barra y el H1 a 115, y la miga estaba más lejos de la barra que del título al que pertenece.
-   Ahora el primer contenedor lleva 16 y las migas que lo abren 0: 12 del layout + 16 = 28, el
-   mismo margen que el contenido tiene a los costados (DESIGN.md → "The Layout Owns The Top Rule").
+   Ahora el primer contenedor lleva 4 y las migas que lo abren 0: 12 del layout + 4 = 16, el mismo
+   hueco que deja la barra de la familia cuando está (DESIGN.md → "The Layout Owns The Top Rule").
+   Hasta el 29/12/2026 eran 16 + 12 = 28, más 16 de <PageHead> en escritorio: 44 px entre la barra y
+   el título, que el dueño vio de más en todo el sitio.
    Es el mismo mecanismo con el que FamiliaNav.vue anula el padding del contenedor que la sigue;
    cuando la barra está, ella es la primera hija y esta regla no toca nada. En un bloque SIN scope
    porque el contenedor es de la página y no lleva el atributo del layout (con scope la regla
@@ -856,10 +858,10 @@ useSchemaOrg([
    `tests/unit/layoutTop.test.ts` lo vigila. */
 .container_custom > .v-container:first-child,
 .container_custom > :first-child:not(.v-container) > .v-container:first-child {
-  padding-top: 16px !important;
+  padding-top: 4px !important;
 }
 /* La ficha de un aviso abre con su renglón de 44 px (listing/Topbar.vue), que ya trae aire propio: en
-   el teléfono, 16 más sólo bajaban la foto. */
+   el teléfono, sumarle más sólo bajaba la foto. */
 @media (max-width: 599.98px) {
   .container_custom > .v-container:first-child:has(.listing-topbar) {
     padding-top: 0 !important;

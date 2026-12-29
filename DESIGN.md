@@ -449,8 +449,10 @@ one exception a page declares, and only as a flag the layout reads (The Director
 `app/tests/unit/pageContainer.test.ts` reads the source; `npm run audit:gutters` reads the rendered
 result.
 
-**The Layout Owns The Top Rule.** The same 28px holds above the page: the layout's 12px plus a
-16px first container, so content starts the same distance from the app bar as from the edge. The
+**The Layout Owns The Top Rule.** 16px above the page: the layout's 12px plus a 4px first container,
+the same gap the family bar leaves when it is there. It was 28 (12 + 16, the page's side margin), plus
+16 more that `PageHead` added from 960px: 44px between the bar and the title, which the owner read as
+too much on every page (2026-12-29). A head never adds its own top padding. The
 page's own `py-*` no longer reaches the top — each page had chosen 16, 24, 32, 40 or 48 (56 pages
 shipped `py-6 py-md-10`, 43 shipped `py-8 py-md-12`) and a breadcrumb added Vuetify's 16 on top,
 so on 2026-09-22 the crumbs of `/celulares-uruguay` sat 67px under the bar and the H1 at 115: the

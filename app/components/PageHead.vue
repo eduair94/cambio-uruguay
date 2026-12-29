@@ -135,12 +135,4 @@ withDefaults(
     padding-inline-end: 0;
   }
 }
-@media (min-width: 960px) {
-  .page-head {
-    padding-top: var(--cu-space-4);
-  }
-  .page-head__share {
-    top: calc(var(--cu-space-4) - 8px);
-  }
-}
 </style>
