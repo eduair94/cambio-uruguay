@@ -36,6 +36,8 @@ import {
   giveUp,
   interfaceFiles,
   interfaceTier,
+  nextWaiting,
+  sitemapLocPaths,
   translationGroups,
   translationOrder,
 } from './lib/autotranslate-plan.mjs'
@@ -106,15 +108,7 @@ async function sitemapPaths() {
   })
   if (!response.ok) throw new Error(`es-ES sitemap: HTTP ${response.status}`)
   const xml = await response.text()
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
-    .map(match => {
-      try {
-        return new URL(match[1]).pathname.replace(/(.)\/+$/, '$1')
-      } catch {
-        return null
-      }
-    })
-    .filter(Boolean)
+  return sitemapLocPaths(xml)
 }
 
 async function segmentsOf(path) {
@@ -276,7 +270,10 @@ async function main() {
     // A page reserved by the change log cannot be announced until its window closes, so the
     // new pages that can go out now come first (266 reserved routes on the first production run).
     const reserved = path => (isEmbargoed(path, routes) ? 1 : 0)
-    const candidates = crawlOrder(await sitemapPaths(), known, {
+    const waiting = new Map((await configCol.findOne({ _id: 'waiting' }))?.pages ?? [])
+    const paths = (await sitemapPaths()).filter(path => !(waiting.get(path) > Date.now()))
+    const unread = { gone: [], failed: [] }
+    const candidates = crawlOrder(paths, known, {
       stale,
       isReserved: path => reserved(path) === 1,
     }).slice(0, CRAWL)
@@ -288,11 +285,14 @@ async function main() {
         segments = await segmentsOf(path)
       } catch (error) {
         log('crawl failed', path, error.message)
-        await pagesCol.updateOne({ _id: path }, { $set: { failedAt: new Date() } })
+        if (known.has(path)) {
+          await pagesCol.updateOne({ _id: path }, { $set: { failedAt: new Date() } })
+        } else unread.failed.push(path)
         continue
       }
       if (segments === null) {
         await pagesCol.deleteOne({ _id: path })
+        unread.gone.push(path)
         continue
       }
       await saveSources(sourcesCol, segments)
@@ -306,6 +306,13 @@ async function main() {
       )
       crawled++
     }
+    // A sitemap entry that answers 404 is a defect of the sitemap: say which one.
+    if (unread.gone.length) log('in the sitemap but 404:', unread.gone.join(' '))
+    await configCol.updateOne(
+      { _id: 'waiting' },
+      { $set: { pages: [...nextWaiting(waiting, unread, Date.now())], at: new Date() } },
+      { upsert: true }
+    )
 
     let interfaceRows = []
     try {

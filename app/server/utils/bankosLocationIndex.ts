@@ -10,7 +10,7 @@
 // Lanza si la base no contesta: el sitemap lo marca incompleto en vez de publicar una lista vacía.
 import { connectDb } from './db'
 import { BankosBrandInfoModel } from '../models/BankosBrandInfo'
-import { bankosCatalogIndex } from './bankosCatalogIndex'
+import { bankosCatalogIndex, offersAtLocation } from './bankosCatalogIndex'
 import { cachedBankosAddresses } from './bankosLocationAddress'
 import { locationPageIndexable, resolveLocationAddress } from '../../utils/bankosSeo'
 
@@ -19,9 +19,21 @@ const DB_TIMEOUT_MS = 8000
 const str = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() ? value.trim() : null
 
-/** Los ids de local cuya página es indexable, en el orden del catálogo. */
-export async function loadIndexableBankosLocationIds(catalogData: object): Promise<string[]> {
-  const index = bankosCatalogIndex(catalogData)
+/**
+ * Los ids de local cuya página es indexable, en el orden del catálogo.
+ *
+ * Sale del catálogo COMPLETO, que es el que lee la página, y no de Bankos solo: el contraste con la
+ * ficha oficial de cada emisor saca locales que Bankos sigue publicando, y el sitemap declaraba diez
+ * que contestaban 404 (29/12/2026). Los de la segunda fuente los descarta `locationPageIndexable`.
+ *
+ * @param catalogData el catálogo que muestra la página (`getDiscountCatalog().catalog.data`).
+ * @param bankosData  Bankos solo (`getDiscountCatalog().bankosData`).
+ */
+export async function loadIndexableBankosLocationIds(
+  catalogData: object,
+  bankosData: object
+): Promise<string[]> {
+  const index = bankosCatalogIndex(catalogData, bankosData)
   await connectDb()
   const docs = await BankosBrandInfoModel.find(
     { status: 'ok' },
@@ -35,10 +47,10 @@ export async function loadIndexableBankosLocationIds(catalogData: object): Promi
     if (doc.brandId && summary) infoByBrand.set(doc.brandId, { summary, address: str(doc.address) })
   }
 
-  // Sólo locales que la ruta /api/bankos/location/<id> contesta (marca con emisores) y cuya marca
-  // tiene ficha: los demás no pueden ser indexables y no vale la pena leer su dirección.
+  // Sólo locales que la ruta /api/bankos/location/<id> contesta (algún emisor descuenta AHÍ) y cuya
+  // marca tiene ficha: los demás no pueden ser indexables y no vale la pena leer su dirección.
   const candidates = index.points.filter(
-    p => infoByBrand.has(p.brandId) && (index.rowByBrand.get(p.brandId)?.offers.length ?? 0) > 0
+    p => infoByBrand.has(p.brandId) && offersAtLocation(index, p.brandId, p.locationId).length > 0
   )
   if (!candidates.length) return []
   const stored = await cachedBankosAddresses(candidates, {
@@ -55,7 +67,7 @@ export async function loadIndexableBankosLocationIds(catalogData: object): Promi
         brandAddress: info.address,
         geocodedAddress: hit?.status === 'ok' ? hit.address : null,
       })
-      return locationPageIndexable({ brandSummary: info.summary, address })
+      return locationPageIndexable({ brandSummary: info.summary, address, source: p.source })
     })
     .map(p => p.locationId)
 }

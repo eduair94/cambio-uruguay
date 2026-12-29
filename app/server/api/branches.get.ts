@@ -122,6 +122,9 @@ export default defineCachedEventHandler(
     const usd: Record<string, { buy: number; sell: number }> = {}
     for (const row of rows ?? []) {
       if (!row?.origin || !row.code || row.isInterBank) continue
+      // The central bank publishes a reference and sells no currency to the public. `useApiService`
+      // marks its rows as interbank, so `/casa/bcu/euro` was a 404 the sitemap kept declaring.
+      if (row.origin === 'bcu') continue
       if (String(row.type ?? '').toUpperCase() === 'INTERBANCARIO') continue
       if (!(Number(row.buy) > 0) || !(Number(row.sell) > 0)) continue
       const codes = quotes[row.origin] ?? (quotes[row.origin] = [])

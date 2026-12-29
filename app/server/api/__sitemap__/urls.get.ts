@@ -24,7 +24,7 @@ import { cardGuideSlugs, entityPageSlugs } from '../../../utils/entityPageSlugs'
 import { bankPageSlugs, categoryPageSlugs } from '../../../utils/bankosPages'
 import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
 import { reduceBrands, type BrandsRawData } from '../../../utils/bankosBrands'
-import { getRawCatalog } from '../../utils/bankos'
+import { getDiscountCatalog, getRawCatalog } from '../../utils/bankos'
 import { contentCatalog } from '../../utils/liveContent'
 import { loadIndexableBankosLocationIds } from '../../utils/bankosLocationIndex'
 import { BANKOS_HUB_PATH } from '../../../utils/bankosBrandDetail'
@@ -314,7 +314,8 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     // Sin `lastmod` por el mismo motivo que las marcas: ni el catálogo ni la ficha dicen cuándo
     // cambió lo que la página muestra (la ficha se relee cada 180 días aunque no cambie nada).
     try {
-      const ids = await loadIndexableBankosLocationIds(catalog.data)
+      const full = await getDiscountCatalog()
+      const ids = await loadIndexableBankosLocationIds(full.catalog.data, full.bankosData)
       // El id va SIN codificar: el módulo codifica la ruta al escribir el XML (ufo `encodePath`),
       // y con `bankosLocationPath` (que ya codifica) `pet+-001` salía `pet%252B-001`, un 404.
       ids.forEach(id =>

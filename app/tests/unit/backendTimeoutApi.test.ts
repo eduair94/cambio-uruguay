@@ -57,6 +57,23 @@ describe('un backend que no contesta a tiempo', () => {
     await expect(routes.articles({})).rejects.toMatchObject({ statusCode: 502 })
   })
 
+  // El sitemap declaraba /casa/bcu/euro y siete más, y la página contestaba 404.
+  it('el Banco Central no figura entre las casas que cotizan', async () => {
+    const quote = { code: 'EUR', type: 'BILLETE', buy: 45, sell: 47 }
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === '/locations') return []
+      if (url === '/localData') return { bcu: { name: 'BCU' }, brou: { name: 'BROU' } }
+      return [
+        { ...quote, origin: 'bcu' },
+        { ...quote, origin: 'bcu', code: 'USD' },
+        { ...quote, origin: 'brou' },
+      ]
+    })
+    const directory = await branches({})
+    expect(directory).toMatchObject({ quotesUsd: [], quotes: { brou: ['EUR'] }, usd: {} })
+    expect(Object.keys((directory as { casas: object }).casas)).toContain('bcu')
+  })
+
   it('el segundo intento alcanza', async () => {
     const detail = { day: '2026-12-28', article: { name: 'Arroz' }, rows: [] }
     fetchMock.mockRejectedValueOnce(timedOut).mockResolvedValueOnce(detail)

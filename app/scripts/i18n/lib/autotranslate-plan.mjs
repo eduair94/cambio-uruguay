@@ -58,6 +58,44 @@ export function interfaceFiles(listing) {
   return files
 }
 
+const XML_ENTITIES = { amp: '&', apos: "'", quot: '"', lt: '<', gt: '>' }
+
+/** The paths a sitemap declares, without a trailing slash. A `<loc>` is XML: `&apos;` is a quote. */
+export function sitemapLocPaths(xml) {
+  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map(match => {
+      try {
+        const url = match[1]
+          .trim()
+          .replace(/&(amp|apos|quot|lt|gt);/g, (_, name) => XML_ENTITIES[name])
+        return new URL(url).pathname.replace(/(.)\/+$/, '$1')
+      } catch {
+        return null
+      }
+    })
+    .filter(Boolean)
+}
+
+/** How long a page the job could not read, and never had read, waits before it is asked again. */
+const UNREAD_WAIT_MS = { gone: 24 * 3_600_000, failed: 3_600_000 }
+
+/**
+ * The pages left out of the next runs, `path → until`. A page that was never read heads the queue,
+ * so one that answers 404 (or an error) headed EVERY run: 19 dead sitemap entries took 19 of the 50
+ * readings of each one (2026-12-29).
+ *
+ * @param {Map<string, number>} waiting what the previous runs left
+ * @param {{ gone: string[], failed: string[] }} unread the pages of this run with nothing to keep
+ * @param {number} now
+ * @returns {Map<string, number>} the ones still waiting, with this run's added
+ */
+export function nextWaiting(waiting, unread, now) {
+  const next = new Map([...waiting].filter(([, until]) => until > now))
+  for (const path of unread.gone) next.set(path, now + UNREAD_WAIT_MS.gone)
+  for (const path of unread.failed) next.set(path, now + UNREAD_WAIT_MS.failed)
+  return next
+}
+
 const lastTried = page =>
   Math.max(new Date(page?.at ?? 0).getTime(), new Date(page?.failedAt ?? 0).getTime())
 

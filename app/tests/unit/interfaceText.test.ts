@@ -13,6 +13,8 @@ import {
   crawlOrder,
   interfaceFiles,
   interfaceTier,
+  nextWaiting,
+  sitemapLocPaths,
   translationGroups,
 } from '../../scripts/i18n/lib/autotranslate-plan.mjs'
 import { normalizeText, segmentKey } from '~/utils/autoTranslate'
@@ -219,6 +221,29 @@ describe('qué lee el trabajo y cuándo', () => {
     known.set('/precio/c', { ...known.get('/precio/c')!, failedAt: new Date() })
     const after = crawlOrder([...known.keys()], known, { stale: 0, isReserved: () => false })
     expect((after as Array<{ path: string }>).at(-1)!.path).toBe('/precio/c')
+  })
+
+  it('una página del mapa del sitio que da 404 espera un día; una que falló, una hora', () => {
+    const hour = 3_600_000
+    const first: Map<string, number> = nextWaiting(
+      new Map(),
+      { gone: ['/muerta'], failed: ['/caida'] },
+      0
+    )
+    expect([...first]).toEqual([
+      ['/muerta', 24 * hour],
+      ['/caida', hour],
+    ])
+    expect([...nextWaiting(first, { gone: [], failed: [] }, 2 * hour).keys()]).toEqual(['/muerta'])
+    expect(nextWaiting(first, { gone: [], failed: [] }, 24 * hour).size).toBe(0)
+  })
+
+  it('el mapa del sitio es XML: un apóstrofo viene escapado', () => {
+    expect(
+      sitemapLocPaths(
+        '<url><loc>https://x.uy/local/gimnasial&apos;avenir-001</loc></url><url><loc>https://x.uy/a&amp;b/</loc></url><loc>https://x.uy/</loc>'
+      )
+    ).toEqual(["/local/gimnasial'avenir-001", '/a&b', '/'])
   })
 })
 
