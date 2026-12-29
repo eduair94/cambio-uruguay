@@ -1,6 +1,6 @@
 import type { YieldModel } from "../propertyyield/estimate";
 import { quantile } from "../marketseries/stats";
-import { comparable, compareLots } from "./compare";
+import { comparable, compareLots, dollarsInPesos } from "./compare";
 import { growthOf } from "./growth";
 import { landRow, sellerOf, type LandRefusal, type LandStored } from "./project";
 import { rentCase } from "./rent";
@@ -105,15 +105,19 @@ function zoneTable(rows: readonly LandRow[], sellers: ReadonlyMap<string, string
 
 /** Reads, places and compares every stored advert. Pure: the job reads, this decides, the store writes. */
 export function draftLandCatalog(input: LandCatalogInput): LandDraft {
-  const rows: LandRow[] = [], sellers = new Map<string, string>(), refused: LandCatalogMeta["refused"] = {};
+  const read: LandRow[] = [], sellers = new Map<string, string>(), refused: LandCatalogMeta["refused"] = {};
   for (const stored of input.stored) {
     const row = landRow(stored, input.now, input.usdUyu);
     if (typeof row === "string") { refused[row] = (refused[row] ?? 0) + 1; continue; }
-    rows.push(row);
+    read.push(row);
     sellers.set(row.key, sellerOf(stored.listing));
   }
-  placeRows(rows);
-  markTitlePlaces(rows);
+  placeRows(read);
+  markTitlePlaces(read);
+  // Before the rest are compared: a wrong price must not be anybody's reference.
+  const inPesos = compareLots(read, sellers, read.filter(row => row.price.currency === "UYU"));
+  const rows = read.filter(row => !dollarsInPesos(row, inPesos.get(row.key)));
+  if (rows.length < read.length) refused.currency = read.length - rows.length;
   markTwins(rows);
   const comparisons = compareLots(rows, sellers);
   for (const row of rows) {

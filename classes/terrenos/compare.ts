@@ -34,6 +34,21 @@ interface Lot {
   twin: string;
 }
 
+/** A price in pesos this far below what similar land asks is a price in dollars: the two are 40 times apart. */
+const PESOS_GAP_PCT = 85;
+/** Without anything to compare it with: no whole farm is offered for less. */
+const FARM_MIN_USD = 10_000;
+
+/**
+ * Dollars typed with the portal's peso sign: on 2026-12-28 the eleven cheapest adverts in pesos were
+ * all that ("$ 790.000" for five hectares with a six-bedroom house), and "cheapest first" opened with
+ * them. The advert leaves the directory; its price is not guessed.
+ */
+export function dollarsInPesos(row: LandRow, compare: LandComparison | undefined): boolean {
+  if (row.price.currency !== "UYU") return false;
+  return compare ? compare.gapPct >= PESOS_GAP_PCT : row.kind !== "terreno" && row.price.usd < FARM_MIN_USD;
+}
+
 const SEA = { front: 0, "200": 1, "500": 2, "1000": 3 } as const;
 
 /** Surfaces compared, by kind. A "campo" is priced by its soil, which no advert states well enough. */
@@ -111,8 +126,8 @@ function compareLot(target: Lot, pool: readonly Lot[]): LandComparison | null {
   };
 }
 
-/** Comparison of every land that can have one, by row key. `sellers` gives each advert's publisher. */
-export function compareLots(rows: readonly LandRow[], sellers: ReadonlyMap<string, string>): Map<string, LandComparison> {
+/** Comparison with `rows` of every one of `targets` that can have one, by row key. `sellers` gives each advert's publisher. */
+export function compareLots(rows: readonly LandRow[], sellers: ReadonlyMap<string, string>, targets = rows): Map<string, LandComparison> {
   const pools = new Map<string, Lot[]>(), all: Lot[] = [];
   for (const row of rows) {
     if (!comparable(row)) continue;
@@ -125,7 +140,7 @@ export function compareLots(rows: readonly LandRow[], sellers: ReadonlyMap<strin
   }
   const found = new Map<string, LandComparison>();
   // A lot with a building or with a condition is still worth comparing with bare land: the caller decides.
-  for (const row of rows) {
+  for (const row of targets) {
     if (!measurable(row)) continue;
     const target = lot(row, sellers.get(row.key) ?? row.key);
     const result = compareLot(target, [...new Set([...(pools.get(target.parent) ?? []), ...(pools.get(target.zone) ?? [])])]);

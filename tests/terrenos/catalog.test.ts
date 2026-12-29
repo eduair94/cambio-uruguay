@@ -92,6 +92,22 @@ describe("the place", () => {
   });
 });
 
+describe("dollars typed as pesos", () => {
+  const farm = (over: Partial<LandReading>) => reading({ id: "infocasas:1", rural: true, title: "Chacra de 5 hectáreas", declared: 50_000, place: "Pueblo Solo", ...over });
+  it("leave the directory, and stop being a reference", () => {
+    const { rows, meta } = build([...around(), cheap({ amount: 200_000, currency: "UYU" }), cheap({ id: "infocasas:2", amount: 62_000 * 40, currency: "UYU" })]);
+    expect(meta.refused).toEqual({ currency: 1 });
+    expect(rows.map(row => row.key)).not.toContain("infocasas-1");
+    expect(find(rows, "infocasas:2").price).toMatchObject({ usd: 62_000, currency: "UYU" });
+    expect(rows.flatMap(row => row.compare?.keys ?? [])).not.toContain("infocasas-1");
+  });
+  it("with nothing to compare, only a farm nobody would sell at that price leaves", () => {
+    expect(build([farm({ amount: 350_000, currency: "UYU" })]).meta.refused).toEqual({ currency: 1 });
+    expect(build([farm({ amount: 4_000_000, currency: "UYU" })]).rows).toHaveLength(1);
+    expect(build([reading({ place: "Pueblo Solo", amount: 250_000, currency: "UYU" })]).rows).toHaveLength(1);
+  });
+});
+
 describe("the directory", () => {
   it("puts opportunities first and shows one of two equal adverts", () => {
     const twin = cheap({ id: "infocasas:3" });
