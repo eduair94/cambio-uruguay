@@ -78,6 +78,17 @@ const wordsOf = (text: string) =>
     .map(singular)
 const contentWords = (text: string) => wordsOf(text).filter(word => !SALE_WORDS.has(word))
 
+const LANDING_BY_PATH = new Map(SEARCH_LANDINGS.map(landing => [landing.path, landing]))
+
+/**
+ * «honda» is a car before it is a motorbike: a brand of both opens the cars, and the page of the
+ * motorbikes would put them back on top. Only these two directories share their brands.
+ */
+const CARS = '/autos-usados-uruguay'
+const MOTORBIKES = '/motos-usadas-uruguay'
+
+const compact = (text: string) => fold(text).replace(/[^a-z0-9]/g, '')
+
 /** The query asks for this search page and not for its directory: it says its filters or its name. */
 function namesLanding(query: string, landing: SearchLanding, hubTitle: string): boolean {
   const asked = new Set(wordsOf(query))
@@ -85,43 +96,71 @@ function namesLanding(query: string, landing: SearchLanding, hubTitle: string): 
   return (
     wordsOf(Object.values(landing.filters).join(' ')).every(word => asked.has(word)) ||
     contentWords(landing.name).every(word => known.has(word)) ||
-    !!landing.keywords?.some(keyword => fold(keyword) === fold(query))
+    // «minipc» is «mini PC».
+    [landing.name, Object.values(landing.filters).join(''), ...(landing.keywords ?? [])].some(
+      name => compact(name) === compact(query)
+    )
   )
 }
 
-const LANDING_BY_PATH = new Map(SEARCH_LANDINGS.map(landing => [landing.path, landing]))
+/** The filters the words of the query became in this directory, without the free text. */
+const filtersOf = (link: DirectoryLink | undefined) =>
+  [...new URLSearchParams(link?.search ?? '').keys()].filter(key => key !== 'q')
 
 /**
  * The same rule for the search pages of a directory. «motos» and «cortacésped» name all of them, by
  * the title of the directory or by its keywords, so the directory goes before «Motos Honda usadas»;
  * «motos honda» names one, and there the search page wins.
+ *
+ * A search page can also match by its lead alone: «moto en venta» found the Motorola phones. When the
+ * words name a directory (`links`), a page that does not answer them is left out and the directory,
+ * with its filters set, is the answer.
  */
-function directoriesFirst(query: string, results: readonly SearchResult[]): SearchResult[] {
-  const byPath = new Map(results.map(result => [result.doc.to, result]))
-  const words = contentWords(query)
-  return results.map(result => {
-    const landing = LANDING_BY_PATH.get(result.doc.to ?? '')
-    const hub = landing && byPath.get(searchLandingDirectory(landing.path))
-    if (!hub || hub === result || namesLanding(query, landing, hub.doc.title)) return result
-    const hubWords = wordsOf(`${hub.doc.title} ${hub.doc.keywords.join(' ')}`)
-    if (!words.every(word => hubWords.some(part => part.startsWith(word)))) return result
-    return { ...result, score: Math.min(result.score, hub.score - 1, PLACE_SCORE_MAX) }
-  })
-}
-
-/**
- * «honda» is a car before it is a motorbike, and the order of the directories says so. A search page
- * of a directory that is not the first one would put the motorbikes back on top.
- */
-function withoutLesserLandings(
+function rankLandings(
+  query: string,
   results: readonly SearchResult[],
+  docs: readonly SearchDoc[],
   links: readonly DirectoryLink[]
 ): SearchResult[] {
-  const lesser = new Set(links.slice(1).map(link => link.path))
-  lesser.delete(links[0]?.path ?? '')
-  return results.filter(
-    ({ doc }) => !LANDING_BY_PATH.has(doc.to ?? '') || !lesser.has(searchLandingDirectory(doc.to!))
-  )
+  if (!results.some(({ doc }) => LANDING_BY_PATH.has(doc.to ?? ''))) return [...results]
+  const scores = new Map(results.map(({ doc, score }) => [doc.to, score]))
+  const hubs = new Map(docs.map(doc => [doc.to, doc]))
+  const words = contentWords(query)
+  const carsFirst = links[0]?.path === CARS && links.some(link => link.path === MOTORBIKES)
+
+  return results.flatMap(result => {
+    const landing = LANDING_BY_PATH.get(result.doc.to ?? '')
+    if (!landing) return [result]
+    const directory = searchLandingDirectory(landing.path)
+    if (directory === landing.path) return [result]
+    if (carsFirst && directory === MOTORBIKES) return []
+
+    const hub = hubs.get(directory)
+    const hubWords = wordsOf(`${hub?.title ?? ''} ${hub?.keywords.join(' ') ?? ''}`)
+    const own = wordsOf(
+      `${landing.name} ${landing.keywords?.join(' ') ?? ''} ${Object.values(landing.filters).join(' ')}`
+    )
+    const names = namesLanding(query, landing, hub?.title ?? '')
+
+    if (links.length) {
+      const link = links.find(item => item.path === directory)
+      const answers = link
+        ? // «scooter 125» became `tipo=scooter`: the page of the 125 leaves the scooter out.
+          filtersOf(link).every(key => key in landing.filters)
+        : // Of a directory the words do not name, only a page that says all of them: «tv samsung»
+          // is not a phone.
+          names && words.every(word => own.includes(word) || hubWords.includes(word))
+      if (!answers) return []
+    }
+    if (names) return [result]
+    // A word that the directory does not say and the name of the page does: «alquiler barato».
+    if (words.some(word => own.includes(word) && !hubWords.some(part => part.startsWith(word))))
+      return [result]
+    const hubScore = scores.get(directory)
+    if (hubScore === undefined) return links.length ? [] : [result]
+    if (!words.every(word => hubWords.some(part => part.startsWith(word)))) return [result]
+    return [{ ...result, score: Math.min(result.score, hubScore - 1, PLACE_SCORE_MAX) }]
+  })
 }
 
 export const placeRow = ({ doc, score, suggestion }: SearchResult): PlaceRow => ({
@@ -169,8 +208,8 @@ export function siteSearch(
   if (!query.trim()) return { results: [], suggestion: false, directories: [], deadEnd: false }
   const { basis, links } = directorySearch(query, fromPath)
   const named = basis === 'query'
-  const pages = directoriesFirst(query, scoreDocs(query, docs))
-  const found = mergeResults(named ? withoutLesserLandings(pages, links) : pages, places)
+  const pages = rankLandings(query, scoreDocs(query, docs), docs, named ? links : [])
+  const found = mergeResults(pages, places)
   const suggestion = found.some(result => result.suggestion)
 
   if (found.length && !suggestion) {

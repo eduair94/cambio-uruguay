@@ -61,6 +61,21 @@ describe('el primer resultado es la página que contesta', () => {
     // Una marca de autos y de motos es primero un auto: lo dice el orden de los directorios.
     ['honda', '/autos-usados-uruguay?q=honda'],
     ['bmw', '/autos-usados-uruguay?q=bmw'],
+    // Una página con filtro que sólo coincide por su texto no le gana al directorio que se nombró.
+    ['apartamento pocitos', '/apartamentos-en-venta/pocitos'],
+    ['apartamento carrasco', '/apartamentos-en-venta/carrasco'],
+    ['alquileres baratos', '/alquileres-uruguay/baratos-en-montevideo'],
+    ['moto en venta', '/motos-usadas-uruguay'],
+    ['venta de motos', '/motos-usadas-uruguay'],
+    ['moto nueva', '/motos-usadas-uruguay'],
+    ['moto usado', '/motos-usadas-uruguay'],
+    ['moto 110', '/motos-usadas-uruguay'],
+    ['celular en venta', '/celulares-uruguay'],
+    ['celular nuevo', '/celulares-uruguay'],
+    ['tv samsung', '/equipar-casa-uruguay/productos?q=tv%20samsung'],
+    ['scooter 125', '/motos-usadas-uruguay?tipo=scooter'],
+    ['tractor husqvarna', '/cortadoras-de-cesped-uruguay/tractores-husqvarna'],
+    ['moto husqvarna montevideo', '/motos-usadas-uruguay?marca=husqvarna&departamento=Montevideo'],
   ])('%s → %s', (query, path) => {
     expect(searchSiteNav(query, 3)[0]?.path).toBe(path)
   })

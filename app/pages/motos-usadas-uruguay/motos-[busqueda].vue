@@ -53,6 +53,7 @@
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import {
   MOTOS_PATH,
+  MOTO_NO_MODEL,
   motoAvisoPath,
   motoFichaSlug,
   motoKeyValid,
@@ -74,7 +75,7 @@ const readAt = computed(() => motoLongDate(payload.value.coverage?.lastReadAt ||
 /** Los modelos con más avisos de esta búsqueda, con su página de precios. */
 const models = computed(() =>
   payload.value.facets.models
-    .filter(model => model.count > 1 && motoKeyValid(model.value))
+    .filter(model => model.count > 1 && model.label !== MOTO_NO_MODEL && motoKeyValid(model.value))
     .slice(0, 12)
     .map(model => {
       const slug = motoFichaSlug({

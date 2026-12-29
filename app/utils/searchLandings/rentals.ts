@@ -111,15 +111,18 @@ export const RENTAL_LANDINGS: readonly SearchLanding[] = Object.freeze([
       MONTEVIDEO
     )
   ),
-  montevideo(
-    'baratos-en-montevideo',
-    'Alquileres baratos en Montevideo',
-    'Alquileres baratos en Montevideo',
-    { type: 'vivienda', priceMax: '20000', residencias: 'ocultar' },
-    'Casas y apartamentos enteros de hasta $ 20.000 por mes en Montevideo, sin piezas ni residencias. El precio es sin gastos comunes: mirá el total de cada aviso.',
-    undefined,
-    ' de hasta $ 20.000 por mes: casas y apartamentos enteros, sin piezas ni residencias, con sus gastos comunes. De varios portales.'
-  ),
+  {
+    ...montevideo(
+      'baratos-en-montevideo',
+      'Alquileres baratos en Montevideo',
+      'Alquileres baratos en Montevideo',
+      { type: 'vivienda', priceMax: '20000', residencias: 'ocultar' },
+      'Casas y apartamentos enteros de hasta $ 20.000 por mes en Montevideo, sin piezas ni residencias. El precio es sin gastos comunes: mirá el total de cada aviso.',
+      undefined,
+      ' de hasta $ 20.000 por mes: casas y apartamentos enteros, sin piezas ni residencias, con sus gastos comunes. De varios portales.'
+    ),
+    keywords: ['alquiler barato', 'alquileres baratos'],
+  },
   montevideo(
     'habitaciones-en-montevideo',
     'Habitaciones y pensiones en Montevideo',
