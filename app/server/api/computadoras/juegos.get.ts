@@ -2,7 +2,7 @@ import { ComputerCatalogModel } from '../../models/ComputerCatalog'
 import { findClosedCopy } from '../../utils/closedCopy'
 import { readComputerPreview } from '../../utils/computadorasPreview'
 import { connectDb } from '../../utils/db'
-import { pcGames } from '../../utils/pcGames'
+import { findPcGames, gamesNamed, pcGames } from '../../utils/pcGames'
 import { computerAvisoSlugValid } from '../../../utils/computadoras'
 import { multiFilterList } from '../../../utils/multiFilter'
 import {
@@ -51,14 +51,15 @@ export default defineEventHandler(async (event): Promise<PcGamesResponse> => {
 
   let machine: PcGameMachine | null = null
   let items: PcGamesResponse['items']
-  let total: number
   try {
-    const games = await pcGames()
-    total = games.length
     const slugs = multiFilterList(one(query.slugs, 1_000)).slice(0, 50)
     items = slugs.length
-      ? slugs.flatMap(slug => games.find(game => game.slug === slug) ?? [])
-      : pcGameSearch(games, one(query.q, 80), limit)
+      ? await findPcGames(gamesNamed(slugs), slugs.length)
+      : await findPcGames(games => pcGameSearch(games, one(query.q, 80), limit))
+    if (!items.length && !(await pcGames()).length) {
+      setResponseHeader(event, 'cache-control', 'no-store')
+      return { status: 'preparing', items: [] }
+    }
     if (aviso) machine = await machineOf(aviso)
   } catch {
     setResponseHeader(event, 'cache-control', 'no-store')
@@ -71,10 +72,10 @@ export default defineEventHandler(async (event): Promise<PcGamesResponse> => {
   setResponseHeader(
     event,
     'cache-control',
-    total ? 'public, max-age=600, s-maxage=600' : 'no-store'
+    items.length ? 'public, max-age=600, s-maxage=600' : 'no-store'
   )
   return {
-    status: total ? 'ok' : 'preparing',
+    status: 'ok',
     items: machine
       ? items.map(game => ({ ...game, verdict: pcGameVerdict(machine, game) ?? undefined }))
       : items,
