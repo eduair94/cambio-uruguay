@@ -2,9 +2,8 @@
 // /componentes-pc-uruguay/<pieza>/<modelo>.
 import { pcPieceOfSlug, type PcModelResponse } from '../../../../../utils/pcModels'
 import { pcModelAnswer } from '../../../../../utils/pcPieces'
-import { withFacebookCovers } from '../../../../utils/facebookCovers'
 import { PC_CACHE_CONTROL } from '../../../../utils/pcData'
-import { loadPcHub, withModelPhotos } from '../../../../utils/pcHub'
+import { loadPcHub, withModelPhotos, withOfferPhotos } from '../../../../utils/pcHub'
 
 export default defineEventHandler(async (event): Promise<PcModelResponse> => {
   const piece = pcPieceOfSlug(String(getRouterParam(event, 'pieza') || ''))
@@ -21,7 +20,7 @@ export default defineEventHandler(async (event): Promise<PcModelResponse> => {
   const [[model], similar, offers] = await Promise.all([
     withModelPhotos([answer.model]),
     withModelPhotos(answer.similar),
-    withFacebookCovers(answer.offers, { link: 'url', photo: 'image' }),
+    withOfferPhotos(answer.offers),
   ])
   setResponseHeader(event, 'cache-control', import.meta.dev ? 'no-store' : PC_CACHE_CONTROL)
   return { ...answer, model: model!, similar, offers }

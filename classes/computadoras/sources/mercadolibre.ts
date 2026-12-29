@@ -69,7 +69,7 @@ interface MlResponse {
 /** Una página del puente, o null si no contestó. */
 export type MlPageFetcher = (params: Record<string, string>) => Promise<MlResponse | null>;
 
-const bridgeFetcher: MlPageFetcher = (params) =>
+export const bridgeFetcher: MlPageFetcher = (params) =>
   fetchJson<MlResponse>(`${ML_API_BASE}/search?${new URLSearchParams(params)}`, { timeoutMs: 90_000, retries: 1, unthrottled: true });
 
 export function mlRaw(result: MlResult, day: string): RawComputerListing | null {

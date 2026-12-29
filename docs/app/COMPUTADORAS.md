@@ -749,6 +749,21 @@ Un «SSD M.2» a secas puede ser SATA: figura como NVMe en la lista y no se reco
 una página junta varios modelos, así que «sin uso» se dice «del mismo tipo y capacidad» y entre dos NVMe se avisa que
 puede ser más lento. «4 TB o más» se compara con el tamaño del aviso que tiene ese precio.
 
+**Las fotos.** Cada modelo lleva la de una tienda, si no la de Mercado Libre y si no la de Marketplace. El 29/12/2026
+57 de 378 modelos sólo tenían fotos de Marketplace, que vencen o se borran. Para esos, cada corrida del job recuerda
+la última foto de producto que hubo, y la diaria busca las que falten en Mercado Libre de Argentina y México
+(`classes/computadoras/modelPhotos.ts`, `computermetas` `uy-computadoras-fotos`). La horaria no busca: el puente a esa
+hora es de otros jobs. Se acepta sólo si el mismo lector de los avisos reconoce esa pieza en el título y no nombra un
+accesorio; de esas búsquedas no sale ningún precio. Un gabinete o un cooler «básico» no lleva foto de referencia: su
+clave junta aparatos distintos. Una foto equivocada suele ser un aviso mal leído (una mother «DDR4 4 DIMM» figuraba
+como memoria de 4 GB): se corrige en `isSinglePart`, que además lo saca de la lista, de los precios y del comparador. En el sitio es el respaldo
+(`backup` del modelo, `stock` del aviso): aparece si la foto falta o no carga, y en un aviso dice «Foto de referencia».
+
+**Lo que se espera.** Las ofertas viven en la memoria del proceso y se releen cada cinco minutos en segundo plano
+(`server/utils/keptFresh.ts`): el 29/12/2026 quien llegaba justo al vencer esperaba la lectura entera, a veces más de
+diez segundos. Con la base caída se sigue mostrando lo último hasta dos horas; pasado ese
+rato, o si el proceso estuvo dos horas sin pedidos, el siguiente espera la lectura.
+
 La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForOffer`) y, si corresponde, «Va en otra
 mother», «Puede traer menos memoria», «Pide un cable de la fuente» o «Puede ser más lento»; el «Cambiar» del armador no.
 

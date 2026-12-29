@@ -45,6 +45,8 @@ const UNITS: ReadonlyArray<[RegExp, string | ((...match: string[]) => string)]> 
   [/(\d)\s*(gb|tb)(?=(?:de)?(?:ram|ssd|hdd|nvme|d{2,3}r\d|m\.?2|memoria|disco|rtx|gtx|rx\d))/g, "$1$2 "],
   // «sdd 240», «hd 500gb», «estado sólido», «memoria interna 256gb».
   [/\b(?:sdd|ssdd|sssd|solid\s*state|(?:disco\s*(?:de\s*)?)?estado\s*solido)\b/g, "ssd"],
+  // «Disco duro sólido» es un SSD.
+  [/\b(disco|unidad)\s+(?:duro|rigido)\s+(?=solido)/g, "$1 "],
   [/\bhd(?=\s*(?:de\s*|:\s*)?\d+(?:[.,]\d)?\s*(?:gb|tb))/g, "hdd"],
   [/\bmemorias?\s*(?:interna|rom|de\s*almacenamiento)\b/g, "almacenamiento"],
   [/\bmemorias?\s*(?=ssd|nvme|m\.?2|emmc)/g, ""],

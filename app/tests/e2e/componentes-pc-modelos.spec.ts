@@ -46,14 +46,35 @@ const cards = (
   }))
 const RTX = { brand: 'nvidia', year: 2021, vramGb: 12, needsWatts: 550 }
 const RX = { brand: 'amd', year: 2023, vramGb: 8, needsWatts: 550 }
+const memory = (gb: number, prices: readonly number[]): PcStoredOffer[] =>
+  cards(`${gb}`, `${gb} GB DDR4`, 0, prices, { gb, ramType: 'ddr4', sodimm: false }).map(offer => ({
+    ...offer,
+    role: 'ram',
+    slug: `ram:ddr4:${gb}`,
+    slugs: [`ram:ddr4:${gb}`],
+    title: `Memoria RAM ${offer.label}`,
+    score: null,
+  }))
 const MARKET = [
+  ...memory(16, [118, 119, 121, 122]),
+  ...memory(32, [115, 119, 125]),
   ...PC_FIXTURE_OFFERS.filter(offer => offer.role !== 'gpu'),
   ...cards('rtx-3060-12gb', 'NVIDIA RTX 3060 12 GB', 40, [300, 310, 320, 330, 340], RTX),
   ...cards('rtx-3060-12gb', 'NVIDIA RTX 3060 12 GB', 40, [200, 210, 220, 230], RTX, 'used'),
   ...cards('rx-7600', 'AMD RX 7600', 46, [290, 295, 299], RX),
   ...cards('gt-1030', 'NVIDIA GT 1030', 10, [70], { brand: 'nvidia', year: 2017, vramGb: 2 }),
 ]
-const HUB = pcHubOf(MARKET, PC_FIXTURE_DAY)
+/** Una foto que carga y otra que ya no: la de un aviso viejo de Marketplace. */
+const PHOTO = 'https://photos.test/product.svg'
+const GONE = 'https://photos.test/gone.jpg'
+const STOCK = Object.fromEntries(MARKET.map(offer => [offer.slug, PHOTO]))
+for (const offer of MARKET) {
+  offer.image = offer.source !== 'facebook' && offer.condition === 'new' ? PHOTO : GONE
+  if (offer.slug === 'gpu:gt-1030') Object.assign(offer, { source: 'facebook', image: GONE })
+}
+const HUB = pcHubOf(MARKET, PC_FIXTURE_DAY, STOCK)
+const withStock = <T extends { slug: string }>(offers: T[]) =>
+  offers.map(offer => ({ ...offer, stock: STOCK[offer.slug] }))
 
 async function push(page: Page, path: string) {
   await page.evaluate(
@@ -74,13 +95,25 @@ async function open(page: Page, path: string, theme: 'light' | 'dark' = 'light')
     { name: 'cu_consent', value: 'denied', domain, path: '/' },
   ])
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
+  await page.route('https://photos.test/**', route =>
+    route.request().url() === PHOTO
+      ? route.fulfill({
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect x="60" y="80" width="280" height="140" rx="12" fill="#37474f"/><circle cx="140" cy="150" r="45" fill="#90a4ae"/><circle cx="260" cy="150" r="45" fill="#90a4ae"/></svg>',
+        })
+      : route.fulfill({ status: 404, body: '' })
+  )
   await page.route('**/api/computadoras/ofertas*', route => {
     const query = Object.fromEntries(new URL(route.request().url()).searchParams)
     const answer = pcOffersAnswer(MARKET, PC_FIXTURE_DAY, pcOffersQuery(query))
     return route.fulfill({
       json: {
         ...answer,
-        items: answer.items.map(item => ({ ...item, better: pcBetterForOffer(HUB.pool, item) })),
+        photos: HUB.photos,
+        items: withStock(answer.items).map(item => ({
+          ...item,
+          better: pcBetterForOffer(HUB.pool, item),
+        })),
       },
     })
   })
@@ -90,7 +123,9 @@ async function open(page: Page, path: string, theme: 'light' | 'dark' = 'light')
     const piece = pcPieceOfSlug(slug)
     const json = piece && (model ? pcModelAnswer(HUB, piece, model) : pcPieceAnswer(HUB, piece))
     return json
-      ? route.fulfill({ json })
+      ? route.fulfill({
+          json: 'offers' in json ? { ...json, offers: withStock(json.offers) } : json,
+        })
       : route.fulfill({ status: 404, json: { statusCode: 404 } })
   })
   await page.route('**/api/computadoras/mejor*', route => {
@@ -145,7 +180,7 @@ test('from the directory to a part, and from the part to a model', async ({ page
   await shot(page, 'directorio-360')
   await expectNoSideScroll(page)
   // Every advert says what the same money buys, and the line opens that model.
-  await expect(page.getByTestId('pc-better-line').first()).toContainText('RX 7600')
+  await expect(page.getByTestId('pc-better-line').first()).toContainText('32 GB DDR4')
   await page.getByTestId('pc-piece-grid').getByRole('link', { name: 'Placas de video' }).click()
   await expect(page).toHaveURL(new RegExp(`${CARDS}$`))
   await expect(page.locator('h1')).toContainText('Placas de video en Uruguay')
@@ -175,6 +210,18 @@ test('says when the same money buys a better one, and when it does not', async (
   await expect(pick).toContainText('RX 7600')
   await expect(pick).toContainText('30 % más')
   await expect(pick).toContainText('8 GB en vez de 12 GB')
+  // The bars and the better one share the row; on a phone, one under the other.
+  const side = async () => {
+    const [bars, card] = await Promise.all([
+      page.getByTestId('pc-better-bars').boundingBox(),
+      pick.boundingBox(),
+    ])
+    return card!.x >= bars!.x + bars!.width && card!.y <= bars!.y
+  }
+  expect(await side()).toBe(true)
+  await page.setViewportSize({ width: 360, height: 800 })
+  expect(await side()).toBe(false)
+  await page.setViewportSize({ width: 1440, height: 900 })
   await shot(page, 'pieza-1440')
 
   // A price nobody beats.
@@ -200,6 +247,19 @@ test('says when the same money buys a better one, and when it does not', async (
   await page.getByRole('option', { name: 'RX 7600' }).click()
   await expect(price).toHaveValue('')
   await expect(page.getByTestId('pc-better-verdict')).toContainText('No')
+})
+
+test('without a score to draw, the prices are compared next to the better one', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, '/componentes-pc-uruguay/memorias-ram')
+  const rows = page.getByTestId('pc-better-bars').getByRole('listitem')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first()).toContainText('US$ 118')
+  await expect(rows.last()).toContainText('US$ 115')
+  await expect(rows.locator('.pc-bar')).toHaveCount(0)
+  await shot(page, 'memorias-1440')
 })
 
 test('the page of a model answers for that model, also when coming from its example', async ({
@@ -264,4 +324,29 @@ test('a model nobody sells today says so and leads to the others', async ({ page
   await page.getByRole('link', { name: 'Ver todos los modelos' }).click()
   await expect(page).toHaveURL(new RegExp(`${CARDS}$`))
   await shot(page, 'pieza-oscuro-360')
+})
+
+test('todo modelo lleva foto; si la del aviso no carga, una de referencia, y lo dice', async ({
+  page,
+}) => {
+  await open(page, CARDS)
+  const tiles = page.locator('[data-testid="pc-model-tiles"] a')
+  await expect(tiles).toHaveCount(3)
+  for (const tile of await tiles.all()) {
+    await tile.scrollIntoViewIfNeeded()
+    const photo = tile.locator('img')
+    await expect(photo).toHaveAttribute('src', PHOTO)
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(400)
+  }
+  await push(page, `${CARDS}/gt-1030`)
+  const card = page.getByTestId('pc-offer-card')
+  await expect(card).toHaveCount(1)
+  await card.scrollIntoViewIfNeeded()
+  await expect(card.locator('img')).toHaveAttribute('src', PHOTO)
+  await expect(card.getByTestId('pc-offer-reference')).toHaveText('Foto de referencia')
+  await push(page, DIRECTORY)
+  await expect(page.getByTestId('pc-piece-grid').locator('img').first()).toHaveAttribute(
+    'src',
+    PHOTO
+  )
 })

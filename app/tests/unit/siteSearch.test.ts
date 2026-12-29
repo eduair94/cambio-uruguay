@@ -157,6 +157,18 @@ describe('placeDocs', () => {
     expect(tos(scoreDocs('rtx 3060', docs))).toEqual([
       '/componentes-pc-uruguay/placas-de-video/rtx-3060-ti',
     ])
+    // As people write it: the unit next to the number, and the name of the part.
+    for (const [query, path] of [
+      ['fuente 650w', 'fuentes/650w'],
+      ['fuente de 650w', 'fuentes/650w'],
+      ['650w', 'fuentes/650w'],
+      ['memoria ram ddr4 16gb', 'memorias-ram/ddr4-16gb'],
+      ['procesador i5 12400f', 'procesadores/i5-12400f'],
+    ] as const)
+      expect([query, ...tos(scoreDocs(query, docs, false))]).toEqual([
+        query,
+        `/componentes-pc-uruguay/${path}`,
+      ])
   })
 
   it('leaves out lists, pages nobody described and other languages', () => {

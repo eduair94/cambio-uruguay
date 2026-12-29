@@ -11,6 +11,7 @@ import {
   pcModelKey,
   pcModelPath,
   pcModelMatches,
+  pcModelRow,
   pcModelRows,
   pcModelsFiltered,
   pcModelSortsOf,
@@ -185,9 +186,29 @@ describe('lo demás de la página', () => {
       { value: 'psu', count: 0 },
     ])
     expect(tiles).toEqual([
-      { role: 'gpu', count: 12, path: '/componentes-pc-uruguay/placas-de-video' },
-      { role: 'case', count: 3, path: '/componentes-pc-uruguay?pieza=case' },
+      { role: 'gpu', count: 12, path: '/componentes-pc-uruguay/placas-de-video', photo: null },
+      { role: 'case', count: 3, path: '/componentes-pc-uruguay?pieza=case', photo: null },
     ])
+    expect(pcPieceTiles([{ value: 'gpu', count: 1 }], { gpu: 'https://a/g.jpg' })[0]!.photo).toBe(
+      'https://a/g.jpg'
+    )
+  })
+
+  it('un modelo que sólo está en Marketplace tiene de respaldo una foto de producto', () => {
+    const own = { ...OFFERS.find(offer => offer.role === 'gpu')!, source: 'facebook' as const }
+    const stock = { [own.slug]: 'https://ml/p.jpg' }
+    const row = (image: string | null) => pcModelRow('gpu:x', [{ ...own, image }], stock)
+    expect(row('https://fb/1.jpg')).toMatchObject({
+      photo: 'https://fb/1.jpg',
+      backup: stock[own.slug],
+    })
+    expect(row(null)).toMatchObject({ photo: stock[own.slug], backup: null })
+    // La de una tienda va primero, y no se repite como respaldo.
+    const shop = { ...own, source: 'store' as const, image: 'https://s/1.jpg' }
+    expect(pcModelRow('gpu:x', [{ ...own, image: 'https://fb/1.jpg' }, shop])).toMatchObject({
+      photo: 'https://s/1.jpg',
+      backup: null,
+    })
   })
 
   it('la cotización sale de las ofertas', () => {
