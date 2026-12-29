@@ -192,7 +192,7 @@ test('the condition filter and the order by saving', async ({ page }) => {
   await open(page, '/celulares-uruguay?orden=ahorro', 'light')
   const names = page.locator('.phone-card__name')
   await expect(names.first()).toHaveText('Apple iPhone 16 Pro Max 256 GB', { timeout: 45_000 })
-  await page.getByTestId('filtro-estado').locator('input').click()
+  await page.getByTestId('filtro-estado').locator('.v-field').click()
   await page.getByRole('option', { name: /^Usado/ }).click()
   await expect(page).toHaveURL(/estado=usado/)
   await expect(names).toHaveCount(5)
