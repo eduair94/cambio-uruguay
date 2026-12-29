@@ -258,8 +258,11 @@ const TECH_NAMES: ReadonlyArray<readonly [RegExp, DirectoryId]> = [
     'consolas',
   ],
   [/\b(?:tablets?|ipads?|galaxy tab|(?:redmi|xiaomi) pad)\b/, 'tablets'],
-  [/\bmonitor(?:es)?\b/, 'monitores'],
-  [/\b(?:smart ?watch(?:es)?|(?:apple|galaxy|redmi) watch|reloj(?:es)?|garmin|amazfit)\b/, 'relojes'],
+  [/\bmonitor(?:es)?\b(?! (?:cardiac|fetal|de (?:presion|bebe|audio|estudio)))/, 'monitores'],
+  [
+    /\b(?:smart ?watch(?:es)?|(?:apple|galaxy|redmi) watch|reloj(?:es)?|garmin|amazfit)\b/,
+    'relojes',
+  ],
   [/\b(?:kindles?|kobo|e ?-?readers?|e ?-?books?|lector(?:es)? de libros?)\b/, 'lectores'],
   [/\bproyector(?:es)?\b/, 'proyectores'],
 ]
@@ -577,7 +580,9 @@ const SAID_BY_DIRECTORY: Readonly<Partial<Record<DirectoryId, ReadonlySet<string
   tablets: words('tablet tablets'),
   monitores: words('monitor monitores pc computadora pulgadas'),
   relojes: words('smartwatch smartwatches smart watch reloj relojes inteligente inteligentes'),
-  lectores: words('ereader ereaders ebook ebooks lector lectores libro libros electronico electronicos'),
+  lectores: words(
+    'ereader ereaders ebook ebooks lector lectores libro libros electronico electronicos'
+  ),
   proyectores: words('proyector proyectores'),
   alquileres: words(
     'alquiler alquileres alquilar alquilo arriendo arrendamiento dormitorio dormitorios'

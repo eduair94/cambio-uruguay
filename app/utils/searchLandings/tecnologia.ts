@@ -163,7 +163,7 @@ export const TECNOLOGIA_LANDINGS: Readonly<Record<TecnologiaCategory, readonly S
         'Monitores Samsung',
         'monitores Samsung',
         { marca: 'samsung' },
-        'Monitores Samsung para trabajar y la línea Odyssey para jugar, nuevos y usados.',
+        'Los Samsung comunes para trabajar y la línea Odyssey para jugar, con más Hz.',
         ['monitor samsung', 'odyssey']
       ),
       monitor(

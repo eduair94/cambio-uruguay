@@ -308,7 +308,7 @@ export function tecnologiaBrand(category: string, title: string): string | null 
     [/\bhaylou\b/, "Haylou"],
     [/\bkolke\b/, "Kolke"],
     [/\bxion\b/, "Xion"],
-    [/\bplay ?station\b|\bps[2-5]\b/, "Sony"],
+    [/\bplay ?st?ation\b|\bps[2-5]\b/, "Sony"],
     [/\bxbox\b/, "Microsoft"],
     [/\bnintendo\b/, "Nintendo"],
     [/\bkindle\b/, "Amazon"],

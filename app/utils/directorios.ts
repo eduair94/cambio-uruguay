@@ -395,8 +395,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     to: '/smartwatches-uruguay',
     familia: 'compras',
     titulo: 'Smartwatches',
-    queCompara:
-      'Apple Watch, Galaxy Watch, Garmin y otras marcas, nuevos y usados, por modelo.',
+    queCompara: 'Apple Watch, Galaxy Watch, Garmin y otras marcas, nuevos y usados, por modelo.',
     icon: 'mdi-watch',
     unidad: 'avisos',
     fuente: 'relevado',
@@ -406,8 +405,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     to: '/lectores-de-libros-uruguay',
     familia: 'compras',
     titulo: 'Lectores de libros electrónicos',
-    queCompara:
-      'Kindle, Kobo y otros lectores, nuevos y usados, por modelo y memoria.',
+    queCompara: 'Kindle, Kobo y otros lectores, nuevos y usados, por modelo y memoria.',
     icon: 'mdi-book-open-page-variant-outline',
     unidad: 'avisos',
     fuente: 'relevado',
@@ -417,8 +415,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     to: '/proyectores-uruguay',
     familia: 'compras',
     titulo: 'Proyectores',
-    queCompara:
-      'Proyectores y miniproyectores, nuevos y usados, por marca y modelo.',
+    queCompara: 'Proyectores y miniproyectores, nuevos y usados, por marca y modelo.',
     icon: 'mdi-projector',
     unidad: 'avisos',
     fuente: 'relevado',

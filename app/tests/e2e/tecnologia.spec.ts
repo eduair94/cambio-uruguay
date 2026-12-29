@@ -1,0 +1,233 @@
+import { expect, test, type Page } from '@playwright/test'
+import {
+  tecnologiaListInMemory,
+  tecnologiaNormalizeQuery,
+  type TecnologiaCategory,
+  type TecnologiaMetaDoc,
+  type TecnologiaPublicListing,
+  type TecnologiaSpecs,
+} from '../../utils/tecnologia'
+
+// The six technology directories and their search pages, over invented adverts filtered by the same
+// function as the route (the CI has no database). With `TABLE_AUDIT_SHOTS=1` (the `shots` input of the
+// e2e workflow) every state is captured.
+const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
+const TODAY = new Date().toISOString().slice(0, 10)
+
+test.setTimeout(150_000)
+test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
+
+type Kind = [
+  category: TecnologiaCategory,
+  variant: string,
+  variantLabel: string,
+  brand: string,
+  modelLabel: string,
+  title: string,
+  fresh: number,
+  used: number,
+  specs: TecnologiaSpecs | null,
+]
+const KINDS: Kind[] = [
+  [
+    'consola',
+    'ps5',
+    'PlayStation 5',
+    'Sony',
+    'PlayStation 5 Slim',
+    'Consola PS5 Slim 1 TB con lector',
+    38_900,
+    26_000,
+    { almacenamientoGb: 1024 },
+  ],
+  [
+    'consola',
+    'switch',
+    'Nintendo Switch',
+    'Nintendo',
+    'Nintendo Switch OLED',
+    'Nintendo Switch OLED 64 GB',
+    17_900,
+    12_500,
+    { almacenamientoGb: 64 },
+  ],
+  [
+    'monitor',
+    'gamer',
+    'Gamer',
+    'Samsung',
+    'Samsung LC27G55',
+    'Monitor Samsung Odyssey G5 27" QHD 165 Hz curvo',
+    14_900,
+    8_900,
+    { pulgadas: 27, resolucion: 'qhd', hz: 165, curvo: true },
+  ],
+  [
+    'monitor',
+    'oficina',
+    'Para trabajar',
+    'LG',
+    'LG 24MR400',
+    'Monitor LG 24" Full HD IPS 100 Hz',
+    5_900,
+    3_200,
+    { pulgadas: 24, resolucion: 'fhd', hz: 100, panel: 'ips' },
+  ],
+  [
+    'smartwatch',
+    'apple-watch',
+    'Apple Watch',
+    'Apple',
+    'Apple Watch Series 10',
+    'Apple Watch Series 10 46 mm GPS',
+    24_900,
+    14_900,
+    null,
+  ],
+]
+const slug = (text: string) => text.toLowerCase().replaceAll(' ', '-')
+
+const ROWS: TecnologiaPublicListing[] = KINDS.flatMap(
+  ([category, variant, variantLabel, brand, modelLabel, title, fresh, used, specs], kind) =>
+    Array.from({ length: 14 }, (_, i): TecnologiaPublicListing => {
+      const isNew = i % 2 === 0
+      const price = (isNew ? fresh : used) + i * 150
+      return {
+        listingId: `MLU${kind}${String(i).padStart(3, '0')}`,
+        category,
+        variant,
+        variantLabel,
+        condition: isNew ? 'new' : 'used',
+        source: isNew ? 'store' : 'mercadolibre',
+        sellerKey: isNew ? 'zonatecno' : 'ml:unknown',
+        sellerName: isNew ? 'Zonatecno' : 'Mercado Libre',
+        officialStore: false,
+        brand,
+        brandKey: slug(brand),
+        model: slug(modelLabel),
+        modelLabel,
+        title,
+        url: `https://example.com/${kind}/${i}`,
+        image: null,
+        price,
+        currency: 'UYU',
+        priceUyu: price,
+        listPrice: null,
+        discountPct: null,
+        department: isNew ? null : 'Montevideo',
+        location: null,
+        freeShipping: isNew,
+        firstSeen: TODAY,
+        lastSeen: TODAY,
+        specs,
+        unavailable: null,
+        suspect: false,
+      } as TecnologiaPublicListing
+    })
+)
+const META: TecnologiaMetaDoc = {
+  key: 'preview',
+  generatedAt: `${TODAY}T05:30:00.000Z`,
+  usdUyu: 40,
+  listings: ROWS.length,
+  counts: {},
+  runs: [{ key: 'mercadolibre', label: 'Mercado Libre', ok: true, listings: 35 }],
+  summary: KINDS.map(([category, variant, label, , , , newMedianUyu, usedMedianUyu]) => ({
+    category,
+    variant,
+    label,
+    newMedianUyu,
+    newN: 7,
+    usedMedianUyu,
+    usedN: 7,
+  })),
+  freshDays: 3,
+}
+
+async function open(page: Page, path: string, theme: 'light' | 'dark') {
+  const domain = new URL(test.info().project.use.baseURL || 'http://localhost:3311').hostname
+  await page.context().addCookies([
+    { name: 'lang', value: 'es', domain, path: '/' },
+    { name: 'cu_consent', value: 'denied', domain, path: '/' },
+  ])
+  await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
+  await page.route(
+    url => url.pathname === '/api/tecnologia',
+    route => {
+      const asked = Object.fromEntries(new URL(route.request().url()).searchParams)
+      const query = tecnologiaNormalizeQuery(asked, asked.categoria as TecnologiaCategory)
+      return route.fulfill({ json: tecnologiaListInMemory(ROWS, META, query, TODAY) })
+    }
+  )
+  await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await expect(async () => {
+    const ready = await page.evaluate(() =>
+      Boolean(
+        (document.querySelector('#__nuxt') as unknown as { __vue_app__?: unknown })?.__vue_app__
+      )
+    )
+    expect(ready).toBe(true)
+  }).toPass({ timeout: 60_000 })
+  await page.evaluate(
+    to =>
+      (
+        document.querySelector('#__nuxt') as unknown as {
+          __vue_app__: { config: { globalProperties: { $router: { push(to: string): unknown } } } }
+        }
+      ).__vue_app__.config.globalProperties.$router.push(to),
+    path
+  )
+}
+const fits = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+const shot = async (page: Page, name: string) => {
+  if (SHOTS) await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true })
+}
+
+for (const [width, theme] of [
+  [360, 'light'],
+  [360, 'dark'],
+  [1440, 'light'],
+] as const) {
+  test(`new and used prices, and the list, ${width} px ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 })
+    await open(page, '/consolas-uruguay', theme)
+    const heading = page.locator('#tec-resultados')
+    await expect(heading).toContainText('28 avisos', { timeout: 45_000 })
+    await expect(page.getByText(/Usada:\s*\$\s26\.000/)).toBeVisible()
+    await expect(page.locator('.cu-listing-card').first()).toContainText('PS5 Slim')
+    expect(await fits(page)).toBeLessThanOrEqual(1)
+    await shot(page, 'consolas')
+  })
+
+  test(`a search page is the directory with its filter set, ${width} px ${theme}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 860 })
+    await open(page, '/monitores-uruguay/gamer', theme)
+    await expect(page.locator('#tec-resultados')).toContainText('14 avisos', { timeout: 45_000 })
+    await expect(page.locator('h1')).toHaveText('Monitores gamer')
+    await expect(page.locator('.cu-listing-card').first()).toContainText('165 Hz')
+    expect(await fits(page)).toBeLessThanOrEqual(1)
+    await shot(page, 'monitores-gamer')
+  })
+}
+
+test('the filters take several values and the model search finds a model', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, '/monitores-uruguay?marca=samsung,lg&estado=usado', 'light')
+  const heading = page.locator('#tec-resultados')
+  await expect(heading).toContainText('14 avisos', { timeout: 45_000 })
+  const search = page.getByLabel('Modelo o palabra').first()
+  await search.fill('odyssey')
+  await search.press('Enter')
+  await expect(page).toHaveURL(/q=odyssey/)
+  await expect(heading).toContainText('7 avisos')
+})
+
+test('a filter added to a search page stays in its address', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, '/smartwatches-uruguay/apple-watch?estado=usado', 'light')
+  await expect(page.locator('#tec-resultados')).toContainText('7 avisos', { timeout: 45_000 })
+  await expect(page).toHaveURL(/\/smartwatches-uruguay\/apple-watch\?estado=usado/)
+})

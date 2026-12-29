@@ -28,7 +28,12 @@ export const TECNOLOGIA_COPY: Readonly<Record<TecnologiaCategory, TecnologiaPage
       description:
         'PS5, PS4, Xbox, Nintendo Switch y portátiles nuevas y usadas de tiendas, Mercado Libre y Facebook, con el precio de cada modelo.',
       lead: 'PlayStation, Xbox, Nintendo y portátiles, nuevas y usadas, de tiendas, Mercado Libre y Facebook Marketplace en una sola lista.',
-      keywords: ['consolas uruguay', 'ps5 uruguay', 'playstation 5 precio', 'nintendo switch uruguay'],
+      keywords: [
+        'consolas uruguay',
+        'ps5 uruguay',
+        'playstation 5 precio',
+        'nintendo switch uruguay',
+      ],
       tips: [
         {
           term: 'Con lector o digital',
@@ -106,7 +111,12 @@ export const TECNOLOGIA_COPY: Readonly<Record<TecnologiaCategory, TecnologiaPage
       description:
         'Monitores nuevos y usados de tiendas, Mercado Libre y Facebook: filtrá por pulgadas, resolución, Hz y panel, y compará el precio por modelo.',
       lead: 'Monitores nuevos y usados para trabajar y para jugar. Filtrá por pulgadas, resolución, Hz y panel.',
-      keywords: ['monitor uruguay', 'monitor gamer uruguay', 'monitor 27 pulgadas', 'monitor usado'],
+      keywords: [
+        'monitor uruguay',
+        'monitor gamer uruguay',
+        'monitor 27 pulgadas',
+        'monitor usado',
+      ],
       tips: [
         {
           term: 'Tamaño y resolución',
@@ -145,7 +155,12 @@ export const TECNOLOGIA_COPY: Readonly<Record<TecnologiaCategory, TecnologiaPage
       description:
         'Apple Watch, Galaxy Watch, Garmin, Amazfit y Xiaomi nuevos y usados de tiendas, Mercado Libre y Facebook, con el precio de cada modelo.',
       lead: 'Apple Watch, Galaxy Watch, Garmin y otros relojes inteligentes, nuevos y usados.',
-      keywords: ['smartwatch uruguay', 'apple watch uruguay', 'reloj inteligente', 'garmin uruguay'],
+      keywords: [
+        'smartwatch uruguay',
+        'apple watch uruguay',
+        'reloj inteligente',
+        'garmin uruguay',
+      ],
       tips: [
         {
           term: 'Tu teléfono',
@@ -184,7 +199,12 @@ export const TECNOLOGIA_COPY: Readonly<Record<TecnologiaCategory, TecnologiaPage
       description:
         'Kindle, Kobo, Boox y otros lectores de tinta electrónica nuevos y usados de tiendas, Mercado Libre y Facebook de Uruguay, con su precio.',
       lead: 'Kindle, Kobo y otros lectores de tinta electrónica, nuevos y usados. Una tablet no es lo mismo: su pantalla emite luz y la batería dura horas, no semanas.',
-      keywords: ['kindle uruguay', 'ebook uruguay', 'lector de libros electronicos', 'kobo uruguay'],
+      keywords: [
+        'kindle uruguay',
+        'ebook uruguay',
+        'lector de libros electronicos',
+        'kobo uruguay',
+      ],
       tips: [
         {
           term: 'Luz propia',
@@ -217,7 +237,12 @@ export const TECNOLOGIA_COPY: Readonly<Record<TecnologiaCategory, TecnologiaPage
       description:
         'Proyectores para cine en casa y oficina, y miniproyectores, nuevos y usados, de tiendas, Mercado Libre y Facebook de Uruguay, con su precio.',
       lead: 'Proyectores para cine en casa y oficina y miniproyectores, nuevos y usados.',
-      keywords: ['proyector uruguay', 'mini proyector', 'proyector epson uruguay', 'proyector usado'],
+      keywords: [
+        'proyector uruguay',
+        'mini proyector',
+        'proyector epson uruguay',
+        'proyector usado',
+      ],
       tips: [
         {
           term: 'Brillo',

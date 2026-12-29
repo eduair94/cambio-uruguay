@@ -92,6 +92,25 @@ describe('el primer resultado es la página que contesta', () => {
     ['bateria', '/paneles-solares-uruguay/equipos'],
     ['moto barata', '/motos-usadas-uruguay/motos-baratas'],
     ['venta apartamento', '/apartamentos-en-venta'],
+    // Consolas, tablets, monitores, relojes, lectores y proyectores (29/12/2026).
+    ['ps5', '/consolas-uruguay/playstation-5'],
+    ['play 5', '/consolas-uruguay/playstation-5'],
+    ['xbox', '/consolas-uruguay/xbox'],
+    ['nintendo switch', '/consolas-uruguay/nintendo-switch'],
+    ['consola', '/consolas-uruguay'],
+    ['consola usada', '/consolas-uruguay/usadas'],
+    ['ipad', '/tablets-uruguay/ipad'],
+    ['tablet', '/tablets-uruguay'],
+    ['tablet samsung', '/tablets-uruguay/samsung'],
+    ['monitor', '/monitores-uruguay'],
+    ['monitor gamer', '/monitores-uruguay/gamer'],
+    ['monitor 27', '/monitores-uruguay/27-pulgadas'],
+    ['smartwatch', '/smartwatches-uruguay'],
+    ['reloj inteligente', '/smartwatches-uruguay'],
+    ['apple watch', '/smartwatches-uruguay/apple-watch'],
+    ['garmin', '/smartwatches-uruguay/garmin'],
+    ['kindle', '/lectores-de-libros-uruguay/kindle'],
+    ['proyector', '/proyectores-uruguay'],
   ])('%s → %s', (query, path) => {
     expect(searchSiteNav(query, 3)[0]?.path).toBe(path)
   })

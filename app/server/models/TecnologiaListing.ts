@@ -66,4 +66,8 @@ TecnologiaListingSchema.index({ category: 1, model: 1 })
 
 export const TecnologiaListingModel: Model<TecnologiaPublicListing> =
   (mongoose.models.TecnologiaListing as Model<TecnologiaPublicListing>) ||
-  mongoose.model<TecnologiaPublicListing>('TecnologiaListing', TecnologiaListingSchema, 'tecnologialistings')
+  mongoose.model<TecnologiaPublicListing>(
+    'TecnologiaListing',
+    TecnologiaListingSchema,
+    'tecnologialistings'
+  )

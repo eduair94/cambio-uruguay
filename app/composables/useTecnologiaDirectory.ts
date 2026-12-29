@@ -27,7 +27,10 @@ export const tecnologiaSearchKey = (query: TecnologiaQuery): string =>
  * The state of /consolas-uruguay, /tablets-uruguay… and of their search pages (`landing`, a filter
  * already set: utils/searchLandings/): the search in the address, its answer and how it changes.
  */
-export async function useTecnologiaDirectory(category: TecnologiaCategory, landing?: SearchLanding) {
+export async function useTecnologiaDirectory(
+  category: TecnologiaCategory,
+  landing?: SearchLanding
+) {
   const route = useRoute()
   const router = useRouter()
   const localePath = useLocalePath()

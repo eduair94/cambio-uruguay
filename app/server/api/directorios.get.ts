@@ -3,6 +3,7 @@ import { CASAS_LAST_RESEARCHED, CASAS_REPUTATION } from '../../utils/casasDirect
 import { COURIERS, COURIER_RATES_VERIFIED_AT } from '../../utils/courierShipping'
 import { DIRECTORIOS_CON_CIFRA, type DirectorioCifra } from '../../utils/directorios'
 import { SOLAR_COMPANIES, SOLAR_REVIEWED } from '../../utils/solarDirectory'
+import type { TecnologiaCategory } from '../../utils/tecnologia'
 import { USEFUL_APPS, USEFUL_APPS_VERIFIED_AT } from '../../utils/usefulAppsCatalog'
 
 /**

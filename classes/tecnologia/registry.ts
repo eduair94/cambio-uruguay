@@ -23,20 +23,28 @@ const opens = (words: string): RegExp => new RegExp(`^(?:(?:nuev[oa]s?|usad[oa]s
 
 const union = (...parts: RegExp[]): RegExp => new RegExp(parts.map((part) => part.source).join("|"));
 
+/**
+ * Every used advert of a kind, read to its last page: the searches are ranked by relevance and that is
+ * mostly shops. Of 1.005 used consoles they brought 260 (29/12/2026); the six reads are ~45 pages.
+ */
+const usedScan = (q: string, maxPages: number, category?: string): NonNullable<EquiparCategory["mlScans"]> => [
+  { params: { q, condition: "used", ...(category ? { category } : {}) }, maxPages },
+];
+
 // ------------------------------------------------------------------------------------------ consolas
 
 /** Words that may go before the console: a brand, a state, a way of selling. */
 const LEAD =
   "(?:(?:-|vendo|se vende|venta|oferta|oportunidad|liquido|remato|combo|pack|kit|paquete|reproductor|remoto|consola|consolas|videoconsola|sony|microsoft|valve|asus|lenovo|nintendo|nuev[oa]|nuev[oa]s|usad[oa]|impecable|excelente|hermos[oa]|reacondicionad[oa]|original|portatil|hibrida|gamer|de|la|una|un|mi|bundle|edicion|super|video ?juegos?) )*";
 export const CONSOLE_NAMES = {
-  ps5: /\b(?:ps ?5|play ?station ?(?:5|v)|play ?5)\b/,
-  ps4: /\b(?:ps ?4|play ?station (?:sony )?4|play ?station4|play ?4)\b/,
-  ps3: /\b(?:ps ?3|play ?station ?3|play ?3)\b/,
-  ps2: /\b(?:ps ?2|play ?station ?2|play ?2)\b/,
-  ps1: /\b(?:ps ?1|ps ?one|psone|psx|play ?station ?(?:1|one)|play ?1)\b/,
-  psvita: /\b(?:ps ?vita|play ?station vita|vita)\b/,
+  ps5: /\b(?:ps ?5|play ?st?ation ?(?:5|v)|play ?5)\b/,
+  ps4: /\b(?:ps ?4|play ?st?ation (?:sony )?4|play ?st?ation4|play ?4)\b/,
+  ps3: /\b(?:ps ?3|play ?st?ation ?3|play ?3)\b/,
+  ps2: /\b(?:ps ?2|play ?st?ation ?2|play ?2)\b/,
+  ps1: /\b(?:ps ?1|ps ?one|psone|psx|play ?st?ation ?(?:1|one)|play ?1)\b/,
+  psvita: /\b(?:ps ?vita|play ?st?ation vita|vita)\b/,
   psp: /\bpsp(?: ?\d{4}| go)?\b/,
-  psportal: /\b(?:ps ?5? ?portal|play ?station ?5? ?portal)\b/,
+  psportal: /\b(?:ps ?5? ?portal|play ?st?ation ?5? ?portal)\b/,
   "xbox-series": /\b(?:xbox )?ser(?:ies|ie|iex|ies) ?[xs]\b/,
   "xbox-one": /\bxbox ?one\b/,
   "xbox-360": /\bxbox ?360\b/,
@@ -56,12 +64,12 @@ export type ConsolePlatform = keyof typeof CONSOLE_NAMES;
 const CONSOLA_INCLUDE = new RegExp(
   `^${LEAD}(?:${Object.values(CONSOLE_NAMES)
     .map((name) => name.source)
-    .join("|")}|play ?station|xbox|consolas?|videoconsola)`
+    .join("|")}|play ?st?ation|xbox|consolas?|videoconsola)`
 );
 
 /** Thumb-stick toys and clones, furniture and sound desks, which also say «consola». */
 const NOT_A_CONSOLE =
-  /\b(tetris|game ?stick|gamestick|stick (?:4k|lite|game)|brick game|multijuegos?|400 en 1|\d{3,} ?(?:juegos )?en ?1|consola (?:de )?(?:sonido|audio|mezcla|dj|iluminacion|luces|madera|recibidor|hierro|entrada|living|pasillo|central|aire|techo)|mesa consola|consola mesa|mixer|mezcladora|behringer|recibidor|mueble|auto|peugeot|volkswagen|chevrolet|fiat|renault|pinball|arcade|cinta|cartucho|solo (?:la )?caja|caja vacia|control(?:ler)? (?:remoto|inalambrico|wireless)|wireless controller|vr ?2|casco|para stream(?:ing)?|streamcraft|canales|mackie|reballing|play ?station dual\w*|estacion (?:de )?(?:re)?carga)\b/;
+  /\b(tetris|game ?stick|gamestick|stick (?:4k|lite|game)|brick game|multijuegos?|400 en 1|\d{3,} ?(?:juegos )?en ?1|consola (?:de )?(?:sonido|audio|mezcla|dj|iluminacion|luces|madera|recibidor|hierro|entrada|living|pasillo|central|aire|techo)|mesa consola|consola mesa|mixer|mezcladora|behringer|recibidor|mueble|auto|peugeot|volkswagen|chevrolet|fiat|renault|pinball|arcade|cinta|cartucho|solo (?:la )?caja|caja vacia|control(?:ler)? (?:remoto|inalambrico|wireless)|wireless controller|vr ?2|casco|para stream(?:ing)?|streamcraft|canales|mackie|reballing|play ?st?ation dual\w*|estacion (?:de )?(?:re)?carga)\b/;
 
 const platformVariant = (key: string, label: string, rank: number, names: readonly ConsolePlatform[]) => ({
   key,
@@ -99,12 +107,13 @@ const CONSOLAS: EquiparCategory = {
     { key: "otra", label: "Otras consolas", fallback: true, rank: 15 },
   ],
   include: CONSOLA_INCLUDE,
-  titleExclude: union(NOT_FOR_SALE, opens(ACCESORIO_ABRE.replace("|kit|", "|kit de|").replace("|pack|", "|pack de|")), NOT_A_CONSOLE, /\bpara (?:tu |la |el )?(?:consola|ps ?[1-5]|play ?station|play ?[1-5]|xbox|nintendo|switch|psp|wii|steam)\b/),
+  titleExclude: union(NOT_FOR_SALE, opens(ACCESORIO_ABRE.replace("|kit|", "|kit de|").replace("|pack|", "|pack de|")), NOT_A_CONSOLE, /\bpara (?:tu |la |el )?(?:consola|ps ?[1-5]|play ?st?ation|play ?[1-5]|xbox|nintendo|switch|psp|wii|steam)\b/),
   skipSharedVeto: true,
   urlHint: /(consola|playstation|play-station|ps5|ps4|xbox|nintendo|switch|steam-deck)/i,
   storeQueries: ["playstation", "xbox", "nintendo switch", "consola"],
   mlQueries: ["consola ps5", "consola ps4", "consola xbox series", "nintendo switch consola", "consola usada", "xbox one consola", "nintendo switch 2", "steam deck", "consola ps3", "xbox 360 consola", "consola retro portatil", "psp consola"],
   mlCategories: ["MLU6344"],
+  mlScans: usedScan("consola", 26, "MLU6344"),
   fbQueries: ["ps5", "ps4", "xbox", "nintendo switch", "consola", "ps3", "nintendo wii"],
   fbPriceBands: [
     [1_500, 12_000],
@@ -142,6 +151,7 @@ const TABLETS: EquiparCategory = {
   storeQueries: ["tablet", "ipad", "galaxy tab"],
   mlQueries: ["tablet", "ipad", "ipad air", "ipad pro", "ipad mini", "tablet samsung galaxy tab", "tablet xiaomi redmi pad", "tablet lenovo", "tablet usada", "ipad usado", "tablet honor"],
   mlCategories: ["MLU178391"],
+  mlScans: usedScan("tablet", 9, "MLU178391"),
   fbQueries: ["tablet", "ipad", "tablet samsung"],
   fbPriceBands: [
     [800, 6_000],
@@ -179,6 +189,7 @@ const MONITORES: EquiparCategory = {
   storeQueries: ["monitor"],
   mlQueries: ["monitor gamer", "monitor 24 pulgadas", "monitor 27 pulgadas", "monitor usado", "monitor samsung", "monitor lg", "monitor xiaomi", "monitor curvo", "monitor 4k", "monitor ultrawide", "monitor 144hz", "monitor dell"],
   mlCategories: ["MLU14407"],
+  mlScans: usedScan("monitor", 8, "MLU14407"),
   fbQueries: ["monitor", "monitor gamer", "monitor pc"],
   fbPriceBands: [
     [800, 5_000],
@@ -215,6 +226,7 @@ const RELOJES: EquiparCategory = {
   urlHint: /(watch|reloj-inteligente|smartwatch|garmin|amazfit)/i,
   storeQueries: ["smartwatch", "apple watch", "garmin"],
   mlQueries: ["smartwatch", "apple watch", "apple watch ultra", "samsung galaxy watch", "garmin forerunner", "garmin", "amazfit", "smartwatch xiaomi redmi watch", "huawei watch", "apple watch usado"],
+  mlScans: usedScan("smartwatch", 10),
   fbQueries: ["apple watch", "smartwatch", "garmin"],
 };
 
@@ -245,6 +257,7 @@ const LECTORES: EquiparCategory = {
   urlHint: /(kindle|kobo|ereader|e-reader|ebook|boox)/i,
   storeQueries: ["kindle", "ereader"],
   mlQueries: ["kindle", "kindle paperwhite", "kobo", "lector ebook", "ereader", "kindle usado", "boox"],
+  mlScans: usedScan("kindle", 2),
   fbQueries: ["kindle"],
 };
 
@@ -274,6 +287,7 @@ const PROYECTORES: EquiparCategory = {
   urlHint: /(proyector|projector)/i,
   storeQueries: ["proyector"],
   mlQueries: ["proyector", "proyector epson", "mini proyector", "proyector full hd", "proyector 4k", "proyector usado", "proyector hy300", "proyector viewsonic"],
+  mlScans: usedScan("proyector", 5),
   fbQueries: ["proyector"],
 };
 

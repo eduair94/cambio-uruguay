@@ -222,8 +222,11 @@ describe('directorySearchLinks', () => {
     expect(q('alquiler hasta 3 dormitorios')).toBe('/alquileres-uruguay')
   })
 
-  it('does not send another device of a phone maker to the phones', () => {
-    expect(tos('monitor samsung')).toEqual([])
+  it('sends another device of a phone maker to its own directory, never to the phones', () => {
+    expect(tos('monitor samsung')).toEqual(['/monitores-uruguay?marca=samsung'])
+    expect(tos('tablet xiaomi')).toEqual(['/tablets-uruguay?marca=xiaomi'])
+    expect(tos('reloj samsung')[0]).toContain('/smartwatches-uruguay')
+    expect(tos('lavarropas samsung').filter(to => to.startsWith('/celulares'))).toEqual([])
   })
 
   it('does not take a "casa de cambio" or a loose word for a directory', () => {

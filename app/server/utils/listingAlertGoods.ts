@@ -476,11 +476,7 @@ export const GOODS_ALERT_SOURCES: Record<GoodsAlertKind, ListingAlertSource> = {
     projection: TECNOLOGIA_ROW_PROJECTION as Record<string, 0 | 1>,
     where: (filters, now, freshDays) =>
       isTecnologiaCategory(filters.categoria)
-        ? tecnologiaMatch(
-            tecnologiaNormalizeQuery(filters, filters.categoria),
-            day(now),
-            freshDays
-          )
+        ? tecnologiaMatch(tecnologiaNormalizeQuery(filters, filters.categoria), day(now), freshDays)
         : { _id: null },
     freshDays: TECNOLOGIA_FRESH_DAYS_FALLBACK,
     facts: raw => {

@@ -91,6 +91,11 @@ with a filter already set). Spanish only: docs/app/TECNOLOGIA.md.
 
       <FaqSection :items="faq" heading="Preguntas frecuentes" :ad="false" class="cu-gap-above" />
 
+      <nav class="cu-gap-above" aria-labelledby="tec-otros">
+        <h2 id="tec-otros" class="cu-section-title mt-0 mb-4">Otros directorios de tecnología</h2>
+        <LinkRows :items="siblings" />
+      </nav>
+
       <DirectoryCoverageDialog
         v-model:open="coverageOpen"
         anchor="como-leer"
@@ -147,6 +152,14 @@ const crumbs = computed(() => [
     ? [{ title: config.name, to: localePath(config.path) }, { title: props.landing.name }]
     : [{ title: config.name }]),
 ])
+
+const siblings = computed(() =>
+  [
+    ...Object.values(TECNOLOGIA_PAGES).filter(page => page.path !== config.path),
+    { name: 'Celulares', path: '/celulares-uruguay' },
+    { name: 'Computadoras', path: '/computadoras-usadas-uruguay' },
+  ].map(page => ({ to: localePath(page.path), href: page.path, label: page.name }))
+)
 
 const longDate = (iso: string): string =>
   new Date(iso).toLocaleDateString('es-UY', {

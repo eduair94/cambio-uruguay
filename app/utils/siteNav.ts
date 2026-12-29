@@ -4502,7 +4502,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         fresh: true,
         keywords: [
           'monitores uruguay',
-          'monitor pc precio',
+          'precio de monitores',
           'monitor gamer',
           'monitor 144hz',
           'monitor 24 pulgadas',

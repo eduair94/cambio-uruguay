@@ -1,4 +1,5 @@
 // Vocabulary for "what does it cost to fill an empty home in Uruguay".
+import type { CategorySpec } from "../retail/types";
 
 export type EquiparTier = "S" | "A" | "B" | "C";
 
@@ -94,6 +95,8 @@ export interface EquiparCategory {
   storeQueries: readonly string[];
   mlQueries: readonly string[];
   mlCategories?: readonly string[];
+  /** Mercado Libre listings read to the end after the searches: see `CategorySpec.mlScans`. */
+  mlScans?: CategorySpec["mlScans"];
   fbQueries: readonly string[];
   /** See CategorySpec.fbPriceBands (classes/retail/types.ts). */
   fbPriceBands?: ReadonlyArray<readonly [number, number]>;

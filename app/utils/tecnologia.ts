@@ -910,10 +910,7 @@ export function tecnologiaFilterChips(
   if (query.descuento) add('Con descuento', 'descuento')
   if (query.envioGratis) add('Envío gratis', 'envioGratis')
   if (query.dias != null)
-    add(
-      query.dias === 1 ? 'Publicado hoy' : `Publicado en los últimos ${query.dias} días`,
-      'dias'
-    )
+    add(query.dias === 1 ? 'Publicado hoy' : `Publicado en los últimos ${query.dias} días`, 'dias')
   return chips.map(chip => ({ ...chip, key: chip.keys.join('+') }))
 }
 
