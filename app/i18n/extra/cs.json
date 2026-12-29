@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 měsíců",
   "errorCargarCotizaciones": "Chyba při načítání cenových nabídek",
   "noEncontrada": "nenalezen",
-  "hechoConAmor": "Vyrobeno s",
-  "porText": "podle",
-  "yText": "a",
+  "footerMadeBy": "Vytvořeno s {heart}, autor: {author}, s myšlenkou na T, životní lásku",
+  "footerTestedBy": "Testování v počátečních fázích: {tester}",
   "siguenos": {
     "twitter": "Sledujte nás na Twitteru",
     "linkedin": "Sledujte nás na LinkedInu",

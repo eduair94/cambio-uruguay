@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 mesecev",
   "errorCargarCotizaciones": "Napaka pri nalaganju ponudb",
   "noEncontrada": "ni bilo najdeno",
-  "hechoConAmor": "Narejeno z",
-  "porText": "od",
-  "yText": "in",
+  "footerMadeBy": "Narejeno s {heart}, avtor: {author}, z mislijo na T, ljubezen svojega življenja",
+  "footerTestedBy": "Testiranje v začetnih fazah: {tester}",
   "siguenos": {
     "twitter": "Spremljajte nas na Twitterju",
     "linkedin": "Spremljajte nas na LinkedInu",

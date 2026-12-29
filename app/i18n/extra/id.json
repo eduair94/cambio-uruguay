@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 bulan",
   "errorCargarCotizaciones": "Kesalahan saat memuat kutipan",
   "noEncontrada": "tidak ditemukan",
-  "hechoConAmor": "Dibuat dengan",
-  "porText": "oleh",
-  "yText": "Dan",
+  "footerMadeBy": "Dibuat dengan {heart} oleh {author} sambil memikirkan T, cinta dalam hidupnya",
+  "footerTestedBy": "Diuji pada tahap awal oleh {tester}",
   "siguenos": {
     "twitter": "Ikuti kami di Twitter",
     "linkedin": "Ikuti kami di LinkedIn",

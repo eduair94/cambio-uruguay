@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 kuukautta",
   "errorCargarCotizaciones": "Virhe lainausten lataamisessa",
   "noEncontrada": "ei löydy",
-  "hechoConAmor": "Valmistettu",
-  "porText": "kirjoittanut",
-  "yText": "ja",
+  "footerMadeBy": "Tehnyt {heart} {author}, ajatuksissaan T, elämänsä rakkaus",
+  "footerTestedBy": "Alkuvaiheen testaus: {tester}",
   "siguenos": {
     "twitter": "Seuraa meitä Twitterissä",
     "linkedin": "Seuraa meitä LinkedInissä",

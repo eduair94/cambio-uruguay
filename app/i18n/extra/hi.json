@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 माह",
   "errorCargarCotizaciones": "उद्धरण लोड करने में त्रुटि",
   "noEncontrada": "नहीं मिला",
-  "hechoConAmor": "के साथ बनाया",
-  "porText": "द्वारा",
-  "yText": "और",
+  "footerMadeBy": "{author} द्वारा अपने जीवन के प्यार T को याद करते हुए {heart} से बनाया गया",
+  "footerTestedBy": "शुरुआती चरणों में परीक्षण: {tester}",
   "siguenos": {
     "twitter": "चहचहाना पर हमें का पालन करें",
     "linkedin": "लिंक्डइन पर हमें फॉलो करें",

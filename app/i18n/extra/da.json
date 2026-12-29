@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 måneder",
   "errorCargarCotizaciones": "Fejl ved indlæsning af citater",
   "noEncontrada": "ikke fundet",
-  "hechoConAmor": "Lavet med",
-  "porText": "ved",
-  "yText": "og",
+  "footerMadeBy": "Lavet med {heart} af {author} med tanke på T, sit livs kærlighed",
+  "footerTestedBy": "Testet i de tidlige faser af {tester}",
   "siguenos": {
     "twitter": "Følg os på Twitter",
     "linkedin": "Følg os på LinkedIn",

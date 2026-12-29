@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 maanden",
   "errorCargarCotizaciones": "Fout bij het laden van citaten",
   "noEncontrada": "niet gevonden",
-  "hechoConAmor": "Gemaakt met",
-  "porText": "door",
-  "yText": "En",
+  "footerMadeBy": "Met {heart} gemaakt door {author}, denkend aan T, de grote liefde",
+  "footerTestedBy": "In de beginfase getest door {tester}",
   "siguenos": {
     "twitter": "Volg ons op Twitter",
     "linkedin": "Volg ons op LinkedIn",

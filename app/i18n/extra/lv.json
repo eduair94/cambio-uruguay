@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 mēneši",
   "errorCargarCotizaciones": "Kļūda, ielādējot citātus",
   "noEncontrada": "nav atrasts",
-  "hechoConAmor": "Izgatavots ar",
-  "porText": "ar",
-  "yText": "un",
+  "footerMadeBy": "Radīts ar {heart}, autors: {author}, domājot par T, savas dzīves mīlestību",
+  "footerTestedBy": "Testēšana sākuma posmos: {tester}",
   "siguenos": {
     "twitter": "Sekojiet mums Twitter",
     "linkedin": "Sekojiet mums vietnē LinkedIn",

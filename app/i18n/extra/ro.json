@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 de luni",
   "errorCargarCotizaciones": "Eroare la încărcarea ofertelor",
   "noEncontrada": "nu a fost găsit",
-  "hechoConAmor": "Fabricat cu",
-  "porText": "de",
-  "yText": "şi",
+  "footerMadeBy": "Făcut cu {heart} de {author}, cu gândul la T, dragostea vieții sale",
+  "footerTestedBy": "Testat în fazele inițiale de {tester}",
   "siguenos": {
     "twitter": "Urmăriți-ne pe Twitter",
     "linkedin": "Urmăriți-ne pe LinkedIn",

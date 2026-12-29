@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 mėnesiai",
   "errorCargarCotizaciones": "Įkeliant citatas įvyko klaida",
   "noEncontrada": "nerasta",
-  "hechoConAmor": "Pagaminta su",
-  "porText": "pagal",
-  "yText": "ir",
+  "footerMadeBy": "Sukurta su {heart}, autorius: {author}, galvojant apie T, savo gyvenimo meilę",
+  "footerTestedBy": "Testavimas pradiniuose etapuose: {tester}",
   "siguenos": {
     "twitter": "Sekite mus „Twitter“ tinkle",
     "linkedin": "Sekite mus „LinkedIn“ tinkle",

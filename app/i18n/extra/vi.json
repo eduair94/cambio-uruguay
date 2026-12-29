@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 tháng",
   "errorCargarCotizaciones": "Lỗi khi tải báo giá",
   "noEncontrada": "không tìm thấy",
-  "hechoConAmor": "Được làm bằng",
-  "porText": "qua",
-  "yText": "Và",
+  "footerMadeBy": "Được tạo bằng {heart} bởi {author}, luôn nghĩ về T, tình yêu của đời mình",
+  "footerTestedBy": "Được kiểm thử ở giai đoạn đầu bởi {tester}",
   "siguenos": {
     "twitter": "Theo dõi chúng tôi trên Twitter",
     "linkedin": "Theo dõi chúng tôi trên LinkedIn",

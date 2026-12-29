@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 місяці",
   "errorCargarCotizaciones": "Помилка завантаження котирувань",
   "noEncontrada": "не знайдено",
-  "hechoConAmor": "Зроблено з",
-  "porText": "від",
-  "yText": "і",
+  "footerMadeBy": "Зроблено з {heart}, автор: {author}, з думкою про T, кохання всього життя",
+  "footerTestedBy": "Тестування на ранніх етапах: {tester}",
   "siguenos": {
     "twitter": "Слідкуйте за нами у Твіттері",
     "linkedin": "Слідкуйте за нами на LinkedIn",
