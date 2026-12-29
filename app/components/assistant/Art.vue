@@ -48,6 +48,10 @@
         <path d="M44 78l-12 12c-1 1 0 4 2 4h92c2 0 3-3 2-4l-12-12" />
         <path d="M70 86h20" />
       </template>
+      <template v-else-if="vertical === 'directorio'">
+        <rect x="42" y="28" width="76" height="68" rx="6" />
+        <path d="M54 46h8M72 46h34M54 62h8M72 62h34M54 78h8M72 78h22" />
+      </template>
       <template v-else>
         <path d="M42 46l38-16 38 16v44l-38 16-38-16z" />
         <path d="M42 46l38 16 38-16" />

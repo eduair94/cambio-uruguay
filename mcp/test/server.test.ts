@@ -36,11 +36,11 @@ async function connect(toolsets?: Toolset[], routes: Record<string, unknown> = {
 const names = async (client: Client) => (await client.listTools()).tools.map((t) => t.name).sort();
 
 describe("buildServer", () => {
-  it("exposes every toolset by default (39 tools)", async () => {
+  it("exposes every toolset by default (40 tools)", async () => {
     const client = await connect();
     const all = [...EXCHANGE_TOOLS, ...RENTAL_TOOLS, ...CAR_TOOLS, ...COMPUTER_TOOLS, ...PRODUCT_TOOLS, ...SITE_TOOLS, ...INE_TOOLS].sort();
     expect(await names(client)).toEqual(all);
-    expect(all).toHaveLength(39);
+    expect(all).toHaveLength(40);
     const prompts = (await client.listPrompts()).prompts.map((p) => p.name).sort();
     expect(prompts).toEqual(["analizar-dolar-hoy", "buscar-alquiler", "buscar-auto-usado", "buscar-computadora", "comparar-barrios", "equipar-casa", "evaluar-auto", "evaluar-aviso-alquiler"]);
     expect(client.getInstructions()).toContain("rank_rentals_for_household");

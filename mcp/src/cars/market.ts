@@ -149,7 +149,10 @@ interface MarketResponse {
 
 export async function carModelPrices(site: SiteApi, input: { brand: string; model: string; year?: number }): Promise<ToolOutput> {
   const { model } = await resolveCarModel(site, input.brand, input.model);
-  if (!model) throw new UserInputError("Indicá marca y modelo, por ejemplo brand=Chevrolet model=Onix.");
+  if (!model)
+    throw new UserInputError(
+      `El directorio de usados no lista «${input.brand} ${input.model}» como modelo. Probá con el nombre que usa Mercado Libre, o buscá sus avisos con search_used_cars (condition="all" suma los 0 km).`
+    );
   const [res, onSale] = await Promise.all([
     site.get<MarketResponse>(`/api/cars/market/${encodeURIComponent(model)}`, undefined, { ttlMs: TTL.catalog }),
     // The market only carries the first adverts of the directory, in its order: the cheapest come from the search.

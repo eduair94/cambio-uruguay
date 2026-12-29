@@ -1,9 +1,10 @@
 // The original exchange-rate toolset (cambio): 7 tools + the dolar prompt, unchanged
-// since they moved here from server.ts.
+// since they moved here from server.ts; their text, in ratesText.ts.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { CambioApi } from "../api.js";
+import { bestHouseText, evolutionText, housesText, newsText, ratesText } from "../ratesText.js";
 import { bestHouse, convert, dailySummary, getEvolution, getNews, getRates, listHouses } from "../tools.js";
 import { READ_ONLY } from "./annotations.js";
 
@@ -28,13 +29,7 @@ export function registerExchange(server: McpServer, api: CambioApi): void {
     },
     async ({ currency }) => {
       const r = await getRates(api, { currency });
-      const text =
-        `${r.currency} on ${r.date.slice(0, 10)} — ${r.houseCount} casas\n` +
-        `Market avg: compra ${fmt(r.marketAvgBuy)} / venta ${fmt(r.marketAvgSell)}\n` +
-        `Best to sell ${r.currency} (highest buy): ${r.bestBuy.name} @ ${fmt(r.bestBuy.rate)}\n` +
-        `Best to buy ${r.currency} (lowest sell): ${r.bestSell.name} @ ${fmt(r.bestSell.rate)}\n` +
-        `Lowest spread: ${r.lowestSpread.name} (${fmt(r.lowestSpread.spread)})`;
-      return ok(text, r as unknown as Record<string, unknown>);
+      return ok(ratesText(r), r as unknown as Record<string, unknown>);
     }
   );
 
@@ -52,8 +47,7 @@ export function registerExchange(server: McpServer, api: CambioApi): void {
     },
     async ({ currency, side }) => {
       const r = await bestHouse(api, { currency, side });
-      const verb = side === "buy" ? "buy" : "sell";
-      return ok(`Best place to ${verb} ${r.currency}: ${r.name} @ ${fmt(r.rate)}`, r as unknown as Record<string, unknown>);
+      return ok(bestHouseText(r), r as unknown as Record<string, unknown>);
     }
   );
 
@@ -86,8 +80,7 @@ export function registerExchange(server: McpServer, api: CambioApi): void {
     },
     async () => {
       const houses = await listHouses(api);
-      const text = houses.map((h) => `• ${h.name}${h.website ? ` — ${h.website}` : ""}`).join("\n");
-      return ok(text, { houses });
+      return ok(housesText(houses), { houses });
     }
   );
 
@@ -106,7 +99,7 @@ export function registerExchange(server: McpServer, api: CambioApi): void {
     },
     async ({ origin, currency, period }) => {
       const data = await getEvolution(api, { origin, currency, period });
-      return ok(`Evolution for ${origin}/${currency.toUpperCase()} over ${period ?? 6} month(s).`, data as Record<string, unknown>);
+      return ok(evolutionText(origin, currency, period ?? 6, data), data as Record<string, unknown>);
     }
   );
 
@@ -120,8 +113,7 @@ export function registerExchange(server: McpServer, api: CambioApi): void {
     },
     async ({ limit }) => {
       const items = await getNews(api, { limit });
-      const text = items.map((n) => `• ${n.title} — ${n.source}`).join("\n") || "No headlines.";
-      return ok(text, { items });
+      return ok(newsText(items), { items });
     }
   );
 
@@ -139,7 +131,8 @@ export function registerExchange(server: McpServer, api: CambioApi): void {
     },
     async ({ lang, currency }) => {
       const r = await dailySummary(api, { lang, currency });
-      return ok(r.summary, r as unknown as Record<string, unknown>);
+      // It is written by a model: it has named the wrong city for a house.
+      return ok(`${r.summary}\n\nResumen escrito por una IA: para precios y lugares valen get_rates y las sucursales.`, r as unknown as Record<string, unknown>);
     }
   );
 

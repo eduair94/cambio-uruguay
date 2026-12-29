@@ -1,16 +1,23 @@
-// Site toolset (sitio): 3 tools over everything the site publishes — guides, tools, glossary,
-// directories and data pages — for questions that are not a listing search.
+// Site toolset (sitio): 4 tools over everything the site publishes — guides, tools, glossary and
+// data pages, plus one search over every directory that has no tool of its own.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { directorySummaries, SEARCHABLE_DIRECTORIES, searchDirectory } from "../directories/search.js";
 import { safe } from "../output.js";
 import type { SiteApi } from "../site.js";
 import { readPage, searchSite, siteSections } from "../sitio/site.js";
 import { READ_ONLY } from "./annotations.js";
 
-export const SITE_TOOLS = ["search_site", "read_page", "site_sections"] as const;
+export const SITE_TOOLS = ["search_site", "read_page", "site_sections", "search_directory"] as const;
+
+/** Filters named per directory in the tool's own definition; its answers name the rest. */
+const SHOWN_FILTERS = 4;
+/** The label without its examples: the definition travels with every question. */
+const short = (label: string) => label.replace(/\s*\([^)]*\)/g, "");
 
 export function registerSite(server: McpServer, site: SiteApi): void {
+  const summaries = directorySummaries();
   server.registerTool(
     "search_site",
     {
@@ -52,5 +59,34 @@ export function registerSite(server: McpServer, site: SiteApi): void {
       annotations: READ_ONLY,
     },
     safe(() => siteSections(site))
+  );
+
+  server.registerTool(
+    "search_directory",
+    {
+      title: "Buscar en cualquier directorio del sitio",
+      description:
+        "Busca en los directorios del sitio que no tienen tool propia y devuelve los resultados y el enlace de la búsqueda ya filtrada, para compartir. " +
+        "Alquileres, autos, computadoras, celulares, sillas, hogar y movilidad eléctrica tienen su propia tool. Un filtro equivocado responde con los válidos.",
+      inputSchema: {
+        directory: z.enum(SEARCHABLE_DIRECTORIES).describe(`Qué directorio. ${summaries.map(({ key, label }) => `${key}: ${short(label)}`).join(". ")}.`),
+        text: z.string().max(80).optional().describe('Pocas palabras y sin el rubro: "honda wave", no "moto honda wave usada".'),
+        department: z.string().max(40).optional().describe("Departamento, si el directorio filtra por lugar."),
+        minPrice: z.number().min(0).optional().describe("Precio mínimo, en la moneda del directorio."),
+        maxPrice: z.number().min(0).optional().describe("Precio máximo, en la moneda del directorio."),
+        filters: z.array(z.string().max(120).describe('Un filtro: "clave=valor".')).max(12).optional().describe(
+          `Filtros propios del directorio, uno por elemento: ["type=casa", "bedrooms=2"]; varias opciones de uno, con coma. ` +
+            summaries
+              .filter(({ filters }) => filters.length)
+              .map(({ key, filters }) => `${key}: ${filters.slice(0, SHOWN_FILTERS).join(" ")}${filters.length > SHOWN_FILTERS ? "…" : ""}`)
+              .join("; ")
+        ),
+        sort: z.string().max(30).optional().describe('"cheapest" = del más barato al más caro. Sin indicar, el orden del sitio.'),
+        page: z.number().int().min(1).max(200).optional().describe("Página de resultados (default 1)."),
+        limit: z.number().int().min(1).max(24).optional().describe("Resultados a devolver (default 10)."),
+      },
+      annotations: READ_ONLY,
+    },
+    safe((input) => searchDirectory(site, input))
   );
 }

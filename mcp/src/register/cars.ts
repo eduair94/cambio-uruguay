@@ -3,7 +3,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { CAR_RISK_CATEGORIES, carDeclaredRisks, carMarketReport, carModelPrices, findCarOpportunities, getCar } from "../cars/market.js";
-import { searchUsedCars } from "../cars/search.js";
+import { CAR_CONDITIONS, searchUsedCars } from "../cars/search.js";
 import { safe } from "../output.js";
 import type { SiteApi } from "../site.js";
 import { READ_ONLY } from "./annotations.js";
@@ -31,14 +31,15 @@ export function registerCars(server: McpServer, site: SiteApi): void {
   server.registerTool(
     "search_used_cars",
     {
-      title: "Buscar autos usados en Uruguay",
+      title: "Buscar autos usados y 0 km en Uruguay",
       description:
-        "Busca autos usados en todo Uruguay: Mercado Libre, Facebook Marketplace, Dueño Directo, Clasiautos y automotoras; un mismo auto en varias fuentes aparece una vez. " +
+        "Busca autos en todo Uruguay: Mercado Libre, Facebook Marketplace, Dueño Directo, Clasiautos, automotoras y, para 0 km, las webs de marcas y concesionarias. Por defecto sólo usados: condition=new da 0 km y all los compara juntos. " +
         "Cada auto trae versión, motor, consumo, si es oportunidad frente a autos iguales, precio de la guía de ML, riesgos que el vendedor declara (con su frase) y links.",
       inputSchema: {
+        condition: z.enum(CAR_CONDITIONS).optional().describe("used (default), new = 0 km, all = los dos."),
         text: z.string().max(80).optional().describe('Texto libre: "4x4", "full", "cuero".'),
         brand: z.string().max(40).optional().describe('Marca: "Volkswagen", "Chevrolet", "Toyota"…'),
-        model: z.string().max(60).optional().describe('Modelo: "Gol", "Onix", "Hilux" (requiere brand).'),
+        model: z.string().max(60).optional().describe('Modelo: "Gol", "Onix", "Hilux".'),
         yearMin: subject.yearMin,
         yearMax: z.number().int().min(1950).max(2100).optional().describe("Año máximo."),
         kmMax: subject.kmMax,

@@ -36,6 +36,19 @@ const chatMarked = new Marked({
   },
 })
 
+const SITE_LINK =
+  /\[([^\]\n]+)\]\(https?:\/\/(?:www\.)?cambio-uruguay\.com(\/[^\s)?#]*)(?:[?#][^\s)]*)?\)/gi
+
+/**
+ * An answer without the links to pages of the site that do not exist: the model sometimes makes up a
+ * likely address («/hogar»), and a 404 is worse than its text alone. Files and the API are not pages.
+ */
+export function withoutDeadLinks(markdown: string, isPage: (path: string) => boolean): string {
+  return markdown.replace(SITE_LINK, (link, text: string, path: string) =>
+    /^\/(?:api|feeds|descargas)\/|\.[a-z\d]{2,5}$/i.test(path) || isPage(path) ? link : text
+  )
+}
+
 export function renderChatMarkdown(text: string): string {
   return labelTableCells(chatMarked.parse(text) as string)
 }

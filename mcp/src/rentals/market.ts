@@ -212,7 +212,7 @@ const SERVICE_LABEL: Record<string, string> = {
   transit: "transporte",
   education: "educación",
 };
-const LEVEL_LABEL: Record<string, string> = { low: "bajo", medium: "medio", high: "alto" };
+const LEVEL_LABEL: Record<string, string> = { low: "bajo", mid: "medio", medium: "medio", high: "alto" };
 
 function describeZone(z: ZoneRow, scores: ScoresResponse | null) {
   const official = z.utilities?.official?.id;

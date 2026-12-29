@@ -66,7 +66,7 @@ It is stateless and read-only.
 
 ## Toolsets
 
-39 read-only tools in seven toolsets. The hosted endpoint serves all of them at `/mcp`, or one
+40 read-only tools in seven toolsets. The hosted endpoint serves all of them at `/mcp`, or one
 toolset per path so a client only loads what it needs:
 
 | Path | Toolset | What it covers |
@@ -76,7 +76,7 @@ toolset per path so a client only loads what it needs:
 | `/mcp/autos` | used cars | ~19,000 used cars from 10 sources, opportunities, declared risks, model prices, market report |
 | `/mcp/computadoras` | used computers | ~4,400 used computers and loose parts, recommendation by purpose and budget, opportunities, part prices |
 | `/mcp/productos` | products | phones, desk chairs, 38 home categories, e-mobility, online-store signals, supermarket prices |
-| `/mcp/sitio` | the whole site | search every page of cambio-uruguay.com (guides, tools, glossary, data pages), read a page, the site menu |
+| `/mcp/sitio` | the whole site | search any of its directories, search every page of cambio-uruguay.com (guides, tools, glossary, data pages), read a page, the site menu |
 | `/mcp/cambio` | exchange rates | the original 7 tools |
 | `/mcp/ine` | official INE statistics | the five tools of [ine-uruguay-mcp](https://github.com/eduair94/ine-uruguay-mcp): CPI, wages, employment, income, poverty, rents, UI/UR, population, read from INE's spreadsheets in an enforced five-step order, every figure with its source |
 
@@ -99,7 +99,7 @@ For stdio set `MCP_TOOLSETS=alquileres,autos` (default: all).
 
 | Tool | Description |
 |---|---|
-| `search_used_cars` | Brand/model by plain name, year, km, price (US$), max L/100 km, fuel, gearbox, body, doors, colour, department, dealer or private, source, price drops, only opportunities, no declared risk, listed in the last N days. |
+| `search_used_cars` | Used, brand new (`condition`) or both. Brand/model by plain name, year, km, price (US$), max L/100 km, fuel, gearbox, body, doors, colour, department, dealer or private, source, price drops, only opportunities, no declared risk, listed in the last N days. |
 | `find_car_opportunities` | Cars asked below their fixed cohort (model + year + trim + engine + gearbox, comparable km), with the sample behind each gap. |
 | `get_car` | One advert against its cohort, the ML price guide, declared risks quoted, similar cars. |
 | `car_model_prices` | A model by year and version, the ML guide, the opportunities and cheapest adverts of the model. |
@@ -124,7 +124,16 @@ For stdio set `MCP_TOOLSETS=alquileres,autos` (default: all).
 | `plan_home_setup` | What equipping an empty home costs (minimal/decent/complete), minus what the person already has; says when a total is partial. |
 | `check_online_store` | Dated trust signals of an online store (domain age, Google, Trustpilot, Reddit mentions, policies, payments). Never a verdict. |
 | `supermarket_prices` | Official SIPC prices per article and the cheapest supermarkets of a department by matched basket. |
-| `list_directories` | Every directory of the site, its size and link. |
+| `list_directories` | Every directory of the site, its size, its filters and its link. |
+
+### The whole site (`sitio`)
+
+| Tool | Description |
+|---|---|
+| `search_directory` | One search for the 29 directories without a tool of their own (motorcycles, land, spare parts, care homes, public job calls, card discounts…), each with its own filters. Returns the rows, the total and the shareable link with the filters set. |
+| `search_site` | Search every page: guides, tools, glossary, data pages. |
+| `read_page` | The text of one page of the site. |
+| `site_sections` | The site menu. |
 
 ### Exchange rates (`cambio`)
 
