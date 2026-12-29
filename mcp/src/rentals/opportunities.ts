@@ -117,7 +117,7 @@ export async function findPropertyOpportunities(site: SiteApi, input: Opportunit
       price: money(s.price?.amount, s.price?.currency),
       expenses: s.expenses?.amount !== undefined ? money(s.expenses.amount, s.expenses.currency) : undefined,
       comparedPrice: money(s.comparisonPrice, currency),
-      comparedAs: a.pricingBasis === "monthly_total" ? "alquiler + gastos comunes" : a.pricingBasis,
+      comparedAs: a.pricingBasis === "monthly_total" ? "alquiler + gastos comunes" : a.pricingBasis === "asking_price" ? "precio pedido" : a.pricingBasis,
       medianOfComparables: money(a.median, currency),
       typicalRange: `${money(a.q25, currency)}–${money(a.q75, currency)}`,
       gapPct: a.gapPct,
