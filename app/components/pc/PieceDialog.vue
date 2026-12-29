@@ -74,10 +74,14 @@ const tiles = computed(() =>
 .piece-dialog {
   letter-spacing: normal;
 }
-/* Con la letra del teléfono al 130 %, «Procesadores» necesita 130 px: con 12 a cada lado había 128. */
+/* «Motherboards» mide 7,14 em: así entra entera a 360 px, también con la letra del teléfono al 130 %
+   (130 px de 136). Con el tamaño y el relleno de siempre eran 141 de 128 y se partía. */
 @media (max-width: 599.98px) {
   .piece-dialog :deep(.photo-tiles__body) {
     padding-inline: var(--cu-space-2);
+  }
+  .piece-dialog :deep(.photo-tiles__name) {
+    font-size: var(--cu-font-list);
   }
 }
 </style>

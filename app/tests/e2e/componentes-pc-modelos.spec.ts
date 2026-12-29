@@ -209,11 +209,17 @@ test('from the directory to a part, and from the part to a model', async ({ page
       )
     )
   expect(await cut()).toEqual([])
-  const big = await page.addStyleTag({
-    content: '.photo-tiles__name { font-size: 1.22rem !important }',
-  })
+  const zoom = (factor: number) =>
+    cards.getByRole('heading').evaluateAll((names, times) => {
+      for (const el of names as HTMLElement[]) {
+        el.style.fontSize = ''
+        if (times !== 1)
+          el.style.fontSize = `${parseFloat(getComputedStyle(el).fontSize) * times}px`
+      }
+    }, factor)
+  await zoom(1.3)
   expect(await cut()).toEqual([])
-  await big.evaluate((el: Element) => el.remove())
+  await zoom(1)
   if (SHOTS) {
     await page.waitForTimeout(400)
     await page.screenshot({ path: 'test-results/componentes-pc-modelos/popup-360.png' })
