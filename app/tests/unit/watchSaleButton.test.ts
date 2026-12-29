@@ -49,6 +49,7 @@ describe('what the quick view hands to the alert dialog', () => {
       'monopatines',
       'motos',
       'tecnologia-consola',
+      'tecnologia-cuatriciclo',
       'tecnologia-ereader',
       'tecnologia-monitor',
       'tecnologia-proyector',
