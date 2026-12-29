@@ -192,8 +192,9 @@
                 desde un correo de alerta, también esa alerta y su zona. Tu dirección IP no se
                 guarda en nuestra base de datos: el servidor la usa solo en su memoria, para limitar
                 cuántas respuestas pueden llegar desde una misma conexión. Tu correo, solo si lo
-                dejás para que te respondamos. Los comentarios nos llegan además como un aviso
-                privado por Telegram.
+                dejás para que te respondamos: con la sesión iniciada, el campo ya viene con el de
+                tu cuenta y podés borrarlo antes de enviar. Los comentarios nos llegan además como
+                un aviso privado por Telegram.
               </li>
               <li>
                 <strong
@@ -204,9 +205,10 @@
                 dejás marcada la casilla, también el tamaño de la pantalla, el tema, el idioma del
                 navegador, la página de la que venías y el navegador que usás. Tu dirección IP no se
                 guarda: el servidor la usa solo en su memoria para limitar los envíos. Tu correo,
-                solo si lo dejás para que te respondamos. Los mensajes con texto nos llegan además
-                por correo electrónico y por Telegram, en privado. Lo que ya respondiste se recuerda
-                en tu propio navegador para no volver a preguntarte.
+                solo si lo dejás para que te respondamos: con la sesión iniciada, el campo ya viene
+                con el de tu cuenta y podés borrarlo antes de enviar. Los mensajes con texto nos
+                llegan además por correo electrónico y por Telegram, en privado. Lo que ya
+                respondiste se recuerda en tu propio navegador para no volver a preguntarte.
               </li>
               <li id="factura-ute">
                 <strong>Factura de UTE en la calculadora de paneles solares (opcional):</strong> si
