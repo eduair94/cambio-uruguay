@@ -4,6 +4,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { directorySummaries, SEARCHABLE_DIRECTORIES, searchDirectory } from "../directories/search.js";
+import { slugify } from "../format.js";
 import { safe } from "../output.js";
 import type { SiteApi } from "../site.js";
 import { readPage, searchSite, siteSections } from "../sitio/site.js";
@@ -14,7 +15,20 @@ export const SITE_TOOLS = ["search_site", "read_page", "site_sections", "search_
 /** Filters named per directory in the tool's own definition; its answers name the rest. */
 const SHOWN_FILTERS = 4;
 /** The label without its examples: the definition travels with every question. */
-const short = (label: string) => label.replace(/\s*\([^)]*\)/g, "");
+const short = (label: string) => label.replace(/\s*\([^)]*\)|:.*/g, "");
+/** "motos: Motos usadas", and just "tablets" when the label says no more than the key. */
+const named = (key: string, label: string) => (slugify(short(label)) === key ? key : `${key}: ${short(label)}`);
+
+/** The first filters of each directory, once for those that share them: "consolas, tablets: tipo modelo…". */
+function filterHints(summaries: ReturnType<typeof directorySummaries>): string {
+  const keysOf = new Map<string, string[]>();
+  for (const { key, filters } of summaries) {
+    if (!filters.length) continue;
+    const shown = `${filters.slice(0, SHOWN_FILTERS).join(" ")}${filters.length > SHOWN_FILTERS ? "…" : ""}`;
+    keysOf.set(shown, [...(keysOf.get(shown) ?? []), key]);
+  }
+  return [...keysOf].map(([shown, keys]) => `${keys.join(", ")}: ${shown}`).join("; ");
+}
 
 export function registerSite(server: McpServer, site: SiteApi): void {
   const summaries = directorySummaries();
@@ -69,20 +83,17 @@ export function registerSite(server: McpServer, site: SiteApi): void {
         "Busca en los directorios del sitio sin tool propia y devuelve resultados y el enlace de la búsqueda filtrada, para compartir. " +
         "Alquileres, autos, computadoras, celulares, sillas, hogar y movilidad eléctrica tienen su propia tool. Un filtro equivocado responde con los válidos.",
       inputSchema: {
-        directory: z.enum(SEARCHABLE_DIRECTORIES).describe(`Qué directorio. ${summaries.map(({ key, label }) => `${key}: ${short(label)}`).join(". ")}.`),
+        directory: z.enum(SEARCHABLE_DIRECTORIES).describe(`Qué directorio. ${summaries.map(({ key, label }) => named(key, label)).join(". ")}.`),
         text: z.string().max(80).optional().describe('Pocas palabras y sin el rubro: "honda wave", no "moto honda wave usada".'),
         department: z.string().max(40).optional().describe("Departamento, si el directorio filtra por lugar."),
         minPrice: z.number().min(0).optional().describe("Precio mínimo, en la moneda del directorio."),
-        maxPrice: z.number().min(0).optional().describe("Precio máximo, en la moneda del directorio."),
+        maxPrice: z.number().min(0).optional().describe("Precio máximo, en la misma moneda."),
         filters: z.array(z.string().max(120).describe('Un filtro: "clave=valor".')).max(12).optional().describe(
           `Filtros propios del directorio, uno por elemento: ["type=casa", "bedrooms=2"]; varias opciones de uno, con coma. ` +
-            summaries
-              .filter(({ filters }) => filters.length)
-              .map(({ key, filters }) => `${key}: ${filters.slice(0, SHOWN_FILTERS).join(" ")}${filters.length > SHOWN_FILTERS ? "…" : ""}`)
-              .join("; ")
+            filterHints(summaries)
         ),
         sort: z.string().max(30).optional().describe('"cheapest" = del más barato al más caro. Sin indicar, el orden del sitio.'),
-        page: z.number().int().min(1).max(200).optional().describe("Página de resultados (default 1)."),
+        page: z.number().int().min(1).max(200).optional().describe("Página (default 1)."),
         limit: z.number().int().min(1).max(24).optional().describe("Resultados a devolver (default 10)."),
       },
       annotations: READ_ONLY,

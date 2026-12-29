@@ -145,7 +145,7 @@ export interface EquiparListingUpsertOp {
  * a live advert until its next change of state. The rows it dropped get their mark back from
  * `markDroppedFacebookRows`, so both directions repair themselves every run.
  */
-export function equiparListingUpsert(row: EquiparListingRow): EquiparListingUpsertOp {
+export function equiparListingUpsert(row: Omit<EquiparListingRow, "specs">): EquiparListingUpsertOp {
   const { listingId, ...rest } = row;
   return {
     updateOne: {

@@ -19,6 +19,7 @@ describe("tecnología: which directory and which kind an advert is", () => {
     ["Consola Ps5 Slim Digital + Juego Astro Bot Y Gran Turismo 7 Blanco/negro", "consola", "ps5"],
     ["Ps5 Portal Cfi-y100101 Negro", "consola", "psp"],
     ["Playstation Sony 4 Modelo Fat + Transformador + Mando. 1 Tb", "consola", "ps4"],
+    ["Play Stations 4 Con 2 Joystick Originales Con Cargador", "consola", "ps4"],
     ["Playstation 4 Slim 2 Joystick Y Juegos De Regalo Y Garantia", "consola", "ps4"],
     ["Consola Xbox Series S, De 512gb + Volante Y Pedales Compatib", "consola", "xbox-series"],
     ["Pack Nintendo Switch 2 + Ea Sports Fc 27 + Estuche 6 En 1", "consola", "switch-2"],
@@ -57,6 +58,9 @@ describe("tecnología: which directory and which kind an advert is", () => {
     "Mini Proyector Soporte De Montaje En Techo De Pared 5 Kg Sop",
     "Pyle Portátil Proyector Soporte, Heavy Duty,",
     "Proyector Astronauta Galaxia Estrellas",
+    "Proyector De Galaxias Con 12 Discos Vía Láctea Real",
+    "Ezcast Pro Dongle Hdmi Inalambrico Wifi Proyector Tv 1080p",
+    "Psp 2000 Spiderman Falla Botones Leer Descripcion",
     "Monitor Dell 24 No Funciona Para Repuestos",
   ])("is none of the six: %s", (title) => {
     expect(claim(title)).toBeNull();

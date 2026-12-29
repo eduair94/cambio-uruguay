@@ -34,6 +34,9 @@ export type FilterSpec = readonly string[] | string | ShapedFilter;
 export const FILTER_MEANING: Record<string, string> = {
   mar: "distancia al mar: frente, o hasta esa cantidad de metros",
   tamano: "pies de largo",
+  memoria: "almacenamiento en GB",
+  pantalla: "pulgadas",
+  hzMin: "Hz como mínimo",
   dias: "aparecidos (publicados o vistos por primera vez) en los últimos N días",
   recent: "confirmados en su portal en los últimos N días; no es la fecha de publicación",
   hpMin: "potencia mínima en HP",
@@ -619,7 +622,7 @@ export const DIRECTORIES_BY_KEY = {
     }),
   },
   consolas: tech(
-    "Consolas de videojuegos",
+    "Consolas",
     "/consolas-uruguay",
     "consola",
     ["ps5", "ps4", "ps3", "ps2", "psp", "xbox-series", "xbox-one", "xbox-360", "switch-2", "switch", "wii", "nintendo-ds", "pc-portatil", "retro", "otra"],
@@ -734,7 +737,7 @@ export const DIRECTORIES_BY_KEY = {
     }),
   },
   emprendimientos: {
-    label: "Emprendimientos uruguayos que venden por Instagram",
+    label: "Emprendimientos de Instagram",
     api: "/api/emprendimientos",
     page: "/emprendimientos-de-instagram-uruguay",
     single: ["rubro"],
@@ -785,7 +788,7 @@ export const DIRECTORIES_BY_KEY = {
     note: "Son señales públicas con fecha, no un veredicto de confianza; el detalle de una, con check_online_store.",
   },
   couriers: {
-    label: "Couriers para comprar en el exterior",
+    label: "Couriers (compras en el exterior)",
     api: "/api/couriers",
     page: "/couriers-uruguay",
     filters: {},
@@ -993,7 +996,7 @@ export const DIRECTORIES_BY_KEY = {
     note: "No están Abitab ni el BHU (no dejan leer su lista): no digas que no hay ni que ésta es la más cercana de todas. Para casas de cambio usá sucursales-cambio.",
   },
   "cambios-de-precio": {
-    label: "Avisos que bajaron o subieron de precio esta semana",
+    label: "Bajas y subas de precio de la semana",
     api: "/api/price-changes",
     page: "/cambios-de-precio-uruguay",
     filters: { rubro: ["alquiler", "venta", "autos", "celulares", "equipar", "movilidad", "sillas"], direccion: ["baja", "suba"] },

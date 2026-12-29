@@ -14,7 +14,7 @@ import type { EquiparCategory } from "../equipar/types";
 
 /** Never a working machine for sale, whatever it is. */
 const NOT_FOR_SALE =
-  /\b(repuesto|repuestos|alquiler|alquilo|se alquila|permuto|permuta|compro|busco|reparacion|reparaciones|servicio tecnico|service|no funciona|no anda|no prende|no enciende|a reparar|para reparar|p reparar|reparar|para piezas|por partes|para desarme|chatarra|danad[oa]|rot[oa]|pantalla rota|bloquead[oa]|con icloud|juguete|juguetes|miniatura|llavero|sticker|stickers|calcomania|vinilo|skin|skins|lote)\b/;
+  /\b(repuesto|repuestos|alquiler|alquilo|se alquila|permuto|permuta|compro|busco|reparacion|reparaciones|servicio tecnico|service|no funciona|no anda|no prende|no enciende|(?<!sin )fallas?|a reparar|para reparar|p reparar|reparar|para piezas|por partes|para desarme|chatarra|danad[oa]|rot[oa]|pantalla rota|bloquead[oa]|con icloud|juguete|juguetes|miniatura|llavero|sticker|stickers|calcomania|vinilo|skin|skins|lote)\b/;
 
 /** What opens the title of an accessory or a part of any of the six. */
 const ACCESORIO_ABRE =
@@ -37,14 +37,14 @@ const usedScan = (q: string, maxPages: number, category?: string): NonNullable<E
 const LEAD =
   "(?:(?:-|vendo|se vende|venta|oferta|oportunidad|liquido|remato|combo|pack|kit|paquete|reproductor|remoto|consola|consolas|videoconsola|sony|microsoft|valve|asus|lenovo|nintendo|nuev[oa]|nuev[oa]s|usad[oa]|impecable|excelente|hermos[oa]|reacondicionad[oa]|original|portatil|hibrida|gamer|de|la|una|un|mi|bundle|edicion|super|video ?juegos?) )*";
 export const CONSOLE_NAMES = {
-  ps5: /\b(?:ps ?5|play ?st?ation ?(?:5|v)|play ?5)\b/,
-  ps4: /\b(?:ps ?4|play ?st?ation (?:sony )?4|play ?st?ation4|play ?4)\b/,
-  ps3: /\b(?:ps ?3|play ?st?ation ?3|play ?3)\b/,
-  ps2: /\b(?:ps ?2|play ?st?ation ?2|play ?2)\b/,
-  ps1: /\b(?:ps ?1|ps ?one|psone|psx|play ?st?ation ?(?:1|one)|play ?1)\b/,
-  psvita: /\b(?:ps ?vita|play ?st?ation vita|vita)\b/,
+  ps5: /\b(?:ps ?5|play ?st?ations? ?(?:5|v)|play ?5)\b/,
+  ps4: /\b(?:ps ?4|play ?st?ations? (?:sony )?4|play ?st?ations?4|play ?4)\b/,
+  ps3: /\b(?:ps ?3|play ?st?ations? ?3|play ?3)\b/,
+  ps2: /\b(?:ps ?2|play ?st?ations? ?2|play ?2)\b/,
+  ps1: /\b(?:ps ?1|ps ?one|psone|psx|play ?st?ations? ?(?:1|one)|play ?1)\b/,
+  psvita: /\b(?:ps ?vita|play ?st?ations? vita|vita)\b/,
   psp: /\bpsp(?: ?\d{4}| go)?\b/,
-  psportal: /\b(?:ps ?5? ?portal|play ?st?ation ?5? ?portal)\b/,
+  psportal: /\b(?:ps ?5? ?portal|play ?st?ations? ?5? ?portal)\b/,
   "xbox-series": /\b(?:xbox )?ser(?:ies|ie|iex|ies) ?[xs]\b/,
   "xbox-one": /\bxbox ?one\b/,
   "xbox-360": /\bxbox ?360\b/,
@@ -64,12 +64,12 @@ export type ConsolePlatform = keyof typeof CONSOLE_NAMES;
 const CONSOLA_INCLUDE = new RegExp(
   `^${LEAD}(?:${Object.values(CONSOLE_NAMES)
     .map((name) => name.source)
-    .join("|")}|play ?st?ation|xbox|consolas?|videoconsola)`
+    .join("|")}|play ?st?ations?|xbox|consolas?|videoconsola)`
 );
 
 /** Thumb-stick toys and clones, furniture and sound desks, which also say «consola». */
 const NOT_A_CONSOLE =
-  /\b(tetris|game ?stick|gamestick|stick (?:4k|lite|game)|brick game|multijuegos?|400 en 1|\d{3,} ?(?:juegos )?en ?1|consola (?:de )?(?:sonido|audio|mezcla|dj|iluminacion|luces|madera|recibidor|hierro|entrada|living|pasillo|central|aire|techo)|mesa consola|consola mesa|mixer|mezcladora|behringer|recibidor|mueble|auto|peugeot|volkswagen|chevrolet|fiat|renault|pinball|arcade|cinta|cartucho|solo (?:la )?caja|caja vacia|control(?:ler)? (?:remoto|inalambrico|wireless)|wireless controller|vr ?2|casco|para stream(?:ing)?|streamcraft|canales|mackie|reballing|play ?st?ation dual\w*|estacion (?:de )?(?:re)?carga)\b/;
+  /\b(tetris|game ?stick|gamestick|stick (?:4k|lite|game)|brick game|multijuegos?|400 en 1|\d{3,} ?(?:juegos )?en ?1|consola (?:de )?(?:sonido|audio|mezcla|dj|iluminacion|luces|madera|recibidor|hierro|entrada|living|pasillo|central|aire|techo)|mesa consola|consola mesa|mixer|mezcladora|behringer|recibidor|mueble|auto|peugeot|volkswagen|chevrolet|fiat|renault|pinball|arcade|cinta|cartucho|solo (?:la )?caja|caja vacia|control(?:ler)? (?:remoto|inalambrico|wireless)|wireless controller|vr ?2|casco|para stream(?:ing)?|streamcraft|canales|mackie|reballing|play ?st?ations? dual\w*|estacion (?:de )?(?:re)?carga)\b/;
 
 const platformVariant = (key: string, label: string, rank: number, names: readonly ConsolePlatform[]) => ({
   key,
@@ -107,7 +107,7 @@ const CONSOLAS: EquiparCategory = {
     { key: "otra", label: "Otras consolas", fallback: true, rank: 15 },
   ],
   include: CONSOLA_INCLUDE,
-  titleExclude: union(NOT_FOR_SALE, opens(ACCESORIO_ABRE.replace("|kit|", "|kit de|").replace("|pack|", "|pack de|")), NOT_A_CONSOLE, /\bpara (?:tu |la |el )?(?:consola|ps ?[1-5]|play ?st?ation|play ?[1-5]|xbox|nintendo|switch|psp|wii|steam)\b/),
+  titleExclude: union(NOT_FOR_SALE, opens(ACCESORIO_ABRE.replace("|kit|", "|kit de|").replace("|pack|", "|pack de|")), NOT_A_CONSOLE, /\bpara (?:tu |la |el )?(?:consola|ps ?[1-5]|play ?st?ations?|play ?[1-5]|xbox|nintendo|switch|psp|wii|steam)\b/),
   skipSharedVeto: true,
   urlHint: /(consola|playstation|play-station|ps5|ps4|xbox|nintendo|switch|steam-deck)/i,
   storeQueries: ["playstation", "xbox", "nintendo switch", "consola"],
@@ -281,7 +281,7 @@ const PROYECTORES: EquiparCategory = {
     NOT_FOR_SALE,
     opens(ACCESORIO_ABRE.replace("|pantalla|", "|pantallas?|")),
     /\bpara (?:tu |el )?(?:mini)?proyector\b/,
-    /\b(?:astronauta|estrellas?|estrellado|galaxia|galaxy|nebulosa|cielo|aurora|sunset|atardecer|nocturn[oa]|velador|luz|luces|foco|focos|reflector|reflectores|lampara|laser verde|holografico|holograma|navidad|navideno|halloween|logo|puerta|para auto|canbus|moto|bicicleta|conejo|dinosaurio|robot|infantil|ninos|dibujar|dibujo|cuentos|linterna|perfil|pvc|aluminio|poste|jardin|piscina|exterior ip|ip6[5-7]|\d+ ?w|\d+ ?watts?|diapositivas|slides?|super 8|16 ?mm|8 ?mm|opacos|retroproyector|transparencias|planetario|oceano|olas|soporte de (?:montaje|techo|pared)|proyector soporte|heavy duty)\b/
+    /\b(?:astronauta|estrellas?|estrellado|galaxias?|via lactea|dongle|ezcast|galaxy|nebulosa|cielo|aurora|sunset|atardecer|nocturn[oa]|velador|luz|luces|foco|focos|reflector|reflectores|lampara|laser verde|holografico|holograma|navidad|navideno|halloween|logo|puerta|para auto|canbus|moto|bicicleta|conejo|dinosaurio|robot|infantil|ninos|dibujar|dibujo|cuentos|linterna|perfil|pvc|aluminio|poste|jardin|piscina|exterior ip|ip6[5-7]|\d+ ?w|\d+ ?watts?|diapositivas|slides?|super 8|16 ?mm|8 ?mm|opacos|retroproyector|transparencias|planetario|oceano|olas|soporte de (?:montaje|techo|pared)|proyector soporte|heavy duty)\b/
   ),
   skipSharedVeto: true,
   urlHint: /(proyector|projector)/i,

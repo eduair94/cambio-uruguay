@@ -8,7 +8,10 @@ import { equiparListingPruneCutoff, equiparListingUpsert } from "./store";
 
 const LISTING_BATCH = 500;
 
-export interface ListingStore<Row extends EquiparListingRow> {
+/** `specs` is each directory's own: what a title says of a monitor is not the sheet of a scooter. */
+type SharedListingRow = Omit<EquiparListingRow, "specs">;
+
+export interface ListingStore<Row extends SharedListingRow> {
   /** How many rows the last good runs left fresh: the thin-run guard compares against this. */
   countFresh(today: string): Promise<number>;
   save(rows: readonly Row[], today: string): Promise<{ written: number; pruned: number }>;
@@ -17,7 +20,7 @@ export interface ListingStore<Row extends EquiparListingRow> {
 }
 
 /** `freshDays`: how long a row stays in the directory after the last run that saw it. */
-export function listingStore<Row extends EquiparListingRow>(model: Model<any>, freshDays: number): ListingStore<Row> {
+export function listingStore<Row extends SharedListingRow>(model: Model<any>, freshDays: number): ListingStore<Row> {
   return {
     async countFresh(today) {
       const since = new Date(Date.parse(`${today}T12:00:00Z`) - freshDays * 86_400_000).toISOString().slice(0, 10);

@@ -267,7 +267,7 @@ const TECH_NAMES: ReadonlyArray<readonly [RegExp, DirectoryId]> = [
   [/\bproyector(?:es)?\b/, 'proyectores'],
 ]
 /** «pc gamer con monitor» is a computer first. */
-const WITH_MONITOR = /\b(?:pcs?|computadoras?|notebooks?|laptops?)\b.*\bmonitor/
+const WITH_MONITOR = /\b(?:pcs?|computadoras?|notebooks?|laptops?) (?:\w+ )*monitor/
 
 /** Shelf words that usually mean something else in a search ("vacuna covid", "tinta impresora"). */
 const NOT_GROCERIES = words('vacuna vacunas tinta alcohol papa perfume colonia')

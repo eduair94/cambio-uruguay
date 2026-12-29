@@ -110,10 +110,10 @@ describe("saveRead", () => {
   it("a state another writer recorded between the run's snapshot and this write keeps its date", async () => {
     docs.set("123456", { id: "123456", state: "live", gone: false, stateSince: "2026-11-01T00:00:00.000Z" });
     await recordFacebookAvailability("123456", "reserved", "card", cardAt);
-    expect(rowMarks).toHaveLength(5); // one per directory that keeps rows
+    expect(rowMarks).toHaveLength(6); // one per directory that keeps rows
     expect(await saveRead("123456", read({ isPending: true }), runStart)).toBeNull();
     expect(docs.get("123456")).toMatchObject({ state: "reserved", stateSince: cardAt });
-    expect(rowMarks).toHaveLength(5); // no second mark
+    expect(rowMarks).toHaveLength(6); // no second mark
   });
 
   it("and a card that comes after the page read keeps the page's date", async () => {

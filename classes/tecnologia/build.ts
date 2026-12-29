@@ -63,7 +63,7 @@ export function enrichTecnologiaRow(row: EquiparListingRow, usdUyu: number): Tec
 }
 
 /** What each kind usually asks, from the published rows. A price read by deduction is no evidence of one. */
-export function summaryOf(rows: readonly EquiparListingRow[]): TecnologiaSummaryRow[] {
+export function summaryOf(rows: ReadonlyArray<Omit<EquiparListingRow, "specs">>): TecnologiaSummaryRow[] {
   const priced = rows.filter((row) => !row.suspect && !row.currencyInferred);
   return TECNOLOGIA_CATEGORIES.flatMap((category) =>
     category.variants.flatMap((variant) => {
@@ -87,7 +87,7 @@ export function summaryOf(rows: readonly EquiparListingRow[]): TecnologiaSummary
   );
 }
 
-export const countsOf = (rows: readonly EquiparListingRow[]): Record<string, number> =>
+export const countsOf = (rows: ReadonlyArray<Omit<EquiparListingRow, "specs">>): Record<string, number> =>
   Object.fromEntries(
     TECNOLOGIA_CATEGORIES.map(({ key }) => [key, rows.filter((row) => row.category === key && !row.suspect).length])
   );

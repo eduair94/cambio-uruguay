@@ -2,6 +2,9 @@
 import type { EquiparListingRow } from "../equipar/listings";
 import type { EquiparSourceRun } from "../equipar/types";
 
+/** The shared row without the sheet of an electric scooter, which has the same name. */
+type SharedRow = Omit<EquiparListingRow, "specs">;
+
 /** What the title of an advert says about the machine. A key it does not say is absent. */
 export interface TecnologiaSpecs {
   almacenamientoGb?: number;
@@ -15,7 +18,7 @@ export interface TecnologiaSpecs {
   celular?: true;
 }
 
-export interface TecnologiaListingRow extends EquiparListingRow {
+export interface TecnologiaListingRow extends SharedRow {
   /** The model its title names (models.ts), key and name. "" = none it knows. */
   model: string;
   modelLabel: string;
