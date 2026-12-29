@@ -68,7 +68,13 @@
       </VBtnToggle>
       <StatRow :stats="stats" class="cu-gap-below" />
 
-      <PageSection id="ranking" :title="crumb" :intro="rankingIntro" free>
+      <PageSection id="ranking" :title="crumb" free>
+        <template #intro>
+          <span>El orden es por visitas en este sitio, desde Uruguay.</span>
+          {{ ' ' }}
+          <span v-if="sold">Lo que ya no se ofrece sigue en su puesto, marcado.</span>
+          <span v-else>Sólo lo que sigue publicado hoy.</span>
+        </template>
         <template v-if="period.top.length">
           <MostViewedList :page="page" :items="ranking" data-testid="most-viewed-ranking" />
           <VBtn
@@ -183,9 +189,6 @@ const ranked = computed(() =>
 const ranking = computed(() => (all.value ? ranked.value : ranked.value.slice(0, FIRST)))
 /** Un aviso que se vendió sigue en su puesto; un modelo, una tienda o una cuenta no se venden. */
 const sold = closedPageOf(props.directory)
-const rankingIntro = `Por cuántas personas abrieron cada ${page.one} en este sitio, desde Uruguay. ${
-  sold ? 'Lo que ya no se ofrece sigue en su puesto, marcado.' : 'Sólo lo que sigue publicado hoy.'
-}`
 
 const stats = computed(() => {
   const current = period.value

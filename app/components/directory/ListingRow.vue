@@ -33,7 +33,10 @@
         <slot name="mark" />
         <template v-if="named">
           <strong class="listing-row__name">{{ title }}</strong>
-          <b v-if="price">{{ price }}</b>
+          <b v-if="price && priceLabel"
+            ><span>{{ priceLabel }}</span> {{ price }}</b
+          >
+          <b v-else-if="price">{{ price }}</b>
           <span v-if="meta" class="cu-ink-soft">{{ meta }}</span>
         </template>
         <template v-else>
@@ -59,6 +62,8 @@ const props = withDefaults(
     title: string
     /** Ya escrito: «US$ 11.990». */
     price?: string
+    /** Lo que se dice delante del precio («Pedía»), en su propio elemento para que se traduzca. */
+    priceLabel?: string
     /** Una línea de datos: «2019 · 87.700 km». */
     meta?: string
     picture?: string | null
@@ -84,6 +89,7 @@ const props = withDefaults(
   }>(),
   {
     price: '',
+    priceLabel: '',
     meta: '',
     picture: null,
     icon: 'mdi-image-outline',

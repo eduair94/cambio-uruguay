@@ -70,6 +70,19 @@ describe('el texto de la interfaz sale del código, no de una página dibujada',
       expect(funnel, text).toContain(segmentKey(text).hash)
   })
 
+  it('lee lo que dice el ranking de lo que ya no se ofrece', () => {
+    const read = (file: string) =>
+      texts(sourceText(file, readFileSync(join(APP, `components/mostViewed/${file}`), 'utf8')))
+    expect(read('Row.vue')).toContain('Pedía')
+    expect(read('Page.vue')).toEqual(
+      expect.arrayContaining([
+        'El orden es por visitas en este sitio, desde Uruguay.',
+        'Lo que ya no se ofrece sigue en su puesto, marcado.',
+        'Sólo lo que sigue publicado hoy.',
+      ])
+    )
+  })
+
   it('lee las dos caras de una condición y los textos del script', () => {
     expect(
       sfc(
