@@ -266,7 +266,8 @@ function readAmd(text: string): GpuIdentity | null {
 }
 
 function readIntelArc(text: string): GpuIdentity | null {
-  const arc = /\b(?:arc\s*|intel\s*)([ab])([3-7][0-9]0)\b/.exec(text);
+  // Sólo los que existen: «Socket Intel B760» es el chipset de una mother.
+  const arc = /\b(?:arc\s*|intel\s*)(a(?=[357][1357]0|[35]80)|b(?=5[78]0))(\d{3})\b/.exec(text);
   if (!arc) return null;
   const model = `Arc ${arc[1]!.toUpperCase()}${arc[2]}`;
   return build("intel", `arc-${arc[1]}${arc[2]}`, model, vramNear(text, arc.index, arc.index + arc[0].length), arc[1] === "b" ? 2024 : 2022, false);

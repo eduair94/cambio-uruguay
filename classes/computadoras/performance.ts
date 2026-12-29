@@ -275,7 +275,7 @@ const GPU_DESKTOP: Record<string, number> = {
   "rtx-2060": 7600, "rtx-2060-super": 8700, "rtx-2070": 9100, "rtx-2070-super": 10100, "rtx-2080": 11000, "rtx-2080-super": 11600, "rtx-2080-ti": 14600,
   "rtx-3050": 6200, "rtx-3060": 8800, "rtx-3060-ti": 11700, "rtx-3070": 13700, "rtx-3070-ti": 14800, "rtx-3080": 17700, "rtx-3080-ti": 19600, "rtx-3090": 19900, "rtx-3090-ti": 21800,
   "rtx-4060": 10600, "rtx-4060-ti": 13500, "rtx-4070": 17900, "rtx-4070-super": 21000, "rtx-4070-ti": 22800, "rtx-4080": 28100, "rtx-4080-super": 28500, "rtx-4090": 36300,
-  "rtx-5050": 10400, "rtx-5060": 13400, "rtx-5060-ti": 15800, "rtx-5070": 22500, "rtx-5070-ti": 27800, "rtx-5080": 32500, "rtx-5090": 48000,
+  "rtx-5050": 9000, "rtx-5060": 13400, "rtx-5060-ti": 15800, "rtx-5070": 22500, "rtx-5070-ti": 27800, "rtx-5080": 32500, "rtx-5090": 48000,
   "rx-460": 1750, "rx-470": 3600, "rx-480": 4100, "rx-550": 1200, "rx-560": 1850, "rx-570": 3900, "rx-580": 4350, "rx-590": 4800,
   "rx-5500": 4700, "rx-5500-xt": 4900, "rx-5600": 6700, "rx-5600-xt": 7200, "rx-5700": 8200, "rx-5700-xt": 9300,
   "rx-6400": 3600, "rx-6500": 4800, "rx-6500-xt": 5000, "rx-6600": 8500, "rx-6600-xt": 9700, "rx-6650-xt": 9900, "rx-6700": 11300, "rx-6700-xt": 12700,
@@ -328,7 +328,7 @@ const APPLE_GPU: Record<string, number> = {
   m3: 4500, "m3 pro": 7000, "m3 max": 15000, "m3 ultra": 24000, m4: 5500, "m4 pro": 10000, "m4 max": 19000, m5: 7000, "m5 pro": 12500, "m5 max": 23000,
 };
 
-/** La integrada del procesador, o null si no tiene (un Intel F, un Ryzen de escritorio viejo sin G). */
+/** La integrada del procesador, o null si no tiene (un Intel o un Ryzen F, un Ryzen de escritorio viejo sin G). */
 function integratedLevel(cpu: Cpu | null, notebook: boolean): number | null {
   if (!cpu) return null;
   const suffix = suffixOf(cpu.model);
@@ -337,6 +337,7 @@ function integratedLevel(cpu: Cpu | null, notebook: boolean): number | null {
   if (cpu.family === "apple-a") return 2500;
   if (/^core-ultra-/.test(cpu.family)) {
     if (!cpu.model) return 2000;
+    if (/f$/.test(suffix)) return null;
     if (suffix === "hx") return 1100;
     if (cpu.generation === 1) return suffix === "h" ? 3300 : 2000;
     return suffix === "v" || suffix === "h" ? 4000 : suffix === "u" ? 2300 : 900;
@@ -376,7 +377,8 @@ function integratedLevel(cpu: Cpu | null, notebook: boolean): number | null {
       if (series <= 5) return [1300, 1600, 1750][three]!;
       return [1500, 2400, 3200][three]!;
     }
-    return series >= 7 ? 600 : null;
+    // Desde la serie 7000 todos traen gráficos, menos los F (7500F, 8400F, 8700F).
+    return series >= 7 && !/f$/.test(suffix) ? 600 : null;
   }
   switch (cpu.family) {
     case "intel-n":
