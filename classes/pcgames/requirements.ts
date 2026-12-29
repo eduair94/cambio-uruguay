@@ -13,11 +13,13 @@ import type { GameNeed, RequirementFields } from "./types";
 
 const ENTITIES: Record<string, string> = { "&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&reg;": "", "&trade;": "", "&copy;": "", "&#39;": "'" };
 
-/** Una línea por renglón de la ficha, sin etiquetas. */
+/** Una línea por renglón de la ficha, sin etiquetas: se parte en cada `<`, así que no puede quedar ninguno. */
 const lines = (html: string): string[] =>
   html
     .replace(/<\/li>|<br\s*\/?>|<li[^>]*>|<\/p>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
+    .split("<")
+    .map((piece, at) => (at ? piece.slice(piece.indexOf(">") + 1) : piece))
+    .join("")
     .replace(/&(?:[a-z]+|#\d+);/gi, (entity) => ENTITIES[entity.toLowerCase()] ?? " ")
     .replace(/[®™©]/g, "")
     .split("\n")
