@@ -137,11 +137,14 @@ async function stampRubro(rubro: ClosedRubro, now: Date, only?: { ids: readonly 
     collection.createIndex({ "closed.since": -1 }),
     collection.createIndex({ "closed.days": 1 }),
   ]);
+  const toldNow: Promise<readonly Told[]> = only
+    ? Promise.resolve(only.told)
+    : (db.collection(CLOSED_COLLECTION).find({ rubro }, { projection: { _id: 0, id: 1, state: 1, certain: 1, since: 1, firstSeen: 1 }, maxTimeMS: 30_000 }).toArray() as unknown as Promise<Told[]>);
   const [toldRows, copies] = await Promise.all([
-    only ? only.told : db.collection(CLOSED_COLLECTION).find({ rubro }, { projection: { _id: 0, id: 1, state: 1, certain: 1, since: 1, firstSeen: 1 }, maxTimeMS: 30_000 }).toArray() as unknown as Promise<Told[]>,
+    toldNow,
     collection.find(only ? { [field]: { $in: [...only.ids] } } : {}, { projection: { _id: 0, [field]: 1, closed: 1, unbuilt: 1, leftAt: 1, firstSeen: 1, publishedAt: 1, advertIds: 1, "offers.publishedAt": 1 }, maxTimeMS: 60_000 }).toArray() as Promise<Row[]>,
   ]);
-  const told = new Map(toldRows.map(row => [rubro === "alquileres" ? rentalAdvertId(row.id) : copyIdOf(rubro, row.id)!, row]));
+  const told = new Map(toldRows.map((row): [string, Told] => [rubro === "alquileres" ? rentalAdvertId(row.id) : copyIdOf(rubro, row.id)!, row]));
   const [dates, live] = await Promise.all([
     facebookDates(toldRows.flatMap(row => itemOf(row.id) ?? [])),
     rubro === "alquileres" ? stillOffered(copies.map(row => String(row.key)), now) : new Set<string>(),
