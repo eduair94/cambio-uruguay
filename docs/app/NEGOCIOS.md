@@ -49,6 +49,8 @@ completarse; mientras no tenga ninguno publicado, su página lo dice, va `noinde
    lee una vez.
 5. **Claude** (`reading.ts`), sólo si el texto cambió.
 6. **Opiniones** (`opinions.ts`): Claude dice de qué hablan, de a ocho negocios por pregunta. Ver «Calidad y precio».
+   Lo que Claude razona cuenta en el tope de la respuesta: con 8.000 tokens las tandas de ocho se cortaban y se volvían a
+   preguntar de a uno. Ocho de ocho entran con 16.000 (medido el 29/12/2026: de 8.100 a 10.100 tokens, 35 s como mucho).
 7. **Publica** un documento por rubro en `businessdirectories`, también apenas termina un barrido.
 
 Los perfiles de WhatsApp se leen de a uno mientras corren los pasos 4 a 6. Una ficha leída antes del 28/12/2026 no tiene
@@ -64,6 +66,8 @@ Reglas:
   de la ficha con 1.000 gratis por mes y US$ 3 cada mil después; las opiniones, otro con 1.000 gratis y US$ 5 cada mil.
   En el peor mes, unos US$ 16. En diciembre de 2026 el tope es menor (`LEFT_IN_MONTH`): el relevamiento de prueba ya
   había gastado parte del cupo gratis.
+- El proxy (`google-maps-proxy.checkleaked.cc`, `:2221` en el VPS) pide todo con UNA clave de Google (al 29/12/2026): subir
+  los topes de `run.ts` se cobra. `prepareStore` deja un solo documento de topes y crea su índice único antes de contar.
 - **Cada respuesta se guarda apenas llega.** Una corrida cortada sigue donde quedó.
 - **No verlo no es que cerró.** Al que falta en un barrido completo se lo busca por su id; sale si Google lo da por
   cerrado, o a los 70 días sin verse (`PUBLISH_DAYS`).
