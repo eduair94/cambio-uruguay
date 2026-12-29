@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import {
   INSTAGRAM_URL,
   ORGANIZATION_SAME_AS,
+  TIKTOK_URL,
   YOUTUBE_CHANNEL_URL,
 } from '../../utils/organizationProfiles'
 
@@ -40,6 +41,12 @@ describe('los perfiles del proyecto', () => {
     expect(ORGANIZATION_SAME_AS).toContain(INSTAGRAM_URL)
     expect(read('components/Footer.vue')).toContain("href: INSTAGRAM_URL, label: 'Instagram'")
     expect(read('pages/contacto.vue')).toContain('href: INSTAGRAM_URL')
+  })
+
+  it('incluyen el TikTok, y el pie y /contacto lo enlazan', () => {
+    expect(ORGANIZATION_SAME_AS).toContain(TIKTOK_URL)
+    expect(read('components/Footer.vue')).toContain("href: TIKTOK_URL, label: 'TikTok'")
+    expect(read('pages/contacto.vue')).toContain('href: TIKTOK_URL')
   })
 
   it('no se pueden editar desde quien los importa', () => {
