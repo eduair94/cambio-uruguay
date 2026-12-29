@@ -634,7 +634,12 @@ export interface NegociosResponse {
   summary: NegociosSummary
   sweptAt: string | null
   unavailable: boolean
+  /** Los rubros que ya tienen lista. null: no se pudo saber. */
+  published: readonly string[] | null
 }
+/** Un rubro que el job todavía no leyó nunca. No es una falla: la página lo dice y no se indexa. */
+export const negociosUnread = (published: readonly string[] | null, { key }: { key: string }) =>
+  published !== null && !published.includes(key)
 
 export function negociosPriceRows(
   entries: readonly NegocioEntry[],
@@ -695,7 +700,8 @@ export function negociosList(
   snapshot: NegociosSnapshot | null,
   rubro: NegocioRubro,
   zone: NegocioZone | null,
-  query: NegociosQuery
+  query: NegociosQuery,
+  published: readonly string[] | null = null
 ): NegociosResponse {
   const { entries, found, facets } = searchNegocios(snapshot, rubro, zone, query)
   const page = pageWithinResults(query.pagina, found.length, NEGOCIOS_PER_PAGE)
@@ -711,6 +717,7 @@ export function negociosList(
     summary: summaryOf(entries, rubro, zone),
     sweptAt: snapshot?.sweptAt ?? null,
     unavailable: !snapshot,
+    published,
   }
 }
 
