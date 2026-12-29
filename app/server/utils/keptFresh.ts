@@ -1,7 +1,7 @@
 /**
  * Una lectura cara, en memoria del proceso. Pasado `freshMs` se relee en segundo plano y, mientras tanto,
- * se contesta con la anterior: sólo espera quien llega con la memoria vacía. Si la base no contesta se
- * sigue mostrando la última hasta `keepMs`; después se espera, y la falla se ve.
+ * se contesta con la anterior, también si la base no contesta. Espera quien llega con la memoria vacía o
+ * con una lectura de más de `keepMs` (base caída, o nadie pidió nada en ese rato): ahí la falla se ve.
  */
 export function keptFresh<T>(
   read: () => Promise<T>,
@@ -16,6 +16,11 @@ export function keptFresh<T>(
         last = { at: now(), data }
         return data
       })
+      .catch((error: unknown) => {
+        // Una línea por lectura fallida, no una por cada pedido que se contestó mientras tanto.
+        console.warn('[keptFresh] sin releer:', (error as Error)?.name ?? 'Error')
+        throw error
+      })
       .finally(() => {
         reading = null
       }))
@@ -24,9 +29,7 @@ export function keptFresh<T>(
     if (last && age < freshMs) return Promise.resolve(last.data)
     const next = refresh()
     if (!last || age >= keepMs) return next
-    next.catch((error: unknown) =>
-      console.warn('[keptFresh] sin releer:', (error as Error)?.name ?? 'Error')
-    )
+    next.catch(() => undefined) // Ya quedó en el log.
     return Promise.resolve(last.data)
   }
 }

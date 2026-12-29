@@ -761,7 +761,8 @@ como memoria de 4 GB): se corrige en `isSinglePart`, que además lo saca de la l
 
 **Lo que se espera.** Las ofertas viven en la memoria del proceso y se releen cada cinco minutos en segundo plano
 (`server/utils/keptFresh.ts`): el 29/12/2026 quien llegaba justo al vencer esperaba la lectura entera, a veces más de
-diez segundos. Con la base caída se sigue mostrando lo último hasta dos horas.
+diez segundos. Con la base caída se sigue mostrando lo último hasta dos horas; pasado ese
+rato, o si el proceso estuvo dos horas sin pedidos, el siguiente espera la lectura.
 
 La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForOffer`) y, si corresponde, «Va en otra
 mother», «Puede traer menos memoria», «Pide un cable de la fuente» o «Puede ser más lento»; el «Cambiar» del armador no.

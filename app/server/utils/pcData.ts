@@ -86,7 +86,7 @@ async function readPcData(): Promise<PcData> {
   )
 }
 
-/** Releer las ofertas puede llevar varios segundos: lo dispara un pedido, y ninguno lo espera. */
+/** Releer las ofertas puede llevar varios segundos: lo dispara un pedido, que no lo espera si hay una lectura de menos de dos horas. */
 export const pcData: () => Promise<PcData> = keptFresh(readPcData, {
   freshMs: 5 * 60_000,
   keepMs: 2 * 60 * 60_000,
