@@ -252,6 +252,17 @@ describe("searchDirectory", () => {
     await expect(searchDirectory(site, { directory: "motos" })).rejects.toThrow(/no está disponible en este momento/);
   });
 
+  it("tells a business type nobody collected yet from one that failed to load", async () => {
+    const down = { unavailable: true, items: [] };
+    const hub = { rubros: [{ key: "dentistas", total: 1221 }, { key: "farmacias", total: 0 }], unavailable: false };
+    const { site } = fakeSite({ "/api/negocios": hub, "/api/negocios/farmacias": down, "/api/negocios/dentistas": down });
+    const ask = (type: string) => searchDirectory(site, { directory: "negocios", filters: [`rubro=${type}`] });
+    await expect(ask("farmacias")).rejects.toThrow(/todavía no relevó farmacias.*Rubros con datos hoy: dentistas\./);
+    await expect(ask("dentistas")).rejects.toThrow(/no está disponible en este momento/);
+    const { site: noHub } = fakeSite({ "/api/negocios": { rubros: [], unavailable: true }, "/api/negocios/farmacias": down });
+    await expect(searchDirectory(noHub, { directory: "negocios", filters: ["rubro=farmacias"] })).rejects.toThrow(/no está disponible en este momento/);
+  });
+
   it("drops links and photos a client may not use", async () => {
     const { site } = fakeSite({ "/api/motos": { total: 1, items: [{ ...moto, title: "  Moto\n\nrara ", permalink: "javascript:alert(1)", picture: "http://x.test/a.jpg" }] } });
     const [item] = (await searchDirectory(site, { directory: "motos" })).data.items as Array<Record<string, unknown>>;

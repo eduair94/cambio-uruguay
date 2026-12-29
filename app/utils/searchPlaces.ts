@@ -6,6 +6,7 @@
 // hilux", "mcdonalds", "dentista pocitos". A family that is not listed here is not offered.
 //
 // PURE module: relative imports only. Spanish only, like those pages.
+import { pcCapital, pcPieceOfSlug } from './pcModels'
 import { makeDoc, type SearchDoc } from './siteNav'
 
 /** Words of an address whose written form is not "first letter up, no accent". */
@@ -16,6 +17,7 @@ const WRITTEN: Readonly<Record<string, string>> = Object.fromEntries(
    Rodó Tacuarembó Paysandú José Unión Peñarol Piriápolis Maroñas Jardín Atlántida Batlle básica
    dúplex café ópticas librerías papelerías cafeterías heladerías panadería farmacia vehículos niños
    artesanías impresión 3D láser tecnología jardinería joyería cerámica Atahualpa Belvedere Solís
+   RTX GTX RX XT XTX SSD NVMe HDD DDR3 DDR4 DDR5 i3 i5 i7 i9
    clínica odontología odontológica odontológico médica médico Martínez González Rodríguez López
    Pérez García Gómez Sánchez Fernández Hernández Díaz Suárez Ramírez básico plástico`
     .split(/\s+/)
@@ -55,6 +57,20 @@ export function slugTitle(slug: string): string {
 /** `autos-automaticos-hasta-25000-dolares` → `Autos automáticos hasta 25.000 dólares`. */
 const slugNeed = (slug: string): string =>
   slugTitle(slug).replace(/\b(\d{1,3})(\d{3})(?= (?:dólares|km))/g, '$1.$2')
+
+const pieceName = (slug: string): string => pcCapital(pcPieceOfSlug(slug)?.plural ?? slug)
+
+/** `ryzen-5-5600x` → `Ryzen 5 5600X`; a size or a chipset alone says what it is: `Fuente 650 W`. */
+function slugPart(piece: string, slug: string): string {
+  const kind = pcPieceOfSlug(piece)
+  const name = slugTitle(slug)
+    .replace(/^i\d/, 'Core $&')
+    .replace(/\b(\d+)w\b/g, '$1 W')
+    .replace(/\b(?:gt|sodimm|[a-z]*\d{3,5}[a-z]\w*)\b/gi, word => word.toUpperCase())
+  return kind?.role === 'psu' || kind?.role === 'motherboard'
+    ? `${pcCapital(kind.singular)} ${name}`
+    : name
+}
 
 type Family = readonly [
   pattern: RegExp,
@@ -115,6 +131,21 @@ const FAMILIES: readonly Family[] = [
     'consumer',
     'mdi-cellphone',
     model => [slugTitle(model), 'Precio del celular nuevo y usado en Uruguay.'],
+  ],
+  [
+    at('/componentes-pc-uruguay/*'),
+    'consumer',
+    'mdi-expansion-card-variant',
+    piece => [`${pieceName(piece)}, por modelo`, 'Cuántos avisos hay de cada uno y desde cuánto.'],
+  ],
+  [
+    at('/componentes-pc-uruguay/*/*'),
+    'consumer',
+    'mdi-expansion-card-variant',
+    (piece, model) => [
+      slugPart(piece, model),
+      `${pieceName(piece)}: avisos de hoy, y si por esa plata hay algo mejor.`,
+    ],
   ],
   [
     at('/monopatines-electricos-uruguay/*'),

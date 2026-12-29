@@ -1,5 +1,6 @@
 import { withFacebookCovers } from '../../utils/facebookCovers'
 import { PC_CACHE_CONTROL, pcData } from '../../utils/pcData'
+import { pcBetterForOffer, pcBetterPool } from '../../../utils/pcBetter'
 import {
   pcEmptyOffers,
   pcOffersAnswer,
@@ -28,9 +29,13 @@ export default defineEventHandler(async (event): Promise<PcOffersResponse> => {
       'cache-control',
       import.meta.dev || answer.status !== 'ok' ? 'no-store' : PC_CACHE_CONTROL
     )
+    const items = await withFacebookCovers(answer.items, { link: 'url', photo: 'image' })
+    // El armador (`para`) elige piezas que entran con las suyas: ahí no se sugiere otra.
+    if (around.length) return { ...answer, items }
+    const pool = pcBetterPool(offers)
     return {
       ...answer,
-      items: await withFacebookCovers(answer.items, { link: 'url', photo: 'image' }),
+      items: items.map(offer => ({ ...offer, better: pcBetterForOffer(pool, offer) })),
     }
   } catch {
     setResponseHeader(event, 'cache-control', 'no-store')

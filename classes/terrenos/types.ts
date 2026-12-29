@@ -25,7 +25,7 @@ export interface LandPrice {
 }
 
 /** Why a published amount is not the land's price. */
-export type LandPriceRefusal = "placeholder" | "per_unit" | "down_payment";
+export type LandPriceRefusal = "placeholder" | "per_unit" | "down_payment" | "currency";
 
 /** Distance to the beach the advert itself gives: on it, or up to that many metres. */
 export type LandSeaBand = "front" | "200" | "500" | "1000";

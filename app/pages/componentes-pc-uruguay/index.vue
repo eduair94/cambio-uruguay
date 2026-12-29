@@ -43,6 +43,13 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
     </VAlert>
     <LoadError v-else-if="payload.status === 'unavailable'" class="my-6" @retry="refresh()" />
 
+    <section v-if="showPieces" class="cu-gap-below" aria-labelledby="piezas">
+      <h2 id="piezas" class="cu-block-title mb-3">
+        Elegí la pieza y mirá cuántas hay de cada modelo
+      </h2>
+      <PcPieceGrid :pieces="pieces" />
+    </section>
+
     <!-- El cajón del celular va fuera de la grilla: se teletransporta al body. -->
     <PcOfferFilters
       v-if="payload.status === 'ok' && smAndDown"
@@ -206,6 +213,7 @@ import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTrac
 import type { FaqItem } from '~/utils/faqAnswers'
 import { directoryPageCount } from '~/utils/pageWithinResults'
 import { PC_BUILDER_PATH, PC_PARTS_PATH, type PcOffer } from '~/utils/pcBuilder'
+import { pcPieceTiles } from '~/utils/pcModels'
 import {
   PC_OFFER_SORT_ITEMS,
   PC_OFFER_SORTS,
@@ -239,6 +247,12 @@ const { data, pending, refresh } = await useAsyncData('componentes-pc', () => lo
   watch: [query],
 })
 const payload = computed(() => data.value ?? pcEmptyOffers(query.value, 'unavailable'))
+
+/** Con filtros puestos el lector ya eligió: van primero sus avisos. */
+const showPieces = computed(
+  () => payload.value.status === 'ok' && !pcOffersFiltered(query.value) && pieces.value.length > 0
+)
+const pieces = computed(() => pcPieceTiles(payload.value.facets.pieza))
 
 const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
 usePageWithinResults({

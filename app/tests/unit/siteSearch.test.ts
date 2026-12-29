@@ -109,6 +109,32 @@ describe('placeDocs', () => {
     expect(tos(scoreDocs('hilux', docs))).toEqual(['/autos-usados-uruguay/precios/toyota-hilux'])
   })
 
+  it('names the PC parts and their models as people write them', () => {
+    const docs = placeDocs(
+      [
+        'placas-de-video',
+        'placas-de-video/rtx-3060-ti',
+        'procesadores/ryzen-5-5600x',
+        'procesadores/i5-12400f',
+        'memorias-ram/ddr4-16gb',
+        'fuentes/650w',
+        'mothers/b550',
+      ].map(path => `/componentes-pc-uruguay/${path}`)
+    )
+    expect(docs.map(doc => doc.title)).toEqual([
+      'Placas de video, por modelo',
+      'RTX 3060 Ti',
+      'Ryzen 5 5600X',
+      'Core i5 12400F',
+      'DDR4 16 GB',
+      'Fuente 650 W',
+      'Mother B550',
+    ])
+    expect(tos(scoreDocs('rtx 3060', docs))).toEqual([
+      '/componentes-pc-uruguay/placas-de-video/rtx-3060-ti',
+    ])
+  })
+
   it('leaves out lists, pages nobody described and other languages', () => {
     expect(
       placeDocs([

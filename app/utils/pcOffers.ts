@@ -6,6 +6,7 @@ import { computerAvisoPath, computerMoney, computerUsd } from './computadoras'
 import { multiFilterLabel, multiFilterLike, multiFilterList, multiFilterOf } from './multiFilter'
 import { orderedRange } from './orderedRange'
 import { directoryPage } from './pageWithinResults'
+import type { PcBetterHint } from './pcBetter'
 import {
   PC_PARTS_PATH,
   PC_ROLES,
@@ -276,13 +277,16 @@ export function pcOfferFacets(rows: readonly PcStoredOffer[], query: PcOffersQue
   }
 }
 
+/** Un aviso del listado, con lo que hay mejor por esa plata (`utils/pcBetter.ts`). */
+export type PcListedOffer = PcOffer & { better?: PcBetterHint | null }
+
 export interface PcOffersResponse {
   status: PcStatus
   generatedAt: string
   total: number
   page: number
   perPage: number
-  items: PcOffer[]
+  items: PcListedOffer[]
   facets: PcOfferFacets
   /** Cuántas ofertas hay por fuente, sin filtros. */
   sources: Array<{ id: string; name: string; count: number }>

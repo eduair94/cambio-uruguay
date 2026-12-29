@@ -284,6 +284,20 @@ function departmentAsText(directory: Directory, input: DirectorySearchInput): st
   return name && `text busca la palabra "${name}" (una calle o un nombre también la dicen): si es el departamento, repetí la búsqueda con department="${name}" y sin text.`;
 }
 
+/**
+ * The business types are collected one at a time, over weeks. One that was never collected answers the
+ * same `unavailable` as a failed read, and "try again in a few minutes" is a false promise for it.
+ */
+async function refuseUnsweptBusiness(site: SiteApi, type: string): Promise<void> {
+  const hub = await site.get<{ rubros?: { key: string; total: number }[]; unavailable?: boolean }>("/api/negocios", undefined, { ttlMs: TTL.search }).catch(() => undefined);
+  const types = hub?.unavailable === true || !Array.isArray(hub?.rubros) ? [] : hub.rubros;
+  const ready = types.filter((row) => row.total > 0).map((row) => row.key);
+  if (!ready.length || types.find((row) => row.key === type)?.total !== 0) return;
+  throw new UserInputError(
+    `El sitio todavía no relevó ${type}: no hay lista para mostrar, y eso no quiere decir que no existan. No es una falla: reintentar no sirve. Rubros con datos hoy: ${ready.join(", ")}.`
+  );
+}
+
 export async function searchDirectory(site: SiteApi, input: DirectorySearchInput): Promise<ToolOutput> {
   if (input.directory === "descuentos") return searchDiscounts(site, input);
   const directory = directoryOf(input.directory);
@@ -299,6 +313,7 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
   const ask = () =>
     site.get<Raw>(route.api, directory.local ? directory.fixed : { ...directory.fixed, ...route.params }, { ttlMs: directory.local ? TTL.catalog : TTL.search });
   let res = await ask();
+  if (input.directory === "negocios" && res?.unavailable === true) await refuseUnsweptBusiness(site, String(params.rubro));
   if (!res || typeof res !== "object" || res.unavailable === true || res.status === "unavailable" || res.status === "preparing")
     throw new UserInputError(`El directorio «${directory.label}» no está disponible en este momento; reintentá en unos minutos o abrí ${siteUrl(route.page)}.`);
 
