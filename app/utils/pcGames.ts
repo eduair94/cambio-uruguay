@@ -115,7 +115,7 @@ const partsWhere = (
 
 const uncomparedOf = (need: PcGameNeed): PcGamePart[] => [
   ...(need.cpu === null ? (['cpu'] as const) : []),
-  ...(need.gpu === null && need.vramGb === null ? (['gpu'] as const) : []),
+  ...(need.gpu === null ? (['gpu'] as const) : []),
 ]
 
 export function pcGameVerdict(
@@ -162,6 +162,18 @@ export function pcNeedMatch(need: PcGameNeed): Record<string, unknown>[] {
   if (need.ramGb !== null) match.push({ ramGb: { $gte: need.ramGb } })
   if (need.rt) match.push({ gpuModel: { $regex: RAY_TRACING } })
   return match
+}
+
+/**
+ * Lo que tiene que cumplir un aviso para que `pcGameVerdict` diga ese nivel: lo recomendado incluye lo
+ * mínimo, y un juego que no publica recomendados se mira con lo que publica. `null` = nada comparable.
+ */
+export function pcGameNeeds(
+  { min, rec }: Pick<PcGame, 'min' | 'rec'>,
+  level: PcGameLevel
+): PcGameNeed[] | null {
+  const needs = (level === 'rec' ? [min, rec] : [min ?? rec]).filter(need => need !== null)
+  return needs.length ? needs : null
 }
 
 // ── El buscador de juegos ──────────────────────────────────────────────────
@@ -268,7 +280,7 @@ export function pcGameReason(verdict: PcGameVerdict): { text: string; parts: str
     return {
       text: verdict.uncompared.length
         ? 'Lo que pudimos comparar llega.'
-        : 'Todas sus piezas llegan.',
+        : 'Procesador, placa y memoria llegan.',
       parts,
     }
   if (!parts.length) return { text: 'El juego no publica requisitos recomendados.', parts }

@@ -89,7 +89,7 @@ export async function canComputerRunGame(site: SiteApi, input: { key: string; ga
     return `• ${game.name}${game.year ? ` (${game.year})` : ""}: ${verdictText(game)}. Pide ${needs || "requisitos no publicados"}. Fuente: ${game.url}`;
   });
   lines.push(`Ficha de la computadora: ${page}`);
-  lines.push("Es una estimación con lo que declara el vendedor y lo que publica cada juego: no dice cuadros por segundo. Pedí verlo andando.");
+  lines.push("Es una estimación con lo que declara el vendedor y lo que publica cada juego: no dice cuadros por segundo ni mira el espacio en disco. Pedí verlo andando.");
   return {
     text: lines.join("\n"),
     data: { key, siteUrl: page, games: games.map(({ slug, name, url, year, verdict, min, rec }) => ({ slug, name, url, year: year ?? null, verdict: verdict ?? null, min: min ?? null, rec: rec ?? null })) },

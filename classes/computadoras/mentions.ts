@@ -19,10 +19,16 @@ const COMPARED =
 const NOT_INCLUDED =
   "(?:(?:permut[oae]r?|cambi[oae]r?)(?:\\s+(?:solo|unicamente))?\\s+por|(?:upgrade|actualizar(?:l[ao])?|actualizable|mejorar(?:\\s+el\\s+procesador)?)\\s+a|instala(?:r|le|rle|ndo)|meter(?:le)?|pon[eé]le|agr[eé]gale|soporta(?:\\s+hasta)?|(?:agrega(?:r|ndo)|pon(?:er|iendo)|suma(?:r|ndo)|coloca(?:r|ndo))(?:le)?|(?:use|usaba|usado|usada|probado|probada)\\s+con|tenia)";
 
+/**
+ * Una mejora que todavía NO se hizo: «potencial de upgrade», «se puede ampliar», «upgrade a futuro», «para mejorar».
+ * «Con mejoras como RTX 3060» o «la acabo de actualizar con piezas como…» nombran lo que la máquina ya tiene.
+ */
+const POSSIBLE =
+  "(?:(?:potencial|posib[a-z]+|futur[a-z]+|margen|opcion|facil|permite|admite|pued[a-z]+|podes)\\b[^.;|]{0,25}?(?<!\\bcon\\s)\\b(?:upgrades?|actualizacion(?:es)?|mejoras?|actualizar|mejorar|ampliar)" +
+  "|para\\s+(?:(?:un|futur[a-z]+|hacerle|posib[a-z]+)\\s+)*(?:upgrades?|actualizar|mejorar|ampliar)|upgrades?\\s+(?:a\\s+)?(?:futur[a-z]+|posib[a-z]+)|upgradeable|actualizable|ampliable)";
 /** «Mucho potencial de upgrade, ejemplo R7 5800x3d, rtx 3070»: lo que se le podría poner, de cualquier clase. */
 const UPGRADE_IDEA = new RegExp(
-  // «PC con mejoras como RTX 3060» son piezas puestas: hace falta que la mejora sea sólo posible.
-  `(?<![a-z0-9])((?:(?:potencial|posib[a-z]+|futur[a-z]+|margen|opcion|facil|para|permite|admite|pued[a-z]+|podes)\\b[^.;|]{0,25}?\\b(?:upgrades?|actualizacion(?:es)?|mejoras?)|upgradeable|actualizar|actualizable|ampliar|ampliable)\\b[^.;|]{0,30}?\\b(?:ejemplo|ej\\.?|como|tipo)\\s*:?)(\\s+(?:${GPU_MODEL}|${CPU_MODEL})(?:\\s*(?:,|/|-|\\+|\\by\\b|\\bo\\b)\\s*${LEAD}(?:${GPU_MODEL}|${CPU_MODEL}))*)`,
+  `(?<![a-z0-9])(${POSSIBLE}\\b[^.;|]{0,30}?\\b(?:ejemplo|ej\\.?|como|tipo)\\s*:?)(\\s+${LEAD}(?:${GPU_MODEL}|${CPU_MODEL})(?:\\s*(?:,|/|-|\\+|\\by\\b|\\bo\\b)\\s*${LEAD}(?:${GPU_MODEL}|${CPU_MODEL}))*)`,
   "g"
 );
 

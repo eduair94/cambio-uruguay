@@ -11,6 +11,7 @@ import {
 } from '~/utils/computadoras'
 import type { ComputerPublicListing } from '~/utils/computadorasPublic'
 import {
+  pcGameNeeds,
   pcGameReason,
   pcGameRequirementRows,
   pcGameSearch,
@@ -110,6 +111,21 @@ describe('el veredicto y el filtro son la misma regla', () => {
         const reaches = Object.values(pcNeedChecks(row, wanted)).every(check => check === true)
         expect(computerFilterMatches({ $and: pcNeedMatch(wanted) }, row)).toBe(reaches)
       })
+  it('también con los dos niveles juntos, publique el juego uno o los dos', () => {
+    const levels = [...Object.values(NEEDS), null]
+    for (const row of Object.values(MACHINES))
+      for (const min of levels)
+        for (const rec of levels) {
+          const verdict = pcGameVerdict(row, { min, rec })
+          const kept = (level: 'min' | 'rec') => {
+            const needs = pcGameNeeds({ min, rec }, level)
+            return !!needs && computerFilterMatches({ $and: needs.flatMap(pcNeedMatch) }, row)
+          }
+          const passes = verdict?.state === 'min' || verdict?.state === 'rec'
+          expect(kept('min')).toBe(passes)
+          expect(kept('rec')).toBe(passes && !verdict.short.length)
+        }
+  })
 })
 
 describe('pcGameVerdict', () => {
@@ -162,7 +178,10 @@ describe('un juego que no nombra una pieza comparable', () => {
       state: 'no',
       parts: ['vram'],
     })
-    expect(pcGameVerdict(MACHINES.integrada!, only(1))?.state).toBe('min')
+    expect(pcGameVerdict(MACHINES.integrada!, only(1))).toMatchObject({
+      state: 'min',
+      uncompared: ['gpu'],
+    })
   })
   it('dice qué no comparó', () => {
     const verdict = pcGameVerdict(

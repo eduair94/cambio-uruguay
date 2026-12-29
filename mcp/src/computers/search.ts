@@ -159,6 +159,8 @@ export async function searchUsedComputers(site: SiteApi, { games: names, ...aske
   ];
   if (games.length)
     lines.push(`Juegos: ${games.map(needsLine).join(" | ")}. Sólo entran los avisos que declaran piezas que llegan a lo ${input.gamesRecommended ? "recomendado" : "mínimo"}.`);
+  const onlyMin = input.gamesRecommended ? games.filter((game) => !game.rec).map((game) => game.name) : [];
+  if (onlyMin.length) lines.push(`No publican requisitos recomendados y se miraron con los mínimos: ${onlyMin.join(", ")}.`);
   if (changes.length) lines.push(`Ajustado a los escalones del directorio: ${changes.join("; ")}.`);
   if (!items.length) lines.push("Sin resultados: sacá el modelo exacto, bajá la RAM mínima o subí el presupuesto.");
   lines.push(`Ver en el sitio: ${url}`);

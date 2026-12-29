@@ -2,7 +2,7 @@ import { PcGameModel } from '../models/PcGame'
 import { connectDb } from './db'
 import { computerMatch, computerNormalizeQuery, type ComputerQuery } from '../../utils/computadoras'
 import { multiFilterList } from '../../utils/multiFilter'
-import type { PcGame, PcGameNeed } from '../../utils/pcGames'
+import { pcGameNeeds, type PcGame, type PcGameNeed } from '../../utils/pcGames'
 
 /**
  * Los juegos comparables, enteros en memoria: son unos 3.000 documentos chicos que cambian una vez
@@ -51,11 +51,12 @@ export async function pcGamesOfQuery(query: Pick<ComputerQuery, 'juego'>): Promi
   return slugs.flatMap(slug => bySlug.get(slug) ?? [])
 }
 
-/** Lo que pide cada juego del filtro; `null` si alguno no se conoce: ese pedido no tiene resultados. */
+/** Lo que pide cada juego del filtro; `null` si de alguno no se sabe: ese pedido no tiene resultados. */
 export async function pcNeedOfQuery(query: ComputerQuery): Promise<PcGameNeed[] | null> {
   const games = await pcGamesOfQuery(query)
   if (games.length < multiFilterList(query.juego).length) return null
-  return games.flatMap(({ min, rec }) => (query.juegoNivel === 'rec' ? (rec ?? min) : min) ?? [])
+  const needs = games.map(game => pcGameNeeds(game, query.juegoNivel || 'min'))
+  return needs.every(need => need !== null) ? needs.flat() : null
 }
 
 /** `computerMatch` con los juegos del filtro ya resueltos: lo usa todo el que filtra desde el servidor. */

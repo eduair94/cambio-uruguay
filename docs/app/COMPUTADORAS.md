@@ -491,12 +491,14 @@ La sección «¿Corre tu juego?» de la ficha, el filtro «Juegos que corre» y 
   Mongo. `pcGames.test.ts` las coteja máquina por máquina. En la ficha, un dato que falta es «Faltan datos», nunca
   «No llega»; en el filtro ese aviso queda afuera. Los requisitos son de Windows: una Mac no entra.
 - **Lo que el juego no escribe de un modo comparable** («6 núcleos a 3,5 GHz», «placa compatible con DirectX 11») no
-  se mira, y la ficha y el MCP lo dicen (`uncompared`): ahí nunca sale «Todas sus piezas llegan». Si sólo pide memoria
+  se mira, y la ficha y el MCP lo dicen (`uncompared`): ahí nunca sale «Procesador, placa y memoria llegan». Si sólo pide memoria
   de video, unos gráficos integrados no la cumplen por encima de 1 GB. «≈8 GB» en una placa es la memoria de fábrica
   de ese modelo, no la que dice el aviso.
 - **El filtro** (`juego`, hasta 6 y se piden todos; `juegoNivel=rec`) lo resuelve el servidor (`computerMatchOf`), así
   que vale también para lo vendido y para «Avisarme». Un juego desconocido no devuelve avisos.
-- Es una estimación con lo que declara el vendedor: no dice cuadros por segundo.
+  Lo recomendado incluye lo mínimo (`pcGameNeeds`), y un juego que no publica recomendados se mira con su mínimo: lo
+  dicen la ayuda del filtro y el MCP.
+- Es una estimación con lo que declara el vendedor: no dice cuadros por segundo ni compara el espacio en disco.
 
 Vista previa: `npx ts-node sync_pc_games.ts --dry-run --limit=60 --json=<archivo>` y `PC_GAMES_PREVIEW_FILE=<archivo>`.
 

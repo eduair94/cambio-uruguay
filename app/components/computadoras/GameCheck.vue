@@ -8,7 +8,7 @@
     <h2 class="cu-block-title mb-1">¿Corre tu juego?</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Comparamos lo que declara el aviso con los requisitos que publica cada juego. Es una
-      estimación: no dice a cuántos cuadros por segundo.
+      estimación: no dice a cuántos cuadros por segundo ni mira el espacio en disco.
     </p>
     <VTextField
       v-model="games.search.value"

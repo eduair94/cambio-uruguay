@@ -120,8 +120,9 @@
       v-if="draft.juego.length"
       v-model="draft.juegoNivel"
       label="Que llegue a lo recomendado"
+      hint="Si un juego no publica requisitos recomendados, vale lo mínimo."
+      persistent-hint
       density="compact"
-      hide-details
       data-testid="filtro-juego-recomendado"
     />
     <VCheckbox

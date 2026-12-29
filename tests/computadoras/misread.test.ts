@@ -269,10 +269,18 @@ describe("la memoria de la placa", () => {
   });
 
   it("una mejora ya puesta sí es lo que tiene", () => {
-    for (const text of ["PC gamer con mejoras como RTX 3060 12gb", "Vendo pc con upgrade, tipo RTX 3060 12gb"])
+    for (const text of [
+      "PC gamer con mejoras como RTX 3060 12gb",
+      "Vendo pc con upgrade, tipo RTX 3060 12gb",
+      "Pc armada para gaming con mejoras como RTX 3060 12gb",
+      "Puede con todo, con mejoras como RTX 3060 12gb",
+      "La acabo de actualizar con piezas como Ryzen 5 5600 y RTX 3060 12gb",
+    ])
       expect(read("Pc gamer", text).gpu, text).toMatchObject({ model: "RTX 3060", vramGb: 12 });
     for (const text of ["Se puede ampliar, por ejemplo RTX 3060 12gb", "Opción de upgrade a futuro como RTX 3060 12gb"])
       expect(read("Pc gamer", text).gpu?.model, text).not.toBe("RTX 3060");
+    for (const idea of ["Mucho potencial de upgrade, por ejemplo una RTX 3070", "Potencial de upgrade, ejemplo placa RTX 3070", "Upgrade futuro ejemplo RTX 3070", "Lista para mejorar, como una RTX 3070"])
+      expect(read("Pc gamer", `Ryzen 5 3600, RX 6600 8gb. ${idea}`).gpu, idea).toMatchObject({ model: "RX 6600", vramGb: 8 });
   });
 
   it("un modelo que salió con una sola memoria la tiene aunque el aviso no la diga", () => {
