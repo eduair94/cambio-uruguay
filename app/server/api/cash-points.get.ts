@@ -1,5 +1,5 @@
 import { defineCachedEventHandler } from '#imports'
-import { parseBcuCsv, type CashPoint } from '../utils/cashPoints'
+import { dropMisplaced, parseBcuCsv, type CashPoint } from '../utils/cashPoints'
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
 
@@ -84,7 +84,10 @@ export default defineCachedEventHandler(
           (r as PromiseRejectedResult).reason
         )
     })
-    return all
+    const kept = dropMisplaced(all)
+    if (kept.length < all.length)
+      console.warn(`[/api/cash-points] ${all.length - kept.length} pins outside their department`)
+    return kept
   },
-  { maxAge: 86400, name: 'cash-points', getKey: () => 'all' }
+  { maxAge: 86400, name: 'cash-points', getKey: () => 'placed' }
 )

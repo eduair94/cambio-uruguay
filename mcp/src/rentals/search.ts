@@ -1,7 +1,7 @@
 // search_rentals + geocode_uy_address: the rental directory with every filter the
 // site offers, and address/place → coordinates (Google Maps; the site geocoder as fallback).
 
-import { fmt, money, siteUrl, type QueryValue } from "../format.js";
+import { fmt, money, siteUrl, slugify, type QueryValue } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
 import { SiteError, TTL, type SiteApi } from "../site.js";
 import { compactRental, rentalLine, type CompactRental } from "./compact.js";
@@ -107,8 +107,23 @@ interface GoogleGeocode {
 
 const inUruguay = (lat: number, lng: number) => lat >= -35.5 && lat <= -30 && lng >= -58.6 && lng <= -53;
 
+/** Departments whose capital has another name: Google answers their bare name with the whole department. */
+const CAPITALS: Readonly<Record<string, string>> = {
+  "cerro-largo": "Melo, Cerro Largo",
+  colonia: "Colonia del Sacramento",
+  flores: "Trinidad, Flores",
+  lavalleja: "Minas, Lavalleja",
+  "rio-negro": "Fray Bentos, Río Negro",
+  "san-jose": "San José de Mayo",
+  soriano: "Mercedes, Soriano",
+};
+
+/** "Colonia" or "departamento de Colonia" → its capital; anything else as it came. */
+const capitalOf = (address: string): string =>
+  CAPITALS[slugify(address).replace(/^departamento-(de-)?/, "").replace(/-uruguay$/, "")] ?? address;
+
 async function googleGeocode(site: SiteApi, input: GeocodeInput): Promise<GeocodeItem[]> {
-  const address = input.address.trim().slice(0, 180);
+  const address = capitalOf(input.address.trim().slice(0, 180));
   const withDepartment =
     input.department && !address.toLowerCase().includes(input.department.toLowerCase())
       ? `${address}, ${input.department}`
