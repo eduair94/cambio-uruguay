@@ -435,7 +435,9 @@ describe('Caminos sin salida', () => {
     const second = 'b'.repeat(24)
     guestFetch.mockResolvedValue({ orderId: second, url: '/mock', claimToken: 'f'.repeat(48) })
     get('ad-free-pay')!.click()
-    expect(guestFetch.mock.calls.at(-1)![0]).toBe('/api/me/ad-free/checkout')
+    await vi.waitFor(() =>
+      expect(guestFetch.mock.calls.at(-1)![0]).toBe('/api/me/ad-free/checkout')
+    )
     await new Promise(resolve => setTimeout(resolve, 0))
     guestFetch.mockResolvedValue({ status: 'approved', order: unpaid, claimed: false })
     back()
