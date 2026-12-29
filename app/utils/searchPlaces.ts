@@ -59,7 +59,7 @@ export function slugTitle(slug: string): string {
 const slugNeed = (slug: string): string =>
   slugTitle(slug).replace(/\b(\d{1,3})(\d{3})(?= (?:dólares|km))/g, '$1.$2')
 
-const pieceName = (slug: string): string => {
+const pieceTitle = (slug: string): string => {
   const piece = pcPieceOfSlug(slug)
   return piece ? PC_ROLE_TITLE[piece.role] : pcCapital(slug)
 }
@@ -140,7 +140,7 @@ const FAMILIES: readonly Family[] = [
     at('/componentes-pc-uruguay/*'),
     'consumer',
     'mdi-expansion-card-variant',
-    piece => [`${pieceName(piece)}, por modelo`, 'Cuántos avisos hay de cada uno y desde cuánto.'],
+    piece => [`${pieceTitle(piece)}, por modelo`, 'Cuántos avisos hay de cada uno y desde cuánto.'],
   ],
   [
     at('/componentes-pc-uruguay/*/*'),
@@ -148,7 +148,8 @@ const FAMILIES: readonly Family[] = [
     'mdi-expansion-card-variant',
     (piece, model) => [
       slugPart(piece, model),
-      `${pieceName(piece)}: avisos de hoy, y si por esa plata hay algo mejor.`,
+      // Not the title: «Discos SSD y HDD» would make every hard disk answer "ssd 1tb".
+      `${pcCapital(pcPieceOfSlug(piece)?.plural ?? piece)}: avisos de hoy, y si por esa plata hay algo mejor.`,
       // "fuente de 750w", "disco ssd 1tb": the title says "750 W" and "1 TB", and not what it is.
       `${pcPieceOfSlug(piece)?.singular ?? ''} de ${model.replace(/-/g, ' ')}`,
     ],
