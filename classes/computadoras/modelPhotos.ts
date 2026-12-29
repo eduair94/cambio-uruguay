@@ -81,7 +81,7 @@ export function photosWanted(book: ModelPhotoBook, offers: readonly Photographed
 }
 
 /** «Caja vacía RTX 3080», «Disipador memoria RAM»: nombra la pieza y es otra cosa. */
-const ACCESSORY = /\b(?:bloque|\w*block|backplate|(?<!con )disipador|(?<!con |doble |triple |dual |\d )ventilador(?:es)?|(?<!con )cooler(?! master)|soporte|adaptador|cable|caja vacia|empty box|pads?|contact frame|marco|pila|bateria|tapa|funda|sticker|llavero)\b/;
+const ACCESSORY = /^caja\b|\b(?:bloque|\w*block|backplate|(?<!con )disipador|(?<!con |doble |triple |dual |\d )ventilador(?:es)?|(?<!con )cooler(?! master)|soporte|adaptador|cable|caja vacia|solo caja|empty box|puente|sli|chapita|io shield|pads?|contact frame|marco|pila|bateria|tapa|funda|sticker|llavero)\b/;
 /** «Bloque para RX 5700 XT»: a estas piezas las nombra lo que se les compra. */
 const SERVES_ANOTHER = /\b(?:para|for|compatible)\b/;
 const NAMED_BY_OTHERS: ReadonlySet<PartRole> = new Set(["cpu", "gpu", "motherboard"]);

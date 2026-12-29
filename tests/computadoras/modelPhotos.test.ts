@@ -46,6 +46,8 @@ describe("la foto es de esa pieza", () => {
 describe("lo que nombra la pieza y no es la pieza", () => {
   it.each([
     ["gpu:rtx-3080-ti", "Caja Vacia Rtx 3080 Ti", "MLA1658"],
+    ["gpu:rtx-3080-ti", "Puente Sli Rtx 3080 Ti", "MLA1658"],
+    ["motherboard:h310", "Caja Motherboard Asus Prime H310m-k", "MLA1692"],
     ["gpu:rtx-3080-ti", "Thermal Pads Rtx 3080 Ti", "MLA1658"],
     ["cpu:i7-8700k", "Cooler Cpu Intel I7-8700k", "MLA1693"],
     ["cpu:i7-13700kf", "Marco Contact Frame I7-13700kf", "MLA1693"],

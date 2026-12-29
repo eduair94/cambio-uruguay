@@ -76,8 +76,8 @@ type Family = readonly [
   pattern: RegExp,
   section: string,
   icon: string,
-  /** The captured slugs → title and what the page answers. */
-  write: (...slugs: string[]) => readonly [title: string, description: string],
+  /** The captured slugs → title, what the page answers and another way people write its name. */
+  write: (...slugs: string[]) => readonly [title: string, description: string, alias?: string],
 ]
 
 const CARS = '/autos-usados-uruguay'
@@ -145,6 +145,8 @@ const FAMILIES: readonly Family[] = [
     (piece, model) => [
       slugPart(piece, model),
       `${pieceName(piece)}: avisos de hoy, y si por esa plata hay algo mejor.`,
+      // "fuente de 750w", "disco ssd 1tb": the title says "750 W" and "1 TB", and not what it is.
+      `${pcPieceOfSlug(piece)?.singular ?? ''} de ${model.replace(/-/g, ' ')}`,
     ],
   ],
   [
@@ -334,7 +336,7 @@ export function placeDocs(paths: readonly string[]): SearchDoc[] {
     for (const [pattern, section, icon, write] of FAMILIES) {
       const match = pattern.exec(path)
       if (!match) continue
-      const [title, description] = write(...match.slice(1))
+      const [title, description, alias] = write(...match.slice(1))
       return makeDoc({
         id: `listing:${path}`,
         type: 'listing',
@@ -343,7 +345,7 @@ export function placeDocs(paths: readonly string[]): SearchDoc[] {
         description,
         icon,
         to: path,
-        keywords: [],
+        keywords: alias ? [alias] : [],
       })
     }
     return []

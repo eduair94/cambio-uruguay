@@ -63,6 +63,11 @@ const props = defineProps<{
 }>()
 const swapped = ref(false)
 const dead = ref(false)
+// El armador cambia de aviso sin volver a montar el renglón.
+watch(
+  () => props.offer.id,
+  () => (dead.value = false)
+)
 const reference = computed(
   () => !!props.offer.stock && !dead.value && (swapped.value || !props.offer.image)
 )

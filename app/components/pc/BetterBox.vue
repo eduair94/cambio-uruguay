@@ -88,17 +88,23 @@
             <NuxtLink v-if="cheaperLink" v-bind="cheaperLink">Ver ese aviso</NuxtLink>
           </p>
           <ul
-            v-if="bars.length > 1"
+            v-if="rows.length > 1"
             class="better-box__bars cu-list-reset"
             data-testid="pc-better-bars"
           >
-            <li v-for="bar in bars" :key="bar.id" :class="{ 'is-base': bar.base }">
+            <li v-for="bar in rows" :key="bar.id" :class="{ 'is-base': bar.base }">
               <span class="better-box__bar-name">
                 <b translate="no">{{ bar.name }}</b>
                 <span>{{ bar.state }}</span>
                 <span class="text-no-wrap">{{ computerUsd(bar.usd) }}</span>
               </span>
-              <PcBar :value="bar.share" :max="barMax" :label="`${bar.share} %`" wide />
+              <PcBar
+                v-if="bars.length > 1"
+                :value="bar.share"
+                :max="barMax"
+                :label="`${bar.share} %`"
+                wide
+              />
             </li>
           </ul>
           <p v-if="bars.length > 1" class="better-box__note">
@@ -278,23 +284,32 @@ const verdict = computed(() => {
 
 const stateWord = (state: 'new' | 'used') =>
   pcCapital(state === 'new' ? pcNewWord(props.piece, 1) : pcUsedWord(props.piece, 1))
-/** El rendimiento contra la que se mira; una diferencia enorme no se dibuja, la dice el texto. */
-const bars = computed(() => {
+const rowsOf = (picks: readonly PcBetterPick[]) => {
   const base = answer.value?.base
-  if (!base?.score) return []
-  const rows = shown.value
-    .filter(pick => pick.offer.score && !['much', 'new'].includes(pick.gain.kind))
-    .map(pick => ({
-      id: pick.offer.id,
-      base: false,
-      name: pick.name,
-      state: stateWord(pick.offer.condition),
-      usd: pick.offer.priceUsd,
-      share: Math.round(pcRatio(pick.offer.score!, base.score!) * 20) * 5,
-    }))
+  if (!base) return []
   const own = { name: base.name, state: stateWord(base.condition), usd: base.priceUsd, share: 100 }
-  return [{ id: 'base', base: true, ...own }, ...rows]
-})
+  return [
+    { id: 'base', base: true, ...own },
+    ...picks.map(({ offer, name }) => ({
+      id: offer.id,
+      base: false,
+      name,
+      state: stateWord(offer.condition),
+      usd: offer.priceUsd,
+      share: offer.score && base.score ? Math.round(pcRatio(offer.score, base.score) * 20) * 5 : 0,
+    })),
+  ]
+}
+/** El rendimiento contra la que se mira; una diferencia enorme no se dibuja, la dice el texto. */
+const bars = computed(() =>
+  answer.value?.base.score
+    ? rowsOf(
+        shown.value.filter(pick => pick.offer.score && !['much', 'new'].includes(pick.gain.kind))
+      )
+    : []
+)
+/** Sin rendimiento que dibujar (una memoria, una fuente) se comparan los precios. */
+const rows = computed(() => (bars.value.length > 1 ? bars.value : rowsOf(shown.value)))
 const barMax = computed(() => Math.max(...bars.value.map(bar => bar.share)))
 </script>
 

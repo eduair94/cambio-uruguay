@@ -46,7 +46,18 @@ const cards = (
   }))
 const RTX = { brand: 'nvidia', year: 2021, vramGb: 12, needsWatts: 550 }
 const RX = { brand: 'amd', year: 2023, vramGb: 8, needsWatts: 550 }
+const memory = (gb: number, prices: readonly number[]): PcStoredOffer[] =>
+  cards(`${gb}`, `${gb} GB DDR4`, 0, prices, { gb, ramType: 'ddr4', sodimm: false }).map(offer => ({
+    ...offer,
+    role: 'ram',
+    slug: `ram:ddr4:${gb}`,
+    slugs: [`ram:ddr4:${gb}`],
+    title: `Memoria RAM ${offer.label}`,
+    score: null,
+  }))
 const MARKET = [
+  ...memory(16, [118, 119, 121, 122]),
+  ...memory(32, [115, 119, 125]),
   ...PC_FIXTURE_OFFERS.filter(offer => offer.role !== 'gpu'),
   ...cards('rtx-3060-12gb', 'NVIDIA RTX 3060 12 GB', 40, [300, 310, 320, 330, 340], RTX),
   ...cards('rtx-3060-12gb', 'NVIDIA RTX 3060 12 GB', 40, [200, 210, 220, 230], RTX, 'used'),
@@ -236,6 +247,19 @@ test('says when the same money buys a better one, and when it does not', async (
   await page.getByRole('option', { name: 'RX 7600' }).click()
   await expect(price).toHaveValue('')
   await expect(page.getByTestId('pc-better-verdict')).toContainText('No')
+})
+
+test('without a score to draw, the prices are compared next to the better one', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, '/componentes-pc-uruguay/memorias-ram')
+  const rows = page.getByTestId('pc-better-bars').getByRole('listitem')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first()).toContainText('US$ 118')
+  await expect(rows.last()).toContainText('US$ 115')
+  await expect(rows.locator('.pc-bar')).toHaveCount(0)
+  await shot(page, 'memorias-1440')
 })
 
 test('the page of a model answers for that model, also when coming from its example', async ({

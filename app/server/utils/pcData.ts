@@ -20,8 +20,8 @@ import {
 import { PC_OFFERS_FRESH_DAYS, pcWithFacts } from '../../utils/pcOffers'
 import { readComputerPreview } from './computadorasPreview'
 import { connectDb } from './db'
+import { keptFresh } from './keptFresh'
 
-const TTL_MS = 5 * 60_000
 /** Un precio de EE.UU. se relee cada 4 u 8 días. */
 const ABROAD_FRESH_DAYS = 14
 const dayAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)
@@ -86,18 +86,10 @@ async function readPcData(): Promise<PcData> {
   )
 }
 
-let cached: { at: number; data: Promise<PcData> } | null = null
-
-/** Los pedidos que llegan juntos comparten la lectura; una que falla no queda guardada. */
-export function pcData(): Promise<PcData> {
-  if (cached && Date.now() - cached.at < TTL_MS) return cached.data
-  const data = readPcData()
-  const entry = { at: Date.now(), data }
-  cached = entry
-  data.catch(() => {
-    if (cached === entry) cached = null
-  })
-  return data
-}
+/** Releer las ofertas puede llevar varios segundos: lo dispara un pedido, y ninguno lo espera. */
+export const pcData: () => Promise<PcData> = keptFresh(readPcData, {
+  freshMs: 5 * 60_000,
+  keepMs: 2 * 60 * 60_000,
+})
 
 export const PC_CACHE_CONTROL = 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
