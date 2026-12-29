@@ -13,7 +13,7 @@
         :model-value="key"
         :items="options"
         :custom-filter="matches"
-        :label="`${pcCapital(piece.singular)} que mirás`"
+        label="Modelo que mirás"
         no-data-text="No hay avisos de ese modelo"
         prepend-inner-icon="mdi-magnify"
         variant="outlined"
@@ -270,7 +270,7 @@ const verdict = computed(() => {
     }
   if (view.picks.length)
     return first!.kind === 'same'
-      ? { ...YES, text: 'Hay algo que rinde parecido y cuesta menos' }
+      ? { ...YES, text: 'Hay algo que tiene un rendimiento parecido y cuesta menos' }
       : { ...YES, text: 'Sí, hay algo mejor por esa plata' }
   if (view.used.length)
     return { ...YES, text: 'Sin uso no hay nada mejor por esa plata. Con uso, sí' }
