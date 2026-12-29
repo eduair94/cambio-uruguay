@@ -53,9 +53,9 @@ const page = (
   slug: 'mas-vistos' | 'mas-vistas',
   rest: Omit<
     MostViewedPage,
-    'key' | 'path' | 'live' | 'one' | 'many' | 'exit' | 'photo' | 'indexed' | 'navKey'
+    'key' | 'path' | 'live' | 'many' | 'exit' | 'photo' | 'indexed' | 'navKey'
   > &
-    Partial<Pick<MostViewedPage, 'one' | 'many' | 'exit' | 'photo' | 'indexed' | 'navKey'>>
+    Partial<Pick<MostViewedPage, 'many' | 'exit' | 'photo' | 'indexed' | 'navKey'>>
 ): MostViewedPage => ({
   key,
   live,
