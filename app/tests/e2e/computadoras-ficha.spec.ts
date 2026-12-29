@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { ComputerAvisoResponse } from '../../utils/computadoras'
+import { pcGameVerdict } from '../../utils/pcGames'
+import { PC_GAMES } from './support/pcGames'
 
 // La ficha de una computadora usada (pages/computadoras-usadas-uruguay/aviso/[slug].vue) y el
 // renglón de arriba que comparte con autos, motos y viviendas (components/listing/Topbar.vue): el
@@ -129,7 +131,7 @@ const ANSWER = {
   usdUyu: 42.55,
 } as unknown as ComputerAvisoResponse
 
-async function openAdvert(page: Page, theme: 'light' | 'dark') {
+async function openAdvert(page: Page, theme: 'light' | 'dark', locale = '') {
   const domain = new URL(test.info().project.use.baseURL || 'http://localhost:3311').hostname
   await page.context().addCookies([
     { name: 'lang', value: 'es', domain, path: '/' },
@@ -137,6 +139,16 @@ async function openAdvert(page: Page, theme: 'light' | 'dark') {
   ])
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
   await page.route('**/api/computadoras/aviso/**', route => route.fulfill({ json: ANSWER }))
+  await page.route(
+    url => url.pathname === '/api/computadoras/juegos',
+    route =>
+      route.fulfill({
+        json: {
+          status: 'ok',
+          items: PC_GAMES.map(game => ({ ...game, verdict: pcGameVerdict(ANSWER.computer, game) })),
+        },
+      })
+  )
   await page.route('**/api/facebook/aviso/**', route =>
     route.fulfill({
       json: {
@@ -168,7 +180,7 @@ async function openAdvert(page: Page, theme: 'light' | 'dark') {
           __vue_app__: { config: { globalProperties: { $router: { push(to: string): unknown } } } }
         }
       ).__vue_app__.config.globalProperties.$router.push(path),
-    `/computadoras-usadas-uruguay/aviso/${SLUG}`
+    `${locale}/computadoras-usadas-uruguay/aviso/${SLUG}`
   )
   await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible({
     timeout: 60_000,
@@ -260,6 +272,45 @@ for (const [width, theme] of [
       await page.screenshot({
         path: test.info().outputPath(`ficha-${width}-${theme}.png`),
         fullPage: true,
+      })
+    }
+  })
+}
+
+for (const [width, theme, locale] of [
+  [360, 'dark', ''],
+  [360, 'light', '/ar'],
+  [740, 'light', ''],
+  [1280, 'light', ''],
+] as const) {
+  test(`«¿Corre tu juego?» (${width}px, ${theme}${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openAdvert(page, theme, locale)
+    const section = page.getByTestId('pc-games')
+    await section.scrollIntoViewIfNeeded()
+    const rows = section.locator('.v-expansion-panel')
+    await expect(rows).toHaveCount(PC_GAMES.length)
+    const states = section.locator('[data-state]')
+    expect(await states.evaluateAll(all => all.map(chip => chip.dataset.state))).toEqual([
+      'rec',
+      'min',
+      'no',
+    ])
+    // El porqué y los requisitos, adentro del renglón que se abre.
+    await rows.nth(1).getByRole('button').click()
+    await expect(rows.nth(1).locator('table')).toContainText('RTX 4070')
+    if (!locale) {
+      await expect(rows.nth(1)).toContainText('No llega a lo recomendado por:')
+      await expect(rows.nth(1)).toContainText('El juego no lo escribe de un modo comparable:')
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+    if (SHOTS) {
+      await page.waitForTimeout(500)
+      await section.screenshot({
+        path: test.info().outputPath(`juegos-${width}-${theme}${locale.replace('/', '-')}.png`),
       })
     }
   })

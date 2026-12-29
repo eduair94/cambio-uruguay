@@ -1,11 +1,17 @@
 import { expect, test, type Page } from '@playwright/test'
-import { computerListInMemory, computerNormalizeQuery } from '../../utils/computadoras'
+import {
+  computerListInMemory,
+  computerNormalizeQuery,
+  type ComputerQuery,
+} from '../../utils/computadoras'
 import type {
   ComputerPublicGpu,
   ComputerPublicListing,
   ComputerPublicMeta,
 } from '../../utils/computadorasPublic'
+import { pcGameNeeds } from '../../utils/pcGames'
 import { expectSteadyToggle } from './support/controlBox'
+import { PC_GAMES } from './support/pcGames'
 import { pickOption } from './support/vuetifySelect'
 
 // The filter panel of /computadoras-usadas-uruguay in a real browser, with real Vuetify controls:
@@ -99,6 +105,7 @@ const ROWS: ComputerPublicListing[] = [
     gpu: card('RTX 5050'),
     gpuModel: 'rtx-5050',
     gpuDedicated: true,
+    ramGb: 16,
     price: 950,
     priceUsd: 950,
     performance: performance(52),
@@ -108,6 +115,7 @@ const ROWS: ComputerPublicListing[] = [
     gpu: card('RTX 4060'),
     gpuModel: 'rtx-4060',
     gpuDedicated: true,
+    ramGb: 16,
     price: 900,
     priceUsd: 900,
     performance: performance(55),
@@ -123,6 +131,7 @@ const ROWS: ComputerPublicListing[] = [
     gpu: card('RTX 5050'),
     gpuModel: 'rtx-5050',
     gpuDedicated: true,
+    ramGb: 16,
     price: 1100,
     priceUsd: 1100,
     performance: performance(60),
@@ -164,6 +173,12 @@ const META: ComputerPublicMeta = {
   presets: [],
 }
 
+/** What the server resolves from the games of the filter (`pcNeedOfQuery`). */
+const needsOf = ({ juego, juegoNivel }: ComputerQuery) =>
+  PC_GAMES.filter(game => juego.split(',').includes(game.slug)).flatMap(
+    game => pcGameNeeds(game, juegoNivel || 'min') ?? []
+  )
+
 async function openDirectory(page: Page) {
   const domain = new URL(test.info().project.use.baseURL || 'http://localhost:3311').hostname
   await page.context().addCookies([
@@ -176,10 +191,15 @@ async function openDirectory(page: Page) {
       const url = new URL(route.request().url())
       const query: Record<string, string[]> = {}
       for (const [name, value] of url.searchParams) (query[name] ??= []).push(value)
+      const asked = computerNormalizeQuery(query)
       return route.fulfill({
-        json: computerListInMemory(ROWS, META, computerNormalizeQuery(query), TODAY),
+        json: computerListInMemory(ROWS, META, asked, TODAY, needsOf(asked)),
       })
     }
+  )
+  await page.route(
+    url => url.pathname === '/api/computadoras/juegos',
+    route => route.fulfill({ json: { status: 'ok', items: PC_GAMES } })
   )
   // A client navigation makes the mock apply to useAsyncData; the CI has no database for the SSR.
   await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
@@ -325,6 +345,26 @@ test('several options per filter, the card of a notebook and the performance sor
   await expect(page.getByTestId('pc-performance')).toHaveCount(5)
   await expect(page.locator('.usd-note')).toContainText('No es un benchmark')
   await shot(page, 'desktop-sorted-by-performance')
+})
+
+test('the games filter keeps only the computers that reach their requirements', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openDirectory(page)
+  const results = page.locator('#pc-resultados')
+  await openSelect(page, 'filtro-juego')
+  await shot(page, 'desktop-games-menu')
+  await pickOption(page, 'Cyberpunk 2077')
+  await closeMenu(page)
+  await expect(page).toHaveURL(/juego=cyberpunk-2077/)
+  await expect(results).toContainText('3 avisos')
+  await expect(page.getByTestId('active-filters')).toContainText('Corre Cyberpunk 2077')
+  await shot(page, 'desktop-games-picked')
+  // The recommended level asks for a card none of them has.
+  await page.locator('[data-testid="filtro-juego-recomendado"]:visible input').check()
+  await expect(page).toHaveURL(/juegoNivel=rec/)
+  await expect(page.locator('.pc-card__title')).toHaveCount(0)
 })
 
 test('on a phone the panel takes several options without widening the screen', async ({ page }) => {
