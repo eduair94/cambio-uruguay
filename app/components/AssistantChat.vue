@@ -238,8 +238,8 @@
             </VBtn>
             <span class="composer-hint">{{
               internet
-                ? 'Además del sitio, busca en internet. Gasta más de tu cupo.'
-                : 'Sólo busca en el sitio. También abre los enlaces que le pegues.'
+                ? 'La IA busca en este sitio y también en internet. Cada respuesta consume más de tu cupo de IA.'
+                : 'La IA busca solamente en este sitio. También puede abrir los enlaces que pegues en tu mensaje.'
             }}</span>
           </div>
         </form>

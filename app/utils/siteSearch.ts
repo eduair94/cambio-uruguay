@@ -76,7 +76,14 @@ const wordsOf = (text: string) =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
     .map(singular)
+    // «monoambientes» loses its «es»: the singular loses its «e» too, or the two never meet.
+    .map(word => (word.length >= 7 && word.endsWith('e') ? word.slice(0, -1) : word))
 const contentWords = (text: string) => wordsOf(text).filter(word => !SALE_WORDS.has(word))
+
+/** Used, new or cheap, in either gender: what tells «Celulares usados» from the whole directory. */
+const CONDITION = /^(usad|nuev|barat)[oa]$/
+const conditionsOf = (words: Iterable<string>) =>
+  [...words].flatMap(word => CONDITION.exec(word)?.[1] ?? [])
 
 const LANDING_BY_PATH = new Map(SEARCH_LANDINGS.map(landing => [landing.path, landing]))
 
@@ -89,23 +96,84 @@ const MOTORBIKES = '/motos-usadas-uruguay'
 
 const compact = (text: string) => fold(text).replace(/[^a-z0-9]/g, '')
 
-/** The query asks for this search page and not for its directory: it says its filters or its name. */
-function namesLanding(query: string, landing: SearchLanding, hubTitle: string): boolean {
-  const asked = new Set(wordsOf(query))
-  const known = new Set([...asked, ...wordsOf(hubTitle)])
+/** The words of a search page, read once: the palette searches on every letter. */
+interface LandingWords {
+  filters: string[]
+  name: string[]
+  conditions: string[]
+  /** Those of its name, its filters and what it lists. */
+  main: Set<string>
+  /** Those and its keywords. */
+  own: Set<string>
+  /** Whole names, without spaces: «minipc» is «mini PC». */
+  whole: Set<string>
+}
+const landingWords = new Map<SearchLanding, LandingWords>()
+function wordsOfLanding(landing: SearchLanding, doc: SearchDoc): LandingWords {
+  let words = landingWords.get(landing)
+  if (!words) {
+    const values = Object.values(landing.filters)
+    const keywords = [...(landing.keywords ?? []), ...doc.keywords]
+    words = {
+      filters: wordsOf(values.join(' ')),
+      name: contentWords(landing.name),
+      conditions: conditionsOf(wordsOf(landing.name)),
+      main: new Set(wordsOf([landing.name, landing.noun, ...values].join(' '))),
+      own: new Set(wordsOf([landing.name, ...keywords, ...values].join(' '))),
+      whole: new Set(
+        [landing.name, landing.noun, doc.title, values.join(''), ...keywords].map(compact)
+      ),
+    }
+    landingWords.set(landing, words)
+  }
+  return words
+}
+
+interface HubWords {
+  title: string[]
+  /** Those of its title and its keywords. */
+  all: string[]
+}
+const hubWords = new WeakMap<SearchDoc, HubWords>()
+const NO_HUB: HubWords = { title: [], all: [] }
+function wordsOfHub(hub: SearchDoc | undefined): HubWords {
+  if (!hub) return NO_HUB
+  let words = hubWords.get(hub)
+  if (!words) {
+    const title = wordsOf(hub.title)
+    words = { title, all: [...title, ...wordsOf(hub.keywords.join(' '))] }
+    hubWords.set(hub, words)
+  }
+  return words
+}
+
+/**
+ * The query asks for this search page and not for its directory: it says its filters or its name.
+ * A page of used or cheap things needs the word: «cortadora en venta» is not «Cortadoras usadas».
+ */
+function namesLanding(asked: readonly string[], page: LandingWords, hubTitle: readonly string[]) {
+  const known = new Set([...asked, ...hubTitle])
+  const conditions = new Set(conditionsOf(known))
   return (
-    wordsOf(Object.values(landing.filters).join(' ')).every(word => asked.has(word)) ||
-    contentWords(landing.name).every(word => known.has(word)) ||
-    // «minipc» is «mini PC».
-    [landing.name, Object.values(landing.filters).join(''), ...(landing.keywords ?? [])].some(
-      name => compact(name) === compact(query)
-    )
+    page.filters.every(word => asked.includes(word)) ||
+    (page.name.every(word => known.has(word)) &&
+      page.conditions.every(condition => conditions.has(condition)))
   )
 }
 
-/** The filters the words of the query became in this directory, without the free text. */
-const filtersOf = (link: DirectoryLink | undefined) =>
-  [...new URLSearchParams(link?.search ?? '').keys()].filter(key => key !== 'q')
+/**
+ * The page answers the filters that the words became in its directory: it has them all, or it is
+ * one of them («alquiler apartamento maldonado» is a rental in Maldonado). «scooter 125» became
+ * `tipo=scooter`: the page of the 125 is about something else.
+ */
+function answersLink(landing: SearchLanding, link: DirectoryLink): 'whole' | 'part' | null {
+  const asked = [...new URLSearchParams(link.search)].filter(([key]) => key !== 'q')
+  const all = asked.every(([key]) => key in landing.filters)
+  const only = Object.entries(landing.filters).every(([key, value]) =>
+    asked.some(([name, said]) => name === key && fold(said) === fold(value))
+  )
+  return all && only ? 'whole' : all || only ? 'part' : null
+}
 
 /**
  * The same rule for the search pages of a directory. «motos» and «cortacésped» name all of them, by
@@ -114,7 +182,8 @@ const filtersOf = (link: DirectoryLink | undefined) =>
  *
  * A search page can also match by its lead alone: «moto en venta» found the Motorola phones. When the
  * words name a directory (`links`), a page that does not answer them is left out and the directory,
- * with its filters set, is the answer.
+ * with its filters set, is the answer. When they name none, only a page they name whole stays:
+ * «comprar dólares baratos» is not a motorbike.
  */
 function rankLandings(
   query: string,
@@ -125,7 +194,9 @@ function rankLandings(
   if (!results.some(({ doc }) => LANDING_BY_PATH.has(doc.to ?? ''))) return [...results]
   const scores = new Map(results.map(({ doc, score }) => [doc.to, score]))
   const hubs = new Map(docs.map(doc => [doc.to, doc]))
+  const asked = wordsOf(query)
   const words = contentWords(query)
+  const whole = compact(query)
   const carsFirst = links[0]?.path === CARS && links.some(link => link.path === MOTORBIKES)
 
   return results.flatMap(result => {
@@ -135,31 +206,34 @@ function rankLandings(
     if (directory === landing.path) return [result]
     if (carsFirst && directory === MOTORBIKES) return []
 
-    const hub = hubs.get(directory)
-    const hubWords = wordsOf(`${hub?.title ?? ''} ${hub?.keywords.join(' ') ?? ''}`)
-    const own = wordsOf(
-      `${landing.name} ${landing.keywords?.join(' ') ?? ''} ${Object.values(landing.filters).join(' ')}`
-    )
-    const names = namesLanding(query, landing, hub?.title ?? '')
-
-    if (links.length) {
-      const link = links.find(item => item.path === directory)
-      const answers = link
-        ? // «scooter 125» became `tipo=scooter`: the page of the 125 leaves the scooter out.
-          filtersOf(link).every(key => key in landing.filters)
-        : // Of a directory the words do not name, only a page that says all of them: «tv samsung»
-          // is not a phone.
-          names && words.every(word => own.includes(word) || hubWords.includes(word))
-      if (!answers) return []
+    const page = wordsOfLanding(landing, result.doc)
+    if (page.whole.has(whole)) return [result]
+    const hub = wordsOfHub(hubs.get(directory))
+    const link = links.find(item => item.path === directory)
+    const answer = link && answersLink(landing, link)
+    const names = answer === 'whole' || namesLanding(asked, page, hub.title)
+    const said = words.every(word => page.own.has(word) || hub.all.includes(word))
+    const capped = (max: number) => [{ ...result, score: Math.min(result.score, max) }]
+    if (link) {
+      if (!answer) return []
+    } else if (links.length) {
+      // Of a directory the words do not name, only a page that says all of them: «tv samsung» is
+      // not a phone.
+      if (!names || !said) return []
+    } else {
+      if (!words.every(word => page.main.has(word) || hub.title.includes(word))) return []
+      // «tractor» is what the page lists; «batería» is only how some of its mowers work.
+      if (!page.name.slice(0, 1).every(word => words.includes(word)))
+        return capped(PLACE_SCORE_FILL)
     }
-    if (names) return [result]
+    // With a word it does not say, the page of that model goes first: «iphone 13».
+    if (names) return said ? [result] : capped(PLACE_SCORE_MAX - 1)
     // A word that the directory does not say and the name of the page does: «alquiler barato».
-    if (words.some(word => own.includes(word) && !hubWords.some(part => part.startsWith(word))))
+    if (words.some(word => page.main.has(word) && !hub.all.some(part => part.startsWith(word))))
       return [result]
     const hubScore = scores.get(directory)
-    if (hubScore === undefined) return links.length ? [] : [result]
-    if (!words.every(word => hubWords.some(part => part.startsWith(word)))) return [result]
-    return [{ ...result, score: Math.min(result.score, hubScore - 1, PLACE_SCORE_MAX) }]
+    if (hubScore === undefined) return []
+    return capped(Math.min(hubScore - 1, PLACE_SCORE_MAX))
   })
 }
 
