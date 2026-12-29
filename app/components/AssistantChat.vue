@@ -284,7 +284,7 @@ import {
   type AssistantChat,
   type ChatTurn,
 } from '~/utils/assistantChats'
-import { geminiTrace, modelHistory, staleNote, toGemini } from '~/utils/assistantHistory'
+import { geminiTrace, modelHistory, staleNote, todayNote, toGemini } from '~/utils/assistantHistory'
 import { askedText, imagesToResend, type ChatPicture } from '~/utils/assistantImages'
 import { languageRule } from '~/utils/assistantLanguage'
 import { trackStep } from '~/utils/assistantSteps'
@@ -968,6 +968,7 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
     assistantDirectoryContext(props.sourceTopic),
     web && webInstructions(internet.value),
     props.workspace?.instructions(),
+    todayNote(askedAt),
     staleNote(before, askedAt),
     languageRule(
       question,
