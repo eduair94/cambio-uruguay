@@ -181,7 +181,28 @@ test('from the directory to a part, and from the part to a model', async ({ page
   await expectNoSideScroll(page)
   // Every advert says what the same money buys, and the line opens that model.
   await expect(page.getByTestId('pc-better-line').first()).toContainText('32 GB DDR4')
-  await page.getByTestId('pc-piece-grid').getByRole('link', { name: 'Placas de video' }).click()
+  // The pieces do not push the adverts down: they are in a popup, photo on top, two per row.
+  await page.getByTestId('pc-piece-open').click()
+  const cards = page.getByTestId('pc-piece-dialog').getByRole('link')
+  const [first, second, third] = await Promise.all([0, 1, 2].map(i => cards.nth(i).boundingBox()))
+  expect(second!.y).toBe(first!.y)
+  expect(second!.x).toBeGreaterThan(first!.x + first!.width)
+  expect(third!.y).toBeGreaterThan(first!.y + first!.height)
+  const [photo, name] = await Promise.all([
+    cards.first().locator('.photo-tiles__photo').boundingBox(),
+    cards.first().getByRole('heading').boundingBox(),
+  ])
+  expect(name!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height)
+  if (SHOTS) {
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: 'test-results/componentes-pc-modelos/popup-360.png' })
+  }
+  // Back closes the popup and stays on the page.
+  await page.goBack()
+  await expect(cards).toHaveCount(0)
+  await expect(page).toHaveURL(new RegExp(`${DIRECTORY}$`))
+  await page.getByTestId('pc-piece-open').click()
+  await cards.filter({ hasText: 'Placas de video' }).click()
   await expect(page).toHaveURL(new RegExp(`${CARDS}$`))
   await expect(page.locator('h1')).toContainText('Placas de video en Uruguay')
   const tile = page.getByTestId('pc-model-tiles').getByRole('link', { name: /RTX 3060/ })
@@ -347,7 +368,8 @@ test('todo modelo lleva foto; si la del aviso no carga, una de referencia, y lo 
   await expect(card.locator('img')).toHaveAttribute('src', PHOTO)
   await expect(card.getByTestId('pc-offer-reference')).toHaveText('Foto de referencia')
   await push(page, DIRECTORY)
-  await expect(page.getByTestId('pc-piece-grid').locator('img').first()).toHaveAttribute(
+  await page.getByTestId('pc-piece-open').click()
+  await expect(page.getByTestId('pc-piece-dialog').locator('img').first()).toHaveAttribute(
     'src',
     PHOTO
   )

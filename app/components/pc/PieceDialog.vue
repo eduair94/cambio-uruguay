@@ -1,0 +1,66 @@
+<!--
+  «Ver modelos por pieza»: el botón del directorio de componentes y su popup, con las ocho piezas en
+  las tarjetas con foto del sitio (PhotoTiles) y cuántos avisos tiene cada una. En popup porque, en la
+  página, las ocho tarjetas ocupaban la pantalla entera del teléfono antes del primer aviso.
+
+  Sin JavaScript el botón lleva a `href`: la sección del pie con los mismos enlaces.
+-->
+<template>
+  <VDialog
+    v-model="open"
+    max-width="760"
+    scrollable
+    :close-on-back="false"
+    :aria-labelledby="titleId"
+    data-testid="pc-piece-dialog"
+    @after-enter="header?.focus({ preventScroll: true })"
+  >
+    <template #activator="{ props: activator }">
+      <VBtn
+        v-bind="activator"
+        :href="href"
+        color="primary"
+        variant="tonal"
+        prepend-icon="mdi-view-grid-outline"
+        data-testid="pc-piece-open"
+        @click.prevent
+      >
+        Ver modelos por pieza
+      </VBtn>
+    </template>
+    <VCard>
+      <DialogHeader
+        ref="header"
+        title="¿Qué pieza buscás?"
+        :title-id="titleId"
+        close-label="Cerrar"
+        @close="open = false"
+      />
+      <VCardText>
+        <PhotoTiles :items="tiles" icon="mdi-expansion-card-variant" :eager="4" whole />
+      </VCardText>
+    </VCard>
+  </VDialog>
+</template>
+
+<script setup lang="ts">
+import { PC_ROLE_TITLE } from '~/utils/pcBuilder'
+import { pcAdverts, type PcPieceTile } from '~/utils/pcModels'
+
+const props = defineProps<{ pieces: readonly PcPieceTile[]; href: string }>()
+const open = ref(false)
+useOverlayHistory(open)
+
+const localePath = useLocalePath()
+const titleId = useId()
+const header = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
+const tiles = computed(() =>
+  props.pieces.map(piece => ({
+    key: piece.role,
+    title: PC_ROLE_TITLE[piece.role],
+    href: localePath(piece.path),
+    photo: piece.photo,
+    value: pcAdverts(piece.count),
+  }))
+)
+</script>
