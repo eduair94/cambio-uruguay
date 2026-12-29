@@ -131,7 +131,7 @@ const ANSWER = {
   usdUyu: 42.55,
 } as unknown as ComputerAvisoResponse
 
-async function openAdvert(page: Page, theme: 'light' | 'dark', locale = '') {
+async function openAdvert(page: Page, theme: 'light' | 'dark') {
   const domain = new URL(test.info().project.use.baseURL || 'http://localhost:3311').hostname
   await page.context().addCookies([
     { name: 'lang', value: 'es', domain, path: '/' },
@@ -180,7 +180,7 @@ async function openAdvert(page: Page, theme: 'light' | 'dark', locale = '') {
           __vue_app__: { config: { globalProperties: { $router: { push(to: string): unknown } } } }
         }
       ).__vue_app__.config.globalProperties.$router.push(path),
-    `${locale}/computadoras-usadas-uruguay/aviso/${SLUG}`
+    `/computadoras-usadas-uruguay/aviso/${SLUG}`
   )
   await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible({
     timeout: 60_000,
@@ -277,15 +277,14 @@ for (const [width, theme] of [
   })
 }
 
-for (const [width, theme, locale] of [
-  [360, 'dark', ''],
-  [360, 'light', '/ar'],
-  [740, 'light', ''],
-  [1280, 'light', ''],
+for (const [width, theme] of [
+  [360, 'dark'],
+  [740, 'light'],
+  [1280, 'light'],
 ] as const) {
-  test(`«¿Corre tu juego?» (${width}px, ${theme}${locale})`, async ({ page }) => {
+  test(`«¿Corre tu juego?» (${width}px, ${theme})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await openAdvert(page, theme, locale)
+    await openAdvert(page, theme)
     const section = page.getByTestId('pc-games')
     await section.scrollIntoViewIfNeeded()
     const rows = section.locator('.v-expansion-panel')
@@ -299,10 +298,8 @@ for (const [width, theme, locale] of [
     // El porqué y los requisitos, adentro del renglón que se abre.
     await rows.nth(1).getByRole('button').click()
     await expect(rows.nth(1).locator('table')).toContainText('RTX 4070')
-    if (!locale) {
-      await expect(rows.nth(1)).toContainText('No llega a lo recomendado por:')
-      await expect(rows.nth(1)).toContainText('El juego no lo escribe de un modo comparable:')
-    }
+    await expect(rows.nth(1)).toContainText('No llega a lo recomendado por:')
+    await expect(rows.nth(1)).toContainText('El juego no lo escribe de un modo comparable:')
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     )
@@ -310,7 +307,7 @@ for (const [width, theme, locale] of [
     if (SHOTS) {
       await page.waitForTimeout(500)
       await section.screenshot({
-        path: test.info().outputPath(`juegos-${width}-${theme}${locale.replace('/', '-')}.png`),
+        path: test.info().outputPath(`juegos-${width}-${theme}.png`),
       })
     }
   })

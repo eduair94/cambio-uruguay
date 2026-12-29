@@ -613,6 +613,14 @@
   min-height: 1.5rem;
 }
 
+/* The text input of a chips autocomplete is 64px at least while it has the focus and 0 without it: with
+ * a chip picked, that extra line came and went, and everything below the field moved ~25px at the
+ * press of the mouse. The tap on the checkbox right under «Juegos que corre» landed on nothing
+ * (2026-12-28). The same minimum in both states, so the field keeps its height. */
+.v-autocomplete--chips .v-field:not(.v-field--focused) input {
+  min-width: 64px;
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
  * A call to action whose label may take two lines (the closing buttons of the guides and
  * of CasasComparativa): a 44px touch floor, room above and below a wrapped label, never
