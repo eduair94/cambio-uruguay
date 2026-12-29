@@ -18,7 +18,22 @@ describe("the text of the currency tools", () => {
     expect(text).toContain("- Itaú (por transferencia, sólo con cuenta en el banco): compra 40,50 / venta 42,50");
     expect(text).toMatch(/- BBVA: .*hace días que no cambia/);
     expect(text).toMatch(/Mejor para comprar USD: 42,15, BROU \(eBROU.*sucursales en Rivera, Treinta Y Tres/);
-    expect(bestHouseText(await bestHouse(api, { currency: "USD", side: "buy" }))).toMatch(/comprar USD: 42,15 pesos por unidad, BROU \(eBROU/);
+    expect(bestHouseText(await bestHouse(api, { currency: "USD", side: "buy" }))).toMatch(/comprar USD, en pesos por unidad: 42,15, BROU \(eBROU.*En mostrador y sin cuenta: 42,65, BROU — sucursales/);
+  });
+
+  it("does not send anybody to a counter Prex does not have, and names the houses at the same price", async () => {
+    const same = {
+      getRates: async () => [row("prex", "", 41, 41.86), row("oca", "", 40, 42.2), row("federal", "", 40, 42), row("brou", "", 40, 42), row("delta", "", 39, 43)],
+      getLocalData: async () => ({ prex: { name: "Prex" }, federal: { name: "Federal", departments: ["CANELONES"] }, brou: { name: "BROU" } }),
+    } as unknown as CambioApi;
+    const best = await bestHouse(same, { currency: "USD", side: "buy" });
+    expect(best).toMatchObject({ origin: "prex", tied: [], counter: { origin: "federal", rate: 42, tied: ["BROU"] } });
+    expect(bestHouseText(best)).toBe(
+      "Mejor lugar para comprar USD, en pesos por unidad: 41,86, Prex (sólo con su tarjeta o cuenta, sin mostrador). En mostrador y sin cuenta: 42,00, Federal — sucursales en Canelones; al mismo precio: BROU."
+    );
+    const text = ratesText(await getRates(same, { currency: "USD" }));
+    expect(text).toContain("- Prex (sólo con su tarjeta o cuenta, sin mostrador): compra 41,00");
+    expect(text).toMatch(/Mejor para vender USD: 41,00, Prex .* En mostrador y sin cuenta: 40,00, Federal/);
   });
 
   it("says how a price moved, with the points of the series the figures are of", () => {

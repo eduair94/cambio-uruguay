@@ -230,8 +230,30 @@ describe('renderChatMarkdown', () => {
       '[zip](https://cambio-uruguay.com/descargas/buscador.zip)',
       '[feed](https://cambio-uruguay.com/feeds/x.xml)',
       '[otro](https://ejemplo.com/hogar)',
+      'Está en https://cambio-uruguay.com/mapa, o en https://cambio-uruguay.com/mapa?casa=brou.',
+      '**https://cambio-uruguay.com/mapa** <https://cambio-uruguay.com/>',
+      'https://mcp.cambio-uruguay.com/hogar',
     ])
       expect(clean(link)).toBe(link)
+    // Every way of writing it: marked makes a link of each.
+    expect(
+      clean('[a](https://cambio-uruguay.com/hogar "Hogar") [b](<https://cambio-uruguay.com/hogar>)')
+    ).toBe('a b')
+    for (const dead of [
+      'Mirá https://cambio-uruguay.com/hogar?q=a.',
+      'Mirá <https://www.cambio-uruguay.com/hogar>',
+      '[https://cambio-uruguay.com/hogar](https://cambio-uruguay.com/hogar)',
+    ]) {
+      const html = renderChatMarkdown(clean(dead))
+      expect(html).toContain('href="https://cambio-uruguay.com"')
+      expect(html).not.toContain('hogar')
+    }
+    // It runs on every piece of a streamed answer.
+    const start = performance.now()
+    for (const part of ['[', '[a](https://cambio-uruguay.com/', 'https://cambio-uruguay.com/.'])
+      clean(part.repeat(4000))
+    clean(`https://cambio-uruguay.com/${'.'.repeat(40_000)}a`)
+    expect(performance.now() - start).toBeLessThan(1000)
   })
 })
 

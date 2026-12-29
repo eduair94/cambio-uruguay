@@ -27,11 +27,48 @@ function houseName(local: Record<string, HouseInfo>, origin: string): string {
  * What a price needs besides walking in: a bank publishes its counter and its app under one name
  * (BROU 42,65 and eBROU 42,15), and without this they read as two prices of the same thing.
  */
-function channelOf(type: string): string | undefined {
+function channelOf({ origin, type }: RateRow): string | undefined {
+  // The two that price only for their own cardholders (app/utils/exchangeChannel.ts says the same).
+  if (origin === "prex" || origin === "oca") return "sólo con su tarjeta o cuenta, sin mostrador";
   if (!type) return undefined;
   if (type === "EBROU") return "eBROU, sólo por la app y con cuenta";
   if (type === "TRANSFERENCIA") return "por transferencia, sólo con cuenta en el banco";
   return type.toLowerCase();
+}
+
+const needsAccount = ({ origin, type }: RateRow) => origin === "prex" || origin === "oca" || type === "EBROU" || type === "TRANSFERENCIA";
+
+export interface BestPrice {
+  origin: string;
+  name: string;
+  channel?: string;
+  /** Where it has branches: the best price may be in another city. */
+  departments?: string[];
+  rate: number;
+  /** Others at that same price: one of them may be closer. */
+  tied: string[];
+  /** The best one anybody can walk into, when the best of all asks for an account. */
+  counter?: Omit<BestPrice, "counter">;
+}
+
+/** The row with the best price of a side, never one the market rejects on it. */
+function bestRow(rows: RateRow[], off: OffMarket, side: "buy" | "sell"): RateRow | undefined {
+  const fair = rows.filter((r) => !off[side](r));
+  return fair.length ? fair.reduce((a, b) => ((side === "sell" ? b.sell < a.sell : b.buy > a.buy) ? b : a)) : undefined;
+}
+
+function bestPrice(rows: RateRow[], local: Record<string, HouseInfo>, off: OffMarket, side: "buy" | "sell"): BestPrice {
+  const describe = (best: RateRow): BestPrice => ({
+    origin: best.origin,
+    name: houseName(local, best.origin),
+    channel: channelOf(best),
+    departments: local[best.origin]?.departments,
+    rate: best[side],
+    tied: rows.filter((r) => r !== best && r[side] === best[side] && !off[side](r) && (needsAccount(best) || !needsAccount(r))).map((r) => houseName(local, r.origin)),
+  });
+  const best = bestRow(rows, off, side)!;
+  const counter = needsAccount(best) ? bestRow(rows.filter((r) => !needsAccount(r)), off, side) : undefined;
+  return { ...describe(best), ...(counter && { counter: describe(counter) }) };
 }
 
 /** Which side of a row is too good to be a market price: a sell that cheap, a buy that generous. */
@@ -82,8 +119,8 @@ export interface RatesResult {
   houseCount: number;
   marketAvgBuy: number;
   marketAvgSell: number;
-  bestBuy: { origin: string; name: string; channel?: string; departments?: string[]; rate: number };
-  bestSell: { origin: string; name: string; channel?: string; departments?: string[]; rate: number };
+  bestBuy: BestPrice;
+  bestSell: BestPrice;
   lowestSpread: { origin: string; name: string; channel?: string; spread: number };
   houses: HousePrice[];
 }
@@ -96,7 +133,7 @@ export async function getRates(api: CambioApi, args: { currency: string }): Prom
     .map((r) => ({
       origin: r.origin,
       name: houseName(local, r.origin),
-      channel: channelOf(r.type),
+      channel: channelOf(r),
       buy: r.buy,
       sell: r.sell,
       spread: r.sell - r.buy,
@@ -108,8 +145,6 @@ export async function getRates(api: CambioApi, args: { currency: string }): Prom
   const avg = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
   const buyable = rows.filter((r) => !off.buy(r));
   const sellable = rows.filter((r) => !off.sell(r));
-  const bestBuyRow = buyable.reduce((a, b) => (b.buy > a.buy ? b : a));
-  const bestSellRow = sellable.reduce((a, b) => (b.sell < a.sell ? b : a));
   const clean = houses.filter((h) => !h.offMarket);
   const lowestSpreadHouse = (clean.length ? clean : houses).reduce((a, b) => (b.spread < a.spread ? b : a));
   const date = rows.reduce((d, r) => (r.date > d ? r.date : d), rows[0].date);
@@ -120,22 +155,16 @@ export async function getRates(api: CambioApi, args: { currency: string }): Prom
     houseCount: rows.length,
     marketAvgBuy: avg(buyable.map((r) => r.buy)),
     marketAvgSell: avg(sellable.map((r) => r.sell)),
-    bestBuy: { origin: bestBuyRow.origin, name: houseName(local, bestBuyRow.origin), channel: channelOf(bestBuyRow.type), departments: local[bestBuyRow.origin]?.departments, rate: bestBuyRow.buy },
-    bestSell: { origin: bestSellRow.origin, name: houseName(local, bestSellRow.origin), channel: channelOf(bestSellRow.type), departments: local[bestSellRow.origin]?.departments, rate: bestSellRow.sell },
+    bestBuy: bestPrice(rows, local, off, "buy"),
+    bestSell: bestPrice(rows, local, off, "sell"),
     lowestSpread: { origin: lowestSpreadHouse.origin, name: lowestSpreadHouse.name, channel: lowestSpreadHouse.channel, spread: lowestSpreadHouse.spread },
     houses,
   };
 }
 
-export interface BestHouseResult {
+export interface BestHouseResult extends BestPrice {
   currency: string;
   side: "buy" | "sell";
-  origin: string;
-  name: string;
-  channel?: string;
-  /** Where it has branches: the best price may be in another city. */
-  departments?: string[];
-  rate: number;
   spread: number;
 }
 
@@ -147,20 +176,9 @@ export async function bestHouse(api: CambioApi, args: { currency: string; side: 
   const { rows, local, off } = await retailRows(api, code);
   // buy → user buys the currency → lowest sell. sell → user sells → highest buy. Never a price the
   // market rejects on that side.
-  const pick =
-    args.side === "buy"
-      ? rows.filter((r) => !off.sell(r)).reduce((a, b) => (b.sell < a.sell ? b : a))
-      : rows.filter((r) => !off.buy(r)).reduce((a, b) => (b.buy > a.buy ? b : a));
-  return {
-    currency: code,
-    side: args.side,
-    origin: pick.origin,
-    name: houseName(local, pick.origin),
-    channel: channelOf(pick.type),
-    departments: local[pick.origin]?.departments,
-    rate: args.side === "buy" ? pick.sell : pick.buy,
-    spread: pick.sell - pick.buy,
-  };
+  const priced = args.side === "buy" ? "sell" : "buy";
+  const pick = bestRow(rows, off, priced)!;
+  return { currency: code, side: args.side, ...bestPrice(rows, local, off, priced), spread: pick.sell - pick.buy };
 }
 
 export interface ConvertResult {
