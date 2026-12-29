@@ -424,7 +424,7 @@ function motoAmount(value: unknown, min: number, max: number): number | null {
 }
 
 /** El nombre de un departamento, como lo escribe el catálogo. */
-const MOTO_PLACE_RE = /^[\p{L}][\p{L} ]{2,29}$/u
+const MOTO_PLACE_RE = /^\p{L}[\p{L} ]{2,29}$/u
 
 /** Un interruptor de la URL: sólo "1" lo prende. */
 const motoFlag = (value: unknown): boolean => motoStr(value, 4) === '1'
