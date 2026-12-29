@@ -3,13 +3,17 @@ import {
   DIRECTORIES_BY_KEY,
   type Directory,
   type DirectoryKey,
+  POSTAL_SURCHARGE_PCT,
 } from '../../../mcp/src/directories/registry'
+import { weekdaysNamedIn as mcpWeekdays } from '../../../mcp/src/directories/weekdays'
 import { normalizeAgencyQuery } from '~/utils/agencies'
 import { appsHechasNormalizeQuery } from '~/utils/appsHechasDirectory'
 import { armadoresStateFromQuery } from '~/utils/armadores'
+import { weekdaysNamedIn } from '~/utils/bankos'
 import { carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { contenedorNormalize } from '~/utils/contenedores'
 import { cortacespedNormalizeQuery } from '~/utils/cortacesped'
+import { POSTAL_SURCHARGE } from '~/utils/courierShipping'
 import { depositoNormalize } from '~/utils/depositos'
 import { desarmaderosStateFromQuery } from '~/utils/desarmaderos'
 import { emprendimientosStateFromQuery } from '~/utils/emprendimientos'
@@ -146,4 +150,27 @@ describe('the filters the assistant offers', () => {
       expect(same.length).toBeLessThanOrEqual(1)
     })
   }
+})
+
+describe('lo que el MCP copia del sitio', () => {
+  it('lee los mismos días en el texto de un descuento', () => {
+    const texts = [
+      'OCA los viernes',
+      'de viernes a domingo',
+      '20% los sábados y domingos',
+      '15% con tarjetas de crédito',
+      'todos los días',
+      'lunes a domingo',
+      'el domingo 15 de marzo',
+      'viernes 20% y fin de semana 10%',
+      'todos los días excepto lunes',
+      '',
+    ]
+    for (const text of texts) expect(mcpWeekdays(text), text).toEqual(weekdaysNamedIn(text))
+    expect(mcpWeekdays('de viernes a domingo')).toEqual([5, 6, 7])
+  })
+
+  it('suma la misma tasa postal a los couriers', () => {
+    expect(POSTAL_SURCHARGE_PCT).toBe(POSTAL_SURCHARGE.ratePct)
+  })
 })

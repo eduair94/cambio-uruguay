@@ -9,7 +9,7 @@ import { refuseInvertedRanges, UserInputError, type ToolOutput } from "../output
 import { resolveNear } from "../rentals/search.js";
 import { TTL, type SiteApi } from "../site.js";
 import { DISCOUNT_FILTERS, DISCOUNT_LABEL, searchDiscounts } from "./discounts.js";
-import { cleanRow, DIRECTORY_KEYS, directoryOf, routeOf, type Directory, type DirectoryKey, type DirectoryRow } from "./registry.js";
+import { cleanRow, DIRECTORY_KEYS, directoryOf, FILTER_MEANING, routeOf, type Directory, type DirectoryKey, type DirectoryRow } from "./registry.js";
 
 export type SearchableDirectory = DirectoryKey | "descuentos";
 export const SEARCHABLE_DIRECTORIES = [...DIRECTORY_KEYS, "descuentos"] as [SearchableDirectory, ...SearchableDirectory[]];
@@ -18,7 +18,7 @@ export const SEARCHABLE_DIRECTORIES = [...DIRECTORY_KEYS, "descuentos"] as [Sear
 export const directorySummaries = () =>
   SEARCHABLE_DIRECTORIES.map((key) =>
     key === "descuentos"
-      ? { key, label: DISCOUNT_LABEL, page: "/descuentos-con-tarjeta-uruguay", filters: ["banco", "rubro"], help: DISCOUNT_FILTERS }
+      ? { key, label: DISCOUNT_LABEL, page: "/descuentos-con-tarjeta-uruguay", filters: ["banco", "rubro", "dia"], help: DISCOUNT_FILTERS }
       : { key, label: directoryOf(key).label, page: directoryOf(key).page, filters: Object.keys(directoryOf(key).filters), help: filterHelp(directoryOf(key)) }
   );
 
@@ -37,8 +37,9 @@ export interface DirectorySearchInput {
 
 type Raw = Record<string, any>;
 
+const meaning = (key: string) => (Object.hasOwn(FILTER_MEANING, key) ? ` (${FILTER_MEANING[key]})` : "");
 const describe = (key: string, spec: Directory["filters"][string]) =>
-  typeof spec === "string" ? `${key} (${spec})` : "hint" in spec ? `${key} (${spec.hint})` : spec.length === 1 && spec[0] === "1" ? `${key}=1` : `${key}=${spec.join("|")}`;
+  typeof spec === "string" ? `${key} (${spec})` : "hint" in spec ? `${key} (${spec.hint})` : spec.length === 1 && spec[0] === "1" ? `${key}=1` : `${key}=${spec.join("|")}${meaning(key)}`;
 
 /** Every filter of a directory in one line, for the error that corrects a wrong one. */
 export function filterHelp(directory: Directory): string {
@@ -93,7 +94,7 @@ function parseFilter(directory: Directory, raw: string): [string, string | numbe
   const values = value.split(",").map((part) => part.trim()).filter(Boolean);
   const matched = values.map((part) => spec.find((option) => option === part) ?? spec.find((option) => slugify(option) === slugify(part)));
   const wrong = values.filter((_, i) => !matched[i]);
-  if (wrong.length || !values.length) throw new UserInputError(`"${wrong.join(", ") || value}" no es un valor de "${key}". Valores: ${spec.join(", ")}.`);
+  if (wrong.length || !values.length) throw new UserInputError(`"${wrong.join(", ") || value}" no es un valor de "${key}". Valores${meaning(key)}: ${spec.join(", ")}.`);
   return [key, matched.join(",")];
 }
 
@@ -115,6 +116,12 @@ function joinRepeated(directory: Directory, filters: readonly string[]): string[
 }
 
 /** The shared arguments and the directory's own filters → the query of its page and its API. */
+/**
+ * "The cheapest" asked of a directory without that order. Refusing the search left the model without
+ * the list, and it named the cheapest of a partial page: it gets the list, and is told it is not sorted.
+ */
+const cannotSortByPrice = (directory: Directory, input: DirectorySearchInput) => input.sort === "cheapest" && !directory.sort?.cheap;
+
 export function directoryParams(directory: Directory, input: DirectorySearchInput): Record<string, QueryValue> {
   const params: Record<string, QueryValue> = {};
   const refuse = (what: string) => {
@@ -139,7 +146,7 @@ export function directoryParams(directory: Directory, input: DirectorySearchInpu
     if (minPrice !== undefined) params[directory.price!.min!] = minPrice;
     if (maxPrice !== undefined) params[directory.price!.max!] = maxPrice;
   }
-  if (input.sort) {
+  if (input.sort && !cannotSortByPrice(directory, input)) {
     if (!directory.sort) refuse("orden");
     const { key, values, cheap } = directory.sort!;
     const sort = input.sort === "cheapest" ? cheap : input.sort;
@@ -183,7 +190,7 @@ const optionList = (options: Option[], max: number) =>
 
 /** Those options as filters the next call can use. */
 const refinements = (counted: Map<string, Option[]>, params: Record<string, QueryValue>): string[] =>
-  [...counted].flatMap(([key, options]) => (params[key] === undefined && options.length > 1 ? [`${key}: ${optionList(options, 8)}`] : []));
+  [...counted].flatMap(([key, options]) => (params[key] === undefined && options.length > 1 ? [`${key}${meaning(key)}: ${optionList(options, 8)}`] : []));
 
 /** The site drops an option it does not know and answers everything: that must not read as an answer. */
 function refuseUnknownOptions(directory: Directory, counted: Map<string, Option[]>, params: Record<string, QueryValue>, total: number) {
@@ -377,14 +384,22 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
   if (from) notes.push(`Distancias en línea recta desde: ${from}. Si no es ese lugar, repetí con la dirección completa.`);
   // With its meaning: named alone, "minYield" was not recognised as the rent yield people ask for.
   const unused = Object.entries(directory.filters).filter(([key]) => params[key] === undefined);
-  if (unused.length && total) notes.push(`Otros filtros: ${unused.map(([key, spec]) => (Array.isArray(spec) ? key : describe(key, spec))).join("; ")}.`);
+  if (unused.length && total) notes.push(`Otros filtros: ${unused.map(([key, spec]) => (Array.isArray(spec) && !Object.hasOwn(FILTER_MEANING, key) ? key : describe(key, spec))).join("; ")}.`);
   // The site answers a page of 24: the ones not shown must not be skipped by asking for page 2.
   if (rows.length > items.length) notes.push(`Se muestran ${items.length} de los ${rows.length} de esta página (limit llega a 24).`);
   if (directory.note) notes.push(directory.note);
-  const lines = [`${directory.label}: ${fmt(total)} ${total === 1 ? "resultado" : "resultados"}${page > 1 ? ` (página ${page})` : ""}.`, ...items.map(rowLine), ...notes];
+  const unsorted =
+    cannotSortByPrice(directory, input) && items.length
+      ? [
+          items.some((item) => item.price)
+            ? `Este directorio no se ordena por precio: compará los montos de todas las filas (${fmt(total)}; limit llega a 24) antes de decir cuál es el más barato.`
+            : "Este directorio no se ordena por precio, y pocas filas publican uno: no digas cuál es el más barato si no los ves.",
+        ]
+      : [];
+  const lines = [`${directory.label}: ${fmt(total)} ${total === 1 ? "resultado" : "resultados"}${page > 1 ? ` (página ${page})` : ""}.`, ...unsorted, ...items.map(rowLine), ...notes];
   lines.push(partial ? `El directorio en el sitio (sin estos filtros en el enlace): ${url}` : `Ver esta búsqueda en el sitio: ${url}`);
   return {
     text: lines.join("\n"),
-    data: { directory: input.directory, label: directory.label, total, page, items, siteUrl: url, filtersInLink: !partial, notes },
+    data: { directory: input.directory, label: directory.label, total, page, items, siteUrl: url, filtersInLink: !partial, notes: [...unsorted, ...notes] },
   };
 }
