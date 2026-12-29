@@ -115,6 +115,7 @@ export async function createMpPreference(
       // The founder offer closes for everybody: a page opened before cannot be paid after.
       ...(order.founder && {
         expires: true,
+        expiration_date_from: new Date().toISOString().replace('Z', '+00:00'),
         expiration_date_to: AD_FREE_FOUNDER.endsAt.replace('Z', '+00:00'),
       }),
       notification_url: mpNotificationUrl(opts.siteUrl),

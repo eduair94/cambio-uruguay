@@ -135,6 +135,13 @@ describe('POST /api/me/ad-free/card', () => {
     expect(mocks.release).toHaveBeenCalledWith(orderId, 1)
   })
 
+  it('si no puede leer la oferta no cobra y suelta la orden', async () => {
+    mocks.founder.mockRejectedValue(new Error('db'))
+    await expect(route({})).rejects.toMatchObject({ statusCode: 502 })
+    expect(mocks.charge).not.toHaveBeenCalled()
+    expect(mocks.release).toHaveBeenCalledWith(orderId, 1)
+  })
+
   it('otro cobro en curso no se pisa', async () => {
     mocks.take.mockResolvedValue({ ok: false, reason: 'busy' })
     expect(await route({})).toMatchObject({ status: 'unknown' })

@@ -145,10 +145,14 @@ siguen en su página, que también es el respaldo si el formulario no carga.
 3. `POST /api/me/ad-free/card` (orden, token de reclamo si no hay cuenta, y lo que dio el formulario)
    cobra con `/v1/payments`. **El monto es el de la orden.** La respuesta entra por
    `applyProviderPayment`, como cualquier pago; el webhook llega después y no cambia nada.
-4. **Nunca dos cobros por una orden**: `takeCardAttempt` la toma con una escritura condicional por 60 s,
-   cada intento lleva su clave de idempotencia, y desde el segundo se le pregunta antes a Mercado Pago si
-   ya hay uno aprobado o pendiente. Si Mercado Pago no contesta, el estado es `unknown` y la página
-   vuelve a preguntar por la orden: no se dice «falló» de un cobro que puede existir.
+4. **Nunca dos cobros**: `takeCardAttempt` toma la orden con una escritura condicional por 10 minutos y la
+   suelta sólo una respuesta definitiva de ese mismo intento, ya anotada. Cada intento lleva su clave de
+   idempotencia, y desde el segundo se mira antes si ya hay uno aprobado o pendiente (`chargedStatus`:
+   primero `adfreedonations`, después la búsqueda de Mercado Pago, que puede venir atrasada).
+   Si Mercado Pago no contesta, `orderStatus` dice `unknown` mientras dure el candado: nunca «no se te
+   cobró» de un cobro que puede existir. El navegador guarda la orden ANTES de mandar la tarjeta
+   (`cu_adfree_card`, `utils/adFreeClaim.ts`): al recargar, o en otra pestaña, pregunta por ésa en vez de
+   crear otra. Queda un hueco conocido: dos pestañas que mandan en el mismo segundo.
 5. **Tarjetas robadas**: cinco intentos por orden, diez por hora por dirección, sesenta por hora por
    proceso, y sólo desde el propio sitio.
 

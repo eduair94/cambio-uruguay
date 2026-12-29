@@ -240,6 +240,32 @@ describe('Pago con tarjeta en la página', () => {
     expect(get('card-form')).toBeNull()
   })
 
+  it('después de cancelar en PayPal, una tarjeta sin respuesta se pregunta igual', async () => {
+    const { root, guestFetch } = open({ orden: 'a'.repeat(24), cancelado: '1' })
+    await vi.waitFor(() => expect(card.pay).not.toBeNull())
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockResolvedValueOnce({ status: 'unknown', order })
+      .mockResolvedValue({ status: 'unknown', order, claimed: false })
+    claim.stored = { orderId, token: 'f'.repeat(48) }
+    await card.pay!({ token: 't' })
+    await vi.waitFor(() =>
+      expect(guestFetch.mock.calls.at(-1)![0]).toBe('/api/ad-free/guest-confirm')
+    )
+    expect(root.textContent).not.toContain('No se te cobró nada')
+  })
+
+  it('con una tarjeta sin respuesta, el otro botón también pregunta antes', async () => {
+    const { get, guestFetch } = open()
+    await vi.waitFor(() => expect(get('ad-free-pay')).not.toBeNull())
+    cardTry.orderId = orderId
+    claim.stored = { orderId, token: 'f'.repeat(48) }
+    guestFetch.mockResolvedValue({ status: 'pending', order, claimed: false })
+    get('ad-free-pay')!.click()
+    await vi.waitFor(() => expect(guestFetch).toHaveBeenCalled())
+    expect(guestFetch.mock.calls[0]![0]).toBe('/api/ad-free/guest-confirm')
+  })
+
   it('dos toques son un solo cobro, y mientras tanto no se abre otro pago', async () => {
     const { get, root, guestFetch } = open()
     await nextTick()

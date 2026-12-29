@@ -81,7 +81,14 @@ export default defineEventHandler(async event => {
     }
   }
   // After that question, never before: the payment that closed the offer may be this one.
-  if (order.founder && !(await founderStatus({ fresh: true })).open) {
+  let open: boolean
+  try {
+    open = !order.founder || (await founderStatus({ fresh: true })).open
+  } catch {
+    await releaseCardAttempt(order._id, turn.attempt)
+    throw noAnswer()
+  }
+  if (!open) {
     await releaseCardAttempt(order._id, turn.attempt)
     throw fail(409, 'La oferta de socio fundador ya cerró. Volvé a elegir tu aporte.')
   }

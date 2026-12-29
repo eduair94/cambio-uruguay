@@ -116,9 +116,20 @@
       class="mb-6"
       role="status"
     >
-      Todavía no tenemos la confirmación {{ returnProviderName }}. Si el pago salió, la cuenta queda
-      sin anuncios sola en unos minutos.
-      <VBtn variant="text" size="small" class="ml-1" @click="confirmReturn">Volver a revisar</VBtn>
+      <p class="mb-2">
+        Todavía no tenemos la confirmación {{ returnProviderName }}. Puede tardar hasta 10 minutos:
+        no hace falta que pagues de nuevo.
+      </p>
+      <p v-if="needsClaim" class="mb-2">
+        Iniciá sesión y, si el pago salió, el aporte se activa en tu cuenta.
+      </p>
+      <p v-else class="mb-2">Si el pago salió, la cuenta queda sin anuncios sola.</p>
+      <VBtn v-if="needsClaim" variant="text" size="small" class="text-none" @click="claimSignIn">
+        Iniciar sesión
+      </VBtn>
+      <VBtn variant="text" size="small" class="text-none" @click="confirmReturn">
+        Volver a revisar
+      </VBtn>
     </VAlert>
 
     <VAlert
@@ -1091,6 +1102,15 @@ function cardUnavailable() {
  * another order. */
 const paying = ref(false)
 
+/** A card sent from this browser and never answered, in this tab or another: its result first. */
+async function askCardTry(except: string | null = null): Promise<boolean> {
+  const open = readCardTry()
+  if (!open || open === except) return false
+  returnOrder.value = open
+  await confirmReturn()
+  return true
+}
+
 /** Rejecting leaves the form ready for another try. */
 async function payWithCard(card: Record<string, unknown>) {
   if (paying.value || starting.value) throw new Error('busy')
@@ -1106,13 +1126,8 @@ async function chargeCard(card: Record<string, unknown>) {
   const amount = validAmount.value
   if (!amount) throw new Error('no amount')
   error.value = ''
-  // Another tab sent a card and does not know what happened: first that one.
-  const open = readCardTry()
-  if (open && open !== cardOrder?.orderId) {
-    returnOrder.value = open
-    await confirmReturn()
-    return
-  }
+  // Only the same order may be tried again before its answer is known.
+  if (await askCardTry(cardOrder?.key === cardKey.value ? cardOrder.orderId : null)) return
   const choice = currentChoice()
   let res: CardAnswer
   try {
@@ -1196,6 +1211,10 @@ async function start() {
     return
   starting.value = true
   error.value = ''
+  if (await askCardTry()) {
+    starting.value = false
+    return
+  }
   try {
     // Signed out, the same request makes a guest order and answers its claim token once; the tab
     // keeps it to move the order to the account after the payment (utils/adFreeClaim.ts).
@@ -1264,7 +1283,8 @@ function restoreSelection(medium: AdFreeProvider, choice: AdFreeItemChoice & { a
   }
 }
 
-const returnCancelled = route.query.cancelado === '1'
+// About the order in the address and nothing else: a card paid afterwards on this page is asked.
+let returnCancelled = route.query.cancelado === '1' && Boolean(returnOrder.value)
 const returnProvider = ref<AdFreeProvider | null>(null)
 // A guest order this tab paid, waiting for the account: the sign-in buttons show while it is.
 const needsClaim = ref(false)
@@ -1292,6 +1312,7 @@ async function runConfirm() {
   returnState.value = 'confirming'
   // PayPal sends a cancelled buyer back with our own flag: nothing was charged.
   if (returnCancelled) {
+    returnCancelled = false
     returnProvider.value = 'paypal'
     try {
       const retry = JSON.parse(window.sessionStorage.getItem(RETRY_KEY) || 'null')
