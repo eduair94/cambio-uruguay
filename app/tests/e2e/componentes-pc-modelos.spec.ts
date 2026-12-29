@@ -168,7 +168,7 @@ test('says when the same money buys a better one, and when it does not', async (
   await page.setViewportSize({ width: 1440, height: 900 })
   await open(page, CARDS)
   // It opens already answered, with the most advertised one that is beaten.
-  const model = box(page).getByTestId('pc-better-model').getByRole('combobox')
+  const model = box(page).getByTestId('pc-better-model').locator('input[type="text"]')
   await expect(model).toHaveValue('RTX 3060')
   await expect(page.getByTestId('pc-better-verdict')).toContainText('Sí')
   const pick = page.getByTestId('pc-better-top')
