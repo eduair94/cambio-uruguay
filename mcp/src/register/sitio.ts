@@ -88,7 +88,7 @@ export function registerSite(server: McpServer, site: SiteApi): void {
         department: z.string().max(40).optional().describe("Departamento, si el directorio filtra por lugar."),
         minPrice: z.number().min(0).optional().describe("Precio mínimo, en la moneda del directorio."),
         maxPrice: z.number().min(0).optional().describe("Precio máximo."),
-        filters: z.array(z.string().max(120).describe('Un filtro: "clave=valor".')).max(12).optional().describe(
+        filters: z.array(z.string().max(120)).max(12).optional().describe(
           `Filtros propios, uno por elemento: ["type=casa", "bedrooms=2"]; varias opciones de uno, con coma. ` +
             filterHints(summaries)
         ),
