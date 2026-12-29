@@ -71,6 +71,8 @@ const globals: Record<string, unknown> = {
   useOverlayHistory: () => {},
   useReturnFocus: () => () => {},
   useUndo: () => ({ offer: () => {} }),
+  // Every page exists: the links of an answer stay as they are.
+  useRouter: () => ({ resolve: () => ({ matched: [{}] }) }),
 }
 
 function evaluate(source: string): Record<string, unknown> {

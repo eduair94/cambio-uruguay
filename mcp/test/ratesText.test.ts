@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import type { CambioApi, RateRow } from "../src/api";
+import { bestHouseText, evolutionText, housesText, newsText, ratesText } from "../src/ratesText";
+import { bestHouse, getRates } from "../src/tools";
+
+const row = (origin: string, type: string, buy: number, sell: number, extra: Partial<RateRow> = {}): RateRow => ({ code: "USD", date: "2026-12-28T03:00:00.000Z", type, origin, buy, sell, name: "", ...extra });
+const api = {
+  getRates: async () => [row("brou", "EBROU", 40.75, 42.15), row("brou", "", 40.25, 42.65), row("itau", "TRANSFERENCIA", 40.5, 42.5), row("bbva", "", 39, 43, { frozen: true })],
+  getLocalData: async () => ({ brou: { name: "BROU", departments: ["RIVERA", "TREINTA Y TRES"] }, itau: { name: "Itaú" }, bbva: { name: "BBVA" } }),
+} as unknown as CambioApi;
+
+// The model of the site's chat reads only the text of a tool.
+describe("the text of the currency tools", () => {
+  it("has the price of every house, and tells the app of a bank from its counter", async () => {
+    const text = ratesText(await getRates(api, { currency: "USD" }));
+    expect(text).toContain("- BROU (eBROU, sólo por la app y con cuenta): compra 40,75 / venta 42,15");
+    expect(text).toContain("- BROU: compra 40,25 / venta 42,65");
+    expect(text).toContain("- Itaú (por transferencia, sólo con cuenta en el banco): compra 40,50 / venta 42,50");
+    expect(text).toMatch(/- BBVA: .*hace días que no cambia/);
+    expect(text).toMatch(/Mejor para comprar USD: 42,15, BROU \(eBROU.*sucursales en Rivera, Treinta Y Tres/);
+    expect(bestHouseText(await bestHouse(api, { currency: "USD", side: "buy" }))).toMatch(/comprar USD: 42,15 pesos por unidad, BROU \(eBROU/);
+  });
+
+  it("says how a price moved, with the points of the series the figures are of", () => {
+    const evolution = Array.from({ length: 60 }, (_, i) => [
+      { date: `2026-${i < 30 ? 11 : 12}-${String((i % 30) + 1).padStart(2, "0")}T03:00:00.000Z`, type: "", buy: 39 + i / 100, sell: 41 + i / 100 },
+      { date: "2026-12-01T03:00:00.000Z", type: "EBROU", buy: 1, sell: 2 },
+    ]).flat();
+    const text = evolutionText("brou", "usd", 2, { statistics: { type: "", buy: { min: 39, max: 39.59, avg: 39.3, current: 39.59, change: 1.51 }, sell: { min: 41, max: 41.59, avg: 41.3, current: 41.59, change: -1.44 } }, evolution });
+    expect(text).toContain("USD en brou, últimos 2 meses (2026-11-01 a 2026-12-30)");
+    expect(text).toContain("Venta: hoy 41,59, mínimo 41,00, máximo 41,59, promedio 41,30, variación -1,4 %");
+    expect(text).toContain("2026-11-01 39,00 / 41,00");
+    expect(text).toContain("2026-12-30 39,59 / 41,59");
+    expect(text).not.toContain("1,00 / 2,00");
+    expect(evolutionText("nadie", "USD", 6, { error: "x" })).toMatch(/sin datos/);
+  });
+
+  it("gives the id of a house and the link of a headline", () => {
+    expect(housesText([{ origin: "aeromar", name: "Aeromar", website: "https://a.uy", departments: ["MALDONADO"] }])).toBe("- Aeromar (id: aeromar) — https://a.uy — MALDONADO");
+    expect(newsText([{ title: "Baja", link: "https://n.uy/1", source: "El País", pubDate: "Mon, 28 Dec 2026 12:00:00 GMT", snippet: "" }])).toBe("- Baja — El País, 2026-12-28: https://n.uy/1");
+    expect(newsText([])).toBe("Sin titulares.");
+  });
+});

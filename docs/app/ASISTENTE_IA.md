@@ -182,7 +182,10 @@ En autos, `condition=all` dice cuántos son usados y cuántos 0 km, y suma algun
 0 km: sin eso el modelo afirmaba que no había usados.
 
 Lo que matiza una lista (un nombre sin resultados, para qué son los otros filtros, desde dónde se mide) va en el texto y
-en `notes` del `structuredContent`: algunos clientes, Claude entre ellos, le dan al modelo sólo lo segundo.
+en `notes` del `structuredContent`: algunos clientes, Claude entre ellos, le dan al modelo sólo lo segundo. **Y el chat del sitio, sólo el texto**: hasta el
+28/12/2026 `get_rates` decía la mejor casa y no el precio de cada una, y `get_evolution`, «Evolution for brou/USD». Los
+textos de cotizaciones están en `mcp/src/ratesText.ts`; una prueba con el Claude CLI tiene que sacar `structuredContent`
+del bundle, o no ve lo que ve el lector.
 
 El modelo a veces inventa una dirección probable del sitio («/hogar»): `withoutDeadLinks` (`utils/chatMarkdown.ts`) deja
 el texto sin enlace si el router no tiene esa página.

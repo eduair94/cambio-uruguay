@@ -36,7 +36,8 @@ const chatMarked = new Marked({
   },
 })
 
-const SITE_LINK = /\[([^\]\n]+)\]\(https?:\/\/(?:www\.)?cambio-uruguay\.com(\/[^\s)?#]*)[^\s)]*\)/gi
+const SITE_LINK =
+  /\[([^\]\n]+)\]\(https?:\/\/(?:www\.)?cambio-uruguay\.com(\/[^\s)?#]*)(?:[?#][^\s)]*)?\)/gi
 
 /**
  * An answer without the links to pages of the site that do not exist: the model sometimes makes up a
