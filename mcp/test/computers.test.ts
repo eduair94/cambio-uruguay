@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compactComputer, computerLine, type RawComputer } from "../src/computers/compact";
+import { canComputerRunGame } from "../src/computers/games";
 import { computerPartPrices } from "../src/computers/parts";
 import { cautionsOf, cpuIndex, implausiblePrice, PROFILES, rankComputers, recommendUsedComputer } from "../src/computers/recommend";
 import { computerKey, computerSearchParams, findComputerOpportunities, getUsedComputer, pieceSlug, searchUsedComputers } from "../src/computers/search";
@@ -94,6 +95,39 @@ describe("search_used_computers", () => {
   it("a site that is down is an error, never 'there are none'", async () => {
     const { site } = fakeSite({ "/api/computadoras": list([], { status: "unavailable" }) });
     await expect(searchUsedComputers(site, {})).rejects.toThrow(/no está disponible/);
+  });
+});
+
+describe("games", () => {
+  const need = { cpuText: "Ryzen 5 3600", gpuText: "GeForce GTX 1070", ramGb: 16, vramGb: 8 };
+  const game = (over: object = {}) => ({ slug: "resident-evil-4", name: "Resident Evil 4", url: "https://store.steampowered.com/app/2050650/", year: 2023, min: need, rec: need, ...over });
+  const ok = (items: object[]) => ({ status: "ok", items });
+
+  it("filters by the site's own slug of each game", async () => {
+    const { site, calls } = fakeSite({ "/api/computadoras": list([computer()]), "/api/computadoras/juegos": ok([game()]) });
+    const out = await searchUsedComputers(site, { games: ["re4"], gamesRecommended: true });
+    expect(calls.find((call) => call.path === "/api/computadoras")?.query).toMatchObject({ juego: "resident-evil-4", juegoNivel: "rec" });
+    expect(out.text).toContain("Resident Evil 4 (mínimo: Ryzen 5 3600");
+  });
+
+  it("a game without requirements is an error, not a dropped filter", async () => {
+    const { site } = fakeSite({ "/api/computadoras": list([computer()]), "/api/computadoras/juegos": ok([]) });
+    await expect(searchUsedComputers(site, { games: ["Half-Life 9"] })).rejects.toThrow(/No tenemos los requisitos/);
+  });
+
+  it("answers for every game of a series, with the part that falls short", async () => {
+    const { site, calls } = fakeSite({
+      "/api/computadoras/juegos": ok([
+        game({ verdict: { state: "rec", parts: [], short: [] } }),
+        game({ name: "Resident Evil Requiem", verdict: { state: "min", parts: [], short: ["gpu", "vram"] } }),
+        game({ name: "Otro", verdict: { state: "unknown", parts: ["ram"], short: [] } }),
+      ]),
+    });
+    const { text } = await canComputerRunGame(site, { key: "https://cambio-uruguay.com/computadoras-usadas-uruguay/aviso/fb-1001", game: "resident evil" });
+    expect(calls[0]?.query).toMatchObject({ aviso: "fb-1001", q: "resident evil" });
+    expect(text).toContain("Resident Evil 4 (2023): cumple lo recomendado");
+    expect(text).toContain("no llega a lo recomendado por la placa de video, la memoria de la placa");
+    expect(text).toContain("el aviso no aclara la RAM");
   });
 });
 

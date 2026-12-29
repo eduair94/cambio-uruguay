@@ -119,6 +119,9 @@ describe("searchRentals", () => {
     expect(calls[0]!.query).toMatchObject({ components: "country:UY" });
     expect(calls[1]!.query).toMatchObject({ refLat: -34.9, sort: "distancia" });
     expect((out.data.items as Array<{ key: string }>).map((i) => i.key)).toEqual(["near"]);
+    // The link travels: it must not tell anybody where the person lives or works.
+    expect(out.data.filtersInLink).toBe(false);
+    expect(out.data.siteUrl).toBe("https://cambio-uruguay.com/alquileres-uruguay?availability=hide_multiple");
   });
 
   it("takes coordinates in near without geocoding them", async () => {
@@ -137,6 +140,26 @@ describe("searchRentals", () => {
 });
 
 describe("geocodeAddress", () => {
+  it("does not take the middle of the country for a place nobody knows", async () => {
+    const country = { formatted_address: "Uruguay", types: ["country", "political"], geometry: { location: { lat: -32.52, lng: -55.77 } } };
+    const { site } = fakeSite({ "https://google-maps-proxy.checkleaked.cc/geocode": { status: "OK", results: [country] } });
+    await expect(geocodeAddress(site, { address: "asdkjh qwe" })).rejects.toThrow(/nombre del lugar/);
+  });
+
+  it.each([
+    ["Colonia", undefined, "Colonia del Sacramento"],
+    ["departamento de San José", undefined, "San José de Mayo"],
+    ["Río Negro, Uruguay", undefined, "Fray Bentos, Río Negro"],
+    ["Flores", "Flores", "Trinidad, Flores"],
+    ["Rivera", undefined, "Rivera"],
+    ["Colonia 1234", "Montevideo", "Colonia 1234, Montevideo"],
+  ])("looks for the capital when the place is a whole department: %s", async (address, department, asked) => {
+    const place = { formatted_address: "x", types: ["locality"], geometry: { location: { lat: -34, lng: -57 } } };
+    const { site, calls } = fakeSite({ "https://google-maps-proxy.checkleaked.cc/geocode": { status: "OK", results: [place] } });
+    await geocodeAddress(site, { address, department });
+    expect(calls[0]!.query).toMatchObject({ address: asked });
+  });
+
   it("explains how to retry when nothing matches", async () => {
     const { site } = fakeSite({ "https://google-maps-proxy.checkleaked.cc/geocode": { status: "ZERO_RESULTS", results: [] } });
     await expect(geocodeAddress(site, { address: "Lugar inexistente" })).rejects.toThrow(/nombre del lugar/);

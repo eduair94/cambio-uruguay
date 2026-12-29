@@ -5,6 +5,7 @@ import type { DirectorySource } from './closedDirectory'
 import { connectDb } from './db'
 import { withFacebookCovers } from './facebookCovers'
 import { computerPreviewToday, readComputerPreview } from './computadorasPreview'
+import { pcGamesOfQuery, pcNeedOfQuery } from './pcGames'
 import {
   COMPUTERS_PER_PAGE,
   COMPUTER_EMPTY_FACETS,
@@ -50,6 +51,8 @@ export async function computerListResponse(
   { model = ComputerCatalogModel, sort }: DirectorySource = {}
 ): Promise<ComputerListResponse> {
   const query = computerNormalizeQuery(raw)
+  const gameFacet = async () =>
+    (await pcGamesOfQuery(query)).map(({ slug, name }) => ({ value: slug, label: name }))
 
   // Vista previa en dev: el JSON del dry-run del job, por el mismo filtro, el mismo orden y las
   // mismas facetas. No conecta a Mongo (el .env local apunta a producción).
@@ -57,8 +60,12 @@ export async function computerListResponse(
     try {
       const file = await readComputerPreview()
       setResponseHeader(event, 'cache-control', 'no-store')
-      if (file)
-        return computerListInMemory(file.items, file.meta, query, computerPreviewToday(file))
+      if (file) {
+        const need = await pcNeedOfQuery(query)
+        const today = computerPreviewToday(file)
+        const list = computerListInMemory(file.items, file.meta, query, today, need)
+        return { ...list, facets: { ...list.facets, games: await gameFacet() } }
+      }
     } catch {
       setResponseHeader(event, 'cache-control', 'no-store')
       return computerEmptyList(query, 'unavailable')
@@ -74,13 +81,14 @@ export async function computerListResponse(
       .lean()) as unknown as ComputerPublicMetaDoc | null
     const coverage = computerCoverageOf(metaDoc?.meta ?? null)
     const freshDays = coverage?.freshDays ?? COMPUTER_FRESH_DAYS_FALLBACK
-    const match = computerMatch(query, today, freshDays)
+    const need = await pcNeedOfQuery(query)
+    const match = computerMatch(query, today, freshDays, need)
 
     const facetRows = (spec: (typeof COMPUTER_FACET_SPECS)[number]) =>
       model
         .aggregate<ComputerFacetRow>(
           computerFacetPipeline(
-            computerMatch(spec.relax(query), today, freshDays),
+            computerMatch(spec.relax(query), today, freshDays, need),
             spec.field,
             spec.limit,
             spec.labelField
@@ -113,7 +121,7 @@ export async function computerListResponse(
       Promise.all(
         COMPUTER_RAM_STEPS.map(step =>
           model
-            .countDocuments(computerMatch({ ...query, ramMin: step }, today, freshDays))
+            .countDocuments(computerMatch({ ...query, ramMin: step }, today, freshDays, need))
             .maxTimeMS(10_000)
         )
       ),
@@ -123,6 +131,7 @@ export async function computerListResponse(
     for (const { spec, rows } of facetResults)
       facets[spec.name] = computerLabelFacet(spec.name, rows)
     facets.rams = computerRamFacet(ramCounts)
+    facets.games = await gameFacet()
 
     setResponseHeader(
       event,

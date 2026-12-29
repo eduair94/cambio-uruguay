@@ -50,7 +50,10 @@ el ranking por hogar admite ~10 consultas por minuto.
   16, 24, 32, 48, 64), `ramTipo`, `ssd=1`, `discoMin` (256, 512, 1000), `cpuAnio` (2015, 2018, 2020, 2022, 2024),
   `precioMinUsd`/`precioMaxUsd` (dólares ENTEROS), `departamento`, `fuente`, `sinFallas=1`, `oportunidad=1`,
   `dias` (1, 3, 7, 30), `orden` (oportunidad por defecto, recientes, precio_asc, precio_desc, relacion, ahorro, ram, cpu_nuevo, disco), `pagina`.
+  `juego` (slugs de juegos separados por coma, todos a la vez) y `juegoNivel=rec`.
   Un valor fuera de esos escalones se ignora sin avisar.
+- `GET /api/computadoras/juegos` — `q` busca un juego y sus requisitos; con `aviso=<slug>` cada uno trae `verdict`
+  (`state`: rec, min, no, unknown; `parts` y `short`: las piezas que no llegan).
 - `GET /api/computadoras/aviso/<slug>`, `GET /api/computadoras/oportunidades`, `GET /api/computadoras/componentes`.
 
 ## Productos

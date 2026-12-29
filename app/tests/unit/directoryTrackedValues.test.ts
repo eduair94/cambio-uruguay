@@ -127,7 +127,9 @@ const DIRECTORIES: Directory[] = [
     values: COMPUTER_TRACKED_VALUES,
     sorts: COMPUTER_SORTS,
     sortParam: 'orden',
-    roundTrip: input => computerQueryParams(computerNormalizeQuery(input)),
+    // `juegoNivel` sólo dice algo de un juego elegido.
+    roundTrip: input =>
+      computerQueryParams(computerNormalizeQuery({ juego: 'elden-ring', ...input })),
   },
   {
     name: 'componentes',

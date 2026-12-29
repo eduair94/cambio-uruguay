@@ -170,6 +170,7 @@ const BLOCK_LIST: Record<ChatBlock['kind'], string | null> = {
   rates: 'houses',
   series: 'points',
   links: 'items',
+  searches: 'items',
   quote: null,
 }
 
@@ -183,7 +184,9 @@ function readBlock(raw: unknown): ChatBlock[] {
     block[field] =
       block.kind === 'cards'
         ? items.map(card => ({ ...card, facts: list(card.facts), badges: list(card.badges) }))
-        : items
+        : block.kind === 'searches'
+          ? items.map(item => ({ ...item, filters: list(item.filters) }))
+          : items
   }
   return [block as unknown as ChatBlock]
 }

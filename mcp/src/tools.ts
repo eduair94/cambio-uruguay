@@ -23,6 +23,17 @@ function houseName(local: Record<string, HouseInfo>, origin: string): string {
   return local[origin]?.name ?? origin;
 }
 
+/**
+ * What a price needs besides walking in: a bank publishes its counter and its app under one name
+ * (BROU 42,65 and eBROU 42,15), and without this they read as two prices of the same thing.
+ */
+function channelOf(type: string): string | undefined {
+  if (!type) return undefined;
+  if (type === "EBROU") return "eBROU, sólo por la app y con cuenta";
+  if (type === "TRANSFERENCIA") return "por transferencia, sólo con cuenta en el banco";
+  return type.toLowerCase();
+}
+
 /** Which side of a row is too good to be a market price: a sell that cheap, a buy that generous. */
 interface OffMarket {
   buy: (r: RateRow) => boolean;
@@ -50,6 +61,8 @@ async function retailRows(
 export interface HousePrice {
   origin: string;
   name: string;
+  /** Set when the price is not the one of the counter (see channelOf). */
+  channel?: string;
   buy: number;
   sell: number;
   spread: number;
@@ -69,9 +82,9 @@ export interface RatesResult {
   houseCount: number;
   marketAvgBuy: number;
   marketAvgSell: number;
-  bestBuy: { origin: string; name: string; rate: number };
-  bestSell: { origin: string; name: string; rate: number };
-  lowestSpread: { origin: string; name: string; spread: number };
+  bestBuy: { origin: string; name: string; channel?: string; departments?: string[]; rate: number };
+  bestSell: { origin: string; name: string; channel?: string; departments?: string[]; rate: number };
+  lowestSpread: { origin: string; name: string; channel?: string; spread: number };
   houses: HousePrice[];
 }
 
@@ -83,6 +96,7 @@ export async function getRates(api: CambioApi, args: { currency: string }): Prom
     .map((r) => ({
       origin: r.origin,
       name: houseName(local, r.origin),
+      channel: channelOf(r.type),
       buy: r.buy,
       sell: r.sell,
       spread: r.sell - r.buy,
@@ -106,9 +120,9 @@ export async function getRates(api: CambioApi, args: { currency: string }): Prom
     houseCount: rows.length,
     marketAvgBuy: avg(buyable.map((r) => r.buy)),
     marketAvgSell: avg(sellable.map((r) => r.sell)),
-    bestBuy: { origin: bestBuyRow.origin, name: houseName(local, bestBuyRow.origin), rate: bestBuyRow.buy },
-    bestSell: { origin: bestSellRow.origin, name: houseName(local, bestSellRow.origin), rate: bestSellRow.sell },
-    lowestSpread: { origin: lowestSpreadHouse.origin, name: lowestSpreadHouse.name, spread: lowestSpreadHouse.spread },
+    bestBuy: { origin: bestBuyRow.origin, name: houseName(local, bestBuyRow.origin), channel: channelOf(bestBuyRow.type), departments: local[bestBuyRow.origin]?.departments, rate: bestBuyRow.buy },
+    bestSell: { origin: bestSellRow.origin, name: houseName(local, bestSellRow.origin), channel: channelOf(bestSellRow.type), departments: local[bestSellRow.origin]?.departments, rate: bestSellRow.sell },
+    lowestSpread: { origin: lowestSpreadHouse.origin, name: lowestSpreadHouse.name, channel: lowestSpreadHouse.channel, spread: lowestSpreadHouse.spread },
     houses,
   };
 }
@@ -118,6 +132,9 @@ export interface BestHouseResult {
   side: "buy" | "sell";
   origin: string;
   name: string;
+  channel?: string;
+  /** Where it has branches: the best price may be in another city. */
+  departments?: string[];
   rate: number;
   spread: number;
 }
@@ -139,6 +156,8 @@ export async function bestHouse(api: CambioApi, args: { currency: string; side: 
     side: args.side,
     origin: pick.origin,
     name: houseName(local, pick.origin),
+    channel: channelOf(pick.type),
+    departments: local[pick.origin]?.departments,
     rate: args.side === "buy" ? pick.sell : pick.buy,
     spread: pick.sell - pick.buy,
   };

@@ -17,7 +17,7 @@ export function registerProducts(server: McpServer, site: SiteApi): void {
     "list_directories",
     {
       title: "Directorios de cambio-uruguay.com",
-      description: "Qué directorios mantiene el sitio (alquileres, ventas, autos, celulares, sillas, tiendas, súper, casas de cambio, couriers, tarjetas, equipar la casa, movilidad eléctrica), cuántos ítems tiene cada uno, su fecha y su link.",
+      description: "Todos los directorios del sitio (alquileres, ventas, terrenos, autos, motos, repuestos, celulares, hogar, negocios, descuentos con tarjeta, préstamos, trabajo y más), con su link, cuáles se buscan con search_directory y, en los principales, cuántos ítems tienen y de qué fecha.",
       inputSchema: {},
       annotations: READ_ONLY,
     },

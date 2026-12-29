@@ -271,7 +271,7 @@ export async function recommendUsedComputer(site: SiteApi, input: RecommendInput
   const items = ranked
     .slice(0, Math.max(1, Math.min(10, input.limit ?? 5)))
     .map((r) => ({ ...compactComputer(r.raw), score: r.score, reasons: r.reasons, cautions: cautionsOf(r.raw, now) }));
-  const url = siteUrl(COMPUTERS_PATH, { tipo: kinds.length === 1 ? kinds[0] : undefined, ...filters });
+  const url = siteUrl(COMPUTERS_PATH, { tipo: kinds.join(","), ...filters });
 
   const leftOut = [
     skipped.price ? `${fmt(skipped.price)} con un precio no creíble o de moneda dudosa` : "",

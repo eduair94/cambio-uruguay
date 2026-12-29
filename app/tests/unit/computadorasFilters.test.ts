@@ -11,6 +11,7 @@ import {
   type ComputerQuery,
 } from '../../utils/computadoras'
 import { useLiveFilters } from '../../composables/useLiveFilters'
+import { usePcGames } from '../../composables/usePcGames'
 import { compileComponent, evaluateComponent } from './helpers/sfc'
 
 // El panel de filtros de /computadoras-usadas-uruguay con selección múltiple. La consulta guarda
@@ -64,7 +65,7 @@ const collapsible = vue.defineComponent({
 const loadFilters = () =>
   evaluateComponent(
     source,
-    { useLiveFilters, useClosed: () => null },
+    { useLiveFilters, usePcGames, useClosed: () => null },
     {
       '~/utils/computadoras': computerUtils,
       '~/utils/cars': carsUtils,

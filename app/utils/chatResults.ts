@@ -21,7 +21,8 @@ export interface ToolCallRecord {
   isError?: boolean
 }
 
-export type CardVertical = 'alquiler' | 'auto' | 'computadora' | 'producto' | 'oportunidad'
+export type CardVertical =
+  'alquiler' | 'auto' | 'computadora' | 'producto' | 'oportunidad' | 'directorio'
 export type BadgeTone = 'good' | 'info' | 'warn'
 
 export interface ResultCard {
@@ -106,16 +107,35 @@ export interface LinkItem {
 
 export interface LinksBlock {
   kind: 'links'
-  variant: 'sources' | 'news'
+  /** `web` is what it read outside the site: shown apart, never mixed with the site's own pages. */
+  variant: 'sources' | 'news' | 'web'
   title: string
   items: LinkItem[]
 }
 
-export type ChatBlock = CardsBlock | RatesBlock | QuoteBlock | SeriesBlock | LinksBlock
+/** A search the assistant ran, as the page of the site that repeats it: to open, copy or send. */
+export interface SearchItem {
+  label: string
+  url: string
+  /** What it filtered by, readable: "eléctrico", "hasta US$ 17.000". */
+  filters: string[]
+  total?: number
+  /** That page does not take every filter from its address. */
+  partial?: boolean
+}
+
+export interface SearchesBlock {
+  kind: 'searches'
+  items: SearchItem[]
+}
+
+export type ChatBlock =
+  CardsBlock | RatesBlock | QuoteBlock | SeriesBlock | LinksBlock | SearchesBlock
 
 /** How many cards one carousel holds, and how many links one list. */
 export const MAX_CARDS = 12
 export const MAX_LINKS = 6
+export const MAX_SEARCHES = 6
 
 // ── Formatting ────────────────────────────────────────────────────────────────────────────────
 
@@ -193,6 +213,15 @@ const TYPE_LABEL: Record<string, string> = {
   terreno: 'Terreno',
 }
 
+/** Spelled for a reader: the site's keys have no accents. */
+const FUEL_LABEL: Record<string, string> = {
+  nafta: 'Nafta',
+  diesel: 'Diésel',
+  electrico: 'Eléctrico',
+  hibrido: 'Híbrido',
+  gnc: 'GNC',
+}
+const fuelLabel = (value: unknown) => FUEL_LABEL[str(value) ?? ''] ?? str(value) ?? ''
 const TRANSMISSION_LABEL: Record<string, string> = { automatica: 'Automático', manual: 'Manual' }
 
 const pctLabel = (value: number) => `${int.format(Math.round(value))} %`
@@ -267,19 +296,23 @@ function carCard(c: Record<string, unknown>): ResultCard | null {
   if (Array.isArray(c.declaredRisks) && c.declaredRisks.length)
     badges.push({ label: 'Riesgo declarado', tone: 'warn' })
   if (c.currencyInferred === true) badges.push({ label: 'Moneda deducida', tone: 'warn' })
+  if (c.doubtfulPrice === true) badges.push({ label: '¿Es sólo la entrega?', tone: 'warn' })
   const title = str(c.title) ?? [str(c.brand), str(c.model)].filter(Boolean).join(' ')
   return {
     id,
     vertical: 'auto',
-    title: calmTitle(title || 'Auto usado'),
+    title: calmTitle(title || 'Auto'),
     image: safeImage(c.image),
-    price: priceUsd !== undefined ? money(priceUsd, 'USD') : 'Precio sin publicar',
+    price:
+      priceUsd !== undefined
+        ? `${c.priceFrom === true ? 'desde ' : ''}${money(priceUsd, 'USD')}`
+        : 'Precio sin publicar',
     priceCaption: str(c.listedAs) ? `Publicado en ${str(c.listedAs)}` : undefined,
     facts: [
       year === undefined ? '' : String(year),
-      km === undefined ? '' : `${int.format(km)} km`,
+      c.isNew === true ? '0 km' : km === undefined ? '' : `${int.format(km)} km`,
       TRANSMISSION_LABEL[str(c.transmission) ?? ''] ?? '',
-      str(c.fuel) ? str(c.fuel)!.charAt(0).toLocaleUpperCase('es') + str(c.fuel)!.slice(1) : '',
+      fuelLabel(c.fuel),
     ].filter(Boolean),
     place: str(c.department),
     badges,
@@ -388,23 +421,56 @@ function opportunityCard(o: Record<string, unknown>): ResultCard | null {
   }
 }
 
+/** A row of any directory without a card of its own (mcp/src/directories/registry.ts). */
+function directoryCard(row: Record<string, unknown>): ResultCard | null {
+  const url = safeUrl(row.siteUrl) ?? safeUrl(row.url)
+  const title = str(row.title)
+  if (!url || !title) return null
+  const facts = Array.isArray(row.facts) ? row.facts.map(str).filter((x): x is string => !!x) : []
+  return {
+    id: url,
+    vertical: 'directorio',
+    title: calmTitle(title),
+    image: safeImage(row.image),
+    price: str(row.price) ?? '',
+    facts: facts.slice(0, 3),
+    place: str(row.place),
+    badges: str(row.warning) ? [{ label: 'Ver advertencia', tone: 'warn' }] : [],
+    url,
+    source: str(row.source),
+    mentioned: false,
+  }
+}
+
 const CARD_TITLES: Record<CardVertical, string> = {
   alquiler: 'Alquileres',
   auto: 'Autos',
   computadora: 'Computadoras',
   producto: 'Productos',
   oportunidad: 'Oportunidades',
+  directorio: 'Resultados',
 }
 
 // ── Blocks per tool ───────────────────────────────────────────────────────────────────────────
 
+interface CardGroup {
+  vertical: CardVertical
+  title: string
+  cards: ResultCard[]
+  total?: number
+  moreUrl?: string
+}
+
 interface Collected {
-  cards: Map<CardVertical, { cards: ResultCard[]; total?: number; moreUrl?: string }>
+  /** By carousel: one per vertical, and one per directory that shares the generic card. */
+  cards: Map<string, CardGroup>
+  searches: SearchItem[]
   rates: RatesBlock[]
   quotes: QuoteBlock[]
   series: SeriesBlock[]
   sources: LinkItem[]
   news: LinkItem[]
+  web: LinkItem[]
 }
 
 function addCards(
@@ -412,16 +478,18 @@ function addCards(
   vertical: CardVertical,
   cards: Array<ResultCard | null>,
   total?: number,
-  moreUrl?: string
+  moreUrl?: string,
+  title = CARD_TITLES[vertical]
 ) {
-  const entry = acc.cards.get(vertical) ?? { cards: [] }
+  const id = vertical === 'directorio' ? `${vertical}:${title}` : vertical
+  const entry: CardGroup = acc.cards.get(id) ?? { vertical, title, cards: [] }
   for (const card of cards) {
     if (card && !entry.cards.some(c => c.id === card.id)) entry.cards.push(card)
   }
   // The first search of the turn says how many matched and where to see them all.
   if (entry.total === undefined && total !== undefined) entry.total = total
   entry.moreUrl ??= safeUrl(moreUrl)
-  acc.cards.set(vertical, entry)
+  acc.cards.set(id, entry)
 }
 
 function cotizacionUrl(code: string): string {
@@ -467,9 +535,122 @@ const newsDate = (value: unknown): string | undefined => {
   })
 }
 
+// ── The searches, to share ────────────────────────────────────────────────────────────────────
+
+const SEARCH_LABEL: Record<string, string> = {
+  search_rentals: 'Alquileres',
+  find_property_opportunities: 'Oportunidades inmobiliarias',
+  search_used_cars: 'Autos usados',
+  find_car_opportunities: 'Oportunidades de autos',
+  car_declared_risks: 'Autos con riesgo declarado',
+  recommend_used_computer: 'Computadoras usadas',
+  search_used_computers: 'Computadoras usadas',
+  find_computer_opportunities: 'Oportunidades de computadoras',
+}
+
+const CONDITION: Record<string, string> = { used: 'usados', new: '0 km', all: 'usados y 0 km' }
+const words = (value: string) => value.replace(/[-_]+/g, ' ').replace(/,/g, ', ')
+
+/** How each argument reads in the list. One that is not here is left out: it is still in the link. */
+const ARG_LABEL: Record<string, (value: string | number) => string> = {
+  text: String,
+  brand: String,
+  model: String,
+  department: String,
+  fuel: value => (value === 'gnc' ? 'GNC' : fuelLabel(value).toLowerCase()),
+  transmission: value => TRANSMISSION_LABEL[String(value)]?.toLowerCase() ?? '',
+  body: String,
+  cpu: String,
+  gpu: String,
+  priceMaxUsd: value => `hasta ${money(Number(value), 'USD')}`,
+  priceMinUsd: value => `desde ${money(Number(value), 'USD')}`,
+  priceMaxUyu: value => `hasta ${money(Number(value))}`,
+  priceMinUyu: value => `desde ${money(Number(value))}`,
+  maxPriceUyu: value => `hasta ${money(Number(value))}`,
+  minPriceUyu: value => `desde ${money(Number(value))}`,
+  budgetUsd: value => `hasta ${money(Number(value), 'USD')}`,
+  budgetUyu: value => `hasta ${money(Number(value))}`,
+  // The directory's own currency: its results say which.
+  maxPrice: value => `hasta ${int.format(Number(value))}`,
+  minPrice: value => `desde ${int.format(Number(value))}`,
+  kmMax: value => `hasta ${int.format(Number(value))} km`,
+  yearMin: value => `desde ${value}`,
+  yearMax: value => `hasta ${value}`,
+  bedrooms: value => (Number(value) === 0 ? 'monoambiente' : `${value} dorm.`),
+  ramMinGb: value => `${value} GB de RAM o más`,
+}
+
+function searchFilters(args: Record<string, unknown> = {}): string[] {
+  const labels = Object.entries(ARG_LABEL).flatMap(([name, label]) => {
+    const value = args[name]
+    const usable = (typeof value === 'number' && Number.isFinite(value)) || !!str(value)
+    return usable ? [label(value as string | number)] : []
+  })
+  const lists = ['types', 'neighborhoods'].flatMap(name =>
+    Array.isArray(args[name]) ? (args[name] as unknown[]).map(str) : []
+  )
+  // search_directory: "tipo=galpon,deposito" → "galpon, deposito"; a switch is named by its key.
+  const own = (Array.isArray(args.filters) ? args.filters : []).map(raw => {
+    const [key = '', value = ''] = String(raw).split(/=(.*)/s)
+    return words(/^(?:1|true|s[ií])?$/i.test(value) ? key : value)
+  })
+  return [...labels, ...lists, ...own]
+    .filter((label): label is string => !!label)
+    .map(label => label.slice(0, 60))
+    .slice(0, 8)
+}
+
+/** Only this site's own pages: the block offers them to be shared as its searches. */
+const ownPage = (value: unknown): string | undefined => {
+  const url = safeUrl(value)
+  return url?.startsWith(`${SITE}/`) ? url : undefined
+}
+
+function readSearch(acc: Collected, { name, args, data }: ToolCallRecord) {
+  if (!data) return
+  const filters = searchFilters(args)
+  const total = num(data.total)
+  if (name === 'search_products') {
+    for (const link of list(data.searchLinks)) {
+      const url = ownPage(link.url)
+      if (url && str(link.label))
+        acc.searches.push({
+          label: str(link.label)!,
+          url,
+          filters,
+          ...(link.filtersInLink === false ? { partial: true } : {}),
+        })
+    }
+    return
+  }
+  const url = ownPage(data.siteUrl)
+  const label =
+    name === 'search_directory'
+      ? str(data.label)
+      : name === 'search_used_cars' && str(args?.condition) && args!.condition !== 'used'
+        ? `Autos ${CONDITION[String(args!.condition)] ?? ''}`.trim()
+        : SEARCH_LABEL[name]
+  if (!url || !label) return
+  acc.searches.push({
+    label,
+    url,
+    filters,
+    ...(total === undefined ? {} : { total }),
+    ...(data.filtersInLink === false ? { partial: true } : {}),
+  })
+}
+
+/** Each search once, the last reading of it; those that found nothing only when nothing did. */
+function shareable(searches: SearchItem[]): SearchItem[] {
+  const unique = [...new Map(searches.map(item => [item.url, item])).values()]
+  const found = unique.filter(item => item.total !== 0)
+  return (found.length ? found : unique).slice(-MAX_SEARCHES)
+}
+
 function readTool(acc: Collected, call: ToolCallRecord) {
   const data = call.data
   if (!data || call.isError) return
+  readSearch(acc, call)
   switch (call.name) {
     case 'search_rentals':
       addCards(
@@ -509,7 +690,24 @@ function readTool(acc: Collected, call: ToolCallRecord) {
     case 'search_used_cars':
     case 'find_car_opportunities':
     case 'car_declared_risks':
-      addCards(acc, 'auto', list(data.items).map(carCard), num(data.total), str(data.siteUrl))
+      addCards(
+        acc,
+        'auto',
+        // An opportunity or a risk carries its car inside, next to the evidence.
+        list(data.items).map(item => carCard(obj(item.car) ?? item)),
+        num(data.total),
+        str(data.siteUrl)
+      )
+      break
+    case 'search_directory':
+      addCards(
+        acc,
+        'directorio',
+        list(data.items).map(directoryCard),
+        num(data.total),
+        str(data.siteUrl),
+        str(data.label)
+      )
       break
     case 'get_car': {
       const main = obj(data.car)
@@ -632,6 +830,26 @@ function readTool(acc: Collected, call: ToolCallRecord) {
         })
       }
       break
+    case 'web_search':
+    case 'read_link': {
+      // A link of the site, or of an advert the site also has, comes back as that tool's own data.
+      const car = obj(data.car)
+      if (car) addCards(acc, 'auto', [carCard(car), ...list(data.similar).map(carCard)])
+      const own = safeUrl(data.url)
+      if (own && str(data.title)) acc.sources.push({ title: str(data.title)!, url: own })
+      for (const source of list(data.sources)) {
+        const url = safeUrl(source.url)
+        if (url) acc.web.push({ title: str(source.title) ?? url, url })
+      }
+      for (const query of Array.isArray(data.queries) ? data.queries.map(str) : [])
+        if (query)
+          acc.web.push({
+            title: query,
+            url: `https://www.google.com/search?q=${encodeURIComponent(query)}`,
+            meta: 'búsqueda en Google',
+          })
+      break
+    }
     case 'read_page': {
       const url = safeUrl(data.url)
       if (url && str(data.title)) acc.sources.push({ title: str(data.title)!, url })
@@ -663,10 +881,10 @@ function isCited(card: ResultCard, cited: string): boolean {
   return !!key && key.length > 8 && cited.includes(key)
 }
 
-const dedupeLinks = (items: LinkItem[]) => {
+const dedupeLinks = (items: LinkItem[], withQuery = false) => {
   const seen = new Set<string>()
   return items.filter(item => {
-    const key = item.url.replace(/[#?].*$/, '').replace(/\/$/, '')
+    const key = item.url.replace(withQuery ? /#.*$/ : /[#?].*$/, '').replace(/\/$/, '')
     if (seen.has(key)) return false
     seen.add(key)
     return true
@@ -685,6 +903,8 @@ export function buildChatBlocks(calls: readonly ToolCallRecord[], answer = ''): 
     series: [],
     sources: [],
     news: [],
+    web: [],
+    searches: [],
   }
   for (const call of calls) readTool(acc, call)
 
@@ -696,20 +916,23 @@ export function buildChatBlocks(calls: readonly ToolCallRecord[], answer = ''): 
   const quotes = acc.quotes.filter(quote => !quote.bestOf || !rates.has(quote.bestOf))
   blocks.push(...quotes, ...rates.values())
 
-  for (const [vertical, entry] of acc.cards) {
+  for (const entry of acc.cards.values()) {
     const cards = entry.cards.map(card => ({ ...card, mentioned: isCited(card, cited) }))
     // What the answer cites first, otherwise in the tool's own order (its sort is the user's).
     const ordered = [...cards.filter(c => c.mentioned), ...cards.filter(c => !c.mentioned)]
     if (!ordered.length) continue
     blocks.push({
       kind: 'cards',
-      vertical,
-      title: CARD_TITLES[vertical],
+      vertical: entry.vertical,
+      title: entry.title,
       cards: ordered.slice(0, MAX_CARDS),
       total: entry.total,
       moreUrl: entry.moreUrl,
     })
   }
+
+  const searches = shareable(acc.searches)
+  if (searches.length) blocks.push({ kind: 'searches', items: searches })
 
   blocks.push(...acc.series)
   const news = dedupeLinks(acc.news).slice(0, MAX_LINKS)
@@ -725,6 +948,9 @@ export function buildChatBlocks(calls: readonly ToolCallRecord[], answer = ''): 
       title: 'Fuentes',
       items: ordered.slice(0, MAX_LINKS),
     })
+  const web = dedupeLinks(acc.web, true).slice(0, MAX_LINKS)
+  if (web.length)
+    blocks.push({ kind: 'links', variant: 'web', title: 'Leído en internet', items: web })
   return blocks
 }
 
@@ -748,6 +974,7 @@ const FOLLOW_UPS: Record<string, string[]> = {
     'Mostrame opciones más baratas',
   ],
   producto: ['¿Hay usados más baratos?', '¿Es confiable la tienda más barata?'],
+  directorio: ['¿Cuál me conviene más y por qué?', 'Mostrame opciones más baratas'],
   rates: ['¿Cómo vino este mes?', '¿Y el euro?', '¿Cuánto me dan por 500 dólares?'],
   series: ['¿Cómo está hoy en las demás casas?'],
 }
@@ -793,14 +1020,16 @@ export interface ChatStep {
   state: 'running' | 'done' | 'error'
 }
 
-export type ToolFamily = 'alquileres' | 'autos' | 'computadoras' | 'productos' | 'cambio' | 'sitio'
+export type ToolFamily =
+  'alquileres' | 'autos' | 'computadoras' | 'productos' | 'cambio' | 'sitio' | 'internet'
 
 /** Which part of the site a tool reads: it picks the icon of its step. */
 export function toolFamily(name: string): ToolFamily {
+  if (/^web_search$|^read_link$/.test(name)) return 'internet'
   if (/rental|propert|neighborhood|fair_rent|geocode/.test(name)) return 'alquileres'
   if (/^pc_|computer/.test(name)) return 'computadoras'
   if (/car/.test(name)) return 'autos'
-  if (/product|home_setup|store|supermarket|directories/.test(name)) return 'productos'
+  if (/product|home_setup|store|supermarket|director(?:y|ies)/.test(name)) return 'productos'
   if (/site|read_page|sections/.test(name)) return 'sitio'
   return 'cambio'
 }
@@ -812,4 +1041,5 @@ export const FAMILY_ICON: Record<ToolFamily, string> = {
   productos: 'mdi-shopping-outline',
   cambio: 'mdi-swap-horizontal',
   sitio: 'mdi-compass-outline',
+  internet: 'mdi-web',
 }

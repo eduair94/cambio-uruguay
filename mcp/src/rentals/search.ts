@@ -1,7 +1,7 @@
 // search_rentals + geocode_uy_address: the rental directory with every filter the
 // site offers, and address/place → coordinates (Google Maps; the site geocoder as fallback).
 
-import { fmt, money, siteUrl, type QueryValue } from "../format.js";
+import { fmt, money, siteUrl, slugify, type QueryValue } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
 import { SiteError, TTL, type SiteApi } from "../site.js";
 import { compactRental, rentalLine, type CompactRental } from "./compact.js";
@@ -107,8 +107,23 @@ interface GoogleGeocode {
 
 const inUruguay = (lat: number, lng: number) => lat >= -35.5 && lat <= -30 && lng >= -58.6 && lng <= -53;
 
+/** Departments whose capital has another name: Google answers their bare name with the whole department. */
+const CAPITALS: Readonly<Record<string, string>> = {
+  "cerro-largo": "Melo, Cerro Largo",
+  colonia: "Colonia del Sacramento",
+  flores: "Trinidad, Flores",
+  lavalleja: "Minas, Lavalleja",
+  "rio-negro": "Fray Bentos, Río Negro",
+  "san-jose": "San José de Mayo",
+  soriano: "Mercedes, Soriano",
+};
+
+/** "Colonia" or "departamento de Colonia" → its capital; anything else as it came. */
+const capitalOf = (address: string): string =>
+  CAPITALS[slugify(address).replace(/^departamento-(de-)?/, "").replace(/-uruguay$/, "")] ?? address;
+
 async function googleGeocode(site: SiteApi, input: GeocodeInput): Promise<GeocodeItem[]> {
-  const address = input.address.trim().slice(0, 180);
+  const address = capitalOf(input.address.trim().slice(0, 180));
   const withDepartment =
     input.department && !address.toLowerCase().includes(input.department.toLowerCase())
       ? `${address}, ${input.department}`
@@ -120,6 +135,8 @@ async function googleGeocode(site: SiteApi, input: GeocodeInput): Promise<Geocod
     { ttlMs: 0, timeoutMs: 10_000, retry: false }
   );
   return (res.results ?? [])
+    // A place it does not know comes back as the middle of the country, or of a whole department.
+    .filter((r) => !r.types?.some((type) => type === "country" || type === "administrative_area_level_1"))
     .map((r) => ({ r, loc: r.geometry?.location }))
     .filter((x): x is { r: (typeof x)["r"]; loc: { lat: number; lng: number } } => !!x.loc && inUruguay(x.loc.lat, x.loc.lng))
     .slice(0, 5)
@@ -277,7 +294,10 @@ export async function searchRentals(site: SiteApi, input: RentalSearchInput): Pr
     );
   }
   items = items.slice(0, want);
-  const { page: _page, perPage: _perPage, ...pageParams } = params;
+  // The link is made to be shared: never the address the person looked near of. It then shows the
+  // same filters without the distance, and says so.
+  const { page: _page, perPage: _perPage, refLat: _refLat, refLng: _refLng, refLabel: _refLabel, ...pageParams } = params;
+  if (point) delete pageParams.sort;
   const url = siteUrl("/alquileres-uruguay", pageParams);
   const total = Number(res.total) || 0;
   const page = Number(res.page) || 1;
@@ -300,7 +320,11 @@ export async function searchRentals(site: SiteApi, input: RentalSearchInput): Pr
   if (!items.length) lines.push("Sin resultados: probá ampliar barrios, precio o dormitorios.");
   if (neighborhoods.length && !input.neighborhoods?.length)
     lines.push(`Barrios con más resultados: ${neighborhoods.map((f) => `${f.value} (${fmt(f.count)})`).join(", ")}.`);
-  lines.push(`Ver/guardar esta búsqueda o crear una alerta: ${url}`);
+  lines.push(
+    point
+      ? `La búsqueda en el sitio, para guardarla o compartirla (sin la dirección ni la distancia, que se eligen ahí): ${url}`
+      : `Ver/guardar esta búsqueda o crear una alerta: ${url}`
+  );
   if (asOf) lines.push(`Datos al ${asOf}.`);
   lines.push(...notes.map((n) => `Nota: ${n}`));
 
@@ -317,6 +341,7 @@ export async function searchRentals(site: SiteApi, input: RentalSearchInput): Pr
       reference: point ?? null,
       asOf: asOf ?? null,
       siteUrl: url,
+      filtersInLink: !point,
       notes,
     },
   };

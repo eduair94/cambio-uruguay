@@ -16,6 +16,17 @@
 5. `car_market_report(section="depreciation", model=…)` para saber cuánto pierde por año.
 6. `get_car` de cada finalista antes de recomendar.
 
+## 0 km y eléctricos
+
+- `search_used_cars` trae usados por defecto. `condition: "new"` trae los 0 km y `condition: "all"` los dos juntos:
+  usalo cuando la persona duda entre un 0 km y un usado.
+- `priceFrom` en un 0 km es el «desde» del modelo. `doubtfulPrice` avisa que el monto puede ser sólo la entrega.
+- Un modelo puede estar archivado bajo otra marca (el JMEV EV3 figura en JMC): si el modelo no aparece por marca, la
+  tool busca por texto.
+- En un eléctrico usado, lo que más pesa es la batería: pedí un informe de su estado de salud (SOH), qué garantía de
+  batería queda, si pasa al segundo dueño y con qué condiciones, y dónde se hace el service. Sin eso no digas que
+  «está bien»: decí que falta comprobarlo.
+
 ## Cómo leer los datos
 
 - Precio en US$. `currencyInferred` = el aviso no decía la moneda y se dedujo: confirmar.

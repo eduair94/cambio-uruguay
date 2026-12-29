@@ -67,6 +67,10 @@ export interface GpuIdentity {
   baseSlug: string | null;
   label: string;
   vramGb: number | null;
+  /** El aviso no dice la memoria: es la única con la que salió de fábrica ese modelo. */
+  vramInferred?: boolean;
+  /** El modelo salió con varias memorias y el aviso no dice cuál: la menor. */
+  vramFloorGb?: number;
   integrated: boolean;
   /** Placa de notebook («RTX 4050» en una laptop, «GTX 970M», «MX450»): no se vende suelta. */
   mobile: boolean;

@@ -90,6 +90,7 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
         what: 'las que piden bastante menos que su referencia',
       },
       { name: 'get_used_computer', what: '¿está cara? pieza por pieza y contra iguales' },
+      { name: 'can_computer_run_game', what: '¿corre tal juego? contra sus requisitos' },
       { name: 'computer_part_prices', what: 'cuánto sale cada componente, nuevo y usado' },
     ],
   },
@@ -119,6 +120,10 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
       { name: 'search_site', what: 'a qué página ir y qué dice el sitio sobre un tema' },
       { name: 'read_page', what: 'el texto de una página, para citarla con precisión' },
       { name: 'site_sections', what: 'el menú: qué hay en el sitio y dónde' },
+      {
+        name: 'search_directory',
+        what: 'motos, terrenos, repuestos, descuentos y los demás directorios',
+      },
     ],
   },
   {

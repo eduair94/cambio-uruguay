@@ -5,6 +5,7 @@
       <AssistantRates v-else-if="block.kind === 'rates'" :block="block" />
       <AssistantCarousel v-else-if="block.kind === 'cards'" :block="block" />
       <AssistantSeries v-else-if="block.kind === 'series'" :block="block" />
+      <AssistantSearches v-else-if="block.kind === 'searches'" :block="block" />
       <AssistantLinks v-else-if="block.kind === 'links'" :block="block" />
     </template>
   </div>

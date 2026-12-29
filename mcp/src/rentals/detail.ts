@@ -34,7 +34,7 @@ interface ZoneProfile {
   crime?: { total?: number; periodFrom?: string; periodTo?: string } | null;
 }
 
-const LEVEL_LABEL: Record<string, string> = { low: "bajo", medium: "medio", high: "alto" };
+const LEVEL_LABEL: Record<string, string> = { low: "bajo", mid: "medio", medium: "medio", high: "alto" };
 
 export async function getRental(site: SiteApi, input: { key: string }): Promise<ToolOutput> {
   const key = input.key.trim().replace(/^https?:[/][/][^/]+[/]alquileres[/]/, "").split(/[?#]/)[0]!;

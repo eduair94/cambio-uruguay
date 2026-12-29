@@ -10,12 +10,14 @@ import { findPropertyOpportunities } from "../dist/rentals/opportunities.js";
 import { searchUsedCars } from "../dist/cars/search.js";
 import { carDeclaredRisks, carMarketReport, carModelPrices, findCarOpportunities, getCar } from "../dist/cars/market.js";
 import { findComputerOpportunities, getUsedComputer, searchUsedComputers } from "../dist/computers/search.js";
+import { canComputerRunGame } from "../dist/computers/games.js";
 import { computerPartPrices } from "../dist/computers/parts.js";
 import { recommendUsedComputer } from "../dist/computers/recommend.js";
 import { listDirectories, searchProducts } from "../dist/products/search.js";
 import { planHomeSetup } from "../dist/products/home.js";
 import { checkOnlineStore } from "../dist/products/stores.js";
 import { supermarketPrices } from "../dist/products/groceries.js";
+import { searchDirectory, SEARCHABLE_DIRECTORIES } from "../dist/directories/search.js";
 import { readPage, searchSite, siteSections } from "../dist/sitio/site.js";
 
 const site = httpSiteApi(process.env.SITE_BASE_URL || undefined);
@@ -58,6 +60,8 @@ await run("compare_neighborhoods safety", () => compareNeighborhoods(site, { dep
 await run("find_property_opportunities", () => findPropertyOpportunities(site, { department: "Montevideo", perPage: 3 }));
 await run("find_property_opportunities sale", () => findPropertyOpportunities(site, { operation: "sale", perPage: 3 }));
 await run("search_used_cars", () => searchUsedCars(site, { brand: "Chevrolet", model: "Onix", priceMaxUsd: 16000, limit: 3 }));
+await run("search_used_cars 0 km, electric", () => searchUsedCars(site, { condition: "new", fuel: "electrico", priceMaxUsd: 17000, limit: 3 }));
+await run("search_used_cars brand it files under another", () => searchUsedCars(site, { condition: "all", brand: "JMEV", model: "EV3", limit: 3 }));
 const carKey = results.search_used_cars?.data.items?.[0]?.key;
 if (carKey) await run("get_car", () => getCar(site, { key: carKey }));
 await run("find_car_opportunities", () => findCarOpportunities(site, { limit: 3 }));
@@ -70,6 +74,8 @@ await run("recommend_used_computer study, pesos", () => recommendUsedComputer(si
 await run("recommend_used_computer gaming, big pool", () => recommendUsedComputer(site, { purpose: "gaming", budgetUsd: 1500, limit: 3 }));
 const computerKey = results["recommend_used_computer server"]?.data.items?.[0]?.key;
 if (computerKey) await run("get_used_computer", () => getUsedComputer(site, { key: computerKey }));
+if (computerKey) await run("can_computer_run_game", () => canComputerRunGame(site, { key: computerKey, game: "Resident Evil" }));
+await run("search_used_computers games", () => searchUsedComputers(site, { games: ["Resident Evil 4"], limit: 3 }));
 await run("search_used_computers", () => searchUsedComputers(site, { gpu: "NVIDIA RTX 3060", ramMinGb: 16, limit: 3 }));
 await run("search_used_computers cpu", () => searchUsedComputers(site, { cpu: "Ryzen 5 5600G", sort: "price_asc", limit: 3 }));
 await run("find_computer_opportunities", () => findComputerOpportunities(site, { kind: "computadoras", limit: 3 }));
@@ -86,6 +92,13 @@ await run("supermarket_prices", () => supermarketPrices(site, { text: "aceite", 
 await run("search_site", () => searchSite(site, { query: "cuanto puedo traer por courier sin pagar impuestos" }));
 await run("search_site navigation", () => searchSite(site, { query: "alquileres" }));
 await run("read_page", () => readPage(site, { page: "https://cambio-uruguay.com/alquilar-en-uruguay" }));
+const directoryNeeds = { negocios: { filters: ["rubro=dentistas"] }, descuentos: { text: "farmashop" } };
+for (const directory of SEARCHABLE_DIRECTORIES)
+  await run(`search_directory ${directory}`, async () => {
+    const out = await searchDirectory(site, { directory, limit: 3, ...directoryNeeds[directory] });
+    if (!out.data.items.length) throw new Error("no rows: the API changed shape, or the directory is empty");
+    return out;
+  });
 await run("site_sections", () => siteSections(site));
 
 console.log(failures ? `\n${failures} failure(s)` : "\nall green");

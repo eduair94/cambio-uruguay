@@ -5,6 +5,7 @@ import { closedNotice } from "../closed.js";
 import { compact, fmt, fold, money, siteUrl, slugify, type QueryValue } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
 import { SiteError, TTL, type SiteApi } from "../site.js";
+import { findGames, needsLine } from "./games.js";
 import { compactComputer, computerLine, COMPUTERS_PATH, type RawComputer } from "./compact.js";
 
 export interface ComputersResponse {
@@ -75,6 +76,9 @@ export interface ComputerSearchInput {
   priceMaxUsd?: number;
   department?: string;
   source?: string;
+  /** Site slugs of the games it has to run, already resolved (`games.ts`). */
+  gameSlugs?: string[];
+  gamesRecommended?: boolean;
   noDeclaredFaults?: boolean;
   onlyOpportunities?: boolean;
   sinceDays?: number;
@@ -115,6 +119,8 @@ export function computerSearchParams(input: ComputerSearchInput): Record<string,
     precioMaxUsd: wholeUsd(input.priceMaxUsd),
     departamento: input.department,
     fuente: input.source,
+    juego: input.gameSlugs?.length ? input.gameSlugs.join(",") : undefined,
+    juegoNivel: input.gameSlugs?.length && input.gamesRecommended ? "rec" : undefined,
     sinFallas: input.noDeclaredFaults,
     oportunidad: input.onlyOpportunities,
     dias: stepUp(input.sinceDays, STEPS.sinceDays),
@@ -138,7 +144,9 @@ function adjustments(input: ComputerSearchInput, params: Record<string, QueryVal
     .map(([label, asked, used]) => `${label}: ${asked} → ${used ?? "sin filtro"}`);
 }
 
-export async function searchUsedComputers(site: SiteApi, input: ComputerSearchInput): Promise<ToolOutput> {
+export async function searchUsedComputers(site: SiteApi, { games: names, ...asked }: ComputerSearchInput & { games?: string[] }): Promise<ToolOutput> {
+  const games = names?.length ? await findGames(site, names) : [];
+  const input: ComputerSearchInput = games.length ? { ...asked, gameSlugs: games.map((game) => game.slug) } : asked;
   const params = computerSearchParams(input);
   const res = await site.get<ComputersResponse>("/api/computadoras", params, { ttlMs: TTL.search });
   assertAvailable(res.status);
@@ -149,6 +157,10 @@ export async function searchUsedComputers(site: SiteApi, input: ComputerSearchIn
     `${fmt(res.total ?? 0)} avisos coinciden (orden: ${COMPUTER_SORTS[input.sort ?? "recent"]?.label ?? input.sort}).`,
     ...items.map((c, n) => `${n + 1}. ${computerLine(c)}`),
   ];
+  if (games.length)
+    lines.push(`Juegos: ${games.map(needsLine).join(" | ")}. Sólo entran los avisos que declaran piezas que llegan a lo ${input.gamesRecommended ? "recomendado" : "mínimo"}.`);
+  const onlyMin = input.gamesRecommended ? games.filter((game) => !game.rec).map((game) => game.name) : [];
+  if (onlyMin.length) lines.push(`No publican requisitos recomendados y se miraron con los mínimos: ${onlyMin.join(", ")}.`);
   if (changes.length) lines.push(`Ajustado a los escalones del directorio: ${changes.join("; ")}.`);
   if (!items.length) lines.push("Sin resultados: sacá el modelo exacto, bajá la RAM mínima o subí el presupuesto.");
   lines.push(`Ver en el sitio: ${url}`);

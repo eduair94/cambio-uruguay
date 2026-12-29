@@ -223,6 +223,25 @@
               aria-label="Enviar"
             />
           </div>
+          <div v-if="!workspace" class="composer-options">
+            <VBtn
+              size="small"
+              :variant="internet ? 'tonal' : 'text'"
+              :color="internet ? 'link' : undefined"
+              :prepend-icon="internet ? 'mdi-web-check' : 'mdi-web'"
+              :aria-pressed="internet"
+              :disabled="busy"
+              data-testid="assistant-internet"
+              @click="internet = !internet"
+            >
+              Internet
+            </VBtn>
+            <span class="composer-hint">{{
+              internet
+                ? 'Además del sitio, busca en internet. Gasta más de tu cupo.'
+                : 'Sólo busca en el sitio. También abre los enlaces que le pegues.'
+            }}</span>
+          </div>
         </form>
       </div>
     </VCard>
@@ -267,7 +286,18 @@ import {
 } from '~/utils/assistantChats'
 import { geminiTrace, modelHistory, staleNote, toGemini } from '~/utils/assistantHistory'
 import { askedText, imagesToResend, type ChatPicture } from '~/utils/assistantImages'
+import { languageRule } from '~/utils/assistantLanguage'
 import { trackStep } from '~/utils/assistantSteps'
+import {
+  INTERNET_STORAGE,
+  LinkBook,
+  READ_LINK_TOOL,
+  WEB_SEARCH_TOOL,
+  createWebTurn,
+  geminiWeb,
+  puterWeb,
+  webInstructions,
+} from '~/utils/assistantWeb'
 import type { AssistantWorkspace } from '~/utils/assistantWorkspace'
 import {
   FAMILY_ICON,
@@ -425,6 +455,23 @@ const writeStored = (value: string | null) => {
     /* storage unavailable: the key simply is not remembered */
   }
 }
+
+/** Whether it may search outside the site: the visitor's choice, kept for the next visit. */
+const internet = ref(false)
+watch(internet, on => {
+  try {
+    localStorage.setItem(INTERNET_STORAGE, on ? '1' : '0')
+  } catch {
+    /* storage unavailable: the choice lasts this visit */
+  }
+})
+onMounted(() => {
+  try {
+    internet.value = localStorage.getItem(INTERNET_STORAGE) === '1'
+  } catch {
+    /* off, the default */
+  }
+})
 
 // window.fetch must not be called with another object as `this`; wrap it once.
 const browserFetch: typeof fetch = (input, init) => fetch(input, init)
@@ -870,23 +917,45 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
       signal,
       page,
     })
+  // Outside the site: the links of the conversation and, if the visitor turned it on, a search engine.
+  const links = new LinkBook()
+  links.add(question, ...before.map(turn => turn.question))
+  links.addFound(before.map(turn => turn.answer?.blocks))
+  const web = props.workspace
+    ? null
+    : createWebTurn({
+        engine:
+          provider.value === 'puter' && puter
+            ? puterWeb(puter)
+            : geminiWeb(browserFetch, apiKey, geminiModels),
+        internet: internet.value,
+        links,
+        siteTool: (name, args, callSignal) => mcp.callTool(name, args, callSignal),
+      })
+  const webTools = web ? [READ_LINK_TOOL, ...(internet.value ? [WEB_SEARCH_TOOL] : [])] : []
   const callTool = async (name: string, args: Record<string, unknown>) => {
     const own = props.workspace?.statuses[name]
+    const outside = web?.handles(name)
     const settle = trackStep(steps, name, own ?? TOOL_STATUS[name] ?? `Consultando ${name}`)
     try {
       const result = await guardCall(
         callSignal =>
           own
             ? props.workspace!.call(name, args, callSignal)
-            : mcp.callTool(name, args, callSignal),
+            : outside
+              ? web!.call(name, args, callSignal)
+              : mcp.callTool(name, args, callSignal),
         {
           timeoutMs: toolTimeout(name),
-          timeoutMessage: 'El buscador del sitio no respondió a tiempo.',
+          timeoutMessage: outside
+            ? 'La página o el buscador de internet no respondió a tiempo.'
+            : 'El buscador del sitio no respondió a tiempo.',
           signal,
           page,
         }
       )
       calls.push({ name, args, data: result.data, isError: result.isError })
+      if (!outside && !result.isError) links.addFound(result.data, args)
       settle(result.isError ? 'error' : 'done')
       return result
     } catch (e) {
@@ -897,8 +966,13 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
   const contextualInstructions = [
     instructions,
     assistantDirectoryContext(props.sourceTopic),
+    web && webInstructions(internet.value),
     props.workspace?.instructions(),
     staleNote(before, askedAt),
+    languageRule(
+      question,
+      before.map(turn => turn.question)
+    ),
   ]
     .filter(Boolean)
     .join('\n\n')
@@ -979,7 +1053,7 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
       messages: history,
       ...question,
       system: contextualInstructions,
-      tools: openAiTools,
+      tools: [...openAiTools, ...toOpenAiTools(webTools)],
       callTool,
       guard,
     })
@@ -996,7 +1070,7 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
       history,
       ...question,
       systemInstruction: contextualInstructions,
-      declarations,
+      declarations: [...declarations, ...toFunctionDeclarations(webTools)],
       callTool,
       guard,
     })
@@ -1304,6 +1378,18 @@ onMounted(async () => {
   display: flex;
   align-items: flex-end;
   gap: 8px;
+}
+.composer-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+.composer-hint {
+  flex: 1 1 200px;
+  font-size: 0.75rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 /* A picture dragged over the chat lands in the question. */
 .chat-card.is-dropping {

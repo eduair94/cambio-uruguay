@@ -29,7 +29,13 @@ const BANNED: Array<[RegExp, string]> = [
 // visitor types into the page (their free Google AI Studio key). It never holds, reads or needs the
 // site key, and routing it through our backend would only send someone else's key through our
 // servers. So that file may name the endpoint, and in exchange it may not read ANY configuration.
-const VISITOR_KEY_CHAT = new Set(['utils/geminiChat.ts'])
+// Its internet option (assistantWeb.ts) asks Google Search with that same key, on the same terms.
+const VISITOR_KEY_CHAT = new Set([
+  'utils/geminiChat.ts',
+  'utils/assistantWeb.ts',
+  'tests/unit/assistantWeb.test.ts',
+])
+const VISITOR_MAY = /^(?:generativelanguage|google_search)/
 const CONFIG_READ = /useRuntimeConfig|process\.env|import\.meta\.env/
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -54,7 +60,7 @@ describe('no Gemini in the Nuxt app', () => {
       if (visitorChat && CONFIG_READ.test(src))
         hits.push(`${rel} — the visitor-key chat reads configuration`)
       for (const [re, why] of BANNED) {
-        if (visitorChat && re.source.startsWith('generativelanguage')) continue
+        if (visitorChat && VISITOR_MAY.test(re.source)) continue
         if (re.test(src)) hits.push(`${rel} — ${why}`)
       }
     }

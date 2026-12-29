@@ -124,7 +124,7 @@ const queryKeys: Record<string, Set<string>> = {
   ),
   '/motos-usadas-uruguay/comparar': keys('motos'),
   '/computadoras-usadas-uruguay': keys(
-    'q tipo marca familia procesador placa grupo gpu dedicada ramMin ssd precioMinUsd precioMaxUsd departamento fuente sinFallas debajo dias marcaEquipo linea cpuAnio ramTipo discoMin pantalla vramMin estado vendedor conDatos monitor oportunidad evidencia servidor luzMax orden pagina'
+    'q tipo marca familia procesador placa grupo gpu dedicada ramMin ssd precioMinUsd precioMaxUsd departamento fuente sinFallas debajo dias marcaEquipo linea cpuAnio ramTipo discoMin pantalla vramMin estado vendedor conDatos monitor oportunidad evidencia servidor luzMax juego juegoNivel orden pagina'
   ),
   '/oportunidades-computadoras-usadas-uruguay': keys(
     'tipo evidencia marcaEquipo precioMaxUsd fuente orden pagina'

@@ -64,6 +64,7 @@ const ICONS: Record<CardsBlock['vertical'], string> = {
   auto: 'mdi-car-outline',
   computadora: 'mdi-laptop',
   producto: 'mdi-shopping-outline',
+  directorio: 'mdi-format-list-bulleted',
 }
 const icon = computed(() => ICONS[props.block.vertical])
 const trackId = useId()
