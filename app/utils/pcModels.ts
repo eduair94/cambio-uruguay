@@ -323,8 +323,9 @@ const NOT_THE_MODEL = new Set(
 /** Todas las palabras de la búsqueda están en el nombre. */
 export function pcModelMatches(label: string, search: string): boolean {
   // «480–512 GB» son los dos tamaños.
-  const name = squash(label.replace(/(\d+)–(\d+) GB/g, '$1 GB $2 GB'))
-  const words = search
+  const both = (value: string) => value.replace(/(\d+)\s?[–-]\s?(\d+) ?gb/gi, '$1 GB $2 GB')
+  const name = squash(both(label))
+  const words = both(search)
     .replace(/(\d)\s+(gb|tb|w)\b/gi, '$1$2')
     .replace(/(\d)\s*watts?\b/gi, '$1w')
     .replace(/\bryzen(?=\d{4})/gi, 'ryzen ')

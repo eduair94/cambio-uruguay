@@ -732,12 +732,19 @@ rendimiento. Reglas, todas por un caso real:
   trabajo no se comparan; un Ryzen X3D sólo contra otro X3D, porque el índice no mide su caché.
 - RAM: mismo tipo y formato, más GB. Disco: tecnología y tamaño. Fuente: sólo certificadas.
 - Mother, cooler y gabinete no tienen «mejor».
-- Cada opción trae lo que se pierde o hay que revisar: menos memoria, otra mother, otra fuente, sin DLSS.
+- El índice de un procesador suma todos sus núcleos, así que uno con núcleos más de 15 % más lentos no se llama
+  mejor (`pcCoreSpeed`): el Ryzen 5 4500 le gana en el índice al i3-12100F y pierde en juegos. De un Xeon o un FX,
+  que no están en esa tabla, no se afirma nada.
+- Por rendir parecido y costar menos no se ofrece un procesador que pide otra mother o deja sin imagen.
+- «Más barata» nombra el modelo con su memoria, y primero la de más memoria: una 5060 Ti de 8 GB no es la de 16.
+- Cada opción trae lo que se pierde o hay que revisar: menos memoria, otra mother (también con el mismo zócalo, si
+  no comparten ninguna), otra fuente o un cable, sin DLSS, sin gráficos integrados o con unos bastante peores.
 
-La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForOffer`); el «Cambiar» del armador no.
+La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForOffer`) y, si corresponde, «Va en otra
+mother» o «Trae menos memoria»; el «Cambiar» del armador no.
 
 Se indexan las piezas con 20 avisos y los modelos con 8 y un precio claro (`pcModelIndexable`, el mismo piso que usa
-el sitemap). Leyendo las comparaciones de las 5.583 ofertas reales se corrigieron quince niveles de
+el sitemap). Leyendo las comparaciones de las 5.583 ofertas reales se corrigieron catorce niveles de
 `classes/computadoras/performance.ts` que daban mal consejo: la Arc A750 le ganaba por 45 % a la RX 6600.
 
 ## Lo que queda

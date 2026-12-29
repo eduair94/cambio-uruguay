@@ -91,6 +91,20 @@ describe("readOffers", () => {
     expect(byRole("ram").map((offer) => [offer.facts.ramType, offer.facts.gb, offer.facts.sodimm])).toEqual([["ddr5", 16, false], ["ddr4", 8, true]]);
   });
 
+  it("un procesador F no trae gráficos, sea de la marca y la serie que sea", () => {
+    const graphics = (name: string) => readOffers([input(`Procesador ${name}`)], 42).offers[0]!.facts.graphics;
+    for (const name of ["Intel Core i5-12400F", "Intel Core Ultra 5 225F", "Intel Core Ultra 5 245KF", "Intel Core Ultra 7 265KF", "AMD Ryzen 5 7500F", "AMD Ryzen 5 8400F", "AMD Ryzen 7 8700F"]) expect(graphics(name), name).toBeNull();
+    for (const name of ["Intel Core i5-12400", "Intel Core Ultra 5 225", "Intel Core Ultra 7 265K", "AMD Ryzen 5 7600", "AMD Ryzen 5 8600G", "AMD Ryzen 7 7800X3D"]) expect(graphics(name), name).toBeGreaterThan(0);
+  });
+
+  it("una mother B760 no es una Arc, y un disco de 8 TB no se llama de 4", () => {
+    const read = (title: string, category: string | null = null) => readOffers([input(title, { category })], 42).offers.map((offer) => [offer.role, offer.label]);
+    expect(read("Gigabyte B760M DS3H AX Motherboard ATX LGA1700 Socket Intel B760").flat()).not.toContain("gpu");
+    expect(read("Placa de video ASRock Intel Arc B580 12GB Challenger")).toEqual([["gpu", "Intel Arc B580 12 GB"]]);
+    expect(read("Placa de video Intel Arc A380 6GB")).toEqual([["gpu", "Intel Arc A380 6 GB"]]);
+    expect(read("DISCO DURO SEAGATE SKYHAWK AI 8TB 3.5 pulgadas SATA 7200 RPM")).toEqual([["storage", "Disco HDD 4 TB o más"]]);
+  });
+
   it("la potencia de una fuente también va en su modelo, y nunca dentro de un código más largo", () => {
     const watts = (title: string) => readOffers([input(title, { category: "MLU1695" })], 42).offers[0]?.facts.watts ?? null;
     expect(watts("FUENTE 80 PLUS UD850GM GOLD")).toBe(850);

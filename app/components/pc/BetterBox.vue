@@ -76,7 +76,8 @@
       <template v-if="answer">
         <p v-if="answer.cheaper" class="better-box__line">
           Antes de pagar <b>{{ computerUsd(answer.base.priceUsd) }}</b
-          >: la misma está publicada a <b>{{ computerUsd(answer.cheaper.priceUsd) }}</b
+          >: hay <b translate="no">{{ answer.cheaper.label }}</b> por
+          <b>{{ computerUsd(answer.cheaper.priceUsd) }}</b
           >.
           <NuxtLink v-if="cheaperLink" v-bind="cheaperLink" class="cu-link">Ver ese aviso</NuxtLink>
         </p>
@@ -180,8 +181,10 @@ const placeholder = computed(() =>
 
 /** Lo último que se preguntó: el precio espera a que se termine de escribir. */
 const asked = shallowRef({ key: key.value, condition: condition.value, usd: null as number | null })
+// La dirección va en la clave: la lista y la página de un modelo pueden abrir con la misma pieza, y con
+// una clave compartida la segunda se queda con las preguntas de la primera, que ya no está.
 const { data, pending, error, refresh } = await useAsyncData(
-  `pc-mejor-${props.initial.key}`,
+  `pc-mejor-${route.path}-${props.initial.key}`,
   (_nuxt, { signal }) =>
     $fetch<PcBetterResponse>('/api/computadoras/mejor', {
       query: {

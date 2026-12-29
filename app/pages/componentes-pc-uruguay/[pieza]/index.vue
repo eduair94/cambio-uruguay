@@ -186,11 +186,17 @@ const search = computed({
   set: (value: string | null) => set({ q: value ?? '' }),
 })
 let timer: ReturnType<typeof setTimeout> | undefined
+/** Lo último que esta página escribió en la dirección: al leerlo de vuelta, el campo ya cambió. */
+let written = ''
 function set(change: Partial<PcModelsQuery>) {
   query.value = { ...query.value, ...change }
   clearTimeout(timer)
   // Quien escribe no reescribe la dirección en cada letra.
-  timer = setTimeout(() => router.replace({ query: pcModelsParams(query.value) }), 300)
+  timer = setTimeout(() => {
+    const params = pcModelsParams(query.value)
+    written = JSON.stringify(pcModelsQuery(params))
+    router.replace({ query: params })
+  }, 300)
 }
 const clear = () => set({ ...pcModelsQuery({}), orden: query.value.orden })
 onBeforeRouteLeave(() => clearTimeout(timer))
@@ -199,6 +205,9 @@ watch(
   () => route.query,
   next => {
     const incoming = pcModelsQuery(next)
+    const own = JSON.stringify(incoming) === written
+    written = ''
+    if (own) return
     if (route.params.pieza === slug && JSON.stringify(incoming) !== JSON.stringify(query.value))
       query.value = incoming
   }

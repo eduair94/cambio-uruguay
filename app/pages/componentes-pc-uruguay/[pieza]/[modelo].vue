@@ -39,6 +39,10 @@
         intro="Es el mismo nombre, pero no la misma placa. Preguntá cuál es antes de comparar precios."
       >
         <LinkRows :items="variants" />
+        <p v-if="unsaid" class="cu-note cu-gap-above">
+          <template v-if="unsaid === 1">Hay un aviso más, que no dice cuánta trae.</template>
+          <template v-else>Hay {{ unsaid }} avisos más, que no dicen cuánta traen.</template>
+        </p>
       </PageSection>
 
       <PageSection
@@ -140,18 +144,22 @@ const stats = computed(() => {
       : []),
   ]
 })
+/** El directorio no filtra por «no lo dice»: esos avisos se cuentan, sin enlace. */
+const unsaid = computed(() => data.value!.variants.find(row => !row.gb)?.count ?? 0)
 const variants = computed(() =>
-  data.value!.variants.map(row => {
-    const to = pcOffersOf(row.slug)
-    return {
-      to: to.path,
-      href: localePath(to),
-      label: row.gb ? `${row.gb} GB` : 'No dicen cuánta',
-      meta: [pcAdverts(row.count), row.fromUsd !== null && `desde ${computerUsd(row.fromUsd)}`]
-        .filter(Boolean)
-        .join(' · '),
-    }
-  })
+  data
+    .value!.variants.filter(row => row.gb)
+    .map(row => {
+      const to = pcOffersOf(row.slug)
+      return {
+        to: to.path,
+        href: localePath(to),
+        label: `${row.gb} GB`,
+        meta: [pcAdverts(row.count), row.fromUsd !== null && `desde ${computerUsd(row.fromUsd)}`]
+          .filter(Boolean)
+          .join(' · '),
+      }
+    })
 )
 const nextSteps = [
   {

@@ -57,14 +57,20 @@ export type PcGain =
 export type PcWatch =
   | { id: 'normal'; usd: number }
   | { id: 'vram'; gb: number; from: number }
+  /** La que se mira se vende con distinta memoria, y ésta trae menos que la más grande. */
+  | { id: 'vram-base'; gb: number; name: string; sizes: number[] }
   | { id: 'vram-ask'; sizes: number[] }
-  | { id: 'psu'; watts: number }
+  /** `cable`: la que se mira puede ir sin cable de alimentación, y ésta no. */
+  | { id: 'psu'; watts: number; cable: boolean }
   | { id: 'dlss' }
   | { id: 'socket'; socket: string; from: string; ddr5: boolean }
+  /** El mismo zócalo y ninguna mother en común (un i5-7400 y un i3-8100). */
+  | { id: 'board' }
   | { id: 'chipset' }
   | { id: 'bios' }
   | { id: 'old'; year: number }
   | { id: 'graphics' }
+  | { id: 'graphics-less' }
   | { id: 'cooler' }
   | { id: 'm2' }
 
@@ -104,7 +110,10 @@ export interface PcBetterAnswer {
   used: PcBetterPick[]
   /** Sin nada mejor por esa plata: lo que se consigue con un poco más. */
   stretch: PcBetterPick | null
-  /** La misma pieza en el mismo estado, más barata que el precio que se está mirando. */
+  /**
+   * El mismo modelo en el mismo estado, más barato que el precio que se está mirando. Si se vende con
+   * distinta memoria es el de más memoria que cueste menos: su nombre la dice.
+   */
   cheaper: PcOffer | null
 }
 
@@ -120,11 +129,57 @@ export interface PcBetterHint {
   condition: 'new' | 'used'
   priceUsd: number
   gain: PcGain
+  /** Lo que no se puede callar en una línea: va en otra mother, o trae menos memoria. */
+  but: 'board' | 'vram' | null
 }
 
 const isX3d = (label: string) => /\dX3D\b/i.test(label)
 /** Una placa de estación de trabajo se compra por sus drivers: el índice de juegos no la describe. */
 const isWorkstation = (key: string) => /^gpu:(?:quadro|firepro|rtx-a\d|radeon-pro)/.test(key)
+
+/** Las que se alimentan del slot: pasar a cualquier otra pide un cable de la fuente. */
+const SLOT_POWERED =
+  /^gpu:(?:gt-\d+|gtx-(?:650|750|1050|1630|1650)|gtx-(?:750|1050)-ti|rx-(?:460|550|560|640|6400)|arc-a310|radeon-r7-2\d+|radeon-[4-7][3-6]\d0)$/
+
+const INTEL_CORE = [14, 17, 19, 21, 22, 23, 24, 25, 26, 26, 32, 36, 38, 39]
+const RYZEN_CORE: Readonly<Record<string, number>> = {
+  1: 20,
+  2: 22,
+  3: 26,
+  4: 25,
+  5: 33,
+  7: 39,
+  8: 36,
+  9: 44,
+}
+/**
+ * Cuánto rinde UN núcleo, por generación y a grandes rasgos. El índice mide todos juntos, y uno viejo
+ * con más núcleos no es mejor compra que uno nuevo con menos: el Ryzen 5 4500 le gana en el índice al
+ * i3-12100F, que en juegos rinde un 20 % más. Null: no se sabe.
+ */
+export function pcCoreSpeed(key: string): number | null {
+  const slug = key.replace(/^cpu:/, '')
+  const intel = /^i[3579]-(\d{3,5})/.exec(slug)?.[1]
+  if (intel) {
+    const generation = intel.length === 3 ? 1 : Number(intel.slice(0, -3))
+    return INTEL_CORE[generation - 1] ?? null
+  }
+  if (/^ultra-\d-2/.test(slug)) return 43
+  const ryzen = /^ryzen-\d-(\d{4})(.*)$/.exec(slug)
+  if (!ryzen) return null
+  const [, model = '', suffix = ''] = ryzen
+  const series = model.charAt(0)
+  // Los G de la serie 3000 son de la generación anterior, y los de la 5000 tienen la mitad de la caché.
+  if (series === '3' && suffix.startsWith('g')) return 22
+  if (
+    series === '5' &&
+    (suffix.startsWith('g') || model === '5500' || (model === '5700' && !suffix))
+  )
+    return 30
+  return RYZEN_CORE[series] ?? null
+}
+/** Con núcleos más lentos que esto no se la llama mejor, tenga los que tenga. */
+const CORE_SHARE = 0.85
 
 /** Cuánto rinde una contra otra: el índice es la raíz del rendimiento (`performance.ts`). */
 export const pcRatio = (score: number, base: number): number => (score / base) ** 2
@@ -154,7 +209,11 @@ function gainOf(base: PcBetterBase, offer: PcOffer): PcGain | null {
       const [year, from] = [facts.year ?? 0, base.facts.year ?? 0]
       // Una que ya no recibe drivers no es mejor que una que sí, por más que rinda.
       if (year < PC_GPU_SUPPORTED_FROM && from >= PC_GPU_SUPPORTED_FROM) return null
-    } else if (base.x3d && !isX3d(offer.label)) return null
+    } else {
+      if (base.x3d && !isX3d(offer.label)) return null
+      const [core, from] = [pcCoreSpeed(offer.slug), pcCoreSpeed(base.key)]
+      if (!core || (from && core < from * CORE_SHARE)) return null
+    }
     return scoredGain(base.role, offer.score, base.score)
   }
   if (base.role === 'ram') {
@@ -200,6 +259,12 @@ function fitsSameBoard(base: PcOfferFacts, facts: PcOfferFacts): boolean {
   return boards.length > 0 && boards.every(chipset => known.includes(chipset))
 }
 
+/** Mismo zócalo y ninguna mother que sirva para los dos. */
+function noSharedBoard(base: PcOfferFacts, facts: PcOfferFacts): boolean {
+  const [known, boards] = [chipsetsOf(facts), chipsetsOf(base)]
+  return known.length > 0 && boards.length > 0 && !boards.some(chipset => known.includes(chipset))
+}
+
 /** Las memorias con que se vende cada modelo de placa, según los avisos que lo dicen. */
 function vramSizes(offers: readonly PcStoredOffer[]): Map<string, Set<number>> {
   const sizes = new Map<string, Set<number>>()
@@ -233,6 +298,8 @@ export function pcBetterPool(offers: readonly PcStoredOffer[]): PcBetterPool {
   return pool
 }
 
+const sizesOf = (pool: PcBetterPool, key: string): number[] =>
+  [...(pool.vram.get(key) ?? [])].sort((a, b) => a - b)
 const vramOf = (pool: PcBetterPool, offer: Pick<PcOffer, 'role' | 'slug' | 'facts'>) =>
   offer.facts.vramGb ?? pcAgreed(pool.vram.get(pcModelKey(offer)) ?? [])
 
@@ -249,13 +316,19 @@ function watchOf(
   if (base.role === 'gpu') {
     const gb = vramOf(pool, offer)
     const from = base.facts.vramGb
-    if (gb && from && gb < from) out.push({ id: 'vram', gb, from })
     if (!gb) {
-      const sizes = [...(pool.vram.get(pcModelKey(offer)) ?? [])].sort((a, b) => a - b)
+      const sizes = sizesOf(pool, pcModelKey(offer))
       if (sizes.length > 1) out.push({ id: 'vram-ask', sizes })
+    } else if (from) {
+      if (gb < from) out.push({ id: 'vram', gb, from })
+    } else {
+      const sizes = sizesOf(pool, base.key)
+      if (sizes.length > 1 && gb < sizes.at(-1)!)
+        out.push({ id: 'vram-base', gb, name: base.name, sizes })
     }
-    if (facts.needsWatts && facts.needsWatts > (base.facts.needsWatts ?? 0))
-      out.push({ id: 'psu', watts: facts.needsWatts })
+    const cable = SLOT_POWERED.test(base.key) && !SLOT_POWERED.test(pcModelKey(offer))
+    if (facts.needsWatts && (cable || facts.needsWatts > (base.facts.needsWatts ?? 0)))
+      out.push({ id: 'psu', watts: facts.needsWatts, cable })
     if (base.condition === 'new' && facts.year && facts.year < PC_GPU_SUPPORTED_FROM)
       out.push({ id: 'old', year: facts.year })
     if (base.key.startsWith('gpu:rtx-') && !offer.slug.startsWith('gpu:rtx-'))
@@ -269,16 +342,42 @@ function watchOf(
         from: base.facts.socket,
         ddr5: ['AM5', 'LGA1851'].includes(facts.socket),
       })
+    else if (noSharedBoard(base.facts, facts)) out.push({ id: 'board' })
     else if (!fitsSameBoard(base.facts, facts)) out.push({ id: 'chipset' })
     else if (chipsetsOf(base.facts).some(chipset => facts.biosChipsets?.includes(chipset)))
       out.push({ id: 'bios' })
-    if (facts.graphics == null && base.facts.graphics != null) out.push({ id: 'graphics' })
+    if (base.facts.graphics != null) {
+      if (facts.graphics == null) out.push({ id: 'graphics' })
+      else if (pcRatio(facts.graphics, base.facts.graphics) < 0.5) out.push({ id: 'graphics-less' })
+    }
     if (!facts.coolerIncluded && base.facts.coolerIncluded) out.push({ id: 'cooler' })
   }
   if (base.role === 'storage' && facts.driveType === 'nvme' && base.facts.driveType !== 'nvme')
     out.push({ id: 'm2' })
   return out
 }
+
+/**
+ * ¿Vale como «la que mirás, más barata»? Una de menos memoria o un disco más chico no; una fuente, sólo
+ * certificada: de la que se está mirando no se sabe.
+ */
+function sameThing(pool: PcBetterPool, base: PcBetterBase, offer: PcStoredOffer): boolean {
+  if (base.role === 'gpu') {
+    const gb = vramOf(pool, offer)
+    if (base.facts.vramGb) return gb === base.facts.vramGb
+    return !!gb || sizesOf(pool, base.key).length < 2
+  }
+  if (base.role === 'storage') return enoughGb(offer.facts.gb ?? 0, base.facts.gb ?? 0)
+  return base.role !== 'psu' || !!offer.facts.certified
+}
+
+/** Por rendir parecido nadie cambia la mother ni se queda sin imagen: ahí no hay ahorro. */
+const swaps = (base: PcBetterBase, { facts }: PcStoredOffer): boolean =>
+  base.role !== 'cpu' ||
+  (!!facts.socket &&
+    facts.socket === base.facts.socket &&
+    !noSharedBoard(base.facts, facts) &&
+    (facts.graphics != null || base.facts.graphics == null))
 
 /** Cuánto vale la candidata, para elegir «la que más»: el índice, los GB o los watts. */
 function worthOf(offer: PcOffer): number {
@@ -297,23 +396,23 @@ export function pcBetterThan(pool: PcBetterPool, base: PcBetterBase): PcBetterAn
     gain: PcGain
   }
   const all: Candidate[] = []
-  let cheaper: PcStoredOffer | null = null
+  const same: PcStoredOffer[] = []
   for (const offer of pool.cheapest) {
     if (offer.role !== base.role || offer.priceUsd > base.priceUsd * STRETCH_PRICE) continue
     if (pcModelKey(offer) === base.key) {
       if (
         offer.condition === base.condition &&
         offer.priceUsd < base.priceUsd * 0.97 &&
-        offer.priceUsd < (cheaper?.priceUsd ?? Infinity) &&
-        // La de 8 GB no es «la misma, más barata» que la de 12.
-        (!base.facts.vramGb || vramOf(pool, offer) === base.facts.vramGb)
+        sameThing(pool, base, offer)
       )
-        cheaper = offer
+        same.push(offer)
       continue
     }
     const gain = gainOf(base, offer)
     if (gain) all.push({ offer, gain })
   }
+  // Si se vende con distinta memoria, primero la de más: nadie pierde al cambiar.
+  same.sort((a, b) => (vramOf(pool, b) ?? 0) - (vramOf(pool, a) ?? 0) || a.priceUsd - b.priceUsd)
   const cheapestFirst = (a: Candidate, b: Candidate) =>
     a.offer.priceUsd - b.offer.priceUsd || worthOf(b.offer) - worthOf(a.offer)
   const bestFirst = (a: Candidate, b: Candidate) =>
@@ -345,7 +444,10 @@ export function pcBetterThan(pool: PcBetterPool, base: PcBetterBase): PcBetterAn
     add(
       sameState
         .filter(
-          row => row.gain.kind === 'same' && row.offer.priceUsd <= base.priceUsd * CHEAPER_SHARE
+          row =>
+            row.gain.kind === 'same' &&
+            row.offer.priceUsd <= base.priceUsd * CHEAPER_SHARE &&
+            swaps(base, row.offer)
         )
         .sort(cheapestFirst)[0],
       'same'
@@ -369,7 +471,7 @@ export function pcBetterThan(pool: PcBetterPool, base: PcBetterBase): PcBetterAn
     picks,
     used,
     stretch: stretch ? pick(stretch, 'stretch') : null,
-    cheaper: cheaper && pcPublicOffer(cheaper),
+    cheaper: same[0] ? pcPublicOffer(same[0]) : null,
   }
 }
 
@@ -387,11 +489,26 @@ export function pcBetterForOffer(pool: PcBetterPool, offer: PcOffer): PcBetterHi
     facts: { ...offer.facts, vramGb: vramOf(pool, offer) },
     x3d: isX3d(offer.label),
   })
+  const says = (pick: PcBetterPick, ...ids: PcWatch['id'][]) =>
+    pick.watch.some(item => ids.includes(item.id))
+  // En una línea no entra «y además necesitás una placa de video»: ésa no se ofrece.
+  const whole = picks.filter(pick => !says(pick, 'graphics', 'graphics-less'))
   // Al que ya tiene la mother le sirve la que entra; si no hay, la que más rinde.
-  const found = picks.find(pick => pick.tag === 'fits') ?? picks[0]
+  const found = whole.find(pick => pick.tag === 'fits') ?? whole[0]
   if (!found?.path || found.gain.kind === 'same') return null
   const { path, name, gain } = found
-  return { path, name, gain, condition: found.offer.condition, priceUsd: found.offer.priceUsd }
+  return {
+    path,
+    name,
+    gain,
+    condition: found.offer.condition,
+    priceUsd: found.offer.priceUsd,
+    but: says(found, 'socket', 'board')
+      ? 'board'
+      : says(found, 'vram', 'vram-base')
+        ? 'vram'
+        : null,
+  }
 }
 
 /**
@@ -418,6 +535,10 @@ export function pcBetterForModel(
     ...first.facts,
     vramGb: pcAgreed(offers.map(offer => offer.facts.vramGb)),
     certified: false,
+    // «4 TB o más» junta discos de 4 a 16 TB: sólo se sabe que tiene, por lo menos, el menor.
+    ...(first.role === 'storage' && {
+      gb: Math.min(...offers.map(offer => offer.facts.gb ?? Infinity)),
+    }),
   }
   return pcBetterThan(pool, {
     key,

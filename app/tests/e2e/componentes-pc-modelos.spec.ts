@@ -202,6 +202,44 @@ test('says when the same money buys a better one, and when it does not', async (
   await expect(page.getByTestId('pc-better-verdict')).toContainText('No')
 })
 
+test('the page of a model answers for that model, also when coming from its example', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page, CARDS)
+  // The list opens with the RTX 3060 as its example; look at another one there first.
+  const model = box(page).getByTestId('pc-better-model').locator('input[type="text"]')
+  await expect(model).toHaveValue('RTX 3060')
+  await model.fill('rx7600')
+  await page.getByRole('option', { name: 'RX 7600' }).click()
+  const asked: string[] = []
+  page.on('request', request => {
+    if (request.url().includes('/api/computadoras/mejor')) asked.push(request.url())
+  })
+  await page
+    .getByTestId('pc-model-tiles')
+    .getByRole('link', { name: /RTX 3060/ })
+    .click()
+  await expect(page).toHaveURL(new RegExp(`${CARDS}/rtx-3060$`))
+  await expect(page.getByTestId('pc-better-top')).toContainText('RX 7600')
+  await box(page).getByTestId('pc-better-state').getByRole('button', { name: 'Usada' }).click()
+  await expect.poll(() => asked.at(-1)).toContain('estado=usado')
+  for (const url of asked) expect(new URL(url).searchParams.get('modelo')).toBe('gpu:rtx-3060')
+  await expect(page.getByTestId('pc-better-verdict')).toContainText('No')
+})
+
+test('a pause while typing keeps the space', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 900 })
+  await open(page, CARDS)
+  const search = page.getByTestId('pc-models-search').locator('input')
+  await search.pressSequentially('rtx ')
+  await expect(page).toHaveURL(/\?q=rtx/)
+  await page.waitForTimeout(300)
+  await search.pressSequentially('3060')
+  await expect(search).toHaveValue('rtx 3060')
+  await expect(page.getByTestId('pc-model-tiles').getByRole('link')).toHaveCount(1)
+})
+
 test('the filters of the models survive going back from one', async ({ page }) => {
   await page.setViewportSize({ width: 740, height: 900 })
   await open(page, CARDS)

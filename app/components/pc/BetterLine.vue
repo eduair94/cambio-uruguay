@@ -6,7 +6,9 @@
       Por <b>{{ computerUsd(better.priceUsd) }}</b
       >{{ ' ' }}<span v-if="better.condition === 'used'">hay en venta, con uso:</span
       ><span v-else>hay en venta:</span> <b translate="no">{{ better.name }}</b
-      >, que <PcGain :gain="better.gain" />
+      >, que <PcGain :gain="better.gain" />.
+      <span v-if="better.but === 'board'">Va en otra mother.</span>
+      <span v-else-if="better.but === 'vram'">Trae menos memoria.</span>
     </span>
   </NuxtLink>
 </template>

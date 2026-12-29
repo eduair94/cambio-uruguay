@@ -2,7 +2,13 @@
 import { describe, expect, it } from 'vitest'
 import type { PcOfferFacts, PcRole, PcStoredOffer } from '../../utils/pcBuilder'
 import { pcModelRow } from '../../utils/pcModels'
-import { pcBetterForModel, pcBetterForOffer, pcBetterPool, pcMainState } from '../../utils/pcBetter'
+import {
+  pcBetterForModel,
+  pcBetterForOffer,
+  pcBetterPool,
+  pcCoreSpeed,
+  pcMainState,
+} from '../../utils/pcBetter'
 
 let serial = 0
 function offer(
@@ -49,6 +55,9 @@ const RTX = (price = 300, over: Partial<PcStoredOffer> = {}) =>
   offer('gpu:rtx-3060-12gb', 'NVIDIA RTX 3060 12 GB', price, 40, { ...NEW_CARD, vramGb: 12 }, over)
 const RX = (price = 290, over: Partial<PcStoredOffer> = {}, score = 46) =>
   offer('gpu:rx-7600', 'AMD RX 7600', price, score, { ...NEW_CARD, year: 2023, vramGb: 8 }, over)
+
+const EIGHT = (price: number) =>
+  offer('gpu:rtx-3060-8gb', 'NVIDIA RTX 3060 8 GB', price, 40, { ...NEW_CARD, vramGb: 8 })
 
 const ask = (
   base: PcStoredOffer[],
@@ -108,11 +117,33 @@ describe('hay otra mejor', () => {
     expect(answer.picks).toEqual([])
     expect(answer.cheaper?.priceUsd).toBe(300)
     // La de 8 GB no es la misma que la de 12.
-    const eight = offer('gpu:rtx-3060-8gb', 'NVIDIA RTX 3060 8 GB', 200, 40, {
-      ...NEW_CARD,
-      vramGb: 8,
+    expect(ask([RTX(300)], [EIGHT(200)], 'new', 300)!.cheaper).toBeNull()
+  })
+
+  it('de un modelo con dos memorias, la más barata que se nombra es la de más memoria', () => {
+    const own = [RTX(950), EIGHT(740), offer('gpu:rtx-3060', 'NVIDIA RTX 3060', 500, 40, NEW_CARD)]
+    // La que no dice cuánta trae no sirve de comparación, por más barata que esté.
+    expect(ask(own, [], 'new', 1100)!.cheaper?.label).toBe('NVIDIA RTX 3060 12 GB')
+    expect(ask(own, [], 'new', 900)!.cheaper?.label).toBe('NVIDIA RTX 3060 8 GB')
+    expect(ask(own, [], 'new', 700)!.cheaper).toBeNull()
+  })
+
+  it('contra un modelo con dos memorias avisa si trae menos que la más grande', () => {
+    const watch = ask([RTX(300), EIGHT(290)], [RX(280)])!.picks[0]!.watch
+    expect(watch).toContainEqual({ id: 'vram-base', gb: 8, name: 'RTX 3060', sizes: [8, 12] })
+  })
+
+  it('desde una placa sin cable de alimentación, avisa que ésta lo pide', () => {
+    const small = offer('gpu:gt-1030', 'NVIDIA GT 1030', 100, 15, { needsWatts: 550 })
+    const other = offer('gpu:gtx-1050-ti', 'NVIDIA GTX 1050 Ti', 95, 22, { needsWatts: 550 })
+    const big = offer('gpu:rx-580-8gb', 'AMD RX 580 8 GB', 99, 30, { needsWatts: 550, vramGb: 8 })
+    expect(ask([small], [big])!.picks[0]!.watch).toContainEqual({
+      id: 'psu',
+      watts: 550,
+      cable: true,
     })
-    expect(ask([RTX(300)], [eight], 'new', 300)!.cheaper).toBeNull()
+    expect(ask([small], [other])!.picks[0]!.watch).toEqual([])
+    expect(ask([big], [RX(98)])!.picks[0]!.watch).toEqual([])
   })
 })
 
@@ -174,8 +205,59 @@ describe('lo que el índice no sabe', () => {
     ])
     expect(picks[0]!.watch).toContainEqual({ id: 'socket', socket: 'AM5', from: 'AM4', ddr5: true })
     expect(picks[1]!.watch).toEqual([{ id: 'graphics' }])
-    // En la tarjeta de un aviso va la que entra sin cambiar la mother.
-    expect(pcBetterForOffer(pcBetterPool([own, fits, other]), own)?.name).toBe('Ryzen 7 5700X')
+    // En la tarjeta de un aviso no se ofrece uno que deja sin imagen, y se dice que cambia la mother.
+    expect(pcBetterForOffer(pcBetterPool([own, fits, other]), own)).toBeNull()
+    const plain = offer('cpu:ryzen-5-3600', 'AMD Ryzen 5 3600', 200, 40, {
+      ...board,
+      graphics: null,
+    })
+    const hint = (others: PcStoredOffer[]) =>
+      pcBetterForOffer(pcBetterPool([plain, ...others]), plain)
+    expect(hint([fits, other])).toMatchObject({ name: 'Ryzen 7 5700X', but: null })
+    expect(hint([other])).toMatchObject({ name: 'Ryzen 5 7600', but: 'board' })
+  })
+  it('el mismo zócalo sin ninguna mother en común es otra mother', () => {
+    const old = offer('cpu:i5-7400', 'Intel Core i5-7400', 100, 29, {
+      socket: 'LGA1151',
+      chipsets: ['h110', 'b250'],
+    })
+    const next = offer('cpu:i5-8400', 'Intel Core i5-8400', 95, 37, {
+      socket: 'LGA1151',
+      chipsets: ['h310', 'b360'],
+    })
+    expect(ask([old], [next])!.picks[0]!.watch).toEqual([{ id: 'board' }])
+    expect(pcBetterForOffer(pcBetterPool([old, next]), old)?.but).toBe('board')
+  })
+  it('más núcleos viejos no son mejores que menos nuevos', () => {
+    const cpu = (slug: string, price: number, score: number) =>
+      offer(`cpu:${slug}`, slug, price, score, { socket: 'AM4' })
+    expect(ask([cpu('i3-12100f', 100, 45)], [cpu('ryzen-5-4500', 95, 49)])!.picks).toEqual([])
+    expect(ask([cpu('i3-12100f', 100, 45)], [cpu('ryzen-5-5600', 95, 57)])!.picks).toHaveLength(1)
+    // De uno que no se sabe cuánto rinde por núcleo no se afirma nada.
+    expect(ask([cpu('i5-10400', 100, 42)], [cpu('xeon-e5-2680v4', 60, 49)])!.picks).toEqual([])
+    const speeds = ['i7-870', 'i3-2100', 'i5-14600kf', 'ultra-7-265kf', 'ryzen-3-3200g']
+    expect(speeds.map(pcCoreSpeed)).toEqual([14, 17, 39, 43, 22])
+    expect(
+      ['ryzen-5-5500', 'ryzen-7-5800x3d', 'ryzen-7-9850x3d', 'fx-6100'].map(pcCoreSpeed)
+    ).toEqual([30, 33, 44, null])
+  })
+  it('avisa si se pierden los gráficos integrados, o casi', () => {
+    const cpu = (slug: string, price: number, score: number, graphics: number | null) =>
+      offer(`cpu:${slug}`, slug, price, score, { socket: 'AM5', chipsets: ['b650'], graphics })
+    const own = cpu('ryzen-7-8700g', 300, 68, 26)
+    expect(ask([own], [cpu('ryzen-7-7700', 200, 71, 11)])!.picks[0]!.watch).toEqual([
+      { id: 'graphics-less' },
+    ])
+    expect(ask([own], [cpu('ryzen-7-9700x', 200, 75, null)])!.picks[0]!.watch).toEqual([
+      { id: 'graphics' },
+    ])
+    // Rinde parecido, cuesta menos y deja sin imagen, o pide otra mother: no es un ahorro.
+    expect(ask([own], [cpu('ryzen-7-8700f', 200, 68, null)])!.picks).toEqual([])
+    const intel = offer('cpu:ultra-5-225', 'Ultra 5 225', 200, 69, {
+      socket: 'LGA1851',
+      graphics: 20,
+    })
+    expect(ask([own], [intel])!.picks).toEqual([])
   })
 })
 
@@ -202,11 +284,25 @@ describe('las piezas sin índice', () => {
     expect(ask([own], [disk('nvme', 256, 30), disk('hdd', 2000, 45)])!.picks).toEqual([])
     expect(ask([own], [disk('ssd', 512, 45)])!.picks).toEqual([])
   })
+  it('un grupo de discos de varios tamaños vale por el menor', () => {
+    const big = offer('storage:hdd:4000', 'Disco HDD 4 TB o más', 900, null, {
+      driveType: 'hdd',
+      gb: 16_000,
+    })
+    const four = offer('storage:hdd:4000', 'Disco HDD 4 TB o más', 200, null, {
+      driveType: 'hdd',
+      gb: 4000,
+    })
+    expect(ask([big, four], [])!.base.facts.gb).toBe(4000)
+  })
   it('fuente: más watts sólo si está certificada', () => {
     const psu = (watts: number, price: number, certified: boolean) =>
       offer(`psu:${watts}`, `Fuente ${watts} W`, price, null, { watts, certified })
     expect(ask([psu(600, 70, false)], [psu(750, 65, false)])!.picks).toEqual([])
     expect(ask([psu(600, 70, false)], [psu(750, 65, true)])!.picks).toHaveLength(1)
+    // De la que se mira no se sabe si está certificada: una que no lo está no es «la misma».
+    expect(ask([psu(600, 70, false)], [], 'new', 200)!.cheaper).toBeNull()
+    expect(ask([psu(600, 70, true)], [], 'new', 200)!.cheaper?.priceUsd).toBe(70)
   })
   it('mother, cooler y gabinete no tienen «mejor»', () => {
     const board = offer('motherboard:b550', 'Mother B550', 120, null, { socket: 'AM4' })
@@ -225,6 +321,7 @@ describe('la tarjeta de un aviso', () => {
       condition: 'new',
       priceUsd: 290,
       gain: { kind: 'percent', amount: 30 },
+      but: 'vram',
     })
     expect(pcBetterForOffer(pool, { ...own, credible: false })).toBeNull()
     expect(pcBetterForOffer(pool, { ...own, currencyInferred: true })).toBeNull()
