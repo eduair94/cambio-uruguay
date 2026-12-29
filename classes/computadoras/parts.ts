@@ -30,7 +30,7 @@ const PSU_TIERS = [450, 500, 550, 600, 650, 700, 750, 850, 1000, 1200];
 const nearest = (value: number, tiers: number[]): number =>
   tiers.reduce((best, tier) => (Math.abs(Math.log(tier / value)) < Math.abs(Math.log(best / value)) ? tier : best), tiers[0]!);
 
-const TIER_LABEL: Record<number, string> = { 128: "120–128 GB", 256: "240–256 GB", 512: "480–512 GB", 1000: "1 TB", 2000: "2 TB", 4000: "4 TB", 500: "500 GB" };
+const TIER_LABEL: Record<number, string> = { 128: "120–128 GB", 256: "240–256 GB", 512: "480–512 GB", 1000: "1 TB", 2000: "2 TB", 4000: "4 TB o más", 500: "500 GB" };
 const DRIVE_LABEL: Record<string, string> = { nvme: "SSD NVMe", ssd: "SSD", hdd: "Disco HDD" };
 
 export function ramSlug(type: RamType, gb: number, sodimm = false): { slug: string; scale: number; label: string } {

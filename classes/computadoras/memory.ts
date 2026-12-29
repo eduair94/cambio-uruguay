@@ -527,6 +527,15 @@ export function dedupeDrives(drives: ReadonlyArray<Drive & { another?: boolean }
   return out.filter((drive) => !spare(drive)).slice(0, 4);
 }
 
+/** El disco de un aviso que vende UNO: la palabra que dice el tipo puede estar lejos de la capacidad. */
+export function looseDrive(drives: Drive[], title: string): Drive[] {
+  const [only] = drives;
+  if (!only || drives.length > 1) return drives;
+  // «Pcle» y «Nve» son como lo escriben varios avisos.
+  if (/(?<![a-z])(?:nvme|nve|pci\s*-?\s*e|pcle)(?![a-z])/.test(title)) return [{ ...only, type: "nvme" }];
+  return only.type === "nvme" && /(?<![a-z])(?:sata|ngff)(?![a-z])/.test(title) ? [{ ...only, type: "ssd" }] : drives;
+}
+
 /**
  * Los discos del equipo entre el título y la descripción. Manda el título; la descripción le pone el
  * tipo a uno que el título deja sin decir («512gb»), y vale entera si nombra todos los del título y

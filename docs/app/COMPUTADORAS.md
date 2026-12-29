@@ -706,6 +706,56 @@ Un dato que llega después (placa leída de una foto, oportunidad) también avis
 pueda llegar tarde se suma a `COMPUTER_MARKS` (`app/server/utils/listingAlertGoods.ts`). Ver
 `docs/app/RENTAL_ALERTS.md`.
 
+## Piezas por modelo y «¿hay algo mejor por la misma plata?» (28/12/2026)
+
+Diseño: `docs/superpowers/specs/2026-12-28-componentes-pc-por-modelo-design.md`.
+
+| página | qué contesta |
+|---|---|
+| `/componentes-pc-uruguay/<pieza>` | cuántos avisos hay de cada modelo, nuevos y usados, y desde cuánto |
+| `/componentes-pc-uruguay/<pieza>/<modelo>` | los avisos de un modelo y si por ese precio hay otro mejor |
+
+Siete piezas (`PC_PIECES` en `app/utils/pcModels.ts`); los gabinetes no tienen modelo y su casillero abre el
+directorio. Un modelo de placa junta sus variantes de memoria (`pcModelKey`): la página muestra cada una con su
+precio. Todo sale de las ofertas en memoria (`app/server/utils/pcHub.ts`, una vez por lectura de la base): no hay
+job ni colección nuevos.
+
+**El comparador** (`app/utils/pcBetter.ts`, `GET /api/computadoras/mejor?modelo=&estado=&precio=`) busca, de
+cualquier marca, un aviso que cueste lo mismo o menos (hasta 2 % más) y rinda claramente más: 10 % en placas,
+15 % en procesadores, y más de 3 puntos del índice. Se compara el cuadrado del índice, que es la raíz del
+rendimiento. Reglas, todas por un caso real:
+
+- El candidato necesita precio creíble, moneda dicha y mediana de su mismo estado. Si su precio es una excepción,
+  se dice cuánto se pide normalmente.
+- Contra una usada, el mismo modelo nuevo por lo mismo o menos también es una respuesta (138 avisos usados el
+  28/12/2026 pedían al menos lo que vale nuevo).
+- Contra una pieza nueva, una usada se ofrece aparte y sólo si le gana a lo mejor que se consigue nueva.
+- Una placa sin drivers para juegos nuevos (anterior a 2018) no le gana a una que los tiene; las de estación de
+  trabajo no se comparan; un Ryzen X3D sólo contra otro X3D, porque el índice no mide su caché.
+- RAM: mismo tipo y formato, más GB. Disco: tecnología y tamaño. Fuente: sólo certificadas.
+- Mother, cooler y gabinete no tienen «mejor».
+- El índice de un procesador suma todos sus núcleos, así que uno con núcleos más de 15 % más lentos no se llama
+  mejor (`pcCoreSpeed`): el Ryzen 5 4500 le gana en el índice al i3-12100F y pierde en juegos. De un Xeon o un FX,
+  que no están en esa tabla, no se afirma nada.
+- Por rendir parecido y costar menos no se ofrece un procesador que pide otra mother o deja sin imagen.
+- «Más barata» nombra el modelo con su memoria, y primero la de más memoria: una 5060 Ti de 8 GB no es la de 16.
+- Cada opción trae lo que se pierde o hay que revisar: menos memoria, otra mother (también con el mismo zócalo, si
+  no comparten ninguna), otra fuente o un cable, sin DLSS, sin gráficos integrados o con unos bastante peores.
+
+El consejo depende de leer bien la pieza: en una placa suelta la memoria vale en cualquier lugar del título
+(`withTitleVram`, sólo una con la que ese modelo salió de fábrica), un disco suelto es NVMe si el título lo dice en
+cualquier lado y SATA si dice «M.2 SATA» (`looseDrive`), y una placa externa Thunderbolt no es una placa de video.
+Un «SSD M.2» a secas puede ser SATA: figura como NVMe en la lista y no se recomienda. En discos, memorias y fuentes
+una página junta varios modelos, así que «sin uso» se dice «del mismo tipo y capacidad» y entre dos NVMe se avisa que
+puede ser más lento. «4 TB o más» se compara con el tamaño del aviso que tiene ese precio.
+
+La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForOffer`) y, si corresponde, «Va en otra
+mother», «Puede traer menos memoria», «Pide un cable de la fuente» o «Puede ser más lento»; el «Cambiar» del armador no.
+
+Se indexan las piezas con 20 avisos y los modelos con 8 y un precio claro (`pcModelIndexable`, el mismo piso que usa
+el sitemap). Leyendo las comparaciones de las 5.583 ofertas reales se corrigieron quince niveles de
+`classes/computadoras/performance.ts` que daban mal consejo: la Arc A750 le ganaba por 45 % a la RX 6600.
+
 ## Lo que queda
 
 - Puntajes medidos por modelo: el índice de rendimiento usa niveles propios por gama y generación.

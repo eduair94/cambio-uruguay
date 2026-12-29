@@ -37,6 +37,7 @@
                   :alt="item.photo ? (item.alt ?? item.title) : ''"
                   :icon="icon"
                   :eager="!group.folded && index < eager"
+                  :whole="whole"
                 />
                 <span v-if="item.badge" class="photo-tiles__badge">{{ item.badge }}</span>
               </div>
@@ -79,6 +80,8 @@ const props = withDefaults(
     heading?: 'h3' | 'h4'
     /** The names are proper names: they are never translated. */
     proper?: boolean
+    /** A cut-out on white (a part, a product) is shown whole instead of cropped. */
+    whole?: boolean
   }>(),
   {
     icon: 'mdi-image-outline',
@@ -87,6 +90,7 @@ const props = withDefaults(
     eager: 0,
     heading: 'h3',
     proper: false,
+    whole: false,
   }
 )
 defineSlots<{ default?: (scope: { item: T }) => unknown }>()

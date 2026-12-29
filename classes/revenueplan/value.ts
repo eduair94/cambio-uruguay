@@ -337,6 +337,7 @@ export const DIRECTORIO_PREFIXES = [
   "/autos-usados-uruguay/",
   "/casas-en-venta/",
   "/celulares-uruguay/",
+  "/componentes-pc-uruguay/",
   "/computadoras-usadas-uruguay/",
   "/equipar-casa-uruguay/",
   "/ideas-de-negocio-para-retomar-uruguay/",

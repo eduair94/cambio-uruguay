@@ -69,6 +69,7 @@ describe('canonicalRoutePath', () => {
       'alquiler',
       'casa',
       'celulares-uruguay',
+      'componentes-pc-uruguay',
       'cotizacion',
       'descuentos-con-tarjeta-uruguay',
       'guias',
@@ -100,6 +101,10 @@ describe('canonicalRoutePath', () => {
       ['/casa/BROU', '/casa/brou'],
       ['/alquiler/Montevideo/Pocitos', '/alquiler/montevideo/pocitos'],
       ['/celulares-uruguay/Samsung-Galaxy-A15', '/celulares-uruguay/samsung-galaxy-a15'],
+      [
+        '/componentes-pc-uruguay/Placas-de-Video/RTX-3060',
+        '/componentes-pc-uruguay/placas-de-video/rtx-3060',
+      ],
       ['/pt/cotizacion/Euro', '/pt/cotizacion/euro'],
     ] as const) {
       expect(canonicalRoutePath(from)).toBe(to)

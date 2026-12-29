@@ -6421,6 +6421,23 @@
       "hypothesis": "La pagina explicaba cuanto es la pension y no contestaba lo que el autocompletado uruguayo pide despues: como se pide, que hace el BPS, como se baja o termina y que pasa si no se paga. Se agregan el paso a paso con la Defensoria Publica, el registro del BPS (Ley 19.480), la tabla de cambios y cese (CNA arts. 48, 55 y 56), el tope de retencion (art. 59), las medidas del juez (art. 60) y la pena del art. 279 BIS del Codigo Penal, que la pagina decia no haber podido verificar. Se corrige a quien alcanza el registro de deudores. El titulo y la descripcion no se tocan: el sujeto de la medicion es el contenido."
     },
     {
+      "id": "componentes-pc-por-modelo",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/componentes-pc-uruguay/*"
+      ],
+      "queries": [
+        "placas de video uruguay",
+        "tarjetas graficas uruguay",
+        "placa de video precio uruguay",
+        "procesadores uruguay",
+        "memoria ram uruguay precio",
+        "rtx 3060 uruguay",
+        "rx 6600 uruguay"
+      ],
+      "hypothesis": "Paginas nuevas que parten de cero: una por pieza y una por modelo con ocho avisos o mas. Quien busca una placa busca el nombre del modelo, y hasta hoy el sitio solo tenia un listado con filtros que no se indexa. Diez clics o mas entre todas en los 28 dias archivados es que mejoro."
+    },
+    {
       "id": "paginas-de-busqueda-mini-pc-y-piezas",
       "shippedOn": "2026-12-28",
       "routes": [

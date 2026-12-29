@@ -158,6 +158,16 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     what: 'laptops usadas de una marca o un tipo, y cuánto se pide',
   },
   {
+    directorio: 'computadoras',
+    pattern: '/componentes-pc-uruguay/<pieza>',
+    what: 'los modelos de una pieza de PC, cuántos hay a la venta de cada uno y desde cuánto',
+  },
+  {
+    directorio: 'computadoras',
+    pattern: '/componentes-pc-uruguay/<pieza>/<modelo>',
+    what: 'los avisos de un modelo y si hay otro mejor por el mismo precio o menos',
+  },
+  {
     directorio: 'autos',
     pattern: '/autos-usados-uruguay/marcas/<marca>',
     what: 'todos los modelos usados de la marca, cuántos hay de cada uno y desde cuánto',

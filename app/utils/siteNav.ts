@@ -4505,6 +4505,8 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'procesadores uruguay',
           'memoria ram uruguay',
           'mother uruguay',
+          'tarjeta grafica uruguay',
+          'cuantas placas de video hay por modelo',
         ],
       },
       {
@@ -6734,6 +6736,9 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // La ficha de cada aviso de computadora o pieza usada (noindex, vence en días). Misma sección que
   // su directorio.
   'computadoras-usadas-uruguay/aviso/[slug]': 'consumer',
+  // Los modelos de una pieza de PC y la página de cada uno.
+  'componentes-pc-uruguay/[pieza]/index': 'consumer',
+  'componentes-pc-uruguay/[pieza]/[modelo]': 'consumer',
   'autos-usados-uruguay/marcas/[marca]': 'cars',
   'autos-usados-uruguay/precios/[slug]': 'cars',
   'autos-usados-uruguay/preguntas/[slug]': 'cars',

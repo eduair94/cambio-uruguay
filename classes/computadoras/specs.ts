@@ -11,9 +11,9 @@
 // «ssd 240»).
 import { chipsetOf } from "./chipset";
 import { pickCpu, readCpu } from "./cpu";
-import { integratedFor, pickGpu, readGpu, vramFits, withFactoryVram } from "./gpu";
+import { integratedFor, pickGpu, readGpu, vramFits, withFactoryVram, withTitleVram } from "./gpu";
 import { classifyKind, GPU_WORD, withoutWanted } from "./kind";
-import { dedupeDrives, machineDrives, readRam, readRamType } from "./memory";
+import { dedupeDrives, looseDrive, machineDrives, readRam, readRamType } from "./memory";
 import { cardIsGone, withoutForeignParts, withoutSought } from "./mentions";
 import { readNotebookLine } from "./notebook";
 import { norm, num, uniq } from "./text";
@@ -353,6 +353,7 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     }
     // En una placa suelta la memoria es parte de lo que se vende: si el aviso no la dice, no se supone.
     if (specs.gpu && machine) specs.gpu = withFactoryVram(specs.gpu);
+    else if (specs.gpu && kind === "gpu" && specs.gpu.basis === "title") specs.gpu = withTitleVram(specs.gpu, title);
   }
 
   // RAM y discos, sobre el texto sin la placa de video.
@@ -382,7 +383,7 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
   if (machine || kind === "storage" || kind === "combo") {
     const read = machineDrives(cleanTitle, cleanDescription);
     if (read) {
-      specs.storage = read.drives;
+      specs.storage = kind === "storage" ? looseDrive(read.drives, title) : read.drives;
       specs.basis.storage = read.basis;
     } else if (photo?.storage.length) {
       specs.storage = dedupeDrives(photo.storage);

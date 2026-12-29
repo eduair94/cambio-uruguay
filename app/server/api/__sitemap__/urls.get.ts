@@ -7,6 +7,14 @@ import {
   hasExtraLocales,
 } from '../../../utils/locales'
 import { intentsFor, isCurrencyIntent } from '../../../utils/casaIntents'
+import {
+  PC_PIECES,
+  pcModelIndexable,
+  pcModelPath,
+  pcPieceIndexable,
+  pcPiecePath,
+} from '../../../utils/pcModels'
+import { loadPcHub } from '../../utils/pcHub'
 import { carBrandIndexable, carBrandPath, carBrandSummary } from '../../../utils/carBrandPage'
 import { carModelsIndexed } from '../../../utils/carModelPage'
 import { carMarketPath } from '../../../utils/cars'
@@ -727,6 +735,29 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   } catch (carError) {
     complete = false
     console.warn('Failed to add used-car model pages to sitemap:', carError)
+  } finally {
+    await disconnectDbAfterPrerender()
+  }
+
+  // --- PC parts by model: the same floors the pages use for their own `robots`. Spanish only ----
+  try {
+    const { pieces } = await loadPcHub()
+    let parts = 0
+    for (const piece of PC_PIECES) {
+      const rows = pieces.get(piece.role)?.rows ?? []
+      if (!pcPieceIndexable(rows)) continue
+      urls.push({ loc: pcPiecePath(piece), changefreq: 'daily', priority: 0.7 })
+      for (const row of rows.filter(pcModelIndexable)) {
+        urls.push({ loc: pcModelPath(row.key)!, changefreq: 'daily', priority: 0.6 })
+        parts++
+      }
+    }
+    // Every part empty is a failed read, not a market without parts.
+    if (!parts) throw new Error('no PC part models')
+    console.log(`- PC part models: ${parts}`)
+  } catch (partsError) {
+    complete = false
+    console.warn('Failed to add PC part pages to sitemap:', partsError)
   } finally {
     await disconnectDbAfterPrerender()
   }
