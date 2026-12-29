@@ -30,7 +30,15 @@ describe("la foto es de esa pieza", () => {
         "Tarjeta Gráfica Msi Radeon Rx 5700 Xt 8gb Gddr6 256-bit Dp/h",
       ])
     ).toEqual(["Tarjeta Gráfica Msi Radeon Rx 5700 Xt 8gb Gddr6 256-bit Dp/h"]);
-    expect(kept("motherboard:a320", "MLA1692", ["Mother Amd Asus A320m-r Pro Wifi Bluetooth Am4 Ryzen", "Mother Pc Compatible Con A520g562 Ryzen Am4 Ddr4", "Mother Am4 Msi A520m-a Pro"])).toEqual(["Mother Amd Asus A320m-r Pro Wifi Bluetooth Am4 Ryzen"]);
+    // La que nombra un procesador se descarta: puede venir con él.
+    expect(
+      kept("motherboard:a320", "MLA1692", [
+        "Mother Amd Asus A320m-r Pro Wifi Bluetooth Am4 Ryzen",
+        "Motherboard Asus Prime A320m-k Am4 Ddr4 Usb 3.0 Hdmi A320 Color Negro",
+        "Mother Pc Compatible Con A520g562 Ryzen Am4 Ddr4",
+        "Mother Am4 Msi A520m-a Pro",
+      ])
+    ).toEqual(["Motherboard Asus Prime A320m-k Am4 Ddr4 Usb 3.0 Hdmi A320 Color Negro"]);
     expect(kept("cpu:i7-13700kf", "MLM1693", ["Procesador Intel Core I7-13700kf 16 Núcleos (...", "Kit Intel Core I7-13700k Unlocked", "Pc Gamer Rtx 4060 Intel Core I7 13700kf Ram 32gb 1tb Ssd"])).toEqual(["Procesador Intel Core I7-13700kf 16 Núcleos (..."]);
   });
 });
