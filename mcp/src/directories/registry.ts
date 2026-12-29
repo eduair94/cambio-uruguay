@@ -405,7 +405,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Motos usadas",
     api: "/api/motos",
     page: "/motos-usadas-uruguay",
-    single: ["marca", "modelo", "cilindrada", "tipo", "combustible", "vendedor", "color", "dias", "fuente"],
+    single: ["dias"],
     filters: {
       marca: BRAND('marca ("honda", "royal-enfield")'),
       modelo: { hint: 'clave "marca-modelo" ("honda-cb-190")', slug: true, named: true },
@@ -519,7 +519,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Cortadoras de césped, tractores y robots",
     api: "/api/cortacesped",
     page: "/cortadoras-de-cesped-uruguay",
-    single: ["tipo", "motor", "estado", "corte", "hpMin", "fuente", "marca"],
+    single: ["hpMin"],
     filters: {
       tipo: ["cortadora", "tractor", "robot"],
       motor: ["nafta", "electrica", "bateria", "manual"],

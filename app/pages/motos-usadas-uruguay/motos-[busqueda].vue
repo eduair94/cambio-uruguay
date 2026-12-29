@@ -51,7 +51,14 @@
 
 <script setup lang="ts">
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
-import { MOTOS_PATH, motoAvisoPath, motoKeyValid, motoLongDate, motoName } from '~/utils/motos'
+import {
+  MOTOS_PATH,
+  motoAvisoPath,
+  motoFichaSlug,
+  motoKeyValid,
+  motoLongDate,
+  motoName,
+} from '~/utils/motos'
 import { MOTO_LANDINGS } from '~/utils/searchLandings/motos'
 
 // El directorio de motos usadas con un filtro puesto: /motos-usadas-uruguay/motos-honda.
@@ -69,12 +76,18 @@ const models = computed(() =>
   payload.value.facets.models
     .filter(model => model.count > 1 && motoKeyValid(model.value))
     .slice(0, 12)
-    .map(model => ({
-      to: `${MOTOS_PATH}/${model.value}`,
-      href: `${MOTOS_PATH}/${model.value}`,
-      label: model.label,
-      meta: `${model.count.toLocaleString('es-UY')} avisos`,
-    }))
+    .map(model => {
+      const slug = motoFichaSlug({
+        marketSlug: model.value,
+        fuel: model.electric ? 'electrica' : null,
+      })
+      return {
+        to: `${MOTOS_PATH}/${slug}`,
+        href: `${MOTOS_PATH}/${slug}`,
+        label: model.label,
+        meta: `${model.count.toLocaleString('es-UY')} avisos`,
+      }
+    })
 )
 
 useSearchLandingSeo({

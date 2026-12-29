@@ -140,14 +140,14 @@ export const MOTO_LANDINGS: readonly SearchLanding[] = Object.freeze([
     'Motos eléctricas usadas',
     { combustible: 'electrica' },
     'Motos y scooters eléctricos usados. Lo que vale es la batería: preguntá cuántos kilómetros hace hoy con una carga, si se puede sacar para cargarla adentro y cuánto sale una nueva.',
-    ['moto electrica', 'scooter electrico', 'ciclomotor electrico']
+    ['moto electrica', 'ciclomotor electrico']
   ),
   moto(
     'scooter',
     'Scooters usados',
     { tipo: 'scooter' },
     'Scooters usados, a nafta y eléctricos: automáticos, con piso para apoyar los pies y lugar para el casco abajo del asiento. Fijate en la correa de transmisión, que es lo primero que se gasta.',
-    ['scooter', 'scooters', 'moto automatica']
+    ['moto automatica']
   ),
   moto(
     'enduro',

@@ -3145,6 +3145,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         keywords: [
           'monopatin electrico uruguay',
           'precio monopatin electrico',
+          'scooter electrico',
           'scooter electrico uruguay',
           'patinete electrico uruguay',
           'monopatin electrico usado',
@@ -4188,6 +4189,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         fresh: true,
         keywords: [
           'precio celular uruguay',
+          'celular usado uruguay',
           'cuanto sale un iphone en uruguay',
           'precio iphone uruguay',
           'precio samsung uruguay',
@@ -6976,7 +6978,7 @@ function topicWords(tokens: readonly string[]): readonly string[] {
 }
 
 /** "tarifas" also finds "tarifa", "jubilaciones" also finds "jubilación". */
-function singular(token: string): string {
+export function singular(token: string): string {
   if (token.length >= 7 && token.endsWith('es')) return token.slice(0, -2)
   return token.length >= 5 && token.endsWith('s') ? token.slice(0, -1) : token
 }

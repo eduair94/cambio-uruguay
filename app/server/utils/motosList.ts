@@ -44,13 +44,23 @@ async function motoFacet(
   prefixField?: string
 ): Promise<MotoFacet[]> {
   const rows = await model
-    .aggregate<{ _id: unknown; label?: unknown; prefix?: unknown; count: number }>([
+    .aggregate<{
+      _id: unknown
+      label?: unknown
+      prefix?: unknown
+      electric?: boolean
+      count: number
+    }>([
       { $match: match },
       {
         $group: {
           _id: `$${field}`,
           ...(labelField ? { label: { $first: `$${labelField}` } } : {}),
           ...(prefixField ? { prefix: { $first: `$${prefixField}` } } : {}),
+          // Un modelo que sólo se vende eléctrico no tiene ficha a nafta: enlazarla sería un 404.
+          ...(field === 'marketSlug'
+            ? { electric: { $min: { $eq: ['$fuel', 'electrica'] } } }
+            : {}),
           count: { $sum: 1 },
         },
       },
@@ -67,6 +77,7 @@ async function motoFacet(
           ? `${typeof row.prefix === 'string' ? `${row.prefix} ` : ''}${row.label}`
           : String(row._id),
       count: row.count,
+      ...(row.electric ? { electric: true as const } : {}),
     }))
 }
 

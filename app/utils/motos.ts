@@ -877,6 +877,8 @@ export interface MotoFacet {
   value: string
   label: string
   count: number
+  /** Sólo en los modelos: la ficha de sus avisos es la de la línea eléctrica (`motoFichaSlug`). */
+  electric?: true
 }
 
 export interface MotoFacets {

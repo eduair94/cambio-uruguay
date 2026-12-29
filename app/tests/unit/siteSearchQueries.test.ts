@@ -44,6 +44,23 @@ describe('el primer resultado es la página que contesta', () => {
     ['ddr5', '/computadoras-usadas-uruguay/memorias-ram'],
     ['aire acondicionado', '/equipar-casa-uruguay/productos/aire-acondicionado'],
     ['televisor', '/equipar-casa-uruguay/productos/tv'],
+    // El directorio entero antes que sus páginas con un filtro, salvo que la búsqueda diga el filtro.
+    ['motos', '/motos-usadas-uruguay'],
+    ['moto usada', '/motos-usadas-uruguay'],
+    ['motos honda', '/motos-usadas-uruguay/motos-honda'],
+    ['moto electrica', '/motos-usadas-uruguay/motos-electricas'],
+    ['cortacesped', '/cortadoras-de-cesped-uruguay'],
+    ['cortadora de cesped', '/cortadoras-de-cesped-uruguay'],
+    ['tractor', '/cortadoras-de-cesped-uruguay/tractores'],
+    ['robot cortacesped', '/cortadoras-de-cesped-uruguay/robots'],
+    ['celulares', '/celulares-uruguay'],
+    ['celular usado', '/celulares-uruguay'],
+    ['celulares samsung', '/celulares-uruguay/celulares-samsung'],
+    ['iphone', '/celulares-uruguay/celulares-iphone'],
+    ['scooter electrico', '/monopatines-electricos-uruguay'],
+    // Una marca de autos y de motos es primero un auto: lo dice el orden de los directorios.
+    ['honda', '/autos-usados-uruguay?q=honda'],
+    ['bmw', '/autos-usados-uruguay?q=bmw'],
   ])('%s → %s', (query, path) => {
     expect(searchSiteNav(query, 3)[0]?.path).toBe(path)
   })

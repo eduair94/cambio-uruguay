@@ -7,12 +7,14 @@
 //
 // PURE module.
 import { directorySearch, type DirectoryLink } from './searchDirectories'
-import { searchLandingDirectory } from './searchLandings/core'
+import { SEARCH_LANDINGS } from './searchLandings/all'
+import { searchLandingDirectory, type SearchLanding } from './searchLandings/core'
 import {
   fold,
   makeDoc,
   mergeResults,
   scoreDocs,
+  singular,
   type SearchDoc,
   type SearchResult,
 } from './siteNav'
@@ -63,22 +65,63 @@ export function pickPlaces(results: readonly SearchResult[], limit: number): Sea
   return [...out, ...rest.slice(0, limit - out.length)]
 }
 
+/** Said of anything for sale: it names neither a directory nor a filter («celular usado»). */
+const SALE_WORDS = new Set(
+  'uruguay comprar compra vendo venta precio usado usada segunda mano nuevo nueva de del la el en a y'
+    .split(' ')
+    .map(singular)
+)
+const wordsOf = (text: string) =>
+  fold(text)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map(singular)
+const contentWords = (text: string) => wordsOf(text).filter(word => !SALE_WORDS.has(word))
+
+/** The query asks for this search page and not for its directory: it says its filters or its name. */
+function namesLanding(query: string, landing: SearchLanding, hubTitle: string): boolean {
+  const asked = new Set(wordsOf(query))
+  const known = new Set([...asked, ...wordsOf(hubTitle)])
+  return (
+    wordsOf(Object.values(landing.filters).join(' ')).every(word => asked.has(word)) ||
+    contentWords(landing.name).every(word => known.has(word)) ||
+    !!landing.keywords?.some(keyword => fold(keyword) === fold(query))
+  )
+}
+
+const LANDING_BY_PATH = new Map(SEARCH_LANDINGS.map(landing => [landing.path, landing]))
+
 /**
- * The same rule for the search pages of a directory. «motos» names all of them, so the directory goes
- * before «Motos Honda usadas»; «motos honda» is not in its title, and there the search page wins.
+ * The same rule for the search pages of a directory. «motos» and «cortacésped» name all of them, by
+ * the title of the directory or by its keywords, so the directory goes before «Motos Honda usadas»;
+ * «motos honda» names one, and there the search page wins.
  */
 function directoriesFirst(query: string, results: readonly SearchResult[]): SearchResult[] {
   const byPath = new Map(results.map(result => [result.doc.to, result]))
-  const words = fold(query).split(/\s+/).filter(Boolean)
+  const words = contentWords(query)
   return results.map(result => {
-    const directory = result.doc.to && searchLandingDirectory(result.doc.to)
-    if (!directory || directory === result.doc.to) return result
-    const hub = byPath.get(directory)
-    if (!hub) return result
-    const title = fold(hub.doc.title).split(/\s+/)
-    if (!words.every(word => title.some(part => part.startsWith(word)))) return result
+    const landing = LANDING_BY_PATH.get(result.doc.to ?? '')
+    const hub = landing && byPath.get(searchLandingDirectory(landing.path))
+    if (!hub || hub === result || namesLanding(query, landing, hub.doc.title)) return result
+    const hubWords = wordsOf(`${hub.doc.title} ${hub.doc.keywords.join(' ')}`)
+    if (!words.every(word => hubWords.some(part => part.startsWith(word)))) return result
     return { ...result, score: Math.min(result.score, hub.score - 1, PLACE_SCORE_MAX) }
   })
+}
+
+/**
+ * «honda» is a car before it is a motorbike, and the order of the directories says so. A search page
+ * of a directory that is not the first one would put the motorbikes back on top.
+ */
+function withoutLesserLandings(
+  results: readonly SearchResult[],
+  links: readonly DirectoryLink[]
+): SearchResult[] {
+  const lesser = new Set(links.slice(1).map(link => link.path))
+  lesser.delete(links[0]?.path ?? '')
+  return results.filter(
+    ({ doc }) => !LANDING_BY_PATH.has(doc.to ?? '') || !lesser.has(searchLandingDirectory(doc.to!))
+  )
 }
 
 export const placeRow = ({ doc, score, suggestion }: SearchResult): PlaceRow => ({
@@ -124,10 +167,11 @@ export function siteSearch(
   fromPath?: string
 ): SiteSearch {
   if (!query.trim()) return { results: [], suggestion: false, directories: [], deadEnd: false }
-  const found = mergeResults(directoriesFirst(query, scoreDocs(query, docs)), places)
-  const suggestion = found.some(result => result.suggestion)
   const { basis, links } = directorySearch(query, fromPath)
   const named = basis === 'query'
+  const pages = directoriesFirst(query, scoreDocs(query, docs))
+  const found = mergeResults(named ? withoutLesserLandings(pages, links) : pages, places)
+  const suggestion = found.some(result => result.suggestion)
 
   if (found.length && !suggestion) {
     const about = fold(query)
