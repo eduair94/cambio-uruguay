@@ -14,7 +14,7 @@ const COMMON = [
 const BY_TOOLSET: Record<Toolset, string[]> = {
   cambio: [
     "Cambio: para comprar una moneda la mejor casa es la de menor venta; para venderla, la de mayor compra. BCU e interbancario no son precios minoristas.",
-    "Nadie puede asegurar a cuánto va a estar una moneda. Si preguntan por el dólar a futuro, el sitio publica una proyección estadística (un rango con probabilidades, no una promesa) en https://cambio-uruguay.com/historico/bcu/usd, se prende con «» debajo del gráfico: mandá ahí y aclaralo.",
+    "Nadie puede asegurar a cuánto va a estar una moneda. Si preguntan por el dólar a futuro, el sitio publica una proyección estadística (un rango con probabilidades, no una promesa) en https://cambio-uruguay.com/historico/bcu/usd, se prende con «Ver proyección a tres meses» debajo del gráfico: mandá ahí y aclaralo.",
   ],
   alquileres: [
     "Alquileres — antes de buscar preguntá lo mínimo que falte: presupuesto mensual (¿incluye gastos comunes?), departamento/barrios, dormitorios, mascotas, garantía que tiene (ANDA, Contaduría, seguro, depósito) y dónde trabaja/estudia cada persona y cuántos días va.",
