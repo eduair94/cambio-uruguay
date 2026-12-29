@@ -31,10 +31,25 @@ export class UserInputError extends Error {
   }
 }
 
+/**
+ * "From 50.000 to 10.000": the site drops both ends of such a range and answers with everything, which
+ * reads as if it all matched. A minimum is paired with its maximum by name (priceMinUsd, priceMaxUsd).
+ */
+export function refuseInvertedRanges(input: object): void {
+  const values = input as Record<string, unknown>;
+  for (const [key, min] of Object.entries(values)) {
+    const other = key.replace(/min(?=[A-Z]|$)/, "max").replace(/Min(?=[A-Z]|$)/, "Max");
+    const max = values[other];
+    if (other !== key && typeof min === "number" && typeof max === "number" && min > max)
+      throw new UserInputError(`${key} es mayor que ${other}: revisá el rango.`);
+  }
+}
+
 /** Wrap a handler so failures come back as MCP tool errors instead of protocol errors. */
 export function safe<I>(fn: (input: I) => Promise<ToolOutput>) {
   return async (input: I) => {
     try {
+      if (input && typeof input === "object") refuseInvertedRanges(input);
       return toolResult(await fn(input));
     } catch (error) {
       return toolError(error);

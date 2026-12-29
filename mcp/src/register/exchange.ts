@@ -4,11 +4,10 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { CambioApi } from "../api.js";
-import { bestHouseText, evolutionText, housesText, newsText, ratesText } from "../ratesText.js";
+import { bestHouseText, convertText, evolutionText, housesText, newsText, ratesText } from "../ratesText.js";
 import { bestHouse, convert, dailySummary, getEvolution, getNews, getRates, listHouses } from "../tools.js";
 import { READ_ONLY } from "./annotations.js";
 
-const fmt = (n: number, d = 2) => Number(n).toLocaleString("es-UY", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /** Wrap any value as an MCP tool result with text + structured payload. */
 function ok(text: string, structuredContent: Record<string, unknown>) {
@@ -66,7 +65,7 @@ export function registerExchange(server: McpServer, api: CambioApi): void {
     },
     async ({ amount, from, to }) => {
       const r = await convert(api, { amount, from, to });
-      return ok(`${fmt(amount, 2)} ${r.from} = ${fmt(r.result, 2)} ${r.to}  (${r.path})`, r as unknown as Record<string, unknown>);
+      return ok(convertText(r), r as unknown as Record<string, unknown>);
     }
   );
 

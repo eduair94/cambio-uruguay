@@ -5,7 +5,7 @@
 
 import { DEPARTMENTS } from "../register/departments.js";
 import { fmt, fold, matchesWords, siteUrl, slugify, type QueryValue } from "../format.js";
-import { UserInputError, type ToolOutput } from "../output.js";
+import { refuseInvertedRanges, UserInputError, type ToolOutput } from "../output.js";
 import { resolveNear } from "../rentals/search.js";
 import { TTL, type SiteApi } from "../site.js";
 import { DISCOUNT_FILTERS, DISCOUNT_LABEL, searchDiscounts } from "./discounts.js";
@@ -132,7 +132,8 @@ export function directoryParams(directory: Directory, input: DirectorySearchInpu
     params[directory.department!.key] = directory.department!.as === "slug" ? slugify(name) : name;
   }
   const { minPrice, maxPrice } = input;
-  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) throw new UserInputError("minPrice es mayor que maxPrice: revisá el rango.");
+  refuseInvertedRanges(input);
+  refuseInvertedRanges(params);
   if (minPrice !== undefined || maxPrice !== undefined) {
     if (!directory.price) refuse("precio");
     if (minPrice !== undefined) params[directory.price!.min!] = minPrice;
