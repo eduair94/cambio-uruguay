@@ -81,6 +81,11 @@ distinto y nueve etiquetas traducidas con otro sustantivo que su hermana. El age
 `contexto/verificadas.json`; `entregar` lo pasa a `verificadas.jsonl` (haya PR o no) y `preparar` deja
 el resumen en `contexto/verificadas.txt`, la página verificada hace más tiempo arriba: así rota.
 
+**Vigilancias** (desde el 28/12/2026). Datos que van a cambiar sin fecha conocida: cada corrida `mejora` lee la
+fuente oficial y, si el cambio ocurrió, corrige todas las páginas en el PR del día, sin esperar a nadie. Hoy hay
+una: el registro de identidad de la Aduana para la franquicia, voluntario hasta que la Aduana comunique lo
+contrario. Se agregan y se sacan en `prompt.md`, sección «Vigilancias».
+
 ## Instalación y operación
 
 ```powershell
