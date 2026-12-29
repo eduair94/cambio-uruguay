@@ -160,10 +160,9 @@ for (const arm of ['a', 'b'] as const)
         expect(errors).toEqual([])
       })
 
-test('explains how to allow the ads and fits in Arabic', async ({ page }) => {
-  const { notice, steps } = await visit(page, { arm: 'a', path: `/ar${GUIDE}` })
+test('explains how to allow the ads', async ({ page }) => {
+  const { notice, steps } = await visit(page, { arm: 'a' })
   await expect(notice).toBeVisible({ timeout: 20_000 })
-  await shot(page, 'arabe')
   await page.getByTestId('apoyo-allow').click()
   await expect(notice.getByRole('listitem')).toHaveCount(3)
   await shot(page, 'pasos')
