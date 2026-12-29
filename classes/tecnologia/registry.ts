@@ -329,7 +329,7 @@ const CUATRICICLO_INCLUDE = union(
 
 /** Not a working quad for sale. A trade-in, a fresh service or spare parts in the box do not disqualify it. */
 const CUATRICICLO_NOT_FOR_SALE =
-  /\b(?:alquiler|alquilo|compro|busco|reparacion(?:es)?|servicio tecnico|no funciona|no anda|no prende|no enciende|(?<!sin )fallas?|reparar|para (?:piezas|repuestos?)|(?<!nada )rot[oa]s?|por partes|para desarme|chatarra|danad[oa]|juguetes?|miniatura|llavero|stickers?|calcomania|vinilo)\b|^(?:permuto|lote|service|taller)\b/;
+  /\b(?:alquiler|alquilo|compro|busco|reparacion(?:es)?|servicio tecnico|no funciona|no anda|no prende|no enciende|(?<!sin )fallas?|reparar|para (?:piezas|repuestos?)|(?<!nada )(?:rot[oa]s?|rompio)|por partes|para desarme|chatarra|danad[oa]|juguetes?|miniatura|llavero|stickers?|calcomania|vinilo)\b|^(?:permuto|lote|service|taller)\b/;
 /** What may go before a part: «Vendo cubiertas…», «4 cubiertas…». */
 const QUAD_PART_LEAD = "(?:(?:vendo|se vende|venta|oferta|liquido|remato|juego|par|de|nuev[oa]s?|usad[oa]s?|original(?:es)?|combo|x|\\d+) )*";
 /**
@@ -355,7 +355,7 @@ const CUATRICICLOS: EquiparCategory = {
   usedNote: "Pedí verlo arrancar en frío y probá la 4x4 antes de pagar.",
   variants: [
     // Before the rest: «mini cuatriciclo 50 cc» costs a tenth of a farm one.
-    { key: "infantil", label: "Infantiles", match: /\b(?:infantil(?:es)?|nin[oa]s?|mini (?:cuatri\w*|quad|atv)|(?:49|50) ?cc)\b/, rank: 3 },
+    { key: "infantil", label: "Infantiles", match: /\b(?:infantil(?:es)?|nin(?:[oa]s?)?|mini (?:cuatri\w*|quad|atv)|(?:49|50) ?cc)\b/, rank: 3 },
     { key: "utv", label: "UTV", match: UTV, rank: 2 },
     { key: "cuatriciclo", label: "Cuatriciclos", fallback: true, rank: 1 },
   ],

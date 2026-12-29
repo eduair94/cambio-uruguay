@@ -57,12 +57,22 @@ export function belowTecnologiaFloor(row: Pick<EquiparListingRow, "category" | "
   return floor !== undefined && row.priceUyu / usdUyu < floor;
 }
 
+/** A machine of 300 cc or more: the cheapest real one asked US$ 6.500 on 29/12/2026. */
+const BIG_QUAD = { cc: 300, floorUsd: 2000 } as const;
+/**
+ * «CF MOTO 850» at «$ 11.800» is dollars Facebook filed as pesos. The amount is above what
+ * classes/retail/fbCurrency.ts reads as dollars, so the row is kept out of the list, not corrected.
+ */
+const dollarsReadAsPesos = (row: EquiparListingRow, cc: number | null | undefined, usdUyu: number): boolean =>
+  row.category === "cuatriciclo" && row.currency === "UYU" && (cc ?? 0) >= BIG_QUAD.cc && row.priceUyu / usdUyu < BIG_QUAD.floorUsd;
+
 /** The row with its model, its brand and what its title says; null under the price floor. */
 export function enrichTecnologiaRow(row: EquiparListingRow, usdUyu: number): TecnologiaListingRow | null {
   if (belowTecnologiaFloor(row, usdUyu)) return null;
   const model = tecnologiaModel(row.category, row.title);
   // Mercado Libre's card brings no brand and a shop often declares itself: the model settles it.
   const brand = model?.brand ?? tecnologiaBrand(row.category, row.title) ?? (row.brandKey === norm(row.sellerName) ? "" : row.brand);
+  const specs = tecnologiaSpecs(row.category, row.title);
   const discount = row.listPrice && row.listPrice > row.price ? Math.round((1 - row.price / row.listPrice) * 100) : 0;
   return {
     ...row,
@@ -70,7 +80,8 @@ export function enrichTecnologiaRow(row: EquiparListingRow, usdUyu: number): Tec
     brandKey: norm(brand),
     model: model?.key ?? "",
     modelLabel: model?.label ?? "",
-    specs: tecnologiaSpecs(row.category, row.title),
+    specs,
+    suspect: row.suspect || dollarsReadAsPesos(row, specs?.cc, usdUyu),
     department: row.location ? canonicalDepartment(row.location) || null : null,
     discountPct: discount >= 3 && discount <= 80 ? discount : null,
   };
