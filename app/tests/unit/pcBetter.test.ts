@@ -307,7 +307,29 @@ describe('las piezas sin índice', () => {
     expect(ask([own], [disk('nvme', 256, 30), disk('hdd', 2000, 45)])!.picks).toEqual([])
     expect(ask([own], [disk('ssd', 512, 45)])!.picks).toEqual([])
   })
-  it('un grupo de discos de varios tamaños vale por el menor', () => {
+  it('entre dos NVMe avisa que puede ser más lento, y sin uso no es «lo mismo»', () => {
+    const own = [{ ...disk('nvme', 1000, 235), ...used }, disk('nvme', 1000, 179)]
+    expect(ask(own, [], 'used')!.picks[0]).toMatchObject({
+      gain: { kind: 'new', exact: false },
+      watch: [{ id: 'speed' }],
+    })
+    expect(pcBetterForOffer(pcBetterPool(own), own[0]!)?.but).toBe('speed')
+    // Marketplace la guarda como usada y el aviso dice que es nueva.
+    for (const [title, hint] of [
+      ['SN850X 1TB NVMe nuevo sellado', false],
+      ['SN850X 1TB NVMe como nuevo', true],
+    ] as const)
+      expect(!!pcBetterForOffer(pcBetterPool(own), { ...own[0]!, title })).toBe(hint)
+  })
+  it('un «SSD M.2» a secas puede ser SATA: no se lo recomienda como NVMe', () => {
+    const own = disk('ssd', 480, 50)
+    const bare = { ...disk('nvme', 512, 20), title: 'SSD M.2 512 GB' }
+    expect(ask([own], [bare])!.picks).toEqual([])
+    // Y uno SATA en formato M.2 avisa el conector.
+    const sata = { ...disk('ssd', 1000, 45), title: 'Walram 1TB M.2 NGFF' }
+    expect(ask([own], [sata])!.picks[0]!.watch).toEqual([{ id: 'm2' }])
+  })
+  it('un grupo de discos de varios tamaños vale por el que tiene ese precio', () => {
     const big = offer('storage:hdd:4000', 'Disco HDD 4 TB o más', 900, null, {
       driveType: 'hdd',
       gb: 16_000,
@@ -317,6 +339,9 @@ describe('las piezas sin índice', () => {
       gb: 4000,
     })
     expect(ask([big, four], [])!.base.facts.gb).toBe(4000)
+    expect(ask([big, four], [], 'new', 850)!.base.facts.gb).toBe(16_000)
+    // Una de 4 TB no es la misma que la usada de 16.
+    expect(ask([{ ...big, ...used }, four], [], 'used')!.picks).toEqual([])
   })
   it('fuente: más watts sólo si está certificada', () => {
     const psu = (watts: number, price: number, certified: boolean) =>

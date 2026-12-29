@@ -48,8 +48,8 @@ export type PcGain =
   | { kind: 'times'; amount: number }
   | { kind: 'much' }
   | { kind: 'same' }
-  /** Lo mismo que se mira usado, sin uso. */
-  | { kind: 'new' }
+  /** La que se mira usada, sin uso. `exact`: el mismo modelo; si no, el mismo tipo y la misma capacidad. */
+  | { kind: 'new'; exact: boolean }
   | { kind: 'gb'; amount: number; from: number }
   /** Más rápido; `gb` si además trae más lugar. */
   | { kind: 'drive'; to: 'ssd' | 'nvme'; from: 'hdd' | 'ssd'; gb: number | null }
@@ -75,6 +75,8 @@ export type PcWatch =
   | { id: 'graphics-less' }
   | { id: 'cooler' }
   | { id: 'm2' }
+  /** Los dos son NVMe: el título casi nunca dice de qué generación. */
+  | { id: 'speed' }
 
 /** Por qué está en la lista. */
 export type PcPickTag = 'top' | 'fits' | 'cheapest' | 'new' | 'same' | 'used' | 'stretch'
@@ -131,8 +133,8 @@ export interface PcBetterHint {
   condition: 'new' | 'used'
   priceUsd: number
   gain: PcGain
-  /** Lo que no se puede callar en una línea: otra mother, menos memoria o un cable de la fuente. */
-  but: 'board' | 'vram' | 'cable' | null
+  /** Lo que no se puede callar en una línea: otra mother, menos memoria, un cable o menos velocidad. */
+  but: 'board' | 'vram' | 'cable' | 'speed' | null
 }
 
 const isX3d = (label: string) => /\dX3D\b/i.test(label)
@@ -284,6 +286,11 @@ function vramSizes(offers: readonly PcStoredOffer[]): Map<string, Set<number>> {
   return sizes
 }
 
+/** «SSD M.2 128 GB» puede ser SATA: sin nada que diga que es NVMe no se lo recomienda como tal. */
+const NVME_WORDS = /nvme|\bnve\b|pci|pcle|\bgen ?[345]|\bnv\d|\bsn ?\d{3}/i
+const maybeSata = ({ facts, title }: PcStoredOffer) =>
+  facts.driveType === 'nvme' && !NVME_WORDS.test(title)
+
 /** El aviso usable más barato de cada pieza y estado, y las memorias de cada placa. */
 export interface PcBetterPool {
   cheapest: PcStoredOffer[]
@@ -297,6 +304,7 @@ export function pcBetterPool(offers: readonly PcStoredOffer[]): PcBetterPool {
   for (const offer of offers) {
     // Sin mediana de su mismo estado no hay contra qué saber si ese precio es de verdad.
     if (!pcComparable(offer.role) || !pcUsable(offer) || !offer.medianUsd) continue
+    if (maybeSata(offer)) continue
     const key = `${offer.slug}|${offer.condition}|${offer.facts.certified ? 1 : 0}`
     const row = best.get(key)
     if (!row || offer.priceUsd < row.priceUsd) best.set(key, offer)
@@ -360,8 +368,11 @@ function watchOf(
     }
     if (!facts.coolerIncluded && base.facts.coolerIncluded) out.push({ id: 'cooler' })
   }
-  if (base.role === 'storage' && facts.driveType === 'nvme' && base.facts.driveType !== 'nvme')
-    out.push({ id: 'm2' })
+  if (base.role === 'storage') {
+    if (facts.driveType === 'nvme' && base.facts.driveType === 'nvme') out.push({ id: 'speed' })
+    else if (facts.driveType === 'nvme') out.push({ id: 'm2' })
+    else if (/\bm\.? ?2\b|ngff/i.test(offer.title)) out.push({ id: 'm2' })
+  }
   return out
 }
 
@@ -460,7 +471,8 @@ export function pcBetterThan(pool: PcBetterPool, base: PcBetterBase): PcBetterAn
     add(better.filter(row => fitsSameBoard(base.facts, row.offer.facts)).sort(bestFirst)[0], 'fits')
   add([...better].sort(cheapestFirst)[0], 'cheapest')
   // La misma sin uso, por lo que piden por la usada.
-  if (unused[0]) add({ offer: unused[0], gain: { kind: 'new' } }, 'new')
+  if (unused[0])
+    add({ offer: unused[0], gain: { kind: 'new', exact: pcScoredRole(base.role) } }, 'new')
   if (!picks.length)
     add(
       sameState
@@ -496,6 +508,10 @@ export function pcBetterThan(pool: PcBetterPool, base: PcBetterBase): PcBetterAn
   }
 }
 
+/** Marketplace guarda todo como usado, y algunos avisos son de una nueva. */
+const saysUnused = (title: string) =>
+  /(?<!(?:como|casi|semi)[ -]?)\b(?:nuev[oa]s?|sellad[oa]s?|sin uso)\b/i.test(title)
+
 /** Una oferta como punto de partida: la tarjeta del directorio. */
 export function pcBetterForOffer(pool: PcBetterPool, offer: PcOffer): PcBetterHint | null {
   if (!pcComparable(offer.role) || !pcUsable(offer)) return null
@@ -513,7 +529,11 @@ export function pcBetterForOffer(pool: PcBetterPool, offer: PcOffer): PcBetterHi
   const says = (pick: PcBetterPick, ...ids: PcWatch['id'][]) =>
     pick.watch.some(item => ids.includes(item.id))
   // En una línea no entra «y además necesitás una placa de video»: ésa no se ofrece.
-  const whole = picks.filter(pick => !says(pick, 'graphics', 'graphics-less'))
+  const whole = picks.filter(
+    pick =>
+      !says(pick, 'graphics', 'graphics-less') &&
+      !(pick.gain.kind === 'new' && saysUnused(offer.title))
+  )
   // Al que ya tiene la mother le sirve la que entra; si no hay, la que más rinde.
   const found = whole.find(pick => pick.tag === 'fits') ?? whole[0]
   if (!found?.path || found.gain.kind === 'same') return null
@@ -532,9 +552,16 @@ export function pcBetterForOffer(pool: PcBetterPool, offer: PcOffer): PcBetterHi
         ? 'vram'
         : found.watch.some(item => item.id === 'psu' && item.cable)
           ? 'cable'
-          : null,
+          : says(found, 'speed')
+            ? 'speed'
+            : null,
   }
 }
+
+const nearestTo = (usd: number, offers: readonly PcStoredOffer[]): PcStoredOffer =>
+  offers.reduce((best, offer) =>
+    Math.abs(offer.priceUsd - usd) < Math.abs(best.priceUsd - usd) ? offer : best
+  )
 
 /**
  * Un modelo como punto de partida, al precio que se diga o al más barato de los que cierran.
@@ -548,11 +575,8 @@ export function pcBetterForModel(
 ): PcBetterAnswer | null {
   const first = offers[0]
   if (!first || !pcComparable(first.role)) return null
-  let cheapest: PcStoredOffer | null = null
-  for (const offer of offers)
-    if (offer.condition === condition && pcUsable(offer))
-      if (!cheapest || offer.priceUsd < cheapest.priceUsd) cheapest = offer
-  const price = priceUsd ?? cheapest?.priceUsd ?? null
+  const own = offers.filter(offer => offer.condition === condition && pcUsable(offer))
+  const price = priceUsd ?? (own.length ? Math.min(...own.map(offer => offer.priceUsd)) : null)
   if (!price) return null
   const key = pcModelKey(first)
   // Los datos del modelo, no los de un aviso: lo que no todos dicen igual no se afirma.
@@ -561,10 +585,8 @@ export function pcBetterForModel(
     vramGb: pcAgreed(offers.map(offer => offer.facts.vramGb)),
     certified: false,
     coolerIncluded: offers.some(offer => offer.facts.coolerIncluded),
-    // «4 TB o más» junta discos de 4 a 16 TB: sólo se sabe que tiene, por lo menos, el menor.
-    ...(first.role === 'storage' && {
-      gb: Math.min(...offers.map(offer => offer.facts.gb ?? Infinity)),
-    }),
+    // «4 TB o más» junta discos de 4 a 16 TB: se mira el que se vende a ese precio.
+    ...(first.role === 'storage' && { gb: nearestTo(price, own.length ? own : offers).facts.gb }),
   }
   return pcBetterThan(pool, {
     key,

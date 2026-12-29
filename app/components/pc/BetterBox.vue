@@ -254,10 +254,16 @@ const verdict = computed(() => {
       color: undefined,
       text: 'Escribí cuánto te piden y buscamos otra mejor por esa plata.',
     }
-  if (view.picks[0]?.gain.kind === 'new')
-    return { ...YES, text: 'Sí: por esa plata se consigue lo mismo sin uso' }
+  const first = view.picks[0]?.gain
+  if (first?.kind === 'new')
+    return {
+      ...YES,
+      text: first.exact
+        ? 'Sí: por esa plata se consigue lo mismo sin uso'
+        : 'Sí: por esa plata hay otra del mismo tipo y capacidad, sin uso',
+    }
   if (view.picks.length)
-    return view.picks[0]!.gain.kind === 'same'
+    return first!.kind === 'same'
       ? { ...YES, text: 'Hay algo que rinde parecido y cuesta menos' }
       : { ...YES, text: 'Sí, hay algo mejor por esa plata' }
   if (view.used.length)

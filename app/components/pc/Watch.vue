@@ -54,7 +54,10 @@
       <template v-else-if="item.id === 'cooler'"
         >El aviso no dice que traiga cooler: sumalo a la cuenta.</template
       >
-      <template v-else>La mother tiene que tener un conector M.2 para NVMe.</template>
+      <template v-else-if="item.id === 'speed'"
+        >Puede ser más lento: compará la generación PCIe de los dos.</template
+      >
+      <template v-else>Va en un conector M.2: fijate que tu mother lo tenga.</template>
     </li>
   </BulletList>
 </template>

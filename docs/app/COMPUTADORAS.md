@@ -745,9 +745,12 @@ rendimiento. Reglas, todas por un caso real:
 El consejo depende de leer bien la pieza: en una placa suelta la memoria vale en cualquier lugar del título
 (`withTitleVram`, sólo una con la que ese modelo salió de fábrica), un disco suelto es NVMe si el título lo dice en
 cualquier lado y SATA si dice «M.2 SATA» (`looseDrive`), y una placa externa Thunderbolt no es una placa de video.
+Un «SSD M.2» a secas puede ser SATA: figura como NVMe en la lista y no se recomienda. En discos, memorias y fuentes
+una página junta varios modelos, así que «sin uso» se dice «del mismo tipo y capacidad» y entre dos NVMe se avisa que
+puede ser más lento. «4 TB o más» se compara con el tamaño del aviso que tiene ese precio.
 
 La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForOffer`) y, si corresponde, «Va en otra
-mother», «Puede traer menos memoria» o «Pide un cable de la fuente»; el «Cambiar» del armador no.
+mother», «Puede traer menos memoria», «Pide un cable de la fuente» o «Puede ser más lento»; el «Cambiar» del armador no.
 
 Se indexan las piezas con 20 avisos y los modelos con 8 y un precio claro (`pcModelIndexable`, el mismo piso que usa
 el sitemap). Leyendo las comparaciones de las 5.583 ofertas reales se corrigieron quince niveles de

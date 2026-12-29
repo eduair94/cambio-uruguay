@@ -10,6 +10,7 @@
       <span v-if="better.but === 'board'">Va en otra mother.</span>
       <span v-else-if="better.but === 'vram'">Puede traer menos memoria.</span>
       <span v-else-if="better.but === 'cable'">Pide un cable de la fuente.</span>
+      <span v-else-if="better.but === 'speed'">Puede ser más lento.</span>
     </span>
   </NuxtLink>
 </template>

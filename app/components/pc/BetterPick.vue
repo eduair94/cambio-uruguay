@@ -6,7 +6,7 @@
   <article class="cu-surface better-pick" :data-testid="`pc-better-${pick.tag}`">
     <PcOfferSummary :offer="offer">
       <template #lead>
-        <p class="better-pick__tag">{{ TAGS[pick.tag] }}</p>
+        <p class="better-pick__tag">{{ tag }}</p>
       </template>
       <p class="better-pick__gain">
         <PcGain :gain="pick.gain" />
@@ -68,6 +68,11 @@ const TAGS: Readonly<Record<PcPickTag, string>> = {
   used: 'Si aceptás una usada',
   stretch: 'Con un poco más de plata',
 }
+const tag = computed(() =>
+  props.pick.gain.kind === 'new' && !props.pick.gain.exact
+    ? 'Del mismo tipo, sin uso'
+    : TAGS[props.pick.tag]
+)
 /** Sin el índice: comprimido, «46 de 100» al lado de «30 % más» parece un error. */
 const offer = computed(() => ({ ...props.pick.offer, score: null }))
 const target = computed(() => pcOfferTarget(props.pick.offer))
