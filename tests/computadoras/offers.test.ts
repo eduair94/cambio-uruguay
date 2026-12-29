@@ -105,6 +105,26 @@ describe("readOffers", () => {
     expect(read("DISCO DURO SEAGATE SKYHAWK AI 8TB 3.5 pulgadas SATA 7200 RPM")).toEqual([["storage", "Disco HDD 4 TB o más"]]);
   });
 
+  it("en el título de una placa suelta, la memoria vale aunque esté lejos del modelo", () => {
+    const slug = (title: string) => readOffers([input(title, { category: "MLU1658" })], 42).offers[0]?.slug;
+    expect(slug("Tarjeta Gráfica Gigabyte GeForce RTX 3060 GAMING OC 12G")).toBe("gpu:rtx-3060-12gb");
+    expect(slug("Tarjeta Gráfica Palit GeForce RTX 5060 Ti Infinity 3 OC 16GB")).toBe("gpu:rtx-5060-ti-16gb");
+    expect(slug("Tarjeta De Video Xfx Swift Rx 9060 Xt Oc Gaming Edition 8gb")).toBe("gpu:rx-9060-xt-8gb");
+    expect(slug("Tarjeta De Video Msi Geforce Gt 1030 4gd4 Lp Oc 4gb Ddr4 Low")).toBe("gpu:gt-1030-4gb");
+    // Lo que se pide a cambio no es de la placa, y una RTX 3060 nunca salió con 16.
+    expect(slug("Placa de video GT1030 ASUS (Vendo o permuto por 4gb RAM)")).toBe("gpu:gt-1030");
+    expect(slug("Placa de video RTX 3060 Gaming OC 16GB")).toBe("gpu:rtx-3060");
+  });
+
+  it("un disco suelto es NVMe si el título lo dice en cualquier lado, y un M.2 SATA no lo es", () => {
+    const slug = (title: string) => readOffers([input(title, { category: "MLU1672" })], 42).offers[0]?.slug;
+    expect(slug("Disco SSD Kingston Fury Renegade 1Tb con disipador M.2 NVMe PCIe 4.0")).toBe("storage:nvme:1000");
+    expect(slug("Disco Duro Interno Msi Spatium M450 1tb Pcie 4.0 Nvme M.2 V1")).toBe("storage:nvme:1000");
+    expect(slug("Disco SSD ADATA Ultimate SU650 480Gb M.2 SATA")).toBe("storage:ssd:512");
+    expect(slug("Disco Sólido Kingston Nv3 1tb M.2 2280")).toBe("storage:nvme:1000");
+    expect(slug("Disco SSD Kingston A400 480GB SATA")).toBe("storage:ssd:512");
+  });
+
   it("la potencia de una fuente también va en su modelo, y nunca dentro de un código más largo", () => {
     const watts = (title: string) => readOffers([input(title, { category: "MLU1695" })], 42).offers[0]?.facts.watts ?? null;
     expect(watts("FUENTE 80 PLUS UD850GM GOLD")).toBe(850);
@@ -187,6 +207,8 @@ describe("una pieza sola", () => {
       ["Mother B450 + Ryzen 5 3600", "motherboard"],
       ["Memoria DDR4 16GB ECC Registered", "ram"],
       ["Placa de video GTX 1060 no funciona", "gpu"],
+      ["GPU EXTERNA GIGABYTE AORUS RTX 3080 GAMING BOX 10GB THUNDERBOLT 3", "gpu"],
+      ["eGPU RTX 3080 ASUS ROG XG Mobile", "gpu"],
     ] as const) expect([title, isSinglePart(title, role)]).toEqual([title, false]);
     expect(isSinglePart("Ryzen 5 3600 + cooler Wraith", "cpu")).toBe(true);
     expect(isSinglePart("Motherboard Asus B550M-K compatible Ryzen 5000", "motherboard")).toBe(true);

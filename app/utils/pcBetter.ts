@@ -48,6 +48,8 @@ export type PcGain =
   | { kind: 'times'; amount: number }
   | { kind: 'much' }
   | { kind: 'same' }
+  /** Lo mismo que se mira usado, sin uso. */
+  | { kind: 'new' }
   | { kind: 'gb'; amount: number; from: number }
   /** Más rápido; `gb` si además trae más lugar. */
   | { kind: 'drive'; to: 'ssd' | 'nvme'; from: 'hdd' | 'ssd'; gb: number | null }
@@ -75,7 +77,7 @@ export type PcWatch =
   | { id: 'm2' }
 
 /** Por qué está en la lista. */
-export type PcPickTag = 'top' | 'fits' | 'cheapest' | 'same' | 'used' | 'stretch'
+export type PcPickTag = 'top' | 'fits' | 'cheapest' | 'new' | 'same' | 'used' | 'stretch'
 
 export interface PcBetterPick {
   tag: PcPickTag
@@ -129,8 +131,8 @@ export interface PcBetterHint {
   condition: 'new' | 'used'
   priceUsd: number
   gain: PcGain
-  /** Lo que no se puede callar en una línea: va en otra mother, o trae menos memoria. */
-  but: 'board' | 'vram' | null
+  /** Lo que no se puede callar en una línea: otra mother, menos memoria o un cable de la fuente. */
+  but: 'board' | 'vram' | 'cable' | null
 }
 
 const isX3d = (label: string) => /\dX3D\b/i.test(label)
@@ -140,6 +142,12 @@ const isWorkstation = (key: string) => /^gpu:(?:quadro|firepro|rtx-a\d|radeon-pr
 /** Las que se alimentan del slot: pasar a cualquier otra pide un cable de la fuente. */
 const SLOT_POWERED =
   /^gpu:(?:gt-\d+|gtx-(?:650|750|1050|1630|1650)|gtx-(?:750|1050)-ti|rx-(?:460|550|560|640|6400)|arc-a310|radeon-r7-2\d+|radeon-[4-7][3-6]\d0)$/
+
+/** La RTX 3050 de 6 GB va sin cable y la de 8 GB no: sin saber cuál es, se avisa. */
+const slotBase = (key: string, gb: number | null | undefined) =>
+  SLOT_POWERED.test(key) || (key === 'gpu:rtx-3050' && gb !== 8)
+const slotOffer = (key: string, gb: number | null | undefined) =>
+  SLOT_POWERED.test(key) || (key === 'gpu:rtx-3050' && gb === 6)
 
 const INTEL_CORE = [14, 17, 19, 21, 22, 23, 24, 25, 26, 26, 32, 36, 38, 39]
 const RYZEN_CORE: Readonly<Record<string, number>> = {
@@ -326,7 +334,7 @@ function watchOf(
       if (sizes.length > 1 && gb < sizes.at(-1)!)
         out.push({ id: 'vram-base', gb, name: base.name, sizes })
     }
-    const cable = SLOT_POWERED.test(base.key) && !SLOT_POWERED.test(pcModelKey(offer))
+    const cable = slotBase(base.key, from) && !slotOffer(pcModelKey(offer), gb)
     if (facts.needsWatts && (cable || facts.needsWatts > (base.facts.needsWatts ?? 0)))
       out.push({ id: 'psu', watts: facts.needsWatts, cable })
     if (base.condition === 'new' && facts.year && facts.year < PC_GPU_SUPPORTED_FROM)
@@ -397,6 +405,7 @@ export function pcBetterThan(pool: PcBetterPool, base: PcBetterBase): PcBetterAn
   }
   const all: Candidate[] = []
   const same: PcStoredOffer[] = []
+  const unused: PcStoredOffer[] = []
   for (const offer of pool.cheapest) {
     if (offer.role !== base.role || offer.priceUsd > base.priceUsd * STRETCH_PRICE) continue
     if (pcModelKey(offer) === base.key) {
@@ -406,13 +415,23 @@ export function pcBetterThan(pool: PcBetterPool, base: PcBetterBase): PcBetterAn
         sameThing(pool, base, offer)
       )
         same.push(offer)
+      if (
+        base.condition === 'used' &&
+        offer.condition === 'new' &&
+        offer.priceUsd <= limit &&
+        sameThing(pool, base, offer)
+      )
+        unused.push(offer)
       continue
     }
     const gain = gainOf(base, offer)
     if (gain) all.push({ offer, gain })
   }
   // Si se vende con distinta memoria, primero la de más: nadie pierde al cambiar.
-  same.sort((a, b) => (vramOf(pool, b) ?? 0) - (vramOf(pool, a) ?? 0) || a.priceUsd - b.priceUsd)
+  const moreMemory = (a: PcStoredOffer, b: PcStoredOffer) =>
+    (vramOf(pool, b) ?? 0) - (vramOf(pool, a) ?? 0) || a.priceUsd - b.priceUsd
+  same.sort(moreMemory)
+  unused.sort(moreMemory)
   const cheapestFirst = (a: Candidate, b: Candidate) =>
     a.offer.priceUsd - b.offer.priceUsd || worthOf(b.offer) - worthOf(a.offer)
   const bestFirst = (a: Candidate, b: Candidate) =>
@@ -440,7 +459,9 @@ export function pcBetterThan(pool: PcBetterPool, base: PcBetterBase): PcBetterAn
   if (base.role === 'cpu')
     add(better.filter(row => fitsSameBoard(base.facts, row.offer.facts)).sort(bestFirst)[0], 'fits')
   add([...better].sort(cheapestFirst)[0], 'cheapest')
-  if (!better.length)
+  // La misma sin uso, por lo que piden por la usada.
+  if (unused[0]) add({ offer: unused[0], gain: { kind: 'new' } }, 'new')
+  if (!picks.length)
     add(
       sameState
         .filter(
@@ -463,7 +484,7 @@ export function pcBetterThan(pool: PcBetterPool, base: PcBetterBase): PcBetterAn
           .slice(0, 1)
           .map(row => pick(row, 'used'))
       : []
-  const stretch = better.length
+  const stretch = picks.some(({ gain }) => gain.kind !== 'same')
     ? null
     : clear(sameState.filter(row => row.offer.priceUsd > limit)).sort(bestFirst)[0]
   return {
@@ -497,6 +518,8 @@ export function pcBetterForOffer(pool: PcBetterPool, offer: PcOffer): PcBetterHi
   const found = whole.find(pick => pick.tag === 'fits') ?? whole[0]
   if (!found?.path || found.gain.kind === 'same') return null
   const { path, name, gain } = found
+  const own = vramOf(pool, offer) ?? 0
+  const mayLoseMemory = found.watch.some(item => item.id === 'vram-ask' && item.sizes[0]! < own)
   return {
     path,
     name,
@@ -505,9 +528,11 @@ export function pcBetterForOffer(pool: PcBetterPool, offer: PcOffer): PcBetterHi
     priceUsd: found.offer.priceUsd,
     but: says(found, 'socket', 'board')
       ? 'board'
-      : says(found, 'vram', 'vram-base')
+      : says(found, 'vram', 'vram-base') || mayLoseMemory
         ? 'vram'
-        : null,
+        : found.watch.some(item => item.id === 'psu' && item.cable)
+          ? 'cable'
+          : null,
   }
 }
 
@@ -535,6 +560,7 @@ export function pcBetterForModel(
     ...first.facts,
     vramGb: pcAgreed(offers.map(offer => offer.facts.vramGb)),
     certified: false,
+    coolerIncluded: offers.some(offer => offer.facts.coolerIncluded),
     // «4 TB o más» junta discos de 4 a 16 TB: sólo se sabe que tiene, por lo menos, el menor.
     ...(first.role === 'storage' && {
       gb: Math.min(...offers.map(offer => offer.facts.gb ?? Infinity)),

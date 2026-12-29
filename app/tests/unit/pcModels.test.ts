@@ -235,11 +235,15 @@ describe('la búsqueda de un modelo', () => {
     ['SSD 480–512 GB', 'ssd 480gb'],
     ['SSD NVMe 1 TB', 'nvme 1 tb'],
     ['Fuente 650 W', 'fuente 650 watts'],
+    ['NVIDIA RTX 3060', '3060-12gb'],
+    ['16 GB DDR4', 'ddr4-16gb'],
+    ['Intel Core i5-12400F', 'i5-12400f'],
   ])('«%s» se encuentra con «%s»', (label, search) => {
     expect(pcModelMatches(label, search)).toBe(true)
   })
   it.each([
     ['NVIDIA RTX 3060', 'rtx 4060'],
+    ['NVIDIA RTX 4060', '3060-12gb'],
     ['NVIDIA RTX 3060', 'rx 3060 xt'],
     ['16 GB DDR4', '8gb ddr4'],
     ['SSD NVMe 1 TB', 'ssd 512gb'],

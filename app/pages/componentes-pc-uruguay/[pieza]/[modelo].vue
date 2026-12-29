@@ -40,8 +40,12 @@
       >
         <LinkRows :items="variants" />
         <p v-if="unsaid" class="cu-note cu-gap-above">
-          <template v-if="unsaid === 1">Hay un aviso más, que no dice cuánta trae.</template>
-          <template v-else>Hay {{ unsaid }} avisos más, que no dicen cuánta traen.</template>
+          <template v-if="unsaid === 1"
+            >Hay un aviso más, en el que no pudimos leer cuánta trae.</template
+          >
+          <template v-else
+            >Hay {{ unsaid }} avisos más, en los que no pudimos leer cuánta traen.</template
+          >
         </p>
       </PageSection>
 

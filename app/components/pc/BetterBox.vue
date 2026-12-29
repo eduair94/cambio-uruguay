@@ -254,6 +254,8 @@ const verdict = computed(() => {
       color: undefined,
       text: 'Escribí cuánto te piden y buscamos otra mejor por esa plata.',
     }
+  if (view.picks[0]?.gain.kind === 'new')
+    return { ...YES, text: 'Sí: por esa plata se consigue lo mismo sin uso' }
   if (view.picks.length)
     return view.picks[0]!.gain.kind === 'same'
       ? { ...YES, text: 'Hay algo que rinde parecido y cuesta menos' }
@@ -275,7 +277,7 @@ const bars = computed(() => {
   const base = answer.value?.base
   if (!base?.score) return []
   const rows = shown.value
-    .filter(pick => pick.offer.score && pick.gain.kind !== 'much')
+    .filter(pick => pick.offer.score && !['much', 'new'].includes(pick.gain.kind))
     .map(pick => ({
       id: pick.offer.id,
       base: false,

@@ -8,7 +8,8 @@
       ><span v-else>hay en venta:</span> <b translate="no">{{ better.name }}</b
       >, que <PcGain :gain="better.gain" />.
       <span v-if="better.but === 'board'">Va en otra mother.</span>
-      <span v-else-if="better.but === 'vram'">Trae menos memoria.</span>
+      <span v-else-if="better.but === 'vram'">Puede traer menos memoria.</span>
+      <span v-else-if="better.but === 'cable'">Pide un cable de la fuente.</span>
     </span>
   </NuxtLink>
 </template>

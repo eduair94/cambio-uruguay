@@ -49,7 +49,7 @@ const GRAPHICS = /\b(?:rtx|gtx|rx\s?\d{3,4})\b/;
 /** Lo que delata que el aviso no es esa pieza sola: una máquina entera, un kit o una pieza de servidor. */
 const NOT_ALONE: Partial<Record<PartRole, RegExp>> = {
   cpu: new RegExp(`${GRAPHICS.source}|\\bddr\\d|\\b(?:mac|macbook|imac|apple|monitor|mother(?:board)?|placa madre|m5a\\d+)\\b|\\+(?!.*(?:cooler|disipador|wraith))`),
-  gpu: new RegExp(`${PROCESSOR.source}|\\b(?:legion|notebook|laptop|aorus master 1\\d|pack|\\d+\\s?tb)\\b`),
+  gpu: new RegExp(`${PROCESSOR.source}|\\b(?:legion|notebook|laptop|aorus master 1\\d|externas?|e-?gpu|gaming box|thunderbolt|xg mobile|pack|\\d+\\s?tb)\\b`),
   motherboard: new RegExp(`${PROCESSOR.source}|\\bkit\\b|\\s\\+\\s|\\b\\d{3,4}\\s?w\\b`),
   ram: /\b(?:r-?\s?dimm|registered|servidor(?:es)?|server|ecc)\b/,
   storage: /\b(?:lff|sff|sas|servidor(?:es)?)\b/,

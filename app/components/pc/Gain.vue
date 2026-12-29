@@ -8,6 +8,7 @@
   <span v-else-if="gain.kind === 'times'">rinde unas {{ gain.amount }} veces más</span>
   <span v-else-if="gain.kind === 'much'">rinde muchísimo más</span>
   <span v-else-if="gain.kind === 'same'">rinde parecido</span>
+  <span v-else-if="gain.kind === 'new'">es lo mismo pero sin uso</span>
   <span v-else-if="gain.kind === 'watts'">da {{ gain.amount }} W en vez de {{ gain.from }} W</span>
   <span v-else-if="gain.kind === 'gb'"
     >trae <b>{{ computerGbLabel(gain.amount) }}</b> en vez de

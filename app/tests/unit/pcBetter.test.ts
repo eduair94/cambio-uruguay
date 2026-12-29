@@ -143,6 +143,16 @@ describe('hay otra mejor', () => {
       cable: true,
     })
     expect(ask([small], [other])!.picks[0]!.watch).toEqual([])
+    expect(pcBetterForOffer(pcBetterPool([small, big]), small)?.but).toBe('cable')
+    // La RTX 3050 de 6 GB va sin cable; la de 8, no.
+    const rtx3050 = (gb: number) =>
+      offer(`gpu:rtx-3050-${gb}gb`, `NVIDIA RTX 3050 ${gb} GB`, 300, 36, {
+        ...NEW_CARD,
+        vramGb: gb,
+      })
+    const cableFrom = (gb: number) =>
+      ask([rtx3050(gb)], [RX(290)])!.picks[0]!.watch.some(item => item.id === 'psu')
+    expect([6, 8].map(cableFrom)).toEqual([true, false])
     expect(ask([big], [RX(98)])!.picks[0]!.watch).toEqual([])
   })
 })
@@ -157,6 +167,19 @@ describe('nuevo y usado', () => {
 
   it('contra una usada, una nueva también vale', () => {
     expect(ask([RTX(300, used)], [RX(290)], 'used')!.picks).toHaveLength(1)
+  })
+
+  it('la misma sin uso, por lo que piden por la usada, es la primera respuesta', () => {
+    const own = [RTX(300, used), RTX(280)]
+    const { picks, stretch } = ask(own, [], 'used')!
+    expect(picks).toHaveLength(1)
+    expect(picks[0]).toMatchObject({ tag: 'new', gain: { kind: 'new' }, diffUsd: -20 })
+    expect(stretch).toBeNull()
+    expect(pcBetterForOffer(pcBetterPool(own), own[0]!)).toMatchObject({ gain: { kind: 'new' } })
+    // Más cara que la usada, de otra memoria o mirando una nueva: no.
+    expect(ask([RTX(300, used), RTX(400)], [], 'used')!.picks).toEqual([])
+    expect(ask(own, [], 'new')!.picks).toEqual([])
+    expect(pcBetterForOffer(pcBetterPool([RTX(300, used), EIGHT(200)]), RTX(300, used))).toBeNull()
   })
 
   it('sin avisos de ese estado hace falta un precio', () => {
@@ -326,6 +349,14 @@ describe('la tarjeta de un aviso', () => {
     expect(pcBetterForOffer(pool, { ...own, credible: false })).toBeNull()
     expect(pcBetterForOffer(pool, { ...own, currencyInferred: true })).toBeNull()
     expect(pcBetterForOffer(pcBetterPool([own, RX(200, {}, 41)]), own)).toBeNull()
+  })
+  it('si la otra se vende con menos memoria y no dice cuánta trae, lo avisa', () => {
+    const unknown = offer('gpu:rx-9060-xt', 'AMD RX 9060 XT', 290, 57, NEW_CARD)
+    const sizes = [8, 16].map(gb =>
+      offer(`gpu:rx-9060-xt-${gb}gb`, `AMD RX 9060 XT ${gb} GB`, 900, 57, { vramGb: gb })
+    )
+    const own = RTX()
+    expect(pcBetterForOffer(pcBetterPool([own, unknown, ...sizes]), own)?.but).toBe('vram')
   })
   it('nunca sale de la API quién vende', () => {
     const answer = ask([RTX()], [RX(290, { source: 'facebook', sellerId: 'facebook:99887766' })])

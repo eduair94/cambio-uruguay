@@ -9,7 +9,7 @@ import type { GpuIdentity } from "./types";
 /** Modelos con dos (o más) memorias en el mercado. */
 const DUAL_VRAM = new Set([
   "gtx-1050", "gtx-1060", "rtx-3050", "rtx-3060", "rtx-4060-ti", "rtx-5060-ti", "rx-470", "rx-480", "rx-570", "rx-580", "rx-560", "rx-550",
-  "gt-730", "gt-1030", "gtx-960", "gtx-750-ti", "rx-7600-xt",
+  "gt-730", "gt-1030", "gtx-960", "gtx-750-ti", "rx-7600-xt", "rx-9060-xt",
 ]);
 
 /**
@@ -428,6 +428,22 @@ export function withFactoryVram<T extends GpuIdentity>(gpu: T): T {
   const sizes = model ? (gpu.mobile ? FACTORY_NOTEBOOK : FACTORY_DESKTOP)[model] : undefined;
   if (!sizes) return gpu;
   return sizes.length === 1 ? { ...gpu, vramGb: sizes[0]!, vramInferred: true } : { ...gpu, vramFloorGb: Math.min(...sizes) };
+}
+
+/** «8GB», «12G», «6 Gb»: una capacidad suelta, que no sea la RAM que piden a cambio («permuto por 8gb RAM»). */
+const LONE_GB = /(?<![a-z0-9.,])(\d{1,2})\s*g[bd]?(?![a-z0-9])(?!\s*(?:de\s*)?(?:ram|memoria\s*ram))/g;
+/**
+ * En el título de una placa SUELTA la memoria puede estar lejos del modelo («RTX 3060 Gaming OC 12G»),
+ * y no hay otra pieza a la que atribuirla. Vale si es una sola, y una con la que ese modelo salió.
+ */
+export function withTitleVram<T extends GpuIdentity>(gpu: T, title: string): T {
+  const base = gpu.baseSlug?.replace(/^gpu:/, "");
+  if (!base || gpu.vramGb) return gpu;
+  const factory = FACTORY_DESKTOP[base];
+  const said = new Set([...title.matchAll(LONE_GB)].map((match) => Number(match[1])).filter((gb) => (factory ? factory.includes(gb) : [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 32].includes(gb))));
+  if (said.size !== 1) return gpu;
+  const { slug, label, vramGb } = build(gpu.brand, base, gpu.model!, [...said][0]!, gpu.year, gpu.mobile);
+  return { ...gpu, slug, label, vramGb };
 }
 
 /**
