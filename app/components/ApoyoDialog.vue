@@ -7,6 +7,9 @@
   salidas están siempre, al mismo precio. Cada límite que se nombra (lugares, fecha) es el que hace
   cumplir el servidor.
 
+  Cada frase se traduce sola a 38 idiomas: nombra lo suyo entero («bloqueador» a secas salió «crema
+  solar») y no termina en el verbo que espera la cifra.
+
   El nombre del archivo y las clases no dicen «anuncio» ni «bloqueador» a propósito: las listas de los
   bloqueadores esconden lo que se llama así.
 -->
@@ -14,7 +17,7 @@
   <VDialog v-model="open" max-width="440" :aria-labelledby="titleId" @update:model-value="onModel">
     <VCard variant="elevated" data-testid="apoyo">
       <DialogHeader
-        :title="helping ? 'Cómo permitir los anuncios' : 'Estás usando un bloqueador'"
+        :title="helping ? 'Cómo permitir los anuncios' : 'Estás usando un bloqueador de anuncios'"
         :title-id="titleId"
         close-label="Cerrar"
         :back-label="helping ? 'Volver' : ''"
@@ -24,26 +27,26 @@
       <VCardText v-if="helping">
         <StepList>
           <StepListItem :n="1">
-            Tocá el ícono de tu bloqueador, al lado de la dirección de la página.
+            Tocá el ícono de tu bloqueador de anuncios, al lado de la dirección de la página.
           </StepListItem>
-          <StepListItem :n="2">Elegí la opción que lo desactiva en este sitio.</StepListItem>
+          <StepListItem :n="2">Desactivalo en este sitio.</StepListItem>
           <StepListItem :n="3">Recargá la página.</StepListItem>
         </StepList>
-        <p>
-          En Brave es el ícono del león. Si los bloqueás desde la red o el DNS, sumá este sitio a
-          las excepciones.
+        <p class="mt-4">
+          En Brave, es el ícono del león. Si bloqueás los anuncios desde la red o el DNS, agregá
+          este sitio a las excepciones.
         </p>
         <div class="apoyo__actions">
           <VBtn color="primary" variant="flat" block prepend-icon="mdi-refresh" @click="reload">
-            Ya los permití, recargar
+            Recargar la página
           </VBtn>
         </div>
       </VCardText>
 
       <VCardText v-else-if="arm === 'b'">
         <p>
-          El bloqueador saca los anuncios sólo en este navegador y deja al sitio sin ingresos. Con
-          un aporte los sacás en todos tus dispositivos y el sitio sigue gratis para todos.
+          El bloqueador de anuncios sólo funciona en este navegador. Con un aporte, no ves anuncios
+          en ninguno de tus dispositivos y el sitio sigue gratis para todos.
         </p>
         <div v-if="founder?.open" class="apoyo__offer">
           <p class="apoyo__eyebrow">{{ founderSpotsText(founder) }}</p>
@@ -51,8 +54,9 @@
             {{ founderMonths }} meses sin anuncios por <b>{{ oncePrice }}</b>
           </p>
           <p>
-            Un solo pago, sin renovación. Después del <span>{{ closeDate }}</span
-            >, el mismo aporte da {{ normalMonths }} meses: perdés un año entero.
+            Un solo pago, sin renovación. La oferta cierra el <span>{{ closeDate }}</span
+            >. Después de esa fecha, el mismo aporte da {{ normalMonths }} meses: perdés un año
+            entero.
           </p>
         </div>
         <div class="apoyo__actions">
@@ -82,7 +86,8 @@
           </VBtn>
           <p v-if="founder?.open" class="apoyo__note">
             Precio de socio fundador hasta el <span>{{ closeDate }}</span
-            >, y no te sube mientras sigas. Después cuesta <span>{{ normalMonthPrice }}</span
+            >. El precio no aumenta mientras mantengas tu aporte. <span>Precio normal:</span>
+            <span>{{ normalMonthPrice }}</span
             >.
           </p>
           <VBtn variant="text" block @click="dismiss">Ahora no</VBtn>
