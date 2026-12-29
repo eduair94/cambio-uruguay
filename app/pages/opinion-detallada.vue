@@ -247,6 +247,7 @@ if (pagePath) {
 }
 
 const email = ref('')
+useAccountEmail(email)
 const contactOk = ref(false)
 const website = ref('')
 const sending = ref(false)

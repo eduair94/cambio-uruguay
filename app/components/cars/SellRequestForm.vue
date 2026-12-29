@@ -148,6 +148,7 @@ const draft = reactive({
   consent: false,
   website: '',
 })
+useAccountEmail(toRef(draft, 'email'))
 const messageFor = (field: CarSellRequestError): string | undefined =>
   invalid.value === field ? carSellRequestMessage(field) : undefined
 

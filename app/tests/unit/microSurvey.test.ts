@@ -95,6 +95,7 @@ async function mount(
       useRoute: () => ({ path: '/alquileres/montevideo-cordon-1rt3jaj' }),
       useTrack: () => track,
       useRentalFeedback: () => feedback,
+      useAccountEmail: () => {},
       IntersectionObserver: FakeIntersectionObserver,
     },
     { '~/utils/rentalFeedback': rentalFeedback, '~/services/clarity': clarity }
