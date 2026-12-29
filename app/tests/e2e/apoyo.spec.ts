@@ -275,6 +275,7 @@ for (const width of [360, 1280])
       await late
       await route.fallback()
     })
+    await page.waitForFunction(() => '__vue_app__' in document.getElementById('__nuxt')!)
     // Through the router: the server of the tests draws this page as «not available yet».
     await page.evaluate(() => {
       const root = document.getElementById('__nuxt') as unknown as {
