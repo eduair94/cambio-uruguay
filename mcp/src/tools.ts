@@ -189,12 +189,10 @@ export interface ConvertResult {
   /** Effective from→to multiplier (`result / amount`). */
   rate: number;
   path: string;
-}
-
-/** Best price of one foreign unit in UYU for a given direction. */
-async function bestForeignRate(api: CambioApi, code: string, side: "buy" | "sell"): Promise<number> {
-  const r = await bestHouse(api, { currency: code, side });
-  return r.rate;
+  /** The price used at each step, and whose it is. */
+  steps: BestHouseResult[];
+  /** The same amount at prices anybody can walk into, when a step asks for an account. */
+  counterResult?: number;
 }
 
 export async function convert(api: CambioApi, args: { amount: number; from: string; to: string }): Promise<ConvertResult> {
@@ -202,25 +200,13 @@ export async function convert(api: CambioApi, args: { amount: number; from: stri
   const to = args.to.toUpperCase();
   const amount = args.amount;
 
-  let result: number;
-  let path: string;
-  if (from === to) {
-    result = amount;
-    path = from;
-  } else if (to === "UYU") {
-    // Selling foreign for pesos → house buys at its best `buy`.
-    result = amount * (await bestForeignRate(api, from, "sell"));
-    path = `${from}->UYU`;
-  } else if (from === "UYU") {
-    // Buying foreign with pesos → house sells at its best `sell`.
-    result = amount / (await bestForeignRate(api, to, "buy"));
-    path = `UYU->${to}`;
-  } else {
-    // foreign → UYU → foreign
-    const uyu = amount * (await bestForeignRate(api, from, "sell"));
-    result = uyu / (await bestForeignRate(api, to, "buy"));
-    path = `${from}->UYU->${to}`;
-  }
+  // Always through the peso: what is not one is sold for pesos first, and bought with them after.
+  const steps: BestHouseResult[] = [];
+  if (from !== to && from !== "UYU") steps.push(await bestHouse(api, { currency: from, side: "sell" }));
+  if (from !== to && to !== "UYU") steps.push(await bestHouse(api, { currency: to, side: "buy" }));
+  const through = (rateOf: (step: BestHouseResult) => number) =>
+    steps.reduce((value, step) => (step.side === "sell" ? value * rateOf(step) : value / rateOf(step)), amount);
+  const result = through((step) => step.rate);
 
   return {
     amount,
@@ -228,7 +214,9 @@ export async function convert(api: CambioApi, args: { amount: number; from: stri
     to,
     result,
     rate: amount === 0 ? 0 : result / amount,
-    path,
+    path: [...new Set([from, "UYU", to])].filter((code) => from !== to || code === from).join("->"),
+    steps,
+    ...(steps.some((step) => step.counter) && { counterResult: through((step) => step.counter?.rate ?? step.rate) }),
   };
 }
 

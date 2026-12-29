@@ -3,7 +3,7 @@
 // moved, where a headline is) has to be in both.
 
 import type { NewsItem } from "./api.js";
-import type { BestHouseResult, BestPrice, HouseListItem, HousePrice, RatesResult } from "./tools.js";
+import type { BestHouseResult, BestPrice, ConvertResult, HouseListItem, HousePrice, RatesResult } from "./tools.js";
 
 /** An Argentine peso is worth cents: two decimals would say nothing of it. */
 const price = (n: number) => n.toLocaleString("es-UY", { minimumFractionDigits: 2, maximumFractionDigits: n < 10 ? 4 : 2 });
@@ -37,6 +37,15 @@ export function ratesText(r: RatesResult): string {
 
 export const bestHouseText = (r: BestHouseResult): string =>
   `Mejor lugar para ${r.side === "buy" ? "comprar" : "vender"} ${r.currency}, en pesos por unidad: ${bestText(r)}`;
+
+export const convertText = (r: ConvertResult): string =>
+  [
+    `${price(r.amount)} ${r.from} = ${price(r.result)} ${r.to}${r.steps.length ? `, con el mejor precio de hoy (${r.path})` : ""}.`,
+    ...r.steps.map((step) => `${step.side === "sell" ? "Vendiendo" : "Comprando"} ${step.currency} a ${price(step.rate)}, ${named(step)}.`),
+    r.counterResult !== undefined ? `En mostrador y sin cuenta: ${price(r.counterResult)} ${r.to}.` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
 export const housesText = (houses: HouseListItem[]): string =>
   houses.map((h) => [`- ${h.name} (id: ${h.origin})`, h.website, h.departments?.join(", ")].filter(Boolean).join(" — ")).join("\n");

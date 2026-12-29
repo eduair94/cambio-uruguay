@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CambioApi, RateRow } from "../src/api";
-import { bestHouseText, evolutionText, housesText, newsText, ratesText } from "../src/ratesText";
-import { bestHouse, getRates } from "../src/tools";
+import { bestHouseText, convertText, evolutionText, housesText, newsText, ratesText } from "../src/ratesText";
+import { bestHouse, convert, getRates } from "../src/tools";
 
 const row = (origin: string, type: string, buy: number, sell: number, extra: Partial<RateRow> = {}): RateRow => ({ code: "USD", date: "2026-12-28T03:00:00.000Z", type, origin, buy, sell, name: "", ...extra });
 const api = {
@@ -31,6 +31,10 @@ describe("the text of the currency tools", () => {
     expect(bestHouseText(best)).toBe(
       "Mejor lugar para comprar USD, en pesos por unidad: 41,86, Prex (sólo con su tarjeta o cuenta, sin mostrador). En mostrador y sin cuenta: 42,00, Federal — sucursales en Canelones; al mismo precio: BROU."
     );
+    expect(convertText(await convert(same, { amount: 4186, from: "UYU", to: "USD" }))).toBe(
+      "4.186,00 UYU = 100,00 USD, con el mejor precio de hoy (UYU->USD).\nComprando USD a 41,86, Prex (sólo con su tarjeta o cuenta, sin mostrador).\nEn mostrador y sin cuenta: 99,67 USD."
+    );
+    expect(convertText(await convert(same, { amount: 5, from: "USD", to: "USD" }))).toBe("5,00 USD = 5,00 USD.");
     const text = ratesText(await getRates(same, { currency: "USD" }));
     expect(text).toContain("- Prex (sólo con su tarjeta o cuenta, sin mostrador): compra 41,00");
     expect(text).toMatch(/Mejor para vender USD: 41,00, Prex .* En mostrador y sin cuenta: 40,00, Federal/);
