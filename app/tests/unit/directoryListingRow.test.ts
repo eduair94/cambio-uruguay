@@ -53,6 +53,13 @@ describe('DirectoryListingRow', () => {
     )
   })
 
+  it('lo que se dice delante del precio va en su elemento, para que se traduzca solo', () => {
+    const main = mountRow({ price: 'US$ 9.000', priceLabel: 'Pedía', named: true })
+    const price = main.querySelector('.listing-row__text b')!
+    expect(price.textContent).toBe('Pedía US$ 9.000')
+    expect(price.querySelector('span')!.textContent).toBe('Pedía')
+  })
+
   it('con ficha, enlaza a la ficha por el router', () => {
     const main = mountRow({ to: '/motos-usadas-uruguay/aviso/ml-1' })
     expect(main.hasAttribute('data-nuxt-link')).toBe(true)

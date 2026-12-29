@@ -23,8 +23,7 @@ export interface MostViewedPage {
   title: string
   lead: string
   description: string
-  /** Qué se cuenta: «aviso», «tienda». */
-  one: string
+  /** Qué se cuenta: «avisos», «tiendas». */
   many: string
   /** La página propia de un elemento; null si sólo se ve en su sitio original. */
   itemPath: (id: string) => string | null
@@ -61,7 +60,6 @@ const page = (
   key,
   live,
   path: `${live}/${slug}`,
-  one: 'aviso',
   many: 'avisos',
   exit: 'al aviso original',
   photo: 'cover',
@@ -145,7 +143,6 @@ export const MOST_VIEWED_PAGES = [
     lead: 'Qué modelos mira la gente cuando busca precio, y qué marcas despiertan más interés.',
     description:
       'Los celulares que más se miran en Uruguay esta semana y este mes: ranking de modelos y marcas con más interés, con su precio de hoy.',
-    one: 'modelo',
     many: 'modelos',
     exit: '',
     itemPath: under('/celulares-uruguay'),
@@ -217,7 +214,6 @@ export const MOST_VIEWED_PAGES = [
     lead: 'Qué sillas mira la gente antes de comprar, con su precio de hoy.',
     description:
       'Las sillas de escritorio y gamer que más se miran en Uruguay: ranking de modelos con su precio de hoy.',
-    one: 'silla',
     many: 'sillas',
     exit: '',
     itemPath: under('/sillas-escritorio-uruguay'),
@@ -230,7 +226,6 @@ export const MOST_VIEWED_PAGES = [
     lead: 'De qué tiendas busca datos la gente antes de comprar.',
     description:
       'Las tiendas online de Uruguay que más se consultan antes de comprar: ranking de esta semana y de este mes, con la ficha de cada una.',
-    one: 'tienda',
     many: 'tiendas',
     exit: '',
     itemPath: under('/tiendas-online-uruguay'),
@@ -243,7 +238,6 @@ export const MOST_VIEWED_PAGES = [
     lead: 'Qué inmobiliarias mira la gente en el directorio, con cuántos avisos tiene cada una.',
     description:
       'Las inmobiliarias de Uruguay que más se consultan: ranking de esta semana y de este mes, con cuántos avisos publica cada una.',
-    one: 'inmobiliaria',
     many: 'inmobiliarias',
     exit: 'a su página',
     itemPath: under('/inmobiliarias-uruguay'),
@@ -257,7 +251,6 @@ export const MOST_VIEWED_PAGES = [
     lead: 'Qué emprendimientos consulta la gente y qué rubros se miran más.',
     description:
       'Los emprendimientos uruguayos de Instagram que más se miran: ranking de cuentas y rubros con más interés.',
-    one: 'emprendimiento',
     many: 'emprendimientos',
     exit: 'a su Instagram o su web',
     itemPath: under('/emprendimientos-de-instagram-uruguay/cuenta'),
@@ -271,7 +264,6 @@ export const MOST_VIEWED_PAGES = [
     lead: 'Qué apps y juegos hechos en Uruguay consulta la gente, y de qué tipo.',
     description:
       'Las apps y los juegos hechos en Uruguay que más se miran: ranking de esta semana y de este mes, con la ficha de cada uno.',
-    one: 'app o juego',
     many: 'apps y juegos',
     exit: 'a su web o a la tienda',
     itemPath: under('/apps-hechas-en-uruguay'),
@@ -284,7 +276,6 @@ export const MOST_VIEWED_PAGES = [
     lead: 'Qué residenciales para adultos mayores consulta la gente y en qué departamentos de Uruguay.',
     description:
       'Los residenciales para adultos mayores que más se consultan en Uruguay: ranking de esta semana y de este mes, con la ficha de cada uno.',
-    one: 'residencial',
     many: 'residenciales',
     exit: '',
     itemPath: under('/residenciales-para-adultos-mayores-uruguay/residencial'),

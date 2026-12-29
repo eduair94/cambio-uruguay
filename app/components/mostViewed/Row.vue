@@ -3,7 +3,8 @@
   <DirectoryListingRow
     named
     :title="row.title"
-    :price="price"
+    :price="rowPrice(row)"
+    :price-label="row.closed ? 'Pedía' : undefined"
     :meta="row.facts.join(' · ')"
     :picture="row.image"
     :icon="icon"
@@ -62,11 +63,6 @@ const props = withDefaults(
 /** Un aviso sin ficha propia: se mira acá, en la ficha emergente. */
 const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
-/** De lo que ya no se ofrece se sabe qué pedía, no por cuánto se vendió. */
-const price = computed(() => {
-  const asked = rowPrice(props.row)
-  return props.row.closed && asked ? `Pedía ${asked}` : asked
-})
 const change = computed(() => changeLabel(props.visits, props.before))
 </script>
 
