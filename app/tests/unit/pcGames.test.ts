@@ -17,7 +17,6 @@ import {
   pcGameVerdict,
   pcNeedChecks,
   pcNeedMatch,
-  pcNeedOfAll,
   type PcGame,
   type PcGameNeed,
 } from '~/utils/pcGames'
@@ -98,6 +97,8 @@ const NEEDS: Record<string, PcGameNeed> = {
   liviano: need({ cpu: 10, gpu: 3, vramGb: 1, ramGb: 4 }),
   medio: need({ cpu: 40, gpu: 25, ramGb: 16 }),
   'con 8 GB de video': need({ gpu: 38, vramGb: 8 }),
+  'sólo memoria de video': need({ vramGb: 4 }),
+  'poca memoria de video': need({ vramGb: 1 }),
   'trazado de rayos': need({ rt: true }),
   imposible: need({ cpu: 99, gpu: 99 }),
 }
@@ -114,7 +115,7 @@ describe('el veredicto y el filtro son la misma regla', () => {
 describe('pcGameVerdict', () => {
   it('dice hasta dónde llega y qué pieza se queda corta', () => {
     const verdict = pcGameVerdict(pc(), game('Resident Evil Requiem', 1))!
-    expect(verdict).toEqual({ state: 'min', parts: [], short: ['vram'] })
+    expect(verdict).toEqual({ state: 'min', parts: [], short: ['vram'], uncompared: [] })
     expect(pcGameReason(verdict)).toEqual({
       text: 'No llega a lo recomendado por:',
       parts: ['Memoria de la placa'],
@@ -136,7 +137,13 @@ describe('pcGameVerdict', () => {
 
   it('para lo recomendado separa lo que no llega de lo que no se sabe', () => {
     const verdict = pcGameVerdict(MACHINES['placa sin memoria']!, game('X', 1))!
-    expect(verdict).toEqual({ state: 'min', parts: [], short: ['vram'], unsure: true })
+    expect(verdict).toEqual({
+      state: 'min',
+      parts: [],
+      short: ['vram'],
+      unsure: true,
+      uncompared: [],
+    })
     expect(pcGameReason(verdict).text).toBe('Para saber si llega a lo recomendado falta:')
   })
 
@@ -148,16 +155,22 @@ describe('pcGameVerdict', () => {
   })
 })
 
-describe('pcNeedOfAll', () => {
-  it('pide lo mayor de cada pieza', () => {
-    const all = pcNeedOfAll(
-      [game('A', 1), game('B', 2, { min: need({ cpu: 20, vramGb: 4 }) })],
-      'min'
-    )
-    expect(all).toMatchObject({ cpu: 40, gpu: 25, vramGb: 4, ramGb: 8 })
+describe('un juego que no nombra una pieza comparable', () => {
+  const only = (vramGb: number) => game('X', 1, { min: need({ cpu: 20, vramGb }), rec: null })
+  it('una placa integrada no cumple un pedido de memoria de video', () => {
+    expect(pcGameVerdict(MACHINES.integrada!, only(4))).toMatchObject({
+      state: 'no',
+      parts: ['vram'],
+    })
+    expect(pcGameVerdict(MACHINES.integrada!, only(1))?.state).toBe('min')
   })
-  it('sin recomendado usa el mínimo', () => {
-    expect(pcNeedOfAll([game('A', 1, { rec: null })], 'rec')).toMatchObject({ cpu: 40 })
+  it('dice qué no comparó', () => {
+    const verdict = pcGameVerdict(
+      pc(),
+      game('X', 1, { min: need({ gpu: 10 }), rec: need({ gpu: 20 }) })
+    )!
+    expect(verdict).toMatchObject({ state: 'rec', uncompared: ['cpu'] })
+    expect(pcGameReason(verdict).text).toBe('Lo que pudimos comparar llega.')
   })
 })
 
@@ -170,6 +183,8 @@ describe('pcGameSearch', () => {
     game('Counter-Strike 2', 1),
     game("Baldur's Gate 3", 20),
     game('Red Dead Redemption 2', 6),
+    game('F1 25', 60),
+    game('DARK SOULS III', 70),
   ]
   const find = (text: string) => pcGameSearch(games, text, 5).map(({ name }) => name)
   it.each([
@@ -180,6 +195,8 @@ describe('pcGameSearch', () => {
     ['cs2', ['Counter-Strike 2']],
     ['baldurs', ["Baldur's Gate 3"]],
     ['red de', ['Red Dead Redemption 2']],
+    ['f1 25', ['F1 25']],
+    ['ds3', ['DARK SOULS III']],
     ['zzz', []],
   ])('%s', (text, expected) => expect(find(text)).toEqual(expected))
   it('sin texto, los más jugados', () => expect(find('')[0]).toBe('Counter-Strike 2'))
@@ -217,12 +234,12 @@ describe('el filtro del directorio', () => {
 
   it('un juego que no se conoce no devuelve avisos, y convive con los demás filtros', () => {
     const rows = [pc(), pc({ slug: 'fb-2', ramGb: 4 })]
-    const total = (raw: Record<string, unknown>, games: PcGameNeed | null = null) =>
+    const total = (raw: Record<string, unknown>, games: PcGameNeed[] | null = null) =>
       computerListInMemory(rows, null, q(raw), TODAY, games).total
     expect(total({ juego: 'no-existe' })).toBe(0)
-    expect(total({ juego: 'x' }, need({ ramGb: 8 }))).toBe(1)
-    expect(total({ juego: 'x', vramMin: '6' }, need({ ramGb: 8 }))).toBe(1)
-    expect(total({ juego: 'x', vramMin: '8' }, need({ ramGb: 8 }))).toBe(0)
+    expect(total({ juego: 'x' }, [need({ ramGb: 8 })])).toBe(1)
+    expect(total({ juego: 'x', vramMin: '6' }, [need({ ramGb: 8 })])).toBe(1)
+    expect(total({ juego: 'x', vramMin: '8' }, [need({ ramGb: 8 })])).toBe(0)
     expect(total({})).toBe(2)
   })
 
@@ -241,6 +258,7 @@ describe('la memoria de la placa en su nombre', () => {
       'RTX 3050 4 GB (de notebook)'
     )
     expect(label({ label: 'RTX 3060 12 GB', vramGb: 12 })).toBe('RTX 3060 12 GB')
+    expect(label({ label: 'RTX 2060', vramGb: 6, vramInferred: true })).toBe('RTX 2060 ≈6 GB')
     expect(label({ label: 'RTX 3060', vramGb: null })).toBe('RTX 3060')
   })
 })

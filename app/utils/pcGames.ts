@@ -49,6 +49,8 @@ export interface PcGameVerdict {
   short: PcGamePart[]
   /** `short` no es lo que no llega sino lo que el aviso no aclara. */
   unsure?: boolean
+  /** Lo que el juego no escribe de un modo comparable («6 núcleos a 3,5 GHz»): no se miró. */
+  uncompared: PcGamePart[]
 }
 
 export interface PcGameItem extends PcGame {
@@ -69,6 +71,13 @@ export type PcGameMachine = Pick<
 /** Las placas con trazado de rayos por hardware: RTX, RX 6300 en adelante y Arc. */
 const RAY_TRACING = '^(?:rtx-|arc-|rx-(?:6[3-9]|7|9)\\d{2}(?!\\d))'
 
+/**
+ * ¿La memoria de video se le pide también a unos gráficos integrados? Usan la RAM, y si el juego nombra
+ * una placa su límite ya lo dice el índice. Si sólo pide memoria («placa dedicada de 4 GB»), más de
+ * 1 GB no se le puede dar por cumplido.
+ */
+const sharedMemoryFits = (need: PcGameNeed): boolean => need.gpu !== null || (need.vramGb ?? 0) <= 1
+
 const reaches = (value: number | null | undefined, need: number): boolean => (value ?? 0) >= need
 
 /** Cada pieza contra un requisito: `true` llega, `false` no llega, `null` el aviso no lo aclara. */
@@ -87,8 +96,9 @@ export function pcNeedChecks(
   const known = !!gpu && (gpu.integrated ? pc.gpuDedicated === false : !!gpu.model)
   if (need.gpu !== null)
     checks.gpu = reaches(pc.performance?.gpu, need.gpu) || (known ? false : null)
-  // Los gráficos integrados usan la RAM: su límite ya lo dice el índice.
-  if (need.vramGb !== null && !gpu?.integrated)
+  if (need.vramGb !== null && gpu?.integrated) {
+    if (!sharedMemoryFits(need)) checks.vram = false
+  } else if (need.vramGb !== null)
     checks.vram =
       reaches(gpu?.vramGb, need.vramGb) ||
       reaches(gpu?.vramFloorGb, need.vramGb) ||
@@ -103,6 +113,11 @@ const partsWhere = (
   value: boolean | null
 ): PcGamePart[] => (Object.keys(checks) as PcGamePart[]).filter(part => checks[part] === value)
 
+const uncomparedOf = (need: PcGameNeed): PcGamePart[] => [
+  ...(need.cpu === null ? (['cpu'] as const) : []),
+  ...(need.gpu === null && need.vramGb === null ? (['gpu'] as const) : []),
+]
+
 export function pcGameVerdict(
   pc: PcGameMachine,
   game: Pick<PcGame, 'min' | 'rec'>
@@ -110,38 +125,19 @@ export function pcGameVerdict(
   const base = game.min ?? game.rec
   if (!base) return null
   const checks = pcNeedChecks(pc, base)
+  const uncompared = uncomparedOf(base)
   const failing = partsWhere(checks, false)
-  if (failing.length) return { state: 'no', parts: failing, short: [] }
+  if (failing.length) return { state: 'no', parts: failing, short: [], uncompared }
   const missing = partsWhere(checks, null)
-  if (missing.length) return { state: 'unknown', parts: missing, short: [] }
-  if (!game.rec) return { state: 'min', parts: [], short: [] }
+  if (missing.length) return { state: 'unknown', parts: missing, short: [], uncompared }
+  if (!game.rec) return { state: 'min', parts: [], short: [], uncompared }
   const better = pcNeedChecks(pc, game.rec)
   const below = partsWhere(better, false)
-  if (below.length) return { state: 'min', parts: [], short: below }
+  if (below.length) return { state: 'min', parts: [], short: below, uncompared }
   const unsure = partsWhere(better, null)
   return unsure.length
-    ? { state: 'min', parts: [], short: unsure, unsure: true }
-    : { state: 'rec', parts: [], short: [] }
-}
-
-/** Lo que hace falta para correrlos TODOS: el mayor pedido de cada pieza. */
-export function pcNeedOfAll(games: readonly PcGame[], level: PcGameLevel): PcGameNeed | null {
-  const needs = games.map(game => (level === 'rec' ? (game.rec ?? game.min) : game.min))
-  if (!needs.length || needs.some(need => !need)) return null
-  const top = (field: 'cpu' | 'gpu' | 'vramGb' | 'ramGb' | 'storageGb') => {
-    const values = needs.flatMap(need => need![field] ?? [])
-    return values.length ? Math.max(...values) : null
-  }
-  return {
-    cpu: top('cpu'),
-    gpu: top('gpu'),
-    vramGb: top('vramGb'),
-    ramGb: top('ramGb'),
-    storageGb: top('storageGb'),
-    rt: needs.some(need => need!.rt),
-    cpuText: null,
-    gpuText: null,
-  }
+    ? { state: 'min', parts: [], short: unsure, unsure: true, uncompared }
+    : { state: 'rec', parts: [], short: [], uncompared: uncomparedOf(game.rec) }
 }
 
 /** La memoria de la placa: la que dice, la única de fábrica, o el piso de las que tuvo ese modelo. */
@@ -158,7 +154,11 @@ export function pcNeedMatch(need: PcGameNeed): Record<string, unknown>[] {
   if (need.cpu !== null) match.push({ 'performance.cpu': { $gte: need.cpu } })
   if (need.gpu !== null) match.push({ 'performance.gpu': { $gte: need.gpu } })
   if (need.vramGb !== null)
-    match.push({ $or: [{ 'gpu.integrated': true }, gpuMemoryMatch(need.vramGb)] })
+    match.push(
+      sharedMemoryFits(need)
+        ? { $or: [{ 'gpu.integrated': true }, gpuMemoryMatch(need.vramGb)] }
+        : { 'gpu.integrated': { $ne: true }, ...gpuMemoryMatch(need.vramGb) }
+    )
   if (need.ramGb !== null) match.push({ ramGb: { $gte: need.ramGb } })
   if (need.rt) match.push({ gpuModel: { $regex: RAY_TRACING } })
   return match
@@ -187,6 +187,9 @@ const ALIASES: Readonly<Record<string, string>> = Object.freeze({
   gow: 'god of war',
   ac: 'assassins creed',
   bg3: 'baldurs gate 3',
+  r6: 'rainbow six',
+  ds: 'dark souls',
+  ets: 'euro truck simulator',
 })
 const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x']
 const romanOf = (word: string): string =>
@@ -210,7 +213,11 @@ export function pcGameSearch<T extends Pick<PcGame, 'name' | 'rank'>>(
   // «re4», «gta5»: la abreviatura pegada al número.
   const raw = plain(text)
     .split(' ')
-    .flatMap(word => (ALIASES[word] ? word : (/^([a-z]+)(\d+)$/.exec(word)?.slice(1) ?? word)))
+    .flatMap(word => {
+      const [, name = '', number = ''] = /^([a-z]+)(\d+)$/.exec(word) ?? []
+      // «f1» y «r6» son un nombre entero.
+      return !ALIASES[word] && (ALIASES[name] || name.length > 2) ? [name, number] : word
+    })
   const wanted = raw.flatMap(word => words(ALIASES[word] ?? word))
   if (!wanted.length) return [...games].sort((a, b) => a.rank - b.rank).slice(0, limit)
   return games
@@ -257,7 +264,13 @@ export function pcGameReason(verdict: PcGameVerdict): { text: string; parts: str
     return { text: 'Los requisitos son para Windows, no para Mac.', parts: [] }
   if (verdict.state === 'no') return { text: 'No llega a lo mínimo por:', parts }
   if (verdict.state === 'unknown') return { text: 'El aviso no aclara:', parts }
-  if (verdict.state === 'rec') return { text: 'Todas sus piezas llegan.', parts }
+  if (verdict.state === 'rec')
+    return {
+      text: verdict.uncompared.length
+        ? 'Lo que pudimos comparar llega.'
+        : 'Todas sus piezas llegan.',
+      parts,
+    }
   if (!parts.length) return { text: 'El juego no publica requisitos recomendados.', parts }
   return {
     text: verdict.unsure

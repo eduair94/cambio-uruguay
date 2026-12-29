@@ -157,7 +157,7 @@ const DIRECTORIES: Readonly<Record<string, Labels>> = {
   [COMPUTADORAS_PATH]: input =>
     computerFilterChips(
       computerNormalizeQuery(
-        without(input, 'q grupo familia procesador placa gpu marcaEquipo linea')
+        without(input, 'q grupo familia procesador placa gpu marcaEquipo linea juego')
       )
     ).map(chip => chip.label),
   [CORTACESPED_PATH]: input =>

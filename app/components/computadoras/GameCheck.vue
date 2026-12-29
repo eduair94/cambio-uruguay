@@ -55,6 +55,17 @@
                 >{{ part }}</VChip
               >
             </p>
+            <p v-if="game.verdict?.uncompared.length" class="game-check__reason">
+              <span>El juego no lo escribe de un modo comparable:</span>
+              <VChip
+                v-for="part in game.verdict.uncompared"
+                :key="part"
+                size="small"
+                variant="outlined"
+                label
+                >{{ PC_GAME_PART_LABEL[part] }}</VChip
+              >
+            </p>
             <FactTable
               caption="Requisitos del juego"
               :headers="HEADERS"
@@ -99,6 +110,7 @@
 import { assistantLink } from '~/utils/assistantPrompt'
 import { COMPUTADORAS_PATH, computerAvisoPath } from '~/utils/computadoras'
 import {
+  PC_GAME_PART_LABEL,
   PC_GAME_STATE_LABEL,
   pcGameReason,
   pcGameRequirementRows,

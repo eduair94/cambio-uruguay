@@ -21,7 +21,7 @@ export interface RawGame {
   year?: number | null;
   min?: GameNeed | null;
   rec?: GameNeed | null;
-  verdict?: { state: "rec" | "min" | "no" | "unknown"; parts: Part[]; short: Part[]; unsure?: boolean };
+  verdict?: { state: "rec" | "min" | "no" | "unknown"; parts: Part[]; short: Part[]; unsure?: boolean; uncompared?: Part[] };
 }
 interface GamesResponse {
   status?: string;
@@ -63,7 +63,12 @@ const needText = (need: GameNeed | null | undefined): string =>
 /** «Resident Evil 4 (mínimo: …)» */
 export const needsLine = (game: RawGame): string => `${game.name} (mínimo: ${needText(game.min) || "no publicado"})`;
 
-function verdictText({ verdict }: RawGame): string {
+function verdictText(game: RawGame): string {
+  const skipped = game.verdict?.uncompared ?? [];
+  return `${verdictOf(game)}${skipped.length ? ` (sin comparar: ${named(skipped)}, el juego no lo escribe de un modo comparable)` : ""}`;
+}
+
+function verdictOf({ verdict }: RawGame): string {
   if (!verdict) return "sin requisitos comparables";
   if (verdict.state === "rec") return "cumple lo recomendado";
   if (verdict.state === "no") return `no llega a lo mínimo por ${named(verdict.parts)}`;

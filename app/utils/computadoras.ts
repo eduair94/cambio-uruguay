@@ -1031,7 +1031,7 @@ export function computerMatch(
   today: string,
   freshDays: number,
   /** Lo que piden los juegos de `query.juego`. Sin eso (un juego que no existe) no cumple ninguna. */
-  games: PcGameNeed | null = null
+  games: readonly PcGameNeed[] | null = null
 ): Record<string, unknown> {
   const match: Record<string, unknown> = {}
   const and: Record<string, unknown>[] = []
@@ -1051,7 +1051,7 @@ export function computerMatch(
   // Aparte, y no mezclado con los de arriba: elegir otra familia en el panel no puede pisar la del grupo.
   const group = computerGroupOf(query.grupo)
   if (group) and.push(group.match)
-  if (query.juego) and.push(...(games ? pcNeedMatch(games) : [{ slug: { $in: [] } }]))
+  if (query.juego) and.push(...(games ? games.flatMap(pcNeedMatch) : [{ slug: { $in: [] } }]))
   // `$gte` ya excluye null: un aviso que no declara la RAM no cumple un mínimo de RAM.
   if (query.ramMin != null) match.ramGb = { $gte: query.ramMin }
   // `true` y nada más: un disco de tipo «no declarado» deja `hasSsd` en null, y no se lo muestra
@@ -1622,7 +1622,7 @@ export function computerListInMemory(
   meta: ComputerPublicMeta | null,
   query: ComputerQuery,
   today: string,
-  games: PcGameNeed | null = null
+  games: readonly PcGameNeed[] | null = null
 ): ComputerListResponse {
   const coverage = computerCoverageOf(meta)
   const freshDays = coverage?.freshDays ?? COMPUTER_FRESH_DAYS_FALLBACK
@@ -1859,7 +1859,8 @@ export function computerGpuLabel(listing: Pick<ComputerPublicListing, 'gpu'>): s
   if (!gpu.vramGb || /\d\s*gb/i.test(gpu.label)) return gpu.label
   // «RTX 2060 6 GB (de notebook)»: la memoria va con el modelo, no después de la aclaración.
   const [, name = gpu.label, note = ''] = /^(.*?)( \(.*\))?$/.exec(gpu.label) ?? []
-  return `${name} ${gpu.vramGb} GB${note}`
+  // «≈»: la de fábrica de ese modelo, no la que dice el aviso.
+  return `${name} ${gpu.vramInferred ? '≈' : ''}${gpu.vramGb} GB${note}`
 }
 
 /** De dónde sale la memoria de la placa cuando el aviso no la dice. */

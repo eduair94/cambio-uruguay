@@ -268,6 +268,13 @@ describe("la memoria de la placa", () => {
     expect(specs.cpu?.model).toBe("3700X");
   });
 
+  it("una mejora ya puesta sí es lo que tiene", () => {
+    for (const text of ["PC gamer con mejoras como RTX 3060 12gb", "Vendo pc con upgrade, tipo RTX 3060 12gb"])
+      expect(read("Pc gamer", text).gpu, text).toMatchObject({ model: "RTX 3060", vramGb: 12 });
+    for (const text of ["Se puede ampliar, por ejemplo RTX 3060 12gb", "Opción de upgrade a futuro como RTX 3060 12gb"])
+      expect(read("Pc gamer", text).gpu?.model, text).not.toBe("RTX 3060");
+  });
+
   it("un modelo que salió con una sola memoria la tiene aunque el aviso no la diga", () => {
     expect(read("Pc Gamer Ryzen 5 5600 RTX 3070 16gb ram ssd 1tb").gpu).toMatchObject({ vramGb: 8, vramInferred: true, slug: "gpu:rtx-3070", label: "NVIDIA RTX 3070" });
     expect(read("Notebook Lenovo Legion i7 RTX 3060 16gb ram").gpu).toMatchObject({ mobile: true, vramGb: 6, vramInferred: true });

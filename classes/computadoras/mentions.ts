@@ -21,7 +21,8 @@ const NOT_INCLUDED =
 
 /** «Mucho potencial de upgrade, ejemplo R7 5800x3d, rtx 3070»: lo que se le podría poner, de cualquier clase. */
 const UPGRADE_IDEA = new RegExp(
-  `(?<![a-z0-9])((?:upgrade|actualiza(?:r|cion|ble)|mejoras?|ampliar|ampliable)\\b[^.;|]{0,30}?\\b(?:ejemplo|ej\\.?|como|tipo)\\s*:?)(\\s+(?:${GPU_MODEL}|${CPU_MODEL})(?:\\s*(?:,|/|-|\\+|\\by\\b|\\bo\\b)\\s*${LEAD}(?:${GPU_MODEL}|${CPU_MODEL}))*)`,
+  // «PC con mejoras como RTX 3060» son piezas puestas: hace falta que la mejora sea sólo posible.
+  `(?<![a-z0-9])((?:(?:potencial|posib[a-z]+|futur[a-z]+|margen|opcion|facil|para|permite|admite|pued[a-z]+|podes)\\b[^.;|]{0,25}?\\b(?:upgrades?|actualizacion(?:es)?|mejoras?)|upgradeable|actualizar|actualizable|ampliar|ampliable)\\b[^.;|]{0,30}?\\b(?:ejemplo|ej\\.?|como|tipo)\\s*:?)(\\s+(?:${GPU_MODEL}|${CPU_MODEL})(?:\\s*(?:,|/|-|\\+|\\by\\b|\\bo\\b)\\s*${LEAD}(?:${GPU_MODEL}|${CPU_MODEL}))*)`,
   "g"
 );
 
