@@ -22,22 +22,33 @@ import { knownDentalChecks, readDentalChecks } from './dentalChecks'
 const MEMO_MS = 5 * 60_000
 const memo = new Map<string, { snapshot: NegociosSnapshot; at: number }>()
 
-const readPreview = async (key: string): Promise<NegociosSnapshot | null> =>
+const readPreview = async (): Promise<Record<string, NegociosSnapshot> | null> =>
   import.meta.dev && process.env.NEGOCIOS_PREVIEW_FILE
-    ? ((
-        JSON.parse(await readFile(process.env.NEGOCIOS_PREVIEW_FILE, 'utf8')) as Record<
-          string,
-          NegociosSnapshot
-        >
-      )[key] ?? null)
+    ? JSON.parse(await readFile(process.env.NEGOCIOS_PREVIEW_FILE, 'utf8'))
     : null
+
+let publishedMemo: { keys: string[]; at: number } | null = null
+/** Los rubros que ya tienen documento: distingue «todavía no se leyó» de «la base no contesta» (null). */
+export async function publishedNegocios(): Promise<string[] | null> {
+  if (publishedMemo && Date.now() - publishedMemo.at < MEMO_MS) return publishedMemo.keys
+  try {
+    const preview = await readPreview()
+    if (!preview) await connectDb()
+    const keys = preview ? Object.keys(preview) : await BusinessDirectoryModel.distinct('key')
+    publishedMemo = { keys, at: Date.now() }
+    return keys
+  } catch (error) {
+    console.warn('[negocios] no se pudo leer qué rubros hay', error)
+    return publishedMemo?.keys ?? null
+  }
+}
 
 /** null si el job todavía no publicó ese rubro o si la base no contesta y no hay una lectura anterior. */
 export async function readNegocios(rubro: Pick<NegocioRubro, 'key'>) {
   const known = memo.get(rubro.key)
   if (known && Date.now() - known.at < MEMO_MS) return known.snapshot
   try {
-    const read = (await readPreview(rubro.key)) ?? (await readSnapshot(rubro.key))
+    const read = (await readPreview())?.[rubro.key] ?? (await readSnapshot(rubro.key))
     if (!read) return null
     const snapshot = rubro.key === 'dentistas' ? await withGuidePrices(read) : read
     memo.set(rubro.key, { snapshot, at: Date.now() })

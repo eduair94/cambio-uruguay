@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildSnapshot, entryOf, PUBLISH_DAYS } from "../../classes/negocios/build";
+import { buildSnapshot, daysBetween, entryOf, PUBLISH_DAYS } from "../../classes/negocios/build";
 import { acceptReading } from "../../classes/negocios/accept";
 import { checkDentalPrices, parseSources, writesAmount, type DentalSources } from "../../classes/negocios/dentalCheck";
 import { departmentAt } from "../../classes/negocios/geo";
@@ -118,10 +118,40 @@ describe("una ficha de Google", () => {
     ],
     [
       "peluquerias",
-      ["Peluquería Nelson", "Salón de Belleza Ana", "Marcelo Estilista", "Urban Hair", "Peluquería y Barbería Centro", "Peluquería unisex Barber"],
-      ["Peluquería Canina Pelusa", "Barbería El Tano", "The Barber Shop", "Academia de Peluquería Sur", "Veterinaria y Peluquería Sol", "Almacén Rosita"],
+      [
+        "Peluquería Nelson",
+        "Salón de Belleza Ana",
+        "Marcelo Estilista",
+        "Urban Hair",
+        "Peluquería y Barbería Centro",
+        "Peluquería unisex Barber",
+        "Perfumería y Peluquería Eva",
+        "Peter Peluquería",
+        "Petrona Coiffeur",
+      ],
+      [
+        "Peluquería Canina Pelusa",
+        "Petshop y Peluquería Rex",
+        "Peluquería PetShop Luna",
+        "Dog Style Peluquería",
+        "Doggy Peluquería",
+        "Peluquería perruna Toby",
+        "Peluquería felina",
+        "Peluquería Mascotitas",
+        "Peluquería Huellitas",
+        "Vete Pocitos Peluquería",
+        "Barbería El Tano",
+        "The Barber Shop",
+        "Academia de Peluquería Sur",
+        "Veterinaria y Peluquería Sol",
+        "Almacén Rosita",
+      ],
     ],
-    ["barberias", ["Barbería El Tano", "The Barber Shop", "BarberKing", "Peluquería y Barbería Centro"], ["Peluquería Nelson", "Academia Barber Pro"]],
+    [
+      "barberias",
+      ["Barbería El Tano", "The Barber Shop", "BarberKing", "Peluquería y Barbería Centro", "Black Barber", "El Barbero de Salto", "Barberos Unidos"],
+      ["Peluquería Nelson", "Academia Barber Pro", "Barbero Automotores", "Barberán Repuestos", "Barberá Neumáticos", "Barber Supply", "Barber School UY"],
+    ],
   ])("sin el tipo de Google, a %s los reconoce por el nombre", (key, yes, no) => {
     const taken = (name: string) => !!facts({ name, types: ["establishment", "health"] }, rubroOf(key)!);
     expect(yes.filter(name => !taken(name))).toEqual([]);
@@ -130,6 +160,13 @@ describe("una ficha de Google", () => {
   it("con el tipo de Google entra aunque el nombre no lo diga", () => {
     expect(facts({ name: "Dra. Karina Grauer", types: ["dentist"] })).not.toBeNull();
     expect(facts({ name: "Dra. Karina Grauer", types: ["health"] })).toBeNull();
+  });
+  it("con un tipo de mascotas no es una peluquería, y un instituto de belleza sí", () => {
+    const peluquerias = rubroOf("peluquerias")!;
+    expect(facts({ name: "Peluquería Rex", types: ["pet_store"] }, peluquerias)).toBeNull();
+    expect(facts({ name: "Peluquería Luna", types: ["veterinary_care"] }, peluquerias)).toBeNull();
+    for (const name of ["Instituto de Belleza Marta", "Instituto Capilar Uruguay"]) expect(facts({ name, types: ["hair_care"] }, peluquerias)).not.toBeNull();
+    expect(facts({ name: "Instituto Sur", types: ["hair_care"] }, peluquerias)).toBeNull();
   });
   it("sin opiniones no hay calificación", () => expect(facts({ user_ratings_total: 0, rating: 0 })).toMatchObject({ rating: null, reviews: 0 }));
   it("corta el nombre lleno de palabras y no repite una dirección", () => {
@@ -994,7 +1031,7 @@ describe("los topes y las fallas de Google", () => {
     expect(ask).not.toHaveBeenCalled();
     expect(ids(store)).toHaveLength(30);
   });
-  it("la primera corrida llena todos los rubros; después relee uno por día y ninguno llega a los 48 días", async () => {
+  it("la primera corrida llena todos los rubros; después relee uno por día y ninguno llega a los 66 días", async () => {
     const store = memoryStore();
     const run = async (day: string): Promise<string[]> => {
       const asked = new Set<string>();
@@ -1014,8 +1051,47 @@ describe("los topes y las fallas de Google", () => {
     }
     expect(later.sort()).toEqual(RUBROS.map(rubro => rubro.key).sort());
     // El aviso de classes/freshness/registry.ts.
-    expect(33 + RUBROS.length).toBeLessThan(48);
+    expect(33 + RUBROS.length).toBeLessThan(66);
   });
+  // Pedidos de un barrido entero. Medido el 29/12/2026: dentistas, con dos palabras, gastó unos 1.300 en llenarse.
+  // El cupo es de 4.000 por mes: el que sigue espera, y ninguno publicado puede vencerse esperando.
+  it.each([
+    ["como los demás", 1_500, 900],
+    ["bastante más densos", 2_500, 1_500],
+  ])("llenar dos rubros nuevos %s no deja sin releer a los publicados", async (_case, peluquerias, barberias) => {
+    const store = memoryStore();
+    const fresh = ["peluquerias", "barberias"];
+    const cells = rootCells().length;
+    const cost = (key: string): number => ({ dentistas: 1_000, cerrajerias: 500, peluquerias, barberias })[key] ?? 350;
+    const start = Date.parse("2027-01-01");
+    const at = (days: number): string => new Date(start + days * 86_400_000).toISOString().slice(0, 10);
+    const published = RUBROS.filter(({ key }) => !fresh.includes(key));
+    for (const [index, { key }] of published.entries())
+      await store.saveState(key, { ...(await store.state(key)), sweptAt: at(index - published.length), sweptFrom: at(index - published.length) });
+    const ask: RunOptions["ask"] = (rubro, take) => {
+      let spent = false;
+      const each = Math.ceil(cost(rubro.key) / (cells * rubro.searches.length));
+      return {
+        spent: () => spent,
+        ask: async () => {
+          for (let i = 0; i < each && !spent; i++) spent = !(await take("nearby"));
+          return spent ? null : { results: [], next: null };
+        },
+      };
+    };
+    let oldest = 0;
+    const seen = new Map<string, number>();
+    for (let days = 0; days < 365; days++) {
+      await runNegocios(options(store, at(days), { only: undefined, ask }));
+      for (const { key } of published) oldest = Math.max(oldest, daysBetween((await store.state(key)).sweptAt!, at(days)));
+      for (const key of fresh) if (!seen.has(key) && (await store.state(key)).sweptAt) seen.set(key, days);
+    }
+    // Antes del aviso de classes/freshness/registry.ts (66 días) y de dejar de publicarse. Con el orden anterior, 83.
+    expect(oldest).toBeLessThan(66);
+    expect(PUBLISH_DAYS).toBeGreaterThan(66);
+    // Y los nuevos se terminan de llenar.
+    expect([...seen.keys()].sort()).toEqual([...fresh].sort());
+  }, 60_000);
   it("un barrido sin cerrar no manda a buscar a los que todavía no vio", async () => {
     const store = memoryStore();
     await runNegocios(options(store, DAY));

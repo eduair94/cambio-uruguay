@@ -25,6 +25,8 @@ export interface Rubro {
   key: string;
   searches: readonly RubroSearch[];
   type: string | null;
+  /** Con uno de estos tipos de Google es otro rubro, diga lo que diga el nombre. */
+  notTypes?: readonly string[];
   accept: RegExp;
   reject: RegExp | null;
   services: readonly RubroService[];
@@ -187,8 +189,11 @@ export const RUBROS: readonly Rubro[] = [
     searches: [{ keyword: "peluquería" }],
     // Google no tiene un tipo para las barberías: les pone éste. La que se llama barbería tiene su rubro.
     type: "hair_care",
+    notTypes: ["pet_store", "veterinary_care"],
     accept: /peluquer|\bsalon(?:es)? de belleza\b|estilistas?\b|coiffeur|\bhair\b|\bcabellos?\b|\balisados?\b|\bcolorista/,
-    reject: /canin|\bcan(?:es)?\b|mascota|\bpets?\b|veterin|groom|perr[oa]s?\b|\bgat[oa]s?\b|^(?!.*(?:peluquer|unisex)).*\bbarber|\b(?:escuela|academia|instituto|insumos|distribuidora|mayorista|perfumeria|pelucas)\b/,
+    // Las de mascotas, las barberías, las que enseñan y las que venden. «Instituto de Belleza» y «Perfumería y Peluquería» atienden.
+    reject:
+      /canin|\bcan(?:es)?\b|mascot|\bpets?\b|\bpet ?(?:shop|spa|house|salon|style|care|store)|\bdog(?:s|gy|gies)?\b|veterin|\bvete?\b|groom|\bperr[ou]|\bperritas?\b|felin|cachorr|huellit|\bgat[oa]s?\b|^(?!.*(?:peluquer|unisex)).*\bbarber|^(?!.*(?:belleza|capilar)).*\binstituto\b|^(?!.*peluquer).*\bperfumeria\b|\b(?:escuela|academia|insumos|distribuidora|mayorista|pelucas)\b/,
     services: [
       service("corte", "Corte", /\bcortes?\b/, [200, 4_000], null),
       service("color", "Color y mechas", /\bcolor(?:acion|imetria|ista)?\b|tintura|\btintes?\b|\bmechas\b|balayage|reflejos/, [500, 18_000], /colorista|colorimetria|balayage/),
@@ -209,8 +214,11 @@ export const RUBROS: readonly Rubro[] = [
     key: "barberias",
     searches: [{ keyword: "barbería" }],
     type: null,
-    accept: /barber/,
-    reject: /canin|mascota|\bpets?\b|\b(?:escuela|academia|instituto|insumos|distribuidora|mayorista)\b/,
+    notTypes: ["pet_store", "veterinary_care"],
+    // Barbero, Barberán y Barberá son también apellidos: solos no alcanzan.
+    accept: /barber(?:i[ae]s?|ya|s|shops?|king|club|house|studio|men)?\b|\bbarberos\b|\b(?:el|tu|mi|un|the|don) barbero\b/,
+    reject:
+      /canin|mascot|\bpets?\b|\bpet ?(?:shop|spa|house|salon|style|care|store)|\b(?:escuela|academia|instituto|insumos|distribuidora|mayorista|school|academy|suppl(?:y|ies)|repuestos|automotor\w*|neumaticos?)\b/,
     services: [
       service("corte", "Corte", /\bcortes?\b/, [150, 2_500], null),
       service("barba", "Barba", /\bbarbas?\b/, [100, 2_000], null),
