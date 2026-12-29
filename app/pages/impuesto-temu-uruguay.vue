@@ -92,39 +92,40 @@
     <section class="mb-6" aria-labelledby="registro-aduana">
       <h2 id="registro-aduana" class="cu-block-title mb-2">¿Tengo que registrarme en la Aduana?</h2>
       <p class="text-body-2 mb-4">
-        <strong>Todavía no es obligatorio.</strong> La Aduana dice que lo va a ser, pero no publicó
-        la fecha. El registro es para usar la franquicia, es online y se hace una sola vez.
+        <strong>El registro todavía no es obligatorio.</strong> La Aduana avisó que el registro va a
+        ser obligatorio, pero no publicó la fecha. Es sólo para quienes usan la franquicia. Se hace
+        por internet y una sola vez.
       </p>
       <StepList class="mb-4">
-        <StepListItem :n="1" title="Conseguí una identidad digital">
+        <StepListItem :n="1" title="Obtener una identidad digital">
           <p class="mb-2">El usuario gub.uy básico no alcanza. Sirve cualquiera de estas:</p>
           <DigitalIdOptions />
         </StepListItem>
-        <StepListItem :n="2" title="Completá el formulario de la Aduana">
-          Entrás con esa identidad al
+        <StepListItem :n="2" title="Completar el formulario de la Aduana">
+          Pide tus datos y los últimos 4 dígitos de las tarjetas con las que comprás. Las tarjetas
+          tienen que estar a tu nombre.
           <a
             href="https://luciakit.aduanas.gub.uy/LuciaKit/encomiendaspostales.aspx"
             target="_blank"
             rel="noopener noreferrer"
             class="cu-link"
-            >registro de franquicias</a
-          >. Pide tus datos y los últimos 4 dígitos de las tarjetas con las que comprás, que tienen
-          que estar a tu nombre.
+            >Abrir el formulario de registro</a
+          >
         </StepListItem>
       </StepList>
       <VAlert type="info" variant="tonal" density="comfortable" class="mb-2">
-        Hoy el paquete se puede liberar aunque no estés registrado. Cuando sea obligatorio, sin
-        registro no se libera.
+        Hoy la Aduana puede liberar tu envío aunque no estés registrado. Cuando el registro sea
+        obligatorio, la Aduana no va a liberar los envíos sin registro.
       </VAlert>
       <p class="text-caption text-medium-emphasis mb-0">
-        Consultado el 28 de diciembre de 2026 en las
+        Información consultada el 28 de diciembre de 2026.
         <a
           href="https://www.aduanas.gub.uy/innovaportal/v/28231/1/innova.front/"
           target="_blank"
           rel="noopener noreferrer"
           class="cu-link"
-          >preguntas frecuentes de la Aduana</a
-        >.
+          >Preguntas frecuentes de la Aduana</a
+        >
       </p>
     </section>
 
