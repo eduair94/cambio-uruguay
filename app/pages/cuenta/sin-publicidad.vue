@@ -1764,14 +1764,20 @@ watch(
   background: rgba(var(--v-theme-primary), 0.04);
 }
 
-/* About the height of the offer it waits for, on a phone and from two columns of text on. */
+/* The height of the offer it waits for, measured at 360, 700 and 1280 px. */
 .sin-publicidad__founder-wait {
   min-height: 530px;
 }
 
 @media (min-width: 600px) {
   .sin-publicidad__founder-wait {
-    min-height: 320px;
+    min-height: 292px;
+  }
+}
+
+@media (min-width: 960px) {
+  .sin-publicidad__founder-wait {
+    min-height: 268px;
   }
 }
 

@@ -259,19 +259,43 @@ for (const [theme, width] of [
     expect(errors).toEqual([])
   })
 
-test('the offer keeps its place while it loads', async ({ page }) => {
-  await page.addInitScript(countShifts)
-  const { errors } = await visit(page, {
-    arm: 'b',
-    path: '/cuenta/sin-publicidad',
-    blocked: false,
+for (const width of [360, 1280])
+  test(`the offer keeps its place while it loads (${width})`, async ({ page }) => {
+    await page.addInitScript(countShifts)
+    const { errors } = await visit(page, {
+      arm: 'b',
+      width,
+      path: '/contacto',
+      pages: 0,
+      blocked: false,
+    })
+    let arrive!: () => void
+    const late = new Promise<void>(resolve => (arrive = resolve))
+    await page.route('**/api/ad-free/founders', async route => {
+      await late
+      await route.fallback()
+    })
+    // Through the router: the server of the tests draws this page as «not available yet».
+    await page.evaluate(() => {
+      const root = document.getElementById('__nuxt') as unknown as {
+        __vue_app__: {
+          config: { globalProperties: { $router: { push: (to: string) => unknown } } }
+        }
+      }
+      void root.__vue_app__.config.globalProperties.$router.push('/cuenta/sin-publicidad')
+    })
+    await expect(page.getByTestId('ad-free-founder-wait')).toBeVisible()
+    await page.waitForTimeout(500)
+    await page.evaluate(() => {
+      ;(window as unknown as { __shift: number }).__shift = 0
+    })
+    arrive()
+    await expect(page.getByTestId('ad-free-founder')).toBeVisible()
+    await page.waitForTimeout(500)
+    await shot(page, `pagina_${width}`)
+    // 0.371 measured in production on 2026-12-29, when the offer pushed the plans down.
+    expect(
+      await page.evaluate(() => (window as unknown as { __shift: number }).__shift)
+    ).toBeLessThan(0.1)
+    expect(errors).toEqual([])
   })
-  await expect(page.getByTestId('ad-free-founder')).toBeVisible({ timeout: 20_000 })
-  await page.waitForTimeout(500)
-  await shot(page, 'pagina_360')
-  // 0.371 measured in production on 2026-12-29, when the offer pushed the plans down.
-  expect(
-    await page.evaluate(() => (window as unknown as { __shift: number }).__shift)
-  ).toBeLessThan(0.1)
-  expect(errors).toEqual([])
-})
