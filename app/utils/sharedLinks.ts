@@ -108,6 +108,10 @@ const landFilters = keys(
 const containerFilters = keys(
   'q op tipo dormitorios tamano uso estado incluye terreno departamento vende precioMinUsd precioMaxUsd m2Min m2Max orden pagina'
 )
+// The parameters of utils/tecnologia.ts (TECNOLOGIA_PARAMS): this list travels in every page.
+const techFilters = keys(
+  'q tipo modelo marca estado precioMin precioMax memoria pantalla resolucion hzMin panel curvo chip fuente vendedor departamento conFoto descuento envioGratis dias orden pagina'
+)
 const warehouseFilters = keys(
   'q tipo departamento zona carga comodidades condicion fuente m2Min m2Max precioMin precioMax usdm2Min usdm2Max alturaMin alturaMax gastosMin gastosMax dias orden pagina'
 )
@@ -137,6 +141,12 @@ const queryKeys: Record<string, Set<string>> = {
   '/cortadoras-de-cesped-uruguay': keys(
     'q tipo motor estado marca precioMinUsd precioMaxUsd corte hpMin recolector autopropulsada mulching arranque giroCero motorMarca fuente vendedor departamento conFoto descuento envioGratis dias orden pagina'
   ),
+  '/consolas-uruguay': techFilters,
+  '/tablets-uruguay': techFilters,
+  '/monitores-uruguay': techFilters,
+  '/smartwatches-uruguay': techFilters,
+  '/lectores-de-libros-uruguay': techFilters,
+  '/proyectores-uruguay': techFilters,
   '/casas-contenedor-uruguay': containerFilters,
   '/contenedores-uruguay': containerFilters,
   '/depositos-y-galpones-en-alquiler-uruguay': warehouseFilters,

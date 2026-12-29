@@ -73,6 +73,13 @@ import {
   RENTAL_TRACKED_SORTS,
   RENTAL_TRACKED_VALUES,
 } from '../../utils/rentals'
+import {
+  TECNOLOGIA_CATEGORIES,
+  TECNOLOGIA_TRACKED_SORTS,
+  TECNOLOGIA_TRACKED_VALUES,
+  tecnologiaNormalizeQuery,
+  tecnologiaQueryParams,
+} from '../../utils/tecnologia'
 
 // Lo que cada directorio deja viajar a GA4 además del nombre del filtro: opciones de listas fijas.
 // Cada valor declarado tiene que ser uno que la consulta acepta y escribe en la URL tal cual, con el
@@ -160,6 +167,21 @@ const DIRECTORIES: Directory[] = [
     sorts: PHONE_SORTS,
     sortParam: 'orden',
     roundTrip: input => phoneQueryParams(phoneNormalizeQuery(input)),
+  },
+  {
+    name: 'tecnologia',
+    free: ['q', 'modelo', 'marca', 'vendedor', 'departamento', 'precioMin', 'precioMax'],
+    values: TECNOLOGIA_TRACKED_VALUES,
+    sorts: TECNOLOGIA_TRACKED_SORTS,
+    sortParam: 'orden',
+    // Each value belongs to the directories that have the filter: any of the six may accept it.
+    roundTrip: input =>
+      Object.assign(
+        {},
+        ...TECNOLOGIA_CATEGORIES.map(category =>
+          tecnologiaQueryParams(tecnologiaNormalizeQuery(input, category))
+        )
+      ),
   },
   {
     name: 'contenedores',

@@ -3,6 +3,7 @@ import { CASAS_LAST_RESEARCHED, CASAS_REPUTATION } from '../../utils/casasDirect
 import { COURIERS, COURIER_RATES_VERIFIED_AT } from '../../utils/courierShipping'
 import { DIRECTORIOS_CON_CIFRA, type DirectorioCifra } from '../../utils/directorios'
 import { SOLAR_COMPANIES, SOLAR_REVIEWED } from '../../utils/solarDirectory'
+import type { TecnologiaCategory } from '../../utils/tecnologia'
 import { USEFUL_APPS, USEFUL_APPS_VERIFIED_AT } from '../../utils/usefulAppsCatalog'
 
 /**
@@ -54,6 +55,14 @@ function cifra(count: unknown, asOf: unknown): DirectorioCifra {
 
 function get<T>(url: string, query?: Record<string, string>): Promise<T> {
   return $fetch<T>(url, { query, timeout: FETCH_TIMEOUT_MS })
+}
+
+/** components/tecnologia/Page.vue prints "{{ total }} avisos" of the unfiltered view: same route, same field. */
+async function tecnologiaCifra(categoria: TecnologiaCategory): Promise<DirectorioCifra> {
+  const data = await get<{ total?: number; coverage?: { generatedAt?: string } | null }>(
+    `/api/tecnologia?categoria=${categoria}`
+  )
+  return cifra(data?.total, data?.coverage?.generatedAt)
 }
 
 /**
@@ -168,6 +177,24 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     // filtros: la misma ruta, el mismo campo.
     const data = await get<{ total?: number; generatedAt?: string }>('/api/cortacesped')
     return cifra(data?.total, data?.generatedAt)
+  },
+  async consolas() {
+    return tecnologiaCifra('consola')
+  },
+  async tablets() {
+    return tecnologiaCifra('tablet')
+  },
+  async monitores() {
+    return tecnologiaCifra('monitor')
+  },
+  async smartwatches() {
+    return tecnologiaCifra('smartwatch')
+  },
+  async lectores() {
+    return tecnologiaCifra('ereader')
+  },
+  async proyectores() {
+    return tecnologiaCifra('proyector')
   },
   async contenedores() {
     // components/contenedores/Directory.vue imprime "{{ payload.total }} avisos" de la vista sin

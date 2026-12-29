@@ -25,6 +25,14 @@ const DIRECTORIES: Readonly<Record<string, { section: string; icon: string }>> =
   '/motos-usadas-uruguay': { section: 'cars', icon: 'mdi-motorbike' },
   '/celulares-uruguay': { section: 'consumer', icon: 'mdi-cellphone' },
   '/cortadoras-de-cesped-uruguay': { section: 'consumer', icon: 'mdi-mower' },
+  '/consolas-uruguay': { section: 'consumer', icon: 'mdi-controller' },
+  '/tablets-uruguay': { section: 'consumer', icon: 'mdi-tablet' },
+  '/monitores-uruguay': { section: 'consumer', icon: 'mdi-monitor' },
+  '/smartwatches-uruguay': { section: 'consumer', icon: 'mdi-watch' },
+  '/lectores-de-libros-uruguay': {
+    section: 'consumer',
+    icon: 'mdi-book-open-page-variant-outline',
+  },
 }
 
 /** Other names of a category: how people ask for it when it is not how the directory calls it. */

@@ -222,8 +222,31 @@ describe('directorySearchLinks', () => {
     expect(q('alquiler hasta 3 dormitorios')).toBe('/alquileres-uruguay')
   })
 
-  it('does not send another device of a phone maker to the phones', () => {
-    expect(tos('monitor samsung')).toEqual([])
+  it('a shelf, a sound desk or a case is not a machine', () => {
+    for (const query of [
+      'reloj de pared',
+      'mesa consola',
+      'consola de sonido',
+      'funda ipad',
+      'soporte monitor',
+      'joystick ps4',
+      'proyector de galaxias',
+    ])
+      expect(
+        tos(query).filter(to =>
+          /(?:consolas|tablets|monitores|smartwatches|proyectores)-/.test(to)
+        ),
+        query
+      ).toEqual([])
+    expect(tos('ps4 con juegos')[0]).toMatch(/^\/consolas-uruguay/)
+    expect(tos('reloj')[0]).toMatch(/^\/smartwatches-uruguay/)
+  })
+
+  it('sends another device of a phone maker to its own directory, never to the phones', () => {
+    expect(tos('monitor samsung')).toEqual(['/monitores-uruguay?marca=samsung'])
+    expect(tos('tablet xiaomi')).toEqual(['/tablets-uruguay?marca=xiaomi'])
+    expect(tos('reloj samsung')[0]).toContain('/smartwatches-uruguay')
+    expect(tos('lavarropas samsung').filter(to => to.startsWith('/celulares'))).toEqual([])
   })
 
   it('does not take a "casa de cambio" or a loose word for a directory', () => {
@@ -408,7 +431,7 @@ describe('where the directory links render', () => {
     expect(component).toMatch(/localePath\(link\.path\)/)
     const es = JSON.parse(read('i18n/locales/json/es.json')) as { nav: Record<string, string> }
     const keys = [...component.matchAll(/'nav\.(\w+)'/g)].map(m => m[1]!)
-    expect(keys).toHaveLength(14)
+    expect(keys).toHaveLength(20)
     for (const key of keys) expect(es.nav[key], key).toBeTruthy()
     expect(component).toContain('data-cta="search-directory"')
   })

@@ -92,18 +92,38 @@ describe('el primer resultado es la página que contesta', () => {
     ['bateria', '/paneles-solares-uruguay/equipos'],
     ['moto barata', '/motos-usadas-uruguay/motos-baratas'],
     ['venta apartamento', '/apartamentos-en-venta'],
+    // Consolas, tablets, monitores, relojes, lectores y proyectores (29/12/2026).
+    ['ps5', '/consolas-uruguay/playstation-5'],
+    ['play 5', '/consolas-uruguay/playstation-5'],
+    ['xbox', '/consolas-uruguay/xbox'],
+    ['nintendo switch', '/consolas-uruguay/nintendo-switch'],
+    ['consola', '/consolas-uruguay'],
+    ['consola usada', '/consolas-uruguay/usadas'],
+    ['ipad', '/tablets-uruguay/ipad'],
+    ['tablet', '/tablets-uruguay'],
+    ['tablet samsung', '/tablets-uruguay/samsung'],
+    ['monitor', '/monitores-uruguay'],
+    ['monitor gamer', '/monitores-uruguay/gamer'],
+    ['monitor 27', '/monitores-uruguay/27-pulgadas'],
+    ['smartwatch', '/smartwatches-uruguay'],
+    ['reloj inteligente', '/smartwatches-uruguay'],
+    ['apple watch', '/smartwatches-uruguay/apple-watch'],
+    ['garmin', '/smartwatches-uruguay/garmin'],
+    ['kindle', '/lectores-de-libros-uruguay/kindle'],
+    ['proyector', '/proyectores-uruguay'],
   ])('%s → %s', (query, path) => {
     expect(searchSiteNav(query, 3)[0]?.path).toBe(path)
   })
 
   it('la marca de un celular en otra cosa no abre los celulares', () => {
-    for (const query of [
-      'monitor samsung',
-      'tablet samsung',
-      'reloj xiaomi',
-      'auriculares samsung',
-    ])
-      expect(searchSiteNav(query, 5).map(hit => hit.path)).toEqual([])
+    expect(searchSiteNav('auriculares samsung', 5).map(hit => hit.path)).toEqual([])
+    for (const [query, page] of [
+      ['monitor samsung', '/monitores-uruguay'],
+      ['tablet samsung', '/tablets-uruguay'],
+      ['reloj xiaomi', '/smartwatches-uruguay'],
+    ] as const)
+      for (const hit of searchSiteNav(query, 5))
+        expect(hit.path.startsWith(page), hit.path).toBe(true)
   })
 
   it('la publicidad del sitio no encabeza una búsqueda de tarifas de un servicio', () => {

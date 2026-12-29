@@ -26,6 +26,7 @@ import { pcOffersQuery } from '~/utils/pcOffers'
 import { normalizePropertySalesQuery } from '~/utils/propertySales'
 import { residencialesNormalizeQuery } from '~/utils/residenciales'
 import { solarEquipmentNormalize } from '~/utils/solarEquipment'
+import { tecnologiaNormalizeQuery } from '~/utils/tecnologia'
 
 // The assistant's `search_directory` offers filters by the name and the values each page reads from its
 // address, written by hand in mcp/src/directories/registry.ts. A page ignores a filter it does not know
@@ -55,6 +56,12 @@ const NORMALIZERS: Partial<Record<DirectoryKey, Normalize>> = {
   'apps-uruguayas': query => appsHechasNormalizeQuery('apps', query),
   'juegos-uruguayos': query => appsHechasNormalizeQuery('juegos', query),
   armadores: armadoresStateFromQuery,
+  consolas: query => tecnologiaNormalizeQuery(query, 'consola'),
+  tablets: query => tecnologiaNormalizeQuery(query, 'tablet'),
+  monitores: query => tecnologiaNormalizeQuery(query, 'monitor'),
+  smartwatches: query => tecnologiaNormalizeQuery(query, 'smartwatch'),
+  lectores: query => tecnologiaNormalizeQuery(query, 'ereader'),
+  proyectores: query => tecnologiaNormalizeQuery(query, 'proyector'),
 }
 
 /** Filters that are part of the page's path, or that only mean something next to another one. */

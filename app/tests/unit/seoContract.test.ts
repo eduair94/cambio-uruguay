@@ -398,6 +398,8 @@ const SEO_SHELL_COMPONENTS = {
   LandDirectory: 'land/Directory.vue',
   RentalsDirectory: 'rentals/Directory.vue',
   ComputadorasDirectory: 'computadoras/Directory.vue',
+  // Consolas, tablets, monitores, relojes, lectores y proyectores, y sus páginas de búsqueda.
+  TecnologiaPage: 'tecnologia/Page.vue',
   // Lo que ya no se ofrece de cada directorio: el marco escribe el SEO de las diez páginas.
   ClosedPage: 'closed/Page.vue',
   // Lo más visto de cada directorio: una línea por página (utils/mostViewed.ts).
@@ -614,6 +616,7 @@ const H1_COMPONENTS: Record<string, string> = {
   JsonPage: 'JsonPage.vue',
   JsonPageFrame: 'JsonPageFrame.vue',
   DataPage: 'DataPage.vue',
+  TecnologiaPage: 'tecnologia/Page.vue',
 }
 
 /** Count headings that can coexist, including templates placed after script setup. */

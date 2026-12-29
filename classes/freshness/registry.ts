@@ -73,6 +73,7 @@ export const WATCHED: readonly Watched[] = [
   app(3, "cortacespedmetas", "cortadoras-de-cesped-uruguay", "cortadoras de césped"),
   app(3, "solarmetas", "paneles-solares-equipos", "equipos solares"),
   app(3, "contenedormetas", "contenedores-uruguay", "contenedores"),
+  app(3, "tecnologiametas", "tecnologia-uruguay", "consolas, tablets, monitores y relojes"),
   app(2, "productosvidameta", "productos-que-te-cambian-la-vida-uruguay", "productos que te cambian la vida"),
   app(3, "marketseriesmetas", "run", "series de precios"),
   app(3, "markettrendmetas", "summary", "termómetro del mercado"),

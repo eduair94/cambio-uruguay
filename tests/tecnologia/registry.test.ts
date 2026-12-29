@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { specsFor, variantFor } from "../../classes/equipar/classify";
+import { EQUIPAR_CATEGORIES } from "../../classes/equipar/registry";
+import { TECNOLOGIA_CATEGORIES, TECNOLOGIA_KEYS, TECNOLOGIA_STORE_KEYS } from "../../classes/tecnologia/registry";
+import { TECNOLOGIA_FLOOR_USD } from "../../classes/tecnologia/build";
+import { retailStores } from "../../classes/retail/stores";
+
+// Every title is a real one, from the dry run of sync_tecnologia.ts of 29/12/2026 (4.682 adverts).
+// An advert goes to the first category whose `accept` says yes, as in the shared harvester.
+const specs = specsFor(TECNOLOGIA_CATEGORIES);
+const claim = (title: string): string | null => specs.find((spec) => spec.accept(title, ""))?.key ?? null;
+const variant = (title: string): string | null => {
+  const category = TECNOLOGIA_CATEGORIES.find((candidate) => candidate.key === claim(title));
+  return category ? (variantFor(category, title)?.key ?? null) : null;
+};
+
+describe("tecnología: which directory and which kind an advert is", () => {
+  it.each([
+    ["Consola Ps5 Slim Digital + Juego Astro Bot Y Gran Turismo 7 Blanco/negro", "consola", "ps5"],
+    ["Ps5 Portal Cfi-y100101 Negro", "consola", "psp"],
+    ["Playstation Sony 4 Modelo Fat + Transformador + Mando. 1 Tb", "consola", "ps4"],
+    ["Play Stations 4 Con 2 Joystick Originales Con Cargador", "consola", "ps4"],
+    ["Playstation 4 Slim 2 Joystick Y Juegos De Regalo Y Garantia", "consola", "ps4"],
+    ["Consola Xbox Series S, De 512gb + Volante Y Pedales Compatib", "consola", "xbox-series"],
+    ["Pack Nintendo Switch 2 + Ea Sports Fc 27 + Estuche 6 En 1", "consola", "switch-2"],
+    ["Nintendo Switch Lite 32 Gb Gris", "consola", "switch"],
+    ["Consola Portátil Valve Steam Deck Oled 512gb", "consola", "pc-portatil"],
+    ["Apple iPad Air 13 M2 128gb Wifi + Pencil Pro + Funda Teclado", "tablet", "ipad"],
+    ["Tablet Samsung Galaxy Tab A9 Pantalla De 8.7'' 64gb 4gb Ram", "tablet", "galaxy-tab"],
+    ["Tablet Oangcc Tab A6 10,1 pulgadas 8+6gb 128gb 8+5mp", "tablet", "otras"],
+    ["Monitor Gigabyte Gs34wqc 34 Curvo Gaming + Brazo Hidráulico", "monitor", "ultraancho"],
+    ["Monitor Gamer Acer Xf240h 24  144hz 1ms - Ergonómico", "monitor", "gamer"],
+    ["Monitor Viewsonic Vg2441v 24  Full Hd Usb-c Con Camara Web", "monitor", "oficina"],
+    ["Apple Watch Series 11 GPS • Caja de aluminio negro azabache de 42 mm • Correa deportiva negra – S/M", "smartwatch", "apple-watch"],
+    ["Smartwatch Samsung Galaxy Watch 9 de 40 mm Black con Malla Mesh", "smartwatch", "galaxy-watch"],
+    ["Reloj Garmin Forerunner 55 Gps Para Correr Negro", "smartwatch", "garmin"],
+    ["Kindle Colorsoft Kids 16 Gb Lector A Color Con Funda", "ereader", "kindle"],
+    ["Tablet E Reader Boox Note Air 5 C 10.3 Pulgadas 6gb Ram 64gb", "ereader", "otros"],
+    ["Mini Proyector Portátil Wifi Bt Control Remoto Calidad", "proyector", "mini"],
+    ["Proyector Inteligente Xiaomi L1 Con Soporte", "proyector", "proyector"],
+  ])("%s → %s / %s", (title, category, kind) => {
+    expect([claim(title), variant(title)]).toEqual([category, kind]);
+  });
+
+  it.each([
+    "Xbox Wireless Controller Shock Blue",
+    "Consola para Stream Redragon StreamCraft SS-550",
+    "Playstation Bundle Horizon Call of the Mountain™ y VR2 | Casco y Mandos VR2 Sense",
+    "Joystick Ps5 Dualsense Blanco",
+    "God Of War Ragnarok Ps5",
+    "Funda Para Kindle Paperwhite",
+    "Kindle Paperwhite Amazon Cubierta Exclusiva Para Agua, La Ba",
+    "Klip Xtreme Desktop to monitor mounting kit Dual Spring 13 32in",
+    "Monitor Coospo H9z Con Correa Bluetooth 5.0 Ant+",
+    "Monitor De Presión Arterial Omron",
+    "Hidrogel Xiaomi Smart Watch Band - Pack X6 - Privacidad",
+    "Combo Apple: iPhone 16 De 128 Gb + Apple Watch Series 7 Gps",
+    "Mini Proyector Soporte De Montaje En Techo De Pared 5 Kg Sop",
+    "Pyle Portátil Proyector Soporte, Heavy Duty,",
+    "Proyector Astronauta Galaxia Estrellas",
+    "Proyector De Galaxias Con 12 Discos Vía Láctea Real",
+    "Ezcast Pro Dongle Hdmi Inalambrico Wifi Proyector Tv 1080p",
+    "Psp 2000 Spiderman Falla Botones Leer Descripcion",
+    "Monitor Dell 24 No Funciona Para Repuestos",
+  ])("is none of the six: %s", (title) => {
+    expect(claim(title)).toBeNull();
+  });
+});
+
+describe("tecnología: the registry", () => {
+  it("shares no category with equipar, so no basket can count a console", () => {
+    const equipar = new Set(EQUIPAR_CATEGORIES.map((category) => category.key));
+    expect(TECNOLOGIA_KEYS.filter((key) => equipar.has(key))).toEqual([]);
+  });
+
+  it("has a price floor for every kind it publishes", () => {
+    for (const category of TECNOLOGIA_CATEGORIES)
+      for (const kind of category.variants)
+        expect(TECNOLOGIA_FLOOR_USD[category.key]?.[kind.key], `${category.key}/${kind.key}`).toBeGreaterThan(0);
+  });
+
+  it("names only shops that exist", () => {
+    const known = new Set(retailStores().map((store) => store.key));
+    expect(TECNOLOGIA_STORE_KEYS.filter((key) => !known.has(key))).toEqual([]);
+  });
+});

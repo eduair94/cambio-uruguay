@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { tecnologiaBrand, tecnologiaModel, tecnologiaSpecs } from "../../classes/tecnologia/models";
+
+// Real titles of the dry run of 29/12/2026. A title that names no model it knows has none.
+describe("tecnología: the model a title names", () => {
+  it.each([
+    ["consola", "Sony Playstation 5 Pro 2tb Color Blanco Ps5 Oficial", "PlayStation 5 Pro"],
+    ["consola", "Sony Playstation 4 Slim 1tb Con Fc 26 Y Juegos (Reacondicionado)", "PlayStation 4 Slim"],
+    ["consola", "Playsation 5 Slim 1tb Con Lector Y Funda Tipo 30 Aniversario", "PlayStation 5 Slim"],
+    ["consola", "Nintendo Switch Oled 64gb Standard - Cover Company", "Nintendo Switch OLED"],
+    ["consola", "Nintendo Switch 2", "Nintendo Switch 2"],
+    ["tablet", "iPad air De 13 pulgadas Wi-fi 256 gb - Gris Espacial (m4)", "iPad Air"],
+    ["tablet", "Tablet Samsung X400 Tab S10 Lite 6+128gb 11 Gris 2025 Lapiz", "Galaxy Tab S10 Lite"],
+    ["tablet", "Tablet Redmi Pad 2 Xiaomi 11 pulgadas 4gb 256gb 8mp+5mp", "Redmi Pad 2"],
+    ["monitor", "Monitor Dell P2725de 27 Pulgadas Qhd Ips 100hz Usb-c Hub", "Dell P2725DE"],
+    ["smartwatch", "Apple Watch Se 2a Gen 40mm Gps Starlight Aluminio", "Apple Watch SE 2"],
+    ["smartwatch", "Reloj inteligente Samsung Galaxy Watch9 de 44 mm BT, Galaxy Ai, negro", "Galaxy Watch 9"],
+    ["smartwatch", "Reloj GPS Garmin Forerunner 170 Music negro y amarillo", "Garmin Forerunner 170"],
+    ["ereader", "Lector Digital Amazon Kindle Scribe Colorsoft 32gb Pantalla", "Kindle Scribe Colorsoft"],
+    ["proyector", "Proyector Mini Viewsonic Value Pa503s 4000lm Blanco/gris", "ViewSonic PA503S"],
+  ])("%s: %s → %s", (category, title, label) => {
+    expect(tecnologiaModel(category, title)?.label).toBe(label);
+  });
+
+  it("names none when the title does not", () => {
+    expect(tecnologiaModel("monitor", "Monitor Gaming LG Ultragear Curvo 34")).toBeNull();
+    expect(tecnologiaBrand("monitor", "Monitor Gaming LG Ultragear Curvo 34")).toBe("LG");
+    expect(tecnologiaModel("tablet", "Tablet Intouch Casi Nueva")).toBeNull();
+    expect(tecnologiaModel("proyector", "Proyector Portátil Con Poquisimo Uso")).toBeNull();
+  });
+
+  it("keeps the key fit for a URL", () => {
+    expect(tecnologiaModel("tablet", "Samsung Galaxy Tab A11+ 128gb")?.key).toBe("galaxy-tab-a11-plus");
+  });
+});
+
+describe("tecnología: what a title says of the machine", () => {
+  it.each([
+    ["tablet", "iPad Pro 11 Chip M5 Wifi 256gb 12mp Video 4k Negro Espacial", { pulgadas: 11, almacenamientoGb: 256 }],
+    ["monitor", "Monitor Curvo Gamer Gawfolk Gfty985 34 Pulgadas Uwqhd 240hz", { pulgadas: 34, resolucion: "qhd", hz: 240, curvo: true }],
+    ["monitor", "Monitor MSI PRO MAX 241PHW E14 23.8″ 1080p 144Hz IPS", { pulgadas: 23.8, resolucion: "fhd", hz: 144, panel: "ips" }],
+    ["consola", "Sony Playstation 3 Slim 320 Gb, Color Estándar, Negro", { almacenamientoGb: 320 }],
+    ["ereader", "Lector Electrónico Amazon Kindle 2024 16gb Wi-fi Negro", { almacenamientoGb: 16 }],
+  ])("%s: %s", (category, title, specs) => {
+    expect(tecnologiaSpecs(category, title)).toEqual(specs);
+  });
+
+  it("says nothing it was not told", () => {
+    expect(tecnologiaSpecs("consola", "Nintendo Switch 2")).toBeNull();
+    expect(tecnologiaSpecs("proyector", "Proyector Epson 4k")).toBeNull();
+  });
+});

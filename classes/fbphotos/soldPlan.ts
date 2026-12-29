@@ -18,6 +18,7 @@ import { EQUIPAR_CATEGORIES } from "../equipar/registry";
 import type { MarketplaceSearch } from "../facebook/search";
 import { MOVILIDAD_CATEGORIES } from "../movilidad/registry";
 import { fbSearchesFor } from "../retail/sources/facebook";
+import { TECNOLOGIA_CATEGORIES } from "../tecnologia/registry";
 
 export const SOLD_PARAMS = { availability: "out of stock" } as const;
 /** Categories where Facebook applies the filter; any other category answers its usual list. */
@@ -50,6 +51,7 @@ export function soldSearches(): MarketplaceSearch[] {
     montevideo(FB_MOTO_QUERIES),
     retail(MOVILIDAD_CATEGORIES),
     retail(CORTACESPED_CATEGORIES),
+    retail(TECNOLOGIA_CATEGORIES),
     retail(EQUIPAR_CATEGORIES),
     montevideo(RENTAL_QUERIES),
   ];

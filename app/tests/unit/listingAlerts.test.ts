@@ -41,6 +41,7 @@ describe('listing alert kinds', () => {
       'mower-search',
       'solar-search',
       'container-search',
+      'tech-search',
       'listing-watch',
       'lead-search',
     ])
@@ -189,6 +190,16 @@ describe('the directories of things for sale', () => {
     ['mower-search', { tipo: 'tractor' }, []],
     ['solar-search', { tipo: 'panel' }, []],
     ['container-search', { ambito: 'casas' }, ['Casas contenedor']],
+    [
+      'tech-search',
+      { categoria: 'consola', tipo: 'ps5', estado: 'usado', precioMax: '20000' },
+      ['Consolas de videojuegos', 'PlayStation 5', 'Usadas'],
+    ],
+    [
+      'tech-search',
+      { categoria: 'monitor', pantalla: '27', hzMin: '144' },
+      ['Monitores', '26 a 28 pulgadas'],
+    ],
   ])(
     '%s keeps its filters, forgets the order and the page, and says them',
     (kind, filters, chips) => {
@@ -214,6 +225,11 @@ describe('the directories of things for sale', () => {
     expect(rejected('pcpart-search', { pieza: 'turbina' })).toBe('unsupported_filter')
     expect(rejected('home-search', { categoria: 'submarino' })).toBe('unsupported_filter')
     expect(rejected('solar-search', { tipo: 'molino' })).toBe('unsupported_filter')
+    // A console has no inches, and without its directory a search would mix the six.
+    expect(rejected('tech-search', { categoria: 'consola', pantalla: '27' })).toBe(
+      'unsupported_filter'
+    )
+    expect(rejected('tech-search', { estado: 'usado' })).toBe('unsupported_filter')
   })
   it('does not follow doubtful prices, nor scooters and bikes together', () => {
     expect(rejected('home-search', { precio: 'dudoso' })).toBe('unsupported_filter')
@@ -233,6 +249,9 @@ describe('the directories of things for sale', () => {
       listingAlertPath('container-search', { ambito: 'contenedores' })
     )
     expect(url('container-search', { ambito: 'casas' })).not.toContain('?')
+    expect(url('tech-search', { categoria: 'tablet', marca: 'samsung' })).toBe(
+      '/tablets-uruguay?marca=samsung'
+    )
     expect(url('computer-search', { gpu: 'rtx-3060' })).toBe(
       '/computadoras-usadas-uruguay?gpu=rtx-3060'
     )

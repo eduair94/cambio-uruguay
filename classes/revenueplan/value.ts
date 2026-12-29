@@ -271,6 +271,13 @@ export const DIRECTORIO_PATHS = new Set([
   // Cortadoras de césped y tractores (2026-12-04): directorio de avisos relevado por un job, como
   // computadoras.
   "/cortadoras-de-cesped-uruguay",
+  // Tecnología (2026-12-29): seis directorios de avisos relevados por un job.
+  "/consolas-uruguay",
+  "/tablets-uruguay",
+  "/monitores-uruguay",
+  "/smartwatches-uruguay",
+  "/lectores-de-libros-uruguay",
+  "/proyectores-uruguay",
   // Casas contenedor y contenedores (2026-12-26): directorio de avisos relevado por un job.
   "/casas-contenedor-uruguay",
   "/contenedores-uruguay",
@@ -340,6 +347,11 @@ export const DIRECTORIO_PREFIXES = [
   "/componentes-pc-uruguay/",
   "/computadoras-usadas-uruguay/",
   "/cortadoras-de-cesped-uruguay/",
+  "/consolas-uruguay/",
+  "/tablets-uruguay/",
+  "/monitores-uruguay/",
+  "/smartwatches-uruguay/",
+  "/lectores-de-libros-uruguay/",
   "/equipar-casa-uruguay/",
   "/ideas-de-negocio-para-retomar-uruguay/",
   "/inmobiliarias-uruguay/",

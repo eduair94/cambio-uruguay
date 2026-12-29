@@ -22,6 +22,12 @@ import { rentalTypeMessage } from '../../utils/rentalPresentation'
 import { normalizeRentalQuery, RENTAL_SOURCE_LABEL } from '../../utils/rentals'
 import { searchLandingDirectory } from '../../utils/searchLandings/core'
 import { shareDepartment } from '../../utils/shareSummary'
+import {
+  TECNOLOGIA_CATEGORIES,
+  TECNOLOGIA_PAGES,
+  tecnologiaFilterChips,
+  tecnologiaNormalizeQuery,
+} from '../../utils/tecnologia'
 
 // What the page and the preview of a short link (/s/<id>) say about a search. The link is minted by
 // anyone, so nothing its author typed may be printed under the site's name: each directory below drops
@@ -170,6 +176,15 @@ const DIRECTORIES: Readonly<Record<string, Labels>> = {
       chip => chip.label
     ),
   '/alquileres-uruguay': rentalLabels,
+  ...Object.fromEntries(
+    TECNOLOGIA_CATEGORIES.map((category): [string, Labels] => [
+      TECNOLOGIA_PAGES[category].path,
+      input =>
+        tecnologiaFilterChips(
+          tecnologiaNormalizeQuery(without(input, 'q modelo marca vendedor'), category)
+        ).map(chip => chip.label),
+    ])
+  ),
 }
 /** Their chips are written in Spanish only; in the other languages the generic summary stands. */
 const TRANSLATED = new Set([PROPERTY_SALES_PATH, '/alquileres-uruguay'])

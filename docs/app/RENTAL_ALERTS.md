@@ -20,6 +20,7 @@ Diseño de la extensión: `docs/superpowers/specs/2026-10-17-alertas-de-busqueda
 | `home-search` | `/equipar-casa-uruguay/productos` y sus categorías | `home:<listingId>` | `equiparlistings` | sí |
 | `mobility-search` | `/monopatines-electricos-uruguay`, `/bicicletas-electricas-uruguay` | `mob:<listingId>` | `movilidadlistings` | sí |
 | `mower-search` | `/cortadoras-de-cesped-uruguay` | `mower:<listingId>` | `cortacespedlistings` | sí |
+| `tech-search` | las seis páginas de tecnología (`categoria` elige cuál) | `tech:<listingId>` | `tecnologialistings` | sí |
 | `solar-search` | `/paneles-solares-uruguay/equipos` | `solar:<listingId>` | `solarlistings` | sí |
 | `container-search` | las dos páginas de contenedores | `cont:<listingId>` | `contenedorlistings` | sí |
 | `listing-watch` | la vista rápida de los siete directorios con avisos de Facebook | `<id>~<estado>~<stateSince>` | `fbitemphotos` | no |

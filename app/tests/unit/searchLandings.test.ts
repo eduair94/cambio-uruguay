@@ -48,7 +48,13 @@ import {
   HOUSE_LANDINGS,
   RENT_DEALS_LANDING,
 } from '../../utils/searchLandings/sales'
+import { TECNOLOGIA_LANDINGS } from '../../utils/searchLandings/tecnologia'
 import { isSpanishOnlyRoute } from '../../utils/localizedRoutes'
+import {
+  TECNOLOGIA_CATEGORIES,
+  tecnologiaNormalizeQuery,
+  tecnologiaQueryParams,
+} from '../../utils/tecnologia'
 
 const APP = join(__dirname, '..', '..')
 const at = (landings: readonly SearchLanding[], path: string) => landingAt(landings, path)!
@@ -77,6 +83,13 @@ const FAMILIES: ReadonlyArray<
   ],
   ['celulares', PHONE_LANDINGS, filters => phoneQueryParams(phoneNormalizeQuery(filters))],
   ['terrenos', LAND_LANDINGS, filters => landQueryParams(landNormalizeQuery(filters))],
+  ...TECNOLOGIA_CATEGORIES.filter(category => TECNOLOGIA_LANDINGS[category].length).map(
+    (category): (typeof FAMILIES)[number] => [
+      category,
+      TECNOLOGIA_LANDINGS[category],
+      filters => tecnologiaQueryParams(tecnologiaNormalizeQuery(filters, category)),
+    ]
+  ),
 ]
 
 describe('the registry of search pages', () => {

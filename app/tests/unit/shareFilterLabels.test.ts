@@ -19,6 +19,7 @@ import { residencialesNormalizeQuery } from '../../utils/residenciales'
 import { normalizeSharePath } from '../../utils/sharedLinks'
 import { phoneNormalizeQuery } from '../../utils/phoneDirectory'
 import { solarEquipmentNormalize } from '../../utils/solarEquipment'
+import { TECNOLOGIA_PAGES, TECNOLOGIA_PARAMS } from '../../utils/tecnologia'
 
 const CARS = '/autos-usados-uruguay'
 const RENTALS = '/alquileres-uruguay'
@@ -41,6 +42,9 @@ const DIRECTORIES: Record<string, string[]> = {
   ),
   '/terrenos-en-venta-uruguay': Object.keys(landEmptyQuery()),
   '/contenedores-uruguay': Object.keys(contenedorNormalize({})),
+  ...Object.fromEntries(
+    Object.values(TECNOLOGIA_PAGES).map(({ path }) => [path, [...TECNOLOGIA_PARAMS]])
+  ),
   '/depositos-y-galpones-en-alquiler-uruguay': Object.keys(depositoNormalize({})),
   '/componentes-pc-uruguay': Object.keys(pcOffersQuery({})),
   '/residenciales-para-adultos-mayores-uruguay': Object.keys(residencialesNormalizeQuery(null, {})),

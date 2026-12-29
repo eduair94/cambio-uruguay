@@ -102,6 +102,7 @@ export function specsFor(registry: readonly EquiparCategory[]): CategorySpec[] {
     storeQueries: category.storeQueries,
     mlQueries: category.mlQueries,
     mlCategories: category.mlCategories,
+    mlScans: category.mlScans,
     fbQueries: category.fbQueries,
     fbPriceBands: category.fbPriceBands,
     fbAnchors: category.fbAnchors,

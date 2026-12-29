@@ -21,6 +21,7 @@ páginas publican sólo las combinaciones que la gente busca y que tienen avisos
 | `/motos-usadas-uruguay/motos-<búsqueda>` | motos | `motos.ts` |
 | `/cortadoras-de-cesped-uruguay/<búsqueda>` | cortadoras | `mowers.ts` |
 | `/celulares-uruguay/celulares-<búsqueda>` | celulares | `phones.ts` |
+| `/{consolas,tablets,monitores,smartwatches,lectores-de-libros}-uruguay/<búsqueda>` | tecnología | `tecnologia.ts` |
 | `/terrenos-en-venta/<zona>` | terrenos | `land.ts` |
 | `/chacras-en-venta` y `/campos-en-venta` | terrenos | `land.ts` |
 
@@ -31,7 +32,7 @@ Las listas viven en `app/utils/searchLandings/`. `/laptops-usadas-uruguay` y
 
 - La página es el **mismo directorio** (`RentalsDirectory`, `PropertySalesDirectory`,
   `ComputadorasDirectory`, `CarsDirectory`, `MotosDirectory`, `CortacespedDirectory`, `PhonesDirectory`,
-  `LandDirectory`) con la propiedad `landing`. No hay otra grilla ni otros filtros.
+  `LandDirectory`, `TecnologiaPage`) con la propiedad `landing`. No hay otra grilla ni otros filtros.
 - Mientras el filtro de la página sigue puesto, lo que se agrega va a la URL y se queda ahí
   (`/casas-en-venta/pocitos?bedrooms=3`). Si se cambia o se saca ese filtro, se va al directorio con toda
   la búsqueda (`landingLocation`).
@@ -172,6 +173,19 @@ volumen no es el de quien busca una usada.
   base no lo guarda aparte.
 - En celulares se filtra en el navegador (`utils/phoneDirectory.ts`): son unos 150 modelos que ya llegaron.
   Lo que cuenta para indexar son los precios (uno por vendedor de cada modelo), no los modelos.
+
+## Tecnología (DataForSEO, Uruguay, 28/12/2026)
+
+| Directorio | Páginas | Más buscadas (por mes) |
+| --- | --- | --- |
+| Consolas | PS5, PS4, PS3, Xbox, Nintendo Switch y usadas | play 5 9.900; nintendo switch 8.100; xbox 5.400; play 4 3.600 |
+| Tablets | iPad, Samsung, Xiaomi, Lenovo y usadas | ipad 6.600; tablet 5.400; tablet samsung 2.400 |
+| Monitores | gamer, 24 y 27 pulgadas, Samsung, curvos y usados | monitor 1.900; gamer 390; curvo 210 |
+| Relojes | Apple Watch, Galaxy Watch y Garmin | apple watch 4.400; smartwatch 2.400 |
+| Lectores | Kindle | kindle 4.400 |
+
+Los seis directorios son nuevos: `docs/app/TECNOLOGIA.md`. Las 21 páginas tenían entre 33 y 972 avisos en
+la primera lectura.
 
 ## El buscador del sitio
 

@@ -61,6 +61,14 @@ import {
   solarEquipmentParams,
   type SolarEquipmentFacets,
 } from './solarEquipment'
+import {
+  isTecnologiaCategory,
+  TECNOLOGIA_PAGES,
+  tecnologiaEmptyFacets,
+  tecnologiaFilterChips,
+  tecnologiaNormalizeQuery,
+  tecnologiaQueryParams,
+} from './tecnologia'
 
 export const LISTING_ALERT_KINDS = [
   'car-search',
@@ -74,6 +82,7 @@ export const LISTING_ALERT_KINDS = [
   'mower-search',
   'solar-search',
   'container-search',
+  'tech-search',
 ] as const
 export type ListingAlertKind = (typeof LISTING_ALERT_KINDS)[number]
 
@@ -196,6 +205,22 @@ const DIRECTORIES: Record<ListingAlertKind, ListingDirectory> = {
       ambito: contenedorScopeOf(input.ambito),
     }),
     place: { key: 'ambito', path: value => CONTENEDOR_PATHS[contenedorScopeOf(value)] },
+  },
+  'tech-search': {
+    path: TECNOLOGIA_PAGES.consola.path,
+    // `categoria` is the page, and each one has its own filters.
+    params: input =>
+      isTecnologiaCategory(input.categoria)
+        ? {
+            ...tecnologiaQueryParams(tecnologiaNormalizeQuery(input, input.categoria)),
+            categoria: input.categoria,
+          }
+        : {},
+    refuses: params => !params.categoria,
+    place: {
+      key: 'categoria',
+      path: value => TECNOLOGIA_PAGES[isTecnologiaCategory(value) ? value : 'consola'].path,
+    },
   },
 }
 
@@ -340,6 +365,23 @@ const CHIPS: Partial<
       marca: named(query.marca),
       vende: [],
     } as unknown as SolarEquipmentFacets)
+  },
+  'tech-search': filters => {
+    if (!isTecnologiaCategory(filters.categoria)) return []
+    const query = tecnologiaNormalizeQuery(filters, filters.categoria)
+    return [
+      { label: TECNOLOGIA_PAGES[query.categoria].name },
+      ...tecnologiaFilterChips(query, {
+        ...tecnologiaEmptyFacets(),
+        modelo: named(query.modelo),
+        marca: named(query.marca),
+        // A seller's key is `store:motociclo`: the source is not part of its name.
+        vendedor: named(query.vendedor).map(item => ({
+          ...item,
+          label: slugName(item.value.replace(/^[a-z]+:/, '')),
+        })),
+      }),
+    ]
   },
   'container-search': filters => [
     { label: contenedorScopeOf(filters.ambito) === 'casas' ? 'Casas contenedor' : 'Contenedores' },

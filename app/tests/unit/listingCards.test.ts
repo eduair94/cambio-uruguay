@@ -19,6 +19,7 @@ const CARDS = [
   'components/computadoras/ListingCard.vue',
   'components/cortacesped/ListingCard.vue',
   'components/contenedores/ListingCard.vue',
+  'components/tecnologia/ListingCard.vue',
   'components/depositos/ListingCard.vue',
   'components/solar/EquipmentCard.vue',
   'components/repuestos/ListingCard.vue',
@@ -77,7 +78,7 @@ describe('listing-cards.css', () => {
       const source = read(file)
       return (
         /ref="resultsList"/.test(source) &&
-        /<(?:Cars|Motos|Computadoras|Cortacesped|Equipar|Repuestos|Solar|PropertySales)?(?:ListingCard|EquipmentCard|OpportunityCard|RiskCard)\b/.test(
+        /<(?:Cars|Motos|Computadoras|Cortacesped|Equipar|Repuestos|Solar|Tecnologia|PropertySales)?(?:ListingCard|EquipmentCard|OpportunityCard|RiskCard)\b/.test(
           source
         )
       )

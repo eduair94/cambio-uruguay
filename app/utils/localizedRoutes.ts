@@ -110,6 +110,7 @@ export const SPANISH_ONLY_ROUTES: readonly RegExp[] = Object.freeze([
   /^\/motos-usadas-uruguay\/motos-[^/]+$/,
   /^\/celulares-uruguay\/celulares-[^/]+$/,
   /^\/cortadoras-de-cesped-uruguay\/[^/]+$/,
+  /^\/(?:consolas|tablets|monitores|smartwatches|lectores-de-libros|proyectores)-uruguay\/[^/]+$/,
   /^\/autos-usados-uruguay\/hasta-[^/]+-dolares$/,
   /^\/autos-usados-uruguay\/preguntas\/[^/]+$/,
   /^\/(?:bicicletas-electricas|monopatines-electricos)-uruguay\/[^/]+$/,

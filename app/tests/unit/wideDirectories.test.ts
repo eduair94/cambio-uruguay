@@ -92,6 +92,29 @@ const WIDE: Record<string, readonly string[]> = {
     'components/cortacesped/Directory.vue',
     'components/cars/SidebarLayout.vue',
   ],
+  // Consolas, tablets, monitores, relojes, lectores y proyectores (29/12/2026): la misma grilla.
+  ...Object.fromEntries(
+    [
+      'pages/consolas-uruguay/index.vue',
+      'pages/consolas-uruguay/[busqueda].vue',
+      'pages/tablets-uruguay/index.vue',
+      'pages/tablets-uruguay/[busqueda].vue',
+      'pages/monitores-uruguay/index.vue',
+      'pages/monitores-uruguay/[busqueda].vue',
+      'pages/smartwatches-uruguay/index.vue',
+      'pages/smartwatches-uruguay/[busqueda].vue',
+      'pages/lectores-de-libros-uruguay/index.vue',
+      'pages/lectores-de-libros-uruguay/[busqueda].vue',
+      'pages/proyectores-uruguay/index.vue',
+    ].map(file => [
+      file,
+      [
+        'components/tecnologia/Page.vue',
+        'components/tecnologia/Directory.vue',
+        'components/cars/SidebarLayout.vue',
+      ],
+    ])
+  ),
   // Casas contenedor y contenedores (26/12/2026): la misma grilla para dos ámbitos.
   'pages/casas-contenedor-uruguay.vue': [
     'components/contenedores/Page.vue',

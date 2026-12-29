@@ -186,6 +186,11 @@ const DEFAULT_NAMES: Record<RentalAlertKind, Record<RentalAlertLocale, string>> 
     en: 'Containers and container homes',
     pt: 'Contêineres e casas contêiner',
   },
+  'tech-search': {
+    es: 'Consolas, tablets y monitores',
+    en: 'Consoles, tablets and monitors',
+    pt: 'Consoles, tablets e monitores',
+  },
   'listing-watch': {
     es: 'Aviso que seguís',
     en: 'Listing you follow',

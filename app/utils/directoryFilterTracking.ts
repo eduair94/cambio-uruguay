@@ -25,6 +25,7 @@ export type FilterDirectory =
   | 'negocios'
   | 'contenedores'
   | 'depositos'
+  | 'tecnologia'
   | 'cerrados'
 
 /**

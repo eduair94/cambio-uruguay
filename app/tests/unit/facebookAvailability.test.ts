@@ -451,6 +451,7 @@ describe('cableado', () => {
     'components/computadoras/Results.vue',
     'components/cortacesped/Directory.vue',
     'components/contenedores/Directory.vue',
+    'components/tecnologia/Directory.vue',
     'components/motos/Directory.vue',
     'pages/oportunidades-computadoras-usadas-uruguay.vue',
   ]

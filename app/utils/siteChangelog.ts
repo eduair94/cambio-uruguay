@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-29',
+    kind: 'nuevo',
+    title: 'Consolas, tablets, monitores, relojes, lectores y proyectores',
+    body: 'Seis directorios nuevos con los avisos de tiendas, Mercado Libre y Facebook, nuevos y usados. Cada uno tiene su buscador de modelo y sus filtros: memoria, pulgadas, Hz, estado, departamento y precio.',
+    to: '/consolas-uruguay',
+  },
+  {
     date: '2026-12-28',
     kind: 'nuevo',
     title: 'Placas de video, procesadores y más, por modelo',

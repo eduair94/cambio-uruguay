@@ -9,6 +9,7 @@ import { MOWER_LANDINGS } from './mowers'
 import { PHONE_LANDINGS } from './phones'
 import { RENTAL_LANDINGS } from './rentals'
 import { APARTMENT_LANDINGS, HOUSE_LANDINGS, RENT_DEALS_LANDING } from './sales'
+import { ALL_TECNOLOGIA_LANDINGS } from './tecnologia'
 
 export const SEARCH_LANDINGS: readonly SearchLanding[] = Object.freeze([
   LAPTOPS_LANDING,
@@ -23,4 +24,5 @@ export const SEARCH_LANDINGS: readonly SearchLanding[] = Object.freeze([
   ...MOWER_LANDINGS,
   ...PHONE_LANDINGS,
   ...LAND_LANDINGS,
+  ...ALL_TECNOLOGIA_LANDINGS,
 ])
