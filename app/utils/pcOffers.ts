@@ -10,7 +10,7 @@ import type { PcBetterHint } from './pcBetter'
 import {
   PC_PARTS_PATH,
   PC_ROLES,
-  PC_ROLE_PLURAL,
+  PC_ROLE_TITLE,
   PC_SLUG,
   pcFits,
   pcIsRole,
@@ -250,7 +250,7 @@ export function pcOfferFacets(rows: readonly PcStoredOffer[], query: PcOffersQue
   )
   return {
     pieza: inOrder(
-      count('pieza', offer => [offer.role, PC_ROLE_PLURAL[offer.role]]),
+      count('pieza', offer => [offer.role, PC_ROLE_TITLE[offer.role]]),
       PC_ROLES
     ),
     modelo: models.filter((facet, index) => index < MODEL_OPTIONS || chosen.includes(facet.value)),
@@ -362,7 +362,7 @@ export function pcOfferChips(query: PcOffersQuery, facets: PcOfferFacets): PcOff
   const chips: PcOfferChip[] = []
   const named = (name: PcFacetName) => (value: string) =>
     facets[name].find(facet => facet.value === value)?.label ??
-    (pcIsRole(value) ? PC_ROLE_PLURAL[value] : value.replace(/^[a-z]+:/, '').replace(/[-:]/g, ' '))
+    (pcIsRole(value) ? PC_ROLE_TITLE[value] : value.replace(/^[a-z]+:/, '').replace(/[-:]/g, ' '))
   if (query.q) chips.push({ key: 'q', label: `«${query.q}»`, keys: ['q'] })
   for (const name of ['pieza', 'modelo', 'estado', 'vende', 'zocalo', 'ddr'] as const)
     if (query[name])

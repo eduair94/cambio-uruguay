@@ -17,9 +17,9 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
     />
 
     <PageHead title="Componentes de PC en Uruguay" align="start">
-      Placas de video, procesadores, mothers, memorias, discos, fuentes, coolers y gabinetes, nuevos
-      y usados, de tiendas, Mercado Libre y Facebook Marketplace. Cada precio va comparado con la
-      mediana de esa misma pieza.
+      Placas de video, procesadores, motherboards, memorias, discos, fuentes, coolers y gabinetes,
+      nuevos y usados, de tiendas, Mercado Libre y Facebook Marketplace. Cada precio va comparado
+      con la mediana de esa misma pieza.
       <template #after>
         <div class="cu-actions">
           <VBtn
@@ -328,16 +328,16 @@ const FAQ: FaqItem[] = [
   },
   {
     id: 'zocalo',
-    question: '¿Cómo sé si un procesador entra en mi mother?',
+    question: '¿Cómo sé si un procesador entra en mi motherboard?',
     answer:
-      'Tienen que tener el mismo zócalo (AM4, AM5, LGA1700…) y además la mother tiene que reconocer esa generación, a veces con una actualización de BIOS. El armador hace esa comprobación por vos.',
-    link: { label: 'Abrir el armador', to: PC_BUILDER_PATH },
+      'Tienen que tener el mismo socket (AM4, AM5, LGA1700…) y además la motherboard tiene que reconocer esa generación, a veces con una actualización de BIOS. El armador hace esa comprobación por vos.',
+    link: { label: 'Armar una PC', to: PC_BUILDER_PATH },
   },
   {
     id: 'ddr4-ddr5',
-    question: '¿Puedo poner memoria DDR5 en una mother DDR4?',
+    question: '¿Puedo poner memoria DDR5 en una motherboard DDR4?',
     answer:
-      'No. El encastre es distinto y la mother acepta un solo tipo. Mirá la etiqueta de tu memoria o el modelo de la mother antes de comprar, y si es una notebook buscá SO-DIMM.',
+      'No. El encastre es distinto y la motherboard acepta un solo tipo. Mirá la etiqueta de tu memoria o el modelo de la motherboard antes de comprar, y si es una notebook buscá SO-DIMM.',
   },
 ]
 

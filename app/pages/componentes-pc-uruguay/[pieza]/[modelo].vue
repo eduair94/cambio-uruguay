@@ -36,7 +36,7 @@
         v-if="data.variants.length"
         id="memoria"
         title="Con cuánta memoria se vende"
-        intro="Es el mismo nombre, pero no la misma placa. Preguntá cuál es antes de comparar precios."
+        intro="Es el mismo nombre, pero no es la misma placa de video. Preguntá cuál es antes de comparar precios."
       >
         <LinkRows :items="variants" />
         <p v-if="unsaid" class="cu-note cu-gap-above">
@@ -88,7 +88,7 @@
 
 <script setup lang="ts">
 import { computerUsd } from '~/utils/computadoras'
-import { PC_BUILDER_PATH, PC_PARTS_PATH } from '~/utils/pcBuilder'
+import { PC_BUILDER_PATH, PC_PARTS_PATH, PC_ROLE_TITLE } from '~/utils/pcBuilder'
 import { pcComparable, pcMainState } from '~/utils/pcBetter'
 import {
   pcAdverts,
@@ -168,7 +168,7 @@ const variants = computed(() =>
 const nextSteps = [
   {
     to: pcPiecePath(piece),
-    label: `Más ${piece.plural}`,
+    label: PC_ROLE_TITLE[piece.role],
     note: 'Cuántos avisos hay de cada modelo y desde cuánto',
   },
   { to: PC_PARTS_PATH, label: 'Todos los componentes', note: 'Las ocho piezas, con filtros' },
@@ -181,7 +181,7 @@ const nextSteps = [
 const breadcrumbs = computed(() => [
   { title: 'Inicio', to: localePath('/') },
   { title: 'Componentes de PC', to: localePath(PC_PARTS_PATH) },
-  { title: pcCapital(piece.plural), to: localePath(pcPiecePath(piece)) },
+  { title: PC_ROLE_TITLE[piece.role], to: localePath(pcPiecePath(piece)) },
   { title: name.value, disabled: true },
 ])
 
@@ -194,7 +194,7 @@ usePageSeo(() => ({
   crumb: name.value,
   parents: [
     { label: 'Componentes de PC', path: PC_PARTS_PATH },
-    { label: pcCapital(piece.plural), path: pcPiecePath(piece) },
+    { label: PC_ROLE_TITLE[piece.role], path: pcPiecePath(piece) },
   ],
   type: 'website' as const,
   card: { subtitle: 'Precios de hoy, nuevos y usados', tag: 'PIEZAS DE PC' },

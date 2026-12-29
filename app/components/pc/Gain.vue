@@ -1,13 +1,15 @@
 <!--
-  Qué gana una pieza contra otra, en palabras: «rinde alrededor de 25 % más». Un `<span>` para seguir
+  Qué gana una pieza contra otra, en palabras: «tiene alrededor de 25 % más de rendimiento». Un `<span>` para seguir
   una frase; los datos los calcula `utils/pcBetter.ts`.
 -->
 <template>
-  <span v-if="gain.kind === 'percent'">rinde alrededor de {{ gain.amount }} % más</span>
-  <span v-else-if="gain.kind === 'double'">rinde cerca del doble</span>
-  <span v-else-if="gain.kind === 'times'">rinde unas {{ gain.amount }} veces más</span>
-  <span v-else-if="gain.kind === 'much'">rinde muchísimo más</span>
-  <span v-else-if="gain.kind === 'same'">rinde parecido</span>
+  <span v-if="gain.kind === 'percent'"
+    >tiene alrededor de {{ gain.amount }} % más de rendimiento</span
+  >
+  <span v-else-if="gain.kind === 'double'">tiene cerca del doble de rendimiento</span>
+  <span v-else-if="gain.kind === 'times'">tiene unas {{ gain.amount }} veces más rendimiento</span>
+  <span v-else-if="gain.kind === 'much'">tiene muchísimo más rendimiento</span>
+  <span v-else-if="gain.kind === 'same'">tiene un rendimiento parecido</span>
   <span v-else-if="gain.kind === 'new' && gain.exact">es lo mismo pero sin uso</span>
   <span v-else-if="gain.kind === 'new'">es del mismo tipo y capacidad, y sin uso</span>
   <span v-else-if="gain.kind === 'watts'">da {{ gain.amount }} W en vez de {{ gain.from }} W</span>

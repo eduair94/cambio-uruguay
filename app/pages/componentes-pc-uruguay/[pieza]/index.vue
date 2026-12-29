@@ -4,10 +4,10 @@
     <PageCrumbs :items="breadcrumbs" class="px-0 pb-2" />
     <LoadError v-if="!data || !piece" @retry="refresh()" />
     <template v-else>
-      <PageHead :title="`${pcCapital(piece.plural)} en Uruguay`" align="start">
+      <PageHead :title="`${PC_ROLE_TITLE[piece.role]} en Uruguay`" align="start">
         <template v-if="data.models.length">
-          Hay <b>{{ pcAdverts(data.total) }}</b> publicados hoy en tiendas, Mercado Libre y
-          Marketplace. Tocá un modelo para ver sus precios.
+          Hay {{ pcAdverts(data.total) }} publicados hoy en tiendas, Mercado Libre y Marketplace.
+          Tocá un modelo para ver sus precios.
         </template>
         <template #after>
           <div class="cu-actions">
@@ -104,7 +104,9 @@
             :eager="data.example ? 0 : 2"
           />
           <template v-if="few.length">
-            <h3 v-if="tiles.length" class="cu-block-title mt-6 mb-3">Con uno o dos avisos</h3>
+            <h3 v-if="tiles.length" class="cu-block-title mt-6 mb-3">
+              Con uno o dos avisos publicados
+            </h3>
             <PcModelTiles
               :piece="piece"
               :models="few"
@@ -126,12 +128,11 @@
 import { carPagesLd } from '~/utils/carBrandPage'
 import { COMPUTADORAS_PATH } from '~/utils/computadoras'
 import { multiFilterList } from '~/utils/multiFilter'
-import { PC_BUILDER_PATH, PC_PARTS_PATH } from '~/utils/pcBuilder'
+import { PC_BUILDER_PATH, PC_PARTS_PATH, PC_ROLE_TITLE } from '~/utils/pcBuilder'
 import {
   PC_MODEL_TILE_MIN,
   PC_PIECES,
   pcAdverts,
-  pcCapital,
   pcFilterModels,
   pcModelFacets,
   pcModelIn,
@@ -235,7 +236,7 @@ const nextSteps = [
     .slice(0, 3)
     .map(row => ({
       to: pcPiecePath(row),
-      label: pcCapital(row.plural),
+      label: PC_ROLE_TITLE[row.role],
       note: 'Cuántas hay de cada una y desde cuánto',
     })),
   {
@@ -248,14 +249,14 @@ const breadcrumbs = [
   { title: 'Inicio', to: localePath('/') },
   { title: 'Computadoras usadas', to: localePath(COMPUTADORAS_PATH) },
   { title: 'Componentes de PC', to: localePath(PC_PARTS_PATH) },
-  { title: pcCapital(piece.plural), disabled: true },
+  { title: PC_ROLE_TITLE[piece.role], disabled: true },
 ]
 
 usePageSeo(() => ({
   path: pcPiecePath(piece),
   title: pcPieceTitle(piece),
   description: pcPieceDescription(piece, data.value ?? null),
-  crumb: pcCapital(piece.plural),
+  crumb: PC_ROLE_TITLE[piece.role],
   parents: [
     { label: 'Computadoras usadas', path: COMPUTADORAS_PATH },
     { label: 'Componentes de PC', path: PC_PARTS_PATH },
@@ -265,7 +266,7 @@ usePageSeo(() => ({
   graph: models.value.length
     ? [
         carPagesLd({
-          name: `${pcCapital(piece.plural)} en Uruguay`,
+          name: `${PC_ROLE_TITLE[piece.role]} en Uruguay`,
           path: pcPiecePath(piece),
           items: models.value
             .filter(pcModelIndexable)
