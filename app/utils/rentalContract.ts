@@ -776,7 +776,7 @@ export const RENTAL_CONTRACT_PAGE: ContentPageMeta = {
   faqs: RENTAL_CONTRACT_FAQS,
   related: [
     { to: '/primer-alquiler-uruguay', label: 'Ya firmaste: cuentas, UTE, OSE y presupuesto' },
-    { to: '/garantia-de-alquiler-uruguay', label: 'Cuánto cuesta cada garantía' },
+    { to: '/mejores-garantias-de-alquiler-uruguay', label: 'Qué garantía de alquiler conviene' },
     { to: '/desalojo-de-alquiler-uruguay', label: 'Los plazos de un desalojo' },
     { to: '/credito-fiscal-por-alquiler-uruguay', label: 'Descontar el alquiler del IRPF' },
     { to: '/alquileres-uruguay', label: 'Buscar alquileres de todos los portales' },

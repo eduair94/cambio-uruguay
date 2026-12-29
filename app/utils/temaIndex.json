@@ -560,7 +560,7 @@
         },
         {
           "to": "/cortes-de-luz-por-barrio-uruguay",
-          "label": "Cortes de luz por barrio"
+          "label": "Cortes de luz"
         },
         {
           "to": "/donde-vivir-uruguay",
@@ -580,7 +580,7 @@
         },
         {
           "to": "/primer-alquiler-uruguay",
-          "label": "Primer alquiler: gastos y trámites"
+          "label": "Primer alquiler"
         },
         {
           "to": "/garantia-de-alquiler-uruguay",
@@ -588,11 +588,11 @@
         },
         {
           "to": "/alquilar-sin-recibo-de-sueldo",
-          "label": "Alquilar sin recibo de sueldo"
+          "label": "Alquilar sin recibo"
         },
         {
           "to": "/alquilar-estando-en-clearing",
-          "label": "Alquilar estando en el Clearing"
+          "label": "Alquilar en el clearing"
         },
         {
           "to": "/desalojo-de-alquiler-uruguay",
@@ -600,7 +600,7 @@
         },
         {
           "to": "/pagar-el-alquiler-en-efectivo-uruguay",
-          "label": "Pagar el alquiler en efectivo"
+          "label": "Pagar en efectivo"
         },
         {
           "to": "/comparar-portales-de-alquiler-uruguay",
@@ -652,7 +652,7 @@
         },
         {
           "to": "/cortadoras-de-cesped-uruguay",
-          "label": "Cortadoras de césped y tractores"
+          "label": "Cortadoras de césped"
         },
         {
           "to": "/productos-que-te-cambian-la-vida-uruguay",
@@ -664,11 +664,15 @@
         },
         {
           "to": "/registro-alquiler-turistico-uruguay",
-          "label": "Registro de alquiler turístico"
+          "label": "Alquiler turístico"
         },
         {
           "to": "/contrato-de-alquiler-uruguay",
-          "label": "Antes de firmar un alquiler"
+          "label": "Antes de firmar"
+        },
+        {
+          "to": "/mejores-garantias-de-alquiler-uruguay",
+          "label": "Mejores garantías"
         }
       ],
       "guides": [

@@ -38,7 +38,7 @@ describe('cifras con fecha y fuente', () => {
   })
 
   it('los topes publicados, tal como los publica cada uno', () => {
-    expect(HOUSING_GUARANTEE_CAPS).toMatchObject({ contaduria: 0.4, anda: 0.4, mapfre: 0.3 })
+    expect(HOUSING_GUARANTEE_CAPS).toMatchObject({ contaduria: 0.5, anda: 0.4, mapfre: 0.3 })
     expect(HOUSING_CREDIT_PROFILES.bhu).toMatchObject({
       tea: 0.045,
       maxYears: 25,

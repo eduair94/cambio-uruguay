@@ -15,7 +15,7 @@ const text = () =>
 describe('guía de garantías de alquiler (comparativa 2026)', () => {
   it('conserva el slug y sube la fecha', () => {
     expect(g).toBeDefined()
-    expect(g.updatedAt).toBe('2026-09-15')
+    expect(g.updatedAt).toBe('2026-12-29')
     expect(g.title.length).toBeLessThanOrEqual(60)
     expect(g.description.length).toBeGreaterThanOrEqual(100)
     expect(g.description.length).toBeLessThanOrEqual(190)
@@ -38,10 +38,12 @@ describe('guía de garantías de alquiler (comparativa 2026)', () => {
   })
   it('no publica un costo que el proveedor no publica', () => {
     const rows = g.sections.find(s => s.table)!.table!.rows
-    for (const name of ['Porto', 'Sura', 'Mapfre']) {
+    for (const name of ['Sura', 'Mapfre']) {
       const row = rows.find(r => r[0].includes(name))!
       expect(row[1]).toMatch(/cotiz|no publica|alrededor de/i)
     }
+    // Porto sí lo muestra: su simulador dio 72,04 % de un mes por año el 29/12/2026, y dice de dónde sale.
+    expect(rows.find(r => r[0].includes('Porto'))![1]).toMatch(/72 %.*según su simulador/)
   })
   it('FAQ, fuentes y enlaces', () => {
     expect(g.sections.length).toBeGreaterThanOrEqual(8)

@@ -2114,24 +2114,6 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
-        to: '/ayuda-si-te-quedas-sin-techo-uruguay',
-        labelKey: 'nav.shelterHelp',
-        icon: 'mdi-lifebuoy',
-        priority: 0.7,
-        changefreq: 'monthly',
-        keywords: [
-          'refugios mides',
-          'me quedo en la calle',
-          'donde dormir esta noche',
-          'telefono mides',
-          'mides telefono',
-          'comedores inda',
-          'tarjeta uruguay social',
-          'linea vida',
-          'ayuda para gente sin casa',
-        ],
-      },
-      {
         // La pregunta que sigue a las tres de al lado: quien no llega al alquiler con su ingreso no
         // pregunta por otra garantía, pregunta si el Estado pone algo. La palabra «subsidio de
         // alquiler» no aparecía en NINGÚN archivo del sitio.
@@ -2530,6 +2512,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'clausulas contrato de alquiler',
           'antes de firmar el alquiler',
           'checklist alquiler',
+        ],
+      },
+      {
+        to: '/mejores-garantias-de-alquiler-uruguay',
+        labelKey: 'nav.rentGuaranteeRanking',
+        icon: 'mdi-shield-home-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'mejor garantia de alquiler',
+          'aseguradoras de alquiler',
+          'seguro de alquiler',
+          'porto seguro o anda',
+          'garantia sura',
+          'garantia mapfre',
+          'tier list garantias de alquiler',
         ],
       },
     ],
@@ -5509,6 +5507,24 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'barrios con mas reclamos montevideo',
         ],
       },
+      {
+        to: '/ayuda-si-te-quedas-sin-techo-uruguay',
+        labelKey: 'nav.shelterHelp',
+        icon: 'mdi-lifebuoy',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'refugios mides',
+          'me quedo en la calle',
+          'donde dormir esta noche',
+          'telefono mides',
+          'mides telefono',
+          'comedores inda',
+          'tarjeta uruguay social',
+          'linea vida',
+          'ayuda para gente sin casa',
+        ],
+      },
     ],
   },
   {
@@ -6894,6 +6910,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'couriers-uruguay/[courier]': 'imports',
   'tarjetas-de-credito-uruguay/[programa]': 'banking',
   'tarjetas-de-debito-uruguay/[tarjeta]': 'banking',
+  // Una ficha por garantía de alquiler (Porto, ANDA, Contaduría…), con el mismo mapa de slugs.
+  'mejores-garantias-de-alquiler-uruguay/[garantia]': 'housing',
   // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug (utils/entityPageSlugs.ts).
   'como-sacar-tarjeta/[tarjeta]': 'banking',
   // Una página por app de dinero: el mapa puro es utils/moneyAppPageSlugs.ts; cuelga del directorio.

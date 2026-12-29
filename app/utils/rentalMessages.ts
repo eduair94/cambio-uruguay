@@ -238,6 +238,7 @@ export const rentalMessages = {
     owner: 'Dueño directo declarado',
     selectedAgency: 'Inmobiliaria seleccionada',
     guarantee: 'Garantía que podés presentar',
+    guaranteeCompare: 'Compará qué garantía te conviene',
     guaranteeHint:
       'Se incluye si menciona alguna de las elegidas. Confirmá las condiciones con quien publica.',
     knownHint:
@@ -652,6 +653,7 @@ export const rentalMessages = {
     owner: 'Declared direct owner',
     selectedAgency: 'Selected agency',
     guarantee: 'Guarantee you can provide',
+    guaranteeCompare: 'Compare which guarantee suits you (in Spanish)',
     guaranteeHint:
       'Matches any selected guarantee mentioned in the listing. Confirm terms with the publisher.',
     knownHint:
@@ -1062,6 +1064,7 @@ export const rentalMessages = {
     owner: 'Proprietário direto declarado',
     selectedAgency: 'Imobiliária selecionada',
     guarantee: 'Garantia que pode apresentar',
+    guaranteeCompare: 'Compare qual garantia convém (em espanhol)',
     guaranteeHint:
       'Inclui anúncios que mencionam alguma das garantias selecionadas. Confirme as condições com o anunciante.',
     knownHint:

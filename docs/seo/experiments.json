@@ -6740,6 +6740,21 @@
         "tarifas ose 2027"
       ],
       "hypothesis": "Las dos paginas pasan a los precios de 2027, leidos en los decretos del 24/12/2026: cuanto sube la factura propia, cuanto sube cada cargo de OSE, el recargo por potencia excedida desde octubre y el sobreprecio de verano. La descripcion nombraba el ajuste de 2026. La prensa publico solo los promedios propuestos: se espera entrar por las consultas con el ano, que se hacen todos los eneros."
+    },
+    {
+      "id": "mejores-garantias-de-alquiler-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/mejores-garantias-de-alquiler-uruguay"
+      ],
+      "queries": [
+        "mejor garantia de alquiler uruguay",
+        "aseguradoras de alquiler uruguay",
+        "garantia de alquiler porto seguro",
+        "garantia de alquiler sura",
+        "seguro de alquiler uruguay"
+      ],
+      "hypothesis": "Página nueva con trece fichas. El sitio ya explica qué garantías existen y cuánto cuesta la del Estado, pero nadie contesta cuál conviene: en 572 hilos de Reddit es la pregunta que más se repite. Se espera entrar en top 10 para «garantía de alquiler + nombre de la aseguradora» con las fichas y para «mejor garantía de alquiler» con el ranking."
     }
   ]
 }

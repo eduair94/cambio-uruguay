@@ -744,9 +744,9 @@ export const redditGuides: readonly Guide[] = [
     slug: 'garantias-de-alquiler-uruguay',
     title: 'Garantía de alquiler: 3 % mensual o prima',
     description:
-      'Comparativa: las garantías de retención (Contaduría, ANDA, fondo estatal) cobran 3 % mensual y las aseguradoras no publican la prima. Topes del 30 al 40 %.',
+      'Contaduría, ANDA y el fondo estatal cobran 3 % mensual; las aseguradoras, del 50 al 72 % de un mes por año. Topes del 30 al 50 % del sueldo.',
     tag: 'GARANTÍAS',
-    updatedAt: '2026-09-15',
+    updatedAt: '2026-12-29',
     sections: [
       {
         heading: 'Qué es una garantía y por qué te la piden',
@@ -765,11 +765,17 @@ export const redditGuides: readonly Guide[] = [
             text: 'Qué garantía podés usar no lo elegís del todo: cada una pide un tipo de ingreso y una antigüedad mínima, y pone un tope al alquiler que te garantiza, atado a lo que ganás.',
           },
         ],
-        links: [{ label: 'El depósito de alquiler', to: '/guias/deposito-de-alquiler-uruguay' }],
+        links: [
+          {
+            label: 'Cuál conviene, para tu alquiler y tu sueldo',
+            to: '/mejores-garantias-de-alquiler-uruguay',
+          },
+          { label: 'El depósito de alquiler', to: '/guias/deposito-de-alquiler-uruguay' },
+        ],
       },
       {
         heading: 'La comparativa, en una tabla',
-        body: 'Hoy funcionan siete alternativas en el mercado uruguayo, en tres familias: las que descuentan de tu sueldo o pasividad, los seguros de fianza y el fondo del Ministerio.',
+        body: 'Éstas son las siete garantías que más se piden en Uruguay, en tres familias: las que descuentan de tu sueldo o pasividad, los seguros de fianza y el fondo del Ministerio.',
         blocks: [
           {
             type: 'list',
@@ -784,7 +790,8 @@ export const redditGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Cobran el 3 %:** la Contaduría, ANDA y el fondo del Ministerio. En los dos programas estatales se cobra a cada parte.',
-              '**No publican su precio:** FIDECIU no informa su porcentaje, y las tres aseguradoras te mandan al cotizador.',
+              '**Tiene simulador público:** Porto Seguro. En diciembre de 2026 daba el 72 % de un mes de alquiler por año.',
+              '**No publican su precio:** FIDECIU, Sura y Mapfre. Hay que pedir cotización.',
             ],
           },
         ],
@@ -794,7 +801,7 @@ export const redditGuides: readonly Guide[] = [
             [
               'Contaduría (SGA)',
               '3 % del alquiler a cada parte, más retención de IRPF salvo exoneración',
-              'hasta el 40 % del sueldo o pasividad nominal',
+              'hasta el 50 % del sueldo o pasividad nominal',
               'públicos con 6 meses, privados de empresas inscriptas en el SGA con 6 meses, jubilados',
               'no publica el plazo',
             ],
@@ -807,8 +814,8 @@ export const redditGuides: readonly Guide[] = [
             ],
             [
               'Porto Seguro',
-              'no publica el costo: cotizador online (alrededor de un mes de alquiler por año, según relevamientos)',
-              'no publica el tope',
+              '72 % de un mes de alquiler por año, según su simulador',
+              'hasta el 30 % del ingreso líquido (se suman hasta 5 personas)',
               'inquilinos sin fiador; el análisis vale 60 días',
               'análisis en el día',
             ],
@@ -821,7 +828,7 @@ export const redditGuides: readonly Guide[] = [
             ],
             [
               'Mapfre',
-              'no publica el costo: simulador online (alrededor del 80 % de un mes por año, según relevamientos)',
+              'no publica el costo (entre el 65 y el 80 % de un mes por año, según corredores)',
               'hasta el 30 % de los ingresos declarados (se suman hasta 5 personas)',
               'dependientes con 3 meses, independientes y rentistas con 1 año, jubilados',
               'resultado en plazo breve; 30 días para contratar',
@@ -851,7 +858,7 @@ export const redditGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Costo:** la solicitud no tiene costo, pero una vez que arranca el descuento se cobra el 3 % del alquiler a cada parte.',
-              '**Tope:** la garantía se limita al 40 % del sueldo, jubilación o pensión nominal.',
+              '**Tope:** el alquiler puede llegar al 50 % del sueldo, jubilación o pensión nominal.',
               '**IRPF:** sobre el alquiler se retiene el 10,5 %, salvo que tramites la exoneración.',
               '**Pago al propietario:** sólo por transferencia bancaria, en los primeros días hábiles del mes. Las propias páginas oficiales no coinciden en el día exacto.',
               '**Antigüedad del servicio:** es el trámite más viejo del país.',
@@ -883,7 +890,7 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Tope:** hasta el 40 % de tu ingreso nominal, el más alto del mercado privado e igual al del Estado.',
+              '**Tope:** hasta el 40 % de tu ingreso nominal, más que las aseguradoras y menos que Contaduría.',
               '**Respuesta:** en 24 a 48 horas hábiles, con la documentación completa.',
               '**Contrato:** de 1 año como mínimo.',
               '**Qué cubren:** el alquiler, los daños según su propia tabla de desperfectos y los gastos del inmueble que te tocan a vos.',
@@ -893,8 +900,8 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'info',
-            title: 'Preguntá la cuota social',
-            text: 'El monto no está publicado en el sitio de ANDA. Averigualo antes de comparar contra un seguro.',
+            title: 'Sumá la cuota social',
+            text: 'El simulador de ANDA la mostraba en $ 831 por mes en diciembre de 2026. Agregala al 3 % antes de comparar contra un seguro.',
           },
         ],
       },
@@ -918,8 +925,7 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Costo:** no está publicado. Hay que pasar por el cotizador con el monto real del alquiler.',
-              '**Estimación de mercado:** relevamientos de terceros lo ubican alrededor de un mes de alquiler por año. No es una cifra de la compañía.',
+              '**Costo:** el 72 % de un mes de alquiler por año, según su simulador en diciembre de 2026.',
               '**Formas de pago:** por el portal, en Abitab o Redpagos, por débito automático o en cuotas con tarjeta.',
             ],
           },
@@ -968,7 +974,7 @@ export const redditGuides: readonly Guide[] = [
               '**Antigüedad:** 3 meses si sos dependiente; 1 año si sos independiente o vivís de rentas.',
               '**Pasivos:** aceptan jubilados y pensionistas.',
               '**Póliza:** anual y renovable.',
-              '**Costo:** sale del simulador. Los relevamientos lo ubican alrededor del 80 % de un mes por año.',
+              '**Costo:** sale del simulador. Los corredores informan entre el 65 y el 80 % de un mes por año.',
               '**Plazo para contratar:** 30 días desde que se aprueba el análisis.',
             ],
           },
@@ -1057,11 +1063,11 @@ export const redditGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Cuánto cuesta una garantía de alquiler?',
-        a: 'Depende de la familia. La Contaduría, ANDA y el fondo del Ministerio se quedan con un 3 % mensual del alquiler, cobrado a cada parte en los dos programas estatales. Las aseguradoras no publican la prima: hay que pasar por el cotizador. Según relevamientos, Porto Seguro ronda un mes de alquiler por año, Sura alrededor del 70 % de un mes y Mapfre alrededor del 80 %. FIDECIU tampoco publica el suyo.',
+        a: 'Depende de la familia. La Contaduría, ANDA y el fondo del Ministerio se quedan con un 3 % mensual del alquiler, cobrado a cada parte en los dos programas estatales. De las aseguradoras, el simulador de Porto Seguro da el 72 % de un mes de alquiler por año. Sura y Mapfre no publican el precio: los corredores informan cerca del 70 % y entre el 65 y el 80 %. FIDECIU tampoco publica el suyo.',
       },
       {
         q: '¿La Contaduría es sólo para funcionarios públicos?',
-        a: 'No. También pueden usarla los jubilados y pensionistas y los empleados de empresas privadas inscriptas en el registro del Servicio de Garantía de Alquileres, en todos los casos con 6 meses de antigüedad. Lo que no admite, según lo publicado, son los trabajadores independientes: para ellos quedan ANDA, FIDECIU o un seguro de fianza.',
+        a: 'No. También pueden usarla los jubilados y pensionistas, y los empleados de empresas privadas inscriptas en el registro del Servicio de Garantía de Alquileres. A los empleados les piden 6 meses de antigüedad. Lo que no admite, según lo publicado, son los trabajadores independientes: para ellos quedan ANDA, FIDECIU o un seguro de fianza.',
       },
       {
         q: '¿Qué garantía aprueba más rápido?',

@@ -350,6 +350,13 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   entityPageSlugs('tarjetas-de-debito').forEach(slug =>
     urls.push({ loc: `/tarjetas-de-debito-uruguay/${slug}`, changefreq: 'monthly', priority: 0.7 })
   )
+  entityPageSlugs('garantias-de-alquiler').forEach(slug =>
+    urls.push({
+      loc: `/mejores-garantias-de-alquiler-uruguay/${slug}`,
+      changefreq: 'monthly',
+      priority: 0.7,
+    })
+  )
   // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug. Sólo español, como las fichas.
   cardGuideSlugs().forEach(slug =>
     urls.push({ loc: `/como-sacar-tarjeta/${slug}`, changefreq: 'monthly', priority: 0.6 })

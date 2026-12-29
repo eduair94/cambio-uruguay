@@ -632,7 +632,7 @@ const hubs: readonly GuideHub[] = [
         to: '/barrios-alquileres-uruguay',
       },
       {
-        label: 'Cortes de luz por barrio',
+        label: 'Cortes de luz',
         description: 'Minutos sin luz al mes de cada barrio, medidos del mapa público de UTE.',
         to: '/cortes-de-luz-por-barrio-uruguay',
       },
@@ -658,7 +658,7 @@ const hubs: readonly GuideHub[] = [
         to: '/alquilar-en-uruguay',
       },
       {
-        label: 'Primer alquiler: gastos y trámites',
+        label: 'Primer alquiler',
         description: 'Presupuesto de entrada, garantía CGN, UTE, OSE y tributos.',
         to: '/primer-alquiler-uruguay',
       },
@@ -671,12 +671,12 @@ const hubs: readonly GuideHub[] = [
         to: '/garantia-de-alquiler-uruguay',
       },
       {
-        label: 'Alquilar sin recibo de sueldo',
+        label: 'Alquilar sin recibo',
         description: 'Qué garantías aceptan a independientes y cómo presentarte.',
         to: '/alquilar-sin-recibo-de-sueldo',
       },
       {
-        label: 'Alquilar estando en el Clearing',
+        label: 'Alquilar en el clearing',
         description: 'Sí se puede: cómo hacerlo.',
         to: '/alquilar-estando-en-clearing',
       },
@@ -686,7 +686,7 @@ const hubs: readonly GuideHub[] = [
         to: '/desalojo-de-alquiler-uruguay',
       },
       {
-        label: 'Pagar el alquiler en efectivo',
+        label: 'Pagar en efectivo',
         description: 'La obligación de cobrarlo por banco se derogó en 2020.',
         to: '/pagar-el-alquiler-en-efectivo-uruguay',
       },
@@ -752,7 +752,7 @@ const hubs: readonly GuideHub[] = [
         to: '/cuanto-gastar-en-un-sommier-uruguay',
       },
       {
-        label: 'Cortadoras de césped y tractores',
+        label: 'Cortadoras de césped',
         description:
           'Tractores, cortadoras y robots nuevos y usados, con el precio típico de cada tipo.',
         to: '/cortadoras-de-cesped-uruguay',
@@ -768,16 +768,21 @@ const hubs: readonly GuideHub[] = [
         to: '/pensiones-estudiantiles-uruguay',
       },
       {
-        label: 'Registro de alquiler turístico',
+        label: 'Alquiler turístico',
         description:
           'Si alquilás por Airbnb o Booking: qué servicio te obliga a registrarte, el trámite, el plazo y la multa.',
         to: '/registro-alquiler-turistico-uruguay',
       },
       {
-        label: 'Antes de firmar un alquiler',
+        label: 'Antes de firmar',
         description:
           'La lista para la visita, el inventario, las cláusulas que no valen y quién paga cada arreglo.',
         to: '/contrato-de-alquiler-uruguay',
+      },
+      {
+        label: 'Mejores garantías',
+        description: 'Trece garantías puntuadas por precio, requisitos, aceptación y cómo se sale.',
+        to: '/mejores-garantias-de-alquiler-uruguay',
       },
     ],
     terms: ['ipc', 'unidad-reajustable', 'ui', 'inflacion'],
