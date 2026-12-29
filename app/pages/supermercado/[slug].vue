@@ -204,7 +204,11 @@
         clearable
         class="mt-4"
         @clear="clearFilters"
-      />
+      >
+        El SIPC releva una lista fija de artículos de consumo básico, y este local declara
+        {{ data?.rows?.length ?? 0 }}. Si el tuyo no está en la lista, no hay precio oficial. Probá
+        con una sola palabra: «arroz», «leche».
+      </EmptyResults>
       <p v-if="sortedRows.length > visibleRows.length" class="mt-3">
         <VBtn variant="text" size="small" class="text-none cu-btn-flush" @click="showAll = true">
           Ver los {{ sortedRows.length }} artículos
@@ -274,7 +278,12 @@ import {
   type PreciosArticleRow,
   preciosUnitLabel,
 } from '~/utils/preciosCatalog'
-import { preciosNormalize, preciosSortBy, type PreciosSortDir } from '~/utils/preciosTable'
+import {
+  preciosFilterStorePrices,
+  preciosNormalize,
+  preciosSortBy,
+  type PreciosSortDir,
+} from '~/utils/preciosTable'
 import {
   preciosLevelLabel,
   preciosLevelTone,
@@ -447,14 +456,9 @@ function toggleSort(key: string) {
   dir.value = DEFAULT_DIR[next]
 }
 
-const filteredRows = computed(() => {
-  const needle = preciosNormalize(query.value || '')
-  return (data.value?.rows ?? []).filter(
-    row =>
-      (!hideStale.value || row.freshness !== 'stale') &&
-      (!needle || preciosNormalize(`${row.name} ${row.unitRaw}`).includes(needle))
-  )
-})
+const filteredRows = computed(() =>
+  preciosFilterStorePrices(data.value?.rows ?? [], query.value || '', hideStale.value)
+)
 
 const valueOf: Record<SortKey, (row: PreciosStoreRow) => string | number | null> = {
   nombre: row => preciosNormalize(row.name),
