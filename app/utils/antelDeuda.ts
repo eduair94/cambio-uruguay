@@ -316,7 +316,9 @@ export const SECUENCIA: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'Qué pasa si la deuda sigue',
     respuesta:
-      'Se procede a la supresión definitiva de todos los servicios del cliente, sin perjuicio de las acciones legales para cobrar lo adeudado. "Supresión" no es lo mismo que "bloqueo": el servicio se da de baja, no queda esperando. En fija, desde el 1.º de enero de 2027 el tarifario la pone "pasado el 4to. vencimiento" de las facturas impagas; en 2026 era el sexto; en móvil, la tabla de junio de 2023 la llamaba "cancelación por mora" y conservaba el número como prepago.',
+      'Se procede a la supresión definitiva de todos los servicios del cliente, sin perjuicio de las acciones legales para cobrar lo adeudado. "Supresión" no es lo mismo que "bloqueo": el servicio se da de baja, no queda esperando.\n' +
+      '- Telefonía fija: desde el 1.º de enero de 2027, "pasado el 4to. vencimiento" de las facturas impagas. En 2026 era el sexto.\n' +
+      '- Móvil: la tabla de junio de 2023 la llamaba "cancelación por mora" y conservaba el número como prepago.',
     fuente: 'Reglamento art. 4.3 inciso c; Boletín de fija §3.7.1 D; tabla de junio 2023',
     fuenteIds: ['reglamento', 'boletin-fija-2027', 'boletin-fija', 'regimen-2023'],
   },
