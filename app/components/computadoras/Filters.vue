@@ -112,7 +112,7 @@
       <template #append-inner>
         <DirectoryFieldHelp
           label="Juegos que corre"
-          text="Compara lo que declara el aviso con los requisitos que publica cada juego. Es una estimación: no dice a cuántos cuadros por segundo"
+          text="Compara lo que declara el aviso con los requisitos que publica cada juego. Es una estimación: no dice a cuántos cuadros por segundo. Si pedís lo recomendado y un juego no lo publica, vale su mínimo"
         />
       </template>
     </DirectoryManySelect>
@@ -120,9 +120,8 @@
       v-if="draft.juego.length"
       v-model="draft.juegoNivel"
       label="Que llegue a lo recomendado"
-      hint="Si un juego no publica requisitos recomendados, vale lo mínimo."
-      persistent-hint
       density="compact"
+      hide-details
       data-testid="filtro-juego-recomendado"
     />
     <VCheckbox

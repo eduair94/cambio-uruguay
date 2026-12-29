@@ -44,7 +44,7 @@
             </span>
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <p v-if="game.verdict" class="game-check__reason">
+            <div v-if="game.verdict" class="game-check__reason">
               <span>{{ pcGameReason(game.verdict).text }}</span>
               <VChip
                 v-for="part in pcGameReason(game.verdict).parts"
@@ -54,8 +54,8 @@
                 label
                 >{{ part }}</VChip
               >
-            </p>
-            <p v-if="game.verdict?.uncompared.length" class="game-check__reason">
+            </div>
+            <div v-if="game.verdict?.uncompared.length" class="game-check__reason">
               <span>El juego no lo escribe de un modo comparable:</span>
               <VChip
                 v-for="part in game.verdict.uncompared"
@@ -65,7 +65,7 @@
                 label
                 >{{ PC_GAME_PART_LABEL[part] }}</VChip
               >
-            </p>
+            </div>
             <FactTable
               caption="Requisitos del juego"
               :headers="HEADERS"
