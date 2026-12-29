@@ -751,9 +751,12 @@ puede ser más lento. «4 TB o más» se compara con el tamaño del aviso que ti
 
 **Las fotos.** Cada modelo lleva la de una tienda, si no la de Mercado Libre y si no la de Marketplace. El 29/12/2026
 57 de 378 modelos sólo tenían fotos de Marketplace, que vencen o se borran. Para esos, cada corrida del job recuerda
-la última foto de producto que hubo y busca hasta 12 que falten en Mercado Libre de Argentina y México
-(`classes/computadoras/modelPhotos.ts`, `computermetas` `uy-computadoras-fotos`). Se acepta sólo si el mismo lector
-de los avisos reconoce esa pieza en el título; de esas búsquedas no sale ningún precio. En el sitio es el respaldo
+la última foto de producto que hubo, y la diaria busca las que falten en Mercado Libre de Argentina y México
+(`classes/computadoras/modelPhotos.ts`, `computermetas` `uy-computadoras-fotos`). La horaria no busca: el puente a esa
+hora es de otros jobs. Se acepta sólo si el mismo lector de los avisos reconoce esa pieza en el título y no nombra un
+accesorio; de esas búsquedas no sale ningún precio. Un gabinete o un cooler «básico» no lleva foto de referencia: su
+clave junta aparatos distintos. Una foto equivocada suele ser un aviso mal leído (una mother «DDR4 4 DIMM» figuraba
+como memoria de 4 GB): se corrige en `isSinglePart`, que además lo saca de la lista, de los precios y del comparador. En el sitio es el respaldo
 (`backup` del modelo, `stock` del aviso): aparece si la foto falta o no carga, y en un aviso dice «Foto de referencia».
 
 La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForOffer`) y, si corresponde, «Va en otra

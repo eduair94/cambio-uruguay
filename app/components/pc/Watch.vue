@@ -11,10 +11,10 @@
       >
       <template v-else-if="item.id === 'vram-base'"
         >Trae {{ item.gb }} GB de memoria: la <b translate="no">{{ item.name }}</b> se vende con
-        <b>{{ item.sizes.join(', ') }} GB</b>.</template
+        <b>{{ item.sizes.join(' / ') }} GB</b>.</template
       >
       <template v-else-if="item.id === 'vram-ask'"
-        >Preguntá cuánta memoria trae: se vende de <b>{{ item.sizes.join(', ') }} GB</b>.</template
+        >Preguntá cuánta memoria trae: se vende de <b>{{ item.sizes.join(' / ') }} GB</b>.</template
       >
       <template v-else-if="item.id === 'psu'"
         ><span v-if="item.cable"

@@ -199,6 +199,18 @@ test('says when the same money buys a better one, and when it does not', async (
   await expect(pick).toContainText('RX 7600')
   await expect(pick).toContainText('30 % más')
   await expect(pick).toContainText('8 GB en vez de 12 GB')
+  // The bars and the better one share the row; on a phone, one under the other.
+  const side = async () => {
+    const [bars, card] = await Promise.all([
+      page.getByTestId('pc-better-bars').boundingBox(),
+      pick.boundingBox(),
+    ])
+    return card!.x >= bars!.x + bars!.width && card!.y <= bars!.y
+  }
+  expect(await side()).toBe(true)
+  await page.setViewportSize({ width: 360, height: 800 })
+  expect(await side()).toBe(false)
+  await page.setViewportSize({ width: 1440, height: 900 })
   await shot(page, 'pieza-1440')
 
   // A price nobody beats.

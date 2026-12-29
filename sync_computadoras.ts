@@ -374,7 +374,7 @@ async function main(): Promise<void> {
   }
   // Un modelo con sólo fotos de Marketplace lleva además una de producto. Sin ella, la página igual sale.
   try {
-    const { book, found, missed } = await refreshModelPhotos(await loadMeta<ModelPhotoBook>(MODEL_PHOTOS_ID), partOffers, day, { deadlineAt: Date.now() + 2 * 60_000 });
+    const { book, found, missed } = await refreshModelPhotos(await loadMeta<ModelPhotoBook>(MODEL_PHOTOS_ID), partOffers, day, { search: !fast, deadlineAt: Date.now() + 6 * 60_000 });
     await saveMeta(MODEL_PHOTOS_ID, book, now.toISOString());
     console.log(`[computadoras] fotos de producto: ${Object.keys(book.photos).length} piezas, ${found} encontradas y ${missed} sin suerte en esta corrida`);
   } catch (error) {

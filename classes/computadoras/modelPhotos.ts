@@ -9,6 +9,7 @@ import { isSinglePart } from "./offers";
 import { partIdentityOf } from "./parts";
 import { bridgeFetcher, type MlPageFetcher } from "./sources/mercadolibre";
 import { readComputerSpecs } from "./specs";
+import { norm } from "./text";
 import type { PartOffer, PartRole } from "./types";
 
 export const MODEL_PHOTOS_ID = "uy-computadoras-fotos";
@@ -27,22 +28,32 @@ export interface ModelPhotoBook {
   tried: Record<string, string>;
 }
 
+/** De qué piezas se guarda: «gabinete básico» o «cooler de aire» son cien aparatos distintos. */
 const ROLES: ReadonlySet<PartRole> = new Set(["cpu", "gpu", "motherboard", "ram", "storage", "psu"]);
 const COUNTRIES = ["AR", "MX"] as const;
+/** Las categorías llevan el mismo número en cada país, menos las placas de video de México. */
+const CATEGORY_ALIAS: Record<string, string> = { MLM9761: "MLU1658" };
 const RETRY_DAYS = 30;
 /** Una buscada se vuelve a comprobar pasados estos días. */
 const RECHECK_DAYS = 14;
 
+/** Qué pieza dice un título, por su clave. */
+function slugIn(title: string, mlCategory?: string): string | null {
+  const specs = readComputerSpecs({ title, mlCategory });
+  return (specs.kind && !specs.faults.length && partIdentityOf(specs, title)[0]?.slug) || null;
+}
 const isPhoto = (url: string | null | undefined): url is string => /^https:\/\/\S+$/.test(url ?? "");
 const daysOld = (day: string, today: string): number => (Date.parse(today) - Date.parse(day)) / 86_400_000;
-type Photographed = Pick<PartOffer, "slug" | "role" | "label" | "source" | "condition" | "image">;
+type Photographed = Pick<PartOffer, "slug" | "role" | "label" | "title" | "source" | "condition" | "image">;
 
 /** Suma las fotos de tiendas y Mercado Libre de hoy: primero la de una tienda, y nueva. */
 export function rememberPhotos(book: ModelPhotoBook, offers: readonly Photographed[], day: string): ModelPhotoBook {
-  const rank = (offer: Photographed) => (offer.source === "store" ? 0 : 1) + (offer.condition === "new" ? 0 : 0.5);
+  const rank = (offer: Photographed) => (ACCESSORY.test(norm(offer.title)) ? 2 : 0) + (offer.source === "store" ? 0 : 1) + (offer.condition === "new" ? 0 : 0.5);
   const best = new Map<string, Photographed>();
   for (const offer of offers) {
-    if (offer.source === "facebook" || !isPhoto(offer.image)) continue;
+    if (offer.source === "facebook" || !ROLES.has(offer.role) || !isPhoto(offer.image)) continue;
+    // Una oferta guardada antes de corregir el lector no deja su foto en la pieza equivocada.
+    if ((slugIn(offer.title) ?? offer.slug) !== offer.slug) continue;
     const known = best.get(offer.slug);
     if (!known || rank(offer) < rank(known)) best.set(offer.slug, offer);
   }
@@ -69,17 +80,19 @@ export function photosWanted(book: ModelPhotoBook, offers: readonly Photographed
   return [...counts.values()].sort((a, b) => b.count - a.count).map(({ offer }) => offer);
 }
 
-/** «Bloque de agua para RX 5700 XT» nombra la placa y es otra cosa. */
-const ACCESSORY = /\b(?:para|for|compatible|bloque|\w*block|backplate|disipador|ventilador(?:es)?|soporte|adaptador|cable)\b/i;
+/** «Caja vacía RTX 3080», «Disipador memoria RAM»: nombra la pieza y es otra cosa. */
+const ACCESSORY = /\b(?:bloque|\w*block|backplate|(?<!con )disipador|(?<!con |doble |triple |dual |\d )ventilador(?:es)?|(?<!con )cooler(?! master)|soporte|adaptador|cable|caja vacia|empty box|pads?|contact frame|marco|pila|bateria|tapa|funda|sticker|llavero)\b/;
+/** «Bloque para RX 5700 XT»: a estas piezas las nombra lo que se les compra. */
+const SERVES_ANOTHER = /\b(?:para|for|compatible)\b/;
 const NAMED_BY_OTHERS: ReadonlySet<PartRole> = new Set(["cpu", "gpu", "motherboard"]);
 
-/** ¿Ese título es de esa pieza, y de ninguna otra? Las categorías llevan el mismo número en cada país. */
+/** ¿Ese título es de esa pieza, y de ninguna otra? */
 export function isPhotoOf(slug: string, title: string, category: string | undefined): boolean {
-  const specs = readComputerSpecs({ title, mlCategory: category?.replace(/^ML[A-Z]/, "MLU") });
-  if (!specs.kind || specs.faults.length) return false;
-  const [main] = partIdentityOf(specs, title);
-  if (!main || main.slug !== slug || !isSinglePart(title, main.role)) return false;
-  return !NAMED_BY_OTHERS.has(main.role) || !ACCESSORY.test(title);
+  const known = category && (CATEGORY_ALIAS[category] ?? category.replace(/^ML[A-Z]/, "MLU"));
+  const role = slug.split(":")[0] as PartRole;
+  if (slugIn(title, known) !== slug || !isSinglePart(title, role)) return false;
+  const said = norm(title);
+  return !ACCESSORY.test(said) && !(NAMED_BY_OTHERS.has(role) && SERVES_ANOTHER.test(said));
 }
 
 /** ¿La imagen sigue estando? Sin respuesta no se sabe, y no se la tira. */
@@ -93,23 +106,27 @@ const headCheck: PhotoCheck = async (url) => {
   }
 };
 
-/** Busca las que faltan, de a pocas por corrida, y comprueba las buscadas hace tiempo. */
+/**
+ * Recuerda las de hoy, comprueba las buscadas hace tiempo y, con `search`, busca las que faltan. Buscar
+ * es sólo de la corrida diaria: la horaria no usa el puente de Mercado Libre, que a esa hora es de otros.
+ */
 export async function refreshModelPhotos(
   previous: ModelPhotoBook | null,
   offers: readonly Photographed[],
   day: string,
-  options: { max?: number; gapMs?: number; deadlineAt?: number; fetcher?: MlPageFetcher; check?: PhotoCheck } = {}
+  options: { search?: boolean; max?: number; gapMs?: number; deadlineAt?: number; fetcher?: MlPageFetcher; check?: PhotoCheck } = {}
 ): Promise<{ book: ModelPhotoBook; found: number; missed: number }> {
-  const { max = 12, gapMs = 1_500, deadlineAt = Infinity, fetcher = bridgeFetcher, check = headCheck } = options;
+  const { search = true, max = 70, gapMs = 1_500, deadlineAt = Infinity, fetcher = bridgeFetcher, check = headCheck } = options;
   const book = rememberPhotos({ photos: previous?.photos ?? {}, tried: previous?.tried ?? {} }, offers, day);
   const onSale = new Set(offers.map((offer) => offer.slug));
   const stale = Object.entries(book.photos).filter(([slug, photo]) => onSale.has(slug) && daysOld(photo.day, day) >= RECHECK_DAYS);
-  for (const [slug, photo] of stale.slice(0, max)) {
-    const alive = await check(photo.image);
+  const checked = await Promise.all(stale.slice(0, max).map(async (entry) => [...entry, await check(entry[1].image)] as const));
+  for (const [slug, photo, alive] of checked) {
     if (alive) book.photos[slug] = { ...photo, day };
     else if (alive === false) delete book.photos[slug];
   }
 
+  if (!search) return { book, found: 0, missed: 0 };
   let found = 0;
   let missed = 0;
   let silent = 0;

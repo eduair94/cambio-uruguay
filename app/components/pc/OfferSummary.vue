@@ -12,6 +12,7 @@
         alt=""
         :icon="PC_ROLE_ICON[offer.role]"
         whole
+        @dead="dead = true"
       />
     </div>
     <div class="pc-offer__body">
@@ -61,7 +62,10 @@ const props = defineProps<{
   bare?: boolean
 }>()
 const swapped = ref(false)
-const reference = computed(() => !!props.offer.stock && (swapped.value || !props.offer.image))
+const dead = ref(false)
+const reference = computed(
+  () => !!props.offer.stock && !dead.value && (swapped.value || !props.offer.image)
+)
 const price = computed(() => pcOfferPrice(props.offer))
 // Un elemento por dato: una frase con datos pegados no se puede traducir.
 const facts = computed(() => pcFactLine(props.offer).split(' · ').filter(Boolean))

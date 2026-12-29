@@ -37,13 +37,17 @@ const props = withDefaults(
   }>(),
   { src: null, backup: null, whole: false, eager: false }
 )
+/** No cargó ninguna: se ve el ícono, así que no hay foto que explicar. */
+const emit = defineEmits<{ dead: [] }>()
 const image = ref<HTMLImageElement | null>(null)
 /** Se está viendo `backup`: quien muestra un aviso lo dice, porque no es su foto. */
 const swapped = defineModel<boolean>('swapped', { default: false })
 const shown = computed(() => (swapped.value && props.backup) || props.src || props.backup)
 const failed = useImageFallback(image, () => shown.value)
 watch(failed, bad => {
-  if (bad && props.src && props.backup && !swapped.value) swapped.value = true
+  if (!bad) return
+  if (props.src && props.backup && !swapped.value) swapped.value = true
+  else emit('dead')
 })
 watch(
   () => props.src,

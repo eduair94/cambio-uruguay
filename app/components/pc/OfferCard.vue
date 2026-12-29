@@ -17,6 +17,7 @@
         :icon="PC_ROLE_ICON[offer.role]"
         whole
         :eager="eager"
+        @dead="dead = true"
       />
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
@@ -90,7 +91,10 @@ const localePath = useLocalePath()
 
 /** El aviso no trae foto, o la suya ya no carga: se ve una de esa pieza, y se dice. */
 const swapped = ref(false)
-const reference = computed(() => !!props.offer.stock && (swapped.value || !props.offer.image))
+const dead = ref(false)
+const reference = computed(
+  () => !!props.offer.stock && !dead.value && (swapped.value || !props.offer.image)
+)
 const target = computed(() => pcOfferTarget(props.offer))
 const price = computed(() => pcOfferPrice(props.offer))
 const deal = computed(() => (props.offer.credible ? pcOfferDeal(props.offer) : null))

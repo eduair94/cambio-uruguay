@@ -68,49 +68,49 @@
     </div>
 
     <LoadError v-if="failed" @retry="refresh()" />
-    <div v-else class="better-box__answer" :class="{ 'is-busy': busy }" :aria-busy="busy">
-      <p class="better-box__verdict" aria-live="polite" data-testid="pc-better-verdict">
-        <VIcon :icon="verdict.icon" :color="verdict.color" size="24" aria-hidden="true" />
-        <span>{{ verdict.text }}</span>
-      </p>
-      <template v-if="answer">
-        <p v-if="answer.cheaper" class="better-box__line">
-          Antes de pagar <b>{{ computerUsd(answer.base.priceUsd) }}</b
-          >: hay <b translate="no">{{ answer.cheaper.label }}</b> por
-          <b>{{ computerUsd(answer.cheaper.priceUsd) }}</b
-          >.
-          <NuxtLink v-if="cheaperLink" v-bind="cheaperLink" class="cu-link">Ver ese aviso</NuxtLink>
+    <div
+      v-else
+      class="better-box__answer"
+      :class="[`has-${shown.length}`, { 'is-busy': busy, 'is-even': shown.length % 2 === 0 }]"
+      :aria-busy="busy"
+    >
+      <div class="better-box__say">
+        <p class="better-box__verdict" aria-live="polite" data-testid="pc-better-verdict">
+          <VIcon :icon="verdict.icon" :color="verdict.color" size="24" aria-hidden="true" />
+          <span>{{ verdict.text }}</span>
         </p>
-        <ul
-          v-if="bars.length > 1"
-          class="better-box__bars cu-list-reset"
-          data-testid="pc-better-bars"
-        >
-          <li v-for="bar in bars" :key="bar.id" :class="{ 'is-base': bar.base }">
-            <span class="better-box__bar-name">
-              <b translate="no">{{ bar.name }}</b>
-              <span>{{ bar.state }}</span>
-              <span class="text-no-wrap">{{ computerUsd(bar.usd) }}</span>
-            </span>
-            <PcBar :value="bar.share" :max="barMax" :label="`${bar.share} %`" wide />
-          </li>
-        </ul>
-        <p v-if="bars.length > 1" class="better-box__note">
-          Cuánto rinde cada una si la que mirás es 100 %.
-          <template v-if="piece.role === 'cpu'"
-            >Mide el trabajo con todos los núcleos: en juegos la diferencia suele ser
-            menor.</template
+        <template v-if="answer">
+          <p v-if="answer.cheaper" class="better-box__line">
+            Antes de pagar <b>{{ computerUsd(answer.base.priceUsd) }}</b
+            >: hay <b translate="no">{{ answer.cheaper.label }}</b> por
+            <b>{{ computerUsd(answer.cheaper.priceUsd) }}</b
+            >.
+            <NuxtLink v-if="cheaperLink" v-bind="cheaperLink">Ver ese aviso</NuxtLink>
+          </p>
+          <ul
+            v-if="bars.length > 1"
+            class="better-box__bars cu-list-reset"
+            data-testid="pc-better-bars"
           >
-        </p>
-        <div v-if="shown.length" class="better-box__picks">
-          <PcBetterPick
-            v-for="pick in shown"
-            :key="pick.offer.id"
-            :pick="pick"
-            @visit="visit(pick)"
-          />
-        </div>
-      </template>
+            <li v-for="bar in bars" :key="bar.id" :class="{ 'is-base': bar.base }">
+              <span class="better-box__bar-name">
+                <b translate="no">{{ bar.name }}</b>
+                <span>{{ bar.state }}</span>
+                <span class="text-no-wrap">{{ computerUsd(bar.usd) }}</span>
+              </span>
+              <PcBar :value="bar.share" :max="barMax" :label="`${bar.share} %`" wide />
+            </li>
+          </ul>
+          <p v-if="bars.length > 1" class="better-box__note">
+            Cuánto rinde cada una si la que mirás es 100 %.
+            <template v-if="piece.role === 'cpu'"
+              >Mide el trabajo con todos los núcleos: en juegos la diferencia suele ser
+              menor.</template
+            >
+          </p>
+        </template>
+      </div>
+      <PcBetterPick v-for="pick in shown" :key="pick.offer.id" :pick="pick" @visit="visit(pick)" />
     </div>
   </div>
 </template>
@@ -236,8 +236,8 @@ const answer = computed(() => data.value?.answer ?? null)
 const cheaperLink = computed(() => {
   if (!answer.value?.cheaper) return null
   const { to, href } = pcOfferTarget(answer.value.cheaper)
-  if (to) return { to: localePath(to) }
-  return href && { to: href, target: '_blank', rel: 'nofollow noopener' }
+  if (to) return { to: localePath(to), class: 'cu-link' }
+  return href && { to: href, class: 'cu-link', target: '_blank', rel: 'nofollow noopener' }
 })
 const shown = computed(() => {
   const view = answer.value
@@ -303,6 +303,8 @@ const barMax = computed(() => Math.max(...bars.value.map(bar => bar.share)))
   display: grid;
   gap: var(--cu-space-4);
   padding: var(--cu-space-4);
+  /* Las columnas miran el ancho de la caja: con la columna de anuncios la pantalla engaña. */
+  container-type: inline-size;
 }
 .better-box__form {
   display: grid;
@@ -328,9 +330,15 @@ const barMax = computed(() => Math.max(...bars.value.map(bar => bar.share)))
     align-items: start;
   }
 }
-.better-box__answer {
+/* La comparación es la primera celda y cada opción, una más. Con un número par de opciones va arriba, a
+   todo el ancho, para que ninguna fila quede a medio llenar. */
+.better-box__answer,
+.better-box__say {
   display: grid;
   gap: var(--cu-space-4);
+  align-content: start;
+}
+.better-box__answer {
   transition: opacity 0.15s ease-out;
 }
 .better-box__answer.is-busy {
@@ -373,9 +381,21 @@ const barMax = computed(() => Math.max(...bars.value.map(bar => bar.share)))
 .better-box__bars > .is-base :deep(.pc-bar__fill) {
   background: rgba(var(--v-theme-on-surface), 0.45);
 }
-.better-box__picks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: var(--cu-space-3);
+@container (min-width: 700px) {
+  .better-box__answer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--cu-space-5);
+  }
+  .better-box__answer.is-even > .better-box__say {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 1040px) {
+  .better-box__answer.has-2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .better-box__answer.has-2 > .better-box__say {
+    grid-column: auto;
+  }
 }
 </style>

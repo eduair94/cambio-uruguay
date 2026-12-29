@@ -110,7 +110,7 @@
               :models="few"
               :estado="query.estado"
               :visible="filtered ? undefined : FEW_IN_SIGHT"
-              heading="h4"
+              :heading="tiles.length ? 'h4' : 'h3'"
             />
           </template>
         </template>
