@@ -33,7 +33,7 @@ export const SERVER_MIN = { cpuRaw: 5_000, ramGb: 8 } as const;
  * de uso, sólo para ordenar «Servidor: rinde más por su costo». `app_mirror.test.ts` lo coteja con la
  * tarifa del sitio.
  */
-export const SERVER_KWH_UYU = 10.31;
+export const SERVER_KWH_UYU = 10.73;
 export const SERVER_YEARS = 3;
 
 /** Con esto declarado no es un servidor hasta que se arregle. Una pantalla rota o sin batería, sí. */

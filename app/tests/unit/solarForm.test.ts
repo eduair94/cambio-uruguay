@@ -189,7 +189,9 @@ describe('las frases', () => {
     const headline = headlineFor({ kwhMonthly: 500 })
     expect(headline).toMatchObject({ tone: 'warning', title: 'Primero cambiá de tarifa' })
     expect(headline.body).toContain('7 paneles')
-    expect(headlineFor({ kwhMonthly: 900 }).title).toBe('Primero cambiá de tarifa')
+    expect(headlineFor({ kwhMonthly: 1_100 }).title).toBe('Primero cambiá de tarifa')
+    // Con los precios de 2027, 900 kWh se recuperan en menos de 10 años también desde la Triple.
+    expect(headlineFor({ kwhMonthly: 900 }).title).toBe('Te conviene')
   })
 
   it('nombra el cambio de tarifa sólo cuando mueve la factura', () => {

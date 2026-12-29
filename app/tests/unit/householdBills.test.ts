@@ -17,6 +17,8 @@ import {
   UTE_DISCOUNT_KWH_CAP,
   UTE_DISCOUNT_POTENCIA_CAP,
   UTE_LEVERS,
+  UTE_DECREE,
+  UTE_EXCESS_POWER_FROM,
   UTE_TARIFFS,
   checkUteDiscount,
   compareUteTariffs,
@@ -24,7 +26,10 @@ import {
   simpleEnergyCost,
   splitBands,
   uteBillTotal,
+  uteExcessPower,
+  uteIncrease,
   uteTariff,
+  uteTariff2026,
 } from '../../utils/householdBills'
 
 /**
@@ -55,11 +60,11 @@ describe('escalones de la Tarifa Residencial Simple', () => {
   // reprecia TODO el consumo. Es progresivo, como el IRPF.
   it('aplica los escalones de forma progresiva, no reprecia todo el consumo', () => {
     // 100 kWh caen enteros en el primer escalón.
-    expect(simpleEnergyCost(100).total).toBeCloseTo(100 * 6.744, 2)
+    expect(simpleEnergyCost(100).total).toBeCloseTo(100 * 7.016, 2)
     // 300 kWh = 100 al primero + 200 al segundo.
-    expect(simpleEnergyCost(300).total).toBeCloseTo(100 * 6.744 + 200 * 8.452, 2)
+    expect(simpleEnergyCost(300).total).toBeCloseTo(100 * 7.016 + 200 * 8.793, 2)
     // 700 kWh = 100 + 500 + 100 al tercero.
-    expect(simpleEnergyCost(700).total).toBeCloseTo(100 * 6.744 + 500 * 8.452 + 100 * 10.539, 2)
+    expect(simpleEnergyCost(700).total).toBeCloseTo(100 * 7.016 + 500 * 8.793 + 100 * 10.965, 2)
   })
 
   it('el kWh marginal del último tramo vale más de un 50 % más que el del primero', () => {
@@ -256,8 +261,8 @@ describe('integridad de los datos publicados', () => {
     expect(TARIFF_SOURCES.length).toBeGreaterThanOrEqual(6)
     for (const s of TARIFF_SOURCES) expect(s.url).toMatch(/^https:\/\//)
     // Las dos fuentes normativas que sostienen los precios.
-    expect(TARIFF_SOURCES.some(s => s.url.includes('339-2025'))).toBe(true)
-    expect(TARIFF_SOURCES.some(s => s.url.includes('340-2025'))).toBe(true)
+    expect(TARIFF_SOURCES.some(s => s.url === UTE_DECREE.url)).toBe(true)
+    expect(TARIFF_SOURCES.some(s => s.url.endsWith('decretos/12/mamb_80.pdf'))).toBe(true)
   })
 })
 
@@ -293,7 +298,7 @@ describe('alcance territorial del saneamiento', () => {
   it('ninguna respuesta afirma la regla del 100 % sin decir dónde vale', () => {
     // Antes, «¿Por qué la factura del agua tiene dos partes parecidas?» abría con «El cargo
     // variable del saneamiento convencional es el 100 % del importe facturado por cargo variable
-    // de agua», sin una palabra de alcance, y seguía con los $ 137,05 como si fueran de todos.
+    // de agua», sin una palabra de alcance, y seguía con los $ 150,07 como si fueran de todos.
     for (const f of BILLS_FAQ) {
       if (!/100 % del (?:importe facturado por )?cargo variable/.test(f.answer)) continue
       expect(f.answer).toMatch(/Montevideo/)
@@ -302,7 +307,7 @@ describe('alcance territorial del saneamiento', () => {
   })
 
   it('el cargo fijo de saneamiento se publica como de OSE, no como de todo el país', () => {
-    const f = BILLS_FAQ.find(q => q.answer.includes('137,05'))!
+    const f = BILLS_FAQ.find(q => q.answer.includes('150,07'))!
     expect(f.answer).toMatch(/saneamiento de OSE/)
     expect(f.answer).toMatch(/Montevideo/)
   })
@@ -340,7 +345,7 @@ describe('la meta description no promete fuera de su territorio', () => {
   it('sigue siendo una description usable y no un fragmento', () => {
     expect(description.length).toBeGreaterThan(120)
     expect(description.length).toBeLessThan(400)
-    expect(description).toContain('339/025')
+    expect(description).toContain(`${UTE_DECREE.averageIncreasePct.toLocaleString('es-UY')} %`)
   })
 })
 
@@ -503,12 +508,12 @@ describe('preguntas nuevas del FAQ', () => {
     // El numeral 1.5 del pliego dice «En servicios de medida directa QUE NO REQUIERAN DAR».
     // Sin esa condición la cifra se publica como si valiera para toda medida directa.
     expect(f.answer).toContain('que no requieran DAR')
-    expect(f.answer).toContain('2.220')
-    // Y el mismo numeral cobra $ 3.128 en medida indirecta: omitirlo hacía parecer que la
+    expect(f.answer).toContain('2.322')
+    // Y el mismo numeral cobra $ 3.272 en medida indirecta: omitirlo hacía parecer que la
     // rehabilitación era un asunto exclusivo de la medida directa.
-    expect(f.answer).toContain('3.128')
-    // La reconexión ($ 2.375) es el numeral 1.4, no el 1.5: son cargos distintos.
-    expect(f.answer).toContain('2.375')
+    expect(f.answer).toContain('3.272')
+    // La reconexión ($ 2.484) es el numeral 1.4, no el 1.5: son cargos distintos.
+    expect(f.answer).toContain('2.484')
     expect(f.answer).toMatch(/numeral 1\.4/)
     expect(f.answer).toMatch(/numeral 1\.5/)
   })
@@ -547,14 +552,15 @@ describe('preguntas nuevas del FAQ', () => {
     for (const [cited, urlFragment] of norms) {
       if (answers.includes(cited)) expect(urls).toContain(urlFragment)
     }
-    // El pliego sostiene la multa por mora, la reconexión y la regla de los 12 meses de potencia.
-    expect(urls).toContain('Pliego%20Tarifario%20Enero%202026')
+    // El decreto sostiene la multa por mora, la reconexión y la regla de los 12 meses de potencia.
+    expect(urls).toContain(UTE_DECREE.url)
     expect(urls).toContain('resoluciones-ursea-reglamento/29-2003')
   })
 
   it('declara cuándo se contrastó el bloque nuevo, sin pisar la fecha del resto', () => {
     expect(BILLS_FAQ_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    expect(BILLS_FAQ_VERIFIED_AT >= BILLS_VERIFIED_AT).toBe(true)
+    // Los precios se releen cada enero sin releer las reglas: son dos fechas, no una.
+    expect(BILLS_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })
 
@@ -577,5 +583,68 @@ describe('Plan Redondo y corte de luz (agregado 2026-09-15)', () => {
   it('la fuente del Plan Redondo está en la lista de fuentes', () => {
     const urls = TARIFF_SOURCES.map(s => s.url)
     expect(urls).toContain('https://www.ute.com.uy/clientes/soluciones-para-el-hogar/planredondo')
+  })
+})
+
+describe('los precios de 2027', () => {
+  it('los importes son los del decreto del 24/12/2026', () => {
+    const [simple, doble, triple] = [uteTariff('simple'), uteTariff('doble'), uteTariff('triple')]
+    expect(simple.brackets!.map(b => b.pricePerKwh)).toEqual([7.016, 8.793, 10.965])
+    expect([simple.cargoFijo, doble.cargoFijo, triple.cargoFijo]).toEqual([341.5, 511.4, 511.4])
+    expect(UTE_TARIFFS.map(t => t.potenciaPerKw)).toEqual([86.7, 86.7, 86.7])
+    expect(doble.bands).toEqual({ punta: 12.611, llano: 5.009 })
+    expect(triple.bands).toEqual({ punta: 12.611, llano: 5.354, valle: 2.65 })
+  })
+
+  it('dice cuánto sube la misma factura', () => {
+    // 350 kWh y 3,5 kW en la Simple: 324,90 + (291,20 + 674,40 + 2.113,00) × 1,22.
+    const up = uteIncrease('simple', input({ kwh: 350 }))
+    expect(up.before).toBeCloseTo(4080.79, 2)
+    expect(up.percent).toBe(4.1)
+    expect(up.before + up.difference).toBeCloseTo(uteBillTotal('simple', input({ kwh: 350 })), 2)
+  })
+
+  it('ninguna tarifa sube menos de 3 % ni más de 9 %: un error de tipeo se vería acá', () => {
+    for (const now of UTE_TARIFFS) {
+      const old = uteTariff2026(now.id)
+      const pairs = [
+        [old.cargoFijo, now.cargoFijo],
+        [old.potenciaPerKw, now.potenciaPerKw],
+        ...(now.brackets ?? []).map((b, i) => [old.brackets![i].pricePerKwh, b.pricePerKwh]),
+        ...Object.entries(now.bands ?? {}).map(([band, price]) => [
+          old.bands![band as 'punta' | 'llano' | 'valle'],
+          price,
+        ]),
+      ] as Array<[number, number]>
+      for (const [before, after] of pairs) {
+        expect(after / before).toBeGreaterThan(1.03)
+        expect(after / before).toBeLessThan(1.09)
+      }
+    }
+  })
+
+  it('los textos no quedan con un precio de 2026', () => {
+    const text = [...BILLS_FAQ.map(f => f.answer), ...UTE_LEVERS.map(l => l.effect)].join(' ')
+    for (const price of [
+      '6,744',
+      '8,452',
+      '10,539',
+      '12,034',
+      '4,771',
+      '2,443',
+      '324,9',
+      '83,2',
+      '137,05',
+    ])
+      expect(text).not.toContain(price)
+    for (const price of ['7,016', '8,793', '10,965', '12,611', '5,009', '86,7'])
+      expect(text).toContain(price)
+  })
+
+  it('el recargo por potencia arranca 30 % arriba de lo contratado, desde octubre', () => {
+    expect(UTE_EXCESS_POWER_FROM).toBe('2027-10-01')
+    expect(uteExcessPower(3.5)).toEqual({ freeUpToKw: 4.55, higherFromKw: 5.6 })
+    expect(faq('más potencia que la contratada').answer).toMatch(/1\.º de octubre de 2027/)
+    expect(page).toContain('uteExcessPower')
   })
 })

@@ -397,11 +397,11 @@
         </VCol>
         <VCol cols="12" md="6">
           <VCard variant="flat" class="def-card pa-4 h-100">
-            <p class="text-subtitle-2 font-weight-bold mb-2">Carga eléctrica (UTE, pliego 2026)</p>
+            <p class="text-subtitle-2 font-weight-bold mb-2">Carga eléctrica (UTE, pliego 2027)</p>
             <p class="text-body-2 mb-0">
-              No hay tarifa específica de movilidad eléctrica: se carga con la tarifa Triple Horario
-              general — valle $ 2,443/kWh, llano $ 5,172/kWh, punta $ 12,034/kWh (sin IVA), más un
-              cargo por potencia contratada de $ 83,2 + IVA por kW al mes.
+              No hay tarifa específica de movilidad eléctrica: se carga con la tarifa Residencial
+              Triple Horario — valle $ 2,65/kWh, llano $ 5,354/kWh, punta $ 12,611/kWh (sin IVA),
+              más un cargo por potencia contratada de $ 86,7 + IVA por kW al mes.
             </p>
           </VCard>
         </VCol>

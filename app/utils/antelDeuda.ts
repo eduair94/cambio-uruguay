@@ -88,6 +88,14 @@ export const ANTEL_DEUDA_SOURCES: readonly FuenteAntel[] = Object.freeze([
     seenOn: SEEN,
   },
   {
+    id: 'boletin-fija-2027',
+    label:
+      'Presidencia — decreto del 24/12/2026 con el Boletín de Tarifas de telefonía fija, vigencia enero 2027, §3.7.1 (PDF)',
+    publisher: 'Presidencia',
+    url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_269.pdf',
+    seenOn: '2026-12-29',
+  },
+  {
     id: 'tarifario-datos',
     label: 'Precios generales Datos 2026 (PDF)',
     publisher: 'Antel',
@@ -270,20 +278,20 @@ export const SECUENCIA: readonly HechoAntel[] = Object.freeze([
     pregunta: 'Cuántas facturas pasan hasta que te bloquean',
     respuesta:
       'Antel lo cuenta en facturas vencidas, no en días, y lo dice en tres documentos distintos según el servicio.\n' +
-      '- Telefonía fija (tarifario vigente desde enero de 2026): la primera factura adeudada sólo genera la multa del 5 % y la segunda impaga bloquea las llamadas salientes de todos tus servicios.\n' +
+      '- Telefonía fija (tarifario vigente desde enero de 2027): la primera factura adeudada sólo genera la multa del 5 % y la segunda impaga bloquea las llamadas salientes de todos tus servicios.\n' +
       '- Móvil contractual (condiciones de abril de 2023): una factura impaga ya bloquea salientes y dos consecutivas bloquean todo.\n' +
       '- Tabla general de junio de 2023, hoy retirada del sitio: recién bloqueaba con la segunda vencida.\n' +
       'La escalera completa de cada una va en la tabla de abajo.',
     fuente:
       'Boletín de tarifas de telefonía fija, §3.7.1; Condiciones de contratación móvil, apartado VII',
-    fuenteIds: ['boletin-fija', 'cond-movil', 'regimen-2023'],
+    fuenteIds: ['boletin-fija-2027', 'cond-movil', 'regimen-2023'],
   },
   {
     pregunta: 'El único plazo en días que Antel publica',
     respuesta:
       'Está en el tarifario de telefonía fija: a los 30 días del bloqueo saliente, si no cancelaste toda la deuda vencida, se bloquean todos tus servicios. Para móvil e internet no hay ningún plazo en días publicado, sólo facturas. Cualquier "a los X días del vencimiento" que leas por ahí no sale de un documento de Antel.',
-    fuente: 'Boletín de tarifas de telefonía fija, vigencia enero 2026, §3.7.1 literal C',
-    fuenteIds: ['boletin-fija'],
+    fuente: 'Boletín de tarifas de telefonía fija, vigencia enero 2027, §3.7.1 literal C',
+    fuenteIds: ['boletin-fija-2027'],
   },
   {
     pregunta: 'Qué te bloquean',
@@ -308,9 +316,9 @@ export const SECUENCIA: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'Qué pasa si la deuda sigue',
     respuesta:
-      'Se procede a la supresión definitiva de todos los servicios del cliente, sin perjuicio de las acciones legales para cobrar lo adeudado. "Supresión" no es lo mismo que "bloqueo": el servicio se da de baja, no queda esperando. En fija, el tarifario la pone "pasado el 6.º vencimiento" de las facturas impagas; en móvil, la tabla de junio de 2023 la llamaba "cancelación por mora" y conservaba el número como prepago.',
+      'Se procede a la supresión definitiva de todos los servicios del cliente, sin perjuicio de las acciones legales para cobrar lo adeudado. "Supresión" no es lo mismo que "bloqueo": el servicio se da de baja, no queda esperando. En fija, desde el 1.º de enero de 2027 el tarifario la pone "pasado el 4to. vencimiento" de las facturas impagas; en 2026 era el sexto; en móvil, la tabla de junio de 2023 la llamaba "cancelación por mora" y conservaba el número como prepago.',
     fuente: 'Reglamento art. 4.3 inciso c; Boletín de fija §3.7.1 D; tabla de junio 2023',
-    fuenteIds: ['reglamento', 'boletin-fija', 'regimen-2023'],
+    fuenteIds: ['reglamento', 'boletin-fija-2027', 'boletin-fija', 'regimen-2023'],
   },
   {
     pregunta: 'Cuánto tarda en volver el servicio cuando pagás',
@@ -347,7 +355,7 @@ export interface EscaleraAntel {
  * Las tres escaleras, una al lado de la otra.
  *
  * No coinciden y las tres son de Antel: la del contrato móvil es la más dura, la del tarifario de
- * fija es la única con un plazo en días y la que más tarda en suprimir (6.º vencimiento), y la
+ * fija es la única con un plazo en días y la que suprime con el 4.º vencimiento desde enero de 2027 (antes, el 6.º), y la
  * tabla general de junio de 2023 ya no está en el sitio (404 el 22/09/2026; Google todavía la
  * indexa). Para internet no hay una
  * escalera propia vigente: el reglamento y las condiciones de internet no cuentan facturas, así que
@@ -358,14 +366,14 @@ export const ESCALERAS: readonly EscaleraAntel[] = Object.freeze([
     id: 'fija',
     servicio: 'Telefonía fija',
     documento: 'Boletín de Tarifas de Servicios Telefónico y Telegráfico, §3.7.1',
-    vigencia: 'Vigente: edición enero 2026, enlazada desde el comunicado de tarifas del 23/12/2025',
+    vigencia: 'Edición enero 2027, aprobada por el decreto del 24/12/2026',
     bloqueoSaliente:
       '2.ª factura impaga en fecha: bloqueo de llamadas salientes de todos los servicios del cliente. La 1.ª sólo genera la multa del 5 %, "como única sanción", hasta el vencimiento de la siguiente.',
     bloqueoTotal:
       'A los 30 días del bloqueo saliente, si el cliente no canceló toda su deuda vencida. Es el único plazo en días que publica Antel.',
     supresion:
-      'Pasado el 6.º vencimiento de las facturas impagas: supresión definitiva de todos los servicios.',
-    fuenteIds: ['boletin-fija'],
+      'Pasado el 4.º vencimiento de las facturas impagas: supresión definitiva de todos los servicios. Hasta el 31 de diciembre de 2026 era el 6.º.',
+    fuenteIds: ['boletin-fija-2027', 'boletin-fija'],
   },
   {
     id: 'movil',
@@ -406,12 +414,12 @@ export interface SancionAntel {
 export const SANCIONES: readonly SancionAntel[] = Object.freeze([
   {
     id: 'fija',
-    documento: 'Telefonía fija: Boletín de tarifas, vigencia enero 2026, §3.7.1',
+    documento: 'Telefonía fija: Boletín de tarifas, vigencia enero 2027, §3.7.1',
     multa:
       '5 % sobre la primera factura adeudada, "como única sanción", hasta el vencimiento de la siguiente. Si la segunda tampoco se paga en fecha: 5 % sobre el primer importe hasta completar el 10 %, más 5 % sobre lo facturado en esa segunda factura.',
     recargo:
       'Mensual, capitalizable mensualmente, fijado como establece el art. 33 del Código Tributario y calculado sobre el total de la deuda.',
-    fuenteIds: ['boletin-fija'],
+    fuenteIds: ['boletin-fija-2027'],
   },
   {
     id: 'movil',
@@ -502,7 +510,7 @@ export const PLAZOS_CONTRATO: readonly PlazoContratoAntel[] = Object.freeze([
     id: 'fibra-basico',
     plan: 'Fibra Básico (400/30 Mbps, 500 GB)',
     plazo: '2 años',
-    precio: '$\u00A01.650 por mes',
+    precio: '$\u00A01.650 por mes; $\u00A01.729 desde el 1.º de enero de 2027',
     fuenteIds: ['tienda-fibra-basico', 'tarifario-datos'],
   },
   {
@@ -804,10 +812,10 @@ export const ANTEL_DEUDA_FAQ: readonly FaqEntryAntel[] = Object.freeze([
     question: '¿Cuándo te corta Antel el servicio por falta de pago?',
     answer:
       'Antel lo cuenta en facturas vencidas, no en días: en telefonía fija, la segunda impaga bloquea las llamadas salientes de todos tus servicios; en móvil contractual (condiciones de abril de 2023), una bloquea salientes y dos consecutivas bloquean todo.\n' +
-      'En fija (tarifario vigente desde enero de 2026), además:\n' +
+      'En fija (tarifario vigente desde enero de 2027), además:\n' +
       '- Primera factura adeudada: sólo genera la multa del 5 %.\n' +
       '- A los 30 días del bloqueo de salientes: se bloquea todo.\n' +
-      '- Pasado el sexto vencimiento: se suprime.\n' +
+      '- Pasado el cuarto vencimiento: se suprime. En 2026 era el sexto.\n' +
       'La tabla general que Antel publicó el 1.º de junio de 2023, hoy retirada de su sitio, recién bloqueaba con la segunda vencida, bloqueaba todo con la tercera y cancelaba con la cuarta.\n' +
       'Ningún documento de Antel promete un aviso por SMS o correo antes.',
   },

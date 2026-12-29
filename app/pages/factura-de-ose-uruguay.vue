@@ -20,7 +20,7 @@ depende de vos.
         {{ formatUYU(fixed.agua.monto) }} de agua más {{ formatUYU(fixed.saneamiento.monto) }} de
         saneamiento. Y después, cada metro cúbico se factura <strong>dos veces</strong>, porque el
         cargo variable del saneamiento es el {{ rule.porcentaje }} % del cargo variable de agua. Los
-        importes son los del {{ decree.numero }}, vigente desde el {{ decree.vigenciaDesde }}.
+        importes son los que rigen desde el {{ decree.vigenciaDesde }}.
       </p>
 
       <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
@@ -123,38 +123,83 @@ depende de vos.
       </div>
     </section>
 
-    <!-- Aumento 2026 -->
-    <section class="cu-gap-below">
-      <h2 class="cu-section-title mb-4">Cuánto aumentó en 2026</h2>
-      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
-        <div class="floor-grid">
-          <div class="floor-item">
-            <div class="floor-h">Ajuste total</div>
-            <div class="floor-n">{{ formatPct(adjustment.total) }}&nbsp;%</div>
-            <p class="mb-0">Desde el {{ decree.vigenciaDesde }}.</p>
-          </div>
-          <div class="floor-item">
-            <div class="floor-h">Inflación proyectada</div>
-            <div class="floor-n">{{ formatPct(adjustment.inflacionProyectada) }}&nbsp;%</div>
-            <p class="mb-0">La parte que sigue a los precios del año.</p>
-          </div>
-          <div class="floor-item">
-            <div class="floor-h">Desequilibrio estructural</div>
-            <div class="floor-n">{{ formatPct(adjustment.desequilibrioEstructural) }}&nbsp;%</div>
-            <p class="mb-0">
-              El {{ nonInflationShare }}&nbsp;% del ajuste: no responde a la inflación esperada sino
-              a las cuentas del organismo.
-            </p>
-          </div>
-        </div>
+    <!-- Aumento 2027 -->
+    <section id="aumento" class="cu-gap-below">
+      <h2 class="cu-section-title mb-2">Cuánto aumenta en 2027</h2>
+      <p class="section-intro mb-5">
+        El ajuste global es de <strong>{{ formatPct(adjustment.total) }}&nbsp;%</strong>, pero cada
+        cargo sube distinto: si gastás más de 15 m³ por mes, el agua te sube mucho más.
+      </p>
+      <VCard variant="flat" class="cu-panel pa-0">
+        <VTable class="cu-mobile-cards" density="comfortable">
+          <thead>
+            <tr>
+              <th>Cargo</th>
+              <th class="text-right">2026</th>
+              <th class="text-right">2027</th>
+              <th class="text-right">Sube</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in increases" :key="item.concepto">
+              <td data-label="">{{ item.concepto }}</td>
+              <td data-label="2026" class="text-right">{{ formatUYU(item.antes) }}</td>
+              <td data-label="2027" class="text-right">
+                {{ formatUYU(item.ahora) }}
+                <span class="text-caption text-medium-emphasis">{{ item.unidad }}</span>
+              </td>
+              <td data-label="Sube" class="text-right">
+                <strong>{{ formatPct(oseIncreasePct(item)) }}&nbsp;%</strong>
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
       </VCard>
-      <p class="cu-links mt-4 mb-0">
-        ¿Y el año que viene?
-        <NuxtLink :to="localePath('/actualidad/tarifas-2027-ute-antel-ose')"
-          >Qué se sabe del aumento de OSE, UTE y Antel en 2027</NuxtLink
-        >.
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
+        Todos los tramos de hasta 15 m³ suben {{ formatPct(lowPct) }}&nbsp;%, y todos los de más de
+        15 m³, alrededor de {{ formatPct(highPct) }}&nbsp;%. Del ajuste global,
+        {{ formatPct(adjustment.precios) }} puntos son por la variación de precios y
+        {{ formatPct(adjustment.crecimientoReal) }}, crecimiento real.
       </p>
     </section>
+
+    <!-- Verano -->
+    <section id="verano" class="cu-gap-below">
+      <h2 class="cu-section-title mb-2">Desde {{ summer.desde }}, el agua sale más en verano</h2>
+      <p class="section-intro mb-5">
+        De diciembre a marzo, las casas que gasten más de 15 m³ en el mes van a pagar un sobreprecio
+        sobre el cargo variable de agua. Este verano todavía no se cobra.
+      </p>
+      <VCard variant="flat" class="cu-panel pa-0">
+        <VTable class="cu-mobile-cards" density="comfortable">
+          <thead>
+            <tr>
+              <th>Consumo del mes</th>
+              <th>Cargo variable de agua</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="step in summer.tramos" :key="step.consumo">
+              <td data-label="Consumo">{{ step.consumo }}</td>
+              <td data-label="Cargo variable">{{ step.recargo }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+      </VCard>
+    </section>
+
+    <!-- Papel -->
+    <VAlert type="info" variant="tonal" density="comfortable" class="cu-gap-below">
+      La factura en papel pasa de {{ formatUYU(paper.antes) }} a
+      <strong>{{ formatUYU(paper.ahora) }}</strong> por envío. Por correo electrónico no tiene
+      costo:
+      <a
+        href="https://www.ose.com.uy/tramite/solicitud-de-envio-de-factura-por-correo-electronico"
+        target="_blank"
+        rel="noopener noreferrer"
+        >pedila en la web de OSE</a
+      >.
+    </VAlert>
 
     <!-- Lo que no publicamos -->
     <section class="cu-gap-below">
@@ -236,18 +281,21 @@ depende de vos.
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { formatUYU } from '~/utils/format'
 import {
-  OSE_2026_ADJUSTMENT,
+  OSE_ADJUSTMENT,
   OSE_BILL_COMPONENTS,
   OSE_DECREE,
   OSE_FAQ,
   OSE_FIXED_CHARGES,
+  OSE_INCREASES,
+  OSE_PAPER_BILL,
   OSE_SOURCES,
+  OSE_SUMMER_SURCHARGE,
   OSE_VERIFIED_AT,
   SANEAMIENTO_RULE,
   fixedMonthlyFloor,
+  oseIncreasePct,
 } from '~/utils/oseBill'
 
 const localePath = useLocalePath()
@@ -255,7 +303,12 @@ const localePath = useLocalePath()
 const fixed = OSE_FIXED_CHARGES
 const rule = SANEAMIENTO_RULE
 const decree = OSE_DECREE
-const adjustment = OSE_2026_ADJUSTMENT
+const adjustment = OSE_ADJUSTMENT
+const increases = OSE_INCREASES
+const lowPct = oseIncreasePct(OSE_INCREASES[2]!)
+const highPct = oseIncreasePct(OSE_INCREASES[3]!)
+const summer = OSE_SUMMER_SURCHARGE
+const paper = OSE_PAPER_BILL
 const formatPct = (value: number) => value.toLocaleString('es-UY')
 const components = OSE_BILL_COMPONENTS
 const faq = OSE_FAQ
@@ -263,11 +316,6 @@ const sources = OSE_SOURCES
 
 const floorWithSaneamiento = fixedMonthlyFloor(true)
 const floorWithoutSaneamiento = fixedMonthlyFloor(false)
-
-/** El 44 %: se deriva acá para que no pueda quedar escrito a mano contra otros dos números. */
-const nonInflationShare = computed(() =>
-  Math.round((adjustment.desequilibrioEstructural / adjustment.total) * 100)
-)
 
 const verifiedAt = new Date(OSE_VERIFIED_AT).toLocaleDateString('es-UY', {
   day: 'numeric',
@@ -279,11 +327,11 @@ const verifiedAt = new Date(OSE_VERIFIED_AT).toLocaleDateString('es-UY', {
 const canonicalUrl = 'https://cambio-uruguay.com/factura-de-ose-uruguay'
 const title = 'Factura de OSE: pagás el agua dos veces'
 const description =
-  'Un hogar con saneamiento paga $ 464,55 de cargos fijos por mes antes del primer m³, y después cada m³ se cobra dos veces. Decreto 340/025, ajuste de 8,5 %.'
+  'Con saneamiento pagás $ 508,68 de cargos fijos por mes antes del primer m³, y cada m³ se cobra dos veces. En 2027 OSE sube 8,5 % global, y no todo igual.'
 
 defineOgImageComponent('Cambio', {
   title: 'Factura de OSE: el agua se paga dos veces',
-  subtitle: 'Cargos fijos y saneamiento, Decreto 340/025',
+  subtitle: 'Cargos fijos, saneamiento y aumento de 2027',
   tag: 'HOGAR',
 })
 
@@ -305,7 +353,7 @@ useHead(() => ({
     {
       name: 'keywords',
       content:
-        'factura de ose, tarifa ose 2026, cargo fijo ose, saneamiento ose cuanto es, por que viene tan cara la factura de ose, ose cargo variable, decreto 340/025 ose, aumento ose 2026, ose montevideo tarifa, cuanto cuesta el agua en uruguay',
+        'factura de ose, tarifa ose 2027, tarifas ose 2027, cargo fijo ose, saneamiento ose cuanto es, por que viene tan cara la factura de ose, ose cargo variable, sobreprecio de verano ose, aumento ose 2027, ose montevideo tarifa, cuanto cuesta el agua en uruguay',
     },
   ],
   script: [

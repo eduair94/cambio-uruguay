@@ -255,7 +255,7 @@ describe('formato', () => {
   it('una carga completa con la tarifa de UTE y la pérdida del cargador', () => {
     expect(monopatinChargeCostUyu(360)).toBe(Math.round((360 / 1000 / 0.85) * MONOPATIN_KWH_UYU))
     expect(monopatinChargeCostUyu(null)).toBeNull()
-    expect(MONOPATIN_KWH_UYU).toBeCloseTo(8.452 * 1.22, 1)
+    expect(MONOPATIN_KWH_UYU).toBeCloseTo(8.793 * 1.22, 1)
   })
 })
 

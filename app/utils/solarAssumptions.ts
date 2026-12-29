@@ -45,8 +45,8 @@ export const SOLAR_SOURCES: readonly SolarSource[] = Object.freeze([
   },
   {
     id: 'pliego',
-    label: 'UTE, pliego tarifario vigente desde el 1/1/2026',
-    url: 'https://www.ute.com.uy/sites/default/files/docs/Pliego%20Tarifario%20Enero%202026.pdf',
+    label: 'Presidencia, decreto del 24/12/2026: pliego de UTE vigente desde el 1/1/2027',
+    url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_268.pdf',
   },
   {
     id: 'potencia-contratada',

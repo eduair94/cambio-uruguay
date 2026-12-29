@@ -14,7 +14,13 @@
 // listadas abajo, y `TARIFF_SOURCES` es lo que la página renderiza al pie.
 //
 // FUENTES PRIMARIAS, verificadas el 2026-08-09:
-//   - Decreto 339/025 — tarifas de UTE vigentes desde el 01/01/2026 (ajuste medio 4,0 %)
+//   - Decreto del 24/12/2026 — tarifas de UTE vigentes desde el 01/01/2027 (ajuste medio 4,6 %),
+//     leído el 2026-12-29 en Presidencia: PDF escaneado, cada importe cotejado contra la imagen.
+//     Todavía sin número: cuando IMPO lo publique, cambiar `UTE_DECREE`.
+//     https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_268.pdf
+//   - Decreto del 24/12/2026 — tarifas de OSE vigentes desde el 01/01/2027 (ajuste global 8,5 %)
+//     https://medios.presidencia.gub.uy/legal/2026/decretos/12/mamb_80.pdf
+//   - Decreto 339/025 — tarifas de UTE de 2026 (ajuste medio 4,0 %), para comparar
 //     https://www.impo.com.uy/bases/decretos/339-2025
 //   - UTE, «Qué encuentro en mi factura» (qué concepto lleva IVA y cuál no)
 //     https://portal.ute.com.uy/articulos/que-encuentro-en-mi-factura
@@ -104,7 +110,7 @@
 //     https://www.gub.uy/tramites/reclamos-ursea
 
 /** Fecha en que cada cifra de este módulo se contrastó con las fuentes de arriba. */
-export const BILLS_VERIFIED_AT = '2026-08-09'
+export const BILLS_VERIFIED_AT = '2026-12-29'
 
 /**
  * Fecha del contraste del bloque de FAQ y del alcance del saneamiento contra sus normas.
@@ -120,7 +126,14 @@ export const BILLS_VERIFIED_AT = '2026-08-09'
 export const BILLS_FAQ_VERIFIED_AT = '2026-09-15'
 
 /** Desde cuándo rigen los precios de UTE y OSE que usa este módulo. */
-export const TARIFFS_EFFECTIVE_FROM = '2026-01-01'
+export const TARIFFS_EFFECTIVE_FROM = '2027-01-01'
+
+/** Los decretos que fijan los precios de 2027. Presidencia los publicó sin número. */
+export const UTE_DECREE = Object.freeze({
+  name: 'Decreto del 24 de diciembre de 2026',
+  url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_268.pdf',
+  averageIncreasePct: 4.6,
+})
 
 /** IVA tasa básica. Se aplica a energía y potencia; NO al cargo fijo residencial. */
 export const UTE_IVA_RATE = 0.22
@@ -132,7 +145,12 @@ export interface TariffSource {
 
 export const TARIFF_SOURCES: readonly TariffSource[] = Object.freeze([
   {
-    label: 'Decreto 339/025 — tarifas de UTE vigentes desde el 01/01/2026',
+    label:
+      'Presidencia — Decreto del 24/12/2026: pliego de UTE vigente desde el 01/01/2027 (precios, tasas, reconexión, mora)',
+    url: UTE_DECREE.url,
+  },
+  {
+    label: 'Decreto 339/025 — tarifas de UTE de 2026, para comparar',
     url: 'https://www.impo.com.uy/bases/decretos/339-2025',
   },
   {
@@ -160,12 +178,8 @@ export const TARIFF_SOURCES: readonly TariffSource[] = Object.freeze([
     url: 'https://www.bps.gub.uy/24306/bonificacion-de-ute-para-jubilados-del-bps-beneficiarios-de-la-prima-por-edad.html',
   },
   {
-    label: 'Decreto 340/025 (Anexo) — tarifas de OSE vigentes desde el 01/01/2026',
-    url: 'https://www.impo.com.uy/bases/decretos-originales/340-2025',
-  },
-  {
-    label: 'UTE — Pliego Tarifario vigente desde el 01/01/2026 (tasas, reconexión, mora)',
-    url: 'https://www.ute.com.uy/sites/default/files/docs/Pliego%20Tarifario%20Enero%202026.pdf',
+    label: 'Presidencia — Decreto del 24/12/2026: tarifas de OSE vigentes desde el 01/01/2027',
+    url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/mamb_80.pdf',
   },
   {
     label:
@@ -263,7 +277,7 @@ export const TARIFF_SOURCES: readonly TariffSource[] = Object.freeze([
 ])
 
 // ---------------------------------------------------------------------------
-// UTE — tarifas residenciales (Decreto 339/025)
+// UTE — tarifas residenciales de 2027 (decreto del 24/12/2026)
 // ---------------------------------------------------------------------------
 
 export type UteTariffId = 'simple' | 'doble' | 'triple'
@@ -302,10 +316,10 @@ export interface UteTariff {
 }
 
 /**
- * Los tres regímenes residenciales, tal como los fija el Decreto 339/025.
+ * Los tres regímenes residenciales, tal como los fija el decreto del 24/12/2026.
  *
  * OJO CON LOS ESCALONES DE LA SIMPLE: son progresivos como el IRPF, no un precio único que
- * salta. Los primeros 100 kWh siempre se pagan a $6,744 aunque consumas 700. Eso es lo que
+ * salta. Los primeros 100 kWh siempre se pagan a $7,016 aunque consumas 700. Eso es lo que
  * explica la factura de invierno: no es que "cambió la tarifa", es que el excedente cae en un
  * escalón que vale 56 % más caro que el primero.
  */
@@ -315,13 +329,13 @@ export const UTE_TARIFFS: readonly UteTariff[] = Object.freeze([
     name: 'Tarifa Residencial Simple',
     shortName: 'Simple',
     bestFor: 'Hogares de consumo bajo o que no pueden correr el consumo fuera de la tarde-noche.',
-    cargoFijo: 324.9,
-    potenciaPerKw: 83.2,
+    cargoFijo: 341.5,
+    potenciaPerKw: 86.7,
     potenciaRange: { min: 1.4, max: 40 },
     brackets: [
-      { upTo: 100, pricePerKwh: 6.744, label: '1 a 100 kWh' },
-      { upTo: 600, pricePerKwh: 8.452, label: '101 a 600 kWh' },
-      { upTo: null, pricePerKwh: 10.539, label: 'más de 600 kWh' },
+      { upTo: 100, pricePerKwh: 7.016, label: '1 a 100 kWh' },
+      { upTo: 600, pricePerKwh: 8.793, label: '101 a 600 kWh' },
+      { upTo: null, pricePerKwh: 10.965, label: 'más de 600 kWh' },
     ],
   },
   {
@@ -329,10 +343,10 @@ export const UTE_TARIFFS: readonly UteTariff[] = Object.freeze([
     name: 'Tarifa Residencial Doble Horario',
     shortName: 'Doble horario',
     bestFor: 'Hogares que pueden sacar lavarropas, calefón y horno de las 4 horas de punta.',
-    cargoFijo: 488,
-    potenciaPerKw: 83.2,
+    cargoFijo: 511.4,
+    potenciaPerKw: 86.7,
     potenciaRange: { min: 3.5, max: 40 },
-    bands: { punta: 12.034, llano: 4.771 },
+    bands: { punta: 12.611, llano: 5.009 },
   },
   {
     id: 'triple',
@@ -340,15 +354,43 @@ export const UTE_TARIFFS: readonly UteTariff[] = Object.freeze([
     shortName: 'Triple horario',
     bestFor:
       'Hogares que además pueden mover consumo a la madrugada (termotanque, auto eléctrico, bomba).',
-    cargoFijo: 488,
-    potenciaPerKw: 83.2,
+    cargoFijo: 511.4,
+    potenciaPerKw: 86.7,
     potenciaRange: { min: 3.5, max: 40 },
-    bands: { punta: 12.034, llano: 5.172, valle: 2.443 },
+    bands: { punta: 12.611, llano: 5.354, valle: 2.65 },
   },
 ])
 
 export const uteTariff = (id: UteTariffId): UteTariff =>
   UTE_TARIFFS.find(t => t.id === id) as UteTariff
+
+/** Los precios de 2026 (Decreto 339/025), sólo para decir cuánto sube la misma factura. */
+const UTE_PRICES_2026: Record<
+  UteTariffId,
+  Pick<UteTariff, 'cargoFijo' | 'potenciaPerKw' | 'brackets' | 'bands'>
+> = {
+  simple: {
+    cargoFijo: 324.9,
+    potenciaPerKw: 83.2,
+    brackets: [
+      { upTo: 100, pricePerKwh: 6.744, label: '1 a 100 kWh' },
+      { upTo: 600, pricePerKwh: 8.452, label: '101 a 600 kWh' },
+      { upTo: null, pricePerKwh: 10.539, label: 'más de 600 kWh' },
+    ],
+  },
+  doble: { cargoFijo: 488, potenciaPerKw: 83.2, bands: { punta: 12.034, llano: 4.771 } },
+  triple: {
+    cargoFijo: 488,
+    potenciaPerKw: 83.2,
+    bands: { punta: 12.034, llano: 5.172, valle: 2.443 },
+  },
+}
+
+/** La tarifa con los precios de 2026. */
+export const uteTariff2026 = (id: UteTariffId): UteTariff => ({
+  ...uteTariff(id),
+  ...UTE_PRICES_2026[id],
+})
 
 /**
  * El kWh que se AGREGA a la factura de una casa, con IVA: el escalón 101-600 de la Residencial Simple.
@@ -429,11 +471,14 @@ interface EnergyCharge {
   pricePerKwh: number
 }
 
-function simpleEnergyCharges(kwh: number): EnergyCharge[] {
+function simpleEnergyCharges(
+  kwh: number,
+  brackets = uteTariff('simple').brackets as readonly EnergyBracket[]
+): EnergyCharge[] {
   const charges: EnergyCharge[] = []
   let remaining = Math.max(0, kwh)
   let floor = 0
-  for (const b of uteTariff('simple').brackets as readonly EnergyBracket[]) {
+  for (const b of brackets) {
     if (remaining <= 0) break
     const span = b.upTo === null ? Infinity : b.upTo - floor
     const take = Math.min(remaining, span)
@@ -489,7 +534,7 @@ export function splitBands(
 }
 
 function energyCharges(tariff: UteTariff, input: UteBillInput): EnergyCharge[] {
-  if (tariff.brackets) return simpleEnergyCharges(input.kwh)
+  if (tariff.brackets) return simpleEnergyCharges(input.kwh, tariff.brackets)
   if (!tariff.bands) return []
   const { punta, llano, valle } = tariff.bands
   const split = splitBands(input, valle !== undefined)
@@ -526,6 +571,41 @@ function billTotals(tariff: UteTariff, input: UteBillInput, charges: readonly En
 export function uteBillTotal(tariffId: UteTariffId, input: UteBillInput): number {
   const tariff = uteTariff(tariffId)
   return billTotals(tariff, input, energyCharges(tariff, input)).total
+}
+
+export interface UteIncrease {
+  /** Lo que salía la misma factura con los precios de 2026. */
+  before: number
+  /** Cuántos pesos más por mes. */
+  difference: number
+  percent: number
+}
+
+/** Cuánto sube la misma factura entre los precios de 2026 y los de 2027. */
+export function uteIncrease(tariffId: UteTariffId, input: UteBillInput): UteIncrease {
+  const old = uteTariff2026(tariffId)
+  const before = billTotals(old, input, energyCharges(old, input)).total
+  const difference = round2(uteBillTotal(tariffId, input) - before)
+  return { before, difference, percent: Math.round((difference / before) * 1000) / 10 }
+}
+
+/** Desde cuándo se cobra pasarse de la potencia contratada en una casa con menos de 10 kW. */
+export const UTE_EXCESS_POWER_FROM = '2027-10-01'
+
+export interface UteExcessPower {
+  /** Hasta acá, pasarse no se cobra. */
+  freeUpToKw: number
+  /** Desde acá, el kW de más se cobra al 150 % de su precio; antes, al 120 %. */
+  higherFromKw: number
+}
+
+/**
+ * Los dos escalones del recargo por potencia excedentaria para menos de 10 kW: 30 % y 60 % por
+ * encima de lo contratado. Con 10 kW o más empieza en el 10 % en la Simple y la Doble Horario, y con
+ * el primer kW de más en la Triple.
+ */
+export function uteExcessPower(contractedKw: number): UteExcessPower {
+  return { freeUpToKw: round2(contractedKw * 1.3), higherFromKw: round2(contractedKw * 1.6) }
 }
 
 /** Calcula la factura mensual de una tarifa concreta. */
@@ -611,9 +691,9 @@ export const UTE_LEVERS: readonly BillLever[] = Object.freeze([
     action:
       'Fijate en la factura cuántos kW tenés contratados y pedí bajarla al 0800 1930 si nunca saltás la llave.',
     effect:
-      'Se paga $ 83,2 + IVA por cada kW contratado, todos los meses, uses o no esa potencia. Bajar de 5,7 kW a 3,5 kW son unos $ 223 por mes de menos.',
+      'Se paga $ 86,7 + IVA por cada kW contratado, todos los meses, uses o no esa potencia. Bajar de 5,7 kW a 3,5 kW son unos $ 233 por mes de menos.',
     caveat:
-      'Si te quedás corto, salta la térmica cuando coinciden estufa, horno y calefón. Entre 1,4 y 9 kW monofásico el cambio no tiene costo, así que se puede probar y volver.',
+      'Si te quedás corto, salta la térmica cuando coinciden estufa, horno y calefón. Entre 1,4 y 9 kW monofásico el cambio no tiene costo, así que se puede probar y volver. Desde el 1.º de octubre de 2027, pasarte más de un 30 % de lo contratado tiene recargo.',
     icon: 'mdi-flash-outline',
   },
   {
@@ -621,7 +701,7 @@ export const UTE_LEVERS: readonly BillLever[] = Object.freeze([
     action:
       'Lavarropas, lavavajillas, termotanque y horno, fuera de las 4 horas de punta que elegiste (dentro de 17:00–23:00 en días hábiles).',
     effect:
-      'En Doble Horario el kWh de punta sale $ 12,034 y el de fuera de punta $ 4,771: la misma carga cuesta 2,5 veces menos.',
+      'En Doble Horario el kWh de punta sale $ 12,611 y el de fuera de punta $ 5,009: la misma carga cuesta 2,5 veces menos.',
     caveat:
       'Sólo aplica si estás en Doble o Triple Horario. En la Simple el precio no depende de la hora.',
     icon: 'mdi-clock-outline',
@@ -689,10 +769,10 @@ export function checkUteDiscount(input: { kwh: number; potenciaKw: number }): Di
 }
 
 // ---------------------------------------------------------------------------
-// OSE — agua y saneamiento (Decreto 340/025, Anexo)
+// OSE — agua y saneamiento (decreto del 24/12/2026, Anexo)
 // ---------------------------------------------------------------------------
 
-// EL 100 % DEL SANEAMIENTO NO SE PUBLICA COMO ESCALAR. Textual del Decreto 340/025: «El cargo
+// EL 100 % DEL SANEAMIENTO NO SE PUBLICA COMO ESCALAR. Textual del decreto tarifario: «El cargo
 // variable del servicio de saneamiento convencional […] será el 100 % del importe facturado por
 // cargo variable de agua». Pero eso sale del decreto que fija las tarifas de OSE, así que sólo
 // vale donde OSE presta el saneamiento — y no lo presta en Montevideo. Un `SANEAMIENTO_MULTIPLIER
@@ -725,7 +805,7 @@ export const SANEAMIENTO_AUTHORITIES: readonly SaneamientoAuthority[] = Object.f
     operator: 'OSE',
     billing: 'En la misma factura de OSE, junto al agua.',
     variableCharge: 'El 100 % del cargo variable de agua del mismo período.',
-    rule: 'Ley 11.907, art. 2 lit. B, y Decreto 340/025 (Anexo).',
+    rule: 'Ley 11.907, art. 2 lit. B, y decreto tarifario de OSE (Anexo).',
   },
   {
     scope: 'Montevideo',
@@ -745,23 +825,26 @@ export interface OseFixedCharge {
 }
 
 export const OSE_FIXED_CHARGES: readonly OseFixedCharge[] = Object.freeze([
-  { connection: '12,5 mm y 13 mm', amount: 327.5 },
-  { connection: '19 mm', amount: 483.36 },
-  { connection: '25 mm', amount: 778.53 },
-  { connection: 'más de 25 mm', amount: 3297.81 },
+  { connection: '12,5 mm y 13 mm', amount: 358.61 },
+  { connection: '19 mm', amount: 529.28 },
+  { connection: '25 mm', amount: 852.49 },
+  { connection: 'más de 25 mm', amount: 3611.1 },
 ])
 
 /**
  * Cargo fijo mensual del saneamiento convencional DE OSE, por unidad.
  *
- * Sale del Decreto 340/025, así que vale donde OSE presta el saneamiento. En Montevideo no lo
+ * Sale del decreto tarifario, así que vale donde OSE presta el saneamiento. En Montevideo no lo
  * presta (Ley 11.907, art. 2 lit. B): allí el cargo fijo es el de la Intendencia y es otro
  * número. Renderizar esta cifra sin decir de quién es le inventa un renglón a un montevideano.
  */
-export const OSE_SANEAMIENTO_FIXED = 137.05
+export const OSE_SANEAMIENTO_FIXED = 150.07
 
 /** Cargo fijo adicional cuando el consumo anualizado supera los 15 m³. */
-export const OSE_EXTRA_FIXED_OVER_15M3 = 101.45
+export const OSE_EXTRA_FIXED_OVER_15M3 = 111.09
+
+/** El mismo adicional en el saneamiento de OSE. */
+export const OSE_EXTRA_SANEAMIENTO_OVER_15M3 = 95.51
 
 export interface OseBlock {
   label: string
@@ -775,14 +858,14 @@ export interface OseBlock {
  * por metro cúbico: por eso una casa que consume 3 m³ y una que consume 5 m³ pagan lo mismo.
  */
 export const OSE_BLOCKS: readonly OseBlock[] = Object.freeze([
-  { label: 'hasta 5 m³', kind: 'block', amount: 184.43 },
-  { label: 'de 5 a 10 m³', kind: 'block', amount: 368.91 },
-  { label: 'de 10 a 15 m³', kind: 'perM3', amount: 36.91 },
-  { label: 'de 15 a 20 m³', kind: 'perM3', amount: 105.17 },
-  { label: 'de 20 a 25 m³', kind: 'perM3', amount: 139.63 },
-  { label: 'de 25 a 30 m³', kind: 'perM3', amount: 164.85 },
-  { label: 'de 30 a 50 m³', kind: 'perM3', amount: 186.53 },
-  { label: 'más de 50 m³', kind: 'perM3', amount: 207.48 },
+  { label: 'hasta 5 m³', kind: 'block', amount: 190.89 },
+  { label: 'de 5 a 10 m³', kind: 'block', amount: 381.82 },
+  { label: 'de 10 a 15 m³', kind: 'perM3', amount: 38.2 },
+  { label: 'de 15 a 20 m³', kind: 'perM3', amount: 118.84 },
+  { label: 'de 20 a 25 m³', kind: 'perM3', amount: 157.78 },
+  { label: 'de 25 a 30 m³', kind: 'perM3', amount: 186.28 },
+  { label: 'de 30 a 50 m³', kind: 'perM3', amount: 211.71 },
+  { label: 'más de 50 m³', kind: 'perM3', amount: 235.49 },
 ])
 
 // ---------------------------------------------------------------------------
@@ -803,10 +886,10 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short: 'Porque los escalones de la Simple son progresivos y el excedente cae en el tramo caro.',
     answer:
       'Porque el kWh del último tramo vale 56 % más que el del primero: por eso, duplicar el consumo aumenta la factura bastante más del doble.\n' +
-      'En la Tarifa Residencial Simple el kWh se paga por escalones:\n' +
-      '- Primeros 100 kWh: $ 6,744.\n' +
-      '- De 101 a 600 kWh: $ 8,452.\n' +
-      '- De 601 en adelante: $ 10,539.\n' +
+      'En la Tarifa Residencial Simple el kWh se paga por escalones, que en 2027 son estos, sin IVA:\n' +
+      '- Primeros 100 kWh: $ 7,016.\n' +
+      '- De 101 a 600 kWh: $ 8,793.\n' +
+      '- De 601 en adelante: $ 10,965.\n' +
       'Los escalones se aplican de forma progresiva: no cambia el precio de todo el consumo, sólo el del excedente.\n' +
       'A eso se le suma que el cargo fijo y la potencia se pagan igual todos los meses.',
   },
@@ -821,7 +904,7 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     question: '¿Me conviene pasarme a doble horario?',
     short: 'Depende de qué porcentaje de tu consumo cae en las 4 horas de punta.',
     answer:
-      'El doble horario cambia un cargo fijo más caro ($ 488 contra $ 324,9) y un kWh de punta carísimo ($ 12,034) por un kWh mucho más barato el resto del tiempo ($ 4,771 contra $ 8,452 del tramo medio de la Simple). Conviene cuando podés mantener el consumo de punta bajo. Con el comparador de esta página podés poner tu consumo real y ver el corte exacto para tu caso.',
+      'El doble horario cambia un cargo fijo más caro ($ 511,4 contra $ 341,5) y un kWh de punta carísimo ($ 12,611) por un kWh mucho más barato el resto del tiempo ($ 5,009 contra $ 8,793 del tramo medio de la Simple). Conviene cuando podés mantener el consumo de punta bajo. Con el comparador de esta página podés poner tu consumo real y ver el corte exacto para tu caso.',
   },
   {
     question: '¿Cuál es exactamente el horario de punta?',
@@ -830,10 +913,36 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
       'Fuera de punta es el resto de las horas de los días hábiles más sábados, domingos y feriados las 24 horas. En la Triple Horario existe además el valle, de 00:00 a 07:00 todos los días. Con medidor inteligente elegís la ventana entre 17–21, 18–22 y 19–23, y esa elección se mantiene 12 meses.',
   },
   {
+    question: '¿Cuánto subió UTE en 2027?',
+    short:
+      'Un 4,6 % en promedio desde el 1.º de enero de 2027. Una casa en la Simple, cerca de 4 %.',
+    answer:
+      'El ajuste medio es de 4,6 % y rige desde el 1.º de enero de 2027. En la Residencial Simple el kWh sube 4 %; la potencia, 4,2 %, y el cargo fijo, 5,1 %.\n' +
+      'En las tarifas horarias sube distinto:\n' +
+      '- Punta: 4,8 %.\n' +
+      '- Fuera de punta de la Doble Horario: 5 %.\n' +
+      '- Valle de la Triple Horario: 8,5 %.\n' +
+      '- Llano de la Triple Horario: 3,5 %.\n' +
+      'Los precios los fijó un decreto del 24 de diciembre de 2026.',
+    // Fuentes: decreto del 24/12/2026 contra el Decreto 339/025.
+  },
+  {
+    question: '¿Qué pasa si uso más potencia que la contratada?',
+    short: 'Desde el 1.º de octubre de 2027 se paga un recargo si te pasás más de un 30 %.',
+    answer:
+      'Con menos de 10 kW contratados no hay recargo hasta el 30 de setiembre de 2027. Desde el 1.º de octubre de 2027, el pliego de UTE lo agrega en las tres tarifas residenciales.\n' +
+      'Así es con menos de 10 kW:\n' +
+      '- Hasta un 30 % por encima de lo contratado: nada.\n' +
+      '- De un 30 % a un 60 % por encima: cada kW se cobra al 120 % de su precio.\n' +
+      '- Más de un 60 % por encima: cada kW se cobra al 150 % de su precio.\n' +
+      'Con 10 kW o más, el recargo empieza antes: con 10 % por encima en la Simple y la Doble Horario, y con cualquier exceso en la Triple.',
+    // Fuente: decreto del 24/12/2026, numerales de «Recargo por Potencia Excedentaria».
+  },
+  {
     question: '¿Cambiar la potencia contratada tiene costo?',
     short: 'Entre 1,4 y 9 kW monofásico, no.',
     answer:
-      'Los aumentos o reducciones de potencia entre servicios monofásicos de 1,4 kW a 9 kW, y entre monofásicos de 9,5 a 11,5 kW, no tienen costo. Se pide por el 0800 1930 o en una oficina comercial. Como se paga $ 83,2 + IVA por kW contratado todos los meses, bajar potencia que no usás es de las pocas rebajas que no exigen cambiar ningún hábito.',
+      'Los aumentos o reducciones de potencia entre servicios monofásicos de 1,4 kW a 9 kW, y entre monofásicos de 9,5 a 11,5 kW, no tienen costo. Se pide por el 0800 1930 o en una oficina comercial. Como se paga $ 86,7 + IVA por kW contratado todos los meses, bajar potencia que no usás es de las pocas rebajas que no exigen cambiar ningún hábito.',
   },
   {
     question: '¿Por qué la factura del agua tiene dos partes parecidas?',
@@ -844,7 +953,7 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
       'En esos departamentos, los cargos son estos:\n' +
       '- Cargo variable: el del saneamiento convencional es el 100 % del importe facturado por cargo variable de agua.\n' +
       '- Cargo fijo de agua: depende del diámetro de la conexión.\n' +
-      '- Cargo fijo del saneamiento de OSE: $ 137,05 por unidad y por mes.\n' +
+      '- Cargo fijo del saneamiento de OSE: $ 150,07 por unidad y por mes.\n' +
       'En Montevideo esa factura tiene una sola de las dos partes: el saneamiento lo cobra la Intendencia, aparte y con otra fórmula (ver la pregunta sobre a quién le pagás el saneamiento).',
   },
   {
@@ -860,7 +969,7 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
       'Porque OSE no presta saneamiento en Montevideo: ahí lo cobra la Intendencia, en una factura aparte.',
     answer:
       'En Montevideo, a la Intendencia; en los otros 18 departamentos, a OSE. La Ley 11.907 le encarga a OSE «la prestación del servicio de alcantarillado en todo el territorio de la República, excepto en el Departamento de Montevideo» (art. 2, lit. B).\n' +
-      'En esos 18 departamentos el saneamiento viene en la misma factura de OSE y sigue la regla del Decreto 340/025: el cargo variable es el 100 % del de agua.\n' +
+      'En esos 18 departamentos el saneamiento viene en la misma factura de OSE y sigue la regla del decreto tarifario de OSE: el cargo variable es el 100 % del de agua.\n' +
       'En Montevideo, la Intendencia cobra una tarifa propia:\n' +
       '- Norma: la crearon los artículos 89 a 95 del Decreto 29.434 de la Junta Departamental.\n' +
       '- Factura: cada dos meses, con un cargo fijo por unidad ocupacional más un cargo variable por metro cúbico de agua consumida.\n' +
@@ -868,7 +977,7 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
       '- Importes: los publica la Intendencia por período; los últimos que figuraban en su portal el 10 de agosto de 2026 seguían siendo los de junio a setiembre de 2025.\n' +
       '- Montos de ese período: $ 80,76 de cargo fijo por unidad ocupacional y por mes, y $ 45,30 por metro cúbico.\n' +
       'Con OSE o con la Intendencia, se paga por usar la red: la norma departamental alcanza a «los ocupantes de inmuebles a cualquier título en el Departamento de Montevideo que hagan uso de las redes de saneamiento».',
-    // Fuentes: Ley 11.907 art. 2; Decreto 340/025; Intendencia de Montevideo; normativa A.310.1.
+    // Fuentes: Ley 11.907 art. 2; decreto tarifario de OSE; Intendencia de Montevideo; normativa A.310.1.
   },
   {
     question: '¿Me facturaron un consumo que no hice: cuándo estima UTE y cómo se corrige?',
@@ -934,15 +1043,15 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
       '- Aviso del corte: notificación escrita 10 días hábiles antes, salvo que haya limitador instalado.\n' +
       '- Financiación de facturas impagas: el trámite no tiene costo, aunque se le aplican intereses de financiación.\n' +
       'Antes de asustarte con la reconexión, mirá qué dice el pliego, que separa dos cosas:\n' +
-      '- Reconexión del servicio (numeral 1.4): $ 2.375, y sólo figura «en servicios de medida indirecta».\n' +
-      '- Rehabilitación (numeral 1.5): $ 2.220 «en servicios de medida directa que no requieran DAR, habiendo transcurrido más de 30 días desde la baja del servicio» y $ 3.128 «en servicios de medida indirecta».\n' +
-      'O sea que la rehabilitación no es exclusiva de la medida directa, y la de $ 2.220 pide esa condición: que no requiera DAR.\n' +
+      '- Reconexión del servicio (numeral 1.4): $ 2.484, y sólo figura «en servicios de medida indirecta».\n' +
+      '- Rehabilitación (numeral 1.5): $ 2.322 «en servicios de medida directa que no requieran DAR, habiendo transcurrido más de 30 días desde la baja del servicio» y $ 3.272 «en servicios de medida indirecta».\n' +
+      'O sea que la rehabilitación no es exclusiva de la medida directa, y la de $ 2.322 pide esa condición: que no requiera DAR.\n' +
       'Si la deuda es con OSE:\n' +
-      '- Corte por impago: el Decreto 340/025 cobra UR 1 por el primer corte de agua y UR 1 por el de saneamiento, más UR 1 por reconectar cada uno (el valor de la UR lo publica el INE).\n' +
+      '- Corte por impago: el decreto tarifario de OSE cobra UR 1 por el primer corte de agua y UR 1 por el de saneamiento, más UR 1 por reconectar cada uno (el valor de la UR lo publica el INE).\n' +
       '- Convenio de pago: no tiene cargo y admite hasta 6 cuotas en tarifa residencial y hasta 4 en el resto.\n' +
       'Sobre el Clearing: ni el pliego, ni el Reglamento de Distribución, ni las páginas de trámites de UTE y OSE dicen que la deuda se informe a un buró de crédito.\n' +
       'Lo único escrito es cuánto puede durar el registro si se informa: cinco años desde su incorporación, renovables por otros cinco por única vez y sólo si el acreedor lo pide en los treinta días previos al vencimiento (Ley 18.331, art. 22).',
-    // Fuentes: Pliego Tarifario 01/01/2026; Decreto 277/002 art. 22; Decreto 340/025; Ley 18.331.
+    // Fuentes: pliego de UTE y decreto de OSE del 24/12/2026; Decreto 277/002 art. 22; Ley 18.331.
   },
   {
     question:
@@ -950,14 +1059,14 @@ export const BILLS_FAQ: readonly BillFaq[] = Object.freeze([
     short:
       'En el pliego no existe ninguna tarifa de movilidad: cargás con tu tarifa residencial. Lo que se mueve es la potencia.',
     answer:
-      'El pliego tarifario vigente desde el 01/01/2026 no tiene ninguna tarifa de movilidad eléctrica ni requisito de medidor aparte para cargar en casa, y define las residenciales por tensión y potencia contratada, no por el uso que le des a la energía.\n' +
+      'El pliego tarifario vigente desde el 01/01/2027 no tiene ninguna tarifa de movilidad eléctrica ni requisito de medidor aparte para cargar en casa, y define las residenciales por tensión y potencia contratada, no por el uso que le des a la energía.\n' +
       'Tampoco tiene una sola mención a vehículos o cargadores. Así define las tarifas:\n' +
       '- Las tres residenciales: «para los servicios conectados en los niveles de tensión 230 V y 400 V con modalidad de consumo Residencial».\n' +
       '- La General Simple: en cambio, es la de «modalidad de consumo no Residencial ni Alumbrado Público».\n' +
-      'Lo que sí se mueve es la potencia: el cargador suma kW simultáneos y cada kW contratado cuesta $ 83,2 más IVA todos los meses, lo uses o no.\n' +
+      'Lo que sí se mueve es la potencia: el cargador suma kW simultáneos y cada kW contratado cuesta $ 86,7 más IVA todos los meses, lo uses o no.\n' +
       'Antes de subirla, leé la letra chica del pliego: con instalación monofásica y potencia contratada de hasta 11,5 kW no se puede renunciar parcialmente a esa potencia antes de los 12 meses contados desde la última contratación.\n' +
-      'Si vas a cargar de madrugada, la Triple Horario es donde eso paga: el valle de 00:00 a 07:00 está a $ 2,443 el kWh contra $ 8,452 del tramo medio de la Simple.',
-    // Fuente: Pliego Tarifario vigente desde el 01/01/2026 (tarifas residenciales y tasas).
+      'Si vas a cargar de madrugada, la Triple Horario es donde eso paga: el valle de 00:00 a 07:00 está a $ 2,65 el kWh contra $ 8,793 del tramo medio de la Simple.',
+    // Fuente: pliego de UTE vigente desde el 01/01/2027 (tarifas residenciales y tasas).
   },
   {
     question: '¿Qué es el Plan Redondo de UTE?',

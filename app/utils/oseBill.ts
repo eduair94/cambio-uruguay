@@ -26,9 +26,12 @@
 // Publicar una tabla mal leída de la que sale la cuenta del agua de un hogar sería exactamente el
 // tipo de dato que este sitio no publica.
 //
-// FUENTES PRIMARIAS, verificadas el 2026-09-03:
-//   - IMPO, Decreto N.º 340/025 — decreto tarifario de OSE, vigente desde el 1/1/2026. De acá
-//     salen los dos cargos fijos y el coeficiente de ajuste.
+// FUENTES PRIMARIAS (las de URSEA, leídas el 2026-09-03; los decretos, el 2026-12-29):
+//   - Presidencia, decreto del 24/12/2026 — decreto tarifario de OSE, vigente desde el 1/1/2027
+//     (PDF escaneado, importes cotejados contra la imagen; todavía sin número). De acá salen los
+//     cargos fijos, el ajuste global y el sobreprecio de verano.
+//     https://medios.presidencia.gub.uy/legal/2026/decretos/12/mamb_80.pdf
+//   - IMPO, Decreto N.º 340/025 — los precios de 2026, para calcular cuánto subió cada cargo.
 //     https://www.impo.com.uy/bases/decretos-originales/340-2025
 //   - URSEA (gub.uy), «Régimen tarifario» — estructura de la tarifa de agua y saneamiento, y la
 //     regla del 100 %. Es la fuente que confirma la estructura de forma independiente del decreto.
@@ -38,13 +41,13 @@
 //   - URSEA (gub.uy), «Informe de ajuste de tarifario de OSE vigente al 1° de enero de 2026».
 //     https://www.gub.uy/unidad-reguladora-servicios-energia-agua/comunicacion/publicaciones/informe-ajuste-tarifario-ose-vigente-1-enero-2026
 
-export const OSE_VERIFIED_AT = '2026-09-03'
+export const OSE_VERIFIED_AT = '2026-12-29'
 
 /** El decreto tarifario vigente. Los importes de este módulo no valen fuera de él. */
 export const OSE_DECREE = Object.freeze({
-  numero: 'Decreto N.º 340/025',
-  vigenciaDesde: '1 de enero de 2026',
-  url: 'https://www.impo.com.uy/bases/decretos-originales/340-2025',
+  numero: 'Decreto tarifario de OSE del 24 de diciembre de 2026',
+  vigenciaDesde: '1.º de enero de 2027',
+  url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/mamb_80.pdf',
 })
 
 export interface OseSource {
@@ -54,8 +57,16 @@ export interface OseSource {
 
 export const OSE_SOURCES: readonly OseSource[] = Object.freeze([
   {
-    label: 'IMPO — Decreto N.º 340/025, decreto tarifario de OSE vigente desde el 1/1/2026',
+    label: 'Presidencia — Decreto del 24/12/2026: tarifas de OSE vigentes desde el 1/1/2027',
+    url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/mamb_80.pdf',
+  },
+  {
+    label: 'IMPO — Decreto N.º 340/025: tarifas de OSE de 2026, para comparar',
     url: 'https://www.impo.com.uy/bases/decretos-originales/340-2025',
+  },
+  {
+    label: 'OSE — Envío de la factura por correo electrónico (sin costo)',
+    url: 'https://www.ose.com.uy/tramite/solicitud-de-envio-de-factura-por-correo-electronico',
   },
   {
     label: 'URSEA — Régimen tarifario de agua potable y saneamiento',
@@ -73,7 +84,7 @@ export const OSE_SOURCES: readonly OseSource[] = Object.freeze([
 
 /**
  * Los dos cargos fijos, en pesos por mes. Son los únicos importes que este módulo publica, y los
- * dos salen del Decreto 340/025.
+ * dos salen del decreto del 24/12/2026.
  *
  * El de agua corresponde a la conexión de 12,5 a 13 mm, que es la del hogar común, en la categoría
  * «Montevideo e Interior excepto zona balnearia»: el decreto tiene otros valores por diámetro y la
@@ -83,12 +94,12 @@ export const OSE_SOURCES: readonly OseSource[] = Object.freeze([
 export const OSE_FIXED_CHARGES = Object.freeze({
   agua: Object.freeze({
     label: 'Cargo fijo de agua',
-    monto: 327.5,
+    monto: 358.61,
     detalle: 'Conexión de 12,5 a 13 mm, Montevideo e Interior excepto zona balnearia.',
   }),
   saneamiento: Object.freeze({
     label: 'Cargo fijo de saneamiento',
-    monto: 137.05,
+    monto: 150.07,
     detalle: 'Saneamiento convencional residencial, por unidad habitacional.',
   }),
 })
@@ -123,15 +134,58 @@ export const SANEAMIENTO_RULE = Object.freeze({
     'porque no pudimos confirmarlo contra el texto vigente.',
 })
 
-/**
- * El ajuste que rige desde enero de 2026. Se publica descompuesto porque el reparto es la parte
- * informativa: 4,8 puntos son inflación proyectada y 3,7 —el 44 % del ajuste— no lo son.
- */
-export const OSE_2026_ADJUSTMENT = Object.freeze({
+/** El ajuste global que rige desde enero de 2027, con las dos partes que declara el decreto. */
+export const OSE_ADJUSTMENT = Object.freeze({
   total: 8.5,
-  inflacionProyectada: 4.8,
-  desequilibrioEstructural: 3.7,
+  precios: 5.05,
+  crecimientoReal: 3.45,
 })
+
+export interface OseIncrease {
+  concepto: string
+  antes: number
+  ahora: number
+  unidad: string
+}
+
+/**
+ * Cuánto pasa a valer cada cargo de una casa común. Los tramos van con un precio de muestra: todos
+ * los de hasta 15 m³ suben lo mismo, y todos los de más de 15 m³ también. El porcentaje vale
+ * cualquiera sea la lectura de la tabla de tramos (ver el encabezado).
+ */
+export const OSE_INCREASES: readonly OseIncrease[] = Object.freeze([
+  {
+    concepto: 'Cargo fijo de agua (12,5 y 13 mm)',
+    antes: 327.5,
+    ahora: OSE_FIXED_CHARGES.agua.monto,
+    unidad: 'por mes',
+  },
+  {
+    concepto: 'Cargo fijo de saneamiento',
+    antes: 137.05,
+    ahora: OSE_FIXED_CHARGES.saneamiento.monto,
+    unidad: 'por mes',
+  },
+  { concepto: 'Metro cúbico entre 10 y 15', antes: 36.91, ahora: 38.2, unidad: 'el m³' },
+  { concepto: 'Metro cúbico entre 15 y 20', antes: 105.17, ahora: 118.84, unidad: 'el m³' },
+])
+
+/** Cuánto sube un cargo, en porcentaje con un decimal. */
+export const oseIncreasePct = (item: OseIncrease): number =>
+  Math.round((item.ahora / item.antes - 1) * 1000) / 10
+
+/** Sobreprecio de verano sobre el cargo variable de agua (decreto, «Período estacional»). */
+export const OSE_SUMMER_SURCHARGE = Object.freeze({
+  desde: 'diciembre de 2027',
+  tramos: [
+    { consumo: 'Hasta 15 m³', recargo: 'Sin sobreprecio' },
+    { consumo: 'Más de 15 y hasta 25 m³', recargo: '10 % más' },
+    { consumo: 'Más de 25 m³', recargo: '20 % más' },
+  ],
+})
+
+/** Lo que cobra OSE por imprimir y mandar la factura en papel. */
+export const OSE_PAPER_BILL = Object.freeze({ antes: 38.41, ahora: 67 })
 
 export interface OseBillComponent {
   servicio: 'Agua' | 'Saneamiento'
@@ -183,15 +237,15 @@ export const OSE_FAQ: readonly OseFaq[] = Object.freeze([
       'Porque el decreto tarifario lo define así: el cargo variable del saneamiento convencional ' +
       'es el 100 % del importe facturado por cargo variable de agua. No se mide cuánta agua sale ' +
       'de tu casa, se copia lo que se midió al entrar. A eso se le suma un cargo fijo propio de ' +
-      '$ 137,05 por unidad habitacional y por mes, aparte del cargo fijo de agua.',
+      '$ 150,07 por unidad habitacional y por mes, aparte del cargo fijo de agua.',
   },
   {
     question: '¿Cuánto pago si no uso nada de agua?',
     answer:
-      'Los dos cargos fijos igual. Con el Decreto 340/025, una conexión de 12,5 a 13 mm en ' +
-      'Montevideo o el Interior fuera de la zona balnearia paga $ 327,50 por mes de cargo fijo de ' +
-      'agua, y si tiene saneamiento se le suman $ 137,05: $ 464,55 por mes antes del primer metro ' +
-      'cúbico. Los cargos fijos no dependen del consumo.',
+      'Los dos cargos fijos igual. Desde el 1.º de enero de 2027, una conexión de 12,5 a 13 mm en ' +
+      'Montevideo o el Interior fuera de la zona balnearia paga $ 358,61 por mes de cargo fijo de ' +
+      'agua, y si tiene saneamiento de OSE se le suman $ 150,07: $ 508,68 por mes antes del primer ' +
+      'metro cúbico. En la zona balnearia, el cargo fijo de agua es de $ 697,16.',
   },
   {
     question: '¿Por qué la factura sube más que el agua que usé?',
@@ -202,17 +256,30 @@ export const OSE_FAQ: readonly OseFaq[] = Object.freeze([
       'del de agua. Un consumo un poco más alto pega en las dos puntas a la vez.',
   },
   {
-    question: '¿Cuánto aumentó OSE en 2026?',
+    question: '¿Cuánto aumentó OSE en 2027?',
     answer:
-      'El Decreto 340/025 aprobó un coeficiente de ajuste del 8,5 % a partir del 1.º de enero de ' +
-      '2026, compuesto por un 4,8 % de inflación proyectada para el año y un 3,7 % adicional para ' +
-      'ajustar el desequilibrio estructural de la empresa. O sea que el 44 % del aumento no ' +
-      'responde a la inflación esperada sino a las cuentas del organismo.',
+      'El ajuste global es de 8,5 % desde el 1.º de enero de 2027: 5,05 % por la variación de ' +
+      'precios y 3,45 % de crecimiento real. No sube todo igual. Los cargos fijos suben 9,5 %; el ' +
+      'agua de los tramos de hasta 15 m³, 3,5 %, y la de los tramos de más de 15 m³, cerca de 13 %.',
+  },
+  {
+    question: '¿Qué es el sobreprecio de verano de OSE?',
+    answer:
+      'Un recargo para las casas que gastan más de 15 m³ por mes entre diciembre y marzo. Empieza ' +
+      'en diciembre de 2027. El cargo variable de agua sale 10 % más si gastás más de 15 y hasta ' +
+      '25 m³, y 20 % más si pasás los 25 m³. Quien gasta hasta 15 m³ no lo paga.',
+  },
+  {
+    question: '¿OSE cobra por mandar la factura en papel?',
+    answer:
+      'Sí. El costo de impresión y envío pasa de $ 38,41 a $ 67 por factura desde el 1.º de enero ' +
+      'de 2027. Las facturas bonificadas no lo pagan. Recibirla por correo electrónico no tiene ' +
+      'costo: lo pide el titular en la web de OSE, por el 0800 1871 o en una oficina.',
   },
   {
     question: '¿Cuál es el precio del metro cúbico de agua?',
     answer:
-      'Depende del tramo de consumo, y esta página no publica la tabla. El Decreto 340/025 la ' +
+      'Depende del tramo de consumo, y esta página no publica la tabla. El decreto la ' +
       'trae, pero sus filas mezclan importes «por mes» con precios «el m3» y las dos lecturas ' +
       'posibles dan resultados distintos para un mismo consumo. Antes que publicar una tabla que ' +
       'podría estar mal leída, preferimos mandarte al decreto, que es el texto que rige.',
