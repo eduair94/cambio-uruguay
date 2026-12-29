@@ -1,0 +1,72 @@
+{
+  "slug": "cmd-insight",
+  "status": "published",
+  "name": "CMD Insight",
+  "url": "https://insight.cmdtech.uy/",
+  "platforms": ["web"],
+  "category": "deporte",
+  "summary": "Anotás cada día cómo entrenaste, si te duele algo y cómo dormiste, y calcula un puntaje de riesgo de lesión de 0 a 7. Sirve para una persona, un club o un gimnasio.",
+  "tagline": "para ver a tiempo si estás entrenando de más",
+  "howItWorks": [
+    {
+      "title": "Creás tu perfil",
+      "text": "Un deportista se registra solo y elige su disciplina. Un club o un gimnasio coordina el alta con el equipo comercial."
+    },
+    {
+      "title": "Completás un formulario corto",
+      "text": "Después de cada entrenamiento cargás esfuerzo, minutos, dolor, fatiga, sueño y estrés. Son unos dos minutos, según su web."
+    },
+    {
+      "title": "Mirás tu puntaje",
+      "text": "Suma cuatro partes: la carga de los últimos días contra la del mes, la fatiga, el dolor que no se va y los golpes o tirones recientes."
+    },
+    {
+      "title": "Ajustás el entrenamiento",
+      "text": "El color dice si seguir normal, bajar la carga o pedir una evaluación médica. En un club, el cuerpo técnico ve a todo el plantel."
+    }
+  ],
+  "features": [
+    "Formularios para deporte de equipo, corredores, ciclismo, triatlón, fuerza y fitness",
+    "La cuenta de cada parte del puntaje, explicada en la web",
+    "Evolución de la carga, el sueño, la fatiga y el dolor",
+    "Panel del plantel con alertas para clubes",
+    "Ficha médica digital de cada jugador",
+    "Demo con datos inventados, sin crear una cuenta"
+  ],
+  "audience": "Quien entrena seguido y quiere controlar su carga, y clubes o gimnasios que siguen a muchas personas.",
+  "price": "El plan individual cuesta $ 160 por mes, el de club $ 4.500 y el de gimnasio $ 8.500, hasta 200 socios. Los tres tienen 30 días de prueba sin tarjeta.",
+  "priceKind": "pago",
+  "publisher": "CMD Tech, según sus términos",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que quien lo opera tiene domicilio en Uruguay y que lo desarrolló CMD Tech.",
+  "originSource": "https://insight.cmdtech.uy/terminos",
+  "note": "No da diagnósticos ni reemplaza la consulta médica, según sus términos. El puntaje sale de reglas fijas, y su web no publica qué tan seguido acierta.",
+  "faq": [
+    {
+      "q": "¿Quién ve lo que cargo?",
+      "a": "Según su política de privacidad, en el plan individual sólo vos. Si entrás por un club o un gimnasio, también lo ven el cuerpo técnico y el equipo médico de esa institución."
+    },
+    {
+      "q": "¿El puntaje sirve desde el primer día?",
+      "a": "En parte. La comparación entre la carga reciente y la del mes queda en cero durante unos 14 días, hasta juntar datos. Las otras tres partes cuentan desde el comienzo."
+    },
+    {
+      "q": "¿Necesito un reloj o un GPS?",
+      "a": "No. El puntaje usa sólo lo que respondés en los formularios, desde el navegador del celular o de la computadora."
+    },
+    {
+      "q": "¿Se renueva solo?",
+      "a": "El plan individual sí, todos los meses, hasta que lo canceles desde la cuenta o por correo. Si no activás un plan al terminar la prueba, el acceso se suspende."
+    }
+  ],
+  "sources": [
+    { "label": "CMD Insight: portada", "url": "https://insight.cmdtech.uy/", "readAt": "2026-12-29" },
+    { "label": "CMD Insight: cómo se calcula el puntaje", "url": "https://insight.cmdtech.uy/como-funciona", "readAt": "2026-12-29" },
+    { "label": "CMD Insight: para deportistas", "url": "https://insight.cmdtech.uy/deportistas", "readAt": "2026-12-29" },
+    { "label": "CMD Insight: para clubes", "url": "https://insight.cmdtech.uy/clubes", "readAt": "2026-12-29" },
+    { "label": "CMD Insight: demo", "url": "https://insight.cmdtech.uy/demo", "readAt": "2026-12-29" },
+    { "label": "CMD Insight: términos y condiciones", "url": "https://insight.cmdtech.uy/terminos", "readAt": "2026-12-29" },
+    { "label": "CMD Insight: política de privacidad", "url": "https://insight.cmdtech.uy/privacidad", "readAt": "2026-12-29" }
+  ],
+  "verifiedAt": "2026-12-29"
+}

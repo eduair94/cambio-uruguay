@@ -1,0 +1,63 @@
+{
+  "slug": "sistole",
+  "status": "published",
+  "name": "Sístole",
+  "url": "https://sistole.cmdtech.uy/",
+  "platforms": ["web"],
+  "category": "herramientas",
+  "summary": "Simulador para practicar la lectura de electrocardiogramas: reconocés el ritmo en un trazado animado, decidís qué hacer en casos clínicos y te explica cada respuesta.",
+  "tagline": "para practicar electrocardiogramas y paros cardíacos",
+  "howItWorks": [
+    {
+      "title": "Creás una cuenta",
+      "text": "Pide nombre, correo, contraseña y si sos médico, estudiante u otro profesional de la salud. Tu progreso queda guardado en la cuenta."
+    },
+    {
+      "title": "Reconocés ritmos",
+      "text": "El quiz muestra un trazado y elegís qué ritmo es. Hay un modo que se adapta a lo que más te cuesta y otro contrarreloj."
+    },
+    {
+      "title": "Resolvés casos",
+      "text": "Los casos clínicos y los de paro cardíaco piden decidir la conducta, y lo que elegís cambia cómo sigue el paciente."
+    },
+    {
+      "title": "Repasás los errores",
+      "text": "Guarda con qué ritmo te confundiste y te lo vuelve a mostrar más adelante, cada vez más espaciado si acertás."
+    }
+  ],
+  "features": [
+    "Trazados de electrocardiograma animados",
+    "Casos clínicos y de paro cardíaco",
+    "Explicación de cada respuesta",
+    "Repaso espaciado de los ritmos",
+    "Registro de tus errores",
+    "En español, inglés y portugués"
+  ],
+  "audience": "Estudiantes de medicina, residentes, médicos y otros profesionales de la salud que quieren practicar arritmias.",
+  "priceKind": null,
+  "publisher": "CMD Tech, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que la hace CMD Tech, la unidad tecnológica de un grupo de salud con sede en Montevideo, Uruguay.",
+  "originSource": "https://cmdtech.uy/privacy",
+  "note": "La propia app se define como un prototipo de uso educativo: no sirve para interpretar el electrocardiograma de un paciente ni el tuyo.",
+  "faq": [
+    {
+      "q": "¿Se puede probar sin crear una cuenta?",
+      "a": "No. La primera pantalla ya pide registrarse. El 29 de diciembre de 2026 esa pantalla no enlazaba una política de privacidad."
+    },
+    {
+      "q": "¿Cuánto cuesta?",
+      "a": "Su web no publica un precio y la pantalla de registro no pide una tarjeta."
+    },
+    {
+      "q": "¿Me van a mandar correos?",
+      "a": "Sólo si marcás la casilla de novedades y cursos de CMD al registrarte. Dice que te podés dar de baja cuando quieras."
+    }
+  ],
+  "sources": [
+    { "label": "Sístole", "url": "https://sistole.cmdtech.uy/", "readAt": "2026-12-29" },
+    { "label": "CMD Tech: qué es Sístole", "url": "https://cmdtech.uy/", "readAt": "2026-12-29" },
+    { "label": "CMD Tech: política de privacidad, con la sede", "url": "https://cmdtech.uy/privacy", "readAt": "2026-12-29" }
+  ],
+  "verifiedAt": "2026-12-29"
+}
