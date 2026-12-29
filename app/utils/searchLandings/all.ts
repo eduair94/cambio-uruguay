@@ -4,6 +4,9 @@ import { CAR_LANDINGS } from './cars'
 import { COMPUTER_LANDINGS, LAPTOPS_LANDING, LAPTOP_LANDINGS } from './computers'
 import type { SearchLanding } from './core'
 import { LAND_LANDINGS } from './land'
+import { MOTO_LANDINGS } from './motos'
+import { MOWER_LANDINGS } from './mowers'
+import { PHONE_LANDINGS } from './phones'
 import { RENTAL_LANDINGS } from './rentals'
 import { APARTMENT_LANDINGS, HOUSE_LANDINGS, RENT_DEALS_LANDING } from './sales'
 
@@ -16,5 +19,8 @@ export const SEARCH_LANDINGS: readonly SearchLanding[] = Object.freeze([
   RENT_DEALS_LANDING,
   ...RENTAL_LANDINGS,
   ...CAR_LANDINGS,
+  ...MOTO_LANDINGS,
+  ...MOWER_LANDINGS,
+  ...PHONE_LANDINGS,
   ...LAND_LANDINGS,
 ])

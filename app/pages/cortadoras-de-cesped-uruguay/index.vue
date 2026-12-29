@@ -104,6 +104,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
       :pending="pending"
       @update="update"
     />
+    <SearchLandingsLinks :landings="MOWER_LANDINGS" />
 
     <!-- ── Cómo elegir ────────────────────────────────────────────────────── -->
     <section class="hub-section">
@@ -239,6 +240,7 @@ import {
   cortacespedSourcesLine,
 } from '~/utils/cortacesped'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
+import { MOWER_LANDINGS } from '~/utils/searchLandings/mowers'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
 definePageMeta({ wide: true })

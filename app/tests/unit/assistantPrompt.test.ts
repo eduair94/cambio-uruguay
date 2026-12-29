@@ -112,7 +112,7 @@ describe('where the call lives', () => {
     ['pages/oportunidades-computadoras-usadas-uruguay.vue', 'oportunidadesComputadoras'],
     ['pages/precios-notebooks-usadas-uruguay.vue', 'computadoras'],
     ['pages/equipar-casa-uruguay/index.vue', 'equipar'],
-    ['pages/celulares-uruguay/index.vue', 'celulares'],
+    ['components/phones/Directory.vue', 'celulares'],
     ['pages/sillas-escritorio-uruguay/index.vue', 'sillas'],
     ['pages/precios-de-supermercado-uruguay.vue', 'super'],
   ]

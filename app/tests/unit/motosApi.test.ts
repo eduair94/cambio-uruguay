@@ -213,6 +213,23 @@ describe('GET /api/motos', () => {
     expect(response.facets.departments).toEqual([{ value: 'Salto', label: 'Salto', count: 12 }])
   })
 
+  it('un modelo que sólo se vende eléctrico va marcado: su ficha a nafta no existe', async () => {
+    aggregateResult.mockImplementation((pipeline: unknown[]) =>
+      JSON.stringify(pipeline).includes('"$marketSlug"')
+        ? [
+            { _id: 'ripcolor-fh02', label: 'FH02', count: 3, electric: true },
+            { _id: 'yumbo-gs', label: 'GS', count: 2, electric: false },
+          ]
+        : []
+    )
+    metaFindOneLean.mockReturnValue(META_DOC)
+    const { facets } = await (await listHandler())({} as never)
+    expect(facets.models).toEqual([
+      { value: 'ripcolor-fh02', label: 'FH02', count: 3, electric: true },
+      { value: 'yumbo-gs', label: 'GS', count: 2 },
+    ])
+  })
+
   it('traduce las etiquetas cerradas en la API y no en la plantilla', async () => {
     metaFindOneLean.mockReturnValue(META_DOC)
     aggregateResult.mockImplementation((pipeline: unknown[]) =>

@@ -44,8 +44,65 @@ describe('el primer resultado es la página que contesta', () => {
     ['ddr5', '/computadoras-usadas-uruguay/memorias-ram'],
     ['aire acondicionado', '/equipar-casa-uruguay/productos/aire-acondicionado'],
     ['televisor', '/equipar-casa-uruguay/productos/tv'],
+    // El directorio entero antes que sus páginas con un filtro, salvo que la búsqueda diga el filtro.
+    ['motos', '/motos-usadas-uruguay'],
+    ['moto usada', '/motos-usadas-uruguay'],
+    ['motos honda', '/motos-usadas-uruguay/motos-honda'],
+    ['moto electrica', '/motos-usadas-uruguay/motos-electricas'],
+    ['cortacesped', '/cortadoras-de-cesped-uruguay'],
+    ['cortadora de cesped', '/cortadoras-de-cesped-uruguay'],
+    ['tractor', '/cortadoras-de-cesped-uruguay/tractores'],
+    ['robot cortacesped', '/cortadoras-de-cesped-uruguay/robots'],
+    ['celulares', '/celulares-uruguay'],
+    ['celular usado', '/celulares-uruguay'],
+    ['celulares samsung', '/celulares-uruguay/celulares-samsung'],
+    ['iphone', '/celulares-uruguay/celulares-iphone'],
+    ['scooter electrico', '/monopatines-electricos-uruguay'],
+    // Una marca de autos y de motos es primero un auto: lo dice el orden de los directorios.
+    ['honda', '/autos-usados-uruguay?q=honda'],
+    ['bmw', '/autos-usados-uruguay?q=bmw'],
+    // Una página con filtro que sólo coincide por su texto no le gana al directorio que se nombró.
+    ['apartamento pocitos', '/apartamentos-en-venta/pocitos'],
+    ['apartamento carrasco', '/apartamentos-en-venta/carrasco'],
+    ['alquileres baratos', '/alquileres-uruguay/baratos-en-montevideo'],
+    ['moto en venta', '/motos-usadas-uruguay'],
+    ['venta de motos', '/motos-usadas-uruguay'],
+    ['moto nueva', '/motos-usadas-uruguay'],
+    ['moto usado', '/motos-usadas-uruguay'],
+    ['moto 110', '/motos-usadas-uruguay'],
+    ['celular en venta', '/celulares-uruguay'],
+    ['celular nuevo', '/celulares-uruguay'],
+    ['tv samsung', '/equipar-casa-uruguay/productos?q=tv%20samsung'],
+    ['scooter 125', '/motos-usadas-uruguay?tipo=scooter'],
+    ['tractor husqvarna', '/cortadoras-de-cesped-uruguay/tractores-husqvarna'],
+    ['moto husqvarna montevideo', '/motos-usadas-uruguay?marca=husqvarna&departamento=Montevideo'],
+    // La página que contesta una parte de lo pedido le gana a un análisis de lo mismo.
+    ['alquiler apartamento maldonado', '/alquileres-uruguay/maldonado'],
+    ['casa en alquiler salto', '/alquileres-uruguay/salto'],
+    ['alquiler monoambiente montevideo', '/alquileres-uruguay/monoambientes-en-montevideo'],
+    // «En venta» no es «usada», y «barato» solo no es una moto.
+    ['cortadora de cesped en venta', '/cortadoras-de-cesped-uruguay'],
+    ['comprar cortacesped', '/cortadoras-de-cesped-uruguay'],
+    ['cortadora de cesped usada', '/cortadoras-de-cesped-uruguay/usadas'],
+    ['tractor en venta', '/cortadoras-de-cesped-uruguay/tractores'],
+    ['comprar dolares baratos', '/cotizacion/dolar'],
+    ['hasta 1000 dolares', '/convertir/1000-dolares-a-pesos-uruguayos'],
+    ['numero de telefono', '/sucursal'],
+    ['bateria', '/paneles-solares-uruguay/equipos'],
+    ['moto barata', '/motos-usadas-uruguay/motos-baratas'],
+    ['venta apartamento', '/apartamentos-en-venta'],
   ])('%s → %s', (query, path) => {
     expect(searchSiteNav(query, 3)[0]?.path).toBe(path)
+  })
+
+  it('la marca de un celular en otra cosa no abre los celulares', () => {
+    for (const query of [
+      'monitor samsung',
+      'tablet samsung',
+      'reloj xiaomi',
+      'auriculares samsung',
+    ])
+      expect(searchSiteNav(query, 5).map(hit => hit.path)).toEqual([])
   })
 
   it('la publicidad del sitio no encabeza una búsqueda de tarifas de un servicio', () => {

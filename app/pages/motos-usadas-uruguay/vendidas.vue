@@ -20,5 +20,5 @@ import { closedPage } from '~/utils/closedPages'
 definePageMeta({ wide: true })
 const page = closedPage('motos')
 const closed = useClosedMode(page.rubro, () => data.value?.closed)
-const { query, data, payload, searching, update } = await useMotosDirectory(closed)
+const { query, data, payload, searching, update } = await useMotosDirectory({ closed })
 </script>

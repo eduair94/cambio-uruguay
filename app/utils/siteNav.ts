@@ -3145,6 +3145,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         keywords: [
           'monopatin electrico uruguay',
           'precio monopatin electrico',
+          'scooter electrico',
           'scooter electrico uruguay',
           'patinete electrico uruguay',
           'monopatin electrico usado',
@@ -6724,6 +6725,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'terrenos-en-venta/[zona]': 'housing',
   'computadoras-usadas-uruguay/[busqueda]': 'consumer',
   'laptops-usadas-uruguay/[busqueda]': 'consumer',
+  'cortadoras-de-cesped-uruguay/[busqueda]': 'consumer',
+  'celulares-uruguay/celulares-[busqueda]': 'consumer',
   'autos-usados-uruguay/en-[departamento]': 'cars',
   'autos-usados-uruguay/hasta-[monto]-dolares': 'cars',
   'precio/[slug]': 'consumer',
@@ -6732,6 +6735,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'terrenos-en-venta-uruguay/[key]': 'housing',
   'autos-usados-uruguay/[key]': 'cars',
   'motos-usadas-uruguay/[key]': 'cars',
+  'motos-usadas-uruguay/motos-[busqueda]': 'cars',
   'motos-usadas-uruguay/aviso/[key]': 'cars',
   // La ficha de cada aviso de computadora o pieza usada (noindex, vence en días). Misma sección que
   // su directorio.
@@ -6978,7 +6982,7 @@ function topicWords(tokens: readonly string[]): readonly string[] {
 }
 
 /** "tarifas" also finds "tarifa", "jubilaciones" also finds "jubilación". */
-function singular(token: string): string {
+export function singular(token: string): string {
   if (token.length >= 7 && token.endsWith('es')) return token.slice(0, -2)
   return token.length >= 5 && token.endsWith('s') ? token.slice(0, -1) : token
 }

@@ -17,6 +17,7 @@ import { normalizePropertySalesQuery } from '../../utils/propertySales'
 import { rentalQueryToParams } from '../../utils/rentals'
 import { residencialesNormalizeQuery } from '../../utils/residenciales'
 import { normalizeSharePath } from '../../utils/sharedLinks'
+import { phoneNormalizeQuery } from '../../utils/phoneDirectory'
 import { solarEquipmentNormalize } from '../../utils/solarEquipment'
 
 const CARS = '/autos-usados-uruguay'
@@ -32,6 +33,7 @@ const DIRECTORIES: Record<string, string[]> = {
   '/autos-0km-uruguay': Object.keys(normalizeCarsQuery({})),
   '/motos-usadas-uruguay': Object.keys(motoNormalizeQuery({})),
   '/computadoras-usadas-uruguay': Object.keys(computerNormalizeQuery({})),
+  '/celulares-uruguay': Object.keys(phoneNormalizeQuery({})),
   '/cortadoras-de-cesped-uruguay': Object.keys(cortacespedNormalizeQuery({})),
   // The brand travels in the path (carPartsLocation).
   '/repuestos-de-autos-uruguay': Object.keys(carPartsNormalizeQuery({})).filter(
@@ -56,7 +58,7 @@ const DIRECTORIES: Record<string, string[]> = {
 
 describe('a short link keeps the whole search', () => {
   it.each(Object.entries(DIRECTORIES))('%s: no filter is dropped', (path, keys) => {
-    expect(keys.length).toBeGreaterThan(6)
+    expect(keys.length).toBeGreaterThanOrEqual(7)
     const url = normalizeSharePath(`${path}?${keys.map(key => `${key}=1`).join('&')}`)
     const kept = new Set(new URL(url!, 'https://cambio-uruguay.com').searchParams.keys())
     expect(keys.filter(key => !kept.has(key))).toEqual([])

@@ -15,6 +15,7 @@ export type FilterDirectory =
   | 'motos'
   | 'computadoras'
   | 'cortacesped'
+  | 'celulares'
   | 'repuestos'
   | 'solar'
   | 'componentes'

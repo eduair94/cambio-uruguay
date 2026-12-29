@@ -16,6 +16,13 @@ import {
   type ComputerFacetRow,
 } from './computadoras'
 import type { ClosedFacets, MaybeClosed } from './closedScope'
+import {
+  multiFilterLabel,
+  multiFilterLike,
+  multiFilterList,
+  multiFilterMatch,
+  multiFilterOf,
+} from './multiFilter'
 import { orderedRange } from './orderedRange'
 import { directoryPage } from './pageWithinResults'
 
@@ -228,6 +235,10 @@ export const CORTACESPED_SOURCE_LABEL: Readonly<Record<CortacespedSource, string
   mercadolibre: 'Mercado Libre',
   facebook: 'Facebook Marketplace',
 })
+export const CORTACESPED_CONDITION_LABEL: Readonly<Record<string, string>> = Object.freeze({
+  nuevo: 'Nuevas',
+  usado: 'Usadas',
+})
 /** En la URL la fuente se escribe en español; en la base, como la guarda el lector compartido. */
 const SOURCE_BY_PARAM: Readonly<Record<string, CortacespedSource>> = Object.freeze({
   tienda: 'store',
@@ -295,16 +306,32 @@ export const CORTACESPED_TRACKED_SORTS: readonly string[] = CORTACESPED_SORT_ITE
 
 // ── Consulta ───────────────────────────────────────────────────────────────
 
+/**
+ * Los filtros de lista: uno o varios valores separados por coma (`marca=honda,stihl`,
+ * utils/multiFilter.ts). Un solo valor es la misma URL de siempre.
+ */
+export const CORTACESPED_MULTI_KEYS = Object.freeze([
+  'tipo',
+  'motor',
+  'estado',
+  'marca',
+  'corte',
+  'motorMarca',
+  'fuente',
+  'vendedor',
+  'departamento',
+] as const)
+
 export interface CortacespedQuery {
   q: string
-  tipo: '' | CortacespedKind
-  motor: '' | CortacespedMotor
-  estado: '' | 'nuevo' | 'usado'
+  tipo: string
+  motor: string
+  estado: string
   /** `brandKey` de la marca. */
   marca: string
   precioMinUsd: number | null
   precioMaxUsd: number | null
-  corte: '' | CortacespedCutRange
+  corte: string
   hpMin: number | null
   recolector: boolean
   autopropulsada: boolean
@@ -313,7 +340,7 @@ export interface CortacespedQuery {
   giroCero: boolean
   /** Marca del motor (Briggs & Stratton, Honda…), tal como la guarda el job. */
   motorMarca: string
-  fuente: '' | 'tienda' | 'mercadolibre' | 'facebook'
+  fuente: string
   /** `sellerKey`: una tienda en particular. */
   vendedor: string
   departamento: string
@@ -332,10 +359,7 @@ const text = (value: unknown, max = 80): string => {
   const raw = first(value)
   return typeof raw === 'string' ? raw.trim().slice(0, max) : ''
 }
-const slug = (value: unknown): string => {
-  const raw = text(value, 80).toLowerCase()
-  return /^[\p{L}\p{N} .&+:_-]{1,80}$/u.test(raw) ? raw : ''
-}
+const SLUG_RE = /^[\p{L}\p{N} .&+:_-]{1,80}$/u
 const flag = (value: unknown): boolean => {
   const raw = text(value, 5)
   return raw === '1' || raw === 'true'
@@ -345,10 +369,6 @@ const positive = (value: unknown, max: number): number | null => {
   if (!raw) return null
   const number = Number(raw)
   return Number.isFinite(number) && number > 0 ? Math.min(Math.round(number), max) : null
-}
-const oneOf = <T extends string>(value: unknown, allowed: readonly T[]): T | '' => {
-  const raw = text(value, 24) as T
-  return allowed.includes(raw) ? raw : ''
 }
 
 export function cortacespedNormalizeQuery(raw: Record<string, unknown>): CortacespedQuery {
@@ -362,23 +382,23 @@ export function cortacespedNormalizeQuery(raw: Record<string, unknown>): Cortace
   const dias = positive(raw.dias, 60)
   return {
     q: text(raw.q, 80),
-    tipo: oneOf(raw.tipo, CORTACESPED_KINDS),
-    motor: oneOf(raw.motor, CORTACESPED_MOTORS),
-    estado: oneOf(raw.estado, ['nuevo', 'usado'] as const),
-    marca: slug(raw.marca),
+    tipo: multiFilterOf(raw.tipo, CORTACESPED_KINDS),
+    motor: multiFilterOf(raw.motor, CORTACESPED_MOTORS),
+    estado: multiFilterOf(raw.estado, Object.keys(CORTACESPED_CONDITION_LABEL)),
+    marca: multiFilterLike(raw.marca, SLUG_RE, true),
     precioMinUsd,
     precioMaxUsd,
-    corte: oneOf(raw.corte, Object.keys(CORTACESPED_CUT_RANGES) as CortacespedCutRange[]),
+    corte: multiFilterOf(raw.corte, Object.keys(CORTACESPED_CUT_RANGES)),
     hpMin: hp != null && (CORTACESPED_HP_STEPS as readonly number[]).includes(hp) ? hp : null,
     recolector: flag(raw.recolector),
     autopropulsada: flag(raw.autopropulsada),
     mulching: flag(raw.mulching),
     arranque: flag(raw.arranque),
     giroCero: flag(raw.giroCero),
-    motorMarca: text(raw.motorMarca, 40),
-    fuente: oneOf(raw.fuente, ['tienda', 'mercadolibre', 'facebook'] as const),
-    vendedor: slug(raw.vendedor),
-    departamento: text(raw.departamento, 40),
+    motorMarca: multiFilterLike(raw.motorMarca, SLUG_RE),
+    fuente: multiFilterOf(raw.fuente, Object.keys(SOURCE_BY_PARAM)),
+    vendedor: multiFilterLike(raw.vendedor, SLUG_RE, true),
+    departamento: multiFilterLike(raw.departamento, SLUG_RE),
     conFoto: flag(raw.conFoto),
     descuento: flag(raw.descuento),
     envioGratis: flag(raw.envioGratis),
@@ -470,9 +490,11 @@ export function cortacespedLongDate(value: string | null | undefined): string {
 
 /** «Tractores cortacésped», «Cortadoras a batería»: el rótulo de la lista. */
 export function cortacespedListLabel(query: Pick<CortacespedQuery, 'tipo' | 'motor'>): string {
-  const kind = query.tipo ? CORTACESPED_KIND_PLURAL[query.tipo] : 'Tractores, cortadoras y robots'
+  const kind = query.tipo
+    ? multiFilterLabel(query.tipo, item => CORTACESPED_KIND_PLURAL[item as CortacespedKind])
+    : 'Tractores, cortadoras y robots'
   return query.motor && query.tipo !== 'robot'
-    ? `${kind} · ${CORTACESPED_MOTOR_LABEL[query.motor].toLowerCase()}`
+    ? `${kind} · ${multiFilterLabel(query.motor, item => CORTACESPED_MOTOR_LABEL[item as CortacespedMotor]).toLowerCase()}`
     : kind
 }
 
@@ -638,18 +660,22 @@ export function cortacespedMatch(
   ]
   for (const word of query.q.split(/\s+/).filter(Boolean).slice(0, 6))
     and.push({ title: { $regex: accentInsensitive(word), $options: 'i' } })
-  if (query.tipo) and.push({ kind: query.tipo })
-  if (query.motor) and.push({ motor: query.motor })
-  if (query.estado) and.push({ condition: query.estado === 'usado' ? 'used' : 'new' })
-  if (query.marca) and.push({ brandKey: query.marca })
+  if (query.tipo) and.push({ kind: multiFilterMatch(query.tipo) })
+  if (query.motor) and.push({ motor: multiFilterMatch(query.motor) })
+  // Las dos a la vez son todas.
+  if (query.estado === 'usado' || query.estado === 'nuevo')
+    and.push({ condition: query.estado === 'usado' ? 'used' : 'new' })
+  if (query.marca) and.push({ brandKey: multiFilterMatch(query.marca) })
   if (query.precioMinUsd != null) and.push({ priceUsd: { $gte: query.precioMinUsd } })
   if (query.precioMaxUsd != null) and.push({ priceUsd: { $lte: query.precioMaxUsd } })
   if (query.corte) {
-    const range = CORTACESPED_CUT_RANGES[query.corte]
-    const bounds: Record<string, number> = {}
-    if (range.min != null) bounds.$gte = range.min
-    if (range.max != null) bounds.$lte = range.max
-    and.push({ cutCm: bounds })
+    const ranges = multiFilterList(query.corte).map(corte => {
+      const { min, max } = CORTACESPED_CUT_RANGES[corte as CortacespedCutRange]
+      return {
+        cutCm: { ...(min != null && { $gte: min }), ...(max != null && { $lte: max }) },
+      }
+    })
+    and.push(ranges.length === 1 ? ranges[0]! : { $or: ranges })
   }
   if (query.hpMin != null) and.push({ hp: { $gte: query.hpMin } })
   if (query.recolector) and.push({ collector: true })
@@ -657,10 +683,13 @@ export function cortacespedMatch(
   if (query.mulching) and.push({ mulching: true })
   if (query.arranque) and.push({ electricStart: true })
   if (query.giroCero) and.push({ zeroTurn: true })
-  if (query.motorMarca) and.push({ engineBrand: query.motorMarca })
-  if (query.fuente) and.push({ source: SOURCE_BY_PARAM[query.fuente] })
-  if (query.vendedor) and.push({ sellerKey: query.vendedor })
-  if (query.departamento) and.push({ department: query.departamento })
+  if (query.motorMarca) and.push({ engineBrand: multiFilterMatch(query.motorMarca) })
+  if (query.fuente) {
+    const sources = multiFilterList(query.fuente).map(item => SOURCE_BY_PARAM[item]!)
+    and.push({ source: multiFilterMatch(sources.join(',')) })
+  }
+  if (query.vendedor) and.push({ sellerKey: multiFilterMatch(query.vendedor) })
+  if (query.departamento) and.push({ department: multiFilterMatch(query.departamento) })
   if (query.conFoto) and.push({ image: { $nin: [null, ''] } })
   if (query.descuento) and.push({ discountPct: { $gte: 3 } })
   if (query.envioGratis) and.push({ freeShipping: true })
@@ -812,13 +841,17 @@ export function cortacespedFilterChips(
   facets?: CortacespedFacets
 ): CortacespedFilterChip[] {
   const chips: Array<Omit<CortacespedFilterChip, 'key'>> = []
-  const named = (list: readonly CortacespedFacet[] | undefined, value: string) =>
-    list?.find(facet => facet.value === value)?.label ?? value
+  const named = (list: readonly CortacespedFacet[] | undefined, values: string) =>
+    multiFilterLabel(values, value => list?.find(facet => facet.value === value)?.label ?? value)
   if (query.q) chips.push({ keys: ['q'], label: `"${query.q}"` })
-  if (query.tipo) chips.push({ keys: ['tipo'], label: CORTACESPED_KIND_PLURAL[query.tipo] })
-  if (query.motor) chips.push({ keys: ['motor'], label: CORTACESPED_MOTOR_LABEL[query.motor] })
+  const labelled = (labels: Readonly<Record<string, string>>, values: string) =>
+    multiFilterLabel(values, value => labels[value] ?? value)
+  if (query.tipo)
+    chips.push({ keys: ['tipo'], label: labelled(CORTACESPED_KIND_PLURAL, query.tipo) })
+  if (query.motor)
+    chips.push({ keys: ['motor'], label: labelled(CORTACESPED_MOTOR_LABEL, query.motor) })
   if (query.estado)
-    chips.push({ keys: ['estado'], label: query.estado === 'usado' ? 'Usadas' : 'Nuevas' })
+    chips.push({ keys: ['estado'], label: labelled(CORTACESPED_CONDITION_LABEL, query.estado) })
   if (query.marca) chips.push({ keys: ['marca'], label: named(facets?.brands, query.marca) })
   if (query.precioMinUsd != null && query.precioMaxUsd != null)
     chips.push({
@@ -832,7 +865,9 @@ export function cortacespedFilterChips(
   if (query.corte)
     chips.push({
       keys: ['corte'],
-      label: `Corte ${CORTACESPED_CUT_RANGES[query.corte].label.toLowerCase()}`,
+      label: `Corte ${multiFilterLabel(query.corte, corte =>
+        CORTACESPED_CUT_RANGES[corte as CortacespedCutRange].label.toLowerCase()
+      )}`,
     })
   if (query.hpMin != null) chips.push({ keys: ['hpMin'], label: `${query.hpMin} HP o más` })
   if (query.recolector) chips.push({ keys: ['recolector'], label: 'Con recolector' })
@@ -840,15 +875,20 @@ export function cortacespedFilterChips(
   if (query.mulching) chips.push({ keys: ['mulching'], label: 'Con mulching' })
   if (query.arranque) chips.push({ keys: ['arranque'], label: 'Arranque eléctrico' })
   if (query.giroCero) chips.push({ keys: ['giroCero'], label: 'Giro cero' })
-  if (query.motorMarca) chips.push({ keys: ['motorMarca'], label: `Motor ${query.motorMarca}` })
+  if (query.motorMarca)
+    chips.push({ keys: ['motorMarca'], label: `Motor ${labelled({}, query.motorMarca)}` })
   if (query.fuente)
     chips.push({
       keys: ['fuente'],
-      label: CORTACESPED_SOURCE_LABEL[SOURCE_BY_PARAM[query.fuente]!],
+      label: multiFilterLabel(
+        query.fuente,
+        item => CORTACESPED_SOURCE_LABEL[SOURCE_BY_PARAM[item]!]
+      ),
     })
   if (query.vendedor)
     chips.push({ keys: ['vendedor'], label: named(facets?.sellers, query.vendedor) })
-  if (query.departamento) chips.push({ keys: ['departamento'], label: query.departamento })
+  if (query.departamento)
+    chips.push({ keys: ['departamento'], label: labelled({}, query.departamento) })
   if (query.conFoto) chips.push({ keys: ['conFoto'], label: 'Con foto' })
   if (query.descuento) chips.push({ keys: ['descuento'], label: 'Con descuento' })
   if (query.envioGratis) chips.push({ keys: ['envioGratis'], label: 'Envío gratis' })

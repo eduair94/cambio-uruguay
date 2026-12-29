@@ -1,6 +1,8 @@
 import type { ClosedMode } from '~/composables/useClosedMode'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
+import { landingLocation, landingQuery, type SearchLanding } from '~/utils/searchLandings/core'
 import {
+  MOTOS_PATH,
   MOTO_SORTS,
   MOTO_TRACKED_VALUES,
   motoEmptyList,
@@ -23,22 +25,27 @@ export function motosLoader(closed: ClosedMode | null) {
 }
 
 /**
- * El estado de /motos-usadas-uruguay y de su página de las que ya no se ofrecen: la búsqueda de la
+ * El estado de /motos-usadas-uruguay, de sus páginas de búsqueda (`landing`, un filtro ya puesto:
+ * utils/searchLandings/) y de su página de las que ya no se ofrecen (`closed`): la búsqueda de la
  * dirección, la respuesta y cómo se cambia. La lista la dibuja components/motos/Directory.vue.
  */
-export async function useMotosDirectory(closed: ClosedMode | null = null) {
+export async function useMotosDirectory({
+  landing,
+  closed = null,
+}: { landing?: SearchLanding; closed?: ClosedMode | null } = {}) {
   const route = useRoute()
   const router = useRouter()
+  const localePath = useLocalePath()
   const track = useTrack()
   const load = motosLoader(closed)
 
   const query = computed<MotoQuery>(() =>
-    motoNormalizeQuery(route.query as Record<string, unknown>)
+    motoNormalizeQuery(landingQuery(landing, route.query as Record<string, unknown>))
   )
   // Server-rendered: los precios tienen que estar en el HTML que lee el buscador, no llegar después
   // por un fetch client-only.
   const { data } = await useAsyncData(
-    closed ? 'motos-cerradas' : 'motos-directorio',
+    closed ? 'motos-cerradas' : `motos-directorio:${landing?.path ?? ''}`,
     () => {
       // La clave se toma al PEDIR: es la de la búsqueda que trae esta respuesta.
       const requested = load.key(query.value)
@@ -67,7 +74,13 @@ export async function useMotosDirectory(closed: ClosedMode | null = null) {
       values: MOTO_TRACKED_VALUES,
     })
     trackSortChange(track, 'motos', query.value.sort, next.sort, MOTO_SORTS)
-    router.replace({ query: { ...params, ...closed?.next() } })
+    if (!landing) return router.replace({ query: { ...params, ...closed?.next() } })
+    // Mientras el filtro de la página sigue puesto la búsqueda se queda en ella; si cambia, es del
+    // directorio, y «atrás» vuelve a esta página.
+    const { path, query: rest } = landingLocation(landing, MOTOS_PATH, params)
+    return path === landing.path
+      ? router.replace({ query: rest })
+      : router.push({ path: localePath(path), query: rest })
   }
 
   return { query, data, payload, searching, update }

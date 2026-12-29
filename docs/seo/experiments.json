@@ -6479,6 +6479,119 @@
         "autos usados canelones"
       ],
       "hypothesis": "Cinco departamentos mas con busquedas medidas (DataForSEO, 28/12/2026: 40 a 90 por mes) y 130 avisos o mas, como los tres del 25/12. Poco volumen y poca competencia: se esperan impresiones propias en cada uno."
+    },
+    {
+      "id": "paginas-de-busqueda-motos",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/motos-usadas-uruguay/motos-honda",
+        "/motos-usadas-uruguay/motos-yamaha",
+        "/motos-usadas-uruguay/motos-yumbo",
+        "/motos-usadas-uruguay/motos-zanella",
+        "/motos-usadas-uruguay/motos-baccio",
+        "/motos-usadas-uruguay/motos-bmw",
+        "/motos-usadas-uruguay/motos-kawasaki",
+        "/motos-usadas-uruguay/motos-ktm",
+        "/motos-usadas-uruguay/motos-suzuki",
+        "/motos-usadas-uruguay/motos-bajaj",
+        "/motos-usadas-uruguay/motos-harley-davidson",
+        "/motos-usadas-uruguay/motos-royal-enfield",
+        "/motos-usadas-uruguay/motos-cfmoto",
+        "/motos-usadas-uruguay/motos-keeway",
+        "/motos-usadas-uruguay/motos-husqvarna",
+        "/motos-usadas-uruguay/motos-benelli",
+        "/motos-usadas-uruguay/motos-ducati",
+        "/motos-usadas-uruguay/motos-triumph",
+        "/motos-usadas-uruguay/motos-electricas",
+        "/motos-usadas-uruguay/motos-scooter",
+        "/motos-usadas-uruguay/motos-enduro",
+        "/motos-usadas-uruguay/motos-cross",
+        "/motos-usadas-uruguay/motos-custom",
+        "/motos-usadas-uruguay/motos-deportivas",
+        "/motos-usadas-uruguay/motos-doble-proposito",
+        "/motos-usadas-uruguay/motos-naked",
+        "/motos-usadas-uruguay/motos-125",
+        "/motos-usadas-uruguay/motos-150",
+        "/motos-usadas-uruguay/motos-200",
+        "/motos-usadas-uruguay/motos-250",
+        "/motos-usadas-uruguay/motos-baratas",
+        "/motos-usadas-uruguay/motos-en-montevideo",
+        "/motos-usadas-uruguay/motos-en-canelones",
+        "/motos-usadas-uruguay/motos-en-maldonado",
+        "/motos-usadas-uruguay/motos-en-colonia",
+        "/motos-usadas-uruguay/motos-en-san-jose",
+        "/motos-usadas-uruguay/motos-en-soriano",
+        "/motos-usadas-uruguay/motos-en-salto",
+        "/motos-usadas-uruguay/motos-en-paysandu",
+        "/motos-usadas-uruguay/motos-en-rocha",
+        "/motos-usadas-uruguay/motos-en-tacuarembo"
+      ],
+      "queries": [
+        "moto electrica",
+        "scooter",
+        "motos yumbo",
+        "motos zanella",
+        "motos bmw",
+        "motos honda",
+        "motos yamaha",
+        "motos baccio",
+        "motos maldonado",
+        "motos deportivas",
+        "motos cross",
+        "motos 125"
+      ],
+      "hypothesis": "Pedido del dueno: paginas para todo, con buscador de modelo y filtros. Marcas, tipos, cilindradas y departamentos del directorio de motos que se buscan (DataForSEO, 28/12/2026). Buena parte de esas busquedas quiere una moto nueva y las encabezan los importadores: se esperan impresiones en las variantes con «usada» y en las de departamento."
+    },
+    {
+      "id": "paginas-de-busqueda-cortadoras",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/cortadoras-de-cesped-uruguay/tractores",
+        "/cortadoras-de-cesped-uruguay/tractores-usados",
+        "/cortadoras-de-cesped-uruguay/tractores-husqvarna",
+        "/cortadoras-de-cesped-uruguay/robots",
+        "/cortadoras-de-cesped-uruguay/a-nafta",
+        "/cortadoras-de-cesped-uruguay/electricas",
+        "/cortadoras-de-cesped-uruguay/a-bateria",
+        "/cortadoras-de-cesped-uruguay/manuales",
+        "/cortadoras-de-cesped-uruguay/autopropulsadas",
+        "/cortadoras-de-cesped-uruguay/usadas",
+        "/cortadoras-de-cesped-uruguay/husqvarna",
+        "/cortadoras-de-cesped-uruguay/stihl",
+        "/cortadoras-de-cesped-uruguay/ingco",
+        "/cortadoras-de-cesped-uruguay/equus"
+      ],
+      "queries": [
+        "tractor cortacesped",
+        "robot cortacesped",
+        "cortadora de cesped a nafta",
+        "cortadora de cesped electrica",
+        "cortadora de cesped a bateria",
+        "cortadora de cesped manual",
+        "tractor husqvarna"
+      ],
+      "hypothesis": "Tipos, motores y marcas del directorio de cortadoras, con 15 avisos o mas cada una. Volumen bajo (50 a 170 por mes) y en temporada: se esperan pocas impresiones y posiciones buenas, porque compiten fichas sueltas de tiendas."
+    },
+    {
+      "id": "paginas-de-busqueda-celulares",
+      "shippedOn": "2026-12-28",
+      "routes": [
+        "/celulares-uruguay/celulares-iphone",
+        "/celulares-uruguay/celulares-samsung",
+        "/celulares-uruguay/celulares-motorola",
+        "/celulares-uruguay/celulares-xiaomi",
+        "/celulares-uruguay/celulares-honor",
+        "/celulares-uruguay/celulares-baratos"
+      ],
+      "queries": [
+        "iphone",
+        "celulares samsung",
+        "celulares honor",
+        "celulares baratos",
+        "celulares xiaomi",
+        "celulares motorola"
+      ],
+      "hypothesis": "Las marcas se buscan mucho (720 a 18.100 por mes) y el directorio sólo las contestaba con una URL filtrada, que es noindex. Las encabezan las tiendas y las operadoras: se esperan impresiones en las variantes con «precio» y «uruguay». El directorio /celulares-uruguay cambia ademas su barra de marcas por el panel de filtros comun, con buscador de modelo; esa ruta no se declara aca."
     }
   ]
 }

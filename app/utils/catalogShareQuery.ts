@@ -1,7 +1,6 @@
 /* eslint-disable no-control-regex -- Strip invisible controls from user-provided filter text. */
 import { emptyChairFilters, type ChairDirectoryFilters } from './chairCatalog'
 
-export const PHONE_SHARE_QUERY_KEYS = ['marca', 'precioMax'] as const
 export const CHAIR_SHARE_QUERY_KEYS = [
   'q',
   'marca',
@@ -26,26 +25,6 @@ const price = (value: unknown): number | null => {
   if (!/^\d{1,7}$/.test(raw)) return null
   const result = Number(raw)
   return result <= 1_000_000 ? result : null
-}
-
-export interface PhoneShareFilters {
-  brand: string | null
-  maxPrice: number | null
-}
-
-export function phoneFiltersFromQuery(query: Record<string, unknown>): PhoneShareFilters {
-  const brand = text(query.marca)
-  return {
-    brand: /^[a-z0-9-]{1,50}$/.test(brand) ? brand : null,
-    maxPrice: price(query.precioMax),
-  }
-}
-
-export function phoneFiltersToQuery(filters: PhoneShareFilters): Record<string, string> {
-  return {
-    ...(filters.brand ? { marca: filters.brand } : {}),
-    ...(filters.maxPrice !== null ? { precioMax: String(filters.maxPrice) } : {}),
-  }
 }
 
 export function chairFiltersFromQuery(query: Record<string, unknown>): ChairDirectoryFilters {

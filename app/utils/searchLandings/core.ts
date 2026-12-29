@@ -95,6 +95,9 @@ const LANDING_DIRECTORIES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/laptops-usadas-uruguay(?:\/[^/]+)?$/, '/computadoras-usadas-uruguay'],
   [/^\/computadoras-usadas-uruguay\/[^/]+$/, '/computadoras-usadas-uruguay'],
   [/^\/autos-usados-uruguay\/en-[^/]+$/, '/autos-usados-uruguay'],
+  [/^\/motos-usadas-uruguay\/motos-[^/]+$/, '/motos-usadas-uruguay'],
+  [/^\/celulares-uruguay\/celulares-[^/]+$/, '/celulares-uruguay'],
+  [/^\/cortadoras-de-cesped-uruguay\/[^/]+$/, '/cortadoras-de-cesped-uruguay'],
   [
     /^\/residenciales-para-adultos-mayores-uruguay\/[^/]+$/,
     '/residenciales-para-adultos-mayores-uruguay',

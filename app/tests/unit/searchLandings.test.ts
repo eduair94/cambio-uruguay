@@ -3,8 +3,11 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { carsPageParams, normalizeCarsQuery } from '../../utils/cars'
 import { computerNormalizeQuery, computerQueryParams } from '../../utils/computadoras'
+import { cortacespedNormalizeQuery, cortacespedQueryParams } from '../../utils/cortacesped'
 import { landNormalizeQuery, landQueryParams } from '../../utils/land'
 import { isMarketSeriesKey } from '../../utils/marketSeries'
+import { motoNormalizeQuery, motoQueryParams } from '../../utils/motos'
+import { phoneNormalizeQuery, phoneQueryParams } from '../../utils/phoneDirectory'
 import { pageTitle } from '../../utils/pageSeo'
 import { PROPERTY_MACRO_ZONES } from '../../utils/propertyMacroZones'
 import {
@@ -36,6 +39,9 @@ import {
   type LandingPriceValue,
 } from '../../utils/searchLandings/housing'
 import { LAND_LANDINGS } from '../../utils/searchLandings/land'
+import { MOTO_LANDINGS } from '../../utils/searchLandings/motos'
+import { MOWER_LANDINGS } from '../../utils/searchLandings/mowers'
+import { PHONE_LANDINGS } from '../../utils/searchLandings/phones'
 import { RENTAL_LANDINGS } from '../../utils/searchLandings/rentals'
 import {
   APARTMENT_LANDINGS,
@@ -63,6 +69,13 @@ const FAMILIES: ReadonlyArray<
     filters => computerQueryParams(computerNormalizeQuery(filters)),
   ],
   ['autos', CAR_LANDINGS, filters => carsPageParams(normalizeCarsQuery(filters))],
+  ['motos', MOTO_LANDINGS, filters => motoQueryParams(motoNormalizeQuery(filters))],
+  [
+    'cortadoras',
+    MOWER_LANDINGS,
+    filters => cortacespedQueryParams(cortacespedNormalizeQuery(filters)),
+  ],
+  ['celulares', PHONE_LANDINGS, filters => phoneQueryParams(phoneNormalizeQuery(filters))],
   ['terrenos', LAND_LANDINGS, filters => landQueryParams(landNormalizeQuery(filters))],
 ]
 
@@ -119,6 +132,8 @@ describe('the registry of search pages', () => {
       const [, first, second] = path.split('/')
       if (path === RENT_DEALS_LANDING.path) return `pages/${first}.vue`
       if (!second) return `pages/${first}/index.vue`
+      const prefix = /^(?:motos|celulares)-/.exec(second)?.[0]
+      if (prefix) return `pages/${first}/${prefix}[busqueda].vue`
       if (second.startsWith('en-')) return `pages/${first}/en-[departamento].vue`
       return `pages/${first}/${first!.endsWith('-en-venta') ? '[zona]' : '[busqueda]'}.vue`
     }

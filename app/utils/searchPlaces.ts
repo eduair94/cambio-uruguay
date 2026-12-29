@@ -323,9 +323,10 @@ const FAMILIES: readonly Family[] = [
   ],
 ]
 
-/** Pages of a directory that are not one of its things: the list of the sold ones, the top. */
+/** Pages of a directory that are not one of its things: the list of the sold ones, the top, and the
+ * search pages under a model's address, which `searchListings.ts` writes. */
 const NOT_A_PLACE =
-  /\/(?:vendid[oa]s|alquilados|mas-vist[oa]s|mercado|precios|preguntas|marcas|productos|comparar|equipos|records)$/
+  /\/(?:(?:motos|celulares)-[^/]+|vendid[oa]s|alquilados|mas-vist[oa]s|mercado|precios|preguntas|marcas|productos|comparar|equipos|records)$/
 
 /** The search documents of a list of addresses, without the ones no family writes. */
 export function placeDocs(paths: readonly string[]): SearchDoc[] {

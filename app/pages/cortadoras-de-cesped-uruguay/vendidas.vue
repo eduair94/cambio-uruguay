@@ -18,5 +18,5 @@ import { closedPage } from '~/utils/closedPages'
 definePageMeta({ wide: true })
 const page = closedPage('cortadoras')
 const closed = useClosedMode(page.rubro, () => data.value?.closed)
-const { query, data, pending, payload, update } = await useCortacespedDirectory(closed)
+const { query, data, pending, payload, update } = await useCortacespedDirectory({ closed })
 </script>
