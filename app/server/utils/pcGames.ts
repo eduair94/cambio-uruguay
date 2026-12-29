@@ -9,6 +9,8 @@ import { pcGameNeeds, type PcGame, type PcGameNeed } from '../../utils/pcGames'
  * por día, y el buscador y el filtro los recorren en cada pedido. Una lectura fallida no se guarda.
  */
 const TTL_MS = 10 * 60_000
+/** Un juego que la memoria no conoce puede ser recién cargado: se relee, a lo sumo cada tanto. */
+const RETRY_MS = 30_000
 let cached: { at: number; games: Promise<PcGame[]> } | null = null
 
 /** La vista previa de dev: lo que escribe `sync_pc_games.ts --dry-run --json=<archivo>`. */
@@ -20,9 +22,9 @@ async function preview(): Promise<PcGame[]> {
   return rows.filter(game => game.comparable)
 }
 
-export function pcGames(): Promise<PcGame[]> {
+export function pcGames(maxAge = TTL_MS): Promise<PcGame[]> {
   if (import.meta.dev && process.env.PC_GAMES_PREVIEW_FILE) return preview()
-  if (cached && Date.now() - cached.at < TTL_MS) return cached.games
+  if (cached && Date.now() - cached.at < maxAge) return cached.games
   const games = connectDb().then(
     () =>
       PcGameModel.find({ comparable: true })
@@ -43,12 +45,24 @@ export function pcGames(): Promise<PcGame[]> {
   return games
 }
 
+/** Lo que `pick` encuentra en la lista; con menos de `enough`, se busca en una recién leída. */
+export async function findPcGames(
+  pick: (games: PcGame[]) => PcGame[],
+  enough = 1
+): Promise<PcGame[]> {
+  const found = pick(await pcGames())
+  return found.length < enough ? pick(await pcGames(RETRY_MS)) : found
+}
+
+/** Esos juegos, en ese orden. */
+export const gamesNamed = (slugs: readonly string[]) => (games: PcGame[]) =>
+  slugs.flatMap(slug => games.find(game => game.slug === slug) ?? [])
+
 /** Los juegos del filtro, en su orden. Uno que no existe no está. */
 export async function pcGamesOfQuery(query: Pick<ComputerQuery, 'juego'>): Promise<PcGame[]> {
   const slugs = multiFilterList(query.juego)
   if (!slugs.length) return []
-  const bySlug = new Map((await pcGames()).map(game => [game.slug, game]))
-  return slugs.flatMap(slug => bySlug.get(slug) ?? [])
+  return findPcGames(gamesNamed(slugs), slugs.length)
 }
 
 /** Lo que pide cada juego del filtro; `null` si de alguno no se sabe: ese pedido no tiene resultados. */
