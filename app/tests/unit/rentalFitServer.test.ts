@@ -388,6 +388,34 @@ describe('bounded full catalogue loading', () => {
     expect(result.candidates.at(-1)!.property.key).toBe('home-25001')
     expect(reader.close).toHaveBeenCalledOnce()
   }, 20_000)
+
+  // El rearmado tenía el hilo tomado hasta 2 s y las páginas que leían el backend en ese rato
+  // contestaban 503 (CAMBIO-URUGUAY-BACKEND-3N).
+  it('lets other requests in while it reads the catalogue', async () => {
+    let held = 0,
+      longest = 0,
+      reading = true
+    function* rows() {
+      for (let i = 0; i < 1_000; i++) {
+        longest = Math.max(longest, ++held)
+        yield property(`home-${i}`)
+      }
+    }
+    const otherWork = () => {
+      held = 0
+      if (reading) setImmediate(otherWork)
+    }
+    setImmediate(otherWork)
+    const load = createRentalFitCatalogueLoader({
+      readMeta: meta,
+      openCursor: () => cursor(rows()),
+      now: () => now,
+    })
+    const result = await load()
+    reading = false
+    expect(result.candidates).toHaveLength(1_000)
+    expect(longest).toBeLessThanOrEqual(50)
+  })
 })
 
 describe('private scenario evaluation and admission', () => {

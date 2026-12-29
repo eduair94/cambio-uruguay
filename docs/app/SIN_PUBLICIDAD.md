@@ -181,7 +181,15 @@ así que el botón va directo a la oferta (`useAdFreeOffer().start`) y se paga s
    404, igual que un token equivocado.
 5. Token perdido (otro dispositivo, navegador limpio): `GET /api/me/ad-free` pasa a la cuenta los
    pagos aprobados sin dueño cuyo `payerEmail` es el correo **verificado** de la sesión
-   (`claimByPayerEmail`).
+   (`claimByPayerEmail`); lo mismo hace `POST /api/me/ad-free/confirm` con una orden sin dueño, para
+   quien vuelve del pago en otro navegador. Si la orden no es de esa cuenta la página lo dice («No
+   encontramos ese pago en esta cuenta») en vez de ofrecer pagar de nuevo.
+6. «Volver al sitio» en Mercado Pago sin pagar trae `status=null`: la página ofrece pagar otra vez
+   apenas Mercado Pago confirma que esa orden no tiene ningún pago. La dirección sola no decide nada.
+
+Los topes por conexión usan `visitorIp()` (`server/utils/ipRateLimit.ts`): sólo `X-Real-IP`, que
+escribe nginx. `X-Forwarded-For` y `CF-Connecting-IP` los puede mandar cualquiera. Las páginas de
+`/cuenta` y `/conectar` no se abren dentro del marco de otro sitio (`utils/frameGuard.ts`).
 
 La tarjeta del final del contenido (`AdFreeNudge`) dice cuántas páginas leyó la persona este mes en
 este navegador (`cu_adfree_month`, desde 3) y pide en ese momento, con el precio del plan Lector.
@@ -214,7 +222,7 @@ La página del aporte dice si el monto elegido llega al umbral, sumado a lo apor
 ## Avisos de vencimiento y pago que no se completó (desde el 11/12/2026)
 
 La tarea `adfree:reminders` (13:40 UTC, `server/tasks/adfree/reminders.ts`, reglas puras en
-`utils/adFreeReminders.ts`) manda dos correos de servicio, con la plantilla única:
+`utils/adFreeReminders.ts`) manda tres correos de servicio, con la plantilla única:
 
 - **Antes de que venza el período**: 30 y 3 días antes de `User.adFreeUntil`. El aporte no se renueva
   solo, así que sin este aviso el lector se entera cuando vuelven los anuncios. Es información del
@@ -226,6 +234,9 @@ La tarea `adfree:reminders` (13:40 UTC, `server/tasks/adfree/reminders.ts`, regl
   correo: una orden sin cuenta no tiene a quién escribir; `AdFreeOrder.remindIfUnpaid`). No sale si la
   orden tiene un pago aprobado o pendiente, ni si la persona pagó otra orden después.
   `unpaidRemindedAt` se reclama antes de mandar.
+- **Pago sin cuenta que nadie activó** (desde el 29/12/2026): UNO, al menos una hora después de
+  acreditado, al correo que informó el medio de pago: iniciar sesión con ese mismo correo lo activa.
+  Usa el mismo reclamo, así que una orden recibe un correo o el otro, nunca los dos.
 
 Los dos workers corren la tarea; cada envío se reclama con una escritura condicional y un envío
 fallido devuelve el reclamo para el día siguiente.

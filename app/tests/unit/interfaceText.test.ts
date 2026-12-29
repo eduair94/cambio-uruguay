@@ -45,8 +45,29 @@ describe('el texto de la interfaz sale del código, no de una página dibujada',
   it('un número en el medio es el mismo texto con cualquier número', () => {
     const [count] = sfc('<p>Ver los {{ rows.length }} avisos</p>')
     expect(segmentKey(count!).hash).toBe(segmentKey('Ver los 1.234 avisos').hash)
+    // Meses y lugares también son números: el aviso del aporte salió mitad en español en /ar/.
+    expect(
+      sfc('<p>{{ founderMonths }} meses sin anuncios</p>').map(t => segmentKey(t).hash)
+    ).toEqual([segmentKey('24 meses sin anuncios').hash])
     // Con una palabra en el medio el texto entero no se conoce de antemano.
     expect(sfc('<p>Avisos de {{ brand }} en venta</p>')).toEqual([])
+  })
+
+  it('lee el aviso del aporte entero, con sus meses y sus lugares', () => {
+    const read = (file: string) =>
+      [...sourceText(file, readFileSync(join(APP, file), 'utf8'))].map(
+        (text: string) => segmentKey(normalizeText(text)).hash
+      )
+    const dialog = read('components/ApoyoDialog.vue')
+    for (const text of [
+      '24 meses sin anuncios por',
+      'Quiero los 24 meses',
+      '. Después de esa fecha, el mismo aporte da 12 meses: perdés un año entero.',
+    ])
+      expect(dialog, text).toContain(segmentKey(text).hash)
+    const funnel = read('utils/adFreeFunnel.ts')
+    for (const text of ['Sólo para los primeros 100', 'Quedan 40 de 100 lugares'])
+      expect(funnel, text).toContain(segmentKey(text).hash)
   })
 
   it('lee las dos caras de una condición y los textos del script', () => {

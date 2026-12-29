@@ -49,6 +49,11 @@ describe("copyFate", () => {
     expect(copyFate("alquileres", { closed: {} }, null, false)).toBe("drop");
     expect(copyFate("alquileres", { closed: {} }, told(), true)).toBe("unstamp");
   });
+  it("a copy made while the list was being written waits for the next run", () => {
+    expect(copyFate("autos", { closed: {} }, null, false, true)).toBe("leave");
+    expect(copyFate("alquileres", { closed: {} }, null, false, true)).toBe("leave");
+    expect(copyFate("autos", {}, told(), false, true)).toBe("stamp");
+  });
   it("only what could be built is stamped", () => {
     expect(copyFate("motos", {}, told(), false)).toBe("stamp");
     expect(copyFate("motos", { unbuilt: true }, told(), false)).toBe("leave");

@@ -79,6 +79,22 @@ let settled = false
 let gone = false
 let timer: ReturnType<typeof setTimeout> | undefined
 
+/** Sus campos llegan sin nombre: con un lector de pantalla eran tres cuadros de texto iguales. */
+const FIELD_NAMES = {
+  cardNumber: 'Número de tarjeta',
+  expirationDate: 'Vencimiento',
+  securityCode: 'Código de seguridad',
+}
+function nameFields() {
+  const form = document.getElementById(containerId)
+  for (const [field, label] of Object.entries(FIELD_NAMES)) {
+    const frame = form?.querySelector(`iframe[name="${field}"]`)
+    frame?.setAttribute('title', label)
+    frame?.closest('[id$="-container"]')?.setAttribute('aria-label', label)
+  }
+  form?.querySelector('select:not([aria-label])')?.setAttribute('aria-label', 'Tipo de documento')
+}
+
 function giveUp() {
   if (settled || gone) return
   settled = true
@@ -119,6 +135,7 @@ onMounted(async () => {
             if (settled || gone) return
             settled = true
             ready.value = true
+            nameFields()
             emit('ready')
           },
           onSubmit: (card: Record<string, unknown>) => props.pay(card),

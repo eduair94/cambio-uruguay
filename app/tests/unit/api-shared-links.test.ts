@@ -21,11 +21,12 @@ const mocks = vi.hoisted(() => {
     setResponseHeader: vi.fn(),
   }
 })
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', () => ({ visitorIp: () => mocks.getRequestIP() }))
 vi.mock('h3', () => ({
   defineEventHandler: (fn: unknown) => fn,
   createError: (error: any) => Object.assign(new Error(error.statusMessage), error),
   getHeader: mocks.getHeader,
-  getRequestIP: mocks.getRequestIP,
   getRouterParam: mocks.getRouterParam,
   setResponseHeader: mocks.setResponseHeader,
 }))

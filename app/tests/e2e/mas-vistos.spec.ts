@@ -41,6 +41,12 @@ const ROWS: MostViewedRow[] = Array.from({ length: 32 }, (_, index) => ({
   path: `/autos-usados-uruguay/mercadolibre-MLU${1000 + index}`,
   url: null,
 }))
+/** The second place sold, the fourth was taken down: both keep their place. */
+const CLOSED: Record<number, MostViewedRow['closed']> = {
+  1: { state: 'sold', since: '2026-12-24T15:00:00.000Z', days: 12, exact: true },
+  3: { state: 'unlisted', since: '2026-12-20', days: 45, exact: false },
+}
+for (const [place, closed] of Object.entries(CLOSED)) ROWS[Number(place)]!.closed = closed
 const segment = (dim: string, title: string, query: string, labels: string[]) => ({
   dim,
   title,
@@ -85,7 +91,9 @@ const SOFAS: MostViewedRow[] = ROWS.slice(0, 3).map((row, index) => ({
   ...row,
   image: index < 2 ? PIXEL : null,
   path: null,
-  url: `https://articulo.mercadolibre.com.uy/MLU-${index + 1}-sofa-_JM`,
+  closed: index === 1 ? CLOSED[1] : index === 2 ? { ...CLOSED[1]!, state: 'removed' } : undefined,
+  // Whoever took the third one down took its link too.
+  url: index === 2 ? null : `https://articulo.mercadolibre.com.uy/MLU-${index + 1}-sofa-_JM`,
 }))
 const HUB: MostViewedHubResponse = {
   status: 'ok',
@@ -256,6 +264,12 @@ for (const [width, theme] of [
     await expect(places).toHaveCount(20, { timeout: 30_000 })
     await expect(places.first()).toContainText(TITLES[0]!)
     await expect(places.first()).toContainText('96 visitas')
+    // What sold keeps its place, its page and what it asked.
+    const marks = page.getByTestId('most-viewed-ranking').getByTestId('closed-state')
+    await expect(marks).toHaveText(['Vendido', 'Ya no está publicado'])
+    await expect(places.nth(1)).toContainText('Se vendió en 12 días')
+    await expect(places.nth(1)).toContainText('Pedía US$ 8.400')
+    await expect(places.nth(1).locator('a')).toHaveAttribute('href', ROWS[1]!.path!)
     await noSideScroll(page)
     await shot(page, `autos-${width}-${theme}`)
 
@@ -291,9 +305,18 @@ test('on a phone the picture leads and an advert without a page opens here', asy
   const sheet = page.getByTestId('quick-view')
   await expect(sheet.getByRole('heading', { name: TITLES[1]! })).toBeVisible()
   await expect(sheet.getByTestId('quick-view-external')).toHaveAttribute('href', SOFAS[1]!.url!)
+  // It sold: what became of it leads its facts, and nobody counts who looks at it.
+  await expect(sheet).toContainText('Vendido')
+  await expect(sheet).toContainText('Pedía')
+  await expect(sheet.getByTestId('directory-interest')).toHaveCount(0)
   await shot(page, 'equipar-ficha-390-dark', false)
   await sheet.getByTestId('quick-view-close').click()
   await expect(places.first()).toBeVisible()
+  // Without a link it still opens here, and says what became of it.
+  await places.nth(2).getByRole('button').click()
+  await expect(sheet).toContainText('Ya no está publicado')
+  await expect(sheet.getByTestId('quick-view-external')).toHaveCount(0)
+  await sheet.getByTestId('quick-view-close').click()
   await expect(page).toHaveURL(/mas-vistos$/)
 })
 

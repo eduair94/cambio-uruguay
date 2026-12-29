@@ -110,6 +110,31 @@
       No se te cobró nada. Podés intentarlo de nuevo, con otro medio si querés.
     </VAlert>
     <VAlert
+      v-else-if="returnState === 'missing'"
+      type="warning"
+      variant="tonal"
+      class="mb-6"
+      role="status"
+      data-testid="ad-free-missing"
+    >
+      <div class="font-weight-bold mb-1">No encontramos ese pago en esta cuenta</div>
+      <p class="mb-2">
+        Si pagaste, no pagues de nuevo: entrá con una cuenta que tenga el mismo correo que usaste en
+        Mercado Pago o PayPal, o escribinos y lo activamos.
+      </p>
+      <p v-if="store.user?.email && !store.user.emailVerified" class="mb-2">
+        El correo de esta cuenta está sin verificar: abrí el enlace que te mandamos al crearla y
+        volvé a revisar.
+      </p>
+      <VBtn variant="text" size="small" class="text-none" @click="recheck">Volver a revisar</VBtn>
+      <VBtn variant="text" size="small" class="text-none" :to="localePath('/contacto')">
+        Escribinos
+      </VBtn>
+      <VBtn variant="text" size="small" class="text-none" @click="startOver">
+        No pagué, ver la oferta
+      </VBtn>
+    </VAlert>
+    <VAlert
       v-else-if="returnState === 'unknown'"
       type="info"
       variant="tonal"
@@ -242,6 +267,13 @@
            close is a fixed date the checkout enforces: true scarcity, a true deadline, the normal
            price as the anchor and the one true loss (the price holds only while the subscription
            does). Not for whoever already pays monthly, nor on the way back from a payment. -->
+      <VSkeletonLoader
+        v-if="founderPending"
+        type="heading, sentences, paragraph, button"
+        class="sin-publicidad__founder sin-publicidad__founder-wait"
+        aria-label="Cargando la oferta"
+        data-testid="ad-free-founder-wait"
+      />
       <section
         v-if="founderShown && founder"
         class="sin-publicidad__founder"
@@ -336,198 +368,196 @@
 
       <!-- Two payment media as two pressable tiles (currency + what each accepts): the choice
            reads at a glance and wraps on a phone, which a segmented toggle did not. -->
-      <div
-        v-if="providers.length > 1"
-        class="sin-publicidad__providers"
-        role="group"
-        aria-label="Moneda y medio de pago"
-      >
-        <button
-          v-for="p in providers"
-          :key="p"
-          type="button"
-          class="sin-publicidad__provider"
-          :class="{ 'is-active': provider === p }"
-          :aria-pressed="provider === p"
-          @click="provider = p"
+      <template v-if="!founderOnly">
+        <div
+          v-if="providers.length > 1"
+          class="sin-publicidad__providers"
+          role="group"
+          aria-label="Moneda y medio de pago"
         >
-          <span class="sin-publicidad__provider-name">{{ PROVIDER_LABEL[p].toggle }}</span>
-          <span class="sin-publicidad__provider-methods">{{ paymentMethods(p) }}</span>
-        </button>
-      </div>
-      <p v-else class="text-body-2 text-medium-emphasis">
-        {{ paymentMethods(provider) }}
-      </p>
+          <button
+            v-for="p in providers"
+            :key="p"
+            type="button"
+            class="sin-publicidad__provider"
+            :class="{ 'is-active': provider === p }"
+            :aria-pressed="provider === p"
+            @click="provider = p"
+          >
+            <span class="sin-publicidad__provider-name">{{ PROVIDER_LABEL[p].toggle }}</span>
+            <span class="sin-publicidad__provider-methods">{{ paymentMethods(p) }}</span>
+          </button>
+        </div>
+        <p v-else class="text-body-2 text-medium-emphasis">
+          {{ paymentMethods(provider) }}
+        </p>
 
-      <!-- Once (twelve months, the cheap option) or every month (a subscription, lower first
+        <!-- Once (twelve months, the cheap option) or every month (a subscription, lower first
            step). Monthly is a fixed plan: no free amount. -->
-      <VBtnToggle
-        v-model="period"
-        mandatory
-        divided
-        variant="outlined"
-        color="primary"
-        class="sin-publicidad__period"
-        aria-label="Frecuencia del aporte"
-        data-testid="ad-free-period"
-      >
-        <VBtn value="once" class="text-none">Una vez</VBtn>
-        <VBtn value="month" class="text-none">Todos los meses</VBtn>
-      </VBtnToggle>
+        <VBtnToggle
+          v-model="period"
+          mandatory
+          divided
+          variant="outlined"
+          color="primary"
+          class="sin-publicidad__period"
+          aria-label="Frecuencia del aporte"
+          data-testid="ad-free-period"
+        >
+          <VBtn value="once" class="text-none">Una vez</VBtn>
+          <VBtn value="month" class="text-none">Todos los meses</VBtn>
+        </VBtnToggle>
 
-      <!-- The plans, dearest first: the price read first anchors the next ones (Suk, Lee and
+        <!-- The plans, dearest first: the price read first anchors the next ones (Suk, Lee and
            Lichtenstein 2012). Completo is labelled «Recomendado», never «el más elegido»: there is no
            data that says so. Which one starts selected depends on where the reader came from
            (`?plan=`), Lector by default. -->
-      <div v-if="directPlan" class="sin-publicidad__group">
-        <p class="text-h6 font-weight-bold" aria-live="polite" data-testid="direct-price">
-          {{ formatAdFreeAmount(planPrice(directPlan), limits.currency) }}
-          {{
-            period === 'month'
-              ? 'por mes hasta que canceles'
-              : `por ${AD_FREE_MONTHS} meses, sin renovación`
-          }}
-        </p>
-        <p v-if="annualSaving > 0" class="text-body-2">
-          Con un solo pago ahorrás {{ formatAdFreeAmount(annualSaving, limits.currency) }} frente a
-          {{ AD_FREE_MONTHS }} pagos mensuales del mismo plan.
-        </p>
-        <VBtn
-          variant="text"
-          color="link"
-          class="text-none sin-publicidad__other"
-          data-testid="compare-plans"
-          @click="comparePlans = true"
+        <div v-if="directPlan" class="sin-publicidad__group">
+          <p class="text-h6 font-weight-bold" aria-live="polite" data-testid="direct-price">
+            {{ formatAdFreeAmount(planPrice(directPlan), limits.currency) }}
+            {{
+              period === 'month'
+                ? 'por mes hasta que canceles'
+                : `por ${AD_FREE_MONTHS} meses, sin renovación`
+            }}
+          </p>
+          <p v-if="annualSaving > 0" class="text-body-2">
+            Con un solo pago ahorrás {{ formatAdFreeAmount(annualSaving, limits.currency) }} frente
+            a {{ AD_FREE_MONTHS }} pagos mensuales del mismo plan.
+          </p>
+          <VBtn
+            variant="text"
+            color="link"
+            class="text-none sin-publicidad__other"
+            data-testid="compare-plans"
+            @click="comparePlans = true"
+          >
+            {{ period === 'once' ? 'Ver otros planes y montos' : 'Comparar los tres planes' }}
+          </VBtn>
+        </div>
+        <VRadioGroup
+          v-else
+          v-model="plan"
+          class="sin-publicidad__plans"
+          color="primary"
+          hide-details
+          aria-label="Plan"
         >
-          {{ period === 'once' ? 'Ver otros planes y montos' : 'Comparar los tres planes' }}
-        </VBtn>
-      </div>
-      <VRadioGroup
-        v-else
-        v-model="plan"
-        class="sin-publicidad__plans"
-        color="primary"
-        hide-details
-        aria-label="Plan"
-      >
-        <VRadio
-          v-for="p in PLANS_SHOWN"
-          :key="p.id"
-          :value="p.id"
-          class="sin-publicidad__plan"
-          :class="{ 'is-active': plan === p.id, 'is-recommended': p.id === 'completo' }"
-          :data-testid="`plan-${p.id}`"
-        >
-          <!-- A <label> takes phrasing content only: spans laid out as blocks by the CSS. -->
-          <template #label>
-            <span class="sin-publicidad__plan-body">
-              <span class="sin-publicidad__plan-head">
-                <span class="sin-publicidad__plan-name">{{ p.name }}</span>
-                <VChip
-                  v-if="p.id === 'completo'"
-                  size="small"
-                  color="primary"
-                  variant="flat"
-                  class="sin-publicidad__plan-badge"
-                  >Recomendado</VChip
+          <VRadio
+            v-for="p in PLANS_SHOWN"
+            :key="p.id"
+            :value="p.id"
+            class="sin-publicidad__plan"
+            :class="{ 'is-active': plan === p.id, 'is-recommended': p.id === 'completo' }"
+            :data-testid="`plan-${p.id}`"
+          >
+            <!-- A <label> takes phrasing content only: spans laid out as blocks by the CSS. -->
+            <template #label>
+              <span class="sin-publicidad__plan-body">
+                <span class="sin-publicidad__plan-head">
+                  <span class="sin-publicidad__plan-name">{{ p.name }}</span>
+                  <VChip
+                    v-if="p.id === 'completo'"
+                    size="small"
+                    color="primary"
+                    variant="flat"
+                    class="sin-publicidad__plan-badge"
+                    >Recomendado</VChip
+                  >
+                  <VChip
+                    v-else-if="isFounderPlan(p.id)"
+                    size="small"
+                    color="primary"
+                    variant="tonal"
+                    class="sin-publicidad__plan-badge"
+                  >
+                    <span v-if="period === 'month'">Precio fundador</span>
+                    <span v-else>{{ AD_FREE_FOUNDER_ONCE.months }} meses</span>
+                  </VChip>
+                </span>
+                <span class="sin-publicidad__plan-for">{{ p.for }}</span>
+                <span class="sin-publicidad__plan-price">
+                  <template v-if="period === 'month' && isFounderPlan(p.id)">
+                    <span class="d-sr-only">antes</span>
+                    <s class="sin-publicidad__was">{{ monthlyWas }}</s>
+                  </template>
+                  {{ formatAdFreeAmount(planPrice(p.id), limits.currency) }}
+                </span>
+                <span
+                  v-if="period === 'month' && isFounderPlan(p.id)"
+                  class="sin-publicidad__plan-month"
                 >
-                <VChip
-                  v-else-if="isFounderPlan(p.id)"
-                  size="small"
-                  color="primary"
-                  variant="tonal"
-                  class="sin-publicidad__plan-badge"
-                >
-                  <span v-if="period === 'month'">Precio fundador</span>
-                  <span v-else>{{ AD_FREE_FOUNDER_ONCE.months }} meses</span>
-                </VChip>
-              </span>
-              <span class="sin-publicidad__plan-for">{{ p.for }}</span>
-              <span class="sin-publicidad__plan-price">
-                <template v-if="period === 'month' && isFounderPlan(p.id)">
-                  <span class="d-sr-only">antes</span>
-                  <s class="sin-publicidad__was">{{ monthlyWas }}</s>
-                </template>
-                {{ formatAdFreeAmount(planPrice(p.id), limits.currency) }}
-              </span>
-              <span
-                v-if="period === 'month' && isFounderPlan(p.id)"
-                class="sin-publicidad__plan-month"
-              >
-                por mes · precio de socio fundador, congelado mientras sigas; lo cancelás cuando
-                quieras
-              </span>
-              <span v-else-if="period === 'month'" class="sin-publicidad__plan-month">
-                por mes · se cobra todos los meses, lo cancelás cuando quieras
-              </span>
-              <span v-else class="sin-publicidad__plan-month">
-                {{ monthlyEquivalent(planPrice(p.id), limits.currency, onceMonths(p.id)) }} por mes
-                · pago único por {{ onceMonths(p.id) }} meses
-              </span>
-              <span class="sin-publicidad__plan-list">
-                <span v-for="line in p.lines" :key="line" class="sin-publicidad__plan-line">
-                  <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
-                  <span>{{ line }}</span>
+                  por mes · precio de socio fundador, congelado mientras sigas; lo cancelás cuando
+                  quieras
+                </span>
+                <span v-else-if="period === 'month'" class="sin-publicidad__plan-month">
+                  por mes · se cobra todos los meses, lo cancelás cuando quieras
+                </span>
+                <span v-else class="sin-publicidad__plan-month">
+                  {{ monthlyEquivalent(planPrice(p.id), limits.currency, onceMonths(p.id)) }} por
+                  mes · pago único por {{ onceMonths(p.id) }} meses
+                </span>
+                <span class="sin-publicidad__plan-list">
+                  <span v-for="line in p.lines" :key="line" class="sin-publicidad__plan-line">
+                    <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
+                    <span>{{ line }}</span>
+                  </span>
                 </span>
               </span>
-            </span>
-          </template>
-        </VRadio>
-      </VRadioGroup>
+            </template>
+          </VRadio>
+        </VRadioGroup>
 
-      <div
-        v-if="period === 'once' && (!directPlan || (reachedPlan && reachedPlan !== plan))"
-        class="sin-publicidad__group"
-      >
-        <VBtn
-          v-if="!directPlan && plan !== 'otro'"
-          variant="text"
-          size="small"
-          class="text-none sin-publicidad__other"
-          @click="plan = 'otro'"
+        <div
+          v-if="period === 'once' && (!directPlan || (reachedPlan && reachedPlan !== plan))"
+          class="sin-publicidad__group"
         >
-          Prefiero aportar otro monto
-        </VBtn>
-        <template v-else-if="plan === 'otro'">
-          <VTextField
-            v-model="custom"
-            variant="filled"
-            type="number"
-            inputmode="decimal"
-            :min="limits.min"
-            :max="limits.max"
-            :step="limits.decimals ? '0.01' : '1'"
-            :prefix="limits.currency === 'USD' ? 'US$' : '$'"
-            :label="`Tu monto (mínimo ${formatAdFreeAmount(limits.min, limits.currency)})`"
-            :error-messages="customError ? [customError] : []"
-            hide-details="auto"
-            density="comfortable"
-            class="sin-publicidad__amount"
-            autofocus
-            @keydown.enter.prevent="start"
-          />
-          <p v-if="validAmount" class="text-body-2" data-testid="plan-reached">
-            Con {{ formatAdFreeAmount(validAmount, limits.currency) }} tu cuenta queda en plan
-            <strong>{{ PLAN_NAME[reachedPlan ?? 'lector'] }}</strong> por
-            {{ founderApplies ? FOUNDER_MONTHS : AD_FREE_MONTHS }} meses.
+          <VBtn
+            v-if="!directPlan && plan !== 'otro'"
+            variant="text"
+            size="small"
+            class="text-none sin-publicidad__other"
+            @click="plan = 'otro'"
+          >
+            Prefiero aportar otro monto
+          </VBtn>
+          <template v-else-if="plan === 'otro'">
+            <VTextField
+              v-model="custom"
+              variant="filled"
+              type="number"
+              inputmode="decimal"
+              :min="limits.min"
+              :max="limits.max"
+              :step="limits.decimals ? '0.01' : '1'"
+              :prefix="limits.currency === 'USD' ? 'US$' : '$'"
+              :label="`Tu monto (mínimo ${formatAdFreeAmount(limits.min, limits.currency)})`"
+              :error-messages="customError ? [customError] : []"
+              hide-details="auto"
+              density="comfortable"
+              class="sin-publicidad__amount"
+              autofocus
+              @keydown.enter.prevent="start"
+            />
+            <p v-if="validAmount" class="text-body-2" data-testid="plan-reached">
+              Con {{ formatAdFreeAmount(validAmount, limits.currency) }} tu cuenta queda en plan
+              <strong>{{ PLAN_NAME[reachedPlan ?? 'lector'] }}</strong> por
+              {{ founderApplies ? FOUNDER_MONTHS : AD_FREE_MONTHS }} meses.
+            </p>
+          </template>
+          <p
+            v-if="plan !== 'otro' && reachedPlan && reachedPlan !== plan"
+            class="text-body-2"
+            data-testid="plan-reached"
+          >
+            Sumado a lo que aportaste este año, tu cuenta queda en plan
+            <strong>{{ PLAN_NAME[reachedPlan] }}</strong
+            >.
           </p>
-        </template>
-        <p
-          v-if="plan !== 'otro' && reachedPlan && reachedPlan !== plan"
-          class="text-body-2"
-          data-testid="plan-reached"
-        >
-          Sumado a lo que aportaste este año, tu cuenta queda en plan
-          <strong>{{ PLAN_NAME[reachedPlan] }}</strong
-          >.
-        </p>
-      </div>
+        </div>
+      </template>
 
       <div class="sin-publicidad__group">
-        <VAlert v-if="error" type="error" variant="tonal" density="compact">
-          {{ error }}
-        </VAlert>
-
         <!-- Opt-in, unticked: the one email the day after if the payment does not finish
              (server/tasks/adfree/reminders.ts). Only with an account: a guest order has no address. -->
         <VCheckbox
@@ -607,6 +637,17 @@
               : 'Elegí un monto'
           }}
         </VBtn>
+        <!-- Under the button that was pressed: above the card form nobody saw why it was refused. -->
+        <VAlert
+          v-if="error"
+          ref="errorBox"
+          type="error"
+          variant="tonal"
+          density="compact"
+          data-testid="ad-free-error"
+        >
+          {{ error }}
+        </VAlert>
         <p v-if="!hasAccount && period === 'month'" class="text-body-2 text-medium-emphasis">
           Con una cuenta (Google, Discord o correo) ves el aporte mensual acá y lo cancelás con un
           botón, cuando quieras.
@@ -615,6 +656,16 @@
           Para pagar no hace falta cuenta. Después iniciás sesión (Google, Discord o correo) y el
           beneficio queda en tu cuenta, en todos tus dispositivos.
         </p>
+        <VBtn
+          v-if="founderOnly"
+          variant="text"
+          color="link"
+          class="text-none sin-publicidad__other"
+          data-testid="founder-other-plans"
+          @click="allPlans = true"
+        >
+          Ver otros planes, montos y medios de pago
+        </VBtn>
       </div>
 
       <ul class="sin-publicidad__trust cu-list-reset" aria-label="Garantías del aporte">
@@ -632,7 +683,7 @@
         </li>
         <li>
           <VIcon size="16">mdi-cash-refund</VIcon>
-          Si te arrepentís, te lo devolvemos dentro de los 5 días hábiles.
+          Si te arrepentís dentro de los 5 días hábiles, te lo devolvemos completo.
         </li>
       </ul>
     </div>
@@ -729,6 +780,7 @@ import {
   rememberCardTry,
   rememberClaim,
 } from '~/utils/adFreeClaim'
+import { serverMessage } from '~/utils/serverMessage'
 
 // Account plumbing under /cuenta: no ads, no edge cache, out of the sitemap and of Clarity by the
 // /cuenta prefix (utils/ads.ts, utils/edgeCache.ts, utils/sitemapFilters.ts, utils/clarityPolicy.ts).
@@ -1029,6 +1081,15 @@ const reachedPlan = computed<AdFreePlan | null>(() => {
 
 const starting = ref(false)
 const error = ref('')
+const errorBox = ref<{ $el?: HTMLElement } | null>(null)
+watch(
+  error,
+  message => {
+    if (message)
+      errorBox.value?.$el?.scrollIntoView?.({ block: 'nearest', behavior: scrollMotion() })
+  },
+  { flush: 'post' }
+)
 const { signInThen } = useAdFreeOffer()
 
 /**
@@ -1173,7 +1234,7 @@ async function chargeCard(card: Record<string, unknown>) {
     // nothing. Any other failure (a proxy's 504, an error after the charge) proves nothing.
     const refused = status < 500 || ((status === 502 || status === 503) && e?.data?.statusMessage)
     if (refused) {
-      error.value = e?.data?.statusMessage || 'No pudimos cobrar. Probá de nuevo.'
+      error.value = serverMessage(e, 'No pudimos cobrar. Probá de nuevo.')
       // The offer closed, or this order took too many tries: the next one starts clean.
       if (status === 409) void reloadFounder()
       if (status < 500 && cardOrder) forgetCardTry(cardOrder.orderId)
@@ -1255,10 +1316,10 @@ async function start() {
         // Without storage the buyer can still choose the plan again.
       }
     }
+    hostedOrder = res.orderId
     beginCheckoutThenGo(res.url, amount, body.provider, choice)
   } catch (e: any) {
-    error.value =
-      e?.data?.statusMessage || e?.statusMessage || 'No pudimos abrir el pago. Probá de nuevo.'
+    error.value = serverMessage(e, 'No pudimos abrir el pago. Probá de nuevo.')
     // The offer closed while the page was open: read it again, and the card shows the normal price.
     if ((e?.statusCode ?? e?.response?.status) === 409) void reloadFounder()
     track('ad_free_checkout_error', { payment_type: PROVIDER_LABEL[provider.value].name })
@@ -1269,7 +1330,15 @@ async function start() {
 // ── Coming back from the provider ────────────────────────────────────────────────────────────
 // `claim`: a guest order was paid and the account to put it on is missing (the sign-in step).
 type ReturnState =
-  'idle' | 'verify' | 'confirming' | 'approved' | 'claim' | 'pending' | 'failed' | 'unknown'
+  | 'idle'
+  | 'verify'
+  | 'confirming'
+  | 'approved'
+  | 'claim'
+  | 'pending'
+  | 'failed'
+  | 'missing'
+  | 'unknown'
 const returnState = ref<ReturnState>('idle')
 // Read once: the id leaves the address bar after the first check, and «Volver a revisar» still
 // needs it.
@@ -1300,6 +1369,11 @@ function restoreSelection(medium: AdFreeProvider, choice: AdFreeItemChoice & { a
 // Tied to the order in the address: asked twice (the mount and the session) it answers the same, and
 // a card paid afterwards on this page is another order.
 const cancelledOrder = route.query.cancelado === '1' ? returnOrder.value : ''
+// «Volver al sitio» on Mercado Pago's page without paying: it says so with a literal `null`. Only
+// believed when Mercado Pago, asked about the order, has no payment for it either
+// (twice: a payment made a second ago may not be in its search yet).
+const leftUnpaid = route.query.status === 'null' || route.query.collection_status === 'null'
+const linkedOrder = returnOrder.value
 const returnProvider = ref<AdFreeProvider | null>(null)
 // A guest order this tab paid, waiting for the account: the sign-in buttons show while it is.
 const needsClaim = ref(false)
@@ -1338,6 +1412,7 @@ async function runConfirm() {
     return
   }
   let nothingTried = false
+  let unpaidAnswers = 0
   // Card payments settle in seconds; keep asking a little before calling it pending.
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
@@ -1363,6 +1438,13 @@ async function runConfirm() {
         return
       }
       nothingTried = res.status === 'none'
+      if (nothingTried) unpaidAnswers++
+      const cameBack = (leftUnpaid && orderId === linkedOrder) || orderId === hostedOrder
+      if (cameBack && unpaidAnswers >= 2) {
+        restoreSelection(res.order.provider, res.order)
+        returnState.value = 'failed'
+        return
+      }
       if (res.status === 'pending' && attempt >= 2) {
         returnState.value = 'pending'
         return
@@ -1374,6 +1456,12 @@ async function runConfirm() {
       }
       if (e?.statusCode === 404 || e?.status === 404) {
         forgetCardTry(orderId)
+        // A link with an order is somebody asking for their payment: the id stays, for the account
+        // they sign in with next. A card try left behind is not asked again.
+        if (orderId === linkedOrder) {
+          returnState.value = 'missing'
+          return
+        }
         returnOrder.value = ''
         returnState.value = 'idle'
         return
@@ -1425,6 +1513,19 @@ async function askOrder(orderId: string): Promise<OrderAnswer> {
   return { ...res, guest: true }
 }
 
+/** Asked again with a fresh session: the address may have been verified in the meantime. */
+async function recheck() {
+  // Offline it is asked with the session there is.
+  await store.refreshUser().catch(() => {})
+  await confirmReturn()
+}
+
+/** From a payment that is not here to the offer. */
+function startOver() {
+  returnOrder.value = ''
+  returnState.value = 'idle'
+}
+
 /** A monthly donation needs an account: sign in, then back here with the same choice. */
 function monthlySignIn() {
   const chosen = plan.value === 'otro' ? 'lector' : plan.value
@@ -1447,6 +1548,23 @@ const founderShown = computed(
     returnState.value === 'idle'
 )
 
+/** The offer is still on its way: its place is kept, so nothing below moves when it arrives. */
+const founderPending = computed(
+  () =>
+    !founderChecked.value &&
+    !founder.value &&
+    !directPlan.value &&
+    initial.plan === 'lector' &&
+    returnState.value === 'idle' &&
+    Date.now() < Date.parse(AD_FREE_FOUNDER.endsAt)
+)
+/** A link to the founder offer already chose the plan, the period and the medium: the payment comes
+ * right after it, and everything else is one click away. */
+const allPlans = ref(route.query.fundador !== '1')
+const founderOnly = computed(
+  () => !allPlans.value && (founderPending.value || (founderShown.value && founderChosen.value))
+)
+
 /** The founder offer that leads the page, chosen, and the pay button in view. */
 function chooseFounder() {
   period.value = founderPath.value
@@ -1454,8 +1572,10 @@ function chooseFounder() {
   track('ad_free_founder_choose', {})
   void nextTick(() => {
     document
-      .querySelector('[data-testid="ad-free-card"], [data-testid="ad-free-pay"]')
-      ?.scrollIntoView({ block: 'center', behavior: scrollMotion() })
+      .querySelector(
+        '[data-testid="card-payment"], [data-testid="ad-free-card"], [data-testid="ad-free-pay"]'
+      )
+      ?.scrollIntoView({ block: cardOpen.value ? 'start' : 'center', behavior: scrollMotion() })
   })
 }
 const cancelTarget = ref('')
@@ -1479,8 +1599,7 @@ async function cancelSubscription() {
     track('ad_free_subscription_cancel', {})
     cancelTarget.value = ''
   } catch (e: any) {
-    cancelError.value =
-      e?.data?.statusMessage || e?.statusMessage || 'No pudimos cancelarlo. Probá de nuevo.'
+    cancelError.value = serverMessage(e, 'No pudimos cancelarlo. Probá de nuevo.')
     cancelTarget.value = ''
   } finally {
     cancelling.value = false
@@ -1533,7 +1652,21 @@ async function trackInitialOffer() {
   }
 }
 
+/** The last order opened on the provider's page from here. */
+let hostedOrder = ''
+/** «Atrás» from the provider's page brings this one back as it was left, with the button loading. The
+ * payment may be made: that order is asked about before offering another one. */
+function onPageShow(event: PageTransitionEvent) {
+  if (!event.persisted) return
+  starting.value = false
+  if (!hostedOrder || !showCheckout.value) return
+  returnOrder.value = hostedOrder
+  void confirmReturn()
+}
+onBeforeUnmount(() => window.removeEventListener('pageshow', onPageShow))
+
 onMounted(async () => {
+  window.addEventListener('pageshow', onPageShow)
   arm.value = currentApoyoArm()
   origin.value = rememberApoyoOrigin(route.query.de)
   // A card sent from this browser with no answer yet: its result before a new form.
@@ -1578,6 +1711,7 @@ watch(
       returnState.value === 'idle' ||
       returnState.value === 'claim' ||
       returnState.value === 'verify' ||
+      returnState.value === 'missing' ||
       (returnState.value === 'pending' && needsClaim.value)
     if (uid && uid !== previous && waiting && hasAccount.value) {
       // Back from the provider without the session, or a guest order's sign-in step: confirm (and
@@ -1627,6 +1761,23 @@ watch(
   border: 2px solid rgb(var(--v-theme-primary));
   border-radius: 12px;
   background: rgba(var(--v-theme-primary), 0.04);
+}
+
+/* The height of the offer it waits for, measured at 360, 700 and 1280 px. */
+.sin-publicidad__founder-wait {
+  min-height: 530px;
+}
+
+@media (min-width: 600px) {
+  .sin-publicidad__founder-wait {
+    min-height: 292px;
+  }
+}
+
+@media (min-width: 960px) {
+  .sin-publicidad__founder-wait {
+    min-height: 268px;
+  }
 }
 
 .sin-publicidad__founder-eyebrow {

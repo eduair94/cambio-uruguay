@@ -1,5 +1,5 @@
 // PURE. From the visits per day and what each directory offers today to its rankings.
-import { VIEW_PERIODS, type CatalogItem, type ViewDay, type ViewDirectory, type ViewPeriod, type ViewPeriodSummary, type ViewSegmentRow, type ViewSnapshot, type ViewTop } from "./types";
+import { VIEW_PERIODS, type CatalogItem, type ClosedItem, type ViewDay, type ViewDirectory, type ViewPeriod, type ViewPeriodSummary, type ViewSegmentRow, type ViewSnapshot, type ViewTop } from "./types";
 
 export const TOP_LIMIT = 50;
 const SEGMENT_ROWS = 8;
@@ -62,14 +62,15 @@ function segmentsOf(seen: ReadonlyMap<string, Tally>, catalog: ReadonlyMap<strin
   });
 }
 
-function periodOf(days: ViewPeriod, rows: readonly ViewDay[], catalog: ReadonlyMap<string, CatalogItem>, today: string, ownSince: string | null): ViewPeriodSummary {
+/** `known`: what the list can name, on offer or closed. The shares compare with what is on offer. */
+function periodOf(days: ViewPeriod, rows: readonly ViewDay[], catalog: ReadonlyMap<string, CatalogItem>, known: ReadonlyMap<string, CatalogItem>, today: string, ownSince: string | null): ViewPeriodSummary {
   const seen = tallies(rows, dayBefore(today, days - 1), today);
   const beforeFrom = dayBefore(today, 2 * days - 1);
   // The day the counter began is a partial one, so a window counted by the site starts the next day.
   const comparable = ownSince !== null && beforeFrom > ownSince;
   const before = comparable ? tallies(rows, beforeFrom, dayBefore(today, days)) : null;
   const top = [...seen]
-    .filter(([id, tally]) => tally.visits > 0 && catalog.has(id))
+    .filter(([id, tally]) => tally.visits > 0 && known.has(id))
     .map(([id, tally]): ViewTop => ({ id, ...tally, before: before ? (before.get(id)?.visits ?? 0) : null }))
     .sort((a, b) => b.visits - a.visits || b.exits - a.exits || a.id.localeCompare(b.id))
     .slice(0, TOP_LIMIT);
@@ -92,13 +93,18 @@ export function scaleOf(visits: Iterable<number>): Array<[number, number]> {
   return [...counts].sort((a, b) => b[0] - a[0]);
 }
 
-/** `ownSince`: the first day the site counted by itself; what is older comes from Google Analytics. */
-export function buildSnapshot(directory: ViewDirectory, days: readonly ViewDay[], items: readonly CatalogItem[], now: Date, ownSince: string | null): ViewSnapshot {
+/**
+ * `ownSince`: the first day the site counted by itself; what is older comes from Google Analytics.
+ * `closed`: the visited adverts that sold or left. They stay in the list, marked, and count nowhere as offer.
+ */
+export function buildSnapshot(directory: ViewDirectory, days: readonly ViewDay[], items: readonly CatalogItem[], now: Date, ownSince: string | null, closed: readonly ClosedItem[] = []): ViewSnapshot {
   const day = viewDay(now);
   const catalog = new Map(items.map(item => [item.id, item]));
+  // On offer wins: an advert that came back is not a closed one, whatever its copy says.
+  const known = new Map<string, CatalogItem & Partial<ClosedItem>>([...closed, ...items].map(item => [item.id, item]));
   const rows = days.filter(row => row.day <= day);
   const since = firstDay(rows);
-  const periods = VIEW_PERIODS.map(period => periodOf(period, rows, catalog, day, ownSince));
+  const periods = VIEW_PERIODS.map(period => periodOf(period, rows, catalog, known, day, ownSince));
   const named = new Set(periods.flatMap(period => period.top.map(row => row.id)));
 
   const longest = VIEW_PERIODS[VIEW_PERIODS.length - 1]!;
@@ -121,9 +127,9 @@ export function buildSnapshot(directory: ViewDirectory, days: readonly ViewDay[]
     daily,
     periods,
     rows: [...named].map(id => {
-      const { dims: _dims, ...row } = catalog.get(id)!;
+      const { dims: _dims, ...row } = known.get(id)!;
       return row;
     }),
-    scale: scaleOf([...month].filter(([id]) => catalog.has(id)).map(([, tally]) => tally.visits)),
+    scale: scaleOf([...month].filter(([id]) => known.has(id)).map(([, tally]) => tally.visits)),
   };
 }

@@ -15,7 +15,7 @@ import { AlertModel } from '../../models/Alert'
 import { isMailerConfigured, sendMail } from '../../utils/mailer'
 import { isValidEmail, normalizeEmail } from '../../utils/newsletter'
 import { requireProofOfWork } from '../../utils/botCheck'
-import { createIpRateLimit } from '../../utils/ipRateLimit'
+import { createIpRateLimit, visitorIp } from '../../utils/ipRateLimit'
 import {
   GUEST_ALERT_LIMITS,
   buildGuestAlertConfirmEmail,
@@ -41,7 +41,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 503, statusMessage: 'Alerts temporarily unavailable' })
 
   const now = Date.now()
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const ip = visitorIp(event)
   if (!rateOk(ip, now)) throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
 
   // 403 con el motivo: el formulario pide un desafío nuevo y reintenta una vez.

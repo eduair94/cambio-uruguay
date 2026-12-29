@@ -42,6 +42,11 @@ const findOneAndUpdate = vi.fn(
     return { lean: async () => before }
   }
 )
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../server/utils/ipRateLimit')>()),
+  visitorIp: () => ip,
+}))
 vi.mock('../../server/models/RentalFeedback', () => ({
   RentalFeedbackModel: { create, findOneAndUpdate, updateOne: vi.fn() },
 }))
@@ -58,7 +63,6 @@ vi.mock('../../server/utils/telegram', () => ({
 const { readBody, getRouterParam, useRuntimeConfig } = installNitroGlobals()
 let ip = '198.51.100.1'
 vi.stubGlobal('setResponseHeaders', vi.fn())
-vi.stubGlobal('getRequestIP', () => ip)
 
 const post = (await import('../../server/api/rental-feedback/index.post')).default as (
   event: unknown

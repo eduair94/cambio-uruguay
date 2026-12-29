@@ -8,6 +8,7 @@ import * as apiKeys from '../../utils/apiKeys'
 import * as alerts from '../../utils/leadAlerts'
 import * as motion from '../../utils/motionPresets'
 import * as leads from '../../utils/propertyLeads'
+import * as messages from '../../utils/serverMessage'
 import { compileComponent, evaluateComponent, registerStubs } from './helpers/sfc'
 
 const apoyo = vi.hoisted(() => ({ arm: null as 'a' | 'b' | null }))
@@ -33,6 +34,9 @@ const cardModule = {
 const cardTry = { orderId: null as string | null }
 const claim = { stored: null as { orderId: string; token: string } | null }
 
+/** The page's own waits (between two questions about a payment): off unless a test runs them. */
+const waits = { run: false }
+
 /** A cold page: the session is still being restored when the page mounts. */
 const session = { restoring: undefined as Promise<void> | undefined }
 
@@ -47,6 +51,7 @@ afterEach(() => {
   cardTry.orderId = null
   claim.stored = null
   session.restoring = undefined
+  waits.run = false
 })
 
 function mount(query: Record<string, string>, account = false, mercadopagoPublicKey = '') {
@@ -59,10 +64,18 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
     openDialog: vi.fn(),
     closeDialog: vi.fn(),
     getToken: vi.fn(() => session.restoring),
+    refreshUser: vi.fn(async () => {}),
   })
   const authFetch = vi.fn()
   const guestFetch = vi.fn()
   const summary = ref(null)
+  const founder = ref<Record<string, unknown> | null>({
+    open: true,
+    spots: 100,
+    daysLeft: 30,
+    taken: 0,
+    endsAt: adFree.AD_FREE_FOUNDER.endsAt,
+  })
   const autoImports = {
     computed,
     useAuthStore: () => store,
@@ -79,7 +92,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
     {
       ...autoImports,
       window,
-      setTimeout: vi.fn(),
+      setTimeout: (run: () => void) => waits.run && setTimeout(run, 0),
       useSeoMeta: vi.fn(),
       useAdFreeOffer: offer.useAdFreeOffer,
       useRoute: () => ({ query, path: '/cuenta/sin-publicidad' }),
@@ -89,13 +102,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
       useFounderOffer: () => ({
         open: ref(true),
         checked,
-        offer: ref({
-          open: true,
-          spots: 100,
-          daysLeft: 30,
-          taken: 0,
-          endsAt: adFree.AD_FREE_FOUNDER.endsAt,
-        }),
+        offer: founder,
         ready: async () => {},
         reload: vi.fn(),
       }),
@@ -109,6 +116,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
       '~/utils/motionPresets': motion,
       '~/utils/apiKeys': apiKeys,
       '~/utils/propertyLeads': leads,
+      '~/utils/serverMessage': messages,
       '~/utils/leadAlerts': alerts,
       '~/utils/adFreeClaim': {
         readClaims: () => [],
@@ -130,6 +138,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
     'VBtn',
     'VChip',
     'VProgressLinear',
+    'VSkeletonLoader',
     'VBtnToggle',
     'VRadioGroup',
     'VRadio',
@@ -152,7 +161,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
   const root = document.createElement('div')
   app.mount(root)
   const get = (id: string) => root.querySelector<HTMLElement>('[data-testid="' + id + '"]')
-  return { root, get, track, store, guestFetch, authFetch, push, checked }
+  return { root, get, track, store, guestFetch, authFetch, push, checked, founder }
 }
 
 describe('Pago con tarjeta en la página', () => {
@@ -175,6 +184,9 @@ describe('Pago con tarjeta en la página', () => {
     await nextTick()
     expect(get('card-form')?.textContent).toBe('199')
     expect(root.textContent).toContain('24 meses sin anuncios por')
+    // The link already chose: nothing to scroll past between the offer and the card.
+    expect(get('plan-empresa')).toBeNull()
+    expect(get('ad-free-period')).toBeNull()
     guestFetch
       .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
       .mockResolvedValueOnce({ status: 'approved', order })
@@ -215,6 +227,9 @@ describe('Pago con tarjeta en la página', () => {
     await expect(card.pay!({ token: 't1' })).rejects.toThrow()
     await nextTick()
     expect(root.textContent).toContain('Revisá la fecha de vencimiento.')
+    // Next to the button that was pressed, not above a form taller than the phone.
+    const position = get('card-form')!.compareDocumentPosition(get('ad-free-error')!)
+    expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(get('card-form')).not.toBeNull()
     await expect(card.pay!({ token: 't2' })).rejects.toThrow()
     expect(cardTry.orderId).toBeNull()
@@ -327,6 +342,110 @@ describe('Pago con tarjeta en la página', () => {
     expect(await text({ periodo: 'mes', plan: 'lector', fundador: '1' })).toContain('al mes')
     apoyo.arm = 'a'
     expect(await text({})).toContain('al mes')
+  })
+})
+
+describe('Caminos sin salida', () => {
+  const orden = 'a'.repeat(24)
+  const order = {
+    provider: 'mercadopago',
+    currency: 'UYU',
+    amount: 199,
+    period: 'once',
+    plan: 'lector',
+  }
+
+  it('desde el enlace de la oferta, los demás planes quedan a un toque', async () => {
+    const { get } = mount({ plan: 'lector', fundador: '1' })
+    await nextTick()
+    expect(get('ad-free-founder')).not.toBeNull()
+    expect(get('plan-empresa')).toBeNull()
+    get('founder-other-plans')!.click()
+    await nextTick()
+    for (const plan of adFree.AD_FREE_PLAN_ORDER) expect(get('plan-' + plan)).not.toBeNull()
+    expect(get('founder-other-plans')).toBeNull()
+  })
+
+  it('mientras la oferta no llegó, guarda su lugar', async () => {
+    const { get, checked, founder } = mount({ plan: 'lector', fundador: '1' })
+    const offered = founder.value
+    founder.value = null
+    checked.value = false
+    await nextTick()
+    expect(get('ad-free-founder-wait')).not.toBeNull()
+    expect(get('plan-empresa')).toBeNull()
+    founder.value = offered
+    checked.value = true
+    await nextTick()
+    expect(get('ad-free-founder-wait')).toBeNull()
+    // Read again after a refusal: the offer stays where it is.
+    checked.value = false
+    await nextTick()
+    expect(get('ad-free-founder-wait')).toBeNull()
+  })
+
+  it('«Volver al sitio» sin pagar ofrece pagar de nuevo, si Mercado Pago tampoco tiene un pago', async () => {
+    waits.run = true
+    const query = { orden, status: 'null', collection_status: 'null' }
+    const { get, root, authFetch } = mount(query, true)
+    authFetch.mockResolvedValue({ status: 'none', order })
+    await vi.waitFor(() => expect(root.textContent).toContain('El pago no se completó'))
+    expect(get('ad-free-pay')).not.toBeNull()
+    // Twice: a payment made a second ago may not be in its search yet.
+    expect(authFetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('la dirección no decide: con un pago acreditado, da las gracias', async () => {
+    const { get, root, authFetch } = mount({ orden, status: 'null' }, true)
+    authFetch.mockResolvedValue({ status: 'approved', order, summary: { donations: [] } })
+    await vi.waitFor(() => expect(root.textContent).toContain('¡Gracias por tu aporte!'))
+    expect(get('ad-free-pay')).toBeNull()
+  })
+
+  it('un pago que no es de esta cuenta lo dice, en vez de ofrecer pagar otra vez', async () => {
+    const { get, root, authFetch, store } = mount({ orden }, true)
+    authFetch.mockRejectedValue(Object.assign(new Error('404'), { statusCode: 404 }))
+    await vi.waitFor(() => expect(get('ad-free-missing')).not.toBeNull())
+    expect(get('ad-free-pay')).toBeNull()
+    // The right account signs in: the same order is asked about again.
+    authFetch.mockResolvedValue({ status: 'approved', order, summary: { donations: [] } })
+    store.user = { uid: 'la-que-pago', isAnonymous: false }
+    await vi.waitFor(() => expect(root.textContent).toContain('¡Gracias por tu aporte!'))
+    expect(authFetch.mock.calls.at(-1)![1].body).toEqual({ orderId: orden })
+  })
+
+  it('«Atrás» desde la página del medio de pago pregunta por ese pago antes de ofrecer otro', async () => {
+    const { get, root, guestFetch } = mount({ plan: 'completo' })
+    guestFetch.mockResolvedValue({ orderId: orden, url: '/mock', claimToken: 'f'.repeat(48) })
+    claim.stored = { orderId: orden, token: 'f'.repeat(48) }
+    get('ad-free-pay')!.click()
+    await vi.waitFor(() => expect(guestFetch).toHaveBeenCalledTimes(1))
+    await new Promise(resolve => setTimeout(resolve, 0))
+    get('ad-free-pay')!.click()
+    expect(guestFetch).toHaveBeenCalledTimes(1)
+    waits.run = true
+    const unpaid = { ...order, plan: 'completo', amount: 590 }
+    guestFetch.mockResolvedValue({ status: 'none', order: unpaid, claimed: false })
+    const back = () =>
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+    back()
+    await vi.waitFor(() => expect(root.textContent).toContain('El pago no se completó'))
+    expect(guestFetch.mock.calls.at(-1)![0]).toBe('/api/ad-free/guest-confirm')
+    expect(get('ad-free-pay')?.textContent).toContain('590')
+    // A second try, paid this time, and «Atrás» again: never «no se te cobró nada».
+    waits.run = false
+    const second = 'b'.repeat(24)
+    guestFetch.mockResolvedValue({ orderId: second, url: '/mock', claimToken: 'f'.repeat(48) })
+    get('ad-free-pay')!.click()
+    await vi.waitFor(() =>
+      expect(guestFetch.mock.calls.at(-1)![0]).toBe('/api/me/ad-free/checkout')
+    )
+    await new Promise(resolve => setTimeout(resolve, 0))
+    guestFetch.mockResolvedValue({ status: 'approved', order: unpaid, claimed: false })
+    back()
+    await vi.waitFor(() => expect(root.textContent).toContain('Falta un paso'))
+    expect(guestFetch.mock.calls.at(-1)![1].body.orderId).toBe(second)
+    expect(get('ad-free-pay')).toBeNull()
   })
 })
 

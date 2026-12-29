@@ -20,6 +20,7 @@ import {
   sanitizeFeedback,
   type FeedbackInput,
 } from '../../utils/siteFeedback'
+import { visitorIp } from '../utils/ipRateLimit'
 
 const perMinute = new Map<string, { count: number; resetAt: number }>()
 const perDay = new Map<string, { count: number; resetAt: number }>()
@@ -38,7 +39,7 @@ export default defineEventHandler(async event => {
   // Honeypot: a person never sees the field.
   if (body?.website) return { ok: true }
 
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const ip = visitorIp(event)
   if (
     !carContactRateOk(perMinute, ip, 6, 60_000) ||
     !carContactRateOk(perDay, ip, 40, 86_400_000)

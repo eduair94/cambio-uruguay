@@ -201,6 +201,7 @@ import {
   type ApiKeyRecord,
   type ApiUsageResponse,
 } from '~/utils/apiKeys'
+import { serverMessage } from '~/utils/serverMessage'
 
 const localePath = useLocalePath()
 const { authFetch } = useAuthFetch()
@@ -242,10 +243,6 @@ const canCreate = computed(
     form.useCase.trim().length >= FIELD_LIMITS.useCase.min
 )
 
-function errorMessage(e: any, fallback: string): string {
-  return e?.data?.statusMessage || e?.data?.message || e?.statusMessage || fallback
-}
-
 async function load() {
   loading.value = true
   loadError.value = ''
@@ -256,7 +253,7 @@ async function load() {
     keys.value = res.keys
     usage.value = res.usage
   } catch (e) {
-    loadError.value = errorMessage(e, 'No pudimos leer tus claves. Probá de nuevo en un rato.')
+    loadError.value = serverMessage(e, 'No pudimos leer tus claves. Probá de nuevo en un rato.')
   } finally {
     loading.value = false
   }
@@ -278,7 +275,7 @@ async function create() {
     form.acceptTerms = false
     await load()
   } catch (e) {
-    createError.value = errorMessage(e, 'No se pudo crear la clave.')
+    createError.value = serverMessage(e, 'No se pudo crear la clave.')
   } finally {
     creating.value = false
   }
@@ -307,7 +304,7 @@ async function revoke() {
     revokeOpen.value = false
     await load()
   } catch (e) {
-    loadError.value = errorMessage(e, 'No se pudo revocar la clave.')
+    loadError.value = serverMessage(e, 'No se pudo revocar la clave.')
   } finally {
     revokingBusy.value = false
   }

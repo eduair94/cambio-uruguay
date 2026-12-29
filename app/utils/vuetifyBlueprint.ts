@@ -44,7 +44,8 @@ export const DISPLAY_THRESHOLDS = {
 } as const
 
 // MDI 7 dropped several brand glyphs (telegram, discord) for trademark reasons, so `mdi-telegram` /
-// `mdi-discord` render blank. They ship as inline-SVG icon aliases (`$telegram` / `$discord`).
+// `mdi-discord` render blank, and it never had TikTok's. They ship as inline-SVG icon aliases
+// (`$telegram`, `$discord`, `$tiktok`).
 // 1em sizing + currentColor means VIcon's `size`/`color` props keep working everywhere they're used.
 const brandIcon = (path: string) =>
   defineComponent(
@@ -66,6 +67,10 @@ const MediumIcon = brandIcon(
   'M2.846 6.887c.03-.295-.083-.586-.303-.784l-2.24-2.7v-.403h6.958l5.378 11.795 4.728-11.795H24v.403l-1.917 1.837c-.165.126-.247.333-.213.538v13.498c-.034.204.048.411.213.537l1.871 1.837v.403h-9.412v-.403l1.939-1.882c.19-.19.19-.246.19-.537V7.794l-5.389 13.688h-.728L4.28 7.794v9.174c-.052.385.076.774.347 1.052l2.521 3.058v.404H0v-.404l2.521-3.058c.27-.279.39-.67.325-1.052V6.887z'
 )
 
+const TiktokIcon = brandIcon(
+  'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z'
+)
+
 export const VUETIFY_BLUEPRINT: Blueprint = {
   // El estilo de cada componente, dicho una vez (utils/vuetifyDefaults.ts): un componente sin props
   // ya sale con borde, 48 px, tarjeta plana, aviso tonal… y una página sólo escribe lo que la aparta.
@@ -85,6 +90,7 @@ export const VUETIFY_BLUEPRINT: Blueprint = {
       telegram: TelegramIcon,
       discord: DiscordIcon,
       medium: MediumIcon,
+      tiktok: TiktokIcon,
     },
   },
   theme: {

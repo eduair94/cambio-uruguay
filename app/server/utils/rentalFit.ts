@@ -21,6 +21,7 @@ import {
 import { RentalListingModel } from '../models/RentalListing'
 import { RentalMetaModel } from '../models/RentalMeta'
 import { connectDb } from './db'
+import { inTurns } from './inTurns'
 import { rentalBudgetOwnExpenses } from './rentalBudget'
 import { rentalPublicPropertyProjection } from './rentalDetail'
 import {
@@ -376,7 +377,7 @@ export function createRentalFitCatalogueLoader({
       let rows = 0,
         bytes = 0
       try {
-        for await (const row of cursor) {
+        for await (const row of inTurns(cursor)) {
           if (++rows > maxRows) {
             console.warn(
               `[rental-fit] catalogue over ${maxRows} rows: household search unavailable`

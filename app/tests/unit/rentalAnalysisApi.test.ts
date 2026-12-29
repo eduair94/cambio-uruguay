@@ -46,7 +46,8 @@ const event = {} as H3Event
 beforeEach(() => {
   vi.resetModules()
   vi.clearAllMocks()
-  vi.useFakeTimers()
+  // Sólo el reloj: el recorrido del catálogo suelta el hilo con `setImmediate`, que tiene que correr.
+  vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   connect.mockResolvedValue(undefined)
   metadata.mockResolvedValue({ generatedAt: '2026-09-07T04:00:00Z' })

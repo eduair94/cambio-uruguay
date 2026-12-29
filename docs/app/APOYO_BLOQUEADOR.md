@@ -9,7 +9,7 @@ sostiene: el aviso le ofrece permitirlos o apoyar. Diseño:
 
 - **No es un muro.** Se cierra siempre (cruz, «Ahora no», tocar afuera) y no vuelve en 30 días, haga lo
   que haga la persona.
-- Sale desde la segunda página con anuncios, nunca encima de otro popup ni del aviso de cookies, nunca a
+- Sale desde la segunda página con anuncios, nunca encima de otro popup ni del aviso de cookies, nunca mientras se escribe en un campo, nunca a
   un donante, en una página sin anuncios ni en un navegador nuestro (`scriptAllowed`).
 - Lugares, fecha y precio son los que hace cumplir el servidor. Si la oferta de fundador cierra, el
   aviso pasa solo al precio normal.
