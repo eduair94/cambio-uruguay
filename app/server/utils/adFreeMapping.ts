@@ -220,6 +220,10 @@ export function mapPpSubscriptionTransaction(
   }
 }
 
+/** A field of a notification as text. Anybody can post one: an object there is nothing, not an error. */
+const mpText = (value: unknown): string =>
+  typeof value === 'string' || typeof value === 'number' ? String(value) : ''
+
 /**
  * What a Mercado Pago subscription notification is about: the preapproval itself, or one of its
  * charges (an authorized payment, which points to its preapproval). Null for anything else.
@@ -229,7 +233,7 @@ export function mpSubscriptionNotification(
   body: unknown
 ): { kind: 'preapproval' | 'authorized_payment'; id: string } | null {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, any>
-  const type = String(query.type ?? b.type ?? query.topic ?? b.topic ?? '')
+  const type = mpText(query.type ?? b.type ?? query.topic ?? b.topic)
   const kind =
     type === 'subscription_preapproval' || type === 'preapproval'
       ? 'preapproval'
@@ -237,9 +241,11 @@ export function mpSubscriptionNotification(
         ? 'authorized_payment'
         : null
   if (!kind) return null
-  const id = query['data.id'] ?? b.data?.id ?? query.id ?? b.id
-  const text = typeof id === 'number' ? String(id) : typeof id === 'string' ? id : ''
-  return text ? { kind, id: text } : null
+  const id = mpText(query['data.id'] ?? b.data?.id ?? query.id ?? b.id)
+  // A charge's id is a number and a subscription's is letters and digits: as with a payment, anything
+  // else is not asked about.
+  const shape = kind === 'authorized_payment' ? /^\d{1,20}$/ : /^[\w-]{1,64}$/
+  return shape.test(id) ? { kind, id } : null
 }
 
 /** The subscription a PayPal `BILLING.SUBSCRIPTION.*` or subscription `PAYMENT.SALE.*` event is about. */
@@ -347,9 +353,9 @@ export function mpNotificationPaymentId(
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, any>
   const type = query.type ?? b.type ?? query.topic ?? b.topic
   if (type !== 'payment') return null
-  const id = query['data.id'] ?? b.data?.id ?? query.id ?? b.id
+  const id = mpText(query['data.id'] ?? b.data?.id ?? query.id ?? b.id)
   // Their payment ids are numbers: anything else is not a delivery of theirs, and is not asked about.
-  return /^\d{1,20}$/.test(String(id ?? '')) ? String(id) : null
+  return /^\d{1,20}$/.test(id) ? id : null
 }
 
 /** The capture a PayPal `PAYMENT.CAPTURE.*` event is about; a refund points up to its capture. */

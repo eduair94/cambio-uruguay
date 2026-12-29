@@ -4,6 +4,7 @@ import type { LandIndex } from '../../utils/landSearch'
 import { foldSearchText } from '../../utils/bankosSearch'
 import { LandCatalogModel, LandMetaModel } from '../models/LandCatalog'
 import { connectDb } from './db'
+import { inTurns } from './inTurns'
 import {
   LAND_CARD_PICTURES,
   landCard,
@@ -45,7 +46,7 @@ async function build(
 ): Promise<LandCatalog | null> {
   const read: Array<{ card: LandCard; rank: number }> = []
   const texts = new Map<string, string>()
-  for await (const row of rows) {
+  for await (const row of inTurns(rows, TURN)) {
     const card = landCard(row)
     read.push({ card, rank: row.rank ?? 0 })
     const { title, place, within, department, address, sellerName } = card
@@ -55,7 +56,6 @@ async function build(
         [title, row.description, place, within, department, address, sellerName].join(' ')
       )
     )
-    if (read.length % TURN === 0) await new Promise(resolve => setImmediate(resolve))
   }
   if (!read.length) return null
   // The order the job gives them: most adverts tie, and there the newest goes first.

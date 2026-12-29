@@ -229,6 +229,33 @@ describe('provider shapes of a subscription', () => {
     ).toBeNull()
   })
 
+  it('does not ask Mercado Pago about an id that cannot be theirs', () => {
+    for (const type of ['subscription_preapproval', 'subscription_authorized_payment'])
+      for (const id of ['../users/me', '', null, { $ne: 1 }, 'a'.repeat(65)])
+        expect(mpSubscriptionNotification({ type, 'data.id': id }, null)).toBeNull()
+    expect(
+      mpSubscriptionNotification(
+        { type: 'subscription_authorized_payment', 'data.id': 'abc' },
+        null
+      )
+    ).toBeNull()
+    expect(
+      mpSubscriptionNotification(
+        { type: 'subscription_preapproval', 'data.id': '2c938084726fca480172750000000000' },
+        null
+      )
+    ).toEqual({ kind: 'preapproval', id: '2c938084726fca480172750000000000' })
+  })
+
+  it('reads a crafted body as nothing instead of failing', () => {
+    const crafted = { toString: 1 }
+    for (const type of ['payment', 'subscription_preapproval', crafted]) {
+      const body = { type, data: { id: crafted } }
+      expect(mpNotificationPaymentId({}, body)).toBeNull()
+      expect(mpSubscriptionNotification({}, body)).toBeNull()
+    }
+  })
+
   it('finds the subscription of a PayPal event', () => {
     expect(
       ppSubscriptionIdFromEvent({

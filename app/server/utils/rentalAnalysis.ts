@@ -19,6 +19,7 @@ import { rentalAvailabilityAdvertId } from '../../utils/rentalAvailability'
 import { RentalListingModel } from '../models/RentalListing'
 import { RentalMetaModel } from '../models/RentalMeta'
 import { connectDb } from './db'
+import { inTurns } from './inTurns'
 import { rentalBudgetOwnExpenses } from './rentalBudget'
 import { loadRentalAvailabilityIndex } from './rentalAvailability'
 import {
@@ -199,7 +200,7 @@ async function readAnalysisCatalogue(
     bytes = 0
   const listings: RentalAnalysisListing[] = []
   try {
-    for await (const property of cursor) {
+    for await (const property of inTurns(cursor)) {
       catalogueProperties++
       if (catalogueProperties > MAX_PROPERTIES)
         throw new Error('Rental analysis exceeds its complete read budget')
