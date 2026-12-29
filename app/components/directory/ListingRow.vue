@@ -99,17 +99,11 @@ const image = ref<HTMLImageElement | null>(null)
 const failed = useImageFallback(image, () => props.picture)
 
 const quick = computed(() => props.quickView && !props.to)
-const tag = computed(() =>
-  quick.value
-    ? props.href
-      ? QuickLink
-      : 'button'
-    : props.href
-      ? 'a'
-      : props.to
-        ? NuxtLink
-        : 'div'
-)
+const tag = computed(() => {
+  if (quick.value) return props.href ? QuickLink : 'button'
+  if (props.href) return 'a'
+  return props.to ? NuxtLink : 'div'
+})
 const link = computed(() =>
   quick.value
     ? props.href

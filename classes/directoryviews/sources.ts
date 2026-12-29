@@ -255,16 +255,30 @@ export function closedItemOf(source: Source, row: Row): ClosedItem | null {
   return { ...item, ...(state === "removed" ? { image: null, url: null } : {}), closed: { state, since: closedSince, days, listedExact } };
 }
 
-/** The visited adverts of a directory that are no longer in its catalog, from their copies. */
+/**
+ * PURE. A row its directory still stores, already marked by the job that read the advert
+ * (classes/fbphotos/unavailable.ts): out of the catalog at once, and without a copy until the hourly run.
+ */
+export const markedItemOf = (source: Source, row: Row): ClosedItem | null => closedItemOf(source, { ...row, closed: row.unavailable });
+
+/** The directories whose rows carry that mark. */
+const MARKED: readonly ViewDirectory[] = ["equipar", "monopatines", "bicicletas", "cortadoras", "repuestos"];
+
+/** The visited adverts of a directory that are no longer in its catalog: their copies, or else their marked rows. */
 export async function readClosed(directory: ViewDirectory, visited: readonly string[]): Promise<ClosedItem[]> {
   const rubro = closedRubroOf(directory);
   if (!rubro || !visited.length) return [];
   const source = VIEW_SOURCES[directory][0]!;
   const { collection, field } = CLOSED_SNAPSHOTS[rubro];
-  const rows = (await appConnection().db!.collection(collection)
-    .find({ [field]: { $in: [...visited] }, closed: { $exists: true } }, { projection: { _id: 0, closed: 1, ...Object.fromEntries(source.fields.map(name => [name, 1])) }, maxTimeMS: 30_000 })
-    .toArray()) as Row[];
-  return rows.flatMap(row => closedItemOf(source, row) ?? []);
+  const read = async (from: string, ids: readonly string[], mark: "closed" | "unavailable"): Promise<Row[]> =>
+    appConnection().db!.collection(from)
+      .find({ [field]: { $in: [...ids] }, [mark]: { $ne: null } }, { projection: { _id: 0, [mark]: 1, ...Object.fromEntries(source.fields.map(name => [name, 1])) }, maxTimeMS: 30_000 })
+      .toArray();
+  const copies = (await read(collection, visited, "closed")).flatMap(row => closedItemOf(source, row) ?? []);
+  if (!MARKED.includes(directory)) return copies;
+  const copied = new Set(copies.map(item => item.id));
+  const marked = await read(source.collection, visited.filter(id => !copied.has(id)), "unavailable");
+  return [...copies, ...marked.flatMap(row => markedItemOf(source, row) ?? [])];
 }
 
 const PHOTOS_BASE = "https://fotos.cambio-uruguay.com/";

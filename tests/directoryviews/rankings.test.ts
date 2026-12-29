@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { itemOfPath, seedDays } from "../../classes/directoryviews/analytics";
 import { buildSnapshot, dayBefore, scaleOf, SEGMENT_MIN, TOP_LIMIT, viewDay } from "../../classes/directoryviews/build";
 import { looksThin, seedDue } from "../../classes/directoryviews/run";
-import { closedItemOf, itemOf, priceStep, VIEW_SOURCES } from "../../classes/directoryviews/sources";
+import { closedItemOf, itemOf, markedItemOf, priceStep, VIEW_SOURCES } from "../../classes/directoryviews/sources";
 import { closedRubroOf, MODEL_PREFIX, VIEW_DIRECTORIES, type CatalogItem, type ClosedItem, type ViewDay } from "../../classes/directoryviews/types";
 
 const NOW = new Date("2026-12-26T15:00:00Z");
@@ -148,6 +148,16 @@ describe("the catalogs", () => {
     expect(closedItemOf(computers!, { ...row, closed: { ...closed, state: "removed" } })).toMatchObject({ image: null, url: null, closed: { state: "removed" } });
     expect(closedItemOf(computers!, row)).toBeNull();
     expect(closedItemOf(computers!, { slug: "fb-1", unbuilt: true, closed })).toBeNull();
+  });
+
+  it("reads an advert just marked, before its copy exists, and never one still on offer", () => {
+    const [mowers] = VIEW_SOURCES.cortadoras;
+    const row = { listingId: "fb:1", title: "Tractor cortacésped", price: 1_900, currency: "USD", image: "https://x/1.jpg", url: "https://www.facebook.com/marketplace/item/1/" };
+    const since = "2026-12-29T14:05:00.000Z";
+    expect(markedItemOf(mowers!, { ...row, unavailable: { state: "sold", since } })).toMatchObject({ id: "fb:1", url: row.url, closed: { state: "sold", since, days: null, listedExact: false } });
+    expect(markedItemOf(mowers!, { ...row, unavailable: { state: "removed", since } })).toMatchObject({ image: null, url: null });
+    expect(markedItemOf(mowers!, { ...row, unavailable: { state: "sold", since: null } })).toBeNull();
+    expect(markedItemOf(mowers!, row)).toBeNull();
   });
 
   it("knows whose copies are each directory's", () => {
