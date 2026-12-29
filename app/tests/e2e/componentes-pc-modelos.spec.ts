@@ -180,9 +180,7 @@ test('from the directory to a part, and from the part to a model', async ({ page
   await shot(page, 'directorio-360')
   await expectNoSideScroll(page)
   // Every advert says what the same money buys, and the line opens that model.
-  await expect(
-    page.getByTestId('pc-better-line').filter({ hasText: 'RX 7600' }).first()
-  ).toBeVisible()
+  await expect(page.getByTestId('pc-better-line').first()).toContainText('32 GB DDR4')
   await page.getByTestId('pc-piece-grid').getByRole('link', { name: 'Placas de video' }).click()
   await expect(page).toHaveURL(new RegExp(`${CARDS}$`))
   await expect(page.locator('h1')).toContainText('Placas de video en Uruguay')
