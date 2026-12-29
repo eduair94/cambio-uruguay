@@ -71,7 +71,14 @@ vi.stubGlobal('useRuntimeConfig', () => ({ public: { siteUrl: 'https://example.i
 const { claimByPayerEmail, claimHashOf, claimOrderForUser, claimTokenMatches, newClaimToken } =
   await import('../../server/utils/adFreeStore')
 const { parseGuestOrderRequest } = await import('../../server/utils/adFreeGuest')
-const { CLAIM_MAX_AGE_MS, parseClaims } = await import('../../utils/adFreeClaim')
+const {
+  AD_FREE_CARD_TRY_KEY,
+  CLAIM_MAX_AGE_MS,
+  forgetCardTry,
+  parseClaims,
+  readCardTry,
+  rememberCardTry,
+} = await import('../../utils/adFreeClaim')
 
 const ORDER = 'a'.repeat(24)
 const OTHER = 'b'.repeat(24)
@@ -201,5 +208,32 @@ describe('claimByPayerEmail', () => {
     expect(await claimByPayerEmail('u1', ' Ana@Example.com ', true)).toBe(1)
     expect(orders.get(ORDER)?.uid).toBe('u1')
     expect(orders.get(OTHER)?.uid).toBeNull()
+  })
+})
+
+describe('la tarjeta enviada sin respuesta', () => {
+  const id = 'a'.repeat(24)
+  const now = Date.parse('2027-01-10T12:00:00Z')
+
+  it('se recuerda un día y sólo la olvida su propia respuesta', () => {
+    const kept = new Map<string, string>()
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (key: string) => kept.get(key) ?? null,
+        setItem: (key: string, value: string) => kept.set(key, value),
+        removeItem: (key: string) => kept.delete(key),
+      },
+    })
+    expect(readCardTry(now)).toBeNull()
+    rememberCardTry(id, now)
+    expect(readCardTry(now + 3_600_000)).toBe(id)
+    expect(readCardTry(now + 86_400_000)).toBeNull()
+    forgetCardTry('b'.repeat(24), now)
+    expect(readCardTry(now)).toBe(id)
+    forgetCardTry(id, now)
+    expect(readCardTry(now)).toBeNull()
+    kept.set(AD_FREE_CARD_TRY_KEY, '{"orderId":"<x>"')
+    expect(readCardTry(now)).toBeNull()
+    vi.stubGlobal('window', undefined)
   })
 })

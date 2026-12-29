@@ -31,7 +31,7 @@ dan 1,25–1,35). Diseño: `docs/superpowers/specs/2026-11-28-engagement-ab-desi
 |---|---|---|---|---|---|
 | `jubilaciones` | `ab_jubilaciones` | 2026-11-28 → 2027-02-15 | calculadora «¿Cuánto vas a cobrar en 2027?» + «Avisame cuando salga la cifra» arriba de `/guias/aumento-de-jubilaciones-uruguay` | sesiones que entran por esa guía | más % con interacción y páginas por sesión sin perder lectura; `estimator_use`, `topic_subscribe` |
 | `seguimiento` | `ab_seguimiento` | 2026-11-28 → 2027-01-31 | la invitación del final según el tema: alerta de avisos nuevos (directorios de alquileres y autos, ficha de alquiler) o el aviso del aumento de jubilaciones, en vez de «¿Seguís el dólar?» | todas las sesiones | más altas por sesión: `topic_subscribe` + alertas creadas (`cta_click` `*-alert-open`) contra `newsletter_signup` |
-
+| `apoyo` | `ab_apoyo` | 2026-12-30 → 2027-01-31 | primero la oferta de 24 meses por un pago, en vez de primero permitir los anuncios y el aporte mensual (aviso a quien usa un bloqueador y `/cuenta/sin-publicidad`) | avisos vistos, con el contador propio y no con GA4 | más pagos por aviso visto; si no alcanzan, más gente que vuelve con anuncios o que abre la oferta. `docs/app/APOYO_BLOQUEADOR.md` |
 
 En la guía de jubilaciones, quien está en `b` de `jubilaciones` no recibe además el aviso abajo
 (`seguimiento`): sería el mismo formulario dos veces.

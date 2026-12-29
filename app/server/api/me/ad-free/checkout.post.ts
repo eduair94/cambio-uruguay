@@ -37,7 +37,7 @@ export default defineEventHandler(async event => {
   if (parsed.ok === false) {
     throw createError({ statusCode: parsed.status, statusMessage: parsed.message })
   }
-  const { provider, amount, remindIfUnpaid, period, plan, founder } = parsed.value
+  const { provider, amount, remindIfUnpaid, period, plan, founder, method } = parsed.value
   if (period === 'month' && !user) {
     throw createError({
       statusCode: 401,
@@ -55,8 +55,8 @@ export default defineEventHandler(async event => {
         statusCode: 409,
         statusMessage:
           offer.left === 0
-            ? 'Los lugares de socio fundador ya se completaron. Podés aportar con el plan mensual común.'
-            : 'La oferta de socio fundador ya cerró. Podés aportar con el plan mensual común.',
+            ? 'Los lugares de socio fundador ya se completaron. Podés aportar al precio normal.'
+            : 'La oferta de socio fundador ya cerró. Podés aportar al precio normal.',
       })
     }
   }
@@ -85,12 +85,19 @@ export default defineEventHandler(async event => {
     period,
     plan,
     founder,
+    method,
+    arm: parsed.value.arm,
+    origin: parsed.value.origin,
     oneTimeChoice: parsed.value.oneTimeChoice,
     providerRef: null,
     // A guest order has nobody to write to: the box only shows with an account, and only an account
     // with an address can ask for it.
     remindIfUnpaid: Boolean(user?.email) && remindIfUnpaid,
   })
+  // Paid with the form on the page (card.post.ts): there is no provider page to open.
+  if (method === 'card') {
+    return { orderId: order._id, ...(claim ? { claimToken: claim.token } : {}) }
+  }
   const siteUrl = String(
     useRuntimeConfig(event).public.siteUrl || 'https://cambio-uruguay.com'
   ).replace(/\/$/, '')

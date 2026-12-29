@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Model } from 'mongoose'
+import type { ApoyoArm, ApoyoOrigin } from '../../utils/apoyo'
 import type { AdFreeCurrency, AdFreePeriod, AdFreePlan, AdFreeProvider } from '../../utils/adFree'
 
 /**
@@ -32,9 +33,17 @@ export interface AdFreeOrderDoc {
   /** The buyer ticked «avisame si el pago no se completa» (only with an account: a guest order has
    * no address until the provider reports one). */
   remindIfUnpaid: boolean
-  /** A «socio fundador» subscription (utils/adFree.ts AD_FREE_FOUNDER): its first approved charge
-   * takes one of the spots. */
+  /** «Socio fundador» (utils/adFree.ts AD_FREE_FOUNDER, or AD_FREE_FOUNDER_ONCE when paid once): its
+   * first approved payment takes one of the spots. */
   founder: boolean
+  /** `card`: paid with the form on the page; `hosted` (or missing): on the provider's page. */
+  method: 'hosted' | 'card'
+  /** Charges tried with the form, and until when one of them holds the order (adFreeCard.ts). */
+  cardAttempts: number
+  cardLockedUntil: Date | null
+  /** Measurement only (utils/apoyo.ts): the arm the reader saw and where they came from. */
+  arm: ApoyoArm | null
+  origin: ApoyoOrigin | null
   /** When the one «your payment did not finish» email was claimed (server/tasks/adfree/reminders.ts). */
   unpaidRemindedAt: Date | null
   createdAt: Date
@@ -60,6 +69,11 @@ const AdFreeOrderSchema = new Schema<AdFreeOrderDoc>(
       default: false,
       index: { partialFilterExpression: { founder: true } },
     },
+    method: { type: String, default: 'hosted', enum: ['hosted', 'card'] },
+    cardAttempts: { type: Number, default: 0 },
+    cardLockedUntil: { type: Date, default: null },
+    arm: { type: String, default: null, enum: ['a', 'b', null] },
+    origin: { type: String, default: null, enum: ['bloqueador', null] },
     unpaidRemindedAt: { type: Date, default: null },
   },
   { timestamps: { createdAt: true, updatedAt: false }, _id: false, collection: 'adfreeorders' }

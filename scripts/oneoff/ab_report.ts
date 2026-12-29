@@ -13,32 +13,11 @@
 // y las tasas de cada evento por sesión; los promedios de segundos y páginas no traen varianza en
 // GA4, así que se leen como dirección, no como prueba. Un experimento se cierra en su `endsOn`.
 import "dotenv/config";
-import fs from "fs";
-import path from "path";
+import { readAbTests, type AbTest } from "../../classes/abtests";
 import { exactDimension, reportRows, runReports, type Ga4Row } from "../../classes/site-analytics/ga4";
 
-interface AbTest {
-  id: "jubilaciones" | "seguimiento";
-  param: string;
-  startsOn: string;
-  endsOn: string;
-  what: string;
-}
-
-/**
- * El registro se LEE como texto de app/utils/abTests.ts, no se copia: el paquete del app es ESM y
- * ts-node de la raíz no lo puede importar, y una copia se separaría en silencio de la original.
- */
-function readAbTests(): AbTest[] {
-  const source = fs.readFileSync(path.join(__dirname, "..", "..", "app", "utils", "abTests.ts"), "utf8");
-  const block = /\{\s*id: '([a-z-]+)',\s*param: '([a-z_]+)',\s*startsOn: '(\d{4}-\d{2}-\d{2})',\s*endsOn: '(\d{4}-\d{2}-\d{2})',\s*what: '([^']+)',?\s*\}/g;
-  const tests: AbTest[] = [];
-  for (const m of source.matchAll(block))
-    tests.push({ id: m[1] as AbTest["id"], param: m[2]!, startsOn: m[3]!, endsOn: m[4]!, what: m[5]! });
-  if (!tests.length) throw new Error("no encontré AB_TESTS en app/utils/abTests.ts");
-  return tests;
-}
 const AB_TESTS = readAbTests();
+if (!AB_TESTS.length) throw new Error("no encontré AB_TESTS en app/utils/abTests.ts");
 
 interface Scope {
   /** Filtro extra además de Uruguay + host. */
@@ -48,7 +27,7 @@ interface Scope {
   note: string;
 }
 
-const SCOPES: Record<AbTest["id"], Scope> = {
+const SCOPES: Record<string, Scope> = {
   jubilaciones: {
     filter: exactDimension("landingPage", "/guias/aumento-de-jubilaciones-uruguay"),
     events: ["estimator_use", "topic_subscribe_submit", "topic_subscribe", "internal_navigation"],
@@ -63,6 +42,10 @@ const SCOPES: Record<AbTest["id"], Scope> = {
       "cta_click",
     ],
     note: "todas las sesiones (la invitación del final vive en el layout); cta_click incluye *-alert-open",
+  },
+  apoyo: {
+    events: ["view_item", "begin_checkout", "purchase"],
+    note: "sólo una segunda mirada: a quien bloquea anuncios GA4 casi no lo ve. La lectura que decide es la de npm run agent_plan",
   },
 };
 
@@ -95,6 +78,7 @@ function diffCi(x1: number, n1: number, x2: number, n2: number): string {
 
 async function readTest(test: AbTest): Promise<void> {
   const scope = SCOPES[test.id];
+  if (!scope) throw new Error(`falta ${test.id} en SCOPES`);
   const end = [test.endsOn, yesterday()].sort()[0]!;
   console.log(`\n## ${test.id} — ${test.what}`);
   console.log(`   ${test.startsOn} → ${end} · ${scope.note}`);

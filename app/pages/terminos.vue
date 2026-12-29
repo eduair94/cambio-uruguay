@@ -91,8 +91,9 @@
             <BulletList class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
               <li>
                 <strong>Aporte único:</strong> dura {{ AD_FREE_MONTHS }} meses desde que se acredita
-                (o desde que termina el período anterior, si todavía tenías uno). No se renueva y no
-                hay cobros automáticos.
+                (o desde que termina el período anterior, si todavía tenías uno), o
+                {{ AD_FREE_FOUNDER_ONCE.months }} si lo hiciste con la oferta de socio fundador. No
+                se renueva y no hay cobros automáticos.
               </li>
               <li>
                 <strong>Aporte mensual:</strong> es una suscripción. Mercado Pago o PayPal te cobra
@@ -134,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { AD_FREE_MONTHS } from '~/utils/adFree'
+import { AD_FREE_FOUNDER_ONCE, AD_FREE_MONTHS } from '~/utils/adFree'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()

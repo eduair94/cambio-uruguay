@@ -10,15 +10,42 @@ import * as motion from '../../utils/motionPresets'
 import * as leads from '../../utils/propertyLeads'
 import { compileComponent, evaluateComponent, registerStubs } from './helpers/sfc'
 
+const apoyo = vi.hoisted(() => ({ arm: null as 'a' | 'b' | null }))
+const apoyoModule = {
+  countApoyo: vi.fn(),
+  currentApoyoArm: () => apoyo.arm,
+  rememberApoyoOrigin: (raw: unknown) => (raw === 'bloqueador' ? raw : null),
+}
+/** The card form, reduced to what the page gives it: `pay` is what the real one calls. */
+const card = { pay: null as ((data: Record<string, unknown>) => Promise<void>) | null }
+const cardModule = {
+  __esModule: true,
+  default: {
+    props: ['publicKey', 'amount', 'email', 'submitLabel', 'pay'],
+    setup(props: { amount: number; pay: (data: Record<string, unknown>) => Promise<void> }) {
+      card.pay = props.pay
+      return () => h('div', { 'data-testid': 'card-form' }, String(props.amount))
+    },
+  },
+}
+
+/** What this browser keeps: a card sent without an answer, and the claim token of its order. */
+const cardTry = { orderId: null as string | null }
+const claim = { stored: null as { orderId: string; token: string } | null }
+
 const source = compileComponent('pages/cuenta/sin-publicidad.vue', 'payment-choice')
 let app: App
 afterEach(() => {
   app?.unmount()
   vi.unstubAllGlobals()
   sessionStorage.clear()
+  apoyo.arm = null
+  card.pay = null
+  cardTry.orderId = null
+  claim.stored = null
 })
 
-function mount(query: Record<string, string>, account = false) {
+function mount(query: Record<string, string>, account = false, mercadopagoPublicKey = '') {
   const checked = ref(true)
   const track = vi.fn()
   const push = vi.fn()
@@ -38,7 +65,9 @@ function mount(query: Record<string, string>, account = false) {
     useRouter: () => ({ push, replace: async () => {} }),
     useTrack: () => track,
     useLocalePath: () => (path: string) => path,
-    useRuntimeConfig: () => ({ public: { adFree: { paypal: true, mercadopago: true } } }),
+    useRuntimeConfig: () => ({
+      public: { adFree: { paypal: true, mercadopago: true, mercadopagoPublicKey } },
+    }),
   }
   for (const [key, value] of Object.entries(autoImports)) vi.stubGlobal(key, value)
   const component = evaluateComponent(
@@ -69,6 +98,8 @@ function mount(query: Record<string, string>, account = false) {
     },
     {
       '~/composables/useAdFreeOffer': offer,
+      '~/composables/useApoyo': apoyoModule,
+      '~/components/account/CardPayment.vue': cardModule,
       '~/utils/adFree': adFree,
       '~/utils/adFreeFunnel': funnel,
       '~/utils/motionPresets': motion,
@@ -77,8 +108,13 @@ function mount(query: Record<string, string>, account = false) {
       '~/utils/leadAlerts': alerts,
       '~/utils/adFreeClaim': {
         readClaims: () => [],
-        readClaim: () => null,
+        readClaim: () => claim.stored,
         rememberClaim: vi.fn(),
+        readCardTry: () => cardTry.orderId,
+        rememberCardTry: (orderId: string) => (cardTry.orderId = orderId),
+        forgetCardTry: (orderId: string) => {
+          if (cardTry.orderId === orderId) cardTry.orderId = null
+        },
       },
     }
   )
@@ -114,6 +150,137 @@ function mount(query: Record<string, string>, account = false) {
   const get = (id: string) => root.querySelector<HTMLElement>('[data-testid="' + id + '"]')
   return { root, get, track, store, guestFetch, authFetch, push, checked }
 }
+
+describe('Pago con tarjeta en la página', () => {
+  const orderId = 'e'.repeat(24)
+  const order = {
+    provider: 'mercadopago',
+    currency: 'UYU',
+    amount: 199,
+    period: 'once',
+    plan: 'lector',
+    founder: true,
+  }
+  const open = (query: Record<string, string> = {}) =>
+    mount({ plan: 'lector', fundador: '1', tarjeta: '1', de: 'bloqueador', ...query }, false, 'k')
+
+  it('cobra sin cuenta: crea la orden, manda la tarjeta y pide activar el aporte', async () => {
+    apoyo.arm = 'b'
+    vi.stubGlobal('scrollTo', vi.fn())
+    const { get, root, guestFetch, store } = open()
+    await nextTick()
+    expect(get('card-form')?.textContent).toBe('199')
+    expect(root.textContent).toContain('24 meses sin anuncios por')
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockResolvedValueOnce({ status: 'approved', order })
+    await card.pay!({ token: 't' })
+    expect(guestFetch.mock.calls).toEqual([
+      [
+        '/api/me/ad-free/checkout',
+        {
+          method: 'POST',
+          body: {
+            provider: 'mercadopago',
+            amount: 199,
+            method: 'card',
+            oneTimeChoice: 'lector',
+            founder: true,
+            arm: 'b',
+            origin: 'bloqueador',
+          },
+        },
+      ],
+      [
+        '/api/me/ad-free/card',
+        { method: 'POST', body: { orderId, token: 'f'.repeat(48), card: { token: 't' } } },
+      ],
+    ])
+    await nextTick()
+    expect(root.textContent).toContain('¡Gracias por tu aporte! Falta un paso')
+    expect(get('card-form')).toBeNull()
+    expect(store.openDialog).not.toHaveBeenCalled()
+  })
+
+  it('un rechazo dice el motivo y reintenta sobre la misma orden', async () => {
+    const { get, root, guestFetch } = open()
+    await nextTick()
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockResolvedValue({ status: 'rejected', order, message: 'Revisá la fecha de vencimiento.' })
+    await expect(card.pay!({ token: 't1' })).rejects.toThrow()
+    await nextTick()
+    expect(root.textContent).toContain('Revisá la fecha de vencimiento.')
+    expect(get('card-form')).not.toBeNull()
+    await expect(card.pay!({ token: 't2' })).rejects.toThrow()
+    expect(cardTry.orderId).toBeNull()
+    const urls = guestFetch.mock.calls.map(c => c[0])
+    expect(urls.filter(u => u === '/api/me/ad-free/checkout')).toHaveLength(1)
+  })
+
+  it('una conexión cortada después de mandar la tarjeta pregunta, no dice que falló', async () => {
+    const { root, guestFetch } = open()
+    await nextTick()
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockRejectedValueOnce(new Error('network'))
+    void card.pay!({ token: 't' })
+    await vi.waitFor(() => expect(root.textContent).toContain('Consultar mi pago'))
+    expect(root.textContent).not.toContain('No se te cobró nada')
+    expect(cardTry.orderId).toBe(orderId)
+  })
+
+  it('al recargar después de una respuesta perdida pregunta por esa orden, sin otro formulario', async () => {
+    cardTry.orderId = orderId
+    claim.stored = { orderId, token: 'f'.repeat(48) }
+    const { get, root, guestFetch } = open()
+    guestFetch.mockResolvedValue({ status: 'approved', order, claimed: false })
+    await vi.waitFor(() => expect(root.textContent).toContain('Falta un paso'))
+    expect(guestFetch.mock.calls.map(c => c[0])).toEqual(['/api/ad-free/guest-confirm'])
+    expect(get('card-form')).toBeNull()
+  })
+
+  it('dos toques son un solo cobro, y mientras tanto no se abre otro pago', async () => {
+    const { get, root, guestFetch } = open()
+    await nextTick()
+    let answer!: (value: unknown) => void
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)))
+    const first = card.pay!({ token: 't' })
+    await expect(card.pay!({ token: 't' })).rejects.toThrow('busy')
+    get('ad-free-pay')!.click()
+    await vi.waitFor(() => expect(guestFetch).toHaveBeenCalledTimes(2))
+    answer({ status: 'approved', order })
+    await first
+    await nextTick()
+    expect(root.textContent).toContain('Falta un paso')
+    expect(guestFetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('sin clave pública o en dólares, el único botón es el de la página del medio de pago', async () => {
+    expect(mount({ plan: 'completo' }).get('ad-free-card')).toBeNull()
+    app.unmount()
+    expect(mount({ plan: 'completo', medio: 'paypal' }, false, 'k').get('ad-free-card')).toBeNull()
+    app.unmount()
+    expect(mount({ plan: 'completo' }, false, 'k').get('ad-free-card')).not.toBeNull()
+  })
+
+  it('el brazo decide qué oferta va arriba, salvo que el enlace ya lo diga', async () => {
+    apoyo.arm = 'b'
+    const text = async (query: Record<string, string>) => {
+      const { get } = mount(query)
+      await nextTick()
+      const shown = get('ad-free-founder')!.textContent!
+      app.unmount()
+      return shown
+    }
+    expect(await text({})).toContain('24 meses')
+    expect(await text({ periodo: 'mes', plan: 'lector', fundador: '1' })).toContain('al mes')
+    apoyo.arm = 'a'
+    expect(await text({})).toContain('al mes')
+  })
+})
 
 describe('Página de aportes', () => {
   it('muestra el precio elegido, mantiene las alternativas y no ofrece Lector por encima de Empresa', async () => {

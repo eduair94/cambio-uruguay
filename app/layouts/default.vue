@@ -259,6 +259,7 @@
     <Footer />
     <ClientOnly><LazyAuthDialog v-if="authDialogActivated" /></ClientOnly>
     <ClientOnly><LazyFirstStepDialog v-if="firstStepActivated" /></ClientOnly>
+    <ClientOnly><LazyApoyoDialog v-if="apoyoNeeded" /></ClientOnly>
     <ClientOnly><ExternalNavigationDialog /></ClientOnly>
 
     <!-- Memory Monitor for debugging (only shows in development) -->
@@ -403,6 +404,10 @@ watch(
   },
   { immediate: true }
 )
+
+// The notice for readers whose browser blocks the ads (composables/useApoyo.ts): its component is
+// only downloaded for them.
+const { needed: apoyoNeeded } = useApoyoNotice()
 
 function openPalette() {
   paletteActivated.value = true

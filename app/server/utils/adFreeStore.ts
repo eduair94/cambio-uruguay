@@ -17,6 +17,8 @@ import {
   empresaUntil,
   formatAdFreeAmount,
   isAdFreeActive,
+  monthsOf,
+  orderMonths,
   type AdFreeCurrency,
   type AdFreePlan,
   type AdFreeProvider,
@@ -39,7 +41,7 @@ export interface AdFreeDonationSummary {
   status: DonationStatus
   approvedAt: string | null
   createdAt: string
-  /** 1 for a monthly charge, 12 for a one-off donation. */
+  /** 1 for a monthly charge, 12 for a one-off donation, 24 for a one-off founder. */
   months: number
 }
 
@@ -145,7 +147,7 @@ export async function adFreeSummary(
       status: d.status,
       approvedAt: d.approvedAt ? new Date(d.approvedAt).toISOString() : null,
       createdAt: new Date(d.createdAt).toISOString(),
-      months: d.months === 1 ? 1 : 12,
+      months: monthsOf(d),
     })),
     subscriptions: subscriptions.map(s => ({
       orderId: s.orderId,
@@ -198,7 +200,8 @@ export async function applyProviderPayment(
         uid: order.uid,
         provider: p.provider,
         approvedAt: null,
-        months: p.months ?? 12,
+        // The time comes from the order the server wrote, never from the payment.
+        months: p.months ?? orderMonths(order),
         plan: p.plan ?? null,
       },
     },
@@ -329,8 +332,8 @@ async function notify(
   until: Date | null,
   kind: 'approved' | 'lost'
 ): Promise<void> {
-  // A first monthly charge may be a new founder: the counter the site shows reads again.
-  if (kind === 'approved' && p.months === 1) forgetFounderCount()
+  // Any payment may take (or a refund give back) a founder's spot: the counter reads again.
+  forgetFounderCount()
   const adminChatId = (useRuntimeConfig().telegram as { adminChatId?: string })?.adminChatId
   const provider = p.provider === 'mercadopago' ? 'Mercado Pago' : 'PayPal'
   if (adminChatId) {

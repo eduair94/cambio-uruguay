@@ -29,7 +29,8 @@ interface RunOptions {
 function run(opts: RunOptions = {}): { attrs: Record<string, string>; stored: string | null } {
   const attrs: Record<string, string> = {}
   let stored = opts.stored ?? null
-  const today = opts.today ?? '2026-12-10'
+  // A day inside every window of AB_TESTS.
+  const today = opts.today ?? '2027-01-05'
   const RealDate = Date
   class FakeDate extends RealDate {
     constructor() {
@@ -150,17 +151,14 @@ describe('utils/abTests', () => {
     expect(abProperties(assigned)).toEqual({ ab_jubilaciones: 'b', ab_seguimiento: 'a' })
   })
 
-  it('`npm run ab_report` (raíz) lee el registro como texto con esta forma', () => {
-    // scripts/oneoff/ab_report.ts no puede importar el app (ESM): lee este archivo con una
+  it('la raíz (`npm run ab_report` y `agent_plan`) lee el registro como texto con esta forma', () => {
+    // classes/abtests.ts no puede importar el app (ESM): lee este archivo con una
     // expresión. Si alguien cambia la forma de las entradas, la lectura se queda sin experimentos.
     const source = readFileSync(join(__dirname, '..', '..', 'utils', 'abTests.ts'), 'utf8')
     const block =
       /\{\s*id: '([a-z-]+)',\s*param: '([a-z_]+)',\s*startsOn: '(\d{4}-\d{2}-\d{2})',\s*endsOn: '(\d{4}-\d{2}-\d{2})',\s*what: '([^']+)',?\s*\}/g
     expect([...source.matchAll(block)].map(m => m[1])).toEqual(AB_TESTS.map(t => t.id))
-    const report = readFileSync(
-      join(__dirname, '..', '..', '..', 'scripts', 'oneoff', 'ab_report.ts'),
-      'utf8'
-    )
+    const report = readFileSync(join(__dirname, '..', '..', '..', 'classes', 'abtests.ts'), 'utf8')
     expect(report).toContain(block.source)
   })
 

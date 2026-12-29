@@ -5,8 +5,7 @@ import { adFreeOrderInfo } from '../../../utils/adFreeCheckout'
 import { AdFreeOrderModel } from '../../../models/AdFreeOrder'
 import { requireUser } from '../../../utils/auth'
 import { adFreeSummary, sessionIsComplimentary } from '../../../utils/adFreeStore'
-import { bestDonationStatus } from '../../../utils/adFreeMapping'
-import { reconcileOrder } from '../../../utils/adFreeReconcile'
+import { orderStatus } from '../../../utils/adFreeReconcile'
 import { connectDb } from '../../../utils/db'
 
 export default defineEventHandler(async event => {
@@ -28,9 +27,9 @@ export default defineEventHandler(async event => {
   // What the page needs for the GA4 `purchase` (value, currency); never a provider id.
   const orderInfo = adFreeOrderInfo(order)
   try {
-    const statuses = await reconcileOrder(order)
+    const status = await orderStatus(order)
     return {
-      status: bestDonationStatus(statuses),
+      status,
       order: orderInfo,
       summary: await adFreeSummary(uid, { complimentary }),
     }

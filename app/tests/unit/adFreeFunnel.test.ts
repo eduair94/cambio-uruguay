@@ -99,7 +99,7 @@ describe('GA4 ecommerce payload', () => {
     )
   })
 
-  it('only labels an explicit monthly founder choice, keeping its plan and fractional price', () => {
+  it('only labels an explicit founder choice, keeping its plan, period and fractional price', () => {
     const amount = AD_FREE_FOUNDER.price.USD
     const choice = { period: 'month', plan: 'lector' } as const
     expect(adFreeItems(amount, 'USD', { ...choice, founder: true })[0]).toMatchObject({
@@ -108,13 +108,16 @@ describe('GA4 ecommerce payload', () => {
       price: amount,
     })
     expect(adFreeItems(amount, 'USD', choice)[0]).not.toHaveProperty('item_category3')
-    expect(
-      adFreeItems(AD_FREE_PLAN_MIN.lector.USD, 'USD', {
-        ...choice,
-        period: 'once',
-        founder: true,
-      })[0]
-    ).not.toHaveProperty('item_category3')
+    const once = { ...choice, period: 'once' } as const
+    const price = AD_FREE_PLAN_MIN.lector.USD
+    expect(adFreeItems(price, 'USD', { ...once, founder: true })[0]).toMatchObject({
+      item_id: 'sin-anuncios-24-meses',
+      item_name: 'Navegá sin anuncios (24 meses)',
+      item_category2: 'pago-unico',
+      item_category3: 'fundador',
+      price,
+    })
+    expect(adFreeItems(price, 'USD', once)[0]).not.toHaveProperty('item_category3')
   })
 
   it('never passes arbitrary order fields or unknown variants on to analytics', () => {

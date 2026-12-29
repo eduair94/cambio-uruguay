@@ -11,7 +11,8 @@ Diseño: `docs/superpowers/specs/2026-11-23-sin-publicidad-design.md`. Planes y 
    «Pago sin cuenta»).
 2. `POST /api/me/ad-free/checkout` crea una orden en `adfreeorders` (APP DB) y le pide al proveedor
    una página de pago alojada: preferencia de Checkout Pro (Mercado Pago, UYU) u orden de la Orders
-   API v2 (PayPal, USD). El navegador va a esa página. Sin SDK de terceros en el sitio.
+   API v2 (PayPal, USD). El navegador va a esa página. Con tarjeta en pesos no hace falta salir: ver
+   «Tarjeta en la página».
 3. Al volver (`?orden=<id>`), la página llama `POST /api/me/ad-free/confirm`, que le PREGUNTA al
    proveedor (MP: `/v1/payments/search?external_reference=<orden>`; PayPal: la orden guardada, y la
    captura si quedó aprobada). Nunca se cree en la URL de vuelta.
@@ -131,6 +132,30 @@ requiere confirmar de nuevo.
   La serie anterior a este cambio agrupaba ambas modalidades como pago único.
 - Revisá también los errores de pago y las cancelaciones. Una suba de clics o de inicios de pago
   por sí sola no demuestra una mejora de ingresos.
+
+## Tarjeta en la página (desde el 30/12/2026)
+
+El pago único en pesos se hace con el formulario de Mercado Pago (Card Payment Brick) dentro de
+`/cuenta/sin-publicidad`, sin cuenta y sin salir del sitio. Saldo de Mercado Pago, Abitab y RedPagos
+siguen en su página, que también es el respaldo si el formulario no carga.
+
+1. `components/account/CardPayment.vue` baja `sdk.mercadopago.com/js/v2` recién al abrirse. La tarjeta se
+   escribe en marcos de Mercado Pago; el sitio recibe un token de un solo uso.
+2. `POST /api/me/ad-free/checkout` con `method: 'card'` crea la orden, sin pedir ninguna página.
+3. `POST /api/me/ad-free/card` (orden, token de reclamo si no hay cuenta, y lo que dio el formulario)
+   cobra con `/v1/payments`. **El monto es el de la orden.** La respuesta entra por
+   `applyProviderPayment`, como cualquier pago; el webhook llega después y no cambia nada.
+4. **Nunca dos cobros por una orden**: `takeCardAttempt` la toma con una escritura condicional por 60 s,
+   cada intento lleva su clave de idempotencia, y desde el segundo se le pregunta antes a Mercado Pago si
+   ya hay uno aprobado o pendiente. Si Mercado Pago no contesta, el estado es `unknown` y la página
+   vuelve a preguntar por la orden: no se dice «falló» de un cobro que puede existir.
+5. **Tarjetas robadas**: cinco intentos por orden, diez por hora por dirección, sesenta por hora por
+   proceso, y sólo desde el propio sitio.
+
+Configuración: `MERCADOPAGO_PUBLIC_KEY` (Credenciales de producción → Public Key de la MISMA aplicación
+que el Access Token). Es pública por diseño, viaja al navegador y no permite cobrar, así que puede ir como
+valor por defecto en `nuxt.config.ts`. Vacía, la página ofrece sólo la de Mercado Pago. El mensual sigue
+pidiendo cuenta y la página de Mercado Pago.
 
 ## Pago sin cuenta (desde el 9/12/2026)
 
@@ -255,6 +280,11 @@ Ley 17.250).
   en vez de $ 49 / US$ 2, para los primeros 100, hasta el 31/1/2027 a las 24:00 de Uruguay. El
   precio se mantiene mientras la suscripción siga viva; un aporte nuevo después de cancelar va al
   precio normal. US$ 1,50 y no US$ 1: la comisión fija de PayPal se come casi todo un dólar.
+- **También en un solo pago, desde el 30/12/2026** (`AD_FREE_FOUNDER_ONCE`): el pago único de Lector
+  ($ 199 / US$ 5, y cualquier monto libre por debajo de Completo) da **24 meses en vez de 12**. Comparte
+  los 100 lugares y el cierre. Los meses salen de la orden (`orderMonths`), se guardan en el aporte
+  (`months: 24`) y no cambian los umbrales de Completo y Empresa, que siguen sumando 12 meses. Cuál de
+  las dos ofertas va primero lo decide la prueba `apoyo` (`docs/app/APOYO_BLOQUEADOR.md`).
 - **Lugares**: uno se ocupa con el **primer cobro aprobado** de una orden `founder: true`, nunca con
   una orden abierta y abandonada (`server/utils/adFreeFounders.ts`). Quien cancela después conserva
   el lugar ocupado. Cuenta por proceso, recordada un minuto; el checkout cuenta en fresco y responde

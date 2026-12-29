@@ -23,7 +23,7 @@ export interface AdFreeDonationDoc {
   statusDetail: string | null
   /** Set the first time the payment is seen approved, never moved afterwards. */
   approvedAt: Date | null
-  /** 1 for a monthly charge of a subscription; 12 (or missing, before 2026-12-11) otherwise. */
+  /** 1 for a monthly charge, 24 for a one-off founder; 12 (or missing, before 2026-12-11) otherwise. */
   months: number
   /** The plan a monthly charge paid for (null for a one-off donation: its amount decides). */
   plan: AdFreePlan | null

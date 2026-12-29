@@ -28,7 +28,7 @@ export interface SubscriptionCharge {
   plan: AdFreePlan
 }
 
-function emailOf(raw: unknown): string | null {
+export function emailOf(raw: unknown): string | null {
   if (typeof raw !== 'string') return null
   const email = raw.trim().toLowerCase()
   // The newsletter's pattern: no two quantifiers that can trade characters (no backtracking).

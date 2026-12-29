@@ -6,7 +6,7 @@ import { AdFreeDonationModel } from '../models/AdFreeDonation'
 import { AdFreeOrderModel } from '../models/AdFreeOrder'
 import type { DonationStatus } from '../../utils/adFree'
 import { applyProviderPayment } from './adFreeStore'
-import { mapMpPayment, mapPpCapture } from './adFreeMapping'
+import { bestDonationStatus, mapMpPayment, mapPpCapture } from './adFreeMapping'
 import { reconcileSubscriptionOrder, type SubscriptionOrder } from './adFreeSubscriptions'
 import { getMpPayment, mpConfigured, searchMpPayments } from './mercadoPago'
 import { ppConfigured, reconcilePpOrder } from './paypal'
@@ -56,6 +56,46 @@ export async function reconcileOrder(order: ReconcilableOrder): Promise<Donation
   return statuses
 }
 
+/**
+ * What an order's payments add up to. For a card order the ledger speaks last: the charge's own answer
+ * and the webhook write there, and the provider's search may not list the payment yet.
+ */
+export async function chargedStatus(
+  order: ReconcilableOrder & Pick<AdFreeOrderDoc, 'method'>
+): Promise<DonationStatus | 'none'> {
+  if (order.method !== 'card') return bestDonationStatus(await reconcileOrder(order))
+  const ledger = async () =>
+    bestDonationStatus(
+      (await AdFreeDonationModel.find({ orderId: order._id }, { status: 1 }).lean()).map(
+        d => d.status
+      )
+    )
+  const known = await ledger()
+  if (known === 'approved') return known
+  await reconcileOrder(order)
+  return ledger()
+}
+
+/**
+ * The answer for whoever asks about an order. A card order with a charge nobody answered is
+ * `unknown`, never «rejected» because of an earlier attempt. The lock is read BEFORE the payments: it
+ * is freed after they are written, so a free lock means they are all there.
+ */
+export async function orderStatus(
+  order: ReconcilableOrder & Pick<AdFreeOrderDoc, 'method'>
+): Promise<DonationStatus | 'none' | 'unknown'> {
+  if (order.method !== 'card') return chargedStatus(order)
+  const now = await AdFreeOrderModel.findById(order._id, {
+    cardLockedUntil: 1,
+    cardAttempts: 1,
+  }).lean()
+  const status = await chargedStatus(order)
+  if (status === 'approved' || status === 'pending') return status
+  if (now?.cardLockedUntil && now.cardLockedUntil.getTime() > Date.now()) return 'unknown'
+  // Tried, answered and nothing in the ledger: Mercado Pago refused the request itself.
+  return status === 'none' && now?.cardAttempts ? 'rejected' : status
+}
+
 const RECENT_MS = 3 * 86_400_000
 const RECHECK_MS = 2 * 60_000
 const SETTLED: DonationStatus[] = ['approved', 'refunded', 'charged_back']
@@ -70,9 +110,12 @@ export async function reconcileRecentOrders(uid: string): Promise<void> {
   const orders = await AdFreeOrderModel.find(
     {
       uid,
-      providerRef: { $ne: null },
       createdAt: { $gte: new Date(now - RECENT_MS) },
-      $or: [{ checkedAt: null }, { checkedAt: { $lt: new Date(now - RECHECK_MS) } }],
+      $and: [
+        // A card order has no provider page: it is worth asking about once a charge was tried.
+        { $or: [{ providerRef: { $ne: null } }, { cardAttempts: { $gt: 0 } }] },
+        { $or: [{ checkedAt: null }, { checkedAt: { $lt: new Date(now - RECHECK_MS) } }] },
+      ],
     },
     RECONCILE_FIELDS
   )

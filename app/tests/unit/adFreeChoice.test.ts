@@ -54,6 +54,7 @@ describe('Elección del aporte', () => {
             period: 'once',
             plan: oneTimeChoice ?? null,
             founder: false,
+            months: 12,
           })
         }
       }
@@ -84,6 +85,7 @@ describe('Elección del aporte', () => {
       plan: 'lector',
       founder: true,
       period: 'month',
+      months: 1,
     })
   })
 })
