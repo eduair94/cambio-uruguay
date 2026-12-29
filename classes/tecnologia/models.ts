@@ -279,8 +279,8 @@ function projectorModel(title: string): TecnologiaModel | null {
 // -------------------------------------------------------------------------------------- cuatriciclos
 
 const QUAD_BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\bcf ?moto\b|\b[cuz]force ?\d*\b/, "CFMoto"],
-  [/\bcan ?am\b/, "Can-Am"],
+  [/\bcf[ -]?moto\b|\b[cuz]force ?\d*\b/, "CFMoto"],
+  [/\bcan[ -]?am\b/, "Can-Am"],
   [/\bhonda\b|\btrx ?\d+\w*\b|\bfourtrax\b/, "Honda"],
   [/\bkawasaki\b|\bbrute force\b/, "Kawasaki"],
   [/\bpolaris\b|\bsportsman\b|\brzr ?\d*\b/, "Polaris"],
@@ -322,7 +322,7 @@ const QUAD_LINES: ReadonlyArray<readonly [RegExp, string, string]> = [
 
 /** «Wildcat 1000 no Can Am Cfmoto Kawasaki»: what it says it is not, to come up in more searches. */
 const quadBrand = (title: string): string | null =>
-  brandIn(title.replace(/\bno (?:can ?am|cf ?moto|kawasaki|honda|polaris|yamaha|hisun|terr?ixx?|teryx)\b.*/, ""), QUAD_BRANDS);
+  brandIn(title.replace(/\bno (?:can[ -]?am|cf[ -]?moto|kawasaki|honda|polaris|yamaha|hisun|terr?ixx?|teryx)\b.*/, ""), QUAD_BRANDS);
 
 function quadModel(title: string): TecnologiaModel | null {
   const brand = quadBrand(title);

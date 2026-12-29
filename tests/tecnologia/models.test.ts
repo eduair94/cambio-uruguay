@@ -21,6 +21,7 @@ describe("tecnología: the model a title names", () => {
     ["cuatriciclo", "Honda Trx 420 Fe 4x4 2025 0km", "Honda TRX 420"],
     ["cuatriciclo", "Nuevo Cfmoto Uforce 1000 Pro 100% Financiado Sin Intereses", "CFMoto UForce 1000"],
     ["cuatriciclo", "Can Am Outlander Max Dps 700", "Can-Am Outlander 700"],
+    ["cuatriciclo", "Cuatriciclo Can-Am Outlander 570", "Can-Am Outlander 570"],
     ["cuatriciclo", "Cuatriciclo Kymco Mxu 700i Le Eps", "Kymco MXU 700"],
     ["cuatriciclo", "Cuatri Verado Racing 250", "Verado Racing 250"],
   ])("%s: %s → %s", (category, title, label) => {

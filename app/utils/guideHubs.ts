@@ -1267,6 +1267,11 @@ const hubs: readonly GuideHub[] = [
         to: '/motos-usadas-uruguay',
       },
       {
+        label: 'Cuatriciclos',
+        description: 'Cuatriciclos, UTV e infantiles, nuevos y usados, por modelo y cilindrada.',
+        to: '/cuatriciclos-uruguay',
+      },
+      {
         label: 'El mercado de motos usadas',
         description:
           'Qué cilindrada y qué marca se ofrece, cuánto pierde por año cada modelo y qué compra cada presupuesto.',
@@ -1548,12 +1553,12 @@ const hubs: readonly GuideHub[] = [
         to: '/herramientas/calculadora-aguinaldo',
       },
       {
-        label: 'Calculadora de licencia y salario vacacional',
+        label: 'Licencia y salario vacacional',
         description: 'Cuántos días generaste y cuánto te tienen que pagar antes de salir.',
         to: '/herramientas/calculadora-licencia-y-salario-vacacional',
       },
       {
-        label: 'Calculadora del subsidio por enfermedad',
+        label: 'Subsidio por enfermedad',
         description: 'Cuánto paga el BPS por los días certificados.',
         to: '/herramientas/calculadora-subsidio-por-enfermedad',
       },
@@ -1849,7 +1854,7 @@ const hubs: readonly GuideHub[] = [
         to: '/letras-de-regulacion-monetaria-uruguay',
       },
       {
-        label: 'Calculadora de impuestos a inversiones',
+        label: 'Impuestos a las inversiones',
         description: 'El IRPF de tus rentas de capital.',
         to: '/herramientas/calculadora-impuestos-inversiones',
       },

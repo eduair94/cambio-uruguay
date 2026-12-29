@@ -30,6 +30,15 @@ describe("tecnología: rows", () => {
     expect(belowTecnologiaFloor(row(), USD)).toBe(false);
   });
 
+  it("keeps out a quad whose currency was only deduced, and whatever a shop catalogue brings", () => {
+    const quad = { category: "cuatriciclo", variant: "cuatriciclo", title: "Cuatriciclo Honda Trx 420", priceUyu: 300_000, source: "facebook" as const };
+    expect(enrichTecnologiaRow(row(quad), USD)).toMatchObject({ modelLabel: "Honda TRX 420" });
+    expect(enrichTecnologiaRow(row({ ...quad, currencyInferred: true }), USD)).toBeNull();
+    expect(enrichTecnologiaRow(row({ ...quad, source: "store" }), USD)).toBeNull();
+    // The other directories keep theirs.
+    expect(enrichTecnologiaRow(row({ currencyInferred: true, source: "store" }), USD)).not.toBeNull();
+  });
+
   it("adds the model, the brand it settles and what the title says", () => {
     expect(enrichTecnologiaRow(row(), USD)).toMatchObject({
       model: "playstation-5-slim-digital",

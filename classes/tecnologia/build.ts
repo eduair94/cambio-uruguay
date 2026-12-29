@@ -39,6 +39,14 @@ export const TECNOLOGIA_FLOOR_USD: Readonly<Record<string, Readonly<Record<strin
   cuatriciclo: { infantil: 200, cuatriciclo: 200, utv: 1500 },
 };
 
+/**
+ * A quad has no safe guess: next to machines of US$ 9.000 every price of a toy or a tyre in pesos reads as
+ * dollars, so an advert whose currency was deduced from the amount stays out. Nor does a shop sell them:
+ * what a shop catalogue brings here is something else.
+ */
+const notAQuadPrice = (row: Pick<EquiparListingRow, "category" | "source" | "currencyInferred">): boolean =>
+  row.category === "cuatriciclo" && (Boolean(row.currencyInferred) || row.source === "store");
+
 export function belowTecnologiaFloor(row: Pick<EquiparListingRow, "category" | "variant" | "priceUyu">, usdUyu: number): boolean {
   const floor = TECNOLOGIA_FLOOR_USD[row.category]?.[row.variant];
   return floor !== undefined && row.priceUyu / usdUyu < floor;
@@ -46,7 +54,7 @@ export function belowTecnologiaFloor(row: Pick<EquiparListingRow, "category" | "
 
 /** The row with its model, its brand and what its title says; null under the price floor. */
 export function enrichTecnologiaRow(row: EquiparListingRow, usdUyu: number): TecnologiaListingRow | null {
-  if (belowTecnologiaFloor(row, usdUyu)) return null;
+  if (belowTecnologiaFloor(row, usdUyu) || notAQuadPrice(row)) return null;
   const model = tecnologiaModel(row.category, row.title);
   // Mercado Libre's card brings no brand and a shop often declares itself: the model settles it.
   const brand = model?.brand ?? tecnologiaBrand(row.category, row.title) ?? (row.brandKey === norm(row.sellerName) ? "" : row.brand);

@@ -6842,6 +6842,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'computadoras-usadas-uruguay/[busqueda]': 'consumer',
   'laptops-usadas-uruguay/[busqueda]': 'consumer',
   'cortadoras-de-cesped-uruguay/[busqueda]': 'consumer',
+  'cuatriciclos-uruguay/[busqueda]': 'cars',
   'consolas-uruguay/[busqueda]': 'consumer',
   'tablets-uruguay/[busqueda]': 'consumer',
   'monitores-uruguay/[busqueda]': 'consumer',

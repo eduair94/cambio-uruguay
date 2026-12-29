@@ -1059,6 +1059,10 @@
           "label": "Motos usadas"
         },
         {
+          "to": "/cuatriciclos-uruguay",
+          "label": "Cuatriciclos"
+        },
+        {
           "to": "/motos-usadas-uruguay/mercado",
           "label": "El mercado de motos usadas"
         },
@@ -1274,11 +1278,11 @@
         },
         {
           "to": "/herramientas/calculadora-licencia-y-salario-vacacional",
-          "label": "Calculadora de licencia y salario vacacional"
+          "label": "Licencia y salario vacacional"
         },
         {
           "to": "/herramientas/calculadora-subsidio-por-enfermedad",
-          "label": "Calculadora del subsidio por enfermedad"
+          "label": "Subsidio por enfermedad"
         },
         {
           "to": "/seguro-de-paro-uruguay",
@@ -1512,7 +1516,7 @@
         },
         {
           "to": "/herramientas/calculadora-impuestos-inversiones",
-          "label": "Calculadora de impuestos a inversiones"
+          "label": "Impuestos a las inversiones"
         },
         {
           "to": "/cuenta-remunerada-uruguay",

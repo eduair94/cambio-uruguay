@@ -296,26 +296,42 @@ const PROYECTORES: EquiparCategory = {
 
 /** Side by sides: a seat, a wheel and often a cargo box. */
 const UTV =
-  /\b(?:utvs?|side by side|uforce ?\d*|zforce ?\d*|maverick|defender|commander|teryx|ter+ix+|mule|rzr ?\d*|ranger|general|pioneer|freelander|wildcat|fugleman|villain|arenero|cf ?moto (?:u6|u10|z10|625))\b/;
+  /\b(?:utvs?|side[ -]by[ -]side|uforce ?\d*|zforce ?\d*|maverick|defender|commander|teryx|ter+ix+|mule|rzr ?\d*|ranger|polaris general|pioneer|freelander|wildcat|fugleman|villain|arenero|cf[ -]?moto (?:u6|u10|z10|625))\b/;
 /**
  * Half of them never say «cuatriciclo»: they are a make and a model («Honda Trx 420 Fa2»). A model that
  * is also something else — a Jeep Rubicon, a Land Rover Defender, a Pioneer stereo — needs its make.
  */
 const CUATRICICLO_INCLUDE = union(
-  /\b(?:cuatri[cs]iclos?|cuatris?|cuadriciclos?|quads?|atv|utvs?|side by side|arenero)\b/,
+  /\b(?:cuatri[cs]iclos?|cuatris?|cuadriciclos?|atvs?|utvs?|side[ -]by[ -]side|arenero)\b/,
   /\b(?:brute force|terr?ixx?|teryx|sportsman|rzr ?\d*|fourtrax|trx ?\d{2,3}\w*|cforce ?\w*|uforce ?\d*|zforce ?\d*|4 ?track|x ?wolf|hisun|landforce)\b/,
-  /\bcan ?am (?:outlander|renegade|maverick|defender|commander|ds)\b/,
+  /\bcan[ -]?am (?:outlander|renegade|maverick|defender|commander|ds)\b/,
   /\bpolaris (?:ranger|general|scrambler|phoenix|outlaw|ace)\b/,
   /\bhonda (?:rancher|rubicon|foreman|recc?on|rincon|pioneer)\b/,
   /\bkawasaki (?:\d{3} )?(?:mule|kvf|kfx|prai?rie|praire|bayou)\b/,
   /\byamaha (?:raptor|grizzly|kodiak|yfm|yfz|banshee|warrior|blaster|wolverine|viking)\b/,
   /\bsuzuki (?:king ?quad|ltz|ltr|lta|ozark|quadsport)\b/,
-  /\bcf ?moto (?:u6|u10|z10|goes|x\d|625)\b/,
+  /\bcf[ -]?moto (?:u6|u10|z10|goes|x\d|625)\b/,
   /\bkymco (?:mxu|mongoose|uxv)\b/,
   /\bzanella fx ?\d+\b/,
   /\bverado (?:racing|pitbull|farm)\b/,
   /\bsegway (?:fugleman|villain|snarler)\b/,
   /\barctic cat\b/
+);
+
+/** Not a working quad for sale. A trade-in, a fresh service or spare parts in the box do not disqualify it. */
+const CUATRICICLO_NOT_FOR_SALE =
+  /\b(?:alquiler|alquilo|compro|busco|reparacion(?:es)?|servicio tecnico|no funciona|no anda|no prende|no enciende|(?<!sin )fallas?|reparar|para piezas|por partes|para desarme|chatarra|danad[oa]|juguetes?|miniatura|llavero|stickers?|calcomania|vinilo)\b|^permuto\b/;
+/** What may go before a part: «Vendo cubiertas…», «4 cubiertas…». */
+const QUAD_PART_LEAD = "(?:(?:vendo|se vende|venta|oferta|liquido|remato|juego|par|de|nuev[oa]s?|usad[oa]s?|original(?:es)?|combo|x|\\d+) )*";
+/**
+ * Battery toys. A real quad also says «arranque eléctrico» and «batería nueva», and a farm UTV may be
+ * electric: an electric one with no engine size is a toy.
+ */
+const QUAD_TOY = union(
+  /\b(?:6|12|24|36) ?(?:v|volts?|voltios)\b|\bbaterias?\b(?! nueva)|\bpilas?\b|\bpower wheels\b|\bmusica\b/,
+  /^(?!.*\b(?:utvs?|\d{2,4} ?cc|polaris ranger|cf[ -]?moto)\b).*(?<!arranque |encendido |guinche |winche |winch )\belectric[oa]s?\b/,
+  /\b(?:pata pata|a pedal(?:es)?|pedalero|control remoto|radio control|rc|a escala|escala 1|coleccion|hot ?wheels|lego|playmobil|andador|buggy|karting|kart|peluche|disfraz|remera)\b/,
+  /\b(?:infantil|nin[oa]s?)\b.*(?<!arranque |encendido )\belectric[oa]|(?<!arranque |encendido )\belectric[oa]\b.*\b(?:infantil|nin[oa]s?)\b/
 );
 
 const CUATRICICLOS: EquiparCategory = {
@@ -335,14 +351,12 @@ const CUATRICICLOS: EquiparCategory = {
   ],
   include: CUATRICICLO_INCLUDE,
   titleExclude: union(
-    NOT_FOR_SALE,
-    opens(
-      `${ACCESORIO_ABRE}|trailer|trailers|carro|acoplado|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|goma|gomas|camara|llanta|llantas|rueda|ruedas|rampa|rampas|guinche|winch|malacate|carburador|escape|cano|tanque|amortiguador|amortiguadores|horquilla|motor|caja|cadena|corona|filtro|filtros|aceite|carenado|carenados|plastico|plasticos|paragolpe|paragolpes|defensa|parrilla|baul|asiento|manillar|manubrio|manopla|manoplas|guantes|botas|campera|equipo|lona|pala|arado|rastra|optica|farol|faro|luz|luces|led|cdi|bobina|bujia|arranque|burro|disco|discos|pastilla|pastillas|zapatas|tensor|correa|semieje|homocinetica|radiador|calcos|calco`
+    CUATRICICLO_NOT_FOR_SALE,
+    new RegExp(
+      `^${QUAD_PART_LEAD}(?:${ACCESORIO_ABRE}|trailer|trailers|carro|acoplado|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|goma|gomas|camara|llanta|llantas|rueda|ruedas|rampa|rampas|guinche|winch|malacate|carburador|escape|cano|tanque|amortiguador|amortiguadores|horquilla|motor|caja|cadena|corona|filtro|filtros|aceite|carenado|carenados|plastico|plasticos|paragolpe|paragolpes|defensa|parrilla|baul|asiento|manillar|manubrio|manopla|manoplas|guantes|botas|campera|equipo|lona|pala|arado|rastra|optica|farol|faro|luz|luces|led|cdi|bobina|bujia|arranque|burro|disco|discos|pastilla|pastillas|zapatas|tensor|correa|semieje|homocinetica|radiador|calcos|calco|repuesto|repuestos|eje|ejes|diferencial|fumigadora|piston|cilindro|culata|ruleman|rulemanes|tijera)\\b`
     ),
     /\bpara (?:(?:tu|el|un|moto|motos|autos?) (?:y )?)*(?:cuatri\w*|atv|utv|quad)\b/,
-    // Toys: battery, pedals, scale models. A farm UTV may be electric; a child's electric one is a toy.
-    /\b(?:6|12|24) ?v\b|\b(?:a bateria|bateria recargable|pata pata|a pedal(?:es)?|pedalero|control remoto|radio control|rc|a escala|escala 1|coleccion|hot ?wheels|lego|playmobil|andador|buggy|karting|kart|peluche|disfraz|remera)\b/,
-    /\b(?:electric[oa].*\b(?:infantil|nin[oa]s?)|(?:infantil|nin[oa]s?).*electric[oa])\b/
+    QUAD_TOY
   ),
   skipSharedVeto: true,
   urlHint: /(cuatriciclo|utv|atv)/i,
