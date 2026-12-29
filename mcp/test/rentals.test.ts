@@ -146,6 +146,20 @@ describe("geocodeAddress", () => {
     await expect(geocodeAddress(site, { address: "asdkjh qwe" })).rejects.toThrow(/nombre del lugar/);
   });
 
+  it.each([
+    ["Colonia", undefined, "Colonia del Sacramento"],
+    ["departamento de San José", undefined, "San José de Mayo"],
+    ["Río Negro, Uruguay", undefined, "Fray Bentos, Río Negro"],
+    ["Flores", "Flores", "Trinidad, Flores"],
+    ["Rivera", undefined, "Rivera"],
+    ["Colonia 1234", "Montevideo", "Colonia 1234, Montevideo"],
+  ])("looks for the capital when the place is a whole department: %s", async (address, department, asked) => {
+    const place = { formatted_address: "x", types: ["locality"], geometry: { location: { lat: -34, lng: -57 } } };
+    const { site, calls } = fakeSite({ "https://google-maps-proxy.checkleaked.cc/geocode": { status: "OK", results: [place] } });
+    await geocodeAddress(site, { address, department });
+    expect(calls[0]!.query).toMatchObject({ address: asked });
+  });
+
   it("explains how to retry when nothing matches", async () => {
     const { site } = fakeSite({ "https://google-maps-proxy.checkleaked.cc/geocode": { status: "ZERO_RESULTS", results: [] } });
     await expect(geocodeAddress(site, { address: "Lugar inexistente" })).rejects.toThrow(/nombre del lugar/);

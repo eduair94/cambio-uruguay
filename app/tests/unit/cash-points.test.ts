@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseBcuCsv } from '../../server/utils/cashPoints'
+import { dropMisplaced, parseBcuCsv } from '../../server/utils/cashPoints'
 
 const HEADER =
   'Codigo;Tipo;CodigoPunto;Nombre;Ubicacion - Latitud;Ubicacion - Longitud;Direccion;Barrio;Depto;Pais;Telefonos;Horario;Servicios;RUT;Ref'
@@ -46,5 +46,43 @@ describe('parseBcuCsv', () => {
   it('returns empty for header-only or blank input', () => {
     expect(parseBcuCsv(HEADER, 'abitab', 'Abitab')).toEqual([])
     expect(parseBcuCsv('', 'abitab', 'Abitab')).toEqual([])
+  })
+})
+
+// Rows of the institutions' own files, as they were on 2026-12-28.
+describe('dropMisplaced', () => {
+  const points = (...rows: string[]) => parseBcuCsv([HEADER, ...rows].join('\n'), 'gales', 'Gales')
+  const kept = (...rows: string[]) => dropMisplaced(points(...rows)).map(p => p.name)
+
+  it('drops a pin that belongs to a branch in another department', () => {
+    expect(
+      kept(
+        '1;PTO;16;CHUY EN RIVERA;-30.90304;-55.54211;AVDA BRASIL S/N;CHUY;RO;UY;;;;',
+        '1;PTO;13;RIVERA EN TRINIDAD;-33.51147;-56.9015;SARANDI 301;RIVERA;RV;UY;;;;',
+        '1;PTO;20;CARRASCO;-34.88027;-56.07538;AVDA ITALIA 6958;CARRASCO;MO ;UY;;;;'
+      )
+    ).toEqual(['CARRASCO'])
+  })
+
+  it('keeps the pin when another outlet of the town is next to it: the department was wrong', () => {
+    const bellaUnion =
+      '1;PTO;2;CON CODIGO MAL;-30.260342;-57.600865;AVDA ARTIGAS 901;BELLA UNION;CA;UY;;;;'
+    expect(kept(bellaUnion)).toEqual([])
+    expect(
+      kept(
+        bellaUnion,
+        '1;PTO;3;VECINA;-30.2611;-57.5989;18 de Julio 1;CENTRO - Bella Unión;AR;UY;;;;'
+      )
+    ).toEqual(['CON CODIGO MAL', 'VECINA'])
+  })
+
+  it('does not let two wrong pins vouch for each other', () => {
+    const wrong = (id: number) =>
+      `1;PTO;${id};MAL ${id};-33.52044;-56.90245;18 DE JULIO 773;SAN CARLOS;MA;UY;;;;`
+    expect(kept(wrong(1), wrong(2))).toEqual([])
+  })
+
+  it('keeps a row whose department code is unknown', () => {
+    expect(kept('1;PTO;5;SIN CODIGO;-34.9;-56.18;Calle 1;CENTRO;XX;UY;;;;')).toEqual(['SIN CODIGO'])
   })
 })
