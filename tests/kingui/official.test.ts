@@ -492,6 +492,30 @@ describe("la evidencia que junta el job", () => {
     expect(evidence.links!.get("https://goo.gl/maps/eGE5XQUCkxHy37js6")).toEqual({ lat: -34.9117, lng: -56.1497 });
   });
 
+  it("con Google caído no anota «no se encontró»: la dirección se vuelve a pedir en la corrida que viene", async () => {
+    const garnie = brand(
+      "Garnié",
+      [point("Arenal Grande 2123, 11800 Montevideo, Departamento de Montevideo", -34.8885, -56.1795)],
+      [offer("elpais", "https://www.clubelpais.com.uy/comercio/garnie/")],
+    );
+    const collect = async (geocode: () => Promise<unknown>) =>
+      collectOfficialEvidence([garnie], {
+        pauseMs: 0,
+        fetchRobots: async () => "",
+        fetchHtml: async () => '<span class="lugar-comercio">Juan Carlos Gómez 1386</span><span class="telefono-comercio">2915 0000</span>',
+        geocode,
+        now: new Date("2026-12-21T12:00:00Z"),
+      });
+    const known = await collect(async () => null);
+    expect(known.report.geocodes.asked).toBeGreaterThan(0);
+    expect(Object.keys(known.cache.geocodes)).toHaveLength(known.report.geocodes.asked);
+    const down = await collect(async () => {
+      throw new Error("geocoder: HTTP 503");
+    });
+    expect(down.report.geocodes.asked).toBeGreaterThan(0);
+    expect(down.cache.geocodes).toEqual({});
+  });
+
   it("el punto de un enlace largo de Maps sale del lugar, no del encuadre", () => {
     expect(
       pointOfMapsUrl("https://www.google.com/maps/place/X/@-34.90,-56.10,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d-34.9117!4d-56.1497"),

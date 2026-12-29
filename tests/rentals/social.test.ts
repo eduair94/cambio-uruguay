@@ -45,7 +45,7 @@ const igPost = (id: string, text: string, createTime = 1790119737) => ({ source:
 describe("processPosts", () => {
   it("drops posts older than the window, rejects by caption, geocodes a new corner once and remembers url, author and image", async () => {
     const geocode = vi.fn(async () => ({ point: { latitude: -34.91, longitude: -56.15, address: "Charrúa & Luis Ponce" }, query: "q", tried: 1 }));
-    const ctx = { usdUyu: 40, observedAt: "2026-09-24T05:00:00.000Z", minCreateTime: 1790000000, geocodeBudget: { remaining: 5 }, geocode, locateZone: () => "8" };
+    const ctx = { usdUyu: 40, observedAt: "2026-09-24T05:00:00.000Z", minCreateTime: 1790000000, geocode, locateZone: () => "8" };
     const { processed, counts } = await processPosts([
       igPost("A", "Alquiler 1 dormitorio en Pocitos 📍 Charrúa y Luis Ponce — Pocitos $27.500"),
       igPost("B", "⛔️NO DISPONIBLE⛔️ Alquiler en Pocitos $20.000"),

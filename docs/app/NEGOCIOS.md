@@ -18,29 +18,24 @@ publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/202
    (`accept`, `reject`; también entra el que Google marca con el `type` del rubro) y qué servicios tiene, cada uno con las palabras que lo prueban (`proof`), las que alcanzan
    en el nombre (`name`) y, si admite precio, la banda en pesos fuera de la que un monto es un error (`band`).
 2. Su espejo con los textos en `app/utils/negociosRubros.ts`. `negociosRubrosParity.test.ts` exige las mismas claves.
-3. `node dist/sync_negocios.js --dry-run --refresh --rubro=<x> --json=<archivo>` **gasta cupo de Google** (400 a
+3. `node dist/sync_negocios.js --dry-run --refresh --rubro=<x> --json=<archivo>` le pregunta a Google (400 a
    900 pedidos) y no escribe. Mirar qué quedó afuera antes de publicar.
 
-Con diez rubros el cupo del mes (4.000 búsquedas) queda justo: un rubro toca a los 33 días (eran 26 con ocho, hasta el
-29/12/2026) y, si el cupo ya se gastó, espera al mes siguiente. Dentistas, con dos palabras, gastó unos 1.300 pedidos en
-llenarse; `negocios.test.ts` corre un año con peluquerías y barberías a 2.500 y 1.500 y el más viejo llega a 61 días. Si
-al llenarse gastan más que eso (el registro del job lo dice), hay que espaciarlas.
-Otro más pide subir `SWEEP_EVERY_DAYS`, y con él `PUBLISH_DAYS` y el aviso de `classes/freshness/registry.ts`.
-**Los publicados se releen antes de llenar un rubro nuevo** (`dueRubro`): el cupo es uno solo, y un rubro grande
-que se llena primero deja a los demás sin fecha hasta el mes siguiente. Por eso el nuevo puede tardar uno o dos meses en
-completarse; mientras no tenga ninguno publicado, su página lo dice, va `noindex` y los otros rubros no la enlazan.
+El rubro nuevo se llena en la corrida siguiente, detrás de los publicados que toque releer (`dueRubro`): si el reloj de
+la corrida no alcanza, el que espera es el nuevo. Mientras no tenga ninguno publicado, su página lo dice, va `noindex` y
+los otros rubros no la enlazan.
 
 ## El job
 
 `currency-negocios`, todos los días a las 05:22 UTC (`sync_negocios.ts` → `classes/negocios/run.ts`). En orden:
 
-1. **Un barrido**, si a algún rubro le toca (33 días). Google muestra 60 resultados como mucho por búsqueda: el país se
+1. **Un barrido** por cada rubro al que le toca (30 días). Google muestra 60 resultados como mucho por búsqueda: el país se
    cubre con cuadrados que se parten en cuatro donde hay más, y los cuadrados que sirvieron quedan de plan para la vez
    siguiente (`sweep.ts`). Se busca por **palabra** y no por el tipo de Google, que la
-   mayoría de los negocios no tiene (ver «Medido»). El primer llenado son unas 5.000 consultas y se reparte a 650 por
-   día, en el orden de `RUBROS`: lo encontrado se publica mientras el rubro se completa. Después, un rubro por día.
+   mayoría de los negocios no tiene (ver «Medido»). El primer llenado son unas 5.000 consultas, en
+   el orden de `RUBROS`: lo encontrado se publica mientras el rubro se completa.
 2. **Fichas** (sitio web, horario, teléfono y referencia de la foto): primero los que faltaron en el barrido, después los nunca mirados, en el orden de
-   `RUBROS` y de más a menos opiniones. 600 por corrida, una vez cada 90 días por negocio. Al que tiene 3 opiniones o
+   `RUBROS` y de más a menos opiniones. Todas las que falten, una vez cada 90 días por negocio. Al que tiene 3 opiniones o
    más se le piden en el mismo pedido las que Google muestra primero, cinco como mucho.
 3. **WhatsApp** (`whatsapp.ts`): le pregunta al WhatsApp Checker, de a 250, si el teléfono de cada ficha tiene. Ver
    «Contactar».
@@ -54,20 +49,18 @@ completarse; mientras no tenga ninguno publicado, su página lo dice, va `noinde
 7. **Publica** un documento por rubro en `businessdirectories`, también apenas termina un barrido.
 
 Los perfiles de WhatsApp se leen de a uno mientras corren los pasos 4 a 6. Una ficha leída antes del 28/12/2026 no tiene
-foto ni teléfono: se relee sola, dentro del mismo tope del mes, así que las fotos y los WhatsApp aparecen de a poco.
+foto ni teléfono: se relee sola.
 
 `classes/freshness/registry.ts` vigila cada rubro: avisa si el directorio lleva 3 días sin escribirse o un rubro, 66 sin
 releerse de Google.
 
 Reglas:
 
-- **Los topes del mes viven en la base y se reservan antes de pedir**: 4.000 búsquedas (650 por día) y 3.000 fichas. El cupo gratis
-  de Google (5.000 de cada una) lo comparten residenciales, armadores y desarmaderos. Sitio y horario son un extra
-  de la ficha con 1.000 gratis por mes y US$ 3 cada mil después; las opiniones, otro con 1.000 gratis y US$ 5 cada mil.
-  En el peor mes, unos US$ 16. En diciembre de 2026 el tope es menor (`LEFT_IN_MONTH`): el relevamiento de prueba ya
-  había gastado parte del cupo gratis.
-- El proxy (`google-maps-proxy.checkleaked.cc`, `:2221` en el VPS) pide todo con UNA clave de Google (al 29/12/2026): subir
-  los topes de `run.ts` se cobra. `prepareStore` deja un solo documento de topes y crea su índice único antes de contar.
+- **Google no tiene tope** (regla del dueño, 29/12/2026, para todo el sitio): la clave del proxy
+  (`google-maps-proxy.checkleaked.cc`, `:2221` en el VPS) es de uso ilimitado. Ni por mes, ni por día, ni por corrida. Lo
+  único que corta es el reloj de la corrida (45 minutos) o que Google no conteste: lo que falta sigue al otro día.
+- Los topes que quedan son de Claude (`READINGS_PER_DAY`), que sale del plan del dueño. `prepareStore` deja un solo
+  documento de estado y crea su índice único antes de contar.
 - **Cada respuesta se guarda apenas llega.** Una corrida cortada sigue donde quedó.
 - **No verlo no es que cerró.** Al que falta en un barrido completo se lo busca por su id; sale si Google lo da por
   cerrado, o a los 70 días sin verse (`PUBLISH_DAYS`).
@@ -166,9 +159,7 @@ directorios: guardar, ocultar, repaso de a uno y la **vista rápida** con anteri
   cliente no se usa. El job guarda la referencia y no la imagen. `/api/negocios/<rubro>/foto/<slug>.jpg` se la pide a
   Google la primera vez que alguien la mira y guarda la copia 24 horas (`placephotos`). Si ninguno de la lista tiene
   foto, no queda el hueco.
-- **Topes de fotos** (`negocioPhoto.ts`): 200 por día y 3.000 por mes en todo el sitio. Con 1.000 gratis y US$ 7 cada mil
-  después, el peor mes sale unos US$ 14. Al llegar al tope la tarjeta queda sin foto hasta el otro día. Una misma
-  persona puede pedir 60 fotos nuevas por hora; las que ya tienen copia no cuentan.
+- Las fotos (`negocioPhoto.ts`) no tienen tope: ni del sitio ni por visitante.
 - Una referencia que Google ya no reconoce se borra, y el job relee esa ficha.
 
 ## Contactar

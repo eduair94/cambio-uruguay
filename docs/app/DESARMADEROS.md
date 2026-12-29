@@ -29,7 +29,7 @@ Colección `desarmaderossnapshots` (APP DB), un documento `key: "uy"`. La sirve 
 
 - **No guarda el teléfono.** «Ver teléfono» consulta Place Details en vivo
   (`app/server/utils/googlePlaceContact.ts`, compartido con armadores), sólo para los place ids
-  publicados, con 10 consultas por minuto por IP y 60 en total.
+  publicados, con 10 consultas por minuto por visitante y sin tope del sitio.
 - **No recomienda ni verifica.** El orden por defecto es la cantidad de reseñas, no el puntaje. Las
   reseñas de Google no van en el schema.org.
 - No dice que un negocio esté habilitado: no encontramos un registro nacional publicado.

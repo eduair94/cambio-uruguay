@@ -15,7 +15,7 @@ import { fetchScotiabankRecords, type ScotiabankRecord } from "../../bankbenefit
 import { robotsAllows } from "../../bankosbrands/site";
 import { geocodeBranch } from "../../bcuregistry/geocode";
 import type { GeocodeFetch } from "../../rentals/facebookGeocode";
-import { fetchGeocode } from "../../rentals/facebookGeocode";
+import { askGeocoder } from "../../rentals/facebookGeocode";
 import type { KinguiBrand } from "../types";
 import { isBbvaBank, isBbvaListingUrl, parseBbvaListing } from "./bbva";
 import { isClubElPaisBank, isClubElPaisListingUrl, parseClubElPaisListing } from "./clubelpais";
@@ -35,10 +35,8 @@ const BROWSER_UA =
 const BOT_HEADER = { "x-cambio-uruguay-bot": "CambioUruguayBot/1.0 (+https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay)" };
 
 const PAUSE_MS = 900;
-/** Tope de enlaces de Maps a resolver por corrida (los resueltos quedan en la caché). */
-const MAX_LINKS = 300;
-/** Tope de direcciones a geocodificar por corrida (las geocodificadas quedan en la caché). */
-const MAX_GEOCODES = 150;
+/** Direcciones seguidas sin respuesta de Google con las que se deja de preguntar en esta corrida. */
+const GEOCODER_OUTAGE = 5;
 /** Cuánto vale lo guardado: un punto, cuatro meses; un «no se pudo», dos semanas. */
 const HIT_TTL_DAYS = 120;
 const MISS_TTL_DAYS = 14;
@@ -289,7 +287,6 @@ export async function collectOfficialEvidence(
   for (const listing of listings.values()) {
     for (const site of listing?.sites ?? []) if (site.mapsLink && !site.point) wanted.add(site.mapsLink);
   }
-  let budget = MAX_LINKS;
   for (const link of wanted) {
     const cached = options.cache?.links?.[link];
     if (fresh(cached, now)) {
@@ -298,7 +295,6 @@ export async function collectOfficialEvidence(
       cache.links[link] = cached;
       continue;
     }
-    if (budget-- <= 0) continue;
     const point = await (options.resolveLink ?? resolveMapsLink)(link);
     if (point) report.links.resolved++;
     else report.links.failed++;
@@ -310,6 +306,7 @@ export async function collectOfficialEvidence(
   // Direcciones sin punto → geocodificadas.
   const geocodes = new Map<string, LatLng | null>();
   let asked = 0;
+  let silent = 0;
   for (const { place, department } of placesToGeocode(brands, { listings, links }, options.bankos)) {
     const key = geocodeKey(place, department);
     const cached = options.cache?.geocodes?.[key];
@@ -319,9 +316,13 @@ export async function collectOfficialEvidence(
       cache.geocodes[key] = cached;
       continue;
     }
-    if (asked >= MAX_GEOCODES) continue;
+    if (silent >= GEOCODER_OUTAGE) continue;
     asked++;
-    const { point } = await geocodeBranch(place, "", department ?? "", options.geocode ?? fetchGeocode);
+    // Sin respuesta no es «no se encontró»: no se guarda y se vuelve a preguntar en la corrida que viene.
+    const answer = await geocodeBranch(place, "", department ?? "", options.geocode ?? askGeocoder).catch(() => null);
+    silent = answer ? 0 : silent + 1;
+    if (!answer) continue;
+    const { point } = answer;
     const value = point ? { lat: point.latitude, lng: point.longitude } : null;
     if (value) report.geocodes.found++;
     geocodes.set(key, value);

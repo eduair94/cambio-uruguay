@@ -72,8 +72,6 @@ export interface ProfileSources {
   save: (profile: ResidencialProfile) => Promise<void>;
 }
 export interface ProfileLimits {
-  /** Fichas que se le preguntan a Google por corrida (cada una, de uno a tres pedidos). */
-  google: number;
   /** Hora límite para empezar a leer otro sitio. */
   sitesUntil: number;
 }
@@ -101,7 +99,7 @@ export async function refreshProfiles(
     const placeId = known(entry);
     return (placeId && (await sources.google.details(placeId))) || (await findPlace(entry, sources.google));
   };
-  const googleWorks = await askEach(dueInGoogle.slice(0, limits.google), askGoogle, async (entry, google) => {
+  const googleWorks = await askEach(dueInGoogle, askGoogle, async (entry, google) => {
     done.google++;
     await keep({ ...of(entry), google, googleDay: today });
   });

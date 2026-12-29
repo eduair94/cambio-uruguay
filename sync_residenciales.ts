@@ -29,14 +29,12 @@ import { RESIDENCIALES_KEY, type ResidencialEntry, type ResidencialesSnapshot, t
 import { surveySite } from "./classes/residenciales/website";
 
 const GOOGLE_BASE = process.env.ARMADORES_GMAPS_URL || process.env.STORES_GMAPS_URL || "http://127.0.0.1:2221";
-/** La primera corrida pide unas 370 fichas; después, las que vencen. El tope es por si algo las vence a todas. */
-const GOOGLE_PER_RUN = 500;
 const SITES_MINUTES = 25;
 
 const storedProfiles = async (): Promise<ResidencialProfile[]> =>
   appDbConfigured() ? ResidencialProfileModel.find().select({ _id: 0 }).lean<ResidencialProfile[]>().exec() : [];
 
-/** Con `--dry-run` no se guarda nada y tampoco se pregunta: Google cobra cada pedido (`--refresh` lo pide igual). */
+/** Con `--dry-run` no se guarda nada y tampoco se pregunta (`--refresh` lo pide igual). */
 async function profilesOf(entries: ResidencialEntry[], day: string, dryRun: boolean): Promise<{ profiles: Map<string, ResidencialProfile>; down: string[] }> {
   const stored = await storedProfiles();
   if (dryRun && !process.argv.includes("--refresh")) return { profiles: new Map(stored.map(profile => [profile.homeId, profile])), down: [] };
@@ -53,7 +51,7 @@ async function profilesOf(entries: ResidencialEntry[], day: string, dryRun: bool
         if (!dryRun) await ResidencialProfileModel.updateOne({ homeId: profile.homeId }, { $set: profile }, { upsert: true });
       },
     },
-    { google: GOOGLE_PER_RUN, sitesUntil: Date.now() + SITES_MINUTES * 60_000 }
+    { sitesUntil: Date.now() + SITES_MINUTES * 60_000 }
   );
   console.log(`[residenciales] hoy: ${done.google} fichas de Google, ${done.points} direcciones ubicadas, ${done.sites} sitios web leídos`);
   return { profiles, down };

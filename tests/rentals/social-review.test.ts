@@ -137,16 +137,17 @@ describe("F7 — Facebook keeps the fullest copy of a repeated story", () => {
   });
 });
 
-describe("F10 — a post first seen after the geocode budget ran out is geocoded on a later run", () => {
+describe("F10 — a stored post whose corner was never asked is geocoded on a later run", () => {
   it("geocodes a stored post whose corner was never tried", async () => {
     const post = postOf("instagram", "G1", "Alquiler 1 dormitorio en Pocitos 📍 Charrúa y Luis Ponce — Pocitos $27.500");
     post.createTime = 1790119737;
     const geocode = vi.fn(async () => ({ point: { latitude: -34.91, longitude: -56.15, address: "Charrúa & Luis Ponce" }, query: "q", tried: 1 }));
-    const ctx = (remaining: number) => ({ usdUyu: 40, observedAt: "2026-09-24T05:00:00.000Z", minCreateTime: 1790000000, geocodeBudget: { remaining }, geocode, locateZone: () => "8" });
-    const first = await processPosts([post], new Map(), ctx(0));
-    expect(geocode).not.toHaveBeenCalled();
-    const second = await processPosts([post], new Map([["G1", first.processed[0]!.memory]]), ctx(5));
+    const ctx = { usdUyu: 40, observedAt: "2026-09-24T05:00:00.000Z", minCreateTime: 1790000000, geocode, locateZone: () => "8" };
+    const first = await processPosts([post], new Map(), ctx);
     expect(geocode).toHaveBeenCalledTimes(1);
+    const neverAsked = { ...first.processed[0]!.memory, latitude: null, longitude: null, geocodeQuery: null, geocodeAddress: null };
+    const second = await processPosts([post], new Map([["G1", neverAsked]]), ctx);
+    expect(geocode).toHaveBeenCalledTimes(2);
     expect(second.processed[0]!.row).toMatchObject({ latitude: -34.91 });
   });
 });

@@ -283,8 +283,7 @@ contrastadas, 1.135 locales confirmados y 551 sin veredicto. Primera corrida, co
 agregados. La segunda, con la caché de la primera (lo que pasa en producción al día siguiente):
 40, 87, 67 y 15. Entre las dos entraron además las reglas de la dirección idéntica y del pin de
 BBVA corroborado (Burger Time y Dollar), así que la baja no es sólo la caché; el resto la explica
-el tope de 150 geocodificaciones por corrida, que no alcanza para todas las direcciones el primer
-día: converge en unos días. Revisadas a mano las muestras: los casos de Scotiabank
+el tope de 150 geocodificaciones por corrida que había entonces (se sacó el 29/12/2026). Revisadas a mano las muestras: los casos de Scotiabank
 por departamento coinciden con su página (Bar Arocena y Luccianos sólo en Punta del Este, Meat
 Boss en Montevideo, Pastrami en Canelones, Pura Vida en Rocha).
 

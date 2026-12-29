@@ -398,7 +398,7 @@ describe("el barrido", () => {
     expect(found.size).toBe(300);
     expect(second.calls()).toBeLessThan(first.calls());
   });
-  it("cortado por el cupo, sigue donde quedó sin perder ni repetir cuadrados", async () => {
+  it("cortado a la mitad, sigue donde quedó sin perder ni repetir cuadrados", async () => {
     const whole = world(POINTS);
     const count = await runSweep(newSweep(), { ask: whole.ask, mayAsk: () => true, onCell: async () => undefined, wait: noWait }).then(() => whole.calls());
     const { ask, calls } = world(POINTS);
@@ -443,7 +443,7 @@ describe("el barrido", () => {
       day: DAY,
       until: Date.now() + 60_000,
       only: "dentistas",
-      ask: () => ({ ask: world(POINTS).ask, spent: () => false }),
+      ask: () => world(POINTS).ask,
       details: async id => open(id, id === "p1" || id === "p2" ? "https://sol.uy/" : null),
       survey: async () => ({ readAt: DAY, pages: PAGES, instagram: null, facebook: null, whatsapp: null }),
       read: async () => reading({ services: [], prices: [price("limpieza", 1700, "Limpieza dental $ 1.700")] }),
@@ -492,7 +492,7 @@ describe("el barrido", () => {
       const store = memoryStore();
       await runNegocios(options(store));
       const later = { day: "2027-01-25", now: new Date("2027-01-25T12:00:00Z") };
-      expect(await runNegocios(options(store, { ...later, ask: () => ({ ask: world(POINTS.slice(0, 50)).ask, spent: () => false }) }))).toBe(false);
+      expect(await runNegocios(options(store, { ...later, ask: () => world(POINTS.slice(0, 50)).ask }))).toBe(false);
       expect((await store.state("dentistas")).sweptAt).toBe(DAY);
       expect(store.published.get("dentistas")!.entries).toHaveLength(300);
     });
@@ -504,7 +504,7 @@ describe("el barrido", () => {
       await runNegocios(
         options(store, {
           ...later,
-          ask: () => ({ ask: world(POINTS.slice(2)).ask, spent: () => false }),
+          ask: () => world(POINTS.slice(2)).ask,
           details: async id => {
             asked.push(id);
             return id === "p0" ? "gone" : open(id);
@@ -516,18 +516,21 @@ describe("el barrido", () => {
       expect(ids).toHaveLength(299);
       expect(ids).not.toContain("p0");
     });
-    it("respeta el tope del mes: corta el barrido, no lo da por cerrado y lo sigue otro día", async () => {
+    it("a la hora límite corta el barrido, no lo da por cerrado y lo sigue otro día", async () => {
       const store = memoryStore();
       const { ask } = world(POINTS);
-      const capped = (max: number) => {
-        let spent = false;
-        let left = max;
-        return () => ({ ask: (async search => (left-- > 0 ? ask(search) : ((spent = true), null))) as AskNearby, spent: () => spent });
+      // El reloj de la corrida se vence en el pedido 30.
+      const late = options(store);
+      let left = 30;
+      late.ask = () => async search => {
+        if (--left === 0) late.until = 0;
+        return ask(search);
       };
-      expect(await runNegocios(options(store, { ask: capped(30) }))).toBe(true);
+      expect(await runNegocios(late)).toBe(true);
       expect((await store.state("dentistas")).sweptAt).toBeNull();
+      expect((await store.state("dentistas")).state!.pending.length).toBeGreaterThan(0);
       expect(store.published.get("dentistas")?.entries.length ?? 0).toBeLessThan(300);
-      await runNegocios(options(store, { ask: capped(10_000), only: undefined }));
+      await runNegocios(options(store, { ask: () => ask, only: undefined }));
       expect(store.published.get("dentistas")!.entries).toHaveLength(300);
     });
   });
@@ -892,7 +895,7 @@ describe("los topes y las fallas de Google", () => {
     ...over,
   });
   /** Todo el país contesta lo mismo: un barrido es una pasada por los cuadrados grandes. */
-  const answers = (list: unknown[]) => () => ({ ask: (async () => ({ results: list, next: null })) as AskNearby, spent: () => false });
+  const answers = (list: unknown[]) => (): AskNearby => async () => ({ results: list, next: null });
   const options = (store: ReturnType<typeof memoryStore>, day: string, over: Partial<RunOptions> = {}): RunOptions => ({
     store,
     googleBase: "http://proxy",
@@ -911,23 +914,33 @@ describe("los topes y las fallas de Google", () => {
   });
   const ids = (store: ReturnType<typeof memoryStore>) => store.published.get("dentistas")!.entries.map(entry => entry.placeId);
 
-  it("el tope del mes corta los pedidos de verdad, y el mes siguiente vuelve", async () => {
-    const fetcher = vi.fn(async (_url: string) => new Response(JSON.stringify({ status: "OK", results: raws(1) })));
-    vi.stubGlobal("fetch", fetcher);
+  it("sin tope de pedidos: una corrida barre el país entero y lee todas las fichas que faltan", async () => {
+    const list = raws(1_000);
+    const details = vi.fn(async (id: string) => open(id));
     const store = memoryStore();
-    store.counters.set("calls.2027-03.nearby", 3_995);
-    store.counters.set("calls.2027-03.details", 3_000);
-    await runNegocios(options(store, "2027-03-05", { ask: undefined, details: undefined }));
-    const paths = () => fetcher.mock.calls.map(([url]) => new URL(url).pathname);
-    expect(paths().filter(path => path === "/placesNearby")).toHaveLength(5);
-    expect(paths().filter(path => path === "/placeDetails")).toHaveLength(0);
-    await runNegocios(options(store, "2027-03-05", { ask: undefined, details: undefined }));
-    expect(fetcher).toHaveBeenCalledTimes(5);
-    await runNegocios(options(store, "2027-04-02", { ask: undefined, details: undefined }));
-    expect((await store.state("dentistas")).sweptAt).toBe("2027-04-02");
-    vi.unstubAllGlobals();
+    // Cincuenta por cuadrado: ninguno llega lleno.
+    let from = 0;
+    const ask = async () => ({ results: list.slice(from, (from += 50)), next: null });
+    await runNegocios(options(store, DAY, { ask: () => ask, details }));
+    expect((await store.state("dentistas")).sweptAt).toBe(DAY);
+    expect(details).toHaveBeenCalledTimes(list.length);
+    expect(store.counters.size).toBe(0);
   });
-  it("el primer barrido se reparte en días: publica lo que lleva, pregunta con todas las palabras y al final cierra", async () => {
+  it("a la hora límite deja de leer fichas y sigue en la próxima corrida", async () => {
+    const store = memoryStore();
+    const late = options(store, DAY);
+    const asked: string[] = [];
+    late.details = async id => {
+      if (asked.push(id) === 10) late.until = 0;
+      return open(id);
+    };
+    expect(await runNegocios(late)).toBe(true);
+    expect(asked).toHaveLength(10);
+    await runNegocios(options(store, "2026-12-28", { details: async id => (asked.push(id), open(id)) }));
+    expect(new Set(asked).size).toBe(30);
+    expect(asked).toHaveLength(30);
+  });
+  it("el primer barrido pregunta con todas las palabras del rubro y lo cierra el mismo día", async () => {
     const asked = new Set<string>();
     vi.stubGlobal("fetch", async (url: string) => {
       const query = new URL(url).searchParams;
@@ -935,13 +948,9 @@ describe("los topes y las fallas de Google", () => {
       return new Response(JSON.stringify({ status: "OK", results: raws(30) }));
     });
     const store = memoryStore();
-    store.counters.set(`calls.${DAY}.nearby`, 640);
     expect(await runNegocios(options(store, DAY, { ask: undefined }))).toBe(true);
-    expect((await store.state("dentistas")).sweptAt).toBeNull();
     expect(ids(store)).toHaveLength(30);
-    expect(store.counters.get("calls.2026-12.nearby")).toBe(10);
-    await runNegocios(options(store, "2026-12-28", { ask: undefined }));
-    expect(await store.state("dentistas")).toMatchObject({ sweptAt: "2026-12-28", found: 30 });
+    expect(await store.state("dentistas")).toMatchObject({ sweptAt: DAY, found: 30 });
     expect([...asked]).toEqual(["dentista", "clínica dental"]);
     vi.unstubAllGlobals();
   });
@@ -970,8 +979,6 @@ describe("los topes y las fallas de Google", () => {
       expect(await readDetails("http://proxy", "x"), status).toBe(want);
     }
     vi.unstubAllGlobals();
-    const { ask, spent } = nearbyAsker("http://proxy", DENTISTAS, async () => false);
-    expect([await ask({ lat: 0, lng: 0, radiusM: 1, by: 0 }), spent()]).toEqual([null, true]);
   });
   it("un corte de un momento no deja a una ciudad afuera", async () => {
     let calls = 0;
@@ -994,7 +1001,7 @@ describe("los topes y las fallas de Google", () => {
   it("con Google caído el barrido se corta enseguida y sigue otro día", async () => {
     const ask = vi.fn(async () => null);
     const store = memoryStore();
-    expect(await runNegocios(options(store, DAY, { ask: () => ({ ask, spent: () => false }) }))).toBe(false);
+    expect(await runNegocios(options(store, DAY, { ask: () => ask }))).toBe(false);
     expect(ask.mock.calls.length).toBeLessThan(20);
     expect((await store.state("dentistas")).state!.pending).toHaveLength(rootCells().length * DENTISTAS.searches.length);
     await runNegocios(options(store, "2026-12-28"));
@@ -1027,79 +1034,52 @@ describe("los topes y las fallas de Google", () => {
     const ask = vi.fn(async () => ({ results: [], next: null }));
     await runNegocios(
       options(store, "2026-12-28", {
-        ask: rubro => ({ ask: rubro.key === "dentistas" ? ask : async () => ({ results: [], next: null }), spent: () => false }),
+        ask: rubro => (rubro.key === "dentistas" ? ask : async () => ({ results: [], next: null })),
         only: undefined,
       })
     );
     expect(ask).not.toHaveBeenCalled();
     expect(ids(store)).toHaveLength(30);
   });
-  it("la primera corrida llena todos los rubros; después relee uno por día y ninguno llega a los 66 días", async () => {
+  it("la primera corrida llena todos los rubros, y a los 30 días los relee a todos", async () => {
     const store = memoryStore();
     const run = async (day: string): Promise<string[]> => {
       const asked = new Set<string>();
       await runNegocios(
-        options(store, day, { only: undefined, ask: rubro => (asked.add(rubro.key), { ask: async () => ({ results: [], next: null }), spent: () => false }) })
+        options(store, day, { only: undefined, ask: rubro => (asked.add(rubro.key), async () => ({ results: [], next: null })) })
       );
       return [...asked];
     };
     expect(await run(DAY)).toEqual(RUBROS.map(rubro => rubro.key));
     const after = (days: number): string => new Date(Date.parse(DAY) + days * 86_400_000).toISOString().slice(0, 10);
-    expect(await run(after(32))).toEqual([]);
-    const later: string[] = [];
-    for (let days = 33; days < 33 + RUBROS.length; days++) {
-      const today = await run(after(days));
-      expect(today).toHaveLength(1);
-      later.push(...today);
-    }
-    expect(later.sort()).toEqual(RUBROS.map(rubro => rubro.key).sort());
-    // El aviso de classes/freshness/registry.ts.
-    expect(33 + RUBROS.length).toBeLessThan(66);
+    expect(await run(after(29))).toEqual([]);
+    expect((await run(after(30))).sort()).toEqual(RUBROS.map(rubro => rubro.key).sort());
   });
-  // Pedidos de un barrido entero. Medido el 29/12/2026: dentistas, con dos palabras, gastó unos 1.300 en llenarse.
-  // El cupo es de 4.000 por mes: el que sigue espera, y ninguno publicado puede vencerse esperando.
-  it.each([
-    ["como los demás", 1_500, 900],
-    ["bastante más densos", 2_500, 1_500],
-  ])("llenar dos rubros nuevos %s no deja sin releer a los publicados", async (_case, peluquerias, barberias) => {
-    const store = memoryStore();
+  it("un rubro nuevo se llena el mismo día, detrás de los publicados que toca releer", async () => {
     const fresh = ["peluquerias", "barberias"];
-    const cells = rootCells().length;
-    const cost = (key: string): number => ({ dentistas: 1_000, cerrajerias: 500, peluquerias, barberias })[key] ?? 350;
-    const start = Date.parse("2027-01-01");
-    const at = (days: number): string => new Date(start + days * 86_400_000).toISOString().slice(0, 10);
-    const published = RUBROS.filter(({ key }) => !fresh.includes(key));
-    for (const [index, { key }] of published.entries())
-      await store.saveState(key, { ...(await store.state(key)), sweptAt: at(index - published.length), sweptFrom: at(index - published.length) });
-    const ask: RunOptions["ask"] = (rubro, take) => {
-      let spent = false;
-      const each = Math.ceil(cost(rubro.key) / (cells * rubro.searches.length));
-      return {
-        spent: () => spent,
-        ask: async () => {
-          for (let i = 0; i < each && !spent; i++) spent = !(await take("nearby"));
-          return spent ? null : { results: [], next: null };
-        },
-      };
+    const published = RUBROS.map(rubro => rubro.key).filter(key => !fresh.includes(key));
+    const seeded = async () => {
+      const store = memoryStore();
+      for (const key of published) await store.saveState(key, { ...(await store.state(key)), sweptAt: "2026-11-20", sweptFrom: "2026-11-20" });
+      return store;
     };
-    let oldest = 0;
-    const seen = new Map<string, number>();
-    for (let days = 0; days < 365; days++) {
-      await runNegocios(options(store, at(days), { only: undefined, ask }));
-      for (const { key } of published) oldest = Math.max(oldest, daysBetween((await store.state(key)).sweptAt!, at(days)));
-      for (const key of fresh) if (!seen.has(key) && (await store.state(key)).sweptAt) seen.set(key, days);
-    }
-    // Antes del aviso de classes/freshness/registry.ts (66 días) y de dejar de publicarse. Con el orden anterior, 83.
-    expect(oldest).toBeLessThan(66);
+    const asked = new Set<string>();
+    const all = options(await seeded(), DAY, { only: undefined, ask: rubro => (asked.add(rubro.key), async () => ({ results: [], next: null })) });
+    expect(await runNegocios(all)).toBe(true);
+    expect([...asked]).toEqual([...published, ...fresh]);
+    // Si el reloj corta la corrida, el que espera es el nuevo.
+    const late = options(await seeded(), DAY, { only: undefined });
+    late.ask = () => async () => ((late.until = 0), { results: [], next: null });
+    await runNegocios(late);
+    for (const key of fresh) expect((await late.store.state(key)).startedAt).toBeNull();
+    // Entre una relectura y dejar de publicarse queda lugar para el aviso de classes/freshness/registry.ts (66 días).
     expect(PUBLISH_DAYS).toBeGreaterThan(66);
-    // Y los nuevos se terminan de llenar.
-    expect([...seen.keys()].sort()).toEqual([...fresh].sort());
-  }, 60_000);
+  });
   it("un barrido sin cerrar no manda a buscar a los que todavía no vio", async () => {
     const store = memoryStore();
     await runNegocios(options(store, DAY));
     const details = vi.fn(async (id: string) => open(id));
-    await runNegocios(options(store, "2027-01-25", { ask: () => ({ ask: async () => null, spent: () => false }), details }));
+    await runNegocios(options(store, "2027-01-25", { ask: () => async () => null, details }));
     expect(details).not.toHaveBeenCalled();
   });
   it("los que hay son menos de verdad: el segundo barrido igual de flaco se cree", async () => {
@@ -1193,7 +1173,7 @@ describe("la foto y el WhatsApp", () => {
       day: DAY,
       until: Date.now() + 60_000,
       only: "dentistas",
-      ask: () => ({ ask: async () => ({ results: Array.from({ length: 4 }, (_, i) => raw(`p${i}`)), next: null }), spent: () => false }),
+      ask: () => async () => ({ results: Array.from({ length: 4 }, (_, i) => raw(`p${i}`)), next: null }),
       details: async placeId => ({
         placeId,
         name: `Clínica Dental ${placeId}`,
@@ -1362,12 +1342,12 @@ describe("la foto y el WhatsApp", () => {
     const store = memoryStore();
     await run(store, null);
     const seen = vi.fn(async () => null);
-    await run(store, null, { ask: () => ({ ask: async () => null, spent: () => true }), details: seen });
+    await run(store, null, { ask: () => async () => null, details: seen });
     expect(seen).not.toHaveBeenCalled();
     const old = saved(store, "p0");
     delete old.details!.photo;
     await store.savePlaces([old]);
-    await run(store, null, { ask: () => ({ ask: async () => null, spent: () => true }), details: seen });
+    await run(store, null, { ask: () => async () => null, details: seen });
     expect(seen).toHaveBeenCalledTimes(1);
   });
   it.each([
@@ -1447,10 +1427,7 @@ describe("las opiniones de Google", () => {
       day: DAY,
       until: Date.now() + 60_000,
       only: "dentistas",
-      ask: () => ({
-        ask: async () => ({ results: Array.from({ length: 10 }, (_, i) => raw(`p${i}`, { user_ratings_total: 20 - i })), next: null }),
-        spent: () => false,
-      }),
+      ask: () => async () => ({ results: Array.from({ length: 10 }, (_, i) => raw(`p${i}`, { user_ratings_total: 20 - i })), next: null }),
       survey: async () => null,
       read: async () => null,
       wait: noWait,
@@ -1483,7 +1460,7 @@ describe("las opiniones de Google", () => {
     await run(store, {
       opinions: async () => null,
       details: async (id, reviews) => (asked.push(reviews), reviewed(id)),
-      ask: () => ({ ask: async () => ({ results: [raw("p1"), raw("p2", { user_ratings_total: 2 })], next: null }), spent: () => false }),
+      ask: () => async () => ({ results: [raw("p1"), raw("p2", { user_ratings_total: 2 })], next: null }),
     });
     expect(asked).toEqual([true, false]);
     const never = vi.fn(async () => null);

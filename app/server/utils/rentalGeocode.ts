@@ -194,7 +194,10 @@ async function submit(
   )
 }
 
-/** Process-local bounds complement the UI debounce, selection and stale-response guards. */
+/**
+ * Process-local, per-visitor bound: it complements the UI debounce, selection and stale-response guards.
+ * There is no cap shared by all visitors.
+ */
 export function createRentalGeocoder(
   fetchJson: GeocoderFetch = fetchGoogle,
   now: () => number = Date.now,
@@ -204,7 +207,6 @@ export function createRentalGeocoder(
   const cache = new Map<string, { until: number; value: RentalGeocodeResponse }>()
   const pending = new Map<string, Promise<RentalGeocodeResponse>>()
   const clients = new Map<string, { until: number; count: number }>()
-  let globalWindow = { until: 0, count: 0 }
   return async (
     input: Record<string, unknown>,
     clientKey: string
@@ -215,7 +217,7 @@ export function createRentalGeocoder(
     for (const [key, value] of clients) if (value.until <= time) clients.delete(key)
     const client = clients.get(clientKey)
     if (client && client.count >= 60) throw new RentalGeocodeError(429)
-    if (!client && clients.size >= 2048) throw new RentalGeocodeError(429)
+    if (!client && clients.size >= 2048) clients.clear()
     clients.set(clientKey, {
       count: (client?.count ?? 0) + 1,
       until: client?.until ?? time + 60_000,
@@ -225,10 +227,6 @@ export function createRentalGeocoder(
     const cached = cache.get(key)
     if (cached && cached.until > time) return cached.value
     if (pending.has(key)) return pending.get(key)!
-    if (pending.size >= 8) throw new RentalGeocodeError(429)
-    if (globalWindow.until <= time) globalWindow = { until: time + 60_000, count: 0 }
-    if (globalWindow.count >= 120) throw new RentalGeocodeError(429)
-    globalWindow.count++
 
     const promise = (async (): Promise<RentalGeocodeResponse> => {
       let stage: RentalGeocodeStage = query.autocomplete ? 'autocomplete' : 'query'

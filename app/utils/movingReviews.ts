@@ -30,7 +30,6 @@ export type MovingReviewsStatus =
   | 'unavailable'
   | 'identity_mismatch'
   | 'rate_limited'
-  | 'busy'
 
 /** Ephemeral response: it must not be added to the provider catalog or a cache. */
 export interface MovingReviewsResult {

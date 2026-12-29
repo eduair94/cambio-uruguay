@@ -7,9 +7,8 @@
 //
 // POR QUÉ SE GUARDA. Son ~4.900 locales y cada consulta es una llamada del proxy. La respuesta se
 // guarda en Mongo (`bankoslocationaddresses`, compartida por los dos workers y entre deploys) y en
-// memoria; un local se geocodifica una vez en la vida salvo que el catálogo mueva su punto. Además
-// cada worker tiene un tope por hora, así un rastreador que recorre todos los locales seguidos no
-// vacía la cuota de nadie: pasado el tope la página muestra coordenadas y "Cómo llegar".
+// memoria; un local se geocodifica una vez en la vida salvo que el catálogo mueva su punto. No hay
+// tope de consultas.
 //
 // La dirección es APROXIMADA y la página lo dice: es la calle que Google ubica en ese punto, no la
 // que publica el comercio. Nunca se loguea ni la dirección ni la coordenada.
@@ -38,13 +37,11 @@ const DAY = 24 * 60 * 60 * 1000
 const RETRY_AFTER = { ok: Infinity, none: 90 * DAY, error: DAY } as const
 /** Si el catálogo movió el punto más que esto, la dirección guardada ya no es la del local. */
 const MOVED_M = 60
-const HOURLY_BUDGET = 300
 const MEMORY_MAX = 6000
 const DB_TIMEOUT_MS = 1500
 
 const memory = new Map<string, BankosAddressEntry>()
 const inFlight = new Map<string, Promise<BankosAddressEntry | null>>()
-let budget = { windowStart: Date.now(), used: 0 }
 
 function remember(id: string, entry: BankosAddressEntry) {
   if (memory.size >= MEMORY_MAX) {
@@ -58,14 +55,6 @@ function usable(entry: BankosAddressEntry | undefined, point: BankosAddressPoint
   if (!entry) return false
   if (distanceMeters(entry.lat, entry.lng, point.lat, point.lng) > MOVED_M) return false
   return Date.now() - entry.fetchedAt < RETRY_AFTER[entry.status]
-}
-
-function takeBudget(): boolean {
-  const now = Date.now()
-  if (now - budget.windowStart > 60 * 60 * 1000) budget = { windowStart: now, used: 0 }
-  if (budget.used >= HOURLY_BUDGET) return false
-  budget.used += 1
-  return true
 }
 
 /**
@@ -194,8 +183,8 @@ async function store(locationId: string, entry: BankosAddressEntry) {
 }
 
 /**
- * La dirección de UN local: guardada si existe; si no, una consulta a Google (dentro del tope por
- * hora) que se guarda. Null cuando no hay dirección: la página muestra coordenadas. Nunca lanza.
+ * La dirección de UN local: guardada si existe; si no, una consulta a Google que se guarda. Null
+ * cuando no hay dirección: la página muestra coordenadas. Nunca lanza.
  */
 export async function bankosLocationAddress(
   point: BankosAddressPoint,
@@ -205,7 +194,6 @@ export async function bankosLocationAddress(
   if (cached) return cached.status === 'ok' ? cached.address : null
   const pending = inFlight.get(point.locationId)
   if (pending) return (await pending)?.address ?? null
-  if (!takeBudget()) return null
   const job = (async () => {
     const result = await geocode(point, timeoutMs)
     const entry: BankosAddressEntry = { ...result, fetchedAt: Date.now() }
@@ -218,20 +206,15 @@ export async function bankosLocationAddress(
 }
 
 /**
- * Completa en segundo plano hasta `max` locales sin dirección guardada, de a uno. La página de una
- * marca lo dispara sin esperarlo: la lista de sus locales gana direcciones visita a visita
- * sin hacer esperar a nadie.
+ * Completa en segundo plano los locales sin dirección guardada, de a uno. La página de una marca lo
+ * dispara sin esperarlo: la visita siguiente ya trae las direcciones.
  */
 export async function fillBankosAddresses(
   points: readonly BankosAddressPoint[],
-  known: ReadonlyMap<string, unknown>,
-  max = 8
+  known: ReadonlyMap<string, unknown>
 ): Promise<void> {
-  let done = 0
   for (const point of points) {
-    if (done >= max) break
     if (known.has(point.locationId) || inFlight.has(point.locationId)) continue
-    done += 1
     await bankosLocationAddress(point, 4000)
   }
 }

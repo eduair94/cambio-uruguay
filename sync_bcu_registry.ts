@@ -19,10 +19,8 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const dryRun = process.argv.includes("--dry-run");
-  const geoArg = process.argv.find((a) => a.startsWith("--geocode="));
   const meta = await refreshRegistry({
     dryRun,
-    geocodeMax: geoArg ? Number(geoArg.split("=")[1]) : undefined,
     syncTracked: !process.argv.includes("--no-tracked"),
   });
   if (!dryRun) await dropApiCache();

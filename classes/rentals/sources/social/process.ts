@@ -14,7 +14,7 @@ import { parseCaption, type CaptionFacts } from "./caption";
 import { postToRawRental, type PostGeo, type SocialPost } from "./post";
 import type { SocialPostRow } from "./store";
 
-export type GeocodeFn = (candidates: readonly string[], department: string, budget: { remaining: number }) => Promise<GeocodeOutcome>;
+export type GeocodeFn = (candidates: readonly string[], department: string) => Promise<GeocodeOutcome>;
 /** The INE zone code a point falls in (Montevideo only), or null. */
 export type LocateZone = (lng: number, lat: number) => string | null;
 
@@ -23,7 +23,6 @@ export interface ProcessContext {
   observedAt: string;
   /** Unix seconds: posts older than this are outside the window. */
   minCreateTime: number;
-  geocodeBudget: { remaining: number };
   geocode: GeocodeFn;
   locateZone: LocateZone;
   /**
@@ -88,10 +87,10 @@ export async function processPosts(
     let geocodeAddress = previous ? previous.geocodeAddress : null;
     let note: string | null = previous ? previous.note : null;
     // A corner is geocoded ONCE per post: the answer, accepted or refused, is remembered. A post
-    // stored without a query was never tried (the budget ran out that run), so it is tried now.
+    // stored without a query was never tried (runs had a lookup budget until 2026-12-29), so it is tried now.
     const neverTried = !previous || (previous.geocodeQuery == null && geo === null);
-    if (!tooOld && !facts.rejected && neverTried && facts.addressCandidates.length && ctx.geocodeBudget.remaining > 0) {
-      const outcome = await ctx.geocode(facts.addressCandidates, facts.department, ctx.geocodeBudget);
+    if (!tooOld && !facts.rejected && neverTried && facts.addressCandidates.length) {
+      const outcome = await ctx.geocode(facts.addressCandidates, facts.department);
       geocodeQuery = outcome.query;
       geocodeAddress = outcome.point ? outcome.point.address : null;
       note = null;

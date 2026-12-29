@@ -1581,7 +1581,7 @@ coordenada. Barrio: `neighborhoodFromText` sobre el título y después sobre la 
 Coordenada: `addressCandidates` saca esquinas ("Guillermo Rodríguez esquina San Martín") y
 direcciones con número ("Felipe Argentó 467") sólo de segmentos con ancla locativa y sin
 palabras de la vivienda; se geocodifican hasta dos por aviso contra el proxy de Google del sitio
-(`RENTALS_GEOCODER_URL`, `RENTALS_FB_GEOCODE_MAX` 40 por corrida) y **se acepta sólo** una
+(`RENTALS_GEOCODER_URL`, sin tope por corrida) y **se acepta sólo** una
 intersección real ("&" en la dirección devuelta y una palabra en común con el texto) o un
 ROOFTOP/RANGE con un número que estaba en el texto — sin esa regla Google devuelve el centroide
 de UNA calle, hasta 10 km del inmueble ("Guillermo Rodríguez esq San Martín" → San Martín, CP
@@ -2327,7 +2327,6 @@ TikTok (sólo la corrida completa; ver la sección "TikTok" arriba):
 | `RENTALS_TIKTOK_TAG_PAGES` | 3 | páginas de 30 por hashtag, en Chrome por el proxy |
 | `RENTALS_TIKTOK_EMBED_GAP_MS` / `RENTALS_TIKTOK_EMBED_BUDGET_MS` | 2000 / 360000 | pausa entre cuentas y techo de la lectura de cuentas por la inserción del creador (6 min); cinco fallas de red seguidas la cortan |
 | `RENTALS_TIKTOK_MAX_AGE_DAYS` | 45 | ventana desde `createTime`: un video más viejo no se publica (los videos no se bajan cuando la vivienda se alquila) |
-| `RENTALS_TIKTOK_GEOCODE_MAX` | 60 | esquinas geocodificadas por corrida (sólo videos nuevos; la respuesta se guarda en `rentaltiktokposts`) |
 | `RENTALS_TIKTOK_GAP_MS` | 2000 | separación entre cargas de página en el navegador |
 | `RENTALS_TIKTOK_BROWSER_BUDGET_MS` | 900000 | techo duro de la fase de navegador (15 min), lanzamiento incluido; al vencer se cierra Chrome con lo leído y la corrida no es `complete` |
 | `RENTALS_TIKTOK_CHROME` | — | ruta al Chrome; se prueban esta, `RENTALS_EP_CHROME`, `PUPPETEER_EXECUTABLE_PATH`, `/usr/bin/google-chrome-stable`, `/usr/bin/google-chrome` y por último el Chromium de puppeteer (que en el VPS no arranca: `GLIBC_2.25`) |
@@ -2346,7 +2345,6 @@ Instagram y Facebook Reels (sólo la corrida completa; ver la sección "Instagra
 | `RENTALS_INSTAGRAM_GAP_MS` / `RENTALS_INSTAGRAM_BUDGET_MS` | 2500 / 1200000 | pausa entre páginas y techo de la fase de navegador (20 min) |
 | `RENTALS_INSTAGRAM_PROXY` / `RENTALS_FBREELS_PROXY` | — | proxy del Chrome; sin él, la IP del VPS (medido: contesta) |
 | `RENTALS_INSTAGRAM_MAX_AGE_DAYS` / `RENTALS_FBREELS_MAX_AGE_DAYS` | 45 / 45 | ventana desde la fecha del post |
-| `RENTALS_INSTAGRAM_GEOCODE_MAX` / `RENTALS_FBREELS_GEOCODE_MAX` | 40 / 30 | esquinas geocodificadas por corrida, sólo posts nuevos |
 | `RENTALS_FBREELS_QUERIES` | doce búsquedas (alquiler montevideo, … alquiler punta del este) | búsquedas de video (`/watch/search/?q=…`) |
 | `RENTALS_FBREELS_TAGS` | `alquilermontevideo,alquileruruguay` | páginas de hashtag |
 | `RENTALS_FBREELS_GAP_MS` / `RENTALS_FBREELS_BUDGET_MS` | 2500 / 360000 | pausa entre páginas y techo de la fase de navegador (6 min) |

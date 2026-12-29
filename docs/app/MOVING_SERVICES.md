@@ -142,9 +142,8 @@ Configuración privada en `nuxt.config.ts` y `.env.example`:
   a `runtimeConfig` en el build. No se publica la URL interna ni credenciales al cliente.
 - `MOVING_REVIEWS_ENABLED`: `0`, `false` u `off` deshabilitan las consultas. El endpoint también
   comprueba este interruptor en runtime; sin base utilizable responde `not_configured`.
-- Límites por worker: 12 consultas por IP/minuto, 120 globales/minuto y tres simultáneas globales;
-  hasta 2.000 contadores, sin contenido Google. Se reinician con el proceso y no son un límite
-  compartido entre workers. Timeout al proxy de 15 s, sin reintentos; cliente 18 s.
+- Límite por worker: 12 consultas por visitante y minuto, sin tope del sitio; hasta 2.000 contadores,
+  sin contenido Google. Se reinician con el proceso y no son un límite compartido entre workers. Timeout al proxy de 15 s, sin reintentos; cliente 18 s.
 
 Fuentes oficiales consultadas el 2026-09-14: las [políticas de Places API](https://developers.google.com/maps/documentation/places/web-service/policies)
 restringen precarga/almacenamiento salvo excepciones y exigen atribución visible. La [guía de Place

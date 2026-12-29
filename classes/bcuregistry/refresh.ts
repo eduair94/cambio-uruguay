@@ -12,16 +12,18 @@ import { branchAddressChanged, type BranchPoint } from "../location_sync";
 import { locationOrigins, origins } from "../origins";
 import { diffRegistry, isListComplete, type FetchedInstitution, type StoredBranch } from "./diff";
 import { bcuRegistryClient, fetchBranches, fetchInstitution, fetchRegistryList, institutionUrl, REGISTRY_LISTS, sleep } from "./fetch";
+import { askGeocoder } from "../rentals/facebookGeocode";
 import { geocodeBranch } from "./geocode";
 import { branchPin, closedResearchOrigins, loadResearch } from "./research";
 import type { BranchDetail, RegistryCategory } from "./parse";
 import { appendEvents, loadInstitutions, loadRegistryMeta, saveInstitutions, saveRegistryMeta, type RegistryMeta, type StoredInstitutionDoc } from "./store";
 
 const GEO_RETRY_DAYS = 30;
+/** Pedidos seguidos sin respuesta con los que se deja de preguntar en esta corrida. */
+const GEO_OUTAGE = 5;
 
 export interface RefreshOptions {
   dryRun?: boolean;
-  geocodeMax?: number;
   /** Sincronizar `bcu_suc` de las casas seguidas (por defecto sí). */
   syncTracked?: boolean;
   log?: (line: string) => void;
@@ -110,13 +112,13 @@ export async function refreshRegistry(opts: RefreshOptions = {}): Promise<Regist
   });
 
   // Puntos del mapa: el pin a mano, si no el que `bcu_suc` ya tenía (salvo que sea de la dirección
-  // anterior: `bcu_suc` se escribe recién más abajo), y después Google con presupuesto.
+  // anterior: `bcu_suc` se escribe recién más abajo), y después Google.
   const research = loadResearch();
   const { cambio_info } = await import("../cambioInfo");
   const sucs: any[] = await cambio_info.getAllMarkets();
   const sucById = new Map(sucs.map((s) => [String(s.id), s]));
-  let budget = opts.geocodeMax ?? 60;
   let geocoded = 0;
+  let silent = 0;
   const retryBefore = Date.now() - GEO_RETRY_DAYS * 86400e3;
   for (const inst of docs) {
     for (const b of inst.branches as StoredBranch[]) {
@@ -128,10 +130,13 @@ export async function refreshRegistry(opts: RefreshOptions = {}): Promise<Regist
         b.geo = { lat, lng, source: "bcu_suc", query: "", formatted: String(suc?.Direccion || ""), at: now };
         continue;
       }
-      if (budget <= 0) continue;
       if (b.geoFailedAt && Date.parse(b.geoFailedAt) > retryBefore) continue;
-      budget--;
-      const { point, query } = await geocodeBranch(b.address, b.locality, b.department);
+      if (silent >= GEO_OUTAGE) continue;
+      // Sin respuesta no es «no se encontró»: se vuelve a preguntar mañana.
+      const answer = await geocodeBranch(b.address, b.locality, b.department, askGeocoder).catch(() => null);
+      silent = answer ? 0 : silent + 1;
+      if (!answer) continue;
+      const { point, query } = answer;
       if (point) {
         b.geo = { lat: point.latitude, lng: point.longitude, source: "google-geocode", query, formatted: point.address, at: now };
         b.geoFailedAt = null;

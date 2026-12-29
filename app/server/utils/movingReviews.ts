@@ -28,8 +28,6 @@ interface ServiceOptions {
   fetcher: (url: string, options: ProxyFetchOptions) => Promise<unknown>
   now?: () => number
   perIpLimit?: number
-  globalLimit?: number
-  maxConcurrent?: number
   maxIpEntries?: number
 }
 
@@ -42,18 +40,14 @@ interface ReadInput {
 }
 
 /**
- * Request-scoped data only. The maps below hold quota counters, never Google content.
- * Like newsletter's limiter these limits are per worker, reset on restart, and best effort.
+ * Request-scoped data only. The map below holds counters per visitor, never Google content: there is
+ * no site-wide cap. Like newsletter's limiter it is per worker, resets on restart, and is best effort.
  */
 export function createMovingReviewsService(options: ServiceOptions) {
   const now = options.now ?? Date.now
   const perIpLimit = options.perIpLimit ?? 12
-  const globalLimit = options.globalLimit ?? 120
-  const maxConcurrent = options.maxConcurrent ?? 3
   const maxIpEntries = options.maxIpEntries ?? 2000
   const hits = new Map<string, { count: number; resetAt: number }>()
-  let global = { count: 0, resetAt: 0 }
-  let active = 0
 
   return {
     async read(input: ReadInput): Promise<MovingReviewsHttpResult> {
@@ -97,19 +91,15 @@ export function createMovingReviewsService(options: ServiceOptions) {
       const time = now()
       for (const [key, hit] of hits) if (hit.resetAt <= time) hits.delete(key)
       const ip = createHash('sha256').update(input.ip.slice(0, 128)).digest('hex')
-      if (time >= global.resetAt) global = { count: 0, resetAt: time + 60_000 }
       let hit = hits.get(ip)
       if (!hit) {
-        if (hits.size >= maxIpEntries) return result('rate_limited', 429, 60)
+        if (hits.size >= maxIpEntries) hits.clear()
         hit = { count: 0, resetAt: time + 60_000 }
         hits.set(ip, hit)
       }
-      if (hit.count >= perIpLimit || global.count >= globalLimit)
+      if (hit.count >= perIpLimit)
         return result('rate_limited', 429, Math.max(1, Math.ceil((hit.resetAt - time) / 1000)))
-      if (active >= maxConcurrent) return result('busy', 503, 2)
       hit.count++
-      global.count++
-      active++
       try {
         const json = await options.fetcher(endpoint, {
           params: { place_id: profile.placeId!, fields: MOVING_REVIEW_FIELDS },
@@ -129,8 +119,6 @@ export function createMovingReviewsService(options: ServiceOptions) {
             new Date(now()).toISOString()
           ),
         }
-      } finally {
-        active--
       }
     },
   }

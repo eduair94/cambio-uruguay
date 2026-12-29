@@ -20,7 +20,6 @@ const es = {
   mismatch:
     'El perfil ya no coincide con los datos comprobados. Su puntuación queda oculta mientras se revisa el vínculo.',
   limited: 'Esperá un minuto antes de volver a consultar. El enlace al perfil sigue disponible.',
-  busy: 'Hay otra consulta en curso. Volvé a intentarlo en unos segundos.',
   unconfigured:
     'La consulta de puntuaciones no está disponible en este entorno. Podés abrir el perfil.',
   caution:
@@ -49,7 +48,6 @@ const en: typeof es = {
   mismatch:
     'The profile no longer matches the checked business details. Its score is hidden while the link is reviewed.',
   limited: 'Wait a minute before checking again. The profile link is still available.',
-  busy: 'Another lookup is in progress. Try again in a few seconds.',
   unconfigured: 'Score lookups are not available in this environment. You can open the profile.',
   caution:
     'Reviews help inform your choice. Confirm the service, price and responsibility for damage in writing.',
@@ -76,7 +74,6 @@ const pt: typeof es = {
   mismatch:
     'O perfil não corresponde mais aos dados conferidos. A nota fica oculta enquanto o vínculo é revisado.',
   limited: 'Espere um minuto antes de consultar novamente. O link do perfil continua disponível.',
-  busy: 'Outra consulta está em andamento. Tente novamente em alguns segundos.',
   unconfigured: 'A consulta de notas não está disponível neste ambiente. Você pode abrir o perfil.',
   caution:
     'As avaliações ajudam a decidir. Confirme por escrito o serviço, o preço e a responsabilidade por danos.',

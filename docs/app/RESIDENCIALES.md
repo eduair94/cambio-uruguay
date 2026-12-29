@@ -78,8 +78,8 @@ con servicios y 64 con fotos.
   una red, que no siempre dice cuál ofrece cada cosa, y nombra las otras.
 - **Las opiniones y las fotos de Google se piden en vivo** al tocar el botón de la ficha
   (`/api/residenciales/google/<slug>`) y no se guardan: las condiciones de Places no lo permiten. De las
-  fotos, sólo las que subió el propio negocio. Cada pedido se cobra: hay tope por visitante, por minuto y
-  por día.
+  fotos, sólo las que subió el propio negocio. Sin tope del sitio: sólo 30 por minuto por
+  visitante, para un robot.
 - **La dirección de una ficha no cambia** aunque una lista nueva escriba distinto el nombre o la puerta: el id se
   hereda si es la misma casa (`keepIds`, la regla que une las listas) y, con él, la página, lo revisado y lo pagado.
   La de una que ya no está queda en `retired` del documento y no se le da a otra.
