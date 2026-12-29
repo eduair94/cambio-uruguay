@@ -100,6 +100,10 @@
         <VBtn variant="text" size="small" class="ml-1 text-none" @click="claimSignIn">
           Iniciar sesión
         </VBtn>
+        <p v-if="paidEmail" class="mt-2 mb-0" data-testid="paid-email">
+          <span>Correo que escribiste al pagar:</span> <b class="notranslate">{{ paidEmail }}</b
+          >. <span>Si tiene un error, iniciá sesión ahora: el recordatorio no te llegaría.</span>
+        </p>
       </template>
       <template v-else>No tenés que hacer nada más.</template>
     </VAlert>
@@ -419,15 +423,13 @@
         <div v-if="directPlan" class="sin-publicidad__group">
           <p class="text-h6 font-weight-bold" aria-live="polite" data-testid="direct-price">
             {{ formatAdFreeAmount(planPrice(directPlan), limits.currency) }}
-            {{
-              period === 'month'
-                ? 'por mes hasta que canceles'
-                : `por ${AD_FREE_MONTHS} meses, sin renovación`
-            }}
+            <span v-if="period === 'month'">por mes hasta que canceles</span>
+            <span v-else>por {{ AD_FREE_MONTHS }} meses, sin renovación</span>
           </p>
           <p v-if="annualSaving > 0" class="text-body-2">
-            Con un solo pago ahorrás {{ formatAdFreeAmount(annualSaving, limits.currency) }} frente
-            a {{ AD_FREE_MONTHS }} pagos mensuales del mismo plan.
+            Ahorro frente a {{ AD_FREE_MONTHS }} pagos mensuales del mismo plan:
+            <b>{{ formatAdFreeAmount(annualSaving, limits.currency) }}</b
+            >.
           </p>
           <VBtn
             variant="text"
@@ -544,9 +546,9 @@
               @keydown.enter.prevent="start"
             />
             <p v-if="validAmount" class="text-body-2" data-testid="plan-reached">
-              Con {{ formatAdFreeAmount(validAmount, limits.currency) }} tu cuenta queda en plan
-              <strong>{{ PLAN_NAME[reachedPlan ?? 'lector'] }}</strong> por
-              {{ founderApplies ? FOUNDER_MONTHS : AD_FREE_MONTHS }} meses.
+              Con este monto, tu cuenta queda en plan
+              <strong>{{ PLAN_NAME[reachedPlan ?? 'lector'] }}</strong
+              >. <span>Duración: {{ onceMonthsNow }} meses.</span>
             </p>
           </template>
           <p
@@ -611,7 +613,10 @@
             data-testid="ad-free-card"
             @click="cardOpen = true"
           >
-            Pagar {{ formatAdFreeAmount(validAmount, limits.currency) }} con tarjeta
+            <span
+              >Pagar con tarjeta:
+              <b>{{ formatAdFreeAmount(validAmount, limits.currency) }}</b></span
+            >
           </VBtn>
           <VBtn
             variant="text"
@@ -635,11 +640,12 @@
           data-testid="ad-free-pay"
           @click="start"
         >
-          {{
-            validAmount
-              ? `Aportar ${formatAdFreeAmount(validAmount, limits.currency)}${period === 'month' ? ' por mes' : ''} con ${PROVIDER_LABEL[provider].name}`
-              : 'Elegí un monto'
-          }}
+          <span v-if="validAmount">
+            <span>{{ PROVIDER_LABEL[provider].give }}</span>
+            {{ ' ' }}<b>{{ formatAdFreeAmount(validAmount, limits.currency) }}</b>
+            <template v-if="period === 'month'"> al mes</template>
+          </span>
+          <span v-else>Elegí un monto</span>
         </VBtn>
         <!-- Under the button that was pressed: above the card form nobody saw why it was refused. -->
         <VAlert
@@ -661,7 +667,7 @@
           density="compact"
           data-testid="ad-free-email-doubt"
         >
-          <div class="font-weight-bold">Revisá tu correo. Todavía no te cobramos.</div>
+          <div class="font-weight-bold">Revisá tu correo. Este intento no te cobró nada.</div>
           <div>
             <span>Escribiste:</span> <b class="notranslate">{{ emailDoubt.typed }}</b>
           </div>
@@ -816,14 +822,19 @@ useSeoMeta({
   robots: 'noindex, nofollow',
 })
 
-const PROVIDER_LABEL: Record<AdFreeProvider, { name: string; toggle: string; methods: string }> = {
+const PROVIDER_LABEL: Record<
+  AdFreeProvider,
+  { name: string; give: string; toggle: string; methods: string }
+> = {
   mercadopago: {
     name: 'Mercado Pago',
+    give: 'Aportar con Mercado Pago:',
     toggle: 'Pesos · Mercado Pago',
     methods: 'Tarjetas uruguayas, saldo de Mercado Pago, Abitab o RedPagos.',
   },
   paypal: {
     name: 'PayPal',
+    give: 'Aportar con PayPal:',
     toggle: 'Dólares · PayPal',
     methods: 'Tarjetas del exterior o tu cuenta PayPal.',
   },
@@ -1029,6 +1040,7 @@ const founderApplies = computed(
 const checkingPrice = computed(() => plan.value === AD_FREE_FOUNDER.plan && !founderChecked.value)
 const FOUNDER_MONTHS = AD_FREE_FOUNDER_ONCE.months
 const onceMonths = (p: AdFreePlan | 'otro') => (isFounderPlan(p) ? FOUNDER_MONTHS : AD_FREE_MONTHS)
+const onceMonthsNow = computed(() => (founderApplies.value ? FOUNDER_MONTHS : AD_FREE_MONTHS))
 const founderOnceText = computed(() =>
   formatAdFreeAmount(AD_FREE_FOUNDER_ONCE.price[limits.value.currency], limits.value.currency)
 )
@@ -1226,7 +1238,8 @@ const sentWith = ref({ orderId: '', email: '' })
 const paidEmail = computed(() =>
   sentWith.value.orderId === returnOrder.value ? sentWith.value.email : ''
 )
-let acceptedEmail = ''
+/** The doubtful addresses already asked about: the person was told once and decides. */
+const askedEmails = new Set<string>()
 
 /** What the person typed. With an account that has an address, the form never asks for it. */
 function typedEmail(card: Record<string, unknown>): string {
@@ -1236,17 +1249,16 @@ function typedEmail(card: Record<string, unknown>): string {
 
 /** A guest's typed address with a domain that looks wrong stops the first try, never the second. */
 function doubtfulEmail(typed: string): boolean {
-  const suggestion = typed === acceptedEmail ? null : emailDomainSuggestion(typed)
+  const address = typed.toLowerCase()
+  const suggestion = askedEmails.has(address) ? null : emailDomainSuggestion(typed)
   emailDoubt.value = suggestion ? { typed, suggestion } : null
-  acceptedEmail = typed
+  if (suggestion) askedEmails.add(address)
   return Boolean(suggestion)
 }
 
 /** Rejecting leaves the form ready for another try. */
 async function payWithCard(card: Record<string, unknown>) {
   if (paying.value || starting.value) throw new Error('busy')
-  error.value = ''
-  if (doubtfulEmail(typedEmail(card))) throw new Error('email doubt')
   paying.value = true
   try {
     await chargeCard(card)
@@ -1261,6 +1273,7 @@ async function chargeCard(card: Record<string, unknown>) {
   error.value = ''
   // Only the same order may be tried again before its answer is known.
   if (await askCardTry(cardOrder?.key === cardKey.value ? cardOrder.orderId : null)) return
+  if (doubtfulEmail(typedEmail(card))) throw new Error('email doubt')
   const choice = currentChoice()
   let res: CardAnswer
   try {

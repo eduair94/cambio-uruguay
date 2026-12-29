@@ -68,10 +68,11 @@
           <template v-else>{{ seasonalTitle ?? '¿Preferís leer sin anuncios?' }}</template>
         </p>
         <p class="ad-free-nudge__text">
-          El sitio es gratis y se sostiene con los anuncios. Si te sirve, con
-          <strong>{{ fromAmount }} por {{ AD_FREE_MONTHS }} meses</strong> (unos
-          {{ fromMonthly }} por mes) lo leés sin anuncios en todos tus dispositivos. Pago único, sin
-          suscripción.
+          El sitio es gratis y se sostiene con los anuncios. Con un pago único, sin suscripción, lo
+          leés {{ AD_FREE_MONTHS }} meses sin anuncios en todos tus dispositivos:
+          <strong>{{ fromAmount }}</strong
+          >. <span>Equivale por mes a:</span> <b>{{ fromMonthly }}</b
+          >.
         </p>
       </div>
       <div class="ad-free-nudge__actions">
