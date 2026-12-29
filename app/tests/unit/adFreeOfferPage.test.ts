@@ -8,6 +8,7 @@ import * as apiKeys from '../../utils/apiKeys'
 import * as alerts from '../../utils/leadAlerts'
 import * as motion from '../../utils/motionPresets'
 import * as leads from '../../utils/propertyLeads'
+import * as messages from '../../utils/serverMessage'
 import { compileComponent, evaluateComponent, registerStubs } from './helpers/sfc'
 
 const apoyo = vi.hoisted(() => ({ arm: null as 'a' | 'b' | null }))
@@ -115,6 +116,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
       '~/utils/motionPresets': motion,
       '~/utils/apiKeys': apiKeys,
       '~/utils/propertyLeads': leads,
+      '~/utils/serverMessage': messages,
       '~/utils/leadAlerts': alerts,
       '~/utils/adFreeClaim': {
         readClaims: () => [],

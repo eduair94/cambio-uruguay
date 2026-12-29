@@ -19,7 +19,8 @@ const SKIP_TAGS = new Set(['script', 'style', 'code', 'pre', 'kbd', 'samp', 'var
 const OTHER_LANGUAGES = new Set(['en', 'pt'])
 /** A figure: any number keys the same segment (utils/autoTranslate.ts `segmentKey`). */
 const FIGURE = '2'
-const COUNTS = /(?:count|total|length|size|cantidad|amount|days|hours|minutes|page|index)\w*\)?$/i
+const COUNTS =
+  /(?:count|total|length|size|cantidad|amount|years|months|weeks|days|hours|minutes|spots|left|page|index)\w*\)?$/i
 
 /** Whether a string from code is a sentence or a label, and not a class, a key or a path. */
 export function isProse(text) {

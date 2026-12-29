@@ -780,6 +780,7 @@ import {
   rememberCardTry,
   rememberClaim,
 } from '~/utils/adFreeClaim'
+import { serverMessage } from '~/utils/serverMessage'
 
 // Account plumbing under /cuenta: no ads, no edge cache, out of the sitemap and of Clarity by the
 // /cuenta prefix (utils/ads.ts, utils/edgeCache.ts, utils/sitemapFilters.ts, utils/clarityPolicy.ts).
@@ -1233,7 +1234,7 @@ async function chargeCard(card: Record<string, unknown>) {
     // nothing. Any other failure (a proxy's 504, an error after the charge) proves nothing.
     const refused = status < 500 || ((status === 502 || status === 503) && e?.data?.statusMessage)
     if (refused) {
-      error.value = e?.data?.statusMessage || 'No pudimos cobrar. Probá de nuevo.'
+      error.value = serverMessage(e, 'No pudimos cobrar. Probá de nuevo.')
       // The offer closed, or this order took too many tries: the next one starts clean.
       if (status === 409) void reloadFounder()
       if (status < 500 && cardOrder) forgetCardTry(cardOrder.orderId)
@@ -1318,8 +1319,7 @@ async function start() {
     hostedOrder = res.orderId
     beginCheckoutThenGo(res.url, amount, body.provider, choice)
   } catch (e: any) {
-    error.value =
-      e?.data?.statusMessage || e?.statusMessage || 'No pudimos abrir el pago. Probá de nuevo.'
+    error.value = serverMessage(e, 'No pudimos abrir el pago. Probá de nuevo.')
     // The offer closed while the page was open: read it again, and the card shows the normal price.
     if ((e?.statusCode ?? e?.response?.status) === 409) void reloadFounder()
     track('ad_free_checkout_error', { payment_type: PROVIDER_LABEL[provider.value].name })
@@ -1599,8 +1599,7 @@ async function cancelSubscription() {
     track('ad_free_subscription_cancel', {})
     cancelTarget.value = ''
   } catch (e: any) {
-    cancelError.value =
-      e?.data?.statusMessage || e?.statusMessage || 'No pudimos cancelarlo. Probá de nuevo.'
+    cancelError.value = serverMessage(e, 'No pudimos cancelarlo. Probá de nuevo.')
     cancelTarget.value = ''
   } finally {
     cancelling.value = false
