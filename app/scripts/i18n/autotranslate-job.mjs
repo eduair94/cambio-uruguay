@@ -77,7 +77,7 @@ const DEADLINE = Date.now() + Number(env.AUTO_TRANSLATE_MINUTES || 8) * 60_000
 const RECRAWL_DAYS = Number(env.AUTO_TRANSLATE_RECRAWL_DAYS || 14)
 // Reading the ~1.900 source files takes about a minute; only the first run after this constant
 // changes does it (bump it with lib/interface-text.mjs), the others read what a deploy touched.
-const INTERFACE_VERSION = 1
+const INTERFACE_VERSION = 2
 const INTERFACE_MS = Number(env.AUTO_TRANSLATE_INTERFACE_SECONDS || 120) * 1000
 const LOCALES = (env.AUTO_TRANSLATE_LOCALES || AUTO_TRANSLATE_LOCALES.join(','))
   .split(',')
