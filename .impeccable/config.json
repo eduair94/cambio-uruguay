@@ -45,6 +45,33 @@
         "value": "open sans",
         "createdAt": "2026-12-24T16:00:34.886Z",
         "reason": "DESIGN.md: Open Sans is the documented site typeface (typography tokens)"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/terrenos/fixtures/casasweb_terrenos.html"
+        ],
+        "createdAt": "2026-12-29T08:26:55.578Z",
+        "reason": "agent: saved HTML of a third-party portal, used as parser test fixture, never served"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/terrenos/fixtures/casasweb_terrenos.html"
+        ],
+        "createdAt": "2026-12-29T08:26:56.138Z",
+        "reason": "agent: saved HTML of a third-party portal, used as parser test fixture, never served"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/terrenos/fixtures/casasweb_ficha.html"
+        ],
+        "createdAt": "2026-12-29T08:26:56.689Z",
+        "reason": "agent: saved HTML of a third-party portal, used as parser test fixture, never served"
       }
     ]
   }
