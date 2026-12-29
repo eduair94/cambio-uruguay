@@ -5212,6 +5212,8 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'cerrajeria 24 horas',
           'opticas uruguay',
           'gimnasios cerca de mi',
+          'peluquerias cerca de mi',
+          'barberias cerca de mi',
         ],
       },
       {

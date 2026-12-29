@@ -27,7 +27,8 @@ const READINGS_PER_RUN = 150;
 const OPINIONS_PER_RUN = 100;
 /** Las opiniones no se guardan: si Claude no las leyó en este plazo, se borran hasta la próxima ficha. */
 const UNREAD_DAYS = 14;
-const SWEEP_EVERY_DAYS = 26;
+/** Con diez rubros, un mes entero de barridos no entra en el cupo: por eso no es un mes. */
+const SWEEP_EVERY_DAYS = 33;
 /** Un barrido flaco se reintenta a los días que dice, según cuántos van. */
 const RETRY_SWEEP_DAYS = [3, 14];
 /** Dos barridos flacos que traen casi lo mismo dicen la verdad: ésos son los que hay. */
@@ -104,18 +105,21 @@ export const refreshed = (
   };
 };
 
-/** El rubro que hoy se barre: el que quedó sin cerrar, si no el más atrasado. */
+/**
+ * El rubro que hoy se barre. Primero los publicados, el que quedó sin cerrar y después el más atrasado: el cupo del mes
+ * es uno solo, y llenar un rubro nuevo antes de releerlos los deja sin fecha y los saca del sitio.
+ */
 async function dueRubro(store: Store, day: string, only?: string): Promise<Rubro | null> {
   if (only) return rubroOf(only);
   const states = await Promise.all(RUBROS.map(async rubro => ({ rubro, state: await store.state(rubro.key) })));
-  const open = states.find(({ state }) => state.state);
-  if (open) return open.rubro;
   const due = states.filter(({ state }) => {
+    if (state.state) return true;
     if (state.sweptAt && daysBetween(state.sweptAt, day) < SWEEP_EVERY_DAYS) return false;
     return !state.thin || daysBetween(state.startedAt ?? day, day) >= RETRY_SWEEP_DAYS[Math.min(state.thin.times, RETRY_SWEEP_DAYS.length) - 1];
   });
+  const turn = ({ state }: (typeof due)[number]): number => (state.sweptAt ? 0 : 2) + (state.state ? 0 : 1);
   // `sort` es estable: entre los nunca barridos manda el orden de RUBROS.
-  return due.sort((a, b) => (a.state.sweptAt ?? "").localeCompare(b.state.sweptAt ?? ""))[0]?.rubro ?? null;
+  return due.sort((a, b) => turn(a) - turn(b) || (a.state.sweptAt ?? "").localeCompare(b.state.sweptAt ?? ""))[0]?.rubro ?? null;
 }
 
 async function sweep(rubro: Rubro, options: RunOptions, take: TakeCall, log: (line: string) => void): Promise<boolean> {

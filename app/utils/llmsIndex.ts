@@ -43,8 +43,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   inmobiliarias: 'se arma con los avisos vigentes de alquileres y ventas',
   // currency-residenciales: los lunes; las listas del MSP y del MIDES se publican un par de veces por año.
   residenciales: 'listas oficiales releídas cada semana; cada estado dice de qué lista es',
-  // currency-negocios: todos los días, un rubro por vez; cada rubro se relee una vez por mes.
-  negocios: 'cada rubro se relee en Google Maps una vez por mes; cada lista dice de qué día es',
+  // currency-negocios: todos los días, un rubro por vez; cada rubro se relee cada 33 días.
+  negocios: 'cada rubro se relee en Google Maps cada 33 días; cada lista dice de qué día es',
   // currency-autos (diaria, todas las fuentes) + currency-autos-hourly (no relee las webs).
   autos: 'novedades cada hora y lectura completa de todas las fuentes una vez por día',
   // currency-motos (diaria) + currency-motos-hourly.

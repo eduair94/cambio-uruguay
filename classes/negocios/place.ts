@@ -49,6 +49,7 @@ function whereIs(place: Record<string, any>, lat: number, lng: number): { depart
 export function belongsTo(rubro: Rubro, name: string, types: readonly string[]): boolean {
   const key = fold(name);
   if (key.replace(/[^a-z]/g, "").length < 3 || rubro.reject?.test(key)) return false;
+  if (rubro.notTypes?.some(type => types.includes(type))) return false;
   return (!!rubro.type && types.includes(rubro.type)) || (rubro.accept.test(key) && !OTHER_TRADE.test(key));
 }
 
