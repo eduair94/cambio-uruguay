@@ -744,7 +744,7 @@ La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForO
 mother» o «Trae menos memoria»; el «Cambiar» del armador no.
 
 Se indexan las piezas con 20 avisos y los modelos con 8 y un precio claro (`pcModelIndexable`, el mismo piso que usa
-el sitemap). Leyendo las comparaciones de las 5.583 ofertas reales se corrigieron catorce niveles de
+el sitemap). Leyendo las comparaciones de las 5.583 ofertas reales se corrigieron quince niveles de
 `classes/computadoras/performance.ts` que daban mal consejo: la Arc A750 le ganaba por 45 % a la RX 6600.
 
 ## Lo que queda
