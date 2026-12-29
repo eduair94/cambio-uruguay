@@ -96,6 +96,10 @@ export interface HarvestState {
   months: MonthRow[];
   seededAt?: string;
   lastRunAt?: string;
+  /** Hasta qué segundo (UTC) están contados los hilos y comentarios en `months`. */
+  coveredTo?: number;
+  /** Desde cuándo las filas se completan con Reddit por estar caído Arctic Shift. */
+  redditSince?: number;
 }
 
 /** Forma cruda de Arctic Shift (sólo los campos que usamos). */

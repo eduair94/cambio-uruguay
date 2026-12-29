@@ -39,6 +39,9 @@ async function main(): Promise<void> {
     const report = await runRefresh({ seedDir, authorsFile, dryRun: process.argv.includes("--dry-run") });
     console.log(`[charruadevs] ${JSON.stringify(report)}`);
     if (report.failed) console.warn(`[charruadevs] ${report.failed} textos sin etiqueta (Gemini); se reintentan en la próxima corrida`);
+    if (report.viaReddit) {
+      console.log(`[charruadevs] Arctic Shift caído: lo nuevo salió de Reddit${report.gap ? ", con un hueco que se rehace cuando vuelva" : ""}`);
+    }
     if (report.sourceDown) {
       console.warn(`[charruadevs] día salteado: ${report.reason}`);
       process.exit(0);

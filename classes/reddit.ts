@@ -404,6 +404,35 @@ export async function fetchNewPostsSince(
 }
 
 /**
+ * Lo más nuevo de un sub en crudo, hilos (`new`) o comentarios sueltos (`comments`), hasta una fecha.
+ *
+ * Reddit corta los dos listados en ~1.000 elementos: `reached` dice si se llegó hasta `sinceUtc` o si
+ * queda un hueco. `null` es "no contestó" (o faltan credenciales), nunca "no hay nada nuevo".
+ */
+export async function fetchNewestSince<T extends { id: string; created_utc: number }>(
+  sub: string,
+  listing: "new" | "comments",
+  sinceUtc: number,
+  maxPages = 10
+): Promise<{ items: T[]; reached: boolean } | null> {
+  if (!redditConfigured()) return null;
+  const items = new Map<string, T>();
+  let after: string | undefined;
+  for (let page = 0; page < maxPages; page++) {
+    const query: Record<string, string | number | boolean> = { limit: 100, raw_json: 1 };
+    if (after) query.after = after;
+    const res = await api<Listing<T>>(`/r/${sub}/${listing}`, query);
+    if (!res) return null;
+    const batch = (res.data?.children ?? []).map((c) => c.data);
+    for (const d of batch) if (d.created_utc > sinceUtc) items.set(d.id, d);
+    if (batch.some((d) => d.created_utc <= sinceUtc)) return { items: [...items.values()], reached: true };
+    after = res.data?.after ?? undefined;
+    if (!after || !batch.length) break;
+  }
+  return { items: [...items.values()], reached: false };
+}
+
+/**
  * Un listado cualquiera del sub: `hot`, `top`, `new`.
  *
  * `fetchNewPosts` contesta "qué se publicó recién", que es la pregunta del bot que responde. Para

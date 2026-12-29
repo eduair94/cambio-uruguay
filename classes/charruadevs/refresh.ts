@@ -1,6 +1,7 @@
 // Una corrida del termómetro. Modo diario: baja los DOS últimos meses completos de Arctic Shift,
 // clasifica lo que no está en la base, recalcula esas filas mensuales, refresca votos y borrados de
-// lo de los últimos 30 días y rehace el snapshot. Modo semilla (--seed <dir>): importa de una vez el
+// lo de los últimos 30 días y rehace el snapshot. Con Arctic Shift caído, lo nuevo sale de los
+// listados de Reddit y se SUMA a las filas (fromReddit). Modo semilla (--seed <dir>): importa de una vez el
 // corpus clasificado (texts.jsonl + state.json) y rehace el snapshot.
 import fs from "fs";
 import path from "path";
@@ -10,10 +11,11 @@ import { isCandidateComment, isGone, isMarketThread } from "./filter";
 import { fetchFred } from "./fred";
 import { ArcticUnavailableError, fetchRange } from "./harvest";
 import { lexCounts } from "./lexicon";
-import { fetchInfoLive } from "../reddit";
+import { fetchInfoLive, fetchNewestSince } from "../reddit";
 import * as store from "./store";
 import type { ThreadInfo } from "./rubric";
-import type { ArcticComment, ArcticPost, CharruaText, HarvestState, Label, MonthRow } from "./types";
+import { SUB } from "./types";
+import type { ArcticComment, ArcticPost, CharruaText, HarvestState, Label, LexKey, MonthRow } from "./types";
 import { VALIDATION } from "./validation";
 
 export interface RefreshReport {
@@ -28,6 +30,10 @@ export interface RefreshReport {
   reason?: string;
   /** La fuente está caída y lo publicado todavía es reciente: día perdido, no una falla nuestra. */
   sourceDown?: boolean;
+  /** Arctic Shift no contestó y lo nuevo salió de los listados de Reddit. */
+  viaReddit?: boolean;
+  /** Los listados de Reddit no llegaron hasta lo ya contado: quedó un hueco hasta que vuelva Arctic. */
+  gap?: boolean;
 }
 
 const DAY = 86400000;
@@ -53,10 +59,69 @@ export function outageTolerated(lastRunAt: string | undefined, now: Date): boole
   return age >= 0 && age <= OUTAGE_GRACE_DAYS * DAY;
 }
 
-function monthBounds(now: Date): { from: number; to: number; months: string[] } {
-  const from = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1) / 1000;
-  const to = Math.floor(now.getTime() / 1000) + 1;
-  return { from, to, months: [ym(from), now.toISOString().slice(0, 7)] };
+/** El mes anterior y el corriente; desde antes si hay meses completados con Reddit por rehacer. */
+function monthBounds(now: Date, redditSince?: number): { from: number; to: number; months: string[] } {
+  const start = new Date(Math.min(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1), (redditSince ?? Infinity) * 1000));
+  const months: string[] = [];
+  for (let t = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1); t <= now.getTime(); ) {
+    months.push(ym(t / 1000));
+    const d = new Date(t);
+    t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+  }
+  return { from: Date.parse(`${months[0]}-01T00:00:00Z`) / 1000, to: Math.floor(now.getTime() / 1000) + 1, months };
+}
+
+interface Harvest {
+  posts: ArcticPost[];
+  comments: ArcticComment[];
+  months: string[];
+  /** Con Reddit las filas se SUMAN, y sólo con lo posterior a este segundo. */
+  addAfter?: number;
+}
+
+async function fromArctic(state: HarvestState, now: Date): Promise<Harvest> {
+  const { from, to, months } = monthBounds(now, state.redditSince);
+  const posts = await fetchRange<ArcticPost>("posts", from, to);
+  const comments = await fetchRange<ArcticComment>("comments", from, to);
+  return { posts, comments, months };
+}
+
+/** Días que se releen antes de lo ya contado, para reintentar lo que quedó sin etiqueta. */
+const REDDIT_OVERLAP_S = 2 * 86400;
+
+/**
+ * Lo nuevo desde los listados de Reddit, para cuando Arctic Shift no contesta (caído desde el
+ * 17/12/2026, CAMBIO-URUGUAY-BACKEND-1T). Reddit no guarda lo borrado y sus listados terminan en
+ * ~1.000 elementos (doce días de comentarios), así que no alcanza para rehacer un mes: se suma lo
+ * posterior a lo ya contado, y cuando Arctic vuelve se rehacen esos meses enteros.
+ */
+async function fromReddit(state: HarvestState, report: RefreshReport): Promise<Harvest | null> {
+  const covered = state.coveredTo ?? (await store.latestTextUtc());
+  if (covered == null) return null;
+  const since = covered - REDDIT_OVERLAP_S;
+  const posts = await fetchNewestSince<ArcticPost>(SUB, "new", since);
+  const comments = posts && (await fetchNewestSince<ArcticComment>(SUB, "comments", since));
+  if (!posts || !comments || !(posts.items.length + comments.items.length)) return null;
+  const oldest = Math.min(...comments.items.map((c) => c.created_utc));
+  report.viaReddit = true;
+  report.gap = !comments.reached && oldest > covered;
+  const months = [...new Set([...posts.items, ...comments.items].map((x) => ym(x.created_utc)))].sort();
+  return { posts: posts.items, comments: comments.items, months, addAfter: covered };
+}
+
+function addRows(a: MonthRow | undefined, b: MonthRow): MonthRow {
+  if (!a) return b;
+  const lex = { ...a.lex };
+  for (const k of Object.keys(b.lex) as LexKey[]) lex[k] = (lex[k] || 0) + b.lex[k];
+  return {
+    m: a.m,
+    posts: a.posts + b.posts,
+    comments: a.comments + b.comments,
+    candidates: a.candidates + b.candidates,
+    classified: a.classified + b.classified,
+    lex,
+    lexN: a.lexN + b.lexN,
+  };
 }
 
 function postDoc(p: ArcticPost, k: Label): CharruaText {
@@ -147,9 +212,12 @@ async function importAuthors(file: string): Promise<number> {
 }
 
 async function daily(state: HarvestState, now: Date, report: RefreshReport): Promise<HarvestState> {
-  const { from, to, months } = monthBounds(now);
-  const posts = await fetchRange<ArcticPost>("posts", from, to);
-  const comments = await fetchRange<ArcticComment>("comments", from, to);
+  const harvest = await fromArctic(state, now).catch(async (err) => {
+    const reddit = err instanceof ArcticUnavailableError ? await fromReddit(state, report) : null;
+    if (!reddit) throw err;
+    return reddit;
+  });
+  const { posts, comments, months, addAfter } = harvest;
 
   const known = await store.knownRids([...posts.map((p) => `t3_${p.id}`), ...comments.map((c) => `t1_${c.id}`)]);
   const newPosts = posts.filter((p) => !known.has(`t3_${p.id}`) && !(p.title === "[deleted by user]" && isGone(p.selftext)));
@@ -184,16 +252,23 @@ async function daily(state: HarvestState, now: Date, report: RefreshReport): Pro
   report.failed = newPosts.length + newComments.length - docs.length;
   if (docs.length) await store.upsertTexts(docs);
 
-  // Filas mensuales de los dos meses cosechados, recalculadas desde el mes completo. Un mes que
-  // Arctic Shift devolvió vacío no pisa lo guardado: vacío es "no contestó", no "nadie escribió".
+  // Filas mensuales de los meses cosechados, recalculadas desde el mes completo. Un mes que Arctic
+  // Shift devolvió vacío no pisa lo guardado: vacío es "no contestó", no "nadie escribió". Tampoco
+  // uno con menos comentarios que los ya contados con Reddit: Arctic volvió, pero todavía sin eso.
   const classifiedIds = new Set([...known, ...docs.map((d) => d.rid)]);
   const merged = new Map(state.months.map((r) => [r.m, r]));
+  const counted = (x: { created_utc: number }, m: string) => ym(x.created_utc) === m && x.created_utc > (addAfter ?? 0);
+  let redditSince = addAfter == null ? undefined : state.redditSince ?? addAfter;
   for (const m of months) {
-    const mp = posts.filter((p) => ym(p.created_utc) === m);
-    const mc = comments.filter((c) => ym(c.created_utc) === m);
-    if (!mp.length && !mc.length && merged.has(m)) continue;
+    const mp = posts.filter((p) => counted(p, m));
+    const mc = comments.filter((c) => counted(c, m));
+    const stored = merged.get(m);
+    const behindReddit =
+      addAfter == null && state.redditSince != null && m >= ym(state.redditSince) && mc.length < (stored?.comments ?? 0);
+    if (behindReddit) redditSince = state.redditSince;
+    if (stored && (behindReddit || (!mp.length && !mc.length))) continue;
     const lex = lexCounts(mc.map((c) => c.body));
-    const cand = candidates.filter((c) => ym(c.created_utc) === m);
+    const cand = candidates.filter((c) => counted(c, m));
     const row: MonthRow = {
       m,
       posts: mp.length,
@@ -203,7 +278,7 @@ async function daily(state: HarvestState, now: Date, report: RefreshReport): Pro
       lex: lex.counts,
       lexN: lex.n,
     };
-    merged.set(m, row);
+    merged.set(m, addAfter == null ? row : addRows(stored, row));
   }
 
   // Votos y borrados de lo reciente: lo borrado hoy en Reddit deja de mostrarse.
@@ -211,7 +286,16 @@ async function daily(state: HarvestState, now: Date, report: RefreshReport): Pro
   const live = recent.length ? await fetchInfoLive(recent) : null;
   if (live) report.live = await store.applyLive(live);
 
-  return { months: [...merged.values()].sort((a, b) => (a.m < b.m ? -1 : 1)), seededAt: state.seededAt, lastRunAt: now.toISOString() };
+  // Con filas de Reddit todavía en pie, lo contado llega hasta donde llegó Reddit, no hasta Arctic.
+  const newest = [...posts, ...comments].reduce((t, x) => Math.max(t, x.created_utc), 0);
+  const coveredTo = Math.max(newest, redditSince == null ? 0 : state.coveredTo ?? 0) || state.coveredTo;
+  return {
+    months: [...merged.values()].sort((a, b) => (a.m < b.m ? -1 : 1)),
+    seededAt: state.seededAt,
+    lastRunAt: now.toISOString(),
+    coveredTo,
+    redditSince,
+  };
 }
 
 export async function runRefresh(

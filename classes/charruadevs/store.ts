@@ -79,6 +79,14 @@ export async function recentRids(since: Date): Promise<string[]> {
   return docs.map((d) => d.rid);
 }
 
+/** Segundo (UTC) del texto más nuevo guardado, o `null` con el corpus vacío. */
+export async function latestTextUtc(): Promise<number | null> {
+  const doc = await CharruaTextModel.findOne({}, { createdAt: 1, _id: 0 })
+    .sort({ createdAt: -1 })
+    .lean<{ createdAt: Date }>();
+  return doc ? Math.floor(doc.createdAt.getTime() / 1000) : null;
+}
+
 export async function applyLive(live: Map<string, LiveInfo>): Promise<number> {
   const entries = [...live.entries()];
   let n = 0;
