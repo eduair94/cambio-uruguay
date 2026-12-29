@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DIRECTORIES_BY_KEY, DIRECTORY_KEYS, directoryOf, type DirectoryKey } from "../src/directories/registry";
+import { DIRECTORIES_BY_KEY, DIRECTORY_KEYS, directoryOf, FILTER_MEANING, type DirectoryKey } from "../src/directories/registry";
 import { directoryParams, directorySummaries, searchDirectory, SEARCHABLE_DIRECTORIES } from "../src/directories/search";
 import { fakeSite } from "./fakeSite";
 
@@ -36,6 +36,35 @@ describe("the registry", () => {
       const row = directoryOf(key).row({ title: "Algo", name: "Algo", currency: null, price: null, department: null });
       expect(JSON.stringify(row), key).not.toMatch(/undefined|NaN|"null|null /);
     }
+  });
+
+  const facts = (key: DirectoryKey, raw: object) => directoryOf(key).row({ title: "x", name: "x", ...raw }).facts;
+
+  it("says what a courier adds to its price per kilo, and nothing when it adds nothing", () => {
+    expect(facts("couriers", { perKgUsd: 20, baseUsd: 10, rateIncludesSurcharge: true, extraFees: [{ label: "Despacho de aduana", usd: 75, when: "hasta 800" }, { label: "Envío al interior", usd: 7.5, kind: "optional", approximate: true }] })).toEqual([
+      "más US$ 10,00 fijos por envío",
+      "Despacho de aduana: US$ 75,00 (hasta 800)",
+      "Envío al interior (opcional): ≈ US$ 7,50",
+      "tarifa con todo incluido",
+    ]);
+    expect(facts("couriers", { perKgUsd: 17.5 })).toEqual(["más 10 % de tasa postal (TFSPU) sobre la tarifa y el cargo fijo"]);
+    expect(facts("couriers", { baseUsd: 0, extraFees: null })).toEqual([]);
+    // Its note names the same fee: said twice without a word, it was added twice.
+    expect(facts("couriers", { baseUsd: 5, note: "manejo US$5" })![0]).toMatch(/una sola vez/);
+  });
+
+  it("tells a call where experience is a plus from one that does not say", () => {
+    expect(facts("llamados", { experience: false })).toContain("la experiencia suma puntos, no es obligatoria");
+    expect(facts("llamados", { experience: null })).toContain("el portal no dice si pide experiencia");
+    expect(facts("llamados", { experience: true, licence: true, ageMin: 23, ageMax: null, quotas: ["afro"] })).toEqual(expect.arrayContaining(["pide experiencia", "pide libreta de conducir", "edad: desde 23", "cupos: afro"]));
+  });
+
+  it("does not pass one stage of a treatment for its whole price", () => {
+    expect(facts("negocios", { prices: [{ service: "corona", amount: 385, currency: "USD", kind: "parte" }, { service: "limpieza", amount: 890, currency: "UYU", kind: "precio" }, { service: "consulta", amount: 0, currency: "UYU", kind: "precio" }] })).toEqual([
+      "corona: por etapa o sesión, US$ 385",
+      "limpieza: $ 890",
+      "consulta: sin costo",
+    ]);
   });
 
   it("summarises every directory for the tool description", () => {
@@ -253,6 +282,30 @@ describe("searchDirectory", () => {
     await expect(searchDirectory(site, { directory: "motos" })).rejects.toThrow(/no está disponible en este momento/);
   });
 
+  it("says what a bare number of a filter measures, everywhere it names the filter", async () => {
+    const { site } = fakeSite({ "/api/land": { total: 1, items: [{ title: "Lote" }], facets: { mar: [{ value: "frente", count: 1 }, { value: "200", count: 3 }] } } });
+    await expect(searchDirectory(site, { directory: "terrenos", filters: ["mar=si"] })).rejects.toThrow(/Valores \(distancia al mar.*metros\): frente, 200/);
+    expect((await searchDirectory(site, { directory: "terrenos" })).text).toMatch(/mar.{0,30}\(distancia al mar/);
+    // A list of only numbers says nothing by itself: a new one needs its meaning.
+    for (const key of DIRECTORY_KEYS)
+      for (const [name, spec] of Object.entries(directoryOf(key).filters))
+        if (Array.isArray(spec) && spec.length > 1 && spec.some((value) => /^\d+$/.test(value))) expect(Object.keys(FILTER_MEANING), `${key}.${name}`).toContain(name);
+  });
+
+  it("filters the public calls like the page: not required, or not said", async () => {
+    const { site } = fakeSite({ "/api/llamados": { calls: [{ id: 1, title: "Con", experience: true }, { id: 2, title: "Sin", experience: false }, { id: 3, title: "Calla", experience: null }] } });
+    const out = await searchDirectory(site, { directory: "llamados", filters: ["experiencia=no"] });
+    expect((out.data.items as Array<{ title: string }>).map((row) => row.title)).toEqual(["Sin", "Calla"]);
+  });
+
+  it("answers the list, and says it is not sorted, when it cannot order by price", async () => {
+    const { site } = fakeSite({ "/api/couriers": { couriers: [{ name: "Caro", perKgUsd: 20 }, { name: "Barato", perKgUsd: 15 }], items: [{ name: "Caro", perKgUsd: 20 }] } });
+    const out = await searchDirectory(site, { directory: "couriers", sort: "cheapest" });
+    expect(out.text.split("\n")[1]).toMatch(/no se ordena por precio/);
+    expect(out.text).toMatch(/Caro/);
+    expect(() => directoryParams(DIRECTORIES_BY_KEY.couriers, { directory: "couriers", sort: "magia" })).toThrow(/no filtra por orden/);
+  });
+
   it("tells a business type nobody collected yet from one that failed to load", async () => {
     const down = { unavailable: true, items: [] };
     const hub = { rubros: [{ key: "dentistas", total: 1221 }, { key: "farmacias", total: 0 }], unavailable: false };
@@ -309,6 +362,45 @@ describe("card discounts", () => {
     expect(calls[0]!.query).toEqual({ banco: "anda", rubro: "Farmacias" });
     expect(out.text).toContain("ANDA: crédito: 20% los jueves (jueves)");
     expect(out.data).toMatchObject({ siteUrl: "https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay/anda", filtersInLink: false });
+  });
+
+  it("filters by day and keeps the ones that state none, without calling them a refusal", async () => {
+    const offer = (days: number[] | null) => [{ bankId: "itau", credit: 0, debit: null, days }];
+    const { site } = fakeSite({
+      "/api/bankos/brands": { tiers: [{ text: "15%" }], brands: [{ brandId: "a", name: "Siempre", offers: offer(null) }, { brandId: "b", name: "Jueves", offers: offer([4]) }, { brandId: "c", name: "Finde", offers: offer([5, 6, 7]) }] },
+    });
+    const out = await searchDirectory(site, { directory: "descuentos", filters: ["banco=itau", "dia=Jueves"] });
+    expect((out.data.items as Array<{ title: string }>).map((row) => row.title)).toEqual(["Siempre", "Jueves"]);
+    expect(out.text).toMatch(/no nombra días.*sin restricción/);
+    expect(out.data.filtersInLink).toBe(false);
+    await expect(searchDirectory(site, { directory: "descuentos", filters: ["dia=hoy"] })).rejects.toThrow(/no es un día. Valores: lunes, .*miercoles/);
+  });
+
+  it("reads the days a discount only names in its text, card by card", async () => {
+    const { site } = fakeSite({
+      "/api/bankos/brands": {
+        tiers: [{ text: "OCA los viernes" }, { text: "15% todos los días" }, { text: "de viernes a domingo 20%" }],
+        brands: [
+          { brandId: "a", name: "Viernes", offers: [{ bankId: "oca", credit: 0, debit: null, days: null }] },
+          { brandId: "b", name: "Mixto", offers: [{ bankId: "oca", credit: 2, debit: 1, days: null }] },
+        ],
+      },
+    });
+    const out = await searchDirectory(site, { directory: "descuentos", filters: ["banco=oca", "dia=lunes"] });
+    const items = out.data.items as Array<{ title: string; facts: string[] }>;
+    expect(items.map((row) => row.title)).toEqual(["Mixto"]);
+    expect(items[0]!.facts).toEqual(["OCA: débito: 15% todos los días"]);
+  });
+
+  it("names the days of each card in the offers of a shop, and says when they are not confirmed", async () => {
+    const offers = [{ text: "25% en moda", cardLabel: "Visa Infinite", days: [2], daysConfirmed: true }, { text: "10% en todo", days: null, daysConfirmed: false }];
+    const { site } = fakeSite({
+      "/api/bankos/brand-search": { total: 1, hits: [{ brandId: "x", name: "Equis" }] },
+      "/api/bankos/offers/x": { issuers: [{ bankId: "itau", bankos: null, offers }, { bankId: "brou", bankos: { credit: "15%", days: null }, offers: [offers[0], { text: "15%", days: null }] }] },
+    });
+    const { text } = await searchDirectory(site, { directory: "descuentos", text: "equis" });
+    expect(text).toContain("Itaú: 25% en moda con Visa Infinite (martes); 10% en todo (día sin confirmar)");
+    expect(text).toContain("BROU: crédito: 15%; 25% en moda con Visa Infinite (martes)");
   });
 
   it("refuses what it cannot filter by", async () => {

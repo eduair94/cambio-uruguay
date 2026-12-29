@@ -66,7 +66,7 @@ export function registerSite(server: McpServer, site: SiteApi): void {
     {
       title: "Buscar en cualquier directorio del sitio",
       description:
-        "Busca en los directorios del sitio que no tienen tool propia y devuelve los resultados y el enlace de la búsqueda ya filtrada, para compartir. " +
+        "Busca en los directorios del sitio sin tool propia y devuelve resultados y el enlace de la búsqueda filtrada, para compartir. " +
         "Alquileres, autos, computadoras, celulares, sillas, hogar y movilidad eléctrica tienen su propia tool. Un filtro equivocado responde con los válidos.",
       inputSchema: {
         directory: z.enum(SEARCHABLE_DIRECTORIES).describe(`Qué directorio. ${summaries.map(({ key, label }) => `${key}: ${short(label)}`).join(". ")}.`),
