@@ -10,11 +10,12 @@
       </template>
       <p class="better-pick__gain">
         <PcGain :gain="pick.gain" />
+        <!-- Sin negrita en la cifra: partida en tres, «más» suelto se traducía como «avanzar». -->
         <template v-if="pick.diffUsd < 0">
-          y cuesta <b>{{ computerUsd(-pick.diffUsd) }}</b> menos</template
+          y cuesta {{ computerUsd(-pick.diffUsd) }} menos</template
         >
         <template v-else-if="pick.diffUsd > 0">
-          y cuesta <b>{{ computerUsd(pick.diffUsd) }}</b> más</template
+          y cuesta {{ computerUsd(pick.diffUsd) }} más</template
         >
         <template v-else> por el mismo precio</template>
       </p>

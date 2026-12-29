@@ -143,6 +143,9 @@ describe('placeDocs', () => {
         'memorias-ram/ddr4-16gb',
         'fuentes/650w',
         'mothers/b550',
+        'discos/hdd-1tb',
+        'discos/nvme-1tb',
+        'discos/ssd-1tb',
       ].map(path => `/componentes-pc-uruguay/${path}`)
     )
     expect(docs.map(doc => doc.title)).toEqual([
@@ -153,6 +156,9 @@ describe('placeDocs', () => {
       'DDR4 16 GB',
       'Fuente 650 W',
       'Mother B550',
+      'HDD 1 TB',
+      'NVMe 1 TB',
+      'SSD 1 TB',
     ])
     expect(tos(scoreDocs('rtx 3060', docs))).toEqual([
       '/componentes-pc-uruguay/placas-de-video/rtx-3060-ti',
@@ -164,11 +170,18 @@ describe('placeDocs', () => {
       ['650w', 'fuentes/650w'],
       ['memoria ram ddr4 16gb', 'memorias-ram/ddr4-16gb'],
       ['procesador i5 12400f', 'procesadores/i5-12400f'],
+      ['ssd nvme 1tb', 'discos/nvme-1tb'],
+      ['disco hdd 1tb', 'discos/hdd-1tb'],
     ] as const)
       expect([query, ...tos(scoreDocs(query, docs, false))]).toEqual([
         query,
         `/componentes-pc-uruguay/${path}`,
       ])
+    // Every disk is on a page called «Discos SSD y HDD»: a hard disk does not answer for it.
+    expect(tos(scoreDocs('ssd 1tb', docs, false))).toEqual([
+      '/componentes-pc-uruguay/discos/ssd-1tb',
+      '/componentes-pc-uruguay/discos/nvme-1tb',
+    ])
   })
 
   it('leaves out lists, pages nobody described and other languages', () => {
