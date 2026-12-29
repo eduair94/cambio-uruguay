@@ -105,7 +105,12 @@ onMounted(async () => {
             texts: { formSubmit: props.submitLabel },
             style: {
               theme: dark ? 'dark' : 'default',
-              customVariables: { baseColor: String(colors.primary), borderRadiusMedium: '8px' },
+              customVariables: {
+                baseColor: String(colors.primary),
+                // El tema oscuro del formulario escribe en negro sobre el botón azul.
+                buttonTextColor: String(colors['on-primary']),
+                borderRadiusMedium: '8px',
+              },
             },
           },
         },

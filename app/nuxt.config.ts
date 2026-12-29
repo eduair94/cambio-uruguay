@@ -2015,9 +2015,10 @@ export default defineNuxtConfig({
         mercadopago: Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN),
         paypal: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET),
         // La clave pública de la misma aplicación: la usa el navegador para el formulario de tarjeta
-        // (components/account/CardPayment.vue) y no permite cobrar. Vacía, se paga en la página de
-        // Mercado Pago, como siempre.
-        mercadopagoPublicKey: process.env.MERCADOPAGO_PUBLIC_KEY || '',
+        // (components/account/CardPayment.vue) y no permite cobrar: por eso va acá, a la vista.
+        // Si Mercado Pago renueva las credenciales hay que cambiarla junto con el Access Token.
+        mercadopagoPublicKey:
+          process.env.MERCADOPAGO_PUBLIC_KEY || 'APP_USR-558dd2ef-dd22-4d3d-b1e3-7c742b7530db',
       },
       // Enlaces de afiliado (utils/affiliates.ts), una clave por id en camelCase. NUNCA en el
       // repo: un enlace de afiliado con el id de la cuenta adentro es media credencial. Vacío ->

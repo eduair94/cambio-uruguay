@@ -157,8 +157,9 @@ siguen en su página, que también es el respaldo si el formulario no carga.
    proceso, y sólo desde el propio sitio.
 
 Configuración: `MERCADOPAGO_PUBLIC_KEY` (Credenciales de producción → Public Key de la MISMA aplicación
-que el Access Token). Es pública por diseño, viaja al navegador y no permite cobrar, así que puede ir como
-valor por defecto en `nuxt.config.ts`. Vacía, la página ofrece sólo la de Mercado Pago. El mensual sigue
+que el Access Token). Es pública por diseño, viaja al navegador y no permite cobrar, así que desde el
+29/12/2026 va como valor por defecto en `nuxt.config.ts`. Renovar las credenciales en el panel obliga a
+cambiar las dos. Sin ella la página ofrece sólo la de Mercado Pago. El mensual sigue
 pidiendo cuenta y la página de Mercado Pago.
 
 ## Pago sin cuenta (desde el 9/12/2026)
