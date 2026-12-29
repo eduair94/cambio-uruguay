@@ -105,7 +105,8 @@ async function fromReddit(state: HarvestState, report: RefreshReport): Promise<H
     // muriera después, el texto más nuevo sería uno suyo y todo lo pendiente pasaría por contado.
     await store.saveState({ ...state, coveredTo: covered });
   }
-  const since = Math.min(covered, state.retryFrom ?? covered);
+  // El listado trae lo ESTRICTAMENTE posterior: el segundo de menos incluye el texto a reintentar.
+  const since = Math.min(covered, state.retryFrom == null ? covered : state.retryFrom - 1);
   const posts = await fetchNewestSince<ArcticPost>(SUB, "new", since);
   const comments = posts && (await fetchNewestSince<ArcticComment>(SUB, "comments", since));
   if (!posts || !comments || !(posts.items.length + comments.items.length)) return null;
@@ -266,6 +267,7 @@ async function daily(state: HarvestState, now: Date, report: RefreshReport): Pro
   // que se le suma lo posterior a lo contado.
   const classifiedIds = new Set([...known, ...docs.map((d) => d.rid)]);
   const merged = new Map(state.months.map((r) => [r.m, r]));
+  const rebuilt = new Set<string>();
   let redditSince = addAfter == null ? undefined : state.redditSince ?? addAfter;
   for (const m of months) {
     const stored = merged.get(m);
@@ -292,6 +294,7 @@ async function daily(state: HarvestState, now: Date, report: RefreshReport): Pro
       lexN: lex.n,
     };
     merged.set(m, after == null ? row : addRows(stored, row));
+    if (after == null) rebuilt.add(m);
   }
 
   // Votos y borrados de lo reciente: lo borrado hoy en Reddit deja de mostrarse.
@@ -299,9 +302,13 @@ async function daily(state: HarvestState, now: Date, report: RefreshReport): Pro
   const live = recent.length ? await fetchInfoLive(recent) : null;
   if (live) report.live = await store.applyLive(live);
 
-  // Con filas de Reddit todavía en pie, lo contado llega hasta donde llegó Reddit, no hasta Arctic.
+  // Lo contado sólo retrocede si el mes de la marca se rehízo entero. Si esa fila quedó como estaba
+  // (Arctic la devolvió vacía, o con menos que Reddit), bajar la marca la contaría dos veces.
   const newest = [...posts, ...comments].reduce((t, x) => Math.max(t, x.created_utc), 0);
-  const coveredTo = Math.max(newest, redditSince == null ? 0 : state.coveredTo ?? 0) || state.coveredTo;
+  let coveredTo: number | undefined = newest || state.coveredTo;
+  if (state.coveredTo != null) {
+    if (!rebuilt.has(ym(state.coveredTo))) coveredTo = Math.max(newest, state.coveredTo);
+  } else if ([...merged.keys()].some((m) => m > ym(newest))) coveredTo = undefined;
   return {
     months: [...merged.values()].sort((a, b) => (a.m < b.m ? -1 : 1)),
     seededAt: state.seededAt,

@@ -144,7 +144,7 @@ describe('wholeAmountInserted', () => {
 
 describe('digits after a typed separator', () => {
   /** Un campo que se comporta como el del navegador: lo que no se frena, entra al final. */
-  const typeInto = (el: ReturnType<typeof field>) => {
+  const typeInto = (el: ReturnType<typeof field>, insert?: (text: string) => unknown) => {
     const listeners = new Map<string, (event: unknown) => void>()
     const send = (data: string | null, inputType = 'insertText') => {
       let stopped = false
@@ -160,12 +160,12 @@ describe('digits after a typed separator', () => {
     listenWholeNumberThousands({
       addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
       removeEventListener: () => {},
-      execCommand: (_command: string, _ui: boolean, text: string) => send(text),
+      execCommand: (_command: string, _ui: boolean, text: string) => (insert ?? send)(text),
     } as unknown as Document)
     return {
       type: (text: string) => [...text].forEach(key => send(key)),
       backspace: () => send(null, 'deleteContentBackward'),
-      fire: (type: string) => listeners.get(type)!({ target: el }),
+      fire: (type: string, init = {}) => listeners.get(type)!({ target: el, ...init }),
     }
   }
   const typed = (text: string, el = field('')) => {
@@ -188,6 +188,12 @@ describe('digits after a typed separator', () => {
     expect(typed('1,250,000')).toBe('1250000')
   })
 
+  it('does not lose the thousands when the browser refuses the insertion', () => {
+    const el = Object.assign(field(''), { dispatchEvent: () => true })
+    typeInto(el, () => false).type('45.000')
+    expect(el.value).toBe('45000')
+  })
+
   it('leaves a leading comma and decimal fields as they were', () => {
     expect(typed(',5')).toBe('5')
     expect(typed('45,50', field('', { step: 'any' }))).toBe('45,50')
@@ -201,6 +207,20 @@ describe('digits after a typed separator', () => {
       keys.fire(reset)
       keys.type('6')
       expect(el.value).toBe('456')
+    }
+    for (const key of [
+      { key: 'a', ctrlKey: true },
+      { key: 'a', metaKey: true },
+      { key: 'Home' },
+      { key: 'ArrowUp' },
+    ]) {
+      const el = field('')
+      const keys = typeInto(el)
+      keys.type('45000,50')
+      keys.fire('keydown', key)
+      el.value = ''
+      keys.type('30000')
+      expect(el.value).toBe('30000')
     }
     const el = field('')
     const keys = typeInto(el)

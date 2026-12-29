@@ -24,10 +24,14 @@ async function getPage(url: string): Promise<Array<{ id: string; created_utc: nu
   let last = "";
   for (let attempt = 0; attempt < 6; attempt++) {
     let res: Response | null = null;
+    let json: { data?: Array<{ id: string; created_utc: number }> | null } = {};
     try {
       res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60_000) });
+      // Un cuerpo que se corta o una página HTML con 200 también es "no contestó".
+      if (res.ok) json = (await res.json()) as typeof json;
     } catch (e) {
       last = String(e);
+      res = null;
     }
     if (!res) {
       await sleep(3000 * (attempt + 1));
@@ -50,7 +54,6 @@ async function getPage(url: string): Promise<Array<{ id: string; created_utc: nu
       }
       throw new Error(`arctic-shift HTTP ${res.status}: ${body}`);
     }
-    const json = (await res.json()) as { data?: Array<{ id: string; created_utc: number }> | null };
     return json.data ?? [];
   }
   throw new ArcticUnavailableError(last);

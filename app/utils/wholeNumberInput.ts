@@ -104,6 +104,11 @@ export function listenWholeNumberThousands(root: Document): () => void {
   const forgetSeparator = () => {
     afterSeparator = null
   }
+  /** Seleccionar todo o mover el cursor con el teclado: lo que se escriba después es otro número. */
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || /^(?:Arrow|Home|End|Page)/.test(event.key))
+      forgetSeparator()
+  }
   const onInput = (event: Event) => {
     fixWholeNumberField(event.target)
   }
@@ -122,9 +127,15 @@ export function listenWholeNumberThousands(root: Document): () => void {
       event.preventDefault()
       afterSeparator!.digits += data
       if (afterSeparator!.digits.length < 3) return
-      const thousands = afterSeparator!.digits
+      const el = target as unknown as NumberFieldLike & EventTarget
+      const [before, thousands] = [el.value, afterSeparator!.digits]
       afterSeparator = null
       root.execCommand('insertText', false, thousands)
+      // Un navegador que no deja insertar desde acá: los miles no se pueden perder.
+      if (el.value === before) {
+        el.value = before + thousands
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+      }
       return
     }
     afterSeparator = null
@@ -138,12 +149,14 @@ export function listenWholeNumberThousands(root: Document): () => void {
   root.addEventListener('beforeinput', onBeforeInput, true)
   root.addEventListener('input', onInput, true)
   root.addEventListener('change', onInput, true)
+  root.addEventListener('keydown', onKeydown, true)
   root.addEventListener('focusout', forgetSeparator, true)
   root.addEventListener('pointerdown', forgetSeparator, true)
   return () => {
     root.removeEventListener('beforeinput', onBeforeInput, true)
     root.removeEventListener('input', onInput, true)
     root.removeEventListener('change', onInput, true)
+    root.removeEventListener('keydown', onKeydown, true)
     root.removeEventListener('focusout', forgetSeparator, true)
     root.removeEventListener('pointerdown', forgetSeparator, true)
   }

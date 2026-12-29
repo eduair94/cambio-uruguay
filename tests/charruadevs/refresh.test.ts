@@ -93,6 +93,12 @@ describe("refresh", () => {
       body,
       author: "u",
     });
+    /** Como `fetchNewestSince`: sólo lo estrictamente posterior a la fecha pedida. */
+    const redditLists = (comments: ReturnType<typeof comment>[]) =>
+      fetchNewestSince.mockImplementation(async (_sub: string, listing: string, since: number) => ({
+        items: listing === "comments" ? comments.filter((c) => c.created_utc > since) : [],
+        reached: true,
+      }));
     const savedState = () => store.saveState.mock.calls[0][0] as HarvestState;
     const rowOf = (m: string) => savedState().months.find((r) => r.m === m);
 
@@ -133,14 +139,10 @@ describe("refresh", () => {
         retryFrom: utc("2026-09-03T00:00:00Z"),
       });
       fetchRange.mockRejectedValue(new ArcticUnavailableError("fetch failed"));
-      const old = comment("sin-etiqueta", "2026-09-03T00:00:00Z");
-      fetchNewestSince.mockImplementation(async (_sub: string, listing: string) => ({
-        items: listing === "comments" ? [old] : [],
-        reached: true,
-      }));
+      redditLists([comment("sin-etiqueta", "2026-09-03T00:00:00Z")]);
       classifyComments.mockResolvedValue(new Map());
       await runRefresh({ now: NOW });
-      expect(fetchNewestSince.mock.calls[0][2]).toBe(utc("2026-09-03T00:00:00Z"));
+      expect(classifyComments.mock.calls[0][0]).toHaveLength(1);
       expect(rowOf("2026-09")?.comments).toBe(100);
       expect(savedState().retryFrom).toBe(utc("2026-09-03T00:00:00Z"));
     });
@@ -156,10 +158,7 @@ describe("refresh", () => {
         return docs.length;
       });
       fetchRange.mockRejectedValue(new ArcticUnavailableError("fetch failed"));
-      fetchNewestSince.mockImplementation(async (_sub: string, listing: string) => ({
-        items: listing === "comments" ? [comment("a", "2026-09-11T00:00:00Z"), comment("b", "2026-09-14T00:00:00Z")] : [],
-        reached: true,
-      }));
+      redditLists([comment("a", "2026-09-11T00:00:00Z"), comment("b", "2026-09-14T00:00:00Z")]);
       const label = { rel: true, stance: -1, themes: [], ai: null, event: "ninguno" };
       classifyComments.mockResolvedValue(new Map([["a", label], ["b", label]]));
       store.recentRids.mockRejectedValueOnce(new Error("mongo"));
@@ -215,6 +214,23 @@ describe("refresh", () => {
         redditSince: utc("2026-09-05T00:00:00Z"),
         coveredTo: utc("2026-09-15T00:00:00Z"),
       });
+    });
+
+    it("keeps the covered point when Arctic Shift answers with the newest month empty", async () => {
+      const kept = { months: [row("2026-08", 50), row("2026-09", 100)] };
+      fetchRange.mockImplementation(async (kind: string) =>
+        kind === "comments" ? [comment("a", "2026-08-24T00:00:00Z")] : []
+      );
+      classifyComments.mockResolvedValue(new Map());
+      store.loadState.mockResolvedValue({ ...kept, coveredTo: utc("2026-09-14T00:00:00Z") });
+      await runRefresh({ now: NOW });
+      expect(rowOf("2026-09")?.comments).toBe(100);
+      expect(savedState().coveredTo).toBe(utc("2026-09-14T00:00:00Z"));
+      // Sin marca guardada tampoco se inventa una anterior al mes que quedó en pie.
+      store.saveState.mockClear();
+      store.loadState.mockResolvedValue(kept);
+      await runRefresh({ now: NOW });
+      expect(savedState().coveredTo).toBeUndefined();
     });
 
     it("stops going further back for a hole Arctic Shift never fills", async () => {

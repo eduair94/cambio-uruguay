@@ -76,10 +76,14 @@ describe("harvest", () => {
   it("names an exhausted outage so the job can tell it from a bad query", async () => {
     vi.useFakeTimers();
     try {
-      vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
-      const run = expect(fetchRange("posts", 1, 2)).rejects.toBeInstanceOf(ArcticUnavailableError);
-      await vi.advanceTimersByTimeAsync(200000);
-      await run;
+      // Un error del servidor, una página HTML con 200 y un cuerpo que se corta son la misma caída.
+      const stalled = () => new Response(new ReadableStream({ start: (c) => c.error(new Error("aborted")) }));
+      for (const answer of [() => new Response("{}", { status: 500 }), () => new Response("<html>"), stalled]) {
+        vi.stubGlobal("fetch", vi.fn(async () => answer()));
+        const run = expect(fetchRange("posts", 1, 2)).rejects.toBeInstanceOf(ArcticUnavailableError);
+        await vi.advanceTimersByTimeAsync(200000);
+        await run;
+      }
     } finally {
       vi.useRealTimers();
     }
