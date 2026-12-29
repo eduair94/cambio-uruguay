@@ -10,8 +10,8 @@
   <span v-else-if="gain.kind === 'times'">tiene unas {{ gain.amount }} veces más rendimiento</span>
   <span v-else-if="gain.kind === 'much'">tiene muchísimo más rendimiento</span>
   <span v-else-if="gain.kind === 'same'">tiene un rendimiento parecido</span>
-  <span v-else-if="gain.kind === 'new' && gain.exact">es lo mismo pero sin uso</span>
-  <span v-else-if="gain.kind === 'new'">es del mismo tipo y capacidad, y sin uso</span>
+  <span v-else-if="gain.kind === 'new' && gain.exact">está sin usar, es el mismo modelo</span>
+  <span v-else-if="gain.kind === 'new'">está sin usar, es del mismo tipo y capacidad</span>
   <span v-else-if="gain.kind === 'watts'">da {{ gain.amount }} W en vez de {{ gain.from }} W</span>
   <span v-else-if="gain.kind === 'gb'"
     >trae <b>{{ computerGbLabel(gain.amount) }}</b> en vez de
