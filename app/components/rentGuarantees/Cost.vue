@@ -33,7 +33,7 @@
             item.income.base === 'nominal' ? 'nominal' : 'líquido'
           }}</span>
         </dd>
-        <dd v-else>No lo publica</dd>
+        <dd v-else>{{ incomeWithoutShare(item) }}</dd>
       </div>
     </dl>
     <BulletList :items="[item.price.note, item.income.note, `${item.payment.note}.`]" />
@@ -42,7 +42,13 @@
 
 <script setup lang="ts">
 import { pesos } from '~/utils/rentGuaranteeRanking'
-import { DEFAULT_RENT, incomeNeeded, yearlyCost, type RentGuarantee } from '~/utils/rentGuarantees'
+import {
+  DEFAULT_RENT,
+  incomeNeeded,
+  incomeWithoutShare,
+  yearlyCost,
+  type RentGuarantee,
+} from '~/utils/rentGuarantees'
 
 const props = defineProps<{ item: RentGuarantee }>()
 

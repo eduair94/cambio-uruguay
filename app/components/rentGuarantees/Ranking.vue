@@ -125,6 +125,9 @@
                 <span class="guarantee-card__meta">por año</span>
               </template>
               <strong v-else>No publica el precio</strong>
+              <span v-if="row.item.price.upfront" class="guarantee-card__meta">{{
+                row.item.price.upfront
+              }}</span>
             </p>
 
             <dl class="guarantee-card__facts">
@@ -134,7 +137,7 @@
                   {{ pesos(row.needed) }}
                   <span>{{ row.item.income.base === 'nominal' ? 'nominal' : 'líquido' }}</span>
                 </dd>
-                <dd v-else>No lo publica</dd>
+                <dd v-else>{{ incomeWithoutShare(row.item) }}</dd>
               </div>
               <div>
                 <dt>Avisos que la nombran</dt>
@@ -144,7 +147,11 @@
               </div>
             </dl>
 
-            <p class="guarantee-card__fit" :class="`guarantee-card__fit--${row.fit.status}`">
+            <p
+              v-if="row.fit.status !== 'sin-dato'"
+              class="guarantee-card__fit"
+              :class="`guarantee-card__fit--${row.fit.status}`"
+            >
               <VIcon :icon="FIT_ICONS[row.fit.status]" size="20" aria-hidden="true" />
               <span>{{ row.fit.reason }}</span>
             </p>
@@ -171,8 +178,9 @@
         @clear="clearFilters"
       />
       <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
-        El signo ≈ es un precio que informan corredores: la aseguradora no lo publica. El sueldo
-        nominal lo estimamos a partir del líquido. Quien decide siempre es la garantía.
+        Con tu sueldo te decimos cuáles te alcanzan. El signo ≈ es un precio que informan
+        corredores: la aseguradora no lo publica. El sueldo nominal lo estimamos a partir del
+        líquido. Quien decide siempre es la garantía.
       </p>
     </div>
   </div>
@@ -191,6 +199,7 @@ import {
   SITUATIONS,
   guaranteeFit,
   incomeNeeded,
+  incomeWithoutShare,
   rankGuarantees,
   yearlyCost,
   type GuaranteeFit,
@@ -223,12 +232,12 @@ const rows = computed(() =>
     item,
     path: localePath(rentGuaranteePagePath(item.id)!),
     cost: yearlyCost(item, activeRent.value),
-    needed: incomeNeeded(item, activeRent.value),
+    needed: incomeNeeded(item, activeRent.value, situation.value === 'jubilado'),
     fit: guaranteeFit(
       item,
       {
         rent: activeRent.value,
-        income: income.value,
+        income: income.value || null,
         situation: situation.value,
         months: months.value,
         inClearing: inClearing.value,
@@ -262,6 +271,7 @@ const FIT_ICONS: Readonly<Record<GuaranteeFit['status'], string>> = {
   si: 'mdi-check-circle-outline',
   consultar: 'mdi-help-circle-outline',
   no: 'mdi-close-circle-outline',
+  'sin-dato': 'mdi-help-circle-outline',
 }
 function tierStyle(tier: RankingTierId) {
   const background = RANKING_TIER_COLORS[tier]
@@ -349,6 +359,7 @@ function tierStyle(tier: RankingTierId) {
 }
 .guarantee-card__facts {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--cu-space-3);
   margin: 0;
 }

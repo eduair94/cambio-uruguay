@@ -5,7 +5,7 @@ import { MAX_PAGE_TITLE, contentPageIssues, linkPath } from '../../utils/content
 import { entityPageSlugs, rentGuaranteePagePath } from '../../utils/entityPageSlugs'
 import { pageTitle } from '../../utils/pageSeo'
 import { GUARANTEE_COPY } from '../../utils/rentGuaranteeCopy'
-import { DEFAULT_RANKING, guaranteePage } from '../../utils/rentGuaranteeRanking'
+import { DEFAULT_RANKING, guaranteePage, yearlyText } from '../../utils/rentGuaranteeRanking'
 import {
   GUARANTEE_ADS,
   GUARANTEE_PRIORITIES,
@@ -50,6 +50,13 @@ describe('lo que cuesta cada garantía', () => {
     expect(yearlyCost(get('anda'), 40_000)!).toBeLessThan(yearlyCost(get('porto'), 40_000)!)
   })
 
+  it('el precio que informan los corredores nunca se escribe como propio', () => {
+    for (const item of RENT_GUARANTEES)
+      expect(/corredores/.test(yearlyText(item)), item.id).toBe(item.price.basis === 'corredores')
+    expect(guaranteePage('sura')!.meta.description).toMatch(/según corredores/)
+    expect(yearlyText(get('fga'))).toMatch(/depósito/)
+  })
+
   it('no inventa el precio que nadie publica', () => {
     expect(yearlyCost(get('fideciu'), 25_000)).toBeNull()
     expect(yearlyCost(get('sbi'), 0)).toBeNull()
@@ -92,6 +99,39 @@ describe('¿me la darían?', () => {
   it('el Fondo no cubre un alquiler arriba de su tope, y sin la UR del día no lo afirma', () => {
     expect(guaranteeFit(get('fga'), { ...person, rent: 60_000 }, 1_900).status).toBe('no')
     expect(guaranteeFit(get('fga'), { ...person, rent: 60_000 }, null).status).toBe('consultar')
+    // 20 UR: over the usual cap, under the one of promoted homes and young people.
+    expect(guaranteeFit(get('fga'), { ...person, rent: 38_000 }, 1_900).reason).toMatch(/promovida/)
+    expect(guaranteeFit(get('fga'), { ...person, income: 250_000 }, 1_900)).toEqual({
+      status: 'no',
+      reason: 'Es para hogares que ganan hasta 100 UR',
+    })
+  })
+
+  it('una jubilación no se infla como un sueldo, y FIDECIU le toma el 30 %', () => {
+    const pensioner = { ...person, situation: 'jubilado' as const, income: 52_000 }
+    expect(incomeNeeded(get('fideciu'), 25_000, true)).toBe(83_334)
+    expect(guaranteeFit(get('fideciu'), pensioner).status).toBe('no')
+    expect(guaranteeFit(get('anda'), pensioner).status).toBe('no')
+    expect(guaranteeFit(get('anda'), { ...pensioner, income: 60_000 }).reason).toBe(
+      'Estás cerca: tu recibo tiene que decir $ 62.500 de nominal'
+    )
+    expect(guaranteeFit(get('anda'), { ...pensioner, income: 63_000 }).status).toBe('si')
+  })
+
+  it('a un independiente, ANDA y FIDECIU le piden algo más que ingresos', () => {
+    const own = { ...person, situation: 'independiente' as const }
+    expect(guaranteeFit(get('anda'), own).reason).toBe('Pide además garante o depósito')
+    expect(guaranteeFit(get('fideciu'), own).reason).toBe('Pide además un depósito como aval')
+    expect(guaranteeFit(get('porto'), { ...own, months: 8 }).status).toBe('consultar')
+    expect(guaranteeFit(get('porto'), { ...own, months: 5 }).status).toBe('no')
+  })
+
+  it('sin sueldo no contesta que alcanza, y SURA no publica cuánto pide', () => {
+    const silent = { ...person, income: null }
+    for (const item of RENT_GUARANTEES) expect(guaranteeFit(item, silent).status).not.toBe('si')
+    expect(incomeNeeded(get('sura'), 25_000)).toBeNull()
+    expect(guaranteeFit(get('sura'), person).status).toBe('consultar')
+    expect(guaranteeFit(get('sura'), { ...person, inClearing: true }).reason).toMatch(/No publica/)
   })
 
   it('la antigüedad', () => {

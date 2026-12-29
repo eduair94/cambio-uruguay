@@ -621,13 +621,13 @@ export const RENT_FAQ: readonly RentFaqEntry[] = Object.freeze([
     cat: 'garantias',
     q: '¿Cuánto cuesta mantener la garantía por CGN o el seguro de Porto en el tiempo?',
     a:
-      'Por Contaduría General de la Nación (CGN) se cobra un 3% del alquiler a cada parte, todos los meses. El seguro de fianza de Porto cobra una prima cada año, de monto no publicado.\n' +
+      'Por Contaduría General de la Nación (CGN) se cobra un 3% del alquiler a cada parte, todos los meses. El seguro de fianza de Porto cobra una prima cada año: el 72 % de un mes de alquiler, según su simulador (diciembre de 2026).\n' +
       'La garantía por CGN funciona así:\n' +
       '- Trámite: no se cobra.\n' +
       '- Descuento mensual: una vez que arranca, son 3% al propietario y 3% al inquilino, mientras dure el contrato.\n' +
-      '- Tope: garantiza hasta el 40% del ingreso nominal.\n' +
+      '- Tope: garantiza hasta el 50% del ingreso nominal.\n' +
       'El seguro de Porto, en cambio, es una póliza anual de renovación automática: cada año se renueva la cobertura y se cobra la prima mientras siga el contrato.\n' +
-      'La prima de Porto se cotiza según el alquiler y el perfil: pedí la cotización formal.',
+      'El precio de Porto puede cambiar: confirmalo en su simulador con tu alquiler.',
     sourceUrl: 'https://www.gub.uy/tramites/alquiler-contaduria-general-nacion',
   },
 

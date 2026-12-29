@@ -36,8 +36,8 @@
         líquidos formales, y las garantías los miran contra un porcentaje del alquiler —ANDA pide
         que no supere el <strong>40 % de tu ingreso nominal</strong>, Porto asegura hasta el
         <strong>30 % del líquido</strong>—. Un mes flojo dentro de un promedio que da no rompe nada.
-        <NuxtLink :to="localePath('/mejores-garantias-de-alquiler-uruguay')" class="cu-link"
-          >Mirá cuánto pide cada garantía para tu alquiler
+        <NuxtLink :to="localePath('/mejores-garantias-de-alquiler-uruguay')" class="cu-link">
+          Mirá cuánto pide cada garantía para tu alquiler
         </NuxtLink>
       </p>
       <p class="text-body-2 mb-0">

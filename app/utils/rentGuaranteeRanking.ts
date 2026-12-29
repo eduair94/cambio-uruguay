@@ -25,6 +25,7 @@ import {
   yearlyCost,
   type GuaranteeId,
   type RankedGuarantee,
+  type RentGuarantee,
 } from './rentGuarantees'
 
 export const RENT_GUARANTEE_RANKING_PATH = '/mejores-garantias-de-alquiler-uruguay'
@@ -35,6 +36,14 @@ export const figure = (value: number) => value.toLocaleString('es-UY', { maximum
 export const pesos = (value: number) => `$\u00A0${figure(Math.round(value))}`
 /** `33,4 %`. */
 export const percent = (value: number) => `${figure(value)}\u00A0%`
+
+/** A year's cost as it can be affirmed: what brokers report is never written as the provider's price. */
+export function yearlyText(item: RentGuarantee, rent = DEFAULT_RENT): string {
+  const yearly = yearlyCost(item, rent)
+  if (yearly === null) return 'no publica el precio'
+  if (item.price.basis === 'corredores') return `unos ${pesos(yearly)} al año, según corredores`
+  return `${pesos(yearly)} al año${item.price.upfront ? `, ${item.price.upfront.toLowerCase()}` : ''}`
+}
 
 /** The ranking for the example rent: what the page shows before the reader types. */
 export const DEFAULT_RANKING: readonly RankedGuarantee[] = Object.freeze(rankGuarantees())
@@ -181,6 +190,8 @@ const CLEARING_ANSWERS: Readonly<Record<RankedGuarantee['clearing'], (name: stri
     'Puede ser: no te deja afuera de entrada y estudia cada caso. Llevá los comprobantes de lo que ya pagaste o refinanciaste.',
   estudio: name =>
     `No publica que acepte. ${name} hace un estudio de crédito antes de aprobar y puede rechazarte. Si estás en el clearing, preguntá primero en ANDA.`,
+  'no-publica': name =>
+    `No lo publica: su página no dice qué hace si estás en el clearing. Preguntale a ${name} antes de tramitar, o pedila en ANDA, que sí dice que acepta.`,
   rechaza: name =>
     `No. ${name} rechaza la solicitud si cualquiera de los que firman está en el clearing. Después de pagar la deuda pide esperar 6 meses.`,
 }
@@ -191,13 +202,14 @@ function guaranteeFaqs(item: RankedGuarantee, rival: RankedGuarantee): FaqItem[]
     ? `La nombra el ${percent(item.adShare)} de los avisos que dicen qué garantía toman.`
     : 'Casi ningún aviso la nombra.'
   const line = (option: RankedGuarantee) => {
-    const yearly = yearlyCost(option, DEFAULT_RENT)
     const needed = incomeNeeded(option, DEFAULT_RENT)
-    return `- ${option.name}: ${yearly === null ? 'no publica el precio' : `${pesos(yearly)} al año`}${
+    const pay =
       needed === null
-        ? ''
-        : ` y pide ${pesos(needed)} de sueldo ${option.income.base === 'nominal' ? 'nominal' : 'líquido'}`
-    }.`
+        ? option.homeIncomeUr
+          ? option.income.note.split('.')[0]
+          : 'No publica cuánto sueldo pide'
+        : `Pide ${pesos(needed)} de sueldo ${option.income.base === 'nominal' ? 'nominal' : 'líquido'}`
+    return `- ${option.name}: ${yearlyText(option)}. ${pay}.`
   }
   return [
     {
@@ -242,9 +254,7 @@ export function guaranteePage(slug: string): GuaranteePage | null {
     .slice(0, 4)
   // «¿X o Y?»: against the one people compare it with, Porto, and Porto against ANDA.
   const rival = others.find(item => item.id === (guarantee.id === 'porto' ? 'anda' : 'porto'))!
-  const yearly = yearlyCost(guarantee, DEFAULT_RENT)
   const { reddit } = guarantee
-  const price = yearly === null ? 'No publica el precio' : `${pesos(yearly)} al año`
 
   return {
     guarantee,
@@ -266,8 +276,9 @@ export function guaranteePage(slug: string): GuaranteePage | null {
       description: firstThatFits(
         text => text.length <= MAX_PAGE_DESCRIPTION,
         [
-          `${price} para un alquiler de ${pesos(DEFAULT_RENT)}. Cuánto sueldo pide, qué cubre, cómo se da de baja y qué cuenta la gente. Puesto ${guarantee.rank} de ${RENT_GUARANTEES.length}.`,
-          `${price} para un alquiler de ${pesos(DEFAULT_RENT)}. Cuánto sueldo pide, qué cubre, cómo se da de baja y qué cuenta la gente.`,
+          `Alquiler de ${pesos(DEFAULT_RENT)}: ${yearlyText(guarantee)}. Cuánto sueldo pide, qué cubre, cómo se da de baja y qué cuenta la gente. Puesto ${guarantee.rank} de ${RENT_GUARANTEES.length}.`,
+          `Alquiler de ${pesos(DEFAULT_RENT)}: ${yearlyText(guarantee)}. Cuánto sueldo pide, qué cubre, cómo se da de baja y qué cuenta la gente.`,
+          `Alquiler de ${pesos(DEFAULT_RENT)}: ${yearlyText(guarantee)}. Cuánto sueldo pide, qué cubre y cómo se da de baja.`,
         ]
       ),
       crumb: guarantee.name,

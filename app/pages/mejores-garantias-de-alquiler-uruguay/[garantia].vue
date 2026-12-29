@@ -48,19 +48,9 @@
     </PageSection>
 
     <PageSection id="que-dice-la-gente" title="Qué cuenta la gente">
-      <p v-if="page.opinions">
-        <span>{{ page.opinions }}</span>
-        <span>personas opinaron en Reddit, sin contar dueños:</span>
-        <strong>{{ page.guarantee.reddit.positive }}</strong> <span>a favor,</span>
-        <strong>{{ page.guarantee.reddit.negative }}</strong> <span>en contra y</span>
-        <strong>{{ page.guarantee.reddit.mixed }}</strong> <span>con un poco de todo.</span>
-      </p>
-      <p v-else>No encontramos opiniones de inquilinos en Reddit sobre esta garantía.</p>
-      <p v-if="page.guarantee.google">
-        <span>Su oficina en Google tiene</span>
-        <strong>{{ figure(page.guarantee.google.rating) }}</strong>
-        <span>estrellas, con</span> <span>{{ figure(page.guarantee.google.count) }}</span>
-        <span>opiniones por todos sus servicios.</span>
+      <StatRow v-if="opinionStats.length" :stats="opinionStats" />
+      <p v-if="!page.opinions">
+        No encontramos opiniones de inquilinos en Reddit sobre esta garantía.
       </p>
       <BulletList v-if="page.copy.says.length">
         <li v-for="item in page.copy.says" :key="item.thread + item.date">
@@ -91,6 +81,7 @@ import {
   GUARANTEE_RUBRIC,
   RENT_GUARANTEES,
   incomeNeeded,
+  incomeWithoutShare,
   yearlyCost,
 } from '~/utils/rentGuarantees'
 
@@ -111,6 +102,7 @@ const stats = computed(() => {
   if (!item) return []
   const cost = yearlyCost(item, DEFAULT_RENT)
   const needed = incomeNeeded(item, DEFAULT_RENT)
+  const broker = item.price.basis === 'corredores'
   return [
     {
       label: 'Puntaje',
@@ -119,19 +111,50 @@ const stats = computed(() => {
     },
     {
       label: 'Precio por año',
-      value: cost === null ? 'Sin dato' : pesos(cost),
-      note: `Para un alquiler de ${pesos(DEFAULT_RENT)}`,
+      value: cost === null ? 'Sin dato' : `${broker ? '≈ ' : ''}${pesos(cost)}`,
+      note:
+        item.price.upfront ??
+        `Para un alquiler de ${pesos(DEFAULT_RENT)}${broker ? ', según corredores' : ''}`,
     },
     {
       label: 'Sueldo que pide',
-      value: needed === null ? 'Sin dato' : pesos(needed),
-      note: item.income.base === 'nominal' ? 'Nominal' : 'Líquido',
+      value: needed === null ? incomeWithoutShare(item) : pesos(needed),
+      note:
+        needed === null
+          ? 'Preguntalo antes de tramitar'
+          : item.income.base === 'nominal'
+            ? 'Nominal'
+            : 'Líquido',
     },
     {
       label: 'Avisos que la nombran',
       value: percent(item.adShare),
       note: 'De los que dicen qué garantía toman',
     },
+  ]
+})
+
+/** What people say in figures: Reddit without the owners, and the office's stars in Google. */
+const opinionStats = computed(() => {
+  if (!page.value) return []
+  const { reddit, google } = page.value.guarantee
+  const note = `De ${page.value.opinions} opiniones en Reddit, sin los dueños`
+  return [
+    ...(page.value.opinions
+      ? [
+          { label: 'A favor', value: String(reddit.positive), note },
+          { label: 'En contra', value: String(reddit.negative), note },
+        ]
+      : []),
+    ...(google
+      ? [
+          {
+            label: 'En Google',
+            value: `${figure(google.rating)} de 5`,
+            note: `${figure(google.count)} opiniones por todos sus servicios`,
+          },
+        ]
+      : []),
   ]
 })
 

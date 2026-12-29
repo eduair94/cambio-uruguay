@@ -24,6 +24,7 @@ Al cambiar cualquiera, actualizar `RENT_GUARANTEES_VERIFIED_AT` y los casos de
   simulador de su página. BSE: el cotizador de su página, que da el precio regular y el bonificado.
   Sancor: escrito en su página. ANDA: 3 % más la cuota social de su simulador. SURA, Mapfre, Surco, Zurich
   Santander y San Cristóbal no lo publican: `basis: 'corredores'` y la página pone «≈».
+  En una frase va siempre `yearlyText()`, que agrega «según corredores»: nunca como precio de la empresa.
 - **Avisos que nombran cada una** (`adShare`, `GUARANTEE_ADS`): `npm run guarantee_ads` en el servidor. Sólo
   lee. Mira 90 caracteres antes y 160 después de «garantía», igual que `classes/rentals/guarantees.ts`, y
   descarta la publicidad de la inmobiliaria («somos corredores de Porto»).

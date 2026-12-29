@@ -22,8 +22,8 @@
         title="La póliza no se corta cuando devolvés las llaves"
       >
         Sigue viva, y te la siguen cobrando, hasta que el dueño firma la rescisión. Porto, SURA y
-        SBI dicen en su página que se renueva sola. Es la queja más repetida contra las aseguradoras
-        en Reddit.
+        SBI dicen en su página que se renueva sola. Es de las quejas más repetidas contra las
+        aseguradoras en Reddit.
       </KeyNote>
       <StepList :steps="STEPS" />
     </PageSection>
@@ -39,7 +39,7 @@
 
     <PageSection id="que-dice-la-gente" title="Qué dice la gente en Reddit" free>
       <template #intro>
-        De cada garantía con más de veinte opiniones, cuántas son a favor. No contamos a los dueños:
+        De cada garantía con veinte opiniones o más, cuántas son a favor. No contamos a los dueños:
         ellos miran otra cosa.
       </template>
       <RentGuaranteesBars :rows="opinionRows" :max="100" />
@@ -89,7 +89,7 @@ const tile = (id: GuaranteeId, art: string, badge: string, note: string): PhotoT
 })
 const tiles = computed<PhotoTile[]>(() => [
   tile('cgn', 'estado', 'Si podés, ésta', 'Empleo público, jubilados y empresas inscriptas'),
-  tile('sbi', 'barata', 'La más barata', 'La aseguradora de menor precio publicado'),
+  tile('sbi', 'barata', 'Aseguradora más barata', 'Entre las que publican el precio'),
   tile('porto', 'aceptada', 'La más aceptada', 'La aseguradora que más avisos nombran'),
   tile('anda', 'clearing', 'Clearing o poco sueldo', 'Mira el nominal y estudia tu caso'),
 ])

@@ -775,7 +775,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         heading: 'La comparativa, en una tabla',
-        body: 'Hoy funcionan siete alternativas en el mercado uruguayo, en tres familias: las que descuentan de tu sueldo o pasividad, los seguros de fianza y el fondo del Ministerio.',
+        body: 'Éstas son las siete garantías que más se piden en Uruguay, en tres familias: las que descuentan de tu sueldo o pasividad, los seguros de fianza y el fondo del Ministerio.',
         blocks: [
           {
             type: 'list',
@@ -900,8 +900,8 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'note',
             tone: 'info',
-            title: 'Preguntá la cuota social',
-            text: 'El monto no está publicado en el sitio de ANDA. Averigualo antes de comparar contra un seguro.',
+            title: 'Sumá la cuota social',
+            text: 'El simulador de ANDA la mostraba en $ 831 por mes en diciembre de 2026. Agregala al 3 % antes de comparar contra un seguro.',
           },
         ],
       },
@@ -925,8 +925,7 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Costo:** no está publicado. Hay que pasar por el cotizador con el monto real del alquiler.',
-              '**Estimación de mercado:** relevamientos de terceros lo ubican alrededor de un mes de alquiler por año. No es una cifra de la compañía.',
+              '**Costo:** el 72 % de un mes de alquiler por año, según su simulador en diciembre de 2026.',
               '**Formas de pago:** por el portal, en Abitab o Redpagos, por débito automático o en cuotas con tarjeta.',
             ],
           },
@@ -975,7 +974,7 @@ export const redditGuides: readonly Guide[] = [
               '**Antigüedad:** 3 meses si sos dependiente; 1 año si sos independiente o vivís de rentas.',
               '**Pasivos:** aceptan jubilados y pensionistas.',
               '**Póliza:** anual y renovable.',
-              '**Costo:** sale del simulador. Los relevamientos lo ubican alrededor del 80 % de un mes por año.',
+              '**Costo:** sale del simulador. Los corredores informan entre el 65 y el 80 % de un mes por año.',
               '**Plazo para contratar:** 30 días desde que se aprueba el análisis.',
             ],
           },
@@ -1064,7 +1063,7 @@ export const redditGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Cuánto cuesta una garantía de alquiler?',
-        a: 'Depende de la familia. La Contaduría, ANDA y el fondo del Ministerio se quedan con un 3 % mensual del alquiler, cobrado a cada parte en los dos programas estatales. Las aseguradoras no publican la prima: hay que pasar por el cotizador. Según relevamientos, Porto Seguro ronda un mes de alquiler por año, Sura alrededor del 70 % de un mes y Mapfre alrededor del 80 %. FIDECIU tampoco publica el suyo.',
+        a: 'Depende de la familia. La Contaduría, ANDA y el fondo del Ministerio se quedan con un 3 % mensual del alquiler, cobrado a cada parte en los dos programas estatales. De las aseguradoras, el simulador de Porto Seguro da el 72 % de un mes de alquiler por año. Sura y Mapfre no publican el precio: los corredores informan cerca del 70 % y entre el 65 y el 80 %. FIDECIU tampoco publica el suyo.',
       },
       {
         q: '¿La Contaduría es sólo para funcionarios públicos?',

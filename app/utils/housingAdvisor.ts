@@ -8,8 +8,8 @@
 // vive en server/utils/housingAdvisor.ts.
 //
 // DECISIONES QUE LA PÁGINA TIENE QUE PODER EXPLICAR:
-//  * El alquiler que "alcanza" es el que acepta una garantía (40 % del ingreso en Contaduría y ANDA),
-//    no una regla de bolsillo: es el filtro real que deja gente afuera. Si la persona pone su propio
+//  * El alquiler que "alcanza" es el que acepta una garantía (40 % del ingreso en ANDA; Contaduría
+//    llega al 50 %), no una regla de bolsillo: es el filtro real que deja gente afuera. Si la persona pone su propio
 //    tope, manda el suyo, y ese incluye gastos comunes.
 //  * Comprar tiene dos techos y manda el menor: lo que cubre el ahorro (anticipo + gastos de compra) y
 //    lo que permite la cuota tope del prestamista sobre el ingreso.

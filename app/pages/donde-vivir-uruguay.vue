@@ -577,7 +577,7 @@ const budgetLines = computed(() => {
   if (current.operation !== 'comprar') {
     if (budget.rentMax !== null && budget.rentBasis === 'alquiler' && current.income !== null)
       lines.push(
-        `Con ${formatUyu(current.income)} de ingreso, la Contaduría y ANDA aceptan un alquiler de hasta ${formatUyu(budget.rentMax)} (40 %)${budget.rentMaxMapfre !== null ? `; Mapfre, hasta ${formatUyu(budget.rentMaxMapfre)} (30 %)` : ''}.`
+        `Con ${formatUyu(current.income)} de ingreso, ANDA acepta un alquiler de hasta ${formatUyu(budget.rentMax)} (40 %) y la Contaduría, de hasta ${formatUyu(current.income * HOUSING_GUARANTEE_CAPS.contaduria)} (50 %)${budget.rentMaxMapfre !== null ? `; Mapfre, hasta ${formatUyu(budget.rentMaxMapfre)} (30 %)` : ''}.`
       )
     else if (budget.rentMax !== null)
       lines.push(`Tu tope: ${formatUyu(budget.rentMax)} por mes con gastos comunes.`)

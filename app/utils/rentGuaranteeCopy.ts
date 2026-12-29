@@ -134,7 +134,7 @@ export const GUARANTEE_COPY: Readonly<Record<GuaranteeId, GuaranteeCopy>> = Obje
       { who: 'Jubilado o pensionista', what: 'Sin antigüedad' },
       {
         who: 'Independiente',
-        what: 'Certificado de ingresos y los últimos 3 pagos de BPS y DGI',
+        what: 'Certificado de ingresos, los últimos 3 pagos de BPS y DGI, y garante o depósito',
       },
       { who: 'Todos', what: 'Ser socio, cédula y 3 recibos (6 si cobrás comisiones)' },
     ],
@@ -262,7 +262,7 @@ export const GUARANTEE_COPY: Readonly<Record<GuaranteeId, GuaranteeCopy>> = Obje
       'Asistencia en casa las 24 horas: 3 veces por rubro, hasta $ 1.500 cada una.',
     ],
     cons: [
-      'No publica el precio.',
+      'No publica el precio, el sueldo que pide ni qué hace con el clearing.',
       'Sólo el dueño puede pedir que la póliza no se renueve.',
       'Dice que las humedades se arreglan entre vos y el dueño.',
       'A los extranjeros les pide 18 meses de residencia y 1 año de trabajo.',
@@ -272,7 +272,7 @@ export const GUARANTEE_COPY: Readonly<Record<GuaranteeId, GuaranteeCopy>> = Obje
       { who: 'Empleado extranjero', what: '18 meses de residencia y 1 año de trabajo' },
       { who: 'Estudiante', what: 'Constancia de estudio y el ingreso de un familiar directo' },
       { who: 'Independiente', what: '1 año, con certificado de ingresos de 12 meses' },
-      { who: 'Jubilado', what: 'El último recibo' },
+      { who: 'Jubilado o pensionista', what: 'Tener menos de 80 años y el último recibo' },
     ],
     covers: [
       'Alquileres impagos: hasta 24 meses.',
@@ -476,8 +476,8 @@ export const GUARANTEE_COPY: Readonly<Record<GuaranteeId, GuaranteeCopy>> = Obje
     pros: [
       'Cotizador público: ves el precio y el sueldo que piden en el momento.',
       'Dice por escrito que cancela enseguida con la rescisión firmada.',
-      'Hasta 10 cuotas sin recargo con tarjeta.',
-      'Suma ingresos de hasta 4 personas.',
+      'Asistencia amplia: cerrajero, sanitario, electricista, armado de muebles, calefón y aire.',
+      'Hasta 10 cuotas sin recargo con tarjeta y suma ingresos de hasta 4 personas.',
     ],
     cons: [
       'El precio bajo es una bonificación: preguntá si sigue en la renovación.',
@@ -608,13 +608,13 @@ export const GUARANTEE_COPY: Readonly<Record<GuaranteeId, GuaranteeCopy>> = Obje
     pros: [
       'Toma hasta el 35 % del ingreso líquido; casi todas toman el 30.',
       'Emite la póliza en 24 horas hábiles.',
+      'Asistencia en casa las 24 horas.',
       'De las mejores notas en Google.',
     ],
     cons: [
       'No publica el precio.',
       'Hasta 6 cuotas; otras llegan a 10 o 12.',
       'Revisa el clearing y la calificación en el Banco Central.',
-      'No menciona asistencia en casa.',
     ],
     requirements: [
       { who: 'Empleado', what: '3 recibos de sueldo (6 si es variable)' },
@@ -657,7 +657,10 @@ export const GUARANTEE_COPY: Readonly<Record<GuaranteeId, GuaranteeCopy>> = Obje
     requirements: [
       { who: 'Empleado', what: '6 meses y 3 recibos (6 si no sos mensual)' },
       { who: 'Jubilado o pensionista', what: 'El último recibo; toma hasta el 30 %' },
-      { who: 'Independiente', what: 'Certificado de ingresos de 12 meses y BPS y DGI al día' },
+      {
+        who: 'Independiente',
+        what: 'Certificado de ingresos de 12 meses, BPS y DGI al día y un depósito como aval',
+      },
     ],
     covers: [
       'Le paga el alquiler al dueño el octavo día hábil del mes.',
@@ -688,7 +691,7 @@ export const GUARANTEE_COPY: Readonly<Record<GuaranteeId, GuaranteeCopy>> = Obje
   fga: {
     search: 'Fondo de Garantía',
     verdict:
-      'La garantía del Estado para quien no entra por Contaduría. Cuesta lo mismo, pero cubre alquileres bajos y pocos avisos la mencionan.',
+      'La garantía del Estado para quien no entra por Contaduría. La comisión es la misma, pero pide un depósito al empezar y cubre sólo alquileres bajos.',
     bestFor: 'Hogares con ingresos formales medios o bajos, y jóvenes de 18 a 29 años.',
     pros: [
       'La misma comisión del 3 % que Contaduría.',
@@ -697,7 +700,7 @@ export const GUARANTEE_COPY: Readonly<Record<GuaranteeId, GuaranteeCopy>> = Obje
       'Los jóvenes tienen un tope más alto y la mitad del depósito.',
     ],
     cons: [
-      'Cubre alquileres de hasta 18 UR (21 en vivienda promovida).',
+      'Cubre alquileres de hasta 18 UR (21 en vivienda promovida; 22,5 para jóvenes).',
       'Pide un depósito por única vez del 24 % de la garantía.',
       'El trámite empieza con una entrevista agendada.',
       'Casi ningún aviso la nombra: preguntá si toman la de Contaduría.',

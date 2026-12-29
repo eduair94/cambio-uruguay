@@ -659,6 +659,15 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/alquileres-uruguay',
     '/saldar-deudas-uruguay',
   ],
+  // El ranking de garantías y sus fichas: elegida la garantía, falta la casa y el contrato.
+  '/mejores-garantias-de-alquiler-uruguay': [
+    '/garantia-de-alquiler-uruguay',
+    '/alquiler-ideal-uruguay',
+    '/barrios-alquileres-uruguay',
+    '/alquilar-sin-recibo-de-sueldo',
+    '/desalojo-de-alquiler-uruguay',
+    '/fletes-mudanzas-uruguay',
+  ],
   // Páginas de precios por barrio (`/alquiler/<departamento>/<barrio>`).
   '/alquiler': [
     '/alquileres-uruguay',

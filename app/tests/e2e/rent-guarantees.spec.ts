@@ -17,6 +17,8 @@ test('the ranking follows the rent, the pay and the priority', async ({ page }) 
   await page.goto(INDEX)
   await expect(card(page, 'Porto Seguro')).toContainText('18.010')
   await expect(page.locator('.guarantee-ranking__cards > li')).toHaveCount(13)
+  // Nobody's pay yet: no card may say it is enough.
+  await expect(page.locator('.guarantee-card__fit--si')).toHaveCount(0)
 
   await expect(async () => {
     await page.getByLabel('Alquiler por mes').fill('40.000')
@@ -55,6 +57,7 @@ test('a ficha answers with its own price, and an unknown one is a 404', async ({
     'href',
     `https://cambio-uruguay.com${FICHA}`
   )
+  await expect(page.locator('#que-dice-la-gente .stat-row')).toContainText('1.374 opiniones')
   const cost = page.locator('#cuanto-cuesta')
   await expect(cost).toContainText('18.010')
   await expect(async () => {

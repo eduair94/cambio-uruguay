@@ -10,6 +10,7 @@
 //   - price and requirements: the provider's own page or simulator. Porto, SURA, Mapfre… `basis` says
 //     whether the price is published or is what brokers report; brokers were wrong in the two cases we
 //     could check (they gave 80–90 % for Porto and 65–75 % for SBI; the simulators say 72 % and 50 %).
+//     Every price of `corredores` is drawn with ≈ and named as such, wherever it appears.
 //   - `adShare`: how many of our live rental listings that state a guarantee name this one.
 //   - `reddit`: 572 threads (9.998 comments), one vote per person, owners left out. Classified with a
 //     language model and checked by hand on a sample.
@@ -63,11 +64,13 @@ export interface GuaranteePrice {
   monthlyPct?: number
   /** A fixed amount every month (a membership fee), in pesos. */
   monthlyFixed?: number
+  /** What it asks for once, on top of the yearly cost, when the amount cannot be computed. */
+  upfront?: string
   note: string
 }
 
 /** What it does with the tenant's record in the Clearing. */
-export type GuaranteeClearing = 'acepta' | 'caso-a-caso' | 'estudio' | 'rechaza'
+export type GuaranteeClearing = 'acepta' | 'caso-a-caso' | 'estudio' | 'no-publica' | 'rechaza'
 
 export interface GuaranteeExit {
   /** A policy that renews by itself every year until the owner signs the termination. */
@@ -90,13 +93,25 @@ export interface RentGuarantee {
   kind: GuaranteeKind
   price: GuaranteePrice
   /** Highest rent as a share of income. `null` = it does not publish it. */
-  income: { share: number | null; base: 'liquido' | 'nominal'; people: number | null; note: string }
-  /** Months in the job. `null` = not published or not asked. */
-  seniority: { employee: number | null; independent: number | null }
+  income: {
+    share: number | null
+    /** Its own share for pensioners, when it publishes another one. */
+    pensionerShare?: number
+    base: 'liquido' | 'nominal'
+    people: number | null
+    note: string
+  }
+  /** Months in the job. `null` = not published or not asked. `professional`: with a degree. */
+  seniority: { employee: number | null; independent: number | null; professional?: number }
+  /** What it asks an independent worker for besides the income. */
+  independentExtra?: string
   clearing: GuaranteeClearing
   /** Only some people can ask for it. */
   onlyFor?: string
-  maxRentUr?: number
+  /** Dearest rent it covers, in UR, and the one it reaches in the cases `special` names. */
+  maxRentUr?: { usual: number; top: number; special: string }
+  /** Take-home income of the home, in UR. */
+  homeIncomeUr?: { min: number; max: number }
   payment: { monthly: boolean; instalments: number | null; note: string }
   /** Emergency service at home: `amplia` without a published cap or with a long list. */
   assistance: 'amplia' | 'basica' | null
@@ -174,6 +189,7 @@ export const RENT_GUARANTEES: readonly RentGuarantee[] = Object.freeze([
       note: 'Hasta el 40 % del sueldo nominal. Podés sumar ingresos de familiares o amigos.',
     },
     seniority: { employee: 4, independent: 3 },
+    independentExtra: 'garante o depósito',
     clearing: 'acepta',
     payment: { monthly: true, instalments: null, note: 'Se descuenta del sueldo o la jubilación' },
     assistance: null,
@@ -199,7 +215,7 @@ export const RENT_GUARANTEES: readonly RentGuarantee[] = Object.freeze([
       people: 5,
       note: 'Hasta el 30 % del ingreso líquido, sumando hasta 5 personas.',
     },
-    seniority: { employee: 3, independent: 12 },
+    seniority: { employee: 3, independent: 12, professional: 6 },
     clearing: 'rechaza',
     payment: { monthly: false, instalments: 12, note: 'Hasta 12 cuotas sin recargo con tarjeta' },
     assistance: 'amplia',
@@ -219,13 +235,13 @@ export const RENT_GUARANTEES: readonly RentGuarantee[] = Object.freeze([
       note: 'No publica el precio. Es lo que informan los corredores.',
     },
     income: {
-      share: 0.3,
+      share: null,
       base: 'liquido',
       people: null,
       note: 'No publica el tope. En Reddit cuentan que toma el 30 % del líquido.',
     },
     seniority: { employee: null, independent: 12 },
-    clearing: 'estudio',
+    clearing: 'no-publica',
     payment: { monthly: false, instalments: null, note: 'No publica las cuotas' },
     assistance: 'basica',
     cover: { months: 24, damageRents: 5, ownerPct: 0 },
@@ -319,7 +335,7 @@ export const RENT_GUARANTEES: readonly RentGuarantee[] = Object.freeze([
     seniority: { employee: null, independent: 12 },
     clearing: 'estudio',
     payment: { monthly: false, instalments: 10, note: 'Hasta 10 cuotas sin recargo con tarjeta' },
-    assistance: 'basica',
+    assistance: 'amplia',
     cover: { months: 36, damageRents: null, ownerPct: 0 },
     exit: { ...POLICY, cancelsAtOnce: true },
     adShare: 0.3,
@@ -394,7 +410,7 @@ export const RENT_GUARANTEES: readonly RentGuarantee[] = Object.freeze([
     seniority: { employee: null, independent: null },
     clearing: 'estudio',
     payment: { monthly: false, instalments: 6, note: 'Hasta 6 cuotas con tarjeta' },
-    assistance: null,
+    assistance: 'basica',
     cover: { months: 24, damageRents: 5, ownerPct: 0 },
     exit: POLICY,
     adShare: 0,
@@ -408,11 +424,13 @@ export const RENT_GUARANTEES: readonly RentGuarantee[] = Object.freeze([
     price: { basis: 'sin-publicar', note: 'No publica cuánto cuesta: pedilo por escrito.' },
     income: {
       share: 0.4,
+      pensionerShare: 0.3,
       base: 'nominal',
       people: null,
       note: 'Hasta el 40 % del nominal; 30 % si sos jubilado. Podés sumar a tu familia.',
     },
     seniority: { employee: 6, independent: 12 },
+    independentExtra: 'un depósito como aval',
     clearing: 'caso-a-caso',
     payment: { monthly: true, instalments: null, note: 'Se descuenta del sueldo o la jubilación' },
     assistance: null,
@@ -429,7 +447,8 @@ export const RENT_GUARANTEES: readonly RentGuarantee[] = Object.freeze([
     price: {
       basis: 'oficial',
       monthlyPct: 3,
-      note: '3 % del alquiler por mes, más un depósito por única vez.',
+      upfront: 'Más un depósito al empezar',
+      note: '3 % del alquiler por mes, más un depósito por única vez: el 24 % de la garantía, o el 12 % si tenés entre 18 y 29 años.',
     },
     income: {
       share: null,
@@ -439,8 +458,13 @@ export const RENT_GUARANTEES: readonly RentGuarantee[] = Object.freeze([
     },
     seniority: { employee: 3, independent: 3 },
     clearing: 'caso-a-caso',
-    onlyFor: 'Quien no puede pedir la de Contaduría y alquila por hasta 18 UR',
-    maxRentUr: 18,
+    onlyFor: 'Quien no puede pedir la de Contaduría y busca un alquiler bajo',
+    maxRentUr: {
+      usual: 18,
+      top: 22.5,
+      special: 'una vivienda promovida (21 UR) o jóvenes de hasta 29 años (22,5 UR)',
+    },
+    homeIncomeUr: { min: 15, max: 100 },
     payment: { monthly: true, instalments: null, note: 'Se paga con el alquiler, en Abitab' },
     assistance: null,
     cover: { months: null, damageRents: null, ownerPct: 3 },
@@ -470,15 +494,28 @@ export function yearlyCost({ price }: RentGuarantee, rent: number): number | nul
 }
 
 /** The income it asks for that rent, before («nominal») or after («líquido») the deductions. */
-export function incomeNeeded({ income }: RentGuarantee, rent: number): number | null {
-  return income.share === null || !(rent > 0) ? null : Math.ceil(rent / income.share - 1e-6)
+export function incomeNeeded(
+  { income }: RentGuarantee,
+  rent: number,
+  pensioner = false
+): number | null {
+  const share = pensioner ? (income.pensionerShare ?? income.share) : income.share
+  return share === null || !(rent > 0) ? null : Math.ceil(rent / share - 1e-6)
 }
 
+/** What to write where there is no share to compute: the home's bounds, or that it says nothing. */
+export const incomeWithoutShare = ({ homeIncomeUr }: RentGuarantee): string =>
+  homeIncomeUr ? `De ${homeIncomeUr.min} a ${homeIncomeUr.max} UR` : 'No lo publica'
+
 /**
- * What a take-home pay is before deductions, at least: BPS and FONASA take about 20 % and the IRPF
- * comes on top. It never makes anyone look richer than they are.
+ * What part of the pay before deductions reaches the pocket. `most` never makes anyone look richer
+ * than they are: an employee leaves at least 18 % in BPS and FONASA, and a pensioner or an
+ * independent may leave almost nothing. Between `most` and `least` only the payslip can tell.
  */
-const NET_OF_NOMINAL = 0.8
+const NET_OF_NOMINAL = {
+  empleado: { most: 0.82, least: 0.7 },
+  otro: { most: 1, least: 0.9 },
+} as const
 
 // ── Would they give it to me? ────────────────────────────────────────────────
 
@@ -501,8 +538,11 @@ export interface TenantProfile {
 }
 
 export interface GuaranteeFit {
-  /** `no`: something it publishes leaves you out. `consultar`: it depends on them. */
-  status: 'si' | 'no' | 'consultar'
+  /**
+   * `no`: something it publishes leaves you out. `consultar`: it depends on them. `sin-dato`: nothing
+   * shuts the door, and without the pay there is no answer.
+   */
+  status: 'si' | 'no' | 'consultar' | 'sin-dato'
   reason: string
 }
 
@@ -521,8 +561,15 @@ export function guaranteeFit(
   if (item.id === 'cgn' && situation === 'independiente') return no('No es para independientes')
   if (item.id === 'fga') {
     if (stateWorker) return no('Te corresponde la de Contaduría')
-    if (urValue && rent > (item.maxRentUr ?? Infinity) * urValue)
-      return no(`Cubre alquileres de hasta ${item.maxRentUr} UR`)
+  }
+  const { maxRentUr, homeIncomeUr } = item
+  if (urValue && maxRentUr && rent > maxRentUr.top * urValue)
+    return no(`Cubre alquileres de hasta ${maxRentUr.usual} UR`)
+  if (urValue && homeIncomeUr && income !== null) {
+    if (income > homeIncomeUr.max * urValue)
+      return no(`Es para hogares que ganan hasta ${homeIncomeUr.max} UR`)
+    if (income < homeIncomeUr.min * urValue)
+      return no(`El hogar tiene que ganar al menos ${homeIncomeUr.min} UR`)
   }
   if (inClearing && item.clearing === 'rechaza') return no('No acepta a nadie en el clearing')
 
@@ -534,28 +581,45 @@ export function guaranteeFit(
         : item.id === 'anda' && situation === 'publico'
           ? 1
           : item.seniority.employee
-  if (months !== null && minimum !== null && months < minimum)
-    return no(`Pide ${minimum} meses de antigüedad`)
+  const { professional } = item.seniority
+  const shortTime = months !== null && minimum !== null && months < minimum
+  const onlyProfessional =
+    shortTime &&
+    situation === 'independiente' &&
+    professional !== undefined &&
+    months >= professional
+  if (shortTime && !onlyProfessional) return no(`Pide ${minimum} meses de antigüedad`)
 
-  const needed = incomeNeeded(item, rent)
+  const needed = incomeNeeded(item, rent, situation === 'jubilado')
   if (income !== null && needed !== null) {
     const nominal = item.income.base === 'nominal'
-    const missing = needed - (nominal ? income / NET_OF_NOMINAL : income)
+    const net =
+      NET_OF_NOMINAL[situation === 'privado' || situation === 'publico' ? 'empleado' : 'otro']
+    const missing = needed - (nominal ? income / net.most : income)
     if (missing > 0)
-      return no(`Te faltan ${pesos(missing)} de sueldo ${nominal ? 'nominal' : 'líquido'}`)
+      return nominal && income / net.least >= needed
+        ? ask(`Estás cerca: tu recibo tiene que decir ${pesos(needed)} de nominal`)
+        : no(`Te faltan ${pesos(missing)} de sueldo ${nominal ? 'nominal' : 'líquido'}`)
   }
 
   if (item.id === 'cgn' && situation === 'privado')
     return ask('Sólo si tu empresa está inscripta: preguntá en recursos humanos')
+  if (urValue && maxRentUr && rent > maxRentUr.usual * urValue)
+    return ask(`Pasa de ${maxRentUr.usual} UR: sólo para ${maxRentUr.special}`)
   if (item.id === 'fga') return ask('Lo define una entrevista en el Ministerio de Vivienda')
   if (inClearing && item.clearing === 'estudio')
     return ask('Hace un estudio de crédito y no dice que acepte clearing')
+  if (inClearing && item.clearing === 'no-publica')
+    return ask('No publica qué hace con el clearing: preguntá antes')
   if (inClearing) return ask('Acepta gente en el clearing, con su aprobación')
-  if (income !== null && needed === null) return ask('No publica cuánto sueldo pide')
-  return {
-    status: 'si',
-    reason: income === null ? 'Poné tu sueldo para saber si te alcanza' : 'Tu sueldo alcanza',
-  }
+  if (onlyProfessional)
+    return ask(`Con ${professional} meses, sólo si sos profesional: si no, pide ${minimum}`)
+  if (situation === 'independiente' && item.independentExtra)
+    return ask(`Pide además ${item.independentExtra}`)
+  if (income === null)
+    return { status: 'sin-dato', reason: 'Poné tu sueldo para saber si te alcanza' }
+  if (needed === null) return ask('No publica cuánto sueldo pide')
+  return { status: 'si', reason: 'Tu sueldo alcanza' }
 }
 
 // ── The score ────────────────────────────────────────────────────────────────
@@ -573,7 +637,7 @@ export const GUARANTEE_RUBRIC: readonly GuaranteeRubricRow[] = Object.freeze([
   {
     id: 'precio',
     label: 'Precio',
-    what: 'Lo que pagás en un año para tu alquiler. Pierde puntos la que no lo publica.',
+    what: 'Lo que pagás en un año para tu alquiler. Pierde puntos la que no lo publica o pide un depósito.',
   },
   {
     id: 'aceptacion',
@@ -610,20 +674,26 @@ const SCORERS: Readonly<Record<GuaranteeDim, (item: RentGuarantee, rent: number)
     const cost = yearlyCost(item, rent)
     if (cost === null) return 40
     const share = (cost / rent) * 100
-    return 100 - (share - 36) * 1.25 - (item.price.basis === 'oficial' ? 0 : 6)
+    return (
+      100 -
+      (share - 36) * 1.25 -
+      (item.price.basis === 'oficial' ? 0 : 6) -
+      (item.price.upfront ? 15 : 0)
+    )
   },
   aceptacion: item =>
     30 + item.adShare + (item.kind === 'aseguradora' ? GUARANTEE_ADS.anyInsurerPct * 0.6 : 0),
   acceso(item) {
     const { share, base, people } = item.income
-    const net = share === null ? 0.3 : base === 'nominal' ? share / NET_OF_NOMINAL : share
+    const net =
+      share === null ? 0.3 : base === 'nominal' ? share / NET_OF_NOMINAL.empleado.most : share
     const months = item.seniority.employee
     return (
       50 +
       (net * 100 - 30) * 1.2 +
       (share === null ? 0 : (people ?? 5) >= 5 ? 8 : people === 4 ? 6 : 4) +
       (months === null ? 0 : months <= 3 ? 6 : months <= 4 ? 4 : 0) +
-      { acepta: 12, 'caso-a-caso': 8, estudio: 0, rechaza: -6 }[item.clearing] -
+      { acepta: 12, 'caso-a-caso': 8, estudio: 0, 'no-publica': 0, rechaza: -6 }[item.clearing] -
       (item.onlyFor ? 20 : 0)
     )
   },
