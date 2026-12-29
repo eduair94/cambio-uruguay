@@ -181,8 +181,8 @@
           </ProseText>
         </VCard>
         <p class="upd">
-          Datos al {{ updatedAt }}. Se recalcula con el resto del termómetro, todos los días si Reddit
-          y su archivo público contestan.
+          Datos al {{ updatedAt }}. Se recalcula con el resto del termómetro, todos los días si
+          Reddit y su archivo público contestan.
         </p>
       </section>
     </template>
