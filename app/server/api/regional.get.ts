@@ -12,36 +12,25 @@ import type {
   RegionalSourceMeta,
   RegionalSourcesSummary,
 } from '../../utils/regional'
+import { fetchBackend } from '../utils/fetchAcrossRestart'
 
 export default defineCachedEventHandler(
   async () => {
     const base = useRuntimeConfig().apiBaseServer
 
     const [snapshot, catalogue] = await Promise.all([
-      $fetch<RegionalSnapshot>(`${base}/regional`, { timeout: 9000 }).catch(() => null),
+      // Sin tablero se contesta 502, que no entra al caché: el tablero vacío pisaba durante cinco
+      // minutos el último bueno, y las páginas decían «sin datos» por un reload del backend.
+      fetchBackend(timeout => $fetch<RegionalSnapshot>(`${base}/regional`, { timeout, retry: 0 }), {
+        timeoutsMs: [4000, 8000],
+      }).catch(() => {
+        throw createError({ statusCode: 502, statusMessage: 'Sin respuesta del backend' })
+      }),
       $fetch<{ sources: RegionalSourceMeta[]; summary?: RegionalSourcesSummary }>(
         `${base}/regional/sources`,
         { timeout: 9000 }
       ).catch(() => ({ sources: [] as RegionalSourceMeta[], summary: undefined })),
     ])
-
-    if (!snapshot) {
-      // An empty board of the right shape beats a 500: the page renders its
-      // "sin datos" state instead of failing to render at all.
-      return {
-        generatedAt: null,
-        oldestQuoteAt: null,
-        quotes: [],
-        board: [],
-        gaps: [],
-        cross: [],
-        routes: [],
-        sources: [],
-        rejected: [],
-        catalogue: catalogue.sources,
-        catalogueSummary: catalogue.summary ?? null,
-      }
-    }
 
     return {
       ...snapshot,

@@ -174,26 +174,22 @@
               <p class="text-overline retiree-overline">¿Cuánto te presta el BPS?</p>
               <VRow dense>
                 <VCol cols="12" sm="6">
-                  <VTextField
-                    v-model.number="haber"
+                  <DecimalField
+                    v-model="haber"
                     label="Tu pasividad nominal del mes"
-                    type="number"
-                    inputmode="numeric"
+                    thousands
                     prefix="$"
-                    min="0"
                     density="comfortable"
                     variant="outlined"
                     hide-details
                   />
                 </VCol>
                 <VCol cols="12" sm="6">
-                  <VTextField
-                    v-model.number="monto"
+                  <DecimalField
+                    v-model="monto"
                     label="Cuánto querés pedir (opcional)"
-                    type="number"
-                    inputmode="numeric"
+                    thousands
                     prefix="$"
-                    min="0"
                     density="comfortable"
                     variant="outlined"
                     hide-details
@@ -846,11 +842,11 @@ const events = computed(() =>
 )
 
 // ── La calculadora del préstamo social
-const haber = ref<number | string>(30_000)
-const monto = ref<number | string>('')
+const haber = ref<number | null>(30_000)
+const monto = ref<number | null>(null)
 
-const asNumber = (value: number | string): number | null =>
-  typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
+const asNumber = (value: number | null): number | null =>
+  value !== null && value > 0 ? value : null
 
 const LIMIT_LABEL: Record<BpsLimit, string> = {
   haberes: `${BPS_MAX_HABERES} haberes`,

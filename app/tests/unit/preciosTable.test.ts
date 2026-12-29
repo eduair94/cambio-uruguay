@@ -10,6 +10,7 @@ import {
   preciosCategoryCounts,
   preciosCheapestRankable,
   preciosFilterArticles,
+  preciosFilterStorePrices,
   preciosFilterStoreRows,
   preciosMatchesQuery,
   preciosSavings,
@@ -356,5 +357,26 @@ describe('locales por nivel de precios', () => {
       3, 2, 1,
     ])
     expect(preciosSortRankedStores(rows, 'nivel', 'asc').map(row => row.storeId)).toEqual([3, 1, 2])
+  })
+})
+
+describe('los precios de un local', () => {
+  const rows = [
+    { name: 'Aceite de girasol - Uruguay', unitRaw: '900 ml', freshness: 'current' },
+    { name: 'Azúcar blanco - Bella Unión', unitRaw: '1 kg', freshness: 'stale' },
+  ]
+  const names = (query: string, hideStale = false) =>
+    preciosFilterStorePrices(rows, query, hideStale).map(row => row.name)
+
+  it('encuentra las palabras sueltas y en cualquier orden, no la frase exacta', () => {
+    expect(names('aceite girasol')).toEqual(['Aceite de girasol - Uruguay'])
+    expect(names('bella union azucar')).toEqual(['Azúcar blanco - Bella Unión'])
+    expect(names('girasol 900')).toHaveLength(1)
+    expect(names('yerba')).toEqual([])
+  })
+
+  it('deja sólo los vigentes cuando se pide', () => {
+    expect(names('', true)).toEqual(['Aceite de girasol - Uruguay'])
+    expect(names('')).toHaveLength(2)
   })
 })

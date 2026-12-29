@@ -32,6 +32,17 @@ export function preciosMatchesQuery(haystack: string, query: string): boolean {
   return tokens.every(token => hay.includes(token))
 }
 
+/** Los precios de UN local que coinciden con la búsqueda y, si se pide, sólo los vigentes. */
+export function preciosFilterStorePrices<
+  T extends { name: string; unitRaw?: string | null; freshness?: string | null },
+>(rows: readonly T[], query: string, hideStale: boolean): T[] {
+  return rows.filter(
+    row =>
+      (!hideStale || row.freshness !== 'stale') &&
+      preciosMatchesQuery(`${row.name} ${row.unitRaw ?? ''}`, query)
+  )
+}
+
 // ---------------------------------------------------------------------------
 // Rubros
 // ---------------------------------------------------------------------------

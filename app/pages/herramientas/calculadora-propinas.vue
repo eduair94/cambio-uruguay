@@ -8,10 +8,9 @@
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="5">
-          <VTextField
-            v-model.number="bill"
-            type="number"
-            min="0"
+          <DecimalField
+            v-model="bill"
+            thousands
             label="Monto de la cuenta"
             prefix="$"
             variant="outlined"
@@ -98,7 +97,7 @@ import { nonNegative, round } from '~/utils/calculators'
 import { formatUYU } from '~/utils/format'
 
 const localePath = useLocalePath()
-const bill = ref(2000)
+const bill = ref<number | null>(2000)
 const tipPct = ref(10)
 const people = ref(2)
 

@@ -48,6 +48,13 @@ niveles: el error es el mismo todos los meses, y la curva sin IA se mueve igual.
   el snapshot. Lo que Gemini no etiqueta no se guarda y se reintenta al día siguiente.
 - Siembra: `node dist/sync_charruadevs.js --seed <dir>` con `texts.jsonl` (un doc por texto, forma
   `charruadevstexts`) y `state.json` (`{ months: MonthRow[] }`). Se hizo una vez, el 2026-09-15.
+- **Con Arctic Shift caído** (desde el 17/12/2026) lo nuevo sale de los listados de Reddit (`/new` y
+  `/comments`, ~1.000 elementos cada uno: unos doce días de comentarios) y se **suma** a las filas a
+  partir de `coveredTo`, el último segundo contado. Reddit no trae lo borrado, así que esos meses son
+  un piso: `redditSince` recuerda desde cuándo, y cuando Arctic vuelve se rehacen enteros, salvo que
+  todavía traiga menos comentarios que los ya contados (ahí se le suma sólo lo posterior). Lo que quedó
+  sin etiqueta se relee desde `retryFrom`. `gap: true` en el reporte es que los listados
+  no llegaron hasta `coveredTo`. Si tampoco contesta Reddit rige la gracia de 7 días.
 - `--dry-run` calcula todo y no escribe.
 - Guardas: sin `APP_MONGO_URI` se niega; un snapshot con 10 % menos textos que el guardado no se
   escribe; un mes que Arctic Shift devuelve vacío no pisa la fila guardada.

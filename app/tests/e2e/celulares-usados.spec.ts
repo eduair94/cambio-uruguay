@@ -196,5 +196,6 @@ test('the condition filter and the order by saving', async ({ page }) => {
   await page.getByRole('option', { name: /^Usado/ }).click()
   await expect(page).toHaveURL(/estado=usado/)
   await expect(names).toHaveCount(5)
-  await expect(page.getByText('Apple iPhone 17 256 GB')).toHaveCount(0)
+  // En la lista: la tabla de «traerlo de afuera», más abajo, lo nombra con cualquier filtro.
+  await expect(names.filter({ hasText: 'Apple iPhone 17 256 GB' })).toHaveCount(0)
 })

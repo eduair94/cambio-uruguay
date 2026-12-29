@@ -451,7 +451,10 @@
             para acumularse. No se guarda ningún nombre de usuario, y lo que hoy está borrado en
             Reddit no se muestra.
           </p>
-          <p class="small">Datos actualizados el {{ updatedAt }}. Se renuevan todos los días.</p>
+          <p class="small">
+            Datos actualizados el {{ updatedAt }}. Se renuevan todos los días si Reddit y su archivo
+            público contestan.
+          </p>
         </div>
         <div class="method-side">
           <VCard variant="outlined" class="pa-4">

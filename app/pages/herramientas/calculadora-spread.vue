@@ -3,11 +3,8 @@
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="6">
-          <VTextField
-            v-model.number="buy"
-            type="number"
-            min="0"
-            step="0.01"
+          <DecimalField
+            v-model="buy"
             label="Precio de compra (la casa paga)"
             prefix="$"
             variant="outlined"
@@ -16,11 +13,8 @@
           />
         </VCol>
         <VCol cols="12" sm="6">
-          <VTextField
-            v-model.number="sell"
-            type="number"
-            min="0"
-            step="0.01"
+          <DecimalField
+            v-model="sell"
             label="Precio de venta (la casa cobra)"
             prefix="$"
             variant="outlined"
@@ -75,8 +69,8 @@ import { computeSpread } from '~/utils/calculators'
 import { formatNumber } from '~/utils/format'
 
 const localePath = useLocalePath()
-const buy = ref(39.8)
-const sell = ref(41.2)
+const buy = ref<number | null>(39.8)
+const sell = ref<number | null>(41.2)
 const r = computed(() => computeSpread(buy.value || 0, sell.value || 0))
 
 const faq = [

@@ -64,6 +64,12 @@
                     class="cu-link"
                     >{{ line.link.label }}</a
                   >
+                  <a
+                    v-else-if="line.link.to.startsWith('#')"
+                    :href="line.link.to"
+                    class="cu-link"
+                    >{{ line.link.label }}</a
+                  >
                   <NuxtLink v-else :to="localePath(line.link.to)" class="cu-link">{{
                     line.link.label
                   }}</NuxtLink>
@@ -162,7 +168,12 @@
     </VAlert>
 
     <!-- Comparison groups -->
-    <div v-for="group in groups" :key="group.category" class="mb-6">
+    <div
+      v-for="(group, index) in groups"
+      :id="index === 0 ? 'entidades' : undefined"
+      :key="group.category"
+      class="mb-6"
+    >
       <h2 class="cu-block-title mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">{{ groupIcon(group.category) }}</VIcon>
         {{ group.label }}

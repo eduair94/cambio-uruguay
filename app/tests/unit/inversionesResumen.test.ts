@@ -396,6 +396,15 @@ describe('página', () => {
     expect(links).toContain(CUENTA_REMUNERADA_PATH)
     // Y la página dibuja esos enlaces.
     expect(pageSrc).toContain('line.link.label')
+    // Sin enlace, el renglón de acciones y el de mínimos se tocaban y no pasaba nada (Clarity, 12/2026).
+    for (const card of amountCards(LRM_BASELINE)) {
+      for (const line of card.lines.filter(l => l.id !== 'seguro')) {
+        expect(line.link, `${card.id}/${line.id}`).toBeTruthy()
+      }
+    }
+    for (const to of links.filter(to => to?.startsWith('#'))) {
+      expect(pageSrc).toMatch(new RegExp(`id="${to!.slice(1)}"|'${to!.slice(1)}'`))
+    }
     expect(pageSrc).toContain('row.link.label')
   })
   it('lee las licitaciones con una clave propia, no la de la página de LRM', () => {

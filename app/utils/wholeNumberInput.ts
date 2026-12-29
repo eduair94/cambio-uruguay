@@ -18,6 +18,11 @@ import { parseDecimalInput } from '~/utils/decimalInput'
  * modelo pasa a 20 y Vue vuelve a escribir «20» en el campo, así que los ceros siguientes daban
  * 2000 (medido en `/salario-vacacional-uruguay`: «45.000» quedaba en 4500). Por eso en un campo
  * de enteros el punto y la coma tecleados no entran: separan miles y el número no los necesita.
+ *
+ * Y no alcanza con frenarlos: lo que sigue pueden ser centavos, y si entran el monto se multiplica
+ * por cien («45000,50» quedaba en 4.500.050, medido el 29/12/2026 en
+ * `/impuestos-inversiones-uruguay` y las demás calculadoras). Las cifras que siguen a un punto o
+ * una coma esperan a la tercera: tres son miles («45.000») y entran juntas; una o dos son centavos.
  */
 
 /** ¿El campo sólo admite números enteros? Sin `step` el navegador usa 1. */
@@ -94,11 +99,46 @@ export function wholeAmountInserted(event: InsertLike): string | null {
  * en su propio listener, que corre después, y ya leen el número corregido.
  */
 export function listenWholeNumberThousands(root: Document): () => void {
+  /** Las cifras tecleadas después de un punto o una coma, mientras no se sabe si son miles o centavos. */
+  let afterSeparator: { target: unknown; digits: string } | null = null
+  const forgetSeparator = () => {
+    afterSeparator = null
+  }
+  /** Seleccionar todo o mover el cursor con el teclado: lo que se escriba después es otro número. */
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || /^(?:Arrow|Home|End|Page)/.test(event.key))
+      forgetSeparator()
+  }
   const onInput = (event: Event) => {
     fixWholeNumberField(event.target)
   }
   const onBeforeInput = (event: Event) => {
-    if (blocksSeparatorKey(event as InputEvent)) return event.preventDefault()
+    const { target, inputType, data } = event as InputEvent
+    if (blocksSeparatorKey(event as InputEvent)) {
+      const typed = (target as unknown as NumberFieldLike).value !== ''
+      afterSeparator = typed ? { target, digits: '' } : null
+      return event.preventDefault()
+    }
+    if (
+      afterSeparator?.target === target &&
+      inputType === 'insertText' &&
+      /^\d$/.test(data ?? '')
+    ) {
+      event.preventDefault()
+      afterSeparator!.digits += data
+      if (afterSeparator!.digits.length < 3) return
+      const el = target as unknown as NumberFieldLike & EventTarget
+      const [before, thousands] = [el.value, afterSeparator!.digits]
+      afterSeparator = null
+      root.execCommand('insertText', false, thousands)
+      // Un navegador que no deja insertar desde acá: los miles no se pueden perder.
+      if (el.value === before) {
+        el.value = before + thousands
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      return
+    }
+    afterSeparator = null
     const whole = wholeAmountInserted(event as InputEvent)
     if (whole === null) return
     event.preventDefault()
@@ -109,9 +149,15 @@ export function listenWholeNumberThousands(root: Document): () => void {
   root.addEventListener('beforeinput', onBeforeInput, true)
   root.addEventListener('input', onInput, true)
   root.addEventListener('change', onInput, true)
+  root.addEventListener('keydown', onKeydown, true)
+  root.addEventListener('focusout', forgetSeparator, true)
+  root.addEventListener('pointerdown', forgetSeparator, true)
   return () => {
     root.removeEventListener('beforeinput', onBeforeInput, true)
     root.removeEventListener('input', onInput, true)
     root.removeEventListener('change', onInput, true)
+    root.removeEventListener('keydown', onKeydown, true)
+    root.removeEventListener('focusout', forgetSeparator, true)
+    root.removeEventListener('pointerdown', forgetSeparator, true)
   }
 }

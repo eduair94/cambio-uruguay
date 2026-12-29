@@ -390,6 +390,7 @@ const API_BASE = 'https://api.cambio-uruguay.com'
 const RELEASE_LABEL = '21 de agosto de 2026'
 
 const { data } = await useFetch<RegionalSnapshot | null>('/api/regional', {
+  retry: 0,
   key: 'regional-board-api',
   default: () => null,
 })
