@@ -224,9 +224,9 @@ con texto, departamento, punto o enlace de Maps; o departamentos; o «toda la ca
 
 Una pausa de 0,9 s entre páginas del mismo sitio; los sitios, a la vez. Los enlaces cortos de Maps
 de BBVA se resuelven leyendo SÓLO las cabeceras `Location` (sin pedir la página de Google; el punto
-sale de `!3d…!4d…`, si no de `q=`, si no del `@` del encuadre, y tiene que caer en Uruguay), hasta
-300 por corrida. Las direcciones sin punto se geocodifican (`geocodeBranch`, el mismo proxy y la
-misma regla de aceptación que el registro del BCU; hasta 150 por corrida). Enlaces y geocodificaciones
+sale de `!3d…!4d…`, si no de `q=`, si no del `@` del encuadre, y tiene que caer en Uruguay). Las direcciones sin punto se geocodifican (`geocodeBranch`, el mismo proxy y la
+misma regla de aceptación que el registro del BCU). Sin tope por corrida; con cinco pedidos seguidos
+sin respuesta se deja para la siguiente y se conserva el punto que había. Enlaces y geocodificaciones
 se guardan entre corridas en el snapshot (`officialCache`: 120 días un acierto, 14 un fallo).
 
 **Un local contra un emisor** (`judgeIssuer`/`judgeSite` en `verify.ts`), por cada local publicado:

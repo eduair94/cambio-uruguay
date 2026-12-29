@@ -239,7 +239,7 @@ describe('bounds, cache and failures', () => {
     let clock = 1000
     const { fetchJson } = empty()
     const lookup = createRentalGeocoder(fetchJson, () => clock)
-    for (let i = 0; i < 60; i++) await lookup({ q: 'Dirección 0' }, 'same')
+    for (let i = 0; i < 600; i++) await lookup({ q: 'Dirección 0' }, 'same')
     await expect(lookup({ q: 'Dirección 1' }, 'same')).rejects.toMatchObject({ statusCode: 429 })
     for (let i = 1; i < 400; i++) await lookup({ q: `Dirección ${i}` }, `client-${i}`)
     clock += 60_001

@@ -118,7 +118,8 @@ tiene, y lo corre un poco por dos cosas:
 
 **Las opiniones** se leen para contarlas, no para mostrarlas. Claude señala de qué tema habla cada una (trato,
 resultado, explicaciones, dolor, espera, precio, variedad) con la frase, y el código sólo cuenta la que está textual en
-ESA opinión. Se guarda la cuenta y el texto se borra, leído o no, a los 14 días. Un tema se destaca con dos opiniones que
+ESA opinión. Se guarda la cuenta y el texto se borra, leído o no, a los 14 días (sin leer, ese día se
+pide la ficha otra vez). Un tema se destaca con dos opiniones que
 coincidan; un elogio del precio, con una, porque casi nadie lo nombra. Una queja necesita siempre dos. La cuenta vence a los 180 días. Son cinco como mucho, las que
 elige Google: la página lo dice.
 

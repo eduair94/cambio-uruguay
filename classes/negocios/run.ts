@@ -169,6 +169,8 @@ function detailsQueue(places: readonly BusinessPlace[], states: ReadonlyMap<stri
     const from = states.get(place.rubro)?.sweptFrom ?? "";
     return place.sweep < from && place.seenAt < from;
   };
+  /** Claude no llegó a leer sus opiniones y están por borrarse: se piden otra vez. */
+  const unheard = ({ unread }: BusinessPlace): boolean => !!unread && daysBetween(unread.since, day) >= UNREAD_DAYS;
   const rank = (place: BusinessPlace): number => (missing(place) ? 0 : place.details ? 2 : 1);
   const turn = (place: BusinessPlace): number => RUBROS.findIndex(rubro => rubro.key === place.rubro);
   return places
@@ -176,7 +178,7 @@ function detailsQueue(places: readonly BusinessPlace[], states: ReadonlyMap<stri
       place =>
         isOpen(place) &&
         !waiting(place.detailsRetry, day) &&
-        (missing(place) || !place.details || place.details.photo === undefined || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS)
+        (missing(place) || !place.details || place.details.photo === undefined || unheard(place) || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS)
     )
     .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? turn(a) - turn(b) : 0) || b.reviews - a.reviews);
 }

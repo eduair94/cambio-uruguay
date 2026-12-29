@@ -194,6 +194,9 @@ async function submit(
   )
 }
 
+/** Holgado a propósito: el asistente (MCP) busca para todos sus usuarios desde una sola IP. */
+const VISITOR_PER_MINUTE = 600
+
 /**
  * Process-local, per-visitor bound: it complements the UI debounce, selection and stale-response guards.
  * There is no cap shared by all visitors.
@@ -216,7 +219,7 @@ export function createRentalGeocoder(
     const time = now()
     for (const [key, value] of clients) if (value.until <= time) clients.delete(key)
     const client = clients.get(clientKey)
-    if (client && client.count >= 60) throw new RentalGeocodeError(429)
+    if (client && client.count >= VISITOR_PER_MINUTE) throw new RentalGeocodeError(429)
     if (!client && clients.size >= 2048) clients.clear()
     clients.set(clientKey, {
       count: (client?.count ?? 0) + 1,

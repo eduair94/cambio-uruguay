@@ -33,8 +33,10 @@ export interface BankosAddressEntry {
 }
 
 const DAY = 24 * 60 * 60 * 1000
-/** Una falla se reintenta al día; "no hay nada cerca" a los 90 días. */
-const RETRY_AFTER = { ok: Infinity, none: 90 * DAY, error: DAY } as const
+/** Una falla se reintenta a la hora; "no hay nada cerca" a los 90 días. */
+const RETRY_AFTER = { ok: Infinity, none: 90 * DAY, error: DAY / 24 } as const
+/** Fallas seguidas con las que se deja de completar una marca: Google no está. */
+const OUTAGE = 5
 /** Si el catálogo movió el punto más que esto, la dirección guardada ya no es la del local. */
 const MOVED_M = 60
 const MEMORY_MAX = 6000
@@ -190,10 +192,18 @@ export async function bankosLocationAddress(
   point: BankosAddressPoint,
   timeoutMs = 2500
 ): Promise<string | null> {
+  const entry = await addressEntry(point, timeoutMs)
+  return entry?.status === 'ok' ? entry.address : null
+}
+
+async function addressEntry(
+  point: BankosAddressPoint,
+  timeoutMs: number
+): Promise<BankosAddressEntry | null> {
   const cached = (await cachedBankosAddresses([point])).get(point.locationId)
-  if (cached) return cached.status === 'ok' ? cached.address : null
+  if (cached) return cached
   const pending = inFlight.get(point.locationId)
-  if (pending) return (await pending)?.address ?? null
+  if (pending) return pending
   const job = (async () => {
     const result = await geocode(point, timeoutMs)
     const entry: BankosAddressEntry = { ...result, fetchedAt: Date.now() }
@@ -201,8 +211,7 @@ export async function bankosLocationAddress(
     return entry
   })().finally(() => inFlight.delete(point.locationId))
   inFlight.set(point.locationId, job)
-  const entry = await job
-  return entry?.status === 'ok' ? entry.address : null
+  return job
 }
 
 /**
@@ -213,8 +222,11 @@ export async function fillBankosAddresses(
   points: readonly BankosAddressPoint[],
   known: ReadonlyMap<string, unknown>
 ): Promise<void> {
+  let failed = 0
   for (const point of points) {
+    if (failed >= OUTAGE) break
     if (known.has(point.locationId) || inFlight.has(point.locationId)) continue
-    await bankosLocationAddress(point, 4000)
+    const entry = await addressEntry(point, 4000)
+    failed = entry?.status === 'error' ? failed + 1 : 0
   }
 }

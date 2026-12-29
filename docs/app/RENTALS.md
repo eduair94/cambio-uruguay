@@ -1223,7 +1223,7 @@ aparezca antes o después, y la portada que falta se toma de la otra. `complete:
   teléfono, garantía, "$U", "Montevideo"). "Buenos Aires" solo no cuenta: es una calle de Ciudad Vieja
   y un balneario de Maldonado. Medido sobre las 224 leyendas guardadas: cero avisos publicados
   cambiaron de veredicto.
-- **Una esquina que se quedó sin presupuesto de geocodificación se intenta en la corrida siguiente.**
+- **Una esquina que nunca se geocodificó se intenta en la corrida siguiente** (hasta el 29/12/2026 había un tope por corrida).
   Antes, un post guardado nunca se volvía a geocodificar, aunque nunca se hubiera intentado.
 
 **Y lo que encontró la primera corrida en producción** (24/9, 21:07 UTC; TikTok 45 avisos, Instagram

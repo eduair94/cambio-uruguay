@@ -926,6 +926,23 @@ describe("los topes y las fallas de Google", () => {
     expect(details).toHaveBeenCalledTimes(list.length);
     expect(store.counters.size).toBe(0);
   });
+  it("si Claude no leyó las opiniones y están por vencer, la ficha se pide otra vez", async () => {
+    const store = memoryStore();
+    const list = raws(1).map(item => ({ ...item, user_ratings_total: 20 }));
+    const reviews = Array.from({ length: 5 }, (_, i) => ({ text: `Muy buena atención, me explicaron todo con paciencia ${i}` }));
+    const details = vi.fn(async (id: string) => ({ ...open(id), reviews }));
+    const run = (day: string, over: Partial<RunOptions> = {}) =>
+      runNegocios(options(store, day, { ask: answers(list), details, opinions: async () => null, ...over }));
+    await run(DAY);
+    expect(details).toHaveBeenCalledTimes(1);
+    const since = async () => (await store.places("dentistas"))[0].unread?.since;
+    expect(await since()).toBe(DAY);
+    await run("2027-01-09");
+    expect(details).toHaveBeenCalledTimes(1);
+    await run("2027-01-10");
+    expect(details).toHaveBeenCalledTimes(2);
+    expect(await since()).toBe("2027-01-10");
+  });
   it("a la hora límite deja de leer fichas y sigue en la próxima corrida", async () => {
     const store = memoryStore();
     const late = options(store, DAY);

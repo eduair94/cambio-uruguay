@@ -23,7 +23,7 @@ export default defineEventHandler(async (event): Promise<TrayectoLugaresResponse
   try {
     if (!allowed(ip, Date.now())) throw new TrayectoError(429)
     return {
-      items: await (punto ? trayectoService.nombrar(punto) : trayectoService.buscar(text)),
+      items: await (punto ? trayectoService.nombrar(punto) : trayectoService.buscar(text, ip)),
     }
   } catch (error) {
     const statusCode = error instanceof TrayectoError ? error.statusCode : 503

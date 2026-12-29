@@ -7,7 +7,7 @@
 //     `null` y las elige la persona, no se estiman.
 //   * Photon (komoot): calles con número, barrios y lugares. No resuelve esquinas.
 //   * Google, por el proxy del sitio (el buscador de alquileres, server/utils/rentalGeocode.ts): sólo
-//     las esquinas y lo que Photon no encuentra o no contesta, porque cada consulta se paga.
+//     las esquinas y lo que Photon no encuentra o no contesta. Sin tope del sitio.
 //
 // Los tres primeros son servicios DONADOS: se llaman desde el servidor y no desde el navegador, para que haya
 // una caché y un tope por minuto entre todos los visitantes. Los puntos son dato del visitante: no se
@@ -64,12 +64,12 @@ interface Track {
 
 export type FetchJson = (url: string) => Promise<unknown>
 type Osrm = typeof osrmLeg
-type Google = (text: string) => Promise<TrayectoLugar[]>
+type Google = (text: string, visitante: string) => Promise<TrayectoLugar[]>
 
-/** Con una clave de cliente fija, el tope por cliente de ese buscador es el de todo el trayecto. */
-const buscarEnGoogle: Google = async text =>
+/** El límite de ese buscador es por visitante: por eso va quién pregunta. */
+const buscarEnGoogle: Google = async (text, visitante) =>
   trayectoLugaresDeGoogle(
-    (await lookupRentalGeocode({ q: text, autocomplete: '1' }, 'movilidad-trayecto')).items
+    (await lookupRentalGeocode({ q: text, autocomplete: '1' }, visitante)).items
   )
 
 const fetchJson: FetchJson = async url => {
@@ -234,9 +234,9 @@ export function createTrayectoService(
     },
 
     /** Lo que se escribe en el buscador. */
-    async buscar(text: string): Promise<TrayectoLugar[]> {
+    async buscar(text: string, visitante: string): Promise<TrayectoLugar[]> {
       const photon = () => buscarEnPhoton(text)
-      const enGoogle = () => google(text)
+      const enGoogle = () => google(text, visitante)
       const [first, second] = trayectoEsEsquina(text) ? [enGoogle, photon] : [photon, enGoogle]
       let failure: unknown
       const found = await first().catch(error => {
