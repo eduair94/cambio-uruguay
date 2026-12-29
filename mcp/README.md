@@ -66,7 +66,7 @@ It is stateless and read-only.
 
 ## Toolsets
 
-40 read-only tools in seven toolsets. The hosted endpoint serves all of them at `/mcp`, or one
+41 read-only tools in seven toolsets. The hosted endpoint serves all of them at `/mcp`, or one
 toolset per path so a client only loads what it needs:
 
 | Path | Toolset | What it covers |
