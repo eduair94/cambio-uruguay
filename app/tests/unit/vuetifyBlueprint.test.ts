@@ -48,7 +48,7 @@ describe('blueprint de Vuetify del sitio', () => {
 
   it('trae los íconos de marca que MDI 7 ya no dibuja', () => {
     expect(VUETIFY_BLUEPRINT.icons?.defaultSet).toBe('mdi')
-    for (const alias of ['telegram', 'discord', 'medium']) {
+    for (const alias of ['telegram', 'discord', 'medium', 'tiktok']) {
       expect(VUETIFY_BLUEPRINT.icons?.aliases?.[alias], alias).toBeTruthy()
     }
   })
