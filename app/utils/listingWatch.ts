@@ -30,6 +30,7 @@ export const LISTING_WATCH_FEEDS: Record<string, string> = {
   'tecnologia-smartwatch': '/smartwatches-uruguay',
   'tecnologia-ereader': '/lectores-de-libros-uruguay',
   'tecnologia-proyector': '/proyectores-uruguay',
+  'tecnologia-cuatriciclo': '/cuatriciclos-uruguay',
 }
 
 /** Only these notify: a pause says nothing about whether the advert can still be bought. */

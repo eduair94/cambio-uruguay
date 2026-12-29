@@ -1,5 +1,5 @@
 // /consolas-uruguay, /tablets-uruguay, /monitores-uruguay, /smartwatches-uruguay,
-// /lectores-de-libros-uruguay and /proyectores-uruguay: six directories with one engine. Each page is a
+// /lectores-de-libros-uruguay, /proyectores-uruguay and /cuatriciclos-uruguay: one engine. Each page is a
 // category of the same collection (`tecnologialistings`, written by sync_tecnologia.ts), and what it can
 // filter by is a row of `TECNOLOGIA_PAGES`: a monitor has Hz, a console has storage.
 //
@@ -33,8 +33,9 @@ export const TECNOLOGIA_FRESH_DAYS_FALLBACK = 3
 
 // ── Rows ───────────────────────────────────────────────────────────────────
 
+/** The last one is no technology: the same engine, with its own words (`vehicle`). */
 export type TecnologiaCategory =
-  'consola' | 'tablet' | 'monitor' | 'smartwatch' | 'ereader' | 'proyector'
+  'consola' | 'tablet' | 'monitor' | 'smartwatch' | 'ereader' | 'proyector' | 'cuatriciclo'
 export type TecnologiaSource = 'store' | 'mercadolibre' | 'facebook'
 
 /** What the title says about the machine. Mirror of classes/tecnologia/types.ts. */
@@ -46,6 +47,8 @@ export interface TecnologiaSpecs {
   panel?: 'oled' | 'ips' | 'va'
   curvo?: true
   celular?: true
+  /** Quads: the engine, in cubic centimetres. */
+  cc?: number
 }
 
 export interface TecnologiaPublicListing {
@@ -176,7 +179,7 @@ export function tecnologiaCoverageOf(
   }
 }
 
-// ── The six pages ──────────────────────────────────────────────────────────
+// ── The pages ──────────────────────────────────────────────────────────
 
 interface Range {
   label: string
@@ -218,6 +221,10 @@ export interface TecnologiaPageConfig {
   display?: boolean
   /** The model may take a SIM. */
   sim?: boolean
+  /** The engine, in cubic centimetres. */
+  engine?: Ranges
+  /** Not a device: other notes, other neighbours. */
+  vehicle?: boolean
 }
 
 const page = (config: TecnologiaPageConfig): TecnologiaPageConfig => Object.freeze(config)
@@ -344,6 +351,25 @@ export const TECNOLOGIA_PAGES: Readonly<Record<TecnologiaCategory, TecnologiaPag
       variants: { proyector: 'Proyectores', mini: 'Miniproyectores' },
       modelExample: 'Epson, HY300, Freestyle',
     }),
+    cuatriciclo: page({
+      category: 'cuatriciclo',
+      path: '/cuatriciclos-uruguay',
+      name: 'Cuatriciclos y UTV',
+      one: 'cuatriciclo',
+      many: 'cuatriciclos',
+      feminine: false,
+      icon: 'mdi-atv',
+      variantLabel: 'Tipo',
+      variants: { cuatriciclo: 'Cuatriciclos', utv: 'UTV', infantil: 'Infantiles' },
+      modelExample: 'TRX 420, CForce, Raptor',
+      engine: Object.freeze({
+        '125': { label: 'Hasta 125 cc', min: null, max: 125 },
+        '300': { label: '126 a 300 cc', min: 126, max: 300 },
+        '600': { label: '301 a 600 cc', min: 301, max: 600 },
+        '1000': { label: 'Más de 600 cc', min: 601, max: null },
+      }),
+      vehicle: true,
+    }),
   })
 export const TECNOLOGIA_CATEGORIES = Object.freeze(
   Object.keys(TECNOLOGIA_PAGES) as TecnologiaCategory[]
@@ -414,6 +440,7 @@ export const TECNOLOGIA_TRACKED_VALUES: Readonly<Record<string, readonly string[
   estado: ['nuevo', 'usado'],
   memoria: Object.keys(STORAGE),
   pantalla: unique(everyPage.flatMap(item => Object.keys(item.screen ?? {}))),
+  cilindrada: unique(everyPage.flatMap(item => Object.keys(item.engine ?? {}))),
   resolucion: Object.keys(TECNOLOGIA_RESOLUTION_LABEL),
   hzMin: TECNOLOGIA_HZ_STEPS.map(String),
   panel: Object.keys(TECNOLOGIA_PANEL_LABEL),
@@ -434,6 +461,7 @@ export const TECNOLOGIA_MULTI_KEYS = Object.freeze([
   'estado',
   'memoria',
   'pantalla',
+  'cilindrada',
   'resolucion',
   'panel',
   'fuente',
@@ -499,6 +527,7 @@ export function tecnologiaNormalizeQuery(
     precioMax,
     memoria: multiFilterOf(raw.memoria, Object.keys(config.storage ?? {})),
     pantalla: multiFilterOf(raw.pantalla, Object.keys(config.screen ?? {})),
+    cilindrada: multiFilterOf(raw.cilindrada, Object.keys(config.engine ?? {})),
     resolucion: config.display
       ? multiFilterOf(raw.resolucion, Object.keys(TECNOLOGIA_RESOLUTION_LABEL))
       : '',
@@ -531,6 +560,7 @@ export const TECNOLOGIA_PARAMS = Object.freeze([
   'precioMax',
   'memoria',
   'pantalla',
+  'cilindrada',
   'resolucion',
   'hzMin',
   'panel',
@@ -618,6 +648,7 @@ export function tecnologiaMatch(
   if (query.precioMax != null) and.push({ priceUyu: { $lte: query.precioMax } })
   if (query.memoria) and.push(inRanges('specs.almacenamientoGb', config.storage, query.memoria))
   if (query.pantalla) and.push(inRanges('specs.pulgadas', config.screen, query.pantalla))
+  if (query.cilindrada) and.push(inRanges('specs.cc', config.engine, query.cilindrada))
   if (query.resolucion) and.push({ 'specs.resolucion': multiFilterMatch(query.resolucion) })
   if (query.hzMin != null) and.push({ 'specs.hz': { $gte: query.hzMin } })
   if (query.panel) and.push({ 'specs.panel': multiFilterMatch(query.panel) })
@@ -687,6 +718,7 @@ const FACET_NAMES = [
   'departamento',
   'memoria',
   'pantalla',
+  'cilindrada',
 ] as const satisfies readonly MultiKey[]
 /** Keyed by the filter each one belongs to. */
 export type TecnologiaFacets = Record<(typeof FACET_NAMES)[number], TecnologiaFacet[]>
@@ -702,7 +734,7 @@ export interface TecnologiaFacetSpec {
   match: TecnologiaQuery
 }
 
-/** The grouped facets of a query. The two ranges are counted apart (`tecnologiaRangeCounts`). */
+/** The grouped facets of a query. The ranges are counted apart (`tecnologiaRangeCounts`). */
 export function tecnologiaFacetSpecs(query: TecnologiaQuery): TecnologiaFacetSpec[] {
   const spec = (
     name: keyof TecnologiaFacets,
@@ -768,15 +800,24 @@ export function tecnologiaLabelFacet(
     })
 }
 
-/** One count per option of the storage and screen filters. */
+type RangeFilter = 'memoria' | 'pantalla' | 'cilindrada'
+/** One count per option of the storage, screen and engine filters. */
 export function tecnologiaRangeCounts(
   query: TecnologiaQuery
-): Array<{ name: 'memoria' | 'pantalla'; value: string; label: string; match: TecnologiaQuery }> {
+): Array<{ name: RangeFilter; value: string; label: string; match: TecnologiaQuery }> {
   const config = TECNOLOGIA_PAGES[query.categoria]
-  return (['memoria', 'pantalla'] as const).flatMap(name =>
-    Object.entries((name === 'memoria' ? config.storage : config.screen) ?? {}).map(
-      ([value, { label }]) => ({ name, value, label, match: { ...query, [name]: value } })
-    )
+  const ranges: Record<RangeFilter, Ranges | undefined> = {
+    memoria: config.storage,
+    pantalla: config.screen,
+    cilindrada: config.engine,
+  }
+  return (Object.keys(ranges) as RangeFilter[]).flatMap(name =>
+    Object.entries(ranges[name] ?? {}).map(([value, { label }]) => ({
+      name,
+      value,
+      label,
+      match: { ...query, [name]: value },
+    }))
   )
 }
 
@@ -898,6 +939,7 @@ export function tecnologiaFilterChips(
     )
   list('memoria', labelsOf(config.storage))
   list('pantalla', labelsOf(config.screen))
+  list('cilindrada', labelsOf(config.engine))
   list('resolucion', TECNOLOGIA_RESOLUTION_LABEL)
   if (query.hzMin != null) add(`${query.hzMin} Hz o más`, 'hzMin')
   list('panel', TECNOLOGIA_PANEL_LABEL)
@@ -928,6 +970,7 @@ export function tecnologiaSpecChips(row: Pick<TecnologiaPublicListing, 'specs'>)
     specs.curvo ? 'Curvo' : '',
     specs.almacenamientoGb ? storageText(specs.almacenamientoGb) : '',
     specs.celular ? 'Con chip' : '',
+    specs.cc ? `${specs.cc} cc` : '',
   ].filter(Boolean)
 }
 

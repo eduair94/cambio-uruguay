@@ -171,7 +171,7 @@ const props = defineProps<{
 const emit = defineEmits<{ update: [query: TecnologiaQuery] }>()
 
 const config = computed(() => TECNOLOGIA_PAGES[props.query.categoria])
-/** What an alert saves: the search and which of the six directories it belongs to. */
+/** What an alert saves: the search and which of these directories it belongs to. */
 const alertFilters = computed(() => ({
   categoria: props.query.categoria,
   ...tecnologiaQueryParams(props.query),

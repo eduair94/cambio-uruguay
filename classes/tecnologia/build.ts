@@ -1,7 +1,9 @@
-// From the shared equipar rows to the rows of the six technology directories.
+// From the shared equipar rows to the rows of the technology directories.
 import { bandOf, MIN_USED_BAND_SAMPLE } from "../equipar/bands";
-import { norm } from "../equipar/classify";
+import { categoryFor, norm } from "../equipar/classify";
 import type { EquiparListingRow } from "../equipar/listings";
+import { currencyInferred } from "../retail/fbCurrency";
+import type { RetailListing } from "../retail/types";
 import { TECNOLOGIA_CATEGORIES } from "./registry";
 import { canonicalDepartment } from "../rentals/normalize";
 import { tecnologiaBrand, tecnologiaModel, tecnologiaSpecs } from "./models";
@@ -36,7 +38,19 @@ export const TECNOLOGIA_FLOOR_USD: Readonly<Record<string, Readonly<Record<strin
   smartwatch: { "apple-watch": 40, "galaxy-watch": 25, garmin: 35, otros: 10 },
   ereader: { kindle: 25, kobo: 35, otros: 35 },
   proyector: { mini: 15, proyector: 30 },
+  cuatriciclo: { infantil: 300, cuatriciclo: 200, utv: 1500 },
 };
+
+/**
+ * A quad has no safe guess: next to machines of US$ 9.000 every price of a toy or a tyre in pesos reads as
+ * dollars, so an advert whose currency was deduced from the amount stays out. Nor does a shop sell them:
+ * what a shop catalogue brings here is something else. They leave before the price bands, which they would bend.
+ */
+export function withoutQuadGuesses(listings: readonly RetailListing[]): RetailListing[] {
+  const isQuad = (listing: RetailListing): boolean =>
+    (listing.attributes?.CATEGORY_SPEC || categoryFor(listing.title, "", TECNOLOGIA_CATEGORIES)?.key) === "cuatriciclo";
+  return listings.filter((listing) => !((listing.source === "store" || currencyInferred(listing)) && isQuad(listing)));
+}
 
 export function belowTecnologiaFloor(row: Pick<EquiparListingRow, "category" | "variant" | "priceUyu">, usdUyu: number): boolean {
   const floor = TECNOLOGIA_FLOOR_USD[row.category]?.[row.variant];

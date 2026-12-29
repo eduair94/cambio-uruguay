@@ -270,6 +270,45 @@ export const TECNOLOGIA_COPY: Readonly<Record<TecnologiaCategory, TecnologiaPage
         },
       ],
     },
+    cuatriciclo: {
+      title: 'Cuatriciclos en Uruguay: nuevos y usados',
+      description:
+        'Cuatriciclos, UTV e infantiles nuevos y usados de Mercado Libre y Facebook: filtrá por marca, modelo y cilindrada, y compará precios.',
+      lead: 'Cuatriciclos para el campo y el paseo, UTV de dos o más asientos e infantiles a nafta, nuevos y usados.',
+      keywords: ['cuatriciclos uruguay', 'cuatriciclo usado', 'utv uruguay', 'cuatriciclo 4x4'],
+      tips: [
+        {
+          term: 'Cuatriciclo o UTV',
+          text: 'en el cuatriciclo se va a caballo y se maneja con manillar. El UTV tiene asientos, volante y casi siempre caja de carga: por eso cuesta bastante más.',
+        },
+        {
+          term: 'Cilindrada',
+          text: 'para trabajar o llevar carga se buscan 400 cc o más con 4x4. Los de 125 a 250 cc suelen ser de tracción trasera, para paseo.',
+        },
+        {
+          term: 'Usado',
+          text: 'pedí verlo arrancar en frío, probá la 4x4 y la reversa, y mirá los fuelles de los ejes: si están rotos entra tierra y se gasta la junta.',
+        },
+        {
+          term: 'Papeles',
+          text: 'preguntá si está empadronado, a nombre de quién y si tiene deuda. Muchos se venden sin empadronar, y eso cambia dónde lo podés usar.',
+        },
+      ],
+      faq: [
+        {
+          id: 'cuatriciclo-infantil',
+          question: '¿Qué es un cuatriciclo infantil en esta lista?',
+          answer:
+            'Uno chico con motor a nafta, casi siempre de 49 o 50 cc. Los de juguete a batería de 6 o 12 voltios no están: son otro producto y otro precio.',
+        },
+        {
+          id: 'cuatriciclo-usado',
+          question: '¿Conviene un cuatriciclo usado?',
+          answer:
+            'Depende del trato que tuvo: el barro y el agua gastan ejes, frenos y rulemanes aunque tenga pocas horas. Arriba, «Cuánto se pide hoy» muestra el precio nuevo y el usado de cada tipo cuando hay avisos suficientes. Descontá del precio lo que cueste arreglar.',
+        },
+      ],
+    },
   })
 
 /** «PlayStation 5: $ 33.990 nueva y $ 24.000 usada», with only the halves that were measured. */

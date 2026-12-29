@@ -18,6 +18,12 @@ describe("tecnología: the model a title names", () => {
     ["smartwatch", "Reloj GPS Garmin Forerunner 170 Music negro y amarillo", "Garmin Forerunner 170"],
     ["ereader", "Lector Digital Amazon Kindle Scribe Colorsoft 32gb Pantalla", "Kindle Scribe Colorsoft"],
     ["proyector", "Proyector Mini Viewsonic Value Pa503s 4000lm Blanco/gris", "ViewSonic PA503S"],
+    ["cuatriciclo", "Honda Trx 420 Fe 4x4 2025 0km", "Honda TRX 420"],
+    ["cuatriciclo", "Nuevo Cfmoto Uforce 1000 Pro 100% Financiado Sin Intereses", "CFMoto UForce 1000"],
+    ["cuatriciclo", "Can Am Outlander Max Dps 700", "Can-Am Outlander 700"],
+    ["cuatriciclo", "Cuatriciclo Can-Am Outlander 570", "Can-Am Outlander 570"],
+    ["cuatriciclo", "Cuatriciclo Kymco Mxu 700i Le Eps", "Kymco MXU 700"],
+    ["cuatriciclo", "Cuatri Verado Racing 250", "Verado Racing 250"],
   ])("%s: %s → %s", (category, title, label) => {
     expect(tecnologiaModel(category, title)?.label).toBe(label);
   });
@@ -41,6 +47,9 @@ describe("tecnología: what a title says of the machine", () => {
     ["monitor", "Monitor MSI PRO MAX 241PHW E14 23.8″ 1080p 144Hz IPS", { pulgadas: 23.8, resolucion: "fhd", hz: 144, panel: "ips" }],
     ["consola", "Sony Playstation 3 Slim 320 Gb, Color Estándar, Negro", { almacenamientoGb: 320 }],
     ["ereader", "Lector Electrónico Amazon Kindle 2024 16gb Wi-fi Negro", { almacenamientoGb: 16 }],
+    ["cuatriciclo", "Kawasaki Kvf 300 271 Cc. 2018 Impecable! - Alta Gama", { cc: 271 }],
+    ["cuatriciclo", "Can Am Outlander 500", { cc: 500 }],
+    ["cuatriciclo", "Yumbo 4track 125t - 100% Financiado - Tomamos Tu Usado", { cc: 125 }],
   ])("%s: %s", (category, title, specs) => {
     expect(tecnologiaSpecs(category, title)).toEqual(specs);
   });
@@ -48,5 +57,9 @@ describe("tecnología: what a title says of the machine", () => {
   it("says nothing it was not told", () => {
     expect(tecnologiaSpecs("consola", "Nintendo Switch 2")).toBeNull();
     expect(tecnologiaSpecs("proyector", "Proyector Epson 4k")).toBeNull();
+    // A Mule 610 has 401 cc; the 2009 is a year.
+    expect(tecnologiaSpecs("cuatriciclo", "Kawasaki Mule 610 4x4 100% Financiado Sin Interés")).toBeNull();
+    expect(tecnologiaSpecs("cuatriciclo", "Honda Reccon 2009")).toBeNull();
+    expect(tecnologiaBrand("cuatriciclo", "Arctic Cat Wildcat 1000 4x4 No Can Am Cfmoto Kawasaki")).toBe("Arctic Cat");
   });
 });

@@ -110,7 +110,7 @@ const containerFilters = keys(
 )
 // The parameters of utils/tecnologia.ts (TECNOLOGIA_PARAMS): this list travels in every page.
 const techFilters = keys(
-  'q tipo modelo marca estado precioMin precioMax memoria pantalla resolucion hzMin panel curvo chip fuente vendedor departamento conFoto descuento envioGratis dias orden pagina'
+  'q tipo modelo marca estado precioMin precioMax memoria pantalla cilindrada resolucion hzMin panel curvo chip fuente vendedor departamento conFoto descuento envioGratis dias orden pagina'
 )
 const warehouseFilters = keys(
   'q tipo departamento zona carga comodidades condicion fuente m2Min m2Max precioMin precioMax usdm2Min usdm2Max alturaMin alturaMax gastosMin gastosMax dias orden pagina'
@@ -147,6 +147,7 @@ const queryKeys: Record<string, Set<string>> = {
   '/smartwatches-uruguay': techFilters,
   '/lectores-de-libros-uruguay': techFilters,
   '/proyectores-uruguay': techFilters,
+  '/cuatriciclos-uruguay': techFilters,
   '/casas-contenedor-uruguay': containerFilters,
   '/contenedores-uruguay': containerFilters,
   '/depositos-y-galpones-en-alquiler-uruguay': warehouseFilters,

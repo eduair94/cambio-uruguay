@@ -8,7 +8,7 @@ import {
   type TecnologiaSpecs,
 } from '../../utils/tecnologia'
 
-// The six technology directories and their search pages, over invented adverts filtered by the same
+// The technology directories and their search pages, over invented adverts filtered by the same
 // function as the route (the CI has no database). With `TABLE_AUDIT_SHOTS=1` (the `shots` input of the
 // e2e workflow) every state is captured.
 const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
@@ -83,6 +83,28 @@ const KINDS: Kind[] = [
     24_900,
     14_900,
     null,
+  ],
+  [
+    'cuatriciclo',
+    'cuatriciclo',
+    'Cuatriciclos',
+    'Honda',
+    'Honda TRX 420',
+    'Cuatriciclo Honda TRX 420 4x4',
+    480_000,
+    310_000,
+    { cc: 420 },
+  ],
+  [
+    'cuatriciclo',
+    'infantil',
+    'Infantiles',
+    'Yumbo',
+    'Yumbo 50',
+    'Mini cuatriciclo Yumbo 50 cc a nafta',
+    32_000,
+    19_000,
+    { cc: 50 },
   ],
 ]
 const slug = (text: string) => text.toLowerCase().replaceAll(' ', '-')
@@ -227,6 +249,17 @@ test('the filters take several values and the model search finds a model', async
   await expect(page).toHaveURL(/q=odyssey/)
   await expect(heading).toContainText('7 avisos')
 })
+
+for (const width of [360, 1440]) {
+  test(`quads filter by engine and keep their own notes, ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 })
+    await open(page, '/cuatriciclos-uruguay?cilindrada=600', 'light')
+    await expect(page.locator('#tec-resultados')).toContainText('14 avisos', { timeout: 45_000 })
+    await expect(page.locator('.cu-listing-card').first()).toContainText('420 cc')
+    expect(await fits(page)).toBeLessThanOrEqual(1)
+    await shot(page, 'cuatriciclos')
+  })
+}
 
 test('a filter added to a search page stays in its address', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })

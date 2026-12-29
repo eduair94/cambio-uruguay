@@ -6710,6 +6710,22 @@
         "iphone usado"
       ],
       "hypothesis": "El directorio pasa a leer todos los celulares usados de Mercado Libre (unos 1.900 avisos; antes casi ninguno) y publica cuanto se pide por cada modelo usado al lado del nuevo. Las encabezan los listados de Mercado Libre: se esperan impresiones en las variantes con precio y con el modelo, que esos listados no resumen."
+    },
+    {
+      "id": "directorio-cuatriciclos",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/cuatriciclos-uruguay",
+        "/cuatriciclos-uruguay/utv",
+        "/cuatriciclos-uruguay/infantiles",
+        "/cuatriciclos-uruguay/usados"
+      ],
+      "queries": [
+        "cuatriciclo",
+        "cuatriciclos",
+        "utv"
+      ],
+      "hypothesis": "DataForSEO (Uruguay, 28/12/2026) mide 1.300 busquedas por mes de «cuatriciclo» y 590 de «utv». Nadie junta los avisos de Mercado Libre y Facebook con filtro por cilindrada: se espera entrar por «usado», «infantil» y la marca."
     }
   ]
 }

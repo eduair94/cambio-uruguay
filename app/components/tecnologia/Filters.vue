@@ -66,6 +66,14 @@
       placeholder="Cualquier tamaño"
       data-testid="filtro-pantalla"
     />
+    <DirectoryManySelect
+      v-if="config.engine"
+      v-model="draft.cilindrada"
+      :items="options.cilindrada"
+      label="Cilindrada"
+      placeholder="Cualquiera"
+      data-testid="filtro-cilindrada"
+    />
     <template v-if="config.display">
       <DirectoryManySelect
         v-model="draft.resolucion"

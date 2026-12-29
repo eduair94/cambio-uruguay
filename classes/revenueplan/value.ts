@@ -278,6 +278,8 @@ export const DIRECTORIO_PATHS = new Set([
   "/smartwatches-uruguay",
   "/lectores-de-libros-uruguay",
   "/proyectores-uruguay",
+  // Cuatriciclos y UTV (2026-12-29): el mismo job.
+  "/cuatriciclos-uruguay",
   // Casas contenedor y contenedores (2026-12-26): directorio de avisos relevado por un job.
   "/casas-contenedor-uruguay",
   "/contenedores-uruguay",

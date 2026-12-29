@@ -1,5 +1,5 @@
 // Daily harvest for the technology directories: /consolas-uruguay, /tablets-uruguay, /monitores-uruguay,
-// /smartwatches-uruguay, /lectores-de-libros-uruguay and /proyectores-uruguay, from Mercado Libre, Facebook
+// /smartwatches-uruguay, /lectores-de-libros-uruguay, /proyectores-uruguay and /cuatriciclos-uruguay, from Mercado Libre, Facebook
 // Marketplace, the phone and electronics shops of classes/retail and the PC shops of the computer directory.
 //
 // Another consumer of the equipar catalog machinery through an injected registry
@@ -30,7 +30,7 @@ import { harvestRetail } from "./classes/retail/harvest";
 import { fbSearchesFor } from "./classes/retail/sources/facebook";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
-import { countsOf, enrichTecnologiaRow, summaryOf } from "./classes/tecnologia/build";
+import { countsOf, enrichTecnologiaRow, summaryOf, withoutQuadGuesses } from "./classes/tecnologia/build";
 import { TECNOLOGIA_CATEGORIES, TECNOLOGIA_STORE_KEYS } from "./classes/tecnologia/registry";
 import {
   countFreshTecnologia,
@@ -45,7 +45,7 @@ import type { TecnologiaListingRow, TecnologiaMeta } from "./classes/tecnologia/
 const ML_CLOCK_MS = 12 * 60_000;
 const FB_MAX_QUERIES = TECNOLOGIA_CATEGORIES.reduce((n, category) => n + fbSearchesFor(specsFor([category])[0]).length, 0);
 const FB_DEPTH = { maxScrolls: 30, minutes: 60 } as const;
-/** Every wording of the six categories: a cap in registry order would leave the last ones without shops. */
+/** Every wording of every category: a cap in registry order would leave the last ones without shops. */
 const STORE_MAX_QUERIES = TECNOLOGIA_CATEGORIES.reduce((n, category) => n + (category.storeQueries?.length ?? 0), 0);
 /** A run that published fewer than this fraction of what is fresh in the directories is an outage. */
 const THIN_RUN_FLOOR = 0.4;
@@ -112,7 +112,7 @@ export async function main(): Promise<void> {
   const { listings, said, inferred } = applyFacebookCurrency(guarded.listings, usdUyu);
   if (said || inferred) console.log(`[tecnologia] moneda de Marketplace: ${said} en dólares por el título, ${inferred} por el monto`);
 
-  const built = buildEquiparListings({ listings, usdUyu, registry: TECNOLOGIA_CATEGORIES });
+  const built = buildEquiparListings({ listings: withoutQuadGuesses(listings), usdUyu, registry: TECNOLOGIA_CATEGORIES });
   const rows = built.rows
     .map((row) => enrichTecnologiaRow(row, usdUyu))
     .filter((row): row is TecnologiaListingRow => Boolean(row));

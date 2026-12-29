@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { EquiparListingRow } from "../../classes/equipar/listings";
+import { CURRENCY_INFERRED } from "../../classes/retail/fbCurrency";
+import type { RetailListing } from "../../classes/retail/types";
 import { specsFor } from "../../classes/equipar/classify";
-import { belowTecnologiaFloor, countsOf, enrichTecnologiaRow, summaryOf } from "../../classes/tecnologia/build";
+import { belowTecnologiaFloor, countsOf, enrichTecnologiaRow, summaryOf, withoutQuadGuesses } from "../../classes/tecnologia/build";
 import { TECNOLOGIA_CATEGORIES, TECNOLOGIA_KEYS } from "../../classes/tecnologia/registry";
 
 const USD = 42;
@@ -28,6 +30,17 @@ describe("tecnología: rows", () => {
     expect(belowTecnologiaFloor(row({ priceUyu: 2_900 }), USD)).toBe(true);
     expect(enrichTecnologiaRow(row({ priceUyu: 2_900 }), USD)).toBeNull();
     expect(belowTecnologiaFloor(row(), USD)).toBe(false);
+  });
+
+  it("keeps out a quad whose currency was only deduced, and whatever a shop catalogue brings", () => {
+    const advert = (title: string, over: Partial<RetailListing> = {}) =>
+      ({ listingId: title, title, source: "facebook", attributes: {}, ...over }) as RetailListing;
+    const quad = advert("Cuatriciclo Honda Trx 420");
+    const guessed = { attributes: { [CURRENCY_INFERRED]: "1" } };
+    expect(withoutQuadGuesses([quad, { ...quad, ...guessed }, { ...quad, source: "store" }])).toEqual([quad]);
+    // The other directories keep theirs.
+    const consoles = [advert("Consola Ps5 Slim", guessed), advert("Consola Ps5 Slim", { source: "store" })];
+    expect(withoutQuadGuesses(consoles)).toEqual(consoles);
   });
 
   it("adds the model, the brand it settles and what the title says", () => {
@@ -63,6 +76,10 @@ describe("tecnología: rows", () => {
   });
 
   it("reads the used adverts of every category to the end", () => {
-    for (const spec of specsFor(TECNOLOGIA_CATEGORIES)) expect(spec.mlScans?.map((scan) => scan.params.condition), spec.key).toEqual(["used"]);
+    // Few enough quads to read them all, new and used together: no condition in the query.
+    for (const spec of specsFor(TECNOLOGIA_CATEGORIES)) {
+      const all = spec.key === "cuatriciclo" ? [undefined, undefined] : ["used"];
+      expect(spec.mlScans?.map((scan) => scan.params.condition), spec.key).toEqual(all);
+    }
   });
 });

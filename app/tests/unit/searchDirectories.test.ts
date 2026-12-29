@@ -431,7 +431,7 @@ describe('where the directory links render', () => {
     expect(component).toMatch(/localePath\(link\.path\)/)
     const es = JSON.parse(read('i18n/locales/json/es.json')) as { nav: Record<string, string> }
     const keys = [...component.matchAll(/'nav\.(\w+)'/g)].map(m => m[1]!)
-    expect(keys).toHaveLength(20)
+    expect(keys).toHaveLength(21)
     for (const key of keys) expect(es.nav[key], key).toBeTruthy()
     expect(component).toContain('data-cta="search-directory"')
   })

@@ -106,6 +106,8 @@ const WIDE: Record<string, readonly string[]> = {
       'pages/lectores-de-libros-uruguay/index.vue',
       'pages/lectores-de-libros-uruguay/[busqueda].vue',
       'pages/proyectores-uruguay/index.vue',
+      'pages/cuatriciclos-uruguay/index.vue',
+      'pages/cuatriciclos-uruguay/[busqueda].vue',
     ].map(file => [
       file,
       [

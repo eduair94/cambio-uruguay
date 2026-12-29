@@ -25,6 +25,7 @@ const DIRECTORIES: Readonly<Record<string, { section: string; icon: string }>> =
   '/motos-usadas-uruguay': { section: 'cars', icon: 'mdi-motorbike' },
   '/celulares-uruguay': { section: 'consumer', icon: 'mdi-cellphone' },
   '/cortadoras-de-cesped-uruguay': { section: 'consumer', icon: 'mdi-mower' },
+  '/cuatriciclos-uruguay': { section: 'cars', icon: 'mdi-atv' },
   '/consolas-uruguay': { section: 'consumer', icon: 'mdi-controller' },
   '/tablets-uruguay': { section: 'consumer', icon: 'mdi-tablet' },
   '/monitores-uruguay': { section: 'consumer', icon: 'mdi-monitor' },

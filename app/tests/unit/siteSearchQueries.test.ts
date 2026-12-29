@@ -111,6 +111,10 @@ describe('el primer resultado es la página que contesta', () => {
     ['garmin', '/smartwatches-uruguay/garmin'],
     ['kindle', '/lectores-de-libros-uruguay/kindle'],
     ['proyector', '/proyectores-uruguay'],
+    ['cuatriciclo', '/cuatriciclos-uruguay'],
+    ['cuatriciclo usado', '/cuatriciclos-uruguay/usados'],
+    ['cuatriciclo infantil', '/cuatriciclos-uruguay/infantiles'],
+    ['utv', '/cuatriciclos-uruguay/utv'],
   ])('%s → %s', (query, path) => {
     expect(searchSiteNav(query, 3)[0]?.path).toBe(path)
   })
