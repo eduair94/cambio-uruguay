@@ -243,7 +243,9 @@ if (props.landing) {
     card: { title: copy.title, subtitle: 'Nuevos y usados, en una sola lista', tag: 'TECNOLOGÍA' },
     // Every combination of filters is a thin copy, and an empty directory is not an answer yet.
     robots:
-      tecnologiaFiltered(query.value) || payload.value.status === 'preparing'
+      tecnologiaFiltered(query.value) ||
+      payload.value.status === 'preparing' ||
+      (payload.value.status === 'ok' && !payload.value.total)
         ? 'noindex, follow'
         : ROBOTS_INDEXABLE,
   }))

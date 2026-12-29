@@ -139,7 +139,7 @@ export const TECNOLOGIA_LANDINGS: Readonly<Record<TecnologiaCategory, readonly S
         'Monitores gamer',
         'monitores gamer',
         { tipo: 'gamer' },
-        'Monitores de 100 Hz para arriba y líneas para jugar, nuevos y usados. Mirá si tu placa de video llega a esos cuadros.',
+        'Monitores de 120 Hz para arriba y líneas para jugar, nuevos y usados. Mirá si tu placa de video llega a esos cuadros.',
         ['monitor gamer', 'monitor 144hz', 'monitor gaming']
       ),
       monitor(

@@ -254,18 +254,24 @@ const NOT_PHONES = words(`
  */
 const TECH_NAMES: ReadonlyArray<readonly [RegExp, DirectoryId]> = [
   [
-    /\b(?:consolas?|play ?station|play ?[1-5]|ps ?[1-5]|psp|xbox|nintendo|switch (?:2|oled|lite)|steam ?deck|wii)\b|^play$/,
+    /(?<!mesa )(?<!mesa de )(?<!mueble )\bconsolas?\b(?! (?:de (?:sonido|audio|luces|iluminacion|mezclas?)|dj|mesa))|\b(?:play ?station|play ?[1-5]|ps ?[1-5]|psp|xbox|nintendo|switch (?:2|oled|lite)|steam ?deck|wii)\b|^play$/,
     'consolas',
   ],
   [/\b(?:tablets?|ipads?|galaxy tab|(?:redmi|xiaomi) pad)\b/, 'tablets'],
   [/\bmonitor(?:es)?\b(?! (?:cardiac|fetal|de (?:presion|bebe|audio|estudio)))/, 'monitores'],
   [
-    /\b(?:smart ?watch(?:es)?|(?:apple|galaxy|redmi) watch|reloj(?:es)?|garmin|amazfit)\b/,
+    /\b(?:smart ?watch(?:es)?|(?:apple|galaxy|redmi) watch|garmin|amazfit|reloj(?:es)? (?:inteligentes?|smart|gps|deportivos?|xiaomi|samsung|huawei|apple))\b|^reloj(?:es)?(?: (?:usad|nuev)os?)?$/,
     'relojes',
   ],
   [/\b(?:kindles?|kobo|e ?-?readers?|e ?-?books?|lector(?:es)? de libros?)\b/, 'lectores'],
-  [/\bproyector(?:es)?\b/, 'proyectores'],
+  [
+    /\bproyector(?:es)?\b(?! (?:de )?(?:galaxias?|estrellas?|navidad|navidenos?|luces))/,
+    'proyectores',
+  ],
 ]
+/** What is sold for those machines and none of the directories has: «funda ipad», «joystick ps4». */
+const TECH_EXTRAS =
+  /\b(?:fundas?|soportes?|joysticks?|mandos?|control(?:es)?|cargador(?:es)?|cables?|templados?|mallas?|correas?|juegos?|repuestos?|brazos?)\b/
 /** «pc gamer con monitor» is a computer first. */
 const WITH_MONITOR = /\b(?:pcs?|computadoras?|notebooks?|laptops?) (?:\w+ )*monitor/
 
@@ -785,7 +791,9 @@ function readSignals(tokens: string[]): Signals {
   )
     names('computadoras')
   if (tokens.includes('ram') && tokens.length === 1) names('computadoras')
-  for (const [name, id] of TECH_NAMES)
+  // «ps4 con juegos» is still a console.
+  const extra = TECH_EXTRAS.test(text.replace(/ con .*$/, ''))
+  for (const [name, id] of extra ? [] : TECH_NAMES)
     if (name.test(text)) names(id, id === 'monitores' && WITH_MONITOR.test(text) ? 1 : KIND)
   if (/\bcorta cesped\b/.test(text)) names('cortadoras')
   // A home "en venta" is not for rent; one that does not say which may be either.

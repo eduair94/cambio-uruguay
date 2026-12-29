@@ -222,6 +222,26 @@ describe('directorySearchLinks', () => {
     expect(q('alquiler hasta 3 dormitorios')).toBe('/alquileres-uruguay')
   })
 
+  it('a shelf, a sound desk or a case is not a machine', () => {
+    for (const query of [
+      'reloj de pared',
+      'mesa consola',
+      'consola de sonido',
+      'funda ipad',
+      'soporte monitor',
+      'joystick ps4',
+      'proyector de galaxias',
+    ])
+      expect(
+        tos(query).filter(to =>
+          /(?:consolas|tablets|monitores|smartwatches|proyectores)-/.test(to)
+        ),
+        query
+      ).toEqual([])
+    expect(tos('ps4 con juegos')[0]).toMatch(/^\/consolas-uruguay/)
+    expect(tos('reloj')[0]).toMatch(/^\/smartwatches-uruguay/)
+  })
+
   it('sends another device of a phone maker to its own directory, never to the phones', () => {
     expect(tos('monitor samsung')).toEqual(['/monitores-uruguay?marca=samsung'])
     expect(tos('tablet xiaomi')).toEqual(['/tablets-uruguay?marca=xiaomi'])

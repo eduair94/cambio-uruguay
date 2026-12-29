@@ -15,13 +15,14 @@ filtros de siempre.
 
 Más estado, precio, departamento, tienda y texto, iguales en las seis. Las páginas de búsqueda
 (`/consolas-uruguay/playstation-5`, `/tablets-uruguay/ipad`…) son el mismo directorio con un filtro puesto:
-`docs/app/PAGINAS_DE_BUSQUEDA.md`. Todas responden sólo en español.
+`docs/app/PAGINAS_DE_BUSQUEDA.md`. Los seis
+directorios responden en todos los idiomas, como los demás del menú; las páginas de búsqueda, sólo en español.
 
 ## Piezas
 
 | capa | archivo |
 |---|---|
-| job (pm2 `currency-tecnologia`, 05:09 UTC) | `sync_tecnologia.ts` |
+| job (pm2 `currency-tecnologia`, 14:09 UTC) | `sync_tecnologia.ts` |
 | registro (6 categorías), vetos y tiendas | `classes/tecnologia/registry.ts` |
 | modelo, marca y datos que dice el título | `classes/tecnologia/models.ts` |
 | piso de precio, fila publicada, resumen | `classes/tecnologia/build.ts` |
