@@ -198,6 +198,7 @@ watch(
 )
 const message = ref('')
 const email = ref('')
+useAccountEmail(email)
 const includeTech = ref(true)
 const website = ref('')
 const sending = ref(false)
