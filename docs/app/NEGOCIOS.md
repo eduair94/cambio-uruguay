@@ -1,6 +1,6 @@
 # Directorio de negocios (`/negocios-uruguay`)
 
-Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas y gimnasios de Google Maps, con
+Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías y barberías de Google Maps, con
 lista, mapa y cercanía, y con lo que cada uno dice en su propio sitio web: qué servicios hace y qué precios
 publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/2026-12-27-directorio-negocios-design.md`.
 
@@ -21,13 +21,14 @@ publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/202
 3. `node dist/sync_negocios.js --dry-run --refresh --rubro=<x> --json=<archivo>` **gasta cupo de Google** (400 a
    900 pedidos) y no escribe. Mirar qué quedó afuera antes de publicar.
 
-El cupo del mes alcanza para estos ocho rubros. Otro más pide subir `SWEEP_EVERY_DAYS` o `NEARBY_PER_MONTH`.
+El cupo del mes alcanza para estos diez rubros con un barrido cada 33 días (eran ocho cada 26 hasta el 29/12/2026).
+Otro más pide subir `SWEEP_EVERY_DAYS`, y con él `PUBLISH_DAYS` y el aviso de `classes/freshness/registry.ts`.
 
 ## El job
 
 `currency-negocios`, todos los días a las 05:22 UTC (`sync_negocios.ts` → `classes/negocios/run.ts`). En orden:
 
-1. **Un barrido**, si a algún rubro le toca (26 días). Google muestra 60 resultados como mucho por búsqueda: el país se
+1. **Un barrido**, si a algún rubro le toca (33 días). Google muestra 60 resultados como mucho por búsqueda: el país se
    cubre con cuadrados que se parten en cuatro donde hay más, y los cuadrados que sirvieron quedan de plan para la vez
    siguiente (`sweep.ts`). Se busca por **palabra** y no por el tipo de Google, que la
    mayoría de los negocios no tiene (ver «Medido»). El primer llenado son unas 5.000 consultas y se reparte a 650 por
@@ -47,7 +48,7 @@ El cupo del mes alcanza para estos ocho rubros. Otro más pide subir `SWEEP_EVER
 Los perfiles de WhatsApp se leen de a uno mientras corren los pasos 4 a 6. Una ficha leída antes del 28/12/2026 no tiene
 foto ni teléfono: se relee sola, dentro del mismo tope del mes, así que las fotos y los WhatsApp aparecen de a poco.
 
-`classes/freshness/registry.ts` vigila cada rubro: avisa si el directorio lleva 3 días sin escribirse o un rubro, 40 sin
+`classes/freshness/registry.ts` vigila cada rubro: avisa si el directorio lleva 3 días sin escribirse o un rubro, 48 sin
 releerse de Google.
 
 Reglas:
@@ -59,7 +60,7 @@ Reglas:
   había gastado parte del cupo gratis.
 - **Cada respuesta se guarda apenas llega.** Una corrida cortada sigue donde quedó.
 - **No verlo no es que cerró.** Al que falta en un barrido completo se lo busca por su id; sale si Google lo da por
-  cerrado, o a los 45 días sin verse (`PUBLISH_DAYS`).
+  cerrado, o a los 52 días sin verse (`PUBLISH_DAYS`).
 - Un barrido con menos del 60 % del anterior, o con más de un décimo de los cuadrados sin respuesta, no lo reemplaza y
   la corrida sale con 1. Se repite a los 3 días y después a los 14; si el segundo trae lo mismo, ésos son los que hay.
 - Un cuadrado que no contesta se vuelve a pedir hasta tres veces, y uno grande se pregunta por partes: uno solo puede

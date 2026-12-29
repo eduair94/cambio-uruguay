@@ -7,7 +7,8 @@ import { ownWebsite, socialOf } from "./site";
 import type { BusinessPlace, NegocioEntry, NegociosSnapshot } from "./types";
 
 /** Un negocio que Google no mostró en este plazo no se publica: su puntaje y su dirección ya son viejos. */
-export const PUBLISH_DAYS = 45;
+/** Lo que pasa entre dos barridos (33 días) más los reintentos de uno flaco (3 y 14). */
+export const PUBLISH_DAYS = 52;
 /** Un sitio que dejó de contestar no prueba para siempre lo que decía: se relee a los 30 días y se reintenta. */
 export const READING_DAYS = 80;
 /** Un barrido que trae menos que esta parte del anterior es una falla, no un cierre masivo. */

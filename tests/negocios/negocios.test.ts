@@ -116,6 +116,12 @@ describe("una ficha de Google", () => {
       ["Osadía Gym", "Mudraz Gym", "GIMFEMENINO EQUILIBRIO", "Boxing Club Durazno", "La Jungla Fitness Box"],
       ["Casa de los Deportes", "Chacra Santa Rita"],
     ],
+    [
+      "peluquerias",
+      ["Peluquería Nelson", "Salón de Belleza Ana", "Marcelo Estilista", "Urban Hair", "Peluquería y Barbería Centro", "Peluquería unisex Barber"],
+      ["Peluquería Canina Pelusa", "Barbería El Tano", "The Barber Shop", "Academia de Peluquería Sur", "Veterinaria y Peluquería Sol", "Almacén Rosita"],
+    ],
+    ["barberias", ["Barbería El Tano", "The Barber Shop", "BarberKing", "Peluquería y Barbería Centro"], ["Peluquería Nelson", "Academia Barber Pro"]],
   ])("sin el tipo de Google, a %s los reconoce por el nombre", (key, yes, no) => {
     const taken = (name: string) => !!facts({ name, types: ["establishment", "health"] }, rubroOf(key)!);
     expect(yes.filter(name => !taken(name))).toEqual([]);
@@ -782,6 +788,9 @@ describe("lo que encontró la revisión del 27/12/2026", () => {
     ["dentistas", "Dra. Ana Laguardia Odontóloga", []],
     ["gomerias", "Gomería Ruta 24 Hnos. Pérez", []],
     ["gomerias", "Gomería 24hs Móvil", ["24-horas", "movil"]],
+    ["peluquerias", "Peluquería y Barbería Infantil", ["barberia", "ninos"]],
+    ["peluquerias", "Rosa Peluquería, Uñas y Depilación", ["unas", "depilacion"]],
+    ["barberias", "Barbería La Navaja", ["afeitado"]],
   ])("%s: «%s» dice %j", (rubro, name, services) => {
     expect(entryOf(place({ rubro, name }), rubroOf(rubro)!, DAY).services.map(service => service.key)).toEqual(services);
   });
@@ -985,7 +994,7 @@ describe("los topes y las fallas de Google", () => {
     expect(ask).not.toHaveBeenCalled();
     expect(ids(store)).toHaveLength(30);
   });
-  it("la primera corrida llena todos los rubros; después relee uno por día y ninguno llega a los 40 días", async () => {
+  it("la primera corrida llena todos los rubros; después relee uno por día y ninguno llega a los 48 días", async () => {
     const store = memoryStore();
     const run = async (day: string): Promise<string[]> => {
       const asked = new Set<string>();
@@ -996,15 +1005,16 @@ describe("los topes y las fallas de Google", () => {
     };
     expect(await run(DAY)).toEqual(RUBROS.map(rubro => rubro.key));
     const after = (days: number): string => new Date(Date.parse(DAY) + days * 86_400_000).toISOString().slice(0, 10);
-    expect(await run(after(25))).toEqual([]);
+    expect(await run(after(32))).toEqual([]);
     const later: string[] = [];
-    for (let days = 26; days < 26 + RUBROS.length; days++) {
+    for (let days = 33; days < 33 + RUBROS.length; days++) {
       const today = await run(after(days));
       expect(today).toHaveLength(1);
       later.push(...today);
     }
     expect(later.sort()).toEqual(RUBROS.map(rubro => rubro.key).sort());
-    expect(26 + RUBROS.length).toBeLessThan(40);
+    // El aviso de classes/freshness/registry.ts.
+    expect(33 + RUBROS.length).toBeLessThan(48);
   });
   it("un barrido sin cerrar no manda a buscar a los que todavía no vio", async () => {
     const store = memoryStore();

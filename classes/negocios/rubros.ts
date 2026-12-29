@@ -182,6 +182,45 @@ export const RUBROS: readonly Rubro[] = [
       service("spinning", "Spinning", /spinning|ciclismo indoor/),
     ],
   },
+  {
+    key: "peluquerias",
+    searches: [{ keyword: "peluquería" }],
+    // Google no tiene un tipo para las barberías: les pone éste. La que se llama barbería tiene su rubro.
+    type: "hair_care",
+    accept: /peluquer|\bsalon(?:es)? de belleza\b|estilistas?\b|coiffeur|\bhair\b|\bcabellos?\b|\balisados?\b|\bcolorista/,
+    reject: /canin|\bcan(?:es)?\b|mascota|\bpets?\b|veterin|groom|perr[oa]s?\b|\bgat[oa]s?\b|^(?!.*(?:peluquer|unisex)).*\bbarber|\b(?:escuela|academia|instituto|insumos|distribuidora|mayorista|perfumeria|pelucas)\b/,
+    services: [
+      service("corte", "Corte", /\bcortes?\b/, [200, 4_000], null),
+      service("color", "Color y mechas", /\bcolor(?:acion|imetria|ista)?\b|tintura|\btintes?\b|\bmechas\b|balayage|reflejos/, [500, 18_000], /colorista|colorimetria|balayage/),
+      service("alisado", "Alisado", /alisad|keratina|\bbotox capilar/, [800, 20_000]),
+      service("peinado", "Peinados y brushing", /peinad|brushing|recogidos?\b/, [300, 9_000], /peinad/),
+      service("tratamiento", "Tratamientos capilares", /tratamientos? capilar|nutricion|hidratacion|reparacion capilar/, [300, 9_000], null),
+      // Sin tildes «uñas» se escribe como el artículo: en el sitio tiene que decir algo más.
+      service("unas", "Uñas", /manicur|pedicur|semipermanente|esmaltad|\bnails?\b|\bunas (?:esculpidas?|acrilicas?|de gel|en gel|gel)\b/, [200, 4_000], /\bunas\b|manicur|pedicur|\bnails?\b/),
+      service("depilacion", "Depilación", /depilaci/, [100, 9_000]),
+      service("maquillaje", "Maquillaje", /maquilla|make ?up/, [500, 9_000]),
+      service("barberia", "Barbería", /barber|\bbarbas?\b/),
+      service("ninos", "Niños", /\bninos\b|infantil|\bkids\b/),
+      service("domicilio", "Va a domicilio", /a domicilio/),
+      service("reserva", "Reserva por la web", /(?:reserv\w*|agend\w*|turnos?|hora) (?:tu (?:hora|turno|lugar|cita) )?(?:online|en linea|por la web|web)\b|agenda online/, null, null),
+    ],
+  },
+  {
+    key: "barberias",
+    searches: [{ keyword: "barbería" }],
+    type: null,
+    accept: /barber/,
+    reject: /canin|mascota|\bpets?\b|\b(?:escuela|academia|instituto|insumos|distribuidora|mayorista)\b/,
+    services: [
+      service("corte", "Corte", /\bcortes?\b/, [150, 2_500], null),
+      service("barba", "Barba", /\bbarbas?\b/, [100, 2_000], null),
+      service("afeitado", "Afeitado a navaja", /afeitad|navaja/, [150, 2_500]),
+      service("color", "Color", /\bcolor(?:acion|imetria)?\b|tintura|\btintes?\b|\bmechas\b|platinad/, [300, 9_000], null),
+      service("ninos", "Niños", /\bninos\b|infantil|\bkids\b/),
+      service("domicilio", "Va a domicilio", /a domicilio/),
+      service("reserva", "Reserva por la web", /(?:reserv\w*|agend\w*|turnos?|hora) (?:tu (?:hora|turno|lugar|cita) )?(?:online|en linea|por la web|web)\b|agenda online/, null, null),
+    ],
+  },
 ];
 
 export const rubroOf = (key: string): Rubro | null => RUBROS.find(rubro => rubro.key === key) ?? null;

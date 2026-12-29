@@ -27,7 +27,8 @@ const READINGS_PER_RUN = 150;
 const OPINIONS_PER_RUN = 100;
 /** Las opiniones no se guardan: si Claude no las leyó en este plazo, se borran hasta la próxima ficha. */
 const UNREAD_DAYS = 14;
-const SWEEP_EVERY_DAYS = 26;
+/** Con diez rubros, un mes entero de barridos no entra en el cupo: por eso no es un mes. */
+const SWEEP_EVERY_DAYS = 33;
 /** Un barrido flaco se reintenta a los días que dice, según cuántos van. */
 const RETRY_SWEEP_DAYS = [3, 14];
 /** Dos barridos flacos que traen casi lo mismo dicen la verdad: ésos son los que hay. */

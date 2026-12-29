@@ -124,7 +124,7 @@ const { canonicalUrl } = usePageSeo(() => ({
   path: NEGOCIOS_PATH,
   title: 'Negocios de Uruguay por rubro y barrio',
   description:
-    'Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas y gimnasios de Uruguay, en lista y en mapa, con lo que ofrece cada uno.',
+    'Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías y barberías de Uruguay, en lista y en mapa, con lo que ofrece cada uno.',
   crumb: 'Negocios',
   parents: [{ label: DIRECTORIOS_HUB.label, path: DIRECTORIOS_HUB.path }],
   type: 'website',

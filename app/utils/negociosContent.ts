@@ -10,7 +10,7 @@ const HOW_OFTEN: FaqItem = {
   id: 'actualiza',
   question: '¿Cada cuánto se actualiza?',
   answer:
-    '- La lista y el sitio web de cada negocio se vuelven a leer una vez por mes.\n- El que cerró para siempre, o que Google no muestra desde hace 45 días, sale solo.\n- Una promoción se quita cuando vence.\n- El teléfono y las opiniones se le piden a Google en el momento.',
+    '- La lista se vuelve a leer cada cinco semanas y el sitio web de cada negocio, una vez por mes.\n- El que cerró para siempre, o que Google no muestra desde hace 52 días, sale solo.\n- Una promoción se quita cuando vence.\n- El teléfono y las opiniones se le piden a Google en el momento.',
 }
 const FIX: FaqItem = {
   id: 'corregir',
