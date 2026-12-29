@@ -105,7 +105,8 @@ interface GoogleGeocode {
   }>;
 }
 
-const inUruguay = (lat: number, lng: number) => lat >= -35.5 && lat <= -30 && lng >= -58.6 && lng <= -53;
+/** Its box, less the corner across the river: Buenos Aires is inside it. */
+const inUruguay = (lat: number, lng: number) => lat >= -35.5 && lat <= -30 && lng >= -58.6 && lng <= -53 && !(lat < -34.2 && lng < -58.1);
 
 /** Departments whose capital has another name: Google answers their bare name with the whole department. */
 const CAPITALS: Readonly<Record<string, string>> = {
@@ -119,11 +120,14 @@ const CAPITALS: Readonly<Record<string, string>> = {
 };
 
 /** "Colonia" or "departamento de Colonia" → its capital; anything else as it came. */
-const capitalOf = (address: string): string =>
-  CAPITALS[slugify(address).replace(/^departamento-(de-)?/, "").replace(/-uruguay$/, "")] ?? address;
+function capitalOf(address: string, department?: string): string {
+  const name = slugify(address).replace(/^departamento-(de-)?/, "").replace(/-uruguay$/, "");
+  // "San José" with Montevideo as its department is the street.
+  return (!department || slugify(department) === name ? CAPITALS[name] : undefined) ?? address;
+}
 
 async function googleGeocode(site: SiteApi, input: GeocodeInput): Promise<GeocodeItem[]> {
-  const address = capitalOf(input.address.trim().slice(0, 180));
+  const address = capitalOf(input.address.trim().slice(0, 180), input.department);
   const withDepartment =
     input.department && !address.toLowerCase().includes(input.department.toLowerCase())
       ? `${address}, ${input.department}`
@@ -193,7 +197,7 @@ export async function resolveNear(site: SiteApi, input: Pick<RentalSearchInput, 
   if (coordinates) {
     const lat = Number(coordinates[1]);
     const lng = Number(coordinates[2]);
-    if (lat < -35.5 || lat > -30 || lng < -58.6 || lng > -53)
+    if (!inUruguay(lat, lng))
       throw new UserInputError(`"${near}" no cae en Uruguay: pasá "latitud,longitud", p. ej. "-34.91,-56.16".`);
     return { lat, lng, label: "", radiusKm: input.radiusKm };
   }

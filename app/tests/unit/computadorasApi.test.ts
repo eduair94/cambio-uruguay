@@ -16,6 +16,7 @@ const metaFindOneLean = vi.fn()
 const partFindLean = vi.fn()
 const aggregateResult = vi.fn()
 const closedCopyLean = vi.fn()
+const gamesLean = vi.fn()
 const catalogFindFilters: unknown[] = []
 const partFindFilters: unknown[] = []
 const countFilters: unknown[] = []
@@ -68,6 +69,9 @@ vi.mock('../../server/models/ComputerPart', () => ({
   },
 }))
 
+vi.mock('../../server/models/PcGame', () => ({
+  PcGameModel: { find: () => chain(gamesLean) },
+}))
 vi.mock('../../server/models/ClosedCopies', () => ({
   closedCopyKey: () => 'slug',
   closedCopyModel: () => ({ findOne: () => chain(closedCopyLean) }),
@@ -177,6 +181,32 @@ describe('GET /api/computadoras', () => {
     expect(response.status).toBe('ok')
     expect(response.coverage?.counts.computers).toBe(250)
     expect(headers.find(([name]) => name === 'cache-control')?.[1]).toContain('max-age=600')
+  })
+
+  it('un juego recién cargado aparece sin esperar la memoria, y uno desconocido no se cachea', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-23T12:00:00Z'))
+    metaFindOneLean.mockReturnValue(META_DOC)
+    const game = (slug: string) => ({ slug, name: slug, rank: 1, min: { cpu: 20 }, rec: null })
+    const ask = async (juego: string) => {
+      headers.length = 0
+      getQuery.mockReturnValue({ juego })
+      const { facets } = await (await listHandler())({} as never)
+      return {
+        games: facets.games?.map(({ value }: { value: string }) => value),
+        cache: headers.find(([name]) => name === 'cache-control')?.[1],
+      }
+    }
+    // El proceso leyó la lista a mitad de la primera carga.
+    gamesLean.mockReturnValue([game('elden-ring')])
+    expect(await ask('elden-ring')).toMatchObject({ games: ['elden-ring'] })
+    expect(await ask('hades-ii')).toEqual({ games: [], cache: 'no-store' })
+    gamesLean.mockReturnValue([game('elden-ring'), game('hades-ii')])
+    vi.advanceTimersByTime(31_000)
+    const found = await ask('hades-ii')
+    expect(found.games).toEqual(['hades-ii'])
+    expect(found.cache).toContain('max-age=600')
+    vi.useRealTimers()
   })
 
   it('usa la ventana de frescura que publicó la corrida, no una propia', async () => {

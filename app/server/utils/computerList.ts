@@ -136,7 +136,10 @@ export async function computerListResponse(
     setResponseHeader(
       event,
       'cache-control',
-      'public, max-age=600, s-maxage=600, stale-while-revalidate=86400'
+      // Un juego que todavía no se conoce da cero hasta que se cargue: ese cero no se guarda.
+      query.juego && !need
+        ? 'no-store'
+        : 'public, max-age=600, s-maxage=600, stale-while-revalidate=86400'
     )
     return {
       status: metaDoc ? 'ok' : 'preparing',

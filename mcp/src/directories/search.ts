@@ -6,7 +6,7 @@
 import { DEPARTMENTS } from "../register/departments.js";
 import { fmt, fold, matchesWords, siteUrl, slugify, type QueryValue } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
-import { geocodeItems } from "../rentals/search.js";
+import { resolveNear } from "../rentals/search.js";
 import { TTL, type SiteApi } from "../site.js";
 import { DISCOUNT_FILTERS, DISCOUNT_LABEL, searchDiscounts } from "./discounts.js";
 import { cleanRow, DIRECTORY_KEYS, directoryOf, routeOf, type Directory, type DirectoryKey, type DirectoryRow } from "./registry.js";
@@ -265,15 +265,22 @@ function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: numb
 
 /** The rows that say where they are, nearest first. */
 async function nearestFirst(site: SiteApi, rows: Raw[], point: NonNullable<NonNullable<Directory["local"]>["point"]>, place: string, department?: string) {
-  const [found] = await geocodeItems(site, { address: place, department });
-  if (!found) throw new UserInputError(`No pude ubicar "${place}" en el mapa: probá con una esquina o una dirección con su ciudad.`);
+  const found = await resolveNear(site, { near: place }, department);
+  if (!found) throw new UserInputError('"cerca" necesita un lugar o una dirección.');
   const near = rows
     .flatMap((row) => {
       const { lat, lng } = point(row);
       return typeof lat === "number" && typeof lng === "number" ? [{ row, km: distanceKm(found, { lat, lng }) }] : [];
     })
     .sort((a, b) => a.km - b.km);
-  return { rows: near.map(({ row }) => row), km: new Map(near.map(({ row, km }) => [row, km])), from: found.label };
+  return { rows: near.map(({ row }) => row), km: new Map(near.map(({ row, km }) => [row, km])), from: found.label || place };
+}
+
+/** "Maldonado" typed as words finds what says Maldonado (a street, a name), not what is there. */
+function departmentAsText(directory: Directory, input: DirectorySearchInput): string | undefined {
+  if (!directory.department || input.department || !input.text) return undefined;
+  const name = DEPARTMENTS.find((department) => slugify(department) === slugify(input.text!));
+  return name && `text busca la palabra "${name}" (una calle o un nombre también la dicen): si es el departamento, repetí la búsqueda con department="${name}" y sin text.`;
 }
 
 export async function searchDirectory(site: SiteApi, input: DirectorySearchInput): Promise<ToolOutput> {
@@ -347,6 +354,8 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
         ? "Esa página ya no tiene resultados: pedí una anterior."
         : `Sin resultados con esos filtros: sacá uno, usá menos palabras en text o ampliá el precio. Filtros: ${filterHelp(directory)}.`
     );
+  const department = departmentAsText(directory, input);
+  if (department) notes.push(department);
   const more = refinements(counted, params);
   if (more.length && items.length) notes.push(`Para afinar (filters): ${more.join(" | ")}.`);
   if (from) notes.push(`Distancias en línea recta desde: ${from}. Si no es ese lugar, repetí con la dirección completa.`);

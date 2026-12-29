@@ -70,7 +70,8 @@ export default defineCachedEventHandler(
         const buf = await $fetch<ArrayBuffer>(s.url, {
           responseType: 'arrayBuffer',
           headers: { 'user-agent': UA },
-          timeout: 20000,
+          // The ones that answer take under 2 s; BANDES hangs, and whoever finds the cache empty waits.
+          timeout: 8000,
         })
         return parseBcuCsv(Buffer.from(buf).toString('utf-8'), s.network, s.label)
       })
