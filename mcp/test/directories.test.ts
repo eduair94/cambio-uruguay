@@ -87,7 +87,8 @@ describe("filters the site would drop in silence", () => {
   });
 
   it("refuses two options where the page reads one", () => {
-    expect(() => params("motos", ["tipo=scooter,enduro"])).toThrow(/una sola opción por búsqueda/);
+    expect(() => params("motos", ["dias=1,7"])).toThrow(/una sola opción por búsqueda/);
+    expect(params("motos", ["tipo=scooter,enduro"])).toEqual({ tipo: "scooter,enduro" });
     expect(params("depositos-alquiler", ["tipo=galpon,deposito"])).toEqual({ tipo: "galpon,deposito" });
   });
 
