@@ -86,8 +86,8 @@
           </VBtn>
           <p v-if="founder?.open" class="apoyo__note">
             Precio de socio fundador hasta el <span>{{ closeDate }}</span
-            >. El precio no aumenta mientras mantengas tu aporte. <span>Precio normal:</span>
-            <span>{{ normalMonthPrice }}</span
+            >. El precio no aumenta mientras mantengas tu aporte. <span>Precio normal:</span>{{ ' '
+            }}<span>{{ normalMonthPrice }}</span
             >.
           </p>
           <VBtn variant="text" block @click="dismiss">Ahora no</VBtn>
