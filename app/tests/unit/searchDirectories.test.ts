@@ -27,7 +27,9 @@ describe('directorySearchLinks', () => {
   it('picks only the directory the query names, not the whole list', () => {
     expect(tos('hyundai creta')).toEqual(['/autos-usados-uruguay?q=hyundai%20creta'])
     expect(tos('Subaru Impreza')).toEqual(['/autos-usados-uruguay?q=Subaru%20Impreza'])
-    expect(tos('alquiler monoambiente')).toEqual(['/alquileres-uruguay?q=alquiler%20monoambiente'])
+    expect(tos('alquiler monoambiente')).toEqual([
+      '/alquileres-uruguay?type=apartamento&bedrooms=0',
+    ])
     expect(tos('heladera no frost')).toEqual([
       '/equipar-casa-uruguay/productos?q=heladera%20no%20frost',
     ])
@@ -87,8 +89,8 @@ describe('directorySearchLinks', () => {
       '/motos-usadas-uruguay?marca=honda',
     ])
     expect(tos('honda moto')).toEqual([
+      // The word for the kind of thing rules out the other half of the brand.
       '/motos-usadas-uruguay?marca=honda',
-      '/autos-usados-uruguay?q=honda%20moto',
     ])
     // The model decides too: the Wave is the bike half of Honda.
     expect(tos('honda wave')[0]).toBe('/motos-usadas-uruguay?marca=honda')
@@ -97,7 +99,6 @@ describe('directorySearchLinks', () => {
   it('weighs the word for the kind of thing above a brand several directories share', () => {
     expect(tos('samsung heladera')).toEqual([
       '/equipar-casa-uruguay/productos?q=samsung%20heladera',
-      '/celulares-uruguay?marca=samsung',
     ])
     expect(tos('celular usado')).toEqual(['/celulares-uruguay'])
   })
@@ -113,6 +114,121 @@ describe('directorySearchLinks', () => {
     expect(tos('honor 90')).toEqual(['/celulares-uruguay?marca=honor'])
     expect(tos('winner')).toEqual([])
     expect(tos('moto winner')).toEqual(['/motos-usadas-uruguay?marca=winner'])
+  })
+
+  it('turns the words that name a filter into that filter', () => {
+    expect(tos('minipc')).toEqual(['/computadoras-usadas-uruguay?tipo=mini-pc'])
+    expect(tos('mini pc')).toEqual(['/computadoras-usadas-uruguay?tipo=mini-pc'])
+    expect(tos('notebook lenovo i5')).toEqual([
+      '/computadoras-usadas-uruguay?tipo=notebook&marcaEquipo=Lenovo&q=i5',
+    ])
+    expect(tos('auto automático en Paysandú')).toEqual([
+      '/autos-usados-uruguay?transmission=automatica&department=Paysand%C3%BA',
+    ])
+    expect(tos('casas para alquilar 2 o 3 dormitorios')).toEqual([
+      '/alquileres-uruguay?type=casa&bedrooms=2',
+    ])
+    expect(tos('casa en venta en Pocitos')).toEqual([
+      '/venta-viviendas-uruguay?type=casa&q=Pocitos',
+    ])
+    expect(tos('cochera')).toEqual(['/alquileres-uruguay?type=garaje'])
+    expect(tos('moto eléctrica')).toEqual(['/motos-usadas-uruguay?combustible=electrica'])
+    expect(tos('tractor cortacésped husqvarna')).toEqual([
+      '/cortadoras-de-cesped-uruguay?tipo=tractor&q=husqvarna',
+    ])
+    expect(tos('costo mensual de suzuki grand vitara')[0]).toBe(
+      '/autos-usados-uruguay?q=suzuki%20grand%20vitara'
+    )
+  })
+
+  it('reads a year as the year of the car, except in the Peugeot that is called 2008', () => {
+    expect(tos('hyundai creta 2018')).toEqual([
+      '/autos-usados-uruguay?yearMin=2018&yearMax=2018&q=hyundai%20creta',
+    ])
+    expect(tos('peugeot 2008')).toEqual(['/autos-usados-uruguay?q=peugeot%202008'])
+  })
+
+  it('cuts by letter and not by byte when an emoji comes before a filter', () => {
+    expect(tos('auto 😀😀 vitara diesel')).toEqual([
+      `/autos-usados-uruguay?fuel=diesel&q=${encodeURIComponent('vitara')}`,
+    ])
+  })
+
+  it('takes a department only when it is not the name of a street or of another place', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!.split('?')[1]!)
+    expect(q('alquiler colonia nicolich')).toBe('q=colonia nicolich')
+    expect(q('alquiler san jose de carrasco')).toBe('q=san jose de carrasco')
+    expect(q('alquiler bulevar artigas')).toBe('q=bulevar artigas')
+    expect(q('casa en venta las flores')).toBe('type=casa&q=las flores')
+    expect(q('terreno la paloma rocha')).toBe('departamento=Rocha&q=la paloma')
+    expect(q('alquiler en san josé')).toBe('department=San José')
+    expect(q('apartamento montevideo pocitos')).toBe(
+      'type=apartamento&department=Montevideo&q=pocitos'
+    )
+    expect(q('auto salto toyota')).toBe('department=Salto&q=toyota')
+    expect(q('alquiler rocha la paloma')).toBe('department=Rocha&q=la paloma')
+    expect(q('alquiler casa en rocha con patio')).toBe('type=casa&department=Rocha&q=patio')
+    expect(q('alquiler rivera 2500')).toBe('q=rivera 2500')
+    expect(q('alquiler rivera y soca')).toBe('q=rivera y soca')
+  })
+
+  it('reads a price limit in the currency of the directory', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!)
+    expect(q('auto hasta 8000 dolares')).toBe('/autos-usados-uruguay?priceMax=8000')
+    expect(q('auto hasta 8 mil dolares')).toBe('/autos-usados-uruguay?priceMax=8000')
+    expect(q('auto hasta 2015')).toBe('/autos-usados-uruguay?yearMax=2015')
+    expect(q('alquiler hasta 20.000')).toBe('/alquileres-uruguay?priceMax=20000')
+    expect(q('alquiler hasta 500 dolares')).toBe('/alquileres-uruguay')
+    expect(q('casa en venta 4 dormitorios')).toBe('/venta-viviendas-uruguay?type=casa&bedrooms=4')
+    expect(q('moto hasta 2000 dolares')).toBe('/motos-usadas-uruguay?precioMaxUsd=2000')
+    expect(q('terreno hasta 30000 dolares')).toBe('/terrenos-en-venta-uruguay?preciomax=30000')
+    expect(q('heladera hasta 20 mil pesos')).toBe(
+      '/equipar-casa-uruguay/productos?precioMax=20000&q=heladera'
+    )
+    expect(q('heladera hasta 500 dolares')).toBe('/equipar-casa-uruguay/productos?q=heladera')
+  })
+
+  it('does not read a distance, a size or a year as a price', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!)
+    expect(q('auto hasta 100.000 km')).toBe('/autos-usados-uruguay?kmMax=100000')
+    expect(q('auto hasta 50 mil km')).toBe('/autos-usados-uruguay?kmMax=50000')
+    expect(q('auto hasta 100000km')).toBe('/autos-usados-uruguay?kmMax=100000')
+    expect(q('moto hasta 20 mil kilometros')).toBe('/motos-usadas-uruguay?kmMax=20000')
+    expect(q('notebook hasta 32 gb ram')).toBe('/computadoras-usadas-uruguay?tipo=notebook')
+    expect(q('pc hasta 512gb')).toBe('/computadoras-usadas-uruguay')
+    expect(q('terreno hasta 5000 m2')).toBe('/terrenos-en-venta-uruguay')
+    expect(q('auto hasta 2 mil')).toBe('/autos-usados-uruguay?priceMax=2000')
+    expect(q('auto hasta 2.000')).toBe('/autos-usados-uruguay?priceMax=2000')
+    expect(q('auto hasta')).toBe('/autos-usados-uruguay')
+  })
+
+  it('reads a range of years', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!)
+    const range = '/autos-usados-uruguay?yearMin=2010&yearMax=2015'
+    for (const text of ['auto desde 2010 hasta 2015', 'auto 2010 hasta 2015', 'auto 2010 a 2015'])
+      expect(q(text), text).toBe(range)
+    expect(q('auto desde 2015')).toBe('/autos-usados-uruguay?yearMin=2015')
+    expect(q('auto 2015 en adelante')).toBe('/autos-usados-uruguay?yearMin=2015')
+    expect(q('moto hasta 2015')).toBe('/motos-usadas-uruguay?anioHasta=2015')
+    expect(q('moto honda 2018')).toBe(
+      '/motos-usadas-uruguay?marca=honda&anioDesde=2018&anioHasta=2018'
+    )
+  })
+
+  it('sets the bedrooms only where the filter can say what was asked', () => {
+    const q = (text: string) => decodeURIComponent(tos(text)[0]!)
+    expect(q('casa en venta 2 o 3 dormitorios')).toBe('/venta-viviendas-uruguay?type=casa')
+    expect(q('alquiler casa 2 o 3 dormitorios')).toBe('/alquileres-uruguay?type=casa&bedrooms=2')
+    expect(q('alquiler hasta 3 dormitorios')).toBe('/alquileres-uruguay')
+  })
+
+  it('does not send another device of a phone maker to the phones', () => {
+    expect(tos('monitor samsung')).toEqual([])
+  })
+
+  it('does not take a "casa de cambio" or a loose word for a directory', () => {
+    for (const q of ['casa de cambio', 'comprar dolares', 'disco externo', 'casa'])
+      expect(tos(q), q).toEqual([])
   })
 
   it('ignores punctuation around a model', () => {
@@ -174,7 +290,7 @@ describe('directorySearchLinks', () => {
     const [first] = directorySearchLinks(long)
     expect(first!.q).toHaveLength(DIRECTORY_Q_MAX)
     expect(DIRECTORY_Q_MAX).toBe(80)
-    expect(tos('auto & cía')).toEqual(['/autos-usados-uruguay?q=auto%20%26%20c%C3%ADa'])
+    expect(tos('auto & cía')).toEqual(['/autos-usados-uruguay?q=c%C3%ADa'])
   })
 
   it('cuts by code point, so an emoji across the cap cannot break the URL', () => {
@@ -266,28 +382,34 @@ describe('where the directory links render', () => {
     expect(empty).toMatch(/<SearchDirectoryLinks[^>]*@navigate="open = false"/)
   })
 
-  it('sit under a did-you-mean in the palette, before the see-all link', () => {
+  it('sit under the rows of the palette, before the see-all link', () => {
     const results = palette.slice(palette.indexOf('<template v-else-if="hasResults">'))
     const block = results.slice(0, results.indexOf('</template>'))
     const links = block.indexOf('<SearchDirectoryLinks')
     expect(links).toBeGreaterThan(-1)
     expect(links).toBeLessThan(block.indexOf('search-palette__see-all'))
-    expect(block.slice(links)).toMatch(/^<SearchDirectoryLinks\s+v-if="isSuggestion"/)
+    expect(block.slice(links)).toMatch(
+      /^<SearchDirectoryLinks\s+v-if="search\.directories\.length"/
+    )
     expect(block.slice(links)).toMatch(/^<SearchDirectoryLinks[^>]*:from-path="route\.fullPath"/)
   })
 
-  it('sit in the /buscar empty card, before the Ask-AI button, and under its did-you-mean', () => {
-    const empty = page.slice(page.indexOf('class="search-page__empty'))
-    const links = empty.indexOf('<SearchDirectoryLinks')
+  it('sit in /buscar above the rows, whether or not there are any', () => {
+    const links = page.indexOf('<SearchDirectoryLinks v-if="search.directories.length"')
     expect(links).toBeGreaterThan(-1)
-    expect(links).toBeLessThan(empty.indexOf('search.askAiEmpty'))
-    expect(page).toMatch(/<SearchDirectoryLinks v-if="query && isSuggestion"/)
+    expect(links).toBeLessThan(page.indexOf('<SearchResults v-if="results.length"'))
   })
 
-  it('build every href through localePath and carry their own es/en/pt copy', () => {
+  it('open with Enter when no page answers', () => {
+    expect(palette).toMatch(/else if \(search\.value\.directories\[0\]\) go\(/)
+  })
+
+  it('build every href through localePath and take their names from the menu', () => {
     expect(component).toMatch(/localePath\(link\.path\)/)
-    expect(component).toMatch(/useScope: 'local'/)
-    for (const lang of ['es:', 'en:', 'pt:']) expect(component).toContain(lang)
+    const es = JSON.parse(read('i18n/locales/json/es.json')) as { nav: Record<string, string> }
+    const keys = [...component.matchAll(/'nav\.(\w+)'/g)].map(m => m[1]!)
+    expect(keys).toHaveLength(14)
+    for (const key of keys) expect(es.nav[key], key).toBeTruthy()
     expect(component).toContain('data-cta="search-directory"')
   })
 

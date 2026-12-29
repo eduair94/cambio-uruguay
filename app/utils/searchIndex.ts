@@ -36,6 +36,7 @@ import { indicators } from './indicators'
 import { isExtraLocale } from './locales'
 import { activeIncident } from './issuerIncidents'
 import { MONEY_APP_PAGES, moneyAppPagePath } from './moneyAppPageSlugs'
+import { listingDocs } from './searchListings'
 import { fold, makeDoc, navToDocs, type SearchDoc } from './siteNav'
 import { CI_DEPT_INDEX } from './propertyTaxIndex'
 import { toolPath, tools } from './tools'
@@ -72,7 +73,7 @@ export interface SearchIndexContext {
 
 /**
  * The full search corpus: navigation pages, quick actions, and every catalogue
- * leaf (tools, currencies, conversions, glossary, guides, indicators, casas).
+ * leaf (tools, currencies, conversions, glossary, guides, indicators, casas, search pages).
  *
  * Deterministic and side-effect free: two calls with the same context produce
  * deep-equal arrays, which is what keeps the palette and `/buscar` in lockstep.
@@ -288,6 +289,17 @@ export function buildSearchIndex(ctx: SearchIndexContext): SearchDoc[] {
         keywords: [casa.code, casa.category],
       })
     )
+  }
+
+  // A search page that is also in the menu ("Laptops usadas") is already here under its own label:
+  // it only lends it the words people ask for it with.
+  for (const listing of listingDocs()) {
+    const index = docs.findIndex(doc => doc.to === listing.to)
+    if (index === -1) docs.push(listing)
+    else {
+      const page = docs[index]!
+      docs[index] = makeDoc({ ...page, keywords: [...page.keywords, ...listing.keywords] })
+    }
   }
 
   return docs

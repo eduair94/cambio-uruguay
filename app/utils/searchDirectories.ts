@@ -1,5 +1,5 @@
 /**
- * Where to send a search the site index cannot answer.
+ * The directory that answers a search, with the filters the words name already set.
  *
  * The header search indexes pages, guides, currencies and casas, never a car, motorbike or phone
  * model: "hyundai creta" typed on the Hyundai Creta price page dead-ended (GA4, 28 days: 54
@@ -16,23 +16,39 @@
  * of the two decided, so a caller can also show the links under a "¿Quisiste decir…?": a single
  * word like "impreza" is rescued into an unrelated page before it ever reaches the empty state.
  *
- * What each directory accepts, read from its normalizer, not assumed:
- * - `/autos-usados-uruguay?q=` — `normalizeCarsQuery`, 80 characters, regex over the title.
- * - `/alquileres-uruguay?q=` — `normalizeRentalQuery`, 80 characters.
- * - `/equipar-casa-uruguay/productos?q=` — `normalizeEquiparProductosQuery`.
- * - `/motos-usadas-uruguay?marca=` — no free text; `marca` is the catalogue `brandSlug`.
- * - `/celulares-uruguay?marca=` — no free text; `marca` is the phone brand id.
- * - `/precios-de-supermercado-uruguay?rubro=` — the category of the food typed: the official
- *   catalogue lists cuts and brands ("aguja", "nalga"), so `?q=asado` would come back empty.
+ * The words that name a filter set it ("notebook lenovo i5" → `tipo=notebook&marcaEquipo=Lenovo`),
+ * the ones that only say what is wanted ("alquiler", "usado", "precio de") are dropped, and what is
+ * left goes in `?q=`, which every directory matches word by word against the advert. Sent whole,
+ * "auto automatico" looked for those words in the titles and found nothing (28/12/2026).
+ *
+ * What each directory accepts is read from its normalizer, not assumed (the tests run them).
+ * Two of them have no free text for this: `/celulares-uruguay?marca=` is the phone brand id, and
+ * `/precios-de-supermercado-uruguay?rubro=` the category of the food typed: the official catalogue
+ * lists cuts and brands ("aguja", "nalga"), so `?q=asado` would come back empty.
  * The brand slugs below are the ones the live catalogues published on 2026-11-20
  * (`/api/motos` facets, `/api/phones` brands); a brand with no listing is not linked.
  */
-import { preciosCategory, preciosCategoryLabel } from '~/utils/preciosTable'
-import { tokenize } from '~/utils/siteNav'
+import { UY_DEPARTMENT_NAMES } from './alertDepartments'
+import { preciosCategory, preciosCategoryLabel } from './preciosTable'
+import { fold, tokenize } from './siteNav'
 
-export type DirectoryId = 'autos' | 'motos' | 'celulares' | 'alquileres' | 'equipar' | 'super'
+export type DirectoryId =
+  | 'autos'
+  | 'motos'
+  | 'celulares'
+  | 'computadoras'
+  | 'alquileres'
+  | 'ventas'
+  | 'terrenos'
+  | 'equipar'
+  | 'movilidad'
+  | 'bicicletas'
+  | 'cortadoras'
+  | 'solar'
+  | 'repuestos'
+  | 'super'
 
-/** `query`: the typed text goes in `?q=`; `brand`: filtered by `?marca=`; `browse`: the bare hub. */
+/** `query`: the words became filters or `?q=`; `brand`: filtered by `?marca=`; `browse`: the bare hub. */
 export type DirectoryLinkKind = 'query' | 'brand' | 'browse'
 
 export interface DirectoryLink {
@@ -44,7 +60,7 @@ export interface DirectoryLink {
   search: string
   /** `path + search`, for tests and tracking. */
   to: string
-  /** The query as it will travel (trimmed, spaces collapsed, capped). */
+  /** What was typed (trimmed, spaces collapsed, capped), for the label. */
   q: string
   /** Display name of the brand, for `kind: 'brand'`. */
   brandLabel?: string
@@ -92,7 +108,7 @@ const WEAK_CAR = words('mini seat 208 2008 308 3008 5008')
 
 const CAR_WORDS = words(`
   auto autos coche coches carro carros camioneta camionetas pickup pick-up sedan suv 4x4
-  automotora automotoras
+  automotora automotoras furgon furgoneta utilitario
 `)
 
 /** Makes that build both cars and motorbikes: the rest of the query decides the order. */
@@ -183,7 +199,32 @@ const MOTOROLA_LINE = /^(?:[ge]\d{1,3}[a-z]?|edge)$/
 
 const RENTAL_WORDS = words(`
   alquiler alquileres alquilar alquilo arriendo arrendamiento apartamento apartamentos apto aptos
-  monoambiente monoambientes dormitorio dormitorios garantia inquilino inquilinos
+  monoambiente monoambientes dormitorio dormitorios garantia inquilino inquilinos cochera cocheras
+  garage garages garaje garajes
+`)
+
+/** "venta" makes a home a home for sale; "casa" alone is also a "casa de cambio". */
+const SALE_WORDS = words('venta ventas vender comprar compra vendo')
+const HOME_WORDS = words('casa casas apartamento apartamentos apto aptos vivienda viviendas chalet')
+const LAND_WORDS = words('terreno terrenos lote lotes chacra chacras campo campos padron')
+
+const COMPUTER_WORDS = words(`
+  notebook notebooks laptop laptops computadora computadoras pc pcs macbook imac minipc ultrabook
+  thinkpad ideapad vivobook zenbook elitebook probook latitude inspiron optiplex thinkcentre
+  ryzen threadripper xeon celeron pentium rtx gtx geforce radeon ddr3 ddr4 ddr5 sodimm nvme ssd hdd
+  motherboard gpu cpu gabinete
+`)
+/** Parts by their model number: "i7", "i5-8400", "rx580", "rx 580". */
+const COMPUTER_MODEL = /^(?:i[3579]|(?:rtx|gtx|rx)\d{3,4}|rx)$/
+
+const MOBILITY_WORDS = words('monopatin monopatines escooter')
+const BICYCLE_WORDS = words('bicicleta bicicletas bici bicis ebike')
+const MOWER_WORDS = words('cortadora cortadoras cortacesped cortacespedes bordeadora bordeadoras')
+const SOLAR_WORDS = words('solar solares fotovoltaico fotovoltaicos inversor inversores')
+const PART_WORDS = words(`
+  repuesto repuestos autoparte autopartes paragolpes paragolpe guardabarros capot parabrisas optica
+  farol faroles amortiguador amortiguadores embrague alternador radiador burro carburador llantas
+  semieje turbina culata carter retrovisor levantavidrios
 `)
 
 const EQUIPAR_WORDS = words(`
@@ -192,8 +233,11 @@ const EQUIPAR_WORDS = words(`
   calefones termotanque estufa estufas sofa sofas sillon ropero roperos placard impresora
   impresoras tostadora tostadoras plancha planchas olla ollas sarten sartenes vajilla cubiertos
   almohada almohadas acolchado acolchados sabanas toallas pava pavas mixer deshumidificador
-  deshumidificadores acondicionado split horno
+  deshumidificadores acondicionado split horno frigobar termofon tele smart
 `)
+
+/** What the makers of phones also sell, and the phone directory has none of. */
+const NOT_PHONES = words('monitor monitores tablet tablets reloj smartwatch auriculares parlante')
 
 /** Shelf words that usually mean something else in a search ("vacuna covid", "tinta impresora"). */
 const NOT_GROCERIES = words('vacuna vacunas tinta alcohol papa perfume colonia')
@@ -226,6 +270,10 @@ const PATH_FAMILY: ReadonlyArray<[RegExp, DirectoryId]> = [
   [/(?:^|\/)celulares-uruguay(?:\/|$)/, 'celulares'],
   [/(?:^|\/)alquileres-uruguay(?:\/|$)/, 'alquileres'],
   [/(?:^|\/)equipar-casa-uruguay(?:\/|$)/, 'equipar'],
+  [/(?:^|\/)computadoras-usadas-uruguay(?:\/|$)/, 'computadoras'],
+  [/(?:^|\/)venta-viviendas-uruguay(?:\/|$)/, 'ventas'],
+  [/(?:^|\/)terrenos-en-venta-uruguay(?:\/|$)/, 'terrenos'],
+  [/(?:^|\/)repuestos-de-autos-uruguay(?:\/|$)/, 'repuestos'],
 ]
 
 /** Tie-break order. */
@@ -233,8 +281,16 @@ const ORDER: readonly DirectoryId[] = [
   'autos',
   'motos',
   'celulares',
+  'computadoras',
   'alquileres',
+  'ventas',
+  'terrenos',
   'equipar',
+  'movilidad',
+  'bicicletas',
+  'cortadoras',
+  'solar',
+  'repuestos',
   'super',
 ]
 
@@ -242,33 +298,310 @@ const PATHS: Readonly<Record<DirectoryId, string>> = {
   autos: '/autos-usados-uruguay',
   motos: '/motos-usadas-uruguay',
   celulares: '/celulares-uruguay',
+  computadoras: '/computadoras-usadas-uruguay',
   alquileres: '/alquileres-uruguay',
+  ventas: '/venta-viviendas-uruguay',
+  terrenos: '/terrenos-en-venta-uruguay',
   equipar: '/equipar-casa-uruguay/productos',
+  movilidad: '/monopatines-electricos-uruguay',
+  bicicletas: '/bicicletas-electricas-uruguay',
+  cortadoras: '/cortadoras-de-cesped-uruguay',
+  solar: '/paneles-solares-uruguay/equipos',
+  repuestos: '/repuestos-de-autos-uruguay',
   super: '/precios-de-supermercado-uruguay',
+}
+
+type Params = Record<string, string>
+
+/** Phrases that are a filter. The first of each parameter wins; a match leaves the text. */
+type Rule = readonly [pattern: RegExp, params: Params]
+
+const DEPARTMENTS = UY_DEPARTMENT_NAMES.map(name => ({ name, words: fold(name).split(' ') }))
+
+const HOME_TYPES: readonly Rule[] = [
+  [/\bmonoambientes?\b/, { type: 'apartamento', bedrooms: '0' }],
+  [/\b(?:apartamentos?|aptos?)\b/, { type: 'apartamento' }],
+  [/\b(?:casas?|chalets?)\b/, { type: 'casa' }],
+]
+
+const BEDROOMS = ['1', '2', '3', '4', '5', '6'].map((count): Rule => [
+  new RegExp(`\\b${count} dormitorios?\\b`),
+  { bedrooms: count },
+])
+/** The rentals filter is a minimum, so «2 o 3 dormitorios» is two. */
+const BEDROOMS_FROM = ['1', '2', '3', '4', '5'].map((count): Rule => [
+  new RegExp(`\\b${count} [oya] \\d dormitorios?\\b`),
+  { bedrooms: count },
+])
+/** What the bedrooms filter cannot say: the words go and every home stays. */
+const BEDROOMS_UP_TO: Rule = [/\bhasta \d dormitorios?\b/, {}]
+const BEDROOMS_RANGE: Rule = [/\b\d [oya] \d dormitorios?\b/, {}]
+
+/** What the words of a search set in each directory, in its own URL parameters. */
+const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
+  autos: [
+    [/\bautomatic[oa]s?\b/, { transmission: 'automatica' }],
+    [/\belectric[oa]s?\b/, { fuel: 'electrico' }],
+    [/\bhibrid[oa]s?\b/, { fuel: 'hibrido' }],
+    [/\b(?:diesel|gasoil)\b/, { fuel: 'diesel' }],
+    [/\bnafta\b/, { fuel: 'nafta' }],
+    [/\b(?:pick ?-?up|pickups?)\b/, { body: 'pickup' }],
+    [/\bsuvs?\b/, { body: 'suv' }],
+    [/\bsedan(?:es)?\b/, { body: 'sedan' }],
+    [/\b(?:furgon(?:eta)?s?|utilitarios?)\b/, { body: 'furgon' }],
+  ],
+  motos: [
+    [/\bscooters?\b/, { tipo: 'scooter' }],
+    [/\belectric[oa]s?\b/, { combustible: 'electrica' }],
+  ],
+  computadoras: [
+    [/\bmini ?-?pcs?\b/, { tipo: 'mini-pc' }],
+    [/\b(?:all in one|imac)\b/, { tipo: 'all-in-one' }],
+    [/\bmacbooks?\b/, { tipo: 'notebook', marcaEquipo: 'Apple' }],
+    [/\b(?:notebooks?|laptops?|ultrabooks?)\b/, { tipo: 'notebook' }],
+    [/\b(?:placas? de video|tarjetas? graficas?|gpus?)\b/, { tipo: 'gpu' }],
+    [/\b(?:motherboards?|placas? madre)\b/, { tipo: 'motherboard' }],
+    [/\b(?:procesador(?:es)?|cpus?)\b/, { tipo: 'cpu' }],
+    [/\b(?:memorias? ram|sodimm)\b/, { tipo: 'ram' }],
+    [/\b(?:discos? (?:duros?|solidos?)|nvme|hdd)\b/, { tipo: 'storage' }],
+    ...['HP', 'Lenovo', 'Dell', 'Asus', 'Acer', 'MSI', 'Samsung'].map((brand): Rule => [
+      new RegExp(`\\b${brand.toLowerCase()}\\b`),
+      { marcaEquipo: brand },
+    ]),
+  ],
+  alquileres: [
+    ...HOME_TYPES,
+    [/\b(?:cocheras?|garages?|garajes?)\b/, { type: 'garaje' }],
+    BEDROOMS_UP_TO,
+    ...BEDROOMS_FROM,
+    ...BEDROOMS,
+    [/\bdueno directo\b/, { dueno: '1' }],
+  ],
+  // This filter is the exact count: a range would hide half of what was asked for.
+  ventas: [
+    ...HOME_TYPES,
+    BEDROOMS_UP_TO,
+    BEDROOMS_RANGE,
+    ...BEDROOMS,
+    [/\bdueno directo\b/, { owner: '1' }],
+  ],
+  terrenos: [
+    [/\bchacras?\b/, { tipo: 'chacra' }],
+    [/\bcampos?\b/, { tipo: 'campo' }],
+  ],
+  cortadoras: [
+    [/\btractor(?:es)?\b/, { tipo: 'tractor' }],
+    [/\brobots?\b/, { tipo: 'robot' }],
+  ],
+  solar: [
+    [/\binversor(?:es)?\b/, { tipo: 'inversor' }],
+    [/\bbaterias?\b/, { tipo: 'bateria' }],
+    [/\bpanel(?:es)?\b/, { tipo: 'panel' }],
+  ],
+}
+
+/** The price limit of each directory: its parameter, its currency and the amounts that make sense. */
+const PRICE_LIMIT: Readonly<
+  Partial<Record<DirectoryId, { param: string; dollars: boolean; min: number; max: number }>>
+> = {
+  autos: { param: 'priceMax', dollars: true, min: 500, max: 200_000 },
+  motos: { param: 'precioMaxUsd', dollars: true, min: 100, max: 100_000 },
+  computadoras: { param: 'precioMaxUsd', dollars: true, min: 20, max: 10_000 },
+  alquileres: { param: 'priceMax', dollars: false, min: 4000, max: 500_000 },
+  ventas: { param: 'maxPrice', dollars: true, min: 10_000, max: 5_000_000 },
+  terrenos: { param: 'preciomax', dollars: true, min: 1000, max: 10_000_000 },
+  equipar: { param: 'precioMax', dollars: false, min: 200, max: 500_000 },
+  cortadoras: { param: 'precioMaxUsd', dollars: true, min: 30, max: 50_000 },
+  solar: { param: 'precioMaxUsd', dollars: true, min: 30, max: 50_000 },
+}
+/** What makes the number after "hasta" something else than money. */
+const OTHER_UNIT = [
+  '(?:gb|tb)(?: (?:de )?(?:ram|memoria|ssd|disco))?',
+  'm2|metros|hectareas|has?|litros|kilos|kg|pulgadas|btu|cc|w|kwh?|anos|cuotas|personas',
+].join('|')
+/** Currency, amount, thousands, and then the currency, the kilometres or another unit. */
+const UP_TO = new RegExp(
+  `\\bhasta (?:(usd|u\\$s|us\\$|\\$) ?)?(\\d[\\d.]*) ?(mil\\b|k\\b)? ?(?:de )?` +
+    `(?:(dolares|usd|pesos)\\b|(kms?|kilometros)\\b|(${OTHER_UNIT})\\b)?`
+)
+/** The mileage limit has the same name in the two directories that have one. */
+const HAS_KM: ReadonlySet<DirectoryId> = new Set(['autos', 'motos'])
+/** The first and the last year, where the directory filters by it. */
+const YEAR_PARAMS: Readonly<Partial<Record<DirectoryId, readonly [string, string]>>> = {
+  autos: ['yearMin', 'yearMax'],
+  motos: ['anioDesde', 'anioHasta'],
+}
+
+/** The parameter of the department, where the directory has that filter. */
+const DEPARTMENT_PARAM: Readonly<Partial<Record<DirectoryId, string>>> = {
+  autos: 'department',
+  motos: 'departamento',
+  computadoras: 'departamento',
+  alquileres: 'department',
+  ventas: 'department',
+  terrenos: 'departamento',
+  cortadoras: 'departamento',
+}
+
+/** Words that say what is wanted, not which one: the directory already is that. */
+const SAID_BY_DIRECTORY: Readonly<Partial<Record<DirectoryId, ReadonlySet<string>>>> = {
+  autos: new Set([...CAR_WORDS].filter(word => word !== '4x4')),
+  computadoras: words('computadora computadoras pc pcs'),
+  alquileres: words(
+    'alquiler alquileres alquilar alquilo arriendo arrendamiento dormitorio dormitorios'
+  ),
+  ventas: words('vivienda viviendas dormitorio dormitorios'),
+  terrenos: words('terreno terrenos lote lotes'),
+  movilidad: words('monopatin monopatines electrico electricos'),
+  bicicletas: words('bicicleta bicicletas bici bicis electrica electricas'),
+  cortadoras: words('cortadora cortadoras cortacesped cortacespedes corta cesped pasto'),
+  solar: words('solar solares fotovoltaico fotovoltaicos'),
+  repuestos: words('repuesto repuestos autoparte autopartes'),
+}
+const SHOPPING_WORDS = words(`
+  usado usada usados usadas nuevo nueva nuevos nuevas comprar compra venta ventas vender vendo precio
+  precios barato barata baratos baratas cuanto sale salen vale valen cuesta cuestan costo mensual
+  busco uruguay
+`)
+/** Before the name of a department, it is a street or a place: "bulevar Artigas", "Las Flores". */
+const PLACE_PREFIX = words(`
+  av avda avenida barrio bulevar bvar calle doctor el esquina general gral jose la las los parque playa
+  plaza ruta villa y
+`)
+/** After it, too: "Colonia Nicolich", "San José de Carrasco", "Rivera y Soca", "Rivera 2500". */
+const PLACE_SUFFIX =
+  /^(?:nicolich|valdense|suiza|miguelete|wilson|orientales|grande|esquina|y|de carrasco|del|\d{3,4})\b/
+
+/** Left at either end once the rest is gone: "casas en venta en pocitos" → "pocitos". */
+const LINKING = words('a al con de del desde en hasta o para por un una y')
+
+const YEAR_DIGITS = String.raw`19[89]\d|20[0-3]\d`
+/** «2000 dólares» and «2000 km» are not a year. */
+const NO_UNIT = String.raw`\b(?! (?:dolares|usd|pesos|kms?|kilometros)\b)`
+const YEAR = new RegExp(String.raw`\b(?:${YEAR_DIGITS})${NO_UNIT}`)
+const YEARS = new RegExp(
+  String.raw`\b(?:desde |entre |del? )?(${YEAR_DIGITS})(?: ?- ?| (?:hasta|al?|y) )(${YEAR_DIGITS})${NO_UNIT}`
+)
+const YEAR_FROM = new RegExp(
+  String.raw`\bdesde (${YEAR_DIGITS})${NO_UNIT}|\b(${YEAR_DIGITS}) en adelante\b`
+)
+
+/** The department a search names, unless it is part of the name of a street or of another place. */
+function departmentIn(rest: readonly string[]) {
+  for (const { name, words: parts } of DEPARTMENTS) {
+    const at = rest.findIndex((_, i) => parts.every((part, j) => rest[i + j] === part))
+    if (at < 0 || (at > 0 && PLACE_PREFIX.has(rest[at - 1]!))) continue
+    if (PLACE_SUFFIX.test(rest.slice(at + parts.length).join(' '))) continue
+    return { name, words: parts, at }
+  }
+  return null
+}
+
+/** The words of the query as parameters of one directory. */
+function paramsFor(id: DirectoryId, q: string): Params {
+  const params: Params = {}
+  let left = ` ${q} `
+  // Cut by position: one folded letter for each typed one, whatever it takes to write it.
+  const plain = () =>
+    Array.from(left, char => {
+      const letter = fold(char)
+      return letter.length === 1 ? letter : ' '
+    }).join('')
+  const take = (pattern: RegExp, found: Params) => {
+    const match = pattern.exec(plain())
+    if (!match || Object.keys(found).some(key => params[key])) return
+    const chars = Array.from(left)
+    chars.splice(match.index, match[0].length, ' ')
+    left = chars.join('')
+    Object.assign(params, found)
+  }
+  for (const [pattern, found] of RULES[id] ?? []) take(pattern, found)
+  const text = plain()
+  const [yearFrom, yearTo] = YEAR_PARAMS[id] ?? []
+  // The Peugeot that is called 2008 has no year to read.
+  const hasYear = yearFrom && yearTo && !/\bpeugeot\b/.test(text)
+  if (hasYear) {
+    const range = YEARS.exec(text)
+    const from = YEAR_FROM.exec(text)
+    if (range) take(YEARS, { [yearFrom]: range[1]!, [yearTo]: range[2]! })
+    else if (from) take(YEAR_FROM, { [yearFrom]: (from[1] ?? from[2])! })
+  }
+
+  // "hasta 8 mil dólares". In the other currency the limit is left out: the list shows them all.
+  const limit = PRICE_LIMIT[id]
+  const upTo = UP_TO.exec(plain())
+  if (upTo) {
+    const [, sign, typed, thousands, currencyWord, km, otherUnit] = upTo
+    const amount = Number(typed!.replaceAll('.', '')) * (thousands ? 1000 : 1)
+    const currency = currencyWord ?? sign
+    const dollars = currency ? currency !== 'pesos' && currency !== '$' : limit?.dollars
+    // «auto hasta 2015» is a year; «auto hasta 2.000» and «moto hasta 2000» are a price.
+    const year =
+      yearTo &&
+      !currency &&
+      !thousands &&
+      !km &&
+      !otherUnit &&
+      YEAR.test(typed!) &&
+      (id === 'autos' || !typed!.endsWith('00'))
+    const found: Params = {}
+    if (year) found[yearTo] = typed!
+    else if (km) {
+      if (HAS_KM.has(id)) found.kmMax = String(amount)
+    } else if (
+      !otherUnit &&
+      limit &&
+      dollars === limit.dollars &&
+      amount >= limit.min &&
+      amount <= limit.max
+    )
+      found[limit.param] = String(amount)
+    take(UP_TO, found)
+  }
+
+  const year = hasYear && !params[yearFrom] && !params[yearTo] && YEAR.exec(plain())?.[0]
+  if (year) take(YEAR, { [yearFrom]: year, [yearTo]: year })
+
+  const said = SAID_BY_DIRECTORY[id]
+  const bare = (word: string) => fold(word).replace(/[^\p{L}\p{N}]+/gu, '')
+  let rest = left
+    .split(/\s+/)
+    .filter(word => bare(word) && !said?.has(bare(word)) && !SHOPPING_WORDS.has(bare(word)))
+  const department = DEPARTMENT_PARAM[id]
+  const found = department && departmentIn(rest.map(bare))
+  if (found) {
+    params[department] = found.name
+    rest = [...rest.slice(0, found.at), ...rest.slice(found.at + found.words.length)]
+  }
+  while (rest.length && LINKING.has(bare(rest[0]!))) rest = rest.slice(1)
+  while (rest.length && LINKING.has(bare(rest.at(-1)!))) rest = rest.slice(0, -1)
+  if (rest.length) params.q = rest.join(' ')
+  return params
 }
 
 interface Signals {
   score: Record<DirectoryId, number>
+  /** The directories whose kind of thing is named: with one, a brand alone names no other. */
+  kinds: Set<DirectoryId>
   motoBrand?: string
   phoneBrand?: string
   groceries?: string
 }
 
 function readSignals(tokens: string[]): Signals {
-  const score: Record<DirectoryId, number> = {
-    autos: 0,
-    motos: 0,
-    celulares: 0,
-    alquileres: 0,
-    equipar: 0,
-    super: 0,
-  }
-  const out: Signals = { score }
+  const score = Object.fromEntries(ORDER.map(id => [id, 0])) as Record<DirectoryId, number>
+  const kinds = new Set<DirectoryId>()
+  const out: Signals = { score, kinds }
+  const otherDevice = tokens.some(t => NOT_PHONES.has(t))
   const motorolaLine = tokens.includes('moto') && tokens.some(t => MOTOROLA_LINE.test(t))
 
   // A word that names the kind of thing ("moto", "heladera", "alquiler") weighs more than a
   // brand, which several directories share: "samsung heladera" is a fridge, "honda moto" a bike.
   const KIND = 2
+  const names = (id: DirectoryId, points = KIND) => {
+    score[id] += points
+    kinds.add(id)
+  }
   tokens.forEach((t, i) => {
     const pair = i + 1 < tokens.length ? `${t} ${tokens[i + 1]}` : ''
     if (pair && MOTO_BRAND_PAIRS[pair]) {
@@ -276,7 +609,7 @@ function readSignals(tokens: string[]): Signals {
       out.motoBrand ??= MOTO_BRAND_PAIRS[pair]
     }
     if (CAR_BRANDS.has(t) || CAR_MODELS.has(t)) score.autos++
-    if (CAR_WORDS.has(t)) score.autos += KIND
+    if (CAR_WORDS.has(t)) names('autos')
     if (SHARED_BRANDS[t]) {
       score.autos++
       score.motos++
@@ -290,15 +623,39 @@ function readSignals(tokens: string[]): Signals {
     if (t === 'moto' && motorolaLine) {
       score.celulares++
       out.phoneBrand ??= 'motorola'
-    } else if (MOTO_WORDS.has(t)) score.motos += KIND
-    if (PHONE_BRANDS[t]) {
+    } else if (MOTO_WORDS.has(t)) names('motos')
+    if (PHONE_BRANDS[t] && !otherDevice) {
       score.celulares++
       out.phoneBrand ??= PHONE_BRANDS[t]
     }
-    if (PHONE_WORDS.has(t)) score.celulares += KIND
-    if (RENTAL_WORDS.has(t)) score.alquileres += KIND
-    if (EQUIPAR_WORDS.has(t)) score.equipar += KIND
+    if (PHONE_WORDS.has(t)) names('celulares')
+    if (RENTAL_WORDS.has(t)) names('alquileres')
+    if (EQUIPAR_WORDS.has(t)) names('equipar')
+    if (COMPUTER_WORDS.has(t) || COMPUTER_MODEL.test(t)) names('computadoras')
+    if (LAND_WORDS.has(t)) names('terrenos')
+    if (MOBILITY_WORDS.has(t)) names('movilidad')
+    if (MOWER_WORDS.has(t)) names('cortadoras')
+    if (BICYCLE_WORDS.has(t)) names('bicicletas')
+    if (SOLAR_WORDS.has(t)) names('solar')
+    // Above a car brand and its model together: "paragolpes gol" is a part of a car.
+    if (PART_WORDS.has(t)) names('repuestos', KIND + 1)
   })
+  const text = tokens.join(' ')
+  if (
+    /\b(?:mini pc|all in one|placas? de video|placas? madre|memorias? ram|discos? (?:duro|solido)s?)\b/.test(
+      text
+    )
+  )
+    names('computadoras')
+  if (tokens.includes('ram') && tokens.length === 1) names('computadoras')
+  if (/\bcorta cesped\b/.test(text)) names('cortadoras')
+  // A home "en venta" is not for rent; one that does not say which may be either.
+  if (tokens.some(t => HOME_WORDS.has(t)) && !tokens.some(t => /^(?:alquil|arriend)/.test(t))) {
+    if (tokens.some(t => SALE_WORDS.has(t))) {
+      names('ventas')
+      score.alquileres = 0
+    } else if (score.alquileres > 0) names('ventas', 1)
+  }
 
   // Words that only mean a car, a bike or a phone next to another word that already says so.
   if (score.autos > 0 && tokens.some(t => WEAK_CAR.has(t))) score.autos++
@@ -355,6 +712,11 @@ function isHere(link: DirectoryLink, fromPath: string | undefined): boolean {
   return pathsOf(fromPath).includes(link.path) && paramsKey(search) === paramsKey(link.search)
 }
 
+const searchOf = (params: Params): string => {
+  const pairs = Object.entries(params).map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+  return pairs.length ? `?${pairs.join('&')}` : ''
+}
+
 function linkFor(id: DirectoryId, q: string, signals: Signals): DirectoryLink {
   const path = PATHS[id]
   const make = (kind: DirectoryLinkKind, search: string, brandLabel?: string): DirectoryLink => ({
@@ -368,9 +730,11 @@ function linkFor(id: DirectoryId, q: string, signals: Signals): DirectoryLink {
   })
   if (id === 'motos') {
     const slug = signals.motoBrand
-    return slug
-      ? make('brand', `?marca=${encodeURIComponent(slug)}`, TITLE_CASE(slug))
-      : make('browse', '')
+    // The model stays out: the reader sees every motorbike of the brand, with its filter set.
+    const { q: _model, ...filters } = paramsFor(id, q)
+    const search = searchOf(slug ? { marca: slug, ...filters } : filters)
+    if (slug) return make('brand', search, TITLE_CASE(slug))
+    return make(search ? 'query' : 'browse', search)
   }
   if (id === 'celulares') {
     const brand = signals.phoneBrand
@@ -384,7 +748,8 @@ function linkFor(id: DirectoryId, q: string, signals: Signals): DirectoryLink {
       ? make('brand', `?rubro=${rubro}`, preciosCategoryLabel(rubro))
       : make('browse', '')
   }
-  return make('query', `?q=${encodeURIComponent(q)}`)
+  const search = searchOf(paramsFor(id, q))
+  return make(search ? 'query' : 'browse', search)
 }
 
 /**
@@ -409,8 +774,9 @@ export function directorySearch(rawQuery: string, fromPath?: string): DirectoryS
   const signals = readSignals(tokenize(q.replace(/[^\p{L}\p{N}\s-]+/gu, ' ')))
 
   let basis: DirectoryBasis = 'query'
-  let ids = ORDER.filter(id => signals.score[id] > 0).sort(
-    (a, b) => signals.score[b] - signals.score[a] || ORDER.indexOf(a) - ORDER.indexOf(b)
+  const { score, kinds } = signals
+  let ids = ORDER.filter(id => score[id] > 0 && (!kinds.size || kinds.has(id))).sort(
+    (a, b) => score[b] - score[a] || ORDER.indexOf(a) - ORDER.indexOf(b)
   )
   if (!ids.length) {
     const family = familyOf(fromPath)

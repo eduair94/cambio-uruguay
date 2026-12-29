@@ -314,3 +314,31 @@ test('the mobile drawer leads to every topic, including the desktop-only pages',
     expect(await topic.text(), route).toContain(`href="${route}"`)
   }
 })
+
+test('what is published is found by the words people type', async ({ page }) => {
+  await page.goto('/')
+  const input = await openPalette(page)
+
+  await input.fill('minipc')
+  await expect(paletteOptions(page).first()).toContainText(/mini pc/i)
+  await expect(page.locator('.search-palette [data-cta="search-directory"]')).toHaveAttribute(
+    'href',
+    '/computadoras-usadas-uruguay?tipo=mini-pc'
+  )
+
+  // No page is about it, and the rentals have it: Enter opens them with the filter set.
+  await input.fill('cochera')
+  await expect(page.locator('.search-palette [data-cta="search-directory"]')).toHaveAttribute(
+    'href',
+    '/alquileres-uruguay?type=garaje'
+  )
+  await expect(paletteOptions(page)).toHaveCount(0)
+  await input.press('Enter')
+  await expect(page).toHaveURL(/\/alquileres-uruguay\?type=garaje$/)
+})
+
+test('/buscar offers the directory on the server too', async ({ request }) => {
+  const html = await (await request.get('/buscar?q=mini%20pc')).text()
+  expect(html).toContain('href="/computadoras-usadas-uruguay/mini-pc"')
+  expect(html).toContain('href="/computadoras-usadas-uruguay?tipo=mini-pc"')
+})

@@ -7,7 +7,14 @@
 import es from '../../i18n/locales/json/es.json'
 import { buildSearchIndex } from '../../utils/searchIndex'
 import { fromContent } from './liveContent'
-import { NAV_SECTIONS, fold, scoreDocs, type SearchDoc, type SearchType } from '../../utils/siteNav'
+import {
+  NAV_SECTIONS,
+  fold,
+  type SearchDoc,
+  type SearchResult,
+  type SearchType,
+} from '../../utils/siteNav'
+import { siteSearch } from '../../utils/siteSearch'
 
 export const SITE_ORIGIN = 'https://cambio-uruguay.com'
 
@@ -61,10 +68,17 @@ const HUBS = new Set([
   '/buscar',
 ])
 
-export function searchSiteNav(query: string, limit = 8): SiteNavHit[] {
+/** `places`: the pages of the database that answer it (`searchPlaces.ts`). */
+export function searchSiteNav(
+  query: string,
+  limit = 8,
+  places: readonly SearchResult[] = []
+): SiteNavHit[] {
   const hits: SiteNavHit[] = []
   const seen = new Set<string>()
-  const scored = scoreDocs(query, siteNavDocs())
+  const { results: scored, directories } = siteSearch(query, siteNavDocs(), places)
+  // A directory with the filters the words name keeps its place after the pages.
+  const pagesLimit = Math.max(1, limit - Math.min(directories.length, 2))
   // A question matches a hub ("Guías", "Temas") on one loose word; past half the best score a
   // result is that kind of noise, not a page to send someone to.
   const floor = (scored[0]?.score ?? 0) * 0.5
@@ -83,7 +97,20 @@ export function searchSiteNav(query: string, limit = 8): SiteNavHit[] {
       path: doc.to,
       url: `${SITE_ORIGIN}${doc.to === '/' ? '' : doc.to}`,
     })
-    if (hits.length >= limit) break
+    if (hits.length >= pagesLimit) break
+  }
+  for (const link of directories.slice(0, limit - hits.length)) {
+    const doc = siteNavDocs().find(({ to }) => to === link.path)
+    if (!doc || seen.has(link.to)) continue
+    const words = link.brandLabel ?? link.q
+    hits.push({
+      title: link.kind === 'browse' ? doc.title : `${doc.title}: ${words}`,
+      description: doc.description,
+      type: 'listing',
+      section: siteNavT(sectionTitles.get(doc.section) ?? doc.section),
+      path: link.to,
+      url: `${SITE_ORIGIN}${link.to}`,
+    })
   }
   return hits
 }

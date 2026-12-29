@@ -5,6 +5,7 @@
 // - `content`: qué dice el sitio, pasajes del índice RAG nocturno (BM25, sin embeddings).
 // La consulta no se registra: puede traer datos personales de quien pregunta.
 import { searchSiteContent, siteContentIndex, type SiteContentHit } from '../../utils/siteContent'
+import { searchPlaces } from '../../utils/searchPlaces'
 import { SITE_ORIGIN, searchSiteNav } from '../../utils/siteNavIndex'
 
 export default defineEventHandler(async event => {
@@ -14,7 +15,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 400, statusMessage: 'q: entre 2 y 200 caracteres' })
   const limit = Math.min(10, Math.max(1, Number.parseInt(String(query.limit ?? '6'), 10) || 6))
 
-  const pages = searchSiteNav(q, Math.min(limit, 8))
+  const pages = searchSiteNav(q, Math.min(limit, 8), await searchPlaces(q, 8))
   let content: Array<SiteContentHit & { url: string }> = []
   let indexedAt: string | null = null
   let contentAvailable = true

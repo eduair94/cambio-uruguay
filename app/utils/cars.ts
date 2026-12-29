@@ -67,6 +67,7 @@ import type { CarModelPick, CarModelRelated } from './carModelPage'
 import type { ClosedFacets, MaybeClosed } from './closedScope'
 import { directoryPage } from './pageWithinResults'
 import { orderedRange } from './orderedRange'
+import { allWordsPattern } from './searchText'
 
 // Every export is car-prefixed: app/utils is ONE auto-import namespace (formatUsd already exists).
 export const CARS_PATH = '/autos-usados-uruguay'
@@ -720,24 +721,6 @@ export function carsFiltered(query: CarsQuery): boolean {
 export const carsQueryCleared = (query: CarsQuery): CarsQuery =>
   normalizeCarsQuery({ estado: query.estado, sort: query.sort })
 
-const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const ACCENTS: Record<string, string> = {
-  a: '[aáàä]',
-  e: '[eéèë]',
-  i: '[iíìï]',
-  o: '[oóòö]',
-  u: '[uúùü]',
-  n: '[nñ]',
-}
-
-function accentInsensitive(value: string): string {
-  const folded = value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036F]/g, '')
-    .toLowerCase()
-  return escapeRegex(folded).replace(/[aeioun]/g, letter => ACCENTS[letter]!)
-}
-
 export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Record<string, unknown> {
   const match: Record<string, unknown> = {
     lastSeen: { $gte: new Date(now.getTime() - freshDays * 86_400_000).toISOString() },
@@ -791,7 +774,7 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   if (query.patenteMax !== null) match['ownership.patente.annualUyu'] = { $lte: query.patenteMax }
   if (query.costMax !== null) match[carCostField(query)] = { $lte: query.costMax }
   const text = carTitleText(query)
-  if (text) match.title = { $regex: accentInsensitive(text), $options: 'i' }
+  if (text) match.title = { $regex: allWordsPattern(text), $options: 'i' }
   return match
 }
 

@@ -11,16 +11,13 @@ import { monopatinFichaMatch, monopatinSpecsPublic } from '../../utils/monopatin
 import { equiparFichaMatch, equiparFichaPublic } from '../../utils/equiparFicha'
 import { MONOPATIN_MODEL_SLUG_RE } from '../../utils/monopatinModelos'
 import { photoUrlExpired } from '../../utils/photoSizes'
+import { allWordsPattern } from '../../utils/searchText'
 
 /** Same freshness window as `/api/equipar`: a listing not seen in 4 days is not on sale today. */
 export const EQUIPAR_PRODUCTOS_STALE_DAYS = 4
 
 export const equiparProductosCutoff = (now: number = Date.now()): string =>
   new Date(now - EQUIPAR_PRODUCTOS_STALE_DAYS * 86_400_000).toISOString().slice(0, 10)
-
-/** A reader's free text is a literal, never a pattern. */
-export const equiparEscapeRegex = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
  * The Mongo `$match` for one query. A row whose price is not one (`suspect`: "$ 1", or far under its
@@ -55,7 +52,7 @@ export function equiparProductosMatch(
     if (query.precioMax !== null && !skip('precioMax')) range.$lte = query.precioMax
     if (Object.keys(range).length) match.priceUyu = range
   }
-  if (query.q && !skip('q')) match.title = { $regex: equiparEscapeRegex(query.q), $options: 'i' }
+  if (query.q && !skip('q')) match.title = { $regex: allWordsPattern(query.q), $options: 'i' }
   // Sólo monopatines (la vertical de movilidad): la ficha técnica, y los órdenes que no tienen
   // sentido sin el dato dejan afuera a quien no lo tiene, en vez de ponerlo primero.
   if (query.ficha && !skip('ficha')) Object.assign(match, monopatinFichaMatch(query.ficha, ignore))

@@ -94,9 +94,10 @@ describe('buildRentalFilter', () => {
 
   it('escapa lo que el usuario escribe, para que un paréntesis no rompa la consulta', () => {
     const { filter } = buildRentalFilter(q({ q: 'pocitos (frente)' }), 10)
-    const or = filter.$or as Array<{ title: RegExp }>
-    expect(or[0]!.title.source).toContain(String.raw`\(`)
-    expect(() => new RegExp(or[0]!.title.source)).not.toThrow()
+    const [first, second] = filter.$and as Array<{ $or: Array<{ title: RegExp }> }>
+    expect(first!.$or[0]!.title.test('Apartamento en Pocitos')).toBe(true)
+    expect(second!.$or[0]!.title.source).toContain(String.raw`\(`)
+    expect(second!.$or[0]!.title.test('Al frente')).toBe(false)
   })
 })
 

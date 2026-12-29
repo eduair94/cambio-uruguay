@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   EQUIPAR_PRODUCTOS_PROJECTION,
-  equiparEscapeRegex,
   equiparProductoPublic,
   equiparProductosMatch,
   equiparProductosSort,
@@ -40,7 +39,10 @@ describe('equiparProductosMatch', () => {
     expect(match.brandKey).toBe('samsung')
     expect(match.priceUyu).toEqual({ $gte: 1000, $lte: 50_000 })
     // Parentheses in the reader's text are characters, not a group.
-    expect(match.title).toEqual({ $regex: 'no frost \\(300L\\)', $options: 'i' })
+    const { $regex, $options } = match.title as { $regex: string; $options: string }
+    expect($options).toBe('i')
+    expect(new RegExp($regex, 'i').test('Heladera (300L) No Frost')).toBe(true)
+    expect(new RegExp($regex, 'i').test('Heladera 300L No Frost')).toBe(false)
   })
 
   it('ignores one filter so a facet can count the other options', () => {
@@ -50,8 +52,11 @@ describe('equiparProductosMatch', () => {
     expect('brandKey' in match).toBe(false)
   })
 
-  it('escapes regex metacharacters', () => {
-    expect(equiparEscapeRegex('a.b*c')).toBe('a\\.b\\*c')
+  it('looks for every word of the text, in any order and as text', () => {
+    const match = equiparProductosMatch(equiparProductosNormalize({ q: 'samsung a.b' }), CUTOFF)
+    const { $regex } = match.title as { $regex: string }
+    expect(new RegExp($regex, 'i').test('Heladera a.b Samsung')).toBe(true)
+    expect(new RegExp($regex, 'i').test('Heladera axb Samsung')).toBe(false)
   })
 })
 
