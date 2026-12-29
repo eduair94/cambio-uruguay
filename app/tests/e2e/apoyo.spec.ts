@@ -104,9 +104,6 @@ async function visit(page: Page, options: Options) {
   if (await cookies.isVisible().catch(() => false)) {
     await cookies.getByRole('button').first().click()
   }
-  // The ad script waits for the first gesture of the reader; so does the notice.
-  await page.mouse.wheel(0, 300)
-  await page.keyboard.press('Shift')
   return { steps, errors, notice: page.getByTestId('apoyo') }
 }
 
@@ -116,6 +113,10 @@ const shot = async (page: Page, name: string) => {
   await page.waitForTimeout(500)
   await page.screenshot({ path: `test-results/shots/apoyo_${name}.png` })
 }
+
+// A reader's language: with another one the ad script, and so the notice, waits for a gesture
+// (utils/unattendedLanding.ts).
+test.use({ locale: 'es-UY' })
 
 test.beforeEach(async ({ context, baseURL }) => {
   const domain = new URL(baseURL!).hostname
@@ -154,8 +155,6 @@ for (const arm of ['a', 'b'] as const)
         ])
 
         await page.reload({ waitUntil: 'load' })
-        await page.mouse.wheel(0, 300)
-        await page.keyboard.press('Shift')
         await page.waitForTimeout(8000)
         await expect(notice).toBeHidden()
         expect(errors).toEqual([])
