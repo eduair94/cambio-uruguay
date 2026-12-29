@@ -357,6 +357,73 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'relevado',
   },
   {
+    id: 'consolas',
+    to: '/consolas-uruguay',
+    familia: 'compras',
+    titulo: 'Consolas de videojuegos',
+    queCompara:
+      'PlayStation, Xbox, Nintendo y PC portátiles, nuevas y usadas, con modelo, memoria y el precio típico de cada una.',
+    icon: 'mdi-controller',
+    // components/tecnologia/Page.vue imprime "{{ total }} avisos" de la vista sin filtros.
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
+    id: 'tablets',
+    to: '/tablets-uruguay',
+    familia: 'compras',
+    titulo: 'Tablets',
+    queCompara:
+      'iPad, Galaxy Tab y otras marcas, nuevas y usadas, por pantalla, memoria y si llevan chip.',
+    icon: 'mdi-tablet',
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
+    id: 'monitores',
+    to: '/monitores-uruguay',
+    familia: 'compras',
+    titulo: 'Monitores',
+    queCompara:
+      'Monitores nuevos y usados por pulgadas, resolución, Hz y panel, con el precio típico de cada tipo.',
+    icon: 'mdi-monitor',
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
+    id: 'smartwatches',
+    to: '/smartwatches-uruguay',
+    familia: 'compras',
+    titulo: 'Smartwatches',
+    queCompara:
+      'Apple Watch, Galaxy Watch, Garmin y otras marcas, nuevos y usados, por modelo.',
+    icon: 'mdi-watch',
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
+    id: 'lectores',
+    to: '/lectores-de-libros-uruguay',
+    familia: 'compras',
+    titulo: 'Lectores de libros electrónicos',
+    queCompara:
+      'Kindle, Kobo y otros lectores, nuevos y usados, por modelo y memoria.',
+    icon: 'mdi-book-open-page-variant-outline',
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
+    id: 'proyectores',
+    to: '/proyectores-uruguay',
+    familia: 'compras',
+    titulo: 'Proyectores',
+    queCompara:
+      'Proyectores y miniproyectores, nuevos y usados, por marca y modelo.',
+    icon: 'mdi-projector',
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
     id: 'cortacesped',
     to: '/cortadoras-de-cesped-uruguay',
     familia: 'compras',

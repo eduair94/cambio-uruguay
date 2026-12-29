@@ -265,6 +265,20 @@ const KIND_COPY: Record<SearchKind, Record<Locale, { fresh: string; updates: str
       updates: 'Novidades na sua busca de equipamentos solares',
     },
   },
+  'tech-search': {
+    es: {
+      fresh: 'Nuevos avisos de tecnología para tu búsqueda',
+      updates: 'Novedades en tu búsqueda de tecnología',
+    },
+    en: {
+      fresh: 'New electronics listings for your search',
+      updates: 'Updates for your electronics search',
+    },
+    pt: {
+      fresh: 'Novos anúncios de tecnologia para sua busca',
+      updates: 'Novidades na sua busca de tecnologia',
+    },
+  },
   'container-search': {
     es: {
       fresh: 'Nuevos avisos de contenedores para tu búsqueda',

@@ -6592,6 +6592,111 @@
         "celulares motorola"
       ],
       "hypothesis": "Las marcas se buscan mucho (720 a 18.100 por mes) y el directorio sólo las contestaba con una URL filtrada, que es noindex. Las encabezan las tiendas y las operadoras: se esperan impresiones en las variantes con «precio» y «uruguay». El directorio /celulares-uruguay cambia ademas su barra de marcas por el panel de filtros comun, con buscador de modelo; esa ruta no se declara aca."
+    },
+    {
+      "id": "directorio-consolas",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/consolas-uruguay",
+        "/consolas-uruguay/playstation-5",
+        "/consolas-uruguay/playstation-4",
+        "/consolas-uruguay/playstation-3",
+        "/consolas-uruguay/xbox",
+        "/consolas-uruguay/nintendo-switch",
+        "/consolas-uruguay/usadas"
+      ],
+      "queries": [
+        "playstation 5",
+        "play 5",
+        "ps5",
+        "play 4",
+        "xbox",
+        "xbox series s",
+        "nintendo switch"
+      ],
+      "hypothesis": "DataForSEO (Uruguay, 28/12/2026) mide 9.900 busquedas por mes de «play 5», 8.100 de «playstation 5» y de «nintendo switch» y 5.400 de «xbox». Las encabezan tiendas con la consola nueva: se esperan impresiones en las variantes con «usada», «precio» y «uruguay»."
+    },
+    {
+      "id": "directorio-tablets",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/tablets-uruguay",
+        "/tablets-uruguay/ipad",
+        "/tablets-uruguay/samsung",
+        "/tablets-uruguay/xiaomi",
+        "/tablets-uruguay/lenovo",
+        "/tablets-uruguay/usadas"
+      ],
+      "queries": [
+        "tablet",
+        "tablets",
+        "ipad",
+        "tablet samsung",
+        "tablet lenovo"
+      ],
+      "hypothesis": "5.400 busquedas por mes de «tablet», 6.600 de «ipad» y 2.400 de «tablet samsung». Se espera entrar por las variantes con «usada», «precio» y la marca."
+    },
+    {
+      "id": "directorio-monitores",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/monitores-uruguay",
+        "/monitores-uruguay/gamer",
+        "/monitores-uruguay/24-pulgadas",
+        "/monitores-uruguay/27-pulgadas",
+        "/monitores-uruguay/samsung",
+        "/monitores-uruguay/curvos",
+        "/monitores-uruguay/usados"
+      ],
+      "queries": [
+        "monitor",
+        "monitores",
+        "monitor gamer",
+        "monitor curvo",
+        "monitor 144hz"
+      ],
+      "hypothesis": "1.900 busquedas por mes de «monitor» y 390 de «monitor gamer». El filtro por pulgadas, Hz y resolucion sobre todas las tiendas no lo tiene ninguna de ellas."
+    },
+    {
+      "id": "directorio-smartwatches",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/smartwatches-uruguay",
+        "/smartwatches-uruguay/apple-watch",
+        "/smartwatches-uruguay/samsung",
+        "/smartwatches-uruguay/garmin"
+      ],
+      "queries": [
+        "smartwatch",
+        "apple watch",
+        "reloj inteligente"
+      ],
+      "hypothesis": "4.400 busquedas por mes de «apple watch» y 2.400 de «smartwatch». Se espera entrar por modelo y por usado."
+    },
+    {
+      "id": "directorio-lectores-de-libros",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/lectores-de-libros-uruguay",
+        "/lectores-de-libros-uruguay/kindle"
+      ],
+      "queries": [
+        "kindle",
+        "kindle precio"
+      ],
+      "hypothesis": "4.400 busquedas por mes de «kindle», un producto que casi ninguna cadena vende: el directorio junta los avisos sueltos."
+    },
+    {
+      "id": "directorio-proyectores",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/proyectores-uruguay"
+      ],
+      "queries": [
+        "proyector",
+        "proyectores"
+      ],
+      "hypothesis": "1.900 busquedas por mes de «proyector». Sin paginas propias por filtro: la demanda por marca es minima."
     }
   ]
 }

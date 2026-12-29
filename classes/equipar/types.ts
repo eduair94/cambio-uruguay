@@ -46,7 +46,8 @@ export type EquiparRoom =
   | "productos-vida"
   | "jardin"
   | "solar"
-  | "contenedores";
+  | "contenedores"
+  | "tecnologia";
 
 export interface EquiparVariant {
   key: string;

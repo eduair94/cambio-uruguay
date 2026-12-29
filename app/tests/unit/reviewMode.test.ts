@@ -119,6 +119,11 @@ describe('los demás catálogos, con las piezas comunes', () => {
       card: 'components/contenedores/ListingCard.vue',
       quickView: 'components/directory/ReviewDialogs.vue',
     },
+    'consolas, tablets y monitores': {
+      page: 'components/tecnologia/Directory.vue',
+      card: 'components/tecnologia/ListingCard.vue',
+      quickView: 'components/directory/ReviewDialogs.vue',
+    },
     depositos: {
       page: 'components/depositos/Directory.vue',
       card: 'components/depositos/ListingCard.vue',

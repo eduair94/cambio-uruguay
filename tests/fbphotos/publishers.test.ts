@@ -38,6 +38,7 @@ describe("los nueve directorios con filas de Facebook", () => {
       ["sync_movilidad.ts", "movilidadlistings", "saveMovilidadListings(rows, today)"],
       ["sync_cortacesped.ts", "cortacespedlistings", "saveCortacespedListings(rows, today)"],
       ["sync_contenedores.ts", "contenedorlistings", "saveContenedorListings(rows, today)"],
+      ["sync_tecnologia.ts", "tecnologialistings", "saveTecnologiaListings(rows, today)"],
     ];
     for (const [file, collection, save] of cases) {
       const source = read(file);
@@ -46,7 +47,7 @@ describe("los nueve directorios con filas de Facebook", () => {
       expect(source.match(/markDroppedFacebookRows\(/g) ?? [], file).toHaveLength(1);
     }
     // Dry runs return before the save, so they never reach the re-mark (the local .env is production).
-    for (const file of ["sync_movilidad.ts", "sync_cortacesped.ts", "sync_contenedores.ts"]) {
+    for (const file of ["sync_movilidad.ts", "sync_cortacesped.ts", "sync_contenedores.ts", "sync_tecnologia.ts"]) {
       const source = read(file);
       expect(source.indexOf("markDroppedFacebookRows(")).toBeGreaterThan(source.search(/if \(dryRun\)/));
     }

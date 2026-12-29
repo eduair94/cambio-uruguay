@@ -210,6 +210,12 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/cortadoras-de-cesped-uruguay',
   '/casas-contenedor-uruguay',
   '/contenedores-uruguay',
+  '/consolas-uruguay',
+  '/tablets-uruguay',
+  '/monitores-uruguay',
+  '/smartwatches-uruguay',
+  '/lectores-de-libros-uruguay',
+  '/proyectores-uruguay',
   '/depositos-y-galpones-en-alquiler-uruguay',
   '/depositos-y-galpones-en-venta-uruguay',
   '/repuestos-de-autos-uruguay',
@@ -280,7 +286,7 @@ const FAMILY_RULES: ReadonlyArray<[ClarityFamily, RegExp]> = [
   ['motos', /(?:^|-)motos?(?:-|$)/],
   [
     'productos',
-    /^(?:equipar-casa-uruguay|celulares-uruguay|sillas-escritorio-uruguay|monopatines-electricos-uruguay|bicicletas-electricas-uruguay|tiendas-online-uruguay|precios-de-supermercado-uruguay|precio|supermercado|cambios-de-precio-uruguay|ciberlunes-y-black-friday-uruguay|productos-que-te-cambian-la-vida-uruguay|emprendimientos-de-instagram-uruguay|computadoras-usadas-uruguay|precios-componentes-pc-uruguay|oportunidades-computadoras-usadas-uruguay|precios-notebooks-usadas-uruguay|armar-pc-uruguay|componentes-pc-uruguay|analisis-computadoras-uruguay|cortadoras-de-cesped-uruguay|paneles-solares-uruguay)$/,
+    /^(?:equipar-casa-uruguay|celulares-uruguay|sillas-escritorio-uruguay|monopatines-electricos-uruguay|bicicletas-electricas-uruguay|tiendas-online-uruguay|precios-de-supermercado-uruguay|precio|supermercado|cambios-de-precio-uruguay|ciberlunes-y-black-friday-uruguay|productos-que-te-cambian-la-vida-uruguay|emprendimientos-de-instagram-uruguay|computadoras-usadas-uruguay|precios-componentes-pc-uruguay|oportunidades-computadoras-usadas-uruguay|precios-notebooks-usadas-uruguay|armar-pc-uruguay|componentes-pc-uruguay|analisis-computadoras-uruguay|cortadoras-de-cesped-uruguay|paneles-solares-uruguay|(?:consolas|tablets|monitores|smartwatches|lectores-de-libros|proyectores)-uruguay)$/,
   ],
   [
     'cotizaciones',

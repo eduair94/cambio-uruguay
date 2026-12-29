@@ -36,6 +36,12 @@ export type DirectoryId =
   | 'autos'
   | 'motos'
   | 'celulares'
+  | 'consolas'
+  | 'tablets'
+  | 'monitores'
+  | 'relojes'
+  | 'lectores'
+  | 'proyectores'
   | 'computadoras'
   | 'alquileres'
   | 'ventas'
@@ -237,7 +243,28 @@ const EQUIPAR_WORDS = words(`
 `)
 
 /** What the makers of phones also sell, and the phone directory has none of. */
-const NOT_PHONES = words('monitor monitores tablet tablets reloj smartwatch auriculares parlante')
+const NOT_PHONES = words(`
+  monitor monitores tablet tablets ipad ipads reloj relojes smartwatch smartwatches watch proyector
+  proyectores auriculares parlante
+`)
+
+/**
+ * The directories of technology (utils/tecnologia.ts), by how their machines are written. Whole
+ * names: «play» is also a shop of apps, and «switch» a part of a network.
+ */
+const TECH_NAMES: ReadonlyArray<readonly [RegExp, DirectoryId]> = [
+  [
+    /\b(?:consolas?|play ?station|play ?[1-5]|ps ?[1-5]|psp|xbox|nintendo|switch (?:2|oled|lite)|steam ?deck|wii)\b|^play$/,
+    'consolas',
+  ],
+  [/\b(?:tablets?|ipads?|galaxy tab|(?:redmi|xiaomi) pad)\b/, 'tablets'],
+  [/\bmonitor(?:es)?\b/, 'monitores'],
+  [/\b(?:smart ?watch(?:es)?|(?:apple|galaxy|redmi) watch|reloj(?:es)?|garmin|amazfit)\b/, 'relojes'],
+  [/\b(?:kindles?|kobo|e ?-?readers?|e ?-?books?|lector(?:es)? de libros?)\b/, 'lectores'],
+  [/\bproyector(?:es)?\b/, 'proyectores'],
+]
+/** «pc gamer con monitor» is a computer first. */
+const WITH_MONITOR = /\b(?:pcs?|computadoras?|notebooks?|laptops?)\b.*\bmonitor/
 
 /** Shelf words that usually mean something else in a search ("vacuna covid", "tinta impresora"). */
 const NOT_GROCERIES = words('vacuna vacunas tinta alcohol papa perfume colonia')
@@ -268,6 +295,12 @@ const PATH_FAMILY: ReadonlyArray<[RegExp, DirectoryId]> = [
   [/(?:^|\/)autos-usados-uruguay(?:\/|$)/, 'autos'],
   [/(?:^|\/)motos-usadas-uruguay(?:\/|$)/, 'motos'],
   [/(?:^|\/)celulares-uruguay(?:\/|$)/, 'celulares'],
+  [/(?:^|\/)consolas-uruguay(?:\/|$)/, 'consolas'],
+  [/(?:^|\/)tablets-uruguay(?:\/|$)/, 'tablets'],
+  [/(?:^|\/)monitores-uruguay(?:\/|$)/, 'monitores'],
+  [/(?:^|\/)smartwatches-uruguay(?:\/|$)/, 'relojes'],
+  [/(?:^|\/)lectores-de-libros-uruguay(?:\/|$)/, 'lectores'],
+  [/(?:^|\/)proyectores-uruguay(?:\/|$)/, 'proyectores'],
   [/(?:^|\/)alquileres-uruguay(?:\/|$)/, 'alquileres'],
   [/(?:^|\/)equipar-casa-uruguay(?:\/|$)/, 'equipar'],
   [/(?:^|\/)computadoras-usadas-uruguay(?:\/|$)/, 'computadoras'],
@@ -281,6 +314,12 @@ const ORDER: readonly DirectoryId[] = [
   'autos',
   'motos',
   'celulares',
+  'consolas',
+  'tablets',
+  'monitores',
+  'relojes',
+  'lectores',
+  'proyectores',
   'computadoras',
   'alquileres',
   'ventas',
@@ -298,6 +337,12 @@ const PATHS: Readonly<Record<DirectoryId, string>> = {
   autos: '/autos-usados-uruguay',
   motos: '/motos-usadas-uruguay',
   celulares: '/celulares-uruguay',
+  consolas: '/consolas-uruguay',
+  tablets: '/tablets-uruguay',
+  monitores: '/monitores-uruguay',
+  relojes: '/smartwatches-uruguay',
+  lectores: '/lectores-de-libros-uruguay',
+  proyectores: '/proyectores-uruguay',
   computadoras: '/computadoras-usadas-uruguay',
   alquileres: '/alquileres-uruguay',
   ventas: '/venta-viviendas-uruguay',
@@ -337,6 +382,14 @@ const BEDROOMS_FROM = ['1', '2', '3', '4', '5'].map((count): Rule => [
 const BEDROOMS_UP_TO: Rule = [/\bhasta \d dormitorios?\b/, {}]
 const BEDROOMS_RANGE: Rule = [/\b\d [oya] \d dormitorios?\b/, {}]
 
+/** The directories that list new and used together. */
+const STATE: readonly Rule[] = [
+  [/\busad[oa]s?\b/, { estado: 'usado' }],
+  [/\bnuev[oa]s?\b/, { estado: 'nuevo' }],
+]
+const brands = (...names: readonly string[]): Rule[] =>
+  names.map(name => [new RegExp(`\\b${name}\\b`), { marca: name }])
+
 /** What the words of a search set in each directory, in its own URL parameters. */
 const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
   autos: [
@@ -369,6 +422,64 @@ const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
       { marcaEquipo: brand },
     ]),
   ],
+  consolas: [
+    ...STATE,
+    // The model first: «xbox series s» is one console, not the two of its generation.
+    [/\bxbox series x\b/, { modelo: 'xbox-series-x' }],
+    [/\bxbox series s\b/, { modelo: 'xbox-series-s' }],
+    [/\b(?:nintendo )?switch oled\b/, { modelo: 'nintendo-switch-oled' }],
+    [/\b(?:nintendo )?switch lite\b/, { modelo: 'nintendo-switch-lite' }],
+    [/\b(?:ps|play(?: ?station)?) ?5\b/, { tipo: 'ps5' }],
+    [/\b(?:ps|play(?: ?station)?) ?4\b/, { tipo: 'ps4' }],
+    [/\b(?:ps|play(?: ?station)?) ?3\b/, { tipo: 'ps3' }],
+    [/\b(?:ps|play(?: ?station)?) ?[12]\b/, { tipo: 'ps2' }],
+    [/\b(?:psp|ps ?vita)\b/, { tipo: 'psp' }],
+    [/\bxbox series\b/, { tipo: 'xbox-series' }],
+    [/\bxbox one\b/, { tipo: 'xbox-one' }],
+    [/\bxbox 360\b/, { tipo: 'xbox-360' }],
+    [/\b(?:nintendo )?switch 2\b/, { tipo: 'switch-2' }],
+    [/\b(?:nintendo )?switch\b/, { tipo: 'switch' }],
+    [/\b(?:nintendo )?wii\b/, { tipo: 'wii' }],
+    [/\bsteam ?deck\b/, { modelo: 'steam-deck' }],
+  ],
+  tablets: [
+    ...STATE,
+    [/\bipad air\b/, { modelo: 'ipad-air' }],
+    [/\bipad pro\b/, { modelo: 'ipad-pro' }],
+    [/\bipad mini\b/, { modelo: 'ipad-mini' }],
+    [/\bipads?\b/, { tipo: 'ipad' }],
+    [/\bgalaxy tab\b/, { tipo: 'galaxy-tab' }],
+    ...brands('samsung', 'lenovo', 'xiaomi', 'huawei', 'honor'),
+  ],
+  monitores: [
+    ...STATE,
+    [/\bgamers?\b/, { tipo: 'gamer' }],
+    [/\bcurvos?\b/, { curvo: '1' }],
+    [/\b4k\b/, { resolucion: '4k' }],
+    [/\b2k\b/, { resolucion: 'qhd' }],
+    ...['24', '27', '32', '34'].map((size): Rule => [
+      new RegExp(`\\b${size}\\b(?! ?hz)`),
+      { pantalla: size },
+    ]),
+    ...['100', '144', '165', '240'].map((hz): Rule => [
+      new RegExp(`\\b${hz} ?hz\\b`),
+      { hzMin: hz },
+    ]),
+    ...brands('samsung', 'lg', 'asus', 'aoc', 'msi', 'acer', 'dell', 'hp', 'lenovo', 'xiaomi'),
+  ],
+  relojes: [
+    ...STATE,
+    [/\bapple watch\b/, { tipo: 'apple-watch' }],
+    [/\bgalaxy watch\b/, { tipo: 'galaxy-watch' }],
+    [/\bgarmin\b/, { tipo: 'garmin' }],
+    ...brands('samsung', 'xiaomi', 'amazfit', 'huawei'),
+  ],
+  lectores: [...STATE, [/\bkindles?\b/, { tipo: 'kindle' }], [/\bkobo\b/, { tipo: 'kobo' }]],
+  proyectores: [
+    ...STATE,
+    [/\bmini\b/, { tipo: 'mini' }],
+    ...brands('epson', 'samsung', 'xiaomi', 'viewsonic', 'benq'),
+  ],
   alquileres: [
     ...HOME_TYPES,
     [/\b(?:cocheras?|garages?|garajes?)\b/, { type: 'garaje' }],
@@ -400,6 +511,9 @@ const RULES: Readonly<Partial<Record<DirectoryId, readonly Rule[]>>> = {
   ],
 }
 
+/** The six directories of technology filter by pesos. */
+const TECH_LIMIT = { param: 'precioMax', dollars: false, min: 500, max: 500_000 }
+
 /** The price limit of each directory: its parameter, its currency and the amounts that make sense. */
 const PRICE_LIMIT: Readonly<
   Partial<Record<DirectoryId, { param: string; dollars: boolean; min: number; max: number }>>
@@ -407,6 +521,12 @@ const PRICE_LIMIT: Readonly<
   autos: { param: 'priceMax', dollars: true, min: 500, max: 200_000 },
   motos: { param: 'precioMaxUsd', dollars: true, min: 100, max: 100_000 },
   computadoras: { param: 'precioMaxUsd', dollars: true, min: 20, max: 10_000 },
+  consolas: TECH_LIMIT,
+  tablets: TECH_LIMIT,
+  monitores: TECH_LIMIT,
+  relojes: TECH_LIMIT,
+  lectores: TECH_LIMIT,
+  proyectores: TECH_LIMIT,
   alquileres: { param: 'priceMax', dollars: false, min: 4000, max: 500_000 },
   ventas: { param: 'maxPrice', dollars: true, min: 10_000, max: 5_000_000 },
   terrenos: { param: 'preciomax', dollars: true, min: 1000, max: 10_000_000 },
@@ -437,6 +557,12 @@ const DEPARTMENT_PARAM: Readonly<Partial<Record<DirectoryId, string>>> = {
   autos: 'department',
   motos: 'departamento',
   computadoras: 'departamento',
+  consolas: 'departamento',
+  tablets: 'departamento',
+  monitores: 'departamento',
+  relojes: 'departamento',
+  lectores: 'departamento',
+  proyectores: 'departamento',
   alquileres: 'department',
   ventas: 'department',
   terrenos: 'departamento',
@@ -447,6 +573,12 @@ const DEPARTMENT_PARAM: Readonly<Partial<Record<DirectoryId, string>>> = {
 const SAID_BY_DIRECTORY: Readonly<Partial<Record<DirectoryId, ReadonlySet<string>>>> = {
   autos: new Set([...CAR_WORDS].filter(word => word !== '4x4')),
   computadoras: words('computadora computadoras pc pcs'),
+  consolas: words('consola consolas nintendo play'),
+  tablets: words('tablet tablets'),
+  monitores: words('monitor monitores pc computadora pulgadas'),
+  relojes: words('smartwatch smartwatches smart watch reloj relojes inteligente inteligentes'),
+  lectores: words('ereader ereaders ebook ebooks lector lectores libro libros electronico electronicos'),
+  proyectores: words('proyector proyectores'),
   alquileres: words(
     'alquiler alquileres alquilar alquilo arriendo arrendamiento dormitorio dormitorios'
   ),
@@ -648,6 +780,8 @@ function readSignals(tokens: string[]): Signals {
   )
     names('computadoras')
   if (tokens.includes('ram') && tokens.length === 1) names('computadoras')
+  for (const [name, id] of TECH_NAMES)
+    if (name.test(text)) names(id, id === 'monitores' && WITH_MONITOR.test(text) ? 1 : KIND)
   if (/\bcorta cesped\b/.test(text)) names('cortadoras')
   // A home "en venta" is not for rent; one that does not say which may be either.
   if (tokens.some(t => HOME_WORDS.has(t)) && !tokens.some(t => /^(?:alquil|arriend)/.test(t))) {

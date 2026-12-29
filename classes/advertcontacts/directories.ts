@@ -6,7 +6,8 @@ import { canonicalDepartment } from "../rentals/normalize";
 import { publicTitle } from "../publicText";
 
 export const ADVERT_VERTICALS = [
-  "cortacesped", "contenedores", "movilidad", "motos", "computadoras", "repuestos", "equipar", "autos", "alquileres",
+  "cortacesped", "contenedores", "tecnologia", "movilidad", "motos", "computadoras", "repuestos", "equipar", "autos",
+  "alquileres",
 ] as const;
 export type AdvertVertical = (typeof ADVERT_VERTICALS)[number];
 
@@ -16,7 +17,7 @@ export type AdvertVertical = (typeof ADVERT_VERTICALS)[number];
  * Mirrored in app/utils/propertyLeads.ts (PRODUCT_LEAD_VERTICALS), with a parity test there.
  */
 export const DESK_VERTICALS: readonly AdvertVertical[] = [
-  "cortacesped", "contenedores", "movilidad", "motos", "computadoras", "repuestos", "equipar",
+  "cortacesped", "contenedores", "tecnologia", "movilidad", "motos", "computadoras", "repuestos", "equipar",
 ];
 
 export interface AdvertListing {
@@ -110,6 +111,7 @@ export function computerCategory(title: unknown): [category: string, label: stri
 export const ADVERT_DIRECTORIES: readonly AdvertDirectory[] = [
   retail("cortacesped", "cortacespedlistings"),
   retail("contenedores", "contenedorlistings"),
+  retail("tecnologia", "tecnologialistings"),
   retail("movilidad", "movilidadlistings"),
   {
     vertical: "motos",

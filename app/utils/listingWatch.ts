@@ -24,6 +24,12 @@ export const LISTING_WATCH_FEEDS: Record<string, string> = {
   equipar: '/equipar-casa-uruguay/productos',
   monopatines: '/monopatines-electricos-uruguay',
   bicicletas: '/bicicletas-electricas-uruguay',
+  'tecnologia-consola': '/consolas-uruguay',
+  'tecnologia-tablet': '/tablets-uruguay',
+  'tecnologia-monitor': '/monitores-uruguay',
+  'tecnologia-smartwatch': '/smartwatches-uruguay',
+  'tecnologia-ereader': '/lectores-de-libros-uruguay',
+  'tecnologia-proyector': '/proyectores-uruguay',
 }
 
 /** Only these notify: a pause says nothing about whether the advert can still be bought. */

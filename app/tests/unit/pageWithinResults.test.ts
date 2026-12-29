@@ -21,6 +21,7 @@ import { contenedorNormalize } from '~/utils/contenedores'
 import { depositoNormalize } from '~/utils/depositos'
 import { cortacespedNormalizeQuery } from '~/utils/cortacesped'
 import { solarEquipmentNormalize } from '~/utils/solarEquipment'
+import { tecnologiaNormalizeQuery } from '~/utils/tecnologia'
 import { equiparProductosNormalize } from '~/utils/equiparProductos'
 import { motoNormalizeQuery } from '~/utils/motos'
 import { normalizePropertySalesQuery } from '~/utils/propertySales'
@@ -74,6 +75,7 @@ describe('los directorios leen la página igual', () => {
     ],
     ['cortadoras', (pagina: string) => cortacespedNormalizeQuery({ pagina }).pagina],
     ['contenedores', (pagina: string) => contenedorNormalize({ pagina }).pagina],
+    ['tecnologia', (pagina: string) => tecnologiaNormalizeQuery({ pagina }, 'consola').pagina],
     ['depositos', (pagina: string) => depositoNormalize({ pagina }).pagina],
     ['equipos solares', (pagina: string) => solarEquipmentNormalize({ pagina }).pagina],
     ['repuestos', (pagina: string) => carPartsNormalizeQuery({ pagina }).pagina],
@@ -97,6 +99,7 @@ describe('los directorios leen la página igual', () => {
       'pages/componentes-pc-uruguay/index.vue',
       'components/cortacesped/Directory.vue',
       'components/contenedores/Directory.vue',
+      'components/tecnologia/Directory.vue',
       'components/depositos/Directory.vue',
       'pages/paneles-solares-uruguay/equipos.vue',
       'components/repuestos/Directory.vue',

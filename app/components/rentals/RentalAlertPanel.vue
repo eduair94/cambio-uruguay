@@ -166,6 +166,7 @@ const KIND_ICON: Record<RentalAlertKind, string> = {
   'mower-search': 'mdi-mower',
   'solar-search': 'mdi-solar-panel',
   'container-search': 'mdi-truck-cargo-container',
+  'tech-search': 'mdi-controller',
   'listing-watch': 'mdi-bell-ring-outline',
   'lead-search': 'mdi-card-account-phone-outline',
 }
@@ -200,6 +201,7 @@ const DIRECTORIES = [
     to: listingAlertPath('container-search'),
     icon: KIND_ICON['container-search'],
   },
+  { label: 'findTech', to: listingAlertPath('tech-search'), icon: KIND_ICON['tech-search'] },
   {
     label: 'findOpportunities',
     to: '/oportunidades-inmobiliarias-uruguay?operation=rent',

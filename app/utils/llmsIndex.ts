@@ -68,6 +68,13 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   desarmaderos: 'fichas de Google Maps releídas cada quince días',
   // currency-cortacesped: una corrida diaria de todas las fuentes.
   cortacesped: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
+  // currency-tecnologia: una corrida diaria para los seis directorios.
+  consolas: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
+  tablets: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
+  monitores: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
+  smartwatches: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
+  lectores: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
+  proyectores: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
   // currency-contenedores: una corrida diaria de todas las fuentes.
   contenedores:
     'una lectura de Mercado Libre, Facebook Marketplace y las listas de precios de empresas por día',

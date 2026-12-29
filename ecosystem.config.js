@@ -442,6 +442,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // /consolas-uruguay, /tablets-uruguay, /monitores-uruguay, /smartwatches-uruguay,
+      // /lectores-de-libros-uruguay y /proyectores-uruguay: Mercado Libre, Facebook Marketplace y trece
+      // tiendas. A las 05:09, en el hueco del puente de ML entre :07 y :23 (corta a los 12 minutos) y a
+      // una hora sin otra diaria del puente ni del Chrome de Facebook.
+      name: "currency-tecnologia",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_tecnologia.js",
+      cron_restart: "9 5 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // /casas-contenedor-uruguay y /contenedores-uruguay: casas contenedor, contenedores marítimos y
       // refrigerados, oficinas y módulos de Mercado Libre, Facebook Marketplace y las listas de precios
       // de cuatro empresas. A los :13, en el hueco del puente de ML entre :07 y :23, y a una hora sin

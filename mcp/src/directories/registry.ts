@@ -111,6 +111,54 @@ const deptSlug = (value: unknown) => slugify(String(value ?? ""));
 
 const LAND_SORTS = ["oportunidad", "recientes", "precio", "precio-desc", "m2", "superficie", "superficie-desc"];
 const PRICE_SORTS = ["precio_asc", "precio_desc"];
+const TECH_SORTS = [...PRICE_SORTS, "recientes", "descuento"];
+/** The six technology directories: one API, each with its own kinds and filters. */
+const tech = (
+  label: string,
+  page: string,
+  categoria: string,
+  tipo: readonly string[],
+  own: Record<string, FilterSpec> = {}
+): Directory => ({
+  label,
+  api: "/api/tecnologia",
+  page,
+  fixed: { categoria },
+  single: ["hzMin"],
+  filters: {
+    tipo,
+    modelo: { hint: "modelo, como lo listan las facetas (playstation-5-slim, ipad-air)", named: true, counted: true },
+    marca: BRAND("marca"),
+    estado: ["nuevo", "usado"],
+    ...own,
+    fuente: ["tienda", "mercadolibre", "facebook"],
+    descuento: FLAG,
+  },
+  text: "q",
+  department: { key: "departamento", as: "name" },
+  price: { min: "precioMin", max: "precioMax", currency: "UYU" },
+  pageKey: "pagina",
+  sort: { key: "orden", values: TECH_SORTS, cheap: "precio_asc" },
+  items: "items",
+  total: "total",
+  row: (raw) => ({
+    title: raw.title,
+    price: priceOf(raw),
+    place: raw.department ?? raw.location ?? undefined,
+    facts: words(
+      NEW_USED[raw.condition],
+      raw.modelLabel || raw.variantLabel,
+      raw.specs?.pulgadas && `${raw.specs.pulgadas}"`,
+      raw.specs?.hz && `${raw.specs.hz} Hz`,
+      raw.specs?.almacenamientoGb && `${raw.specs.almacenamientoGb} GB`
+    ),
+    url: raw.url,
+    image: raw.image,
+    source: raw.sellerName,
+    warning: inferred(raw),
+  }),
+});
+const STORAGE = ["64", "128", "256", "512", "1tb", "2tb"] as const;
 const BUSINESS_TYPES = ["dentistas", "ferreterias", "farmacias", "veterinarias", "gomerias", "cerrajerias", "opticas", "gimnasios"] as const;
 
 function depositRow(raw: Raw): DirectoryRow {
@@ -551,6 +599,30 @@ export const DIRECTORIES_BY_KEY = {
       warning: inferred(raw),
     }),
   },
+  consolas: tech(
+    "Consolas de videojuegos",
+    "/consolas-uruguay",
+    "consola",
+    ["ps5", "ps4", "ps3", "ps2", "psp", "xbox-series", "xbox-one", "xbox-360", "switch-2", "switch", "wii", "nintendo-ds", "pc-portatil", "retro", "otra"],
+    { memoria: STORAGE }
+  ),
+  tablets: tech("Tablets", "/tablets-uruguay", "tablet", ["ipad", "galaxy-tab", "otras"], {
+    pantalla: ["chica", "mediana", "grande", "maxima"],
+    memoria: STORAGE,
+    chip: FLAG,
+  }),
+  monitores: tech("Monitores", "/monitores-uruguay", "monitor", ["oficina", "gamer", "ultraancho"], {
+    pantalla: ["22", "24", "27", "32", "34"],
+    resolucion: ["fhd", "qhd", "4k"],
+    hzMin: ["100", "144", "165", "240"],
+    panel: ["ips", "va", "oled"],
+    curvo: FLAG,
+  }),
+  smartwatches: tech("Smartwatches", "/smartwatches-uruguay", "smartwatch", ["apple-watch", "galaxy-watch", "garmin", "otros"], { chip: FLAG }),
+  lectores: tech("Lectores de libros electrónicos (Kindle, Kobo)", "/lectores-de-libros-uruguay", "ereader", ["kindle", "kobo", "otros"], {
+    memoria: ["64", "128"],
+  }),
+  proyectores: tech("Proyectores", "/proyectores-uruguay", "proyector", ["proyector", "mini"]),
   solar: {
     label: "Paneles solares, inversores, baterías y kits",
     api: "/api/solar/equipos",

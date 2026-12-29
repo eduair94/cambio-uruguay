@@ -61,6 +61,8 @@ import { CarPartMetaModel } from "../../classes/models/CarPartMeta";
 import { CortacespedMetaModel } from "../../classes/models/CortacespedMeta";
 import { SolarListingModel } from "../../classes/models/SolarListing";
 import { SolarMetaModel } from "../../classes/models/SolarMeta";
+import { TecnologiaListingModel } from "../../classes/models/TecnologiaListing";
+import { TecnologiaMetaModel } from "../../classes/models/TecnologiaMeta";
 import { MotoCatalogModel } from "../../classes/models/MotoCatalog";
 import { MotoCatalogMetaModel } from "../../classes/models/MotoCatalogMeta";
 import { MotoMarketSnapshotModel } from "../../classes/models/MotoMarketSnapshot";
@@ -534,6 +536,15 @@ describe("app-Mongo schema parity", () => {
     expect(Object.keys(SolarMetaModel.schema.obj).sort()).toEqual(appFields(appModel("SolarMeta")).sort());
     expect(SolarMetaModel.collection.name).toBe("solarmetas");
     expect(appModel("SolarMeta")).toContain("'solarmetas'");
+  });
+
+  it("TecnologiaListing y TecnologiaMeta declaran exactamente los campos del app", () => {
+    expect(Object.keys(TecnologiaListingModel.schema.obj).sort()).toEqual(appFields(appModel("TecnologiaListing")).sort());
+    expect(TecnologiaListingModel.collection.name).toBe("tecnologialistings");
+    expect(appModel("TecnologiaListing")).toContain("'tecnologialistings'");
+    expect(Object.keys(TecnologiaMetaModel.schema.obj).sort()).toEqual(appFields(appModel("TecnologiaMeta")).sort());
+    expect(TecnologiaMetaModel.collection.name).toBe("tecnologiametas");
+    expect(appModel("TecnologiaMeta")).toContain("'tecnologiametas'");
   });
 
   it("TransportSnapshot declares exactly the app's top-level fields", () => {

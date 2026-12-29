@@ -25,6 +25,7 @@ import {
   RENTAL_ALERT_KIND_TITLE,
   rentalAlertMessages,
 } from '../../utils/rentalAlertMessages'
+import { TECNOLOGIA_CATEGORIES } from '../../utils/tecnologia'
 
 const require = createRequire(import.meta.url)
 const { createVuetify, components } = require('vuetify/dist/vuetify.js')
@@ -36,7 +37,7 @@ const ITEM = '123456789012345'
 const PHOTO = 'https://fotos.cambio-uruguay.com/fb/123456789012345/0123456789abcdef.jpg'
 
 describe('what the quick view hands to the alert dialog', () => {
-  it('knows the nine directories of Marketplace and nothing else', () => {
+  it('knows the directories of Marketplace and nothing else', () => {
     expect(Object.keys(LISTING_WATCH_FEEDS).sort()).toEqual([
       'autos',
       'bicicletas',
@@ -47,6 +48,12 @@ describe('what the quick view hands to the alert dialog', () => {
       'equipar',
       'monopatines',
       'motos',
+      'tecnologia-consola',
+      'tecnologia-ereader',
+      'tecnologia-monitor',
+      'tecnologia-proyector',
+      'tecnologia-smartwatch',
+      'tecnologia-tablet',
     ])
     expect(isListingWatchFeed('autos')).toBe(true)
     for (const other of ['alquileres', 'ventas', 'movilidad', '', null, undefined, 'toString'])
@@ -329,6 +336,11 @@ describe('wiring', () => {
         pattern: /const reviewFeed =[\s\S]*'bicicletas'[\s\S]*const reviewIcon/,
       },
     }
+    for (const category of TECNOLOGIA_CATEGORIES)
+      owners[`tecnologia-${category}`] = {
+        file: 'components/tecnologia/Directory.vue',
+        pattern: /feed: `tecnologia-\$\{props\.query\.categoria\}`/,
+      }
     expect(Object.keys(owners).sort()).toEqual(Object.keys(LISTING_WATCH_FEEDS).sort())
     for (const [feed, { file, pattern }] of Object.entries(owners))
       expect(read(file), feed).toMatch(pattern)

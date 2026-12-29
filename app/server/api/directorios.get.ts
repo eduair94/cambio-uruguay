@@ -56,6 +56,14 @@ function get<T>(url: string, query?: Record<string, string>): Promise<T> {
   return $fetch<T>(url, { query, timeout: FETCH_TIMEOUT_MS })
 }
 
+/** components/tecnologia/Page.vue prints "{{ total }} avisos" of the unfiltered view: same route, same field. */
+async function tecnologiaCifra(categoria: TecnologiaCategory): Promise<DirectorioCifra> {
+  const data = await get<{ total?: number; coverage?: { generatedAt?: string } | null }>(
+    `/api/tecnologia?categoria=${categoria}`
+  )
+  return cifra(data?.total, data?.coverage?.generatedAt)
+}
+
 /**
  * Un adaptador por directorio relevado. Cada comentario nombra la línea de la página que imprime
  * la misma cifra, para que un cambio en la página se note acá.
@@ -168,6 +176,24 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     // filtros: la misma ruta, el mismo campo.
     const data = await get<{ total?: number; generatedAt?: string }>('/api/cortacesped')
     return cifra(data?.total, data?.generatedAt)
+  },
+  async consolas() {
+    return tecnologiaCifra('consola')
+  },
+  async tablets() {
+    return tecnologiaCifra('tablet')
+  },
+  async monitores() {
+    return tecnologiaCifra('monitor')
+  },
+  async smartwatches() {
+    return tecnologiaCifra('smartwatch')
+  },
+  async lectores() {
+    return tecnologiaCifra('ereader')
+  },
+  async proyectores() {
+    return tecnologiaCifra('proyector')
   },
   async contenedores() {
     // components/contenedores/Directory.vue imprime "{{ payload.total }} avisos" de la vista sin

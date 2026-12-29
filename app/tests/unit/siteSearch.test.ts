@@ -13,6 +13,11 @@ import { directorySearchLinks } from '../../utils/searchDirectories'
 import { placeDocs, slugTitle } from '../../utils/searchPlaces'
 import { allWordsPattern } from '../../utils/searchText'
 import { solarEquipmentNormalize, solarEquipmentParams } from '../../utils/solarEquipment'
+import {
+  tecnologiaNormalizeQuery,
+  tecnologiaQueryParams,
+  type TecnologiaCategory,
+} from '../../utils/tecnologia'
 import { makeDoc, scoreDocs } from '../../utils/siteNav'
 import { pickPlaces, placeResult, placeRow, siteSearch } from '../../utils/siteSearch'
 
@@ -22,6 +27,8 @@ const tos = (results: ReturnType<typeof scoreDocs>) => results.map(result => res
 
 describe('the filters a directory link sets', () => {
   type Write = (filters: Record<string, string>) => Record<string, string>
+  const tech = (category: TecnologiaCategory, filters: Record<string, string>) =>
+    tecnologiaQueryParams(tecnologiaNormalizeQuery(filters, category))
   const WRITE: Readonly<Record<string, Write>> = {
     autos: filters => carsPageParams(normalizeCarsQuery(filters)),
     computadoras: filters => computerQueryParams(computerNormalizeQuery(filters)),
@@ -32,6 +39,12 @@ describe('the filters a directory link sets', () => {
     equipar: filters => equiparProductosParams(equiparProductosNormalize(filters)),
     cortadoras: filters => cortacespedQueryParams(cortacespedNormalizeQuery(filters)),
     solar: filters => solarEquipmentParams(solarEquipmentNormalize(filters)),
+    consolas: filters => tech('consola', filters),
+    tablets: filters => tech('tablet', filters),
+    monitores: filters => tech('monitor', filters),
+    relojes: filters => tech('smartwatch', filters),
+    lectores: filters => tech('ereader', filters),
+    proyectores: filters => tech('proyector', filters),
   }
 
   // A value the directory does not know is dropped in silence: the link would open everything.
@@ -44,6 +57,17 @@ describe('the filters a directory link sets', () => {
     'heladera hasta 20 mil pesos',
     'tractor cortacesped hasta 3000 dolares',
     'panel solar hasta 500 dolares',
+    'ps5 usada hasta 20000',
+    'xbox series s',
+    'nintendo switch oled',
+    'steam deck',
+    'ipad air usado',
+    'tablet samsung montevideo',
+    'monitor gamer 27 144hz',
+    'monitor curvo samsung usado',
+    'apple watch usado',
+    'kindle',
+    'mini proyector',
     'auto hibrido suv',
     'camioneta diesel pickup 2015',
     'auto nafta sedan',

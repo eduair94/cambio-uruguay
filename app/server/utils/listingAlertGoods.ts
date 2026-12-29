@@ -88,6 +88,18 @@ import {
   solarEquipmentSpecs,
   type SolarEquipment,
 } from '../../utils/solarEquipment'
+import {
+  isTecnologiaCategory,
+  TECNOLOGIA_FRESH_DAYS_FALLBACK,
+  TECNOLOGIA_META_ID,
+  TECNOLOGIA_ROW_PROJECTION,
+  tecnologiaConditionLabel,
+  tecnologiaMatch,
+  tecnologiaNormalizeQuery,
+  tecnologiaSourceLine,
+  tecnologiaSpecChips,
+  type TecnologiaPublicListing,
+} from '../../utils/tecnologia'
 import { ComputerCatalogModel } from '../models/ComputerCatalog'
 import { ComputerMetaModel } from '../models/ComputerMeta'
 import { ComputerPartOfferModel } from '../models/ComputerPartOffer'
@@ -99,6 +111,8 @@ import { EquiparListingModel } from '../models/EquiparListing'
 import { MovilidadListingModel } from '../models/MovilidadListing'
 import { SolarListingModel } from '../models/SolarListing'
 import { SolarMetaModel } from '../models/SolarMeta'
+import { TecnologiaListingModel } from '../models/TecnologiaListing'
+import { TecnologiaMetaModel } from '../models/TecnologiaMeta'
 import {
   EQUIPAR_PRODUCTOS_PROJECTION,
   equiparProductosCutoff,
@@ -450,6 +464,33 @@ export const GOODS_ALERT_SOURCES: Record<GoodsAlertKind, ListingAlertSource> = {
         ...contenedorSpecs(row).slice(0, 3),
         contenedorPlace(row),
         contenedorSeller(row),
+      ]
+    },
+  }),
+  'tech-search': goods({
+    prefix: 'tech:',
+    model: TecnologiaListingModel,
+    key: 'listingId',
+    meta: metaOf(TecnologiaMetaModel, TECNOLOGIA_META_ID),
+    published: () => PUBLISHED,
+    projection: TECNOLOGIA_ROW_PROJECTION as Record<string, 0 | 1>,
+    where: (filters, now, freshDays) =>
+      isTecnologiaCategory(filters.categoria)
+        ? tecnologiaMatch(
+            tecnologiaNormalizeQuery(filters, filters.categoria),
+            day(now),
+            freshDays
+          )
+        : { _id: null },
+    freshDays: TECNOLOGIA_FRESH_DAYS_FALLBACK,
+    facts: raw => {
+      const row = raw as TecnologiaPublicListing
+      return [
+        row.modelLabel || row.variantLabel,
+        tecnologiaConditionLabel(row),
+        ...tecnologiaSpecChips(row).slice(0, 3),
+        tecnologiaSourceLine(row),
+        text(row.department, 60),
       ]
     },
   }),

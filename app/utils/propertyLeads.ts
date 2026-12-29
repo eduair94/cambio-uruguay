@@ -313,6 +313,7 @@ export interface CarLeadRow {
 export const PRODUCT_LEAD_VERTICALS = [
   'cortacesped',
   'contenedores',
+  'tecnologia',
   'movilidad',
   'motos',
   'computadoras',
