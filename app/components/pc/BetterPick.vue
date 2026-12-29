@@ -4,7 +4,7 @@
 -->
 <template>
   <article class="cu-surface better-pick" :data-testid="`pc-better-${pick.tag}`">
-    <PcOfferSummary :offer="pick.offer">
+    <PcOfferSummary :offer="offer">
       <template #lead>
         <p class="better-pick__tag">{{ TAGS[pick.tag] }}</p>
       </template>
@@ -67,6 +67,8 @@ const TAGS: Readonly<Record<PcPickTag, string>> = {
   used: 'Si aceptás una usada',
   stretch: 'Con un poco más de plata',
 }
+/** Sin el índice: comprimido, «46 de 100» al lado de «30 % más» parece un error. */
+const offer = computed(() => ({ ...props.pick.offer, score: null }))
 const target = computed(() => pcOfferTarget(props.pick.offer))
 </script>
 
@@ -88,7 +90,7 @@ const target = computed(() => pcOfferTarget(props.pick.offer))
   font-size: var(--cu-font-list);
   font-weight: 600;
 }
-.better-pick__gain :deep(span)::first-letter {
+.better-pick__gain::first-letter {
   text-transform: uppercase;
 }
 </style>

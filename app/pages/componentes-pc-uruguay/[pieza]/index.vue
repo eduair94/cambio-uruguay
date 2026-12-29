@@ -7,7 +7,7 @@
       <PageHead :title="`${pcCapital(piece.plural)} en Uruguay`" align="start">
         <template v-if="data.models.length">
           Hay <b>{{ pcAdverts(data.total) }}</b> publicados hoy en tiendas, Mercado Libre y
-          Marketplace. Tocá uno para ver sus precios.
+          Marketplace. Tocá un modelo para ver sus precios.
         </template>
         <template #after>
           <div class="cu-actions">
@@ -67,6 +67,7 @@
             :model-value="multiFilterList(query[facet.key])"
             :items="facet.options"
             :label="facet.label"
+            placeholder="Cualquiera"
             :data-testid="`pc-models-${facet.key}`"
             @update:model-value="(value: string[]) => set({ [facet.key]: (value ?? []).join(',') })"
           />
@@ -281,6 +282,10 @@ usePageSeo(() => ({
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .piece-filters > :first-child {
+    grid-column: 1 / -1;
+  }
+  /* «Ordenar» solo en su renglón lo toma entero. */
+  .piece-filters > :last-child:nth-child(even) {
     grid-column: 1 / -1;
   }
 }

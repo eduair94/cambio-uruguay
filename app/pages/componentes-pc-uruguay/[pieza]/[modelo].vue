@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { COMPUTADORAS_PATH, computerUsd } from '~/utils/computadoras'
+import { computerUsd } from '~/utils/computadoras'
 import { PC_BUILDER_PATH, PC_PARTS_PATH } from '~/utils/pcBuilder'
 import { pcComparable, pcMainState } from '~/utils/pcBetter'
 import {

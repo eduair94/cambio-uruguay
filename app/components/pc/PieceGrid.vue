@@ -41,6 +41,7 @@ const onLinkClick = createSpaLinkHandler(path => navigateTo(path))
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--cu-space-3);
   align-items: center;
+  align-content: center;
   height: 100%;
   padding: var(--cu-space-3);
   color: inherit;
@@ -60,10 +61,26 @@ const onLinkClick = createSpaLinkHandler(path => navigateTo(path))
   font-size: var(--cu-font-list);
   font-weight: 700;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 .piece-tile__count {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: var(--cu-font-label);
   line-height: 1.4;
+}
+@media (max-width: 599.98px) {
+  /* El nombre toma el renglón entero: al lado del ícono «Procesadores» no entra. */
+  .piece-tile > .piece-tile__name {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .piece-tile > .piece-tile__count {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: end;
+  }
+  .piece-tile > .v-icon {
+    grid-row: 1;
+  }
 }
 </style>

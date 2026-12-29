@@ -30,9 +30,7 @@
       <template v-else>Sin un precio claro</template>
     </span>
     <span v-if="item.score" class="photo-tiles__meta">Rendimiento {{ item.score }} de 100</span>
-    <span v-if="item.beaten" class="photo-tiles__meta model-tile__beaten"
-      >Hay algo mejor por ese precio</span
-    >
+    <span v-if="item.beaten" class="photo-tiles__meta beaten">Hay algo mejor por ese precio</span>
   </PhotoTiles>
 </template>
 
@@ -87,7 +85,7 @@ const tiles = computed(() =>
 </script>
 
 <style scoped>
-.model-tile__beaten {
+.beaten {
   color: var(--cu-success-ink);
   font-weight: 600;
 }

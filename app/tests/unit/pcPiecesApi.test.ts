@@ -22,7 +22,6 @@ const modelRoute = (await import('../../server/api/computadoras/piezas/[pieza]/[
 const betterRoute = (await import('../../server/api/computadoras/mejor.get')).default
 const offersRoute = (await import('../../server/api/computadoras/ofertas.get')).default
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- la respuesta se mira campo por campo
 const call = async (route: unknown, input: Input): Promise<any> =>
   (route as (event: Input) => Promise<unknown>)(input)
 const failsWith = (route: unknown, input: Input, statusCode: number) =>

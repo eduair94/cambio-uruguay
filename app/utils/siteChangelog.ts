@@ -49,7 +49,7 @@ export const SITE_CHANGES: SiteChange[] = [
     kind: 'nuevo',
     title: 'Placas de video, procesadores y más, por modelo',
     body: 'Abrís la pieza y ves cuántos avisos hay de cada modelo y desde cuánto. Decís cuál mirás y cuánto te piden, y te mostramos si por esa plata hay algo mejor, aunque sea de otra marca.',
-    to: '/componentes-pc-uruguay/placas-de-video',
+    to: '/componentes-pc-uruguay',
   },
   {
     date: '2026-12-27',

@@ -168,7 +168,8 @@ test('says when the same money buys a better one, and when it does not', async (
   await page.setViewportSize({ width: 1440, height: 900 })
   await open(page, CARDS)
   // It opens already answered, with the most advertised one that is beaten.
-  await expect(box(page).getByTestId('pc-better-model').locator('input')).toHaveValue('RTX 3060')
+  const model = box(page).getByTestId('pc-better-model').getByRole('combobox')
+  await expect(model).toHaveValue('RTX 3060')
   await expect(page.getByTestId('pc-better-verdict')).toContainText('Sí')
   const pick = page.getByTestId('pc-better-top')
   await expect(pick).toContainText('RX 7600')
@@ -195,7 +196,7 @@ test('says when the same money buys a better one, and when it does not', async (
   await expect(box(page)).toContainText('Revisá el monto')
 
   // Another model takes its own price.
-  await box(page).getByTestId('pc-better-model').locator('input').fill('rx7600')
+  await model.fill('rx7600')
   await page.getByRole('option', { name: 'RX 7600' }).click()
   await expect(price).toHaveValue('')
   await expect(page.getByTestId('pc-better-verdict')).toContainText('No')

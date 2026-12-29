@@ -78,17 +78,7 @@
           Antes de pagar <b>{{ computerUsd(answer.base.priceUsd) }}</b
           >: la misma está publicada a <b>{{ computerUsd(answer.cheaper.priceUsd) }}</b
           >.
-          <a
-            v-if="cheaperTarget?.href"
-            :href="cheaperTarget.href"
-            target="_blank"
-            rel="nofollow noopener"
-            class="cu-link"
-            >Ver ese aviso</a
-          >
-          <NuxtLink v-else-if="cheaperTarget?.to" :to="localePath(cheaperTarget.to)" class="cu-link"
-            >Ver ese aviso</NuxtLink
-          >
+          <NuxtLink v-if="cheaperLink" v-bind="cheaperLink" class="cu-link">Ver ese aviso</NuxtLink>
         </p>
         <ul
           v-if="bars.length > 1"
@@ -236,9 +226,12 @@ const visit = (pick: PcBetterPick) =>
 const busy = computed(() => pending.value)
 const failed = computed(() => !!error.value || (!!data.value && data.value.status !== 'ok'))
 const answer = computed(() => data.value?.answer ?? null)
-const cheaperTarget = computed(() =>
-  answer.value?.cheaper ? pcOfferTarget(answer.value.cheaper) : null
-)
+const cheaperLink = computed(() => {
+  if (!answer.value?.cheaper) return null
+  const { to, href } = pcOfferTarget(answer.value.cheaper)
+  if (to) return { to: localePath(to) }
+  return href && { to: href, target: '_blank', rel: 'nofollow noopener' }
+})
 const shown = computed(() => {
   const view = answer.value
   return view ? [...view.picks, ...view.used, ...(view.stretch ? [view.stretch] : [])] : []
@@ -303,16 +296,20 @@ const barMax = computed(() => Math.max(...bars.value.map(bar => bar.share)))
 }
 .better-box__price {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 7rem;
   gap: var(--cu-space-2);
   align-items: start;
+}
+/* Dos opciones cortas: siempre una al lado de la otra. */
+.better-box__form .cu-btn-grid {
+  --cu-btn-grid-min: 3rem;
 }
 @media (min-width: 960px) {
   .better-box {
     padding: var(--cu-space-5);
   }
   .better-box__form {
-    grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.2fr) 13rem minmax(0, 1fr);
     align-items: start;
   }
 }

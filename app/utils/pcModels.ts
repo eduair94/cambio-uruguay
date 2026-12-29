@@ -265,7 +265,7 @@ export type PcModelSort = (typeof PC_MODEL_SORTS)[number]['value']
 /** Sólo el procesador y la placa tienen índice de rendimiento. */
 export const pcScoredRole = (role: PcRole): boolean => role === 'cpu' || role === 'gpu'
 export const pcModelSortsOf = (role: PcRole) =>
-  PC_MODEL_SORTS.filter(sort => pcScoredRole(role) || !/^r/.test(sort.value))
+  PC_MODEL_SORTS.filter(sort => pcScoredRole(role) || !sort.value.startsWith('r'))
 
 export interface PcModelsQuery {
   q: string
@@ -287,7 +287,7 @@ export function pcModelsQuery(raw: Record<string, unknown>): PcModelsQuery {
     estado: multiFilterOf(raw.estado, PC_STATES),
     zocalo: text(raw.zocalo)
       .split(',')
-      .filter(value => /^[A-Za-z0-9+]{2,10}$/.test(value))
+      .filter(value => /^[a-z0-9+]{2,10}$/i.test(value))
       .slice(0, 12)
       .join(','),
     ddr: multiFilterOf(raw.ddr, ['ddr5', 'ddr4', 'ddr3']),
@@ -535,8 +535,8 @@ export function pcPieceFaq(piece: PcPiece): FaqItem[] {
       question: '¿De dónde sale el número de rendimiento?',
       answer:
         piece.role === 'gpu'
-          ? 'Es una estimación nuestra, de 1 a 100, según la gama y la generación de la placa. Sirve para ordenar modelos, no para saber a cuántos cuadros anda un juego. Antes de pagar mucho por una diferencia chica, buscá una prueba del juego que te importa.'
-          : 'Es una estimación nuestra, de 1 a 100, según la gama, la generación y los núcleos. Pesa el trabajo con muchos núcleos, así que en juegos la diferencia puede ser menor. Los Ryzen X3D rinden en juegos más de lo que dice el número.',
+          ? 'Es una estimación nuestra, de 1 a 100, según la gama y la generación de la placa. La escala está comprimida: 46 contra 40 es rendir alrededor de 30 % más. Sirve para ordenar modelos, no para saber a cuántos cuadros anda un juego. Antes de pagar mucho por una diferencia chica, buscá una prueba del juego que te importa.'
+          : 'Es una estimación nuestra, de 1 a 100, según la gama, la generación y los núcleos. La escala está comprimida: 46 contra 40 es rendir alrededor de 30 % más. Pesa el trabajo con muchos núcleos, así que en juegos la diferencia puede ser menor. Los Ryzen X3D rinden en juegos más de lo que dice el número.',
     })
   if (['gpu', 'cpu', 'ram', 'storage', 'psu'].includes(piece.role))
     items.push({

@@ -258,7 +258,8 @@ function watchOf(
       out.push({ id: 'psu', watts: facts.needsWatts })
     if (base.condition === 'new' && facts.year && facts.year < PC_GPU_SUPPORTED_FROM)
       out.push({ id: 'old', year: facts.year })
-    if (/^gpu:rtx-/.test(base.key) && !/^gpu:rtx-/.test(offer.slug)) out.push({ id: 'dlss' })
+    if (base.key.startsWith('gpu:rtx-') && !offer.slug.startsWith('gpu:rtx-'))
+      out.push({ id: 'dlss' })
   }
   if (base.role === 'cpu') {
     if (facts.socket && base.facts.socket && facts.socket !== base.facts.socket)
