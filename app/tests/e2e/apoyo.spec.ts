@@ -130,21 +130,23 @@ for (const arm of ['a', 'b'] as const)
         const { steps, errors, notice } = await visit(page, { arm, theme, width })
         await expect(notice).toBeVisible({ timeout: 20_000 })
         await shot(page, `aviso_${arm}_${theme}_${width}`)
-        const box = await notice.evaluate(card => {
-          const inner = [...card.querySelectorAll('button, p, h2')].map(e =>
-            e.getBoundingClientRect()
-          )
-          const own = card.getBoundingClientRect()
-          return {
-            fits:
-              own.left >= 0 && own.right <= window.innerWidth && own.bottom <= window.innerHeight,
-            inside: inner.every(r => r.left >= own.left - 0.5 && r.right <= own.right + 0.5),
-            touch: [...card.querySelectorAll('.apoyo__actions button')].every(
-              b => b.getBoundingClientRect().height >= 44
-            ),
-          }
-        })
-        expect(box).toEqual({ fits: true, inside: true, touch: true })
+        // The dialog scales in: while it does, a 44 px button measures less.
+        const box = () =>
+          notice.evaluate(card => {
+            const inner = [...card.querySelectorAll('button, p, h2')].map(e =>
+              e.getBoundingClientRect()
+            )
+            const own = card.getBoundingClientRect()
+            return {
+              fits:
+                own.left >= 0 && own.right <= window.innerWidth && own.bottom <= window.innerHeight,
+              inside: inner.every(r => r.left >= own.left - 0.5 && r.right <= own.right + 0.5),
+              touch: [...card.querySelectorAll('.apoyo__actions button')].every(
+                b => b.getBoundingClientRect().height >= 44
+              ),
+            }
+          })
+        await expect.poll(box).toEqual({ fits: true, inside: true, touch: true })
         await notice.getByRole('button', { name: 'Ahora no' }).click()
         await expect(notice).toBeHidden()
         expect(steps).toEqual([
