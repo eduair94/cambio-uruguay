@@ -10,6 +10,7 @@ import {
   pcModelIndexable,
   pcModelKey,
   pcModelPath,
+  pcModelMatches,
   pcModelRows,
   pcModelsFiltered,
   pcModelSortsOf,
@@ -218,5 +219,32 @@ describe('lo demás de la página', () => {
       }
       for (const item of pcPieceFaq(row)) expect(item.answer.length).toBeLessThanOrEqual(330)
     }
+  })
+})
+
+describe('la búsqueda de un modelo', () => {
+  it.each([
+    ['NVIDIA RTX 3060', 'geforce rtx 3060'],
+    ['NVIDIA RTX 3060', 'placa de video RTX3060 12 GB'],
+    ['AMD RX 580', 'radeon rx-580 8gb'],
+    ['AMD Ryzen 5 5600X', 'r5 5600x'],
+    ['AMD Ryzen 5 5600X', 'ryzen5600x'],
+    ['AMD R9 380', 'r9 380'],
+    ['Intel Core i5-12400F', 'procesador intel i5 12400'],
+    ['16 GB DDR4', 'memoria ram 16gb ddr4'],
+    ['SSD 480–512 GB', 'ssd 480gb'],
+    ['SSD NVMe 1 TB', 'nvme 1 tb'],
+    ['Fuente 650 W', 'fuente 650 watts'],
+  ])('«%s» se encuentra con «%s»', (label, search) => {
+    expect(pcModelMatches(label, search)).toBe(true)
+  })
+  it.each([
+    ['NVIDIA RTX 3060', 'rtx 4060'],
+    ['NVIDIA RTX 3060', 'rx 3060 xt'],
+    ['16 GB DDR4', '8gb ddr4'],
+    ['SSD NVMe 1 TB', 'ssd 512gb'],
+    ['AMD Ryzen 5 5600X', 'r7 5600x'],
+  ])('«%s» no aparece con «%s»', (label, search) => {
+    expect(pcModelMatches(label, search)).toBe(false)
   })
 })

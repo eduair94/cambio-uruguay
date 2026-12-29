@@ -312,13 +312,30 @@ const squash = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '')
 
+/** Lo que se escribe al lado del modelo y no dice cuál es: «placa de video geforce rtx 3060». */
+const NOT_THE_MODEL = new Set(
+  `placa placas tarjeta tarjetas video grafica graficas gpu geforce radeon procesador procesadores
+   micro cpu memoria memorias ram disco discos fuente fuentes mother placamadre cooler de para pc`.split(
+    /\s+/
+  )
+)
+
 /** Todas las palabras de la búsqueda están en el nombre. */
 export function pcModelMatches(label: string, search: string): boolean {
-  const name = squash(label)
-  return search
+  // «480–512 GB» son los dos tamaños.
+  const name = squash(label.replace(/(\d+)–(\d+) GB/g, '$1 GB $2 GB'))
+  const words = search
+    .replace(/(\d)\s+(gb|tb|w)\b/gi, '$1$2')
+    .replace(/(\d)\s*watts?\b/gi, '$1w')
+    .replace(/\bryzen(?=\d{4})/gi, 'ryzen ')
     .split(/\s+/)
     .map(squash)
-    .every(word => name.includes(word))
+  return words.every(word => {
+    if (name.includes(word) || NOT_THE_MODEL.has(word)) return true
+    // El modelo de una placa reúne todas sus memorias: «12gb» no lo descarta.
+    if (/^\d+gb$/.test(word)) return !/\d(?:gb|tb)/.test(name)
+    return /^r[3579]$/.test(word) && name.includes(`ryzen${word[1]}`)
+  })
 }
 
 type PcModelFacet = 'marca' | 'estado' | 'zocalo' | 'ddr'

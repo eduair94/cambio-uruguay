@@ -146,8 +146,12 @@ const condition = ref(props.initial.condition)
 const amount = ref<number | null>(null)
 const currency = ref<'USD' | 'UYU'>('USD')
 
-const options = computed(() => props.models.map(row => ({ title: row.name, value: row.key })))
-const matches = (title: string, search: string) => pcModelMatches(title, search)
+const options = computed(() =>
+  props.models.map(row => ({ title: row.name, value: row.key, label: row.label }))
+)
+// Contra el nombre con la marca: «nvidia 3060» también es una búsqueda.
+const matches = (title: string, search: string, item?: { raw: { label: string } }) =>
+  pcModelMatches(item?.raw.label ?? title, search)
 const model = computed(() => props.models.find(row => row.key === key.value) ?? null)
 const cheapest = computed(() => model.value?.[condition.value].fromUsd ?? null)
 
