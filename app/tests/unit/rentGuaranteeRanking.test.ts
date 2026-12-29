@@ -105,6 +105,20 @@ describe('¿me la darían?', () => {
       status: 'no',
       reason: 'Es para hogares que ganan hasta 100 UR',
     })
+    // The young people's programme has no minimum pay: never a flat no.
+    expect(
+      guaranteeFit(get('fga'), { ...person, rent: 10_000, income: 26_000 }, 1_900)
+    ).toMatchObject({ status: 'consultar', reason: expect.stringMatching(/18 y 29/) })
+  })
+
+  it('un sueldo alto deja más en IRPF: quien gana justo lo que pide no recibe un «no»', () => {
+    // Take-home of a nominal of 150.000 and 200.000, from the site's payroll calculator.
+    expect(guaranteeFit(get('anda'), { ...person, rent: 60_000, income: 102_295 }).status).toBe(
+      'consultar'
+    )
+    expect(guaranteeFit(get('anda'), { ...person, rent: 80_000, income: 130_498 }).status).toBe(
+      'consultar'
+    )
   })
 
   it('una jubilación no se infla como un sueldo, y FIDECIU le toma el 30 %', () => {

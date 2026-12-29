@@ -53,7 +53,7 @@ export const GUARANTEE_COPY: Readonly<Record<GuaranteeId, GuaranteeCopy>> = Obje
     cons: [
       'No es para cualquiera: si tu empresa no está inscripta, no entrás.',
       'El trámite es con agenda y suele llevar más días que una aseguradora.',
-      'Al dueño también le cobran la comisión, y muchos la evitan por lo que paga de roturas.',
+      'Al dueño también le cobran la comisión. En Reddit, algunos dicen que la evitan por lo que paga de roturas.',
     ],
     requirements: [
       { who: 'Funcionario público', what: '6 meses de antigüedad' },

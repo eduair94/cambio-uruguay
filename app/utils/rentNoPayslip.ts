@@ -120,7 +120,7 @@ export const GUARANTEE_OPTIONS: readonly GuaranteeOption[] = Object.freeze([
       'Inscripción y los últimos tres recibos pagos de BPS y de DGI.',
       'Garante o depósito.',
     ],
-    cost: 'Consultar con ANDA: la ficha pública no publica el costo para esta categoría.',
+    cost: 'El precio general es el 3 % del alquiler por mes más la cuota de socio ($ 831 en su simulador, diciembre de 2026). No publica si cambia para independientes.',
     ceiling: 'El alquiler no puede superar el 40 % de tu ingreso nominal.',
     sources: [
       {

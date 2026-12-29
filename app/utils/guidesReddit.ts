@@ -1067,7 +1067,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿La Contaduría es sólo para funcionarios públicos?',
-        a: 'No. También pueden usarla los jubilados y pensionistas y los empleados de empresas privadas inscriptas en el registro del Servicio de Garantía de Alquileres, en todos los casos con 6 meses de antigüedad. Lo que no admite, según lo publicado, son los trabajadores independientes: para ellos quedan ANDA, FIDECIU o un seguro de fianza.',
+        a: 'No. También pueden usarla los jubilados y pensionistas, y los empleados de empresas privadas inscriptas en el registro del Servicio de Garantía de Alquileres. A los empleados les piden 6 meses de antigüedad. Lo que no admite, según lo publicado, son los trabajadores independientes: para ellos quedan ANDA, FIDECIU o un seguro de fianza.',
       },
       {
         q: '¿Qué garantía aprueba más rápido?',

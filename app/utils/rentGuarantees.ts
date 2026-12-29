@@ -510,10 +510,10 @@ export const incomeWithoutShare = ({ homeIncomeUr }: RentGuarantee): string =>
 /**
  * What part of the pay before deductions reaches the pocket. `most` never makes anyone look richer
  * than they are: an employee leaves at least 18 % in BPS and FONASA, and a pensioner or an
- * independent may leave almost nothing. Between `most` and `least` only the payslip can tell.
+ * independent may leave almost nothing. `least` is a high pay with its IRPF. Between `most` and `least` only the payslip can tell.
  */
 const NET_OF_NOMINAL = {
-  empleado: { most: 0.82, least: 0.7 },
+  empleado: { most: 0.82, least: 0.6 },
   otro: { most: 1, least: 0.9 },
 } as const
 
@@ -568,8 +568,9 @@ export function guaranteeFit(
   if (urValue && homeIncomeUr && income !== null) {
     if (income > homeIncomeUr.max * urValue)
       return no(`Es para hogares que ganan hasta ${homeIncomeUr.max} UR`)
+    // Young people (18 to 29) have a programme of their own, without that minimum.
     if (income < homeIncomeUr.min * urValue)
-      return no(`El hogar tiene que ganar al menos ${homeIncomeUr.min} UR`)
+      return ask(`Con menos de ${homeIncomeUr.min} UR, sólo si tenés entre 18 y 29 años`)
   }
   if (inClearing && item.clearing === 'rechaza') return no('No acepta a nadie en el clearing')
 

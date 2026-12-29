@@ -138,7 +138,10 @@ const stats = computed(() => {
 const opinionStats = computed(() => {
   if (!page.value) return []
   const { reddit, google } = page.value.guarantee
-  const note = `De ${page.value.opinions} opiniones en Reddit, sin los dueños`
+  const note =
+    page.value.opinions === 1
+      ? 'Una sola opinión en Reddit'
+      : `De ${page.value.opinions} opiniones en Reddit, sin los dueños`
   return [
     ...(page.value.opinions
       ? [
