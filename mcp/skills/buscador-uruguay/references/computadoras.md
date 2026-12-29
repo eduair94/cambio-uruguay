@@ -13,6 +13,8 @@
 2. `get_used_computer` de las 2-3 finalistas: precio de cada pieza y mediana de máquinas iguales.
 3. Si ya tiene equipo: `computer_part_prices("16 GB DDR4 SO-DIMM")` y `search_used_computers(kind="ram")`.
 4. `search_used_computers` para un modelo o un filtro exacto; `find_computer_opportunities` para gangas.
+5. «¿Corre tal juego?»: `can_computer_run_game(key, game)` sobre un aviso; para buscar las que lo corren,
+   `search_used_computers(games=[…])`. Es una estimación con los requisitos publicados, no cuadros por segundo.
 
 ## Cómo leer los datos
 

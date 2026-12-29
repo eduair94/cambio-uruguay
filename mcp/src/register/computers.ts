@@ -1,8 +1,9 @@
-// Used-computer toolset (computadoras): 5 tools over the used-computer directory of
+// Used-computer toolset (computadoras): 6 tools over the used-computer directory of
 // cambio-uruguay.com and its table of part prices.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { canComputerRunGame } from "../computers/games.js";
 import { computerPartPrices } from "../computers/parts.js";
 import { MACHINE_KINDS, PURPOSES, recommendUsedComputer } from "../computers/recommend.js";
 import { findComputerOpportunities, getUsedComputer, searchUsedComputers } from "../computers/search.js";
@@ -11,7 +12,7 @@ import type { SiteApi } from "../site.js";
 import { READ_ONLY } from "./annotations.js";
 import { DEPARTMENTS } from "./departments.js";
 
-export const COMPUTER_TOOLS = ["recommend_used_computer", "search_used_computers", "find_computer_opportunities", "get_used_computer", "computer_part_prices"] as const;
+export const COMPUTER_TOOLS = ["recommend_used_computer", "search_used_computers", "find_computer_opportunities", "get_used_computer", "can_computer_run_game", "computer_part_prices"] as const;
 
 const PART_KINDS = ["gpu", "cpu", "ram", "storage", "motherboard", "psu", "combo"] as const;
 const PART_ROLES = ["cpu", "gpu", "ram", "storage", "motherboard", "psu", "case"] as const;
@@ -69,6 +70,8 @@ export function registerComputers(server: McpServer, site: SiteApi): void {
         priceMaxUsd: priceMaxUsd(),
         department: department(),
         source: source(),
+        games: z.array(z.string().min(2).max(80)).min(1).max(6).optional().describe('Juegos que tiene que correr, todos: ["Resident Evil 4", "GTA V"].'),
+        gamesRecommended: z.boolean().optional().describe("Con games: que llegue a los requisitos recomendados, no sólo a los mínimos."),
         noDeclaredFaults: z.boolean().optional().describe("Excluir los que declaran una falla."),
         onlyOpportunities: z.boolean().optional().describe("Sólo los que piden bastante menos que su referencia."),
         sinceDays: z.number().int().min(1).max(30).optional().describe("Publicados en los últimos N días."),
@@ -115,6 +118,23 @@ export function registerComputers(server: McpServer, site: SiteApi): void {
       annotations: READ_ONLY,
     },
     safe((input) => getUsedComputer(site, input))
+  );
+
+  server.registerTool(
+    "can_computer_run_game",
+    {
+      title: "¿Esta computadora corre este juego?",
+      description:
+        "Compara un aviso de computadora usada con los requisitos que publica cada juego (Steam o su editor): si llega a lo recomendado, a lo mínimo o no llega, por qué pieza y qué pide el juego. " +
+        "Sirve también con el nombre de una saga ('Resident Evil'): contesta por cada juego. Es una estimación, no dice cuadros por segundo.",
+      inputSchema: {
+        key: z.string().min(3).max(300).describe('key de las otras tools ("fb-123…", "ml-MLU123…") o URL de la ficha en cambio-uruguay.com.'),
+        game: z.string().min(2).max(80).describe('Juego o saga: "Resident Evil", "GTA V", "Counter-Strike 2".'),
+        limit: z.number().int().min(1).max(20).optional().describe("Cuántos juegos de la saga (default 8)."),
+      },
+      annotations: READ_ONLY,
+    },
+    safe((input) => canComputerRunGame(site, input))
   );
 
   server.registerTool(

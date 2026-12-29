@@ -251,3 +251,50 @@ describe("reglas que no se pasan de largo", () => {
     expect(performance.now() - start).toBeLessThan(1500);
   });
 });
+
+describe("la memoria de la placa", () => {
+  // fb-1917117999317897, como lo escribió el vendedor: la ficha mostraba la placa sin sus 6 GB.
+  const REAL = "Procesador: Ryzen 7 3700x\nGráfica: RTX EVGA 2060 6gb\nRam: 32gb ddr4\nTiene mucho potencial de upgrade, ejemplo R7 5800x3d, rtx 3070";
+
+  it("la marca entre la serie y el número no corta la lectura", () => {
+    const { gpu } = read("Pc gamer Ryzen 7 RTX 2060", REAL);
+    expect(gpu).toMatchObject({ model: "RTX 2060", vramGb: 6 });
+    expect(gpu).not.toHaveProperty("vramInferred");
+  });
+
+  it("lo que se le podría poner no es lo que tiene, ni la placa ni el procesador", () => {
+    const specs = read("Pc gamer", REAL);
+    expect(specs.gpu).toMatchObject({ model: "RTX 2060", vramGb: 6 });
+    expect(specs.cpu?.model).toBe("3700X");
+  });
+
+  it("una mejora ya puesta sí es lo que tiene", () => {
+    for (const text of [
+      "PC gamer con mejoras como RTX 3060 12gb",
+      "Vendo pc con upgrade, tipo RTX 3060 12gb",
+      "Pc armada para gaming con mejoras como RTX 3060 12gb",
+      "Puede con todo, con mejoras como RTX 3060 12gb",
+      "La acabo de actualizar con piezas como Ryzen 5 5600 y RTX 3060 12gb",
+    ])
+      expect(read("Pc gamer", text).gpu, text).toMatchObject({ model: "RTX 3060", vramGb: 12 });
+    for (const text of ["Se puede ampliar, por ejemplo RTX 3060 12gb", "Opción de upgrade a futuro como RTX 3060 12gb"])
+      expect(read("Pc gamer", text).gpu?.model, text).not.toBe("RTX 3060");
+    for (const idea of ["Mucho potencial de upgrade, por ejemplo una RTX 3070", "Potencial de upgrade, ejemplo placa RTX 3070", "Upgrade futuro ejemplo RTX 3070", "Lista para mejorar, como una RTX 3070"])
+      expect(read("Pc gamer", `Ryzen 5 3600, RX 6600 8gb. ${idea}`).gpu, idea).toMatchObject({ model: "RX 6600", vramGb: 8 });
+  });
+
+  it("un modelo que salió con una sola memoria la tiene aunque el aviso no la diga", () => {
+    expect(read("Pc Gamer Ryzen 5 5600 RTX 3070 16gb ram ssd 1tb").gpu).toMatchObject({ vramGb: 8, vramInferred: true, slug: "gpu:rtx-3070", label: "NVIDIA RTX 3070" });
+    expect(read("Notebook Lenovo Legion i7 RTX 3060 16gb ram").gpu).toMatchObject({ mobile: true, vramGb: 6, vramInferred: true });
+  });
+
+  it("de uno que salió con varias no se elige: queda el piso", () => {
+    const { gpu } = read("Pc Gamer i5 10400f RTX 3060 16gb ram ssd 480gb");
+    expect(gpu).toMatchObject({ vramGb: null, vramFloorGb: 8, slug: "gpu:rtx-3060" });
+    expect(gpu).not.toHaveProperty("vramInferred");
+  });
+
+  it("en una placa suelta no se supone", () => {
+    expect(read("Placa de video RTX 3070 Asus").gpu).toMatchObject({ vramGb: null });
+  });
+});

@@ -5,13 +5,12 @@ import { connectDb } from '../../utils/db'
 import { readComputerPreview } from '../../utils/computadorasPreview'
 import { withDirectoryTotals, withFacebookComparables } from '../../utils/listingComparables'
 import { pcData } from '../../utils/pcData'
+import { computerMatchOf } from '../../utils/pcGames'
 import {
   COMPUTER_FRESH_DAYS_FALLBACK,
   COMPUTER_META_ID,
   COMPUTER_ROW_PROJECTION,
   computerAvisoSlugValid,
-  computerMatch,
-  computerNormalizeQuery,
 } from '../../../utils/computadoras'
 import type {
   ComputerPublicComparableGroup,
@@ -38,8 +37,8 @@ async function directoryTotal({ path, query }: ComparablesDirectory): Promise<nu
     .maxTimeMS(5_000)
     .lean()) as unknown as ComputerPublicMetaDoc | null
   return ComputerCatalogModel.countDocuments(
-    computerMatch(
-      computerNormalizeQuery(query),
+    await computerMatchOf(
+      query,
       new Date().toISOString().slice(0, 10),
       doc?.meta?.freshDays ?? COMPUTER_FRESH_DAYS_FALLBACK
     )

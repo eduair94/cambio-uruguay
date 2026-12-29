@@ -10,6 +10,7 @@ import { findPropertyOpportunities } from "../dist/rentals/opportunities.js";
 import { searchUsedCars } from "../dist/cars/search.js";
 import { carDeclaredRisks, carMarketReport, carModelPrices, findCarOpportunities, getCar } from "../dist/cars/market.js";
 import { findComputerOpportunities, getUsedComputer, searchUsedComputers } from "../dist/computers/search.js";
+import { canComputerRunGame } from "../dist/computers/games.js";
 import { computerPartPrices } from "../dist/computers/parts.js";
 import { recommendUsedComputer } from "../dist/computers/recommend.js";
 import { listDirectories, searchProducts } from "../dist/products/search.js";
@@ -73,6 +74,8 @@ await run("recommend_used_computer study, pesos", () => recommendUsedComputer(si
 await run("recommend_used_computer gaming, big pool", () => recommendUsedComputer(site, { purpose: "gaming", budgetUsd: 1500, limit: 3 }));
 const computerKey = results["recommend_used_computer server"]?.data.items?.[0]?.key;
 if (computerKey) await run("get_used_computer", () => getUsedComputer(site, { key: computerKey }));
+if (computerKey) await run("can_computer_run_game", () => canComputerRunGame(site, { key: computerKey, game: "Resident Evil" }));
+await run("search_used_computers games", () => searchUsedComputers(site, { games: ["Resident Evil 4"], limit: 3 }));
 await run("search_used_computers", () => searchUsedComputers(site, { gpu: "NVIDIA RTX 3060", ramMinGb: 16, limit: 3 }));
 await run("search_used_computers cpu", () => searchUsedComputers(site, { cpu: "Ryzen 5 5600G", sort: "price_asc", limit: 3 }));
 await run("find_computer_opportunities", () => findComputerOpportunities(site, { kind: "computadoras", limit: 3 }));

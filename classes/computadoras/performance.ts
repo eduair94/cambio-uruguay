@@ -282,7 +282,12 @@ const GPU_DESKTOP: Record<string, number> = {
   "arc-a310": 3200, "arc-a380": 4300, "arc-a580": 10500, "arc-a750": 11500, "arc-a770": 12800, "arc-b570": 12500, "arc-b580": 14400,
   "radeon-r7-240": 300, "radeon-r7-250": 500, "radeon-r7-260x": 1000, "radeon-r7-360": 1100, "radeon-r7-370": 1600,
   "radeon-r9-270": 1700, "radeon-r9-270x": 1900, "radeon-r9-280": 2400, "radeon-r9-280x": 2700, "radeon-r9-290": 3800, "radeon-r9-290x": 4100,
-  "radeon-r9-380": 2700, "radeon-r9-390": 4300,
+  "radeon-r9-380": 2700, "radeon-r9-380x": 2900, "radeon-r9-390": 4300, "radeon-r9-390x": 4500, "radeon-r9-fury": 4900, "radeon-r9-furyx": 5200, "radeon-r9-nano": 4900,
+  "radeon-r7-265": 1500, "radeon-r9-285": 2600,
+  "radeon-4670": 200, "radeon-4850": 480, "radeon-4870": 600, "radeon-5450": 80, "radeon-5570": 230, "radeon-5670": 330, "radeon-5750": 520, "radeon-5770": 620,
+  "radeon-5850": 900, "radeon-5870": 1050, "radeon-6450": 100, "radeon-6570": 270, "radeon-6670": 400, "radeon-6750": 570, "radeon-6770": 650, "radeon-6790": 800,
+  "radeon-6850": 950, "radeon-6870": 1100, "radeon-6950": 1250, "radeon-6970": 1400, "radeon-7750": 600, "radeon-7770": 850, "radeon-7790": 1100,
+  "radeon-7850": 1400, "radeon-7870": 1700, "radeon-7950": 1950, "radeon-7970": 2200,
 };
 /** Las de notebook, que rinden menos que la de escritorio del mismo nombre (y las que sólo existen ahí). */
 const GPU_MOBILE: Record<string, number> = {
@@ -316,6 +321,9 @@ function dedicatedLevel(gpu: Gpu): Level {
   if (!slug) return guess(GPU_FLOOR);
   const desktop = GPU_DESKTOP[slug];
   const mobile = GPU_MOBILE[slug];
+  // «RX 6600M»: la de notebook de una RX que la tabla sí tiene.
+  const sibling = gpu.mobile ? GPU_DESKTOP[slug.replace(/^(rx-\d{4})m$/, "$1")] : undefined;
+  if (!mobile && !desktop && sibling) return exact(sibling * 0.85);
   if (gpu.mobile) return mobile ? exact(mobile) : desktop ? exact(desktop * 0.85) : guess(gpuFamilyGuess(slug));
   return desktop ? exact(desktop) : mobile ? exact(mobile) : guess(gpuFamilyGuess(slug));
 }
@@ -436,6 +444,9 @@ export function gpuIndexOf(gpu: Gpu): number | null {
   const level = dedicatedLevel(gpu);
   return level.approx ? null : toIndex(level.raw, GPU_REF);
 }
+
+/** Un puntaje gráfico crudo en la misma escala de 1 a 100. */
+export const gpuRawIndex = (raw: number): number => toIndex(raw, GPU_REF);
 
 /** Los gráficos que trae el procesador de escritorio, o null si sin placa no da imagen. */
 export function integratedIndexOf(cpu: Cpu): number | null {

@@ -49,6 +49,7 @@ import { TransportSnapshotModel } from "../../classes/models/TransportSnapshot";
 import { ComputerCatalogModel } from "../../classes/models/ComputerCatalog";
 import { ComputerComparableModel } from "../../classes/models/ComputerComparable";
 import { ComputerMetaModel } from "../../classes/models/ComputerMeta";
+import { PcGameModel } from "../../classes/models/PcGame";
 import { ComputerPartModel } from "../../classes/models/ComputerPart";
 import { ComputerPartOfferModel } from "../../classes/models/ComputerPartOffer";
 import { ContenedorListingModel } from "../../classes/models/ContenedorListing";
@@ -487,6 +488,9 @@ describe("app-Mongo schema parity", () => {
     expect(Object.keys(ComputerComparableModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerComparable")).sort());
     expect(ComputerComparableModel.collection.name).toBe("computercomparables");
     expect(appModel("ComputerComparable")).toContain("'computercomparables'");
+    expect(Object.keys(PcGameModel.schema.obj).sort()).toEqual(appFields(appModel("PcGame")).sort());
+    expect(PcGameModel.collection.name).toBe("pcgames");
+    expect(appModel("PcGame")).toContain("'pcgames'");
     expect(Object.keys(ComputerMetaModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerMeta")).sort());
     expect(ComputerMetaModel.collection.name).toBe("computermetas");
     expect(appModel("ComputerMeta")).toContain("'computermetas'");

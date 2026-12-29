@@ -115,6 +115,7 @@ import {
   type ListingAlertSource,
   type Row,
 } from './listingAlertKit'
+import { computerMatchOf } from './pcGames'
 import { equiparProductosMeta, movilidadProductosMeta } from './retailMeta'
 
 /** Every id of these directories: `ml:MLU123`, `fb-123`, `store:kroser:42`. Never the `~` of an event. */
@@ -139,7 +140,7 @@ interface Goods {
     filters: Record<string, string>,
     now: number,
     freshDays: number
-  ) => Record<string, unknown>
+  ) => Record<string, unknown> | Promise<Record<string, unknown>>
   /** …and in memory, for the directories that filter there. */
   keep?: (row: Row, filters: Record<string, string>) => boolean
   freshDays: number
@@ -174,7 +175,8 @@ function goods(directory: Goods): ListingAlertSource {
     match: async (filters, keys, now) => {
       const meta = await directory.meta()
       if (!meta) throw new Error(`${prefix} catalogue is unavailable`)
-      const where = directory.where(filters, now, Number(meta.freshDays) || directory.freshDays)
+      const freshDays = Number(meta.freshDays) || directory.freshDays
+      const where = await directory.where(filters, now, freshDays)
       const rows = (await model
         .find({ $and: [where, { [key]: { $in: keys } }] })
         .select(directory.projection)
@@ -281,7 +283,7 @@ const retail = (
     meta: () => Promise<{ generatedAt: string | null }>
   }
 ): ListingAlertSource => {
-  const where: Goods['where'] = (filters, now) =>
+  const where = (filters: Record<string, string>, now: number) =>
     equiparProductosMatch(equiparProductosNormalize(filters, vertical), equiparProductosCutoff(now))
   return goods({
     ...directory,
@@ -289,7 +291,7 @@ const retail = (
     published: now => ({ ...PUBLISHED, lastSeen: { $gte: equiparProductosCutoff(now) } }),
     projection: EQUIPAR_PRODUCTOS_PROJECTION,
     where,
-    criteria: filters => where(filters, 0, 0),
+    criteria: filters => where(filters, 0),
     freshDays: 0,
     // `sync_equipar.ts` and `sync_movilidad.ts` save the run first and the adverts after it.
     settleMs: 15 * 60_000,
@@ -306,8 +308,14 @@ const retail = (
   })
 }
 
-const computerWhere: Goods['where'] = (filters, now, freshDays) =>
-  computerMatch(computerNormalizeQuery(filters), day(now), freshDays)
+const computerCriteria: Goods['criteria'] = filters => {
+  const query = computerNormalizeQuery(filters)
+  const match = computerMatch(query, day(0), 1)
+  // What a game asks for lives in the database; which facts it looks at does not.
+  return query.juego
+    ? { $and: [match, { 'cpu.slug': 1, gpuModel: 1, 'gpu.vramGb': 1, ramGb: 1 }] }
+    : match
+}
 
 export type GoodsAlertKind = Exclude<
   ListingAlertKind,
@@ -321,8 +329,8 @@ export const GOODS_ALERT_SOURCES: Record<GoodsAlertKind, ListingAlertSource> = {
     key: 'slug',
     meta: computerMeta,
     projection: COMPUTER_ROW_PROJECTION,
-    where: computerWhere,
-    criteria: filters => computerWhere(filters, 0, 1),
+    where: (filters, now, freshDays) => computerMatchOf(filters, day(now), freshDays),
+    criteria: computerCriteria,
     freshDays: COMPUTER_FRESH_DAYS_FALLBACK,
     marks: COMPUTER_MARKS,
     facts: raw => {

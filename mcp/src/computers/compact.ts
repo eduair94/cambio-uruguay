@@ -17,6 +17,8 @@ export interface RawCpu {
 export interface RawGpu {
   label?: string;
   vramGb?: number | null;
+  /** Not in the advert: the only memory that model was sold with. */
+  vramInferred?: boolean;
   integrated?: boolean;
   year?: number | null;
 }
@@ -135,6 +137,12 @@ export function storageText(storage: RawComputer["storage"]): string | undefined
   return drives.map((d) => `${d.type && d.type !== "unknown" ? d.type.toUpperCase() : "disco"} ${capacity(d.gb!)}`).join(" + ");
 }
 
+/** «NVIDIA RTX 2060 6 GB»; «≈» when the advert does not say the memory and the model only had one. */
+function gpuText(gpu: RawGpu | null | undefined): string | undefined {
+  if (!gpu?.vramGb || !gpu.label || /\d\s*gb/i.test(gpu.label)) return gpu?.label;
+  return `${gpu.label} ${gpu.vramInferred ? "≈" : ""}${gpu.vramGb} GB`;
+}
+
 export function compactComputer(c: RawComputer) {
   const ram = ramOf(c);
   return compact({
@@ -151,7 +159,7 @@ export function compactComputer(c: RawComputer) {
     ramGb: ram,
     ramType: ram !== undefined ? c.ramType?.toUpperCase() : undefined,
     storage: storageText(c.storage),
-    gpu: c.gpuDedicated ? c.gpu?.label : undefined,
+    gpu: c.gpuDedicated ? gpuText(c.gpu) : undefined,
     screenInches: c.screenInches ?? undefined,
     includesMonitor: c.includes?.monitor || undefined,
     condition: CONDITION_LABEL[c.condition ?? ""],

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { ComputerAvisoResponse } from '../../utils/computadoras'
+import { pcGameVerdict } from '../../utils/pcGames'
+import { PC_GAMES } from './support/pcGames'
 
 // La ficha de una computadora usada (pages/computadoras-usadas-uruguay/aviso/[slug].vue) y el
 // renglón de arriba que comparte con autos, motos y viviendas (components/listing/Topbar.vue): el
@@ -137,6 +139,16 @@ async function openAdvert(page: Page, theme: 'light' | 'dark') {
   ])
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
   await page.route('**/api/computadoras/aviso/**', route => route.fulfill({ json: ANSWER }))
+  await page.route(
+    url => url.pathname === '/api/computadoras/juegos',
+    route =>
+      route.fulfill({
+        json: {
+          status: 'ok',
+          items: PC_GAMES.map(game => ({ ...game, verdict: pcGameVerdict(ANSWER.computer, game) })),
+        },
+      })
+  )
   await page.route('**/api/facebook/aviso/**', route =>
     route.fulfill({
       json: {
@@ -260,6 +272,42 @@ for (const [width, theme] of [
       await page.screenshot({
         path: test.info().outputPath(`ficha-${width}-${theme}.png`),
         fullPage: true,
+      })
+    }
+  })
+}
+
+for (const [width, theme] of [
+  [360, 'dark'],
+  [740, 'light'],
+  [1280, 'light'],
+] as const) {
+  test(`«¿Corre tu juego?» (${width}px, ${theme})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openAdvert(page, theme)
+    const section = page.getByTestId('pc-games')
+    await section.scrollIntoViewIfNeeded()
+    const rows = section.locator('.v-expansion-panel')
+    await expect(rows).toHaveCount(PC_GAMES.length)
+    const states = section.locator('[data-state]')
+    expect(await states.evaluateAll(all => all.map(chip => chip.dataset.state))).toEqual([
+      'rec',
+      'min',
+      'no',
+    ])
+    // El porqué y los requisitos, adentro del renglón que se abre.
+    await rows.nth(1).getByRole('button').click()
+    await expect(rows.nth(1).locator('table')).toContainText('RTX 4070')
+    await expect(rows.nth(1)).toContainText('No llega a lo recomendado por:')
+    await expect(rows.nth(1)).toContainText('El juego no lo escribe de un modo comparable:')
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+    if (SHOTS) {
+      await page.waitForTimeout(500)
+      await section.screenshot({
+        path: test.info().outputPath(`juegos-${width}-${theme}.png`),
       })
     }
   })

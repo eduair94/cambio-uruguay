@@ -258,6 +258,7 @@ export const TOOL_STATUS: Record<string, string> = {
   search_used_computers: 'Buscando computadoras usadas',
   find_computer_opportunities: 'Buscando oportunidades de computadoras',
   get_used_computer: 'Abriendo la ficha de la computadora',
+  can_computer_run_game: 'Comparando con los requisitos del juego',
   computer_part_prices: 'Mirando precios de componentes',
   search_products: 'Buscando productos',
   plan_home_setup: 'Armando la canasta para equipar la casa',

@@ -64,6 +64,13 @@ describe('a short link keeps the whole search', () => {
 })
 
 describe('what the preview of a short link says', () => {
+  it('never repeats a free text parameter under the name of the site', () => {
+    const { description } = sharedLinkText(
+      '/computadoras-usadas-uruguay?juego=texto-de-cualquiera&priceMax=30000'
+    )
+    expect(description).not.toMatch(/cualquiera/i)
+  })
+
   it('names the body type and every other closed filter', () => {
     expect(
       sharedLinkText(`${CARS}?body=suv&kmMax=50000&priceMax=25000&yearMin=2022`).description

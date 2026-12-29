@@ -90,6 +90,7 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
         what: 'las que piden bastante menos que su referencia',
       },
       { name: 'get_used_computer', what: '¿está cara? pieza por pieza y contra iguales' },
+      { name: 'can_computer_run_game', what: '¿corre tal juego? contra sus requisitos' },
       { name: 'computer_part_prices', what: 'cuánto sale cada componente, nuevo y usado' },
     ],
   },

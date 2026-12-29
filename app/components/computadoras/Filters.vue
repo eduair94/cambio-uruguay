@@ -94,6 +94,36 @@
       search
       data-testid="filtro-placa"
     />
+    <!-- Los requisitos los publica cada juego: se pide que lleguen todas las piezas, y un aviso que no
+         dice alguna queda afuera. -->
+    <DirectoryManySelect
+      v-model="draft.juego"
+      :items="gameItems"
+      :loading="games.pending.value"
+      :no-data-text="games.empty.value"
+      label="Juegos que corre"
+      placeholder="Ej.: Resident Evil 4"
+      search
+      no-filter
+      data-testid="filtro-juego"
+      @update:search="games.search.value = $event ?? ''"
+      @update:focused="focused => focused && games.start()"
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Juegos que corre"
+          text="Compara lo que declara el aviso con los requisitos que publica cada juego. Es una estimación: no dice a cuántos cuadros por segundo. Si pedís lo recomendado y un juego no lo publica, vale su mínimo"
+        />
+      </template>
+    </DirectoryManySelect>
+    <VCheckbox
+      v-if="draft.juego.length"
+      v-model="draft.juegoNivel"
+      label="Que llegue a lo recomendado"
+      density="compact"
+      hide-details
+      data-testid="filtro-juego-recomendado"
+    />
     <VCheckbox
       v-model="draft.dedicada"
       label="Sólo con placa de video dedicada"
@@ -301,6 +331,7 @@ import {
   COMPUTER_VRAM_STEPS,
   computerGbLabel,
   computerNormalizeQuery,
+  computerSlugTitle,
   type ComputerFacet,
   type ComputerFacets,
   type ComputerQuery,
@@ -334,6 +365,8 @@ const toDraft = (query: ComputerQuery) => ({
   familia: multiFilterList(query.familia),
   cpuAnio: text(query.cpuAnio),
   gpu: multiFilterList(query.gpu),
+  juego: multiFilterList(query.juego),
+  juegoNivel: query.juegoNivel === 'rec',
   dedicada: query.dedicada,
   ramMin: text(query.ramMin),
   ssd: query.ssd,
@@ -457,6 +490,19 @@ const cpuYearItems = [
     .map(year => ({ title: `Procesador de ${year} o más nuevo`, value: String(year) })),
 ]
 const gpuItems = computed(() => facet(props.facets.gpuModels))
+const games = usePcGames()
+/** Los encontrados y los ya elegidos, que si no perderían su nombre al buscar otro. */
+const gameItems = computed(() => {
+  const chosen = draft.juego.map(slug => ({
+    value: slug,
+    title:
+      games.names.get(slug) ??
+      props.facets.games?.find(game => game.value === slug)?.label ??
+      computerSlugTitle(slug),
+  }))
+  const found = games.items.value.filter(game => !draft.juego.includes(game.slug))
+  return [...chosen, ...found.map(game => ({ value: game.slug, title: game.name }))]
+})
 const ramItems = computed(() => [
   { title: 'Cualquier cantidad', value: '' },
   ...COMPUTER_RAM_STEPS.map(step => {
@@ -535,6 +581,7 @@ function apply() {
       placa: draft.gpu.length ? '' : props.query.placa,
       // El grupo de avisos comparables sólo llega por enlace: el panel busca adentro y su chip lo saca.
       grupo: props.query.grupo,
+      juegoNivel: draft.juegoNivel ? 'rec' : '',
       dedicada: draft.dedicada ? '1' : '',
       ssd: draft.ssd ? '1' : '',
       servidor: draft.servidor ? '1' : '',
