@@ -71,9 +71,10 @@ export async function readFacebookClosed(now: Date): Promise<{ rows: ClosedListi
   return { rows: facebookClosed(items, rows), ids: new Set(items.map(item => `fb:${item.id}`)) };
 }
 
-async function readVehicles(rubro: "autos" | "motos", collection: string, now: Date): Promise<ClosedListing[]> {
+const VEHICLE_ROWS = { autos: "carlistings", motos: "motolistings" } as const;
+async function readVehicles(rubro: keyof typeof VEHICLE_ROWS, now: Date): Promise<ClosedListing[]> {
   const from = windowStart(now);
-  const rows = await appConnection().db!.collection(collection)
+  const rows = await appConnection().db!.collection(VEHICLE_ROWS[rubro])
     .find(
       { lastSeen: { $gte: windowStart(now, 75) } },
       { projection: { ...VEHICLE, retiredAt: 1, "listing.source": 1, "listing.sellerId": 1, "listing.brandId": 1, "listing.modelId": 1, "listing.picture": 1, "listing.permalink": 1 }, maxTimeMS: 60_000 },
@@ -89,6 +90,15 @@ async function readVehicles(rubro: "autos" | "motos", collection: string, now: D
     const listing = again ? null : vehicleClosed(rubro, row);
     return listing ? [listing] : [];
   });
+}
+
+/**
+ * What the next hourly run will tell of one directory, read now by the job that is taking those adverts
+ * out of it: with this it can copy and stamp them in the same run (./stamp.ts, `stampCopies`).
+ */
+export async function readClosedNow(rubro: "autos" | "motos" | "computadoras" | "alquileres", now: Date): Promise<ClosedListing[]> {
+  const [facebook, vehicles] = await Promise.all([readFacebookClosed(now), rubro === "autos" || rubro === "motos" ? readVehicles(rubro, now) : []]);
+  return [...facebook.rows.filter(row => row.rubro === rubro), ...vehicles];
 }
 
 /**
@@ -170,7 +180,7 @@ export interface ClosedRental {
  */
 export async function readPortalClosed(now: Date, confirm: boolean, usdUyu: number): Promise<{ rows: ClosedListing[]; rentals: ClosedRental[]; checked: Record<string, CheckResult>; pending: number }> {
   const [autos, motos, rentals, sales, checks] = await Promise.all([
-    readVehicles("autos", "carlistings", now), readVehicles("motos", "motolistings", now), readRentals(now), readUnseenSales(now), readChecks(),
+    readVehicles("autos", now), readVehicles("motos", now), readRentals(now), readUnseenSales(now), readChecks(),
   ]);
   const due = (rows: readonly Seen[]): string[] => checkQueue(rows.flatMap(({ id, lastSeen }) => (checkId(id) ? [{ id: checkId(id)!, lastSeen }] : [])), checks, now);
   const gone = rentals.filter(row => row.outcome === "assumed_rented").map(row => ({ id: String(row.advertId), lastSeen: String(row.lastSeen) }));

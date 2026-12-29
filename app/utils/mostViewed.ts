@@ -1,5 +1,6 @@
 // Lo más visto de cada directorio (`/autos-usados-uruguay/mas-vistos`…), su índice y el bloque «Interés»
 // de cada ficha. Registro único y cuentas puras. docs/app/MAS_VISTOS.md.
+import type { ClosedInfo } from './closedScope'
 
 export const MOST_VIEWED_PATH = '/lo-mas-visto-uruguay'
 
@@ -331,6 +332,8 @@ export interface MostViewedRow {
   /** Adónde lleva: su ficha, o su sitio original si no tiene. */
   path: string | null
   url: string | null
+  /** Ya no se ofrece: qué pasó con él y cuándo. Conserva su puesto y su ficha. */
+  closed?: ClosedInfo
 }
 export interface MostViewedTop {
   id: string

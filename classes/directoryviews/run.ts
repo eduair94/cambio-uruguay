@@ -1,8 +1,8 @@
 import { readAnalytics, seedDays } from "./analytics";
 import { buildSnapshot, dayBefore, firstDay, viewDay } from "./build";
-import { readCatalog, withCopiedPhotos } from "./sources";
+import { readCatalog, readClosed, withCopiedPhotos } from "./sources";
 import { ensureIndexes, pruneDays, readDays, readMeta, saveMeta, saveSnapshot, storedSnapshot, writeSeed } from "./store";
-import { VIEW_DIRECTORIES, type CatalogItem, type ViewDay, type ViewDirectory } from "./types";
+import { VIEW_DIRECTORIES, type CatalogItem, type ClosedItem, type ViewDay, type ViewDirectory } from "./types";
 
 /** Google Analytics takes a couple of days to close a day: the first days it is read again. */
 const SEED_SETTLES_DAYS = 4;
@@ -29,6 +29,8 @@ export const looksThin = (listed: number, stored: { listed: number; generatedAt:
 export interface RunResult {
   directory: ViewDirectory;
   listed: number;
+  /** Adverts in the list that are no longer on offer. */
+  closed: number;
   visits: number;
   top: number;
   written: boolean;
@@ -83,13 +85,23 @@ export async function runDirectoryViews(now: Date, options: { dryRun: boolean })
   for (const directory of VIEW_DIRECTORIES) {
     const items = catalogs.get(directory);
     if (!items) {
-      results.push({ directory, listed: 0, visits: 0, top: 0, written: false, reason: failed.get(directory) });
+      results.push({ directory, listed: 0, closed: 0, visits: 0, top: 0, written: false, reason: failed.get(directory) });
       continue;
     }
-    const snapshot = buildSnapshot(directory, byDirectory.get(directory) ?? [], items, now, ownSince);
+    const visits = byDirectory.get(directory) ?? [];
+    const onOffer = new Set(items.map(item => item.id));
+    let closed: ClosedItem[] = [];
+    let unread: string | undefined;
+    try {
+      closed = await readClosed(directory, [...new Set(visits.map(row => row.item))].filter(id => !onOffer.has(id)));
+    } catch (error) {
+      // Without the copies the ranking goes out with what is on offer, and the run says it.
+      unread = `cerrados sin leer: ${String((error as Error)?.name || "Error")}`;
+    }
+    const snapshot = buildSnapshot(directory, visits, items, now, ownSince, closed);
     const last = snapshot.periods[snapshot.periods.length - 1]!;
     const thin = looksThin(items.length, await storedSnapshot(directory), now);
-    results.push({ directory, listed: items.length, visits: last.visits, top: last.top.length, written: !dryRun && !thin, ...(thin ? { reason: "catálogo a menos de la mitad" } : {}) });
+    results.push({ directory, listed: items.length, closed: snapshot.rows.filter(row => row.closed).length, visits: last.visits, top: last.top.length, written: !dryRun && !thin, ...(thin ? { reason: "catálogo a menos de la mitad" } : unread ? { reason: unread } : {}) });
     if (dryRun || thin) continue;
     await saveSnapshot({ ...snapshot, rows: await withCopiedPhotos(snapshot.rows) });
   }

@@ -30,6 +30,7 @@
         <VIcon :icon="icon" aria-hidden="true" />
       </span>
       <span class="listing-row__text">
+        <slot name="mark" />
         <template v-if="named">
           <strong class="listing-row__name">{{ title }}</strong>
           <b v-if="price">{{ price }}</b>

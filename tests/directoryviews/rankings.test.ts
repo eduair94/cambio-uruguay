@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { itemOfPath, seedDays } from "../../classes/directoryviews/analytics";
 import { buildSnapshot, dayBefore, scaleOf, SEGMENT_MIN, TOP_LIMIT, viewDay } from "../../classes/directoryviews/build";
 import { looksThin, seedDue } from "../../classes/directoryviews/run";
-import { itemOf, priceStep, VIEW_SOURCES } from "../../classes/directoryviews/sources";
-import { MODEL_PREFIX, VIEW_DIRECTORIES, type CatalogItem, type ViewDay } from "../../classes/directoryviews/types";
+import { closedItemOf, itemOf, priceStep, VIEW_SOURCES } from "../../classes/directoryviews/sources";
+import { closedRubroOf, MODEL_PREFIX, VIEW_DIRECTORIES, type CatalogItem, type ClosedItem, type ViewDay } from "../../classes/directoryviews/types";
 
 const NOW = new Date("2026-12-26T15:00:00Z");
 const TODAY = "2026-12-26";
@@ -17,7 +17,7 @@ describe("rankings", () => {
     expect(dayBefore("2027-01-01", 1)).toBe("2026-12-31");
   });
 
-  it("adds up each window with today in it, and ranks only what is still on offer", () => {
+  it("adds up each window with today in it, and ranks nothing it cannot name", () => {
     const days = [seen("a", TODAY, 2, 1), seen("a", dayBefore(TODAY, 6), 3), seen("a", dayBefore(TODAY, 7), 10), seen("gone", TODAY, 99), seen("b", TODAY, 6)];
     const { periods, rows, listed } = buildSnapshot("autos", days, [item("a"), item("b"), item("c")], NOW, null);
     const [week, month] = periods;
@@ -28,6 +28,21 @@ describe("rankings", () => {
     expect(rows.map(row => row.id).sort()).toEqual(["a", "b"]);
     expect(rows[0]).not.toHaveProperty("dims");
     expect(listed).toBe(3);
+  });
+
+  it("keeps in its place what sold, marked, and counts it nowhere as offer", () => {
+    const sold: ClosedItem = { ...item("sold", { marca: ["fiat", "Fiat"] }), closed: { state: "sold", since: "2026-12-24", days: 12, listedExact: true } };
+    const back: ClosedItem = { ...item("a"), closed: sold.closed };
+    const days = [seen("a", TODAY, 5), seen("sold", TODAY, 9), seen("b", TODAY, 2)];
+    const { periods, rows, listed, scale } = buildSnapshot("autos", days, [item("a"), item("b")], NOW, null, [sold, back]);
+    expect(periods[0]!.top.map(row => row.id)).toEqual(["sold", "a", "b"]);
+    expect(rows.find(row => row.id === "sold")).toMatchObject({ price: 9_000, closed: { state: "sold", since: "2026-12-24" } });
+    // One that came back is on offer, whatever its copy still says.
+    expect(rows.find(row => row.id === "a")).not.toHaveProperty("closed");
+    expect(listed).toBe(2);
+    expect(periods[0]!.segments).toEqual([]);
+    // Its place counts for the rank of the others: the same list, the same positions.
+    expect(scale).toEqual([[9, 1], [5, 1], [2, 1]]);
   });
 
   it("compares two windows only when the site counted both of them whole", () => {
@@ -123,6 +138,21 @@ describe("the catalogs", () => {
     expect(itemOf(cars!, { ...row, title: "" })).toBeNull();
     expect(itemOf(VIEW_SOURCES.monopatines[1]!, { name: "Sin dirección" })).toBeNull();
     expect(itemOf(cars!, { ...row, price: 0 })).toMatchObject({ price: null, currency: null });
+  });
+
+  it("reads a closed copy like the row it was, and only one that says what became of it", () => {
+    const [computers] = VIEW_SOURCES.computadoras;
+    const row = { slug: "fb-1", title: "Notebook Lenovo", price: 200, currency: "USD", image: "https://x/1.jpg", url: "https://www.facebook.com/marketplace/item/1/", kind: "notebook" };
+    const closed = { state: "sold", certain: 2, since: "2026-12-24T10:00:00.000Z", listedSince: "2026-12-12", listedExact: true, days: 12 };
+    expect(closedItemOf(computers!, { ...row, closed })).toMatchObject({ id: "fb-1", price: 200, url: row.url, closed: { state: "sold", since: closed.since, days: 12, listedExact: true } });
+    expect(closedItemOf(computers!, { ...row, closed: { ...closed, state: "removed" } })).toMatchObject({ image: null, url: null, closed: { state: "removed" } });
+    expect(closedItemOf(computers!, row)).toBeNull();
+    expect(closedItemOf(computers!, { slug: "fb-1", unbuilt: true, closed })).toBeNull();
+  });
+
+  it("knows whose copies are each directory's", () => {
+    expect(VIEW_DIRECTORIES.filter(directory => closedRubroOf(directory))).toEqual(["autos", "motos", "alquileres", "viviendas", "computadoras", "equipar", "monopatines", "bicicletas", "cortadoras", "repuestos"]);
+    expect(closedRubroOf("bicicletas")).toBe("movilidad");
   });
 
   it("says what a land is, how big and what all of it asks, also when the advert prices a hectare", () => {

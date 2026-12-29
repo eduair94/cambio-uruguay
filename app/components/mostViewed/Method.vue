@@ -9,6 +9,11 @@
       Sólo cuenta quien entra desde Uruguay, y se descartan los programas automáticos. Las visitas
       que un aviso recibe en Mercado Libre, Facebook u otros sitios no están incluidas.
     </li>
+    <li>
+      Un aviso que se vendió, se alquiló, se reservó o se dio de baja conserva su puesto, con lo que
+      le pasó y su último precio. Ya no suma visitas. Si no sabemos qué pasó con él, sale de la
+      lista.
+    </li>
     <li v-if="ownSince">
       Este sitio cuenta sus propias visitas y los clics hacia el aviso original desde el
       <b>{{ viewsDay(ownSince) }}</b

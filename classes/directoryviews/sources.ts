@@ -2,6 +2,7 @@
 // the APP DB; nothing here opens a portal.
 import { appConnection } from "../appdb";
 import { CAR_CATALOG_FRESH_DAYS } from "../autos/project";
+import { CLOSED_SNAPSHOTS } from "../closedlistings/snapshots";
 import { CORTACESPED_FRESH_DAYS } from "../cortacesped/store";
 import { DIRECTORY_FRESH_DAYS } from "../equipar/priceFlags";
 import { facebookItemIdOfRow } from "../fbphotos/sources";
@@ -9,7 +10,7 @@ import { MOTO_CATALOG_FRESH_DAYS } from "../motos/catalog";
 import { SALE_CATALOG_FRESH_DAYS } from "../propertysales/project";
 import { publicTitle } from "../publicText";
 import { LAND_FRESH_DAYS } from "../terrenos/project";
-import { MODEL_PREFIX, type CatalogItem, type ViewDirectory } from "./types";
+import { closedRubroOf, MODEL_PREFIX, type CatalogItem, type ClosedItem, type ViewDirectory } from "./types";
 
 type Row = Record<string, any>;
 type Dims = Record<string, readonly [string, string?] | null>;
@@ -241,6 +242,29 @@ export async function readCatalog(directory: ViewDirectory, now: Date): Promise<
     return rows.flatMap(row => itemOf(source, row) ?? []);
   }));
   return lists.flat();
+}
+
+/**
+ * PURE. A closed copy as an item: the same row its directory published, read the same way, and what became
+ * of it. Whoever took an advert down took its photo and its link with it.
+ */
+export function closedItemOf(source: Source, row: Row): ClosedItem | null {
+  const item = row.closed?.state && row.closed.since ? itemOf(source, row) : null;
+  if (!item) return null;
+  const { state, since: closedSince, days = null, listedExact = false } = row.closed;
+  return { ...item, ...(state === "removed" ? { image: null, url: null } : {}), closed: { state, since: closedSince, days, listedExact } };
+}
+
+/** The visited adverts of a directory that are no longer in its catalog, from their copies. */
+export async function readClosed(directory: ViewDirectory, visited: readonly string[]): Promise<ClosedItem[]> {
+  const rubro = closedRubroOf(directory);
+  if (!rubro || !visited.length) return [];
+  const source = VIEW_SOURCES[directory][0]!;
+  const { collection, field } = CLOSED_SNAPSHOTS[rubro];
+  const rows = (await appConnection().db!.collection(collection)
+    .find({ [field]: { $in: [...visited] }, closed: { $exists: true } }, { projection: { _id: 0, closed: 1, ...Object.fromEntries(source.fields.map(name => [name, 1])) }, maxTimeMS: 30_000 })
+    .toArray()) as Row[];
+  return rows.flatMap(row => closedItemOf(source, row) ?? []);
 }
 
 const PHOTOS_BASE = "https://fotos.cambio-uruguay.com/";

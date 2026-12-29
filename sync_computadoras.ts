@@ -35,6 +35,8 @@ import { ML_NEW_SCANS, ML_USED_SCANS, modelScans, runMlScans } from "./classes/c
 import { harvestPartStores } from "./classes/computadoras/sources/stores";
 import { readComputerSpecs } from "./classes/computadoras/specs";
 import { keepWanted, wantedCopies } from "./classes/closedlistings/snapshots";
+import { readClosedNow } from "./classes/closedlistings/sources";
+import { stampCopies } from "./classes/closedlistings/stamp";
 import { countPublished, loadFacebookDetails, loadMeta, loadOpportunityCandidates, loadPartOffers, loadParts, loadRawBySlug, loadRawListings, pruneRawListings, publish, publishPartOffers, saveFacebookDetails, saveMeta, saveRawListings } from "./classes/computadoras/store";
 import { median, round } from "./classes/computadoras/text";
 import { BUILD_GRID_ID, COMPUTER_FRESH_DAYS, COMPUTER_META_ID, PARTS_ANALYSIS_ID, isMachineKind, type BuildGrid, type ComparableGroup, type ComputerCatalogRow, type ComputerMeta, type ComputerPhotoRead, type FacebookComputerDetail, type PartObservation, type PartOffer, type PartRow, type PartsAnalysis, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
@@ -363,6 +365,19 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   await publish(rows, parts, comparables, meta);
+  // Next to the publication: until its copy is made, the page of what has just sold answers 404.
+  try {
+    const sold = await readClosedNow("computadoras", now);
+    const wanted = await wantedCopies("computadoras", CLOSED_COPIES_MAX, sold);
+    if (wanted.length) {
+      const closed = await loadRawBySlug(wanted);
+      const own = await loadFacebookDetails(closed.filter((raw) => raw.source === "facebook").map((raw) => raw.sourceId));
+      const closedRows = closedComputerRows({ closed, details: own, photoReads, live: readFresh, parts, notebookRefs, usdUyu });
+      console.log(`[computadoras] copias de cerradas ${JSON.stringify(await keepWanted("computadoras", wanted, closedRows, now))}, ${await stampCopies("computadoras", wanted, sold, now)} selladas`);
+    }
+  } catch (error) {
+    console.error("[computadoras] no se pudieron copiar las cerradas; se reintenta en la próxima corrida:", error);
+  }
   // El informe de notebooks sale del mismo catálogo; sin muestra (primeras corridas) se conserva el anterior.
   if (report) await saveMeta(NOTEBOOK_REPORT_ID, report, now.toISOString());
   // Sin ofertas nuevas (ni Mercado Libre ni las tiendas contestaron) no hay con qué armar: se espera.
@@ -381,17 +396,6 @@ async function main(): Promise<void> {
     console.warn(`[computadoras] fotos de producto: ${String((error as Error)?.name || "Error")}; se reintenta en la próxima corrida`);
   }
   if (readsNewParts) await saveMeta(REFS_ID, { notebooks: notebookRefs } satisfies Refs, now.toISOString());
-  try {
-    const wanted = await wantedCopies("computadoras", CLOSED_COPIES_MAX);
-    if (wanted.length) {
-      const closed = await loadRawBySlug(wanted);
-      const own = await loadFacebookDetails(closed.filter((raw) => raw.source === "facebook").map((raw) => raw.sourceId));
-      const closedRows = closedComputerRows({ closed, details: own, photoReads, live: readFresh, parts, notebookRefs, usdUyu });
-      console.log(`[computadoras] copias de cerradas ${JSON.stringify(await keepWanted("computadoras", wanted, closedRows, now))}`);
-    }
-  } catch (error) {
-    console.error("[computadoras] no se pudieron copiar las cerradas; se reintenta en la próxima corrida:", error);
-  }
   if (!fast) {
     const pruned = await pruneRawListings(daysBefore(now, 60));
     if (pruned) console.log(`[computadoras] ${pruned} avisos de hace más de 60 días borrados de lo crudo`);

@@ -130,8 +130,15 @@ todavía no tiene copia (`wantedCopies`), lo vendido primero.
 Lo que no se puede armar (un precio imposible, una fila ya borrada) deja una marca `unbuilt` que ninguna
 página lee, para no gastar el turno en lo mismo cada hora.
 
-**El bloque `closed`** hace publicable a una copia y lo pone sólo `sync_closed_listings`
-(`classes/closedlistings/stamp.ts`), con el veredicto de `closedlistings`: estado, `certain`, `since`,
+**Sin hueco entre la venta y la ficha.** Hasta el 29/12/2026 la copia esperaba dos pasadas (la lista a los
+:55, la copia en la corrida siguiente del catálogo, el sello en el otro :55) y mientras tanto la ficha de lo
+recién vendido contestaba 404, hasta unas dos horas. Ahora autos, motos, computadoras y alquileres leen
+ellos mismos lo que la lista va a contar (`readClosedNow`), copian y sellan (`stampCopies`) en la misma
+corrida que saca el aviso. Una copia de menos de dos horas que la lista todavía no cuenta no se borra
+(`copyFate`, `justMade`): se hizo mientras la lista se escribía.
+
+**El bloque `closed`** hace publicable a una copia y lo pone `classes/closedlistings/stamp.ts`, con el
+veredicto de `closedlistings`: estado, `certain`, `since`,
 `listedSince`, `listedExact` y `days`. La fecha de publicación es la del portal (`fbitemdates` para
 Facebook); si no la da, el primer día que lo vimos y `listedExact: false`, o sea «N días o más». Una fecha
 del portal de más de dos años es de un aviso reusado y no cuenta. Un aviso que volvió pierde la copia; una vivienda que sigue ofrecida por otro aviso
@@ -173,6 +180,7 @@ No hay un directorio copiado: es el MISMO componente en «modo cerrado».
 - **Qué se dice del tiempo**: «Se vendió en 12 días» sólo con `sold`; en los demás «Estuvo publicado 12
   días». Sin la fecha del portal, «12 días o más». La mitad del encabezado sale de los vendidos con
   fecha del portal, con los filtros puestos, y desde 10.
+- **Lo más visto** de cada directorio conserva en su puesto lo cerrado, con la misma etiqueta (`MAS_VISTOS.md`).
 - **La ficha** de un auto, una moto, una computadora, un alquiler o una vivienda cerrados es la misma,
   con el aviso arriba (`ClosedNotice`), sin teléfono y `noindex`. Los demás directorios no tienen ficha:
   la tarjeta va al aviso original, salvo que su portal lo haya borrado.

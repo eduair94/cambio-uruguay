@@ -32,6 +32,15 @@
             prepend-icon="mdi-eye-outline"
             >Otros rubros</VBtn
           >
+          <VBtn
+            v-if="sold"
+            :to="localePath(sold.path)"
+            variant="text"
+            size="small"
+            prepend-icon="mdi-tag-check-outline"
+          >
+            {{ sold.rubro === 'alquileres' ? 'Lo que ya se alquiló' : 'Lo que ya se vendió' }}
+          </VBtn>
         </div>
       </template>
     </PageHead>
@@ -131,6 +140,7 @@
 </template>
 
 <script setup lang="ts">
+import { closedPageOf } from '~/utils/closedPages'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import {
   DEFAULT_VIEW_PERIOD,
@@ -171,7 +181,13 @@ const ranked = computed(() =>
   })
 )
 const ranking = computed(() => (all.value ? ranked.value : ranked.value.slice(0, FIRST)))
-const rankingIntro = `Por cuántas personas abrieron cada ${page.one} en este sitio, desde Uruguay. Sólo lo que sigue publicado hoy.`
+/** Un aviso que se vendió sigue en su puesto; un modelo, una tienda o una cuenta no se venden. */
+const sold = closedPageOf(props.directory)
+const rankingIntro = `Por cuántas personas abrieron cada ${page.one} en este sitio, desde Uruguay. ${
+  sold
+    ? 'Lo que ya no se ofrece sigue en su puesto, marcado.'
+    : 'Sólo lo que sigue publicado hoy.'
+}`
 
 const stats = computed(() => {
   const current = period.value
