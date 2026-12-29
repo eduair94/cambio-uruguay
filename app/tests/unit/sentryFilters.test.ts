@@ -4,6 +4,7 @@ import {
   EXPECTED_REFUSAL_CODES,
   assetIsMissing,
   checkAssetStatus,
+  documentAttached,
   chunkFailureAsset,
   isAutomatedBrowser,
   sanitizeSentryEvent,
@@ -446,6 +447,39 @@ describe('code the site does not ship', () => {
     for (let index = 0; index < 8; index += 1)
       results.push(await send(eventWith([own()]), new Error(`failure ${index}`)))
     expect(results.filter(Boolean)).toHaveLength(5)
+  })
+
+  it('drops what a client throws after tearing down its own document (issues 44, 4A, F)', async () => {
+    let attached = true
+    const options = sentryErrorOptions(config, 'browser', () => '/repuestos-de-autos-uruguay', {
+      origin: () => origin,
+      documentAttached: () => attached,
+    })
+    const send = (error: unknown) =>
+      Promise.resolve(
+        options.beforeSend(eventWith([own()]), { originalException: error } as EventHint)
+      )
+    expect(await send(new TypeError('before'))).not.toBeNull()
+    attached = false
+    expect(await send(new TypeError('documentElement is null'))).toBeNull()
+    attached = true
+    // The page is already inconsistent: what follows on it is a consequence.
+    expect(await send(new TypeError('after'))).toBeNull()
+  })
+
+  it('reads the real document root by default', () => {
+    expect(documentAttached()).toBe(true)
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'document')
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      value: { documentElement: null },
+    })
+    try {
+      expect(documentAttached()).toBe(false)
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'document', original)
+      else delete (globalThis as { document?: unknown }).document
+    }
   })
 
   it('leaves Nitro events to the existing projection', () => {
