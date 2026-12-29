@@ -58,7 +58,7 @@ export default defineNuxtPlugin({
 
     if (ct) {
       let failed = false
-      auth.handoffPending = true
+      auth.expectSession('handoffPending')
       loadFirebaseAuth()
         .then(fb => fb.signInWithCustomToken(fb.fbAuth(), ct))
         .catch(() => {

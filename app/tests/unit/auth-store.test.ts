@@ -147,8 +147,20 @@ describe('auth store', () => {
       expect(s.sessionPending).toBe(false)
     })
 
-    it('closes it also when the session arrives after the wait ran out', () => {
+    it('gives the form back when a hand-off never answers', () => {
+      vi.useFakeTimers()
       const s = useAuthStore()
+      s.expectSession('handoffPending')
+      vi.advanceTimersByTime(14_000)
+      expect(s.sessionPending).toBe(true)
+      vi.advanceTimersByTime(1_000)
+      expect(s.sessionPending).toBe(false)
+      vi.useRealTimers()
+    })
+
+    it('closes it also when the SDK failed first and the session came with the retry', () => {
+      const s = useAuthStore()
+      s.setUser(null)
       s.openDialog()
       s.setUser(reader)
       expect(s.dialogOpen).toBe(false)
@@ -175,10 +187,24 @@ describe('auth store', () => {
       expect(s.sessionPending).toBe(false)
     })
 
-    it('leaves the dialog open for a guest who needs an account to remove ads', () => {
+    it('shows why the verification e-mail failed instead of closing on the new account', async () => {
+      const s = useAuthStore()
+      h.createUserWithEmailAndPassword.mockImplementationOnce(async () => {
+        s.setUser(reader)
+        return { user: reader }
+      })
+      h.sendEmailVerification.mockRejectedValueOnce({ code: 'auth/too-many-requests' })
+      s.openDialog()
+      await s.register('a@b.com', 'secret')
+      expect(s.dialogOpen).toBe(true)
+      expect(s.error).toBe('auth/too-many-requests')
+      expect(s.registering).toBe(false)
+    })
+
+    it.each(['ad-free', 'account'] as const)('stays for a guest when the step is %s', reason => {
       const s = useAuthStore()
       s.restoring = true
-      s.openDialog('ad-free')
+      s.openDialog(reason)
       s.setUser({ uid: 'g1', isAnonymous: true })
       expect(s.dialogOpen).toBe(true)
       expect(s.sessionPending).toBe(false)

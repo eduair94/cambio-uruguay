@@ -18,6 +18,7 @@ type Auth = {
   dialogOpen: boolean
   isLoggedIn: boolean
   handoffPending: boolean
+  expectSession: (source: 'handoffPending') => void
   openDialog: () => void
 }
 
@@ -40,6 +41,9 @@ async function boot(
     dialogOpen: false,
     isLoggedIn: false,
     handoffPending: false,
+    expectSession(source) {
+      this[source] = true
+    },
     // stores/auth.ts: opening the dialog starts it clean.
     openDialog() {
       this.error = null

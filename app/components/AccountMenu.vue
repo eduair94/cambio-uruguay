@@ -148,7 +148,7 @@ onMounted(async () => {
     let email = window.localStorage.getItem('cu_magic_email')
     if (!email) email = window.prompt(t('auth.email')) || ''
     if (email) {
-      store.handoffPending = true
+      store.expectSession('handoffPending')
       await signInWithEmailLink(fbAuth(), email, href)
       window.localStorage.removeItem('cu_magic_email')
     }

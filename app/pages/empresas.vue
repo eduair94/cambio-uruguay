@@ -162,7 +162,7 @@ function startKey(hash: string | MouseEvent = '') {
   const target = typeof hash === 'string' ? hash : ''
   if (hasAccount.value) return navigateTo(keysPath(target))
   pendingKey.value = target
-  auth.openDialog()
+  auth.openDialog('account')
 }
 watch(hasAccount, loggedIn => {
   if (loggedIn && pendingKey.value !== false) {

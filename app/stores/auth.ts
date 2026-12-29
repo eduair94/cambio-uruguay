@@ -22,8 +22,14 @@ const readyGate = new Promise<void>(resolve => {
   resolveReady = resolve
 })
 
-/** `ad-free`: the sign-in that comes before removing ads (composables/useAdFreeOffer.ts). */
-export type AuthDialogReason = 'ad-free'
+/** Openings a guest session does not satisfy. `ad-free`: the sign-in that comes before removing ads
+ *  (composables/useAdFreeOffer.ts). `account`: a step that needs an e-mail (pages/empresas.vue). */
+export type AuthDialogReason = 'ad-free' | 'account'
+
+// How long the login may wait for a session that is on its way before the reader gets the form
+// anyway (a chunk, a request or a database that never answers). One that arrives later still closes
+// the dialog.
+const SESSION_WAIT_MS = 15_000
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -35,6 +41,7 @@ export const useAuthStore = defineStore('auth', {
     /** The page arrived with something to sign in with (an emailed link, Discord's token) and that
      *  sign-in is under way. Apart from `restoring`: Firebase reports "signed out" first. */
     handoffPending: false,
+    registering: false,
     dialogOpen: false,
     /** Why the dialog was opened, when the reason changes what it says (components/AuthDialog.vue). */
     dialogReason: null as AuthDialogReason | null,
@@ -54,7 +61,7 @@ export const useAuthStore = defineStore('auth', {
 
   actions: {
     setUser(fb: any | null) {
-      const sessionArrived = Boolean(fb) && (!this.ready || this.sessionPending)
+      const sessionArrived = Boolean(fb) && !this.user
       this.ready = true
       this.restoring = false
       if (fb) this.handoffPending = false
@@ -74,9 +81,19 @@ export const useAuthStore = defineStore('auth', {
         : null
       this.freshAccount = Boolean(fb && !fb.isAnonymous && isFreshAccount(fb.metadata, Date.now()))
       // Opened before the session came back: the reader is already signed in, there is nothing left
-      // to ask. A guest on the way to removing ads still needs an account. Opened later («Cambiar
-      // de cuenta»), the dialog is the reader's and stays.
-      if (sessionArrived && !(this.dialogReason === 'ad-free' && fb.isAnonymous)) this.closeDialog()
+      // to ask, unless they are a guest and the step needs an account. Opened later («Cambiar de
+      // cuenta»), the dialog is the reader's and stays. `register` closes it by itself, once the
+      // verification e-mail went out.
+      if (sessionArrived && !this.registering && !(this.dialogReason && fb.isAnonymous))
+        this.closeDialog()
+    },
+
+    /** A session is on its way: hold the login until it arrives, for a limited time. */
+    expectSession(source: 'restoring' | 'handoffPending') {
+      this[source] = true
+      setTimeout(() => {
+        this[source] = false
+      }, SESSION_WAIT_MS)
     },
 
     async getToken(): Promise<string | null> {
@@ -144,6 +161,7 @@ export const useAuthStore = defineStore('auth', {
 
     async register(email: string, password: string) {
       this.error = null
+      this.registering = true
       try {
         const fb = await loadFirebaseAuth()
         const cred = await fb.createUserWithEmailAndPassword(fb.fbAuth(), email, password)
@@ -152,6 +170,8 @@ export const useAuthStore = defineStore('auth', {
         this.closeDialog()
       } catch (e: any) {
         this.error = e?.code ?? e?.message ?? 'error'
+      } finally {
+        this.registering = false
       }
     },
 
