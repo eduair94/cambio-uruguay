@@ -167,7 +167,7 @@ export function adFreeActivateEmail(opts: {
         type: 'paragraph',
         tone: 'muted',
         content:
-          'Si preferís usar otra cuenta o querés que te devolvamos el aporte, escribinos desde la página de contacto del sitio.',
+          'Si preferís usar otra cuenta o querés que te devolvamos el aporte, escribinos desde la página de contacto del sitio. Si no hiciste este pago, ignorá este correo: alguien escribió mal su dirección.',
       },
     ],
     footer: {

@@ -18,9 +18,9 @@
       <div class="ad-free-nudge__copy">
         <p class="ad-free-nudge__eyebrow">Socio fundador · {{ founderSpotsText(founder) }}</p>
         <p class="ad-free-nudge__title">
-          Sin anuncios por
+          Sin anuncios:
           <s class="ad-free-nudge__was"><span class="d-sr-only">antes </span>{{ founderWas }}</s>
-          {{ founderNow }} al mes
+          {{ ' ' }}<span>{{ founderNow }}</span> al mes
         </p>
         <p class="ad-free-nudge__text">
           <template v-if="monthReads >= MONTH_READS_SHOWN">
@@ -82,7 +82,9 @@
           :href="offerPath"
           @click.prevent="start(slot, { content_path: route.path })"
         >
-          Quitar anuncios por {{ fromAmount }}
+          <span
+            >Quitar anuncios: <b>{{ fromAmount }}</b></span
+          >
         </VBtn>
         <VBtn variant="text" size="small" class="text-none" @click="dismiss">Ahora no</VBtn>
       </div>
@@ -94,7 +96,9 @@
       @click.prevent="startFounder(slot, { content_path: route.path })"
     >
       <VIcon size="16">mdi-cancel</VIcon>
-      Socio fundador: sin anuncios por {{ founderNow }} al mes
+      <span
+        >Socio fundador, sin anuncios: <b>{{ founderNow }}</b> al mes</span
+      >
     </a>
     <a
       v-else

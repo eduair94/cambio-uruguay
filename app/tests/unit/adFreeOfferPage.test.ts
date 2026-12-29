@@ -3,6 +3,7 @@ import { computed, createApp, h, nextTick, reactive, ref, type App } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as offer from '../../composables/useAdFreeOffer'
 import * as adFree from '../../utils/adFree'
+import * as emailTypo from '../../utils/emailTypo'
 import * as funnel from '../../utils/adFreeFunnel'
 import * as apiKeys from '../../utils/apiKeys'
 import * as alerts from '../../utils/leadAlerts'
@@ -117,6 +118,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
       '~/utils/apiKeys': apiKeys,
       '~/utils/propertyLeads': leads,
       '~/utils/serverMessage': messages,
+      '~/utils/emailTypo': emailTypo,
       '~/utils/leadAlerts': alerts,
       '~/utils/adFreeClaim': {
         readClaims: () => [],
@@ -183,7 +185,7 @@ describe('Pago con tarjeta en la página', () => {
     const { get, root, guestFetch, store } = open()
     await nextTick()
     expect(get('card-form')?.textContent).toBe('199')
-    expect(root.textContent).toContain('24 meses sin anuncios por')
+    expect(root.textContent).toContain('24 meses sin anuncios:')
     // The link already chose: nothing to scroll past between the offer and the card.
     expect(get('plan-empresa')).toBeNull()
     expect(get('ad-free-period')).toBeNull()
@@ -235,6 +237,42 @@ describe('Pago con tarjeta en la página', () => {
     expect(cardTry.orderId).toBeNull()
     const urls = guestFetch.mock.calls.map(c => c[0])
     expect(urls.filter(u => u === '/api/me/ad-free/checkout')).toHaveLength(1)
+  })
+
+  it('un correo que parece mal escrito frena el primer intento, antes de cobrar', async () => {
+    vi.stubGlobal('scrollTo', vi.fn())
+    const { get, guestFetch } = open()
+    await nextTick()
+    const typed = { token: 't', payer: { email: 'ana@gmial.com' } }
+    await expect(card.pay!(typed)).rejects.toThrow('email doubt')
+    await nextTick()
+    expect(guestFetch).not.toHaveBeenCalled()
+    expect(cardTry.orderId).toBeNull()
+    expect(get('ad-free-email-doubt')?.textContent).toContain('ana@gmail.com')
+    expect(get('card-form')).not.toBeNull()
+    // It may be right: the same address again pays.
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockResolvedValueOnce({ status: 'approved', order })
+    await card.pay!(typed)
+    await nextTick()
+    expect(guestFetch).toHaveBeenCalledTimes(2)
+    expect(get('ad-free-email-doubt')).toBeNull()
+    // Where a typo nobody can guess still has a fix: activating now, from this browser.
+    expect(get('paid-email')?.textContent).toContain('ana@gmial.com')
+  })
+
+  it('un correo bien escrito no pregunta nada', async () => {
+    vi.stubGlobal('scrollTo', vi.fn())
+    const { get, guestFetch } = open()
+    await nextTick()
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockResolvedValueOnce({ status: 'approved', order })
+    await card.pay!({ token: 't', payer: { email: 'ana@gmail.com' } })
+    await nextTick()
+    expect(guestFetch).toHaveBeenCalledTimes(2)
+    expect(get('paid-email')?.textContent).toContain('ana@gmail.com')
   })
 
   it('una conexión cortada después de mandar la tarjeta pregunta, no dice que falló', async () => {

@@ -60,7 +60,7 @@ describe('el texto de la interfaz sale del código, no de una página dibujada',
       )
     const dialog = read('components/ApoyoDialog.vue')
     for (const text of [
-      '24 meses sin anuncios por',
+      '24 meses sin anuncios:',
       'Quiero los 24 meses',
       '. Después de esa fecha, el mismo aporte da 12 meses: perdés un año entero.',
     ])

@@ -77,6 +77,10 @@
         Iniciá sesión (Google, Discord o correo) para activarlo en tu cuenta: así queda sin anuncios
         en el celular, la compu y donde entres. El pago ya está hecho.
       </p>
+      <p v-if="paidEmail" class="mb-3" data-testid="paid-email">
+        <span>Correo que escribiste al pagar:</span> <b class="notranslate">{{ paidEmail }}</b
+        >. <span>Si tiene un error, activá el aporte ahora: el recordatorio no te llegaría.</span>
+      </p>
       <VBtn color="primary" variant="flat" class="text-none" @click="claimSignIn">
         Activar mi aporte
       </VBtn>
@@ -288,13 +292,13 @@
           id="founder-title"
           class="cu-block-title sin-publicidad__founder-title"
         >
-          Socio fundador: {{ FOUNDER_MONTHS }} meses sin anuncios por
+          Socio fundador, {{ FOUNDER_MONTHS }} meses sin anuncios:
           <span>{{ founderOnceText }}</span>
         </h2>
         <h2 v-else id="founder-title" class="cu-block-title sin-publicidad__founder-title">
-          Socio fundador: sin anuncios por
+          Socio fundador, sin anuncios:
           <s class="sin-publicidad__was"><span class="d-sr-only">antes </span>{{ monthlyWas }}</s>
-          {{ founderPriceText }} al mes
+          {{ ' ' }}<span>{{ founderPriceText }}</span> al mes
         </h2>
         <ul v-if="founderPath === 'once'" class="cu-list-reset sin-publicidad__founder-list">
           <li>
@@ -648,6 +652,24 @@
         >
           {{ error }}
         </VAlert>
+        <!-- Before charging, once: the address is where the reminder to activate goes. -->
+        <VAlert
+          v-if="emailDoubt && cardOffered"
+          ref="emailDoubtBox"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          data-testid="ad-free-email-doubt"
+        >
+          <div class="font-weight-bold">Revisá tu correo. Todavía no te cobramos.</div>
+          <div>
+            <span>Escribiste:</span> <b class="notranslate">{{ emailDoubt.typed }}</b>
+          </div>
+          <div>
+            <span>Puede ser:</span> <b class="notranslate">{{ emailDoubt.suggestion }}</b>
+          </div>
+          <div>Corregilo en el formulario. Si está bien, volvé a tocar el botón de pagar.</div>
+        </VAlert>
         <p v-if="!hasAccount && period === 'month'" class="text-body-2 text-medium-emphasis">
           Con una cuenta (Google, Discord o correo) ves el aporte mensual acá y lo cancelás con un
           botón, cuando quieras.
@@ -780,6 +802,7 @@ import {
   rememberCardTry,
   rememberClaim,
 } from '~/utils/adFreeClaim'
+import { emailDomainSuggestion } from '~/utils/emailTypo'
 import { serverMessage } from '~/utils/serverMessage'
 
 // Account plumbing under /cuenta: no ads, no edge cache, out of the sitemap and of Clarity by the
@@ -1090,6 +1113,17 @@ watch(
   },
   { flush: 'post' }
 )
+/** The address typed in the card form, and the one it probably meant. */
+const emailDoubt = ref<{ typed: string; suggestion: string } | null>(null)
+const emailDoubtBox = ref<{ $el?: HTMLElement } | null>(null)
+watch(
+  emailDoubt,
+  doubt => {
+    if (doubt)
+      emailDoubtBox.value?.$el?.scrollIntoView?.({ block: 'nearest', behavior: scrollMotion() })
+  },
+  { flush: 'post' }
+)
 const { signInThen } = useAdFreeOffer()
 
 /**
@@ -1186,9 +1220,33 @@ async function askCardTry(except: string | null = null): Promise<boolean> {
   return true
 }
 
+/** The order a guest's card was sent for and the address typed with it: shown next to «Activar mi
+ * aporte», where a typo still has a fix. */
+const sentWith = ref({ orderId: '', email: '' })
+const paidEmail = computed(() =>
+  sentWith.value.orderId === returnOrder.value ? sentWith.value.email : ''
+)
+let acceptedEmail = ''
+
+/** What the person typed. With an account that has an address, the form never asks for it. */
+function typedEmail(card: Record<string, unknown>): string {
+  const email = (card.payer as { email?: unknown } | undefined)?.email
+  return !store.user?.email && typeof email === 'string' ? email.trim() : ''
+}
+
+/** A guest's typed address with a domain that looks wrong stops the first try, never the second. */
+function doubtfulEmail(typed: string): boolean {
+  const suggestion = typed === acceptedEmail ? null : emailDomainSuggestion(typed)
+  emailDoubt.value = suggestion ? { typed, suggestion } : null
+  acceptedEmail = typed
+  return Boolean(suggestion)
+}
+
 /** Rejecting leaves the form ready for another try. */
 async function payWithCard(card: Record<string, unknown>) {
   if (paying.value || starting.value) throw new Error('busy')
+  error.value = ''
+  if (doubtfulEmail(typedEmail(card))) throw new Error('email doubt')
   paying.value = true
   try {
     await chargeCard(card)
@@ -1223,6 +1281,7 @@ async function chargeCard(card: Record<string, unknown>) {
       })
     }
     rememberCardTry(cardOrder!.orderId)
+    sentWith.value = { orderId: cardOrder!.orderId, email: typedEmail(card) }
     res = await post<CardAnswer>('/api/me/ad-free/card', {
       orderId: cardOrder!.orderId,
       ...(cardOrder!.claimToken ? { token: cardOrder!.claimToken } : {}),
@@ -1466,6 +1525,8 @@ async function runConfirm() {
         returnState.value = 'idle'
         return
       }
+      // This time nobody answered (too many questions, the network): no longer «nothing charged».
+      nothingTried = false
     }
     await sleep(2500)
   }
