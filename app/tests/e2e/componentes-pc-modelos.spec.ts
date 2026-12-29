@@ -193,6 +193,24 @@ test('from the directory to a part, and from the part to a model', async ({ page
     cards.first().getByRole('heading').boundingBox(),
   ])
   expect(name!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height)
+  // No word is cut in two, also with the phone's text at 130 %.
+  const cut = () =>
+    cards.getByRole('heading').evaluateAll(names =>
+      names.flatMap(({ firstChild: text }) =>
+        [...text!.textContent!.matchAll(/\S+/g)].flatMap(({ 0: word, index }) => {
+          const range = document.createRange()
+          range.setStart(text!, index)
+          range.setEnd(text!, index + word.length)
+          return range.getClientRects().length > 1 ? [word] : []
+        })
+      )
+    )
+  expect(await cut()).toEqual([])
+  const big = await page.addStyleTag({
+    content: '.photo-tiles__name { font-size: 1.22rem !important }',
+  })
+  expect(await cut()).toEqual([])
+  await big.evaluate((el: Element) => el.remove())
   if (SHOTS) {
     await page.waitForTimeout(400)
     await page.screenshot({ path: 'test-results/componentes-pc-modelos/popup-360.png' })

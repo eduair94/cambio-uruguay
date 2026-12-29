@@ -10,6 +10,7 @@
     v-model="open"
     max-width="760"
     scrollable
+    :fullscreen="xs"
     :close-on-back="false"
     :aria-labelledby="titleId"
     data-testid="pc-piece-dialog"
@@ -36,7 +37,7 @@
         close-label="Cerrar"
         @close="open = false"
       />
-      <VCardText>
+      <VCardText class="piece-dialog">
         <PhotoTiles :items="tiles" icon="mdi-expansion-card-variant" :eager="4" whole />
       </VCardText>
     </VCard>
@@ -44,11 +45,14 @@
 </template>
 
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
 import { PC_ROLE_TITLE } from '~/utils/pcBuilder'
 import { pcAdverts, type PcPieceTile } from '~/utils/pcModels'
 
 const props = defineProps<{ pieces: readonly PcPieceTile[]; href: string }>()
 const open = ref(false)
+// En el teléfono, a pantalla completa: con margen a los costados «Motherboards» se partía en dos.
+const { xs } = useDisplay()
 useOverlayHistory(open)
 
 const localePath = useLocalePath()
@@ -64,3 +68,10 @@ const tiles = computed(() =>
   }))
 )
 </script>
+
+<style scoped>
+/* El espaciado de letra de VCardText es de un texto corrido, no del nombre de una tarjeta. */
+.piece-dialog {
+  letter-spacing: normal;
+}
+</style>
