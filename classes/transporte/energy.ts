@@ -13,12 +13,12 @@
 /** IVA de la energía. El cargo fijo mensual está exonerado; la energía no. */
 export const UTE_IVA_RATE = 0.22;
 
-/** Escalón 101-600 kWh de la Tarifa Residencial Simple, sin IVA, vigente desde el 1/1/2026. */
-export const UTE_SIMPLE_101_600_NO_VAT = 8.452;
+/** Escalón 101-600 kWh de la Tarifa Residencial Simple, sin IVA, vigente desde el 1/1/2027. */
+export const UTE_SIMPLE_101_600_NO_VAT = 8.793;
 
 export const KWH_RESIDENTIAL_UYU = {
   value: Math.round(UTE_SIMPLE_101_600_NO_VAT * (1 + UTE_IVA_RATE) * 100) / 100,
-  asOf: "2026-01-01",
+  asOf: "2027-01-01",
   source: "UTE — pliego tarifario, Tarifa Residencial Simple, escalón 101-600 kWh, con IVA",
   sourceUrl: "https://www.ute.com.uy/clientes/tarifas",
 } as const;

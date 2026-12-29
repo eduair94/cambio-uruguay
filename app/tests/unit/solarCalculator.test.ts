@@ -76,7 +76,7 @@ describe('caso de referencia', () => {
     expect(y.excessExport).toBeCloseTo(2_734, 6)
   })
 
-  it('ahorra unos 3.800 pesos por mes, contando la potencia extra', () => {
+  it('ahorra unos 4.000 pesos por mes, contando la potencia extra', () => {
     // Cuenta a mano: usado × fuera de punta × IVA + pagado × fuera de punta − 12 % − 3,4 kW más.
     const offPeak = uteTariff('doble').bands!.llano
     const byHand =
@@ -84,12 +84,12 @@ describe('caso de referencia', () => {
       6_436 * offPeak * 0.88 -
       3.4 * uteTariff('doble').potenciaPerKw * (1 + UTE_IVA_RATE) * 12
     expect(plan.firstYear.saving).toBeCloseTo(byHand, 0)
-    expect(plan.monthlySaving).toBeGreaterThan(3_780)
-    expect(plan.monthlySaving).toBeLessThan(3_840)
+    expect(plan.monthlySaving).toBeGreaterThan(3_980)
+    expect(plan.monthlySaving).toBeLessThan(4_030)
   })
 
-  it('se paga en unos 10,4 años en 36 cuotas al 0 % con 4,5 % de comisión, y en 10,0 al contado', () => {
-    expect(plan.simplePaybackYears).toBeCloseTo(9.96, 1)
+  it('se paga en unos 9,9 años en 36 cuotas al 0 % con 4,5 % de comisión, y en 9,5 al contado', () => {
+    expect(plan.simplePaybackYears).toBeCloseTo(9.48, 1)
     const financed = recommendSolarPlan({
       ...REFERENCE,
       loan: {
@@ -101,13 +101,13 @@ describe('caso de referencia', () => {
         currency: 'USD',
       },
     })
-    expect(financed.simplePaybackYears).toBeCloseTo(10.4, 1)
+    expect(financed.simplePaybackYears).toBeCloseTo(9.91, 1)
     expect(financed.loan!.monthlyUyu).toBeCloseTo((10_980 * 1.045 * 41.52) / 36, 6)
     expect(financed.loan!.gapUyu).toBeGreaterThan(9_000)
   })
 
   it('con mantenimiento, inversor y fin de contrato tarda más que la cuenta simple', () => {
-    expect(plan.paybackYears!).toBeGreaterThan(plan.simplePaybackYears! + 2)
+    expect(plan.paybackYears!).toBeGreaterThan(plan.simplePaybackYears! + 1)
     expect(solarVerdict(plan.paybackYears)).toBe('justo')
   })
 
@@ -272,7 +272,7 @@ describe('potencia y corriente', () => {
 
   it('subir la potencia se paga todos los meses, con IVA', () => {
     const input = defaultSolarInputs({ contractedKw: 3.5 })
-    expect(extraPowerMonthlyUyu(input, 10)).toBeCloseTo((5.9 - 3.5) * 83.2 * 1.22, 6)
+    expect(extraPowerMonthlyUyu(input, 10)).toBeCloseTo((5.9 - 3.5) * 86.7 * 1.22, 6)
     expect(extraPowerMonthlyUyu(input, 5)).toBe(0)
   })
 
@@ -411,8 +411,8 @@ describe('reglas anunciadas para 2027', () => {
   it('pagan la energía al spot y alargan el recupero', () => {
     const input = defaultSolarInputs({ kwhMonthly: 500 })
     expect(exportPriceUyu('simple', 'reforma-2027', 40)).toBeCloseTo(2.308, 3)
-    expect(exportPriceUyu('simple', 'actual', 40)).toBe(8.452)
-    expect(exportPriceUyu('triple', 'actual', 40)).toBe(5.172)
+    expect(exportPriceUyu('simple', 'actual', 40)).toBe(8.793)
+    expect(exportPriceUyu('triple', 'actual', 40)).toBe(5.354)
     expect(recommendSolarPlan({ ...input, rules: 'reforma-2027' }).paybackYears!).toBeGreaterThan(
       recommendSolarPlan(input).paybackYears! * 1.5
     )

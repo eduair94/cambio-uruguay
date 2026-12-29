@@ -6726,6 +6726,20 @@
         "utv"
       ],
       "hypothesis": "DataForSEO (Uruguay, 28/12/2026) mide 1.300 busquedas por mes de «cuatriciclo» y 590 de «utv». Nadie junta los avisos de Mercado Libre y Facebook con filtro por cilindrada: se espera entrar por «usado», «infantil» y la marca."
+    },
+    {
+      "id": "facturas-ute-ose-precios-2027",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/factura-de-ute-uruguay",
+        "/factura-de-ose-uruguay"
+      ],
+      "queries": [
+        "tarifas ute 2027",
+        "aumento ute 2027",
+        "tarifas ose 2027"
+      ],
+      "hypothesis": "Las dos paginas pasan a los precios de 2027, leidos en los decretos del 24/12/2026: cuanto sube la factura propia, cuanto sube cada cargo de OSE, el recargo por potencia excedida desde octubre y el sobreprecio de verano. La descripcion nombraba el ajuste de 2026. La prensa publico solo los promedios propuestos: se espera entrar por las consultas con el ano, que se hacen todos los eneros."
     }
   ]
 }

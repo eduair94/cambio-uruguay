@@ -1,24 +1,32 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  OSE_2026_ADJUSTMENT,
+  OSE_ADJUSTMENT,
   OSE_BILL_COMPONENTS,
   OSE_DECREE,
   OSE_FAQ,
   OSE_FIXED_CHARGES,
+  OSE_INCREASES,
   OSE_SOURCES,
+  OSE_SUMMER_SURCHARGE,
   SANEAMIENTO_RULE,
   fixedMonthlyFloor,
+  oseIncreasePct,
 } from '../../utils/oseBill'
+import {
+  OSE_BLOCKS,
+  OSE_FIXED_CHARGES as UTE_PAGE_OSE_FIXED,
+  OSE_SANEAMIENTO_FIXED,
+} from '../../utils/householdBills'
 
 describe('los cargos fijos de OSE', () => {
   it('suma los dos cargos fijos cuando hay saneamiento', () => {
-    // 327,50 + 137,05. El piso mensual que paga el hogar antes del primer metro cúbico.
-    expect(fixedMonthlyFloor(true)).toBeCloseTo(464.55, 2)
+    // 358,61 + 150,07. El piso mensual que paga el hogar antes del primer metro cúbico.
+    expect(fixedMonthlyFloor(true)).toBeCloseTo(508.68, 2)
   })
 
   it('cobra solo el cargo de agua cuando no hay saneamiento', () => {
-    expect(fixedMonthlyFloor(false)).toBeCloseTo(327.5, 2)
+    expect(fixedMonthlyFloor(false)).toBeCloseTo(358.61, 2)
   })
 
   it('trata el saneamiento como el caso por defecto', () => {
@@ -36,19 +44,29 @@ describe('los cargos fijos de OSE', () => {
   })
 })
 
-describe('el ajuste 2026', () => {
-  it('se descompone exactamente en inflación proyectada más desequilibrio estructural', () => {
-    const { total, inflacionProyectada, desequilibrioEstructural } = OSE_2026_ADJUSTMENT
-    expect(inflacionProyectada + desequilibrioEstructural).toBeCloseTo(total, 10)
+describe('el ajuste de 2027', () => {
+  it('se descompone exactamente en precios más crecimiento real', () => {
+    const { total, precios, crecimientoReal } = OSE_ADJUSTMENT
+    expect(precios + crecimientoReal).toBeCloseTo(total, 10)
   })
 
-  it('el 44 % del ajuste no es inflación proyectada', () => {
-    // La página afirma ese 44 % en prosa. La primera redacción decía «menos de la mitad del
-    // aumento corresponde a la inflación», que es falso —4,8 sobre 8,5 es el 56 %— y lo agarró
-    // este test antes de que llegara a la página. Queda como aserción para que la próxima
-    // actualización del decreto no deje la frase en pie si el reparto cambia.
-    const share = OSE_2026_ADJUSTMENT.desequilibrioEstructural / OSE_2026_ADJUSTMENT.total
-    expect(Math.round(share * 100)).toBe(44)
+  it('cada cargo sube lo que dice la respuesta', () => {
+    expect(OSE_INCREASES.map(oseIncreasePct)).toEqual([9.5, 9.5, 3.5, 13])
+    const answer = OSE_FAQ.find(f => f.question.includes('aumentó OSE'))!.answer
+    for (const pct of ['8,5 %', '9,5 %', '3,5 %', '13 %']) expect(answer).toContain(pct)
+  })
+
+  it('usa los mismos precios que los cuadros de la página de UTE', () => {
+    expect(OSE_FIXED_CHARGES.agua.monto).toBe(UTE_PAGE_OSE_FIXED[0].amount)
+    expect(OSE_FIXED_CHARGES.saneamiento.monto).toBe(OSE_SANEAMIENTO_FIXED)
+    const perM3 = OSE_BLOCKS.filter(b => b.kind === 'perM3').map(b => b.amount)
+    expect(OSE_INCREASES.slice(2).map(i => i.ahora)).toEqual(perM3.slice(0, 2))
+  })
+
+  it('el sobreprecio de verano no se presenta como vigente', () => {
+    expect(OSE_SUMMER_SURCHARGE.desde).toBe('diciembre de 2027')
+    const answer = OSE_FAQ.find(f => f.question.includes('sobreprecio'))!.answer
+    expect(answer).toContain('Empieza en diciembre de 2027')
   })
 })
 
@@ -69,13 +87,15 @@ describe('el contrato de fuentes', () => {
   it('cita solo dominios oficiales uruguayos', () => {
     expect(OSE_SOURCES.length).toBeGreaterThan(0)
     for (const source of OSE_SOURCES) {
-      expect(source.url).toMatch(/^https:\/\/(www\.impo\.com\.uy|www\.gub\.uy)\//)
+      expect(source.url).toMatch(
+        /^https:\/\/(www\.impo\.com\.uy|www\.gub\.uy|medios\.presidencia\.gub\.uy|www\.ose\.com\.uy)\//
+      )
       expect(source.label.length).toBeGreaterThan(10)
     }
   })
 
   it('apunta al decreto vigente', () => {
-    expect(OSE_DECREE.url).toBe('https://www.impo.com.uy/bases/decretos-originales/340-2025')
+    expect(OSE_DECREE.url).toMatch(/decretos\/12\/mamb_80\.pdf$/)
     expect(OSE_SOURCES.some(s => s.url === OSE_DECREE.url)).toBe(true)
   })
 })

@@ -8,8 +8,8 @@
         Casi siempre la respuesta no es «aumentó la tarifa»: es que el consumo extra cae en un
         escalón que vale <strong>56 % más caro</strong> que el primero, y que hay dos cargos que
         pagás todos los meses aunque no prendas nada. Acá está la factura desarmada, el comparador
-        de las tres tarifas residenciales con los precios del <strong>Decreto 339/025</strong>, y lo
-        único que de verdad la baja.
+        de las tres tarifas residenciales con los <strong>precios de 2027</strong>, y lo único que
+        de verdad la baja.
       </p>
 
       <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
@@ -139,6 +139,17 @@
             </p>
           </VCard>
 
+          <VCard variant="flat" class="cu-panel pa-5 mb-4">
+            <div class="text-overline mb-2">Cuánto sube en 2027</div>
+            <p class="mb-0">
+              En la Simple, esta factura pasa de {{ formatUYU(increase.before) }} a
+              <strong>{{ formatUYU(comparison.simple.total) }}</strong
+              >: {{ formatUYU(increase.difference) }} más por mes ({{
+                formatNumber(increase.percent, 1)
+              }}&nbsp;%). Los precios nuevos rigen desde el {{ effectiveFrom }}.
+            </p>
+          </VCard>
+
           <VCard variant="flat" class="results-card cu-panel pa-0">
             <VTable class="cu-mobile-cards" density="comfortable">
               <thead>
@@ -183,13 +194,6 @@
               >calculadora de paneles solares</NuxtLink
             >
             dice si te conviene con este consumo y en cuántos años se pagan.
-          </p>
-          <p class="cu-links mt-2 mb-0">
-            Estos precios son los vigentes.
-            <NuxtLink :to="localePath('/actualidad/tarifas-2027-ute-antel-ose')"
-              >Cuánto suben la luz, internet y el agua en enero de 2027</NuxtLink
-            >
-            lo calcula sobre lo que pagás hoy.
           </p>
         </VCol>
       </VRow>
@@ -242,6 +246,48 @@
           </tbody>
         </VTable>
       </VCard>
+    </section>
+
+    <!-- Excess power -->
+    <section id="potencia-excedida" class="cu-gap-below">
+      <h2 class="cu-section-title mb-2">
+        Desde octubre de 2027, pasarte de la potencia contratada se cobra
+      </h2>
+      <p class="text-medium-emphasis mb-5">
+        Si tenés menos de 10 kW contratados, hoy usar más potencia no tiene recargo. Desde el 1.º de
+        octubre de 2027 sí, en las tres tarifas residenciales. Con los {{ num(excessKw) }} kW que
+        elegiste arriba queda así:
+      </p>
+      <VCard variant="flat" class="results-card cu-panel pa-0">
+        <VTable class="cu-mobile-cards" density="comfortable">
+          <thead>
+            <tr>
+              <th>Lo máximo que usaste en el mes</th>
+              <th>Qué pagás por los kW de más</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="">Hasta {{ num(excess.freeUpToKw) }} kW</td>
+              <td data-label="Los kW de más">Nada</td>
+            </tr>
+            <tr>
+              <td data-label="">
+                Entre {{ num(excess.freeUpToKw) }} y {{ num(excess.higherFromKw) }} kW
+              </td>
+              <td data-label="Los kW de más">120 % del precio del kW</td>
+            </tr>
+            <tr>
+              <td data-label="">Más de {{ num(excess.higherFromKw) }} kW</td>
+              <td data-label="Los kW de más">150 % del precio del kW</td>
+            </tr>
+          </tbody>
+        </VTable>
+      </VCard>
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
+        El kW contratado cuesta {{ formatUYU(simple.potenciaPerKw) }} más IVA por mes. Antes de
+        octubre conviene mirar qué aparatos prendés a la vez: horno, calefón y estufa suman rápido.
+      </p>
     </section>
 
     <!-- Bands -->
@@ -418,7 +464,12 @@
         Los dos primeros tramos se facturan como importe del tramo y no por metro cúbico: por eso
         una casa que consume 3 m³ y una que consume 5 m³ pagan lo mismo. Hay además un cargo fijo
         adicional de {{ formatUYU(OSE_EXTRA_FIXED_OVER_15M3) }} por mes cuando el consumo anualizado
-        supera los 15 m³.
+        supera los 15 m³, y otro de {{ formatUYU(OSE_EXTRA_SANEAMIENTO_OVER_15M3) }} en el
+        saneamiento de OSE.
+      </p>
+      <p class="cu-links mt-3 mb-0">
+        <NuxtLink :to="localePath('/factura-de-ose-uruguay')">La factura de OSE en 2027</NuxtLink>:
+        cuánto sube cada cargo y el sobreprecio de verano desde diciembre de 2027.
       </p>
     </section>
 
@@ -529,10 +580,10 @@
 
     <!-- Sources -->
     <PageSources :sources="TARIFF_SOURCES">
-      Precios vigentes desde el {{ effectiveFrom }}. Los precios y tramos de UTE y OSE se
-      contrastaron el {{ verifiedAt }}; el bloque de preguntas y el alcance del saneamiento, el
-      {{ faqVerifiedAt }}. Esta página es informativa: la factura que manda UTE u OSE es la que
-      vale.
+      Precios vigentes desde el {{ effectiveFrom }}. Todos los precios de UTE y OSE se contrastaron
+      con sus decretos el {{ verifiedAt }}; las reglas del bloque de preguntas y el alcance del
+      saneamiento, el {{ faqVerifiedAt }}. Esta página es informativa: la factura que manda UTE u
+      OSE es la que vale.
     </PageSources>
   </VContainer>
 </template>
@@ -546,6 +597,7 @@ import {
   BILLS_VERIFIED_AT,
   OSE_BLOCKS,
   OSE_EXTRA_FIXED_OVER_15M3,
+  OSE_EXTRA_SANEAMIENTO_OVER_15M3,
   OSE_FIXED_CHARGES,
   OSE_SANEAMIENTO_FIXED,
   SANEAMIENTO_AUTHORITIES,
@@ -555,10 +607,12 @@ import {
   UTE_LEVERS,
   checkUteDiscount,
   compareUteTariffs,
+  uteExcessPower,
+  uteIncrease,
   uteTariff,
   type UteBillInput,
 } from '~/utils/householdBills'
-import { formatUYU } from '~/utils/format'
+import { formatNumber, formatUYU } from '~/utils/format'
 
 const localePath = useLocalePath()
 
@@ -587,6 +641,10 @@ const comparison = computed(() => compareUteTariffs(sane.value))
 const saves = computed(() => comparison.value.annualSavingVsSimple > 0)
 const monthlySaving = computed(() => comparison.value.annualSavingVsSimple / 12)
 const discount = computed(() => checkUteDiscount(sane.value))
+const increase = computed(() => uteIncrease('simple', sane.value))
+const excessKw = computed(() => sane.value.potenciaKw)
+const excess = computed(() => uteExcessPower(excessKw.value))
+const num = (total: number): string => total.toLocaleString('es-UY', { maximumFractionDigits: 2 })
 
 const simple = uteTariff('simple')
 const doble = uteTariff('doble')
@@ -626,16 +684,16 @@ const title = 'Factura de UTE alta: qué tarifa te conviene'
  * audiencia está en Montevideo, donde el saneamiento no viene en la factura de OSE. Prometer ahí
  * «el saneamiento te cobra el agua dos veces» es exactamente el error que se corrigió en el h2.
  * Recortada a ≤155 caracteres, con el AJUSTE adelante (SEO): «Por qué sube tu factura de UTE» era
- * la pregunta, no la respuesta; el 4,0 % medio del decreto desde el 1/1/2026 es el dato, y ya
+ * la pregunta, no la respuesta; el 4,6 % medio del decreto desde el 1/1/2027 es el dato, y ya
  * estaba en `householdBills.ts`. Sigue nombrando OSE, Montevideo, la Intendencia y el decreto, que
  * es lo que exige `householdBills.test.ts`.
  */
 const description =
-  'UTE subió 4,0 % promedio desde el 1/1/2026 (Dto. 339/025): comparador Simple, Doble y Triple Horario; el saneamiento, OSE o la Intendencia de Montevideo.'
+  'UTE sube 4,6 % promedio desde el 1/1/2027: compará Simple, Doble y Triple Horario con esos precios. El saneamiento, OSE o la Intendencia de Montevideo.'
 
 defineOgImageComponent('Cambio', {
   title: '¿Por qué te vino cara la factura de UTE?',
-  subtitle: 'Comparador de tarifas residenciales 2026',
+  subtitle: 'Comparador de tarifas residenciales 2027',
   tag: 'SERVICIOS',
 })
 
@@ -657,7 +715,7 @@ useHead(() => ({
     {
       name: 'keywords',
       content:
-        'factura ute alta, por que sube la factura de ute, tarifa residencial simple, doble horario ute, triple horario ute, escalones ute kwh, potencia contratada ute bajar, bonificacion 40 ute jubilados, ute estudiantes fondo de solidaridad, cargo fijo ute iva, ose saneamiento cargo variable, quien cobra el saneamiento en montevideo, tarifa ose 2026, plan redondo ute, plan redondo, reclamo corte de luz, ute corte de luz reclamo, compensacion ute corte',
+        'factura ute alta, por que sube la factura de ute, tarifa residencial simple, doble horario ute, triple horario ute, escalones ute kwh, potencia contratada ute bajar, bonificacion 40 ute jubilados, ute estudiantes fondo de solidaridad, cargo fijo ute iva, ose saneamiento cargo variable, quien cobra el saneamiento en montevideo, tarifas ute 2027, aumento ute 2027, tarifa ose 2027, plan redondo ute, plan redondo, reclamo corte de luz, ute corte de luz reclamo, compensacion ute corte',
     },
   ],
   script: [

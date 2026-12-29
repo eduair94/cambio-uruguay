@@ -478,7 +478,7 @@ export function monopatinSpecExtras(
  */
 export const MONOPATIN_KWH_UYU = (() => {
   const simple = uteTariff('simple')
-  const bracket = simple.brackets?.[1]?.pricePerKwh ?? 8.452
+  const bracket = simple.brackets?.[1]?.pricePerKwh ?? 8.793
   return Math.round(bracket * (1 + UTE_IVA_RATE) * 100) / 100
 })()
 

@@ -66,6 +66,7 @@ const TEXTOS: string[] = [
 /** Hosts que publican los documentos citados. Nada de foros ni de sitios de trámites de terceros. */
 const HOSTS_OFICIALES = [
   'www.antel.com.uy',
+  'medios.presidencia.gub.uy',
   'antel.com.uy',
   'tienda.antel.com.uy',
   'mensajes-servicios.antel.com.uy',
@@ -115,18 +116,19 @@ describe('cada hecho trae su documento', () => {
 })
 
 describe('las tres escaleras son las que publica Antel', () => {
-  it('son tres: fija (tarifario 2026), móvil (condiciones 2023) y la tabla general retirada', () => {
+  it('son tres: fija (tarifario 2027), móvil (condiciones 2023) y la tabla general retirada', () => {
     expect(ESCALERAS.map(e => e.id)).toEqual(['fija', 'movil', 'tabla-2023'])
   })
 
-  it('fija: 2.ª factura → saliente, 30 días después → total, 6.º vencimiento → supresión', () => {
+  it('fija: 2.ª factura → saliente, 30 días después → total, 4.º vencimiento → supresión desde 2027', () => {
     const fija = ESCALERAS.find(e => e.id === 'fija')!
     expect(fija.bloqueoSaliente).toMatch(/2\.ª factura/)
     expect(fija.bloqueoSaliente).toMatch(/5 %/)
     expect(fija.bloqueoTotal).toMatch(/30 días del bloqueo saliente/)
-    expect(fija.supresion).toMatch(/6\.º vencimiento/)
-    expect(fija.vigencia).toMatch(/enero 2026/)
-    expect(fija.fuenteIds[0]).toBe('boletin-fija')
+    expect(fija.supresion).toMatch(/^Pasado el 4\.º vencimiento/)
+    expect(fija.supresion).toMatch(/31 de diciembre de 2026 era el 6\.º/)
+    expect(fija.vigencia).toMatch(/enero 2027/)
+    expect(fija.fuenteIds[0]).toBe('boletin-fija-2027')
   })
 
   it('móvil: 1 factura → saliente, 2 consecutivas → total', () => {
@@ -150,7 +152,7 @@ describe('las tres escaleras son las que publica Antel', () => {
     const paso = SECUENCIA.find(p => /único plazo en días/i.test(p.pregunta))
     expect(paso, 'falta el renglón del plazo en días').toBeTruthy()
     expect(paso!.respuesta).toMatch(/30 días del bloqueo saliente/)
-    expect(paso!.fuenteIds).toContain('boletin-fija')
+    expect(paso!.fuenteIds).toContain('boletin-fija-2027')
   })
 })
 

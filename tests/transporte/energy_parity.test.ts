@@ -35,7 +35,7 @@ describe("paridad con app/utils/householdBills.ts", () => {
     const match = source.match(/upTo:\s*600,\s*pricePerKwh:\s*([\d.]+)/);
     expect(match).not.toBeNull();
     const appValue = Number(match![1]);
-    expect(appValue).toBe(8.452);
+    expect(appValue).toBe(8.793);
     expect(UTE_SIMPLE_101_600_NO_VAT).toBe(appValue);
   });
 
@@ -52,7 +52,7 @@ describe("paridad con app/utils/householdBills.ts", () => {
     // segundo escalón. Usar el primero abarataría la carga a la mitad para un caso que casi no
     // existe.
     const first = Number(source.match(/upTo:\s*100,\s*pricePerKwh:\s*([\d.]+)/)![1]);
-    expect(first).toBe(6.744);
+    expect(first).toBe(7.016);
     expect(UTE_SIMPLE_101_600_NO_VAT).not.toBe(first);
     expect(UTE_SIMPLE_101_600_NO_VAT).toBeGreaterThan(first);
   });
@@ -60,7 +60,7 @@ describe("paridad con app/utils/householdBills.ts", () => {
 
 describe("KWH_RESIDENTIAL_UYU", () => {
   it("es el escalón con IVA, redondeado a dos decimales", () => {
-    expect(KWH_RESIDENTIAL_UYU.value).toBe(10.31);
+    expect(KWH_RESIDENTIAL_UYU.value).toBe(10.73);
     expect(KWH_RESIDENTIAL_UYU.value).toBeCloseTo(UTE_SIMPLE_101_600_NO_VAT * (1 + UTE_IVA_RATE), 2);
   });
 

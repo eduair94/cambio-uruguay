@@ -87,7 +87,7 @@ describe('gasto de luz', () => {
   })
 
   it('dice watts y pesos, y nada si la fila es de antes', () => {
-    expect(computerPowerText(listing('a', 40))).toMatch(/^Unos 40 W: \$ 9,9 de luz por día$/)
+    expect(computerPowerText(listing('a', 40))).toMatch(/^Unos 40 W: \$ 10,3 de luz por día$/)
     expect(computerPowerText({} as ComputerPublicListing)).toBeNull()
     expect(computerServerText({} as ComputerPublicListing)).toBeNull()
   })
@@ -118,7 +118,7 @@ describe('filtros y órdenes de servidor', () => {
   const rows = [
     listing('torre', 90, { score: 60, efficiency: 20, value: 30 }),
     listing('mini', 15, { score: 55, efficiency: 60, value: 25 }),
-    listing('vieja', 60, { score: 20, efficiency: 10, value: null, fit: false }),
+    listing('vieja', 55, { score: 20, efficiency: 10, value: null, fit: false }),
     listing('sin-dato', null),
   ]
   const run = (raw: Record<string, unknown>) => {

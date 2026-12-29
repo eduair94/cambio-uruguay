@@ -175,7 +175,7 @@ export function expectedUteBillTotal(reading: UteBillReading): number | null {
 
 /** Cuánto puede apartarse el importe: energía reactiva, redondeo, tasas y cobros de terceros. */
 const AMOUNT_TOLERANCE = 0.13
-/** Cuánto se movieron las tarifas por año, con margen (3 % en 2025, 4 % en 2026). */
+/** Cuánto se movieron las tarifas por año, con margen (3 % en 2025, 4 % en 2026, 4,6 % en 2027). */
 const YEARLY_TARIFF_MOVE = 0.08
 
 function amountLooksRight(reading: UteBillReading): boolean {

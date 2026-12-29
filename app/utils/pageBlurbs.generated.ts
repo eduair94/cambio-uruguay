@@ -309,9 +309,9 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/evolucion-precio-viviendas-uruguay':
     'Casas y apartamentos por barrio: cuánto se pide en total y por m² construido, y cuánto cambió el mismo aviso en 7, 30 y 90 días. Pesos y dólares aparte.',
   '/factura-de-ose-uruguay':
-    'Un hogar con saneamiento paga $ 464,55 de cargos fijos por mes antes del primer m³, y después cada m³ se cobra dos veces. Decreto 340/025, ajuste de 8,5 %.',
+    'Con saneamiento pagás $ 508,68 de cargos fijos por mes antes del primer m³, y cada m³ se cobra dos veces. En 2027 OSE sube 8,5 % global, y no todo igual.',
   '/factura-de-ute-uruguay':
-    'UTE subió 4,0 % promedio desde el 1/1/2026 (Dto. 339/025): comparador Simple, Doble y Triple Horario; el saneamiento, OSE o la Intendencia de Montevideo.',
+    'UTE sube 4,6 % promedio desde el 1/1/2027: compará Simple, Doble y Triple Horario con esos precios. El saneamiento, OSE o la Intendencia de Montevideo.',
   '/facturar-en-monotributo-uruguay':
     'Talonario o factura electrónica, cuánto se paga por mes en 2026 y qué pasa si no facturás, te pasás del tope, debés cuotas o no querés pagar FONASA.',
   '/fecha-de-cobro-bps-uruguay':

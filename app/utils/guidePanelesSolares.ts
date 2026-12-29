@@ -27,60 +27,60 @@ export const SOLAR_GUIDE_ROWS: readonly SolarGuideRow[] = Object.freeze([
     kwhMonthly: 230,
     panels: 3,
     priceUsd: 6800,
-    years: 23.2,
-    returnPct: 0.6,
+    years: 21.8,
+    returnPct: 1.1,
     yearsAfterSwitch: null,
-    returnAfterSwitchPct: -2.3,
+    returnAfterSwitchPct: -1.7,
   },
   {
     kwhMonthly: 350,
     panels: 5,
     priceUsd: 6800,
-    years: 9.1,
-    returnPct: 7.5,
-    yearsAfterSwitch: 16.8,
-    returnAfterSwitchPct: 3,
+    years: 8.7,
+    returnPct: 8.1,
+    yearsAfterSwitch: 15.5,
+    returnAfterSwitchPct: 3.6,
   },
   {
     kwhMonthly: 500,
     panels: 7,
     priceUsd: 8100,
-    years: 7.6,
-    returnPct: 10.2,
-    yearsAfterSwitch: 14.1,
-    returnAfterSwitchPct: 4.3,
+    years: 7.3,
+    returnPct: 10.9,
+    yearsAfterSwitch: 10.3,
+    returnAfterSwitchPct: 5,
   },
   {
     kwhMonthly: 700,
     panels: 10,
     priceUsd: 10100,
-    years: 6.4,
-    returnPct: 13.1,
-    yearsAfterSwitch: 9.9,
-    returnAfterSwitchPct: 5.1,
+    years: 6.1,
+    returnPct: 13.9,
+    yearsAfterSwitch: 9.4,
+    returnAfterSwitchPct: 5.9,
   },
   {
     kwhMonthly: 900,
     panels: 12,
     priceUsd: 11400,
-    years: 5.7,
-    returnPct: 15.3,
-    yearsAfterSwitch: 13.6,
-    returnAfterSwitchPct: 4.2,
+    years: 5.5,
+    returnPct: 16.1,
+    yearsAfterSwitch: 9.7,
+    returnAfterSwitchPct: 5,
   },
 ])
 
 /** Quien ya tiene la Triple, con 500 y con 900 kWh por mes. */
-export const SOLAR_GUIDE_TRIPLE_YEARS = Object.freeze({ 500: 17.7, 900: 14.7 })
+export const SOLAR_GUIDE_TRIPLE_YEARS = Object.freeze({ 500: 16.8, 900: 13.6 })
 
 /** 500 kWh por mes con la Simple, todo financiado a 36 cuotas sin interés ni comisión. */
 export const SOLAR_GUIDE_LOAN = Object.freeze({
   kwhMonthly: 500,
   months: 36,
   installmentUyu: 9338,
-  savingUyu: 4029,
+  savingUyu: 4191,
   /** El mismo sistema con un préstamo en pesos a la tasa media del BCU. */
-  yearsAtPesoRate: 19,
+  yearsAtPesoRate: 18,
 })
 
 const decimal = (value: number) => String(value).replace('.', ',')
@@ -114,7 +114,8 @@ export const panelesSolaresGuide: Guide = {
           items: [
             '**Qué muestra la tabla:** las dos cuentas para una casa en Montevideo con el techo al norte, pagando al contado.',
             '**Rendimiento:** es por encima de la inflación y supone que la luz sube igual que los demás precios.',
-            '**Salto entre 700 y 900 kWh (última columna):** en el año 13 suponemos un cambio de inversor. Si la plata se había recuperado por poco, ese gasto alarga el plazo.',
+            '**Salto entre 350 y 500 kWh (última columna):** en el año 13 suponemos un cambio de inversor. Si para entonces la plata no se recuperó, ese gasto alarga el plazo.',
+            '**Precios de la luz:** los de UTE que rigen desde el 1.º de enero de 2027.',
           ],
         },
       ],
@@ -298,7 +299,7 @@ export const panelesSolaresGuide: Guide = {
   faqs: [
     {
       q: '¿Cuántos kWh por mes tengo que consumir para que convengan?',
-      a: 'Con la tarifa Simple, a los precios publicados en diciembre de 2026, desde unos 350 kWh por mes se recuperan en menos de 10 años. Si antes te pasás a la Triple, que es gratis, el plazo ronda los 10 años o los supera.',
+      a: 'Con la tarifa Simple, a los precios publicados en diciembre de 2026, desde unos 350 kWh por mes se recuperan en menos de 10 años. Si antes te pasás a la Triple, que es gratis, el plazo es de unos 10 años con 500 kWh o más, y de unos 15 con 350.',
     },
     {
       q: '¿Tengo luz si hay un corte?',
@@ -344,7 +345,7 @@ export const panelesSolaresGuide: Guide = {
       url: 'https://www.ute.com.uy/sites/default/files/docs/2023%20-%20Reglamento%20Tarifario%20de%20UTE.pdf',
       publisher: 'UTE',
     },
-    { label: 'Pliego tarifario 2026', url: solarSourceUrl('pliego'), publisher: 'UTE' },
+    { label: 'Pliego de UTE 2027', url: solarSourceUrl('pliego'), publisher: 'Presidencia' },
     {
       label: 'Decreto 27/020: baterías y generación en paralelo',
       url: 'https://www.impo.com.uy/bases/decretos/27-2020',

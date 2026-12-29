@@ -18,9 +18,24 @@ export interface UyFigures {
   sources: Array<{ label: string; url: string }>;
 }
 
+/**
+ * Salario mínimo por decreto: 319/025 (2026) y 333/026 (2027), con el día en que empieza a regir. La
+ * base cambia sola ese día, y un tramo que todavía no empezó no se publica aunque la búsqueda lo traiga.
+ */
+export const MINIMUM_WAGE_STEPS = [
+  { from: "2026-07-01", amount: 25383 },
+  { from: "2027-01-01", amount: 26300 },
+  { from: "2027-07-01", amount: 27150 },
+] as const;
+
+/** El día en Uruguay (UTC-3), como `YYYY-MM-DD`. */
+const uruguayDay = (now: Date): string => new Date(now.getTime() - 3 * 3_600_000).toISOString().slice(0, 10);
+
+const minimumWageOn = (day: string): number =>
+  MINIMUM_WAGE_STEPS.filter((step) => step.from <= day).at(-1)?.amount ?? MINIMUM_WAGE_STEPS[0].amount;
+
 // Verified baseline (2026). Kept when Gemini is unavailable or returns nothing usable.
 const BASELINE = {
-  salarioMinimo: 25383, // desde 1-jul-2026
   bpc: 6864, // valor 2026 (BPC 2025 era $6.576)
   boletoStm: 52, // boleto STM con tarjeta desde 5-ene-2026
   inflacionAnual: 4.3, // IPC interanual ~jun-2026
@@ -55,8 +70,8 @@ export const MONOTONIC_FIGURES = ["salarioMinimo", "bpc", "boletoStm"] as const;
 const inBand = (n: unknown, band: readonly [number, number]): n is number =>
   typeof n === "number" && Number.isFinite(n) && n >= band[0] && n <= band[1];
 
-export function baselineFigures(): UyFigures {
-  return { ...BASELINE, asOf: null, updated: [], sources: [] };
+export function baselineFigures(now = new Date()): UyFigures {
+  return { salarioMinimo: minimumWageOn(uruguayDay(now)), ...BASELINE, asOf: null, updated: [], sources: [] };
 }
 
 /** A fresh copy of the verified baseline figures, safe to use as the starting point of a merge. */
@@ -69,17 +84,21 @@ export const BASELINE_FIGURES: UyFigures = baselineFigures();
  */
 export function applyFigureBands(
   current: UyFigures,
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  now = new Date()
 ): { figures: UyFigures; updated: string[] } {
   const figures: UyFigures = { ...current, updated: [], sources: current.sources };
   const updated: string[] = [];
   const monotonic = new Set<string>(MONOTONIC_FIGURES);
+  const today = uruguayDay(now);
   for (const k of ["salarioMinimo", "bpc", "boletoStm", "inflacionAnual"] as const) {
     if (!inBand(data[k], FIGURE_BANDS[k])) continue;
     const proposed =
       k === "inflacionAnual" ? Math.round((data[k] as number) * 10) / 10 : Math.round(data[k] as number);
     // Más bajo que lo que ya teníamos verificado = dato viejo, no dato nuevo.
     if (monotonic.has(k) && proposed < current[k]) continue;
+    // Un mínimo ya decretado que rige más adelante todavía no es el vigente.
+    if (k === "salarioMinimo" && MINIMUM_WAGE_STEPS.some((step) => step.from > today && step.amount === proposed)) continue;
     figures[k] = proposed;
     updated.push(k);
   }

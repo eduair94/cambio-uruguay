@@ -72,3 +72,28 @@ describe("una cifra vieja no es una actualización", () => {
     expect(updated).toEqual(["inflacionAnual"]);
   });
 });
+
+describe("el salario mínimo cambia el día que dice el decreto", () => {
+  const on = (iso: string) => baselineFigures(new Date(iso)).salarioMinimo;
+
+  it("pasa a 26.300 el 1/1/2027 y a 27.150 el 1/7/2027, a la medianoche de Uruguay", () => {
+    expect(on("2027-01-01T02:59:00Z")).toBe(25383);
+    expect(on("2027-01-01T03:00:00Z")).toBe(26300);
+    expect(on("2027-06-30T12:00:00Z")).toBe(26300);
+    expect(on("2027-07-01T12:00:00Z")).toBe(27150);
+  });
+
+  it("no publica un tramo antes de que rija, aunque la búsqueda lo traiga", () => {
+    const now = new Date("2027-01-05T12:00:00Z");
+    const early = applyFigureBands(baselineFigures(now), { salarioMinimo: 27150, bpc: 7200 }, now);
+    expect(early.figures.salarioMinimo).toBe(26300);
+    expect(early.updated).toEqual(["bpc"]);
+    const july = new Date("2027-07-02T12:00:00Z");
+    expect(applyFigureBands(baselineFigures(july), { salarioMinimo: 27150 }, july).updated).toEqual(["salarioMinimo"]);
+  });
+
+  it("el valor de 2026 deja de contar como actualización en enero", () => {
+    const now = new Date("2027-01-05T12:00:00Z");
+    expect(applyFigureBands(baselineFigures(now), { salarioMinimo: 25383 }, now).updated).toEqual([]);
+  });
+});

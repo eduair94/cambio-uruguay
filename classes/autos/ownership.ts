@@ -22,7 +22,7 @@ export const OWNERSHIP_FIGURES = {
   maintenanceFixedUyu: 12_000,
   maintenancePerKmUyu: 2,
   evKwhPer100Km: 16,
-  kwhUyu: 10.31,
+  kwhUyu: 10.73,
   litersPer100Km: 9,
 } as const;
 

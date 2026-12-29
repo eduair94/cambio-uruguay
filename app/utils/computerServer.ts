@@ -12,7 +12,7 @@ const DAYS_PER_MONTH = 30
  * El kWh que un servidor le agrega a la factura de una casa, con IVA: `uteExtraKwhPrice()`. Copiado y no
  * importado: el pliego entero sumaba 27 KB al directorio. El test falla si dejan de coincidir.
  */
-export const COMPUTER_KWH_UYU = 10.31
+export const COMPUTER_KWH_UYU = 10.73
 
 /** Pesos por día de tener `watts` prendidos las 24 horas. */
 export const computerDailyCost = (watts: number): number =>

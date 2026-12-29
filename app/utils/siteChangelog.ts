@@ -46,6 +46,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-29',
+    kind: 'mejora',
+    title: 'Los precios de UTE y OSE de 2027',
+    body: 'El comparador de tarifas de UTE usa los precios que rigen desde el 1.º de enero y dice cuánto más vas a pagar por mes. La página de OSE muestra cuánto sube cada cargo y el sobreprecio de verano que empieza en diciembre de 2027.',
+    to: '/factura-de-ute-uruguay',
+  },
+  {
+    date: '2026-12-29',
     kind: 'nuevo',
     title: 'Cuatriciclos y UTV, nuevos y usados',
     body: 'Un directorio con los avisos de Mercado Libre y Facebook. Se filtra por marca, modelo, cilindrada y precio, y muestra cuánto se pide nuevo y usado de cada tipo.',

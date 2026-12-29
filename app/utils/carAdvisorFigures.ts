@@ -97,8 +97,8 @@ export const CAR_ADVISOR_FIGURES = {
     note: 'kWh cada 100 km de un eléctrico chico o mediano. Uruguay no publica etiquetado de consumo para autos eléctricos usados.',
   },
   kwhUyu: {
-    value: round2((kwhBracket?.pricePerKwh ?? 8.452) * (1 + UTE_IVA_RATE)),
-    asOf: '2026-01-01',
+    value: round2((kwhBracket?.pricePerKwh ?? 8.793) * (1 + UTE_IVA_RATE)),
+    asOf: '2027-01-01',
     source: 'UTE — Tarifa Residencial Simple, escalón 101-600 kWh, con IVA',
     sourceUrl: 'https://www.ute.com.uy/clientes/tarifas',
     note: 'Cargando en casa: el kWh que agrega el auto se paga al escalón que ya está usando el hogar.',

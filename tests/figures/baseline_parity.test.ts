@@ -9,7 +9,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { BASELINE_FIGURES } from "../../classes/figures/bands";
+import { BASELINE_FIGURES, MINIMUM_WAGE_STEPS } from "../../classes/figures/bands";
 
 const FALLBACK_PATH = path.join(__dirname, "..", "..", "app", "server", "utils", "uyFiguresFallback.ts");
 
@@ -23,7 +23,9 @@ function appFallbackConstant(name: string): number {
 
 describe("figures baseline parity", () => {
   it("never diverges from the app's unreachable-backend fallback copy", () => {
-    expect(BASELINE_FIGURES.salarioMinimo).toBe(appFallbackConstant("salarioMinimo"));
+    // La base del backend cambia sola con el decreto; la copia del app, a mano: tiene que ser uno de
+    // sus tramos (el aviso de que quedó vieja lo da figuresDrift).
+    expect(MINIMUM_WAGE_STEPS.map((step) => step.amount)).toContain(appFallbackConstant("salarioMinimo"));
     expect(BASELINE_FIGURES.bpc).toBe(appFallbackConstant("bpc"));
     expect(BASELINE_FIGURES.boletoStm).toBe(appFallbackConstant("boletoStm"));
     expect(BASELINE_FIGURES.inflacionAnual).toBe(appFallbackConstant("inflacionAnual"));

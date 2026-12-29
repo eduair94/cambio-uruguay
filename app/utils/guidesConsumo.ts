@@ -1337,15 +1337,15 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto sale el kWh de UTE para cocinar',
-        body: 'En la Tarifa Residencial Simple, el kWh cuesta unos $ 8,23, $ 10,31 o $ 12,86 con IVA, según el escalón de consumo mensual. Para la cocina importa el precio del último kWh de tu factura.',
+        body: 'En la Tarifa Residencial Simple, el kWh cuesta unos $ 8,56, $ 10,73 o $ 13,38 con IVA, según el escalón de consumo mensual. Para la cocina importa el precio del último kWh de tu factura.',
         blocks: [
           {
             type: 'list',
             items: [
-              '**Precios sin IVA:** $ 6,744 entre 1 y 100 kWh por mes, $ 8,452 entre 101 y 600 kWh, y $ 10,539 de ahí en adelante.',
-              '**De dónde salen:** del pliego tarifario de UTE vigente desde el 1 de enero de 2026, que viene sin IVA.',
+              '**Precios sin IVA:** $ 7,016 entre 1 y 100 kWh por mes, $ 8,793 entre 101 y 600 kWh, y $ 10,965 de ahí en adelante.',
+              '**De dónde salen:** del pliego tarifario de UTE vigente desde el 1 de enero de 2027, que viene sin IVA.',
               '**IVA:** la energía lo lleva. La DGI explica que en principio todos los bienes y servicios están gravados a la tasa básica del 22%. El cargo fijo mensual está exonerado.',
-              '**Tarifa Residencial Doble Horario:** $ 4,771 más IVA fuera de punta y $ 12,034 más IVA en punta. Exige al menos 3,5 kW de potencia contratada.',
+              '**Tarifa Residencial Doble Horario:** $ 5,009 más IVA fuera de punta y $ 12,611 más IVA en punta. Exige al menos 3,5 kW de potencia contratada.',
             ],
           },
           {
@@ -1358,11 +1358,11 @@ export const consumoGuides: readonly Guide[] = [
         table: {
           headers: ['Tarifa y tramo', 'kWh sin IVA', 'kWh con IVA del 22%'],
           rows: [
-            ['Residencial Simple, 1 a 100 kWh', '$ 6,744', '$ 8,23'],
-            ['Residencial Simple, 101 a 600 kWh', '$ 8,452', '$ 10,31'],
-            ['Residencial Simple, 601 kWh en adelante', '$ 10,539', '$ 12,86'],
-            ['Doble Horario, fuera de punta', '$ 4,771', '$ 5,82'],
-            ['Doble Horario, punta', '$ 12,034', '$ 14,68'],
+            ['Residencial Simple, 1 a 100 kWh', '$ 7,016', '$ 8,56'],
+            ['Residencial Simple, 101 a 600 kWh', '$ 8,793', '$ 10,73'],
+            ['Residencial Simple, 601 kWh en adelante', '$ 10,965', '$ 13,38'],
+            ['Doble Horario, fuera de punta', '$ 5,009', '$ 6,11'],
+            ['Doble Horario, punta', '$ 12,611', '$ 15,39'],
           ],
         },
         links: [{ label: 'Cómo leer la factura de UTE', to: '/factura-de-ute-uruguay' }],
@@ -1385,7 +1385,7 @@ export const consumoGuides: readonly Guide[] = [
               },
               {
                 title: 'Costo por uso',
-                text: 'Pasalo a pesos: esos 2 kWh son unos $ 20,62 con IVA en el segundo escalón de la Residencial Simple.',
+                text: 'Pasalo a pesos: esos 2 kWh son unos $ 21,46 con IVA en el segundo escalón de la Residencial Simple.',
               },
               {
                 title: 'Costo mensual',
@@ -1421,7 +1421,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Cocina con garrafa o full eléctrica?',
-        a: 'Compará tu costo diario de gas con el de la electricidad: potencia del artefacto en kW, por horas de uso, por el precio de tu escalón de UTE. En la Residencial Simple 2026, el kWh entre 101 y 600 kWh cuesta $ 8,452 sin IVA, unos $ 10,31 con IVA. Si sólo cambiarías el horno, compará sólo el horno.',
+        a: 'Compará tu costo diario de gas con el de la electricidad: potencia del artefacto en kW, por horas de uso, por el precio de tu escalón de UTE. En la Residencial Simple 2027, el kWh entre 101 y 600 kWh cuesta $ 8,793 sin IVA, unos $ 10,73 con IVA. Si sólo cambiarías el horno, compará sólo el horno.',
       },
       {
         q: '¿Cómo accedo al descuento de la garrafa del MIDES?',
@@ -1429,7 +1429,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Me conviene la tarifa doble horario para cocinar eléctrico?',
-        a: 'Puede convenir si cocinás fuera de punta: en el pliego 2026 la energía fuera de punta cuesta $ 4,771 sin IVA contra $ 12,034 en punta. La punta son cuatro horas seguidas que elegís entre las 17 y las 23, la elección dura al menos doce meses y la tarifa exige 3,5 kW de potencia contratada o más.',
+        a: 'Puede convenir si cocinás fuera de punta: en el pliego 2027 la energía fuera de punta cuesta $ 5,009 sin IVA contra $ 12,611 en punta. La punta son cuatro horas seguidas que elegís entre las 17 y las 23, la elección dura al menos doce meses y la tarifa exige 3,5 kW de potencia contratada o más.',
       },
     ],
     related: [
@@ -1477,9 +1477,9 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         label:
-          'Pliego tarifario vigente desde el 01/01/2026 — Residencial Simple: $6,744, $8,452 y $10,539 por kWh según escalón; Doble Horario: $4,771 fuera de punta y $12,034 en punta; precios sin IVA y cargo fijo exonerado de IVA',
-        url: 'https://www.ute.com.uy/sites/default/files/docs/Pliego%20Tarifario%20Enero%202026.pdf',
-        publisher: 'UTE',
+          'Decreto del 24/12/2026, pliego de UTE vigente desde el 01/01/2027 — Residencial Simple: $7,016, $8,793 y $10,965 por kWh según escalón; Doble Horario: $5,009 fuera de punta y $12,611 en punta; precios sin IVA y cargo fijo exonerado de IVA',
+        url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_268.pdf',
+        publisher: 'Presidencia de la República',
       },
       {
         label:
