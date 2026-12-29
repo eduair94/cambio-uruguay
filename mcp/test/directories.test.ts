@@ -198,6 +198,20 @@ describe("searchDirectory", () => {
     expect(out.data.filtersInLink).toBe(false);
   });
 
+  it("takes a point as it comes, and refuses one that is not in Uruguay", async () => {
+    const { site, calls } = fakeSite({ "/api/branches": { branches: [{ slug: "a", casaName: "Gales", addressLabel: "a", lat: -34.9, lng: -56.17 }] } });
+    const near = (point: string) => searchDirectory(site, { directory: "sucursales-cambio", filters: [`cerca=${point}`] });
+    expect((await near("-34.9,-56.16")).text).toContain("desde: -34.9,-56.16");
+    await expect(near("-10,-20")).rejects.toThrow(/no cae en Uruguay/);
+    expect(calls.map(({ path }) => path)).toEqual(["/api/branches", "/api/branches"]);
+  });
+
+  it("says that a department goes in its own field instead of leaving it as nothing found", async () => {
+    const { site } = fakeSite({ "/api/agencies": { items: [], total: 0 } });
+    expect((await searchDirectory(site, { directory: "inmobiliarias", text: "maldonado" })).text).toContain('department="Maldonado"');
+    expect((await searchDirectory(site, { directory: "inmobiliarias", text: "zzz" })).text).toContain("Sin resultados con esos filtros");
+  });
+
   it("says what the filters left out are for", async () => {
     const { site } = fakeSite({ "/api/property-sales": { total: 1, items: [], facets: {} } });
     expect((await searchDirectory(site, { directory: "ventas" })).text).toMatch(/Otros filtros: .*minYield \(renta bruta anual/);
