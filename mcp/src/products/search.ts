@@ -57,6 +57,8 @@ export interface ProductRow {
   category?: string;
   variant?: string;
   bestPriceUyu?: number;
+  /** `bestPriceUyu` is what used ones usually ask, not a price to start from. */
+  priceBasis?: "used-typical";
   newBand?: Band;
   usedBand?: Band;
   usedSavingPct?: number;
@@ -97,7 +99,7 @@ const offerOf = (o: ProductOffer | undefined) =>
 interface PhonesResponse {
   brands?: Array<{
     brandLabel?: string;
-    models?: Array<{ slug: string; name: string; brandLabel?: string; storageGb?: number; bestNewUyu?: number; newSellers?: number; image?: string | null }>;
+    models?: Array<{ slug: string; name: string; brandLabel?: string; storageGb?: number; bestNewUyu?: number | null; newSellers?: number; used?: { typicalUyu: number; adverts: number } | null; image?: string | null }>;
   }>;
 }
 
@@ -153,9 +155,13 @@ export async function loadVertical(site: SiteApi, vertical: ProductVertical): Pr
             vertical,
             name: m.name,
             brand: m.brandLabel ?? b.brandLabel,
-            bestPriceUyu: m.bestNewUyu,
-            sellers: m.newSellers,
-            note: "precio nuevo más bajo entre tiendas y Mercado Libre",
+            bestPriceUyu: m.bestNewUyu ?? m.used?.typicalUyu,
+            newBand: m.bestNewUyu ? { min: m.bestNewUyu } : undefined,
+            usedBand: m.used ? { median: m.used.typicalUyu, n: m.used.adverts } : undefined,
+            usedSavingPct: m.used && m.bestNewUyu && m.used.typicalUyu < m.bestNewUyu ? Math.round((1 - m.used.typicalUyu / m.bestNewUyu) * 100) : undefined,
+            sellers: m.newSellers || undefined,
+            priceBasis: !m.bestNewUyu && m.used ? "used-typical" : undefined,
+            note: m.bestNewUyu ? "precio nuevo más bajo entre tiendas y Mercado Libre" : "sólo se consigue usado: lo que se suele pedir en Mercado Libre",
             image: safeImage(m.image),
             siteUrl: `${PUBLIC_SITE}/celulares-uruguay/${m.slug}`,
           }) as ProductRow
@@ -233,7 +239,7 @@ function catalogLink(vertical: ProductVertical, input: ProductSearchInput): Sear
       url: siteUrl("/sillas-escritorio-uruguay", { q: [q, input.brand].filter(Boolean).join(" ") || undefined, condicion: input.condition === "any" ? undefined : input.condition, precioMax }),
       filtersInLink: precioMin === undefined,
     };
-  return { label, url: siteUrl("/celulares-uruguay", { marca: brandSlug, precioMax }), filtersInLink: !q && precioMin === undefined && !condicion };
+  return { label, url: siteUrl("/celulares-uruguay", { q, estado: condicion, marca: brandSlug, precioMin, precioMax }), filtersInLink: true };
 }
 
 export async function searchProducts(site: SiteApi, input: ProductSearchInput): Promise<ToolOutput> {
@@ -258,12 +264,12 @@ export async function searchProducts(site: SiteApi, input: ProductSearchInput): 
   items.forEach((r, n) => {
     const bands = [
       r.newBand?.median ? `nuevo típico ${money(r.newBand.median)}${r.newBand.p25 ? ` (${money(r.newBand.p25)}–${money(r.newBand.p75)})` : ""}` : "",
-      r.usedBand?.median ? `usado típico ${money(r.usedBand.median)}` : "",
+      r.usedBand?.median && !r.priceBasis ? `usado típico ${money(r.usedBand.median)}` : "",
       r.usedSavingPct ? `usado ahorra ~${r.usedSavingPct} %` : "",
       r.bestUsedOffer?.priceUyu && input.condition !== "used" ? `usado desde ${money(r.bestUsedOffer.priceUyu)}${r.bestUsedOffer.seller ? ` (${r.bestUsedOffer.seller})` : ""}` : "",
     ].filter(Boolean);
     lines.push(
-      `${n + 1}. ${r.name}${r.brand && !r.name.includes(r.brand) ? ` (${r.brand})` : ""} — desde ${money(r.bestPriceUyu)}` +
+      `${n + 1}. ${r.name}${r.brand && !r.name.includes(r.brand) ? ` (${r.brand})` : ""} — ${r.priceBasis ? `usado, se suele pedir ${money(r.bestPriceUyu)}${r.usedBand?.n ? ` (${fmt(r.usedBand.n)} avisos)` : ""}${r.newBand ? "" : ", no se consigue nuevo"}` : `desde ${money(r.bestPriceUyu)}`}` +
         (r.bestOffer?.seller ? ` en ${r.bestOffer.seller}${r.bestOffer.condition ? ` (${r.bestOffer.condition})` : ""}` : "") +
         (bands.length ? ` · ${bands.join(" · ")}` : "") +
         (r.rating ? ` · ${r.rating}` : "") +
@@ -297,7 +303,15 @@ function filterCatalog(rows: ProductRow[], input: ProductSearchInput): ProductRo
     .filter((r) => matchesWords([r.name, r.brand, r.category, r.variant, r.keywords].filter(Boolean).join(" "), input.text))
     .filter((r) => !brand || fold(`${r.brand ?? ""} ${r.name} ${r.keywords ?? ""}`).includes(brand))
     .filter((r) => input.condition !== "used" || !!r.usedBand)
-    .map((r) => (input.condition === "used" && r.usedBand?.median ? { ...r, bestPriceUyu: r.bestUsedOffer?.priceUyu ?? r.usedBand.p25 ?? r.usedBand.median, bestOffer: r.bestUsedOffer ?? r.bestOffer } : r))
+    .filter((r) => input.condition !== "new" || !!r.newBand || !r.usedBand)
+    .map((r) => {
+      if (input.condition !== "used" || !r.usedBand?.median) return r;
+      const from = r.bestUsedOffer?.priceUyu ?? r.usedBand.p25;
+      if (from !== undefined) return { ...r, bestPriceUyu: from, bestOffer: r.bestUsedOffer ?? r.bestOffer };
+      // Only the typical price is known: the sellers and the note of the row are those of the new one.
+      const { sellers: _sellers, note: _note, ...used } = r;
+      return { ...used, bestPriceUyu: r.usedBand.median, priceBasis: "used-typical" as const };
+    })
     .filter((r) => !input.minPriceUyu || (r.bestPriceUyu ?? -Infinity) >= input.minPriceUyu)
     .filter((r) => !input.maxPriceUyu || (r.bestPriceUyu ?? Infinity) <= input.maxPriceUyu);
 }

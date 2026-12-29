@@ -12,7 +12,8 @@
 // So the daily run stores every store listing it published (after the unit guard) in ONE document,
 // and the fast run merges it back before buildPhoneCatalog runs. Fresh listings always win; a
 // snapshot row older than 36 hours is ignored, which covers one missed daily run and no more; and
-// MercadoLibre and Marketplace never come from the snapshot — the hourly run reads those itself.
+// MercadoLibre's new phones never come from the snapshot — the hourly run reads those itself. Its
+// used ones do (see phoneSnapshotKeeps).
 import type { RetailListing } from "../retail/types";
 
 export const PHONE_STORE_SNAPSHOT_KEY = "celulares-uruguay";
@@ -44,13 +45,40 @@ export function phoneStoreSnapshotRows(listings: readonly RetailListing[]): Reta
   });
 }
 
+/**
+ * What the hourly run does not read by itself: the stores, and MercadoLibre's used phones (40 pages,
+ * see `mlScans` in spec.ts). MercadoLibre's new phones it does read, so those never come from here.
+ */
+export const phoneSnapshotKeeps = (listing: Pick<RetailListing, "source" | "condition">): boolean =>
+  listing.source === "store" || (listing.source === "mercadolibre" && listing.condition === "used");
+
+const isUsedMl = (listing: Pick<RetailListing, "source" | "condition">): boolean =>
+  listing.source === "mercadolibre" && listing.condition === "used";
+
+/** Below this share of yesterday's used adverts, the used scan broke halfway: it is not a market. */
+export const PHONE_USED_MIN_SHARE = 0.4;
+
+/**
+ * Yesterday's used adverts, when the daily run read far fewer. The bridge answers a failed page like
+ * the end of a list, so a cut scan looks complete: published as it is, it would leave the used prices
+ * empty or built from the first pages. Null when the scan is fine. The rows keep the hour they were
+ * seen, so a second broken day drops them (see {@link PHONE_STORE_SNAPSHOT_MAX_AGE_MS}).
+ */
+export function usedAdvertsToKeep(
+  fresh: readonly RetailListing[],
+  snapshot: readonly RetailListing[] | null
+): RetailListing[] | null {
+  const before = (snapshot ?? []).filter(isUsedMl);
+  return before.length && fresh.filter(isUsedMl).length < before.length * PHONE_USED_MIN_SHARE ? before : null;
+}
+
 export interface PhoneStoreSnapshotMerge {
   listings: RetailListing[];
   /** Snapshot rows added because the fresh run did not read them. */
   fromSnapshot: number;
   /** Snapshot rows older than {@link PHONE_STORE_SNAPSHOT_MAX_AGE_MS}. */
   stale: number;
-  /** Snapshot rows that are not store listings. */
+  /** Snapshot rows the hourly run reads by itself ({@link phoneSnapshotKeeps}). */
   ignored: number;
 }
 
@@ -68,7 +96,7 @@ export function mergePhoneStoreSnapshot(
   let ignored = 0;
 
   for (const listing of snapshot) {
-    if (listing.source !== "store") {
+    if (!phoneSnapshotKeeps(listing)) {
       ignored++;
       continue;
     }

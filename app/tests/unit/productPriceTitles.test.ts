@@ -42,7 +42,10 @@ describe('precio en el título de las fichas', () => {
     expect(titleFits('iPhone 17 Pro Max 256 GB: desde $157.954')).toBe(true)
     expect(titleFits('Samsung Galaxy A16 128 GB: desde $7.829')).toBe(true)
     const source = page('celulares-uruguay', '[modelo].vue')
-    expect(source).toContain('if (!headline.value) return title.value')
+    // Sin precio nuevo: lo que se suele pedir por uno usado, o el título sin cifra.
+    expect(titleFits('iPhone 13 Mini 128 GB usado: unos $16.500')).toBe(true)
+    expect(source).toContain('usado: unos ${phoneMoney(used.typicalUyu)}`')
+    expect(source).toMatch(/title\.value\s+\)\s+: title\.value/)
     expect(source).toContain('title: () => `${seoTitle.value} | Cambio Uruguay`')
   })
 

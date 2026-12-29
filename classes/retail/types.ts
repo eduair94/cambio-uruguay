@@ -132,6 +132,12 @@ export interface CategorySpec {
   mlQueries?: readonly string[];
   /** MercadoLibre category ids scanned alongside the text searches, so nothing niche is missed. */
   mlCategories?: readonly string[];
+  /**
+   * MercadoLibre listings read as they are, to the end (up to `maxPages`, 50 rows each), after every
+   * other search of the spec. For what the searches above never reach: «celular» ranks the new
+   * phones first, so the 1,900 used ones need their own `condition=used` read.
+   */
+  mlScans?: ReadonlyArray<{ readonly params: Readonly<Record<string, string>>; readonly maxPages: number }>;
   /** Free text sent along with a category scan. Defaults to the first `mlQueries` entry. */
   mlCategoryQuery?: string;
   /**

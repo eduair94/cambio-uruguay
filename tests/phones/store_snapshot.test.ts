@@ -6,6 +6,7 @@ import {
   mergePhoneStoreSnapshot,
   phoneStoreSnapshotBytes,
   phoneStoreSnapshotRows,
+  usedAdvertsToKeep,
 } from "../../classes/phones/storeSnapshot";
 import { PhoneStoreSnapshotModel } from "../../classes/models/PhoneStoreSnapshot";
 import type { RetailListing } from "../../classes/retail/types";
@@ -63,11 +64,28 @@ describe("foto de avisos de tienda para la corrida horaria de celulares", () => 
     expect(PHONE_STORE_SNAPSHOT_MAX_AGE_MS).toBe(36 * 3_600_000);
   });
 
-  it("MercadoLibre y Marketplace nunca salen de la foto", () => {
-    const snapshot = [row("ml:1", { source: "mercadolibre" }), row("fb:1", { source: "facebook" }), row("store:x:1")];
+  it("de la foto sale lo que la horaria no lee: las tiendas y los usados de MercadoLibre, nunca sus nuevos ni Marketplace", () => {
+    const snapshot = [
+      row("ml:1", { source: "mercadolibre" }),
+      row("ml:2", { source: "mercadolibre", condition: "used" }),
+      row("fb:1", { source: "facebook", condition: "used" }),
+      row("store:x:1"),
+    ];
     const merged = mergePhoneStoreSnapshot([], snapshot, NOW);
-    expect(merged.listings.map((l) => l.listingId)).toEqual(["store:x:1"]);
+    expect(merged.listings.map((l) => l.listingId)).toEqual(["ml:2", "store:x:1"]);
     expect(merged.ignored).toBe(2);
+  });
+
+  it("una lectura de usados que trae menos del 40 % de la anterior conserva la anterior", () => {
+    const used = (count: number, from = "u") =>
+      Array.from({ length: count }, (_, i) => row(`${from}${i}`, { source: "mercadolibre", condition: "used" }));
+    const before = [...used(10), row("tienda")];
+    expect(usedAdvertsToKeep(used(3, "hoy"), before)?.map((listing) => listing.listingId)).toEqual(
+      used(10).map((listing) => listing.listingId)
+    );
+    expect(usedAdvertsToKeep(used(4, "hoy"), before)).toBeNull();
+    expect(usedAdvertsToKeep([], [row("tienda")])).toBeNull();
+    expect(usedAdvertsToKeep([], null)).toBeNull();
   });
 
   it("sin foto, la horaria queda como estaba", () => {

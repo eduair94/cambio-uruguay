@@ -63,8 +63,8 @@ useSearchLandingSeo({
   landing,
   directory: { label: 'Celulares', path: PHONES_PATH },
   tag: 'CELULARES · PRECIOS',
-  // Prices, not models: one per seller of each model, as the description says.
-  total: () => phoneOffers(found.value),
+  // Offers, not models: one per seller of a new phone and one per used advert, as the description says.
+  total: () => phoneOffers(found.value, query.value.estado),
   failed: () => !cards.value.length,
   items: () => found.value.map(card => ({ name: card.name, path: `${PHONES_PATH}/${card.slug}` })),
 })

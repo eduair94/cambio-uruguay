@@ -42,7 +42,7 @@
 // pick a side (see PhoneModel.ambiguousConditions).
 import { percentile, priceVerdict } from "../precios/plausibility";
 import type { PrecioBand } from "../precios/plausibility";
-import { identifyPhone, phoneConditionFromTitle } from "./identify";
+import { identifyPhone, phoneConditionFromTitle, phoneDeclaresFault } from "./identify";
 import type { PhoneBrand, PhoneCondition, PhoneIdentity } from "./types";
 import type { RetailListing } from "../retail/types";
 import type { RetailSourceRun } from "../retail/harvest";
@@ -519,11 +519,15 @@ export function buildPhoneCatalog(input: BuildPhoneCatalogInput): PhoneModel[] {
 
   for (const listing of input.listings) {
     const identity = identifyPhone(listing.title, listing.attributes);
-    if (!identity) continue;
+    if (!identity || phoneDeclaresFault(listing.title)) continue;
 
     const condition = phoneConditionFromTitle(listing.title, listing.condition);
     const priceUyu = toUyu(listing.price, listing.currency, usdUyu);
-    const seller = sellerIdentity(listing.source === "mercadolibre" ? "mercadolibre" : "store", listing.sellerKey, listing.sellerName);
+    const known = sellerIdentity(listing.source === "mercadolibre" ? "mercadolibre" : "store", listing.sellerKey, listing.sellerName);
+    // A used phone is one unit of one person. The anonymous adverts that are the same offer repeated
+    // when the phone is new are different phones here: collapsing them left ONE of the 114 used
+    // iPhone 13 (measured 2026-12-29).
+    const seller = condition === "used" && known === "ml:unknown" ? listing.listingId : known;
 
     const bucket = byKey.get(identity.key) ?? { identity, candidates: [] };
     bucket.candidates.push({ listing, condition, priceUyu, seller, esimOnly: identity.esimOnly });

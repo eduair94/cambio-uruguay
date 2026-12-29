@@ -1,8 +1,8 @@
 <!--
   Los modelos de celulares con sus filtros y su orden. La usan /celulares-uruguay y sus páginas de
   búsqueda (/celulares-uruguay/celulares-samsung): el estado es de la página
-  (composables/usePhonesDirectory.ts), acá se dibuja y se avisa cada cambio. Son ~70 modelos que ya
-  llegaron enteros, así que filtrar no pide nada y no hay páginas.
+  (composables/usePhonesDirectory.ts), acá se dibuja y se avisa cada cambio. Son ~150 modelos que ya
+  llegaron enteros, así que filtrar no pide nada: se dibujan de a PAGE y un botón suma los demás.
 -->
 <template>
   <div class="cu-listing">
@@ -80,7 +80,7 @@
           <AssistantCta topic="celulares" :filters="chipLabels" class="cu-feed-aside" />
           <!-- La unidad intermedia, como fila entera después del cuarto modelo (utils/ads.ts →
                FEED_AD_AFTER): las preguntas quedan debajo de toda la lista. -->
-          <template v-for="(card, index) in found" :key="card.slug">
+          <template v-for="(card, index) in visible" :key="card.slug">
             <AdSlot v-if="index === adIndex" placement="in-article" class="phone-grid__ad" />
             <NuxtLink
               :to="localePath(`/celulares-uruguay/${card.slug}`)"
@@ -99,13 +99,15 @@
               </span>
               <span class="phone-card__body">
                 <strong class="phone-card__name">{{ card.name }}</strong>
-                <span class="phone-card__price">
-                  desde {{ phoneMoney(card.bestNewUyu) }} nuevo en {{ card.newSellers }}
-                  {{ card.newSellers === 1 ? 'tienda' : 'tiendas' }}
-                </span>
+                <PhonesPricePair :prices="card" />
               </span>
             </NuxtLink>
           </template>
+        </div>
+        <div v-if="found.length > shown" class="cu-actions justify-center mt-6">
+          <VBtn color="primary" variant="tonal" @click="shown += PAGE">
+            Ver más modelos ({{ found.length - shown }})
+          </VBtn>
         </div>
       </template>
     </CarsSidebarLayout>
@@ -127,7 +129,6 @@ import {
   type PhoneQuery,
   type PhoneSort,
 } from '~/utils/phoneDirectory'
-import { phoneMoney } from '~/utils/phones'
 
 const props = defineProps<{ query: PhoneQuery; cards: PhoneDirectoryCard[] }>()
 const emit = defineEmits<{ update: [query: PhoneQuery] }>()
@@ -146,6 +147,16 @@ const pickSort = (orden: string) => apply({ ...props.query, orden: orden as Phon
 const clear = () => apply(phoneNormalizeQuery({ orden: props.query.orden }))
 
 const found = computed(() => phoneSearch(props.cards, props.query))
+// Cada búsqueda nueva arranca desde el principio.
+const PAGE = 48
+const shown = ref(PAGE)
+watch(
+  () => props.query,
+  () => {
+    shown.value = PAGE
+  }
+)
+const visible = computed(() => found.value.slice(0, shown.value))
 const facets = computed(() => phoneFacets(props.cards, props.query))
 const chips = computed(() => phoneFilterChips(props.query, props.cards))
 const chipLabels = computed(() => chips.value.map(chip => chip.label))
@@ -234,9 +245,5 @@ const adIndex = computed(() =>
   font-size: 0.95rem;
   line-height: 1.3;
   overflow-wrap: anywhere;
-}
-.phone-card__price {
-  font-size: var(--cu-font-meta);
-  opacity: 0.85;
 }
 </style>

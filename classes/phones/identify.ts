@@ -25,6 +25,8 @@ export function phoneNorm(title: string): string {
     .replace(/\+/g, " plus ")
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
+    // "E-sim" is one word: a loose "e" after "14 Pro" would read as another variant (the 16e).
+    .replace(/\be sim\b/g, "esim")
     .trim();
 }
 
@@ -331,6 +333,19 @@ function parseApple(glued: string): FamilyMatch | null {
     };
     const familyLabel = tail ? `iPhone ${base} ${tailLabel[tail]}` : `iPhone ${base}`;
     return { family, familyLabel, start: numbered.index, end: numbered.index + full.length };
+  }
+  // The ones without a number, today only sold used.
+  const lettered = /\biphone\s+(x\s?s max|x\s?s|x\s?r|x)\b/.exec(glued);
+  if (lettered) {
+    const [full, typed] = lettered;
+    // «iPhone X R» is an XR.
+    const word = typed!.replace(/^x\s/, "x");
+    return {
+      family: `iphone-${word.replace(" ", "-")}`,
+      familyLabel: `iPhone ${word.replace(/^x[sr]?/, (letters) => letters.toUpperCase()).replace("max", "Max")}`,
+      start: lettered.index,
+      end: lettered.index + full.length,
+    };
   }
   const special = /\biphone\s+(air|duo)\b/.exec(glued);
   if (special) {
@@ -824,6 +839,30 @@ export function phoneConditionFromTitle(
   if (/\b(reacondicionado|refurbished|outlet|cpo)\b/.test(n)) return "refurbished";
   if (/\b(usado|como nuevo|segunda mano)\b/.test(n)) return "used";
   return sourceCondition === "unknown" ? "new" : sourceCondition;
+}
+
+/**
+ * The seller says this unit is not whole: a cracked screen, a dead Face ID, parts only, a locked
+ * account. Its price describes the damage and not the model, so it never enters a used band nor the
+ * list of offers. Measured on the 1,898 used adverts of MercadoLibre on 2026-12-29.
+ */
+const FAULTS: readonly RegExp[] = [
+  /\b(?:para|o|por)\s+(?:res?puestos?|piezas|partes|reparar|arreglar)\b|\ba\s+(?:reparar|arreglar)\b/,
+  /\bno\s+(?:le\s+)?(?:enciende|prende|funcionan?|andan?|carga|da\s+imagen|lee)\b|\bsin\s+(?:face\s*id|touch\s*id|pantalla|bateria|imagen|senal)\b/,
+  /\b(?:pantalla|vidrio|tapa|tactil|camara|display|modulo|cristal)\s+(?:(?:esta|trasera?|frontal)\s+)?(?:rot[oa]|partid[oa]|quebrad[oa]|rajad[oa]|danad[oa]|astillad[oa]|trizad[oa]|fisurad[oa]|manchad[oa]|quemad[oa])\b/,
+  /\b(?:rajadura|fractura|lineas?|rayas?|manchas?|pixeles?)\s+(?:\w+\s+)?en\s+(?:la\s+|el\s+)?(?:pantalla|vidrio|display|tapa)\b/,
+  /\b(?:rot[oa]|quebrad[oa]|rajad[oa]|astillad[oa]|trizad[oa]|fisurad[oa]|defectuos[oa]|hinchad[oa])\b/,
+  /\b(?:fallas?|detalles?)\b/,
+  /\bbloquead[oa]\b|\bmal\s+funcionamiento\b|\bicloud\b|\bmdm\b|\blote\b/,
+];
+
+/** «Sin detalles», «no tiene fallas ni detalles», «libre de iCloud»: the fault is denied. */
+const DENIED =
+  /\b(?:sin|ni|no\s+(?:tiene|presenta)|libre\s+de|nada)\s+(?:(?:ni|un|una|ningun|ninguna|cuenta|cuentas|de)\s+){0,3}(?:fallas?|detalles?|icloud|mdm|bloqueos?|rot[oa]|quebrad[oa]|rajad[oa])\b|\bicloud\s+(?:libre|limpio|ok)\b/g;
+
+export function phoneDeclaresFault(title: string): boolean {
+  const norm = phoneNorm(title).replace(DENIED, " ");
+  return FAULTS.some((fault) => fault.test(norm));
 }
 
 // ---------------------------------------------------------------------------------------------

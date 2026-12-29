@@ -12,6 +12,7 @@ import {
   phonePublishable,
   phoneSiblings,
   type PhoneDetailResponse,
+  type PhoneListModel,
   type PhoneMetaDoc,
   type PhoneModelDoc,
 } from '../../../utils/phones'
@@ -40,7 +41,7 @@ export default defineEventHandler(async (event): Promise<PhoneDetailResponse> =>
 
   let meta: Pick<PhoneMetaDoc, 'generatedAt' | 'usdUyu'> | null
   let model: PhoneModelDoc | null
-  let siblingDocs: PhoneModelDoc[]
+  let siblingDocs: PhoneListModel[]
   try {
     await connectDb()
     const [metaRow, doc] = await Promise.all([
@@ -52,7 +53,7 @@ export default defineEventHandler(async (event): Promise<PhoneDetailResponse> =>
     siblingDocs = model
       ? ((await PhoneModelModel.find({ brand: model.brand, key: { $ne: model.key } })
           .select(PHONE_LIST_PROJECTION)
-          .lean()) as unknown as PhoneModelDoc[])
+          .lean()) as unknown as PhoneListModel[])
       : []
   } catch (error) {
     setResponseHeader(event, 'cache-control', 'no-store')

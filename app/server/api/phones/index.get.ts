@@ -8,12 +8,12 @@ import {
   phoneFreshFloor,
   type PhoneHubResponse,
   type PhoneMetaDoc,
-  type PhoneModelDoc,
+  type PhoneListModel,
 } from '../../../utils/phones'
 
 /**
- * The `/celulares-uruguay` hub: every model whose NEW price is currently publishable
- * (`phonePublishable` — a band, not ambiguous, not stale), grouped by brand in reading order.
+ * The `/celulares-uruguay` hub: every model with a price of today, new or used (`phoneListed` — a
+ * band, not ambiguous, not stale), grouped by brand in reading order.
  *
  * `history` (up to 365 daily points per model) never leaves this query — `PHONE_LIST_PROJECTION`
  * excludes it, matching `PhoneModel.ts`'s own doc comment and the equivalent equipar/cars index
@@ -44,7 +44,7 @@ export default defineEventHandler(async (event): Promise<PhoneHubResponse> => {
     return {
       generatedAt: metaDoc?.generatedAt ?? '',
       usdUyu: metaDoc?.usdUyu ?? 0,
-      brands: phoneHubGroups((rows ?? []) as unknown as PhoneModelDoc[], today),
+      brands: phoneHubGroups((rows ?? []) as unknown as PhoneListModel[], today),
     }
   } catch {
     // A database hiccup renders the page's empty state, never a 500 — but, unlike equipar's own

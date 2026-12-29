@@ -6697,6 +6697,19 @@
         "proyectores"
       ],
       "hypothesis": "1.900 busquedas por mes de «proyector». Sin paginas propias por filtro: la demanda por marca es minima."
+    },
+    {
+      "id": "celulares-usados",
+      "shippedOn": "2026-12-29",
+      "routes": [
+        "/celulares-uruguay/celulares-usados",
+        "/celulares-uruguay/celulares-iphone-usados"
+      ],
+      "queries": [
+        "celulares usados",
+        "iphone usado"
+      ],
+      "hypothesis": "El directorio pasa a leer todos los celulares usados de Mercado Libre (unos 1.900 avisos; antes casi ninguno) y publica cuanto se pide por cada modelo usado al lado del nuevo. Las encabezan los listados de Mercado Libre: se esperan impresiones en las variantes con precio y con el modelo, que esos listados no resumen."
     }
   ]
 }

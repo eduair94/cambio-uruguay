@@ -211,12 +211,26 @@ describe("sync_phones.ts --dry-run", () => {
 });
 
 describe("sync_phones.ts: foto de tiendas entre la diaria y la horaria", () => {
-  it("la diaria (sin --fast) NUNCA lee la foto — sólo la escribe, y sólo después de publicar", async () => {
+  it("la diaria (sin --fast) escribe la foto después de publicar, y de la anterior no toma las tiendas", async () => {
     appDbState.configured = true;
+    storeSnapshotState.data = { generatedAt: "2026-09-16T12:00:00.000Z", listings: [snapshotListing("store:claro:1", 1)] };
     setArgv();
     await main();
-    expect(storeCalls.loadSnapshot).toBe(0);
     expect(storeCalls.saveSnapshot).toHaveLength(1);
+    const seen = catalogCalls[0]!.listings as Array<{ listingId: string }>;
+    expect(seen.map((l) => l.listingId)).not.toContain("store:claro:1");
+  });
+
+  it("la diaria con la lectura de usados cortada publica y guarda los de la corrida anterior", async () => {
+    appDbState.configured = true;
+    const used = { ...snapshotListing("ml:usado", 24), source: "mercadolibre", condition: "used" };
+    storeSnapshotState.data = { generatedAt: "2026-09-16T12:00:00.000Z", listings: [used] } as typeof storeSnapshotState.data;
+    setArgv();
+    await main();
+    const seen = catalogCalls[0]!.listings as Array<{ listingId: string }>;
+    expect(seen.map((l) => l.listingId)).toEqual(["ml:usado"]);
+    const [saved] = storeCalls.saveSnapshot[0] as [Array<{ listingId: string }>];
+    expect(saved.map((l) => l.listingId)).toEqual(["ml:usado"]);
   });
 
   it("la horaria (--fast) lee la foto y nunca la escribe", async () => {

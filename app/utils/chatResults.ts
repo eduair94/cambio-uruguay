@@ -366,6 +366,8 @@ function productCard(p: Record<string, unknown>): ResultCard | null {
   const used = obj(p.usedBand)
   const usedFrom = num(used?.min) ?? num(used?.p25)
   const saving = num(p.usedSavingPct)
+  // What used ones usually ask, not a price to start from (mcp/src/products/search.ts).
+  const typicalUsed = str(p.priceBasis) === 'used-typical'
   const badges: ResultCard['badges'] = []
   if (saving && saving > 0) badges.push({ label: `Usado ${pctLabel(saving)} menos`, tone: 'good' })
   return {
@@ -373,12 +375,15 @@ function productCard(p: Record<string, unknown>): ResultCard | null {
     vertical: 'producto',
     title: calmTitle(name),
     image: safeImage(p.image),
-    price: best !== undefined ? `desde ${money(best)}` : 'Sin precio hoy',
-    priceCaption: seller
-      ? `en ${seller}`
-      : sellers
-        ? `${int.format(sellers)} vendedor${sellers === 1 ? '' : 'es'}`
-        : undefined,
+    price:
+      best === undefined ? 'Sin precio hoy' : typicalUsed ? money(best) : `desde ${money(best)}`,
+    priceCaption: typicalUsed
+      ? 'lo que se suele pedir usado'
+      : seller
+        ? `en ${seller}`
+        : sellers
+          ? `${int.format(sellers)} vendedor${sellers === 1 ? '' : 'es'}`
+          : undefined,
     facts: [
       str(p.brand) ?? '',
       str(p.rating) ?? '',
