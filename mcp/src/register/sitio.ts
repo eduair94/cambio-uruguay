@@ -80,19 +80,19 @@ export function registerSite(server: McpServer, site: SiteApi): void {
     {
       title: "Buscar en cualquier directorio del sitio",
       description:
-        "Busca en los directorios del sitio sin tool propia y devuelve resultados y el enlace de la búsqueda filtrada, para compartir. " +
+        "Busca en los directorios del sitio sin tool propia y devuelve resultados y el enlace de la búsqueda filtrada. " +
         "Alquileres, autos, computadoras, celulares, sillas, hogar y movilidad eléctrica tienen su propia tool. Un filtro equivocado responde con los válidos.",
       inputSchema: {
         directory: z.enum(SEARCHABLE_DIRECTORIES).describe(`Qué directorio. ${summaries.map(({ key, label }) => named(key, label)).join(". ")}.`),
         text: z.string().max(80).optional().describe('Pocas palabras y sin el rubro: "honda wave", no "moto honda wave usada".'),
         department: z.string().max(40).optional().describe("Departamento, si el directorio filtra por lugar."),
         minPrice: z.number().min(0).optional().describe("Precio mínimo, en la moneda del directorio."),
-        maxPrice: z.number().min(0).optional().describe("Precio máximo, en la misma moneda."),
+        maxPrice: z.number().min(0).optional().describe("Precio máximo."),
         filters: z.array(z.string().max(120).describe('Un filtro: "clave=valor".')).max(12).optional().describe(
-          `Filtros propios del directorio, uno por elemento: ["type=casa", "bedrooms=2"]; varias opciones de uno, con coma. ` +
+          `Filtros propios, uno por elemento: ["type=casa", "bedrooms=2"]; varias opciones de uno, con coma. ` +
             filterHints(summaries)
         ),
-        sort: z.string().max(30).optional().describe('"cheapest" = del más barato al más caro. Sin indicar, el orden del sitio.'),
+        sort: z.string().max(30).optional().describe('"cheapest" = del más barato al más caro.'),
         page: z.number().int().min(1).max(200).optional().describe("Página (default 1)."),
         limit: z.number().int().min(1).max(24).optional().describe("Resultados a devolver (default 10)."),
       },
