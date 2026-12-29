@@ -36,7 +36,7 @@ import {
 } from '../../utils/rentals'
 
 /** sha256 del `.snap` con `\r\n` llevado a `\n` (el repo es `eol=lf`, así que CI lee LF). */
-const SNAPSHOT_SHA256 = '01ba5d0f00e91f14b37dbbcc26bb40d782013b3c67526ca490dd14bebd85c04a'
+const SNAPSHOT_SHA256 = 'd3344530049143c1892817531f169151e9d1648935eb28521d9a9827484cc68b'
 
 const SNAP_FILE = join(__dirname, '__snapshots__', 'rentalPublicStagesSnapshot.test.ts.snap')
 

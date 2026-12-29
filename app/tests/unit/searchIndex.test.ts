@@ -90,7 +90,8 @@ describe('searching the real index', () => {
   const docs = buildSearchIndex(ctx)
 
   it('finds the loans page by a Spanish synonym', () => {
-    const [top] = scoreDocs('credito', docs)
+    // Not «crédito»: titles here are message keys, and `nav.creditoFiscal…` starts with that word.
+    const [top] = scoreDocs('financiamiento', docs)
     expect(top?.doc.to).toBe('/prestamos-uruguay')
   })
 

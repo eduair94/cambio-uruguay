@@ -41,16 +41,19 @@ describe('filtro de cercanía a una sede', () => {
     expect(filter.$and).toBeUndefined()
   })
 
-  it('cruza varias sedes con $or, sin pisar el $or del buscador de texto', () => {
+  it('cruza varias sedes con $or, sin pisar el buscador de texto', () => {
     const dos = [sedeDe('Médica Uruguaya').osmId, sedeDe('Asociación Española').osmId].join(',')
     const query = normalizeRentalQuery({ sedes: dos, radio: '2', q: 'garaje' })
     const { filter } = buildRentalFilter(query, 10)
-    // El buscador de texto conserva su propio $or de primer nivel...
-    expect(Array.isArray(filter.$or)).toBe(true)
-    // ...y la distancia va aparte, en $and.
-    const and = filter.$and as Array<Record<string, unknown>>
-    expect(and).toHaveLength(1)
-    expect((and[0].$or as unknown[]).length).toBe(2)
+    // Cada palabra del texto y la distancia son condiciones aparte del mismo $and.
+    const and = filter.$and as Array<{ $or: Array<Record<string, unknown>> }>
+    expect(and).toHaveLength(2)
+    expect(and[0]!.$or.map(field => Object.keys(field)[0])).toEqual([
+      'title',
+      'address',
+      'neighborhood',
+    ])
+    expect(and[1]!.$or.map(field => Object.keys(field)[0])).toEqual(['$expr', '$expr'])
   })
 
   it('una sola sede no se envuelve en un $or de un elemento', () => {

@@ -5,7 +5,10 @@ import { slugifyText } from '../longform'
 import type { SearchLanding } from './core'
 
 export const CAR_LANDINGS: readonly SearchLanding[] = Object.freeze(
-  ['Montevideo', 'Maldonado', 'Salto'].map(name => ({
+  [
+    ...['Montevideo', 'Maldonado', 'Salto'],
+    ...['Tacuarembó', 'Paysandú', 'Rivera', 'Durazno', 'Canelones'],
+  ].map(name => ({
     path: `/autos-usados-uruguay/en-${slugifyText(name)}`,
     filters: { department: name },
     name: `Autos usados en ${name}`,

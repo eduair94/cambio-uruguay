@@ -147,7 +147,8 @@ describe('carsMatch / carsSort', () => {
       expect(title(q)?.toLowerCase(), q).toBe(byd)
     expect(title('0km')).toBeUndefined()
     // Un número que termina en cero no es «0 km», y en usados el texto queda como se escribió.
-    expect(title('10 km')).toContain('10 km')
+    expect(new RegExp(title('10 km')!, 'i').test('Usado con 10 km')).toBe(true)
+    expect(new RegExp(title('10 km')!, 'i').test('Usado con 1 km')).toBe(false)
     expect(title('byd 0km', '')).toContain('0km')
   })
   it('finds both names of a make that Mercado Libre lists twice', () => {

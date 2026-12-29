@@ -2,22 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { notFoundSuggestions, slugToQuery } from '../../utils/notFoundQuery'
-import type { SearchDoc } from '../../utils/siteNav'
-import { fold } from '../../utils/siteNav'
+import { makeDoc, type SearchDoc } from '../../utils/siteNav'
 
-const doc = (to: string, title: string, keywords: string[] = []): SearchDoc => ({
-  id: `page:${to}`,
-  type: 'page',
-  section: 'x',
-  title,
-  description: '',
-  icon: 'mdi-file',
-  to,
-  keywords,
-  _slug: fold(to.split('/').pop() ?? ''),
-  _title: fold(title),
-  _hay: fold(`${title} ${keywords.join(' ')}`),
-})
+const doc = (to: string, title: string, keywords: string[] = []): SearchDoc =>
+  makeDoc({
+    id: `page:${to}`,
+    type: 'page',
+    section: 'x',
+    title,
+    description: '',
+    icon: 'mdi-file',
+    to,
+    keywords,
+  })
 
 describe('slugToQuery: the words of a dead URL', () => {
   it('keeps the topic words, in order, without locale, ids, numbers or stop words', () => {

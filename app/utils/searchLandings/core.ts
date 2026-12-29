@@ -38,6 +38,8 @@ export interface SearchLanding {
   /** The adverts, in plural: «casas en venta en Pocitos». */
   readonly noun: string
   readonly prices?: LandingPrices
+  /** Other ways of asking for it in the site search: «placa madre» for the mothers. */
+  readonly keywords?: readonly string[]
 }
 
 /** Fewer adverts than this and the page stays out of the index until there are more. */
