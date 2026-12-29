@@ -11,6 +11,7 @@ import {
 // @ts-expect-error plain ESM module of the translation scripts
 import {
   crawlOrder,
+  goneActions,
   interfaceFiles,
   interfaceTier,
   nextWaiting,
@@ -236,6 +237,20 @@ describe('qué lee el trabajo y cuándo', () => {
     ])
     expect([...nextWaiting(first, { gone: [], failed: [] }, 2 * hour).keys()]).toEqual(['/muerta'])
     expect(nextWaiting(first, { gone: [], failed: [] }, 24 * hour).size).toBe(0)
+  })
+
+  it('un 404 no le cuesta un día a una página ya leída, ni borra nada si no se pudo leer ninguna', () => {
+    const isKnown = (path: string) => path === '/leida'
+    expect(goneActions(['/muerta', '/leida'], isKnown, 48)).toEqual({
+      wait: ['/muerta'],
+      drop: ['/leida'],
+      keep: [],
+    })
+    expect(goneActions(['/muerta', '/leida'], isKnown, 0)).toEqual({
+      wait: ['/muerta'],
+      drop: [],
+      keep: ['/leida'],
+    })
   })
 
   it('el mapa del sitio es XML: un apóstrofo viene escapado', () => {

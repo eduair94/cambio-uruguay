@@ -34,6 +34,7 @@ import {
   crawlOrder,
   embargoRoutes,
   giveUp,
+  goneActions,
   interfaceFiles,
   interfaceTier,
   nextWaiting,
@@ -272,7 +273,8 @@ async function main() {
     const reserved = path => (isEmbargoed(path, routes) ? 1 : 0)
     const waiting = new Map((await configCol.findOne({ _id: 'waiting' }))?.pages ?? [])
     const paths = (await sitemapPaths()).filter(path => !(waiting.get(path) > Date.now()))
-    const unread = { gone: [], failed: [] }
+    const gone = []
+    const failedUnread = []
     const candidates = crawlOrder(paths, known, {
       stale,
       isReserved: path => reserved(path) === 1,
@@ -287,12 +289,11 @@ async function main() {
         log('crawl failed', path, error.message)
         if (known.has(path)) {
           await pagesCol.updateOne({ _id: path }, { $set: { failedAt: new Date() } })
-        } else unread.failed.push(path)
+        } else failedUnread.push(path)
         continue
       }
       if (segments === null) {
-        await pagesCol.deleteOne({ _id: path })
-        unread.gone.push(path)
+        gone.push(path)
         continue
       }
       await saveSources(sourcesCol, segments)
@@ -307,7 +308,13 @@ async function main() {
       crawled++
     }
     // A sitemap entry that answers 404 is a defect of the sitemap: say which one.
-    if (unread.gone.length) log('in the sitemap but 404:', unread.gone.join(' '))
+    if (gone.length) log('in the sitemap but 404:', gone.join(' '))
+    const { wait, drop, keep } = goneActions(gone, path => known.has(path), crawled)
+    if (drop.length) await pagesCol.deleteMany({ _id: { $in: drop } })
+    if (keep.length) {
+      await pagesCol.updateMany({ _id: { $in: keep } }, { $set: { failedAt: new Date() } })
+    }
+    const unread = { gone: wait, failed: failedUnread }
     await configCol.updateOne(
       { _id: 'waiting' },
       { $set: { pages: [...nextWaiting(waiting, unread, Date.now())], at: new Date() } },

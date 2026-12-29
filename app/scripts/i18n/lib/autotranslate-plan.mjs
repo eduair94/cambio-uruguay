@@ -96,6 +96,27 @@ export function nextWaiting(waiting, unread, now) {
   return next
 }
 
+/**
+ * What to do with the pages of a run that answered 404. One that was never read waits. One already
+ * read is dropped and asked again on the next run, as a page nobody read: a passing 404 costs it
+ * ten minutes without its languages, not a day. When NO page of the run could be read the fault is
+ * not theirs (the segments route answers 404 to a wrong token), so what is known stays and only
+ * loses its turn.
+ *
+ * @param {string[]} gone
+ * @param {(path: string) => boolean} isKnown
+ * @param {number} crawled the pages of the run that were read
+ * @returns {{ wait: string[], drop: string[], keep: string[] }}
+ */
+export function goneActions(gone, isKnown, crawled) {
+  const read = gone.filter(isKnown)
+  return {
+    wait: gone.filter(path => !isKnown(path)),
+    drop: crawled ? read : [],
+    keep: crawled ? [] : read,
+  }
+}
+
 const lastTried = page =>
   Math.max(new Date(page?.at ?? 0).getTime(), new Date(page?.failedAt ?? 0).getTime())
 
