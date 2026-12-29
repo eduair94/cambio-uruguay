@@ -45,6 +45,7 @@ export const RESUMEN_AMOUNTS_USD = [1000, 5000, 10000] as const
 export const RESUMEN_AMOUNT_UYU = 2_000_000
 
 export const CUENTA_REMUNERADA_PATH = '/cuenta-remunerada-uruguay'
+export const PLAZO_FIJO_PATH = '/herramientas/calculadora-plazo-fijo'
 
 // --- Tarifas copiadas de la prosa del catálogo ------------------------------------------------------
 
@@ -208,6 +209,7 @@ function joinY(parts: string[]): string {
 
 export interface ResumenLink {
   label: string
+  /** Ruta del sitio, `#ancla` de la misma página o, con `external`, una dirección entera. */
   to: string
   external?: boolean
 }
@@ -256,6 +258,7 @@ function usdDepositLine(amount: number): ResumenLine {
     id: 'plazo-fijo',
     label: 'Plazo fijo en dólares',
     text: `Por e-BROU a un año (${d.trancheLabel} días): ${pct(d.ratePct)} efectivo anual. Son ${usd(d.gross)} de interés y ${usd(d.net)} después del ${rateText(d.irpfPct)} de IRPF. Mínimo ${usdNotation(d.minimum)}; pizarra vigente desde el ${d.vigencia}.`,
+    link: { label: 'La cuenta para tu monto y plazo', to: PLAZO_FIJO_PATH },
   }
 }
 
@@ -287,6 +290,7 @@ function usdStocksLine(amount: number): ResumenLine {
     id: 'acciones',
     label: 'Acciones o ETF de EE.UU. (riesgo alto)',
     text: `${gletir} En Prex, ${rateText(PREX_BUY_PCT)} más ${usd(PREX_BUY_FIXED_USD)} por compra, con tope de ${usd(PREX_DAILY_CAP_USD)} por día y ${usd(PREX_MONTHLY_CAP_USD)} por mes. ${prexHow}`,
+    link: { label: 'Qué tan seguro es Gletir y cuánto cobra', to: '#gletir' },
   }
 }
 
@@ -298,7 +302,12 @@ function usdMinimumsLine(amount: number): ResumenLine {
   const parts: string[] = []
   if (reached.length) parts.push(`Alcanza el mínimo ${joinY(reached)}.`)
   if (missed.length) parts.push(`No alcanza el ${joinY(missed)}.`)
-  return { id: 'minimos', label: 'Mínimos', text: parts.join(' ') }
+  return {
+    id: 'minimos',
+    label: 'Mínimos',
+    text: parts.join(' '),
+    link: { label: 'Cada entidad, con su mínimo y su comisión', to: '#entidades' },
+  }
 }
 
 function uyuCard(snapshot: LrmSnapshotDoc): AmountCard {
@@ -311,6 +320,7 @@ function uyuCard(snapshot: LrmSnapshotDoc): AmountCard {
       id: 'plazo-fijo',
       label: 'Plazo fijo en pesos',
       text: `Por e-BROU a 365 días paga ${pct(d365.grossPct)}: ${money(d365.grossGain)} de interés y ${money(d365.netGain)} después del ${rateText(d365.irpfPct)} de IRPF. A 367 días la pizarra pasa a ${pct(d367.grossPct)} y el IRPF baja a ${rateText(d367.irpfPct)} por superar el año: ${money(d367.netGain)} netos. Pizarra en pesos vigente desde el ${BROU_DEPOSIT_BOARD.series.UYU.vigenciaMoneda}.`,
+      link: { label: 'La cuenta para tu monto y plazo', to: PLAZO_FIJO_PATH },
     })
   }
   const year = latestFor(snapshot, 360)
