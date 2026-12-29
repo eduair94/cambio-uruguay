@@ -116,6 +116,10 @@ describe('los montos de las calculadoras de sueldo y ahorro leen «45.000» como
     'salario-vacacional-uruguay',
     'embargo-de-sueldo-uruguay',
     'devolucion-fonasa-uruguay',
+    // 29/12/2026: los mismos centavos, en otras tres cuentas de sueldo y jubilación.
+    'herramientas/calculadora-propinas',
+    'prestamos-para-jubilados-uruguay',
+    'suplemento-solidario-bps',
   ]
   it.each(PAGES)('%s', path => {
     const page = readFileSync(resolve(__dirname, `../../pages/${path}.vue`), 'utf8')
@@ -188,4 +192,17 @@ it('alquiler ideal marca el monto imposible y la búsqueda lo encuentra', () => 
   expect(fields.length).toBe(5)
   for (const field of fields) expect(field).toMatch(/:error="outOfRange\(/)
   expect(page).toContain("'input:invalid, .v-input--error input'")
+})
+
+it('la calculadora de spread lee «39,85»; con tres decimales es una cotización, no miles', () => {
+  const page = readFileSync(
+    resolve(__dirname, '../../pages/herramientas/calculadora-spread.vue'),
+    'utf8'
+  )
+  const fields = page.match(/<DecimalField\s[^>]*\/>/g) ?? []
+  expect(fields).toHaveLength(2)
+  for (const field of fields) expect(field).not.toMatch(/\sthousands\b/)
+  expect(page).not.toContain('type="number"')
+  expect(parseDecimalInput('39,85', false)).toBe(39.85)
+  expect(parseDecimalInput('39.850', false)).toBe(39.85)
 })

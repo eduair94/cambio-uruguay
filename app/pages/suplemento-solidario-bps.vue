@@ -26,22 +26,20 @@
     <VRow class="mb-6">
       <VCol cols="12" md="5">
         <VCard variant="flat" class="calc-card cu-surface pa-5">
-          <VTextField
-            v-model.number="pension"
-            type="number"
+          <DecimalField
+            v-model="pension"
+            thousands
             label="Tu jubilación o pensión"
-            min="0"
             prefix="$"
             density="comfortable"
             variant="outlined"
             class="mb-4"
             hide-details
           />
-          <VTextField
-            v-model.number="otherIncome"
-            type="number"
+          <DecimalField
+            v-model="otherIncome"
+            thousands
             label="Otros ingresos (opcional)"
-            min="0"
             prefix="$"
             density="comfortable"
             variant="outlined"
@@ -213,8 +211,8 @@ import {
 
 const localePath = useLocalePath()
 
-const pension = ref(15000)
-const otherIncome = ref(0)
+const pension = ref<number | null>(15000)
+const otherIncome = ref<number | null>(0)
 // `v-model.number` deja '' (o NaN) cuando el campo queda vacío: sin edad no se le pasa `age` a
 // `estimateSupplement`, que entonces asume 65 años o más — no un NaN que se compare como `false`.
 const age = ref<number | string | null>(70)
@@ -226,7 +224,10 @@ const ageSafe = computed<number | undefined>(() => {
 const hasAge = computed(() => ageSafe.value !== undefined)
 
 const result = computed(() =>
-  estimateSupplement(pension.value, { otherIncome: otherIncome.value, age: ageSafe.value })
+  estimateSupplement(pension.value ?? NaN, {
+    otherIncome: otherIncome.value ?? 0,
+    age: ageSafe.value,
+  })
 )
 
 const longDate = (iso: string) =>
