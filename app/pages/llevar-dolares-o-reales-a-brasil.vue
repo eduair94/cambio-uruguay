@@ -382,6 +382,7 @@ import {
 const localePath = useLocalePath()
 
 const { data } = await useFetch<RegionalSnapshot | null>('/api/regional', {
+  retry: 0,
   key: 'regional-board-br',
   default: () => null,
 })

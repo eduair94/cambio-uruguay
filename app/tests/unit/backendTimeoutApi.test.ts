@@ -18,6 +18,7 @@ const routes = {
   article: await load('../../server/api/precios/article.get'),
   store: await load('../../server/api/precios/store.get'),
   rates: await load('../../server/api/refinancing-rates.get'),
+  regional: await load('../../server/api/regional.get'),
 }
 vi.stubGlobal('getQuery', () => ({ id: '114' }))
 
@@ -38,6 +39,7 @@ describe('un backend que no contesta a tiempo', () => {
       const urls: string[] = []
       fetchMock.mockImplementation(async (url: string) => {
         if (name === 'articles' && url.endsWith('/precios/basket')) return { day: '2026-12-28' }
+        if (url.endsWith('/regional/sources')) return { sources: [] }
         urls.push(url)
         throw timedOut
       })

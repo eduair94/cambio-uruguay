@@ -530,6 +530,7 @@ const localePath = useLocalePath()
 // Server-rendered: the board IS the page. A crawler and a reader on a slow
 // connection both have to get the numbers in the HTML, not after a round trip.
 const { data } = await useFetch<RegionalSnapshot | null>('/api/regional', {
+  retry: 0,
   key: 'regional-board',
   default: () => null,
 })
