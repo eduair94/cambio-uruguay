@@ -78,13 +78,45 @@ describe("filters the site would drop in silence", () => {
   it("reads a number as people write it and refuses what is not one", () => {
     expect(params("motos", ["kmMax=60.000 km", "anioDesde=2015"])).toEqual({ kmMax: 60000, anioDesde: 2015 });
     expect(params("ventas", ["minYield=4,5"])).toEqual({ minYield: 4.5 });
-    expect(() => params("motos", ["kmMax=pocos"])).toThrow(/va un número entre 0 y 1\.000\.000/);
-    expect(() => params("motos", ["anioDesde=15"])).toThrow(/va un número entre 1\.950/);
+    expect(() => params("motos", ["kmMax=pocos"])).toThrow(/va un número entero entre 0 y 1\.000\.000/);
+    expect(() => params("motos", ["anioDesde=15"])).toThrow(/va un número entero entre 1\.950/);
+    expect(() => params("ventas", ["bedrooms=2,3"])).toThrow(/"2,3" no sirve para "bedrooms": va un número entero/);
   });
 
   it("refuses two options where the page reads one", () => {
     expect(() => params("motos", ["tipo=scooter,enduro"])).toThrow(/una sola opción por búsqueda/);
     expect(params("depositos-alquiler", ["tipo=galpon,deposito"])).toEqual({ tipo: "galpon,deposito" });
+  });
+
+  it("reads a filter given twice as one with two options", () => {
+    expect(params("depositos-alquiler", ["tipo=galpon", "tipo=deposito"])).toEqual({ tipo: "galpon,deposito" });
+    expect(() => params("ventas", ["type=casa", "type=apartamento"])).toThrow(/una sola opción por búsqueda/);
+    expect(params("ventas", ["type=casa", "type=casa"])).toEqual({ type: "casa" });
+  });
+
+  it("writes a brand as its key, and refuses one that leaves none", () => {
+    expect(params("repuestos", ["marca=Mercedes Benz"])).toEqual({ marca: "mercedes-benz" });
+    expect(params("motos", ["marca=Royal Enfield"])).toEqual({ marca: "royal-enfield" });
+    expect(params("repuestos", ["marca=Citroën"])).toEqual({ marca: "citroen" });
+    expect(() => params("repuestos", ["marca=???"])).toThrow(/no sirve para "marca"/);
+  });
+
+  it("looks up how a name is spelled before saying there is nothing", async () => {
+    const calls: Array<Record<string, unknown>> = [];
+    const facets = { neighborhoods: [{ value: "Cordón", count: 9 }, { value: "Atlántida Sur", count: 18 }] };
+    const site = {
+      get: async (_path: string, query: Record<string, unknown> = {}) => {
+        calls.push(query);
+        return query.neighborhood === undefined || query.neighborhood === "Cordón" ? { total: 9, items: [], facets } : { total: 0, items: [], facets: {} };
+      },
+    };
+    const ask = (name: string) => searchDirectory(site as never, { directory: "ventas", filters: [`neighborhood=${name}`] });
+    const out = await ask("cordon");
+    expect(calls.at(-1)).toMatchObject({ neighborhood: "Cordón" });
+    expect(out.data).toMatchObject({ total: 9 });
+    expect(new URL(out.data.siteUrl as string).searchParams.get("neighborhood")).toBe("Cordón");
+    await expect(ask("Atlántida")).rejects.toThrow(/Parecidos: Atlántida Sur \(18\)/);
+    await expect(ask("Narnia")).rejects.toThrow(/Opciones: Cordón \(9\)/);
   });
 
   it("writes a place the way the page reads it", async () => {
@@ -211,6 +243,7 @@ describe("card discounts", () => {
     const { site } = fakeSite({});
     await expect(searchDirectory(site, { directory: "descuentos" })).rejects.toThrow(/Decí el comercio/);
     await expect(searchDirectory(site, { directory: "descuentos", filters: ["banco=heritage"] })).rejects.toThrow(/no es un emisor/);
+    await expect(searchDirectory(site, { directory: "descuentos", filters: ["banco=brou", "banco=itau"] })).rejects.toThrow(/una sola opción/);
     await expect(searchDirectory(site, { directory: "descuentos", text: "x", maxPrice: 3 })).rejects.toThrow(/no se filtran/);
   });
 });

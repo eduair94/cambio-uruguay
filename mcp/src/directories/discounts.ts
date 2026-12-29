@@ -78,6 +78,8 @@ function readFilters(input: DiscountInput): { banco?: string; rubro?: string } {
   for (const raw of input.filters ?? []) {
     const [key = "", ...rest] = raw.split("=");
     const value = fold(rest.join("="));
+    // Its page takes one card and one category: with two, the last one would win without a word.
+    if (Object.hasOwn(out, key.trim()) || value.includes(",")) throw new UserInputError(`"${key.trim()}" lleva una sola opción por búsqueda: repetí la búsqueda con cada una.`);
     if (key.trim() === "banco") {
       out.banco = Object.keys(ISSUERS).find((id) => id === value.replace(/[\s-]/g, "") || fold(ISSUERS[id]!.name) === value);
       if (!out.banco) throw new UserInputError(`"${rest.join("=")}" no es un emisor del directorio. Valores: ${Object.keys(ISSUERS).join(", ")}.`);

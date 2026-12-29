@@ -109,6 +109,23 @@ describe("searchUsedCars by condition", () => {
     expect(out.data.siteUrl).not.toContain("brand=");
   });
 
+  it("does not blame the brand when another filter emptied the search", async () => {
+    const site = {
+      get: async (_path: string, query: Record<string, unknown> = {}) =>
+        query.priceMax ? { total: 0, items: [], facets: {} } : { total: 71, items: [], facets: { models: [{ slug: "chevrolet-onix", name: "Onix", count: 71 }] } },
+    };
+    const out = await searchUsedCars(site as never, { brand: "Chevrolet", model: "Onix LTZ", priceMaxUsd: 800 });
+    expect(out.text).not.toContain("Con la marca");
+    expect(out.data.siteUrl).toContain("brand=chevrolet");
+  });
+
+  it("reads the key of a model without its brand", async () => {
+    const { site } = fakeSite({ "/api/cars": { total: 720, items: [], facets: {} } });
+    expect(await resolveCarModel(site, undefined, "volkswagen-gol")).toEqual({ model: "volkswagen-gol" });
+    const none = fakeSite({ "/api/cars": { total: 0, items: [], facets: {} } });
+    expect(await resolveCarModel(none.site, undefined, "cr-v")).toEqual({ text: "cr-v" });
+  });
+
   it("never sends a price with decimals: the site would read ten times more", async () => {
     const { site } = fakeSite({ "/api/cars": answer });
     const out = await searchUsedCars(site, { priceMaxUsd: 10000.5, maxLitersPer100Km: 6.5 });

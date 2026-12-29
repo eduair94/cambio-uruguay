@@ -72,10 +72,13 @@ function parseFilter(directory: Directory, raw: string): [string, string | numbe
     if (spec.number) {
       const amount = plainNumber(value);
       const [min, max] = spec.number;
-      if (amount === undefined || amount < min || amount > max) throw new UserInputError(`"${value.slice(0, 40)}" no sirve para "${key}": va un número entre ${fmt(min)} y ${fmt(max)} (${spec.hint}).`);
+      if (amount === undefined || amount < min || amount > max || (!spec.decimals && !Number.isInteger(amount)))
+        throw new UserInputError(`"${value.slice(0, 40)}" no sirve para "${key}": va un número${spec.decimals ? "" : " entero"} entre ${fmt(min)} y ${fmt(max)} (${spec.hint}).`);
       return [key, amount];
     }
+    const typed = value;
     if (spec.slug) value = value.split(",").map(slugify).filter(Boolean).join(",");
+    if (!value) throw new UserInputError(`"${typed.slice(0, 40)}" no sirve para "${key}": ${spec.hint}.`);
     if (spec.pattern && !value.split(",").every((part) => spec.pattern!.test(part.trim()))) throw new UserInputError(`"${value.slice(0, 80)}" no sirve para "${key}": ${spec.hint}.`);
     return [key, value.slice(0, 100)];
   }
@@ -87,13 +90,26 @@ function parseFilter(directory: Directory, raw: string): [string, string | numbe
   return [key, matched.join(",")];
 }
 
+/** ["type=casa", "type=apartamento"] is one filter with two options: the last one must not win. */
+export function joinRepeated(filters: readonly string[]): string[] {
+  const values = new Map<string, string[]>();
+  for (const raw of filters) {
+    const [key = "", ...rest] = raw.split("=");
+    const known = values.get(key.trim()) ?? [];
+    const value = rest.join("=").trim();
+    if (!known.includes(value)) known.push(value);
+    values.set(key.trim(), known);
+  }
+  return [...values].map(([key, options]) => `${key}=${options.filter(Boolean).join(",")}`);
+}
+
 /** The shared arguments and the directory's own filters → the query of its page and its API. */
 export function directoryParams(directory: Directory, input: DirectorySearchInput): Record<string, QueryValue> {
   const params: Record<string, QueryValue> = {};
   const refuse = (what: string) => {
     throw new UserInputError(`Este directorio no filtra por ${what}. Filtros: ${filterHelp(directory)}.`);
   };
-  for (const raw of input.filters ?? []) {
+  for (const raw of joinRepeated(input.filters ?? [])) {
     const [key, value] = parseFilter(directory, raw);
     params[key] = value;
   }
@@ -183,6 +199,36 @@ function rowLine(row: DirectoryRow, index: number): string {
     .join("\n");
 }
 
+/**
+ * Nothing came back for a name: written another way ("cordon", "LG") or not an option at all
+ * ("Atlántida", where there are Atlántida Sur and Norte). True when a name was rewritten.
+ */
+async function respell(site: SiteApi, directory: Directory, api: string, counted: Map<string, Option[]>, params: Record<string, QueryValue>): Promise<boolean> {
+  let changed = false;
+  for (const [key, spec] of Object.entries(directory.filters)) {
+    if (typeof spec !== "object" || !("named" in spec) || !spec.named || params[key] === undefined) continue;
+    let options = counted.get(key) ?? [];
+    if (!options.length) {
+      const { [key]: _name, ...others } = params;
+      const wider = await site.get<Raw>(api, { ...directory.fixed, ...others }, { ttlMs: TTL.search });
+      options = countedOptions(directory, wider?.facets).get(key) ?? [];
+    }
+    if (!options.length) continue;
+    const names = String(params[key]).split(",").map((name) => {
+      const hit = options.find(({ value }) => slugify(value) === slugify(name));
+      if (hit) return hit.value;
+      const near = options.filter(({ value }) => slugify(value).includes(slugify(name)));
+      throw new UserInputError(
+        `"${name.trim()}" no tiene resultados en "${key}" con el resto de esta búsqueda. ${near.length ? "Parecidos" : "Opciones"}: ${optionList(near.length ? near : options, 20)}.${directory.text ? " Si no es ninguna, sacá el filtro y poné el nombre en text." : ""}`
+      );
+    });
+    if (names.join(",") === params[key]) continue;
+    params[key] = names.join(",");
+    changed = true;
+  }
+  return changed;
+}
+
 /** The name as the site spells it, or the ones there are. */
 function knownName(rows: Raw[], namesOf: (row: Raw) => readonly unknown[], key: string, asked: string): string {
   const names = [...new Set(rows.flatMap(namesOf).filter((name): name is string => typeof name === "string" && !!name))].sort();
@@ -199,15 +245,21 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
     throw new UserInputError(`Decí el rubro: filters=["rubro=dentistas"]. ${describe("rubro", directory.filters.rubro!)}.`);
   const several = input.directory === "negocios" && String(params.rubro).includes(",");
   if (several) throw new UserInputError("Un rubro por búsqueda: repetí la llamada con cada uno.");
-  const route = routeOf(input.directory, params);
+  let route = routeOf(input.directory, params);
   const limit = Math.max(1, Math.min(24, input.limit ?? 10));
   const page = Math.max(1, input.page ?? 1);
 
-  const res = await site.get<Raw>(route.api, directory.local ? directory.fixed : { ...directory.fixed, ...route.params }, {
-    ttlMs: directory.local ? TTL.catalog : TTL.search,
-  });
+  const ask = () =>
+    site.get<Raw>(route.api, directory.local ? directory.fixed : { ...directory.fixed, ...route.params }, { ttlMs: directory.local ? TTL.catalog : TTL.search });
+  let res = await ask();
   if (!res || typeof res !== "object" || res.unavailable === true || res.status === "unavailable" || res.status === "preparing")
     throw new UserInputError(`El directorio «${directory.label}» no está disponible en este momento; reintentá en unos minutos o abrí ${siteUrl(route.page)}.`);
+
+  const nothing = !!directory.total && !Number(at(res, directory.total)) && page === 1;
+  if (nothing && (await respell(site, directory, route.api, countedOptions(directory, res.facets), params))) {
+    route = routeOf(input.directory, params);
+    res = await ask();
+  }
 
   const all = at(res, directory.items);
   let rows: Raw[] = Array.isArray(all) ? all : [];

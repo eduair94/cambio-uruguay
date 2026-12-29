@@ -286,6 +286,7 @@ import {
 } from '~/utils/assistantChats'
 import { geminiTrace, modelHistory, staleNote, toGemini } from '~/utils/assistantHistory'
 import { askedText, imagesToResend, type ChatPicture } from '~/utils/assistantImages'
+import { languageRule } from '~/utils/assistantLanguage'
 import { trackStep } from '~/utils/assistantSteps'
 import {
   INTERNET_STORAGE,
@@ -968,6 +969,10 @@ async function send(text: string, id = newChatId(), attached: ChatPicture[] = []
     web && webInstructions(internet.value),
     props.workspace?.instructions(),
     staleNote(before, askedAt),
+    languageRule(
+      question,
+      before.map(turn => turn.question)
+    ),
   ]
     .filter(Boolean)
     .join('\n\n')

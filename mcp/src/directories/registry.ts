@@ -17,11 +17,15 @@ export interface ShapedFilter {
   hint: string;
   /** A number between these two. */
   number?: readonly [min: number, max: number];
+  /** Read with its decimals. Any other number is a whole one: "2,3" bedrooms are not 2. */
+  decimals?: true;
   pattern?: RegExp;
   /** The site's key for a name: "Ciudad de la Costa" → "ciudad-de-la-costa". */
   slug?: true;
   /** One of the options the response counts: search.ts checks it there. */
   counted?: true;
+  /** A name the site matches whole: when nothing comes back, search.ts looks up how it is spelled. */
+  named?: true;
 }
 /** A closed list of values, a sentence that says what goes there, or a shape to check. */
 export type FilterSpec = readonly string[] | string | ShapedFilter;
@@ -86,6 +90,7 @@ const FLAG = ["1"] as const;
 const num = (hint: string, min: number, max: number): ShapedFilter => ({ hint, number: [min, max] });
 const M2_MIN = num("m² mínimos", 1, 1e7);
 const M2_MAX = num("m² máximos", 1, 1e7);
+const BRAND = (hint: string): ShapedFilter => ({ hint, slug: true, named: true });
 const YEAR = (hint: string) => num(hint, 1950, new Date().getUTCFullYear() + 1);
 const site = (path: string) => `${PUBLIC_SITE}${path}`;
 const seg = (value: unknown) => encodeURIComponent(String(value));
@@ -120,7 +125,7 @@ const DEPOSIT: Omit<Directory, "label" | "page" | "fixed"> = {
   single: ["dias"],
   filters: {
     tipo: ["galpon", "deposito", "industrial", "baulera"],
-    zona: "barrio o localidad, como la escribe el sitio",
+    zona: { hint: "barrio o localidad, como la escribe el sitio", named: true },
     carga: ["camiones", "playa", "trifasica", "bomberos", "muelle", "entrepiso", "montacargas", "frio"],
     comodidades: ["bano", "oficina", "estacionamiento", "vigilancia", "vestuario", "camaras"],
     condicion: ["confoto", "conprecio", "parque", "estrenar", "reciclar"],
@@ -186,11 +191,10 @@ export const DIRECTORIES_BY_KEY = {
     label: "Casas y apartamentos en venta",
     api: "/api/property-sales",
     page: "/venta-viviendas-uruguay",
-    single: ["type", "amenity", "recent"],
+    single: ["type", "neighborhood", "amenity", "recent"],
     filters: {
       type: ["casa", "apartamento"],
-      neighborhood: 'barrio exacto, con tilde ("Pocitos", "Punta Carretas")',
-      locality: "localidad exacta",
+      neighborhood: { hint: 'barrio o balneario ("Pocitos", "Atlántida Sur"); una ciudad o un nombre dudoso va en text', named: true },
       bedrooms: num("dormitorios, número exacto", 0, 20),
       bathrooms: num("baños, mínimo", 1, 20),
       minArea: M2_MIN,
@@ -200,7 +204,7 @@ export const DIRECTORIES_BY_KEY = {
       amenity: ["pool", "gym", "terrace", "garden", "barbecue", "elevator"],
       owner: FLAG,
       rentDeal: FLAG,
-      minYield: num("renta bruta anual estimada mínima, en %", 0, 100),
+      minYield: { ...num("renta bruta anual estimada mínima, en %", 0, 100), decimals: true },
       recent: ["1", "3", "7"],
     },
     text: "q",
@@ -208,7 +212,7 @@ export const DIRECTORIES_BY_KEY = {
     price: { min: "minPrice", max: "maxPrice", currency: "USD" },
     pageKey: "page",
     sort: { key: "sort", values: ["opportunity", "recent", "price_asc", "price_desc", "area_desc", "rent_deal", "yield_desc"], cheap: "price_asc" },
-    facets: { neighborhoods: "neighborhood", types: "type", localities: "locality" },
+    facets: { neighborhoods: "neighborhood", types: "type" },
     items: "items",
     total: "total",
     row: (raw) => ({
@@ -235,7 +239,7 @@ export const DIRECTORIES_BY_KEY = {
     single: ["mar", "dias"],
     filters: {
       tipo: ["terreno", "chacra", "campo"],
-      zona: { hint: 'clave "departamento/zona" ("maldonado/la-barra")', pattern: /^[a-z-]+\/[a-z0-9-]+$/ },
+      zona: { hint: 'clave "departamento/zona" ("maldonado/la-barra"); un departamento entero va en department', pattern: /^[a-z-]+\/[a-z0-9-]+$/ },
       supmin: M2_MIN,
       supmax: M2_MAX,
       tiene: ["agua", "luz", "saneamiento", "pozo", "calle", "cercado", "barrio-privado", "esquina", "vista-al-mar", "financia", "permuta", "divisible"],
@@ -397,10 +401,10 @@ export const DIRECTORIES_BY_KEY = {
     label: "Motos usadas",
     api: "/api/motos",
     page: "/motos-usadas-uruguay",
-    single: ["cilindrada", "tipo", "combustible", "vendedor", "color", "dias", "fuente"],
+    single: ["marca", "modelo", "cilindrada", "tipo", "combustible", "vendedor", "color", "dias", "fuente"],
     filters: {
-      marca: 'marca ("honda", "yamaha")',
-      modelo: 'clave "marca-modelo" ("honda-cb-190")',
+      marca: BRAND('marca ("honda", "royal-enfield")'),
+      modelo: { hint: 'clave "marca-modelo" ("honda-cb-190")', slug: true, named: true },
       cilindrada: ["hasta-125", "126-250", "mas-250"],
       ccMin: num("cc mínimos", 1, 3_000),
       ccMax: num("cc máximos", 1, 3_000),
@@ -450,7 +454,7 @@ export const DIRECTORIES_BY_KEY = {
     single: ["marca"],
     filters: {
       tipo: ["vehiculos"],
-      marca: 'marca del auto ("volkswagen")',
+      marca: BRAND('marca del auto ("volkswagen", "mercedes-benz")'),
       modelo: { hint: 'clave "marca-modelo" ("volkswagen-gol"), pide marca', counted: true },
       anio: { hint: "año del auto", number: [1970, new Date().getUTCFullYear() + 1] },
       sistema: ["carroceria", "iluminacion", "vidrios", "motor", "transmision", "suspension", "frenos", "electricidad", "climatizacion", "interior", "ruedas", "otros"],
@@ -516,7 +520,7 @@ export const DIRECTORIES_BY_KEY = {
       tipo: ["cortadora", "tractor", "robot"],
       motor: ["nafta", "electrica", "bateria", "manual"],
       estado: ["nuevo", "usado"],
-      marca: "marca",
+      marca: BRAND("marca"),
       corte: ["chico", "medio", "grande", "tractor"],
       hpMin: ["4", "6", "15", "20"],
       recolector: FLAG,
@@ -547,10 +551,11 @@ export const DIRECTORIES_BY_KEY = {
     label: "Paneles solares, inversores, baterías y kits",
     api: "/api/solar/equipos",
     page: "/paneles-solares-uruguay/equipos",
+    single: ["marca"],
     filters: {
       tipo: ["panel", "inversor", "bateria", "kit", "instalado"],
       sistema: ["ongrid", "hibrido", "offgrid"],
-      marca: "marca",
+      marca: { hint: "marca", counted: true },
       vende: ["mercadolibre", "nexolar", "renergy", "tgc", "tiempoaltiempo", "tiendasolar", "terko", "abitecnologia"],
     },
     text: "q",
@@ -602,7 +607,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Avisos para equipar la casa (electrodomésticos, muebles, colchones…)",
     api: "/api/equipar/productos",
     page: "/equipar-casa-uruguay/productos",
-    single: ["categoria", "variante", "condicion", "fuente"],
+    single: ["categoria", "variante", "condicion", "fuente", "marca"],
     filters: {
       categoria: [
         "heladera", "lavarropas", "cocina", "sommier", "ropero", "colchon", "calefon", "cuchillo", "microondas", "mesa-sillas", "mixer", "sabanas", "tv",
@@ -613,7 +618,7 @@ export const DIRECTORIES_BY_KEY = {
       variante: { hint: "clave de la variante, pide categoria", counted: true },
       condicion: ["nuevo", "usado"],
       fuente: ["mercadolibre", "facebook", "tienda"],
-      marca: "marca",
+      marca: BRAND("marca"),
     },
     together: (params) => (params.variante && !params.categoria ? 'El filtro "variante" pide también "categoria".' : undefined),
     text: "q",
@@ -843,7 +848,7 @@ export const DIRECTORIES_BY_KEY = {
       match: { red: (raw, value) => raw.network === value },
       link: [],
     },
-    row: (raw) => ({ title: `${raw.label}: ${raw.name}`, place: words(raw.address, raw.locality).join(", "), facts: words(raw.hours) }),
+    row: (raw) => ({ title: words(raw.label, raw.name).join(": "), place: words(raw.address, raw.locality).join(", "), facts: words(raw.hours) }),
     note: "Para casas de cambio usá list_houses o best_house.",
   },
   "cambios-de-precio": {

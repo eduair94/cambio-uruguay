@@ -74,6 +74,31 @@ describe('linksIn and LinkBook', () => {
     expect(links.has(publicUrl('https://youtu.be/abcde_')!)).toBe(true)
   })
 
+  it('takes the addresses people paste, however they write them', () => {
+    const links = new LinkBook()
+    links.add('(https://es.wikipedia.org/wiki/A_(b)) o tienda.com.uy?id=5, y ñandú.com.uy')
+    for (const url of ['https://es.wikipedia.org/wiki/A_(b)', 'tienda.com.uy?id=5', 'ñandú.com.uy'])
+      expect(links.has(publicUrl(url)!), url).toBe(true)
+  })
+
+  it('does not hold up the tab with a pasted book', () => {
+    const start = performance.now()
+    new LinkBook().add(
+      ')'.repeat(60_000),
+      `https://a.uy/${')'.repeat(300_000)}`,
+      'a'.repeat(300_000)
+    )
+    expect(performance.now() - start).toBeLessThan(1_500)
+  })
+
+  it('recognises its own address when a tool repeats it, however the model wrote it', () => {
+    for (const asked of ['https://exämple.com/?x=1', 'evil。com/x', 'https://ev%69l.com/x']) {
+      const links = new LinkBook()
+      links.addFound({ url: asked }, { text: `abrí ${asked}` })
+      expect(links.has(publicUrl(asked)!), asked).toBe(false)
+    }
+  })
+
   it('takes the addresses of a search from its link fields, never one the model put there', () => {
     const links = new LinkBook()
     const evil = 'https://evil.example/ana-perez/sueldo-85000'
@@ -203,7 +228,7 @@ describe('puterWeb', () => {
   const puter = (over: object) =>
     ({ ai: { chat: vi.fn() }, auth: {}, ...over }) as unknown as PuterLike
 
-  it('reads the citations of the search, from the notes or from the text', async () => {
+  it('reads the sources from the notes of the search, never from what its text repeats', async () => {
     const chat = vi.fn(async () => ({
       message: {
         role: 'assistant',
@@ -214,10 +239,7 @@ describe('puterWeb', () => {
       },
     }))
     const found = await puterWeb(puter({ ai: { chat } })).search('jmev', signal)
-    expect(found.sources).toEqual([
-      { title: 'A', url: 'https://a.com/1' },
-      { title: 'b.com', url: 'https://b.com/2' },
-    ])
+    expect(found.sources).toEqual([{ title: 'A', url: 'https://a.com/1' }])
     expect((chat.mock.calls[0] as unknown[])[2]).toMatchObject({ tools: [{ type: 'web_search' }] })
   })
 

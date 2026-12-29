@@ -69,7 +69,6 @@ const OWN_SAMPLES: Partial<Record<DirectoryKey, Record<string, string>>> = {
 /** A plausible value for a filter described in words. */
 const SAMPLES: Record<string, string> = {
   neighborhood: 'Pocitos',
-  locality: 'Atlántida',
   zona: 'maldonado/la-barra',
   marca: 'honda',
   modelo: 'volkswagen-gol',

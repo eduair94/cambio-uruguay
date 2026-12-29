@@ -70,7 +70,14 @@ export interface ResolvedCar {
 /** Plain brand/model names → the slugs the site filters by (model = "brand-model"). */
 export async function resolveCarModel(site: SiteApi, brand?: string, model?: string, condition?: CarCondition): Promise<ResolvedCar> {
   const brandSlug = brand ? slugify(brand) : undefined;
-  if (!brandSlug) return model ? { text: model.trim() } : {};
+  if (!brandSlug) {
+    if (!model) return {};
+    // The key of a model ("volkswagen-gol") names its brand; "cr-v" looks like one and is not.
+    const key = model.trim();
+    if (!key.includes("-") || slugify(key) !== key) return { text: key };
+    const { total } = await site.get<CarsResponse>("/api/cars", { model: key, estado: stateOf(condition) }, { ttlMs: TTL.catalog });
+    return total ? { model: key } : { text: key };
+  }
   if (model && slugify(model).startsWith(`${brandSlug}-`)) return { brand: brandSlug, model: slugify(model) };
   const res = await site.get<CarsResponse>("/api/cars", { brand: brandSlug, estado: stateOf(condition) }, { ttlMs: TTL.catalog });
   const models = res.facets?.models ?? [];
@@ -140,11 +147,19 @@ export async function searchUsedCars(site: SiteApi, input: CarSearchInput): Prom
   let params = carSearchParams(input, slugs);
   let res = await site.get<CarsResponse>("/api/cars", params, { ttlMs: TTL.search });
   // "Geely Seagull": the model exists and the brand is another one (BYD). Nothing found would be false.
-  const wrongBrand = !res.total && !!slugs.brand && !!slugs.text;
-  if (wrongBrand) {
-    slugs = { text: slugs.text };
-    params = carSearchParams(input, slugs);
-    res = await site.get<CarsResponse>("/api/cars", params, { ttlMs: TTL.search });
+  // It is the brand only if brand and words alone find nothing either: otherwise the price, the
+  // year or the place emptied the search, and that is the answer.
+  let wrongBrand = false;
+  const ofBrand = { estado: stateOf(input.condition), q: slugs.text, brand: slugs.brand };
+  if (!res.total && slugs.brand && slugs.text && !(await site.get<CarsResponse>("/api/cars", ofBrand, { ttlMs: TTL.search })).total) {
+    const anyBrand = { text: slugs.text };
+    const wider = await site.get<CarsResponse>("/api/cars", carSearchParams(input, anyBrand), { ttlMs: TTL.search });
+    if (wider.total) {
+      wrongBrand = true;
+      slugs = anyBrand;
+      params = carSearchParams(input, slugs);
+      res = wider;
+    }
   }
   const limit = Math.max(1, Math.min(24, input.limit ?? 10));
   const items = (res.items ?? []).slice(0, limit).map(compactCar);
