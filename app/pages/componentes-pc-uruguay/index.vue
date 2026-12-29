@@ -30,6 +30,7 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
           >
             Armar una PC con estas piezas
           </VBtn>
+          <PcPieceDialog v-if="showPieces" :pieces="pieces" href="#piezas" />
           <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
             Fuentes y cobertura
           </DirectoryCoverageLink>
@@ -42,13 +43,6 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
       <NuxtLink :to="localePath(COMPUTER_COMPONENTS_PATH)">cuánto sale cada componente</NuxtLink>.
     </VAlert>
     <LoadError v-else-if="payload.status === 'unavailable'" class="my-6" @retry="refresh()" />
-
-    <section v-if="showPieces" class="cu-gap-below" aria-labelledby="piezas">
-      <h2 id="piezas" class="cu-block-title mb-3">
-        Elegí la pieza y mirá cuántas hay de cada modelo
-      </h2>
-      <PcPieceGrid :pieces="pieces" />
-    </section>
 
     <!-- El cajón del celular va fuera de la grilla: se teletransporta al body. -->
     <PcOfferFilters
@@ -183,6 +177,15 @@ Las ofertas las escribe sync_computadoras.ts (docs/app/COMPUTADORAS.md).
 
     <FaqSection :items="FAQ" heading="Preguntas frecuentes" :ad="false" />
 
+    <!-- Los enlaces del popup, también en el HTML: un buscador no abre popups. -->
+    <PageNextSteps
+      v-if="showPieces"
+      id="piezas"
+      :links="pieceLinks"
+      title="Modelos por pieza"
+      class="cu-gap-above"
+    />
+
     <RentalAlertDialogHost />
 
     <DirectoryCoverageDialog
@@ -212,8 +215,8 @@ import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { directoryPageCount } from '~/utils/pageWithinResults'
-import { PC_BUILDER_PATH, PC_PARTS_PATH, type PcOffer } from '~/utils/pcBuilder'
-import { pcPieceTiles } from '~/utils/pcModels'
+import { PC_BUILDER_PATH, PC_PARTS_PATH, PC_ROLE_TITLE, type PcOffer } from '~/utils/pcBuilder'
+import { pcAdverts, pcPieceTiles } from '~/utils/pcModels'
 import {
   PC_OFFER_SORT_ITEMS,
   PC_OFFER_SORTS,
@@ -248,11 +251,18 @@ const { data, pending, refresh } = await useAsyncData('componentes-pc', () => lo
 })
 const payload = computed(() => data.value ?? pcEmptyOffers(query.value, 'unavailable'))
 
-/** Con filtros puestos el lector ya eligió: van primero sus avisos. */
+/** Con filtros puestos las cifras serían las del filtro, no las de la página de cada pieza. */
 const showPieces = computed(
   () => payload.value.status === 'ok' && !pcOffersFiltered(query.value) && pieces.value.length > 0
 )
 const pieces = computed(() => pcPieceTiles(payload.value.facets.pieza, payload.value.photos))
+const pieceLinks = computed(() =>
+  pieces.value.map(piece => ({
+    to: piece.path,
+    label: PC_ROLE_TITLE[piece.role],
+    note: pcAdverts(piece.count),
+  }))
+)
 
 const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
 usePageWithinResults({
