@@ -18,7 +18,8 @@ const LEFT: Record<string, number> = {
   'generated/addenda.ts': 8,
   'pcAssistant.ts': 1,
   'pressMentions.ts': 4,
-  'vuetifyBlueprint.ts': 2,
+  // Outlines of the Telegram (630), Discord (1263) and TikTok (597) icons; Medium's has 378.
+  'vuetifyBlueprint.ts': 3,
   // To split; `label` and `quote` are the text of a norm and stay whole.
   'cardSecurity.ts': 1,
   'cashLimit.ts': 1,
