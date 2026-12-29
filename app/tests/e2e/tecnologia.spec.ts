@@ -195,7 +195,8 @@ for (const [width, theme] of [
     const heading = page.locator('#tec-resultados')
     await expect(heading).toContainText('28 avisos', { timeout: 45_000 })
     await expect(page.getByText(/Usada:\s*\$\s26\.000/)).toBeVisible()
-    await expect(page.locator('.cu-listing-card').first()).toContainText('PS5 Slim')
+    // Cheapest first: the used Switch.
+    await expect(page.locator('.cu-listing-card').first()).toContainText('Nintendo Switch OLED · Usada')
     expect(await fits(page)).toBeLessThanOrEqual(1)
     await shot(page, 'consolas')
   })
