@@ -522,7 +522,10 @@ export const pcUsedWord = (piece: PcPiece, total: number): string =>
 export const pcCapital = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1)
 export const pcPieceTitle = (piece: PcPiece): string =>
   pickTitle(
-    [`${PC_ROLE_TITLE[piece.role]} en Uruguay: modelos y precios`],
+    [
+      `${PC_ROLE_TITLE[piece.role]} en Uruguay: modelos y precios`,
+      `${PC_ROLE_TITLE[piece.role]}: precios en Uruguay`,
+    ],
     `${PC_ROLE_TITLE[piece.role]} en Uruguay`
   )
 export const pcPieceDescription = (piece: PcPiece, view: PcPieceResponse | null): string => {
