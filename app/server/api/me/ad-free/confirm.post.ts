@@ -4,7 +4,11 @@
 import { adFreeOrderInfo } from '../../../utils/adFreeCheckout'
 import { AdFreeOrderModel } from '../../../models/AdFreeOrder'
 import { requireUser } from '../../../utils/auth'
-import { adFreeSummary, sessionIsComplimentary } from '../../../utils/adFreeStore'
+import {
+  adFreeSummary,
+  claimOrderByPayer,
+  sessionIsComplimentary,
+} from '../../../utils/adFreeStore'
 import { orderStatus } from '../../../utils/adFreeReconcile'
 import { connectDb } from '../../../utils/db'
 
@@ -19,7 +23,19 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 400, statusMessage: 'Orden inválida.' })
   }
   await connectDb()
-  const order = await AdFreeOrderModel.findById(orderId).lean()
+  let order = await AdFreeOrderModel.findById(orderId).lean()
+  // Paid as a guest and opened from another browser: the payer's verified address proves it. The
+  // provider is asked first, because the notification of the payment may not have arrived yet.
+  if (order && !order.uid && user.emailVerified) {
+    await orderStatus(order).catch(error =>
+      console.warn(
+        `[ad-free] guest order ${order!.provider} not read`,
+        error instanceof Error ? error.message : error
+      )
+    )
+    if (await claimOrderByPayer(orderId, user))
+      order = await AdFreeOrderModel.findById(orderId).lean()
+  }
   // Someone else's order answers like a missing one: an id must not tell who it belongs to.
   if (!order || order.uid !== uid) {
     throw createError({ statusCode: 404, statusMessage: 'No encontramos ese aporte.' })

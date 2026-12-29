@@ -4,11 +4,17 @@
 // dirección y por día.
 
 import { type H3Event, getRequestHeader, getRequestIP } from 'h3'
+import { clientNetwork } from './clientNetwork'
 
-/** La cabecera de Cloudflare primero: el primer X-Forwarded-For es lo que el visitante haya querido mandar. */
+/**
+ * La red de quien pide, para contar sus pedidos. Sale de `X-Real-IP`, que nginx escribe siempre: la de
+ * `CF-Connecting-IP` si el pedido se lo entregó Cloudflare y la de la conexión si no. Las otras
+ * cabeceras las puede mandar cualquiera: con un `X-Forwarded-For` inventado por pedido, ningún límite
+ * frenaba (medido en producción el 29/12/2026 en los teléfonos de los avisos), y el servidor también
+ * contesta sin pasar por Cloudflare, donde `CF-Connecting-IP` se inventa igual.
+ */
 export const visitorIp = (event: H3Event): string =>
-  getRequestHeader(event, 'cf-connecting-ip')?.trim() ||
-  getRequestIP(event, { xForwardedFor: true }) ||
+  clientNetwork(getRequestHeader(event, 'x-real-ip')?.trim() || getRequestIP(event) || '') ||
   'unknown'
 
 export interface IpRateLimitOptions {

@@ -348,8 +348,8 @@ export function mpNotificationPaymentId(
   const type = query.type ?? b.type ?? query.topic ?? b.topic
   if (type !== 'payment') return null
   const id = query['data.id'] ?? b.data?.id ?? query.id ?? b.id
-  if (typeof id === 'number') return String(id)
-  return typeof id === 'string' && id ? id : null
+  // Their payment ids are numbers: anything else is not a delivery of theirs, and is not asked about.
+  return /^\d{1,20}$/.test(String(id ?? '')) ? String(id) : null
 }
 
 /** The capture a PayPal `PAYMENT.CAPTURE.*` event is about; a refund points up to its capture. */

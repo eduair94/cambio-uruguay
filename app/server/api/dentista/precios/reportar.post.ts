@@ -12,6 +12,7 @@ import { requireProofOfWork } from '../../../utils/botCheck'
 import { carContactRateOk } from '../../../utils/carContacts'
 import { clientNetwork } from '../../../utils/clientNetwork'
 import { powKey, powSecretFrom } from '../../../utils/proofOfWork'
+import { visitorIp } from '../../../utils/ipRateLimit'
 
 const DEPARTMENTS = EMPRENDIMIENTO_DEPARTAMENTOS.map(({ slug }) => slug)
 const perMinute = new Map<string, { count: number; resetAt: number }>()
@@ -19,11 +20,7 @@ const perDay = new Map<string, { count: number; resetAt: number }>()
 
 export default defineEventHandler(async event => {
   setResponseHeaders(event, { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' })
-  const network = clientNetwork(
-    String(getRequestHeader(event, 'cf-connecting-ip') || '').trim() ||
-      getRequestIP(event, { xForwardedFor: true }) ||
-      'unknown'
-  )
+  const network = clientNetwork(visitorIp(event))
   if (
     !carContactRateOk(perMinute, network, 4, 60_000) ||
     !carContactRateOk(perDay, network, 15, 86_400_000)

@@ -132,6 +132,53 @@ export function adFreeExpiryEmail(opts: {
 }
 
 /**
+ * Paid without an account and never activated (server/tasks/adfree/reminders.ts): the payer gave
+ * money and still sees the ads. One email, to the address the provider reports.
+ */
+export function adFreeActivateEmail(opts: {
+  /** Already formatted: `$ 199`, `US$ 5`. */
+  amount: string
+  provider: string
+  /** The address the payment came with: signing in with it activates the contribution. */
+  email: string
+  pageUrl: string
+}): TransactionalEmail {
+  const subject = 'Falta un paso para activar tu aporte'
+  const { html, text } = renderEmail({
+    lang: 'es',
+    preheader: 'Tu pago se acreditó. Iniciá sesión y tu cuenta queda sin anuncios.',
+    title: 'Tu pago se acreditó: falta activarlo',
+    intro: [
+      'Recibimos tu aporte de ',
+      { text: opts.amount, strong: true },
+      ` por ${opts.provider}. ¡Gracias! Para que el sitio quede sin anuncios falta ponerlo en una cuenta.`,
+    ],
+    blocks: [
+      {
+        type: 'paragraph',
+        content: [
+          'Iniciá sesión con este mismo correo, ',
+          { text: opts.email, strong: true },
+          ', y se activa solo. No tenés que pagar nada más.',
+        ],
+      },
+      { type: 'button', href: opts.pageUrl, label: 'Activar mi aporte' },
+      {
+        type: 'paragraph',
+        tone: 'muted',
+        content:
+          'Si preferís usar otra cuenta o querés que te devolvamos el aporte, escribinos desde la página de contacto del sitio.',
+      },
+    ],
+    footer: {
+      reason:
+        'Recibís este correo porque hiciste un aporte en cambio-uruguay.com sin iniciar sesión. Es el único aviso por ese pago.',
+    },
+  })
+  return { subject, html, text }
+}
+
+/**
  * The payment that did not finish (server/tasks/adfree/reminders.ts): one email, only to whoever
  * ticked «avisame si el pago no se completa» at checkout. Never a second one.
  */

@@ -78,6 +78,9 @@ describe('mpNotificationPaymentId', () => {
   it('ignores notifications that are not about a payment', () => {
     expect(mpNotificationPaymentId({ topic: 'merchant_order', id: '1' }, null)).toBeNull()
     expect(mpNotificationPaymentId({ type: 'payment' }, {})).toBeNull()
+    // Not an id of theirs: asking Mercado Pago about it answered 500 and asked for a retry.
+    for (const id of ['../users/me', 'abc', '', { $ne: 1 }, '1'.repeat(30)])
+      expect(mpNotificationPaymentId({ type: 'payment', 'data.id': id }, null)).toBeNull()
   })
 })
 

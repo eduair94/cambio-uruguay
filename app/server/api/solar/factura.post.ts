@@ -21,6 +21,7 @@ import {
   UTE_BILL_PDF_MAX_BYTES,
   type UteBillResponse,
 } from '../../../utils/uteBillUpload'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const perMinute = new Map<string, { count: number; resetAt: number }>()
 const perDay = new Map<string, { count: number; resetAt: number }>()
@@ -70,10 +71,7 @@ export default defineEventHandler(async (event): Promise<UteBillResponse> => {
     'referrer-policy': 'no-referrer',
   })
   // Primero el encabezado de Cloudflare: el cliente no lo puede escribir, y X-Forwarded-For sí.
-  const ip =
-    String(getRequestHeader(event, 'cf-connecting-ip') || '').trim() ||
-    getRequestIP(event, { xForwardedFor: true }) ||
-    'unknown'
+  const ip = visitorIp(event)
   if (!carContactRateOk(perMinute, ip, 4, 60_000) || !carContactRateOk(perDay, ip, 20, 86_400_000))
     throw createError({ statusCode: 429, statusMessage: 'Too many bills' })
   if (active >= MAX_ACTIVE) throw createError({ statusCode: 503, statusMessage: 'Busy, try again' })

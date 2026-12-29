@@ -1,7 +1,6 @@
 import {
   defineEventHandler,
   getQuery,
-  getRequestIP,
   getRouterParam,
   setResponseHeader,
   setResponseStatus,
@@ -9,6 +8,7 @@ import {
 import { MOVING_REVIEW_SOURCES } from '../../../utils/movingReviewSources'
 import { movingReviewsResult } from '../../../utils/movingReviews'
 import { createMovingReviewsService } from '../../utils/movingReviews'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const service = createMovingReviewsService({
   profiles: MOVING_REVIEW_SOURCES,
@@ -34,7 +34,7 @@ export default defineEventHandler(async event => {
   const response = await service.read({
     providerId,
     profileKey: typeof query.profileKey === 'string' ? query.profileKey : undefined,
-    ip: getRequestIP(event, { xForwardedFor: true }) || 'unknown',
+    ip: visitorIp(event),
     gmapsBase: movingReviews?.gmapsUrl || casasReviews?.gmapsUrl || '',
     enabled:
       movingReviews?.enabled !== false &&

@@ -15,6 +15,7 @@ import { connectDb } from '../../../utils/db'
 import { powKey, powSecretFrom, verifySolution } from '../../../utils/proofOfWork'
 import { carReviewVoteOf } from '../../../../utils/carReviews'
 import { carMarketSlugValid } from '../../../../utils/cars'
+import { visitorIp } from '../../../utils/ipRateLimit'
 
 const perMinute = new Map<string, { count: number; resetAt: number }>()
 const perDay = new Map<string, { count: number; resetAt: number }>()
@@ -23,11 +24,7 @@ export default defineEventHandler(async event => {
   setResponseHeaders(event, { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' })
   const slug = String(getRouterParam(event, 'slug') || '')
   if (!carMarketSlugValid(slug)) throw createError({ statusCode: 404, statusMessage: 'Not found' })
-  const network = clientNetwork(
-    String(getRequestHeader(event, 'cf-connecting-ip') || '').trim() ||
-      getRequestIP(event, { xForwardedFor: true }) ||
-      'unknown'
-  )
+  const network = clientNetwork(visitorIp(event))
   if (
     !carContactRateOk(perMinute, network, 3, 60_000) ||
     !carContactRateOk(perDay, network, 10, 86_400_000)

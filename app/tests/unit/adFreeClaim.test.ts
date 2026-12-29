@@ -22,6 +22,8 @@ const syncApiKeyPlans = vi.fn(async () => undefined)
 
 function matches(doc: Record<string, unknown>, filter: Record<string, unknown>): boolean {
   return Object.entries(filter).every(([k, v]) => {
+    if (v && typeof v === 'object' && '$in' in v)
+      return (v as { $in: unknown[] }).$in.includes(doc[k])
     if (v && typeof v === 'object' && '$ne' in v) return doc[k] !== (v as { $ne: unknown }).$ne
     return (doc[k] ?? null) === v
   })
@@ -51,6 +53,8 @@ vi.mock('../../server/models/AdFreeDonation', () => ({
   AdFreeDonationModel: {
     find: (filter: Record<string, unknown>) =>
       query(() => donations.filter(d => matches(d as any, filter))),
+    exists: async (filter: Record<string, unknown>) =>
+      donations.some(d => matches(d as any, filter)) ? { _id: 'x' } : null,
     updateMany: async (filter: Record<string, unknown>, update: { $set: Partial<Donation> }) => {
       const hit = donations.filter(d => matches(d as any, filter))
       for (const d of hit) Object.assign(d, update.$set)
@@ -68,8 +72,14 @@ vi.mock('../../server/models/User', () => ({
 }))
 vi.stubGlobal('useRuntimeConfig', () => ({ public: { siteUrl: 'https://example.invalid' } }))
 
-const { claimByPayerEmail, claimHashOf, claimOrderForUser, claimTokenMatches, newClaimToken } =
-  await import('../../server/utils/adFreeStore')
+const {
+  claimByPayerEmail,
+  claimHashOf,
+  claimOrderByPayer,
+  claimOrderForUser,
+  claimTokenMatches,
+  newClaimToken,
+} = await import('../../server/utils/adFreeStore')
 const { parseGuestOrderRequest } = await import('../../server/utils/adFreeGuest')
 const {
   AD_FREE_CARD_TRY_KEY,
@@ -208,6 +218,26 @@ describe('claimByPayerEmail', () => {
     expect(await claimByPayerEmail('u1', ' Ana@Example.com ', true)).toBe(1)
     expect(orders.get(ORDER)?.uid).toBe('u1')
     expect(orders.get(OTHER)?.uid).toBeNull()
+  })
+})
+
+describe('claimOrderByPayer', () => {
+  const ana = { uid: 'u1', email: 'Ana@Example.com', emailVerified: true }
+
+  it('moves the order with a pending cash payment too, and nobody else opens it', async () => {
+    orders.set(ORDER, { uid: null })
+    donations = [donation({ status: 'pending', approvedAt: null })]
+    expect(await claimOrderByPayer(ORDER, { ...ana, emailVerified: false })).toBe(false)
+    expect(await claimOrderByPayer(ORDER, { ...ana, email: 'otra@example.com' })).toBe(false)
+    expect(orders.get(ORDER)?.uid).toBeNull()
+    expect(await claimOrderByPayer(ORDER, ana)).toBe(true)
+    expect(orders.get(ORDER)?.uid).toBe('u1')
+  })
+
+  it('a refunded or rejected payment gives no right to the order', async () => {
+    orders.set(ORDER, { uid: null })
+    donations = [donation({ status: 'refunded' })]
+    expect(await claimOrderByPayer(ORDER, ana)).toBe(false)
   })
 })
 

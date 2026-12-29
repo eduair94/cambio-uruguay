@@ -1,8 +1,9 @@
-// Tarea Nitro, una vez por día: los dos correos de servicio del aporte sin anuncios
+// Tarea Nitro, una vez por día: los tres correos de servicio del aporte sin anuncios
 // (utils/adFreeReminders.ts, docs/app/USUARIOS_Y_APORTES.md).
 //   1. Antes de que venza el período: 30 y 3 días antes de `adFreeUntil`. El aporte no se renueva
 //      solo; sin este aviso el lector se entera cuando vuelven los anuncios.
 //   2. El pago que no se completó: UN correo, sólo a quien marcó la casilla al pagar.
+//   3. El pago hecho sin cuenta que nadie activó: UN correo a la dirección que informó el medio de pago.
 // La app corre en pm2 cluster ×2 y la tarea se dispara en los dos workers: cada envío se reclama
 // antes con una escritura condicional, así que nadie recibe dos. Si el envío falla se devuelve el
 // reclamo y la corrida de mañana lo reintenta.
@@ -16,8 +17,14 @@ import {
   reminderKeysToClaim,
   reminderStageFor,
   unpaidWindow,
+  ACTIVATE_MAX_AGE_MS,
+  ACTIVATE_MIN_AGE_MS,
 } from '../../../utils/adFreeReminders'
-import { adFreeExpiryEmail, adFreeUnpaidEmail } from '../../../utils/transactionalEmails'
+import {
+  adFreeActivateEmail,
+  adFreeExpiryEmail,
+  adFreeUnpaidEmail,
+} from '../../../utils/transactionalEmails'
 import { dateEs } from '../../utils/adFreeStore'
 import { connectDb } from '../../utils/db'
 import { isMailerConfigured, sendMail } from '../../utils/mailer'
@@ -122,10 +129,69 @@ async function unpaidNotices(now: Date, pageUrl: string): Promise<number> {
   return sent
 }
 
+/** Money received and nothing given for it: a guest payment that no account claimed. */
+async function activateNotices(now: Date, pageUrl: string): Promise<number> {
+  const paid = await AdFreeDonationModel.find(
+    {
+      uid: null,
+      payerEmail: { $type: 'string', $ne: '' },
+      status: 'approved',
+      approvedAt: {
+        $gte: new Date(now.getTime() - ACTIVATE_MAX_AGE_MS),
+        $lte: new Date(now.getTime() - ACTIVATE_MIN_AGE_MS),
+      },
+    },
+    { orderId: 1, payerEmail: 1, amount: 1, currency: 1, provider: 1 }
+  )
+    .sort({ approvedAt: -1 })
+    .limit(MAX_PER_RUN)
+    .lean()
+  let sent = 0
+  // One sign-in activates everything paid with an address: one email, however many payments.
+  const written = new Set<string>()
+  for (const donation of paid) {
+    const email = donation.payerEmail as string
+    // Before the claim: the worker that loses it must not take the payer's next payment.
+    if (written.has(email)) continue
+    written.add(email)
+    // The same «one email per order» mark as the unpaid notice: an order gets one or the other.
+    const claimed = await AdFreeOrderModel.updateOne(
+      { _id: donation.orderId, uid: null, unpaidRemindedAt: null },
+      { $set: { unpaidRemindedAt: now } }
+    )
+    if (claimed.modifiedCount !== 1) continue
+    try {
+      await sendMail({
+        to: email,
+        ...adFreeActivateEmail({
+          amount: formatAdFreeAmount(donation.amount, donation.currency),
+          provider: donation.provider === 'mercadopago' ? 'Mercado Pago' : 'PayPal',
+          email,
+          // With the order the page asks to sign in; without it, it offers to pay again.
+          pageUrl: `${pageUrl}?orden=${donation.orderId}`,
+        }),
+      })
+      sent++
+    } catch (error) {
+      console.warn(
+        '[ad-free] activate notice failed',
+        error instanceof Error ? error.message : error
+      )
+      await AdFreeOrderModel.updateOne(
+        { _id: donation.orderId },
+        { $set: { unpaidRemindedAt: null } }
+      )
+    }
+    await sleep(500)
+  }
+  return sent
+}
+
 export default defineTask({
   meta: {
     name: 'adfree:reminders',
-    description: 'Email the notices before an ad-free period ends and the one unpaid-order notice',
+    description:
+      'Email the notices before an ad-free period ends, the one unpaid-order notice and the one for a guest payment nobody activated',
   },
   async run() {
     if (!isMailerConfigured()) return { result: 'mailer-off' }
@@ -138,6 +204,7 @@ export default defineTask({
     const now = new Date()
     const expiry = await expiryNotices(now, pageUrl)
     const unpaid = await unpaidNotices(now, pageUrl)
-    return { result: { expiry, unpaid } }
+    const activate = await activateNotices(now, pageUrl)
+    return { result: { expiry, unpaid, activate } }
   },
 })

@@ -114,6 +114,19 @@ const shot = async (page: Page, name: string) => {
   await page.screenshot({ path: `test-results/shots/apoyo_${name}.png` })
 }
 
+/** How much the page jumped by itself, as Chrome counts it (0.1 is good, over 0.25 is poor). */
+const countShifts = () => {
+  const scope = window as unknown as { __shift: number }
+  scope.__shift = 0
+  new PerformanceObserver(list => {
+    for (const entry of list.getEntries() as unknown as {
+      value: number
+      hadRecentInput: boolean
+    }[])
+      if (!entry.hadRecentInput) scope.__shift += entry.value
+  }).observe({ type: 'layout-shift', buffered: true })
+}
+
 // A reader's language: with another one the ad script, and so the notice, waits for a gesture
 // (utils/unattendedLanding.ts).
 test.use({ locale: 'es-UY' })
@@ -215,13 +228,19 @@ for (const [theme, width] of [
     const pay = page.getByRole('button', { name: /^Pagar \$\s199$/ })
     await expect(pay).toBeVisible()
     await shot(page, `oferta_${theme}_${width}`)
+    // The offer, then the card: the plans to scroll past put the form three screens down (2.224 px).
+    const formTop = await page
+      .getByTestId('card-payment')
+      .evaluate(form => form.getBoundingClientRect().top + window.scrollY)
+    expect(formTop).toBeLessThan(1000)
+    await expect(page.getByTestId('plan-empresa')).toHaveCount(0)
     await pay.scrollIntoViewIfNeeded()
     await shot(page, `pago_${theme}_${width}`)
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     ).toBeLessThanOrEqual(0)
     await pay.click()
-    await expect(page.getByText('La tarjeta no tiene saldo suficiente.')).toBeVisible()
+    await expect(page.getByText('La tarjeta no tiene saldo suficiente.')).toBeInViewport()
     await pay.click()
     await expect(page.getByText(/Falta un paso/)).toBeVisible()
     await shot(page, `pagado_${theme}_${width}`)
@@ -239,3 +258,20 @@ for (const [theme, width] of [
     expect(steps).toEqual(expect.arrayContaining(['apoyar:b', 'oferta:b', 'tarjeta:b']))
     expect(errors).toEqual([])
   })
+
+test('the offer keeps its place while it loads', async ({ page }) => {
+  await page.addInitScript(countShifts)
+  const { errors } = await visit(page, {
+    arm: 'b',
+    path: '/cuenta/sin-publicidad',
+    blocked: false,
+  })
+  await expect(page.getByTestId('ad-free-founder')).toBeVisible({ timeout: 20_000 })
+  await page.waitForTimeout(500)
+  await shot(page, 'pagina_360')
+  // 0.371 measured in production on 2026-12-29, when the offer pushed the plans down.
+  expect(
+    await page.evaluate(() => (window as unknown as { __shift: number }).__shift)
+  ).toBeLessThan(0.1)
+  expect(errors).toEqual([])
+})

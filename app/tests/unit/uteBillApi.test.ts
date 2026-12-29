@@ -7,6 +7,11 @@ import { createChallenge, powKey } from '../../server/utils/proofOfWork'
 // inventados; Mongo y el backend son falsos en memoria.
 
 const spent = new Set<string>()
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../server/utils/ipRateLimit')>()),
+  visitorIp: () => ip,
+}))
 vi.mock('../../server/models/PowSpend', () => ({
   spendPow: vi.fn(async (signature: string) => {
     if (spent.has(signature)) return false
@@ -41,12 +46,8 @@ vi.stubGlobal('useRuntimeConfig', () => ({ botCheckSecret: 'secreto' }))
 installNitroGlobals()
 const headers = vi.fn()
 let ip = ''
-let cfIp = ''
 vi.stubGlobal('setResponseHeaders', headers)
-vi.stubGlobal('getRequestIP', () => ip)
-vi.stubGlobal('getRequestHeader', (_event: unknown, name: string) =>
-  name === 'cf-connecting-ip' ? cfIp : undefined
-)
+vi.stubGlobal('getRequestHeader', () => undefined)
 
 const handler = (await import('../../server/api/solar/factura.post')).default as unknown as (
   event: unknown
@@ -94,7 +95,6 @@ beforeEach(() => {
   backend.mockReset()
   backend.mockResolvedValue({ status: 'ok', source: 'text', reading })
   readBody.mockClear()
-  cfIp = ''
   ip = `203.0.113.${++counter}`
   logged.length = 0
   for (const method of ['log', 'info', 'warn', 'error'] as const)
@@ -200,10 +200,8 @@ describe('POST /api/solar/factura', () => {
     })
   })
 
-  it('limita por IP antes de leer el cuerpo, con la IP que vio Cloudflare', async () => {
-    cfIp = '198.51.100.9'
+  it('limita por IP antes de leer el cuerpo', async () => {
     for (let i = 0; i < 4; i++) {
-      ip = `192.0.2.${i}`
       await send({ files: [dataUrl(pdf)], pow: solved() })
     }
     readBody.mockClear()
