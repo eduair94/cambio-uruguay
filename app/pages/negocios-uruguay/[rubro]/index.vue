@@ -23,6 +23,9 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
         todo el país, leídos de Google Maps el <span>{{ sweptDay }}</span
         >.
       </template>
+      <template v-else-if="unread">
+        Estamos armando esta lista: todavía no leímos este rubro en Google Maps.
+      </template>
       <template v-else>{{ rubro.summary }}</template>
       <template #share><ShareButtons corner :url="canonicalUrl" /></template>
       <template #after>
@@ -33,10 +36,10 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
       </template>
     </PageHead>
 
-    <NegociosDirectory :directory="directory" />
+    <NegociosDirectory v-if="!unread" :directory="directory" />
 
     <div class="cu-gap-above" @click="onSpaClick">
-      <NegociosListNotes :directory="directory" />
+      <NegociosListNotes v-if="!unread" :directory="directory" />
 
       <PageSection v-if="summary.total" id="barrios" title="Por barrio y ciudad">
         <LinkRows :items="places" :visible="8" more-label="Los demás barrios y ciudades" />
@@ -98,6 +101,7 @@ import {
   NEGOCIO_ZONES,
   negocioZoneLabel,
   negociosRubroPath,
+  negociosUnread,
   negociosZoneDescription,
   negociosZonePath,
   negociosZoneTitle,
@@ -121,6 +125,9 @@ usePageUnavailable(directory.payload.value.unavailable, { keepStatus: true })
 
 const heading = `${rubro.title} en Uruguay`
 const summary = computed(() => directory.payload.value.summary)
+const published = directory.payload.value.published
+// Con la lista en la mano ya se leyó, aunque `published` sea de hace unos minutos.
+const unread = directory.payload.value.unavailable && negociosUnread(published, rubro)
 const sweptDay = computed(() => {
   const day = directory.payload.value.sweptAt
   return day ? formatIsoDay(day.slice(0, 10), 'es') : ''
@@ -130,7 +137,9 @@ const places = NEGOCIO_ZONES.filter(zone => zone.kind !== 'departamento').map(zo
   href: negociosZonePath(rubro, zone),
   label: negocioZoneLabel(zone),
 }))
-const others = NEGOCIO_RUBROS.filter(other => other !== rubro).map(other => ({
+const others = NEGOCIO_RUBROS.filter(
+  other => other !== rubro && !negociosUnread(published, other)
+).map(other => ({
   to: negociosRubroPath(other),
   href: negociosRubroPath(other),
   label: other.title,
@@ -150,7 +159,7 @@ const { canonicalUrl } = usePageSeo(() => {
     ],
     type: 'website',
     card: { title: heading, subtitle: 'En lista y en mapa', tag: 'DIRECTORIO' },
-    robots: directory.isView.value ? 'noindex, follow' : ROBOTS_INDEXABLE,
+    robots: unread || directory.isView.value ? 'noindex, follow' : ROBOTS_INDEXABLE,
     // Sin la lista de negocios ni su puntaje: los datos son de Google.
     graph: [
       {

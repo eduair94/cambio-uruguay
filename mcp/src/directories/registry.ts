@@ -128,7 +128,7 @@ const deptSlug = (value: unknown) => slugify(String(value ?? ""));
 
 const LAND_SORTS = ["oportunidad", "recientes", "precio", "precio-desc", "m2", "superficie", "superficie-desc"];
 const PRICE_SORTS = ["precio_asc", "precio_desc"];
-const BUSINESS_TYPES = ["dentistas", "ferreterias", "farmacias", "veterinarias", "gomerias", "cerrajerias", "opticas", "gimnasios"] as const;
+const BUSINESS_TYPES = ["dentistas", "ferreterias", "farmacias", "veterinarias", "gomerias", "cerrajerias", "opticas", "gimnasios", "peluquerias", "barberias"] as const;
 
 function depositRow(raw: Raw): DirectoryRow {
   return {
@@ -391,7 +391,7 @@ export const DIRECTORIES_BY_KEY = {
     note: "La habilitación es la que publican el MSP y el MIDES; confirmala antes de decidir. Las cuotas casi nunca se publican.",
   },
   negocios: {
-    label: "Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas y gimnasios",
+    label: "Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías y barberías",
     // `rubro` is part of the path: see `routeOf`.
     api: "/api/negocios",
     page: "/negocios-uruguay",

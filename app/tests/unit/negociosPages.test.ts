@@ -305,6 +305,27 @@ describe('/negocios-uruguay/<rubro>', () => {
     expect(unavailable).toHaveBeenCalledWith(true, { keepStatus: true })
   })
 
+  it('un rubro que nunca se leyó lo dice, no se indexa y los demás no lo enlazan', async () => {
+    const peluquerias = NEGOCIO_RUBROS.find(({ key }) => key === 'peluquerias')!
+    const published = ['dentistas', 'farmacias']
+    const empty = negociosList(
+      null,
+      peluquerias,
+      null,
+      negociosNormalizeQuery(peluquerias, null, {}),
+      published
+    )
+    const { html, text, seo } = await render('[rubro]/index', {
+      params: { rubro: 'peluquerias' },
+      data: empty,
+    })
+    expect(text).toContain('Estamos armando esta lista')
+    expect(text).not.toContain('No pudimos cargar la lista')
+    expect(seo.robots).toBe('noindex, follow')
+    expect(html).toContain('href="/negocios-uruguay/farmacias"')
+    expect(html).not.toContain('href="/negocios-uruguay/opticas"')
+  })
+
   it('un rubro que no existe es un 404', async () => {
     await expect(render('[rubro]/index', { params: { rubro: 'abogados' } })).rejects.toThrow('404')
   })
