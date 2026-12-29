@@ -15,7 +15,7 @@ import type { EquiparCategory } from "../equipar/types";
 
 /** Never a working machine for sale, whatever it is. */
 const NOT_FOR_SALE =
-  /\b(repuesto|repuestos|alquiler|alquilo|se alquila|permuto|permuta|compro|busco|reparacion|reparaciones|servicio tecnico|service|no funciona|no anda|no prende|no enciende|(?<!sin )fallas?|a reparar|para reparar|p reparar|reparar|para piezas|por partes|para desarme|chatarra|danad[oa]|rot[oa]|pantalla rota|bloquead[oa]|con icloud|juguete|juguetes|miniatura|llavero|sticker|stickers|calcomania|vinilo|skin|skins|lote)\b/;
+  /\b(repuesto|repuestos|alquiler|alquilo|se alquila|permuto|permuta|compro|busco|no pago mas|pago hasta|reparacion|reparaciones|servicio tecnico|service|no funciona|no anda|no prende|no enciende|(?<!sin )fallas?|a reparar|para reparar|p reparar|reparar|para piezas|por partes|para desarme|chatarra|danad[oa]|rot[oa]|pantalla rota|bloquead[oa]|con icloud|juguete|juguetes|miniatura|llavero|sticker|stickers|calcomania|vinilo|skin|skins|lote)\b/;
 
 /** What opens the title of an accessory or a part of any of these devices. */
 const ACCESORIO_ABRE =
@@ -37,7 +37,7 @@ const usedScan = (q: string, maxPages: number, category?: string): NonNullable<E
 /** Words that may go before the console: a brand, a state, a way of selling. */
 const LEAD =
   "(?:(?:-|vendo|se vende|venta|oferta|oportunidad|liquido|remato|combo|pack|kit|paquete|reproductor|remoto|consola|consolas|videoconsola|sony|microsoft|valve|asus|lenovo|nintendo|nuev[oa]|nuev[oa]s|usad[oa]|impecable|excelente|hermos[oa]|reacondicionad[oa]|original|portatil|hibrida|gamer|de|la|una|un|mi|bundle|edicion|super|video ?juegos?) )*";
-export const CONSOLE_NAMES = {
+const PLATFORM_WORDS = {
   ps5: /\b(?:ps ?5|play ?st?ations? ?(?:5|v)|play ?5)\b/,
   ps4: /\b(?:ps ?4|play ?st?ations? (?:sony )?4|play ?st?ations?4|play ?4)\b/,
   ps3: /\b(?:ps ?3|play ?st?ations? ?3|play ?3)\b/,
@@ -59,7 +59,14 @@ export const CONSOLE_NAMES = {
   "pc-portatil": /\b(?:rog (?:xbox )?ally|legion go|msi claw)\b/,
   retro: /\b(?:game ?boy|gameboy|gba|nintendo 64|n64|game ?cube|super nintendo|snes|family ?game|nes|sega|mega ?drive|genesis|dreamcast|atari|anbernic|miyoo|retroid|powkiddy|trimui|r36s|r35s|retro ?box)\b/,
 } as const;
-export type ConsolePlatform = keyof typeof CONSOLE_NAMES;
+export type ConsolePlatform = keyof typeof PLATFORM_WORDS;
+/** «Vendo Ps4 o cambio por ps5» sells the first and wants the second: what is wanted names nothing. */
+export const CONSOLE_NAMES = Object.fromEntries(
+  Object.entries(PLATFORM_WORDS).map(([key, words]) => [
+    key,
+    new RegExp(`(?<!\\b(?:cambio|canje|canjeo) por (?:una? )?)(?:${words.source})`),
+  ])
+) as Record<ConsolePlatform, RegExp>;
 
 /** «Consola» or a platform, with nothing but {@link LEAD} before it. */
 const CONSOLA_INCLUDE = new RegExp(
