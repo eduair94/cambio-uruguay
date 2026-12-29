@@ -169,10 +169,13 @@ Las páginas descartan en silencio un filtro que no entienden y contestan el dir
 lo revisa antes y después de preguntar (`mcp/src/directories/`):
 
 - **Un filtro dado dos veces** se une (`type=casa` + `type=apartamento`); si la página lee uno solo (`single`), lo dice.
-- **Un número** es entero salvo `decimals`: «2,3» dormitorios no son 2.
+- **Un número** es uno solo y entero salvo `decimals`: «2,3» dormitorios no son 2, ni `minYield=5` + `minYield=7` son 5,7.
 - **Una clave** (`slug`) se escribe como la página: «Mercedes Benz» → `mercedes-benz`.
 - **Un nombre** (`named`) sin resultados se busca como lo escribe el sitio («cordon» → «Cordón») o se dicen los
-  parecidos («Atlántida» → Atlántida Sur, Atlántida Norte).
+  parecidos («Atlántida» → Atlántida Sur, Atlántida Norte), con el enlace igual. Entre varios nombres se revisa cada
+  uno: «Narnia,Aguada» contestaba Aguada sin decir que Narnia no existe.
+- **Un lugar** (`cerca`, en `sucursales-cambio` y `redes-de-pago`) ordena por distancia en línea recta y dice desde qué
+  punto. Un lugar que el mapa no conoce se rechaza: Google contesta el centro del país.
 - **Una opción contada** (`counted`) que el sitio no contó se rechaza con la lista.
 
 En autos, `condition=all` dice cuántos son usados y cuántos 0 km, y suma algunos usados si los que muestra son todos
@@ -183,4 +186,4 @@ En autos, `condition=all` dice cuántos son usados y cuántos 0 km, y suma algun
 La respuesta sale en el idioma de la pregunta. Con la regla general («en el idioma en que te escriben») una pregunta
 en inglés volvía en español 3 de 3 veces, porque las instrucciones y las herramientas están en español. Nombrar el
 idioma al final de las instrucciones la corrigió 3 de 3: `utils/assistantLanguage.ts` lo reconoce por las palabras
-comunes de seis idiomas, mira las preguntas anteriores si la última no alcanza y, si tampoco, deja la regla general.
+comunes de seis idiomas (las que el español comparte, como «me», «a» o «do», cuentan sólo para el español), mira las preguntas anteriores si la última no alcanza y, si tampoco, deja la regla general.

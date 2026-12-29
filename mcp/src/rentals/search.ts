@@ -120,6 +120,8 @@ async function googleGeocode(site: SiteApi, input: GeocodeInput): Promise<Geocod
     { ttlMs: 0, timeoutMs: 10_000, retry: false }
   );
   return (res.results ?? [])
+    // A place it does not know comes back as the middle of the country, or of a whole department.
+    .filter((r) => !r.types?.some((type) => type === "country" || type === "administrative_area_level_1"))
     .map((r) => ({ r, loc: r.geometry?.location }))
     .filter((x): x is { r: (typeof x)["r"]; loc: { lat: number; lng: number } } => !!x.loc && inUruguay(x.loc.lat, x.loc.lng))
     .slice(0, 5)

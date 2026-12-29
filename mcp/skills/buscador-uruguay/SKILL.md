@@ -49,7 +49,7 @@ tiendas online y precios oficiales de supermercado. Además, el texto de las ~3.
 | "¿Es confiable esta tienda?" | `check_online_store` (señales, nunca veredicto) |
 | "¿Qué súper es más barato en mi zona?" | `supermarket_prices` |
 | "¿Cuánto puedo traer por courier?" / "¿Cómo se calcula el aguinaldo?" | `search_site` → `read_page` |
-| Motos, monopatines, terrenos, repuestos, residenciales, emprendimientos, llamados, descuentos con tarjeta y los demás directorios | `search_directory` (la lista, con `list_directories`) |
+| Motos, monopatines, terrenos, repuestos, residenciales, emprendimientos, llamados, sucursales de cambio, descuentos con tarjeta y los demás directorios | `search_directory` (la lista, con `list_directories`) |
 | "¿Dónde está en el sitio…?" / "¿Qué tiene el sitio?" | `search_site` / `site_sections` |
 
 Detalle por vertical: `references/alquileres.md`, `references/autos.md`, `references/computadoras.md`, `references/productos.md`.

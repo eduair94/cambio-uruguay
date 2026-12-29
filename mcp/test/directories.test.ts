@@ -80,6 +80,9 @@ describe("filters the site would drop in silence", () => {
     expect(params("ventas", ["minYield=4,5"])).toEqual({ minYield: 4.5 });
     expect(() => params("motos", ["kmMax=pocos"])).toThrow(/va un número entero entre 0 y 1\.000\.000/);
     expect(() => params("motos", ["anioDesde=15"])).toThrow(/va un número entero entre 1\.950/);
+    expect(() => params("ventas", ["bedrooms=1,0"])).toThrow(/va un número entero/);
+    expect(() => params("ventas", ["bedrooms=2", "bedrooms=0"])).toThrow(/un solo número por búsqueda/);
+    expect(() => params("ventas", ["minYield=5", "minYield=7"])).toThrow(/un solo número por búsqueda/);
     expect(() => params("ventas", ["bedrooms=2,3"])).toThrow(/"2,3" no sirve para "bedrooms": va un número entero/);
   });
 
@@ -115,8 +118,27 @@ describe("filters the site would drop in silence", () => {
     expect(calls.at(-1)).toMatchObject({ neighborhood: "Cordón" });
     expect(out.data).toMatchObject({ total: 9 });
     expect(new URL(out.data.siteUrl as string).searchParams.get("neighborhood")).toBe("Cordón");
-    await expect(ask("Atlántida")).rejects.toThrow(/Parecidos: Atlántida Sur \(18\)/);
-    await expect(ask("Narnia")).rejects.toThrow(/Opciones: Cordón \(9\)/);
+    // Nothing found keeps its link and says which names there are.
+    for (const [name, names] of [["Atlántida", /Parecidos: Atlántida Sur \(18\)/], ["Narnia", /Opciones: Cordón \(9\)/]] as const) {
+      const none = await ask(name);
+      expect(none.text).toMatch(names);
+      expect(new URL(none.data.siteUrl as string).searchParams.get("neighborhood")).toBe(name);
+    }
+  });
+
+  it("tells which of several names found nothing", async () => {
+    const found: Record<string, number> = { Aguada: 21, Cordón: 8, Lejana: 1 };
+    const facets = { zonas: [{ value: "Aguada", count: 21 }, { value: "Cordón", count: 8 }] };
+    const site = {
+      get: async (_path: string, { zona }: Record<string, unknown> = {}) => ({ total: zona === undefined ? 30 : String(zona).split(",").reduce((sum, name) => sum + (found[name] ?? 0), 0), items: [], facets }),
+    };
+    const ask = (zona: string) => searchDirectory(site as never, { directory: "depositos-alquiler", filters: [`zona=${zona}`] });
+    const spelled = await ask("cordon,Aguada");
+    expect(spelled.data).toMatchObject({ total: 29 });
+    expect(new URL(spelled.data.siteUrl as string).searchParams.get("zona")).toBe("Cordón,Aguada");
+    expect((await ask("Narnia,Aguada")).text).toMatch(/"Narnia" no tiene resultados en "zona"/);
+    // One the site does not count among its commonest is not a wrong one.
+    expect((await ask("Lejana,Aguada")).text).not.toMatch(/no tiene resultados/);
   });
 
   it("writes a place the way the page reads it", async () => {
@@ -158,6 +180,24 @@ describe("searchDirectory", () => {
     expect(out.text).toContain(`Ver esta búsqueda en el sitio: ${url.href}`);
     expect(out.text).toContain("Honda Wave 110 — US$ 1.200 — Canelones");
     expect(out.text).toContain("marca: honda (20), yamaha (11)");
+  });
+
+  it("orders branches by distance to a place, and keeps that place out of the link", async () => {
+    const branch = (slug: string, lat: number) => ({ slug, casaName: "Gales", addressLabel: slug, deptLabel: "Montevideo", origin: "gales", lat, lng: -56.17 });
+    const { site } = fakeSite({
+      "/api/branches": { branches: [branch("lejos", -34.99), { ...branch("sin-punto", 0), lat: null }, branch("cerca", -34.895)] },
+      "https://google-maps-proxy.checkleaked.cc/geocode": { results: [{ formatted_address: "Tres Cruces, Montevideo", geometry: { location: { lat: -34.894, lng: -56.166 } } }] },
+    });
+    const out = await searchDirectory(site, { directory: "sucursales-cambio", department: "Montevideo", filters: ["cerca=Tres Cruces"] });
+    expect((out.data.items as Array<{ place: string }>).map(({ place }) => place)).toEqual(["cerca, Montevideo", "lejos, Montevideo"]);
+    expect(out.text).toContain("a 0,4 km");
+    expect(out.data.siteUrl).toBe("https://cambio-uruguay.com/sucursal");
+    expect(out.data.filtersInLink).toBe(false);
+  });
+
+  it("says what the filters left out are for", async () => {
+    const { site } = fakeSite({ "/api/property-sales": { total: 1, items: [], facets: {} } });
+    expect((await searchDirectory(site, { directory: "ventas" })).text).toMatch(/Otros filtros: .*minYield \(renta bruta anual/);
   });
 
   it("puts the business type in the path", async () => {

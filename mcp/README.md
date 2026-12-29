@@ -130,7 +130,7 @@ For stdio set `MCP_TOOLSETS=alquileres,autos` (default: all).
 
 | Tool | Description |
 |---|---|
-| `search_directory` | One search for the 28 directories without a tool of their own (motorcycles, land, spare parts, care homes, public job calls, card discounts…), each with its own filters. Returns the rows, the total and the shareable link with the filters set. |
+| `search_directory` | One search for the 29 directories without a tool of their own (motorcycles, land, spare parts, care homes, public job calls, card discounts…), each with its own filters. Returns the rows, the total and the shareable link with the filters set. |
 | `search_site` | Search every page: guides, tools, glossary, data pages. |
 | `read_page` | The text of one page of the site. |
 | `site_sections` | The site menu. |

@@ -76,6 +76,8 @@ export interface Directory {
     haystack: (row: Raw) => string;
     match?: Record<string, (row: Raw, value: string) => boolean>;
     price?: (row: Raw) => number | undefined;
+    /** Where each row is: gives the directory the filter `cerca`, which orders by distance. */
+    point?: (row: Raw) => { lat: unknown; lng: unknown };
     /** The names a filter can take, read from the rows: the page wants them spelled its way. */
     names?: Record<string, (row: Raw) => readonly unknown[]>;
     /** The filters its page reads from the URL. The rest are not in the link. */
@@ -100,6 +102,8 @@ const NEW_USED: Record<string, string> = { new: "nuevo", used: "usado", nuevo: "
 const priceOf = (raw: Raw): string | undefined =>
   typeof raw.price === "number" ? money(raw.price, raw.currency ?? "UYU") : undefined;
 const inferred = (raw: Raw) => (raw.currencyInferred ? "moneda deducida: el aviso no la dice clara" : undefined);
+/** A place to measure from (search.ts turns it into a point). */
+const NEAR = 'lugar o dirección ("Tres Cruces", "18 de Julio 1200"): ordena por distancia';
 const words = (...parts: unknown[]): string[] =>
   parts.filter((part): part is string | number => (typeof part === "string" && !!part) || typeof part === "number").map(String);
 const has = (list: unknown, value: string) => Array.isArray(list) && list.map(String).includes(value);
@@ -555,7 +559,7 @@ export const DIRECTORIES_BY_KEY = {
     filters: {
       tipo: ["panel", "inversor", "bateria", "kit", "instalado"],
       sistema: ["ongrid", "hibrido", "offgrid"],
-      marca: { hint: "marca", counted: true },
+      marca: { hint: "marca", named: true },
       vende: ["mercadolibre", "nexolar", "renergy", "tgc", "tiempoaltiempo", "tiendasolar", "terko", "abitecnologia"],
     },
     text: "q",
@@ -836,20 +840,46 @@ export const DIRECTORIES_BY_KEY = {
       source: raw.source,
     }),
   },
+  "sucursales-cambio": {
+    label: "Sucursales de casas de cambio y bancos (dirección y horario)",
+    api: "/api/branches",
+    page: "/sucursal",
+    filters: { cerca: NEAR, casa: 'clave de la casa ("brou", "gales", "cambilex")' },
+    text: "q",
+    department: { key: "departamento", as: "name" },
+    items: "branches",
+    local: {
+      haystack: (raw) => words(raw.casaName, raw.name, raw.addressLabel ?? raw.address, raw.locality, raw.deptLabel).join(" "),
+      match: {
+        casa: (raw, value) => slugify(String(raw.origin)) === slugify(value) || slugify(String(raw.casaName)) === slugify(value),
+        departamento: (raw, value) => deptSlug(raw.deptLabel) === deptSlug(value),
+      },
+      point: (raw) => ({ lat: raw.lat, lng: raw.lng }),
+      link: [],
+    },
+    row: (raw) => ({
+      title: words(raw.casaName, raw.name).join(": "),
+      place: words(raw.addressLabel ?? raw.address, raw.locality, raw.deptLabel).join(", "),
+      facts: words(raw.hoursLabel ?? raw.hours, raw.phoneLabel && `tel. ${raw.phoneLabel}`),
+      siteUrl: ficha("/sucursal", raw.slug),
+    }),
+    note: "El precio de cada casa está en best_house y get_rates: acá, dónde queda y a qué hora abre según su registro. Confirmá el horario antes de ir.",
+  },
   "redes-de-pago": {
     label: "Sucursales de Redpagos, Correo y bancos",
     api: "/api/cash-points",
     page: "/mapa",
-    filters: { red: ["redpagos", "gales", "correo", "brou", "santander", "bbva", "scotiabank", "heritage"] },
+    filters: { cerca: NEAR, red: ["redpagos", "gales", "correo", "brou", "santander", "bbva", "scotiabank", "heritage"] },
     text: "q",
     items: "",
     local: {
       haystack: (raw) => words(raw.label, raw.name, raw.address, raw.locality).join(" "),
       match: { red: (raw, value) => raw.network === value },
+      point: (raw) => ({ lat: raw.lat, lng: raw.lng }),
       link: [],
     },
     row: (raw) => ({ title: words(raw.label, raw.name).join(": "), place: words(raw.address, raw.locality).join(", "), facts: words(raw.hours) }),
-    note: "Para casas de cambio usá list_houses o best_house.",
+    note: "Para casas de cambio usá sucursales-cambio.",
   },
   "cambios-de-precio": {
     label: "Avisos que bajaron o subieron de precio esta semana",

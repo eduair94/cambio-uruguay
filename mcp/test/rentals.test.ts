@@ -140,6 +140,12 @@ describe("searchRentals", () => {
 });
 
 describe("geocodeAddress", () => {
+  it("does not take the middle of the country for a place nobody knows", async () => {
+    const country = { formatted_address: "Uruguay", types: ["country", "political"], geometry: { location: { lat: -32.52, lng: -55.77 } } };
+    const { site } = fakeSite({ "https://google-maps-proxy.checkleaked.cc/geocode": { status: "OK", results: [country] } });
+    await expect(geocodeAddress(site, { address: "asdkjh qwe" })).rejects.toThrow(/nombre del lugar/);
+  });
+
   it("explains how to retry when nothing matches", async () => {
     const { site } = fakeSite({ "https://google-maps-proxy.checkleaked.cc/geocode": { status: "ZERO_RESULTS", results: [] } });
     await expect(geocodeAddress(site, { address: "Lugar inexistente" })).rejects.toThrow(/nombre del lugar/);

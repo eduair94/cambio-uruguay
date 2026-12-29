@@ -117,13 +117,16 @@ const URL_IN_TEXT =
 
 /** The addresses written in a text, without the punctuation that follows them. */
 export function linksIn(text: string): string[] {
-  return (text.match(URL_IN_TEXT) ?? []).map(found => {
-    let link = found.replace(/[.,;:!?*_\]}…]+$/, '')
+  return (text.match(URL_IN_TEXT) ?? []).map(link => {
     // "(https://x.uy/a)" ends in a parenthesis that is not the address's; "/A_(b)" in one that is.
     let extra = link.split(')').length - link.split('(').length
-    for (; extra > 0 && link.endsWith(')'); extra--)
-      link = link.slice(0, -1).replace(/[.,;:!?*_\]}…]+$/, '')
-    return link
+    let end = link.length
+    for (; end > 0; end--) {
+      const last = link[end - 1]!
+      if (last === ')' && extra > 0) extra--
+      else if (!'.,;:!?*_]}…'.includes(last)) break
+    }
+    return link.slice(0, end)
   })
 }
 

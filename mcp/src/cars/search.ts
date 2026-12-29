@@ -76,7 +76,10 @@ export async function resolveCarModel(site: SiteApi, brand?: string, model?: str
     const key = model.trim();
     if (!key.includes("-") || slugify(key) !== key) return { text: key };
     const { total } = await site.get<CarsResponse>("/api/cars", { model: key, estado: stateOf(condition) }, { ttlMs: TTL.catalog });
-    return total ? { model: key } : { text: key };
+    if (total) return { model: key };
+    // Not every advert writes the hyphen: "c4-cactus" is in none, "cr-v" in most.
+    const written = await site.get<CarsResponse>("/api/cars", { q: key, estado: stateOf(condition) }, { ttlMs: TTL.catalog });
+    return { text: written.total ? key : key.replace(/-/g, " ") };
   }
   if (model && slugify(model).startsWith(`${brandSlug}-`)) return { brand: brandSlug, model: slugify(model) };
   const res = await site.get<CarsResponse>("/api/cars", { brand: brandSlug, estado: stateOf(condition) }, { ttlMs: TTL.catalog });

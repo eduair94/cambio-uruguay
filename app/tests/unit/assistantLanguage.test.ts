@@ -11,6 +11,19 @@ describe('questionLanguage', () => {
     ['Je cherche une voiture électrique à moins de 17000 dollars', 'French'],
     ['Ich suche eine Wohnung mit zwei Zimmern in Pocitos', 'German'],
     ['Cerco una casa in affitto per la mia famiglia, fino a 1000 dollari', 'Italian'],
+    // Words that Spanish shares with the others ("me", "a", "do", "una", "di").
+    ['¿Me conviene cambiar a dólares?', 'Spanish'],
+    ['me conviene cambiar a dolares', 'Spanish'],
+    ['me podés mostrar autos a nafta', 'Spanish'],
+    ['¿Me ayudás a elegir auto?', 'Spanish'],
+    ['Dame alquileres a menos de 25000 que me acepten mascotas', 'Spanish'],
+    ['casa a la venta a 5 cuadras de playa', 'Spanish'],
+    ['di una casa a buen precio', 'Spanish'],
+    ['Gracias, mostrame otros en Pocitos', 'Spanish'],
+    ['autos a gas a menos de 5000', 'Spanish'],
+    ['show me cheap houses in Pocitos', 'English'],
+    ['where can I change dollars', 'English'],
+    ['onde posso trocar reais em Rivera', 'Portuguese'],
   ])('%s → %s', (question, language) => {
     expect(questionLanguage(question)).toBe(language)
   })

@@ -6,6 +6,7 @@
 import { DEPARTMENTS } from "../register/departments.js";
 import { fmt, fold, matchesWords, siteUrl, slugify, type QueryValue } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
+import { geocodeItems } from "../rentals/search.js";
 import { TTL, type SiteApi } from "../site.js";
 import { DISCOUNT_FILTERS, DISCOUNT_LABEL, searchDiscounts } from "./discounts.js";
 import { cleanRow, DIRECTORY_KEYS, directoryOf, routeOf, type Directory, type DirectoryKey, type DirectoryRow } from "./registry.js";
@@ -58,6 +59,12 @@ function plainNumber(value: string): number | undefined {
   return digits ? Number(`${digits[1]!.replace(/\./g, "")}.${digits[2] ?? 0}`) : undefined;
 }
 
+/** What a filter that takes a number accepts; undefined for any other. */
+function numberSpec(directory: Directory, key: string) {
+  const spec = Object.hasOwn(directory.filters, key) ? directory.filters[key] : undefined;
+  return typeof spec === "object" && "hint" in spec && spec.number ? spec : undefined;
+}
+
 /** "marca=honda" → ["marca", "honda"], checked against what the directory accepts. */
 function parseFilter(directory: Directory, raw: string): [string, string | number] {
   const at = raw.indexOf("=");
@@ -72,7 +79,7 @@ function parseFilter(directory: Directory, raw: string): [string, string | numbe
     if (spec.number) {
       const amount = plainNumber(value);
       const [min, max] = spec.number;
-      if (amount === undefined || amount < min || amount > max || (!spec.decimals && !Number.isInteger(amount)))
+      if (amount === undefined || amount < min || amount > max || (!spec.decimals && (value.includes(",") || !Number.isInteger(amount))))
         throw new UserInputError(`"${value.slice(0, 40)}" no sirve para "${key}": va un número${spec.decimals ? "" : " entero"} entre ${fmt(min)} y ${fmt(max)} (${spec.hint}).`);
       return [key, amount];
     }
@@ -91,7 +98,7 @@ function parseFilter(directory: Directory, raw: string): [string, string | numbe
 }
 
 /** ["type=casa", "type=apartamento"] is one filter with two options: the last one must not win. */
-export function joinRepeated(filters: readonly string[]): string[] {
+function joinRepeated(directory: Directory, filters: readonly string[]): string[] {
   const values = new Map<string, string[]>();
   for (const raw of filters) {
     const [key = "", ...rest] = raw.split("=");
@@ -100,7 +107,11 @@ export function joinRepeated(filters: readonly string[]): string[] {
     if (!known.includes(value)) known.push(value);
     values.set(key.trim(), known);
   }
-  return [...values].map(([key, options]) => `${key}=${options.filter(Boolean).join(",")}`);
+  return [...values].map(([key, options]) => {
+    // Joined, 5 and 7 would read as 5,7.
+    if (options.length > 1 && numberSpec(directory, key)) throw new UserInputError(`"${key}" lleva un solo número por búsqueda: repetí la búsqueda con cada uno.`);
+    return `${key}=${options.filter(Boolean).join(",")}`;
+  });
 }
 
 /** The shared arguments and the directory's own filters → the query of its page and its API. */
@@ -109,7 +120,7 @@ export function directoryParams(directory: Directory, input: DirectorySearchInpu
   const refuse = (what: string) => {
     throw new UserInputError(`Este directorio no filtra por ${what}. Filtros: ${filterHelp(directory)}.`);
   };
-  for (const raw of joinRepeated(input.filters ?? [])) {
+  for (const raw of joinRepeated(directory, input.filters ?? [])) {
     const [key, value] = parseFilter(directory, raw);
     params[key] = value;
   }
@@ -200,33 +211,40 @@ function rowLine(row: DirectoryRow, index: number): string {
 }
 
 /**
- * Nothing came back for a name: written another way ("cordon", "LG") or not an option at all
- * ("Atlántida", where there are Atlántida Sur and Norte). True when a name was rewritten.
+ * A name that finds nothing: written another way ("cordon", "LG") or not an option at all
+ * ("Atlántida", where there are Atlántida Sur and Norte). The first is rewritten in `params`; the
+ * second is told, because beside other names ("Narnia,Aguada") it goes missing without a word.
  */
-async function respell(site: SiteApi, directory: Directory, api: string, counted: Map<string, Option[]>, params: Record<string, QueryValue>): Promise<boolean> {
+async function respell(site: SiteApi, directory: Directory, api: string, res: Raw, params: Record<string, QueryValue>, total: number): Promise<{ changed: boolean; missing: string[] }> {
   let changed = false;
+  const missing: string[] = [];
+  const ask = (query: Record<string, QueryValue>) => site.get<Raw>(api, { ...directory.fixed, ...query }, { ttlMs: TTL.search });
   for (const [key, spec] of Object.entries(directory.filters)) {
     if (typeof spec !== "object" || !("named" in spec) || !spec.named || params[key] === undefined) continue;
-    let options = counted.get(key) ?? [];
-    if (!options.length) {
-      const { [key]: _name, ...others } = params;
-      const wider = await site.get<Raw>(api, { ...directory.fixed, ...others }, { ttlMs: TTL.search });
-      options = countedOptions(directory, wider?.facets).get(key) ?? [];
-    }
-    if (!options.length) continue;
-    const names = String(params[key]).split(",").map((name) => {
-      const hit = options.find(({ value }) => slugify(value) === slugify(name));
-      if (hit) return hit.value;
+    const asked = String(params[key]).split(",").map((name) => name.trim()).filter(Boolean);
+    if (total && asked.length === 1) continue;
+    const { [key]: _names, ...others } = params;
+    let options = countedOptions(directory, res.facets).get(key) ?? [];
+    if (!asked.every((name) => options.some(({ value }) => value === name))) options = countedOptions(directory, (await ask(others))?.facets).get(key) ?? options;
+    const names: string[] = [];
+    for (const name of asked) {
+      const hit = options.find(({ value }) => value === name) ?? options.find(({ value }) => slugify(value) === slugify(name));
+      names.push(hit?.value ?? name);
+      // The site may count only its commonest names: one it left out is asked for by itself.
+      if (hit || (total && Number(at(await ask({ ...others, [key]: name }), directory.total!)))) continue;
       const near = options.filter(({ value }) => slugify(value).includes(slugify(name)));
-      throw new UserInputError(
-        `"${name.trim()}" no tiene resultados en "${key}" con el resto de esta búsqueda. ${near.length ? "Parecidos" : "Opciones"}: ${optionList(near.length ? near : options, 20)}.${directory.text ? " Si no es ninguna, sacá el filtro y poné el nombre en text." : ""}`
+      const shown = near.length ? near : options;
+      missing.push(
+        `"${name}" no tiene resultados en "${key}" con el resto de esta búsqueda. ` +
+          (shown.length ? `${near.length ? "Parecidos" : "Opciones"}: ${optionList(shown, 20)}.` : `Se escribe así: ${spec.hint}.`) +
+          (directory.text ? " Si no es ninguna, sacá el filtro y poné el nombre en text." : "")
       );
-    });
+    }
     if (names.join(",") === params[key]) continue;
     params[key] = names.join(",");
     changed = true;
   }
-  return changed;
+  return { changed, missing };
 }
 
 /** The name as the site spells it, or the ones there are. */
@@ -235,6 +253,27 @@ function knownName(rows: Raw[], namesOf: (row: Raw) => readonly unknown[], key: 
   const hit = names.find((name) => slugify(name) === slugify(asked));
   if (!hit) throw new UserInputError(`"${asked}" no figura en "${key}". Opciones: ${names.slice(0, 80).join(", ")}.`);
   return hit;
+}
+
+const EARTH_KM = 6371;
+/** Straight line, in km. */
+function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = Math.PI / 180;
+  const half = (degrees: number) => Math.sin((degrees * rad) / 2) ** 2;
+  return 2 * EARTH_KM * Math.asin(Math.sqrt(half(b.lat - a.lat) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * half(b.lng - a.lng)));
+}
+
+/** The rows that say where they are, nearest first. */
+async function nearestFirst(site: SiteApi, rows: Raw[], point: NonNullable<NonNullable<Directory["local"]>["point"]>, place: string, department?: string) {
+  const [found] = await geocodeItems(site, { address: place, department });
+  if (!found) throw new UserInputError(`No pude ubicar "${place}" en el mapa: probá con una esquina o una dirección con su ciudad.`);
+  const near = rows
+    .flatMap((row) => {
+      const { lat, lng } = point(row);
+      return typeof lat === "number" && typeof lng === "number" ? [{ row, km: distanceKm(found, { lat, lng }) }] : [];
+    })
+    .sort((a, b) => a.km - b.km);
+  return { rows: near.map(({ row }) => row), km: new Map(near.map(({ row, km }) => [row, km])), from: found.label };
 }
 
 export async function searchDirectory(site: SiteApi, input: DirectorySearchInput): Promise<ToolOutput> {
@@ -255,20 +294,26 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
   if (!res || typeof res !== "object" || res.unavailable === true || res.status === "unavailable" || res.status === "preparing")
     throw new UserInputError(`El directorio «${directory.label}» no está disponible en este momento; reintentá en unos minutos o abrí ${siteUrl(route.page)}.`);
 
-  const nothing = !!directory.total && !Number(at(res, directory.total)) && page === 1;
-  if (nothing && (await respell(site, directory, route.api, countedOptions(directory, res.facets), params))) {
-    route = routeOf(input.directory, params);
-    res = await ask();
+  let missing: string[] = [];
+  if (directory.total && page === 1) {
+    const names = await respell(site, directory, route.api, res, params, Number(at(res, directory.total)) || 0);
+    missing = names.missing;
+    if (names.changed) {
+      route = routeOf(input.directory, params);
+      res = await ask();
+    }
   }
 
   const all = at(res, directory.items);
   let rows: Raw[] = Array.isArray(all) ? all : [];
   let total = Number(directory.total ? at(res, directory.total) : rows.length) || 0;
   let shownParams = route.params;
+  let km = new Map<Raw, number>();
+  let from = "";
   const counted = countedOptions(directory, res.facets);
   refuseUnknownOptions(directory, counted, params, total);
   if (directory.local) {
-    const { haystack, match = {}, link } = directory.local;
+    const { haystack, match = {}, link, point } = directory.local;
     const text = params[directory.text ?? "q"] as string | undefined;
     for (const [key, namesOf] of Object.entries(directory.local.names ?? {})) if (params[key] !== undefined) params[key] = knownName(rows, namesOf, key, String(params[key]));
     rows = rows.filter(
@@ -276,16 +321,25 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
         matchesWords(haystack(row), text) &&
         Object.entries(match).every(([key, test]) => params[key] === undefined || String(params[key]).split(",").some((value) => test(row, value)))
     );
+    if (point && params.cerca) {
+      const near = await nearestFirst(site, rows, point, String(params.cerca), input.department);
+      ({ rows, km } = near);
+      from = near.from;
+    }
     total = rows.length;
     rows = rows.slice((page - 1) * limit, page * limit);
     shownParams = Object.fromEntries(Object.entries(params).filter(([key]) => link.includes(key)));
   }
-  const items = rows.slice(0, limit).map((row) => cleanRow(directory.row(input.directory === "negocios" ? { ...row, rubro: params.rubro } : row)));
+  const items = rows.slice(0, limit).map((raw) => {
+    const row = directory.row(input.directory === "negocios" ? { ...raw, rubro: params.rubro } : raw);
+    const away = km.get(raw);
+    return cleanRow(away === undefined ? row : { ...row, facts: [`a ${fmt(away, 1)} km`, ...(row.facts ?? [])] });
+  });
   const url = siteUrl(route.page, shownParams);
   // A page that does not read every filter from its URL must not be offered as "the same search".
   const partial = Object.keys(params).some((key) => !(key in shownParams) && !(input.directory === "negocios" && key === "rubro"));
 
-  const lines = [`${directory.label}: ${fmt(total)} ${total === 1 ? "resultado" : "resultados"}${page > 1 ? ` (página ${page})` : ""}.`, ...items.map(rowLine)];
+  const lines = [`${directory.label}: ${fmt(total)} ${total === 1 ? "resultado" : "resultados"}${page > 1 ? ` (página ${page})` : ""}.`, ...missing, ...items.map(rowLine)];
   if (!items.length)
     lines.push(
       total > 0
@@ -294,8 +348,10 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
     );
   const more = refinements(counted, params);
   if (more.length && items.length) lines.push(`Para afinar (filters): ${more.join(" | ")}.`);
-  const unused = Object.keys(directory.filters).filter((key) => params[key] === undefined);
-  if (unused.length) lines.push(`Otros filtros: ${unused.join(", ")}.`);
+  if (from) lines.push(`Distancias en línea recta desde: ${from}. Si no es ese lugar, repetí con la dirección completa.`);
+  // With its meaning: named alone, "minYield" was not recognised as the rent yield people ask for.
+  const unused = Object.entries(directory.filters).filter(([key]) => params[key] === undefined);
+  if (unused.length) lines.push(`Otros filtros: ${unused.map(([key, spec]) => (Array.isArray(spec) ? key : describe(key, spec))).join("; ")}.`);
   lines.push(partial ? `El directorio en el sitio (sin estos filtros en el enlace): ${url}` : `Ver esta búsqueda en el sitio: ${url}`);
   // The site answers a page of 24: the ones not shown must not be skipped by asking for page 2.
   if (rows.length > items.length) lines.push(`Se muestran ${items.length} de los ${rows.length} de esta página (limit llega a 24).`);

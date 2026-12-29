@@ -86,6 +86,7 @@ describe('linksIn and LinkBook', () => {
     new LinkBook().add(
       ')'.repeat(60_000),
       `https://a.uy/${')'.repeat(300_000)}`,
+      `https://a.uy/${').'.repeat(150_000)}`,
       'a'.repeat(300_000)
     )
     expect(performance.now() - start).toBeLessThan(1_500)
