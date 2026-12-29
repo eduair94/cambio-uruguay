@@ -34,6 +34,7 @@
               <div class="photo-tiles__photo">
                 <DirectoryCardImage
                   :src="item.photo"
+                  :backup="item.backup"
                   :alt="item.photo ? (item.alt ?? item.title) : ''"
                   :icon="icon"
                   :eager="!group.folded && index < eager"

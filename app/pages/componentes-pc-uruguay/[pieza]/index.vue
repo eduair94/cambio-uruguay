@@ -105,7 +105,13 @@
           />
           <template v-if="few.length">
             <h3 v-if="tiles.length" class="cu-block-title mt-6 mb-3">Con uno o dos avisos</h3>
-            <LinkRows :items="few" :visible="6" more-label="Ver los demás" />
+            <PcModelTiles
+              :piece="piece"
+              :models="few"
+              :estado="query.estado"
+              :visible="filtered ? undefined : FEW_IN_SIGHT"
+              heading="h4"
+            />
           </template>
         </template>
       </PageSection>
@@ -149,6 +155,7 @@ import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 /** Tres filas en el escritorio, seis en el teléfono; el resto, plegado. */
 const TILES_IN_SIGHT = 12
+const FEW_IN_SIGHT = 8
 const MODELS_TITLE: Readonly<Record<string, string>> = {
   modelo: 'Cuántos hay de cada modelo',
   chipset: 'Cuántas hay de cada chipset',
@@ -220,14 +227,7 @@ const filtered = computed(() => pcModelsFiltered(query.value))
 const matches = computed(() => pcFilterModels(models.value, query.value))
 const advertsOf = (row: (typeof matches.value)[number]) => pcModelIn(row, query.value.estado).count
 const tiles = computed(() => matches.value.filter(row => advertsOf(row) >= PC_MODEL_TILE_MIN))
-const few = computed(() =>
-  matches.value
-    .filter(row => advertsOf(row) < PC_MODEL_TILE_MIN)
-    .map(row => {
-      const to = pcModelPath(row.key)!
-      return { to, href: localePath(to), label: row.label, meta: pcAdverts(advertsOf(row)) }
-    })
-)
+const few = computed(() => matches.value.filter(row => advertsOf(row) < PC_MODEL_TILE_MIN))
 
 const directoryLink = { path: PC_PARTS_PATH, query: { pieza: piece.role } }
 const nextSteps = [

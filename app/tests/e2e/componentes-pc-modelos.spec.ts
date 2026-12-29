@@ -53,7 +53,17 @@ const MARKET = [
   ...cards('rx-7600', 'AMD RX 7600', 46, [290, 295, 299], RX),
   ...cards('gt-1030', 'NVIDIA GT 1030', 10, [70], { brand: 'nvidia', year: 2017, vramGb: 2 }),
 ]
-const HUB = pcHubOf(MARKET, PC_FIXTURE_DAY)
+/** Una foto que carga y otra que ya no: la de un aviso viejo de Marketplace. */
+const PHOTO = 'https://photos.test/product.svg'
+const GONE = 'https://photos.test/gone.jpg'
+const STOCK = Object.fromEntries(MARKET.map(offer => [offer.slug, PHOTO]))
+for (const offer of MARKET) {
+  offer.image = offer.source !== 'facebook' && offer.condition === 'new' ? PHOTO : GONE
+  if (offer.slug === 'gpu:gt-1030') Object.assign(offer, { source: 'facebook', image: GONE })
+}
+const HUB = pcHubOf(MARKET, PC_FIXTURE_DAY, STOCK)
+const withStock = <T extends { slug: string }>(offers: T[]) =>
+  offers.map(offer => ({ ...offer, stock: STOCK[offer.slug] }))
 
 async function push(page: Page, path: string) {
   await page.evaluate(
@@ -74,13 +84,25 @@ async function open(page: Page, path: string, theme: 'light' | 'dark' = 'light')
     { name: 'cu_consent', value: 'denied', domain, path: '/' },
   ])
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
+  await page.route('https://photos.test/**', route =>
+    route.request().url() === PHOTO
+      ? route.fulfill({
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect x="60" y="80" width="280" height="140" rx="12" fill="#37474f"/><circle cx="140" cy="150" r="45" fill="#90a4ae"/><circle cx="260" cy="150" r="45" fill="#90a4ae"/></svg>',
+        })
+      : route.fulfill({ status: 404, body: '' })
+  )
   await page.route('**/api/computadoras/ofertas*', route => {
     const query = Object.fromEntries(new URL(route.request().url()).searchParams)
     const answer = pcOffersAnswer(MARKET, PC_FIXTURE_DAY, pcOffersQuery(query))
     return route.fulfill({
       json: {
         ...answer,
-        items: answer.items.map(item => ({ ...item, better: pcBetterForOffer(HUB.pool, item) })),
+        photos: HUB.photos,
+        items: withStock(answer.items).map(item => ({
+          ...item,
+          better: pcBetterForOffer(HUB.pool, item),
+        })),
       },
     })
   })
@@ -90,7 +112,9 @@ async function open(page: Page, path: string, theme: 'light' | 'dark' = 'light')
     const piece = pcPieceOfSlug(slug)
     const json = piece && (model ? pcModelAnswer(HUB, piece, model) : pcPieceAnswer(HUB, piece))
     return json
-      ? route.fulfill({ json })
+      ? route.fulfill({
+          json: 'offers' in json ? { ...json, offers: withStock(json.offers) } : json,
+        })
       : route.fulfill({ status: 404, json: { statusCode: 404 } })
   })
   await page.route('**/api/computadoras/mejor*', route => {
@@ -264,4 +288,29 @@ test('a model nobody sells today says so and leads to the others', async ({ page
   await page.getByRole('link', { name: 'Ver todos los modelos' }).click()
   await expect(page).toHaveURL(new RegExp(`${CARDS}$`))
   await shot(page, 'pieza-oscuro-360')
+})
+
+test('todo modelo lleva foto; si la del aviso no carga, una de referencia, y lo dice', async ({
+  page,
+}) => {
+  await open(page, CARDS)
+  const tiles = page.locator('[data-testid="pc-model-tiles"] a')
+  await expect(tiles).toHaveCount(3)
+  for (const tile of await tiles.all()) {
+    await tile.scrollIntoViewIfNeeded()
+    const photo = tile.locator('img')
+    await expect(photo).toHaveAttribute('src', PHOTO)
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(400)
+  }
+  await push(page, `${CARDS}/gt-1030`)
+  const card = page.getByTestId('pc-offer-card')
+  await expect(card).toHaveCount(1)
+  await card.scrollIntoViewIfNeeded()
+  await expect(card.locator('img')).toHaveAttribute('src', PHOTO)
+  await expect(card.getByTestId('pc-offer-reference')).toHaveText('Foto de referencia')
+  await push(page, DIRECTORY)
+  await expect(page.getByTestId('pc-piece-grid').locator('img').first()).toHaveAttribute(
+    'src',
+    PHOTO
+  )
 })

@@ -15,6 +15,7 @@ export const PC_ANALYSIS_PATH = '/analisis-computadoras-uruguay'
 export const PC_BUILDS_ID = 'uy-computadoras-armados'
 export const PC_ANALYSIS_ID = 'uy-computadoras-analisis'
 export const PC_ABROAD_ID = 'uy-computadoras-eeuu'
+export const PC_PHOTOS_ID = 'uy-computadoras-fotos'
 
 /** En el orden en que se decide una PC: cada pieza limita a la que sigue. */
 export const PC_ROLES = Object.freeze([
@@ -103,6 +104,8 @@ export interface PcOffer {
   title: string
   url: string
   image: string | null
+  /** Una foto de producto de esa pieza, por si la del aviso falta o no carga. */
+  stock?: string
   condition: 'new' | 'used'
   price: number
   currency: 'UYU' | 'USD'

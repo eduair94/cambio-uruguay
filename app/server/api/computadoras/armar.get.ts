@@ -2,6 +2,7 @@ import { ComputerCatalogModel } from '../../models/ComputerCatalog'
 import { computerPreviewToday, readComputerPreview } from '../../utils/computadorasPreview'
 import { withFacebookCovers } from '../../utils/facebookCovers'
 import { PC_CACHE_CONTROL, pcData } from '../../utils/pcData'
+import { withOfferPhotos } from '../../utils/pcHub'
 import {
   computerFilterMatches,
   computerFreshFloor,
@@ -53,10 +54,7 @@ export default defineEventHandler(async (event): Promise<PcBuilderResponse> => {
 })
 
 async function withCovers(slots: PcSlots): Promise<PcSlots> {
-  const covered = await withFacebookCovers(Object.values(pcPartsOf(slots)), {
-    link: 'url',
-    photo: 'image',
-  })
+  const covered = await withOfferPhotos(Object.values(pcPartsOf(slots)))
   const byId = new Map(covered.map(offer => [offer.id, offer]))
   return Object.fromEntries(
     Object.entries(slots).map(([role, slot]) => [

@@ -5,14 +5,14 @@
   quedaba la imagen rota del navegador, que en una foto grande es lo primero que se mira.
 
   `whole`: entera sobre blanco, para lo que una tienda fotografía suelto (una pieza, una máquina, un
-  panel). `eager`: las primeras de la lista, que están en la primera pantalla.
+  panel). `backup`: otra foto de lo mismo, para cuando la primera falta o no carga. `eager`: las primeras de la lista, que están en la primera pantalla.
 -->
 <template>
   <img
-    v-if="src && !failed"
+    v-if="shown && !failed"
     ref="image"
     :class="whole ? 'cu-listing-card__whole' : 'cu-cover'"
-    :src="src"
+    :src="shown"
     :alt="alt"
     :loading="eager ? 'eager' : 'lazy'"
     :fetchpriority="eager ? 'high' : undefined"
@@ -28,14 +28,25 @@
 const props = withDefaults(
   defineProps<{
     src?: string | null
+    backup?: string | null
     alt: string
     /** El ícono del rubro, para el aviso sin foto. */
     icon: string
     whole?: boolean
     eager?: boolean
   }>(),
-  { src: null, whole: false, eager: false }
+  { src: null, backup: null, whole: false, eager: false }
 )
 const image = ref<HTMLImageElement | null>(null)
-const failed = useImageFallback(image, () => props.src)
+/** Se está viendo `backup`: quien muestra un aviso lo dice, porque no es su foto. */
+const swapped = defineModel<boolean>('swapped', { default: false })
+const shown = computed(() => (swapped.value && props.backup) || props.src || props.backup)
+const failed = useImageFallback(image, () => shown.value)
+watch(failed, bad => {
+  if (bad && props.src && props.backup && !swapped.value) swapped.value = true
+})
+watch(
+  () => props.src,
+  () => (swapped.value = false)
+)
 </script>

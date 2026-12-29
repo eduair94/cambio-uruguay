@@ -2,7 +2,7 @@
 // sirve `server/utils/pcHub.ts`, y las pruebas de punta a punta contestan con estas mismas funciones.
 //
 // Módulo PURO: sin Vue ni Nuxt.
-import { pcPublicOffer, type PcStoredOffer } from './pcBuilder'
+import { pcPublicOffer, type PcRole, type PcStoredOffer } from './pcBuilder'
 import { pcBetterForModel, pcBetterPool, type PcBetterPool } from './pcBetter'
 import {
   PC_PIECES,
@@ -20,6 +20,7 @@ import {
   type PcPiece,
   type PcPieceResponse,
   type PcPieceRole,
+  type PcStockPhotos,
 } from './pcModels'
 
 export interface PcPieceHub {
@@ -33,6 +34,8 @@ export interface PcHub {
   offers: readonly PcStoredOffer[]
   pool: PcBetterPool
   pieces: Map<PcPieceRole, PcPieceHub>
+  /** Una foto de cada pieza: la del modelo más publicado que tiene una de producto. */
+  photos: Partial<Record<PcRole, string>>
 }
 
 const STATES = ['new', 'used'] as const
@@ -40,11 +43,12 @@ const STATES = ['new', 'used'] as const
 function pieceHub(
   offers: readonly PcStoredOffer[],
   pool: PcBetterPool,
-  role: PcPieceRole
+  role: PcPieceRole,
+  stock: PcStockPhotos
 ): PcPieceHub {
   const byModel = pcOffersByModel(offers, role)
   const rows = [...byModel].map(([key, own]) => {
-    const row = pcModelRow(key, own)
+    const row = pcModelRow(key, own, stock)
     for (const state of STATES) {
       const first = row[state].fromUsd !== null && pcBetterForModel(pool, own, state)?.picks[0]
       row[state].beaten = !!first && first.gain.kind !== 'same'
@@ -67,14 +71,25 @@ function pieceHub(
   }
 }
 
-export function pcHubOf(offers: readonly PcStoredOffer[], generatedAt: string): PcHub {
+const isProduct = (offer: PcStoredOffer) => offer.source !== 'facebook' && !!offer.image
+
+export function pcHubOf(
+  offers: readonly PcStoredOffer[],
+  generatedAt: string,
+  stock: PcStockPhotos = {}
+): PcHub {
   const pool = pcBetterPool(offers)
-  return {
-    generatedAt,
-    offers,
-    pool,
-    pieces: new Map(PC_PIECES.map(({ role }) => [role, pieceHub(offers, pool, role)])),
+  const pieces = new Map(
+    PC_PIECES.map(({ role }) => [role, pieceHub(offers, pool, role, stock)] as const)
+  )
+  const photos: PcHub['photos'] = {}
+  for (const [role, { rows, offers: own }] of pieces) {
+    const row = rows.find(({ key }) => own.get(key)!.some(isProduct))
+    if (row?.photo) photos[role] = row.photo
   }
+  const pcCase = offers.find(offer => offer.role === 'case' && isProduct(offer))?.image
+  if (pcCase) photos.case = pcCase
+  return { generatedAt, offers, pool, pieces, photos }
 }
 
 export function pcPieceAnswer(hub: PcHub, piece: PcPiece): PcPieceResponse {

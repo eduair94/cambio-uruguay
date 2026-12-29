@@ -10,7 +10,9 @@
       class="cu-listing-card__photo cu-listing-card__photo--product"
     >
       <DirectoryCardImage
+        v-model:swapped="swapped"
         :src="offer.image"
+        :backup="offer.stock"
         :alt="offer.title"
         :icon="PC_ROLE_ICON[offer.role]"
         whole
@@ -25,6 +27,12 @@
           >{{ offer.condition === 'new' ? 'Nuevo' : 'Usado' }}</span
         >
         <span class="cu-listing-card__pill cu-listing-card__pill--plain">{{ offer.label }}</span>
+        <span
+          v-if="reference"
+          class="cu-listing-card__pill cu-listing-card__pill--plain"
+          data-testid="pc-offer-reference"
+          >Foto de referencia</span
+        >
       </p>
       <h3 class="cu-listing-card__title cu-listing-card__title--product">
         <DirectoryQuickLink
@@ -80,6 +88,9 @@ import {
 const props = defineProps<{ offer: PcListedOffer; eager?: boolean }>()
 const localePath = useLocalePath()
 
+/** El aviso no trae foto, o la suya ya no carga: se ve una de esa pieza, y se dice. */
+const swapped = ref(false)
+const reference = computed(() => !!props.offer.stock && (swapped.value || !props.offer.image))
 const target = computed(() => pcOfferTarget(props.offer))
 const price = computed(() => pcOfferPrice(props.offer))
 const deal = computed(() => (props.offer.credible ? pcOfferDeal(props.offer) : null))

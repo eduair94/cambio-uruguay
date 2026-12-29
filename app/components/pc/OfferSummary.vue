@@ -5,7 +5,14 @@
 <template>
   <div class="pc-offer">
     <div class="pc-offer__photo">
-      <DirectoryCardImage :src="offer.image" alt="" :icon="PC_ROLE_ICON[offer.role]" whole />
+      <DirectoryCardImage
+        v-model:swapped="swapped"
+        :src="offer.image"
+        :backup="offer.stock"
+        alt=""
+        :icon="PC_ROLE_ICON[offer.role]"
+        whole
+      />
     </div>
     <div class="pc-offer__body">
       <slot name="lead" />
@@ -37,6 +44,7 @@
       <p v-if="!bare && offer.currencyInferred" class="pc-offer__meta">
         El aviso no dice la moneda: la dedujimos por el monto.
       </p>
+      <p v-if="reference" class="pc-offer__meta">Foto de referencia</p>
       <slot />
     </div>
     <div v-if="$slots.actions" class="pc-offer__actions"><slot name="actions" /></div>
@@ -52,6 +60,8 @@ const props = defineProps<{
   /** Sólo el modelo: la pieza no se compra en este aviso (ya la tiene, o la trae de afuera). */
   bare?: boolean
 }>()
+const swapped = ref(false)
+const reference = computed(() => !!props.offer.stock && (swapped.value || !props.offer.image))
 const price = computed(() => pcOfferPrice(props.offer))
 // Un elemento por dato: una frase con datos pegados no se puede traducir.
 const facts = computed(() => pcFactLine(props.offer).split(' · ').filter(Boolean))

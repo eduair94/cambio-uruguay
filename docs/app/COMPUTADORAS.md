@@ -749,6 +749,13 @@ Un «SSD M.2» a secas puede ser SATA: figura como NVMe en la lista y no se reco
 una página junta varios modelos, así que «sin uso» se dice «del mismo tipo y capacidad» y entre dos NVMe se avisa que
 puede ser más lento. «4 TB o más» se compara con el tamaño del aviso que tiene ese precio.
 
+**Las fotos.** Cada modelo lleva la de una tienda, si no la de Mercado Libre y si no la de Marketplace. El 29/12/2026
+57 de 378 modelos sólo tenían fotos de Marketplace, que vencen o se borran. Para esos, cada corrida del job recuerda
+la última foto de producto que hubo y busca hasta 12 que falten en Mercado Libre de Argentina y México
+(`classes/computadoras/modelPhotos.ts`, `computermetas` `uy-computadoras-fotos`). Se acepta sólo si el mismo lector
+de los avisos reconoce esa pieza en el título; de esas búsquedas no sale ningún precio. En el sitio es el respaldo
+(`backup` del modelo, `stock` del aviso): aparece si la foto falta o no carga, y en un aviso dice «Foto de referencia».
+
 La tarjeta del directorio muestra una línea con la mejor opción (`pcBetterForOffer`) y, si corresponde, «Va en otra
 mother», «Puede traer menos memoria», «Pide un cable de la fuente» o «Puede ser más lento»; el «Cambiar» del armador no.
 

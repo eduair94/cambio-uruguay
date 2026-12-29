@@ -252,7 +252,7 @@ const payload = computed(() => data.value ?? pcEmptyOffers(query.value, 'unavail
 const showPieces = computed(
   () => payload.value.status === 'ok' && !pcOffersFiltered(query.value) && pieces.value.length > 0
 )
-const pieces = computed(() => pcPieceTiles(payload.value.facets.pieza))
+const pieces = computed(() => pcPieceTiles(payload.value.facets.pieza, payload.value.photos))
 
 const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
 usePageWithinResults({
