@@ -74,4 +74,10 @@ const tiles = computed(() =>
 .piece-dialog {
   letter-spacing: normal;
 }
+/* Con la letra del teléfono al 130 %, «Procesadores» necesita 130 px: con 12 a cada lado había 128. */
+@media (max-width: 599.98px) {
+  .piece-dialog :deep(.photo-tiles__body) {
+    padding-inline: var(--cu-space-2);
+  }
+}
 </style>

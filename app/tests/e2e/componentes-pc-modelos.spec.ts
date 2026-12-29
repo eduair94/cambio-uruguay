@@ -184,15 +184,18 @@ test('from the directory to a part, and from the part to a model', async ({ page
   // The pieces do not push the adverts down: they are in a popup, photo on top, two per row.
   await page.getByTestId('pc-piece-open').click()
   const cards = page.getByTestId('pc-piece-dialog').getByRole('link')
-  const [first, second, third] = await Promise.all([0, 1, 2].map(i => cards.nth(i).boundingBox()))
-  expect(second!.y).toBe(first!.y)
-  expect(second!.x).toBeGreaterThan(first!.x + first!.width)
-  expect(third!.y).toBeGreaterThan(first!.y + first!.height)
-  const [photo, name] = await Promise.all([
-    cards.first().locator('.photo-tiles__photo').boundingBox(),
-    cards.first().getByRole('heading').boundingBox(),
-  ])
-  expect(name!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height)
+  await expect(cards.nth(2)).toBeVisible()
+  // All in one frame: the popup is still opening.
+  const [first, second, third, photo, name] = await cards.evaluateAll(([a, b, c]) =>
+    [a!, b!, c!, a!.querySelector('.photo-tiles__photo')!, a!.querySelector('h3')!].map(el => {
+      const { top, bottom, left, right } = el.getBoundingClientRect()
+      return { top, bottom, left, right }
+    })
+  )
+  expect(second!.top).toBeCloseTo(first!.top, 1)
+  expect(second!.left).toBeGreaterThan(first!.right)
+  expect(third!.top).toBeGreaterThan(first!.bottom)
+  expect(name!.top).toBeGreaterThanOrEqual(photo!.bottom)
   // No word is cut in two, also with the phone's text at 130 %.
   const cut = () =>
     cards.getByRole('heading').evaluateAll(names =>
