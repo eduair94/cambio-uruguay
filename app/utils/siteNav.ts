@@ -4189,7 +4189,6 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         fresh: true,
         keywords: [
           'precio celular uruguay',
-          'celular usado uruguay',
           'cuanto sale un iphone en uruguay',
           'precio iphone uruguay',
           'precio samsung uruguay',

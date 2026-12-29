@@ -176,6 +176,10 @@ export function toGemini(messages: OpenAiMessage[]): GeminiContent[] {
 const moment = (at: number) =>
   formatSiteDateTime(at, 'es-UY', { day: 'numeric', month: 'long', year: 'numeric' })
 
+/** A model does not know the date: "descuentos de hoy" or "¿abre ahora?" need the day, its name and the time. */
+export const todayNote = (now: number): string =>
+  `Ahora es ${formatSiteDateTime(now, 'es-UY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} en Uruguay.`
+
 /** A price read an hour ago can be quoted; yesterday's has to be read again. */
 const STALE_MS = 60 * 60_000
 

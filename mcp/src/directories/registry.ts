@@ -30,6 +30,18 @@ export interface ShapedFilter {
 /** A closed list of values, a sentence that says what goes there, or a shape to check. */
 export type FilterSpec = readonly string[] | string | ShapedFilter;
 
+/** What the bare numbers of a closed list measure: without it, `mar=200` was not read as a distance to the sea. */
+export const FILTER_MEANING: Record<string, string> = {
+  mar: "distancia al mar: frente, o hasta esa cantidad de metros",
+  tamano: "pies de largo",
+  dias: "aparecidos (publicados o vistos por primera vez) en los últimos N días",
+  recent: "confirmados en su portal en los últimos N días; no es la fecha de publicación",
+  hpMin: "potencia mínima en HP",
+  experiencia: "no = no la exige o no lo dice",
+  libreta: "no = no la exige o no lo dice",
+  corte: "ancho de corte: chico hasta 35 cm, medio 36 a 45, grande 46 a 60, tractor 61 o más",
+};
+
 export interface DirectoryRow {
   title: string;
   /** Already formatted: "US$ 1.200", "$ 3.000/mes". */
@@ -104,8 +116,13 @@ const priceOf = (raw: Raw): string | undefined =>
 const inferred = (raw: Raw) => (raw.currencyInferred ? "moneda deducida: el aviso no la dice clara" : undefined);
 /** A place to measure from (search.ts turns it into a point). */
 const NEAR = 'lugar o dirección ("Tres Cruces", "18 de Julio 1200"): ordena por distancia';
+/** The parts worth saying. A 0 is a condition that failed ("0 && …"), never a fact. */
 const words = (...parts: unknown[]): string[] =>
-  parts.filter((part): part is string | number => (typeof part === "string" && !!part) || typeof part === "number").map(String);
+  parts.filter((part): part is string | number => (typeof part === "string" || typeof part === "number") && !!part).map(String);
+/** What the couriers add for the postal service: app/utils/courierShipping.ts, checked by its test. */
+export const POSTAL_SURCHARGE_PCT = 10;
+/** What a published price covers: "parte" is one stage or session, not the whole treatment. */
+const PRICE_KIND: Record<string, string> = { desde: "desde ", promo: "promoción ", parte: "por etapa o sesión, ", mensual: "por mes, " };
 const has = (list: unknown, value: string) => Array.isArray(list) && list.map(String).includes(value);
 const deptSlug = (value: unknown) => slugify(String(value ?? ""));
 
@@ -412,7 +429,8 @@ export const DIRECTORIES_BY_KEY = {
       facts: words(
         ({ habilitado: "habilitado por el MSP", "certificado-social": "con certificado social del MIDES", "estuvo-habilitado": "estuvo habilitado, hoy no figura", registro: "sólo en el registro, sin habilitación publicada" } as Record<string, string>)[raw.status],
         raw.places && `${raw.places} plazas`,
-        raw.google?.rating && `${fmt(raw.google.rating, 1)}★ en Google`
+        raw.google?.rating && `${fmt(raw.google.rating, 1)}★ en Google`,
+        Array.isArray(raw.phones) && raw.phones.length && `tel. ${raw.phones.slice(0, 2).join(" / ")}`
       ),
       siteUrl: ficha("/residenciales-para-adultos-mayores-uruguay/residencial", raw.slug),
       url: raw.website,
@@ -444,7 +462,8 @@ export const DIRECTORIES_BY_KEY = {
       place: words(raw.address, raw.place).join(", "),
       facts: words(
         raw.rating && `${fmt(raw.rating, 1)}★ (${fmt(raw.reviews ?? 0)} opiniones en Google)`,
-        Array.isArray(raw.services) && raw.services.length ? raw.services.slice(0, 6).join(", ") : undefined
+        Array.isArray(raw.services) && raw.services.length ? raw.services.slice(0, 6).join(", ") : undefined,
+        ...(Array.isArray(raw.prices) ? raw.prices : []).slice(0, 4).map((price: Raw) => `${price.service}: ${price.amount > 0 ? `${PRICE_KIND[price.kind] ?? ""}${money(price.amount, price.currency)}` : "sin costo"}`)
       ),
       siteUrl: raw.rubro && raw.id ? site(`/negocios-uruguay/${seg(raw.rubro)}/local/${seg(raw.id)}`) : undefined,
     }),
@@ -736,7 +755,7 @@ export const DIRECTORIES_BY_KEY = {
     row: (raw) => ({
       title: raw.name,
       place: words(raw.barrio, raw.departamento).join(", "),
-      facts: words(raw.summary, Array.isArray(raw.tags) ? raw.tags.slice(0, 4).join(", ") : undefined),
+      facts: words(raw.summary, Array.isArray(raw.tags) ? raw.tags.slice(0, 4).join(", ") : undefined, raw.envios === "todo-el-pais" ? "envía a todo el país" : raw.envios === "local" && "retiro o envío en su zona"),
       url: raw.handle ? `https://www.instagram.com/${seg(raw.handle)}/` : undefined,
       siteUrl: ficha("/emprendimientos-de-instagram-uruguay/cuenta", raw.handle),
       source: raw.handle ? `@${raw.handle}` : undefined,
@@ -759,7 +778,7 @@ export const DIRECTORIES_BY_KEY = {
     },
     row: (raw) => ({
       title: raw.name,
-      facts: words(raw.domain, (raw.rubros ?? []).join(", "), raw.google && `${fmt(raw.google.rating, 1)}★ (${fmt(raw.google.reviews)} en Google)`),
+      facts: words(raw.domain, (raw.rubros ?? []).join(", "), raw.google && `${fmt(raw.google.rating, 1)}★ (${fmt(raw.google.reviews)} en Google)`, raw.trustpilot?.score && `${fmt(raw.trustpilot.score, 1)}★ (${fmt(raw.trustpilot.reviews ?? 0)} en Trustpilot)`),
       url: raw.domain ? `https://${raw.domain}` : undefined,
       siteUrl: raw.hasProfile ? ficha("/tiendas-online-uruguay", raw.key) : undefined,
     }),
@@ -776,10 +795,21 @@ export const DIRECTORIES_BY_KEY = {
     row: (raw) => ({
       title: raw.name,
       price: raw.perKgUsd ? `US$ ${fmt(raw.perKgUsd, 2)} por kg` : undefined,
-      facts: words(raw.modality, raw.transit, raw.note, raw.rating && `${fmt(raw.rating, 1)}★`),
+      facts: words(
+        raw.modality,
+        raw.transit,
+        // The cheapest per kilo is not the cheapest parcel: one of them adds a US$ 75 clearance.
+        raw.baseUsd && `más US$ ${fmt(raw.baseUsd, 2)}${raw.baseIvaExcluded ? " + IVA" : ""} fijos por envío${/manejo/i.test(raw.note ?? "") ? " (es el «manejo» de la nota: va una sola vez)" : ""}`,
+        ...(Array.isArray(raw.extraFees) ? raw.extraFees : []).map(
+          (fee: Raw) => fee.usd && `${fee.label}${fee.kind === "optional" ? " (opcional)" : ""}: ${fee.approximate ? "≈ " : ""}US$ ${fmt(fee.usd, 2)}${fee.when ? ` (${fee.when})` : ""}`
+        ),
+        raw.perKgUsd && (raw.rateIncludesSurcharge ? "tarifa con todo incluido" : `más ${POSTAL_SURCHARGE_PCT} % de tasa postal (TFSPU) sobre la tarifa y el cargo fijo`),
+        raw.note,
+        raw.rating && `${fmt(raw.rating, 1)}★`
+      ),
       url: raw.website,
     }),
-    note: "Para la franquicia y los impuestos de una compra, buscá la guía con search_site.",
+    note: "Lo que cuesta un envío: el precio por kilo por los kilos, más el cargo fijo, la tasa postal y los adicionales de su fila. Si la nota da un precio para ese peso (un tramo, un mínimo o un paquete chico), manda ése. Con franquicia una compra no paga aranceles, pero sí IVA: sólo se salva la de Estados Unidos hasta el tope por compra, y si lo pasa paga sobre el total. No digas que no paga impuestos sin leer https://cambio-uruguay.com/franquicia-aduana-uruguay con read_page.",
   },
   prestamos: {
     label: "Préstamos: bancos, cooperativas y financieras",
@@ -796,7 +826,7 @@ export const DIRECTORIES_BY_KEY = {
     row: (raw) => ({
       title: raw.name,
       price: raw.teaPct ? `TEA ${fmt(raw.teaPct, 1)} %${raw.rate?.plusVat ? " + IVA" : ""}` : "tasa sin publicar",
-      facts: words(raw.type, raw.maxTermMonths && `hasta ${raw.maxTermMonths} meses`, Array.isArray(raw.requirements) ? raw.requirements.join("; ") : undefined, raw.note),
+      facts: words(raw.type, raw.maxAmount && `hasta ${money(raw.maxAmount, raw.currency ?? "UYU")}`, raw.maxTermMonths && `hasta ${raw.maxTermMonths} meses`, Array.isArray(raw.requirements) ? raw.requirements.join("; ") : undefined, raw.note),
       url: raw.website,
     }),
     note: "Tasas de referencia publicadas: la que te ofrezcan depende de tu perfil. No es una recomendación financiera.",
@@ -805,7 +835,7 @@ export const DIRECTORIES_BY_KEY = {
     label: "Llamados públicos (trabajo en el Estado)",
     api: "/api/llamados",
     page: "/llamados-publicos-uruguay",
-    filters: { estudios: "estudio mínimo que pide: primaria, ciclo básico, bachillerato, terciario…" },
+    filters: { estudios: "estudio mínimo que pide: primaria, ciclo básico, bachillerato, terciario…", experiencia: ["no", "si"], libreta: ["no", "si"] },
     text: "q",
     department: { key: "departamento", as: "slug" },
     items: "calls",
@@ -814,6 +844,9 @@ export const DIRECTORIES_BY_KEY = {
       match: {
         departamento: (raw, value) => (raw.departments ?? []).some((name: string) => deptSlug(name) === value),
         estudios: (raw, value) => deptSlug(raw.studies).includes(deptSlug(value)),
+        // Like the page: `false` is an experience that adds points, and a licence nobody mentions.
+        experiencia: (raw, value) => (raw.experience === true) === (value === "si"),
+        libreta: (raw, value) => (raw.licence === true) === (value === "si"),
       },
       link: [],
     },
@@ -824,6 +857,12 @@ export const DIRECTORIES_BY_KEY = {
         raw.closesOn && `cierra el ${raw.closesOn}`,
         raw.positions && `${raw.positions} puesto${raw.positions === 1 ? "" : "s"}`,
         raw.studies ? `pide ${raw.studies}` : "el portal no dice qué estudios pide",
+        typeof raw.experience === "boolean" ? (raw.experience ? "pide experiencia" : "la experiencia suma puntos, no es obligatoria") : "el portal no dice si pide experiencia",
+        raw.licence && "pide libreta de conducir",
+        (raw.ageMin || raw.ageMax) && `edad: ${words(raw.ageMin && `desde ${raw.ageMin}`, raw.ageMax && `hasta ${raw.ageMax}`).join(" ")}`,
+        raw.student && "para quien está estudiando",
+        raw.draw && "hay sorteo",
+        Array.isArray(raw.quotas) && raw.quotas.length && `cupos: ${raw.quotas.join(", ")}`,
         raw.pay ? `sueldo ${typeof raw.pay === "string" ? raw.pay : "publicado en el llamado"}` : undefined,
         raw.summary
       ),
@@ -932,7 +971,7 @@ export const DIRECTORIES_BY_KEY = {
     row: (raw) => ({
       title: words(raw.casaName, raw.name).join(": "),
       place: words(raw.addressLabel ?? raw.address, raw.locality, raw.deptLabel).join(", "),
-      facts: words(raw.hoursLabel ?? raw.hours, raw.phoneLabel && `tel. ${raw.phoneLabel}`),
+      facts: words(raw.hoursLabel ?? raw.hours, (raw.phoneLabel ?? raw.phone) && `tel. ${raw.phoneLabel ?? raw.phone}`),
       siteUrl: ficha("/sucursal", raw.slug),
     }),
     note: "El precio de cada casa está en best_house y get_rates: acá, dónde queda y a qué hora abre según su registro. Confirmá el horario antes de ir.",
