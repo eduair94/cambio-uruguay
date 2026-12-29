@@ -97,7 +97,7 @@ const offerOf = (o: ProductOffer | undefined) =>
 interface PhonesResponse {
   brands?: Array<{
     brandLabel?: string;
-    models?: Array<{ slug: string; name: string; brandLabel?: string; storageGb?: number; bestNewUyu?: number; newSellers?: number; image?: string | null }>;
+    models?: Array<{ slug: string; name: string; brandLabel?: string; storageGb?: number; bestNewUyu?: number | null; newSellers?: number; used?: { typicalUyu: number; adverts: number } | null; image?: string | null }>;
   }>;
 }
 
@@ -153,9 +153,12 @@ export async function loadVertical(site: SiteApi, vertical: ProductVertical): Pr
             vertical,
             name: m.name,
             brand: m.brandLabel ?? b.brandLabel,
-            bestPriceUyu: m.bestNewUyu,
-            sellers: m.newSellers,
-            note: "precio nuevo más bajo entre tiendas y Mercado Libre",
+            bestPriceUyu: m.bestNewUyu ?? m.used?.typicalUyu,
+            newBand: m.bestNewUyu ? { min: m.bestNewUyu } : undefined,
+            usedBand: m.used ? { median: m.used.typicalUyu, n: m.used.adverts } : undefined,
+            usedSavingPct: m.used && m.bestNewUyu && m.used.typicalUyu < m.bestNewUyu ? Math.round((1 - m.used.typicalUyu / m.bestNewUyu) * 100) : undefined,
+            sellers: m.newSellers || undefined,
+            note: m.bestNewUyu ? "precio nuevo más bajo entre tiendas y Mercado Libre" : "sólo se consigue usado: lo que se suele pedir en Mercado Libre",
             image: safeImage(m.image),
             siteUrl: `${PUBLIC_SITE}/celulares-uruguay/${m.slug}`,
           }) as ProductRow
@@ -233,7 +236,7 @@ function catalogLink(vertical: ProductVertical, input: ProductSearchInput): Sear
       url: siteUrl("/sillas-escritorio-uruguay", { q: [q, input.brand].filter(Boolean).join(" ") || undefined, condicion: input.condition === "any" ? undefined : input.condition, precioMax }),
       filtersInLink: precioMin === undefined,
     };
-  return { label, url: siteUrl("/celulares-uruguay", { marca: brandSlug, precioMax }), filtersInLink: !q && precioMin === undefined && !condicion };
+  return { label, url: siteUrl("/celulares-uruguay", { q, estado: condicion, marca: brandSlug, precioMin, precioMax }), filtersInLink: true };
 }
 
 export async function searchProducts(site: SiteApi, input: ProductSearchInput): Promise<ToolOutput> {
@@ -297,6 +300,7 @@ function filterCatalog(rows: ProductRow[], input: ProductSearchInput): ProductRo
     .filter((r) => matchesWords([r.name, r.brand, r.category, r.variant, r.keywords].filter(Boolean).join(" "), input.text))
     .filter((r) => !brand || fold(`${r.brand ?? ""} ${r.name} ${r.keywords ?? ""}`).includes(brand))
     .filter((r) => input.condition !== "used" || !!r.usedBand)
+    .filter((r) => input.condition !== "new" || !!r.newBand || !r.usedBand)
     .map((r) => (input.condition === "used" && r.usedBand?.median ? { ...r, bestPriceUyu: r.bestUsedOffer?.priceUyu ?? r.usedBand.p25 ?? r.usedBand.median, bestOffer: r.bestUsedOffer ?? r.bestOffer } : r))
     .filter((r) => !input.minPriceUyu || (r.bestPriceUyu ?? -Infinity) >= input.minPriceUyu)
     .filter((r) => !input.maxPriceUyu || (r.bestPriceUyu ?? Infinity) <= input.maxPriceUyu);

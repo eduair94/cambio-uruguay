@@ -29,7 +29,7 @@ export function registerProducts(server: McpServer, site: SiteApi): void {
     {
       title: "Buscar productos y precios en Uruguay",
       description:
-        "Búsqueda unificada en los directorios de productos, relevados a diario en tiendas uruguayas, Mercado Libre y Facebook Marketplace: celulares (modelo + almacenamiento, precio nuevo más bajo), sillas de escritorio y gamer (con calificación), hogar (38 categorías para equipar una casa: heladera, lavarropas, colchón, cocina, aire acondicionado, TV…, con banda de precio nuevo y usado) y movilidad eléctrica (monopatines, bicicletas eléctricas). " +
+        "Búsqueda unificada en los directorios de productos, relevados a diario en tiendas uruguayas, Mercado Libre y Facebook Marketplace: celulares (modelo + almacenamiento, precio nuevo más bajo y lo que se suele pedir por uno usado), sillas de escritorio y gamer (con calificación), hogar (38 categorías para equipar una casa: heladera, lavarropas, colchón, cocina, aire acondicionado, TV…, con banda de precio nuevo y usado) y movilidad eléctrica (monopatines, bicicletas eléctricas). " +
         "En movilidad devuelve avisos concretos que cumplen marca, texto, variante, vendedor, fuente, condición y rango de precio, con precio, vendedor, fecha y enlace al buscador con los filtros aplicados. Las bandas típicas y el ahorro usado corresponden a las categorías de hogar. Ordena del más barato al más caro.",
       inputSchema: {
         vertical: z.enum([...PRODUCT_VERTICALS, "todas"]).optional().describe("Directorio (default: todas)."),

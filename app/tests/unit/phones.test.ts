@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   phoneHubCards,
   phoneHubGroups,
+  phoneIndexable,
   phoneIsStale,
   phoneModelProjection,
   phoneMoney,
@@ -9,6 +10,7 @@ import {
   phoneSellerLabel,
   phoneSiblings,
   phoneUsd,
+  phoneUsedGap,
   type PhoneBandDoc,
   type PhoneHistoryPointDoc,
   type PhoneModelDoc,
@@ -130,13 +132,9 @@ describe('phoneSellerLabel', () => {
 })
 
 describe('phoneHubCards', () => {
-  it('reads the best-new price from the band and its currency from the cheapest new offer', () => {
+  it('reads the cheapest new and the usual used price from the bands', () => {
     const model = phoneDoc('a', {
-      bands: { new: band({ min: 39_500 }) },
-      offers: [
-        offer(41_000, { currency: 'USD', price: 999 }),
-        offer(39_500, { currency: 'USD', price: 950 }),
-      ],
+      bands: { new: band({ min: 39_500 }), used: band({ min: 15_000, median: 24_500, n: 52 }) },
       newSellers: 2,
     })
     const [card] = phoneHubCards([model])
@@ -147,33 +145,52 @@ describe('phoneHubCards', () => {
       familyLabel: 'iPhone 17',
       storageGb: 256,
       bestNewUyu: 39_500,
-      bestNewOriginal: { price: 950, currency: 'USD' },
       newSellers: 2,
+      used: { typicalUyu: 24_500, adverts: 52 },
       lastSeen: TODAY,
     })
   })
-  it('ignores non-new offers when picking the original-currency price', () => {
-    const model = phoneDoc('a', {
-      bands: { new: band({ min: 39_500 }) },
-      offers: [offer(1_000, { condition: 'used', currency: 'USD', price: 20 }), offer(39_500)],
-    })
-    const [card] = phoneHubCards([model])
-    expect(card!.bestNewOriginal).toEqual({ price: 39_500, currency: 'UYU' })
-  })
-  it('falls back to deriving the price from offers when there is no band', () => {
-    const model = phoneDoc('a', { bands: {}, offers: [offer(12_000)] })
-    const [card] = phoneHubCards([model])
-    expect(card!.bestNewUyu).toBe(12_000)
-    expect(card!.bestNewOriginal).toEqual({ price: 12_000, currency: 'UYU' })
-  })
-  it('a model with no new offer at all gets a zeroed placeholder, not a crash', () => {
-    const model = phoneDoc('a', { bands: {}, offers: [] })
-    const [card] = phoneHubCards([model])
-    expect(card!.bestNewUyu).toBe(0)
+  it('says nothing about a condition without a price: neither the figure nor its sellers', () => {
+    const [none] = phoneHubCards([phoneDoc('a', { newSellers: 2 })])
+    expect(none).toMatchObject({ bestNewUyu: null, newSellers: 0, used: null })
+    const [split] = phoneHubCards([
+      phoneDoc('a', { bands: { used: band() }, ambiguousConditions: ['used'] }),
+    ])
+    expect(split!.used).toBeNull()
   })
   it('preserves the order it is given (a pure mapper, not a sorter)', () => {
     const cards = phoneHubCards([phoneDoc('b'), phoneDoc('a')])
     expect(cards.map(c => c.slug)).toEqual(['b', 'a'])
+  })
+})
+
+describe('phoneUsedGap', () => {
+  const gap = (bestNewUyu: number | null, typicalUyu: number) =>
+    phoneUsedGap({ bestNewUyu, used: { typicalUyu, adverts: 9 } })
+
+  it('compares the usual used price with the cheapest new one', () => {
+    expect(gap(40_000, 26_000)).toEqual({ tone: 'less', pct: 35, uyu: 14_000 })
+    expect(gap(20_000, 22_000)).toEqual({ tone: 'more', pct: 10, uyu: 2_000 })
+  })
+  it('calls the same what is within three points', () => {
+    expect(gap(20_000, 19_500)!.tone).toBe('same')
+    expect(gap(20_000, 20_500)!.tone).toBe('same')
+  })
+  it('needs both prices', () => {
+    expect(gap(null, 22_000)).toBeNull()
+    expect(phoneUsedGap({ bestNewUyu: 20_000, used: null })).toBeNull()
+  })
+})
+
+describe('phoneIndexable', () => {
+  it('takes two new sellers or five used adverts, with a price of today', () => {
+    const model = (overrides: Partial<PhoneModelDoc>) =>
+      phoneIndexable(phoneDoc('a', overrides), TODAY)
+    expect(model({ bands: { new: band() }, newSellers: 2 })).toBe(true)
+    expect(model({ bands: { new: band() }, newSellers: 1 })).toBe(false)
+    expect(model({ bands: { used: band({ n: 5 }) } })).toBe(true)
+    expect(model({ bands: { used: band({ n: 4 }) } })).toBe(false)
+    expect(model({ bands: { used: band({ n: 9 }) }, lastSeen: '2026-09-01' })).toBe(false)
   })
 })
 
@@ -217,7 +234,16 @@ describe('phoneHubGroups', () => {
     ])
   })
 
-  it('drops models that are not publishable (no band, ambiguous, or stale)', () => {
+  it('lists a model only sold used, after the ones of its brand still sold new', () => {
+    const models = [
+      phoneDoc('iphone-12', { family: 'iphone-12', bands: { used: band() } }),
+      publishable('iphone-17'),
+    ]
+    const [group] = phoneHubGroups(models, TODAY)
+    expect(group!.models.map(card => card.slug)).toEqual(['iphone-17', 'iphone-12'])
+  })
+
+  it('drops models without a price of today (no band, ambiguous, or stale)', () => {
     const models = [
       publishable('ok'),
       phoneDoc('no-band', { bands: {} }),

@@ -20,6 +20,13 @@
       data-testid="filtro-modelo"
     />
     <DirectoryManySelect
+      v-model="draft.estado"
+      :items="stateItems"
+      label="Estado"
+      placeholder="Nuevo y usado"
+      data-testid="filtro-estado"
+    />
+    <DirectoryManySelect
       v-model="draft.marca"
       :items="brandItems"
       label="Marca"
@@ -47,6 +54,7 @@ import { multiFilterList } from '~/utils/multiFilter'
 import {
   PHONE_MULTI_KEYS,
   phoneNormalizeQuery,
+  phoneStateLabel,
   phoneStorageLabel,
   type PhoneFacet,
   type PhoneFacets,
@@ -67,6 +75,7 @@ const emit = defineEmits<{ apply: [query: PhoneQuery]; 'update:open': [value: bo
 
 const asText = (value: number | null) => (value === null ? '' : String(value))
 const toDraft = (query: PhoneQuery) => ({
+  estado: multiFilterList(query.estado),
   marca: multiFilterList(query.marca),
   modelo: multiFilterList(query.modelo),
   memoria: multiFilterList(query.memoria),
@@ -109,6 +118,7 @@ const options = (
     .filter(value => !rows.some(row => row.value === value))
     .map(value => ({ title: name(value), value, label: name(value) })),
 ]
+const stateItems = computed(() => options(props.facets.states, draft.estado, phoneStateLabel))
 const brandItems = computed(() => options(props.facets.brands, draft.marca))
 const modelItems = computed(() => options(props.facets.models, draft.modelo))
 const storageItems = computed(() =>

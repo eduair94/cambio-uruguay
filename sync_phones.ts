@@ -34,7 +34,7 @@ import {
   savePhoneStoreSnapshot,
   withPhoneHistory,
 } from "./classes/phones/store";
-import { mergePhoneStoreSnapshot } from "./classes/phones/storeSnapshot";
+import { mergePhoneStoreSnapshot, phoneSnapshotKeeps } from "./classes/phones/storeSnapshot";
 import { recordPricewatch } from "./classes/pricewatch/record";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
@@ -191,7 +191,7 @@ export async function main(): Promise<void> {
     // the catalogue is already saved, and a failed snapshot write only costs the hourly runs their
     // store side until tomorrow — it must not turn a published run into a failure.
     if (!fast) {
-      const storeListings = guarded.listings.filter((listing) => listing.source === "store");
+      const storeListings = guarded.listings.filter(phoneSnapshotKeeps);
       try {
         const snapshot = await savePhoneStoreSnapshot(storeListings, meta.generatedAt);
         console.log(
@@ -207,7 +207,7 @@ export async function main(): Promise<void> {
   }
 
   console.log(
-    `[phones] ${models.length} modelos (${publishable.length} con banda nueva publicable, ${ambiguousModels} con alguna condición ambigua), ` +
+    `[phones] ${models.length} modelos (${publishable.length} con banda nueva publicable, ${models.filter((model) => model.bands.used).length} con banda de usado, ${ambiguousModels} con alguna condición ambigua), ` +
       `${suspectDropped} ofertas sospechosas descartadas, ${ambiguousDropped} descartadas por ambigüedad, ` +
       `${listings.length} avisos, ${((Date.now() - startedAt) / 1000).toFixed(1)}s`
   );

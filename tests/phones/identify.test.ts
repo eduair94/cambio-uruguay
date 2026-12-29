@@ -1,6 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { identifyPhone, isPhoneTitle, phoneConditionFromTitle, phoneNorm } from "../../classes/phones/identify";
+import { identifyPhone, isPhoneTitle, phoneConditionFromTitle, phoneDeclaresFault, phoneNorm } from "../../classes/phones/identify";
 import { CONDITION_FIXTURES, IDENTIFY_FIXTURES, NOT_PHONE_TITLES, NULL_IDENTITY_TITLES } from "./fixtures/titles";
+
+// Títulos de avisos usados de Mercado Libre leídos el 29/12/2026.
+describe("phoneDeclaresFault", () => {
+  it.each([
+    "Apple iPhone 13 (128 Gb) - Verde Con Detalles",
+    "Motorola Razr 50 Ultra Dual Sim 512 Gb Pantalla Dañada",
+    "Samsung Galaxy Z Flip 5 512 Gb 8 Gb Ram Para Reparar",
+    "Apple iPhone 17 (256 Gb) Lavanda - No Funciona Cámara Front",
+    "Moto G14 128 Gb Gris 4 Gb Ram (táctil Roto)",
+    "iPhone 11 Pro Max 64gb Con Falla Camara Frontal",
+    "Celular Nokia 2.2 32 Gb Negro Para Respuesto",
+    "Apple iPhone 12 Pro (128 Gb) -  No Anda Face Id",
+    "iPhone XS 64 Gb Gris Mal Funcionamiento, Para Partes",
+  ])("declara una falla: %s", (title) => {
+    expect(phoneDeclaresFault(title)).toBe(true);
+  });
+
+  it.each([
+    "Apple iPhone 11 (128 Gb) - Negro Excelente Estado, Sin Rayas",
+    "Apple iPhone 13 Pro (256 Gb) - Plata (sin Detalles)",
+    "Vendo iPhone 11 128 Gb,  Libre, Sin Detalles, Anda Impecable",
+    "Samsung A54 5g 128gb - 6gb Ram Desbloqueado Dual Negro",
+    "Samsung Galaxy S25 Ultra 512gb 12gb Ram Dual Sim - Sin Uso",
+    "iPhone 17 Pro 256gb Silver Usado, En 12 Cuotas Sin Intereses",
+  ])("no declara ninguna: %s", (title) => {
+    expect(phoneDeclaresFault(title)).toBe(false);
+  });
+});
+
+describe("los iPhone sin número", () => {
+  it.each([
+    ["iPhone XS 64 Gb Oro", "apple-iphone-xs-64gb"],
+    ["Apple iPhone XS Max 256 Gb Gris Espacial", "apple-iphone-xs-max-256gb"],
+    ["Apple iPhone XR 128 Gb Negro", "apple-iphone-xr-128gb"],
+    ["Apple iPhone X 64 Gb Plata", "apple-iphone-x-64gb"],
+    ["Apple iPhone 14 Pro 128 Gb E-sim Morado", "apple-iphone-14-pro-128gb"],
+  ])("%s → %s", (title, slug) => {
+    expect(identifyPhone(title)?.key).toBe(slug);
+  });
+});
 
 describe("phoneNorm", () => {
   it("lower-cases, strips accents and spells out plus", () => {

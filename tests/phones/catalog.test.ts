@@ -325,6 +325,34 @@ describe("buildPhoneCatalog", () => {
     expect(model.offers.map((o) => o.priceUyu).sort((a, b) => a - b)).toEqual([40_000, 43_000]);
   });
 
+  it("usados anónimos de ML: cada aviso es otro teléfono, y juntos arman la banda; los nuevos anónimos siguen siendo un vendedor", () => {
+    const anonymous = { source: "mercadolibre" as const, sellerKey: "ml:unknown", sellerName: "Mercado Libre" };
+    const models = buildPhoneCatalog({
+      usdUyu: 40,
+      listings: [
+        ...[15_000, 17_000, 18_100].map((price) =>
+          listing({ ...anonymous, title: "Apple iPhone 13 (128 Gb) - Azul", condition: "used", price })
+        ),
+        ...[24_000, 24_500].map((price) => listing({ ...anonymous, title: "Apple iPhone 13 (128 Gb) - Azul", price })),
+      ],
+    });
+    const model = byKey(models, "apple-iphone-13-128gb")!;
+    expect(model.bands.used).toMatchObject({ median: 17_000, n: 3, sellers: 3 });
+    expect(model.offers.filter((offer) => offer.condition === "used")).toHaveLength(3);
+    expect(model.newSellers).toBe(1);
+  });
+
+  it("un aviso que declara una falla en el título no entra: ni a la banda ni a las ofertas", () => {
+    const models = buildPhoneCatalog({
+      usdUyu: 40,
+      listings: [
+        ...[15_000, 17_000, 18_100].map((price) => listing({ title: "Apple iPhone 13 (128 Gb) - Azul", condition: "used", price })),
+        listing({ title: "Apple iPhone 13 (128 Gb) - Verde Con Detalles", condition: "used", price: 10_000 }),
+      ],
+    });
+    expect(byKey(models, "apple-iphone-13-128gb")!.bands.used).toMatchObject({ min: 15_000, n: 3 });
+  });
+
   it("esimOnly por oferta y esimOnlySeen a nivel de modelo", () => {
     const listings = [
       listing({ title: "Apple iPhone 17 Pro (512 GB) - Azul profundo - Sólo eSIM", price: 90_000 }),

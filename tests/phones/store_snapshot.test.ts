@@ -63,10 +63,15 @@ describe("foto de avisos de tienda para la corrida horaria de celulares", () => 
     expect(PHONE_STORE_SNAPSHOT_MAX_AGE_MS).toBe(36 * 3_600_000);
   });
 
-  it("MercadoLibre y Marketplace nunca salen de la foto", () => {
-    const snapshot = [row("ml:1", { source: "mercadolibre" }), row("fb:1", { source: "facebook" }), row("store:x:1")];
+  it("de la foto sale lo que la horaria no lee: las tiendas y los usados de MercadoLibre, nunca sus nuevos ni Marketplace", () => {
+    const snapshot = [
+      row("ml:1", { source: "mercadolibre" }),
+      row("ml:2", { source: "mercadolibre", condition: "used" }),
+      row("fb:1", { source: "facebook", condition: "used" }),
+      row("store:x:1"),
+    ];
     const merged = mergePhoneStoreSnapshot([], snapshot, NOW);
-    expect(merged.listings.map((l) => l.listingId)).toEqual(["store:x:1"]);
+    expect(merged.listings.map((l) => l.listingId)).toEqual(["ml:2", "store:x:1"]);
     expect(merged.ignored).toBe(2);
   });
 

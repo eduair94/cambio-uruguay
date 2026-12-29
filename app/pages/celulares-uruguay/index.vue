@@ -1,6 +1,6 @@
 <!--
 THESIS: Alguien busca "precio iphone uruguay" o "conviene traer celular de estados unidos". Responder
-con el precio nuevo de hoy por modelo, comparable entre tiendas y Mercado Libre, y la cuenta completa
+con el precio de hoy por modelo, nuevo y usado, entre tiendas y Mercado Libre, y la cuenta completa
 de las dos formas de traerlo desde EE.UU. con las reglas de aduana que el sitio ya tiene.
 OWN-WORLD: Mismas superficies, tipografía y azul de enlace que /equipar-casa-uruguay y
 /sillas-escritorio-uruguay, de las que este hub copia la forma.
@@ -22,10 +22,12 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
         Precio de celulares en Uruguay: iPhone, Samsung, Motorola y Xiaomi
       </h1>
       <p class="text-body-1 lead">
-        Comparamos el precio nuevo de cada modelo en tiendas uruguayas y Mercado Libre.
+        Cuánto sale cada modelo nuevo en tiendas uruguayas y Mercado Libre, cuánto se pide por uno
+        usado y la diferencia entre los dos.
         <template v-if="cards.length">
           Hoy hay {{ cards.length }} {{ cards.length === 1 ? 'modelo' : 'modelos' }} con precio
-          vigente de {{ totalSellers }} {{ totalSellers === 1 ? 'vendedor' : 'vendedores'
+          vigente, de {{ newTotal }} {{ newTotal === 1 ? 'oferta nueva' : 'ofertas nuevas' }} y
+          {{ usedTotal }} {{ usedTotal === 1 ? 'aviso de usado' : 'avisos de usados'
           }}<template v-if="updatedAt">, última lectura el {{ updatedAt }}</template
           >.
         </template>
@@ -138,7 +140,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
                   <span v-else class="muted">Régimen general (no calculado)</span>
                 </td>
                 <td data-label="Mejor precio local" class="text-right">
-                  {{ phoneMoney(row.card.bestNewUyu) }}
+                  {{ phoneMoney(row.localUyu) }}
                 </td>
               </tr>
             </tbody>
@@ -185,8 +187,8 @@ import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { dateLocale } from '~/utils/format'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { phoneImportEstimate, phoneImportTotals } from '~/utils/phoneImport'
-import { phoneOffers } from '~/utils/phoneDirectory'
-import { phoneMoney, phoneUsd } from '~/utils/phones'
+import { phoneNormalizeQuery, phoneOffers, phoneSearch } from '~/utils/phoneDirectory'
+import { phoneMoney, phoneUsd, phoneUsedGap } from '~/utils/phones'
 import {
   PHONE_US_PRICES,
   PHONE_US_PRICES_SOURCE,
@@ -199,7 +201,8 @@ definePageMeta({ wide: true })
 const localePath = useLocalePath()
 
 const { data, cards, query, update } = await usePhonesDirectory()
-const totalSellers = computed(() => phoneOffers(cards.value))
+const newTotal = computed(() => phoneOffers(cards.value, 'nuevo'))
+const usedTotal = computed(() => phoneOffers(cards.value, 'usado'))
 
 function toDate(value: string | null | undefined): Date | null {
   if (!value) return null
@@ -241,17 +244,17 @@ const SALES_TAX_MIAMI_PCT = 7
 const importRows = computed(() => {
   const usdUyu = data.value?.usdUyu || 0
   if (!usdUyu) return []
-  return cards.value
-    .filter(card => card.slug in PHONE_US_PRICES)
-    .map(card => {
-      const estimate = phoneImportEstimate({
-        usPriceUsd: PHONE_US_PRICES[card.slug]!,
-        salesTaxPct: SALES_TAX_MIAMI_PCT,
-        usdUyu,
-        localBestUyu: card.bestNewUyu,
-      })
-      return { card, estimate, totals: phoneImportTotals(estimate) }
+  return cards.value.flatMap(card => {
+    const localUyu = card.bestNewUyu
+    if (!(card.slug in PHONE_US_PRICES) || !localUyu) return []
+    const estimate = phoneImportEstimate({
+      usPriceUsd: PHONE_US_PRICES[card.slug]!,
+      salesTaxPct: SALES_TAX_MIAMI_PCT,
+      usdUyu,
+      localBestUyu: localUyu,
     })
+    return [{ card, localUyu, estimate, totals: phoneImportTotals(estimate) }]
+  })
 })
 
 const faq = computed<FaqItem[]>(() => {
@@ -260,7 +263,7 @@ const faq = computed<FaqItem[]>(() => {
       id: 'celulares-como-arman-precio',
       question: '¿Cómo arman el precio de cada celular?',
       answer:
-        'Juntamos ofertas de tiendas uruguayas y Mercado Libre, las agrupamos por marca, familia y almacenamiento, y publicamos la banda de las ofertas NUEVAS que sobreviven un filtro de precios fuera de lo razonable. Nuevo y usado nunca se promedian: son mercados distintos y cada uno tiene su propia banda.',
+        'Juntamos ofertas de tiendas uruguayas y Mercado Libre, las agrupamos por marca, familia y almacenamiento, y sacamos los precios fuera de lo razonable. El nuevo es el más barato que queda. El usado es lo que se suele pedir (la mitad de los avisos pide menos y la otra mitad, más), sin los que declaran una falla en el título. Nuevo y usado nunca se promedian.',
     },
     {
       id: 'celulares-conviene-traerlo',
@@ -275,14 +278,31 @@ const faq = computed<FaqItem[]>(() => {
         'Caja abierta es un equipo nuevo de fábrica cuyo empaque se abrió, por exhibición o por una devolución sin uso. Reacondicionado es un equipo usado, reparado y probado por el vendedor o el fabricante. Ninguno de los dos es lo mismo que nuevo, aunque el precio se le acerque.',
     },
   ]
-  const cheapest = [...cards.value].sort((a, b) => a.bestNewUyu - b.bestNewUyu)[0]
-  if (cheapest) {
+  const [cheapest] = phoneSearch(
+    cards.value,
+    phoneNormalizeQuery({ estado: 'nuevo', orden: 'precio' })
+  )
+  if (cheapest?.bestNewUyu) {
     items.unshift({
       id: 'celulares-mas-barato',
-      question: '¿Cuál es el celular más barato hoy?',
+      question: '¿Cuál es el celular nuevo más barato hoy?',
       answer: `Hoy es ${cheapest.name}, desde ${phoneMoney(cheapest.bestNewUyu)} nuevo en ${cheapest.newSellers} ${cheapest.newSellers === 1 ? 'vendedor' : 'vendedores'}.`,
     })
   }
+  // Cuánto se ahorra: el del medio entre los modelos que se venden de las dos formas.
+  const gaps = cards.value
+    .flatMap(card => {
+      const gap = phoneUsedGap(card)
+      return gap ? [gap.tone === 'less' ? gap.pct : 0] : []
+    })
+    .sort((a, b) => a - b)
+  const typicalGap = gaps[Math.floor(gaps.length / 2)]
+  if (gaps.length >= 8 && typicalGap)
+    items.splice(1, 0, {
+      id: 'celulares-usado-o-nuevo',
+      question: '¿Cuánto se ahorra comprando un celular usado?',
+      answer: `Depende del modelo. Hoy comparamos ${gaps.length} que se venden nuevos y usados, y en el del medio el usado pide ${typicalGap} % menos que el nuevo más barato. Antes de pagar uno usado preguntá si le queda garantía, mirá el estado de la batería y comprobá que no tenga una cuenta bloqueada.`,
+    })
   return items
 })
 
@@ -292,7 +312,7 @@ const faq = computed<FaqItem[]>(() => {
 const CANONICAL = 'https://cambio-uruguay.com/celulares-uruguay'
 const TITLE = 'Precio de celulares en Uruguay'
 const DESCRIPTION =
-  'Precio nuevo de iPhone, Samsung, Motorola y Xiaomi en tiendas uruguayas y Mercado Libre, con la cuenta de si conviene traerlo de Estados Unidos.'
+  'Precio nuevo y usado de iPhone, Samsung, Motorola y Xiaomi en Uruguay, la diferencia entre los dos y la cuenta de si conviene traerlo de Estados Unidos.'
 
 defineOgImageComponent('Cambio', {
   title: TITLE,
@@ -312,7 +332,11 @@ useSeoMeta({
 
 const itemListLd = computed(() =>
   // Sin foto Google rechaza el `Offer` entero (utils/productLd.ts).
-  withProductImage(cards.value.slice(0, 40)).map((card, index) => ({
+  withProductImage(
+    cards.value
+      .flatMap(({ bestNewUyu, ...card }) => (bestNewUyu ? [{ ...card, bestNewUyu }] : []))
+      .slice(0, 40)
+  ).map((card, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     item: {

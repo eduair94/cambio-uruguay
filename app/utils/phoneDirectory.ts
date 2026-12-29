@@ -1,5 +1,5 @@
 // The filters of /celulares-uruguay and of its search pages: what the address says, which models match
-// and what each filter offers. The catalogue is one small answer (~70 models), so the page filters what
+// and what each filter offers. The catalogue is one small answer (~150 models), so the page filters what
 // it already has instead of asking again. PURE module: the tests and the search pages read it.
 import {
   multiFilterLabel,
@@ -8,13 +8,19 @@ import {
   multiFilterOf,
   multiFilterParts,
 } from './multiFilter'
-import { phoneMoney, type PhoneHubCard, type PhoneHubResponse } from './phones'
+import { phoneMoney, phoneUsedGap, type PhoneHubCard, type PhoneHubResponse } from './phones'
 
 export const PHONES_PATH = '/celulares-uruguay'
 export const PHONES_ANCHOR = 'cel-resultados'
 
 /** Filters that take several values, travelling as `a,b`. */
-export const PHONE_MULTI_KEYS = ['marca', 'modelo', 'memoria'] as const
+export const PHONE_MULTI_KEYS = ['estado', 'marca', 'modelo', 'memoria'] as const
+
+/** The two markets of a model; each has its own price. */
+export const PHONE_STATES = ['nuevo', 'usado'] as const
+type PhoneState = (typeof PHONE_STATES)[number]
+const PHONE_STATE_LABEL: Record<string, string> = { nuevo: 'Nuevo', usado: 'Usado' }
+export const phoneStateLabel = (state: string): string => PHONE_STATE_LABEL[state] ?? state
 
 export const PHONE_STORAGE_GB = [32, 64, 128, 256, 512, 1024, 2048] as const
 const MAX_PRICE_UYU = 1_000_000
@@ -23,16 +29,22 @@ export const PHONE_SORT_ITEMS = [
   { title: 'Marca y modelo', value: 'modelo' },
   { title: 'Menor precio', value: 'precio' },
   { title: 'Mayor precio', value: 'precio_desc' },
-  { title: 'Más vendedores', value: 'vendedores' },
+  { title: 'Más se ahorra usado', value: 'ahorro' },
+  { title: 'Más ofertas', value: 'vendedores' },
 ] as const
 export type PhoneSort = (typeof PHONE_SORT_ITEMS)[number]['value']
 const DEFAULT_SORT: PhoneSort = 'modelo'
 export const PHONE_SORTS: readonly PhoneSort[] = PHONE_SORT_ITEMS.map(item => item.value)
 /** The filter values that may travel in a measurement (utils/directoryFilterTracking.ts). */
-export const PHONE_TRACKED_VALUES = { memoria: PHONE_STORAGE_GB.map(String) }
+export const PHONE_TRACKED_VALUES = {
+  estado: PHONE_STATES,
+  memoria: PHONE_STORAGE_GB.map(String),
+}
 
 export interface PhoneQuery {
   q: string
+  /** Empty is both. */
+  estado: string
   marca: string
   /** A model without its storage: `apple-iphone-13`. */
   modelo: string
@@ -55,6 +67,7 @@ export interface PhoneFacet {
   count: number
 }
 export interface PhoneFacets {
+  states: PhoneFacet[]
   brands: PhoneFacet[]
   models: PhoneFacet[]
   storages: PhoneFacet[]
@@ -96,6 +109,7 @@ export function phoneNormalizeQuery(raw: Record<string, unknown>): PhoneQuery {
     [precioMin, precioMax] = [precioMax, precioMin]
   return {
     q: first(raw.q).replace(/[<>]/g, '').replace(/\s+/g, ' ').slice(0, 60).trim(),
+    estado: multiFilterOf(multiFilterParts(raw.estado).join(','), PHONE_TRACKED_VALUES.estado),
     marca: multiFilterLike(raw.marca, /^[a-z0-9-]{1,40}$/, true),
     modelo: multiFilterLike(raw.modelo, /^[a-z0-9-]{2,80}$/, true),
     memoria: multiFilterOf(multiFilterParts(raw.memoria).join(','), PHONE_TRACKED_VALUES.memoria),
@@ -109,6 +123,7 @@ export function phoneNormalizeQuery(raw: Record<string, unknown>): PhoneQuery {
 export function phoneQueryParams(query: PhoneQuery): Record<string, string> {
   const params: Record<string, string> = {}
   if (query.q) params.q = query.q
+  if (query.estado) params.estado = query.estado
   if (query.marca) params.marca = query.marca
   if (query.modelo) params.modelo = query.modelo
   if (query.memoria) params.memoria = query.memoria
@@ -142,13 +157,33 @@ export function phoneDirectoryCards(
   )
 }
 
+/** The prices of a model that this search asks for: of the chosen condition, inside the range. */
+function pricesFor(
+  card: PhoneDirectoryCard,
+  query: Pick<PhoneQuery, 'estado' | 'precioMin' | 'precioMax'>
+): number[] {
+  const states = multiFilterList(query.estado)
+  const prices: Record<PhoneState, number | null | undefined> = {
+    nuevo: card.bestNewUyu,
+    usado: card.used?.typicalUyu,
+  }
+  return PHONE_STATES.flatMap(state => {
+    const amount = prices[state]
+    return amount &&
+      (!states.length || states.includes(state)) &&
+      (query.precioMin === null || amount >= query.precioMin) &&
+      (query.precioMax === null || amount <= query.precioMax)
+      ? [amount]
+      : []
+  })
+}
+
 function matches(card: PhoneDirectoryCard, query: PhoneQuery): boolean {
   if (query.marca && !multiFilterList(query.marca).includes(card.brand)) return false
   if (query.modelo && !multiFilterList(query.modelo).includes(card.model)) return false
   if (query.memoria && !multiFilterList(query.memoria).includes(String(card.storageGb)))
     return false
-  if (query.precioMin !== null && card.bestNewUyu < query.precioMin) return false
-  if (query.precioMax !== null && card.bestNewUyu > query.precioMax) return false
+  if (!pricesFor(card, query).length) return false
   if (!query.q) return true
   // «128gb» and «128 GB» are the same storage.
   const name = plain(`${card.brandLabel} ${card.name}`)
@@ -158,21 +193,49 @@ function matches(card: PhoneDirectoryCard, query: PhoneQuery): boolean {
     .every(word => text.includes(word))
 }
 
-const SORTS: Record<PhoneSort, ((a: PhoneDirectoryCard, b: PhoneDirectoryCard) => number) | null> =
-  {
-    modelo: null,
-    precio: (a, b) => a.bestNewUyu - b.bestNewUyu,
-    precio_desc: (a, b) => b.bestNewUyu - a.bestNewUyu,
-    vendedores: (a, b) => b.newSellers - a.newSellers || a.bestNewUyu - b.bestNewUyu,
-  }
+/** How many offers these models add up to: one per seller of a new phone, one per used advert. */
+export function phoneOffers(cards: readonly PhoneDirectoryCard[], estado = ''): number {
+  const states = multiFilterList(estado)
+  const counts = (state: PhoneState) => !states.length || states.includes(state)
+  return cards.reduce(
+    (sum, card) =>
+      sum +
+      (counts('nuevo') ? card.newSellers : 0) +
+      (counts('usado') ? (card.used?.adverts ?? 0) : 0),
+    0
+  )
+}
+
+/** Points a used one is under a new one; the models without both prices go last. */
+const saving = (card: PhoneDirectoryCard): number => {
+  const gap = phoneUsedGap(card)
+  if (!gap) return -Infinity
+  return gap.tone === 'less' ? gap.pct : 0
+}
+
+/** What each order sorts by, from low to high. */
+const SORT_KEYS: Record<
+  PhoneSort,
+  ((card: PhoneDirectoryCard, query: PhoneQuery) => number) | null
+> = {
+  modelo: null,
+  precio: (card, query) => Math.min(...pricesFor(card, query)),
+  precio_desc: (card, query) => -Math.max(...pricesFor(card, query)),
+  ahorro: card => -saving(card),
+  vendedores: (card, query) => -phoneOffers([card], query.estado),
+}
 
 export function phoneSearch(
   cards: readonly PhoneDirectoryCard[],
   query: PhoneQuery
 ): PhoneDirectoryCard[] {
   const found = cards.filter(card => matches(card, query))
-  const compare = SORTS[query.orden]
-  return compare ? found.sort(compare) : found
+  const key = SORT_KEYS[query.orden]
+  if (!key) return found
+  return found
+    .map(card => ({ card, at: key(card, query) }))
+    .sort((a, b) => (a.at === b.at ? 0 : a.at - b.at))
+    .map(({ card }) => card)
 }
 
 function facet(
@@ -193,6 +256,11 @@ function facet(
 export function phoneFacets(cards: readonly PhoneDirectoryCard[], query: PhoneQuery): PhoneFacets {
   const without = (...keys: PhoneQueryKey[]) => phoneSearch(cards, phoneQueryWithout(query, keys))
   return {
+    states: PHONE_STATES.map(state => ({
+      value: state,
+      label: phoneStateLabel(state),
+      count: phoneSearch(cards, { ...query, estado: state }).length,
+    })).filter(row => row.count),
     // A model belongs to one brand: with one chosen, the other brands would all count zero.
     brands: facet(
       without('marca', 'modelo'),
@@ -212,10 +280,6 @@ export function phoneFacets(cards: readonly PhoneDirectoryCard[], query: PhoneQu
   }
 }
 
-/** How many offers of new phones these models add up to: one per seller of each model. */
-export const phoneOffers = (cards: readonly PhoneDirectoryCard[]): number =>
-  cards.reduce((sum, card) => sum + card.newSellers, 0)
-
 /** The filters in place, as the reader named them. `cards` gives the names of brands and models. */
 export function phoneFilterChips(
   query: PhoneQuery,
@@ -223,6 +287,8 @@ export function phoneFilterChips(
 ): PhoneFilterChip[] {
   const chips: Array<Omit<PhoneFilterChip, 'key'>> = []
   if (query.q) chips.push({ keys: ['q'], label: `"${query.q}"` })
+  if (query.estado)
+    chips.push({ keys: ['estado'], label: multiFilterLabel(query.estado, phoneStateLabel) })
   if (query.marca)
     chips.push({
       keys: ['marca'],

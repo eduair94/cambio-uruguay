@@ -16,8 +16,9 @@ const card = (
   brandLabel: string,
   familyLabel: string,
   storageGb: number,
-  bestNewUyu: number,
-  newSellers: number
+  bestNewUyu: number | null,
+  newSellers: number,
+  used: PhoneHubCard['used'] = null
 ): PhoneHubCard => ({
   slug: `${brandLabel} ${familyLabel} ${storageGb}gb`.toLowerCase().replaceAll(' ', '-'),
   name: `${brandLabel} ${familyLabel} ${storageGb} GB`,
@@ -26,8 +27,8 @@ const card = (
   storageGb,
   image: null,
   bestNewUyu,
-  bestNewOriginal: { price: bestNewUyu, currency: 'UYU' },
   newSellers,
+  used,
   lastSeen: '2026-12-28',
 })
 const cards = phoneDirectoryCards({
@@ -82,10 +83,61 @@ describe('the search of the phone directory', () => {
   })
 })
 
+describe('new and used phones', () => {
+  const mixed = phoneDirectoryCards({
+    brands: [
+      {
+        brand: 'apple',
+        brandLabel: 'Apple',
+        models: [
+          card('Apple', 'iPhone 15', 128, 34000, 4, { typicalUyu: 24500, adverts: 52 }),
+          card('Apple', 'iPhone 16', 128, 36000, 5, { typicalUyu: 31500, adverts: 30 }),
+          card('Apple', 'iPhone 17', 256, 54000, 6),
+          card('Apple', 'iPhone 12', 128, null, 0, { typicalUyu: 13000, adverts: 32 }),
+        ],
+      },
+    ],
+  })
+  const find = (raw: Record<string, unknown>) =>
+    phoneSearch(mixed, phoneNormalizeQuery(raw)).map(item => item.model.replace('apple-', ''))
+
+  it('filters by condition; both is the same as none', () => {
+    expect(find({ estado: 'usado' })).toEqual(['iphone-15', 'iphone-16', 'iphone-12'])
+    expect(find({ estado: 'nuevo' })).toEqual(['iphone-15', 'iphone-16', 'iphone-17'])
+    expect(find({ estado: 'usado,nuevo' })).toEqual(find({}))
+  })
+
+  it('takes the price range from the chosen condition, or from either one', () => {
+    expect(find({ precioMax: '25000' })).toEqual(['iphone-15', 'iphone-12'])
+    expect(find({ precioMax: '25000', estado: 'nuevo' })).toEqual([])
+    expect(find({ precioMin: '33000', precioMax: '40000' })).toEqual(['iphone-15', 'iphone-16'])
+  })
+
+  it('orders by the price it was asked for, and by what a used one saves', () => {
+    expect(find({ orden: 'precio' })).toEqual(['iphone-12', 'iphone-15', 'iphone-16', 'iphone-17'])
+    expect(find({ orden: 'precio', estado: 'nuevo' })[0]).toBe('iphone-15')
+    expect(find({ orden: 'precio_desc' })[0]).toBe('iphone-17')
+    expect(find({ orden: 'ahorro' }).slice(0, 2)).toEqual(['iphone-15', 'iphone-16'])
+  })
+
+  it('counts sellers of the new ones and adverts of the used ones', () => {
+    expect(phoneOffers(mixed)).toBe(129)
+    expect(phoneOffers(mixed, 'nuevo')).toBe(15)
+    expect(phoneOffers(mixed, 'usado')).toBe(114)
+    expect(
+      phoneFacets(mixed, phoneNormalizeQuery({ memoria: '128', estado: 'nuevo' })).states
+    ).toEqual([
+      { value: 'nuevo', label: 'Nuevo', count: 2 },
+      { value: 'usado', label: 'Usado', count: 3 },
+    ])
+  })
+})
+
 describe('the address of the phone directory', () => {
   it('writes back what it read, and nothing for the whole directory', () => {
     const params = {
       q: 'a17',
+      estado: 'usado',
       marca: 'apple,samsung',
       modelo: 'samsung-galaxy-a17',
       memoria: '128,256',

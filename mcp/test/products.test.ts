@@ -24,7 +24,7 @@ const heladera = {
 };
 
 const routes = {
-  "/api/phones": { brands: [{ brandLabel: "Apple", models: [{ slug: "apple-iphone-13-128gb", name: "Apple iPhone 13 128 GB", bestNewUyu: 20049, newSellers: 3 }] }] },
+  "/api/phones": { brands: [{ brandLabel: "Apple", models: [{ slug: "apple-iphone-13-128gb", name: "Apple iPhone 13 128 GB", bestNewUyu: 20049, newSellers: 3, used: { typicalUyu: 15000, adverts: 40 } }, { slug: "apple-iphone-12-128gb", name: "Apple iPhone 12 128 GB", bestNewUyu: null, newSellers: 0, used: { typicalUyu: 12950, adverts: 32 } }] }] },
   "/api/chairs": {
     products: [{ slug: "cougar-armor-elite", name: "Cougar armor elite", brand: "Cougar", category: "gaming", price: { median: 10166, min: 9717 }, stars: 4.6, ratingCount: 1886, sellers: 4, offers: [{ seller: "PCCOMPU", priceUyu: 9717, url: "https://ml/x", condition: "new" }] }],
   },

@@ -50,6 +50,11 @@ export const PHONE_SPEC: CategorySpec = {
   // "Celular", say) is lost.
   mlCategories: ["MLU1055"],
   mlCategoryQuery: "celular",
+  // Every used phone of the category: 1,937 adverts in 40 pages, 85 seconds (2026-12-29). Without it
+  // the searches below, ranked by relevance, brought 19 used phones for the whole directory. It is
+  // the last scan of the plan, so the hourly run (8 scans) never reaches it: those hours use the
+  // daily run's snapshot (storeSnapshot.ts).
+  mlScans: [{ params: { q: "celular", category: "MLU1055", condition: "used" }, maxPages: 60 }],
   // Interleaved by family, not brand-then-brand-then-brand: `planScans` in
   // `classes/retail/sources/mercadolibre.ts` round-robins ACROSS specs, but within one spec (this
   // one) it walks the array in order, so a run cut short by a query budget loses the tail of this
@@ -87,7 +92,7 @@ export const PHONE_SPEC: CategorySpec = {
   acceptFromCategory: accept,
   // Facebook Marketplace titles almost never carry brand+family+storage all three the way a store
   // or ML listing does ("iPhone 13 en buen estado", no GB anywhere), so nothing here could ever
-  // pass `accept` reliably. Used units still reach the catalogue — through ML's own `used`
+  // pass `accept` reliably. Used units reach the catalogue through `mlScans` above — ML's own `used`
   // condition — without Marketplace's unreliable titles poisoning the identity match.
   fbQueries: [],
 };
