@@ -34,6 +34,8 @@ import { PREFIXED_LOCALE_CODES } from './locales'
 // `/cotizacion/Euro` contestaba 200 como copia de `/cotizacion/euro`. En el sitemap de ese día las
 // 848 URLs de esas familias están en minúscula. Autos, motos y alquileres NO entran: la clave de un
 // aviso (`ml-MLU…`) lleva mayúsculas y bajarla rompe la ficha.
+//
+// `componentes-pc-uruguay` nació con ellas el 28/12/2026: «RTX-3060» se escribe en mayúscula.
 export const LOWERCASE_ROUTE_FAMILIES: readonly string[] = Object.freeze([
   'historico',
   'sucursales',
@@ -41,6 +43,7 @@ export const LOWERCASE_ROUTE_FAMILIES: readonly string[] = Object.freeze([
   'alquiler',
   'casa',
   'celulares-uruguay',
+  'componentes-pc-uruguay',
   'cotizacion',
   'guias',
   'repuestos-de-autos-uruguay',
