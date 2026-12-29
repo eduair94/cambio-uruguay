@@ -552,7 +552,7 @@ definePageMeta({
         casas: Record<string, unknown>
         quotesUsd: string[]
         quotes: Record<string, string[]>
-      }>('/api/branches')
+      }>('/api/branches', { retry: 0 })
 
       if (!directory?.casas?.[origin]) return false
       const branches = (directory.branches ?? []).filter(branch => branch.origin === origin)
@@ -603,7 +603,7 @@ const { data: payload, error: readError } = await useAsyncData(
   () => `casa-intent-${origin.value}-${intent.value}`,
   async (): Promise<CasaFacts | null> => {
     const [directory, market, reviews] = await Promise.all([
-      $fetch<BranchDirectory>('/api/branches'),
+      $fetch<BranchDirectory>('/api/branches', { retry: 0 }),
       getProcessedExchangeData(''),
       $fetch<{ reviews: Record<string, { rating: number; count: number }> }>(
         '/api/casas-reviews'
@@ -691,6 +691,7 @@ const usdFrozen = computed(() =>
 
 // Una lectura que falló es un 503: un 404 le dice a Google que saque la página.
 if (readError.value) {
+  usePageUnavailable(true)
   throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible', fatal: true })
 }
 

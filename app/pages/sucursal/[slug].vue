@@ -367,7 +367,9 @@ interface BranchDirectory {
 definePageMeta({
   validate: async route => {
     try {
-      const directory = await $fetch<{ branches: Array<{ slug: string }> }>('/api/branches')
+      const directory = await $fetch<{ branches: Array<{ slug: string }> }>('/api/branches', {
+        retry: 0,
+      })
       return (directory?.branches ?? []).some(
         branch => branch.slug === String(route.params.slug ?? '')
       )
@@ -403,7 +405,7 @@ const slug = computed(() => String(route.params.slug ?? ''))
 // se habría quedado con el recorte de la primera.
 const { data: directory, error: directoryError } = await useAsyncData(
   `branch-directory-${route.params.slug}`,
-  () => $fetch<BranchDirectory>('/api/branches'),
+  () => $fetch<BranchDirectory>('/api/branches', { retry: 0 }),
   {
     transform: (all: BranchDirectory): BranchDirectory => {
       const wanted = String(route.params.slug ?? '')
@@ -431,6 +433,7 @@ const branch = computed(() => {
 
 // Una lectura que falló es un 503: un 404 le dice a Google que saque la página.
 if (directoryError.value) {
+  usePageUnavailable(true)
   throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible', fatal: true })
 }
 

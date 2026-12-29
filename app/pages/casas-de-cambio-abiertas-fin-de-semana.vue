@@ -209,7 +209,7 @@ const localePath = useLocalePath()
 const mapaPath = computed(() => localePath('/mapa'))
 
 const { data, error } = await useAsyncData('branch-directory-weekend', () =>
-  $fetch<{ branches: BranchPage[] }>('/api/branches')
+  $fetch<{ branches: BranchPage[] }>('/api/branches', { retry: 0 })
 )
 usePageUnavailable(!!error.value)
 

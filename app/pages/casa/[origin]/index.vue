@@ -423,6 +423,8 @@ interface CasaPageData {
    * (counter, eBROU, transfer). Four scalars per row, a handful of rows.
    */
   howRows: HowItWorksRow[]
+  /** Faltó una de las dos lecturas: la página sirve igual, pero no se guarda en el borde. */
+  incomplete: boolean
 }
 
 // SSR fetch: localData (for the casa's name/website/bcu/departments) + today's
@@ -488,14 +490,18 @@ const {
       howRows: rows
         .filter(row => row.origin === casaOrigin && row.code === 'USD')
         .map(row => ({ code: row.code, type: row.type, buy: row.buy, sell: row.sell })),
+      incomplete: Boolean(result?.error) || !directory,
     }
   }
 )
 
 // Una lectura que falló es un 503: un 404 le dice a Google que saque la página.
 if (readError.value) {
+  usePageUnavailable(true)
   throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible', fatal: true })
 }
+
+usePageUnavailable(Boolean(data.value?.incomplete), { keepStatus: true })
 
 // The `validate` hook 404s unknown origins before this renders; belt-and-suspenders
 // fallback that keeps the SSR error-path render empty.

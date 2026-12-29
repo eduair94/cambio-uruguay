@@ -92,7 +92,7 @@ const localePath = useLocalePath()
 const query = ref('')
 
 const { data, error } = await useAsyncData('branch-directory', () =>
-  $fetch<BranchDirectory>('/api/branches')
+  $fetch<BranchDirectory>('/api/branches', { retry: 0 })
 )
 usePageUnavailable(!!error.value)
 

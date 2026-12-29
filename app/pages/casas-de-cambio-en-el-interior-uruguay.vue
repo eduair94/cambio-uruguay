@@ -190,7 +190,9 @@ import type { DataTableToolsHeader } from '~/utils/tableTools'
 const localePath = useLocalePath()
 
 const { data, error } = await useAsyncData('branch-directory-interior', () =>
-  $fetch<{ branches: BranchPage[]; casas: Record<string, { name?: string }> }>('/api/branches')
+  $fetch<{ branches: BranchPage[]; casas: Record<string, { name?: string }> }>('/api/branches', {
+    retry: 0,
+  })
 )
 usePageUnavailable(!!error.value)
 

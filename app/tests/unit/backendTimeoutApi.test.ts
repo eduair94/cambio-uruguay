@@ -119,13 +119,28 @@ describe('las páginas que leen esas rutas', () => {
     '%s: una lectura que falla es 503 antes de decidir el 404',
     path => {
       const source = pageSource(path)
+      // Sin `usePageUnavailable`, el 503 sale con el `s-maxage` de la familia y el borde lo guarda.
       const failed = source.search(
-        /if \((?:read|directory)Error\.value\) \{\n\s+throw createError\(\{ statusCode: 503/
+        /if \((?:read|directory)Error\.value\) \{\n\s+usePageUnavailable\(true\)\n\s+throw createError\(\{ statusCode: 503/
       )
       expect(failed).toBeGreaterThan(-1)
       expect(source.lastIndexOf('statusCode: 404')).toBeGreaterThan(failed)
     }
   )
+
+  it.each([
+    'casa/[origin]/index.vue',
+    'casa/[origin]/[intent].vue',
+    'sucursal/[slug].vue',
+    'sucursal/index.vue',
+    'sucursales/[origin]/[[location]].vue',
+    'casas-de-cambio-abiertas-fin-de-semana.vue',
+    'casas-de-cambio-en-el-interior-uruguay.vue',
+  ])('%s: no suma el reintento de ofetch a los de /api/branches', path => {
+    const reads = pageSource(path).match(/\(\s*'\/api\/branches'[^)]*\)/g) ?? []
+    expect(reads.length).toBeGreaterThan(0)
+    for (const read of reads) expect(read).toContain('retry: 0')
+  })
 
   it('ninguna suma el reintento de ofetch a los dos intentos de la ruta', () => {
     for (const source of [article, hub, store]) {
