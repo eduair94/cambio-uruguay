@@ -98,14 +98,14 @@ export const MOWER_LANDINGS: readonly SearchLanding[] = Object.freeze([
     'Cortadoras y tractores Husqvarna',
     { marca: 'husqvarna' },
     'Todo lo de Husqvarna para cortar el pasto: cortadoras LC a nafta, tractores y robots Automower. Buscá el modelo exacto para comparar la misma máquina entre tiendas.',
-    ['husqvarna']
+    ['cortadora husqvarna', 'cortacesped husqvarna']
   ),
   mower(
     'stihl',
     'Cortadoras de césped Stihl',
     { marca: 'stihl' },
     'Cortadoras Stihl: la línea RM a nafta (RM 248 y RM 253) y la RMA a batería. En las que terminan en T la T es de tracción: son autopropulsadas y cuestan más.',
-    ['stihl']
+    ['cortadora stihl', 'cortacesped stihl']
   ),
   mower(
     'ingco',
