@@ -123,8 +123,52 @@ describe("refresh", () => {
         redditSince: utc("2026-09-10T00:00:00Z"),
         lastRunAt: NOW.toISOString(),
       });
-      // Se relee un tramo ya contado: lo que quedó sin etiqueta ayer se reintenta hoy.
-      expect(fetchNewestSince.mock.calls[0][2]).toBeLessThan(utc("2026-09-10T00:00:00Z"));
+    });
+
+    it("rereads from the oldest unlabelled text, however old, without counting it again", async () => {
+      store.loadState.mockResolvedValue({
+        months: [row("2026-09", 100)],
+        coveredTo: utc("2026-09-14T00:00:00Z"),
+        redditSince: utc("2026-09-01T00:00:00Z"),
+        retryFrom: utc("2026-09-03T00:00:00Z"),
+      });
+      fetchRange.mockRejectedValue(new ArcticUnavailableError("fetch failed"));
+      const old = comment("sin-etiqueta", "2026-09-03T00:00:00Z");
+      fetchNewestSince.mockImplementation(async (_sub: string, listing: string) => ({
+        items: listing === "comments" ? [old] : [],
+        reached: true,
+      }));
+      classifyComments.mockResolvedValue(new Map());
+      await runRefresh({ now: NOW });
+      expect(fetchNewestSince.mock.calls[0][2]).toBe(utc("2026-09-03T00:00:00Z"));
+      expect(rowOf("2026-09")?.comments).toBe(100);
+      expect(savedState().retryFrom).toBe(utc("2026-09-03T00:00:00Z"));
+    });
+
+    it("a first run that dies after storing texts does not lose what it had not counted", async () => {
+      let state: HarvestState = { months: [row("2026-09", 100)], lastRunAt: "2026-09-12T12:00:00Z" };
+      let newest = utc("2026-09-10T00:00:00Z");
+      store.loadState.mockImplementation(async () => state);
+      store.saveState.mockImplementation(async (s: HarvestState) => void (state = s));
+      store.latestTextUtc.mockImplementation(async () => newest);
+      store.upsertTexts.mockImplementation(async (docs: unknown[]) => {
+        newest = utc("2026-09-14T00:00:00Z");
+        return docs.length;
+      });
+      fetchRange.mockRejectedValue(new ArcticUnavailableError("fetch failed"));
+      fetchNewestSince.mockImplementation(async (_sub: string, listing: string) => ({
+        items: listing === "comments" ? [comment("a", "2026-09-11T00:00:00Z"), comment("b", "2026-09-14T00:00:00Z")] : [],
+        reached: true,
+      }));
+      const label = { rel: true, stance: -1, themes: [], ai: null, event: "ninguno" };
+      classifyComments.mockResolvedValue(new Map([["a", label], ["b", label]]));
+      store.recentRids.mockRejectedValueOnce(new Error("mongo"));
+      await expect(runRefresh({ now: NOW })).rejects.toThrow("mongo");
+      await runRefresh({ now: NOW });
+      expect(state.months.find((r) => r.m === "2026-09")?.comments).toBe(102);
+      store.saveState.mockReset();
+      store.latestTextUtc.mockReset();
+      store.upsertTexts.mockImplementation(async (d: unknown[]) => d.length);
     });
 
     it("starts from the newest stored text when the state has no covered point, and says there is a gap", async () => {
@@ -161,15 +205,23 @@ describe("refresh", () => {
         coveredTo: utc("2026-09-14T00:00:00Z"),
       });
       fetchRange.mockImplementation(async (kind: string) =>
-        kind === "comments" ? [comment("a", "2026-09-06T00:00:00Z")] : []
+        kind === "comments" ? [comment("a", "2026-09-06T00:00:00Z"), comment("b", "2026-09-15T00:00:00Z")] : []
       );
       classifyComments.mockResolvedValue(new Map());
       await runRefresh({ now: NOW });
-      expect(rowOf("2026-09")?.comments).toBe(100);
+      // Sólo suma lo posterior a lo ya contado, y recién entonces corre la marca.
+      expect(rowOf("2026-09")?.comments).toBe(101);
       expect(savedState()).toMatchObject({
         redditSince: utc("2026-09-05T00:00:00Z"),
-        coveredTo: utc("2026-09-14T00:00:00Z"),
+        coveredTo: utc("2026-09-15T00:00:00Z"),
       });
+    });
+
+    it("stops going further back for a hole Arctic Shift never fills", async () => {
+      store.loadState.mockResolvedValue({ months: [], redditSince: utc("2025-01-10T00:00:00Z") });
+      fetchRange.mockResolvedValue([]);
+      await runRefresh({ now: NOW });
+      expect(fetchRange.mock.calls[0][1]).toBe(utc("2026-05-01T00:00:00Z"));
     });
   });
 

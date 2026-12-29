@@ -59,9 +59,13 @@ export function outageTolerated(lastRunAt: string | undefined, now: Date): boole
   return age >= 0 && age <= OUTAGE_GRACE_DAYS * DAY;
 }
 
+/** Cuánto para atrás se rehacen los meses completados con Reddit: un hueco que Arctic no llena nunca no crece sin fin. */
+const REBUILD_DAYS = 120;
+
 /** El mes anterior y el corriente; desde antes si hay meses completados con Reddit por rehacer. */
 function monthBounds(now: Date, redditSince?: number): { from: number; to: number; months: string[] } {
-  const start = new Date(Math.min(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1), (redditSince ?? Infinity) * 1000));
+  const rebuild = Math.max((redditSince ?? Infinity) * 1000, now.getTime() - REBUILD_DAYS * DAY);
+  const start = new Date(Math.min(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1), rebuild));
   const months: string[] = [];
   for (let t = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1); t <= now.getTime(); ) {
     months.push(ym(t / 1000));
@@ -86,9 +90,6 @@ async function fromArctic(state: HarvestState, now: Date): Promise<Harvest> {
   return { posts, comments, months };
 }
 
-/** Días que se releen antes de lo ya contado, para reintentar lo que quedó sin etiqueta. */
-const REDDIT_OVERLAP_S = 2 * 86400;
-
 /**
  * Lo nuevo desde los listados de Reddit, para cuando Arctic Shift no contesta (caído desde el
  * 17/12/2026, CAMBIO-URUGUAY-BACKEND-1T). Reddit no guarda lo borrado y sus listados terminan en
@@ -96,9 +97,15 @@ const REDDIT_OVERLAP_S = 2 * 86400;
  * posterior a lo ya contado, y cuando Arctic vuelve se rehacen esos meses enteros.
  */
 async function fromReddit(state: HarvestState, report: RefreshReport): Promise<Harvest | null> {
-  const covered = state.coveredTo ?? (await store.latestTextUtc());
-  if (covered == null) return null;
-  const since = covered - REDDIT_OVERLAP_S;
+  let covered = state.coveredTo;
+  if (covered == null) {
+    covered = (await store.latestTextUtc()) ?? undefined;
+    if (covered == null) return null;
+    // Se anota antes de guardar ningún texto (también con --dry-run, que los guarda): si la corrida
+    // muriera después, el texto más nuevo sería uno suyo y todo lo pendiente pasaría por contado.
+    await store.saveState({ ...state, coveredTo: covered });
+  }
+  const since = Math.min(covered, state.retryFrom ?? covered);
   const posts = await fetchNewestSince<ArcticPost>(SUB, "new", since);
   const comments = posts && (await fetchNewestSince<ArcticComment>(SUB, "comments", since));
   if (!posts || !comments || !(posts.items.length + comments.items.length)) return null;
@@ -249,26 +256,32 @@ async function daily(state: HarvestState, now: Date, report: RefreshReport): Pro
     if (k) docs.push(commentDoc(c, k, threads.get(threadOf(c))?.title || ""));
   }
   report.classified = docs.length;
-  report.failed = newPosts.length + newComments.length - docs.length;
+  const unlabelled = [...newPosts.filter((p) => !postLabels.has(p.id)), ...newComments.filter((c) => !commentLabels.has(c.id))];
+  report.failed = unlabelled.length;
   if (docs.length) await store.upsertTexts(docs);
 
   // Filas mensuales de los meses cosechados, recalculadas desde el mes completo. Un mes que Arctic
   // Shift devolvió vacío no pisa lo guardado: vacío es "no contestó", no "nadie escribió". Tampoco
-  // uno con menos comentarios que los ya contados con Reddit: Arctic volvió, pero todavía sin eso.
+  // uno con menos comentarios que los ya contados con Reddit: Arctic volvió, pero todavía sin eso, así
+  // que se le suma lo posterior a lo contado.
   const classifiedIds = new Set([...known, ...docs.map((d) => d.rid)]);
   const merged = new Map(state.months.map((r) => [r.m, r]));
-  const counted = (x: { created_utc: number }, m: string) => ym(x.created_utc) === m && x.created_utc > (addAfter ?? 0);
   let redditSince = addAfter == null ? undefined : state.redditSince ?? addAfter;
   for (const m of months) {
-    const mp = posts.filter((p) => counted(p, m));
-    const mc = comments.filter((c) => counted(c, m));
     const stored = merged.get(m);
     const behindReddit =
-      addAfter == null && state.redditSince != null && m >= ym(state.redditSince) && mc.length < (stored?.comments ?? 0);
+      addAfter == null &&
+      state.redditSince != null &&
+      m >= ym(state.redditSince) &&
+      comments.filter((c) => ym(c.created_utc) === m).length < (stored?.comments ?? 0);
     if (behindReddit) redditSince = state.redditSince;
-    if (stored && (behindReddit || (!mp.length && !mc.length))) continue;
+    const after = behindReddit ? state.coveredTo : addAfter;
+    const counted = (x: { created_utc: number }) => ym(x.created_utc) === m && x.created_utc > (after ?? 0);
+    const mp = posts.filter(counted);
+    const mc = comments.filter(counted);
+    if (stored && !mp.length && !mc.length) continue;
     const lex = lexCounts(mc.map((c) => c.body));
-    const cand = candidates.filter((c) => counted(c, m));
+    const cand = candidates.filter(counted);
     const row: MonthRow = {
       m,
       posts: mp.length,
@@ -278,7 +291,7 @@ async function daily(state: HarvestState, now: Date, report: RefreshReport): Pro
       lex: lex.counts,
       lexN: lex.n,
     };
-    merged.set(m, addAfter == null ? row : addRows(stored, row));
+    merged.set(m, after == null ? row : addRows(stored, row));
   }
 
   // Votos y borrados de lo reciente: lo borrado hoy en Reddit deja de mostrarse.
@@ -295,6 +308,7 @@ async function daily(state: HarvestState, now: Date, report: RefreshReport): Pro
     lastRunAt: now.toISOString(),
     coveredTo,
     redditSince,
+    retryFrom: unlabelled.length ? Math.min(...unlabelled.map((x) => x.created_utc)) : undefined,
   };
 }
 

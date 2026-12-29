@@ -25,7 +25,7 @@ async function getPage(url: string): Promise<Array<{ id: string; created_utc: nu
   for (let attempt = 0; attempt < 6; attempt++) {
     let res: Response | null = null;
     try {
-      res = await fetch(url, { headers: { "User-Agent": UA } });
+      res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60_000) });
     } catch (e) {
       last = String(e);
     }
