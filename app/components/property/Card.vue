@@ -607,9 +607,9 @@ const imageAttrs = computed(() => ({
     margin-top: auto;
     padding-top: 12px;
   }
-  /* En las páginas de lo que ya no se ofrece (components/closed/Page.vue) a muchos avisos no les
-     queda foto: el recuadro vacío mide menos. */
-  .closed-page .property-card--photo-first .property-card__photo:has(.property-card__nophoto) {
+  /* Sin foto no hay nada que mirar arriba: el recuadro vacío mide menos y el precio entra en la
+     primera pantalla. */
+  .property-card--photo-first .property-card__photo:has(.property-card__nophoto) {
     height: 96px;
     aspect-ratio: auto;
   }
