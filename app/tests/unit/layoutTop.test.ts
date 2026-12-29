@@ -11,8 +11,9 @@ import { describe, expect, it } from 'vitest'
 //
 // La regla vive en layouts/default.vue, al lado de `.container_custom`, y es la hermana de la que
 // FamiliaNav.vue aplica al contenedor que sigue a la barra (familiaNav.test.ts): el primer
-// contenedor lleva 16 y las migas que lo abren 0, así el contenido empieza a 12 + 16 = 28 px de la
-// barra, el mismo margen que tiene a los costados. Depende de que toda página arranque con un
+// contenedor lleva 4 y las migas que lo abren 0, así el contenido empieza a 12 + 4 = 16 px de la
+// barra. Hasta el 29/12/2026 eran 28, y 44 en las páginas con <PageHead>, que en escritorio sumaba
+// 16 propios: el dueño lo vio de más en todo el sitio. Depende de que toda página arranque con un
 // <VContainer>, que es lo que vigila pageContainer.test.ts.
 
 const filename = resolve(__dirname, '../../layouts/default.vue')
@@ -61,10 +62,10 @@ const FIRST_CONTAINER = [
 ]
 
 describe('el aire arriba de la página', () => {
-  it('lo pone el layout: el primer contenedor de toda página lleva 16 px, con !important', () => {
+  it('lo pone el layout: el primer contenedor de toda página lleva 4 px, con !important', () => {
     for (const selector of FIRST_CONTAINER) {
       const body = bodyOf(selector)
-      expect(body, selector).toMatch(/padding-top\s*:\s*16px\s*!important/)
+      expect(body, selector).toMatch(/padding-top\s*:\s*4px\s*!important/)
     }
   })
 
@@ -85,15 +86,25 @@ describe('el aire arriba de la página', () => {
     }
   })
 
-  // 12 del layout + 16 del contenedor = 28, la columna de "The Page Brings Its Container Rule":
-  // el contenido queda a la misma distancia de la barra que del borde.
-  it('deja el contenido a la misma distancia de la barra que del borde', () => {
-    const layout = px(bodyOf('.container_custom'), 'padding')
-    const layoutTop = layout[0]!
-    const layoutInline = layout[1] ?? layout[0]!
+  // 12 del layout + 4 del contenedor = 16: el mismo hueco que deja la barra de la familia (su
+  // margin-bottom, FamiliaNav.vue), así el título arranca igual con barra o sin ella.
+  it('deja el mismo hueco que la barra de la familia', () => {
+    const layoutTop = px(bodyOf('.container_custom'), 'padding')[0]!
     const containerTop = px(bodyOf(FIRST_CONTAINER[0]!), 'padding-top')[0]!
-    const pageInline = px(bodyOf('.layout-tail'), 'padding-inline')[0]!
-    expect(layoutTop + containerTop).toBe(layoutInline + pageInline)
+    const familiaNav = readFileSync(
+      resolve(__dirname, '../../components/FamiliaNav.vue'),
+      'utf8'
+    ).match(/\.familia-nav-wrap \{([^}]*)\}/)![1]!
+    expect(layoutTop + containerTop).toBe(px(familiaNav, 'margin-bottom')[0])
+  })
+
+  // El encabezado de la página no suma: con 16 px propios en escritorio había 44 sobre el título.
+  it('<PageHead> no pone aire arriba, en ningún ancho', () => {
+    const head = readFileSync(resolve(__dirname, '../../components/PageHead.vue'), 'utf8')
+    const own = [...head.matchAll(/\n\s*\.page-head \{([^}]*)\}/g)].map(([, body]) => body!)
+    expect(own.length).toBeGreaterThan(0)
+    for (const body of own)
+      expect(body).not.toMatch(/padding-top|margin-top|padding-block:\s*[^0\s]/)
   })
 
   // Cuando la barra de la familia está, ella es la primera hija de `.container_custom` y pone el
