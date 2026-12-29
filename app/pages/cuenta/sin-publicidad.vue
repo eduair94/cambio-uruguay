@@ -120,11 +120,17 @@
         Todavía no tenemos la confirmación {{ returnProviderName }}. Puede tardar hasta 10 minutos:
         no hace falta que pagues de nuevo.
       </p>
-      <p v-if="needsClaim" class="mb-2">
+      <p v-if="needsClaim || !hasAccount" class="mb-2">
         Iniciá sesión y, si el pago salió, el aporte se activa en tu cuenta.
       </p>
       <p v-else class="mb-2">Si el pago salió, la cuenta queda sin anuncios sola.</p>
-      <VBtn v-if="needsClaim" variant="text" size="small" class="text-none" @click="claimSignIn">
+      <VBtn
+        v-if="needsClaim || !hasAccount"
+        variant="text"
+        size="small"
+        class="text-none"
+        @click="claimSignIn"
+      >
         Iniciar sesión
       </VBtn>
       <VBtn variant="text" size="small" class="text-none" @click="confirmReturn">
@@ -1283,8 +1289,9 @@ function restoreSelection(medium: AdFreeProvider, choice: AdFreeItemChoice & { a
   }
 }
 
-// About the order in the address and nothing else: a card paid afterwards on this page is asked.
-let returnCancelled = route.query.cancelado === '1' && Boolean(returnOrder.value)
+// Tied to the order in the address: asked twice (the mount and the session) it answers the same, and
+// a card paid afterwards on this page is another order.
+const cancelledOrder = route.query.cancelado === '1' ? returnOrder.value : ''
 const returnProvider = ref<AdFreeProvider | null>(null)
 // A guest order this tab paid, waiting for the account: the sign-in buttons show while it is.
 const needsClaim = ref(false)
@@ -1311,8 +1318,7 @@ async function runConfirm() {
   if (!orderId) return
   returnState.value = 'confirming'
   // PayPal sends a cancelled buyer back with our own flag: nothing was charged.
-  if (returnCancelled) {
-    returnCancelled = false
+  if (orderId === cancelledOrder) {
     returnProvider.value = 'paypal'
     try {
       const retry = JSON.parse(window.sessionStorage.getItem(RETRY_KEY) || 'null')

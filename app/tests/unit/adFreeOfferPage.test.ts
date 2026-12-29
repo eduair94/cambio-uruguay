@@ -33,6 +33,9 @@ const cardModule = {
 const cardTry = { orderId: null as string | null }
 const claim = { stored: null as { orderId: string; token: string } | null }
 
+/** A cold page: the session is still being restored when the page mounts. */
+const session = { restoring: undefined as Promise<void> | undefined }
+
 const source = compileComponent('pages/cuenta/sin-publicidad.vue', 'payment-choice')
 let app: App
 afterEach(() => {
@@ -43,6 +46,7 @@ afterEach(() => {
   card.pay = null
   cardTry.orderId = null
   claim.stored = null
+  session.restoring = undefined
 })
 
 function mount(query: Record<string, string>, account = false, mercadopagoPublicKey = '') {
@@ -54,7 +58,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
     dialogOpen: false,
     openDialog: vi.fn(),
     closeDialog: vi.fn(),
-    getToken: vi.fn(),
+    getToken: vi.fn(() => session.restoring),
   })
   const authFetch = vi.fn()
   const guestFetch = vi.fn()
@@ -253,6 +257,24 @@ describe('Pago con tarjeta en la página', () => {
       expect(guestFetch.mock.calls.at(-1)![0]).toBe('/api/ad-free/guest-confirm')
     )
     expect(root.textContent).not.toContain('No se te cobró nada')
+  })
+
+  it('cancelar en PayPal contesta lo mismo aunque la sesión llegue después, y no pregunta', async () => {
+    let restored!: () => void
+    session.restoring = new Promise(resolve => (restored = resolve))
+    const { get, root, store, guestFetch, authFetch } = open({
+      orden: 'a'.repeat(24),
+      cancelado: '1',
+    })
+    // Both ask: first the account that arrives, then the mount that was waiting for it.
+    store.user = { uid: 'cuenta', isAnonymous: false }
+    await vi.waitFor(() => expect(root.textContent).toContain('El pago no se completó'))
+    restored()
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(root.textContent).toContain('El pago no se completó')
+    expect(get('ad-free-pay')).not.toBeNull()
+    const asked = [...guestFetch.mock.calls, ...authFetch.mock.calls].map(c => c[0])
+    expect(asked).not.toContain('/api/me/ad-free/confirm')
   })
 
   it('con una tarjeta sin respuesta, el otro botón también pregunta antes', async () => {
