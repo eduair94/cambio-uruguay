@@ -19,6 +19,25 @@ export interface Store {
 }
 
 const KEY = "uy";
+
+/**
+ * Los `BusinessMeta` que sobran. Tres altas a la vez el día que nació la colección dejaron tres con la misma clave, y así
+ * Mongo no crea el índice único. Se queda el que lleva los barridos; si otro también lleva algo, que lo mire una persona.
+ */
+export function spareMetas<T extends Pick<BusinessMeta, "rubros" | "readings">>(metas: readonly T[]): T[] {
+  const working = metas.filter(({ rubros, readings }) => Object.keys({ ...rubros, ...readings }).length);
+  if (working.length > 1) throw new Error(`businessmetas tiene ${working.length} documentos en uso con la misma clave`);
+  const keep = working[0] ?? metas[0];
+  return metas.filter(meta => meta !== keep);
+}
+
+/** Antes de contar nada: sin el índice único, los topes del mes se pueden repartir entre dos documentos. */
+export async function prepareStore(): Promise<void> {
+  const spare = spareMetas(await BusinessMetaModel.find({ key: KEY }).lean<(BusinessMeta & { _id: unknown })[]>().exec());
+  if (spare.length) await BusinessMetaModel.deleteMany({ _id: { $in: spare.map(meta => meta._id) } });
+  await Promise.all([BusinessPlaceModel.createIndexes(), BusinessMetaModel.createIndexes()]);
+}
+
 export const mongoStore: Store = {
   async state(rubro) {
     const meta = await BusinessMetaModel.findOne({ key: KEY })
