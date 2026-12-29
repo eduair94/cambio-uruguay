@@ -10,7 +10,7 @@
         <span class="piece-tile__photo">
           <DirectoryCardImage :src="piece.photo" alt="" :icon="PC_ROLE_ICON[piece.role]" whole />
         </span>
-        <span class="piece-tile__name">{{ PC_ROLE_PLURAL[piece.role] }}</span>
+        <span class="piece-tile__name">{{ PC_ROLE_TITLE[piece.role] }}</span>
         <span class="piece-tile__count">{{ pcAdverts(piece.count) }}</span>
       </a>
     </li>
@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { PC_ROLE_ICON, PC_ROLE_PLURAL, type PcRole } from '~/utils/pcBuilder'
+import { PC_ROLE_ICON, PC_ROLE_TITLE, type PcRole } from '~/utils/pcBuilder'
 import { pcAdverts, type PcPieceTile } from '~/utils/pcModels'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 

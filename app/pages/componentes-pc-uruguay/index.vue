@@ -331,7 +331,7 @@ const FAQ: FaqItem[] = [
     question: '¿Cómo sé si un procesador entra en mi mother?',
     answer:
       'Tienen que tener el mismo zócalo (AM4, AM5, LGA1700…) y además la mother tiene que reconocer esa generación, a veces con una actualización de BIOS. El armador hace esa comprobación por vos.',
-    link: { label: 'Abrir el armador', to: PC_BUILDER_PATH },
+    link: { label: 'Armar una PC', to: PC_BUILDER_PATH },
   },
   {
     id: 'ddr4-ddr5',

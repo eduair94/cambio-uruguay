@@ -10,6 +10,7 @@ import { multiFilterList, multiFilterOf } from './multiFilter'
 import {
   PC_PARTS_PATH,
   PC_ROLES,
+  PC_ROLE_TITLE,
   type PcOffer,
   type PcOfferFacts,
   type PcRole,
@@ -380,7 +381,7 @@ export interface PcModelFacetList {
 const FACET_NAMES: ReadonlyArray<[PcModelFacet, string]> = [
   ['estado', 'Estado'],
   ['marca', 'Marca'],
-  ['zocalo', 'Zócalo'],
+  ['zocalo', 'Socket'],
   ['ddr', 'Memoria'],
 ]
 /** Los filtros que sirven en esta pieza: una lista de una sola opción no separa nada. */
@@ -521,8 +522,8 @@ export const pcUsedWord = (piece: PcPiece, total: number): string =>
 export const pcCapital = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1)
 export const pcPieceTitle = (piece: PcPiece): string =>
   pickTitle(
-    [`${pcCapital(piece.plural)} en Uruguay: modelos y precios`],
-    `${pcCapital(piece.plural)} en Uruguay`
+    [`${PC_ROLE_TITLE[piece.role]} en Uruguay: modelos y precios`],
+    `${PC_ROLE_TITLE[piece.role]} en Uruguay`
   )
 export const pcPieceDescription = (piece: PcPiece, view: PcPieceResponse | null): string => {
   const fallback = `Todos los ${piece.modelNoun === 'potencia' ? 'tamaños' : 'modelos'} de ${piece.plural} a la venta en Uruguay, cuántos avisos hay de cada uno y desde cuánto.`
@@ -586,11 +587,11 @@ export function pcPieceFaq(piece: PcPiece): FaqItem[] {
       question: '¿Qué miro antes de cambiar la placa de video?',
       answer:
         'Que la fuente alcance y tenga los conectores, que la placa entre en el gabinete y que el procesador no la frene. El armador revisa la fuente y el procesador con las piezas que elijas.',
-      link: { label: 'Abrir el armador', to: '/armar-pc-uruguay' },
+      link: { label: 'Armar una PC', to: '/armar-pc-uruguay' },
     })
   items.push({
     id: 'cuenta',
-    question: '¿Qué avisos se cuentan?',
+    question: '¿Qué avisos de venta se cuentan?',
     answer:
       'Las piezas sueltas de tiendas uruguayas, Mercado Libre y Facebook Marketplace vistas en los últimos días. Un aviso que no dice el modelo exacto no entra, y una PC armada tampoco.',
   })

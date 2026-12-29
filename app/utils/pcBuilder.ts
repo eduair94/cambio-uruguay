@@ -52,6 +52,21 @@ export const PC_ROLE_PLURAL: Readonly<Record<PcRole, string>> = Object.freeze({
   psu: 'Fuentes',
   case: 'Gabinetes',
 })
+/**
+ * El nombre de una pieza cuando va solo: un título, un botón, un filtro. El sitio se traduce a 39 idiomas
+ * por pedazos sueltos, y sin una frase alrededor «Mothers» salía «Madres», «Fuentes», «Orígenes» y
+ * «Memorias RAM», «Carnero» (29/12/2026). Dentro de una frase va `PC_ROLE_PLURAL`.
+ */
+export const PC_ROLE_TITLE: Readonly<Record<PcRole, string>> = Object.freeze({
+  cpu: 'Procesadores',
+  cooler: 'Coolers de procesador',
+  motherboard: 'Motherboards',
+  ram: 'Memorias RAM para PC',
+  gpu: 'Placas de video',
+  storage: 'Discos SSD y HDD',
+  psu: 'Fuentes de alimentación',
+  case: 'Gabinetes de PC',
+})
 export const PC_ROLE_ICON: Readonly<Record<PcRole, string>> = Object.freeze({
   cpu: 'mdi-cpu-64-bit',
   cooler: 'mdi-fan',
