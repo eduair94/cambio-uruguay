@@ -193,7 +193,7 @@ export const RUBROS: readonly Rubro[] = [
     accept: /peluquer|\bsalon(?:es)? de belleza\b|estilistas?\b|coiffeur|\bhair\b|\bcabellos?\b|\balisados?\b|\bcolorista/,
     // Las de mascotas, las barberías, las que enseñan y las que venden. «Instituto de Belleza» y «Perfumería y Peluquería» atienden.
     reject:
-      /canin|\bcan(?:es)?\b|mascot|\bpets?\b|\bpet ?(?:shop|spa|house|salon|style|care|store)|\bdog(?:s|gy|gies)?\b|veterin|\bvete?\b|groom|\bperr[ou]|\bperritas?\b|felin|cachorr|huellit|\bgat[oa]s?\b|^(?!.*(?:peluquer|unisex)).*\bbarber|^(?!.*(?:belleza|capilar)).*\binstituto\b|^(?!.*peluquer).*\bperfumeria\b|\b(?:escuela|academia|insumos|distribuidora|mayorista|pelucas)\b/,
+      /canin|\bcan(?:es)?\b|mascot|\bpets?\b|\bpet ?(?:shop|spa|house|salon|style|care|store)|\bdog(?:s|gy|gies)?\b|veterin|\bvete?\b|groom|\bperr[ou]|\bperritas?\b|felin|cachorr|huellit|\bgat[oa]s?\b|^(?!.*(?:peluquer|unisex)).*\bbarber|^(?!.*(?:belleza|capilar)).*\binstituto\b|^(?!.*peluquer).*\bperfumeria\b|\b(?:escuela|academia|insumos|distribuidora|mayorista|pelucas|suppl(?:y|ies)|mobiliario|productos para)\b/,
     services: [
       service("corte", "Corte", /\bcortes?\b/, [200, 4_000], null),
       service("color", "Color y mechas", /\bcolor(?:acion|imetria|ista)?\b|tintura|\btintes?\b|\bmechas\b|balayage|reflejos/, [500, 18_000], /colorista|colorimetria|balayage/),

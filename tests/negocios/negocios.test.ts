@@ -145,6 +145,9 @@ describe("una ficha de Google", () => {
         "Academia de Peluquería Sur",
         "Veterinaria y Peluquería Sol",
         "Almacén Rosita",
+        "Mobiliario para Peluquerías",
+        "Productos para Peluquería Gabi",
+        "Hair and Beauty Supply",
       ],
     ],
     [

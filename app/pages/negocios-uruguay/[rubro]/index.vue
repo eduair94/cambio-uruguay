@@ -126,7 +126,8 @@ usePageUnavailable(directory.payload.value.unavailable, { keepStatus: true })
 const heading = `${rubro.title} en Uruguay`
 const summary = computed(() => directory.payload.value.summary)
 const published = directory.payload.value.published
-const unread = negociosUnread(published, rubro)
+// Con la lista en la mano ya se leyó, aunque `published` sea de hace unos minutos.
+const unread = directory.payload.value.unavailable && negociosUnread(published, rubro)
 const sweptDay = computed(() => {
   const day = directory.payload.value.sweptAt
   return day ? formatIsoDay(day.slice(0, 10), 'es') : ''
