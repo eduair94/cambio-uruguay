@@ -143,6 +143,9 @@ describe('placeDocs', () => {
         'memorias-ram/ddr4-16gb',
         'fuentes/650w',
         'mothers/b550',
+        'discos/hdd-1tb',
+        'discos/nvme-1tb',
+        'discos/ssd-1tb',
       ].map(path => `/componentes-pc-uruguay/${path}`)
     )
     expect(docs.map(doc => doc.title)).toEqual([
@@ -153,6 +156,9 @@ describe('placeDocs', () => {
       'DDR4 16 GB',
       'Fuente 650 W',
       'Mother B550',
+      'HDD 1 TB',
+      'NVMe 1 TB',
+      'SSD 1 TB',
     ])
     expect(tos(scoreDocs('rtx 3060', docs))).toEqual([
       '/componentes-pc-uruguay/placas-de-video/rtx-3060-ti',
@@ -164,6 +170,9 @@ describe('placeDocs', () => {
       ['650w', 'fuentes/650w'],
       ['memoria ram ddr4 16gb', 'memorias-ram/ddr4-16gb'],
       ['procesador i5 12400f', 'procesadores/i5-12400f'],
+      // Every disk is on a page called «Discos SSD y HDD»: only the SSD is an SSD.
+      ['ssd 1tb', 'discos/ssd-1tb'],
+      ['disco hdd 1tb', 'discos/hdd-1tb'],
     ] as const)
       expect([query, ...tos(scoreDocs(query, docs, false))]).toEqual([
         query,
