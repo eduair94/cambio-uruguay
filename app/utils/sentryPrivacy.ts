@@ -601,6 +601,20 @@ export interface BrowserReportContext {
   checkModule?: (url: string) => Promise<ModuleCopy>
   /** Events one page load may send; the rest are almost always knock-on failures. */
   maxEventsPerPage?: number
+  /** Whether the page still has its `<html>`; injectable for tests. */
+  documentAttached?: () => boolean
+}
+
+/** A document without `<html>` was torn down by the client itself (a scraper that empties the
+ *  page, `document.open()`): no visitor sees anything there, and every error after it is a
+ *  `null` read of that missing root (CAMBIO-URUGUAY-BACKEND-44/4A/F, 2026-12-29). */
+export function documentAttached(): boolean {
+  try {
+    const doc = (globalThis as { document?: { documentElement?: unknown } }).document
+    return !doc || doc.documentElement != null
+  } catch {
+    return true
+  }
 }
 
 export function sentryErrorOptions(
@@ -693,6 +707,10 @@ export function sentryErrorOptions(
       })()
       event = { ...event, tags: { ...extra, ...event.tags } }
       if (page.incident || isVisitorNetworkFailure(original)) return null
+      if (!(context.documentAttached ?? documentAttached)()) {
+        page.incident = true
+        return null
+      }
       const asset = chunkFailureAsset(original, origin())
       if (asset !== undefined) {
         // Whatever the verdict, what follows on this page is a consequence of the missing module.
