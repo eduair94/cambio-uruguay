@@ -2,13 +2,15 @@
 // questions and the sources. The facts and the score are `rentGuarantees.ts`; the copy of each ficha,
 // `rentGuaranteeCopy.ts`. Every figure in a question is computed, so it cannot contradict the board.
 //
+// Not `entityPages.ts`, on purpose: it imports the card and courier catalogues (300 KB) for its
+// comparisons, and this page has nothing to do with them.
+//
 // PURE module: no Vue or Nuxt, relative imports only.
 
-import type { ContentPageMeta } from './contentPage'
-import { fitDescription, fitTitle, formatNumberEs } from './entityPages'
+import { MAX_PAGE_DESCRIPTION, MAX_PAGE_TITLE, type ContentPageMeta } from './contentPage'
 import { entityIdForSlug, rentGuaranteePagePath } from './entityPageSlugs'
 import type { FaqItem } from './faqAnswers'
-import { pageUrl, type PageSource } from './pageSeo'
+import { pageTitle, pageUrl, type PageSource } from './pageSeo'
 import { GUARANTEE_COPY, type GuaranteeCopy } from './rentGuaranteeCopy'
 import {
   DEFAULT_RENT,
@@ -27,10 +29,12 @@ import {
 
 export const RENT_GUARANTEE_RANKING_PATH = '/mejores-garantias-de-alquiler-uruguay'
 
+/** `24.943`, `33,4`. */
+export const figure = (value: number) => value.toLocaleString('es-UY', { maximumFractionDigits: 2 })
 /** `$ 18.010`, never broken in two lines. */
-export const pesos = (value: number) => `$\u00A0${formatNumberEs(Math.round(value))}`
+export const pesos = (value: number) => `$\u00A0${figure(Math.round(value))}`
 /** `33,4 %`. */
-export const percent = (value: number) => `${formatNumberEs(value)}\u00A0%`
+export const percent = (value: number) => `${figure(value)}\u00A0%`
 
 /** The ranking for the example rent: what the page shows before the reader types. */
 export const DEFAULT_RANKING: readonly RankedGuarantee[] = Object.freeze(rankGuarantees())
@@ -216,6 +220,10 @@ function guaranteeFaqs(item: RankedGuarantee, rival: RankedGuarantee): FaqItem[]
   ]
 }
 
+/** The richest wording that fits what Google shows; the last one when none does. */
+const firstThatFits = (fits: (text: string) => boolean, options: readonly string[]) =>
+  options.find(fits) ?? options.at(-1)!
+
 /** Everything `/mejores-garantias-de-alquiler-uruguay/<slug>` draws, or `null` for an unknown slug. */
 export function guaranteePage(slug: string): GuaranteePage | null {
   const guarantee = DEFAULT_RANKING.find(
@@ -246,16 +254,22 @@ export function guaranteePage(slug: string): GuaranteePage | null {
     siblings,
     meta: {
       path: rentGuaranteePagePath(guarantee.id)!,
-      title: fitTitle([
-        `Garantía de alquiler ${copy.search}: precio y requisitos`,
-        `Garantía de alquiler ${copy.search}: precio`,
-        `Garantía de alquiler ${copy.search}`,
-        `${copy.search}: precio y requisitos`,
-      ]),
-      description: fitDescription([
-        `${price} para un alquiler de ${pesos(DEFAULT_RENT)}. Cuánto sueldo pide, qué cubre, cómo se da de baja y qué cuenta la gente. Puesto ${guarantee.rank} de ${RENT_GUARANTEES.length}.`,
-        `${price} para un alquiler de ${pesos(DEFAULT_RENT)}. Cuánto sueldo pide, qué cubre, cómo se da de baja y qué cuenta la gente.`,
-      ]),
+      title: firstThatFits(
+        title => pageTitle(title).length <= MAX_PAGE_TITLE,
+        [
+          `Garantía de alquiler ${copy.search}: precio y requisitos`,
+          `Garantía de alquiler ${copy.search}: precio`,
+          `Garantía de alquiler ${copy.search}`,
+          `${copy.search}: precio y requisitos`,
+        ]
+      ),
+      description: firstThatFits(
+        text => text.length <= MAX_PAGE_DESCRIPTION,
+        [
+          `${price} para un alquiler de ${pesos(DEFAULT_RENT)}. Cuánto sueldo pide, qué cubre, cómo se da de baja y qué cuenta la gente. Puesto ${guarantee.rank} de ${RENT_GUARANTEES.length}.`,
+          `${price} para un alquiler de ${pesos(DEFAULT_RENT)}. Cuánto sueldo pide, qué cubre, cómo se da de baja y qué cuenta la gente.`,
+        ]
+      ),
       crumb: guarantee.name,
       parents: [{ label: 'Mejores garantías de alquiler', path: RENT_GUARANTEE_RANKING_PATH }],
       h1: `Garantía de alquiler ${guarantee.id === 'cgn' ? 'de Contaduría' : guarantee.id === 'fga' ? 'del Fondo de Garantía (FGA)' : guarantee.name}`,
@@ -264,7 +278,7 @@ export function guaranteePage(slug: string): GuaranteePage | null {
       lead: copy.verdict,
       verifiedAt: RENT_GUARANTEES_VERIFIED_AT,
       sources: copy.sources,
-      sourcesNote: `Lo que cuenta la gente sale de ${formatNumberEs(GUARANTEE_REDDIT.threads)} hilos de Reddit: son opiniones, no hechos comprobados. No tenemos relación con ninguna garantía.`,
+      sourcesNote: `Lo que cuenta la gente sale de ${figure(GUARANTEE_REDDIT.threads)} hilos de Reddit: son opiniones, no hechos comprobados. No tenemos relación con ninguna garantía.`,
       faqs: guaranteeFaqs(guarantee, rival),
       related: [
         {

@@ -2114,24 +2114,6 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
-        to: '/ayuda-si-te-quedas-sin-techo-uruguay',
-        labelKey: 'nav.shelterHelp',
-        icon: 'mdi-lifebuoy',
-        priority: 0.7,
-        changefreq: 'monthly',
-        keywords: [
-          'refugios mides',
-          'me quedo en la calle',
-          'donde dormir esta noche',
-          'telefono mides',
-          'mides telefono',
-          'comedores inda',
-          'tarjeta uruguay social',
-          'linea vida',
-          'ayuda para gente sin casa',
-        ],
-      },
-      {
         // La pregunta que sigue a las tres de al lado: quien no llega al alquiler con su ingreso no
         // pregunta por otra garantía, pregunta si el Estado pone algo. La palabra «subsidio de
         // alquiler» no aparecía en NINGÚN archivo del sitio.
@@ -5523,6 +5505,24 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'foco quemado montevideo reclamo',
           'contenedor quemado reclamo',
           'barrios con mas reclamos montevideo',
+        ],
+      },
+      {
+        to: '/ayuda-si-te-quedas-sin-techo-uruguay',
+        labelKey: 'nav.shelterHelp',
+        icon: 'mdi-lifebuoy',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'refugios mides',
+          'me quedo en la calle',
+          'donde dormir esta noche',
+          'telefono mides',
+          'mides telefono',
+          'comedores inda',
+          'tarjeta uruguay social',
+          'linea vida',
+          'ayuda para gente sin casa',
         ],
       },
     ],

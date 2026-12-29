@@ -378,8 +378,8 @@
       Lo que dice cada aseguradora en su propio sitio, con el enlace para que lo confirmes. Cuánto
       cuesta y qué pide cada una está en
       <NuxtLink :to="localePath('/mejores-garantias-de-alquiler-uruguay')" class="answer-link"
-        >las mejores garantías de alquiler</NuxtLink
-      >.
+        >las mejores garantías de alquiler
+      </NuxtLink>
     </p>
     <VCard variant="flat" class="section-card overflow-hidden mb-3">
       <div class="table-scroll">

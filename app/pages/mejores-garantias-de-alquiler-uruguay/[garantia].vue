@@ -58,8 +58,8 @@
       <p v-else>No encontramos opiniones de inquilinos en Reddit sobre esta garantía.</p>
       <p v-if="page.guarantee.google">
         <span>Su oficina en Google tiene</span>
-        <strong>{{ formatRating(page.guarantee.google.rating) }}</strong>
-        <span>estrellas, con</span> <span>{{ formatNumberEs(page.guarantee.google.count) }}</span>
+        <strong>{{ figure(page.guarantee.google.rating) }}</strong>
+        <span>estrellas, con</span> <span>{{ figure(page.guarantee.google.count) }}</span>
         <span>opiniones por todos sus servicios.</span>
       </p>
       <BulletList v-if="page.copy.says.length">
@@ -84,9 +84,8 @@
 </template>
 
 <script setup lang="ts">
-import { formatNumberEs, formatRating } from '~/utils/entityPages'
 import { entityIdForSlug, rentGuaranteePagePath } from '~/utils/entityPageSlugs'
-import { guaranteePage, percent, pesos } from '~/utils/rentGuaranteeRanking'
+import { figure, guaranteePage, percent, pesos } from '~/utils/rentGuaranteeRanking'
 import {
   DEFAULT_RENT,
   GUARANTEE_RUBRIC,

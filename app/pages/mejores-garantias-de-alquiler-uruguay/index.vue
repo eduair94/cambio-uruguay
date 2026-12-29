@@ -30,9 +30,9 @@
 
     <PageSection id="cuales-aceptan" title="Cuáles piden los avisos" free>
       <template #intro>
-        Leímos <span>{{ formatNumberEs(GUARANTEE_ADS.total) }}</span> avisos de alquiler que dicen
-        qué garantía toman. Más de la mitad dice «aseguradoras» y no nombra ninguna: ahí podés
-        proponer la más barata.
+        Leímos <span>{{ figure(GUARANTEE_ADS.total) }}</span> avisos de alquiler que dicen qué
+        garantía toman. Más de la mitad dice «aseguradoras» y no nombra ninguna: ahí podés proponer
+        la más barata.
       </template>
       <RentGuaranteesBars :rows="adRows" :max="GUARANTEE_ADS.anyInsurerPct" />
     </PageSection>
@@ -60,10 +60,9 @@
 </template>
 
 <script setup lang="ts">
-import { formatNumberEs } from '~/utils/entityPages'
 import { rentGuaranteePagePath } from '~/utils/entityPageSlugs'
 import type { PhotoTile } from '~/utils/photoTile'
-import { RENT_GUARANTEE_RANKING_PAGE, percent, pesos } from '~/utils/rentGuaranteeRanking'
+import { RENT_GUARANTEE_RANKING_PAGE, figure, percent, pesos } from '~/utils/rentGuaranteeRanking'
 import {
   DEFAULT_RENT,
   DEFAULT_WEIGHTS,
@@ -162,7 +161,7 @@ const maxWeight = Math.max(...rubricRows.map(row => row.value))
 const METHOD = [
   '**Precios:** del simulador o la página de cada una. Los que llevan ≈ los informan corredores y pierden puntos.',
   `**Avisos:** nuestro directorio de alquileres, que junta varios portales. Es la foto del 29 de diciembre de 2026.`,
-  `**Opiniones:** ${formatNumberEs(GUARANTEE_REDDIT.comments)} comentarios de ${GUARANTEE_REDDIT.threads} hilos, una por persona. Las clasificó una IA y revisamos una muestra. Con pocas opiniones, la nota queda cerca del medio.`,
+  `**Opiniones:** ${figure(GUARANTEE_REDDIT.comments)} comentarios de ${GUARANTEE_REDDIT.threads} hilos, una por persona. Las clasificó una IA y revisamos una muestra. Con pocas opiniones, la nota queda cerca del medio.`,
   '**Google:** las estrellas son de la oficina, por todos sus seguros y no sólo por alquileres.',
 ]
 </script>

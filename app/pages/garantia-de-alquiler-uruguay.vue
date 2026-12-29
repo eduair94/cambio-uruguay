@@ -50,9 +50,8 @@
     <p class="text-body-2 text-medium-emphasis mb-3">
       Un guion significa que el emisor no publica esa cifra. ¿Buscás una aseguradora? En
       <NuxtLink :to="localePath('/mejores-garantias-de-alquiler-uruguay')" class="cu-link"
-        >las mejores garantías de alquiler</NuxtLink
-      >
-      están Porto, SURA, Mapfre y las demás, con el precio para tu alquiler.
+        >las mejores garantías de alquiler </NuxtLink
+      >están Porto, SURA, Mapfre y las demás, con el precio para tu alquiler.
     </p>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">

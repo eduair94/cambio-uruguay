@@ -37,8 +37,8 @@
         que no supere el <strong>40 % de tu ingreso nominal</strong>, Porto asegura hasta el
         <strong>30 % del líquido</strong>—. Un mes flojo dentro de un promedio que da no rompe nada.
         <NuxtLink :to="localePath('/mejores-garantias-de-alquiler-uruguay')" class="cu-link"
-          >Mirá cuánto pide cada garantía para tu alquiler</NuxtLink
-        >.
+          >Mirá cuánto pide cada garantía para tu alquiler
+        </NuxtLink>
       </p>
       <p class="text-body-2 mb-0">
         Lo que no se resuelve es cobrar sin registro. Sin inscripción no hay recibos de BPS ni de
