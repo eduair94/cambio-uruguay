@@ -1,5 +1,5 @@
 // Negocios de armado con ficha en Google Maps, por el proxy de Places del VPS (`:2221`, el mismo
-// que usan las tiendas y las reseñas de casas). Semanal: cada consulta cuesta cuota.
+// que usan las tiendas y las reseñas de casas). Semanal: las fichas cambian poco.
 //
 // Medido el 11/11/2026: el proxy NO reenvía `pagetoken` (la página 2 vuelve INVALID_REQUEST), así
 // que cada consulta da como mucho 20 negocios. La cobertura sale de cruzar varias formulaciones

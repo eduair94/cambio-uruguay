@@ -4,7 +4,7 @@
 import type { DesarmaderoEntry } from "./types";
 
 export const DESARMADERO_TTL_DAYS = 45;
-/** Lecturas quincenales; un arranque de pm2 fuera de fecha no vuelve a gastar cuota de Google. */
+/** Lecturas quincenales; un arranque de pm2 fuera de fecha no repite una lectura reciente. */
 export const DESARMADERO_MIN_GAP_DAYS = 7;
 
 /** Negocios que pidieron no aparecer (place id). La baja llega por /contacto y se anota acá. */
