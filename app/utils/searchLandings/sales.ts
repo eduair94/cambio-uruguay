@@ -113,6 +113,7 @@ const countryLanding = (type: SaleType): SearchLanding => {
     pitch: PITCH,
     noun: `${noun} en venta en Uruguay`,
     prices: bedroomPrices('venta', type, 'uy', `${noun} en venta en Uruguay`),
+    keywords: [`${noun} en venta`, `${type} en venta`, `comprar ${type}`],
   }
 }
 
@@ -152,6 +153,9 @@ export const HOUSE_LANDINGS: readonly SearchLanding[] = Object.freeze([
     neighborhood('Parque Rodó'),
     neighborhood('San Luis', 'Canelones'),
     neighborhood('Shangrilá', 'Canelones'),
+    department('Colonia'),
+    department('Florida'),
+    department('San José'),
   ].map(place => placeLanding('casa', place)),
   {
     path: `${HOUSES_PATH}/baratas-en-montevideo`,

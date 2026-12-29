@@ -1727,7 +1727,8 @@
       "guide": "Guide",
       "indicator": "Indicator",
       "casa": "Exchange house",
-      "action": "Action"
+      "action": "Action",
+      "listing": "Listings"
     }
   },
   "nav": {

@@ -12,7 +12,10 @@
         @click="emit('navigate', link)"
       >
         <VIcon size="small">mdi-magnify</VIcon>
-        <span>{{ label(link) }}</span>
+        <span>
+          <b v-if="link.kind !== 'browse'" class="notranslate">{{ link.brandLabel ?? link.q }}</b>
+          {{ $t(LABELS[link.id]) }}
+        </span>
         <VIcon size="small" class="search-directory-links__arrow">mdi-arrow-right</VIcon>
       </NuxtLink>
     </li>
@@ -20,11 +23,15 @@
 </template>
 
 <script setup lang="ts">
-import { directorySearchLinks, type DirectoryLink } from '~/utils/searchDirectories'
+import {
+  directorySearchLinks,
+  type DirectoryId,
+  type DirectoryLink,
+} from '~/utils/searchDirectories'
 
 const props = withDefaults(
   defineProps<{
-    /** The query that found nothing in the site index. */
+    /** What was searched. */
     q: string
     /** The route the search was opened on: a dead end on a car page belongs to the car directory. */
     fromPath?: string
@@ -36,54 +43,27 @@ const props = withDefaults(
 const emit = defineEmits<{ navigate: [link: DirectoryLink] }>()
 
 const localePath = useLocalePath()
-const { t } = useI18n({
-  useScope: 'local',
-  messages: {
-    es: {
-      query: 'Buscar «{q}» en {where}',
-      brand: 'Ver {brand} en {where}',
-      browse: 'Ver {where}',
-      autos: 'autos usados',
-      motos: 'motos usadas',
-      celulares: 'celulares',
-      alquileres: 'alquileres',
-      equipar: 'productos para la casa',
-      super: 'precios de supermercado',
-    },
-    en: {
-      query: 'Search “{q}” in {where}',
-      brand: 'See {brand} in {where}',
-      browse: 'See {where}',
-      autos: 'used cars',
-      motos: 'used motorbikes',
-      celulares: 'phones',
-      alquileres: 'rentals',
-      equipar: 'home products',
-      super: 'supermarket prices',
-    },
-    pt: {
-      query: 'Buscar “{q}” em {where}',
-      brand: 'Ver {brand} em {where}',
-      browse: 'Ver {where}',
-      autos: 'carros usados',
-      motos: 'motos usadas',
-      celulares: 'celulares',
-      alquileres: 'aluguéis',
-      equipar: 'produtos para a casa',
-      super: 'preços de supermercado',
-    },
-  },
-})
+
+/** Each directory by the name the menu gives it. */
+const LABELS: Readonly<Record<DirectoryId, string>> = {
+  autos: 'nav.usedCars',
+  motos: 'nav.motosUsadas',
+  celulares: 'nav.celulares',
+  computadoras: 'nav.computadorasUsadas',
+  alquileres: 'nav.alquileres',
+  ventas: 'nav.propertySales',
+  terrenos: 'nav.landForSale',
+  equipar: 'nav.equiparProductos',
+  movilidad: 'nav.monopatines',
+  bicicletas: 'nav.bicicletasElectricas',
+  cortadoras: 'nav.cortadorasCesped',
+  solar: 'nav.panelesSolaresEquipos',
+  repuestos: 'nav.repuestosAutos',
+  super: 'nav.preciosSupermercado',
+}
 
 // Pure and deterministic, so /buscar renders the same links on the server and the client.
 const links = computed(() => directorySearchLinks(props.q, props.fromPath))
-
-function label(link: DirectoryLink): string {
-  const where = t(link.id)
-  if (link.kind === 'query') return t('query', { q: link.q, where })
-  if (link.kind === 'brand') return t('brand', { brand: link.brandLabel ?? '', where })
-  return t('browse', { where })
-}
 </script>
 
 <style scoped lang="scss">
@@ -97,12 +77,17 @@ function label(link: DirectoryLink): string {
 .search-directory-links__link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   // The theme's link token clears AA in both modes; `info` (teal #00897b) is 4.3:1 on white.
   color: rgb(var(--v-theme-link));
   font-size: var(--cu-font-list);
   text-decoration: none;
   overflow-wrap: anywhere;
+
+  b {
+    margin-right: 4px;
+    font-weight: 700;
+  }
 
   &:hover {
     text-decoration: var(--cu-link-hover, underline);

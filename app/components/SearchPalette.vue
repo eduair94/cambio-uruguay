@@ -110,10 +110,9 @@
             @activate="activeIndex = $event"
             @select="onSelect"
           />
-          <!-- A rescued typo can be the wrong page ("impreza" -> "Qué empresa abrir"): when the
-               words or the page name a directory, offer it too. Nothing on 'none'. -->
+          <!-- The adverts themselves, with the filters the words name. -->
           <SearchDirectoryLinks
-            v-if="isSuggestion"
+            v-if="search.directories.length"
             :q="query"
             :from-path="route.fullPath"
             @navigate="open = false"
@@ -138,10 +137,19 @@
           </NuxtLink>
         </template>
 
+        <!-- Pages of the database are still on their way: nothing can be called missing yet. -->
+        <div
+          v-else-if="placesPending && !search.directories.length"
+          class="search-palette__skeleton"
+        >
+          <div v-for="n in 3" :key="n" class="search-palette__skeleton-row" />
+        </div>
+
         <div v-else-if="!amountHit" class="search-palette__empty">
-          <VIcon size="32">mdi-magnify-close</VIcon>
-          <p>{{ $t('search.empty', { q: query }) }}</p>
-          <!-- The index has no car, motorbike or phone models; the directories do. -->
+          <template v-if="search.deadEnd">
+            <VIcon size="32">mdi-magnify-close</VIcon>
+            <p>{{ $t('search.empty', { q: query }) }}</p>
+          </template>
           <SearchDirectoryLinks :q="query" :from-path="route.fullPath" @navigate="open = false" />
           <NuxtLink
             class="search-palette__ask-ai"
@@ -170,7 +178,14 @@ import type { AmountHit } from '~/utils/searchIndex'
 import type { LiveGuideList } from '~/composables/useLiveContent'
 import { amountLabel } from '~/utils/convert'
 import type { CurrencyCode } from '~/utils/currencyPages'
-import { POPULAR, flattenResults, scoreDocs, type SearchDoc } from '~/utils/siteNav'
+import { POPULAR, flattenResults, type SearchDoc, type SearchResult } from '~/utils/siteNav'
+import {
+  SUGGEST_Q_MAX,
+  SUGGEST_Q_MIN,
+  placeResult,
+  siteSearch,
+  type PlaceRow,
+} from '~/utils/siteSearch'
 import { createDeadEndReporter } from '~/utils/searchDeadEnds'
 import { assistantLink } from '~/utils/assistantPrompt'
 
@@ -189,6 +204,8 @@ const route = useRoute()
 
 const RECENTS_KEY = 'cu_search_recents'
 const RECENTS_MAX = 5
+const PLACES_PAUSE_MS = 150
+const PLACES_TIMEOUT_MS = 3000
 
 interface RecentItem {
   id: string
@@ -215,9 +232,20 @@ const indexLoadFailed = ref(false)
  *  `immediate` open watcher, which resets it. */
 const deadEnds = createDeadEndReporter()
 
-const results = computed(() => (query.value ? scoreDocs(query.value, docs.value) : []))
+/** The pages of the database that answer `q`, as the server scored them. */
+const places = ref<{ q: string; results: SearchResult[] }>({ q: '', results: [] })
+const placesPending = computed(() => canAskPlaces(query.value) && places.value.q !== query.value)
+const search = computed(() =>
+  siteSearch(
+    query.value,
+    docs.value,
+    placesPending.value ? [] : places.value.results,
+    route.fullPath
+  )
+)
+const results = computed(() => search.value.results)
 const hasResults = computed(() => results.value.length > 0)
-const isSuggestion = computed(() => results.value.some(r => r.suggestion))
+const isSuggestion = computed(() => search.value.suggestion)
 
 /** Top 8 rows, strictly best-first, numbered in reading order. */
 const layout = computed(() => flattenResults(results.value, 8))
@@ -247,8 +275,9 @@ function askAi() {
 
 const liveMessage = computed(() => {
   if (!query.value) return ''
-  if (!hasResults.value && !amountHit.value) return t('search.noResultsAria')
-  const n = results.value.length
+  if (placesPending.value && !hasResults.value) return ''
+  if (search.value.deadEnd && !amountHit.value) return t('search.noResultsAria')
+  const n = results.value.length || search.value.directories.length
   return n === 1 ? t('search.oneResult') : t('search.resultsCount', { n })
 })
 
@@ -343,6 +372,35 @@ watch(query, q => {
   activeIndex.value = minIndex.value
 })
 
+function canAskPlaces(q: string): boolean {
+  const size = Array.from(q.trim()).length
+  return size >= SUGGEST_Q_MIN && size <= SUGGEST_Q_MAX
+}
+
+// Asked on a short pause in the typing. A late answer never replaces the one of what is written now,
+// and a failure is an empty answer: the pages the browser knows are already on screen.
+let placesTimer: ReturnType<typeof setTimeout> | undefined
+watch(query, q => {
+  clearTimeout(placesTimer)
+  if (!canAskPlaces(q)) return
+  placesTimer = setTimeout(async () => {
+    const { rows } = await $fetch<{ rows: PlaceRow[] }>('/api/site/suggest', {
+      query: { q: q.trim() },
+      timeout: PLACES_TIMEOUT_MS,
+      retry: 0,
+    }).catch(() => ({ rows: [] }))
+    if (q !== query.value) return
+    // The rows move when these arrive: a selection made with the arrows stays on its page.
+    const chosen = activeIndex.value > 0 ? flatDocs.value[activeIndex.value]?.id : undefined
+    places.value = { q, results: rows.map(placeResult) }
+    if (chosen)
+      activeIndex.value = Math.max(
+        0,
+        flatDocs.value.findIndex(d => d.id === chosen)
+      )
+  }, PLACES_PAUSE_MS)
+})
+
 // Same synthetic-mousemove guard the results list uses: a cursor resting over
 // this row must not re-select it on every re-render.
 let lastPinnedX = Number.NaN
@@ -393,6 +451,7 @@ function onKeydown(event: KeyboardEvent) {
       const doc = flatDocs.value[activeIndex.value]
       if (doc) onSelect(doc)
       else if (amountHit.value) selectAmount()
+      else if (search.value.directories[0]) go(search.value.directories[0].to)
       break
     }
     case 'Escape':
@@ -472,9 +531,9 @@ function selectAmount() {
 // loses nothing. Since 2026-11-20 the series counts distinct dead ends per opening, not pauses.
 // `search_term` is the parameter GA4 maps to its standard search-term dimension.
 let noResultTimer: ReturnType<typeof setTimeout> | undefined
-watch([query, hasResults, amountHit], () => {
+watch([query, () => search.value.deadEnd, placesPending, amountHit], () => {
   clearTimeout(noResultTimer)
-  if (!query.value || hasResults.value || amountHit.value) return
+  if (!query.value || !search.value.deadEnd || placesPending.value || amountHit.value) return
   noResultTimer = setTimeout(() => {
     const q = query.value
     if (deadEnds.shouldReport(q)) track('search_no_results', { q, search_term: q })
@@ -490,7 +549,10 @@ onMounted(() => {
   }
 })
 
-onUnmounted(() => clearTimeout(noResultTimer))
+onUnmounted(() => {
+  clearTimeout(noResultTimer)
+  clearTimeout(placesTimer)
+})
 </script>
 
 <style scoped lang="scss">

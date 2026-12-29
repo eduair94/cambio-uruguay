@@ -37,11 +37,7 @@
       </PageHead>
 
       <p v-if="query" class="text-body-2 text-medium-emphasis mb-4">
-        {{
-          results.length === 1
-            ? $t('search.oneResult')
-            : $t('search.resultsCount', { n: results.length })
-        }}
+        {{ answers === 1 ? $t('search.oneResult') : $t('search.resultsCount', { n: answers }) }}
       </p>
 
       <!-- "100 usd": the exact typed amount, linked to a page that really exists. -->
@@ -57,12 +53,11 @@
       </VCard>
 
       <p v-if="query && isSuggestion" class="text-body-1 mb-4">{{ $t('search.didYouMean') }}</p>
-      <!-- A rescued typo can be the wrong page ("impreza" -> "Qué empresa abrir"): when the words
-           name a directory, offer it too. Renders nothing when they name none. -->
-      <SearchDirectoryLinks v-if="query && isSuggestion" :q="query" variant="page" />
+      <!-- The adverts themselves, with the filters the words name. -->
+      <SearchDirectoryLinks v-if="search.directories.length" :q="query" variant="page" />
 
       <!-- Result pages are noindex, so the question in the link is never a crawlable URL family. -->
-      <p v-if="query && results.length" class="search-page__ask-ai mb-4">
+      <p v-if="query && answers" class="search-page__ask-ai mb-4">
         <NuxtLink :to="askAiTo" data-cta="search-ask-ai" @click="trackAskAi">
           <VIcon size="small">mdi-chat-processing-outline</VIcon>
           {{ $t('search.askAi', { q: query }) }}
@@ -72,14 +67,12 @@
       <SearchResults v-if="results.length" mode="links" :groups="groups" />
 
       <EmptyResults
-        v-else-if="query && !amountHit"
+        v-else-if="search.deadEnd && !amountHit"
         class="search-page__empty"
         art="busqueda"
         :title="$t('search.empty', { q: query })"
       >
         <template #actions>
-          <!-- The index has no car, motorbike or phone models; the directories do. -->
-          <SearchDirectoryLinks :q="query" variant="page" />
           <div class="cu-actions">
             <VBtn
               :to="askAiTo"
@@ -126,8 +119,16 @@
 </template>
 
 <script setup lang="ts">
-import { buildSearchIndex, parseAmountQuery } from '~/utils/searchIndex'
-import { POPULAR, buildResultGroups, scoreDocs, type SearchDoc } from '~/utils/siteNav'
+import { parseAmountQuery } from '~/utils/searchIndex'
+import { POPULAR, buildResultGroups, type SearchDoc } from '~/utils/siteNav'
+import {
+  SUGGEST_LIMIT_MAX,
+  SUGGEST_Q_MAX,
+  SUGGEST_Q_MIN,
+  placeResult,
+  siteSearch,
+  type PlaceRow,
+} from '~/utils/siteSearch'
 import { assistantLink } from '~/utils/assistantPrompt'
 
 const route = useRoute()
@@ -144,11 +145,33 @@ watch(query, q => {
 // The same pure functions the palette runs, executed during SSR: results land
 // in the HTML as crawlable anchors, and the two surfaces can never disagree.
 const liveGuides = await useLiveGuideList()
-const docs = computed(() =>
-  buildSearchIndex({ locale: locale.value, t, guides: liveGuides.value?.guides })
+const docs = useSearchDocs(() => liveGuides.value?.guides)
+// The pages of the database that answer it. Never holds the page: without them, the rest is shown.
+const { data: places } = await useAsyncData(
+  'search-places',
+  async (): Promise<{ q: string; rows: PlaceRow[] }> => {
+    const q = query.value
+    if (Array.from(q).length < SUGGEST_Q_MIN) return { q, rows: [] }
+    const { rows } = await $fetch<{ rows: PlaceRow[] }>('/api/site/suggest', {
+      query: { q: Array.from(q).slice(0, SUGGEST_Q_MAX).join(''), limit: SUGGEST_LIMIT_MAX },
+      timeout: 3000,
+      retry: 0,
+    }).catch(() => ({ rows: [] }))
+    return { q, rows }
+  },
+  { watch: [query], default: () => ({ q: '', rows: [] as PlaceRow[] }) }
 )
-const results = computed(() => (query.value ? scoreDocs(query.value, docs.value) : []))
-const isSuggestion = computed(() => results.value.some(r => r.suggestion))
+const search = computed(() =>
+  siteSearch(
+    query.value,
+    docs.value,
+    places.value.q === query.value ? places.value.rows.map(placeResult) : []
+  )
+)
+const results = computed(() => search.value.results)
+const isSuggestion = computed(() => search.value.suggestion)
+/** Pages, or the directories that answer when no page does. */
+const answers = computed(() => results.value.length || search.value.directories.length)
 const amountHit = computed(() => (query.value ? parseAmountQuery(query.value) : null))
 
 const groups = computed(() => buildResultGroups(results.value, 50).groups)
@@ -182,7 +205,7 @@ function trackResultsView() {
     })
 }
 onMounted(trackResultsView)
-watch(query, trackResultsView)
+watch(places, trackResultsView)
 
 // Result pages are infinite and thin, so they are noindex. The bare landing is
 // worth indexing — but go through @nuxtjs/robots rather than emitting the tag

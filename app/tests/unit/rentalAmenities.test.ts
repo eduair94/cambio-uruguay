@@ -109,10 +109,10 @@ describe('filtro de comodidades', () => {
     })
     const { filter } = buildRentalFilter(query, 10)
     const and = filter.$and as Array<Record<string, unknown>>
-    expect(and).toHaveLength(2)
-    expect(and[0]).toEqual(rentalAmenityConditions(['gimnasio'])[0])
-    expect(and[1]!.$expr).toBeDefined()
-    expect(Array.isArray(filter.$or)).toBe(true)
+    expect(and).toHaveLength(3)
+    expect(and[0]!.$or).toHaveLength(3)
+    expect(and[1]).toEqual(rentalAmenityConditions(['gimnasio'])[0])
+    expect(and[2]!.$expr).toBeDefined()
   })
 
   it('sin comodidades no agrega condiciones', () => {
