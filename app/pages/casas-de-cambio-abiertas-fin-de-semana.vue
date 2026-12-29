@@ -208,9 +208,10 @@ interface WeekendBranch extends BranchPage {
 const localePath = useLocalePath()
 const mapaPath = computed(() => localePath('/mapa'))
 
-const { data } = await useAsyncData('branch-directory-weekend', () =>
-  $fetch<{ branches: BranchPage[] }>('/api/branches')
+const { data, error } = await useAsyncData('branch-directory-weekend', () =>
+  $fetch<{ branches: BranchPage[] }>('/api/branches', { retry: 0 })
 )
+usePageUnavailable(!!error.value)
 
 const branches = computed<BranchPage[]>(() => data.value?.branches ?? [])
 const total = computed(() => branches.value.length)

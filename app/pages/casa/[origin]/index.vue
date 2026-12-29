@@ -423,12 +423,18 @@ interface CasaPageData {
    * (counter, eBROU, transfer). Four scalars per row, a handful of rows.
    */
   howRows: HowItWorksRow[]
+  /** Faltó una de las dos lecturas: la página sirve igual, pero no se guarda en el borde. */
+  incomplete: boolean
 }
 
 // SSR fetch: localData (for the casa's name/website/bcu/departments) + today's
 // quotes (for this casa's currency rates). Keyed by origin so each casa page is
 // cached independently.
-const { data, pending } = await useAsyncData<CasaPageData | null>(
+const {
+  data,
+  pending,
+  error: readError,
+} = await useAsyncData<CasaPageData | null>(
   () => `casa-${origin.value}`,
   async () => {
     const casaOrigin = origin.value
@@ -442,7 +448,10 @@ const { data, pending } = await useAsyncData<CasaPageData | null>(
     const rows = (result?.exchangeData ?? []) as ExchangeRate[]
 
     const entry = localData[casaOrigin]
-    if (!entry) return null
+    if (!entry) {
+      if (!result?.error) return null
+      throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible' })
+    }
 
     const ownBranches = (directory?.branches ?? []).filter(branch => branch.origin === casaOrigin)
     // Match the destination's directory requirement. Missing enrichment must
@@ -481,9 +490,18 @@ const { data, pending } = await useAsyncData<CasaPageData | null>(
       howRows: rows
         .filter(row => row.origin === casaOrigin && row.code === 'USD')
         .map(row => ({ code: row.code, type: row.type, buy: row.buy, sell: row.sell })),
+      incomplete: Boolean(result?.error) || !directory,
     }
   }
 )
+
+// Una lectura que falló es un 503: un 404 le dice a Google que saque la página.
+if (readError.value) {
+  usePageUnavailable(true)
+  throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible', fatal: true })
+}
+
+usePageUnavailable(Boolean(data.value?.incomplete), { keepStatus: true })
 
 // The `validate` hook 404s unknown origins before this renders; belt-and-suspenders
 // fallback that keeps the SSR error-path render empty.

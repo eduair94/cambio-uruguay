@@ -367,7 +367,9 @@ interface BranchDirectory {
 definePageMeta({
   validate: async route => {
     try {
-      const directory = await $fetch<{ branches: Array<{ slug: string }> }>('/api/branches')
+      const directory = await $fetch<{ branches: Array<{ slug: string }> }>('/api/branches', {
+        retry: 0,
+      })
       return (directory?.branches ?? []).some(
         branch => branch.slug === String(route.params.slug ?? '')
       )
@@ -401,9 +403,9 @@ const slug = computed(() => String(route.params.slug ?? ''))
 // La clave del caché lleva el slug porque el contenido ahora depende de él. Con la clave compartida
 // —que /sucursal y /sucursal/<slug> usaban igual— la segunda página renderizada en el mismo proceso
 // se habría quedado con el recorte de la primera.
-const { data: directory } = await useAsyncData(
+const { data: directory, error: directoryError } = await useAsyncData(
   `branch-directory-${route.params.slug}`,
-  () => $fetch<BranchDirectory>('/api/branches'),
+  () => $fetch<BranchDirectory>('/api/branches', { retry: 0 }),
   {
     transform: (all: BranchDirectory): BranchDirectory => {
       const wanted = String(route.params.slug ?? '')
@@ -429,8 +431,14 @@ const branch = computed(() => {
   return found ? { ...found, deptSlugValue: deptSlug(found.dept) } : null
 })
 
-// Unknown slug (or an upstream outage that emptied the feed) must 404 rather
-// than render an empty shell that Google would index as a soft 404.
+// Una lectura que falló es un 503: un 404 le dice a Google que saque la página.
+if (directoryError.value) {
+  usePageUnavailable(true)
+  throw createError({ statusCode: 503, statusMessage: 'Servicio no disponible', fatal: true })
+}
+
+// Unknown slug must 404 rather than render an empty shell that Google would
+// index as a soft 404.
 if (!branch.value) {
   throw createError({ statusCode: 404, statusMessage: 'Sucursal no encontrada' })
 }

@@ -297,7 +297,7 @@ definePageMeta({
       const directory = await $fetch<{
         branches: Array<{ origin: string; dept: string }>
         casas: Record<string, unknown>
-      }>('/api/branches')
+      }>('/api/branches', { retry: 0 })
       if (!directory?.casas?.[origin]) return false
 
       const location = route.params.location
@@ -356,9 +356,9 @@ const location = route.params.location as string | undefined
 // La clave del caché incluye el origen porque el contenido ahora depende de él; con la clave
 // compartida, la segunda casa renderizada en el mismo proceso se habría quedado con el recorte de
 // la primera.
-const { data: directory } = await useAsyncData(
+const { data: directory, error: directoryError } = await useAsyncData(
   `branch-directory-${origin}`,
-  () => $fetch<BranchDirectory>('/api/branches'),
+  () => $fetch<BranchDirectory>('/api/branches', { retry: 0 }),
   {
     transform: (all: BranchDirectory): BranchDirectory => ({
       branches: (all?.branches ?? []).filter(branch => branch.origin === origin),
@@ -367,6 +367,7 @@ const { data: directory } = await useAsyncData(
     }),
   }
 )
+usePageUnavailable(!!directoryError.value)
 
 /**
  * Display name of the casa, from `localData` rather than the URL.
