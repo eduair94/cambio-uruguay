@@ -43,6 +43,19 @@ describe("tecnología: rows", () => {
     expect(withoutQuadGuesses(consoles)).toEqual(consoles);
   });
 
+  it("hides a big quad whose dollars Facebook filed as pesos, and keeps the cheap small ones", () => {
+    const quad = (title: string, price: number, currency: "UYU" | "USD" = "UYU") =>
+      enrichTecnologiaRow(
+        row({ category: "cuatriciclo", variant: "cuatriciclo", title, price, currency, priceUyu: currency === "USD" ? price * USD : price }),
+        USD
+      )?.suspect;
+    expect(quad("CUATRICICLO CF MOTO 850", 11_800)).toBe(true);
+    expect(quad("Vendo o permuto CAN AM Renegade 1000 4x4, precio en dólares", 23_000)).toBe(true);
+    expect(quad("Cuatriciclo 125 cc sin empadronar", 15_000)).toBe(false);
+    expect(quad("Yamaha Raptor 350", 6_500, "USD")).toBe(false);
+    expect(quad("Cuatriciclo UTV 550cc", 451_500)).toBe(false);
+  });
+
   it("adds the model, the brand it settles and what the title says", () => {
     expect(enrichTecnologiaRow(row(), USD)).toMatchObject({
       model: "playstation-5-slim-digital",
