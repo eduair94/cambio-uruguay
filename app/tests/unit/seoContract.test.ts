@@ -70,6 +70,14 @@ const PROGRAMMATIC_PAGES: Array<{ file: string; sitemapMarker: string }> = [
     file: 'tarjetas-de-debito-uruguay/[tarjeta].vue',
     sitemapMarker: '`/tarjetas-de-debito-uruguay/${slug}`',
   },
+  {
+    file: 'mejores-garantias-de-alquiler-uruguay/index.vue',
+    sitemapMarker: '/mejores-garantias-de-alquiler-uruguay',
+  },
+  {
+    file: 'mejores-garantias-de-alquiler-uruguay/[garantia].vue',
+    sitemapMarker: '`/mejores-garantias-de-alquiler-uruguay/${slug}`',
+  },
   // «Cómo sacar la tarjeta X»: una guía por ficha de tarjeta, y su índice.
   { file: 'como-sacar-tarjeta/index.vue', sitemapMarker: '/como-sacar-tarjeta' },
   {

@@ -249,7 +249,7 @@ definePageMeta({
 const RENTALS_PATH = '/alquileres-uruguay'
 const SITE = 'https://cambio-uruguay.com'
 const GUIDES = [
-  { to: '/garantia-de-alquiler-uruguay', label: 'Garantías de alquiler: cuál conviene' },
+  { to: '/mejores-garantias-de-alquiler-uruguay', label: 'Garantías de alquiler: cuál conviene' },
   { to: '/guias/deposito-de-alquiler-uruguay', label: 'Depósito de alquiler' },
   { to: '/primer-alquiler-uruguay', label: 'Tu primer alquiler' },
   { to: '/contrato-de-alquiler-uruguay', label: 'Qué revisar antes de firmar' },

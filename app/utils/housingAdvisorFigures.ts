@@ -20,18 +20,18 @@ const GUARANTEES_GUIDE = 'https://cambio-uruguay.com/guias/garantias-de-alquiler
 const MORTGAGE_GUIDE = 'https://cambio-uruguay.com/guias/credito-hipotecario-uruguay'
 
 export const HOUSING_GUARANTEE_CAPS = {
-  /** Contaduría General de la Nación: hasta el 40 % del sueldo, jubilación o pensión nominal. */
-  contaduria: 0.4,
+  /** Contaduría General de la Nación: hasta el 50 % del sueldo nominal (MEF, 30/10/2026). */
+  contaduria: 0.5,
   /** ANDA: hasta el 40 % del ingreso nominal. */
   anda: 0.4,
   /** Mapfre: el alquiler no puede pasar del 30 % de los ingresos declarados (suma hasta 5 personas). */
   mapfre: 0.3,
   figure: {
     value: 0.4,
-    asOf: '2026-09-15',
+    asOf: '2026-12-29',
     source: 'Contaduría General de la Nación, ANDA y Mapfre, según la guía de garantías del sitio',
     sourceUrl: GUARANTEES_GUIDE,
-    note: 'Contaduría y ANDA aceptan un alquiler de hasta el 40 % del ingreso nominal; Mapfre, hasta el 30 % de los ingresos declarados, y deja sumar los de hasta cinco personas.',
+    note: 'Contaduría acepta un alquiler de hasta el 50 % del ingreso nominal; ANDA, hasta el 40 %; Mapfre, hasta el 30 % de los ingresos declarados, y deja sumar los de hasta cinco personas.',
   } satisfies TransportFigure,
 } as const
 
@@ -147,8 +147,8 @@ export const HOUSING_ADVISOR_CHECKLIST: readonly HousingAdvisorCheck[] = Object.
   {
     title: 'Si alquilás: primero la garantía, después el apartamento',
     detail:
-      'Contaduría y ANDA aceptan un alquiler de hasta el 40 % de tu ingreso nominal y Mapfre hasta el 30 %. Sabiendo cuál te aceptan sabés hasta cuánto buscar, y algunas aprobaciones duran semanas.',
-    url: '/garantia-de-alquiler-uruguay',
+      'Contaduría acepta un alquiler de hasta el 50 % de tu ingreso nominal, ANDA hasta el 40 % y Mapfre hasta el 30 %. Sabiendo cuál te aceptan sabés hasta cuánto buscar, y algunas aprobaciones duran semanas.',
+    url: '/mejores-garantias-de-alquiler-uruguay',
     label: 'Comparar garantías',
   },
   {
@@ -199,7 +199,7 @@ export const HOUSING_ADVISOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'cuanto-ganar-alquilar',
     question: '¿Cuánto tengo que ganar para alquilar?',
     answer:
-      'Lo decide la garantía. La Contaduría General de la Nación y ANDA aceptan un alquiler de hasta el 40 % del ingreso nominal; Mapfre, hasta el 30 % de los ingresos declarados, y deja sumar los de hasta cinco personas. Con $ 80.000 de ingreso eso es un alquiler de hasta $ 32.000 con Contaduría o ANDA y de $ 24.000 con Mapfre.',
+      'Lo decide la garantía. La Contaduría General de la Nación acepta un alquiler de hasta el 50 % del ingreso nominal; ANDA, hasta el 40 %; Mapfre, hasta el 30 % de los ingresos declarados, y deja sumar los de hasta cinco personas. Con $ 80.000 de ingreso eso es un alquiler de hasta $ 40.000 con Contaduría, $ 32.000 con ANDA y $ 24.000 con Mapfre.',
   },
   {
     id: 'cuanto-necesito-comprar',

@@ -1,8 +1,9 @@
-// URL slugs for the three per-entity page families:
+// URL slugs for the per-entity page families:
 //
 //   /couriers-uruguay/<courier>             one page per courier in utils/courierShipping.ts
 //   /tarjetas-de-credito-uruguay/<programa> one page per programme in utils/cardRewards.ts
 //   /tarjetas-de-debito-uruguay/<tarjeta>   one page per card in utils/debitCards.ts
+//   /mejores-garantias-de-alquiler-uruguay/<garantia> one per guarantee in utils/rentGuarantees.ts
 //
 // IMPORT-FREE on purpose. The index pages link every row to its detail page, the route guards
 // resolve a slug and the sitemap lists every URL, and none of them needs a catalogue to know which
@@ -19,13 +20,15 @@
 // `oca-oca-blue` is the Metraje, so it lives at `oca-metraje`. Once published a slug is a URL:
 // never rename one.
 
-/** The three families, keyed like their `/comparativas/<familia>` counterparts. */
-export type EntityPageFamily = 'couriers' | 'tarjetas-de-credito' | 'tarjetas-de-debito'
+/** The families; the first three are keyed like their `/comparativas/<familia>` counterparts. */
+export type EntityPageFamily =
+  'couriers' | 'tarjetas-de-credito' | 'tarjetas-de-debito' | 'garantias-de-alquiler'
 
 export const ENTITY_PAGE_FAMILIES: readonly EntityPageFamily[] = Object.freeze([
   'couriers',
   'tarjetas-de-credito',
   'tarjetas-de-debito',
+  'garantias-de-alquiler',
 ])
 
 /** Courier id in `utils/courierShipping.ts` → URL slug. */
@@ -45,6 +48,23 @@ export const COURIER_PAGE_SLUGS: Readonly<Record<string, string>> = Object.freez
   glic: 'glic',
   'miami-box': 'miami-box',
   exur: 'exur',
+})
+
+/** Guarantee id in `utils/rentGuarantees.ts` → URL slug. */
+export const RENT_GUARANTEE_PAGE_SLUGS: Readonly<Record<string, string>> = Object.freeze({
+  cgn: 'contaduria',
+  anda: 'anda',
+  porto: 'porto-seguro',
+  sura: 'sura',
+  mapfre: 'mapfre',
+  sbi: 'sbi-seguros',
+  sancor: 'sancor-seguros',
+  bse: 'bse',
+  surco: 'surco-seguros',
+  zurich: 'zurich-santander',
+  'san-cristobal': 'san-cristobal',
+  fideciu: 'fideciu',
+  fga: 'fondo-de-garantia-de-alquiler',
 })
 
 /** Programme id in `utils/cardRewards.ts` → URL slug. */
@@ -112,6 +132,11 @@ export const ENTITY_PAGE_ROUTES: Readonly<Record<EntityPageFamily, EntityPageRou
       label: 'Tarjetas de débito en Uruguay',
       slugs: DEBIT_CARD_PAGE_SLUGS,
     },
+    'garantias-de-alquiler': {
+      index: '/mejores-garantias-de-alquiler-uruguay',
+      label: 'Mejores garantías de alquiler',
+      slugs: RENT_GUARANTEE_PAGE_SLUGS,
+    },
   })
 
 /** Detail-page path for a catalogue id, or `undefined` when the id has no page. */
@@ -156,6 +181,11 @@ export function cardProgramPagePath(id: string): string | undefined {
 /** `/tarjetas-de-debito-uruguay/<slug>` for a debit-card id. */
 export function debitCardPagePath(id: string): string | undefined {
   return entityPagePath('tarjetas-de-debito', id)
+}
+
+/** `/mejores-garantias-de-alquiler-uruguay/<slug>` for a guarantee id. */
+export function rentGuaranteePagePath(id: string): string | undefined {
+  return entityPagePath('garantias-de-alquiler', id)
 }
 
 // «Cómo sacar la tarjeta X»: one guide per card that has a ficha, at the ficha's own slug

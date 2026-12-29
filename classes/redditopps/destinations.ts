@@ -60,11 +60,11 @@ export const DESTINATIONS: readonly Destination[] = Object.freeze([
     ],
   },
   {
-    path: "/garantia-de-alquiler-uruguay",
-    title: "Garantías de alquiler",
+    path: "/mejores-garantias-de-alquiler-uruguay",
+    title: "Mejores garantías de alquiler",
     family: "alquileres",
     describe:
-      "Compara las garantías para alquilar en Uruguay (ANDA, Contaduría, seguros de fianza, depósito en BHU): costo, requisitos y qué pide cada una.",
+      "Tier list de trece garantías para alquilar (Porto, SURA, Mapfre, BSE, SBI, Sancor, ANDA, Contaduría…): cuánto cuesta cada una para un alquiler dado, qué sueldo pide, cuántos avisos la aceptan, cómo se rescinde y qué cuenta la gente.",
     patterns: [
       /\bgarantia\b.{0,40}\b(alquiler|alquilar|anda|cgn|contaduria|porto|sura|mapfre|deposito|bhu)\b/,
       /\b(anda|contaduria general|cgn)\b.{0,30}\bgarantia\b/,

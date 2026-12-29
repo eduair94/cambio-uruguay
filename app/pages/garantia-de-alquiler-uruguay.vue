@@ -48,8 +48,11 @@
     <!-- La comparación -->
     <h2 class="cu-block-title mb-2">Las cinco opciones, comparadas</h2>
     <p class="text-body-2 text-medium-emphasis mb-3">
-      Un guion significa que el emisor no publica esa cifra. Las garantías privadas cotizan caso a
-      caso y no publican precio, así que acá tampoco hay uno inventado.
+      Un guion significa que el emisor no publica esa cifra. ¿Buscás una aseguradora? En
+      <NuxtLink :to="localePath('/mejores-garantias-de-alquiler-uruguay')" class="cu-link"
+        >las mejores garantías de alquiler</NuxtLink
+      >
+      están Porto, SURA, Mapfre y las demás, con el precio para tu alquiler.
     </p>
     <div class="table-wrap mb-6">
       <VTable density="comfortable" class="cu-mobile-cards">
@@ -167,8 +170,7 @@
     <h2 class="cu-block-title mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2">
       Cada cifra de esta página está leída de la fuente oficial del programa. Última lectura:
-      {{ verifiedAt }}. Lo que el emisor no publica queda como un guion: ninguna garantía privada
-      publica su precio y acá no hay ninguno estimado.
+      {{ verifiedAt }}. Lo que el emisor no publica queda como un guion.
     </p>
     <ul class="sources mb-6">
       <li v-for="src in RENTAL_GUARANTEE_SOURCES" :key="src.url">
@@ -178,6 +180,9 @@
 
     <h2 class="cu-block-title mb-4">Seguir leyendo</h2>
     <div class="d-flex flex-wrap ga-3 mb-4">
+      <NuxtLink :to="localePath('/mejores-garantias-de-alquiler-uruguay')" class="cu-link">
+        Cuál garantía conviene
+      </NuxtLink>
       <NuxtLink :to="localePath('/primer-alquiler-uruguay')" class="cu-link">
         Guía del primer alquiler
       </NuxtLink>
@@ -202,8 +207,6 @@ import { computed } from 'vue'
 import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
 import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
 import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
-import type { ExchangeRate } from '~/types/api'
-import { currentIndicatorValue, indicatorFromSlug } from '~/utils/indicators'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   GUARANTEE_OPTIONS,
@@ -217,22 +220,8 @@ import {
 } from '~/utils/rentalGuarantee'
 
 const localePath = useLocalePath()
-const { getProcessedExchangeData } = useApiService()
-const ur = indicatorFromSlug('unidad-reajustable')!
-
-// Mismo recaudo que /elecciones-bps-2026: `currentIndicatorValue` nunca devuelve null (cae al
-// `referenceValue` estático del catálogo), así que la guarda de "vino viva" se hace ACÁ, mirando
-// las filas crudas. Sin UR viva la página muestra los topes sólo en UR y lo dice.
-const { data: urValue } = await useAsyncData('garantia-alquiler-ur', async () => {
-  const result = await getProcessedExchangeData('')
-  const rows = (result?.exchangeData ?? []) as ExchangeRate[]
-  const live = rows.some(
-    r =>
-      r.code === ur.code &&
-      ((typeof r.sell === 'number' && r.sell > 0) || (typeof r.buy === 'number' && r.buy > 0))
-  )
-  return live ? currentIndicatorValue(rows, ur) : null
-})
+// Sin UR viva la página muestra los topes sólo en UR y lo dice (ver composables/useUrToday.ts).
+const urValue = await useUrToday()
 
 const urKnown = computed(() => urValue.value != null)
 

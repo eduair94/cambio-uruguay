@@ -779,6 +779,11 @@ const hubs: readonly GuideHub[] = [
           'La lista para la visita, el inventario, las cláusulas que no valen y quién paga cada arreglo.',
         to: '/contrato-de-alquiler-uruguay',
       },
+      {
+        label: 'Mejores garantías de alquiler',
+        description: 'Trece garantías puntuadas por precio, requisitos, aceptación y cómo se sale.',
+        to: '/mejores-garantias-de-alquiler-uruguay',
+      },
     ],
     terms: ['ipc', 'unidad-reajustable', 'ui', 'inflacion'],
     relatedHubs: ['comprar-vivienda-uruguay', 'deudas-y-credito-uruguay'],

@@ -1,0 +1,170 @@
+<template>
+  <ContentPage v-if="page" :page="page.meta">
+    <template #after>
+      <StatRow :stats="stats" />
+    </template>
+
+    <PageSection id="cuanto-cuesta" title="Cuánto cuesta y cuánto sueldo pide" free>
+      <RentGuaranteesCost :item="page.guarantee" />
+    </PageSection>
+
+    <PageSection id="a-favor-y-en-contra" title="A favor y en contra" free>
+      <div class="guarantee-pair">
+        <SurfaceCard stretch>
+          <h3 class="text-subtitle-1 font-weight-bold mb-2">A favor</h3>
+          <BulletList :items="page.copy.pros" />
+        </SurfaceCard>
+        <SurfaceCard stretch>
+          <h3 class="text-subtitle-1 font-weight-bold mb-2">En contra</h3>
+          <BulletList :items="page.copy.cons" />
+        </SurfaceCard>
+      </div>
+      <p class="mt-4 mb-0">
+        <strong>Para quién:</strong> <span>{{ page.copy.bestFor }}</span>
+      </p>
+    </PageSection>
+
+    <PageSection id="requisitos" title="Qué te piden">
+      <FactTable
+        :headers="[
+          { key: 'who', title: 'Si sos' },
+          { key: 'what', title: 'Te piden', prose: true },
+        ]"
+        :items="page.copy.requirements"
+        caption="Requisitos según tu trabajo"
+      />
+    </PageSection>
+
+    <PageSection
+      id="que-cubre"
+      title="Qué le cubre al dueño"
+      intro="Sirve para convencerlo. Lo que la garantía pague por vos, después te lo reclama."
+    >
+      <BulletList :items="page.copy.covers" />
+    </PageSection>
+
+    <PageSection id="como-irte" title="Cómo irte sin que te sigan cobrando">
+      <StepList :steps="page.copy.leaving" />
+    </PageSection>
+
+    <PageSection id="que-dice-la-gente" title="Qué cuenta la gente">
+      <p v-if="page.opinions">
+        <span>{{ page.opinions }}</span>
+        <span>personas opinaron en Reddit, sin contar dueños:</span>
+        <strong>{{ page.guarantee.reddit.positive }}</strong> <span>a favor,</span>
+        <strong>{{ page.guarantee.reddit.negative }}</strong> <span>en contra y</span>
+        <strong>{{ page.guarantee.reddit.mixed }}</strong> <span>con un poco de todo.</span>
+      </p>
+      <p v-else>No encontramos opiniones de inquilinos en Reddit sobre esta garantía.</p>
+      <p v-if="page.guarantee.google">
+        <span>Su oficina en Google tiene</span>
+        <strong>{{ formatRating(page.guarantee.google.rating) }}</strong>
+        <span>estrellas, con</span> <span>{{ formatNumberEs(page.guarantee.google.count) }}</span>
+        <span>opiniones por todos sus servicios.</span>
+      </p>
+      <BulletList v-if="page.copy.says.length">
+        <li v-for="item in page.copy.says" :key="item.thread + item.date">
+          <span>{{ item.text }}</span>
+          {{ ' ' }}
+          <a :href="item.thread" target="_blank" rel="noopener noreferrer nofollow">{{
+            monthLabel(item.date)
+          }}</a>
+        </li>
+      </BulletList>
+    </PageSection>
+
+    <PageSection id="puntaje" title="De dónde sale el puntaje" free>
+      <RentGuaranteesBars :rows="scoreRows" :max="100" />
+    </PageSection>
+
+    <PageSection id="otras" title="Otras para comparar" free>
+      <RankingTierBoard :items="siblings" aria-label="Otras garantías parecidas" hide-empty />
+    </PageSection>
+  </ContentPage>
+</template>
+
+<script setup lang="ts">
+import { formatNumberEs, formatRating } from '~/utils/entityPages'
+import { entityIdForSlug, rentGuaranteePagePath } from '~/utils/entityPageSlugs'
+import { guaranteePage, percent, pesos } from '~/utils/rentGuaranteeRanking'
+import {
+  DEFAULT_RENT,
+  GUARANTEE_RUBRIC,
+  RENT_GUARANTEES,
+  incomeNeeded,
+  yearlyCost,
+} from '~/utils/rentGuarantees'
+
+definePageMeta({
+  validate: route =>
+    Boolean(entityIdForSlug('garantias-de-alquiler', String(route.params.garantia ?? ''))),
+})
+
+const localePath = useLocalePath()
+const route = useRoute()
+const page = computed(() => guaranteePage(String(route.params.garantia ?? '')))
+if (!page.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Garantía no encontrada' })
+}
+
+const stats = computed(() => {
+  const item = page.value?.guarantee
+  if (!item) return []
+  const cost = yearlyCost(item, DEFAULT_RENT)
+  const needed = incomeNeeded(item, DEFAULT_RENT)
+  return [
+    {
+      label: 'Puntaje',
+      value: `${item.score} de 100`,
+      note: `Tier ${item.tier}, puesto ${item.rank} de ${RENT_GUARANTEES.length}`,
+    },
+    {
+      label: 'Precio por año',
+      value: cost === null ? 'Sin dato' : pesos(cost),
+      note: `Para un alquiler de ${pesos(DEFAULT_RENT)}`,
+    },
+    {
+      label: 'Sueldo que pide',
+      value: needed === null ? 'Sin dato' : pesos(needed),
+      note: item.income.base === 'nominal' ? 'Nominal' : 'Líquido',
+    },
+    {
+      label: 'Avisos que la nombran',
+      value: percent(item.adShare),
+      note: 'De los que dicen qué garantía toman',
+    },
+  ]
+})
+
+const scoreRows = computed(() =>
+  GUARANTEE_RUBRIC.map(row => ({
+    label: row.label,
+    note: row.what,
+    value: page.value?.guarantee.scores[row.id] ?? 0,
+    text: String(page.value?.guarantee.scores[row.id] ?? 0),
+  }))
+)
+const siblings = computed(() =>
+  (page.value?.siblings ?? []).map(item => ({
+    id: item.id,
+    name: item.name,
+    score: item.score,
+    href: localePath(rentGuaranteePagePath(item.id)!),
+  }))
+)
+
+const monthLabel = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('es-UY', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+</script>
+
+<style scoped>
+.guarantee-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--cu-space-4);
+}
+</style>

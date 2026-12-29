@@ -955,6 +955,11 @@ useHead(() => ({
               <dd :class="{ 'is-empty': fact.empty }">{{ fact.value }}</dd>
             </div>
           </dl>
+          <p class="mt-3 mb-0">
+            <NuxtLink :to="localePath('/mejores-garantias-de-alquiler-uruguay')" class="cu-link">
+              {{ t('guaranteeCompare') }}
+            </NuxtLink>
+          </p>
           <p v-if="selectedOffer.details?.guaranteeText" class="rental-page__quote">
             <strong>{{ t('guaranteeText') }}:</strong> {{ selectedOffer.details.guaranteeText }}
           </p>

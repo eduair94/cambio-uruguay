@@ -797,6 +797,8 @@ export const CONTENIDO_PATHS = new Set([
   "/comprar-en-dolares-con-tarjeta-uruguay",
   // 2026-12-27: página nueva, clasificada en el mismo commit que la publica.
   "/comparar-autos-electricos-uruguay",
+  // 2026-12-29: página nueva, clasificada en el mismo commit que la publica.
+  "/mejores-garantias-de-alquiler-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

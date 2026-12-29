@@ -2532,6 +2532,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'checklist alquiler',
         ],
       },
+      {
+        to: '/mejores-garantias-de-alquiler-uruguay',
+        labelKey: 'nav.rentGuaranteeRanking',
+        icon: 'mdi-shield-home-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'mejor garantia de alquiler',
+          'aseguradoras de alquiler',
+          'seguro de alquiler',
+          'porto seguro o anda',
+          'garantia sura',
+          'garantia mapfre',
+          'tier list garantias de alquiler',
+        ],
+      },
     ],
   },
   {
@@ -6894,6 +6910,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'couriers-uruguay/[courier]': 'imports',
   'tarjetas-de-credito-uruguay/[programa]': 'banking',
   'tarjetas-de-debito-uruguay/[tarjeta]': 'banking',
+  // Una ficha por garantía de alquiler (Porto, ANDA, Contaduría…), con el mismo mapa de slugs.
+  'mejores-garantias-de-alquiler-uruguay/[garantia]': 'housing',
   // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug (utils/entityPageSlugs.ts).
   'como-sacar-tarjeta/[tarjeta]': 'banking',
   // Una página por app de dinero: el mapa puro es utils/moneyAppPageSlugs.ts; cuelga del directorio.

@@ -11,9 +11,8 @@
 // UR y se dice que falta el dato — nunca un peso inventado ni un valor de UR congelado en el código.
 //
 // Todas las cifras de acá salen de la fuente oficial de cada programa, leídas el
-// {@link RENTAL_GUARANTEE_VERIFIED_AT}. Las garantías privadas NO publican precio (se cotiza caso a
-// caso), así que esta página tampoco lo publica: se listan los requisitos que sí están publicados y
-// se enlaza al simulador del emisor.
+// {@link RENTAL_GUARANTEE_VERIFIED_AT}. Las aseguradoras no van acá: cuáles son, cuánto cuesta cada una
+// y cuál conviene es `/mejores-garantias-de-alquiler-uruguay` (`rentGuarantees.ts`).
 
 import type { FaqItem } from './faqAnswers'
 
@@ -69,7 +68,7 @@ export const GUARANTEE_OPTIONS: readonly GuaranteeOption[] = [
     issuer: 'estado',
     who: 'Funcionarios públicos, empleados de empresas privadas inscriptas en el registro del SGA, jubilados y pensionistas.',
     maxRentUr: null,
-    maxRentNote: 'La CGN no publica un tope de alquiler en su trámite.',
+    maxRentNote: 'No hay un tope en UR: hasta el 50 % del sueldo nominal.',
     monthlyFeePct: 3,
     depositPct: null,
     requirements: [
@@ -283,7 +282,16 @@ export const RENTAL_GUARANTEE_FAQ: readonly FaqItem[] = [
     id: 'privadas',
     question: '¿Cuánto cuesta una garantía privada?',
     answer:
-      'No lo publican: las garantías privadas se cotizan caso a caso según el alquiler, el plazo y el perfil del inquilino, así que acá no vas a encontrar un precio. Lo que sí está publicado son los requisitos. En ANDA, por ejemplo, hay que ser socio, se piden 4 meses de antigüedad en la actividad privada, los pasivos no necesitan antigüedad, y el alquiler garantizado puede llegar al 40 % del ingreso nominal.',
+      'Un año cuesta entre la mitad y tres cuartos de un mes de alquiler.\n' +
+      '- SBI: 50 % de un mes, según su simulador.\n' +
+      '- Sancor: 65 %, con IVA.\n' +
+      '- Porto Seguro: 72 %, según su simulador.\n' +
+      '- ANDA: 3 % del alquiler por mes más la cuota de socio.\n' +
+      'SURA, Mapfre y otras no publican el precio: hay que pedir cotización.',
+    link: {
+      label: 'Compararlas para tu alquiler',
+      to: '/mejores-garantias-de-alquiler-uruguay',
+    },
   },
   {
     id: 'dos-garantias',

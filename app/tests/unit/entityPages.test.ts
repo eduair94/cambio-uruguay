@@ -49,6 +49,7 @@ import {
   scoreSummary,
   uniqueSources,
 } from '../../utils/entityPages'
+import { RENT_GUARANTEES } from '../../utils/rentGuarantees'
 import { DYNAMIC_ROUTE_KEYS } from '../../utils/siteNav'
 
 const APP = join(__dirname, '..', '..')
@@ -60,6 +61,7 @@ const CATALOGUE_IDS: Record<EntityPageFamily, string[]> = {
   couriers: COURIERS.map(courier => courier.id),
   'tarjetas-de-credito': CARD_PROGRAMS.map(program => program.id),
   'tarjetas-de-debito': DEBIT_CARDS.map(card => card.id),
+  'garantias-de-alquiler': RENT_GUARANTEES.map(item => item.id),
 }
 
 /**
@@ -85,6 +87,12 @@ const FAMILY_FILES: Record<
     param: 'tarjeta',
     linker: 'debitCardPagePath',
     row: 'components/debitCards/Ficha.vue',
+  },
+  'garantias-de-alquiler': {
+    detail: 'mejores-garantias-de-alquiler-uruguay/[garantia].vue',
+    param: 'garantia',
+    linker: 'rentGuaranteePagePath',
+    row: 'components/rentGuarantees/Ranking.vue',
   },
 }
 

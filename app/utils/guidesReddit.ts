@@ -744,9 +744,9 @@ export const redditGuides: readonly Guide[] = [
     slug: 'garantias-de-alquiler-uruguay',
     title: 'Garantía de alquiler: 3 % mensual o prima',
     description:
-      'Comparativa: las garantías de retención (Contaduría, ANDA, fondo estatal) cobran 3 % mensual y las aseguradoras no publican la prima. Topes del 30 al 40 %.',
+      'Contaduría, ANDA y el fondo estatal cobran 3 % mensual; las aseguradoras, del 50 al 72 % de un mes por año. Topes del 30 al 50 % del sueldo.',
     tag: 'GARANTÍAS',
-    updatedAt: '2026-09-15',
+    updatedAt: '2026-12-29',
     sections: [
       {
         heading: 'Qué es una garantía y por qué te la piden',
@@ -765,7 +765,13 @@ export const redditGuides: readonly Guide[] = [
             text: 'Qué garantía podés usar no lo elegís del todo: cada una pide un tipo de ingreso y una antigüedad mínima, y pone un tope al alquiler que te garantiza, atado a lo que ganás.',
           },
         ],
-        links: [{ label: 'El depósito de alquiler', to: '/guias/deposito-de-alquiler-uruguay' }],
+        links: [
+          {
+            label: 'Cuál conviene, para tu alquiler y tu sueldo',
+            to: '/mejores-garantias-de-alquiler-uruguay',
+          },
+          { label: 'El depósito de alquiler', to: '/guias/deposito-de-alquiler-uruguay' },
+        ],
       },
       {
         heading: 'La comparativa, en una tabla',
@@ -784,7 +790,8 @@ export const redditGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Cobran el 3 %:** la Contaduría, ANDA y el fondo del Ministerio. En los dos programas estatales se cobra a cada parte.',
-              '**No publican su precio:** FIDECIU no informa su porcentaje, y las tres aseguradoras te mandan al cotizador.',
+              '**Tiene simulador público:** Porto Seguro. En diciembre de 2026 daba el 72 % de un mes de alquiler por año.',
+              '**No publican su precio:** FIDECIU, Sura y Mapfre. Hay que pedir cotización.',
             ],
           },
         ],
@@ -794,7 +801,7 @@ export const redditGuides: readonly Guide[] = [
             [
               'Contaduría (SGA)',
               '3 % del alquiler a cada parte, más retención de IRPF salvo exoneración',
-              'hasta el 40 % del sueldo o pasividad nominal',
+              'hasta el 50 % del sueldo o pasividad nominal',
               'públicos con 6 meses, privados de empresas inscriptas en el SGA con 6 meses, jubilados',
               'no publica el plazo',
             ],
@@ -807,8 +814,8 @@ export const redditGuides: readonly Guide[] = [
             ],
             [
               'Porto Seguro',
-              'no publica el costo: cotizador online (alrededor de un mes de alquiler por año, según relevamientos)',
-              'no publica el tope',
+              '72 % de un mes de alquiler por año, según su simulador',
+              'hasta el 30 % del ingreso líquido (se suman hasta 5 personas)',
               'inquilinos sin fiador; el análisis vale 60 días',
               'análisis en el día',
             ],
@@ -821,7 +828,7 @@ export const redditGuides: readonly Guide[] = [
             ],
             [
               'Mapfre',
-              'no publica el costo: simulador online (alrededor del 80 % de un mes por año, según relevamientos)',
+              'no publica el costo (entre el 65 y el 80 % de un mes por año, según corredores)',
               'hasta el 30 % de los ingresos declarados (se suman hasta 5 personas)',
               'dependientes con 3 meses, independientes y rentistas con 1 año, jubilados',
               'resultado en plazo breve; 30 días para contratar',
@@ -851,7 +858,7 @@ export const redditGuides: readonly Guide[] = [
             type: 'list',
             items: [
               '**Costo:** la solicitud no tiene costo, pero una vez que arranca el descuento se cobra el 3 % del alquiler a cada parte.',
-              '**Tope:** la garantía se limita al 40 % del sueldo, jubilación o pensión nominal.',
+              '**Tope:** el alquiler puede llegar al 50 % del sueldo, jubilación o pensión nominal.',
               '**IRPF:** sobre el alquiler se retiene el 10,5 %, salvo que tramites la exoneración.',
               '**Pago al propietario:** sólo por transferencia bancaria, en los primeros días hábiles del mes. Las propias páginas oficiales no coinciden en el día exacto.',
               '**Antigüedad del servicio:** es el trámite más viejo del país.',
@@ -883,7 +890,7 @@ export const redditGuides: readonly Guide[] = [
           {
             type: 'list',
             items: [
-              '**Tope:** hasta el 40 % de tu ingreso nominal, el más alto del mercado privado e igual al del Estado.',
+              '**Tope:** hasta el 40 % de tu ingreso nominal, más que las aseguradoras y menos que Contaduría.',
               '**Respuesta:** en 24 a 48 horas hábiles, con la documentación completa.',
               '**Contrato:** de 1 año como mínimo.',
               '**Qué cubren:** el alquiler, los daños según su propia tabla de desperfectos y los gastos del inmueble que te tocan a vos.',
