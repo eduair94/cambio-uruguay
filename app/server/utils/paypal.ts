@@ -6,7 +6,7 @@
 // carrying our order id as `custom_id`.
 import type { AdFreeOrderDoc } from '../models/AdFreeOrder'
 import { AdFreeProviderPlanModel } from '../models/AdFreeProviderPlan'
-import { AD_FREE_MONTHS, type AdFreeCurrency } from '../../utils/adFree'
+import { orderMonths, type AdFreeCurrency } from '../../utils/adFree'
 import { ppVerifyBody } from './adFreeMapping'
 import { connectDb } from './db'
 
@@ -77,7 +77,7 @@ async function call<T>(
 }
 
 export async function createPpOrder(
-  order: Pick<AdFreeOrderDoc, '_id' | 'amount' | 'currency'>,
+  order: Pick<AdFreeOrderDoc, '_id' | 'amount' | 'currency' | 'period' | 'founder'>,
   opts: { siteUrl: string }
 ): Promise<{ id: string; url: string }> {
   const back = `${opts.siteUrl}/cuenta/sin-publicidad?orden=${encodeURIComponent(order._id)}`
@@ -92,7 +92,7 @@ export async function createPpOrder(
           {
             reference_id: order._id,
             custom_id: order._id,
-            description: `Aporte a Cambio Uruguay: ${AD_FREE_MONTHS} meses sin anuncios`,
+            description: `Aporte a Cambio Uruguay: ${orderMonths(order)} meses sin anuncios`,
             soft_descriptor: 'CAMBIOURUGUAY',
             amount: { currency_code: order.currency, value: order.amount.toFixed(2) },
           },

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   AD_FREE_FOUNDER,
+  computeAdFreeUntil,
   founderOfferState,
   isFounderAmount,
+  orderMonths,
   tierUntil,
   AD_FREE_PLAN_MIN,
 } from '../../utils/adFree'
@@ -101,9 +103,42 @@ describe('checkout with founder: true', () => {
     ).toMatchObject({ ok: false, status: 400 })
   })
 
-  it('never makes a one-off payment a founder', () => {
-    const once = parseCheckoutRequest({ provider: 'mercadopago', amount: 590, founder: true }, both)
-    expect(once).toMatchObject({ ok: true, value: { period: 'once', founder: false } })
+  it('never makes a founder of a one-off payment for a dearer plan', () => {
+    for (const amount of [590, 2000]) {
+      const once = parseCheckoutRequest({ provider: 'mercadopago', amount, founder: true }, both)
+      expect(once).toMatchObject({ ok: true, value: { period: 'once', founder: false } })
+    }
+  })
+})
+
+describe('the founder offer paid once', () => {
+  const once = (amount: number, founder?: boolean) =>
+    parseCheckoutRequest({ provider: 'mercadopago', amount, founder }, both)
+
+  it('takes the Lector price and any free amount below the next plan', () => {
+    for (const amount of [199, 300, 589]) {
+      expect(once(amount, true)).toMatchObject({ ok: true, value: { founder: true, plan: null } })
+    }
+    expect(once(199)).toMatchObject({ ok: true, value: { founder: false } })
+  })
+
+  it('gives 24 months, and only to a founder order', () => {
+    expect(orderMonths({ period: 'once', founder: true })).toBe(24)
+    expect(orderMonths({ period: 'once', founder: false })).toBe(12)
+    expect(orderMonths({ period: 'month', founder: true })).toBe(1)
+    const approvedAt = new Date('2026-12-30T12:00:00Z')
+    const until = (months: number) => computeAdFreeUntil([{ approvedAt, months }])?.toISOString()
+    expect(until(24)).toBe('2028-12-30T12:00:00.000Z')
+    expect(until(12)).toBe('2027-12-30T12:00:00.000Z')
+    // A stored value nobody writes never gives extra time.
+    expect(until(240)).toBe('2027-12-30T12:00:00.000Z')
+  })
+
+  it('does not stretch the window that adds up to the dearer plans', () => {
+    const donation = { amount: 590, currency: 'UYU' as const, months: 24 }
+    const approvedAt = new Date('2026-12-30T12:00:00Z')
+    const end = tierUntil([{ ...donation, approvedAt }], AD_FREE_PLAN_MIN.completo, approvedAt)
+    expect(end?.toISOString()).toBe('2027-12-30T12:00:00.000Z')
   })
 })
 

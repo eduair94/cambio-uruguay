@@ -60,9 +60,11 @@
                 pago, su estado y el identificador del pago que nos da Mercado Pago o PayPal, para
                 saber hasta cuándo tu cuenta no tiene anuncios y para poder devolvértelo. Los datos
                 de la tarjeta o de tu cuenta de pago los procesa el medio de pago y nunca llegan a
-                nosotros. En tu navegador queda una marca (<code>cu_adfree_v1</code>, en el
-                almacenamiento local) con hasta cuándo tu cuenta no tiene anuncios, para no esperar
-                al servidor en cada página.
+                nosotros. Si pagás con tarjeta sin salir del sitio, el formulario es de Mercado
+                Pago: nuestro servidor le pasa además tu correo y tu documento para hacer el cobro,
+                y el documento no lo guardamos. En tu navegador queda una marca
+                (<code>cu_adfree_v1</code>, en el almacenamiento local) con hasta cuándo tu cuenta
+                no tiene anuncios, para no esperar al servidor en cada página.
               </li>
               <li>
                 <strong>Qué se mira en los directorios:</strong> cuando abrís la ficha o la vista
@@ -73,6 +75,14 @@
                 no contarte dos veces en el día usamos un código que sale de tu IP y tu navegador,
                 distinto para cada aviso y cada día, hecho con una clave que sólo tiene nuestro
                 servidor; se borra a los dos días. No usa cookies.
+              </li>
+              <li>
+                <strong>Si tu navegador bloquea los anuncios:</strong> lo miramos en las páginas que
+                llevan anuncios, para ofrecerte permitirlos o hacer un aporte. Desde Uruguay sumamos
+                uno al total del día (cuántos bloquean, cuántos ven ese aviso y qué eligen), sin
+                guardar tu IP ni nada que te identifique. En tu navegador quedan marcas que empiezan
+                con <code>cu_apoyo</code>, para no repetirte el aviso. Si hacés un aporte, anotamos
+                qué versión de la oferta viste.
               </li>
               <li><strong>Cookies y tecnologías similares:</strong> ver la sección 4.</li>
               <li>

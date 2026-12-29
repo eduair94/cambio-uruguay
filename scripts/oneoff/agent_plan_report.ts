@@ -11,6 +11,8 @@
  */
 import "dotenv/config";
 import { appDbConfigured } from "../../classes/appdb";
+import { loadApoyo } from "../../classes/apoyo/load";
+import { apoyoLines } from "../../classes/apoyo/summary";
 import { loadAudience } from "../../classes/audience/load";
 import { audienceLines, audienceSignals } from "../../classes/audience/summary";
 import { loadDemandQueue } from "../../classes/demand/store";
@@ -61,6 +63,12 @@ async function main(): Promise<void> {
     console.log(section("Qué mirar de usuarios y aportes", audienceSignals(audience)));
   } catch (error) {
     console.log(section("Usuarios, listas y aportes", [`NO DISPONIBLE: ${(error as Error).message}`]));
+  }
+  try {
+    const apoyo = await loadApoyo();
+    console.log(section("Prueba A/B «apoyo»: el aviso a quien usa un bloqueador", apoyo ? apoyoLines(apoyo) : ["- Cerrada o sin empezar."]));
+  } catch (error) {
+    console.log(section("Prueba A/B «apoyo»", [`NO DISPONIBLE: ${(error as Error).message}`]));
   }
 }
 

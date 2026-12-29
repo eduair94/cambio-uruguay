@@ -19,8 +19,8 @@
         <NuxtLink class="cu-link" :to="termsPath">Condiciones de uso</NuxtLink>
       </p>
       <p v-else class="text-body-1 sin-publicidad__lead">
-        Elegí un pago único por {{ AD_FREE_MONTHS }} meses sin renovación o un aporte mensual que
-        podés cancelar cuando quieras. El plan funciona en todos tus dispositivos.
+        Elegí un pago único, sin renovación, o un aporte mensual que podés cancelar cuando quieras.
+        El plan funciona en todos tus dispositivos.
       </p>
     </header>
 
@@ -116,9 +116,26 @@
       class="mb-6"
       role="status"
     >
-      Todavía no tenemos la confirmación {{ returnProviderName }}. Si el pago salió, la cuenta queda
-      sin anuncios sola en unos minutos.
-      <VBtn variant="text" size="small" class="ml-1" @click="confirmReturn">Volver a revisar</VBtn>
+      <p class="mb-2">
+        Todavía no tenemos la confirmación {{ returnProviderName }}. Puede tardar hasta 10 minutos:
+        no hace falta que pagues de nuevo.
+      </p>
+      <p v-if="needsClaim || !hasAccount" class="mb-2">
+        Iniciá sesión y, si el pago salió, el aporte se activa en tu cuenta.
+      </p>
+      <p v-else class="mb-2">Si el pago salió, la cuenta queda sin anuncios sola.</p>
+      <VBtn
+        v-if="needsClaim || !hasAccount"
+        variant="text"
+        size="small"
+        class="text-none"
+        @click="claimSignIn"
+      >
+        Iniciar sesión
+      </VBtn>
+      <VBtn variant="text" size="small" class="text-none" @click="confirmReturn">
+        Volver a revisar
+      </VBtn>
     </VAlert>
 
     <VAlert
@@ -217,7 +234,7 @@
     <!-- Spacing is owned here, not by utility classes: 8px inside a group, 24px between groups
          (DESIGN.md). A utility on an element whose class also sets that side loses silently;
          tests/unit/utilitySpacingConflict.test.ts catches it. -->
-    <div v-else-if="showCheckout" class="sin-publicidad__form">
+    <div v-else-if="showCheckout" class="sin-publicidad__form" :inert="paying">
       <!-- «Socio fundador», the launch price of the monthly donation (utils/adFree.ts
            AD_FREE_FOUNDER). The numbers are the server's, counted from real payments, and the
            close is a fixed date the checkout enforces: true scarcity, a true deadline, the normal
@@ -232,12 +249,37 @@
         <p class="sin-publicidad__founder-eyebrow">
           Oferta de lanzamiento · {{ founderSpotsText(founder) }}
         </p>
-        <h2 id="founder-title" class="cu-block-title sin-publicidad__founder-title">
+        <h2
+          v-if="founderPath === 'once'"
+          id="founder-title"
+          class="cu-block-title sin-publicidad__founder-title"
+        >
+          Socio fundador: {{ FOUNDER_MONTHS }} meses sin anuncios por
+          <span>{{ founderOnceText }}</span>
+        </h2>
+        <h2 v-else id="founder-title" class="cu-block-title sin-publicidad__founder-title">
           Socio fundador: sin anuncios por
           <s class="sin-publicidad__was"><span class="d-sr-only">antes </span>{{ monthlyWas }}</s>
           {{ founderPriceText }} al mes
         </h2>
-        <ul class="cu-list-reset sin-publicidad__founder-list">
+        <ul v-if="founderPath === 'once'" class="cu-list-reset sin-publicidad__founder-list">
+          <li>
+            <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
+            <span
+              >El doble de tiempo por el mismo aporte. Cuando la oferta cierre, da
+              {{ AD_FREE_MONTHS }} meses: si esperás, perdés un año entero.</span
+            >
+          </li>
+          <li>
+            <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
+            <span>Un solo pago, sin renovación ni cobros automáticos.</span>
+          </li>
+          <li>
+            <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
+            <span>Pagás sin crear una cuenta antes.</span>
+          </li>
+        </ul>
+        <ul v-else class="cu-list-reset sin-publicidad__founder-list">
           <li>
             <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
             <span
@@ -271,18 +313,18 @@
           >
         </p>
         <VBtn
-          v-if="!founderApplies"
+          v-if="!founderChosen"
           color="primary"
           variant="flat"
           class="text-none sin-publicidad__founder-cta"
           data-testid="ad-free-founder-choose"
           @click="chooseFounder"
         >
-          Quiero ser socio fundador
+          {{ founderPath === 'once' ? 'Quiero el doble de tiempo' : 'Quiero ser socio fundador' }}
         </VBtn>
         <p v-else class="sin-publicidad__founder-chosen" role="status">
           <VIcon color="success" size="18" aria-hidden="true">mdi-check-circle</VIcon>
-          Elegiste el precio de socio fundador: elegí el medio de pago y confirmá abajo.
+          Elegiste la oferta de socio fundador: confirmá el pago abajo.
         </p>
       </section>
 
@@ -323,7 +365,7 @@
         aria-label="Frecuencia del aporte"
         data-testid="ad-free-period"
       >
-        <VBtn value="once" class="text-none">Una vez · {{ AD_FREE_MONTHS }} meses</VBtn>
+        <VBtn value="once" class="text-none">Una vez</VBtn>
         <VBtn value="month" class="text-none">Todos los meses</VBtn>
       </VBtnToggle>
 
@@ -389,16 +431,21 @@
                   color="primary"
                   variant="tonal"
                   class="sin-publicidad__plan-badge"
-                  >Precio fundador</VChip
+                  >{{ period === 'month' ? 'Precio fundador' : 'El doble de tiempo' }}</VChip
                 >
               </span>
               <span class="sin-publicidad__plan-for">{{ p.for }}</span>
               <span class="sin-publicidad__plan-price">
-                <span v-if="isFounderPlan(p.id)" class="d-sr-only">antes</span>
-                <s v-if="isFounderPlan(p.id)" class="sin-publicidad__was">{{ monthlyWas }}</s>
+                <template v-if="period === 'month' && isFounderPlan(p.id)">
+                  <span class="d-sr-only">antes</span>
+                  <s class="sin-publicidad__was">{{ monthlyWas }}</s>
+                </template>
                 {{ formatAdFreeAmount(planPrice(p.id), limits.currency) }}
               </span>
-              <span v-if="isFounderPlan(p.id)" class="sin-publicidad__plan-month">
+              <span
+                v-if="period === 'month' && isFounderPlan(p.id)"
+                class="sin-publicidad__plan-month"
+              >
                 por mes · precio de socio fundador, congelado mientras sigas; lo cancelás cuando
                 quieras
               </span>
@@ -406,8 +453,8 @@
                 por mes · se cobra todos los meses, lo cancelás cuando quieras
               </span>
               <span v-else class="sin-publicidad__plan-month">
-                {{ monthlyEquivalent(planPrice(p.id), limits.currency) }} por mes · pago único por
-                {{ AD_FREE_MONTHS }} meses
+                {{ monthlyEquivalent(planPrice(p.id), limits.currency, onceMonths(p.id)) }} por mes
+                · pago único por {{ onceMonths(p.id) }} meses
               </span>
               <span class="sin-publicidad__plan-list">
                 <span v-for="line in p.lines" :key="line" class="sin-publicidad__plan-line">
@@ -453,8 +500,8 @@
           />
           <p v-if="validAmount" class="text-body-2" data-testid="plan-reached">
             Con {{ formatAdFreeAmount(validAmount, limits.currency) }} tu cuenta queda en plan
-            <strong>{{ PLAN_NAME[reachedPlan ?? 'lector'] }}</strong> por {{ AD_FREE_MONTHS }}
-            meses.
+            <strong>{{ PLAN_NAME[reachedPlan ?? 'lector'] }}</strong> por
+            {{ founderApplies ? FOUNDER_MONTHS : AD_FREE_MONTHS }} meses.
           </p>
         </template>
         <p
@@ -499,6 +546,42 @@
         >
           Iniciá sesión para continuar
         </VBtn>
+        <!-- The card, here: no other page, no account, no sign-in. -->
+        <template v-else-if="cardOffered && validAmount && !checkingPrice">
+          <CardPayment
+            v-if="cardOpen"
+            :key="cardKey"
+            :public-key="cardPublicKey"
+            :amount="validAmount"
+            :email="store.user?.email ?? ''"
+            :submit-label="`Pagar ${formatAdFreeAmount(validAmount, limits.currency)}`"
+            :pay="payWithCard"
+            @ready="countApoyo('tarjeta')"
+            @unavailable="cardUnavailable"
+          />
+          <VBtn
+            v-else
+            color="primary"
+            size="large"
+            block
+            prepend-icon="mdi-credit-card-outline"
+            class="text-none sin-publicidad__cta"
+            data-testid="ad-free-card"
+            @click="cardOpen = true"
+          >
+            Pagar {{ formatAdFreeAmount(validAmount, limits.currency) }} con tarjeta
+          </VBtn>
+          <VBtn
+            variant="text"
+            block
+            class="text-none sin-publicidad__cta"
+            :loading="starting"
+            data-testid="ad-free-pay"
+            @click="start"
+          >
+            Pagar con saldo de Mercado Pago, Abitab o RedPagos
+          </VBtn>
+        </template>
         <VBtn
           v-else
           color="primary"
@@ -529,7 +612,7 @@
       <ul class="sin-publicidad__trust cu-list-reset" aria-label="Garantías del aporte">
         <li>
           <VIcon size="16">mdi-lock</VIcon>
-          Pagás en la página de {{ PROVIDER_LABEL[provider].name }}: nunca vemos tu tarjeta.
+          La tarjeta la procesa {{ PROVIDER_LABEL[provider].name }}: nosotros nunca la vemos.
         </li>
         <li v-if="period === 'month'">
           <VIcon size="16">mdi-calendar-check</VIcon>
@@ -572,7 +655,8 @@
             <td data-label="">{{ formatDay(d.approvedAt || d.createdAt) }}</td>
             <td data-label="Monto">{{ formatAdFreeAmount(d.amount, d.currency) }}</td>
             <td data-label="Medio">
-              {{ PROVIDER_LABEL[d.provider].name }}{{ d.months === 1 ? ' · mensual' : '' }}
+              {{ PROVIDER_LABEL[d.provider].name
+              }}{{ d.months === 1 ? ' · mensual' : ` · ${d.months} meses` }}
             </td>
             <td data-label="Estado">{{ STATUS_LABEL[d.status] }}</td>
           </tr>
@@ -588,6 +672,8 @@
 </template>
 
 <script setup lang="ts">
+import CardPayment from '~/components/account/CardPayment.vue'
+import { countApoyo, currentApoyoArm, rememberApoyoOrigin } from '~/composables/useApoyo'
 import { scrollMotion } from '~/utils/motionPresets'
 import type { FaqInput } from '~/utils/faqEntries'
 import type { AdFreeSummary } from '~/composables/useAdFree'
@@ -610,11 +696,13 @@ import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
 import {
   AD_FREE_AMOUNTS,
   AD_FREE_FOUNDER,
+  AD_FREE_FOUNDER_ONCE,
   AD_FREE_MONTHLY_PRICE,
   AD_FREE_MONTHS,
   AD_FREE_PLAN_MIN,
   AD_FREE_PLAN_ORDER,
   formatAdFreeAmount,
+  isFounderOnceAmount,
   tierAtLeast,
   tierUntil,
   validateAmount,
@@ -624,7 +712,15 @@ import {
   type AdFreeProvider,
   type DonationStatus,
 } from '~/utils/adFree'
-import { forgetClaim, readClaim, readClaims, rememberClaim } from '~/utils/adFreeClaim'
+import {
+  forgetCardTry,
+  forgetClaim,
+  readCardTry,
+  readClaim,
+  readClaims,
+  rememberCardTry,
+  rememberClaim,
+} from '~/utils/adFreeClaim'
 
 // Account plumbing under /cuenta: no ads, no edge cache, out of the sitemap and of Clarity by the
 // /cuenta prefix (utils/ads.ts, utils/edgeCache.ts, utils/sitemapFilters.ts, utils/clarityPolicy.ts).
@@ -677,7 +773,7 @@ const { summary, refresh } = useAdFree()
 
 const configured = (useRuntimeConfig().public.adFree ?? {}) as Partial<
   Record<AdFreeProvider, boolean>
->
+> & { mercadopagoPublicKey?: string }
 const providers = computed(() => (['mercadopago', 'paypal'] as const).filter(p => configured[p]))
 const initial = initialOffer(route.query, providers.value)
 const provider = ref<AdFreeProvider>(initial.provider)
@@ -709,16 +805,18 @@ const questions = computed<FaqInput[]>(() => [
     question: '¿Es una suscripción?',
     answer:
       'Lo elegís vos:\n' +
-      `- «Una vez»: no. Pagás una vez, la cuenta queda sin anuncios ${AD_FREE_MONTHS} meses y no hay cobros automáticos.\n` +
+      `- «Una vez»: no. Pagás una vez, la cuenta queda sin anuncios ${AD_FREE_MONTHS} meses (${AD_FREE_FOUNDER_ONCE.months} si sos socio fundador) y no hay cobros automáticos.\n` +
       `- «Todos los meses»: sí. ${PROVIDER_LABEL[provider.value].name} te cobra el plan cada mes hasta que lo canceles.\n` +
       'La tarjeta la guarda el medio de pago, nunca nosotros.',
   },
   {
     question: '¿Qué es ser socio fundador?',
     answer:
-      `El precio de lanzamiento del aporte mensual: el plan Lector a ${formatAdFreeAmount(AD_FREE_FOUNDER.price.UYU, 'UYU')} (o ${formatAdFreeAmount(AD_FREE_FOUNDER.price.USD, 'USD')}) por mes en vez de ${formatAdFreeAmount(AD_FREE_MONTHLY_PRICE.lector.UYU, 'UYU')}.\n` +
-      `- Cupo: los primeros ${AD_FREE_FOUNDER.spots}, hasta el ${founderCloseDate(AD_FREE_FOUNDER.endsAt)}. Un lugar se ocupa con el primer cobro, y el contador de esta página cuenta pagos reales.\n` +
-      '- Duración: el precio se mantiene mientras la suscripción siga activa. Si la cancelás, un aporte nuevo va al precio normal.',
+      'La oferta de lanzamiento del plan Lector:\n' +
+      `- Un solo pago: ${formatAdFreeAmount(AD_FREE_PLAN_MIN.lector.UYU, 'UYU')} (o ${formatAdFreeAmount(AD_FREE_PLAN_MIN.lector.USD, 'USD')}) por ${AD_FREE_FOUNDER_ONCE.months} meses en vez de ${AD_FREE_MONTHS}.\n` +
+      `- Todos los meses: ${formatAdFreeAmount(AD_FREE_FOUNDER.price.UYU, 'UYU')} (o ${formatAdFreeAmount(AD_FREE_FOUNDER.price.USD, 'USD')}) por mes en vez de ${formatAdFreeAmount(AD_FREE_MONTHLY_PRICE.lector.UYU, 'UYU')}.\n` +
+      `- Cupo: los primeros ${AD_FREE_FOUNDER.spots}, hasta el ${founderCloseDate(AD_FREE_FOUNDER.endsAt)}. Un lugar se ocupa con un pago acreditado, y el contador de esta página cuenta pagos reales.\n` +
+      '- Duración del precio mensual: se mantiene mientras la suscripción siga activa. Si la cancelás, un aporte nuevo va al precio normal.',
   },
   {
     question: '¿Cómo cancelo el aporte mensual?',
@@ -833,13 +931,33 @@ const {
   checked: founderChecked,
   reload: reloadFounder,
 } = useFounderOffer()
-/** The Lector card of the monthly prices carries the founder price while the offer is open. */
-const isFounderPlan = (p: AdFreePlan | 'otro') =>
-  founderOpen.value && period.value === 'month' && p === AD_FREE_FOUNDER.plan
-const founderApplies = computed(() => isFounderPlan(plan.value))
-const checkingPrice = computed(
-  () => period.value === 'month' && plan.value === AD_FREE_FOUNDER.plan && !founderChecked.value
+/** The Lector card carries the founder offer while it is open: the price of the monthly one, the
+ * time of the one-off. */
+const isFounderPlan = (p: AdFreePlan | 'otro') => founderOpen.value && p === AD_FREE_FOUNDER.plan
+/** A free amount of the Lector range is as good as its price: nobody gets less time for paying more. */
+const founderApplies = computed(
+  () =>
+    isFounderPlan(plan.value) ||
+    (founderOpen.value &&
+      plan.value === 'otro' &&
+      validAmount.value !== null &&
+      isFounderOnceAmount(validAmount.value, limits.value.currency))
 )
+const checkingPrice = computed(() => plan.value === AD_FREE_FOUNDER.plan && !founderChecked.value)
+const FOUNDER_MONTHS = AD_FREE_FOUNDER_ONCE.months
+const onceMonths = (p: AdFreePlan | 'otro') => (isFounderPlan(p) ? FOUNDER_MONTHS : AD_FREE_MONTHS)
+const founderOnceText = computed(() =>
+  formatAdFreeAmount(AD_FREE_FOUNDER_ONCE.price[limits.value.currency], limits.value.currency)
+)
+/** Which founder offer leads the page: the one the link asked for, or the arm of the `apoyo` test.
+ * Both stay available, at the same price for everybody. */
+const arm = ref<ReturnType<typeof currentApoyoArm>>(null)
+const initialFounderPath = initial.period === 'month' ? 'month' : 'once'
+const founderPath = computed<'once' | 'month'>(() => {
+  if (route.query.fundador === '1' || route.query.periodo === 'mes') return initialFounderPath
+  return arm.value === 'b' ? 'once' : 'month'
+})
+const founderChosen = computed(() => founderApplies.value && period.value === founderPath.value)
 const monthlyWas = computed(() =>
   formatAdFreeAmount(AD_FREE_MONTHLY_PRICE.lector[limits.value.currency], limits.value.currency)
 )
@@ -851,7 +969,7 @@ const founderJoinedAgo = computed(() =>
 )
 
 const planPrice = (p: AdFreePlan) =>
-  isFounderPlan(p)
+  period.value === 'month' && isFounderPlan(p)
     ? AD_FREE_FOUNDER.price[limits.value.currency]
     : (period.value === 'month' ? AD_FREE_MONTHLY_PRICE : AD_FREE_PLAN_MIN)[p][
         limits.value.currency
@@ -943,33 +1061,175 @@ function currentChoice(): AdFreeItemChoice {
   return { period: period.value, plan: plan.value, founder: founderApplies.value }
 }
 
+/** What a checkout request says besides the medium and the amount. */
+function choiceBody(choice: AdFreeItemChoice) {
+  return {
+    ...(choice.period === 'month' ? { period: 'month' as const } : { oneTimeChoice: choice.plan }),
+    ...(choice.founder ? { founder: true } : {}),
+    ...(hasAccount.value && remindIfUnpaid.value ? { remindIfUnpaid: true } : {}),
+    // Measurement of the `apoyo` test, stored with the order.
+    ...(arm.value ? { arm: arm.value } : {}),
+    ...(origin.value ? { origin: origin.value } : {}),
+  }
+}
+
+/** The account's request when there is one; a guest's otherwise. */
+const post = <T,>(url: string, body: Record<string, unknown>): Promise<T> =>
+  hasAccount.value
+    ? authFetch<T>(url, { method: 'POST', body })
+    : ($fetch(url, { method: 'POST', body }) as Promise<T>)
+
+const origin = ref<ReturnType<typeof rememberApoyoOrigin>>(null)
+
+// ── The card, on this page (Mercado Pago's form) ──────────────────────────────────────────────
+const cardPublicKey = configured.mercadopagoPublicKey ?? ''
+const cardOpen = ref(route.query.tarjeta === '1')
+const cardFailed = ref(false)
+const cardOffered = computed(
+  () =>
+    Boolean(cardPublicKey) &&
+    !cardFailed.value &&
+    provider.value === 'mercadopago' &&
+    period.value === 'once'
+)
+/** Another amount or another payer is another form and another order. */
+const cardKey = computed(() =>
+  [validAmount.value, plan.value, founderApplies.value, store.user?.uid ?? ''].join('|')
+)
+let cardOrder: { key: string; orderId: string; claimToken?: string } | null = null
+
+function cardUnavailable() {
+  cardFailed.value = true
+  countApoyo('tarjeta-falla')
+  error.value = 'No pudimos abrir el formulario de la tarjeta. Pagá en la página de Mercado Pago.'
+}
+
+/** While a card is being charged nothing else on the form answers: another plan or medium would be
+ * another order. */
+const paying = ref(false)
+
+/** A card sent from this browser and never answered, in this tab or another: its result first. */
+async function askCardTry(except: string | null = null): Promise<boolean> {
+  const open = readCardTry()
+  if (!open || open === except) return false
+  returnOrder.value = open
+  await confirmReturn()
+  return true
+}
+
+/** Rejecting leaves the form ready for another try. */
+async function payWithCard(card: Record<string, unknown>) {
+  if (paying.value || starting.value) throw new Error('busy')
+  paying.value = true
+  try {
+    await chargeCard(card)
+  } finally {
+    paying.value = false
+  }
+}
+
+async function chargeCard(card: Record<string, unknown>) {
+  const amount = validAmount.value
+  if (!amount) throw new Error('no amount')
+  error.value = ''
+  // Only the same order may be tried again before its answer is known.
+  if (await askCardTry(cardOrder?.key === cardKey.value ? cardOrder.orderId : null)) return
+  const choice = currentChoice()
+  let res: CardAnswer
+  try {
+    if (cardOrder?.key !== cardKey.value) {
+      const key = cardKey.value
+      cardOrder = null
+      const created = await post<{ orderId: string; claimToken?: string }>(
+        '/api/me/ad-free/checkout',
+        { provider: 'mercadopago', amount, method: 'card', ...choiceBody(choice) }
+      )
+      cardOrder = { key, ...created }
+      if (created.claimToken) rememberClaim(created.orderId, created.claimToken)
+      track('begin_checkout', {
+        currency: limits.value.currency,
+        value: amount,
+        payment_type: 'Tarjeta',
+        items: adFreeItems(amount, limits.value.currency, choice),
+      })
+    }
+    rememberCardTry(cardOrder!.orderId)
+    res = await post<CardAnswer>('/api/me/ad-free/card', {
+      orderId: cardOrder!.orderId,
+      ...(cardOrder!.claimToken ? { token: cardOrder!.claimToken } : {}),
+      card,
+    })
+  } catch (e: any) {
+    const status = e?.statusCode ?? e?.response?.status
+    // A refusal of ours, or our own «Mercado Pago no respondió» (502/503 with its text), charged
+    // nothing. Any other failure (a proxy's 504, an error after the charge) proves nothing.
+    const refused = status < 500 || ((status === 502 || status === 503) && e?.data?.statusMessage)
+    if (refused) {
+      error.value = e?.data?.statusMessage || 'No pudimos cobrar. Probá de nuevo.'
+      // The offer closed, or this order took too many tries: the next one starts clean.
+      if (status === 409) void reloadFounder()
+      if (status < 500 && cardOrder) forgetCardTry(cardOrder.orderId)
+      if (status === 409 || status === 429) cardOrder = null
+      throw e
+    }
+    // The card was sent and nobody said what happened: it may be charged. Ask, never assume.
+    if (!cardOrder) {
+      error.value = 'No pudimos conectarnos. Probá de nuevo.'
+      throw e
+    }
+    returnOrder.value = cardOrder.orderId
+    await confirmReturn()
+    return
+  }
+  if (res.status === 'rejected') {
+    forgetCardTry(cardOrder!.orderId)
+    error.value = res.message ?? 'La tarjeta no aceptó el pago. Probá con otra.'
+    throw new Error('rejected')
+  }
+  await settleCard(cardOrder!.orderId, res)
+}
+
+type CardAnswer = Pick<OrderAnswer, 'status' | 'order'> & { message?: string }
+
+/** The form's answer is the provider's: no need to come back from anywhere. */
+async function settleCard(orderId: string, res: CardAnswer) {
+  returnOrder.value = orderId
+  returnProvider.value = 'mercadopago'
+  needsClaim.value = !hasAccount.value
+  if (res.status === 'approved') {
+    trackPurchaseOnce(orderId, res.order)
+    if (hasAccount.value) {
+      forgetCardTry(orderId)
+      await refresh()
+    }
+    returnState.value = hasAccount.value ? 'approved' : 'claim'
+  } else if (res.status === 'pending') {
+    returnState.value = 'pending'
+  } else {
+    void confirmReturn()
+  }
+  window.scrollTo({ top: 0, behavior: scrollMotion() })
+}
+
 async function start() {
   const amount = validAmount.value
-  if (!showCheckout.value || !amount || starting.value || checkingPrice.value) return
+  if (!showCheckout.value || !amount || starting.value || paying.value || checkingPrice.value)
+    return
   starting.value = true
   error.value = ''
+  if (await askCardTry()) {
+    starting.value = false
+    return
+  }
   try {
     // Signed out, the same request makes a guest order and answers its claim token once; the tab
     // keeps it to move the order to the account after the payment (utils/adFreeClaim.ts).
     const choice = currentChoice()
-    const body = {
-      provider: provider.value,
-      amount,
-      ...(choice.period === 'month'
-        ? { period: 'month' as const }
-        : { oneTimeChoice: choice.plan }),
-      ...(choice.founder ? { founder: true } : {}),
-      ...(hasAccount.value && remindIfUnpaid.value ? { remindIfUnpaid: true } : {}),
-    }
-    const res = hasAccount.value
-      ? await authFetch<{ orderId: string; url: string; claimToken?: string }>(
-          '/api/me/ad-free/checkout',
-          { method: 'POST', body }
-        )
-      : await $fetch<{ orderId: string; url: string; claimToken?: string }>(
-          '/api/me/ad-free/checkout',
-          { method: 'POST', body }
-        )
+    const body = { provider: provider.value, amount, ...choiceBody(choice) }
+    const res = await post<{ orderId: string; url: string; claimToken?: string }>(
+      '/api/me/ad-free/checkout',
+      body
+    )
     if (res.claimToken) rememberClaim(res.orderId, res.claimToken)
     // PayPal cancellation must not capture an order. Remember just the last form in this tab.
     if (body.provider === 'paypal') {
@@ -1029,7 +1289,9 @@ function restoreSelection(medium: AdFreeProvider, choice: AdFreeItemChoice & { a
   }
 }
 
-const returnCancelled = route.query.cancelado === '1'
+// Tied to the order in the address: asked twice (the mount and the session) it answers the same, and
+// a card paid afterwards on this page is another order.
+const cancelledOrder = route.query.cancelado === '1' ? returnOrder.value : ''
 const returnProvider = ref<AdFreeProvider | null>(null)
 // A guest order this tab paid, waiting for the account: the sign-in buttons show while it is.
 const needsClaim = ref(false)
@@ -1056,7 +1318,7 @@ async function runConfirm() {
   if (!orderId) return
   returnState.value = 'confirming'
   // PayPal sends a cancelled buyer back with our own flag: nothing was charged.
-  if (returnCancelled) {
+  if (orderId === cancelledOrder) {
     returnProvider.value = 'paypal'
     try {
       const retry = JSON.parse(window.sessionStorage.getItem(RETRY_KEY) || 'null')
@@ -1067,6 +1329,7 @@ async function runConfirm() {
     returnState.value = 'failed'
     return
   }
+  let nothingTried = false
   // Card payments settle in seconds; keep asking a little before calling it pending.
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
@@ -1080,15 +1343,18 @@ async function runConfirm() {
           returnState.value = 'claim'
           return
         }
+        forgetCardTry(orderId)
         returnState.value = 'approved'
         await refresh()
         return
       }
       if (res.status === 'rejected' || res.status === 'cancelled') {
         restoreSelection(res.order.provider, res.order)
+        forgetCardTry(orderId)
         returnState.value = 'failed'
         return
       }
+      nothingTried = res.status === 'none'
       if (res.status === 'pending' && attempt >= 2) {
         returnState.value = 'pending'
         return
@@ -1099,12 +1365,19 @@ async function runConfirm() {
         return
       }
       if (e?.statusCode === 404 || e?.status === 404) {
+        forgetCardTry(orderId)
         returnOrder.value = ''
         returnState.value = 'idle'
         return
       }
     }
     await sleep(2500)
+  }
+  // The card never reached the server: its order has no charge, tried or done.
+  if (nothingTried && readCardTry() === orderId) {
+    forgetCardTry(orderId)
+    returnState.value = 'failed'
+    return
   }
   returnState.value = 'unknown'
 }
@@ -1166,14 +1439,14 @@ const founderShown = computed(
     returnState.value === 'idle'
 )
 
-/** «Quiero ser socio fundador»: monthly, Lector, founder price, and the pay button in view. */
+/** The founder offer that leads the page, chosen, and the pay button in view. */
 function chooseFounder() {
-  period.value = 'month'
+  period.value = founderPath.value
   plan.value = AD_FREE_FOUNDER.plan
   track('ad_free_founder_choose', {})
   void nextTick(() => {
     document
-      .querySelector('[data-testid="ad-free-pay"]')
+      .querySelector('[data-testid="ad-free-card"], [data-testid="ad-free-pay"]')
       ?.scrollIntoView({ block: 'center', behavior: scrollMotion() })
   })
 }
@@ -1241,8 +1514,8 @@ function formatDay(iso: string) {
 }
 
 async function trackInitialOffer() {
-  // The founder price arrives from the server. A cold monthly link must not report list price.
-  if (initial.period === 'month' && initial.plan === AD_FREE_FOUNDER.plan) await founderReady()
+  // The founder offer arrives from the server. A cold link must not report the normal one.
+  if (initial.plan === AD_FREE_FOUNDER.plan) await founderReady()
   if (providers.value.length && !returnOrder.value && validAmount.value) {
     track('view_item', {
       currency: limits.value.currency,
@@ -1253,6 +1526,11 @@ async function trackInitialOffer() {
 }
 
 onMounted(async () => {
+  arm.value = currentApoyoArm()
+  origin.value = rememberApoyoOrigin(route.query.de)
+  // A card sent from this browser with no answer yet: its result before a new form.
+  returnOrder.value ||= readCardTry() ?? ''
+  if (!returnOrder.value) countApoyo('oferta')
   void trackInitialOffer()
   // Wait for the session (the return from the provider is a cold page load).
   await store.getToken()

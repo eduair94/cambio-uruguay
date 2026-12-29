@@ -1,5 +1,5 @@
 // How many «socio fundador» spots are taken (utils/adFree.ts AD_FREE_FOUNDER). A spot is taken by
-// the FIRST approved charge of a founder subscription, never by an order someone opened and left:
+// the FIRST approved payment of a founder order, monthly or paid once, never by one opened and left:
 // the counter the site shows moves only with real payments. A founder who cancels later keeps the
 // spot taken (the spot was used; the price is what they lose).
 //

@@ -89,6 +89,31 @@ export const AD_FREE_FOUNDER = Object.freeze({
   endsAt: '2027-02-01T03:00:00.000Z',
 })
 
+/**
+ * The same launch offer paid once (2026-12-29): the Lector price gives twice the time. It shares the
+ * spots and the close of AD_FREE_FOUNDER, and the server enforces them the same way. The amount is
+ * the normal one, so what the payment adds up to for the other plans does not change.
+ */
+export const AD_FREE_FOUNDER_ONCE = Object.freeze({
+  plan: 'lector' as AdFreePlan,
+  price: AD_FREE_PLAN_MIN.lector,
+  months: 24,
+})
+
+/**
+ * Whether a one-off amount gets the founder's time: the whole Lector range, so a free amount above
+ * its price never gives less time than the price itself. The dearer plans are another product.
+ */
+export function isFounderOnceAmount(amount: number, currency: AdFreeCurrency): boolean {
+  return planForAmount(amount, currency) === AD_FREE_FOUNDER_ONCE.plan
+}
+
+/** The months one approved payment of an order gives. */
+export function orderMonths(order: { period?: AdFreePeriod | null; founder?: boolean }): number {
+  if (order.period === 'month') return 1
+  return order.founder ? AD_FREE_FOUNDER_ONCE.months : AD_FREE_MONTHS
+}
+
 export interface FounderOfferState {
   /** The offer takes new founders: before `endsAt` and with spots left. */
   open: boolean
@@ -200,11 +225,13 @@ export function addMonths(date: Date, months: number): Date {
 /** What a donation adds to the chain: AD_FREE_MONTHS for a one-off payment, one for a monthly one. */
 export interface ChainDonation {
   approvedAt: Date
-  /** 1 for a monthly charge; anything else (or nothing: the donations before 2026-12-11) is twelve. */
+  /** 1 for a monthly charge, 24 for a one-off founder; anything else (or nothing) is twelve. */
   months?: number | null
 }
 
-const monthsOf = (d: { months?: number | null }) => (d.months === 1 ? 1 : AD_FREE_MONTHS)
+/** The stored months of a donation, read strictly: an unknown value never gives extra time. */
+export const monthsOf = (d: { months?: number | null }): number =>
+  d.months === 1 || d.months === AD_FREE_FOUNDER_ONCE.months ? d.months : AD_FREE_MONTHS
 
 const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 86_400_000)
 

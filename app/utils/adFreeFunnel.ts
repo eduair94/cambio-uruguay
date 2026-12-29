@@ -9,6 +9,7 @@ import {
   AD_FREE_MONTHS,
   AD_FREE_PLAN_ORDER,
   formatAdFreeAmount,
+  orderMonths,
   type AdFreeCurrency,
   type AdFreePeriod,
   type AdFreePlan,
@@ -17,6 +18,7 @@ import {
 
 export const AD_FREE_ITEM_ID = 'sin-anuncios-12-meses'
 export const AD_FREE_MONTHLY_ITEM_ID = 'sin-anuncios-mensual'
+export const AD_FREE_FOUNDER_ITEM_ID = 'sin-anuncios-24-meses'
 export const AD_FREE_PROMOTION = { id: 'sin-anuncios', name: 'Navegá sin anuncios' } as const
 
 /** Where the offer was shown: the `creative_slot` of the promotion events. */
@@ -91,8 +93,12 @@ export function nudgeVariant(opts: {
 }
 
 /** "$ 33" a month for $ 400: the price read as what it costs per month of reading. */
-export function monthlyEquivalent(amount: number, currency: AdFreeCurrency): string {
-  const monthly = amount / AD_FREE_MONTHS
+export function monthlyEquivalent(
+  amount: number,
+  currency: AdFreeCurrency,
+  months = AD_FREE_MONTHS
+): string {
+  const monthly = amount / months
   return formatAdFreeAmount(
     currency === 'UYU' ? Math.round(monthly) : Math.round(monthly * 100) / 100,
     currency
@@ -130,13 +136,18 @@ export function adFreeItems(amount: number, _currency: AdFreeCurrency, choice?: 
   const monthly = choice?.period === 'month'
   const plan = choice?.plan
   const variant = !monthly && plan === 'otro' ? 'otro' : AD_FREE_PLAN_ORDER.find(p => p === plan)
-  const founder = monthly && plan === AD_FREE_FOUNDER.plan && choice.founder === true
+  const founder = choice?.founder === true && (!monthly || plan === AD_FREE_FOUNDER.plan)
+  const months = orderMonths({ founder })
   return [
     {
-      item_id: monthly ? AD_FREE_MONTHLY_ITEM_ID : AD_FREE_ITEM_ID,
+      item_id: monthly
+        ? AD_FREE_MONTHLY_ITEM_ID
+        : founder
+          ? AD_FREE_FOUNDER_ITEM_ID
+          : AD_FREE_ITEM_ID,
       item_name: monthly
         ? 'Navegá sin anuncios (mensual)'
-        : `Navegá sin anuncios (${AD_FREE_MONTHS} meses)`,
+        : `Navegá sin anuncios (${months} meses)`,
       item_category: 'aporte',
       ...(choice && { item_category2: monthly ? 'mensual' : 'pago-unico' }),
       ...(founder && { item_category3: 'fundador' }),
@@ -253,3 +264,5 @@ export function joinedAgoText(iso: string | null, now: number): string | null {
 
 /** The offer page with the founder choice made: monthly, Lector, founder price. */
 export const FOUNDER_QUERY = 'periodo=mes&plan=lector&fundador=1'
+/** The same offer paid once, with the card form already open. */
+export const FOUNDER_ONCE_QUERY = 'plan=lector&fundador=1&tarjeta=1'

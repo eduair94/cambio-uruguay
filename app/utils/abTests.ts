@@ -18,7 +18,7 @@ export type AbArm = 'a' | 'b'
 
 export interface AbTest {
   /** Va en el atributo `data-ab-<id>` y en la sal del hash. */
-  readonly id: 'jubilaciones' | 'seguimiento'
+  readonly id: 'jubilaciones' | 'seguimiento' | 'apoyo'
   /** Propiedad de usuario de GA4 y etiqueta de Clarity. */
   readonly param: string
   /** Primer y último día (UTC, inclusive) en que se reparte. Fuera de la ventana: control. */
@@ -46,6 +46,13 @@ export const AB_TESTS: readonly AbTest[] = Object.freeze([
     startsOn: '2026-11-28',
     endsOn: '2027-01-31',
     what: 'b = invitación del final según el tema (alerta de avisos, aviso de jubilaciones) en vez del newsletter del dólar',
+  },
+  {
+    id: 'apoyo',
+    param: 'ab_apoyo',
+    startsOn: '2026-12-30',
+    endsOn: '2027-01-31',
+    what: 'b = primero la oferta de 24 meses por un pago, en vez de primero permitir los anuncios y el aporte mensual',
   },
 ] as const satisfies readonly AbTest[])
 

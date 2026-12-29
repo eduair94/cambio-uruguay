@@ -6,12 +6,15 @@ import {
   AD_FREE_PLAN_MIN,
   AD_FREE_PLAN_ORDER,
   isFounderAmount,
+  isFounderOnceAmount,
   monthlyPlanForAmount,
+  orderMonths,
   validateAmount,
   type AdFreePeriod,
   type AdFreePlan,
   type AdFreeProvider,
 } from '../../utils/adFree'
+import { apoyoArm, apoyoOrigin, type ApoyoArm, type ApoyoOrigin } from '../../utils/apoyo'
 import type { AdFreeOrderDoc } from '../models/AdFreeOrder'
 
 /** Only the fields used on the return page. Never expose account, provider or claim identifiers. */
@@ -28,7 +31,8 @@ export function adFreeOrderInfo(
     provider: order.provider,
     period: order.period ?? 'once',
     plan: monthly ? order.plan : (order.oneTimeChoice ?? null),
-    founder: monthly && order.founder === true,
+    founder: order.founder === true,
+    months: orderMonths(order),
   }
 }
 
@@ -43,10 +47,15 @@ export interface CheckoutRequest {
   /** «Avisame si el pago no se completa»: only a literal `true` counts (an unticked box by default). */
   remindIfUnpaid: boolean
   /**
-   * A «socio fundador» subscription (AD_FREE_FOUNDER): the founder price for the Lector plan. Whether
-   * the offer is still open is the route's call: it needs the spot count from the database.
+   * «Socio fundador» (AD_FREE_FOUNDER monthly, AD_FREE_FOUNDER_ONCE paid once). Whether the offer is
+   * still open is the route's call: it needs the spot count from the database.
    */
   founder: boolean
+  /** `card`: paid with the form on the page (api/me/ad-free/card.post.ts), no hosted page. */
+  method: 'hosted' | 'card'
+  /** What the reader saw and where they came from (utils/apoyo.ts). Measurement only. */
+  arm: ApoyoArm | null
+  origin: ApoyoOrigin | null
 }
 
 /**
@@ -66,6 +75,10 @@ export function parseCheckoutRequest(
     return { ok: false, status: 503, message: 'Ese medio de pago no está disponible ahora.' }
   }
   const remindIfUnpaid = b.remindIfUnpaid === true
+  const measured = { arm: apoyoArm(b.arm), origin: apoyoOrigin(b.origin) }
+  if (b.method === 'card' && (provider !== 'mercadopago' || b.period === 'month')) {
+    return { ok: false, status: 400, message: 'Ese aporte no se puede pagar con este formulario.' }
+  }
   if (b.period === 'month') {
     // A subscription is a fixed plan: only the monthly prices, never a free amount.
     const amount = typeof b.amount === 'number' ? b.amount : Number.NaN
@@ -83,6 +96,8 @@ export function parseCheckoutRequest(
           plan: AD_FREE_FOUNDER.plan,
           remindIfUnpaid,
           founder: true,
+          method: 'hosted',
+          ...measured,
         },
       }
     }
@@ -90,7 +105,16 @@ export function parseCheckoutRequest(
     if (!plan) return { ok: false, status: 400, message: 'Elegí uno de los planes mensuales.' }
     return {
       ok: true,
-      value: { provider, amount, period: 'month', plan, remindIfUnpaid, founder: false },
+      value: {
+        provider,
+        amount,
+        period: 'month',
+        plan,
+        remindIfUnpaid,
+        founder: false,
+        method: 'hosted',
+        ...measured,
+      },
     }
   }
   const amount = validateAmount(provider, b.amount)
@@ -103,6 +127,8 @@ export function parseCheckoutRequest(
       : AD_FREE_PLAN_ORDER.find(
           p => p === b.oneTimeChoice && amount.amount === AD_FREE_PLAN_MIN[p][currency]
         )
+  // Only the Lector range is the founder's: with any other amount the flag means nothing.
+  const founder = b.founder === true && isFounderOnceAmount(amount.amount, currency)
   return {
     ok: true,
     value: {
@@ -112,7 +138,9 @@ export function parseCheckoutRequest(
       period: 'once',
       plan: null,
       remindIfUnpaid,
-      founder: false,
+      founder,
+      method: b.method === 'card' ? 'card' : 'hosted',
+      ...measured,
     },
   }
 }

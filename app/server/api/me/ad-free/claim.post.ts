@@ -8,9 +8,8 @@ import {
   claimOrderForUser,
   sessionIsComplimentary,
 } from '../../../utils/adFreeStore'
-import { bestDonationStatus } from '../../../utils/adFreeMapping'
 import { guestOrderOr404 } from '../../../utils/adFreeGuest'
-import { reconcileOrder } from '../../../utils/adFreeReconcile'
+import { orderStatus } from '../../../utils/adFreeReconcile'
 
 export default defineEventHandler(async event => {
   const user = await requireUser(event)
@@ -26,9 +25,9 @@ export default defineEventHandler(async event => {
   if (order.uid && order.uid !== user.uid) {
     throw createError({ statusCode: 404, statusMessage: 'No encontramos ese aporte.' })
   }
-  let status: ReturnType<typeof bestDonationStatus> | 'unknown' = 'unknown'
+  let status: Awaited<ReturnType<typeof orderStatus>> = 'unknown'
   try {
-    status = bestDonationStatus(await reconcileOrder(order))
+    status = await orderStatus(order)
   } catch (error) {
     // The provider being slow does not stop the claim: the webhook settles the payment later and
     // it lands on the account the order now belongs to.
