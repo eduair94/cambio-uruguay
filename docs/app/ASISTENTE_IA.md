@@ -162,3 +162,25 @@ revisado el 22/12/2026). Un modelo nuevo que no acepte imágenes no puede entrar
 | Guardadas                    | 60                  | 36 MB como mucho, en el navegador y en la cuenta                    |
 | Que recibe el modelo por vez | 4                   | Las de la pregunta y las últimas de antes; de las demás se le avisa |
 | Peso en el historial         | 6.000 caracteres    | Cuentan dentro de los 120.000 de una conversación                   |
+
+## Lo que el sitio callaba y el MCP dice
+
+Las páginas descartan en silencio un filtro que no entienden y contestan el directorio entero. `search_directory`
+lo revisa antes y después de preguntar (`mcp/src/directories/`):
+
+- **Un filtro dado dos veces** se une (`type=casa` + `type=apartamento`); si la página lee uno solo (`single`), lo dice.
+- **Un número** es entero salvo `decimals`: «2,3» dormitorios no son 2.
+- **Una clave** (`slug`) se escribe como la página: «Mercedes Benz» → `mercedes-benz`.
+- **Un nombre** (`named`) sin resultados se busca como lo escribe el sitio («cordon» → «Cordón») o se dicen los
+  parecidos («Atlántida» → Atlántida Sur, Atlántida Norte).
+- **Una opción contada** (`counted`) que el sitio no contó se rechaza con la lista.
+
+En autos, `condition=all` dice cuántos son usados y cuántos 0 km, y suma algunos usados si los que muestra son todos
+0 km: sin eso el modelo afirmaba que no había usados.
+
+## Idioma
+
+La respuesta sale en el idioma de la pregunta. Con la regla general («en el idioma en que te escriben») una pregunta
+en inglés volvía en español 3 de 3 veces, porque las instrucciones y las herramientas están en español. Nombrar el
+idioma al final de las instrucciones la corrigió 3 de 3: `utils/assistantLanguage.ts` lo reconoce por las palabras
+comunes de seis idiomas, mira las preguntas anteriores si la última no alcanza y, si tampoco, deja la regla general.

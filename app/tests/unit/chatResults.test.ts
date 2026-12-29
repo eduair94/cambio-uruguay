@@ -578,7 +578,7 @@ describe('searches, directories and the web', () => {
           {
             label: 'Autos 0 km',
             url: `${site}/autos-0km-uruguay?fuel=electrico`,
-            filters: ['electrico', 'hasta US$ 17.000'],
+            filters: ['eléctrico', 'hasta US$ 17.000'],
             total: 133,
           },
           {

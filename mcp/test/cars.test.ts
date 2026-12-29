@@ -126,6 +126,17 @@ describe("searchUsedCars by condition", () => {
     expect(await resolveCarModel(none.site, undefined, "cr-v")).toEqual({ text: "cr-v" });
   });
 
+  it("says how many are used when the ones shown are all 0 km", async () => {
+    const brandNew = car({ key: "ml-1", condition: "new", km: 0 });
+    const site = {
+      get: async (_path: string, query: Record<string, unknown> = {}) =>
+        query.estado ? { total: 13, items: [brandNew], facets: {} } : { total: 2, items: [car({ key: "ml-2" })], facets: {} },
+    };
+    const out = await searchUsedCars(site as never, { condition: "all", text: "EV3", limit: 1 });
+    expect(out.text).toContain("De esos 13, 2 son usados y 11 son 0 km.");
+    expect((out.data.items as Array<{ key: string }>).map(({ key }) => key)).toEqual(["ml-1", "ml-2"]);
+  });
+
   it("never sends a price with decimals: the site would read ten times more", async () => {
     const { site } = fakeSite({ "/api/cars": answer });
     const out = await searchUsedCars(site, { priceMaxUsd: 10000.5, maxLitersPer100Km: 6.5 });

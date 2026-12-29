@@ -213,6 +213,15 @@ const TYPE_LABEL: Record<string, string> = {
   terreno: 'Terreno',
 }
 
+/** Spelled for a reader: the site's keys have no accents. */
+const FUEL_LABEL: Record<string, string> = {
+  nafta: 'Nafta',
+  diesel: 'Diésel',
+  electrico: 'Eléctrico',
+  hibrido: 'Híbrido',
+  gnc: 'GNC',
+}
+const fuelLabel = (value: unknown) => FUEL_LABEL[str(value) ?? ''] ?? str(value) ?? ''
 const TRANSMISSION_LABEL: Record<string, string> = { automatica: 'Automático', manual: 'Manual' }
 
 const pctLabel = (value: number) => `${int.format(Math.round(value))} %`
@@ -303,7 +312,7 @@ function carCard(c: Record<string, unknown>): ResultCard | null {
       year === undefined ? '' : String(year),
       c.isNew === true ? '0 km' : km === undefined ? '' : `${int.format(km)} km`,
       TRANSMISSION_LABEL[str(c.transmission) ?? ''] ?? '',
-      str(c.fuel) ? str(c.fuel)!.charAt(0).toLocaleUpperCase('es') + str(c.fuel)!.slice(1) : '',
+      fuelLabel(c.fuel),
     ].filter(Boolean),
     place: str(c.department),
     badges,
@@ -548,7 +557,7 @@ const ARG_LABEL: Record<string, (value: string | number) => string> = {
   brand: String,
   model: String,
   department: String,
-  fuel: String,
+  fuel: value => (value === 'gnc' ? 'GNC' : fuelLabel(value).toLowerCase()),
   transmission: value => TRANSMISSION_LABEL[String(value)]?.toLowerCase() ?? '',
   body: String,
   cpu: String,

@@ -170,6 +170,17 @@ export async function searchUsedCars(site: SiteApi, input: CarSearchInput): Prom
     `${fmt(res.total ?? 0)} ${NOUN[condition]} coinciden (orden: ${SORT_LABEL[sort] ?? sort}).`,
     ...items.map((c, n) => `${n + 1}. ${carLine(c)}`),
   ];
+  // The first ones shown may all be 0 km: that is not "there are no used ones".
+  if (condition === "all" && !params.page && (res.total ?? 0) > items.length) {
+    const used = await site.get<CarsResponse>("/api/cars", { ...params, estado: undefined }, { ttlMs: TTL.search });
+    const usedTotal = used.total ?? 0;
+    lines.push(`De esos ${fmt(res.total!)}, ${fmt(usedTotal)} son usados y ${fmt(res.total! - usedTotal)} son 0 km.`);
+    if (usedTotal && items.every((c) => c.isNew)) {
+      const some = (used.items ?? []).slice(0, 3).map(compactCar);
+      items.push(...some);
+      lines.push(...some.map((c) => `- Usado: ${carLine(c)}`));
+    }
+  }
   if (wrongBrand) lines.push(`Con la marca «${input.brand}» no hay «${slugs.text}»: se buscó en todas las marcas. Fijate en cada aviso cuál es.`);
   else if (slugs.text && !input.brand) lines.push(`Sin la marca se buscó «${slugs.text}» en el texto de los avisos; con brand el filtro es exacto.`);
   else if (slugs.text) lines.push(`El directorio no lista «${slugs.text}» como marca o modelo: se buscaron esas palabras en los avisos.`);
