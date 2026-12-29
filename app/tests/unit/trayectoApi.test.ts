@@ -3,9 +3,13 @@ import { installNitroGlobals } from './helpers/nitro'
 import { createTrayectoService, TrayectoError, trayectoService } from '../../server/utils/trayecto'
 
 const { getQuery } = installNitroGlobals()
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../server/utils/ipRateLimit')>()),
+  visitorIp: () => getRequestIP(),
+}))
 const getRequestIP = vi.fn(() => 'fixture-client')
 const setResponseHeader = vi.fn()
-vi.stubGlobal('getRequestIP', getRequestIP)
 vi.stubGlobal('setResponseHeader', setResponseHeader)
 const rutaHandler = (await import('../../server/api/movilidad/trayecto.get')).default as any
 const lugaresHandler = (await import('../../server/api/movilidad/lugares.get')).default as any

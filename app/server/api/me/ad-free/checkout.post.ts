@@ -21,6 +21,7 @@ import {
   mpConfigured,
 } from '../../../utils/mercadoPago'
 import { createPpOrder, createPpSubscription, ppConfigured } from '../../../utils/paypal'
+import { visitorIp } from '../../../utils/ipRateLimit'
 
 const MAX_ORDERS_PER_HOUR = 10
 // Guest orders are counted per IP in this worker (two workers: twice this at most).
@@ -60,7 +61,7 @@ export default defineEventHandler(async event => {
       })
     }
   }
-  const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
+  const ip = visitorIp(event)
   const tooMany = user
     ? (await AdFreeOrderModel.countDocuments({
         uid: user.uid,

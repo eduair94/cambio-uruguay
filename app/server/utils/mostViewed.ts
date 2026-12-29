@@ -1,6 +1,7 @@
 // Lee los rankings que deja `sync_directory_views.ts` y los arma como los dibuja la página, el índice y
 // el bloque «Interés» de cada ficha. docs/app/MAS_VISTOS.md.
 import { DirectoryViewDayModel, DirectoryViewSnapshotModel } from '../models/DirectoryViews'
+import { closedInfo } from '../../utils/closedScope'
 import { daysBack, visitDay, visitDocId } from './directoryVisits'
 import { loadOptOuts } from './emprendimientos'
 import { segmentsOf } from './mostViewedSegments'
@@ -18,7 +19,8 @@ import {
   type MostViewedTop,
 } from '../../utils/mostViewed'
 
-type StoredRow = Omit<MostViewedRow, 'path'>
+/** `closed`, como lo deja el job: lo lee `closedInfo`, igual que en las páginas de lo vendido. */
+type StoredRow = Omit<MostViewedRow, 'path' | 'closed'> & { closed?: unknown }
 interface StoredPeriod extends Omit<MostViewedPeriod, 'segments'> {
   segments: Parameters<typeof segmentsOf>[1]
 }
@@ -30,10 +32,14 @@ interface StoredSnapshot extends Omit<MostViewedResponse, 'status' | 'periods' |
 
 const MAX_MS = 5_000
 
-const rowOf = (key: MostViewedKey, row: StoredRow): MostViewedRow => ({
-  ...row,
-  path: mostViewedPage(key).itemPath(row.id),
-})
+/** PURA. */
+export const mostViewedRow = (
+  key: MostViewedKey,
+  { closed: block, ...row }: StoredRow
+): MostViewedRow => {
+  const closed = closedInfo(block)
+  return { ...row, path: mostViewedPage(key).itemPath(row.id), ...(closed && { closed }) }
+}
 
 /** Un emprendimiento que pidió la baja sale en el momento, sin esperar al job. */
 const removed = async (key: MostViewedKey): Promise<ReadonlySet<string>> =>
@@ -57,7 +63,7 @@ export async function readMostViewed(key: MostViewedKey): Promise<MostViewedResp
       top: period.top.filter(top => !out.has(top.id)),
       segments: segmentsOf(key, period.segments),
     })),
-    rows: rows.filter(row => !out.has(row.id)).map(row => rowOf(key, row)),
+    rows: rows.filter(row => !out.has(row.id)).map(row => mostViewedRow(key, row)),
   }
 }
 
@@ -86,7 +92,7 @@ export async function readMostViewedHub(
         .slice(0, each)
         .flatMap((top: MostViewedTop) => {
           const row = rows.get(top.id)
-          return row ? [{ ...rowOf(snapshot.directory, row), visits: top.visits }] : []
+          return row ? [{ ...mostViewedRow(snapshot.directory, row), visits: top.visits }] : []
         }),
     }
   })

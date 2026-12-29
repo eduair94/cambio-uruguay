@@ -124,6 +124,10 @@ export const CLOSED_PAGES = [
 
 export type ClosedPageKey = (typeof CLOSED_PAGES)[number]['key']
 
+/** La página de lo vendido de un directorio; undefined si ahí nada se vende (tiendas, modelos). */
+export const closedPageOf = (key: string): ClosedPage | undefined =>
+  CLOSED_PAGES.find(item => item.key === key)
+
 export function closedPage(key: string): ClosedPage {
   const found = CLOSED_PAGES.find(item => item.key === key)
   if (!found) throw new Error(`closedPages: no hay página «${key}»`)

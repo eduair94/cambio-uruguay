@@ -16,6 +16,7 @@ import { CarContactModel } from '../models/CarContact'
 import { PropertyContactModel } from '../models/PropertyContact'
 import { isLeadVertical } from '../../utils/leadAlerts'
 import type { LeadVertical } from '../../utils/propertyLeads'
+import { visitorIp } from '../utils/ipRateLimit'
 
 const bucket = new Map<string, { count: number; resetAt: number }>()
 const ID = /^[\w:.-]{1,120}$/
@@ -55,7 +56,7 @@ async function phoneOf(vertical: LeadVertical, id: string): Promise<string | nul
 }
 
 export default defineEventHandler(async event => {
-  const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
+  const ip = visitorIp(event)
   if (!carContactRateOk(bucket, ip, 60, 60_000)) {
     throw createError({
       statusCode: 429,

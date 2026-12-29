@@ -14,6 +14,7 @@
       :highest="items[0]!.visits"
       :icon="page.icon"
       :photo="page.photo"
+      :rubro="rubro"
       @quick-view="open(item.row)"
     />
   </ol>
@@ -21,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import { closedPageOf } from '~/utils/closedPages'
 import type { MostViewedPage, MostViewedRow } from '~/utils/mostViewed'
 
 defineOptions({ inheritAttrs: false })
@@ -30,6 +32,7 @@ const props = defineProps<{
   items: readonly { row: MostViewedRow; visits: number; before?: number | null }[]
 }>()
 
+const rubro = computed(() => closedPageOf(props.page.key)?.rubro)
 const pageless = computed(() => props.items.map(item => item.row).filter(row => !row.path))
 const shown = ref<number | null>(null)
 /** La ficha emergente se descarga recién con el primer toque. */

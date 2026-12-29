@@ -1,6 +1,9 @@
 // What people look at in each directory (`/lo-mas-visto-uruguay` and one page per directory). See
 // docs/app/MAS_VISTOS.md. The app counts the visits; `sync_directory_views.ts` turns them into rankings.
 
+import type { ClosedBlock } from "../closedlistings/stamp";
+import { CLOSED_RUBROS, type ClosedRubro } from "../closedlistings/types";
+
 export const VIEW_DIRECTORIES = [
   "autos",
   "motos",
@@ -22,6 +25,10 @@ export const VIEW_DIRECTORIES = [
   "residenciales",
 ] as const;
 export type ViewDirectory = (typeof VIEW_DIRECTORIES)[number];
+
+/** Whose copies a directory's closed adverts are; null for the ones that list no adverts. */
+export const closedRubroOf = (directory: ViewDirectory): ClosedRubro | null =>
+  directory === "monopatines" || directory === "bicicletas" ? "movilidad" : CLOSED_RUBROS.find(rubro => rubro === directory) ?? null;
 
 /** Days each ranking looks back, today included. */
 export const VIEW_PERIODS = [7, 30, 90] as const;
@@ -63,7 +70,14 @@ export interface CatalogItem {
   dims: Record<string, readonly [value: string, label?: string]>;
 }
 
-export type ViewRow = Omit<CatalogItem, "dims">;
+/** What became of an advert that left its directory, from the copy its own page draws (../closedlistings). */
+export type ViewClosed = Pick<ClosedBlock, "state" | "since" | "days" | "listedExact">;
+/** An advert no longer on offer that people looked at: it keeps its place, marked. */
+export interface ClosedItem extends CatalogItem {
+  closed: ViewClosed;
+}
+
+export type ViewRow = Omit<CatalogItem, "dims"> & { closed?: ViewClosed };
 
 export interface ViewTop {
   id: string;
@@ -88,7 +102,7 @@ export interface ViewSegmentRow {
 
 export interface ViewPeriodSummary {
   days: ViewPeriod;
-  /** Every item, also the ones no longer on offer. */
+  /** Every item, also the ones the rankings cannot name. */
   visits: number;
   items: number;
   exits: number;
@@ -107,8 +121,8 @@ export interface ViewSnapshot {
   listed: number;
   daily: Array<{ day: string; visits: number }>;
   periods: ViewPeriodSummary[];
-  /** The items the rankings name. */
+  /** The items the rankings name, on offer or closed. */
   rows: ViewRow[];
-  /** Visits in 30 days → how many items on offer have them, most visited first: the rank of any item. */
+  /** Visits in 30 days → how many items of the ranking have them, most visited first: the rank of any item. */
   scale: Array<[visits: number, items: number]>;
 }

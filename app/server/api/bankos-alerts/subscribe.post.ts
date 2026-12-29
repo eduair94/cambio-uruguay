@@ -16,7 +16,7 @@ import { BankosUserCardsModel } from '../../models/BankosUserCards'
 import { requireProofOfWork } from '../../utils/botCheck'
 import { connectDb } from '../../utils/db'
 import { guestUid } from '../../utils/guestAlerts'
-import { createIpRateLimit } from '../../utils/ipRateLimit'
+import { createIpRateLimit, visitorIp } from '../../utils/ipRateLimit'
 import { isMailerConfigured, sendMail } from '../../utils/mailer'
 import { isValidEmail, normalizeEmail } from '../../utils/newsletter'
 import { retryUpsertRace } from '../../utils/upsertRace'
@@ -44,7 +44,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 503, statusMessage: 'Alerts temporarily unavailable' })
 
   const now = Date.now()
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const ip = visitorIp(event)
   if (!rateOk(ip, now)) throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
 
   // 403 con el motivo: el formulario pide un desafío nuevo y reintenta una vez.

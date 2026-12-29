@@ -12,6 +12,11 @@ const mocks = vi.hoisted(() => ({
   spendPow: vi.fn(),
   connectDb: vi.fn(),
 }))
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../server/utils/ipRateLimit')>()),
+  visitorIp: () => ip,
+}))
 vi.mock('../../server/utils/db', () => ({ connectDb: mocks.connectDb }))
 vi.mock('../../server/models/PowSpend', () => ({ spendPow: mocks.spendPow }))
 vi.mock('../../server/models/DentalPriceReport', () => ({
@@ -63,7 +68,6 @@ beforeEach(() => {
   useRuntimeConfig.mockReturnValue({ botCheckSecret: SECRET })
   // Una conexión distinta por test: el límite es estado del módulo.
   ip = `198.51.100.${++counter}`
-  ;(globalThis as Record<string, unknown>).getRequestIP = vi.fn(() => ip)
   mocks.spendPow.mockResolvedValue(true)
 })
 

@@ -14,7 +14,7 @@ async function main(): Promise<void> {
   const started = Date.now();
   const { results, seeded } = await runDirectoryViews(new Date(), { dryRun: process.argv.includes("--dry-run") });
   for (const row of results)
-    console.log(`[directory-views] ${row.directory}: ${row.listed} publicados, ${row.visits} visitas en 90 días, ${row.top} en la lista${row.reason ? ` (sin escribir: ${row.reason})` : ""}`);
+    console.log(`[directory-views] ${row.directory}: ${row.listed} publicados, ${row.visits} visitas en 90 días, ${row.top} en la lista, ${row.closed} filas ya no publicadas${row.reason ? ` (sin escribir: ${row.reason})` : ""}`);
   console.log("[directory-views]", JSON.stringify({ seeded, ms: Date.now() - started }));
   if (results.some(row => row.reason)) process.exitCode = 1;
 }

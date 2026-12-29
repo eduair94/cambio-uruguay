@@ -30,6 +30,7 @@
         <VIcon :icon="icon" aria-hidden="true" />
       </span>
       <span class="listing-row__text">
+        <slot name="mark" />
         <template v-if="named">
           <strong class="listing-row__name">{{ title }}</strong>
           <b v-if="price">{{ price }}</b>
@@ -75,7 +76,10 @@ const props = withDefaults(
      * `mark` deja en su tamaño la imagen chica de una cuenta.
      */
     photo?: 'cover' | 'wide' | 'whole' | 'mark'
-    /** Sin ficha propia: un toque avisa con `quick-view` en vez de salir al aviso original. */
+    /**
+     * Sin ficha propia: un toque avisa con `quick-view` en vez de salir al aviso original, y también
+     * cuando ese aviso ya no existe.
+     */
     quickView?: boolean
   }>(),
   {
@@ -94,13 +98,17 @@ const emit = defineEmits<{ open: []; 'quick-view': [] }>()
 const image = ref<HTMLImageElement | null>(null)
 const failed = useImageFallback(image, () => props.picture)
 
-const quick = computed(() => props.quickView && Boolean(props.href))
-const tag = computed(() =>
-  quick.value ? QuickLink : props.href ? 'a' : props.to ? NuxtLink : 'div'
-)
+const quick = computed(() => props.quickView && !props.to)
+const tag = computed(() => {
+  if (quick.value) return props.href ? QuickLink : 'button'
+  if (props.href) return 'a'
+  return props.to ? NuxtLink : 'div'
+})
 const link = computed(() =>
   quick.value
-    ? { href: props.href, quickView: true, onQuickView: () => emit('quick-view') }
+    ? props.href
+      ? { href: props.href, quickView: true, onQuickView: () => emit('quick-view') }
+      : { type: 'button', 'aria-haspopup': 'dialog', onClick: () => emit('quick-view') }
     : props.href
       ? { href: props.href, target: '_blank', rel: 'nofollow noopener' }
       : props.to
@@ -135,6 +143,13 @@ const link = computed(() =>
   padding: 12px 0;
   color: inherit;
   text-decoration: none;
+}
+button.listing-row__main {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
 }
 .listing-row__main img,
 .listing-row__photo {
@@ -193,6 +208,15 @@ const link = computed(() =>
   }
   .listing-row--card:last-child {
     border-bottom: 1px solid var(--cu-panel-stroke);
+  }
+  /* Sin foto, el ícono cede su ancho al texto. */
+  .listing-row--card .listing-row__main {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .listing-row--card .listing-row__photo {
+    width: 56px;
+    height: 56px;
   }
   .listing-row--photo {
     display: block;

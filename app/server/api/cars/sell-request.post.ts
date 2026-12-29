@@ -19,6 +19,7 @@ import { powKey, powSecretFrom, verifySolution } from '../../utils/proofOfWork'
 import { escapeTelegramMarkdown, sendTelegram } from '../../utils/telegram'
 import { carAppraisalVersionRow } from '../../../utils/carAppraisal'
 import { carSellRequestOf } from '../../../utils/carSellRequest'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const perMinute = new Map<string, { count: number; resetAt: number }>()
 const perDay = new Map<string, { count: number; resetAt: number }>()
@@ -33,10 +34,7 @@ export default defineEventHandler(async event => {
     'x-robots-tag': 'noindex',
     'referrer-policy': 'no-referrer',
   })
-  const ip =
-    String(getRequestHeader(event, 'cf-connecting-ip') || '').trim() ||
-    getRequestIP(event, { xForwardedFor: true }) ||
-    'unknown'
+  const ip = visitorIp(event)
   if (!carContactRateOk(perMinute, ip, 3, 60_000) || !carContactRateOk(perDay, ip, 10, 86_400_000))
     throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
 

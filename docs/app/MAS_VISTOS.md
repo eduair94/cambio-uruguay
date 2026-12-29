@@ -43,7 +43,7 @@ alcanzaba con Google Analytics.
   huella lleva el elemento adentro, así que dos de la misma persona no se pueden juntar.
 - «Clics» cuenta a quien salió hacia el aviso original (`utils/outboundExit.ts`), también si primero
   vio el cartel de salida.
-- Un id que no está en su catálogo no se cuenta. Los avisos vendidos o retirados, los autos 0 km y el modo
+- Un id que no está en su catálogo no se cuenta. Un aviso ya vendido o retirado, los autos 0 km y el modo
   de cartas del repaso tampoco.
 
 ## De dónde salen los días de antes
@@ -66,7 +66,19 @@ ficha (`/api/directorios/interes/<directorio>/<id>`) lee como mucho 30 filas por
 
 ## Reglas del ranking
 
-- Sólo lo que sigue publicado hoy: cada corrida lee el catálogo público de cada directorio.
+- Lo que sigue publicado hoy (el catálogo público de cada directorio) **y lo que se vendió, se alquiló, se
+  reservó, se pausó o se dio de baja, en su puesto y marcado** (dueño, 29/12/2026: «mantener la ficha pero
+  marcada como vendido… debería seguir figurando»). La fila cerrada sale de la copia entera que ya usan
+  las páginas de vendidos (`readClosed`, `CLOSED_SNAPSHOTS`; ver `AVISOS_VENDIDOS.md`), con las mismas
+  palabras (`ClosedMark`) y el precio con «Pedía»; un aviso `removed` va sin foto ni enlace. Con ficha
+  propia, el puesto abre la ficha; sin ella, la emergente con qué pasó.
+- Lo cerrado no cuenta como oferta: ni en `listed`, ni en «Qué se mira más», ni en `looksThin`. Sí cuenta
+  en `scale`, para que el puesto de una ficha sea el mismo de la lista. No suma visitas nuevas.
+- En equipar, monopatines, bicicletas, cortadoras y repuestos el aviso sale del catálogo apenas se lee su
+  ficha y la copia llega a los :55: mientras tanto vale la fila guardada, que ya trae `unavailable`.
+- Si las copias no se pueden leer, ese directorio conserva el ranking anterior y la corrida sale con 1.
+- Sin copia no hay fila: un aviso que dejó de verse y nadie dijo qué le pasó sale de la lista. Las copias
+  duran 60 días y el ranking más largo mira 90. **Terrenos** todavía no guarda copias: lo que se vende sale.
 - Un catálogo que vuelve con menos de la mitad es una lectura que falló y conserva el ranking anterior
   (`looksThin`); un directorio que falla no frena a los demás, y la corrida sale con 1.
 - «Qué se mira más» compara la parte de las visitas con la parte de la oferta (marca, barrio, precio) y

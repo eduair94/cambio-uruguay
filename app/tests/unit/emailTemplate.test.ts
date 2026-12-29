@@ -5,6 +5,7 @@ import { escapeEmailHtml, renderEmail, type EmailInput } from '../../utils/email
 import {
   adFreeExpiryEmail,
   adFreeThanksEmail,
+  adFreeActivateEmail,
   adFreeUnpaidEmail,
   rateAlertEmail,
 } from '../../utils/transactionalEmails'
@@ -262,6 +263,12 @@ describe('every app email uses the standard template', () => {
     adFreeExpiry: adFreeExpiryEmail({
       until: '1 de diciembre de 2027',
       daysLeft: 30,
+      pageUrl: 'https://cambio-uruguay.com/cuenta/sin-publicidad',
+    }),
+    adFreeActivate: adFreeActivateEmail({
+      amount: '$ 199',
+      provider: 'Mercado Pago',
+      email: 'persona@example.org',
       pageUrl: 'https://cambio-uruguay.com/cuenta/sin-publicidad',
     }),
     adFreeUnpaid: adFreeUnpaidEmail({

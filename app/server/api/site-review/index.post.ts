@@ -32,6 +32,7 @@ import {
   sanitizeSiteReview,
   siteReviewEmail,
 } from '../../../utils/siteReview'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const perMinute = new Map<string, { count: number; resetAt: number }>()
 const perDay = new Map<string, { count: number; resetAt: number }>()
@@ -61,10 +62,7 @@ export default defineEventHandler(async event => {
   })
   // Cloudflare's header first: the client cannot set it, while the leftmost X-Forwarded-For is
   // whatever the client sent.
-  const ip =
-    String(getRequestHeader(event, 'cf-connecting-ip') || '').trim() ||
-    getRequestIP(event, { xForwardedFor: true }) ||
-    'unknown'
+  const ip = visitorIp(event)
   if (!carContactRateOk(perMinute, ip, 3, 60_000) || !carContactRateOk(perDay, ip, 15, 86_400_000))
     throw createError({ statusCode: 429, statusMessage: 'Too many reviews' })
   if (reading >= MAX_READING)

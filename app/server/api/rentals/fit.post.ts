@@ -1,6 +1,7 @@
-import { createError, defineEventHandler, getRequestIP, setResponseHeader, type H3Event } from 'h3'
+import { createError, defineEventHandler, setResponseHeader, type H3Event } from 'h3'
 import { evaluateRentalFit, RentalFitError } from '../../utils/rentalFit'
 import { readBoundedJsonBody } from '../../utils/boundedJsonBody'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const MAX_BODY_BYTES = 24 * 1024
 const BODY_TIMEOUT_MS = 5000
@@ -22,10 +23,7 @@ export default defineEventHandler(async event => {
   // Set before admission, reading or validation so success and every handler failure stay private.
   setResponseHeader(event, 'cache-control', 'no-store')
   try {
-    return await evaluateRentalFit(
-      () => readRentalFitBody(event),
-      getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-    )
+    return await evaluateRentalFit(() => readRentalFitBody(event), visitorIp(event))
   } catch (error) {
     const statusCode = error instanceof RentalFitError ? error.statusCode : 503
     if (statusCode === 429) setResponseHeader(event, 'retry-after', '60')

@@ -8,6 +8,7 @@ import { CAR_DEPARTMENTS } from '../../../utils/cars'
 import { CarInsuranceAnswerModel } from '../../models/CarInsuranceAnswer'
 import { carContactRateOk } from '../../utils/carContacts'
 import { requireProofOfWork } from '../../utils/botCheck'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const perMinute = new Map<string, { count: number; resetAt: number }>()
 const perDay = new Map<string, { count: number; resetAt: number }>()
@@ -17,7 +18,7 @@ export default defineEventHandler(async event => {
   const body = (await readBody<Record<string, unknown>>(event)) ?? {}
   if (body.website) return { ok: true }
 
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const ip = visitorIp(event)
   if (!carContactRateOk(perMinute, ip, 4, 60_000) || !carContactRateOk(perDay, ip, 15, 86_400_000))
     throw createError({ statusCode: 429, statusMessage: 'Too many answers' })
 

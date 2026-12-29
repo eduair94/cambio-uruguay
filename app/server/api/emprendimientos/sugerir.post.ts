@@ -8,6 +8,7 @@ import { EmprendimientoSuggestionModel } from '../../models/EmprendimientoSugges
 import { carContactRateOk } from '../../utils/carContacts'
 import { connectDb } from '../../utils/db'
 import { handleFromInput } from '../../../utils/emprendimientos'
+import { visitorIp } from '../../utils/ipRateLimit'
 
 const perMinute = new Map<string, { count: number; resetAt: number }>()
 const perDay = new Map<string, { count: number; resetAt: number }>()
@@ -21,7 +22,7 @@ export default defineEventHandler(async event => {
   const body = await readBody<{ cuenta?: unknown; nota?: unknown; website?: unknown }>(event)
   // Honeypot: una persona nunca ve el campo.
   if (body?.website) return { ok: true, estado: 'recibida' }
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const ip = visitorIp(event)
   if (
     !carContactRateOk(perMinute, ip, 5, 60_000) ||
     !carContactRateOk(perDay, ip, 30, 86_400_000)

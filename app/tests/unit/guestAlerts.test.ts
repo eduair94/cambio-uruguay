@@ -10,6 +10,11 @@ const mocks = vi.hoisted(() => ({
   sendMail: vi.fn(),
   spendPow: vi.fn(),
 }))
+// Whose request it is: tests/unit/visitorIp.test.ts.
+vi.mock('../../server/utils/ipRateLimit', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../server/utils/ipRateLimit')>()),
+  visitorIp: () => `203.0.113.${++ip}`,
+}))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn() }))
 vi.mock('../../server/models/Alert', () => ({
   AlertModel: {
@@ -27,10 +32,6 @@ vi.mock('../../server/utils/mailer', () => ({
 
 const { readBody, useRuntimeConfig } = installNitroGlobals()
 vi.stubGlobal('setResponseHeader', vi.fn())
-vi.stubGlobal(
-  'getRequestIP',
-  vi.fn(() => '203.0.113.9')
-)
 
 const { createChallenge, powKey } = await import('../../server/utils/proofOfWork')
 const guest = {
@@ -74,7 +75,6 @@ beforeEach(() => {
     public: { siteUrl: 'https://cambio-uruguay.com' },
   })
   // Una IP distinta por test: el límite por IP es estado del módulo.
-  ;(globalThis as any).getRequestIP = vi.fn(() => `203.0.113.${++ip}`)
   mocks.spendPow.mockResolvedValue(true)
   mocks.countDocuments.mockResolvedValue(0)
   mineReturns([])
