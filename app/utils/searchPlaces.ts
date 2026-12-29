@@ -66,7 +66,7 @@ function slugPart(piece: string, slug: string): string {
   const name = slugTitle(slug)
     .replace(/^i\d/, 'Core $&')
     .replace(/\b(\d+)w\b/g, '$1 W')
-    .replace(/\b(?:gt|sodimm|(?:[a-z]+)?\d{3,5}[a-z]\w*)\b/gi, word => word.toUpperCase())
+    .replace(/\b(?:gt|sodimm|[a-z]*\d{3,5}[a-z]\w*)\b/gi, word => word.toUpperCase())
   return kind?.role === 'psu' || kind?.role === 'motherboard'
     ? `${pcCapital(kind.singular)} ${name}`
     : name
