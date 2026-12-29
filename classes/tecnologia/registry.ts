@@ -303,7 +303,9 @@ const UTV =
  */
 const CUATRICICLO_INCLUDE = union(
   /\b(?:cuatri[cs]iclos?|cuatris?|cuadriciclos?|atvs?|utvs?|side[ -]by[ -]side|arenero)\b/,
-  /\b(?:brute force|terr?ixx?|teryx|sportsman|rzr ?\d*|fourtrax|trx ?\d{2,3}\w*|cforce ?\w*|uforce ?\d*|zforce ?\d*|4 ?track|x ?wolf|hisun|landforce)\b/,
+  /\b(?:brute force|terr?ixx?|teryx|sportsman|rzr ?\d*|fourtrax|trx ?\d{2,3}\w*|cforce ?\w*|uforce ?\d*|zforce ?\d*|yumbo 4 ?track|4 ?track ?(?:125|200|250)|x ?wolf|hisun|landforce)\b/,
+  // «Quad» alone is also a core, a channel and a phone mount.
+  /\bquads? (?:honda|yamaha|suzuki|kawasaki|kymco|polaris|can[ -]?am|cf[ -]?moto|zanella|yumbo|verado|infantil|4x4|\d{2,4} ?cc)\b/,
   /\bcan[ -]?am (?:outlander|renegade|maverick|defender|commander|ds)\b/,
   /\bpolaris (?:ranger|general|scrambler|phoenix|outlaw|ace)\b/,
   /\bhonda (?:rancher|rubicon|foreman|recc?on|rincon|pioneer)\b/,
@@ -320,16 +322,17 @@ const CUATRICICLO_INCLUDE = union(
 
 /** Not a working quad for sale. A trade-in, a fresh service or spare parts in the box do not disqualify it. */
 const CUATRICICLO_NOT_FOR_SALE =
-  /\b(?:alquiler|alquilo|compro|busco|reparacion(?:es)?|servicio tecnico|no funciona|no anda|no prende|no enciende|(?<!sin )fallas?|reparar|para piezas|por partes|para desarme|chatarra|danad[oa]|juguetes?|miniatura|llavero|stickers?|calcomania|vinilo)\b|^permuto\b/;
+  /\b(?:alquiler|alquilo|compro|busco|reparacion(?:es)?|servicio tecnico|no funciona|no anda|no prende|no enciende|(?<!sin )fallas?|reparar|para (?:piezas|repuestos?)|(?<!nada )rot[oa]s?|por partes|para desarme|chatarra|danad[oa]|juguetes?|miniatura|llavero|stickers?|calcomania|vinilo)\b|^(?:permuto|lote|service|taller)\b/;
 /** What may go before a part: «Vendo cubiertas…», «4 cubiertas…». */
 const QUAD_PART_LEAD = "(?:(?:vendo|se vende|venta|oferta|liquido|remato|juego|par|de|nuev[oa]s?|usad[oa]s?|original(?:es)?|combo|x|\\d+) )*";
 /**
- * Battery toys. A real quad also says «arranque eléctrico» and «batería nueva», and a farm UTV may be
- * electric: an electric one with no engine size is a toy.
+ * Battery toys. A real quad also says «dirección eléctrica», «batería nueva» and «equipo de música», and a
+ * farm UTV may be electric: those words make a toy only where the title gives no make and no engine.
  */
 const QUAD_TOY = union(
-  /\b(?:6|12|24|36) ?(?:v|volts?|voltios)\b|\bbaterias?\b(?! nueva)|\bpilas?\b|\bpower wheels\b|\bmusica\b/,
-  /^(?!.*\b(?:utvs?|\d{2,4} ?cc|polaris ranger|cf[ -]?moto)\b).*(?<!arranque |encendido |guinche |winche |winch )\belectric[oa]s?\b/,
+  /\b(?:6|12|24|36) ?(?:v|volts?|voltios)\b|\ba baterias?\b|\bpilas?\b|\bpower wheels\b/,
+  /^(?!.*\b(?:utvs?|\d{2,4} ?cc|honda|yamaha|suzuki|kawasaki|kymco|polaris|can[ -]?am|cf[ -]?moto|zanella|yumbo|verado|segway|arctic cat|trx)\b).*(?:(?<!arranque |encendido |guinche |winche |winch )\belectric[oa]s?|\bbaterias?(?! nueva)|\bmusica)\b/,
+  /\b(?:infantil|nin[oa]s?)\b.*\bbaterias?\b(?! nueva)/,
   /\b(?:pata pata|a pedal(?:es)?|pedalero|control remoto|radio control|rc|a escala|escala 1|coleccion|hot ?wheels|lego|playmobil|andador|buggy|karting|kart|peluche|disfraz|remera)\b/,
   /\b(?:infantil|nin[oa]s?)\b.*(?<!arranque |encendido )\belectric[oa]|(?<!arranque |encendido )\belectric[oa]\b.*\b(?:infantil|nin[oa]s?)\b/
 );
@@ -353,7 +356,7 @@ const CUATRICICLOS: EquiparCategory = {
   titleExclude: union(
     CUATRICICLO_NOT_FOR_SALE,
     new RegExp(
-      `^${QUAD_PART_LEAD}(?:${ACCESORIO_ABRE}|trailer|trailers|carro|acoplado|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|goma|gomas|camara|llanta|llantas|rueda|ruedas|rampa|rampas|guinche|winch|malacate|carburador|escape|cano|tanque|amortiguador|amortiguadores|horquilla|motor|caja|cadena|corona|filtro|filtros|aceite|carenado|carenados|plastico|plasticos|paragolpe|paragolpes|defensa|parrilla|baul|asiento|manillar|manubrio|manopla|manoplas|guantes|botas|campera|equipo|lona|pala|arado|rastra|optica|farol|faro|luz|luces|led|cdi|bobina|bujia|arranque|burro|disco|discos|pastilla|pastillas|zapatas|tensor|correa|semieje|homocinetica|radiador|calcos|calco|repuesto|repuestos|eje|ejes|diferencial|fumigadora|piston|cilindro|culata|ruleman|rulemanes|tijera)\\b`
+      `^${QUAD_PART_LEAD}(?:${ACCESORIO_ABRE}|trailer|trailers|zorra|zorras|carro|acoplado|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|goma|gomas|camara|llanta|llantas|rueda|ruedas|rampa|rampas|guinche|winch|malacate|carburador|escape|cano|tanque|amortiguador|amortiguadores|horquilla|motor|caja|cadena|corona|filtro|filtros|aceite|carenado|carenados|plastico|plasticos|paragolpe|paragolpes|defensa|parrilla|baul|asiento|manillar|manubrio|manopla|manoplas|guantes|botas|campera|equipo|lona|pala|arado|rastra|optica|farol|faro|luz|luces|led|cdi|bobina|bujia|arranque|burro|disco|discos|pastilla|pastillas|zapatas|tensor|correa|semieje|homocinetica|radiador|calcos|calco|repuesto|repuestos|eje|ejes|diferencial|fumigadora|pulverizador|pulverizadora|embrague|cardan|snorkel|estribo|estribos|suspension|parabrisas|piston|cilindro|culata|ruleman|rulemanes|tijera)\\b`
     ),
     /\bpara (?:(?:tu|el|un|moto|motos|autos?) (?:y )?)*(?:cuatri\w*|atv|utv|quad)\b/,
     QUAD_TOY

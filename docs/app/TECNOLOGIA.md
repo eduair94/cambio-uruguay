@@ -74,7 +74,7 @@ nuevo y usado aparte). `vehicle: true` les da sus propias notas y vecinos.
 - **Sin tiendas**: Mercado Libre (los cuatriciclos dentro de Motos, por `MOTO_TYPE`, y los UTV dentro de Autos) y
   Facebook, también desde las capitales del interior.
 - **Los de juguete a batería son otro producto**: quedan afuera por título (6 V, 12 V, control remoto) y por un piso de
-  US$ 200; un UTV, US$ 1.500.
+  US$ 300 (US$ 200 los demás); un UTV, US$ 1.500.
 - **La cilindrada sale sólo del título** (`engineCc`), con unidad o como el número del modelo (TRX 420). Sin ella el
   aviso no cumple el filtro.
 - Medido el 29/12/2026 en Mercado Libre: 12 páginas, 128 avisos publicables.

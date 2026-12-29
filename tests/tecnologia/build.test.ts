@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { EquiparListingRow } from "../../classes/equipar/listings";
+import { CURRENCY_INFERRED } from "../../classes/retail/fbCurrency";
+import type { RetailListing } from "../../classes/retail/types";
 import { specsFor } from "../../classes/equipar/classify";
-import { belowTecnologiaFloor, countsOf, enrichTecnologiaRow, summaryOf } from "../../classes/tecnologia/build";
+import { belowTecnologiaFloor, countsOf, enrichTecnologiaRow, summaryOf, withoutQuadGuesses } from "../../classes/tecnologia/build";
 import { TECNOLOGIA_CATEGORIES, TECNOLOGIA_KEYS } from "../../classes/tecnologia/registry";
 
 const USD = 42;
@@ -31,12 +33,14 @@ describe("tecnología: rows", () => {
   });
 
   it("keeps out a quad whose currency was only deduced, and whatever a shop catalogue brings", () => {
-    const quad = { category: "cuatriciclo", variant: "cuatriciclo", title: "Cuatriciclo Honda Trx 420", priceUyu: 300_000, source: "facebook" as const };
-    expect(enrichTecnologiaRow(row(quad), USD)).toMatchObject({ modelLabel: "Honda TRX 420" });
-    expect(enrichTecnologiaRow(row({ ...quad, currencyInferred: true }), USD)).toBeNull();
-    expect(enrichTecnologiaRow(row({ ...quad, source: "store" }), USD)).toBeNull();
+    const advert = (title: string, over: Partial<RetailListing> = {}) =>
+      ({ listingId: title, title, source: "facebook", attributes: {}, ...over }) as RetailListing;
+    const quad = advert("Cuatriciclo Honda Trx 420");
+    const guessed = { attributes: { [CURRENCY_INFERRED]: "1" } };
+    expect(withoutQuadGuesses([quad, { ...quad, ...guessed }, { ...quad, source: "store" }])).toEqual([quad]);
     // The other directories keep theirs.
-    expect(enrichTecnologiaRow(row({ currencyInferred: true, source: "store" }), USD)).not.toBeNull();
+    const consoles = [advert("Consola Ps5 Slim", guessed), advert("Consola Ps5 Slim", { source: "store" })];
+    expect(withoutQuadGuesses(consoles)).toEqual(consoles);
   });
 
   it("adds the model, the brand it settles and what the title says", () => {

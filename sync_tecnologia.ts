@@ -30,7 +30,7 @@ import { harvestRetail } from "./classes/retail/harvest";
 import { fbSearchesFor } from "./classes/retail/sources/facebook";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
-import { countsOf, enrichTecnologiaRow, summaryOf } from "./classes/tecnologia/build";
+import { countsOf, enrichTecnologiaRow, summaryOf, withoutQuadGuesses } from "./classes/tecnologia/build";
 import { TECNOLOGIA_CATEGORIES, TECNOLOGIA_STORE_KEYS } from "./classes/tecnologia/registry";
 import {
   countFreshTecnologia,
@@ -112,7 +112,7 @@ export async function main(): Promise<void> {
   const { listings, said, inferred } = applyFacebookCurrency(guarded.listings, usdUyu);
   if (said || inferred) console.log(`[tecnologia] moneda de Marketplace: ${said} en dólares por el título, ${inferred} por el monto`);
 
-  const built = buildEquiparListings({ listings, usdUyu, registry: TECNOLOGIA_CATEGORIES });
+  const built = buildEquiparListings({ listings: withoutQuadGuesses(listings), usdUyu, registry: TECNOLOGIA_CATEGORIES });
   const rows = built.rows
     .map((row) => enrichTecnologiaRow(row, usdUyu))
     .filter((row): row is TecnologiaListingRow => Boolean(row));

@@ -1854,7 +1854,7 @@ const hubs: readonly GuideHub[] = [
         to: '/letras-de-regulacion-monetaria-uruguay',
       },
       {
-        label: 'Impuestos a las inversiones',
+        label: 'Calculadora de impuestos a inversiones',
         description: 'El IRPF de tus rentas de capital.',
         to: '/herramientas/calculadora-impuestos-inversiones',
       },
