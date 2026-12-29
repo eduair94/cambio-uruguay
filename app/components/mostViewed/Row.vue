@@ -3,7 +3,7 @@
   <DirectoryListingRow
     named
     :title="row.title"
-    :price="rowPrice(row)"
+    :price="price"
     :meta="row.facts.join(' · ')"
     :picture="row.image"
     :icon="icon"
@@ -16,6 +16,9 @@
   >
     <template #start>
       <span class="mv-row__place">{{ place }}</span>
+    </template>
+    <template v-if="row.closed" #mark>
+      <ClosedMark :closed="row.closed" :rubro="rubro" />
     </template>
     <template #extra>
       <span class="mv-row__visits">
@@ -30,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ClosedRubro } from '~/utils/closedListings'
 import {
   changeLabel,
   rowPrice,
@@ -48,14 +52,21 @@ const props = withDefaults(
     /** Las del período anterior; null si todavía no se puede comparar. */
     before?: number | null
     icon: string
+    /** Con qué palabra se dice lo que ya no se ofrece: vendido o alquilado. */
+    rubro?: ClosedRubro
     /** Cómo se encuadra su foto en el teléfono. */
     photo?: MostViewedPage['photo']
   }>(),
-  { before: null, photo: 'cover' }
+  { before: null, rubro: undefined, photo: 'cover' }
 )
 /** Un aviso sin ficha propia: se mira acá, en la ficha emergente. */
 const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
+/** De lo que ya no se ofrece se sabe qué pedía, no por cuánto se vendió. */
+const price = computed(() => {
+  const asked = rowPrice(props.row)
+  return props.row.closed && asked ? `Pedía ${asked}` : asked
+})
 const change = computed(() => changeLabel(props.visits, props.before))
 </script>
 

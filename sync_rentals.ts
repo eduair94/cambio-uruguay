@@ -27,6 +27,8 @@ import { appDbConfigured } from "./classes/appdb";
 import { recordRentalPriceLogs } from "./classes/pricehistory/marketLog";
 import { refreshRentalPriceDrops } from "./classes/rentals/priceDrops";
 import { dropUnavailableFacebook, loadFacebookUnavailable } from "./classes/fbphotos/unavailable";
+import { readClosedNow } from "./classes/closedlistings/sources";
+import { stampCopies } from "./classes/closedlistings/stamp";
 import { keepClosedRentals } from "./classes/rentals/closed";
 import { facebookOfferItemId, harvestedAdverts, markReturnedRentals, recordFacebookRentalDepartures, recordRentalDepartures } from "./classes/rentals/departures";
 import { applyDetailPins } from "./classes/rentals/detailPins";
@@ -294,6 +296,8 @@ async function main(): Promise<void> {
       const kept = await keepClosedRentals(holding, notOffered, new Date());
       const dropped = await dropStoredRentalOffers(holding, notOffered);
       console.log(`[rentals] facebook ya no los ofrece: ${dropped.offers} avisos guardados fuera (${dropped.deleted} filas borradas), bajas ${JSON.stringify(departures.outcomes)}, ${kept} copias`);
+      // Stamped here and not at :55, or its page answers 404 until then.
+      await stampCopies("alquileres", holding.map(property => property.key), await readClosedNow("alquileres", new Date()), new Date());
     }
   } catch (error) {
     console.error("[rentals] no se pudieron sacar los avisos que Facebook ya no ofrece:", error instanceof Error ? error.message : error);

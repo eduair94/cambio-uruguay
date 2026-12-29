@@ -11,8 +11,9 @@
     :subtitle="row.facts.join(' · ')"
     :pictures="row.image ? [row.image] : []"
     :price="rowPrice(row) || 'Sin precio'"
-    :facts="[]"
-    :external-href="row.url"
+    :price-label="row.closed && row.price !== null ? 'Pedía' : undefined"
+    :facts="facts"
+    :external-href="row.closed && !closedLinkWorks(row.closed) ? null : row.url"
     external-label="Ver el aviso original"
     :position="(index ?? 0) + 1"
     :total="rows.length"
@@ -25,7 +26,7 @@
     @next="move(1)"
   >
     <DirectoryInterest
-      v-if="index !== null && row.id"
+      v-if="index !== null && row.id && !row.closed"
       :directory="directory"
       :item="row.id"
       :links="[row.url]"
@@ -35,6 +36,9 @@
 </template>
 
 <script setup lang="ts">
+import { closedPageOf } from '~/utils/closedPages'
+import { closedFacts } from '~/utils/closedQuickView'
+import { closedLinkWorks } from '~/utils/closedScope'
 import {
   rowPrice,
   type MostViewedKey,
@@ -60,6 +64,12 @@ watch(
   },
   { immediate: true }
 )
+const { locale } = useI18n()
+/** De un aviso que ya no se ofrece, qué pasó con él; como en las páginas de lo vendido. */
+const facts = computed(() => {
+  const rubro = closedPageOf(props.page.key)?.rubro
+  return row.value?.closed && rubro ? closedFacts(row.value.closed, rubro, locale.value) : []
+})
 function move(step: number) {
   const next = (props.index ?? 0) + step
   if (props.rows[next]) emit('update:index', next)

@@ -69,14 +69,15 @@ export async function keptAlready(rubro: ClosedRubro, ids: readonly string[]): P
 
 /**
  * The closed adverts of a directory that have no copy yet, the ones their publisher spoke about first.
- * Whoever knows how to build that directory's row makes the copy, `max` at a time.
+ * Whoever knows how to build that directory's row makes the copy, `max` at a time. `justClosed`: the ones
+ * the hourly list may not have yet (`readClosedNow`); they go first, their page has just lost its row.
  */
-export async function wantedCopies(rubro: Exclude<ClosedRubro, "alquileres">, max: number): Promise<string[]> {
+export async function wantedCopies(rubro: Exclude<ClosedRubro, "alquileres">, max: number, justClosed: ReadonlyArray<{ id: string }> = []): Promise<string[]> {
   const told = await appConnection().db!.collection(CLOSED_COLLECTION)
     .find({ rubro }, { projection: { _id: 0, id: 1 }, maxTimeMS: 30_000 })
     .sort({ certain: -1, since: -1 })
     .toArray();
-  const ids = told.flatMap(row => copyIdOf(rubro, String(row.id)) ?? []);
+  const ids = [...new Set([...justClosed, ...told].flatMap(row => copyIdOf(rubro, String(row.id)) ?? []))];
   const kept = await keptAlready(rubro, ids);
   return ids.filter(id => !kept.has(id)).slice(0, max);
 }

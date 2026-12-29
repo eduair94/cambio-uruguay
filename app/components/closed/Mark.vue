@@ -1,33 +1,37 @@
 <!--
   Qué pasó con un aviso que ya no se ofrece, cuándo y cuántos días estuvo publicado. Va en la tarjeta
-  de cualquier directorio, debajo de la foto; en un aviso publicado no dibuja nada.
+  de cualquier directorio, debajo de la foto; en un aviso publicado no dibuja nada. Fuera de las páginas
+  de lo vendido (lo más visto) el rubro se lo dice quien la usa. Son `span`: va también adentro de un enlace.
 -->
 <template>
-  <div v-if="closed && mode" class="closed-mark" data-testid="closed-mark">
-    <p class="closed-mark__line">
+  <span v-if="closed && kind" class="closed-mark" data-testid="closed-mark">
+    <span class="closed-mark__line">
       <span
         class="cu-listing-card__tag"
         :class="
           closed.state === 'sold' ? 'cu-listing-card__tag--drop' : 'cu-listing-card__tag--plain'
         "
         data-testid="closed-state"
-        >{{ closedStateLabel({ state: closed.state, rubro: mode.rubro }) }}</span
+        >{{ closedStateLabel({ state: closed.state, rubro: kind }) }}</span
       >
       <span v-if="day" class="closed-mark__day" translate="no">{{ day }}</span>
-    </p>
-    <p v-if="took" class="closed-mark__took" data-testid="closed-took">{{ took }}</p>
-  </div>
+    </span>
+    <span v-if="took" class="closed-mark__took" data-testid="closed-took">{{ took }}</span>
+  </span>
 </template>
 
 <script setup lang="ts">
-import { closedDay, closedStateLabel } from '~/utils/closedListings'
+import { closedDay, closedStateLabel, type ClosedRubro } from '~/utils/closedListings'
 import { closedTookLabel, type ClosedInfo } from '~/utils/closedScope'
 
-const props = defineProps<{ closed?: ClosedInfo | null }>()
+const props = defineProps<{ closed?: ClosedInfo | null; rubro?: ClosedRubro }>()
 const mode = useClosed()
+const kind = computed(() => props.rubro ?? mode?.rubro)
 const { locale } = useI18n()
 const day = computed(() => (props.closed ? closedDay(props.closed.since, locale.value) : ''))
-const took = computed(() => (props.closed && mode ? closedTookLabel(props.closed, mode.rubro) : ''))
+const took = computed(() =>
+  props.closed && kind.value ? closedTookLabel(props.closed, kind.value) : ''
+)
 </script>
 
 <style scoped>
@@ -35,9 +39,6 @@ const took = computed(() => (props.closed && mode ? closedTookLabel(props.closed
   display: grid;
   gap: var(--cu-space-1);
   margin-bottom: var(--cu-space-1);
-}
-.closed-mark p {
-  margin: 0;
 }
 .closed-mark__line {
   display: flex;

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { compileScript, parse } from '@vue/compiler-sfc'
 import { describe, expect, it } from 'vitest'
 import {
+  closedRubroOf,
   MODEL_PREFIX,
   VIEW_DIRECTORIES,
   VIEW_PERIODS as JOB_PERIODS,
@@ -17,7 +18,9 @@ import {
   visitorNetwork,
   visitPrints,
 } from '../../server/utils/directoryVisits'
+import { mostViewedRow } from '../../server/utils/mostViewed'
 import { MOST_VIEWED_SEGMENTS, segmentsOf } from '../../server/utils/mostViewedSegments'
+import { closedPageOf } from '../../utils/closedPages'
 import { directorioAnalisisVisible, familiaNavRutas } from '../../utils/familiaNav'
 import {
   changeLabel,
@@ -149,6 +152,35 @@ describe('a filter of «Qué se mira más» opens the directory with it', () => 
         ],
       },
     ])
+  })
+})
+
+describe('an advert that is no longer on offer', () => {
+  const stored = {
+    id: 'fb-1',
+    title: 'Notebook Lenovo',
+    image: null,
+    price: 200,
+    currency: 'USD' as const,
+    facts: [],
+    url: 'https://www.facebook.com/marketplace/item/1/',
+  }
+  it('keeps its page and says what became of it', () => {
+    const block = { state: 'sold', since: '2026-12-24T10:00:00.000Z', days: 12, listedExact: true }
+    expect(mostViewedRow('computadoras', { ...stored, closed: block })).toEqual({
+      ...stored,
+      path: '/computadoras-usadas-uruguay/aviso/fb-1',
+      closed: { state: 'sold', since: block.since, days: 12, exact: true },
+    })
+    expect(mostViewedRow('computadoras', stored)).not.toHaveProperty('closed')
+    // A state this version does not know is not a sale.
+    expect(
+      mostViewedRow('computadoras', { ...stored, closed: { ...block, state: 'x' } })
+    ).not.toHaveProperty('closed')
+  })
+  it('is told with the words of its directory, and only where adverts close', () => {
+    for (const directory of VIEW_DIRECTORIES)
+      expect(closedPageOf(directory)?.rubro ?? null, directory).toBe(closedRubroOf(directory))
   })
 })
 

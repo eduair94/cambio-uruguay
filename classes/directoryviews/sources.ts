@@ -2,6 +2,7 @@
 // the APP DB; nothing here opens a portal.
 import { appConnection } from "../appdb";
 import { CAR_CATALOG_FRESH_DAYS } from "../autos/project";
+import { CLOSED_SNAPSHOTS } from "../closedlistings/snapshots";
 import { CORTACESPED_FRESH_DAYS } from "../cortacesped/store";
 import { DIRECTORY_FRESH_DAYS } from "../equipar/priceFlags";
 import { facebookItemIdOfRow } from "../fbphotos/sources";
@@ -9,7 +10,7 @@ import { MOTO_CATALOG_FRESH_DAYS } from "../motos/catalog";
 import { SALE_CATALOG_FRESH_DAYS } from "../propertysales/project";
 import { publicTitle } from "../publicText";
 import { LAND_FRESH_DAYS } from "../terrenos/project";
-import { MODEL_PREFIX, type CatalogItem, type ViewDirectory } from "./types";
+import { closedRubroOf, MODEL_PREFIX, type CatalogItem, type ClosedItem, type ViewDirectory } from "./types";
 
 type Row = Record<string, any>;
 type Dims = Record<string, readonly [string, string?] | null>;
@@ -241,6 +242,43 @@ export async function readCatalog(directory: ViewDirectory, now: Date): Promise<
     return rows.flatMap(row => itemOf(source, row) ?? []);
   }));
   return lists.flat();
+}
+
+/**
+ * PURE. A closed copy as an item: the same row its directory published, read the same way, and what became
+ * of it. Whoever took an advert down took its photo and its link with it.
+ */
+export function closedItemOf(source: Source, row: Row): ClosedItem | null {
+  const item = row.closed?.state && row.closed.since ? itemOf(source, row) : null;
+  if (!item) return null;
+  const { state, since: closedSince, days = null, listedExact = false } = row.closed;
+  return { ...item, ...(state === "removed" ? { image: null, url: null } : {}), closed: { state, since: closedSince, days, listedExact } };
+}
+
+/**
+ * PURE. A row its directory still stores, already marked by the job that read the advert
+ * (classes/fbphotos/unavailable.ts): out of the catalog at once, and without a copy until the hourly run.
+ */
+export const markedItemOf = (source: Source, row: Row): ClosedItem | null => closedItemOf(source, { ...row, closed: row.unavailable });
+
+/** The directories whose rows carry that mark. */
+const MARKED: readonly ViewDirectory[] = ["equipar", "monopatines", "bicicletas", "cortadoras", "repuestos"];
+
+/** The visited adverts of a directory that are no longer in its catalog: their copies, or else their marked rows. */
+export async function readClosed(directory: ViewDirectory, visited: readonly string[]): Promise<ClosedItem[]> {
+  const rubro = closedRubroOf(directory);
+  if (!rubro || !visited.length) return [];
+  const source = VIEW_SOURCES[directory][0]!;
+  const { collection, field } = CLOSED_SNAPSHOTS[rubro];
+  const read = async (from: string, ids: readonly string[], mark: "closed" | "unavailable"): Promise<Row[]> =>
+    appConnection().db!.collection(from)
+      .find({ [field]: { $in: [...ids] }, [mark]: { $ne: null } }, { projection: { _id: 0, [mark]: 1, ...Object.fromEntries(source.fields.map(name => [name, 1])) }, maxTimeMS: 30_000 })
+      .toArray();
+  const copies = (await read(collection, visited, "closed")).flatMap(row => closedItemOf(source, row) ?? []);
+  if (!MARKED.includes(directory)) return copies;
+  const copied = new Set(copies.map(item => item.id));
+  const marked = await read(source.collection, visited.filter(id => !copied.has(id)), "unavailable");
+  return [...copies, ...marked.flatMap(row => markedItemOf(source, row) ?? [])];
 }
 
 const PHOTOS_BASE = "https://fotos.cambio-uruguay.com/";
