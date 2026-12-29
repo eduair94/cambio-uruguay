@@ -5,7 +5,7 @@
 
 import { DEPARTMENTS } from "../register/departments.js";
 import { fmt, fold, matchesWords, siteUrl, slugify, type QueryValue } from "../format.js";
-import { UserInputError, type ToolOutput } from "../output.js";
+import { refuseInvertedRanges, UserInputError, type ToolOutput } from "../output.js";
 import { resolveNear } from "../rentals/search.js";
 import { TTL, type SiteApi } from "../site.js";
 import { DISCOUNT_FILTERS, DISCOUNT_LABEL, searchDiscounts } from "./discounts.js";
@@ -132,7 +132,8 @@ export function directoryParams(directory: Directory, input: DirectorySearchInpu
     params[directory.department!.key] = directory.department!.as === "slug" ? slugify(name) : name;
   }
   const { minPrice, maxPrice } = input;
-  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) throw new UserInputError("minPrice es mayor que maxPrice: revisá el rango.");
+  refuseInvertedRanges(input);
+  refuseInvertedRanges(params);
   if (minPrice !== undefined || maxPrice !== undefined) {
     if (!directory.price) refuse("precio");
     if (minPrice !== undefined) params[directory.price!.min!] = minPrice;
@@ -276,11 +277,11 @@ async function nearestFirst(site: SiteApi, rows: Raw[], point: NonNullable<NonNu
   return { rows: near.map(({ row }) => row), km: new Map(near.map(({ row, km }) => [row, km])), from: found.label || place };
 }
 
-/** "Maldonado" typed as words finds the names that say Maldonado, not what is there. */
+/** "Maldonado" typed as words finds what says Maldonado (a street, a name), not what is there. */
 function departmentAsText(directory: Directory, input: DirectorySearchInput): string | undefined {
   if (!directory.department || input.department || !input.text) return undefined;
   const name = DEPARTMENTS.find((department) => slugify(department) === slugify(input.text!));
-  return name && `Ningún nombre dice "${name}", que es un departamento: repetí la búsqueda con department="${name}" y sin text.`;
+  return name && `text busca la palabra "${name}" (una calle o un nombre también la dicen): si es el departamento, repetí la búsqueda con department="${name}" y sin text.`;
 }
 
 export async function searchDirectory(site: SiteApi, input: DirectorySearchInput): Promise<ToolOutput> {
@@ -352,9 +353,10 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
     notes.push(
       total > 0
         ? "Esa página ya no tiene resultados: pedí una anterior."
-        : departmentAsText(directory, input) ??
-          `Sin resultados con esos filtros: sacá uno, usá menos palabras en text o ampliá el precio. Filtros: ${filterHelp(directory)}.`
+        : `Sin resultados con esos filtros: sacá uno, usá menos palabras en text o ampliá el precio. Filtros: ${filterHelp(directory)}.`
     );
+  const department = departmentAsText(directory, input);
+  if (department) notes.push(department);
   const more = refinements(counted, params);
   if (more.length && items.length) notes.push(`Para afinar (filters): ${more.join(" | ")}.`);
   if (from) notes.push(`Distancias en línea recta desde: ${from}. Si no es ese lugar, repetí con la dirección completa.`);

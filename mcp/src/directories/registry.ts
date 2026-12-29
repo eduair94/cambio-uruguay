@@ -879,7 +879,7 @@ export const DIRECTORIES_BY_KEY = {
       link: [],
     },
     row: (raw) => ({ title: words(raw.label, raw.name).join(": "), place: words(raw.address, raw.locality).join(", "), facts: words(raw.hours) }),
-    note: "Para casas de cambio usá sucursales-cambio.",
+    note: "No están Abitab ni el BHU (no dejan leer su lista): no digas que no hay ni que ésta es la más cercana de todas. Para casas de cambio usá sucursales-cambio.",
   },
   "cambios-de-precio": {
     label: "Avisos que bajaron o subieron de precio esta semana",

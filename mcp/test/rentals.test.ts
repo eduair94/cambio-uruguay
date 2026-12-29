@@ -152,6 +152,7 @@ describe("geocodeAddress", () => {
     ["Río Negro, Uruguay", undefined, "Fray Bentos, Río Negro"],
     ["Flores", "Flores", "Trinidad, Flores"],
     ["Rivera", undefined, "Rivera"],
+    ["San José", "Montevideo", "San José, Montevideo"],
     ["Colonia 1234", "Montevideo", "Colonia 1234, Montevideo"],
   ])("looks for the capital when the place is a whole department: %s", async (address, department, asked) => {
     const place = { formatted_address: "x", types: ["locality"], geometry: { location: { lat: -34, lng: -57 } } };
