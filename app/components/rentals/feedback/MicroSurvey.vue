@@ -134,7 +134,8 @@
       <div class="rental-feedback__head">
         <div class="rental-feedback__intro">
           <h3 :id="titleId" class="rental-feedback__title">{{ question }}</h3>
-          <p :id="hintId" class="rental-feedback__text">
+          <!-- Not over the suggestion box: that one does carry an email. -->
+          <p v-if="!boxOpen" :id="hintId" class="rental-feedback__text">
             Tocá una respuesta y queda guardada, sin nombre ni correo: nos dice qué arreglar
             primero.
           </p>

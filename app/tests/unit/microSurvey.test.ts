@@ -220,6 +220,15 @@ describe('the rental survey card', () => {
     expect(host.textContent).not.toContain('anónima')
   })
 
+  it('does not promise an answer without an email over the box that has an email field', async () => {
+    const { host } = await mount()
+    expect(host.textContent).toContain('sin nombre ni correo')
+    button(host, 'rental-feedback-box').click()
+    await settle()
+    expect(host.querySelector('input[type="email"]')).not.toBeNull()
+    expect(host.textContent).not.toContain('sin nombre ni correo')
+  })
+
   it('keeps the choices when the answer could not be stored, and the next tap retries', async () => {
     const { host, feedback } = await mount({ send: async () => null })
     button(host, 'rental-feedback-si').click()
