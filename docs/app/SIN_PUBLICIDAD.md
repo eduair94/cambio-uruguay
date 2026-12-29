@@ -162,6 +162,11 @@ que el Access Token). Es pública por diseño, viaja al navegador y no permite c
 cambiar las dos. Sin ella la página ofrece sólo la de Mercado Pago. El mensual sigue
 pidiendo cuenta y la página de Mercado Pago.
 
+El correo de quien paga sin cuenta se escribe a mano y nadie lo verifica. Si el dominio parece mal
+escrito (`utils/emailTypo.ts`, «gmial.com»), el primer intento no cobra y muestra la corrección; el mismo
+correo por segunda vez paga. Pagado, «Falta un paso» muestra el correo escrito: es el último momento para
+activar desde ese navegador si está mal. El aviso de activar le dice a quien no pagó que lo ignore.
+
 ## Pago sin cuenta (desde el 9/12/2026)
 
 Pedir la cuenta ANTES de mostrar la oferta perdía a casi todos los que tocaban «Quitar anuncios»,
@@ -193,6 +198,10 @@ escribe nginx. `X-Forwarded-For` y `CF-Connecting-IP` los puede mandar cualquier
 
 La tarjeta del final del contenido (`AdFreeNudge`) dice cuántas páginas leyó la persona este mes en
 este navegador (`cu_adfree_month`, desde 3) y pide en ese momento, con el precio del plan Lector.
+
+Preguntar por un pago (`guest-confirm`, `claim` y `confirm`, sumados) tiene un tope de 60 pedidos cada 10
+minutos por red y por proceso (`server/utils/adFreeQuestions.ts`). La página toma ese 429 como «todavía no
+hay respuesta», nunca como «no se cobró».
 
 ## Plan Empresa (desde el 9/12/2026)
 

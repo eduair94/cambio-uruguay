@@ -72,6 +72,15 @@
         ],
         "createdAt": "2026-12-29T08:26:56.689Z",
         "reason": "agent: saved HTML of a third-party portal, used as parser test fixture, never served"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "app/tests/fixtures/bcu-advertencias.html"
+        ],
+        "createdAt": "2026-12-29T22:38:18.946Z",
+        "reason": "Claude: saved BCU page used as a parser test fixture (bcuWarnings.test.ts), not site UI"
       }
     ]
   }
