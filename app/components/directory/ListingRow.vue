@@ -33,7 +33,9 @@
         <slot name="mark" />
         <template v-if="named">
           <strong class="listing-row__name">{{ title }}</strong>
-          <b v-if="price && priceLabel"><span>{{ priceLabel }}</span> {{ price }}</b>
+          <b v-if="price && priceLabel"
+            ><span>{{ priceLabel }}</span> {{ price }}</b
+          >
           <b v-else-if="price">{{ price }}</b>
           <span v-if="meta" class="cu-ink-soft">{{ meta }}</span>
         </template>
