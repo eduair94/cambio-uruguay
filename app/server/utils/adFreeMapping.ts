@@ -238,8 +238,10 @@ export function mpSubscriptionNotification(
         : null
   if (!kind) return null
   const id = query['data.id'] ?? b.data?.id ?? query.id ?? b.id
-  const text = typeof id === 'number' ? String(id) : typeof id === 'string' ? id : ''
-  return text ? { kind, id: text } : null
+  // A charge's id is a number and a subscription's is letters and digits: as with a payment, anything
+  // else is not asked about.
+  const shape = kind === 'authorized_payment' ? /^\d{1,20}$/ : /^[\w-]{1,64}$/
+  return shape.test(String(id ?? '')) ? { kind, id: String(id) } : null
 }
 
 /** The subscription a PayPal `BILLING.SUBSCRIPTION.*` or subscription `PAYMENT.SALE.*` event is about. */
@@ -348,8 +350,8 @@ export function mpNotificationPaymentId(
   const type = query.type ?? b.type ?? query.topic ?? b.topic
   if (type !== 'payment') return null
   const id = query['data.id'] ?? b.data?.id ?? query.id ?? b.id
-  if (typeof id === 'number') return String(id)
-  return typeof id === 'string' && id ? id : null
+  // Their payment ids are numbers: anything else is not a delivery of theirs, and is not asked about.
+  return /^\d{1,20}$/.test(String(id ?? '')) ? String(id) : null
 }
 
 /** The capture a PayPal `PAYMENT.CAPTURE.*` event is about; a refund points up to its capture. */

@@ -4,6 +4,7 @@ import { RENTAL_COLLATION, type RentalPublicProperty } from '../../utils/rentals
 import { RentalListingModel } from '../models/RentalListing'
 import { RentalMetaModel } from '../models/RentalMeta'
 import { connectDb, disconnectDbAfterPrerender } from './db'
+import { inTurns } from './inTurns'
 import { loadRentalIndexAllowlist } from './rentalIndexAllowlist'
 import {
   rentalPageAmbiguousKeysStages,
@@ -32,7 +33,7 @@ export async function loadRentalSitemapUrls() {
     const urls: ReturnType<typeof rentalPageSitemapUrls> = []
     const seen = new Set<string>()
     try {
-      for await (const property of cursor) {
+      for await (const property of inTurns(cursor)) {
         // Higiene del índice: la MISMA regla que la ficha aplica a su meta robots
         // (server/api/rentals/ficha). Una ficha vieja sin demanda medida es `noindex`, y un sitemap
         // que la siguiera listando le pediría a Google que rastree lo que la página le dice que
