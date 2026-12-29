@@ -87,6 +87,10 @@ se aplica a todo lo guardado sin volver a pedir nada (`--analyze-only`).
 - Un aviso sale cuando falta en dos lecturas enteras seguidas **de su propia lista**, cuando el portal lo muestra
   vendido o a los 10 días sin verse. Una lista cortada, con una página caída, con un paginador que no se entiende, vacía o
   con menos de la mitad de lo guardado no da de baja a nadie.
+- **Dólares escritos con el signo de pesos (28/12/2026).** Los 11 avisos más baratos en pesos eran todos eso (una chacra
+  de 5 ha con casa de seis dormitorios a «$ 790.000») y encabezaban el orden por precio. Un aviso en pesos que pide 85 %
+  o más por debajo de sus parecidos sale del directorio (`dollarsInPesos`, motivo `currency`); sin comparables, sólo una
+  chacra o un campo de menos de US$ 10.000. No se corrige el precio: se retira el aviso.
 - La fila pública no lleva teléfono ni correo: el permiso de `PROPERTY_ADVERTISERS.md` es para viviendas.
 - El video del aviso (`videoId`, sólo un id de YouTube válido) se publica en la ficha y carga recién al tocarlo.
 - Las condiciones («vende la posesión», «se inunda») son una afirmación sobre un terreno con nombre: ante una negación
