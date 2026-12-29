@@ -73,7 +73,7 @@ export function registerSite(server: McpServer, site: SiteApi): void {
         text: z.string().max(80).optional().describe('Pocas palabras y sin el rubro: "honda wave", no "moto honda wave usada".'),
         department: z.string().max(40).optional().describe("Departamento, si el directorio filtra por lugar."),
         minPrice: z.number().min(0).optional().describe("Precio mínimo, en la moneda del directorio."),
-        maxPrice: z.number().min(0).optional().describe("Precio máximo, en la moneda del directorio."),
+        maxPrice: z.number().min(0).optional().describe("Precio máximo."),
         filters: z.array(z.string().max(120).describe('Un filtro: "clave=valor".')).max(12).optional().describe(
           `Filtros propios del directorio, uno por elemento: ["type=casa", "bedrooms=2"]; varias opciones de uno, con coma. ` +
             summaries
@@ -81,8 +81,8 @@ export function registerSite(server: McpServer, site: SiteApi): void {
               .map(({ key, filters }) => `${key}: ${filters.slice(0, SHOWN_FILTERS).join(" ")}${filters.length > SHOWN_FILTERS ? "…" : ""}`)
               .join("; ")
         ),
-        sort: z.string().max(30).optional().describe('"cheapest" = del más barato al más caro. Sin indicar, el orden del sitio.'),
-        page: z.number().int().min(1).max(200).optional().describe("Página de resultados (default 1)."),
+        sort: z.string().max(30).optional().describe('"cheapest" = del más barato al más caro.'),
+        page: z.number().int().min(1).max(200).optional().describe("Página (default 1)."),
         limit: z.number().int().min(1).max(24).optional().describe("Resultados a devolver (default 10)."),
       },
       annotations: READ_ONLY,
