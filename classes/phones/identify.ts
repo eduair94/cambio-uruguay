@@ -335,12 +335,14 @@ function parseApple(glued: string): FamilyMatch | null {
     return { family, familyLabel, start: numbered.index, end: numbered.index + full.length };
   }
   // The ones without a number, today only sold used.
-  const lettered = /\biphone\s+(xs max|xs|xr|x)\b/.exec(glued);
+  const lettered = /\biphone\s+(x\s?s max|x\s?s|x\s?r|x)\b/.exec(glued);
   if (lettered) {
-    const [full, word] = lettered;
+    const [full, typed] = lettered;
+    // «iPhone X R» is an XR.
+    const word = typed!.replace(/^x\s/, "x");
     return {
-      family: `iphone-${word!.replace(" ", "-")}`,
-      familyLabel: `iPhone ${word!.replace(/^x[sr]?/, (letters) => letters.toUpperCase()).replace("max", "Max")}`,
+      family: `iphone-${word.replace(" ", "-")}`,
+      familyLabel: `iPhone ${word.replace(/^x[sr]?/, (letters) => letters.toUpperCase()).replace("max", "Max")}`,
       start: lettered.index,
       end: lettered.index + full.length,
     };
@@ -849,12 +851,17 @@ const FAULTS: readonly RegExp[] = [
   /\bno\s+(?:le\s+)?(?:enciende|prende|funcionan?|andan?|carga|da\s+imagen|lee)\b|\bsin\s+(?:face\s*id|touch\s*id|pantalla|bateria|imagen|senal)\b/,
   /\b(?:pantalla|vidrio|tapa|tactil|camara|display|modulo|cristal)\s+(?:(?:esta|trasera?|frontal)\s+)?(?:rot[oa]|partid[oa]|quebrad[oa]|rajad[oa]|danad[oa]|astillad[oa]|trizad[oa]|fisurad[oa]|manchad[oa]|quemad[oa])\b/,
   /\b(?:rajadura|fractura|lineas?|rayas?|manchas?|pixeles?)\s+(?:\w+\s+)?en\s+(?:la\s+|el\s+)?(?:pantalla|vidrio|display|tapa)\b/,
-  /(?<!\bsin\s)(?<!\bsin\s\w{1,12}\s)\b(?:fallas?|detalles?)\b/,
+  /\b(?:rot[oa]|quebrad[oa]|rajad[oa]|astillad[oa]|trizad[oa]|fisurad[oa]|defectuos[oa]|hinchad[oa])\b/,
+  /\b(?:fallas?|detalles?)\b/,
   /\bbloquead[oa]\b|\bmal\s+funcionamiento\b|\bicloud\b|\bmdm\b|\blote\b/,
 ];
 
+/** «Sin detalles», «no tiene fallas ni detalles», «libre de iCloud»: the fault is denied. */
+const DENIED =
+  /\b(?:sin|ni|no\s+(?:tiene|presenta)|libre\s+de|nada)\s+(?:(?:ni|un|una|ningun|ninguna|cuenta|cuentas|de)\s+){0,3}(?:fallas?|detalles?|icloud|mdm|bloqueos?|rot[oa]|quebrad[oa]|rajad[oa])\b|\bicloud\s+(?:libre|limpio|ok)\b/g;
+
 export function phoneDeclaresFault(title: string): boolean {
-  const norm = phoneNorm(title);
+  const norm = phoneNorm(title).replace(DENIED, " ");
   return FAULTS.some((fault) => fault.test(norm));
 }
 

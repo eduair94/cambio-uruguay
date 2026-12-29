@@ -695,7 +695,9 @@ const faq = computed<FaqItem[]>(() => {
       question: `¿Cuánto sale el ${model.value.name}?`,
       answer: headline.value
         ? `Está desde ${phoneMoney(headline.value.priceUyu)} nuevo, en ${model.value.newSellers} ${model.value.newSellers === 1 ? 'vendedor' : 'vendedores'}, visto el ${headline.value.date}.`
-        : reasonUnpublishable.value,
+        : usedPrice.value
+          ? `Usado se suele pedir ${phoneMoney(usedPrice.value.typicalUyu)}. ${reasonUnpublishable.value}`
+          : reasonUnpublishable.value,
     },
   ]
   if (headline.value) {

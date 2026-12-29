@@ -52,6 +52,26 @@ export function phoneStoreSnapshotRows(listings: readonly RetailListing[]): Reta
 export const phoneSnapshotKeeps = (listing: Pick<RetailListing, "source" | "condition">): boolean =>
   listing.source === "store" || (listing.source === "mercadolibre" && listing.condition === "used");
 
+const isUsedMl = (listing: Pick<RetailListing, "source" | "condition">): boolean =>
+  listing.source === "mercadolibre" && listing.condition === "used";
+
+/** Below this share of yesterday's used adverts, the used scan broke halfway: it is not a market. */
+export const PHONE_USED_MIN_SHARE = 0.4;
+
+/**
+ * Yesterday's used adverts, when the daily run read far fewer. The bridge answers a failed page like
+ * the end of a list, so a cut scan looks complete: published as it is, it would leave the used prices
+ * empty or built from the first pages. Null when the scan is fine. The rows keep the hour they were
+ * seen, so a second broken day drops them (see {@link PHONE_STORE_SNAPSHOT_MAX_AGE_MS}).
+ */
+export function usedAdvertsToKeep(
+  fresh: readonly RetailListing[],
+  snapshot: readonly RetailListing[] | null
+): RetailListing[] | null {
+  const before = (snapshot ?? []).filter(isUsedMl);
+  return before.length && fresh.filter(isUsedMl).length < before.length * PHONE_USED_MIN_SHARE ? before : null;
+}
+
 export interface PhoneStoreSnapshotMerge {
   listings: RetailListing[];
   /** Snapshot rows added because the fresh run did not read them. */

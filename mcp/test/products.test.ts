@@ -70,6 +70,27 @@ describe("searchProducts", () => {
     expect(row!.siteUrl).toBe("https://cambio-uruguay.com/equipar-casa-uruguay/heladera");
   });
 
+  it("says a used phone price is the usual one, without the sellers of the new phone", async () => {
+    const { site } = fakeSite(routes);
+    const used = await searchProducts(site, { vertical: "celulares", text: "iphone 13", condition: "used" });
+    expect(used.text).toContain("Apple iPhone 13 128 GB — usado, se suele pedir $ 15.000 (40 avisos)");
+    expect(used.text).toContain("usado ahorra ~25 %");
+    expect(used.text).not.toMatch(/desde|3 vendedores/);
+    const [row] = used.data.items as Array<Record<string, unknown>>;
+    expect(row).toMatchObject({ bestPriceUyu: 15000, priceBasis: "used-typical" });
+    expect(row).not.toHaveProperty("note");
+    expect(row).not.toHaveProperty("sellers");
+  });
+
+  it("prices a phone sold new from its cheapest, and one only sold used by what is asked", async () => {
+    const { site } = fakeSite(routes);
+    const any = await searchProducts(site, { vertical: "celulares" });
+    expect(any.text).toContain("Apple iPhone 13 128 GB — desde $ 20.049 · usado típico $ 15.000");
+    expect(any.text).toContain("Apple iPhone 12 128 GB — usado, se suele pedir $ 12.950 (32 avisos), no se consigue nuevo");
+    const isNew = await searchProducts(site, { vertical: "celulares", condition: "new" });
+    expect((isNew.data.items as Array<{ name: string }>).map((i) => i.name)).toEqual(["Apple iPhone 13 128 GB"]);
+  });
+
   it("filters chairs by max price and shows ratings", async () => {
     const { site } = fakeSite(routes);
     const out = await searchProducts(site, { vertical: "sillas", maxPriceUyu: 10000 });

@@ -14,6 +14,12 @@ describe("phoneDeclaresFault", () => {
     "Celular Nokia 2.2 32 Gb Negro Para Respuesto",
     "Apple iPhone 12 Pro (128 Gb) -  No Anda Face Id",
     "iPhone XS 64 Gb Gris Mal Funcionamiento, Para Partes",
+    "iPhone 13 128gb Roto",
+    "iPhone 13 128gb Rota La Pantalla",
+    "iPhone 13 128gb Bateria Hinchada",
+    "iPhone 13 128gb Defectuoso",
+    "iPhone 13 128gb Bloqueado Por iCloud",
+    "iPhone 13 128gb Sin Cargador, Detalles En La Tapa",
   ])("declara una falla: %s", (title) => {
     expect(phoneDeclaresFault(title)).toBe(true);
   });
@@ -25,6 +31,11 @@ describe("phoneDeclaresFault", () => {
     "Samsung A54 5g 128gb - 6gb Ram Desbloqueado Dual Negro",
     "Samsung Galaxy S25 Ultra 512gb 12gb Ram Dual Sim - Sin Uso",
     "iPhone 17 Pro 256gb Silver Usado, En 12 Cuotas Sin Intereses",
+    "iPhone 13 128gb Libre De iCloud",
+    "iPhone 13 128gb Sin Cuenta De iCloud",
+    "iPhone 13 128gb iCloud Libre",
+    "iPhone 13 128gb No Tiene Detalles",
+    "iPhone 13 128gb Sin Fallas Ni Detalles",
   ])("no declara ninguna: %s", (title) => {
     expect(phoneDeclaresFault(title)).toBe(false);
   });
@@ -36,6 +47,8 @@ describe("los iPhone sin número", () => {
     ["Apple iPhone XS Max 256 Gb Gris Espacial", "apple-iphone-xs-max-256gb"],
     ["Apple iPhone XR 128 Gb Negro", "apple-iphone-xr-128gb"],
     ["Apple iPhone X 64 Gb Plata", "apple-iphone-x-64gb"],
+    ["iPhone X R 64gb", "apple-iphone-xr-64gb"],
+    ["iPhone X S Max 256gb", "apple-iphone-xs-max-256gb"],
     ["Apple iPhone 14 Pro 128 Gb E-sim Morado", "apple-iphone-14-pro-128gb"],
   ])("%s → %s", (title, slug) => {
     expect(identifyPhone(title)?.key).toBe(slug);

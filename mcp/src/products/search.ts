@@ -57,6 +57,8 @@ export interface ProductRow {
   category?: string;
   variant?: string;
   bestPriceUyu?: number;
+  /** `bestPriceUyu` is what used ones usually ask, not a price to start from. */
+  priceBasis?: "used-typical";
   newBand?: Band;
   usedBand?: Band;
   usedSavingPct?: number;
@@ -158,6 +160,7 @@ export async function loadVertical(site: SiteApi, vertical: ProductVertical): Pr
             usedBand: m.used ? { median: m.used.typicalUyu, n: m.used.adverts } : undefined,
             usedSavingPct: m.used && m.bestNewUyu && m.used.typicalUyu < m.bestNewUyu ? Math.round((1 - m.used.typicalUyu / m.bestNewUyu) * 100) : undefined,
             sellers: m.newSellers || undefined,
+            priceBasis: !m.bestNewUyu && m.used ? "used-typical" : undefined,
             note: m.bestNewUyu ? "precio nuevo más bajo entre tiendas y Mercado Libre" : "sólo se consigue usado: lo que se suele pedir en Mercado Libre",
             image: safeImage(m.image),
             siteUrl: `${PUBLIC_SITE}/celulares-uruguay/${m.slug}`,
@@ -261,12 +264,12 @@ export async function searchProducts(site: SiteApi, input: ProductSearchInput): 
   items.forEach((r, n) => {
     const bands = [
       r.newBand?.median ? `nuevo típico ${money(r.newBand.median)}${r.newBand.p25 ? ` (${money(r.newBand.p25)}–${money(r.newBand.p75)})` : ""}` : "",
-      r.usedBand?.median ? `usado típico ${money(r.usedBand.median)}` : "",
+      r.usedBand?.median && !r.priceBasis ? `usado típico ${money(r.usedBand.median)}` : "",
       r.usedSavingPct ? `usado ahorra ~${r.usedSavingPct} %` : "",
       r.bestUsedOffer?.priceUyu && input.condition !== "used" ? `usado desde ${money(r.bestUsedOffer.priceUyu)}${r.bestUsedOffer.seller ? ` (${r.bestUsedOffer.seller})` : ""}` : "",
     ].filter(Boolean);
     lines.push(
-      `${n + 1}. ${r.name}${r.brand && !r.name.includes(r.brand) ? ` (${r.brand})` : ""} — desde ${money(r.bestPriceUyu)}` +
+      `${n + 1}. ${r.name}${r.brand && !r.name.includes(r.brand) ? ` (${r.brand})` : ""} — ${r.priceBasis ? `usado, se suele pedir ${money(r.bestPriceUyu)}${r.usedBand?.n ? ` (${fmt(r.usedBand.n)} avisos)` : ""}${r.newBand ? "" : ", no se consigue nuevo"}` : `desde ${money(r.bestPriceUyu)}`}` +
         (r.bestOffer?.seller ? ` en ${r.bestOffer.seller}${r.bestOffer.condition ? ` (${r.bestOffer.condition})` : ""}` : "") +
         (bands.length ? ` · ${bands.join(" · ")}` : "") +
         (r.rating ? ` · ${r.rating}` : "") +
@@ -301,7 +304,14 @@ function filterCatalog(rows: ProductRow[], input: ProductSearchInput): ProductRo
     .filter((r) => !brand || fold(`${r.brand ?? ""} ${r.name} ${r.keywords ?? ""}`).includes(brand))
     .filter((r) => input.condition !== "used" || !!r.usedBand)
     .filter((r) => input.condition !== "new" || !!r.newBand || !r.usedBand)
-    .map((r) => (input.condition === "used" && r.usedBand?.median ? { ...r, bestPriceUyu: r.bestUsedOffer?.priceUyu ?? r.usedBand.p25 ?? r.usedBand.median, bestOffer: r.bestUsedOffer ?? r.bestOffer } : r))
+    .map((r) => {
+      if (input.condition !== "used" || !r.usedBand?.median) return r;
+      const from = r.bestUsedOffer?.priceUyu ?? r.usedBand.p25;
+      if (from !== undefined) return { ...r, bestPriceUyu: from, bestOffer: r.bestUsedOffer ?? r.bestOffer };
+      // Only the typical price is known: the sellers and the note of the row are those of the new one.
+      const { sellers: _sellers, note: _note, ...used } = r;
+      return { ...used, bestPriceUyu: r.usedBand.median, priceBasis: "used-typical" as const };
+    })
     .filter((r) => !input.minPriceUyu || (r.bestPriceUyu ?? -Infinity) >= input.minPriceUyu)
     .filter((r) => !input.maxPriceUyu || (r.bestPriceUyu ?? Infinity) <= input.maxPriceUyu);
 }

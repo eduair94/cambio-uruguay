@@ -30,7 +30,7 @@ export function registerProducts(server: McpServer, site: SiteApi): void {
       title: "Buscar productos y precios en Uruguay",
       description:
         "Búsqueda unificada en los directorios de productos, relevados a diario en tiendas uruguayas, Mercado Libre y Facebook Marketplace: celulares (modelo + almacenamiento, precio nuevo más bajo y lo que se suele pedir por uno usado), sillas de escritorio y gamer (con calificación), hogar (38 categorías para equipar una casa: heladera, lavarropas, colchón, cocina, aire acondicionado, TV…, con banda de precio nuevo y usado) y movilidad eléctrica (monopatines, bicicletas eléctricas). " +
-        "En movilidad devuelve avisos concretos que cumplen marca, texto, variante, vendedor, fuente, condición y rango de precio, con precio, vendedor, fecha y enlace al buscador con los filtros aplicados. Las bandas típicas y el ahorro usado corresponden a las categorías de hogar. Ordena del más barato al más caro.",
+        "En movilidad devuelve avisos concretos que cumplen marca, texto, variante, vendedor, fuente, condición y rango de precio, con precio, vendedor, fecha y enlace al buscador con los filtros aplicados. Las bandas típicas corresponden a las categorías de hogar; en celulares el precio de usado es lo que se suele pedir, no el más barato. Ordena del más barato al más caro.",
       inputSchema: {
         vertical: z.enum([...PRODUCT_VERTICALS, "todas"]).optional().describe("Directorio (default: todas)."),
         text: z.string().max(80).optional().describe('Palabras a buscar: "heladera no frost", "iphone 13", "silla ergonómica". En movilidad busca una frase en el título del aviso, por ejemplo "G30" o "Xiaomi"; la categoría ya la fija vertical.'),
@@ -40,7 +40,7 @@ export function registerProducts(server: McpServer, site: SiteApi): void {
         variant: z.string().max(80).optional().describe('Sólo movilidad: clave del filtro de tipo/variante del buscador (parámetro variante), por ejemplo "urbano".'),
         seller: z.string().max(80).optional().describe("Sólo movilidad: clave del vendedor del buscador (parámetro vendedor), no su nombre visible."),
         source: z.enum(["mercadolibre", "facebook", "tienda"]).optional().describe("Sólo movilidad: fuente de los avisos (parámetro fuente del buscador)."),
-        condition: z.enum(["new", "used", "any"]).optional().describe("En movilidad filtra la condición del aviso (any o sin indicar = ambas). En hogar, used pide la banda de usados y su precio."),
+        condition: z.enum(["new", "used", "any"]).optional().describe("En movilidad filtra la condición del aviso (any o sin indicar = ambas). En hogar y celulares, used pide el precio de los usados."),
         limit: z.number().int().min(1).max(30).optional().describe("Resultados a devolver (default 12)."),
       },
       annotations: READ_ONLY,

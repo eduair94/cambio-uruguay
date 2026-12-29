@@ -175,7 +175,10 @@ export const VIEW_SOURCES: Readonly<Record<ViewDirectory, readonly Source[]>> = 
     collection: "phonemodels", filter: now => ({ lastSeen: { $gte: sinceDay(now, 4) } }),
     fields: ["slug", "name", "image", "brand", "brandLabel", "bands"],
     read: row => ({
-      id: text(row.slug), title: text(row.name), image: web(row.image), price: amount(row.bands?.new?.min), currency: "UYU", priceFrom: true, url: null,
+      id: text(row.slug), title: text(row.name), image: web(row.image), currency: "UYU", url: null,
+      // A model only sold used has no «desde»: what its adverts usually ask.
+      price: amount(row.bands?.new?.min) ?? amount(row.bands?.used?.median),
+      ...(amount(row.bands?.new?.min) ? { priceFrom: true } : { facts: ["Usado"] }),
       dims: { marca: named(row.brand, row.brandLabel) },
     }),
   }],

@@ -221,6 +221,32 @@ describe('autos, productos y oportunidades', () => {
     expect(block!.cards[0]!.badges[0]).toEqual({ label: '12 % bajo su cohorte', tone: 'good' })
   })
 
+  it('un celular que sólo se vende usado: lo que se suele pedir, no «desde»', () => {
+    const [block] = cardsOf([
+      {
+        name: 'search_products',
+        data: {
+          total: 1,
+          items: [
+            {
+              vertical: 'celulares',
+              name: 'Apple iPhone 12 128 GB',
+              brand: 'Apple',
+              bestPriceUyu: 12950,
+              priceBasis: 'used-typical',
+              usedBand: { median: 12950, n: 32 },
+              siteUrl: `${SITE}/celulares-uruguay/apple-iphone-12-128gb`,
+            },
+          ],
+        },
+      },
+    ])
+    expect(block!.cards[0]).toMatchObject({
+      price: '$ 12.950',
+      priceCaption: 'lo que se suele pedir usado',
+    })
+  })
+
   it('un producto: desde cuánto y dónde', () => {
     const [block] = cardsOf([
       {

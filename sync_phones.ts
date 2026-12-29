@@ -34,7 +34,7 @@ import {
   savePhoneStoreSnapshot,
   withPhoneHistory,
 } from "./classes/phones/store";
-import { mergePhoneStoreSnapshot, phoneSnapshotKeeps } from "./classes/phones/storeSnapshot";
+import { mergePhoneStoreSnapshot, phoneSnapshotKeeps, usedAdvertsToKeep } from "./classes/phones/storeSnapshot";
 import { recordPricewatch } from "./classes/pricewatch/record";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
@@ -81,10 +81,10 @@ export async function main(): Promise<void> {
     fetchUsdUyuRate(),
     skipDb ? Promise.resolve(new Map()) : loadPreviousPhones(),
     skipDb ? Promise.resolve(null) : countPublishableStoredPhones(),
-    // Only the hourly run reads it, and only when it can reach the APP DB at all. A snapshot that
-    // cannot be read leaves the hourly run exactly as it was before the snapshot existed; it never
-    // fails the run — see classes/phones/storeSnapshot.ts for why this exists.
-    fast && !skipDb
+    // The hourly run adds it to what it read; the daily one only looks at its used adverts, in case
+    // its own used scan broke. A snapshot that cannot be read never fails the run — see
+    // classes/phones/storeSnapshot.ts for why this exists.
+    !skipDb
       ? loadPhoneStoreSnapshot().catch((error) => {
           console.error("[phones] no se pudo leer la foto de tiendas de la diaria", error);
           return null;
@@ -123,6 +123,15 @@ export async function main(): Promise<void> {
     listings = merged.listings;
   } else if (fast) {
     console.log("[phones] sin foto de tiendas de la diaria: se publica sólo lo leído en esta corrida");
+  } else {
+    const kept = usedAdvertsToKeep(listings, storeSnapshot?.listings ?? null);
+    if (kept) {
+      const merged = mergePhoneStoreSnapshot(listings, kept, Date.now());
+      console.warn(
+        `[phones] la lectura de usados quedó corta contra los ${kept.length} de la corrida anterior: se suman ${merged.fromSnapshot} de esa lectura, ${merged.stale} vencidos`
+      );
+      listings = merged.listings;
+    }
   }
 
   const models = buildPhoneCatalog({ listings, usdUyu });
@@ -146,7 +155,13 @@ export async function main(): Promise<void> {
   // ~95, measured 2026-09-24) even with the store snapshot merged in. Publishing that would strip
   // the band off two dozen models for 23 hours a day and overwrite their daily history point with a
   // thinner one. It still records what it saw per offer: those are real observations of the hour.
-  const keepDailyCatalog = fast && storedPublishable !== null && publishable.length < storedPublishable;
+  // Nor one without used prices when the daily run published them: without its snapshot the hourly
+  // run has no used adverts at all.
+  const losesUsed =
+    !models.some((model) => model.bands.used) &&
+    [...previous.values()].some((model) => model.history.at(-1)?.usedMedian != null);
+  const keepDailyCatalog =
+    fast && storedPublishable !== null && (publishable.length < storedPublishable || losesUsed);
 
   const today = new Date().toISOString().slice(0, 10);
   const stored = withPhoneHistory(models, previous, today);
@@ -162,7 +177,7 @@ export async function main(): Promise<void> {
   if (!dryRun) {
     if (keepDailyCatalog) {
       console.log(
-        `[phones] horaria: ${publishable.length} modelos con banda nueva contra ${storedPublishable} publicados — se conserva el catálogo de la diaria`
+        `[phones] horaria: ${publishable.length} modelos con banda nueva contra ${storedPublishable} publicados${losesUsed ? ", sin precios de usado" : ""} — se conserva el catálogo de la diaria`
       );
     } else {
       await savePhoneCatalog(stored, meta);
@@ -191,7 +206,7 @@ export async function main(): Promise<void> {
     // the catalogue is already saved, and a failed snapshot write only costs the hourly runs their
     // store side until tomorrow — it must not turn a published run into a failure.
     if (!fast) {
-      const storeListings = guarded.listings.filter(phoneSnapshotKeeps);
+      const storeListings = listings.filter(phoneSnapshotKeeps);
       try {
         const snapshot = await savePhoneStoreSnapshot(storeListings, meta.generatedAt);
         console.log(
