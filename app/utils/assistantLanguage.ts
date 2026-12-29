@@ -8,15 +8,13 @@
  * most visitors write in Spanish, and «¿me conviene cambiar a dólares?» was taken for English.
  */
 const SPANISH = new Set(
-  (
-    'a al algo algún alguna autos barata barato baratos busca buscando busco buen buena ' +
-    'comprar con conviene cual cuales cuando cuanto cuantos cuál cuáles cuándo cuánto cuántos dame de ' +
-    'decime del desde di do donde dónde dólares e el en entre era es esa ese eso esta este está están ' +
-    'estoy gracias hasta hay hola la las le les lo los me mejor menos mi mis mostrame muy más necesito ' +
-    'no nos o otra otro otros para pasame pero peso pesos poco podés por precio puede puedo que ' +
-    'quiero qué sale se si sin sobre son su sí también tengo tenés tienen tiene un una uno unos vale venta y ya ' +
-    'yo cómo como'
-  ).split(' ')
+  `a al algo algún alguna autos barata barato baratos busca buscando busco buen buena comprar
+  con conviene cual cuales cuando cuanto cuantos cuál cuáles cuándo cuánto cuántos dame de
+  decime del desde di do donde dónde dólares e el en entre era es esa ese eso esta este está
+  están estoy gracias hasta hay hola la las le les lo los me mejor menos mi mis mostrame muy
+  más necesito no nos o otra otro otros para pasame pero peso pesos poco podés por precio
+  puede puedo que quiero qué sale se si sin sobre son su sí también tengo tenés tienen tiene
+  un una uno unos vale venta y ya yo cómo como`.split(/\s+/)
 )
 /** Words of one language that Spanish does not have. */
 const FOREIGN: Record<string, string> = {

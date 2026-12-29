@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import type { ChatAnswer } from '~/utils/assistantChats'
-import { renderChatMarkdown } from '~/utils/chatMarkdown'
+import { renderChatMarkdown, withoutDeadLinks } from '~/utils/chatMarkdown'
 import { FAMILY_ICON, type ToolFamily } from '~/utils/chatResults'
 import { dateLocale, formatSiteDateTime } from '~/utils/format'
 
@@ -80,7 +80,11 @@ const FAMILY_LABEL: Record<ToolFamily, string> = {
   internet: 'internet',
 }
 
-const html = computed(() => renderChatMarkdown(props.answer.text))
+const router = useRouter()
+const text = computed(() =>
+  withoutDeadLinks(props.answer.text, path => router.resolve(path).matched.length > 0)
+)
+const html = computed(() => renderChatMarkdown(text.value))
 const readAt = computed(() =>
   formatSiteDateTime(props.answer.at, dateLocale(locale.value), {
     day: 'numeric',
@@ -92,7 +96,7 @@ const readAt = computed(() =>
 const copied = ref(false)
 async function copy() {
   try {
-    await navigator.clipboard.writeText(props.answer.text)
+    await navigator.clipboard.writeText(text.value)
     copied.value = true
     setTimeout(() => {
       copied.value = false

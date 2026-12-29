@@ -108,10 +108,11 @@ function output(total: number, page: number, items: Array<Record<string, any>>, 
     `${DISCOUNT_LABEL}: ${fmt(total)} ${total === 1 ? "comercio" : "comercios"}${page > 1 ? ` (página ${page})` : ""}.`,
     ...items.map((item, i) => [`${i + 1}. ${item.title}`, ...(item.facts ?? []).map((fact: string) => `   ${fact}`), `   ficha: ${item.siteUrl}`].join("\n")),
   ];
-  if (!items.length) lines.push(`Sin resultados: probá con el nombre del comercio en text o con otro filtro (${DISCOUNT_FILTERS}).`);
+  const notes = ["Los descuentos cambian: antes de pagar, confirmá tope, vigencia y día en la ficha o con el emisor."];
+  if (!items.length) notes.unshift(`Sin resultados: probá con el nombre del comercio en text o con otro filtro (${DISCOUNT_FILTERS}).`);
   lines.push(`${filtersInLink ? "Ver esta búsqueda en el sitio" : "El directorio en el sitio (sin todos los filtros en el enlace)"}: ${url}`);
-  lines.push("Los descuentos cambian: antes de pagar, confirmá tope, vigencia y día en la ficha o con el emisor.");
-  return { text: lines.join("\n"), data: { directory: "descuentos", label: DISCOUNT_LABEL, total, page, items, siteUrl: url, filtersInLink } };
+  lines.push(...notes);
+  return { text: lines.join("\n"), data: { directory: "descuentos", label: DISCOUNT_LABEL, total, page, items, siteUrl: url, filtersInLink, notes } };
 }
 
 export async function searchDiscounts(site: SiteApi, input: DiscountInput): Promise<ToolOutput> {

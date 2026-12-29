@@ -71,8 +71,8 @@ export function registerSite(server: McpServer, site: SiteApi): void {
       inputSchema: {
         directory: z.enum(SEARCHABLE_DIRECTORIES).describe(`Qué directorio. ${summaries.map(({ key, label }) => `${key}: ${short(label)}`).join(". ")}.`),
         text: z.string().max(80).optional().describe('Pocas palabras y sin el rubro: "honda wave", no "moto honda wave usada".'),
-        department: z.string().max(40).optional().describe("Departamento de Uruguay, si el directorio filtra por lugar."),
-        minPrice: z.number().min(0).optional().describe("Precio mínimo, en la moneda del directorio (la respuesta la muestra)."),
+        department: z.string().max(40).optional().describe("Departamento, si el directorio filtra por lugar."),
+        minPrice: z.number().min(0).optional().describe("Precio mínimo, en la moneda del directorio."),
         maxPrice: z.number().min(0).optional().describe("Precio máximo, en la moneda del directorio."),
         filters: z.array(z.string().max(120).describe('Un filtro: "clave=valor".')).max(12).optional().describe(
           `Filtros propios del directorio, uno por elemento: ["type=casa", "bedrooms=2"]; varias opciones de uno, con coma. ` +

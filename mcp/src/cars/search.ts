@@ -78,8 +78,9 @@ export async function resolveCarModel(site: SiteApi, brand?: string, model?: str
     const { total } = await site.get<CarsResponse>("/api/cars", { model: key, estado: stateOf(condition) }, { ttlMs: TTL.catalog });
     if (total) return { model: key };
     // Not every advert writes the hyphen: "c4-cactus" is in none, "cr-v" in most.
-    const written = await site.get<CarsResponse>("/api/cars", { q: key, estado: stateOf(condition) }, { ttlMs: TTL.catalog });
-    return { text: written.total ? key : key.replace(/-/g, " ") };
+    const found = async (q: string) => (await site.get<CarsResponse>("/api/cars", { q, estado: stateOf(condition) }, { ttlMs: TTL.catalog })).total;
+    const spaced = key.replace(/-/g, " ");
+    return { text: !(await found(key)) && (await found(spaced)) ? spaced : key };
   }
   if (model && slugify(model).startsWith(`${brandSlug}-`)) return { brand: brandSlug, model: slugify(model) };
   const res = await site.get<CarsResponse>("/api/cars", { brand: brandSlug, estado: stateOf(condition) }, { ttlMs: TTL.catalog });
@@ -169,6 +170,8 @@ export async function searchUsedCars(site: SiteApi, input: CarSearchInput): Prom
   const { estado: _estado, ...rest } = params;
   const url = condition === "new" ? siteUrl("/autos-0km-uruguay", rest) : siteUrl("/autos-usados-uruguay", params);
   const sort = String(params.sort);
+  // Some clients hand the model only `data`: what qualifies the list goes in both.
+  const notes: string[] = [];
   const lines = [
     `${fmt(res.total ?? 0)} ${NOUN[condition]} coinciden (orden: ${SORT_LABEL[sort] ?? sort}).`,
     ...items.map((c, n) => `${n + 1}. ${carLine(c)}`),
@@ -177,22 +180,23 @@ export async function searchUsedCars(site: SiteApi, input: CarSearchInput): Prom
   if (condition === "all" && !params.page && (res.total ?? 0) > items.length) {
     const used = await site.get<CarsResponse>("/api/cars", { ...params, estado: undefined }, { ttlMs: TTL.search });
     const usedTotal = used.total ?? 0;
-    lines.push(`De esos ${fmt(res.total!)}, ${fmt(usedTotal)} son usados y ${fmt(res.total! - usedTotal)} son 0 km.`);
+    notes.push(`De esos ${fmt(res.total!)}, ${fmt(usedTotal)} son usados y ${fmt(res.total! - usedTotal)} son 0 km.`);
     if (usedTotal && items.every((c) => c.isNew)) {
       const some = (used.items ?? []).slice(0, 3).map(compactCar);
       items.push(...some);
       lines.push(...some.map((c) => `- Usado: ${carLine(c)}`));
     }
   }
-  if (wrongBrand) lines.push(`Con la marca «${input.brand}» no hay «${slugs.text}»: se buscó en todas las marcas. Fijate en cada aviso cuál es.`);
-  else if (slugs.text && !input.brand) lines.push(`Sin la marca se buscó «${slugs.text}» en el texto de los avisos; con brand el filtro es exacto.`);
-  else if (slugs.text) lines.push(`El directorio no lista «${slugs.text}» como marca o modelo: se buscaron esas palabras en los avisos.`);
+  if (wrongBrand) notes.push(`Con la marca «${input.brand}» no hay «${slugs.text}»: se buscó en todas las marcas. Fijate en cada aviso cuál es.`);
+  else if (slugs.text && !input.brand) notes.push(`Sin la marca se buscó «${slugs.text}» en el texto de los avisos; con brand el filtro es exacto.`);
+  else if (slugs.text) notes.push(`El directorio no lista «${slugs.text}» como marca o modelo: se buscaron esas palabras en los avisos.`);
   if (!items.length)
-    lines.push(
+    notes.push(
       condition === "used"
         ? "Sin resultados: probá sin versión, con más años, con más presupuesto o con condition=\"all\" para sumar los 0 km."
         : "Sin resultados: probá sin versión o con más presupuesto."
     );
+  lines.push(...notes);
   const brands = (res.facets?.brands ?? []).slice(0, 10);
   const models = (res.facets?.models ?? []).slice(0, 10);
   if (models.length) lines.push(`Modelos con más avisos: ${models.map((m) => `${m.name} (${fmt(m.count)})`).join(", ")}.`);
@@ -210,6 +214,7 @@ export async function searchUsedCars(site: SiteApi, input: CarSearchInput): Prom
       topModels: models,
       asOf: res.generatedAt?.slice(0, 10) ?? null,
       siteUrl: url,
+      notes,
     },
   };
 }

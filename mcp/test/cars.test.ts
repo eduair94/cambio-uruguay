@@ -124,6 +124,9 @@ describe("searchUsedCars by condition", () => {
     expect(await resolveCarModel(site, undefined, "volkswagen-gol")).toEqual({ model: "volkswagen-gol" });
     const none = fakeSite({ "/api/cars": { total: 0, items: [], facets: {} } });
     expect(await resolveCarModel(none.site, undefined, "cr-v")).toEqual({ text: "cr-v" });
+    // An advert that writes "C4 Cactus" is not found by "c4-cactus".
+    const spaced = { get: async (_path: string, { q }: Record<string, unknown> = {}) => ({ total: q === "c4 cactus" ? 114 : 0, items: [], facets: {} }) };
+    expect(await resolveCarModel(spaced as never, undefined, "c4-cactus")).toEqual({ text: "c4 cactus" });
   });
 
   it("says how many are used when the ones shown are all 0 km", async () => {
@@ -134,6 +137,7 @@ describe("searchUsedCars by condition", () => {
     };
     const out = await searchUsedCars(site as never, { condition: "all", text: "EV3", limit: 1 });
     expect(out.text).toContain("De esos 13, 2 son usados y 11 son 0 km.");
+    expect(out.data.notes).toEqual(["De esos 13, 2 son usados y 11 son 0 km."]);
     expect((out.data.items as Array<{ key: string }>).map(({ key }) => key)).toEqual(["ml-1", "ml-2"]);
   });
 

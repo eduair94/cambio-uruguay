@@ -339,25 +339,27 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
   // A page that does not read every filter from its URL must not be offered as "the same search".
   const partial = Object.keys(params).some((key) => !(key in shownParams) && !(input.directory === "negocios" && key === "rubro"));
 
-  const lines = [`${directory.label}: ${fmt(total)} ${total === 1 ? "resultado" : "resultados"}${page > 1 ? ` (página ${page})` : ""}.`, ...missing, ...items.map(rowLine)];
+  // Some clients hand the model only `data`: what qualifies the list goes in both.
+  const notes = [...missing];
   if (!items.length)
-    lines.push(
+    notes.push(
       total > 0
         ? "Esa página ya no tiene resultados: pedí una anterior."
         : `Sin resultados con esos filtros: sacá uno, usá menos palabras en text o ampliá el precio. Filtros: ${filterHelp(directory)}.`
     );
   const more = refinements(counted, params);
-  if (more.length && items.length) lines.push(`Para afinar (filters): ${more.join(" | ")}.`);
-  if (from) lines.push(`Distancias en línea recta desde: ${from}. Si no es ese lugar, repetí con la dirección completa.`);
+  if (more.length && items.length) notes.push(`Para afinar (filters): ${more.join(" | ")}.`);
+  if (from) notes.push(`Distancias en línea recta desde: ${from}. Si no es ese lugar, repetí con la dirección completa.`);
   // With its meaning: named alone, "minYield" was not recognised as the rent yield people ask for.
   const unused = Object.entries(directory.filters).filter(([key]) => params[key] === undefined);
-  if (unused.length) lines.push(`Otros filtros: ${unused.map(([key, spec]) => (Array.isArray(spec) ? key : describe(key, spec))).join("; ")}.`);
-  lines.push(partial ? `El directorio en el sitio (sin estos filtros en el enlace): ${url}` : `Ver esta búsqueda en el sitio: ${url}`);
+  if (unused.length && total) notes.push(`Otros filtros: ${unused.map(([key, spec]) => (Array.isArray(spec) ? key : describe(key, spec))).join("; ")}.`);
   // The site answers a page of 24: the ones not shown must not be skipped by asking for page 2.
-  if (rows.length > items.length) lines.push(`Se muestran ${items.length} de los ${rows.length} de esta página (limit llega a 24).`);
-  if (directory.note) lines.push(directory.note);
+  if (rows.length > items.length) notes.push(`Se muestran ${items.length} de los ${rows.length} de esta página (limit llega a 24).`);
+  if (directory.note) notes.push(directory.note);
+  const lines = [`${directory.label}: ${fmt(total)} ${total === 1 ? "resultado" : "resultados"}${page > 1 ? ` (página ${page})` : ""}.`, ...items.map(rowLine), ...notes];
+  lines.push(partial ? `El directorio en el sitio (sin estos filtros en el enlace): ${url}` : `Ver esta búsqueda en el sitio: ${url}`);
   return {
     text: lines.join("\n"),
-    data: { directory: input.directory, label: directory.label, total, page, items, siteUrl: url, filtersInLink: !partial },
+    data: { directory: input.directory, label: directory.label, total, page, items, siteUrl: url, filtersInLink: !partial, notes },
   };
 }

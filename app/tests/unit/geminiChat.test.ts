@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { renderChatMarkdown } from '../../utils/chatMarkdown'
+import { renderChatMarkdown, withoutDeadLinks } from '../../utils/chatMarkdown'
 import {
   createMcpClient,
   geminiError,
@@ -217,6 +217,21 @@ describe('renderChatMarkdown', () => {
     )
     expect(html).toContain('<strong>2</strong>')
     expect(html).not.toMatch(/<script|<img|javascript:|onerror/)
+  })
+  it('keeps the text and drops the link to a page the site does not have', () => {
+    const clean = (markdown: string) =>
+      withoutDeadLinks(markdown, path => path === '/mapa' || path === '/')
+    expect(clean('Mirá [los avisos](https://cambio-uruguay.com/hogar?q=a) y listo')).toBe(
+      'Mirá los avisos y listo'
+    )
+    for (const link of [
+      '[mapa](https://cambio-uruguay.com/mapa?casa=brou#a)',
+      '[inicio](https://cambio-uruguay.com/)',
+      '[zip](https://cambio-uruguay.com/descargas/buscador.zip)',
+      '[feed](https://cambio-uruguay.com/feeds/x.xml)',
+      '[otro](https://ejemplo.com/hogar)',
+    ])
+      expect(clean(link)).toBe(link)
   })
 })
 

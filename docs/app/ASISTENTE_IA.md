@@ -181,6 +181,12 @@ lo revisa antes y después de preguntar (`mcp/src/directories/`):
 En autos, `condition=all` dice cuántos son usados y cuántos 0 km, y suma algunos usados si los que muestra son todos
 0 km: sin eso el modelo afirmaba que no había usados.
 
+Lo que matiza una lista (un nombre sin resultados, para qué son los otros filtros, desde dónde se mide) va en el texto y
+en `notes` del `structuredContent`: algunos clientes, Claude entre ellos, le dan al modelo sólo lo segundo.
+
+El modelo a veces inventa una dirección probable del sitio («/hogar»): `withoutDeadLinks` (`utils/chatMarkdown.ts`) deja
+el texto sin enlace si el router no tiene esa página.
+
 ## Idioma
 
 La respuesta sale en el idioma de la pregunta. Con la regla general («en el idioma en que te escriben») una pregunta

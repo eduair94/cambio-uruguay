@@ -128,7 +128,7 @@ describe("filters the site would drop in silence", () => {
 
   it("tells which of several names found nothing", async () => {
     const found: Record<string, number> = { Aguada: 21, Cordón: 8, Lejana: 1 };
-    const facets = { zonas: [{ value: "Aguada", count: 21 }, { value: "Cordón", count: 8 }] };
+    const facets = { zona: [{ value: "Aguada", count: 21 }, { value: "Cordón", count: 8 }] };
     const site = {
       get: async (_path: string, { zona }: Record<string, unknown> = {}) => ({ total: zona === undefined ? 30 : String(zona).split(",").reduce((sum, name) => sum + (found[name] ?? 0), 0), items: [], facets }),
     };
@@ -136,9 +136,12 @@ describe("filters the site would drop in silence", () => {
     const spelled = await ask("cordon,Aguada");
     expect(spelled.data).toMatchObject({ total: 29 });
     expect(new URL(spelled.data.siteUrl as string).searchParams.get("zona")).toBe("Cordón,Aguada");
-    expect((await ask("Narnia,Aguada")).text).toMatch(/"Narnia" no tiene resultados en "zona"/);
+    const partly = await ask("Narnia,Aguada");
+    expect(partly.text).toMatch(/"Narnia" no tiene resultados en "zona"/);
+    // Clients that hand the model only the data must say it too.
+    expect(partly.data.notes).toContainEqual(expect.stringMatching(/"Narnia" no tiene resultados/));
     // One the site does not count among its commonest is not a wrong one.
-    expect((await ask("Lejana,Aguada")).text).not.toMatch(/no tiene resultados/);
+    expect((await ask("Lejana,Aguada")).text).not.toMatch(/"Lejana"/);
   });
 
   it("writes a place the way the page reads it", async () => {
