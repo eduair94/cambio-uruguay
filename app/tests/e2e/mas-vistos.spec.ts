@@ -91,8 +91,9 @@ const SOFAS: MostViewedRow[] = ROWS.slice(0, 3).map((row, index) => ({
   ...row,
   image: index < 2 ? PIXEL : null,
   path: null,
-  closed: index === 1 ? CLOSED[1] : index === 2 ? CLOSED[3] : undefined,
-  url: `https://articulo.mercadolibre.com.uy/MLU-${index + 1}-sofa-_JM`,
+  closed: index === 1 ? CLOSED[1] : index === 2 ? { ...CLOSED[1]!, state: 'removed' } : undefined,
+  // Whoever took the third one down took its link too.
+  url: index === 2 ? null : `https://articulo.mercadolibre.com.uy/MLU-${index + 1}-sofa-_JM`,
 }))
 const HUB: MostViewedHubResponse = {
   status: 'ok',
@@ -311,6 +312,11 @@ test('on a phone the picture leads and an advert without a page opens here', asy
   await shot(page, 'equipar-ficha-390-dark', false)
   await sheet.getByTestId('quick-view-close').click()
   await expect(places.first()).toBeVisible()
+  // Without a link it still opens here, and says what became of it.
+  await places.nth(2).getByRole('button').click()
+  await expect(sheet).toContainText('Ya no está publicado')
+  await expect(sheet.getByTestId('quick-view-external')).toHaveCount(0)
+  await sheet.getByTestId('quick-view-close').click()
   await expect(page).toHaveURL(/mas-vistos$/)
 })
 

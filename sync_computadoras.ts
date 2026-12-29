@@ -367,13 +367,14 @@ async function main(): Promise<void> {
   await publish(rows, parts, comparables, meta);
   // Next to the publication: until its copy is made, the page of what has just sold answers 404.
   try {
-    const sold = await readClosedNow("computadoras", now);
+    const copiedAt = new Date();
+    const sold = await readClosedNow("computadoras", copiedAt);
     const wanted = await wantedCopies("computadoras", CLOSED_COPIES_MAX, sold);
     if (wanted.length) {
       const closed = await loadRawBySlug(wanted);
       const own = await loadFacebookDetails(closed.filter((raw) => raw.source === "facebook").map((raw) => raw.sourceId));
       const closedRows = closedComputerRows({ closed, details: own, photoReads, live: readFresh, parts, notebookRefs, usdUyu });
-      console.log(`[computadoras] copias de cerradas ${JSON.stringify(await keepWanted("computadoras", wanted, closedRows, now))}, ${await stampCopies("computadoras", wanted, sold, now)} selladas`);
+      console.log(`[computadoras] copias de cerradas ${JSON.stringify(await keepWanted("computadoras", wanted, closedRows, copiedAt))}, ${await stampCopies("computadoras", wanted, sold, copiedAt)} selladas`);
     }
   } catch (error) {
     console.error("[computadoras] no se pudieron copiar las cerradas; se reintenta en la próxima corrida:", error);

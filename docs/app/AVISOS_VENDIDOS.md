@@ -134,8 +134,10 @@ página lee, para no gastar el turno en lo mismo cada hora.
 :55, la copia en la corrida siguiente del catálogo, el sello en el otro :55) y mientras tanto la ficha de lo
 recién vendido contestaba 404, hasta unas dos horas. Ahora autos, motos, computadoras y alquileres leen
 ellos mismos lo que la lista va a contar (`readClosedNow`), copian y sellan (`stampCopies`) en la misma
-corrida que saca el aviso. Una copia de menos de dos horas que la lista todavía no cuenta no se borra
-(`copyFate`, `justMade`): se hizo mientras la lista se escribía.
+corrida que saca el aviso. Una copia hecha después de que empezó la pasada de los :55 no se borra aunque la
+lista no la cuente todavía (`copyFate`, `justMade`): decide la pasada siguiente. Medido el 29/12/2026 en
+producción: 0,3 s para los 2.858 cerrados de Facebook y 12 s para los 30.649 de todos los portales juntos
+(cada job lee sólo los suyos).
 
 **El bloque `closed`** hace publicable a una copia y lo pone `classes/closedlistings/stamp.ts`, con el
 veredicto de `closedlistings`: estado, `certain`, `since`,

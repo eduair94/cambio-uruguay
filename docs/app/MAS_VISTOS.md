@@ -74,6 +74,7 @@ ficha (`/api/directorios/interes/<directorio>/<id>`) lee como mucho 30 filas por
   propia, el puesto abre la ficha; sin ella, la emergente con qué pasó.
 - Lo cerrado no cuenta como oferta: ni en `listed`, ni en «Qué se mira más», ni en `looksThin`. Sí cuenta
   en `scale`, para que el puesto de una ficha sea el mismo de la lista. No suma visitas nuevas.
+- Si las copias no se pueden leer, ese directorio conserva el ranking anterior y la corrida sale con 1.
 - Sin copia no hay fila: un aviso que dejó de verse y nadie dijo qué le pasó sale de la lista. Las copias
   duran 60 días y el ranking más largo mira 90. **Terrenos** todavía no guarda copias: lo que se vende sale.
 - Un catálogo que vuelve con menos de la mitad es una lectura que falló y conserva el ranking anterior

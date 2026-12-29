@@ -90,18 +90,18 @@ export async function runDirectoryViews(now: Date, options: { dryRun: boolean })
     }
     const visits = byDirectory.get(directory) ?? [];
     const onOffer = new Set(items.map(item => item.id));
-    let closed: ClosedItem[] = [];
-    let unread: string | undefined;
+    let closed: ClosedItem[];
     try {
       closed = await readClosed(directory, [...new Set(visits.map(row => row.item))].filter(id => !onOffer.has(id)));
     } catch (error) {
-      // Without the copies the ranking goes out with what is on offer, and the run says it.
-      unread = `cerrados sin leer: ${String((error as Error)?.name || "Error")}`;
+      // Without the copies the sold ones would leave the list for an hour: what is published stays.
+      results.push({ directory, listed: items.length, closed: 0, visits: 0, top: 0, written: false, reason: `cerrados sin leer: ${String((error as Error)?.name || "Error")}` });
+      continue;
     }
     const snapshot = buildSnapshot(directory, visits, items, now, ownSince, closed);
     const last = snapshot.periods[snapshot.periods.length - 1]!;
     const thin = looksThin(items.length, await storedSnapshot(directory), now);
-    results.push({ directory, listed: items.length, closed: snapshot.rows.filter(row => row.closed).length, visits: last.visits, top: last.top.length, written: !dryRun && !thin, ...(thin ? { reason: "catálogo a menos de la mitad" } : unread ? { reason: unread } : {}) });
+    results.push({ directory, listed: items.length, closed: snapshot.rows.filter(row => row.closed).length, visits: last.visits, top: last.top.length, written: !dryRun && !thin, ...(thin ? { reason: "catálogo a menos de la mitad" } : {}) });
     if (dryRun || thin) continue;
     await saveSnapshot({ ...snapshot, rows: await withCopiedPhotos(snapshot.rows) });
   }

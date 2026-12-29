@@ -33,7 +33,10 @@ interface StoredSnapshot extends Omit<MostViewedResponse, 'status' | 'periods' |
 const MAX_MS = 5_000
 
 /** PURA. */
-export const mostViewedRow = (key: MostViewedKey, { closed: block, ...row }: StoredRow): MostViewedRow => {
+export const mostViewedRow = (
+  key: MostViewedKey,
+  { closed: block, ...row }: StoredRow
+): MostViewedRow => {
   const closed = closedInfo(block)
   return { ...row, path: mostViewedPage(key).itemPath(row.id), ...(closed && { closed }) }
 }

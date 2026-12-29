@@ -131,7 +131,7 @@
       </BulletList>
     </PageSection>
     <PageSection id="como-se-cuenta" title="Cómo se cuenta">
-      <MostViewedMethod :own-since="data?.ownSince ?? null" />
+      <MostViewedMethod :own-since="data?.ownSince ?? null" :sold="Boolean(sold)" />
     </PageSection>
     <PageSection id="otros-rubros" title="Lo más visto en otros rubros">
       <LinkRows :items="others" :visible="6" more-label="Los demás rubros" @click="onSpaClick" />
@@ -184,9 +184,7 @@ const ranking = computed(() => (all.value ? ranked.value : ranked.value.slice(0,
 /** Un aviso que se vendió sigue en su puesto; un modelo, una tienda o una cuenta no se venden. */
 const sold = closedPageOf(props.directory)
 const rankingIntro = `Por cuántas personas abrieron cada ${page.one} en este sitio, desde Uruguay. ${
-  sold
-    ? 'Lo que ya no se ofrece sigue en su puesto, marcado.'
-    : 'Sólo lo que sigue publicado hoy.'
+  sold ? 'Lo que ya no se ofrece sigue en su puesto, marcado.' : 'Sólo lo que sigue publicado hoy.'
 }`
 
 const stats = computed(() => {

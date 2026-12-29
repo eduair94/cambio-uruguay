@@ -9,7 +9,7 @@
       Sólo cuenta quien entra desde Uruguay, y se descartan los programas automáticos. Las visitas
       que un aviso recibe en Mercado Libre, Facebook u otros sitios no están incluidas.
     </li>
-    <li>
+    <li v-if="sold">
       Un aviso que se vendió, se alquiló, se reservó o se dio de baja conserva su puesto, con lo que
       le pasó y su último precio. Ya no suma visitas. Si no sabemos qué pasó con él, sale de la
       lista.
@@ -35,6 +35,10 @@
 <script setup lang="ts">
 import { viewsDay } from '~/utils/mostViewed'
 
-defineProps<{ ownSince: string | null }>()
+defineProps<{
+  ownSince: string | null
+  /** Hay avisos que se venden: una tienda, un modelo o una cuenta, no. */
+  sold?: boolean
+}>()
 const localePath = useLocalePath()
 </script>

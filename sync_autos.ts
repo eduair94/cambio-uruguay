@@ -690,7 +690,8 @@ async function main(): Promise<void> {
   // consenso de su modelo, su costo y sus repuestos. Sin lo que sólo dice algo de un auto en venta.
   try {
     const startedAt = Date.now();
-    const closed = await readClosedNow("autos", now);
+    const copiedAt = new Date();
+    const closed = await readClosedNow("autos", copiedAt);
     const wanted = await wantedCopies("autos", CLOSED_COPIES_MAX, closed);
     if (wanted.length) {
       const read = (await loadCarsByKey(wanted)).map(doc => enrich(doc, doc.detail)).filter(listing => !IS_A_PART.test(fold(listing.title).trim()));
@@ -699,7 +700,7 @@ async function main(): Promise<void> {
       const all = describe(attachReferences(attachModelFuel(dated), guide));
       const rows = dropImplausiblePrices(all).kept.filter(listing => keys.has(listing.key))
         .flatMap(listing => publicCarListing(listing, null, false, ownershipOf(listing), null, null, partsOf?.(listing) ?? null, null, reviewOf?.(listing) ?? null) ?? []);
-      console.log(`[autos] copias de cerrados ${JSON.stringify(await keepWanted("autos", wanted, rows, now))}, ${await stampCopies("autos", wanted, closed, now)} selladas, ${Date.now() - startedAt} ms`);
+      console.log(`[autos] copias de cerrados ${JSON.stringify(await keepWanted("autos", wanted, rows, copiedAt))}, ${await stampCopies("autos", wanted, closed, copiedAt)} selladas, ${Date.now() - startedAt} ms`);
     }
   } catch (error) {
     console.error("[autos] no se pudieron copiar los avisos cerrados; se reintenta en la próxima corrida:", error);

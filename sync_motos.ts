@@ -369,14 +369,15 @@ export async function main(): Promise<void> {
   // (docs/app/AVISOS_VENDIDOS.md). Se arma como la de una vigente, con las vigentes al lado, que son las
   // que votan la cilindrada de su modelo.
   try {
-    const closed = await readClosedNow("motos", now);
+    const copiedAt = new Date();
+    const closed = await readClosedNow("motos", copiedAt);
     const wanted = await wantedCopies("motos", CLOSED_COPIES_MAX, closed);
     if (wanted.length) {
       const docs = filterMotos((await loadMotosByKey(wanted)).filter(doc => !motoFichaExcluded(doc.detail)).map(doc => ({ ...doc, id: doc.listing.id, title: doc.listing.title })), excludedIds).kept;
       const keys = new Set(docs.map(doc => doc.key));
       const all = dropImplausibleMotoPrices(attachMotoDisplacements([...single.filter(listing => !keys.has(listing.key)), ...docs.map(enrich)])).kept;
       const rows = all.filter(listing => keys.has(listing.key)).flatMap(listing => publicMotoListing(listing) ?? []);
-      console.log(`[motos] copias de cerradas ${JSON.stringify(await keepWanted("motos", wanted, rows, now))}, ${await stampCopies("motos", wanted, closed, now)} selladas`);
+      console.log(`[motos] copias de cerradas ${JSON.stringify(await keepWanted("motos", wanted, rows, copiedAt))}, ${await stampCopies("motos", wanted, closed, copiedAt)} selladas`);
     }
   } catch (error) {
     console.error("[motos] no se pudieron copiar las cerradas; se reintenta en la próxima corrida", error);

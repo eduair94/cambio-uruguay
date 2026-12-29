@@ -94,11 +94,18 @@ async function readVehicles(rubro: keyof typeof VEHICLE_ROWS, now: Date): Promis
 
 /**
  * What the next hourly run will tell of one directory, read now by the job that is taking those adverts
- * out of it: with this it can copy and stamp them in the same run (./stamp.ts, `stampCopies`).
+ * out of it: with this it can copy and stamp them in the same run (./stamp.ts, `stampCopies`). A read
+ * that fails tells nothing, and the copies wait for the hourly run, as the backlog does.
  */
 export async function readClosedNow(rubro: "autos" | "motos" | "computadoras" | "alquileres", now: Date): Promise<ClosedListing[]> {
-  const [facebook, vehicles] = await Promise.all([readFacebookClosed(now), rubro === "autos" || rubro === "motos" ? readVehicles(rubro, now) : []]);
-  return [...facebook.rows.filter(row => row.rubro === rubro), ...vehicles];
+  try {
+    const [facebook, vehicles] = await Promise.all([readFacebookClosed(now), rubro === "autos" || rubro === "motos" ? readVehicles(rubro, now) : []]);
+    return [...facebook.rows.filter(row => row.rubro === rubro), ...vehicles];
+  } catch (error) {
+    // Only the class: a driver error can carry the connection string.
+    console.error(`[closed-listings] ${rubro}: lo recién cerrado, sin leer:`, String((error as Error)?.name || "Error"));
+    return [];
+  }
 }
 
 /**
