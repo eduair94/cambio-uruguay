@@ -7,6 +7,7 @@
 //
 // PURE module.
 import { directorySearch, type DirectoryLink } from './searchDirectories'
+import { searchLandingDirectory } from './searchLandings/core'
 import {
   fold,
   makeDoc,
@@ -62,6 +63,24 @@ export function pickPlaces(results: readonly SearchResult[], limit: number): Sea
   return [...out, ...rest.slice(0, limit - out.length)]
 }
 
+/**
+ * The same rule for the search pages of a directory. «motos» names all of them, so the directory goes
+ * before «Motos Honda usadas»; «motos honda» is not in its title, and there the search page wins.
+ */
+function directoriesFirst(query: string, results: readonly SearchResult[]): SearchResult[] {
+  const byPath = new Map(results.map(result => [result.doc.to, result]))
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  return results.map(result => {
+    const directory = result.doc.to && searchLandingDirectory(result.doc.to)
+    if (!directory || directory === result.doc.to) return result
+    const hub = byPath.get(directory)
+    if (!hub) return result
+    const title = fold(hub.doc.title).split(/\s+/)
+    if (!words.every(word => title.some(part => part.startsWith(word)))) return result
+    return { ...result, score: Math.min(result.score, hub.score - 1, PLACE_SCORE_MAX) }
+  })
+}
+
 export const placeRow = ({ doc, score, suggestion }: SearchResult): PlaceRow => ({
   title: doc.title,
   description: doc.description,
@@ -105,7 +124,7 @@ export function siteSearch(
   fromPath?: string
 ): SiteSearch {
   if (!query.trim()) return { results: [], suggestion: false, directories: [], deadEnd: false }
-  const found = mergeResults(scoreDocs(query, docs), places)
+  const found = mergeResults(directoriesFirst(query, scoreDocs(query, docs)), places)
   const suggestion = found.some(result => result.suggestion)
   const { basis, links } = directorySearch(query, fromPath)
   const named = basis === 'query'

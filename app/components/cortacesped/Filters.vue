@@ -13,46 +13,41 @@
   >
     <VTextField
       v-model="draft.q"
-      label="Buscar en el título"
+      label="Modelo o palabra"
+      placeholder="RM 248, GR1000, 46 cm"
+      persistent-placeholder
       density="comfortable"
       variant="outlined"
       hide-details
       clearable
     />
-    <VSelect
+    <DirectoryManySelect
       v-model="draft.tipo"
       :items="kindItems"
       label="Qué buscás"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Tractores, cortadoras y robots"
       data-testid="filtro-tipo"
     />
-    <VSelect
+    <DirectoryManySelect
       v-model="draft.motor"
       :items="motorItems"
       label="Motor"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Cualquier motor"
       data-testid="filtro-motor"
     />
-    <VSelect
+    <DirectoryManySelect
       v-model="draft.estado"
       :items="conditionItems"
       label="Estado"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Nuevas y usadas"
     />
-    <VAutocomplete
-      v-if="(facets.brands?.length ?? 0) > 0"
+    <DirectoryManySelect
+      v-if="brandItems.length > 0"
       v-model="draft.marca"
+      search
       :items="brandItems"
       label="Marca"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Cualquier marca"
       data-testid="filtro-marca"
     />
     <DirectoryRangeFields
@@ -61,13 +56,11 @@
       label="Precio en US$"
       testid="filtro-precio"
     />
-    <VSelect
+    <DirectoryManySelect
       v-model="draft.corte"
       :items="cutItems"
       label="Ancho de corte"
-      hide-details
-      density="comfortable"
-      variant="outlined"
+      placeholder="Cualquier ancho"
       data-testid="filtro-corte"
     >
       <template #append-inner>
@@ -76,7 +69,7 @@
           text="Más ancho, menos pasadas: 46 cm alcanza para un fondo; un tractor corta 90 cm o más"
         />
       </template>
-    </VSelect>
+    </DirectoryManySelect>
     <VSelect
       v-model="draft.hpMin"
       :items="hpItems"
@@ -107,41 +100,34 @@
         </span>
       </template>
       <div class="cc-filters__group-fields">
-        <VSelect
-          v-if="(facets.engineBrands?.length ?? 0) > 0"
+        <DirectoryManySelect
+          v-if="engineItems.length > 0"
           v-model="draft.motorMarca"
           :items="engineItems"
           label="Marca del motor"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Cualquiera"
         />
-        <VSelect
-          v-if="(facets.sources?.length ?? 0) > 1"
+        <DirectoryManySelect
+          v-if="sourceItems.length > 1"
           v-model="draft.fuente"
           :items="sourceItems"
           label="Dónde se publica"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Todas"
         />
-        <VSelect
-          v-if="(facets.sellers?.length ?? 0) > 0"
+        <DirectoryManySelect
+          v-if="sellerItems.length > 0"
           v-model="draft.vendedor"
+          search
           :items="sellerItems"
           label="Tienda"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Cualquier tienda"
         />
-        <VSelect
-          v-if="(facets.departments?.length ?? 0) > 0"
+        <DirectoryManySelect
+          v-if="departmentItems.length > 0"
           v-model="draft.departamento"
           :items="departmentItems"
           label="Departamento"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Todo el país"
         />
         <VSelect
           v-model="draft.dias"
@@ -187,20 +173,20 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
 import {
+  CORTACESPED_CONDITION_LABEL,
   CORTACESPED_CUT_RANGES,
   CORTACESPED_HP_STEPS,
   CORTACESPED_KIND_PLURAL,
-  CORTACESPED_KINDS,
   CORTACESPED_MOTOR_LABEL,
-  CORTACESPED_MOTORS,
+  CORTACESPED_MULTI_KEYS,
   CORTACESPED_SINCE_STEPS,
   cortacespedNormalizeQuery,
   type CortacespedFacet,
   type CortacespedFacets,
   type CortacespedQuery,
 } from '~/utils/cortacesped'
+import { multiFilterList } from '~/utils/multiFilter'
 
 const props = withDefaults(
   defineProps<{
@@ -215,22 +201,24 @@ const props = withDefaults(
 const emit = defineEmits<{ apply: [query: CortacespedQuery]; 'update:open': [value: boolean] }>()
 
 const asText = (value: number | null) => (value == null ? '' : String(value))
+// Los filtros de selección múltiple (`CORTACESPED_MULTI_KEYS`) son listas en el borrador y vuelven a
+// la consulta como un texto con comas (`apply`).
 const toDraft = (query: CortacespedQuery) => ({
   q: query.q as string | null,
-  tipo: query.tipo as string,
-  motor: query.motor as string,
-  estado: query.estado as string,
-  marca: query.marca as string | null,
+  tipo: multiFilterList(query.tipo),
+  motor: multiFilterList(query.motor),
+  estado: multiFilterList(query.estado),
+  marca: multiFilterList(query.marca),
   precioMinUsd: asText(query.precioMinUsd),
   precioMaxUsd: asText(query.precioMaxUsd),
-  corte: query.corte as string,
+  corte: multiFilterList(query.corte),
   hpMin: asText(query.hpMin),
   recolector: query.recolector,
   autopropulsada: query.autopropulsada,
-  motorMarca: query.motorMarca,
-  fuente: query.fuente as string,
-  vendedor: query.vendedor,
-  departamento: query.departamento,
+  motorMarca: multiFilterList(query.motorMarca),
+  fuente: multiFilterList(query.fuente),
+  vendedor: multiFilterList(query.vendedor),
+  departamento: multiFilterList(query.departamento),
   dias: asText(query.dias),
   mulching: query.mulching,
   arranque: query.arranque,
@@ -256,9 +244,10 @@ watch(
 
 const moreCount = computed(
   () =>
-    [draft.motorMarca, draft.fuente, draft.vendedor, draft.departamento, draft.dias].filter(Boolean)
+    [draft.motorMarca, draft.fuente, draft.vendedor, draft.departamento].filter(list => list.length)
       .length +
     [
+      draft.dias,
       draft.mulching,
       draft.arranque,
       draft.giroCero,
@@ -276,57 +265,55 @@ watch(moreCount, count => {
  * Toda faceta se lee con `?? []`: en una ventana de despliegue el navegador puede tener el JS nuevo
  * y la API contestar el JSON viejo, sin la faceta recién agregada.
  */
-const counted = (rows: CortacespedFacet[] | undefined, value: string, label: string) => {
-  const count = rows?.find(row => row.value === value)?.count
-  return { title: count != null ? `${label} (${count})` : label, value }
+interface Item {
+  title: string
+  value: string
+  label: string
 }
-const facet = (rows: CortacespedFacet[] | undefined) =>
-  (rows ?? []).map(row => ({ title: `${row.label} (${row.count})`, value: row.value }))
+const plain = (labels: Readonly<Record<string, string>>): Item[] =>
+  Object.entries(labels).map(([value, label]) => ({ title: label, value, label }))
+/** Una lista cerrada, siempre entera, con el conteo de cada opción cuando lo hay. */
+const counted = (rows: CortacespedFacet[] | undefined, known: Item[]) =>
+  known.map(item => {
+    const count = rows?.find(row => row.value === item.value)?.count
+    return count == null ? item : { ...item, title: `${item.label} (${count})` }
+  })
+/** Las opciones que trae la búsqueda, más lo elegido que ya no tenga avisos. */
+const found = (rows: CortacespedFacet[] | undefined, chosen: readonly string[]): Item[] => [
+  ...(rows ?? []).map(({ value, label, count }) => ({
+    title: `${label} (${count})`,
+    value,
+    label,
+  })),
+  ...chosen
+    .filter(value => !rows?.some(row => row.value === value))
+    .map(value => ({ title: value, value, label: value })),
+]
 
-const kindItems = computed(() => [
-  { title: 'Tractores, cortadoras y robots', value: '' },
-  ...CORTACESPED_KINDS.map(kind =>
-    counted(props.facets.kinds, kind, CORTACESPED_KIND_PLURAL[kind])
-  ),
-])
-const motorItems = computed(() => [
-  { title: 'Cualquier motor', value: '' },
-  ...CORTACESPED_MOTORS.map(motor =>
-    counted(props.facets.motors, motor, CORTACESPED_MOTOR_LABEL[motor])
-  ),
-])
-const conditionItems = computed(() => [
-  { title: 'Nuevas y usadas', value: '' },
-  counted(props.facets.conditions, 'nuevo', 'Nuevas'),
-  counted(props.facets.conditions, 'usado', 'Usadas'),
-])
-const brandItems = computed(() => [
-  { title: 'Cualquier marca', value: '' },
-  ...facet(props.facets.brands),
-])
-const cutItems = computed(() => [
-  { title: 'Cualquier ancho', value: '' },
-  ...Object.entries(CORTACESPED_CUT_RANGES).map(([value, range]) =>
-    counted(props.facets.cuts, value, range.label)
-  ),
-])
+const kindItems = computed(() => counted(props.facets.kinds, plain(CORTACESPED_KIND_PLURAL)))
+const motorItems = computed(() => counted(props.facets.motors, plain(CORTACESPED_MOTOR_LABEL)))
+const conditionItems = computed(() =>
+  counted(props.facets.conditions, plain(CORTACESPED_CONDITION_LABEL))
+)
+const brandItems = computed(() => found(props.facets.brands, draft.marca))
+const cutItems = computed(() =>
+  counted(
+    props.facets.cuts,
+    Object.entries(CORTACESPED_CUT_RANGES).map(([value, { label }]) => ({
+      title: label,
+      value,
+      label,
+    }))
+  )
+)
 const hpItems = [
   { title: 'Cualquier potencia', value: '' },
   ...CORTACESPED_HP_STEPS.map(hp => ({ title: `${hp} HP o más`, value: String(hp) })),
 ]
-const engineItems = computed(() => [
-  { title: 'Cualquier motor', value: '' },
-  ...facet(props.facets.engineBrands),
-])
-const sourceItems = computed(() => [{ title: 'Todas', value: '' }, ...facet(props.facets.sources)])
-const sellerItems = computed(() => [
-  { title: 'Cualquier tienda', value: '' },
-  ...facet(props.facets.sellers),
-])
-const departmentItems = computed(() => [
-  { title: 'Todo el país', value: '' },
-  ...facet(props.facets.departments),
-])
+const engineItems = computed(() => found(props.facets.engineBrands, draft.motorMarca))
+const sourceItems = computed(() => found(props.facets.sources, draft.fuente))
+const sellerItems = computed(() => found(props.facets.sellers, draft.vendedor))
+const departmentItems = computed(() => found(props.facets.departments, draft.departamento))
 const sinceItems = [
   { title: 'Cuando sea', value: '' },
   ...CORTACESPED_SINCE_STEPS.map(value => ({
@@ -338,12 +325,15 @@ const sinceItems = [
 function apply() {
   // `clearable` deja el texto en null; los interruptores viajan como "1".
   const on = (value: boolean) => (value ? '1' : '')
+  const lists = Object.fromEntries(
+    CORTACESPED_MULTI_KEYS.map(name => [name, draft[name].join(',')])
+  )
   emit(
     'apply',
     cortacespedNormalizeQuery({
       ...draft,
+      ...lists,
       q: draft.q ?? '',
-      marca: draft.marca ?? '',
       recolector: on(draft.recolector),
       autopropulsada: on(draft.autopropulsada),
       mulching: on(draft.mulching),

@@ -69,6 +69,10 @@ const WIDE: Record<string, readonly string[]> = {
     'components/motos/Directory.vue',
     'components/cars/SidebarLayout.vue',
   ],
+  'pages/motos-usadas-uruguay/motos-[busqueda].vue': [
+    'components/motos/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   // Computadoras nació con la forma de motos (2026-11-24): la misma columna de filtros + grilla.
   'pages/computadoras-usadas-uruguay/index.vue': [
     'components/computadoras/Directory.vue',
@@ -81,6 +85,10 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/componentes-pc-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Cortadoras de césped y tractores (4/12/2026), con la forma de computadoras.
   'pages/cortadoras-de-cesped-uruguay/index.vue': [
+    'components/cortacesped/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
+  'pages/cortadoras-de-cesped-uruguay/[busqueda].vue': [
     'components/cortacesped/Directory.vue',
     'components/cars/SidebarLayout.vue',
   ],
@@ -133,7 +141,14 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/oportunidades-inmobiliarias-uruguay.vue': [
     'pages/oportunidades-inmobiliarias-uruguay.vue',
   ],
-  'pages/celulares-uruguay/index.vue': ['pages/celulares-uruguay/index.vue'],
+  'pages/celulares-uruguay/index.vue': [
+    'components/phones/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
+  'pages/celulares-uruguay/celulares-[busqueda].vue': [
+    'components/phones/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   // Lo que ya no se ofrece de cada directorio (26/12/2026), con el mismo directorio adentro.
   'pages/monopatines-electricos-uruguay/vendidos.vue': CLOSED('components/equipar/Directorio.vue'),
   'pages/bicicletas-electricas-uruguay/vendidas.vue': CLOSED('components/equipar/Directorio.vue'),

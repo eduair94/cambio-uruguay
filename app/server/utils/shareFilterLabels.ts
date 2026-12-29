@@ -13,6 +13,7 @@ import {
 } from '../../utils/cortacesped'
 import { listingAlertChips } from '../../utils/listingAlerts'
 import { MOTOS_PATH } from '../../utils/motos'
+import { PHONES_PATH, phoneFilterChips, phoneNormalizeQuery } from '../../utils/phoneDirectory'
 import { PROPERTY_MACRO_ZONES } from '../../utils/propertyMacroZones'
 import { PROPERTY_SALES_PATH } from '../../utils/propertySales'
 import { rentalAvailabilityCopy } from '../../utils/rentalAvailabilityMessages'
@@ -164,6 +165,10 @@ const DIRECTORIES: Readonly<Record<string, Labels>> = {
     cortacespedFilterChips(
       cortacespedNormalizeQuery(without(input, 'q marca motorMarca vendedor'))
     ).map(chip => chip.label),
+  [PHONES_PATH]: input =>
+    phoneFilterChips(phoneNormalizeQuery(without(input, 'q marca modelo')), []).map(
+      chip => chip.label
+    ),
   '/alquileres-uruguay': rentalLabels,
 }
 /** Their chips are written in Spanish only; in the other languages the generic summary stands. */

@@ -17,6 +17,10 @@ import { describe, expect, it } from 'vitest'
 
 const PAGES_DIR = join(__dirname, '..', '..', 'pages', 'celulares-uruguay')
 const indexSrc = readFileSync(join(PAGES_DIR, 'index.vue'), 'utf8')
+const directorySrc = readFileSync(
+  join(__dirname, '..', '..', 'components', 'phones', 'Directory.vue'),
+  'utf8'
+)
 const detailSrc = readFileSync(join(PAGES_DIR, '[modelo].vue'), 'utf8')
 
 /** The template's first element tag, ignoring leading whitespace/comments. */
@@ -195,7 +199,8 @@ describe('celulares-uruguay/index.vue', () => {
   })
 
   it('enlaza cada modelo con localePath a su propia ficha', () => {
-    expect(indexSrc).toMatch(/localePath\(`\/celulares-uruguay\/\$\{/)
+    expect(indexSrc).toContain('<PhonesDirectory')
+    expect(directorySrc).toMatch(/localePath\(`\/celulares-uruguay\/\$\{/)
   })
 
   it('declara título, descripción, OG y canonical literal', () => {

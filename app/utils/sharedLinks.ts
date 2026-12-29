@@ -174,7 +174,7 @@ const queryKeys: Record<string, Set<string>> = {
   '/monopatines-electricos-uruguay/comparar': keys('m'),
   '/bicicletas-electricas-uruguay/comparar': keys('m'),
   '/herramientas/calculadora-impuestos-importacion': keys('tipo'),
-  '/celulares-uruguay': keys('marca precioMax'),
+  '/celulares-uruguay': keys('q marca modelo memoria precioMin precioMax orden'),
   '/sillas-escritorio-uruguay/precios': keys('q marca categoria condicion precioMax rating orden'),
   '/apps-hechas-en-uruguay': keys('q tema plataforma precio orden pagina'),
   '/juegos-hechos-en-uruguay': keys('q tema plataforma precio estado orden pagina'),

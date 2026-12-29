@@ -17,40 +17,35 @@
       hide-details
       clearable
     />
-    <VSelect
+    <DirectoryManySelect
       v-model="draft.marca"
+      search
       :items="brandItems"
       label="Marca"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Todas las marcas"
       data-testid="filtro-marca"
-      @update:model-value="draft.modelo = ''"
     />
-    <VSelect
-      v-if="draft.marca && (facets.models?.length ?? 0) > 0"
+    <DirectoryManySelect
+      v-if="modelItems.length > 0"
       v-model="draft.modelo"
+      search
       :items="modelItems"
       label="Modelo"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Escribí el modelo"
+      data-testid="filtro-modelo"
     />
-    <VSelect
+    <DirectoryManySelect
       v-model="draft.tipo"
       :items="typeItems"
       label="Tipo"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Cualquier tipo"
+      data-testid="filtro-tipo"
     />
-    <VSelect
+    <DirectoryManySelect
       v-model="draft.cilindrada"
       :items="bandItems"
       label="Cilindrada"
-      hide-details
-      density="comfortable"
-      variant="outlined"
+      placeholder="Cualquier cilindrada"
       data-testid="filtro-cilindrada"
     >
       <template #append-inner>
@@ -59,7 +54,7 @@
           text="De la ficha o el título del aviso, o estimada con los demás avisos del mismo modelo"
         />
       </template>
-    </VSelect>
+    </DirectoryManySelect>
     <DirectoryRangeFields
       v-model:min="draft.ccMin"
       v-model:max="draft.ccMax"
@@ -94,46 +89,36 @@
         </span>
       </template>
       <div class="moto-filters__group-fields">
-        <VSelect
+        <DirectoryManySelect
           v-model="draft.departamento"
           :items="departmentItems"
           label="Departamento"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Todo el país"
         />
-        <VSelect
+        <DirectoryManySelect
           v-model="draft.combustible"
           :items="fuelItems"
           label="Motor"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Cualquier motor"
         />
-        <VSelect
+        <DirectoryManySelect
           v-model="draft.vendedor"
           :items="sellerItems"
           label="Vende"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Agencia o particular"
         />
-        <VSelect
+        <DirectoryManySelect
           v-model="draft.color"
           :items="colorItems"
           label="Color"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Cualquier color"
         />
-        <VSelect
-          v-if="(facets.sources?.length ?? 0) > 1"
+        <DirectoryManySelect
+          v-if="sourceItems.length > 1 || draft.fuente.length"
           v-model="draft.fuente"
           :items="sourceItems"
           label="Fuente"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Todas las fuentes"
         />
         <VSelect
           v-model="draft.dias"
@@ -167,6 +152,7 @@ import {
   MOTO_COLOR_LABEL,
   MOTO_DISPLACEMENT_BUCKETS,
   MOTO_FUEL_LABEL,
+  MOTO_MULTI_KEYS,
   MOTO_SELLER_LABEL,
   MOTO_SINCE_STEPS,
   MOTO_TYPE_LABEL,
@@ -176,6 +162,7 @@ import {
   type MotoQuery,
 } from '~/utils/motos'
 import { CAR_DEPARTMENTS } from '~/utils/cars'
+import { multiFilterList } from '~/utils/multiFilter'
 
 const props = withDefaults(
   defineProps<{
@@ -189,13 +176,15 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ apply: [query: MotoQuery]; 'update:open': [value: boolean] }>()
 
+// Los filtros de selección múltiple (`MOTO_MULTI_KEYS`) son listas en el borrador y vuelven a la
+// consulta como un texto con comas (`apply`).
 const text = (value: number | null) => (value == null ? '' : String(value))
 const toDraft = (query: MotoQuery) => ({
   q: query.q as string | null,
-  marca: query.marca,
-  modelo: query.modelo,
-  tipo: query.tipo,
-  cilindrada: query.cilindrada,
+  marca: multiFilterList(query.marca),
+  modelo: multiFilterList(query.modelo),
+  tipo: multiFilterList(query.tipo),
+  cilindrada: multiFilterList(query.cilindrada),
   ccMin: text(query.ccMin),
   ccMax: text(query.ccMax),
   anioDesde: text(query.anioDesde),
@@ -203,15 +192,15 @@ const toDraft = (query: MotoQuery) => ({
   precioMinUsd: text(query.precioMinUsd),
   precioMaxUsd: text(query.precioMaxUsd),
   kmMax: text(query.kmMax),
-  departamento: query.departamento,
-  combustible: query.combustible,
-  vendedor: query.vendedor,
-  color: query.color,
+  departamento: multiFilterList(query.departamento),
+  combustible: multiFilterList(query.combustible),
+  vendedor: multiFilterList(query.vendedor),
+  color: multiFilterList(query.color),
   dias: text(query.dias),
   bajo: query.bajo,
   sinRiesgo: query.sinRiesgo,
   unicoDueno: query.unicoDueno,
-  fuente: query.fuente,
+  fuente: multiFilterList(query.fuente),
 })
 const draft = reactive(toDraft(props.query))
 // La columna de escritorio aplica sola; el cajón del celular espera «Ver N avisos».
@@ -227,18 +216,21 @@ watch(
     live.synced()
   }
 )
+// Un modelo de una marca que ya no está elegida dejaría la búsqueda en cero.
+watch(
+  () => draft.marca,
+  brands => {
+    if (!brands.length) return
+    const kept = draft.modelo.filter(model => brands.some(brand => model.startsWith(`${brand}-`)))
+    if (kept.length < draft.modelo.length) draft.modelo = kept
+  }
+)
 
 const moreCount = computed(
   () =>
-    [
-      draft.departamento,
-      draft.combustible,
-      draft.vendedor,
-      draft.color,
-      draft.dias,
-      draft.fuente,
-    ].filter(Boolean).length +
-    [draft.bajo, draft.sinRiesgo, draft.unicoDueno].filter(Boolean).length
+    [draft.departamento, draft.combustible, draft.vendedor, draft.color, draft.fuente].filter(
+      list => list.length
+    ).length + [draft.dias, draft.bajo, draft.sinRiesgo, draft.unicoDueno].filter(Boolean).length
 )
 const moreOpen = ref(moreCount.value > 0)
 watch(moreCount, count => {
@@ -250,53 +242,57 @@ watch(moreCount, count => {
  * nuevo y la API contestar el JSON viejo, sin la faceta recién agregada (medido en autos con
  * `bodies`: el panel no abría y no había error).
  */
-const facet = (rows: MotoFacet[] | undefined) =>
-  (rows ?? []).map(row => ({ title: `${row.label} (${row.count})`, value: row.value }))
+interface Item {
+  title: string
+  value: string
+  label: string
+}
+const plain = (labels: Readonly<Record<string, string>>): Item[] =>
+  Object.entries(labels).map(([value, label]) => ({ title: label, value, label }))
+/** Las opciones con su conteo, o las de siempre sin él. Lo elegido sigue en la lista aunque los demás
+ * filtros lo hayan dejado sin avisos: si no, su ficha mostraría el valor crudo. */
+function options(rows: MotoFacet[] | undefined, chosen: readonly string[], known: Item[] = []) {
+  const items: Item[] = rows?.length
+    ? rows.map(({ value, label, count }) => ({ title: `${label} (${count})`, value, label }))
+    : [...known]
+  for (const value of chosen) {
+    if (items.some(item => item.value === value)) continue
+    const label = known.find(item => item.value === value)?.label ?? value
+    items.push({ title: label, value, label })
+  }
+  return items
+}
 
-const brandItems = computed(() => [
-  { title: 'Todas las marcas', value: '' },
-  ...facet(props.facets.brands),
-])
-const modelItems = computed(() => [
-  { title: 'Todos los modelos', value: '' },
-  ...facet(props.facets.models),
-])
-const typeItems = computed(() => [
-  { title: 'Cualquier tipo', value: '' },
-  ...(props.facets.types?.length
-    ? facet(props.facets.types)
-    : Object.entries(MOTO_TYPE_LABEL).map(([value, title]) => ({ title, value }))),
-])
-const bandItems = computed(() => [
-  { title: 'Cualquier cilindrada', value: '' },
-  ...(props.facets.bands?.length
-    ? facet(props.facets.bands)
-    : MOTO_DISPLACEMENT_BUCKETS.map(bucket => ({ title: bucket.label, value: bucket.id }))),
-])
-const departmentItems = computed(() => [
-  { title: 'Todo el país', value: '' },
-  ...(props.facets.departments?.length
-    ? facet(props.facets.departments)
-    : CAR_DEPARTMENTS.map(value => ({ title: value, value }))),
-])
-const fuelItems = [
-  { title: 'Cualquier motor', value: '' },
-  ...Object.entries(MOTO_FUEL_LABEL).map(([value, title]) => ({ title, value })),
-]
-const sellerItems = [
-  { title: 'Agencia o particular', value: '' },
-  ...Object.entries(MOTO_SELLER_LABEL).map(([value, title]) => ({ title, value })),
-]
-const colorItems = computed(() => [
-  { title: 'Cualquier color', value: '' },
-  ...(props.facets.colors?.length
-    ? facet(props.facets.colors)
-    : MOTO_COLORS.map(value => ({ title: MOTO_COLOR_LABEL[value] ?? value, value }))),
-])
-const sourceItems = computed(() => [
-  { title: 'Todas las fuentes', value: '' },
-  ...facet(props.facets.sources),
-])
+const brandItems = computed(() => options(props.facets.brands, draft.marca))
+const modelItems = computed(() => options(props.facets.models, draft.modelo))
+const typeItems = computed(() => options(props.facets.types, draft.tipo, plain(MOTO_TYPE_LABEL)))
+const bandItems = computed(() =>
+  options(
+    props.facets.bands,
+    draft.cilindrada,
+    MOTO_DISPLACEMENT_BUCKETS.map(({ id, label }) => ({ title: label, value: id, label }))
+  )
+)
+const departmentItems = computed(() =>
+  options(
+    props.facets.departments,
+    draft.departamento,
+    CAR_DEPARTMENTS.map(value => ({ title: value, value, label: value }))
+  )
+)
+const fuelItems = plain(MOTO_FUEL_LABEL)
+const sellerItems = plain(MOTO_SELLER_LABEL)
+const colorItems = computed(() =>
+  options(
+    props.facets.colors,
+    draft.color,
+    MOTO_COLORS.map(value => {
+      const label = MOTO_COLOR_LABEL[value] ?? value
+      return { title: label, value, label }
+    })
+  )
+)
+const sourceItems = computed(() => options(props.facets.sources, draft.fuente))
 const sinceItems = [
   { title: 'Cuando sea', value: '' },
   ...MOTO_SINCE_STEPS.map(value => ({
@@ -307,10 +303,12 @@ const sinceItems = [
 
 function apply() {
   // `clearable` deja el texto en null; los interruptores viajan como "1".
+  const lists = Object.fromEntries(MOTO_MULTI_KEYS.map(name => [name, draft[name].join(',')]))
   emit(
     'apply',
     motoNormalizeQuery({
       ...draft,
+      ...lists,
       q: draft.q ?? '',
       bajo: draft.bajo ? '1' : '',
       sinRiesgo: draft.sinRiesgo ? '1' : '',

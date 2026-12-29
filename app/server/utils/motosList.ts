@@ -25,6 +25,7 @@ import {
   type MotoListResponse,
   type MotoQuery,
 } from '../../utils/motos'
+import { multiFilterList } from '../../utils/multiFilter'
 import type { MotoPublicCatalogMetaDoc, MotoPublicListing } from '../../utils/motosPublic'
 
 /**
@@ -38,15 +39,18 @@ async function motoFacet(
   match: Record<string, unknown>,
   field: string,
   limit: number,
-  labelField?: string
+  labelField?: string,
+  /** Un segundo campo que va adelante de la etiqueta: «Honda Wave» cuando hay varias marcas. */
+  prefixField?: string
 ): Promise<MotoFacet[]> {
   const rows = await model
-    .aggregate<{ _id: unknown; label?: unknown; count: number }>([
+    .aggregate<{ _id: unknown; label?: unknown; prefix?: unknown; count: number }>([
       { $match: match },
       {
         $group: {
           _id: `$${field}`,
           ...(labelField ? { label: { $first: `$${labelField}` } } : {}),
+          ...(prefixField ? { prefix: { $first: `$${prefixField}` } } : {}),
           count: { $sum: 1 },
         },
       },
@@ -58,10 +62,18 @@ async function motoFacet(
     .filter(row => typeof row._id === 'string' && row._id.trim().length > 0)
     .map(row => ({
       value: String(row._id),
-      label: typeof row.label === 'string' && row.label ? row.label : String(row._id),
+      label:
+        typeof row.label === 'string' && row.label
+          ? `${typeof row.prefix === 'string' ? `${row.prefix} ` : ''}${row.label}`
+          : String(row._id),
       count: row.count,
     }))
 }
+
+/** Cuántos modelos ofrece el filtro. El catálogo tiene ~700, la mayoría con un solo aviso: sin una
+ * marca elegida van los que más avisos tienen, y con ella, todos los suyos. */
+const MOTO_MODELS_ANY_BRAND = 250
+const MOTO_MODELS_OF_BRAND = 400
 
 /** Los avisos que entran en la lista: los filtros, y el dato por el que se ordena. PURA. */
 export function motosListMatch(
@@ -151,15 +163,15 @@ export async function motosListResponse(
         60,
         'brand'
       ),
-      query.marca
-        ? motoFacet(
-            model,
-            motoMatch({ ...query, modelo: '' }, today, freshDays),
-            'marketSlug',
-            120,
-            'model'
-          )
-        : Promise.resolve([]),
+      // Con una marca elegida, el modelo solo; si no, con su marca adelante.
+      motoFacet(
+        model,
+        motoMatch({ ...query, modelo: '' }, today, freshDays),
+        'marketSlug',
+        query.marca ? MOTO_MODELS_OF_BRAND : MOTO_MODELS_ANY_BRAND,
+        'model',
+        multiFilterList(query.marca).length === 1 ? undefined : 'brand'
+      ),
       motoFacet(model, without('departamento'), 'department', 19),
       motoFacet(model, without('tipo'), 'type', 13),
       motoFacet(model, without('combustible'), 'fuel', 4),

@@ -189,9 +189,10 @@ describe('components/motos: la tarjeta y los filtros', () => {
   it('una API vieja sin los campos nuevos no rompe la tarjeta ni el panel', () => {
     // Durante un despliegue el navegador puede tener el JS nuevo y la API el JSON viejo.
     expect(cardSrc).toContain('props.moto.risks ?? []')
-    expect(filtersSrc).toContain('props.facets.bands?.length')
-    expect(filtersSrc).toContain('props.facets.colors?.length')
-    expect(filtersSrc).toContain('(rows ?? [])')
+    // Every list goes through `options`, which takes a facet the old API does not send.
+    expect(filtersSrc).toContain('rows: MotoFacet[] | undefined')
+    expect(filtersSrc).toContain('rows?.length')
+    expect(filtersSrc).not.toMatch(/props\.facets\.\w+(?:\.|\[)/)
   })
 
   it('los filtros nuevos están en el panel', () => {

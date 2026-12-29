@@ -6722,6 +6722,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'terrenos-en-venta/[zona]': 'housing',
   'computadoras-usadas-uruguay/[busqueda]': 'consumer',
   'laptops-usadas-uruguay/[busqueda]': 'consumer',
+  'cortadoras-de-cesped-uruguay/[busqueda]': 'consumer',
+  'celulares-uruguay/celulares-[busqueda]': 'consumer',
   'autos-usados-uruguay/en-[departamento]': 'cars',
   'autos-usados-uruguay/hasta-[monto]-dolares': 'cars',
   'precio/[slug]': 'consumer',
@@ -6730,6 +6732,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'terrenos-en-venta-uruguay/[key]': 'housing',
   'autos-usados-uruguay/[key]': 'cars',
   'motos-usadas-uruguay/[key]': 'cars',
+  'motos-usadas-uruguay/motos-[busqueda]': 'cars',
   'motos-usadas-uruguay/aviso/[key]': 'cars',
   // La ficha de cada aviso de computadora o pieza usada (noindex, vence en días). Misma sección que
   // su directorio.

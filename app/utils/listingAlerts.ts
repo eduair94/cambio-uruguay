@@ -363,7 +363,6 @@ export function listingAlertChips(
   }
   if (kind === 'moto-search') {
     const query = motoNormalizeQuery(filters)
-    const named = (value: string) => (value ? [{ value, label: slugName(value), count: 0 }] : [])
     return motoFilterChips(query, {
       brands: named(query.marca),
       models: named(query.modelo),

@@ -37,6 +37,12 @@ import {
   PC_OFFER_TRACKED_VALUES,
 } from '../../utils/pcOffers'
 import {
+  phoneNormalizeQuery,
+  phoneQueryParams,
+  PHONE_SORTS,
+  PHONE_TRACKED_VALUES,
+} from '../../utils/phoneDirectory'
+import {
   SOLAR_EQ_TRACKED_SORTS,
   SOLAR_EQ_TRACKED_VALUES,
   solarEquipmentNormalize,
@@ -146,6 +152,14 @@ const DIRECTORIES: Directory[] = [
     sorts: CORTACESPED_TRACKED_SORTS,
     sortParam: 'orden',
     roundTrip: input => cortacespedQueryParams(cortacespedNormalizeQuery(input)),
+  },
+  {
+    name: 'celulares',
+    free: ['q', 'marca', 'modelo', 'precioMin', 'precioMax'],
+    values: PHONE_TRACKED_VALUES,
+    sorts: PHONE_SORTS,
+    sortParam: 'orden',
+    roundTrip: input => phoneQueryParams(phoneNormalizeQuery(input)),
   },
   {
     name: 'contenedores',

@@ -33,98 +33,12 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
       <DirectoryMostViewedLink page="celulares" />
     </header>
 
-    <!-- ── Filtros ────────────────────────────────────────────────────────── -->
-    <section v-if="cards.length" class="filters cu-listing mb-6">
-      <div class="d-flex flex-wrap ga-2 mb-4">
-        <VChip
-          size="small"
-          :color="selectedBrand === null ? 'primary' : undefined"
-          :variant="selectedBrand === null ? 'flat' : 'outlined'"
-          @click="selectedBrand = null"
-        >
-          Todas las marcas
-        </VChip>
-        <VChip
-          v-for="brand in brandOptions"
-          :key="brand.value"
-          size="small"
-          :color="selectedBrand === brand.value ? 'primary' : undefined"
-          :variant="selectedBrand === brand.value ? 'flat' : 'outlined'"
-          @click="selectedBrand = selectedBrand === brand.value ? null : brand.value"
-        >
-          {{ brand.label }} ({{ brand.count }})
-        </VChip>
-      </div>
-      <div class="price-filter">
-        <!-- `for` apunta al <input> oculto de Vuetify; el pulgar (role="slider"), que es lo que
-             se enfoca, toma el nombre de aria-labelledby (tests/unit/celularesHub.test.ts). -->
-        <label id="phones-max-price-label" class="price-filter__label" for="phones-max-price">
-          Hasta {{ phoneMoney(maxPrice) }}
-        </label>
-        <VSlider
-          id="phones-max-price"
-          v-model="maxPrice"
-          aria-labelledby="phones-max-price-label"
-          :min="0"
-          :max="priceCeiling"
-          :step="1000"
-          hide-details
-          color="primary"
-        />
-      </div>
-    </section>
-
-    <!-- ── Tarjetas ───────────────────────────────────────────────────────── -->
     <VAlert v-if="!cards.length" type="info" variant="tonal" class="mb-6">
       Todavía no tenemos modelos con precio vigente. La página se completa sola con la próxima
       lectura de tiendas y Mercado Libre.
     </VAlert>
-    <template v-else>
-      <p class="text-body-2 mb-3">
-        {{ visibleCards.length }} de {{ cards.length }} modelos con estos filtros.
-      </p>
-      <EmptyResults
-        v-if="!visibleCards.length"
-        title="Ningún modelo entra en ese rango"
-        class="mb-6"
-      >
-        Subí el precio máximo o probá otra marca.
-      </EmptyResults>
-      <AssistantCta v-if="!visibleCards.length" topic="celulares" class="cu-listing cu-gap-below" />
-      <div v-if="visibleCards.length" class="phone-grid cu-listing cu-gap-below">
-        <AssistantCta topic="celulares" class="cu-feed-aside" />
-        <!-- La unidad intermedia, como fila entera después del cuarto modelo (utils/ads.ts →
-             FEED_AD_AFTER) y no arriba de las preguntas, que quedan debajo de ~95 modelos: la
-             página daba 0,63 impresiones por vista (28 días al 30/10/2026). FaqSection va con
-             :ad="false", así que el tope sigue en dos. -->
-        <template v-for="(card, index) in visibleCards" :key="card.slug">
-          <AdSlot v-if="index === gridAdIndex" placement="in-article" class="phone-grid__ad" />
-          <NuxtLink
-            :to="localePath(`/celulares-uruguay/${card.slug}`)"
-            class="phone-card"
-            :class="{ 'cu-feed-lead': index === 0 }"
-          >
-            <span class="phone-card__media">
-              <img
-                v-if="card.image"
-                :src="card.image"
-                :alt="card.name"
-                loading="lazy"
-                decoding="async"
-              />
-              <VIcon v-else icon="mdi-cellphone" size="40" />
-            </span>
-            <span class="phone-card__body">
-              <strong class="phone-card__name">{{ card.name }}</strong>
-              <span class="phone-card__price">
-                desde {{ phoneMoney(card.bestNewUyu) }} nuevo en {{ card.newSellers }}
-                {{ card.newSellers === 1 ? 'tienda' : 'tiendas' }}
-              </span>
-            </span>
-          </NuxtLink>
-        </template>
-      </div>
-    </template>
+    <PhonesDirectory v-else :query="query" :cards="cards" @update="update" />
+    <SearchLandingsLinks :landings="PHONE_LANDINGS" />
 
     <!-- ── ¿Conviene traerlo de EE.UU.? ───────────────────────────────────── -->
     <section class="hub-section" aria-labelledby="traer-eeuu-title">
@@ -266,90 +180,26 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
 </template>
 
 <script setup lang="ts">
-import { VSlider } from 'vuetify/components'
-import { FEED_AD_AFTER } from '~/utils/ads'
 import { ADUANA_FAQS } from '~/utils/aduanaFaq'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { dateLocale } from '~/utils/format'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { phoneImportEstimate, phoneImportTotals } from '~/utils/phoneImport'
-import { phoneMoney, phoneUsd, type PhoneHubCard, type PhoneHubResponse } from '~/utils/phones'
-import {
-  PHONE_SHARE_QUERY_KEYS,
-  phoneFiltersFromQuery,
-  phoneFiltersToQuery,
-} from '~/utils/catalogShareQuery'
+import { phoneOffers } from '~/utils/phoneDirectory'
+import { phoneMoney, phoneUsd } from '~/utils/phones'
 import {
   PHONE_US_PRICES,
   PHONE_US_PRICES_SOURCE,
   PHONE_US_PRICES_VERIFIED_AT,
 } from '~/utils/phoneUsPrices'
+import { PHONE_LANDINGS } from '~/utils/searchLandings/phones'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
 const localePath = useLocalePath()
 
-// Server-rendered: los precios tienen que estar en el HTML que lee el buscador, no llegar después
-// por un fetch client-only.
-const { data } = await useFetch<PhoneHubResponse>('/api/phones', { key: 'phones-hub' })
-
-interface HubCardWithBrand extends PhoneHubCard {
-  brand: string
-  brandLabel: string
-}
-
-const cards = computed<HubCardWithBrand[]>(() =>
-  (data.value?.brands ?? []).flatMap(group =>
-    group.models.map(model => ({ ...model, brand: group.brand, brandLabel: group.brandLabel }))
-  )
-)
-
-const totalSellers = computed(() => cards.value.reduce((sum, card) => sum + card.newSellers, 0))
-
-const brandOptions = computed(() =>
-  (data.value?.brands ?? []).map(group => ({
-    value: group.brand,
-    label: group.brandLabel,
-    count: group.models.length,
-  }))
-)
-
-const phoneFilters = reactive(phoneFiltersFromQuery(useRoute().query))
-const selectedBrand = computed({
-  get: () => phoneFilters.brand,
-  set: value => {
-    phoneFilters.brand = value
-  },
-})
-
-const priceCeiling = computed(() => {
-  const max = cards.value.reduce((m, card) => Math.max(m, card.bestNewUyu), 0)
-  return Math.max(20000, Math.ceil(max / 1000) * 1000)
-})
-const maxPrice = computed({
-  get: () => phoneFilters.maxPrice ?? priceCeiling.value,
-  set: value => {
-    phoneFilters.maxPrice = value >= priceCeiling.value ? null : value
-  },
-})
-useCatalogShareQuery(
-  PHONE_SHARE_QUERY_KEYS,
-  () => phoneFiltersToQuery(phoneFilters),
-  query => Object.assign(phoneFilters, phoneFiltersFromQuery(query))
-)
-
-const visibleCards = computed(() =>
-  cards.value.filter(
-    card =>
-      (selectedBrand.value === null || card.brand === selectedBrand.value) &&
-      card.bestNewUyu <= maxPrice.value
-  )
-)
-
-// La celda de la unidad: después del cuarto modelo, o antes del último si un filtro deja menos.
-const gridAdIndex = computed(() =>
-  visibleCards.value.length > 1 ? Math.min(FEED_AD_AFTER, visibleCards.value.length - 1) : -1
-)
+const { data, cards, query, update } = await usePhonesDirectory()
+const totalSellers = computed(() => phoneOffers(cards.value))
 
 function toDate(value: string | null | undefined): Date | null {
   if (!value) return null
@@ -531,80 +381,6 @@ useHead(() => ({
 }
 .muted {
   opacity: 0.66;
-}
-
-/* Filtros */
-.price-filter {
-  max-width: 340px;
-}
-.price-filter__label {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-/* Tarjetas */
-.phone-grid {
-  display: grid;
-  /* 150 px y no 200: a 390 px de ancho entraba UNA columna y las 89 tarjetas medían 63 pantallas
-     (19/11/2026). A 320 px queda una columna; `min(…, 100%)` evita el desborde en un contenedor
-     de menos de 150 px. */
-  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
-  gap: 16px;
-  /* La unidad ocupa una fila entera; `dense` rellena la fila de arriba para que nunca quede un
-     hueco antes de ella en una grilla ancha. */
-  grid-auto-flow: row dense;
-}
-.phone-grid__ad {
-  grid-column: 1 / -1;
-  min-width: 0;
-  margin: 0;
-}
-.phone-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid rgba(var(--v-border-color), 0.25);
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-  color: inherit;
-  text-decoration: none;
-}
-.phone-card:hover {
-  border-color: rgb(var(--v-theme-link));
-}
-.phone-card__media {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-}
-/* Fuera del flujo: una foto vertical estiraba su caja y corría el nombre y el precio de su fila. */
-.phone-card__media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 10px;
-}
-.phone-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px;
-}
-.phone-card__name {
-  font-size: 0.95rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.phone-card__price {
-  font-size: var(--cu-font-meta);
-  opacity: 0.85;
 }
 
 /* Secciones */

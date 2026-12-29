@@ -35,6 +35,13 @@ import type {
   MotoPublicType,
   MotoPublicYearBand,
 } from './motosPublic'
+import {
+  multiFilterLabel,
+  multiFilterLike,
+  multiFilterList,
+  multiFilterMatch,
+  multiFilterOf,
+} from './multiFilter'
 import { orderedRange } from './orderedRange'
 import { directoryPage } from './pageWithinResults'
 import { allWordsPattern } from './searchText'
@@ -341,6 +348,22 @@ export const MOTO_SELLER_LABEL = Object.freeze({
   private: 'Particular',
 })
 
+/**
+ * Los filtros de lista: uno o varios valores separados por coma (`marca=honda,yamaha`,
+ * utils/multiFilter.ts). Un solo valor es la misma URL de siempre.
+ */
+export const MOTO_MULTI_KEYS = Object.freeze([
+  'marca',
+  'modelo',
+  'cilindrada',
+  'tipo',
+  'combustible',
+  'departamento',
+  'vendedor',
+  'color',
+  'fuente',
+] as const)
+
 export interface MotoQuery {
   /** El slug de la marca, tal como lo publica el catálogo. */
   marca: string
@@ -400,6 +423,9 @@ function motoAmount(value: unknown, min: number, max: number): number | null {
   return number >= min && number <= max ? number : null
 }
 
+/** El nombre de un departamento, como lo escribe el catálogo. */
+const MOTO_PLACE_RE = /^[\p{L}][\p{L} ]{2,29}$/u
+
 /** Un interruptor de la URL: sólo "1" lo prende. */
 const motoFlag = (value: unknown): boolean => motoStr(value, 4) === '1'
 
@@ -410,10 +436,6 @@ const motoFlag = (value: unknown): boolean => motoStr(value, 4) === '1'
  */
 export function motoNormalizeQuery(raw: Record<string, unknown>): MotoQuery {
   const sortRaw = motoStr(raw.sort) as MotoSort
-  const cilindrada = motoStr(raw.cilindrada)
-  const tipo = motoStr(raw.tipo)
-  const combustible = motoStr(raw.combustible)
-  const vendedor = motoStr(raw.vendedor)
   const [anioDesde, anioHasta] = orderedRange(
     motoInt(raw.anioDesde, 1950, 2100),
     motoInt(raw.anioHasta, 1950, 2100)
@@ -426,18 +448,18 @@ export function motoNormalizeQuery(raw: Record<string, unknown>): MotoQuery {
     motoAmount(raw.ccMin, 1, 3000),
     motoAmount(raw.ccMax, 1, 3000)
   )
-  const color = motoStr(raw.color)
   const dias = motoInt(raw.dias, 1, 365)
   return {
-    marca: motoStr(raw.marca),
-    modelo: motoStr(raw.modelo),
-    cilindrada: MOTO_DISPLACEMENT_BUCKETS.some(bucket => bucket.id === cilindrada)
-      ? cilindrada
-      : '',
-    tipo: Object.hasOwn(MOTO_TYPE_LABEL, tipo) ? tipo : '',
-    combustible: Object.hasOwn(MOTO_FUEL_LABEL, combustible) ? combustible : '',
-    departamento: motoStr(raw.departamento),
-    vendedor: vendedor === 'dealer' || vendedor === 'private' ? vendedor : '',
+    marca: multiFilterLike(raw.marca, MOTO_SLUG_RE),
+    modelo: multiFilterLike(raw.modelo, MOTO_SLUG_RE),
+    cilindrada: multiFilterOf(
+      raw.cilindrada,
+      MOTO_DISPLACEMENT_BUCKETS.map(bucket => bucket.id)
+    ),
+    tipo: multiFilterOf(raw.tipo, Object.keys(MOTO_TYPE_LABEL)),
+    combustible: multiFilterOf(raw.combustible, Object.keys(MOTO_FUEL_LABEL)),
+    departamento: multiFilterLike(raw.departamento, MOTO_PLACE_RE),
+    vendedor: multiFilterOf(raw.vendedor, Object.keys(MOTO_SELLER_LABEL)),
     precioMaxUsd,
     anioDesde,
     anioHasta,
@@ -446,12 +468,12 @@ export function motoNormalizeQuery(raw: Record<string, unknown>): MotoQuery {
     kmMax: motoAmount(raw.kmMax, 1, 1_000_000),
     ccMin,
     ccMax,
-    color: (MOTO_COLORS as readonly string[]).includes(color) ? color : '',
+    color: multiFilterOf(raw.color, MOTO_COLORS),
     dias: dias != null && (MOTO_SINCE_STEPS as readonly number[]).includes(dias) ? dias : null,
     bajo: motoFlag(raw.bajo),
     sinRiesgo: motoFlag(raw.sinRiesgo),
     unicoDueno: motoFlag(raw.unicoDueno),
-    fuente: Object.hasOwn(MOTO_SOURCE_LABEL, motoStr(raw.fuente)) ? motoStr(raw.fuente) : '',
+    fuente: multiFilterOf(raw.fuente, Object.keys(MOTO_SOURCE_LABEL)),
     sort: MOTO_SORTS.includes(sortRaw) ? sortRaw : 'recent',
     page: directoryPage(raw.page),
   }
@@ -539,30 +561,27 @@ export interface MotoFilterChip {
  */
 export function motoFilterChips(query: MotoQuery, facets?: MotoFacets): MotoFilterChip[] {
   const chips: Array<Omit<MotoFilterChip, 'key'>> = []
-  const named = (list: readonly MotoFacet[] | undefined, slug: string) =>
-    list?.find(facet => facet.value === slug)?.label ?? slug
+  const named = (list: readonly MotoFacet[] | undefined, slugs: string) =>
+    multiFilterLabel(slugs, slug => list?.find(facet => facet.value === slug)?.label ?? slug)
+  const labelled = (labels: Readonly<Record<string, string>>, values: string) =>
+    multiFilterLabel(values, value => labels[value] ?? value)
   if (query.q) chips.push({ keys: ['q'], label: `"${query.q}"` })
   if (query.marca) chips.push({ keys: ['marca'], label: named(facets?.brands, query.marca) })
   if (query.modelo) chips.push({ keys: ['modelo'], label: named(facets?.models, query.modelo) })
   if (query.cilindrada) {
-    const bucket = MOTO_DISPLACEMENT_BUCKETS.find(item => item.id === query.cilindrada)
-    if (bucket) chips.push({ keys: ['cilindrada'], label: bucket.label })
-  }
-  if (query.tipo)
-    chips.push({ keys: ['tipo'], label: MOTO_TYPE_LABEL[query.tipo as MotoPublicType] })
-  if (query.combustible) {
+    const label = (id: string) => MOTO_DISPLACEMENT_BUCKETS.find(item => item.id === id)?.label
     chips.push({
-      keys: ['combustible'],
-      label: MOTO_FUEL_LABEL[query.combustible as MotoPublicFuel],
+      keys: ['cilindrada'],
+      label: multiFilterLabel(query.cilindrada, id => label(id) ?? id),
     })
   }
-  if (query.departamento) chips.push({ keys: ['departamento'], label: query.departamento })
-  if (query.vendedor) {
-    chips.push({
-      keys: ['vendedor'],
-      label: MOTO_SELLER_LABEL[query.vendedor as keyof typeof MOTO_SELLER_LABEL],
-    })
-  }
+  if (query.tipo) chips.push({ keys: ['tipo'], label: labelled(MOTO_TYPE_LABEL, query.tipo) })
+  if (query.combustible)
+    chips.push({ keys: ['combustible'], label: labelled(MOTO_FUEL_LABEL, query.combustible) })
+  if (query.departamento)
+    chips.push({ keys: ['departamento'], label: labelled({}, query.departamento) })
+  if (query.vendedor)
+    chips.push({ keys: ['vendedor'], label: labelled(MOTO_SELLER_LABEL, query.vendedor) })
   if (query.ccMin != null && query.ccMax != null) {
     chips.push({ keys: ['ccMin', 'ccMax'], label: `${query.ccMin}–${query.ccMax} cc` })
   } else if (query.ccMin != null) {
@@ -590,8 +609,7 @@ export function motoFilterChips(query: MotoQuery, facets?: MotoFacets): MotoFilt
   if (query.kmMax != null) {
     chips.push({ keys: ['kmMax'], label: `Hasta ${query.kmMax.toLocaleString('es-UY')} km` })
   }
-  if (query.color)
-    chips.push({ keys: ['color'], label: MOTO_COLOR_LABEL[query.color] ?? query.color })
+  if (query.color) chips.push({ keys: ['color'], label: labelled(MOTO_COLOR_LABEL, query.color) })
   if (query.dias != null) {
     chips.push({
       keys: ['dias'],
@@ -602,7 +620,7 @@ export function motoFilterChips(query: MotoQuery, facets?: MotoFacets): MotoFilt
   if (query.sinRiesgo) chips.push({ keys: ['sinRiesgo'], label: 'Sin deuda ni choque declarados' })
   if (query.unicoDueno) chips.push({ keys: ['unicoDueno'], label: 'Único dueño' })
   if (query.fuente)
-    chips.push({ keys: ['fuente'], label: MOTO_SOURCE_LABEL[query.fuente] ?? query.fuente })
+    chips.push({ keys: ['fuente'], label: labelled(MOTO_SOURCE_LABEL, query.fuente) })
   return chips.map(chip => ({ ...chip, key: chip.keys.join('+') }))
 }
 
@@ -623,26 +641,25 @@ export function motoMatch(
   const match: Record<string, unknown> = {}
   const floor = motoFreshFloor(today, freshDays)
   if (floor) match.lastSeen = { $gte: floor }
-  if (query.marca) match.brandSlug = query.marca
-  if (query.modelo) match.marketSlug = query.modelo
-  if (query.tipo) match.type = query.tipo
-  if (query.combustible) match.fuel = query.combustible
-  if (query.departamento) match.department = query.departamento
-  if (query.vendedor) match.sellerType = query.vendedor
+  if (query.marca) match.brandSlug = multiFilterMatch(query.marca)
+  if (query.modelo) match.marketSlug = multiFilterMatch(query.modelo)
+  if (query.tipo) match.type = multiFilterMatch(query.tipo)
+  if (query.combustible) match.fuel = multiFilterMatch(query.combustible)
+  if (query.departamento) match.department = multiFilterMatch(query.departamento)
+  if (query.vendedor) match.sellerType = multiFilterMatch(query.vendedor)
   const and: Array<Record<string, unknown>> = []
   if (query.cilindrada) {
-    const bucket = MOTO_DISPLACEMENT_BUCKETS.find(item => item.id === query.cilindrada)
+    const chosen = multiFilterList(query.cilindrada)
+    const buckets = MOTO_DISPLACEMENT_BUCKETS.filter(item => chosen.includes(item.id))
     // Manda el TRAMO publicado (el de la faceta del origen, o el de la cilindrada que haya); una
     // fila sin tramo cae a la cilindrada. `$gte/$lte` ya excluye `null`, así que un aviso sin
     // ninguna de las dos no cumple el filtro — la ausencia no es un veredicto.
-    if (bucket) {
-      and.push({
-        $or: [
-          { displacementBand: bucket.id },
-          { displacementBand: null, displacement: { $gte: bucket.min, $lte: bucket.max } },
-        ],
-      })
-    }
+    and.push({
+      $or: buckets.flatMap(bucket => [
+        { displacementBand: bucket.id },
+        { displacementBand: null, displacement: { $gte: bucket.min, $lte: bucket.max } },
+      ]),
+    })
   }
   if (query.ccMin != null || query.ccMax != null) {
     const cc: Record<string, number> = {}
@@ -651,7 +668,7 @@ export function motoMatch(
     match.displacement = cc
   }
   if (query.kmMax != null) match.km = { $ne: null, $lte: query.kmMax }
-  if (query.color) match.color = query.color
+  if (query.color) match.color = multiFilterMatch(query.color)
   if (query.bajo) match.priceDrop = { $ne: null }
   // Sin riesgo DECLARADO: ni en el título ni en la descripción. No afirma que la moto esté limpia,
   // sólo que el vendedor no dijo nada; por eso el filtro se llama así.
@@ -660,7 +677,7 @@ export function motoMatch(
     match.flags = { $nin: [...MOTO_RISK_FLAGS] }
   }
   if (query.unicoDueno) match['specs.uniqueOwner'] = true
-  if (query.fuente) match.source = query.fuente
+  if (query.fuente) match.source = multiFilterMatch(query.fuente)
   if (query.dias != null) {
     // "Hoy" es desde hoy y "últimos 7 días" es hoy y los seis anteriores: se resta N-1.
     const since = Date.parse(`${today.slice(0, 10)}T12:00:00Z`) - (query.dias - 1) * 86_400_000

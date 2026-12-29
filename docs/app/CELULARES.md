@@ -252,6 +252,10 @@ fabricaría una observación que nunca ocurrió. Ver [PRICEWATCH.md](PRICEWATCH.
   `PHONE_STALE_DAYS = 4` días) — agrupados por marca en orden fijo (Apple, Samsung, Motorola, Xiaomi,
   Honor, después el resto alfabético) y, dentro de cada marca, por familia y almacenamiento
   ascendente.
+- **Los filtros** (desde el 28/12/2026) son los del resto de los directorios: modelo con buscador, marca,
+  memoria, precio en pesos y orden, todos menos el precio y el orden con varias opciones. Se filtra sobre
+  la respuesta ya recibida (`app/utils/phoneDirectory.ts`, `components/phones/Directory.vue`). Las marcas y
+  «baratos» tienen página propia, `/celulares-uruguay/celulares-samsung` (`PAGINAS_DE_BUSQUEDA.md`).
 - `GET /api/phones/<modelo>` (la ficha): sirve el modelo AUNQUE no sea publicable — la página decide
   qué mostrar — pero informa `publishable`/`stale` para que nunca headlinee un precio que la corrida
   no puede sostener. Un slug mal formado da 404 antes de tocar la base; una falla de base de datos da

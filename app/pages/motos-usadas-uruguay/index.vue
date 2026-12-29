@@ -172,6 +172,8 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
       </div>
     </section>
 
+    <SearchLandingsLinks :landings="MOTO_LANDINGS" />
+
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
     <section id="como-leer" class="hub-section">
       <h2 class="cu-section-title">Cómo leer estos datos</h2>
@@ -308,6 +310,7 @@ import {
 } from '~/utils/motos'
 import { MOTO_REPORT_PATH } from '~/utils/motosReport'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
+import { MOTO_LANDINGS } from '~/utils/searchLandings/motos'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
 definePageMeta({ wide: true })

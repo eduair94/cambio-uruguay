@@ -1,5 +1,6 @@
 import type { ClosedMode } from '~/composables/useClosedMode'
 import {
+  CORTACESPED_PATH,
   CORTACESPED_TRACKED_SORTS,
   CORTACESPED_TRACKED_VALUES,
   cortacespedEmptyList,
@@ -10,6 +11,7 @@ import {
   type CortacespedQuery,
 } from '~/utils/cortacesped'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
+import { landingLocation, landingQuery, type SearchLanding } from '~/utils/searchLandings/core'
 
 /** Pide una página de la lista; `key` es la búsqueda sin la página. */
 export function cortacespedLoader(closed: ClosedMode | null) {
@@ -28,20 +30,25 @@ export function cortacespedLoader(closed: ClosedMode | null) {
 }
 
 /**
- * El estado de /cortadoras-de-cesped-uruguay y de su página de lo que ya no se ofrece: la búsqueda de
+ * El estado de /cortadoras-de-cesped-uruguay, de sus páginas de búsqueda (`landing`, un filtro ya
+ * puesto: utils/searchLandings/) y de su página de lo que ya no se ofrece (`closed`): la búsqueda de
  * la dirección, la respuesta y cómo se cambia. La lista la dibuja components/cortacesped/Directory.vue.
  */
-export async function useCortacespedDirectory(closed: ClosedMode | null = null) {
+export async function useCortacespedDirectory({
+  landing,
+  closed = null,
+}: { landing?: SearchLanding; closed?: ClosedMode | null } = {}) {
   const route = useRoute()
   const router = useRouter()
+  const localePath = useLocalePath()
   const track = useTrack()
   const load = cortacespedLoader(closed)
 
   const query = computed<CortacespedQuery>(() =>
-    cortacespedNormalizeQuery(route.query as Record<string, unknown>)
+    cortacespedNormalizeQuery(landingQuery(landing, route.query as Record<string, unknown>))
   )
   const { data, pending } = await useAsyncData(
-    closed ? 'cortacesped-cerrados' : 'cortacesped-directorio',
+    closed ? 'cortacesped-cerrados' : `cortacesped-directorio:${landing?.path ?? ''}`,
     () => load(query.value),
     { watch: [query] }
   )
@@ -64,7 +71,14 @@ export async function useCortacespedDirectory(closed: ClosedMode | null = null) 
       values: CORTACESPED_TRACKED_VALUES,
     })
     trackSortChange(track, 'cortacesped', query.value.orden, next.orden, CORTACESPED_TRACKED_SORTS)
-    router.replace({ query: { ...cortacespedQueryParams(next), ...closed?.next() } })
+    const params = cortacespedQueryParams(next)
+    if (!landing) return router.replace({ query: { ...params, ...closed?.next() } })
+    // Mientras el filtro de la página sigue puesto la búsqueda se queda en ella; si cambia, es del
+    // directorio, y «atrás» vuelve a esta página.
+    const { path, query: rest } = landingLocation(landing, CORTACESPED_PATH, params)
+    return path === landing.path
+      ? router.replace({ query: rest })
+      : router.push({ path: localePath(path), query: rest })
   }
 
   return { query, data, pending, payload, chips, update }

@@ -18,6 +18,9 @@ páginas publican sólo las combinaciones que la gente busca y que tienen avisos
 | `/oportunidades-compra-para-alquilar-uruguay` | ventas | `sales.ts` |
 | `/alquileres-uruguay/<búsqueda>` | alquileres | `rentals.ts` |
 | `/autos-usados-uruguay/en-<departamento>` | autos | `cars.ts` |
+| `/motos-usadas-uruguay/motos-<búsqueda>` | motos | `motos.ts` |
+| `/cortadoras-de-cesped-uruguay/<búsqueda>` | cortadoras | `mowers.ts` |
+| `/celulares-uruguay/celulares-<búsqueda>` | celulares | `phones.ts` |
 | `/terrenos-en-venta/<zona>` | terrenos | `land.ts` |
 | `/chacras-en-venta` y `/campos-en-venta` | terrenos | `land.ts` |
 
@@ -27,7 +30,8 @@ Las listas viven en `app/utils/searchLandings/`. `/laptops-usadas-uruguay` y
 ## Cómo se comporta
 
 - La página es el **mismo directorio** (`RentalsDirectory`, `PropertySalesDirectory`,
-  `ComputadorasDirectory`, `CarsDirectory`, `LandDirectory`) con la propiedad `landing`. No hay otra grilla ni otros filtros.
+  `ComputadorasDirectory`, `CarsDirectory`, `MotosDirectory`, `CortacespedDirectory`, `PhonesDirectory`,
+  `LandDirectory`) con la propiedad `landing`. No hay otra grilla ni otros filtros.
 - Mientras el filtro de la página sigue puesto, lo que se agrega va a la URL y se queda ahí
   (`/casas-en-venta/pocitos?bedrooms=3`). Si se cambia o se saca ese filtro, se va al directorio con toda
   la búsqueda (`landingLocation`).
@@ -152,6 +156,23 @@ hacer, no como dato, y ninguna dice que en un lote se puede construir.
 Las búsquedas de computadoras son genéricas («all in one» también es de quien quiere una nueva): el
 volumen no es el de quien busca una usada.
 
+## Motos, cortadoras y celulares (DataForSEO, Uruguay, 28/12/2026)
+
+| Familia | Páginas | Más buscadas (por mes) |
+| --- | --- | --- |
+| Motos | 18 marcas, 8 tipos, 4 cilindradas, 10 departamentos y baratas | moto eléctrica 4.400; scooter 1.600; yumbo y zanella 880; bmw 720; honda 590 |
+| Cortadoras | 14: tipo, motor, usadas y marca | tractor cortacésped y robot 170; a nafta y eléctrica 110; a batería 90 |
+| Celulares | 5 marcas y baratos | iphone 18.100; samsung 2.900; honor 1.600; baratos 1.000; xiaomi 880; motorola 720 |
+
+- El slug de motos y de celulares lleva el nombre adelante (`motos-honda`, `celulares-samsung`) porque
+  `/motos-usadas-uruguay/<marca>-<modelo>` y `/celulares-uruguay/<marca>-<modelo>` ya son la página de un
+  modelo.
+- Los tres directorios tienen buscador de modelo y listas que aceptan varias opciones. En motos se puede
+  elegir el modelo sin elegir antes la marca. En cortadoras el modelo se busca en el título del aviso: la
+  base no lo guarda aparte.
+- En celulares se filtra en el navegador (`utils/phoneDirectory.ts`): son unos 70 modelos que ya llegaron.
+  Lo que cuenta para indexar son los precios (uno por vendedor de cada modelo), no los modelos.
+
 ## El buscador del sitio
 
 `app/utils/siteSearch.ts` contesta en los tres lugares donde se busca (la lupa, `/buscar` y la API que usan
@@ -166,6 +187,9 @@ los asistentes) con tres fuentes:
 3. **Los directorios** (`searchDirectories.ts`): las palabras se vuelven filtros. «auto automático en
    Paysandú» abre `?transmission=automatica&department=Paysandú`, y lo que no es filtro va en `?q=`, que en
    todos los directorios busca cada palabra por separado (`searchText.ts`).
+
+Una palabra que nombra al directorio entero («motos») lo pone antes que a sus páginas de búsqueda («Motos
+Honda usadas»); con «motos honda» gana la página.
 
 «mini pc», «mini-pc» y «minipc» son lo mismo. Un parecido («¿Quisiste decir…?») no tapa a un directorio que
 conoce la palabra. `tests/unit/siteSearchQueries.test.ts` guarda las búsquedas reales y qué tiene que abrir

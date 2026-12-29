@@ -28,6 +28,7 @@ import {
   motoMatch,
   motoNormalizeQuery,
 } from '../../utils/motos'
+import { multiFilterMatch } from '../../utils/multiFilter'
 import {
   PROPERTY_SALES_COLLATION,
   normalizePropertySalesQuery,
@@ -204,7 +205,7 @@ const motoCriteria = (filters: Record<string, string>) => {
   const { cilindrada, ...query } = motoNormalizeQuery(filters)
   return {
     ...motoMatch({ ...query, cilindrada: '' }, '1970-01-01', 1),
-    ...(cilindrada && { displacementBand: cilindrada }),
+    ...(cilindrada && { displacementBand: multiFilterMatch(cilindrada) }),
   }
 }
 
