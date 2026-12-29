@@ -76,8 +76,33 @@ describe('el primer resultado es la página que contesta', () => {
     ['scooter 125', '/motos-usadas-uruguay?tipo=scooter'],
     ['tractor husqvarna', '/cortadoras-de-cesped-uruguay/tractores-husqvarna'],
     ['moto husqvarna montevideo', '/motos-usadas-uruguay?marca=husqvarna&departamento=Montevideo'],
+    // La página que contesta una parte de lo pedido le gana a un análisis de lo mismo.
+    ['alquiler apartamento maldonado', '/alquileres-uruguay/maldonado'],
+    ['casa en alquiler salto', '/alquileres-uruguay/salto'],
+    ['alquiler monoambiente montevideo', '/alquileres-uruguay/monoambientes-en-montevideo'],
+    // «En venta» no es «usada», y «barato» solo no es una moto.
+    ['cortadora de cesped en venta', '/cortadoras-de-cesped-uruguay'],
+    ['comprar cortacesped', '/cortadoras-de-cesped-uruguay'],
+    ['cortadora de cesped usada', '/cortadoras-de-cesped-uruguay/usadas'],
+    ['tractor en venta', '/cortadoras-de-cesped-uruguay/tractores'],
+    ['comprar dolares baratos', '/cotizacion/dolar'],
+    ['hasta 1000 dolares', '/convertir/1000-dolares-a-pesos-uruguayos'],
+    ['numero de telefono', '/sucursal'],
+    ['bateria', '/paneles-solares-uruguay/equipos'],
+    ['moto barata', '/motos-usadas-uruguay/motos-baratas'],
+    ['venta apartamento', '/apartamentos-en-venta'],
   ])('%s → %s', (query, path) => {
     expect(searchSiteNav(query, 3)[0]?.path).toBe(path)
+  })
+
+  it('la marca de un celular en otra cosa no abre los celulares', () => {
+    for (const query of [
+      'monitor samsung',
+      'tablet samsung',
+      'reloj xiaomi',
+      'auriculares samsung',
+    ])
+      expect(searchSiteNav(query, 5).map(hit => hit.path)).toEqual([])
   })
 
   it('la publicidad del sitio no encabeza una búsqueda de tarifas de un servicio', () => {
