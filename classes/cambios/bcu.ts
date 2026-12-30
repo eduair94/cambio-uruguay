@@ -1,5 +1,6 @@
 import axios from "axios";
 import { load } from "cheerio";
+import moment from "moment-timezone";
 import { CambioObj } from "../../interfaces/Cambio";
 import { fetchCurrentCotizaciones } from "../bcu_soap";
 import { bcuAgent } from "../bcurates/refresh";
@@ -91,7 +92,15 @@ class CambioBCU extends Cambio {
       }))
       .get()
       .filter((el) => this.conversions[el.moneda]);
-    const f = result.map((el) => {
+    // The page keeps showing the last closing until the BCU publishes the new one, in the evening,
+    // and sync_data stamps every row with today: without this check yesterday's dollar was stored
+    // as today's (30/12/2026), and on a holiday nothing would ever overwrite it.
+    const today = moment.tz("America/Montevideo").format("DD/MM/YYYY");
+    const current = result.filter((el) => el.fecha === today);
+    if (result.length > 0 && current.length === 0) {
+      throw new Error(`BCU page has no quotes for ${today} (latest: ${result[0]!.fecha})`);
+    }
+    const f = current.map((el) => {
       const { code, type } = this.conversions[el.moneda];
       return {
         code,
