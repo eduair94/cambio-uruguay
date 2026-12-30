@@ -108,7 +108,7 @@
                   prefix="$"
                   variant="outlined"
                   density="comfortable"
-                  :hint="`Vivienda única. Tope ${formatUYU(PAYROLL_UY.hipotecarioTopeBpc * bpc)}/año`"
+                  :hint="`Vivienda única. Tope ${formatUYU(PAYROLL_UY.hipotecarioTopeBpc * bpcUsada)}/año`"
                   persistent-hint
                 />
               </VCol>
@@ -540,7 +540,7 @@
 
     <template #disclaimer>
       Estimación para <strong>trabajador dependiente</strong> con valores {{ anio }} (BPC
-      {{ formatUYU(bpc, 0) }}). Incluye aporte jubilatorio
+      {{ formatUYU(bpcUsada, 0) }}). Incluye aporte jubilatorio
       {{ pct(PAYROLL_UY.jubilatorioRate) }} (con tope de
       {{ formatUYU(PAYROLL_UY.jubilatorioTope, 0) }}), FONASA según tu situación familiar, FRL
       {{ pct(PAYROLL_UY.frlRate) }} e IRPF con el crédito por deducciones. No contempla aguinaldo ni
@@ -556,7 +556,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { computePayroll, nominalForLiquido, PAYROLL_UY } from '~/utils/payroll'
-import { round, URUGUAY } from '~/utils/calculators'
+import { nonNegative, round, URUGUAY } from '~/utils/calculators'
 import { formatUYU } from '~/utils/format'
 import {
   fonasaTabla,
@@ -609,6 +609,8 @@ const conyugeACargo = ref(false)
 const cuotaHipotecariaAnual = ref<number | null>(0)
 const otrasDeduccionesAnuales = ref<number | null>(0)
 const bpc = ref<number | null>(URUGUAY.bpc)
+/** La BPC de la cuenta y de los textos: la oficial si el campo queda vacío o con un negativo. */
+const bpcUsada = computed(() => nonNegative(bpc.value) || URUGUAY.bpc)
 const recibido = ref<number | null>(null)
 
 // La BPC no se guarda: cambia cada enero, y un borrador viejo la traería de vuelta a la cuenta.
@@ -630,7 +632,7 @@ const opts = computed(() => ({
   conyugeACargo: conyugeACargo.value,
   cuotaHipotecariaAnual: cuotaHipotecariaAnual.value || 0,
   otrasDeduccionesAnuales: otrasDeduccionesAnuales.value || 0,
-  bpc: bpc.value || URUGUAY.bpc,
+  bpc: bpcUsada.value,
 }))
 
 /** In "líquido" mode we first solve for the nominal, then run the normal chain. */

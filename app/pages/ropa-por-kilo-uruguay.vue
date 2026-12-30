@@ -158,7 +158,7 @@
               {{ pesos(Math.abs(lot.profitUyu)) }}
             </p>
             <p class="text-body-2 text-medium-emphasis mb-4">
-              Vendiendo {{ lot.sold }} de {{ Math.floor(garments || 0) }} prendas a
+              Vendiendo {{ lot.sold }} de {{ Math.floor(nonNegative(garments)) }} prendas a
               {{ pesos(nonNegative(avgPrice)) }}: entran {{ pesos(lot.revenueUyu)
               }}<template v-if="lot.feesUyu > 0"
                 >, el canal se queda {{ pesos(lot.feesUyu) }}</template

@@ -12,16 +12,21 @@ const pages = readdirSync(join(root, 'pages'), { recursive: true, encoding: 'utf
 
 const FORMATTER = String.raw`\b(?:money|uyu|usd|pesos|plata|fmt\w*|format\w*)`
 
+/** El modelo de un campo numérico: `v-model.number`, o el de un `DecimalField`. */
+const NUMERIC_MODEL = /(?:v-model\.number|<DecimalField\s+v-model)="([\w.]+)"/g
+
 /** Llamadas a un formateador de montos con el modelo de un campo numérico tal cual. */
 function rawAmounts(source: string): string[] {
-  const models = [...source.matchAll(/v-model\.number="([\w.]+)"/g)].map(match => match[1]!)
+  const models = [...source.matchAll(NUMERIC_MODEL)].map(match => match[1]!)
   return [...new Set(models)].flatMap(model => {
     const name = model.replaceAll('.', String.raw`\.`)
     const call = new RegExp(
       String.raw`${FORMATTER}\(\s*${name}(?:\.value)?(?:\s*\|\|\s*0)?\s*[,)]`,
       'g'
     )
-    return [...source.matchAll(call)].map(match => match[0])
+    // `{{ peso || 0 }}` y `{{ Math.floor(prendas || 0) }}`: con un negativo, `|| 0` no hace nada.
+    const bare = new RegExp(String.raw`\{\{\s*(?:Math\.\w+\()?${name}\s*\|\|\s*0\)?\s*\}\}`, 'g')
+    return [...source.matchAll(call), ...source.matchAll(bare)].map(match => match[0])
   })
 }
 
@@ -30,7 +35,10 @@ describe('los montos que se imprimen salen de la cuenta, no del campo', () => {
     const field = '<VTextField v-model.number="form.askingPrice" />'
     expect(rawAmounts(`${field}{{ money(form.askingPrice) }}`)).toHaveLength(1)
     expect(rawAmounts(`${field}{{ money(form.askingPrice || 0) }}`)).toHaveLength(1)
+    expect(rawAmounts(`${field}{{ form.askingPrice || 0 }}`)).toHaveLength(1)
+    expect(rawAmounts(`${field}{{ Math.floor(form.askingPrice || 0) }}`)).toHaveLength(1)
     expect(rawAmounts(`${field}{{ money(nonNegative(form.askingPrice)) }}`)).toHaveLength(0)
+    expect(rawAmounts('<DecimalField\n  v-model="saldo"\n/>{{ fmtPesos(saldo) }}')).toHaveLength(1)
   })
 
   it('ninguna página imprime un campo numérico sin sanear', () => {

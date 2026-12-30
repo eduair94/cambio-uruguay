@@ -96,7 +96,7 @@
               </v-col>
             </v-row>
             <p class="text-body-2 text-grey mt-3 mb-0">
-              {{ unitsInput || 0 }} {{ indicator.abbr }} = <strong>{{ pesosFormatted }}</strong> al
+              {{ unitsInput ?? 0 }} {{ indicator.abbr }} = <strong>{{ pesosFormatted }}</strong> al
               valor vigente de {{ formattedValue }} por {{ indicator.abbr }}.
             </p>
           </v-card-text>

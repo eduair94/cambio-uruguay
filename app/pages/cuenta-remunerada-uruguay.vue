@@ -369,6 +369,7 @@
             v-model.number="days"
             type="number"
             min="1"
+            :max="DIAS_MAX"
             step="1"
             label="Días"
             density="comfortable"
@@ -547,12 +548,13 @@
         <VTable density="compact" class="breakdown">
           <tbody>
             <tr>
-              <td>Rendimiento bruto en {{ fmtPlain(nonNegative(days)) }} días</td>
+              <td>Rendimiento bruto en {{ fmtPlain(plazoDias) }} días</td>
               <td class="num cu-num">$ {{ fmtPesos(result.grossUyu) }}</td>
             </tr>
             <tr>
               <td>
-                Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}&nbsp;% anual)</span>
+                Comisión del fondo
+                <span class="muted">({{ fmtNum(nonNegative(feePct)) }}&nbsp;% anual)</span>
               </td>
               <td class="num cu-num neg">− $ {{ fmtPesos(result.feeUyu) }}</td>
             </tr>
@@ -598,7 +600,8 @@
             </tr>
             <tr>
               <td>
-                Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}&nbsp;% anual)</span>
+                Comisión del fondo
+                <span class="muted">({{ fmtNum(nonNegative(feePct)) }}&nbsp;% anual)</span>
               </td>
               <td class="num cu-num neg">− $ {{ fmtPesos(monthResult.feeUyu) }}</td>
             </tr>
@@ -632,9 +635,10 @@
             <span class="calc-pill-lbl">de tasa real anual</span>
           </div>
           <p class="text-caption text-medium-emphasis mb-0">
-            Sobre un promedio de $ {{ fmtPesos(avgBalance || 0) }}. El rendimiento es proporcional
-            al saldo: si tu promedio es la mitad de tu pico, tu rendimiento también. El cálculo no
-            capitaliza el rendimiento del mes sobre sí mismo, que a esta tasa son centavos.
+            Sobre un promedio de $ {{ fmtPesos(nonNegative(avgBalance)) }}. El rendimiento es
+            proporcional al saldo: si tu promedio es la mitad de tu pico, tu rendimiento también. El
+            cálculo no capitaliza el rendimiento del mes sobre sí mismo, que a esta tasa son
+            centavos.
           </p>
         </div>
       </div>
@@ -836,6 +840,10 @@ const CURRENCY_LABELS: Record<YieldCurrency, string> = {
 // ── Calculator ──
 const amount = ref<number>(50000)
 const days = ref<number>(365)
+/** Diez años: con un plazo de miles de años el rendimiento daba «$ Infinity». */
+const DIAS_MAX = 3650
+/** El plazo que se usa y se muestra. */
+const plazoDias = computed(() => Math.min(nonNegative(days.value), DIAS_MAX))
 const ratePct = ref<number>(TPM_PCT)
 const feePct = ref<number>(0)
 
@@ -843,7 +851,7 @@ const result = computed(() =>
   estimateYield({
     amountUyu: amount.value || 0,
     annualRatePct: ratePct.value || 0,
-    days: days.value || 0,
+    days: plazoDias.value,
     feeAnnualPct: feePct.value || 0,
     inflationPct: IPC_INTERANUAL_PCT,
   })
