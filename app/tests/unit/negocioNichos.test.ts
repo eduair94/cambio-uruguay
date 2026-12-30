@@ -15,6 +15,7 @@ import {
   topGaps,
   verdictLabel,
   verdictLegend,
+  zoneFrame,
 } from '../../utils/negocioNichos'
 import { NEGOCIO_RUBROS } from '../../utils/negociosRubros'
 
@@ -172,4 +173,15 @@ it('los tipos son los del job', () => {
           [...shape(job, name)!, ...shape(job, 'NichePremises')!]
         : shape(job, name)
     )
+})
+
+describe('zoneFrame', () => {
+  it('holds the zone and its own spots, not the ones of other zones', () => {
+    const near = { ...spot('gimnasios', 'salto', 100), lat: -31.05, lng: -56.9 }
+    const other = { ...spot('gimnasios', 'rivera', 100), lat: -30.9, lng: -55.5 }
+    const [[south, west], [north, east]] = zoneFrame(zone('salto'), [near, other])
+    expect([south, west, north, east].map(value => Number(value.toFixed(3)))).toEqual([
+      -31.07, -57.02, -30.98, -56.88,
+    ])
+  })
 })

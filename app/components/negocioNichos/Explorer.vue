@@ -35,16 +35,18 @@
     <div class="niches__halves">
       <div class="niches__map">
         <VBtnToggle
-          v-model="wide"
+          v-model="area"
           mandatory
+          class="niches__area"
           divided
           density="comfortable"
           color="primary"
           variant="outlined"
           aria-label="Qué parte del mapa ver"
         >
-          <VBtn :value="false">Montevideo</VBtn>
-          <VBtn :value="true">Todo el país</VBtn>
+          <VBtn value="montevideo">Montevideo</VBtn>
+          <VBtn value="pais">Todo el país</VBtn>
+          <VBtn v-if="selected" value="zona">La zona</VBtn>
         </VBtnToggle>
         <div class="niches__canvas">
           <LoadError v-if="mapError" @retry="loadBoundaries" />
@@ -204,6 +206,7 @@ import {
   verdictColor,
   verdictLabel,
   verdictLegend,
+  zoneFrame,
   zoneMapId,
 } from '~/utils/negocioNichos'
 import { negocioRubro } from '~/utils/negociosRubros'
@@ -258,11 +261,21 @@ const COUNTRY = [
   [-35.0, -58.45],
   [-30.1, -53.2],
 ] as const
-const wide = ref(selected.value?.kind === 'ciudad')
-watch(selected, zone => {
-  if (zone) wide.value = zone.kind === 'ciudad'
+type Area = 'montevideo' | 'pais' | 'zona'
+/** Con un rubro se comparan zonas. Una ciudad sola se mira de cerca: sus puntos, en el mapa del país, se pisan. */
+function areaOf(): Area {
+  if (selected.value?.kind !== 'ciudad') return 'montevideo'
+  return rubro.value ? 'pais' : 'zona'
+}
+const area = ref(areaOf())
+watch([selected, rubro], ([zone]) => {
+  if (zone) area.value = areaOf()
+  else if (area.value === 'zona') area.value = 'pais'
 })
-const frame = computed(() => (wide.value ? COUNTRY : MONTEVIDEO))
+const frame = computed(() => {
+  if (area.value === 'zona' && selected.value) return zoneFrame(selected.value, props.view.spots)
+  return area.value === 'pais' ? COUNTRY : MONTEVIDEO
+})
 
 const legend = computed(() => (rubro.value ? verdictLegend(props.view.rows) : GAPS_LEGEND))
 const colors = computed(() =>
@@ -323,6 +336,9 @@ onMounted(loadBoundaries)
   gap: var(--cu-space-3);
   min-width: 0;
 }
+.niches__area {
+  max-width: 100%;
+}
 .niches__canvas {
   flex: 1;
   min-height: 320px;
@@ -365,6 +381,12 @@ onMounted(loadBoundaries)
   display: flex;
   flex-wrap: wrap;
   gap: var(--cu-space-2);
+}
+@media (max-width: 599px) {
+  .niches__area :deep(.v-btn) {
+    min-width: 0;
+    padding-inline: var(--cu-space-2);
+  }
 }
 @media (min-width: 960px) {
   .niches__controls,

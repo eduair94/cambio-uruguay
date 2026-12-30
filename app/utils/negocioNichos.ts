@@ -146,6 +146,21 @@ export function nichesView(snapshot: NichesSnapshot, { rubro, zona }: NichesQuer
   }
 }
 
+/** El rectángulo del mapa que muestra una zona con sus puntos: `[[sur, oeste], [norte, este]]`. */
+export function zoneFrame(
+  zone: Pick<NicheZone, 'id' | 'lat' | 'lng'>,
+  spots: readonly NicheSpot[]
+): [[number, number], [number, number]] {
+  const places = [zone, ...spots.filter(spot => spot.zone === zone.id)]
+  const lats = places.map(({ lat }) => lat)
+  const lngs = places.map(({ lng }) => lng)
+  const margin = 0.02
+  return [
+    [Math.min(...lats) - margin, Math.min(...lngs) - margin],
+    [Math.max(...lats) + margin, Math.max(...lngs) + margin],
+  ]
+}
+
 /** El hueco más claro de cada rubro, para abrir la página con la respuesta. */
 export function topGaps(rows: readonly NicheCell[]): NicheCell[] {
   return NEGOCIO_RUBROS.flatMap(
