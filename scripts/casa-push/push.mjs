@@ -12,6 +12,8 @@ import { fileURLToPath } from "node:url";
 
 const PAGES = {
   cambio_pando: "https://www.cambiopando.com.uy/",
+  // Es JSON y no HTML: viaja igual, como texto.
+  fortex: "https://www.fortex.com.uy/api/ex",
 };
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -43,7 +45,7 @@ function adminToken() {
 
 async function pushPage(origin, url, token) {
   const page = await fetch(url, {
-    headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "es-UY,es;q=0.9" },
+    headers: { "User-Agent": UA, Accept: "text/html,application/json", "Accept-Language": "es-UY,es;q=0.9" },
     signal: AbortSignal.timeout(30_000),
   });
   if (!page.ok) throw new Error(`la página contestó ${page.status}`);
