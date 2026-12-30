@@ -38,8 +38,8 @@
 # this script and app/scripts/deploy.sh from touching the same git tree at the
 # same time — they intentionally hold DIFFERENT lock files (see LOCK below), so
 # flock alone cannot provide that mutual exclusion. That guarantee instead comes
-# from .github/workflows/deploy.yml sequencing the two deploy jobs (backend
-# deploy `needs` the app deploy job) so their SSH sessions never overlap.
+# from .github/workflows/deploy.yml sequencing the two deploy jobs (the app's
+# `deploy` job `needs` the backend one) so their SSH sessions never overlap.
 #
 # Usage (on the server): cd /root/cambio-uruguay && bash scripts/deploy-backend.sh
 #
@@ -125,9 +125,19 @@ write_ci_secret() {
   log "$name updated from CI"
 }
 
+# TYPES_CHECKED=<commit> comes in the same way, although it is no secret: the CI key cannot pass a new
+# argument. It is the commit whose types CI checked (job `backend-types`); see the tsc step below.
+TYPES_CHECKED=""
+
 if [ ! -t 0 ]; then
   while IFS= read -r -t 10 secret_line; do
     case "$secret_line" in
+      TYPES_CHECKED=*)
+        secret_value="${secret_line#TYPES_CHECKED=}"
+        if [[ "$secret_value" =~ ^[0-9a-f]{40}$ ]]; then
+          TYPES_CHECKED="$secret_value"
+        fi
+        ;;
       DOLAR_AHORA_REFRESH_TOKEN=*)
         secret_value="${secret_line#DOLAR_AHORA_REFRESH_TOKEN=}"
         if [[ "$secret_value" =~ ^[A-Za-z0-9_-]{20,}$ ]]; then
@@ -252,6 +262,10 @@ log "Pulling latest main…"
 # today, not a proven bug here — kept for symmetry with app/scripts/deploy.sh
 # and so the script stays correct if a root lockfile is ever committed later.
 git -C "$REPO_DIR" checkout -- package-lock.json 2>/dev/null || true
+# app/package-lock.json IS tracked, and the app deploy's `npm install` can leave it modified. This
+# script now pulls before the app deploy does (since 2026-12-29), so it restores the file itself: a
+# merge that touches the lockfile would otherwise abort this pull.
+git -C "$REPO_DIR" checkout -- app/package-lock.json 2>/dev/null || true
 git -C "$REPO_DIR" pull --ff-only origin main
 
 # Bash keeps reading THIS script from the inode it opened, so everything above ran from the
@@ -317,8 +331,17 @@ if [ "$SKIP_BUILD" != "1" ]; then
   rm -rf "$STAGING"
   # El tope de Node por defecto (2 GB) dejó de alcanzar el 22/12/2026: dos deploys seguidos murieron con
   # «JavaScript heap out of memory» y el backend mergeado quedó sin publicar.
+  #
+  # Si CI ya revisó los tipos de ESTE commit, `tsconfig.deploy.json` sólo traduce y deja afuera los tests,
+  # que nadie corre acá: medido en un runner, 26 s contra 44 y los mismos archivos fuera de `tests/`. Cualquier
+  # otro caso (una corrida a mano, `main` que avanzó con otro merge) revisa todo.
+  TSC_PROJECT="tsconfig.production.json"
+  if [ -n "$TYPES_CHECKED" ] && [ "$TYPES_CHECKED" = "$(git -C "$REPO_DIR" rev-parse HEAD)" ]; then
+    log "Tipos revisados en CI para ${TYPES_CHECKED:0:12}: tsc sólo traduce."
+    TSC_PROJECT="tsconfig.deploy.json"
+  fi
   "${LOW_PRIORITY[@]}" env NODE_OPTIONS="--max-old-space-size=4096" \
-    npx tsc -p tsconfig.production.json --outDir "$STAGING"
+    npx tsc -p "$TSC_PROJECT" --outDir "$STAGING"
 
   # Sanity: the staging build must have real entry points before we swap. A
   # failed/partial build must never take the live API down.

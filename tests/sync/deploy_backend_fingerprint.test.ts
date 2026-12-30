@@ -22,6 +22,38 @@ describe("deploy-backend.sh: compila sólo lo que cambió", () => {
     expect(swap).toBeGreaterThan(stamp);
   });
 
+  it("saltea la revisión de tipos sólo para el commit exacto que revisó CI", () => {
+    expect(deploy).toContain('[ "$TYPES_CHECKED" = "$(git -C "$REPO_DIR" rev-parse HEAD)" ]');
+    expect(deploy.match(/TSC_PROJECT="tsconfig\.deploy\.json"/g)).toHaveLength(1);
+    expect(deploy).toContain('TSC_PROJECT="tsconfig.production.json"');
+    // Después del pull: antes, HEAD todavía es el commit anterior.
+    expect(deploy.indexOf('TSC_PROJECT="tsconfig.deploy.json"')).toBeGreaterThan(deploy.indexOf("pull --ff-only origin main"));
+    const workflow = fs.readFileSync(path.join(ROOT, ".github", "workflows", "deploy.yml"), "utf8");
+    // El mismo tsconfig que compila el servidor, y ese job frena el merge y el deploy.
+    const types = workflow.slice(workflow.indexOf("\n  backend-types:"), workflow.indexOf("\n  mcp-test:"));
+    expect(types).toContain("npx tsc -p tsconfig.production.json --noEmit");
+    expect(workflow).toContain("TYPES_CHECKED: ${{ needs.backend-types.result == 'success' && github.sha || '' }}");
+    for (const id of ["backend-deploy", "automerge"]) {
+      const job = workflow.slice(workflow.indexOf(`\n  ${id}:\n`));
+      expect(job.slice(0, job.indexOf("runs-on:")), id).toContain("needs.backend-types.result == 'success'");
+    }
+  });
+
+  it("restaura el lockfile del app antes del pull: ahora corre primero", () => {
+    const restore = deploy.indexOf('checkout -- app/package-lock.json');
+    expect(restore).toBeGreaterThan(0);
+    expect(restore).toBeLessThan(deploy.indexOf("pull --ff-only origin main"));
+  });
+
+  it("lo que traduce el servidor es lo de siempre menos los tests", () => {
+    const read = (name: string) => JSON.parse(fs.readFileSync(path.join(ROOT, name), "utf8"));
+    const lean = read("tsconfig.deploy.json");
+    expect(lean.extends).toBe("./tsconfig.production");
+    expect(lean.compilerOptions).toEqual({ noCheck: true });
+    // `exclude` no se hereda sumado: una carpeta nueva en el de la raíz tiene que entrar también acá.
+    expect([...lean.exclude].sort()).toEqual([...read("tsconfig.json").exclude, "tests"].sort());
+  });
+
   it("nunca saltea el registro de los jobs de pm2, compile o no", () => {
     const skipBlockEnd = deploy.indexOf('if [ "$SKIP_BUILD" = "1" ] && api_settled; then');
     const registration = deploy.indexOf('REGISTRATION_PLAN="$(pm2 jlist');
