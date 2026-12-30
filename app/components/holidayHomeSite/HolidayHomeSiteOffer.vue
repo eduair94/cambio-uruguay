@@ -7,11 +7,7 @@
   after the reader's task, below the first screen.
 -->
 <template>
-  <SurfaceCard
-    v-if="visible"
-    class="site-offer cu-gap-below"
-    data-testid="holiday-site-offer"
-  >
+  <SurfaceCard v-if="visible" class="site-offer cu-gap-below" data-testid="holiday-site-offer">
     <div class="site-offer__row">
       <img
         src="/img/web-para-tu-casa/recorrido-3d.webp"

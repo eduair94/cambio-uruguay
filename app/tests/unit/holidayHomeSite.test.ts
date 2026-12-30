@@ -45,7 +45,11 @@ describe('the request for a website', () => {
     for (const contact of ['', '1234', 'ana@', 'llamame', '0'.repeat(16), { $gt: '' }])
       expect(wrong({ contact })).toEqual({ error: 'contact' })
     expect(wrong({ place: '  ' })).toEqual({ error: 'place' })
-    for (const link of ['no es un enlace', 'javascript:alert(1)', 'https://user@airbnb.com/rooms/1'])
+    for (const link of [
+      'no es un enlace',
+      'javascript:alert(1)',
+      'https://user@airbnb.com/rooms/1',
+    ])
       expect(wrong({ link })).toEqual({ error: 'link' })
   })
 

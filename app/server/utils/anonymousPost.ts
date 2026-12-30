@@ -10,7 +10,9 @@ import { powKey, powSecretFrom, verifySolution } from './proofOfWork'
 type Bucket = Map<string, { count: number; resetAt: number }>
 
 /** One per route: `const door = anonymousPost()`. */
-export function anonymousPost(limits: { perMinute: number; perDay: number } = { perMinute: 3, perDay: 10 }) {
+export function anonymousPost(
+  limits: { perMinute: number; perDay: number } = { perMinute: 3, perDay: 10 }
+) {
   const minute: Bucket = new Map()
   const day: Bucket = new Map()
   /** `null`: a bot filled the trap. Answer ok and do nothing. */
@@ -38,7 +40,8 @@ export function anonymousPost(limits: { perMinute: number; perDay: number } = { 
     if (!key) throw createError({ statusCode: 503, statusMessage: 'Bot check unavailable' })
     const pow = body.pow as { signature?: string } | undefined
     const verdict = verifySolution(key, pow)
-    if (verdict !== 'ok') throw createError({ statusCode: 403, statusMessage: `bot-check:${verdict}` })
+    if (verdict !== 'ok')
+      throw createError({ statusCode: 403, statusMessage: `bot-check:${verdict}` })
     return {
       body,
       /** Once the fields are right and the database is connected: a proof serves for one request. */

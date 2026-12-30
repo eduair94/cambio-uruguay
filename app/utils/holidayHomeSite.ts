@@ -54,7 +54,7 @@ export const HOLIDAY_HOME_SITE_FAQS: readonly FaqItem[] = [
 
 export const HOLIDAY_HOME_SITE_PAGE: ContentPageMeta = {
   path: '/web-para-tu-casa-uruguay',
-  title: 'Web para tu casa de temporada, con recorrido 3D',
+  title: 'Web para tu casa de temporada, con 3D',
   description:
     'Una página sólo de tu casa, con fotos, precios, fechas y un recorrido 3D para caminarla. US$ 250 en total, con el dominio .uy del primer año.',
   h1: 'Una web propia para tu casa de temporada, con recorrido 3D',
@@ -113,9 +113,15 @@ export const HOLIDAY_HOME_SITE_EXAMPLE: readonly PhotoTile[] = [
 
 export const HOLIDAY_HOME_SITE_STEPS = [
   { title: 'Nos dejás tus datos', text: 'Tu nombre, un contacto y dónde queda la casa.' },
-  { title: 'Nos pasás fotos y medidas', text: 'Te decimos cuáles faltan. Sirve un plano, aunque sea a mano.' },
+  {
+    title: 'Nos pasás fotos y medidas',
+    text: 'Te decimos cuáles faltan. Sirve un plano, aunque sea a mano.',
+  },
   { title: 'La ves antes de publicar', text: 'La recorrés y pedís cambios. Nada sale sin tu sí.' },
-  { title: 'Queda en internet', text: 'Con su dirección .uy, para mandarla por WhatsApp o ponerla en tus avisos.' },
+  {
+    title: 'Queda en internet',
+    text: 'Con su dirección .uy, para mandarla por WhatsApp o ponerla en tus avisos.',
+  },
 ] as const
 
 export const HOLIDAY_HOME_SITE_REQUEST_PATH = '/api/web-para-tu-casa'

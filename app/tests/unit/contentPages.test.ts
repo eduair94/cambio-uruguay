@@ -116,7 +116,11 @@ describe('las páginas de contenido', () => {
   // one goes in only when nothing about its subject can be shown, and the PR says why.
   it('muestran de qué hablan: una foto o una imagen', () => {
     const drawn = cataloguePages.filter(file => {
-      const source = withoutComments(read(join(PAGES, file)))
+      // The band that offers our websites has a photo, but not of what the page is about.
+      const source = withoutComments(read(join(PAGES, file))).replace(
+        /<HolidayHomeSiteOffer\b/g,
+        '<'
+      )
       return !showsPicture({ source, components: componentsOf(source) })
     })
     const written = [

@@ -53,7 +53,9 @@ export default defineEventHandler(async event => {
     if (chatId)
       void sendTelegram(
         chatId,
-        escapeTelegramMarkdown(`Pidieron una web para su casa en ${request.place}. El contacto está en el correo.`)
+        escapeTelegramMarkdown(
+          `Pidieron una web para su casa en ${request.place}. El contacto está en el correo.`
+        )
       )
   }
   return { ok: true }
