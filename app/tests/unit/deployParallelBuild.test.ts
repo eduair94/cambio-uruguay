@@ -120,6 +120,8 @@ describe('deploy del app: build en paralelo con la compuerta', () => {
     for (const name of [...GATE, 'mcp-test']) expect(before).toContain(name)
     expect(before).not.toContain('deploy')
     expect(before).not.toContain('build-app')
+    // El app lo espera: colgado, sin tope, lo frenaría las 6 h de GitHub.
+    expect(backend).toMatch(/\n {4}timeout-minutes: 20\n/)
   })
 
   it('un build que nadie va a publicar se borra del servidor, con su registro', () => {
@@ -133,6 +135,9 @@ describe('deploy del app: build en paralelo con la compuerta', () => {
     expect(rule).toContain(
       "(github.event_name != 'pull_request' && needs.deploy.result != 'success')"
     )
+    // `automerge` puede fallar después de despachar: el de un PR ya mergeado no se toca.
+    expect(discard).toContain('case "$state" in merged | unreadable)')
+    expect(discard.indexOf('merged | unreadable')).toBeLessThan(discard.indexOf('rm -f --'))
     expect(discard).toContain('for sha in "$GITHUB_SHA" ${PREBUILT:+"$PREBUILT"}; do')
     expect(discard).toContain('base=".cache/cambio-uruguay-deploy/app-$sha"')
     expect(discard).toContain("rm -f -- '$base.tgz' '$base.meta'")
@@ -210,7 +215,7 @@ describe('deploy.sh barre los tarballs huérfanos', () => {
     home = undefined
   })
 
-  it('borra los app-*.tgz de más de una hora y deja el resto', () => {
+  it('borra los app-*.tgz de más de una hora, salvo el que esta corrida publica', () => {
     const start = script.indexOf('DEPLOY_CACHE="${HOME:-}/.cache/cambio-uruguay-deploy"')
     expect(start, 'deploy.sh ya no barre el caché de CI').toBeGreaterThan(-1)
     // El mismo directorio al que sube `build-app`.
@@ -223,7 +228,7 @@ describe('deploy.sh barre los tarballs huérfanos', () => {
     const cache = join(home, '.cache', 'cambio-uruguay-deploy')
     mkdirSync(cache, { recursive: true })
     const old = new Date(Date.now() - 2 * 60 * 60 * 1000)
-    for (const name of ['app-old.tgz', 'app-old.meta', 'otro-old.tgz']) {
+    for (const name of ['app-old.tgz', 'app-old.meta', 'app-propio.tgz', 'otro-old.tgz']) {
       writeFileSync(join(cache, name), 'x')
       utimesSync(join(cache, name), old, old)
     }
@@ -236,7 +241,12 @@ describe('deploy.sh barre los tarballs huérfanos', () => {
         ? path.replace(/\\/g, '/').replace(/^([A-Z]):/i, (_, d: string) => `/${d.toLowerCase()}`)
         : path
     const result = spawnSync(bash, [shell(runner)], {
-      env: { ...process.env, HOME: shell(home) },
+      // El build de un PR que esperó la cola de deploys puede tener más de una hora.
+      env: {
+        ...process.env,
+        HOME: shell(home),
+        ARTIFACT: `${shell(cache)}/app-propio.tgz`,
+      },
       encoding: 'utf8',
       timeout: 20_000,
     })
@@ -245,6 +255,7 @@ describe('deploy.sh barre los tarballs huérfanos', () => {
     expect(left.split('\n').filter(Boolean).sort()).toEqual([
       'app-new.meta',
       'app-new.tgz',
+      'app-propio.tgz',
       'otro-old.tgz',
     ])
   }, 30_000)

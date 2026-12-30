@@ -304,11 +304,13 @@ fi
 # sube su tarball MIENTRAS corren los tests, no después, así que uno que nunca se publica es un caso
 # normal: la compuerta falló, el run se canceló, el runner murió antes del job que lo limpia. La
 # trampa de arriba sólo borra el de esta corrida; esto barre en cualquier modo los `app-*.tgz` de
-# más de una hora (el de una corrida en curso tiene minutos: se sube y se publica en el mismo run),
+# más de una hora, menos el que esta corrida va a publicar: ése lo pudo subir el PR hace rato, si el
+# merge esperó la cola de deploys (y si se barriera el de otro merge en espera, ese deploy compila),
 # y los `app-*.meta` que los acompañan (la huella y el sha256 que `deploy` lee y borra).
 DEPLOY_CACHE="${HOME:-}/.cache/cambio-uruguay-deploy"
 if [ -n "${HOME:-}" ] && [ -d "$DEPLOY_CACHE" ]; then
-  find "$DEPLOY_CACHE" -maxdepth 1 -type f \( -name 'app-*.tgz' -o -name 'app-*.meta' \) -mmin +60 -delete \
+  find "$DEPLOY_CACHE" -maxdepth 1 -type f \( -name 'app-*.tgz' -o -name 'app-*.meta' \) \
+    ! -name "$(basename -- "${ARTIFACT:-ninguno}")" -mmin +60 -delete \
     2>/dev/null || true
 fi
 

@@ -39,6 +39,12 @@ describe("deploy-backend.sh: compila sólo lo que cambió", () => {
     }
   });
 
+  it("restaura el lockfile del app antes del pull: ahora corre primero", () => {
+    const restore = deploy.indexOf('checkout -- app/package-lock.json');
+    expect(restore).toBeGreaterThan(0);
+    expect(restore).toBeLessThan(deploy.indexOf("pull --ff-only origin main"));
+  });
+
   it("lo que traduce el servidor es lo de siempre menos los tests", () => {
     const read = (name: string) => JSON.parse(fs.readFileSync(path.join(ROOT, name), "utf8"));
     const lean = read("tsconfig.deploy.json");

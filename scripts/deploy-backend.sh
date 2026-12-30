@@ -262,6 +262,10 @@ log "Pulling latest main…"
 # today, not a proven bug here — kept for symmetry with app/scripts/deploy.sh
 # and so the script stays correct if a root lockfile is ever committed later.
 git -C "$REPO_DIR" checkout -- package-lock.json 2>/dev/null || true
+# app/package-lock.json IS tracked, and the app deploy's `npm install` can leave it modified. This
+# script now pulls before the app deploy does (since 2026-12-29), so it restores the file itself: a
+# merge that touches the lockfile would otherwise abort this pull.
+git -C "$REPO_DIR" checkout -- app/package-lock.json 2>/dev/null || true
 git -C "$REPO_DIR" pull --ff-only origin main
 
 # Bash keeps reading THIS script from the inode it opened, so everything above ran from the

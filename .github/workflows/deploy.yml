@@ -112,8 +112,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: app/node_modules/.cache/eslint
-          key: eslint-${{ hashFiles('app/package-lock.json', 'app/eslint.config.*', 'app/.prettierrc*') }}-${{ github.run_id }}
-          restore-keys: eslint-${{ hashFiles('app/package-lock.json', 'app/eslint.config.*', 'app/.prettierrc*') }}-
+          key: eslint-${{ hashFiles('app/package-lock.json', 'app/eslint.config.*', 'app/.prettier*', 'app/.editorconfig') }}-${{ github.run_id }}
+          restore-keys: eslint-${{ hashFiles('app/package-lock.json', 'app/eslint.config.*', 'app/.prettier*', 'app/.editorconfig') }}-
       - run: npm run lint -- --concurrency=auto --cache --cache-strategy content --cache-location node_modules/.cache/eslint/
 
   # El deploy del app son DOS jobs desde el 2026-12-03: `build-app` compila y `deploy` publica.
@@ -355,11 +355,11 @@ jobs:
           base=".cache/cambio-uruguay-deploy/app-$PREBUILT"
           state=missing
           # 12 minutos: más que un build lento, menos que el tope del job.
-          for _ in $(seq 1 144); do
+          for _ in $(seq 1 72); do
             state="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREBUILT_RUN/jobs?per_page=100" \
               --jq '[.jobs[] | select(.name == "Build app for deploy")] | last | if . == null then "missing" else (.conclusion // .status) end' \
               || echo unreadable)"
-            case "$state" in queued | waiting | pending | in_progress | unreadable) sleep 5 ;; *) break ;; esac
+            case "$state" in queued | waiting | pending | in_progress | unreadable) sleep 10 ;; *) break ;; esac
           done
           echo "El build del PR (corrida $PREBUILT_RUN) terminó en: $state."
           meta=""
@@ -586,8 +586,17 @@ jobs:
       - name: Remove the build from the server
         env:
           PREBUILT: ${{ inputs.prebuilt }}
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # `automerge` puede fallar DESPUÉS de mergear y despachar (una consulta a la API que no
+          # contesta): ese build ya es del deploy de `main`. Si tampoco se puede leer el estado, no se
+          # borra: lo barre el próximo deploy.sh.
+          if [ -n "$PR" ]; then
+            state="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'if .merged then "merged" else .state end' || echo unreadable)"
+            case "$state" in merged | unreadable) echo "PR $state: el build queda."; exit 0 ;; esac
+          fi
           for sha in "$GITHUB_SHA" ${PREBUILT:+"$PREBUILT"}; do
             [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
             base=".cache/cambio-uruguay-deploy/app-$sha"
@@ -854,6 +863,9 @@ jobs:
       (github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' && (needs.changes.outputs.backend == 'true' || needs.changes.outputs.mcp == 'true')))
     runs-on: ubuntu-latest
+    # Los que compilan tardan ~2,5 min. Sin tope, un ssh o un npm colgado frenaría 6 h el deploy del app,
+    # que espera a este job.
+    timeout-minutes: 20
     steps:
       - *tailnet
       - name: Run remote backend deploy over SSH
@@ -1108,19 +1120,23 @@ jobs:
           if [ -n "$PREBUILT" ]; then
             build_args=(-f "prebuilt=$PREBUILT" -f "prebuilt_run=$GITHUB_RUN_ID")
           fi
-          busy() {
-            gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main --limit 20 \
-              --json status --jq '[.[] | select(.status != "completed")] | length'
+          # Un solo pedido por consulta (`gh run list` hace dos): el token tiene 1.000 por hora para todo
+          # el repo. Una consulta que falla se repite; nunca corta el paso con el PR ya mergeado.
+          runs() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=main&per_page=20" --jq "$1" || true
           }
           for attempt in 1 2 3; do
-            for _ in $(seq 1 180); do [ "$(busy)" = "0" ] && break; sleep 10; done
-            since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main "${build_args[@]}"
             for _ in $(seq 1 120); do
-              sleep 5
-              run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main \
-                --event workflow_dispatch --limit 5 --json databaseId,status,conclusion,createdAt \
-                --jq "[.[] | select(.createdAt >= \"$since\")] | last // empty")"
+              [ "$(runs '[.workflow_runs[] | select(.status != "completed")] | length')" = "0" ] && break
+              sleep 15
+            done
+            since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            if ! gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main "${build_args[@]}"; then
+              echo "No se pudo despachar el deploy; reintento."; sleep 30; continue
+            fi
+            for _ in $(seq 1 60); do
+              sleep 10
+              run="$(runs "[.workflow_runs[] | select(.event == \"workflow_dispatch\" and .created_at >= \"$since\")] | last // empty | {databaseId: .id, status, conclusion}")"
               [ -z "$run" ] && continue
               status="$(jq -r .status <<<"$run")"; conclusion="$(jq -r .conclusion <<<"$run")"
               if [ "$status" = "in_progress" ] || { [ "$status" = "completed" ] && [ "$conclusion" != "cancelled" ]; }; then
