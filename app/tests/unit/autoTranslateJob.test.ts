@@ -8,6 +8,7 @@ import {
   familyOf,
   giveUp,
   isCoreOnlyGroup,
+  segmentNumbers,
   translationGroups,
   translationOrder,
 } from '../../scripts/i18n/lib/autotranslate-plan.mjs'
@@ -244,5 +245,45 @@ describe('auto-translate job: right-to-left scripts', () => {
     expect(templatize(cleanPlainText('بـ ٢٥٬٠٠٠ بيزو', 'x'), numbersIn('con 25.000 pesos'))).toBe(
       'بـ {0} بيزو'
     )
+  })
+})
+
+describe('auto-translate job: segments by number', () => {
+  async function* rows(...ids: string[]) {
+    for (const _id of ids) yield { _id, n: _id.endsWith('bb') ? 1 : 0 }
+  }
+
+  it('gives a hash the same number on every page and keeps its length', () => {
+    const segments = segmentNumbers()
+    expect(segments.compact([['aa', 10], ['bb', 20]])).toEqual([[0, 10], [1, 20]]) // prettier-ignore
+    expect(segments.compact([['cc', 5], ['aa', 10]])).toEqual([[2, 5], [0, 10]]) // prettier-ignore
+    expect(segments.compact(undefined)).toEqual([])
+    expect(segments.hashes).toEqual(['aa', 'bb', 'cc'])
+  })
+
+  it('marks what a locale has, and ignores the segments no page has any more', async () => {
+    const segments = segmentNumbers()
+    segments.compact([['aa', 1], ['bb', 1], ['cc', 1]]) // prettier-ignore
+    expect([...(await segments.marked(rows('fr|cc', 'fr|gone', 'fr|aa')))]).toEqual([1, 0, 1])
+    const accepted = await segments.marked(rows('fr|aa', 'fr|bb'), (row: { n: number }) => row.n > 0)
+    expect([...accepted]).toEqual([0, 1, 0])
+  })
+
+  it('groups pages by number as it groups them by hash', () => {
+    const pages = [
+      { _id: '/guias/a', tier: 1, segs: [['aa', 3], ['bb', 4]] }, // prettier-ignore
+      { _id: '/precio/b', tier: 6, segs: [['bb', 4], ['cc', 5]] }, // prettier-ignore
+      { _id: '/glosario/c', tier: 2, segs: [['dd', 6], ['aa', 3]] }, // prettier-ignore
+    ]
+    const segments = segmentNumbers()
+    const compacted = pages.map(page => ({ ...page, segs: segments.compact(page.segs) }))
+    const reserved = (path: string) => path === '/glosario/c'
+    const byNumber = translationGroups(compacted, reserved).map(
+      (group: { key: string; hashes: number[] }) => ({
+        ...group,
+        hashes: group.hashes.map(number => segments.hashes[number]),
+      })
+    )
+    expect(byNumber).toEqual(translationGroups(pages, reserved))
   })
 })
