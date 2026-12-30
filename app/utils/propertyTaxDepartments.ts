@@ -405,7 +405,7 @@ const MONTEVIDEO: CiDepartamento = {
       source: 'adicionales',
     },
     {
-      text: `En el mismo papel viaja la Tasa General: ${(CI_TASA_GENERAL.alicuota * 1000).toLocaleString('es-UY')}\u00A0‰ del aforo con un mínimo de $\u00A0${CI_TASA_GENERAL.minimoMensual} por mes, y no la debe el propietario sino quien ocupa la vivienda.`,
+      text: `En el mismo papel viaja la Tasa General: ${(CI_TASA_GENERAL.alicuota * 1000).toLocaleString('es-UY')}\u00A0‰ del aforo, con un aumento según la zona, y no la debe el propietario sino quien ocupa la vivienda.`,
       source: 'tasa-general',
     },
   ],

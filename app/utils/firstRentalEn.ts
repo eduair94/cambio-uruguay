@@ -188,6 +188,10 @@ export const firstRentalEn: FirstRentalCopy = {
   related: [
     { path: '/alquilar-en-uruguay', label: 'Guarantees, contracts and finding a home' },
     { path: '/alquileres-uruguay', label: 'Find houses and apartments to rent' },
+    {
+      path: '/tributos-domiciliarios-montevideo',
+      label: 'Montevideo household charges: debt and account holder',
+    },
     { path: '/herramientas/costo-de-vida', label: 'Add the other costs of living in Uruguay' },
     {
       path: '/pagar-el-alquiler-en-efectivo-uruguay',

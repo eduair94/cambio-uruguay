@@ -187,6 +187,10 @@ export const firstRentalEs: FirstRentalCopy = {
   related: [
     { path: '/alquilar-en-uruguay', label: 'Garantías, contrato y búsqueda de vivienda' },
     { path: '/alquileres-uruguay', label: 'Buscar casas y apartamentos en alquiler' },
+    {
+      path: '/tributos-domiciliarios-montevideo',
+      label: 'Tributos domiciliarios de Montevideo: deuda y titular',
+    },
     { path: '/herramientas/costo-de-vida', label: 'Sumar los demás gastos de vivir en Uruguay' },
     {
       path: '/pagar-el-alquiler-en-efectivo-uruguay',

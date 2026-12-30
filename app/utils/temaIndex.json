@@ -5,94 +5,94 @@
       "title": "Dólar y casas de cambio en Uruguay",
       "icon": "mdi-cash-multiple",
       "resources": [
-        {
-          "to": "/dolar-hoy",
-          "label": "Dólar hoy"
-        },
-        {
-          "to": "/pizarra",
-          "label": "Pizarra del dólar"
-        },
-        {
-          "to": "/casas-de-cambio",
-          "label": "Casas de cambio"
-        },
-        {
-          "to": "/comparar",
-          "label": "Comparador de cotizaciones"
-        },
-        {
-          "to": "/mejor-casa-de-cambio",
-          "label": "La mejor casa de cambio"
-        },
-        {
-          "to": "/historico",
-          "label": "Histórico del dólar"
-        },
-        {
-          "to": "/cotizaciones-de-la-region",
-          "label": "Cotizaciones de la región"
-        },
-        {
-          "to": "/analiticas",
-          "label": "Analíticas del dólar"
-        },
-        {
-          "to": "/ultimos-cambios",
-          "label": "Últimos cambios de cotización"
-        },
-        {
-          "to": "/por-que-sube-el-dolar",
-          "label": "Por qué sube el dólar"
-        },
-        {
-          "to": "/casa-de-cambio-cerca-de-mi",
-          "label": "Casa de cambio cerca de mí"
-        },
-        {
-          "to": "/mapa",
-          "label": "Mapa de sucursales"
-        },
-        {
-          "to": "/banco-o-casa-de-cambio-uruguay",
-          "label": "¿Banco o casa de cambio?"
-        },
-        {
-          "to": "/dolar-blue-hoy",
-          "label": "Dólar blue hoy"
-        },
-        {
-          "to": "/herramientas/conversor-de-monedas",
-          "label": "Conversor de monedas"
-        },
-        {
-          "to": "/herramientas/calculadora-spread",
-          "label": "Calculadora de spread"
-        },
-        {
-          "to": "/casas-de-cambio-abiertas-fin-de-semana",
-          "label": "Casas abiertas el fin de semana"
-        },
-        {
-          "to": "/casas-de-cambio-en-el-interior-uruguay",
-          "label": "Casas de cambio en el interior"
-        },
-        {
-          "to": "/casas-de-cambio-habilitadas-bcu",
-          "label": "Casas habilitadas por el BCU"
-        },
-        {
-          "to": "/donde-conseguir-monedas-uruguay",
-          "label": "Dónde conseguir monedas"
-        },
-        {
-          "to": "/llevar-dolares-o-reales-a-brasil",
-          "label": "¿Dólares o reales para Brasil?"
-        },
-        {
-          "to": "/comparar-plataformas-dolar-uruguay",
-          "label": "Comparar plataformas de cotizaciones"
-        }
+        [
+          "/dolar-hoy",
+          "Dólar hoy"
+        ],
+        [
+          "/pizarra",
+          "Pizarra del dólar"
+        ],
+        [
+          "/casas-de-cambio",
+          "Casas de cambio"
+        ],
+        [
+          "/comparar",
+          "Comparador de cotizaciones"
+        ],
+        [
+          "/mejor-casa-de-cambio",
+          "La mejor casa de cambio"
+        ],
+        [
+          "/historico",
+          "Histórico del dólar"
+        ],
+        [
+          "/cotizaciones-de-la-region",
+          "Cotizaciones de la región"
+        ],
+        [
+          "/analiticas",
+          "Analíticas del dólar"
+        ],
+        [
+          "/ultimos-cambios",
+          "Últimos cambios de cotización"
+        ],
+        [
+          "/por-que-sube-el-dolar",
+          "Por qué sube el dólar"
+        ],
+        [
+          "/casa-de-cambio-cerca-de-mi",
+          "Casa de cambio cerca de mí"
+        ],
+        [
+          "/mapa",
+          "Mapa de sucursales"
+        ],
+        [
+          "/banco-o-casa-de-cambio-uruguay",
+          "¿Banco o casa de cambio?"
+        ],
+        [
+          "/dolar-blue-hoy",
+          "Dólar blue hoy"
+        ],
+        [
+          "/herramientas/conversor-de-monedas",
+          "Conversor de monedas"
+        ],
+        [
+          "/herramientas/calculadora-spread",
+          "Calculadora de spread"
+        ],
+        [
+          "/casas-de-cambio-abiertas-fin-de-semana",
+          "Casas abiertas el fin de semana"
+        ],
+        [
+          "/casas-de-cambio-en-el-interior-uruguay",
+          "Casas de cambio en el interior"
+        ],
+        [
+          "/casas-de-cambio-habilitadas-bcu",
+          "Casas habilitadas por el BCU"
+        ],
+        [
+          "/donde-conseguir-monedas-uruguay",
+          "Dónde conseguir monedas"
+        ],
+        [
+          "/llevar-dolares-o-reales-a-brasil",
+          "¿Dólares o reales para Brasil?"
+        ],
+        [
+          "/comparar-plataformas-dolar-uruguay",
+          "Comparar plataformas de cotizaciones"
+        ]
       ],
       "guides": [
         "conviene-comprar-dolares-hoy",
@@ -120,74 +120,74 @@
         "dolares-para-viajar"
       ],
       "terms": [
-        {
-          "slug": "cotizacion",
-          "term": "Cotización"
-        },
-        {
-          "slug": "tipo-de-cambio",
-          "term": "Tipo de cambio"
-        },
-        {
-          "slug": "spread-cambiario",
-          "term": "Spread cambiario"
-        },
-        {
-          "slug": "casa-de-cambio",
-          "term": "Casa de cambio"
-        },
-        {
-          "slug": "dolar-billete",
-          "term": "Dólar billete"
-        },
-        {
-          "slug": "dolar-transferencia",
-          "term": "Dólar transferencia"
-        },
-        {
-          "slug": "dolar-cable",
-          "term": "Dólar cable"
-        },
-        {
-          "slug": "dolar-interbancario",
-          "term": "Dólar interbancario"
-        },
-        {
-          "slug": "dolar-ebrou",
-          "term": "Dólar eBROU"
-        },
-        {
-          "slug": "divisa",
-          "term": "Divisa"
-        },
-        {
-          "slug": "arbitraje",
-          "term": "Arbitraje (cambiario)"
-        },
-        {
-          "slug": "mercado-cambiario",
-          "term": "Mercado cambiario"
-        },
-        {
-          "slug": "brecha-cambiaria",
-          "term": "Brecha cambiaria"
-        },
-        {
-          "slug": "dolar-blue",
-          "term": "Dólar blue"
-        },
-        {
-          "slug": "dolar-mep",
-          "term": "Dólar MEP"
-        },
-        {
-          "slug": "peso-argentino",
-          "term": "Peso argentino (ARS)"
-        },
-        {
-          "slug": "peso-uruguayo",
-          "term": "Peso uruguayo"
-        }
+        [
+          "cotizacion",
+          "Cotización"
+        ],
+        [
+          "tipo-de-cambio",
+          "Tipo de cambio"
+        ],
+        [
+          "spread-cambiario",
+          "Spread cambiario"
+        ],
+        [
+          "casa-de-cambio",
+          "Casa de cambio"
+        ],
+        [
+          "dolar-billete",
+          "Dólar billete"
+        ],
+        [
+          "dolar-transferencia",
+          "Dólar transferencia"
+        ],
+        [
+          "dolar-cable",
+          "Dólar cable"
+        ],
+        [
+          "dolar-interbancario",
+          "Dólar interbancario"
+        ],
+        [
+          "dolar-ebrou",
+          "Dólar eBROU"
+        ],
+        [
+          "divisa",
+          "Divisa"
+        ],
+        [
+          "arbitraje",
+          "Arbitraje (cambiario)"
+        ],
+        [
+          "mercado-cambiario",
+          "Mercado cambiario"
+        ],
+        [
+          "brecha-cambiaria",
+          "Brecha cambiaria"
+        ],
+        [
+          "dolar-blue",
+          "Dólar blue"
+        ],
+        [
+          "dolar-mep",
+          "Dólar MEP"
+        ],
+        [
+          "peso-argentino",
+          "Peso argentino (ARS)"
+        ],
+        [
+          "peso-uruguayo",
+          "Peso uruguayo"
+        ]
       ]
     },
     {
@@ -195,130 +195,130 @@
       "title": "Importar y aduana en Uruguay",
       "icon": "mdi-package-variant-closed",
       "resources": [
-        {
-          "to": "/impuesto-temu-uruguay",
-          "label": "Impuesto Temu"
-        },
-        {
-          "to": "/declarar-compra-exterior-uruguay",
-          "label": "Declarar una compra del exterior"
-        },
-        {
-          "to": "/couriers-uruguay",
-          "label": "Couriers de Uruguay"
-        },
-        {
-          "to": "/franquicia-aduana-uruguay",
-          "label": "Franquicia de aduana"
-        },
-        {
-          "to": "/importar-a-uruguay-siendo-extranjero",
-          "label": "Importar siendo extranjero"
-        },
-        {
-          "to": "/recibir-regalos-del-exterior-uruguay",
-          "label": "Recibir regalos del exterior"
-        },
-        {
-          "to": "/franquicia-viajero-uruguay",
-          "label": "Franquicia del viajero"
-        },
-        {
-          "to": "/declarar-dinero-en-efectivo-uruguay",
-          "label": "Declarar efectivo en la Aduana"
-        },
-        {
-          "to": "/problemas-con-la-aduana-uruguay",
-          "label": "Problemas con la aduana"
-        },
-        {
-          "to": "/herramientas/calculadora-impuestos-importacion",
-          "label": "Calculadora de impuestos de importación"
-        },
-        {
-          "to": "/herramientas/carrito-importacion",
-          "label": "Carrito de importación"
-        },
-        {
-          "to": "/celulares-uruguay",
-          "label": "Precio de celulares"
-        },
-        {
-          "to": "/consolas-uruguay",
-          "label": "Consolas"
-        },
-        {
-          "to": "/tablets-uruguay",
-          "label": "Tablets"
-        },
-        {
-          "to": "/monitores-uruguay",
-          "label": "Monitores"
-        },
-        {
-          "to": "/smartwatches-uruguay",
-          "label": "Smartwatches"
-        },
-        {
-          "to": "/lectores-de-libros-uruguay",
-          "label": "Lectores de libros"
-        },
-        {
-          "to": "/proyectores-uruguay",
-          "label": "Proyectores"
-        },
-        {
-          "to": "/computadoras-usadas-uruguay",
-          "label": "Computadoras usadas"
-        },
-        {
-          "to": "/laptops-usadas-uruguay",
-          "label": "Laptops usadas"
-        },
-        {
-          "to": "/armar-pc-uruguay",
-          "label": "Armar una PC"
-        },
-        {
-          "to": "/componentes-pc-uruguay",
-          "label": "Componentes de PC"
-        },
-        {
-          "to": "/analisis-computadoras-uruguay",
-          "label": "¿Armar una PC o comprarla armada?"
-        },
-        {
-          "to": "/precios-componentes-pc-uruguay",
-          "label": "Precios de componentes de PC"
-        },
-        {
-          "to": "/oportunidades-computadoras-usadas-uruguay",
-          "label": "Oportunidades en computadoras usadas"
-        },
-        {
-          "to": "/precios-notebooks-usadas-uruguay",
-          "label": "Precios de notebooks usadas"
-        },
-        {
-          "to": "/tiendas-online-uruguay",
-          "label": "Tiendas online"
-        },
-        {
-          "to": "/envio-directo-o-casillero-uruguay",
-          "label": "¿Envío directo o casillero?"
-        },
-        {
-          "to": "/importar-para-revender-uruguay",
-          "label": "Importar para revender"
-        },
-        {
-          "to": "/donde-te-entregan-el-paquete-uruguay",
-          "label": "Dónde te entregan el paquete"
-        },
-        {
-          "to": "/preguntas-frecuentes-aduana-uruguay",
-          "label": "Preguntas frecuentes de aduana"
-        }
+        [
+          "/impuesto-temu-uruguay",
+          "Impuesto Temu"
+        ],
+        [
+          "/declarar-compra-exterior-uruguay",
+          "Declarar una compra del exterior"
+        ],
+        [
+          "/couriers-uruguay",
+          "Couriers de Uruguay"
+        ],
+        [
+          "/franquicia-aduana-uruguay",
+          "Franquicia de aduana"
+        ],
+        [
+          "/importar-a-uruguay-siendo-extranjero",
+          "Importar siendo extranjero"
+        ],
+        [
+          "/recibir-regalos-del-exterior-uruguay",
+          "Recibir regalos del exterior"
+        ],
+        [
+          "/franquicia-viajero-uruguay",
+          "Franquicia del viajero"
+        ],
+        [
+          "/declarar-dinero-en-efectivo-uruguay",
+          "Declarar efectivo en la Aduana"
+        ],
+        [
+          "/problemas-con-la-aduana-uruguay",
+          "Problemas con la aduana"
+        ],
+        [
+          "/herramientas/calculadora-impuestos-importacion",
+          "Calculadora de impuestos de importación"
+        ],
+        [
+          "/herramientas/carrito-importacion",
+          "Carrito de importación"
+        ],
+        [
+          "/celulares-uruguay",
+          "Precio de celulares"
+        ],
+        [
+          "/consolas-uruguay",
+          "Consolas"
+        ],
+        [
+          "/tablets-uruguay",
+          "Tablets"
+        ],
+        [
+          "/monitores-uruguay",
+          "Monitores"
+        ],
+        [
+          "/smartwatches-uruguay",
+          "Smartwatches"
+        ],
+        [
+          "/lectores-de-libros-uruguay",
+          "Lectores de libros"
+        ],
+        [
+          "/proyectores-uruguay",
+          "Proyectores"
+        ],
+        [
+          "/computadoras-usadas-uruguay",
+          "Computadoras usadas"
+        ],
+        [
+          "/laptops-usadas-uruguay",
+          "Laptops usadas"
+        ],
+        [
+          "/armar-pc-uruguay",
+          "Armar una PC"
+        ],
+        [
+          "/componentes-pc-uruguay",
+          "Componentes de PC"
+        ],
+        [
+          "/analisis-computadoras-uruguay",
+          "¿Armar una PC o comprarla armada?"
+        ],
+        [
+          "/precios-componentes-pc-uruguay",
+          "Precios de componentes de PC"
+        ],
+        [
+          "/oportunidades-computadoras-usadas-uruguay",
+          "Oportunidades en computadoras usadas"
+        ],
+        [
+          "/precios-notebooks-usadas-uruguay",
+          "Precios de notebooks usadas"
+        ],
+        [
+          "/tiendas-online-uruguay",
+          "Tiendas online"
+        ],
+        [
+          "/envio-directo-o-casillero-uruguay",
+          "¿Envío directo o casillero?"
+        ],
+        [
+          "/importar-para-revender-uruguay",
+          "Importar para revender"
+        ],
+        [
+          "/donde-te-entregan-el-paquete-uruguay",
+          "Dónde te entregan el paquete"
+        ],
+        [
+          "/preguntas-frecuentes-aduana-uruguay",
+          "Preguntas frecuentes de aduana"
+        ]
       ],
       "guides": [
         "comprar-online-exterior-impuestos",
@@ -328,38 +328,38 @@
         "comprar-en-shein-desde-uruguay"
       ],
       "terms": [
-        {
-          "slug": "franquicia-courier",
-          "term": "Franquicia courier (encomiendas)"
-        },
-        {
-          "slug": "impuestos-importacion",
-          "term": "Impuestos de importación"
-        },
-        {
-          "slug": "arancel-aduanero",
-          "term": "Arancel aduanero (TGA)"
-        },
-        {
-          "slug": "tasa-consular",
-          "term": "Tasa consular"
-        },
-        {
-          "slug": "despachante-de-aduana",
-          "term": "Despachante de aduana"
-        },
-        {
-          "slug": "tax-free",
-          "term": "Tax Free"
-        },
-        {
-          "slug": "iva",
-          "term": "IVA (Impuesto al Valor Agregado)"
-        },
-        {
-          "slug": "imesi",
-          "term": "IMESI (Impuesto Específico Interno)"
-        }
+        [
+          "franquicia-courier",
+          "Franquicia courier (encomiendas)"
+        ],
+        [
+          "impuestos-importacion",
+          "Impuestos de importación"
+        ],
+        [
+          "arancel-aduanero",
+          "Arancel aduanero (TGA)"
+        ],
+        [
+          "tasa-consular",
+          "Tasa consular"
+        ],
+        [
+          "despachante-de-aduana",
+          "Despachante de aduana"
+        ],
+        [
+          "tax-free",
+          "Tax Free"
+        ],
+        [
+          "iva",
+          "IVA (Impuesto al Valor Agregado)"
+        ],
+        [
+          "imesi",
+          "IMESI (Impuesto Específico Interno)"
+        ]
       ]
     },
     {
@@ -367,94 +367,94 @@
       "title": "Economía y mercado en Uruguay",
       "icon": "mdi-chart-areaspline",
       "resources": [
-        {
-          "to": "/actualidad",
-          "label": "Actualidad"
-        },
-        {
-          "to": "/termometro-del-mercado-uruguay",
-          "label": "Termómetro del mercado"
-        },
-        {
-          "to": "/evolucion-precio-alquileres-uruguay",
-          "label": "Evolución del alquiler"
-        },
-        {
-          "to": "/evolucion-precio-viviendas-uruguay",
-          "label": "Evolución del precio de las viviendas"
-        },
-        {
-          "to": "/evolucion-precio-autos-usados-uruguay",
-          "label": "Evolución del precio de los autos"
-        },
-        {
-          "to": "/cambios-de-precio-uruguay",
-          "label": "Qué bajó y qué subió de precio"
-        },
-        {
-          "to": "/avisos-vendidos-uruguay",
-          "label": "Avisos vendidos y retirados"
-        },
-        {
-          "to": "/lo-mas-visto-uruguay",
-          "label": "Lo más visto en cada directorio"
-        },
-        {
-          "to": "/historico",
-          "label": "Histórico del dólar"
-        },
-        {
-          "to": "/precio-de-la-nafta-uruguay",
-          "label": "Precio de la nafta"
-        },
-        {
-          "to": "/precios-de-supermercado-uruguay",
-          "label": "Precios de supermercado"
-        },
-        {
-          "to": "/indicadores",
-          "label": "Indicadores (UI, UR, BPC)"
-        },
-        {
-          "to": "/cotizaciones-de-la-region",
-          "label": "Cotizaciones de la región"
-        },
-        {
-          "to": "/economia-uruguay",
-          "label": "Economía de Uruguay"
-        },
-        {
-          "to": "/por-que-sube-el-dolar",
-          "label": "Por qué sube el dólar"
-        },
-        {
-          "to": "/cotizacion-del-bcu",
-          "label": "Cotización del BCU"
-        },
-        {
-          "to": "/por-que-el-bcu-quiere-mas-pesos",
-          "label": "¿Por qué el BCU quiere más pesos?"
-        },
-        {
-          "to": "/noticias",
-          "label": "Noticias"
-        },
-        {
-          "to": "/advertencias-bcu",
-          "label": "Advertencias del BCU"
-        },
-        {
-          "to": "/herramientas/conversor-unidad-indexada",
-          "label": "Conversor de Unidad Indexada"
-        },
-        {
-          "to": "/tendencias-uruguay",
-          "label": "Lo que Uruguay busca hoy"
-        },
-        {
-          "to": "/temas-de-dinero-reddit",
-          "label": "De qué habla Uruguay sobre plata"
-        }
+        [
+          "/actualidad",
+          "Actualidad"
+        ],
+        [
+          "/termometro-del-mercado-uruguay",
+          "Termómetro del mercado"
+        ],
+        [
+          "/evolucion-precio-alquileres-uruguay",
+          "Evolución del alquiler"
+        ],
+        [
+          "/evolucion-precio-viviendas-uruguay",
+          "Evolución del precio de las viviendas"
+        ],
+        [
+          "/evolucion-precio-autos-usados-uruguay",
+          "Evolución del precio de los autos"
+        ],
+        [
+          "/cambios-de-precio-uruguay",
+          "Qué bajó y qué subió de precio"
+        ],
+        [
+          "/avisos-vendidos-uruguay",
+          "Avisos vendidos y retirados"
+        ],
+        [
+          "/lo-mas-visto-uruguay",
+          "Lo más visto en cada directorio"
+        ],
+        [
+          "/historico",
+          "Histórico del dólar"
+        ],
+        [
+          "/precio-de-la-nafta-uruguay",
+          "Precio de la nafta"
+        ],
+        [
+          "/precios-de-supermercado-uruguay",
+          "Precios de supermercado"
+        ],
+        [
+          "/indicadores",
+          "Indicadores (UI, UR, BPC)"
+        ],
+        [
+          "/cotizaciones-de-la-region",
+          "Cotizaciones de la región"
+        ],
+        [
+          "/economia-uruguay",
+          "Economía de Uruguay"
+        ],
+        [
+          "/por-que-sube-el-dolar",
+          "Por qué sube el dólar"
+        ],
+        [
+          "/cotizacion-del-bcu",
+          "Cotización del BCU"
+        ],
+        [
+          "/por-que-el-bcu-quiere-mas-pesos",
+          "¿Por qué el BCU quiere más pesos?"
+        ],
+        [
+          "/noticias",
+          "Noticias"
+        ],
+        [
+          "/advertencias-bcu",
+          "Advertencias del BCU"
+        ],
+        [
+          "/herramientas/conversor-unidad-indexada",
+          "Conversor de Unidad Indexada"
+        ],
+        [
+          "/tendencias-uruguay",
+          "Lo que Uruguay busca hoy"
+        ],
+        [
+          "/temas-de-dinero-reddit",
+          "De qué habla Uruguay sobre plata"
+        ]
       ],
       "guides": [
         "inflacion-y-dolar-uruguay",
@@ -467,70 +467,70 @@
         "linea-de-pobreza-uruguay"
       ],
       "terms": [
-        {
-          "slug": "bcu",
-          "term": "BCU (Banco Central del Uruguay)"
-        },
-        {
-          "slug": "inflacion",
-          "term": "Inflación"
-        },
-        {
-          "slug": "ipc",
-          "term": "IPC (Índice de Precios al Consumo)"
-        },
-        {
-          "slug": "tasa-de-politica-monetaria",
-          "term": "Tasa de política monetaria (TPM)"
-        },
-        {
-          "slug": "base-monetaria",
-          "term": "Base monetaria"
-        },
-        {
-          "slug": "letras-regulacion-monetaria",
-          "term": "Letras de Regulación Monetaria (LRM)"
-        },
-        {
-          "slug": "riesgo-pais",
-          "term": "Riesgo país"
-        },
-        {
-          "slug": "grado-inversor",
-          "term": "Grado inversor"
-        },
-        {
-          "slug": "devaluacion",
-          "term": "Devaluación"
-        },
-        {
-          "slug": "apreciacion",
-          "term": "Apreciación"
-        },
-        {
-          "slug": "flotacion-cambiaria",
-          "term": "Flotación cambiaria"
-        },
-        {
-          "slug": "dolarizacion",
-          "term": "Dolarización (del ahorro)"
-        },
-        {
-          "slug": "encaje-bancario",
-          "term": "Encaje bancario"
-        },
-        {
-          "slug": "indice-medio-de-salarios",
-          "term": "Índice Medio de Salarios"
-        },
-        {
-          "slug": "mercado-spot",
-          "term": "Mercado spot (contado)"
-        },
-        {
-          "slug": "mercado-forward",
-          "term": "Mercado forward (a término)"
-        }
+        [
+          "bcu",
+          "BCU (Banco Central del Uruguay)"
+        ],
+        [
+          "inflacion",
+          "Inflación"
+        ],
+        [
+          "ipc",
+          "IPC (Índice de Precios al Consumo)"
+        ],
+        [
+          "tasa-de-politica-monetaria",
+          "Tasa de política monetaria (TPM)"
+        ],
+        [
+          "base-monetaria",
+          "Base monetaria"
+        ],
+        [
+          "letras-regulacion-monetaria",
+          "Letras de Regulación Monetaria (LRM)"
+        ],
+        [
+          "riesgo-pais",
+          "Riesgo país"
+        ],
+        [
+          "grado-inversor",
+          "Grado inversor"
+        ],
+        [
+          "devaluacion",
+          "Devaluación"
+        ],
+        [
+          "apreciacion",
+          "Apreciación"
+        ],
+        [
+          "flotacion-cambiaria",
+          "Flotación cambiaria"
+        ],
+        [
+          "dolarizacion",
+          "Dolarización (del ahorro)"
+        ],
+        [
+          "encaje-bancario",
+          "Encaje bancario"
+        ],
+        [
+          "indice-medio-de-salarios",
+          "Índice Medio de Salarios"
+        ],
+        [
+          "mercado-spot",
+          "Mercado spot (contado)"
+        ],
+        [
+          "mercado-forward",
+          "Mercado forward (a término)"
+        ]
       ]
     },
     {
@@ -538,142 +538,146 @@
       "title": "Alquilar en Uruguay",
       "icon": "mdi-home-city-outline",
       "resources": [
-        {
-          "to": "/alquileres-uruguay",
-          "label": "Alquileres"
-        },
-        {
-          "to": "/analisis-alquileres-uruguay",
-          "label": "Análisis del alquiler"
-        },
-        {
-          "to": "/subsidio-de-alquiler-uruguay",
-          "label": "Subsidio de alquiler"
-        },
-        {
-          "to": "/evolucion-precio-alquileres-uruguay",
-          "label": "Evolución del alquiler"
-        },
-        {
-          "to": "/barrios-alquileres-uruguay",
-          "label": "Comparar barrios"
-        },
-        {
-          "to": "/cortes-de-luz-por-barrio-uruguay",
-          "label": "Cortes de luz"
-        },
-        {
-          "to": "/donde-vivir-uruguay",
-          "label": "¿Dónde vivir?"
-        },
-        {
-          "to": "/vivir-con-el-salario-minimo-uruguay",
-          "label": "Vivir con el salario mínimo"
-        },
-        {
-          "to": "/alquiler-ideal-uruguay",
-          "label": "Tu alquiler ideal"
-        },
-        {
-          "to": "/alquilar-en-uruguay",
-          "label": "Guía para alquilar"
-        },
-        {
-          "to": "/primer-alquiler-uruguay",
-          "label": "Primer alquiler"
-        },
-        {
-          "to": "/garantia-de-alquiler-uruguay",
-          "label": "Cuánto cuesta la garantía"
-        },
-        {
-          "to": "/alquilar-sin-recibo-de-sueldo",
-          "label": "Alquilar sin recibo"
-        },
-        {
-          "to": "/alquilar-estando-en-clearing",
-          "label": "Alquilar en el clearing"
-        },
-        {
-          "to": "/desalojo-de-alquiler-uruguay",
-          "label": "Desalojo de un alquiler"
-        },
-        {
-          "to": "/pagar-el-alquiler-en-efectivo-uruguay",
-          "label": "Pagar en efectivo"
-        },
-        {
-          "to": "/comparar-portales-de-alquiler-uruguay",
-          "label": "Comparar portales"
-        },
-        {
-          "to": "/oportunidades-inmobiliarias-uruguay",
-          "label": "Oportunidades"
-        },
-        {
-          "to": "/inmobiliarias-uruguay",
-          "label": "Inmobiliarias"
-        },
-        {
-          "to": "/por-que-no-baja-el-alquiler-uruguay",
-          "label": "¿Por qué no baja el alquiler?"
-        },
-        {
-          "to": "/alquiler-de-temporada-uruguay",
-          "label": "Alquiler de temporada"
-        },
-        {
-          "to": "/coeficiente-de-reajuste-de-alquileres-uruguay",
-          "label": "Reajuste de alquileres"
-        },
-        {
-          "to": "/herramientas/costo-de-vida",
-          "label": "Costo de vida"
-        },
-        {
-          "to": "/fletes-mudanzas-uruguay",
-          "label": "Fletes y mudanzas"
-        },
-        {
-          "to": "/armadores-de-muebles-montevideo",
-          "label": "Armadores de muebles"
-        },
-        {
-          "to": "/equipar-casa-uruguay",
-          "label": "Equipar una casa"
-        },
-        {
-          "to": "/equipar-casa-uruguay/productos",
-          "label": "Avisos para equipar la casa"
-        },
-        {
-          "to": "/cuanto-gastar-en-un-sommier-uruguay",
-          "label": "Cuánto gastar en un sommier"
-        },
-        {
-          "to": "/cortadoras-de-cesped-uruguay",
-          "label": "Cortadoras de césped"
-        },
-        {
-          "to": "/productos-que-te-cambian-la-vida-uruguay",
-          "label": "Productos que te cambian la vida"
-        },
-        {
-          "to": "/pensiones-estudiantiles-uruguay",
-          "label": "Pensiones estudiantiles"
-        },
-        {
-          "to": "/registro-alquiler-turistico-uruguay",
-          "label": "Alquiler turístico"
-        },
-        {
-          "to": "/contrato-de-alquiler-uruguay",
-          "label": "Antes de firmar"
-        },
-        {
-          "to": "/mejores-garantias-de-alquiler-uruguay",
-          "label": "Mejores garantías"
-        }
+        [
+          "/alquileres-uruguay",
+          "Alquileres"
+        ],
+        [
+          "/analisis-alquileres-uruguay",
+          "Análisis del alquiler"
+        ],
+        [
+          "/subsidio-de-alquiler-uruguay",
+          "Subsidio de alquiler"
+        ],
+        [
+          "/evolucion-precio-alquileres-uruguay",
+          "Evolución del alquiler"
+        ],
+        [
+          "/barrios-alquileres-uruguay",
+          "Comparar barrios"
+        ],
+        [
+          "/cortes-de-luz-por-barrio-uruguay",
+          "Cortes de luz"
+        ],
+        [
+          "/donde-vivir-uruguay",
+          "¿Dónde vivir?"
+        ],
+        [
+          "/vivir-con-el-salario-minimo-uruguay",
+          "Vivir con el salario mínimo"
+        ],
+        [
+          "/alquiler-ideal-uruguay",
+          "Tu alquiler ideal"
+        ],
+        [
+          "/alquilar-en-uruguay",
+          "Guía para alquilar"
+        ],
+        [
+          "/primer-alquiler-uruguay",
+          "Primer alquiler"
+        ],
+        [
+          "/garantia-de-alquiler-uruguay",
+          "Cuánto cuesta la garantía"
+        ],
+        [
+          "/alquilar-sin-recibo-de-sueldo",
+          "Alquilar sin recibo"
+        ],
+        [
+          "/alquilar-estando-en-clearing",
+          "Alquilar en el clearing"
+        ],
+        [
+          "/desalojo-de-alquiler-uruguay",
+          "Desalojo de un alquiler"
+        ],
+        [
+          "/pagar-el-alquiler-en-efectivo-uruguay",
+          "Pagar en efectivo"
+        ],
+        [
+          "/comparar-portales-de-alquiler-uruguay",
+          "Comparar portales"
+        ],
+        [
+          "/oportunidades-inmobiliarias-uruguay",
+          "Oportunidades"
+        ],
+        [
+          "/inmobiliarias-uruguay",
+          "Inmobiliarias"
+        ],
+        [
+          "/por-que-no-baja-el-alquiler-uruguay",
+          "¿Por qué no baja el alquiler?"
+        ],
+        [
+          "/alquiler-de-temporada-uruguay",
+          "Alquiler de temporada"
+        ],
+        [
+          "/coeficiente-de-reajuste-de-alquileres-uruguay",
+          "Reajuste de alquileres"
+        ],
+        [
+          "/herramientas/costo-de-vida",
+          "Costo de vida"
+        ],
+        [
+          "/fletes-mudanzas-uruguay",
+          "Fletes y mudanzas"
+        ],
+        [
+          "/armadores-de-muebles-montevideo",
+          "Armadores de muebles"
+        ],
+        [
+          "/equipar-casa-uruguay",
+          "Equipar una casa"
+        ],
+        [
+          "/equipar-casa-uruguay/productos",
+          "Avisos para equipar la casa"
+        ],
+        [
+          "/cuanto-gastar-en-un-sommier-uruguay",
+          "Cuánto gastar en un sommier"
+        ],
+        [
+          "/cortadoras-de-cesped-uruguay",
+          "Cortadoras de césped"
+        ],
+        [
+          "/productos-que-te-cambian-la-vida-uruguay",
+          "Productos que te cambian la vida"
+        ],
+        [
+          "/pensiones-estudiantiles-uruguay",
+          "Pensiones estudiantiles"
+        ],
+        [
+          "/registro-alquiler-turistico-uruguay",
+          "Alquiler turístico"
+        ],
+        [
+          "/contrato-de-alquiler-uruguay",
+          "Antes de firmar"
+        ],
+        [
+          "/mejores-garantias-de-alquiler-uruguay",
+          "Mejores garantías"
+        ],
+        [
+          "/tributos-domiciliarios-montevideo",
+          "Tributos domiciliarios de Montevideo"
+        ]
       ],
       "guides": [
         "como-rescindir-contrato-alquiler-uruguay",
@@ -686,22 +690,22 @@
         "irpf-de-alquileres-uruguay"
       ],
       "terms": [
-        {
-          "slug": "ipc",
-          "term": "IPC (Índice de Precios al Consumo)"
-        },
-        {
-          "slug": "unidad-reajustable",
-          "term": "UR (Unidad Reajustable)"
-        },
-        {
-          "slug": "ui",
-          "term": "UI (Unidad Indexada)"
-        },
-        {
-          "slug": "inflacion",
-          "term": "Inflación"
-        }
+        [
+          "ipc",
+          "IPC (Índice de Precios al Consumo)"
+        ],
+        [
+          "unidad-reajustable",
+          "UR (Unidad Reajustable)"
+        ],
+        [
+          "ui",
+          "UI (Unidad Indexada)"
+        ],
+        [
+          "inflacion",
+          "Inflación"
+        ]
       ]
     },
     {
@@ -709,94 +713,94 @@
       "title": "Comprar vivienda en Uruguay",
       "icon": "mdi-home-search-outline",
       "resources": [
-        {
-          "to": "/venta-viviendas-uruguay",
-          "label": "Venta de viviendas"
-        },
-        {
-          "to": "/oportunidades-compra-para-alquilar-uruguay",
-          "label": "Comprar para alquilar"
-        },
-        {
-          "to": "/terrenos-en-venta-uruguay",
-          "label": "Terrenos en venta"
-        },
-        {
-          "to": "/oportunidades-terrenos-uruguay",
-          "label": "Oportunidades en terrenos"
-        },
-        {
-          "to": "/casas-contenedor-uruguay",
-          "label": "Casas contenedor"
-        },
-        {
-          "to": "/contenedores-uruguay",
-          "label": "Contenedores en venta y alquiler"
-        },
-        {
-          "to": "/depositos-y-galpones-en-alquiler-uruguay",
-          "label": "Depósitos y galpones en alquiler"
-        },
-        {
-          "to": "/depositos-y-galpones-en-venta-uruguay",
-          "label": "Depósitos y galpones en venta"
-        },
-        {
-          "to": "/evolucion-precio-viviendas-uruguay",
-          "label": "Evolución del precio de las viviendas"
-        },
-        {
-          "to": "/impuesto-a-las-trasmisiones-patrimoniales-uruguay",
-          "label": "ITP: impuesto de la escritura"
-        },
-        {
-          "to": "/comprar-o-alquilar-uruguay",
-          "label": "¿Comprar o alquilar?"
-        },
-        {
-          "to": "/oportunidades-inmobiliarias-uruguay",
-          "label": "Oportunidades"
-        },
-        {
-          "to": "/cooperativas-de-vivienda-uruguay",
-          "label": "Cooperativas de vivienda"
-        },
-        {
-          "to": "/prestamo-hipotecario-uruguay",
-          "label": "Préstamo hipotecario"
-        },
-        {
-          "to": "/herramientas/calculadora-prestamo",
-          "label": "Calculadora de préstamo"
-        },
-        {
-          "to": "/herramientas/conversor-unidad-indexada",
-          "label": "Conversor de Unidad Indexada"
-        },
-        {
-          "to": "/mejores-bancos-uruguay",
-          "label": "Mejores bancos de Uruguay"
-        },
-        {
-          "to": "/inmobiliarias-uruguay",
-          "label": "Inmobiliarias"
-        },
-        {
-          "to": "/deuda-de-gastos-comunes-uruguay",
-          "label": "Deuda de gastos comunes"
-        },
-        {
-          "to": "/impuesto-de-primaria-uruguay",
-          "label": "Impuesto de Primaria"
-        },
-        {
-          "to": "/contribucion-inmobiliaria-uruguay",
-          "label": "Contribución inmobiliaria"
-        },
-        {
-          "to": "/valor-catastral-uruguay",
-          "label": "Valor catastral"
-        }
+        [
+          "/venta-viviendas-uruguay",
+          "Venta de viviendas"
+        ],
+        [
+          "/oportunidades-compra-para-alquilar-uruguay",
+          "Comprar para alquilar"
+        ],
+        [
+          "/terrenos-en-venta-uruguay",
+          "Terrenos en venta"
+        ],
+        [
+          "/oportunidades-terrenos-uruguay",
+          "Oportunidades en terrenos"
+        ],
+        [
+          "/casas-contenedor-uruguay",
+          "Casas contenedor"
+        ],
+        [
+          "/contenedores-uruguay",
+          "Contenedores en venta y alquiler"
+        ],
+        [
+          "/depositos-y-galpones-en-alquiler-uruguay",
+          "Depósitos y galpones en alquiler"
+        ],
+        [
+          "/depositos-y-galpones-en-venta-uruguay",
+          "Depósitos y galpones en venta"
+        ],
+        [
+          "/evolucion-precio-viviendas-uruguay",
+          "Evolución del precio de las viviendas"
+        ],
+        [
+          "/impuesto-a-las-trasmisiones-patrimoniales-uruguay",
+          "ITP: impuesto de la escritura"
+        ],
+        [
+          "/comprar-o-alquilar-uruguay",
+          "¿Comprar o alquilar?"
+        ],
+        [
+          "/oportunidades-inmobiliarias-uruguay",
+          "Oportunidades"
+        ],
+        [
+          "/cooperativas-de-vivienda-uruguay",
+          "Cooperativas de vivienda"
+        ],
+        [
+          "/prestamo-hipotecario-uruguay",
+          "Préstamo hipotecario"
+        ],
+        [
+          "/herramientas/calculadora-prestamo",
+          "Calculadora de préstamo"
+        ],
+        [
+          "/herramientas/conversor-unidad-indexada",
+          "Conversor de Unidad Indexada"
+        ],
+        [
+          "/mejores-bancos-uruguay",
+          "Mejores bancos de Uruguay"
+        ],
+        [
+          "/inmobiliarias-uruguay",
+          "Inmobiliarias"
+        ],
+        [
+          "/deuda-de-gastos-comunes-uruguay",
+          "Deuda de gastos comunes"
+        ],
+        [
+          "/impuesto-de-primaria-uruguay",
+          "Impuesto de Primaria"
+        ],
+        [
+          "/contribucion-inmobiliaria-uruguay",
+          "Contribución inmobiliaria"
+        ],
+        [
+          "/valor-catastral-uruguay",
+          "Valor catastral"
+        ]
       ],
       "guides": [
         "comprar-primera-vivienda-uruguay",
@@ -811,26 +815,26 @@
         "certificado-unico-departamental-uruguay"
       ],
       "terms": [
-        {
-          "slug": "ui",
-          "term": "UI (Unidad Indexada)"
-        },
-        {
-          "slug": "unidad-reajustable",
-          "term": "UR (Unidad Reajustable)"
-        },
-        {
-          "slug": "tasa-efectiva-anual",
-          "term": "Tasa Efectiva Anual (TEA)"
-        },
-        {
-          "slug": "tasa-de-interes",
-          "term": "Tasa de interés"
-        },
-        {
-          "slug": "incremento-patrimonial",
-          "term": "Incremento patrimonial"
-        }
+        [
+          "ui",
+          "UI (Unidad Indexada)"
+        ],
+        [
+          "unidad-reajustable",
+          "UR (Unidad Reajustable)"
+        ],
+        [
+          "tasa-efectiva-anual",
+          "Tasa Efectiva Anual (TEA)"
+        ],
+        [
+          "tasa-de-interes",
+          "Tasa de interés"
+        ],
+        [
+          "incremento-patrimonial",
+          "Incremento patrimonial"
+        ]
       ]
     },
     {
@@ -838,18 +842,18 @@
       "title": "Herencias y sucesiones en Uruguay",
       "icon": "mdi-file-document-multiple-outline",
       "resources": [
-        {
-          "to": "/guias/costos-de-escrituracion-uruguay",
-          "label": "Costos de escrituración"
-        },
-        {
-          "to": "/saldar-deudas-uruguay",
-          "label": "Saldar deudas"
-        },
-        {
-          "to": "/salir-del-clearing",
-          "label": "Salir del Clearing"
-        }
+        [
+          "/guias/costos-de-escrituracion-uruguay",
+          "Costos de escrituración"
+        ],
+        [
+          "/saldar-deudas-uruguay",
+          "Saldar deudas"
+        ],
+        [
+          "/salir-del-clearing",
+          "Salir del Clearing"
+        ]
       ],
       "guides": [
         "como-funciona-una-sucesion-uruguay",
@@ -865,46 +869,46 @@
       "title": "Pareja, familia y dinero en Uruguay",
       "icon": "mdi-account-heart-outline",
       "resources": [
-        {
-          "to": "/guias/hacer-un-testamento-uruguay",
-          "label": "Hacer un testamento"
-        },
-        {
-          "to": "/guias/armar-un-presupuesto-personal-uruguay",
-          "label": "Armar un presupuesto"
-        },
-        {
-          "to": "/guias/abrir-una-cuenta-bancaria-uruguay",
-          "label": "Abrir una cuenta bancaria"
-        },
-        {
-          "to": "/salud-financiera",
-          "label": "Salud financiera"
-        },
-        {
-          "to": "/mejores-bancos-uruguay",
-          "label": "Mejores bancos de Uruguay"
-        },
-        {
-          "to": "/pension-alimenticia-uruguay",
-          "label": "Pensión alimenticia"
-        },
-        {
-          "to": "/asignacion-familiar-uruguay",
-          "label": "Asignación familiar"
-        },
-        {
-          "to": "/licencia-por-maternidad-y-paternidad-uruguay",
-          "label": "Licencia por maternidad y paternidad"
-        },
-        {
-          "to": "/uruguay-abraza-asignacion-unificada",
-          "label": "Uruguay Abraza"
-        },
-        {
-          "to": "/bono-escolar-uruguay",
-          "label": "Bono escolar"
-        }
+        [
+          "/guias/hacer-un-testamento-uruguay",
+          "Hacer un testamento"
+        ],
+        [
+          "/guias/armar-un-presupuesto-personal-uruguay",
+          "Armar un presupuesto"
+        ],
+        [
+          "/guias/abrir-una-cuenta-bancaria-uruguay",
+          "Abrir una cuenta bancaria"
+        ],
+        [
+          "/salud-financiera",
+          "Salud financiera"
+        ],
+        [
+          "/mejores-bancos-uruguay",
+          "Mejores bancos de Uruguay"
+        ],
+        [
+          "/pension-alimenticia-uruguay",
+          "Pensión alimenticia"
+        ],
+        [
+          "/asignacion-familiar-uruguay",
+          "Asignación familiar"
+        ],
+        [
+          "/licencia-por-maternidad-y-paternidad-uruguay",
+          "Licencia por maternidad y paternidad"
+        ],
+        [
+          "/uruguay-abraza-asignacion-unificada",
+          "Uruguay Abraza"
+        ],
+        [
+          "/bono-escolar-uruguay",
+          "Bono escolar"
+        ]
       ],
       "guides": [
         "regimen-patrimonial-matrimonio-uruguay",
@@ -926,162 +930,162 @@
       "title": "Comprar y mantener un auto en Uruguay",
       "icon": "mdi-car-outline",
       "resources": [
-        {
-          "to": "/autos-usados-uruguay",
-          "label": "Autos usados"
-        },
-        {
-          "to": "/autos-0km-uruguay",
-          "label": "Autos 0 km"
-        },
-        {
-          "to": "/repuestos-de-autos-uruguay",
-          "label": "Repuestos de autos"
-        },
-        {
-          "to": "/desarmaderos-de-autos-uruguay",
-          "label": "Desarmaderos de autos"
-        },
-        {
-          "to": "/mercado-de-autos-usados-uruguay",
-          "label": "El mercado de autos usados"
-        },
-        {
-          "to": "/que-auto-comprar-uruguay",
-          "label": "¿Qué auto usado comprar?"
-        },
-        {
-          "to": "/comparar-autos-usados-uruguay",
-          "label": "Comparar autos usados"
-        },
-        {
-          "to": "/autos-usados-uruguay/precios",
-          "label": "Autos usados por modelo"
-        },
-        {
-          "to": "/autos-usados-uruguay/preguntas",
-          "label": "Preguntas sobre autos usados"
-        },
-        {
-          "to": "/cuanto-vale-mi-auto-uruguay",
-          "label": "¿Cuánto vale mi auto?"
-        },
-        {
-          "to": "/calculadora-de-patente-uruguay",
-          "label": "Calculadora de patente"
-        },
-        {
-          "to": "/comparativa-tasadores-de-autos-uruguay",
-          "label": "Comparativa de tasadores"
-        },
-        {
-          "to": "/cuanto-vale-mi-moto-uruguay",
-          "label": "¿Cuánto vale mi moto?"
-        },
-        {
-          "to": "/latin-ncap-uruguay",
-          "label": "Latin NCAP: los ensayos"
-        },
-        {
-          "to": "/evolucion-precio-autos-usados-uruguay",
-          "label": "Evolución del precio de los autos"
-        },
-        {
-          "to": "/oportunidades-autos-usados-uruguay",
-          "label": "Oportunidades en autos usados"
-        },
-        {
-          "to": "/autos-chocados-y-con-deuda-uruguay",
-          "label": "Autos chocados y con deuda"
-        },
-        {
-          "to": "/comprar-auto-con-deuda-uruguay",
-          "label": "Comprar un auto con deuda"
-        },
-        {
-          "to": "/vender-mi-auto-uruguay",
-          "label": "Vender mi auto"
-        },
-        {
-          "to": "/cuanto-sale-transferir-un-auto-uruguay",
-          "label": "Cuánto sale transferir un auto"
-        },
-        {
-          "to": "/multas-de-transito-y-patente-uruguay",
-          "label": "Multas y patente"
-        },
-        {
-          "to": "/precio-de-la-nafta-uruguay",
-          "label": "Precio de la nafta"
-        },
-        {
-          "to": "/peajes-uruguay",
-          "label": "Peajes"
-        },
-        {
-          "to": "/precio-del-boleto-montevideo",
-          "label": "Precio del boleto en Montevideo"
-        },
-        {
-          "to": "/llevar-el-auto-a-brasil-o-argentina",
-          "label": "Llevar el auto a Brasil o Argentina"
-        },
-        {
-          "to": "/impuesto-autos-electricos-uruguay",
-          "label": "IMESI a los autos eléctricos"
-        },
-        {
-          "to": "/libreta-de-conducir-uruguay",
-          "label": "Libreta de conducir"
-        },
-        {
-          "to": "/herramientas/calculadora-prestamo",
-          "label": "Calculadora de préstamo"
-        },
-        {
-          "to": "/prestamos-uruguay",
-          "label": "Préstamos en Uruguay"
-        },
-        {
-          "to": "/estafas-uruguay",
-          "label": "Estafas en Uruguay"
-        },
-        {
-          "to": "/seguro-obligatorio-de-auto-uruguay",
-          "label": "Seguro obligatorio (SOA)"
-        },
-        {
-          "to": "/monopatines-electricos-uruguay",
-          "label": "Monopatines eléctricos"
-        },
-        {
-          "to": "/bicicletas-electricas-uruguay",
-          "label": "Bicicletas eléctricas"
-        },
-        {
-          "to": "/motos-usadas-uruguay",
-          "label": "Motos usadas"
-        },
-        {
-          "to": "/cuatriciclos-uruguay",
-          "label": "Cuatriciclos"
-        },
-        {
-          "to": "/motos-usadas-uruguay/mercado",
-          "label": "El mercado de motos usadas"
-        },
-        {
-          "to": "/conviene-auto-moto-o-omnibus-uruguay",
-          "label": "¿Auto, moto u ómnibus?"
-        },
-        {
-          "to": "/mejores-autos-para-revender-uruguay",
-          "label": "Autos para revender"
-        },
-        {
-          "to": "/comparar-autos-electricos-uruguay",
-          "label": "Comparar autos eléctricos"
-        }
+        [
+          "/autos-usados-uruguay",
+          "Autos usados"
+        ],
+        [
+          "/autos-0km-uruguay",
+          "Autos 0 km"
+        ],
+        [
+          "/repuestos-de-autos-uruguay",
+          "Repuestos de autos"
+        ],
+        [
+          "/desarmaderos-de-autos-uruguay",
+          "Desarmaderos de autos"
+        ],
+        [
+          "/mercado-de-autos-usados-uruguay",
+          "El mercado de autos usados"
+        ],
+        [
+          "/que-auto-comprar-uruguay",
+          "¿Qué auto usado comprar?"
+        ],
+        [
+          "/comparar-autos-usados-uruguay",
+          "Comparar autos usados"
+        ],
+        [
+          "/autos-usados-uruguay/precios",
+          "Autos usados por modelo"
+        ],
+        [
+          "/autos-usados-uruguay/preguntas",
+          "Preguntas sobre autos usados"
+        ],
+        [
+          "/cuanto-vale-mi-auto-uruguay",
+          "¿Cuánto vale mi auto?"
+        ],
+        [
+          "/calculadora-de-patente-uruguay",
+          "Calculadora de patente"
+        ],
+        [
+          "/comparativa-tasadores-de-autos-uruguay",
+          "Comparativa de tasadores"
+        ],
+        [
+          "/cuanto-vale-mi-moto-uruguay",
+          "¿Cuánto vale mi moto?"
+        ],
+        [
+          "/latin-ncap-uruguay",
+          "Latin NCAP: los ensayos"
+        ],
+        [
+          "/evolucion-precio-autos-usados-uruguay",
+          "Evolución del precio de los autos"
+        ],
+        [
+          "/oportunidades-autos-usados-uruguay",
+          "Oportunidades en autos usados"
+        ],
+        [
+          "/autos-chocados-y-con-deuda-uruguay",
+          "Autos chocados y con deuda"
+        ],
+        [
+          "/comprar-auto-con-deuda-uruguay",
+          "Comprar un auto con deuda"
+        ],
+        [
+          "/vender-mi-auto-uruguay",
+          "Vender mi auto"
+        ],
+        [
+          "/cuanto-sale-transferir-un-auto-uruguay",
+          "Cuánto sale transferir un auto"
+        ],
+        [
+          "/multas-de-transito-y-patente-uruguay",
+          "Multas y patente"
+        ],
+        [
+          "/precio-de-la-nafta-uruguay",
+          "Precio de la nafta"
+        ],
+        [
+          "/peajes-uruguay",
+          "Peajes"
+        ],
+        [
+          "/precio-del-boleto-montevideo",
+          "Precio del boleto en Montevideo"
+        ],
+        [
+          "/llevar-el-auto-a-brasil-o-argentina",
+          "Llevar el auto a Brasil o Argentina"
+        ],
+        [
+          "/impuesto-autos-electricos-uruguay",
+          "IMESI a los autos eléctricos"
+        ],
+        [
+          "/libreta-de-conducir-uruguay",
+          "Libreta de conducir"
+        ],
+        [
+          "/herramientas/calculadora-prestamo",
+          "Calculadora de préstamo"
+        ],
+        [
+          "/prestamos-uruguay",
+          "Préstamos en Uruguay"
+        ],
+        [
+          "/estafas-uruguay",
+          "Estafas en Uruguay"
+        ],
+        [
+          "/seguro-obligatorio-de-auto-uruguay",
+          "Seguro obligatorio (SOA)"
+        ],
+        [
+          "/monopatines-electricos-uruguay",
+          "Monopatines eléctricos"
+        ],
+        [
+          "/bicicletas-electricas-uruguay",
+          "Bicicletas eléctricas"
+        ],
+        [
+          "/motos-usadas-uruguay",
+          "Motos usadas"
+        ],
+        [
+          "/cuatriciclos-uruguay",
+          "Cuatriciclos"
+        ],
+        [
+          "/motos-usadas-uruguay/mercado",
+          "El mercado de motos usadas"
+        ],
+        [
+          "/conviene-auto-moto-o-omnibus-uruguay",
+          "¿Auto, moto u ómnibus?"
+        ],
+        [
+          "/mejores-autos-para-revender-uruguay",
+          "Autos para revender"
+        ],
+        [
+          "/comparar-autos-electricos-uruguay",
+          "Comparar autos eléctricos"
+        ]
       ],
       "guides": [
         "comprar-auto-0km-o-usado-uruguay",
@@ -1094,18 +1098,18 @@
         "autos-que-no-pagan-patente-uruguay"
       ],
       "terms": [
-        {
-          "slug": "imesi",
-          "term": "IMESI (Impuesto Específico Interno)"
-        },
-        {
-          "slug": "tasa-efectiva-anual",
-          "term": "Tasa Efectiva Anual (TEA)"
-        },
-        {
-          "slug": "arancel-aduanero",
-          "term": "Arancel aduanero (TGA)"
-        }
+        [
+          "imesi",
+          "IMESI (Impuesto Específico Interno)"
+        ],
+        [
+          "tasa-efectiva-anual",
+          "Tasa Efectiva Anual (TEA)"
+        ],
+        [
+          "arancel-aduanero",
+          "Arancel aduanero (TGA)"
+        ]
       ]
     },
     {
@@ -1113,70 +1117,70 @@
       "title": "Deudas y crédito en Uruguay",
       "icon": "mdi-credit-card-clock-outline",
       "resources": [
-        {
-          "to": "/salir-del-clearing",
-          "label": "Salir del Clearing"
-        },
-        {
-          "to": "/saldar-deudas-uruguay",
-          "label": "Saldar deudas"
-        },
-        {
-          "to": "/prestamos-uruguay",
-          "label": "Préstamos en Uruguay"
-        },
-        {
-          "to": "/tarjetas-de-credito-uruguay",
-          "label": "Tarjetas de crédito"
-        },
-        {
-          "to": "/herramientas/calculadora-prestamo",
-          "label": "Calculadora de préstamo"
-        },
-        {
-          "to": "/mejores-prestamos-uruguay",
-          "label": "Mejores préstamos"
-        },
-        {
-          "to": "/prestamo-sin-recibo-de-sueldo-uruguay",
-          "label": "Préstamo sin recibo de sueldo"
-        },
-        {
-          "to": "/prestamos-para-jubilados-uruguay",
-          "label": "Préstamos para jubilados"
-        },
-        {
-          "to": "/ley-de-usura-uruguay",
-          "label": "Ley de usura"
-        },
-        {
-          "to": "/adelanto-de-efectivo-tarjeta-de-credito",
-          "label": "Adelanto de efectivo con tarjeta"
-        },
-        {
-          "to": "/embargo-de-sueldo-uruguay",
-          "label": "Embargo de sueldo"
-        },
-        {
-          "to": "/prescripcion-de-deudas-con-el-estado-uruguay",
-          "label": "Deudas con el Estado"
-        },
-        {
-          "to": "/prescripcion-de-deudas-privadas-uruguay",
-          "label": "Cuándo prescribe una deuda privada"
-        },
-        {
-          "to": "/conviene-comprar-en-cuotas",
-          "label": "¿Cuotas o contado?"
-        },
-        {
-          "to": "/conviene-pagar-todo-con-credito-uruguay",
-          "label": "¿Conviene pagar todo con crédito?"
-        },
-        {
-          "to": "/historial-tasas-prestamos-uruguay",
-          "label": "Historial de tasas de préstamos"
-        }
+        [
+          "/salir-del-clearing",
+          "Salir del Clearing"
+        ],
+        [
+          "/saldar-deudas-uruguay",
+          "Saldar deudas"
+        ],
+        [
+          "/prestamos-uruguay",
+          "Préstamos en Uruguay"
+        ],
+        [
+          "/tarjetas-de-credito-uruguay",
+          "Tarjetas de crédito"
+        ],
+        [
+          "/herramientas/calculadora-prestamo",
+          "Calculadora de préstamo"
+        ],
+        [
+          "/mejores-prestamos-uruguay",
+          "Mejores préstamos"
+        ],
+        [
+          "/prestamo-sin-recibo-de-sueldo-uruguay",
+          "Préstamo sin recibo de sueldo"
+        ],
+        [
+          "/prestamos-para-jubilados-uruguay",
+          "Préstamos para jubilados"
+        ],
+        [
+          "/ley-de-usura-uruguay",
+          "Ley de usura"
+        ],
+        [
+          "/adelanto-de-efectivo-tarjeta-de-credito",
+          "Adelanto de efectivo con tarjeta"
+        ],
+        [
+          "/embargo-de-sueldo-uruguay",
+          "Embargo de sueldo"
+        ],
+        [
+          "/prescripcion-de-deudas-con-el-estado-uruguay",
+          "Deudas con el Estado"
+        ],
+        [
+          "/prescripcion-de-deudas-privadas-uruguay",
+          "Cuándo prescribe una deuda privada"
+        ],
+        [
+          "/conviene-comprar-en-cuotas",
+          "¿Cuotas o contado?"
+        ],
+        [
+          "/conviene-pagar-todo-con-credito-uruguay",
+          "¿Conviene pagar todo con crédito?"
+        ],
+        [
+          "/historial-tasas-prestamos-uruguay",
+          "Historial de tasas de préstamos"
+        ]
       ],
       "guides": [
         "prestamo-a-sola-firma-uruguay",
@@ -1197,18 +1201,18 @@
         "bien-de-familia-uruguay"
       ],
       "terms": [
-        {
-          "slug": "tasa-efectiva-anual",
-          "term": "Tasa Efectiva Anual (TEA)"
-        },
-        {
-          "slug": "tasa-de-interes",
-          "term": "Tasa de interés"
-        },
-        {
-          "slug": "interes-compuesto",
-          "term": "Interés compuesto"
-        }
+        [
+          "tasa-efectiva-anual",
+          "Tasa Efectiva Anual (TEA)"
+        ],
+        [
+          "tasa-de-interes",
+          "Tasa de interés"
+        ],
+        [
+          "interes-compuesto",
+          "Interés compuesto"
+        ]
       ]
     },
     {
@@ -1216,146 +1220,146 @@
       "title": "Sueldo, trabajo e impuestos en Uruguay",
       "icon": "mdi-briefcase-outline",
       "resources": [
-        {
-          "to": "/conseguir-trabajo-uruguay",
-          "label": "Conseguir trabajo"
-        },
-        {
-          "to": "/llamados-publicos-uruguay",
-          "label": "Llamados públicos abiertos"
-        },
-        {
-          "to": "/donde-dejar-el-curriculum-uruguay",
-          "label": "Dónde dejar el currículum"
-        },
-        {
-          "to": "/hacer-curriculum-uruguay",
-          "label": "Hacer el currículum"
-        },
-        {
-          "to": "/programas-de-empleo-uruguay",
-          "label": "Programas de empleo y cursos"
-        },
-        {
-          "to": "/ayuda-si-te-quedas-sin-techo-uruguay",
-          "label": "Si te quedás sin techo"
-        },
-        {
-          "to": "/cuanto-me-tienen-que-pagar-uruguay",
-          "label": "Cuánto me tienen que pagar"
-        },
-        {
-          "to": "/salario-real-uruguay",
-          "label": "Salario real"
-        },
-        {
-          "to": "/herramientas/calculadora-sueldo-liquido",
-          "label": "Calculadora de sueldo líquido"
-        },
-        {
-          "to": "/herramientas/calculadora-irpf",
-          "label": "Calculadora de IRPF"
-        },
-        {
-          "to": "/declaracion-de-irpf-uruguay",
-          "label": "Declaración de IRPF"
-        },
-        {
-          "to": "/credito-fiscal-por-alquiler-uruguay",
-          "label": "Crédito fiscal por alquiler"
-        },
-        {
-          "to": "/devolucion-fonasa-uruguay",
-          "label": "Devolución de FONASA"
-        },
-        {
-          "to": "/cambiar-de-mutualista-uruguay",
-          "label": "Cambiar de mutualista"
-        },
-        {
-          "to": "/fondo-de-solidaridad-uruguay",
-          "label": "Fondo de Solidaridad"
-        },
-        {
-          "to": "/herramientas/calculadora-aguinaldo",
-          "label": "Calculadora de aguinaldo"
-        },
-        {
-          "to": "/herramientas/calculadora-licencia-y-salario-vacacional",
-          "label": "Licencia y salario vacacional"
-        },
-        {
-          "to": "/herramientas/calculadora-subsidio-por-enfermedad",
-          "label": "Subsidio por enfermedad"
-        },
-        {
-          "to": "/seguro-de-paro-uruguay",
-          "label": "Seguro de paro"
-        },
-        {
-          "to": "/denunciar-trabajo-en-negro-uruguay",
-          "label": "Denunciar trabajo en negro"
-        },
-        {
-          "to": "/trabajo-zafral-uruguay",
-          "label": "Trabajo zafral o de temporada"
-        },
-        {
-          "to": "/que-empresa-abrir-uruguay",
-          "label": "Qué empresa abrir"
-        },
-        {
-          "to": "/horas-extras-uruguay",
-          "label": "Horas extras"
-        },
-        {
-          "to": "/teletrabajo-uruguay",
-          "label": "Teletrabajo"
-        },
-        {
-          "to": "/feriados-que-se-corren-uruguay",
-          "label": "Feriados que se corren al lunes"
-        },
-        {
-          "to": "/feriados-2027-uruguay",
-          "label": "Feriados 2027"
-        },
-        {
-          "to": "/cuando-se-cobra-el-aguinaldo-uruguay",
-          "label": "Cuándo se cobra el aguinaldo"
-        },
-        {
-          "to": "/salario-vacacional-uruguay",
-          "label": "Salario vacacional"
-        },
-        {
-          "to": "/indemnizacion-por-despido-uruguay",
-          "label": "Indemnización por despido"
-        },
-        {
-          "to": "/renunciar-al-trabajo-uruguay",
-          "label": "Renunciar al trabajo"
-        },
-        {
-          "to": "/licencias-especiales-uruguay",
-          "label": "Licencias especiales"
-        },
-        {
-          "to": "/licencia-de-la-construccion-uruguay",
-          "label": "Licencia de la construcción"
-        },
-        {
-          "to": "/accidente-de-trabajo-uruguay",
-          "label": "Accidente de trabajo"
-        },
-        {
-          "to": "/trabajo-para-menores-de-edad-uruguay",
-          "label": "Trabajar antes de los 18"
-        },
-        {
-          "to": "/mercado-it-uruguay",
-          "label": "Mercado IT"
-        }
+        [
+          "/conseguir-trabajo-uruguay",
+          "Conseguir trabajo"
+        ],
+        [
+          "/llamados-publicos-uruguay",
+          "Llamados públicos abiertos"
+        ],
+        [
+          "/donde-dejar-el-curriculum-uruguay",
+          "Dónde dejar el currículum"
+        ],
+        [
+          "/hacer-curriculum-uruguay",
+          "Hacer el currículum"
+        ],
+        [
+          "/programas-de-empleo-uruguay",
+          "Programas de empleo y cursos"
+        ],
+        [
+          "/ayuda-si-te-quedas-sin-techo-uruguay",
+          "Si te quedás sin techo"
+        ],
+        [
+          "/cuanto-me-tienen-que-pagar-uruguay",
+          "Cuánto me tienen que pagar"
+        ],
+        [
+          "/salario-real-uruguay",
+          "Salario real"
+        ],
+        [
+          "/herramientas/calculadora-sueldo-liquido",
+          "Calculadora de sueldo líquido"
+        ],
+        [
+          "/herramientas/calculadora-irpf",
+          "Calculadora de IRPF"
+        ],
+        [
+          "/declaracion-de-irpf-uruguay",
+          "Declaración de IRPF"
+        ],
+        [
+          "/credito-fiscal-por-alquiler-uruguay",
+          "Crédito fiscal por alquiler"
+        ],
+        [
+          "/devolucion-fonasa-uruguay",
+          "Devolución de FONASA"
+        ],
+        [
+          "/cambiar-de-mutualista-uruguay",
+          "Cambiar de mutualista"
+        ],
+        [
+          "/fondo-de-solidaridad-uruguay",
+          "Fondo de Solidaridad"
+        ],
+        [
+          "/herramientas/calculadora-aguinaldo",
+          "Calculadora de aguinaldo"
+        ],
+        [
+          "/herramientas/calculadora-licencia-y-salario-vacacional",
+          "Licencia y salario vacacional"
+        ],
+        [
+          "/herramientas/calculadora-subsidio-por-enfermedad",
+          "Subsidio por enfermedad"
+        ],
+        [
+          "/seguro-de-paro-uruguay",
+          "Seguro de paro"
+        ],
+        [
+          "/denunciar-trabajo-en-negro-uruguay",
+          "Denunciar trabajo en negro"
+        ],
+        [
+          "/trabajo-zafral-uruguay",
+          "Trabajo zafral o de temporada"
+        ],
+        [
+          "/que-empresa-abrir-uruguay",
+          "Qué empresa abrir"
+        ],
+        [
+          "/horas-extras-uruguay",
+          "Horas extras"
+        ],
+        [
+          "/teletrabajo-uruguay",
+          "Teletrabajo"
+        ],
+        [
+          "/feriados-que-se-corren-uruguay",
+          "Feriados que se corren al lunes"
+        ],
+        [
+          "/feriados-2027-uruguay",
+          "Feriados 2027"
+        ],
+        [
+          "/cuando-se-cobra-el-aguinaldo-uruguay",
+          "Cuándo se cobra el aguinaldo"
+        ],
+        [
+          "/salario-vacacional-uruguay",
+          "Salario vacacional"
+        ],
+        [
+          "/indemnizacion-por-despido-uruguay",
+          "Indemnización por despido"
+        ],
+        [
+          "/renunciar-al-trabajo-uruguay",
+          "Renunciar al trabajo"
+        ],
+        [
+          "/licencias-especiales-uruguay",
+          "Licencias especiales"
+        ],
+        [
+          "/licencia-de-la-construccion-uruguay",
+          "Licencia de la construcción"
+        ],
+        [
+          "/accidente-de-trabajo-uruguay",
+          "Accidente de trabajo"
+        ],
+        [
+          "/trabajo-para-menores-de-edad-uruguay",
+          "Trabajar antes de los 18"
+        ],
+        [
+          "/mercado-it-uruguay",
+          "Mercado IT"
+        ]
       ],
       "guides": [
         "entender-tu-recibo-de-sueldo-uruguay",
@@ -1384,42 +1388,42 @@
         "pedir-que-me-despidan-uruguay"
       ],
       "terms": [
-        {
-          "slug": "irpf",
-          "term": "IRPF (Impuesto a la Renta de las Personas Físicas)"
-        },
-        {
-          "slug": "irpf-categoria-i",
-          "term": "IRPF Categoría I (rentas de capital)"
-        },
-        {
-          "slug": "irpf-categoria-ii",
-          "term": "IRPF Categoría II (rentas del trabajo)"
-        },
-        {
-          "slug": "iass",
-          "term": "IASS (Impuesto de Asistencia a la Seguridad Social)"
-        },
-        {
-          "slug": "bpc",
-          "term": "BPC (Base de Prestaciones y Contribuciones)"
-        },
-        {
-          "slug": "dgi",
-          "term": "DGI (Dirección General Impositiva)"
-        },
-        {
-          "slug": "irnr",
-          "term": "IRNR (Impuesto a la Renta de los No Residentes)"
-        },
-        {
-          "slug": "residencia-fiscal",
-          "term": "Residencia fiscal"
-        },
-        {
-          "slug": "indice-medio-de-salarios",
-          "term": "Índice Medio de Salarios"
-        }
+        [
+          "irpf",
+          "IRPF (Impuesto a la Renta de las Personas Físicas)"
+        ],
+        [
+          "irpf-categoria-i",
+          "IRPF Categoría I (rentas de capital)"
+        ],
+        [
+          "irpf-categoria-ii",
+          "IRPF Categoría II (rentas del trabajo)"
+        ],
+        [
+          "iass",
+          "IASS (Impuesto de Asistencia a la Seguridad Social)"
+        ],
+        [
+          "bpc",
+          "BPC (Base de Prestaciones y Contribuciones)"
+        ],
+        [
+          "dgi",
+          "DGI (Dirección General Impositiva)"
+        ],
+        [
+          "irnr",
+          "IRNR (Impuesto a la Renta de los No Residentes)"
+        ],
+        [
+          "residencia-fiscal",
+          "Residencia fiscal"
+        ],
+        [
+          "indice-medio-de-salarios",
+          "Índice Medio de Salarios"
+        ]
       ]
     },
     {
@@ -1427,62 +1431,62 @@
       "title": "Derechos y reclamos en Uruguay",
       "icon": "mdi-scale-balance",
       "resources": [
-        {
-          "to": "/a-quien-le-reclamo-uruguay",
-          "label": "A quién le reclamo"
-        },
-        {
-          "to": "/reclamos-a-la-intendencia-por-barrio-uruguay",
-          "label": "Reclamos a la Intendencia por barrio"
-        },
-        {
-          "to": "/compensacion-por-corte-de-luz-uruguay",
-          "label": "Compensación por corte de luz"
-        },
-        {
-          "to": "/defensa-al-consumidor-uruguay",
-          "label": "Defensa del Consumidor"
-        },
-        {
-          "to": "/derechos-consumidor-compras-online",
-          "label": "Derechos en compras online"
-        },
-        {
-          "to": "/reclamar-sin-abogado-uruguay",
-          "label": "Reclamar sin abogado"
-        },
-        {
-          "to": "/estafas-uruguay",
-          "label": "Estafas en Uruguay"
-        },
-        {
-          "to": "/preguntas-economia-personal",
-          "label": "Preguntas verificadas"
-        },
-        {
-          "to": "/tiendas-online-uruguay",
-          "label": "Tiendas online"
-        },
-        {
-          "to": "/ciberlunes-y-black-friday-uruguay",
-          "label": "¿El descuento es real?"
-        },
-        {
-          "to": "/me-cobran-algo-que-no-autorice",
-          "label": "Me cobran algo que no autoricé"
-        },
-        {
-          "to": "/reclamo-sodimac-compra-cancelada",
-          "label": "Sodimac canceló tu compra"
-        },
-        {
-          "to": "/denunciar-ruidos-molestos-uruguay",
-          "label": "Denunciar ruidos molestos"
-        },
-        {
-          "to": "/grabacion-sin-consentimiento-uruguay",
-          "label": "Me grabaron y publicaron el video"
-        }
+        [
+          "/a-quien-le-reclamo-uruguay",
+          "A quién le reclamo"
+        ],
+        [
+          "/reclamos-a-la-intendencia-por-barrio-uruguay",
+          "Reclamos a la Intendencia por barrio"
+        ],
+        [
+          "/compensacion-por-corte-de-luz-uruguay",
+          "Compensación por corte de luz"
+        ],
+        [
+          "/defensa-al-consumidor-uruguay",
+          "Defensa del Consumidor"
+        ],
+        [
+          "/derechos-consumidor-compras-online",
+          "Derechos en compras online"
+        ],
+        [
+          "/reclamar-sin-abogado-uruguay",
+          "Reclamar sin abogado"
+        ],
+        [
+          "/estafas-uruguay",
+          "Estafas en Uruguay"
+        ],
+        [
+          "/preguntas-economia-personal",
+          "Preguntas verificadas"
+        ],
+        [
+          "/tiendas-online-uruguay",
+          "Tiendas online"
+        ],
+        [
+          "/ciberlunes-y-black-friday-uruguay",
+          "¿El descuento es real?"
+        ],
+        [
+          "/me-cobran-algo-que-no-autorice",
+          "Me cobran algo que no autoricé"
+        ],
+        [
+          "/reclamo-sodimac-compra-cancelada",
+          "Sodimac canceló tu compra"
+        ],
+        [
+          "/denunciar-ruidos-molestos-uruguay",
+          "Denunciar ruidos molestos"
+        ],
+        [
+          "/grabacion-sin-consentimiento-uruguay",
+          "Me grabaron y publicaron el video"
+        ]
       ],
       "guides": [
         "me-deben-el-sueldo-uruguay",
@@ -1498,46 +1502,46 @@
       "title": "Ahorrar e invertir en Uruguay",
       "icon": "mdi-chart-line",
       "resources": [
-        {
-          "to": "/inversiones-uruguay",
-          "label": "Dónde invertir en Uruguay"
-        },
-        {
-          "to": "/impuestos-inversiones-uruguay",
-          "label": "Impuestos a las inversiones"
-        },
-        {
-          "to": "/invertir-en-proyectos-uruguayos",
-          "label": "Invertir en proyectos uruguayos"
-        },
-        {
-          "to": "/herramientas/calculadora-plazo-fijo",
-          "label": "Calculadora de plazo fijo"
-        },
-        {
-          "to": "/letras-de-regulacion-monetaria-uruguay",
-          "label": "Letras de Regulación Monetaria"
-        },
-        {
-          "to": "/herramientas/calculadora-impuestos-inversiones",
-          "label": "Calculadora de impuestos a inversiones"
-        },
-        {
-          "to": "/cuenta-remunerada-uruguay",
-          "label": "Cuenta remunerada"
-        },
-        {
-          "to": "/conviene-pasar-dolares-a-pesos-uruguay",
-          "label": "Dólares a pesos para que rindan"
-        },
-        {
-          "to": "/prestamos-p2p-uruguay",
-          "label": "Préstamos P2P"
-        },
-        {
-          "to": "/indicadores",
-          "label": "Indicadores"
-        }
+        [
+          "/inversiones-uruguay",
+          "Dónde invertir en Uruguay"
+        ],
+        [
+          "/impuestos-inversiones-uruguay",
+          "Impuestos a las inversiones"
+        ],
+        [
+          "/invertir-en-proyectos-uruguayos",
+          "Invertir en proyectos uruguayos"
+        ],
+        [
+          "/herramientas/calculadora-plazo-fijo",
+          "Calculadora de plazo fijo"
+        ],
+        [
+          "/letras-de-regulacion-monetaria-uruguay",
+          "Letras de Regulación Monetaria"
+        ],
+        [
+          "/herramientas/calculadora-impuestos-inversiones",
+          "Calculadora de impuestos a inversiones"
+        ],
+        [
+          "/cuenta-remunerada-uruguay",
+          "Cuenta remunerada"
+        ],
+        [
+          "/conviene-pasar-dolares-a-pesos-uruguay",
+          "Dólares a pesos para que rindan"
+        ],
+        [
+          "/prestamos-p2p-uruguay",
+          "Préstamos P2P"
+        ],
+        [
+          "/indicadores",
+          "Indicadores"
+        ]
       ],
       "guides": [
         "como-empezar-a-invertir-uruguay",
@@ -1558,74 +1562,74 @@
         "impuesto-al-patrimonio-uruguay"
       ],
       "terms": [
-        {
-          "slug": "plazo-fijo",
-          "term": "Plazo fijo"
-        },
-        {
-          "slug": "interes-compuesto",
-          "term": "Interés compuesto"
-        },
-        {
-          "slug": "tasa-efectiva-anual",
-          "term": "Tasa Efectiva Anual (TEA)"
-        },
-        {
-          "slug": "tasa-de-interes",
-          "term": "Tasa de interés"
-        },
-        {
-          "slug": "liquidez",
-          "term": "Liquidez"
-        },
-        {
-          "slug": "moneda-refugio",
-          "term": "Moneda refugio"
-        },
-        {
-          "slug": "oro",
-          "term": "Oro"
-        },
-        {
-          "slug": "onza-troy",
-          "term": "Onza troy"
-        },
-        {
-          "slug": "quilate",
-          "term": "Quilate"
-        },
-        {
-          "slug": "criptomoneda",
-          "term": "Criptomoneda"
-        },
-        {
-          "slug": "stablecoin",
-          "term": "Stablecoin"
-        },
-        {
-          "slug": "usdt",
-          "term": "USDT (Tether)"
-        },
-        {
-          "slug": "cobertura-cambiaria",
-          "term": "Cobertura cambiaria (hedge)"
-        },
-        {
-          "slug": "renta-de-fuente-extranjera",
-          "term": "Renta de fuente extranjera"
-        },
-        {
-          "slug": "incremento-patrimonial",
-          "term": "Incremento patrimonial"
-        },
-        {
-          "slug": "step-up-2025",
-          "term": "Step-up al 31/12/2025"
-        },
-        {
-          "slug": "crs",
-          "term": "CRS (intercambio automático de información financiera)"
-        }
+        [
+          "plazo-fijo",
+          "Plazo fijo"
+        ],
+        [
+          "interes-compuesto",
+          "Interés compuesto"
+        ],
+        [
+          "tasa-efectiva-anual",
+          "Tasa Efectiva Anual (TEA)"
+        ],
+        [
+          "tasa-de-interes",
+          "Tasa de interés"
+        ],
+        [
+          "liquidez",
+          "Liquidez"
+        ],
+        [
+          "moneda-refugio",
+          "Moneda refugio"
+        ],
+        [
+          "oro",
+          "Oro"
+        ],
+        [
+          "onza-troy",
+          "Onza troy"
+        ],
+        [
+          "quilate",
+          "Quilate"
+        ],
+        [
+          "criptomoneda",
+          "Criptomoneda"
+        ],
+        [
+          "stablecoin",
+          "Stablecoin"
+        ],
+        [
+          "usdt",
+          "USDT (Tether)"
+        ],
+        [
+          "cobertura-cambiaria",
+          "Cobertura cambiaria (hedge)"
+        ],
+        [
+          "renta-de-fuente-extranjera",
+          "Renta de fuente extranjera"
+        ],
+        [
+          "incremento-patrimonial",
+          "Incremento patrimonial"
+        ],
+        [
+          "step-up-2025",
+          "Step-up al 31/12/2025"
+        ],
+        [
+          "crs",
+          "CRS (intercambio automático de información financiera)"
+        ]
       ]
     },
     {
@@ -1633,142 +1637,142 @@
       "title": "Finanzas personales y jubilación en Uruguay",
       "icon": "mdi-heart-pulse",
       "resources": [
-        {
-          "to": "/salud-financiera",
-          "label": "Salud financiera"
-        },
-        {
-          "to": "/mejores-bancos-uruguay",
-          "label": "Mejores bancos de Uruguay"
-        },
-        {
-          "to": "/apps-economia-uruguay",
-          "label": "Apps de economía"
-        },
-        {
-          "to": "/preguntas-economia-personal",
-          "label": "Preguntas de finanzas personales"
-        },
-        {
-          "to": "/cuando-me-puedo-jubilar-uruguay",
-          "label": "¿Cuándo me puedo jubilar?"
-        },
-        {
-          "to": "/computo-por-hijo-jubilacion-uruguay",
-          "label": "Cómputo por hijo"
-        },
-        {
-          "to": "/iass-uruguay",
-          "label": "IASS: impuesto a las jubilaciones"
-        },
-        {
-          "to": "/reconocer-anos-trabajados-uruguay",
-          "label": "Reconocer años trabajados"
-        },
-        {
-          "to": "/desvincularme-de-la-afap-uruguay",
-          "label": "Desvincularme de una AFAP"
-        },
-        {
-          "to": "/fecha-de-cobro-bps-uruguay",
-          "label": "Fecha de cobro del BPS"
-        },
-        {
-          "to": "/suplemento-solidario-bps",
-          "label": "Suplemento solidario del BPS"
-        },
-        {
-          "to": "/pension-a-la-vejez-uruguay",
-          "label": "Pensión a la vejez"
-        },
-        {
-          "to": "/pension-por-sobrevivencia-uruguay",
-          "label": "Pensión por sobrevivencia"
-        },
-        {
-          "to": "/jubilacion-por-incapacidad-uruguay",
-          "label": "Jubilación por incapacidad"
-        },
-        {
-          "to": "/residenciales-para-adultos-mayores-uruguay",
-          "label": "Residenciales para adultos mayores"
-        },
-        {
-          "to": "/elecciones-bps-2026",
-          "label": "Elecciones del BPS 2026"
-        },
-        {
-          "to": "/estafas-uruguay",
-          "label": "Estafas en Uruguay"
-        },
-        {
-          "to": "/plan-de-vida-uruguay",
-          "label": "Plan de vida por ingreso"
-        },
-        {
-          "to": "/vivir-con-25000-pesos-uruguay",
-          "label": "Vivir con $ 25.000"
-        },
-        {
-          "to": "/vivir-con-el-salario-minimo-uruguay",
-          "label": "Vivir con el salario mínimo"
-        },
-        {
-          "to": "/precios-de-supermercado-uruguay",
-          "label": "Precios de supermercado"
-        },
-        {
-          "to": "/tickets-mutualistas-uruguay",
-          "label": "Tickets y órdenes de mutualistas"
-        },
-        {
-          "to": "/precios-dentista-uruguay",
-          "label": "Precios del dentista"
-        },
-        {
-          "to": "/negocios-uruguay",
-          "label": "Negocios por rubro"
-        },
-        {
-          "to": "/meal-prep-uruguay",
-          "label": "Meal prep"
-        },
-        {
-          "to": "/factura-de-ute-uruguay",
-          "label": "Factura de UTE alta"
-        },
-        {
-          "to": "/paneles-solares-uruguay",
-          "label": "Paneles solares"
-        },
-        {
-          "to": "/paneles-solares-uruguay/equipos",
-          "label": "Precios de equipos solares"
-        },
-        {
-          "to": "/herramientas/calculadora-paneles-solares",
-          "label": "Calculadora de paneles solares"
-        },
-        {
-          "to": "/factura-de-ose-uruguay",
-          "label": "Factura de OSE"
-        },
-        {
-          "to": "/cortes-de-agua-por-barrio-uruguay",
-          "label": "Cortes de agua por barrio"
-        },
-        {
-          "to": "/planes-antel-uruguay",
-          "label": "Planes de Antel"
-        },
-        {
-          "to": "/que-pasa-si-no-pago-antel",
-          "label": "Deuda con Antel"
-        },
-        {
-          "to": "/sillas-escritorio-uruguay",
-          "label": "Sillas de escritorio"
-        }
+        [
+          "/salud-financiera",
+          "Salud financiera"
+        ],
+        [
+          "/mejores-bancos-uruguay",
+          "Mejores bancos de Uruguay"
+        ],
+        [
+          "/apps-economia-uruguay",
+          "Apps de economía"
+        ],
+        [
+          "/preguntas-economia-personal",
+          "Preguntas de finanzas personales"
+        ],
+        [
+          "/cuando-me-puedo-jubilar-uruguay",
+          "¿Cuándo me puedo jubilar?"
+        ],
+        [
+          "/computo-por-hijo-jubilacion-uruguay",
+          "Cómputo por hijo"
+        ],
+        [
+          "/iass-uruguay",
+          "IASS: impuesto a las jubilaciones"
+        ],
+        [
+          "/reconocer-anos-trabajados-uruguay",
+          "Reconocer años trabajados"
+        ],
+        [
+          "/desvincularme-de-la-afap-uruguay",
+          "Desvincularme de una AFAP"
+        ],
+        [
+          "/fecha-de-cobro-bps-uruguay",
+          "Fecha de cobro del BPS"
+        ],
+        [
+          "/suplemento-solidario-bps",
+          "Suplemento solidario del BPS"
+        ],
+        [
+          "/pension-a-la-vejez-uruguay",
+          "Pensión a la vejez"
+        ],
+        [
+          "/pension-por-sobrevivencia-uruguay",
+          "Pensión por sobrevivencia"
+        ],
+        [
+          "/jubilacion-por-incapacidad-uruguay",
+          "Jubilación por incapacidad"
+        ],
+        [
+          "/residenciales-para-adultos-mayores-uruguay",
+          "Residenciales para adultos mayores"
+        ],
+        [
+          "/elecciones-bps-2026",
+          "Elecciones del BPS 2026"
+        ],
+        [
+          "/estafas-uruguay",
+          "Estafas en Uruguay"
+        ],
+        [
+          "/plan-de-vida-uruguay",
+          "Plan de vida por ingreso"
+        ],
+        [
+          "/vivir-con-25000-pesos-uruguay",
+          "Vivir con $ 25.000"
+        ],
+        [
+          "/vivir-con-el-salario-minimo-uruguay",
+          "Vivir con el salario mínimo"
+        ],
+        [
+          "/precios-de-supermercado-uruguay",
+          "Precios de supermercado"
+        ],
+        [
+          "/tickets-mutualistas-uruguay",
+          "Tickets y órdenes de mutualistas"
+        ],
+        [
+          "/precios-dentista-uruguay",
+          "Precios del dentista"
+        ],
+        [
+          "/negocios-uruguay",
+          "Negocios por rubro"
+        ],
+        [
+          "/meal-prep-uruguay",
+          "Meal prep"
+        ],
+        [
+          "/factura-de-ute-uruguay",
+          "Factura de UTE alta"
+        ],
+        [
+          "/paneles-solares-uruguay",
+          "Paneles solares"
+        ],
+        [
+          "/paneles-solares-uruguay/equipos",
+          "Precios de equipos solares"
+        ],
+        [
+          "/herramientas/calculadora-paneles-solares",
+          "Calculadora de paneles solares"
+        ],
+        [
+          "/factura-de-ose-uruguay",
+          "Factura de OSE"
+        ],
+        [
+          "/cortes-de-agua-por-barrio-uruguay",
+          "Cortes de agua por barrio"
+        ],
+        [
+          "/planes-antel-uruguay",
+          "Planes de Antel"
+        ],
+        [
+          "/que-pasa-si-no-pago-antel",
+          "Deuda con Antel"
+        ],
+        [
+          "/sillas-escritorio-uruguay",
+          "Sillas de escritorio"
+        ]
       ],
       "guides": [
         "armar-un-presupuesto-personal-uruguay",
@@ -1796,30 +1800,30 @@
         "conviene-poner-paneles-solares-uruguay"
       ],
       "terms": [
-        {
-          "slug": "iass",
-          "term": "IASS (Impuesto de Asistencia a la Seguridad Social)"
-        },
-        {
-          "slug": "bpc",
-          "term": "BPC (Base de Prestaciones y Contribuciones)"
-        },
-        {
-          "slug": "ui",
-          "term": "UI (Unidad Indexada)"
-        },
-        {
-          "slug": "unidad-reajustable",
-          "term": "UR (Unidad Reajustable)"
-        },
-        {
-          "slug": "interes-compuesto",
-          "term": "Interés compuesto"
-        },
-        {
-          "slug": "inflacion",
-          "term": "Inflación"
-        }
+        [
+          "iass",
+          "IASS (Impuesto de Asistencia a la Seguridad Social)"
+        ],
+        [
+          "bpc",
+          "BPC (Base de Prestaciones y Contribuciones)"
+        ],
+        [
+          "ui",
+          "UI (Unidad Indexada)"
+        ],
+        [
+          "unidad-reajustable",
+          "UR (Unidad Reajustable)"
+        ],
+        [
+          "interes-compuesto",
+          "Interés compuesto"
+        ],
+        [
+          "inflacion",
+          "Inflación"
+        ]
       ]
     },
     {
@@ -1827,66 +1831,66 @@
       "title": "Emprender y tener una empresa en Uruguay",
       "icon": "mdi-rocket-launch-outline",
       "resources": [
-        {
-          "to": "/que-empresa-abrir-uruguay",
-          "label": "Qué empresa abrir"
-        },
-        {
-          "to": "/cuanto-cuesta-un-empleado-uruguay",
-          "label": "Cuánto cuesta un empleado"
-        },
-        {
-          "to": "/facturar-en-monotributo-uruguay",
-          "label": "Facturar en monotributo"
-        },
-        {
-          "to": "/registrar-una-marca-uruguay",
-          "label": "Registrar una marca"
-        },
-        {
-          "to": "/apps-hechas-en-uruguay",
-          "label": "Apps hechas en Uruguay"
-        },
-        {
-          "to": "/juegos-hechos-en-uruguay",
-          "label": "Juegos hechos en Uruguay"
-        },
-        {
-          "to": "/emprendimientos-de-instagram-uruguay",
-          "label": "Emprendimientos de Instagram"
-        },
-        {
-          "to": "/ropa-por-kilo-uruguay",
-          "label": "Ropa por kilo y fardos"
-        },
-        {
-          "to": "/guias/trabajar-para-el-exterior-desde-uruguay",
-          "label": "Trabajar para el exterior"
-        },
-        {
-          "to": "/mejores-bancos-uruguay",
-          "label": "Mejores bancos de Uruguay"
-        },
-        {
-          "to": "/herramientas/calculadora-sueldo-liquido",
-          "label": "Calculadora de sueldo líquido"
-        },
-        {
-          "to": "/contractor-en-uruguay",
-          "label": "Contractor desde Uruguay"
-        },
-        {
-          "to": "/cobrar-en-dolares-gastar-en-pesos",
-          "label": "Cobrar en dólares, gastar en pesos"
-        },
-        {
-          "to": "/incubadoras-de-empresas-uruguay",
-          "label": "Incubadoras de empresas"
-        },
-        {
-          "to": "/ideas-de-negocio-para-retomar-uruguay",
-          "label": "Ideas de negocio para retomar"
-        }
+        [
+          "/que-empresa-abrir-uruguay",
+          "Qué empresa abrir"
+        ],
+        [
+          "/cuanto-cuesta-un-empleado-uruguay",
+          "Cuánto cuesta un empleado"
+        ],
+        [
+          "/facturar-en-monotributo-uruguay",
+          "Facturar en monotributo"
+        ],
+        [
+          "/registrar-una-marca-uruguay",
+          "Registrar una marca"
+        ],
+        [
+          "/apps-hechas-en-uruguay",
+          "Apps hechas en Uruguay"
+        ],
+        [
+          "/juegos-hechos-en-uruguay",
+          "Juegos hechos en Uruguay"
+        ],
+        [
+          "/emprendimientos-de-instagram-uruguay",
+          "Emprendimientos de Instagram"
+        ],
+        [
+          "/ropa-por-kilo-uruguay",
+          "Ropa por kilo y fardos"
+        ],
+        [
+          "/guias/trabajar-para-el-exterior-desde-uruguay",
+          "Trabajar para el exterior"
+        ],
+        [
+          "/mejores-bancos-uruguay",
+          "Mejores bancos de Uruguay"
+        ],
+        [
+          "/herramientas/calculadora-sueldo-liquido",
+          "Calculadora de sueldo líquido"
+        ],
+        [
+          "/contractor-en-uruguay",
+          "Contractor desde Uruguay"
+        ],
+        [
+          "/cobrar-en-dolares-gastar-en-pesos",
+          "Cobrar en dólares, gastar en pesos"
+        ],
+        [
+          "/incubadoras-de-empresas-uruguay",
+          "Incubadoras de empresas"
+        ],
+        [
+          "/ideas-de-negocio-para-retomar-uruguay",
+          "Ideas de negocio para retomar"
+        ]
       ],
       "guides": [
         "monotributo-uruguay-que-es-y-cuando-conviene",
@@ -1897,30 +1901,30 @@
         "vender-por-mercado-libre-uruguay"
       ],
       "terms": [
-        {
-          "slug": "irae",
-          "term": "IRAE (Impuesto a las Rentas de las Actividades Económicas)"
-        },
-        {
-          "slug": "iva",
-          "term": "IVA (Impuesto al Valor Agregado)"
-        },
-        {
-          "slug": "dgi",
-          "term": "DGI (Dirección General Impositiva)"
-        },
-        {
-          "slug": "dividendo-ficto",
-          "term": "Dividendo ficto"
-        },
-        {
-          "slug": "ficto-20",
-          "term": "Ficto del 20%"
-        },
-        {
-          "slug": "bpc",
-          "term": "BPC (Base de Prestaciones y Contribuciones)"
-        }
+        [
+          "irae",
+          "IRAE (Impuesto a las Rentas de las Actividades Económicas)"
+        ],
+        [
+          "iva",
+          "IVA (Impuesto al Valor Agregado)"
+        ],
+        [
+          "dgi",
+          "DGI (Dirección General Impositiva)"
+        ],
+        [
+          "dividendo-ficto",
+          "Dividendo ficto"
+        ],
+        [
+          "ficto-20",
+          "Ficto del 20%"
+        ],
+        [
+          "bpc",
+          "BPC (Base de Prestaciones y Contribuciones)"
+        ]
       ]
     },
     {
@@ -1928,102 +1932,102 @@
       "title": "Bancos, tarjetas y pagos en Uruguay",
       "icon": "mdi-bank-transfer",
       "resources": [
-        {
-          "to": "/comisiones-de-transferencia-uruguay",
-          "label": "Comisiones de transferencia"
-        },
-        {
-          "to": "/cambiar-dolares-itau-prex-uruguay",
-          "label": "Cambiar dólares de Itaú en Prex"
-        },
-        {
-          "to": "/mejores-bancos-uruguay",
-          "label": "Mejores bancos de Uruguay"
-        },
-        {
-          "to": "/tarjetas-de-debito-uruguay",
-          "label": "Tarjetas de débito"
-        },
-        {
-          "to": "/tarjetas-de-credito-uruguay",
-          "label": "Tarjetas de crédito"
-        },
-        {
-          "to": "/tarjetas-sin-recibo-de-sueldo-uruguay",
-          "label": "Tarjetas sin recibo de sueldo"
-        },
-        {
-          "to": "/me-cobran-algo-que-no-autorice",
-          "label": "Me cobran algo que no autoricé"
-        },
-        {
-          "to": "/descuentos-con-tarjeta-uruguay",
-          "label": "Descuentos con tarjeta"
-        },
-        {
-          "to": "/que-banco-tiene-mas-descuentos-uruguay",
-          "label": "¿Qué banco tiene más descuentos?"
-        },
-        {
-          "to": "/cobrar-giro-del-exterior-uruguay",
-          "label": "Cobrar un giro del exterior"
-        },
-        {
-          "to": "/cheques-uruguay",
-          "label": "Cheques"
-        },
-        {
-          "to": "/retirar-efectivo-uruguay",
-          "label": "Retirar efectivo"
-        },
-        {
-          "to": "/limite-de-efectivo-uruguay",
-          "label": "Límite de efectivo"
-        },
-        {
-          "to": "/alternativa-a-bankos-uruguay",
-          "label": "Alternativa a Bankos"
-        },
-        {
-          "to": "/cuanto-vale-una-milla-itau-uruguay",
-          "label": "¿Cuánto vale una milla de Itaú?"
-        },
-        {
-          "to": "/sala-vip-aeropuerto-uruguay",
-          "label": "Sala VIP del aeropuerto"
-        },
-        {
-          "to": "/descuento-de-iva-con-tarjeta-uruguay",
-          "label": "Descuento de IVA con tarjeta"
-        },
-        {
-          "to": "/descuentos-tarjetas-extranjeras-uruguay",
-          "label": "Descuentos con tarjeta extranjera"
-        },
-        {
-          "to": "/pagar-cuentas-con-tarjeta",
-          "label": "Pagar cuentas con tarjeta"
-        },
-        {
-          "to": "/comisiones-mercado-pago-uruguay",
-          "label": "Comisiones de Mercado Pago"
-        },
-        {
-          "to": "/tarjetas-de-socio-uruguay",
-          "label": "Tarjetas de socio"
-        },
-        {
-          "to": "/apps-de-beneficios-uruguay",
-          "label": "Apps y clubes de beneficios"
-        },
-        {
-          "to": "/clonacion-de-tarjetas-uruguay",
-          "label": "Cómo clonan una tarjeta"
-        },
-        {
-          "to": "/comprar-en-dolares-con-tarjeta-uruguay",
-          "label": "Comprar en dólares con tarjeta"
-        }
+        [
+          "/comisiones-de-transferencia-uruguay",
+          "Comisiones de transferencia"
+        ],
+        [
+          "/cambiar-dolares-itau-prex-uruguay",
+          "Cambiar dólares de Itaú en Prex"
+        ],
+        [
+          "/mejores-bancos-uruguay",
+          "Mejores bancos de Uruguay"
+        ],
+        [
+          "/tarjetas-de-debito-uruguay",
+          "Tarjetas de débito"
+        ],
+        [
+          "/tarjetas-de-credito-uruguay",
+          "Tarjetas de crédito"
+        ],
+        [
+          "/tarjetas-sin-recibo-de-sueldo-uruguay",
+          "Tarjetas sin recibo de sueldo"
+        ],
+        [
+          "/me-cobran-algo-que-no-autorice",
+          "Me cobran algo que no autoricé"
+        ],
+        [
+          "/descuentos-con-tarjeta-uruguay",
+          "Descuentos con tarjeta"
+        ],
+        [
+          "/que-banco-tiene-mas-descuentos-uruguay",
+          "¿Qué banco tiene más descuentos?"
+        ],
+        [
+          "/cobrar-giro-del-exterior-uruguay",
+          "Cobrar un giro del exterior"
+        ],
+        [
+          "/cheques-uruguay",
+          "Cheques"
+        ],
+        [
+          "/retirar-efectivo-uruguay",
+          "Retirar efectivo"
+        ],
+        [
+          "/limite-de-efectivo-uruguay",
+          "Límite de efectivo"
+        ],
+        [
+          "/alternativa-a-bankos-uruguay",
+          "Alternativa a Bankos"
+        ],
+        [
+          "/cuanto-vale-una-milla-itau-uruguay",
+          "¿Cuánto vale una milla de Itaú?"
+        ],
+        [
+          "/sala-vip-aeropuerto-uruguay",
+          "Sala VIP del aeropuerto"
+        ],
+        [
+          "/descuento-de-iva-con-tarjeta-uruguay",
+          "Descuento de IVA con tarjeta"
+        ],
+        [
+          "/descuentos-tarjetas-extranjeras-uruguay",
+          "Descuentos con tarjeta extranjera"
+        ],
+        [
+          "/pagar-cuentas-con-tarjeta",
+          "Pagar cuentas con tarjeta"
+        ],
+        [
+          "/comisiones-mercado-pago-uruguay",
+          "Comisiones de Mercado Pago"
+        ],
+        [
+          "/tarjetas-de-socio-uruguay",
+          "Tarjetas de socio"
+        ],
+        [
+          "/apps-de-beneficios-uruguay",
+          "Apps y clubes de beneficios"
+        ],
+        [
+          "/clonacion-de-tarjetas-uruguay",
+          "Cómo clonan una tarjeta"
+        ],
+        [
+          "/comprar-en-dolares-con-tarjeta-uruguay",
+          "Comprar en dólares con tarjeta"
+        ]
       ],
       "guides": [
         "comercio-no-acepta-debito-uruguay",
@@ -2036,30 +2040,30 @@
         "sucursales-itau-con-caja-uruguay"
       ],
       "terms": [
-        {
-          "slug": "caja-de-ahorro",
-          "term": "Caja de ahorro"
-        },
-        {
-          "slug": "transferencia-internacional",
-          "term": "Transferencia internacional (SWIFT)"
-        },
-        {
-          "slug": "remesa",
-          "term": "Remesa"
-        },
-        {
-          "slug": "declaracion-jurada-origen-de-fondos",
-          "term": "Declaración jurada de origen de fondos"
-        },
-        {
-          "slug": "crs",
-          "term": "CRS (intercambio automático de información financiera)"
-        },
-        {
-          "slug": "liquidez",
-          "term": "Liquidez"
-        }
+        [
+          "caja-de-ahorro",
+          "Caja de ahorro"
+        ],
+        [
+          "transferencia-internacional",
+          "Transferencia internacional (SWIFT)"
+        ],
+        [
+          "remesa",
+          "Remesa"
+        ],
+        [
+          "declaracion-jurada-origen-de-fondos",
+          "Declaración jurada de origen de fondos"
+        ],
+        [
+          "crs",
+          "CRS (intercambio automático de información financiera)"
+        ],
+        [
+          "liquidez",
+          "Liquidez"
+        ]
       ]
     },
     {
@@ -2067,82 +2071,82 @@
       "title": "Trámites y documentos en Uruguay",
       "icon": "mdi-file-document-outline",
       "resources": [
-        {
-          "to": "/certificado-de-antecedentes-judiciales-uruguay",
-          "label": "Certificado de antecedentes judiciales"
-        },
-        {
-          "to": "/certificados-bps-uruguay",
-          "label": "Certificados del BPS"
-        },
-        {
-          "to": "/certificado-unico-dgi-uruguay",
-          "label": "Certificado Único de DGI"
-        },
-        {
-          "to": "/cuanto-sale-la-cedula-de-identidad-uruguaya",
-          "label": "Cuánto sale la cédula"
-        },
-        {
-          "to": "/renovar-cedula-de-identidad-uruguay",
-          "label": "Renovar la cédula"
-        },
-        {
-          "to": "/cuanto-sale-el-pasaporte-uruguayo",
-          "label": "Cuánto sale el pasaporte"
-        },
-        {
-          "to": "/cuanto-sale-la-partida-de-nacimiento-uruguay",
-          "label": "Cuánto sale la partida de nacimiento"
-        },
-        {
-          "to": "/apostillar-un-documento-uruguay",
-          "label": "Apostillar un documento"
-        },
-        {
-          "to": "/permiso-de-menor-para-viajar-uruguay",
-          "label": "Permiso de menor para viajar"
-        },
-        {
-          "to": "/mudarme-a-uruguay-residencia",
-          "label": "Mudarse a Uruguay"
-        },
-        {
-          "to": "/libreta-de-conducir-uruguay",
-          "label": "Libreta de conducir"
-        },
-        {
-          "to": "/multa-por-alcohol-al-volante-uruguay",
-          "label": "Multa por manejar con alcohol"
-        },
-        {
-          "to": "/carne-de-salud-uruguay",
-          "label": "Carné de salud"
-        },
-        {
-          "to": "/carne-de-manipulacion-de-alimentos-uruguay",
-          "label": "Carné de manipulación de alimentos"
-        },
-        {
-          "to": "/a-quien-le-reclamo-uruguay",
-          "label": "A quién le reclamo"
-        },
-        {
-          "to": "/apps-utiles-uruguay",
-          "label": "Apps útiles y del Estado"
-        },
-        {
-          "to": "/multa-por-no-votar-uruguay",
-          "label": "Multa por no votar"
-        },
-        {
-          "to": "/becas-para-estudiar-uruguay",
-          "label": "Becas para estudiar"
-        },
-        {
-          "to": "/timbre-profesional-uruguay",
-          "label": "Timbre profesional: precio"
-        }
+        [
+          "/certificado-de-antecedentes-judiciales-uruguay",
+          "Certificado de antecedentes judiciales"
+        ],
+        [
+          "/certificados-bps-uruguay",
+          "Certificados del BPS"
+        ],
+        [
+          "/certificado-unico-dgi-uruguay",
+          "Certificado Único de DGI"
+        ],
+        [
+          "/cuanto-sale-la-cedula-de-identidad-uruguaya",
+          "Cuánto sale la cédula"
+        ],
+        [
+          "/renovar-cedula-de-identidad-uruguay",
+          "Renovar la cédula"
+        ],
+        [
+          "/cuanto-sale-el-pasaporte-uruguayo",
+          "Cuánto sale el pasaporte"
+        ],
+        [
+          "/cuanto-sale-la-partida-de-nacimiento-uruguay",
+          "Cuánto sale la partida de nacimiento"
+        ],
+        [
+          "/apostillar-un-documento-uruguay",
+          "Apostillar un documento"
+        ],
+        [
+          "/permiso-de-menor-para-viajar-uruguay",
+          "Permiso de menor para viajar"
+        ],
+        [
+          "/mudarme-a-uruguay-residencia",
+          "Mudarse a Uruguay"
+        ],
+        [
+          "/libreta-de-conducir-uruguay",
+          "Libreta de conducir"
+        ],
+        [
+          "/multa-por-alcohol-al-volante-uruguay",
+          "Multa por manejar con alcohol"
+        ],
+        [
+          "/carne-de-salud-uruguay",
+          "Carné de salud"
+        ],
+        [
+          "/carne-de-manipulacion-de-alimentos-uruguay",
+          "Carné de manipulación de alimentos"
+        ],
+        [
+          "/a-quien-le-reclamo-uruguay",
+          "A quién le reclamo"
+        ],
+        [
+          "/apps-utiles-uruguay",
+          "Apps útiles y del Estado"
+        ],
+        [
+          "/multa-por-no-votar-uruguay",
+          "Multa por no votar"
+        ],
+        [
+          "/becas-para-estudiar-uruguay",
+          "Becas para estudiar"
+        ],
+        [
+          "/timbre-profesional-uruguay",
+          "Timbre profesional: precio"
+        ]
       ],
       "guides": [
         "ciudadania-legal-uruguaya",
@@ -2154,14 +2158,14 @@
         "credencial-civica-uruguay"
       ],
       "terms": [
-        {
-          "slug": "residencia-fiscal",
-          "term": "Residencia fiscal"
-        },
-        {
-          "slug": "dgi",
-          "term": "DGI (Dirección General Impositiva)"
-        }
+        [
+          "residencia-fiscal",
+          "Residencia fiscal"
+        ],
+        [
+          "dgi",
+          "DGI (Dirección General Impositiva)"
+        ]
       ]
     }
   ]

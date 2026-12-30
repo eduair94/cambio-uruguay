@@ -746,5 +746,23 @@
     "fa": "آزمایش در مراحل اولیه: {tester}",
     "ur": "ابتدائی مراحل میں جانچ: {tester}",
     "he": "בדיקות בשלבים הראשונים: {tester}"
+  },
+  "nav.householdTax": {
+    "fr": "Taxe municipale d'habitation à Montevideo",
+    "it": "Tassa comunale sulla casa a Montevideo",
+    "ca": "Taxa municipal de l'habitatge a Montevideo",
+    "hr": "Komunalna naknada za kućanstva u Montevideu",
+    "sl": "Občinska pristojbina za gospodinjstva v Montevideu",
+    "id": "Retribusi rumah tangga Montevideo",
+    "vi": "Phí đô thị hộ gia đình ở Montevideo",
+    "uk": "Муніципальний збір з домогосподарств у Монтевідео",
+    "ru": "Муниципальный сбор с домохозяйств в Монтевидео",
+    "nl": "Gemeentelijke woonheffing in Montevideo",
+    "th": "ค่าธรรมเนียมเทศบาลสำหรับครัวเรือนในมอนเตวิเดโอ",
+    "fa": "عوارض شهرداری خانوار در مونته‌ویدئو",
+    "lv": "Mājsaimniecību pašvaldības nodeva Montevideo",
+    "ja": "モンテビデオの住民向け市税",
+    "zh": "蒙得维的亚住户市政费",
+    "ko": "몬테비데오 가구 시 부과금"
   }
 }

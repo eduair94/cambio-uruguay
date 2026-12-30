@@ -6755,6 +6755,19 @@
         "seguro de alquiler uruguay"
       ],
       "hypothesis": "Página nueva con trece fichas. El sitio ya explica qué garantías existen y cuánto cuesta la del Estado, pero nadie contesta cuál conviene: en 572 hilos de Reddit es la pregunta que más se repite. Se espera entrar en top 10 para «garantía de alquiler + nombre de la aseguradora» con las fichas y para «mejor garantía de alquiler» con el ranking."
+    },
+    {
+      "id": "tributos-domiciliarios-montevideo-pagina-nueva",
+      "shippedOn": "2026-12-30",
+      "routes": [
+        "/tributos-domiciliarios-montevideo"
+      ],
+      "queries": [
+        "tributos domiciliarios",
+        "tributos domiciliarios montevideo",
+        "tasa general municipal"
+      ],
+      "hypothesis": "Pagina nueva: ninguna pagina propia contestaba 'tributos domiciliarios'; la cuenta solo aparecia nombrada dentro de las de contribucion y alquiler. La Intendencia contesta con una ficha de dos parrafos y su Texto Ordenado. Lo que ninguna junta: que la paga el ocupante, que el duenio responde si el no paga, que la factura de saneamiento es otra cuenta, y cuanto suma la multa por dia de atraso. Exito a 28 dias: indexada y con impresiones propias en esas consultas."
     }
   ]
 }
