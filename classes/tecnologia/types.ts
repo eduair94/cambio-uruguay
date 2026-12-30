@@ -11,7 +11,10 @@ export interface TecnologiaSpecs {
   /** The screen, in inches. */
   pulgadas?: number;
   resolucion?: "fhd" | "qhd" | "4k";
+  /** Largest advertised rate; not necessarily at the highest resolution. */
   hz?: number;
+  /** Each named resolution, with its own rate (null if not established). */
+  modosPantalla?: Partial<Record<"fhd" | "qhd" | "4k", number | null>>;
   panel?: "oled" | "ips" | "va";
   curvo?: true;
   /** Takes a SIM: «Cellular», «LTE», «5G». */

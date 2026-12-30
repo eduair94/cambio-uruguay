@@ -43,7 +43,9 @@ export interface TecnologiaSpecs {
   almacenamientoGb?: number
   pulgadas?: number
   resolucion?: 'fhd' | 'qhd' | '4k'
+  /** Largest advertised rate, not necessarily at the highest resolution. */
   hz?: number
+  modosPantalla?: Partial<Record<'fhd' | 'qhd' | '4k', number | null>>
   panel?: 'oled' | 'ips' | 'va'
   curvo?: true
   celular?: true
@@ -649,8 +651,23 @@ export function tecnologiaMatch(
   if (query.memoria) and.push(inRanges('specs.almacenamientoGb', config.storage, query.memoria))
   if (query.pantalla) and.push(inRanges('specs.pulgadas', config.screen, query.pantalla))
   if (query.cilindrada) and.push(inRanges('specs.cc', config.engine, query.cilindrada))
-  if (query.resolucion) and.push({ 'specs.resolucion': multiFilterMatch(query.resolucion) })
-  if (query.hzMin != null) and.push({ 'specs.hz': { $gte: query.hzMin } })
+  if (query.categoria === 'monitor' && query.resolucion) {
+    const modes: Record<string, unknown>[] = multiFilterList(query.resolucion).map(resolution => ({
+      [`specs.modosPantalla.${resolution}`]:
+        query.hzMin != null ? { $gte: query.hzMin } : { $exists: true },
+    }))
+    // Prior imports have no matched modes. Keep resolution-only results, but never infer a
+    // resolution/rate pair from their independent maximums until the import reparses the title.
+    if (query.hzMin == null)
+      modes.push({
+        'specs.modosPantalla': { $exists: false },
+        'specs.resolucion': multiFilterMatch(query.resolucion),
+      })
+    and.push({ $or: modes })
+  } else {
+    if (query.resolucion) and.push({ 'specs.resolucion': multiFilterMatch(query.resolucion) })
+    if (query.hzMin != null) and.push({ 'specs.hz': { $gte: query.hzMin } })
+  }
   if (query.panel) and.push({ 'specs.panel': multiFilterMatch(query.panel) })
   if (query.curvo) and.push({ 'specs.curvo': true })
   if (query.chip) and.push({ 'specs.celular': true })
@@ -754,9 +771,7 @@ export function tecnologiaFacetSpecs(query: TecnologiaQuery): TecnologiaFacetSpe
     spec('modelo', 'model', 80, 'modelLabel'),
     spec('marca', 'brandKey', 60, 'brand'),
     spec('estado', 'condition', 2),
-    ...(TECNOLOGIA_PAGES[query.categoria].display
-      ? [spec('resolucion', 'specs.resolucion', 3), spec('panel', 'specs.panel', 3)]
-      : []),
+    ...(TECNOLOGIA_PAGES[query.categoria].display ? [spec('panel', 'specs.panel', 3)] : []),
     spec('fuente', 'source', 3),
     // Shops only: the sellers of Mercado Libre and Facebook are hundreds of people.
     spec('vendedor', 'sellerKey', 20, 'sellerName', { fuente: 'tienda' }),
@@ -800,18 +815,18 @@ export function tecnologiaLabelFacet(
     })
 }
 
-type RangeFilter = 'memoria' | 'pantalla' | 'cilindrada'
+type RangeFilter = 'memoria' | 'pantalla' | 'cilindrada' | 'resolucion'
 /** One count per option of the storage, screen and engine filters. */
 export function tecnologiaRangeCounts(
   query: TecnologiaQuery
 ): Array<{ name: RangeFilter; value: string; label: string; match: TecnologiaQuery }> {
   const config = TECNOLOGIA_PAGES[query.categoria]
-  const ranges: Record<RangeFilter, Ranges | undefined> = {
+  const ranges: Record<Exclude<RangeFilter, 'resolucion'>, Ranges | undefined> = {
     memoria: config.storage,
     pantalla: config.screen,
     cilindrada: config.engine,
   }
-  return (Object.keys(ranges) as RangeFilter[]).flatMap(name =>
+  const counts = (Object.keys(ranges) as Array<Exclude<RangeFilter, 'resolucion'>>).flatMap(name =>
     Object.entries(ranges[name] ?? {}).map(([value, { label }]) => ({
       name,
       value,
@@ -819,6 +834,19 @@ export function tecnologiaRangeCounts(
       match: { ...query, [name]: value },
     }))
   )
+  // A dual-mode monitor may contribute once to each resolution. Count the same filter rather
+  // than grouping the row's highest resolution (which would give the wrong Hz-filtered facets).
+  return [
+    ...counts,
+    ...(config.display
+      ? Object.entries(TECNOLOGIA_RESOLUTION_LABEL).map(([value, label]) => ({
+          name: 'resolucion' as const,
+          value,
+          label,
+          match: { ...query, resolucion: value },
+        }))
+      : []),
+  ]
 }
 
 // ── Response ───────────────────────────────────────────────────────────────
@@ -962,10 +990,27 @@ const storageText = (gb: number): string =>
 /** What the title says, in the order one compares a machine. */
 export function tecnologiaSpecChips(row: Pick<TecnologiaPublicListing, 'specs'>): string[] {
   const specs = row.specs ?? {}
+  const modes = Object.entries(specs.modosPantalla ?? {})
+  const display = modes.length
+    ? modes
+        .sort(([a], [b]) => ['4k', 'qhd', 'fhd'].indexOf(a) - ['4k', 'qhd', 'fhd'].indexOf(b))
+        .map(
+          ([resolution, hz]) =>
+            `${TECNOLOGIA_RESOLUTION_LABEL[resolution]}${hz == null ? '' : ` / ${hz} Hz`}`
+        )
+    : specs.resolucion
+      ? [TECNOLOGIA_RESOLUTION_LABEL[specs.resolucion]!]
+      : []
+  // If the title states a higher rate but does not identify its mode, say so explicitly.
+  if (specs.hz && !modes.some(([, hz]) => hz === specs.hz))
+    display.push(
+      specs.resolucion || modes.length
+        ? `${specs.hz} Hz máx. (modo sin confirmar)`
+        : `${specs.hz} Hz`
+    )
   return [
     specs.pulgadas ? `${specs.pulgadas.toLocaleString('es-UY')}″` : '',
-    specs.resolucion ? TECNOLOGIA_RESOLUTION_LABEL[specs.resolucion]! : '',
-    specs.hz ? `${specs.hz} Hz` : '',
+    ...display,
     specs.panel ? TECNOLOGIA_PANEL_LABEL[specs.panel]! : '',
     specs.curvo ? 'Curvo' : '',
     specs.almacenamientoGb ? storageText(specs.almacenamientoGb) : '',

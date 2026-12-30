@@ -425,6 +425,50 @@ function engineCc(title: string): number | null {
   return bare.find((value) => value >= 110 && value <= 1000) ?? null;
 }
 
+/** The resolution and refresh rate have to come from the same advertised mode. */
+function monitorDisplayModes(rawTitle: string): Pick<TecnologiaSpecs, "resolucion" | "hz" | "modosPantalla"> {
+  const title = norm(rawTitle.replace(/\b(\d{2,3})\s*\/\s*(?=\d{2,3}\s*hz\b)/gi, "$1Hz/").replace(/×/g, "x"));
+  type Resolution = NonNullable<TecnologiaSpecs["resolucion"]>;
+  type Token = { kind: "resolution"; value: Resolution } | { kind: "hz"; value: number };
+  const tokens: Token[] = [];
+  // Keep the title's order: «4K 144Hz FHD 288Hz» (or both rates before their resolutions).
+  const pattern = /\b(?:(4k|uhd|2160p?|3840[ x]+2160)|(qhd|wqhd|uwqhd|2k|1440p?|3440(?:[ x]+1440)?|2560[ x]+1440)|(fhd|full ?hd|1080p?|1920[ x]+1080)|(\d{2,3}) ?hz)\b/g;
+  for (const hit of title.matchAll(pattern)) {
+    const token: Token = hit[4]
+      ? { kind: "hz", value: Number(hit[4]) }
+      : { kind: "resolution", value: hit[1] ? "4k" : hit[2] ? "qhd" : "fhd" };
+    // Adjacent synonyms, e.g. «4K UHD», are one resolution, not two modes.
+    const previous = tokens.at(-1);
+    if (previous?.kind === token.kind && previous.value === token.value) continue;
+    tokens.push(token);
+  }
+  const modes: NonNullable<TecnologiaSpecs["modosPantalla"]> = {};
+  const resolutions = tokens.filter((t): t is Extract<Token, { kind: "resolution" }> => t.kind === "resolution");
+  const rates = tokens.filter((t): t is Extract<Token, { kind: "hz" }> => t.kind === "hz");
+  const validRates = rates.map(t => t.value).filter(hz => hz >= 50 && hz <= 600);
+  for (const token of resolutions) modes[token.value] = null;
+  // Pair only a fully alternating, unambiguous sequence. A shared list («4K/FHD 144/288Hz»)
+  // or an unqualified dual rate («4K 180Hz/360Hz») cannot establish either rate at that resolution.
+  const alternating = tokens.length > 0 && tokens.length % 2 === 0 &&
+    tokens.every((t, i) => i === 0 || t.kind !== tokens[i - 1]!.kind) &&
+    new Set(resolutions.map(t => t.value)).size === resolutions.length &&
+    !(resolutions.length === 1 && /\b(?:dual mode|modo dual|doble modo)\b/.test(title));
+  if (alternating) {
+    for (let i = 0; i < tokens.length; i += 2) {
+      const a = tokens[i]!, b = tokens[i + 1]!;
+      const res = a.kind === "resolution" ? a.value : b.value as Resolution;
+      const hz = a.kind === "hz" ? a.value : b.value as number;
+      if (hz >= 50 && hz <= 600) modes[res] = hz;
+    }
+  }
+  const resolution = (["4k", "qhd", "fhd"] as const).find(res => res in modes);
+  return {
+    ...(resolution ? { resolucion: resolution } : {}),
+    ...(validRates.length ? { hz: Math.max(...validRates) } : {}),
+    modosPantalla: modes,
+  };
+}
+
 /** What the title of an advert says about the machine; null when it says nothing. */
 export function tecnologiaSpecs(category: string, rawTitle: string): TecnologiaSpecs | null {
   const title = norm(rawTitle);
@@ -439,16 +483,8 @@ export function tecnologiaSpecs(category: string, rawTitle: string): TecnologiaS
       values.celular = /\b(?:cellular|celular|lte|4g|5g|chip|sim)\b/.test(title.replace(/chip (?:m|a)\d+/g, "")) || null;
       break;
     case "monitor": {
-      const hz = [...title.matchAll(/\b(\d{2,3}) ?hz\b/g)].map((hit) => Number(hit[1]));
       values.pulgadas = inches(title, [14, 65], true);
-      values.resolucion = /\b(?:4k|uhd|2160p?)\b/.test(title)
-        ? "4k"
-        : /\b(?:qhd|wqhd|uwqhd|2k|1440p?|3440)\b/.test(title)
-          ? "qhd"
-          : /\b(?:fhd|full ?hd|1080p?)\b/.test(title)
-            ? "fhd"
-            : null;
-      values.hz = hz.length ? inBand(Math.max(...hz), [50, 600]) : null;
+      Object.assign(values, monitorDisplayModes(rawTitle));
       values.panel = /\boled\b/.test(title) ? "oled" : /\bips\b/.test(title) ? "ips" : /\bva\b/.test(title) ? "va" : null;
       values.curvo = /\b(?:curvo|curved|curva)\b/.test(title) || null;
       break;

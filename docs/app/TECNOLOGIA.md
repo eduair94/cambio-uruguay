@@ -88,3 +88,9 @@ nuevo y usado aparte). `vehicle: true` les da sus propias notas y vecinos.
 
 `npx ts-node sync_tecnologia.ts --dry-run --no-facebook --json=.scratch/tec.json` y, en `app/`,
 `TECNOLOGIA_PREVIEW_FILE=../.scratch/tec.json npm run dev`.
+
+### Modos de pantalla de monitores
+
+En monitores, `specs.hz` conserva el máximo publicado (para buscar sólo Hz); `specs.resolucion` conserva la mayor resolución. No se combinan como si fueran del mismo modo. `specs.modosPantalla` guarda cada resolución que dice el título y sus Hz cuando la pareja es clara; `null` significa que los Hz de esa resolución no se conocen. Ej.: MSI MAG275UPD = 4K/144 Hz y FHD/288 Hz. El filtro combinado, los recuentos por resolución y las alertas usan el mismo modo. La tarjeta distingue los modos y avisa si el máximo no tiene modo confirmado. No se inventa el dato de la ficha.
+
+Tras publicar el cambio, hay que completar una corrida normal de `currency-tecnologia` (incluye la reparación de los monitores antiguos que siguen vigentes). Hasta que se vuelvan a leer/reparar, sus máximos independientes no satisfacen búsquedas combinadas. No se tocan precios, disponibilidad ni `lastSeen` con esa reparación. Verificar el filtro 4K + 240 Hz y el control Samsung G80SH después de refrescar la caché.

@@ -60,7 +60,7 @@ const KINDS: Kind[] = [
     'Monitor Samsung Odyssey G5 27" QHD 165 Hz curvo',
     14_900,
     8_900,
-    { pulgadas: 27, resolucion: 'qhd', hz: 165, curvo: true },
+    { pulgadas: 27, resolucion: 'qhd', hz: 165, modosPantalla: { qhd: 165 }, curvo: true },
   ],
   [
     'monitor',
@@ -71,7 +71,7 @@ const KINDS: Kind[] = [
     'Monitor LG 24" Full HD IPS 100 Hz',
     5_900,
     3_200,
-    { pulgadas: 24, resolucion: 'fhd', hz: 100, panel: 'ips' },
+    { pulgadas: 24, resolucion: 'fhd', hz: 100, modosPantalla: { fhd: 100 }, panel: 'ips' },
   ],
   [
     'smartwatch',
@@ -166,7 +166,7 @@ const META: TecnologiaMetaDoc = {
   freshDays: 3,
 }
 
-async function open(page: Page, path: string, theme: 'light' | 'dark') {
+async function open(page: Page, path: string, theme: 'light' | 'dark', rows = ROWS) {
   const domain = new URL(test.info().project.use.baseURL || 'http://localhost:3311').hostname
   await page.context().addCookies([
     { name: 'lang', value: 'es', domain, path: '/' },
@@ -178,7 +178,7 @@ async function open(page: Page, path: string, theme: 'light' | 'dark') {
     route => {
       const asked = Object.fromEntries(new URL(route.request().url()).searchParams)
       const query = tecnologiaNormalizeQuery(asked, asked.categoria as TecnologiaCategory)
-      return route.fulfill({ json: tecnologiaListInMemory(ROWS, META, query, TODAY) })
+      return route.fulfill({ json: tecnologiaListInMemory(rows, META, query, TODAY) })
     }
   )
   await page.goto('/acerca', { waitUntil: 'domcontentloaded', timeout: 90_000 })
@@ -267,3 +267,38 @@ test('a filter added to a search page stays in its address', async ({ page }) =>
   await expect(page.locator('#tec-resultados')).toContainText('7 avisos', { timeout: 45_000 })
   await expect(page).toHaveURL(/\/smartwatches-uruguay\/apple-watch\?estado=usado/)
 })
+
+for (const width of [360, 1440]) {
+  test(`4K and 240 Hz must be the same monitor mode, ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 })
+    const base = ROWS.find(row => row.category === 'monitor')!
+    const displayRows: TecnologiaPublicListing[] = [
+      {
+        ...base,
+        listingId: 'mode-msi',
+        title: 'MSI MAG 275UPD E14 UHD 144 Hz FHD 288 Hz',
+        specs: { resolucion: '4k', hz: 288, modosPantalla: { '4k': 144, fhd: 288 } },
+      },
+      {
+        ...base,
+        listingId: 'mode-gigabyte',
+        title: 'Gigabyte M27UP 4K 160 Hz FHD 320 Hz',
+        specs: { resolucion: '4k', hz: 320, modosPantalla: { '4k': 160, fhd: 320 } },
+      },
+      {
+        ...base,
+        listingId: 'mode-samsung',
+        title: 'Samsung Odyssey G8 G80SH 4K 240 Hz',
+        specs: { resolucion: '4k', hz: 240, modosPantalla: { '4k': 240 } },
+      },
+    ]
+    await open(page, '/monitores-uruguay?resolucion=4k&hzMin=240', 'light', displayRows)
+    await expect(page.locator('#tec-resultados')).toContainText('1 aviso', { timeout: 45_000 })
+    const cards = page.locator('.cu-listing-card')
+    await expect(cards).toHaveCount(1)
+    await expect(cards.first()).toContainText('Samsung Odyssey G8 G80SH')
+    await expect(cards.first()).toContainText('4K / 240 Hz')
+    await expect(page.getByText('MSI MAG 275UPD E14 UHD 144 Hz FHD 288 Hz')).toHaveCount(0)
+    expect(await fits(page)).toBeLessThanOrEqual(1)
+  })
+}

@@ -43,8 +43,8 @@ describe("tecnología: the model a title names", () => {
 describe("tecnología: what a title says of the machine", () => {
   it.each([
     ["tablet", "iPad Pro 11 Chip M5 Wifi 256gb 12mp Video 4k Negro Espacial", { pulgadas: 11, almacenamientoGb: 256 }],
-    ["monitor", "Monitor Curvo Gamer Gawfolk Gfty985 34 Pulgadas Uwqhd 240hz", { pulgadas: 34, resolucion: "qhd", hz: 240, curvo: true }],
-    ["monitor", "Monitor MSI PRO MAX 241PHW E14 23.8″ 1080p 144Hz IPS", { pulgadas: 23.8, resolucion: "fhd", hz: 144, panel: "ips" }],
+    ["monitor", "Monitor Curvo Gamer Gawfolk Gfty985 34 Pulgadas Uwqhd 240hz", { pulgadas: 34, resolucion: "qhd", hz: 240, modosPantalla: { qhd: 240 }, curvo: true }],
+    ["monitor", "Monitor MSI PRO MAX 241PHW E14 23.8″ 1080p 144Hz IPS", { pulgadas: 23.8, resolucion: "fhd", hz: 144, modosPantalla: { fhd: 144 }, panel: "ips" }],
     ["consola", "Sony Playstation 3 Slim 320 Gb, Color Estándar, Negro", { almacenamientoGb: 320 }],
     ["ereader", "Lector Electrónico Amazon Kindle 2024 16gb Wi-fi Negro", { almacenamientoGb: 16 }],
     ["cuatriciclo", "Kawasaki Kvf 300 271 Cc. 2018 Impecable! - Alta Gama", { cc: 271 }],
@@ -61,5 +61,28 @@ describe("tecnología: what a title says of the machine", () => {
     expect(tecnologiaSpecs("cuatriciclo", "Kawasaki Mule 610 4x4 100% Financiado Sin Interés")).toBeNull();
     expect(tecnologiaSpecs("cuatriciclo", "Honda Reccon 2009")).toBeNull();
     expect(tecnologiaBrand("cuatriciclo", "Arctic Cat Wildcat 1000 4x4 No Can Am Cfmoto Kawasaki")).toBe("Arctic Cat");
+  });
+});
+
+describe("monitores: frecuencia por modo", () => {
+  it.each([
+    ["Monitor Gamer Msi Mag 275upd E14 27 Uhd 144hz Fhd 288hz Ips Negro", { "4k": 144, fhd: 288 }],
+    ["Monitor Gigabyte 27 M27up 4k 160hz Fhd 320hz Dual Mode", { "4k": 160, fhd: 320 }],
+    ["FHD 288 Hz UHD 144 Hz MSI MAG 275UPD", { "4k": 144, fhd: 288 }],
+    ["288 Hz FHD 144 Hz 4K MSI MAG 275UPD", { "4k": 144, fhd: 288 }],
+    ["Samsung Odyssey G8 G80SH 27 4K UHD 240 Hz", { "4k": 240 }],
+    ["Monitor 4K/FHD 144/288Hz", { "4k": null, fhd: null }],
+    ["Monitor Samsung Odyssey G7 27 IPS 4K 180hz/360hz", { "4k": null }],
+    ["Monitor 4K 180/360Hz", { "4k": null }],
+    ["Monitor 4K dual mode 288 Hz", { "4k": null }],
+    ["Monitor 3840×2160 240 Hz", { "4k": 240 }],
+    ["Monitor 4K/FHD", { "4k": null, fhd: null }],
+  ])("%s", (title, modes) => {
+    expect(tecnologiaSpecs("monitor", title)?.modosPantalla).toEqual(modes);
+  });
+  it("does not confuse maximum rate with the 4K mode", () => {
+    expect(tecnologiaSpecs("monitor", "4K 144 Hz FHD 288 Hz")).toMatchObject({
+      resolucion: "4k", hz: 288, modosPantalla: { "4k": 144, fhd: 288 },
+    });
   });
 });
