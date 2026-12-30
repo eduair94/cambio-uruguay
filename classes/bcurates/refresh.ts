@@ -31,9 +31,9 @@ import {
 } from "./table";
 
 /**
- * bcu.gub.uy serves its leaf certificate WITHOUT the intermediates, so Node rejects it with
+ * bcu.gub.uy serves its leaf certificate WITHOUT the intermediate, so Node rejects it with
  * "unable to verify the first certificate" (curl succeeds only because it ships its own bundle).
- * The two missing intermediates are bundled next to this file and ADDED to Node's roots — the
+ * The missing intermediate is bundled next to this file and ADDED to Node's roots — the
  * chain still has to reach a trusted root, so this is not `rejectUnauthorized: false`.
  */
 export function bcuAgent(): https.Agent {

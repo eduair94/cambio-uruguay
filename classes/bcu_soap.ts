@@ -1,5 +1,7 @@
+import axios from "axios";
 import moment from "moment-timezone";
 import * as soap from "soap";
+import { bcuAgent } from "./bcurates/refresh";
 
 /**
  * Client + pure helpers for the BCU "cotizaciones" SOAP web service.
@@ -139,7 +141,11 @@ export async function fetchCotizaciones(
   codes: number[] = BCU_MONEDA_CODES,
   grupo = 0
 ): Promise<BcuQuote[]> {
-  const client = await soap.createClientAsync(COTIZACIONES_WSDL);
+  // The service sends its certificate without the intermediate, like www.bcu.gub.uy (since
+  // 2026-12-30): both the WSDL and the call go through an axios that carries it.
+  const client = await soap.createClientAsync(COTIZACIONES_WSDL, {
+    request: axios.create({ httpsAgent: bcuAgent() }),
+  });
   const [result] = await client.ExecuteAsync({
     Entrada: {
       Moneda: { item: codes },
