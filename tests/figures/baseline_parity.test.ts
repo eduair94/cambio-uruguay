@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import { BASELINE_FIGURES, MINIMUM_WAGE_STEPS } from "../../classes/figures/bands";
 
 const FALLBACK_PATH = path.join(__dirname, "..", "..", "app", "server", "utils", "uyFiguresFallback.ts");
+const SMN_PATH = path.join(__dirname, "..", "..", "app", "utils", "salarioMinimoVigente.ts");
 
 /** Read a `key: 123,` numeric field straight out of the app's unreachable-backend fallback copy. */
 function appFallbackConstant(name: string): number {
@@ -21,11 +22,17 @@ function appFallbackConstant(name: string): number {
   return Number(m[1]);
 }
 
+/** Los tramos del salario mínimo del app, leídos de su fuente. */
+function appMinimumWageSteps(): Array<{ from: string; amount: number }> {
+  const src = fs.readFileSync(SMN_PATH, "utf8");
+  return [...src.matchAll(/desde: '(\d{4}-\d{2}-\d{2})',[^}]*?mensual: (\d+)/g)].map((m) => ({ from: m[1], amount: Number(m[2]) }));
+}
+
 describe("figures baseline parity", () => {
   it("never diverges from the app's unreachable-backend fallback copy", () => {
-    // La base del backend cambia sola con el decreto; la copia del app, a mano: tiene que ser uno de
-    // sus tramos (el aviso de que quedó vieja lo da figuresDrift).
-    expect(MINIMUM_WAGE_STEPS.map((step) => step.amount)).toContain(appFallbackConstant("salarioMinimo"));
+    // El salario mínimo cambia solo por fecha en los dos lados: se compara la escala entera.
+    expect(appMinimumWageSteps()).toEqual(MINIMUM_WAGE_STEPS.map(({ from, amount }) => ({ from, amount })));
+    expect(fs.readFileSync(FALLBACK_PATH, "utf8")).toContain("salarioMinimo: SMN_HOY.vigente.mensual");
     expect(BASELINE_FIGURES.bpc).toBe(appFallbackConstant("bpc"));
     expect(BASELINE_FIGURES.boletoStm).toBe(appFallbackConstant("boletoStm"));
     expect(BASELINE_FIGURES.inflacionAnual).toBe(appFallbackConstant("inflacionAnual"));
