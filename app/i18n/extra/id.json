@@ -1401,6 +1401,7 @@
     "verifySent": "Akun telah dibuat. Verifikasi email Anda untuk menyelesaikan pendaftaran.",
     "tabPassword": "Kata sandi",
     "tabMagic": "Tautan email",
+    "sessionPending": "Sedang melakukan proses masuk…",
     "googlePending": "Menghubungkan ke Google…",
     "googlePendingHint": "Selesaikan di jendela Google. Saat Anda kembali, Anda sudah akan masuk.",
     "showPassword": "Tampilkan kata sandi",

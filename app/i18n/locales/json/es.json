@@ -1401,6 +1401,7 @@
     "verifySent": "Cuenta creada. Verificá tu correo para completar el registro.",
     "tabPassword": "Contraseña",
     "tabMagic": "Enlace por correo",
+    "sessionPending": "Iniciando tu sesión…",
     "googlePending": "Conectando con Google…",
     "googlePendingHint": "Terminá en la ventana de Google. Cuando vuelvas, la sesión queda iniciada sola.",
     "showPassword": "Mostrar contraseña",

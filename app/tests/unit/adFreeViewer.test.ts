@@ -100,7 +100,7 @@ describe('who sees ads', () => {
     expect(dialog).toMatch(/store\.dialogReason === 'ad-free'/)
     expect(dialog).toMatch(/engagementAccount\.signInAdFree/)
     const guest = dialog.indexOf('signInAsGuest')
-    expect(dialog.lastIndexOf('<template v-if="!adFree">', guest)).toBeGreaterThan(-1)
+    expect(dialog.lastIndexOf('<template v-if="!store.dialogReason">', guest)).toBeGreaterThan(-1)
     // The offer and the payment need no account; the sign-in comes after, to activate it.
     expect(source('composables/useAdFreeOffer.ts')).toMatch(/store\.openDialog\('ad-free'\)/)
     expect(source('pages/cuenta/sin-publicidad.vue')).toMatch(/signInThen\(/)

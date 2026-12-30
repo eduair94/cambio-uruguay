@@ -132,6 +132,93 @@ describe('auth store', () => {
     expect(h.sendEmailVerification).toHaveBeenCalledWith(h.currentUser)
   })
 
+  // Reported 2026-12-29: the login button worked while the saved session was still loading, and the
+  // dialog stayed open over the page of a reader already signed in.
+  describe('while a session is on its way', () => {
+    const reader = { uid: 'u1', email: 'a@b.com' }
+
+    it('closes a dialog opened before the saved session came back', () => {
+      const s = useAuthStore()
+      s.restoring = true
+      s.openDialog()
+      expect(s.sessionPending).toBe(true)
+      s.setUser(reader)
+      expect(s.dialogOpen).toBe(false)
+      expect(s.sessionPending).toBe(false)
+    })
+
+    it('gives the form back when a hand-off never answers', () => {
+      vi.useFakeTimers()
+      const s = useAuthStore()
+      s.expectSession('handoffPending')
+      vi.advanceTimersByTime(14_000)
+      expect(s.sessionPending).toBe(true)
+      vi.advanceTimersByTime(1_000)
+      expect(s.sessionPending).toBe(false)
+      vi.useRealTimers()
+    })
+
+    it('closes it also when the SDK failed first and the session came with the retry', () => {
+      const s = useAuthStore()
+      s.setUser(null)
+      s.openDialog()
+      s.setUser(reader)
+      expect(s.dialogOpen).toBe(false)
+    })
+
+    it('gives the form back when there was no session after all', () => {
+      const s = useAuthStore()
+      s.restoring = true
+      s.openDialog()
+      s.setUser(null)
+      expect(s.dialogOpen).toBe(true)
+      expect(s.sessionPending).toBe(false)
+    })
+
+    it('keeps waiting for a hand-off after Firebase first reports signed out', () => {
+      const s = useAuthStore()
+      s.restoring = true
+      s.handoffPending = true
+      s.setUser(null)
+      s.openDialog()
+      expect(s.sessionPending).toBe(true)
+      s.setUser(reader)
+      expect(s.dialogOpen).toBe(false)
+      expect(s.sessionPending).toBe(false)
+    })
+
+    it('shows why the verification e-mail failed instead of closing on the new account', async () => {
+      const s = useAuthStore()
+      h.createUserWithEmailAndPassword.mockImplementationOnce(async () => {
+        s.setUser(reader)
+        return { user: reader }
+      })
+      h.sendEmailVerification.mockRejectedValueOnce({ code: 'auth/too-many-requests' })
+      s.openDialog()
+      await s.register('a@b.com', 'secret')
+      expect(s.dialogOpen).toBe(true)
+      expect(s.error).toBe('auth/too-many-requests')
+      expect(s.registering).toBe(false)
+    })
+
+    it.each(['ad-free', 'account'] as const)('stays for a guest when the step is %s', reason => {
+      const s = useAuthStore()
+      s.restoring = true
+      s.openDialog(reason)
+      s.setUser({ uid: 'g1', isAnonymous: true })
+      expect(s.dialogOpen).toBe(true)
+      expect(s.sessionPending).toBe(false)
+    })
+
+    it('leaves «Cambiar de cuenta» alone when the signed-in user is refreshed', () => {
+      const s = useAuthStore()
+      s.setUser(reader)
+      s.openDialog()
+      s.setUser(reader)
+      expect(s.dialogOpen).toBe(true)
+    })
+  })
+
   it('does not claim logout completed when both device revocation routes failed', async () => {
     vi.stubGlobal('window', {})
     h.currentUser = { getIdToken: vi.fn().mockResolvedValue('id-token') }

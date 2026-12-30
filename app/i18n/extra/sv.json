@@ -1401,6 +1401,7 @@
     "verifySent": "Konto skapat. Verifiera din e-postadress för att slutföra registreringen.",
     "tabPassword": "Lösenord",
     "tabMagic": "E-postlänk",
+    "sessionPending": "Loggar in dig…",
     "googlePending": "Ansluter till Google…",
     "googlePendingHint": "Slutför i Google-fönstret. När du kommer tillbaka är du redan inloggad.",
     "showPassword": "Visa lösenord",

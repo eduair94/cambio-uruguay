@@ -17,6 +17,18 @@
         <p class="auth-pending__hint">{{ $t('auth.googlePendingHint') }}</p>
       </VCardText>
 
+      <!-- The saved session is still loading: no form, and the dialog closes itself when it arrives
+           (stores/auth.ts, setUser). -->
+      <VCardText
+        v-else-if="store.sessionPending"
+        class="auth-pending"
+        role="status"
+        aria-live="polite"
+      >
+        <VProgressCircular indeterminate color="primary" size="40" />
+        <p class="auth-pending__title">{{ $t('auth.sessionPending') }}</p>
+      </VCardText>
+
       <VCardText v-else>
         <!-- Why we ask, when the reader came for something specific: «Quitar anuncios» needs an
              account, and the generic «favorites» line read as if the button had done something
@@ -149,10 +161,10 @@
           {{ errorMessage }}
         </VAlert>
 
-        <!-- Not on the way to removing ads: a guest account lives in this browser only, so the
-             benefit would not reach the reader's other devices and would be lost with the site
-             data. -->
-        <template v-if="!adFree">
+        <!-- Not when the step needs an account. On the way to removing ads, for one: a guest account
+             lives in this browser only, so the benefit would not reach the reader's other devices
+             and would be lost with the site data. -->
+        <template v-if="!store.dialogReason">
           <VDivider class="my-4" />
           <VBtn
             block

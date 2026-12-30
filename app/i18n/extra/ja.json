@@ -1401,6 +1401,7 @@
     "verifySent": "アカウントが作成されました。登録を完了するには、メールアドレスを確認してください。",
     "tabPassword": "パスワード",
     "tabMagic": "メールリンク",
+    "sessionPending": "ログインしています…",
     "googlePending": "Googleに接続中…",
     "googlePendingHint": "Googleのウィンドウで作業を完了してください。戻ってきたら、すでにログイン状態になっています。",
     "showPassword": "パスワードを表示",

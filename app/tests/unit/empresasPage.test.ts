@@ -55,7 +55,7 @@ describe('/empresas', () => {
   it('tiene condiciones con ancla y el botón lleva a la pestaña de claves', () => {
     expect(page).toContain('id="condiciones"')
     expect(page).toContain("query: { tab: 'api' }")
-    expect(page).toContain('openDialog()')
+    expect(page).toContain("openDialog('account')")
   })
 
   it('las tarjetas de /desarrolladores y /publicidad enlazan a /empresas', () => {

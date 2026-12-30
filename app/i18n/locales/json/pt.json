@@ -1383,6 +1383,7 @@
     "verifySent": "Conta criada. Verifique seu e-mail para concluir o cadastro.",
     "tabPassword": "Senha",
     "tabMagic": "Link por e-mail",
+    "sessionPending": "Entrando na sua conta…",
     "googlePending": "Conectando com o Google…",
     "googlePendingHint": "Termine na janela do Google. Quando voltar, a sessão já estará iniciada.",
     "showPassword": "Mostrar senha",

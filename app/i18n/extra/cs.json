@@ -1401,6 +1401,7 @@
     "verifySent": "Účet vytvořen. Pro dokončení registrace ověřte svůj e-mail.",
     "tabPassword": "Heslo",
     "tabMagic": "Odkaz na e-mail",
+    "sessionPending": "Přihlašování…",
     "googlePending": "Připojování ke Googlu…",
     "googlePendingHint": "Dokončete v okně Google. Po návratu budete již přihlášeni.",
     "showPassword": "Zobrazit heslo",

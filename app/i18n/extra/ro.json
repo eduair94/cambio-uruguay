@@ -1401,6 +1401,7 @@
     "verifySent": "Cont creat. Verifică-ți adresa de e-mail pentru a finaliza înregistrarea.",
     "tabPassword": "Parolă",
     "tabMagic": "Legătură prin e-mail",
+    "sessionPending": "Se conectează…",
     "googlePending": "Conectare la Google…",
     "googlePendingHint": "Termină în fereastra Google. Când te întorci, vei fi deja conectat.",
     "showPassword": "Afișează parola",

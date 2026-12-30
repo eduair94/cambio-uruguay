@@ -58,6 +58,7 @@ export default defineNuxtPlugin({
 
     if (ct) {
       let failed = false
+      auth.expectSession('handoffPending')
       loadFirebaseAuth()
         .then(fb => fb.signInWithCustomToken(fb.fbAuth(), ct))
         .catch(() => {
@@ -65,6 +66,7 @@ export default defineNuxtPlugin({
         })
         .finally(() =>
           scrub('ct', () => {
+            auth.handoffPending = false
             if (failed) showError('discord-login-failed')
           })
         )

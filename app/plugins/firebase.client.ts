@@ -48,6 +48,8 @@ export default defineNuxtPlugin({
       // A visitor who never signed in here: the signed-out state Firebase would report anyway
       // (the account stores start signed out, so there is nothing to reset).
       if (!hasSession) return signedOutWithoutSdk()
+      // Firebase may have reported already, when the visitor opened the login dialog meanwhile.
+      if (appliedUid === undefined) store.expectSession('restoring')
       // The SDK chunk did not load: resolve as signed out rather than leave callers waiting.
       return loadFirebaseAuth().then(() => undefined, signedOutWithoutSdk)
     })

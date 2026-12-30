@@ -1401,6 +1401,7 @@
     "verifySent": "Hesap oluşturuldu. Kayıt işlemini tamamlamak için e-postanızı doğrulayın.",
     "tabPassword": "Şifre",
     "tabMagic": "E-posta bağlantısı",
+    "sessionPending": "Giriş işleminiz yapılıyor…",
     "googlePending": "Google'a bağlanılıyor…",
     "googlePendingHint": "Google penceresinde işlemi tamamlayın. Geri döndüğünüzde zaten oturum açmış olacaksınız.",
     "showPassword": "Şifreyi göster",

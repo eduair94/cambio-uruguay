@@ -1,15 +1,17 @@
 <template>
   <!-- Logged out: a real CTA pill. Icon-only until xl, where the desktop nav +
-       search pill finally leave room for the label; icon + label from xl up. -->
+       search pill finally leave room for the label; icon + label from xl up. While a saved session
+       is loading it spins and does nothing: it is about to become the account's avatar. -->
   <VBtn
     v-if="!store.isLoggedIn"
     color="primary"
     variant="flat"
     rounded="pill"
     class="login-btn text-none px-3 px-xl-4"
-    :aria-label="$t('auth.login')"
-    :title="$t('auth.login')"
-    @click="store.openDialog()"
+    :loading="sessionPending"
+    :aria-label="$t(sessionPending ? 'auth.sessionPending' : 'auth.login')"
+    :title="$t(sessionPending ? 'auth.sessionPending' : 'auth.login')"
+    @click="openLogin"
   >
     <VIcon size="20">mdi-account-circle</VIcon>
     <span class="d-none d-xl-inline ml-2">{{ $t('auth.login') }}</span>
@@ -62,6 +64,17 @@ const localePath = useLocalePath()
 const { t, locale } = useI18n()
 const loggingOut = ref(false)
 const logoutFailed = ref(false)
+// Only after mounting: the server never knows about a saved session, and the first client render
+// has to match its HTML.
+const mounted = ref(false)
+onMounted(() => {
+  mounted.value = true
+})
+const sessionPending = computed(() => mounted.value && store.sessionPending)
+function openLogin() {
+  // Vuetify's `loading` stops the pointer, not the Enter key of an already focused button.
+  if (!sessionPending.value) store.openDialog()
+}
 const logoutCopy = computed(() => {
   const messages = {
     es: {
@@ -135,6 +148,7 @@ onMounted(async () => {
     let email = window.localStorage.getItem('cu_magic_email')
     if (!email) email = window.prompt(t('auth.email')) || ''
     if (email) {
+      store.expectSession('handoffPending')
       await signInWithEmailLink(fbAuth(), email, href)
       window.localStorage.removeItem('cu_magic_email')
     }
@@ -148,6 +162,7 @@ onMounted(async () => {
       await router
         .replace({ path: route.path, query: withoutSignInHandoff(route.query), hash: route.hash })
         .catch(() => {})
+      store.handoffPending = false
     }
   }
 })

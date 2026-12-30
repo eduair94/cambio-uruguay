@@ -1192,6 +1192,7 @@
   "auth.verifySent": "3e2b3324",
   "auth.tabPassword": "2cc30838",
   "auth.tabMagic": "cf491b69",
+  "auth.sessionPending": "8c7247a0",
   "auth.googlePending": "db5fda47",
   "auth.googlePendingHint": "6bb1a35c",
   "auth.showPassword": "500e3555",
