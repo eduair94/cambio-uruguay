@@ -22,9 +22,8 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
     </VAlert>
     <LoadError v-else-if="!ready" class="cu-gap-below" @retry="refresh()" />
 
-    <div v-else class="page-free">
+    <div v-else class="page-free" @click="showAnswer">
       <NegocioNichosExplorer
-        ref="explorer"
         class="cu-gap-below"
         :view="view"
         :query="query"
@@ -78,23 +77,19 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
           label="dónde falta cada rubro"
         >
           <template #item.rubro="{ item }">
-            <VBtn
-              variant="text"
-              class="cu-btn-flush"
-              @click="open({ rubro: item.rubro, zona: item.zone })"
-            >
+            <NuxtLink :to="to({ rubro: item.rubro, zona: item.zone })" class="cu-link cu-target">
               {{ rubroOfKey(item.rubro).title }}
-            </VBtn>
+            </NuxtLink>
           </template>
           <template #item.zone="{ item }">
-            <VBtn
+            <NuxtLink
               v-if="rubro"
-              variant="text"
-              class="cu-btn-flush"
-              @click="open({ rubro: item.rubro, zona: item.zone })"
+              :to="to({ rubro: item.rubro, zona: item.zone })"
+              class="cu-link cu-target"
+              translate="no"
             >
-              <span translate="no">{{ nameOf(item) }}</span>
-            </VBtn>
+              {{ nameOf(item) }}
+            </NuxtLink>
             <span v-else translate="no">{{ nameOf(item) }}</span>
           </template>
           <template #item.verdict="{ item }"><NegocioNichosVerdict :cell="item" /></template>
@@ -135,13 +130,7 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
         free
       >
         <RowList>
-          <RowItem
-            v-for="item in sundayZones"
-            :key="item.id"
-            tag="button"
-            type="button"
-            @click="open({ zona: item.id })"
-          >
+          <RowItem v-for="item in sundayZones" :key="item.id" :to="to({ zona: item.id })">
             <span translate="no">{{ item.name }}</span>
             <template #subtitle>
               {{ item.population.toLocaleString('es-UY') }} habitantes
@@ -228,12 +217,15 @@ const tiles = computed(() =>
       })).sort((a, b) => b.gaps - a.gaps)
 )
 
-const explorer = ref<{ show: () => void }>()
 const pick = (next: NichesQuery) => navigateTo({ query: nichesQueryParams(next) })
-/** Desde la tabla: el resultado está arriba. */
-async function open(next: Partial<NichesQuery>) {
-  await pick({ ...query.value, ...next })
-  explorer.value?.show()
+const to = (next: Partial<NichesQuery>) => ({
+  query: nichesQueryParams({ ...query.value, ...next }),
+})
+/** Un enlace a otro rubro o a otra zona deja la página donde está: la respuesta queda arriba. */
+function showAnswer(event: MouseEvent) {
+  const link = (event.target as Element).closest('a')
+  if (!link || link.pathname !== location.pathname || event.ctrlKey || event.metaKey) return
+  document.getElementById('respuesta')?.scrollIntoView({ block: 'start' })
 }
 
 const tableKey = computed(() => (rubro.value ? 'rubro' : zone.value ? 'zona' : 'todo'))

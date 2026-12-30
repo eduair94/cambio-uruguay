@@ -3,7 +3,7 @@
   claros, o lo que se sabe de la zona elegida. Todo lo elegido vive en la dirección: acá sólo se avisa.
 -->
 <template>
-  <section ref="root" class="niches" aria-label="Buscar dónde falta un negocio">
+  <section class="niches" aria-label="Buscar dónde falta un negocio">
     <div class="niches__controls">
       <VSelect
         :model-value="query.rubro || null"
@@ -76,7 +76,7 @@
         </div>
       </div>
 
-      <SurfaceCard stretch class="niches__side">
+      <SurfaceCard id="respuesta" stretch class="niches__side">
         <template v-if="selected">
           <h2 class="cu-section-title">
             <span translate="no">{{ selected.name }}</span>
@@ -148,18 +148,13 @@
             <RowItem
               v-for="cell in best"
               :key="`${cell.rubro} ${cell.zone}`"
-              tag="button"
-              type="button"
+              :to="{ query: nichesQueryParams({ rubro: cell.rubro, zona: cell.zone }) }"
               :icon="rubro ? undefined : rubroOfKey(cell.rubro).icon"
-              @click="pick({ rubro: cell.rubro, zona: cell.zone })"
             >
               <span v-if="!rubro">{{ rubroOfKey(cell.rubro).title }}</span>
               <template v-if="!rubro"> · </template>
               <span translate="no">{{ zones.get(cell.zone)?.name }}</span>
               <template #subtitle><NegocioNichosGapLine :cell="cell" /></template>
-              <template #append>
-                <VIcon icon="mdi-chevron-right" size="20" aria-hidden="true" />
-              </template>
             </RowItem>
           </RowList>
           <p v-else>Hoy no hay ninguna zona con un faltante claro de este rubro.</p>
@@ -177,6 +172,7 @@ import {
   isGap,
   type NicheZoneView,
   type NichesQuery,
+  nichesQueryParams,
   type NichesView,
   premisesLink,
   rubroOfKey,
@@ -200,9 +196,6 @@ const props = defineProps<{
 const emit = defineEmits<{ pick: [query: NichesQuery] }>()
 const localePath = useLocalePath()
 const pick = (next: Partial<NichesQuery>) => emit('pick', { ...props.query, ...next })
-
-const root = ref<HTMLElement>()
-defineExpose({ show: () => root.value?.scrollIntoView({ block: 'start' }) })
 
 const rubro = computed(() => negocioRubro(props.query.rubro))
 const selected = computed(() => props.zones.get(props.query.zona) ?? null)
