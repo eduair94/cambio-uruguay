@@ -55,3 +55,34 @@ bajas:
 
 En InfoCasas, un apartamento de 2 dormitorios a precio de su zona: la mitad sale en unas 9 semanas en
 Pocitos, 12 en Carrasco y 15 en Maldonado. Con el precio 25 % arriba, en Pocitos pasa de 9 a 11.
+
+## Las filas del panel
+
+`sync_property_panel.ts` (pm2 `currency-property-panel`, 14:51 UTC) arma una fila por aviso de casa o
+apartamento con `rows.ts` (sin base de datos) y la guarda con `store.ts`. Colecciones privadas de la APP DB:
+
+| Colección | Qué guarda |
+|---|---|
+| `propertypanelrows` | una fila por aviso: estimación, semanas, inmobiliaria, copias, cambios de precio |
+| `propertypanelagencies` | cada inmobiliaria con sus nombres; se busca por `names.node`, porque `id` puede cambiar |
+| `propertypanelmetas` | `key: "uy"`: conteos, error de las estimaciones y prueba del tiempo |
+| `propertysaledepartures` | viviendas en venta que su portal dio de baja, sin vencimiento |
+
+- **La estimación no se mira a sí misma**: esconde la propia vivienda, sus copias y todo lo de su
+  inmobiliaria. Usa las mismas observaciones que la rentabilidad (`classes/propertyyield/observations.ts`).
+- **Sin estimación**: un aviso sin zona o sin dormitorios, por temporada, en pozo, con la moneda deducida, con
+  pocos parecidos, o que pide tres veces más o menos que ellos (un error de tipeo u otra clase de vivienda).
+- **Venta no tiene semanas todavía.** El registro de bajas empieza ahora, y no ver un aviso no alcanza: de
+  los que dejamos de ver, el portal contestó que 7.885 seguían y 3.904 no. «Dado de baja» no es «vendido».
+- Una corrida con menos del 60 % de los avisos o de las estimaciones de la anterior no escribe y sale con 1.
+
+Medido el 30/12/2026 con `--dry-run` contra producción, 54 s en total (36 s de cálculo):
+
+| | Alquiler | Venta |
+|---|---|---|
+| Avisos | 53.219 | 22.127 |
+| Con estimación | 41.991 | 15.977 |
+| Con semanas | 43.214 | — |
+| Con inmobiliaria | 26.143 | 21.920 |
+| Error mediano, sin ver lo de su inmobiliaria | 12,3 % | 15,0 % |
+| El rango contiene lo que se pide | 82,9 % | 79,3 % |

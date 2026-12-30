@@ -55,10 +55,11 @@ export function settled(row: { advertId: string; source: string; lastSeen: strin
 
 const HOMES = { $in: ["apartamento", "casa"] };
 
-export async function rentalSpells(now: Date): Promise<{ spells: Spell[]; range: { from: number; to: number } }> {
+/** `live`: the ones on offer now, by advert. */
+export async function rentalSpells(now: Date): Promise<{ spells: Spell[]; live: Map<string, Spell>; range: { from: number; to: number } }> {
   const db = appConnection().db!, options = { maxTimeMS: 60_000, batchSize: 5_000 };
   const today = dayOf(now.toISOString()), from = dayOf(DEPARTURES_SINCE);
-  const [departures, live, checks] = await Promise.all([
+  const [departures, homes, checks] = await Promise.all([
     db.collection(RENTAL_DEPARTURES_COLLECTION).find({ propertyType: HOMES, outcome: { $ne: "returned" } }, {
       ...options, projection: { _id: 0, advertId: 1, source: 1, outcome: 1, firstSeen: 1, publishedAt: 1, lastSeen: 1, priceUyu: 1, neighborhood: 1, department: 1, bedrooms: 1, propertyType: 1 },
     }).toArray(),
@@ -83,6 +84,14 @@ export async function rentalSpells(now: Date): Promise<{ spells: Spell[]; range:
     put(advert.advertId, row, { ...row, lastSeen: verdict.lastSeen }, verdict.gone);
   }
   // On offer now wins over an old departure of the same advert.
-  for (const row of live) for (const offer of row.offers ?? []) if (today - dayOf(offer.lastSeen) <= RENTAL_DEPARTURE_DAYS) put(String(offer.listingId), row, offer, false);
-  return { spells: withGaps([...rows.values()]), range: { from, to: today - RENTAL_DEPARTURE_DAYS - 1 } };
+  const onOffer = new Set<string>();
+  for (const row of homes) {
+    for (const offer of row.offers ?? []) {
+      if (today - dayOf(offer.lastSeen) > RENTAL_DEPARTURE_DAYS) continue;
+      put(String(offer.listingId), row, offer, false);
+      onOffer.add(String(offer.listingId));
+    }
+  }
+  const spells = withGaps([...rows.values()]), live = new Map([...rows.keys()].flatMap((id, i) => (onOffer.has(id) ? [[id, spells[i]!] as const] : [])));
+  return { spells, live, range: { from, to: today - RENTAL_DEPARTURE_DAYS - 1 } };
 }
