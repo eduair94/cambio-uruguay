@@ -159,9 +159,7 @@ export function partIdentityOf(specs: ComputerSpecs, title: string): Array<Omit<
     }
   }
   if (kind === "ram" && specs.ramGb && specs.ramType) {
-    const t = norm(title);
-    const sodimm = /\b(sodimm|so-dimm|so dimm|notebook|laptop|portatil)\b/.test(t);
-    const ram = ramSlug(specs.ramType, specs.ramGb, sodimm);
+    const ram = ramSlug(specs.ramType, specs.ramGb, specs.ramSodimm);
     // Sólo tramos exactos: un kit de 12 GB no es la observación del tramo de 16.
     if (ram.scale === 1) out.push({ slug: ram.slug, role: "ram", label: ram.label, facts: { ramType: specs.ramType, gb: specs.ramGb } });
   }
