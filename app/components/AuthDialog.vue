@@ -161,10 +161,10 @@
           {{ errorMessage }}
         </VAlert>
 
-        <!-- Not on the way to removing ads: a guest account lives in this browser only, so the
-             benefit would not reach the reader's other devices and would be lost with the site
-             data. -->
-        <template v-if="!adFree">
+        <!-- Not when the step needs an account. On the way to removing ads, for one: a guest account
+             lives in this browser only, so the benefit would not reach the reader's other devices
+             and would be lost with the site data. -->
+        <template v-if="!store.dialogReason">
           <VDivider class="my-4" />
           <VBtn
             block
