@@ -801,6 +801,8 @@ export const CONTENIDO_PATHS = new Set([
   "/mejores-garantias-de-alquiler-uruguay",
   // 2026-12-30: página nueva, clasificada en el mismo commit que la publica.
   "/tributos-domiciliarios-montevideo",
+  // 2026-12-30: página nueva, clasificada en el mismo commit que la publica.
+  "/donde-abrir-un-negocio-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

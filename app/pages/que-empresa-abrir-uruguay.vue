@@ -35,7 +35,10 @@
       <NuxtLink :to="localePath('/incubadoras-de-empresas-uruguay')"
         >incubadora de empresas</NuxtLink
       >
-      te acompaña antes de que abras la empresa.
+      te acompaña antes de que abras la empresa. Si todavía no sabés qué poner ni en qué lugar, mirá
+      <NuxtLink :to="localePath('/donde-abrir-un-negocio-uruguay')"
+        >qué negocio falta en cada zona</NuxtLink
+      >.
     </p>
 
     <VCard variant="flat" class="section-card pa-4 pa-sm-6 mb-6">

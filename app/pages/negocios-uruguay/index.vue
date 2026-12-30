@@ -28,6 +28,10 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
           Los datos son de Google Maps y del sitio web de cada negocio. No visitamos ninguno, nadie
           paga por estar y aparecer acá no es una recomendación.
         </p>
+        <p>
+          ¿Pensás poner uno? Mirá
+          <NuxtLink :to="localePath(NICHES_PATH)" class="cu-link">dónde falta cada rubro</NuxtLink>.
+        </p>
       </template>
     </PageHead>
 
@@ -95,6 +99,7 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
 
 <script setup lang="ts">
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
+import { NICHES_PATH } from '~/utils/negocioNichos'
 import { NEGOCIOS_PATH, type NegociosHub, negociosRubroPath } from '~/utils/negocios'
 import { NEGOCIOS_HUB_FAQ, NEGOCIOS_NEXT, NEGOCIOS_SOURCES } from '~/utils/negociosContent'
 import { NEGOCIO_RUBROS } from '~/utils/negociosRubros'

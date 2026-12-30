@@ -1740,6 +1740,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Dónde falta cada rubro (/donde-abrir-un-negocio-uruguay): compara lo que dejó currency-negocios con la
+      // gente que vive en cada zona. Sólo lee la base (medio minuto), así que lanzarlo de más no molesta. Va después
+      // de los 45 min de currency-negocios. Needs APP_MONGO_URI.
+      name: "currency-negocios-nichos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_negocios_nichos.js",
+      cron_restart: "24 6 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Productos que te cambian la vida (/productos-que-te-cambian-la-vida-uruguay): lo que nombró
       // r/uruguay en el hilo del 19/11/2026 con su precio de hoy, SÓLO Mercado Libre por el puente
       // :9656 (classes/productosvida/registry.ts). El minuto :13 es el hueco libre del puente

@@ -11,6 +11,7 @@ publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/202
 | `/negocios-uruguay/<rubro>/<zona>` | Lo mismo en un departamento, ciudad o barrio |
 | `/negocios-uruguay/<rubro>/local/<slug>` | Un negocio |
 | `/precios-dentista-uruguay` | Cuánto sale cada tratamiento. Guía aparte, que se mantiene sola: ver «La guía de precios de dentista» |
+| `/donde-abrir-un-negocio-uruguay` | En qué zonas falta cada rubro: `NICHOS_DE_NEGOCIOS.md` |
 
 ## Sumar un rubro
 

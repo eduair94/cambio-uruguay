@@ -2254,6 +2254,11 @@ const hubs: readonly GuideHub[] = [
         description: 'Proyectos que se detuvieron, con puntaje y la primera prueba para cada uno.',
         to: '/ideas-de-negocio-para-retomar-uruguay',
       },
+      {
+        label: 'Dónde abrir un negocio',
+        description: 'Qué rubro falta en cada barrio y ciudad, con mapa y locales en alquiler.',
+        to: '/donde-abrir-un-negocio-uruguay',
+      },
     ],
     terms: ['irae', 'iva', 'dgi', 'dividendo-ficto', 'ficto-20', 'bpc'],
     relatedHubs: ['sueldo-trabajo-e-impuestos-uruguay', 'ahorrar-e-invertir-uruguay'],

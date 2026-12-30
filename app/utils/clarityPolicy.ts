@@ -223,6 +223,7 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/desarmaderos-de-autos-uruguay',
   '/residenciales-para-adultos-mayores-uruguay',
   '/negocios-uruguay',
+  '/donde-abrir-un-negocio-uruguay',
   '/paneles-solares-uruguay',
   '/paneles-solares-uruguay/equipos',
   '/equipar-casa-uruguay/productos',

@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-30',
+    kind: 'nuevo',
+    title: 'Dónde abrir un negocio, por barrio y ciudad',
+    body: 'Elegís qué querés abrir o dónde, y ves en el mapa qué rubro falta: cuántos hay, cuántos tienen las zonas parecidas y cuántos vecinos quedan lejos. También muestra los locales en alquiler de cada zona.',
+    to: '/donde-abrir-un-negocio-uruguay',
+  },
+  {
     date: '2026-12-29',
     kind: 'mejora',
     title: 'Los precios de UTE y OSE de 2027',

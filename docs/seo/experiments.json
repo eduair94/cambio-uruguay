@@ -6768,6 +6768,18 @@
         "tasa general municipal"
       ],
       "hypothesis": "Pagina nueva: ninguna pagina propia contestaba 'tributos domiciliarios'; la cuenta solo aparecia nombrada dentro de las de contribucion y alquiler. La Intendencia contesta con una ficha de dos parrafos y su Texto Ordenado. Lo que ninguna junta: que la paga el ocupante, que el duenio responde si el no paga, que la factura de saneamiento es otra cuenta, y cuanto suma la multa por dia de atraso. Exito a 28 dias: indexada y con impresiones propias en esas consultas."
+    },
+    {
+      "id": "donde-abrir-un-negocio-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-30",
+      "routes": [
+        "/donde-abrir-un-negocio-uruguay"
+      ],
+      "queries": [
+        "donde abrir un negocio en uruguay",
+        "que negocio poner en uruguay"
+      ],
+      "hypothesis": "Pagina nueva con un dato que nadie publica en Uruguay: por barrio y ciudad, cuantos negocios de cada rubro hay contra los que sostienen zonas parecidas. Se espera entrar por 'que negocio poner en Uruguay' y 'negocios rentables en Uruguay', hoy contestadas con listas de ideas sin datos. Se mide a los 28 dias por clics de la pagina."
     }
   ]
 }
