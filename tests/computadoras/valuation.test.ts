@@ -70,6 +70,16 @@ describe("las piezas de una PC", () => {
     const notebookRam = readComputerSpecs({ title: "Memoria Notebook Sodimm Adata Premier 16gb Ddr4 3200 Mhz Cta", mlCategory: "MLU1694" });
     expect(partIdentityOf(notebookRam, "Memoria Notebook Sodimm Adata Premier 16gb Ddr4 3200 Mhz Cta")[0]?.slug).toBe("ram:ddr4-sodimm:16");
   });
+
+  it("la descripción dice que una memoria es de notebook; lo que pide a cambio, no", () => {
+    const slug = (title: string, description: string) => partIdentityOf(readComputerSpecs({ title, description }), title)[0]?.slug;
+    expect(slug("Ddr5 32gb modulos", "Memoria sodimm ddr5 32gb 5600 marca ramaxel\nGarantia 1 año\nPrecio por unidad")).toBe("ram:ddr5-sodimm:32");
+    expect(slug("Memoria ram ddr3 8gb", "Dos memorias ram de laptop ddr3 2x4 gb son 8gb")).toBe("ram:ddr3-sodimm:8");
+    expect(slug("Memoria ram DDR4 16 GB 3200mh", "Permuto por buena fuente o por 16 gb de ram formato laptop…otras cosas tambien")).toBe("ram:ddr4:16");
+    expect(slug("Memoria ram DDR4 16 GB", "Para PC de escritorio, no es sodimm")).toBe("ram:ddr4:16");
+    expect(slug("Memoria ram DDR4 16 GB", "La vendo porque me pasé a una notebook")).toBe("ram:ddr4:16");
+    expect(slug("Memoria ram pc DDR4 16 GB", "También tengo sodimm, consultar")).toBe("ram:ddr4:16");
+  });
 });
 
 describe("la tabla de precios", () => {

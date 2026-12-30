@@ -125,6 +125,20 @@ describe("readOffers", () => {
     expect(slug("Disco SSD Kingston A400 480GB SATA")).toBe("storage:ssd:512");
   });
 
+  it("un disco que nombra NVMe para decir que no lo es, es SATA", () => {
+    const slug = (title: string) => readOffers([input(title, { category: "MLU1672" })], 42).offers[0]?.slug;
+    expect(slug("Megapc 1TB M.2 SATA III 2280 SSD, NOT for NVMe Slots")).toBe("storage:ssd:1000");
+    expect(slug("Disco SSD M.2 1TB SATA no es NVMe")).toBe("storage:ssd:1000");
+    expect(slug("SSD M.2 1TB SATA no compatible con NVMe")).toBe("storage:ssd:1000");
+    expect(slug("SSD 1TB NVMe M.2 no SATA")).toBe("storage:nvme:1000");
+    expect(slug("Unidad Ssd 500 Gb Nvme M.2 2280 Sin Partes Móviles")).toBe("storage:nvme:512");
+  });
+
+  it("una memoria «para notebooks» es SO-DIMM también en plural", () => {
+    const { offers } = readOffers([input("Memoria Ram Samsung 8gb Ddr5 5600mhz Para Notebooks - Pulled", { category: "MLU1694" })], 42);
+    expect(offers[0]).toMatchObject({ slug: "ram:ddr5-sodimm:8", facts: { sodimm: true } });
+  });
+
   it("la potencia de una fuente también va en su modelo, y nunca dentro de un código más largo", () => {
     const watts = (title: string) => readOffers([input(title, { category: "MLU1695" })], 42).offers[0]?.facts.watts ?? null;
     expect(watts("FUENTE 80 PLUS UD850GM GOLD")).toBe(850);

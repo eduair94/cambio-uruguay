@@ -142,13 +142,36 @@ describe("a qué modelo le toca", () => {
 });
 
 describe("lo guardado", () => {
-  const row = (over: Partial<AbroadPrice>): AbroadPrice => ({ slug: "cpu:a", role: "cpu", label: "A", store: "amazon", condition: "new", usd: 100, medianUsd: 110, n: 5, title: "A", url: "https://x", image: null, day: DAY, ...over });
+  const row = (over: Partial<AbroadPrice>): AbroadPrice => ({ slug: "cpu:i5-12400f", role: "cpu", label: "A", store: "amazon", condition: "new", usd: 100, medianUsd: 110, n: 5, title: "Intel Core i5-12400F", url: "https://x", image: null, day: DAY, ...over });
 
   it("lo del día pisa, una muestra más chica del mismo día no, y lo vencido sale", () => {
     expect(mergeAbroad([row({ day: "2026-12-20", usd: 90 })], [row({ n: 2 })], NOW)[0]!.usd).toBe(100);
     expect(mergeAbroad([row({ usd: 90 })], [row({ n: 2 })], NOW)[0]!.usd).toBe(90);
     const old = new Date(NOW.getTime() - (ABROAD_KEEP_DAYS + 1) * 86_400_000).toISOString().slice(0, 10);
     expect(mergeAbroad([row({ day: old })], [], NOW)).toEqual([]);
+  });
+
+  it("lo guardado que hoy se lee como otra pieza sale sin esperar la relectura", () => {
+    const sata = row({ slug: "storage:nvme:1000", role: "storage", title: "Megapc 1TB M.2 SATA III 2280 SSD, NOT for NVMe Slots" });
+    const nvme = row({ slug: "storage:nvme:1000", role: "storage", store: "other", title: "Patriot P300 1TB NVMe SSD M.2" });
+    expect(mergeAbroad([sata, nvme], [], NOW)).toEqual([nvme]);
+  });
+
+  it("lo que se leyó bien sigue estando en la corrida siguiente, aunque el título original dijera «Desktop Processor»", () => {
+    const read = readAbroadResults(
+      [
+        amazon("Core i5-12400F Desktop Processor 18M Cache, up to 4.40 GHz", 150),
+        amazon("Core i5 [12th Gen] i5-12400F Hexa-core [6 Core] 2.50 GHz Processor - OEM Pack", 144),
+        amazon("Patriot P300 1TB NVMe SSD M.2", 136),
+        amazon("ADATA Legend 710 1TB NVMe SSD M.2", 148),
+        amazon("ZOTAC Gaming GeForce RTX 3060 Twin Edge OC Graphics Card", 420),
+        amazon("Gigabyte GeForce RTX 3060 WINDFORCE OC Graphics Card", 400),
+      ],
+      "amazon", DAY, labels
+    );
+    expect(read.map((price) => price.slug).sort()).toEqual(["cpu:i5-12400f", "gpu:rtx-3060", "storage:nvme:1000"]);
+    const bySlug = (rows: AbroadPrice[]) => [...rows].sort((a, b) => a.slug.localeCompare(b.slug));
+    expect(bySlug(mergeAbroad(read, [], NOW))).toEqual(bySlug(read));
   });
 });
 

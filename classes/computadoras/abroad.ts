@@ -11,6 +11,8 @@
 //
 // Puro: sin red y sin base. Lo corre `sync_computadoras_eeuu.ts`.
 import { readOffers, type OfferInput } from "./offers";
+import { partIdentityOf } from "./parts";
+import { readComputerSpecs } from "./specs";
 import { median, norm, round } from "./text";
 import type { AbroadPrice, AbroadTask, AbroadTasks, BuildGrid, PartOffer, PartRole } from "./types";
 
@@ -231,11 +233,14 @@ export function credibleAbroad(prices: readonly AbroadPrice[], offers: ReadonlyA
   return prices.filter((price) => price.usd >= (cheapest.get(price.slug) ?? 0) * LOCAL_FLOOR_SHARE);
 }
 
-/** Lo nuevo pisa lo guardado de la misma clave si es de un día posterior o tiene más muestra; lo vencido sale. */
+/** ¿El título guardado sigue siendo de ese modelo con las reglas de hoy? Si no, un aviso mal leído dura hasta la relectura. */
+const stillThatPart = ({ slug, title }: AbroadPrice): boolean => partIdentityOf(readComputerSpecs({ title }), title).some((identity) => identity.slug === slug);
+
+/** Lo nuevo pisa lo guardado de la misma clave si es de un día posterior o tiene más muestra; lo vencido y lo mal leído salen. */
 export function mergeAbroad(stored: readonly AbroadPrice[], read: readonly AbroadPrice[], now: Date): AbroadPrice[] {
   const cut = new Date(now.getTime() - ABROAD_KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
   const out = new Map<string, AbroadPrice>();
-  for (const row of [...stored, ...read]) {
+  for (const row of [...stored.filter(stillThatPart), ...read]) {
     if (row.day < cut) continue;
     const key = `${row.slug}|${row.store}|${row.condition}`;
     const before = out.get(key);
