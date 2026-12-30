@@ -10,7 +10,7 @@ let L: any
 function openGroup() {
   const container = document.createElement('div')
   document.body.appendChild(container)
-  const map = L.map(container).setView([-34.9, -56.16], 12)
+  const map = L.map(container, { maxZoom: 18 }).setView([-34.9, -56.16], 12)
   const group = L.markerClusterGroup({ ...CLUSTER_LOADING })
   map.addLayer(group)
   return group
