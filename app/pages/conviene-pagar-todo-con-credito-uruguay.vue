@@ -72,7 +72,7 @@
           <div class="versus-num">{{ fmtNum(gainPctOfSpend) }}&nbsp;%</div>
           <p class="versus-txt">
             del gasto, por dejarlo rindiendo {{ fmtPlain(floatDays) }} días a
-            {{ fmtNum(ratePct) }}&nbsp;% anual. Es el promedio del ciclo, no el plazo del
+            {{ fmtNum(tasaUsada) }}&nbsp;% anual. Es el promedio del ciclo, no el plazo del
             vencimiento: la compra del día 1 espera casi un ciclo más que la del último.
           </p>
         </div>
@@ -214,7 +214,9 @@
             <tr v-if="general.discountForgoneUyu + gastro.discountForgoneUyu > 0">
               <td>
                 Descuentos que perdés
-                <span class="muted">({{ fmtNum(lostDiscountPct) }}&nbsp;% del gasto)</span>
+                <span class="muted"
+                  >({{ fmtNum(nonNegative(lostDiscountPct)) }}&nbsp;% del gasto)</span
+                >
               </td>
               <td class="cu-num neg">
                 − $&nbsp;{{ fmtPesos(general.discountForgoneUyu + gastro.discountForgoneUyu) }}
@@ -432,6 +434,7 @@ import {
   getFloatRoute,
 } from '~/utils/floatStrategy'
 import { BIND_FEE_CAP_PCT, TPM_PCT } from '~/utils/yieldAccounts'
+import { nonNegative } from '~/utils/calculators'
 
 const localePath = useLocalePath()
 
@@ -447,6 +450,8 @@ const lostDiscountPct = ref<number>(0)
 const cycleDays = ref<number>(30)
 const graceDays = ref<number>(10)
 const ratePct = ref<number>(TPM_PCT)
+/** La tasa de la cuenta y de los textos: una cuenta que rinde no tiene tasa negativa. */
+const tasaUsada = computed(() => nonNegative(ratePct.value))
 const feePct = ref<number>(0)
 const routeId = ref<(typeof FLOAT_ROUTES)[number]['id']>('prex-itau')
 
@@ -473,7 +478,7 @@ const general = computed(() =>
     monthlySpendUyu: spendGeneral.value,
     regime: 'general',
     cycle: cycle.value,
-    annualRatePct: ratePct.value || 0,
+    annualRatePct: tasaUsada.value,
     feeAnnualPct: feePct.value || 0,
     lostDiscountPct: lostDiscountPct.value || 0,
   })
@@ -484,7 +489,7 @@ const gastro = computed(() =>
     monthlySpendUyu: spendGastro.value,
     regime: 'gastronomia',
     cycle: cycle.value,
-    annualRatePct: ratePct.value || 0,
+    annualRatePct: tasaUsada.value,
     feeAnnualPct: feePct.value || 0,
     lostDiscountPct: lostDiscountPct.value || 0,
   })
@@ -500,7 +505,7 @@ const gainPctOfSpend = computed(() => {
     monthlySpendUyu: spend,
     regime: 'sin-iva',
     cycle: cycle.value,
-    annualRatePct: ratePct.value || 0,
+    annualRatePct: tasaUsada.value,
     feeAnnualPct: feePct.value || 0,
   })
   return (r.floatGainUyu / spend) * 100
@@ -513,7 +518,7 @@ const breakEvenGeneralDays = computed(() => {
     monthlySpendUyu: spend,
     regime: 'general',
     cycle: cycle.value,
-    annualRatePct: ratePct.value || 0,
+    annualRatePct: tasaUsada.value,
     feeAnnualPct: feePct.value || 0,
   })
   return r.breakEvenDays ?? 0

@@ -395,8 +395,8 @@
           </div>
           <p class="text-caption text-grey-lighten-1 mb-1">
             Tarifa de referencia por courier (Miami → Uruguay) sobre los
-            <strong>{{ weightKg || 0 }} kg</strong> que declaraste arriba. Ajustá el valor por kg al
-            de tu courier; el resultado completa el flete.
+            <strong>{{ nonNegative(weightKg) }} kg</strong> que declaraste arriba. Ajustá el valor
+            por kg al de tu courier; el resultado completa el flete.
           </p>
           <p class="text-caption text-grey-lighten-1 mb-3">
             El flete es un costo aparte: <strong>no paga IVA</strong> y se suma al total.
@@ -834,6 +834,7 @@ import {
 } from '~/utils/importProductTypes'
 import { ESTIMATOR_COURIERS, shippingCostUsd, type Courier } from '~/utils/courierShipping'
 import { formatUSD } from '~/utils/format'
+import { nonNegative } from '~/utils/calculators'
 
 const regime = ref<'courier' | 'general'>('courier')
 const origin = ref<'usa' | 'other'>('usa')

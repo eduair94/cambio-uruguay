@@ -158,8 +158,8 @@
               {{ pesos(Math.abs(lot.profitUyu)) }}
             </p>
             <p class="text-body-2 text-medium-emphasis mb-4">
-              Vendiendo {{ lot.sold }} de {{ Math.floor(garments || 0) }} prendas a
-              {{ pesos(avgPrice || 0) }}: entran {{ pesos(lot.revenueUyu)
+              Vendiendo {{ lot.sold }} de {{ Math.floor(nonNegative(garments)) }} prendas a
+              {{ pesos(nonNegative(avgPrice)) }}: entran {{ pesos(lot.revenueUyu)
               }}<template v-if="lot.feesUyu > 0"
                 >, el canal se queda {{ pesos(lot.feesUyu) }}</template
               >.
@@ -639,6 +639,7 @@
 </template>
 
 <script setup lang="ts">
+import { nonNegative } from '~/utils/calculators'
 import { VSlider } from 'vuetify/components'
 import {
   PERSONA_FISICA_MAX_DUA_PER_YEAR,

@@ -132,6 +132,7 @@
             v-model.number="dias"
             type="number"
             min="1"
+            :max="DIAS_MAX"
             step="1"
             label="Días hasta que pagás"
             suffix="días"
@@ -162,7 +163,7 @@
       <VDivider class="my-4" />
 
       <p v-if="!completo" class="text-body-1 mb-0" data-testid="falta-dato">
-        Poné cuánto sacás y en cuántos días lo pagás para ver lo que te cuesta.
+        Poné cuánto sacás y en cuántos días lo pagás (hasta 10 años) para ver lo que te cuesta.
       </p>
       <VRow v-else dense>
         <VCol cols="12" md="7">
@@ -899,7 +900,11 @@ const monto = ref<number | null>(20_000)
 const dias = ref(30)
 
 /** Un monto o un plazo vacío no cuesta $ 0: no hay cuenta que mostrar. */
-const completo = computed(() => Number(monto.value) > 0 && Number(dias.value) > 0)
+/** Diez años: con un plazo de miles de años el interés compuesto daba «$ Infinity». */
+const DIAS_MAX = 3650
+const completo = computed(
+  () => Number(monto.value) > 0 && Number(dias.value) > 0 && Number(dias.value) <= DIAS_MAX
+)
 
 const issuerSelectItems = ISSUERS.map(i => ({ title: i.name, value: i.id }))
 const selectedIssuer = computed(

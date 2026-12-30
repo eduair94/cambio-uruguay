@@ -87,6 +87,7 @@ import { computed, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch 
 import type { BranchFieldSources } from '~/utils/branchCorrections'
 import { localityAndDept } from '~/utils/branchLocality'
 import { MAP_TILE_REFERRER_POLICY, MAP_TILE_URL_FALLBACK } from '~/utils/mapTiles'
+import { CLUSTER_LOADING, fillCluster } from '~/utils/clusterFill'
 import { mapContainerAvailable } from '~/utils/mapContainer'
 import { boundsWithin, type GeoBox, type MapView } from '~/utils/mapFit'
 import { placeZones, type MapBox, type MapObstacle } from '~/utils/mapZones'
@@ -659,7 +660,7 @@ async function init() {
   }).addTo(map)
 
   cluster = (L as any).markerClusterGroup({
-    chunkedLoading: true,
+    ...CLUSTER_LOADING,
     maxClusterRadius: props.clusterRadius,
     iconCreateFunction: props.clusterTone === 'brand' ? brandClusterIcon : defaultClusterIcon,
   })
@@ -676,7 +677,7 @@ async function init() {
   renderMarkers()
   renderZones()
 
-  cashCluster = (L as any).markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 60 })
+  cashCluster = (L as any).markerClusterGroup({ ...CLUSTER_LOADING, maxClusterRadius: 60 })
   map.addLayer(cashCluster)
   renderCashPoints()
 
@@ -924,18 +925,18 @@ function cashPopup(p: CashPoint): string {
 
 function renderCashPoints() {
   if (!cashCluster) return
-  cashCluster.clearLayers()
-  for (const p of props.cashPoints || []) {
+  const markers = (props.cashPoints || []).map(p => {
     const label = p.name || p.label
     const m = L.marker([p.lat, p.lng], { icon: cashIcon(p), title: label, alt: label })
     if (props.popups) m.bindPopup(cashPopup(p))
-    cashCluster.addLayer(m)
-  }
+    return m
+  })
+  fillCluster(cashCluster, markers)
 }
 
 function renderMarkers() {
   if (!cluster) return
-  cluster.clearLayers()
+  const markers: any[] = []
   markersById.clear()
   branchById.clear()
   const popup = props.popupFor || defaultPopup
@@ -957,8 +958,9 @@ function renderMarkers() {
     m.on('mouseout', () => emit('marker-hover', null))
     markersById.set(b.id, m)
     branchById.set(b.id, b)
-    cluster.addLayer(m)
+    markers.push(m)
   }
+  fillCluster(cluster, markers)
   currentHighlightId = props.highlightId ?? null
   hoverElement = null
   fitOnce()

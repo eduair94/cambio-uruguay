@@ -120,7 +120,11 @@ test('el servidor contesta 200 con la lista o diciendo que no hay lectura', asyn
     html.includes('Todavía no tenemos una lectura del registro') ||
       html.includes('Todos los habilitados')
   ).toBe(true)
-  expect(html).not.toMatch(/NaN|undefined habilitados/)
+  // Sólo el texto que se lee: el nombre de un archivo del build puede traer «NaN» por casualidad
+  // (`/_nuxt/BFEngNaN.js` puso en rojo la corrida del 30/12/2026).
+  const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ')
+  expect(visible).toContain('Casas de cambio habilitadas por el BCU')
+  expect(visible).not.toMatch(/NaN|undefined habilitados/)
   expect(html).toContain('emp_Serv_Fin_Lst.aspx')
 })
 

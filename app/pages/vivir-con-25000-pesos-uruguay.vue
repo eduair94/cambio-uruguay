@@ -873,6 +873,7 @@
 </template>
 
 <script setup lang="ts">
+import { nonNegative } from '~/utils/calculators'
 import {
   BOARD_CENSUS,
   BOARD_EXAMPLES,
@@ -924,6 +925,8 @@ const salida = ref(18)
 const corteMin = ref(60)
 const diasPorSemana = ref(5)
 const nominal = ref(25000)
+/** Lo que se usa y se muestra: un sueldo borrado o negativo vale 0 en toda la página. */
+const nominalOfrecido = computed(() => nonNegative(nominal.value))
 const rama = ref<Rama>('comercio')
 
 const horasDelDia = Array.from({ length: 25 }, (_, i) => i)
@@ -954,13 +957,13 @@ const jornada = computed(() =>
     corteMin: corteMin.value,
     diasPorSemana: diasPorSemana.value,
     rama: rama.value,
-    nominal: nominal.value || 0,
+    nominal: nominalOfrecido.value,
   })
 )
 
 const piso = computed(() =>
   smnCheck(
-    nominal.value || 0,
+    nominalOfrecido.value,
     jornada.value.horasMes,
     esJornadaCompleta(jornada.value.horasDia, diasPorSemana.value)
   )
@@ -968,7 +971,7 @@ const piso = computed(() =>
 
 const vida = computed(() =>
   survivalCheck({
-    nominal: nominal.value || 0,
+    nominal: nominalOfrecido.value,
     region: 'montevideo',
     personas: 1,
     inquilino: true,
@@ -1003,7 +1006,7 @@ const metricas = computed(() => [
     label: 'Te queda en la mano',
     value: uyu(vida.value.liquido),
     tone: 'neutral',
-    hint: `Nominal ${uyu(nominal.value || 0)}, hora ${uyu(jornada.value.valorHora)}`,
+    hint: `Nominal ${uyu(nominalOfrecido.value)}, hora ${uyu(jornada.value.valorHora)}`,
   },
 ])
 
@@ -1028,7 +1031,7 @@ const veredictos = computed(() => {
       type: 'error',
       text:
         `Ese nominal está por debajo del piso legal. ${pisoExplicacion(p, j)} Te ofrecen ` +
-        `${uyu(nominal.value || 0)}: faltan ${uyu(Math.abs(p.diferencia))}.` +
+        `${uyu(nominalOfrecido.value)}: faltan ${uyu(Math.abs(p.diferencia))}.` +
         (p.esElMinimoDeEnero
           ? ` Además es, peso por peso, el Salario Mínimo Nacional que rigió hasta el 30 de junio: no lo eligieron, lo copiaron sin actualizar.`
           : ''),
@@ -1118,7 +1121,7 @@ watch(menores, n => {
 
 const plan = computed(() =>
   planDeApoyos({
-    ingresoSalarialHogar: (nominal.value || 0) * sueldosEnElHogar.value,
+    ingresoSalarialHogar: nominalOfrecido.value * sueldosEnElHogar.value,
     liquidoHogar: vida.value.liquido * sueldosEnElHogar.value,
     personasHogar: personasHogar.value,
     menores: menores.value,
@@ -1135,7 +1138,7 @@ const plan = computed(() =>
 /** La misma cuenta de la sección anterior, pero con el hogar que se declaró acá. */
 const vidaHogar = computed(() =>
   survivalCheck({
-    nominal: nominal.value || 0,
+    nominal: nominalOfrecido.value,
     region: 'montevideo',
     personas: Math.min(Math.max(personasHogar.value, 1), 3) as 1 | 2 | 3,
     inquilino: true,
@@ -1217,7 +1220,7 @@ const avisosApoyos = computed(() => {
   if (menores.value > 0 && sueldosEnElHogar.value > 1 && p.asignacion.contributiva.franja === 2) {
     out.push({
       type: 'warning',
-      text: `Ojo con el tope: la asignación contributiva mira la SUMA de los ingresos salariales del hogar. Con ${sueldos(sueldosEnElHogar.value)} de ${uyu(nominal.value || 0)} el hogar pasa los $\u00A050.502 del primer tramo y cada hijo cobra $\u00A0674 en vez de $\u00A01.347.`,
+      text: `Ojo con el tope: la asignación contributiva mira la SUMA de los ingresos salariales del hogar. Con ${sueldos(sueldosEnElHogar.value)} de ${uyu(nominalOfrecido.value)} el hogar pasa los $\u00A050.502 del primer tramo y cada hijo cobra $\u00A0674 en vez de $\u00A01.347.`,
     })
   }
 
