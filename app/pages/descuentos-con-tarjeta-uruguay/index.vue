@@ -2240,9 +2240,11 @@ function bankNameOf(bankId: string): string {
 }
 
 /**
- * Los productos con los que ya se calcularon la lista y el mapa: un cuadro detrás de lo que la
- * persona acaba de tocar, así el botón se marca enseguida y no cuando terminan ~5.000 locales.
+ * Las tarjetas y los productos con los que ya se calcularon la lista y el mapa: un cuadro detrás de
+ * lo que la persona acaba de tocar, así el botón se marca enseguida y no cuando terminan ~5.000
+ * locales.
  */
+const appliedCards = useAfterPaint(() => selected.value)
 const appliedProducts = useAfterPaint(() => cardsStore.products)
 
 // Hay ~280 textos distintos para ~5.000 locales: se resuelve una vez por texto y producto.
@@ -2265,7 +2267,9 @@ function benefitsOf(item: BankosItem): HubBenefit[] {
     for (const kind of ['credit', 'debit'] as const) {
       const cardId = `${bank.bankId}_${kind}`
       const text = kind === 'credit' ? bank.creditDescription : bank.debitDescription
-      const mine = bank.matchedKinds ? bank.matchedKinds.includes(kind) : selected.value.has(cardId)
+      const mine = bank.matchedKinds
+        ? bank.matchedKinds.includes(kind)
+        : appliedCards.value.has(cardId)
       if (!mine) continue
       // Las ofertas por producto de la segunda fuente: se comparan productos, no se lee una frase.
       const structured = resolveOffers(offers, {
@@ -2305,7 +2309,7 @@ function conflictsOf(item: BankosItem, facts: BrandFacts | null, day: string): s
     const mine = (kind: 'credit' | 'debit') =>
       bank.matchedKinds
         ? bank.matchedKinds.includes(kind)
-        : selected.value.has(`${bank.bankId}_${kind}`)
+        : appliedCards.value.has(`${bank.bankId}_${kind}`)
     const issuer = {
       bankos: {
         credit: mine('credit') ? bank.creditDescription : null,
