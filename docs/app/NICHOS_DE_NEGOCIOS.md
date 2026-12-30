@@ -4,7 +4,7 @@ Para cada rubro de `/negocios-uruguay` y cada zona dice si hay menos negocios qu
 Con lo que piden por un local, estima además cuánto cuesta abrirlo, cuánto dejaría y en cuánto se recupera. El lector elige
 qué quiere abrir (`?rubro=`), dónde (`?zona=`) o las dos cosas. Desde el 30/12/2026.
 
-- **Job**: `currency-negocios-nichos`, 05:13 UTC. Lee la base y, una vez cada 6 horas, los locales en venta de tres portales.
+- **Job**: `currency-negocios-nichos`, 11:13 UTC, lejos de los barridos largos de alquileres y autos. Lee la base y, una vez cada 6 horas, los locales en venta de tres portales.
 - **Cálculo**: `classes/negocios/nichos/`, sin red ni base. `build.ts` arma el documento, `model.ts` es la regresión.
 - **Publica** un documento en `businessniches` → `/api/negocio-nichos` → `app/utils/negocioNichos.ts` elige qué parte se ve.
 - **En dev**: `NICHOS_PREVIEW_FILE` apunta al JSON de `sync_negocios_nichos.ts --dry-run --json=<archivo>`.
@@ -103,10 +103,13 @@ cuando el lector cambia un número. Tres fuentes:
 - **Tamaño y gente** acompañan a las ventas: quien espera vender la mitad alquila uno más chico y emplea menos.
 - **Impuestos**: el más conveniente de los dos regímenes. Literal E mientras las ventas no pasen el tope y el rubro pueda; si
   no, IVA e IRAE sobre lo real o lo que presume la DGI, lo que dé menos, con su mínimo.
-- **Dos ganancias**: lo que le queda al dueño que trabaja, y lo mismo menos lo que ganaría empleado haciendo eso. El
+- **Dos ganancias**: lo que le queda al dueño que trabaja, y lo mismo menos lo que cobraría empleado haciendo eso, en la mano
+  y con aguinaldo y salario vacacional (`employeeTakeHome`): lo que le queda también está libre de aportes. El
   recupero y el retorno usan la segunda: la primera pagaría dos veces su trabajo.
 - **Rango y chance**: se mueve cada cosa a su valor malo y a su valor bueno (ventas, alquiler, mercadería), y se combinan como
-  independientes. La chance supone una campana.
+  independientes. La chance supone una campana. Un alquiler que escribió el lector ya se sabe: no se mueve.
+- **Para abrir** = equipos y obra, la firma (comisión y garantía) y lo que se pierde los primeros meses, que ya trae sus
+  alquileres.
 - **Comprar**: rinde el alquiler que se ahorra menos contribución, primaria, seguro y arreglos, sobre precio y escritura.
 
 El caso típico de varios rubros no cubre el sueldo del dueño. Es lo que da un local nuevo, con alquiler de mercado y todo en

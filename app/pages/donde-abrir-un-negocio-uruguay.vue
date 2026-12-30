@@ -39,7 +39,7 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
           <span>{{ rubro!.title }}</span> en <span translate="no">{{ selected.name }}</span
           >: cuánto dejaría
         </template>
-        <template #intro>{{ view.economia!.format }}, nueva y con todo en regla.</template>
+        <template #intro>{{ view.economia!.format }}. Recién abierto y con todo en regla.</template>
         <NegocioNichosCase
           :economia="view.economia!"
           :zone="selected"
@@ -289,9 +289,9 @@ const robots = computed(() => (Object.keys(params.value).length ? 'noindex, foll
 const zones = computed(() => new Map(view.value.zones.map(zone => [zone.id, zone])))
 /** Lo que contesta la vista cargada: con esto se escribe la página. */
 const query = computed(() => view.value.query)
-/** Lo pedido en la dirección, sin una zona que ya no está en la lista: lo que muestran los dos campos. */
+/** Lo pedido en la dirección, sin un rubro ni una zona que no estén en la lista: lo que muestran los dos campos. */
 const chosen = computed(() => ({
-  ...asked.value,
+  rubro: view.value.rubros.some(one => one.rubro === asked.value.rubro) ? asked.value.rubro : '',
   zona: zones.value.has(asked.value.zona) ? asked.value.zona : '',
 }))
 const rubro = computed(() => negocioRubro(query.value.rubro))

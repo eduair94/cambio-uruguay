@@ -217,6 +217,8 @@ export function nichesView(
 ): NichesView {
   // Una zona que no está en la lista (un enlace viejo) es como no haber elegido ninguna.
   if (!snapshot.zones.some(zone => zone.id === zona)) zona = ''
+  // Un rubro nuevo del directorio que todavía no terminó su primer barrido.
+  if (!snapshot.rubros.some(one => one.rubro === rubro)) rubro = ''
   const gaps = new Map<string, number>()
   for (const cell of snapshot.cells)
     if (isGap(cell)) gaps.set(cell.zone, (gaps.get(cell.zone) ?? 0) + 1)
@@ -343,12 +345,12 @@ export function monthsText(months: number): string {
 /** «$ 45.000», «−$ 3.000»: a miles, que es hasta donde llega la cuenta. */
 export function roughPesos(value: number): string {
   const rounded = Math.round(value / 1000) * 1000 || 0
-  return `${rounded < 0 ? '−' : ''}$ ${Math.abs(rounded).toLocaleString('es-UY')}`
+  return `${rounded < 0 ? '−' : ''}$\u00A0${Math.abs(rounded).toLocaleString('es-UY')}`
 }
 export function roughDollars(value: number): string {
   const step = Math.abs(value) < 10_000 ? 100 : 1000
   const rounded = Math.round(value / step) * step
-  return `${rounded < 0 ? '−' : ''}US$ ${Math.abs(rounded).toLocaleString('es-UY')}`
+  return `${rounded < 0 ? '−' : ''}US$\u00A0${Math.abs(rounded).toLocaleString('es-UY')}`
 }
 
 export const rubroOfKey = (key: string): NegocioRubro => negocioRubro(key)!

@@ -155,6 +155,8 @@ describe('nichesView', () => {
       zona: 'salto',
     })
     expect(nichesView(snapshot, { rubro: 'opticas', zona: 'atlantis' }).query.zona).toBe('')
+    // Un rubro del directorio que todavía no está en la foto.
+    expect(nichesView(snapshot, { rubro: 'gimnasios', zona: '' }).query.rubro).toBe('')
   })
   it('con sólo una zona, todos los rubros de ahí', () => {
     const view = nichesView(snapshot, { rubro: '', zona: 'rivera' })
@@ -193,11 +195,11 @@ describe('la plata', () => {
     expect(nichesView(old, { rubro: '', zona: '' }).rubroMoney).toEqual([])
   })
   it('redondea a lo que sabe', () => {
-    expect(roughPesos(45_400)).toBe('$ 45.000')
-    expect(roughPesos(-2_600)).toBe('−$ 3.000')
-    expect(roughPesos(-300)).toBe('$ 0')
-    expect(roughDollars(4_644)).toBe('US$ 4.600')
-    expect(roughDollars(98_243)).toBe('US$ 98.000')
+    expect(roughPesos(45_400)).toBe('$\u00A045.000')
+    expect(roughPesos(-2_600)).toBe('−$\u00A03.000')
+    expect(roughPesos(-300)).toBe('$\u00A00')
+    expect(roughDollars(4_644)).toBe('US$\u00A04.600')
+    expect(roughDollars(98_243)).toBe('US$\u00A098.000')
     expect([0.2, 23.4, 40, 300].map(monthsText)).toEqual([
       '1 mes',
       '23 meses',

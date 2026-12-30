@@ -23,13 +23,13 @@ import { fetchUsdUyuRate } from "./classes/rentals/rate";
 
 /** Un aviso que no se volvió a ver en estos días ya no está: la misma cuenta que hace /alquileres-uruguay. */
 const PREMISES_DAYS = 10;
-/** Los locales en venta se leen una vez por día, aunque el job arranque también con cada deploy. */
+/** Los locales en venta se leen una vez por día, aunque el job arranque también con cada deploy. Si faltó un portal, no cuenta. */
 const SALES_HOURS = 6;
 
 /** Los locales en venta: los de hoy, o los que quedaron si los portales no contestan. */
 async function shopSales(usdUyu: number, now: Date, dryRun: boolean): Promise<ShopSale[]> {
   const at = now.toISOString(), last = await loadShopSaleMeta();
-  if (!process.argv.includes("--no-harvest") && !(last && now.getTime() - Date.parse(last.generatedAt) < SALES_HOURS * 3_600_000)) {
+  if (!process.argv.includes("--no-harvest") && !(last?.sources.every(({ ok }) => ok) && now.getTime() - Date.parse(last.generatedAt) < SALES_HOURS * 3_600_000)) {
     const { rows, sources } = await harvestShopSales(usdUyu, now);
     for (const { source, ok, listings, note } of sources) console.log(`[nichos] en venta, ${source}: ${ok ? "" : "FALLÓ, "}${listings} avisos, ${note}`);
     if (dryRun) return rows;

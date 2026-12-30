@@ -125,7 +125,8 @@ export function setupParts(economia: RubroEconomia, m2: number, share: number) {
 const staffOf = (economia: RubroEconomia, share: number): number =>
   sum(economia.staff, ({ count }) => clamp(count.mid * share, count.low, count.high))
 
-const near = (value: number, step: number): number => Math.round(value / step) * step
+const near = (value: number, step: number): number =>
+  Number((Math.round(value / step) * step).toFixed(2))
 
 /**
  * El caso como lo estima la página, con lo que el lector ya cambió: si dijo otro tamaño, el alquiler y la obra son los de ese
@@ -175,7 +176,7 @@ export interface MonthResult {
   costs: Record<CostKey, number>
   /** Lo que queda para el dueño, que trabaja ahí. */
   takesUyu: number
-  /** Lo que ganaría como empleado haciendo lo mismo. Cero si el trabajo lo hace un profesional contratado. */
+  /** Lo que cobraría en la mano como empleado haciendo lo mismo. Cero si el trabajo lo hace un profesional contratado. */
   ownerPayUyu: number
   /** Lo que queda después de pagarle eso: lo que da el negocio y no el trabajo. */
   profitUyu: number
@@ -201,7 +202,7 @@ export function monthOf(economia: RubroEconomia, setup: CaseSetup): MonthResult 
   const { salesUyu, staff } = setup
   const { professional, owner } = economia
   const hired = professional !== null && !setup.ownerIsProfessional
-  const ownerPayUyu = hired && professional.replacesOwner ? 0 : owner.payUyu
+  const ownerPayUyu = hired && professional.replacesOwner ? 0 : owner.payUyu * C.employeeTakeHome
   const withVat = 1 + C.vatRate / 100
   const net = salesUyu / (1 + economia.vatRate / 100)
   const goods = (net * setup.goodsPct) / 100
@@ -313,12 +314,13 @@ function breakEven(economia: RubroEconomia, setup: CaseSetup): number | null {
   const cap = C.literalE.capUyu / 12
   let low = 0
   let high = cap
-  if (!covers(cap)) {
+  // Quien ya vende más que el tope y pierde no va a cerrar vendiendo menos.
+  if (!covers(cap) || (setup.salesUyu > cap && !covers(setup.salesUyu))) {
     low = cap
-    while (!covers(high)) {
+    do {
       if (high > MOST_SALES) return null
       high *= 2
-    }
+    } while (!covers(high))
   }
   for (let step = 0; step < 25; step++) {
     const middle = (low + high) / 2
@@ -341,7 +343,12 @@ function maxRent(economia: RubroEconomia, setup: CaseSetup): number {
   return low
 }
 
-export function evaluateCase(context: CaseContext, setup = setupOf(context)): CaseResult {
+/** `rentIsKnown`: el alquiler es el de un local que el lector ya vio, no lo que se estima de la zona. */
+export function evaluateCase(
+  context: CaseContext,
+  setup = setupOf(context),
+  rentIsKnown = false
+): CaseResult {
   const { economia, prices, usdUyu } = context
   const month = monthOf(economia, setup)
   const change = (part: Partial<CaseSetup>): number =>
@@ -355,7 +362,7 @@ export function evaluateCase(context: CaseContext, setup = setupOf(context)): Ca
   }
   const { sales, goodsPct } = economia
   const { error } = prices.rent
-  const drivers: CaseResult['drivers'] = [
+  const every: CaseResult['drivers'] = [
     { key: 'sales', low: selling(sales.low / sales.mid), high: selling(sales.high / sales.mid) },
     {
       key: 'rent',
@@ -368,6 +375,7 @@ export function evaluateCase(context: CaseContext, setup = setupOf(context)): Ca
       high: change({ goodsPct: (setup.goodsPct * goodsPct.low) / goodsPct.mid }),
     },
   ]
+  const drivers = every.filter(({ key }) => key !== 'rent' || !rentIsKnown)
   drivers.sort((a, b) => b.high - b.low - (a.high - a.low))
   const { profitUyu } = month
   const down = Math.hypot(...drivers.map(({ low }) => low))

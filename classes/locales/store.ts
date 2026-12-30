@@ -47,8 +47,13 @@ export async function loadShopSales(now: string): Promise<ShopSale[]> {
     .toArray() as unknown as Promise<ShopSale[]>;
 }
 
-export async function loadShopSaleMeta(): Promise<{ generatedAt: string } | null> {
-  return collection(SHOP_SALE_METAS).findOne({ key: SHOP_SALE_META_KEY }, { projection: { _id: 0, generatedAt: 1 }, maxTimeMS: 30_000 }) as unknown as Promise<{ generatedAt: string } | null>;
+/** When the portals were last read, and which of them answered. */
+export interface ShopSaleMeta {
+  generatedAt: string;
+  sources: { ok: boolean }[];
+}
+export async function loadShopSaleMeta(): Promise<ShopSaleMeta | null> {
+  return collection(SHOP_SALE_METAS).findOne({ key: SHOP_SALE_META_KEY }, { projection: { _id: 0, generatedAt: 1, "sources.ok": 1 }, maxTimeMS: 30_000 }) as unknown as Promise<ShopSaleMeta | null>;
 }
 
 export async function saveShopSales({ changed, same }: ShopSaleChanges, meta: Record<string, unknown>, now: string): Promise<void> {

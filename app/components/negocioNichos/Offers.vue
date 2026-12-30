@@ -11,6 +11,7 @@
       <strong class="photo-tiles__figure">{{ item.price }}</strong>
       <span class="photo-tiles__meta">
         <span>{{ formatCount(item.m2) }} m²</span>
+        <span class="photo-tiles__dot">·</span>{{ ' ' }}
         <span class="photo-tiles__line">
           <template v-if="item.against <= -NOTABLE">
             {{ formatCount(-item.against) }} % menos que lo habitual
@@ -41,7 +42,7 @@ const tiles = computed(() =>
     photo: offer.image,
     alt: '',
     href: offer.key ? localePath(`/alquileres/${offer.key}`) : offer.url,
-    price: `${offer.op === 'venta' ? 'US$' : '$'} ${formatCount(offer.price)}`,
+    price: `${offer.op === 'venta' ? 'US$' : '$'}\u00A0${formatCount(offer.price)}`,
     m2: offer.m2,
     against: offer.against,
   }))

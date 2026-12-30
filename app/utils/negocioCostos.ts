@@ -8,6 +8,11 @@
 export const NEGOCIO_COSTOS = Object.freeze({
   /** Sueldo nominal → lo que sale por mes: aportes, aguinaldo, salario vacacional, licencia y seguro de accidentes. */
   employeeFactor: 1.29,
+  /**
+   * Sueldo nominal → lo que cobra en la mano por mes, con aguinaldo y salario vacacional: 15 % de jubilación, 4,5 % de FONASA,
+   * 0,1 % del fondo de reconversión y, en los más altos, algo de IRPF.
+   */
+  employeeTakeHome: 0.9,
   /** Garantía de alquiler y tributos que paga el inquilino, en % del alquiler. */
   rentExtraPct: 9,
   /** Tarifa general simple de UTE, con IVA: un cargo fijo y lo que sale cada kWh. */
@@ -46,8 +51,8 @@ export const NEGOCIO_COSTOS = Object.freeze({
   },
   uiUyu: 6.746,
   vatRate: 22,
-  /** Al firmar: comisión con IVA, primera prima de la garantía y el primer mes. En alquileres. */
-  entryRents: 3,
+  /** Al firmar: comisión con IVA y primera prima de la garantía. En alquileres; el primer mes está en los del arranque. */
+  entryRents: 2,
   /** Comprar: impuesto a la transmisión, escribano y comisión, en % del precio. */
   purchasePct: 9,
   /** Tener el local: contribución, primaria, seguro y arreglos, en % del precio por año. */

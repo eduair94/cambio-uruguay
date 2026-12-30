@@ -26,9 +26,8 @@
           Tamaño: de {{ formatCount(economia.m2.low) }} a {{ formatCount(economia.m2.high) }} m².
         </li>
         <li>
-          <span>{{ economia.owner.role }}</span>
-          <span> es el trabajo del dueño. Empleado en lo mismo ganaría </span>
-          {{ roughPesos(economia.owner.payUyu) }} nominales.
+          Trabajo del dueño: <span>{{ ownerWork }}</span
+          >. Empleado en lo mismo ganaría {{ roughPesos(economia.owner.payUyu) }} nominales.
         </li>
         <li v-for="job in jobs" :key="job.role">
           <span>{{ job.role }}</span
@@ -72,6 +71,10 @@ import type { RubroEconomia } from '~/utils/negocioRentabilidad'
 const props = defineProps<{ economia: RubroEconomia }>()
 
 const jobs = computed(() => props.economia.staff.filter(({ count }) => count.mid > 0))
+const ownerWork = computed(() => {
+  const { role } = props.economia.owner
+  return role.charAt(0).toLowerCase() + role.slice(1)
+})
 const SALES = [
   { key: 'what', title: 'Qué vende' },
   { key: 'units', title: 'Por mes', align: 'end' as const },
@@ -81,7 +84,7 @@ const sales = computed(() =>
   props.economia.drivers.map(({ what, units, ticketUyu }) => ({
     what,
     units: formatCount(units),
-    ticket: `$ ${formatCount(ticketUyu)}`,
+    ticket: `$\u00A0${formatCount(ticketUyu)}`,
   }))
 )
 const EQUIPMENT = [

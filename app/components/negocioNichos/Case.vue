@@ -32,7 +32,7 @@
 
     <StatRow :stats="stats" data-testid="caso-numeros">
       <template #default="{ stat }">
-        <StatTile :label="stat.label" :value="stat.value.replaceAll(' ', '\u00A0')">
+        <StatTile :label="stat.label" :value="stat.value">
           <template #note>
             <template v-if="stat.label === LABELS.takes">
               Entre {{ roughPesos(result.profitRange.low + month.ownerPayUyu) }} y
@@ -53,16 +53,7 @@
     <div class="case__halves">
       <section>
         <h3 class="cu-block-title mb-3">En un mes normal</h3>
-        <FactTable :headers="AMOUNT" :items="monthRows" caption="Ventas y costos de un mes">
-          <template #item.what="{ item }">
-            <strong v-if="item.total">{{ item.what }}</strong>
-            <template v-else>{{ item.what }}</template>
-          </template>
-          <template #item.amount="{ item }">
-            <strong v-if="item.total">{{ item.amount }}</strong>
-            <template v-else>{{ item.amount }}</template>
-          </template>
-        </FactTable>
+        <NegocioNichosAmounts :rows="monthRows" caption="Ventas y costos de un mes" />
       </section>
 
       <section>
@@ -104,33 +95,25 @@
         <VBtn v-if="touched" variant="tonal" color="primary" class="mt-3" @click="typed = {}">
           Volver a los nuestros
         </VBtn>
+        <h3 class="cu-block-title mt-6 mb-3">Lo que hay que poner para abrir</h3>
+        <NegocioNichosAmounts :rows="entryRows" caption="Inversión para abrir" />
       </section>
     </div>
 
     <div class="case__halves">
       <section>
-        <h3 class="cu-block-title mb-3">Lo que hay que poner para abrir</h3>
-        <FactTable :headers="AMOUNT" :items="entryRows" caption="Inversión para abrir">
-          <template #item.what="{ item }">
-            <strong v-if="item.total">{{ item.what }}</strong>
-            <template v-else>{{ item.what }}</template>
-          </template>
-          <template #item.amount="{ item }">
-            <strong v-if="item.total">{{ item.amount }}</strong>
-            <template v-else>{{ item.amount }}</template>
-          </template>
-        </FactTable>
-      </section>
-
-      <section>
         <h3 class="cu-block-title mb-3">¿Y si comprás el local?</h3>
         <template v-if="buy">
-          <FactTable :headers="AMOUNT" :items="buyRows" caption="Comprar el local" />
+          <NegocioNichosAmounts :rows="buyRows" caption="Comprar el local" />
           <p class="mt-3">
             <template v-if="buy.yieldPct > SAFE + 2">
               Lo que te ahorrás de alquiler rinde más que un bono del Estado en UI, que deja cerca
               de {{ percent(SAFE) }} por encima de la inflación. A cambio, la plata queda en un solo
               local.
+            </template>
+            <template v-else-if="buy.yieldPct < SAFE">
+              Lo que te ahorrás de alquiler rinde menos que un bono del Estado en UI, que deja cerca
+              de {{ percent(SAFE) }} por encima de la inflación.
             </template>
             <template v-else>
               Lo que te ahorrás de alquiler rinde parecido a un bono del Estado en UI, y la plata
@@ -140,35 +123,34 @@
         </template>
         <p v-else>Todavía no tenemos precios de venta en esta zona.</p>
       </section>
-    </div>
 
-    <div class="case__halves">
       <section>
         <h3 class="cu-block-title mb-3">Qué mueve más el resultado</h3>
         <FactTable :headers="DRIVERS" :items="driverRows" caption="Cuánto cambia lo que queda" />
       </section>
-
-      <section>
-        <h3 class="cu-block-title mb-3">Qué tan firme es esta cuenta</h3>
-        <BulletList>
-          <li>{{ economia.caveat }}</li>
-          <li v-if="zone.rent.sample">
-            Alquiler: con {{ formatCount(zone.rent.sample) }} avisos de la zona. La mitad de los
-            locales pide hasta {{ percent(prices.prices.rent.error.typical) }} más o menos que lo
-            que decimos.
-          </li>
-          <li v-else>Alquiler: no hay avisos de la zona, lo estimamos con las de al lado.</li>
-          <li>
-            Ingreso de los hogares: {{ formatCount(zone.income) }} si el promedio del país es 100.
-            Es una estimación nuestra.
-          </li>
-          <li>
-            De cada 100 comercios que abren en Uruguay, {{ formatCount(COSTOS.closedByYear3) }}
-            cierran antes de los tres años.
-          </li>
-        </BulletList>
-      </section>
     </div>
+
+    <section>
+      <h3 class="cu-block-title mb-3">Qué tan firme es esta cuenta</h3>
+      <BulletList>
+        <li>{{ economia.caveat }}</li>
+        <li v-if="typeof typed.rentUyu === 'number'">Alquiler: el que escribiste.</li>
+        <li v-else-if="zone.rent.sample">
+          Alquiler: con {{ formatCount(zone.rent.sample) }} avisos de la zona. La mitad de los
+          locales pide hasta {{ percent(prices.prices.rent.error.typical) }} más o menos que lo que
+          decimos.
+        </li>
+        <li v-else>Alquiler: no hay avisos de la zona, lo estimamos con las de al lado.</li>
+        <li>
+          Ingreso de los hogares: {{ formatCount(zone.income) }} si el promedio del país es 100. Es
+          una estimación nuestra.
+        </li>
+        <li>
+          De cada 100 comercios que abren en Uruguay, {{ formatCount(COSTOS.closedByYear3) }}
+          cierran antes de los tres años.
+        </li>
+      </BulletList>
+    </section>
   </div>
 </template>
 
@@ -228,14 +210,16 @@ const setup = computed(() =>
     )
   )
 )
-const result = computed(() => evaluateCase(context.value, setup.value))
+const result = computed(() =>
+  evaluateCase(context.value, setup.value, typeof typed.value.rentUyu === 'number')
+)
 const month = computed(() => result.value.month)
 const limits = computed(() => limitsOf(props.economia, setup.value))
 const buy = computed(() => buyCase(context.value, setup.value, result.value))
 
 const SAFE = COSTOS.safeReturnPct
 const percent = (value: number) =>
-  `${value < 0 ? '−' : ''}${Math.abs(Math.abs(value) < 10 ? Math.round(value * 10) / 10 : Math.round(value)).toLocaleString('es-UY')} %`
+  `${value < 0 ? '−' : ''}${Math.abs(Math.abs(value) < 10 ? Math.round(value * 10) / 10 : Math.round(value)).toLocaleString('es-UY')}\u00A0%`
 
 const LABELS = {
   takes: 'Te quedaría por mes',
@@ -295,10 +279,6 @@ const FIELDS: readonly {
   },
 ]
 
-const AMOUNT = [
-  { key: 'what', title: 'Qué' },
-  { key: 'amount', title: 'Cuánto', align: 'end' as const },
-]
 const COST_LABELS: Record<CostKey, string> = {
   goods: 'Mercadería e insumos',
   staff: 'Empleados, con aportes y aguinaldo',
@@ -332,7 +312,7 @@ const monthRows = computed((): AmountRow[] => {
     { what: 'Te queda por mes', amount: roughPesos(takesUyu), total: true as const },
     ...(ownerPayUyu
       ? [
-          { what: 'Lo que ganarías empleado en lo mismo', amount: minus(ownerPayUyu) },
+          { what: 'Lo que cobrarías empleado en lo mismo', amount: minus(ownerPayUyu) },
           { what: 'Ganancia del negocio', amount: roughPesos(profitUyu), total: true as const },
         ]
       : []),
@@ -344,7 +324,7 @@ const entryRows = computed((): AmountRow[] => {
   const { setupUsd, signingUsd, rampUsd, totalUsd } = result.value.entry
   return [
     { what: 'Equipos, obra, mercadería y trámites', amount: roughDollars(setupUsd) },
-    { what: 'Firmar: primer mes, garantía y comisión', amount: roughDollars(signingUsd) },
+    { what: 'Firmar: garantía y comisión', amount: roughDollars(signingUsd) },
     { what: 'Aguantar hasta que se pague solo', amount: roughDollars(rampUsd) },
     { what: 'Total', amount: roughDollars(totalUsd), total: true as const },
   ]

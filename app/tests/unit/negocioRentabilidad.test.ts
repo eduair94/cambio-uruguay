@@ -76,7 +76,7 @@ describe('monthOf', () => {
     expect(month.costs.rent).toBeCloseTo(32_700)
     const costs = Object.values(month.costs).reduce((sum, cost) => sum + cost, 0)
     expect(month.takesUyu).toBeCloseTo(month.netUyu - costs)
-    expect(month.profitUyu).toBeCloseTo(month.takesUyu - 50_000)
+    expect(month.profitUyu).toBeCloseTo(month.takesUyu - 50_000 * C.employeeTakeHome)
   })
   it('paga IRAE por lo que presume la DGI si es menos que lo real, y nunca menos que el mínimo', () => {
     // 6.000.000 por año sin IVA, todo adentro del primer tramo (1.000.000 de UI): se presume que gana 12 %.
@@ -104,7 +104,7 @@ describe('monthOf', () => {
         { ...setup, ownerIsProfessional: false }
       )
     expect(hiring(true)).toMatchObject({ ownerPayUyu: 0, costs: { professional: 90_000 } })
-    expect(hiring(false)).toMatchObject({ ownerPayUyu: 50_000, costs: { professional: 90_000 } })
+    expect(hiring(false)).toMatchObject({ ownerPayUyu: 45_000, costs: { professional: 90_000 } })
   })
 })
 
@@ -137,9 +137,9 @@ describe('evaluateCase', () => {
   const result = evaluateCase(context, setup)
   it('suma lo que hay que poner y en cuánto vuelve', () => {
     const { entry, month } = result
-    expect(entry.signingUsd).toBe(2_250)
+    expect(entry.signingUsd).toBe(1_500)
     expect(entry.rampUsd).toBeGreaterThan(0)
-    expect(entry.totalUsd).toBeCloseTo(21_000 + 2_250 + entry.rampUsd)
+    expect(entry.totalUsd).toBeCloseTo(21_000 + 1_500 + entry.rampUsd)
     expect(result.paybackMonths).toBeCloseTo((entry.totalUsd * 40) / month.profitUyu)
     expect(result.roiPct).toBeCloseTo(1200 / result.paybackMonths!)
   })
@@ -150,6 +150,21 @@ describe('evaluateCase', () => {
     const worse = evaluateCase(context, { ...setup, rentUyu: 120_000 })
     expect(worse.chance).toBeLessThan(result.chance)
     expect(worse.paybackMonths).toBeNull()
+  })
+  it('un alquiler que ya se sabe no agrega dudas', () => {
+    const known = evaluateCase(context, setup, true)
+    expect(known.month).toEqual(result.month)
+    expect(known.drivers.map(({ key }) => key)).not.toContain('rent')
+    expect(known.profitRange.low).toBeGreaterThan(result.profitRange.low)
+  })
+  it('a quien pierde vendiendo más que el tope de Literal E no le dice que venda menos', () => {
+    const cheap = { ...economia, owner: { ...economia.owner, payUyu: 12_000 } }
+    const above = { ...setup, salesUyu: 175_000, staff: 0 }
+    expect(monthOf(cheap, { ...above, salesUyu: 171_000 }).profitUyu).toBeGreaterThan(0)
+    expect(monthOf(cheap, above).profitUyu).toBeLessThan(0)
+    const { breakEvenUyu } = limitsOf(cheap, above)
+    expect(breakEvenUyu).toBeGreaterThan(175_000)
+    expect(monthOf(cheap, { ...above, salesUyu: breakEvenUyu! }).profitUyu).toBeCloseTo(0, -1)
   })
   it('en el punto de equilibrio y con el alquiler máximo la ganancia es cero', () => {
     const { breakEvenUyu, maxRentUyu } = limitsOf(economia, setup)
