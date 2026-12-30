@@ -116,11 +116,7 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
           </template>
           <template v-else>Todos los huecos</template>
         </template>
-        <component
-          :is="folded ? CollapsibleSection : 'div'"
-          :key="tableKey"
-          v-bind="folded"
-        >
+        <component :is="folded ? CollapsibleSection : 'div'" :key="tableKey" v-bind="folded">
           <DataTableTools
             :headers="headers"
             :items="view.rows"
