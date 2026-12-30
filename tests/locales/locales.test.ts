@@ -26,7 +26,7 @@ const reading = (over: Partial<DepositoReading>): DepositoReading =>
   ({
     id: "infocasas-1", source: "infocasas", op: "venta", url: "https://x.uy/1", title: "Local comercial", description: "", amount: 100_000, currency: "USD",
     commonExpenses: null, builtM2: 50, m2: 50, landM2: null, bathrooms: null, department: "Montevideo", place: "Cordón", within: "", images: [],
-    sellerName: "", sellerKey: "", sellerType: "agency", ownerDirect: false, publishedAt: null, ...over,
+    sellerName: "", sellerKey: "", sellerType: "inmobiliaria", ownerDirect: false, publishedAt: null, ...over,
   });
 
 describe("buildShopSales", () => {
