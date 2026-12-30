@@ -123,7 +123,9 @@ describe('usePageSeo registers all of it', () => {
     expect(composable).toContain("defineOgImageComponent('Cambio'")
   })
 
-  it('and ContentPage calls it', () => {
-    expect(source('components/ContentPage.vue')).toMatch(/usePageSeo\(\(\) => props\.page\)/)
+  it('and ContentPage calls it, with the robots of a view that is not indexed', () => {
+    expect(source('components/ContentPage.vue')).toMatch(
+      /usePageSeo\(\(\) =>\s*props\.robots \? \{ \.\.\.props\.page, robots: props\.robots \} : props\.page\s*\)/
+    )
   })
 })

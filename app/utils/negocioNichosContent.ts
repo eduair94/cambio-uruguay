@@ -8,7 +8,7 @@ export const OPTICIAN_PERMIT_URL =
 
 export const NICHES_PAGE: ContentPageMeta = {
   path: NICHES_PATH,
-  title: 'Dónde abrir un negocio en Uruguay: qué falta por zona',
+  title: 'Dónde abrir un negocio en Uruguay por zona',
   h1: 'Dónde abrir un negocio en Uruguay',
   description:
     'Qué rubro falta en cada barrio de Montevideo y ciudad del interior: ferreterías, dentistas, veterinarias, gimnasios y más, con mapa y locales en alquiler.',
@@ -70,7 +70,6 @@ export const NICHES_PAGE: ContentPageMeta = {
       question: '¿Por qué en casi todas las ciudades la ley no deja abrir una farmacia?',
       answer:
         'Porque donde ya hay dos o más, una nueva se autoriza sólo si hay más de 5.000 habitantes por cada farmacia de la ciudad. Uruguay tiene cerca de una cada 3.300.\nAdemás tiene que quedar a 300 metros o más de las otras.',
-      link: { label: 'Leer el artículo en IMPO', to: PHARMACY_LAW_URL },
     },
     {
       id: 'rubros',
