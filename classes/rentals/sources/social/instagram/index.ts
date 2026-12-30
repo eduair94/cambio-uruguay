@@ -122,7 +122,6 @@ export async function harvestInstagramRun(mode: "full" | "fast", usdUyu: number,
   }
   const { processed, counts } = await processPosts(posts.values(), stored, {
     usdUyu, observedAt, minCreateTime,
-    geocodeBudget: { remaining: envNumber(env.RENTALS_INSTAGRAM_GEOCODE_MAX, 40) },
     geocode: deps.geocode, locateZone: deps.locateZone, rememberTooOld: true,
   });
   const listings = processed.filter(p => p.row).map(p => p.row!);

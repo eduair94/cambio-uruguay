@@ -135,8 +135,8 @@ export default defineEventHandler(async (event): Promise<BankosBrandDetail> => {
     })
   }
 
-  // Las direcciones que ya calculó la página de cada local. Las que faltan se completan de a unas
-  // pocas DESPUÉS de contestar, así la lista gana direcciones visita a visita sin hacer esperar.
+  // Las direcciones que ya calculó la página de cada local. Las que faltan se completan
+  // DESPUÉS de contestar, sin hacer esperar: la visita siguiente ya las trae.
   // Sólo los locales de Bankos pasan por Google: los otros ya vinieron con dirección.
   const unaddressed = points.filter(p => p.source !== 'kingui')
   const known = await cachedBankosAddresses(unaddressed)

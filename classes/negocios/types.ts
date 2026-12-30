@@ -177,8 +177,6 @@ export interface Retry {
 /** El estado del trabajo (`businessmetas`, un documento). */
 export interface BusinessMeta {
   key: string;
-  /** Pedidos a Google por mes calendario: `{ "2026-12": { nearby: 314, details: 40 } }`. */
-  calls: Record<string, { nearby: number; details: number }>;
   /** Lecturas de Claude por día. */
   readings: Record<string, number>;
   rubros: Record<string, RubroState>;

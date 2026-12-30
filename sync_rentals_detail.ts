@@ -67,7 +67,6 @@ async function main(): Promise<void> {
   }
   const gapMs = number("RENTALS_FB_DETAIL_GAP_MS", 6_000);
   const deadline = Date.now() + number("RENTALS_FB_DETAIL_MINUTES", 12) * 60_000;
-  const geocodeBudget = { remaining: number("RENTALS_FB_GEOCODE_MAX", 40) };
   const zones = loadOfficialPropertyZoneGeometry().zones;
   const locate = areaLocator(zones.map(zone => ({ id: zone.officialCode, geometry: zone.geometry })));
 
@@ -85,7 +84,7 @@ async function main(): Promise<void> {
       const located = locateFacebookRental({ title: target.title, description: detail.description, department: target.department, cardNeighborhood: target.neighborhood, pinCity: detail.pinCity });
       if (located.neighborhood && !target.neighborhood) summary.namedBarrio++;
       const candidates = detail.found ? addressCandidates(`${target.title}\n${detail.description}`) : [];
-      const geo = candidates.length ? await geocodeCandidates(candidates, located.department, geocodeBudget) : { point: null, query: null, tried: 0 };
+      const geo = candidates.length ? await geocodeCandidates(candidates, located.department) : { point: null, query: null, tried: 0 };
       summary.geocodeTried += geo.tried;
       let point = geo.point;
       let note: string | null = null;

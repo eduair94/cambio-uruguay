@@ -73,7 +73,6 @@ export async function harvestFacebookReelsRun(mode: "full" | "fast", usdUyu: num
   const stored = await deps.posts.loadPosts([...posts.keys()]);
   const { processed, counts } = await processPosts(posts.values(), stored, {
     usdUyu, observedAt, minCreateTime,
-    geocodeBudget: { remaining: envNumber(env.RENTALS_FBREELS_GEOCODE_MAX, 30) },
     geocode: deps.geocode, locateZone: deps.locateZone,
   });
   const listings = processed.filter(p => p.row).map(p => p.row!);

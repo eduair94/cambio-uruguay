@@ -4,7 +4,8 @@
 // mismo criterio).
 // Sólo place ids que el directorio publica hoy: un visitante no puede usar estas rutas para
 // consultar cualquier negocio.
-// Límites por proceso y por directorio (como movingReviews): 10 por IP por minuto, 60 en total.
+// No hay tope del sitio. El límite es por visitante, 10 por minuto, para que un robot no se lleve los
+// teléfonos de todos.
 import {
   type H3Event,
   defineEventHandler,
@@ -59,34 +60,13 @@ export function createPlaceContactService(options: {
   fetcher: Fetcher
   /** `scope`: el rubro, en un directorio con más de una lista. */
   allowed: (placeId: string, scope: string) => Promise<boolean>
-  /** Pide además el horario de la semana (Google lo cobra junto con el teléfono). */
+  /** Pide además el horario de la semana. */
   hours?: boolean
   now?: () => number
   perIp?: number
-  global?: number
-  /** Tope por día entre todos: miles de fichas que un robot puede recorrer. Sin él, no hay. */
-  daily?: number
 }) {
   const now = options.now ?? Date.now
-  const perIp = options.perIp ?? 10
-  const globalMax = options.global ?? 60
-  const hits = new Map<string, { count: number; resetAt: number }>()
-  let globalHits = { count: 0, resetAt: 0 }
-  const today = createIpRateLimit({ max: options.daily ?? Infinity, windowMs: 24 * 60 * 60_000 })
-
-  const take = (ip: string): boolean => {
-    const time = now()
-    if (globalHits.resetAt <= time) globalHits = { count: 0, resetAt: time + 60_000 }
-    const hit = hits.get(ip)
-    const current = !hit || hit.resetAt <= time ? { count: 0, resetAt: time + 60_000 } : hit
-    if (current.count >= perIp || globalHits.count >= globalMax) return false
-    if (!today('all', time)) return false
-    current.count++
-    globalHits.count++
-    if (hits.size > 2_000) hits.clear()
-    hits.set(ip, current)
-    return true
-  }
+  const perVisitor = createIpRateLimit({ max: options.perIp ?? 10, windowMs: 60_000 })
 
   return {
     async read(input: {
@@ -99,7 +79,7 @@ export function createPlaceContactService(options: {
       if (!input.gmapsBase) return { status: 503, body: empty('not_configured') }
       if (!(await options.allowed(input.placeId, input.scope ?? '')))
         return { status: 404, body: empty('not_found') }
-      if (!take(input.ip)) return { status: 429, body: empty('rate_limited') }
+      if (!perVisitor(input.ip, now())) return { status: 429, body: empty('rate_limited') }
       let data: { status?: unknown; result?: Record<string, unknown> } | null = null
       try {
         const url = `${input.gmapsBase.replace(/\/+$/, '')}/placeDetails`
@@ -144,7 +124,6 @@ export function definePlaceContactHandler(
     /** De qué lista es el pedido, en un directorio con más de una (el rubro de /negocios-uruguay). */
     scope?: (event: H3Event) => string
     hours?: boolean
-    daily?: number
     /** Lo que se contesta cuando Google dio el contacto; sin esto, el contacto. */
     answer?: (contact: PlaceContactBody, placeId: string, scope: string) => Promise<unknown>
   } = {}
@@ -162,7 +141,6 @@ export function definePlaceContactHandler(
     allowed: async (placeId, scope) =>
       (await published(scope).catch(() => new Set<string>())).has(placeId),
     hours: options.hours,
-    daily: options.daily,
   })
   return defineEventHandler(async event => {
     setResponseHeader(event, 'Cache-Control', 'no-store, max-age=0')

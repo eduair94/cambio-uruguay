@@ -1686,7 +1686,7 @@ module.exports = {
     },
     {
       // Armadores de muebles (/armadores-de-muebles-montevideo): relevamiento editorial + Google
-      // Places por el proxy :2221 (semanal, cuota) + Facebook Marketplace (Chrome del perfil por
+      // Places por el proxy :2221 (semanal) + Facebook Marketplace (Chrome del perfil por
       // CDP, puente :9657 de respaldo; lee la ficha de los avisos nuevos) + MercadoLibre Servicios
       // por el puente :9656 (barrio por el filtro de ciudad de ML). UN documento en la base del APP
       // (`armadorsnapshots`). Diario 18:05 UTC: el minuto :05 no lo usa ningún consumidor horario de
@@ -1702,7 +1702,7 @@ module.exports = {
     {
       // Desarmaderos y casas de autopartes (/desarmaderos-de-autos-uruguay): las fichas de Google Maps
       // cuyo nombre dice el rubro, por el proxy :2221 (93 consultas, ~1 min; no usa los puentes de ML ni
-      // de Facebook). Días 1 y 15, 08:27 UTC: estos negocios cambian poco y cada consulta gasta cuota. Si
+      // de Facebook). Días 1 y 15, 08:27 UTC: estos negocios cambian poco. Si
       // pm2 lo lanza al registrarlo o recrearlo y la última lectura es de esta semana, sale sin leer.
       // Needs APP_MONGO_URI.
       name: "currency-desarmaderos",
@@ -1715,8 +1715,8 @@ module.exports = {
     {
       // Residenciales para personas mayores (/residenciales-para-adultos-mayores-uruguay): las listas
       // del MSP (PDF de habilitados y dos planillas de datos abiertos) y del MIDES (una tabla por
-      // departamento), unidas en un documento, más lo que ellas no dicen de cada casa: Google Maps (hasta 500
-      // fichas por corrida, se cobra; se releen a los 30 días), punto del mapa y sitio web. Los lunes 08:21
+      // departamento), unidas en un documento, más lo que ellas no dicen de cada casa: Google Maps (las
+      // fichas se releen a los 30 días), punto del mapa y sitio web. Los lunes 08:21
       // UTC: las listas cambian un par de veces por año y la última lectura buena queda si algo falla.
       // Needs APP_MONGO_URI.
       name: "currency-residenciales",
@@ -1729,9 +1729,9 @@ module.exports = {
     {
       // Directorio de negocios (/negocios-uruguay): dentistas, ferreterías, farmacias… de Google Maps, con los
       // servicios y precios que cada uno publica en su sitio, leídos por Claude (el plan del dueño, sin cargo).
-      // Todos los días 05:22 UTC: barre a lo sumo un rubro, el que tiene 26 días o más (~350 pedidos), y sigue con
-      // las fichas, sitios y lecturas que falten, con topes por mes guardados en la base. Lanzarlo de más no
-      // vuelve a pagar nada. Corta a los 45 min. Needs APP_MONGO_URI.
+      // Todos los días 05:22 UTC: barre los rubros que tienen 30 días o más y sigue con las fichas,
+      // sitios y lecturas que falten, sin tope de pedidos a Google. Lanzarlo de más no repite nada. Corta a
+      // los 45 min. Needs APP_MONGO_URI.
       name: "currency-negocios",
       autorestart: false,
       exec_mode: "fork",

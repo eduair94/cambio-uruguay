@@ -592,8 +592,8 @@ un popup con un mapa: se marca la salida y la llegada (tocando, buscando o arras
 - **Photon no resuelve esquinas** («Rivera y Soca» devuelve la ciudad de Soca). Desde el 22/12/2026 las
   resuelve Google por el proxy del sitio, con el buscador de alquileres (`lookupRentalGeocode`), que el
   dueño autorizó: una búsqueda con forma de cruce (`trayectoEsEsquina`) va primero a Google; el resto,
-  a Photon, y a Google sólo si Photon no encuentra nada o no contesta, porque cada consulta se paga.
-  Tope propio de 60 por minuto. Ese proxy no sirve para la ruta ni la altura: Directions y Elevation
+  a Photon, y a Google sólo si Photon no encuentra nada o no contesta. Sin tope
+  global: sólo el límite contra robots de cada visitante. Ese proxy no sirve para la ruta ni la altura: Directions y Elevation
   contestan 403 (medido el mismo día).
 - Se llaman desde el servidor (`/api/movilidad/trayecto`, `/api/movilidad/lugares`) porque son
   servicios donados: caché en memoria, tope por minuto entre todos y tope por IP. Los puntos no se

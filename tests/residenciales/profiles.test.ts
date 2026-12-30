@@ -174,13 +174,13 @@ describe("lo que dice el sitio web", () => {
 });
 
 describe("poner al día", () => {
-  const run = (entries: ResidencialEntry[], stored: ResidencialProfile[], over: Partial<ProfileSources> = {}, google = 100) => {
+  const run = (entries: ResidencialEntry[], stored: ResidencialProfile[], over: Partial<ProfileSources> = {}) => {
     const saved: ResidencialProfile[] = [];
     const sources = {
       google: { search: vi.fn(async () => []), details: vi.fn(async (id: string) => facts(id)) },
       locate: vi.fn(async () => null), survey: vi.fn(async () => null), save: async (one: ResidencialProfile) => void saved.push(one), ...over,
     };
-    return refreshProfiles(entries, stored, DAY, sources, { google, sitesUntil: Date.now() + 5_000 }).then(result => ({ ...result, sources, saved }));
+    return refreshProfiles(entries, stored, DAY, sources, { sitesUntil: Date.now() + 5_000 }).then(result => ({ ...result, sources, saved }));
   };
 
   it("relee la ficha de Google vencida y no la de ayer", async () => {

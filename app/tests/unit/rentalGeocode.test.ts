@@ -235,14 +235,13 @@ describe('bounds, cache and failures', () => {
       '/textSearch': () => ({ status: 'ZERO_RESULTS', results: [] }),
     })
 
-  it('limits per-client and global traffic, then permits the next time window', async () => {
+  it('limits each visitor and never all of them together, then permits the next time window', async () => {
     let clock = 1000
     const { fetchJson } = empty()
     const lookup = createRentalGeocoder(fetchJson, () => clock)
-    for (let i = 0; i < 60; i++) await lookup({ q: 'Dirección 0' }, 'same')
+    for (let i = 0; i < 600; i++) await lookup({ q: 'Dirección 0' }, 'same')
     await expect(lookup({ q: 'Dirección 1' }, 'same')).rejects.toMatchObject({ statusCode: 429 })
-    for (let i = 1; i < 120; i++) await lookup({ q: `Dirección ${i}` }, `client-${i}`)
-    await expect(lookup({ q: 'Dirección 500' }, 'new')).rejects.toMatchObject({ statusCode: 429 })
+    for (let i = 1; i < 400; i++) await lookup({ q: `Dirección ${i}` }, `client-${i}`)
     clock += 60_001
     await expect(lookup({ q: 'Dirección 500' }, 'same')).resolves.toEqual({
       items: [],
@@ -250,7 +249,7 @@ describe('bounds, cache and failures', () => {
     })
   })
 
-  it('coalesces identical concurrent searches and bounds unrelated pending work', async () => {
+  it('coalesces identical concurrent searches and never refuses unrelated ones', async () => {
     const holds: Array<() => void> = []
     const fetchJson: GeocoderFetch = () =>
       new Promise(done => holds.push(() => done({ status: 'ZERO_RESULTS', results: [] })))
@@ -258,14 +257,14 @@ describe('bounds, cache and failures', () => {
     const a = lookup({ q: 'Hocquart 1234' }, 'a')
     const b = lookup({ q: 'Hocquart 1234' }, 'b')
     expect(holds).toHaveLength(1)
-    const others = [1, 2, 3, 4, 5, 6, 7].map(i => lookup({ q: `Dirección ${i}` }, `c${i}`))
-    await expect(lookup({ q: 'Dirección 9' }, 'x')).rejects.toMatchObject({ statusCode: 429 })
+    const others = Array.from({ length: 30 }, (_, i) => lookup({ q: `Dirección ${i}` }, `c${i}`))
+    expect(holds).toHaveLength(31)
     while (holds.length) {
       holds.shift()!()
       await Promise.resolve()
       await new Promise(r => setTimeout(r, 0))
     }
-    await Promise.all([a, b, ...others].map(p => p.catch(() => undefined)))
+    for (const found of await Promise.all([a, b, ...others])) expect(found.items).toEqual([])
   })
 
   it('expires empty results sooner than successful ones', async () => {

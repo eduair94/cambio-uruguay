@@ -133,7 +133,7 @@ export default defineEventHandler(async (event): Promise<TransportRutaResponse> 
   let from: TransportRutaPoint | null
   let to: TransportRutaPoint | null
   try {
-    // En paralelo: el geocodificador ya tiene su propio tope por IP y por proceso.
+    // En paralelo: el geocodificador ya tiene su propio límite por visitante.
     ;[from, to] = await Promise.all([geocodeOne(desde, clientKey), geocodeOne(hasta, clientKey)])
   } catch (error) {
     const limited = error instanceof RentalGeocodeError && error.statusCode === 429

@@ -176,7 +176,6 @@ function statusText(status: MovingReviewsStatus) {
   if (status === 'no_reviews') return c.value.noReviews
   if (status === 'identity_mismatch') return c.value.mismatch
   if (status === 'rate_limited') return c.value.limited
-  if (status === 'busy') return c.value.busy
   if (status === 'not_configured') return c.value.unconfigured
   return c.value.unavailable
 }

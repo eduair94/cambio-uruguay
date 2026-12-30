@@ -1,10 +1,7 @@
-// Places por el proxy del VPS (`:2221`), contando cada pedido: Google cobra lo que pasa de su cupo gratis.
+// Places por el proxy del VPS (`:2221`). Sin tope de pedidos: la clave es de uso ilimitado.
 import { fold } from "../residenciales/text";
 import type { AskNearby } from "./sweep";
 import type { Rubro } from "./rubros";
-
-/** Pide permiso para UN pedido más de este mes y lo anota; false si se llegó al tope. */
-export type TakeCall = (kind: "nearby" | "details") => Promise<boolean>;
 
 const TIMEOUT_MS = 20_000;
 
@@ -16,31 +13,21 @@ async function ask(base: string, path: string, params: Record<string, string>): 
   return answer?.data ?? answer;
 }
 
-/** El tope del mes corta el barrido, no lo da por fallado: `spent` lo avisa y el estado queda para mañana. */
-export function nearbyAsker(base: string, rubro: Rubro, take: TakeCall): { ask: AskNearby; spent: () => boolean } {
-  let spent = false;
-  return {
-    spent: () => spent,
-    async ask(search) {
-      if (spent || !(await take("nearby"))) {
-        spent = true;
-        return null;
-      }
-      const location = `${search.lat},${search.lng}`;
-      const answer = await ask(
-        base,
-        "placesNearby",
-        "token" in search ? { location, pagetoken: search.token } : { location, radius: String(search.radiusM), ...rubro.searches[search.by] }
-      );
-      if (!/^(OK|ZERO_RESULTS)$/.test(answer?.status)) return null;
-      return { results: answer!.results ?? [], next: answer!.next_page_token ?? null };
-    },
+export function nearbyAsker(base: string, rubro: Rubro): AskNearby {
+  return async search => {
+    const location = `${search.lat},${search.lng}`;
+    const answer = await ask(
+      base,
+      "placesNearby",
+      "token" in search ? { location, pagetoken: search.token } : { location, radius: String(search.radiusM), ...rubro.searches[search.by] }
+    );
+    if (!/^(OK|ZERO_RESULTS)$/.test(answer?.status)) return null;
+    return { results: answer!.results ?? [], next: answer!.next_page_token ?? null };
   };
 }
 
-/** El teléfono se cobra junto con el sitio y el horario, y las fotos no se cobran: pedirlos no suma nada. */
 const DETAIL_FIELDS = "place_id,name,types,business_status,website,opening_hours,international_phone_number,photos";
-/** Las opiniones son otro extra de la misma ficha (US$ 5 cada mil): sólo se piden si alcanzan para contar algo. */
+/** Las opiniones sólo se piden si alcanzan para contar algo. */
 const WITH_REVIEWS = `${DETAIL_FIELDS},reviews`;
 export interface PlaceDetails {
   /** Puede ser otro que el pedido: Google junta fichas y les cambia el id. */

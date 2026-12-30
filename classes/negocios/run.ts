@@ -1,8 +1,11 @@
 // Una corrida del directorio de negocios: un barrido (todos, la primera vez), después las fichas, los sitios web y las
 // lecturas de Claude que falten, y al final se publica. Cada respuesta se guarda antes de usarla: una corrida
-// cortada sigue donde quedó sin volver a pagar.
+// cortada sigue donde quedó sin volver a preguntar.
+//
+// Los pedidos a Google no tienen tope, ni por corrida ni por día ni por mes (pedido del dueño, 29/12/2026: la clave es
+// de uso ilimitado). Lo único que los corta es el reloj de la corrida, o que Google deje de contestar.
 import { buildSnapshot, daysBetween, isOpen, sweepIsThin } from "./build";
-import { nearbyAsker, readDetails, type PlaceDetails, type TakeCall } from "./google";
+import { nearbyAsker, readDetails, type PlaceDetails } from "./google";
 import { belongsTo, hoursOf, placeFacts, slugFor, type LocateBarrio } from "./place";
 import { askOpinions, OPINIONS_BATCH, OPINIONS_MIN, opinionTexts } from "./opinions";
 import { askReading, readingHash } from "./reading";
@@ -13,22 +16,14 @@ import { newSweep, runSweep, type AskNearby } from "./sweep";
 import type { BusinessPlace, Retry, RubroState } from "./types";
 import { checkPhones, checkSiteNumbers, dropContacts, phoneHash, readProfiles, type WhatsappReader } from "./whatsapp";
 
-/** Por mes calendario. El cupo gratis de Google (5.000 de cada uno) lo comparten otros directorios. */
-const NEARBY_PER_MONTH = 4_000;
-/** Para no gastar el mes en dos días: el primer llenado, unas 5.000 consultas, se reparte en una semana. */
-const NEARBY_PER_DAY = 650;
-const DETAILS_PER_MONTH = 3_000;
-/** Medir el directorio desde afuera del job ya gastó de este cupo: lo que queda gratis ese mes. */
-const LEFT_IN_MONTH: Readonly<Record<string, { nearby: number; details: number }>> = { "2026-12": { nearby: 1_400, details: 2_000 } };
-const DETAILS_PER_RUN = 600;
+/** Lecturas de Claude, que salen del plan del dueño. */
 const READINGS_PER_DAY = 300;
 const READINGS_PER_RUN = 150;
 /** Preguntas por corrida sobre las opiniones, de a `OPINIONS_BATCH` negocios. */
 const OPINIONS_PER_RUN = 100;
 /** Las opiniones no se guardan: si Claude no las leyó en este plazo, se borran hasta la próxima ficha. */
 const UNREAD_DAYS = 14;
-/** Con diez rubros, un mes entero de barridos no entra en el cupo: por eso no es un mes. */
-const SWEEP_EVERY_DAYS = 33;
+const SWEEP_EVERY_DAYS = 30;
 /** Un barrido flaco se reintenta a los días que dice, según cuántos van. */
 const RETRY_SWEEP_DAYS = [3, 14];
 /** Dos barridos flacos que traen casi lo mismo dicen la verdad: ésos son los que hay. */
@@ -50,13 +45,13 @@ export interface RunOptions {
   locate: LocateBarrio;
   now: Date;
   day: string;
-  /** Hora límite para empezar a leer otro sitio u otra respuesta. */
+  /** Hora límite para empezar otro cuadrado, otra ficha, otro sitio u otra lectura. */
   until: number;
   /** Sólo este rubro (`--rubro=`), aunque no le toque. */
   only?: string;
   /** Sin pedidos a Google: sólo sitios, lecturas y publicación. */
   noGoogle?: boolean;
-  ask?: (rubro: Rubro, take: TakeCall) => { ask: AskNearby; spent: () => boolean };
+  ask?: (rubro: Rubro) => AskNearby;
   details?: (placeId: string, reviews: boolean) => Promise<PlaceDetails | "gone" | null>;
   survey?: typeof readSite;
   read?: typeof askReading;
@@ -106,8 +101,8 @@ export const refreshed = (
 };
 
 /**
- * El rubro que hoy se barre. Primero los publicados, el que quedó sin cerrar y después el más atrasado: el cupo del mes
- * es uno solo, y llenar un rubro nuevo antes de releerlos los deja sin fecha y los saca del sitio.
+ * El rubro que sigue. Primero los publicados, el que quedó sin cerrar y después el más atrasado: si el reloj corta la
+ * corrida, el que espera es el rubro nuevo y no uno que ya está en el sitio.
  */
 async function dueRubro(store: Store, day: string, only?: string): Promise<Rubro | null> {
   if (only) return rubroOf(only);
@@ -122,17 +117,17 @@ async function dueRubro(store: Store, day: string, only?: string): Promise<Rubro
   return due.sort((a, b) => turn(a) - turn(b) || (a.state.sweptAt ?? "").localeCompare(b.state.sweptAt ?? ""))[0]?.rubro ?? null;
 }
 
-async function sweep(rubro: Rubro, options: RunOptions, take: TakeCall, log: (line: string) => void): Promise<boolean> {
+async function sweep(rubro: Rubro, options: RunOptions, log: (line: string) => void): Promise<boolean> {
   const { store, day } = options;
   const saved = await store.state(rubro.key);
   const startedAt = saved.state ? (saved.startedAt ?? day) : day;
   const known = new Map((await store.places(rubro.key)).map(place => [place.placeId, place]));
   const taken = new Set([...known.values()].map(place => place.slug));
-  const google = (options.ask ?? ((which, permit) => nearbyAsker(options.googleBase, which, permit)))(rubro, take);
+  const ask = (options.ask ?? (which => nearbyAsker(options.googleBase, which)))(rubro);
 
   const end = await runSweep(saved.state ?? newSweep(saved.plan, rubro.searches.length), {
-    ask: google.ask,
-    mayAsk: () => !google.spent(),
+    ask,
+    mayAsk: () => Date.now() < options.until,
     wait: options.wait,
     async onCell(raws, state) {
       const fresh = raws.flatMap(raw => {
@@ -174,6 +169,8 @@ function detailsQueue(places: readonly BusinessPlace[], states: ReadonlyMap<stri
     const from = states.get(place.rubro)?.sweptFrom ?? "";
     return place.sweep < from && place.seenAt < from;
   };
+  /** Claude no llegó a leer sus opiniones y están por borrarse: se piden otra vez. */
+  const unheard = ({ unread }: BusinessPlace): boolean => !!unread && daysBetween(unread.since, day) >= UNREAD_DAYS;
   const rank = (place: BusinessPlace): number => (missing(place) ? 0 : place.details ? 2 : 1);
   const turn = (place: BusinessPlace): number => RUBROS.findIndex(rubro => rubro.key === place.rubro);
   return places
@@ -181,7 +178,7 @@ function detailsQueue(places: readonly BusinessPlace[], states: ReadonlyMap<stri
       place =>
         isOpen(place) &&
         !waiting(place.detailsRetry, day) &&
-        (missing(place) || !place.details || place.details.photo === undefined || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS)
+        (missing(place) || !place.details || place.details.photo === undefined || unheard(place) || daysBetween(place.details.readAt, day) >= DETAILS_EVERY_DAYS)
     )
     .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? turn(a) - turn(b) : 0) || b.reviews - a.reviews);
 }
@@ -195,15 +192,14 @@ const moved = (place: BusinessPlace, { placeId, name, types }: PlaceDetails, kno
 async function lookUpDetails(
   queue: readonly BusinessPlace[],
   known: ReadonlySet<string>,
-  options: RunOptions,
-  take: TakeCall
+  options: RunOptions
 ): Promise<{ read: number; down: boolean }> {
   const { day } = options;
   const ask = options.details ?? ((placeId, reviews) => readDetails(options.googleBase, placeId, reviews));
   let read = 0;
   let inARow = 0;
-  for (const place of queue.slice(0, DETAILS_PER_RUN)) {
-    if (inARow >= OUTAGE || !(await take("details"))) break;
+  for (const place of queue) {
+    if (inARow >= OUTAGE || Date.now() >= options.until) break;
     const details = await ask(place.placeId, place.reviews >= OPINIONS_MIN);
     if (details) {
       inARow = 0;
@@ -362,22 +358,15 @@ function savingInOrder(store: Store): Store {
 export async function runNegocios(options: RunOptions): Promise<boolean> {
   const { store, day, now } = options;
   const log = options.log ?? ((line: string) => console.log(`[negocios] ${line}`));
-  const month = day.slice(0, 7);
-  const cap = LEFT_IN_MONTH[month] ?? { nearby: NEARBY_PER_MONTH, details: DETAILS_PER_MONTH };
-  const take: TakeCall = async kind =>
-    kind === "nearby"
-      ? (await store.take(`calls.${day}.nearby`, NEARBY_PER_DAY)) && store.take(`calls.${month}.nearby`, cap.nearby)
-      : store.take(`calls.${month}.details`, cap.details);
   let ok = true;
 
   const swept = new Set<string>();
   let due = options.noGoogle ? null : await dueRubro(store, day, options.only);
   while (due) {
-    ok = await sweep(due, options, take, log);
+    ok = await sweep(due, options, log);
     swept.add(due.key);
-    // Uno por día alcanza para releerlos a todos. Los que nunca se publicaron van seguidos, para no esperar una semana.
     const next = options.only || !ok || Date.now() >= options.until ? null : await dueRubro(store, day);
-    due = next && !swept.has(next.key) && !(await store.state(next.key)).sweptAt ? next : null;
+    due = next && !swept.has(next.key) ? next : null;
   }
 
   const rubros = options.only ? RUBROS.filter(rubro => rubro.key === options.only) : RUBROS;
@@ -409,7 +398,7 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   if (!options.noGoogle) {
     const queue = detailsQueue(places, states, day);
     const known = new Set(places.map(place => `${place.rubro} ${place.placeId}`));
-    const { read, down } = await lookUpDetails(queue, known, options, take);
+    const { read, down } = await lookUpDetails(queue, known, options);
     log(`${read} fichas de Google leídas, ${queue.length - read} en cola`);
     if (down) log("Google no contesta las fichas: se sigue en la próxima corrida");
     ok &&= !down;

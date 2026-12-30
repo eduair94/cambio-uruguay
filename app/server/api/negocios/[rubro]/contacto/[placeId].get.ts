@@ -25,7 +25,6 @@ export default definePlaceContactHandler(
   {
     scope: event => rubroOfRoute(event).key,
     hours: true,
-    daily: 300,
     answer: async (contact, placeId, key) => {
       const [snapshot, place] = await Promise.all([
         readNegocios({ key }),

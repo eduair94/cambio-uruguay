@@ -227,9 +227,9 @@ con texto, departamento, punto o enlace de Maps; o departamentos; o «toda la ca
 
 Una pausa de 0,9 s entre páginas del mismo sitio; los sitios, a la vez. Los enlaces cortos de Maps
 de BBVA se resuelven leyendo SÓLO las cabeceras `Location` (sin pedir la página de Google; el punto
-sale de `!3d…!4d…`, si no de `q=`, si no del `@` del encuadre, y tiene que caer en Uruguay), hasta
-300 por corrida. Las direcciones sin punto se geocodifican (`geocodeBranch`, el mismo proxy y la
-misma regla de aceptación que el registro del BCU; hasta 150 por corrida). Enlaces y geocodificaciones
+sale de `!3d…!4d…`, si no de `q=`, si no del `@` del encuadre, y tiene que caer en Uruguay). Las direcciones sin punto se geocodifican (`geocodeBranch`, el mismo proxy y la
+misma regla de aceptación que el registro del BCU). Sin tope por corrida; con cinco pedidos seguidos
+sin respuesta se deja para la siguiente y se conserva el punto que había. Enlaces y geocodificaciones
 se guardan entre corridas en el snapshot (`officialCache`: 120 días un acierto, 14 un fallo).
 
 **Un local contra un emisor** (`judgeIssuer`/`judgeSite` en `verify.ts`), por cada local publicado:
@@ -286,8 +286,7 @@ contrastadas, 1.135 locales confirmados y 551 sin veredicto. Primera corrida, co
 agregados. La segunda, con la caché de la primera (lo que pasa en producción al día siguiente):
 40, 87, 67 y 15. Entre las dos entraron además las reglas de la dirección idéntica y del pin de
 BBVA corroborado (Burger Time y Dollar), así que la baja no es sólo la caché; el resto la explica
-el tope de 150 geocodificaciones por corrida, que no alcanza para todas las direcciones el primer
-día: converge en unos días. Revisadas a mano las muestras: los casos de Scotiabank
+el tope de 150 geocodificaciones por corrida que había entonces (se sacó el 29/12/2026). Revisadas a mano las muestras: los casos de Scotiabank
 por departamento coinciden con su página (Bar Arocena y Luccianos sólo en Punta del Este, Meat
 Boss en Montevideo, Pastrami en Canelones, Pura Vida en Rocha).
 

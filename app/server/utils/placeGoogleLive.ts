@@ -105,16 +105,14 @@ export async function readPlaceGoogleLive(
 
 const MINUTE = 60_000
 /**
- * La ruta `/api/<directorio>/google/<slug>`. Google cobra cada pedido: sólo negocios publicados, con tope por
- * visitante, por minuto y por día. Los topes son por proceso (hay dos) y por directorio.
+ * La ruta `/api/<directorio>/google/<slug>`, sólo para negocios publicados. No hay tope del sitio: el límite por
+ * visitante es para un robot, no para una persona.
  */
 export function definePlaceGoogleHandler(
   directory: string,
   placeIdOf: (event: H3Event, slug: string) => Promise<string | null | undefined>
 ) {
-  const perVisitor = createIpRateLimit({ max: 5, windowMs: MINUTE })
-  const perMinute = createIpRateLimit({ max: 15, windowMs: MINUTE })
-  const perDay = createIpRateLimit({ max: 60, windowMs: 24 * 60 * MINUTE })
+  const perVisitor = createIpRateLimit({ max: 30, windowMs: MINUTE })
   return defineEventHandler(async (event): Promise<PlaceGoogleLive> => {
     setResponseHeader(event, 'Cache-Control', 'no-store, max-age=0')
     setResponseHeader(event, 'CDN-Cache-Control', 'no-store')
@@ -125,8 +123,7 @@ export function definePlaceGoogleHandler(
 
     const base = googlePlacesBase()
     if (!base) throw createError({ statusCode: 503, statusMessage: 'Sin configurar' })
-    const now = Date.now()
-    if (!perVisitor(visitorIp(event), now) || !perMinute('all', now) || !perDay('all', now))
+    if (!perVisitor(visitorIp(event), Date.now()))
       throw createError({ statusCode: 429, statusMessage: 'Demasiadas consultas' })
 
     const live = await readPlaceGoogleLive(placeId, {

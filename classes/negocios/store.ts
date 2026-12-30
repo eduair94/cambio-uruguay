@@ -11,7 +11,7 @@ export interface Store {
   places(rubro: string): Promise<BusinessPlace[]>;
   savePlaces(places: readonly BusinessPlace[]): Promise<void>;
   /** Anota uno más y dice si entra en el tope. Se anota ANTES de pedir: lo que se cae también se paga. */
-  take(counter: `calls.${string}.${"nearby" | "details"}` | `readings.${string}`, max: number): Promise<boolean>;
+  take(counter: `readings.${string}`, max: number): Promise<boolean>;
   publish(snapshot: NegociosSnapshot): Promise<void>;
   /** La última revisión de los precios de dentista cargados a mano (dentalCheck.ts). */
   dentalCheck(): Promise<DentalCheckDoc | null>;
@@ -31,7 +31,7 @@ export function spareMetas<T extends Pick<BusinessMeta, "rubros" | "readings">>(
   return metas.filter(meta => meta !== keep);
 }
 
-/** Antes de contar nada: sin el índice único, los topes del mes se pueden repartir entre dos documentos. */
+/** Antes de contar nada: sin el índice único, los barridos y las lecturas del día se pueden repartir entre dos documentos. */
 export async function prepareStore(): Promise<void> {
   const spare = spareMetas(await BusinessMetaModel.find({ key: KEY }).lean<(BusinessMeta & { _id: unknown })[]>().exec());
   if (spare.length) await BusinessMetaModel.deleteMany({ _id: { $in: spare.map(meta => meta._id) } });
@@ -59,7 +59,7 @@ export const mongoStore: Store = {
   },
   async take(counter, max) {
     const meta = await BusinessMetaModel.findOneAndUpdate({ key: KEY }, { $inc: { [counter]: 1 } }, { upsert: true, returnDocument: "after" })
-      .select({ calls: 1, readings: 1 })
+      .select({ readings: 1 })
       .lean()
       .exec();
     const value = counter.split(".").reduce<any>((node, part) => node?.[part], meta);

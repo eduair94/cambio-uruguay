@@ -117,11 +117,11 @@ describe('servicio del trayecto', () => {
     const get = vi.fn().mockResolvedValue({ features: [] })
     const nada = vi.fn().mockResolvedValue([])
     const service = createTrayectoService(get, vi.fn(), Date.now, nada)
-    expect(await service.buscar('Ejido 1234')).toEqual([])
+    expect(await service.buscar('Ejido 1234', 'ip')).toEqual([])
     expect(get.mock.calls[0]![0]).toContain('countrycode=UY')
     const falla = vi.fn().mockRejectedValue(new Error('x'))
     const down = createTrayectoService(falla, vi.fn(), Date.now, falla)
-    await expect(down.buscar('Ejido 1234')).rejects.toBeInstanceOf(TrayectoError)
+    await expect(down.buscar('Ejido 1234', 'ip')).rejects.toBeInstanceOf(TrayectoError)
   })
 
   const ESQUINA = { id: 'g1', label: 'Rivera & Soca, Montevideo', lat: -34.90313, lng: -56.15602 }
@@ -138,9 +138,11 @@ describe('servicio del trayecto', () => {
     const get = vi.fn().mockResolvedValue(EJIDO)
     const google = vi.fn().mockResolvedValue([ESQUINA])
     const service = createTrayectoService(get, vi.fn(), Date.now, google)
-    expect(await service.buscar('rivera y soca')).toEqual([ESQUINA])
+    expect(await service.buscar('rivera y soca', 'ip')).toEqual([ESQUINA])
+    // El límite de Google es de cada visitante: tiene que saber quién pregunta.
+    expect(google).toHaveBeenCalledWith('rivera y soca', 'ip')
     expect(get).not.toHaveBeenCalled()
-    expect(await service.buscar('ejido 1234')).toMatchObject([{ label: 'Ejido 1234' }])
+    expect(await service.buscar('ejido 1234', 'ip')).toMatchObject([{ label: 'Ejido 1234' }])
     expect(google).toHaveBeenCalledTimes(1)
   })
 
@@ -150,7 +152,7 @@ describe('servicio del trayecto', () => {
     const vacio = vi.fn().mockResolvedValue({ features: [] })
     for (const get of [caido, vacio])
       expect(
-        await createTrayectoService(get, vi.fn(), Date.now, google).buscar('Ejido 1234')
+        await createTrayectoService(get, vi.fn(), Date.now, google).buscar('Ejido 1234', 'ip')
       ).toEqual([ESQUINA])
     const sinGoogle = createTrayectoService(
       vi.fn().mockResolvedValue(EJIDO),
@@ -158,7 +160,7 @@ describe('servicio del trayecto', () => {
       Date.now,
       caido
     )
-    expect(await sinGoogle.buscar('rivera y soca')).toMatchObject([{ label: 'Ejido 1234' }])
+    expect(await sinGoogle.buscar('rivera y soca', 'ip')).toMatchObject([{ label: 'Ejido 1234' }])
   })
 
   it('si uno dice que no hay nada y el otro se cae, es «no lo encontramos» y queda en el log', async () => {
@@ -169,7 +171,7 @@ describe('servicio del trayecto', () => {
       Date.now,
       vi.fn().mockRejectedValue(new Error('PRIVATE Ejido 1234'))
     )
-    expect(await service.buscar('Ejido 1234')).toEqual([])
+    expect(await service.buscar('Ejido 1234', 'ip')).toEqual([])
     expect(warn).toHaveBeenCalledOnce()
     expect(JSON.stringify(warn.mock.calls[0])).not.toContain('Ejido')
   })
@@ -203,7 +205,7 @@ describe('rutas del API', () => {
     const nombrar = vi.spyOn(trayectoService, 'nombrar').mockResolvedValue([])
     getQuery.mockReturnValue({ q: '  Ejido   1234 ' })
     await expect(lugaresHandler({})).resolves.toEqual({ items: [] })
-    expect(buscar).toHaveBeenCalledWith('Ejido 1234')
+    expect(buscar).toHaveBeenCalledWith('Ejido 1234', 'fixture-client')
     getQuery.mockReturnValue({ punto: '-34.912,-56.1505' })
     await lugaresHandler({})
     expect(nombrar).toHaveBeenCalledWith(A)

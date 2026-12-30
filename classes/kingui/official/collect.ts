@@ -15,7 +15,7 @@ import { fetchScotiabankRecords, type ScotiabankRecord } from "../../bankbenefit
 import { robotsAllows } from "../../bankosbrands/site";
 import { geocodeBranch } from "../../bcuregistry/geocode";
 import type { GeocodeFetch } from "../../rentals/facebookGeocode";
-import { fetchGeocode } from "../../rentals/facebookGeocode";
+import { askGeocoder } from "../../rentals/facebookGeocode";
 import type { KinguiBrand } from "../types";
 import { isBbvaBank, isBbvaListingUrl, parseBbvaListing } from "./bbva";
 import { isClubElPaisBank, isClubElPaisListingUrl, parseClubElPaisListing } from "./clubelpais";
@@ -35,10 +35,8 @@ const BROWSER_UA =
 const BOT_HEADER = { "x-cambio-uruguay-bot": "CambioUruguayBot/1.0 (+https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay)" };
 
 const PAUSE_MS = 900;
-/** Tope de enlaces de Maps a resolver por corrida (los resueltos quedan en la caché). */
-const MAX_LINKS = 300;
-/** Tope de direcciones a geocodificar por corrida (las geocodificadas quedan en la caché). */
-const MAX_GEOCODES = 150;
+/** Pedidos seguidos sin respuesta de Google con los que se deja de preguntar en esta corrida. */
+const GOOGLE_OUTAGE = 5;
 /** Cuánto vale lo guardado: un punto, cuatro meses; un «no se pudo», dos semanas. */
 const HIT_TTL_DAYS = 120;
 const MISS_TTL_DAYS = 14;
@@ -149,7 +147,8 @@ export type LinkResolve = (url: string) => Promise<LatLng | null>;
 
 /**
  * Sigue un enlace corto de Maps (`maps.app.goo.gl`, `goo.gl/maps`) hasta la URL larga, SIN pedir la
- * página de Google: sólo se leen las cabeceras `Location`, que ya traen el punto.
+ * página de Google: sólo se leen las cabeceras `Location`, que ya traen el punto. null si el enlace no
+ * lleva a un punto; un error si no contestó.
  */
 export const resolveMapsLink: LinkResolve = async (url) => {
   let current = url;
@@ -168,8 +167,10 @@ export const resolveMapsLink: LinkResolve = async (url) => {
       const next = response.headers?.location;
       if (typeof next !== "string" || !next) return null;
       current = new URL(next, current).toString();
-    } catch {
-      return null;
+    } catch (error) {
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+      if (status === 404 || status === 410 || (status && status < 300)) return null;
+      throw error;
     }
   }
   return pointOfMapsUrl(current);
@@ -179,6 +180,16 @@ interface CachedPoint {
   /** [lat, lng], o null = se intentó y no se pudo. */
   p: [number, number] | null;
   at: string;
+}
+
+/**
+ * Google no contestó: no es «no se encontró». Un punto vencido sigue sirviendo, con su fecha vieja, y se
+ * vuelve a preguntar en la corrida que viene.
+ */
+function keepOld(old: CachedPoint | undefined, points: Map<string, LatLng | null>, cache: Record<string, CachedPoint>, key: string): void {
+  if (!old?.p) return;
+  points.set(key, toLatLng(old));
+  cache[key] = old;
 }
 
 /** Lo que se guarda entre corridas. */
@@ -289,7 +300,7 @@ export async function collectOfficialEvidence(
   for (const listing of listings.values()) {
     for (const site of listing?.sites ?? []) if (site.mapsLink && !site.point) wanted.add(site.mapsLink);
   }
-  let budget = MAX_LINKS;
+  let silent = 0;
   for (const link of wanted) {
     const cached = options.cache?.links?.[link];
     if (fresh(cached, now)) {
@@ -298,10 +309,15 @@ export async function collectOfficialEvidence(
       cache.links[link] = cached;
       continue;
     }
-    if (budget-- <= 0) continue;
-    const point = await (options.resolveLink ?? resolveMapsLink)(link);
+    const point = silent < GOOGLE_OUTAGE ? await (options.resolveLink ?? resolveMapsLink)(link).catch(() => undefined) : undefined;
     if (point) report.links.resolved++;
     else report.links.failed++;
+    if (point === undefined) {
+      silent++;
+      keepOld(cached, links, cache.links, link);
+      continue;
+    }
+    silent = 0;
     links.set(link, point);
     cache.links[link] = toCached(point, at);
     if (pauseMs) await sleep(Math.min(pauseMs, 300));
@@ -310,6 +326,7 @@ export async function collectOfficialEvidence(
   // Direcciones sin punto → geocodificadas.
   const geocodes = new Map<string, LatLng | null>();
   let asked = 0;
+  silent = 0;
   for (const { place, department } of placesToGeocode(brands, { listings, links }, options.bankos)) {
     const key = geocodeKey(place, department);
     const cached = options.cache?.geocodes?.[key];
@@ -319,9 +336,19 @@ export async function collectOfficialEvidence(
       cache.geocodes[key] = cached;
       continue;
     }
-    if (asked >= MAX_GEOCODES) continue;
+    if (silent >= GOOGLE_OUTAGE) {
+      keepOld(cached, geocodes, cache.geocodes, key);
+      continue;
+    }
     asked++;
-    const { point } = await geocodeBranch(place, "", department ?? "", options.geocode ?? fetchGeocode);
+    const answer = await geocodeBranch(place, "", department ?? "", options.geocode ?? askGeocoder).catch(() => null);
+    if (!answer) {
+      silent++;
+      keepOld(cached, geocodes, cache.geocodes, key);
+      continue;
+    }
+    silent = 0;
+    const { point } = answer;
     const value = point ? { lat: point.latitude, lng: point.longitude } : null;
     if (value) report.geocodes.found++;
     geocodes.set(key, value);

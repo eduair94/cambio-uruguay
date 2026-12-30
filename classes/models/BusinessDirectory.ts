@@ -46,7 +46,6 @@ BusinessPlaceSchema.index({ rubro: 1, slug: 1 }, { unique: true });
 const BusinessMetaSchema = new Schema(
   {
     key: { type: String, required: true, unique: true },
-    calls: { type: Mixed, default: {} },
     readings: { type: Mixed, default: {} },
     rubros: { type: Mixed, default: {} },
   },

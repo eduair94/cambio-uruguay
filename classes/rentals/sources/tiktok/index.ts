@@ -77,7 +77,6 @@ export async function harvestTiktokRun(mode: "full" | "fast", usdUyu: number, ov
   const seeds = envList(env.RENTALS_TIKTOK_ACCOUNTS, DEFAULT_ACCOUNTS);
   const tags = envList(env.RENTALS_TIKTOK_TAGS, DEFAULT_TAGS);
   const maxAccounts = envNumber(env.RENTALS_TIKTOK_MAX_ACCOUNTS, 60);
-  const geocodeBudget = { remaining: envNumber(env.RENTALS_TIKTOK_GEOCODE_MAX, 60) };
 
   // 1. Videos a person handed us: plain HTTP first (free when it works); the ones the WAF
   //    challenges go to the browser below, through the proxy.
@@ -141,7 +140,7 @@ export async function harvestTiktokRun(mode: "full" | "fast", usdUyu: number, ov
   for (const read of [...lists.tags.values(), ...accountReads.values()]) for (const post of read.posts) posts.set(post.id, post);
   const stored = await deps.store.loadPosts([...posts.keys()]);
   const { processed, counts } = await processPosts(posts.values(), stored, {
-    usdUyu, observedAt, minCreateTime, geocodeBudget, geocode: deps.geocode, locateZone: deps.locateZone,
+    usdUyu, observedAt, minCreateTime, geocode: deps.geocode, locateZone: deps.locateZone,
   });
   const listings = processed.filter(p => p.row).map(p => p.row!);
   const publishedBy = new Map<string, number>();

@@ -2,8 +2,8 @@
 // dentistas, ferreterías, farmacias… de Google Maps, con lo que cada uno dice en su propio sitio web.
 // La corrida está en classes/negocios/run.ts; docs/app/NEGOCIOS.md cuenta por qué es así.
 //
-// Barre un rubro por corrida, el que tiene 33 días o más (la primera vez, todos), así que pm2 puede lanzarlo
-// a cualquier hora sin costo. Cada pedido pago se anota antes de hacerse y se guarda apenas contesta.
+// Barre los rubros que tienen 30 días o más y lee todas las fichas que falten, sin tope de pedidos a Google.
+// Cada respuesta se guarda apenas llega, así que pm2 puede lanzarlo a cualquier hora.
 //
 // `--dry-run` no toca la base ni le pregunta a Google; `--dry-run --refresh --rubro=<x>` sí le pregunta.
 // `--rubro=<x>` barre ése aunque no le toque; `--json=<archivo>` guarda lo que se publicaría.
@@ -23,7 +23,7 @@ import { loadContactOptOuts } from "./classes/autos/store";
 import { loadOfficialPropertyZoneGeometry } from "./classes/propertyzones/sources/geometry";
 
 const GOOGLE_BASE = process.env.ARMADORES_GMAPS_URL || process.env.STORES_GMAPS_URL || "http://127.0.0.1:2221";
-/** Sitios web y lecturas de Claude: lo que no entre sigue mañana. */
+/** El reloj de la corrida: lo que no entre sigue mañana. */
 const MINUTES = 45;
 
 const argOf = (name: string): string | undefined => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);

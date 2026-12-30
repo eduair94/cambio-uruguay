@@ -5,8 +5,8 @@
 // campo se resuelve en una consulta y Pocitos en muchas. Medido el 27/12/2026: 314 consultas para 860
 // consultorios de dentistas y 356 para 978 ferreterías, preguntando por tipo; por palabra vuelve el doble.
 //
-// Cada consulta se cobra (5.000 por mes son gratis, para toda la clave): el estado del barrido se guarda
-// después de cada cuadrado, así una corrida cortada sigue donde quedó y no paga dos veces. Los cuadrados
+// El estado del barrido se guarda después de cada cuadrado, así una corrida cortada sigue donde quedó y no
+// pregunta dos veces lo mismo. Los cuadrados
 // finales quedan de plan para la vez siguiente, que ya no vuelve a preguntar por los grandes.
 import { departmentAt } from "./geo";
 
@@ -41,7 +41,7 @@ const MIN_HALF_KM = 0.35;
 const TRIES = 3;
 /** Pedidos seguidos sin respuesta con los que el barrido se corta: Google no está, y sigue otro día. */
 const OUTAGE = 12;
-/** Un cuadrado grande con segunda página se parte sin pagar las otras dos: iban a repetirse igual. */
+/** Un cuadrado grande con segunda página se parte sin pedir las otras dos: iban a repetirse igual. */
 const SPLIT_EARLY_HALF_KM = 12;
 const PAGES = 3;
 const FULL = 58;
@@ -107,8 +107,8 @@ async function readCell(cell: Cell, ask: AskNearby, wait: (ms: number) => Promis
 }
 
 /**
- * Sigue el barrido hasta terminarlo o hasta que `mayAsk` diga basta (el tope del mes) o Google deje de
- * contestar. `onCell` guarda lo leído y el estado antes de seguir: lo que ya se pagó no se vuelve a preguntar.
+ * Sigue el barrido hasta terminarlo o hasta que `mayAsk` diga basta (la hora límite) o Google deje de
+ * contestar. `onCell` guarda lo leído y el estado antes de seguir: lo ya contestado no se vuelve a preguntar.
  */
 export async function runSweep(
   state: SweepState,
@@ -146,7 +146,7 @@ export async function runSweep(
       else leaves.push(clean);
       return;
     }
-    // Se acabó el cupo o Google no está: no falló, falta.
+    // Se acabó el tiempo o Google no está: no falló, falta.
     if (!goesOn()) queue.unshift(cell);
     else if (tries + 1 < TRIES) queue.push({ ...clean, tries: tries + 1 });
     // Uno grande deja a una ciudad afuera: se pregunta por partes.

@@ -145,74 +145,35 @@ describe('moving reviews live service', () => {
     expect((await service.read(input)).body.status).toBe('ok')
   })
 
-  it('applies a global quota across different IPs', async () => {
-    const fetcher = vi.fn().mockResolvedValue(json)
-    const service = createMovingReviewsService({ profiles: [profile], fetcher, globalLimit: 1 })
-    await service.read(input)
-    expect((await service.read({ ...input, ip: 'other-ip' })).body.status).toBe('rate_limited')
-    expect(fetcher).toHaveBeenCalledTimes(1)
+  it('has no site-wide cap: many visitors at once are all answered', async () => {
+    const resolve: Array<(value: unknown) => void> = []
+    const fetcher = vi.fn().mockImplementation(() => new Promise(done => resolve.push(done)))
+    const service = createMovingReviewsService({ profiles: [profile], fetcher })
+    const reads = Array.from({ length: 300 }, (_, index) =>
+      service.read({ ...input, ip: `ip-${index}` })
+    )
+    expect(fetcher).toHaveBeenCalledTimes(300)
+    for (const finish of resolve) finish(json)
+    expect((await Promise.all(reads)).every(response => response.body.status === 'ok')).toBe(true)
   })
 
-  it('bounds concurrent work and releases the slot after upstream failure', async () => {
-    let reject!: (reason: Error) => void
+  it('recovers after an upstream failure', async () => {
     const fetcher = vi
       .fn()
-      .mockImplementationOnce(
-        () =>
-          new Promise((_, fail) => {
-            reject = fail
-          })
-      )
+      .mockRejectedValueOnce(new Error('upstream down'))
       .mockResolvedValue(json)
-    const service = createMovingReviewsService({ profiles: [profile], fetcher, maxConcurrent: 1 })
-    const pending = service.read(input)
-    expect((await service.read({ ...input, ip: 'other-ip' })).body.status).toBe('busy')
-    reject(new Error('upstream down'))
-    expect((await pending).body.status).toBe('unavailable')
-    expect((await service.read({ ...input, ip: 'other-ip' })).body.status).toBe('ok')
-  })
-
-  it('permits concurrent reads from one IP while keeping the default global capacity at three', async () => {
-    const resolve: Array<(value: unknown) => void> = []
-    const fetcher = vi.fn().mockImplementation(
-      () =>
-        new Promise(done => {
-          resolve.push(done)
-        })
-    )
     const service = createMovingReviewsService({ profiles: [profile], fetcher })
-    const pending = [
-      service.read(input),
-      service.read(input),
-      service.read({ ...input, ip: 'other-ip' }),
-    ]
-    expect(fetcher).toHaveBeenCalledTimes(3)
-    expect(await service.read(input)).toMatchObject({
-      statusCode: 503,
-      body: { status: 'busy' },
-    })
-    expect((await service.read({ ...input, ip: 'third-ip' })).body.status).toBe('busy')
-    expect(fetcher).toHaveBeenCalledTimes(3)
-
-    resolve[0](json)
-    expect((await pending[0]).body.status).toBe('ok')
-    pending.push(service.read(input))
-    expect(fetcher).toHaveBeenCalledTimes(4)
-    for (const finish of resolve.slice(1)) finish(json)
-    expect((await Promise.all(pending)).every(response => response.body.status === 'ok')).toBe(true)
+    expect((await service.read(input)).body.status).toBe('unavailable')
+    expect((await service.read(input)).body.status).toBe('ok')
   })
 
-  it('bounds quota-memory growth and removes expired counters', async () => {
-    let time = 1000
+  it('bounds the memory of counters without refusing a new visitor', async () => {
     const service = createMovingReviewsService({
       profiles: [profile],
       fetcher: vi.fn().mockResolvedValue(json),
       maxIpEntries: 1,
-      now: () => time,
     })
     await service.read(input)
-    expect((await service.read({ ...input, ip: 'other-ip' })).statusCode).toBe(429)
-    time += 60000
     expect((await service.read({ ...input, ip: 'other-ip' })).body.status).toBe('ok')
   })
 })

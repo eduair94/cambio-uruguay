@@ -95,19 +95,17 @@ describe('contacto de un negocio de Google, en vivo', () => {
     ).toEqual([false, true])
   })
 
-  it('cada lista vale por la suya, y el tope del día es de todos', async () => {
+  it('cada lista vale por la suya, y entre visitantes distintos no hay tope', async () => {
     const fetcher = vi.fn(async () => details)
     const { read } = createPlaceContactService({
       fetcher,
       allowed: async (_id, scope) => scope === 'dentistas',
       now: () => 0,
-      daily: 2,
     })
     const ask = async (scope: string, ip: string) =>
       (await read({ placeId: PLACE, ip, gmapsBase: 'http://proxy', scope })).status
     expect(await ask('farmacias', '1')).toBe(404)
-    expect([await ask('dentistas', '1'), await ask('dentistas', '2')]).toEqual([200, 200])
-    expect(await ask('dentistas', '3')).toBe(429)
-    expect(fetcher).toHaveBeenCalledTimes(2)
+    for (let i = 0; i < 500; i++) expect(await ask('dentistas', `ip-${i}`)).toBe(200)
+    expect(fetcher).toHaveBeenCalledTimes(500)
   })
 })

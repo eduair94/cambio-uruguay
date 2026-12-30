@@ -3,7 +3,7 @@ import { resolve } from "path";
 import { describe, expect, it } from "vitest";
 import { isBbvaListingUrl, parseBbvaListing } from "../../classes/kingui/official/bbva";
 import { isClubElPaisListingUrl, parseClubElPaisListing } from "../../classes/kingui/official/clubelpais";
-import { collectOfficialEvidence, officialUrls, pointOfMapsUrl } from "../../classes/kingui/official/collect";
+import { collectOfficialEvidence, officialUrls, pointOfMapsUrl, type OfficialCache } from "../../classes/kingui/official/collect";
 import { departmentList, departmentOfPlace, insideDepartment } from "../../classes/kingui/official/departments";
 import { isSantanderListingUrl, parseSantanderListing } from "../../classes/kingui/official/santander";
 import { scotiabankListingKey, scotiabankListings } from "../../classes/kingui/official/scotiabank";
@@ -490,6 +490,58 @@ describe("la evidencia que junta el job", () => {
     expect(resolved).toEqual(["https://goo.gl/maps/EbLGaQ1pkcTdTo5Q7"]);
     expect(report.links).toMatchObject({ cached: 1, resolved: 1 });
     expect(evidence.links!.get("https://goo.gl/maps/eGE5XQUCkxHy37js6")).toEqual({ lat: -34.9117, lng: -56.1497 });
+  });
+
+  it("con Google caído no anota «no se encontró»: la dirección se vuelve a pedir en la corrida que viene", async () => {
+    const garnie = brand(
+      "Garnié",
+      [point("Arenal Grande 2123, 11800 Montevideo, Departamento de Montevideo", -34.8885, -56.1795)],
+      [offer("elpais", "https://www.clubelpais.com.uy/comercio/garnie/")],
+    );
+    const collect = async (geocode: () => Promise<unknown>, cache?: OfficialCache) =>
+      collectOfficialEvidence([garnie], {
+        cache,
+        pauseMs: 0,
+        fetchRobots: async () => "",
+        fetchHtml: async () => '<span class="lugar-comercio">Juan Carlos Gómez 1386</span><span class="telefono-comercio">2915 0000</span>',
+        geocode,
+        now: new Date("2026-12-21T12:00:00Z"),
+      });
+    const known = await collect(async () => null);
+    expect(known.report.geocodes.asked).toBeGreaterThan(0);
+    expect(Object.keys(known.cache.geocodes)).toHaveLength(known.report.geocodes.asked);
+    const down = await collect(async () => {
+      throw new Error("geocoder: HTTP 503");
+    });
+    expect(down.report.geocodes.asked).toBeGreaterThan(0);
+    expect(down.cache.geocodes).toEqual({});
+    // Un punto vencido sigue sirviendo hasta que Google conteste.
+    const [key] = Object.keys(known.cache.geocodes);
+    const old = { p: [-34.9067, -56.2045] as [number, number], at: "2026-06-01T00:00:00Z" };
+    const kept = await collect(async () => {
+      throw new Error("geocoder: HTTP 503");
+    }, { links: {}, geocodes: { [key!]: old } });
+    expect(kept.cache.geocodes).toEqual({ [key!]: old });
+    expect(kept.evidence.geocodes!.get(key!)).toEqual({ lat: -34.9067, lng: -56.2045 });
+  });
+
+  it("un enlace de Maps que no contestó tampoco se anota como perdido", async () => {
+    const beef = brand("Beef House", [point("Chucarro 1210, Montevideo", -34.9117, -56.1497)], [offer("bbva", BEEF_URL)]);
+    const collect = (resolveLink: () => Promise<null>) =>
+      collectOfficialEvidence([beef], {
+        pauseMs: 0,
+        fetchRobots: async () => "",
+        fetchHtml: async () => fixture("bbva-beef-house.html"),
+        resolveLink,
+        geocode: async () => null,
+        now: new Date("2026-12-21T12:00:00Z"),
+      });
+    expect(Object.keys((await collect(async () => null)).cache.links)).toHaveLength(2);
+    const down = await collect(async () => {
+      throw new Error("timeout");
+    });
+    expect(down.cache.links).toEqual({});
+    expect(down.report.links.failed).toBe(2);
   });
 
   it("el punto de un enlace largo de Maps sale del lugar, no del encuadre", () => {
