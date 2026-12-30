@@ -801,8 +801,9 @@ jobs:
 
   # Los tipos de lo que compila scripts/deploy-backend.sh en el servidor. Vitest no los mira, así que
   # hasta el 2026-12-29 un error de tipos pasaba la CI y recién fallaba allá, después del merge. Con
-  # esto en verde el servidor sólo traduce (`tsconfig.deploy.json`, ver TYPES_CHECKED en `backend-deploy`):
-  # 106 s de los 133 del deploy del backend eran volver a revisar tipos.
+  # esto en verde el servidor no compila: `scripts/transpile-backend.mjs` traduce sólo los archivos que
+  # cambiaron (ver TYPES_CHECKED en `backend-deploy`). El último paso es lo que lo hace confiable: el
+  # mismo JavaScript que tsc, archivo por archivo, desde cero y volviendo a usar lo ya traducido.
   backend-types:
     name: Backend types
     needs: changes
@@ -821,9 +822,20 @@ jobs:
       # La llave de verdad sólo existe en el servidor; al compilador le importa su forma.
       - name: Stand-in for sheet_key.json
         run: echo '{"client_email":"ci","private_key":"ci"}' > sheet_key.json
-      - run: npx tsc -p tsconfig.production.json --noEmit
+      - name: Check types, and emit what the server should run
         env:
           NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          set -euo pipefail
+          npx tsc -p tsconfig.production.json --noEmit & types=$!
+          npx tsc -p tsconfig.deploy.json --outDir "$RUNNER_TEMP/tsc" & emit=$!
+          wait "$types"
+          wait "$emit"
+      - name: The server's transpiler emits the same JavaScript
+        run: |
+          set -euo pipefail
+          node scripts/transpile-backend.mjs --out "$RUNNER_TEMP/cold" --compare "$RUNNER_TEMP/tsc"
+          node scripts/transpile-backend.mjs --out "$RUNNER_TEMP/warm" --reuse "$RUNNER_TEMP/cold" --compare "$RUNNER_TEMP/tsc"
 
   mcp-test:
     name: MCP unit tests
