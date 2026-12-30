@@ -43,6 +43,11 @@ describe("facebookBlockReason", () => {
     expect(facebookBlockReason("https://www.facebook.com/login.php?next=x", "")).toBe("login");
   });
 
+  it("names the page of an account without Marketplace, and no other Marketplace page", () => {
+    expect(facebookBlockReason("https://www.facebook.com/marketplace/ineligible/?query=heladera", "")).toBe("ineligible");
+    expect(facebookBlockReason("https://www.facebook.com/marketplace/montevideo/search?query=ineligible", "")).toBeNull();
+  });
+
   it("reads the notices Facebook writes on an ordinary page", () => {
     expect(facebookBlockReason("https://www.facebook.com/groups/1/", "Estás temporalmente bloqueado")).toMatch(/^block-text:/);
     expect(facebookBlockReason("https://www.facebook.com/groups/1/", "You're Temporarily Blocked")).toMatch(/^block-text:/);

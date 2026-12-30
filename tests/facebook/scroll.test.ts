@@ -9,7 +9,7 @@ import { FacebookSessionError, scrollFacebookList } from "../../classes/facebook
 // `feedText` is what the posts of a feed say; Facebook's own notices live outside the feed. The page
 // only leaves it out when the reader asks it to skip the feed (the selector it passes). `scriptText`
 // is the code Facebook writes inside <body>, ahead of anything a person can read.
-function fakeBrowser(batches: string[][], bodyText = "", feedText = "", scriptText = "") {
+function fakeBrowser(batches: string[][], bodyText = "", feedText = "", scriptText = "", url = "https://www.facebook.com/marketplace/montevideo/vehicles") {
   let respond: ((response: HTTPResponse) => void) | null = null;
   let scrolled = 0;
   const page = {
@@ -18,7 +18,7 @@ function fakeBrowser(batches: string[][], bodyText = "", feedText = "", scriptTe
     setViewport: async () => undefined,
     bringToFront: vi.fn(async () => undefined),
     goto: async () => undefined,
-    url: () => "https://www.facebook.com/marketplace/montevideo/vehicles",
+    url: () => url,
     waitForSelector: vi.fn(async () => null),
     close: vi.fn(async () => undefined),
     // Two kinds of call: reading the embedded scripts (on load) and scrolling (each round).
@@ -109,6 +109,15 @@ describe("scrollFacebookList outside Marketplace", () => {
     const { browser, page } = fakeBrowser([[], []], "You’re Temporarily Blocked It looks like you were misusing this feature by going too fast.");
     const run = scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 3, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0 });
     await expect(run).rejects.toMatchObject({ reason: expect.stringMatching(/^block-text/) });
+    expect(page.close).toHaveBeenCalled();
+  });
+
+  it("stops when Facebook sends the account to the page of those without Marketplace", async () => {
+    const { browser, page } = fakeBrowser([[], []], "Marketplace isn't available to you", "", "", "https://www.facebook.com/marketplace/ineligible/?query=x");
+    const run = scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 3, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0 });
+    await expect(run).rejects.toMatchObject({ reason: "ineligible" });
+    // It leaves at once instead of waiting for a list that will not come.
+    expect(page.waitForSelector).not.toHaveBeenCalled();
     expect(page.close).toHaveBeenCalled();
   });
 

@@ -9,7 +9,7 @@
 // for as long as they scroll, so two jobs never scroll the same session at once.
 import type { Browser, HTTPResponse, Page } from "puppeteer-core";
 
-/** Facebook stopped serving the session. `reason`: `login`, `checkpoint` or `block-text:<pattern>`. */
+/** Facebook stopped serving the session. `reason`: `login`, `checkpoint`, `ineligible` or `block-text:<pattern>`. */
 export class FacebookSessionError extends Error {
   constructor(message: string, readonly reason: string = "login") {
     super(message);
@@ -31,6 +31,13 @@ const BLOCK_TEXT = [
   /confirma tu identidad|confirm your identity/i,
 ];
 
+/**
+ * Where Facebook sends an account it has taken Marketplace away from («Marketplace isn't available to
+ * you»), with the session still valid everywhere else. Measured 2026-12-30: `backup-1` went from
+ * «temporarily blocked» to this within an hour of readers that kept insisting.
+ */
+const MARKETPLACE_INELIGIBLE = /^\/marketplace\/ineligible(?:\/|$)/i;
+
 /** Why Facebook stopped serving this session, or null. `url` is the final URL after redirects. */
 export function facebookBlockReason(url: string, visibleText: string): string | null {
   let pathname = "";
@@ -40,6 +47,7 @@ export function facebookBlockReason(url: string, visibleText: string): string | 
     pathname = "";
   }
   if (/^\/(?:login(?:\.php)?|checkpoint)(?:[/?#]|$)/i.test(pathname)) return pathname.startsWith("/checkpoint") ? "checkpoint" : "login";
+  if (MARKETPLACE_INELIGIBLE.test(pathname)) return "ineligible";
   const hit = BLOCK_TEXT.find(pattern => pattern.test(visibleText));
   return hit ? `block-text:${hit.source.slice(0, 40)}` : null;
 }
@@ -100,6 +108,9 @@ export async function connectFacebookBrowser(cdpUrl = process.env.FB_PROFILE_CDP
 function guard(url: string): void {
   if (/facebook\.com\/(?:login|checkpoint)|\/login\.php/.test(url)) {
     throw new FacebookSessionError("la sesión de Facebook no es válida", /\/checkpoint/.test(url) ? "checkpoint" : "login");
+  }
+  if (facebookBlockReason(url, "") === "ineligible") {
+    throw new FacebookSessionError("Facebook le quitó Marketplace a esta cuenta", "ineligible");
   }
 }
 
