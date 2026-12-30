@@ -585,6 +585,13 @@
           {{ unrankedDepartments.map(s => `${scopeName(s.scope)} (${s.stores})`).join(', ') }}.
         </p>
 
+        <p class="text-body-2 mb-6">
+          ¿Vas a la costa? Una misma cadena no cobra igual en todos lados. Mirá
+          <NuxtLink :to="localePath('/actualidad/precios-supermercado-punta-del-este')"
+            >cuánto más caro es el supermercado en Punta del Este y los balnearios</NuxtLink
+          >.
+        </p>
+
         <h3 id="cadenas" class="text-subtitle-1 font-weight-bold mb-2">Por cadena</h3>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Sólo las cadenas con al menos 5 locales que declaren el 70 % de la canasta. Es un nivel de
