@@ -9,7 +9,9 @@ describe('guía: patente del SUCIVE', () => {
   it('abre con las cuotas de 2027 y sigue con la consulta de deuda', () => {
     const [first, second] = g.sections
     expect(first!.heading).toContain('2027')
-    expect(guideSectionText(first!)).toContain('enero, marzo, mayo, julio, setiembre y noviembre')
+    expect(guideSectionText(first!)).toContain(
+      'el 20 de enero, el 22 de marzo, el 20 de mayo, el 20 de julio, el 20 de setiembre y el 22 de noviembre'
+    )
     expect(second!.heading).toMatch(/consultar la deuda/)
     expect(guideSectionText(second!)).toContain('sucive.gub.uy')
     expect(g.sections.at(-1)!.heading).toContain('2026')

@@ -25,21 +25,13 @@ import {
   PAYROLL_UY,
   type PayrollResult,
 } from './payroll'
+import { SMN_HOY } from './salarioMinimoVigente'
 
 /** Fecha en que se releyeron las fuentes de `SUELDO_TABLA_SOURCES`. */
 export const SUELDO_TABLA_VERIFIED_AT = '2026-11-20'
 
-/**
- * Salario mínimo nacional desde el 1.º de julio de 2026: Decreto 319/025, art. 2 («Fíjase el monto
- * del Salario Mínimo Nacional, en la suma de $ 25.383 … a partir del 1° de julio de 2026»), y BPS,
- * Valores actuales (octubre y noviembre de 2026).
- */
-export const SUELDO_TABLA_SMN = 25383
-export const SUELDO_TABLA_SMN_DECRETO = 'Decreto 319/025'
-export const SUELDO_TABLA_SMN_DESDE = '1.º de julio de 2026'
-/** El mínimo de 2027: Decreto 333/026, art. 1. Un test lo ata a `SMN_2027` de `lowWage.ts`. */
-export const SUELDO_TABLA_SMN_2027 = 26300
-export const SUELDO_TABLA_SMN_2027_DECRETO = 'Decreto 333/026'
+/** El salario mínimo que rige hoy, elegido por fecha en `salarioMinimoVigente.ts`. */
+export const SUELDO_TABLA_SMN = SMN_HOY.vigente.mensual
 
 /**
  * Los nominales de la tabla principal: del salario mínimo a $ 250.000, los montos que la gente
@@ -261,6 +253,7 @@ export function sueldoLiquidoFaqExtra(anio: number): Array<{ q: string; a: strin
   const bpc = URUGUAY.bpc
   const at = (nominal: number) => computePayroll({ nominal })
   const smn = at(SUELDO_TABLA_SMN)
+  const proximo = SMN_HOY.proximo
   const sesenta = at(60000)
   const primerConIrpf = ultimoNominalSinIrpf() + 1
   return [
@@ -273,14 +266,16 @@ export function sueldoLiquidoFaqExtra(anio: number): Array<{ q: string; a: strin
         `${pesosRedondo(at(50000).liquido)} líquidos en ${anio}, sin hijos ni cónyuge a cargo.`,
     },
     {
-      q: `¿Cuánto es el salario mínimo líquido en ${anio}?`,
+      q: `¿Cuánto es el salario mínimo líquido en ${SMN_HOY.vigente.desde.slice(0, 4)}?`,
       a:
         `El salario mínimo nacional es ${pesos(SUELDO_TABLA_SMN)} nominales por mes desde el ` +
-        `${SUELDO_TABLA_SMN_DESDE} (${SUELDO_TABLA_SMN_DECRETO}). Descontados el aporte ` +
-        `jubilatorio, FONASA y el FRL quedan ${pesosRedondo(smn.liquido)} en mano; no paga IRPF. ` +
-        `Desde el 1.º de enero de 2027 el mínimo pasa a ${pesos(SUELDO_TABLA_SMN_2027)} ` +
-        `(${SUELDO_TABLA_SMN_2027_DECRETO}): con las tasas de ${anio} son ` +
-        `${pesosRedondo(at(SUELDO_TABLA_SMN_2027).liquido)} en mano.`,
+        `${SMN_HOY.vigente.desdeTexto} (${SMN_HOY.vigente.decreto}). Descontados el aporte ` +
+        `jubilatorio, FONASA y el FRL quedan ${pesosRedondo(smn.liquido)} en mano; no paga IRPF.` +
+        (proximo
+          ? ` Desde el ${proximo.desdeTexto} el mínimo pasa a ${pesos(proximo.mensual)} ` +
+            `(${proximo.decreto}): con las tasas de ${anio} son ` +
+            `${pesosRedondo(at(proximo.mensual).liquido)} en mano.`
+          : ''),
     },
     {
       q: `¿Cuánto son ${pesos(60000)} nominales en mano?`,

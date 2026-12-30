@@ -45,12 +45,11 @@ export const PATENTE_EXERCISE = 2026
  *     comprarlo (lo mismo que en 2026), y uno empadronado hasta 2025, 2,25 % del valor vigente al
  *     30/09/2025. Ahí no repite el «sin IVA»; la calculadora lo sigue descontando, como en 2026, y
  *     la página lo dice al lado del número.
- * Lo que al 25/12/2026 sigue sin publicarse es el día exacto de cada vencimiento. El borde de la
- * franja: 3 % es «inferior a 19.000» y el 4 % llega hasta 25.000 inclusive.
+ * El borde de la franja: 3 % es «inferior a 19.000» y el 4 % llega hasta 25.000 inclusive.
  */
 export const PATENTE_2027 = Object.freeze({
   decidedOn: '2026-11-15',
-  checkedOn: '2026-12-25',
+  checkedOn: '2026-12-30',
   source: 'Congreso de Intendentes — comunicado «Patente 2027», sesión extraordinaria del plenario',
   sourceUrl:
     'https://www.gub.uy/congreso-intendentes/comunicacion/noticias/congreso-intendentes-resolvio-valor-patente-rodados-2027',
@@ -403,7 +402,7 @@ export const PATENTE_CALCULATOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-vencimientos',
     question: '¿Cuándo vence cada cuota de la patente?',
     answer:
-      'Son seis cuotas bimestrales que vencen el día 20 de los meses impares: enero, marzo, mayo, julio, setiembre y noviembre. Si el 20 cae sábado, domingo o feriado, no hay multas ni recargos hasta pasado el primer día hábil. El calendario de 2027, con el día de cada cuota, todavía no estaba publicado al 25 de diciembre de 2026; los meses son los mismos.',
+      'En 2027, el 20 de enero, el 22 de marzo, el 20 de mayo, el 20 de julio, el 20 de setiembre y el 22 de noviembre. Marzo y noviembre corren al lunes porque el 20 cae sábado. Son las fechas que publican las intendencias de Lavalleja y Salto. El SUCIVE no cobra entre el 31 de diciembre a las 14:00 y el 7 de enero de 2027.',
   },
   {
     id: 'patente-diferencia',

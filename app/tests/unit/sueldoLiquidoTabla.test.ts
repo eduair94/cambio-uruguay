@@ -74,12 +74,12 @@ describe('tabla de nominal a líquido', () => {
 
   it('fija los valores publicados (BPC 6.864)', () => {
     const pin = (n: number) => rows.find(r => r.nominal === n)!
-    expect(pin(25383)).toMatchObject({
+    expect(pin(SUELDO_TABLA_SMN)).toMatchObject({ irpf: 0, quedaPct: 80.4 })
+    expect(computePayroll({ nominal: 25383 })).toMatchObject({
       aportes: 4975.06,
-      irpf: 0,
       liquido: 20407.94,
-      quedaPct: 80.4,
     })
+    expect(computePayroll({ nominal: 26300 }).liquido).toBeCloseTo(21145.2, 1)
     expect(pin(30000).liquido).toBe(24120)
     expect(pin(35000).liquido).toBe(28140)
     expect(pin(40000).liquido).toBe(32160)
@@ -278,7 +278,7 @@ describe('preguntas frecuentes nuevas', () => {
     expect(faq).toHaveLength(4)
     expect(all).toContain(pesos(40200))
     expect(all).toContain(pesos(SUELDO_TABLA_SMN))
-    expect(all).toContain(pesos(20408))
+    expect(all).toContain(pesos(LIQUIDO_SMN))
     expect(all).toContain(pesos(48240))
     expect(all).toContain(pesos(62032))
     expect(all).toContain(pesos(75207))

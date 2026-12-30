@@ -30,6 +30,7 @@ import {
   PATENTE_DEUDA_VERIFIED_AT,
   PATENTE_DUE_DATES,
   PATENTE_DUE_DATE_RULE,
+  suciveCierreVisible,
   PATENTE_FIXED_BANDS,
   PATENTE_FLOOR_RULE,
   PATENTE_MORA_RECARGO_RULE,
@@ -149,7 +150,7 @@ describe('integridad', () => {
     expect(FINES_SOURCES.some(s => /sucivetextoordenado2022/i.test(s.url))).toBe(false)
     const to = FINES_SOURCES.filter(s => /texto ordenado del sucive/i.test(s.label))
     expect(to.length).toBeGreaterThanOrEqual(1)
-    for (const s of to) expect(s.label).toMatch(/2026/)
+    expect(to.some(s => /2027/.test(s.label))).toBe(true)
   })
 })
 
@@ -186,7 +187,7 @@ describe('patente: cómo se calcula', () => {
   // Las cifras de este bloque se revotan cada noviembre: sin fecha propia no se pueden auditar.
   it('declara su propia fecha de verificación y el ejercicio', () => {
     expect(PATENTE_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    expect(PATENTE_YEAR).toBe(2026)
+    expect(PATENTE_YEAR).toBe(2027)
   })
 
   // Grep de «cilindrada» sobre app/ daba cero. Y la respuesta honesta es que la escala no existe.
@@ -211,18 +212,18 @@ describe('patente: cómo se calcula', () => {
     expect(MOTO_CILINDRADA_RULE).toMatch(/no encontramos esa estadística|no publicamos qué prop/i)
   })
 
-  // Dos fuentes oficiales discrepan sobre la base de los eléctricos usados: la nota de prensa del
-  // Congreso dice «valor de mercado» y el art. 2.1 del TOS 2026 dice «sin IVA». Manda la norma.
-  it('sigue al texto ordenado en la base de los eléctricos usados', () => {
-    const elec = PATENTE_RATES.find(r => /Eléctricos usados/i.test(r.vehicle))!
-    expect(elec.rate).toBe('2,25%')
-    expect(elec.base).toMatch(/sin IVA/)
+  // Art. 2.1 del texto 2027: tres situaciones distintas para un eléctrico, no «0 km» y «usado».
+  it('separa a los eléctricos por año de empadronamiento', () => {
+    const rate = (re: RegExp) => PATENTE_RATES.find(r => re.test(r.vehicle))!.rate
+    expect(rate(/Eléctricos 0 km/)).toBe('3%, 4% o 5%')
+    expect(rate(/empadronados 0 km en 2026/)).toBe('3%')
+    expect(rate(/empadronados hasta 2025/)).toBe('2,25%')
   })
 
   // La fuente pone esa fila bajo el encabezado «Usadas». Sin el «usadas», la fila choca con la de
   // arriba y las dos parecen aplicar a la misma moto de 499 cc.
-  it('la fila de arrastre por IPC dice que es de motos usadas', () => {
-    const arrastre = PATENTE_RATES.find(r => /IPC/i.test(r.rate))!
+  it('la fila de arrastre dice que es de motos usadas', () => {
+    const arrastre = PATENTE_RATES.find(r => /arrastre/i.test(r.base))!
     expect(arrastre.vehicle).toMatch(/usadas/i)
     const cero = PATENTE_RATES.find(r => /Lo fija la intendencia/i.test(r.rate))!
     expect(cero.vehicle).toMatch(/0 km/)
@@ -246,7 +247,18 @@ describe('patente: cómo se calcula', () => {
     expect(PATENTE_BONIFICACIONES.map(b => b.pct)).toEqual(['20%', '10%'])
     expect(PATENTE_BONIFICACION_TRAP).toMatch(/no se acumulan/i)
     expect(PATENTE_DUE_DATES).toHaveLength(6)
-    expect(PATENTE_DUE_DATE_RULE).toMatch(/primer día hábil/i)
+    // Ninguna fecha publicada cae en fin de semana: es la señal de un calendario de otro año.
+    const mes = ['enero', 'marzo', 'mayo', 'julio', 'setiembre', 'noviembre']
+    PATENTE_DUE_DATES.forEach((d, i) => {
+      expect(d.endsWith(mes[i]!)).toBe(true)
+      expect([0, 6]).not.toContain(new Date(Date.UTC(PATENTE_YEAR, i * 2, parseInt(d))).getUTCDay())
+    })
+    expect(PATENTE_DUE_DATE_RULE).toMatch(/lunes 22/)
+  })
+
+  it('el aviso del cierre del SUCIVE se apaga solo el 7 de enero', () => {
+    expect(suciveCierreVisible(new Date('2027-01-07T02:59:00Z'))).toBe(true)
+    expect(suciveCierreVisible(new Date('2027-01-07T03:00:00Z'))).toBe(false)
   })
 
   // «Se pierde por completo» chocaba con la propia fuente: el art. 11 del texto ordenado habilita
@@ -350,13 +362,13 @@ describe('patente: si no pagás', () => {
 
   // El SUCIVE renumera su texto ordenado todos los años y en 2026 se movieron siete artículos.
   // Los números viejos no fallan ruidosamente: existen y son de otro tema.
-  it('cita el texto ordenado 2026 y no los números corridos del 2022', () => {
+  it('cita el texto ordenado 2027 y no los números corridos del 2022', () => {
     const sucive = PATENTE_CONSEQUENCES.filter(c => /SUCIVE/.test(c.norm))
     expect(sucive.length).toBeGreaterThanOrEqual(4)
-    for (const c of sucive) expect(c.norm).toMatch(/2026/)
+    for (const c of sucive) expect(c.norm).toMatch(/2027/)
     const byLabel = (re: RegExp) => PATENTE_CONSEQUENCES.find(c => re.test(c.label))!
     expect(byLabel(/pagar la patente corriente/i).norm).toMatch(/art\. 29\b/)
-    expect(byLabel(/transferir/i).norm).toMatch(/art\. 45\b/)
+    expect(byLabel(/transferir/i).norm).toMatch(/art\. 43\b/)
     expect(byLabel(/circular/i).norm).toMatch(/art\. 10\b/)
   })
 
@@ -403,7 +415,7 @@ describe('patente: si no pagás', () => {
     // Lo que el art. 18 vigente SÍ agrega, y hay que conservar.
     expect(PATENTE_PRESCRIPTION_RULE).toMatch(/sin excepciones/i)
     expect(PATENTE_PRESCRIPTION_RULE).toMatch(/acto administrativo/i)
-    expect(PATENTE_PRESCRIPTION_RULE).toMatch(/2026/)
+    expect(PATENTE_PRESCRIPTION_RULE).toMatch(/artículo 19 .*2027/)
     const faq = FINES_FAQ.find(f => /deuda de patente prescribe/i.test(f.question))!
     expect(faq.answer).not.toMatch(/acto administrativo firme/i)
     expect(faq.answer).toMatch(/no regula la interrupción/i)
@@ -446,7 +458,7 @@ describe('patente: si no pagás', () => {
   // tampoco se da vuelta: en la patente no hay norma que diga qué interrumpe.
   it('desambigua la advertencia de convenio entre multa y patente', () => {
     expect(CONVENIO_VS_PRESCRIPCION_NOTE).toMatch(/multas/i)
-    expect(CONVENIO_VS_PRESCRIPCION_NOTE).toMatch(/artículo 18/i)
+    expect(CONVENIO_VS_PRESCRIPCION_NOTE).toMatch(/artículo 19/i)
     expect(CONVENIO_VS_PRESCRIPCION_NOTE).not.toMatch(/acto administrativo firme/i)
     expect(CONVENIO_VS_PRESCRIPCION_NOTE).toMatch(/no regula la interrupción/i)
     expect(CONVENIO_VS_PRESCRIPCION_NOTE).toMatch(/reconocés los adeudos/i)
@@ -537,14 +549,9 @@ describe('patente: consulta de deuda, medios de pago y motos (cola de demanda)',
     expect(PATENTE_DEUDA_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
-  // Estado a una fecha, no un hecho permanente: el 15/11/2026 se resolvieron los valores, y lo que
-  // «todavía no» está publicado es el texto ordenado del ejercicio (dólar, calendario).
-  it('publica el estado de 2027 fechado, no como hecho definitivo', () => {
+  it('publica lo resuelto para 2027 y la primera fecha', () => {
     expect(PATENTE_2027_STATUS).toMatch(/2027/)
-    expect(PATENTE_2027_STATUS).toMatch(
-      /día exacto de cada vencimiento todavía no estaba publicado/i
-    )
-    expect(PATENTE_2027_STATUS).toMatch(/25 de diciembre de 2026/)
+    expect(PATENTE_2027_STATUS).toMatch(/20 de enero de 2027/)
     // Lo resuelto el 15/11/2026: combustión igual que 2026, eléctricos 0 km por franjas.
     expect(PATENTE_2027_STATUS).toMatch(/15 de noviembre de 2026/)
     expect(PATENTE_2027_STATUS).toMatch(/mantienen el valor de la patente 2026/)
@@ -634,17 +641,16 @@ describe('la tabla de alícuotas de moto filtra por fila, no por el signo %', ()
     expect(pageSource).toContain('MOTO_RATE_VEHICLES')
   })
 
-  it('las dos etiquetas que usa el filtro existen en PATENTE_RATES, con alícuota y categoría C', () => {
+  it('las dos etiquetas que usa el filtro existen en PATENTE_RATES, de categoría C', () => {
     const labels = [
       'Motos 0 km desde 500 cc',
-      'Motos usadas desde 500 cc empadronadas en 2024 y 2025',
+      'Motos usadas desde 500 cc empadronadas de 2024 a 2026',
     ]
     for (const label of labels) {
       expect(pageSource).toContain(label)
       const row = PATENTE_RATES.find(r => r.vehicle === label)
       expect(row).toBeDefined()
       expect(row!.category).toBe('C')
-      expect(row!.rate).toMatch(/%/)
     }
   })
 

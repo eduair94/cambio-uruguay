@@ -31,6 +31,7 @@ import {
   smnCheck,
   survivalCheck,
 } from '../../utils/lowWage'
+import { smnEn } from '../../utils/salarioMinimoVigente'
 
 const jornada = (over: Partial<Parameters<typeof jornadaBreakdown>[0]> = {}) =>
   jornadaBreakdown({
@@ -44,15 +45,15 @@ const jornada = (over: Partial<Parameters<typeof jornadaBreakdown>[0]> = {}) =>
   })
 
 describe('el piso legal', () => {
-  it('publica los dos tramos del SMN 2026 y el de julio es el vigente', () => {
+  it('publica los dos tramos del SMN 2026 y el vigente es el de hoy', () => {
     expect(SMN_2026.enero).toBe(24572)
     expect(SMN_2026.julio).toBe(25383)
-    expect(SMN_VIGENTE).toBe(SMN_2026.julio)
+    expect(SMN_VIGENTE).toBe(smnEn(new Date()).vigente.mensual)
     expect(SMN_2026.julio).toBeGreaterThan(SMN_2026.enero)
   })
 
   it('deriva la hora del divisor 200 que fija el propio decreto', () => {
-    expect(SMN_HORA).toBeCloseTo(126.915, 3)
+    expect(SMN_HORA).toBeCloseTo(SMN_VIGENTE / 200, 3)
     expect(SMN_2026.julio / SMN_2026.divisorJornal).toBeCloseTo(1015.32, 2)
   })
 
@@ -554,7 +555,7 @@ describe('declaraJornadaCompleta — no acusar a un aviso que no declara horas',
   })
 
   it('todo ejemplo por debajo del mínimo que NO declara jornada queda en condicional', () => {
-    const bajos = BOARD_EXAMPLES.filter(e => e.nominal < SMN_VIGENTE)
+    const bajos = BOARD_EXAMPLES.filter(e => e.nominal < SMN_2026.julio)
     expect(bajos.length).toBeGreaterThan(0)
     // El de $24.349 es el caso que existe hoy: sin horario y sin contrato declarado.
     expect(bajos.some(e => !declaraJornadaCompleta(e))).toBe(true)

@@ -288,8 +288,9 @@
                      jornada no incumple el mínimo. El chip lo dice en condicional.
                      Va envuelto porque «bajo el mínimo si es completa» es más ancho que cualquier
                      importe de la columna: suelto, es el chip el que decide el ancho de la columna
-                     y el número deja de mandar. -->
-                <div v-if="e.nominal < SMN_VIGENTE" class="chip-line">
+                     y el número deja de mandar. Se compara con el mínimo que regía al leer los
+                     avisos (agosto de 2026), no con el de hoy. -->
+                <div v-if="e.nominal < SMN_2026.julio" class="chip-line">
                   <VChip size="x-small" color="warning" variant="tonal">
                     {{
                       declaraJornadaCompleta(e) ? 'bajo el mínimo' : 'bajo el mínimo si es completa'
@@ -874,6 +875,7 @@
 
 <script setup lang="ts">
 import { nonNegative } from '~/utils/calculators'
+import { SMN_HOY } from '~/utils/salarioMinimoVigente'
 import {
   BOARD_CENSUS,
   BOARD_EXAMPLES,
@@ -890,6 +892,7 @@ import {
   QUE_HACER,
   ROOM_MARKET,
   SMN_HORA,
+  SMN_2026,
   SMN_VIGENTE,
   SURVIVAL_PERIODS,
   TRANSPORTE_MES,
@@ -1304,7 +1307,7 @@ const RESPUESTA_CORTA = [
   {
     kicker: '¿Es legal?',
     titulo: '25.000 por jornada completa, no',
-    detalle: `El mínimo es ${uyu(SMN_VIGENTE)} desde el 1.º de julio de 2026. Las nueve horas sí pueden serlo, pero sólo si una de ellas es corte no pago.`,
+    detalle: `El mínimo es ${uyu(SMN_VIGENTE)} desde el ${SMN_HOY.vigente.desdeTexto}. Las nueve horas sí pueden serlo, pero sólo si una de ellas es corte no pago.`,
   },
   {
     kicker: '¿Alcanza?',
@@ -1314,7 +1317,11 @@ const RESPUESTA_CORTA = [
 ]
 
 const cuentaMinima = [
-  { label: 'Salario Mínimo Nacional (nominal, desde julio)', value: uyu(SMN_VIGENTE), tone: '' },
+  {
+    label: `Salario Mínimo Nacional (nominal, desde el ${SMN_HOY.vigente.desdeTexto})`,
+    value: uyu(SMN_VIGENTE),
+    tone: '',
+  },
   {
     label: 'Menos aportes personales (19,6\u00A0%)',
     value: `−\u00A0${uyu(SMN_VIGENTE - smnSolo.liquido)}`,
@@ -1448,7 +1455,7 @@ const censusDate = fmtDate(BOARD_CENSUS.fecha)
 
 const canonicalUrl = 'https://cambio-uruguay.com/vivir-con-25000-pesos-uruguay'
 const title = 'Vivir con 25.000 pesos en Uruguay'
-const description = `El mínimo es $ ${SMN_VIGENTE.toLocaleString('es-UY')} desde julio de 2026, y a ese sueldo se le suman asignación familiar del BPS, Tarjeta Uruguay Social y Bono Social de UTE.`
+const description = `El mínimo es $ ${SMN_VIGENTE.toLocaleString('es-UY')} desde ${SMN_HOY.vigente.desdeTexto.replace('1.º de ', '')}, y a ese sueldo se le suman asignación familiar del BPS, Tarjeta Uruguay Social y Bono Social de UTE.`
 
 defineOgImageComponent('Cambio', {
   title: '¿Se puede vivir con 25.000 por 9 horas?',

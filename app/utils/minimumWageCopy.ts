@@ -6,7 +6,8 @@
 
 import type { FaqItem } from './faqAnswers'
 import { COST_MODEL } from './costOfLiving'
-import { SMN_2026, SMN_2027, SMN_VIGENTE, TRANSPORTE_MES, alquilerNuevoRegion } from './lowWage'
+import { SMN_2027, SMN_VIGENTE, TRANSPORTE_MES, alquilerNuevoRegion } from './lowWage'
+import { SMN_HOY } from './salarioMinimoVigente'
 import {
   AGUINALDO_MENSUAL,
   LIQUIDO_SMN,
@@ -183,7 +184,7 @@ export const MINIMUM_WAGE_FAQ: FaqItem[] = [
   {
     id: 'salario-minimo-liquido',
     question: '¿Cuánto cobra en la mano quien gana el salario mínimo?',
-    answer: `El salario mínimo nacional es ${pesos(SMN_VIGENTE)} por mes desde el 1.º de julio de 2026 (${SMN_2026.decreto}), y pasa a ${pesos(SMN_2027.enero)} desde el 1.º de enero de 2027 (${SMN_2027.decreto}). Con el de 2026, descontados el aporte jubilatorio, FONASA y el FRL quedan ${pesos(LIQUIDO_SMN)} líquidos. Con el aguinaldo y el salario vacacional repartidos en el año, el equivalente mensual es ${pesos(LIQUIDO_SMN + AGUINALDO_MENSUAL + VACACIONAL_MENSUAL)}.`,
+    answer: `El salario mínimo nacional es ${pesos(SMN_VIGENTE)} por mes desde el ${SMN_HOY.vigente.desdeTexto} (${SMN_HOY.vigente.decreto})${SMN_HOY.proximo ? `, y pasa a ${pesos(SMN_HOY.proximo.mensual)} desde el ${SMN_HOY.proximo.desdeTexto} (${SMN_HOY.proximo.decreto})` : ''}. Con el que rige hoy, descontados el aporte jubilatorio, FONASA y el FRL quedan ${pesos(LIQUIDO_SMN)} líquidos. Con el aguinaldo y el salario vacacional repartidos en el año, el equivalente mensual es ${pesos(LIQUIDO_SMN + AGUINALDO_MENSUAL + VACACIONAL_MENSUAL)}.`,
   },
   {
     id: 'salario-minimo-alquiler',

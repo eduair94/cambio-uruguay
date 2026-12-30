@@ -2,6 +2,8 @@
 // that used to live in server/utils/uyFiguresLive.ts (now migrated to the backend's
 // classes/figures/bands.ts — BASELINE_FIGURES there is the source of truth; this is a faithful
 // copy so the page never blanks).
+import { SMN_HOY } from '../../utils/salarioMinimoVigente'
+
 export interface UyFigures {
   /** Salario mínimo nacional (UYU/mes, nominal). */
   salarioMinimo: number
@@ -18,7 +20,7 @@ export interface UyFigures {
 }
 
 export const UY_FIGURES_FALLBACK: UyFigures = {
-  salarioMinimo: 25383, // desde 1-jul-2026
+  salarioMinimo: SMN_HOY.vigente.mensual, // cambia solo por fecha
   bpc: 6864, // valor 2026 (BPC 2025 era $6.576)
   boletoStm: 52, // boleto STM con tarjeta desde 5-ene-2026
   inflacionAnual: 4.3, // IPC interanual ~jun-2026

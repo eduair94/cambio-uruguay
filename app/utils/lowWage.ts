@@ -81,6 +81,7 @@ import {
   INE_RENT_PERIOD,
   INTERIOR_FOOD_FACTOR,
 } from './costOfLiving'
+import { SMN_HOY } from './salarioMinimoVigente'
 
 /** Fecha en que las normas, el SMN y el relevamiento se contrastaron. */
 export const LOWWAGE_VERIFIED_AT = '2026-08-11'
@@ -99,7 +100,7 @@ export const SMN_2026 = Object.freeze({
   promulgado: '2025-12-26',
   /** Vigente del 1.º de enero al 30 de junio de 2026. */
   enero: 24572,
-  /** Vigente desde el 1.º de julio de 2026. Es el piso de hoy. */
+  /** Vigente del 1.º de julio al 31 de diciembre de 2026. */
   julio: 25383,
   /** Divisores que fija el propio decreto para pasar el mensual a jornal y a hora. */
   divisorJornal: 25,
@@ -124,14 +125,11 @@ export const SMN_2027 = Object.freeze({
   aumentoAnualPct: 7,
 })
 
-/**
- * El piso con el que se hacen las cuentas, en pesos por mes de jornada completa. Desde el
- * 1.º de enero de 2027 es `SMN_2027.enero`: se cambia junto con la BPC de 2027 de `payroll.ts`.
- */
-export const SMN_VIGENTE = SMN_2026.julio
+/** El piso con el que se hacen las cuentas, en pesos por mes de jornada completa. Cambia por fecha. */
+export const SMN_VIGENTE = SMN_HOY.vigente.mensual
 
 /** El piso vigente hoy, por hora: el decreto manda dividir el mensual entre 200. */
-export const SMN_HORA = SMN_2026.julio / SMN_2026.divisorHora
+export const SMN_HORA = SMN_VIGENTE / SMN_2026.divisorHora
 
 /**
  * El doble límite de la jornada. Es doble de verdad: se incumple uno sin incumplir el otro, y es
@@ -1139,10 +1137,15 @@ export interface LowWageFaq {
   answer: string
 }
 
+/** `26300` → `$ 26.300`, igual en el servidor y en el navegador. */
+const smnTexto = (value: number): string =>
+  `$ ${String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, '.')}`
+const LIQUIDO_DEL_SMN = computePayroll({ nominal: SMN_VIGENTE }).liquido
+
 export const LOWWAGE_FAQ: readonly LowWageFaq[] = Object.freeze([
   {
     question: '¿Es legal que me ofrezcan 25.000 pesos por jornada completa?',
-    short: 'No, si es jornada completa: el mínimo es $ 25.383 desde el 1.º de julio de 2026.',
+    short: `No, si es jornada completa: el mínimo es ${smnTexto(SMN_VIGENTE)} desde el ${SMN_HOY.vigente.desdeTexto}.`,
     answer:
       'No. Para una jornada completa, un nominal de 25.000 está por debajo del piso del Salario Mínimo Nacional (SMN) y no es legal.\n' +
       'Los montos del SMN, según la fecha:\n' +
@@ -1153,7 +1156,8 @@ export const LOWWAGE_FAQ: readonly LowWageFaq[] = Object.freeze([
       'Suelen justificarlo con una cuenta por hora. Lo que hay que aclarar:\n' +
       '- Jornada completa: el SMN es un monto MENSUAL, no una tarifa por hora que se prorratea.\n' +
       '- Si trabajás de lunes a viernes ocho horas: tu mes da unas 173 horas y no 200, y eso no rebaja tu piso. Te corresponde el mínimo entero igual.\n' +
-      '- Si cobrás por día o por hora: para eso existen los divisores del decreto, 25 para el jornal y 200 para la hora, o sea $ 126,92 la hora.\n' +
+      '- Si cobrás por día o por hora: para eso existen los divisores del decreto, 25 para el jornal y 200 para la hora, o sea ' +
+      `$ ${SMN_HORA.toFixed(2).replace('.', ',')} la hora.\n` +
       '- Si el puesto es realmente de jornada reducida: el piso sí se calcula por esa vía horaria, así que 25.000 por 20 horas semanales no es un incumplimiento.\n' +
       'La aclaración más importante: el SMN es el piso del país entero y casi nunca es tu piso. Cobrar más que el SMN no prueba que te estén pagando bien.\n' +
       'Si tu actividad tiene Consejo de Salarios, y la mayor parte de la actividad privada lo tiene, el mínimo real lo fija el laudo de tu grupo, subgrupo y categoría. Suele estar bastante por encima del mínimo nacional.',
@@ -1195,7 +1199,7 @@ export const LOWWAGE_FAQ: readonly LowWageFaq[] = Object.freeze([
       '- FONASA: según tu situación familiar.\n' +
       '- Fondo de Reconversión Laboral: 0,1 %.\n' +
       'Para esa persona sola sin hijos, los aportes son 19,6 puntos.\n' +
-      'El Salario Mínimo Nacional completo, $ 25.383, le deja $ 20.408. Ese último número es el que conviene mirar de cerca, porque es el que se compara con el alquiler.',
+      `El Salario Mínimo Nacional completo, ${smnTexto(SMN_VIGENTE)}, le deja ${smnTexto(LIQUIDO_DEL_SMN)}. Ese último número es el que conviene mirar de cerca, porque es el que se compara con el alquiler.`,
   },
   {
     question: 'Entonces, ¿cómo hace la gente para vivir con eso?',
@@ -1204,7 +1208,7 @@ export const LOWWAGE_FAQ: readonly LowWageFaq[] = Object.freeze([
       'Con ese sueldo, solo y alquilando en Montevideo, no se vive: el sueldo entero no paga el alquiler promedio, y todavía falta comer.\n' +
       'Hay que decirlo con los números y sin épica:\n' +
       '- Alquiler promedio: en los contratos NUEVOS en Montevideo ronda los $ 23.800 por mes, según el INE.\n' +
-      '- Sueldo en mano: el líquido del Salario Mínimo Nacional completo es $ 20.408.\n' +
+      `- Sueldo en mano: el líquido del Salario Mínimo Nacional completo es ${smnTexto(LIQUIDO_DEL_SMN)}.\n` +
       '- Línea de pobreza: el INE la publica por hogar, y para un hogar de una persona inquilina en Montevideo está por encima de ese líquido.\n' +
       'O sea que la respuesta no es un truco de administración doméstica. Lo que sí ocurre, y es lo que se ve todos los días, es alguna de estas tres cosas:\n' +
       '- Segundo ingreso: el hogar tiene otro además de ese sueldo.\n' +

@@ -27,9 +27,10 @@ import {
   topeKwhBonificado,
 } from '../../utils/stateSupport'
 import { SMN_VIGENTE } from '../../utils/lowWage'
+import { computePayroll } from '../../utils/payroll'
 
 /** El líquido de un salario mínimo, tal como lo publica la página (aportes del 19,6 %). */
-const LIQUIDO_SMN = 20408
+const LIQUIDO_SMN = Math.round(computePayroll({ nominal: SMN_VIGENTE }).liquido)
 
 describe('asignación familiar del Plan de Equidad (Ley 18.227 art. 4)', () => {
   it('con un solo beneficiario devuelve exactamente el monto que publica BPS', () => {

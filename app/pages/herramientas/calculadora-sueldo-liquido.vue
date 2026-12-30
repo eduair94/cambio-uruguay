@@ -346,10 +346,11 @@
         </VTable>
         <p class="text-body-2">
           El salario mínimo nacional es {{ formatUYU(SUELDO_TABLA_SMN, 0) }} por mes desde el
-          {{ SUELDO_TABLA_SMN_DESDE }} ({{ SUELDO_TABLA_SMN_DECRETO }}) y pasa a
-          {{ formatUYU(SUELDO_TABLA_SMN_2027, 0) }} el 1.º de enero de 2027 ({{
-            SUELDO_TABLA_SMN_2027_DECRETO
-          }}):
+          {{ SMN_HOY.vigente.desdeTexto }} ({{ SMN_HOY.vigente.decreto
+          }}<template v-if="SMN_HOY.proximo"
+            >) y pasa a {{ formatUYU(SMN_HOY.proximo.mensual, 0) }} el
+            {{ SMN_HOY.proximo.desdeTexto }} ({{ SMN_HOY.proximo.decreto }}</template
+          >):
           <NuxtLink :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')">
             cuánto es el salario mínimo y qué te descuentan</NuxtLink
           >. Las franjas del IRPF se miden en BPC, y
@@ -558,16 +559,13 @@ import { computed, ref } from 'vue'
 import { computePayroll, nominalForLiquido, PAYROLL_UY } from '~/utils/payroll'
 import { nonNegative, round, URUGUAY } from '~/utils/calculators'
 import { formatUYU } from '~/utils/format'
+import { SMN_HOY } from '~/utils/salarioMinimoVigente'
 import {
   fonasaTabla,
   nominalNecesarioRows,
   pctUy as pct,
   pesos,
   SUELDO_TABLA_SMN,
-  SUELDO_TABLA_SMN_2027,
-  SUELDO_TABLA_SMN_2027_DECRETO,
-  SUELDO_TABLA_SMN_DECRETO,
-  SUELDO_TABLA_SMN_DESDE,
   SUELDO_TABLA_SOURCES,
   sueldoFamiliaRows,
   sueldoLiquidoFaqExtra,
