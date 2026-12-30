@@ -57,7 +57,7 @@ export const NICHES_PAGE: ContentPageMeta = {
       id: 'calculo',
       question: '¿Cómo saben cuántos negocios tendría que haber?',
       answer:
-        'Lo aprendemos de las otras 139 zonas. Miramos cuántos hay según dos cosas:\n- Habitantes: cuánta gente vive ahí.\n- Comercio: cuántos negocios de los otros nueve rubros ya hay.\nEl Centro tiene pocos vecinos y mucho movimiento; por eso no alcanza con contar habitantes.',
+        'Lo aprendemos de las otras 139 zonas. Miramos cuántos hay según dos cosas:\n- Habitantes: cuánta gente vive ahí.\n- Comercio: cuántos negocios de los otros rubros ya hay.\nEl Centro tiene pocos vecinos y mucho movimiento; por eso no alcanza con contar habitantes.',
     },
     {
       id: 'faltan-negocios',
@@ -75,7 +75,7 @@ export const NICHES_PAGE: ContentPageMeta = {
       id: 'rubros',
       question: '¿Van a sumar otros rubros?',
       answer:
-        'Sí, a medida que entren al directorio de negocios. Hoy comparamos diez: dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías y barberías.',
+        'Sí, a medida que entren al directorio de negocios. Hoy están en la cuenta dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías, barberías y carnicerías.',
     },
     {
       id: 'actualiza',

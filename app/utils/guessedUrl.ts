@@ -114,6 +114,7 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/gimnasios-uruguay': '/negocios-uruguay/gimnasios',
   '/peluquerias-uruguay': '/negocios-uruguay/peluquerias',
   '/barberias-uruguay': '/negocios-uruguay/barberias',
+  '/carnicerias-uruguay': '/negocios-uruguay/carnicerias',
   '/precios-dentista': '/precios-dentista-uruguay',
   // 2026-12-28: el nombre corto de cada pieza de PC.
   '/placas-de-video': '/componentes-pc-uruguay/placas-de-video',

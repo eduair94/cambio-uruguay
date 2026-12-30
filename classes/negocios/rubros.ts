@@ -229,6 +229,32 @@ export const RUBROS: readonly Rubro[] = [
       service("reserva", "Reserva por la web", /(?:reserv\w*|agend\w*|turnos?|hora) (?:tu (?:hora|turno|lugar|cita) )?(?:online|en linea|por la web|web)\b|agenda online/, null, null),
     ],
   },
+  {
+    key: "carnicerias",
+    searches: [{ keyword: "carnicería" }],
+    type: null,
+    // Casi la mitad no se llama carnicería: «Mercado de Carnes Nico», «Abasto Santa Clara», «Good Beef», y Provaca, que es una cadena.
+    accept: /carnicer|\bca(?:ri)?niceri|carnes|\bcarne\b|\bcarnic[oa]s?\b|\babasto\b|meat|\bbeef\b|\bprovaca\b/,
+    // Sin tildes, «carné de salud» también es carne. Las que cocinan, las que fabrican y las gremiales no venden al mostrador.
+    reject:
+      /\bcarnes? (?:de (?:salud|conducir|vacunas|asistencia)|salud|basico)\b|^(?!.*carnicer).*(?:burger|hamburgues|smash|\bgrill\b|parrill|steak ?house|restaurant|\bpubs?\b|frigorifico|supermercado|food ?truck|balanzas|maquinari|insumos|curtiembre|vegan|vegetarian)|\b(?:vendedores de carne|instituto nacional|asociacion|veterinari\w*|sin carne)\b/,
+    services: [
+      service("envio", "Envío a domicilio", /\benvios?\b|delivery|a domicilio/),
+      service("compra-online", "Compra por la web", /carrito|compra online|tienda online|comprar online/, null, null),
+      service("pollo", "Pollo", /\bpollos?\b|poller|avicol/),
+      service("cerdo", "Cerdo", /\bcerdos?\b|porcin|\blechon/),
+      service("cordero", "Cordero", /\bcorderos?\b|\bovin[oa]s?\b/),
+      service("achuras", "Achuras", /\bachuras?\b|molleja|chinchulin/),
+      service("embutidos", "Chorizos y embutidos", /chorizo|embutido|chacinad|morcilla|salchich/),
+      service("milanesas", "Milanesas y preparados", /milanesa|hamburguesa|elaborad[oa]s|listos? para (?:cocinar|hornear)/, null, /milanesa|elaborad/),
+      service("vacio", "Envasado al vacío", /(?:envasad\w*|cortes?|carnes?) al vacio/),
+      service("premium", "Carnes maduradas o de raza", /\bmadurad[oa]s?\b|dry[ -]?aged|\bangus\b|\bhereford\b|\bwagyu\b/),
+      service("fiambreria", "Fiambrería y quesos", /fiambre|\bquesos\b/),
+      service("almacen", "Almacén o autoservicio", /\balmacen\b(?! de carnes?)|\bprovision(?:es)?\b|auto ?servic|mini ?mercado|mini ?market/),
+      service("verduleria", "Frutas y verduras", /verduler|fruter|frutas y verduras/),
+      service("parrilla", "Leña y carbón", /\blena\b|\bcarbon\b/, null, null),
+    ],
+  },
 ];
 
 export const rubroOf = (key: string): Rubro | null => RUBROS.find(rubro => rubro.key === key) ?? null;

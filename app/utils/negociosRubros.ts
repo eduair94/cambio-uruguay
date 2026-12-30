@@ -237,6 +237,32 @@ export const NEGOCIO_RUBROS: readonly NegocioRubro[] = Object.freeze([
       reserva: 'Reserva por la web',
     }),
   },
+  {
+    key: 'carnicerias',
+    title: 'Carnicerías',
+    singular: 'carnicería',
+    feminine: true,
+    summary: 'Las que llevan a domicilio, las que venden por la web, y pollo, cordero y embutidos.',
+    icon: 'mdi-food-steak',
+    schemaType: 'GroceryStore',
+    prices: false,
+    services: services({
+      envio: 'Envío a domicilio',
+      'compra-online': 'Compra por la web',
+      pollo: 'Pollo',
+      cerdo: 'Cerdo',
+      cordero: 'Cordero',
+      achuras: 'Achuras',
+      embutidos: 'Chorizos y embutidos',
+      milanesas: 'Milanesas y preparados',
+      vacio: 'Envasado al vacío',
+      premium: 'Carnes maduradas o de raza',
+      fiambreria: 'Fiambrería y quesos',
+      almacen: 'Almacén o autoservicio',
+      verduleria: 'Frutas y verduras',
+      parrilla: 'Leña y carbón',
+    }),
+  },
 ])
 
 export const negocioRubro = (key: unknown): NegocioRubro | null =>
