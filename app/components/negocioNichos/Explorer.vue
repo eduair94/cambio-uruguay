@@ -157,9 +157,9 @@
               <template v-if="!rubro"> · </template>
               <span translate="no">{{ zones.get(cell.zone)?.name }}</span>
               <template #subtitle><NegocioNichosGapLine :cell="cell" /></template>
-              <template #append
-                ><VIcon icon="mdi-chevron-right" size="20" aria-hidden="true"
-              /></template>
+              <template #append>
+                <VIcon icon="mdi-chevron-right" size="20" aria-hidden="true" />
+              </template>
             </RowItem>
           </RowList>
           <p v-else>Hoy no hay ninguna zona con un faltante claro de este rubro.</p>
@@ -170,6 +170,7 @@
 </template>
 
 <script setup lang="ts">
+import { VAutocomplete } from 'vuetify/components'
 import {
   GAPS_LEGEND,
   gapsColor,

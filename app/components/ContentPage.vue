@@ -72,11 +72,15 @@ const props = defineProps<{
   page: ContentPageMeta
   /** The page's questions with today's figures, when an answer depends on data. */
   faqs?: readonly FaqItem[]
+  /** The `robots` meta of this view, when the address picks one (a filter, a zone) that is not indexed. */
+  robots?: string
 }>()
 const questions = computed(() => [...(props.faqs ?? props.page.faqs ?? [])])
 
 const localePath = useLocalePath()
-const { canonicalUrl } = usePageSeo(() => props.page)
+const { canonicalUrl } = usePageSeo(() =>
+  props.robots ? { ...props.page, robots: props.robots } : props.page
+)
 
 /** The same trail the JSON-LD declares: the reader and the search engine see one. */
 const crumbs = computed(() => {

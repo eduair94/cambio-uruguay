@@ -5,7 +5,7 @@ OWN-WORLD: el mapa y la respuesta corta, en dos mitades; abajo la tabla entera, 
 Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se escribe. docs/app/NICHOS_DE_NEGOCIOS.md.
 -->
 <template>
-  <ContentPage :page="page">
+  <ContentPage :page="NICHES_PAGE" :robots="robots">
     <template #lead>
       <template v-if="ready">
         Comparamos <strong>{{ total.toLocaleString('es-UY') }}</strong> negocios de
@@ -32,6 +32,18 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
         :aria-busy="pending"
         @pick="pick"
       />
+
+      <PageSection v-if="tiles.length" id="rubros" title="Qué se puede abrir" free>
+        <PhotoTiles :items="tiles" :visible="8" more-label="Ver los demás rubros">
+          <template #default="{ item }">
+            <span class="photo-tiles__meta">
+              <template v-if="item.gaps === 1">Falta en 1 zona</template>
+              <template v-else-if="item.gaps">Falta en {{ item.gaps }} zonas</template>
+              <template v-else>Sin faltantes claros</template>
+            </span>
+          </template>
+        </PhotoTiles>
+      </PageSection>
 
       <VAlert v-if="rubro?.key === 'farmacias'" type="warning" variant="tonal" class="cu-gap-below">
         En casi todas las ciudades la ley no deja abrir otra farmacia: donde ya hay dos, pide más de
@@ -170,6 +182,7 @@ import {
   type NicheCell,
   nichesQuery,
   nichesQueryParams,
+  NICHES_PATH,
   type NichesQuery,
   type NichesView,
   rubroOfKey,
@@ -177,7 +190,7 @@ import {
   verdictLabel,
 } from '~/utils/negocioNichos'
 import { NICHES_PAGE, OPTICIAN_PERMIT_URL, PHARMACY_LAW_URL } from '~/utils/negocioNichosContent'
-import { negocioRubro } from '~/utils/negociosRubros'
+import { NEGOCIO_RUBROS, negocioRubro } from '~/utils/negociosRubros'
 
 const route = useRoute()
 const query = computed(() => nichesQuery(route.query))
@@ -192,15 +205,28 @@ const ready = computed(() => view.value.status === 'ready')
 usePageUnavailable(!ready.value, { keepStatus: true })
 
 /** Un rubro o una zona son vistas de la misma página: se siguen, no se indexan. */
-const page = computed(() =>
-  Object.keys(params.value).length ? { ...NICHES_PAGE, robots: 'noindex, follow' } : NICHES_PAGE
-)
+const robots = computed(() => (Object.keys(params.value).length ? 'noindex, follow' : undefined))
 
 const zones = computed(() => new Map(view.value.zones.map(zone => [zone.id, zone])))
 const rubro = computed(() => negocioRubro(query.value.rubro))
 const zone = computed(() => (rubro.value ? null : (zones.value.get(query.value.zona) ?? null)))
 const total = computed(() => view.value.rubros.reduce((sum, one) => sum + one.count, 0))
 const nameOf = (cell: { zone: string }) => zones.value.get(cell.zone)?.name ?? ''
+
+/** La portada: cada rubro con su dibujo, primero los que faltan en más zonas. */
+const localePath = useLocalePath()
+const tiles = computed(() =>
+  Object.keys(params.value).length
+    ? []
+    : NEGOCIO_RUBROS.map(({ key, title }) => ({
+        key,
+        title,
+        photo: `/img/grabados/negocios/${key}.webp`,
+        alt: '',
+        href: localePath({ path: NICHES_PATH, query: { rubro: key } }),
+        gaps: view.value.rows.filter(row => row.rubro === key).length,
+      })).sort((a, b) => b.gaps - a.gaps)
+)
 
 const explorer = ref<{ show: () => void }>()
 const pick = (next: NichesQuery) => navigateTo({ query: nichesQueryParams(next) })
