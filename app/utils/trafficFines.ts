@@ -103,6 +103,10 @@ export const FINES_SOURCES: readonly FinesSource[] = Object.freeze([
     url: 'https://tramites.montevideo.gub.uy/consultainfracciones',
   },
   {
+    label: 'Congreso de Intendentes — Texto Ordenado del SUCIVE 2027 (Circular DAV 206/2026)',
+    url: 'https://www.gub.uy/congreso-intendentes/institucional/informacion-gestion/informacion-publica/nota-circular-20626',
+  },
+  {
     label: 'Congreso de Intendentes — Texto Ordenado del SUCIVE 2026',
     url: 'https://www.gub.uy/congreso-intendentes/comunicacion/publicaciones/texto-ordenado-del-sucive-2026',
   },
@@ -123,15 +127,28 @@ export const FINES_SOURCES: readonly FinesSource[] = Object.freeze([
     url: 'https://www.sucive.gub.uy/consulta_deuda',
   },
   {
-    label: 'SUCIVE — Calendario de vencimientos 2026',
-    url: 'https://www.sucive.gub.uy',
+    label: 'Intendencia de Lavalleja — Vencimientos de la patente 2027 (Resolución 4.889/026)',
+    url: 'https://www.gub.uy/intendencia-lavalleja/comunicacion/publicaciones/preguntas-frecuentes/preguntas-frecuentes/vence-patente-rodados',
   },
   {
-    label: 'Congreso de Intendentes — Valores de patente de rodados 2026',
-    url: 'https://www.gub.uy/congreso-intendentes/comunicacion/noticias/congreso-intendentes-aprueba-unanimidad-valor-patente-rodados-para-ano-2026',
+    label: 'Intendencia de Salto — Vencimientos 2027',
+    url: 'https://salto.gub.uy/vencimientos',
   },
   {
-    label: 'Intendencia de Montevideo — Patente de rodados (bandas fijas y vencimientos 2026)',
+    label: 'Congreso de Intendentes — Valores de patente de rodados 2027',
+    url: 'https://www.gub.uy/congreso-intendentes/comunicacion/noticias/congreso-intendentes-resolvio-valor-patente-rodados-2027',
+  },
+  {
+    label: 'Congreso de Intendentes — SUCIVE inactivo hasta el 7 de enero de 2027',
+    url: 'https://www.gub.uy/congreso-intendentes/comunicacion/noticias/sistema-informatico-del-sucive-inactivo-hasta-7-enero',
+  },
+  {
+    label:
+      'IMPO — Decreto 303/023, artículo 7 (rebaja del 50% por pago al contado, Decreto 295/026)',
+    url: 'https://www.impo.com.uy/bases/decretos/303-2023/7',
+  },
+  {
+    label: 'Intendencia de Montevideo — Patente de rodados',
     url: 'https://montevideo.gub.uy/areas-tematicas/movilidad/patente-de-rodados',
   },
   {
@@ -221,6 +238,18 @@ export const FINE_STEPS: readonly FineStep[] = Object.freeze([
   },
 ])
 
+/** Decreto 303/023, art. 7, en la redacción del Decreto 295/026 (leído en IMPO el 30/12/2026). */
+export const FINE_CASH_DISCOUNT = Object.freeze({
+  pct: 50,
+  text:
+    'Una multa paga la mitad si la pagás al contado antes de que venza la primera cuota de la patente del año siguiente. Para una multa de 2026, ese vencimiento es el 20 de enero de 2027.\n' +
+    'Antes de pagar, tené en cuenta:\n' +
+    '- Pagar es aceptar: el decreto lo toma como aceptación de la infracción. Si pensás discutirla, primero presentá los descargos.\n' +
+    '- Las que no tienen rebaja: la de alcohol, las de siniestros con lesionados o fallecidos y las de los otros códigos que enumera el decreto.\n' +
+    '- Puede haber una condición: el decreto permite pedir una capacitación en seguridad vial para dar la rebaja.',
+  url: 'https://www.impo.com.uy/bases/decretos/303-2023/7',
+})
+
 /** La trampa, escrita para poder citarla. */
 export const DEADLINE_TRAP =
   'El descargo se cuenta en días hábiles y el recurso posterior en días corridos. No es el mismo plazo y es la forma más común de quedarse sin instancia: alguien cuenta diez días corridos para el descargo y llega tarde, o cuenta diez hábiles para el recurso y también.'
@@ -278,10 +307,10 @@ export const FINE_REFUND_ROUTES: readonly RefundRoute[] = Object.freeze([
  * Congreso de Intendentes y la Intendencia de Montevideo. Separada de FINES_VERIFIED_AT porque
  * caduca a otro ritmo: los valores de patente se revotan todos los años en noviembre.
  */
-export const PATENTE_VERIFIED_AT = '2026-08-10'
+export const PATENTE_VERIFIED_AT = '2026-12-30'
 
 /** Ejercicio al que corresponden las alícuotas y los importes de abajo. */
-export const PATENTE_YEAR = 2026
+export const PATENTE_YEAR = 2027
 
 /** La consulta oficial por matrícula. Es el único lugar donde sale TU importe. */
 export const PATENTE_CONSULTA_URL = 'https://www.sucive.gub.uy/consulta_patente'
@@ -313,47 +342,46 @@ export interface PatenteRate {
 }
 
 /**
- * Alícuotas del ejercicio 2026, aprobadas por unanimidad por el Congreso de Intendentes en su
- * 6ª Sesión Plenaria Extraordinaria del 14/11/2025. Se revotan todos los años: si estás leyendo
- * esto en otro ejercicio, el mecanismo sigue, los números hay que volver a mirarlos.
- *
- * DISCREPANCIA ENTRE LAS DOS FUENTES OFICIALES, y por qué la tabla dice lo que dice: la noticia
- * del Congreso de Intendentes escribe «Vehículos eléctricos usados (hasta 31/12/25): 2,25% sobre
- * Valor de Mercado», mientras que el art. 2.1 del Texto Ordenado del SUCIVE 2026 escribe «de los
- * usados empadronados al 31/12/2025, es 2,25% del valor de mercado SIN IVA». La columna `base`
- * existe justamente porque «sin IVA» cambia el resultado, así que acá se sigue al texto ordenado,
- * que es la norma, y no a la nota de prensa. La caption de la tabla lo dice en la página.
+ * Alícuotas del ejercicio 2027, del art. 2 del Texto Ordenado del SUCIVE 2027 (Circular DAV
+ * 206/2026, 9/12/2026). Se revotan todos los años. Los eléctricos empadronados hasta 2025 pagan
+ * «2,25% del valor de mercado vigente al 30/09/2025»: el texto 2026 agregaba «sin IVA» y éste no.
  */
 export const PATENTE_RATES: readonly PatenteRate[] = Object.freeze([
   {
     category: 'A',
-    vehicle: 'Autos y camionetas 0 km',
+    vehicle: 'Autos y camionetas 0 km, a combustión',
     rate: '5%',
     base: 'valor de mercado sin IVA',
   },
   {
     category: 'A',
-    vehicle: 'Autos y camionetas usados',
+    vehicle: 'Autos y camionetas usados, a combustión',
     rate: '4,5%',
-    base: 'valor de mercado',
+    base: 'valor de mercado al 30/9/2025',
   },
   {
     category: 'A',
     vehicle: 'Eléctricos 0 km',
-    rate: '3%',
-    base: 'valor de mercado sin IVA',
+    rate: '3%, 4% o 5%',
+    base: 'valor sin IVA: menos de US$ 19.000, hasta US$ 25.000 o más',
   },
   {
     category: 'A',
-    vehicle: 'Eléctricos usados (empadronados al 31/12/2025)',
+    vehicle: 'Eléctricos empadronados 0 km en 2026',
+    rate: '3%',
+    base: 'lo que valían sin IVA al comprarlos',
+  },
+  {
+    category: 'A',
+    vehicle: 'Eléctricos empadronados hasta 2025',
     rate: '2,25%',
-    base: 'valor de mercado sin IVA',
+    base: 'valor de mercado al 30/9/2025',
   },
   {
     category: 'B',
     vehicle: 'Camiones 0 km y usados',
     rate: '1,3%',
-    base: 'valor de mercado (sin IVA en el 0 km)',
+    base: 'valor de mercado (sin IVA en el 0 km); los empadronados antes de 2013 pagan lo mismo que en 2026',
   },
   {
     category: 'C',
@@ -363,9 +391,9 @@ export const PATENTE_RATES: readonly PatenteRate[] = Object.freeze([
   },
   {
     category: 'C',
-    vehicle: 'Motos usadas desde 500 cc empadronadas en 2024 y 2025',
-    rate: '4,5%',
-    base: 'valor de mercado',
+    vehicle: 'Motos usadas desde 500 cc empadronadas de 2024 a 2026',
+    rate: 'Lo mismo que en 2026',
+    base: 'en 2026 fue 5% sin IVA si se compró 0 km ese año y 4,5% si se empadronó en 2024 o 2025',
   },
   {
     category: 'C',
@@ -376,7 +404,7 @@ export const PATENTE_RATES: readonly PatenteRate[] = Object.freeze([
   {
     category: 'C',
     vehicle: 'Motos USADAS hasta 499 cc, y usadas desde 500 cc empadronadas hasta 2023',
-    rate: 'Patente 2025 ajustada por IPC',
+    rate: 'Lo mismo que en 2026',
     base: 'arrastre del importe anterior',
   },
 ])
@@ -388,7 +416,7 @@ export const PATENTE_RATES: readonly PatenteRate[] = Object.freeze([
  */
 export const MOTO_CILINDRADA_RULE =
   'No existe una escala nacional que diga cuánto paga una moto según sus centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc.\n' +
-  '- Desde 500 cc: la moto tributa por alícuota sobre el valor de mercado (5% si es 0 km, 4,5% si es usada empadronada en 2024 o 2025).\n' +
+  '- Desde 500 cc: la moto tributa por alícuota sobre el valor de mercado (5% si es 0 km). Las usadas empadronadas desde 2024 pagan en 2027 lo mismo que en 2026.\n' +
   '- Hasta 499 cc: el monto de la 0 km lo determina la intendencia del primer empadronamiento y después arrastra de un año a otro (en 2027 se paga lo mismo que en 2026).\n' +
   'O sea: para las motos de hasta 499 cc el importe no sale de ninguna fórmula publicada, sale de la consulta por matrícula.\n' +
   'No publicamos qué proporción del parque son porque no encontramos esa estadística en fuente oficial.'
@@ -399,7 +427,7 @@ export interface PatenteBand {
 }
 
 /**
- * Bandas de valor fijo por antigüedad, ejercicio 2026. Son las que contestan «tengo un auto viejo,
+ * Bandas de valor fijo por antigüedad, ejercicio 2027 (iguales a las de 2026). Son las que contestan «tengo un auto viejo,
  * ¿cuánto pago?». El principio general del texto ordenado agrega que ningún vehículo modelo 1992 o
  * posterior tributa menos que la banda 1986-1991, así que la última fila también es el piso.
  */
@@ -414,20 +442,31 @@ export const PATENTE_FLOOR_RULE =
   'Ningún vehículo modelo 1992 o posterior tributa menos que el valor vigente para la banda 1986-1991. Es el piso del sistema: por más viejo que sea un modelo del 92 para arriba, no baja de ahí.'
 
 /**
- * Vencimientos del ejercicio 2026: seis cuotas bimestrales, el día 20 de cada mes de pago. La de
- * setiembre figura el 21 porque el 20/9/2026 cae domingo (así la publica la IM).
+ * Vencimientos 2027, leídos el 30/12/2026 en las intendencias de Lavalleja (Resolución 4.889/026) y
+ * Salto, que publican las mismas seis fechas. El 20 de marzo y el de noviembre caen sábado.
  */
 export const PATENTE_DUE_DATES: readonly string[] = Object.freeze([
   '20 de enero',
-  '20 de marzo',
+  '22 de marzo',
   '20 de mayo',
   '20 de julio',
-  '21 de setiembre',
-  '20 de noviembre',
+  '20 de setiembre',
+  '22 de noviembre',
 ])
 
 export const PATENTE_DUE_DATE_RULE =
-  'El vencimiento es el día 20 de cada mes de pago. Cuando esa fecha cae sábado, domingo o feriado no se aplican multas ni recargos hasta pasado el primer día hábil: por eso en 2026 la cuota de setiembre figura el 21, porque el 20 cae domingo.'
+  'El vencimiento es el día 20 de cada mes de pago. En 2027 el 20 de marzo y el 20 de noviembre caen sábado, y esas dos cuotas vencen el lunes 22. Las fechas son las que publican las intendencias de Lavalleja y Salto; al 30 de diciembre de 2026 la portada del SUCIVE todavía mostraba el calendario anterior.'
+
+/** El cierre del SUCIVE por cambio de ejercicio: termina el 7/1/2027 a las 00:00 de Uruguay. */
+export const SUCIVE_CIERRE = Object.freeze({
+  endsAt: '2027-01-07T03:00:00Z',
+  text: 'El SUCIVE cierra por el cambio de año: desde el jueves 31 de diciembre a las 14:00 hasta el jueves 7 de enero de 2027 a las 00:00. En esos días sólo funciona la consulta de deuda. La primera cuota vence el 20 de enero.',
+  url: 'https://www.gub.uy/congreso-intendentes/comunicacion/noticias/sistema-informatico-del-sucive-inactivo-hasta-7-enero',
+})
+
+/** El aviso del cierre se muestra mientras sirve; después desaparece solo. */
+export const suciveCierreVisible = (now: Date): boolean =>
+  now.getTime() < Date.parse(SUCIVE_CIERRE.endsAt)
 
 export interface PatenteBonificacion {
   pct: string
@@ -514,8 +553,7 @@ export const PATENTE_DEUDA_QUE_NECESITAS =
 /**
  * Estado a una fecha, no un hecho permanente. El Congreso de Intendentes resolvió los valores 2027
  * el 15/11/2026 (comunicado «Patente 2027») y publicó el texto ordenado del ejercicio el 9/12/2026
- * (Circular DAV 206/2026: arts. 2, 8, 21 y 31). Lo que al 25/12/2026 seguía sin publicarse es el
- * calendario con el día de cada cuota: se actualiza cuando salga. Las cifras de las
+ * (Circular DAV 206/2026: arts. 2, 8, 21 y 31). Las cifras de las
  * franjas viven en `patenteCalculator.ts#PATENTE_2027`, que es quien las calcula.
  */
 export const PATENTE_2027_STATUS =
@@ -525,7 +563,8 @@ export const PATENTE_2027_STATUS =
   '- 4 %: hasta US$ 25.000.\n' +
   '- 5 %: por encima de ese valor.\n' +
   'El Texto Ordenado del SUCIVE 2027, publicado el 9 de diciembre, mantiene las seis cuotas en los meses impares y los descuentos: 20 % si pagás el año entero dentro del plazo de la primera cuota o 10 % por cada cuota en fecha.\n' +
-  'El día exacto de cada vencimiento todavía no estaba publicado al 25 de diciembre de 2026; en 2026 la primera cuota venció el 20 de enero.'
+  'La primera cuota vence el 20 de enero de 2027. Las otras cinco fechas están en el calendario de más abajo.'
+
 export interface PatentePaymentChannel {
   label: string
   detail: string
@@ -607,34 +646,35 @@ export interface PatenteConsequence {
  * documento completo: cero coincidencias) ni en la ley 18.860, así que se cae. Antes de
  * reponerla hace falta una norma vigente que la diga, no la versión anterior del texto ordenado.
  *
- * Los números de artículo son los del TOS 2026 y no los del 2022: ver la nota de cabecera.
+ * Los números de artículo son los del TOS 2027 (transferencias pasó de 45 a 43; prescripción, de 18 a 19).
  */
 export const PATENTE_CONSEQUENCES: readonly PatenteConsequence[] = Object.freeze([
   {
     label: 'No podés pagar la patente corriente',
     detail:
       'Las deudas por patente sólo se pueden pagar si no hay deuda heredada, ni convenio con más de una cuota de atraso o con la última cuota vencida. Y los conceptos vencidos más antiguos se pagan primero. O sea: la deuda vieja te bloquea el pago de la cuota nueva, y esa cuota nueva también se atrasa. Las multas y las cuotas de convenio son la excepción, siempre se pueden pagar.',
-    norm: 'Texto Ordenado del SUCIVE 2026, art. 29',
+    norm: 'Texto Ordenado del SUCIVE 2027, art. 29',
   },
   {
     label: 'No podés transferir el vehículo',
     detail:
       'No puede transferirse un vehículo que deba patente, multas, cuotas de convenios interdepartamentales o montos por chapas matrículas o DIV, aunque todavía no haya vencido el plazo para pagarlos. Para vender, entonces, alcanza con que la deuda exista: no hace falta que esté vencida. Es el bloqueo que aparece recién cuando querés vender.',
-    norm: 'Texto Ordenado del SUCIVE 2026, art. 45',
+    norm: 'Texto Ordenado del SUCIVE 2027, art. 43',
   },
   {
     label: 'Para reempadronar no podés tener deuda VENCIDA',
     detail:
       'Para reempadronar, el sistema controla automáticamente que no exista deuda vencida. El reempadronamiento se rige por otro artículo y con otra vara que la transferencia.\n' +
       '- Si hay deuda a vencer: no se bloquea, se requiere su reconocimiento por quien quede como titular del vehículo en la intendencia de destino.\n' +
-      '- Si hay cuotas de convenio a vencer: también se puede, estando al día en la intendencia de origen y si el nuevo propietario las reconoce, pero ese convenio ya no se puede modificar.',
-    norm: 'Texto Ordenado del SUCIVE 2026, arts. 46 y 27',
+      '- Si hay cuotas de convenio a vencer: también se puede, estando al día en la intendencia de origen y si el nuevo propietario las reconoce, pero ese convenio ya no se puede modificar.\n' +
+      'El texto ordenado 2027 mantiene la regla de los convenios, pero ya no trae el párrafo de la deuda a vencer: confirmalo en la intendencia antes de empezar.',
+    norm: 'Texto Ordenado del SUCIVE 2026, art. 46, y 2027, art. 27',
   },
   {
     label: 'Multa por circular con la patente vencida',
     detail:
       'Circular con la patente vencida en dos o más cuotas se sanciona con una multa equivalente al 25% del valor de la patente anual del vehículo. Aplicada una, no puede volver a aplicarse por el mismo concepto durante un mes, y puede aplicarse hasta cuatro veces al año. La cobra el departamento donde te paran, aunque el vehículo esté empadronado en otro. Y si no la pagás, el mismo artículo manda retirar las matrículas.',
-    norm: 'Texto Ordenado del SUCIVE 2026, art. 10',
+    norm: 'Texto Ordenado del SUCIVE 2027, art. 10',
   },
   {
     label: 'Retiro de placas y depósito del vehículo',
@@ -655,7 +695,7 @@ export const PATENTE_CONSEQUENCES: readonly PatenteConsequence[] = Object.freeze
  */
 export const PATENTE_CLEARING_ABSENCE =
   'No consta que la intendencia informe la deuda de patente al Clearing de Informes.\n' +
-  'El Texto Ordenado del SUCIVE 2026 no menciona el clearing ni ninguna central de riesgo crediticio en ninguna de sus disposiciones, y no encontramos norma ni comunicación oficial que establezca ese reporte.\n' +
+  'El Texto Ordenado del SUCIVE 2027 no menciona el clearing ni ninguna central de riesgo crediticio en ninguna de sus disposiciones, y no encontramos norma ni comunicación oficial que establezca ese reporte.\n' +
   'Las palancas que las normas sí prevén son otras:\n' +
   '- Cuota corriente: no poder pagarla mientras arrastres deuda vieja.\n' +
   '- Transferencia: el bloqueo.\n' +
@@ -669,7 +709,7 @@ export const PATENTE_PRESCRIPTION_YEARS = 10
 
 export const PATENTE_PRESCRIPTION_RULE =
   'El derecho al cobro de la patente de rodados y sus conexos prescribe, para todas las intendencias, a los diez años contados a partir de la terminación del año civil en que se produjo el hecho gravado.\n' +
-  'Lo establece el artículo 18 del Texto Ordenado del SUCIVE 2026. Sobre esa prescripción, el texto deja claro qué exige y qué no regula:\n' +
+  'Lo establece el artículo 19 del Texto Ordenado del SUCIVE 2027. Sobre esa prescripción, el texto deja claro qué exige y qué no regula:\n' +
   '- Qué exige: tanto la prescripción de las multas de tránsito como la de las deudas tributarias requiere sin excepciones haber sido autorizada por acto administrativo: resolución del intendente o de quien haga sus veces.\n' +
   '- Qué NO dice: qué interrumpe el plazo de la patente. El texto vigente no regula la interrupción de esta prescripción, así que no vas a encontrar ahí ni que reconocer la deuda la interrumpe ni que no la interrumpe.\n' +
   'La multa de tránsito prescribe a los cinco años y sí tiene causales de interrupción escritas. Son dos relojes distintos sobre el mismo vehículo: no mezcles uno con el otro.'
@@ -680,7 +720,7 @@ export const PATENTE_PRESCRIPTION_TRAMITE =
   '- Costo: sin costo.\n' +
   '- Qué se presenta: formulario firmado, cédula del titular y documentación que acredite la propiedad.\n' +
   '- Cómo termina: en una resolución de cancelación de deuda que se notifica por correo electrónico.\n' +
-  'La deuda a prescribir tiene que tener una antigüedad mayor a diez años contados desde la terminación del año civil del hecho gravado: en 2026 se pueden prescribir deudas de 2015 y anteriores.'
+  'La deuda a prescribir tiene que tener una antigüedad mayor a diez años contados desde la terminación del año civil del hecho gravado: en 2027 se pueden prescribir deudas de 2016 y anteriores.'
 
 // ---------------------------------------------------------------------------
 // PATENTE: convenio de pago
@@ -736,7 +776,7 @@ export const CONVENIO_FACTS: readonly ConvenioFact[] = Object.freeze([
     detail:
       'La exclusión que sí está escrita en norma vigente es una sola: las multas derivadas de siniestros de tránsito con lesiones graves o fallecidos.\n' +
       '- Qué dice la norma: las intendencias pueden financiar las multas de tránsito salvo cuando provengan de esas sanciones y multas (decreto 303/023, artículo 6).\n' +
-      '- Multas por espirometría: el texto ordenado 2026 ya no dice, como decía el de 2022, que no sean convenibles. Sólo remite al decreto 303/023 en su cita de fuente, y ese decreto no las excluye.\n' +
+      '- Multas por espirometría: el texto ordenado 2027 no dice, como decía el de 2022, que no sean convenibles. Sólo remite al decreto 303/023 en su cita de fuente, y ese decreto no las excluye.\n' +
       'Si tu multa es por espirometría, confirmalo en la intendencia antes de darla por no convenible.',
   },
 ])
@@ -758,7 +798,7 @@ export const CONVENIO_VS_PRESCRIPCION_NOTE =
   'Si tenés deuda de patente de más de diez años y estás mirando la prescripción, este es el orden: primero pedís la prescripción, después firmás algo.\n' +
   'Ojo con trasladar mecánicamente la advertencia de las multas, pero ojo también con darla vuelta:\n' +
   '- En las multas: está escrito qué interrumpe la prescripción: convenio, notificación y cualquier reconocimiento expreso o tácito.\n' +
-  '- En la patente: no está escrito. El artículo 18 del Texto Ordenado del SUCIVE 2026 fija los diez años y no regula la interrupción, así que no hay norma que te diga que reconocer la deuda no mueve el reloj.\n' +
+  '- En la patente: no está escrito. El artículo 19 del Texto Ordenado del SUCIVE 2027 fija los diez años y no regula la interrupción, así que no hay norma que te diga que reconocer la deuda no mueve el reloj.\n' +
   'Y firmar un plan de regularización nunca es neutro: se adhiere suscribiendo un documento donde reconocés los adeudos.'
 
 // ---------------------------------------------------------------------------
@@ -799,8 +839,8 @@ export const REEMPADRONAR_FACTS: readonly ReempadronarStep[] = Object.freeze([
     label: 'Con deuda VENCIDA no se reempadrona; la que está por vencer se reconoce',
     detail:
       'No rige el mismo bloqueo que para la transferencia, y la diferencia importa:\n' +
-      '- Transferir: lo frena cualquier deuda, aunque no haya vencido el plazo de pago (art. 45).\n' +
-      '- Reempadronar: el sistema controla automáticamente que no exista deuda VENCIDA. La deuda a vencer no bloquea: se requiere su reconocimiento por quien quede como titular del vehículo en la intendencia de destino (art. 46).\n' +
+      '- Transferir: lo frena cualquier deuda, aunque no haya vencido el plazo de pago (art. 43).\n' +
+      '- Reempadronar: el sistema controla automáticamente que no exista deuda VENCIDA. La deuda a vencer no bloquea: se requiere su reconocimiento por quien quede como titular del vehículo en la intendencia de destino (art. 46 del texto 2026; el de 2027 ya no trae ese párrafo, así que confirmalo antes).\n' +
       '- Con cuotas de convenio a vencer: pasa lo mismo, estando al día en la intendencia de origen y si el nuevo propietario las reconoce (art. 27).',
   },
   {
@@ -865,9 +905,10 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     short: 'Es una alícuota sobre un aforo oficial, no sobre lo que pagaste el auto. Se consulta.',
     answer:
       'La patente es una alícuota sobre un valor de aforo que se fija centralmente. El importe exacto sale de la consulta oficial del SUCIVE por matrícula y padrón, no de una cuenta que puedas hacer vos, porque el valor de mercado depende de marca, modelo y año.\n' +
-      'Para 2026, las alícuotas y los valores son:\n' +
-      '- Autos y camionetas: 5% del valor de mercado sin IVA para 0 km y 4,5% para usados.\n' +
-      '- Eléctricos: 3% sin IVA para 0 km y 2,25% sin IVA para usados.\n' +
+      'Para 2027, las alícuotas y los valores son:\n' +
+      '- Autos y camionetas a combustión: 5% del valor de mercado sin IVA para 0 km y 4,5% para usados.\n' +
+      '- Eléctricos 0 km: 3%, 4% o 5% según su valor sin IVA.\n' +
+      '- Eléctricos que ya circulan: 3% si se empadronaron 0 km en 2026 y 2,25% si es de antes.\n' +
       '- Camiones: 1,3%.\n' +
       '- Modelos viejos: pagan bandas de valor fijo, desde $ 0 hasta 1975 hasta $ 8.770,10 en la banda 1986-1991.\n' +
       'El valor de aforo lo fija la Comisión del artículo 4 de la ley 18.860. Las dos normas escriben ese hito con verbos y fechas distintos, así que van los dos:\n' +
@@ -880,7 +921,7 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     short: 'No hay escala nacional por cc: la única línea de corte es 500 cc.',
     answer:
       'No existe una escala nacional que asigne un importe por centímetros cúbicos. La cilindrada aparece una sola vez, como línea de corte en 500 cc.\n' +
-      '- Desde 500 cc: tributa por alícuota sobre el valor de mercado, 5% menos IVA si es 0 km y 4,5% si es usada empadronada en 2024 o 2025.\n' +
+      '- Desde 500 cc: tributa por alícuota sobre el valor de mercado, 5% menos IVA si es 0 km. En 2026 fue 4,5% para una usada empadronada en 2024 o 2025, y en 2027 paga lo mismo.\n' +
       '- Usadas de 500 cc o más: las empadronadas hasta 2023 arrastran su importe de un año a otro (en 2027, el mismo de 2026).\n' +
       '- Hasta 499 cc: el monto de la 0 km lo determina la intendencia del primer empadronamiento, y de ahí en más se arrastra igual.\n' +
       'Si tu moto es de hasta 499 cc, el número no sale de ninguna fórmula publicada, sale de consultar la matrícula.\n' +
@@ -894,7 +935,7 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
       'Las dos bonificaciones son únicas y no son acumulables:\n' +
       '- De una: 20% por pagar toda la patente del año dentro del plazo de la primera cuota y en un solo acto. Los depósitos hechos en más de una vez no valen para ese beneficio aunque sumados den el total.\n' +
       '- En cuotas: 10% sobre lo pagado en fecha, por pagar en las seis cuotas bimestrales, cada una en fecha.\n' +
-      'El vencimiento es todos los días 20 de los meses de pago, y la última cuota vence recién el 20 de noviembre.\n' +
+      'El vencimiento es todos los días 20 de los meses de pago, y la última cuota de 2027 vence recién el 22 de noviembre, porque el 20 cae sábado.\n' +
       'Si el vencimiento cae sábado, domingo o feriado, no corren multas ni recargos hasta pasado el primer día hábil.',
   },
   {
@@ -918,7 +959,7 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     short: 'No consta que la intendencia informe la deuda de patente al Clearing.',
     answer:
       'No consta. No encontramos norma ni comunicación oficial que establezca que las intendencias reporten la deuda de patente al Clearing de Informes.\n' +
-      'El Texto Ordenado del SUCIVE 2026 no menciona el clearing ni ninguna central de riesgo crediticio.\n' +
+      'El Texto Ordenado del SUCIVE 2027 no menciona el clearing ni ninguna central de riesgo crediticio.\n' +
       'Lo que las normas sí prevén es otra cosa:\n' +
       '- Cuota corriente: no poder pagarla mientras arrastres deuda vieja.\n' +
       '- Transferencia: el bloqueo.\n' +
@@ -943,11 +984,11 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
     question: '¿La deuda de patente prescribe?',
     short: 'A los diez años, no a los cinco. Y hay que pedirla.',
     answer:
-      'Sí, a los diez años contados desde la terminación del año civil en que se produjo el hecho gravado, para todas las intendencias. Pero no opera sola: el artículo 18 exige, sin excepciones, un acto administrativo que la autorice.\n' +
-      'En 2026 se pueden prescribir deudas de 2015 y anteriores.\n' +
+      'Sí, a los diez años contados desde la terminación del año civil en que se produjo el hecho gravado, para todas las intendencias. Pero no opera sola: el artículo 19 exige, sin excepciones, un acto administrativo que la autorice.\n' +
+      'En 2027 se pueden prescribir deudas de 2016 y anteriores.\n' +
       'No lo confundas con las multas de tránsito: son dos relojes distintos sobre el mismo vehículo. La diferencia sigue en la interrupción, pero al revés de lo que se suele contar:\n' +
       '- Multas de tránsito: prescriben a los cinco años, y está escrito qué interrumpe la prescripción.\n' +
-      '- Patente: el artículo 18 no regula la interrupción, así que no hay norma que diga que reconocer la deuda de patente no mueve el reloj.\n' +
+      '- Patente: el artículo 19 no regula la interrupción, así que no hay norma que diga que reconocer la deuda de patente no mueve el reloj.\n' +
       'En Montevideo es un trámite sin costo, con formulario, cédula y documentación que acredite la propiedad. Termina en una resolución de cancelación notificada por correo electrónico.',
   },
   {
@@ -986,10 +1027,10 @@ export const FINES_FAQ: readonly FinesFaq[] = Object.freeze([
       'No publicamos el paso a paso exacto del formulario porque no lo pudimos confirmar contra una fuente limpia, pero con esos dos datos a mano, matrícula y padrón, se resuelve.',
   },
   {
-    question: '¿Cuándo vence cada cuota de la patente en 2026?',
-    short: 'Seis cuotas bimestrales, de enero a noviembre; la de setiembre corre al 21.',
+    question: '¿Cuándo vence cada cuota de la patente en 2027?',
+    short: 'Seis cuotas bimestrales: la primera, el 20 de enero, y la última, el 22 de noviembre.',
     answer:
-      'El ejercicio 2026 tiene seis cuotas bimestrales: 20 de enero, 20 de marzo, 20 de mayo, 20 de julio, 21 de setiembre y 20 de noviembre. La de setiembre corre un día porque el 20 cae domingo, y esa regla se repite cada vez que un vencimiento cae sábado, domingo o feriado: no corren multas ni recargos hasta pasado el primer día hábil siguiente.',
+      'El ejercicio 2027 tiene seis cuotas bimestrales: 20 de enero, 22 de marzo, 20 de mayo, 20 de julio, 20 de setiembre y 22 de noviembre. Las de marzo y noviembre corren al lunes porque el 20 cae sábado. Son las fechas que publican las intendencias de Lavalleja y Salto. El SUCIVE no cobra entre el 31 de diciembre a las 14:00 y el 7 de enero de 2027.',
   },
   {
     question: '¿Cuándo se paga la patente?',

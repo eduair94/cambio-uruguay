@@ -4,10 +4,8 @@ import { getGuide } from '../../utils/guides'
 import { SMN_2026, SMN_2027, SMN_VIGENTE } from '../../utils/lowWage'
 import { PERSONAL_FAQS } from '../../utils/personalFinanceFaq'
 import { SMN_TABLA, SMN_TRAMOS, smnPesos } from '../../utils/salarioMinimo'
-import {
-  SUELDO_TABLA_SMN_2027,
-  SUELDO_TABLA_SMN_2027_DECRETO,
-} from '../../utils/sueldoLiquidoTabla'
+import { SMN_ESCALONES, smnEn } from '../../utils/salarioMinimoVigente'
+import { MINIMUM_WAGE_STEPS } from '../../../classes/figures/bands'
 
 /**
  * La guía lleva la cifra en el título porque «sueldo mínimo uruguay» busca un número. Un número en
@@ -59,14 +57,34 @@ describe('salario mínimo: el título publica el último decreto', () => {
     expect(guide.sections[0]!.table?.rows).toEqual(SMN_TABLA.rows)
   })
 
+  it('el mínimo vigente cambia solo a la medianoche de Uruguay del día que dice el decreto', () => {
+    const en = (iso: string) => smnEn(new Date(iso))
+    expect(en('2026-12-30T12:00:00Z').vigente.mensual).toBe(SMN_2026.julio)
+    expect(en('2026-12-30T12:00:00Z').proximo?.mensual).toBe(SMN_2027.enero)
+    expect(en('2027-01-01T02:59:59Z').vigente.mensual).toBe(SMN_2026.julio)
+    expect(en('2027-01-01T03:00:00Z').vigente.mensual).toBe(SMN_2027.enero)
+    expect(en('2027-06-30T12:00:00Z').proximo?.mensual).toBe(SMN_2027.julio)
+    expect(en('2027-07-01T12:00:00Z').vigente.mensual).toBe(SMN_2027.julio)
+    expect(en('2028-01-01T12:00:00Z').proximo).toBeNull()
+  })
+
+  it('los escalones son los del backend y los de los decretos', () => {
+    expect(SMN_ESCALONES.map(e => ({ from: e.desde, amount: e.mensual }))).toEqual([
+      ...MINIMUM_WAGE_STEPS,
+    ])
+    expect(SMN_ESCALONES.map(e => e.decreto)).toEqual([
+      SMN_2026.decreto,
+      SMN_2027.decreto,
+      SMN_2027.decreto,
+    ])
+  })
+
   it('el título entra en el SERP con la marca', () => {
     expect(`${guide.title} | Cambio Uruguay`.length).toBeLessThanOrEqual(60)
     expect(guide.description.length).toBeLessThanOrEqual(155)
   })
 
   it('las demás páginas dicen el mismo mínimo de 2027', () => {
-    expect(SUELDO_TABLA_SMN_2027).toBe(SMN_2027.enero)
-    expect(SUELDO_TABLA_SMN_2027_DECRETO).toBe(SMN_2027.decreto)
     const faq = PERSONAL_FAQS.find(f => f.id === 'salario-minimo-2026')!
     expect(faq.shortAnswer).toContain(enero27)
     expect(SALARY_REFERENCE.minimoNacional).toBe(SMN_VIGENTE)

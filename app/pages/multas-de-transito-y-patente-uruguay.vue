@@ -39,6 +39,13 @@
       </KeyNote>
     </header>
 
+    <VAlert v-if="showCierre" type="warning" variant="tonal" class="cu-gap-below">
+      {{ SUCIVE_CIERRE.text }}
+      <a :href="SUCIVE_CIERRE.url" target="_blank" rel="noopener" class="fines-link">
+        Aviso del Congreso de Intendentes
+      </a>
+    </VAlert>
+
     <RelatedInline class="cu-gap-below" />
 
     <!-- Steps -->
@@ -58,6 +65,22 @@
           <ProseText class="mb-0 text-medium-emphasis" :text="s.detail" />
         </StepListItem>
       </StepList>
+    </section>
+
+    <!-- Rebaja por pago al contado -->
+    <section id="rebaja" class="cu-gap-below">
+      <h2 class="cu-section-title mb-4">La rebaja del 50% por pagar al contado</h2>
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
+        <ProseText class="mb-3" :text="FINE_CASH_DISCOUNT.text" />
+        <a
+          :href="FINE_CASH_DISCOUNT.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="fines-link"
+        >
+          Decreto 303/023, artículo 7
+        </a>
+      </VCard>
     </section>
 
     <!-- Prescription -->
@@ -139,16 +162,18 @@
       </VCard>
       <ProseText class="text-caption text-medium-emphasis mb-6">
         <p>
-          Aprobadas por el Congreso de Intendentes el 14 de noviembre de 2025 para el ejercicio
+          Aprobadas por el Congreso de Intendentes el 15 de noviembre de 2026 para el ejercicio
           {{ PATENTE_YEAR }}. Se revotan todos los años: el mecanismo queda, los números hay que
           volver a mirarlos.
         </p>
         <p>
-          Una aclaración sobre los eléctricos usados: la noticia del Congreso de Intendentes dice
-          «2,25% sobre Valor de Mercado» a secas y el artículo 2.1 del Texto Ordenado del SUCIVE
-          2026 dice «2,25% del valor de mercado sin IVA».
+          Los vehículos a combustión pagan lo mismo que en 2026. El cambio está en los eléctricos 0
+          km, que antes pagaban 3% cualquiera fuera su valor.
         </p>
-        <p>Esta tabla sigue al texto ordenado, que es la norma, no a la nota de prensa.</p>
+        <p>
+          Una aclaración sobre los eléctricos empadronados hasta 2025: el texto ordenado de 2026
+          decía «valor de mercado sin IVA» y el de 2027 dice «valor de mercado» a secas.
+        </p>
       </ProseText>
 
       <VRow class="mb-4">
@@ -330,7 +355,7 @@
         <h3 class="text-h6 font-weight-bold mb-2">{{ t('drivingFineHeading') }}</h3>
         <ProseText class="mb-3" :text="drivingFine.detail" />
         <a
-          href="https://www.gub.uy/congreso-intendentes/comunicacion/publicaciones/texto-ordenado-del-sucive-2026"
+          href="https://www.gub.uy/congreso-intendentes/institucional/informacion-gestion/informacion-publica/nota-circular-20626"
           target="_blank"
           rel="noopener noreferrer"
           class="fines-link"
@@ -491,11 +516,11 @@
     <PageSources :sources="FINES_SOURCES">
       Plazos y procedimiento contrastados el {{ verifiedAt }} con la Intendencia de Montevideo y el
       texto ordenado del SUCIVE. Alícuotas, bandas fijas, vencimientos y bonificaciones de
-      {{ PATENTE_YEAR }} contrastados el {{ patenteVerifiedAt }} con el Congreso de Intendentes y la
-      Intendencia de Montevideo; los valores de patente se revotan todos los años en noviembre, así
-      que el importe manda consultarlo. La consulta de deuda, los medios de pago y el estado de los
-      valores 2027 se contrastaron el {{ deudaVerifiedAt }} con sucive.gub.uy. Es información de
-      referencia: lo que resuelve la intendencia es lo que vale.
+      {{ PATENTE_YEAR }} contrastados el {{ patenteVerifiedAt }} con el Congreso de Intendentes y
+      las intendencias de Lavalleja y Salto; los valores de patente se revotan todos los años en
+      noviembre, así que el importe manda consultarlo. La consulta de deuda y los medios de pago se
+      contrastaron el {{ deudaVerifiedAt }} con sucive.gub.uy. Es información de referencia: lo que
+      resuelve la intendencia es lo que vale.
     </PageSources>
   </VContainer>
 </template>
@@ -545,12 +570,16 @@ import {
   REEMPADRONAR_COST_NOTE,
   REEMPADRONAR_FACTS,
   REEMPADRONAR_RULE,
+  FINE_CASH_DISCOUNT,
+  SUCIVE_CIERRE,
+  suciveCierreVisible,
 } from '~/utils/trafficFines'
 
 const localePath = useLocalePath()
+const showCierre = suciveCierreVisible(new Date())
 const { t } = useI18n({ useScope: 'local', messages: finesNavigationMessages })
 const drivingFine = PATENTE_CONSEQUENCES.find(
-  consequence => consequence.norm === 'Texto Ordenado del SUCIVE 2026, art. 10'
+  consequence => consequence.norm === 'Texto Ordenado del SUCIVE 2027, art. 10'
 )
 const otherConsequences = PATENTE_CONSEQUENCES.filter(consequence => consequence !== drivingFine)
 // Sólo las dos filas con alícuota confirmada (500 cc o más): las de "hasta 499 cc" ya están en la
@@ -561,7 +590,7 @@ const otherConsequences = PATENTE_CONSEQUENCES.filter(consequence => consequence
 // alícuota nacional, y se colaría sola en una tabla que promete exactamente eso.
 const MOTO_RATE_VEHICLES = [
   'Motos 0 km desde 500 cc',
-  'Motos usadas desde 500 cc empadronadas en 2024 y 2025',
+  'Motos usadas desde 500 cc empadronadas de 2024 a 2026',
 ]
 const motoRates = computed(() => PATENTE_RATES.filter(r => MOTO_RATE_VEHICLES.includes(r.vehicle)))
 

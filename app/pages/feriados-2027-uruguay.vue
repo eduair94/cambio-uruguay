@@ -341,7 +341,7 @@ const FIN_DE_ANIO = [
 ]
 const FIN_DE_ANIO_NOTAS = [
   '**Interdepartamentales:** la intendencia no los informa. Consultá a la empresa antes de ir a la terminal.',
-  '**SUCIVE:** no opera desde el 31 de diciembre hasta el jueves 7 de enero. Registro de Vehículos atiende el 31 con agenda, de 10:15 a 12:45, y cierra del 1 al 6.',
+  '**SUCIVE:** no opera desde el 31 de diciembre a las 14:00 hasta el jueves 7 de enero; sólo queda la consulta de deuda. Registro de Vehículos atiende el 31 con agenda, de 10:15 a 12:45, y cierra del 1 al 6.',
   '**Multas de tránsito:** no se pueden ingresar descargos en Montevideo desde el 31 de diciembre hasta el 9 de enero.',
   '**Basura:** no la saques desde el mediodía del 31 hasta la primera hora del sábado 2.',
   '**Bancos y supermercados:** están en [el 24 y el 31 de diciembre](/guias/trabajar-el-24-y-31-de-diciembre-uruguay).',

@@ -297,8 +297,8 @@
           {{ uyuDecimals(PATENTE_2026.usdUyu) }}.
         </li>
         <li>
-          <strong>Lo que todavía no se publicó</strong> (al 25 de diciembre de 2026): el día exacto
-          en que vence cada cuota. Los meses siguen siendo los impares.
+          <strong>La primera cuota</strong> vence el 20 de enero de 2027. El calendario entero está
+          <a href="#vencimientos">más abajo</a>.
         </li>
       </BulletList>
       <p class="text-body-2 mb-0">
@@ -429,16 +429,19 @@
       </p>
     </section>
 
-    <section class="cu-gap-above">
-      <h2 class="cu-section-title mb-3">Cuándo vence cada cuota</h2>
+    <section id="vencimientos" class="cu-gap-above">
+      <h2 class="cu-section-title mb-3">Cuándo vence cada cuota en 2027</h2>
+      <VAlert v-if="showCierre" type="warning" variant="tonal" class="mb-3">
+        {{ SUCIVE_CIERRE.text }}
+        <a :href="SUCIVE_CIERRE.url" v-bind="NEW_TAB">Aviso del Congreso de Intendentes</a>
+      </VAlert>
       <p class="text-body-1 mb-2">
-        Las cuotas vencen el día 20 de los meses impares. Si el 20 cae sábado, domingo o feriado, no
-        hay multas ni recargos hasta pasado el primer día hábil. En 2026 fueron:
-        {{ dueDates }}.
+        Las seis cuotas de 2027 vencen el {{ dueDates }}. Marzo y noviembre corren al lunes porque
+        el 20 cae sábado.
       </p>
       <p class="text-body-2 text-medium-emphasis mb-0">
-        El calendario de 2027 todavía no estaba publicado al 25 de diciembre de 2026. Qué pasa si no
-        pagás, cómo consultar la deuda y por dónde se paga, en
+        Son las fechas que publican las intendencias de Lavalleja y Salto. Qué pasa si no pagás,
+        cómo consultar la deuda y por dónde se paga, en
         <NuxtLink :to="localePath('/multas-de-transito-y-patente-uruguay')"
           >multas de tránsito y patente</NuxtLink
         >.
@@ -520,7 +523,13 @@ import {
   patenteKindRule,
   patenteValueFromUsd,
 } from '~/utils/patenteCalculator'
-import { MOTO_CILINDRADA_RULE, PATENTE_CONSULTA_URL, PATENTE_DUE_DATES } from '~/utils/trafficFines'
+import {
+  MOTO_CILINDRADA_RULE,
+  PATENTE_CONSULTA_URL,
+  PATENTE_DUE_DATES,
+  SUCIVE_CIERRE,
+  suciveCierreVisible,
+} from '~/utils/trafficFines'
 import { VALUATION_COMPARISON_PATH, valuationAforoGap } from '~/utils/valuationComparison'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
@@ -534,6 +543,7 @@ interface CarsFacetsResponse {
 }
 
 const localePath = useLocalePath()
+const showCierre = suciveCierreVisible(new Date())
 // En el teléfono ninguna tabla se desliza de costado: la de modelos es un VDataTable que apila cada
 // fila con su rótulo, y las demás llevan `cu-mobile-cards`.
 const END = 'end' as const
@@ -562,6 +572,16 @@ const SOURCES = [
     href: PATENTE_2027.orderedTextUrl,
     label: PATENTE_2027.orderedText,
     note: ', 9 de diciembre de 2026: artículos 2.1, 2.3 y 8.',
+  },
+  {
+    href: 'https://www.gub.uy/intendencia-lavalleja/comunicacion/publicaciones/preguntas-frecuentes/preguntas-frecuentes/vence-patente-rodados',
+    label: 'Intendencia de Lavalleja: vencimientos de la patente 2027',
+    note: ', Resolución 4.889/026.',
+  },
+  {
+    href: 'https://salto.gub.uy/vencimientos',
+    label: 'Intendencia de Salto: vencimientos 2027',
+    note: '.',
   },
 ]
 

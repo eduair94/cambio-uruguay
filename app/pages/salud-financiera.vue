@@ -361,6 +361,7 @@ import {
   type EffortLevel,
 } from '~/utils/personalFinance'
 import { formatUYU } from '~/utils/format'
+import { SMN_HOY } from '~/utils/salarioMinimoVigente'
 
 const localePath = useLocalePath()
 
@@ -379,7 +380,7 @@ interface UyFiguresResp {
 const { data: figures } = await useFetch<UyFiguresResp>('/api/uy-figures', {
   key: 'uy-figures',
   default: () => ({
-    salarioMinimo: 25383,
+    salarioMinimo: SMN_HOY.vigente.mensual,
     bpc: 6864,
     boletoStm: 52,
     inflacionAnual: 4.3,

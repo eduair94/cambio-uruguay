@@ -570,12 +570,22 @@ export const consumoGuides: readonly Guide[] = [
     description:
       'La deuda del auto se consulta gratis con matrícula y padrón. La patente va en seis cuotas, los meses impares: 20 % menos si pagás el año junto.',
     tag: 'SUCIVE',
-    updatedAt: '2026-12-25',
+    updatedAt: '2026-12-30',
     sections: [
       {
         heading: '¿Cada cuánto se paga la patente y cuándo vence en 2027?',
-        body: 'En seis cuotas, una cada dos meses, en los meses impares: enero, marzo, mayo, julio, setiembre y noviembre. Falta el día exacto de cada una: al 25 de diciembre de 2026 el SUCIVE seguía mostrando el calendario 2026, en el que la primera venció el 20 de enero.',
+        body: 'En seis cuotas, una cada dos meses. En 2027 vencen el 20 de enero, el 22 de marzo, el 20 de mayo, el 20 de julio, el 20 de setiembre y el 22 de noviembre.',
         blocks: [
+          {
+            type: 'note',
+            tone: 'warning',
+            title: 'El SUCIVE cierra hasta el 7 de enero',
+            text: 'No se puede pagar desde el jueves 31 de diciembre de 2026 a las 14:00 hasta el jueves 7 de enero de 2027 a las 00:00. En esos días sólo funciona la consulta de deuda.',
+          },
+          {
+            type: 'text',
+            text: 'Las fechas son las que publican las intendencias de Lavalleja y Salto. Marzo y noviembre corren al lunes 22 porque el 20 cae sábado.',
+          },
           {
             type: 'text',
             text: 'Los meses salen del artículo 21 del Texto Ordenado del SUCIVE 2027, que el Congreso de Intendentes publicó el 9 de diciembre de 2026. Vale para autos, motos y camionetas.',
@@ -783,7 +793,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         name: 'Mirá qué vence y cuándo',
-        text: 'Son seis cuotas, en los meses impares. El SUCIVE publica el día exacto de cada una en su calendario del año.',
+        text: 'Son seis cuotas, en los meses impares. En 2027 la primera vence el 20 de enero.',
       },
       {
         name: 'Elegí cómo pagar',
@@ -817,7 +827,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuándo vence la patente 2027?',
-        a: 'La primera cuota es en enero y las otras cinco en los demás meses impares, según el Texto Ordenado del SUCIVE 2027. El día exacto no estaba publicado al 25 de diciembre de 2026; en 2026 la primera venció el 20 de enero. Los vehículos a nafta o gasoil pagan lo mismo que en 2026.',
+        a: 'La primera cuota vence el 20 de enero. Las otras cinco, el 22 de marzo, el 20 de mayo, el 20 de julio, el 20 de setiembre y el 22 de noviembre, según las intendencias de Lavalleja y Salto. Los vehículos a nafta o gasoil pagan lo mismo que en 2026.',
       },
       {
         q: '¿Qué pasa si el vencimiento cae un sábado?',
@@ -867,9 +877,20 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         label:
-          'Portada del SUCIVE — al 25/12/2026 sigue publicando el "Calendario de vencimientos 2026"',
-        url: 'https://www.sucive.gub.uy/',
-        publisher: 'SUCIVE',
+          'Cuándo vence la patente de rodados — año 2027: 20 de enero, 22 de marzo, 20 de mayo, 20 de julio, 20 de setiembre y 22 de noviembre (Resolución 4.889/026)',
+        url: 'https://www.gub.uy/intendencia-lavalleja/comunicacion/publicaciones/preguntas-frecuentes/preguntas-frecuentes/vence-patente-rodados',
+        publisher: 'Intendencia de Lavalleja',
+      },
+      {
+        label: 'Vencimientos 2027 — patente de rodados (SUCIVE), las mismas seis fechas',
+        url: 'https://salto.gub.uy/vencimientos',
+        publisher: 'Intendencia de Salto',
+      },
+      {
+        label:
+          'Sistema informático del SUCIVE inactivo hasta el 7 de enero (30/12/2026) — del 31 de diciembre a las 14:00 al 7 de enero a las 00:00 sólo queda la consulta de deuda',
+        url: 'https://www.gub.uy/congreso-intendentes/comunicacion/noticias/sistema-informatico-del-sucive-inactivo-hasta-7-enero',
+        publisher: 'Congreso de Intendentes',
       },
       {
         label:

@@ -22,6 +22,8 @@
 // other prices by department — MGAP-DIEA prices farmland per department — so
 // "the only price the State publishes by department" would simply be false).
 
+import { SMN_HOY } from './salarioMinimoVigente'
+
 export type City = 'montevideo' | 'interior'
 export type Situation = 'solo' | 'compartido' | 'pareja' | 'familia'
 export type Housing = 'alquila' | 'propia'
@@ -137,7 +139,7 @@ export const COST_MODEL: CostModel = {
 
 /** National minimum + approximate median net salary (UYU, 2026), for on-page context. */
 export const SALARY_REFERENCE = Object.freeze({
-  minimoNacional: 25383, // desde 1-jul-2026 (nominal); $24.572 desde ene-2026
+  minimoNacional: SMN_HOY.vigente.mensual, // nominal, el que rige hoy
   medianaLiquidoAprox: 45000, // aproximado, con incertidumbre (INE publica ingreso, no un "líquido" único)
 })
 

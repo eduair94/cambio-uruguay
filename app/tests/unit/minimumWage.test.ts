@@ -74,7 +74,7 @@ describe('ingresos del salario mínimo', () => {
   it('parte del líquido del SMN vigente', () => {
     expect(LIQUIDO_SMN).toBe(Math.round(computePayroll({ nominal: SMN_VIGENTE }).liquido))
     expect(LIQUIDO_SMN).toBeGreaterThan(20000)
-    expect(LIQUIDO_SMN).toBeLessThan(21000)
+    expect(LIQUIDO_SMN).toBeLessThan(22000)
   })
   it('el aguinaldo prorrateado es un doceavo del líquido de un sueldo', () => {
     expect(AGUINALDO_MENSUAL).toBeCloseTo(LIQUIDO_SMN / 12, 0)
@@ -103,7 +103,7 @@ describe('planDelMes', () => {
     expect(plan.ingreso).toBe(LIQUIDO_SMN)
     expect(plan.gasto).toBe(gastos)
     expect(plan.techoPieza).toBe(LIQUIDO_SMN - gastos)
-    expect(plan.techoPieza).toBeLessThan(6000)
+    expect(plan.techoPieza).toBeLessThan(7000)
   })
   it('las palancas suben el techo exactamente lo que valen', () => {
     const sin = planDelMes('pieza', 'montevideo', PALANCAS_NINGUNA)
