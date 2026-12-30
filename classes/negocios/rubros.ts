@@ -234,7 +234,7 @@ export const RUBROS: readonly Rubro[] = [
     searches: [{ keyword: "carnicería" }],
     type: null,
     // Casi la mitad no se llama carnicería: «Mercado de Carnes Nico», «Abasto Santa Clara», «Good Beef», y Provaca, que es una cadena.
-    accept: /carnicer|\bcari?niceri|carnes|\bcarne\b|\bcarnic[oa]s?\b|\babasto\b|meat|\bbeef\b|\bprovaca\b/,
+    accept: /carnicer|\bca(?:ri)?niceri|carnes|\bcarne\b|\bcarnic[oa]s?\b|\babasto\b|meat|\bbeef\b|\bprovaca\b/,
     // Sin tildes, «carné de salud» también es carne. Las que cocinan, las que fabrican y las gremiales no venden al mostrador.
     reject:
       /\bcarnes? (?:de (?:salud|conducir|vacunas|asistencia)|salud|basico)\b|^(?!.*carnicer).*(?:burger|hamburgues|smash|\bgrill\b|parrill|steak ?house|restaurant|\bpubs?\b|frigorifico|supermercado|food ?truck|balanzas|maquinari|insumos|curtiembre|vegan|vegetarian)|\b(?:vendedores de carne|instituto nacional|asociacion|veterinari\w*|sin carne)\b/,
