@@ -18,6 +18,8 @@ describe('las calculadoras piden el dato que falta', () => {
     expect(source.indexOf('verdict.text')).toBeGreaterThan(faltaCripto)
     // Con 100 % de spread la deuda daba $ 0 y la ruta cripto «$ 21.208 más barata».
     expect(source).toContain('porcentaje.value >= 0 && porcentaje.value < 100')
+    // Con 999.999.999.999 días el interés compuesto daba «$ Infinity» en toda la tabla.
+    expect(source).toContain('Number(dias.value) <= DIAS_MAX')
   })
 
   it('la de inflación no calcula con un campo vacío ni con −100 % o menos', () => {
