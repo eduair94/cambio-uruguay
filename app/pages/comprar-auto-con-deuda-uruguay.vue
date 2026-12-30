@@ -221,7 +221,9 @@
               <tbody>
                 <tr>
                   <td>Precio pedido</td>
-                  <td data-label="Monto" class="text-right">{{ money(form.askingPrice) }}</td>
+                  <td data-label="Monto" class="text-right">
+                    {{ money(nonNegative(form.askingPrice)) }}
+                  </td>
                 </tr>
                 <tr>
                   <td>Patente adeudada</td>
@@ -457,6 +459,7 @@
 </template>
 
 <script setup lang="ts">
+import { nonNegative } from '~/utils/calculators'
 import { VSlider } from 'vuetify/components'
 import { guideDiscoveryMessages } from '~/utils/guideDiscoveryMessages'
 import {

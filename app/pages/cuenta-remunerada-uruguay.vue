@@ -547,7 +547,7 @@
         <VTable density="compact" class="breakdown">
           <tbody>
             <tr>
-              <td>Rendimiento bruto en {{ fmtPlain(days) }} días</td>
+              <td>Rendimiento bruto en {{ fmtPlain(nonNegative(days)) }} días</td>
               <td class="num cu-num">$ {{ fmtPesos(result.grossUyu) }}</td>
             </tr>
             <tr>
@@ -797,6 +797,7 @@
 </template>
 
 <script setup lang="ts">
+import { nonNegative } from '~/utils/calculators'
 import {
   AVG_MONTH_DAYS,
   BENCHMARKS,

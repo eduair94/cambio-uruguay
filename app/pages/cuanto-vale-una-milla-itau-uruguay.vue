@@ -288,7 +288,7 @@
               </td>
             </tr>
             <tr v-if="result.netUyu !== null" class="year-row">
-              <td>Con la milla a $ {{ fmtMile(mileValue) }}, te queda por mes</td>
+              <td>Con la milla a $ {{ fmtMile(nonNegative(mileValue)) }}, te queda por mes</td>
               <td class="num cu-num" :class="result.netUyu >= 0 ? 'pos' : 'neg'">
                 {{ result.netUyu >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(result.netUyu)) }}
               </td>
@@ -305,12 +305,12 @@
           <template v-if="result.verdict === 'conviene'">
             Deja <strong>$ {{ fmtPesos(result.netUyu || 0) }} por mes</strong>, o $
             {{ fmtPesos((result.netUyu || 0) * 12) }} al año. Tu milla vale $
-            {{ fmtMile(mileValue) }} y el umbral era $
+            {{ fmtMile(nonNegative(mileValue)) }} y el umbral era $
             {{ fmtMile(result.breakEvenMileValueUyu || 0) }}.
           </template>
           <template v-else-if="result.verdict === 'no-conviene'">
-            No cierra: tu milla vale $ {{ fmtMile(mileValue) }} y haría falta que valiera
-            <strong>$ {{ fmtMile(result.breakEvenMileValueUyu || 0) }}</strong
+            No cierra: tu milla vale $ {{ fmtMile(nonNegative(mileValue)) }} y haría falta que
+            valiera <strong>$ {{ fmtMile(result.breakEvenMileValueUyu || 0) }}</strong
             >. Cuesta $ {{ fmtPesos(Math.abs(result.netUyu || 0)) }} por mes.
           </template>
           <template v-else>
@@ -428,6 +428,7 @@
 </template>
 
 <script setup lang="ts">
+import { nonNegative } from '~/utils/calculators'
 import {
   ITAU_ANNUAL_FEE_UI,
   ITAU_ANNUAL_FEE_UI_DATE,

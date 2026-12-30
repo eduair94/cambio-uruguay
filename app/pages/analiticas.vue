@@ -498,7 +498,7 @@
           {{ t('rateAnalytics.powerChart') }}
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
-          {{ t('rateAnalytics.powerDescription', { amount: formatUYU(uyuBudget) }) }}
+          {{ t('rateAnalytics.powerDescription', { amount: formatUYU(nonNegative(uyuBudget)) }) }}
         </p>
         <div class="analytics-chart analytics-chart--power">
           <ClientOnly>
@@ -581,6 +581,7 @@
 </template>
 
 <script setup lang="ts">
+import { nonNegative } from '~/utils/calculators'
 import { VAutocomplete } from 'vuetify/components'
 import { useTheme } from 'vuetify'
 import LineChart from '~/components/charts/LineChart.vue'
@@ -779,7 +780,7 @@ const effectiveSeries = computed(() =>
     : (analytics.value?.series ?? [])
 )
 const aggregatePoints = computed(() =>
-  aggregateRateSeries(effectiveSeries.value, Number(uyuBudget.value) || 0)
+  aggregateRateSeries(effectiveSeries.value, nonNegative(Number(uyuBudget.value)))
 )
 const currentAggregate = computed(() => aggregatePoints.value.at(-1))
 const firstSell = computed(
@@ -791,7 +792,7 @@ const periodChange = computed(() => {
   return first && current ? ((current - first) / first) * 100 : 0
 })
 const houseRows = computed(() =>
-  summarizeAnalyticsHouses(effectiveSeries.value, Number(uyuBudget.value) || 0)
+  summarizeAnalyticsHouses(effectiveSeries.value, nonNegative(Number(uyuBudget.value)))
 )
 const displayCurrency = computed(() => analytics.value?.code || selectedCurrency.value)
 
