@@ -1,5 +1,6 @@
 // Lo que publica `currency-negocios-nichos` (`businessniches`, un documento) y lee /donde-abrir-un-negocio-uruguay.
 // Espejo de los tipos: app/utils/negocioNichos.ts.
+import type { ShopOffer, ShopPrices } from "../../locales/offers";
 
 /**
  * `hueco`: tiene bastantes menos que las zonas parecidas, y alrededor tampoco sobran. `posible`: lo mismo, con menos
@@ -33,9 +34,6 @@ export interface NicheCell {
 /** Locales comerciales en alquiler publicados en la zona. */
 export interface NichePremises {
   count: number;
-  /** El alquiler del medio, en pesos, de los que tienen entre 15 y 100 m². null con menos de 5. */
-  medianUyu: number | null;
-  sample: number;
   /** Cómo escriben la zona esos avisos, para abrirlos en /alquileres-uruguay. */
   names: string[];
 }
@@ -53,6 +51,12 @@ export interface NicheZone {
   /** Negocios de todos los rubros que miramos. */
   commerce: number;
   premises: NichePremises;
+  /** Lo que piden por m² de un local de 50 m²: pesos por mes. `sample`: con cuántos avisos propios; cero es que se estimó con las zonas vecinas. */
+  rent: { perM2: number; sample: number };
+  /** Lo mismo para comprarlo, en dólares. null mientras no se hayan leído locales en venta. */
+  sale: { perM2: number; sample: number } | null;
+  /** Ingreso de los hogares por persona contra el promedio del país, que es 100. */
+  income: number;
 }
 
 /** Un punto con mucha gente que no tiene ninguno del rubro a menos de 1 km. */
@@ -86,9 +90,16 @@ export interface NicheRubro {
   sweptAt: string;
 }
 
+/** Cómo cambia el precio por m² con el tamaño, y cuánto se equivoca la cuenta con un aviso que no vio. */
+export type NichePrices = ShopPrices;
+
 export interface NichesSnapshot {
   key: string;
   generatedAt: string;
+  usdUyu: number;
+  prices: { rent: NichePrices; sale: NichePrices | null };
+  /** Locales publicados, para alquilar y para comprar: hasta cuatro de cada tamaño por zona. */
+  offers: ShopOffer[];
   rubros: NicheRubro[];
   zones: NicheZone[];
   cells: NicheCell[];

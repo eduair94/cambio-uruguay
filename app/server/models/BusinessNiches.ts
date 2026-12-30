@@ -8,6 +8,9 @@ const BusinessNichesSchema = new Schema(
   {
     key: { type: String, required: true, unique: true },
     generatedAt: { type: String, required: true },
+    usdUyu: { type: Number, required: true },
+    prices: { type: Schema.Types.Mixed, required: true },
+    offers: list,
     rubros: list,
     zones: list,
     cells: list,

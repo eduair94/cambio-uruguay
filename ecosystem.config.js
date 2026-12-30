@@ -1741,13 +1741,15 @@ module.exports = {
     },
     {
       // Dónde falta cada rubro (/donde-abrir-un-negocio-uruguay): compara lo que dejó currency-negocios con la
-      // gente que vive en cada zona. Sólo lee la base (medio minuto), así que lanzarlo de más no molesta. Va después
-      // de los 45 min de currency-negocios. Needs APP_MONGO_URI.
+      // gente que vive en cada zona, y con lo que piden por un local. Lee una vez por día los locales en VENTA de
+      // InfoCasas, Casasweb y Mercado Libre; del puente de este último, sólo si arranca entre :13 y :19, el hueco
+      // que dejan los jobs de cada hora. Va antes de currency-negocios (05:22), que tarda 45 min y lee otra cosa: le
+      // alcanza con el directorio de ayer. Needs APP_MONGO_URI.
       name: "currency-negocios-nichos",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_negocios_nichos.js",
-      cron_restart: "24 6 * * *",
+      cron_restart: "13 5 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

@@ -1,9 +1,10 @@
 # Dónde abrir un negocio (`/donde-abrir-un-negocio-uruguay`)
 
 Para cada rubro de `/negocios-uruguay` y cada zona dice si hay menos negocios que los que sostienen las zonas parecidas.
-El lector elige qué quiere abrir (`?rubro=`), dónde (`?zona=`) o las dos cosas. Desde el 30/12/2026.
+Con lo que piden por un local, estima además cuánto cuesta abrirlo, cuánto dejaría y en cuánto se recupera. El lector elige
+qué quiere abrir (`?rubro=`), dónde (`?zona=`) o las dos cosas. Desde el 30/12/2026.
 
-- **Job**: `currency-negocios-nichos`, 06:24 UTC, después de `currency-negocios`. Sólo lee la base; medio minuto.
+- **Job**: `currency-negocios-nichos`, 05:13 UTC. Lee la base y, una vez cada 6 horas, los locales en venta de tres portales.
 - **Cálculo**: `classes/negocios/nichos/`, sin red ni base. `build.ts` arma el documento, `model.ts` es la regresión.
 - **Publica** un documento en `businessniches` → `/api/negocio-nichos` → `app/utils/negocioNichos.ts` elige qué parte se ve.
 - **En dev**: `NICHOS_PREVIEW_FILE` apunta al JSON de `sync_negocios_nichos.ts --dry-run --json=<archivo>`.
@@ -60,8 +61,8 @@ Sumar la gente que vive a 2 km casi no lo mejora.
   publica si junta a tantos vecinos como los que sostienen un negocio del rubro en el país y ya hay tres comercios al lado.
   Nunca donde la ley no deja abrir.
 - **Domingo**: sólo donde hay tres o más y se sabe el horario del 70 %. El texto habla de los que publican su horario.
-- **Locales en alquiler**: los de `/alquileres-uruguay` vistos en los últimos 10 días. El alquiler es la mediana de los de 15
-  a 100 m², con cinco o más.
+- **Locales**: los que están en alquiler en `/alquileres-uruguay` y los que se venden en InfoCasas, Casasweb y Mercado Libre,
+  vistos en los últimos 10 días. Hasta cuatro de cada tamaño por zona, los más convenientes para lo que miden.
 
 ## Farmacias
 
@@ -71,6 +72,62 @@ Ciudad de la Costa es una) y deja afuera casi todo el país: esas zonas dicen «
 proyecto de 2025 baja el número a 3.000: si se aprueba, cambia `PHARMACY_PEOPLE` en `build.ts` y los textos de
 `app/utils/negocioNichosContent.ts`.
 
+## Cuánto cuesta un local
+
+`classes/locales/priceModel.ts` estima lo que piden por m² de un local de 50 m² en cada zona, para alquilar y para comprar.
+
+- El efecto del tamaño se aprende **adentro** de cada zona: si no, un barrio de locales grandes parecería barato.
+- El nivel de una zona es el de sus avisos, tirado hacia el de las vecinas cuando tiene pocos (tres avisos pesan como ellas).
+- `isShop` deja afuera lo que los portales mezclan: depósitos, oficinas, galpones, llaves de negocio.
+- El error se mide escondiendo de a un octavo de los avisos y se publica. El 30/12/2026: alquiler, 2.424 locales, la mitad
+  pide hasta 31 % más o menos que lo estimado y ocho de cada diez, entre 0,56 y 1,83 veces; venta, 1.026 locales, 33 %.
+
+Los locales en venta se guardan en `shopsales` (privada, uno por aviso). Una lectura con menos del 40 % de lo vigente no pisa
+nada, y un portal caído deja lo leído en los últimos 10 días.
+
+## Cuánto dejaría
+
+La cuenta es `app/utils/negocioRentabilidad.ts`, sin red: la hace el servidor para todas las combinaciones y el navegador
+cuando el lector cambia un número. Tres fuentes:
+
+| Qué | Dónde |
+| --- | --- |
+| El rubro: ventas, mercadería, sueldos, equipos, permisos | `app/utils/negocioEconomia.ts` |
+| Lo común a todos: impuestos, aportes, luz, tarjetas, firma | `app/utils/negocioCostos.ts` |
+| La zona: alquiler, compra, competencia, ingreso | `businessniches`, el job |
+
+- **Ventas** = las del local típico del rubro × competencia × ingreso.
+  - Competencia: `(debería / (hay + 1)) ^ 0,3`, entre 0,7 y 1,5. El 0,3 sale de las opiniones de Google de 9.000 negocios: con
+    el doble de negocios que los esperados, cada uno junta entre 10 % y 26 % menos.
+  - Ingreso: `(ingreso / 100) ^ elasticidad` del rubro, entre 0,7 y 1,6.
+- **Tamaño y gente** acompañan a las ventas: quien espera vender la mitad alquila uno más chico y emplea menos.
+- **Impuestos**: el más conveniente de los dos regímenes. Literal E mientras las ventas no pasen el tope y el rubro pueda; si
+  no, IVA e IRAE sobre lo real o lo que presume la DGI, lo que dé menos, con su mínimo.
+- **Dos ganancias**: lo que le queda al dueño que trabaja, y lo mismo menos lo que ganaría empleado haciendo eso. El
+  recupero y el retorno usan la segunda: la primera pagaría dos veces su trabajo.
+- **Rango y chance**: se mueve cada cosa a su valor malo y a su valor bueno (ventas, alquiler, mercadería), y se combinan como
+  independientes. La chance supone una campana.
+- **Comprar**: rinde el alquiler que se ahorra menos contribución, primaria, seguro y arreglos, sobre precio y escritura.
+
+El caso típico de varios rubros no cubre el sueldo del dueño. Es lo que da un local nuevo, con alquiler de mercado y todo en
+regla, y la página lo explica. No hay que «arreglarlo» subiendo ventas sin una fuente.
+
+**Contraste**: las ventas de cada ficha se compararon con otra cuenta, el gasto de los hogares en el rubro (INE) dividido por
+los negocios que hay. Farmacias y barberías daban 13 % más y se bajaron.
+
+### El ingreso de cada zona
+
+`classes/negocios/nichos/income.ts`, estimado a mano: ninguna encuesta lo publica por barrio. En Montevideo reparte el de cada
+CCZ (Encuesta Continua de Hogares 2022 y 2023) entre sus barrios con la raíz de la proporción de gente con necesidades básicas
+insatisfechas (Censo 2011). En el interior corrige el del departamento con la proporción de adultos con estudios terciarios
+(Censo 2023). Escondiendo de a una las zonas con dato, le erra 14 %.
+
+### Qué envejece
+
+- **Enero**: tope y cuota de Literal E, mínimos de IRAE, aportes, luz (`negocioCostos.ts`) y laudos (`negocioEconomia.ts`). Un
+  test compara lo que se repite con `companyTypes.ts`.
+- **Precios de equipos y ventas**: son de diciembre de 2026. Con la inflación de un año alcanza con actualizarlos juntos.
+
 ## Lo que no dice
 
 - Google Maps no muestra a todos: en los barrios con menos comercio hay más negocios sin ficha.
@@ -78,6 +135,7 @@ proyecto de 2025 baja el número a 3.000: si se aprueba, cambia `PHARMACY_PEOPLE
 
 ## Sumar un rubro
 
-El cálculo no pide nada: entra solo cuando `currency-negocios` termina su primer barrido. Falta su dibujo, en
+El hueco entra solo cuando `currency-negocios` termina su primer barrido. La plata pide su ficha en `negocioEconomia.ts`, con
+una fuente por cifra (lo exige `app/tests/unit/negocioRentabilidad.test.ts`). Falta también su dibujo, en
 `app/public/img/grabados/negocios/<rubro>.webp` (480 × 360, el estilo de `DESIGN.md`, «Engravings»); lo exige
 `app/tests/unit/negocioNichos.test.ts`.

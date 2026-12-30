@@ -8,11 +8,10 @@ import { canonicalDepartment, flatten, parseCurrency, parseMoney } from "../../r
 import { casaswebCardsUnrecognised, readCasaswebCard, readCasaswebPager } from "../../rentals/sources/casasweb";
 import { casaswebSurface } from "../../terrenos/sources/casasweb";
 import type { DepositoOp, DepositoReading } from "../types";
-import type { DepositoHarvest, HarvestOptions } from "./shared";
+import { type DepositoHarvest, type HarvestOptions, type PropertyLists, WAREHOUSE_LISTS } from "./shared";
 
 const ORIGIN = "https://casasweb.com";
-export const CASASWEB_WAREHOUSE_LISTS = ["depositos", "locales-industriales"] as const;
-const MAX_PAGES = 15;
+const MAX_PAGES = 40;
 const clean = (value: string) => rentalDescription(value, 2_000).replace(/\s+/g, " ").trim();
 
 export interface CasaswebWarehousePage {
@@ -24,7 +23,7 @@ export interface CasaswebWarehousePage {
 }
 
 /** `null` = not the search page this reader knows, which is a failed page and never an empty one. */
-export function readCasaswebWarehousePage(html: string, op: DepositoOp, observedAt: string): CasaswebWarehousePage | null {
+export function readCasaswebWarehousePage(html: string, op: DepositoOp, observedAt: string, types = WAREHOUSE_LISTS.casasweb.types): CasaswebWarehousePage | null {
   const $ = cheerio.load(html), letter = op === "venta" ? "V" : "A";
   const count = clean($("body").text()).match(/([\d.,]+)\s+Resultados\b/i);
   if (!count || !$(`select[id$=drpNegocio] option[value=${letter}][selected]`).length) return null;
@@ -42,7 +41,7 @@ export function readCasaswebWarehousePage(html: string, op: DepositoOp, observed
     if (!/^[A-Z]{2,4}\d{1,18}$/.test(reference) || !href.endsWith(`_${reference}`)) return;
     const title = clean(card.find(".item-title h3").text());
     const department = canonicalDepartment(clean(corner.clone().find("strong").remove().end().text()));
-    if (!title || !department || !["deposito", "local industrial"].includes(flatten(facts.declaredType))) return;
+    if (!title || !department || !types.includes(flatten(facts.declaredType))) return;
     const label = new RegExp(`^${op}$`, "i");
     const prices = card.find(".item-precio .precio").filter((_, item) => label.test(clean($(item).find("h3").text())));
     const heading = prices.first().find("h2");
@@ -87,18 +86,18 @@ export function readCasaswebWarehouseDetail(html: string, card: DepositoReading)
   };
 }
 
-/** The four lists (235 adverts on 26/12/2026) and each advert's own page. Without it, the card alone. */
-export async function harvestCasaswebWarehouses(options: HarvestOptions = {}): Promise<DepositoHarvest> {
+/** Every list (235 warehouses on 26/12/2026) and, if asked, each advert's own page. Without it, the card alone. */
+export async function harvestCasaswebWarehouses(options: HarvestOptions = {}, lists: PropertyLists = WAREHOUSE_LISTS): Promise<DepositoHarvest> {
   const now = options.now ?? (() => new Date()), started = now().getTime(), limit = options.maxDurationMs ?? 25 * 60_000;
   const fetchPage = options.fetchPage ?? ((url: string) => fetchText(url, { timeoutMs: 25_000, retries: 1 }));
   const late = () => now().getTime() - started >= limit;
   const found = new Map<string, DepositoReading>(), notes: string[] = [];
   let pages = 0, complete = true;
-  for (const op of ["alquiler", "venta"] as const) for (const list of CASASWEB_WAREHOUSE_LISTS) {
+  for (const op of lists.ops) for (const list of lists.casasweb.paths) {
     let url: string | null = `${ORIGIN}/${op}/${list}`, cards = 0, total = 0;
     for (let page = 1; url && page <= MAX_PAGES; page++) {
       const html: string | null = late() ? null : await fetchPage(url).catch(() => null);
-      const read: CasaswebWarehousePage | null = html ? readCasaswebWarehousePage(html, op, now().toISOString()) : null;
+      const read: CasaswebWarehousePage | null = html ? readCasaswebWarehousePage(html, op, now().toISOString(), lists.casasweb.types) : null;
       if (!read || read.currentPage !== page) { complete = false; notes.push(`${op}/${list}: página ${page} sin leer`); break; }
       pages++; cards += read.cards; total = Math.max(total, read.total);
       for (const reading of read.readings) found.set(reading.id, { ...reading, partial: true });
@@ -107,7 +106,7 @@ export async function harvestCasaswebWarehouses(options: HarvestOptions = {}): P
     if (cards < total * 0.97 - 2) complete = false;
   }
   let detailed = 0, silent = 0;
-  for (const card of [...found.values()]) {
+  for (const card of lists.casasweb.details ? [...found.values()] : []) {
     if (late() || silent >= 5) break;
     const html = await fetchPage(card.url).catch(() => null);
     const detail = html ? readCasaswebWarehouseDetail(html, card) : null;

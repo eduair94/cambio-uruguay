@@ -4,6 +4,7 @@
 import { readFile } from 'node:fs/promises'
 import {
   emptyNiches,
+  type NicheMoney,
   nichesQuery,
   type NichesSnapshot,
   nichesView,
@@ -11,13 +12,18 @@ import {
 } from '../../utils/negocioNichos'
 import { BusinessNichesModel } from '../models/BusinessNiches'
 import { connectDb } from '../utils/db'
+import { nicheMoney } from '../utils/negocioCasos'
 import { negociosCacheControl } from '../utils/negocios'
 
 const MEMO_MS = 10 * 60_000
-let memo: { snapshot: NichesSnapshot; at: number } | null = null
+interface Read {
+  snapshot: NichesSnapshot
+  money: NicheMoney
+}
+let memo: (Read & { at: number }) | null = null
 
-async function readSnapshot(): Promise<NichesSnapshot | null> {
-  if (memo && Date.now() - memo.at < MEMO_MS) return memo.snapshot
+async function readSnapshot(): Promise<Read | null> {
+  if (memo && Date.now() - memo.at < MEMO_MS) return memo
   try {
     let snapshot: NichesSnapshot | null
     if (import.meta.dev && process.env.NICHOS_PREVIEW_FILE) {
@@ -25,13 +31,17 @@ async function readSnapshot(): Promise<NichesSnapshot | null> {
     } else {
       await connectDb()
       snapshot = await BusinessNichesModel.findOne({ key: 'uy' })
-        .select({ _id: 0, generatedAt: 1, rubros: 1, zones: 1, cells: 1, spots: 1 })
+        .select({ _id: 0, key: 0 })
         .lean<NichesSnapshot>()
     }
-    if (snapshot) memo = { snapshot, at: Date.now() }
-    return snapshot
+    if (!snapshot) return null
+    // La misma foto sigue valiendo: no se rehace la cuenta.
+    const money =
+      memo?.snapshot.generatedAt === snapshot.generatedAt ? memo.money : nicheMoney(snapshot)
+    memo = { snapshot, money, at: Date.now() }
+    return memo
   } catch (error) {
-    if (memo) return memo.snapshot
+    if (memo) return memo
     throw error
   }
 }
@@ -39,8 +49,10 @@ async function readSnapshot(): Promise<NichesSnapshot | null> {
 export default defineEventHandler(async (event): Promise<NichesView> => {
   let view: NichesView
   try {
-    const snapshot = await readSnapshot()
-    view = snapshot ? nichesView(snapshot, nichesQuery(getQuery(event))) : emptyNiches('preparing')
+    const read = await readSnapshot()
+    view = read
+      ? nichesView(read.snapshot, nichesQuery(getQuery(event)), read.money)
+      : emptyNiches('preparing')
   } catch (error) {
     console.warn('[nichos] no se pudo leer', error)
     view = emptyNiches('unavailable')
