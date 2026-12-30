@@ -73,15 +73,15 @@ describe('el pedido de los alquileres que ya no se ofrecen', () => {
   })
   it('«Dueño directo» acepta la evidencia de cuando el aviso estaba publicado', () => {
     const query = normalizeRentalQuery({ owner: '1' })
-    const since = (staleDays: number) => {
-      const { filter } = buildRentalFilter(query, staleDays)
-      const dates = JSON.stringify(filter.$expr).match(/\d{4}-\d\d-\d\dT[\d:.]+Z/g) ?? []
+    const oldestDay = (value: unknown) => {
+      const dates = JSON.stringify(value).match(/\d{4}-\d\d-\d\dT[\d:.]+Z/g) ?? []
       return Math.round((Date.now() - Date.parse(dates.sort()[0]!)) / 86_400_000)
     }
+    const since = (staleDays: number) => oldestDay(buildRentalFilter(query, staleDays).filter.$expr)
     expect(since(RENTAL_STALE_DAYS)).toBe(30)
     expect(since(RENTAL_CLOSED_STALE_DAYS)).toBe(RENTAL_CLOSED_STALE_DAYS)
-    expect(JSON.stringify(rentalOfferStages(query, 40, RENTAL_CLOSED_STALE_DAYS))).toContain(
-      '"2016-'
+    expect(oldestDay(rentalOfferStages(query, 40, RENTAL_CLOSED_STALE_DAYS))).toBe(
+      RENTAL_CLOSED_STALE_DAYS
     )
   })
   it('de un aviso retirado queda qué pedía, sin fotos, texto ni enlace', () => {
