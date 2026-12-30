@@ -109,7 +109,9 @@ describe('el contenido publicado se sostiene en fuentes', () => {
   it('todas las fuentes son oficiales uruguayas y en https', () => {
     expect(LICENCIA_PARENTAL_SOURCES.length).toBeGreaterThanOrEqual(5)
     for (const s of LICENCIA_PARENTAL_SOURCES) {
-      expect(s.url).toMatch(/^https:\/\/(www\.)?(impo\.com\.uy|bps\.gub\.uy|medios\.presidencia\.gub\.uy|gub\.uy)\//)
+      expect(s.url).toMatch(
+        /^https:\/\/(www\.)?(impo\.com\.uy|bps\.gub\.uy|medios\.presidencia\.gub\.uy|gub\.uy)\//
+      )
       expect(s.label.length).toBeGreaterThan(40)
     }
   })
