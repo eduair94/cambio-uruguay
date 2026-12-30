@@ -53,8 +53,10 @@
   padding-left: 1.1rem;
 }
 
-/* The "Fuentes" list at the foot of a guide (pairs with .cu-list). */
+/* The "Fuentes" list at the foot of a guide (pairs with .cu-list): two columns where they fit. */
 .cu-sources {
+  column-gap: 40px;
+  columns: 24rem 2;
   font-size: 0.9rem;
   line-height: 1.8;
 }
