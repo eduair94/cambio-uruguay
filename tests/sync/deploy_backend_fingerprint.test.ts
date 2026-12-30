@@ -24,9 +24,10 @@ describe("deploy-backend.sh: compila sólo lo que cambió", () => {
 
   it("saltea la revisión de tipos sólo para el commit exacto que revisó CI", () => {
     expect(deploy).toContain('[ "$TYPES_CHECKED" = "$(git -C "$REPO_DIR" rev-parse HEAD)" ]');
-    expect(deploy.match(/--noCheck/g)).toHaveLength(1);
+    expect(deploy.match(/TSC_PROJECT="tsconfig\.deploy\.json"/g)).toHaveLength(1);
+    expect(deploy).toContain('TSC_PROJECT="tsconfig.production.json"');
     // Después del pull: antes, HEAD todavía es el commit anterior.
-    expect(deploy.indexOf("TSC_MODE=(--noCheck)")).toBeGreaterThan(deploy.indexOf("pull --ff-only origin main"));
+    expect(deploy.indexOf('TSC_PROJECT="tsconfig.deploy.json"')).toBeGreaterThan(deploy.indexOf("pull --ff-only origin main"));
     const workflow = fs.readFileSync(path.join(ROOT, ".github", "workflows", "deploy.yml"), "utf8");
     // El mismo tsconfig que compila el servidor, y ese job frena el merge y el deploy.
     const types = workflow.slice(workflow.indexOf("\n  backend-types:"), workflow.indexOf("\n  mcp-test:"));
@@ -36,6 +37,15 @@ describe("deploy-backend.sh: compila sólo lo que cambió", () => {
       const job = workflow.slice(workflow.indexOf(`\n  ${id}:\n`));
       expect(job.slice(0, job.indexOf("runs-on:")), id).toContain("needs.backend-types.result == 'success'");
     }
+  });
+
+  it("lo que traduce el servidor es lo de siempre menos los tests", () => {
+    const read = (name: string) => JSON.parse(fs.readFileSync(path.join(ROOT, name), "utf8"));
+    const lean = read("tsconfig.deploy.json");
+    expect(lean.extends).toBe("./tsconfig.production");
+    expect(lean.compilerOptions).toEqual({ noCheck: true });
+    // `exclude` no se hereda sumado: una carpeta nueva en el de la raíz tiene que entrar también acá.
+    expect([...lean.exclude].sort()).toEqual([...read("tsconfig.json").exclude, "tests"].sort());
   });
 
   it("nunca saltea el registro de los jobs de pm2, compile o no", () => {

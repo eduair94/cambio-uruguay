@@ -328,17 +328,16 @@ if [ "$SKIP_BUILD" != "1" ]; then
   # El tope de Node por defecto (2 GB) dejó de alcanzar el 22/12/2026: dos deploys seguidos murieron con
   # «JavaScript heap out of memory» y el backend mergeado quedó sin publicar.
   #
-  # Si CI ya revisó los tipos de ESTE commit, acá sólo se traduce: en este box revisarlos otra vez
-  # eran 106 s de cada deploy y el JavaScript que sale es el mismo. Cualquier otro caso (una corrida a
-  # mano, `main` que avanzó con otro merge) los revisa.
-  TSC_MODE=()
+  # Si CI ya revisó los tipos de ESTE commit, `tsconfig.deploy.json` sólo traduce y deja afuera los tests,
+  # que nadie corre acá: medido en un runner, 26 s contra 44 y los mismos archivos fuera de `tests/`. Cualquier
+  # otro caso (una corrida a mano, `main` que avanzó con otro merge) revisa todo.
+  TSC_PROJECT="tsconfig.production.json"
   if [ -n "$TYPES_CHECKED" ] && [ "$TYPES_CHECKED" = "$(git -C "$REPO_DIR" rev-parse HEAD)" ]; then
     log "Tipos revisados en CI para ${TYPES_CHECKED:0:12}: tsc sólo traduce."
-    TSC_MODE=(--noCheck)
+    TSC_PROJECT="tsconfig.deploy.json"
   fi
-  # `${TSC_MODE[@]+…}`: en el bash 4.2 de CentOS 7 un arreglo vacío con `set -u` aborta.
   "${LOW_PRIORITY[@]}" env NODE_OPTIONS="--max-old-space-size=4096" \
-    npx tsc -p tsconfig.production.json ${TSC_MODE[@]+"${TSC_MODE[@]}"} --outDir "$STAGING"
+    npx tsc -p "$TSC_PROJECT" --outDir "$STAGING"
 
   # Sanity: the staging build must have real entry points before we swap. A
   # failed/partial build must never take the live API down.

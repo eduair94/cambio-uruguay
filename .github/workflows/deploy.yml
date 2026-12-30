@@ -792,7 +792,7 @@ jobs:
 
   # Los tipos de lo que compila scripts/deploy-backend.sh en el servidor. Vitest no los mira, así que
   # hasta el 2026-12-29 un error de tipos pasaba la CI y recién fallaba allá, después del merge. Con
-  # esto en verde el servidor sólo traduce (`tsc --noCheck`, ver TYPES_CHECKED en `backend-deploy`):
+  # esto en verde el servidor sólo traduce (`tsconfig.deploy.json`, ver TYPES_CHECKED en `backend-deploy`):
   # 106 s de los 133 del deploy del backend eran volver a revisar tipos.
   backend-types:
     name: Backend types

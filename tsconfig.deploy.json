@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.production",
+  "compilerOptions": {
+    "noCheck": true
+  },
+  "exclude": ["**/node_modules", "app", "dist", "mcp", "bots", "tiktok-mcp", "scripts/oneoff", "tests"]
+}
