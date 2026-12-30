@@ -170,7 +170,8 @@ describe("lo guardado", () => {
       "amazon", DAY, labels
     );
     expect(read.map((price) => price.slug).sort()).toEqual(["cpu:i5-12400f", "gpu:rtx-3060", "storage:nvme:1000"]);
-    expect(mergeAbroad(read, [], NOW)).toEqual(read);
+    const bySlug = (rows: AbroadPrice[]) => [...rows].sort((a, b) => a.slug.localeCompare(b.slug));
+    expect(bySlug(mergeAbroad(read, [], NOW))).toEqual(bySlug(read));
   });
 });
 
