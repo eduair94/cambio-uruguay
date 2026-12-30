@@ -116,11 +116,7 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
           </template>
           <template v-else>Todos los huecos</template>
         </template>
-        <component
-          :is="view.rows.length > 10 ? CollapsibleSection : 'div'"
-          :key="tableKey"
-          :title="view.rows.length > 10 ? tableTitle : undefined"
-        >
+        <component :is="folded ? CollapsibleSection : 'div'" :key="tableKey" v-bind="folded">
           <DataTableTools
             :headers="headers"
             :items="view.rows"
@@ -261,6 +257,13 @@ const tableTitle = computed(() => {
   if (rubro.value) return `Ver las ${rowsCount} zonas`
   return zone.value ? `Ver los ${rowsCount} rubros` : `Ver los ${rowsCount} huecos`
 })
+/**
+ * Una tabla larga va plegada. Con un rubro se dibuja al abrirla: esas vistas no se indexan, y sus 140 filas le costaban
+ * al servidor 3 de los 4 segundos de cada pedido.
+ */
+const folded = computed(() =>
+  view.value.rows.length > 10 ? { title: tableTitle.value, eager: !rubro.value } : undefined
+)
 const headers = computed((): DataTableToolsHeader<NicheCell>[] => {
   const sunday = (cell: NicheCell) => {
     const open = sundayOf(cell)
