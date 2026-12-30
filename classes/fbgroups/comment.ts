@@ -4,7 +4,7 @@
 // Facebook refusing the comment itself («you can't comment right now») is reported, not thrown,
 // so the job pauses the replies and nothing else.
 import type { Browser, Page } from "puppeteer-core";
-import { FacebookSessionError, facebookBlockReason, sleep } from "../facebook/browser";
+import { FacebookSessionError, facebookBlockReason, facebookNoticeText, sleep } from "../facebook/browser";
 
 /** What the group's admins forbid, read from its rules. */
 export interface GroupRules {
@@ -39,12 +39,7 @@ async function open(browser: Browser, url: string): Promise<Page> {
   await page.setViewport({ width: 1400, height: 900 });
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
   await sleep(5_000);
-  const reason = facebookBlockReason(page.url(), await page.evaluate(() => {
-    // The posts' own words are left out (buy-and-sell groups pin anti-phishing warnings).
-    const copy = document.body?.cloneNode(true) as HTMLElement | undefined;
-    copy?.querySelectorAll("[role=\"feed\"], [role=\"article\"]").forEach(node => node.remove());
-    return (copy?.textContent || "").replace(/\s+/g, " ").slice(0, 4_000);
-  }).catch(() => ""));
+  const reason = facebookBlockReason(page.url(), await facebookNoticeText(page));
   if (reason) {
     await page.close().catch(() => undefined);
     throw new FacebookSessionError("Facebook frenó la sesión", reason);

@@ -7,8 +7,9 @@ import { FacebookSessionError, scrollFacebookList } from "../../classes/facebook
  * does. `batches[0]` is what the page embeds on load.
  */
 // `feedText` is what the posts of a feed say; Facebook's own notices live outside the feed. The page
-// only leaves it out when the reader asks it to skip the feed (the selector it passes).
-function fakeBrowser(batches: string[][], bodyText = "", feedText = "") {
+// only leaves it out when the reader asks it to skip the feed (the selector it passes). `scriptText`
+// is the code Facebook writes inside <body>, ahead of anything a person can read.
+function fakeBrowser(batches: string[][], bodyText = "", feedText = "", scriptText = "") {
   let respond: ((response: HTTPResponse) => void) | null = null;
   let scrolled = 0;
   const page = {
@@ -23,7 +24,11 @@ function fakeBrowser(batches: string[][], bodyText = "", feedText = "") {
     // Two kinds of call: reading the embedded scripts (on load) and scrolling (each round).
     evaluate: async (fn: (...args: never[]) => unknown, skip?: string) => {
       if (String(fn).includes("application/json")) return [JSON.stringify(batches[0] ?? [])];
-      if (/innerText|textContent/.test(String(fn))) return skip?.includes("role=\"feed\"") ? bodyText : `${bodyText} ${feedText}`;
+      if (/innerText|textContent/.test(String(fn))) {
+        const code = skip?.includes("script") ? "" : scriptText;
+        const posts = skip?.includes("role=\"feed\"") ? "" : feedText;
+        return `${code} ${bodyText} ${posts}`.slice(0, 4_000);
+      }
       // The bounce before each scroll to the bottom loads nothing by itself.
       if (!String(fn).includes("scrollTo")) return undefined;
       scrolled++;
@@ -98,7 +103,30 @@ describe("scrollFacebookList outside Marketplace", () => {
     await expect(scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 1, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0, checkBlock: true })).resolves.toBeTruthy();
   });
 
-  it("does not read the page text unless asked", async () => {
+  // 2026-12-29: both profile sessions were blocked in place and every hourly reader logged «0
+  // tarjetas, leídas hasta el final» for hours, going back to the blocked page each time.
+  it("stops on a block notice when a list brings nothing, without being asked to check", async () => {
+    const { browser, page } = fakeBrowser([[], []], "You’re Temporarily Blocked It looks like you were misusing this feature by going too fast.");
+    const run = scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 3, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0 });
+    await expect(run).rejects.toMatchObject({ reason: expect.stringMatching(/^block-text/) });
+    expect(page.close).toHaveBeenCalled();
+  });
+
+  it("finds the notice behind the code Facebook writes in the page", async () => {
+    // Measured on the real blocked page: the notice starts at character 259.988 of the body's text
+    // with its scripts, and at 92 without them.
+    const { browser } = fakeBrowser([[], []], "You’re Temporarily Blocked", "", "requireLazy([]);".repeat(1_000));
+    const run = scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 3, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0 });
+    await expect(run).rejects.toBeInstanceOf(FacebookSessionError);
+  });
+
+  it("takes an empty list without a notice for what it is: a search with no results", async () => {
+    const { browser } = fakeBrowser([[], [], []], "No encontramos publicaciones");
+    await expect(scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 5, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0 }))
+      .resolves.toMatchObject({ exhausted: true, initial: 0 });
+  });
+
+  it("does not look for a notice on a list that brought cards, unless asked", async () => {
     const { browser } = fakeBrowser([["1"], []], "Estás temporalmente bloqueado");
     await expect(scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 1, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0 })).resolves.toBeTruthy();
   });

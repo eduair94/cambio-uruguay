@@ -104,22 +104,29 @@ function guard(url: string): void {
 }
 
 /**
- * What the readers' posts say, left out of the wall check: buy/sell groups pin anti-phishing
- * warnings in Facebook's own words («confirmá tu identidad», «tu cuenta fue suspendida»), and one
- * of them would pause the session for every reader, on every read of that group.
+ * Left out of the wall check:
+ *  - what the readers' posts say: buy/sell groups pin anti-phishing warnings in Facebook's own words
+ *    («confirmá tu identidad», «tu cuenta fue suspendida»), and one of them would pause the session
+ *    for every reader, on every read of that group;
+ *  - the code Facebook writes inside <body>, ahead of the page. Measured on a blocked Marketplace
+ *    search (2026-12-30): with it the notice starts at character 259.988 of the text, without it at 92.
  */
-const USER_CONTENT = "[role=\"feed\"], [role=\"article\"]";
+const NOT_A_NOTICE = "[role=\"feed\"], [role=\"article\"], script, style, noscript";
 
-/** The block notices a page writes in place (no redirect), outside the posts: throws when one is there. */
-async function guardText(page: Page): Promise<void> {
-  const text = String(await page.evaluate((skip: string) => {
+/** The start of what the page itself says to the reader, where Facebook writes its block notices. */
+export async function facebookNoticeText(page: Page): Promise<string> {
+  return String(await page.evaluate((skip: string) => {
     const body = document.body;
     if (!body) return "";
     const copy = body.cloneNode(true) as HTMLElement;
     copy.querySelectorAll(skip).forEach(node => node.remove());
     return (copy.textContent || "").replace(/\s+/g, " ").slice(0, 4_000);
-  }, USER_CONTENT).catch(() => ""));
-  const reason = facebookBlockReason(page.url(), text);
+  }, NOT_A_NOTICE).catch(() => ""));
+}
+
+/** The block notices a page writes in place (no redirect), outside the posts: throws when one is there. */
+async function guardText(page: Page): Promise<void> {
+  const reason = facebookBlockReason(page.url(), await facebookNoticeText(page));
   if (reason) throw new FacebookSessionError("Facebook frenó la sesión", reason);
 }
 
@@ -176,7 +183,12 @@ export interface FacebookListScroll {
   enough?: () => boolean;
   /** What the page shows once its list is there. Default: a Marketplace item link. */
   readySelector?: string;
-  /** Read the page's text after loading and after the last scroll, and stop on a block notice. */
+  /**
+   * Read the page's text after loading and after the last scroll, and stop on a block notice. A list
+   * that brings nothing is always checked: a blocked Marketplace answers at its own URL with «You’re
+   * Temporarily Blocked» and no listings, which until 2026-12-30 read as a list with no results, so
+   * every job kept going back to a session Facebook had asked to rest.
+   */
   checkBlock?: boolean;
 }
 
@@ -221,6 +233,7 @@ export async function scrollFacebookList(
     await Promise.all(pending.splice(0));
     // What the page brought before any scroll: a list that never grows past it was not loaded.
     const initial = options.count();
+    if (!options.checkBlock && initial === 0) await guardText(page);
     let scrolls = 0;
     let stagnant = 0;
     let satisfied = !!options.enough?.();
@@ -240,8 +253,8 @@ export async function scrollFacebookList(
       satisfied = !!options.enough?.();
     }
     guard(page.url());
-    if (options.checkBlock) await guardText(page);
     await Promise.all(pending.splice(0));
+    if (options.checkBlock || options.count() === 0) await guardText(page);
     return { scrolls, exhausted: !satisfied && stagnant >= options.stagnantRounds, satisfied, initial };
   } finally {
     page.off("response", onResponse);
