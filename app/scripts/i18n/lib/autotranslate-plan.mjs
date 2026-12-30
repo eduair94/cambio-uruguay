@@ -179,6 +179,46 @@ export function embargoRoutes(experiments, today = new Date()) {
   return [...routes]
 }
 
+/**
+ * A number for each segment hash, in order of appearance. The memory holds ten million
+ * `<locale>|<hash>` ids and the pages repeat 222,579 hashes 2.4 million times: as strings they took
+ * 2.2 GB of a server short of memory every ten minutes (2026-12-30). With numbers, a page keeps
+ * `[number, length]` pairs and what a locale has is one byte per segment (`marked`).
+ */
+export function segmentNumbers() {
+  const numbers = new Map()
+  const hashes = []
+  return {
+    hashes,
+    /** `segs` as stored, `[hash, length]`, with the number in place of the hash. */
+    compact: segs =>
+      (segs ?? []).map(([hash, length]) => {
+        let number = numbers.get(hash)
+        if (number === undefined) {
+          number = hashes.push(hash) - 1
+          numbers.set(hash, number)
+        }
+        return [number, length]
+      }),
+    /**
+     * One byte per segment, 1 for those `rows` name. Read row by row, never as a whole array; the
+     * ids of segments no page has any more are left out, since nothing asks for them.
+     *
+     * @param {AsyncIterable<{ _id: string }>} rows `<locale>|<hash>` documents of one locale
+     * @param {(row: any) => boolean} [accept]
+     * @returns {Promise<Uint8Array>} indexed by segment number
+     */
+    async marked(rows, accept = () => true) {
+      const marks = new Uint8Array(hashes.length)
+      for await (const row of rows) {
+        const number = numbers.get(row._id.slice(row._id.indexOf('|') + 1))
+        if (number !== undefined && accept(row)) marks[number] = 1
+      }
+      return marks
+    },
+  }
+}
+
 /** Suffix of a group key whose pages are served translated only in `FIRST_LOCALES`. */
 const CORE_ONLY = ':core'
 
@@ -197,10 +237,11 @@ export function isCoreOnlyGroup(group) {
  * other page: a template segment they share with a page served in all 38 locales stays in that
  * page's group, so it is still translated everywhere and that page keeps its coverage.
  *
- * @param {Array<{ _id: string, tier?: number, segs?: Array<[string, number]> }>} pages
+ * @param {Array<{ _id: string, tier?: number, segs?: Array<[string | number, number]> }>} pages with
+ *   the hash of each segment, or its number (`segmentNumbers`)
  * @param {(path: string) => boolean} isReserved
  * @param {(path: string) => boolean} [isCoreOnly]
- * @returns {Array<{ key: string, hashes: string[] }>} groups in translation order
+ * @returns {Array<{ key: string, hashes: Array<string | number> }>} groups in translation order
  */
 export function translationGroups(pages, isReserved, isCoreOnly = () => false) {
   const groups = new Map()
@@ -258,9 +299,9 @@ export const FIRST_LOCALES = ['en', 'pt']
  * through every family first (a blog post in English is worth more than a 39th language of the
  * same editorial page), then family by family, every other locale in turn.
  *
- * @param {Array<{ key: string, hashes: string[] }>} groups as translationGroups returns them
+ * @param {Array<{ key: string, hashes: Array<string | number> }>} groups as translationGroups returns them
  * @param {string[]} locales in priority order
- * @returns {Array<{ group: { key: string, hashes: string[] }, locale: string }>} the pairs
+ * @returns {Array<{ group: { key: string, hashes: Array<string | number> }, locale: string }>} the pairs
  */
 export function translationOrder(groups, locales) {
   const first = locales.filter(locale => FIRST_LOCALES.includes(locale))

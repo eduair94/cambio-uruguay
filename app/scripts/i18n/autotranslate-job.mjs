@@ -38,6 +38,7 @@ import {
   interfaceFiles,
   interfaceTier,
   nextWaiting,
+  segmentNumbers,
   sitemapLocPaths,
   translationGroups,
   translationOrder,
@@ -209,15 +210,14 @@ async function readInterface(db, sourcesCol) {
 
 /**
  * The `<locale>|<hash>` documents of one locale, read as a range of `_id` — the primary index —
- * so it stays an index scan however many locales the collection holds ('}' follows '|').
+ * so it stays an index scan however many locales the collection holds ('}' follows '|'). A cursor:
+ * the caller reads it row by row, a locale has 260,000.
  */
 function idsOf(col, locale, projection = {}) {
-  return col
-    .find(
-      { _id: { $gte: `${locale}|`, $lt: `${locale}}` } },
-      { projection: { _id: 1, ...projection } }
-    )
-    .toArray()
+  return col.find(
+    { _id: { $gte: `${locale}|`, $lt: `${locale}}` } },
+    { projection: { _id: 1, ...projection }, batchSize: 5000 }
+  )
 }
 
 // --------------------------------------------------------------------------------------- run ---
@@ -331,14 +331,17 @@ async function main() {
 
     // 3. Translate. Family by family and, inside each family, every locale in turn: the
     // editorial pages reach all the languages before any language gets the catalogues.
-    const pages = (
-      await pagesCol
-        .find({}, { projection: { segs: 1, tier: 1, at: 1, cov: 1, reached: 1 } })
-        .sort({ tier: 1, at: 1 })
-        .toArray()
-    ).sort((a, b) => reserved(a._id) - reserved(b._id))
+    const segments = segmentNumbers()
+    const interfaceTexts = interfaceRows.map(row => ({ ...row, segs: segments.compact(row.segs) }))
+    const pages = []
+    for await (const page of pagesCol
+      .find({}, { projection: { segs: 1, tier: 1, at: 1, cov: 1, reached: 1 } })
+      .sort({ tier: 1, at: 1 })) {
+      pages.push({ ...page, segs: segments.compact(page.segs) })
+    }
+    pages.sort((a, b) => reserved(a._id) - reserved(b._id))
     const groups = translationGroups(
-      [...interfaceRows, ...pages],
+      [...interfaceTexts, ...pages],
       path => reserved(path) === 1,
       isCoreLocalesOnly
     )
@@ -354,17 +357,14 @@ async function main() {
       ],
       verbose: false,
     })
+    // Per locale, one byte per segment number: 1 = translated, 1 = given up on.
     const have = {}
     const failed = {}
     const retryAfter = Date.now() - FAILURE_RETRY_DAYS * 86_400_000
     for (const locale of LOCALES) {
-      have[locale] = new Set(
-        (await idsOf(memoryCol, locale)).map(row => row._id.slice(locale.length + 1))
-      )
-      failed[locale] = new Set(
-        (await idsOf(failuresCol, locale, { n: 1, at: 1 }))
-          .filter(row => giveUp(row, retryAfter))
-          .map(row => row._id.slice(locale.length + 1))
+      have[locale] = await segments.marked(idsOf(memoryCol, locale))
+      failed[locale] = await segments.marked(idsOf(failuresCol, locale, { n: 1, at: 1 }), row =>
+        giveUp(row, retryAfter)
       )
     }
     const spent = () => translator.stats.chars
@@ -375,16 +375,20 @@ async function main() {
     for (const { group, locale } of DRY_RUN ? [] : translationOrder(groups, LOCALES)) {
       if (refused || !open()) break
       const missing = group.hashes.filter(
-        hash => !have[locale].has(hash) && !failed[locale].has(hash)
+        number => !have[locale][number] && !failed[locale][number]
       )
       while (missing.length && open()) {
         const batch = []
         let chars = 0
         const taken = missing.splice(0, 400)
-        const rows = await sourcesCol.find({ _id: { $in: taken } }).toArray()
+        const rows = await sourcesCol
+          .find({ _id: { $in: taken.map(number => segments.hashes[number]) } })
+          .toArray()
         const sources = new Map(rows.map(row => [row._id, row]))
         const room = Math.min(CHAR_BUDGET - spent(), 20_000)
-        for (const [index, hash] of taken.entries()) {
+        const numbers = new Map()
+        for (const [index, number] of taken.entries()) {
+          const hash = segments.hashes[number]
           const source = sources.get(hash)
           if (!source?.s) continue
           if (chars + source.s.length > room && batch.length) {
@@ -392,6 +396,7 @@ async function main() {
             break
           }
           batch.push({ id: hash, template: source.s, example: source.x })
+          numbers.set(hash, number)
           chars += source.s.length
         }
         if (!batch.length) break
@@ -413,7 +418,7 @@ async function main() {
             })),
             { ordered: false }
           )
-          for (const hash of result.keys()) have[locale].add(hash)
+          for (const hash of result.keys()) have[locale][numbers.get(hash)] = 1
           translatedCount += result.size
         }
         // What the service answered but did not survive the checks (a figure lost, a token
@@ -431,7 +436,7 @@ async function main() {
             })),
             { ordered: false }
           )
-          for (const item of rejected) failed[locale].add(item.id)
+          for (const item of rejected) failed[locale][numbers.get(item.id)] = 1
           failedCount += rejected.length
         }
         if (refused) break
@@ -449,7 +454,7 @@ async function main() {
       for (const locale of LOCALES) {
         if (!total) continue
         const done = segs.reduce(
-          (sum, [hash, length]) => sum + (have[locale].has(hash) ? length : 0),
+          (sum, [number, length]) => sum + (have[locale][number] ? length : 0),
           0
         )
         cov[`cov.${locale}`] = Math.round((done / total) * 1000) / 1000
@@ -472,7 +477,7 @@ async function main() {
           const segs = page.segs ?? []
           const total = segs.reduce((sum, [, length]) => sum + length, 0)
           const done = segs.reduce(
-            (sum, [hash, length]) => sum + (have[locale].has(hash) ? length : 0),
+            (sum, [number, length]) => sum + (have[locale][number] ? length : 0),
             0
           )
           return total > 0 && done / total >= AUTO_TRANSLATE_THRESHOLD
