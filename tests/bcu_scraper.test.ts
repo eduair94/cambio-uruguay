@@ -1,5 +1,5 @@
 import axios from "axios";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CambioBCU from "../classes/cambios/bcu";
 import * as bcuSoap from "../classes/bcu_soap";
 import { BCU_CERT_CHAIN } from "../classes/bcurates/certs";
@@ -41,6 +41,32 @@ describe("CambioBCU.get_data — SOAP primary", () => {
 });
 
 describe("CambioBCU.get_data — HTML fallback", () => {
+  // 23:00 UTC is still 15/06 in Montevideo.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-06-15T23:00:00Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("does not store the previous closing as today's when the page is not updated yet", async () => {
+    vi.setSystemTime(new Date("2026-06-16T15:00:00Z"));
+    vi.spyOn(bcuSoap, "fetchCurrentCotizaciones").mockRejectedValue(new Error("soap down"));
+    vi.spyOn(axios, "get").mockResolvedValue({ data: HTML_FIXTURE });
+
+    await expect(new CambioBCU("bcu").get_data()).rejects.toThrow("no quotes for 16/06/2026 (latest: 15/06/2026)");
+  });
+
+  it("keeps only the rows of today when the page mixes dates", async () => {
+    vi.setSystemTime(new Date("2026-06-16T15:00:00Z"));
+    const ui = `<table><tbody><tr><td class="Moneda">UNIDAD INDEXADA</td><td class="Fecha">16/06/2026</td>
+      <td class="Venta">6,5000</td><td class="Compra">6,5000</td></tr></tbody></table>`;
+    vi.spyOn(bcuSoap, "fetchCurrentCotizaciones").mockRejectedValue(new Error("soap down"));
+    vi.spyOn(axios, "get").mockResolvedValue({ data: HTML_FIXTURE + ui });
+
+    expect((await new CambioBCU("bcu").get_data()).map((row) => row.code)).toEqual(["UI"]);
+  });
+
   it("falls back to the HTML scrape when SOAP throws", async () => {
     vi.spyOn(bcuSoap, "fetchCurrentCotizaciones").mockRejectedValue(new Error("soap down"));
     vi.spyOn(axios, "get").mockResolvedValue({ data: HTML_FIXTURE });
