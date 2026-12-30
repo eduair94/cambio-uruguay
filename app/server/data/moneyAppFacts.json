@@ -113,7 +113,7 @@
   },
   {
     "id": "midinero",
-    "checkedOn": "2026-12-27",
+    "checkedOn": "2026-12-30",
     "company": {
       "text": "La emite Findarin S.A., que en 2022 recibió de Nummi S.A. la actividad de dinero electrónico de Midinero.",
       "url": "https://www.bcu.gub.uy/Comunicados/ssggco22040.pdf",
@@ -196,6 +196,12 @@
         "a": "Sí: en comercios y por internet, con Apple Pay y Google Pay, y para sacar efectivo en cajeros de Redpagos y Banred.",
         "url": "https://www.midinero.com.uy/",
         "quote": "Comprar en comercios físicos y por internet con tarjeta Midinero."
+      },
+      {
+        "q": "¿Cómo desbloqueo la tarjeta?",
+        "a": "Llamá al 2705 55 55. La empresa atiende ahí los pedidos de desbloqueo.",
+        "url": "https://www.midinero.com.uy/",
+        "quote": "Para solicitar su desbloqueo y volver a utilizarla, comunicate con nosotros al"
       },
       {
         "q": "¿Puedo recibir transferencias?",

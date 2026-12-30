@@ -73,7 +73,7 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
     issuerName: 'MiDinero',
     status: 'open',
     startedAt: '2026-12-20',
-    updatedAt: '2026-12-28',
+    updatedAt: '2026-12-30',
     title: 'Sin app ni web por un ciberataque',
     summary:
       'MiDinero sufrió un ciberataque y falla desde el 20 de diciembre de 2026. La empresa y el Banco Central dicen que los saldos no fueron afectados. La plataforma vuelve de a poco y no hay fecha para la app.',
@@ -85,6 +85,7 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
       'Pagar servicios en Redpagos con la tarjeta',
       'Recibir transferencias comunes, en hasta 24 horas hábiles',
       'Cobrar pagos del BPS',
+      'Pedir el desbloqueo de una tarjeta bloqueada, llamando al 2705 55 55',
     ],
     down: [
       'La app y la web',
