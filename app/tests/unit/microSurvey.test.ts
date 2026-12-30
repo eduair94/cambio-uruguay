@@ -95,6 +95,7 @@ async function mount(
       useRoute: () => ({ path: '/alquileres/montevideo-cordon-1rt3jaj' }),
       useTrack: () => track,
       useRentalFeedback: () => feedback,
+      useAccountEmail: () => {},
       IntersectionObserver: FakeIntersectionObserver,
     },
     { '~/utils/rentalFeedback': rentalFeedback, '~/services/clarity': clarity }
@@ -217,6 +218,15 @@ describe('the rental survey card', () => {
     const hint = document.getElementById(group.getAttribute('aria-describedby')!)
     expect(hint?.textContent).toContain('queda guardada')
     expect(host.textContent).not.toContain('anónima')
+  })
+
+  it('does not promise an answer without an email over the box that has an email field', async () => {
+    const { host } = await mount()
+    expect(host.textContent).toContain('sin nombre ni correo')
+    button(host, 'rental-feedback-box').click()
+    await settle()
+    expect(host.querySelector('input[type="email"]')).not.toBeNull()
+    expect(host.textContent).not.toContain('sin nombre ni correo')
   })
 
   it('keeps the choices when the answer could not be stored, and the next tap retries', async () => {

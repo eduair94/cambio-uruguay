@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 månader",
   "errorCargarCotizaciones": "Fel vid inläsning av citat",
   "noEncontrada": "inte hittad",
-  "hechoConAmor": "Tillverkad med",
-  "porText": "av",
-  "yText": "och",
+  "footerMadeBy": "Gjord med {heart} av {author} med tanke på T, sitt livs kärlek",
+  "footerTestedBy": "Testad i de tidiga faserna av {tester}",
   "siguenos": {
     "twitter": "Följ oss på Twitter",
     "linkedin": "Följ oss på LinkedIn",

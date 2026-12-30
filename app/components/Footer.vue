@@ -178,24 +178,33 @@
           </button>
         </div>
 
-        <p class="cu-footer__credits">
-          {{ $t('hechoConAmor') }}
-          <VIcon color="#ff5c72" size="14">mdi-heart</VIcon>
-          {{ $t('porText') }}
-          <a
-            href="https://www.linkedin.com/in/eduardo-airaudo/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Eduardo Airaudo</a
-          >
-          {{ $t('yText') }}
-          <a
-            href="https://www.linkedin.com/in/reginascagliotti/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Regina Scagliotti</a
-          >
-        </p>
+        <!-- One message per sentence, with the names as slots: each language puts them where its
+             grammar needs them. `scope="global"` because this component also has a local one. -->
+        <div class="cu-footer__credits">
+          <i18n-t keypath="footerMadeBy" tag="p" scope="global">
+            <template #heart>
+              <VIcon color="#ff5c72" size="14">mdi-heart</VIcon>
+            </template>
+            <template #author>
+              <a
+                href="https://www.linkedin.com/in/eduardo-airaudo/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Eduardo Airaudo</a
+              >
+            </template>
+          </i18n-t>
+          <i18n-t keypath="footerTestedBy" tag="p" scope="global">
+            <template #tester>
+              <a
+                href="https://www.linkedin.com/in/reginascagliotti/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Regina Scagliotti</a
+              >
+            </template>
+          </i18n-t>
+        </div>
       </div>
     </div>
   </VFooter>
@@ -686,8 +695,12 @@ $teal: var(--cu-footer-accent);
 }
 
 .cu-footer__credits {
-  margin: 0;
   color: $faint;
+  text-align: end;
+
+  p {
+    margin: 0;
+  }
 
   a {
     color: rgba(var(--v-theme-on-surface), 0.78);
@@ -707,6 +720,11 @@ $teal: var(--cu-footer-accent);
   .cu-footer__top {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+
+  // The bar can wrap from here down, and then the credits start their own row.
+  .cu-footer__credits {
+    text-align: start;
   }
 }
 

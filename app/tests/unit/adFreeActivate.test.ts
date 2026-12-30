@@ -46,6 +46,8 @@ vi.mock('../../server/utils/adFreeStore', () => ({
 vi.mock('../../server/utils/adFreeReconcile', () => ({ orderStatus: mocks.status }))
 
 const orderId = 'a'.repeat(24)
+// The limit itself: tests/unit/adFreeQuestions.test.ts.
+vi.mock('../../server/utils/adFreeQuestions', () => ({ limitOrderQuestions: vi.fn() }))
 vi.stubGlobal('defineTask', (task: unknown) => task)
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('setResponseHeader', vi.fn())
@@ -89,6 +91,8 @@ describe('a guest payment nobody activated', () => {
     })
     expect(mocks.mail.mock.calls[0]![0].to).toBe('ana@example.org')
     expect(mocks.mail.mock.calls[0]![0].text).toContain('No tenés que pagar nada más')
+    // The address was typed by hand: it may be somebody else's.
+    expect(mocks.mail.mock.calls[0]![0].text).toContain('Si no hiciste este pago')
     // Without the order the page would offer to pay again.
     expect(mocks.mail.mock.calls[0]![0].html).toContain(`/cuenta/sin-publicidad?orden=${orderId}`)
   })

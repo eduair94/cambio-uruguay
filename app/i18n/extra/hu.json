@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 hónap",
   "errorCargarCotizaciones": "Hiba az idézetek betöltése során",
   "noEncontrada": "nem található",
-  "hechoConAmor": "Készült",
-  "porText": "által",
-  "yText": "és",
+  "footerMadeBy": "{heart} Készítette: {author}, T-re, élete szerelmére gondolva",
+  "footerTestedBy": "A kezdeti szakaszokban tesztelte: {tester}",
   "siguenos": {
     "twitter": "Kövess minket a Twitteren",
     "linkedin": "Kövess minket a LinkedIn-en",

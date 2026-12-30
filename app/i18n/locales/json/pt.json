@@ -624,9 +624,8 @@
   "veinticuatroMeses": "24 meses",
   "errorCargarCotizaciones": "Erro ao carregar cotações",
   "noEncontrada": "não encontrada",
-  "hechoConAmor": "Feito com",
-  "porText": "por",
-  "yText": "e",
+  "footerMadeBy": "Feito com {heart} por {author} pensando em T, o amor da sua vida",
+  "footerTestedBy": "Testado nas fases iniciais por {tester}",
   "siguenos": {
     "twitter": "Siga-nos no Twitter",
     "linkedin": "Siga-nos no LinkedIn",

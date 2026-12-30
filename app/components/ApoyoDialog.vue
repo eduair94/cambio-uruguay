@@ -51,7 +51,7 @@
         <div v-if="founder?.open" class="apoyo__offer">
           <p class="apoyo__eyebrow">{{ founderSpotsText(founder) }}</p>
           <p class="apoyo__price">
-            {{ founderMonths }} meses sin anuncios por <b>{{ oncePrice }}</b>
+            {{ founderMonths }} meses sin anuncios: <b>{{ oncePrice }}</b>
           </p>
           <p>
             Un solo pago, sin renovación. La oferta cierra el <span>{{ closeDate }}</span
@@ -63,7 +63,7 @@
           <VBtn color="primary" variant="flat" block data-testid="apoyo-support" @click="support">
             <span v-if="founder?.open">Quiero los {{ founderMonths }} meses</span>
             <span v-else
-              >{{ normalMonths }} meses sin anuncios por <b>{{ oncePrice }}</b></span
+              >{{ normalMonths }} meses sin anuncios: <b>{{ oncePrice }}</b></span
             >
           </VBtn>
           <VBtn variant="outlined" block data-testid="apoyo-allow" @click="allow">

@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 ماه",
   "errorCargarCotizaciones": "خطا در بارگیری نقل قول‌ها",
   "noEncontrada": "پیدا نشد",
-  "hechoConAmor": "ساخته شده با",
-  "porText": "توسط",
-  "yText": "و",
+  "footerMadeBy": "ساخته‌شده با {heart} توسط {author} به یاد T، عشق زندگی‌اش",
+  "footerTestedBy": "آزمایش در مراحل اولیه: {tester}",
   "siguenos": {
     "twitter": "ما را در توییتر دنبال کنید",
     "linkedin": "ما را در لینکدین دنبال کنید",

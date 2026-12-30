@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24ヶ月",
   "errorCargarCotizaciones": "引用文の読み込みエラー",
   "noEncontrada": "見つかりません",
-  "hechoConAmor": "で作られました",
-  "porText": "による",
-  "yText": "そして",
+  "footerMadeBy": "{author} が生涯最愛の T を想い、{heart} を込めて制作",
+  "footerTestedBy": "初期段階のテスト：{tester}",
   "siguenos": {
     "twitter": "Twitterでフォローしてください",
     "linkedin": "LinkedInでフォローしてください",

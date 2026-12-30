@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 bulan",
   "errorCargarCotizaciones": "Ralat memuatkan sebut harga",
   "noEncontrada": "tidak dijumpai",
-  "hechoConAmor": "Dibuat dengan",
-  "porText": "oleh",
-  "yText": "dan",
+  "footerMadeBy": "Dibuat dengan {heart} oleh {author} sambil mengingati T, cinta hidupnya",
+  "footerTestedBy": "Diuji pada peringkat awal oleh {tester}",
   "siguenos": {
     "twitter": "Ikuti kami di Twitter",
     "linkedin": "Ikuti kami di LinkedIn",

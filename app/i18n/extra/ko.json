@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24개월",
   "errorCargarCotizaciones": "시세 불러오기 오류",
   "noEncontrada": "찾을 수 없음",
-  "hechoConAmor": "~로 만들어짐",
-  "porText": "~에 의해",
-  "yText": "그리고",
+  "footerMadeBy": "{author} 님이 평생의 사랑 T를 생각하며 {heart}을 담아 만들었습니다",
+  "footerTestedBy": "초기 단계 테스트: {tester}",
   "siguenos": {
     "twitter": "트위터에서 저희를 팔로우하세요",
     "linkedin": "링크드인에서 저희를 팔로우하세요",

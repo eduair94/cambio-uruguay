@@ -2,6 +2,7 @@
 // claim token the checkout answered once. Asks the provider first, so a payment whose webhook has
 // not arrived yet is brought over too. Repeating it changes nothing.
 import { adFreeOrderInfo } from '../../../utils/adFreeCheckout'
+import { limitOrderQuestions } from '../../../utils/adFreeQuestions'
 import { requireUser } from '../../../utils/auth'
 import {
   adFreeSummary,
@@ -12,6 +13,7 @@ import { guestOrderOr404 } from '../../../utils/adFreeGuest'
 import { orderStatus } from '../../../utils/adFreeReconcile'
 
 export default defineEventHandler(async event => {
+  limitOrderQuestions(event)
   const user = await requireUser(event)
   setResponseHeader(event, 'cache-control', 'private, no-store')
   // A guest Firebase session is a browser: the twelve months would be lost with its storage.

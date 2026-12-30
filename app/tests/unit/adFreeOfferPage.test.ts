@@ -3,6 +3,7 @@ import { computed, createApp, h, nextTick, reactive, ref, type App } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as offer from '../../composables/useAdFreeOffer'
 import * as adFree from '../../utils/adFree'
+import * as emailTypo from '../../utils/emailTypo'
 import * as funnel from '../../utils/adFreeFunnel'
 import * as apiKeys from '../../utils/apiKeys'
 import * as alerts from '../../utils/leadAlerts'
@@ -117,6 +118,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
       '~/utils/apiKeys': apiKeys,
       '~/utils/propertyLeads': leads,
       '~/utils/serverMessage': messages,
+      '~/utils/emailTypo': emailTypo,
       '~/utils/leadAlerts': alerts,
       '~/utils/adFreeClaim': {
         readClaims: () => [],
@@ -183,7 +185,7 @@ describe('Pago con tarjeta en la página', () => {
     const { get, root, guestFetch, store } = open()
     await nextTick()
     expect(get('card-form')?.textContent).toBe('199')
-    expect(root.textContent).toContain('24 meses sin anuncios por')
+    expect(root.textContent).toContain('24 meses sin anuncios:')
     // The link already chose: nothing to scroll past between the offer and the card.
     expect(get('plan-empresa')).toBeNull()
     expect(get('ad-free-period')).toBeNull()
@@ -235,6 +237,80 @@ describe('Pago con tarjeta en la página', () => {
     expect(cardTry.orderId).toBeNull()
     const urls = guestFetch.mock.calls.map(c => c[0])
     expect(urls.filter(u => u === '/api/me/ad-free/checkout')).toHaveLength(1)
+  })
+
+  it('un correo que parece mal escrito frena el primer intento, antes de cobrar', async () => {
+    vi.stubGlobal('scrollTo', vi.fn())
+    const { get, guestFetch } = open()
+    await nextTick()
+    const typed = { token: 't', payer: { email: 'ana@gmial.com' } }
+    await expect(card.pay!(typed)).rejects.toThrow('email doubt')
+    await nextTick()
+    expect(guestFetch).not.toHaveBeenCalled()
+    expect(cardTry.orderId).toBeNull()
+    expect(get('ad-free-email-doubt')?.textContent).toContain('ana@gmail.com')
+    expect(get('card-form')).not.toBeNull()
+    // It may be right: the same address again pays.
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockResolvedValueOnce({ status: 'approved', order })
+    await card.pay!(typed)
+    await nextTick()
+    expect(guestFetch).toHaveBeenCalledTimes(2)
+    expect(get('ad-free-email-doubt')).toBeNull()
+    // Where a typo nobody can guess still has a fix: activating now, from this browser.
+    expect(get('paid-email')?.textContent).toContain('ana@gmial.com')
+  })
+
+  it('cada correo dudoso pregunta una sola vez, aunque en el medio se pruebe otro', async () => {
+    const { guestFetch } = open()
+    await nextTick()
+    const pay = (email: string) => card.pay!({ token: 't', payer: { email } })
+    await expect(pay('ana@gmial.com')).rejects.toThrow('email doubt')
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockResolvedValue({ status: 'rejected', order })
+    await expect(pay('ana@gmail.com')).rejects.toThrow('rejected')
+    await expect(pay('Ana@gmial.com')).rejects.toThrow('rejected')
+  })
+
+  it('un pago en revisión también muestra el correo escrito', async () => {
+    vi.stubGlobal('scrollTo', vi.fn())
+    const { get, root, guestFetch } = open()
+    await nextTick()
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockResolvedValueOnce({ status: 'pending', order })
+    await card.pay!({ token: 't', payer: { email: 'ana@gmail.com' } })
+    await nextTick()
+    expect(root.textContent).toContain('Tu pago está pendiente')
+    expect(get('paid-email')?.textContent).toContain('ana@gmail.com')
+  })
+
+  it('si el servidor deja de contestar por el tope, no dice que no se cobró', async () => {
+    waits.run = true
+    cardTry.orderId = orderId
+    claim.stored = { orderId, token: 'f'.repeat(48) }
+    const { root, guestFetch } = open()
+    for (let i = 0; i < 5; i++) guestFetch.mockResolvedValueOnce({ status: 'none', order })
+    guestFetch.mockRejectedValue(Object.assign(new Error('429'), { statusCode: 429 }))
+    await vi.waitFor(() => expect(root.textContent).toContain('Todavía no tenemos la confirmación'))
+    expect(guestFetch).toHaveBeenCalledTimes(6)
+    expect(root.textContent).not.toContain('No se te cobró nada')
+    expect(cardTry.orderId).toBe(orderId)
+  })
+
+  it('un correo bien escrito no pregunta nada', async () => {
+    vi.stubGlobal('scrollTo', vi.fn())
+    const { get, guestFetch } = open()
+    await nextTick()
+    guestFetch
+      .mockResolvedValueOnce({ orderId, claimToken: 'f'.repeat(48) })
+      .mockResolvedValueOnce({ status: 'approved', order })
+    await card.pay!({ token: 't', payer: { email: 'ana@gmail.com' } })
+    await nextTick()
+    expect(guestFetch).toHaveBeenCalledTimes(2)
+    expect(get('paid-email')?.textContent).toContain('ana@gmail.com')
   })
 
   it('una conexión cortada después de mandar la tarjeta pregunta, no dice que falló', async () => {
@@ -506,7 +582,7 @@ describe('Página de aportes', () => {
     expect(push).toHaveBeenCalledWith(
       '/cuenta/sin-publicidad?periodo=mes&plan=completo&medio=paypal'
     )
-    expect(get('ad-free-pay')?.textContent).toContain('US$\u00A04 por mes con PayPal')
+    expect(get('ad-free-pay')?.textContent).toMatch(/Aportar con PayPal:\s*US\$\u00A04\s+al mes/)
     expect(authFetch).not.toHaveBeenCalled()
   })
 
@@ -518,7 +594,7 @@ describe('Página de aportes', () => {
     )
     const { get, root, authFetch, track } = mount({ orden, cancelado: '1' }, true)
     await vi.waitFor(() => expect(root.querySelector('h1')?.textContent).toContain('Empresa'))
-    expect(get('ad-free-pay')?.textContent).toContain('US$\u00A09 por mes con PayPal')
+    expect(get('ad-free-pay')?.textContent).toMatch(/Aportar con PayPal:\s*US\$\u00A09\s+al mes/)
     expect(authFetch).not.toHaveBeenCalled()
     expect(track).not.toHaveBeenCalled()
   })
@@ -541,7 +617,7 @@ describe('Página de aportes', () => {
     checked.value = true
     await nextTick()
     expect(get('ad-free-pay')?.hasAttribute('disabled')).toBe(false)
-    expect(get('ad-free-pay')?.textContent).toContain('$\u00A029 por mes')
+    expect(get('ad-free-pay')?.textContent).toMatch(/\$\u00A029\s+al mes/)
   })
 
   it('mide el precio fundador después de consultar la oferta real', async () => {
@@ -570,7 +646,9 @@ describe('Página de aportes', () => {
       },
     })
     await vi.waitFor(() => expect(root.textContent).toContain('El pago no se completó'))
-    expect(get('ad-free-pay')?.textContent).toContain('$\u00A099 por mes con Mercado Pago')
+    expect(get('ad-free-pay')?.textContent).toMatch(
+      /Aportar con Mercado Pago:\s*\$\u00A099\s+al mes/
+    )
     expect(track).not.toHaveBeenCalled()
   })
 

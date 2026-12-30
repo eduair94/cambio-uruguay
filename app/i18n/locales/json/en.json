@@ -629,9 +629,8 @@
   "veinticuatroMeses": "24 months",
   "errorCargarCotizaciones": "Error loading quotes",
   "noEncontrada": "not found",
-  "hechoConAmor": "Made with",
-  "porText": "by",
-  "yText": "and",
+  "footerMadeBy": "Made with {heart} by {author}, thinking of T, the love of a lifetime",
+  "footerTestedBy": "Tested in its early stages by {tester}",
   "siguenos": {
     "twitter": "Follow us on Twitter",
     "linkedin": "Follow us on LinkedIn",

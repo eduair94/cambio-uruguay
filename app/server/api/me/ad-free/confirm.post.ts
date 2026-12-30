@@ -2,6 +2,7 @@
 // the return URL: it asks the provider about the order (Mercado Pago by external_reference,
 // PayPal by the order id we stored, capturing it if the buyer approved and nobody captured yet).
 import { adFreeOrderInfo } from '../../../utils/adFreeCheckout'
+import { limitOrderQuestions } from '../../../utils/adFreeQuestions'
 import { AdFreeOrderModel } from '../../../models/AdFreeOrder'
 import { requireUser } from '../../../utils/auth'
 import {
@@ -13,6 +14,7 @@ import { orderStatus } from '../../../utils/adFreeReconcile'
 import { connectDb } from '../../../utils/db'
 
 export default defineEventHandler(async event => {
+  limitOrderQuestions(event)
   const user = await requireUser(event)
   const { uid } = user
   const complimentary = sessionIsComplimentary(user)

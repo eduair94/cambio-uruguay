@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 kuud",
   "errorCargarCotizaciones": "Viga hinnapakkumiste laadimisel",
   "noEncontrada": "ei leitud",
-  "hechoConAmor": "Valmistatud",
-  "porText": "kõrval",
-  "yText": "ja",
+  "footerMadeBy": "Loodud südamega {heart}, autor: {author}, mõeldes T-le, oma elu armastusele",
+  "footerTestedBy": "Testimine algetappides: {tester}",
   "siguenos": {
     "twitter": "Jälgi meid Twitteris",
     "linkedin": "Jälgi meid LinkedInis",

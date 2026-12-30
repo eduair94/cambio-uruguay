@@ -187,6 +187,9 @@ La segunda fuente suma cobertura al buscador, no URLs:
   sí muestra los emisores y locales de las dos fuentes.
 - Un local `kingui-…` contesta en `/local/<id>` con la dirección de la fuente (sin consulta a
   Google), va `noindex` y no entra al sitemap.
+- Los locales del sitemap se eligen sobre el catálogo **fusionado** (`loadIndexableBankosLocationIds`),
+  con la misma regla que la página: uno que el contraste con la ficha oficial sacó, o donde ya no
+  descuenta ningún emisor, no se declara aunque Bankos lo siga publicando (29/12/2026).
 - **Todo local tiene cómo abrirse en Google Maps** (desde el 21/12/2026; antes sólo había «Cómo
   llegar», que traza un camino hasta un punto y no muestra el comercio). `buildLocationPlace`
   (`app/utils/bankosLocationPlace.ts`) elige la ficha exacta cuando la fuente la trae

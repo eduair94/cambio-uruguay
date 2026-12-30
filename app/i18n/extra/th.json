@@ -632,9 +632,8 @@
   "veinticuatroMeses": "24 เดือน",
   "errorCargarCotizaciones": "เกิดข้อผิดพลาดในการโหลดข้อความอ้างอิง",
   "noEncontrada": "ไม่พบ",
-  "hechoConAmor": "ผลิตโดย",
-  "porText": "โดย",
-  "yText": "และ",
+  "footerMadeBy": "สร้างด้วย {heart} โดย {author} พร้อมคิดถึง T รักแท้แห่งชีวิต",
+  "footerTestedBy": "ทดสอบในระยะเริ่มต้นโดย {tester}",
   "siguenos": {
     "twitter": "ติดตามเราได้ทางทวิตเตอร์",
     "linkedin": "ติดตามเราได้ทาง LinkedIn",
