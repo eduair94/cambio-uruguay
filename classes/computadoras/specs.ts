@@ -13,7 +13,7 @@ import { chipsetOf } from "./chipset";
 import { pickCpu, readCpu } from "./cpu";
 import { integratedFor, pickGpu, readGpu, vramFits, withFactoryVram, withTitleVram } from "./gpu";
 import { classifyKind, GPU_WORD, withoutWanted } from "./kind";
-import { dedupeDrives, looseDrive, machineDrives, readRam, readRamType } from "./memory";
+import { dedupeDrives, looseDrive, machineDrives, readRam, readRamType, readSodimm } from "./memory";
 import { cardIsGone, withoutForeignParts, withoutSought } from "./mentions";
 import { readNotebookLine } from "./notebook";
 import { norm, num, uniq } from "./text";
@@ -279,6 +279,7 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     ramGb: null,
     ramType: null,
     ramTypeInferred: false,
+    ramSodimm: kind === "ram" && readSodimm(title, description),
     storage: [],
     psuWatts: null,
     chipset: null,

@@ -15,11 +15,13 @@
 // laboral y no hay una cifra publicable. Tampoco se publica el régimen de la actividad pública:
 // cada organismo tiene su estatuto y esta página cubre lo que paga BPS.
 //
-// FUENTES PRIMARIAS, verificadas el 2026-08-29 (ver LICENCIA_PARENTAL_SOURCES para la lista):
+// FUENTES PRIMARIAS, verificadas el 2026-12-30 (ver LICENCIA_PARENTAL_SOURCES para la lista):
 //   - Ley 19.161 (2013), arts. 2, 8 y 12 a 14 — subsidios por maternidad, paternidad y cuidados.
 //   - Ley 20.312 (2/8/2024) — sustituye el art. 8 de la Ley 19.161 y agrega el 8-BIS: es la que
 //     lleva la licencia por paternidad a su valor actual con fecha de entrada en vigencia.
 //   - Ley 20.000 — extensiones por prematurez, bajo peso, nacimiento múltiple o complejidad médica.
+//   - Ley 20.588 (24/12/2026) — licencia especial mientras un bebé prematuro está internado. La
+//     reglamentación tiene plazo hasta el 24/3/2027; hasta entonces BPS no publica el trámite.
 //   - BPS, «Subsidio por maternidad», «Subsidio por paternidad» y «Subsidio para cuidados del
 //     recién nacido» — la lectura oficial vigente, con los días y la fórmula del monto.
 //   - Sistema de Cuidados (gub.uy) — el resumen oficial de las licencias vigentes.
@@ -30,7 +32,7 @@ export interface LicenciaParentalSource {
 }
 
 /** Fecha en la que se contrastó todo lo de este archivo contra las fuentes oficiales. */
-export const LICENCIA_PARENTAL_VERIFIED_AT = '2026-08-29'
+export const LICENCIA_PARENTAL_VERIFIED_AT = '2026-12-30'
 
 // ---------------------------------------------------------------------------
 // Maternidad (Ley 19.161, art. 2)
@@ -50,6 +52,9 @@ export const MATERNIDAD_SEMANAS_MAX = 18
 
 /** Semanas de gestación por debajo de las cuales el parto se considera prematuro a estos efectos. */
 export const PREMATURO_SEMANAS_GESTACION = 33
+
+/** Ley 20.588: la licencia por internación alcanza a los nacidos ANTES de estas semanas. */
+export const INTERNACION_PREMATURO_SEMANAS = 37
 
 /** Semana de embarazo a partir de la cual el prestador de salud ingresa la solicitud ante BPS. */
 export const MATERNIDAD_SOLICITUD_DESDE_SEMANA = 32
@@ -232,7 +237,7 @@ export function calendarioMaternidad(fechaPresuntaISO: string): CalendarioMatern
 // ---------------------------------------------------------------------------
 
 export interface CasoEspecial {
-  readonly key: 'prematuro' | 'multiple' | 'bajo-peso' | 'complejidad'
+  readonly key: 'prematuro' | 'internacion' | 'multiple' | 'bajo-peso' | 'complejidad'
   readonly label: string
   readonly efecto: string
   readonly source: string
@@ -244,6 +249,13 @@ export const LICENCIA_PARENTAL_CASOS: readonly CasoEspecial[] = [
     label: `Parto prematuro (hasta las ${PREMATURO_SEMANAS_GESTACION} semanas de gestación)`,
     efecto: `La licencia no arranca antes: empieza el día del parto y se prolonga hasta completar las ${MATERNIDAD_SEMANAS_MAX} semanas. Los días de preparto que no se llegaron a usar no se pierden, se corren para adelante.`,
     source: 'BPS — Subsidio por maternidad',
+  },
+  {
+    key: 'internacion',
+    label: `Bebé prematuro internado (nacido antes de las ${INTERNACION_PREMATURO_SEMANAS} semanas)`,
+    efecto:
+      'La Ley 20.588, promulgada el 24 de diciembre de 2026, crea una licencia aparte, paga, desde el nacimiento hasta el alta. La licencia maternal se suspende y sigue cuando el bebé sale del hospital. Falta el decreto que diga cómo se pide.',
+    source: 'Ley 20.588, arts. 2 y 3',
   },
   {
     key: 'multiple',
@@ -312,6 +324,17 @@ export const LICENCIA_PARENTAL_FAQ: readonly LicenciaParentalFaq[] = [
       'En ese caso, el tramo de preparto que no se usó no se pierde.',
   },
   {
+    question: '¿Qué pasa con la licencia si mi bebé nace prematuro y queda internado?',
+    short: 'La licencia maternal se suspende y sigue cuando le dan el alta',
+    answer:
+      'La Ley 20.588, promulgada el 24 de diciembre de 2026, da una licencia especial desde el nacimiento hasta el alta. Es para los bebés que nacen antes de las treinta y siete semanas y necesitan internación.\n' +
+      '- Los días de licencia maternal no se gastan: empiezan o siguen cuando el bebé sale del hospital. Si son mellizos o más, cuando sale el último.\n' +
+      '- Se cobra: en la actividad privada el BPS paga lo mismo que por maternidad, sin descontarlo de ese subsidio. En la pública la licencia es paga.\n' +
+      '- Si la madre no puede usarla, la puede usar el otro progenitor.\n' +
+      '- Hace falta un certificado del prestador de salud que acredite la internación.\n' +
+      'El gobierno tiene noventa días, hasta el 24 de marzo de 2027, para reglamentar cómo se pide. La ley no dice qué pasa con los bebés que ya estaban internados. Si es tu caso, preguntá en el BPS.',
+  },
+  {
     question: '¿Qué es el medio horario por cuidados y hasta cuándo dura?',
     short: 'Media jornada, tope 4 horas, hasta los 6 meses del bebé',
     answer:
@@ -350,6 +373,11 @@ export const LICENCIA_PARENTAL_SOURCES: readonly LicenciaParentalSource[] = [
     label:
       'Ley 20.312 (2/8/2024) — sustituye el art. 8 de la Ley 19.161 y agrega el 8-BIS: es la norma que lleva la licencia por paternidad a su valor actual, con entrada en vigencia el 1.º de enero de 2026',
     url: 'https://www.impo.com.uy/bases/leyes/20312-2024',
+  },
+  {
+    label:
+      'Ley 20.588 (24/12/2026) — licencia especial por cuidado neonatal: desde el nacimiento hasta el alta de un bebé prematuro internado, con la licencia maternal suspendida mientras tanto',
+    url: 'https://medios.presidencia.gub.uy/legal/2026/leyes/12/cons_min_470.pdf',
   },
   {
     label:

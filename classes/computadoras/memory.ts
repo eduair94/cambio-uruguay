@@ -529,14 +529,31 @@ export function dedupeDrives(drives: ReadonlyArray<Drive & { another?: boolean }
   return out.filter((drive) => !spare(drive)).slice(0, 4);
 }
 
+/** «NOT for NVMe Slots», «no es NVMe», «no compatible con NVMe»: nombra justo lo que ese disco no es. */
+const NOT_NVME = /(?<![a-z])(?:no|not|non|sin)(?:[\s-]+(?:es|son|sirven?|funciona|soporta|apto|supported|compatibles?|for|para|with|con|en|an?|un|pcie)){0,4}[\s-]+nvme(?![a-z])/g;
+
 /** El disco de un aviso que vende UNO: la palabra que dice el tipo puede estar lejos de la capacidad. */
 export function looseDrive(drives: Drive[], title: string): Drive[] {
   const [only] = drives;
   if (!only || drives.length > 1) return drives;
+  const own = title.replace(NOT_NVME, " ");
   // «Pcle» y «Nve» son como lo escriben varios avisos.
-  if (/(?<![a-z])(?:nvme|nve|pci\s*-?\s*e|pcle)(?![a-z])/.test(title)) return [{ ...only, type: "nvme" }];
-  return only.type === "nvme" && /(?<![a-z])(?:sata|ngff)(?![a-z])/.test(title) ? [{ ...only, type: "ssd" }] : drives;
+  if (/(?<![a-z])(?:nvme|nve|pci\s*-?\s*e|pcle)(?![a-z])/.test(own)) return [{ ...only, type: "nvme" }];
+  return only.type === "nvme" && (own !== title || /(?<![a-z])(?:sata|ngff)(?![a-z])/.test(own)) ? [{ ...only, type: "ssd" }] : drives;
 }
+
+const NOTEBOOK = "(?:notebooks?|laptops?|netbooks?|portatil(?:es)?)";
+const SODIMM = "so[\\s-]?dimms?";
+const SODIMM_TITLE = new RegExp(`\\b(?:${SODIMM}|${NOTEBOOK})\\b`);
+/** En la descripción «notebook» puede ser cualquier cosa: vale la memoria que se dice de o para una. */
+const SODIMM_TEXT = new RegExp(`(?<!\\bno\\s[^.,;|\\n]{0,30})\\b(?:${SODIMM}|(?:memorias?|rams?|modulos?|ddr\\d)\\s+(?:[^\\s.,;|]+\\s+){0,3}?(?:de|para)\\s+${NOTEBOOK})\\b`);
+const DESKTOP_TITLE = /\b(?:udimm|escritorio|desktop|pc)\b/;
+/** «Permuto por 16 gb de ram para laptop»: es lo que pide a cambio. */
+const IN_EXCHANGE = /\b(?:permut\w+|cambio|acepto|busco)\b[^.;|\n]*/g;
+
+/** ¿La memoria suelta es de notebook (SO-DIMM)? Muchos títulos dicen sólo «DDR5 32GB» y el formato va en la descripción. */
+export const readSodimm = (title: string, description: string): boolean =>
+  SODIMM_TITLE.test(title) || (!DESKTOP_TITLE.test(title) && SODIMM_TEXT.test(description.replace(IN_EXCHANGE, " ")));
 
 /**
  * Los discos del equipo entre el título y la descripción. Manda el título; la descripción le pone el

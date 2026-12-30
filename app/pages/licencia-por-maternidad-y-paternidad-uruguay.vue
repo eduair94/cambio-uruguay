@@ -216,8 +216,8 @@
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Cuando el parto no viene como estaba previsto</h2>
       <p class="section-intro text-medium-emphasis mb-5">
-        La Ley 20.000 y el artículo 2-BIS de la Ley 19.161 alargan los períodos en cuatro
-        situaciones. Ninguna se pide «de más»: se activan con la indicación médica.
+        La ley alarga los períodos en cinco situaciones. Ninguna se pide «de más»: se activan con la
+        indicación médica.
       </p>
 
       <div class="casos">
