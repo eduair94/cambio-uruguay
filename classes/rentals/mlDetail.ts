@@ -51,7 +51,7 @@ import type { RawRental, RentalCurrency } from "./types";
 export const ML_DETAIL_COLLECTION = "rentalmldetails";
 /** Common expenses move with the building's budget, not every week: one read a month is enough. */
 export const ML_DETAIL_REFRESH_DAYS = 30;
-/** What the search card puts in `sellerName`: ML's card never names who publishes. */
+/** What an advert keeps in `sellerName` when neither its search card nor its page names a store. */
 export const ML_SELLER_PLACEHOLDER = "Mercado Libre";
 /** The published excerpt's length (`rentalOfferDetails`): nothing longer is ever shown. */
 const ML_DESCRIPTION_LIMIT = 2_400;
@@ -240,11 +240,30 @@ export function parseMlRentalPublishedAgo(html: string, readAt: string): string 
   return null;
 }
 
+/** Reads of the last three days below which the reader counts as blocked, while a run's worth waits. */
+export const ML_DETAIL_STALL = Object.freeze({ days: 3, reads: 50, pending: 100 });
+
+/**
+ * Whether ML stopped serving us item pages. Since 2026-12-09 it answers the homes' ones with
+ * a CAPTCHA (status 200): 5 pages were read in three weeks while every hourly run ended well, so nobody
+ * knew. One failed hour is normal and says nothing.
+ */
+export const mlDetailStalled = (pending: number, recentReads: number): boolean =>
+  pending >= ML_DETAIL_STALL.pending && recentReads < ML_DETAIL_STALL.reads;
+
 /** A store name as published: plain text, one line, bounded; "" when nothing name-like is left. */
 const storeName = (value: string): string => {
   const name = squash(rentalDescription(value, 160));
   return name.length >= 2 && name.length <= 80 && /\p{L}/u.test(name) ? name : "";
 };
+
+/**
+ * The store as ML's own page writes it, whatever the search card's capitals: "REMAX FOCUS" is
+ * "Remax Focus" and "CasaGrande" is "Casagrande". One advertiser, one spelling: the names already
+ * stored came from the page.
+ */
+export const mlStoreName = (value: string): string =>
+  storeName(value).replace(/\S+/g, word => word.charAt(0).toLocaleUpperCase("es") + word.slice(1).toLocaleLowerCase("es"));
 
 /**
  * The official store ML itself names on the page: "Tienda oficial <a>Remax Único</a>" in the seller

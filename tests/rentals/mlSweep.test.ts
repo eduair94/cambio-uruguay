@@ -198,6 +198,24 @@ describe("cobertura por categorías y particiones propias de MercadoLibre", () =
     expect(out.note).toContain("presupuesto:7");
   });
 
+  it("no le saca el nombre a una tienda oficial, aunque la búsqueda filtrada no muestre su insignia", async () => {
+    fetchJson.mockImplementation(async (url: string) => {
+      const params = new URL(url).searchParams;
+      const filtered = url.includes("seller_type");
+      const result = page([`${params.get("category")!.slice(3)}1`, `${params.get("category")!.slice(3)}2`], filtered ? 30 : 100, params);
+      if (!filtered) {
+        (result.components[0]!.polycard.components as unknown[]).push({
+          type: "seller", seller: { text: "REMAX FOCUS {icon_cockade}", values: [{ icon: { key: "icon_cockade" } }] },
+        });
+      }
+      return result;
+    });
+    const out = await harvestMercadoLibre("full", 40);
+    const apartments = out.listings.filter(row => row.listingId.startsWith("mercadolibre:MLU1473"));
+    expect(apartments.map(row => [row.sellerName, row.sellerType])).toEqual([["Remax Focus", "desconocido"], ["Particular", "particular"]]);
+    expect(out.note).toContain("con la tienda oficial en la tarjeta");
+  });
+
   it("no atribuye particular contra una inmobiliaria explícita en su propio título", async () => {
     fetchJson.mockImplementation(async (url: string) => {
       const p = new URL(url).searchParams;

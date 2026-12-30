@@ -17,6 +17,7 @@ import type { UnavailableItem, UnavailableState } from "../fbphotos/unavailable"
 import { MARKET_LOG_COLLECTION } from "../marketseries/store";
 import { marketAdvertId } from "../pricehistory/marketLog";
 import { publicRentalTitle } from "./details";
+import { ML_SELLER_PLACEHOLDER } from "./mlDetail";
 import { flatten } from "./normalize";
 import { takenStatus } from "./sources/social/caption";
 import type { RentalProperty, RentalSource } from "./types";
@@ -59,16 +60,34 @@ export interface DepartureVerdict {
 const shiftDay = (day: string, days: number): string =>
   new Date(Date.parse(`${day}T00:00:00.000Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-/** Same publisher, same words, same home. Without a publisher's name the price has to match too. */
+const sellerOf = (advert: DepartureAdvert): string => flatten(advert.sellerName || "").trim();
+const ML_UNNAMED = flatten(ML_SELLER_PLACEHOLDER);
+
+/**
+ * Same publisher, same words, same home. Without a publisher's name the price has to match too.
+ * Mercado Libre's publisher is compared apart (`samePublisher`): its adverts were all stored under
+ * one placeholder until the card's store was read (2026-12-30).
+ */
 function twinKey(advert: DepartureAdvert): string {
-  const seller = flatten(advert.sellerName || "").trim();
   return [
     advert.source,
-    seller || `price:${advert.priceUyu}`,
+    advert.source === "mercadolibre" ? "" : sellerOf(advert) || `price:${advert.priceUyu}`,
     flatten(advert.title).replace(/\s+/g, " ").trim(),
     advert.bedrooms ?? "",
     flatten(advert.neighborhood || "").trim(),
   ].join("|");
+}
+
+/**
+ * On Mercado Libre, an advert stored without a name may be the named store's. With only one of the
+ * two named, the price has to match (2 %, for a dollar rent converted on two days): a generic title
+ * at another price is somebody else's home, and a republication on record is never taken back.
+ */
+function samePublisher(a: DepartureAdvert, b: DepartureAdvert): boolean {
+  if (a.source !== "mercadolibre") return true;
+  const [one, other] = [sellerOf(a), sellerOf(b)];
+  if (one === other) return true;
+  return (one === ML_UNNAMED || other === ML_UNNAMED) && Math.abs(a.priceUyu - b.priceUyu) <= 0.02 * Math.min(a.priceUyu, b.priceUyu);
 }
 
 /**
@@ -109,7 +128,7 @@ export function judgeDepartures(input: {
     const from = shiftDay(advert.lastSeen, -REPUBLISH_OVERLAP_DAYS);
     const republished = twins
       .get(twinKey(advert))!
-      .some((twin) => twin.advertId !== advert.advertId && twin.firstSeen > advert.firstSeen && twin.firstSeen >= from && twin.lastSeen > advert.lastSeen);
+      .some((twin) => twin.advertId !== advert.advertId && samePublisher(advert, twin) && twin.firstSeen > advert.firstSeen && twin.firstSeen >= from && twin.lastSeen > advert.lastSeen);
     verdicts.push({
       advert,
       outcome: republished

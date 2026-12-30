@@ -9,7 +9,7 @@ import { advertiserClassification, ownerDirectDeclaration } from "../advertiser"
 // search page renders it: `attributes_list` for "2 dormitorios | 1 baño | 40 m² cubiertos" and
 // `location` for "Av. Garzón 1975 Bis, Colón, Montevideo".
 import { appDbConfigured } from "../../appdb";
-import { applyMlDetails, ML_SELLER_PLACEHOLDER } from "../mlDetail";
+import { applyMlDetails, mlStoreName, ML_SELLER_PLACEHOLDER, officialStoreSeller } from "../mlDetail";
 import { fetchJson } from "../net";
 import { flatten, inferPropertyType, isPlausibleRent, looksLikeRentalAdvert, opensWithResidence, parseAttributes, parseLocationLine } from "../normalize";
 import type { RawRental, RentalCurrency, RentalPropertyType } from "../types";
@@ -35,6 +35,7 @@ interface Polycard {
     price?: { current_price?: { value?: number; currency?: string } };
     attributes_list?: { texts?: string[] };
     location?: { text?: string };
+    seller?: { text?: string; values?: Array<{ icon?: { key?: string } }> };
   }>;
 }
 
@@ -72,6 +73,24 @@ export function studioFromTitle(title: string): boolean {
 
 const DWELLINGS = new Set(["apartamento", "casa"]);
 
+/**
+ * The official store that publishes the advert, as the search card names it: "REMAX FOCUS" beside
+ * ML's store badge (`icon_cockade`). Measured 2026-12-30: 2.596 of the 14.623 apartments for rent.
+ * The same component also carries praise ("Excelente atención") with another icon, and an agency
+ * without a store is named nowhere on the card: only the badge makes the text a name. Two stores
+ * abstain. The item page says the same (`parseMlOfficialStore`), but ML has answered those pages
+ * with a CAPTCHA since 2026-12-09, so the card is the source that works.
+ */
+export function mlCardStore(card: Polycard): string | null {
+  const names = new Set<string>();
+  for (const component of card.components ?? []) {
+    if (component.type !== "seller" || !component.seller?.values?.some(value => value.icon?.key === "icon_cockade")) continue;
+    const name = mlStoreName(String(component.seller.text ?? "").replace(/\{[^}]*\}/g, " "));
+    if (name) names.add(name);
+  }
+  return names.size === 1 ? [...names][0]! : null;
+}
+
 export function toRawRental(card: Polycard, observedAt = new Date().toISOString()): RawRental | null {
   const id = String(card.metadata?.id || "").trim();
   const category = ML_RENTAL_CATEGORIES.find(row => row.id === card.metadata?.category_id && row.domain === card.metadata?.domain_id);
@@ -99,6 +118,8 @@ export function toRawRental(card: Polycard, observedAt = new Date().toISOString(
     : category.propertyType === "otro" && inferPropertyType(title) === "garaje"
       ? "garaje" : category.propertyType;
   const bedrooms = attributes.bedrooms ?? (DWELLINGS.has(propertyType) && studioFromTitle(title) ? 0 : null);
+  const store = mlCardStore(card);
+  const sellerType = advertiserClassification({ title }).sellerType;
 
   return {
     parkingSpaces: null,
@@ -113,10 +134,10 @@ export function toRawRental(card: Polycard, observedAt = new Date().toISOString(
     // field stays null and the page shows "no informa".
     commonExpenses: null,
     commonExpensesCurrency: null,
-    // The card never names who publishes; the item page's official store replaces this (mlDetail.ts).
-    sellerName: ML_SELLER_PLACEHOLDER,
-    sellerType: advertiserClassification({ title }).sellerType,
-    ownerDirect: ownerDirectDeclaration({ title }, permalink, observedAt) ?? undefined,
+    // Without a store the card names nobody; a store the item page once stated goes back later (mlDetail.ts).
+    sellerName: store ?? ML_SELLER_PLACEHOLDER,
+    ...(store ? officialStoreSeller({ sellerType })
+      : { sellerType, ownerDirect: ownerDirectDeclaration({ title }, permalink, observedAt) ?? undefined }),
     image: String(params.get("picture") || params.get("thumbnail") || "").trim() || null,
     publishedAt: null,
     // A residence of beds is filed as a house; the title that opens with it says what is rented.
@@ -258,7 +279,8 @@ export async function harvestMercadoLibre(mode: "full" | "fast", usdUyu: number)
         const known = listing && byId.get(listing.listingId);
         if (!known) continue;
         if (enrichment === "pets") { known.petsAllowed = true; pets.add(known.listingId); }
-        else if (known.sellerType !== "inmobiliaria") {
+        // A store is ML's word that a business publishes it: the owners' filter does not take its name.
+        else if (known.sellerType !== "inmobiliaria" && known.sellerName === ML_SELLER_PLACEHOLDER) {
           known.sellerType = "particular";
           known.sellerName = "Particular";
           particulars.add(known.listingId);
@@ -320,9 +342,9 @@ export async function harvestMercadoLibre(mode: "full" | "fast", usdUyu: number)
   const detail = `categorías[${totals}]; cortes[falla:${cuts.failed},filtro:${cuts.filters},repetida:${cuts.repeated},tope:${cuts.pages},presupuesto:${cuts.budget},sinPartición:${cuts.unpartitioned},residual:${cuts.residual},totalDesconocido:${cuts.shortUnknown},vacía:${cuts.empty}]; etapas[${phaseNotes.join(";")}]`;
   console.log(`[rentals] ML ${mode}: ${pages} páginas/${requests} solicitudes, ${byId.size} IDs, ${duplicates} repetidos, ${detail}`);
   const listings = [...byId.values()];
-  // The card never carries gastos comunes, the gallery, the publication day, the store nor the
-  // description; what the advert's own page stated (currency-rentals-ml-detail, see mlDetail.ts)
-  // goes back on before saving, or this harvest would blank it every hour.
+  // The card never carries gastos comunes, the gallery, the publication day nor the description;
+  // what the advert's own page stated (currency-rentals-ml-detail, see mlDetail.ts) goes back on before saving, or this harvest would blank it every hour.
+  const cardStores = listings.filter(row => row.sellerName !== ML_SELLER_PLACEHOLDER && row.sellerName !== "Particular").length;
   let filled = { expenses: 0, bedrooms: 0, images: 0, publishedAt: 0, sellers: 0, descriptions: 0 };
   if (appDbConfigured()) {
     try {
@@ -337,7 +359,7 @@ export async function harvestMercadoLibre(mode: "full" | "fast", usdUyu: number)
     listings,
     note: `${pages} páginas, ${byId.size} avisos, ${rejected} descartados, ${pets.size} admiten mascotas, ${particulars.size} de particular, ` +
       `${filled.expenses} con gastos comunes de su ficha, ${filled.bedrooms} con dormitorios de su ficha, ${filled.images} con fotos de su ficha, ` +
-      `${filled.publishedAt} con fecha de publicación de su ficha, ${filled.sellers} con su tienda oficial, ${filled.descriptions} con descripción de su ficha; ` +
+      `${filled.publishedAt} con fecha de publicación de su ficha, ${cardStores} con la tienda oficial en la tarjeta y ${filled.sellers} de su ficha, ${filled.descriptions} con descripción de su ficha; ` +
       `cobertura parcial; ${detail}`,
   };
 }
