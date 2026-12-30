@@ -22,7 +22,9 @@ export function startWorker(
       })
       child.once('error', reject)
       child.once('exit', (code, signal) =>
-        reject(new Error(`[parallel-build] ${part}: salió con ${signal ?? code} antes de «${message}»`))
+        reject(
+          new Error(`[parallel-build] ${part}: salió con ${signal ?? code} antes de «${message}»`)
+        )
       )
     })
   const ready = wait('ready')

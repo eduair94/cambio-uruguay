@@ -38,8 +38,8 @@
 # this script and app/scripts/deploy.sh from touching the same git tree at the
 # same time — they intentionally hold DIFFERENT lock files (see LOCK below), so
 # flock alone cannot provide that mutual exclusion. That guarantee instead comes
-# from .github/workflows/deploy.yml sequencing the two deploy jobs (backend
-# deploy `needs` the app deploy job) so their SSH sessions never overlap.
+# from .github/workflows/deploy.yml sequencing the two deploy jobs (the app's
+# `deploy` job `needs` the backend one) so their SSH sessions never overlap.
 #
 # Usage (on the server): cd /root/cambio-uruguay && bash scripts/deploy-backend.sh
 #
@@ -125,9 +125,19 @@ write_ci_secret() {
   log "$name updated from CI"
 }
 
+# TYPES_CHECKED=<commit> comes in the same way, although it is no secret: the CI key cannot pass a new
+# argument. It is the commit whose types CI checked (job `backend-types`); see the tsc step below.
+TYPES_CHECKED=""
+
 if [ ! -t 0 ]; then
   while IFS= read -r -t 10 secret_line; do
     case "$secret_line" in
+      TYPES_CHECKED=*)
+        secret_value="${secret_line#TYPES_CHECKED=}"
+        if [[ "$secret_value" =~ ^[0-9a-f]{40}$ ]]; then
+          TYPES_CHECKED="$secret_value"
+        fi
+        ;;
       DOLAR_AHORA_REFRESH_TOKEN=*)
         secret_value="${secret_line#DOLAR_AHORA_REFRESH_TOKEN=}"
         if [[ "$secret_value" =~ ^[A-Za-z0-9_-]{20,}$ ]]; then
@@ -317,8 +327,18 @@ if [ "$SKIP_BUILD" != "1" ]; then
   rm -rf "$STAGING"
   # El tope de Node por defecto (2 GB) dejó de alcanzar el 22/12/2026: dos deploys seguidos murieron con
   # «JavaScript heap out of memory» y el backend mergeado quedó sin publicar.
+  #
+  # Si CI ya revisó los tipos de ESTE commit, acá sólo se traduce: en este box revisarlos otra vez
+  # eran 106 s de cada deploy y el JavaScript que sale es el mismo. Cualquier otro caso (una corrida a
+  # mano, `main` que avanzó con otro merge) los revisa.
+  TSC_MODE=()
+  if [ -n "$TYPES_CHECKED" ] && [ "$TYPES_CHECKED" = "$(git -C "$REPO_DIR" rev-parse HEAD)" ]; then
+    log "Tipos revisados en CI para ${TYPES_CHECKED:0:12}: tsc sólo traduce."
+    TSC_MODE=(--noCheck)
+  fi
+  # `${TSC_MODE[@]+…}`: en el bash 4.2 de CentOS 7 un arreglo vacío con `set -u` aborta.
   "${LOW_PRIORITY[@]}" env NODE_OPTIONS="--max-old-space-size=4096" \
-    npx tsc -p tsconfig.production.json --outDir "$STAGING"
+    npx tsc -p tsconfig.production.json ${TSC_MODE[@]+"${TSC_MODE[@]}"} --outDir "$STAGING"
 
   # Sanity: the staging build must have real entry points before we swap. A
   # failed/partial build must never take the live API down.

@@ -13,7 +13,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 //   3. el tarball (lleva app/.env horneado) se borra si no se publicó, y deploy.sh barre los viejos;
 //   4. build-app dice "no hay nada que compilar" sólo con el mismo health check que `--check`;
 //   5. nada viaja de build-app a deploy como output de job (el runner descarta el que contiene un
-//      secreto, y un hash de 64 hex contiene el puerto SSH de cuatro dígitos ~1 de cada 1.000 veces).
+//      secreto, y un hash de 64 hex contiene el puerto SSH de cuatro dígitos ~1 de cada 1.000 veces);
+//   6. el build de un PR se publica sólo si salió del mismo árbol que quedó en `main`, y nada de un PR
+//      llega a producción sin la compuerta de `main`.
 const repoRoot = resolve(__dirname, '../../..')
 const workflow = readFileSync(resolve(repoRoot, '.github/workflows/deploy.yml'), 'utf8')
 const script = readFileSync(resolve(repoRoot, 'app/scripts/deploy.sh'), 'utf8')
@@ -30,7 +32,8 @@ function job(id: string, next: string): string {
 const build = job('build-app', '\n  deploy:\n')
 const deploy = job('deploy', '\n  discard-app-build:\n')
 const discard = job('discard-app-build', '\n  # --- Root Express backend')
-const GATE = ['secret-scan', 'lint', 'test', 'backend-test']
+const automerge = workflow.slice(workflow.indexOf('\n  automerge:\n'))
+const GATE = ['secret-scan', 'lint', 'test', 'backend-test', 'backend-types']
 
 describe('deploy del app: build en paralelo con la compuerta', () => {
   it('build-app no espera la compuerta y nunca llama a deploy.sh', () => {
@@ -92,6 +95,9 @@ describe('deploy del app: build en paralelo con la compuerta', () => {
     expect(deploy).toContain(
       "needs.backend-test.result == 'success' || needs.backend-test.result == 'skipped'"
     )
+    expect(deploy).toContain(
+      "needs.backend-types.result == 'success' || needs.backend-types.result == 'skipped'"
+    )
     expect(deploy).toContain('bash scripts/deploy.sh --artifact')
     // Sin build nuevo se confirma con el health check completo, y si no da skip, falla.
     expect(deploy).toContain('bash scripts/deploy.sh --check $FP')
@@ -100,18 +106,74 @@ describe('deploy del app: build en paralelo con la compuerta', () => {
     )
   })
 
-  it('el backend sigue detrás del deploy del app', () => {
-    const backend = workflow.slice(workflow.indexOf('\n  backend-deploy:\n'))
-    expect(/\n {4}needs: \[([^\]]+)\]/.exec(backend)?.[1]).toMatch(/\bdeploy\b/)
+  it('los dos deploys nunca corren a la vez, y uno roto no frena al otro', () => {
+    // Comparten el árbol de git del servidor: el del app espera al del backend.
+    const needs = /\n {4}needs: \[([^\]]+)\]/.exec(deploy)?.[1].split(/,\s*/) ?? []
+    expect(needs).toContain('backend-deploy')
+    expect(deploy).toContain('!cancelled() &&')
+    expect(deploy).not.toContain('needs.backend-deploy.result')
+    const backend = workflow.slice(
+      workflow.indexOf('\n  backend-deploy:\n'),
+      workflow.indexOf('\n  automerge:\n')
+    )
+    const before = /\n {4}needs: \[([^\]]+)\]/.exec(backend)?.[1].split(/,\s*/) ?? []
+    for (const name of [...GATE, 'mcp-test']) expect(before).toContain(name)
+    expect(before).not.toContain('deploy')
+    expect(before).not.toContain('build-app')
   })
 
-  it('un build que no se publicó se borra del servidor, con su registro', () => {
-    expect(discard).toMatch(/\n {4}needs: \[build-app, deploy\]\n/)
-    expect(discard).toContain(
-      "if: always() && needs.build-app.result != 'skipped' && needs.deploy.result != 'success'"
+  it('un build que nadie va a publicar se borra del servidor, con su registro', () => {
+    expect(discard).toMatch(/\n {4}needs: \[build-app, deploy, automerge\]\n/)
+    const rule = discard.replace(/\s+/g, ' ')
+    expect(rule).toContain("always() && needs.build-app.result != 'skipped' &&")
+    // El de un PR mergeado lo publica (o lo borra) el deploy de ese merge.
+    expect(rule).toContain(
+      "(github.event_name == 'pull_request' && needs.automerge.result != 'success')"
     )
-    expect(discard).toContain('base=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA"')
+    expect(rule).toContain(
+      "(github.event_name != 'pull_request' && needs.deploy.result != 'success')"
+    )
+    expect(discard).toContain('for sha in "$GITHUB_SHA" ${PREBUILT:+"$PREBUILT"}; do')
+    expect(discard).toContain('base=".cache/cambio-uruguay-deploy/app-$sha"')
     expect(discard).toContain("rm -f -- '$base.tgz' '$base.meta'")
+  })
+
+  it('un PR compila sólo si se va a mergear solo, con las mismas reglas que automerge', () => {
+    const rules = [
+      "(github.event.pull_request.draft == false || startsWith(github.event.pull_request.head.ref, 'diaria/'))",
+      "github.event.pull_request.base.ref == 'main'",
+      'github.event.pull_request.head.repo.full_name == github.repository',
+      'github.event.pull_request.user.login == github.repository_owner',
+      "!contains(github.event.pull_request.labels.*.name, 'no-automerge')",
+    ]
+    for (const rule of rules) {
+      expect(build, rule).toContain(rule)
+      expect(automerge, rule).toContain(rule)
+    }
+    // Publicar es sólo de `main`.
+    expect(deploy).toContain("github.ref == 'refs/heads/main'")
+    expect(deploy).not.toContain('pull_request')
+  })
+
+  it('el build del PR se publica sólo con la huella de lo que quedó en main', () => {
+    const start = build.indexOf('- name: Take the build of the pull request')
+    const step = build.slice(start, build.indexOf('- name: Install dependencies'))
+    expect(start).toBeGreaterThan(build.indexOf('- name: Fingerprint the build'))
+    expect(step).toContain("if: env.FORCE != 'true' && inputs.prebuilt != ''")
+    expect(step).toContain('[[ "$PREBUILT" =~ ^[0-9a-f]{40}$ && "$PREBUILT_RUN" =~ ^[0-9]+$ ]]')
+    expect(step).toContain('= "$FP" ]')
+    expect(step.indexOf('= "$FP" ]')).toBeLessThan(step.indexOf('ready=true'))
+    // Ni el nombre del job que espera ni el del input se pueden mover de un solo lado.
+    expect(step).toContain('select(.name == "Build app for deploy")')
+    expect(build).toContain('name: Build app for deploy')
+    expect(automerge).toContain('-f "prebuilt=$PREBUILT" -f "prebuilt_run=$GITHUB_RUN_ID"')
+    // Si no sirve, se compila: los pasos del build corren salvo que esté listo o ya esté vivo.
+    const skip = "steps.live.outputs.same != 'true' && steps.prebuilt.outputs.ready != 'true'"
+    for (const name of ['Install dependencies', 'Build', 'Package the build', 'Upload the build']) {
+      const at = build.indexOf(`- name: ${name}`)
+      expect(build.slice(at, at + 200), name).toContain(`if: ${skip}`)
+    }
+    expect(build).toContain('run: bash scripts/ci-build.sh')
   })
 
   it('nada pasa de build-app a deploy como output de job', () => {
@@ -127,7 +189,10 @@ describe('deploy del app: build en paralelo con la compuerta', () => {
     expect(build.indexOf(record)).toBeGreaterThan(build.indexOf("cat > '$REMOTE'"))
     expect(deploy).toContain(record)
     expect(deploy).toContain(`"cat -- '$RECORD' && rm -f -- '$RECORD'"`)
-    expect(deploy).toContain('REMOTE=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.tgz"')
+    // El tarball puede ser el que subió el PR: el registro dice con qué SHA.
+    expect(build).toContain("printf 'fingerprint=%s\\nsha256=%s\\nbuild=%s\\n'")
+    expect(deploy).toContain('REMOTE=".cache/cambio-uruguay-deploy/app-$BUILD.tgz"')
+    expect(deploy).toContain('[[ "$build" =~ ^[0-9a-f]{40}$ ]]')
     // Validados antes de llegar a una línea de comando.
     expect(deploy).toContain('[[ "$fp" =~ ^[0-9a-f]{64}$ ]]')
     expect(deploy).toContain("if: steps.record.outputs.built == 'true'")

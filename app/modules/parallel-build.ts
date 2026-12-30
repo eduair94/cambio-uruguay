@@ -48,7 +48,10 @@ export default defineNuxtModule({
     const wait = async (name: BuildPart) => {
       const start = Date.now()
       // Either one failing ends the build at once, not after the other finishes.
-      await Promise.race([workers[name].built, Promise.all([workers.client.built, workers.server.built])])
+      await Promise.race([
+        workers[name].built,
+        Promise.all([workers.client.built, workers.server.built]),
+      ])
       const output = join(nuxt.options.buildDir, outputs[name])
       if (!existsSync(output)) throw new Error(`[parallel-build] ${name}: falta ${output}`)
       console.log(`[parallel-build] ${name} listo (${Math.round((Date.now() - start) / 1000)} s)`)
