@@ -51,14 +51,15 @@ Sumar la gente que vive a 2 km casi no lo mejora.
 | Veredicto | Cuándo |
 | --- | --- |
 | Falta | `score` ≤ −1, falta uno o más, y a 1,5 km tampoco sobran |
-| Podría faltar | lo mismo con `score` ≤ −0,5 |
-| Lo cubren cerca | faltan, pero alrededor hay más por vecino que en el promedio del país |
+| Podría faltar | lo mismo con `score` ≤ −0,5, o en un pueblo aislado que ya tiene más por vecino que el promedio del país |
+| Lo cubren cerca | faltan, pero contando los de las zonas de al lado hay más por vecino que en el promedio del país, y sin ellos no |
 | Parejo | el resto |
 | Ya hay muchos | `score` ≥ 1 |
 
 - **Puntos**: el lugar que deja a más vecinos a menos de 1 km, entre los que hoy no tienen ninguno a esa distancia. Se
   publica si junta a tantos vecinos como los que sostienen un negocio del rubro en el país y ya hay tres comercios al lado.
-- **Domingo**: sólo donde hay tres o más y se sabe el horario del 70 %.
+  Nunca donde la ley no deja abrir.
+- **Domingo**: sólo donde hay tres o más y se sabe el horario del 70 %. El texto habla de los que publican su horario.
 - **Locales en alquiler**: los de `/alquileres-uruguay` vistos en los últimos 10 días. El alquiler es la mediana de los de 15
   a 100 m², con cinco o más.
 
@@ -77,4 +78,6 @@ proyecto de 2025 baja el número a 3.000: si se aprueba, cambia `PHARMACY_PEOPLE
 
 ## Sumar un rubro
 
-Nada: entra solo cuando `currency-negocios` termina su primer barrido.
+El cálculo no pide nada: entra solo cuando `currency-negocios` termina su primer barrido. Falta su dibujo, en
+`app/public/img/grabados/negocios/<rubro>.webp` (480 × 360, el estilo de `DESIGN.md`, «Engravings»); lo exige
+`app/tests/unit/negocioNichos.test.ts`.

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   closedOnSunday,
@@ -16,6 +16,7 @@ import {
   verdictLabel,
   verdictLegend,
 } from '../../utils/negocioNichos'
+import { NEGOCIO_RUBROS } from '../../utils/negociosRubros'
 
 const cell = (rubro: string, zone: string, over: Partial<NicheCell> = {}): NicheCell => ({
   rubro,
@@ -66,11 +67,7 @@ const snapshot: NichesSnapshot = {
     cell('opticas', 'pocitos', { verdict: 'lleno', score: 2 }),
     cell('opticas', 'rivera', { score: -2 }),
   ],
-  spots: [
-    spot('farmacias', 'salto', 9000),
-    spot('farmacias', 'rivera', 4000),
-    spot('opticas', 'rivera', 7000),
-  ],
+  spots: [spot('farmacias', 'rivera', 4000), spot('opticas', 'rivera', 7000)],
 }
 const keys = (rows: readonly { rubro: string; zone: string }[]) =>
   rows.map(row => `${row.rubro} ${row.zone}`)
@@ -101,6 +98,11 @@ describe('nichesView', () => {
     expect(verdictLabel(view.rows[2]!)).toBe('La ley no deja')
     expect(verdictLegend(view.rows)).toHaveLength(6)
   })
+  it('una zona que no existe es como no elegir ninguna', () => {
+    expect(nichesView(snapshot, { rubro: '', zona: 'atlantis' })).toEqual(
+      nichesView(snapshot, { rubro: '', zona: '' })
+    )
+  })
   it('con sólo una zona, todos los rubros de ahí', () => {
     const view = nichesView(snapshot, { rubro: '', zona: 'rivera' })
     expect(keys(view.rows)).toEqual(['opticas rivera', 'farmacias rivera'])
@@ -110,9 +112,9 @@ describe('nichesView', () => {
 })
 
 describe('lo que se escribe', () => {
-  it('cuenta en enteros, y nunca cero', () => {
+  it('cuenta en enteros', () => {
     expect(expectedCount({ expected: 9.4 })).toBe(9)
-    expect(expectedCount({ expected: 0.3 })).toBe(1)
+    expect(expectedCount({ expected: 0.3 })).toBe(0)
   })
   it('habla del domingo sólo si sabe el horario de casi todos', () => {
     expect(sundayOf(cell('opticas', 'salto'))).toBe(0)
@@ -130,19 +132,28 @@ describe('lo que se escribe', () => {
   it('abre los locales en alquiler con el nombre que usan los avisos', () => {
     const offered = (names: string[]) =>
       zone('salto', { premises: { count: 5, medianUyu: 1, sample: 5, names } })
-    expect(premisesLink(offered(['Centro', 'Salto']))?.query).toEqual({
+    expect(premisesLink(offered(['Centro', 'Salto']))?.to.query).toEqual({
       department: 'Salto',
       neighborhoods: 'Centro,Salto',
       type: 'local',
     })
-    expect(premisesLink(offered(['Centro']))?.query.neighborhood).toBe('Centro')
-    expect(premisesLink(offered([]))).toBeNull()
+    expect(premisesLink(offered(['Centro']))?.to.query.neighborhood).toBe('Centro')
+    expect(premisesLink({ ...offered([]), name: 'Nuevo Salto' })).toEqual({
+      to: { path: '/alquileres-uruguay', query: { department: 'Salto', type: 'local' } },
+      place: 'Salto',
+    })
     expect(premisesLink(zone('salto'))).toBeNull()
   })
   it('pinta igual cuatro huecos que nueve', () => {
     expect(gapsColor(4)).toBe(gapsColor(9))
     expect(gapsColor(0)).not.toBe(gapsColor(1))
   })
+})
+
+it('cada rubro tiene su dibujo', () => {
+  const drawing = (key: string) =>
+    new URL(`../../public/img/grabados/negocios/${key}.webp`, import.meta.url)
+  expect(NEGOCIO_RUBROS.filter(({ key }) => !existsSync(drawing(key)))).toEqual([])
 })
 
 it('los tipos son los del job', () => {

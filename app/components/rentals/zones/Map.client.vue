@@ -27,8 +27,8 @@ const props = defineProps<{
   selectedId: string | null
   /** Places without a polygon, as a circle of `radius` px. They take `colors`, `labels` and `select` like a zone. */
   points?: readonly ZoneMapPoint[]
-  /** Spots to look at, numbered in the order they come. */
-  pins?: readonly { lat: number; lng: number; label: string }[]
+  /** Spots to look at, numbered in the order they come: the page lists them. They are not pressed. */
+  pins?: readonly { lat: number; lng: number }[]
   /** What to frame, `[[south, west], [north, east]]`. Without it, the zones. */
   frame?: readonly (readonly [number, number])[]
 }>()
@@ -50,6 +50,17 @@ const style = (id: string) => ({
   fillColor: props.colors[id] || '#d4d9df',
   fillOpacity: 0.78,
 })
+/** Drawing again removes the shape that has the focus: whoever was on it goes on from there. */
+function keepingFocus(draw: () => void) {
+  const id = element.value?.contains(document.activeElement)
+    ? document.activeElement?.getAttribute('data-zone-id')
+    : null
+  draw()
+  if (id)
+    element.value
+      ?.querySelector<SVGElement>(`[data-zone-id="${CSS.escape(id)}"]`)
+      ?.focus({ preventScroll: true })
+}
 function render() {
   if (!map || !leaflet) return
   shapes?.remove()
@@ -98,13 +109,13 @@ function renderExtras() {
     pressable(circle, id, id)
     circle.addTo(extras)
   }
-  props.pins?.forEach(({ lat, lng, label }, index) => {
+  props.pins?.forEach(({ lat, lng }, index) => {
     const icon = leaflet.divIcon({
       className: 'zone-pin',
       html: String(index + 1),
       iconSize: [24, 24],
     })
-    leaflet.marker([lat, lng], { icon, alt: label, title: label }).addTo(extras!)
+    leaflet.marker([lat, lng], { icon, interactive: false, keyboard: false }).addTo(extras!)
   })
 }
 function reframe() {
@@ -135,7 +146,10 @@ onMounted(async () => {
     emit('failed')
   }
 })
-watch(() => [props.boundaries, props.colors, props.labels, props.points, props.pins], render)
+watch(
+  () => [props.boundaries, props.colors, props.labels, props.points, props.pins],
+  () => keepingFocus(render)
+)
 watch(() => props.frame, reframe)
 watch(
   () => props.selectedId,
@@ -146,7 +160,7 @@ watch(
       shape.setStyle(style(id))
       shape.getElement()?.setAttribute('aria-pressed', String(props.selectedId === id))
     })
-    if (props.points) renderExtras()
+    if (props.points) keepingFocus(renderExtras)
   }
 )
 onBeforeUnmount(() => {

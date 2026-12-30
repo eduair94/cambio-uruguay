@@ -67,12 +67,14 @@ describe("expectations", () => {
 });
 
 describe("verdictOf", () => {
-  const zone = { count: 2, expected: 8, score: -1.4, around: 6_000, typical: 2_000 };
+  const zone = { count: 2, expected: 8, score: -1.4, around: 6_000, own: 7_000, typical: 2_000 };
   it.each([
     ["hueco", {}],
-    ["hueco", { around: null }],
+    ["hueco", { around: null, own: null }],
     ["posible", { score: -0.7 }],
     ["vecinos", { around: 1_500 }],
+    ["vecinos", { around: 1_500, own: null }],
+    ["posible", { around: 1_500, own: 1_500 }], // un pueblo sin nadie al lado
     ["parejo", { score: -0.4 }],
     ["parejo", { count: 0, expected: 0.8, score: -1.1 }],
     ["lleno", { count: 20, score: 1.2 }],
@@ -147,6 +149,34 @@ describe("buildNiches", () => {
     expect(snapshot.rubros.find(one => one.rubro === "gomerias")).toMatchObject({ count: 56, perBusiness: 2_679, sundayShare: 0 });
     expect(snapshot.zones.find(zone => zone.id === "tacuarembo")).toMatchObject({ commerce: 21, premises: { count: 6, medianUyu: 30_000, sample: 5, names: ["Centro", "Tacuarembó"] } });
     expect(snapshot.zones.find(zone => zone.id === "salto")?.premises).toEqual({ count: 0, medianUyu: null, sample: 0, names: [] });
+  });
+  it("sólo dice que cubren cerca si hay algo cerca", () => {
+    // El último tiene una de las cuatro que tienen los demás. En el segundo caso le abren cinco a 900 m, del otro lado del límite.
+    const beside = (extra: NicheBusiness[]) =>
+      buildNiches({
+        directories: [{ key: "gomerias", sweptAt: "2026-12-30", entries: [...each(town => (town === last ? 1 : 6)), ...extra] }, hairdressers],
+        population: {
+          units: [...units, { code: "15900", name: "", department: "", population: 100 }],
+          cells: [...cells, { unit: units.length, people: 100, lat: home(last).lat + 0.0081, lng: home(last).lng }],
+        },
+        premises: [],
+        now: new Date("2026-12-30T12:00:00Z"),
+      }).cells.find(one => one.rubro === "gomerias" && one.zone === "tacuarembo")!.verdict;
+    expect(beside([])).toBe("hueco");
+    expect(beside(Array.from({ length: 8 }, () => business(last, { lat: home(last).lat + 0.0081 })))).toBe("vecinos");
+  });
+  it("no propone un punto donde la ley no deja abrir", () => {
+    // Un barrio de 6.000 a 5 km del centro no tiene farmacia, pero la ciudad ya tiene seis.
+    const far = { lat: home(0).lat, lng: home(0).lng + 0.05 };
+    const spotsWith = (key: string) =>
+      buildNiches({
+        directories: [{ key, sweptAt: "2026-12-30", entries: each(() => 6) }, { ...hairdressers, entries: [...hairdressers.entries, ...Array.from({ length: 4 }, () => business(0, far))] }],
+        population: { units: units.map((unit, i) => (i ? unit : { ...unit, population: 16_000 })), cells: [...cells, { unit: 0, people: 6_000, ...far }] },
+        premises: [],
+        now: new Date("2026-12-30T12:00:00Z"),
+      }).spots.filter(one => one.rubro === key).length;
+    expect(spotsWith("gomerias")).toBe(1);
+    expect(spotsWith("farmacias")).toBe(0);
   });
   it("no propone un punto sin comercio alrededor", () => {
     const alone = buildNiches({

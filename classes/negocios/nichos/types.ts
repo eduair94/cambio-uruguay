@@ -3,7 +3,7 @@
 
 /**
  * `hueco`: tiene bastantes menos que las zonas parecidas, y alrededor tampoco sobran. `posible`: lo mismo, con menos
- * diferencia. `vecinos`: tiene menos, pero los de al lado cubren. `parejo`: los que corresponden. `lleno`: tiene de más.
+ * diferencia, o en un lugar que ya tiene más por vecino que el promedio. `vecinos`: tiene menos, pero los de al lado cubren. `parejo`: los que corresponden. `lleno`: tiene de más.
  */
 export type NicheVerdict = "hueco" | "posible" | "vecinos" | "parejo" | "lleno";
 

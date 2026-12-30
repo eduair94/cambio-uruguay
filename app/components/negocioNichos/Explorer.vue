@@ -86,22 +86,27 @@
           </p>
           <template v-if="rubro && chosen">
             <p class="niches__verdict">
-              <NegocioNichosVerdict :cell="chosen" />
               <strong>{{ rubro.title }}</strong>
+              <NegocioNichosVerdict :cell="chosen" />
             </p>
             <BulletList>
               <li><NegocioNichosGapLine :cell="chosen" /></li>
               <li v-if="chosen.far >= 5">
-                {{ chosen.far }} de cada 100 vecinos viven a más de 1 km de donde hay.
+                {{ formatCount(chosen.far) }} de cada 100 vecinos viven a más de 1 km de donde hay.
               </li>
               <li v-if="chosen.verdict === 'vecinos'">
-                Los barrios de al lado tienen de sobra y quedan cerca.
+                Contando los de las zonas de al lado, hay más por vecino que en el promedio del
+                país.
               </li>
               <li v-if="sunday !== null">
-                <template v-if="sunday === 0">Ninguno abre el domingo.</template>
-                <template v-else
-                  >Abren el domingo {{ sunday }} de {{ chosen.hours.known }}.</template
-                >
+                <template v-if="sunday === 0">
+                  De los {{ formatCount(chosen.hours.known) }} que publican su horario, ninguno abre
+                  el domingo.
+                </template>
+                <template v-else>
+                  De los {{ formatCount(chosen.hours.known) }} que publican su horario,
+                  {{ formatCount(sunday) }} abren el domingo.
+                </template>
               </li>
               <li v-if="chosen.rating !== null">
                 Puntaje de los que hay en Google Maps:
@@ -109,29 +114,46 @@
               </li>
             </BulletList>
           </template>
+          <template v-else>
+            <h3 class="cu-block-title">Lo que más falta</h3>
+            <RowList v-if="best.length" stack>
+              <RowItem
+                v-for="cell in best"
+                :key="cell.rubro"
+                :to="{ query: nichesQueryParams({ rubro: cell.rubro, zona: cell.zone }) }"
+                :icon="rubroOfKey(cell.rubro).icon"
+              >
+                {{ rubroOfKey(cell.rubro).title }}
+                <template #subtitle><NegocioNichosGapLine :cell="cell" /></template>
+              </RowItem>
+            </RowList>
+            <p v-else>No vemos ningún faltante claro acá.</p>
+          </template>
           <BulletList>
-            <li>{{ selected.population.toLocaleString('es-UY') }} habitantes.</li>
+            <li>{{ formatCount(selected.population) }} habitantes.</li>
             <li>
-              {{ selected.commerce.toLocaleString('es-UY') }} negocios de los
-              {{ view.rubros.length }} rubros que comparamos.
+              {{ formatCount(selected.commerce) }} negocios de los
+              {{ formatCount(view.rubros.length) }} rubros que comparamos.
             </li>
+            <li v-if="selected.premises.count === 1">1 local publicado en alquiler.</li>
+            <li v-else-if="selected.premises.count">
+              {{ formatCount(selected.premises.count) }} locales publicados en alquiler.
+            </li>
+            <li v-else>No encontramos locales publicados en alquiler.</li>
             <li v-if="selected.premises.medianUyu !== null">
               Un local de 15 a 100 m² pide
-              <strong>$ {{ selected.premises.medianUyu.toLocaleString('es-UY') }}</strong> por mes,
-              el del medio de {{ selected.premises.sample }} avisos.
-            </li>
-            <li v-else-if="!selected.premises.count">
-              No encontramos locales publicados en alquiler.
+              <strong>$ {{ formatCount(selected.premises.medianUyu) }}</strong> por mes, el del
+              medio de {{ formatCount(selected.premises.sample) }} avisos.
             </li>
           </BulletList>
           <div class="niches__actions">
             <VBtn
               v-if="rent"
-              :to="{ ...rent, path: localePath(rent.path) }"
+              :to="{ ...rent.to, path: localePath(rent.to.path) }"
               color="primary"
               variant="flat"
             >
-              Ver locales en alquiler
+              <span>Ver locales en</span>&nbsp;<span translate="no">{{ rent.place }}</span>
             </VBtn>
             <VBtn v-if="rubro" color="primary" variant="tonal" @click="pick({ rubro: '' })">
               Ver qué más falta acá
@@ -166,6 +188,7 @@
 
 <script setup lang="ts">
 import { VAutocomplete } from 'vuetify/components'
+import { formatCount } from '~/utils/apiKeys'
 import {
   GAPS_LEGEND,
   gapsColor,
@@ -183,7 +206,7 @@ import {
   verdictLegend,
   zoneMapId,
 } from '~/utils/negocioNichos'
-import { NEGOCIO_RUBROS, negocioRubro } from '~/utils/negociosRubros'
+import { negocioRubro } from '~/utils/negociosRubros'
 import type { RentalZoneBoundaryCollection } from '~/utils/rentalZoneTypes'
 
 const ZoneMap = defineAsyncComponent(() => import('~/components/rentals/zones/Map.client.vue'))
@@ -203,11 +226,20 @@ const cells = computed(() => new Map(props.view.rows.map(cell => [cell.zone, cel
 const chosen = computed(() => (rubro.value ? cells.value.get(props.query.zona) : undefined))
 const sunday = computed(() => (chosen.value ? sundayOf(chosen.value) : null))
 const rent = computed(() => (selected.value ? premisesLink(selected.value) : null))
-const best = computed(() =>
-  rubro.value ? props.view.rows.filter(isGap).slice(0, 8) : topGaps(props.view.rows)
-)
+const best = computed(() => {
+  const { rows } = props.view
+  if (rubro.value) return rows.filter(isGap).slice(0, 8)
+  // En una zona sola, también lo que podría faltar: son diez rubros y alcanza con tres.
+  if (selected.value)
+    return rows
+      .filter(cell => isGap(cell) || (cell.verdict === 'posible' && !cell.blocked))
+      .slice(0, 3)
+  return topGaps(rows)
+})
 
-const rubroItems = NEGOCIO_RUBROS.map(({ key, title }) => ({ value: key, title }))
+const rubroItems = computed(() =>
+  props.view.rubros.map(one => ({ value: one.rubro, title: rubroOfKey(one.rubro).title }))
+)
 const zoneItems = computed(() =>
   props.view.zones
     .map(({ id, name, department }) => ({
@@ -259,9 +291,7 @@ const points = computed(() =>
       radius: 6 + Math.sqrt(zone.population / 1500),
     }))
 )
-const pins = computed(() =>
-  props.view.spots.map(({ lat, lng, street }) => ({ lat, lng, label: street ?? '' }))
-)
+const pins = computed(() => props.view.spots.map(({ lat, lng }) => ({ lat, lng })))
 function onMap(mapId: string) {
   const zone = props.view.zones.find(one => zoneMapId(one) === mapId)
   if (zone) pick({ zona: zone.id })

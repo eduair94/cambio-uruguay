@@ -129,12 +129,11 @@ const byGap = (a: NicheCell, b: NicheCell): number =>
   a.score - b.score
 
 export function nichesView(snapshot: NichesSnapshot, { rubro, zona }: NichesQuery): NichesView {
+  // Una zona que no está en la lista (un enlace viejo) es como no haber elegido ninguna.
+  if (!snapshot.zones.some(zone => zone.id === zona)) zona = ''
   const gaps = new Map<string, number>()
-  const closed = new Set<string>()
-  for (const cell of snapshot.cells) {
+  for (const cell of snapshot.cells)
     if (isGap(cell)) gaps.set(cell.zone, (gaps.get(cell.zone) ?? 0) + 1)
-    if (cell.blocked) closed.add(`${cell.rubro} ${cell.zone}`)
-  }
   const wanted = (item: { rubro: string; zone: string }): boolean =>
     rubro ? item.rubro === rubro : !zona || item.zone === zona
   return {
@@ -143,13 +142,7 @@ export function nichesView(snapshot: NichesSnapshot, { rubro, zona }: NichesQuer
     rubros: snapshot.rubros,
     zones: snapshot.zones.map(zone => ({ ...zone, gaps: gaps.get(zone.id) ?? 0 })),
     rows: snapshot.cells.filter(cell => wanted(cell) && (rubro || zona || isGap(cell))).sort(byGap),
-    // Un punto donde la ley no deja abrir no le sirve a nadie.
-    spots:
-      rubro || zona
-        ? snapshot.spots
-            .filter(spot => wanted(spot) && !closed.has(`${spot.rubro} ${spot.zone}`))
-            .sort((a, b) => b.people - a.people)
-        : [],
+    spots: rubro || zona ? snapshot.spots.filter(wanted).sort((a, b) => b.people - a.people) : [],
   }
 }
 
@@ -162,15 +155,15 @@ export function topGaps(rows: readonly NicheCell[]): NicheCell[] {
     .sort((a, b) => a.score - b.score)
 }
 
-/** Cuántos tendría, en enteros: «13». Nunca cero, que no se compara con nada. */
+/** Cuántos tendría, en enteros: «13». Cero es que las zonas parecidas no suelen tener. */
 export const expectedCount = (cell: Pick<NicheCell, 'expected'>): number =>
-  Math.max(1, Math.round(cell.expected))
+  Math.round(cell.expected)
 
-/** Cuántos abren el domingo, sólo si se sabe el horario de casi todos. */
+/** Cuántos abren el domingo de los que publican su horario, sólo si son casi todos. */
 export function sundayOf({ count, hours }: Pick<NicheCell, 'count' | 'hours'>): number | null {
   return count >= 3 && hours.known >= count * 0.7 ? hours.sunday : null
 }
-/** Las zonas con más gente donde ninguno abre el domingo. */
+/** Las zonas con más gente donde ninguno de los que publican su horario abre el domingo. */
 export function closedOnSunday(
   rows: readonly NicheCell[],
   zones: ReadonlyMap<string, NicheZoneView>,
@@ -183,16 +176,27 @@ export function closedOnSunday(
     .slice(0, most)
 }
 
-/** Los locales en alquiler de una zona, en /alquileres-uruguay. null si no hay. */
+/**
+ * Los locales en alquiler de una zona, en /alquileres-uruguay. null si no hay. Donde los avisos no coinciden en cómo llaman a
+ * la zona, los del departamento entero: `place` dice qué se abre.
+ */
 export function premisesLink(
   zone: NicheZone
-): { path: string; query: Record<string, string> } | null {
+): { to: { path: string; query: Record<string, string> }; place: string } | null {
   const { count, names } = zone.premises
-  if (!count || !names.length) return null
-  const where = names.length > 1 ? { neighborhoods: names.join(',') } : { neighborhood: names[0]! }
+  if (!count) return null
+  const where: Record<string, string> =
+    names.length > 1
+      ? { neighborhoods: names.join(',') }
+      : names.length
+        ? { neighborhood: names[0]! }
+        : {}
   return {
-    path: '/alquileres-uruguay',
-    query: { department: zone.department, ...where, type: 'local' },
+    to: {
+      path: '/alquileres-uruguay',
+      query: { department: zone.department, ...where, type: 'local' },
+    },
+    place: names.length ? zone.name : zone.department,
   }
 }
 
@@ -203,9 +207,9 @@ const GAP_STEPS = ['#c3c9d1', '#a9d3cc', '#6fb7ac', '#26978a', '#005a50'] as con
 /** El color de una zona según en cuántos rubros tiene un hueco. */
 export const gapsColor = (gaps: number): string => GAP_STEPS[Math.min(gaps, GAP_STEPS.length - 1)]!
 export const GAPS_LEGEND: readonly { label: string; color: string }[] = GAP_STEPS.map(
-  (color, i) => ({
+  (color, n) => ({
     color,
-    label: i === 0 ? 'Ninguno' : i === GAP_STEPS.length - 1 ? `${i} o más` : String(i),
+    label: n === 0 ? 'Ninguno' : n === GAP_STEPS.length - 1 ? `${n} o más` : String(n),
   })
 )
 

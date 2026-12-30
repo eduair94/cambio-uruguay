@@ -52,10 +52,15 @@ export function median(values: readonly number[]): number {
 }
 const sum = <T>(items: readonly T[], of: (item: T) => number): number => items.reduce((total, item) => total + of(item), 0);
 
-export function verdictOf({ count, expected, score, around, typical }: { count: number; expected: number; score: number; around: number | null; typical: number }): NicheVerdict {
+/** `around` cuenta los negocios de todas las zonas; `own`, sólo los de ésta. null es que no hay ninguno. */
+export function verdictOf({ count, expected, score, around, own, typical }: { count: number; expected: number; score: number; around: number | null; own: number | null; typical: number }): NicheVerdict {
   if (score >= 1) return "lleno";
   if (score > -0.5 || expected - count < 1) return "parejo";
-  if (around !== null && around < typical) return "vecinos";
+  if (around !== null && around < typical) {
+    // Cubren los de al lado sólo si sin ellos no alcanza. En un pueblo aislado los que tiene ya son más por vecino que en el
+    // promedio del país: que otros parecidos tengan más es un indicio, no un hueco.
+    return own === null || own >= typical ? "vecinos" : "posible";
+  }
   return score <= -1 ? "hueco" : "posible";
 }
 
@@ -160,14 +165,17 @@ export function buildNiches({
     const here = zoneUnits.map(unit => inZone.get(unit)!.length);
 
     const businessesAround = new Float64Array(cells.length);
+    const ownAround = new Float64Array(cells.length);
     const near = new Uint8Array(cells.length);
-    for (const entry of entries)
+    entries.forEach((entry, i) => {
       for (const { item, km } of everyone.within(entry, AROUND_KM)) {
         businessesAround[item.index]++;
+        if (item.unit === unitOf[i]) ownAround[item.index]++;
         if (km <= WALK_KM) near[item.index] = 1;
       }
-    const aroundOf = (homes: readonly { cell: PopulationCell; index: number }[]): number | null => {
-      const businesses = sum(homes, ({ cell, index }) => cell.people * businessesAround[index]);
+    });
+    const aroundOf = (homes: readonly { cell: PopulationCell; index: number }[], counted = businessesAround): number | null => {
+      const businesses = sum(homes, ({ cell, index }) => cell.people * counted[index]);
       return businesses ? sum(homes, ({ cell, index }) => cell.people * peopleAround[index]) / businesses : null;
     };
     const typical = aroundOf(zoneUnits.flatMap(unit => cellsOf.get(unit)!)) ?? Infinity;
@@ -181,6 +189,7 @@ export function buildNiches({
       here
     );
     const cityOf = zoneUnits.map(unit => zoneByUnit[unit]!.city);
+    const closed = new Set<number>();
     zoneUnits.forEach((unit, i) => {
       const homes = cellsOf.get(unit)!;
       const own = inZone.get(unit)!;
@@ -189,6 +198,8 @@ export function buildNiches({
       const hours = own.flatMap(entry => (entry.hours ? [entry.hours] : []));
       const inCity = zoneUnits.map((_, j) => j).filter(j => cityOf[j] === cityOf[i]);
       const cityCount = sum(inCity, j => here[j]);
+      const blocked = key === "farmacias" && cityCount >= 2 && sum(inCity, j => zones[j].population) <= PHARMACY_PEOPLE * cityCount;
+      if (blocked) closed.add(unit);
       results.push({
         rubro: key,
         zone: zones[i].id,
@@ -197,8 +208,8 @@ export function buildNiches({
         score: round(score, 2),
         around: around === null ? null : Math.round(around),
         far: Math.round((100 * sum(homes, ({ cell, index }) => (near[index] ? 0 : cell.people))) / sum(homes, ({ cell }) => cell.people)),
-        verdict: verdictOf({ count: here[i], expected, score, around, typical }),
-        ...(key === "farmacias" && cityCount >= 2 && sum(inCity, j => zones[j].population) <= PHARMACY_PEOPLE * cityCount ? { blocked: true as const } : {}),
+        verdict: verdictOf({ count: here[i], expected, score, around, own: aroundOf(homes, ownAround), typical }),
+        ...(blocked ? { blocked: true as const } : {}),
         hours: { known: hours.length, saturday: hours.filter(one => one.saturday).length, sunday: hours.filter(one => one.sunday).length, late: hours.filter(one => one.late || one.open24).length },
         rating: ratingOf(own),
       });
@@ -214,14 +225,14 @@ export function buildNiches({
       rating: ratingOf(entries),
       sweptAt,
     });
-    spots.push(...findSpots(key, entries, near, perBusiness));
+    spots.push(...findSpots(key, entries, near, perBusiness, closed));
   }
 
-  /** Los puntos que dejan a más vecinos a un kilómetro, de a uno: los que ya cubre uno no cuentan para el siguiente. */
-  function findSpots(rubro: string, entries: readonly NicheBusiness[], near: Uint8Array, enough: number): NicheSpot[] {
+  /** Los puntos que dejan a más vecinos a un kilómetro, de a uno: los que ya cubre uno no cuentan para el siguiente. Ninguno en `closed`, donde la ley no deja abrir. */
+  function findSpots(rubro: string, entries: readonly NicheBusiness[], near: Uint8Array, enough: number, closed: ReadonlySet<number>): NicheSpot[] {
     const waiting = new Map(cells.flatMap((cell, index) => (near[index] || !zoneByUnit[cell.unit] ? [] : [[index, cell] as const])));
     const reach = (cell: PopulationCell): number => sum(everyone.within(cell, WALK_KM), ({ item }) => (waiting.has(item.index) ? item.people : 0));
-    const candidates = [...waiting.values()].map(cell => ({ cell, people: reach(cell) })).filter(({ people }) => people >= enough);
+    const candidates = [...waiting.values()].filter(cell => !closed.has(cell.unit)).map(cell => ({ cell, people: reach(cell) })).filter(({ people }) => people >= enough);
     const found: NicheSpot[] = [];
     while (candidates.length && found.length < SPOTS_PER_RUBRO) {
       // Lo que alcanzaba un punto sólo puede bajar: si el primero sigue siendo el mayor después de recontar, es el mayor.

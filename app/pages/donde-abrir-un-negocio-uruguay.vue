@@ -8,7 +8,7 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
   <ContentPage :page="NICHES_PAGE" :robots="robots">
     <template #lead>
       <template v-if="ready">
-        Comparamos <strong>{{ total.toLocaleString('es-UY') }}</strong> negocios de
+        Comparamos <strong>{{ formatCount(total) }}</strong> negocios de
         {{ view.rubros.length }} rubros con la gente que vive en {{ view.zones.length }} barrios y
         ciudades. Elegí qué querés abrir, dónde, o las dos cosas.
       </template>
@@ -37,7 +37,7 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
           <template #default="{ item }">
             <span class="photo-tiles__meta">
               <template v-if="item.gaps === 1">Falta en 1 zona</template>
-              <template v-else-if="item.gaps">Falta en {{ item.gaps }} zonas</template>
+              <template v-else-if="item.gaps">Falta en {{ formatCount(item.gaps) }} zonas</template>
               <template v-else>Sin faltantes claros</template>
             </span>
           </template>
@@ -58,51 +58,16 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
         </a>
       </VAlert>
 
-      <PageSection id="tabla" free>
-        <template #title>
-          <template v-if="rubro">
-            <span>{{ rubro.title }}</span
-            >, zona por zona
-          </template>
-          <template v-else-if="zone">
-            Qué falta en <span translate="no">{{ zone.name }}</span>
-          </template>
-          <template v-else>Todos los huecos</template>
-        </template>
-        <DataTableTools
-          :key="tableKey"
-          :headers="headers"
-          :items="view.rows"
-          noun="filas"
-          label="dónde falta cada rubro"
-        >
-          <template #item.rubro="{ item }">
-            <NuxtLink :to="to({ rubro: item.rubro, zona: item.zone })" class="cu-link cu-target">
-              {{ rubroOfKey(item.rubro).title }}
-            </NuxtLink>
-          </template>
-          <template #item.zone="{ item }">
-            <NuxtLink
-              v-if="rubro"
-              :to="to({ rubro: item.rubro, zona: item.zone })"
-              class="cu-link cu-target"
-              translate="no"
-            >
-              {{ nameOf(item) }}
-            </NuxtLink>
-            <span v-else translate="no">{{ nameOf(item) }}</span>
-          </template>
-          <template #item.verdict="{ item }"><NegocioNichosVerdict :cell="item" /></template>
-        </DataTableTools>
-      </PageSection>
-
       <PageSection
         v-if="view.spots.length"
         id="puntos"
         title="Puntos con muchos vecinos y ninguno cerca"
-        intro="Lugares donde el más cercano queda a más de 1 km y ya hay otros comercios. Los números son los del mapa."
         free
       >
+        <template #intro>
+          Lugares donde el más cercano queda a más de 1 km y ya hay otros comercios. Los números son
+          los del mapa.
+        </template>
         <FactTable
           :headers="spotHeaders"
           :items="spotRows"
@@ -110,9 +75,9 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
         >
           <template #item.place="{ item }">
             <a :href="item.map" target="_blank" rel="nofollow noopener" class="cu-link cu-target">
-              <template v-if="item.street">
-                Cerca de <span translate="no">{{ item.street }}</span>
-              </template>
+              <span v-if="item.street">
+                <span>Cerca de</span>&nbsp;<span translate="no">{{ item.street }}</span>
+              </span>
               <template v-else>Ver el punto en Google Maps</template>
             </a>
           </template>
@@ -125,18 +90,62 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
       <PageSection
         v-if="sundayZones.length"
         id="domingo"
-        title="Ninguno abre el domingo"
-        intro="Otro hueco es el horario. En estas zonas hay tres o más y ninguno publica que abre el domingo."
+        title="Zonas donde cierran el domingo"
         free
       >
+        <template #intro>
+          Otro hueco es el horario. En estas zonas, ninguno de los que publican su horario abre el
+          domingo.
+        </template>
         <RowList>
           <RowItem v-for="item in sundayZones" :key="item.id" :to="to({ zona: item.id })">
             <span translate="no">{{ item.name }}</span>
-            <template #subtitle>
-              {{ item.population.toLocaleString('es-UY') }} habitantes
-            </template>
+            <template #subtitle> {{ formatCount(item.population) }} habitantes </template>
           </RowItem>
         </RowList>
+      </PageSection>
+
+      <PageSection id="tabla" free>
+        <template #title>
+          <template v-if="rubro">
+            <span>{{ rubro.title }}</span
+            >, zona por zona
+          </template>
+          <template v-else-if="zone">
+            Qué falta en <span translate="no">{{ zone.name }}</span>
+          </template>
+          <template v-else>Todos los huecos</template>
+        </template>
+        <component
+          :is="view.rows.length > 10 ? CollapsibleSection : 'div'"
+          :key="tableKey"
+          :title="tableTitle"
+        >
+          <DataTableTools
+            :headers="headers"
+            :items="view.rows"
+            noun="filas"
+            label="dónde falta cada rubro"
+          >
+            <template #item.rubro="{ item }">
+              <NuxtLink :to="to({ rubro: item.rubro, zona: item.zone })" class="cu-link cu-target">
+                {{ rubroOfKey(item.rubro).title }}
+              </NuxtLink>
+            </template>
+            <template #item.zone="{ item }">
+              <NuxtLink
+                v-if="rubro"
+                :to="to({ rubro: item.rubro, zona: item.zone })"
+                class="cu-link cu-target"
+                translate="no"
+              >
+                {{ nameOf(item) }}
+              </NuxtLink>
+              <span v-else translate="no">{{ nameOf(item) }}</span>
+            </template>
+            <template #item.verdict="{ item }"><NegocioNichosVerdict :cell="item" /></template>
+          </DataTableTools>
+        </component>
       </PageSection>
     </div>
 
@@ -146,13 +155,20 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
           <strong>Falta.</strong> Hay bastantes menos que en zonas con la misma gente y el mismo
           comercio, y alrededor tampoco sobran.
         </li>
-        <li><strong>Podría faltar.</strong> Lo mismo, con una diferencia más chica.</li>
         <li>
-          <strong>Lo cubren cerca.</strong> Hay menos, pero las zonas de al lado tienen de sobra a
-          menos de 1,5 km.
+          <strong>Podría faltar.</strong> Lo mismo, con una diferencia más chica o en un lugar que
+          ya tiene más por vecino que el promedio del país.
+        </li>
+        <li>
+          <strong>Lo cubren cerca.</strong> Hay menos, pero las zonas de al lado compensan: a menos
+          de 1,5 km hay más por vecino que en el promedio del país.
         </li>
         <li><strong>Parejo.</strong> Los que corresponden.</li>
         <li><strong>Ya hay muchos.</strong> Más que en las zonas parecidas.</li>
+        <li>
+          <strong>La ley no deja.</strong> Sólo farmacias: la ciudad ya tiene las que la ley permite
+          para su cantidad de habitantes.
+        </li>
       </BulletList>
       <template #note>
         Es una cuenta sobre datos públicos, no un estudio de mercado. No mide cuánto se vende ni
@@ -163,6 +179,8 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
 </template>
 
 <script setup lang="ts">
+import CollapsibleSection from '~/components/CollapsibleSection.vue'
+import { formatCount } from '~/utils/apiKeys'
 import type { DataTableToolsHeader } from '~/utils/tableTools'
 import {
   closedOnSunday,
@@ -179,11 +197,11 @@ import {
   verdictLabel,
 } from '~/utils/negocioNichos'
 import { NICHES_PAGE, OPTICIAN_PERMIT_URL, PHARMACY_LAW_URL } from '~/utils/negocioNichosContent'
-import { NEGOCIO_RUBROS, negocioRubro } from '~/utils/negociosRubros'
+import { negocioRubro } from '~/utils/negociosRubros'
 
 const route = useRoute()
-const query = computed(() => nichesQuery(route.query))
-const params = computed(() => nichesQueryParams(query.value))
+const asked = computed(() => nichesQuery(route.query))
+const params = computed(() => nichesQueryParams(asked.value))
 const { data, pending, refresh } = await useAsyncData(
   'negocio-nichos',
   () => $fetch<NichesView>('/api/negocio-nichos', { query: params.value }),
@@ -197,6 +215,11 @@ usePageUnavailable(!ready.value, { keepStatus: true })
 const robots = computed(() => (Object.keys(params.value).length ? 'noindex, follow' : undefined))
 
 const zones = computed(() => new Map(view.value.zones.map(zone => [zone.id, zone])))
+/** Lo pedido en la dirección, sin una zona que ya no está en la lista. */
+const query = computed(() => ({
+  ...asked.value,
+  zona: zones.value.has(asked.value.zona) ? asked.value.zona : '',
+}))
 const rubro = computed(() => negocioRubro(query.value.rubro))
 const zone = computed(() => (rubro.value ? null : (zones.value.get(query.value.zona) ?? null)))
 const total = computed(() => view.value.rubros.reduce((sum, one) => sum + one.count, 0))
@@ -207,14 +230,16 @@ const localePath = useLocalePath()
 const tiles = computed(() =>
   Object.keys(params.value).length
     ? []
-    : NEGOCIO_RUBROS.map(({ key, title }) => ({
-        key,
-        title,
-        photo: `/img/grabados/negocios/${key}.webp`,
-        alt: '',
-        href: localePath({ path: NICHES_PATH, query: { rubro: key } }),
-        gaps: view.value.rows.filter(row => row.rubro === key).length,
-      })).sort((a, b) => b.gaps - a.gaps)
+    : view.value.rubros
+        .map(({ rubro: key }) => ({
+          key,
+          title: rubroOfKey(key).title,
+          photo: `/img/grabados/negocios/${key}.webp`,
+          alt: '',
+          href: localePath({ path: NICHES_PATH, query: { rubro: key } }),
+          gaps: view.value.rows.filter(row => row.rubro === key).length,
+        }))
+        .sort((a, b) => b.gaps - a.gaps)
 )
 
 const pick = (next: NichesQuery) => navigateTo({ query: nichesQueryParams(next) })
@@ -229,6 +254,10 @@ function showAnswer(event: MouseEvent) {
 }
 
 const tableKey = computed(() => (rubro.value ? 'rubro' : zone.value ? 'zona' : 'todo'))
+const tableTitle = computed(() => {
+  const rowsCount = view.value.rows.length
+  return rubro.value ? `Ver las ${rowsCount} zonas` : `Ver los ${rowsCount} huecos`
+})
 const headers = computed((): DataTableToolsHeader<NicheCell>[] => {
   const sunday = (cell: NicheCell) => {
     const open = sundayOf(cell)
